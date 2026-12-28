@@ -1674,8 +1674,8 @@ no_model = "{name} no tiene el modelo {model}, o no para ti."
 blind = "{model} no admite imágenes, y Dardo tiene que enseñarle la pantalla."
 # en: {model} has too little room for all that Dardo tells it.
 no_room = "{model} tiene poco sitio para todo lo que le cuenta Dardo."
-# en: Load it there with a context length of 20,000 or more.
-more_room = "Cárgalo allí con una longitud de contexto de 20.000 o más."
+# en: Load it with a context length of 20,000 or more in the program that runs it.
+more_room = "Cárgalo con una longitud de contexto de 20.000 o más en el programa que lo ejecuta."
 # en: To see which there are, type {command} in a terminal.
 see_models = "Para ver los que hay, escribe {command} en un terminal."
 # en: Take another one in the settings, under {page}.
@@ -1695,8 +1695,8 @@ no_address = "{name} necesita una dirección, que es así: {example}"
 give_address = "Escríbela en los ajustes, en {page}."
 # en: That is no address. One looks like {example}.
 is_no_address = "Eso no es una dirección. Una es así: {example}"
-# en: That address has a name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
-has_password = "Esa dirección lleva un nombre, una contraseña o algo detrás de una interrogación. Quítalo, y dale a Dardo la clave aparte."
+# en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
+has_password = "Esa dirección lleva un nombre de usuario, una contraseña o algo detrás de una interrogación. Quítalo, y dale a Dardo la clave aparte."
 # en: That address begins with http://, so others on the way could read your key and your screen. It has to begin with https://.
 is_open = "Esa dirección empieza por http://, así que otros podrían leer por el camino tu clave y tu pantalla. Tiene que empezar por https://."
 # en: {name} answers at {address}, but not as a model does.
@@ -1731,8 +1731,8 @@ ended = "{name} se ha cerrado sin decir nada. Escribe {command} en un terminal y
 no_words = "{name} ha contestado sin decir nada. Elige otro modelo."
 # en: {name} did not answer as it should: {said}
 odd = "{name} no ha contestado como debería: {said}"
-# en: {name} answers, but Dardo could not write that down. {why}
-not_kept = "{name} contesta, pero Dardo no ha podido apuntarlo. {why}"
+# en: {name} answers, but Dardo could not save your choice. {why}
+not_kept = "{name} contesta, pero Dardo no ha podido guardar tu elección. {why}"
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "{name} cobra la conversación entera otra vez en cada paso."
@@ -2444,7 +2444,7 @@ new.others_think.does = "Otras IA pueden pensar por Dardo, como ChatGPT o Gemini
 # en: How to change it: “Models”, on Dardo’s page at GitHub
 new.how_to_change.does = "Cómo cambiar: «Modelos», en la página de Dardo en GitHub"
 # en: Dardo is tried with Claude: report what fails with yours
-new.tried_with_claude.does = "Dardo se prueba con Claude: informa si algo falla con la tuya"
+new.tried_with_claude.does = "Dardo se prueba con Claude: reporta lo que falle con la tuya"
 # en: Whoever thinks gets your words and screen, not your voice
 new.what_it_gets.does = "Quien piensa recibe tus palabras y tu pantalla, no tu voz"
 # en: With an AI on this Mac, your screen stays here too

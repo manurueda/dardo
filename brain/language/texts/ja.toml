@@ -1547,6 +1547,127 @@ home_is_closed = "Dardoはホームフォルダに書き込めないので（{wh
 # en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
 only_a_script = "このモデルは、試し実行で台本を再生するだけのものです。~/.config/dardo/config.tomlのproviderに、本物のモデルを指定してください。"
 
+[unready]
+# en: Dardo does not find {name} on this computer. Get it here: {page}
+no_program = "このコンピュータに{name}が見つかりません。ここから入手してください：{page}"
+# en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
+no_sign_in = "{name}にサインインされていません。ターミナルで{command}と入力して、サインインしてください。"
+
+# en: {name} needs a key.
+no_key = "{name}を使うにはAPIキーが必要です。"
+# en: Type {command} in a terminal, then start Dardo again.
+type_it = "ターミナルで{command}と入力してから、Dardoをもう一度起動してください。"
+# en: The key of {name} is saved, but your system does not hand it out. {why}
+key_is_kept = "{name}のAPIキーは保存されていますが、システムから取り出せません。{why}"
+# en: There is no keyring here. GNOME Keyring, KWallet and KeePassXC are one.
+no_keyring = "ここにはキーリング（パスワードを保管するプログラム）がありません。GNOME Keyring、KWallet、KeePassXCのどれかがあれば使えます。"
+# en: Nobody is signed in to a desktop here, and only that has a keyring.
+no_desktop = "ここではデスクトップにだれもサインインしていません。キーリング（パスワードを保管するプログラム）は、デスクトップにしかありません。"
+# en: Your keyring asked you something and got no answer.
+keyring_waits = "キーリング（パスワードを保管するプログラム）が何かをたずねましたが、返事がありませんでした。"
+# en: Start Dardo again, and it asks you again.
+asks_again = "Dardoをもう一度起動すると、またたずねられるので、答えてください。"
+# en: That is no key: it has a space in it, or a sign that no key has.
+is_no_key = "これはAPIキーではありません。スペースか、APIキーには使われない文字が入っています。"
+# en: {name} does not accept this key.
+bad_key = "{name}はこのAPIキーを受け付けません。"
+# en: Look at it here: {page}
+see_key = "APIキーはここで確認してください：{page}"
+# en: Nothing is left to pay {name} with. Top up your account there, or take another model.
+no_money = "{name}の残高が足りません。残高を追加するか、別のモデルを選んでください。"
+
+# en: {name} gives you no more for now.
+no_more = "{name}の利用上限に達したので、今は使えません。"
+# en: Try again in {count} seconds.
+in_seconds.other = "{count}秒後にもう一度試してください。"
+# en: Try again in {count} minutes.
+in_minutes.other = "{count}分後にもう一度試してください。"
+# en: Try again in {count} hours, or take another model.
+in_hours.other = "{count}時間後にもう一度試すか、別のモデルを選んでください。"
+# en: Try again in {count} days, or take another model.
+in_days.other = "{count}日後にもう一度試すか、別のモデルを選んでください。"
+# en: Try again later, or take another model.
+later = "しばらくしてからもう一度試すか、別のモデルを選んでください。"
+
+# en: {name} has no model {model}, or not for you.
+no_model = "{name}に{model}というモデルがないか、あなたのアカウントでは使えません。"
+# en: {model} takes no pictures, and Dardo has to show it the screen.
+blind = "{model}は画像に対応していませんが、Dardoはモデルに画面を見せる必要があります。"
+# en: {model} has too little room for all that Dardo tells it.
+no_room = "{model}には、Dardoが伝える内容が入りきりません。"
+# en: Load it with a context length of 20,000 or more in the program that runs it.
+more_room = "モデルを動かしているプログラムで、コンテキスト長を20,000以上にして、モデルを読み込み直してください。"
+# en: To see which there are, type {command} in a terminal.
+see_models = "使えるモデルを見るには、ターミナルで{command}と入力してください。"
+# en: {name} has no model that takes pictures, and Dardo has to show it the screen.
+all_blind = "{name}には画像に対応したモデルがありませんが、Dardoはモデルに画面を見せる必要があります。"
+# en: To get one, type {command} in a terminal.
+get_one = "画像に対応したモデルを入手するには、ターミナルで{command}と入力してください。"
+# en: Which model of {name}? Take one.
+which_model = "{name}のどのモデルを使いますか？1つ選んでください。"
+# en: {name} does not say which models you have there. Write the name of one.
+write_model = "{name}でどのモデルを使えるのかがわかりません。使うモデルの名前を入力してください。"
+
+# en: {name} needs an address, which looks like {example}.
+no_address = "{name}を使うにはアドレスが必要です（例：{example}）。"
+# en: That is no address. One looks like {example}.
+is_no_address = "これはアドレスではありません。正しいアドレスを入力してください（例：{example}）。"
+# en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
+has_password = "このアドレスには、ユーザー名、パスワード、または「?」より後ろの部分が入っています。その部分を取り除き、APIキーは別にDardoに渡してください。"
+# en: That address begins with http://, so others on the way could read your key and your screen. It has to begin with https://.
+is_open = "このアドレスは「http://」で始まるので、途中でほかの人にAPIキーや画面を見られるおそれがあります。「https://」で始まるアドレスにしてください。"
+# en: {name} answers at {address}, but not as a model does.
+bad_address = "{name}は {address} で応答しますが、モデルとしての応答ではありません。"
+# en: Is /v1 missing at the end?
+is_v1_missing = "アドレスの最後の「/v1」が抜けていませんか？"
+# en: Is that address right?
+is_it_right = "そのアドレスは正しいですか？"
+
+# en: {name} does not answer at {address}. Is it running?
+away = "{name}が {address} で応答しません。起動していますか？"
+# en: To start it, type {command} in a terminal.
+start_it = "起動するには、ターミナルで{command}と入力してください。"
+# en: Start its server in {name}.
+start_there = "{name}でサーバーを起動してください。"
+
+# en: Dardo cannot reach {name}. Check your connection or proxy, then try again.
+unreached = "Dardoから{name}につながりません。接続かプロキシを確認してから、もう一度試してください。"
+# en: {name} cannot reach the internet. Check your connection or proxy, then try again.
+offline = "{name}がインターネットにつながりません。接続かプロキシを確認してから、もう一度試してください。"
+# en: {name} is busy, or has a problem of its own. Try again in a minute.
+busy = "{name}が混み合っているか、問題が起きているようです。1分後にもう一度試してください。"
+# en: {name} has not said a word in {count} minutes. Try again.
+slow.other = "{name}から{count}分間、何も返ってきません。もう一度試してください。"
+# en: {name} broke off in the middle of its answer. Try again.
+broke_off = "{name}の答えが途中で切れました。もう一度試してください。"
+# en: {name} ended before it said anything. Type {command} in a terminal: it says there what is wrong.
+ended = "{name}が何も答えないまま終了しました。ターミナルで{command}と入力すると、何が問題なのかがそこに表示されます。"
+# en: {name} answered without a word. Take another model.
+no_words = "{name}の答えが空でした。別のモデルを選んでください。"
+# en: {name} did not answer as it should: {said}
+odd = "{name}から正しい答えが返ってきませんでした：{said}"
+# en: {name} answers, but Dardo could not save your choice. {why}
+not_kept = "{name}は答えていますが、Dardoはこの設定を保存できませんでした。{why}"
+
+# en: {name} charges for the whole conversation again at every step.
+charges_again = "{name}では、1ステップごとに、それまでの会話全体の料金がまたかかります。"
+
+[barred]
+# en: {company} does not let other programs use {plan}.
+no_others = "{company}は、ほかのプログラムで{plan}を使うことを許可していません。"
+# en: {company} allows {plan} only in programming tools, and Dardo is none.
+only_tools = "{company}が{plan}の利用を許可しているのはプログラミング用のツールだけで、Dardoはそれに当たりません。"
+# en: {company} allows {plan} only in programs that it names, and Dardo is none of them.
+only_named = "{company}が{plan}の利用を許可しているのは指定したプログラムだけで、Dardoはその中に入っていません。"
+# en: There is no documented way for other programs to use {plan}.
+no_way = "ほかのプログラムで{plan}を使う方法は、どの文書にも書かれていません。"
+# en: It is not clear yet whether other programs may use {plan}.
+unclear = "ほかのプログラムで{plan}を使ってよいかどうかは、まだはっきりしていません。"
+# en: Dardo does work with a key of {name}.
+with_a_key = "{name}のAPIキーなら、Dardoで使えます。"
+# en: What {company} says: {page}
+see = "{company}の説明：{page}"
+
 [hearing]
 # en: No speech heard
 nothing = "言葉が聞こえませんでした"
@@ -1715,6 +1836,24 @@ today = "{number}、今日"
 yesterday = "{number}、昨日"
 # en: {number}, {date}
 dated = "{number}、{date}"
+
+[news."0.6.0"]
+# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
+new.others_think.does = "ChatGPTやGeminiなど、Claude以外のAIでもDardoを使えます"
+# en: How to change it: “Models”, on Dardo’s page at GitHub
+new.how_to_change.does = "AIの変え方：GitHubのDardoのページの「モデル」"
+# en: Dardo is tried with Claude: report what fails with yours
+new.tried_with_claude.does = "Claudeで試しています。ほかのAIの問題は報告してください"
+# en: Whoever thinks gets your words and screen, not your voice
+new.what_it_gets.does = "AIに送られるのは言葉と画面で、声は送られません"
+# en: With an AI on this Mac, your screen stays here too
+new.on_this_mac.does = "このMacで動くAIなら、画面もこのMacから出ません"
+# en: A small AI is for single typed steps, not for your voice
+new.small_ones.does = "小さなAIは文字で1ステップずつ頼むとき用。声には不向きです"
+# en: If you change nothing, Claude thinks for Dardo as before
+new.nothing_changes.does = "何も変えなければ、これまでどおりClaudeを使います"
+# en: After “don’t delete anything”, commands that delete wait too
+better.commands_wait = "「don’t delete anything」の後は削除コマンドも返事を待ちます"
 
 [news."0.5.8"]
 # en: The menu shows which Claude account pays

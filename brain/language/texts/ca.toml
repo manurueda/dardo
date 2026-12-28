@@ -1608,6 +1608,137 @@ home_is_closed = "El Dardo no pot escriure a la teva carpeta d’inici ({why}), 
 # en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
 only_a_script = "Aquest model només repeteix un script, i només en simulació. Indica’n un de veritat com a provider a ~/.config/dardo/config.toml."
 
+[unready]
+# en: Dardo does not find {name} on this computer. Get it here: {page}
+no_program = "El Dardo no troba {name} en aquest ordinador. Aconsegueix-lo aquí: {page}"
+# en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
+no_sign_in = "Ningú no ha iniciat sessió a {name}. Escriu {command} en un terminal i inicia sessió."
+
+# en: {name} needs a key.
+no_key = "{name} demana una clau."
+# en: Type {command} in a terminal, then start Dardo again.
+type_it = "Escriu {command} en un terminal i després reinicia el Dardo."
+# en: The key of {name} is saved, but your system does not hand it out. {why}
+key_is_kept = "La clau per a {name} està desada, però el teu sistema no la dona al Dardo. {why}"
+# en: There is no keyring here. GNOME Keyring, KWallet and KeePassXC are one.
+no_keyring = "Aquí no hi ha cap clauer. En cal un, com ara GNOME Keyring, KWallet o KeePassXC."
+# en: Nobody is signed in to a desktop here, and only that has a keyring.
+no_desktop = "Aquí ningú no ha iniciat sessió en un escriptori, i només allà hi ha un clauer."
+# en: Your keyring asked you something and got no answer.
+keyring_waits = "El teu clauer t’ha preguntat alguna cosa i no ha rebut cap resposta."
+# en: Start Dardo again, and it asks you again.
+asks_again = "Reinicia el Dardo i t’ho tornarà a preguntar."
+# en: That is no key: it has a space in it, or a sign that no key has.
+is_no_key = "Això no és una clau: conté un espai, o un caràcter que cap clau no té."
+# en: {name} does not accept this key.
+bad_key = "{name} no accepta aquesta clau."
+# en: Look at it here: {page}
+see_key = "Comprova-la aquí: {page}"
+# en: Nothing is left to pay {name} with. Top up your account there, or take another model.
+no_money = "No et queda saldo a {name}. Recarrega-hi el teu compte, o tria un altre model."
+
+# en: {name} gives you no more for now.
+no_more = "{name} no et dona res més de moment."
+# en: Try again in {count} second.
+in_seconds.one = "Torna-ho a provar d’aquí a {count} segon."
+# en: Try again in {count} seconds.
+in_seconds.other = "Torna-ho a provar d’aquí a {count} segons."
+# en: Try again in {count} minute.
+in_minutes.one = "Torna-ho a provar d’aquí a {count} minut."
+# en: Try again in {count} minutes.
+in_minutes.other = "Torna-ho a provar d’aquí a {count} minuts."
+# en: Try again in {count} hour, or take another model.
+in_hours.one = "Torna-ho a provar d’aquí a {count} hora, o tria un altre model."
+# en: Try again in {count} hours, or take another model.
+in_hours.other = "Torna-ho a provar d’aquí a {count} hores, o tria un altre model."
+# en: Try again in {count} day, or take another model.
+in_days.one = "Torna-ho a provar d’aquí a {count} dia, o tria un altre model."
+# en: Try again in {count} days, or take another model.
+in_days.other = "Torna-ho a provar d’aquí a {count} dies, o tria un altre model."
+# en: Try again later, or take another model.
+later = "Torna-ho a provar més tard, o tria un altre model."
+
+# en: {name} has no model {model}, or not for you.
+no_model = "{name} no té el model {model}, o tu no hi tens accés."
+# en: {model} takes no pictures, and Dardo has to show it the screen.
+blind = "{model} no accepta imatges, i el Dardo li ha d’ensenyar la pantalla."
+# en: {model} has too little room for all that Dardo tells it.
+no_room = "{model} té massa poc espai per a tot el que li diu el Dardo."
+# en: Load it with a context length of 20,000 or more in the program that runs it.
+more_room = "Al programa on funciona, carrega’l amb una longitud de context de 20.000 o més."
+# en: To see which there are, type {command} in a terminal.
+see_models = "Per veure quins models hi ha, escriu {command} en un terminal."
+# en: {name} has no model that takes pictures, and Dardo has to show it the screen.
+all_blind = "{name} no té cap model que accepti imatges, i el Dardo li ha d’ensenyar la pantalla."
+# en: To get one, type {command} in a terminal.
+get_one = "Per aconseguir-ne un, escriu {command} en un terminal."
+# en: Which model of {name}? Take one.
+which_model = "Quin model vols fer servir amb {name}? Tria’n un."
+# en: {name} does not say which models you have there. Write the name of one.
+write_model = "{name} no diu quins models hi tens. Escriu el nom d’un d’ells."
+
+# en: {name} needs an address, which looks like {example}.
+no_address = "Cal una adreça com ara {example} per a {name}."
+# en: That is no address. One looks like {example}.
+is_no_address = "Això no és una adreça. En cal una com ara {example} perquè funcioni."
+# en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
+has_password = "Aquesta adreça conté un nom d’usuari, una contrasenya o alguna cosa darrere d’un signe d’interrogació. Treu-ho, i dona la clau al Dardo a part."
+# en: That address begins with http://, so others on the way could read your key and your screen. It has to begin with https://.
+is_open = "Aquesta adreça comença per http://, i per això altres persones podrien llegir la teva clau i veure la teva pantalla pel camí. Ha de començar per https://."
+# en: {name} answers at {address}, but not as a model does.
+bad_address = "A l’adreça {address} hi respon {name}, però no com ho faria un model."
+# en: Is /v1 missing at the end?
+is_v1_missing = "Hi falta /v1 al final?"
+# en: Is that address right?
+is_it_right = "Aquesta adreça és correcta?"
+
+# en: {name} does not answer at {address}. Is it running?
+away = "{name} no respon a l’adreça {address} ara mateix. Està en marxa?"
+# en: To start it, type {command} in a terminal.
+start_it = "Per engegar-lo, escriu {command} en un terminal."
+# en: Start its server in {name}.
+start_there = "Obre {name} i engega el seu servidor."
+
+# en: Dardo cannot reach {name}. Check your connection or proxy, then try again.
+unreached = "El Dardo no pot connectar amb {name}. Comprova la connexió o el proxy i torna-ho a provar."
+# en: {name} cannot reach the internet. Check your connection or proxy, then try again.
+offline = "{name} no té accés a internet. Comprova la connexió o el proxy i torna-ho a provar."
+# en: {name} is busy, or has a problem of its own. Try again in a minute.
+busy = "{name} té massa peticions ara mateix, o un problema propi. Torna-ho a provar d’aquí a un minut."
+# en: {name} has not said a word in {count} minute. Try again.
+slow.one = "{name} no ha dit res en {count} minut. Torna-ho a provar."
+# en: {name} has not said a word in {count} minutes. Try again.
+slow.other = "{name} no ha dit res en {count} minuts. Torna-ho a provar."
+# en: {name} broke off in the middle of its answer. Try again.
+broke_off = "{name} s’ha aturat a mitja resposta. Torna-ho a provar."
+# en: {name} ended before it said anything. Type {command} in a terminal: it says there what is wrong.
+ended = "{name} s’ha tancat sense dir res. Escriu {command} en un terminal i hi veuràs què li passa."
+# en: {name} answered without a word. Take another model.
+no_words = "{name} ha donat una resposta buida. Tria un altre model."
+# en: {name} did not answer as it should: {said}
+odd = "{name} no ha respost com calia: {said}"
+# en: {name} answers, but Dardo could not save your choice. {why}
+not_kept = "{name} respon, però el Dardo no ha pogut desar la teva tria. {why}"
+
+# en: {name} charges for the whole conversation again at every step.
+charges_again = "{name} torna a cobrar tota la conversa a cada pas."
+
+[barred]
+# en: {company} does not let other programs use {plan}.
+no_others = "{company} no deixa que altres programes facin servir {plan}."
+# en: {company} allows {plan} only in programming tools, and Dardo is none.
+only_tools = "{company} només permet {plan} en eines de programació, i el Dardo no n’és cap."
+# en: {company} allows {plan} only in programs that it names, and Dardo is none of them.
+only_named = "{company} només permet {plan} en els programes que anomena, i el Dardo no n’és cap."
+# en: There is no documented way for other programs to use {plan}.
+no_way = "No hi ha cap manera documentada de fer servir {plan} en altres programes."
+# en: It is not clear yet whether other programs may use {plan}.
+unclear = "Encara no està clar si altres programes poden fer servir {plan}."
+# en: Dardo does work with a key of {name}.
+with_a_key = "Amb una clau, el Dardo sí que funciona amb {name}."
+# en: What {company} says: {page}
+see = "Què en diu {company}: {page}"
+
 [hearing]
 # en: No speech heard
 nothing = "No he sentit res"
@@ -1778,6 +1909,24 @@ today = "{number}, avui"
 yesterday = "{number}, ahir"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.6.0"]
+# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
+new.others_think.does = "El ChatGPT, el Gemini i altres IA poden pensar pel Dardo"
+# en: How to change it: “Models”, on Dardo’s page at GitHub
+new.how_to_change.does = "Com canviar-ho: «Models», a la pàgina del Dardo a GitHub"
+# en: Dardo is tried with Claude: report what fails with yours
+new.tried_with_claude.does = "El Dardo es prova amb el Claude: informa si falla amb la teva IA"
+# en: Whoever thinks gets your words and screen, not your voice
+new.what_it_gets.does = "La IA que pensa rep les teves paraules i la pantalla, no la veu"
+# en: With an AI on this Mac, your screen stays here too
+new.on_this_mac.does = "Amb una IA en aquest Mac, la teva pantalla també s’hi queda"
+# en: A small AI is for single typed steps, not for your voice
+new.small_ones.does = "Una IA petita serveix per a un sol pas escrit, no per a la veu"
+# en: If you change nothing, Claude thinks for Dardo as before
+new.nothing_changes.does = "Si no canvies res, el Claude pensa pel Dardo com fins ara"
+# en: After “don’t delete anything”, commands that delete wait too
+better.commands_wait = "«Don’t delete anything» també val per a ordres que eliminen"
 
 [news."0.5.8"]
 # en: The menu shows which Claude account pays

@@ -1591,6 +1591,137 @@ home_is_closed = "Dardo ଆପଣଙ୍କ ହୋମ୍ ଫୋଲ୍ଡରରେ
 # en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
 only_a_script = "ଏହି ମଡେଲ୍ କେବଳ ଗୋଟିଏ ସ୍କ୍ରିପ୍ଟ ଦୋହରାଏ, ତାହା ବି କେବଳ ଡ୍ରାଏ ରନରେ। ~/.config/dardo/config.toml ରେ provider ଭାବରେ ଗୋଟିଏ ପ୍ରକୃତ ମଡେଲର ନାମ ଲେଖନ୍ତୁ।"
 
+[unready]
+# en: Dardo does not find {name} on this computer. Get it here: {page}
+no_program = "Dardo କୁ ଏହି କମ୍ପ୍ୟୁଟରରେ {name} ମିଳୁନାହିଁ। ଏହାକୁ ଏଠାରୁ ଇନଷ୍ଟଲ୍ କରନ୍ତୁ: {page}"
+# en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
+no_sign_in = "କେହି {name} ରେ ସାଇନ୍ ଇନ୍ କରିନାହାନ୍ତି। ଟର୍ମିନାଲରେ {command} ଟାଇପ୍ କରନ୍ତୁ ଏବଂ ସାଇନ୍ ଇନ୍ କରନ୍ତୁ।"
+
+# en: {name} needs a key.
+no_key = "{name} ପାଇଁ API key ଦରକାର।"
+# en: Type {command} in a terminal, then start Dardo again.
+type_it = "ଟର୍ମିନାଲରେ {command} ଟାଇପ୍ କରନ୍ତୁ, ତା’ପରେ Dardo ରିଷ୍ଟାର୍ଟ କରନ୍ତୁ।"
+# en: The key of {name} is saved, but your system does not hand it out. {why}
+key_is_kept = "{name} ର API key ସେଭ୍ ହୋଇଛି, କିନ୍ତୁ ଆପଣଙ୍କ ସିଷ୍ଟମ୍ ତାହା Dardo କୁ ଦେଉନାହିଁ। {why}"
+# en: There is no keyring here. GNOME Keyring, KWallet and KeePassXC are one.
+no_keyring = "ଏଠାରେ GNOME Keyring, KWallet କିମ୍ବା KeePassXC ପରି ପାସୱାର୍ଡ ରଖୁଥିବା କୌଣସି ପ୍ରୋଗ୍ରାମ୍ (keyring) ନାହିଁ।"
+# en: Nobody is signed in to a desktop here, and only that has a keyring.
+no_desktop = "ଏଠାରେ କେହି ଡେସ୍କଟପରେ ସାଇନ୍ ଇନ୍ କରିନାହାନ୍ତି, ଏବଂ ପାସୱାର୍ଡ ରଖୁଥିବା ପ୍ରୋଗ୍ରାମ୍ (keyring) କେବଳ ସେଠାରେ ଥାଏ।"
+# en: Your keyring asked you something and got no answer.
+keyring_waits = "ପାସୱାର୍ଡ ରଖୁଥିବା ପ୍ରୋଗ୍ରାମ୍ (keyring) ଆପଣଙ୍କୁ କିଛି ପଚାରିଥିଲା, କିନ୍ତୁ ତାହାକୁ ଉତ୍ତର ମିଳିଲା ନାହିଁ।"
+# en: Start Dardo again, and it asks you again.
+asks_again = "Dardo ରିଷ୍ଟାର୍ଟ କରନ୍ତୁ, ତା’ପରେ ଆପଣଙ୍କୁ ପୁଣି ପଚରାଯିବ।"
+# en: That is no key: it has a space in it, or a sign that no key has.
+is_no_key = "ଏହା API key ନୁହେଁ: ଏଥିରେ ସ୍ପେସ୍ ଅଛି, କିମ୍ବା ଏପରି ଏକ ଚିହ୍ନ ଅଛି ଯାହା କୌଣସି key ରେ ନ ଥାଏ।"
+# en: {name} does not accept this key.
+bad_key = "{name} ଏହି API key ଗ୍ରହଣ କରୁନାହିଁ।"
+# en: Look at it here: {page}
+see_key = "ଏହାକୁ ଏଠାରେ ଯାଞ୍ଚ କରନ୍ତୁ: {page}"
+# en: Nothing is left to pay {name} with. Top up your account there, or take another model.
+no_money = "{name} ରେ ଆପଣଙ୍କ ବାଲାନ୍ସ ସରିଯାଇଛି। ସେଠାରେ ଆପଣଙ୍କ ଆକାଉଣ୍ଟରେ ଟଙ୍କା ଭରନ୍ତୁ, କିମ୍ବା ଅନ୍ୟ ମଡେଲ୍ ବାଛନ୍ତୁ।"
+
+# en: {name} gives you no more for now.
+no_more = "{name} ରେ ଆପଣଙ୍କ ବ୍ୟବହାରର ସୀମା ଏବେ ପାଇଁ ସରିଯାଇଛି।"
+# en: Try again in {count} second.
+in_seconds.one = "ଏକ ସେକେଣ୍ଡ ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।"
+# en: Try again in {count} seconds.
+in_seconds.other = "{count} ସେକେଣ୍ଡ ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।"
+# en: Try again in {count} minute.
+in_minutes.one = "ଏକ ମିନିଟ୍ ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।"
+# en: Try again in {count} minutes.
+in_minutes.other = "{count} ମିନିଟ୍ ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।"
+# en: Try again in {count} hour, or take another model.
+in_hours.one = "ଏକ ଘଣ୍ଟା ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ, କିମ୍ବା ଅନ୍ୟ ମଡେଲ୍ ବାଛନ୍ତୁ।"
+# en: Try again in {count} hours, or take another model.
+in_hours.other = "{count} ଘଣ୍ଟା ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ, କିମ୍ବା ଅନ୍ୟ ମଡେଲ୍ ବାଛନ୍ତୁ।"
+# en: Try again in {count} day, or take another model.
+in_days.one = "ଏକ ଦିନ ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ, କିମ୍ବା ଅନ୍ୟ ମଡେଲ୍ ବାଛନ୍ତୁ।"
+# en: Try again in {count} days, or take another model.
+in_days.other = "{count} ଦିନ ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ, କିମ୍ବା ଅନ୍ୟ ମଡେଲ୍ ବାଛନ୍ତୁ।"
+# en: Try again later, or take another model.
+later = "ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ, କିମ୍ବା ଅନ୍ୟ ମଡେଲ୍ ବାଛନ୍ତୁ।"
+
+# en: {name} has no model {model}, or not for you.
+no_model = "{name} ରେ {model} ମଡେଲ୍ ନାହିଁ, କିମ୍ବା ତାହା ଆପଣଙ୍କ ପାଇଁ ଉପଲବ୍ଧ ନାହିଁ।"
+# en: {model} takes no pictures, and Dardo has to show it the screen.
+blind = "{model} ମଡେଲ୍ ଛବି ଦେଖିପାରେ ନାହିଁ, କିନ୍ତୁ ତାହାକୁ ସ୍କ୍ରିନ୍ ଦେଖାଇବା Dardo ର ଦରକାର।"
+# en: {model} has too little room for all that Dardo tells it.
+no_room = "Dardo ଯାହା ସବୁ କହେ, ତାହା ଧରିବା ପାଇଁ {model} ମଡେଲରେ ଯଥେଷ୍ଟ ଜାଗା ନାହିଁ।"
+# en: Load it with a context length of 20,000 or more in the program that runs it.
+more_room = "ମଡେଲ୍ ଯେଉଁ ପ୍ରୋଗ୍ରାମରେ ଚାଲେ, ସେଠାରେ ତାହାକୁ 20,000 କିମ୍ବା ତା’ଠାରୁ ଅଧିକ context length ସହ ଲୋଡ୍ କରନ୍ତୁ।"
+# en: To see which there are, type {command} in a terminal.
+see_models = "କେଉଁ ମଡେଲ୍ ସବୁ ଅଛି ଦେଖିବା ପାଇଁ ଟର୍ମିନାଲରେ {command} ଟାଇପ୍ କରନ୍ତୁ।"
+# en: {name} has no model that takes pictures, and Dardo has to show it the screen.
+all_blind = "{name} ରେ ଛବି ଦେଖିପାରୁଥିବା କୌଣସି ମଡେଲ୍ ନାହିଁ, କିନ୍ତୁ ମଡେଲକୁ ସ୍କ୍ରିନ୍ ଦେଖାଇବା Dardo ର ଦରକାର।"
+# en: To get one, type {command} in a terminal.
+get_one = "ଏପରି ମଡେଲ୍ ପାଇବା ପାଇଁ ଟର୍ମିନାଲରେ {command} ଟାଇପ୍ କରନ୍ତୁ।"
+# en: Which model of {name}? Take one.
+which_model = "{name} ର କେଉଁ ମଡେଲ୍? ଗୋଟିଏ ବାଛନ୍ତୁ।"
+# en: {name} does not say which models you have there. Write the name of one.
+write_model = "ସେଠାରେ ଆପଣଙ୍କ ପାଇଁ କେଉଁ ମଡେଲ୍ ଅଛି, ତାହା {name} ଜଣାଉନାହିଁ। ସେଥିରୁ ଗୋଟିକର ନାମ ଲେଖନ୍ତୁ।"
+
+# en: {name} needs an address, which looks like {example}.
+no_address = "{name} ପାଇଁ ଗୋଟିଏ ଠିକଣା ଦରକାର, ଯାହା {example} ପରି ଥାଏ।"
+# en: That is no address. One looks like {example}.
+is_no_address = "ଏହା ସଠିକ୍ ଠିକଣା ନୁହେଁ। ଠିକଣା {example} ପରି ଥାଏ।"
+# en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
+has_password = "ଏହି ଠିକଣାରେ ୟୁଜରଙ୍କ ନାମ କିମ୍ବା ପାସୱାର୍ଡ ଅଛି, କିମ୍ବା ପ୍ରଶ୍ନ ଚିହ୍ନ ପରେ କିଛି ଲେଖାଅଛି। ତାହାକୁ କାଢ଼ି ଦିଅନ୍ତୁ, ଏବଂ Dardo କୁ API key ଅଲଗା କରି ଦିଅନ୍ତୁ।"
+# en: That address begins with http://, so others on the way could read your key and your screen. It has to begin with https://.
+is_open = "ଏହି ଠିକଣା http:// ରୁ ଆରମ୍ଭ ହୁଏ, ତେଣୁ ନେଟୱାର୍କରେ ଅନ୍ୟମାନେ ଆପଣଙ୍କ API key ପଢ଼ିପାରିବେ ଏବଂ ଆପଣଙ୍କ ସ୍କ୍ରିନ୍ ଦେଖିପାରିବେ। ଏହା https:// ରୁ ଆରମ୍ଭ ହେବା ଦରକାର।"
+# en: {name} answers at {address}, but not as a model does.
+bad_address = "{address} ରେ {name} ଠାରୁ ଉତ୍ତର ଆସୁଛି, କିନ୍ତୁ ତାହା ମଡେଲର ଉତ୍ତର ପରି ନୁହେଁ।"
+# en: Is /v1 missing at the end?
+is_v1_missing = "ଠିକଣାର ଶେଷରେ /v1 ଛାଡ଼ିଯାଇଛି କି?"
+# en: Is that address right?
+is_it_right = "ଏହି ଠିକଣା ଠିକ୍ ଅଛି କି?"
+
+# en: {name} does not answer at {address}. Is it running?
+away = "{address} ରେ {name} ଠାରୁ କୌଣସି ଉତ୍ତର ଆସୁନାହିଁ। ତାହା ଚାଲୁ ଅଛି କି?"
+# en: To start it, type {command} in a terminal.
+start_it = "ତାହାକୁ ଚାଲୁ କରିବା ପାଇଁ ଟର୍ମିନାଲରେ {command} ଟାଇପ୍ କରନ୍ତୁ।"
+# en: Start its server in {name}.
+start_there = "{name} ଭିତରେ ତାହାର ସର୍ଭର ଚାଲୁ କରନ୍ତୁ।"
+
+# en: Dardo cannot reach {name}. Check your connection or proxy, then try again.
+unreached = "Dardo ଏବେ {name} ପର୍ଯ୍ୟନ୍ତ ପହଞ୍ଚିପାରୁନାହିଁ। ଆପଣଙ୍କ କନେକ୍ସନ୍ କିମ୍ବା ପ୍ରକ୍ସି ଯାଞ୍ଚ କରନ୍ତୁ, ତା’ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।"
+# en: {name} cannot reach the internet. Check your connection or proxy, then try again.
+offline = "{name} ଇଣ୍ଟରନେଟ୍ ପର୍ଯ୍ୟନ୍ତ ପହଞ୍ଚିପାରୁନାହିଁ। ଆପଣଙ୍କ କନେକ୍ସନ୍ କିମ୍ବା ପ୍ରକ୍ସି ଯାଞ୍ଚ କରନ୍ତୁ, ତା’ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।"
+# en: {name} is busy, or has a problem of its own. Try again in a minute.
+busy = "{name} ଏବେ ବ୍ୟସ୍ତ ଅଛି, କିମ୍ବା ସେଠାରେ କିଛି ସମସ୍ୟା ଅଛି। ଏକ ମିନିଟ୍ ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।"
+# en: {name} has not said a word in {count} minute. Try again.
+slow.one = "ଏକ ମିନିଟ୍ ହେଲା {name} ଠାରୁ କିଛି ଆସିନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।"
+# en: {name} has not said a word in {count} minutes. Try again.
+slow.other = "{count} ମିନିଟ୍ ହେଲା {name} ଠାରୁ କିଛି ଆସିନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।"
+# en: {name} broke off in the middle of its answer. Try again.
+broke_off = "{name} ର ଉତ୍ତର ମଝିରେ ଅଟକିଗଲା। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।"
+# en: {name} ended before it said anything. Type {command} in a terminal: it says there what is wrong.
+ended = "{name} କିଛି କହିବା ପୂର୍ବରୁ ବନ୍ଦ ହୋଇଗଲା। ଟର୍ମିନାଲରେ {command} ଟାଇପ୍ କରନ୍ତୁ: କ’ଣ ସମସ୍ୟା ଅଛି ତାହା ସେଠାରେ ଦେଖାଯିବ।"
+# en: {name} answered without a word. Take another model.
+no_words = "{name} ର ଉତ୍ତରରେ କିଛି ଲେଖା ନ ଥିଲା। ଅନ୍ୟ ମଡେଲ୍ ବାଛନ୍ତୁ।"
+# en: {name} did not answer as it should: {said}
+odd = "{name} ର ଉତ୍ତର ଯେପରି ହେବା କଥା ସେପରି ନ ଥିଲା: {said}"
+# en: {name} answers, but Dardo could not save your choice. {why}
+not_kept = "{name} ଠାରୁ ଉତ୍ତର ଆସୁଛି, କିନ୍ତୁ Dardo ଏହି ସେଟିଂ ସେଭ୍ କରିପାରିଲା ନାହିଁ। {why}"
+
+# en: {name} charges for the whole conversation again at every step.
+charges_again = "{name} ରେ ପ୍ରତ୍ୟେକ ଷ୍ଟେପରେ ପୂରା କଥାବାର୍ତ୍ତାର ଟଙ୍କା ପୁଣି ଲାଗେ।"
+
+[barred]
+# en: {company} does not let other programs use {plan}.
+no_others = "{company} ଅନ୍ୟ ପ୍ରୋଗ୍ରାମକୁ {plan} ବ୍ୟବହାର କରିବାକୁ ଦିଏ ନାହିଁ।"
+# en: {company} allows {plan} only in programming tools, and Dardo is none.
+only_tools = "{company} କେବଳ ପ୍ରୋଗ୍ରାମିଂ ଟୁଲରେ {plan} ବ୍ୟବହାର କରିବାକୁ ଦିଏ, ଏବଂ Dardo ସେପରି ଟୁଲ୍ ନୁହେଁ।"
+# en: {company} allows {plan} only in programs that it names, and Dardo is none of them.
+only_named = "{company} ଯେଉଁ ପ୍ରୋଗ୍ରାମଗୁଡ଼ିକର ନାମ ଦେଇଛି, କେବଳ ସେଗୁଡ଼ିକରେ {plan} ବ୍ୟବହାର କରିବାକୁ ଦିଏ, ଏବଂ Dardo ସେଥିରେ ନାହିଁ।"
+# en: There is no documented way for other programs to use {plan}.
+no_way = "ଅନ୍ୟ ପ୍ରୋଗ୍ରାମରେ {plan} ବ୍ୟବହାର କରିବାର ଉପାୟ କୌଣସି ଡକୁମେଣ୍ଟରେ ଦିଆଯାଇନାହିଁ।"
+# en: It is not clear yet whether other programs may use {plan}.
+unclear = "ଅନ୍ୟ ପ୍ରୋଗ୍ରାମକୁ {plan} ବ୍ୟବହାର କରିବାର ଅନୁମତି ଅଛି କି ନାହିଁ, ତାହା ଏପର୍ଯ୍ୟନ୍ତ ସ୍ପଷ୍ଟ ନୁହେଁ।"
+# en: Dardo does work with a key of {name}.
+with_a_key = "{name} ର API key ସହ Dardo କାମ କରେ।"
+# en: What {company} says: {page}
+see = "{company} ଏ ବିଷୟରେ ଯାହା କହେ: {page}"
+
 [hearing]
 # en: No speech heard
 nothing = "କିଛି ଶୁଭିଲା ନାହିଁ"
@@ -1761,6 +1892,24 @@ today = "{number}, ଆଜି"
 yesterday = "{number}, ଗତକାଲି"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.6.0"]
+# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
+new.others_think.does = "ଏବେ ଅନ୍ୟ AI ମଧ୍ୟ Dardo ପାଇଁ ଭାବିପାରେ, ଯେପରି ChatGPT କିମ୍ବା Gemini"
+# en: How to change it: “Models”, on Dardo’s page at GitHub
+new.how_to_change.does = "ବଦଳାଇବାର ଉପାୟ: GitHub ରେ Dardo ର ପେଜରେ “Models”"
+# en: Dardo is tried with Claude: report what fails with yours
+new.tried_with_claude.does = "Dardo ର ପରୀକ୍ଷା Claude ସହ ହୁଏ: ଅନ୍ୟ AI ରେ ଯାହା ନ ଚାଲେ, ରିପୋର୍ଟ କରନ୍ତୁ"
+# en: Whoever thinks gets your words and screen, not your voice
+new.what_it_gets.does = "ଭାବୁଥିବା AI କୁ ଆପଣଙ୍କ କଥା ଓ ସ୍କ୍ରିନ୍ ମିଳେ, ସ୍ୱର ନୁହେଁ"
+# en: With an AI on this Mac, your screen stays here too
+new.on_this_mac.does = "AI ଏହି Mac ରେ ଥିଲେ ଆପଣଙ୍କ ସ୍କ୍ରିନ୍ ମଧ୍ୟ ଏଠାରେ ରୁହେ"
+# en: A small AI is for single typed steps, not for your voice
+new.small_ones.does = "ଛୋଟ AI ଟାଇପ୍ କରାଯାଇଥିବା ଗୋଟିଏ ଗୋଟିଏ ଷ୍ଟେପ୍ ପାଇଁ, ଆପଣଙ୍କ ସ୍ୱର ପାଇଁ ନୁହେଁ"
+# en: If you change nothing, Claude thinks for Dardo as before
+new.nothing_changes.does = "କିଛି ନ ବଦଳାଇଲେ ପୂର୍ବ ପରି Claude ହିଁ Dardo ପାଇଁ ଭାବେ"
+# en: After “don’t delete anything”, commands that delete wait too
+better.commands_wait = "“don’t delete anything” କହିଲେ ଡିଲିଟ୍ କରୁଥିବା କମାଣ୍ଡ ମଧ୍ୟ ଅପେକ୍ଷା କରେ"
 
 [news."0.5.8"]
 # en: The menu shows which Claude account pays

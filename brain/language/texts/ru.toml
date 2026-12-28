@@ -1631,6 +1631,147 @@ home_is_closed = "Dardo не может записывать в вашу пап�
 # en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
 only_a_script = "Эта модель лишь повторяет сценарий, и только в пробном запуске. Укажите настоящую модель как provider в ~/.config/dardo/config.toml."
 
+[unready]
+# en: Dardo does not find {name} on this computer. Get it here: {page}
+no_program = "Dardo не находит на этом компьютере программу {name}. Скачайте ее здесь: {page}"
+# en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
+no_sign_in = "Никто не вошел в программу {name}. Введите {command} в терминале и войдите."
+
+# en: {name} needs a key.
+no_key = "Для {name} нужен ключ API."
+# en: Type {command} in a terminal, then start Dardo again.
+type_it = "Введите {command} в терминале, а затем снова запустите Dardo."
+# en: The key of {name} is saved, but your system does not hand it out. {why}
+key_is_kept = "Ключ сервиса {name} сохранен, но ваша система его не выдает. {why}"
+# en: There is no keyring here. GNOME Keyring, KWallet and KeePassXC are one.
+no_keyring = "Здесь нет программы, которая хранит пароли, например GNOME Keyring, KWallet или KeePassXC."
+# en: Nobody is signed in to a desktop here, and only that has a keyring.
+no_desktop = "Никто не вошел здесь в графическую среду, а программа, которая хранит пароли, работает только в ней."
+# en: Your keyring asked you something and got no answer.
+keyring_waits = "Программа, которая хранит ваши пароли, о чем-то спросила и не получила ответа."
+# en: Start Dardo again, and it asks you again.
+asks_again = "Запустите Dardo снова, и вопрос появится еще раз."
+# en: That is no key: it has a space in it, or a sign that no key has.
+is_no_key = "Это не ключ: в нем есть пробел или знак, которого в ключах не бывает."
+# en: {name} does not accept this key.
+bad_key = "{name} не принимает этот ключ."
+# en: Look at it here: {page}
+see_key = "Проверьте его здесь: {page}"
+# en: Nothing is left to pay {name} with. Top up your account there, or take another model.
+no_money = "На вашем счете в сервисе {name} закончились средства. Пополните его или выберите другую модель."
+
+# en: {name} gives you no more for now.
+no_more = "Лимит, который дает вам {name}, пока исчерпан."
+# en: Try again in {count} second.
+in_seconds.one = "Попробуйте еще раз через {count} секунду."
+# en: Try again in {count} seconds.
+in_seconds.few = "Попробуйте еще раз через {count} секунды."
+# en: Try again in {count} seconds.
+in_seconds.other = "Попробуйте еще раз через {count} секунд."
+# en: Try again in {count} minute.
+in_minutes.one = "Попробуйте еще раз через {count} минуту."
+# en: Try again in {count} minutes.
+in_minutes.few = "Попробуйте еще раз через {count} минуты."
+# en: Try again in {count} minutes.
+in_minutes.other = "Попробуйте еще раз через {count} минут."
+# en: Try again in {count} hour, or take another model.
+in_hours.one = "Попробуйте еще раз через {count} час или выберите другую модель."
+# en: Try again in {count} hours, or take another model.
+in_hours.few = "Попробуйте еще раз через {count} часа или выберите другую модель."
+# en: Try again in {count} hours, or take another model.
+in_hours.other = "Попробуйте еще раз через {count} часов или выберите другую модель."
+# en: Try again in {count} day, or take another model.
+in_days.one = "Попробуйте еще раз через {count} день или выберите другую модель."
+# en: Try again in {count} days, or take another model.
+in_days.few = "Попробуйте еще раз через {count} дня или выберите другую модель."
+# en: Try again in {count} days, or take another model.
+in_days.other = "Попробуйте еще раз через {count} дней или выберите другую модель."
+# en: Try again later, or take another model.
+later = "Попробуйте еще раз позже или выберите другую модель."
+
+# en: {name} has no model {model}, or not for you.
+no_model = "У {name} нет модели {model}, или она вам недоступна."
+# en: {model} takes no pictures, and Dardo has to show it the screen.
+blind = "Модель {model} не принимает изображения, а Dardo должен показывать ей экран."
+# en: {model} has too little room for all that Dardo tells it.
+no_room = "В модель {model} не помещается всё, что передает ей Dardo."
+# en: Load it with a context length of 20,000 or more in the program that runs it.
+more_room = "Загрузите ее в программе, где она работает, с длиной контекста (Context Length) не меньше 20 000."
+# en: To see which there are, type {command} in a terminal.
+see_models = "Чтобы увидеть, какие модели доступны, введите {command} в терминале."
+# en: {name} has no model that takes pictures, and Dardo has to show it the screen.
+all_blind = "У {name} нет модели, которая принимает изображения, а Dardo должен показывать модели экран."
+# en: To get one, type {command} in a terminal.
+get_one = "Чтобы скачать такую модель, введите {command} в терминале."
+# en: Which model of {name}? Take one.
+which_model = "Какая модель? Выберите одну из тех, что есть у {name}."
+# en: {name} does not say which models you have there. Write the name of one.
+write_model = "{name} не сообщает, какие модели у вас там есть. Введите название одной из них."
+
+# en: {name} needs an address, which looks like {example}.
+no_address = "Для {name} нужен адрес вида {example} или похожий."
+# en: That is no address. One looks like {example}.
+is_no_address = "Это не адрес. Нужен адрес вида {example} или похожий."
+# en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
+has_password = "В этом адресе есть имя пользователя, пароль или что-то после вопросительного знака. Уберите это, а ключ введите отдельно."
+# en: That address begins with http://, so others on the way could read your key and your screen. It has to begin with https://.
+is_open = "Этот адрес начинается с http://, поэтому кто-то по пути мог бы прочитать ваш ключ и ваш экран. Он должен начинаться с https://."
+# en: {name} answers at {address}, but not as a model does.
+bad_address = "По адресу {address} отвечает {name}, но не так, как модель."
+# en: Is /v1 missing at the end?
+is_v1_missing = "Не пропущено ли /v1 в конце?"
+# en: Is that address right?
+is_it_right = "Правильный ли это адрес?"
+
+# en: {name} does not answer at {address}. Is it running?
+away = "По адресу {address} не отвечает {name}. Запущена ли эта программа?"
+# en: To start it, type {command} in a terminal.
+start_it = "Чтобы запустить ее, введите {command} в терминале."
+# en: Start its server in {name}.
+start_there = "Запустите сервер в программе {name}."
+
+# en: Dardo cannot reach {name}. Check your connection or proxy, then try again.
+unreached = "Dardo не может связаться с сервисом {name}. Проверьте подключение или прокси и попробуйте еще раз."
+# en: {name} cannot reach the internet. Check your connection or proxy, then try again.
+offline = "{name} не может подключиться к интернету. Проверьте подключение или прокси и попробуйте еще раз."
+# en: {name} is busy, or has a problem of its own. Try again in a minute.
+busy = "У {name} сейчас много работы или собственные неполадки. Попробуйте еще раз через минуту."
+# en: {name} has not said a word in {count} minute. Try again.
+slow.one = "{name} не отвечает уже {count} минуту. Попробуйте еще раз."
+# en: {name} has not said a word in {count} minutes. Try again.
+slow.few = "{name} не отвечает уже {count} минуты. Попробуйте еще раз."
+# en: {name} has not said a word in {count} minutes. Try again.
+slow.other = "{name} не отвечает уже {count} минут. Попробуйте еще раз."
+# en: {name} broke off in the middle of its answer. Try again.
+broke_off = "{name}: ответ оборвался на середине. Попробуйте еще раз."
+# en: {name} ended before it said anything. Type {command} in a terminal: it says there what is wrong.
+ended = "Программа {name} завершила работу, ничего не ответив. Введите {command} в терминале: там будет видно, что не так."
+# en: {name} answered without a word. Take another model.
+no_words = "{name} присылает пустой ответ. Выберите другую модель."
+# en: {name} did not answer as it should: {said}
+odd = "{name} отвечает не так, как нужно: {said}"
+# en: {name} answers, but Dardo could not save your choice. {why}
+not_kept = "{name} отвечает, но Dardo не удалось сохранить ваш выбор. {why}"
+
+# en: {name} charges for the whole conversation again at every step.
+charges_again = "{name} на каждом шаге заново берет плату за весь разговор."
+
+[barred]
+# en: {company} does not let other programs use {plan}.
+no_others = "{company} не разрешает другим программам использовать {plan}."
+# en: {company} allows {plan} only in programming tools, and Dardo is none.
+only_tools = "{company} разрешает {plan} только в инструментах для программирования, а Dardo к ним не относится."
+# en: {company} allows {plan} only in programs that it names, and Dardo is none of them.
+only_named = "{company} разрешает {plan} только в программах из своего списка, а Dardo среди них нет."
+# en: There is no documented way for other programs to use {plan}.
+no_way = "Нет задокументированного способа использовать {plan} в других программах."
+# en: It is not clear yet whether other programs may use {plan}.
+unclear = "Пока неясно, можно ли другим программам использовать {plan}."
+# en: Dardo does work with a key of {name}.
+with_a_key = "Зато Dardo работает с ключом API сервиса {name}."
+# en: What {company} says: {page}
+see = "Что говорит об этом {company}: {page}"
+
 [hearing]
 # en: No speech heard
 nothing = "Речи не слышно"
@@ -1803,6 +1944,24 @@ today = "{number}, сегодня"
 yesterday = "{number}, вчера"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.6.0"]
+# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
+new.others_think.does = "За Dardo может думать и ChatGPT, Gemini или другой ИИ"
+# en: How to change it: “Models”, on Dardo’s page at GitHub
+new.how_to_change.does = "Как это изменить: «Models» на странице Dardo на GitHub"
+# en: Dardo is tried with Claude: report what fails with yours
+new.tried_with_claude.does = "Dardo проверен с Claude: сообщите о сбоях с вашим ИИ"
+# en: Whoever thinks gets your words and screen, not your voice
+new.what_it_gets.does = "ИИ получает ваши слова и экран, но не ваш голос"
+# en: With an AI on this Mac, your screen stays here too
+new.on_this_mac.does = "Если ИИ на этом Mac, ваш экран тоже остается здесь"
+# en: A small AI is for single typed steps, not for your voice
+new.small_ones.does = "Маленькому ИИ пишите по одному шагу, а не говорите"
+# en: If you change nothing, Claude thinks for Dardo as before
+new.nothing_changes.does = "Если ничего не менять, за Dardo и дальше думает Claude"
+# en: After “don’t delete anything”, commands that delete wait too
+better.commands_wait = "После «don’t delete anything» ждут и команды удаления"
 
 [news."0.5.8"]
 # en: The menu shows which Claude account pays

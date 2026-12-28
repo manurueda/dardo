@@ -551,8 +551,8 @@ mod tests {
             ),
             (
                 no_room("lmstudio"),
-                "“m” has too little room for all that Dardo tells it. Load it there with a context length of 20,000 \
-                 or more.",
+                "“m” has too little room for all that Dardo tells it. Load it with a context length of 20,000 or \
+                 more in the program that runs it.",
             ),
             (
                 no_room("groq"),
@@ -618,10 +618,10 @@ mod tests {
                     of: "Groq",
                     why: NotOpen::NoKeyring,
                 },
-                "Groq answers, but Dardo could not write that down. There is no keyring here. GNOME Keyring, KWallet \
+                "Groq answers, but Dardo could not save your choice. There is no keyring here. GNOME Keyring, KWallet \
                  and KeePassXC are one.",
-                "Groq contesta, pero Dardo no ha podido apuntarlo. Aquí no hay ningún llavero. Sirven GNOME Keyring, \
-                 KWallet y KeePassXC.",
+                "Groq contesta, pero Dardo no ha podido guardar tu elección. Aquí no hay ningún llavero. Sirven GNOME \
+                 Keyring, KWallet y KeePassXC.",
             ),
             (
                 kept(NotOpen::NoDesktop),

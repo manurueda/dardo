@@ -1590,6 +1590,137 @@ home_is_closed = "A Dardo nem tud írni az Ön saját mappájába ({why}), ezér
 # en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
 only_a_script = "Ez a modell csak szkriptet játszik le, azt is csak próbafutásban. Adjon meg egy valódi modellt provider néven itt: ~/.config/dardo/config.toml."
 
+[unready]
+# en: Dardo does not find {name} on this computer. Get it here: {page}
+no_program = "A Dardo nem találja ezen a számítógépen: {name}. Innen töltheti le: {page}"
+# en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
+no_sign_in = "Senki sem jelentkezett be ide: {name}. A bejelentkezéshez ezt írja be a terminálba: {command}"
+
+# en: {name} needs a key.
+no_key = "{name}: ehhez API-kulcs kell."
+# en: Type {command} in a terminal, then start Dardo again.
+type_it = "Indítsa újra a Dardót, miután ezt beírta a terminálba: {command}"
+# en: The key of {name} is saved, but your system does not hand it out. {why}
+key_is_kept = "{name}: az API-kulcs mentve van, de a rendszere nem adja ki. {why}"
+# en: There is no keyring here. GNOME Keyring, KWallet and KeePassXC are one.
+no_keyring = "Ezen a számítógépen nincs kulcstartó. Használható a GNOME Keyring, a KWallet és a KeePassXC."
+# en: Nobody is signed in to a desktop here, and only that has a keyring.
+no_desktop = "Itt senki sincs bejelentkezve asztali környezetbe, és csak ott van kulcstartó."
+# en: Your keyring asked you something and got no answer.
+keyring_waits = "A kulcskarikája kérdezett Öntől valamit, de nem kapott választ."
+# en: Start Dardo again, and it asks you again.
+asks_again = "Indítsa újra a Dardót, és újra megkapja a kérdést."
+# en: That is no key: it has a space in it, or a sign that no key has.
+is_no_key = "Ez nem API-kulcs: szóköz van benne, vagy olyan karakter, amely egyetlen kulcsban sem szerepel."
+# en: {name} does not accept this key.
+bad_key = "{name} nem fogadja el ezt az API-kulcsot."
+# en: Look at it here: {page}
+see_key = "Itt ellenőrizheti a kulcsát: {page}"
+# en: Nothing is left to pay {name} with. Top up your account there, or take another model.
+no_money = "Elfogyott az egyenlege itt: {name}. Töltse fel, vagy válasszon másik modellt."
+
+# en: {name} gives you no more for now.
+no_more = "Egyelőre elfogyott a kerete itt: {name}."
+# en: Try again in {count} second.
+in_seconds.one = "Próbálja újra {count} másodperc múlva."
+# en: Try again in {count} seconds.
+in_seconds.other = "Próbálja újra {count} másodperc múlva."
+# en: Try again in {count} minute.
+in_minutes.one = "Próbálja újra {count} perc múlva."
+# en: Try again in {count} minutes.
+in_minutes.other = "Próbálja újra {count} perc múlva."
+# en: Try again in {count} hour, or take another model.
+in_hours.one = "Próbálja újra {count} óra múlva, vagy válasszon másik modellt."
+# en: Try again in {count} hours, or take another model.
+in_hours.other = "Próbálja újra {count} óra múlva, vagy válasszon másik modellt."
+# en: Try again in {count} day, or take another model.
+in_days.one = "Próbálja újra {count} nap múlva, vagy válasszon másik modellt."
+# en: Try again in {count} days, or take another model.
+in_days.other = "Próbálja újra {count} nap múlva, vagy válasszon másik modellt."
+# en: Try again later, or take another model.
+later = "Próbálja újra később, vagy válasszon másik modellt."
+
+# en: {name} has no model {model}, or not for you.
+no_model = "{name}: itt nincs {model} nevű modell, vagy Ön nem férhet hozzá."
+# en: {model} takes no pictures, and Dardo has to show it the screen.
+blind = "{model} nem lát képeket, pedig a Dardónak meg kell mutatnia neki a képernyőt."
+# en: {model} has too little room for all that Dardo tells it.
+no_room = "{model}: nincs benne elég hely mindannak, amit a Dardo mond neki."
+# en: Load it with a context length of 20,000 or more in the program that runs it.
+more_room = "Töltse be a modellt ott, ahol fut, legalább 20 000-es kontextushosszal."
+# en: To see which there are, type {command} in a terminal.
+see_models = "Ha látni szeretné, milyen modellek vannak, ezt írja be a terminálba: {command}"
+# en: {name} has no model that takes pictures, and Dardo has to show it the screen.
+all_blind = "{name}: egyik modell sem lát képeket, pedig a Dardónak meg kell mutatnia a képernyőt."
+# en: To get one, type {command} in a terminal.
+get_one = "Egy megfelelő modellhez ezt írja be a terminálba: {command}"
+# en: Which model of {name}? Take one.
+which_model = "{name}: melyik modell legyen? Válasszon egyet."
+# en: {name} does not say which models you have there. Write the name of one.
+write_model = "{name} nem mondja meg, milyen modelljei vannak ott. Írja be egy modell nevét."
+
+# en: {name} needs an address, which looks like {example}.
+no_address = "{name}: ehhez egy cím kell, például {example} vagy hasonló."
+# en: That is no address. One looks like {example}.
+is_no_address = "Ez nem cím. Egy cím például {example} vagy hasonló."
+# en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
+has_password = "Ebben a címben felhasználónév, jelszó vagy kérdőjel utáni rész van. Törölje ki belőle, és az API-kulcsot külön adja meg a Dardónak."
+# en: That address begins with http://, so others on the way could read your key and your screen. It has to begin with https://.
+is_open = "Ez a cím a http:// előtaggal kezdődik, így útközben mások is elolvashatják az API-kulcsát, és láthatják a képernyőjét. A https:// előtaggal kell kezdődnie."
+# en: {name} answers at {address}, but not as a model does.
+bad_address = "{name} válaszol a {address} címen, de nem úgy, ahogy egy modell."
+# en: Is /v1 missing at the end?
+is_v1_missing = "Nem hiányzik a /v1 a végéről?"
+# en: Is that address right?
+is_it_right = "Helyes ez a cím?"
+
+# en: {name} does not answer at {address}. Is it running?
+away = "{name} nem válaszol a {address} címen. Fut a program?"
+# en: To start it, type {command} in a terminal.
+start_it = "Az indításához ezt írja be a terminálba: {command}"
+# en: Start its server in {name}.
+start_there = "Indítsa el a szervert ebben a programban: {name}."
+
+# en: Dardo cannot reach {name}. Check your connection or proxy, then try again.
+unreached = "A Dardo nem éri el ezt: {name}. Ellenőrizze a kapcsolatot vagy a proxyt, aztán próbálja újra."
+# en: {name} cannot reach the internet. Check your connection or proxy, then try again.
+offline = "{name} nem éri el az internetet. Ellenőrizze a kapcsolatot vagy a proxyt, aztán próbálja újra."
+# en: {name} is busy, or has a problem of its own. Try again in a minute.
+busy = "{name} túlterhelt, vagy nála van a hiba. Próbálja újra egy perc múlva."
+# en: {name} has not said a word in {count} minute. Try again.
+slow.one = "{name} már {count} perce nem szólt semmit. Próbálja újra."
+# en: {name} has not said a word in {count} minutes. Try again.
+slow.other = "{name} már {count} perce nem szólt semmit. Próbálja újra."
+# en: {name} broke off in the middle of its answer. Try again.
+broke_off = "{name} félbehagyta a válaszát. Próbálja újra."
+# en: {name} ended before it said anything. Type {command} in a terminal: it says there what is wrong.
+ended = "{name} kilépett, mielőtt bármit mondott volna. A terminálban kiderül, mi a baj, ha ezt beírja: {command}"
+# en: {name} answered without a word. Take another model.
+no_words = "{name} üres választ adott. Válasszon másik modellt."
+# en: {name} did not answer as it should: {said}
+odd = "{name} nem a várt módon válaszolt: {said}"
+# en: {name} answers, but Dardo could not save your choice. {why}
+not_kept = "{name} válaszol, de a Dardo nem tudta menteni a beállítást. {why}"
+
+# en: {name} charges for the whole conversation again at every step.
+charges_again = "{name} minden lépésnél újra felszámítja az egész beszélgetést."
+
+[barred]
+# en: {company} does not let other programs use {plan}.
+no_others = "{company} nem engedi, hogy más programok használják: {plan}."
+# en: {company} allows {plan} only in programming tools, and Dardo is none.
+only_tools = "{company} csak programozási eszközökben engedi ezt: {plan}. A Dardo nem ilyen eszköz."
+# en: {company} allows {plan} only in programs that it names, and Dardo is none of them.
+only_named = "{company} csak az általa megnevezett programokban engedi ezt: {plan}. A Dardo nincs köztük."
+# en: There is no documented way for other programs to use {plan}.
+no_way = "Nincs dokumentált módja annak, hogy más programok ezt használják: {plan}."
+# en: It is not clear yet whether other programs may use {plan}.
+unclear = "Még nem világos, hogy más programok használhatják-e ezt: {plan}."
+# en: Dardo does work with a key of {name}.
+with_a_key = "{name} API-kulccsal viszont működik a Dardo."
+# en: What {company} says: {page}
+see = "{company} erről ezt írja: {page}"
+
 [hearing]
 # en: No speech heard
 nothing = "Nem hallottam beszédet"
@@ -1760,6 +1891,24 @@ today = "{number}, ma"
 yesterday = "{number}, tegnap"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.6.0"]
+# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
+new.others_think.does = "A Dardo más AI-val is gondolkodhat, például a ChatGPT-vel"
+# en: How to change it: “Models”, on Dardo’s page at GitHub
+new.how_to_change.does = "Így válthat: „Models” a Dardo GitHub-oldalán"
+# en: Dardo is tried with Claude: report what fails with yours
+new.tried_with_claude.does = "A Dardót Claude-dal teszteljük: jelentse a saját AI-ja hibáit"
+# en: Whoever thinks gets your words and screen, not your voice
+new.what_it_gets.does = "Az AI a szavait és a képernyőjét kapja meg, a hangját nem"
+# en: With an AI on this Mac, your screen stays here too
+new.on_this_mac.does = "Ha az AI ezen a Macen fut, a képernyője is itt marad"
+# en: A small AI is for single typed steps, not for your voice
+new.small_ones.does = "A kis AI egy-egy begépelt lépésre való, nem a hangjára"
+# en: If you change nothing, Claude thinks for Dardo as before
+new.nothing_changes.does = "Ha nem változtat semmin, továbbra is a Claude gondolkodik"
+# en: After “don’t delete anything”, commands that delete wait too
+better.commands_wait = "A „don’t delete anything” után a törlő parancsok is várnak"
 
 [news."0.5.8"]
 # en: The menu shows which Claude account pays

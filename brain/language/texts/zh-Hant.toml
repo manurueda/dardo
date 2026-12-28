@@ -1549,6 +1549,127 @@ home_is_closed = "Dardo 無法在你的個人專屬檔案夾裡寫入（{why}）
 # en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
 only_a_script = "這個模型只會照腳本重播，而且只在試跑時才這樣做。請在 ~/.config/dardo/config.toml 裡用 provider 指定一個真正的模型。"
 
+[unready]
+# en: Dardo does not find {name} on this computer. Get it here: {page}
+no_program = "在這台電腦上沒有找到 {name}。請從這裡取得：{page}"
+# en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
+no_sign_in = "還沒有登入 {name}。請在終端機裡輸入{command}並登入。"
+
+# en: {name} needs a key.
+no_key = "使用 {name} 需要 API 金鑰。"
+# en: Type {command} in a terminal, then start Dardo again.
+type_it = "請在終端機裡輸入{command}並按 Enter，然後重新啟動 Dardo。"
+# en: The key of {name} is saved, but your system does not hand it out. {why}
+key_is_kept = "{name} 的 API 金鑰已經儲存，但系統沒有把它交給 Dardo。{why}"
+# en: There is no keyring here. GNOME Keyring, KWallet and KeePassXC are one.
+no_keyring = "這裡沒有鑰匙圈（保存密碼的程式）。可以用 GNOME Keyring、KWallet 或 KeePassXC。"
+# en: Nobody is signed in to a desktop here, and only that has a keyring.
+no_desktop = "這裡沒有人登入桌面，而鑰匙圈（保存密碼的程式）只有桌面上才有。"
+# en: Your keyring asked you something and got no answer.
+keyring_waits = "鑰匙圈（保存密碼的程式）問了你一個問題，但沒有得到回答。"
+# en: Start Dardo again, and it asks you again.
+asks_again = "請重新啟動 Dardo，它會再問你一次。"
+# en: That is no key: it has a space in it, or a sign that no key has.
+is_no_key = "這不是 API 金鑰：裡面有空格，或是有 API 金鑰裡不會出現的字元。"
+# en: {name} does not accept this key.
+bad_key = "{name} 不接受這個 API 金鑰。"
+# en: Look at it here: {page}
+see_key = "請在這裡查看 API 金鑰：{page}"
+# en: Nothing is left to pay {name} with. Top up your account there, or take another model.
+no_money = "你在 {name} 的餘額不夠了。請在那裡儲值，或是換一個模型。"
+
+# en: {name} gives you no more for now.
+no_more = "你的 {name} 用量暫時用完了。"
+# en: Try again in {count} seconds.
+in_seconds.other = "請過 {count} 秒再試。"
+# en: Try again in {count} minutes.
+in_minutes.other = "請過 {count} 分鐘再試。"
+# en: Try again in {count} hours, or take another model.
+in_hours.other = "請過 {count} 小時再試，或是換一個模型。"
+# en: Try again in {count} days, or take another model.
+in_days.other = "請過 {count} 天再試，或是換一個模型。"
+# en: Try again later, or take another model.
+later = "請晚一點再試，或是換一個模型。"
+
+# en: {name} has no model {model}, or not for you.
+no_model = "{name} 沒有{model}這個模型，或是你的帳號不能用它。"
+# en: {model} takes no pictures, and Dardo has to show it the screen.
+blind = "{model}不能接收圖片，而 Dardo 需要把螢幕給它看。"
+# en: {model} has too little room for all that Dardo tells it.
+no_room = "{model}裝不下 Dardo 要告訴它的全部內容。"
+# en: Load it with a context length of 20,000 or more in the program that runs it.
+more_room = "請在執行模型的程式裡重新載入這個模型，把上下文長度設為 20,000 或更大。"
+# en: To see which there are, type {command} in a terminal.
+see_models = "在終端機裡輸入{command}可以查看有哪些模型。"
+# en: {name} has no model that takes pictures, and Dardo has to show it the screen.
+all_blind = "{name} 沒有能接收圖片的模型，而 Dardo 需要把螢幕給模型看。"
+# en: To get one, type {command} in a terminal.
+get_one = "在終端機裡輸入{command}可以下載一個能接收圖片的模型。"
+# en: Which model of {name}? Take one.
+which_model = "要用 {name} 的哪個模型？請選一個。"
+# en: {name} does not say which models you have there. Write the name of one.
+write_model = "{name} 沒有說明你在那裡有哪些模型。請輸入其中一個的名稱。"
+
+# en: {name} needs an address, which looks like {example}.
+no_address = "使用 {name} 需要一個網址（例如 {example}）。"
+# en: That is no address. One looks like {example}.
+is_no_address = "這不是網址。請輸入正確的網址（例如 {example}）。"
+# en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
+has_password = "這個網址裡有使用者名稱、密碼，或是問號後面的內容。請把這部分去掉，再把 API 金鑰單獨交給 Dardo。"
+# en: That address begins with http://, so others on the way could read your key and your screen. It has to begin with https://.
+is_open = "這個網址以 http:// 開頭，別人在傳輸途中可能會看到你的 API 金鑰和螢幕。網址必須以 https:// 開頭。"
+# en: {name} answers at {address}, but not as a model does.
+bad_address = "{name} 在 {address} 有回應，但那不是模型的回應。"
+# en: Is /v1 missing at the end?
+is_v1_missing = "網址最後是不是少了 /v1？"
+# en: Is that address right?
+is_it_right = "這個網址對嗎？"
+
+# en: {name} does not answer at {address}. Is it running?
+away = "{name} 在 {address} 沒有回應。它正在執行嗎？"
+# en: To start it, type {command} in a terminal.
+start_it = "在終端機裡輸入{command}就能啟動它。"
+# en: Start its server in {name}.
+start_there = "請在 {name} 裡啟動它的伺服器。"
+
+# en: Dardo cannot reach {name}. Check your connection or proxy, then try again.
+unreached = "Dardo 連不上 {name}。請檢查網路連線或代理伺服器，然後再試一次。"
+# en: {name} cannot reach the internet. Check your connection or proxy, then try again.
+offline = "{name} 連不上網際網路。請檢查網路連線或代理伺服器，然後再試一次。"
+# en: {name} is busy, or has a problem of its own. Try again in a minute.
+busy = "{name} 正在忙，或是它自己出了問題。請過一分鐘再試。"
+# en: {name} has not said a word in {count} minutes. Try again.
+slow.other = "{name} 已經 {count} 分鐘沒有任何回應。請再試一次。"
+# en: {name} broke off in the middle of its answer. Try again.
+broke_off = "{name} 回答到一半就中斷了。請再試一次。"
+# en: {name} ended before it said anything. Type {command} in a terminal: it says there what is wrong.
+ended = "{name} 什麼都沒說就結束了。在終端機裡輸入{command}可以看到哪裡出了問題。"
+# en: {name} answered without a word. Take another model.
+no_words = "{name} 的回答是空的。請換一個模型。"
+# en: {name} did not answer as it should: {said}
+odd = "{name} 沒有正常回答，傳來的是：{said}"
+# en: {name} answers, but Dardo could not save your choice. {why}
+not_kept = "{name} 能正常回答，但 Dardo 無法把這項設定儲存下來。{why}"
+
+# en: {name} charges for the whole conversation again at every step.
+charges_again = "每做一個步驟，{name} 都會按整段對話重新收費。"
+
+[barred]
+# en: {company} does not let other programs use {plan}.
+no_others = "{company} 不允許其他程式使用 {plan}。"
+# en: {company} allows {plan} only in programming tools, and Dardo is none.
+only_tools = "{company} 只允許程式開發工具使用 {plan}，而 Dardo 不是這種工具。"
+# en: {company} allows {plan} only in programs that it names, and Dardo is none of them.
+only_named = "{company} 只允許它指定的程式使用 {plan}，而 Dardo 不在其中。"
+# en: There is no documented way for other programs to use {plan}.
+no_way = "沒有文件說明其他程式可以怎麼使用 {plan}。"
+# en: It is not clear yet whether other programs may use {plan}.
+unclear = "是否允許其他程式使用 {plan}，目前還不清楚。"
+# en: Dardo does work with a key of {name}.
+with_a_key = "用 {name} 的 API 金鑰，Dardo 可以正常運作。"
+# en: What {company} says: {page}
+see = "{company} 的說明：{page}"
+
 [hearing]
 # en: No speech heard
 nothing = "沒聽到說話聲"
@@ -1717,6 +1838,24 @@ today = "{number}，今天"
 yesterday = "{number}，昨天"
 # en: {number}, {date}
 dated = "{number}，{date}"
+
+[news."0.6.0"]
+# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
+new.others_think.does = "Dardo 也可以用 ChatGPT、Gemini 等其他 AI 思考"
+# en: How to change it: “Models”, on Dardo’s page at GitHub
+new.how_to_change.does = "更換 AI 的方法：GitHub 上 Dardo 頁面的「模型」部分"
+# en: Dardo is tried with Claude: report what fails with yours
+new.tried_with_claude.does = "Dardo 是用 Claude 測試的，用其他 AI 遇到問題請回報"
+# en: Whoever thinks gets your words and screen, not your voice
+new.what_it_gets.does = "AI 會收到你說的話和螢幕截圖，但收不到你的聲音"
+# en: With an AI on this Mac, your screen stays here too
+new.on_this_mac.does = "用這台 Mac 上的 AI，你的螢幕也會留在這台 Mac 上"
+# en: A small AI is for single typed steps, not for your voice
+new.small_ones.does = "小型 AI 只適合打字請它做單一步驟，不適合語音"
+# en: If you change nothing, Claude thinks for Dardo as before
+new.nothing_changes.does = "什麼都不改的話，Dardo 還是像以前一樣用 Claude 思考"
+# en: After “don’t delete anything”, commands that delete wait too
+better.commands_wait = "說了「don’t delete anything」以後，刪除指令也會等你同意"
 
 [news."0.5.8"]
 # en: The menu shows which Claude account pays

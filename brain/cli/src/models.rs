@@ -242,7 +242,7 @@ mod tests {
             ),
             (
                 NoList::Address(NoAddress::HasPassword),
-                "That address has a name, a password or something behind a question mark in it. Take it out, and \
+                "That address has a user name, a password or something behind a question mark in it. Take it out, and \
                  give Dardo the key by itself. Type “dardo use groq:MODEL --at ADDRESS” in a terminal, then start \
                  Dardo again.",
             ),

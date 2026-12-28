@@ -1631,6 +1631,147 @@ home_is_closed = "Dardo nu poate scrie în dosarul dvs. de reședință ({why}),
 # en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
 only_a_script = "Modelul acesta doar repetă un script, și numai în simulare. Indicați unul adevărat ca provider în ~/.config/dardo/config.toml."
 
+[unready]
+# en: Dardo does not find {name} on this computer. Get it here: {page}
+no_program = "Dardo nu găsește {name} pe acest computer. Îl puteți descărca de aici: {page}"
+# en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
+no_sign_in = "Nu s-a conectat nimeni la {name}. Scrieți {command} într-un terminal și conectați-vă."
+
+# en: {name} needs a key.
+no_key = "{name} necesită o cheie."
+# en: Type {command} in a terminal, then start Dardo again.
+type_it = "Scrieți {command} într-un terminal, apoi reporniți Dardo."
+# en: The key of {name} is saved, but your system does not hand it out. {why}
+key_is_kept = "Cheia pentru {name} este salvată, dar sistemul dvs. nu i-o dă lui Dardo. {why}"
+# en: There is no keyring here. GNOME Keyring, KWallet and KeePassXC are one.
+no_keyring = "Aici nu există niciun portchei. Aveți nevoie de unul, precum GNOME Keyring, KWallet sau KeePassXC."
+# en: Nobody is signed in to a desktop here, and only that has a keyring.
+no_desktop = "Aici nu s-a conectat nimeni la un desktop, iar un portchei există numai acolo."
+# en: Your keyring asked you something and got no answer.
+keyring_waits = "Portcheiul v-a întrebat ceva și nu a primit niciun răspuns."
+# en: Start Dardo again, and it asks you again.
+asks_again = "Reporniți Dardo și vă va întreba din nou."
+# en: That is no key: it has a space in it, or a sign that no key has.
+is_no_key = "Aceasta nu este o cheie: conține un spațiu sau un caracter pe care nu îl are nicio cheie."
+# en: {name} does not accept this key.
+bad_key = "{name} nu acceptă această cheie."
+# en: Look at it here: {page}
+see_key = "Verificați-o aici: {page}"
+# en: Nothing is left to pay {name} with. Top up your account there, or take another model.
+no_money = "Nu mai aveți credit la {name}. Alimentați-vă contul de acolo sau alegeți alt model."
+
+# en: {name} gives you no more for now.
+no_more = "{name} nu vă mai dă nimic deocamdată."
+# en: Try again in {count} second.
+in_seconds.one = "Încercați din nou peste {count} secundă."
+# en: Try again in {count} seconds.
+in_seconds.few = "Încercați din nou peste {count} secunde."
+# en: Try again in {count} seconds.
+in_seconds.other = "Încercați din nou peste {count} de secunde."
+# en: Try again in {count} minute.
+in_minutes.one = "Încercați din nou peste {count} minut."
+# en: Try again in {count} minutes.
+in_minutes.few = "Încercați din nou peste {count} minute."
+# en: Try again in {count} minutes.
+in_minutes.other = "Încercați din nou peste {count} de minute."
+# en: Try again in {count} hour, or take another model.
+in_hours.one = "Încercați din nou peste {count} oră sau alegeți alt model."
+# en: Try again in {count} hours, or take another model.
+in_hours.few = "Încercați din nou peste {count} ore sau alegeți alt model."
+# en: Try again in {count} hours, or take another model.
+in_hours.other = "Încercați din nou peste {count} de ore sau alegeți alt model."
+# en: Try again in {count} day, or take another model.
+in_days.one = "Încercați din nou peste {count} zi sau alegeți alt model."
+# en: Try again in {count} days, or take another model.
+in_days.few = "Încercați din nou peste {count} zile sau alegeți alt model."
+# en: Try again in {count} days, or take another model.
+in_days.other = "Încercați din nou peste {count} de zile sau alegeți alt model."
+# en: Try again later, or take another model.
+later = "Încercați din nou mai târziu sau alegeți alt model."
+
+# en: {name} has no model {model}, or not for you.
+no_model = "{name} nu are modelul {model}, sau dvs. nu aveți acces la el."
+# en: {model} takes no pictures, and Dardo has to show it the screen.
+blind = "{model} nu acceptă imagini, iar Dardo trebuie să îi arate ecranul."
+# en: {model} has too little room for all that Dardo tells it.
+no_room = "{model} are prea puțin loc pentru tot ce îi spune Dardo."
+# en: Load it with a context length of 20,000 or more in the program that runs it.
+more_room = "În programul în care rulează, încărcați-l cu o lungime a contextului de 20.000 sau mai mult."
+# en: To see which there are, type {command} in a terminal.
+see_models = "Ca să vedeți ce modele există, scrieți {command} într-un terminal."
+# en: {name} has no model that takes pictures, and Dardo has to show it the screen.
+all_blind = "{name} nu are niciun model care să accepte imagini, iar Dardo trebuie să îi arate ecranul."
+# en: To get one, type {command} in a terminal.
+get_one = "Ca să obțineți unul, scrieți {command} într-un terminal."
+# en: Which model of {name}? Take one.
+which_model = "Ce model de la {name} doriți? Alegeți unul."
+# en: {name} does not say which models you have there. Write the name of one.
+write_model = "{name} nu spune ce modele aveți acolo. Scrieți numele unuia dintre ele."
+
+# en: {name} needs an address, which looks like {example}.
+no_address = "Este nevoie de o adresă precum {example} pentru {name}."
+# en: That is no address. One looks like {example}.
+is_no_address = "Aceasta nu este o adresă. Este nevoie de una precum {example} ca să funcționeze."
+# en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
+has_password = "Adresa aceea conține un nume de utilizator, o parolă sau ceva după un semn de întrebare. Scoateți partea aceea și dați-i lui Dardo cheia separat."
+# en: That address begins with http://, so others on the way could read your key and your screen. It has to begin with https://.
+is_open = "Adresa aceea începe cu http://, așa că pe drum alții ar putea să vă citească cheia și să vă vadă ecranul. Trebuie să înceapă cu https://."
+# en: {name} answers at {address}, but not as a model does.
+bad_address = "La adresa {address} răspunde {name}, dar nu așa cum răspunde un model."
+# en: Is /v1 missing at the end?
+is_v1_missing = "Lipsește /v1 de la sfârșit?"
+# en: Is that address right?
+is_it_right = "Adresa este corectă?"
+
+# en: {name} does not answer at {address}. Is it running?
+away = "{name} nu răspunde la adresa {address} în acest moment. Este pornit?"
+# en: To start it, type {command} in a terminal.
+start_it = "Ca să îl porniți, scrieți {command} într-un terminal."
+# en: Start its server in {name}.
+start_there = "Deschideți {name} și porniți-i serverul."
+
+# en: Dardo cannot reach {name}. Check your connection or proxy, then try again.
+unreached = "Dardo nu se poate conecta la {name}. Verificați conexiunea sau proxy-ul, apoi încercați din nou."
+# en: {name} cannot reach the internet. Check your connection or proxy, then try again.
+offline = "{name} nu se poate conecta la internet. Verificați conexiunea sau proxy-ul, apoi încercați din nou."
+# en: {name} is busy, or has a problem of its own. Try again in a minute.
+busy = "{name} are prea multe cereri în acest moment sau o problemă proprie. Încercați din nou peste un minut."
+# en: {name} has not said a word in {count} minute. Try again.
+slow.one = "{name} nu a spus niciun cuvânt timp de {count} minut. Încercați din nou."
+# en: {name} has not said a word in {count} minutes. Try again.
+slow.few = "{name} nu a spus niciun cuvânt timp de {count} minute. Încercați din nou."
+# en: {name} has not said a word in {count} minutes. Try again.
+slow.other = "{name} nu a spus niciun cuvânt timp de {count} de minute. Încercați din nou."
+# en: {name} broke off in the middle of its answer. Try again.
+broke_off = "{name} și-a întrerupt răspunsul la mijloc. Încercați din nou."
+# en: {name} ended before it said anything. Type {command} in a terminal: it says there what is wrong.
+ended = "{name} s-a închis fără să spună nimic. Scrieți {command} într-un terminal: acolo vedeți ce nu merge."
+# en: {name} answered without a word. Take another model.
+no_words = "{name} a dat un răspuns gol. Alegeți alt model."
+# en: {name} did not answer as it should: {said}
+odd = "{name} nu a răspuns cum trebuia: {said}"
+# en: {name} answers, but Dardo could not save your choice. {why}
+not_kept = "{name} răspunde, dar Dardo nu v-a putut salva alegerea. {why}"
+
+# en: {name} charges for the whole conversation again at every step.
+charges_again = "{name} taxează din nou toată conversația la fiecare pas."
+
+[barred]
+# en: {company} does not let other programs use {plan}.
+no_others = "{company} nu lasă alte programe să folosească {plan}."
+# en: {company} allows {plan} only in programming tools, and Dardo is none.
+only_tools = "{company} permite {plan} numai în instrumente de programare, iar Dardo nu este unul."
+# en: {company} allows {plan} only in programs that it names, and Dardo is none of them.
+only_named = "{company} permite {plan} numai în programele pe care le numește, iar Dardo nu este unul dintre ele."
+# en: There is no documented way for other programs to use {plan}.
+no_way = "Nu există o cale documentată de a folosi {plan} în alte programe."
+# en: It is not clear yet whether other programs may use {plan}.
+unclear = "Încă nu este clar dacă alte programe au voie să folosească {plan}."
+# en: Dardo does work with a key of {name}.
+with_a_key = "Cu o cheie de la {name}, în schimb, Dardo funcționează."
+# en: What {company} says: {page}
+see = "Ce spune {company}: {page}"
+
 [hearing]
 # en: No speech heard
 nothing = "Nu am auzit nimic"
@@ -1803,6 +1944,24 @@ today = "{number}, astăzi"
 yesterday = "{number}, ieri"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.6.0"]
+# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
+new.others_think.does = "ChatGPT, Gemini și alte AI-uri pot gândi pentru Dardo"
+# en: How to change it: “Models”, on Dardo’s page at GitHub
+new.how_to_change.does = "Cum schimbați: „Models”, pe pagina lui Dardo de pe GitHub"
+# en: Dardo is tried with Claude: report what fails with yours
+new.tried_with_claude.does = "Dardo e testat cu Claude: raportați ce nu merge cu AI-ul dvs."
+# en: Whoever thinks gets your words and screen, not your voice
+new.what_it_gets.does = "AI-ul primește cuvintele și ecranul dvs., nu și vocea"
+# en: With an AI on this Mac, your screen stays here too
+new.on_this_mac.does = "Cu un AI pe acest Mac, și ecranul dvs. rămâne aici"
+# en: A small AI is for single typed steps, not for your voice
+new.small_ones.does = "Un AI mic e bun pentru un singur pas scris, nu pentru voce"
+# en: If you change nothing, Claude thinks for Dardo as before
+new.nothing_changes.does = "Dacă nu schimbați nimic, tot Claude gândește pentru Dardo"
+# en: After “don’t delete anything”, commands that delete wait too
+better.commands_wait = "După „don’t delete anything”, așteaptă și comenzile care șterg"
 
 [news."0.5.8"]
 # en: The menu shows which Claude account pays

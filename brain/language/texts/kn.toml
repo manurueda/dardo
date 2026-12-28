@@ -1591,6 +1591,137 @@ home_is_closed = "ನಿಮ್ಮ ಹೋಮ್ ಫೋಲ್ಡರ್‌ನಲ್
 # en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
 only_a_script = "ಈ ಮಾಡೆಲ್ ಒಂದು ಸ್ಕ್ರಿಪ್ಟ್ ಮಾತ್ರ ನಡೆಸುತ್ತದೆ, ಅದೂ ಟ್ರಯಲ್ ರನ್‌ನಲ್ಲಿ ಮಾತ್ರ. ~/.config/dardo/config.toml ಫೈಲ್‌ನಲ್ಲಿ ನಿಜವಾದ ಮಾಡೆಲ್ ಒಂದನ್ನು provider ಎಂದು ಬರೆಯಿರಿ."
 
+[unready]
+# en: Dardo does not find {name} on this computer. Get it here: {page}
+no_program = "ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ {name} ಕಾಣಿಸುತ್ತಿಲ್ಲ. ಅದನ್ನು ಇಲ್ಲಿ ಪಡೆಯಿರಿ: {page}"
+# en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
+no_sign_in = "{name} ಗೆ ಯಾರೂ ಸೈನ್ ಇನ್ ಮಾಡಿಲ್ಲ. ಟರ್ಮಿನಲ್‌ನಲ್ಲಿ {command} ಎಂದು ಟೈಪ್ ಮಾಡಿ, ಸೈನ್ ಇನ್ ಮಾಡಿ."
+
+# en: {name} needs a key.
+no_key = "{name} ಬಳಸಲು API ಕೀ ಬೇಕು."
+# en: Type {command} in a terminal, then start Dardo again.
+type_it = "ಟರ್ಮಿನಲ್‌ನಲ್ಲಿ {command} ಎಂದು ಟೈಪ್ ಮಾಡಿ, ನಂತರ Dardo ಮತ್ತೆ ಶುರು ಮಾಡಿ."
+# en: The key of {name} is saved, but your system does not hand it out. {why}
+key_is_kept = "{name} API ಕೀ ಸೇವ್ ಆಗಿದೆ, ಆದರೆ ನಿಮ್ಮ ಸಿಸ್ಟಮ್ ಅದನ್ನು ಕೊಡುತ್ತಿಲ್ಲ. {why}"
+# en: There is no keyring here. GNOME Keyring, KWallet and KeePassXC are one.
+no_keyring = "ಇಲ್ಲಿ keyring (ಪಾಸ್‌ವರ್ಡ್‌ಗಳನ್ನು ಇಟ್ಟುಕೊಳ್ಳುವ ಪ್ರೋಗ್ರಾಂ) ಇಲ್ಲ. GNOME Keyring, KWallet ಅಥವಾ KeePassXC ಬಳಸಬಹುದು."
+# en: Nobody is signed in to a desktop here, and only that has a keyring.
+no_desktop = "ಇಲ್ಲಿ ಡೆಸ್ಕ್‌ಟಾಪ್‌ಗೆ ಯಾರೂ ಸೈನ್ ಇನ್ ಮಾಡಿಲ್ಲ. Keyring (ಪಾಸ್‌ವರ್ಡ್‌ಗಳನ್ನು ಇಟ್ಟುಕೊಳ್ಳುವ ಪ್ರೋಗ್ರಾಂ) ಡೆಸ್ಕ್‌ಟಾಪ್‌ನಲ್ಲಿ ಮಾತ್ರ ಇರುತ್ತದೆ."
+# en: Your keyring asked you something and got no answer.
+keyring_waits = "ನಿಮ್ಮ keyring (ಪಾಸ್‌ವರ್ಡ್‌ಗಳನ್ನು ಇಟ್ಟುಕೊಳ್ಳುವ ಪ್ರೋಗ್ರಾಂ) ನಿಮ್ಮನ್ನು ಏನೋ ಕೇಳಿತು, ಆದರೆ ಉತ್ತರ ಸಿಗಲಿಲ್ಲ."
+# en: Start Dardo again, and it asks you again.
+asks_again = "Dardo ಮತ್ತೆ ಶುರು ಮಾಡಿ, ಅದು ನಿಮ್ಮನ್ನು ಮತ್ತೆ ಕೇಳುತ್ತದೆ."
+# en: That is no key: it has a space in it, or a sign that no key has.
+is_no_key = "ಇದು API ಕೀ ಅಲ್ಲ: ಇದರಲ್ಲಿ ಒಂದು ಸ್ಪೇಸ್ ಇದೆ, ಅಥವಾ API ಕೀಯಲ್ಲಿ ಇರದ ಒಂದು ಅಕ್ಷರ ಇದೆ."
+# en: {name} does not accept this key.
+bad_key = "ಈ API ಕೀಯನ್ನು {name} ಸ್ವೀಕರಿಸುತ್ತಿಲ್ಲ."
+# en: Look at it here: {page}
+see_key = "ನಿಮ್ಮ API ಕೀಯನ್ನು ಇಲ್ಲಿ ಪರಿಶೀಲಿಸಿ: {page}"
+# en: Nothing is left to pay {name} with. Top up your account there, or take another model.
+no_money = "{name} ನಲ್ಲಿ ನಿಮ್ಮ ಬ್ಯಾಲೆನ್ಸ್ ಸಾಲುತ್ತಿಲ್ಲ. ಅಲ್ಲಿ ರೀಚಾರ್ಜ್ ಮಾಡಿ, ಅಥವಾ ಬೇರೆ AI ಮಾಡೆಲ್ ಆರಿಸಿ."
+
+# en: {name} gives you no more for now.
+no_more = "{name} ನಲ್ಲಿ ನಿಮ್ಮ ಬಳಕೆಯ ಮಿತಿ ಸದ್ಯಕ್ಕೆ ಮುಗಿದಿದೆ."
+# en: Try again in {count} second.
+in_seconds.one = "{count} ಸೆಕೆಂಡ್ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+# en: Try again in {count} seconds.
+in_seconds.other = "{count} ಸೆಕೆಂಡುಗಳ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+# en: Try again in {count} minute.
+in_minutes.one = "{count} ನಿಮಿಷದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+# en: Try again in {count} minutes.
+in_minutes.other = "{count} ನಿಮಿಷಗಳ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+# en: Try again in {count} hour, or take another model.
+in_hours.one = "{count} ಗಂಟೆಯ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಬೇರೆ AI ಮಾಡೆಲ್ ಆರಿಸಿ."
+# en: Try again in {count} hours, or take another model.
+in_hours.other = "{count} ಗಂಟೆಗಳ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಬೇರೆ AI ಮಾಡೆಲ್ ಆರಿಸಿ."
+# en: Try again in {count} day, or take another model.
+in_days.one = "{count} ದಿನದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಬೇರೆ AI ಮಾಡೆಲ್ ಆರಿಸಿ."
+# en: Try again in {count} days, or take another model.
+in_days.other = "{count} ದಿನಗಳ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಬೇರೆ AI ಮಾಡೆಲ್ ಆರಿಸಿ."
+# en: Try again later, or take another model.
+later = "ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಬೇರೆ AI ಮಾಡೆಲ್ ಆರಿಸಿ."
+
+# en: {name} has no model {model}, or not for you.
+no_model = "{name} ನಲ್ಲಿ {model} ಎಂಬ AI ಮಾಡೆಲ್ ಇಲ್ಲ, ಅಥವಾ ನಿಮ್ಮ ಖಾತೆಯಲ್ಲಿ ಅದನ್ನು ಬಳಸಲು ಆಗುವುದಿಲ್ಲ."
+# en: {model} takes no pictures, and Dardo has to show it the screen.
+blind = "{model} ಚಿತ್ರಗಳನ್ನು ಸ್ವೀಕರಿಸುವುದಿಲ್ಲ, ಆದರೆ Dardo ಅದಕ್ಕೆ ಸ್ಕ್ರೀನ್ ತೋರಿಸಬೇಕು."
+# en: {model} has too little room for all that Dardo tells it.
+no_room = "Dardo ಹೇಳಬೇಕಾದದ್ದೆಲ್ಲ {model} ಎಂಬ AI ಮಾಡೆಲ್‌ನಲ್ಲಿ ಹಿಡಿಸುವುದಿಲ್ಲ."
+# en: Load it with a context length of 20,000 or more in the program that runs it.
+more_room = "AI ಮಾಡೆಲ್ ನಡೆಸುವ ಪ್ರೋಗ್ರಾಂನಲ್ಲಿ context length ಅನ್ನು 20,000 ಅಥವಾ ಅದಕ್ಕಿಂತ ಹೆಚ್ಚು ಮಾಡಿ, ಮಾಡೆಲ್ ಅನ್ನು ಮತ್ತೆ ಲೋಡ್ ಮಾಡಿ."
+# en: To see which there are, type {command} in a terminal.
+see_models = "ಯಾವ ಯಾವ AI ಮಾಡೆಲ್‌ಗಳಿವೆ ಎಂದು ನೋಡಲು, ಟರ್ಮಿನಲ್‌ನಲ್ಲಿ {command} ಎಂದು ಟೈಪ್ ಮಾಡಿ."
+# en: {name} has no model that takes pictures, and Dardo has to show it the screen.
+all_blind = "{name} ನಲ್ಲಿ ಚಿತ್ರಗಳನ್ನು ಸ್ವೀಕರಿಸುವ AI ಮಾಡೆಲ್ ಇಲ್ಲ, ಆದರೆ Dardo ಮಾಡೆಲ್‌ಗೆ ಸ್ಕ್ರೀನ್ ತೋರಿಸಬೇಕು."
+# en: To get one, type {command} in a terminal.
+get_one = "ಚಿತ್ರಗಳನ್ನು ಸ್ವೀಕರಿಸುವ AI ಮಾಡೆಲ್ ಪಡೆಯಲು, ಟರ್ಮಿನಲ್‌ನಲ್ಲಿ {command} ಎಂದು ಟೈಪ್ ಮಾಡಿ."
+# en: Which model of {name}? Take one.
+which_model = "{name} ನಲ್ಲಿ ಯಾವ AI ಮಾಡೆಲ್ ಬೇಕು? ಒಂದನ್ನು ಆರಿಸಿ."
+# en: {name} does not say which models you have there. Write the name of one.
+write_model = "{name} ನಲ್ಲಿ ನಿಮಗೆ ಯಾವ ಯಾವ AI ಮಾಡೆಲ್‌ಗಳಿವೆ ಎಂದು ತಿಳಿಯುತ್ತಿಲ್ಲ. ಒಂದು ಮಾಡೆಲ್‌ನ ಹೆಸರು ಟೈಪ್ ಮಾಡಿ."
+
+# en: {name} needs an address, which looks like {example}.
+no_address = "{name} ಬಳಸಲು ಒಂದು ವಿಳಾಸ ಬೇಕು (ಉದಾಹರಣೆ: {example})."
+# en: That is no address. One looks like {example}.
+is_no_address = "ಇದು ವಿಳಾಸ ಅಲ್ಲ. ಸರಿಯಾದ ವಿಳಾಸ ಟೈಪ್ ಮಾಡಿ (ಉದಾಹರಣೆ: {example})."
+# en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
+has_password = "ಆ ವಿಳಾಸದಲ್ಲಿ ಬಳಕೆದಾರ ಹೆಸರು, ಪಾಸ್‌ವರ್ಡ್ ಅಥವಾ ಪ್ರಶ್ನಾರ್ಥಕ ಚಿಹ್ನೆಯ ನಂತರ ಏನೋ ಇದೆ. ಅದನ್ನು ತೆಗೆದುಹಾಕಿ, API ಕೀಯನ್ನು Dardo ಗೆ ಪ್ರತ್ಯೇಕವಾಗಿ ಕೊಡಿ."
+# en: That address begins with http://, so others on the way could read your key and your screen. It has to begin with https://.
+is_open = "ಆ ವಿಳಾಸ http:// ಎಂದು ಶುರುವಾಗುತ್ತದೆ, ಹಾಗಾಗಿ ನಡುವೆ ಬೇರೆಯವರು ನಿಮ್ಮ API ಕೀ ಮತ್ತು ಸ್ಕ್ರೀನ್ ನೋಡಬಹುದು. ವಿಳಾಸ https:// ಎಂದು ಶುರುವಾಗಬೇಕು."
+# en: {name} answers at {address}, but not as a model does.
+bad_address = "{address} ವಿಳಾಸದಲ್ಲಿ {name} ಉತ್ತರ ಕೊಡುತ್ತಿದೆ, ಆದರೆ ಅದು AI ಮಾಡೆಲ್ ಕೊಡುವ ಉತ್ತರ ಅಲ್ಲ."
+# en: Is /v1 missing at the end?
+is_v1_missing = "ವಿಳಾಸದ ಕೊನೆಯಲ್ಲಿ /v1 ಬಿಟ್ಟುಹೋಗಿದೆಯೇ?"
+# en: Is that address right?
+is_it_right = "ಆ ವಿಳಾಸ ಸರಿಯಾಗಿದೆಯೇ?"
+
+# en: {name} does not answer at {address}. Is it running?
+away = "{address} ವಿಳಾಸದಲ್ಲಿ {name} ಉತ್ತರ ಕೊಡುತ್ತಿಲ್ಲ. ಅದು ರನ್ ಆಗುತ್ತಿದೆಯೇ?"
+# en: To start it, type {command} in a terminal.
+start_it = "ಅದನ್ನು ಶುರು ಮಾಡಲು, ಟರ್ಮಿನಲ್‌ನಲ್ಲಿ {command} ಎಂದು ಟೈಪ್ ಮಾಡಿ."
+# en: Start its server in {name}.
+start_there = "{name} ನಲ್ಲಿ ಅದರ ಸರ್ವರ್ ಶುರು ಮಾಡಿ."
+
+# en: Dardo cannot reach {name}. Check your connection or proxy, then try again.
+unreached = "{name} ಸಂಪರ್ಕಿಸಲು Dardo ಗೆ ಆಗುತ್ತಿಲ್ಲ. ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಕನೆಕ್ಷನ್ ಅಥವಾ proxy ಪರಿಶೀಲಿಸಿ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+# en: {name} cannot reach the internet. Check your connection or proxy, then try again.
+offline = "ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕಿಸಲು {name} ಗೆ ಆಗುತ್ತಿಲ್ಲ. ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಕನೆಕ್ಷನ್ ಅಥವಾ proxy ಪರಿಶೀಲಿಸಿ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+# en: {name} is busy, or has a problem of its own. Try again in a minute.
+busy = "{name} ಬ್ಯುಸಿ ಆಗಿದೆ, ಅಥವಾ ಅದರಲ್ಲೇ ಏನೋ ತೊಂದರೆ ಇದೆ. ಒಂದು ನಿಮಿಷದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+# en: {name} has not said a word in {count} minute. Try again.
+slow.one = "{count} ನಿಮಿಷದಿಂದ {name} ಯಾವ ಉತ್ತರವನ್ನೂ ಕೊಟ್ಟಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+# en: {name} has not said a word in {count} minutes. Try again.
+slow.other = "{count} ನಿಮಿಷಗಳಿಂದ {name} ಯಾವ ಉತ್ತರವನ್ನೂ ಕೊಟ್ಟಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+# en: {name} broke off in the middle of its answer. Try again.
+broke_off = "{name} ಉತ್ತರ ಕೊಡುತ್ತಾ ಮಧ್ಯದಲ್ಲೇ ನಿಂತುಹೋಯಿತು. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+# en: {name} ended before it said anything. Type {command} in a terminal: it says there what is wrong.
+ended = "{name} ಏನೂ ಹೇಳದೆ ಮುಗಿದುಹೋಯಿತು. ಟರ್ಮಿನಲ್‌ನಲ್ಲಿ {command} ಎಂದು ಟೈಪ್ ಮಾಡಿ: ಏನು ತೊಂದರೆ ಎಂದು ಅಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ."
+# en: {name} answered without a word. Take another model.
+no_words = "{name} ಕೊಟ್ಟ ಉತ್ತರ ಖಾಲಿಯಾಗಿದೆ. ಬೇರೆ AI ಮಾಡೆಲ್ ಆರಿಸಿ."
+# en: {name} did not answer as it should: {said}
+odd = "{name} ಸರಿಯಾದ ಉತ್ತರ ಕೊಡಲಿಲ್ಲ: {said}"
+# en: {name} answers, but Dardo could not save your choice. {why}
+not_kept = "{name} ಉತ್ತರ ಕೊಡುತ್ತಿದೆ, ಆದರೆ ಈ ಸೆಟ್ಟಿಂಗ್ ಸೇವ್ ಮಾಡಲು Dardo ಗೆ ಆಗಲಿಲ್ಲ. {why}"
+
+# en: {name} charges for the whole conversation again at every step.
+charges_again = "ಪ್ರತಿ ಹಂತದಲ್ಲೂ, ಇಡೀ ಸಂಭಾಷಣೆಗೆ {name} ಮತ್ತೆ ಹಣ ತೆಗೆದುಕೊಳ್ಳುತ್ತದೆ."
+
+[barred]
+# en: {company} does not let other programs use {plan}.
+no_others = "ಬೇರೆ ಪ್ರೋಗ್ರಾಂಗಳು {plan} ಬಳಸಲು {company} ಅನುಮತಿಸುವುದಿಲ್ಲ."
+# en: {company} allows {plan} only in programming tools, and Dardo is none.
+only_tools = "ಪ್ರೋಗ್ರಾಮಿಂಗ್ ಟೂಲ್‌ಗಳಲ್ಲಿ ಮಾತ್ರ {plan} ಬಳಸಲು {company} ಅನುಮತಿಸುತ್ತದೆ, ಆದರೆ Dardo ಅಂಥ ಟೂಲ್ ಅಲ್ಲ."
+# en: {company} allows {plan} only in programs that it names, and Dardo is none of them.
+only_named = "ತಾನು ಹೆಸರಿಸಿದ ಪ್ರೋಗ್ರಾಂಗಳಲ್ಲಿ ಮಾತ್ರ {plan} ಬಳಸಲು {company} ಅನುಮತಿಸುತ್ತದೆ, ಆದರೆ ಅವುಗಳಲ್ಲಿ Dardo ಇಲ್ಲ."
+# en: There is no documented way for other programs to use {plan}.
+no_way = "ಬೇರೆ ಪ್ರೋಗ್ರಾಂಗಳಲ್ಲಿ {plan} ಬಳಸುವುದು ಹೇಗೆ ಎಂದು ಯಾವ ದಾಖಲೆಯಲ್ಲೂ ಇಲ್ಲ."
+# en: It is not clear yet whether other programs may use {plan}.
+unclear = "ಬೇರೆ ಪ್ರೋಗ್ರಾಂಗಳು {plan} ಬಳಸಬಹುದೇ ಎಂಬುದು ಇನ್ನೂ ಸ್ಪಷ್ಟವಾಗಿಲ್ಲ."
+# en: Dardo does work with a key of {name}.
+with_a_key = "{name} API ಕೀ ಇದ್ದರೆ Dardo ಕೆಲಸ ಮಾಡುತ್ತದೆ."
+# en: What {company} says: {page}
+see = "{company} ಹೇಳುವುದು: {page}"
+
 [hearing]
 # en: No speech heard
 nothing = "ಯಾವ ಮಾತೂ ಕೇಳಿಸಲಿಲ್ಲ"
@@ -1761,6 +1892,24 @@ today = "{number}, ಇಂದು"
 yesterday = "{number}, ನಿನ್ನೆ"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.6.0"]
+# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
+new.others_think.does = "ChatGPT, Gemini ನಂತಹ AI ಮೂಲಕವೂ Dardo ಯೋಚಿಸಬಲ್ಲದು"
+# en: How to change it: “Models”, on Dardo’s page at GitHub
+new.how_to_change.does = "AI ಬದಲಾಯಿಸಲು: GitHub ನಲ್ಲಿ Dardo ಪುಟದಲ್ಲಿ “Models”"
+# en: Dardo is tried with Claude: report what fails with yours
+new.tried_with_claude.does = "Claude ಮೂಲಕ ಪರೀಕ್ಷಿಸುತ್ತೇವೆ: ಬೇರೆ AI ನ ತೊಂದರೆ ರಿಪೋರ್ಟ್ ಮಾಡಿ"
+# en: Whoever thinks gets your words and screen, not your voice
+new.what_it_gets.does = "AI ಗೆ ಹೋಗುವುದು ನಿಮ್ಮ ಮಾತುಗಳು ಮತ್ತು ಸ್ಕ್ರೀನ್, ನಿಮ್ಮ ಧ್ವನಿ ಅಲ್ಲ"
+# en: With an AI on this Mac, your screen stays here too
+new.on_this_mac.does = "ಈ Mac ನಲ್ಲಿರುವ AI ಆದರೆ, ನಿಮ್ಮ ಸ್ಕ್ರೀನ್ ಕೂಡ ಇಲ್ಲೇ ಇರುತ್ತದೆ"
+# en: A small AI is for single typed steps, not for your voice
+new.small_ones.does = "ಚಿಕ್ಕ AI ಟೈಪ್ ಮಾಡುವ ಒಂದೊಂದು ಹಂತಕ್ಕೆ ಮಾತ್ರ, ಧ್ವನಿಗೆ ಅಲ್ಲ"
+# en: If you change nothing, Claude thinks for Dardo as before
+new.nothing_changes.does = "ನೀವು ಏನೂ ಬದಲಾಯಿಸದಿದ್ದರೆ, ಮೊದಲಿನಂತೆ Claude ಯೋಚಿಸುತ್ತದೆ"
+# en: After “don’t delete anything”, commands that delete wait too
+better.commands_wait = "“don’t delete anything” ಎಂದರೆ, ಅಳಿಸುವ ಕಮಾಂಡ್‌ಗಳೂ ಕಾಯುತ್ತವೆ"
 
 [news."0.5.8"]
 # en: The menu shows which Claude account pays

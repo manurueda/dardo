@@ -1672,6 +1672,157 @@ home_is_closed = "Dardo ne more pisati v vašo domačo mapo ({why}), zato ne nar
 # en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
 only_a_script = "Ta model samo predvaja scenarij, in to le za preizkus. Kot provider v ~/.config/dardo/config.toml vpišite pravi model."
 
+[unready]
+# en: Dardo does not find {name} on this computer. Get it here: {page}
+no_program = "Dardo na tem računalniku ne najde programa {name}. Prenesite ga tukaj: {page}"
+# en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
+no_sign_in = "Nihče ni vpisan v program {name}. Vtipkajte {command} v terminal in se vpišite."
+
+# en: {name} needs a key.
+no_key = "{name} zahteva ključ API."
+# en: Type {command} in a terminal, then start Dardo again.
+type_it = "Vtipkajte {command} v terminal, nato pa znova zaženite Dardo."
+# en: The key of {name} is saved, but your system does not hand it out. {why}
+key_is_kept = "Ključ za storitev {name} je shranjen, vendar ga vaš sistem ne izroči. {why}"
+# en: There is no keyring here. GNOME Keyring, KWallet and KeePassXC are one.
+no_keyring = "Tukaj ni programa, ki hrani gesla, kot je GNOME Keyring, KWallet ali KeePassXC."
+# en: Nobody is signed in to a desktop here, and only that has a keyring.
+no_desktop = "Nihče tukaj ni vpisan v grafično okolje, program, ki hrani gesla, pa deluje samo v njem."
+# en: Your keyring asked you something and got no answer.
+keyring_waits = "Program, ki hrani vaša gesla, je nekaj vprašal in ni dobil odgovora."
+# en: Start Dardo again, and it asks you again.
+asks_again = "Znova zaženite Dardo in vprašanje se bo pokazalo še enkrat."
+# en: That is no key: it has a space in it, or a sign that no key has.
+is_no_key = "To ni ključ: v njem je presledek ali znak, ki ga nima noben ključ."
+# en: {name} does not accept this key.
+bad_key = "{name} ne sprejema tega ključa."
+# en: Look at it here: {page}
+see_key = "Preverite ga tukaj: {page}"
+# en: Nothing is left to pay {name} with. Top up your account there, or take another model.
+no_money = "Na vašem računu pri storitvi {name} je zmanjkalo dobroimetja. Napolnite račun ali izberite drug model."
+
+# en: {name} gives you no more for now.
+no_more = "Kvota, ki vam jo daje {name}, je za zdaj porabljena."
+# en: Try again in {count} second.
+in_seconds.one = "Poskusite znova čez {count} sekundo."
+# en: Try again in {count} seconds.
+in_seconds.two = "Poskusite znova čez {count} sekundi."
+# en: Try again in {count} seconds.
+in_seconds.few = "Poskusite znova čez {count} sekunde."
+# en: Try again in {count} seconds.
+in_seconds.other = "Poskusite znova čez {count} sekund."
+# en: Try again in {count} minute.
+in_minutes.one = "Poskusite znova čez {count} minuto."
+# en: Try again in {count} minutes.
+in_minutes.two = "Poskusite znova čez {count} minuti."
+# en: Try again in {count} minutes.
+in_minutes.few = "Poskusite znova čez {count} minute."
+# en: Try again in {count} minutes.
+in_minutes.other = "Poskusite znova čez {count} minut."
+# en: Try again in {count} hour, or take another model.
+in_hours.one = "Poskusite znova čez {count} uro ali izberite drug model."
+# en: Try again in {count} hours, or take another model.
+in_hours.two = "Poskusite znova čez {count} uri ali izberite drug model."
+# en: Try again in {count} hours, or take another model.
+in_hours.few = "Poskusite znova čez {count} ure ali izberite drug model."
+# en: Try again in {count} hours, or take another model.
+in_hours.other = "Poskusite znova čez {count} ur ali izberite drug model."
+# en: Try again in {count} day, or take another model.
+in_days.one = "Poskusite znova čez {count} dan ali izberite drug model."
+# en: Try again in {count} days, or take another model.
+in_days.two = "Poskusite znova čez {count} dneva ali izberite drug model."
+# en: Try again in {count} days, or take another model.
+in_days.few = "Poskusite znova čez {count} dni ali izberite drug model."
+# en: Try again in {count} days, or take another model.
+in_days.other = "Poskusite znova čez {count} dni ali izberite drug model."
+# en: Try again later, or take another model.
+later = "Poskusite znova pozneje ali izberite drug model."
+
+# en: {name} has no model {model}, or not for you.
+no_model = "{name} nima modela {model} ali pa do njega nimate dostopa."
+# en: {model} takes no pictures, and Dardo has to show it the screen.
+blind = "Model {model} ne sprejema slik, Dardo pa mu mora kazati zaslon."
+# en: {model} has too little room for all that Dardo tells it.
+no_room = "V modelu {model} ni dovolj prostora za vse, kar mu pošilja Dardo."
+# en: Load it with a context length of 20,000 or more in the program that runs it.
+more_room = "Naložite ga v programu, v katerem teče, z dolžino konteksta (Context Length) najmanj 20.000."
+# en: To see which there are, type {command} in a terminal.
+see_models = "Če želite videti, kateri modeli so na voljo, vtipkajte {command} v terminal."
+# en: {name} has no model that takes pictures, and Dardo has to show it the screen.
+all_blind = "{name} nima modela, ki bi sprejemal slike, Dardo pa mora modelu kazati zaslon."
+# en: To get one, type {command} in a terminal.
+get_one = "Če želite prenesti tak model, vtipkajte {command} v terminal."
+# en: Which model of {name}? Take one.
+which_model = "Kateri model? Izberite enega od tistih, ki jih ima {name}."
+# en: {name} does not say which models you have there. Write the name of one.
+write_model = "{name} ne pove, katere modele imate tam. Vtipkajte ime enega od njih."
+
+# en: {name} needs an address, which looks like {example}.
+no_address = "{name} zahteva naslov, ki je videti kot {example} ali podobno."
+# en: That is no address. One looks like {example}.
+is_no_address = "To ni naslov. Naslov je videti kot {example} ali podobno."
+# en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
+has_password = "V tem naslovu je uporabniško ime, geslo ali nekaj za vprašajem. Odstranite to, ključ pa vnesite posebej."
+# en: That address begins with http://, so others on the way could read your key and your screen. It has to begin with https://.
+is_open = "Ta naslov se začne s http://, zato bi lahko kdo na poti prebral vaš ključ in zaslon. Začeti se mora s https://."
+# en: {name} answers at {address}, but not as a model does.
+bad_address = "Na naslovu {address} odgovarja {name}, vendar ne tako kot model."
+# en: Is /v1 missing at the end?
+is_v1_missing = "Ali manjka /v1 na koncu?"
+# en: Is that address right?
+is_it_right = "Ali je ta naslov pravilen?"
+
+# en: {name} does not answer at {address}. Is it running?
+away = "Na naslovu {address} ne odgovarja {name}. Ali je ta program zagnan?"
+# en: To start it, type {command} in a terminal.
+start_it = "Če ga želite zagnati, vtipkajte {command} v terminal."
+# en: Start its server in {name}.
+start_there = "Zaženite strežnik v programu {name}."
+
+# en: Dardo cannot reach {name}. Check your connection or proxy, then try again.
+unreached = "Dardo se ne more povezati s storitvijo {name}. Preverite povezavo ali posredniški strežnik in poskusite znova."
+# en: {name} cannot reach the internet. Check your connection or proxy, then try again.
+offline = "{name} se ne more povezati z internetom. Preverite povezavo ali posredniški strežnik in poskusite znova."
+# en: {name} is busy, or has a problem of its own. Try again in a minute.
+busy = "{name} ima zdaj veliko dela ali težavo na svoji strani. Poskusite znova čez minuto."
+# en: {name} has not said a word in {count} minute. Try again.
+slow.one = "{name} ne odgovarja že {count} minuto. Poskusite znova."
+# en: {name} has not said a word in {count} minutes. Try again.
+slow.two = "{name} ne odgovarja že {count} minuti. Poskusite znova."
+# en: {name} has not said a word in {count} minutes. Try again.
+slow.few = "{name} ne odgovarja že {count} minute. Poskusite znova."
+# en: {name} has not said a word in {count} minutes. Try again.
+slow.other = "{name} ne odgovarja že {count} minut. Poskusite znova."
+# en: {name} broke off in the middle of its answer. Try again.
+broke_off = "{name}: odgovor se je na sredini prekinil. Poskusite znova."
+# en: {name} ended before it said anything. Type {command} in a terminal: it says there what is wrong.
+ended = "Program {name} se je končal, preden je karkoli odgovoril. Vtipkajte {command} v terminal: tam boste videli, kaj je narobe."
+# en: {name} answered without a word. Take another model.
+no_words = "{name} vrača prazen odgovor. Izberite drug model."
+# en: {name} did not answer as it should: {said}
+odd = "{name} ne odgovarja tako, kot je treba: {said}"
+# en: {name} answers, but Dardo could not save your choice. {why}
+not_kept = "{name} odgovarja, vendar Dardo ni mogel shraniti vaše izbire. {why}"
+
+# en: {name} charges for the whole conversation again at every step.
+charges_again = "{name} ob vsakem koraku znova zaračuna celoten pogovor."
+
+[barred]
+# en: {company} does not let other programs use {plan}.
+no_others = "{company} ne dovoli, da bi drugi programi uporabljali {plan}."
+# en: {company} allows {plan} only in programming tools, and Dardo is none.
+only_tools = "{company} dovoljuje {plan} samo v orodjih za programiranje, Dardo pa ne spada mednje."
+# en: {company} allows {plan} only in programs that it names, and Dardo is none of them.
+only_named = "{company} dovoljuje {plan} samo v programih, ki jih navaja, Dardo pa ni med njimi."
+# en: There is no documented way for other programs to use {plan}.
+no_way = "Ni dokumentiranega načina, kako bi lahko drugi programi uporabljali {plan}."
+# en: It is not clear yet whether other programs may use {plan}.
+unclear = "Ni še jasno, ali smejo drugi programi uporabljati {plan}."
+# en: Dardo does work with a key of {name}.
+with_a_key = "S ključem API za storitev {name} pa Dardo deluje."
+# en: What {company} says: {page}
+see = "Kaj o tem pravi {company}: {page}"
+
 [hearing]
 # en: No speech heard
 nothing = "Ničesar nisem slišal"
@@ -1846,6 +1997,24 @@ today = "{number}, danes"
 yesterday = "{number}, včeraj"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.6.0"]
+# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
+new.others_think.does = "Dardo lahko razmišlja tudi z drugo UI, kot je ChatGPT ali Gemini"
+# en: How to change it: “Models”, on Dardo’s page at GitHub
+new.how_to_change.does = "Kako to spremenite: »Models« na strani Dardo na GitHubu"
+# en: Dardo is tried with Claude: report what fails with yours
+new.tried_with_claude.does = "Dardo je preizkušen s Claude: prijavite, kar z vašo UI ne deluje"
+# en: Whoever thinks gets your words and screen, not your voice
+new.what_it_gets.does = "UI, ki razmišlja, dobi vaše besede in zaslon, vašega glasu pa ne"
+# en: With an AI on this Mac, your screen stays here too
+new.on_this_mac.does = "Če UI teče na tem Macu, tu ostane tudi vaš zaslon"
+# en: A small AI is for single typed steps, not for your voice
+new.small_ones.does = "Majhna UI je za posamezne korake, ki jih vtipkate, ne za glas"
+# en: If you change nothing, Claude thinks for Dardo as before
+new.nothing_changes.does = "Če ničesar ne spremenite, Dardo še naprej razmišlja s Claude"
+# en: After “don’t delete anything”, commands that delete wait too
+better.commands_wait = "Po »don’t delete anything« čakajo tudi ukazi, ki brišejo"
 
 [news."0.5.8"]
 # en: The menu shows which Claude account pays

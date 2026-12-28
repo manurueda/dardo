@@ -1590,6 +1590,137 @@ home_is_closed = "Dardo ana klasörünüze yazamıyor ({why}), bu yüzden hiçbi
 # en: This model only replays a script, and does so in a dry run. Name a real one as provider in ~/.config/dardo/config.toml.
 only_a_script = "Bu model yalnızca hazır metni yineler, onu da deneme çalıştırmasında yapar. ~/.config/dardo/config.toml dosyasında provider için gerçek bir model yazın."
 
+[unready]
+# en: Dardo does not find {name} on this computer. Get it here: {page}
+no_program = "Dardo bu bilgisayarda {name} programını bulamıyor. Buradan indirin: {page}"
+# en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
+no_sign_in = "{name} programına kimse giriş yapmamış. Terminale {command} yazın ve giriş yapın."
+
+# en: {name} needs a key.
+no_key = "{name} için bir API anahtarı gerekiyor."
+# en: Type {command} in a terminal, then start Dardo again.
+type_it = "Terminale {command} yazın, sonra Dardo’yu yeniden başlatın."
+# en: The key of {name} is saved, but your system does not hand it out. {why}
+key_is_kept = "{name} anahtarı kayıtlı, ama sisteminiz onu vermiyor. {why}"
+# en: There is no keyring here. GNOME Keyring, KWallet and KeePassXC are one.
+no_keyring = "Burada parolaları saklayan GNOME Keyring, KWallet ya da KeePassXC gibi bir program yok."
+# en: Nobody is signed in to a desktop here, and only that has a keyring.
+no_desktop = "Burada kimse masaüstü ortamına giriş yapmamış; parolaları saklayan program ise yalnızca orada çalışır."
+# en: Your keyring asked you something and got no answer.
+keyring_waits = "Parolalarınızı saklayan program bir şey sordu ve yanıt alamadı."
+# en: Start Dardo again, and it asks you again.
+asks_again = "Dardo’yu yeniden başlatın; soru bir kez daha sorulacak."
+# en: That is no key: it has a space in it, or a sign that no key has.
+is_no_key = "Bu bir anahtar değil: içinde bir boşluk ya da hiçbir anahtarda bulunmayan bir işaret var."
+# en: {name} does not accept this key.
+bad_key = "{name} bu anahtarı kabul etmiyor."
+# en: Look at it here: {page}
+see_key = "Anahtarı buradan denetleyin: {page}"
+# en: Nothing is left to pay {name} with. Top up your account there, or take another model.
+no_money = "{name} hesabınızda bakiye kalmadı. Hesabınıza para yükleyin ya da başka bir model seçin."
+
+# en: {name} gives you no more for now.
+no_more = "{name} kotanız şimdilik bitti."
+# en: Try again in {count} second.
+in_seconds.one = "{count} saniye sonra yeniden deneyin."
+# en: Try again in {count} seconds.
+in_seconds.other = "{count} saniye sonra yeniden deneyin."
+# en: Try again in {count} minute.
+in_minutes.one = "{count} dakika sonra yeniden deneyin."
+# en: Try again in {count} minutes.
+in_minutes.other = "{count} dakika sonra yeniden deneyin."
+# en: Try again in {count} hour, or take another model.
+in_hours.one = "{count} saat sonra yeniden deneyin ya da başka bir model seçin."
+# en: Try again in {count} hours, or take another model.
+in_hours.other = "{count} saat sonra yeniden deneyin ya da başka bir model seçin."
+# en: Try again in {count} day, or take another model.
+in_days.one = "{count} gün sonra yeniden deneyin ya da başka bir model seçin."
+# en: Try again in {count} days, or take another model.
+in_days.other = "{count} gün sonra yeniden deneyin ya da başka bir model seçin."
+# en: Try again later, or take another model.
+later = "Daha sonra yeniden deneyin ya da başka bir model seçin."
+
+# en: {name} has no model {model}, or not for you.
+no_model = "{name} üzerinde {model} modeli yok ya da size açık değil."
+# en: {model} takes no pictures, and Dardo has to show it the screen.
+blind = "{model} modeli görüntü kabul etmiyor; oysa Dardo ona ekranı göstermek zorunda."
+# en: {model} has too little room for all that Dardo tells it.
+no_room = "{model} modelinde Dardo’nun ona ilettiği her şey için yeterli yer yok."
+# en: Load it with a context length of 20,000 or more in the program that runs it.
+more_room = "Modeli, çalıştığı programda en az 20.000 bağlam uzunluğuyla (Context Length) yükleyin."
+# en: To see which there are, type {command} in a terminal.
+see_models = "Hangi modellerin bulunduğunu görmek için terminale {command} yazın."
+# en: {name} has no model that takes pictures, and Dardo has to show it the screen.
+all_blind = "{name} üzerinde görüntü kabul eden bir model yok; oysa Dardo modele ekranı göstermek zorunda."
+# en: To get one, type {command} in a terminal.
+get_one = "Böyle bir model indirmek için terminale {command} yazın."
+# en: Which model of {name}? Take one.
+which_model = "Hangi {name} modeli? Birini seçin."
+# en: {name} does not say which models you have there. Write the name of one.
+write_model = "{name} orada hangi modelleriniz olduğunu söylemiyor. Birinin adını yazın."
+
+# en: {name} needs an address, which looks like {example}.
+no_address = "{name} için {example} gibi bir adres gerekiyor."
+# en: That is no address. One looks like {example}.
+is_no_address = "Bu bir adres değil. Bir adres {example} gibi görünür."
+# en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
+has_password = "Bu adreste bir kullanıcı adı, bir parola ya da soru işaretinden sonra gelen bir şey var. Onu çıkarın ve anahtarı Dardo’ya ayrıca verin."
+# en: That address begins with http://, so others on the way could read your key and your screen. It has to begin with https://.
+is_open = "Bu adres http:// ile başlıyor; bu yüzden yolda başka biri anahtarınızı ve ekranınızı okuyabilir. Adres https:// ile başlamalı."
+# en: {name} answers at {address}, but not as a model does.
+bad_address = "{address} adresinde {name} yanıt veriyor, ama bir model gibi değil."
+# en: Is /v1 missing at the end?
+is_v1_missing = "Adresin sonunda /v1 eksik olabilir mi?"
+# en: Is that address right?
+is_it_right = "Bu adres doğru mu?"
+
+# en: {name} does not answer at {address}. Is it running?
+away = "{address} adresinde {name} yanıt vermiyor. Program çalışıyor mu?"
+# en: To start it, type {command} in a terminal.
+start_it = "Başlatmak için terminale {command} yazın."
+# en: Start its server in {name}.
+start_there = "{name} programında sunucuyu başlatın."
+
+# en: Dardo cannot reach {name}. Check your connection or proxy, then try again.
+unreached = "Dardo {name} hizmetine ulaşamıyor. Bağlantınızı ya da proxy’yi denetleyin, sonra yeniden deneyin."
+# en: {name} cannot reach the internet. Check your connection or proxy, then try again.
+offline = "{name} internete bağlanamıyor. Bağlantınızı ya da proxy’yi denetleyin, sonra yeniden deneyin."
+# en: {name} is busy, or has a problem of its own. Try again in a minute.
+busy = "{name} şu anda meşgul ya da kendi tarafında bir sorun var. Bir dakika sonra yeniden deneyin."
+# en: {name} has not said a word in {count} minute. Try again.
+slow.one = "{name} {count} dakikadır yanıt vermiyor. Yeniden deneyin."
+# en: {name} has not said a word in {count} minutes. Try again.
+slow.other = "{name} {count} dakikadır yanıt vermiyor. Yeniden deneyin."
+# en: {name} broke off in the middle of its answer. Try again.
+broke_off = "{name} yanıtı yarıda kesildi. Yeniden deneyin."
+# en: {name} ended before it said anything. Type {command} in a terminal: it says there what is wrong.
+ended = "{name} hiçbir yanıt vermeden kapandı. Terminale {command} yazın: sorunun ne olduğu orada yazar."
+# en: {name} answered without a word. Take another model.
+no_words = "{name} boş bir yanıt verdi. Başka bir model seçin."
+# en: {name} did not answer as it should: {said}
+odd = "{name} gerektiği gibi yanıt vermedi: {said}"
+# en: {name} answers, but Dardo could not save your choice. {why}
+not_kept = "{name} yanıt veriyor, ama Dardo seçiminizi kaydedemedi. {why}"
+
+# en: {name} charges for the whole conversation again at every step.
+charges_again = "{name} her adımda konuşmanın tamamı için yeniden ücret alıyor."
+
+[barred]
+# en: {company} does not let other programs use {plan}.
+no_others = "{company} başka programların {plan} kullanmasına izin vermiyor."
+# en: {company} allows {plan} only in programming tools, and Dardo is none.
+only_tools = "{plan} kullanımına {company} yalnızca programlama araçlarında izin veriyor; Dardo ise bunlardan biri değil."
+# en: {company} allows {plan} only in programs that it names, and Dardo is none of them.
+only_named = "{plan} kullanımına {company} yalnızca adını verdiği programlarda izin veriyor; Dardo ise bunlardan biri değil."
+# en: There is no documented way for other programs to use {plan}.
+no_way = "Başka programların {plan} kullanması için belgelenmiş bir yol yok."
+# en: It is not clear yet whether other programs may use {plan}.
+unclear = "Başka programların {plan} kullanmasına izin verilip verilmediği henüz belli değil."
+# en: Dardo does work with a key of {name}.
+with_a_key = "Buna karşılık Dardo, {name} API anahtarıyla çalışıyor."
+# en: What {company} says: {page}
+see = "{company} bu konuda ne diyor: {page}"
+
 [hearing]
 # en: No speech heard
 nothing = "Konuşma duyulmadı"
@@ -1760,6 +1891,24 @@ today = "{number}, bugün"
 yesterday = "{number}, dün"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.6.0"]
+# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
+new.others_think.does = "ChatGPT, Gemini gibi yapay zekâlar da Dardo için düşünebilir"
+# en: How to change it: “Models”, on Dardo’s page at GitHub
+new.how_to_change.does = "Nasıl değiştirilir: Dardo’nun GitHub sayfasında “Models”"
+# en: Dardo is tried with Claude: report what fails with yours
+new.tried_with_claude.does = "Dardo Claude ile deneniyor: sizinkiyle ne çalışmıyorsa bildirin"
+# en: Whoever thinks gets your words and screen, not your voice
+new.what_it_gets.does = "Düşünen yapay zekâ sözlerinizi ve ekranınızı alır, sesinizi almaz"
+# en: With an AI on this Mac, your screen stays here too
+new.on_this_mac.does = "Yapay zekâ bu Mac’te çalışırsa ekranınız da burada kalır"
+# en: A small AI is for single typed steps, not for your voice
+new.small_ones.does = "Küçük yapay zekâ tek tek yazılan adımlar içindir, ses için değil"
+# en: If you change nothing, Claude thinks for Dardo as before
+new.nothing_changes.does = "Hiçbir şey değiştirmezseniz Dardo yine Claude ile düşünür"
+# en: After “don’t delete anything”, commands that delete wait too
+better.commands_wait = "“Don’t delete anything” deyince silen komutlar da bekler"
 
 [news."0.5.8"]
 # en: The menu shows which Claude account pays
