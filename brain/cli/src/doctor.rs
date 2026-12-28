@@ -1,7 +1,7 @@
 //! `dardo doctor`: what works on this computer, and what to fix, in plain
 //! words. A key is named by its variable and never shown.
 
-mod app;
+pub mod app;
 
 use std::future::ready;
 use std::path::Path;
@@ -61,7 +61,7 @@ pub fn run(args: Doctor, env: Env) -> Result<(), Failure> {
         }
         config.notes.extend(longer_silence(&config));
         let brains = dardo_server::answering(&home).await;
-        look(&config, &http, accounts, brains, args.ping).await
+        look(&config, app.as_ref(), &http, accounts, brains, args.ping).await
     })?;
     let report = facts.map(|facts| report(&config, app.as_ref(), &facts));
     for line in report.into_iter().flatten() {
@@ -79,11 +79,19 @@ fn nameless(line: &str, home: &Path) -> String {
     }
 }
 
-async fn look(config: &Config, http: &Http, accounts: Report, brains: Vec<u16>, pings: bool) -> Facts {
+async fn look(
+    config: &Config,
+    app: Option<&App>,
+    http: &Http,
+    accounts: Report,
+    brains: Vec<u16>,
+    pings: bool,
+) -> Facts {
     let computer = Computer {
         config,
         http,
         accounts: &accounts,
+        app,
     };
     let mut planner = computer.planner().await;
     let mut word = None;
@@ -236,7 +244,9 @@ fn to_do(config: &Config, app: Option<&App>, facts: &Facts) -> Vec<String> {
     let is_coming = facts.speech.is_coming || facts.live.is_coming;
     let next = match app {
         None => "Write down what you want done: dardo",
-        Some(app) if app.is_here() && is_coming => "The speech model is on its way: once it is here, say “open Notes”.",
+        Some(app) if app.is_here() && is_coming => {
+            "Keep Dardo.app open: it fetches its speech model by itself. Once that is here, say “open Notes”."
+        }
         Some(app) if app.is_here() => "Open Dardo.app and say “open Notes”.",
         Some(_) if !facts.brains.is_empty() => "The brain is running.",
         Some(_) => "Start the brain with: dardo serve",
@@ -488,8 +498,33 @@ All good. The brain is running.";
             };
             let report = report(&config(&[]), Some(&app(|_| {})), &facts).join("\n");
             assert!(report.contains(", on its way\n"), "{report}");
-            let end = "\n\nAll good. The speech model is on its way: once it is here, say “open Notes”.";
+            let end = "\n\nAll good. Keep Dardo.app open: it fetches its speech model by itself. Once that is here, \
+                       say “open Notes”.";
             assert!(report.ends_with(end), "{report}");
+        }
+    }
+
+    /// An agent that has just opened the app asks what is missing. It cannot do any
+    /// of it, and nothing is good yet.
+    #[cfg(feature = "speech-models")]
+    #[tokio::test]
+    async fn before_the_user_has_clicked_there_is_one_thing_to_do_and_it_is_theirs() {
+        let config = config(&[]);
+        for (asks, end) in [
+            (
+                true,
+                "To fix (1):\n  1. Only the user can do this: click Allow on the first page of Dardo.app",
+            ),
+            (false, "All good. Keep Dardo.app open: "),
+        ] {
+            let app = app(|check| {
+                check.asks = asks;
+                check.lacks = Lack::ALL.into_iter().filter(|_| asks).collect();
+            });
+            let facts = look(&config, Some(&app), &Http::new(), accounts(false, true), vec![0], false).await;
+            let report = report(&config, Some(&app), &facts).join("\n");
+            assert!(report.contains(&format!("\n\n{end}")), "{report}");
+            assert!(!report.contains("speech-model install"), "{report}");
         }
     }
 
@@ -508,7 +543,7 @@ All good. The brain is running.";
             let mut config = config(&[("OPENAI_API_KEY", "x"), ("DARDO_LMSTUDIO_BASE_URL", &server.url("/v1"))]);
             (config.provider, config.decider) = ("lmstudio:fixture".into(), "local".into());
             config.stt = "openai:whisper-1".into();
-            let facts = look(&config, &Http::new(), accounts(false, false), vec![1], false).await;
+            let facts = look(&config, None, &Http::new(), accounts(false, false), vec![1], false).await;
             let report = report(&config, Some(&nowhere()), &facts).join("\n");
             assert!(report.contains(end), "{report}");
         }
@@ -545,7 +580,7 @@ All good. The brain is running.";
         ]);
         let mut config = config(&[("DARDO_VLLM_BASE_URL", &server.url("/v1"))]);
         config.provider = "vllm:m".into();
-        let facts = look(&config, &Http::new(), accounts(true, true), vec![1], true).await;
+        let facts = look(&config, None, &Http::new(), accounts(true, true), vec![1], true).await;
         assert!(facts.planner.state.starts_with("HTTP 404 ("), "{:?}", facts.planner);
         let report = report(&config, None, &facts).join("\n");
         assert!(report.contains("All good."), "{report}");
@@ -571,10 +606,10 @@ All good. The brain is running.";
         let server = StubServer::start([Answer::ok(format!("{word}\n\ndata: [DONE]\n\n"))]);
         let mut config = config(&[("GROQ_API_KEY", "k"), ("DARDO_GROQ_BASE_URL", &server.url("/v1"))]);
         config.provider = "groq:m".into();
-        let quiet = look(&config, &Http::new(), accounts(false, false), vec![], false).await;
+        let quiet = look(&config, None, &Http::new(), accounts(false, false), vec![], false).await;
         assert!(quiet.ping.is_none());
         assert!(server.requests().is_empty());
-        let facts = look(&config, &Http::new(), accounts(false, false), vec![], true).await;
+        let facts = look(&config, None, &Http::new(), accounts(false, false), vec![], true).await;
         assert_eq!(server.requests()[0].json()["model"], "m");
         let line = &pinged(&config, &facts)[1];
         assert!(line.starts_with("  groq:m: ok, first token "), "{line}");

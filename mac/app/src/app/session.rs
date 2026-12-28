@@ -116,9 +116,9 @@ impl App {
         self.microphone = None;
         self.pictured = open.session.last_picture().or(self.pictured);
         self.live = Live::Off;
-        self.is_unheard = false;
+        (self.is_unheard, self.begun) = (false, None);
         self.knows_repeats = false;
-        (self.view.doing, self.view.thinks) = (None, false);
+        (self.view.doing, self.model_thinks) = (None, false);
         self.tasks.end();
         self.orders.end();
         // Whoever could tell what comes of a payment is about to go.
@@ -182,6 +182,19 @@ impl App {
 
     /// Why nothing can be done, however long the user waits.
     pub(super) fn blocked(&self, texts: &Texts) -> Option<Problem> {
+        self.fails(texts).or_else(|| self.needs_them(texts))
+    }
+
+    /// What they have to bring or to allow first.
+    pub(super) fn needs_them(&self, texts: &Texts) -> Option<Problem> {
+        let lacks = [Lack::Screen, Lack::Accessibility];
+        let lack = lacks.into_iter().find(|lack| self.view.lacks.contains(lack));
+        self.without_claude(texts)
+            .or_else(|| lack.map(|lack| missing(lack, texts)))
+    }
+
+    /// What does not work though they have done that.
+    pub(super) fn fails(&self, texts: &Texts) -> Option<Problem> {
         let broken = self.broken.as_ref().map(|broken| Problem {
             notice: broken.notice(&texts.notices),
             fix: Fix::Again,
@@ -191,13 +204,7 @@ impl App {
             notice: Notice::new(texts.notices.model, why),
             fix: Fix::Models,
         });
-        let lacks = [Lack::Screen, Lack::Accessibility];
-        let lack = lacks.into_iter().find(|lack| self.view.lacks.contains(lack));
-        let claude = self.without_claude(texts);
-        broken
-            .or(brain)
-            .or(claude)
-            .or_else(|| lack.map(|lack| missing(lack, texts)))
+        broken.or(brain)
     }
 
     /// What the user has to put right.
@@ -209,7 +216,8 @@ impl App {
                 fix: Fix::Models,
             })
         });
-        let is_deaf = self.deaf || self.view.settings.live && self.view.lacks.contains(&Lack::Microphone);
+        // Who has muted it does without for now.
+        let is_deaf = self.deaf || !self.view.settings.is_muted() && self.view.lacks.contains(&Lack::Microphone);
         let deaf = is_deaf.then(|| missing(Lack::Microphone, texts));
         self.blocked(texts).or(provider).or(deaf).or(self.falls_short(texts))
     }

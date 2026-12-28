@@ -172,6 +172,14 @@ stopped = "Dardo se ha parado"
 stopped_because.none = "Dardo se ha parado. Vuelve a arrancar solo."
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardo se ha parado. {why} Vuelve a arrancar solo."
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}. Si esto no cambia, cierra Dardo y ábrelo de nuevo."
+# en: I tried it again for {count} second, and I go on
+tried_for.one = "Lo he vuelto a intentar durante {count} segundo, y sigo"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "Lo he vuelto a intentar durante {count} segundos, y sigo"
 
 # en: I can't hear you: the lid is closed
 lid.short = "No te oigo: la tapa está cerrada"
@@ -505,6 +513,12 @@ search_history = "Buscar en el historial"
 # en: Back
 back = "Volver"
 
+# en: When it listens
+when_it_listens = "Cuándo te escucha"
+# en: All the time
+all_the_time = "Todo el tiempo"
+# en: While I hold the keys
+while_i_hold = "Mientras pulso las teclas"
 # en: Microphone
 microphone = "Micrófono"
 # en: System default
@@ -656,6 +670,8 @@ twice = "{key} dos veces"
 
 # en: Mute and unmute
 mutes = "Silenciar y volver a oír"
+# en: Hold to talk
+holds = "Mantén para hablar"
 # en: Other keys…
 others = "Otras teclas…"
 # en: Press {drawn_keys}
@@ -666,6 +682,12 @@ cancel = "Cancelar"
 how_with_control = "Pulsa Control dos veces para silenciarlo, y otras dos para que vuelva a oírte. Para decir una sola cosa en silencio, mantenla pulsada la segunda vez."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Pulsa {keys} para silenciarlo, y otra vez para que vuelva a oírte. Para decir una sola cosa en silencio, mantenlas pulsadas."
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "Pulsa Control dos veces y no sueltes mientras hablas."
+# en: Press {keys} and hold to talk.
+how_to_hold = "Pulsa {keys} y no sueltes mientras hablas."
+# en: Press {drawn_keys} and hold to talk
+to_hold = "Pulsa {drawn_keys} y no sueltes mientras hablas"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Pulsa otra tecla con ellas, como Espacio o una letra."
@@ -1927,6 +1949,11 @@ title = "Habla con Dardo"
 # en: Just talk: it listens from the start
 just_talk.does = "Habla sin más: te escucha desde el principio"
 
+# en: Control twice
+hold_them.says = "Control dos veces"
+# en: Hold while you talk: it hears nothing else
+hold_them.does = "No sueltes mientras hablas: no oye nada más"
+
 # en: What’s on my screen?
 on_my_screen.says = "¿Qué hay en mi pantalla?"
 # en: Tells you in a few words
@@ -1963,6 +1990,9 @@ stop.first = "Mientras trabaja"
 
 # en: It hears nothing while you are on a call
 on_a_call.does = "No oye nada mientras estás en una llamada"
+
+# en: It can listen only while you hold the keys: see General
+only_the_keys.does = "Puede oírte solo mientras pulsas las teclas: mira en General"
 
 # en: It understands 14 languages, and answers in yours
 languages.does = "Entiende 14 idiomas, y contesta en el tuyo"

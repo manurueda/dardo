@@ -9,7 +9,7 @@ use super::account::paid_by;
 use super::first_steps::{self, Step};
 use super::how::how;
 use super::limits::used_now;
-use super::mute_keys::{how_to_mute, keys, trouble};
+use super::mute_keys::{self, keys, trouble};
 use super::order::{line_of, line_of_open};
 use super::tokens::used_today;
 use super::{apart, history};
@@ -38,25 +38,32 @@ pub fn page(view: &View, own: &Own) -> Page {
 }
 
 /// How it is, and what mutes it: a tap of the keys does the same as the
-/// switch.
+/// switch. Who holds them to talk has nothing to switch.
 fn head(view: &View, own: &Own, texts: &Texts) -> Row {
+    let settings = &view.settings;
     let says = match own.is_recording {
         true => texts.menu_box.press_the_keys.into(),
         false => how(view),
     };
-    let dart = Mark::Dart(light(view.status()));
-    let row = line(says).marked(dart, texts).loose();
-    let live = switch(view.settings.live, |on, own| own.wish(Wish::Live(on)));
-    let keys = keys(&view.settings, own, texts);
-    let row = row.with(keys).with(live.named(texts.menu_box.live));
-    row.hinted(how_to_mute(&view.settings, own, &texts.keys))
+    let row = line(says).marked(Mark::Dart(light(view)), texts).loose();
+    let row = row.with(keys(settings, own, texts));
+    let row = match settings.holds_to_talk {
+        true => row,
+        false => {
+            let live = switch(settings.live, |on, own| own.wish(Wish::Live(on)));
+            row.with(live.named(texts.menu_box.live))
+        }
+    };
+    row.hinted(mute_keys::how(settings, own, &texts.keys))
 }
 
-fn light(status: Status) -> Light {
-    match status {
+fn light(view: &View) -> Light {
+    match view.status() {
         Status::Listening | Status::Thinking | Status::Working => Light::Bright,
         Status::NeedsYou | Status::Asking => Light::Waits,
         Status::Offline => Light::Offline,
+        // It waits for the keys, and nothing is off.
+        Status::Ready if view.settings.holds_to_talk => Light::Usual,
         Status::Ready | Status::Starting | Status::Paused => Light::Off,
     }
 }
@@ -150,8 +157,8 @@ mod tests {
     use super::*;
     use crate::page::{Gap, Ground, Service};
     use crate::testing::samples::{
-        self, NOW, allowing, blind, installed, new, on_a_call, order, own, ready, refused, stale, without_claude,
-        without_internet, working,
+        self, NOW, allowing, blind, holds, installed, new, on_a_call, order, own, ready, refused, stale,
+        without_claude, without_internet, working,
     };
 
     fn doing(label: Label) -> View {
@@ -310,6 +317,7 @@ mod tests {
         for (view, light, words) in [
             (ready(), Light::Bright, "Listening"),
             (muted(), Light::Off, "Muted"),
+            (holds(), Light::Usual, "Hold to talk"),
             (on_a_call(), Light::Off, "Can't hear you"),
             (doing(Label::Thinking), Light::Bright, "Thinking"),
             (doing(Label::Working), Light::Bright, "Working"),
@@ -338,6 +346,20 @@ mod tests {
         shown(&ready()).turn("Live", true, &mut own);
         shown(&ready()).turn("Live", false, &mut own);
         assert!(matches!(own.wishes()[..], [Wish::Live(true), Wish::Live(false)]));
+    }
+
+    #[test]
+    fn who_holds_the_keys_to_talk_has_nothing_to_switch() {
+        let page = shown(&holds());
+        assert!(!page.has("Live") && !page.has("Mute and unmute") && page.has("Hold to talk"));
+        assert_eq!(page.0[0].tip, "Press Control twice and hold to talk.");
+        let talks = View {
+            talk: Talk::Held,
+            ..holds()
+        };
+        assert_eq!(shown(&talks).words()[0], "Listening");
+        assert!(!shown(&talks).has("Live"));
+        assert!(wrong(&holds()).is_empty(), "they want it so");
     }
 
     #[test]

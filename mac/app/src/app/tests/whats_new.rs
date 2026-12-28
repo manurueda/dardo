@@ -250,6 +250,8 @@ async fn who_has_muted_it_sees_which_keys_they_need() {
     world.wish(Wish::TalkKeys(Ok(theirs))).await;
     pauses(&world).await;
     assert_eq!(world.scene().talk.as_deref(), Some("Press ⌥⌘K to talk"));
+    world.change(|settings| settings.hold_to_talk(true)).await;
+    assert_eq!(world.scene().talk.as_deref(), Some("Press ⌥⌘K and hold to talk"));
 }
 
 /// Also with nothing on it that they do not know.

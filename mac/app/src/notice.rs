@@ -74,6 +74,14 @@ impl Notice {
         }
     }
 
+    /// In one, where `full` may be the reason alone.
+    pub fn whole(self, texts: &notices::Texts) -> String {
+        match self.full.starts_with(&self.short) {
+            true => self.full,
+            false => texts.because(&self.short, &self.full),
+        }
+    }
+
     /// The companion's line leaves something out.
     pub fn has_more(&self) -> bool {
         self.short != self.full
@@ -144,6 +152,24 @@ mod tests {
     fn there_is_always_something_to_read() {
         assert_eq!(told("error", " "), Notice::line("That did not work"));
         assert_eq!(told("stuck", "").short, "Stuck on the same step, so I stopped");
+    }
+
+    #[test]
+    fn whoever_reads_all_of_it_reads_nothing_twice() {
+        for (short, full, whole) in [
+            (
+                "It does not start",
+                "The disk is full.",
+                "It does not start: The disk is full.",
+            ),
+            (
+                "It stopped",
+                "It stopped. It starts again.",
+                "It stopped. It starts again.",
+            ),
+        ] {
+            assert_eq!(Notice::new(short, full).whole(&ENGLISH.notices), whole);
+        }
     }
 
     #[test]

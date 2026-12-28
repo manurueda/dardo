@@ -25,6 +25,7 @@ mod seen;
 mod session;
 mod setup;
 mod steps;
+mod stuck;
 mod talking;
 mod telling;
 #[cfg(test)]
@@ -142,6 +143,8 @@ struct App {
     /// Why Claude Code did not come when they wanted it, and what was missing of
     /// it then.
     trouble: Option<(Missing, Why)>,
+    /// Why the speech model did not come the last time, in English.
+    not_fetched: Option<String>,
     /// They wanted to speak and macOS does not let the app hear them.
     deaf: bool,
     /// macOS lets it use the apps that the user chose, and no other.
@@ -150,6 +153,8 @@ struct App {
     awaited: Option<Awaited>,
     /// They were told in these words that none comes, and none has come since.
     unseen: Option<String>,
+    /// The same of why it cannot begin.
+    stuck: Option<String>,
     /// Why no picture leaves now.
     hides: Option<Hold>,
     asked: Option<Asked>,
@@ -171,6 +176,10 @@ struct App {
     /// They talk to Live, or said something with the talk keys, and it is not
     /// known yet what.
     is_unheard: bool,
+    /// When what they asked for began, until the brain says what it does about it.
+    begun: Option<f64>,
+    /// The brain says that the model thinks about what they said in the conversation.
+    model_thinks: bool,
     /// Which they are, or why they do not work.
     talk_keys: Result<TalkKey, String>,
     /// Whether anybody hears them take over, and the keys that macOS tells no window of.
@@ -242,6 +251,8 @@ enum Errand {
     Words,
     /// Until the first one of the screen comes.
     Picture,
+    /// Until it has not begun for too long.
+    Stuck,
     /// They are about to allow something.
     Permissions,
     /// Until they have done what they do first.
@@ -342,10 +353,12 @@ impl App {
             wants: Wants::default(),
             broken: None,
             trouble: None,
+            not_fetched: None,
             deaf: false,
             some_apps_only,
             awaited: None,
             unseen: None,
+            stuck: None,
             hides: None,
             asked: None,
             live: Live::default(),
@@ -357,6 +370,8 @@ impl App {
             patience: Patience::default(),
             said: vec![],
             is_unheard: false,
+            begun: None,
+            model_thinks: false,
             talk_keys: Ok(TalkKey::ControlTwice),
             is_guarded: true,
             escaped: [false; 2],
@@ -515,11 +530,13 @@ impl App {
         // What they say may be a no to what is about to happen.
         let talks = self.is_unheard || self.wants.pressed.is_some();
         self.show.stage.hold(talks, now());
+        self.show_that_it_thinks();
         self.show_internet();
         self.show_limits();
         self.fetch_speech_model();
         self.look_for_needs();
         self.look_for_a_picture();
+        self.look_if_stuck();
         self.look_for_updates();
         self.look_for_a_gap();
         self.hint();
@@ -553,7 +570,7 @@ impl App {
         self.glance.is_over();
         self.microphone.take_if(|microphone| !microphone.is_live());
         self.said.clear();
-        self.is_unheard = false;
+        (self.is_unheard, self.begun) = (false, None);
         self.errands.cancel(&Errand::Words);
         self.ports.sound.hush();
         if self.rehearses() {

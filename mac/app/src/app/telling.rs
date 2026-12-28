@@ -41,9 +41,9 @@ impl App {
         match news {
             Told::Label { label, thinks } => {
                 self.live.works();
-                (self.view.doing, self.view.thinks) = (Some(label), thinks);
+                self.begun = None;
+                (self.view.doing, self.model_thinks) = (Some(label), thinks);
                 stage.label(label, now());
-                stage.thinks(thinks, now());
             }
             Told::Task(task) => self.follow_task(task),
             Told::ToDo(plan) => {
@@ -73,13 +73,17 @@ impl App {
                 // What they say themselves they see as they say it.
                 match order.who {
                     Some(_) => stage.transcript(&words::asks(&order, self.view.shown_in), now()),
-                    // Nobody else tells the app what they said with the keys held.
-                    None => self.tongue.hears(&order.said),
+                    None => {
+                        self.begun = Some(order.at);
+                        // Nobody else tells the app what they said with the keys held.
+                        self.tongue.hears(&order.said);
+                    }
                 }
                 self.orders.begin(order);
             }
             Told::Order(order) => {
                 self.evidence.ends(&order);
+                self.begun.take_if(|at| *at == order.at);
                 self.forget_what_it_hides(&order.said);
                 if let Some(did) = press(&order) {
                     self.did(did);
@@ -364,15 +368,18 @@ impl App {
             self.view.rehearsal = Some(Rehearsal::Failed(notice.full.clone()));
         }
         match error.tried {
-            Some(tried) => {
-                self.evidence().fails(&notice.full, &tried);
-                self.reads(&notice.full);
-                self.show.failed(notice.full, tried);
-            }
+            Some(tried) => self.show_failure(notice.full, tried),
             // Beside a question nothing else shows, so its card says why nobody heard them.
             None if error.code.starts_with("audio") && self.show.stage.not_heard(&notice.short, now()) => {}
             None => self.notify(&notice),
         }
+    }
+
+    /// On a card, whose button reports it.
+    pub(super) fn show_failure(&mut self, what: String, tried: Vec<String>) {
+        self.evidence().fails(&what, &tried);
+        self.reads(&what);
+        self.show.failed(what, tried);
     }
 
     /// Nobody the brain can ask understood it, and macOS may.

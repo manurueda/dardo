@@ -202,6 +202,10 @@ impl App {
 
     /// `opens`: what they press to be heard again, and what that is called.
     fn switch(&mut self, on: bool, opens: Option<(String, Keys)>) {
+        if self.view.settings.holds_to_talk {
+            // There is nothing to switch: only the keys open the microphone.
+            return;
+        }
         self.change(move |settings| settings.live = on);
         self.greets = on;
         if !on {
@@ -264,6 +268,12 @@ impl App {
             Some(Need::News) | None => self.setback.as_ref().map(|setback| setback.notice(texts)),
             Some(Need::Permission | Need::Provider) => None,
         }
+    }
+
+    /// The same, unless their settings want it so.
+    pub(super) fn live_fails(&self, texts: &Texts) -> Option<Notice> {
+        let is_wanted = matches!(self.need(), Some(Need::Talker | Need::Voice));
+        self.live_waits(texts).filter(|_| !is_wanted)
     }
 
     /// The first thing that is missing.

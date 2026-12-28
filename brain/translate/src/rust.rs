@@ -316,11 +316,15 @@ impl Values<'_> {
             None if thing.find("pressed").is_some() => "Pressed".into(),
             None => "Always".into(),
         };
+        let holds = match thing.find("holds") {
+            Some(Node::Sign(holds)) => format!("Some({holds})"),
+            _ => "None".into(),
+        };
         let is_borrowed = matches!(thing.find("says"), Some(Node::Text(says)) if self.is_borrowed(says));
         let [says, does] = ["says", "does"].map(|name| self.plain(thing.find(name)));
         format!(
-            "crate::learn::Thing {{ says: {says}, does: {does}, how: crate::learn::How::{how}, is_borrowed: \
-             {is_borrowed} }},\n"
+            "crate::learn::Thing {{ says: {says}, does: {does}, how: crate::learn::How::{how}, holds: {holds}, \
+             is_borrowed: {is_borrowed} }},\n"
         )
     }
 
@@ -555,6 +559,8 @@ try_it = \"Try it\"
 title = \"Talk\"
 milk.says = \"Put milk on my list\"
 milk.tried = true
+hold.does = \"Hold while you talk\"
+hold.holds = true
 
 [news.\"0.4.8\"]
 date = 2026-12-05
@@ -604,7 +610,9 @@ steps.few = \"{count} kroki\"
             "to_talk: [\"Press \", \" to talk\"],",
             "say: [\"Say \", \" or \", \"\"],",
             "crate::learn::Thing { says: \"Put milk on my list\", does: \"\", how: crate::learn::How::Tried, \
-             is_borrowed: false },",
+             holds: None, is_borrowed: false },",
+            "crate::learn::Thing { says: \"\", does: \"Hold while you talk\", how: crate::learn::How::Always, \
+             holds: Some(true), is_borrowed: false },",
             "crate::news::Version { number: \"0.4.8\", date: crate::news::on(2026, 12, 5), new: &[",
             "\"A new look\",",
             "pub static WRITTEN: [&Texts; 1] = [&EN];",
@@ -639,7 +647,7 @@ steps.few = \"{count} kroki\"
         for (czech, is_borrowed) in [(lacks_it, true), (has_it.as_str(), false)] {
             let rust = written(&[("cs", czech)]);
             let (_, czech) = rust.split_once("static CS: Texts").unwrap();
-            let line = format!("how: crate::learn::How::Tried, is_borrowed: {is_borrowed} }}");
+            let line = format!("how: crate::learn::How::Tried, holds: None, is_borrowed: {is_borrowed} }}");
             assert!(czech.contains(&line), "{line}\n\nis not in\n\n{czech}");
         }
     }

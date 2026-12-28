@@ -120,6 +120,8 @@ has to be the one of the last release: without it, no app takes anything any mor
   That is all for whoever speaks a protocol that Dardo speaks. Another protocol is
   a file in `brain/models/src` that offers `Model`, and an arm in `make.rs`.
 - **Who judges**: the same in `brain/decide/src`, with `Decider`.
+- **Only to try a model** you need no code: [ten orders](docs/models.md#try-one-yourself)
+  tell a lot.
 - **A speech model**: its files with their hashes in
   `brain/speech/src/on_device/catalog.rs`, and how to run it beside the others in
   `engine`. Measure it first against those that are there:

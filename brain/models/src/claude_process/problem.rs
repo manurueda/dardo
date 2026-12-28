@@ -14,6 +14,8 @@ use crate::meant::Meant;
 
 pub const SIGN_IN_HINT: &str = "Run `claude` once in Terminal and sign in with your Claude account.";
 const MAX_ERROR: usize = 300;
+/// What it says when it is older than what this program asks of it.
+const UNKNOWN: &str = "unknown option";
 
 // In the words of Claude Code 2.1.356 and of code.claude.com/docs/en/errors, and in small
 // letters. What services say as well is in `meant`.
@@ -84,8 +86,14 @@ pub fn exit_error(said: &str, known: &Known, has_begun: bool) -> ModelError {
     let what = "Claude Code ended without an answer";
     match said {
         "" => ModelError::other(what).means(row().ended(has_begun)),
-        _ => problem(what, said, known),
+        _ => problem(what, too_old(said).as_deref().unwrap_or(said), known),
     }
+}
+
+/// With what helps, which nobody would think of. `None`: it is as new as it has to be.
+fn too_old(said: &str) -> Option<String> {
+    let option = said[said.find(UNKNOWN)?..].lines().next()?;
+    Some(format!("{option}. Run `claude update` in Terminal."))
 }
 
 /// The log has its own words, and the user reads what they mean.
@@ -265,6 +273,23 @@ mod tests {
             };
             assert_eq!(shown(said), kept(said, odd));
         }
+    }
+
+    /// As Claude Code 2.1.358 says it.
+    #[test]
+    fn whoever_has_an_old_one_hears_how_to_get_a_new_one() {
+        let said = "error: unknown option '--effort'\n(Did you mean --model?)";
+        let what_to_do = "unknown option '--effort'. Run `claude update` in Terminal.";
+        let e = exit_error(said, &asked(), false);
+        assert_eq!(
+            e.to_string(),
+            format!("Claude Code ended without an answer: {what_to_do}")
+        );
+        let odd = Trouble::Odd {
+            of: OF,
+            said: what_to_do.into(),
+        };
+        assert_eq!(e.trouble(), Some(&odd));
     }
 
     /// In the words of Claude Code 2.1.356 and of its page, or in such words.

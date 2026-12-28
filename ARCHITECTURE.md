@@ -191,6 +191,9 @@ others. All numbers are in [BENCHMARKS.md](BENCHMARKS.md).
   said has an end.
 - Muted, or while another app has the microphone, nobody hears them, and what they
   asked for goes on (`yielding.rs` in `mac/app`).
+- Who talks only while they hold the keys has muted nothing: that is how it rests
+  (`holds_to_talk` in the settings of `mac/app`). The microphone is opened for each
+  thing that they say, and letting go is its end (`talk.rs` in `brain/server`).
 
 ## Who goes first
 
@@ -424,7 +427,9 @@ want something (`look_in_their_file`):
   told (`report.rs` in `mac/app`), with the size of the screen and of its last
   picture, and without names in quotes, addresses, anything that was written or
   anything that they told Dardo to keep. It opens in their browser, and they send it
-  themselves. When nothing failed, there is none.
+  themselves. When nothing failed, there is none. The card of what did not work has a
+  button for it. Why Dardo cannot begin at all, though everything is there and allowed,
+  is on that card after ten seconds (`app/stuck.rs`).
 
 ## Crates
 

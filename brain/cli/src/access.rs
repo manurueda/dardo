@@ -12,6 +12,7 @@ use dardo_models::offers::look;
 use dardo_providers::{At, Found, NoList, Provider, Speaks, Start, Trouble, Where};
 use dardo_speech::{HOW_TO_GET_ONE, MODELS, ServerState, Store, WhisperServer, find};
 
+use crate::doctor::app::App;
 use crate::key::{left_behind, stays, whose};
 
 /// For whoever just installed Dardo.
@@ -22,6 +23,9 @@ const NO_OTHER: &str = "No other model is ready either. dardo models tells who c
                         install the Codex CLI and run codex login, then dardo use chatgpt.";
 const THE_APP: &str =
     "Using the app instead? It needs no key: it gets Claude Code for you and works on your Claude plan.";
+
+/// Whoever has the app needs neither a key nor another model.
+const ON_ITS_FIRST_PAGE: &str = "Or click the button for it on the first page of Dardo.app.";
 
 /// There is an app only for the Mac.
 fn no_other() -> String {
@@ -38,8 +42,7 @@ pub struct Access {
     /// What stops it and what to do, to be read after its name. `None`: there is
     /// nothing to do.
     pub problem: Option<String>,
-    /// It cannot run yet: somebody fetches its speech model, as the app does by
-    /// itself.
+    /// It cannot run yet: its speech model comes by itself, or somebody fetches it.
     pub is_coming: bool,
 }
 
@@ -109,6 +112,7 @@ pub async fn access_to(spec: &str, config: &Config, http: &Http) -> Access {
         config,
         http,
         accounts: &accounts,
+        app: None,
     };
     computer.model(spec).await
 }
@@ -119,6 +123,8 @@ pub struct Computer<'a> {
     pub http: &'a Http,
     /// Of the programs the user signed in to.
     pub accounts: &'a Report,
+    /// It fetches its speech model by itself: a second one would come beside it.
+    pub app: Option<&'a App>,
 }
 
 impl Computer<'_> {
@@ -130,6 +136,9 @@ impl Computer<'_> {
         };
         if access.problem.is_none() {
             return access;
+        }
+        if split_spec(spec).0 == "claude-code" && self.app.is_some_and(App::brings_claude) {
+            return access.or(ON_ITS_FIRST_PAGE);
         }
         let other = first_model::pick(self.config, self.http, ready(self.accounts.plans())).await;
         // It goes by whose keys are there, and the system may keep one to itself.
@@ -178,6 +187,7 @@ impl Computer<'_> {
             ("whisper-local", _) => self.whisper_server(model).await,
             (_, Ok(model)) if store.has(model) => Access::ready("downloaded"),
             (_, Ok(model)) if store.is_coming(model) => Access::coming("on its way"),
+            (_, Ok(_)) if self.has_app() => Access::coming("not here yet: Dardo.app fetches it by itself"),
             (_, Ok(model)) => {
                 let how = format!("{HOW_TO_GET_ONE} {}", model.spec);
                 Access::stopped("not downloaded", format!("is not downloaded. {how}."))
@@ -206,6 +216,7 @@ impl Computer<'_> {
             let needs = format!("needs a speech model on this computer. {HOW_TO_GET_ONE}.");
             access = match MODELS.iter().any(|model| store.is_coming(model)) {
                 true => Access::coming("its speech model is on its way"),
+                false if self.has_app() => Access::coming("its speech model is not here yet"),
                 false => Access::stopped("no speech model is on this computer", needs),
             };
         }
@@ -213,6 +224,10 @@ impl Computer<'_> {
         // problem of its own already.
         access.problem = access.problem.filter(|_| config.named.contains("live_provider"));
         access
+    }
+
+    fn has_app(&self) -> bool {
+        self.app.is_some_and(App::is_here)
     }
 
     /// A model that plans, answers small questions or talks.
@@ -439,6 +454,7 @@ mod tests {
 
     use super::testing::{accounts, config};
     use super::*;
+    use crate::doctor::app::testing::app;
 
     const MODELS: &str = r#"{"object": "list", "data": [{"id": "m"}]}"#;
 
@@ -450,6 +466,7 @@ mod tests {
             config: &config,
             http: &http,
             accounts: &accounts,
+            app: None,
         };
         look(computer).await
     }
@@ -841,6 +858,7 @@ mod tests {
                 config: &config,
                 http: &http,
                 accounts: &accounts,
+                app: None,
             };
             [computer.speech().await, computer.live().await]
         };
@@ -850,6 +868,52 @@ mod tests {
         drop(lock);
         for access in both().await {
             assert!(access.problem.is_some() && !access.is_coming, "{access:?}");
+        }
+    }
+
+    /// It fetches one as soon as they have clicked Allow, and an agent that is told to do it begins a second download
+    /// beside that.
+    #[cfg(feature = "speech-models")]
+    #[tokio::test]
+    async fn with_the_app_nobody_fetches_a_speech_model_by_hand() {
+        let app = app(|_| {});
+        let mut config = config(&[]);
+        config.named.insert("live_provider".into());
+        let look = async |computer: Computer<'_>| {
+            let computer = Computer {
+                app: Some(&app),
+                ..computer
+            };
+            for access in [computer.speech().await, computer.live().await] {
+                assert!(access.is_coming && access.problem.is_none(), "{access:?}");
+            }
+            computer.speech().await
+        };
+        let speech = found(config, (false, true), look).await;
+        assert_eq!(speech.state, "not here yet: Dardo.app fetches it by itself");
+    }
+
+    #[tokio::test]
+    async fn with_the_app_claude_code_is_a_click_away_and_no_key_is_needed() {
+        let signed_out = "cannot run. Claude Code: not signed in. Sign in. ";
+        for (model, end) in [
+            ("claude-code:claude-sonnet-5-6", ON_ITS_FIRST_PAGE),
+            // Its first page has no such button.
+            (
+                "openai:gpt-6-luna",
+                "Or use a model that is ready: dardo use openai:gpt-6-luna",
+            ),
+        ] {
+            let app = app(|check| check.model = model.into());
+            let look = async |computer: Computer<'_>| {
+                let computer = Computer {
+                    app: Some(&app),
+                    ..computer
+                };
+                computer.planner().await
+            };
+            let planner = found(config(&[("OPENAI_API_KEY", "x")]), (false, false), look).await;
+            assert_eq!(planner.problem, Some(format!("{signed_out}{end}")));
         }
     }
 

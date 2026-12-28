@@ -23,6 +23,11 @@ pub trait Outside {
     /// `config.limits`.
     fn ask_limits<'a>(&self, config: &'a Config) -> LocalBoxFuture<'a, ()>;
 
+    /// What push to talk listens with.
+    fn push_to_talk(&self, config: &Config, http: &Http) -> Rc<dyn Recognizer> {
+        dardo_speech::push_to_talk(config, http)
+    }
+
     /// The voice stays on this computer whatever push to talk uses.
     fn ear(&self, config: &Config) -> Result<Rc<dyn Recognizer>, String>;
 }

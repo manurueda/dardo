@@ -1,7 +1,8 @@
 //! What one can say to Dardo, for whoever wants to know all that it can do.
 //!
 //! One thing more is a name more in its group in `texts/en.toml`. Only what breaks nothing and
-//! needs nothing first is `tried` there.
+//! needs nothing first is `tried` there. What is not so for everybody says there whether it is for
+//! who `holds` the keys to talk.
 
 use crate::writing::Writing;
 pub use crate::written::learn::Texts;
@@ -21,6 +22,9 @@ pub struct Thing {
     /// What comes of it. Empty: that is clear from what one says.
     pub does: &'static str,
     pub how: How,
+    /// Whether it is only for who holds the keys to talk, or only for who does not.
+    /// `None`: it is for both.
+    pub holds: Option<bool>,
     /// What one says is in English there, because nobody has written it in this language yet.
     pub is_borrowed: bool,
 }
@@ -41,7 +45,8 @@ pub enum How {
     Tried,
     /// They need this first.
     Needs(&'static str),
-    /// The keys that mute it. Who has chosen others knows it by those.
+    /// The keys that mute it, or that one holds to talk. Who has chosen others knows it
+    /// by those.
     Mutes,
     /// These keys.
     Pressed,
@@ -52,9 +57,14 @@ pub enum How {
 impl Texts {
     /// The groups with those things that have all of these words, in what one says
     /// or in what comes of it, and in any language: who has the windows in one may
-    /// speak another. `plain`: how a text reads for whom large letters and accents
-    /// make no difference.
-    pub fn found(&self, search: &str, plain: fn(&str) -> String) -> Vec<(&'static str, Vec<&'static Thing>)> {
+    /// speak another. `holds`: whether they hold the keys to talk. `plain`: how a text
+    /// reads for whom large letters and accents make no difference.
+    pub fn found(
+        &self,
+        search: &str,
+        holds: bool,
+        plain: fn(&str) -> String,
+    ) -> Vec<(&'static str, Vec<&'static Thing>)> {
         let search = plain(search);
         let has_them = |thing: &Thing| {
             let text = plain(&format!("{} {}", thing.says, thing.does));
@@ -65,6 +75,7 @@ impl Texts {
         };
         let groups = self.groups.iter().enumerate().map(|(place, group)| {
             let things = group.things.iter().enumerate();
+            let things = things.filter(|(_, thing)| thing.holds.is_none_or(|only| only == holds));
             let things = things.filter(|(thing, _)| is_meant(place, *thing));
             (group.title, things.map(|(_, thing)| thing).collect::<Vec<_>>())
         });
@@ -87,7 +98,7 @@ mod tests {
     }
 
     fn says(search: &str) -> Vec<&'static str> {
-        let found = ENGLISH.learn.found(search, str::to_lowercase);
+        let found = ENGLISH.learn.found(search, false, str::to_lowercase);
         let things = found.into_iter().flat_map(|(_, things)| things);
         things.map(|thing| thing.says).collect()
     }
@@ -117,6 +128,7 @@ mod tests {
                 says: "Open Notes",
                 does: "",
                 how: How::Tried,
+                holds: None,
                 is_borrowed,
             };
             thing.quoted(japanese)
@@ -157,16 +169,36 @@ mod tests {
         assert_eq!(says("  LIST milk "), says("milk"), "each word, wherever it is");
         assert_eq!(says("spells"), ["Learn Siobhan"], "in what comes of it");
         assert!(says("milk trombone").is_empty(), "all of them");
-        let groups = ENGLISH.learn.groups.iter();
-        let all: usize = groups.map(|group| group.things.len()).sum();
-        assert_eq!(says(" ").len(), all, "they look for nothing yet");
+        let things = ENGLISH.learn.groups.iter().flat_map(|group| group.things);
+        let theirs = things.filter(|thing| thing.holds != Some(true));
+        assert_eq!(says(" ").len(), theirs.count(), "they look for nothing yet");
+    }
+
+    /// Nobody is told to press what does nothing, or that it hears them when it does not.
+    #[test]
+    fn who_holds_the_keys_to_talk_reads_what_is_so_for_them() {
+        for language in Written::all() {
+            let of = |holds| {
+                let found = language.texts().learn.found("", holds, str::to_lowercase);
+                let things = found.into_iter().flat_map(|(_, things)| things);
+                things.copied().collect::<Vec<_>>()
+            };
+            let [live, held] = [of(false), of(true)];
+            let first = |things: &[Thing]| (things[0].how, things[0].holds);
+            assert_eq!(first(&live), (How::Always, Some(false)), "{language:?}");
+            assert_eq!(first(&held), (How::Mutes, Some(true)), "{language:?}");
+            let keys = |things: &[Thing]| things.iter().filter(|thing| thing.how == How::Mutes).count();
+            assert_eq!([keys(&live), keys(&held)], [1, 1], "{language:?}");
+            let both = |things: Vec<Thing>| things.into_iter().filter(|thing| thing.holds.is_none());
+            assert!(both(live).eq(both(held)), "{language:?}: the rest is the same");
+        }
     }
 
     #[test]
     fn a_search_finds_what_another_language_says() {
         assert_eq!(says("leche"), says("milk"));
         let spanish = Written::of("es").unwrap().texts();
-        let found = |search| spanish.learn.found(search, str::to_lowercase);
+        let found = |search| spanish.learn.found(search, false, str::to_lowercase);
         let titles = |search| found(search).into_iter().map(|(title, _)| title).collect::<Vec<_>>();
         assert_eq!(
             titles("milk"),
