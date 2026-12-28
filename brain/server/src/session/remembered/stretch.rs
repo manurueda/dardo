@@ -47,7 +47,8 @@ pub fn as_they_said<'s>(what: &str, said: &'s str) -> Option<&'s str> {
         !said_else.is_empty()
     };
     // It says more than they, who left open who "she" is or when "tomorrow" is.
-    let knows_more = others.len() > said_else.len() && of_theirs_alone().any(Word::is_open);
+    let more = others.iter().filter(|word| !word.is_open()).count();
+    let knows_more = more > said_else.len() && of_theirs_alone().any(Word::is_open);
     // "CEO" was heard for "Teo", or a page has another boss for them: who it is only they can tell.
     let is_somebody_else = !said_else.is_empty()
         && !written_else.is_empty()
@@ -142,7 +143,12 @@ mod tests {
                 "Meine Schuhgröße ist 42",
                 "meine Schuhgröße zweiundvierzig ist",
             ),
-            // Who she is they have said.
+            // "So" for "that is why", and who she is they have said.
+            (
+                "Recuerda que mi marido no trabaja los lunes y que por eso los lunes no ceno en casa.",
+                "Mi marido no trabaja los lunes, así que los lunes no ceno en casa",
+                "mi marido no trabaja los lunes y que por eso los lunes no ceno en casa",
+            ),
             (
                 "Remember that Grace does the invoices, she's my accountant.",
                 "Grace handles the invoices and is my accountant",
