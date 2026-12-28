@@ -7,14 +7,15 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use dardo_eyes::{Hold, Row, Scope, Shot, search, table, under, under_with_link};
+use dardo_hands::Target;
 use dardo_kernel::job::off_thread;
 use dardo_kernel::wire::Wire;
 use dardo_lines::Tables;
 use dardo_protocol::brain::AxElement;
 use dardo_protocol::ev;
-use dardo_system::{Desk, Mapping, Point, Process};
+use dardo_system::{App, Desk, Mapping, Point, Process, Window};
 use tokio::sync::watch;
-use tokio::time::{Instant, timeout_at};
+use tokio::time::{Instant, timeout, timeout_at};
 
 use super::frames::Frames;
 
@@ -25,6 +26,8 @@ const PAUSE: Duration = Duration::from_millis(250);
 const RESTS: Duration = Duration::from_millis(50);
 /// Lists that are kept for the lines about them.
 const TABLES: usize = 32;
+/// In points. Apps keep smaller windows that nobody works in.
+const SMALLEST: f64 = 40.0;
 
 pub struct Screen {
     wire: Rc<Wire>,
@@ -33,8 +36,7 @@ pub struct Screen {
     pub tables: RefCell<Tables<Row>>,
     /// The process of the only app, once its windows are in the pictures.
     pub shared: Cell<Option<Process>>,
-    /// The display that the pictures are to be of. `None`: whatever comes.
-    pub display: Cell<Option<u32>>,
+    pub shows: RefCell<Shows>,
     /// The window that was in front at the last look, or 0. `None`: no line has done anything since they asked.
     front: Cell<Option<u32>>,
     /// Why no picture leaves.
@@ -42,6 +44,18 @@ pub struct Screen {
     /// The last picture, as a JPEG.
     pub last: RefCell<Vec<u8>>,
     newest: watch::Sender<Option<Shown>>,
+}
+
+/// What the pictures are to be of.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub enum Shows {
+    /// Whatever comes.
+    #[default]
+    Any,
+    Display(u32),
+    /// The windows of this process alone: Dardo works in it, and those of the user lie over it. How the hands know it
+    /// is there once the eyes have found it.
+    Behind(i32, Option<Target>),
 }
 
 #[derive(Clone, Copy)]
@@ -59,7 +73,7 @@ impl Screen {
             frames: RefCell::default(),
             tables: RefCell::new(Tables::new('e', TABLES, |row| &row.info)),
             shared: Cell::default(),
-            display: Cell::default(),
+            shows: RefCell::default(),
             front: Cell::default(),
             hides: Cell::default(),
             last: RefCell::default(),
@@ -72,11 +86,68 @@ impl Screen {
         self.hides.get().is_some() || self.desk.types_in_secret()
     }
 
-    /// It was on its way when the eyes went to another display, and shows nothing of what is there.
+    /// It was on its way when the eyes went elsewhere, and shows nothing of what is there.
     pub fn is_from_before(&self, shot: &Shot) -> bool {
-        self.display
-            .get()
-            .is_some_and(|display| display != shot.mapping.display)
+        let is_of_an_app = shot.windows.is_some();
+        match &*self.shows.borrow() {
+            Shows::Any => false,
+            Shows::Display(display) => is_of_an_app || *display != shot.mapping.display,
+            Shows::Behind(_, found) => !is_of_an_app || found.is_none(),
+        }
+    }
+
+    /// The eyes have found the app, and the pictures from now on show its windows.
+    pub fn finds(&self, app: App, process: Process) {
+        match &mut *self.shows.borrow_mut() {
+            Shows::Any => self.shared.set(Some(process)),
+            Shows::Behind(pid, found) if *pid == process.pid => {
+                *found = Some(Target {
+                    name: app.name,
+                    shared: Some(process),
+                });
+            }
+            // They have gone elsewhere since.
+            Shows::Behind(..) | Shows::Display(_) => {}
+        }
+    }
+
+    /// The pictures are of an app that the user's windows cover.
+    pub fn is_behind(&self) -> bool {
+        matches!(*self.shows.borrow(), Shows::Behind(..))
+    }
+
+    /// Where the pictures have to go to show all of this app, in which Dardo works while nothing comes to the front.
+    /// `None`: they do, or there is nothing of it to see.
+    pub async fn leads_to(&self, app: Process) -> Option<Shows> {
+        let before = self.shows.borrow().clone();
+        // They stay with it: what covers it comes and goes.
+        if matches!(before, Shows::Behind(pid, _) if pid == app.pid) {
+            return None;
+        }
+        let desk = self.desk.clone();
+        let (is_covered, display) = off_thread(move || lies(&*desk, app.pid)).await?;
+        let goes = match (is_covered, &before) {
+            (true, _) => Shows::Behind(app.pid, None),
+            // They are of an app that it worked in before.
+            (false, Shows::Behind(..)) => Shows::Display(display),
+            (false, _) if self.display().is_none_or(|shown| shown == display) => return None,
+            (false, _) => Shows::Display(display),
+        };
+        // Somebody else can have looked meanwhile.
+        (*self.shows.borrow() == before).then_some(goes)
+    }
+
+    /// The display that the pictures are to be of, or that they were of last.
+    fn display(&self) -> Option<u32> {
+        match *self.shows.borrow() {
+            Shows::Display(display) => Some(display),
+            _ => self.frames.borrow().mapping(None).map(|picture| picture.display),
+        }
+    }
+
+    /// The next picture has come, or it takes longer than this.
+    pub async fn comes(&self, within: Duration) {
+        let _ = timeout(within, self.newest.subscribe().changed()).await;
     }
 
     /// They ask for something. The pictures stay with what they look at until a line brings something else up.
@@ -101,8 +172,7 @@ impl Screen {
     /// The display where something has come up since the last look, when the pictures are of another one. `uses_it`: a
     /// line has used what was in front before, so they have to be of that.
     pub async fn elsewhere(&self, uses_it: bool) -> Option<u32> {
-        let last = || self.frames.borrow().mapping(None).map(|picture| picture.display);
-        let shown = self.display.get().or_else(last)?;
+        let shown = self.display()?;
         let (desk, before) = (self.desk.clone(), self.front.get());
         let found = off_thread(move || {
             let displays = desk.displays();
@@ -127,7 +197,11 @@ impl Screen {
     }
 
     pub fn show(&self, shot: Shot) {
-        let (number, details) = self.frames.borrow_mut().add(&shot, self.wire.clock);
+        let behind = match &*self.shows.borrow() {
+            Shows::Behind(_, found) => found.clone(),
+            _ => None,
+        };
+        let (number, details) = self.frames.borrow_mut().add(&shot, behind, self.wire.clock);
         // The brain finds the picture by its number, so that comes first.
         self.wire.show(number, &shot.jpeg);
         self.wire.tell(ev::FRAME_META, &details);
@@ -191,6 +265,17 @@ impl Screen {
     }
 }
 
+/// Whether a window of another app lies over the front one of this app, and on which display that one is. `None`: it
+/// has none that anybody could see.
+fn lies(desk: &dyn Desk, app: i32) -> Option<(bool, u32)> {
+    let is_to_see = |window: &Window| window.is_ordinary() && window.area.w.min(window.area.h) >= SMALLEST;
+    let windows: Vec<_> = desk.windows().into_iter().filter(is_to_see).collect();
+    let at = windows.iter().position(|window| window.pid == app)?;
+    let area = windows[at].area;
+    let is_covered = windows[..at].iter().any(|other| other.area.common(area).is_some());
+    Some((is_covered, desk.display_at(area.center())?.id))
+}
+
 /// The newest picture as soon as no other follows, and at the latest then.
 async fn rested(newest: &mut watch::Receiver<Option<Shown>>, latest: Instant) -> Option<Shown> {
     loop {
@@ -210,7 +295,7 @@ mod tests {
     use dardo_system::testing::{FakeDesk, FakeElement};
     use futures_util::future::join3;
     use tokio::sync::mpsc::unbounded_channel;
-    use tokio::time::{sleep_until, timeout};
+    use tokio::time::sleep_until;
 
     use super::*;
 

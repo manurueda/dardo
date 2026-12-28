@@ -5,7 +5,7 @@ use std::time::Duration;
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
 use dardo_eyes::Row;
-use dardo_hands::{Action, Keeping, Order, Refusal, Use};
+use dardo_hands::{Action, Keeping, Order, Refusal, Target, Use};
 use dardo_lines::itself::{Part, part_of};
 use dardo_lines::keys::is_media;
 use dardo_lines::{Command, Tables, Verb, received};
@@ -24,6 +24,9 @@ pub struct Wanted {
     pub sends: bool,
     /// It was checked for a window of Dardo itself.
     pub own: bool,
+    /// The app behind the user's windows that its picture shows. A place in it is for that one, and not for what lies
+    /// over it.
+    pub behind: Option<Target>,
     /// Before the hands do it they keep how things are.
     pub keeping: Option<Keeping>,
 }
@@ -150,7 +153,9 @@ impl Wanted {
         if all && what.is_ours() && mode != Mode::DryRun {
             return Err(Refusal::told(NotDone::OnlyAfterTheEnd.saying("unknown")));
         }
+        let has_place = command.point().is_some();
         Ok(Wanted {
+            behind: has_place.then(|| frames.behind(line.frame_seq)).flatten(),
             line: command,
             mode,
             what,
@@ -207,13 +212,13 @@ mod tests {
         };
         let mut frames = Frames::default();
         let clock = SessionClock::start();
-        frames.add(&shot, clock);
+        frames.add(&shot, None, clock);
         let part = Mapping {
             width: 100,
             area: LAST,
             ..mapping
         };
-        frames.add(&Shot { mapping: part, ..shot }, clock);
+        frames.add(&Shot { mapping: part, ..shot }, None, clock);
         let save = FakeElement::new("AXButton")
             .titled("Save")
             .placed(Rect::new(10.0, 20.0, 30.0, 40.0));

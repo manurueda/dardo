@@ -4,7 +4,19 @@
 use std::collections::BTreeSet;
 use std::sync::{Mutex, PoisonError};
 
+use dardo_kernel::Frame;
 use dardo_language::Texts;
+use dardo_text::text::prefix;
+
+/// Of the name of an app, which can be anything.
+const MAX_NAME: usize = 60;
+
+/// For a model: the app that this picture shows, because the user's windows cover it. `None`: it shows a screen.
+pub fn alone(frame: &Frame) -> Option<String> {
+    let details = frame.details();
+    let app = details.as_ref()?.app.as_deref()?;
+    Some(format!("{:?} alone", prefix(app, MAX_NAME)))
+}
 
 /// For a model, beside the line that opened it. The switch has no name here: it would pass on the English one, and
 /// their windows can be in another language.

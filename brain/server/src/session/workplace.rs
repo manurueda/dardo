@@ -15,7 +15,7 @@ use dardo_kernel::{Config, Decider, SessionClock};
 use dardo_language::{Texts, Written};
 use dardo_lines::keys::{is_media, is_screenshot};
 use dardo_lines::{Command, Effect, Grammar, Verb, quote};
-use dardo_live::Failure;
+use dardo_live::{Failure, Works};
 use dardo_planner::{ElementStore, Ended, Forecast, Journal, Parts, Runner, Settings, need_a_look};
 use dardo_protocol::brain::Speaker;
 use dardo_protocol::{ErrorEvent, Label, Mode, WireCommand, ev};
@@ -194,6 +194,14 @@ impl Workplace {
     /// A line of Live that needs an app is next.
     pub fn works(&self) {
         self.worked.set(true);
+    }
+
+    pub fn works_where(&self) -> Works {
+        if self.terms.mode() != Mode::Background || self.terms.target_app.is_some() {
+            return Works::InFront;
+        }
+        let front = || self.client.reported.front_app();
+        Works::Behind(if self.worked.get() { None } else { front() })
     }
 
     /// The user says something new to Live. The app forgets where the last line

@@ -14,7 +14,7 @@ use dardo_instant::did_not_run;
 use dardo_kernel::Config;
 use dardo_kernel::testing::{Reply, ScriptedModel};
 use dardo_language::ENGLISH;
-use dardo_live::{Delegated, Failure, LOOK_AT_IT, News, Note, Ordered, Plan, Step};
+use dardo_live::{Delegated, Failure, LOOK_AT_IT, News, Note, Ordered, Plan, Step, Works};
 use dardo_protocol::Origin;
 use dardo_text::text::len;
 use dardo_text::tongue::Tongue;
@@ -659,6 +659,33 @@ async fn the_app_in_front_is_one_that_they_come_back_to() {
         });
         world.say("client.state", state).await;
         assert_eq!(desk.front_app().as_deref(), front, "{mode}, {app}");
+    }
+}
+
+/// The app forgets where a line went once they say something new, and types into what they have in front.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn it_knows_where_the_next_keys_go_when_nothing_comes_to_the_front() {
+    let safari = || Works::Behind(Some("Safari".into()));
+    for (terms, begins, goes_on) in [
+        (json!({"mode": "drive"}), Works::InFront, Works::InFront),
+        (json!({"mode": "background"}), safari(), Works::Behind(None)),
+        (
+            json!({"mode": "background", "target_app": "Notes"}),
+            Works::InFront,
+            Works::InFront,
+        ),
+    ] {
+        let (world, live) = world(terms, config());
+        let desk = desk(&world, &live).await;
+        let state = json!({
+            "held": [], "pointer": {"x": 0, "y": 0}, "drive_consent": true, "frontmost_app": "Safari",
+        });
+        world.say("client.state", state).await;
+        assert_eq!(desk.works(), begins);
+        assert!(desk.take_turn().unwrap().act("press tab").await.unwrap().ran());
+        assert_eq!(desk.works(), goes_on);
+        desk.begins();
+        assert_eq!(desk.works(), begins);
     }
 }
 

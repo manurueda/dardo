@@ -15,6 +15,7 @@ use dardo_lines::{Element, Point};
 use dardo_list::Id;
 use dardo_live::{
     ActingTurn, Adds, Answer, Before, Delegated, Desk, Eyes, Finder, News, Note, Order, Ordered, Plan, Since, Step,
+    Works,
 };
 use dardo_planner::Ended;
 use dardo_protocol::brain::{
@@ -163,6 +164,10 @@ impl LiveDesk {
 impl Desk for LiveDesk {
     fn is_ultra_fast(&self) -> bool {
         self.place.terms.is_ultra_fast()
+    }
+
+    fn works(&self) -> Works {
+        self.place.works_where()
     }
 
     fn tongue(&self) -> Tongue {
