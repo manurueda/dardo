@@ -554,7 +554,7 @@ mod tests {
             of: "LM Studio",
             id: "lmstudio",
             model: "qwen".into(),
-            choose_in: Where::Terminal,
+            choose_in: Where::default(),
         };
         assert_eq!(e.trouble, Some(no_model));
         assert_eq!(e.to_string(), "HTTP 404 from 127.0.0.1: model gone");

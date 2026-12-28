@@ -128,7 +128,7 @@ fn offered(provider: &Provider, found: &Found, vision: bool) -> Result<Vec<Strin
 fn no_list(provider: &Provider, why: &NoList, address: &str) -> String {
     let Provider { id, name, .. } = provider;
     match why {
-        NoList::Address(why) => provider.no_address(*why, Where::Terminal).to_string(),
+        NoList::Address(why) => provider.no_address(*why, Where::default()).to_string(),
         NoList::Key { said, .. } => format!("{name} wants a key, or another one than it got: dardo key {id} ({said})"),
         NoList::Nobody => format!("nothing answers at {address}"),
         NoList::Status(_) | NoList::Other => format!(

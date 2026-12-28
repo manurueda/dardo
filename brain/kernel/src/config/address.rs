@@ -260,7 +260,7 @@ mod tests {
         config.base_urls.insert("vllm".into(), there.into());
         let why = config.address_of(vllm).unwrap_err();
         assert_eq!(why, NoAddress::HasPassword);
-        let trouble = vllm.no_address(why, Where::Terminal);
+        let trouble = vllm.no_address(why, Where::default());
         let access = config.access(vllm).unwrap_err();
         let said = [
             config.base_url("vllm").unwrap_err().to_string(),

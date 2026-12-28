@@ -302,7 +302,7 @@ impl App {
         tongue.hears(&memory.context());
         let (welcomed, known) = (view.settings.welcomed, view.settings.known_news);
         let mut app = App {
-            mind: Mind::new(ports.brains.clone(), ports.env.clone()),
+            mind: Mind::new(ports.brains.clone(), ports.env.clone(), &ports.places.app),
             show: Show::new(stage, touches, ports.mac.desk()),
             tasks: Tasks::default(),
             orders: Orders::default(),

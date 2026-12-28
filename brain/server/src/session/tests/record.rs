@@ -288,7 +288,7 @@ async fn an_order_that_could_not_begin_says_why() {
     let config = Config {
         provider: "openai:gpt".into(),
         // As in the app, which is the only one that keeps a record.
-        choose_in: Where::Settings,
+        choose_in: Where::Settings("dardo"),
         ..Config::default()
     };
     let world = World::with(json!({}), ScriptedModel::new([""; 0]), config).recorded();

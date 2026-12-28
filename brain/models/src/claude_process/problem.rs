@@ -196,7 +196,7 @@ mod tests {
     fn asked() -> Known {
         Known {
             model: "claude-x".into(),
-            choose_in: Where::Settings,
+            choose_in: Where::Settings("dardo"),
             full_until: None,
         }
     }
@@ -266,7 +266,7 @@ mod tests {
     /// In the words of Claude Code 2.1.356 and of its page, or in such words.
     #[test]
     fn its_words_say_what_stands_in_the_way() {
-        let (id, model, choose_in) = ("claude-code", "claude-x".to_owned(), Where::Settings);
+        let (id, model, choose_in) = ("claude-code", "claude-x".to_owned(), Where::Settings("dardo"));
         let no_more = Trouble::NoMore { of: OF, wait: None };
         let no_model = Trouble::NoModel {
             of: OF,

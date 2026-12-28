@@ -334,8 +334,9 @@ impl ModelError {
         if let Some(trouble) = &self.trouble {
             let told = trouble.told(texts);
             return match (self.cause, trouble) {
-                // Their own words may know more of it, such as until when there is no more.
-                (Cause::Status { .. }, _) | (_, Trouble::NoMore { wait: None, .. }) => {
+                // Their own words may know more of it: until when there is no more, or which plan
+                // has that model.
+                (Cause::Status { .. }, _) | (_, Trouble::NoMore { wait: None, .. } | Trouble::NoModel { .. }) => {
                     texts.writing.sentences(&told, &self.failed(texts))
                 }
                 _ => told,
@@ -408,6 +409,7 @@ impl Breaks {
 #[cfg(test)]
 mod tests {
     use dardo_language::ENGLISH;
+    use dardo_providers::Where;
 
     use super::*;
     use crate::price::Read;
@@ -472,6 +474,16 @@ mod tests {
                 limit(None),
                 "Claude Code gives you no more for now. Try again later, or take another model. The model failed: \
                  You've hit your limit · resets 3pm",
+            ),
+            (
+                ModelError::other("Opus is not available with the Claude Pro plan").means(Trouble::NoModel {
+                    of: "Claude Code",
+                    id: "claude-code",
+                    model: "opus".into(),
+                    choose_in: Where::Here,
+                }),
+                "Claude Code has no model “opus”, or not for you. The model failed: Opus is not available with the \
+                 Claude Pro plan",
             ),
             (
                 limit(Some(7200)),

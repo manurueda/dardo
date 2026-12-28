@@ -133,7 +133,7 @@ mod tests {
         let named = |provider: &str, live: &str| Config {
             provider: provider.into(),
             live_provider: live.into(),
-            choose_in: Where::Settings,
+            choose_in: Where::Settings("dardo"),
             ..Config::default()
         };
         for (provider, live, vendor, name) in [

@@ -141,7 +141,7 @@ mod tests {
             (Reply::from(gone.clone()), Err(gone)),
         ] {
             let model = ScriptedModel::new([reply]);
-            assert_eq!(ping(&*model, Where::Terminal).await, expected);
+            assert_eq!(ping(&*model, Where::default()).await, expected);
             assert_eq!(model.prompt(0), ASKS);
         }
     }
@@ -153,7 +153,7 @@ mod tests {
         for (spec, asks, is_long) in [("lmstudio:m", LOOKS, true), ("groq:m", ASKS, false)] {
             let server = refuses();
             let model = made(spec, server.url("/v1"), &[("GROQ_API_KEY", "k")]);
-            let trouble = ping(&*model, Where::Terminal).await.unwrap_err().trouble;
+            let trouble = ping(&*model, Where::default()).await.unwrap_err().trouble;
             assert!(matches!(trouble, Some(Trouble::NoRoom { .. })), "{trouble:?}");
             let sent = server.requests()[0].json();
             let messages = sent["messages"].as_array().unwrap();
@@ -171,9 +171,9 @@ mod tests {
         let blind = Trouble::Blind {
             id: "vllm",
             model: "reads-only".into(),
-            choose_in: Where::Terminal,
+            choose_in: Where::default(),
         };
-        assert_eq!(ping(&*model, Where::Terminal).await.unwrap_err().trouble, Some(blind));
+        assert_eq!(ping(&*model, Where::default()).await.unwrap_err().trouble, Some(blind));
         let sent = server.requests()[0].json();
         let picture = &sent["messages"][1]["content"][0]["image_url"]["url"];
         assert!(

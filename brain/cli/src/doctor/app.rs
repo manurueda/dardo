@@ -87,7 +87,7 @@ impl App {
         let key = check.missing_key.iter().map(|key| {
             let model = &check.model;
             let needs = match find(&split_spec(model).0) {
-                Some(provider) => provider.no_key(Where::Terminal).to_string(),
+                Some(provider) => provider.no_key(Where::default()).to_string(),
                 None => format!("It needs {key}."),
             };
             format!("Dardo.app uses {model}. {needs}")

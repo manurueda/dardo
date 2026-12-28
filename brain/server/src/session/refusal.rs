@@ -110,10 +110,10 @@ mod tests {
         };
         for (choose_in, to_do) in [
             (
-                Where::Terminal,
+                Where::default(),
                 "Type “dardo key openrouter” in a terminal, then start Dardo again.",
             ),
-            (Where::Settings, "Give it one in the settings, under Models."),
+            (Where::Settings("dardo"), "Give it one in the settings, under Models."),
         ] {
             let config = Config {
                 choose_in,

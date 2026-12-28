@@ -2,6 +2,7 @@
 //! all that its sentence needs, so it is said in the language that they read.
 
 use std::fmt;
+use std::path::Path;
 
 use dardo_language::{ENGLISH, Texts, unready};
 
@@ -96,15 +97,34 @@ pub enum Trouble {
 }
 
 /// Where the user gives Dardo a key or an address, and takes another model.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Where {
-    /// They type it.
-    #[default]
-    Terminal,
-    /// In the settings of the app.
-    Settings,
+    /// They type it in a terminal, behind this: what starts Dardo there.
+    Terminal(&'static str),
+    /// In the settings of the app. What has no place there, they type behind this.
+    Settings(&'static str),
     /// Where they read it.
     Here,
+}
+
+impl Default for Where {
+    fn default() -> Where {
+        Where::Terminal("dardo")
+    }
+}
+
+/// What starts this program in a terminal where no command does. A shell reads it as one
+/// word: "/Applications/Free\ Fall.app/Contents/MacOS/Dardo".
+pub fn typed_path(program: &Path) -> &'static str {
+    let mut typed = String::new();
+    for c in program.to_string_lossy().chars() {
+        if !c.is_alphanumeric() && !"/._-".contains(c) {
+            typed.push('\\');
+        }
+        typed.push(c);
+    }
+    // Once for each start of the app, which says it until it ends.
+    typed.leak()
 }
 
 /// Why there is no address that Dardo could use.
@@ -188,16 +208,16 @@ impl Trouble {
         let quoted = |words: &str| texts.writing.quoted(words);
         let type_it = |command: String| says.type_it(&quoted(&command));
         let another = |id: &str, choose_in: &Where| match choose_in {
-            Where::Terminal => Some(says.see_models(&quoted(&format!("dardo models {id}")))),
-            Where::Settings => Some(says.take_another(page)),
+            Where::Terminal(dardo) => Some(says.see_models(&quoted(&format!("{dardo} models {id}")))),
+            Where::Settings(_) => Some(says.take_another(page)),
             Where::Here => None,
         };
         match self {
             Trouble::NoKey { name, choose_in, .. } => match choose_in {
                 Where::Here => None,
                 // They have a place for whoever thinks, and none for who only listens or judges.
-                Where::Settings if find(name).is_some() => Some(says.give_key(page)),
-                Where::Settings | Where::Terminal => Some(type_it(format!("dardo key {name}"))),
+                Where::Settings(_) if find(name).is_some() => Some(says.give_key(page)),
+                Where::Settings(dardo) | Where::Terminal(dardo) => Some(type_it(format!("{dardo} key {name}"))),
             },
             // Dardo reads that place once, and goes by its answer for as long as it runs.
             Trouble::KeyIsKept {
@@ -214,8 +234,8 @@ impl Trouble {
             | Trouble::NoRoom { id, choose_in, .. } => another(id, choose_in),
             Trouble::AllBlind { get, .. } => get.as_ref().map(|command| says.get_one(&quoted(command))),
             Trouble::NoAddress { id, choose_in, .. } => match choose_in {
-                Where::Terminal => Some(type_it(format!("dardo use {id}:MODEL --at ADDRESS"))),
-                Where::Settings => Some(says.give_address(page)),
+                Where::Terminal(dardo) => Some(type_it(format!("{dardo} use {id}:MODEL --at ADDRESS"))),
+                Where::Settings(_) => Some(says.give_address(page)),
                 Where::Here => None,
             },
             Trouble::BadAddress { address, .. } => Some(match address.contains("/v1") {
@@ -348,6 +368,8 @@ mod tests {
 
     use super::*;
 
+    const SETTINGS: Where = Where::Settings("dardo");
+
     fn of(id: &str) -> &'static Provider {
         find(id).unwrap()
     }
@@ -375,28 +397,28 @@ mod tests {
         for (trouble, says) in [
             (openai.no_key(Where::Here), "OpenAI needs a key."),
             (
-                openai.no_key(Where::Settings),
+                openai.no_key(SETTINGS),
                 "OpenAI needs a key. Give it one in the settings, under Models.",
             ),
             (
-                openai.no_key(Where::Terminal),
+                openai.no_key(Where::default()),
                 "OpenAI needs a key. Type “dardo key openai” in a terminal, then start Dardo again.",
             ),
             (
-                vllm.no_key(Where::Terminal),
+                vllm.no_key(Where::default()),
                 "vLLM needs a key. Type “dardo key vllm” in a terminal, then start Dardo again.",
             ),
             (
-                judge(Where::Settings),
+                judge(SETTINGS),
                 "TypeSafe needs a key. Type “dardo key typesafe” in a terminal, then start Dardo again.",
             ),
             (
-                model(Where::Terminal),
+                model(Where::default()),
                 "OpenAI has no model “gpt-x”, or not for you. To see those that there are, type “dardo models \
                  openai” in a terminal.",
             ),
             (
-                model(Where::Settings),
+                model(SETTINGS),
                 "OpenAI has no model “gpt-x”, or not for you. Take another one in the settings, under Models.",
             ),
             (
@@ -408,12 +430,49 @@ mod tests {
                 "Microsoft Foundry needs an address, which looks like https://<resource>.openai.azure.com/openai/v1.",
             ),
             (
-                no_address(Where::Terminal),
+                no_address(Where::default()),
                 "Microsoft Foundry needs an address, which looks like https://<resource>.openai.azure.com/openai/v1. \
                  Type “dardo use azure:MODEL --at ADDRESS” in a terminal, then start Dardo again.",
             ),
         ] {
             assert_eq!(trouble.to_string(), says);
+        }
+    }
+
+    /// A Mac has no command that is called `dardo`.
+    #[test]
+    fn what_they_type_can_be_pasted_where_only_its_path_starts_dardo() {
+        let there = typed_path(Path::new("/Applications/Dardo.app/Contents/MacOS/Dardo"));
+        let judge = |choose_in| Trouble::NoKey {
+            of: "TypeSafe".into(),
+            name: "typesafe".into(),
+            choose_in,
+        };
+        let no_model = Trouble::NoModel {
+            of: "Claude Code",
+            id: "claude-code",
+            model: "x".into(),
+            choose_in: Where::Terminal(there),
+        };
+        for (trouble, types) in [
+            (of("openai").no_key(Where::Terminal(there)), "key openai"),
+            (
+                of("azure").no_address(NoAddress::Unknown, Where::Terminal(there)),
+                "use azure:MODEL --at ADDRESS",
+            ),
+            (no_model, "models claude-code"),
+            // The settings have no place for that one.
+            (judge(Where::Settings(there)), "key typesafe"),
+        ] {
+            let told = trouble.to_string();
+            let line = format!("“/Applications/Dardo.app/Contents/MacOS/Dardo {types}”");
+            assert!(told.contains(&line) && !told.contains("dardo "), "{told}");
+        }
+        for (path, typed) in [
+            ("/Applications/Free Fall.app/D", r"/Applications/Free\ Fall.app/D"),
+            ("/Volumes/Día's (1)/D", r"/Volumes/Día\'s\ \(1\)/D"),
+        ] {
+            assert_eq!(typed_path(Path::new(path)), typed);
         }
     }
 
@@ -426,7 +485,7 @@ mod tests {
         let no_room = |id| Trouble::NoRoom {
             id,
             model: "m".into(),
-            choose_in: Where::Settings,
+            choose_in: SETTINGS,
         };
         for (trouble, says) in [
             (
@@ -531,7 +590,7 @@ mod tests {
     fn it_is_said_in_the_language_that_they_read() {
         let spanish = Written::of("es").unwrap().texts();
         assert_eq!(
-            of("xai").no_key(Where::Settings).told(spanish),
+            of("xai").no_key(SETTINGS).told(spanish),
             "Grok necesita una clave. Dásela en los ajustes, en Modelos."
         );
     }

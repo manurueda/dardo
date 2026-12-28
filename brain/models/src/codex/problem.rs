@@ -191,7 +191,7 @@ mod tests {
         for (asked, hint) in [
             (Asked::Nothing, "Codex used the model in its own settings"),
             (
-                Asked::Model("gpt-6.1-terra", Where::Terminal),
+                Asked::Model("gpt-6.1-terra", Where::default()),
                 "Dardo asked Codex for \"gpt-6.1-terra\". Set the model to \"default\"",
             ),
         ] {

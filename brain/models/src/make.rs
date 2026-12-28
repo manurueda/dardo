@@ -401,13 +401,14 @@ mod tests {
             ),
             (
                 "Model m not found",
-                "Claude Code no tiene el modelo «m», o no para ti. Elige otro en los ajustes, en Modelos.",
+                "Claude Code no tiene el modelo «m», o no para ti. Elige otro en los ajustes, en Modelos. El modelo ha \
+                 fallado: Claude Code error: Model m not found",
             ),
         ] {
             let stub = Stub::claude(&format!("start; fail '\"result\":\"{said}\"'"));
             let config = Config {
                 env: stub.env(),
-                choose_in: Where::Settings,
+                choose_in: Where::Settings("dardo"),
                 ..Config::default()
             };
             let (spec, http, timing) = ("claude-code:m", Http::new(), StreamTiming::start());

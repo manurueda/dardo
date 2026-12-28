@@ -623,7 +623,7 @@ async fn they_hear_at_the_first_look_that_its_model_takes_no_pictures() {
     let blind = Trouble::Blind {
         id: "groq",
         model: "reads".into(),
-        choose_in: Where::Settings,
+        choose_in: Where::Settings("dardo"),
     };
     world
         .services

@@ -34,7 +34,7 @@ fn done(args: Key, env: Env, types: impl FnOnce(&str) -> io::Result<Option<Strin
     names.map_err(|why| Failure::Other(not_kept(&whose, &why, &config)))?;
     if let Some(provider) = whose.provider {
         let there = config.address_of(provider);
-        there.map_err(|why| Failure::Other(provider.no_address(why, Where::Terminal).to_string()))?;
+        there.map_err(|why| Failure::Other(provider.no_address(why, Where::default()).to_string()))?;
     }
     let Some(typed) = types(&whose.asked(&config))? else {
         return Ok(vec![]);

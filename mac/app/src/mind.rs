@@ -2,6 +2,7 @@
 //! another one.
 
 use std::future::pending;
+use std::path::Path;
 use std::rc::Rc;
 
 use dardo_kernel::Config;
@@ -10,7 +11,7 @@ use dardo_kernel::online::Online;
 use dardo_kernel::phrases::Phrases;
 use dardo_kernel::shared::Shared;
 use dardo_language::Written;
-use dardo_providers::Where;
+use dardo_providers::{Where, typed_path};
 use dardo_text::tongue::Tongue;
 
 use crate::choice::Choice;
@@ -18,12 +19,15 @@ use crate::ports::{Brain, Brains};
 use crate::settings::Settings;
 
 /// Where the user gives Dardo a key or an address, and takes another model. Once the
-/// settings have a page for that, it is there.
-const CHOOSE_IN: Where = Where::Terminal;
+/// settings have a page for that, it is there: `Where::Settings`. `app`: this one.
+fn choose_in(app: &Path) -> Where {
+    Where::Terminal(typed_path(&app.join("Contents/MacOS/Dardo")))
+}
 
 pub struct Mind {
     brains: Rc<dyn Brains>,
     env: Env,
+    choose_in: Where,
     choice: Choice,
     /// Where every brain tells what the user says.
     pub phrases: Phrases,
@@ -66,10 +70,11 @@ pub struct Thinker {
 }
 
 impl Mind {
-    pub fn new(brains: Rc<dyn Brains>, env: Env) -> Mind {
+    pub fn new(brains: Rc<dyn Brains>, env: Env, app: &Path) -> Mind {
         Mind {
             brains,
             env,
+            choose_in: choose_in(app),
             choice: Choice::default(),
             phrases: Phrases::default(),
             apps: Words::default(),
@@ -149,7 +154,7 @@ impl Mind {
         config.open = self.open.clone();
         config.online = self.online.clone();
         config.tongue = self.tongue.clone();
-        config.choose_in = CHOOSE_IN;
+        config.choose_in = self.choose_in;
         config.shown = self.shown.clone();
         let config = Rc::new(config);
         Ok(Thinker {
@@ -180,7 +185,7 @@ mod tests {
             let (home, env) = home(&[]);
             let brains = Rc::new(FakeBrains::default());
             World {
-                mind: Mind::new(brains.clone(), env),
+                mind: Mind::new(brains.clone(), env, Path::new("/Applications/Dardo.app")),
                 brains,
                 settings: Settings::default(),
                 remembered: None,
