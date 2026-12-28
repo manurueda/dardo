@@ -46,6 +46,7 @@ members = [
   "mac/update",
   "mac/voice",
   "docs/readme",
+  "notices",
 ]
 
 [workspace.package]

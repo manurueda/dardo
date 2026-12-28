@@ -1,0 +1,9 @@
+Eigen has the Mozilla Public License 2.0. Its words are below, among those that
+Microsoft passes on. Everybody can have the source of Eigen, just as it is in
+Dardo, at
+
+  https://github.com/eigen-mirror/eigen/tree/1d8b82b0740839c0de7f1242a3585e3390ff5f33
+
+and what ONNX Runtime changes in it, at
+
+  https://github.com/microsoft/onnxruntime/tree/v1.31.0/cmake/patches/eigen

@@ -390,6 +390,7 @@ A crate uses only those below it.
 | `console` | What the programs for a terminal share: what the user types and is asked, their consent, the session, what opens by its name, what is private, what is safe |
 | `windows`, `linux` | What only that system has: pictures, elements, mouse and keys, its apps and their windows |
 | `protocol` | What an app and the brain say to each other, checked against its [schema](protocol/README.md) |
+| `notices` | Names everybody whose work is in a program, with the words that go with it. It is in no program |
 
 ## Rules
 
@@ -531,3 +532,10 @@ Safe:
 Pinned exactly in `Cargo.toml`, with their checksums in `Cargo.lock`, and with a
 license that `deny.toml` allows. A new one needs a reason. There are no SDKs of
 vendors: a request is a URL, headers and JSON.
+
+Nearly all of them ask that their license goes with every copy. So each package has
+THIRD-PARTY-NOTICES.txt beside the license of Dardo: `notices` writes it when the
+package is built, out of what Cargo builds into that program and what the crates
+have in their files. Its `kept.rs` has the words of those that say nothing there,
+and of what a crate brings along, such as ONNX Runtime. What was taken over into
+a folder of Dardo has its license beside it, and gets into the file by that.
