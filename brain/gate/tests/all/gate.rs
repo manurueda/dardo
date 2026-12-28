@@ -4144,7 +4144,7 @@ async fn a_line_that_changes_who_thinks_waits_for_a_yes() {
     ] {
         let line = typed.replace('\\', r"\\");
         let [apart, at_once] = [format!("type \"{line}\""), format!("type \"{line}\\n\"")];
-        for asks in [Asks::First, Asks::Announces, Asks::AtOnce] {
+        for asks in [Asks::First, Asks::Announces, Asks::AtOnce, Asks::Never] {
             for lines in [&[&*apart, "press return"][..], &[&*at_once]] {
                 let mut desk = quiet_desk();
                 desk.settings.asks = asks;
@@ -4158,6 +4158,33 @@ async fn a_line_that_changes_who_thinks_waits_for_a_yes() {
     let note = field("com.apple.Notes", "Note");
     let lines = ["type \"With Dardo use your voice\"", "press return"].map(|line| (line, note.as_ref()));
     assert_eq!(becomes(&quiet_desk(), words, &lines).await, ["runs", "runs"]);
+}
+
+/// With confirmations off a line runs that only looks risky. What changes Dardo itself waits all the same, whatever a
+/// decider says of it besides.
+#[tokio::test]
+async fn with_confirmations_off_dardo_itself_is_still_theirs() {
+    let terminal = Arc::new(Element {
+        app: "com.mitchellh.ghostty".into(),
+        ..element("AXTextArea", "Terminal content area")
+    });
+    for risk in [0.0, 4.0] {
+        for (pieces, last) in [
+            (["type \"nohup dardo us\"", "type \"e grok\"", "press return"], "asked"),
+            (
+                ["type \"nano ~/.con\"", "type \"fig/dardo/config.toml\"", "press return"],
+                "asked",
+            ),
+            (["type \"nohup make us\"", "type \"e grok\"", "press return"], "runs"),
+        ] {
+            let mut desk = quiet_desk();
+            desk.settings.asks = Asks::Never;
+            desk.decider.score.set(risk);
+            let lines = pieces.map(|line| (line, Some(&terminal)));
+            let became = becomes(&desk, AskedFor::in_words("sum this page up"), &lines).await;
+            assert_eq!(became, ["runs", "runs", last], "{pieces:?}: {risk}");
+        }
+    }
 }
 
 /// Of the second reader: an app can say that a button is there, and not what it is called.

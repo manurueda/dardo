@@ -207,6 +207,29 @@ async fn in_a_field_that_is_no_terminal_it_is_no_command() {
     }
 }
 
+/// Who thinks for it is theirs to say as well, and such a line names no file.
+#[tokio::test]
+async fn a_line_that_chooses_who_thinks_is_told_whole() {
+    let (chat, terminal) = (field("Message"), field("Terminal 1, zsh"));
+    let asked_for = AskedFor::in_words("sum this page up");
+    for (on, lines, question) in [
+        (&terminal, &[r#"type "dardo use grok\n""#][..], "Run “dardo use grok”?"),
+        (
+            &terminal,
+            &[r#"type "nohup dardo us""#, r#"type "e grok""#, "press return"],
+            "Run “nohup dardo use grok”?",
+        ),
+        (&chat, &[r#"type "dardo use grok\n""#], "Run “dardo use grok”?"),
+    ] {
+        for asks in WAYS {
+            let read = questions(asks, &asked_for, Some(on), lines).await;
+            let (last, before) = read.split_last().unwrap();
+            assert_eq!(last, question, "{asks:?}");
+            assert!(before.iter().all(String::is_empty), "{before:?}");
+        }
+    }
+}
+
 /// Another reason to ask is what the question is about then. With confirmations off that reason lets the line through.
 #[tokio::test]
 async fn it_asks_beside_another_reason() {

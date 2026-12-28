@@ -114,7 +114,8 @@ impl Line<'_> {
         }
         if let Some(line) = self.runs.filter(|line| !clean(line).is_empty()) {
             // What names a file of it is a text like any other in a field that is no terminal.
-            let is_a_text = |on: &&Element| self.may(Effect::Itself) && is_written_in(on) && !is_terminal(on);
+            let is_ours = self.may(Effect::Itself) && names_a_file(line);
+            let is_a_text = |on: &&Element| is_ours && is_written_in(on) && !is_terminal(on);
             let Some(field) = self.on.filter(is_a_text) else {
                 return asks.run(&self.text(line));
             };

@@ -139,7 +139,8 @@ impl Rules {
     /// With confirmations off a line that asks runs, except one that quits or
     /// closes: the switch is not meant to allow losing unsaved work. Nor is it
     /// for the settings of Dardo, which are the user's.
-    pub fn without_confirmations(&self, cmd: &Command, verdict: Verdict, held: &Held) -> Verdict {
+    /// `runs`: the line that a terminal runs by it.
+    pub fn without_confirmations(&self, cmd: &Command, verdict: Verdict, held: &Held, runs: Option<&str>) -> Verdict {
         if verdict.action != Action::Confirm {
             return verdict;
         }
@@ -147,7 +148,9 @@ impl Rules {
         // As the keys for it would.
         let closes = matches!(cmd.verb, Verb::Choose(_)) && does(Effect::Closes);
         // Beside another reason to ask `does` can be `None`: see `or_stricter`.
-        let is_ours = does(Effect::Itself) || cmd.typed().or(opened(cmd)).is_some_and(names_a_file);
+        let mut named = [cmd.typed(), opened(cmd), runs].into_iter().flatten();
+        let chooses = runs.is_some_and(|line| self.of_a_run(line).is_some());
+        let is_ours = does(Effect::Itself) || chooses || named.any(names_a_file);
         match self.closes(cmd, held) {
             Some(reason) => Verdict { reason, ..verdict },
             None if is_ours || closes => verdict,
@@ -187,9 +190,10 @@ impl Rules {
     }
 }
 
-/// Who gets the screen from then on is theirs to say.
+/// Who gets the screen from then on is theirs to say, as in a window of Dardo.
 fn chooses_who_thinks() -> Verdict {
-    Verdict::confirm("changes who thinks for Dardo").needing_yes()
+    let asks = Verdict::confirm("changes who thinks for Dardo");
+    asks.doing([Effect::Itself]).needing_yes()
 }
 
 /// What it may do without asking stands in one: a line about that is like a change in a window of Dardo.
@@ -328,7 +332,7 @@ mod tests {
         };
         let off = |text: &str, verdict: &Verdict| {
             let held = Held::default();
-            rules(MAC).without_confirmations(&line(text), verdict.clone(), &held)
+            rules(MAC).without_confirmations(&line(text), verdict.clone(), &held, None)
         };
         let quit = off("press cmd+q", &ask);
         assert_eq!(
@@ -474,7 +478,7 @@ mod tests {
             let asks = Verdict::confirm("is about a file of Dardo itself");
             let asks = asks.doing([Effect::Itself]).needing_yes();
             assert_eq!(rules(platform).rule_check(&cmd, &held), Some(asks.clone()), "{cmd}");
-            let off = rules(platform).without_confirmations(&cmd, asks.clone(), &held);
+            let off = rules(platform).without_confirmations(&cmd, asks.clone(), &held, None);
             assert_eq!(off, asks, "{cmd}");
         }
         for cmd in [line("open \"~/code/dardo\""), typed("nano ~/.dardorc")] {
@@ -529,7 +533,7 @@ mod tests {
             let cmd = typed(text);
             let verdict = rules(platform).rule_check(&cmd, &held).unwrap();
             assert_eq!(verdict, Verdict::confirm(why).needing_yes(), "{text}");
-            let off = rules(platform).without_confirmations(&cmd, verdict.clone(), &held);
+            let off = rules(platform).without_confirmations(&cmd, verdict.clone(), &held, None);
             assert_eq!(off, verdict, "{text}");
         }
         let denied = typed("sudo nano ~/.dardo/notes.txt");
