@@ -78,8 +78,8 @@ const NOT_THEIRS: &str = "nothing of that is in what the user said, and only wha
                           whether they want it, with all of it in the question: a yes to that makes it theirs";
 
 /// What a line of a model begins or changes, for what the user `said`. `turn`: whoever has it may ask them. The answer is
-/// for the model, and so is the error. After their no it is an error, whatever goes on then: nobody hears what the model said
-/// of it in the same breath, when it did not know of that yet.
+/// for the model, and so is the error. After their no it is an error, whatever goes on then, and so it is where they are
+/// asked each time: nobody hears what the model said of it in the same breath, when it did not know of that yet.
 pub async fn wants(
     place: &Workplace,
     turn: impl Fn() -> Option<Rc<Turn>>,
@@ -211,7 +211,10 @@ impl<T: Fn() -> Option<Rc<Turn>>> Asks<'_, T> {
                 .map_err(|why| why.to_string());
         }
         let Some(is_yes) = self.asks(&wish, &message).await? else {
-            return asks_each(wish, message).map(|begun| format!("{begun}: {NO_ROOM}. Tell them so"));
+            let begun = asks_each(wish, message)?;
+            return Err(format!(
+                "{begun}: {NO_ROOM}. Tell them so in a few words, and do not write the line again"
+            ));
         };
         if is_yes {
             let begun = begins_with(place, wish, Some(message.clone()))?;

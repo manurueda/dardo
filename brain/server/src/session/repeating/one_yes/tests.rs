@@ -12,7 +12,7 @@ use tokio::time::sleep;
 
 use super::super::tests::{found, pass, told, wish_after};
 use super::super::*;
-use crate::session::testing::{World, judged_by_words, named};
+use crate::session::testing::{Draws, World, judged_by_words, named};
 
 /// "Every ten minutes see whether Marta has answered and, if not, ask her how it is going."
 const ASKS: &str = "every 600 do \"Ask Marta how it is going\" until \"Marta has answered\" to \"Marta\" by \"Chat\" \
@@ -146,7 +146,7 @@ async fn what_the_card_cuts_off_gets_no_yes_for_good() {
         let model = model(WRITES);
         let world = chat_of(model.clone(), json!({"confirmations": false, "sends": true})).await;
         world.app.fits.set(fits);
-        let hears = says(&world, ASKS, ASKS, None).await.unwrap();
+        let hears = says(&world, ASKS, ASKS, None).await.unwrap_err();
         assert!(
             hears.contains("before each message") && hears.contains("too long"),
             "{hears}"
@@ -273,7 +273,7 @@ async fn nobody_looks_at_a_picture_from_before() {
 async fn whoever_looks_sees_what_was_typed() {
     let draws = async |draws_in: u64| {
         let world = chat(WRITES).await;
-        world.app.draws_beside.set(true);
+        world.app.draws.set(Draws::Beside);
         world.app.draws_in.set(Duration::from_millis(draws_in));
         begins(&world, ASKS, true).await.unwrap();
         pass(30).await;
@@ -293,6 +293,12 @@ async fn whoever_looks_sees_what_was_typed() {
     // It has drawn nothing yet, and what is there to be seen can be the chat from before.
     let world = draws(9000).await;
     assert!(waits(&world, 1), "{:?}", world.app.lines());
+    // On most Macs it can be seen before the app says that it is typed, and nothing changes any more.
+    let world = chat(WRITES).await;
+    world.app.draws.set(Draws::Before);
+    begins(&world, ASKS, true).await.unwrap();
+    pass(30).await;
+    assert_eq!((sent(&world), questions(&world).len()), (1, 1));
 }
 
 /// While somebody looks at the chat another app comes to the front, or a question over it: that Return is not for them.
@@ -785,7 +791,8 @@ async fn one_that_they_let_go_alone_is_noted_too() {
     for (writes, fits) in [(WRITES, true), (WRITES, false), (twice, true)] {
         let world = chat(writes).await;
         world.app.fits.set(Some(fits));
-        says(&world, ASKS, ASKS, fits.then_some(true)).await.unwrap();
+        let begun = says(&world, ASKS, ASKS, fits.then_some(true)).await;
+        assert_eq!(begun.is_ok(), fits);
         sees(&world, NOT_SHOWN, NOT_SHOWN);
         pass(30).await;
         assert_eq!((sent(&world), questions(&world).len()), (0, 1 + usize::from(fits)));
