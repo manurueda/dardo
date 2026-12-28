@@ -84,6 +84,21 @@ async fn hears_what_they_said_to_a_line_that_waited() {
     assert!(told.contains(&format!("{came}\n\n{HELD_BACK}\n\n")), "{told}");
 }
 
+/// They said it, whatever came of the click.
+#[tokio::test(start_paused = true)]
+async fn what_they_want_remembered_needs_no_line_before_it() {
+    let world = World::new();
+    world.desk.remembered.set(Some(vec![]));
+    let gone = How::Failed("not there".into());
+    world.desk.ends.borrow_mut().push_back(Ok(gone));
+    let model = ScriptedModel::new(["click 1 1\nremember \"I walk\"\npress enter", "DONE"]);
+    answer(&world, &model, "open the train, and remember that I walk", true).await;
+    assert_eq!(world.desk.remembered.list().unwrap(), ["I walk"]);
+    let told = model.prompt(1);
+    let came = "\nremember \"I walk\" (ok)\npress enter (not run: the one before it did not finish)";
+    assert!(told.contains(came), "{told}");
+}
+
 /// Nothing on the screen waits for what is written down about them. That it is kept they hear only when it is.
 #[tokio::test(start_paused = true)]
 async fn what_it_could_not_remember_holds_nothing_back() {
