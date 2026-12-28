@@ -968,16 +968,6 @@ step = "{at} dari {all}"
 # en: Nothing is on your list
 empty = "Daftar Anda masih kosong"
 
-# en: Show the list
-open = "Tampilkan daftar"
-# en: Hide it until something changes
-hide = "Sembunyikan sampai ada perubahan"
-# en: Close the list
-close = "Tutup daftar"
-
-# en: Show my list in the corner
-in_corner = "Tampilkan daftar saya di sudut layar"
-
 # en: {count} done
 several.other = "{count} selesai"
 # en: Finished: {done} of {all} done
@@ -988,8 +978,20 @@ waits = "Menunggu persetujuan Anda"
 asks = "Menunggu jawaban Anda"
 # en: Stopped: say “go on”
 stopped = "Berhenti: ucapkan “go on”"
+
+# en: Show the list
+open = "Tampilkan daftar"
+# en: Hide it until something changes
+hide = "Sembunyikan sampai ada perubahan"
+# en: Close the list
+close = "Tutup daftar"
+
+# en: Show my list in the corner
+in_corner = "Tampilkan daftar saya di sudut layar"
+
 # en: There are no steps to see now
 no_steps = "Belum ada langkah untuk dilihat saat ini"
+
 # en: Write to {who}
 write_to = "Tulis ke {who}"
 # en: go on
@@ -1057,6 +1059,9 @@ they_stop_it = "saya hentikan"
 at_once = "Sekarang"
 # en: Stop
 stop = "Hentikan"
+# en: See it
+see = "Lihat"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "Dihentikan, karena selalu gagal: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1071,8 +1076,22 @@ no_yes = "Menunggu persetujuan Anda: {what}"
 used_up = "Menunggu: paket {who} Anda habis"
 # en: Stopped: {what}
 stopped = "Dihentikan: {what}"
-# en: See it
-see = "Lihat"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "Kirim {text} ke {who} di {app} setiap {time} tanpa bertanya, sampai Anda hentikan?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "Kirim {text} ke {who} di {app} setiap {time} tanpa bertanya, sampai pukul {end}?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "Kirim {text} ke {who} di {app} setiap {time} tanpa bertanya, sampai {what}?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "Kirim {text} ke {who} di {app} setiap {time}, total {count} kali, tanpa bertanya?"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "Kirim {text} ke {who} di {app} begitu {what}, tanpa bertanya?"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "Kirim {text} ke {who} di {app} setiap kali {what}, tanpa bertanya?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "Saya sudah mengirim {text} ke {who} di {app} {count} kali. Lanjutkan tanpa bertanya?"
+# en: a text about {what}
+new_words = "pesan tentang {what}"
 
 [asks]
 # en: Close this tab
@@ -1380,6 +1399,18 @@ held = "Tidak ada yang dilakukan: app sudah berhenti mengirim layar."
 # en: You went on elsewhere, so I did not type this.
 went_on = "Anda sudah pindah ke tempat lain, jadi ini tidak saya ketik."
 
+[undone]
+# en: As it was.
+as_it_was = "Sudah seperti semula."
+# en: I left what you changed.
+yours_stays = "Yang Anda ubah saya biarkan."
+# en: That has gone out already.
+went_out = "Itu sudah tidak bisa ditarik kembali."
+# en: Its app asks something first, so I left it.
+app_asks_first = "App itu menanyakan sesuatu dulu, jadi saya biarkan."
+# en: I couldn't put all of it back.
+not_all_of_it = "Tidak semuanya bisa saya kembalikan."
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "Siap. Katakan **{says}** kapan saja."
@@ -1389,6 +1420,16 @@ change_it = "{says} berarti {means}. Ubah?"
 already_means = "{says} sudah berarti {means}."
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says} sudah dipakai untuk hal lain, jadi pilih kata lain."
+
+[knows]
+# en: What Dardo knows of you
+title = "Yang Dardo ketahui tentang Anda"
+# en: also
+also = "nama lain"
+# en: opens
+opens = "membuka"
+# en: until
+until = "sampai"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1606,6 +1647,8 @@ note = "Catatan Dardo: {says}"
 to_do = "Perlu dikerjakan: {what}"
 # en: Done: {what}
 done = "Selesai: {what}"
+# en: {count} steps
+steps.other = "{count} langkah"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1614,6 +1657,8 @@ is_done = "selesai"
 goes_on = "sedang dikerjakan"
 # en: waiting
 waits = "menunggu"
+# en: waits for you
+waits_for_you = "menunggu Anda"
 # en: skipped
 is_skipped = "dilewati"
 # en: did not work
@@ -1626,11 +1671,6 @@ marked_done = "Selesai"
 marked_goes_on = "Sedang dikerjakan"
 # en: Not done
 marked_not_done = "Tidak selesai"
-
-# en: {count} steps
-steps.other = "{count} langkah"
-# en: waits for you
-waits_for_you = "menunggu Anda"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1676,6 +1716,26 @@ today = "{number}, hari ini"
 yesterday = "{number}, kemarin"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "Menu menunjukkan paket akun Claude mana yang dipakai"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "Dardo tidak lagi membuat Anda logout dari Claude Code"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "Suara bising tidak lagi dianggap “yes” dari Anda"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "Jika jawaban Anda tak terdengar, pertanyaannya memberi tahu"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "Pesan berulang cukup satu “yes”, bukan setiap kali"
+# en: “Remember that…” is kept in your own words
+better.remembers = "“Remember that…” disimpan dengan kata-kata Anda sendiri"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "“Bekerja di belakang jendela saya” ada di Pengaturan, “Umum”"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "Jika aktif, Claude melihat app di belakang jendela Anda"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "Laporan tidak memuat apa yang diingat Dardo tentang Anda"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

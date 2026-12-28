@@ -982,16 +982,6 @@ step = "{at} / {all}"
 # en: Nothing is on your list
 empty = "உங்கள் பட்டியலில் எதுவும் இல்லை"
 
-# en: Show the list
-open = "பட்டியலைக் காட்டு"
-# en: Hide it until something changes
-hide = "ஏதாவது மாறும் வரை மறை"
-# en: Close the list
-close = "பட்டியலை மூடு"
-
-# en: Show my list in the corner
-in_corner = "என் பட்டியலை மூலையில் காட்டு"
-
 # en: {count} done
 several.one = "{count} முடிந்தன"
 # en: {count} done
@@ -1004,8 +994,20 @@ waits = "உங்கள் சம்மதத்துக்குக் கா
 asks = "உங்கள் பதிலுக்குக் காத்திருக்கிறது"
 # en: Stopped: say “go on”
 stopped = "நின்றுள்ளது: “go on” எனுங்கள்"
+
+# en: Show the list
+open = "பட்டியலைக் காட்டு"
+# en: Hide it until something changes
+hide = "ஏதாவது மாறும் வரை மறை"
+# en: Close the list
+close = "பட்டியலை மூடு"
+
+# en: Show my list in the corner
+in_corner = "என் பட்டியலை மூலையில் காட்டு"
+
 # en: There are no steps to see now
 no_steps = "இப்போது காண படிகள் எதுவும் இல்லை"
+
 # en: Write to {who}
 write_to = "{who}-க்கு மெசேஜ்"
 # en: go on
@@ -1073,6 +1075,9 @@ they_stop_it = "நான் நிறுத்தினால்"
 at_once = "இப்போது"
 # en: Stop
 stop = "நிறுத்து"
+# en: See it
+see = "பார்"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "நிறுத்தப்பட்டது, ஒவ்வொரு முறையும் தோல்வியடைகிறது: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1087,8 +1092,26 @@ no_yes = "இது உங்கள் சம்மதத்திற்கு�
 used_up = "காத்திருக்கிறது: {who} பிளான் தீர்ந்தது"
 # en: Stopped: {what}
 stopped = "நிறுத்தப்பட்டது: {what}"
-# en: See it
-see = "பார்"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "{text} {who}-க்கு {app}-இல் ஒவ்வொரு {time}, நீங்கள் நிறுத்தும் வரை கேட்காமல் அனுப்பவா?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "{text} {who}-க்கு {app}-இல் ஒவ்வொரு {time}, {end} வரை கேட்காமல் அனுப்பவா?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "{text} {who}-க்கு {app}-இல் ஒவ்வொரு {time}, {what} எனத் தெரியும் வரை கேட்காமல் அனுப்பவா?"
+# en: Send {text} to {who} in {app} once without asking?
+send_times.one = "{text} {who}-க்கு {app}-இல் கேட்காமல் ஒருமுறை அனுப்பவா?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "{text} {who}-க்கு {app}-இல் ஒவ்வொரு {time}, மொத்தம் {count} முறை கேட்காமல் அனுப்பவா?"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "{text} {who}-க்கு {app}-இல், {what} எனத் தெரிந்ததும் கேட்காமல் அனுப்பவா?"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "{text} {who}-க்கு {app}-இல், {what} எனத் தெரியும்போதெல்லாம் கேட்காமல் அனுப்பவா?"
+# en: I have sent {text} to {who} in {app}. Go on without asking?
+go_on.one = "{text} {who}-க்கு {app}-இல் அனுப்பிவிட்டேன். கேட்காமல் தொடரவா?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "{text} {who}-க்கு {app}-இல் {count} முறை அனுப்பிவிட்டேன். கேட்காமல் தொடரவா?"
+# en: a text about {what}
+new_words = "{what} பற்றிய மெசேஜ்"
 
 [asks]
 # en: Close this tab
@@ -1416,6 +1439,18 @@ held = "எதுவும் செய்யப்படவில்லை: ஆ
 # en: You went on elsewhere, so I did not type this.
 went_on = "நீங்கள் வேறு இடத்துக்குச் சென்றுவிட்டீர்கள், அதனால் இதை நான் டைப் செய்யவில்லை."
 
+[undone]
+# en: As it was.
+as_it_was = "பழையபடி மாற்றிவிட்டேன்."
+# en: I left what you changed.
+yours_stays = "நீங்கள் மாற்றியதை அப்படியே விட்டுவிட்டேன்."
+# en: That has gone out already.
+went_out = "அதை இனி திரும்பப் பெற முடியாது."
+# en: Its app asks something first, so I left it.
+app_asks_first = "ஆப் முதலில் ஏதோ கேட்கிறது, அதனால் அப்படியே விட்டுவிட்டேன்."
+# en: I couldn't put all of it back.
+not_all_of_it = "எல்லாவற்றையும் பழையபடி மாற்ற முடியவில்லை."
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "புரிந்தது. எப்போது வேண்டுமானாலும் **{says}** என்று சொல்லுங்கள்."
@@ -1425,6 +1460,16 @@ change_it = "{says} என்றால் {means}. இதை மாற்றவ�
 already_means = "{says} என்றால் ஏற்கெனவே {means} என்று பொருள்."
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says} ஏற்கெனவே வேறொன்றைச் செய்கிறது, அதனால் வேறு வார்த்தையைத் தேர்ந்தெடுங்கள்."
+
+[knows]
+# en: What Dardo knows of you
+title = "உங்களைப் பற்றி Dardo அறிந்தவை"
+# en: also
+also = "வேறு பெயர்"
+# en: opens
+opens = "திறப்பது"
+# en: until
+until = "கடைசி நாள்"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1644,6 +1689,10 @@ note = "Dardo குறிப்பு: {says}"
 to_do = "செய்ய வேண்டியது: {what}"
 # en: Done: {what}
 done = "முடிந்தது: {what}"
+# en: {count} step
+steps.one = "{count} படிகள்"
+# en: {count} steps
+steps.other = "{count} படிகள்"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1652,6 +1701,8 @@ is_done = "முடிந்தது"
 goes_on = "நடக்கிறது"
 # en: waiting
 waits = "காத்திருக்கிறது"
+# en: waits for you
+waits_for_you = "உங்களுக்காகக் காத்திருக்கிறது"
 # en: skipped
 is_skipped = "தவிர்க்கப்பட்டது"
 # en: did not work
@@ -1664,13 +1715,6 @@ marked_done = "முடிந்தது"
 marked_goes_on = "நடக்கிறது"
 # en: Not done
 marked_not_done = "செய்யப்படவில்லை"
-
-# en: {count} step
-steps.one = "{count} படிகள்"
-# en: {count} steps
-steps.other = "{count} படிகள்"
-# en: waits for you
-waits_for_you = "உங்களுக்காகக் காத்திருக்கிறது"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1716,6 +1760,26 @@ today = "{number}, இன்று"
 yesterday = "{number}, நேற்று"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "எந்த Claude கணக்கின் பிளான் பயன்படுகிறது என மெனு காட்டும்"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "Dardo இனி உங்களை Claude Code-இலிருந்து வெளியேற்றாது"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "சத்தத்தை இனி உங்கள் “yes” என எடுத்துக்கொள்ளாது"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "உங்கள் பதில் கேட்கவில்லை எனில், கேள்வியே அதைச் சொல்லும்"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "மீண்டும் மீண்டும் செல்லும் மெசேஜுக்கு ஒரே “yes” போதும்"
+# en: “Remember that…” is kept in your own words
+better.remembers = "“Remember that…” உங்கள் சொற்களிலேயே சேமிக்கப்படும்"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "“விண்டோக்களின் பின்னால் வேலை செய்”: அமைப்புகள் > பொது"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "இதை இயக்கினால், பின்னால் உள்ள ஆப்பையும் Claude பார்க்கும்"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "உங்களைப் பற்றி Dardo நினைவில் வைத்தவை ரிப்போர்ட்டில் வராது"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

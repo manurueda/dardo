@@ -1764,7 +1764,7 @@ better.commands_wait = "After “don’t delete anything”, commands that delet
 date = 2026-12-28
 # The box under its icon has the address of that account. Some have several, for themselves and for their work, and the plan
 # of the one that "pays" is the one that Dardo uses up.
-new.whose_account.does = "The panel shows which Claude account pays"
+new.whose_account.does = "The menu shows which Claude account pays"
 # Claude Code renews the login of its user by itself. Dardo stopped it in the middle of that, and they had to sign in anew.
 better.signs_nobody_out = "Dardo no longer signs you out of Claude Code"
 # Of a cough or a knock at the table, while a question waits for their answer.

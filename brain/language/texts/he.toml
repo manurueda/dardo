@@ -998,16 +998,6 @@ step = "{at} מתוך {all}"
 # en: Nothing is on your list
 empty = "הרשימה שלך ריקה"
 
-# en: Show the list
-open = "הצגת הרשימה"
-# en: Hide it until something changes
-hide = "הסתרה עד שמשהו ישתנה"
-# en: Close the list
-close = "סגירת הרשימה"
-
-# en: Show my list in the corner
-in_corner = "הצגת הרשימה שלי בפינה"
-
 # en: {count} done
 several.one = "{count} בוצעו"
 # en: {count} done
@@ -1022,8 +1012,20 @@ waits = "מחכה לאישור שלך"
 asks = "מחכה לתשובה שלך"
 # en: Stopped: say “go on”
 stopped = "נעצר: אפשר לומר ״go on״"
+
+# en: Show the list
+open = "הצגת הרשימה"
+# en: Hide it until something changes
+hide = "הסתרה עד שמשהו ישתנה"
+# en: Close the list
+close = "סגירת הרשימה"
+
+# en: Show my list in the corner
+in_corner = "הצגת הרשימה שלי בפינה"
+
 # en: There are no steps to see now
 no_steps = "אין כרגע שלבים להצגה"
+
 # en: Write to {who}
 write_to = "הודעה אל {who}"
 # en: go on
@@ -1091,6 +1093,9 @@ they_stop_it = "שאעצור"
 at_once = "עכשיו"
 # en: Stop
 stop = "עצירה"
+# en: See it
+see = "הצגה"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "הופסק, כי זה נכשל בכל פעם: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1105,8 +1110,30 @@ no_yes = "זה חיכה לאישור שלך: {what}"
 used_up = "בהמתנה: מכסת {who} שלך נגמרה"
 # en: Stopped: {what}
 stopped = "הופסק: {what}"
-# en: See it
-see = "הצגה"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "לשלוח {text} אל {who} ב-{app} כל {time} בלי לשאול, עד שעוצרים את זה?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "לשלוח {text} אל {who} ב-{app} כל {time} בלי לשאול, עד {end}?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "לשלוח {text} אל {who} ב-{app} כל {time} בלי לשאול, עד שאראה {what}?"
+# en: Send {text} to {who} in {app} once without asking?
+send_times.one = "לשלוח {text} אל {who} ב-{app} פעם אחת בלי לשאול?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.two = "לשלוח {text} אל {who} ב-{app} פעמיים, בהפרש של {time}, בלי לשאול?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "לשלוח {text} אל {who} ב-{app} {count} פעמים, פעם ב-{time}, בלי לשאול?"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "לשלוח {text} אל {who} ב-{app} בלי לשאול, ברגע שאראה {what}?"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "לשלוח {text} אל {who} ב-{app} בלי לשאול, בכל פעם שאראה {what}?"
+# en: I have sent {text} to {who} in {app}. Go on without asking?
+go_on.one = "שלחתי {text} אל {who} ב-{app}. להמשיך בלי לשאול?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.two = "שלחתי {text} אל {who} ב-{app} פעמיים. להמשיך בלי לשאול?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "שלחתי {text} אל {who} ב-{app} {count} פעמים. להמשיך בלי לשאול?"
+# en: a text about {what}
+new_words = "הודעה על {what}"
 
 [asks]
 # en: Close this tab
@@ -1454,6 +1481,18 @@ held = "שום דבר לא בוצע: היישום הפסיק לשלוח את ה�
 # en: You went on elsewhere, so I did not type this.
 went_on = "עברת למקום אחר, ולכן לא הקלדתי את זה."
 
+[undone]
+# en: As it was.
+as_it_was = "החזרתי למצב הקודם."
+# en: I left what you changed.
+yours_stays = "השארתי את מה ששינית."
+# en: That has gone out already.
+went_out = "את זה כבר אי אפשר לבטל."
+# en: Its app asks something first, so I left it.
+app_asks_first = "היישום שואל קודם משהו, ולכן השארתי את זה כך."
+# en: I couldn't put all of it back.
+not_all_of_it = "לא הצלחתי להחזיר הכול למצב הקודם."
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "הבנתי. אפשר לומר **{says}** בכל זמן."
@@ -1463,6 +1502,16 @@ change_it = "המשמעות של {says} היא {means}. לשנות אותה?"
 already_means = "זו כבר המשמעות של {says}: {means}."
 # en: {says} already does something else, so pick another word.
 does_something_else = "המילה {says} כבר עושה משהו אחר, ולכן יש לבחור מילה אחרת."
+
+[knows]
+# en: What Dardo knows of you
+title = "מה ש-Dardo יודע עליך"
+# en: also
+also = "גם"
+# en: opens
+opens = "פותח"
+# en: until
+until = "עד"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1684,6 +1733,12 @@ note = "הערה של Dardo: {says}"
 to_do = "לביצוע: {what}"
 # en: Done: {what}
 done = "בוצע: {what}"
+# en: {count} step
+steps.one = "שלב אחד ({count})"
+# en: {count} steps
+steps.two = "{count} שלבים"
+# en: {count} steps
+steps.other = "{count} שלבים"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1692,6 +1747,8 @@ is_done = "בוצע"
 goes_on = "בתהליך"
 # en: waiting
 waits = "ממתין"
+# en: waits for you
+waits_for_you = "מחכה לך"
 # en: skipped
 is_skipped = "בוצע דילוג"
 # en: did not work
@@ -1704,15 +1761,6 @@ marked_done = "בוצע"
 marked_goes_on = "בתהליך"
 # en: Not done
 marked_not_done = "לא בוצע"
-
-# en: {count} step
-steps.one = "שלב אחד ({count})"
-# en: {count} steps
-steps.two = "{count} שלבים"
-# en: {count} steps
-steps.other = "{count} שלבים"
-# en: waits for you
-waits_for_you = "מחכה לך"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1758,6 +1806,26 @@ today = "{number}, היום"
 yesterday = "{number}, אתמול"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "החלונית מראה באיזה חשבון Claude משתמש Dardo"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "שימוש ב-Dardo כבר לא מנתק אותך מהחשבון ב-Claude Code"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "רעש כבר לא נחשב ל״yes״ (כן) שלך"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "אם התשובה שלך לא נשמעה, השאלה אומרת את זה"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "להודעה חוזרת מספיק ״yes״ (כן) אחד, לא אחד בכל פעם"
+# en: “Remember that…” is kept in your own words
+better.remembers = "מה שאמרת אחרי ״Remember that…״ נשמר במילים שלך"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "״עבודה מאחורי החלונות שלי״ עכשיו בהגדרות, תחת ״כללי״"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "כשזה פועל, Claude רואה את היישום שמאחורי החלונות שלך"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "דיווח לא כולל את מה ש-Dardo זוכר עליך"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

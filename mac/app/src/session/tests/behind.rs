@@ -340,7 +340,9 @@ async fn while_its_first_picture_is_on_its_way_the_brain_knows_that() {
     let (mut world, [save, _]) = World::with_a_chat(|_| {}).await;
     world.line("c_1", "open \"Chat\"");
     told!(world, Told::LooksInto(_) => ());
-    let state = world.state(|state| state.works_in.is_some()).await;
+    // Now and then it says where it works before it has looked for a window there.
+    let has_looked = |state: &ClientState| state.works_in.as_ref().is_some_and(|there| there.unseen.is_some());
+    let state = world.state(has_looked).await;
     assert_eq!(state.works_in.unwrap().unseen, Some(Unseen::NoFrame));
     sleep(Duration::from_millis(1500)).await;
     world.shows_the_chat();

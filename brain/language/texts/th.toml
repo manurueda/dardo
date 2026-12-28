@@ -967,16 +967,6 @@ step = "{at} จาก {all}"
 # en: Nothing is on your list
 empty = "ไม่มีอะไรในรายการของคุณ"
 
-# en: Show the list
-open = "แสดงรายการ"
-# en: Hide it until something changes
-hide = "ซ่อนไว้จนกว่าจะมีการเปลี่ยนแปลง"
-# en: Close the list
-close = "ปิดรายการ"
-
-# en: Show my list in the corner
-in_corner = "แสดงรายการของฉันที่มุมหน้าจอ"
-
 # en: {count} done
 several.other = "เสร็จ {count} อย่าง"
 # en: Finished: {done} of {all} done
@@ -987,8 +977,20 @@ waits = "รอคุณตอบตกลง"
 asks = "รอคำตอบจากคุณ"
 # en: Stopped: say “go on”
 stopped = "หยุดอยู่: พูดว่า “go on”"
+
+# en: Show the list
+open = "แสดงรายการ"
+# en: Hide it until something changes
+hide = "ซ่อนไว้จนกว่าจะมีการเปลี่ยนแปลง"
+# en: Close the list
+close = "ปิดรายการ"
+
+# en: Show my list in the corner
+in_corner = "แสดงรายการของฉันที่มุมหน้าจอ"
+
 # en: There are no steps to see now
 no_steps = "ตอนนี้ไม่มีขั้นตอนให้ดู"
+
 # en: Write to {who}
 write_to = "ข้อความถึง {who}"
 # en: go on
@@ -1056,6 +1058,9 @@ they_stop_it = "เมื่อฉันหยุด"
 at_once = "ตอนนี้"
 # en: Stop
 stop = "หยุด"
+# en: See it
+see = "ดู"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "หยุดแล้ว เพราะไม่สำเร็จทุกครั้ง: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1070,8 +1075,22 @@ no_yes = "รอให้คุณตอบตกลงอยู่: {what}"
 used_up = "กำลังรอ: โควตา {who} ของคุณหมดแล้ว"
 # en: Stopped: {what}
 stopped = "หยุดแล้ว: {what}"
-# en: See it
-see = "ดู"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "ส่ง {text} ถึง {who} ใน {app} ทุก {time} โดยไม่ถามอีก จนกว่าคุณจะสั่งหยุด ได้ไหม"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "ส่ง {text} ถึง {who} ใน {app} ทุก {time} โดยไม่ถามอีก จนถึง {end} ได้ไหม"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "ส่ง {text} ถึง {who} ใน {app} ทุก {time} โดยไม่ถามอีก จนกว่าจะเห็นว่า {what} ได้ไหม"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "ส่ง {text} ถึง {who} ใน {app} ทุก {time} รวม {count} ครั้ง โดยไม่ถามอีก ได้ไหม"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "ส่ง {text} ถึง {who} ใน {app} เมื่อเห็นว่า {what} โดยไม่ถามอีก ได้ไหม"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "ส่ง {text} ถึง {who} ใน {app} ทุกครั้งที่เห็นว่า {what} โดยไม่ถามอีก ได้ไหม"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "ส่ง {text} ถึง {who} ใน {app} ไปแล้ว {count} ครั้ง ทำต่อโดยไม่ถามอีก ได้ไหม"
+# en: a text about {what}
+new_words = "ข้อความเกี่ยวกับ {what}"
 
 [asks]
 # en: Close this tab
@@ -1379,6 +1398,18 @@ held = "ไม่ได้ทำอะไร เพราะแอปหยุ�
 # en: You went on elsewhere, so I did not type this.
 went_on = "คุณไปทำอย่างอื่นต่อแล้ว จึงไม่ได้พิมพ์ข้อความนี้"
 
+[undone]
+# en: As it was.
+as_it_was = "กลับเป็นเหมือนเดิมแล้ว"
+# en: I left what you changed.
+yours_stays = "ไม่ได้แตะส่วนที่คุณแก้เอง"
+# en: That has gone out already.
+went_out = "อันนั้นเรียกคืนไม่ได้แล้ว"
+# en: Its app asks something first, so I left it.
+app_asks_first = "แอปกำลังถามบางอย่างก่อน เลยปล่อยไว้ตามเดิม"
+# en: I couldn't put all of it back.
+not_all_of_it = "ทำให้กลับเหมือนเดิมได้ไม่ทั้งหมด"
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "จำไว้แล้ว พูดว่า **{says}** ได้ทุกเมื่อ"
@@ -1388,6 +1419,16 @@ change_it = "{says} หมายถึง {means} จะเปลี่ยนไ
 already_means = "{says} หมายถึง {means} อยู่แล้ว"
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says} ใช้ทำอย่างอื่นอยู่แล้ว ให้เลือกคำอื่น"
+
+[knows]
+# en: What Dardo knows of you
+title = "สิ่งที่ Dardo รู้เกี่ยวกับคุณ"
+# en: also
+also = "ชื่ออื่น"
+# en: opens
+opens = "เปิด"
+# en: until
+until = "ถึงวันที่"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1605,6 +1646,8 @@ note = "โน้ตของ Dardo: {says}"
 to_do = "ต้องทำ: {what}"
 # en: Done: {what}
 done = "เสร็จแล้ว: {what}"
+# en: {count} steps
+steps.other = "{count} ขั้นตอน"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1613,6 +1656,8 @@ is_done = "เสร็จแล้ว"
 goes_on = "กำลังทำ"
 # en: waiting
 waits = "รออยู่"
+# en: waits for you
+waits_for_you = "รอคุณ"
 # en: skipped
 is_skipped = "ข้ามไปแล้ว"
 # en: did not work
@@ -1625,11 +1670,6 @@ marked_done = "เสร็จแล้ว"
 marked_goes_on = "กำลังทำ"
 # en: Not done
 marked_not_done = "ยังไม่เสร็จ"
-
-# en: {count} steps
-steps.other = "{count} ขั้นตอน"
-# en: waits for you
-waits_for_you = "รอคุณ"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1675,6 +1715,26 @@ today = "{number}, วันนี้"
 yesterday = "{number}, เมื่อวานนี้"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "เมนูบอกว่ากำลังใช้แพ็กเกจของบัญชี Claude ไหน"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "Dardo ไม่ทำให้คุณต้องลงชื่อเข้า Claude Code ใหม่อีกแล้ว"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "เสียงรบกวนไม่ถูกนับเป็น “yes” ของคุณอีกแล้ว"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "ถ้าไม่ได้ยินคำตอบของคุณ คำถามจะบอกให้รู้"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "ข้อความที่ส่งซ้ำขอ “yes” แค่ครั้งเดียว ไม่ใช่ทุกครั้ง"
+# en: “Remember that…” is kept in your own words
+better.remembers = "“Remember that…” จะเก็บไว้ตามคำที่คุณพูด"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "“ทำงานหลังหน้าต่างของฉัน” อยู่ในการตั้งค่า หน้า “ทั่วไป”"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "Claude จะเห็นแอปหลังหน้าต่างของคุณเมื่อเปิดตัวเลือกนี้"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "รายงานปัญหาจะไม่มีสิ่งที่ Dardo จำไว้เกี่ยวกับคุณ"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

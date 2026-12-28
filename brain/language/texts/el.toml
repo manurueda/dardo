@@ -982,16 +982,6 @@ step = "{at} από {all}"
 # en: Nothing is on your list
 empty = "Η λίστα σας είναι άδεια"
 
-# en: Show the list
-open = "Εμφάνιση της λίστας"
-# en: Hide it until something changes
-hide = "Απόκρυψη μέχρι να αλλάξει κάτι"
-# en: Close the list
-close = "Κλείσιμο της λίστας"
-
-# en: Show my list in the corner
-in_corner = "Εμφάνιση της λίστας μου στη γωνία"
-
 # en: {count} done
 several.one = "{count} έγινε"
 # en: {count} done
@@ -1004,8 +994,20 @@ waits = "Περιμένει το ναι σας"
 asks = "Περιμένει απάντηση"
 # en: Stopped: say “go on”
 stopped = "Σταμάτησε: πείτε «συνέχισε»"
+
+# en: Show the list
+open = "Εμφάνιση της λίστας"
+# en: Hide it until something changes
+hide = "Απόκρυψη μέχρι να αλλάξει κάτι"
+# en: Close the list
+close = "Κλείσιμο της λίστας"
+
+# en: Show my list in the corner
+in_corner = "Εμφάνιση της λίστας μου στη γωνία"
+
 # en: There are no steps to see now
 no_steps = "Δεν υπάρχουν βήματα αυτή τη στιγμή"
+
 # en: Write to {who}
 write_to = "Μήνυμα προς {who}"
 # en: go on
@@ -1089,6 +1091,9 @@ they_stop_it = "να το σταματήσω"
 at_once = "Τώρα"
 # en: Stop
 stop = "Διακοπή"
+# en: See it
+see = "Προβολή"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "Σταμάτησε, γιατί αποτυγχάνει κάθε φορά: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1103,8 +1108,28 @@ no_yes = "Περίμενε το ναι σας: {what}"
 used_up = "Αναμονή: εξαντλήθηκε το όριο {who}"
 # en: Stopped: {what}
 stopped = "Διακόπηκε: {what}"
-# en: See it
-see = "Προβολή"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "Να στέλνω {text} προς {who} ({app}) κάθε {time} χωρίς να ρωτώ, μέχρι να το σταματήσετε;"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.one = "Να στέλνω {text} προς {who} ({app}) κάθε {time} χωρίς να ρωτώ, έως τη {end};"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "Να στέλνω {text} προς {who} ({app}) κάθε {time} χωρίς να ρωτώ, έως τις {end};"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "Να στέλνω {text} προς {who} ({app}) κάθε {time} χωρίς να ρωτώ, μέχρι να δω {what};"
+# en: Send {text} to {who} in {app} once without asking?
+send_times.one = "Να στείλω {text} προς {who} ({app}) μία φορά, χωρίς να ρωτήσω;"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "Να στείλω {text} προς {who} ({app}) {count} φορές, κάθε {time}, χωρίς να ρωτώ;"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "Να στείλω {text} προς {who} ({app}) χωρίς να ρωτήσω, μόλις δω {what};"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "Να στέλνω {text} προς {who} ({app}) χωρίς να ρωτώ, κάθε φορά που βλέπω {what};"
+# en: I have sent {text} to {who} in {app}. Go on without asking?
+go_on.one = "Έστειλα {text} προς {who} ({app}). Να συνεχίσω χωρίς να ρωτώ;"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "Έστειλα {count} φορές {text} προς {who} ({app}). Να συνεχίσω χωρίς να ρωτώ;"
+# en: a text about {what}
+new_words = "κείμενο με θέμα {what}"
 
 [asks]
 # en: Close this tab
@@ -1432,6 +1457,18 @@ held = "Δεν έγινε τίποτα: η εφαρμογή σταμάτησε �
 # en: You went on elsewhere, so I did not type this.
 went_on = "Συνεχίσατε αλλού, οπότε δεν το πληκτρολόγησα."
 
+[undone]
+# en: As it was.
+as_it_was = "Όλα όπως πριν."
+# en: I left what you changed.
+yours_stays = "Άφησα ό,τι αλλάξατε εσείς."
+# en: That has gone out already.
+went_out = "Αυτό δεν αναιρείται πια."
+# en: Its app asks something first, so I left it.
+app_asks_first = "Η εφαρμογή ρωτά πρώτα κάτι, οπότε το άφησα."
+# en: I couldn't put all of it back.
+not_all_of_it = "Δεν μπόρεσα να τα επαναφέρω όλα."
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "Έγινε. Πείτε **{says}** όποτε θέλετε."
@@ -1441,6 +1478,16 @@ change_it = "Το {says} σημαίνει {means}. Να το αλλάξω;"
 already_means = "Το {says} σημαίνει ήδη {means}."
 # en: {says} already does something else, so pick another word.
 does_something_else = "Το {says} κάνει ήδη κάτι άλλο, οπότε επιλέξτε άλλη λέξη."
+
+[knows]
+# en: What Dardo knows of you
+title = "Τι ξέρει το Dardo για εσάς"
+# en: also
+also = "επίσης"
+# en: opens
+opens = "ανοίγει"
+# en: until
+until = "έως"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1660,6 +1707,10 @@ note = "Σημείωση του Dardo: {says}"
 to_do = "Εκκρεμεί: {what}"
 # en: Done: {what}
 done = "Έγινε: {what}"
+# en: {count} step
+steps.one = "{count} βήμα"
+# en: {count} steps
+steps.other = "{count} βήματα"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1668,6 +1719,8 @@ is_done = "έγινε"
 goes_on = "σε εξέλιξη"
 # en: waiting
 waits = "σε αναμονή"
+# en: waits for you
+waits_for_you = "σας περιμένει"
 # en: skipped
 is_skipped = "παραλείφθηκε"
 # en: did not work
@@ -1680,13 +1733,6 @@ marked_done = "Έγινε"
 marked_goes_on = "Σε εξέλιξη"
 # en: Not done
 marked_not_done = "Δεν έγινε"
-
-# en: {count} step
-steps.one = "{count} βήμα"
-# en: {count} steps
-steps.other = "{count} βήματα"
-# en: waits for you
-waits_for_you = "σας περιμένει"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1733,6 +1779,26 @@ yesterday = "{number}, χθες"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "Κάτω από το εικονίδιο φαίνεται ο τρέχων λογαριασμός Claude"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "Το Dardo δεν σας αποσυνδέει πια από το Claude Code"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "Ένας θόρυβος δεν θεωρείται πια δικό σας «ναι»"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "Αν δεν ακούσει την απάντησή σας, το λέει στην ερώτηση"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "Σε μήνυμα που επαναλαμβάνεται αρκεί ένα «ναι»"
+# en: “Remember that…” is kept in your own words
+better.remembers = "Το «Θυμήσου ότι…» γράφεται με τα δικά σας λόγια"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "«Δουλεύει πίσω από τα παράθυρά μου»: Ρυθμίσεις, «Γενικά»"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "Έτσι το Claude βλέπει την εφαρμογή πίσω από τα παράθυρα"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "Η αναφορά δεν περιέχει όσα θυμάται το Dardo για εσάς"
+
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment
 better.only_writes = "Κείμενο στα Google Docs δεν θεωρείται πια πληρωμή"
@@ -1751,7 +1817,7 @@ new.show_list.does = "Δείχνει όλα τα βήματα και συνεχ�
 # en: During a long task
 new.show_list.first = "Σε μια μεγάλη εργασία"
 # en: Rest the pointer on the bar: the list opens, and it waits
-new.rest_on_it.does = "Δείκτης στη μπάρα: βγαίνει η λίστα, ο Dardo περιμένει"
+new.rest_on_it.does = "Δείκτης στη μπάρα: βγαίνει η λίστα, το Dardo περιμένει"
 # en: The bar says who it writes to, not what
 better.to_whom = "Η μπάρα λέει σε ποιον γράφει, όχι τι"
 

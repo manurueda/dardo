@@ -982,16 +982,6 @@ step = "{at} / {all}"
 # en: Nothing is on your list
 empty = "మీ లిస్ట్‌లో ఏమీ లేదు"
 
-# en: Show the list
-open = "లిస్ట్‌ను చూపించండి"
-# en: Hide it until something changes
-hide = "ఏదైనా మారే వరకు దాచండి"
-# en: Close the list
-close = "లిస్ట్‌ను మూసివేయండి"
-
-# en: Show my list in the corner
-in_corner = "నా లిస్ట్‌ను మూలలో చూపించాలి"
-
 # en: {count} done
 several.one = "{count} అయ్యాయి"
 # en: {count} done
@@ -1004,10 +994,22 @@ waits = "మీ అంగీకారం కోసం ఆగింది"
 asks = "మీ జవాబు కోసం ఆగింది"
 # en: Stopped: say “go on”
 stopped = "ఆగింది: “go on” అనండి"
+
+# en: Show the list
+open = "లిస్ట్‌ను చూపించండి"
+# en: Hide it until something changes
+hide = "ఏదైనా మారే వరకు దాచండి"
+# en: Close the list
+close = "లిస్ట్‌ను మూసివేయండి"
+
+# en: Show my list in the corner
+in_corner = "నా లిస్ట్‌ను మూలలో చూపించాలి"
+
 # en: There are no steps to see now
 no_steps = "ఇప్పుడు చూడటానికి దశలు ఏమీ లేవు"
+
 # en: Write to {who}
-write_to = "{who}కు మెసేజ్"
+write_to = "{who}కి మెసేజ్"
 # en: go on
 goes_on = "go on"
 
@@ -1073,6 +1075,9 @@ they_stop_it = "నేను ఆపినప్పుడు"
 at_once = "ఇప్పుడు"
 # en: Stop
 stop = "ఆపండి"
+# en: See it
+see = "చూడండి"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "ఆపేశాను, ఎందుకంటే ప్రతిసారీ విఫలమవుతోంది: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1087,8 +1092,26 @@ no_yes = "ఇది మీ అనుమతి కోసం వేచి ఉం�
 used_up = "వేచి ఉంది: మీ {who} ప్లాన్ అయిపోయింది"
 # en: Stopped: {what}
 stopped = "ఆపేశాను: {what}"
-# en: See it
-see = "చూడండి"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "{text} {who}కి {app}లో ప్రతి {time}, మీరు ఆపే వరకు అడగకుండా పంపాలా?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "{text} {who}కి {app}లో ప్రతి {time}, {end} వరకు అడగకుండా పంపాలా?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "{text} {who}కి {app}లో ప్రతి {time}, {what} అని తెలిసే వరకు అడగకుండా పంపాలా?"
+# en: Send {text} to {who} in {app} once without asking?
+send_times.one = "{text} {who}కి {app}లో అడగకుండా ఒకసారి పంపాలా?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "{text} {who}కి {app}లో ప్రతి {time}, మొత్తం {count} సార్లు అడగకుండా పంపాలా?"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "{text} {who}కి {app}లో, {what} అని తెలియగానే అడగకుండా పంపాలా?"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "{text} {who}కి {app}లో, {what} అని తెలిసిన ప్రతిసారీ అడగకుండా పంపాలా?"
+# en: I have sent {text} to {who} in {app}. Go on without asking?
+go_on.one = "{text} {who}కి {app}లో పంపాను. అడగకుండా కొనసాగించాలా?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "{text} {who}కి {app}లో {count} సార్లు పంపాను. అడగకుండా కొనసాగించాలా?"
+# en: a text about {what}
+new_words = "{what} గురించిన మెసేజ్"
 
 [asks]
 # en: Close this tab
@@ -1120,7 +1143,7 @@ empty_trash = "Trashను ఖాళీ చేస్తాను"
 # en: Pay {amount}
 pay = "{amount} చెల్లిస్తాను"
 # en: Pay {amount} to {who}
-pay_to = "{who}కు {amount} చెల్లిస్తాను"
+pay_to = "{who}కి {amount} చెల్లిస్తాను"
 # en: Make the payment
 pay_it = "డబ్బు చెల్లిస్తాను"
 # en: Buy it
@@ -1137,7 +1160,7 @@ send_mail = "మెయిల్‌ను పంపుతాను"
 # en: Send the message
 send_message = "మెసేజ్‌ను పంపుతాను"
 # en: Send the message to {who}
-send_message_to = "{who}కు మెసేజ్‌ను పంపుతాను"
+send_message_to = "{who}కి మెసేజ్‌ను పంపుతాను"
 # en: Send the money
 send_money = "డబ్బు పంపుతాను"
 # en: Send what is in {field}
@@ -1262,9 +1285,9 @@ left.one = "{count} మెసేజ్ మిగిలింది. పంపా
 # en: {count} messages are left. Shall I send them?
 left.other = "{count} మెసేజ్‌లు మిగిలాయి. పంపాలా?"
 # en: {count} message is left, to {who}. Shall I send it?
-left_to.one = "{who}కు వెళ్లాల్సిన {count} మెసేజ్ మిగిలింది. పంపాలా?"
+left_to.one = "{who}కి వెళ్లాల్సిన {count} మెసేజ్ మిగిలింది. పంపాలా?"
 # en: {count} messages are left, to {who}. Shall I send them?
-left_to.other = "{who}కు వెళ్లాల్సిన {count} మెసేజ్‌లు మిగిలాయి. పంపాలా?"
+left_to.other = "{who}కి వెళ్లాల్సిన {count} మెసేజ్‌లు మిగిలాయి. పంపాలా?"
 # en: An account can be limited for writing nearly the same to many strangers.
 to_many = "పరిచయం లేని చాలామందికి దాదాపు ఒకే మెసేజ్ పంపితే, అకౌంట్‌పై పరిమితులు పడవచ్చు."
 # en: The message still waits. Shall I send it?
@@ -1416,6 +1439,18 @@ held = "ఏ పనీ జరగలేదు: యాప్ స్క్రీన�
 # en: You went on elsewhere, so I did not type this.
 went_on = "మీరు వేరే చోటికి వెళ్లారు, కాబట్టి నేను దీన్ని టైప్ చేయలేదు."
 
+[undone]
+# en: As it was.
+as_it_was = "మళ్లీ ముందులాగే ఉంది."
+# en: I left what you changed.
+yours_stays = "మీరు మార్చినవి అలాగే ఉంచాను."
+# en: That has gone out already.
+went_out = "దాన్ని ఇక వెనక్కి తీసుకోలేను."
+# en: Its app asks something first, so I left it.
+app_asks_first = "యాప్ ముందుగా ఏదో అడుగుతోంది, అందుకే అలాగే వదిలేశాను."
+# en: I couldn't put all of it back.
+not_all_of_it = "అన్నింటినీ ముందులా చేయలేకపోయాను."
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "అర్థమైంది. ఎప్పుడైనా **{says}** అని చెప్పండి."
@@ -1425,6 +1460,16 @@ change_it = "{says} అంటే {means}. దీన్ని మార్చా�
 already_means = "{says} అంటే ఇప్పటికే {means} అని అర్థం."
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says} ఇప్పటికే వేరే పని చేస్తుంది, కాబట్టి మరో పదాన్ని ఎంచుకోండి."
+
+[knows]
+# en: What Dardo knows of you
+title = "మీ గురించి Dardoకు తెలిసినవి"
+# en: also
+also = "ఇతర పేర్లు"
+# en: opens
+opens = "తెరిచేది"
+# en: until
+until = "చివరి రోజు"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1644,6 +1689,10 @@ note = "Dardo నోట్: {says}"
 to_do = "చేయాల్సింది: {what}"
 # en: Done: {what}
 done = "అయిపోయింది: {what}"
+# en: {count} step
+steps.one = "{count} దశలు"
+# en: {count} steps
+steps.other = "{count} దశలు"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1652,6 +1701,8 @@ is_done = "అయిపోయింది"
 goes_on = "జరుగుతోంది"
 # en: waiting
 waits = "ఎదురుచూస్తోంది"
+# en: waits for you
+waits_for_you = "మీ కోసం ఆగింది"
 # en: skipped
 is_skipped = "వదిలేసింది"
 # en: did not work
@@ -1664,13 +1715,6 @@ marked_done = "అయిపోయింది"
 marked_goes_on = "జరుగుతోంది"
 # en: Not done
 marked_not_done = "చేయలేదు"
-
-# en: {count} step
-steps.one = "{count} దశలు"
-# en: {count} steps
-steps.other = "{count} దశలు"
-# en: waits for you
-waits_for_you = "మీ కోసం ఆగింది"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1716,6 +1760,26 @@ today = "{number}, ఈ రోజు"
 yesterday = "{number}, నిన్న"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "ఏ Claude అకౌంట్ ప్లాన్ వాడుతోందో మెనూ చూపిస్తుంది"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "Dardo ఇక మిమ్మల్ని Claude Code నుండి సైన్ అవుట్ చేయదు"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "శబ్దాన్ని ఇక మీ “yes” అనుకోదు"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "మీ జవాబు వినిపించకపోతే, ఆ విషయం ప్రశ్నలోనే చెబుతుంది"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "పదేపదే వెళ్లే మెసేజ్‌కు ఒకే “yes” చాలు, ప్రతిసారీ అక్కర్లేదు"
+# en: “Remember that…” is kept in your own words
+better.remembers = "“Remember that…” మీ మాటల్లోనే సేవ్ అవుతుంది"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "“నా విండోల వెనుక పని చేయాలి” సెట్టింగ్‌లలో “సాధారణం” కింద ఉంది"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "ఇది ఆన్‌లో ఉంటే, మీ విండోల వెనుక ఉన్న యాప్ Claudeకు కనిపిస్తుంది"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "మీ గురించి Dardo గుర్తుంచుకున్నవి రిపోర్ట్‌లో ఉండవు"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment
