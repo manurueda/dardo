@@ -96,7 +96,8 @@ has to be the one of the last release: without it, no app takes anything any mor
 3. Put a key, a password or what is on somebody's screen in a log, an error or a
    test.
 4. Bring an SDK of a vendor. A request is a URL, headers and JSON.
-5. Bring a dependency without an exact version and a reason.
+5. Bring a dependency without an exact version and a reason, or a file of others
+   without its license beside it.
 
 ## A language, or a sentence of one
 

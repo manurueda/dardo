@@ -850,6 +850,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "dardo-notices"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
+ "toml",
+]
+
+[[package]]
 name = "dardo-picture"
 version = "0.0.0"
 dependencies = [

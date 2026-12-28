@@ -101,6 +101,19 @@ jobs:
           .github/lint-for-mac.sh --workspace --all-targets
           # And the app without what only its tests ask for.
           .github/lint-for-mac.sh -p dardo-mac
+      - name: Everybody whose work is in a program is named
+        # As the scripts of the packages do it. Here it is known as soon as somebody
+        # brings a crate that says nowhere whose it is.
+        if: ${{ !cancelled() }}
+        run: |
+          name() { cargo run --quiet --locked -p dardo-notices -- /dev/null "$@"; }
+          name -p dardo-mac --target aarch64-apple-darwin
+          name -p dardo-linux --features pipewire
+          name -p dardo-windows --target x86_64-pc-windows-msvc
+      - name: deny.toml allows every license
+        # Of all that something here is built or tried with, on any system.
+        if: ${{ !cancelled() }}
+        run: cargo run --quiet --locked -p dardo-notices -- licenses
       - uses: ./.github/actions/keep
         if: ${{ success() && github.event_name != 'pull_request' && steps.rust.outputs.hit != 'true' }}
         with:
@@ -122,7 +135,7 @@ jobs:
             crates: >-
               -p dardo-system -p dardo-eyes -p dardo-hands -p dardo-voice -p dardo-update
               -p dardo-gate -p dardo-text -p dardo-lines -p dardo-kernel -p dardo-protocol -p dardo-picture
-              -p dardo-http -p dardo-language -p dardo-readme -p dardo-translate -p dardo-undo
+              -p dardo-http -p dardo-language -p dardo-readme -p dardo-translate -p dardo-undo -p dardo-notices
               -p dardo-writer -p dardo-list -p dardo-director -p dardo-scouts
           # They need almost the same crates of ours, and here each is built once.
           - system: Linux
@@ -154,7 +167,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends xvfb openbox x11-xkb-utils at-spi2-core dbus dbus-x11 \
-            python3-gi gir1.2-gtk-3.0 libpipewire-0.3-dev clang
+            libgtk-3-0t64 libpipewire-0.3-dev clang
       - uses: ./.github/actions/rust
         id: rust
         with:

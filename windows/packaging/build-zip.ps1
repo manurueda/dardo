@@ -31,6 +31,10 @@ New-Item -ItemType Directory -Force -Path $Folder | Out-Null
 Write-Host "2/3 the ZIP"
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "how-to-start.txt") -Destination (Join-Path $Folder "How to start.txt")
 Copy-Item -LiteralPath (Join-Path $Root "LICENSE") -Destination (Join-Path $Folder "LICENSE.txt")
+# What others ask to go with their work in it.
+cargo run --quiet --locked --manifest-path (Join-Path $Root "Cargo.toml") -p dardo-notices -- `
+  (Join-Path $Folder "THIRD-PARTY-NOTICES.txt") -p dardo-windows
+if ($LASTEXITCODE -ne 0) { throw "nothing says whose work is in it" }
 Compress-Archive -Path (Join-Path $Folder "*") -DestinationPath $Zip -Force
 
 Write-Host "3/3 a start of what is in it"
@@ -38,6 +42,7 @@ $New = Join-Path ([IO.Path]::GetTempPath()) "Dardo of Jos$([char]0xE9) $PID"
 $PreviousUser = $env:USERPROFILE
 try {
   Expand-Archive -LiteralPath $Zip -DestinationPath $New
+  Get-ChildItem -LiteralPath $New | ForEach-Object { Write-Host "$($_.Length) $($_.Name)" }
   $env:USERPROFILE = $New
   foreach ($Start in @(
       @{ With = @("--version"); Says = "dardo " },
