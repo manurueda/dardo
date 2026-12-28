@@ -69,6 +69,8 @@ pub struct Ask {
     pub summary: String,
     pub reason: String,
     pub held: BTreeSet<Hold>,
+    /// It hides something of what it does, so nothing that they said before is a yes to it.
+    pub needs_yes: bool,
     /// The user wants no questions: whoever shows them this says yes for them
     /// once they had the time to stop it.
     pub by_itself: bool,
@@ -413,6 +415,7 @@ impl Gate {
                     (Action::Deny, " (the user said something else)")
                 }
                 (Reply::Nothing, _) => (Action::Deny, NOBODY_ANSWERED),
+                (Reply::Unasked(why), _) => return verdict.unasked(&why),
                 // The page has gone on, and nobody can say that they paid nothing.
                 (Reply::Gone, _) if self.user.asked_for().may_be_paid() => return verdict.unasked(GONE_ON),
                 (Reply::Gone, _) => {
@@ -856,6 +859,7 @@ impl Gate {
             }),
             reason: verdict.reason.clone(),
             held: self.keyboard.held(),
+            needs_yes: verdict.needs_yes,
             by_itself,
             pays: pays_again,
             told_in: tongue,

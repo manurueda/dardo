@@ -1298,7 +1298,7 @@ impl Turn<'_> {
         Ok(match reply {
             Reply::No => Became::Left,
             Reply::Yes | Reply::YesToAll(_) => became.get(),
-            Reply::Else(_) | Reply::Nothing | Reply::Gone => Became::Open,
+            Reply::Else(_) | Reply::Nothing | Reply::Gone | Reply::Unasked(_) => Became::Open,
         })
     }
 }

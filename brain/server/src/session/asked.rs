@@ -266,7 +266,7 @@ impl Asked {
             _ => {}
         }
         let words = match reply {
-            Reply::Yes | Reply::Nothing | Reply::Gone => return,
+            Reply::Yes | Reply::Nothing | Reply::Gone | Reply::Unasked(_) => return,
             Reply::No => "not yet",
             Reply::YesToAll(words) => words,
             Reply::Else(words) if asks.only_tells() => words,

@@ -1573,6 +1573,11 @@ async fn it_is_told_what_they_said_instead_and_that_nobody_answered() {
             assert_eq!((said.action, said.instead.as_deref()), (Action::Deny, instead));
             assert!(said.reason.ends_with(ends), "{said:?}");
         }
+        // Nobody asked them, and whoever wrote the line hears why.
+        desk.user.says.replace(Some(Reply::Unasked("type it first".into())));
+        let said = desk.run(&["press cmd+q"]).await.remove(0);
+        let told = (said.action, said.unasked, said.reason.as_str());
+        assert_eq!(told, (Action::Deny, true, "type it first"));
     }
 }
 

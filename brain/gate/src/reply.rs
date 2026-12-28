@@ -57,6 +57,8 @@ pub enum Reply {
     Nothing,
     /// Nothing, and what they were asked about is no longer there.
     Gone,
+    /// Nobody asks them about that, and it does not run. Why is for the model.
+    Unasked(String),
 }
 
 impl Reply {
