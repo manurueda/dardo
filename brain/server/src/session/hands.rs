@@ -20,7 +20,7 @@ use dardo_text::text::prefix;
 use futures_util::future::{LocalBoxFuture, ready};
 
 use super::asked::Asked;
-use super::client::{Client, Money, Silence, TELLS_WITHIN, is_observed, observed};
+use super::client::{Client, Money, NAMES_WITHIN, Silence, TELLS_WITHIN, is_observed, observed};
 use super::paying::Paying;
 use super::repeating::{Answer, TAKES_ITS_TIME};
 use super::reported::name;
@@ -219,7 +219,7 @@ impl Hands for RunHands {
             return Box::pin(ready(None));
         }
         let (client, clock) = (self.client.clone(), self.clock);
-        let within = self.asked.one_yes().map_or(TELLS_WITHIN, |_| TAKES_ITS_TIME);
+        let within = self.asked.one_yes().map_or(NAMES_WITHIN, |_| TAKES_ITS_TIME);
         Box::pin(async move { client.focused(clock, within).await.map(Arc::new) })
     }
 

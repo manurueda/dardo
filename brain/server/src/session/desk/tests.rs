@@ -977,6 +977,31 @@ async fn a_click_waits_for_the_name_of_what_it_presses() {
     }
 }
 
+/// So does a key, which presses what has the keyboard, and a command of a menu.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_key_waits_for_the_name_of_what_it_presses() {
+    for (line, has_the_keys) in [
+        ("press enter", "Pay now"),
+        ("press space", "Delete"),
+        ("choose \"Message > Delete\"", "Subject"),
+    ] {
+        for ms in [0, 200, 400, 1400] {
+            let asked = json!({"mode": "drive", "capabilities": ["ax.focus", "ax.menus"]});
+            let (world, live) = world(asked, judged_by_words());
+            world.app.focused.replace(Some(named("AXButton", has_the_keys)));
+            let mut delete = named("AXMenuItem", "Delete");
+            delete["ancestor"] = json!("Message");
+            world.app.menus.replace(vec![delete]);
+            world.app.tells_in.set(Duration::from_millis(ms));
+            world.app.says_yes.set(true);
+            let desk = desk(&world, &live).await;
+            desk.tell(heard("look for the mail from Ana", false));
+            assert!(desk.take_turn().unwrap().act(line).await.unwrap().ran(), "{line} {ms}");
+            assert_eq!(world.app.heard("confirm.request").len(), 1, "{line} {ms}");
+        }
+    }
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_question_can_be_answered_by_voice() {
     let (world, live) = world(json!({"mode": "drive"}), judged_by_words());
