@@ -23,7 +23,8 @@ mod main_thread {
 
     use dardo_system::testing::FakeElement;
     use dardo_system::{
-        Attribute, Desk, Element, Handle, Mac, OVERLAY_ID, Ours, Point, Rect, Unanswered, ask_on_main, spawn_on_main,
+        Attribute, Desk, Element, Handle, Mac, OVERLAY_ID, Ours, PRIVATE_ID, Point, Rect, Unanswered, ask_on_main,
+        spawn_on_main,
     };
     use objc2::MainThreadMarker;
     use objc2_core_foundation::{CFRunLoop, kCFRunLoopDefaultMode};
@@ -100,7 +101,10 @@ mod main_thread {
         let settings = new("AXWindow")
             .titled("Settings")
             .placed(Rect::new(0.0, 0.0, 300.0, 300.0));
-        let settings = settings.around(&[field.clone(), button.clone()]);
+        let who = new("AXStaticText").with("AXValue", Attribute::Text("ana@example.com".into()));
+        let who = who.with("AXIdentifier", Attribute::Text(PRIVATE_ID.into()));
+        let who = who.placed(Rect::new(10.0, 110.0, 100.0, 20.0));
+        let settings = settings.around(&[who, field.clone(), button.clone()]);
         let yes = new("AXButton").titled("Yes").doing(&["AXPress"]);
         let yes = yes.placed(Rect::new(10.0, 10.0, 60.0, 20.0));
         let over = new("AXWindow").placed(Rect::new(0.0, 0.0, 300.0, 300.0));
@@ -164,6 +168,10 @@ mod main_thread {
                 ["Settings"]
             );
 
+            // Whose account it is, too, is for the user alone.
+            let who = Point::new(15.0, 115.0);
+            assert_eq!(window.children().len(), 2);
+            assert!(window.at(who).is_none() && app.under(who).is_none_or(|there| there.is(&*window)));
             let found = window.children().remove(0);
             assert!(found.can_set("AXSelectedText") && !found.can_set("AXTitle"));
             assert!(found.set("AXSelectedText", Attribute::Text("Krisp".into())));

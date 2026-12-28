@@ -22,7 +22,7 @@ use dardo_protocol::media::{self, MediaKind};
 use dardo_system::testing::FakeDesk;
 use dardo_system::{Desk, Display, OwnWindows, Rect};
 use dardo_voice::{Access, Heard, Permission, Whom};
-use futures_util::future::{LocalBoxFuture, ready};
+use futures_util::future::LocalBoxFuture;
 use serde_json::Value;
 use tempfile::TempDir;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
@@ -361,6 +361,8 @@ pub struct FakeBrain {
 struct Attended {
     app: Connection,
     refuse: oneshot::Sender<String>,
+    /// Every word that came.
+    texts: Vec<String>,
     events: Vec<ClientEvent>,
     voice: Vec<i16>,
 }
@@ -372,6 +374,7 @@ impl Brain for FakeBrain {
         self.now.replace(Some(Attended {
             app,
             refuse,
+            texts: vec![],
             events: vec![],
             voice: vec![],
         }));
@@ -395,6 +398,11 @@ impl FakeBrain {
         std::mem::take(&mut self.listen().events)
     }
 
+    /// All that the app wrote to it, its reports too.
+    pub fn texts(&self) -> Vec<String> {
+        self.listen().texts.clone()
+    }
+
     /// What the microphone heard since the last time.
     pub fn voice(&self) -> Vec<i16> {
         std::mem::take(&mut self.listen().voice)
@@ -404,10 +412,13 @@ impl FakeBrain {
         let mut now = RefMut::map(self.now.borrow_mut(), |now| now.as_mut().expect("a session"));
         while let Ok(message) = now.app.heard.try_recv() {
             match message {
-                Message::Text(text) => match Incoming::parse(&text).unwrap().event {
-                    ClientEvent::ClientState(_) => {}
-                    event => now.events.push(event),
-                },
+                Message::Text(text) => {
+                    match Incoming::parse(&text).unwrap().event {
+                        ClientEvent::ClientState(_) => {}
+                        event => now.events.push(event),
+                    }
+                    now.texts.push(text);
+                }
                 Message::Media(sound) => {
                     let (.., sound) = media::decode(&sound).unwrap();
                     let samples = sound.as_chunks::<2>().0.iter();
@@ -444,6 +455,10 @@ pub struct FakeBrains {
     started: RefCell<Vec<Rc<Config>>>,
     broken: RefCell<Option<String>>,
     pub providers: RefCell<Vec<Provider>>,
+    /// How many times somebody wanted to know those.
+    pub looks: Cell<usize>,
+    /// The next time it says them only after this.
+    pub looks_late: RefCell<Option<oneshot::Receiver<()>>>,
     pub speech_models: RefCell<Vec<SpeechModel>>,
     pub download: RefCell<Option<FakeDownload>>,
     pub claude: FakeClaude,
@@ -525,7 +540,14 @@ impl Brains for FakeBrains {
     }
 
     fn providers(&self, _config: Rc<Config>) -> LocalBoxFuture<'static, Vec<Provider>> {
-        Box::pin(ready(self.providers.borrow().clone()))
+        self.looks.update(|looks| looks + 1);
+        let (providers, late) = (self.providers.borrow().clone(), self.looks_late.take());
+        Box::pin(async move {
+            if let Some(late) = late {
+                let _ = late.await;
+            }
+            providers
+        })
     }
 
     fn speech_models(&self) -> Vec<SpeechModel> {

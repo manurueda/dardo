@@ -46,7 +46,12 @@ pub fn the_shortcut_opens_the_box_under_the_menu_bar_and_closes_it(mtm: MainThre
     assert_eq!((frame.mid().x, frame.max().y, frame.size.width), (960.0, 1047.0, 380.0));
     stage.hot_key(Key::Open);
     assert_eq!(stage.app.shown(), []);
-    assert!(stage.wishes().is_empty(), "that is all of it");
+    assert!(matches!(stage.wishes()[..], [Wish::SeeAccount]), "that is all of it");
+    stage.hot_key(Key::Open);
+    assert!(
+        matches!(stage.wishes()[..], [Wish::SeeAccount]),
+        "it may be another one by now"
+    );
 }
 
 pub fn the_box_grows_downwards_for_what_is_wrong(mtm: MainThreadMarker) {
@@ -95,7 +100,7 @@ pub fn the_arrows_and_return_do_what_they_do_in_a_menu(mtm: MainThreadMarker) {
         assert_eq!(lit(&stage).as_deref(), Some(name));
     }
     assert!(press(&stage, RETURN));
-    assert!(matches!(stage.wishes()[..], [Wish::Live(false)]));
+    assert!(matches!(stage.wishes()[..], [Wish::SeeAccount, Wish::Live(false)]));
     assert_eq!(stage.app.shown(), [Shown::Box], "one sees that it is off");
     stage.hot_key(Key::Open);
     stage.hot_key(Key::Open);
@@ -199,7 +204,7 @@ pub fn the_settings_find_out_what_they_show(mtm: MainThreadMarker) {
     stage.hot_key(Key::Open);
     stage.press("Open the settings");
     assert_eq!(stage.app.shown(), [Shown::Window(Window::General)]);
-    assert!(matches!(stage.wishes()[..], [Wish::SeeVersion]));
+    assert!(matches!(stage.wishes()[..], [Wish::SeeAccount, Wish::SeeVersion]));
     let microphone = stage.named::<NSPopUpButton>("Microphone");
     let names = microphone.itemTitles();
     assert!(names.iter().any(|name| name.to_string() == "Studio Display Microphone"));

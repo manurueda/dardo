@@ -260,6 +260,14 @@ impl<C: Camera> Aim<C> {
         Ok(Aimed::Soon)
     }
 
+    /// What only the user may see in a picture of the screen, or of Dardo itself, that was taken then.
+    pub fn private_in(&self, target: &Target, taken: Instant) -> Vec<Rect> {
+        match target.app.is_none_or(|app| app.pid == process::id() as i32) {
+            true => self.own.private_in(taken),
+            false => vec![],
+        }
+    }
+
     pub fn app_runs(&self) -> Result<(), End> {
         let app = self.shown.as_ref().and_then(|shown| shown.app);
         if app.is_none_or(|app| self.desk.process(app.pid) == Some(app)) {

@@ -29,7 +29,7 @@ impl App {
         }
     }
 
-    fn asks_claude_code(&self) -> bool {
+    pub(super) fn asks_claude_code(&self) -> bool {
         let mut models = self.models().into_iter().flatten();
         models.any(|model| split_spec(model).0 == "claude-code")
     }

@@ -10,7 +10,7 @@ use dardo_kernel::{Limits, LimitsNow};
 use dardo_protocol::ev;
 use futures_util::future::join;
 use tokio::sync::watch::Receiver;
-use tokio::time::sleep;
+use tokio::time::timeout;
 
 use super::wire::Wire;
 use super::workplace::Workplace;
@@ -60,13 +60,9 @@ async fn follow(limits: &LimitsNow, wire: &Wire) -> Infallible {
 /// Asks at once where nobody has said anything, and only while nobody waits for
 /// something else.
 async fn keep_fresh(place: &Workplace, is_at_work: impl Fn() -> bool) -> Infallible {
-    let mut known = place.config.limits.follow();
+    let (known, mut plan) = (place.config.limits.follow(), place.config.limits.this_plan());
     let mut asked = None;
     loop {
-        // They have signed in, and what was asked before was about another account.
-        if known.has_changed().unwrap_or(false) && known.borrow_and_update().is_none() {
-            asked = None;
-        }
         let at = since_1970();
         let (said_at, fresh) = (said(&known), fresh(&known));
         if is_due(said_at, asked, fresh, at) && place.config.online.is() && !is_at_work() {
@@ -77,7 +73,10 @@ async fn keep_fresh(place: &Workplace, is_at_work: impl Fn() -> bool) -> Infalli
             };
             asked = Some(Asked { at, in_vain });
         }
-        sleep(LOOKS).await;
+        // They have signed in, and what was asked before was about another account.
+        if timeout(LOOKS, plan.ends()).await.is_ok() {
+            asked = None;
+        }
     }
 }
 
@@ -121,6 +120,7 @@ fn since_1970() -> f64 {
 mod tests {
     use dardo_kernel::Limit;
     use serde_json::{Value, json};
+    use tokio::time::sleep;
 
     use super::*;
     use crate::session::testing::World;
@@ -204,7 +204,8 @@ mod tests {
         let world = World::unseen(json!({"limits": true}));
         assert_eq!(asked_after(&world, 10).await, 1);
         world.place.config.limits.forget();
-        assert_eq!(asked_after(&world, 1).await, 2);
+        assert_eq!(asked_after(&world, 0).await, 2, "at once");
+        assert_eq!(asked_after(&world, 10).await, 2);
     }
 
     #[test]

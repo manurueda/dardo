@@ -30,6 +30,31 @@ fn ran(args: &[&str]) -> (i32, String, String) {
     (status.code().unwrap(), text(stdout), text(stderr))
 }
 
+/// People paste what it says where others read it.
+#[test]
+fn the_doctor_does_not_say_who_is_signed_in() {
+    let home = tempfile::tempdir().unwrap();
+    let claude = home.path().join("claude");
+    let says = r#"#!/bin/sh
+echo '{"loggedIn": true, "email": "ana@example.com", "orgName": "Example", "subscriptionType": "max"}'"#;
+    // Not by this process: Linux runs no file that a program started just then still has open.
+    let writes = ["-c", r#"printf '%s\n' "$1" > "$0" && chmod 755 "$0""#];
+    let written = Command::new("/bin/sh").args(writes).arg(&claude).arg(says).status();
+    assert!(written.unwrap().success());
+    let Output { status, stdout, stderr } = dardo(&home, &["doctor"])
+        .env("DARDO_CLAUDE_BIN", &claude)
+        .output()
+        .unwrap();
+    let said = String::from_utf8([stdout, stderr].concat()).unwrap();
+    assert!(
+        status.success() && said.contains("Claude (claude): signed in"),
+        "{said}"
+    );
+    for secret in ["ana@", "example.com", "Example"] {
+        assert!(!said.contains(secret), "{secret} in {said}");
+    }
+}
+
 /// It listens; also what it said first.
 fn started(command: &mut Command) -> (Child, String) {
     let mut brain = command.spawn().unwrap();

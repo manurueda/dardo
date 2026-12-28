@@ -103,8 +103,10 @@ mod tests {
     use std::time::Duration;
 
     use super::*;
+    use crate::accounts::check;
     use crate::claude_process::State;
     use crate::testing::{Stub, stand_still};
+    use dardo_kernel::Config;
     use futures_util::{FutureExt, StreamExt, TryStreamExt};
     use serde_json::{Value, json};
     use tokio::time::{Instant, timeout};
@@ -191,6 +193,44 @@ mod tests {
             assert_eq!(ask(&mut kept).await.unwrap(), expected, "{instructions}");
             assert_eq!(stub.seen("args").last().map(String::as_str), Some(instructions));
         }
+    }
+
+    /// It is told the conversation once more, so nothing of it is lost.
+    #[tokio::test]
+    async fn whoever_has_signed_in_pays_from_the_next_turn_on() {
+        let stub = Stub::claude("start; say \"$who $n\"; stop; result");
+        let config = Config {
+            env: stub.env(),
+            ..Config::default()
+        };
+        let mut kept = KeptClaude::new(ClaudeCode::of(&config), "m", None, || "SYS".into(), 12);
+        stub.signs_in("ana");
+        go_on_until_the_next(&mut kept).await;
+        stub.wait_seen("pids", 2).await;
+        stub.signs_in("nora");
+        let account = check(&config).await.claude.account.unwrap();
+        assert_eq!(account.address(), "nora@example.com");
+        assert_eq!(ask(&mut kept).await.unwrap(), "ana 10", "nobody has told it so far");
+        assert_eq!(kept.ready().await, Ok(false));
+
+        // A turn that goes on by then is not broken off.
+        let timing = StreamTiming::start();
+        let mut turn = kept.ask("go", &[], &timing);
+        config.limits.forget();
+        assert_eq!(turn.next().await, Some(Ok("ana 11".into())));
+        assert_eq!(turn.next().await, None);
+        drop(turn);
+        assert_eq!(kept.ready().await, Ok(true));
+        assert_eq!(ask(&mut kept).await.unwrap(), "nora 1");
+        assert_eq!(stub.seen("pids").len(), 3, "the one that waited was hers, too");
+        stub.wait_gone(0).await;
+        stub.wait_gone(1).await;
+        assert_eq!(kept.ready().await, Ok(false));
+        let told = ["args", "env", "messages"].map(|what| stub.seen(what).join("\n"));
+        assert!(
+            told.iter()
+                .all(|told| !told.is_empty() && !told.contains("example.com"))
+        );
     }
 
     #[tokio::test(start_paused = true)]

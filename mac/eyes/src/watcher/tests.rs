@@ -1021,6 +1021,41 @@ fn a_picture_of_dardo_alone_has_nothing_that_it_shows_over_the_screen() {
     assert_eq!(stage.shots().len(), 1);
 }
 
+/// Such as whose account it is.
+#[test]
+fn what_dardo_shows_to_the_user_alone_is_black() {
+    let us = process::id() as i32;
+    // 60 x 20 pixels, the first of them at 40, 40.
+    let place = Rect::new(-220.0, 60.0, 30.0, 10.0);
+    let is_black = |shot: &Shot| {
+        assert!(
+            light(shot, 30, 50) > 200 && light(shot, 70, 70) > 200,
+            "all around it is not"
+        );
+        light(shot, 70, 50) < 40
+    };
+    for (name, black) in [(None, true), (Some("Dardo"), true), (Some("Mail"), false)] {
+        let mut stage = Stage::of(name.map_or(Sight::Screen(None), |name| Sight::App(name.into())));
+        stage.desk.open_app(us, "Dardo", "com.example.dardo");
+        stage.desk.open_window(3, us, ON_FIRST);
+        stage.own.keep_private(3, &[place], stage.start);
+        stage.look(0.0).unwrap();
+        stage.change(0.1, WHITE);
+        assert_eq!(is_black(&stage.shots().remove(0)), black, "{name:?}");
+        // The window goes on without it, and a picture of before is late.
+        stage.own.keep_private(3, &[], stage.at(0.5));
+        let older = Event::Picture {
+            pixels: white(),
+            at: stage.at(0.45),
+            is_new: true,
+        };
+        stage.take(1.6, older).unwrap();
+        assert_eq!(is_black(&stage.shots().remove(0)), black, "{name:?}");
+        stage.change(2.7, WHITE);
+        assert!(!is_black(&stage.shots().remove(0)), "{name:?}");
+    }
+}
+
 // Where it looks
 
 #[test]

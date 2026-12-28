@@ -193,7 +193,8 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   goes while the screen is as it was. Its icon stands in the menu bar for as long as it goes on.
 - What you told Dardo to remember goes with what you say.
 - Claude Code by itself adds the e-mail address of your account and the date to each
-  conversation. Dardo never sees that address, and has no way to leave it out.
+  conversation, and Dardo has no way to leave it out. Dardo itself asks Claude Code whose
+  account it is, for your eyes alone: that address is in nothing that it sends or writes down.
 - While a window of Dardo is open, such as the settings or the history, it is in the pictures
   like that of any app. Its arrow and its questions are not.
 - When you ask for a tab and none has that name, your model gets the names of the tabs and windows
