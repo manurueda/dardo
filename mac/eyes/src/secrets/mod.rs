@@ -18,7 +18,7 @@ mod front;
 mod mac;
 mod names;
 mod page;
-#[cfg(feature = "testing")]
+#[cfg(any(feature = "testing", not(target_os = "macos")))]
 pub(crate) mod played;
 mod probe;
 mod scan;
@@ -38,6 +38,8 @@ pub use mac::typing;
 #[cfg(target_os = "macos")]
 pub(crate) use mac::{Accessibility, undo_a_crash};
 pub(crate) use page::Page;
+#[cfg(not(target_os = "macos"))]
+pub use played::typing;
 pub(crate) use shown::{as_it_was, is_on_a_closed_page};
 
 use crate::budget::Budget;
