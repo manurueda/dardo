@@ -106,7 +106,7 @@ impl Runner {
             // A folder is shown, and nobody types into it.
             Opening::Place(Place::Folder(_)) => {}
             // It stays behind, so nothing else says where the next keys go.
-            _ if !is_drive => self.app = app,
+            _ if !is_drive => app.into_iter().for_each(|app| self.went_to(app)),
             _ => {}
         }
         Ok((done, opened.pid))

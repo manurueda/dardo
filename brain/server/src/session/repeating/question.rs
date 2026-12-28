@@ -8,24 +8,36 @@ use dardo_repeat::{Wish, says_the_same};
 
 use super::on_the_clock;
 
+/// What they say yes to comes first, and when it ends comes last. It has to stand on its card as a whole: see
+/// [`Client::fits`](crate::session::client::Client::fits).
 pub fn question(texts: &Texts, wish: &Wish, message: &Message) -> String {
     let (says, writing) = (&texts.repeats, &texts.writing);
     let Message { to, app, words } = message;
+    let text = what_goes_out(texts, words);
     let time = texts.clock.how_often(wish.every);
     let sees = wish.is.as_deref().map(|is| writing.quoted(is));
-    let asks = match (sees, wish.until()) {
-        (Some(sees), _) if wish.then.is_some() && wish.always => says.send_each_so(app, &sees, to),
-        (Some(sees), _) if wish.then.is_some() => says.send_once_so(app, &sees, to),
-        (Some(sees), _) if !wish.always => says.send_until_so(app, &time, &sees, to),
-        (_, Some(RepeatUntil::At(at))) => says.send_until(app, &time, &until(at, texts), to),
-        (_, Some(RepeatUntil::Times(times))) => says.send_times(u64::from(times), app, &time, to),
-        _ => says.send_on(app, &time, to),
-    };
-    let what = match words {
-        Words::Same(words) => writing.quoted(words),
-        Words::New(what) => says.words_change(&writing.quoted(what)),
-    };
-    writing.sentences(&asks, &what)
+    match (sees, wish.until()) {
+        (Some(sees), _) if wish.then.is_some() && wish.always => says.send_each_so(app, &text, &sees, to),
+        (Some(sees), _) if wish.then.is_some() => says.send_once_so(app, &text, &sees, to),
+        (Some(sees), _) if !wish.always => says.send_until_so(app, &text, &time, &sees, to),
+        (_, Some(RepeatUntil::At(at))) => says.send_until(app, &text, &time, &until(at, texts), to),
+        (_, Some(RepeatUntil::Times(times))) => says.send_times(u64::from(times), app, &text, &time, to),
+        _ => says.send_on(app, &text, &time, to),
+    }
+}
+
+/// The next one once so many have gone out: see [`dardo_repeat::ONE_YES`].
+pub fn one_more(texts: &Texts, message: &Message, times: u32) -> String {
+    let Message { to, app, words } = message;
+    let text = what_goes_out(texts, words);
+    texts.repeats.go_on(u64::from(times), app, &text, to)
+}
+
+fn what_goes_out(texts: &Texts, words: &Words) -> String {
+    match words {
+        Words::Same(words) => texts.writing.quoted(words),
+        Words::New(what) => texts.repeats.new_words(&texts.writing.quoted(what)),
+    }
 }
 
 /// "until 22:00": it is never more than a day away.
@@ -87,30 +99,27 @@ mod tests {
         for (line, asks) in [
             (
                 format!(r#"every 600 do "Pregunta a Marta" until "Marta ha contestado" {to}"#),
-                "¿Envío esto a Marta en WhatsApp ahora y cada 10 min, sin volver a preguntar, hasta que vea «Marta ha \
-                 contestado»? «¿Cómo vas?»",
+                "¿Envío «¿Cómo vas?» a Marta en WhatsApp cada 10 min sin preguntar, hasta ver «Marta ha contestado»?",
             ),
             (
                 format!(r#"every 600 do "Pregunta a Marta" {to}"#),
-                "¿Envío esto a Marta en WhatsApp ahora y cada 10 min, sin volver a preguntar, hasta que lo pares? «¿Cómo \
-                 vas?»",
+                "¿Envío «¿Cómo vas?» a Marta en WhatsApp cada 10 min sin preguntar, hasta que lo pares?",
             ),
             (
                 format!(r#"every 600 do "Pregunta a Marta" times 5 {to}"#),
-                "¿Envío esto a Marta en WhatsApp 5 veces, ahora y cada 10 min, sin volver a preguntar? «¿Cómo vas?»",
+                "¿Envío «¿Cómo vas?» a Marta en WhatsApp 5 veces, cada 10 min, sin preguntar?",
             ),
             (
                 format!(r#"every 60 look "Mira si ya está" until "Ya está" then "Avisa a Marta" {to}"#),
-                "¿Envío esto a Marta en WhatsApp cuando vea «Ya está», sin volver a preguntar? «¿Cómo vas?»",
+                "¿Envío «¿Cómo vas?» a Marta en WhatsApp sin preguntar, cuando vea «Ya está»?",
             ),
             (
                 format!(r#"every 60 look "Mira si ya está" until "Ya está" then "Avisa a Marta" always {to}"#),
-                "¿Envío esto a Marta en WhatsApp cada vez que vea «Ya está», sin volver a preguntar? «¿Cómo vas?»",
+                "¿Envío «¿Cómo vas?» a Marta en WhatsApp sin preguntar, cada vez que vea «Ya está»?",
             ),
             (
                 r#"every 3600 do "Manda a Ana las ventas de hoy" to "Ana" by "Slack" about "las ventas de hoy""#.into(),
-                "¿Envío esto a Ana en Slack ahora y cada 60 min, sin volver a preguntar, hasta que lo pares? Las palabras \
-                 cambian cada vez: «las ventas de hoy».",
+                "¿Envío algo sobre «las ventas de hoy» a Ana en Slack cada 60 min sin preguntar, hasta que lo pares?",
             ),
         ] {
             assert_eq!(says(&line), asks, "{line}");

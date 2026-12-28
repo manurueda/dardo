@@ -7,7 +7,7 @@ use dardo_system::{App, Point, Process};
 
 use super::act::is_for_the_mac;
 use super::send::is_so_within;
-use super::{Runner, no_app};
+use super::{Runner, There, no_app};
 use crate::brake::Ticket;
 use crate::order::{Action, Order, Refusal, Scope, Target};
 use crate::places::Place;
@@ -58,8 +58,13 @@ impl Runner {
         }
         let there = place.and_then(|place| self.desk.app_at(place));
         let there = there.and_then(|pid| self.desk.process(pid));
-        let last = || self.app.filter(|app| self.is_running(*app));
-        there.or_else(last).or_else(|| self.front())
+        let last = || match self.app {
+            Some(last) if self.is_running(last.app) => Some(last.app),
+            // What was for that app is for none of the user's.
+            Some(There { went: Some(_), .. }) => None,
+            _ => self.front(),
+        };
+        there.or_else(last)
     }
 
     /// Where the keys of a line go. `None`: the app that it is for is not there.

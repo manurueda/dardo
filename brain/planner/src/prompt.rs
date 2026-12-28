@@ -121,6 +121,8 @@ pub struct AppNotes {
 pub struct Context<'a> {
     pub task: &'a str,
     pub frame: &'a Frame,
+    /// Why that one shows nothing of the app that the lines go to.
+    pub unseen: Option<String>,
     pub turn: u32,
     pub settings: &'a Settings,
     /// The keys and buttons the client reports as down.
@@ -161,6 +163,7 @@ impl Context<'_> {
         out.push(format!(
             "Screenshot: {width}x{height} px, captured at t={t:.2}s{alone}{grid_note}"
         ));
+        out.extend(self.unseen.clone());
         if !self.elements.is_empty() {
             let unit = if grid { "0-1000 grid" } else { "px" };
             let more = if self.more_elements { ", more not listed" } else { "" };
@@ -399,6 +402,7 @@ mod tests {
         Context {
             task: "open Notes",
             frame,
+            unseen: None,
             turn: 2,
             settings,
             held: &[],

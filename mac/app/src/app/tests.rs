@@ -1456,6 +1456,31 @@ async fn an_answer_takes_the_pictures_to_no_other_display() {
     assert_eq!(world.mac.looks_at(), looks_at(RIGHT), "the pointer lies there still");
 }
 
+/// They read on the right, with the pointer there, and the app with the keys is on the left. They ask twice, and move
+/// nothing in between.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_second_question_is_about_what_they_look_at_too() {
+    let mut world = World::new();
+    world.settings.mode = Mode::Background;
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    world.see().await;
+    world.mac.desk.point(Point::new(600.0, 10.0));
+    let mut looked = vec![];
+    for at in [10.0, 20.0] {
+        world.wish(Wish::Talk(true)).await;
+        looked.push(world.mac.looks_at());
+        world.let_go().await;
+        let asked = json!({"at": at, "said": "what does this say?"});
+        world.say("order.began", asked).await;
+        sleep(Duration::from_millis(1200)).await;
+        settle().await;
+        looked.push(world.mac.looks_at());
+    }
+    let theirs = Some(Sight::Screen(Some(RIGHT)));
+    assert!(looked.iter().all(|at| *at == theirs), "{looked:?}");
+}
+
 #[tokio::test(flavor = "local")]
 async fn it_looks_where_they_are_each_time_they_talk_in_live() {
     let world = World::hearing().await;

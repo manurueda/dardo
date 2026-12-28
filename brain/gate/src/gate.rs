@@ -196,6 +196,12 @@ pub trait Confirm {
         None
     }
 
+    /// The app that this line goes to, when they do not see that: it works there behind their own windows. The question
+    /// says its name.
+    fn behind(&self, _: &Command) -> Option<String> {
+        None
+    }
+
     /// Whether they have said all that they want. Until then only what can be taken back
     /// runs, and nobody is asked anything. Without this, they have.
     fn has_finished(&self) -> bool {
@@ -915,6 +921,7 @@ impl Gate {
     fn question(&self, cmd: &Command, verdict: &Verdict, listed: &[Element], then: &Then) -> Ask {
         let (does, on, asked) = (verdict.does.as_ref(), verdict.target.as_deref(), self.user.asked_for());
         let (held, app) = (self.down(&BTreeSet::new()), self.user.app());
+        let behind = self.user.behind(cmd);
         let costs = self.costs(cmd, &asked, does, on, &held);
         let way = self.way(&asked);
         let is_told = match costs {
@@ -941,6 +948,7 @@ impl Gate {
             held: &held,
             platform: self.settings.platform,
             app: app.as_deref(),
+            behind: behind.as_deref(),
             listed,
             texts,
         };
@@ -1004,7 +1012,7 @@ fn password<'a>(cmd: &'a Command, on: Option<&Element>) -> Option<&'a str> {
 }
 
 /// One of the mouse. What is under it also fires where that is let go.
-fn uses_a_button(cmd: &Command) -> bool {
+pub(crate) fn uses_a_button(cmd: &Command) -> bool {
     let is_held = |hold: &Hold| matches!(hold, Hold::Mouse(_));
     match &cmd.verb {
         Verb::Click { .. } | Verb::Double(_) | Verb::Drag { .. } => true,

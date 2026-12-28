@@ -79,7 +79,7 @@ impl Runner {
         match in_front {
             true => done.opened = Some(app.name.clone()),
             // It stays behind, so nothing else says where the next keys go.
-            false => self.app = Some(process),
+            false => self.went_to(process),
         }
         Ok(done)
     }

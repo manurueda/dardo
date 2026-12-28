@@ -10,6 +10,8 @@ use futures_util::stream::{self, LocalBoxStream};
 
 /// So often it looks again for what it does not find. A picture is there after half a second at most.
 const LOOKS: u32 = 12;
+/// What it has to hear once no window of the app is left.
+const GONE: &str = "shows no window on this desktop any more";
 
 /// Six that no screen mixes up, whatever its profile makes of them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -165,6 +167,8 @@ pub struct Task {
     pub acts: Vec<Act>,
     /// The lamp says so when it is done.
     pub lamp: Colour,
+    /// No window is left then, and no lamp.
+    pub closes: bool,
 }
 
 /// What came of one, for the model.
@@ -194,7 +198,7 @@ impl Sees {
         self.0.take().map(|(_, saw)| saw).unwrap_or_default()
     }
 
-    fn reply(&self, frame: Option<&Frame>) -> String {
+    fn reply(&self, told: &str, frame: Option<&Frame>) -> String {
         let mut now = self.0.borrow_mut();
         let Some((task, saw)) = &mut *now else {
             return "done \"Nobody asked for anything.\"\n".into();
@@ -213,7 +217,13 @@ impl Sees {
         let act = task.acts.get(saw.steps - 1);
         let lines = match act {
             Some(act) => act(&marks),
-            None => (marks.lamp() == Some(task.lamp)).then(|| "done \"It is there.\"\n".into()),
+            None => {
+                let is_done = match task.closes {
+                    true => !is_alone && told.contains(GONE),
+                    false => marks.lamp() == Some(task.lamp),
+                };
+                is_done.then(|| "done \"It is there.\"\n".into())
+            }
         };
         match lines {
             Some(lines) => {
@@ -237,7 +247,8 @@ impl Model for Sees {
     }
 
     fn stream<'a>(&'a self, turn: Turn<'a>) -> LocalBoxStream<'a, Result<String, ModelError>> {
-        let reply = self.reply(turn.shown());
+        let told = turn.messages.last().map_or("", |message| &message.content);
+        let reply = self.reply(told, turn.shown());
         turn.timing.mark_headers();
         turn.timing.mark_token();
         stream::iter([Ok(reply)]).boxed_local()

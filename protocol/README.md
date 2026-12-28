@@ -37,7 +37,10 @@ When it asks something (`confirm.request`), show its `summary` as it is: it says
 what will happen, or is a whole question, in the language the user talks in. It
 begins with the name of the program that wants it, when that is not the user.
 `language` says which one it is written in, such as `es` or `pt-BR`: all that you show
-beside it, above all the words on your buttons, is in the same one. With `theirs` a model
+beside it, above all the words on your buttons, is in the same one. A question whose yes
+goes on by itself, as to a message every ten minutes, has to be read whole: before it the
+brain asks with `ax.query` whether all of it `fits` on your card. Say so only when none of
+it is cut off. Without that yes of yours it asks before each message instead. With `theirs` a model
 wrote the `summary`, and the brain does not know for sure which one it took. Then
 answer `confirm.reply`: a no when they said nothing for `countdown_s` seconds,
 which stand still while they talk.
@@ -224,7 +227,12 @@ it for what it shows next.
 
 In `background` nothing comes to the front, also what `open` and `tab` are about.
 The app says `stayed_behind` in `observed` then, so that the brain does not open it
-again and the user hears why they do not see it.
+again and the user hears why they do not see it. While the windows of the user cover
+the app that the lines go to, the frames show that one alone, and say its name.
+`works_in` of `client.state` says it, too, for a question about keys. When no window
+of it is on this desktop, or its first frame has not come yet, `unseen` says so
+before the line has its result. Until then the newest frame shows what is the
+user's, and the app presses nothing at a place in it.
 
 In `drive`, `open` goes to the tab or the window that has the page of a link open,
 or a name that no app has. Then the app says `was_open` in `observed`, so that no

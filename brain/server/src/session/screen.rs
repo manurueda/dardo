@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use dardo_kernel::{Frame, FrameRing, SessionClock};
 use dardo_picture::jpeg_size;
-use dardo_planner::{ElementStore, FrameHold};
+use dardo_planner::{ElementStore, FrameHold, alone};
 use dardo_protocol::brain::{AxElements, FrameMeta};
 use dardo_text::text::is_printable;
 
@@ -14,6 +14,8 @@ const MAX_PIXELS: usize = 16_000_000;
 const MAX_REASON: usize = 200;
 /// How long a line waits for a frame it can act on.
 const FRESH_WITHIN: Duration = Duration::from_secs(5);
+/// How long the pictures take to go back to the screen, once the work behind the windows is over.
+const TURNS_WITHIN: Duration = Duration::from_secs(1);
 
 pub struct Screen {
     pub ring: Rc<FrameRing>,
@@ -90,6 +92,16 @@ impl Screen {
     /// The app shows it as it is now.
     pub fn is_seen(&self) -> bool {
         self.ring.find(|frame| self.hold.trusts(frame)).is_some()
+    }
+
+    /// The newest frame is of what the user sees, and not of an app that Dardo works in behind their windows.
+    pub fn is_theirs(&self) -> bool {
+        self.ring.newest().is_some_and(|newest| alone(&newest).is_none())
+    }
+
+    /// The same now, or in a moment.
+    pub async fn turns_to_theirs(&self) -> bool {
+        self.ring.wait_for(|_| self.is_theirs(), TURNS_WITHIN).await.is_some()
     }
 
     /// Wait until it can be seen, also while the app keeps it back.

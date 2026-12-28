@@ -18,7 +18,7 @@ is there.
 | mute it, or unmute it | Control twice, in any app, or the switch in the panel. What it is doing goes on to its end. “Mute” and “deja de escuchar” work, too, and end that as well |
 | say one thing while it is muted | Control twice, and keep it down the second time while you talk |
 | stop whatever it does | Esc twice, or say “stop” |
-| go on with your own mouse and keyboard meanwhile | Turn on **Work behind my windows**, under **General** in the settings. A few apps ignore clicks while they are behind |
+| go on with your own mouse and keyboard meanwhile | Turn on **Work behind my windows**, under **General** in the settings. A few apps ignore clicks while they are behind, and many ignore a drag |
 | be asked before it sends, deletes or closes | Choose **Ask me** in place of **Count down**, under **Before it acts**, or say “ask me first” |
 | have more than three seconds to cancel | **Seconds to cancel**, at the same place, goes from 1 to 10 |
 | have no countdown and no questions | Choose **At once** there. Then there is no time to say no, except to money, and only [a few things](#whatever-you-choose) still ask |
@@ -132,19 +132,21 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   brings it to the front: when it is closed, or on another desktop, you hear that it is not to be seen.
   What it does for you waits while you type or talk. When a message goes out by it, as in “every 10
   minutes see whether Marta has answered and, if not, ask her how it is going”, it asks you once, when
-  it begins: who gets it, in which app, how often, until when, and the message. After your yes it goes
+  it begins: the message, who gets it, in which app, how often and until when. After your yes it goes
   out by itself, to that person, in that app and in those words, and when they are others each time, as
-  in “send Ana today's sales every hour”, the question says so. Anybody else, another app, other words,
-  a file, a link or a sum of money that was not there: then it asks you again. One yes is enough when
-  Claude or GPT thinks. With their smallest models and with all others each message asks, unless the app
-  itself says whose chat it is. Your yes is for that one alone, and ends with it. Without it nothing
-  goes out: Dardo only looks and tells you. “Now every five” needs no new yes. It asks you each time
-  before it deletes, pays, signs in or gives somebody access, and before each message if you said “ask
-  me first”. When you are away the question goes after half an hour: then you read what waited for your
-  yes. “Stop” ends the one that you have just heard of, or all of them when it was none, and says which.
-  What it does or says by itself is only what you asked for yourself, never what stands on a page, and
-  whatever it looks for, you see it begin. It cannot begin at a time of day, such as every morning at
-  nine.
+  in “send Ana today's sales every hour”, the question says so. After ten of them it says how many have
+  gone out and asks whether to go on. Anybody else, another app, other words, a file, or a link, a
+  phone, a code or a sum of money that was not there: then it asks you again. When you have begun to
+  write something to that person yourself, it leaves that where it is and sends nothing. Your yes is for
+  that one alone, and ends with it. Without it nothing goes out: Dardo only looks and tells you. A
+  message too long for the card that asks gets no such yes: you are asked before each one. So you are
+  when anybody but Claude or GPT thinks, or one of their smallest models, unless the app itself says
+  whose chat it is. “Now every five” needs no new yes. It asks you each time before it deletes, pays,
+  signs in or gives somebody access, and before each message if you said “ask me first”. When you are
+  away the question goes after half an hour: then you read what waited for your yes. “Stop” ends the one
+  that you have just heard of, or all of them when it was none, and says which. What it does or says by
+  itself is only what you asked for yourself, never what stands on a page, and whatever it looks for,
+  you see it begin. It cannot begin at a time of day, such as every morning at nine.
 - **A long request** has a bar at the top right of the screen: the step that it is at, and how many
   there are. The list of all of them hangs from it for a moment at the start. Press the bar to see it
   again, and once more to put it away. “Show me the list” and “close the list” do the same with your
@@ -175,6 +177,12 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
 - With several displays, the pictures are of the one that your pointer is on. When Dardo brings up an app
   or a window that lies on another one, or types in one there, they go there, and stay until you move the
   pointer.
+- With **Work behind my windows** on, Claude gets pictures of the app that Dardo works in, with all that its
+  windows show, also where yours lie over them. That begins once Dardo has opened that app or done something
+  in it, and ends with what you asked for: then the pictures are of your screen again. What your windows
+  cover of any other app is in none of them. While that app shows no window on the desktop where you are, as
+  when one of yours fills the screen, the pictures are of your screen, Claude hears that the app is not on
+  it, and it presses nothing in what is yours.
 - A picture of the screen can go to Claude as soon as you begin to talk, before your words are
   there, because Claude takes longer to read it than to read them. That is so after an order that
   was about the screen, while the screen keeps still. Mute the microphone, or turn Live off, and

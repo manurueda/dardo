@@ -36,7 +36,7 @@ impl Planner {
     pub(crate) async fn already_done(&self) -> Option<f64> {
         let judge = self.minds.decider.as_deref()?;
         let frame = self.newest_trusted()?;
-        if self.wrong_app().is_some() {
+        if self.wrong_app().is_some() || self.parts().hold.unseen().is_some() {
             return None;
         }
         let text = self.expected(&frame, "everything the task asks for is complete.");
@@ -57,6 +57,10 @@ impl Planner {
             Ok(frames) => frames,
             Err(why) => return Look::Unknown(format!("but {why}, so it was not checked")),
         };
+        // A judge would say that the user's own windows do not show it.
+        if self.parts().hold.unseen().is_some() {
+            return Look::Unknown("but no picture shows the app where it was done, so it was not checked".into());
+        }
         let Some(judge) = self.minds.checker.as_deref() else {
             return match reacted {
                 true => Look::Unknown("and nothing could check it".into()),

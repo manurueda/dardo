@@ -62,6 +62,7 @@ mod underlined;
 mod words;
 
 pub(crate) use again::Again;
+pub use asking::shows_all;
 pub(crate) use bar::Bar;
 #[cfg(any(test, feature = "testing"))]
 pub(crate) use bitmap::bitmap;

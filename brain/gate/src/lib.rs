@@ -49,6 +49,7 @@ pub mod acting;
 mod agent;
 mod asked_for;
 mod asks_first;
+mod brought_in;
 mod buttons;
 mod combos;
 pub mod deny;
@@ -98,12 +99,12 @@ pub use asked_for::{AskedFor, has_a_no, is_for_the_rest, names_what_not, refers_
 pub use asks_first::asks_first;
 pub use effect::{Effect, Effects};
 pub use fields::{
-    PASSWORD_ROLE, hides, is_for_anybody, is_password, is_place, is_search, keeps_return, reader, sends_with_return,
-    takes_text,
+    PASSWORD_ROLE, gets_to_nobody, hides, is_for_anybody, is_password, is_place, is_search, keeps_return, reader,
+    sends_with_return, takes_text,
 };
 pub use gate::{Ask, Asks, Confirm, Gate, Landing, Looked, May, Settings, looks_twice};
 pub use keyboard::Keyboard;
-pub use one_yes::{is_named, is_send, is_the_message, knows_a_chat, speaks_against};
+pub use one_yes::{is_begun, is_named, is_send, is_the_message, knows_a_chat, may_send_unseen, speaks_against};
 pub use person::asks_for_a_person;
 pub use question::to_pay;
 pub use reply::{Matter, Question, Reply, answers_first, besides_a_yes, is_an_answer, is_yes_or_no};

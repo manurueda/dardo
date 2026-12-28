@@ -13,7 +13,7 @@ use dardo_kernel::job::Job;
 use dardo_lines::Button;
 use dardo_protocol::brain::{
     self, ClientEvent, ClientState, CommandResult, ConfirmReply, Incoming, InkShape, InputAudioEnd, InputNack,
-    InputTextAppend, LiveStart, Paid, Unread, encode_brain,
+    InputTextAppend, LiveStart, Paid, Unread, Unseen, encode_brain,
 };
 use dardo_protocol::{NackScope, NotDone, Payment, Say};
 use dardo_system::testing::{FakeDesk, FakeElement};
@@ -1190,6 +1190,21 @@ async fn the_brain_hears_whether_a_list_holds_all_there_is() {
         world.says(ev::AX_QUERY, asks);
         let found = world.found().await;
         assert_eq!((found.elements.len(), found.truncated), told);
+    }
+}
+
+/// Before a question whose yes is good for more than one message.
+#[tokio::test(flavor = "local")]
+async fn the_brain_hears_whether_the_card_shows_all_of_a_question() {
+    let mut world = World::new(|_| {});
+    let short = "Send “How is it going?” to Ada in Chat every 10 min without asking, until you stop it?";
+    for (question, fits) in [
+        (short.to_owned(), cfg!(target_os = "macos")),
+        (short.replace("How", &"How ".repeat(30)), false),
+    ] {
+        world.says(ev::AX_QUERY, json!({"query_id": "ax_1", "fits": question}));
+        let found = world.found().await;
+        assert_eq!((&*found.query_id, found.fits), ("ax_1", Some(fits)), "{question}");
     }
 }
 

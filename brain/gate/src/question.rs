@@ -96,6 +96,8 @@ pub(crate) struct Line<'a> {
     pub platform: Platform,
     /// The one it goes to, by the name that it shows.
     pub app: Option<&'a str>,
+    /// The same, when they do not see that it goes there.
+    pub behind: Option<&'a str>,
     /// What the window in front shows, once somebody has asked for that.
     pub listed: &'a [Element],
     /// What they are told it in.
@@ -104,6 +106,16 @@ pub(crate) struct Line<'a> {
 
 impl Line<'_> {
     pub(crate) fn in_words(&self) -> String {
+        let (asks, words) = (&self.texts.asks, self.does_what());
+        let Some(app) = self.behind else { return words };
+        // To quit one names it already.
+        match words == asks.quit(&short(app, NAME_CHARS)) {
+            true => words,
+            false => asks.in_place(&words, &self.name(app)),
+        }
+    }
+
+    fn does_what(&self) -> String {
         let asks = &self.texts.asks;
         if let Some(words) = self.shortcut() {
             return words;
@@ -449,6 +461,7 @@ mod tests {
             held,
             platform: Platform::Macos,
             app: None,
+            behind: None,
             listed: &[],
             texts: Tongue::default().texts(),
         }
@@ -732,6 +745,37 @@ mod tests {
                 ..on(&cmd, at, &NOTHING, &held)
             };
             assert_eq!(said(line), [english, spanish], "{keys} in {app:?}");
+        }
+    }
+
+    /// It happens behind their windows, where the arrow cannot point.
+    #[test]
+    fn what_they_do_not_see_is_told_with_the_name_of_its_app() {
+        let field = element("AXTextArea", "Message");
+        let button = element("AXButton", "Delete");
+        for (text, at, english, spanish) in [
+            ("press cmd+q", None, "Quit Chat", "Cierro Chat"),
+            (
+                "press cmd+w",
+                None,
+                "Close the window in “Chat”",
+                "Cierro la ventana en «Chat»",
+            ),
+            ("click 5 5", Some(&button), "Delete it in “Chat”", "Lo borro en «Chat»"),
+            (
+                "type \"late\"",
+                Some(&field),
+                "Type “late” in “Message” in “Chat”",
+                "Escribo «late» en «Message» en «Chat»",
+            ),
+        ] {
+            let (cmd, held) = (line(text), Held::default());
+            let line = Line {
+                app: Some("Chat"),
+                behind: Some("Chat"),
+                ..on(&cmd, at, &NOTHING, &held)
+            };
+            assert_eq!(said(line), [english, spanish], "{text}");
         }
     }
 

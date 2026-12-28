@@ -135,6 +135,20 @@ async fn says_so_when_there_is_nothing_to_see() {
     assert!(!model.prompt(0).contains("LOOK"), "it would see nothing");
 }
 
+/// All that it sees is the user's, and the app that it works in shows no window there.
+#[tokio::test(start_paused = true)]
+async fn hears_each_time_why_it_sees_nothing_of_the_app_that_it_works_in() {
+    let why = "\"Chat\", where you work, shows no window.";
+    let world = World::new();
+    world.hold.misses(Some(why.into()));
+    let model = ScriptedModel::new(["LOOK", "DONE"]);
+    answer(&world, &model, "go ahead", false).await;
+    for n in 0..2 {
+        let told = model.prompt(n);
+        assert!(told.ends_with(&format!(" {why}]")), "{told}");
+    }
+}
+
 #[tokio::test(start_paused = true)]
 async fn points_again_when_the_screen_changed_there() {
     let world = World::new();

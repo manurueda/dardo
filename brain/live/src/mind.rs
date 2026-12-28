@@ -1015,15 +1015,17 @@ fn has_come(before: bool, is_late: &Cell<bool>, reply: &RefCell<Reply>) -> bool 
 }
 
 fn about_the_screen(eyes: &Eyes, limits: &Limits<'_>, is_known: bool, space: Space) -> String {
-    match limits.shown {
+    let sees = match limits.shown {
         Some(frame) if is_known => format!(
-            "[The screen still looks as in the last screenshot, which counts as attached{}.]",
+            "The screen still looks as in the last screenshot, which counts as attached{}.",
             size(frame, space)
         ),
-        Some(frame) => format!("[{}]", attached(frame, space)),
-        None if limits.may_look => "[No screenshot is attached. Reply LOOK if you need to see the screen.]".into(),
-        None => format!("[The screen cannot be shown now: {}.]", eyes.why_not()),
-    }
+        Some(frame) => attached(frame, space),
+        None if limits.may_look => "No screenshot is attached. Reply LOOK if you need to see the screen.".into(),
+        None => format!("The screen cannot be shown now: {}.", eyes.why_not()),
+    };
+    let unseen = eyes.unseen().map_or(String::new(), |why| format!(" {why}"));
+    format!("[{sees}{unseen}]")
 }
 
 fn attached(frame: &Frame, space: Space) -> String {

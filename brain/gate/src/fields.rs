@@ -458,6 +458,11 @@ pub(crate) fn is_address_bar(element: &Element) -> bool {
     is_one_of(ADDRESS_BAR_IDS, &element.id) || names.any(|name| is_one_of(ADDRESS_BAR_NAMES, name))
 }
 
+/// Nobody gets what is written there: it is looked for, or it is where a page is.
+pub fn gets_to_nobody(element: &Element) -> bool {
+    is_search(element) || is_address_bar(element)
+}
+
 /// A text area where Return starts a new line, in an app known for them. Never
 /// one that reads like a chat.
 fn is_document(element: &Element, app: &str) -> bool {

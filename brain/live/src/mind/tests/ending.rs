@@ -331,6 +331,25 @@ async fn a_click_that_changed_nothing_is_not_done() {
     }
 }
 
+/// The window of a message closes once it is sent, and no screenshot shows that.
+#[tokio::test(start_paused = true)]
+async fn what_no_screenshot_shows_any_more_is_not_undone() {
+    let world = World::new();
+    let posted = Posted {
+        at: 0.0,
+        client_at: None,
+    };
+    world.desk.posted.set(Some(posted));
+    world.hold.misses(Some("\"Chat\" shows no window.".into()));
+    let model = ScriptedModel::new(["press enter\nDONE Sent.", "press enter\nDONE Sent."]);
+    answer(&world, &model, "send it", false).await;
+    assert_eq!(
+        (&*world.desk.lines.borrow(), model.turns()),
+        (&vec!["press enter".into()], 1)
+    );
+    assert_eq!(*world.desk.news.borrow(), [says("Sent.")]);
+}
+
 /// They click in a terminal, where something changes all the time. After so many
 /// milliseconds another app is in front of it. What the user hears, what the
 /// model was told before that, and when it is over.
