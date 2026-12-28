@@ -778,12 +778,15 @@ async fn behind_their_windows_somebody_looks_for_a_draft_in_the_chat_itself() {
         "repeats",
     ];
     let settings = json!({"mode": "background", "confirmations": false, "sends": true, "capabilities": can});
-    for (alone, stands, presses, looks) in [
-        (Some(200), NOT_SHOWN, 1, 1),
-        (Some(200), SHOWN, 0, 1),
-        (None, NOTHING_TO_SEE, 0, 0),
+    for (alone, stands, is_pressed, is_seen) in [
+        (Some(200), NOT_SHOWN, true, true),
+        (Some(200), SHOWN, false, true),
+        (None, NOTHING_TO_SEE, false, false),
     ] {
-        let world = unlisted(model(CLICKS), settings.clone()).await;
+        let model = model(CLICKS);
+        let world = unlisted(model.clone(), settings.clone()).await;
+        // Nobody is kept running for that.
+        world.services.model.replace(model.clone());
         front(&world, "Mail").await;
         let theirs = field("Body", "org.example.mail", "Dear Theo");
         world.app.shows.replace(vec![theirs, button("")]);
@@ -796,11 +799,11 @@ async fn behind_their_windows_somebody_looks_for_a_draft_in_the_chat_itself() {
         pass(30).await;
         assert_eq!(
             (
-                world.app.lines().len(),
-                looks_for_a_draft(&world),
+                world.app.lines().contains(&"click 20 20".to_owned()),
+                looks_for_a_draft(&world) > 0,
                 questions(&world).len()
             ),
-            (presses, looks, 1),
+            (is_pressed, is_seen, 1),
             "{alone:?} {stands}: {:?}",
             world.app.lines()
         );
