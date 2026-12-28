@@ -9,7 +9,7 @@ use std::mem::take;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
-use dardo_gate::Reply as Says;
+use dardo_gate::{Matter, Question, Reply as Says};
 use dardo_instant::did_not_run;
 use dardo_kernel::Config;
 use dardo_kernel::testing::{Reply, ScriptedModel};
@@ -956,6 +956,41 @@ async fn a_question_can_be_answered_by_voice() {
     assert!(timeout(Duration::from_secs(9), &mut deletes).await.is_err());
     answers("no");
     assert!(!deletes.await.unwrap().ran());
+}
+
+/// Whoever whispers would wait for nothing. The question is the same one as before.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_question_says_that_nobody_heard_them() {
+    let (world, live) = world(json!({"mode": "drive"}), judged_by_words());
+    let desk = desk(&world, &live).await;
+    desk.tell(heard("tidy up", false));
+    let turn = desk.take_turn().unwrap();
+    let mut deletes = turn.act("press cmd+delete");
+    assert!(timeout(Duration::from_secs(9), &mut deletes).await.is_err(), "it waits");
+    let asked = desk.question().unwrap();
+    let nothing_said_to = async |line: Option<&Question>| {
+        desk.answer("", line);
+        sleep(Duration::from_millis(1)).await;
+        world.app.values("error", "message")
+    };
+    // What began before it was asked. A countdown, which needs no answer. A payment, which has a
+    // card of its own.
+    let of = |by_itself, matter| Question {
+        by_itself,
+        matter,
+        ..asked.clone()
+    };
+    for line in [None, Some(of(true, Matter::Line)), Some(of(false, Matter::Money))] {
+        assert!(nothing_said_to(line.as_ref()).await.is_empty(), "{line:?}");
+    }
+    assert_eq!(nothing_said_to(Some(&asked)).await, [ENGLISH.hearing.nothing]);
+    assert_eq!(
+        (world.app.heard("confirm.request").len(), desk.question()),
+        (1, Some(asked.clone()))
+    );
+    desk.answer("yes", Some(&asked));
+    assert!(deletes.await.unwrap().ran());
+    assert_eq!(nothing_said_to(Some(&asked)).await.len(), 1, "nothing waits any more");
 }
 
 /// They see where it is, and Dardo does nothing until they have done it.

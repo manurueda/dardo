@@ -254,6 +254,8 @@ pub struct FakeDesk {
     pub again: RefCell<Vec<Vec<String>>>,
     pub since: RefCell<Since>,
     pub answers: RefCell<Vec<Reply>>,
+    /// So often they made a sound to it, and there were no words in that.
+    pub heard_nothing: Cell<usize>,
     acting: Rc<Cell<bool>>,
     /// Once there is one: `press enter` waits as in a session, for their yes when the list is in doubt about it, and until
     /// nothing more comes when they looked for a word.
@@ -652,6 +654,9 @@ impl Desk for FakeDesk {
     }
 
     fn answer(&self, words: &str, seen: Option<&Question>) {
+        if words.is_empty() && seen.is_some() {
+            self.heard_nothing.set(self.heard_nothing.get() + 1);
+        }
         let reply = self.question().and_then(|question| question.reply(words, seen));
         if reply.is_some() {
             self.asks.take();

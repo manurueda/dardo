@@ -692,6 +692,7 @@ async fn a_yes_in_a_sound_without_a_voice_is_none() {
             let call = asked_and_said(&["Sí.", "yes"], &noise).await;
             let desk = &call.world.desk;
             assert!(desk.is_acting() && desk.question().is_some() && desk.answers.borrow().is_empty());
+            assert_eq!(desk.heard_nothing.get(), 1, "its card can say so");
             let is_told =
                 |news: &News| matches!(news, News::Heard { words, .. } | News::Answered(words) if words == "Sí.");
             assert!(!call.news().iter().any(is_told));

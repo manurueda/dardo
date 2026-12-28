@@ -2560,6 +2560,23 @@ async fn they_say_whether_it_may() {
     assert_eq!((answers(), world.scene().asks), (vec![("q4".into(), false)], None));
 }
 
+/// With the talk keys held, too. Nothing else shows beside a question.
+#[tokio::test(flavor = "local")]
+async fn its_card_says_that_nobody_heard_them() {
+    let world = World::ready().await;
+    let error = json!({"code": "audio", "message": "No speech heard"});
+    let question = json!({"confirm_id": "q1", "summary": "Press Send?", "countdown_s": 60.0});
+    world.say("confirm.request", question).await;
+    for _ in 0..2 {
+        world.say("error", error.clone()).await;
+        assert_eq!(world.scene().pill, "No speech heard\nPress Send?");
+    }
+    world.touch(Touch::Yes).await;
+    assert_eq!((answers(&world), world.scene().asks), (vec![("q1".into(), true)], None));
+    world.say("error", error).await;
+    assert_eq!(world.scene().pill, "No speech heard");
+}
+
 /// What the user, or their silence, said to each question.
 fn answers(world: &World) -> Vec<(String, bool)> {
     let heard = world.brain().heard().into_iter();
