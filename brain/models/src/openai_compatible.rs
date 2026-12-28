@@ -1,7 +1,8 @@
 //! Chat Completions, which most speak: the servers that people run, the services
 //! that serve many labs' models, and most of the labs.
 
-use std::cell::Cell;
+use std::cell::RefCell;
+use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::LazyLock;
 
@@ -26,15 +27,19 @@ use crate::prompt;
 /// reason to wait for a sign.
 const NEVER_SAYS_IT: u32 = 3;
 
+thread_local! {
+    /// By address and model, the replies since this program started whose body ended without
+    /// a sign that this was all, as those of a small server that somebody wrote themselves.
+    /// `None`: one had a sign. A task makes its model anew, and would never come to know it.
+    static WITHOUT_A_SIGN: RefCell<HashMap<(String, String), Option<u32>>> = RefCell::default();
+}
+
 pub struct OpenAiCompatible {
     model: String,
     endpoint: Endpoint,
     space: Space,
     picture: Picture,
     manners: Manners,
-    /// The replies so far whose body ended without a sign that this was all, as those of a
-    /// small server that somebody wrote themselves. `None`: one had a sign.
-    without_a_sign: Cell<Option<u32>>,
 }
 
 impl OpenAiCompatible {
@@ -56,7 +61,6 @@ impl OpenAiCompatible {
             space: if chat.on_grid { Space::Norm1000 } else { space_of(model) },
             picture: chat.picture,
             manners,
-            without_a_sign: Cell::new(Some(0)),
         }
     }
 
@@ -97,7 +101,7 @@ impl OpenAiCompatible {
                     }
                     if let Some(word) = reason(&choice["finish_reason"]) {
                         has_reason = true;
-                        self.without_a_sign.set(None);
+                        self.has_signed();
                         self.endpoint.ended(ending(word), word, timing)?;
                     }
                 }
@@ -121,15 +125,21 @@ impl OpenAiCompatible {
     /// Whether a reply is whose body came to its end. One in which nothing came never is.
     fn is_whole(&self, has_a_sign: bool, has_begun: bool) -> bool {
         if has_a_sign {
-            self.without_a_sign.set(None);
+            self.has_signed();
             return true;
         }
         if !has_begun {
             return false;
         }
-        let so_far = self.without_a_sign.get().map(|replies| replies + 1);
-        self.without_a_sign.set(so_far);
-        so_far.is_some_and(|replies| replies >= NEVER_SAYS_IT)
+        WITHOUT_A_SIGN.with_borrow_mut(|known| {
+            let so_far = known.entry(self.endpoint.place()).or_insert(Some(0));
+            *so_far = so_far.map(|replies| replies + 1);
+            so_far.is_some_and(|replies| replies >= NEVER_SAYS_IT)
+        })
+    }
+
+    fn has_signed(&self) {
+        WITHOUT_A_SIGN.with_borrow_mut(|known| known.insert(self.endpoint.place(), None));
     }
 
     /// An error in the middle of the reply. Some have no words, only a number, which

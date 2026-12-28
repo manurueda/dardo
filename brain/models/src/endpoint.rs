@@ -133,6 +133,11 @@ impl Endpoint {
         ModelError::network(message).means(Trouble::BrokeOff { of: self.whose() })
     }
 
+    /// Its address and its model. Under both stands what is known of its replies.
+    pub fn place(&self) -> (String, String) {
+        (self.address.clone(), self.model.clone())
+    }
+
     /// Of its next reply.
     pub fn thoughts(&self) -> Thoughts {
         Thoughts::of(&self.address, &self.model)

@@ -28,6 +28,9 @@ const LETTERS_THERE: usize = 24_000;
 const LONGEST: u32 = 4096;
 /// A busy service is asked so often.
 const TRIES: u32 = 4;
+/// Its limit cut the reply before anything in it was known to be an answer: a thought came first, or
+/// all of it may be one.
+const TOO_LONG: &str = "its reply was too long and was cut off before the answer";
 /// When it wants them to wait for longer, they hear that instead.
 const LONGEST_WAIT_S: f64 = 60.0;
 
@@ -159,7 +162,11 @@ impl Conversation for Talk {
                     Some(wait) => sleep(seconds(wait)).await,
                     None => {
                         self.has_failed = true;
-                        Err(problem.unwrap_or_else(|| ModelError::refused(None)))?;
+                        let nothing = || match timing.truncated.get() {
+                            true => ModelError::other(TOO_LONG),
+                            false => ModelError::refused(None),
+                        };
+                        Err(problem.unwrap_or_else(nothing))?;
                     }
                 }
             }
@@ -186,15 +193,17 @@ fn wait_for(error: &ModelError, tries: u32) -> Option<f64> {
 mod tests {
     use std::cell::Cell;
 
+    use dardo_http::testing::{Answer, StubServer};
     use dardo_kernel::testing::{Reply, ScriptedModel};
     use dardo_providers::Trouble;
     use futures_util::future::ready;
     use futures_util::stream::once;
     use futures_util::{StreamExt, TryStreamExt};
+    use serde_json::{Value, json};
     use tokio::time::Instant;
 
     use super::*;
-    use crate::testing::frame;
+    use crate::testing::{events, frame, made_anew, unended};
 
     fn talk(model: &Rc<ScriptedModel>) -> Talk {
         talk_with(model.clone(), Terms::default())
@@ -410,6 +419,43 @@ mod tests {
             let model = ScriptedModel::new(replies);
             let (_, said) = ask(&mut talk(&model), "a", 0).await;
             assert_eq!((said.map(|said| said.trim().to_owned()), model.turns()), (answer, 2));
+        }
+    }
+
+    /// What tasks get, each with a model of its own, from a server that nobody has heard before.
+    async fn in_tasks(tasks: usize, answer: fn() -> Answer) -> Vec<Result<String, String>> {
+        let server = StubServer::start((0..tasks * 2).map(|_| answer()));
+        let mut got = vec![];
+        for _ in 0..tasks {
+            let model = made_anew("vllm:m", server.url("/v1"), &[]);
+            let (_, answer) = ask(&mut talk_with(model, on_a_server(true)), "go", 0).await;
+            got.push(answer.map_err(|why| why.to_string()));
+        }
+        got
+    }
+
+    fn says(text: &str, end: Option<&str>) -> Value {
+        json!({"choices": [{"delta": {"content": text}, "finish_reason": end}]})
+    }
+
+    /// Nobody can tell its first reply from one that broke off, and each task would begin with a first one.
+    #[tokio::test]
+    async fn a_server_that_never_says_that_it_is_through_is_known_from_the_second_task_on() {
+        let got = in_tasks(3, || unended(&[says("press tab\n", None)])).await;
+        assert!(
+            got[0].as_ref().is_err_and(|why| why.contains("ended too early")),
+            "{got:?}"
+        );
+        assert_eq!(got[1..], [Ok("press tab\n".to_owned()), Ok("press tab\n".to_owned())]);
+    }
+
+    /// All of a first reply may be a thought, so nothing of one that is cut is handed on.
+    #[tokio::test]
+    async fn of_a_first_reply_that_is_cut_they_hear_that_it_was_too_long() {
+        let begun = || events(&[says("press tab\npress space\ntype \"The", Some("length"))]);
+        let thinks = || events(&[says("<think>I would press", Some("length"))]);
+        for answer in [begun, thinks] {
+            assert_eq!(in_tasks(2, answer).await, vec![Err(TOO_LONG.to_owned()); 2]);
         }
     }
 }
