@@ -7,6 +7,7 @@ use std::{io, mem};
 use dardo::{Person, Settings, ask_for_its_key, ask_who_thinks};
 use dardo_kernel::config::Env;
 
+use crate::consent::was_given;
 use crate::runner::without_keys;
 use crate::terminal::Terminal;
 
@@ -15,6 +16,15 @@ pub fn is_known(settings: &Settings, env: &Env, terminal: &mut dyn Terminal) -> 
     if !settings.name_nobody(env).map_err(|why| why.to_string())? {
         return ask_for_its_key(settings, env, &mut AtTerminal(terminal));
     }
+    // Whoever used it before anybody asked this goes on with the one that they agreed to, and reads who it is.
+    if was_given(env) {
+        return Ok(true);
+    }
+    ask(settings, env, terminal)
+}
+
+/// `false`: they left.
+pub fn ask(settings: &Settings, env: &Env, terminal: &mut dyn Terminal) -> Result<bool, String> {
     let is_known = ask_who_thinks(settings, env, &mut AtTerminal(terminal))?;
     if is_known {
         terminal.tell("To choose again, type dardo use here.");
@@ -105,8 +115,23 @@ mod tests {
             }
         }
 
+        /// The same, whose user has agreed to somebody. 0.5.7 wrote that down, and asked nobody
+        /// who should think: it took the first that works.
+        fn before_an_update(agreed: &str) -> Computer {
+            let computer = Computer::new();
+            let folder = computer.home.path().join(".dardo");
+            fs::create_dir(&folder).unwrap();
+            fs::write(folder.join("client-consent.json"), agreed).unwrap();
+            computer
+        }
+
         /// The program with these words, on a screen that is none.
         fn starts(&self, given: &[&str], user: &mut Script) -> Result<(), String> {
+            self.runs(&[], &[&["--fake"], given].concat(), user)
+        }
+
+        /// The same with these variables, and on the screen that is there.
+        fn runs(&self, more: &[(&str, &str)], given: &[&str], user: &mut Script) -> Result<(), String> {
             let script = self.home.path().join("script");
             fs::write(&script, "done \"The one before\"").unwrap();
             let vars = [
@@ -114,8 +139,8 @@ mod tests {
                 ("DARDO_CODEX_BIN", "/nowhere"),
                 ("DARDO_FAKE_SCRIPT_FILE", script.to_str().unwrap()),
             ];
-            let env = env(self.home.path(), &vars).with_vault(self.vault.clone());
-            let given = [&["--fake", "--decider", "local"], given].concat();
+            let env = env(self.home.path(), &[&vars, more].concat()).with_vault(self.vault.clone());
+            let given = [&["--decider", "local"], given].concat();
             let args = Args::read(&given.iter().map(ToString::to_string).collect::<Vec<_>>())?;
             run(&SYSTEM, args, &env, user)
         }
@@ -197,6 +222,82 @@ mod tests {
             let asked = [&user.asked[..], &user.unseen].concat();
             assert!(asked.iter().all(|asks| asks == "\nWhat should Dardo do?"), "{asked:?}");
         }
+    }
+
+    #[test]
+    fn an_update_asks_nobody_what_they_have_answered() {
+        let sees = r#"{"models": [{"name": "qwen3-vl:4b", "capabilities": ["completion", "vision"]}]}"#;
+        let ollama = StubServer::start([Answer::ok(sees)]);
+        let on_ollama = ollama.url("/v1");
+        let hands = r#""your mouse and keyboard"]}"#;
+        for (variable, value, agreed_to, thinks) in [
+            ("OPENAI_API_KEY", "k", "OpenAI", "openai:gpt-6-luna"),
+            ("ANTHROPIC_API_KEY", "k", "Anthropic", "anthropic:claude-haiku-5-5"),
+            ("GEMINI_API_KEY", "k", "Google", "gemini:gemini-helium"),
+            ("DEEPSEEK_API_KEY", "k", "DeepSeek", "deepseek:deepseek-flash"),
+            (
+                "OPENROUTER_API_KEY",
+                "k",
+                "OpenRouter (Anthropic model)",
+                "openrouter:anthropic/claude-haiku-5.5",
+            ),
+            // Nobody else hears of that.
+            ("DARDO_OLLAMA_BASE_URL", &on_ollama, "", "ollama:qwen3-vl:4b"),
+        ] {
+            let whom = if agreed_to.is_empty() {
+                String::new()
+            } else {
+                format!("{agreed_to:?},")
+            };
+            let computer = Computer::before_an_update(&format!(r#"{{"accepted":[{whom}{hands}"#));
+            let mut user = Script::new(["try it"]);
+            let came_to = computer.runs(&[(variable, value)], &[], &mut user).unwrap_err();
+            assert_eq!(came_to, "nobody asked for a real screen", "{thinks}: {:?}", user.asked);
+            assert!(
+                user.asked.is_empty() && user.unseen.is_empty(),
+                "{thinks}: {:?}",
+                user.asked
+            );
+            let note = format!("note: you named no model, so this uses {thinks}, which works here");
+            assert!(user.told[0].starts_with(&note), "{:?}", user.told);
+            assert_eq!(computer.settings(), None);
+        }
+    }
+
+    /// Something works on their computer, and nobody has told them who gets their screen.
+    #[test]
+    fn whoever_never_agreed_is_asked_who_should_think() {
+        for agreed in [None, Some("{}"), Some("no longer what it was")] {
+            let computer = agreed.map_or_else(Computer::new, Computer::before_an_update);
+            let mut user = Script::new(["exit"]);
+            assert_eq!(computer.runs(&[("OPENAI_API_KEY", "k")], &[], &mut user), Ok(()));
+            assert!(
+                user.asked[0].ends_with("such as ollama or openrouter:"),
+                "{:?}",
+                user.asked
+            );
+        }
+    }
+
+    /// Such as a plan that has ended.
+    #[test]
+    fn whoever_agreed_to_somebody_who_is_gone_is_asked_as_at_the_first_start() {
+        let done = Answer::words("done \"All set\"");
+        let server = StubServer::start([Answer::models(&["sees-4b"]), Answer::words("yellow"), done]);
+        let computer = Computer::before_an_update(r#"{"accepted":["Anthropic","your mouse and keyboard"]}"#);
+        let mut user = Script::new(["openai-compatible", &server.url("/v1"), "", "", "try it"]);
+        assert_eq!(computer.starts(&[], &mut user), Ok(()));
+        let lines = [
+            "From now on openai-compatible:sees-4b thinks for Dardo.",
+            "To choose again, type dardo use here.",
+            "All set",
+        ];
+        assert!(reads(&user, &lines), "{:#?}", user.told);
+        assert!(
+            user.told[0].starts_with("note: nothing here can think for Dardo yet. "),
+            "{:?}",
+            user.told[0]
+        );
     }
 
     #[test]

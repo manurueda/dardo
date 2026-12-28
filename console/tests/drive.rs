@@ -90,6 +90,22 @@ fn with_one_app(asked: &str, line: &str) -> Vec<PlannedEvent> {
     })
 }
 
+/// 0.5.7 asked nobody who should think: it took the first that works, and wrote down to whom they agreed.
+#[test]
+fn after_an_update_whoever_has_claude_is_asked_for_a_task_and_for_nothing_else() {
+    let home = Home::new(
+        env!("CARGO_BIN_EXE_dardo-console-fixture-claude"),
+        &["DONE That is all."],
+    );
+    let agreed = r#"{"accepted":["Anthropic","your mouse and keyboard"]}"#;
+    let mut user = Script::new(["try it", "exit"]);
+    assert_eq!(home.starts_again(&SYSTEM, agreed, &mut user), Ok(()));
+    assert_eq!(user.asked, ["\nWhat should Dardo do?"; 2]);
+    let note = "note: you named no model, so this uses claude-code:";
+    assert!(user.told[0].starts_with(note), "{:?}", user.told);
+    assert!(user.told.iter().any(|told| told == "That is all."), "{:?}", user.told);
+}
+
 /// From the words to the click. It goes where a model would click, and no model has
 /// a part in it.
 #[test]

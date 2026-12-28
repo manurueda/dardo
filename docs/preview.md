@@ -28,8 +28,9 @@ press Enter, and it does not. A payment waits until you type `yes, pay`.
 
 ## A model of your own
 
-Dardo asks who should think as it starts for the first time, and from then on that one does. To take
-another one, type `dardo use` where it asks what it should do, and it asks you again.
+Dardo asks who should think as it starts for the first time, and from then on that one does. If you used
+an earlier version, it goes on with the one that you agreed to there. To take another one, type `dardo use`
+where it asks what it should do, and it asks you again.
 
 The list has the plans that Dardo can use, the services that it has a key for, the servers that run on your
 computer, and at the end a server of your own. Any other service takes its name, such as `openrouter`, and

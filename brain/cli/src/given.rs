@@ -145,11 +145,12 @@ impl Settings {
     }
 
     /// The same for a program that says who gets to see the screen, and asks
-    /// before anybody does: there the first model that works will do.
-    pub fn settle_on_what_works(self, env: Env) -> Result<Config, ConfigError> {
+    /// before anybody does: there the first model that works will do. `false`: none does,
+    /// and they named none.
+    pub fn settle_on_what_works(self, env: Env) -> Result<(Config, bool), ConfigError> {
         let mut config = self.load(env)?;
-        look_for_a_model(&mut config).map_err(|why| ConfigError::new(why.to_string()))?;
-        Ok(settled(config))
+        let is_there = look_for_a_model(&mut config).map_err(|why| ConfigError::new(why.to_string()))?;
+        Ok((settled(config), is_there))
     }
 }
 
@@ -164,7 +165,7 @@ fn settled(mut config: Config) -> Config {
 
 /// Before anything runs. Where none works the user
 /// reads what to do now, and not once they have agreed and asked for something.
-fn look_for_a_model(config: &mut Config) -> io::Result<()> {
+fn look_for_a_model(config: &mut Config) -> io::Result<bool> {
     let asked = config.clone();
     let mut fix = None;
     let plans = async {
@@ -179,7 +180,7 @@ fn look_for_a_model(config: &mut Config) -> io::Result<()> {
             .notes
             .push(format!("nothing here can think for Dardo yet. {fix}"));
     }
-    Ok(())
+    Ok(is_there)
 }
 
 /// No company checks a line or hears the user because of a key alone.
@@ -274,7 +275,7 @@ mod tests {
     fn where_the_user_is_asked_the_first_model_that_works_will_do() {
         let first = |line| {
             let (settings, env) = typed(line, &[("OPENAI_API_KEY", "k"), ("DARDO_LIVE_PROVIDER", "off")]);
-            settings.settle_on_what_works(env).unwrap()
+            settings.settle_on_what_works(env).unwrap().0
         };
         let config = first("--decider local");
         assert_eq!(config.provider, "openai:gpt-6-luna");
@@ -286,19 +287,20 @@ mod tests {
     #[test]
     fn where_no_model_works_they_read_what_to_do_first() {
         let nothing = [("DARDO_OLLAMA_BASE_URL", "nowhere"), ("DARDO_LIVE_PROVIDER", "off")];
-        let notes = |line| {
+        let settles = |line| {
             let (settings, env) = typed(line, &nothing);
-            settings.settle_on_what_works(env).unwrap().notes
+            let (config, is_there) = settings.settle_on_what_works(env).unwrap();
+            (config.notes, is_there)
         };
-        let told = notes("--decider local");
-        assert_eq!(told.len(), 1, "{told:?}");
+        let (told, is_there) = settles("--decider local");
+        assert_eq!((told.len(), is_there), (1, false), "{told:?}");
         assert!(
             told[0].starts_with("nothing here can think for Dardo yet. "),
             "{told:?}"
         );
         assert!(told[0].contains("claude.com/claude-code"), "{told:?}");
         // Whoever names one knows what they want.
-        assert!(notes("--provider anthropic:m --decider local").is_empty());
+        assert_eq!(settles("--provider anthropic:m --decider local"), (vec![], true));
     }
 
     #[test]

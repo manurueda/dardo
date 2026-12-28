@@ -113,13 +113,16 @@ fn work(system: &System, mut args: Args, env: &Env, terminal: &mut dyn Terminal)
         }
         terminal.tell(why);
     }
-    // Whoever gave a task waits for that, and a script for nobody.
-    let can_ask = args.text.is_none() && terminal.is_there();
-    if can_ask && !who::is_known(&args.settings, env, terminal)? {
+    if can_be_asked(&args, terminal) && !who::is_known(&args.settings, env, terminal)? {
         return Ok(());
     }
     while session(system, &mut args, env, terminal)? {}
     Ok(())
+}
+
+/// Whoever gave a task waits for that, and a script for nobody.
+fn can_be_asked(args: &Args, terminal: &dyn Terminal) -> bool {
+    args.text.is_none() && terminal.is_there()
 }
 
 /// From their yes to the last thing that they ask for. Whether another one follows, with
@@ -127,11 +130,14 @@ fn work(system: &System, mut args: Args, env: &Env, terminal: &mut dyn Terminal)
 fn session(system: &System, args: &mut Args, env: &Env, terminal: &mut dyn Terminal) -> Result<bool, String> {
     // Nobody listens or talks here.
     let settings = args.settings.clone().with("stt", "off").with("live_provider", "off");
-    let config = settings
-        .settle_on_what_works(env.clone())
-        .map_err(|why| why.to_string())?;
+    let settled = settings.settle_on_what_works(env.clone());
+    let (config, is_there) = settled.map_err(|why| why.to_string())?;
     for note in &config.notes {
-        terminal.tell(&format!("note: {note}"));
+        terminal.tell(&as_started(&format!("note: {note}")));
+    }
+    // Whoever they once agreed to may be gone, such as a plan that has ended.
+    if !is_there && can_be_asked(args, terminal) {
+        return who::ask(&args.settings, env, terminal);
     }
     if args.fake {
         terminal.tell("This is a screen that is none: nothing here is seen or touched.");

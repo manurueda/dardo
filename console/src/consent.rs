@@ -73,6 +73,11 @@ impl Sharing {
     }
 }
 
+/// Whether they have ever agreed here, and be it to a model on this computer.
+pub fn was_given(env: &Env) -> bool {
+    read(&file(env)).is_some()
+}
+
 fn file(env: &Env) -> PathBuf {
     env.home().join(".dardo").join("client-consent.json")
 }

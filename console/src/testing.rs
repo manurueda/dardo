@@ -254,6 +254,14 @@ impl Home {
         self.start(system, Mode::Drive, &["--text", words], user)
     }
 
+    /// With nothing behind its name, by somebody who agreed to these before.
+    pub fn starts_again(&self, system: &System, agreed: &str, user: &mut Script) -> Result<(), String> {
+        let before = self.path().join(".dardo");
+        fs::create_dir_all(&before).expect("a folder in it");
+        fs::write(before.join("client-consent.json"), agreed).expect("a file in it");
+        self.begin(system, Mode::Drive, &[], user)
+    }
+
     /// Whoever thinks for them from now on. Nobody asks them for that when it starts.
     fn chooses(&self, provider: &str) {
         let settings = self.path().join(".config/dardo");
@@ -297,11 +305,15 @@ impl Home {
     }
 
     fn start(&self, system: &System, mode: Mode, given: &[&str], user: &mut Script) -> Result<(), String> {
+        self.begin(system, mode, &[&["--yes"], given].concat(), user)
+    }
+
+    fn begin(&self, system: &System, mode: Mode, given: &[&str], user: &mut Script) -> Result<(), String> {
         let mut vars = vec![("ANTHROPIC_API_KEY", KEY)];
         let windows = std::env::var("SystemRoot").ok();
         vars.extend(windows.as_deref().map(|folder| ("SystemRoot", folder)));
         let env = env(self.folder.path(), &vars);
-        let always = ["--yes", "--decider", "local"];
+        let always = ["--decider", "local"];
         let given: Vec<String> = always.iter().chain(given).map(|arg| arg.to_string()).collect();
         let mut args = Args::read(&given).expect("what the program takes");
         args.mode = mode;
