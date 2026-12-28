@@ -1018,13 +1018,15 @@ pub fn names_what_not(words: &str) -> bool {
 }
 
 /// There is a "no" in it or a "wait", whatever it is about: "don't send it yet", "no, to Grace". Or they may have
-/// changed their mind without one: "keep it", "I'll send it myself".
+/// changed their mind without one: "keep it", "I'll send it myself". What somebody else is to be told has none.
 pub fn has_a_no(words: &str) -> bool {
     static MAY: LazyLock<Regex> = LazyLock::new(|| word(&[tables::MAY_TAKE_BACK]));
-    let words = plain(words);
+    // "¿Ha llegado o no?" "Si no, …"
+    static OR_NOT: LazyLock<Regex> = LazyLock::new(|| pattern(r"\b(?:o|si) no$"));
+    let words = dictated::without_a_message(&plain(words));
     let mut clauses = CLAUSE.split(&words).map(str::trim).filter(|clause| !clause.is_empty());
     // "A Ana no."
-    let is_no = |clause: &str| says_no(clause) || clause.ends_with(" no");
+    let is_no = |clause: &str| !OR_NOT.is_match(clause) && (says_no(clause) || clause.ends_with(" no"));
     clauses.any(is_no) || MAY.is_match(&words) || !AskedFor::in_words(&words).wants.all_refused().is_empty()
 }
 
@@ -1780,6 +1782,48 @@ mod tests {
             "",
         ] {
             assert!(!has_a_no(words), "{words}");
+        }
+    }
+
+    /// What they dictate for somebody else is not said to Dardo, and neither is the "no" of "or not?".
+    #[test]
+    fn a_no_in_a_message_or_behind_an_or_is_none() {
+        for words in [
+            "¿Ha llegado ya el correo o no?",
+            "Mira si ha llegado el correo, ¿o no?",
+            "Pregúntale a Ana si viene o no.",
+            "Si no, ábrelo tú.",
+            "Dile a Ana que no.",
+            "Y dile que hoy no puedo.",
+            "Dile a Ana que hoy no, que mejor mañana.",
+            "Dile a Ana que al final voy yo mismo.",
+            "Escríbele a Theo que no mande nada todavía.",
+            "Pregúntale si en realidad lo prefiere antes.",
+            "Tell Ana that I'd rather go tomorrow.",
+            "Tell Ana I'd rather go tomorrow.",
+            "And tell her not to leave the door open.",
+            "Ask Theo whether he can do it himself after all.",
+        ] {
+            assert!(!has_a_no(words), "{words}");
+        }
+        // Behind the message they talk to Dardo again.
+        for words in [
+            "Dile a Ana que llego tarde. No, espera.",
+            "Dile a Ana que llego tarde, no, déjalo.",
+            "Dile a Ana que llego tarde, no lo mandes.",
+            "Dile a Ana que llego tarde no lo mandes.",
+            "Dile a Ana que llego tarde, pero no lo mandes todavía.",
+            "Dile a Ana que no, que no lo mandes.",
+            "Dile a Ana que voy. Mejor no.",
+            "Dile a Ana que voy, en realidad mándaselo a Marta.",
+            "En realidad dile que voy.",
+            "Tell Ana that I am late. No, wait.",
+            "Tell Ana I am late, don't send it.",
+            "Tell Ana I am late don't send it.",
+            "Tell Ana that I am late, actually send it to Grace.",
+            "Tell Ana that I am late, I'll send it myself.",
+        ] {
+            assert!(has_a_no(words), "{words}");
         }
     }
 
