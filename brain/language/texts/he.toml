@@ -1968,7 +1968,7 @@ better.commands_wait = "אחרי ״don’t delete anything״, גם פקודות 
 
 [news."0.5.8"]
 # en: The menu shows which Claude account pays
-new.whose_account.does = "החלונית מראה באיזה חשבון Claude משתמש Dardo"
+new.whose_account.does = "התפריט מראה באיזה חשבון Claude משתמש Dardo"
 # en: Dardo no longer signs you out of Claude Code
 better.signs_nobody_out = "שימוש ב-Dardo כבר לא מנתק אותך מהחשבון ב-Claude Code"
 # en: A noise is no longer taken for your “yes”

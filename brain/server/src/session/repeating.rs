@@ -28,7 +28,7 @@ use tokio::sync::watch::Receiver;
 use tokio::time::{sleep, timeout};
 
 pub use self::one_yes::{Answer, OneYes, TAKES_ITS_TIME};
-use self::one_yes::{SURE, is_a_terminal, is_in, is_sure_of};
+use self::one_yes::{SURE, SURE_AGAIN, is_a_terminal, is_in, is_sure_of};
 use self::question::{one_more, question};
 use self::said::is_said;
 use super::agreed;
@@ -796,7 +796,9 @@ impl Turns<'_> {
             _ if !is_so || !is_wanted => {}
             (Some(then), is) if acts => {
                 // With what they changed in it while somebody looked: another message has no yes.
-                let one = over.as_ref().map_or(one, |(one, _)| one);
+                let Some(one) = &self.repeats.read(|all| all.get(&one.id).cloned()) else {
+                    return;
+                };
                 let came = match self.goes_on(one).await {
                     true => self.does(then, one).await,
                     false => Turned::Nothing,
@@ -808,6 +810,9 @@ impl Turns<'_> {
             }
             (_, Some(is)) => self.tells(one, is, false),
             (_, None) => {}
+        }
+        if is_so {
+            self.repeats.change(|all| all.is_through(&one.id));
         }
     }
 
@@ -935,6 +940,11 @@ impl Turns<'_> {
                 self.looks(one).await
             }
             Some(Ending::Done) => Turned::Done,
+            // They asked for something else in the middle of it. They count on this one and see nothing of it, so they hear.
+            Some(Ending::MadeRoom) if one.message().is_some() || one.wish.then.is_some() => {
+                self.explains(one, &format!("{}: {job}", place.texts().spoken.marked_not_done));
+                Turned::Stopped
+            }
             Some(Ending::Stopped | Ending::MadeRoom) => Turned::Stopped,
             // A no of theirs is for this time, whatever the model makes of it.
             _ if place.client.noes() != noes => Turned::Stopped,
@@ -954,7 +964,12 @@ impl Turns<'_> {
         let Some(picture) = shown(self.place, app).await else {
             return Turned::Nothing;
         };
-        let before = self.seen.borrow().get(&one.id).filter(|seen| seen.is == *is).cloned();
+        let before = self
+            .seen
+            .borrow()
+            .get(&one.id)
+            .filter(|seen| says_the_same(&seen.is, is))
+            .cloned();
         if let Some(before) = &before
             && changed(&before.picture, &picture).await == Some(0)
         {
@@ -1039,8 +1054,9 @@ impl Turns<'_> {
             Some(NOTHING_TO_SEE) => Look::Elsewhere,
             _ => return Err(Turned::Nothing),
         };
+        let sure = if before.is_some() { SURE_AGAIN } else { SURE };
         // A small model is certain of what is not so, too.
-        let is_sure = answer.is_surely(SHOWN, SURE) && knows_a_chat(looker.judge.name());
+        let is_sure = answer.is_surely(SHOWN, sure) && knows_a_chat(looker.judge.name());
         Ok((look, is_sure))
     }
 }

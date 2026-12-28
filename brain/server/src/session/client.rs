@@ -45,6 +45,9 @@ const ANSWERS_LATER: Duration = Duration::from_secs(60);
 pub const LISTS_WITHIN: Duration = Duration::from_secs(2);
 /// Of one element only. A line waits for it.
 pub const TELLS_WITHIN: Duration = Duration::from_millis(300);
+/// Of what a click would press. Nobody is asked about a "Delete" whose name came too late, so an app that is busy, or that
+/// reads a list first, gets longer.
+const NAMES_WITHIN: Duration = Duration::from_millis(1500);
 /// The app gives up after 5 s.
 const LOOKS_WITHIN: Duration = Duration::from_secs(7);
 /// It only measures its letters, but may be at something else.
@@ -203,6 +206,12 @@ impl Client {
             sent: Sent::default(),
             found: Waiting::default(),
         }
+    }
+
+    /// What it did last is in an app behind their windows, and the next keys go to the one in front of them: "send it"
+    /// needs a model, which goes there first.
+    pub fn leaves_it_behind(&self) {
+        self.last.replace_with(|last| last.take().filter(|last| !last.waits()));
     }
 
     /// The agent did or showed something, which the next words can be about.
@@ -632,7 +641,7 @@ impl Client {
             at: Some(at),
             ..AxQuery::default()
         };
-        self.list(query, TELLS_WITHIN).await?.pop()
+        self.list(query, NAMES_WITHIN).await?.pop()
     }
 
     /// What is in the closed menus there, also what is dim, of an app that can

@@ -665,12 +665,18 @@ async fn the_app_in_front_is_one_that_they_come_back_to() {
 /// The app forgets where a line went once they say something new, and types into what they have in front.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn it_knows_where_the_next_keys_go_when_nothing_comes_to_the_front() {
-    let safari = || Works::Behind(Some("Safari".into()));
-    for (terms, begins, goes_on) in [
-        (json!({"mode": "drive"}), Works::InFront, Works::InFront),
-        (json!({"mode": "background"}), safari(), Works::Behind(None)),
+    let safari = |times| Works::Behind(Some("Safari".into()), times);
+    for (terms, begins, goes_on, then) in [
+        (json!({"mode": "drive"}), Works::InFront, Works::InFront, Works::InFront),
+        (
+            json!({"mode": "background"}),
+            safari(0),
+            Works::Behind(None, 0),
+            safari(1),
+        ),
         (
             json!({"mode": "background", "target_app": "Notes"}),
+            Works::InFront,
             Works::InFront,
             Works::InFront,
         ),
@@ -685,7 +691,7 @@ async fn it_knows_where_the_next_keys_go_when_nothing_comes_to_the_front() {
         assert!(desk.take_turn().unwrap().act("press tab").await.unwrap().ran());
         assert_eq!(desk.works(), goes_on);
         desk.begins();
-        assert_eq!(desk.works(), begins);
+        assert_eq!(desk.works(), then, "it is told once more");
     }
 }
 
@@ -950,6 +956,24 @@ async fn a_click_nobody_can_name_is_judged_by_what_they_said() {
         let turn = desk.take_turn().unwrap();
         assert!(turn.act("click 10 10").await.unwrap().ran(), "{says}");
         assert_eq!(world.app.values("confirm.request", "summary").len(), asked, "{says}");
+    }
+}
+
+/// An app that is busy, or reads a list first, says late what a click would press.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_click_waits_for_the_name_of_what_it_presses() {
+    for ms in [0, 200, 400, 1400] {
+        let (world, live) = world(json!({"mode": "drive", "capabilities": ["ax.at"]}), judged_by_words());
+        world.app.there.replace(Some(named("AXButton", "Delete")));
+        world.app.tells_in.set(Duration::from_millis(ms));
+        world.app.says_yes.set(true);
+        let desk = desk(&world, &live).await;
+        desk.tell(heard("look for the mail from Ana", false));
+        assert!(
+            desk.take_turn().unwrap().act("click 10 10").await.unwrap().ran(),
+            "{ms}"
+        );
+        assert_eq!(world.app.heard("confirm.request").len(), 1, "{ms}");
     }
 }
 

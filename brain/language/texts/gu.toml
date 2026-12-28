@@ -1912,7 +1912,7 @@ better.commands_wait = "“don’t delete anything” કહો, તો ડિ�
 
 [news."0.5.8"]
 # en: The menu shows which Claude account pays
-new.whose_account.does = "Dardo કયું Claude એકાઉન્ટ વાપરે છે તે પૅનલ બતાવે છે"
+new.whose_account.does = "Dardo કયું Claude એકાઉન્ટ વાપરે છે તે મેનૂ બતાવે છે"
 # en: Dardo no longer signs you out of Claude Code
 better.signs_nobody_out = "Dardo હવે તમને Claude Code માંથી સાઇન આઉટ કરતું નથી"
 # en: A noise is no longer taken for your “yes”

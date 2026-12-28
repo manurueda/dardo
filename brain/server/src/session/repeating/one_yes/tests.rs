@@ -2046,3 +2046,148 @@ async fn whoever_looks_gets_no_picture_from_before_the_words() {
     let typed = drawn.iter().find(|(line, _)| line.starts_with("type")).unwrap().1;
     assert!(seen.seq >= u64::from(typed), "{} {drawn:?}", seen.seq);
 }
+
+/// "Once the tickets are there, tell Marta."
+const ONCE: &str = "every 60 look \"See whether the tickets are there\" until \"The tickets are there\" then \"Tell Marta \
+                    that they are there\" to \"Marta\" by \"Chat\" saying \"How is it going?\"";
+const DAILY: &str =
+    "every 86400 do \"Send Marta the word of the day\" to \"Marta\" by \"Chat\" saying \"How is it going?\"";
+
+async fn has_run(world: &World, begins: &str) {
+    let runs = async {
+        while !world.app.lines().iter().any(|line| line.starts_with(begins)) {
+            sleep(Duration::from_millis(1)).await;
+        }
+    };
+    assert!(timeout(Duration::from_secs(60), runs).await.is_ok(), "{begins}");
+}
+
+/// They ask for something else in the middle of it. That comes first, and nothing else would tell them that this message did
+/// not go: one that waits for one time is over with it, and the next of a day comes tomorrow.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_makes_room_in_the_middle_of_it_is_said_not_to_be_done() {
+    for (wish, job, goes_on) in [
+        (EACH, "Answer Marta", 1),
+        (ONCE, "Tell Marta that they are there", 0),
+        (DAILY, "Send Marta the word of the day", 1),
+    ] {
+        for (line, is_out) in [("type", false), ("press return", true)] {
+            let world = chat(WRITES).await;
+            world.app.takes.set(Duration::from_secs(1));
+            sees(&world, SHOWN, SHOWN);
+            news(&world, NOT_SHOWN);
+            begins(&world, wish, true).await.unwrap();
+            has_run(&world, line).await;
+            world
+                .say("input.text.append", json!({"text": "Open the weather app"}))
+                .await;
+            minutes(&world, 5).await;
+            assert!(world.app.lines().contains(&"open \"weather\"".to_owned()));
+            let hears: Vec<String> = (!is_out).then(|| format!("Not done: {job}")).into_iter().collect();
+            assert_eq!((sent(&world), found(&world)), (usize::from(is_out), hears), "{wish}");
+            assert_eq!((questions(&world).len(), kinds(&world).len()), (1, goes_on), "{wish}");
+        }
+    }
+}
+
+/// The disk is full: what went out could not be written down, and after a restart it would go out once more.
+#[cfg(unix)]
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_cannot_be_written_down_is_asked_about() {
+    use std::fs::{Permissions, set_permissions};
+    use std::os::unix::fs::PermissionsExt;
+    for wish in [EACH, ASKS] {
+        let world = chat(WRITES).await;
+        sees(&world, SHOWN, NOT_SHOWN);
+        news(&world, NOT_SHOWN);
+        begins(&world, wish, true).await.unwrap();
+        pass(20).await;
+        let before = sent(&world);
+        let may = |mode| set_permissions(world.services.data.path(), Permissions::from_mode(mode)).unwrap();
+        may(0o500);
+        if wish == EACH {
+            sees(&world, SHOWN, SHOWN);
+        }
+        minutes(&world, 11).await;
+        assert_eq!((sent(&world), questions(&world).len()), (before, 2), "{wish}");
+        may(0o700);
+    }
+}
+
+/// Dardo ends in the middle of the one time that they waited for. They hear of it once it is opened, and no message goes.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_waits_for_one_time_is_not_lost_when_dardo_ends_in_the_middle_of_it() {
+    for line in ["type", "press return"] {
+        for (sees_then, hears) in [(SHOWN, vec!["The tickets are there"]), (NOT_SHOWN, vec![])] {
+            let world = chat(WRITES).await;
+            world.app.takes.set(Duration::from_secs(1));
+            sees(&world, SHOWN, SHOWN);
+            begins(&world, ONCE, true).await.unwrap();
+            has_run(&world, line).await;
+            let kept = |all: &Repeats| all.all().iter().map(|one| serde_json::to_value(one).unwrap()).collect();
+            let kept: Vec<Value> = world.services.repeats.read(kept);
+            let world = opened_with(&kept, sees_then).await;
+            minutes(&world, 5).await;
+            assert_eq!(
+                (sent(&world), found(&world)),
+                (0, hears.iter().map(ToString::to_string).collect())
+            );
+            assert_eq!(kinds(&world).len(), 1 - hears.len());
+        }
+    }
+}
+
+/// The same line once more, by a model that writes a letter another way.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_same_in_other_letters_has_had_its_message() {
+    let world = chat(WRITES).await;
+    sees(&world, SHOWN, SHOWN);
+    news(&world, NOT_SHOWN);
+    begins(&world, EACH, true).await.unwrap();
+    minutes(&world, 3).await;
+    assert_eq!(came_of_it(&world), (0, 1, 1));
+    let again = EACH.replace("until \"Marta has written\"", "until \"marta has written.\"");
+    says(&world, EACH, &again, None).await.unwrap();
+    minutes(&world, 5).await;
+    assert_eq!((sent(&world), questions(&world).len()), (1, 1));
+}
+
+/// They look at another chat and come back: an old message of hers can be taken for a new one.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_may_have_had_its_answer_is_asked_about() {
+    for (sure, sends) in [(0.7, 0), (0.85, 0), (0.95, 1)] {
+        let world = chat(WRITES).await;
+        sees(&world, SHOWN, SHOWN);
+        news(&world, NOT_SHOWN);
+        begins(&world, EACH, true).await.unwrap();
+        minutes(&world, 3).await;
+        assert_eq!(came_of_it(&world), (0, 1, 1));
+        let decider = &world.services.decider;
+        decider.probability.set(sure);
+        news(&world, SHOWN);
+        let clicks = |world: &World| {
+            world
+                .app
+                .lines()
+                .iter()
+                .filter(|line| line.starts_with("click"))
+                .count()
+        };
+        (0..60).for_each(|_| world.app.show_screen());
+        let begins = async {
+            while clicks(&world) < 2 {
+                sleep(Duration::from_millis(10)).await;
+            }
+        };
+        assert!(timeout(Duration::from_secs(90), begins).await.is_ok());
+        // Who gets it is seen for certain.
+        decider.probability.set(1.0);
+        news(&world, NOT_SHOWN);
+        pass(40).await;
+        assert_eq!(
+            (sent(&world), questions(&world).len()),
+            (1 + sends, 2 - sends),
+            "{sure}"
+        );
+    }
+}
