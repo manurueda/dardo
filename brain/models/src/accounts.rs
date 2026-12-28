@@ -85,7 +85,9 @@ async fn status(program: Option<&Program>, args: &[&str], read: fn(&str) -> Sign
     let Some(program) = program else {
         return SignIn::NotInstalled;
     };
-    match program.run(args, LIMIT).await {
+    // Claude Code may renew their login first. Stopped in the middle of that, it would sign
+    // them out.
+    match program.run_to_its_end(args, LIMIT).await {
         Ok(output) if output.status.success() => read(&text_of(&output)),
         Ok(_) => SignIn::No,
         Err(_) => SignIn::NoAnswer,
@@ -165,7 +167,8 @@ fn plan(name: &str, program: Result<Program, String>, state: SignIn, sign_in: &s
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
-    use crate::testing::{env, script};
+    use crate::testing::{env, script, stand_still, until};
+    use futures_util::FutureExt;
     use tempfile::TempDir;
 
     /// A home with these programs in it, chosen so that a real one is never
@@ -293,6 +296,25 @@ mod tests {
         ];
         assert_eq!(report.programs[..2], lines);
         assert!(start.elapsed() < LIMIT * 2);
+    }
+
+    /// Claude Code may renew their login while it looks. Killed before it has written the
+    /// new one down, it signed them out.
+    #[tokio::test(start_paused = true)]
+    async fn whoever_looks_comes_to_its_end() {
+        let renews = "until [ -e renewed ]; do sleep 0.01; done; echo > saved";
+        for waits_for_it in [true, false] {
+            let (home, config) = home(&[("claude", renews)]);
+            let looks = check(&config);
+            if waits_for_it {
+                assert_eq!(looks.await.claude.sign_in, SignIn::NoAnswer);
+            } else {
+                assert!(looks.now_or_never().is_none());
+            }
+            let _clock = stand_still();
+            std::fs::write(home.path().join("renewed"), "").unwrap();
+            until("it is saved", || home.path().join("saved").exists()).await;
+        }
     }
 
     #[test]
