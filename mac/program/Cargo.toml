@@ -41,6 +41,7 @@ dardo-protocol.workspace = true
 dardo-stage = { workspace = true, features = ["testing"] }
 dardo-system = { workspace = true, features = ["testing"] }
 dardo-update = { workspace = true, features = ["testing"] }
+objc2-core-graphics.workspace = true
 serde_json.workspace = true
 tempfile.workspace = true
 tokio = { workspace = true, features = ["macros", "test-util"] }
