@@ -315,16 +315,14 @@ async fn what_is_on_the_screen_without_a_window_goes_on_there() {
     let (mut world, _) = World::with_a_chat(|_| {}).await;
     const CLOCK: i32 = 40;
     world.desk.open_app(CLOCK, "Clock", "org.example.clock");
-    world.desk.open_window(9, CLOCK, Rect::new(0.0, 0.0, 30.0, 20.0));
+    world.desk.float_window(9, CLOCK, Rect::new(0.0, 0.0, 60.0, 60.0));
+    world.desk.bring_forward(EDITOR);
     for id in ["c_1", "c_2"] {
         world.line(id, "click 5 5");
-        let result = world.result().await;
-        assert!(result.ok, "{result:?}");
+        assert_eq!(world.hears().await, ["in Clock", "ok"], "{id}");
     }
     let sent = world.sent.sent();
     assert!(sent.iter().all(|(_, to)| *to == To::Process(CLOCK)), "{sent:?}");
-    let state = world.state(|state| state.works_in.is_some()).await;
-    assert_eq!(state.works_in.unwrap().unseen, None);
 }
 
 /// macOS takes its time now and then, and so does an app until it has said where its password fields are.

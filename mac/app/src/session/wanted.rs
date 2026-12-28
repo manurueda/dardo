@@ -6,6 +6,7 @@ use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
 use dardo_eyes::Row;
 use dardo_hands::{Action, Keeping, Order, Refusal, Target, Use};
+use dardo_lines::drawing::Shape;
 use dardo_lines::itself::{Part, part_of};
 use dardo_lines::keys::is_media;
 use dardo_lines::{Command, Tables, Verb, received};
@@ -165,7 +166,8 @@ impl Wanted {
             return Err(Refusal::told(NotDone::OnlyAfterTheEnd.saying("unknown")));
         }
         let has_place = command.point().is_some();
-        let is_somewhere = has_place || line.element.is_some();
+        let draws = matches!(&command.verb, Verb::Draw(drawing) if drawing.shape != Shape::Answer);
+        let is_somewhere = has_place || draws || line.element.is_some();
         let behind = is_somewhere.then(|| frames.behind(line.frame_seq)).flatten();
         if behind.is_some() && matches!(what, What::Show(_)) {
             return Err(Refusal::told(NotDone::NotInBackground.saying(COVERED)));
