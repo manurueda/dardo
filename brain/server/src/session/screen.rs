@@ -94,14 +94,15 @@ impl Screen {
         self.ring.find(|frame| self.hold.trusts(frame)).is_some()
     }
 
-    /// The newest frame is of what the user sees, and not of an app that Dardo works in behind their windows.
+    /// The newest frame is of what the user sees, and not of an app that Dardo works in behind their windows. The first
+    /// one that comes will be.
     pub fn is_theirs(&self) -> bool {
-        self.ring.newest().is_some_and(|newest| alone(&newest).is_none())
+        self.ring.newest().is_none_or(|newest| alone(&newest).is_none())
     }
 
-    /// The same now, or in a moment.
+    /// The same now, or in a moment. For whoever looks for the user: what worked behind their windows is through by then.
     pub async fn turns_to_theirs(&self) -> bool {
-        self.ring.wait_for(|_| self.is_theirs(), TURNS_WITHIN).await.is_some()
+        self.is_theirs() || self.ring.wait_for(|_| self.is_theirs(), TURNS_WITHIN).await.is_some()
     }
 
     /// Wait until it can be seen, also while the app keeps it back.
@@ -189,6 +190,34 @@ mod tests {
         assert!(screen.ring.newest().unwrap().details().is_none());
         screen.describe(details(5));
         assert_eq!(screen.ring.newest().unwrap().captured(), Some(0.9));
+    }
+
+    /// Whoever wants what the user sees waits for nothing else, and never for long.
+    #[tokio::test(start_paused = true)]
+    async fn only_a_picture_of_an_app_behind_their_windows_is_waited_out() {
+        let screen = screen();
+        let waits = async |comes: Option<u32>| {
+            let start = Instant::now();
+            let shows = async {
+                if let Some(seq) = comes {
+                    sleep(Duration::from_millis(300)).await;
+                    screen.show(1.0, seq, &jpeg(90)).unwrap();
+                }
+            };
+            let (is_theirs, ()) = join(screen.turns_to_theirs(), shows).await;
+            (is_theirs, start.elapsed().as_millis())
+        };
+        assert_eq!(waits(None).await, (true, 0), "the first one will be of the screen");
+        screen.show(0.0, 1, &jpeg(90)).unwrap();
+        assert_eq!(waits(None).await, (true, 0));
+        screen.describe(FrameMeta {
+            seq: 1,
+            windows: Some(1),
+            app: Some("Chat".into()),
+            ..FrameMeta::default()
+        });
+        assert_eq!(waits(None).await, (false, 1000));
+        assert_eq!(waits(Some(2)).await, (true, 300));
     }
 
     #[tokio::test(start_paused = true)]

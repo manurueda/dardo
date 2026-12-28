@@ -5,6 +5,7 @@
 use dardo_app::{Fix, Status, Talk, View, Wish};
 use dardo_language::{Texts, texts};
 
+use super::account::paid_by;
 use super::first_steps::{self, Step};
 use super::how::how;
 use super::limits::used_now;
@@ -25,6 +26,7 @@ pub fn page(view: &View, own: &Own) -> Page {
     let mut wrong = what_is_wrong(view, texts);
     wrong.extend(trouble(&view.settings, own, &texts.keys).map(sentence));
     let used = used_now(view, own).into_iter().chain(used_today(view, own));
+    let used = used.chain(paid_by(view));
     let all = [
         vec![head(view, own, texts)],
         wrong,
@@ -146,6 +148,7 @@ mod tests {
     use dardo_protocol::brain::{End, OrderBegan, Tokens};
 
     use super::*;
+    use crate::page::{Gap, Ground, Service};
     use crate::testing::samples::{
         self, NOW, allowing, blind, installed, new, on_a_call, order, own, ready, refused, stale, without_claude,
         without_internet, working,
@@ -233,6 +236,55 @@ mod tests {
         };
         words.extend(["Tokens today", "1.2M in, 34k out, about $0.99"]);
         assert_eq!(shown(&with(Some((used, NOW)))).words(), words);
+    }
+
+    /// Under all that says what was used, or alone on its plate.
+    #[test]
+    fn whose_account_pays_has_the_last_line_of_the_plate() {
+        let who = "ana.fernandez.design@studio.example.com";
+        let tokens = samples::recorded().tokens;
+        let limits = samples::used_up(17);
+        let both = View {
+            tokens,
+            ..limits.clone()
+        };
+        for (view, over) in [
+            (both, vec!["Claude", "Tokens today"]),
+            (View { tokens, ..ready() }, vec!["Tokens today"]),
+            (limits, vec!["Claude"]),
+            (ready(), vec![]),
+        ] {
+            let without = shown(&view).0.len();
+            let rows = shown(&samples::paid_by(who, view)).0;
+            assert_eq!(rows.len(), without + 1);
+            let end = rows.iter().position(|row| row.words == who).expect("whose it is");
+            let first = end - over.len();
+            assert_eq!(rows[first..end].iter().map(|row| &*row.words).collect::<Vec<_>>(), over);
+            let gaps: Vec<_> = rows[first..=end].iter().map(|row| row.gap).collect();
+            assert!(gaps[0] == Gap::Wide && gaps[1..].iter().all(|gap| *gap == Gap::Usual));
+            assert_eq!(rows[end + 1].ground, Ground::Window, "the plate ends there");
+            // Its sign, all of it that fits, and nothing else to read, to press or to hear.
+            let only = Row {
+                service: Some(Service::Claude),
+                words: who.into(),
+                gap: rows[end].gap,
+                is_cut: true,
+                is_private: true,
+                ..Row::default()
+            };
+            assert!(rows[end] == only);
+        }
+    }
+
+    #[test]
+    fn nobody_is_there_until_it_is_known_who_pays() {
+        let is_there = |view: &View| shown(view).0.iter().any(|row| row.service.is_some() || row.is_private);
+        assert!(!is_there(&samples::recorded()));
+        assert!(
+            !is_there(&samples::paid_by("", samples::recorded())),
+            "a key has no address"
+        );
+        assert!(is_there(&samples::paid_by("ana@example.com", samples::recorded())));
     }
 
     #[test]

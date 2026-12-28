@@ -14,17 +14,20 @@ use super::limits::{Told, now};
 /// one that was told to end.
 pub fn lines(output: ChildStdout, limits: LimitsNow) -> UnboundedReceiver<Value> {
     let (lines, read) = unbounded_channel();
+    let plan = limits.this_plan();
     tokio::spawn(async move {
         let (mut output, mut line, mut told) = (BufReader::new(output), vec![], Told::default());
         while output.read_until(b'\n', &mut line).await.is_ok_and(|n| n > 0) {
             if let Ok(said) = from_slice(&line) {
-                if !limits.is_followed() {
+                // Later than that it is about an account that pays no more.
+                let is_theirs = !plan.is_over();
+                if !is_theirs || !limits.is_followed() {
                     told = Told::default();
                 } else if let Some(known) = told.hears(&said, now()) {
                     limits.say(known);
                 }
                 // Whoever waits for the answer has the line only after that.
-                if let Some(yes) = told.has_answered(&said) {
+                if is_theirs && let Some(yes) = told.has_answered(&said) {
                     limits.answers(yes);
                 }
                 let _ = lines.send(said);

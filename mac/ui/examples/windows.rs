@@ -12,6 +12,7 @@ fn main() {}
 fn main() {
     use std::thread;
 
+    use dardo_system::OwnWindows;
     use dardo_ui::testing::samples;
     use objc2::MainThreadMarker;
     use tokio::sync::{mpsc, watch};
@@ -25,7 +26,7 @@ fn main() {
             tell.send_modify(|view| play::answer(view, wish));
         }
     });
-    dardo_ui::run(mtm, view, wishes, asked, || {});
+    dardo_ui::run(OwnWindows::default(), mtm, view, wishes, asked, || {});
 }
 
 #[cfg(target_os = "macos")]

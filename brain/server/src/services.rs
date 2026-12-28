@@ -92,6 +92,12 @@ pub trait Call {
         true
     }
 
+    /// Whether its next line can go on from the last one, for whoever waits for the
+    /// end of that.
+    fn goes_on(&self) -> bool {
+        self.is_at_work()
+    }
+
     /// Nobody hears them any more from now on, but what they have said counts. This ends once all of that is done. One
     /// that knows of no list has nothing left to do.
     fn finishes(&self) -> LocalBoxFuture<'static, ()> {

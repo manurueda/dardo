@@ -5,6 +5,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use dardo_data::Lack;
+use dardo_kernel::Account;
 use dardo_language::Written;
 use dardo_protocol::Label;
 use dardo_protocol::brain::{Order, OrderBegan, Repeat, Tokens};
@@ -73,6 +74,9 @@ pub struct View {
     pub models: Option<Result<Vec<String>, Trouble>>,
     /// Whom they took last.
     pub taken: Option<Taken>,
+    /// Who pays for the model that thinks, with an account of theirs. Only the windows have it: it is in nothing that
+    /// is written down or sent.
+    pub account: Option<Account>,
     pub speech: Vec<SpeechModel>,
     pub download: Option<Download>,
     /// The model knows something about the user: what they asked for or said

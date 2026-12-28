@@ -18,7 +18,7 @@ use dardo_kernel::{Config, Conversation, Frame, Job, Model, ModelError, Recogniz
 use dardo_live::{Finder, Listed};
 use dardo_picture::Picture;
 use dardo_planner::{AppNotes, Ids, Journal};
-use dardo_protocol::brain::Unread;
+use dardo_protocol::brain::{FrameMeta, Unread};
 use dardo_protocol::media::decode;
 use futures_util::FutureExt;
 use futures_util::future::{LocalBoxFuture, ready};
@@ -316,7 +316,7 @@ pub struct App {
     pub focused: RefCell<Option<Value>>,
     /// What has the keys after the next click, when that is something else.
     pub clicked: RefCell<Option<Value>>,
-    /// The apps that `open` finds by their name.
+    /// The apps that `open` finds by their name: "Chat", or "Ghostty: com.mitchellh.ghostty" with its id.
     pub apps: RefCell<Vec<&'static str>>,
     /// How long it takes to say so.
     pub tells_in: Cell<Duration>,
@@ -349,6 +349,17 @@ pub enum Draws {
 impl App {
     pub fn show_screen(&self) {
         self.next_frame(&jpeg((self.frames.get() + 1) as u8));
+    }
+
+    /// The newest picture is of the chat alone, behind the user's windows.
+    pub fn show_the_chat(&self) {
+        let screen = &self.place.screen;
+        screen.describe(FrameMeta {
+            seq: screen.ring.newest().unwrap().seq,
+            windows: Some(1),
+            app: Some("Chat".into()),
+            ..FrameMeta::default()
+        });
     }
 
     fn show_the_same(&self) {
@@ -428,10 +439,16 @@ impl App {
                 let one = |element: &RefCell<Option<Value>>| element.borrow().clone().map(|element| vec![element]);
                 let elements = match data["opens"].as_str() {
                     Some(name) => {
-                        let is_there = self.apps.borrow().contains(&name);
-                        let mut app = named("AXApplication", name);
-                        app["app"] = json!(format!("org.example.{}", name.to_lowercase()));
-                        Some(Vec::from_iter(is_there.then_some(app)))
+                        let id = |app: &&str| match app.split_once(": ") {
+                            Some((called, id)) => (called == name).then(|| id.to_owned()),
+                            None => (*app == name).then(|| format!("org.example.{}", name.to_lowercase())),
+                        };
+                        let found = self.apps.borrow().iter().find_map(id).map(|id| {
+                            let mut app = named("AXApplication", name);
+                            app["app"] = json!(id);
+                            app
+                        });
+                        Some(Vec::from_iter(found))
                     }
                     None if data["kept"] == true => {
                         let has_it = !self.gone.get();

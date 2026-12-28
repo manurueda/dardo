@@ -281,6 +281,7 @@ impl dardo_app::Brains for Equipped {
             name: "Claude".into(),
             problem: None,
             missing: None,
+            account: None,
         };
         Box::pin(ready(vec![claude]))
     }

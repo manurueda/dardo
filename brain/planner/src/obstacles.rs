@@ -63,6 +63,8 @@ pub enum Blocked {
 pub struct Obstacles {
     /// The replies that did not get through. Each of them makes [`IN_PART`] here.
     in_a_row: u32,
+    /// All of the last one that did something got through.
+    pub went: bool,
 }
 
 impl Obstacle {
@@ -100,6 +102,7 @@ impl Obstacle {
 impl Obstacles {
     /// A reply ended. `None`: it only looked, waited or talked.
     pub fn turn(&mut self, came: Option<Came>) -> Blocked {
+        self.went = came.map_or(self.went, |came| came == Came::Through);
         let (by, counts) = match came {
             None => return Blocked::No,
             Some(Came::Through) => {

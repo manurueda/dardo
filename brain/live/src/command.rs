@@ -18,7 +18,7 @@ use dardo_text::text::prefix;
 use regex::Regex;
 use tokio::time::{Instant, sleep};
 
-use crate::desk::Note;
+use crate::desk::{IN_THEIR_WORDS, Note};
 use crate::eyes::{Act, DID_NOTHING, Eyes};
 use crate::plan::{End, is_number};
 use crate::targets::{ends, has_to_look, place};
@@ -96,6 +96,8 @@ pub enum Command {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Outcome {
     pub went_well: bool,
+    /// And otherwise than the model wrote it: what it told the user behind that may not be so.
+    pub is_otherwise: bool,
     /// For the model.
     pub told: String,
     /// The user was asked about it, and said something else than yes or no.
@@ -199,6 +201,11 @@ impl Command {
                 | Command::Shortcut { .. }
                 | Command::Task { .. }
         )
+    }
+
+    /// It needs none of those before it: what they told Dardo of themselves is so, whatever came of a click.
+    pub fn needs_none(&self) -> bool {
+        matches!(self, Command::Remember { .. } | Command::Know { .. })
     }
 
     /// Only the user can do it.
@@ -385,6 +392,7 @@ impl Outcome {
     fn quiet() -> Outcome {
         Outcome {
             went_well: true,
+            is_otherwise: false,
             told: String::new(),
             held_back: false,
             is_undone: false,
@@ -397,6 +405,7 @@ impl Outcome {
     pub fn new(line: &str, went_well: bool, how: impl Display) -> Outcome {
         Outcome {
             went_well,
+            is_otherwise: false,
             told: format!("{} ({how})", prefix(line, MAX_LINE)),
             held_back: false,
             is_undone: false,
@@ -592,7 +601,10 @@ impl<'a> Doer<'a> {
         match how {
             Ok(how) => {
                 self.tools.note(Note::Did(line));
-                Outcome::new(line, true, how)
+                Outcome {
+                    is_otherwise: how.starts_with(IN_THEIR_WORDS),
+                    ..Outcome::new(line, true, how)
+                }
             }
             Err(why) => self.refused(line, why),
         }

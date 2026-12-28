@@ -46,7 +46,7 @@ use super::steps::StepsOrder;
 use super::to_do;
 use super::undo::in_words;
 use super::working::Working;
-use super::workplace::{Workplace, needs_an_app};
+use super::workplace::{Workplace, needs_an_app, told_on_a_card};
 
 /// The `code` of an error that the model itself told.
 const GAVE_UP: &str = "failed";
@@ -578,8 +578,13 @@ impl Desk for LiveDesk {
 
     fn make_room(&self) -> LocalBoxFuture<'_, Option<String>> {
         Box::pin(async {
-            let task = self.planning.make_room().await?;
-            let board = &self.place.board;
+            let (board, was_busy) = (&self.place.board, self.place.floor.is_busy());
+            let task = self.planning.make_room().await;
+            if was_busy {
+                // It may have worked behind their windows, and what they ask for now is about those.
+                self.place.screen.turns_to_theirs().await;
+            }
+            let task = task?;
             let title = board.tasks.get(task)?.title;
             Some(format!("Their request {title:?} ended: {}", how_it_ended(board, task)))
         })
@@ -717,6 +722,9 @@ impl ActingTurn for LiveTurn {
                 // No model has to find the words for that.
                 self.place.paid_nothing();
                 return Err(format!("{}{HAS_READ}", ended.how));
+            }
+            if let Some(words) = told_on_a_card(line).filter(|_| ended.ran()) {
+                self.asked.told(remembered::asked_last(&words));
             }
             let mends = remembered::mends(&self.place.config, &self.asked.cause().asked, &ended);
             if let (Some(mends), How::Failed(why)) = (mends, &mut ended.how) {

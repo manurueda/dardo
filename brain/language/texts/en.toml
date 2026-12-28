@@ -808,10 +808,11 @@ stopped = "Stopped: {what}"
 # Before a message goes out by itself, again and again. This is the only question about it: what goes out, to whom, where,
 # how often, that nobody is asked again, and until when, in this order. Its card has three lines, some 110 letters in all,
 # and nobody is asked for a yes to words that it cuts off: with each letter more here, fewer messages can go out by one yes.
-# "text" is the message in quotes, or new_words. "time" is "10 min", "until" is "until 22:00", and "what" is what Dardo
-# looks for each time, in quotes: “Ada has answered”.
+# "text" is the message in quotes, or new_words. "time" is "10 min", "end" is the hour at which it stops, as "22:00", and
+# "what" is what Dardo looks for each time, in quotes: “Ada has answered”. English has only `other` before an hour: where
+# one o'clock needs another word, add the form for it, as Spanish does ("hasta la 1:00", "hasta las 2:00").
 send_on = "Send {text} to {who} in {app} every {time} without asking, until you stop it?"
-send_until = "Send {text} to {who} in {app} every {time} without asking, {until}?"
+send_until.other = "Send {text} to {who} in {app} every {time} without asking, until {end}?"
 send_until_so = "Send {text} to {who} in {app} every {time} without asking, until {what}?"
 send_times.one = "Send {text} to {who} in {app} once without asking?"
 send_times.other = "Send {text} to {who} in {app} {count} times, every {time}, without asking?"
@@ -1741,6 +1742,9 @@ dated = "{number}, {date}"
 
 [news."0.5.8"]
 date = 2026-12-28
+# The box under its icon has the address of that account. Some have several, for themselves and for their work, and the plan
+# of the one that "pays" is the one that Dardo uses up.
+new.whose_account.does = "The panel shows which Claude account pays"
 # Claude Code renews the login of its user by itself. Dardo stopped it in the middle of that, and they had to sign in anew.
 better.signs_nobody_out = "Dardo no longer signs you out of Claude Code"
 # Of a cough or a knock at the table, while a question waits for their answer.
@@ -1749,6 +1753,8 @@ better.noise_is_no_yes = "A noise is no longer taken for your “yes”"
 better.says_not_heard = "If it didn’t hear your answer, the question says so"
 # Of what Dardo sends again and again, as in “every day at ten write to Ana”. After ten messages it asks whether to go on.
 better.one_yes = "A message that repeats asks for one “yes”, not one each time"
+# Of what they tell Dardo to go by from now on, as in “remember that I use Safari”. It wrote that down in words of its own, or not at all.
+better.remembers = "“Remember that…” is kept in your own words"
 # It was in the menu. In quotes is the name of the switch, `works_behind`, and "General" is the page of the settings, `general` in [window].
 better.works_behind = "“Work behind my windows” is in Settings, under General"
 # Of that switch: whoever turns it on, or had it on, agrees to more than the pictures of the screen that they know of. Claude

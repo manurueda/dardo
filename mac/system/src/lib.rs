@@ -55,4 +55,4 @@ pub use main_thread::{ask_on_main, spawn_on_main};
 #[cfg(target_os = "macos")]
 pub use others::show_to_others;
 #[cfg(target_os = "macos")]
-pub use ours::{OVERLAY_ID, Ours};
+pub use ours::{OVERLAY_ID, Ours, PRIVATE_ID};

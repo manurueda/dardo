@@ -27,7 +27,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use async_stream::try_stream;
-use dardo_kernel::{Frame, ModelError, Role, StreamTiming};
+use dardo_kernel::{Frame, ModelError, Role, StreamTiming, ThisPlan};
 use dardo_text::text::strip;
 use futures_util::{FutureExt, Stream};
 use serde::Serialize;
@@ -86,6 +86,9 @@ pub(crate) struct ClaudeProcess {
     began_after: Duration,
     /// For what a turn says that failed.
     known: Known,
+    /// Claude Code goes on for half a minute with the login that it has read. When somebody has
+    /// only signed out, it still did after six.
+    plan: ThisPlan,
 }
 
 /// The program itself.
@@ -121,8 +124,12 @@ enum Piece {
 }
 
 impl ClaudeProcess {
-    /// Whether it can take one more turn.
+    /// Whether it can take one more turn, and the right account pays for it.
     pub fn usable(&mut self) -> bool {
+        self.is_idle() && !self.plan.is_over()
+    }
+
+    fn is_idle(&mut self) -> bool {
         let runs = |it: &mut Running| matches!(it.child.try_wait(), Ok(None));
         self.state == State::Idle && self.running.as_mut().is_some_and(runs)
     }
@@ -147,7 +154,7 @@ impl ClaudeProcess {
         timing: &'a StreamTiming,
     ) -> impl Stream<Item = Result<String, ModelError>> + 'a {
         try_stream! {
-            if !self.usable() {
+            if !self.is_idle() {
                 Err(self.takes_no_turn().await)?;
             }
             self.tell(message(text, images));
@@ -549,6 +556,30 @@ mod tests {
             until,
         };
         assert_eq!(all, [week]);
+    }
+
+    /// Its last words are about the plan of whoever paid before.
+    #[tokio::test]
+    async fn what_it_says_once_another_account_pays_is_not_told() {
+        let info = json!({"rateLimitType": "seven_day", "status": "rejected", "resetsAt": limits::now() + 3600.0});
+        let event = json!({"type": "rate_limit_event", "rate_limit_info": info});
+        let stub = Stub::claude(&format!(
+            "start; say x; wait_for go; event '{event}'; fail '\"result\":\"usage limit reached\"'"
+        ));
+        let config = Config {
+            env: stub.env(),
+            ..Config::default()
+        };
+        let heard = config.limits.follow();
+        let mut process = ClaudeCode::of(&config).start("m", None, "SYS").unwrap();
+        let timing = StreamTiming::start();
+        let mut turn = Box::pin(process.ask("x", &[], &timing));
+        assert_eq!(turn.next().await, Some(Ok("x".into())));
+        config.limits.forget();
+        stub.tell("go");
+        assert!(turn.next().await.unwrap().is_err());
+        assert_eq!(*heard.borrow(), None);
+        assert_eq!(config.limits.last_question().used_up, None);
     }
 
     #[tokio::test]

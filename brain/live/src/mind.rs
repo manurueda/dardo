@@ -229,7 +229,8 @@ impl Mind {
 
     /// Show the model the screen before it has the words.
     async fn look_ahead(&mut self, remembers_nothing: bool) {
-        let Some(frame) = self.eyes.look() else {
+        // What lies behind their windows is not what they begin to talk about.
+        let Some(frame) = self.eyes.look().filter(|frame| alone(frame).is_none()) else {
             return;
         };
         if !remembers_nothing && self.sight.has(&self.eyes, &frame).await {
@@ -974,7 +975,7 @@ impl Mind {
         }
         let (well, written) = (reply.went_well(), reply.words.len());
         reply.words.retain(|(after, _)| *after <= well);
-        if reply.words.len() < written {
+        if reply.words.len() < written || reply.ends_otherwise() {
             self.history.tell(NOT_SHOWN);
         }
         if held_back {

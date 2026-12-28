@@ -1115,8 +1115,10 @@ used_up = "En espera: tu plan de {who} se agotó"
 stopped = "Lo dejo: {what}"
 # en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
 send_on = "¿Envío {text} a {who} en {app} cada {time} sin preguntar, hasta que lo pares?"
-# en: Send {text} to {who} in {app} every {time} without asking, {until}?
-send_until = "¿Envío {text} a {who} en {app} cada {time} sin preguntar, {until}?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.one = "¿Envío {text} a {who} en {app} cada {time} sin preguntar, hasta la {end}?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "¿Envío {text} a {who} en {app} cada {time} sin preguntar, hasta las {end}?"
 # en: Send {text} to {who} in {app} every {time} without asking, until {what}?
 send_until_so = "¿Envío {text} a {who} en {app} cada {time} sin preguntar, hasta ver {what}?"
 # en: Send {text} to {who} in {app} once without asking?
@@ -2434,6 +2436,8 @@ yesterday = "{number}, ayer"
 dated = "{number}, {date}"
 
 [news."0.5.8"]
+# en: The panel shows which Claude account pays
+new.whose_account.does = "El panel dice qué cuenta de Claude paga"
 # en: Dardo no longer signs you out of Claude Code
 better.signs_nobody_out = "Dardo ya no te cierra la sesión de Claude Code"
 # en: A noise is no longer taken for your “yes”
@@ -2442,6 +2446,8 @@ better.noise_is_no_yes = "Un ruido ya no cuenta como un «sí» tuyo"
 better.says_not_heard = "Si no ha oído tu respuesta, la pregunta lo dice"
 # en: A message that repeats asks for one “yes”, not one each time
 better.one_yes = "Un mensaje que se repite pide un solo «sí», no uno cada vez"
+# en: “Remember that…” is kept in your own words
+better.remembers = "«Recuerda que…» se guarda con tus palabras"
 # en: “Work behind my windows” is in Settings, under General
 better.works_behind = "«Trabajar detrás de mis ventanas» está en Ajustes, en General"
 # en: With it on, Claude sees the app behind your windows

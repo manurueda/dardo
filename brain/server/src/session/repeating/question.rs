@@ -20,7 +20,11 @@ pub fn question(texts: &Texts, wish: &Wish, message: &Message) -> String {
         (Some(sees), _) if wish.then.is_some() && wish.always => says.send_each_so(app, &text, &sees, to),
         (Some(sees), _) if wish.then.is_some() => says.send_once_so(app, &text, &sees, to),
         (Some(sees), _) if !wish.always => says.send_until_so(app, &text, &time, &sees, to),
-        (_, Some(RepeatUntil::At(at))) => says.send_until(app, &text, &time, &until(at, texts), to),
+        (_, Some(RepeatUntil::At(at))) => {
+            let [hour, minute] = hour_of(at);
+            let end = writing.time(hour, minute, false);
+            says.send_until(hour.into(), app, &end, &text, &time, to)
+        }
         (_, Some(RepeatUntil::Times(times))) => says.send_times(u64::from(times), app, &text, &time, to),
         _ => says.send_on(app, &text, &time, to),
     }
@@ -40,12 +44,11 @@ fn what_goes_out(texts: &Texts, words: &Words) -> String {
     }
 }
 
-/// "until 22:00": it is never more than a day away.
-fn until(at: f64, texts: &Texts) -> String {
+/// The hour and the minute at which it ends: it is never more than a day away.
+fn hour_of(at: f64) -> [u32; 2] {
     let clock = on_the_clock(at);
-    let number = |part: &str| part.parse().unwrap_or_default();
     let (hour, minute) = clock[11..].split_once(':').unwrap_or_default();
-    texts.until(None, [number(hour), number(minute)], false)
+    [hour, minute].map(|part| part.parse().unwrap_or_default())
 }
 
 /// Whoever the words name, besides the app: "Ada" in "Answer Ada that I am late", and "Ada Lind" as one. The word that
@@ -127,6 +130,12 @@ mod tests {
         let until = says(&format!(r#"every 600 do "Pregunta a Marta" until 22:00 {to}"#));
         let clock = on_the_clock(now());
         assert!(until.contains(clock[11..].trim_start_matches('0')), "{until}");
+        let ends = if clock[11..].starts_with("01") {
+            " hasta la "
+        } else {
+            " hasta las "
+        };
+        assert!(until.contains(ends), "{until}");
     }
 
     #[test]

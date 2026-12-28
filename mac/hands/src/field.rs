@@ -219,9 +219,9 @@ impl Selection {
         let is_written = name.is_some_and(|name| ticket.holds() && self.field.set(name, Attribute::Text(text.into())));
         // A page writes it in its own way, as in `insert`.
         let is_right = |now: &str| normal(now) == normal(text) || in_page && now != value;
-        // An app that is busy with the text says nothing for a while. A terminal
-        // is busy with something else.
-        let is_silent_with_it = name == Some("AXSelectedText");
+        // An app that is busy with the text says nothing for a while, and so does
+        // a page. A terminal is busy with something else.
+        let is_silent_with_it = in_page || name == Some("AXSelectedText");
         if is_written && shows(&self.field, ticket, is_right).unwrap_or(is_silent_with_it) {
             return Ok(true);
         }
@@ -619,6 +619,17 @@ mod tests {
             let selection = select(&field).unwrap();
             assert_eq!(replace(selection, &field, text), Ok(true), "{text}");
             assert_eq!((value(&field).as_str(), field.done().len()), (after, 2), "once");
+        }
+    }
+
+    /// It says nothing for a while after that, as after words at its caret.
+    #[test]
+    fn a_page_that_is_busy_with_the_whole_text_has_it() {
+        for in_page in [false, true] {
+            let field = super::tests::field("Rome").writing().busy_after_a_text();
+            let _page = in_page.then(|| in_a_page(&field));
+            let selection = select(&field).unwrap();
+            assert_eq!(replace(selection, &field, "Oslo"), Ok(true), "{in_page}");
         }
     }
 

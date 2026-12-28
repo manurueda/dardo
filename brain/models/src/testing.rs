@@ -268,6 +268,11 @@ impl Stub {
         std::fs::write(self.0.path().join("plan"), format!("{line}\n")).unwrap();
     }
 
+    /// Somebody signs in to Claude Code in a terminal. A process that starts after that has them as `$who`.
+    pub fn signs_in(&self, name: &str) {
+        std::fs::write(self.0.path().join("signed_in"), format!("{name}\n")).unwrap();
+    }
+
     /// Lets a program go on that said `wait_for NAME`.
     pub fn tell(&self, name: &str) {
         std::fs::write(self.0.path().join(name), "").unwrap();

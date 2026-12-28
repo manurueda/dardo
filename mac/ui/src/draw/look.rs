@@ -65,6 +65,8 @@ pub const DOWN: [[Shade; 2]; 8] = [
     [both(0x9A60F6), both(0x7437DC)],
     [both(0xBC60DE), both(0x953ABE)],
 ];
+/// The sign of Claude.
+pub const CLAUDE: Shade = both(0xD97757);
 /// Over the blurred screen, from the top of a window to its bottom.
 pub const GLASS: [Shade; 2] = [
     Shade([0xF7F8FD, 0x20222C], [0.80, 0.80]),

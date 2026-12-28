@@ -4,7 +4,7 @@ use dardo_app::{Missing, Provider};
 use dardo_kernel::Config;
 use dardo_kernel::config::split_spec;
 use dardo_kernel::recipient::recipients;
-use dardo_models::accounts::Report;
+use dardo_models::accounts::{Plan, Report};
 use dardo_providers::{Found, Is, Offer, SignIn, Trouble, find};
 
 /// What was found out about this Mac and its user.
@@ -20,17 +20,20 @@ pub fn all(facts: &Facts) -> Vec<Provider> {
         accounts,
         ollama,
     } = facts;
-    let claude = accounts.claude.sign_in;
+    let plan = |vendor, plan: &Plan| Provider {
+        account: plan.account.clone(),
+        ..one(vendor, Is::Plan(plan.sign_in), config)
+    };
     let claude = Provider {
-        missing: match claude {
+        missing: match accounts.claude.sign_in {
             SignIn::NotInstalled => Some(Missing::Program),
             SignIn::No => Some(Missing::SignIn),
             // Whoever gave no clear answer may be signed in.
             SignIn::Yes | SignIn::WithApiKey | SignIn::Unknown | SignIn::NoAnswer => None,
         },
-        ..one("claude-code", Is::Plan(claude), config)
+        ..plan("claude-code", &accounts.claude)
     };
-    let chatgpt = one("chatgpt", Is::Plan(accounts.chatgpt.sign_in), config);
+    let chatgpt = plan("chatgpt", &accounts.chatgpt);
     let ollama = one("ollama", Is::Server((*ollama).clone()), config);
     let mut all = vec![claude, chatgpt, ollama, called("fake", "Demo", Some(Trouble::Scripted))];
     let named = [&config.provider, &config.live_provider];
@@ -53,6 +56,7 @@ fn called(vendor: &str, name: &str, problem: Option<Trouble>) -> Provider {
         name: name.into(),
         problem,
         missing: None,
+        account: None,
     }
 }
 
@@ -65,7 +69,7 @@ fn without_a_key(model: &str, config: &Config) -> Option<Provider> {
 
 #[cfg(test)]
 mod tests {
-    use dardo_models::accounts::Plan;
+    use dardo_kernel::Account;
     use dardo_providers::{NoList, Offered, Where};
 
     use super::*;
@@ -90,16 +94,16 @@ mod tests {
 
     /// Signed in to Claude Code only.
     fn providers(config: &Config, ollama: Result<&[&str], NoList>) -> Vec<Provider> {
-        with_claude(SignIn::Yes, config, ollama)
+        with_claude(plan(SignIn::Yes), config, ollama)
     }
 
-    fn with_claude(claude: SignIn, config: &Config, ollama: Result<&[&str], NoList>) -> Vec<Provider> {
+    fn with_claude(claude: Plan, config: &Config, ollama: Result<&[&str], NoList>) -> Vec<Provider> {
         all(&Facts {
             config,
             accounts: &Report {
                 programs: Default::default(),
                 chatgpt: plan(SignIn::No),
-                claude: plan(claude),
+                claude,
             },
             ollama: &found(ollama),
         })
@@ -165,13 +169,33 @@ mod tests {
             (SignIn::NoAnswer, None),
             (SignIn::Unknown, None),
         ] {
-            let all = with_claude(sign_in, &Config::default(), Err(NoList::Nobody));
+            let all = with_claude(plan(sign_in), &Config::default(), Err(NoList::Nobody));
             let found: Vec<_> = all
                 .iter()
                 .filter_map(|one| Some((&*one.vendor, one.missing?)))
                 .collect();
             assert_eq!(found, Vec::from_iter(missing.map(|missing| ("claude-code", missing))));
         }
+    }
+
+    #[test]
+    fn whoever_is_signed_in_to_claude_code_pays_for_that_alone() {
+        let ana = Account::new("ana@example.com", "");
+        let claude = Plan {
+            account: ana.clone(),
+            ..plan(SignIn::Yes)
+        };
+        let all = with_claude(claude, &Config::default(), Err(NoList::Nobody));
+        let accounts: Vec<_> = all.iter().map(|one| (&*one.vendor, one.account.clone())).collect();
+        assert_eq!(
+            accounts,
+            [
+                ("claude-code", ana),
+                ("chatgpt", None),
+                ("ollama", None),
+                ("fake", None)
+            ]
+        );
     }
 
     #[test]

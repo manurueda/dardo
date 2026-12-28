@@ -13,9 +13,10 @@ use tokio::time::timeout;
 
 use crate::asked_for::AskedFor;
 use crate::effect::{Effect, Effects};
-use crate::fields::{is_text_input, only_helps_to_write, takes_requests};
+use crate::fields::{is_place, is_text_input, only_helps_to_write, takes_requests};
 use crate::keys::{is_delete_key, is_focus_key};
 use crate::misread::Meant;
+use crate::one_yes::says_what_it_is;
 use crate::words::{effects, mild_level};
 
 const LEVELS: u32 = 5;
@@ -73,8 +74,8 @@ pub(crate) async fn judge(case: &Case<'_>, decider: Option<&dyn Decider>, limit:
                 ),
                 Ok(Ok(answers)) => match score(&answers, &question.name) {
                     Err(problem) => (None, format!("{name} (decider returned {problem})")),
-                    // What words know a line does stands, whatever a model makes of it. One that sees no picture
-                    // cannot see a pixel target either.
+                    // What words know a line does stands, whatever a model makes of it, and so does that nobody is there
+                    // to see what gets a Return. One that sees no picture cannot see a pixel target either.
                     Ok(score) if decider.text_only() || !does.is_empty() => {
                         (Some(score.max(offline())), name.to_owned())
                     }
@@ -106,6 +107,10 @@ impl Case<'_> {
             Some(asked) if !is_told => &effects(&action) | asked,
             _ => effects(judged),
         };
+        // Whatever the words of the wish are.
+        if self.is_blind_return() {
+            does.insert(Effect::Sends);
+        }
         // "Everyone can reply" has a word for it in its name.
         if is_told && self.on().is_some_and(only_helps_to_write) {
             does.remove(&Effect::Sends);
@@ -123,6 +128,16 @@ impl Case<'_> {
             false => LEVELS - 1,
         };
         (does, level)
+    }
+
+    /// A Return that comes by itself, with nobody there, and no app says what gets it. A window or a page does not, unless
+    /// it says whether it takes text.
+    fn is_blind_return(&self) -> bool {
+        let is_told = |on: &Arc<Element>| match is_place(on) {
+            true => on.takes_text.is_some(),
+            false => says_what_it_is(on),
+        };
+        self.asked.is_by_itself() && self.cmd.presses_return() && !self.elements.iter().any(is_told)
     }
 
     /// The line says what it does: to this element, with this app, by this
@@ -396,6 +411,40 @@ mod tests {
             };
             let judged = judged(&line_on("press #1", &button), &[], "", Some(&scores(0.0))).await;
             assert_eq!(judged.0, Some(score), "{name}");
+        }
+    }
+
+    /// Nobody is there to see where it goes. Whoever sees the screen has not said that it is right either.
+    #[tokio::test]
+    async fn a_return_by_itself_may_send_where_no_app_says_what_gets_it() {
+        let told = |role, takes_text| Element {
+            takes_text,
+            ..element(role, "Chats")
+        };
+        for (on, may_send) in [
+            (None, true),
+            (Some(element("AXButton", "")), true),
+            // An app that says only which window has the keys.
+            (Some(told("AXWindow", None)), true),
+            (Some(told("AXWebArea", None)), true),
+            (Some(told("AXWebArea", Some(false))), false),
+            (Some(told("AXSearchField", None)), false),
+            (Some(told("AXButton", Some(false))), false),
+        ] {
+            let targets: Vec<_> = on.into_iter().map(Arc::new).collect();
+            for decider in [None, Some(scores(0.0))] {
+                let of = async |asked: &AskedFor, text: &str| {
+                    let task = "Task: open the weather app";
+                    risk(&line(text), &targets, task, asked, decider.as_ref()).await.score
+                };
+                let (by_itself, once) = (AskedFor::by_itself(), AskedFor::in_words("open the weather app"));
+                let sees = decider.is_some();
+                let score = if may_send { 1.0 } else { 0.0 };
+                assert_eq!(of(&by_itself, "press return").await, Some(score), "{targets:?} {sees}");
+                // Of what they want just now they see where it goes.
+                assert_eq!(of(&once, "press return").await, Some(0.0), "{targets:?} {sees}");
+                assert_eq!(of(&by_itself, "press down").await, Some(0.0), "{targets:?} {sees}");
+            }
         }
     }
 

@@ -31,8 +31,10 @@ mod own_windows {
     use dardo_app::{Mac as _, Places, Running, View, Wish, first_view};
     use dardo_eyes::{Scope as Whose, Seen, Shot, Sight, is_unanswered, search, under};
     use dardo_hands::{Action, Hands, Layout, Order, Scope};
+    use dardo_kernel::Account;
     use dardo_lines::Button;
     use dardo_lines::itself::BUNDLE;
+    use dardo_picture::Picture;
     use dardo_protocol::Mode;
     use dardo_protocol::brain::{self, AxElement, By, End};
     use dardo_system::{App, Desk, Mapping, OwnWindows, Point, Rect, ask_on_main};
@@ -46,6 +48,7 @@ mod own_windows {
 
     const KEEP: &str = "Keep what I ask, what came of it and small pictures, for 14 days";
     const MUTE: &str = "Mute and unmute";
+    const WHO: &str = "ana@example.com";
 
     /// Everything here takes less, also on a busy Mac.
     const PATIENCE: Duration = Duration::from_secs(8);
@@ -60,12 +63,14 @@ mod own_windows {
             folder: home.path().into(),
         };
         let own = OwnWindows::default();
+        let windows = own.clone();
         let (layout, _following) = Layout::follow(main);
         let (asks, asked) = unbounded_channel();
         let hands = mac::hands(layout, own.clone(), asks).unwrap();
         let (wishes, wished) = unbounded_channel();
         let (tell, view) = watch::channel(View {
             orders: Arc::new((0..60).map(order).collect()),
+            account: Account::new(WHO, ""),
             ..first_view("0.0.0", &places)
         });
         let note = home.path().join("switched-on.json");
@@ -82,7 +87,7 @@ mod own_windows {
             wait_for_macos();
             process::exit(i32::from(!is_well));
         });
-        dardo_ui::run(main, view, wishes, asked, || {});
+        dardo_ui::run(windows, main, view, wishes, asked, || {});
     }
 
     /// It stops no recording that it has yet to answer for. Without this program
@@ -135,6 +140,7 @@ mod own_windows {
 
     struct World {
         mac: Mac,
+        own: OwnWindows,
         desk: Arc<dyn Desk>,
         _eyes: Running,
         seen: UnboundedReceiver<Seen>,
@@ -153,11 +159,12 @@ mod own_windows {
         wished: UnboundedReceiver<Wish>,
         view: watch::Sender<View>,
     ) {
-        let mac = Mac::new(hands, own, note);
+        let mac = Mac::new(hands, own.clone(), note);
         let desk = mac.desk();
         let (eyes, seen) = mac.watch(Sight::Screen(None));
         let mut world = World {
             mac,
+            own,
             desk,
             _eyes: eyes,
             seen,
@@ -237,7 +244,9 @@ mod own_windows {
 
         world.open("the Dardo menu", Mode::Drive).await;
         let settings = world.finds("Open the settings").await;
+        world.until("who pays, in black", World::hides_who_pays).await;
         world.look("box");
+        assert_eq!(world.find(WHO), None, "that is for the user alone");
         // While a menu is open the main thread does nothing else.
         let keys = world.finds(MUTE).await;
         assert_eq!(world.click(&keys, true).await, Ok(()));
@@ -429,6 +438,20 @@ mod own_windows {
             // The next one could open before the button has come up again.
             let is_closed = |world: &mut World| (world.focused().as_deref() != Some(title)).then_some(());
             self.until("it is closed", is_closed).await;
+        }
+
+        /// The box says it, and the picture does not.
+        fn hides_who_pays(&mut self) -> Option<()> {
+            let Rect { x, y, w, h } = *self.own.private_in(Instant::now()).first()?;
+            let shot = self.shot.as_ref()?;
+            let picture = Picture::from_jpeg(&shot.jpeg).ok()?;
+            let is_black = |share: f64| {
+                let (x, y) = shot.mapping.in_picture(Point::new(x + share * w, y + h / 2.0))?;
+                let at = (y as usize * picture.width + x as usize) * 3;
+                Some(picture.rgb.get(at..at + 3)?.iter().all(|part| *part < 10))
+            };
+            let all = [0.1, 0.3, 0.5, 0.7, 0.9].map(is_black);
+            all.iter().all(|one| *one == Some(true)).then_some(())
         }
 
         /// For a person to look at, in the folder that they name.

@@ -5,6 +5,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 use dardo_app::Shortcut;
+use dardo_system::Rect;
 use dardo_voice::Input;
 use objc2::rc::Retained;
 use objc2_app_kit::{NSStatusItem, NSWindow};
@@ -42,6 +43,9 @@ pub trait Host {
     fn pointer(&self) -> NSPoint;
     /// A place in the menu bar.
     fn status_item(&self) -> Option<Retained<NSStatusItem>>;
+    /// Where on the screen there is something for the user alone, and nowhere else from now on.
+    /// They have yet to see it there.
+    fn keep_private(&self, places: Vec<Rect>);
     /// The user sees it now, and it has the keyboard.
     fn front(&self, window: &NSWindow);
     /// It is there, behind what the user has in front.

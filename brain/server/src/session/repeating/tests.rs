@@ -707,6 +707,51 @@ async fn a_job_that_fails_each_time_ends_as_well() {
     assert_eq!(told(&world), json!([]));
 }
 
+/// They want this twice, in an app that they do not see. `unseen`: why no picture shows it afterwards.
+async fn saves_twice(world: &World, unseen: Option<&str>, judge: &str) {
+    world.services.record.keep(true);
+    answers(world, judge);
+    let works_in = json!({"app": "Chat", "unseen": unseen});
+    let state = json!({"held": [], "frontmost_app": "Notes", "pointer": {"x": 0, "y": 0}, "works_in": works_in});
+    world.say("client.state", state).await;
+    wish(world, "every 600 do \"Save the page and close it\" times 2").unwrap();
+    pass(4 * 3600).await;
+}
+
+/// Its last window closes with it, or a judge finds nothing to go by. They read that it was not checked, and it was done.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_nobody_could_look_at_is_done_no_more_often_than_they_wanted() {
+    for (mode, unseen, judge) in [
+        ("background", Some("gone"), SHOWN),
+        ("background", Some("no_window"), SHOWN),
+        ("background", None, NOTHING_TO_SEE),
+        ("drive", None, NOTHING_TO_SEE),
+    ] {
+        let terms = json!({"mode": mode, "capabilities": ["repeats"]});
+        let (world, _) = World::planning(terms, ["press tab\ndone \"It is saved.\""; 30]);
+        saves_twice(&world, unseen, judge).await;
+        let saved = world.app.lines().iter().filter(|line| *line == "press tab").count();
+        assert_eq!(saved, 2, "{mode} {unseen:?}");
+        let not_checked = "I could not confirm that it is done.";
+        assert_eq!(world.app.values("error", "message"), [not_checked; 2]);
+        assert_eq!((found(&world), told(&world)), (vec![], json!([])));
+    }
+}
+
+/// The line did not get through, and the model says all the same that it is done.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_plainly_failed_is_tried_again_though_nobody_could_look() {
+    const SAVES: &str = "press tab\n";
+    const DONE: &str = "done \"It is saved.\"\n";
+    let terms = json!({"mode": "background", "capabilities": ["repeats"]});
+    let replies = [SAVES, DONE, DONE, SAVES, DONE, SAVES, DONE, SAVES, DONE];
+    let (world, _) = World::planning(terms, replies);
+    // The app does not get the first two lines.
+    world.app.fails.borrow_mut().extend(["no_echo"; 2]);
+    saves_twice(&world, Some("gone"), SHOWN).await;
+    assert_eq!(world.orders().len(), 3, "the first was nothing");
+}
+
 /// A no is for this time.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn however_often_they_say_no_it_goes_on() {
@@ -780,6 +825,54 @@ async fn an_app_behind_others_is_looked_at_where_it_is() {
     pass(60).await;
     assert_eq!(found(&world), ["Ada has written"]);
     assert!(world.app.lines().is_empty(), "nothing came to the front");
+}
+
+/// An order by voice has worked in the chat just now. What this one waits for is on their screen, and is looked at as soon
+/// as that is in the pictures again.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_look_at_their_screen_is_none_at_an_app_behind_their_windows() {
+    let world = world();
+    answers(&world, NOT_SHOWN);
+    wish(&world, LOOK).unwrap();
+    pass(1).await;
+    assert_eq!(asked(&world), 1);
+    another_screen(&world);
+    world.app.show_the_chat();
+    pass(70).await;
+    assert_eq!(asked(&world), 1, "nobody is asked whether it is so in the chat");
+    answers(&world, SHOWN);
+    another_screen(&world);
+    pass(5).await;
+    assert_eq!(found(&world), ["Ada has written"]);
+}
+
+/// Its own job has worked in the chat just now, and the pictures are on their way back.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn whether_it_is_so_after_a_job_is_looked_up_on_their_screen() {
+    for comes_back in [true, false] {
+        let (world, _) = World::planning(json!({"capabilities": ["repeats"]}), ["press tab\ndone \"It is new\""]);
+        answers(&world, SHOWN);
+        world.services.decider.delay.set(Duration::from_millis(100));
+        // The model has to mean that it is done first, and says it twice.
+        let line = "every 600 do \"Reload the chat\" until \"Ada has written\"";
+        wish(&world, line).unwrap_err();
+        wish(&world, line).unwrap();
+        while world.app.lines().is_empty() {
+            sleep(Duration::from_millis(1)).await;
+        }
+        sleep(Duration::from_millis(50)).await;
+        world.app.show_the_chat();
+        while world.place.floor.is_busy() {
+            sleep(Duration::from_millis(1)).await;
+        }
+        sleep(Duration::from_millis(300)).await;
+        assert_eq!(asked(&world), 0);
+        if comes_back {
+            another_screen(&world);
+        }
+        pass(5).await;
+        assert_eq!(asked(&world), usize::from(comes_back));
+    }
 }
 
 /// Nothing comes to the front of what they do for a look, and they can put it there themselves.
@@ -945,6 +1038,29 @@ async fn with_always_it_answers_each_one_once() {
     wish(&world, &format!("{LOOK} then \"Answer her that I am late\" always")).unwrap();
     pass(590).await;
     assert_eq!(world.orders().len(), 1);
+}
+
+/// Nobody gets it twice, so it is done once more after Dardo was opened again: the music has stopped, whenever that was.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_sends_nothing_is_done_again_after_an_opening() {
+    let plays =
+        "every 60 look \"See whether the music plays\" until \"The music has stopped\" then \"Start the music\" always";
+    let mut kept = vec![];
+    for _ in 0..2 {
+        let (world, _) = World::planning(json!({"capabilities": ["repeats"]}), ["done \"It plays\""; 12]);
+        world.services.record.keep(true);
+        answers(&world, SHOWN);
+        if kept.is_empty() {
+            wish(&world, plays).unwrap();
+        } else {
+            let kept = std::mem::take(&mut kept);
+            world.services.repeats.change(|all| *all = Repeats::read(kept));
+        }
+        pass(70).await;
+        assert_eq!(world.orders().len(), 1);
+        let all = |all: &Repeats| all.all().iter().map(|one| serde_json::to_value(one).unwrap()).collect();
+        kept = world.services.repeats.read(all);
+    }
 }
 
 /// "No, tell me when Theo has": the same picture says something else of that.

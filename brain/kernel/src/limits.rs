@@ -2,6 +2,7 @@
 //! here, and a session tells it to an app whose user wants to see it. Of the others
 //! it is only known when they have no more.
 
+use std::future::pending;
 use std::sync::Arc;
 
 use dardo_protocol::brain::Limits;
@@ -16,6 +17,8 @@ use crate::model::ModelError;
 pub struct LimitsNow {
     known: Arc<Sender<Option<Limits>>>,
     last: Arc<Sender<LastQuestion>>,
+    /// It changes when the plan is another one.
+    plan: Arc<Sender<()>>,
 }
 
 /// What came of the last question to a model. Its number makes it another one, whatever came of that.
@@ -55,6 +58,10 @@ impl UsedUp {
         self == UsedUp::ThePlan || all().any(is_one)
     }
 }
+
+/// The plan that somebody began with. Another account may sign in while they go on.
+#[derive(Debug, Clone)]
+pub struct ThisPlan(Receiver<()>);
 
 impl LimitsNow {
     /// What is known now, and then each time that somebody says it. `None`: nobody has
@@ -103,16 +110,39 @@ impl LimitsNow {
         *self.last.borrow()
     }
 
-    /// Until somebody says them again.
+    pub fn this_plan(&self) -> ThisPlan {
+        ThisPlan(self.plan.subscribe())
+    }
+
+    /// They have signed in, maybe with another account: nothing is known of its plan until somebody says it.
     pub fn forget(&self) {
-        self.known.send_replace(None);
-        self.answers(true);
+        self.clear();
+        self.plan.send_replace(());
     }
 
     /// Whoever followed them does so no more. Others may.
     pub fn let_go(&self) {
         if !self.is_followed() {
-            self.forget();
+            self.clear();
+        }
+    }
+
+    fn clear(&self) {
+        self.known.send_replace(None);
+        self.answers(true);
+    }
+}
+
+impl ThisPlan {
+    /// They have signed in since. A program that began before goes on with the account of then for a while.
+    pub fn is_over(&self) -> bool {
+        self.0.has_changed().unwrap_or(false)
+    }
+
+    /// Waits for that, and is the next plan from then on.
+    pub async fn ends(&mut self) {
+        if self.0.changed().await.is_err() {
+            pending().await
         }
     }
 }
@@ -122,6 +152,7 @@ impl Default for LimitsNow {
         LimitsNow {
             known: Arc::new(Sender::new(None)),
             last: Arc::new(Sender::new(LastQuestion::default())),
+            plan: Arc::new(Sender::new(())),
         }
     }
 }
@@ -129,6 +160,7 @@ impl Default for LimitsNow {
 #[cfg(test)]
 mod tests {
     use dardo_protocol::brain::Limit;
+    use futures_util::FutureExt;
 
     use super::*;
 
@@ -162,6 +194,22 @@ mod tests {
         drop(heard);
         limits.let_go();
         assert_eq!(*limits.follow().borrow(), None);
+    }
+
+    #[test]
+    fn a_plan_is_over_once_they_have_signed_in() {
+        let limits = LimitsNow::default();
+        let mut before = limits.this_plan();
+        limits.answers(false);
+        limits.let_go();
+        assert!(!before.is_over(), "nobody has signed in");
+        limits.clone().forget();
+        assert!(before.is_over() && !limits.this_plan().is_over());
+        assert!(before.ends().now_or_never().is_some());
+        assert!(
+            !before.is_over() && before.ends().now_or_never().is_none(),
+            "it is the next one now"
+        );
     }
 
     #[test]

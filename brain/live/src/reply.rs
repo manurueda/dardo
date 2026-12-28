@@ -98,9 +98,10 @@ pub struct Limits<'a> {
 }
 
 impl Reply {
-    /// So many commands did, before one that did not.
+    /// So many commands did, and as the model wrote them, before one that did not.
     pub fn went_well(&self) -> usize {
-        let went_well = |(_, outcome): &&(String, Option<Outcome>)| outcome.as_ref().is_some_and(|it| it.went_well);
+        let is_so = |it: &Outcome| it.went_well && !it.is_otherwise;
+        let went_well = |(_, outcome): &&(String, Option<Outcome>)| outcome.as_ref().is_some_and(is_so);
         self.commands.iter().take_while(went_well).count()
     }
 
@@ -163,6 +164,13 @@ impl Reply {
         self.commands.is_empty() && !self.waits || self.is_last() && self.went_well() == self.commands.len()
     }
 
+    /// It ends with words for the user, and a command before them did not go as it was written.
+    pub fn ends_otherwise(&self) -> bool {
+        let is_so = |(_, outcome): &(String, Option<Outcome>)| outcome.as_ref().is_some_and(|it| it.is_otherwise);
+        let has_words = self.failed.is_some() || self.done.as_ref().is_some_and(|words| !words.is_empty());
+        has_words && self.commands.iter().any(is_so)
+    }
+
     /// To the user.
     pub fn says(&self) -> String {
         let done = self.done.iter().filter(|words| self.finishes() && !words.is_empty());
@@ -200,7 +208,7 @@ pub fn asks_beside(words: &str, goes_on: &str) -> bool {
     let bare = words.trim_end_matches(|c: char| !c.is_alphanumeric() && !QUESTION_MARKS.contains(&c));
     let is_a_message = |quoted: &str| goes_on.to_lowercase().contains(&quoted.to_lowercase());
     match bare.rsplit_once(['"', '«', '“']) {
-        Some((before, quoted)) if is_a_message(quoted) => asks(before),
+        Some((before, quoted)) if quoted.contains(char::is_alphanumeric) && is_a_message(quoted) => asks(before),
         _ => asks(words),
     }
 }
@@ -324,7 +332,7 @@ pub async fn run(
             reply.borrow_mut().commands[n].1 = Some(Outcome::new(&line, false, BROKEN_OFF));
             let outcome = match &command {
                 Err(why) => doer.refused(&line, why),
-                Ok(_) if stuck => doer.refused(&line, AFTER_A_FAILURE),
+                Ok(command) if stuck && !command.needs_none() => doer.refused(&line, AFTER_A_FAILURE),
                 Ok(command) => doer.run(&line, command).await,
             };
             let Some(why) = outcome.waits else {
@@ -385,6 +393,7 @@ mod tests {
             ("¿Se lo mando otra vez? Era «¿Cómo vas?»", true),
             ("Shall I write “Are you coming?”", true),
             ("¿Paro lo de Marta?", true),
+            ("Shall I stop \"Ask Marta\"?", true),
             ("Sent.", false),
         ] {
             assert_eq!(asks_beside(words, goes_on), is_one, "{words}");

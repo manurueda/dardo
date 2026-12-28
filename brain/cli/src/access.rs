@@ -390,6 +390,7 @@ fn one_that_sees(server: &Provider, found: &Found) -> String {
 
 #[cfg(test)]
 pub mod testing {
+    use dardo_kernel::Account;
     use dardo_providers::SignIn;
 
     use super::*;
@@ -403,6 +404,8 @@ pub mod testing {
             ),
             fix: (!works).then(|| format!("{name}: not signed in. Sign in.")),
             sign_in: if works { SignIn::Yes } else { SignIn::No },
+            // Nothing that the doctor says has it.
+            account: Account::new("ana@example.com", "Example"),
         };
         Report {
             programs: ["one", "two"].map(str::to_owned),

@@ -1,3 +1,6 @@
+# It goes on with whoever is signed in when it starts.
+[ -e "$seen/signed_in" ] && read -r who < "$seen/signed_in"
+case "$*" in *"auth status") printf '{"loggedIn":true,"email":"%s@example.com"}\n' "$who"; exit ;; esac
 printf '%s\n' "$$" >> "$seen/pids"
 printf '%s\n' "$@" > "$seen/args"
 event() { printf '%s\n' "$1"; }

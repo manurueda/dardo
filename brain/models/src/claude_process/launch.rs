@@ -176,6 +176,7 @@ fn spawn(program: &Program, args: &[&str], limits: LimitsNow, known: Known) -> i
     Ok(ClaudeProcess {
         running: Some(Running { child, folder }),
         unsent: VecDeque::new(),
+        plan: limits.this_plan(),
         output: lines(output, limits),
         errors,
         state: State::Idle,

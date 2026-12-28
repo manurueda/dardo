@@ -65,6 +65,7 @@ use dardo_speech::{clean_transcript, early_enabled, is_cancel, is_stop};
 use futures_util::future::{join3, join5};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
+use self::app_asks::COMES_WITHIN;
 use self::board::Ending;
 use self::instant::Instant;
 use self::jobs::Jobs;
@@ -104,6 +105,8 @@ pub struct Session {
     talk: Talk,
     /// What the last stop ended was for a request of theirs, and nobody wants anything else yet.
     stopped_theirs: Cell<bool>,
+    /// Since when nothing goes on from a line behind their windows.
+    rests: Cell<Option<f64>>,
     wishes: UnboundedSender<Wish>,
     /// Of other programs.
     jobs: Jobs,
@@ -174,6 +177,7 @@ impl Session {
             place,
             planning,
             stopped_theirs: Cell::default(),
+            rests: Cell::default(),
             wishes,
             jobs: Jobs::default(),
         };
@@ -320,7 +324,22 @@ impl Session {
         let newest = self.place.screen.ring.newest();
         client.app_questions.update(state.app_asks.take(), newest.as_deref());
         client.reported.update(self.place.clock.now(), state);
+        self.lets_go();
         Ok(())
+    }
+
+    /// The pictures are of an app behind their windows only while something works there. They may say nothing new for
+    /// hours, so the app hears by itself when that is over: once no app can ask something because of the last line.
+    fn lets_go(&self) {
+        let (place, now) = (&self.place, self.place.clock.now());
+        if !place.stays_behind() || self.goes_on_there() {
+            return self.rests.set(None);
+        }
+        let since = self.rests.get().unwrap_or(now);
+        self.rests.set(Some(since));
+        if now - since >= COMES_WITHIN.as_secs_f64() {
+            place.rests();
+        }
     }
 
     async fn fulfil(&self, wish: Wish) -> Result<(), Refusal> {
@@ -431,6 +450,11 @@ impl Session {
 
     fn is_at_work(&self) -> bool {
         self.place.floor.is_busy() || self.live.is_at_work()
+    }
+
+    /// Whether the next line can go on from the last one. What they say now can be about that, too.
+    fn goes_on_there(&self) -> bool {
+        self.place.floor.is_busy() || self.live.goes_on() || self.place.client.they_talk().is_some()
     }
 
     /// What somebody can mean who says or types something now.

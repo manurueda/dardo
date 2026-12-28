@@ -76,14 +76,19 @@ pub(crate) fn wrong(said: &str, text: &Text, form: Form, numbers: &[u64], room: 
     if let Some(sign) = has_a_sign(said) {
         return Some(format!("there is a {sign} in it"));
     }
-    let (there, english) = (gaps::names(said), gaps::names(text.english(form)));
-    // English can say "a minute" where another one says the number.
-    let is_known = |gap: &str| english.contains(&gap) || gap == COUNT && text.counts();
+    let there = gaps::names(said);
+    // Whatever one form says, each can say: English has "a minute" where another one says the number. Only where there is
+    // nobody and nothing it may be missing.
+    let (filled, missing) = (text.gaps(), text.may_lack());
+    let is_known = |gap: &str| filled.contains(&gap) && !(form == Form::Nothing && missing.contains(&gap));
     if let Some(gap) = there.iter().find(|gap| !is_known(gap)) {
         return Some(format!("{{{gap}}} is not in the English one"));
     }
     // "A minute" says enough where it is for one minute alone.
     let is_clear = |gap: &str| gap == COUNT && numbers.len() == 1;
+    // And "one" is for 21 as well in Russian: it needs what the others need.
+    let is_for_more = form == Form::One && numbers.iter().any(|number| *number > 1);
+    let english = gaps::names(text.english(if is_for_more { Form::Other } else { form }));
     if let Some(gap) = english.iter().find(|gap| !there.contains(gap) && !is_clear(gap)) {
         return Some(format!("{{{gap}}} is missing"));
     }
@@ -368,6 +373,22 @@ until.other = \"until {time}\"
         }
         let without = told("steps.one = \"Ein Schritt\"\nsteps.other = \"Schritte\"");
         assert_eq!(without, ["xx.toml:6: window.steps.other: {count} is missing"]);
+    }
+
+    /// In Russian "one" is for 21, too.
+    #[test]
+    fn a_form_for_more_numbers_says_what_those_need() {
+        let english = format!("{ENGLISH}times.one = \"Once\"\ntimes.other = \"{{count}} times, every {{time}}\"\n");
+        let told = |one: &str| {
+            let forms = "[language]\nbelongs_to = \"en\"\n\n[language.forms]\none = \"n % 10 = 1 and n % 100 != 11\"\n";
+            let texts = format!("[window]\ntimes.one = \"{one}\"\ntimes.other = \"{{count}} Mal, alle {{time}}\"\n");
+            let all = Languages::of(&[("en", &english), ("xx", &format!("{forms}\n{texts}"))]).unwrap();
+            let mistakes = all.check();
+            mistakes.into_iter().map(|mistake| mistake.what).collect::<Vec<_>>()
+        };
+        assert_eq!(told("{count} Mal, alle {time}"), [""; 0]);
+        assert_eq!(told("Ein Mal"), ["window.times.one: {count} is missing"]);
+        assert_eq!(told("{count} Mal"), ["window.times.one: {time} is missing"]);
     }
 
     #[test]
