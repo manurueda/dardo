@@ -36,6 +36,7 @@ use super::screen::Screen;
 use super::steps::Shown;
 use super::terms::Terms;
 use super::trace::{Came, Trace, Traced, Traces};
+use super::unheard;
 use super::wire::Wire;
 use crate::services::{Judge, Services};
 
@@ -145,6 +146,12 @@ impl Workplace {
 
     pub fn error(&self, code: &str, message: impl Into<String>) {
         self.client.wire.error(code, message);
+    }
+
+    /// Of what they said, or only of a noise. `unvoiced`: it was a yes that does not count.
+    pub fn heard_nothing(&self, unvoiced: bool) {
+        let code = if unvoiced { unheard::NO_VOICE } else { unheard::CODE };
+        self.error(code, self.texts().hearing.nothing);
     }
 
     /// A few words for the user.

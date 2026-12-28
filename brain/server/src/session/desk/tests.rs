@@ -998,7 +998,7 @@ async fn a_question_says_that_nobody_heard_them() {
     let nothing_said_to = async |line: Option<&Question>| {
         desk.answer("", line);
         sleep(Duration::from_millis(1)).await;
-        world.app.values("error", "message")
+        world.app.values("error", "code")
     };
     // What began before it was asked. A countdown, which needs no answer. A payment, which has a
     // card of its own.
@@ -1010,14 +1010,24 @@ async fn a_question_says_that_nobody_heard_them() {
     for line in [None, Some(of(true, Matter::Line)), Some(of(false, Matter::Money))] {
         assert!(nothing_said_to(line.as_ref()).await.is_empty(), "{line:?}");
     }
-    assert_eq!(nothing_said_to(Some(&asked)).await, [ENGLISH.hearing.nothing]);
+    assert_eq!(nothing_said_to(Some(&asked)).await, ["audio"]);
     assert_eq!(
         (world.app.heard("confirm.request").len(), desk.question()),
         (1, Some(asked.clone()))
     );
+    // The app keeps the code, so one can count how often it was a yes.
+    desk.note(Note::Unvoiced);
+    assert_eq!(nothing_said_to(Some(&asked)).await, ["audio", "audio_no_voice"]);
     desk.answer("yes", Some(&asked));
     assert!(deletes.await.unwrap().ran());
-    assert_eq!(nothing_said_to(Some(&asked)).await.len(), 1, "nothing waits any more");
+    assert_eq!(nothing_said_to(Some(&asked)).await.len(), 2, "nothing waits any more");
+    // What the model asks has no card.
+    desk.tell(News::HeardNothing);
+    desk.tell(News::Talking(true));
+    assert_eq!(nothing_said_to(None).await[2..], ["audio_no_voice"]);
+    desk.tell(News::HeardNothing);
+    assert_eq!(nothing_said_to(None).await[3..], ["audio"], "that is over");
+    assert_eq!(world.app.values("error", "message"), [ENGLISH.hearing.nothing; 4]);
 }
 
 /// They see where it is, and Dardo does nothing until they have done it.

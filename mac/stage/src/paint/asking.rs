@@ -171,7 +171,10 @@ mod tests {
         for about in ["Press Send?", "Move 214 messages from last year to the bin?"] {
             assert!(size(about, why).h > size(about, "").h, "{about}");
         }
-        let long = "Send “I will be there at four, and the others a little later” to Ana, Grace and Theo?";
+        // This one takes all the lines that there are.
+        let long = "Send “I will be there at four, and the others a little later, once the last train is in” to Ana, Grace, Theo, Nora and Marta?";
+        let all = size("Press Send?", "").h + (MOST_LINES - 1) as f64 * Style::Large.letters().pitch;
+        assert_eq!(size(long, "").h, all);
         assert_eq!(size(long, why), size(long, ""));
     }
 
