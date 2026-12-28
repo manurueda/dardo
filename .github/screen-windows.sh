@@ -10,4 +10,6 @@ failed=
 for test in $tests; do
   e2e --exact "$test" --nocapture || failed="$failed $test"
 done
+# Its pictures of this screen have tests of their own, beside the code.
+cargo test --locked -p dardo-windows --no-default-features --lib capture -- --nocapture || failed="$failed capture"
 [ -z "$failed" ] || { echo "failed:$failed"; exit 1; }

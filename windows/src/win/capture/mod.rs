@@ -122,23 +122,8 @@ impl WinCapture {
         let d3d = &self.d3d;
         self.streams.get_mut(&hwnd).unwrap().latest(d3d)
     }
-}
 
-impl Capture for WinCapture {
-    fn refresh(&mut self) {
-        self.refresh_layout();
-    }
-
-    fn displays(&self) -> Vec<[f64; 4]> {
-        // Per-monitor DPI aware: points are physical pixels on Windows.
-        self.monitors.iter().map(Monitor::bounds).collect()
-    }
-
-    fn windows(&self) -> Vec<WindowInfo> {
-        probe::windows().into_iter().map(|(_, w)| w).collect()
-    }
-
-    fn grab(&mut self, display: u32, plan: &CapturePlan) -> Result<Option<Frame>, String> {
+    fn look(&mut self, display: u32, plan: &CapturePlan) -> Result<Option<Frame>, String> {
         // A point is a pixel here.
         let mut canvas = Canvas::new(plan, [1.0; 2]);
         if plan.keep.is_none() {
@@ -165,5 +150,63 @@ impl Capture for WinCapture {
             }
         }
         Ok(canvas.frame(Some(target)))
+    }
+}
+
+impl Capture for WinCapture {
+    fn refresh(&mut self) {
+        self.refresh_layout();
+    }
+
+    fn displays(&self) -> Vec<[f64; 4]> {
+        // Per-monitor DPI aware: points are physical pixels on Windows.
+        self.monitors.iter().map(Monitor::bounds).collect()
+    }
+
+    fn windows(&self) -> Vec<WindowInfo> {
+        probe::windows().into_iter().map(|(_, w)| w).collect()
+    }
+
+    /// Whoever talks to Dardo has it there all day, and it looks again after a look that failed.
+    /// So what may never work again is made anew.
+    fn grab(&mut self, display: u32, plan: &CapturePlan) -> Result<Option<Frame>, String> {
+        if self.d3d.is_lost() {
+            // What was made with it shows nothing new.
+            self.streams.clear();
+            self.d3d = D3d::new()?;
+        }
+        let frame = self.look(display, plan);
+        if frame.is_err() {
+            // It may have been opened while the screen was locked.
+            self.streams.clear();
+        }
+        frame
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use dardo_console::privacy::{CaptureScope, plan_capture};
+
+    use super::stream::tests::a_lost_one;
+    use super::*;
+
+    /// It looks at the screen of this computer, so it runs only where the tests of the whole
+    /// program do: `screen-windows.sh`.
+    #[test]
+    fn a_new_graphics_driver_takes_no_picture_away() {
+        if std::env::var("DARDO_WINDOWS_E2E").as_deref() != Ok("1") {
+            return eprintln!("skipped: set DARDO_WINDOWS_E2E=1 on a Windows desktop you can give to the test");
+        }
+        crate::win::init().unwrap();
+        let mut capture = WinCapture::new(None).unwrap();
+        let scope = CaptureScope::FullScreen { display: 1 };
+        let plan = plan_capture(&scope, capture.displays()[0], &capture.windows()).unwrap();
+        let sees = |capture: &mut WinCapture| capture.grab(1, &plan).map(|frame| frame.is_some());
+        assert_eq!(sees(&mut capture), Ok(true));
+        capture.d3d = a_lost_one();
+        assert!(capture.d3d.is_lost());
+        assert_eq!(sees(&mut capture), Ok(true));
+        assert!(!capture.d3d.is_lost());
     }
 }
