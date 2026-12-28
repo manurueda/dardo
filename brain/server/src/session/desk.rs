@@ -264,6 +264,10 @@ impl Desk for LiveDesk {
         }
     }
 
+    fn written_by(&self, model: &str) {
+        self.asked.written_by(model);
+    }
+
     fn note(&self, note: Note<'_>) {
         match note {
             Note::Asks(shown) => {

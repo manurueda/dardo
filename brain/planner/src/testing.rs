@@ -361,6 +361,7 @@ impl World {
             fast_path: true,
             threshold: 0.6,
             timeout: Duration::from_secs(5),
+            looks_twice: false,
         };
         let decider: Rc<dyn Decider> = self.decider.clone();
         Rc::new(Runner::new(

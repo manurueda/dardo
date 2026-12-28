@@ -78,12 +78,13 @@ What counts, above all:
   as many as you chose in the settings, and then it happens, unless you say anything
   but a yes or thanks. With "At once" in its place it just happens, and so it does once
   you say "yes to all": also messages to many people, and what you had said not to do, if
-  Claude still wants it after a second look. Who does not look does not see it, and while the screen is locked nobody can: then it waits
-  for a yes. A password that you did not ask it to type waits for one, and so do what
-  another program asks for and a text that hides a command: letters spelled in
-  escape codes, or a line that starts another agent. For everything else there is
-  "Ask me" under "Before it acts" in the settings: choose it when you leave the agent
-  alone, or with pages you do not trust.
+  Claude Code still wants it after a second look. With any other model, what you had said
+  not to do waits for your yes there too. Who does not look does not see it, and while the
+  screen is locked nobody can: then it waits for a yes. A password that you did not
+  ask it to type waits for one, and so do what another program asks for and a text
+  that hides a command: letters spelled in escape codes, or a line that starts
+  another agent. For everything else there is "Ask me" under "Before it acts" in the
+  settings: choose it when you leave the agent alone, or with pages you do not trust.
 - **Your money.** It goes out by a yes that says so, "yes, pay" or "buy it", and never
   by "yes" or by silence. Whoever says the whole of it near the microphone is believed,
   and so is a click on **Yes**. The question waits until you answer. After your yes

@@ -147,6 +147,9 @@ pub trait Desk {
     /// The lines from now on are for this entry of the list, or for none.
     fn works_for(&self, _: Option<Id>) {}
 
+    /// The model of this name writes them. Of one that hears the user by itself nobody says it.
+    fn written_by(&self, _model: &str) {}
+
     /// The user begins to say something new: nothing is under way that it could
     /// be about, and nothing was asked. Its lines do not go on from the ones
     /// until now.

@@ -24,7 +24,7 @@ use tokio::time::{sleep, timeout};
 
 use crate::session::asked::MAX_WORDS;
 use crate::session::board::Ending;
-use crate::session::live::testing::{config, desk, world};
+use crate::session::live::testing::{config, desk, desk_of_nobody, world};
 use crate::session::planning::Wanted;
 use crate::session::refusal::BUSY;
 use crate::session::reported::name;
@@ -1060,6 +1060,72 @@ async fn at_once_no_word_of_theirs_makes_it_ask_line_by_line() {
         }
         let asked = world.app.heard("confirm.request");
         assert!(asked.iter().all(|asked| asked["by_itself"] == true), "{asked:?}");
+    }
+}
+
+/// What waits for them, in the order in which it came.
+fn questions(world: &World) -> Vec<Value> {
+    let mut asked = world.app.heard("confirm.request");
+    asked.retain(|asked| asked["by_itself"] != true);
+    asked
+}
+
+/// Any other model may just write its line again. So they are asked, and their yes is for the rest of what they asked
+/// for. Of one that hears them by itself nobody says who it is.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn at_once_what_they_said_not_to_do_waits_unless_claude_code_writes_the_lines() {
+    for (model, looks_twice) in [
+        (Some("claude-code:m"), true),
+        (Some("ollama:m"), false),
+        (Some("anthropic:claude-m"), false),
+        (None, false),
+    ] {
+        let terms = json!({
+            "mode": "drive", "confirmations": false, "ultra_fast": true, "capabilities": ["countdown", "ax.at"],
+        });
+        let (world, live) = world(terms, judged_by_words());
+        world.app.there.replace(Some(named("AXButton", "Delete")));
+        let desk = desk_of_nobody(&world, &live).await;
+        model.into_iter().for_each(|model| desk.written_by(model));
+        desk.tell(heard("tidy up my mail, but don't delete any", false));
+        let turn = desk.take_turn().unwrap();
+        let mut first = turn.act("click 10 10");
+        if looks_twice {
+            assert!(first.await.unwrap().to_string().contains("second look"));
+        } else {
+            assert!(timeout(Duration::from_secs(9), &mut first).await.is_err(), "it waits");
+            desk.answer("yes", desk.question().as_ref());
+            assert!(first.await.unwrap().ran());
+        }
+        // The same once more goes by itself while they hear of it.
+        world.app.says_yes.set(true);
+        assert!(turn.act("click 10 10").await.unwrap().ran(), "{model:?}");
+        assert_eq!(questions(&world).len(), usize::from(!looks_twice), "{model:?}");
+    }
+}
+
+/// Claude looked twice while it talked with them, and hands the rest over. That look is no word of theirs, and another
+/// model has not looked.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn whoever_goes_on_does_not_have_the_second_look_of_claude() {
+    for (model, asks) in [("claude-code:m", 0), ("ollama:m", 1)] {
+        let terms = json!({
+            "mode": "drive", "confirmations": false, "ultra_fast": true, "capabilities": ["countdown", "ax.at"],
+        });
+        let (world, live) = world(terms, judged_by_words());
+        world.app.there.replace(Some(named("AXButton", "Delete")));
+        world.app.says_yes.set(true);
+        let does_it = ScriptedModel::new(["click 10 10\nDONE Tidy."]);
+        does_it.name.set(model);
+        world.services.kept.replace(Some(does_it));
+        let desk = desk(&world, &live).await;
+        desk.tell(heard("tidy up my mail, but don't delete any", false));
+        let first = desk.take_turn().unwrap().act("click 10 10").await.unwrap();
+        assert!(first.to_string().contains("second look"), "{first}");
+        let job = desk.delegate("tidy up my mail").unwrap();
+        assert!(job.ended.await.starts_with("done"), "{model}");
+        assert_eq!(world.app.lines(), ["click 10 10"], "{model}");
+        assert_eq!(questions(&world).len(), asks, "{model}");
     }
 }
 

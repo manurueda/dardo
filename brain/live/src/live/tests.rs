@@ -198,6 +198,17 @@ async fn a_failed_transcription_is_told_and_the_next_one_works() {
         .await;
 }
 
+/// What they are asked can depend on that, and only the one who talks is certain who it is.
+#[tokio::test(start_paused = true)]
+async fn the_desk_hears_which_model_writes_the_lines() {
+    LocalSet::new()
+        .run_until(async {
+            let call = Call::start(ok(&["hello"]), ["Hi!"]).await;
+            assert_eq!(*call.world.desk.written_by.borrow(), "fake:scripted");
+        })
+        .await;
+}
+
 #[tokio::test(start_paused = true)]
 async fn ends_with_its_handle() {
     LocalSet::new()

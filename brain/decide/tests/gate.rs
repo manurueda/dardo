@@ -74,6 +74,7 @@ async fn click(decider: Option<Rc<dyn Decider>>, task: &str) -> Verdict {
         fast_path: true,
         threshold: 0.6,
         timeout: Duration::from_secs(20),
+        looks_twice: false,
     };
     let gate = Gate::new(decider, Rc::new(Nobody), settings, Rc::default());
     gate.assess(&line("click 500 300"), None, task, &Landing::default(), true)

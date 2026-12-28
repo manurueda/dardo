@@ -40,8 +40,15 @@ pub fn world(asked: Value, config: Config) -> (World, Rc<LiveMode>) {
     (world, live)
 }
 
-/// Turned on, and what the model may use.
+/// Turned on, and what Claude may use.
 pub async fn desk(world: &World, live: &Rc<LiveMode>) -> Rc<dyn Desk> {
+    let desk = desk_of_nobody(world, live).await;
+    desk.written_by(CLAUDE);
+    desk
+}
+
+/// The same, before a model has said who it is.
+pub async fn desk_of_nobody(world: &World, live: &Rc<LiveMode>) -> Rc<dyn Desk> {
     live.start(None, false);
     sleep(Duration::from_secs(1)).await;
     let finder = world.services.finder.borrow();

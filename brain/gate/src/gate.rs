@@ -6,7 +6,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
-use dardo_kernel::config::RiskCheck;
+use dardo_kernel::config::{RiskCheck, split_spec};
 use dardo_kernel::{Decider, Frame, Platform};
 use dardo_lines::apps::is_terminal_by_name;
 use dardo_lines::{Command, Element, Hold, Verb};
@@ -89,8 +89,8 @@ pub struct Ask {
 }
 
 /// How the user hears of a line that may do what they did not ask for. The deny
-/// rules always apply. What they said not to do waits for a yes, and where nothing waits
-/// for them the model has to look twice at it. Money waits for a yes, unless they may be
+/// rules always apply. What they said not to do waits for a yes, unless nothing waits for
+/// them and the model [`looks_twice`] at it. Money waits for a yes, unless they may be
 /// told of it ([`May::pays`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Asks {
@@ -166,6 +166,12 @@ pub trait Confirm {
     /// had said against it by then is in its way no longer. See [`AskedFor::settles`].
     fn settles(&self, does: &Effects);
 
+    /// The same by such a look. That is no word of theirs, and nobody else has looked. Without this
+    /// it counts like a yes.
+    fn looked_at(&self, does: &Effects) {
+        self.settles(does);
+    }
+
     /// The app that the lines go to, by the name it shows. `None`: nobody knows.
     fn app(&self) -> Option<String> {
         None
@@ -216,6 +222,16 @@ pub struct Settings {
     /// 0 to 1; at or above it the user is asked.
     pub threshold: f64,
     pub timeout: Duration,
+    /// Where nothing waits for the user, whoever writes the lines looks twice at what they said not
+    /// to do: see [`looks_twice`]. False: that waits for their yes all the same.
+    pub looks_twice: bool,
+}
+
+/// Whether the model of this name gets that second look. It is told that the line runs when it
+/// writes it again, so all depends on how it reads this. That was tried with Claude Code alone, and
+/// a small model may just write it again.
+pub fn looks_twice(model: &str) -> bool {
+    split_spec(model).0 == "claude-code"
 }
 
 pub struct Gate {
@@ -426,7 +442,7 @@ impl Gate {
                 verdict.was_in_doubt = self.is_in_doubt();
             }
             if verdict.let_go && was_refused {
-                self.settles(verdict.does.as_ref());
+                self.user.settles(&all_of(verdict.does.as_ref()));
             }
             verdict.action = action;
             verdict.reason += answer;
@@ -522,12 +538,6 @@ impl Gate {
             Early::Yes(_) => Some(verdict.gravest()),
             Early::Waits(why) => Some(why),
         }
-    }
-
-    /// When nobody knows what it does, it may be anything.
-    fn settles(&self, does: Option<&Effects>) {
-        let does = does.cloned().unwrap_or_else(Effect::all);
-        self.user.settles(&does);
     }
 
     /// How they hear of things in this request. "Yes to all" is for the rest of it.
@@ -630,8 +640,8 @@ impl Gate {
     }
 
     /// The model has read that "no" as well, and what they said after it. Where nothing waits
-    /// for them, it looks twice, and nobody asks them line after line whether they meant this.
-    /// What they named waits for them all the same while they have the time to say no.
+    /// for them, one that may looks twice, and nobody asks them line after line whether they
+    /// meant this. What they named waits for them all the same while they have the time to say no.
     fn is_for_the_model(&self, objection: Objection, asked: &AskedFor) -> bool {
         let way = self.way(asked);
         let is_told = match objection {
@@ -639,14 +649,14 @@ impl Gate {
             Objection::SaidNot => way == Asks::AtOnce,
             Objection::Waits => way.only_tells(),
         };
-        is_told && asked.program().is_none()
+        is_told && self.settings.looks_twice && asked.program().is_none()
     }
 
     /// The model reads why it did not run. When it writes the line again after that, it does.
     fn for_a_second_look(&self, verdict: Verdict) -> Verdict {
         // One that waits for their end comes again after it, and by then the model has read nothing yet.
         if self.has_finished() {
-            self.settles(verdict.does.as_ref());
+            self.user.looked_at(&all_of(verdict.does.as_ref()));
         }
         verdict.unasked(SAID_NO)
     }
@@ -654,7 +664,7 @@ impl Gate {
     /// A word of theirs holds this message of their list back, and nobody asks them about it: so
     /// the model looks at it once more.
     fn looks_twice(&self, asked: &AskedFor, does: Option<&Effects>) -> bool {
-        self.way(asked) == Asks::AtOnce && asked.holds_back(does)
+        self.settings.looks_twice && self.way(asked) == Asks::AtOnce && asked.holds_back(does)
     }
 
     /// A line that may send does no more than to open a chat when it clicks on what nobody can
@@ -717,7 +727,10 @@ impl Gate {
     ) -> bool {
         let sends = does.is_some_and(|does| does.contains(&Effect::Sends));
         let is_a_message = || on.is_some() || self.keyboard.sends_draft(cmd, held);
-        let is_another = || asked.has_a_list() && self.way(asked) != Asks::AtOnce && is_a_message();
+        // Of a list nothing asks at once, unless a word of theirs holds it back and nobody looks twice at it.
+        let is_held_back = || asked.holds_back(does) && !self.settings.looks_twice;
+        let hears_of_a_list = || self.way(asked) != Asks::AtOnce || is_held_back();
+        let is_another = || asked.has_a_list() && hears_of_a_list() && is_a_message();
         let hears_of_it = !self.settings.may.sends || is_another();
         sends && hears_of_it && !self.is_theirs_alone(on)
     }
@@ -875,6 +888,11 @@ struct Then {
     /// Else nobody saw what the window shows when it was time to press. One that is slow would show them the same sum
     /// again and again.
     can_look: bool,
+}
+
+/// When nobody knows what it does, it may be anything.
+fn all_of(does: Option<&Effects>) -> Effects {
+    does.cloned().unwrap_or_else(Effect::all)
 }
 
 /// What the line types where a password goes.

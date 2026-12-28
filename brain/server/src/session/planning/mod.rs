@@ -506,6 +506,7 @@ impl Planning {
     async fn carry_out(&self, at_work: &AtWork, model: &str, minds: Minds) -> Ending {
         let (place, task) = (&self.place, at_work.task);
         place.show(Label::Thinking);
+        at_work.asked.written_by(minds.model.name());
         let title = at_work.asked.cause().task;
         let space = place.config.coordinate_space.or(minds.model.space());
         let run = match place.run(

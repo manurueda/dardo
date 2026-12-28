@@ -246,8 +246,9 @@ impl Workplace {
         let pressing = Pressing::begin(&self.payments, &asked);
         let trace = turn.trace().clone();
         let (client, terms) = (self.client.clone(), self.terms.clone());
+        let safety = self.safety(mode, &asked);
         let hands = Rc::new(RunHands::new(client, terms, self.clock, asked, trace.clone()));
-        let gate = Gate::new(decider, hands.clone(), self.safety(mode), self.client.keyboard.clone());
+        let gate = Gate::new(decider, hands.clone(), safety, self.client.keyboard.clone());
         let parts = Parts {
             settings: Settings {
                 blind,
@@ -350,7 +351,7 @@ impl Workplace {
         }
     }
 
-    fn safety(&self, mode: Mode) -> dardo_gate::Settings {
+    fn safety(&self, mode: Mode, asked: &Asked) -> dardo_gate::Settings {
         let config = &self.config;
         dardo_gate::Settings {
             platform: self.terms.platform,
@@ -361,6 +362,7 @@ impl Workplace {
             fast_path: config.risk_fast_path,
             threshold: config.risk_threshold,
             timeout: seconds(config.risk_timeout_s),
+            looks_twice: asked.looks_twice(),
         }
     }
 

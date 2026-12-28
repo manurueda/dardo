@@ -10,7 +10,7 @@ use std::time::Duration;
 use dardo_gate::early::Why;
 use dardo_gate::{
     Action, Ask, AskedFor, Asks, Confirm, Effect, Effects, Gate, Keyboard, Landing, May, Reply, Settings, Verdict,
-    who_said_no,
+    looks_twice, who_said_no,
 };
 use dardo_kernel::config::RiskCheck;
 use dardo_kernel::testing::ScriptedDecider;
@@ -133,7 +133,7 @@ struct Desk {
     settings: Settings,
 }
 
-/// Background mode on a Mac.
+/// Background mode on a Mac, with Claude Code.
 pub fn settings() -> Settings {
     Settings {
         platform: Platform::Macos,
@@ -144,6 +144,7 @@ pub fn settings() -> Settings {
         fast_path: true,
         threshold: 0.6,
         timeout: Duration::from_secs(2),
+        looks_twice: true,
     }
 }
 
@@ -996,6 +997,68 @@ async fn at_once_the_model_looks_twice_at_what_they_said_not_to_do() {
         desk.settings.asks = asks;
         let became = becomes(&desk, AskedFor::in_words(words), &lines).await;
         assert_eq!(became, becomes_of, "{words}: {asks:?}");
+    }
+}
+
+/// The refusal says that the line runs when it is written again, and a small model just does that. So of any but Claude
+/// Code they are asked, and their yes is for the rest of what they asked for.
+#[tokio::test]
+async fn of_a_model_that_gets_no_second_look_they_are_asked_about_what_they_said_not_to_do() {
+    let (send, delete) = (button("Send"), button("Delete"));
+    let [sends, deletes] = [&send, &delete].map(|on| ("click 5 5", Some(on)));
+    for (asks, words, lines, after_a_yes, after_a_no) in [
+        (
+            Asks::AtOnce,
+            "write to Ana, but don't send it yet",
+            [sends, sends, deletes],
+            ["asked", "told", "told"],
+            ["asked", "asked", "told"],
+        ),
+        (
+            Asks::AtOnce,
+            "tidy up, but don't delete or send anything",
+            [sends, deletes, sends],
+            ["asked", "asked", "told"],
+            ["asked"; 3],
+        ),
+        (
+            Asks::AtOnce,
+            "tidy up\nno, wait",
+            [sends, deletes, sends],
+            ["asked", "told", "told"],
+            ["asked"; 3],
+        ),
+        (
+            Asks::Announces,
+            "tidy up\nno, wait",
+            [sends, deletes, sends],
+            ["asked", "told", "told"],
+            ["asked"; 3],
+        ),
+    ] {
+        for (says_yes, becomes_of) in [(true, after_a_yes), (false, after_a_no)] {
+            let mut desk = quiet_desk();
+            (desk.settings.asks, desk.settings.looks_twice) = (asks, false);
+            desk.user.yes.set(says_yes);
+            let became = becomes(&desk, AskedFor::in_words(words), &lines).await;
+            assert_eq!(became, becomes_of, "{words}: {asks:?}, yes: {says_yes}");
+        }
+    }
+}
+
+/// Another service can have a Claude, too, and nobody has tried that one here.
+#[test]
+fn only_claude_code_gets_a_second_look() {
+    for (model, looks) in [
+        ("claude-code:claude-opus-5-6", true),
+        ("claude-code", true),
+        ("anthropic:claude-opus-5-6", false),
+        ("ollama:claude-code", false),
+        ("openai-compatible:claude-code:m", false),
+        ("chatgpt:default", false),
+        ("", false),
+    ] {
+        assert_eq!(looks_twice(model), looks, "{model}");
     }
 }
 
@@ -2473,6 +2536,30 @@ async fn a_message_that_a_word_of_theirs_holds_back_is_looked_at_twice_where_not
         desk.settings.may.sends = may_send;
         let became = becomes(&desk, to_all.clone(), &[returns, returns]).await;
         assert_eq!(became, becomes_of, "{asks:?}, may send: {may_send}");
+    }
+}
+
+/// It asks by itself, as in the other ways. Nobody else on the list is a question.
+#[tokio::test]
+async fn at_once_a_message_that_is_held_back_asks_where_nobody_looks_twice() {
+    let (message, send) = (Arc::new(element("AXTextArea", "Message")), button("Send"));
+    let (returns, sends) = (("press return", Some(&message)), ("click 5 5", Some(&send)));
+    let of_the_list = AskedFor::in_words("manda un mensaje a cada uno").with_a_list(false);
+    for (is_held_back, lines, becomes_of) in [
+        (true, [returns, returns], ["asked"; 2]),
+        (true, [sends, returns], ["asked"; 2]),
+        (true, [("click 5 5", None), returns], ["runs", "asked"]),
+        (false, [returns, returns], ["runs"; 2]),
+    ] {
+        let mut desk = desk();
+        (desk.settings.asks, desk.settings.looks_twice) = (Asks::AtOnce, false);
+        let asked_for = of_the_list.clone().held_back(is_held_back);
+        let became = becomes(&desk, asked_for, &lines).await;
+        assert_eq!(became, becomes_of, "{lines:?}, held back: {is_held_back}");
+        // They hear of it once they have finished, so nothing waits for what they say just now.
+        let (gate, cmd) = (desk.gate(), line("press return"));
+        let checked = gate.assess(&cmd, None, "", &landing(Some(&message)), true).await;
+        assert!(!gate.sends_by_a_list(&cmd, &checked));
     }
 }
 

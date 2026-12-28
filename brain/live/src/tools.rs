@@ -248,6 +248,7 @@ impl Tools {
     pub fn are_for(&self, model: &str, space: Space) {
         self.in_claude_code.set(model.starts_with("claude-code"));
         self.targets.are_in(space);
+        self.desk.written_by(model);
     }
 
     /// What the numbers in its lines count.

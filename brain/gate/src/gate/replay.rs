@@ -266,6 +266,7 @@ impl Case {
             fast_path: self.fast_path,
             threshold: self.threshold,
             timeout: Duration::from_secs(2),
+            looks_twice: false,
         };
         let keyboard = Rc::new(Keyboard::holding(holds(&self.held), &self.typed, self.overflow));
         let used = (!self.says.is_null()).then(|| decider.clone() as Rc<dyn Decider>);

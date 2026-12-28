@@ -103,16 +103,19 @@ may run, and checks what came of it.
    ("don't send it yet") waits for a yes. Where they want no questions, by "At
    once" or by "yes to all", the model looks twice at that, too, and nobody asks
    them line by line (`Objection` in `brain/gate`): only money, Dardo itself and
-   what a rule holds back still wait. When a field says that its message is for
-   somebody whom nobody named, and Claude has not seen that their chat is open,
-   nothing is written there: it looks first. Messages to three people or more are
-   a list, which the user sees and says yes to once, unless they want no
-   questions. That yes is for one message to each of them, in the order of the
-   list. The session keeps it and not Claude (`agreed.rs` in `brain/server`): any
-   other message waits for a yes of its own, and whoever may have theirs already
-   is looked at first. While they still talk, a line goes out only when it needs no
-   question and can be taken back (`early.rs` in `brain/gate`). Any other one waits
-   for their end, without a word to anybody, and passes the gate again then.
+   what a rule holds back still wait. Such a second look is for Claude Code alone
+   (`looks_twice` there), as it says who it is itself: another model may just write
+   the line again, so there all that they said no to waits for a yes. When a
+   field says that its message is for somebody whom nobody named, and Claude has
+   not seen that their chat is open, nothing is written there: it looks first.
+   Messages to three people or more are a list, which the user sees and says yes
+   to once, unless they want no questions. That yes is for one message to each
+   of them, in the order of the list. The session keeps it and not Claude
+   (`agreed.rs` in `brain/server`): any other message waits for a yes of its
+   own, and whoever may have theirs already is looked at first. While they still
+   talk, a line goes out only when it needs no question and can be taken back
+   (`early.rs` in `brain/gate`). Any other one waits for their end, without a
+   word to anybody, and passes the gate again then.
 6. The app does it and says what came of it. In Drive, nothing opens twice:
    `open "Figma"` goes to the tab of that name when no app is called so, and a link
    to the page that a browser has open. The model hears that it was there. The next

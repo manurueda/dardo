@@ -117,6 +117,8 @@ pub struct AskedFor {
     is_by_itself: bool,
     /// Words of theirs were lost since they asked for this, and it may have been "no".
     is_in_doubt: bool,
+    /// See [`AskedFor::looked_at`].
+    before_a_look: Option<Box<AskedFor>>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -142,12 +144,12 @@ impl AskedFor {
     /// In the user's own words, the last ones last, each time they spoke on a
     /// line of its own.
     pub fn in_words(words: &str) -> AskedFor {
-        AskedFor::in_turns(&[(words, &Effects::new())])
+        AskedFor::in_turns(&[(words, Effects::new())])
     }
 
     /// The same, and with the words of each time that they spoke whatever [settled](Self::settles)
     /// since.
-    pub fn in_turns(turns: &[(&str, &Effects)]) -> AskedFor {
+    pub fn in_turns(turns: &[(&str, Effects)]) -> AskedFor {
         let mut wants = Wants::default();
         for (words, settled) in turns {
             words.lines().for_each(|line| wants.follow(line));
@@ -658,6 +660,21 @@ impl AskedFor {
     pub fn settles(&mut self, does: &Effects) {
         self.is_held_back &= !self.is_for_a_list(Some(does));
         self.wants.settles(does);
+    }
+
+    /// Some of it is settled only because a model [looked twice](crate::looks_twice) at it. `before`: all of it without
+    /// that, for one that has not.
+    pub fn looked_at(mut self, before: AskedFor) -> AskedFor {
+        self.before_a_look = Some(Box::new(before));
+        self
+    }
+
+    /// For a model that goes on with it, and does not look twice.
+    pub fn before_a_look(self) -> AskedFor {
+        match self.before_a_look {
+            Some(before) => *before,
+            None => self,
+        }
     }
 }
 

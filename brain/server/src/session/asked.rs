@@ -6,11 +6,12 @@
 mod open;
 
 use std::cell::{Cell, RefCell};
+use std::mem::take;
 use std::rc::Rc;
 
 use dardo_gate::{
     AskedFor, Asks, Effect, Effects, Reply, approves, asks_first, is_a_bare_no, is_another_try, is_still, is_worth,
-    is_yes_or_no, pays_for, reader, refers_back, says_how_it_pays,
+    is_yes_or_no, looks_twice, pays_for, reader, refers_back, says_how_it_pays,
 };
 use dardo_kernel::noted::{NoNotes, Noted, Notes, Who};
 use dardo_lines::{Element, LineId};
@@ -108,6 +109,8 @@ struct Said {
     to: String,
     /// What they had said against, and it is in the way no longer: see [`AskedFor::settles`].
     settled: Effects,
+    /// The same, but only because the model looked twice.
+    looked_at: Effects,
 }
 
 /// What was pressed to pay.
@@ -246,6 +249,9 @@ pub struct Asked {
     paying: RefCell<Option<Rc<Paying>>>,
     /// What its lines are for, on the list of all that they want.
     works: Works,
+    /// See [`dardo_gate::looks_twice`]. False until a model says that it writes the lines: at one of their own nobody
+    /// could look twice.
+    looks_twice: Cell<bool>,
 }
 
 impl Asked {
@@ -291,9 +297,17 @@ impl Asked {
             .is_some_and(|agreed| agreed.refuses(no))
     }
 
-    /// They said yes to what does this, or the model looks twice at it: see
-    /// [`AskedFor::settles`].
+    /// They said yes to what does this: see [`AskedFor::settles`].
     pub fn settles(&self, does: &Effects) {
+        self.lets(does, |said| &mut said.settled);
+    }
+
+    /// The model looks twice at what does this.
+    pub fn looked_at(&self, does: &Effects) {
+        self.lets(does, |said| &mut said.looked_at);
+    }
+
+    fn lets(&self, does: &Effects, by: impl Fn(&mut Said) -> &mut Effects) {
         if *does == Effects::from([Effect::Sends]) {
             self.agreed.borrow_mut().iter_mut().for_each(Agreed::is_looked_at);
         }
@@ -301,8 +315,30 @@ impl Asked {
             Some(cause) => cause.borrow_mut().asked.settles(does),
             None => {
                 let mut said = self.said.borrow_mut();
-                said.iter_mut().for_each(|said| said.settled.extend(does));
+                said.iter_mut().for_each(|said| by(said).extend(does));
             }
+        }
+    }
+
+    /// The model of this name writes the lines from now on. It may go on with what another one began.
+    pub fn written_by(&self, model: &str) {
+        self.looks_twice.set(looks_twice(model));
+        if let Some(cause) = &self.once {
+            let mut cause = cause.borrow_mut();
+            cause.asked = self.as_it_counts(take(&mut cause.asked));
+        }
+    }
+
+    /// Whether it gets a second look at what they said not to do.
+    pub fn looks_twice(&self) -> bool {
+        self.looks_twice.get()
+    }
+
+    /// The look of another model counts only for one that gets such looks itself.
+    fn as_it_counts(&self, asked: AskedFor) -> AskedFor {
+        match self.looks_twice() {
+            true => asked,
+            false => asked.before_a_look(),
         }
     }
 
@@ -726,7 +762,7 @@ impl Asked {
             cause.task = format!("{}\n{more}", cause.task);
             // A model may have put that in words.
             cause.is_theirs = false;
-            cause.asked.adds(asked);
+            cause.asked.adds(self.as_it_counts(asked));
             *self.meanwhile.borrow_mut() += &format!("{more}\n");
         }
     }
@@ -765,6 +801,7 @@ impl Asked {
             goes_on: goes_on || refers_back(words),
             to: self.told.borrow().clone(),
             settled: Effects::new(),
+            looked_at: Effects::new(),
         });
         let too_old = said.iter().rev().scan(0, |length, said| {
             *length += len(&said.words);
@@ -801,17 +838,27 @@ impl Asked {
             return cause.borrow().clone();
         }
         let said = self.said.borrow();
-        let told = said.last().map_or("", |said| &said.to);
-        let turns = request(&said).iter().map(|said| (&*said.words, &said.settled));
+        let asked = asked_for(&said, |said| &said.settled | &said.looked_at);
+        let is_looked_at = request(&said).iter().any(|said| !said.looked_at.is_empty());
         Cause {
             task: end(&lines(&said)).trim().into(),
             is_theirs: true,
-            asked: AskedFor::in_turns(&turns.collect::<Vec<_>>())
-                .to(told)
-                .in_the_tongue_of(&lines(&said)),
+            asked: match is_looked_at {
+                true => asked.looked_at(asked_for(&said, |said| said.settled.clone())),
+                false => asked,
+            },
             ..Cause::default()
         }
     }
+}
+
+/// What they want by their last request. What is `settled` of it is in the way no longer.
+fn asked_for(said: &[Said], settled: impl Fn(&Said) -> Effects) -> AskedFor {
+    let told = said.last().map_or("", |said| &said.to);
+    let turns = request(said).iter().map(|said| (&*said.words, settled(said)));
+    AskedFor::in_turns(&turns.collect::<Vec<_>>())
+        .to(told)
+        .in_the_tongue_of(&lines(said))
 }
 
 /// The last one, with what they said about it since.

@@ -210,6 +210,8 @@ pub struct FakeDesk {
     pub finds_in: Cell<Duration>,
     pub is_harmless: Cell<bool>,
     pub is_ultra_fast: Cell<bool>,
+    /// The model that writes the lines, as it says itself.
+    pub written_by: RefCell<String>,
     /// They do nothing on the computer.
     pub is_lesson: Cell<bool>,
     /// What the requests begin with that a model reads.
@@ -366,6 +368,10 @@ impl FakeDesk {
 impl Desk for FakeDesk {
     fn works_for(&self, id: Option<Id>) {
         self.works_for.set(id);
+    }
+
+    fn written_by(&self, model: &str) {
+        self.written_by.replace(model.into());
     }
 
     fn tell(&self, news: News) {

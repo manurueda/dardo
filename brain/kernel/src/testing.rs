@@ -63,9 +63,10 @@ pub struct Sent {
 
 /// A model that plays its replies in order, then says nothing. Behind an `Rc`
 /// it is a conversation too.
-#[derive(Default)]
 pub struct ScriptedModel {
     replies: RefCell<VecDeque<Reply>>,
+    /// `vendor:model`: some things depend on who it is.
+    pub name: Cell<&'static str>,
     pub sent: RefCell<Vec<Sent>>,
     /// All pictures that it was sent.
     pub pictures: RefCell<Vec<Rc<Frame>>>,
@@ -80,6 +81,23 @@ pub struct ScriptedModel {
     pub starts: Cell<Option<Instant>>,
     /// The plan that it runs on, which has no more when it does not answer. An error can say that it is somebody else's.
     pub plan: RefCell<Option<LimitsNow>>,
+}
+
+impl Default for ScriptedModel {
+    fn default() -> ScriptedModel {
+        ScriptedModel {
+            replies: RefCell::default(),
+            name: Cell::new("fake:scripted"),
+            sent: RefCell::default(),
+            pictures: RefCell::default(),
+            space: Space::default(),
+            is_paid: Cell::default(),
+            forgot: Cell::default(),
+            readied: Cell::default(),
+            starts: Cell::default(),
+            plan: RefCell::default(),
+        }
+    }
 }
 
 impl ScriptedModel {
@@ -143,7 +161,7 @@ impl ScriptedModel {
 
 impl Model for ScriptedModel {
     fn name(&self) -> &str {
-        "fake:scripted"
+        self.name.get()
     }
 
     fn space(&self) -> Space {
@@ -157,7 +175,7 @@ impl Model for ScriptedModel {
 
 impl Conversation for Rc<ScriptedModel> {
     fn name(&self) -> &str {
-        "fake:scripted"
+        self.name.get()
     }
 
     fn space(&self) -> Space {

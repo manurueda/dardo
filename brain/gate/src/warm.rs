@@ -77,6 +77,7 @@ fn judge(asked: &str, text: &str, [field, button]: [&str; 2]) {
         fast_path: true,
         threshold: 1.0,
         timeout: Duration::ZERO,
+        looks_twice: false,
     };
     let user = Rc::new(Somebody(AskedFor::in_words(asked)));
     let gate = Gate::new(None, user, settings, Rc::default());

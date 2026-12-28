@@ -221,6 +221,68 @@ mod tests {
         assert!(!world.place.floor.is_busy());
     }
 
+    /// With "At once" on, too. Whoever answers says who it is: the settings name Claude Code here each time.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn what_they_said_not_to_do_waits_for_them_unless_claude_code_writes_it_twice() {
+        let chat = named("AXTextArea", "Type a message to Ana");
+        let sends = ["type \"I am late\"\npress return\n", "press return\n"];
+        let clicks = ["click 10 10\n", "click 10 10\n"];
+        for (words, there, [first, second], line) in [
+            (
+                "write to Ana that I am late, but don't send it yet",
+                chat,
+                sends,
+                "press return",
+            ),
+            (
+                "tidy up my mail, but don't delete any",
+                named("AXButton", "Delete"),
+                clicks,
+                "click 10 10",
+            ),
+            (
+                "ordena mi correo, pero no borres nada",
+                named("AXButton", "Eliminar"),
+                clicks,
+                "click 10 10",
+            ),
+        ] {
+            for (is_kept, model, end) in [
+                (true, "claude-code:m", "DONE Tidy."),
+                (true, "ollama:m", "DONE Tidy."),
+                (false, "claude-code:m", "done \"Tidy.\""),
+                (false, "ollama:m", "done \"Tidy.\""),
+            ] {
+                for at_once in [false, true] {
+                    let terms = json!({
+                        "mode": "drive", "confirmations": false, "ultra_fast": at_once,
+                        "capabilities": ["ax.focus", "ax.at", "countdown"],
+                    });
+                    let config = Config {
+                        provider: "claude-code:m".into(),
+                        ..judged_by_words()
+                    };
+                    let answers = ScriptedModel::new([first, second, end]);
+                    answers.name.set(model);
+                    let world = World::with(terms, answers.clone(), config);
+                    world.services.kept.replace(is_kept.then_some(answers));
+                    world.app.there.replace(Some(there.clone()));
+                    world.app.focused.replace(Some(there.clone()));
+                    world.app.says_yes.set(true);
+                    ask(&world, typed(words)).await;
+                    let case = format!("{words}: {model}, kept: {is_kept}, at once: {at_once}");
+                    let ran = world.app.lines();
+                    assert!(ran.iter().any(|ran| ran == line), "{case}: {ran:?}");
+                    let mut waited = world.app.heard("confirm.request");
+                    waited.retain(|asked| asked["by_itself"] != true);
+                    // Their yes is for the rest of it.
+                    let looks_twice = at_once && model == "claude-code:m";
+                    assert_eq!(waited.len(), usize::from(!looks_twice), "{case}: {waited:?}");
+                }
+            }
+        }
+    }
+
     /// What the model is told, and the lines that ran by the time it answers.
     async fn first_step(terms: serde_json::Value, open: &[&str], words: &str) -> (String, Vec<String>) {
         let slow = Reply {

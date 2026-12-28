@@ -448,6 +448,10 @@ impl Confirm for RunHands {
         self.asked.settles(does);
     }
 
+    fn looked_at(&self, does: &Effects) {
+        self.asked.looked_at(does);
+    }
+
     fn app(&self) -> Option<String> {
         self.terms.app(&self.client.reported)
     }
