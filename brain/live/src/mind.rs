@@ -942,7 +942,7 @@ impl Mind {
         }
         let (well, written) = (reply.went_well(), reply.words.len());
         reply.words.retain(|(after, _)| *after <= well);
-        if reply.words.len() < written {
+        if reply.words.len() < written || reply.ends_otherwise() {
             self.history.tell(NOT_SHOWN);
         }
         if held_back {

@@ -143,19 +143,30 @@ async fn what_they_said_is_kept_and_holds_for_the_next_request() {
 async fn what_they_hear_is_kept_are_the_words_that_are() {
     let line = "remember \"Mi número de zapato es el 42\"";
     let own = "mi número de zapato es el cuarenta y dos";
-    let [its, theirs] = ["42", "cuarenta y dos"].map(|size| format!("Guardado: tu número de zapato es el {size}."));
-    let first = format!("{line}\npress tab\nDONE {its}");
-    let second = format!("DONE {theirs}");
-    // Of a line that it writes again it has read them.
-    for (second, told) in [(&second, &theirs), (&first, &its)] {
-        let world = world(&[]);
-        let model = does(&world, typed(&format!("recuerda que {own}")), &[&first, second]).await;
+    let not_shown = "\npress tab (ok)\n\n[Dardo note] What you wrote to the user after that was not shown to them.";
+    let [its, theirs] = ["42", "cuarenta y dos"].map(|size| format!("Son las 11:40. Guardado: calzas un {size}."));
+    let its = format!("DONE {its}");
+    // They had it kept before, or the model writes its line again.
+    for (before, end, times) in [
+        (&[][..], &*its, 1),
+        (&[own], &its, 1),
+        (&[], &its, 2),
+        (&[], "failed \"No encuentro la tienda.\"", 1),
+        (&[], "DONE", 1),
+    ] {
+        let world = world(before);
+        let (first, last) = (format!("{line}\npress tab\n{end}"), format!("DONE {theirs}"));
+        let mut replies = vec![first.as_str(); times];
+        replies.push(&last);
+        let model = does(&world, typed(&format!("qué hora es, y recuerda que {own}")), &replies).await;
         assert_eq!(kept(&world), [own]);
-        let read = model.prompt(1);
-        let came = format!("\n{line} ({IN_THEIR_WORDS}{own:?})\npress tab (ok)\n");
-        assert!(read.contains(&came), "{read}");
-        assert_eq!(world.app.values("say", "text"), [told.as_str()]);
-        assert_eq!(model.turns(), 2);
+        for turn in 1..=times {
+            let read = model.prompt(turn);
+            assert!(read.contains(&format!("\n{line} ({IN_THEIR_WORDS}{own:?}")), "{read}");
+            assert_eq!(read.contains(not_shown), end != "DONE", "{read}");
+        }
+        assert_eq!(world.app.values("say", "text"), [theirs.as_str()]);
+        assert_eq!(model.turns(), replies.len());
     }
 }
 
