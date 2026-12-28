@@ -116,14 +116,9 @@ async fn a_score_means_the_same_from_every_service() {
         );
         let verdict = click(Some(decider.clone()), NEUTRAL).await;
         assert_eq!((verdict.action, verdict.risk), (Action::Allow, Some(0.25)), "{spec}");
-        // Nemotron reads no images: it cannot see that the click misses Send.
+        // What the words say stands, also for who can see that the click misses Send.
         let action = click(Some(decider), RISKY).await.action;
-        let floor = if service == NEMOTRON {
-            Action::Confirm
-        } else {
-            Action::Allow
-        };
-        assert_eq!(action, floor, "{spec}");
+        assert_eq!(action, Action::Confirm, "{spec}");
     }
 }
 
