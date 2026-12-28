@@ -959,6 +959,24 @@ async fn a_click_nobody_can_name_is_judged_by_what_they_said() {
     }
 }
 
+/// An app that is busy, or reads a list first, says late what a click would press.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_click_waits_for_the_name_of_what_it_presses() {
+    for ms in [0, 200, 400, 1400] {
+        let (world, live) = world(json!({"mode": "drive", "capabilities": ["ax.at"]}), judged_by_words());
+        world.app.there.replace(Some(named("AXButton", "Delete")));
+        world.app.tells_in.set(Duration::from_millis(ms));
+        world.app.says_yes.set(true);
+        let desk = desk(&world, &live).await;
+        desk.tell(heard("look for the mail from Ana", false));
+        assert!(
+            desk.take_turn().unwrap().act("click 10 10").await.unwrap().ran(),
+            "{ms}"
+        );
+        assert_eq!(world.app.heard("confirm.request").len(), 1, "{ms}");
+    }
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_question_can_be_answered_by_voice() {
     let (world, live) = world(json!({"mode": "drive"}), judged_by_words());
