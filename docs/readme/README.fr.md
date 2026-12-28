@@ -13,7 +13,16 @@
 
 <a id="let-claude-install-it"></a>
 
-<p align="center"><a href="../../docs/install.md"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/fr/aisphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/fr/aisphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/fr/ais-dark.webp"><img src="../../assets/readme/fr/ais-light.webp" alt="Ou laissez votre IA l’installer : Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source). Collez cette ligne dans la vôtre" width="100%"></picture></a></p>
+<h3 align="center">Ou laissez votre IA l’installer</h3>
+
+<p align="center">
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/claude-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Claude</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/chatgpt-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>ChatGPT</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/gemini-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Gemini</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/grok-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Grok</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/copilot-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Copilot</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/opencode-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>OpenCode</b>
+</p>
 
 ```text
 Install Dardo. Follow https://raw.githubusercontent.com/manurueda/dardo/main/docs/install.md
@@ -87,7 +96,7 @@ Il comprend 14 langues. « Ouvre Notes », « descends » et « appuie
 
 Cette fenêtre s’ouvre avec **Réglages**, dans le panneau. Vous y trouvez ce que vous pouvez lui dire, souvent avec un bouton pour essayer. Il y a aussi vos mots, vos raccourcis, ce que chaque nouvelle version a apporté et tout ce que vous avez demandé, étape par étape.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Son panneau : son état, avec les touches et l’interrupteur qui coupent son micro, vos dernières demandes, l’interrupteur pour travailler derrière les fenêtres, les tokens du jour, Settings (réglages) et Quit (quitter)" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/fr/word-dark.webp"><img src="../../assets/readme/fr/word-light.webp" alt="Un mot suffit." width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Son panneau : son état, avec les touches et l’interrupteur qui coupent son micro, vos dernières demandes, les tokens du jour, Settings (réglages) et Quit (quitter)" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/fr/word-dark.webp"><img src="../../assets/readme/fr/word-light.webp" alt="Un mot suffit." width="410"></picture>
 
 Cliquez sur la flèche dans la barre des menus. Vous voyez vos dernières demandes, ce qui n’a pas marché et ce qu’il a consommé aujourd’hui. L’interrupteur du haut coupe son micro, et la touche Contrôle aussi, si vous appuyez deux fois. Ce qu’il est en train de faire continue.
 
@@ -370,7 +379,7 @@ Si quelque chose ne marche pas, une [issue](https://github.com/manurueda/dardo/i
 - [Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent), d’aievolutionpl (MIT), pour les touches de Windows.
 - Cohere (Apache 2.0), NVIDIA et Moondream (CC BY 4.0) pour les modèles vocaux, et melser, istupakov et Olicorne pour en avoir fait des fichiers ONNX.
 - [Geist](https://github.com/vercel/geist-font), de Vercel et basement.studio (SIL Open Font License 1.1), pour les lettres.
-- Les noms et logos des IA appartiennent à leurs propriétaires. Ils montrent où la ligne d’installation fonctionne ; aucune de ces entreprises n’est derrière Dardo.
+- Les noms et logos d’Apple, de Windows, de Linux et des IA appartiennent à leurs propriétaires. Ils montrent où fonctionnent Dardo et la ligne d’installation ; aucune de ces entreprises n’est derrière Dardo.
 
 [MIT](../../LICENSE), comme l’original.
 

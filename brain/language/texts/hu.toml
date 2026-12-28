@@ -81,8 +81,6 @@ try_again = "Újrapróbálkozás"
 read = "Elolvasás"
 # en: Say “open Notes”
 say_something = "Mondja: „open Notes” (megnyitja a Jegyzeteket)"
-# en: Work behind my windows
-works_behind = "Munka az ablakaim mögött"
 # en: Recording your voice
 records = "Rögzíti a hangját"
 # en: Settings
@@ -148,8 +146,8 @@ microphone.short = "Engedély kell: Mikrofon"
 microphone.full = "A Dardo nem hallja Önt. Kapcsolja be a Dardót itt: Rendszerbeállítások > Adatvédelem és biztonság > Mikrofon."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "A Dardo csak a választott appokat éri el"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "A macOS csak azokat az appokat engedi használni a Dardónak, amelyeket Ön kiválasztott, és amit a Dardo gépel, elveszhet. Engedélyezze neki az egész Macet itt: Rendszerbeállítások > Adatvédelem és biztonság > System & App Protection Override. Vagy kapcsolja be a menüben ezt: „Munka az ablakaim mögött”, hogy ezek egyikében dolgozzon."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "A macOS csak azokat az appokat engedi használni a Dardónak, amelyeket Ön kiválasztott, és amit a Dardo gépel, elveszhet. Engedélyezze neki az egész Macet itt: Rendszerbeállítások > Adatvédelem és biztonság > System & App Protection Override. Vagy kapcsolja be a Dardo beállításaiban ezt: „Munka az ablakaim mögött”, hogy ezek egyikében dolgozzon."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Ön nem tudná leállítani a Dardót"
 # en: Your settings file has a mistake
@@ -503,6 +501,8 @@ microphone = "Mikrofon"
 system_default = "A rendszer szerinti"
 # en: One that is not connected
 not_connected = "Most nincs csatlakoztatva"
+# en: Work behind my windows
+works_behind = "Munka az ablakaim mögött"
 # en: Text size of answers
 text_size = "A válaszok szövegmérete"
 # en: Standard
@@ -1504,8 +1504,8 @@ gone = "A Claude Code megkapta az üzenetét."
 
 # en: It is open.
 is_open = "Megnyitva."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "Megnyitva, de az ablakai mögött. Ha látni szeretné, kapcsolja ki a Dardo menüjében: „{switch}”."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "Megnyitva, de az ablakai mögött. Ha látni szeretné, kapcsolja ki a Dardo beállításaiban: „{switch}”."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Egy képet másoltam a vágólapjára. Ez került annak a helyére, amit korábban másolt."

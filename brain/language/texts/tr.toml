@@ -81,8 +81,6 @@ try_again = "Yeniden dene"
 read = "Oku"
 # en: Say “open Notes”
 say_something = "“open Notes” (Notlar’ı aç) deyin"
-# en: Work behind my windows
-works_behind = "Pencerelerimin arkasında çalış"
 # en: Recording your voice
 records = "Sesinizi kaydediyor"
 # en: Settings
@@ -148,8 +146,8 @@ microphone.short = "Dardo için Mikrofon’a izin verin"
 microphone.full = "Dardo sizi duyamıyor. Sistem Ayarları > Gizlilik ve Güvenlik > Mikrofon bölümünde Dardo’yu etkinleştirin."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo yalnızca seçtiğiniz uygulamalarda"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "macOS, Dardo’nun yalnızca seçtiğiniz uygulamaları kullanmasına izin veriyor ve Dardo’nun yazdıkları kaybolabilir. Sistem Ayarları > Gizlilik ve Güvenlik > System & App Protection Override bölümünde ona tüm Mac için izin verin ya da o uygulamalardan birinde çalışması için menüde “Pencerelerimin arkasında çalış” seçeneğini açın."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS, Dardo’nun yalnızca seçtiğiniz uygulamaları kullanmasına izin veriyor ve Dardo’nun yazdıkları kaybolabilir. Sistem Ayarları > Gizlilik ve Güvenlik > System & App Protection Override bölümünde ona tüm Mac için izin verin ya da o uygulamalardan birinde çalışması için Dardo’nun ayarlarında “Pencerelerimin arkasında çalış” seçeneğini açın."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Siz isteseniz de Dardo duramaz"
 # en: Your settings file has a mistake
@@ -503,6 +501,8 @@ microphone = "Mikrofon"
 system_default = "Sistem saptanmışı"
 # en: One that is not connected
 not_connected = "Bağlı olmayan bir mikrofon"
+# en: Work behind my windows
+works_behind = "Pencerelerimin arkasında çalış"
 # en: Text size of answers
 text_size = "Yanıtların metin puntosu"
 # en: Standard
@@ -1504,8 +1504,8 @@ gone = "Mesajınız artık Claude Code’da."
 
 # en: It is open.
 is_open = "Uygulama açık."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "Uygulama açık ama pencerelerinizin arkasında. Görmek için Dardo’nun menüsünde “{switch}” seçeneğini kapatın."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "Uygulama açık ama pencerelerinizin arkasında. Görmek için Dardo’nun ayarlarında “{switch}” seçeneğini kapatın."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Panonuza bir görüntü kopyaladım. Daha önce kopyaladığınız şeyin yerini aldı."

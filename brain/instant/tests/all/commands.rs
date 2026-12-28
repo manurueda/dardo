@@ -17,6 +17,7 @@ const MAC: Situation = Situation {
     numbers: true,
     open: &[],
     apps: &[],
+    known: &[],
 };
 const WINDOWS: Situation = Situation {
     platform: Platform::Windows,

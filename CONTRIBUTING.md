@@ -63,6 +63,16 @@ things are and which rules the code keeps.
   DARDO_MAC=1 cargo test -p dardo-hands --test behind
   ```
 
+  One works behind a window of its own that covers the screen and has the keys: in
+  an app that it makes for that, and in a Chrome with a profile of its own. It says
+  of each thing whether it was done, whether Dardo saw it, and whether the front,
+  the pointer and the keys stayed. It takes a minute, and closes everything as soon
+  as somebody touches the Mac:
+
+  ```sh
+  DARDO_MAC=1 cargo test -p dardo-mac --test behind
+  ```
+
   One shows a dialog for some seconds, and measures how soon the app knows of it.
   Nobody may touch the Mac meanwhile:
 
@@ -96,7 +106,8 @@ has to be the one of the last release: without it, no app takes anything any mor
 3. Put a key, a password or what is on somebody's screen in a log, an error or a
    test.
 4. Bring an SDK of a vendor. A request is a URL, headers and JSON.
-5. Bring a dependency without an exact version and a reason.
+5. Bring a dependency without an exact version and a reason, or a file of others
+   without its license beside it.
 
 ## A language, or a sentence of one
 

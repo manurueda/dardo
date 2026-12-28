@@ -234,6 +234,23 @@ async fn an_answer_that_nobody_waits_for_is_no_loss() {
     assert_eq!(keeper.news(id).await, Turn::TakenBack);
 }
 
+/// Of the second reader: whoever talks again has not finished, whatever comes of what they say.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_waits_for_nothing_more_is_held_once_they_talk_again() {
+    let keeper = heard(&["Tell Ana that, eh,"]);
+    keeper.finishes();
+    let they = async {
+        sleep(seconds(5.0)).await;
+        keeper.talks();
+        keeper.finishes();
+    };
+    let (is_silent, ()) = join(keeper.stay_silent(), they).await;
+    assert!(!is_silent);
+    // It counts from their last sound on, and not from the call.
+    sleep(seconds(4.0)).await;
+    assert_eq!(ends_at(keeper.stay_silent()).await, 5.0);
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn silence_is_counted_from_the_call_and_anew_when_they_talk_again() {
     let keeper = heard(&["Open the mail."]);

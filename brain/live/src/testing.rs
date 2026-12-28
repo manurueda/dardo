@@ -6,8 +6,8 @@ use std::collections::VecDeque;
 use std::rc::{Rc, Weak};
 use std::time::Duration;
 
-use dardo_gate::{Matter, Question, Reply};
-use dardo_kernel::config::{Remembered, SpokenShortcut, SpokenShortcuts, ToDo, Words};
+use dardo_gate::{Looked, Matter, Question, Reply};
+use dardo_kernel::config::{Card, Remembered, SpokenShortcut, SpokenShortcuts, ToDo, Words};
 use dardo_kernel::job::{unless, wait_until};
 use dardo_kernel::online::Online;
 use dardo_kernel::{Frame, FrameRing, SessionClock};
@@ -16,6 +16,7 @@ use dardo_lines::{Area, Element, Point};
 use dardo_list::{Id, Work};
 use dardo_picture::Picture;
 use dardo_planner::{Ended, FrameHold, How, Posted};
+use dardo_protocol::NotDone;
 use dardo_protocol::brain::Unread;
 use dardo_text::tongue::Tongue;
 use futures_util::future::{LocalBoxFuture, ready};
@@ -23,7 +24,7 @@ use tokio::sync::Notify;
 use tokio::sync::mpsc::UnboundedSender;
 use tokio::time::{sleep, timeout};
 
-use crate::desk::{ActingTurn, Adds, Before, Delegated, Desk, News, Note, Order, Ordered, Since};
+use crate::desk::{ActingTurn, Adds, Before, Delegated, Desk, News, Note, Order, Ordered, Since, Works};
 use crate::eyes::Eyes;
 use crate::finder::Finder;
 use crate::plan::Plan;
@@ -212,6 +213,7 @@ pub struct FakeDesk {
     pub is_ultra_fast: Cell<bool>,
     /// The model that writes the lines, as it says itself.
     pub written_by: RefCell<String>,
+    pub works: RefCell<Works>,
     /// They do nothing on the computer.
     pub is_lesson: Cell<bool>,
     /// What the requests begin with that a model reads.
@@ -255,8 +257,11 @@ pub struct FakeDesk {
     pub again: RefCell<Vec<Vec<String>>>,
     pub since: RefCell<Since>,
     pub answers: RefCell<Vec<Reply>>,
+    /// So often they made a sound to it, and there were no words in that.
+    pub heard_nothing: Cell<usize>,
     acting: Rc<Cell<bool>>,
-    /// Once there is one: `press enter` waits for their yes when the list is in doubt about it, as in a session.
+    /// Once there is one: `press enter` waits as in a session, for their yes when the list is in doubt about it, and until
+    /// nothing more comes when they looked for a word.
     pub list: RefCell<Option<Rc<dyn Work>>>,
     works_for: Cell<Option<Id>>,
     /// What was sent waits, for this reason.
@@ -293,11 +298,23 @@ impl FakeDesk {
         self.acting.get()
     }
 
-    /// `None`: the line runs. One that is in doubt waits for half a minute for their yes.
+    /// `None`: the line runs. One that is in doubt waits for half a minute for their yes, and one in which they looked for
+    /// a word until nothing more comes.
     async fn is_let_go(&self, line: &str) -> Option<How> {
         let (list, id) = self.list.borrow().clone().zip(self.works_for.get())?;
-        if line != "press enter" || !list.has_finished(id) || !list.is_in_doubt(id) {
+        if line != "press enter" || !list.has_finished(id) {
             return None;
+        }
+        if !list.is_in_doubt(id) {
+            if list.looked_for_a_word(id) == Looked::Never {
+                return None;
+            }
+            if !list.stay_silent().await {
+                return Some(How::Denied(NotDone::OnlyAfterTheEnd.saying("sends")));
+            }
+            if list.looked_for_a_word(id) != Looked::Last {
+                return None;
+            }
         }
         self.lines.borrow_mut().push(format!("asks: {line}"));
         self.ask("Shall I?");
@@ -418,6 +435,10 @@ impl Desk for FakeDesk {
         self.is_ultra_fast.get()
     }
 
+    fn works(&self) -> Works {
+        self.works.borrow().clone()
+    }
+
     fn tongue(&self) -> Tongue {
         self.tongue.get()
     }
@@ -504,9 +525,9 @@ impl Desk for FakeDesk {
         Ok(self.to_do.list().join("\n"))
     }
 
-    fn repeat(&self, line: Repeating) -> Result<String, String> {
+    fn repeat(&self, line: Repeating) -> LocalBoxFuture<'_, Result<String, String>> {
         self.repeats.borrow_mut().push(line.to_string());
-        Ok("ok".into())
+        Box::pin(ready(Ok("ok".into())))
     }
 
     fn goes_on(&self) -> Option<String> {
@@ -522,6 +543,18 @@ impl Desk for FakeDesk {
         let kept = self.remembered.change(|all| {
             all.retain(|one| Some(one.as_str()) != instead);
             all.push(what.into());
+        });
+        kept.map(|()| "ok".into()).ok_or("they want no memory".into())
+    }
+
+    fn know(&self, name: &str, parts: &[String]) -> Result<String, String> {
+        let kept = self.remembered.change_book(|book| {
+            book.cards.retain(|card| card.name != name);
+            book.cards.push(Card {
+                name: name.into(),
+                text: parts.join("\n"),
+                ..Card::default()
+            });
         });
         kept.map(|()| "ok".into()).ok_or("they want no memory".into())
     }
@@ -632,6 +665,9 @@ impl Desk for FakeDesk {
     }
 
     fn answer(&self, words: &str, seen: Option<&Question>) {
+        if words.is_empty() && seen.is_some() {
+            self.heard_nothing.set(self.heard_nothing.get() + 1);
+        }
         let reply = self.question().and_then(|question| question.reply(words, seen));
         if reply.is_some() {
             self.asks.take();
@@ -738,6 +774,13 @@ impl Drop for Asks<'_> {
 pub fn speech(ms: usize) -> Vec<i16> {
     let tone = |i: usize| (6_000.0 * (std::f64::consts::TAU * 200.0 * i as f64 / 24_000.0).sin()) as i16;
     (0..24 * ms).map(tone).collect()
+}
+
+/// A chair, paper, somebody who breathes: as loud as that, and nobody talks.
+pub fn scraping(ms: usize) -> Vec<i16> {
+    let next = |last: &u32| Some(last.wrapping_mul(1_664_525).wrapping_add(1_013_904_223));
+    let hiss = std::iter::successors(Some(3), next).map(|it: u32| (it >> 18) as i16 - 8_192);
+    hiss.take(24 * ms).collect()
 }
 
 /// Nobody does, and a room is never without any sound.

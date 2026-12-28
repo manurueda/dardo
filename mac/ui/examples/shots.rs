@@ -89,7 +89,7 @@ fn main() {
     };
     let used = View {
         tokens: Some((used, samples::NOW)),
-        ..samples::behind()
+        ..samples::ready()
     };
     let listening = View {
         tokens: samples::recorded().tokens,
@@ -112,7 +112,7 @@ fn main() {
         ("broken", samples::broken(), 0),
         ("loading", samples::loading(), 0),
         ("no-internet", samples::without_internet(), 0),
-        ("behind", used, 0),
+        ("used-most", used, 0),
         ("limits", samples::used_up(94), 0),
         ("working", samples::working(), 3),
         ("asks", asks.clone(), 0),
@@ -242,6 +242,7 @@ fn main() {
 
     for (name, view) in [
         ("general", ready.clone()),
+        ("general-behind", samples::behind()),
         ("general-programs", with(|settings| settings.programs_ask = true)),
         ("general-limits", samples::used_up(94)),
         ("general-up-to-date", samples::with_news(Update::UpToDate)),

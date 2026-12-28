@@ -26,6 +26,7 @@ members = [
   "brain/gate",
   "brain/writer",
   "brain/list",
+  "brain/knows",
   "brain/director",
   "brain/scouts",
   "brain/decide",
@@ -48,6 +49,7 @@ members = [
   "mac/update",
   "mac/voice",
   "docs/readme",
+  "notices",
 ]
 
 [workspace.package]
@@ -68,6 +70,7 @@ dardo-gate = { path = "brain/gate" }
 dardo-undo = { path = "brain/undo" }
 dardo-writer = { path = "brain/writer" }
 dardo-list = { path = "brain/list" }
+dardo-knows = { path = "brain/knows" }
 dardo-director = { path = "brain/director" }
 dardo-scouts = { path = "brain/scouts" }
 dardo-text = { path = "brain/text" }

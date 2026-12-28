@@ -1,6 +1,7 @@
 use std::time::Duration;
 
 use dardo_kernel::decider::{NOT_SHOWN, NOTHING_TO_SEE, SHOWN};
+use dardo_kernel::model::Cause;
 use dardo_kernel::testing::{Reply as Script, ScriptedDecider, ScriptedModel};
 use dardo_kernel::{FrameRing, ModelError, SessionClock};
 use dardo_language::ENGLISH;
@@ -383,6 +384,19 @@ async fn a_busy_model_is_asked_once_more_with_the_same_news() {
 
     let second = run(World::new(settings()), [busy(), busy()]).await;
     assert_eq!((second.outcome, second.model.turns()), (Outcome::Failed(busy()), 2));
+}
+
+/// Claude Code says so for a moment too, while another one renews their login.
+#[tokio::test(start_paused = true)]
+async fn whoever_is_said_to_be_signed_out_is_asked_for_once_more() {
+    let signed_out = || ModelError::new(Cause::SignedOut, "nobody is signed in");
+    let first = run(World::new(settings()), [Script::from(signed_out()), DONE.into()]).await;
+    assert_eq!((first.outcome, first.model.turns()), (done("it is open"), 2));
+    let second = run(World::new(settings()), [signed_out(), signed_out()]).await;
+    assert_eq!(
+        (second.outcome, second.model.turns()),
+        (Outcome::Failed(signed_out()), 2)
+    );
 }
 
 #[tokio::test(start_paused = true)]

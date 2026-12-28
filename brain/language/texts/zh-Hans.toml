@@ -80,8 +80,6 @@ try_again = "重试"
 read = "查看"
 # en: Say “open Notes”
 say_something = "说“打开备忘录”"
-# en: Work behind my windows
-works_behind = "在我的窗口后面干活"
 # en: Recording your voice
 records = "正在录你的声音"
 # en: Settings
@@ -145,8 +143,8 @@ microphone.short = "请为 Dardo 打开麦克风权限"
 microphone.full = "Dardo 听不见你说话。请在“系统设置 > 隐私与安全 > 麦克风”中打开 Dardo 的开关。"
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo 只能使用你选的应用"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "macOS 只让 Dardo 使用你选的应用，它打的字可能会丢失。请在“系统设置 > 隐私与安全 > System & App Protection Override”中允许它使用整台 Mac，或者在菜单里打开“在我的窗口后面干活”，让它在其中一个应用里干活。"
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS 只让 Dardo 使用你选的应用，它打的字可能会丢失。请在“系统设置 > 隐私与安全 > System & App Protection Override”中允许它使用整台 Mac，或者在 Dardo 的设置里打开“在我的窗口后面干活”，让它在其中一个应用里干活。"
 # en: Dardo could not stop for you
 cannot_be_stopped = "你叫停时，Dardo 会停不下来"
 # en: Your settings file has a mistake
@@ -498,6 +496,8 @@ microphone = "麦克风"
 system_default = "系统默认"
 # en: One that is not connected
 not_connected = "未连接的麦克风"
+# en: Work behind my windows
+works_behind = "在我的窗口后面干活"
 # en: Text size of answers
 text_size = "回答的文字大小"
 # en: Standard
@@ -1467,8 +1467,8 @@ gone = "Claude Code 已经收到你的消息了。"
 
 # en: It is open.
 is_open = "已经打开了。"
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "已经打开了，不过在你的窗口后面。想看到它，就在 Dardo 的菜单里关掉“{switch}”。"
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "已经打开了，不过在你的窗口后面。想看到它，就在 Dardo 的设置里关掉“{switch}”。"
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "我往剪贴板里拷贝了一张图片，它替换了你之前拷贝的内容。"

@@ -1,9 +1,10 @@
 //! What a hand and the list have to say to each other.
 
+use dardo_gate::Looked;
 use dardo_kernel::Sentence;
 use dardo_lines::LineId;
 use dardo_undo::Taken;
-use futures_util::future::LocalBoxFuture;
+use futures_util::future::{LocalBoxFuture, ready};
 
 use crate::entry::{Hand, Hold, Id, What};
 use crate::quest::{Finding, Quest};
@@ -38,6 +39,17 @@ pub trait Work {
 
     /// They said yes to a line of it.
     fn is_sure(&self, _: Id) {}
+
+    /// Whether they looked for a word while they said it. Then what goes out waits until [they stay
+    /// silent](Work::stay_silent).
+    fn looked_for_a_word(&self, _: Id) -> Looked {
+        Looked::Never
+    }
+
+    /// Ends when they have been silent for so long that nothing more comes. False: they talk again before that.
+    fn stay_silent(&self) -> LocalBoxFuture<'_, bool> {
+        Box::pin(ready(true))
+    }
 
     /// The number of the order that it belongs to. 0: nobody knows that entry.
     fn order(&self, id: Id) -> u32;

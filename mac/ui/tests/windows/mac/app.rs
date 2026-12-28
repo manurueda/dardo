@@ -85,7 +85,6 @@ pub fn the_arrows_and_return_do_what_they_do_in_a_menu(mtm: MainThreadMarker) {
         (UP, "Quit"),
         (DOWN, "Quit"),
         (UP, "Open the settings"),
-        (UP, "Work behind my windows"),
         (UP, LAST),
         (UP, "Live"),
         (UP, "Mute and unmute"),

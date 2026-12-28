@@ -16,6 +16,7 @@ pub const LIVE: Situation = Situation {
     numbers: true,
     open: &[],
     apps: &[],
+    known: &[],
 };
 
 fn line_in(situation: Situation, text: &str) -> Option<String> {

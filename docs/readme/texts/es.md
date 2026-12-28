@@ -14,17 +14,11 @@ Dardo es un agente para tu ordenador que controlas hablando.
 ## mac.title
 Mac
 
-## mac.needs
-macOS 14+, Apple silicon
-
 ## mac.shows
 Descargar para Mac
 
 ## windows.title
 Windows
-
-## top.first
-De prueba: le escribes
 
 ## windows.shows
 Descargar para Windows, una primera versión de prueba
@@ -35,17 +29,8 @@ Linux
 ## linux.shows
 Descargar para Linux, una primera versión de prueba
 
-## ais.names
-Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source)
-
 ## ais.title
 O que lo instale tu IA
-
-## ais.under
-Pega esta línea en la que uses
-
-## ais.shows
-{{ais.title}}: {{ais.names}}. {{ais.under}}
 
 ## badge.tests
 Más de 4.400 pruebas, todas en verde
@@ -429,7 +414,7 @@ van a tu IA
 Más: cómo cancelas, cómo señala, su panel y tus propios atajos
 
 ## panel.shows
-Su panel: cómo está, con las teclas y el interruptor que lo silencian, lo último que le han pedido, el interruptor para trabajar detrás de las ventanas, los tokens de hoy, los ajustes y salir
+Su panel: cómo está, con las teclas y el interruptor que lo silencian, lo último que le han pedido, los tokens de hoy, los ajustes y salir
 
 ## panel.text
 Haz clic en la flecha de la barra de menús. Ves lo último que le has pedido, qué ha salido mal y cuánto ha gastado hoy. El interruptor de arriba lo silencia, y Control dos veces también. Lo que está haciendo sigue.
@@ -775,7 +760,7 @@ Créditos
 - [Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent), de aievolutionpl (MIT), por las teclas de Windows.
 - Cohere (Apache 2.0), NVIDIA y Moondream (CC BY 4.0) por los modelos de voz, y melser, istupakov y Olicorne por convertirlos en archivos ONNX.
 - [Geist](https://github.com/vercel/geist-font), de Vercel y basement.studio (SIL Open Font License 1.1), por las letras.
-- Los nombres y logos de las IAs son de sus dueños. Dicen dónde sirve la línea para instalar; ninguna de esas empresas está detrás de Dardo.
+- Los nombres y logos de Apple, Windows, Linux y las IAs son de sus dueños. Dicen dónde funcionan Dardo y la línea para instalarlo; ninguna de esas empresas está detrás de Dardo.
 
 [MIT]({root}LICENSE), como el original.
 

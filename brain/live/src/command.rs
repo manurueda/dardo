@@ -10,7 +10,9 @@ use dardo_gate::early::Why;
 use dardo_kernel::job::unless;
 use dardo_lines::drawing::only_draws;
 use dardo_lines::repeating::Repeating;
-use dardo_lines::{self as lines, Button, Grammar, Point, Scale, Verb, all_said, is_verb, said, verb_of};
+use dardo_lines::{
+    self as lines, Button, Grammar, Point, Scale, Verb, all_said, around_instead, is_verb, said, verb_of,
+};
 use dardo_planner::{Ended, How, Obstacle, line_on};
 use dardo_text::text::prefix;
 use regex::Regex;
@@ -69,6 +71,8 @@ pub enum Command {
     /// The user wants this kept for good. `instead`: in place of the one that has
     /// these words.
     Remember { what: String, instead: Option<String> },
+    /// They call something by this name. `parts`: what else they call it, what it opens, and how it is.
+    Know { name: String, parts: Vec<String> },
     /// Or no longer: the one that has these words. `None`: nothing of it.
     Forget(Option<String>),
     /// The user says that for something longer from now on, or not any more.
@@ -127,12 +131,7 @@ impl Command {
             "tasks" if rest.is_empty() => Ok(Command::Tasks),
             "learn" => words(|word| Command::Learn { word, on: true }),
             "unlearn" => words(|word| Command::Learn { word, on: false }),
-            "remember" if rest.starts_with('"') => {
-                let mut all = all_said(rest).into_iter();
-                let what = all.next().unwrap_or_default();
-                let instead = all.next();
-                Ok(Command::Remember { what, instead })
-            }
+            "remember" if rest.starts_with('"') => Ok(remember(rest)),
             "forget" if rest == "all" => Ok(Command::Forget(None)),
             "forget" if rest.starts_with('"') => words(|what| Command::Forget(Some(what))),
             "shortcut" if rest.starts_with('"') => {
@@ -194,6 +193,7 @@ impl Command {
         !matches!(
             self,
             Command::Remember { .. }
+                | Command::Know { .. }
                 | Command::Forget(_)
                 | Command::Learn { .. }
                 | Command::Shortcut { .. }
@@ -217,6 +217,7 @@ impl Command {
             | Command::Repeat(_)
             | Command::Learn { .. }
             | Command::Remember { .. }
+            | Command::Know { .. }
             | Command::Forget(_)
             | Command::Shortcut { .. }
             | Command::Messages(_)
@@ -250,6 +251,21 @@ fn theirs(rest: &str) -> Option<Result<Command, String>> {
         Ok(what) => Ok(Command::Theirs { at, what }),
         Err(why) => Err(why.to_owned()),
     })
+}
+
+/// A sentence, one in the place of another, or something that they call by a name.
+fn remember(rest: &str) -> Command {
+    let (new, old) = around_instead(rest).unwrap_or((rest, ""));
+    let mut all = all_said(new).into_iter();
+    let first = all.next().unwrap_or_default();
+    let parts: Vec<String> = all.collect();
+    match parts.is_empty() {
+        true => Command::Remember {
+            what: first,
+            instead: all_said(old).into_iter().next(),
+        },
+        false => Command::Know { name: first, parts },
+    }
 }
 
 /// `"part" "part"`
@@ -510,9 +526,16 @@ impl<'a> Doer<'a> {
             }
             Command::Task { what, on } => self.tools.task(what, *on),
             Command::Tasks => self.tools.tasks(),
-            Command::Repeat(line) => self.tools.repeat(line.clone()),
+            Command::Repeat(line) => {
+                if line.may_ask() {
+                    // As for messages.
+                    self.turn = None;
+                }
+                self.tools.repeat(line.clone()).await
+            }
             Command::Learn { word, on } => self.tools.learn(word, *on).map(|()| "ok".into()),
             Command::Remember { what, instead } => self.tools.remember(what, instead.as_deref()),
+            Command::Know { name, parts } => self.tools.know(name, parts),
             Command::Forget(what) => {
                 if what.is_none() {
                     // Whoever asks them for their yes takes it.
@@ -764,10 +787,32 @@ mod tests {
                 },
             ),
             (
-                "remember \"My terminal is iTerm\" \"Ghostty\"",
+                "remember \"My terminal is iTerm\" instead \"My terminal is Ghostty\"",
                 Command::Remember {
                     what: "My terminal is iTerm".into(),
-                    instead: Some("Ghostty".into()),
+                    instead: Some("My terminal is Ghostty".into()),
+                },
+            ),
+            (
+                "remember \"I go by train instead\"",
+                Command::Remember {
+                    what: "I go by train instead".into(),
+                    instead: None,
+                },
+            ),
+            (
+                "remember \"Marta\" \"my partner at the studio\" \"also: Martita\"",
+                Command::Know {
+                    name: "Marta".into(),
+                    parts: vec!["my partner at the studio".into(), "also: Martita".into()],
+                },
+            ),
+            // What it says of a name takes the place of what was there anyhow.
+            (
+                "remember \"Marta\" \"my partner\" instead of \"my neighbour\"",
+                Command::Know {
+                    name: "Marta".into(),
+                    parts: vec!["my partner".into()],
                 },
             ),
             ("forget \"terminal\"", Command::Forget(Some("terminal".into()))),
@@ -1132,7 +1177,7 @@ mod tests {
         world.desk.remembered.set(Some(vec![]));
         let lines = [
             bus,
-            "remember \"I take the train\" \"I take the bus\"",
+            "remember \"I take the train\" instead \"I take the bus\"",
             "remember \"I walk home\"",
             "forget \"I walk home\"",
         ];
@@ -1140,6 +1185,15 @@ mod tests {
         assert!(came.iter().all(|came| came.went_well), "{came:?}");
         let left = || world.desk.remembered.list().unwrap();
         assert_eq!(left(), ["I take the train"]);
+        let marta = "remember \"Marta\" \"my partner\"";
+        assert_eq!(
+            told(&outcomes(&world, &[marta]).await),
+            [(true, &*format!("{marta} (ok)"))]
+        );
+        assert_eq!(
+            world.desk.remembered.book().unwrap().cards[0].told(),
+            "Marta: my partner"
+        );
         // They are asked for their yes in a turn of its own.
         let came = outcomes(&world, &["press tab", "forget all"]).await;
         assert_eq!(told(&came)[1], (true, "forget all (ok)"));

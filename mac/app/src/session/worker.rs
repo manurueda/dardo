@@ -19,10 +19,14 @@ use tokio::sync::{Notify, oneshot};
 use tokio::time::sleep;
 
 use super::plan::Plan;
-use super::screen::Screen;
+use super::screen::{Screen, Shows};
 use super::told::{Showing, Told};
 use super::wanted::{Wanted, What, copied, mode_of};
 use crate::show::now;
+
+/// The first picture of an app behind the user's windows may take so long. The brain hears of the line after it, and
+/// sees what came of it.
+const COMES_WITHIN: Duration = Duration::from_secs(1);
 
 /// So often it looks after a line whether something came up on another display, and so long before each look.
 const LOOKS: usize = 5;
@@ -167,7 +171,7 @@ impl Worker {
         let told = wanted.as_ref().ok().map(|wanted| (&wanted.line, wanted.mode));
         let told = told.filter(|(line, _)| line.typed().is_none());
         let told = told.map(|(line, mode)| (line.clone(), mode));
-        let is_in_front = wanted.as_ref().is_ok_and(|wanted| wanted.mode == Mode::Drive);
+        let follows = wanted.as_ref().is_ok_and(|wanted| !wanted.mode.posts_nothing());
         let acts = wanted.as_ref().is_ok_and(Wanted::acts_in_front) && self.only_app.is_none();
         let uses_it = wanted.as_ref().is_ok_and(Wanted::uses_the_front);
         if acts {
@@ -177,7 +181,7 @@ impl Worker {
             Ok(wanted) => self.carry_out(wanted).await,
             Err(refusal) => Err(refusal),
         };
-        if is_in_front {
+        if follows {
             // Before the brain hears of the line: a picture of the display before would say that nothing came of it. An app can
             // take longer to come up than the line that opens it waits, so every line looks, and one that only waits, too.
             self.goes_along(uses_it && done.is_ok()).await;
@@ -210,10 +214,32 @@ impl Worker {
         if self.only_app.is_some() {
             return;
         }
+        if self.mode.get() == Mode::Background {
+            self.goes_behind().await;
+            // Also when they had been led there before this line ended: the first picture can still be on its way.
+            self.screen.comes(COMES_WITHIN).await;
+            return;
+        }
         if let Some(display) = self.screen.elsewhere(uses_it).await {
-            self.screen.display.set(Some(display));
+            self.screen.shows.replace(Shows::Display(display));
             self.tell(Told::LooksAt(display));
         }
+    }
+
+    /// In Background nothing comes to the front, and no picture of a display shows what the user's windows cover. So
+    /// the pictures go to the app that the last line went to, and are of that one alone.
+    pub async fn goes_behind(&self) {
+        let app = self.hands.work().app();
+        let app = app.filter(|_| self.only_app.is_none() && self.mode.get() == Mode::Background);
+        let Some(app) = app else { return };
+        let Some(shows) = self.screen.leads_to(app).await else {
+            return;
+        };
+        self.tell(match shows {
+            Shows::Display(display) => Told::LooksAt(display),
+            _ => Told::LooksInto(app.pid),
+        });
+        self.screen.shows.replace(shows);
     }
 
     /// A window can come up a moment after the line that opens it.
@@ -230,7 +256,7 @@ impl Worker {
     /// The picture of the screen that the line has put into the clipboard.
     fn copied(&self, command: &Command, line: &WireCommand) -> Option<Vec<u8>> {
         // Else the pictures show less than there is on the screen.
-        let sees_all = self.only_app.is_none() && self.screen.hides.get().is_none();
+        let sees_all = self.only_app.is_none() && !self.screen.is_behind() && self.screen.hides.get().is_none();
         let picture = match &command.verb {
             Verb::Press(keys) if sees_all && copies_the_screen(keys) => self.screen.last.borrow().clone(),
             Verb::Copy(_) => copied(line),
@@ -292,9 +318,11 @@ impl Worker {
                 let types = wanted.line.typed().is_some();
                 let hides = || types && self.screen.hides_typing();
                 let hid = hides();
+                let scope = self.scope(wanted.mode);
                 let scope = Scope {
                     own: wanted.own,
-                    ..self.scope(wanted.mode)
+                    app: scope.app.or(wanted.behind),
+                    ..scope
                 };
                 // It is for the next order, so nothing here may wait before that one.
                 if let Some(keeping) = wanted.keeping {

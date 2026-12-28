@@ -32,6 +32,7 @@ objc2-foundation.workspace = true
 tokio.workspace = true
 
 [target.'cfg(target_os = "macos")'.dev-dependencies]
+block2.workspace = true
 dardo-app = { workspace = true, features = ["testing"] }
 dardo-eyes = { workspace = true, features = ["testing"] }
 dardo-http = { workspace = true, features = ["testing"] }
@@ -41,6 +42,7 @@ dardo-protocol.workspace = true
 dardo-stage = { workspace = true, features = ["testing"] }
 dardo-system = { workspace = true, features = ["testing"] }
 dardo-update = { workspace = true, features = ["testing"] }
+objc2-core-graphics.workspace = true
 serde_json.workspace = true
 tempfile.workspace = true
 tokio = { workspace = true, features = ["macros", "test-util"] }
@@ -48,4 +50,8 @@ tokio = { workspace = true, features = ["macros", "test-util"] }
 # AppKit has the main thread, which the usual harness keeps for itself.
 [[test]]
 name = "own_windows"
+harness = false
+
+[[test]]
+name = "behind"
 harness = false

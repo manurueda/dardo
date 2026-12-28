@@ -82,6 +82,7 @@ impl Client {
             region: Some(plan.region),
             changed_rect: None,
             windows: plan.windows,
+            app: None,
             captured: Some(captured),
         };
         let shows = without_secrets(&picture, &on_it);

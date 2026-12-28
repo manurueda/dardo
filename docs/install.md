@@ -1,8 +1,12 @@
 # Steps for an agent that installs Dardo
 
-You have been asked to install Dardo on this computer. Take the part for its system, go through the
-steps in order, and stop where one fails. At the end, tell the user in a few words what only they can
-do. Leave to them every question that macOS, Windows or Dardo itself asks: never answer one for them.
+You have been asked to install Dardo on this computer. If you cannot run commands on it, as in a chat
+in the browser, say so, and name the programs that can take the same line: Claude Code, Codex,
+Antigravity, Grok Build, Copilot CLI and OpenCode.
+
+If you can, take the part for its system, go through the steps in order, and stop where one fails. At
+the end, tell the user in a few words what only they can do. Leave to them every question that macOS,
+Windows or Dardo itself asks: never answer one for them.
 
 [On a Mac](#on-a-mac) · [On Windows](#on-windows) · [On Linux](#on-linux) · [What it thinks with](#what-it-thinks-with)
 

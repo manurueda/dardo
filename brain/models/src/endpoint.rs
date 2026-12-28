@@ -216,7 +216,7 @@ impl Endpoint {
         let (code, wait) = match e.cause {
             Cause::Status { code, retry_after } => (Some(code), retry_after),
             Cause::Other => (None, None),
-            Cause::Network | Cause::TimedOut | Cause::Refused => return e,
+            Cause::Network | Cause::TimedOut | Cause::Refused | Cause::SignedOut => return e,
         };
         match Meant::of(code, without_server(&e.to_string())) {
             Some(meant) => e.means(self.trouble(meant, wait)),

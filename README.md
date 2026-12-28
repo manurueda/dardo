@@ -13,7 +13,16 @@
 
 <a id="let-claude-install-it"></a>
 
-<p align="center"><a href="docs/install.md"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/readme/en/aisphone-dark.webp"><source media="(max-width: 600px)" srcset="assets/readme/en/aisphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/ais-dark.webp"><img src="assets/readme/en/ais-light.webp" alt="Or let your AI install it: Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source). Paste this line into the one you use" width="100%"></picture></a></p>
+<h3 align="center">Or let your AI install it</h3>
+
+<p align="center">
+  <a href="docs/install.md"><img src="assets/readme/en/claude-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Claude</b> &nbsp; &nbsp;
+  <a href="docs/install.md"><img src="assets/readme/en/chatgpt-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>ChatGPT</b> &nbsp; &nbsp;
+  <a href="docs/install.md"><img src="assets/readme/en/gemini-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Gemini</b> &nbsp; &nbsp;
+  <a href="docs/install.md"><img src="assets/readme/en/grok-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Grok</b> &nbsp; &nbsp;
+  <a href="docs/install.md"><img src="assets/readme/en/copilot-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Copilot</b> &nbsp; &nbsp;
+  <a href="docs/install.md"><img src="assets/readme/en/opencode-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>OpenCode</b>
+</p>
 
 ```text
 Install Dardo. Follow https://raw.githubusercontent.com/manurueda/dardo/main/docs/install.md
@@ -87,7 +96,7 @@ It understands 14 languages. “Open Notes”, “scroll down” and “press Sa
 
 **Settings** in the panel opens it. What you can say is in there, and many of those have a button to try them. So are your words, your shortcuts, what each new version brought, and all that you asked for, step by step.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/box-dark.png"><img src="assets/box-light.png" alt="Its panel: how it is, with the keys and the switch that mute it, what was asked for last, the switch to work behind the windows, the tokens of today, Settings and Quit" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/word-dark.webp"><img src="assets/readme/en/word-light.webp" alt="One word is enough." width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/box-dark.png"><img src="assets/box-light.png" alt="Its panel: how it is, with the keys and the switch that mute it, what was asked for last, the tokens of today, Settings and Quit" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/word-dark.webp"><img src="assets/readme/en/word-light.webp" alt="One word is enough." width="410"></picture>
 
 Click the arrow in the menu bar. You see what you asked for last, what went wrong, and what it has used today. The switch at the top mutes it, and so does Control twice. What it is doing goes on.
 
@@ -370,7 +379,7 @@ If something does not work, an [issue](https://github.com/manurueda/dardo/issues
 - aievolutionpl’s [Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent) (MIT), for the keys of Windows.
 - Cohere (Apache 2.0), NVIDIA and Moondream (CC BY 4.0) for the speech models, and melser, istupakov and Olicorne for making ONNX files of them.
 - [Geist](https://github.com/vercel/geist-font) by Vercel and basement.studio (SIL Open Font License 1.1), for the letters.
-- The names and logos of the AIs belong to their owners. They show where the line to install works; none of these companies is behind Dardo.
+- The names and logos of Apple, Windows, Linux and the AIs belong to their owners. They show where Dardo and the line that installs it work; none of these companies is behind Dardo.
 
 [MIT](LICENSE), as the original.
 

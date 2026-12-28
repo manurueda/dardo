@@ -3,14 +3,17 @@
 
 use std::rc::Rc;
 
+use dardo_gate::Looked;
 use dardo_gate::early::Why;
 use dardo_instant::Last;
 use dardo_list::Did;
 use dardo_live::{Before, Desk};
+use dardo_protocol::Mode;
 use futures_util::future::join;
+use tokio::time::Instant;
 
 use super::*;
-use crate::session::asked::tests::{FakeWork, SAID, TYPED, with_a_list};
+use crate::session::asked::tests::{FakeWork, SAID, SILENT, TYPED, with_a_list};
 use crate::session::desk::LiveDesk;
 use crate::session::spoken::Spoken;
 use crate::session::trace::Trace;
@@ -119,11 +122,37 @@ async fn once_words_were_lost_they_are_asked_about_what_they_said_themselves() {
 
     // The same of a list of messages, with everybody on it named.
     desk.tell(heard("tell Nora that I moved", false));
-    for (is_lost, asked) in [(false, 1), (true, 2)] {
+    for (is_lost, looked, asked) in [
+        (false, Looked::Never, 1),
+        (true, Looked::Never, 2),
+        (false, Looked::Before, 2),
+        (false, Looked::Last, 3),
+    ] {
         list.1.set(is_lost);
+        list.2.set(looked);
         let messages = Plan::of_messages(&["Nora: the new house".into()]).unwrap();
         assert_eq!(desk.agrees(messages, Before::Unasked).await, Ok(()));
-        assert_eq!((talk.asks(), list.1.get()), (asked, false), "{is_lost}");
+        assert_eq!((talk.asks(), list.1.get()), (asked, false), "{is_lost}, {looked:?}");
+    }
+}
+
+/// "Escribe llego tarde y envíalo, eh…" The rest of it can still come, and nobody has to ask for it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn once_they_looked_for_a_word_what_goes_out_waits_until_they_are_silent() {
+    for (looked, asked) in [(Looked::Never, 0), (Looked::Before, 0), (Looked::Last, 1)] {
+        let talk = Talk::with(&["undo"]);
+        let Talk { world, desk, list } = &talk;
+        world.place.client.did(Last::wrote(world.place.clock.now()));
+        desk.tell(heard(WRITES_AND_SENDS, false));
+        sleep(Duration::from_millis(1)).await;
+        desk.works_for(Some(TYPED));
+        list.2.set(looked);
+        let began = Instant::now();
+        let sent = desk.order(WRITES_AND_SENDS).unwrap().run.await;
+        assert!(matches!(sent, Ordered::Done(_)), "{sent:?}");
+        assert_eq!(world.app.lines(), ["type \"llego tarde\"", "press return"]);
+        assert_eq!(talk.asks(), asked, "{looked:?}");
+        assert_eq!(began.elapsed() >= SILENT, looked != Looked::Never, "{looked:?}");
     }
 }
 
@@ -289,4 +318,54 @@ async fn without_a_list_the_app_hears_what_it_always_did() {
     let events = world.app.events().into_iter();
     let told = events.filter(|(kind, _)| ["ax.query", "computer.commands"].contains(&&**kind));
     assert_eq!(told.collect::<Vec<_>>(), as_ever);
+}
+
+/// Of the second reader: nine seconds are long. They turn it off and go on with their own work, or look something up.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_waited_goes_out_only_where_it_was_meant_to() {
+    let field = |app: &str, name: &str| {
+        let mut field = named("AXTextArea", name);
+        field["app"] = app.into();
+        field
+    };
+    let acts = |acts: bool| json!({"held": [], "pointer": {"x": 0, "y": 0}, "drive_consent": true, "acts": acts});
+    for (words, lines) in [
+        (WRITES_AND_SENDS, &["type \"llego tarde\"", "press return"][..]),
+        ("Envíalo.", &["press return"]),
+    ] {
+        for looked in [Looked::Before, Looked::Last] {
+            for (mode, is_elsewhere, acted, goes) in [
+                (Mode::Drive, false, false, true),
+                // Without a hand on anything: a swipe to another space, or an app that comes up by itself.
+                (Mode::Drive, true, false, false),
+                // They click on another chat, whose field looks the same.
+                (Mode::Drive, false, true, false),
+                // It works in an app of its own, and they go on in theirs.
+                (Mode::Background, false, true, true),
+            ] {
+                let talk = Talk::with(&["undo"]);
+                let Talk { world, desk, list } = &talk;
+                world.place.terms.switch(mode).unwrap();
+                world.say("client.state", acts(false)).await;
+                world.app.focused.replace(Some(field("com.apple.MobileSMS", "Message")));
+                world.place.client.did(Last::wrote(world.place.clock.now()));
+                desk.tell(heard(words, false));
+                sleep(Duration::from_millis(1)).await;
+                desk.works_for(Some(TYPED));
+                list.2.set(looked);
+                let meanwhile = async {
+                    sleep(Duration::from_secs(4)).await;
+                    if is_elsewhere {
+                        world.app.focused.replace(Some(field("com.apple.Terminal", "shell")));
+                    }
+                    world.say("client.state", acts(acted)).await;
+                };
+                let (came, ()) = join(desk.order(words).unwrap().run, meanwhile).await;
+                let went = if goes { lines } else { &[] };
+                let why = format!("{words} {looked:?} {mode:?}, elsewhere {is_elsewhere}, {acted}: {came:?}");
+                assert_eq!(world.app.lines(), went, "{why}");
+                assert!(goes || talk.asks() == 0, "{why}");
+            }
+        }
+    }
 }

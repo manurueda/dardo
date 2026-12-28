@@ -13,7 +13,16 @@
 
 <a id="let-claude-install-it"></a>
 
-<p align="center"><a href="../../docs/install.md"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/es/aisphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/es/aisphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/ais-dark.webp"><img src="../../assets/readme/es/ais-light.webp" alt="O que lo instale tu IA: Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source). Pega esta línea en la que uses" width="100%"></picture></a></p>
+<h3 align="center">O que lo instale tu IA</h3>
+
+<p align="center">
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/claude-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Claude</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/chatgpt-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>ChatGPT</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/gemini-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Gemini</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/grok-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Grok</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/copilot-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Copilot</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/opencode-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>OpenCode</b>
+</p>
 
 ```text
 Install Dardo. Follow https://raw.githubusercontent.com/manurueda/dardo/main/docs/install.md
@@ -87,7 +96,7 @@ Entiende 14 idiomas. «Abre Notas», «baja» y «pulsa Guardar» van al instant
 
 Se abre con **Ajustes**, en el panel. Ahí está lo que puedes decirle, y muchas frases tienen un botón para probarlas. También están tus palabras, tus atajos, lo que trajo cada versión y todo lo que le has pedido, paso a paso.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Su panel: cómo está, con las teclas y el interruptor que lo silencian, lo último que le han pedido, el interruptor para trabajar detrás de las ventanas, los tokens de hoy, los ajustes y salir" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/word-dark.webp"><img src="../../assets/readme/es/word-light.webp" alt="Basta una palabra." width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Su panel: cómo está, con las teclas y el interruptor que lo silencian, lo último que le han pedido, los tokens de hoy, los ajustes y salir" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/word-dark.webp"><img src="../../assets/readme/es/word-light.webp" alt="Basta una palabra." width="410"></picture>
 
 Haz clic en la flecha de la barra de menús. Ves lo último que le has pedido, qué ha salido mal y cuánto ha gastado hoy. El interruptor de arriba lo silencia, y Control dos veces también. Lo que está haciendo sigue.
 
@@ -370,7 +379,7 @@ Si algo no funciona, mejor una [incidencia](https://github.com/manurueda/dardo/i
 - [Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent), de aievolutionpl (MIT), por las teclas de Windows.
 - Cohere (Apache 2.0), NVIDIA y Moondream (CC BY 4.0) por los modelos de voz, y melser, istupakov y Olicorne por convertirlos en archivos ONNX.
 - [Geist](https://github.com/vercel/geist-font), de Vercel y basement.studio (SIL Open Font License 1.1), por las letras.
-- Los nombres y logos de las IAs son de sus dueños. Dicen dónde sirve la línea para instalar; ninguna de esas empresas está detrás de Dardo.
+- Los nombres y logos de Apple, Windows, Linux y las IAs son de sus dueños. Dicen dónde funcionan Dardo y la línea para instalarlo; ninguna de esas empresas está detrás de Dardo.
 
 [MIT](../../LICENSE), como el original.
 

@@ -78,8 +78,6 @@ try_again = "ลองอีกครั้ง"
 read = "อ่าน"
 # en: Say “open Notes”
 say_something = "ลองพูดว่า “open Notes” (เปิดแอปโน้ต)"
-# en: Work behind my windows
-works_behind = "ทำงานหลังหน้าต่างของฉัน"
 # en: Recording your voice
 records = "กำลังบันทึกเสียงของคุณ"
 # en: Settings
@@ -143,8 +141,8 @@ microphone.short = "เปิดใช้ “ไมโครโฟน” ให�
 microphone.full = "Dardo ไม่ได้ยินเสียงคุณ ในการตั้งค่าระบบ > ความเป็นส่วนตัวและความปลอดภัย > ไมโครโฟน ให้เปิดสวิตช์ของ Dardo"
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo ใช้ได้เฉพาะแอปที่คุณเลือก"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "macOS ให้ Dardo ใช้ได้เฉพาะแอปที่คุณเลือก และสิ่งที่ Dardo พิมพ์อาจหายไป ให้อนุญาตทั้ง Mac ในการตั้งค่าระบบ > ความเป็นส่วนตัวและความปลอดภัย > System & App Protection Override หรือเปิดใช้ “ทำงานหลังหน้าต่างของฉัน” ในเมนู เพื่อให้ Dardo ทำงานในแอปใดแอปหนึ่งที่เลือกไว้"
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS ให้ Dardo ใช้ได้เฉพาะแอปที่คุณเลือก และสิ่งที่ Dardo พิมพ์อาจหายไป ให้อนุญาตทั้ง Mac ในการตั้งค่าระบบ > ความเป็นส่วนตัวและความปลอดภัย > System & App Protection Override หรือเปิดใช้ “ทำงานหลังหน้าต่างของฉัน” ในการตั้งค่าของ Dardo เพื่อให้ Dardo ทำงานในแอปใดแอปหนึ่งที่เลือกไว้"
 # en: Dardo could not stop for you
 cannot_be_stopped = "Dardo หยุดตามที่คุณสั่งไม่ได้"
 # en: Your settings file has a mistake
@@ -496,6 +494,8 @@ microphone = "ไมโครโฟน"
 system_default = "ค่าเริ่มต้นระบบ"
 # en: One that is not connected
 not_connected = "ไมโครโฟนที่ไม่ได้เชื่อมต่อ"
+# en: Work behind my windows
+works_behind = "ทำงานหลังหน้าต่างของฉัน"
 # en: Text size of answers
 text_size = "ขนาดข้อความของคำตอบ"
 # en: Standard
@@ -1465,8 +1465,8 @@ gone = "Claude Code ได้รับข้อความของคุณแ
 
 # en: It is open.
 is_open = "เปิดแล้ว"
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "เปิดแล้ว แต่อยู่หลังหน้าต่างของคุณ ถ้าอยากเห็น ให้ปิดใช้ “{switch}” ในเมนูของ Dardo"
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "เปิดแล้ว แต่อยู่หลังหน้าต่างของคุณ ถ้าอยากเห็น ให้ปิดใช้ “{switch}” ในการตั้งค่าของ Dardo"
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "คัดลอกภาพลงในคลิปบอร์ดของคุณแล้ว ภาพนี้แทนที่สิ่งที่คุณคัดลอกไว้ก่อนหน้า"

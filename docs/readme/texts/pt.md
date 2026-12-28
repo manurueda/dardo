@@ -14,17 +14,11 @@ O Dardo é um agente para o seu computador, e você o controla falando.
 ## mac.title
 Mac
 
-## mac.needs
-macOS 14+, Apple Silicon
-
 ## mac.shows
 Baixar para Mac
 
 ## windows.title
 Windows
-
-## top.first
-Prévia: você digita
 
 ## windows.shows
 Baixar para Windows, uma primeira prévia
@@ -35,17 +29,8 @@ Linux
 ## linux.shows
 Baixar para Linux, uma primeira prévia
 
-## ais.names
-Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source)
-
 ## ais.title
 Ou deixe sua IA instalar
-
-## ais.under
-Cole esta linha na que você usa
-
-## ais.shows
-{{ais.title}}: {{ais.names}}. {{ais.under}}
 
 ## badge.tests
 Mais de 4.400 testes, todos passando
@@ -429,7 +414,7 @@ vão para a sua IA
 Mais: como cancelar, como ele aponta, o painel dele e os seus próprios atalhos
 
 ## panel.shows
-O painel dele: como ele está, com as teclas e o interruptor que desligam o microfone, o que foi pedido por último, o interruptor para trabalhar atrás das janelas, os tokens de hoje, Settings e Quit
+O painel dele: como ele está, com as teclas e o interruptor que desligam o microfone, o que foi pedido por último, os tokens de hoje, Settings e Quit
 
 ## panel.text
 Clique na seta da barra de menus. Você vê o que pediu por último, o que deu errado e quanto ele usou hoje. O interruptor no alto desliga o microfone dele, e Control duas vezes também. O que ele está fazendo continua.
@@ -775,7 +760,7 @@ Agradecimentos
 - [Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent), de aievolutionpl (MIT), pelas teclas do Windows.
 - Cohere (Apache 2.0), NVIDIA e Moondream (CC BY 4.0) pelos modelos de voz, e melser, istupakov e Olicorne por transformá-los em arquivos ONNX.
 - [Geist](https://github.com/vercel/geist-font), da Vercel e do basement.studio (SIL Open Font License 1.1), pelas letras.
-- Os nomes e logos das IAs são dos seus donos. Mostram onde a linha de instalação funciona; nenhuma dessas empresas está por trás do Dardo.
+- Os nomes e logos da Apple, do Windows, do Linux e das IAs são dos seus donos. Mostram onde o Dardo e a linha de instalação funcionam; nenhuma dessas empresas está por trás do Dardo.
 
 [MIT]({root}LICENSE), como o original.
 

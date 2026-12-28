@@ -80,8 +80,6 @@ try_again = "再試一次"
 read = "查看"
 # en: Say “open Notes”
 say_something = "說「打開備忘錄」"
-# en: Work behind my windows
-works_behind = "在我的視窗後面工作"
 # en: Recording your voice
 records = "正在錄你的聲音"
 # en: Settings
@@ -145,8 +143,8 @@ microphone.short = "請為 Dardo 開啟「麥克風」"
 microphone.full = "Dardo 聽不到你說話。請在「系統設定 > 隱私權與安全性 > 麥克風」中打開 Dardo 的開關。"
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo 只能使用你選的 App"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "macOS 只讓 Dardo 使用你選的 App，它打的字可能會不見。請在「系統設定 > 隱私權與安全性 > System & App Protection Override」中允許它使用整台 Mac，或在選單裡開啟「在我的視窗後面工作」，讓它在其中一個 App 裡工作。"
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS 只讓 Dardo 使用你選的 App，它打的字可能會不見。請在「系統設定 > 隱私權與安全性 > System & App Protection Override」中允許它使用整台 Mac，或在 Dardo 的設定裡開啟「在我的視窗後面工作」，讓它在其中一個 App 裡工作。"
 # en: Dardo could not stop for you
 cannot_be_stopped = "你喊停時，Dardo 會停不下來"
 # en: Your settings file has a mistake
@@ -498,6 +496,8 @@ microphone = "麥克風"
 system_default = "系統預設"
 # en: One that is not connected
 not_connected = "未連接的麥克風"
+# en: Work behind my windows
+works_behind = "在我的視窗後面工作"
 # en: Text size of answers
 text_size = "回答的文字大小"
 # en: Standard
@@ -1467,8 +1467,8 @@ gone = "Claude Code 已經收到你的訊息了。"
 
 # en: It is open.
 is_open = "已經打開了。"
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "已經打開了，不過在你的視窗後面。想看到它，就在 Dardo 的選單裡關掉「{switch}」。"
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "已經打開了，不過在你的視窗後面。想看到它，就在 Dardo 的設定裡關掉「{switch}」。"
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "我拷貝了一張圖片到剪貼板，它取代了你之前拷貝的內容。"

@@ -164,7 +164,10 @@ impl Scene {
         Read {
             is_hidden,
             pill: match &self.question {
-                Some(question) => question.asks.about.clone(),
+                Some(question) => {
+                    let all = [&*question.unheard, &*question.asks.about].join("\n");
+                    all.trim_start().to_owned()
+                }
                 None if is_hidden => String::new(),
                 None => self.moods.at(now).says(texts(self.choices.shown_in)).to_owned(),
             },

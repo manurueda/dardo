@@ -148,6 +148,10 @@ impl Runner {
                     Some(words) => undone(Miss::Answered(words)),
                     None if verdict.unasked => undone(Miss::Refused(refusal::unasked(&cmd.written, &verdict.reason))),
                     None if verdict.gone => undone(Miss::Gone),
+                    // They were at something else while it waited.
+                    None if NotDone::of(&verdict.reason) == Some(NotDone::StaleTarget) => {
+                        undone(Miss::Outdated(verdict.reason))
+                    }
                     None => Miss::Denied(verdict.reason),
                 });
             }
@@ -329,9 +333,9 @@ impl Runner {
     /// What the gate says in the end. While they still talk it goes by what the line lands on now.
     async fn in_its_turn(&self, cmd: &Command, checked: &Verdict, planned: &Planned, frame: &Rc<Frame>) -> Verdict {
         let gate = &self.parts.gate;
-        let lands_on = match gate.has_finished() && !gate.is_in_doubt() {
-            true => vec![],
-            false => self.lands_on(cmd, planned, frame).await,
+        let lands_on = match gate.may_change() {
+            true => self.lands_on(cmd, planned, frame).await,
+            false => vec![],
         };
         let checked = checked.clone();
         gate.finalize(cmd, Verdict { lands_on, ..checked }).await

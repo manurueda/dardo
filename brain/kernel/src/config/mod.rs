@@ -46,7 +46,7 @@ pub use env::{Env, is_same_name};
 use keys::usual_variables;
 pub use keys::{KeyPlace, MissingKey, key_vendor, whose_key, whose_keys};
 pub use load::Sources;
-pub use remembered::Remembered;
+pub use remembered::{Book, Card, MOST_OF_CARDS, Remembered};
 pub use shortcuts::{SpokenShortcut, SpokenShortcuts};
 pub use to_do::ToDo;
 pub use user_file::{Setting, has_its_own_talker, user_file, write_settings};
@@ -192,6 +192,9 @@ pub struct Config {
     /// all that they want is on one list. Off: it waits until they have finished,
     /// and what they say while it works breaks that off, as with any other model.
     pub works_while_talking: bool,
+    /// What they call by a name is kept on a card, beside the sentences that they told it to remember, and all of that in
+    /// one file that they can read and change. Off: the sentences alone.
+    pub cards: bool,
 
     // Models that run as programs or servers of the user's.
     /// An absolute path; empty: a `codex` in a trusted folder.
@@ -303,6 +306,7 @@ impl Default for Config {
             grounder: String::new(),
             live_silence_ms: 300,
             works_while_talking: false,
+            cards: false,
             codex_bin: String::new(),
             codex_effort: "low".into(),
             ollama: Ollama::default(),

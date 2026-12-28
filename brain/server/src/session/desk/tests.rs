@@ -9,12 +9,12 @@ use std::mem::take;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
-use dardo_gate::Reply as Says;
+use dardo_gate::{Matter, Question, Reply as Says};
 use dardo_instant::did_not_run;
 use dardo_kernel::Config;
 use dardo_kernel::testing::{Reply, ScriptedModel};
 use dardo_language::ENGLISH;
-use dardo_live::{Delegated, Failure, LOOK_AT_IT, News, Note, Ordered, Plan, Step};
+use dardo_live::{Delegated, Failure, LOOK_AT_IT, News, Note, Ordered, Plan, Step, Works};
 use dardo_protocol::Origin;
 use dardo_text::text::len;
 use dardo_text::tongue::Tongue;
@@ -662,6 +662,33 @@ async fn the_app_in_front_is_one_that_they_come_back_to() {
     }
 }
 
+/// The app forgets where a line went once they say something new, and types into what they have in front.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn it_knows_where_the_next_keys_go_when_nothing_comes_to_the_front() {
+    let safari = || Works::Behind(Some("Safari".into()));
+    for (terms, begins, goes_on) in [
+        (json!({"mode": "drive"}), Works::InFront, Works::InFront),
+        (json!({"mode": "background"}), safari(), Works::Behind(None)),
+        (
+            json!({"mode": "background", "target_app": "Notes"}),
+            Works::InFront,
+            Works::InFront,
+        ),
+    ] {
+        let (world, live) = world(terms, config());
+        let desk = desk(&world, &live).await;
+        let state = json!({
+            "held": [], "pointer": {"x": 0, "y": 0}, "drive_consent": true, "frontmost_app": "Safari",
+        });
+        world.say("client.state", state).await;
+        assert_eq!(desk.works(), begins);
+        assert!(desk.take_turn().unwrap().act("press tab").await.unwrap().ran());
+        assert_eq!(desk.works(), goes_on);
+        desk.begins();
+        assert_eq!(desk.works(), begins);
+    }
+}
+
 fn heard(words: &str, goes_on: bool) -> News {
     News::Heard {
         words: words.into(),
@@ -956,6 +983,41 @@ async fn a_question_can_be_answered_by_voice() {
     assert!(timeout(Duration::from_secs(9), &mut deletes).await.is_err());
     answers("no");
     assert!(!deletes.await.unwrap().ran());
+}
+
+/// Whoever whispers would wait for nothing. The question is the same one as before.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_question_says_that_nobody_heard_them() {
+    let (world, live) = world(json!({"mode": "drive"}), judged_by_words());
+    let desk = desk(&world, &live).await;
+    desk.tell(heard("tidy up", false));
+    let turn = desk.take_turn().unwrap();
+    let mut deletes = turn.act("press cmd+delete");
+    assert!(timeout(Duration::from_secs(9), &mut deletes).await.is_err(), "it waits");
+    let asked = desk.question().unwrap();
+    let nothing_said_to = async |line: Option<&Question>| {
+        desk.answer("", line);
+        sleep(Duration::from_millis(1)).await;
+        world.app.values("error", "message")
+    };
+    // What began before it was asked. A countdown, which needs no answer. A payment, which has a
+    // card of its own.
+    let of = |by_itself, matter| Question {
+        by_itself,
+        matter,
+        ..asked.clone()
+    };
+    for line in [None, Some(of(true, Matter::Line)), Some(of(false, Matter::Money))] {
+        assert!(nothing_said_to(line.as_ref()).await.is_empty(), "{line:?}");
+    }
+    assert_eq!(nothing_said_to(Some(&asked)).await, [ENGLISH.hearing.nothing]);
+    assert_eq!(
+        (world.app.heard("confirm.request").len(), desk.question()),
+        (1, Some(asked.clone()))
+    );
+    desk.answer("yes", Some(&asked));
+    assert!(deletes.await.unwrap().ran());
+    assert_eq!(nothing_said_to(Some(&asked)).await.len(), 1, "nothing waits any more");
 }
 
 /// They see where it is, and Dardo does nothing until they have done it.

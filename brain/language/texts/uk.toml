@@ -82,8 +82,6 @@ try_again = "Ще раз"
 read = "Читати"
 # en: Say “open Notes”
 say_something = "Скажіть «open Notes» (відкрити Нотатки)"
-# en: Work behind my windows
-works_behind = "Працювати позаду моїх вікон"
 # en: Recording your voice
 records = "Запис голосу"
 # en: Settings
@@ -151,8 +149,8 @@ microphone.short = "Дозвольте Dardo доступ до мікрофон�
 microphone.full = "Dardo вас не чує. Увімкніть Dardo тут: Системні параметри > Приватність і безпека > Мікрофон."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo доступні лише вибрані програми"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "macOS дозволяє Dardo користуватися лише програмами, які ви вибрали, і те, що він друкує, може загубитися. Дайте Dardo доступ до всього Mac тут: Системні параметри > Приватність і безпека > System & App Protection Override. Або ввімкніть у меню «Працювати позаду моїх вікон», щоб він працював в одній із цих програм."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS дозволяє Dardo користуватися лише програмами, які ви вибрали, і те, що він друкує, може загубитися. Дайте Dardo доступ до всього Mac тут: Системні параметри > Приватність і безпека > System & App Protection Override. Або ввімкніть у параметрах Dardo «Працювати позаду моїх вікон», щоб він працював в одній із цих програм."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Ви не змогли б зупинити Dardo"
 # en: Your settings file has a mistake
@@ -508,6 +506,8 @@ microphone = "Мікрофон"
 system_default = "Як у системі"
 # en: One that is not connected
 not_connected = "Зараз не підʼєднаний"
+# en: Work behind my windows
+works_behind = "Працювати позаду моїх вікон"
 # en: Text size of answers
 text_size = "Розмір тексту відповідей"
 # en: Standard
@@ -1541,8 +1541,8 @@ gone = "Claude Code отримав ваше повідомлення."
 
 # en: It is open.
 is_open = "Відкрито."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "Відкрито, але позаду ваших вікон. Щоб побачити, вимкніть «{switch}» у меню Dardo."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "Відкрито, але позаду ваших вікон. Щоб побачити, вимкніть «{switch}» у параметрах Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Я скопіював зображення у ваш буфер обміну. Воно замінило те, що ви скопіювали раніше."

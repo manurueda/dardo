@@ -18,6 +18,7 @@ use dardo_data::{By, End};
 use dardo_gate::{AskedFor, is_an_answer, names_what_not};
 use dardo_kernel::job::unless;
 use dardo_kernel::model::Space;
+use dardo_kernel::redact::is_never_kept;
 use dardo_kernel::{Conversation, Decider, egress};
 use dardo_live::Ordered;
 use dardo_planner::{Briefing, Ended, Minds, Outcome, Planner, Runner, drawing_news, untyped};
@@ -197,7 +198,9 @@ impl Planning {
         }
         let instant = match &wanted.what {
             What::New { title, .. } if wanted.tried.is_none() && !wanted.goes_on => {
+                let is_of_a_program = wanted.asked.as_ref().is_some_and(|asked| asked.program().is_some());
                 let order = Instant::read(title, wanted.pointer, false, place);
+                let order = order.filter(|order| !(is_of_a_program && order.is_of_a_card));
                 order.or_else(|| Instant::named(title, false, place))
             }
             _ => None,
@@ -236,7 +239,7 @@ impl Planning {
             },
         };
         let is_new = wanted.open.is_none();
-        let (planning, asked) = (self.clone(), Asked::once(cause));
+        let (planning, asked) = (self.clone(), Asked::in_a_turn(cause, wanted.one_yes));
         asked.takes_up(&wanted.open.unwrap_or_default());
         place.payments.begin(&asked, || {
             if is_new {
@@ -522,13 +525,20 @@ impl Planning {
         let online = minds.online.clone();
         let own = &place.config.remembered;
         let in_their_words = at_work.asked.in_their_words();
-        if let Some(words) = in_their_words.filter(|_| place.terms.mode() != Mode::DryRun) {
+        // The number of an identity document is kept on no card, nor beside them.
+        let is_secret = |words: &str| place.config.cards && is_never_kept(words);
+        let may_keep = place.terms.mode() != Mode::DryRun;
+        if let Some(words) = in_their_words
+            .as_ref()
+            .filter(|words| may_keep && !is_secret(&words.now))
+        {
             remembered::overhears(own, &words.now);
         }
         let mut briefing = self.briefing(task, at_work.turn.trace());
+        let asked = at_work.asked.cause().asked;
         briefing
             .hints
-            .extend(remembered::told(own, &at_work.asked.cause().asked));
+            .extend(remembered::told(&place.config, &asked, in_their_words.as_ref()));
         let planner = Planner::new(run.runner.clone(), minds, briefing);
         let says_so = async {
             online.goes().await;
@@ -579,6 +589,8 @@ impl Planning {
         let mut hints = self.drawing_news.take();
         let tried = self.tried.take().filter(|(of, _)| *of == task);
         hints.extend(tried.map(|(_, line)| format!("This was tried before you, and it did not work: {line}")));
+        let one_yes = self.asked.borrow().upgrade();
+        hints.extend(one_yes.and_then(|asked| asked.one_yes()?.told()));
         hints.extend(place.board.made_room(task).then(|| format!("{AGAIN} {NOT_TWICE}")));
         let left = self.left.take();
         if !left.is_empty() {

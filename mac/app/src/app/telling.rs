@@ -58,6 +58,16 @@ impl App {
                     open.goes_to(display);
                 }
             }
+            Told::LooksInto(app) => {
+                if let Some(open) = &mut self.open {
+                    open.goes_into(app);
+                }
+            }
+            Told::LooksBack => {
+                if let Some(open) = &mut self.open {
+                    open.goes_back();
+                }
+            }
             Told::Began(order) => {
                 self.glance.is_over();
                 // What they say themselves they see as they say it.
@@ -350,10 +360,12 @@ impl App {
         }
         match error.tried {
             Some(tried) => {
-                self.evidence.fails(&notice.full, &tried);
+                self.evidence().fails(&notice.full, &tried);
                 self.reads(&notice.full);
                 self.show.failed(notice.full, tried);
             }
+            // Beside a question nothing else shows, so its card says why nobody heard them.
+            None if error.code.starts_with("audio") && self.show.stage.not_heard(&notice.short, now()) => {}
             None => self.notify(&notice),
         }
     }

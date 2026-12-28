@@ -377,7 +377,9 @@ impl App {
                 let elements = match data["opens"].as_str() {
                     Some(name) => {
                         let is_there = self.apps.borrow().contains(&name);
-                        Some(Vec::from_iter(is_there.then(|| named("AXApplication", name))))
+                        let mut app = named("AXApplication", name);
+                        app["app"] = json!(format!("org.example.{}", name.to_lowercase()));
+                        Some(Vec::from_iter(is_there.then_some(app)))
                     }
                     None if data["kept"] == true => {
                         let has_it = !self.gone.get();

@@ -14,17 +14,11 @@ Dardo는 말로 시키는 컴퓨터 에이전트예요.
 ## mac.title
 Mac
 
-## mac.needs
-macOS 14+, Apple Silicon
-
 ## mac.shows
 Mac용 다운로드
 
 ## windows.title
 Windows
-
-## top.first
-시험판: 글로 입력
 
 ## windows.shows
 Windows용 다운로드, 첫 시험판
@@ -35,17 +29,8 @@ Linux
 ## linux.shows
 Linux용 다운로드, 첫 시험판
 
-## ais.names
-Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source)
-
 ## ais.title
 AI에게 설치 맡기기
-
-## ais.under
-쓰고 있는 AI에 이 한 줄을 붙여넣으세요
-
-## ais.shows
-{{ais.title}}: {{ais.names}}. {{ais.under}}
 
 ## badge.tests
 4,400개가 넘는 테스트, 모두 통과
@@ -429,7 +414,7 @@ AI에게 가요
 더 보기: 취소하는 법, 가리키는 법, 패널, 나만의 단축어
 
 ## panel.shows
-Dardo의 패널. 지금 상태, 음소거하는 키와 스위치, 마지막으로 부탁받은 일, 창 뒤에서 일하게 하는 스위치, 오늘 쓴 토큰, 설정, 종료
+Dardo의 패널. 지금 상태, 음소거하는 키와 스위치, 마지막으로 부탁받은 일, 오늘 쓴 토큰, 설정, 종료
 
 ## panel.text
 메뉴 막대의 화살표를 클릭하세요. 마지막으로 부탁한 일, 잘 안 된 일, 오늘 쓴 양이 보여요. 위쪽 스위치로 마이크를 음소거할 수 있고, Control 키를 두 번 눌러도 돼요. 하던 일은 계속해요.
@@ -775,7 +760,7 @@ Dardo가 좋은 일을 했나요, 아니면 바보 같은 짓을 했나요? 둘 
 - aievolutionpl 님의 [Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent)(MIT). Windows의 키는 여기서 왔어요.
 - 음성 모델을 만든 Cohere(Apache 2.0), NVIDIA와 Moondream(CC BY 4.0). 그걸 ONNX 파일로 만들어 주신 melser 님, istupakov 님, Olicorne 님.
 - Vercel과 basement.studio의 [Geist](https://github.com/vercel/geist-font)(SIL Open Font License 1.1). 글자 모양을 빌렸어요.
-- AI의 이름과 로고는 각 소유자의 것이에요. 설치 한 줄을 쓸 수 있는 곳을 보여 줄 뿐, 이 회사들은 Dardo와 관련이 없어요.
+- Apple, Windows, Linux와 AI들의 이름과 로고는 각 소유자의 것이에요. Dardo와 설치 한 줄을 쓸 수 있는 곳을 보여 줄 뿐, 이 회사들은 Dardo와 관련이 없어요.
 
 원본인 Freefall과 같은 [MIT]({root}LICENSE) 라이선스예요.
 

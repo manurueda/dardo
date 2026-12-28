@@ -13,7 +13,16 @@
 
 <a id="let-claude-install-it"></a>
 
-<p align="center"><a href="../../docs/install.md"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/zh/aisphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/zh/aisphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/ais-dark.webp"><img src="../../assets/readme/zh/ais-light.webp" alt="也可以让你的 AI 来装：Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source)。把这一行贴进你用的那个" width="100%"></picture></a></p>
+<h3 align="center">也可以让你的 AI 来装</h3>
+
+<p align="center">
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/claude-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Claude</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/chatgpt-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>ChatGPT</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/gemini-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Gemini</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/grok-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Grok</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/copilot-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Copilot</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/opencode-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>OpenCode</b>
+</p>
 
 ```text
 Install Dardo. Follow https://raw.githubusercontent.com/manurueda/dardo/main/docs/install.md
@@ -87,7 +96,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 点面板里的**设置**就能打开它。你可以说的话都在里面，很多句旁边还有按钮，点一下就能试。你教它的词、你的快捷口令、每个新版本带来了什么，还有你让它做过的每一件事，一步一步，也都在里面。
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="它的面板：现在的状态，旁边是关掉麦克风的按键和开关；上次让它做的事；在窗口后面干活的开关；今天用掉的 token；设置和退出" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/word-dark.webp"><img src="../../assets/readme/zh/word-light.webp" alt="一个词就够了" width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="它的面板：现在的状态，旁边是关掉麦克风的按键和开关；上次让它做的事；今天用掉的 token；设置和退出" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/word-dark.webp"><img src="../../assets/readme/zh/word-light.webp" alt="一个词就够了" width="410"></picture>
 
 点菜单栏里的箭头，就能看到你上次让它做了什么、哪里出了错、今天用了多少。顶上的开关可以关掉它的麦克风，按两下 Control 也行。它正在做的事不受影响。
 
@@ -370,7 +379,7 @@ Dardo 只跟这几家联系，再没有别人：
 - aievolutionpl 的 [Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent)（MIT），Windows 的按键来自它。
 - Cohere（Apache 2.0）、NVIDIA 和 Moondream（CC BY 4.0）的语音模型，还有把它们做成 ONNX 文件的 melser、istupakov 和 Olicorne。
 - Vercel 和 basement.studio 的 [Geist](https://github.com/vercel/geist-font)（SIL Open Font License 1.1），字母用的是它。
-- 各个 AI 的名称和标志归其所有者所有。它们只说明安装那一行能用在哪里，这些公司都与 Dardo 无关。
+- Apple、Windows、Linux 和各个 AI 的名称和标志归其所有者所有。它们只说明 Dardo 和安装那一行能用在哪里，这些公司都与 Dardo 无关。
 
 [MIT](../../LICENSE) 许可证，跟原来的项目一样。
 

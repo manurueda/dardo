@@ -10,13 +10,14 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use dardo_gate::looks_twice;
+use dardo_kernel::clock::seconds;
 use dardo_kernel::job::unless;
 use dardo_kernel::model::{Breaks, Cause, Space};
 use dardo_kernel::online::Online;
 use dardo_kernel::recipient::thinker;
 use dardo_kernel::{Conversation, Frame, ModelError, StreamTiming};
 use dardo_language::Texts;
-use dardo_planner::{AGAIN, ANOTHER_WAY, Blocked, Circles, Obstacle, Obstacles, Round, answer_card, says_sent};
+use dardo_planner::{AGAIN, ANOTHER_WAY, Blocked, Circles, Obstacle, Obstacles, Round, alone, answer_card, says_sent};
 use dardo_text::text::prefix;
 use dardo_text::tongue::Tongue;
 use futures_util::StreamExt;
@@ -33,7 +34,7 @@ use crate::failure::Failure;
 use crate::history::History;
 use crate::kept::Kept;
 use crate::plan::still_on_it;
-use crate::reply::{BROKEN_OFF, Halt, Limits, NoEnd, Reply, asks, read, run};
+use crate::reply::{BROKEN_OFF, Halt, Limits, NoEnd, Reply, asks_beside, read, run};
 use crate::sight::Sight;
 use crate::thinking::Thinking;
 use crate::tools::Tools;
@@ -67,6 +68,8 @@ pub const ASKED_STEPS: &str = "They were asked about that. If these words go on 
 /// What it is told with the screen, before the words are there.
 const BEGINS: &str = "[Dardo note] The user begins to talk.";
 const WAIT: &str = "What they say comes next. Reply with exactly: .";
+/// They ask about what they see, and that is another window.
+const UNSEEN: &str = " You work there behind the windows of the user, who sees those and not this.";
 /// What it is told when it wrote to the user as if a command had gone well.
 const NOT_SHOWN: &str = "[Dardo note] What you wrote to the user after that was not shown to them.";
 /// The same, when what it had sent was not read.
@@ -238,6 +241,7 @@ impl Mind {
             self.tools.remembered(),
             self.tools.goes_on(),
             self.tools.wants_no_questions(),
+            self.tools.works(),
             remembers_nothing,
         );
         let screen = attached(&frame, self.model.space());
@@ -426,6 +430,7 @@ impl Mind {
         let mut unseen = String::new();
         let (mut circles, mut obstacles) = (Circles::default(), Obstacles::default());
         let (mut waiting, mut breaks) = (Waiting::default(), Breaks::default());
+        let mut asked_again = false;
         for step in 0..self.most_steps {
             if let Some(act) = acted.take() {
                 self.tools.note(Note::Looked(self.eyes.settled(act).await));
@@ -455,8 +460,16 @@ impl Mind {
                     continue;
                 }
                 Err(Halt::Failed(problem)) => {
+                    let wrote_nothing = self.reply.get_mut().written.is_empty();
                     self.close("not run: the reply broke off");
-                    return Err(problem);
+                    // Another Claude Code may be renewing their login. Once.
+                    let may_pass = problem.cause == Cause::SignedOut && wrote_nothing;
+                    let wait = problem.blip_delay().filter(|_| may_pass);
+                    let Some(wait) = wait.filter(|_| !replace(&mut asked_again, true)) else {
+                        return Err(problem);
+                    };
+                    sleep(seconds(wait)).await;
+                    continue;
                 }
             }
             if let Some(why) = self.reply.get_mut().no_end.take() {
@@ -598,7 +611,7 @@ impl Mind {
             return Answer::Given(String::new());
         }
         let words = Some(reply.says()).filter(|words| !words.is_empty()).unwrap_or(unseen);
-        let is_question = asks(&words);
+        let is_question = self.asks(&words);
         // It goes on with what they say to that.
         let count = count.filter(|_| !is_question || self.tools.left().is_empty());
         let words = count.into_iter().chain(Some(words).filter(|words| !words.is_empty()));
@@ -656,6 +669,11 @@ impl Mind {
         self.gives_time.set(false);
     }
 
+    /// It waits for an answer to these words of its own.
+    fn asks(&self, words: &str) -> bool {
+        asks_beside(words, &self.tools.goes_on().unwrap_or_default())
+    }
+
     /// Why the user must not hear yet that something is done or was sent. Only
     /// words wait for that: the commands of the reply have run.
     async fn not_yet(&self, asked: &str, acted: Option<Act>) -> Option<&'static str> {
@@ -697,7 +715,7 @@ impl Mind {
     fn app_asks(&self, asked: &str) -> Option<String> {
         let reply = self.reply.borrow();
         let words = reply.says();
-        let ends = reply.finishes() && !reply.silent && !asks(&words);
+        let ends = reply.finishes() && !reply.silent && !self.asks(&words);
         let about = format!("{asked} {words}");
         self.tools.app_asks().filter(|_| ends && !is_meant(&about))
     }
@@ -725,7 +743,7 @@ impl Mind {
     fn ends_it(&self) -> bool {
         let reply = self.reply.borrow();
         let ends = reply.finishes() && reply.speaks() && reply.failed.is_none();
-        let waits = reply.done.is_none() && asks(&reply.says());
+        let waits = reply.done.is_none() && self.asks(&reply.says());
         ends && !waits
     }
 
@@ -761,6 +779,7 @@ impl Mind {
                 tools.remembered(),
                 tools.goes_on(),
                 tools.wants_no_questions(),
+                tools.works(),
                 remembers_nothing,
             );
             let is_known = limits.is_known && !remembers_nothing;
@@ -1008,8 +1027,10 @@ fn about_the_screen(eyes: &Eyes, limits: &Limits<'_>, is_known: bool, space: Spa
 }
 
 fn attached(frame: &Frame, space: Space) -> String {
-    let size = size(frame, space);
-    format!("A screenshot of the screen as it is now is attached{size}.")
+    let (app, size) = (alone(frame), size(frame, space));
+    let what = app.as_deref().unwrap_or("the screen");
+    let sees = app.as_ref().map_or("", |_| UNSEEN);
+    format!("A screenshot of {what} as it is now is attached{size}.{sees}")
 }
 
 /// It is only for a model that writes pixels.

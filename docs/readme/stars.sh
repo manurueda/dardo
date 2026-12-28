@@ -2,7 +2,7 @@
 # Draws the chart of the stars at the end of the README: docs/readme/stars.sh FOLDER
 # It asks GitHub, through `gh`, when each star came, and keeps the hour and how many, nothing of who gave them. In the folder
 # are then stars.txt and the chart, light and dark. When no star came since the last time it draws nothing.
-# Nobody has to call it: .github/workflows/stars.yml does, every hour.
+# Nobody has to call it: .github/workflows/stars.yml does, with every star.
 set -eu
 [ $# = 1 ] || { echo "say in which folder: docs/readme/stars.sh FOLDER" >&2; exit 2; }
 mkdir -p "$1"

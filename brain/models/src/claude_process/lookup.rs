@@ -9,7 +9,6 @@ use std::cell::Cell;
 use dardo_kernel::lookup::{Lookup, Rules};
 use dardo_kernel::{ModelError, Tokens};
 use futures_util::future::LocalBoxFuture;
-use tokio::io::AsyncWriteExt;
 
 use self::lock::{Lock, Next};
 use self::tokens::Took;
@@ -62,11 +61,9 @@ impl ClaudeProcess {
         used: &Cell<Tokens>,
     ) -> Result<String, ModelError> {
         let (mut lock, mut took) = (Lock::default(), Took::default());
-        self.unsent = message(question, &[]);
+        self.tell(message(question, &[]));
         loop {
-            // A process that is gone says why on its output, so a failed write is left for
-            // the read.
-            let _ = self.input.write_all_buf(&mut self.unsent).await;
+            self.write().await;
             let Some(line) = self.output.recv().await else {
                 return Err(self.ended(false).await);
             };
@@ -75,10 +72,13 @@ impl ClaudeProcess {
             if line["type"] == "rate_limit_event" {
                 self.known.full_until = full_until(&line["rate_limit_info"], now());
             }
-            match lock.hears(&line, rules)? {
+            match lock.hears(&line, rules).inspect_err(|_| self.kill())? {
                 Next::Nothing => {}
                 Next::Tell(line) => self.unsent.extend(format!("{line}\n").into_bytes()),
-                Next::Answer(answer) => return Ok(answer),
+                Next::Answer(answer) => {
+                    self.end_turn();
+                    return Ok(answer);
+                }
                 Next::Failed(said) => return Err(turn_error(&said, &self.known)),
             }
         }
@@ -319,7 +319,7 @@ mod tests {
 
     #[tokio::test]
     async fn one_that_nobody_waits_for_is_gone_and_its_tokens_are_known() {
-        let stub = Stub::claude(r#"looks; asks 1 WebSearch '{"query":"museum hours"}'; exec sleep 60"#);
+        let stub = Stub::claude(r#"looks; asks 1 WebSearch '{"query":"museum hours"}'; interrupted"#);
         let (lookup, mut rules, used) = (lookup(&stub), OnlyFound::default(), Cell::default());
         let is_told = Box::pin(stub.wait_seen("messages", 2));
         let Either::Right((_, asks)) = select(lookup.ask(QUESTION, &mut rules, &used), is_told).await else {

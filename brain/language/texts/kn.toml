@@ -82,8 +82,6 @@ try_again = "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ"
 read = "ಓದಿ"
 # en: Say “open Notes”
 say_something = "“open Notes” ಎಂದು ಹೇಳಿ"
-# en: Work behind my windows
-works_behind = "ನನ್ನ ವಿಂಡೋಗಳ ಹಿಂದೆ ಕೆಲಸ ಮಾಡಿ"
 # en: Recording your voice
 records = "ಧ್ವನಿ ರೆಕಾರ್ಡ್ ಆಗುತ್ತಿದೆ"
 # en: Settings
@@ -149,8 +147,8 @@ microphone.short = "Microphone: Dardo ಆನ್ ಮಾಡಿ"
 microphone.full = "ನೀವು ಹೇಳುವುದು Dardo ಗೆ ಕೇಳಿಸುತ್ತಿಲ್ಲ. System Settings > Privacy & Security > Microphone ನಲ್ಲಿ Dardo ಅನ್ನು ಆನ್ ಮಾಡಿ."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo ಗೆ ಅನುಮತಿ ಕೆಲವು ಆ್ಯಪ್‌ಗಳಲ್ಲಿ ಮಾತ್ರ"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "ನೀವು ಆರಿಸಿದ ಆ್ಯಪ್‌ಗಳನ್ನು ಮಾತ್ರ ಬಳಸಲು macOS Dardo ಗೆ ಅನುಮತಿ ನೀಡಿದೆ. ಅದು ಟೈಪ್ ಮಾಡುವುದು ಕಳೆದುಹೋಗಬಹುದು. System Settings > Privacy & Security > System & App Protection Override ನಲ್ಲಿ ಇಡೀ Mac ಬಳಸಲು ಅದಕ್ಕೆ ಅನುಮತಿ ನೀಡಿ. ಅಥವಾ ಆ ಆ್ಯಪ್‌ಗಳಲ್ಲಿ ಒಂದರಲ್ಲಿ ಕೆಲಸ ಮಾಡಲು, ಮೆನುವಿನಲ್ಲಿ “ನನ್ನ ವಿಂಡೋಗಳ ಹಿಂದೆ ಕೆಲಸ ಮಾಡಿ” ಎಂಬುದನ್ನು ಆನ್ ಮಾಡಿ."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "ನೀವು ಆರಿಸಿದ ಆ್ಯಪ್‌ಗಳನ್ನು ಮಾತ್ರ ಬಳಸಲು macOS Dardo ಗೆ ಅನುಮತಿ ನೀಡಿದೆ. ಅದು ಟೈಪ್ ಮಾಡುವುದು ಕಳೆದುಹೋಗಬಹುದು. System Settings > Privacy & Security > System & App Protection Override ನಲ್ಲಿ ಇಡೀ Mac ಬಳಸಲು ಅದಕ್ಕೆ ಅನುಮತಿ ನೀಡಿ. ಅಥವಾ ಆ ಆ್ಯಪ್‌ಗಳಲ್ಲಿ ಒಂದರಲ್ಲಿ ಕೆಲಸ ಮಾಡಲು, Dardo ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ “ನನ್ನ ವಿಂಡೋಗಳ ಹಿಂದೆ ಕೆಲಸ ಮಾಡಿ” ಎಂಬುದನ್ನು ಆನ್ ಮಾಡಿ."
 # en: Dardo could not stop for you
 cannot_be_stopped = "ನೀವು ಹೇಳಿದರೂ Dardo ಗೆ ನಿಲ್ಲಲಾಗುವುದಿಲ್ಲ"
 # en: Your settings file has a mistake
@@ -504,6 +502,8 @@ microphone = "ಮೈಕ್"
 system_default = "ಸಿಸ್ಟಂ ಡೀಫಾಲ್ಟ್"
 # en: One that is not connected
 not_connected = "ಕನೆಕ್ಟ್ ಆಗಿರದ ಮೈಕ್"
+# en: Work behind my windows
+works_behind = "ನನ್ನ ವಿಂಡೋಗಳ ಹಿಂದೆ ಕೆಲಸ ಮಾಡಿ"
 # en: Text size of answers
 text_size = "ಉತ್ತರಗಳ ಅಕ್ಷರದ ಗಾತ್ರ"
 # en: Standard
@@ -1505,8 +1505,8 @@ gone = "ನಿಮ್ಮ ಮೆಸೇಜ್ ಈಗ Claude Code ಗೆ ತಲು�
 
 # en: It is open.
 is_open = "ಅದು ತೆರೆದಿದೆ."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "ಅದು ತೆರೆದಿದೆ, ಆದರೆ ನಿಮ್ಮ ವಿಂಡೋಗಳ ಹಿಂದೆ. ಅದನ್ನು ನೋಡಲು, Dardo ಮೆನುವಿನಲ್ಲಿ “{switch}” ಎಂಬುದನ್ನು ಆಫ್ ಮಾಡಿ."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "ಅದು ತೆರೆದಿದೆ, ಆದರೆ ನಿಮ್ಮ ವಿಂಡೋಗಳ ಹಿಂದೆ. ಅದನ್ನು ನೋಡಲು, Dardo ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ “{switch}” ಎಂಬುದನ್ನು ಆಫ್ ಮಾಡಿ."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "ಒಂದು ಚಿತ್ರವನ್ನು ನಿಮ್ಮ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ಕಾಪಿ ಮಾಡಿದ್ದೇನೆ. ನೀವು ಮೊದಲು ಕಾಪಿ ಮಾಡಿದ್ದು ಈಗ ಅದರಲ್ಲಿ ಇಲ್ಲ."

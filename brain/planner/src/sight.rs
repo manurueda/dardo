@@ -25,13 +25,21 @@ const ZOOM_QUALITY: u8 = 80;
 /// `inspect`, which posts nothing and cuts from the frame the model saw.
 pub async fn changed_under(cmd: &Command, seen: &Rc<Frame>, ring: &FrameRing, now: f64) -> bool {
     let looks = cmd.target().is_some() || matches!(cmd.verb, Verb::Inspect(_));
-    if looks || now - seen.t <= TRUSTED_S {
+    if looks {
         return false;
     }
     let (Some((x, y)), Some((u, v)), Some(newest)) = (cmd.point(), cmd.end_point(), ring.newest()) else {
         return false;
     };
     if Rc::ptr_eq(seen, &newest) {
+        return false;
+    }
+    let app = |f: &Frame| f.details().as_ref().and_then(|d| d.app.clone());
+    if app(seen) != app(&newest) {
+        // A window of the user has come to lie over the app since, and what is there now is theirs.
+        return true;
+    }
+    if now - seen.t <= TRUSTED_S {
         return false;
     }
     let display = |f: &Frame| f.details().as_ref().and_then(|d| d.display);
@@ -100,6 +108,8 @@ pub async fn zoom(area: lines::Area, frame: &Frame) -> Option<(Area, Rc<Frame>)>
 
 #[cfg(test)]
 mod tests {
+    use dardo_protocol::brain::FrameMeta;
+
     use super::*;
     use crate::testing::{element, line, line_on, screen};
 
@@ -152,6 +162,19 @@ mod tests {
         let (seen, mut other) = (at(1, 0.0, None), screen(2, 5.0, None));
         other.width -= 1;
         assert!(changed("click 1 1", &seen, &Rc::new(other), 6.0).await);
+    }
+
+    /// The app alone shows what the screen no longer does.
+    #[tokio::test]
+    async fn a_picture_of_the_screen_is_stale_once_the_app_is_behind_the_others() {
+        let (seen, alone) = (at(1, 0.0, None), at(2, 0.3, None));
+        alone.describe(FrameMeta {
+            app: Some("Notes".into()),
+            ..FrameMeta::default()
+        });
+        assert!(changed("click 1 1", &seen, &alone, 0.4).await);
+        assert!(!changed("press return", &seen, &alone, 0.4).await);
+        assert!(!changed("click 1 1", &alone, &alone, 0.4).await);
     }
 
     #[tokio::test]

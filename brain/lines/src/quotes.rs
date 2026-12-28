@@ -70,6 +70,28 @@ pub fn all_said(line: &str) -> Vec<String> {
     all
 }
 
+/// `"one" instead "two"`, as two halves, each with its quotes. Models also write `instead of`, and quote within a text
+/// without a mark: `"Write "tea" instead of "coffee""` is one text, for its halves leave a quote open.
+pub fn around_instead(line: &str) -> Option<(&str, &str)> {
+    let is_whole = |half: &str| {
+        let is_text = half.len() > 1 && half.starts_with('"') && half.ends_with('"');
+        is_text && without_escapes(half).matches('"').count().is_multiple_of(2)
+    };
+    let halves = line.match_indices("instead").map(|(at, word)| {
+        let after = line[at + word.len()..].trim_start();
+        let after = after.strip_prefix("of").unwrap_or(after);
+        let is_gap = [' ', ',', ':', ';', '`'];
+        (line[..at].trim_matches(is_gap), after.trim_matches(is_gap))
+    });
+    halves
+        .into_iter()
+        .find(|(before, after)| is_whole(before) && is_whole(after))
+}
+
+fn without_escapes(text: &str) -> String {
+    text.replace("\\\\", "").replace("\\\"", "")
+}
+
 /// Where the first text of several ends: at the quote after which there is a
 /// gap and another one, or nothing. Else at the first.
 fn one_of_many(text: &str) -> Option<usize> {
@@ -143,6 +165,28 @@ mod tests {
             ("none", vec![]),
         ] {
             assert_eq!(all_said(line), texts, "{line}");
+        }
+    }
+
+    #[test]
+    fn one_text_can_stand_in_the_place_of_another() {
+        for (line, halves) in [
+            (r#""one" instead "two""#, Some((r#""one""#, r#""two""#))),
+            (r#" "one", instead of: "two" `"#, Some((r#""one""#, r#""two""#))),
+            (
+                r#""say "hi" to Ana" instead "say \"hello\"""#,
+                Some((r#""say "hi" to Ana""#, r#""say \"hello\"""#)),
+            ),
+            (r#""a" "b" instead "c""#, Some((r#""a" "b""#, r#""c""#))),
+            // It is a word of theirs.
+            (r#""go by train instead""#, None),
+            (r#""write "tea" instead of "coffee"""#, None),
+            (r#""the train instead" "the bus instead""#, None),
+            (r#""one" "two""#, None),
+            (r#""one" instead"#, None),
+            ("", None),
+        ] {
+            assert_eq!(around_instead(line), halves, "{line}");
         }
     }
 

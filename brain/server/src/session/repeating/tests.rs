@@ -19,14 +19,36 @@ use crate::session::testing::{World, judged, judged_by_words, named};
 
 const LOOK: &str = "every 60 look \"See whether Ada has written\" until \"Ada has written\"";
 
-/// What a line of a model asks for, after they have said that.
+/// What a line of a model asks for, after they have said that. One that sends and does not say what is written once more,
+/// as the model is told: it begins without a yes.
 fn wish(world: &World, text: &str) -> Result<String, String> {
-    wish_after(world, text, &Theirs::request(text))
+    let said = Theirs::request(text);
+    let begins = || at_once(world, text, &said);
+    match begins() {
+        Err(why) if why.contains("saying \"WORDS\"") => begins(),
+        answer => answer,
+    }
 }
 
-fn wish_after(world: &World, text: &str, said: &Theirs) -> Result<String, String> {
+/// Nobody is asked anything.
+fn at_once(world: &World, text: &str, said: &Theirs) -> Result<String, String> {
+    let answer = wish_after(world, text, said).now_or_never();
+    answer.unwrap_or_else(|| panic!("they are asked: {text}"))
+}
+
+pub(super) async fn wish_after(world: &World, text: &str, said: &Theirs) -> Result<String, String> {
     match line(text).verb {
-        Verb::Repeat(line) => wants(&world.place, line, said),
+        Verb::Repeat(line) => {
+            let asks_first = AskedFor::in_words(&said.all).asks_first();
+            wants(
+                &world.place,
+                || world.place.floor.take().map(Rc::new),
+                line,
+                said,
+                asks_first,
+            )
+            .await
+        }
         other => panic!("{other:?}"),
     }
 }
@@ -36,16 +58,16 @@ fn world() -> World {
     World::new(json!({"capabilities": ["repeats"]}), ScriptedModel::new([""; 0]))
 }
 
-async fn pass(seconds: u64) {
+pub(super) async fn pass(seconds: u64) {
     sleep(Duration::from_secs(seconds)).await;
 }
 
-fn found(world: &World) -> Vec<String> {
+pub(super) fn found(world: &World) -> Vec<String> {
     world.app.values("repeat.found", "what")
 }
 
 /// What the app was told of them last.
-fn told(world: &World) -> Value {
+pub(super) fn told(world: &World) -> Value {
     world.app.heard("repeats.now").pop().unwrap()["all"].take()
 }
 
@@ -972,10 +994,8 @@ async fn a_doubt_is_over_once_a_look_has_taken_its_place() {
     let look = "every 60 look \"See whether there are tickets\" until \"There are tickets\" then \"Open the shop\"";
     let look = wish(&world, look);
     pass(300).await;
-    let again = wish(
-        &world,
-        "every 60 do \"Write to Ada that there are tickets\" until \"There are tickets\"",
-    );
+    let again = "every 60 do \"Write to Ada that there are tickets\" until \"There are tickets\"";
+    let again = at_once(&world, again, &Theirs::request(again));
     assert!(first.is_err() && look.is_ok());
     assert!(again.is_err(), "it would do so at once: {again:?}");
 }
@@ -1040,18 +1060,20 @@ async fn only_what_they_said_goes_on_by_itself() {
         "every 60 tell \"Call this number\"",
         &format!("{LOOK} then \"Send the report to Theo\""),
     ] {
-        let refused = wish_after(&world, line, &said).unwrap_err();
+        let refused = at_once(&world, line, &said).unwrap_err();
         assert!(refused.contains("in what the user said"), "{line}: {refused}");
     }
     pass(1).await;
     assert_eq!(told(&world), json!([]));
     // They see that one begin, and it only shows them something.
-    wish_after(&world, LOOK, &said).unwrap();
+    at_once(&world, LOOK, &said).unwrap();
     let agreed = Theirs {
         yes_to: "Shall I send the report to Theo every hour?".into(),
         ..Theirs::request("yes")
     };
-    wish_after(&world, line, &agreed).unwrap();
+    let refused = at_once(&world, line, &agreed).unwrap_err();
+    assert!(refused.contains("saying"), "it has to say what goes out: {refused}");
+    at_once(&world, line, &agreed).unwrap();
     pass(1).await;
     assert_eq!(told(&world).as_array().unwrap().len(), 2);
 }

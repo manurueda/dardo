@@ -5,7 +5,6 @@ use std::time::Duration;
 
 use dardo_kernel::{Config, split_spec};
 use serde_json::{Value, json};
-use tokio::io::AsyncWriteExt;
 use tokio::process::Child;
 use tokio::time::timeout;
 
@@ -29,7 +28,9 @@ pub async fn ask_limits(config: &Config) {
     let Some(mut process) = ClaudeCode::of(config).start_for_questions() else {
         return;
     };
-    gives_way(&process.child);
+    if let Some(running) = &process.running {
+        gives_way(&running.child);
+    }
     let question = json!({"subtype": "get_usage", "skip_behaviors": true});
     if let Ok(Some(answer)) = timeout(LIMIT, process.answers(&question)).await
         && let Some(limits) = asked(&answer, &models, now())
@@ -42,7 +43,8 @@ impl ClaudeProcess {
     /// What the program itself says to that. `None`: it has ended.
     async fn answers(&mut self, question: &Value) -> Option<Value> {
         let line = json!({"type": "control_request", "request_id": "1", "request": question});
-        self.input.write_all(format!("{line}\n").as_bytes()).await.ok()?;
+        self.unsent.extend(format!("{line}\n").into_bytes());
+        self.write().await;
         loop {
             let line = self.output.recv().await?;
             if line["type"] == "control_response" {

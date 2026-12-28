@@ -35,7 +35,7 @@ mod unread;
 mod unsent;
 mod verify;
 
-pub use behind::{WHY_BEHIND, told_behind};
+pub use behind::{WHY_BEHIND, alone, told_behind};
 pub use card::answer_card;
 pub use circles::{AGAIN, Circles, Round};
 pub use clocks::Marks;

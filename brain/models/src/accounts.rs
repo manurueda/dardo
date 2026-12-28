@@ -59,9 +59,11 @@ impl Report {
 pub async fn check(config: &Config) -> Report {
     let codex = codex::find(&config.env, &config.codex_bin).ok_or(codex::MISSING.to_owned());
     let claude = ClaudeCode::new(&config.env).find().map_err(|e| e.to_string());
+    // A login that only their settings know of, such as a key, is none here: it runs without them.
+    let of_the_run = ["--setting-sources", "", "auth", "status"];
     let (with_codex, with_claude) = join(
         status(codex.as_ref().ok(), &["login", "status"], of_codex),
-        status(claude.as_ref().ok(), &["auth", "status"], of_claude),
+        status(claude.as_ref().ok(), &of_the_run, of_claude),
     )
     .await;
     Report {
@@ -84,7 +86,9 @@ async fn status(program: Option<&Program>, args: &[&str], read: fn(&str) -> Sign
     let Some(program) = program else {
         return SignIn::NotInstalled;
     };
-    match program.run(args, LIMIT).await {
+    // Claude Code may renew their login first. Stopped in the middle of that, it would sign
+    // them out.
+    match program.run_to_its_end(args, LIMIT).await {
         Ok(output) if output.status.success() => read(&text_of(&output)),
         Ok(_) => SignIn::No,
         Err(_) => SignIn::NoAnswer,
@@ -152,7 +156,8 @@ fn plan(name: &str, program: Result<Program, String>, state: SignIn, sign_in: &s
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
-    use crate::testing::{env, script};
+    use crate::testing::{env, script, stand_still, until};
+    use futures_util::FutureExt;
     use tempfile::TempDir;
 
     /// A home with these programs in it, chosen so that a real one is never
@@ -189,7 +194,7 @@ mod tests {
             ),
             (
                 "claude",
-                r#"[ "$*$ANTHROPIC_API_KEY" = "auth status" ] || exit 9
+                r#"[ "$*$ANTHROPIC_API_KEY" = "--setting-sources  auth status" ] || exit 9
                    echo 'a note'; echo '{"loggedIn": true, "subscriptionType": "max", "email": "a@example.com"}'"#,
             ),
         ]);
@@ -228,11 +233,20 @@ mod tests {
             assert_eq!(found.is_some(), !fix.is_empty(), "{state}");
             assert!(found.unwrap_or_default().starts_with(fix));
         }
+        let signs_in =
+            "Claude Code: not signed in. Run `claude` once in Terminal and sign in with your Claude account.";
         for (claude, words, fix, sign_in) in [
             (
                 Some(r#"echo '{"loggedIn": false}'"#),
                 ", not signed in",
-                "Claude Code: not signed in. Run `claude` once in Terminal and sign in with your Claude account.",
+                signs_in,
+                SignIn::No,
+            ),
+            // One that its settings sign in.
+            (
+                Some(r#"[ "$1$2" = --setting-sources ] && exit 1; echo '{"loggedIn": true}'"#),
+                ", not signed in",
+                signs_in,
                 SignIn::No,
             ),
             (
@@ -280,6 +294,25 @@ mod tests {
         ];
         assert_eq!(report.programs[..2], lines);
         assert!(start.elapsed() < LIMIT * 2);
+    }
+
+    /// Claude Code may renew their login while it looks. Killed before it has written the
+    /// new one down, it signed them out.
+    #[tokio::test(start_paused = true)]
+    async fn whoever_looks_comes_to_its_end() {
+        let renews = "until [ -e renewed ]; do sleep 0.01; done; echo > saved";
+        for waits_for_it in [true, false] {
+            let (home, config) = home(&[("claude", renews)]);
+            let looks = check(&config);
+            if waits_for_it {
+                assert_eq!(looks.await.claude.sign_in, SignIn::NoAnswer);
+            } else {
+                assert!(looks.now_or_never().is_none());
+            }
+            let _clock = stand_still();
+            std::fs::write(home.path().join("renewed"), "").unwrap();
+            until("it is saved", || home.path().join("saved").exists()).await;
+        }
     }
 
     #[test]

@@ -2,9 +2,8 @@
 //! are, what is wrong if anything is, what they asked for last, and what one
 //! wants at hand.
 
-use dardo_app::{Fix, Settings, Status, Talk, View, Wish};
+use dardo_app::{Fix, Status, Talk, View, Wish};
 use dardo_language::{Texts, texts};
-use dardo_protocol::Mode;
 
 use super::first_steps::{self, Step};
 use super::how::how;
@@ -15,7 +14,7 @@ use super::tokens::used_today;
 use super::{apart, history};
 use crate::clock::Day;
 use crate::own::{Own, Todo};
-use crate::page::{Light, Mark, Page, Row, bare, button, label, line, pale, primary, sentence, sets, switch};
+use crate::page::{Light, Mark, Page, Row, bare, button, label, line, pale, primary, sentence, switch};
 use crate::shown::Window;
 
 /// So many of what they asked for. The history has all of it.
@@ -26,12 +25,11 @@ pub fn page(view: &View, own: &Own) -> Page {
     let mut wrong = what_is_wrong(view, texts);
     wrong.extend(trouble(&view.settings, own, &texts.keys).map(sentence));
     let used = used_now(view, own).into_iter().chain(used_today(view, own));
-    let last = [behind(view, texts)].into_iter().chain(used);
     let all = [
         vec![head(view, own, texts)],
         wrong,
         apart(last_orders(view, own, texts)),
-        apart(last.collect()),
+        apart(used.collect()),
         foot(view, texts),
     ];
     Page(all.into_iter().flatten().collect())
@@ -121,17 +119,6 @@ fn when(at: f64, own: &Own) -> String {
     }
 }
 
-fn behind(view: &View, texts: &Texts) -> Row {
-    let is_behind = view.settings.mode == Mode::Background;
-    line(texts.menu_box.works_behind).with(switch(is_behind, sets(stay_behind)))
-}
-
-/// Otherwise it uses their mouse and keyboard, and they have just said so.
-fn stay_behind(settings: &mut Settings, on: bool) {
-    settings.mode = if on { Mode::Background } else { Mode::Drive };
-    settings.drive |= !on;
-}
-
 /// Nobody has to look in the settings whether they are recorded: it is their
 /// voice, and that of whoever is near them. That has a line of its own, for
 /// beside the buttons there is no room for it in most languages.
@@ -152,7 +139,7 @@ fn foot(view: &View, all: &Texts) -> Vec<Row> {
 mod tests {
     use std::sync::Arc;
 
-    use dardo_app::{Missing, Notice, Problem, Way};
+    use dardo_app::{Missing, Notice, Problem, Settings, Way};
     use dardo_data::Lack;
     use dardo_language::Written;
     use dardo_protocol::Label;
@@ -163,8 +150,6 @@ mod tests {
         self, NOW, allowing, blind, installed, new, on_a_call, order, own, ready, refused, stale, without_claude,
         without_internet, working,
     };
-
-    const BEHIND: &str = "Work behind my windows";
 
     fn doing(label: Label) -> View {
         View {
@@ -233,10 +218,10 @@ mod tests {
             orders: ready().orders[..2].to_vec().into(),
             ..ready()
         };
-        let mut words = [&["Listening"][..], &asked.concat(), &[BEHIND]].concat();
+        let mut words = [&["Listening"][..], &asked.concat()].concat();
         let page = shown(&with(None));
         assert_eq!(page.words(), words);
-        for name in ["Mute and unmute", "Live", BEHIND, "Open the settings", "Quit"] {
+        for name in ["Mute and unmute", "Live", "Open the settings", "Quit"] {
             assert!(page.has(name), "{name}");
         }
         let used = Tokens {
@@ -258,10 +243,7 @@ mod tests {
         let view = |view: View| View { shown_in, ..view };
         let page_of = |view: &View| page(view, &own);
         let new = page_of(&view(new()));
-        assert_eq!(
-            new.words(),
-            ["Arrancando", "Di «abre Notas»", "Trabajar detrás de mis ventanas"]
-        );
+        assert_eq!(new.words(), ["Arrancando", "Di «abre Notas»"]);
         for name in ["Silenciar y volver a oír", "Escuchar", "Abrir los ajustes", "Salir"] {
             assert!(new.has(name), "{name}");
         }
@@ -320,23 +302,6 @@ mod tests {
         assert_eq!(page(&ready(), &own).words()[0], "Listening");
         own.keyboard.dictates = true;
         assert!(page(&ready(), &own).words()[1].contains("Control twice"));
-    }
-
-    #[test]
-    fn it_works_behind_their_windows_or_with_their_mouse() {
-        let mut own = own();
-        let drives = Settings::default();
-        assert!(!shown(&with(drives.clone())).is_on(BEHIND));
-        shown(&with(drives.clone())).turn(BEHIND, true, &mut own);
-        let behind = Settings {
-            drive: false,
-            ..own.changed(&drives)
-        };
-        assert_eq!(behind.mode, Mode::Background);
-        assert!(shown(&with(behind.clone())).is_on(BEHIND));
-        shown(&with(behind.clone())).turn(BEHIND, false, &mut own);
-        let drives = own.changed(&behind);
-        assert_eq!((drives.mode, drives.drive), (Mode::Drive, true), "nothing is asked");
     }
 
     #[test]

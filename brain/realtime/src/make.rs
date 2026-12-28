@@ -162,7 +162,7 @@ impl Choice<'_> {
 fn told(config: &Config, parts: &Parts) -> String {
     let instructions = prompt::instructions(parts.platform, can_check(&parts.finder));
     let told = config.words.after(instructions);
-    match config.remembered.told() {
+    match config.remembered.told_of_all() {
         Some(remembered) => format!("{told}\n{remembered}"),
         None => told,
     }

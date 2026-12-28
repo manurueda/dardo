@@ -46,8 +46,9 @@ What the line does that cannot be taken back is in `does`, when anybody knows it
 Dardo `itself`. An app that reads their answer in words goes by that: one that asks for
 something else ("delete them", to messages that are to be sent) is no yes.
 The user can also answer out loud: then the label is no longer `Waiting for
-you`, and the question is over. When the user takes over, send
-`computer.input.nack`: the task stops.
+you`, and the question is over. When nobody heard what they said, an `error` with the
+code `audio` says so, and the question still waits: show both. When the user takes over,
+send `computer.input.nack`: the task stops.
 
 With `theirs` it asks nothing: the `summary` says what only the user can do, such as to
 tick the box that asks whether they are a person. Show it as it is, with a way to say that it

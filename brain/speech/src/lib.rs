@@ -15,6 +15,7 @@ mod takes_back;
 mod testing;
 mod utterance;
 mod vad;
+mod voice;
 mod wake;
 
 pub use audio::{level, resampled};
@@ -28,4 +29,5 @@ pub use services::{ServerState, WhisperServer};
 pub use takes_back::{Said, takes_back};
 pub use utterance::{clean_transcript, ends_with_para_dardo, is_cancel, is_murmur, is_mute, is_stop, may_be_for_dardo};
 pub use vad::{SHORTEST_SILENCE, Vad, Voice};
+pub use voice::has_a_voice;
 pub use wake::wake;

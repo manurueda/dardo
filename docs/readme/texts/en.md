@@ -14,17 +14,11 @@ Dardo is an agent for your computer that you control by talking.
 ## mac.title
 Mac
 
-## mac.needs
-macOS 14+, Apple silicon
-
 ## mac.shows
 Download for Mac
 
 ## windows.title
 Windows
-
-## top.first
-Preview: you type
 
 ## windows.shows
 Download for Windows, a first preview
@@ -35,17 +29,8 @@ Linux
 ## linux.shows
 Download for Linux, a first preview
 
-## ais.names
-Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source)
-
 ## ais.title
 Or let your AI install it
-
-## ais.under
-Paste this line into the one you use
-
-## ais.shows
-{{ais.title}}: {{ais.names}}. {{ais.under}}
 
 ## badge.tests
 More than 4,400 tests, all passing
@@ -429,7 +414,7 @@ go to your AI
 More: how you cancel, how it points, its panel and your own shortcuts
 
 ## panel.shows
-Its panel: how it is, with the keys and the switch that mute it, what was asked for last, the switch to work behind the windows, the tokens of today, Settings and Quit
+Its panel: how it is, with the keys and the switch that mute it, what was asked for last, the tokens of today, Settings and Quit
 
 ## panel.text
 Click the arrow in the menu bar. You see what you asked for last, what went wrong, and what it has used today. The switch at the top mutes it, and so does Control twice. What it is doing goes on.
@@ -775,7 +760,7 @@ Credits
 - aievolutionpl’s [Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent) (MIT), for the keys of Windows.
 - Cohere (Apache 2.0), NVIDIA and Moondream (CC BY 4.0) for the speech models, and melser, istupakov and Olicorne for making ONNX files of them.
 - [Geist](https://github.com/vercel/geist-font) by Vercel and basement.studio (SIL Open Font License 1.1), for the letters.
-- The names and logos of the AIs belong to their owners. They show where the line to install works; none of these companies is behind Dardo.
+- The names and logos of Apple, Windows, Linux and the AIs belong to their owners. They show where Dardo and the line that installs it work; none of these companies is behind Dardo.
 
 [MIT]({root}LICENSE), as the original.
 

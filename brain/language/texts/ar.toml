@@ -87,8 +87,6 @@ try_again = "إعادة المحاولة"
 read = "قراءة"
 # en: Say “open Notes”
 say_something = "قل «افتح الملاحظات»"
-# en: Work behind my windows
-works_behind = "العمل خلف نوافذي"
 # en: Recording your voice
 records = "يجري تسجيل صوتك"
 # en: Settings
@@ -162,8 +160,8 @@ microphone.short = "شغّل الميكروفون لـ Dardo"
 microphone.full = "لا يستطيع Dardo سماعك. في إعدادات النظام > الخصوصية والأمن > الميكروفون، شغّل Dardo."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "يُسمح لـ Dardo بالتطبيقات المختارة فقط"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "لا يسمح macOS لـ Dardo إلا باستخدام التطبيقات التي اخترتها، وقد يضيع ما يكتبه. اسمح له باستخدام الـ Mac كله في إعدادات النظام > الخصوصية والأمن > System & App Protection Override، أو شغّل «العمل خلف نوافذي» في قائمة Dardo في شريط القوائم ليعمل في أحد هذه التطبيقات."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "لا يسمح macOS لـ Dardo إلا باستخدام التطبيقات التي اخترتها، وقد يضيع ما يكتبه. اسمح له باستخدام الـ Mac كله في إعدادات النظام > الخصوصية والأمن > System & App Protection Override، أو شغّل «العمل خلف نوافذي» في إعدادات Dardo ليعمل في أحد هذه التطبيقات."
 # en: Dardo could not stop for you
 cannot_be_stopped = "لن يتمكن Dardo من التوقف إن طلبت ذلك"
 # en: Your settings file has a mistake
@@ -525,6 +523,8 @@ microphone = "الميكروفون"
 system_default = "الإعداد الافتراضي للنظام"
 # en: One that is not connected
 not_connected = "ميكروفون غير متصل"
+# en: Work behind my windows
+works_behind = "العمل خلف نوافذي"
 # en: Text size of answers
 text_size = "حجم نص الإجابات"
 # en: Standard
@@ -1652,8 +1652,8 @@ gone = "وصلت رسالتك إلى Claude Code."
 
 # en: It is open.
 is_open = "التطبيق مفتوح."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "التطبيق مفتوح، لكنه خلف نوافذك. لرؤيته، أوقف «{switch}» في قائمة Dardo في شريط القوائم."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "التطبيق مفتوح، لكنه خلف نوافذك. لرؤيته، أوقف «{switch}» في إعدادات Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "نسختُ صورة إلى الحافظة. وقد حلّت محل ما نسخته من قبل."

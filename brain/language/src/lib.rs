@@ -20,6 +20,7 @@ mod written {
     include!(concat!(env!("OUT_DIR"), "/texts.rs"));
 }
 
+pub use news::Date;
 pub use shown::{Written, shown_in};
 pub use told::{Around, Failed, Told};
 pub use written::{

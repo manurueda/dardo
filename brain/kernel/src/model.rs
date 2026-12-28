@@ -265,6 +265,9 @@ pub enum Cause {
     TimedOut,
     /// It does not answer to that, and would not the next time either.
     Refused,
+    /// The user's own program says that nobody is signed in to it. It says so for a moment
+    /// too, while another one of its kind renews their login.
+    SignedOut,
     /// Anything else: a reply that makes no sense, a missing program.
     Other,
 }
@@ -328,7 +331,7 @@ impl ModelError {
             Cause::Status { code, retry_after } if BLIPS.contains(&code) => {
                 Some(retry_after.map_or(BLIP_WAIT_S, |s| s.min(BLIP_MAX_WAIT_S)))
             }
-            Cause::Network | Cause::TimedOut => Some(BLIP_WAIT_S),
+            Cause::Network | Cause::TimedOut | Cause::SignedOut => Some(BLIP_WAIT_S),
             _ => None,
         }
     }
@@ -355,7 +358,7 @@ impl ModelError {
             Cause::Status { code: 429, .. } => says.wait_a_minute,
             Cause::Status { code, .. } if BLIPS.contains(&code) => says.try_in_a_minute,
             Cause::Network | Cause::TimedOut => says.check_the_connection,
-            Cause::Status { .. } | Cause::Other => "",
+            Cause::Status { .. } | Cause::SignedOut | Cause::Other => "",
         };
         match advice {
             "" => self.failed(texts),
@@ -426,6 +429,7 @@ mod tests {
         assert_eq!(ModelError::status(429, Some(3.0), "slow down").blip_delay(), Some(3.0));
         assert_eq!(ModelError::status(429, Some(60.0), "slow down").blip_delay(), Some(5.0));
         assert_eq!(ModelError::network("reset").blip_delay(), Some(1.0));
+        assert_eq!(ModelError::new(Cause::SignedOut, "x").blip_delay(), Some(1.0));
     }
 
     #[test]

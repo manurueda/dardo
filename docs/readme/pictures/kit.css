@@ -106,34 +106,21 @@ u, em { font-style: normal; text-decoration: none; }
 .logo b { font: 600 178px/170px var(--letters); letter-spacing: -.055em; padding-right: .055em; }
 
 /* the downloads: three pictures that stand side by side without a gap, so what is between the buttons is in them */
-.get { width: 320px; height: 100px; padding: 0 9.4px 0 0; margin-bottom: 40px; color: #fff; font-family: var(--letters); letter-spacing: calc(-.02em * var(--close)); }
+.get { width: 320px; height: 86px; padding: 0 9.4px 0 0; margin-bottom: 40px; color: #fff; font-family: var(--letters); letter-spacing: calc(-.02em * var(--close)); }
 .get.windows { padding: 0 4.7px; } .get.linux { padding: 0 0 0 9.4px; }
-.get > div { height: 100px; border-radius: 26px; display: flex; align-items: center; gap: 12px; padding: 0 15px 0 17px; box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .32); background: linear-gradient(100deg, #0f86f4, #3563ff); }
+.get > div { height: 86px; border-radius: 25px; display: flex; align-items: center; gap: 14px; padding: 0 20px 0 22px; box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .32); background: linear-gradient(100deg, #0f86f4, #3563ff); }
 .windows.get > div { background: linear-gradient(100deg, #3563ff, #7a4bff); } .linux.get > div { background: linear-gradient(100deg, #7a4bff, #c945d3); }
-.get svg { flex: none; } .get p { flex: 1; min-width: 0; }
-.get b { display: block; font-size: 28px; line-height: 35px; font-weight: 660; white-space: nowrap; }
-.get span { display: block; font-size: 15px; line-height: 21px; font-weight: 500; opacity: .94; white-space: nowrap; letter-spacing: 0; }
-.get i { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / .2); }
-.get.phone { width: 160px; height: 156px; padding: 0 6.6px 0 0; } .get.phone.windows { padding: 0 3.3px; } .get.phone.linux { padding: 0 0 0 6.6px; }
-.phone.get > div { height: 156px; border-radius: 28px; flex-direction: column; justify-content: center; gap: 6px; padding: 0 8px; text-align: center; }
-.phone.get p { flex: none; width: 100%; } .phone.get b { font-size: 27px; line-height: 33px; } .phone.get span { font-size: 19px; line-height: 25px; } .phone.get i { display: none; }
+.get svg { flex: none; }
+.get b { flex: 1; min-width: 0; font-size: 31px; line-height: 40px; font-weight: 660; white-space: nowrap; }
+.get i { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / .2); }
+.get.phone { width: 160px; height: 128px; padding: 0 6.6px 0 0; } .get.phone.windows { padding: 0 3.3px; } .get.phone.linux { padding: 0 0 0 6.6px; }
+.phone.get > div { height: 128px; border-radius: 28px; flex-direction: column; justify-content: center; gap: 7px; padding: 0 8px; text-align: center; }
+.phone.get b { flex: none; width: 100%; font-size: 27px; line-height: 33px; } .phone.get i { display: none; }
 
-/* the AIs, over the line that they take */
-.ask { width: 960px; margin-bottom: 40px; color: var(--title); font-family: var(--letters); letter-spacing: calc(-.018em * var(--close)); }
-.ask > div { min-height: 142px; border-radius: 26px; display: flex; align-items: center; gap: 22px; padding: 20px 20px 17px 28px; background: var(--shelf); box-shadow: inset 0 0 0 2px var(--edge); }
-.ask p { flex: 1; min-width: 0; }
-.ask p > b { display: block; font-size: 29px; line-height: 36px; font-weight: 660; text-wrap: balance; }
-.ask p > span { display: flex; align-items: center; gap: 8px; font-size: 19px; line-height: 27px; margin-top: 4px; font-weight: 500; color: var(--pale); white-space: nowrap; letter-spacing: 0; }
-.ask p svg { flex: none; color: #4f8dff; }
-.ask > div > div { flex: none; display: flex; }
-.ask u { width: 90px; text-align: center; letter-spacing: 0; white-space: nowrap; }
-.ask u b { display: block; font-size: 16px; line-height: 21px; font-weight: 620; } .ask u s { display: block; font-size: 13.5px; line-height: 18px; font-weight: 500; color: var(--pale); text-decoration: none; }
-.ask i { display: grid; place-items: center; width: 60px; height: 60px; margin: 0 auto 7px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1.5px var(--edge), 0 5px 12px rgb(20 24 60 / .12); }
-.ask img { width: 38px; height: 38px; object-fit: contain; } .ask img[src*=grok] { width: 100%; height: 100%; border-radius: 16px; }
-.ask.phone { width: 480px; } .phone.ask > div { flex-direction: column; gap: 18px; padding: 24px 14px 20px; border-radius: 28px; text-align: center; }
-.phone.ask p { flex: none; width: 100%; } .phone.ask p > b { font-size: 30px; line-height: 38px; } .phone.ask p > span { justify-content: center; font-size: 21px; line-height: 29px; }
-.phone.ask > div > div { flex-wrap: wrap; justify-content: center; row-gap: 14px; }
-.phone.ask u { width: 142px; } .phone.ask u b { font-size: 21px; line-height: 27px; } .phone.ask u s { font-size: 17px; line-height: 23px; } .phone.ask i { width: 74px; height: 74px; border-radius: 22px; } .phone.ask img { width: 47px; height: 47px; } .phone.ask img[src*=grok] { width: 100%; height: 100%; border-radius: 20px; }
+/* the sign of an AI, to stand between words: those of ChatGPT and Grok bring their own ground */
+.ai { width: 72px; padding: 9px 0; margin-bottom: 40px; color-scheme: light; }
+.ai i { display: grid; place-items: center; height: 72px; border-radius: 20px; background: #fff; box-shadow: inset 0 0 0 1.5px rgb(110 114 140 / .38); }
+.ai img { width: 46px; height: 46px; object-fit: contain; } .ai img:is([src*=grok], [src*=chatgpt]) { width: 100%; height: 100%; } .ai img[src*=chatgpt] { padding: 1.5px; } .ai img[src*=grok] { border-radius: 20px; }
 
 /* how it works, in three small scenes */
 .how { position: relative; width: 960px; display: flex; justify-content: space-between; padding: 26px 26px 28px; margin-bottom: 40px; border-radius: 36px; overflow: hidden; color: var(--title); font-family: var(--letters); letter-spacing: calc(-.018em * var(--close));

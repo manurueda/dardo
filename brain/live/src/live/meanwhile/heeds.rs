@@ -145,7 +145,7 @@ impl Heeds {
         are(user).unwrap_or(Are::Nothing)
     }
 
-    pub fn they_pause(&mut self, are: Are, is_for_the_hand: bool, user: &User, ears: &Ears) -> Then {
+    pub fn they_pause(&mut self, are: Are, is_for_the_hand: bool, user: &User, ears: &mut Ears) -> Then {
         (self.asks_at, self.broke_off) = (None, ears.broke_off);
         let may_go_whole = self.may_go_whole(user);
         // The list is open from their first sentence on, so that does not say whether anything is at work.
@@ -154,7 +154,7 @@ impl Heeds {
             None if may_go_whole => At::Rest,
             None => At::Work,
         };
-        let then = self.meant.pauses(Pause {
+        let mut then = self.meant.pauses(Pause {
             are,
             at,
             is_for_the_hand,
@@ -163,6 +163,11 @@ impl Heeds {
             quiet_since: ears.quiet_since,
         });
         self.on_the_list |= are == Are::Words && !may_go_whole && then.hand == Goes::On;
+        if are == Are::Words && self.look_for_a_word(user) {
+            // As without a list. They can go on later than that, so what goes out has to know.
+            ears.wait();
+            then.list.push(Tell::LooksForAWord);
+        }
         then
     }
 
@@ -198,14 +203,14 @@ impl Heeds {
                 Tell::Hears(sentence) => self.keeper.hears(sentence),
                 Tell::Stands(number) => self.keeper.stands(number),
                 Tell::LeavesOut(number) => self.keeper.leaves_out(number),
+                Tell::LooksForAWord => self.keeper.looks_for_a_word(),
             }
         }
     }
 
-    /// Somebody knows what they said last. Half a sentence is no better than a noise: whoever presses the button of the
-    /// app in the middle of one, or closes the lid, is only silent for the ears.
-    fn hears_the_end(&self, user: &User) -> bool {
-        self.hears_all(user) && !self.desk.is_unfinished(user.words())
+    /// What they said needs more behind it, and no word of theirs was lost.
+    fn look_for_a_word(&self, user: &User) -> bool {
+        self.hears_all(user) && self.desk.is_unfinished(user.words())
     }
 
     /// No word of theirs was lost, whether or not they had more to say.
@@ -217,21 +222,30 @@ impl Heeds {
     /// They have finished, and what they said is on the list. What only waited for that goes out now. When nobody knows
     /// what they said last, they are asked first.
     pub fn counts(&mut self, user: &mut User) {
-        self.is_all(user, self.hears_the_end(user));
+        self.is_all(user, self.hears_all(user));
+        self.tells_how_it_ends(user);
     }
 
     /// They have finished, and all of it is one question to a hand, as these `words`.
     pub fn goes_whole(&mut self, user: &User, words: &str) -> Given {
         let given = self.keeper.goes_whole(words.to_owned());
-        // Half a sentence is no reason to ask them: the hand reads how it ends, as without a list, and nothing else waits.
         if !self.hears_all(user) {
             self.keeper.misses_the_end();
         }
+        self.tells_how_it_ends(user);
         self.trial = Some(Trial {
             id: given.id,
             request: None,
         });
         given
+    }
+
+    /// Half a sentence is no reason to ask them about something that does no harm. What goes out waits for the rest of
+    /// it. The last sentence can come late, and then the list had another one at the pause.
+    fn tells_how_it_ends(&self, user: &User) {
+        if self.look_for_a_word(user) {
+            self.keeper.looks_for_a_word();
+        }
     }
 
     /// `is_heard`: to their last word.

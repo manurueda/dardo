@@ -74,6 +74,7 @@ impl App {
     /// where it is. They may call something that is open by its name: with one
     /// app shared, those of the others are nobody's business.
     pub(super) fn looks(&mut self) {
+        self.look_in_their_file();
         match self.view.settings.only_app {
             None => self.ports.mac.read_open(&self.mind.open),
             Some(_) => self.mind.open.set(vec![]),
@@ -121,6 +122,7 @@ impl App {
             Ok(thinker) => {
                 self.tongue = self.knows_tongue(&thinker.config).then(self.tongue);
                 self.thinker = Some(thinker);
+                self.take_back_what_it_knows();
                 self.let_programs_ask();
                 self.look_at_models();
                 // They have them in front of them, and one has another address or key.

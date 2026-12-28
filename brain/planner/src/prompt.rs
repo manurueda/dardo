@@ -9,6 +9,7 @@ use dardo_protocol::Mode;
 use dardo_text::pattern::{IGNORE_CASE, Pattern};
 use dardo_text::text::squash;
 
+use crate::behind::alone;
 use crate::settings::Settings;
 
 const ACT: &str = include_str!("prompts/act.txt");
@@ -156,8 +157,9 @@ impl Context<'_> {
         } else {
             ""
         };
+        let alone = alone(self.frame).map_or(String::new(), |app| format!(", of {app}, behind the user's windows"));
         out.push(format!(
-            "Screenshot: {width}x{height} px, captured at t={t:.2}s{grid_note}"
+            "Screenshot: {width}x{height} px, captured at t={t:.2}s{alone}{grid_note}"
         ));
         if !self.elements.is_empty() {
             let unit = if grid { "0-1000 grid" } else { "px" };
@@ -255,6 +257,7 @@ mod tests {
     use crate::refusal::by_mode;
     use crate::testing::{element, frame_at, line_in, listed, settings};
     use dardo_lines::keys::{KEYS, is_media};
+    use dardo_protocol::brain::FrameMeta;
 
     /// The lines that a prompt shows, with numbers for X, Y and the like.
     fn shown(prompt: &str) -> Vec<String> {
@@ -418,6 +421,20 @@ mod tests {
             "Task: open Notes\nScreenshot: 1000x800 px, captured at t=1.23s\nHeld modifiers: none\nConfirmed commands: \
              none\nTurn 2 of 6. Reply with command lines only."
         );
+    }
+
+    #[test]
+    fn says_which_app_is_alone_in_the_picture() {
+        let frame = frame_at(1, 1.234);
+        frame.describe(FrameMeta {
+            app: Some("Notes\n".repeat(40)),
+            ..FrameMeta::default()
+        });
+        let text = context(&frame, &settings()).text();
+        let start = r#"Screenshot: 1000x800 px, captured at t=1.23s, of "Notes\nNotes\n"#;
+        let line = text.lines().find(|line| line.starts_with(start)).unwrap();
+        assert!(line.ends_with(r#"" alone, behind the user's windows"#), "{line}");
+        assert!(line.len() < 200, "{line}");
     }
 
     #[test]
