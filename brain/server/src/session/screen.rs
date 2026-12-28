@@ -4,6 +4,7 @@
 use std::rc::Rc;
 use std::time::Duration;
 
+use dardo_kernel::clock::seconds;
 use dardo_kernel::{Frame, FrameRing, SessionClock};
 use dardo_picture::jpeg_size;
 use dardo_planner::{ElementStore, FrameHold, alone};
@@ -14,6 +15,8 @@ const MAX_PIXELS: usize = 16_000_000;
 const MAX_REASON: usize = 200;
 /// How long a line waits for a frame it can act on.
 const FRESH_WITHIN: Duration = Duration::from_secs(5);
+/// How long the first picture of a session may take.
+const BEGINS_WITHIN: Duration = Duration::from_secs(5);
 /// How long the pictures take to go back to the screen, once the work behind the windows is over.
 const TURNS_WITHIN: Duration = Duration::from_secs(1);
 
@@ -103,6 +106,15 @@ impl Screen {
     /// The same now, or in a moment. For whoever looks for the user: what worked behind their windows is through by then.
     pub async fn turns_to_theirs(&self) -> bool {
         self.is_theirs() || self.ring.wait_for(|_| self.is_theirs(), TURNS_WITHIN).await.is_some()
+    }
+
+    /// Wait for the first picture of a session that has only just begun. The app hands over at once what it kept until
+    /// there was one, and a model that was shown nothing has nothing to point in.
+    pub async fn begins(&self) {
+        let left = BEGINS_WITHIN.saturating_sub(seconds(self.clock.now()));
+        if !self.hold.is_on() {
+            self.ring.wait_for(|_| true, left).await;
+        }
     }
 
     /// Wait until it can be seen, also while the app keeps it back.

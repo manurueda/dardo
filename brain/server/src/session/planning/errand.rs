@@ -103,7 +103,10 @@ impl Planning {
             let _ = began.await;
             self.get_ready().await;
         };
-        let work = async { join(work, next).await.0 };
+        let work = async {
+            place.screen.begins().await;
+            join(work, next).await.0
+        };
         let began = Instant::now();
         let ended = unless(cut(&at_work.turn, self.too_late()), work).await;
         // With what they added to it since.
@@ -285,6 +288,39 @@ mod tests {
                     assert_eq!(waited.len(), usize::from(!looks_twice), "{case}: {waited:?}");
                 }
             }
+        }
+    }
+
+    /// The app hands over what it kept as soon as there is a session, and shows the screen after that.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn what_they_ask_for_before_the_first_picture_is_asked_with_it() {
+        for (comes_after, hides, is_old, expected) in [
+            (Some(700), false, false, (1, 7)),
+            // It may never come.
+            (None, false, false, (0, 50)),
+            (None, true, false, (0, 0)),
+            (None, false, true, (0, 0)),
+        ] {
+            let world = World::unseen(json!({"mode": "drive"}));
+            let model = ScriptedModel::new(["DONE"]);
+            world.services.kept.replace(Some(model.clone()));
+            if hides {
+                world.place.screen.held(Some("a password field".into())).unwrap();
+            }
+            if is_old {
+                sleep(Duration::from_secs(10)).await;
+            }
+            let start = Instant::now();
+            let shows = async {
+                if let Some(ms) = comes_after {
+                    sleep(Duration::from_millis(ms)).await;
+                    world.app.show_screen();
+                }
+            };
+            join(ask(&world, typed("what is this?")), shows).await;
+            let tenths = start.elapsed().as_millis() / 100;
+            let pictures = model.sent.borrow()[0].images;
+            assert_eq!((pictures, tenths), expected, "{comes_after:?}, {hides}, {is_old}");
         }
     }
 
