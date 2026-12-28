@@ -883,6 +883,32 @@ fn with_the_keys_down_they_read_each_time_that_it_sees_nothing() {
     assert_eq!(they.heard(), all);
 }
 
+/// Nobody tells them that it sees again, and hours can lie between two times.
+#[test]
+fn whoever_has_muted_it_reads_each_time_that_something_of_theirs_ends_with_the_screen() {
+    let (they, is_locked) = at_a_screen_that_locks(None, true);
+    let mut they = they.converses();
+    they.hums = false;
+    they.world.client.types("mute").unwrap();
+    they.goes_on();
+    they.closes();
+    they.goes_on();
+    they.world.client.words();
+    for t in [10.0, 20.0] {
+        they.world.client.types("tidy up my desktop").unwrap();
+        they.world.is_at(Label::Working);
+        is_locked.set(true);
+        they.wait(Duration::from_secs(1));
+        assert_eq!(they.world.client.words(), [SEES_NOTHING], "{t}");
+        they.wait(Duration::from_secs(5));
+        assert_eq!(they.world.client.words(), [""; 0], "the brain only takes long to stop");
+        they.says_one_thing(t);
+        assert_eq!(they.world.client.words(), [SEES_NOTHING], "with the keys down, {t}");
+        they.world.is_at(Label::Paused);
+        is_locked.set(false);
+    }
+}
+
 /// Nobody hears what they say then, however long it stays open. They have typed `unmute`, so no
 /// key goes up that closes it.
 #[test]

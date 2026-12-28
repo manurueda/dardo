@@ -391,6 +391,7 @@ impl Client {
         // no longer share.
         self.terms.scope.check(self.backends.probe.as_ref())?;
         let is_over = self.backends.capture.is_over();
+        let ends = self.is_at_it() && !self.is_stopping();
         let now = self.link.now();
         let Some(talk) = self.talk.as_mut().filter(|_| !is_over) else {
             return Err(why);
@@ -398,8 +399,8 @@ impl Client {
         let again = talk.patience.failed(now, LOOKS_AGAIN);
         talk.wish(Wish::Rest(again));
         let is_news = talk.trouble.replace(Trouble::Screen) != Some(Trouble::Screen);
-        // With the keys nobody tells them that it sees again.
-        if is_news || !talk.way.converses {
+        // Of its own tries they read once, and of what they have asked for each time.
+        if is_news || ends || talk.holds {
             let stopped = self.tongue.texts().gave_up.sees_nothing;
             self.words.push(format!("{stopped} ({why})"));
         }
