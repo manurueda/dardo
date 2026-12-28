@@ -956,3 +956,23 @@ fn while_they_are_asked_something_else_nothing_goes_on_and_afterwards_they_can_t
     they.goes_on();
     assert!(they.heard().contains(&ev::LIVE_START.to_owned()));
 }
+
+/// It was about to begin with something, and by the time that they have answered it has said so.
+#[test]
+fn what_it_only_thought_about_is_over_when_they_are_asked_something_else() {
+    let mut they = talking(Mode::Drive, true).converses();
+    they.hums = false;
+    they.say(
+        "computer.label.updated",
+        json!({"label": Label::Listening.as_str(), "thinks": true}),
+    );
+    they.heard();
+    they.world.client.stands_still().unwrap();
+    assert_eq!(they.heard()[..2], [ev::LIVE_STOP, ev::INPUT_NACK]);
+    they.world.client.link.hear(Duration::from_secs(5)).unwrap();
+    they.world.brain.label(Label::Working);
+    they.world.brain.ask_for(&["click 10 10"], 1);
+    they.world.client.goes_on().unwrap();
+    they.wait(Duration::from_secs(1));
+    assert!(they.world.posted().is_empty());
+}

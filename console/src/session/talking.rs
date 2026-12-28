@@ -189,8 +189,10 @@ impl Client {
             return Ok(());
         };
         talk.wish(Wish::Stand(true));
+        // Without a conversation nobody would know that it still thinks about what they said.
+        let is_at_it = self.is_at_it();
         self.end_live()?;
-        if !self.label.is_rest() || !self.queue.is_empty() {
+        if is_at_it {
             self.stop(NackScope::Escape);
         }
         Ok(())
@@ -207,6 +209,8 @@ impl Client {
         }
         self.arbiter = InputArbiter::default();
         self.sent = self.link.now();
+        // A line from before that can still be on its way: nobody has looked meanwhile.
+        self.stopped = self.stopped.map(|_| self.sent);
         if let Some(talk) = &self.talk {
             talk.wish(Wish::Stand(false));
         }
