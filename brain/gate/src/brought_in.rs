@@ -86,15 +86,16 @@ static ASKS: LazyLock<Regex> = LazyLock::new(|| {
     let begins = r"(?:^|[.,:;!?¡¿] ?)(?:(?:please|and|so|now|just|por favor|y|ahora) )*";
     let gives = "(?:send|give|pay|put|envia|manda|paga|pon|da)";
     let verbs = "send|give|pay|get|lend|lending|front|spot|help|advance|leave|refund";
-    let verbos = r"(?:envi|mand|pas|dej|d|pag|adelant|pon|ha[zcg]|ech|ayud|consig)\w{0,3}(?:me|nos|les?)(?:l[ao]s?)?";
+    let verbos = "(?:envi|mand|pas|dej|pag|adelant|pon|ha[zcg]|ech|ayud|consig)(?:u?en?|a[drn]?|e[dr])?(?:me|nos|les?)|\
+                  d[ae]r?(?:me|les?)";
     let tu = "das?|dejas?|pasas?|envias?|mandas?|pagas?|puedes?|podrias?";
     near(
         &[
             &format!("{begins}{gives}"),
             &format!(r"\b(?:{verbs}) (?:me|us)"),
             r"\b(?:can|could|would) you|\b(?:need|want) you to|\b(?:i|we) (?:\w+ )?need",
-            &format!(r"\b{verbos}|\b(?:me|nos) (?:{tu})"),
-            r"\bme (?:faltan?|hacen? falta)|\b(?:puedes?|podrias?) \w+|\bnecesit(?:o|amos)",
+            &format!(r"\b(?:{verbos})(?:l[ao]s?)?|\b(?:me|nos) (?:{tu})"),
+            r"\bme (?:faltan?|hacen? falta)|\b(?:puedes|podrias) \w+|\bnecesit(?:o|amos)",
         ],
         SUM,
     )
@@ -247,6 +248,7 @@ mod tests {
             "Rain in Oslo at 14:30, 12 degrees, and the shop opens. See you!",
             "The new law will help 3,000 families, and the rules cover 27 countries.",
             "El Congreso da luz verde a 40 medidas. Las claves del día, a las 21:00.",
+            "Daños en 40 casas, el doble que en 2025. Puede haber 60 más.",
             "We won 3-1! Goals by Ada (12'), Nora (57') and Theo (88').",
             "Tomorrow 10:00 Marta, 12:30 call the bank, 17:00 gym.",
             "I need you to run 10 km and to sleep 8 hours.",

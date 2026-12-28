@@ -100,13 +100,20 @@ What counts, above all:
 - **One yes for what repeats.** "Every 10 minutes ask Marta how it is going" asks you
   once, and then sends while nobody looks. It asks that only where all of the question
   stands on its card. With a message that is too long for it you are asked before each
-  one. By that yes one message goes out at each turn: with the words that were on the
-  card, to the person and in the app that were on it. Right before, a model looks at a
-  picture of the chat and says whether it is that person, and rules check the rest. When
-  it is not, or not surely, you are asked. Two chats of the same name can still be taken
-  for each other. Where you let the words change each time, the model writes them from
-  what it reads, so a page can have its say in them: only a link, an account or a sum of
-  money that you had not spoken of is asked about. "Stop" ends it, and your yes with it.
+  one. By that yes one message goes out at each turn, and ten in all: then it asks you
+  whether to go on, and until you say yes nothing more goes out. They go out with the
+  words that were on the card, to the person and in the app that were on it. Right
+  before, a model looks at a picture of the chat and says whether it is that person, and
+  rules check the rest. When it is not, or not surely, you are asked. Two chats of the
+  same name can still be taken for each other. Where something of yours stands in the
+  field already, nothing goes out, and you hear so. In Background mode nobody can tell a
+  picture from before the typing, so what an app shows late is not seen there. Where you
+  let the words change each time, the model writes them from what it reads, so a page
+  can have its say in them. Rules ask you when a link, an account, a phone, a code or a
+  sum of money is in them that you had not spoken of, or when they ask for money. These
+  are rules of words, for Spanish and English: money asked for in other words, or in
+  another language, passes, and so does a lie or an order without any of that. "Stop"
+  ends it, and your yes with it.
 - **The names of your tabs.** When you begin to talk, Dardo reads the names of
   the tabs and windows that are open, so that it hears "go to Invoices" right and
   can go there. They stay in the memory of your Mac until the next time. Only when
