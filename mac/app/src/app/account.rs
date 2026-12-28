@@ -18,8 +18,9 @@ impl App {
         let providers = self.ports.brains.providers(thinker.config.clone());
         let news = async move {
             let providers = providers.await;
-            then(move |app| match app.is_at_work() {
-                // Nobody is signed in between two accounts, and what goes on has a login until it needs another.
+            then(move |app| match app.open.is_some() {
+                // Nobody is signed in between two accounts, and a "no" can be wrong, as from a keychain that is
+                // locked. What works is not ended for it: the next answer that fails asks again.
                 true => app.knows_accounts(&providers),
                 false => app.knows_models(providers),
             })

@@ -123,25 +123,50 @@ async fn another_account_begins_without_a_number() {
     assert_eq!(world.view().used, Used::Unknown);
 }
 
-/// Some sign out before they sign in with another one.
+/// Some sign out before they sign in with another one. And a "no" can be wrong: the keychain is
+/// locked, or `claude` is away while its next version is put in.
 #[tokio::test(flavor = "local", start_paused = true)]
-async fn what_goes_on_is_not_ended_between_two_accounts() {
-    let world = World::paid_by_ana().await;
-    let plan = world.plan();
-    world.label("Working").await;
-    assert_eq!(world.sees_who_pays(signed_out()).await, None);
-    let view = world.view();
-    assert_eq!((view.problem, view.doing), (None, Some(Label::Working)));
-    assert_eq!(world.sees_who_pays(claude(NORA)).await.as_deref(), Some(NORA));
-    assert!(plan.is_over());
-    assert_eq!(world.brain().sessions(), 1);
+async fn opening_the_box_ends_nothing_that_works() {
+    let away = Provider {
+        missing: Some(Missing::Program),
+        ..signed_out()
+    };
+    let cases = [
+        (Label::Working, signed_out(), NORA),
+        (Label::Listening, signed_out(), NORA),
+        (Label::Listening, away, ANA),
+    ];
+    for (label, nobody, next) in cases {
+        let world = World::live();
+        world.brains.providers.replace(vec![claude(ANA)]);
+        let world = world.hears().await;
+        let plan = world.plan();
+        world.label(label.as_str()).await;
+        assert_eq!(world.sees_who_pays(nobody.clone()).await, None);
+        let view = world.view();
+        assert_eq!((view.problem, view.doing), (None, Some(label)));
+        assert_eq!(world.sees_who_pays(claude(next)).await.as_deref(), Some(next));
+        assert_eq!(plan.is_over(), next == NORA);
+        sleep(Duration::from_secs(11)).await;
+        assert_eq!(world.brain().sessions(), 1);
+        // Whoever is signed out for good hears it when no model answers.
+        let missing = nobody.missing.unwrap();
+        world.brains.providers.replace(vec![nobody]);
+        let error = json!({"code": "error", "message": "It is gone.", "tried": []});
+        world.say("error", error).await;
+        assert_eq!(world.view().problem.unwrap().fix, Fix::Claude(missing));
+    }
+}
 
-    world.label("Listening").await;
-    assert_eq!(world.sees_who_pays(signed_out()).await, None);
-    assert_eq!(world.view().problem.unwrap().fix, Fix::Claude(Missing::SignIn));
-    world.brains.providers.replace(vec![claude(ANA)]);
-    sleep(Duration::from_secs(11)).await;
-    assert_eq!((world.view().problem, world.payer().as_deref()), (None, Some(ANA)));
+#[tokio::test(flavor = "local")]
+async fn what_was_missing_is_there_once_they_open_the_box() {
+    let mut world = World::new();
+    world.brains.providers.replace(vec![signed_out()]);
+    world.start();
+    world.until(|view| view.problem.is_some()).await;
+    assert_eq!(world.sees_who_pays(claude(ANA)).await.as_deref(), Some(ANA));
+    let view = world.view();
+    assert_eq!((view.problem, view.doing), (None, Some(Label::Listening)));
 }
 
 #[tokio::test(flavor = "local")]
