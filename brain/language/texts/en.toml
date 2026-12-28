@@ -801,7 +801,7 @@ not_there = "Not to be seen on the screen: {what}"
 # Nobody was there to say yes to something that it had to ask, so it was not done this time. "what" is what it was to do.
 no_yes = "It waited for your yes: {what}"
 # The model that does it, or that looks, does not answer: they have used up what their plan gives them until it begins anew.
-# Whatever repeats goes on by itself once there is more. "who" is whose plan it is: Claude, ChatGPT, Groq.
+# Whatever repeats goes on by itself once there is more. "who" is whose plan it is: Claude, ChatGPT.
 used_up = "Waiting: your {who} plan is used up"
 # They said "stop", and that is what goes on no more: one or more of them, with a comma between.
 stopped = "Stopped: {what}"

@@ -457,7 +457,7 @@ async fn a_job_waits_until_somebody_else_has_more() {
     wish(&world, "every 60 do \"Reload the page\"").unwrap();
     pass(7100).await;
     assert_eq!(world.orders().len(), 1);
-    let groq = "Waiting: your Groq plan is used up".to_owned();
+    let groq = "Groq gives you no more for now.".to_owned();
     assert_eq!(
         (found(&world), told(&world)[0]["state"].take()),
         (vec![groq], json!("held"))

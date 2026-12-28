@@ -12,7 +12,7 @@ use serde_json::Value;
 use tokio::time::{Instant, timeout_at};
 use url::Url;
 
-use crate::error::{HttpError, Problem};
+use crate::error::{HttpError, Problem, seconds};
 use crate::events::{EventParser, LINES};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
@@ -142,7 +142,7 @@ impl Http {
             .headers()
             .get("retry-after")
             .and_then(|v| v.to_str().ok())
-            .and_then(retry_seconds);
+            .and_then(seconds);
         Err(HttpError::status(&host, code, retry_after, &whole(answer).await?))
     }
 
@@ -271,11 +271,6 @@ fn content_type(answer: &Response) -> String {
 /// The type of an answer says that events are to come.
 fn is_of_events(kind: &str) -> bool {
     kind == "text/event-stream" || kind == LINES
-}
-
-/// `Retry-After` in seconds; its date form is ignored.
-fn retry_seconds(value: &str) -> Option<f64> {
-    value.trim().parse().ok().filter(|s: &f64| s.is_finite() && *s >= 0.0)
 }
 
 #[cfg(test)]
@@ -517,9 +512,9 @@ mod tests {
 
     #[test]
     fn reads_only_seconds_to_wait() {
-        assert_eq!(retry_seconds(" 1.5 "), Some(1.5));
+        assert_eq!(seconds(" 1.5 "), Some(1.5));
         for bad in ["", "-1", "inf", "NaN", "Wed, 21 Oct 2026 07:28:00 GMT"] {
-            assert_eq!(retry_seconds(bad), None, "{bad}");
+            assert_eq!(seconds(bad), None, "{bad}");
         }
     }
 }

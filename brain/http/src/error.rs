@@ -42,6 +42,7 @@ impl HttpError {
     }
 
     pub(crate) fn status(host: &str, code: u16, retry_after: Option<f64>, body: &[u8]) -> HttpError {
+        let retry_after = retry_after.or_else(|| asks_to_wait(body));
         let message = format!("HTTP {code} from {host}: {}", error_text(body));
         HttpError {
             is_silent: body.trim_ascii().is_empty(),
@@ -104,6 +105,20 @@ impl From<HttpError> for SpeechError {
             Problem::Unusable => SpeechError::Other(e.message),
         }
     }
+}
+
+/// A number of seconds. What else can stand there, as a date in `Retry-After`, is ignored.
+pub(crate) fn seconds(value: &str) -> Option<f64> {
+    value.trim().parse().ok().filter(|s: &f64| s.is_finite() && *s >= 0.0)
+}
+
+/// Google says it only there: `{"error": {"details": [{"retryDelay": "36s"}]}}`.
+fn asks_to_wait(body: &[u8]) -> Option<f64> {
+    let body: Value = serde_json::from_slice(body).ok()?;
+    let error = body.get(0).unwrap_or(&body).get("error")?;
+    let mut details = error.get("details")?.as_array()?.iter();
+    let wait = details.find_map(|detail| detail.get("retryDelay")?.as_str())?;
+    seconds(wait.strip_suffix('s')?)
 }
 
 /// Only the message of an error body, with credentials scrubbed. Account ids
@@ -185,6 +200,30 @@ mod tests {
         );
         let text = error_text(body.as_bytes());
         assert!(!text.contains("a1B2") && text.chars().count() <= 400, "{text}");
+    }
+
+    #[test]
+    fn google_says_in_the_body_how_long_to_wait() {
+        let quota = r#"{"@type": "type.googleapis.com/google.rpc.QuotaFailure", "violations": []}"#;
+        let info = r#"{"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "36.5s"}"#;
+        let error = |details: &str| format!(r#"{{"error": {{"message": "quota", "details": {details}}}}}"#);
+        let both = error(&format!("[{quota}, {info}]"));
+        for (body, header, wait) in [
+            (both.clone(), None, Some(36.5)),
+            // So for whoever asks it as they ask OpenAI.
+            (format!("[{both}]"), None, Some(36.5)),
+            (both, Some(2.0), Some(2.0)),
+            (error(&format!("[{quota}]")), None, None),
+            (error(r#"[{"retryDelay": "soon"}]"#), None, None),
+            (error(r#""none""#), None, None),
+        ] {
+            let e = HttpError::status("google.example", 429, header, body.as_bytes());
+            let expected = Problem::Status {
+                code: 429,
+                retry_after: wait,
+            };
+            assert_eq!(e.problem, expected, "{body}");
+        }
     }
 
     #[test]

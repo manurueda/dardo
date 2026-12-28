@@ -427,7 +427,12 @@ impl Turns<'_> {
         let is_short = used_up != UsedUp::ThePlan && is_within(TRIES_AGAIN, until);
         if !is_short && (known.told != whose || one.at_once) {
             known.told = whose;
-            self.explains(one, &self.place.texts().repeats.used_up(used_up.of()));
+            let texts = self.place.texts();
+            let says = match used_up.is_a_plan() {
+                true => texts.repeats.used_up(used_up.of()),
+                false => texts.unready.no_more(used_up.of()),
+            };
+            self.explains(one, &says);
         }
     }
 

@@ -180,10 +180,10 @@ impl Computer<'_> {
             (_, Ok(model)) if store.is_coming(model) => Access::coming("on its way"),
             (_, Ok(model)) => {
                 let how = format!("{HOW_TO_GET_ONE} {}", model.spec);
-                Access::stopped("not downloaded", format!("is not downloaded. {how}"))
+                Access::stopped("not downloaded", format!("is not downloaded. {how}."))
             }
             _ => self.key(spec).or(&format!(
-                "Or keep the voice on this computer with a speech model. {HOW_TO_GET_ONE}"
+                "Or keep the voice on this computer with a speech model. {HOW_TO_GET_ONE}."
             )),
         }
     }
@@ -203,7 +203,7 @@ impl Computer<'_> {
                 config.provider
             ));
         } else if gets_words && access.problem.is_none() && store.ready(&[], "").is_none() {
-            let needs = format!("needs a speech model on this computer. {HOW_TO_GET_ONE}");
+            let needs = format!("needs a speech model on this computer. {HOW_TO_GET_ONE}.");
             access = match MODELS.iter().any(|model| store.is_coming(model)) {
                 true => Access::coming("its speech model is on its way"),
                 false => Access::stopped("no speech model is on this computer", needs),
@@ -783,7 +783,7 @@ mod tests {
         let away = ("DARDO_WHISPER_LOCAL_BASE_URL", "http://192.168.1.20:8178/v1");
         let no_key = format!(
             "needs a key. Type dardo key gemini, or set GEMINI_API_KEY in your environment. Or keep the voice on this \
-             computer with a speech model. {HOW_TO_GET_ONE}"
+             computer with a speech model. {HOW_TO_GET_ONE}."
         );
         for (stt, state, problem) in [
             ("openai:x", "key found in $OPENAI_API_KEY", ""),
@@ -793,7 +793,7 @@ mod tests {
             (
                 "Parakeet:v3",
                 "not downloaded",
-                "is not downloaded. Run: dardo speech-model install parakeet:v3",
+                "is not downloaded. Run: dardo speech-model install parakeet:v3.",
             ),
             #[cfg(feature = "speech-models")]
             (
@@ -875,7 +875,7 @@ mod tests {
     #[tokio::test]
     async fn live_sends_no_voice_that_has_to_stay_here() {
         let here = "cohere:transcribe-2-nano";
-        let no_model = format!("needs a speech model on this computer. {HOW_TO_GET_ONE}");
+        let no_model = format!("needs a speech model on this computer. {HOW_TO_GET_ONE}.");
         for (live, stt, signed_in, state, problem) in [
             ("off", here, true, "nobody runs it", ""),
             ("gemini-live:x", "openai:x", true, "key found in $GEMINI_API_KEY", ""),

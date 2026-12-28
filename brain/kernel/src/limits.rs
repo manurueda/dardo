@@ -5,7 +5,7 @@
 use std::sync::Arc;
 
 use dardo_protocol::brain::Limits;
-use dardo_providers::Trouble;
+use dardo_providers::{Provider, Trouble, all};
 use tokio::sync::watch::{Receiver, Sender};
 
 use crate::model::ModelError;
@@ -42,6 +42,12 @@ impl UsedUp {
             UsedUp::ThePlan => "Claude",
             UsedUp::Other { of, .. } => of,
         }
+    }
+
+    /// They pay for it by the month. A key has limits of its own, and is none.
+    pub fn is_a_plan(self) -> bool {
+        let is_one = |provider: &Provider| provider.name == self.of() && provider.is_a_plan();
+        self == UsedUp::ThePlan || all().any(is_one)
     }
 }
 
