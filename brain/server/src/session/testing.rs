@@ -319,18 +319,37 @@ pub struct App {
     pub says_yes: Cell<bool>,
     /// Whether its card shows all of a question. `None`: it does not know what that is.
     pub fits: Cell<Option<bool>>,
-    /// It goes on answering while it draws, as a Mac does.
-    pub draws_beside: Cell<bool>,
+    pub draws: Cell<Draws>,
     /// The number of the picture from which on each line is to be seen.
     pub drawn: RefCell<Vec<(String, u32)>>,
     frames: Cell<u32>,
 }
 
+/// When it draws what a line does.
+#[derive(Clone, Copy, Default)]
+pub enum Draws {
+    /// Between its answer and the next line.
+    #[default]
+    After,
+    /// While it answers more, as an app does that is slow.
+    Beside,
+    /// Before it answers. A second later it says that nothing has changed.
+    Before,
+}
+
 impl App {
     pub fn show_screen(&self) {
+        self.next_frame(&jpeg((self.frames.get() + 1) as u8));
+    }
+
+    fn show_the_same(&self) {
+        self.next_frame(&self.place.screen.ring.newest().unwrap().jpeg);
+    }
+
+    fn next_frame(&self, jpeg: &[u8]) {
         let n = self.frames.get() + 1;
         self.frames.set(n);
-        self.place.screen.show(f64::from(n), n, &jpeg(n as u8)).unwrap();
+        self.place.screen.show(f64::from(n), n, jpeg).unwrap();
     }
 
     async fn run(self: Rc<Self>, mut events: UnboundedReceiver<Message>) {
@@ -355,7 +374,6 @@ impl App {
                     "observed": observed,
                 });
                 let results = serde_json::from_value(json!({"results": [result]})).unwrap();
-                self.place.client.ran(results);
                 let app = self.clone();
                 let line = data["cmds"][0]["line"].as_str().unwrap().to_owned();
                 let draws = async move {
@@ -363,9 +381,25 @@ impl App {
                     app.show_screen();
                     app.drawn.borrow_mut().push((line, app.frames.get()));
                 };
-                match self.draws_beside.get() {
-                    true => drop(tokio::task::spawn_local(draws)),
-                    false => draws.await,
+                let answers = || self.place.client.ran(results);
+                match self.draws.get() {
+                    Draws::After => {
+                        answers();
+                        draws.await;
+                    }
+                    Draws::Beside => {
+                        answers();
+                        tokio::task::spawn_local(draws);
+                    }
+                    Draws::Before => {
+                        draws.await;
+                        answers();
+                        let app = self.clone();
+                        tokio::task::spawn_local(async move {
+                            sleep(Duration::from_secs(1)).await;
+                            app.show_the_same();
+                        });
+                    }
                 }
             }
             if kind == "ax.query" && data["unread"] == true {
@@ -592,7 +626,7 @@ impl World {
             tells_in: Cell::default(),
             says_yes: Cell::default(),
             fits: Cell::new(Some(true)),
-            draws_beside: Cell::default(),
+            draws: Cell::default(),
             drawn: RefCell::default(),
             frames: Cell::default(),
         });

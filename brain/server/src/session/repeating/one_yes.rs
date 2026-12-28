@@ -67,9 +67,10 @@ pub struct OneYes {
     written: RefCell<Written>,
     /// Whose turn it is, and where that acts.
     line: RefCell<Option<(Command, Option<AxPlace>)>>,
-    /// When the last one ran, and the last one that typed something.
+    /// When the last one ran.
     ran_at: Cell<Option<f64>>,
-    typed_at: Cell<Option<f64>>,
+    /// How often the screen had changed before the app got the last one that types.
+    before: Cell<Option<u64>>,
     /// It sends the message that they said yes to.
     sends: Cell<bool>,
     /// That has gone out in this turn.
@@ -94,7 +95,7 @@ impl OneYes {
             written: RefCell::default(),
             line: RefCell::default(),
             ran_at: Cell::default(),
-            typed_at: Cell::default(),
+            before: Cell::default(),
             sends: Cell::default(),
             is_out: Cell::default(),
             is_so: Cell::default(),
@@ -170,6 +171,10 @@ impl OneYes {
 
     /// The app gets it.
     pub fn runs(&self) {
+        let line = self.line.borrow();
+        if line.as_ref().is_some_and(|(cmd, _)| cmd.typed().is_some()) {
+            self.before.set(Some(self.place.screen.ring.changes()));
+        }
         if self.sends.get() {
             self.is_out.set(true);
         }
@@ -179,9 +184,6 @@ impl OneYes {
     pub fn ran(&self, on: Option<&Element>, is_done: Option<bool>) {
         self.ran_at.set(Some(self.place.clock.now()));
         let line = self.line.borrow();
-        if line.as_ref().is_some_and(|(cmd, _)| cmd.typed().is_some()) {
-            self.typed_at.set(self.ran_at.get());
-        }
         let mut written = self.written.borrow_mut();
         if self.sends.get() && is_done != Some(false) {
             let by_return = line.as_ref().is_some_and(|(cmd, _)| cmd.presses_return());
@@ -274,7 +276,9 @@ impl OneYes {
             return alone(place, app).await;
         }
         let (ring, hold) = (&place.screen.ring, &place.screen.hold);
-        ring.wait_change_after(self.typed_at.get()?, DRAWS_WITHIN, None).await?;
+        // The picture with it can come before the app says that it is typed, and nothing changes after that.
+        let before = self.before.get()?;
+        ring.wait_for(|_| ring.changes() != before, DRAWS_WITHIN).await?;
         let latest = Instant::now() + RESTS_WITHIN;
         loop {
             let changes = ring.changes();
