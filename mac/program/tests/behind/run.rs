@@ -132,6 +132,15 @@ fn writes(text: &'static str, then: &'static str, last: bool) -> Act {
     })
 }
 
+/// Writes into the field on the right, and clicks at once on the button there.
+fn sends(text: &'static str) -> Act {
+    Box::new(move |marks| {
+        let (x, y) = marks.all(Colour::Cyan).nth(1)?.middle();
+        let (button, below) = marks.all(Colour::Magenta).nth(1)?.middle();
+        Some(format!("click {x} {y}\ntype \"{text}\"\nclick {button} {below}\n"))
+    })
+}
+
 fn presses(marks: &Marks) -> Option<String> {
     let (x, y) = marks.all(Colour::Magenta).next()?.middle();
     Some(format!("click {x} {y}\n"))
@@ -235,16 +244,30 @@ fn things(pages: &[Page], panel: &Rc<Cell<bool>>) -> Vec<Thing> {
             closes: false,
         }));
     }
-    let names = [
-        "writes to a chat in a Chrome that always paints",
-        "writes to a chat in a Chrome as people have it",
+    let messages: [([_; 2], fn() -> Act, _); 2] = [
+        (
+            [
+                "writes to a chat in a Chrome that always paints",
+                "writes to a chat in a Chrome as people have it",
+            ],
+            || writes(page::TWO_LINES[0], "press return\n", true),
+            page::TWO_LINES[1],
+        ),
+        (
+            [
+                "writes much to a chat that always paints",
+                "writes much to a chat as people have it",
+            ],
+            || sends(page::LONG),
+            page::LONG,
+        ),
     ];
-    for [typed, sent] in page::MESSAGES {
+    for (names, act, sent) in messages {
         things.extend(pages.iter().enumerate().map(|(n, page)| Thing {
             name: names[n],
             words: "Tell Ada about the boat on that page, and send it",
             opens: format!("tab \"{}\"\n", page.title),
-            acts: vec![writes(typed, "press return\n", true)],
+            acts: vec![act()],
             wants: format!("sent {sent}"),
             at: At::Page(n),
             asks_for_the_front: false,

@@ -35,26 +35,31 @@ pub const TRIPS: [&str; 5] = [
 ];
 
 /// What goes into its chat, as a line types it and as the page tells of it.
-pub const MESSAGES: [[&str; 2]; 2] = [
-    [
-        "Hello Ada\\nThe boat leaves at noon",
-        "Hello Ada then The boat leaves at noon",
-    ],
-    ["See you there\\nBring the map", "See you there then Bring the map"],
+pub const TWO_LINES: [&str; 2] = [
+    "Hello Ada\\nThe boat leaves at noon",
+    "Hello Ada then The boat leaves at noon",
 ];
+
+/// The page still takes it when the next line runs.
+pub const LONG: &str = "The boat leaves at noon from the old harbour and it takes an hour to the island. We walk up to \
+    the lighthouse and eat there. Bring good shoes and a warm coat because the wind is strong on the way back. The last \
+    boat leaves at six and it does not wait for anybody. Grace has the tickets and Theo brings the bread. If it rains \
+    we meet in the museum by the bridge and go another day.";
 
 /// A chat has an editor of its own, which writes what it hears. Return sends, and with shift it begins a new line. The
 /// first letter leaves the caret where it was, as in some that do not know that they have the keys.
 const EDITOR: &str = r"
     const box = by('say');
+    const sends = () => {
+        says('sent ' + box.textContent.replace('\n', ' then '));
+        box.textContent = '';
+    };
+    by('send').onclick = sends;
     box.onbeforeinput = event => {
         event.preventDefault();
         const caret = getSelection(), text = box.textContent, kind = event.inputType;
         const [from, to] = [caret.anchorOffset, caret.focusOffset].sort((one, other) => one - other);
-        if (kind == 'insertParagraph') {
-            box.textContent = '';
-            return says('sent ' + text.replace('\n', ' then '));
-        }
+        if (kind == 'insertParagraph') return sends();
         const put = kind == 'insertLineBreak' ? '\n' : event.data ?? '';
         const rest = text.slice(kind == 'deleteContentForward' ? to + 1 : to);
         box.textContent = text.slice(0, from) + put + rest;
@@ -157,10 +162,11 @@ fn page(title: &str) -> String {
     format!(
         "<!doctype html><html lang=en><title>{title}</title><style>body{{margin:0;font:20px sans-serif}}\
          #lamp{{height:160px}}input,button{{margin:40px;padding:8px;font-size:24px}}\
-         #say{{margin:0 120px;min-height:60px;outline:none;white-space:pre-wrap}}\
+         #say{{margin:0 120px;height:140px;outline:none;white-space:pre-wrap}}#send{{margin-left:760px}}\
          input,#say{{border:18px solid {field}}}button{{border:18px solid {button}}}</style><div id=lamp></div>\
          <input id=what aria-label=What><button id=order>Order</button>\
-         <div id=say contenteditable=true role=textbox aria-multiline=true aria-label=Say></div><script>\
+         <div id=say contenteditable=true role=textbox aria-multiline=true aria-label=Say></div>\
+         <button id=send>Send</button><script>\
          let n = 0; const lamps = ['{lamps}'], by = id => document.getElementById(id);\
          const says = what => {{ n += 1; by('lamp').style.background = lamps[n % 3];\
          fetch('/said/' + encodeURIComponent(what)); }};\
