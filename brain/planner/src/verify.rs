@@ -12,6 +12,7 @@ use tokio::time::timeout;
 
 use crate::planner::Planner;
 use crate::runner::Parts;
+use crate::unsent::{ONLY_TYPED, says_sent};
 
 /// How long an answer may take.
 const ANSWER: Duration = Duration::from_secs(8);
@@ -48,6 +49,9 @@ impl Planner {
     pub(crate) async fn verify(&self, claim: &str, reacted: bool) -> Look {
         if let Some(why) = self.wrong_app() {
             return Look::Doubt(why);
+        }
+        if self.runner.only_typed.get() && says_sent(claim) {
+            return Look::Doubt(ONLY_TYPED.into());
         }
         let frames = match self.frames().await {
             Ok(frames) => frames,

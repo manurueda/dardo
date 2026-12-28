@@ -231,6 +231,32 @@ async fn what_an_app_asks_since_the_judge_looked_is_a_doubt() {
     assert_eq!(run.outcome, done("saved"), "it is on the picture by then");
 }
 
+/// The checker sees the text, and takes that for sent.
+#[tokio::test(start_paused = true)]
+async fn what_was_only_typed_was_not_sent() {
+    let typed = "type \"I am late\"\ndone \"Sent to Ada.\"\n";
+    let sent = "press return\ndone \"Sent to Ada.\"\n";
+    let (is_sent, why) = (
+        done("Sent to Ada."),
+        "the model said done, but nothing has sent what you typed last",
+    );
+    let unverified = Outcome::Unverified {
+        claim: "Sent to Ada.".into(),
+        why: why.into(),
+    };
+    for (then, expected) in [(sent, is_sent), ("done \"Sent to Ada.\"\n", unverified)] {
+        let world = World::new(settings());
+        world.decider.probability.set(0.6);
+        let run = run(world, [typed, then]).await;
+        let told = run.prompt(2);
+        assert!(
+            told.contains("You wrote done, but nothing has sent what you typed last."),
+            "{told}"
+        );
+        assert_eq!(run.outcome, expected);
+    }
+}
+
 /// Sending a message twice is worse than not being sure.
 #[tokio::test(start_paused = true)]
 async fn nobody_has_to_do_again_what_leaves_no_trace() {

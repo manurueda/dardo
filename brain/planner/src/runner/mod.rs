@@ -86,6 +86,8 @@ pub struct Runner {
     /// The last line with a place did not run, because that looked different by
     /// then.
     looked_different: Cell<bool>,
+    /// See [`only_typed`](crate::only_typed).
+    pub(crate) only_typed: Cell<bool>,
 }
 
 impl Runner {
@@ -105,6 +107,7 @@ impl Runner {
             unseen: Unseen::default(),
             mouse_down: RefCell::default(),
             looked_different: Cell::default(),
+            only_typed: Cell::default(),
             parts,
         }
     }

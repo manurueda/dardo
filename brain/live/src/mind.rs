@@ -9,13 +9,14 @@ use std::pin::pin;
 use std::rc::Rc;
 use std::time::Duration;
 
+use dardo_gate::looks_twice;
 use dardo_kernel::job::unless;
 use dardo_kernel::model::{Breaks, Cause, Space};
 use dardo_kernel::online::Online;
 use dardo_kernel::recipient::thinker;
 use dardo_kernel::{Conversation, Frame, ModelError, StreamTiming};
 use dardo_language::Texts;
-use dardo_planner::{AGAIN, ANOTHER_WAY, Blocked, Circles, Obstacle, Obstacles, Round, answer_card};
+use dardo_planner::{AGAIN, ANOTHER_WAY, Blocked, Circles, Obstacle, Obstacles, Round, answer_card, says_sent};
 use dardo_text::text::prefix;
 use dardo_text::tongue::Tongue;
 use futures_util::StreamExt;
@@ -72,6 +73,9 @@ const NOT_SHOWN: &str = "[Dardo note] What you wrote to the user after that was 
 const NOT_TOLD: &str = "What you wrote to them was not shown.";
 /// Why they must not hear yet that something is paid.
 const PAYS_UNSEEN: &str = "Nobody has seen yet what came of that payment.";
+/// Why they must not hear yet that something is sent.
+const UNSENT: &str = "Nothing has sent what you typed last. Press what sends it, or tell them that it is typed and not \
+                      sent. If they have sent it themselves, say that they did.";
 /// Why nothing is open, for the model that says it is.
 const STILL_IN_THE_TERMINAL: &str = "The terminal is still in front after your click. Unless what they want is in it, \
                                      nothing opened: open a file by its path and a page by its link, as in open \
@@ -417,7 +421,7 @@ impl Mind {
         let (mut acted, mut recheck) = (None, true);
         // What it was told already of what is not done.
         let (mut owed, mut full, mut pays) = (usize::MAX, None, false);
-        let mut knows_unticked = false;
+        let (mut knows_unticked, mut knows_unsent) = (false, false);
         // Its last words for them that nobody showed, for they still talked.
         let mut unseen = String::new();
         let (mut circles, mut obstacles) = (Circles::default(), Obstacles::default());
@@ -474,8 +478,14 @@ impl Mind {
             let through = self.tools.through_a_full_one().filter(|_| self.ends_the_work());
             // Once.
             let unticked = self.tools.unticked().filter(|_| !knows_unticked && self.ends_it());
+            let is_unsent = self.says_unsent();
             let not_yet = match self.not_yet(asked, acted).await {
                 Some(why) => Some(why.into()),
+                // Once.
+                None if is_unsent && !knows_unsent => {
+                    knows_unsent = true;
+                    Some(UNSENT.into())
+                }
                 // It hears of them again when some of them are done since.
                 None if (1..owed).contains(&left.len()) => {
                     owed = left.len();
@@ -504,6 +514,10 @@ impl Mind {
             if let Some(why) = not_yet {
                 self.history.note(format!("{why} {NOT_TOLD}"));
                 continue;
+            }
+            // Claude Code has looked by now. Any other one may only say it again.
+            if is_unsent && !looks_twice(self.model.name()) {
+                return Ok(Answer::Blocked(Obstacle::StaysThere));
             }
             let words = reply.says();
             if let Some(note) = unticked {
@@ -663,6 +677,14 @@ impl Mind {
         let is_up = || !self.tools.is_in_a_terminal();
         let is_open = self.eyes.is_so_within(act, OPENS_WITHIN, is_up).await;
         (!is_open).then_some(STILL_IN_THE_TERMINAL)
+    }
+
+    /// It says that it has sent something, and all that it did last was to type it. What it wrote after a command
+    /// that failed is not shown anyway.
+    fn says_unsent(&self) -> bool {
+        let reply = self.reply.borrow();
+        let went_well = reply.went_well() == reply.commands.len();
+        went_well && self.tools.has_only_typed() && says_sent(&reply.says())
     }
 
     /// It tells them something after a line that pays, and has not looked since.

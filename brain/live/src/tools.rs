@@ -16,7 +16,7 @@ use dardo_language::Texts;
 use dardo_lines::repeating::Repeating;
 use dardo_lines::{Grammar, Scale, quote};
 use dardo_list::{self as list, Id};
-use dardo_planner::{Ended, How, why_unread};
+use dardo_planner::{Ended, How, only_typed, why_unread};
 use dardo_text::text::prefix;
 use futures_util::FutureExt;
 use tokio::sync::mpsc::UnboundedSender;
@@ -146,6 +146,8 @@ pub struct Tools {
     /// Something was done on the screen since they said yes to those, or since the last one
     /// of them was over.
     has_acted: Cell<bool>,
+    /// See [`only_typed()`], of what was done since they last spoke.
+    only_typed: Cell<bool>,
     /// They have not said yet what becomes of those.
     list_waits: Cell<bool>,
     /// Where a procedure is left that is not done to its end, and any list that they stopped.
@@ -188,6 +190,7 @@ impl Tools {
             want_another: Cell::default(),
             knows_who_has: RefCell::default(),
             has_acted: Cell::default(),
+            only_typed: Cell::default(),
             list_waits: Cell::default(),
             past: Past::default(),
             model: RefCell::default(),
@@ -337,6 +340,11 @@ impl Tools {
         self.desk.paid(why_not)
     }
 
+    /// All that was done last for this request was to type a text, so nothing has sent it.
+    pub fn has_only_typed(&self) -> bool {
+        self.only_typed.get()
+    }
+
     /// What the model has to know before it says that something was sent.
     pub async fn unread(&self) -> Option<&'static str> {
         self.desk.unread().await.map(why_unread)
@@ -361,6 +369,7 @@ impl Tools {
     /// asked for before.
     pub fn begin(&self, asked: &str) {
         self.is_planned.set(false);
+        self.only_typed.set(false);
         if self.left().is_empty() {
             self.over.take();
         }
@@ -1118,6 +1127,8 @@ impl Tools {
             }
         };
         self.is_urgent.set(false);
+        // Whoever has it may send it.
+        self.only_typed.set(false);
         Ok(handed)
     }
 
@@ -1279,6 +1290,10 @@ impl Turn<'_> {
         let placed = placed.inspect_err(|why| self.tools.note(Note::Refused { line, why }))?;
         self.tools.has_acted.set(true);
         let mut ended = self.turn.act(&placed).await?;
+        if let Some(Ok(cmd)) = Grammar::default().read(&ended.line) {
+            let is_only_typed = only_typed(self.tools.only_typed.get(), &cmd, &ended);
+            self.tools.only_typed.set(is_only_typed);
+        }
         // One that waits until they have finished comes again after that, and nobody has said no to it yet.
         let waits = after_the_end(&ended.how).is_some();
         if let How::Denied(why) = &mut ended.how
@@ -1304,6 +1319,8 @@ impl Turn<'_> {
     /// so nowhere. An error: there is no such place.
     pub async fn leaves_to_them(&self, eyes: &Eyes, at: Option<&str>, what: &str) -> Result<Became, String> {
         let Tools { desk, targets, .. } = self.tools;
+        // They may send it themselves.
+        self.tools.only_typed.set(false);
         let at = match at {
             Some(at) => Some(targets.place_of(at).await?),
             None => None,

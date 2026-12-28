@@ -73,6 +73,52 @@ async fn never_says_that_it_was_sent_while_it_waits_to_be_read() {
     assert!(world.desk.unread.get().is_some());
 }
 
+/// What a small model says of a text that it only typed, also when it has read that. Claude Code has
+/// looked by then: the user may have sent it.
+#[tokio::test(start_paused = true)]
+async fn never_says_that_it_has_sent_what_it_only_typed() {
+    let (types, sends) = ("type \"I am late\"", "press enter\nDONE Sent to Ada.");
+    let stays = Some("The text does not go out of its field, so I stopped.");
+    for first in [format!("{types}\nDONE Sent to Ada."), format!("{types}\nSent to Ada.")] {
+        for (name, then, shown, problem) in [
+            ("ollama:m", sends, Some("Sent to Ada."), None),
+            (
+                "ollama:m",
+                "DONE It is typed, and not sent.",
+                Some("It is typed, and not sent."),
+                None,
+            ),
+            ("ollama:m", "DONE It is sent.", None, stays),
+            ("claude-code:m", "DONE It is sent.", Some("It is sent."), None),
+        ] {
+            let world = World::new();
+            let model = ScriptedModel::new([&*first, then]);
+            model.name.set(name);
+            let ended = answer(&world, &model, "write to Ada that I am late", true).await;
+            let told = model.prompt(1);
+            assert!(told.contains(&format!("{UNSENT} {NOT_TOLD}")), "{told}");
+            let shown: Vec<News> = shown.map(says).into_iter().collect();
+            assert_eq!(*world.desk.news.borrow(), shown, "{name}: {then}");
+            let failure = ended.problem(ENGLISH);
+            assert_eq!(failure.as_ref().map(|failure| &*failure.what), problem);
+        }
+    }
+    // It says so of another one, or whoever acted then may have sent it.
+    for (words, reply) in [
+        (
+            "write to Ada that I am late",
+            "type \"I am late\"\nclick 1 1\nDONE Sent to Ada.",
+        ),
+        ("has Ada sent it?", "type \"I am late\"\nDONE Ada has sent it."),
+        ("have I sent it?", "DONE Sent on Tuesday."),
+    ] {
+        let world = World::new();
+        let model = ScriptedModel::new([reply]);
+        answer(&world, &model, words, true).await;
+        assert_eq!(model.turns(), 1, "{reply}");
+    }
+}
+
 /// A click that went well is no reason to say so. The page is.
 #[tokio::test(start_paused = true)]
 async fn never_says_that_it_is_paid_before_it_has_looked() {

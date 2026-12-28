@@ -15,6 +15,7 @@ use crate::obstacles::Obstacle;
 use crate::reaction::Posted;
 use crate::refusal::{self, Refusal};
 use crate::story::{Ended, How};
+use crate::unsent::only_typed;
 
 /// What the model is told when the user said something else than yes or no.
 const INSTEAD: &str = "The user was asked about your last command and said something else: read it there. If it asks \
@@ -210,6 +211,7 @@ impl Runner {
             how,
             posted,
         };
+        self.only_typed.set(only_typed(self.only_typed.get(), cmd, &line));
         self.parts.journal.ended(cmd, &line);
         self.story.ended(line);
     }

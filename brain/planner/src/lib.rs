@@ -32,6 +32,7 @@ mod tasks;
 #[cfg(test)]
 mod testing;
 mod unread;
+mod unsent;
 mod verify;
 
 pub use behind::{WHY_BEHIND, told_behind};
@@ -55,3 +56,4 @@ pub use settings::{Settings, scale};
 pub use story::{Ended, How, line_on};
 pub use tasks::{Ids, Status, Task, Tasks};
 pub use unread::{told_unread, why_unread};
+pub use unsent::{only_typed, says_sent};
