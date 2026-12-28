@@ -1,5 +1,7 @@
 //! A text for a page of Notes, in front and behind the windows of others.
 
+use dardo_system::Handle;
+
 use super::*;
 
 const SHIFT_RETURN: [Input; 4] = [
@@ -143,7 +145,7 @@ fn what_comes_next_waits_until_the_page_has_taken_the_text() {
     world.later(3, 10 * LOOK, takes("On my"));
     world.later(9, 15 * LOOK, takes("On my way"));
     world.act(text("On my way"), &only_notes(Mode::Background)).unwrap();
-    assert_eq!(field.value().as_deref(), Some("On my way"));
+    assert_eq!((field as Handle).value().as_deref(), Some("On my way"));
     assert_eq!(world.typed(), letters("On my way"));
 }
 
@@ -224,7 +226,7 @@ fn a_page_of_chrome_without_a_field_for_it_gets_no_letter() {
 fn a_box_has_the_keys_a_moment_after_the_click() {
     let mut world = world();
     let [field, app] = world.show_in_page(of_chrome(message_box()));
-    let page = field.element("AXParent").unwrap();
+    let page = (field.clone() as Handle).element("AXParent").unwrap();
     let app = app.with("AXFocusedUIElement", Attribute::Element(page));
     let comes = later(&world, move |_| {
         drop(app.with("AXFocusedUIElement", Attribute::Element(field)));
