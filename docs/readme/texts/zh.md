@@ -694,7 +694,7 @@ API 密钥
 
 用订阅的时候，Dardo 启动 `claude` 或 `codex` 的方式跟你自己启动一样，从不去读你是怎么登录的。请先看看你的订阅条款允不允许这样用。
 
-Ollama 的开源模型里，Dardo 优先用 `qwen3-vl:4b-instruct`。还没有人在 Dardo 里测过这类模型，所以没有哪个可以推荐。
+Ollama 的开源模型里，Dardo 优先用 `qwen3-vl:4b-instruct`。这种大小的模型适合你打字下的指令，一次一步，不适合语音。它说做完了，你最好自己再看一眼。
 
 ## questions.title
 常见问题

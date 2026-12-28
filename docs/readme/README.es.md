@@ -226,7 +226,7 @@ Con una clave pagas por todo lo que oye. Siléncialo, y solo oirá lo que digas 
 
 Con un plan, Dardo arranca `claude` o `codex` como lo harías tú, y nunca lee cómo has iniciado sesión. Comprueba que las condiciones de tu plan lo permiten.
 
-De los modelos abiertos de Ollama, Dardo prefiere `qwen3-vl:4b-instruct`. Nadie ha medido ninguno todavía, así que no hay ninguno que recomendar.
+De los modelos abiertos de Ollama, Dardo prefiere `qwen3-vl:4b-instruct`. Un modelo de ese tamaño sirve para órdenes que escribes, paso a paso, y no para la voz. Comprueba tú si ha hecho lo que dice.
 
 </details>
 

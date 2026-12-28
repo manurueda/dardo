@@ -694,7 +694,7 @@ Dans l’app, écouter tout le temps s’appelle **Live**. Avec `off`, appuyez d
 
 Avec un abonnement, Dardo lance `claude` ou `codex` comme vous le feriez, et ne lit jamais vos identifiants. Vérifiez que les conditions de votre abonnement le permettent.
 
-Parmi les modèles ouverts d’Ollama, Dardo préfère `qwen3-vl:4b-instruct`. Personne n’en a encore mesuré un seul avec Dardo : il n’y en a donc aucun à recommander.
+Parmi les modèles ouverts d’Ollama, Dardo préfère `qwen3-vl:4b-instruct`. Un modèle de cette taille convient aux demandes que vous tapez, une étape à la fois, et pas à la voix. Vérifiez vous-même qu’il a bien fait ce qu’il dit.
 
 ## questions.title
 Questions

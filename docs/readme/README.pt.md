@@ -226,7 +226,7 @@ Ouvir o tempo todo se chama **Live** no app. Com `off`, aperte Control duas veze
 
 Com um plano, o Dardo abre o `claude` ou o `codex` como você faria, e nunca lê o seu login. Confira se os termos do seu plano permitem isso.
 
-Dos modelos abertos do Ollama, o Dardo prefere o `qwen3-vl:4b-instruct`. Ninguém mediu nenhum deles no Dardo ainda, então não há nenhum para recomendar.
+Dos modelos abertos do Ollama, o Dardo prefere o `qwen3-vl:4b-instruct`. Um modelo desse tamanho serve para pedidos que você digita, um passo de cada vez, e não para a voz. Confira você mesmo se ele fez o que diz.
 
 </details>
 

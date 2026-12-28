@@ -27,6 +27,10 @@ pub const OF_THE_APP: &str = "Dardo.app goes by this too when it starts, unless 
 /// So many of the models that there are.
 const SUCH_AS: usize = 5;
 const NOTHING_CHANGED: &str = "Nothing has changed.";
+/// In billions of numbers. Two were tried, of 2 and of 4: they do what is typed, in small steps.
+const SMALL: f64 = 4.0;
+const SMALL_IS_FOR: &str = "A model of this size is for orders that you type, one step at a time, and not for the \
+                            voice. Look yourself whether it did what it says.";
 
 pub fn run(args: Use, env: Env) -> Result<(), Failure> {
     let lines = match &args.spec {
@@ -262,8 +266,21 @@ fn who_gets_it(spec: &str, config: &Config) -> String {
 }
 
 /// What whoever takes them should know, if it is out of the ordinary.
-fn but(spec: &str) -> Option<String> {
-    find(&split_spec(spec).0)?.but(ENGLISH)
+fn but(spec: &str) -> impl Iterator<Item = String> {
+    let (vendor, model) = split_spec(spec);
+    let is_so = find(&vendor).and_then(|provider| provider.but(ENGLISH));
+    let is_small = is_small(model).then(|| SMALL_IS_FOR.into());
+    is_so.into_iter().chain(is_small)
+}
+
+/// By its name: `qwen3-vl:4b-instruct`, `Qwen/Qwen3-VL-4B`, `gemma3n:e4b`. Of many nobody can say.
+fn is_small(model: &str) -> bool {
+    let size = |part: &str| {
+        let number = part.strip_suffix(['b', 'B'])?;
+        number.trim_start_matches(['e', 'E']).parse::<f64>().ok()
+    };
+    let first = model.split([':', '-', '_', '/']).find_map(size);
+    first.is_some_and(|billions| billions <= SMALL)
 }
 
 /// `config`: the settings with whom they chose. Something else may count more.
@@ -453,6 +470,29 @@ mod tests {
             file,
             format!("base_urls.vllm = \"{address}\"\n{}", both("vllm:my/model"))
         );
+    }
+
+    #[tokio::test]
+    async fn who_takes_a_small_model_reads_what_it_is_good_for() {
+        let server = models(&["qwen3-vl-4b"]);
+        let (said, _) = used("lmstudio", Some(&server.url("/v1")), &[]).await;
+        assert_eq!(said.unwrap().last().unwrap(), SMALL_IS_FOR);
+        for (model, expected) in [
+            ("qwen3-vl:4b-instruct", true),
+            ("qwen3-vl:2b", true),
+            ("Qwen/Qwen3-VL-4B-Instruct", true),
+            ("smolvlm2-2.2b-instruct", true),
+            ("gemma3n:e4b", true),
+            ("google/gemma-3-12b", false),
+            // The second one is how much of it is at work at a time.
+            ("qwen3-vl:30b-a3b", false),
+            ("Qwen3-VL-30B-3B", false),
+            ("my-own:latest", false),
+            ("gpt-6-luna", false),
+            ("", false),
+        ] {
+            assert_eq!(is_small(model), expected, "{model}");
+        }
     }
 
     #[tokio::test]

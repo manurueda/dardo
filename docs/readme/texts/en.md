@@ -694,7 +694,7 @@ With a key you pay for everything that it hears. Mute it, and it only hears what
 
 With a plan, Dardo starts `claude` or `codex` as you would, and never reads how you are signed in. Check that the terms of your plan allow it.
 
-Of the open models in Ollama, Dardo prefers `qwen3-vl:4b-instruct`. Nobody has measured one in it yet, so there is none to recommend.
+Of the open models in Ollama, Dardo prefers `qwen3-vl:4b-instruct`. A model of this size is for orders that you type, one step at a time, and not for the voice. Look yourself whether it did what it says.
 
 ## questions.title
 Questions

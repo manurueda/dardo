@@ -122,13 +122,15 @@ mod tests {
     #[test]
     fn whoever_starts_it_for_the_first_time_names_a_server_of_theirs() {
         let done = || Answer::words("done \"All set\"");
-        let server = StubServer::start([Answer::models(&["m"]), Answer::words("yellow"), done(), done()]);
+        let server = StubServer::start([Answer::models(&["sees-4b"]), Answer::words("yellow"), done(), done()]);
         let computer = Computer::new();
         let address = server.url("/v1");
         let mut user = Script::new(["openai-compatible", &address, "k-typed", "", "try it"]);
         assert_eq!(computer.starts(&[], &mut user), Ok(()));
         let lines = [
-            "From now on openai-compatible:m thinks for Dardo.",
+            "From now on openai-compatible:sees-4b thinks for Dardo.",
+            "A model of this size is for orders that you type, one step at a time, and not for the voice. Look yourself \
+             whether it did what it says.",
             "To choose again, type dardo use here.",
             "All set",
         ];

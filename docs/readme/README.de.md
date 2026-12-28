@@ -226,7 +226,7 @@ Das ständige Zuhören heißt in der App **Live**. Mit `off` drückst du zweimal
 
 Mit einem Abo startet Dardo `claude` oder `codex` so, wie du es tun würdest, und liest deine Anmeldung nie. Prüf, ob die Bedingungen deines Abos das erlauben.
 
-Von den offenen Modellen in Ollama nimmt Dardo am liebsten `qwen3-vl:4b-instruct`. Noch hat niemand eins davon in Dardo gemessen, also gibt es auch keins zu empfehlen.
+Von den offenen Modellen in Ollama nimmt Dardo am liebsten `qwen3-vl:4b-instruct`. Ein Modell dieser Größe taugt für Aufträge, die du tippst, immer einen Schritt auf einmal, und nicht für die Stimme. Sieh selbst nach, ob es getan hat, was es sagt.
 
 </details>
 

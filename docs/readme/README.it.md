@@ -226,7 +226,7 @@ Nell’app, ascoltare di continuo si chiama **Live**. Con `off`, premi Ctrl due 
 
 Con un abbonamento, Dardo avvia `claude` o `codex` come faresti tu, e non legge mai le tue credenziali. Controlla che le condizioni del tuo abbonamento lo permettano.
 
-Tra i modelli aperti di Ollama, Dardo preferisce `qwen3-vl:4b-instruct`. Nessuno ne ha ancora misurato uno con Dardo, quindi non ce n’è nessuno da consigliare.
+Tra i modelli aperti di Ollama, Dardo preferisce `qwen3-vl:4b-instruct`. Un modello di queste dimensioni va bene per le richieste che scrivi, un passo alla volta, e non per la voce. Controlla tu se ha fatto davvero quello che dice.
 
 </details>
 
