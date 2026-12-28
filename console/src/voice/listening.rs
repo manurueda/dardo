@@ -27,6 +27,9 @@ const LOOK_EVERY: Duration = Duration::from_millis(10);
 /// Keys that go up so soon were not held, in seconds.
 const TAP: f64 = 0.3;
 
+/// Whoever held them for so long has said something, in seconds.
+const SAYS: f64 = 1.0;
+
 /// The longest pause before a microphone is tried again. It costs little.
 const PAUSE: Duration = Duration::from_secs(10);
 
@@ -43,7 +46,8 @@ pub enum News {
     User(Result<UserEvent, String>),
     /// They hold the keys to say one thing, and the microphone opens for it.
     Holds,
-    /// They did not hold them: what was heard meanwhile is nothing.
+    /// They did not hold them, or something else came with them: what was heard meanwhile is
+    /// nothing.
     OnlyPressed,
     Sound(Samples),
     /// No sound comes any more from a microphone that is open.
@@ -77,6 +81,8 @@ pub enum Tells {
     HearsNothing,
     /// They only pressed the keys, and have to hold them.
     HoldThem,
+    /// Something else came with the keys, so nothing of what they said with them counts.
+    Shortcut,
 }
 
 /// What the session wants of it.
@@ -316,12 +322,7 @@ impl Listening {
         if !self.can_hear() {
             return;
         }
-        let yields = self.yields().is_some();
-        if yields && keys.is_ours {
-            // It is closed, so whoever asks for it on a call wants to talk to both.
-            return self.others.let_be();
-        }
-        let is_on = self.converses && self.is_on && !yields;
+        let is_on = self.converses && self.is_on && self.yields().is_none();
         if is_on && (self.knows_why || self.pauses.is_some() || self.rests.is_some()) {
             return self.wants_to_be_heard();
         }
@@ -347,17 +348,27 @@ impl Listening {
     /// went up.
     fn let_go(&mut self, at: f64, is_all: bool) {
         let held = mem::take(&mut self.holds);
-        let Some(keys) = self.pressed.take().filter(|keys| at - keys.at < TAP) else {
+        let Some(keys) = self.pressed.take() else {
             return;
         };
+        let lasted = at - keys.at;
+        if is_all && lasted >= TAP {
+            // What they said with them counts.
+            return;
+        }
         if let Microphone::Open(open) = &mut self.microphone
             && held
         {
             open.wants = Wants::Nothing;
             self.tell(News::OnlyPressed);
+            if lasted >= SAYS {
+                self.tell(News::Tells(Tells::Shortcut));
+            }
         }
         match self.converses {
             _ if !is_all => {}
+            // It was closed for a call, so whoever asks for it there wants to talk to both.
+            true if keys.is_ours && held && self.is_on => self.others.let_be(),
             // What they may have pressed for another program opens no microphone.
             true => self.switch(keys.is_ours && !self.is_on),
             false => self.tell(News::Tells(Tells::HoldThem)),

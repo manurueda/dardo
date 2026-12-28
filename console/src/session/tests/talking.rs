@@ -626,7 +626,7 @@ fn when_nobody_answers_they_read_why_and_it_is_tried_again() {
         they.closes();
         they.world.client.words()
     };
-    assert_eq!(fails(&mut they), ["Live stopped: sign in to Claude Code"]);
+    assert_eq!(fails(&mut they), ["I stopped listening: sign in to Claude Code"]);
     assert_eq!(they.heard(), [ev::LIVE_STOP], "nothing begins at once");
     for pause in [1, 2, 4] {
         assert!(!they.room.is_open());
@@ -648,7 +648,7 @@ fn when_nobody_answers_they_read_why_and_it_is_tried_again() {
     they.room.sounds(1);
     they.goes_on();
     assert_eq!(they.world.client.words(), ["Listening."]);
-    assert_eq!(fails(&mut they), ["Live stopped: sign in to Claude Code"]);
+    assert_eq!(fails(&mut they), ["I stopped listening: sign in to Claude Code"]);
 }
 
 #[test]
@@ -665,7 +665,7 @@ fn on_a_call_what_was_half_heard_is_for_nobody_and_the_work_goes_on() {
         they.closes();
         assert!(!they.room.is_open());
         assert_eq!(they.heard().contains(&ev::LIVE_STOP.to_owned()), ends, "talks: {talks}");
-        let says = "Zoom uses the microphone. I'll listen again after that.";
+        let says = "Zoom uses the microphone. I'll listen again after that. To be heard now, type unmute.";
         assert_eq!(they.world.client.words(), [says]);
     }
 }

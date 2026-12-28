@@ -160,7 +160,7 @@ fn what_other_programs_have_too_never_opens_the_microphone_for_longer_than_it_is
 
 #[test]
 fn held_while_it_is_muted_or_closed_for_a_call_they_say_one_thing() {
-    for is_muted in [true, false] {
+    for (is_muted, is_ours) in [(true, false), (false, false), (true, true), (false, true)] {
         let mut world = world(true).hears();
         match is_muted {
             true => drop(world.does(&twice(1.0, 0.1))),
@@ -169,14 +169,18 @@ fn held_while_it_is_muted_or_closed_for_a_call_they_say_one_thing() {
         world.wait(10).wait(500);
         world.room.is_through();
         world.wait(10).news();
-        let [first, up, second, end] = twice(3.0, 2.0);
-        world.does(&[first, up, second]);
+        let keys = match is_ours {
+            true => shortcut(3.0, 2.0).to_vec(),
+            false => twice(3.0, 2.0).to_vec(),
+        };
+        let [down @ .., end] = &keys[..] else { unreachable!() };
+        world.does(down);
         assert!(world.room.is_open());
         world.room.gives(Heard::Hears);
         world.room.sounds(1);
         world.wait(2000);
         assert_eq!(world.news(), [News::Holds, sound(1)]);
-        world.does(&[end]);
+        world.does(&[*end]);
         assert!(!world.room.is_open());
         world.room.sounds(2);
         world.room.is_through();
@@ -224,6 +228,40 @@ fn the_beginning_of_a_shortcut_neither_mutes_it_nor_says_anything() {
     world.does(&[(KEY, 9.3), (UP, 9.4)]);
     assert_eq!(world.news(), [News::Holds, News::OnlyPressed, BY_THEM]);
     assert!(!world.room.is_open());
+}
+
+/// The editors of JetBrains put a cursor on the next line with an arrow while Control is held
+/// so, and whoever sits there may be talking to somebody else.
+#[test]
+fn what_was_heard_before_the_rest_of_a_shortcut_is_no_order_however_late_that_comes() {
+    let heard = [News::Holds, sound(1), News::OnlyPressed];
+    let told = News::Tells(Tells::Shortcut);
+    for (converses, lasts, reads) in [
+        (true, 0.5, vec![]),
+        (true, 3.0, vec![told.clone()]),
+        (false, 3.0, vec![told]),
+    ] {
+        let mut world = world(converses);
+        world.wait(10);
+        if converses {
+            world.does(&twice(1.0, 0.1));
+        }
+        world.room.is_through();
+        world.wait(10).news();
+        let [first, up, second, _] = twice(5.0, 0.0);
+        world.does(&[first, up, second]);
+        world.room.sounds(1);
+        world.wait(500);
+        world.does(&[(KEY, 5.2 + lasts)]);
+        world.room.sounds(2);
+        world.does(&[(UP, 5.3 + lasts)]);
+        let all: Vec<News> = heard.iter().chain(&reads).cloned().chain([BY_THEM]).collect();
+        assert_eq!(
+            (world.room.is_open(), world.news()),
+            (false, all),
+            "{converses} {lasts}"
+        );
+    }
 }
 
 #[test]
@@ -274,10 +312,16 @@ fn whoever_wants_it_hears_them_on_a_call_all_the_same() {
     world.wait(10).wait(500);
     world.room.is_through();
     world.wait(10).news();
-    world.does(&shortcut(9.0, 0.1));
+    let [down, up] = shortcut(9.0, 0.1);
+    world.does(&[down]);
+    assert_eq!((world.room.is_open(), world.news()), (true, vec![News::Holds]));
+    world.does(&[up]);
     world.room.gives(Heard::Hears);
     world.wait(10);
-    assert_eq!((world.room.is_open(), world.news()), (true, vec![LISTENS]));
+    assert_eq!(
+        (world.room.is_open(), world.news()),
+        (true, vec![News::OnlyPressed, LISTENS])
+    );
     // And typed, it means the same.
     world.room.is_used_by(&[]);
     world.wait(10).wait(1000);

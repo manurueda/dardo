@@ -1,6 +1,6 @@
 //! What they read of the microphone and of the speech model.
 
-use dardo_language::{Texts, notices};
+use dardo_language::{ENGLISH, Texts, notices};
 use dardo_voice::{Lost, Whom};
 
 use super::Way;
@@ -28,7 +28,11 @@ pub fn told(what: &Tells, way: &Way, knows_how: bool, texts: &Texts) -> Option<S
         Tells::Listens => "I am listening. Say what to do, or type it.".into(),
         Tells::Muted => way.muted.into(),
         Tells::HoldThem => way.keys.into(),
-        Tells::TakenBy(who) => says.hears_after_the_call(called(who, says)),
+        Tells::Shortcut => "Another key or a click came with it, so I did not hear that.".into(),
+        Tells::TakenBy(who) => {
+            let says = says.hears_after_the_call(called(who, says));
+            format!("{says} To be heard now, type unmute.")
+        }
         Tells::Lost(why) => lost(why, says),
         Tells::HearsNothing => "I hear nothing at all, not even the room. Is the microphone muted?".into(),
         Tells::Model(Model::Comes(share)) if *share > 0.0 => format!("The speech model: {:.0} %", share * 100.0),
@@ -42,6 +46,15 @@ pub fn told(what: &Tells, way: &Way, knows_how: bool, texts: &Texts) -> Option<S
         Tells::Model(Model::Ready) if way.converses => return None,
         Tells::Model(Model::Ready) => "I can hear you now.".into(),
     })
+}
+
+/// That nobody converses with them any more. The English words of the notices name a switch
+/// in the window for the Mac, and here is none.
+pub fn no_longer(says: &notices::Texts) -> &str {
+    match says.live_stopped == ENGLISH.notices.live_stopped {
+        true => "I stopped listening",
+        false => says.live_stopped,
+    }
 }
 
 fn lost(why: &Lost, says: &notices::Texts) -> String {
@@ -76,7 +89,7 @@ fn called<'a>(who: &'a Whom, says: &notices::Texts) -> &'a str {
 
 #[cfg(test)]
 mod tests {
-    use dardo_language::ENGLISH;
+    use dardo_language::Written;
 
     use super::*;
 
@@ -99,6 +112,23 @@ mod tests {
         let typed = "I am listening. Type mute when you have said it.";
         assert_eq!([listens(false, false), listens(false, true)], [typed; 2]);
         assert_eq!(reads(Tells::HoldThem, false, true), "To talk, hold them.");
+    }
+
+    #[test]
+    fn on_a_call_they_read_who_has_the_microphone_and_how_to_be_heard_all_the_same() {
+        let reads = |who| reads(Tells::TakenBy(who), true, true);
+        assert_eq!(
+            reads(Whom::App("Zoom".into())),
+            "Zoom uses the microphone. I'll listen again after that. To be heard now, type unmute."
+        );
+        assert!(reads(Whom::Call).starts_with(ENGLISH.notices.a_call));
+    }
+
+    #[test]
+    fn that_it_stopped_listening_they_read_in_words_that_they_know() {
+        assert_eq!(no_longer(&ENGLISH.notices), "I stopped listening");
+        let spanish = &Written::of("es").unwrap().texts().notices;
+        assert_eq!(no_longer(spanish), spanish.live_stopped);
     }
 
     #[test]

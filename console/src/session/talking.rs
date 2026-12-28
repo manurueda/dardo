@@ -24,7 +24,7 @@ use crate::voice::Way;
 use crate::voice::ears::Ears;
 use crate::voice::listening::{Closed, News, Tells, Voice, Wish, listen};
 use crate::voice::patience::Patience;
-use crate::voice::telling::told;
+use crate::voice::telling::{no_longer, told};
 
 /// The longest pause before Live is tried again.
 const PAUSE: Duration = Duration::from_secs(60);
@@ -479,7 +479,7 @@ impl Client {
             let is_first = !mem::replace(&mut talk.has_failed, true);
             // Nobody has to hear of each time.
             if is_first || had_begun {
-                let stopped = self.tongue.texts().notices.live_stopped;
+                let stopped = no_longer(&self.tongue.texts().notices);
                 self.words.push(format!("{stopped}: {why}"));
             }
             self.end_live()?;
