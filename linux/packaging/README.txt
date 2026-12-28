@@ -39,13 +39,14 @@ own can think, or a service that you have a key for.
 5. It says when it is listening. Say what you want, such as: open the text
    editor and write a shopping list. Or type it and press Enter.
 
-To stop it, press Esc twice. A click or a key of yours stops it, too, while it
-works. To end it, type exit and press Enter, or close its terminal.
+To stop it, press Esc twice, or say: stop. A click or a key of yours stops it,
+too, while it works. To end it, type exit and press Enter, or close its
+terminal.
 
 What it does is written in its terminal. Before it does something that you did
 not ask for, such as sending a message, it tells you there for five seconds: if
-you do not want that, type no and press Enter. For a payment it waits until you
-type: yes, pay
+you do not want that, say no, or type it and press Enter. For a payment it waits
+until you say or type: yes, pay
 
 It listens as long as its terminal is open, but not while another program uses
 the microphone, as on a call. Press Ctrl twice and it hears nothing, until you

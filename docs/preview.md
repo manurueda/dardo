@@ -24,9 +24,9 @@ it does on a desktop of their own, or with a microphone of their own**. Stay wit
 6. When it says that it is listening, say what you want, or type it, such as: open Notepad and write a
    shopping list.
 
-**To stop it,** press Esc twice, or click or press any key while it works. `exit` ends it. Before it
-sends or deletes something that you did not ask for, it tells you for five seconds: type `no` and
-press Enter, and it does not. A payment waits until you type `yes, pay`.
+**To stop it,** press Esc twice, say “stop”, or click or press any key while it works. `exit` ends it.
+Before it sends or deletes something that you did not ask for, it tells you for five seconds: say `no`,
+or type it, and it does not. A payment waits until you say or type `yes, pay`.
 
 **To mute it,** press Control twice, or type `mute`. Type `unmute`, and it listens again. On Wayland the
 keys are Super+Enter, for both. While another program uses the microphone, as on a call, Dardo hears

@@ -29,7 +29,7 @@ not talk back: you read what it answers. A speech model on your computer writes 
 you say. The words go to whoever thinks, and your voice goes to nobody, unless your
 settings name a service for it. Dardo fetches that model the first time, 481 MB, into
 `~/.dardo/models`, and you can type meanwhile. It hears through PipeWire: where that does
-not run, it says so and you type.
+not run, it says so and you type. Of two that are open, only the first one hears you.
 
 On X11 Control twice, with no other key, mutes it, and so does `mute`, typed. Type
 `unmute`, and it hears you again. Control twice never does that, because other programs
@@ -38,17 +38,17 @@ Control down the second time, and it hears you for that long. On Wayland the sho
 Super+Enter: it mutes Dardo, the same again lets it hear you, and kept down it does so for
 that long. Dardo cannot tell your voice from another one, so mute it when others talk.
 While another program uses a microphone, as on a call, it hears nothing, tells you which
-one that is, and goes on afterwards. Type `unmute`, or keep the keys down, and it hears
-you on the call, too.
+one that is, and goes on afterwards. There, too, `unmute` lets it hear you, and so do the
+keys, kept down, for that long.
 
 If nothing at all comes from the microphone, Dardo asks whether it is muted. With
 `--provider openai:gpt-6-luna` it knows who thinks and not who talks: then it hears you
 only while you keep the keys down.
 
-Dardo works with your mouse and keyboard, in any app. On X11 Esc twice stops it,
-and so does what you press or click yourself while it works; it then lets go of
-whatever it held, as it does when you close its terminal. On Wayland no program
-sees what you press or click: there a shortcut stops it, Super+Backspace. The
+Dardo works with your mouse and keyboard, in any app. Say "stop", and it stops. On X11
+Esc twice does that, too, and so does what you press or click yourself while it works; it
+then lets go of whatever it held, as it does when you close its terminal. On Wayland no
+program sees what you press or click: there a shortcut stops it, Super+Backspace. The
 first time your desktop asks you about both, and you can choose other keys there.
 GNOME only does so for an app that it knows: put the program on your PATH as
 `dardo`, and `packaging/ai.dardo.app.desktop` into `~/.local/share/applications`.
@@ -72,13 +72,13 @@ is for a password, and on Wayland none knows where on the screen it is: count on
 nothing being black there. What is in any of these fields is told to nobody.
 
 What you ask for, it does at once. What you did not ask for, such as to send or
-delete something, it announces in the terminal for five seconds: type `no`, type
+delete something, it announces in the terminal for five seconds: say or type `no`, or
 what you want instead, or stop it as above. A text of several lines it announces
 too, as in many apps a new line sends what is written, but not in an editor of
 plain text, such as gedit or Kate. When you want something sent or deleted, it
 also announces a click on a place that the app says nothing of. For a few things
 it waits for your `yes`, and no answer within a minute is a no; for a payment it
-waits until you type `yes, pay`. On X11 the terminal comes to the front for that,
+waits until you say or type `yes, pay`. On X11 the terminal comes to the front for that,
 and then the window again that it works in. On Wayland no program can do so:
 there you have ten seconds to say `no`, and after your yes three to click that
 window yourself. And since nobody tells there what a click would press, it

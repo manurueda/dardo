@@ -69,8 +69,8 @@ can do. Work in PowerShell, not in WSL: a Claude Code or Codex inside WSL does n
      listens to their microphone. If they agree, they type `y`. Never type it for them.
    - Then Dardo fetches a speech model, once: 481 MB. They can type meanwhile.
    - Once it says that it is listening, they say what they want, or type it, such as: open Notepad and
-     write a shopping list. Esc twice stops it. Control twice mutes the microphone, until they type
-     `unmute`.
+     write a shopping list. Esc twice stops it, and so does the word “stop”. Control twice mutes the
+     microphone, until they type `unmute`.
 
 ## On Linux
 
@@ -102,8 +102,8 @@ can do.
      listens to their microphone. If they agree, they type `y`. Never type it for them.
    - Then Dardo fetches a speech model, once: 481 MB. They can type meanwhile.
    - Once it says that it is listening, they say what they want, or type it, such as: open the text
-     editor and write a shopping list. Esc twice stops it. Control twice mutes the microphone, until
-     they type `unmute`.
+     editor and write a shopping list. Esc twice stops it, and so does the word “stop”. Control twice
+     mutes the microphone, until they type `unmute`.
 
 ## What it thinks with
 

@@ -26,7 +26,8 @@ Windows, for as long as its window is open. You just talk, as on the Mac, but it
 not talk back: you read what it answers. A speech model on your PC writes down what you
 say. The words go to whoever thinks, and your voice goes to nobody, unless your settings
 name a service for it. Dardo fetches that model the first time, 481 MB, into
-`%USERPROFILE%\.dardo\models`, and you can type meanwhile.
+`%USERPROFILE%\.dardo\models`, and you can type meanwhile. Of two that are open, only the
+first one hears you.
 
 Control twice, with no other key, mutes it, and so does `mute`, typed. Type `unmute`, and
 it hears you again. Control twice never does that, because other programs have it, too:
@@ -34,22 +35,23 @@ PowerToys finds the mouse with it, and the editors of JetBrains run anything. Wh
 muted, keep Control down the second time, and it hears you for that long. It cannot tell
 your voice from another one, so mute it when others talk. While another program uses a
 microphone, as on a call, it hears nothing, tells you which one that is, and goes on
-afterwards. Type `unmute`, or keep Control down the second time, and it hears you on the
-call, too.
+afterwards. There, too, `unmute` lets it hear you, and so does Control, kept down the
+second time, for that long.
 
 If there is no microphone, or Windows lets no desktop app use one (Settings > Privacy &
 security > Microphone), Dardo says so and you type. If nothing at all comes from it, Dardo
 asks whether it is muted. With `--provider openai:gpt-6-luna` it knows who thinks and not
 who talks: then it hears you only while you keep Control down.
 
-Dardo works with your mouse and keyboard, in any app. Esc twice stops it, and so
-does what you press or click yourself while it works; it then lets go of
-whatever it held. It neither types nor clicks in the terminal that it runs in:
-there its words would be your next request. In VS Code, JetBrains, Alacritty and
-WezTerm that is the whole window that was in front as it started. `--mode
-background` works in the one app `--private` names, without your mouse; `--mode
-guide` explains. `--fake` tries it on a screen that is none, as a dry run, on any
-system.
+Dardo works with your mouse and keyboard, in any app. Say "stop", or press Esc
+twice, and it stops, as it does when you press or click something yourself while it
+works; it then lets go of whatever it held. It neither types nor clicks in the
+terminal that it runs in: there its words would be your next request. In VS Code,
+JetBrains, Alacritty and WezTerm that is the whole window that was in front as it
+started.
+`--mode background` works in the one app `--private` names, without your mouse;
+`--mode guide` explains. `--fake` tries it on a screen that is none, as a dry run,
+on any system.
 
 It sees all that your main display shows and nothing of another one: move the app
 there, or name it with `--private`. What can be read there is in its pictures, a
@@ -66,12 +68,12 @@ always. In the window of Git Bash no program of Windows can read what you type. 
 Dardo says how to start it: from Windows Terminal, or with `winpty dardo`.
 
 What you ask for, it does at once. What you did not ask for, such as to send or
-delete something, it announces in the terminal for five seconds: type `no`, type
+delete something, it announces in the terminal for five seconds: say or type `no`, or
 what you want instead, or press Esc twice. A text of several lines it announces
 too, as in many apps a new line sends what is written, but not in Notepad or
 WordPad. When you want something sent or deleted, it also announces a click on a
 place that the app says nothing of. For a few things it waits for your `yes`, and
-no answer within a minute is a no; for a payment it waits until you type
+no answer within a minute is a no; for a payment it waits until you say or type
 `yes, pay`. The terminal comes to the front for that, and then the window again
 that it works in. Set `confirmations = true` in `config.toml` and it waits for
 your yes every time. Where nobody can answer, as in a script, it does none of
@@ -128,7 +130,7 @@ Windows.
 | What opens | `shell:AppsFolder`, which is the Start menu, `ms-settings:` and `ShellExecuteW`. An app that runs already only comes to the front | `apps.rs`, console `places.rs` |
 | Whose a program is | `GetSecurityInfo` on the file and its folder: the owner, and everybody who may change it | `program/rights.rs` of `dardo-models` |
 | The user | `WH_KEYBOARD_LL` and `WH_MOUSE_LL` on a thread of their own, which swallow nothing. If that thread ends, so does Dardo. But Windows drops a hook that takes too long without saying so, and then Esc is not seen | `hooks.rs`, console `voice/twice.rs` |
-| The microphone | WASAPI in shared mode, on a thread of its own, with the sound as Windows mixes it. Of several channels it takes the first. Every second it looks whether you have picked another one | `dardo-voice`, `inputs/this_windows.rs` |
+| The microphone | WASAPI in shared mode, on a thread of its own, with the sound as Windows mixes it. Of several channels it takes the first that is about as loud as any. Every second it looks whether you have picked another one | `dardo-voice`, `inputs/this_windows.rs` |
 | Who else uses one | `IAudioSessionManager2` of each microphone, every two seconds, and the name that the file of a program has for itself. What waits for commands, such as Voice Access, does not count | `dardo-voice`, `whom.rs` |
 | What you say | the speech model runs in ONNX Runtime, which is the `onnxruntime.dll` beside `dardo.exe` and no other | `on_device/engine` of `dardo-speech` |
 
