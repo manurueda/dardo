@@ -64,6 +64,10 @@ The page is long enough. Whatever comes in new, something else goes, or it stand
 - The film at the top is not in the repository: a page plays only what was uploaded to GitHub. Drop a new one into a new issue, which need not be sent, and put the address that it gets in `page.md`, on a line of its own.
 - The pictures make room for long words by themselves. Look at them all the same.
 - Dardo's own letters are Latin. For all others the system has some: `--letters` in `pictures/kit.css` says which, and `--close` how close they stand.
+- `ais.names` are the AIs over the line to paste: each name, and in brackets the program that takes the line. It has to be one that opens an
+  address and runs commands on the computer. `pictures/ais/` has their signs, unchanged: that of Gemini is from gemini.google.com, that of
+  Grok from grok.com, and the others are as [Simple Icons](https://simpleicons.org) and [logggos](https://www.logggos.club) keep them. When an
+  owner wants theirs gone, it goes.
 - What one says to Dardo on the page has to work: “Open Notes” without Claude, and the words for no, stop and paying as `brain/text/src/answers.rs` has them.
 - What stands in Dardo's own windows has the words that they have on a Mac in that language: `brain/language/texts` has them. A page has them from there, word for word: **Allow**, **Quit**, **Open at login**.
 - A number comes from [BENCHMARKS.md](../../BENCHMARKS.md), or from the page that `compare.sources` names. Change both together.

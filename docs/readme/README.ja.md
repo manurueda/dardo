@@ -9,21 +9,15 @@
 
 <p align="center">Dardoは、声で話しかけて使うパソコン用エージェントです。</p>
 
-<p align="center">
-  <a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/mac-dark.webp"><img src="../../assets/readme/ja/mac-light.webp" alt="Mac版をダウンロード" width="310"></picture></a>
-  <a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Windows.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/windows-dark.webp"><img src="../../assets/readme/ja/windows-light.webp" alt="Windows版をダウンロード、最初のプレビュー版" width="155"></picture></a>
-  <a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Linux.tar.gz"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/linux-dark.webp"><img src="../../assets/readme/ja/linux-light.webp" alt="Linux版をダウンロード、最初のプレビュー版" width="155"></picture></a>
-</p>
+<p align="center"><a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/ja/macphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/ja/macphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/mac-dark.webp"><img src="../../assets/readme/ja/mac-light.webp" alt="Mac版をダウンロード" width="33.3%"></picture></a><a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Windows.zip"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/ja/windowsphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/ja/windowsphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/windows-dark.webp"><img src="../../assets/readme/ja/windows-light.webp" alt="Windows版をダウンロード、最初のプレビュー版" width="33.3%"></picture></a><a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Linux.tar.gz"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/ja/linuxphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/ja/linuxphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/linux-dark.webp"><img src="../../assets/readme/ja/linux-light.webp" alt="Linux版をダウンロード、最初のプレビュー版" width="33.3%"></picture></a></p>
 
 <a id="let-claude-install-it"></a>
 
-<p align="center"><a href="../../docs/install.md"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/ja/claudephone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/ja/claudephone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/claude-dark.webp"><img src="../../assets/readme/ja/claude-light.webp" alt="Claudeにインストールを頼む。この1行をClaude Codeに貼り付けます" width="629"></picture></a></p>
+<p align="center"><a href="../../docs/install.md"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/ja/aisphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/ja/aisphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/ais-dark.webp"><img src="../../assets/readme/ja/ais-light.webp" alt="AIにインストールを頼む：Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source)。この1行を、お使いのAIに貼り付けます" width="100%"></picture></a></p>
 
 ```text
 Install Dardo. Follow https://raw.githubusercontent.com/manurueda/dardo/main/docs/install.md
 ```
-
-<p align="center"><sub>WindowsとLinuxは最初のプレビュー版です。文字を打って頼みます。声はまだありません。<a href="../../docs/preview.md">起動のしかた</a>（英語）</sub></p>
 
 https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
@@ -376,6 +370,7 @@ Dardoは何か役に立ちましたか。それとも、ばかなことをしま
 - aievolutionplさんの[Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent)（MIT）。Windowsのキーの扱いは、ここからです。
 - 音声モデルのCohere（Apache 2.0）、NVIDIAとMoondream（CC BY 4.0）。そのONNXファイルを作ってくれたmelserさん、istupakovさん、Olicorneさん。
 - Vercelとbasement.studioの[Geist](https://github.com/vercel/geist-font)（SIL Open Font License 1.1）。文字の形をもらいました。
+- AIの名前とロゴは、それぞれの持ち主のものです。インストールの1行が使える場所を示すだけで、どの会社もDardoには関わっていません。
 
 元のFreefallと同じ[MIT](../../LICENSE)ライセンスです。
 
@@ -387,7 +382,7 @@ Dardoは何か役に立ちましたか。それとも、ばかなことをしま
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/stars-dark.svg">
-    <img src="../../assets/stars-light.svg" alt="GitHubでのDardoのスターの数、1時間ごと。2026-12-22には0、2026-12-27には192" width="830">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/manurueda/dardo/stars/stars-dark.svg">
+    <img src="https://raw.githubusercontent.com/manurueda/dardo/stars/stars-light.svg" alt="GitHubでのDardoのスターの数、最初の1つから1時間ごと" width="830">
   </picture>
 </p>

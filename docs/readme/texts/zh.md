@@ -12,13 +12,19 @@ Dardo
 Dardo 是一个电脑智能体，你跟它说话就行。
 
 ## mac.title
-下载 Mac 版
+Mac
 
 ## mac.needs
-macOS 14 或更高版本，Apple 芯片
+macOS 14+，Apple 芯片
+
+## mac.shows
+下载 Mac 版
 
 ## windows.title
 Windows
+
+## top.first
+预览版：打字输入
 
 ## windows.shows
 下载 Windows 版，第一个预览版
@@ -29,20 +35,17 @@ Linux
 ## linux.shows
 下载 Linux 版，第一个预览版
 
-## top.first
-预览版
+## ais.names
+Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source)
 
-## claude.title
-让 Claude 来装
+## ais.title
+也可以让你的 AI 来装
 
-## claude.under
-把这一行贴进 Claude Code
+## ais.under
+把这一行贴进你用的那个
 
-## claude.shows
-{{claude.title}}。{{claude.under}}
-
-## top.preview
-Windows 和 Linux 上是第一个预览版：你打字，语音还没有。<a href="{root}docs/preview.md">怎么启动</a>（英文）
+## ais.shows
+{{ais.title}}：{{ais.names}}。{{ais.under}}
 
 ## badge.tests
 4,400 多项测试，全部通过
@@ -772,6 +775,7 @@ Dardo 只跟这几家联系，再没有别人：
 - aievolutionpl 的 [Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent)（MIT），Windows 的按键来自它。
 - Cohere（Apache 2.0）、NVIDIA 和 Moondream（CC BY 4.0）的语音模型，还有把它们做成 ONNX 文件的 melser、istupakov 和 Olicorne。
 - Vercel 和 basement.studio 的 [Geist](https://github.com/vercel/geist-font)（SIL Open Font License 1.1），字母用的是它。
+- 各个 AI 的名称和标志归其所有者所有。它们只说明安装那一行能用在哪里，这些公司都与 Dardo 无关。
 
 [MIT]({root}LICENSE) 许可证，跟原来的项目一样。
 

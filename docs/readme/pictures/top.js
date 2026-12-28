@@ -4,9 +4,9 @@
 const RAINBOW = [['#4fc6ff', '#3f8bff'], ['#46a2ff', '#3f7bff'], ['#3f7bff', '#5a62ff'], ['#5b6cff', '#6d55ff'], ['#7467ff', '#8a50f8'], ['#8f63fb', '#a753ea'], ['#ab62ee', '#c75cdb'], ['#ca68e2', '#e6709f']];
 const sign = (paths, side = 40, wide = 2) => svg(side, side, '0 0 24 24', `<g stroke="currentColor" stroke-width="${wide}" stroke-linecap="round" stroke-linejoin="round">${paths}</g>`);
 const SIGNS = {
-  download: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
-  window: '<rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M3 9h18M6 6.8h.01M8.6 6.8h.01"/>',
-  terminal: '<rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7 10l2.8 2.3L7 14.6M12.5 15h4.2"/>',
+  mac: '<rect x="4.5" y="5" width="15" height="10.5" rx="1.8"/><path d="M2.5 18.5h19"/>',
+  windows: '<rect x="3" y="4.5" width="18" height="15" rx="2.6"/><path d="M3 9h18M6 6.8h.01M8.6 6.8h.01"/>',
+  linux: '<rect x="3" y="4.5" width="18" height="15" rx="2.6"/><path d="M7 10l2.8 2.3L7 14.6M12.5 15h4.2"/>',
   now: '<path d="M13 3L5.5 13.5h5.2L10 21l8.5-11h-5.7z"/>',
   write: '<path d="M4 20l.9-4.2L16.3 4.4a2 2 0 0 1 2.9 0l.4.4a2 2 0 0 1 0 2.9L8.2 19.1zM14 6.7l3.3 3.3"/>',
   find: '<circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.6 15.6L20.5 20.5"/>',
@@ -17,12 +17,22 @@ const SIGNS = {
   stop: '<path d="M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3z"/><path d="M9 9l6 6M15 9l-6 6"/>',
 };
 
-/* The downloads. The one for the Mac is all of Dardo, the other two are a first preview, and look like it. */
-const get = (key, name, under) => `<section class="get ${key}" data-picture="${key}"><div>${sign(SIGNS[name], key === 'mac' ? 46 : 44, 2)}<p data-small><b>${t(`${key}.title`)}</b><span>${under}</span></p></div></section>`;
-const gets = () => get('mac', 'download', t('mac.needs')) + get('windows', 'window', t('top.first')) + get('linux', 'terminal', t('top.first'));
-/* What Claude does by itself: it stands over the line to paste, as wide as the downloads together, and points at it. */
-const SPARKLE = '<path d="M11 3.5c.9 4.6 2.9 6.6 7.5 7.5-4.6.9-6.6 2.9-7.5 7.5-.9-4.6-2.9-6.6-7.5-7.5 4.6-.9 6.6-2.9 7.5-7.5z" fill="currentColor"/><path d="M18.5 15.5c.4 1.7 1.1 2.4 2.8 2.8-1.7.4-2.4 1.1-2.8 2.8-.4-1.7-1.1-2.4-2.8-2.8 1.7-.4 2.4-1.1 2.8-2.8z" fill="currentColor"/>';
-const claude = (kind) => `<section class="ask ${kind}" data-picture="claude${kind}"><div><b class="tile">${sign(SPARKLE, 38, .8)}</b><p><b>${t('claude.title')}</b><span>${t('claude.under')}</span></p><em>${sign('<path d="M12 5v14M6 13l6 6 6-6"/>', 34, 2.4)}</em></div></section>`;
+/* The downloads: one light runs through all three. Side by side they are as wide as the page, and on a phone too. */
+const POINTS_DOWN = '<path d="M12 5v13M6.5 12.5L12 18l5.5-5.5"/>';
+const get = (key, kind) => {
+  const needs = t(key === 'mac' ? 'mac.needs' : 'top.first');
+  // On a phone there is room for what comes first.
+  const under = kind ? needs.split(/[,、，:：]/)[0].trim() : needs;
+  return `<section class="get ${key} ${kind}" data-picture="${key}${kind}"><div>${sign(SIGNS[key], kind ? 50 : 42, 1.9)}<p><b>${t(`${key}.title`)}</b><span>${under}</span></p><i>${sign(POINTS_DOWN, 27, 2.4)}</i></div></section>`;
+};
+const gets = () => ['', 'phone'].flatMap((kind) => ['mac', 'windows', 'linux'].map((key) => get(key, kind))).join('');
+/* The AIs that can put Dardo on a computer, over the line that they take: whose it is, and the program that one pastes it into.
+ * `ais/` has their signs, each as its owner draws it. That of Grok brings its own ground. */
+const ai = (all) => {
+  const [, name, program] = all.match(/^(.+) \((.+)\)$/);
+  return `<u><i><img src="ais/${name.toLowerCase()}.svg" alt=""></i><b>${name}</b><s>${program}</s></u>`;
+};
+const ask = (kind) => `<section class="ask ${kind}" data-picture="ais${kind}"><div><p><b>${flows(t('ais.title'))}</b><span>${t('ais.under')}${sign(POINTS_DOWN, 22, 2.6)}</span></p><div>${t('ais.names').split(', ').map(ai).join('')}</div></div></section>`;
 
 /* How it works: three small scenes of one thing, for a wide page and for a phone. */
 const HEARS = [18, 34, 50, 28, 42, 22];
@@ -52,14 +62,12 @@ const level = () => {
 
 /** What has to stay one line has smaller letters when a language needs more of them. `page.html` calls this once the letters are there. */
 const snug = () => {
-  for (const row of document.querySelectorAll('.get > div, .ask > div, .step3 > .heard')) {
-    const isHeard = row.matches('.heard'), inside = document.createRange();
-    const most = isHeard ? (row.closest('.phone') ? 156 : 224) : row.clientWidth - (row.closest('.windows, .linux') ? 28 : 44);
-    inside.selectNodeContents(row);
-    for (const letters = isHeard ? [row] : [...row.querySelectorAll('p b, p span')]; inside.getBoundingClientRect().width > most;) {
-      for (const one of letters) one.style.fontSize = `${parseFloat(getComputedStyle(one).fontSize) - .5}px`;
-    }
-  }
+  const fit = (one, most) => {
+    const inside = document.createRange();
+    for (inside.selectNodeContents(one); inside.getBoundingClientRect().width > most;) one.style.fontSize = `${parseFloat(getComputedStyle(one).fontSize) - .5}px`;
+  };
+  for (const words of document.querySelectorAll('.step3 > .heard')) fit(words, words.closest('.phone') ? 156 : 224);
+  for (const line of document.querySelectorAll('.get p > *, .ask p > *, .ask u > b, .ask u > s')) fit(line, line.clientWidth);
 };
 
-CARDS.push(gets, () => claude('') + claude('phone'), () => how('') + how('phone'), saids);
+CARDS.push(gets, () => ask('') + ask('phone'), () => how('') + how('phone'), saids);

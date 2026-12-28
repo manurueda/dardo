@@ -9,21 +9,15 @@
 
 <p align="center">Dardo 是一个电脑智能体，你跟它说话就行。</p>
 
-<p align="center">
-  <a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/mac-dark.webp"><img src="../../assets/readme/zh/mac-light.webp" alt="下载 Mac 版" width="310"></picture></a>
-  <a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Windows.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/windows-dark.webp"><img src="../../assets/readme/zh/windows-light.webp" alt="下载 Windows 版，第一个预览版" width="155"></picture></a>
-  <a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Linux.tar.gz"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/linux-dark.webp"><img src="../../assets/readme/zh/linux-light.webp" alt="下载 Linux 版，第一个预览版" width="155"></picture></a>
-</p>
+<p align="center"><a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/zh/macphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/zh/macphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/mac-dark.webp"><img src="../../assets/readme/zh/mac-light.webp" alt="下载 Mac 版" width="33.3%"></picture></a><a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Windows.zip"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/zh/windowsphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/zh/windowsphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/windows-dark.webp"><img src="../../assets/readme/zh/windows-light.webp" alt="下载 Windows 版，第一个预览版" width="33.3%"></picture></a><a href="https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Linux.tar.gz"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/zh/linuxphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/zh/linuxphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/linux-dark.webp"><img src="../../assets/readme/zh/linux-light.webp" alt="下载 Linux 版，第一个预览版" width="33.3%"></picture></a></p>
 
 <a id="let-claude-install-it"></a>
 
-<p align="center"><a href="../../docs/install.md"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/zh/claudephone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/zh/claudephone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/claude-dark.webp"><img src="../../assets/readme/zh/claude-light.webp" alt="让 Claude 来装。把这一行贴进 Claude Code" width="629"></picture></a></p>
+<p align="center"><a href="../../docs/install.md"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/zh/aisphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/zh/aisphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/ais-dark.webp"><img src="../../assets/readme/zh/ais-light.webp" alt="也可以让你的 AI 来装：Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source)。把这一行贴进你用的那个" width="100%"></picture></a></p>
 
 ```text
 Install Dardo. Follow https://raw.githubusercontent.com/manurueda/dardo/main/docs/install.md
 ```
-
-<p align="center"><sub>Windows 和 Linux 上是第一个预览版：你打字，语音还没有。<a href="../../docs/preview.md">怎么启动</a>（英文）</sub></p>
 
 https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
@@ -376,6 +370,7 @@ Dardo 只跟这几家联系，再没有别人：
 - aievolutionpl 的 [Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent)（MIT），Windows 的按键来自它。
 - Cohere（Apache 2.0）、NVIDIA 和 Moondream（CC BY 4.0）的语音模型，还有把它们做成 ONNX 文件的 melser、istupakov 和 Olicorne。
 - Vercel 和 basement.studio 的 [Geist](https://github.com/vercel/geist-font)（SIL Open Font License 1.1），字母用的是它。
+- 各个 AI 的名称和标志归其所有者所有。它们只说明安装那一行能用在哪里，这些公司都与 Dardo 无关。
 
 [MIT](../../LICENSE) 许可证，跟原来的项目一样。
 
@@ -387,7 +382,7 @@ Dardo 只跟这几家联系，再没有别人：
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/stars-dark.svg">
-    <img src="../../assets/stars-light.svg" alt="Dardo 在 GitHub 上的星标，逐小时画出：2026-12-22 是零，2026-12-27 是 192" width="830">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/manurueda/dardo/stars/stars-dark.svg">
+    <img src="https://raw.githubusercontent.com/manurueda/dardo/stars/stars-light.svg" alt="Dardo 在 GitHub 上的星标，从第一颗起逐小时画出" width="830">
   </picture>
 </p>

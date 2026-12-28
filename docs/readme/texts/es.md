@@ -12,13 +12,19 @@ Alternativa gratis a Skydive,<br>totalmente de código abierto y hecha en Rust
 Dardo es un agente para tu ordenador que controlas hablando.
 
 ## mac.title
-Descargar para Mac
+Mac
 
 ## mac.needs
-macOS 14 o posterior, Apple silicon
+macOS 14+, Apple silicon
+
+## mac.shows
+Descargar para Mac
 
 ## windows.title
 Windows
+
+## top.first
+De prueba: le escribes
 
 ## windows.shows
 Descargar para Windows, una primera versión de prueba
@@ -29,20 +35,17 @@ Linux
 ## linux.shows
 Descargar para Linux, una primera versión de prueba
 
-## top.first
-Versión de prueba
+## ais.names
+Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source)
 
-## claude.title
-Deja que lo instale Claude
+## ais.title
+O que lo instale tu IA
 
-## claude.under
-Pega esta línea en Claude Code
+## ais.under
+Pega esta línea en la que uses
 
-## claude.shows
-{{claude.title}}. {{claude.under}}
-
-## top.preview
-En Windows y Linux es una primera versión de prueba: le escribes, y todavía no tiene voz. <a href="{root}docs/preview.md">Cómo se abre</a> (en inglés)
+## ais.shows
+{{ais.title}}: {{ais.names}}. {{ais.under}}
 
 ## badge.tests
 Más de 4.400 pruebas, todas en verde
@@ -772,6 +775,7 @@ Créditos
 - [Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent), de aievolutionpl (MIT), por las teclas de Windows.
 - Cohere (Apache 2.0), NVIDIA y Moondream (CC BY 4.0) por los modelos de voz, y melser, istupakov y Olicorne por convertirlos en archivos ONNX.
 - [Geist](https://github.com/vercel/geist-font), de Vercel y basement.studio (SIL Open Font License 1.1), por las letras.
+- Los nombres y logos de las IAs son de sus dueños. Dicen dónde sirve la línea para instalar; ninguna de esas empresas está detrás de Dardo.
 
 [MIT]({root}LICENSE), como el original.
 
