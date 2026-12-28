@@ -394,6 +394,7 @@ async fn nothing_goes_out_by_what_nobody_can_name() {
         typed,
         &format!("{typed}\npress cmd+a"),
         "type \"Look at shop.example\"",
+        "type \"\u{1f44d}\"",
         "press cmd+v",
     ] {
         for there in [None, Some(button("")), Some(button("Arrow up"))] {
@@ -427,7 +428,7 @@ async fn what_can_send_nothing_is_pressed() {
     for (text, there, in_front) in [
         ("How is it going?", Some(button("Marta")), "Chat"),
         ("Marta", None, "Chat"),
-        ("mart", Some(button("")), "Chat"),
+        ("@mart", Some(button("")), "Chat"),
         ("Oslo", None, "Safari"),
     ] {
         let world = chat(&writes(text)).await;

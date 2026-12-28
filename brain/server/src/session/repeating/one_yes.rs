@@ -456,7 +456,10 @@ fn app_at_work(place: &Workplace) -> Option<String> {
 
 /// Whether words stand there after it that can go out. `to`: whoever looks for somebody types a name.
 fn writes(cmd: &Command, on: Option<&Element>, to: &str) -> bool {
-    let is_name = |text: &str| lower_without_marks(to).contains(&lower_without_marks(text.trim()));
+    let is_name = |text: &str| {
+        let bare = text.trim_matches(|c: char| !c.is_alphanumeric());
+        !bare.is_empty() && lower_without_marks(to).contains(&lower_without_marks(bare))
+    };
     let pastes = || cmd.keys().len() > 1 && cmd.keys().contains(&"v");
     cmd.typed().map_or_else(pastes, |text| !is_name(text)) && !on.is_some_and(is_search)
 }
