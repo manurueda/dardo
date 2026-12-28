@@ -201,6 +201,7 @@ pub(crate) fn without_a_message(line: &str) -> String {
             r"(?:tell|ask|text|message|remind|write(?: to)?) (?:(?:my|our|the) )?\w+ ((?:{subjects}|not|to)\b)"
         ))
     });
+    static ENDS: LazyLock<Regex> = LazyLock::new(|| pattern(&format!(" (?:{})$", tables::ENDS_A_MESSAGE)));
     let mut is_told = false;
     let without = PARTS.replace_all(line, |part: &Captures| {
         let part = &part[0];
@@ -215,6 +216,11 @@ pub(crate) fn without_a_message(line: &str) -> String {
             return part.to_owned();
         };
         let (order, message) = part.split_at(at);
+        // "Tell Ana to leave it" is all for Ana.
+        let is_a_word_of_it = |at: usize| at == 0 || message[..at].ends_with("to");
+        if let Some(ends) = ENDS.find(message).filter(|ends| !is_a_word_of_it(ends.start())) {
+            return format!("{order},{}", ends.as_str());
+        }
         let no = [" no ", " don't "].into_iter().flat_map(|no| message.match_indices(no));
         let mut takes_back = no
             .map(|(at, _)| (at, &message[at..]))

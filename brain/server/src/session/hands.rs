@@ -494,6 +494,15 @@ impl Confirm for RunHands {
         self.asked.looked_for_a_word()
     }
 
+    fn at_theirs(&self) -> LocalBoxFuture<'_, (String, u32)> {
+        Box::pin(async {
+            let app = self.keys().await.map_or_else(String::new, |on| on.app.clone());
+            // In Background it works in an app of its own, and they go on in theirs.
+            let is_front = self.terms.mode() == Mode::Drive;
+            (app, if is_front { self.client.reported.acted() } else { 0 })
+        })
+    }
+
     fn stays_silent(&self) -> LocalBoxFuture<'_, bool> {
         self.asked.stay_silent()
     }

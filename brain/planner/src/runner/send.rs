@@ -148,6 +148,10 @@ impl Runner {
                     Some(words) => undone(Miss::Answered(words)),
                     None if verdict.unasked => undone(Miss::Refused(refusal::unasked(&cmd.written, &verdict.reason))),
                     None if verdict.gone => undone(Miss::Gone),
+                    // They were at something else while it waited.
+                    None if NotDone::of(&verdict.reason) == Some(NotDone::StaleTarget) => {
+                        undone(Miss::Outdated(verdict.reason))
+                    }
                     None => Miss::Denied(verdict.reason),
                 });
             }
