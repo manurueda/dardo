@@ -63,7 +63,7 @@ pub enum News {
 pub enum Closed {
     /// They let go of the keys, or muted it.
     ByThem,
-    /// Another program uses one.
+    /// Another program uses one, or the keys were not for Dardo.
     ForAnother,
     /// It is gone, or there is nobody who could hear them.
     ForNobody,
@@ -587,6 +587,7 @@ impl Listening {
                 let why = match open.wants {
                     Wants::All if self.is_on && yields => Closed::ForAnother,
                     Wants::All if self.is_on => Closed::ForNobody,
+                    Wants::Nothing => Closed::ForAnother,
                     _ => Closed::ByThem,
                 };
                 self.close(why, now);

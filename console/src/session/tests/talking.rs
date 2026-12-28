@@ -1053,6 +1053,34 @@ fn that_they_talk_shows_the_brain_nothing_once_nobody_hears_them_any_more() {
     }
 }
 
+/// Muted, it can still be at what they have asked for, and what it hears then is said to the same
+/// conversation. That would take it for the next order.
+#[test]
+fn what_came_with_a_shortcut_is_no_order_to_a_conversation_that_goes_on() {
+    let unheard = "Another key or a click came with it, so I did not hear that.";
+    for (held, reads) in [(0.6, vec![]), (3.0, vec![unheard])] {
+        let mut they = talking(Mode::Guide, true).converses();
+        they.hums = false;
+        they.world.is_at(Label::Working);
+        they.world.client.types("mute").unwrap();
+        they.goes_on();
+        they.closes();
+        they.world.client.words();
+        they.holds(5.0);
+        they.room.sounds(1);
+        they.goes_on();
+        they.they_talk(true);
+        they.heard();
+        they.world.user_does(KEY, 5.2 + held);
+        they.goes_on();
+        they.closes();
+        let mut heard = they.heard();
+        heard.retain(|kind| kind == "sound" || kind == ev::LIVE_STOP);
+        assert_eq!(heard, [ev::LIVE_STOP], "held for {held}");
+        assert_eq!(they.world.client.words(), reads);
+    }
+}
+
 #[test]
 fn on_a_call_what_was_half_heard_is_for_nobody_and_the_work_goes_on() {
     for (talks, ends) in [(true, true), (false, false)] {

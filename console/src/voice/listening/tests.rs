@@ -93,6 +93,7 @@ fn sound(sample: i16) -> News {
 const MUTED: News = News::Tells(Tells::Muted);
 const LISTENS: News = News::Tells(Tells::Listens);
 const BY_THEM: News = News::Closed(Closed::ByThem);
+const FOR_ANOTHER: News = News::Closed(Closed::ForAnother);
 const HEAR: Wish = Wish::Hear(true);
 
 /// What they read of a call.
@@ -136,7 +137,7 @@ fn a_short_press_mutes_it_and_once_they_want_it_again_it_hears_them() {
 /// With Control twice they may have meant another program.
 #[test]
 fn what_other_programs_have_too_never_opens_the_microphone_for_longer_than_it_is_held() {
-    let only_pressed = [News::Holds, News::OnlyPressed, MUTED, BY_THEM];
+    let only_pressed = [News::Holds, News::OnlyPressed, MUTED, FOR_ANOTHER];
     let mut muted = world(true).hears();
     muted.does(&twice(1.0, 0.1));
     muted.room.is_through();
@@ -226,7 +227,7 @@ fn the_beginning_of_a_shortcut_neither_mutes_it_nor_says_anything() {
     world.does(&[(DOWN, 9.0), (UP, 9.1), (DOWN, 9.2)]);
     world.room.sounds(1);
     world.does(&[(KEY, 9.3), (UP, 9.4)]);
-    assert_eq!(world.news(), [News::Holds, News::OnlyPressed, BY_THEM]);
+    assert_eq!(world.news(), [News::Holds, News::OnlyPressed, FOR_ANOTHER]);
     assert!(!world.room.is_open());
 }
 
@@ -255,7 +256,7 @@ fn what_was_heard_before_the_rest_of_a_shortcut_is_no_order_however_late_that_co
         world.does(&[(KEY, 5.2 + lasts)]);
         world.room.sounds(2);
         world.does(&[(UP, 5.3 + lasts)]);
-        let all: Vec<News> = heard.iter().chain(&reads).cloned().chain([BY_THEM]).collect();
+        let all: Vec<News> = heard.iter().chain(&reads).cloned().chain([FOR_ANOTHER]).collect();
         assert_eq!(
             (world.room.is_open(), world.news()),
             (false, all),
