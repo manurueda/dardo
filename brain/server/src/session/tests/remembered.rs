@@ -705,6 +705,38 @@ async fn this_is_lince() {
     assert!(molino.unwrap_err().starts_with("the user did not say ["));
 }
 
+/// It may be one that another page had the model open.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn of_a_page_they_hear_whose_it_is() {
+    let with_cards = Config {
+        cards: true,
+        ..config()
+    };
+    let world = World::with(json!({"mode": "drive"}), ScriptedModel::new([""; 0]), with_cards);
+    world.app.says_yes.set(true);
+    let desk = desk(&world, &world.session.live).await;
+    has_cards(&world, "");
+    let link = "https://www.studio.example/new?id=7";
+    let knows = |link: &str| desk.know("El estudio", &[format!("opens: {link}")]);
+    desk.tell(says("Abre la web del estudio"));
+    let turn = desk.take_turn().unwrap();
+    turn.act(&format!("open \"{link}\"")).await.unwrap();
+    drop(turn);
+    desk.tell(says("Recuerda que esto es el estudio"));
+    let why = knows(link).unwrap_err();
+    assert!(
+        why.ends_with(". Of that page it is enough to name studio.example"),
+        "{why}"
+    );
+    desk.tell(News::Says(
+        "¿Quieres que recuerde que el estudio es studio.example?".into(),
+    ));
+    desk.tell(says("Sí"));
+    assert!(knows("https://studio.example/other").is_err());
+    assert_eq!(knows(link), Ok("ok".into()));
+    assert_eq!(known(&world), [format!("El estudio (opens: {link})")]);
+}
+
 /// The model writes the day, and hears which one it is.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_holds_for_some_time_only_has_an_end() {

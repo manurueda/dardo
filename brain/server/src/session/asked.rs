@@ -758,8 +758,11 @@ impl Asked {
         if complete && !goes_on {
             self.wrote.take();
             self.is_new.set(true);
-            let [_, since] = self.opened.take();
-            self.opened.replace([since, vec![]]);
+            // A yes is to a question about what is there already.
+            if !approves(words) {
+                let [_, since] = self.opened.take();
+                self.opened.replace([since, vec![]]);
+            }
         }
         let mut said = self.said.borrow_mut();
         said.pop_if(|last| !last.complete);

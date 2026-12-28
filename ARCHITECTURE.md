@@ -350,11 +350,15 @@ want something (`look_in_their_file`):
   (`opens.rs`). An app with that very name comes first, and so does what is open under it. The
   gate asks as it would without a card, and another program hears nothing of it.
 - "Remember that this is Lince" lets a line write down what a line before it has opened.
+  Of a page they first hear whose it is, and say yes: another page can have had the model
+  open it.
 - When what a card opens is no longer there, the model hears which card that is, looks for it
   and asks them. The card stays as it is until they say so.
 - What cannot be read is never written over.
 - A brain is given neither what has ended nor a secret that they wrote there themselves
   (`given.rs`), so no model hears of it. "Forget all" takes both all the same.
+- No model is told more than 4,000 letters of cards. The ones after that stay in the file,
+  and by voice no more go in.
 - A page that fools the model could have it write in that file. So a line that names a
   file or a folder of Dardo waits for their yes, like a click in one of its windows
   (`names_a_file` in `brain/lines`).
