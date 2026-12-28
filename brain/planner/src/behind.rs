@@ -9,13 +9,13 @@ use dardo_language::Texts;
 /// For a model, beside the line that opened it. The switch has no name here: it would pass on the English one, and
 /// their windows can be in another language.
 pub const STAYED_BEHIND: &str = "ok, but it stays behind the other windows: Background is on. No line brings it to the \
-                                 front. Work in it there. To see it, the user turns off, in the menu of Dardo, that it \
-                                 works behind their windows: tell them that once, if they asked to see it";
+                                 front. Work in it there. To see it, the user turns off, in the settings of Dardo, \
+                                 that it works behind their windows: tell them that once, if they asked to see it";
 
 /// For the same, when the user was told already.
 pub const WHY_BEHIND: &str = "That is open, but behind the other windows: Background is on, and no line brings it to \
-                              the front. To see it, the user turns off, in the menu of Dardo, that it works behind \
-                              their windows.";
+                              the front. To see it, the user turns off, in the settings of Dardo, that it works \
+                              behind their windows.";
 
 /// For the user, where no model says it. Who `knows` why they do not see it
 /// hears no more than that it is there. `windows`: the texts of theirs, where the switch
@@ -23,7 +23,7 @@ pub const WHY_BEHIND: &str = "That is open, but behind the other windows: Backgr
 pub fn told_behind(texts: &Texts, windows: &Texts, knows: bool) -> &'static str {
     match knows {
         true => texts.meanwhile.is_open,
-        false => for_good(texts.meanwhile.is_open_behind(windows.menu_box.works_behind)),
+        false => for_good(texts.meanwhile.is_open_behind(windows.window.works_behind)),
     }
 }
 
@@ -51,27 +51,27 @@ mod tests {
         Written::of(code).unwrap().texts()
     }
 
-    /// Their menu said "Work behind my windows", and they were told to look for something else.
+    /// Their settings said "Work behind my windows", and they were told to look for something else.
     #[test]
     fn the_switch_has_the_name_that_they_see() {
         for (speaks, windows, told) in [
             (
                 "es",
                 "en",
-                "Está abierto, pero detrás de tus ventanas. Para verlo, desactiva «Work behind my windows» en el menú \
-                 de Dardo.",
+                "Está abierto, pero detrás de tus ventanas. Para verlo, desactiva «Work behind my windows» en los \
+                 ajustes de Dardo.",
             ),
             (
                 "es",
                 "es",
                 "Está abierto, pero detrás de tus ventanas. Para verlo, desactiva «Trabajar detrás de mis ventanas» en \
-                 el menú de Dardo.",
+                 los ajustes de Dardo.",
             ),
             (
                 "en",
                 "de",
                 "It is open, but behind your windows. To see it, turn “Hinter meinen Fenstern arbeiten” off in the \
-                 menu of Dardo.",
+                 settings of Dardo.",
             ),
         ] {
             let told_now = || told_behind(texts(speaks), texts(windows), false);
@@ -85,7 +85,7 @@ mod tests {
     fn every_language_has_a_place_for_that_name() {
         for speaks in Written::all() {
             for windows in [speaks, Written::ENGLISH] {
-                let name = as_typed(windows.texts().menu_box.works_behind);
+                let name = as_typed(windows.texts().window.works_behind);
                 let told = as_typed(told_behind(speaks.texts(), windows.texts(), false));
                 assert_eq!(told.matches(&name).count(), 1, "{speaks:?}: {told}");
             }

@@ -81,8 +81,6 @@ try_again = "Probeer opnieuw"
 read = "Lees"
 # en: Say “open Notes”
 say_something = "Zeg ‘open Notities’"
-# en: Work behind my windows
-works_behind = "Werk achter mijn vensters"
 # en: Recording your voice
 records = "Neemt je stem op"
 # en: Settings
@@ -148,8 +146,8 @@ microphone.short = "Zet Microfoon aan voor Dardo"
 microphone.full = "Dardo kan je niet horen. Zet Dardo aan in Systeeminstellingen > Privacy en beveiliging > Microfoon."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo mag alleen gekozen apps gebruiken"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "Van macOS mag Dardo alleen de apps gebruiken die je hebt gekozen, en wat hij typt kan verloren gaan. Geef hem toegang tot de hele Mac in Systeeminstellingen > Privacy en beveiliging > System & App Protection Override. Of zet in het menu ‘Werk achter mijn vensters’ aan, dan werkt hij in een van die apps."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "Van macOS mag Dardo alleen de apps gebruiken die je hebt gekozen, en wat hij typt kan verloren gaan. Geef hem toegang tot de hele Mac in Systeeminstellingen > Privacy en beveiliging > System & App Protection Override. Of zet in de instellingen van Dardo ‘Werk achter mijn vensters’ aan, dan werkt hij in een van die apps."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Je zou Dardo niet kunnen stoppen"
 # en: Your settings file has a mistake
@@ -503,6 +501,8 @@ microphone = "Microfoon"
 system_default = "Systeemstandaard"
 # en: One that is not connected
 not_connected = "Een die niet is aangesloten"
+# en: Work behind my windows
+works_behind = "Werk achter mijn vensters"
 # en: Text size of answers
 text_size = "Tekstgrootte van antwoorden"
 # en: Standard
@@ -1504,8 +1504,8 @@ gone = "Claude Code heeft je bericht nu."
 
 # en: It is open.
 is_open = "Het is open."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "Het is open, maar achter je vensters. Zet ‘{switch}’ uit in het menu van Dardo om het te zien."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "Het is open, maar achter je vensters. Zet ‘{switch}’ uit in de instellingen van Dardo om het te zien."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Ik heb een afbeelding naar je klembord gekopieerd. Die vervangt wat je eerder had gekopieerd."

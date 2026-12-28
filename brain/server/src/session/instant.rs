@@ -659,7 +659,7 @@ mod tests {
                 "desactiva «Trabajar detrás de mis ventanas»",
                 "Está abierto.",
             ),
-            // The switch is in their menu, and that is in English.
+            // The switch is in their settings, and those are in English.
             (
                 "Vete a Safari.",
                 Some(Written::ENGLISH),
