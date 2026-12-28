@@ -498,9 +498,9 @@ impl Desk for FakeDesk {
         Ok(self.to_do.list().join("\n"))
     }
 
-    fn repeat(&self, line: Repeating) -> Result<String, String> {
+    fn repeat(&self, line: Repeating) -> LocalBoxFuture<'_, Result<String, String>> {
         self.repeats.borrow_mut().push(line.to_string());
-        Ok("ok".into())
+        Box::pin(ready(Ok("ok".into())))
     }
 
     fn goes_on(&self) -> Option<String> {

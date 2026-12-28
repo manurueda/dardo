@@ -230,7 +230,7 @@ impl Planning {
             },
         };
         let is_new = wanted.open.is_none();
-        let (planning, asked) = (self.clone(), Asked::once(cause));
+        let (planning, asked) = (self.clone(), Asked::in_a_turn(cause, wanted.one_yes));
         asked.takes_up(&wanted.open.unwrap_or_default());
         place.payments.begin(&asked, || {
             if is_new {
@@ -573,6 +573,8 @@ impl Planning {
         let mut hints = self.drawing_news.take();
         let tried = self.tried.take().filter(|(of, _)| *of == task);
         hints.extend(tried.map(|(_, line)| format!("This was tried before you, and it did not work: {line}")));
+        let one_yes = self.asked.borrow().upgrade();
+        hints.extend(one_yes.and_then(|asked| asked.one_yes()?.told()));
         hints.extend(place.board.made_room(task).then(|| format!("{AGAIN} {NOT_TWICE}")));
         let left = self.left.take();
         if !left.is_empty() {

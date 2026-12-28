@@ -244,17 +244,9 @@ pub(crate) fn plain(text: &str, texts: &Texts) -> String {
     COUNT.replace(text, |count| texts.hidden(group(count, 1).parse().unwrap_or_default()))
 }
 
-/// "30 s", "10 min", "2 h": how often something goes on by itself, as somebody said it. Never "1 min" or "1 h": what
-/// some languages put before it goes only with more than one of them ("Alle 60 min", "Toutes les 60 s").
+/// How often something goes on by itself: "10 min".
 pub fn how_often(seconds: u32, clock: &clock::Texts) -> String {
-    let whole = |unit: u32| (seconds > unit && seconds.is_multiple_of(unit)).then(|| (seconds / unit).to_string());
-    if let Some(hours) = whole(3600) {
-        clock.hours(&hours)
-    } else if let Some(minutes) = whole(60) {
-        clock.minutes(&minutes)
-    } else {
-        clock.seconds(&seconds.to_string())
-    }
+    clock.how_often(seconds)
 }
 
 #[cfg(test)]

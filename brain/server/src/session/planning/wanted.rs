@@ -1,10 +1,13 @@
 //! What somebody wants done.
 
+use std::rc::Rc;
+
 use dardo_gate::AskedFor;
 use dardo_protocol::Origin;
 use dardo_protocol::brain::Point;
 
 use crate::session::asked::Open;
+use crate::session::repeating::OneYes;
 use crate::session::trace::Trace;
 
 /// What somebody wants done.
@@ -24,6 +27,8 @@ pub struct Wanted {
     pub open: Option<Open>,
     /// Its words only say to go on with a list, and are for no button of that name.
     pub goes_on: bool,
+    /// It is one turn of what goes on by itself.
+    pub one_yes: Option<Rc<OneYes>>,
 }
 
 pub enum What {
@@ -55,6 +60,7 @@ impl Wanted {
             asks: None,
             open: None,
             goes_on: false,
+            one_yes: None,
         }
     }
 }

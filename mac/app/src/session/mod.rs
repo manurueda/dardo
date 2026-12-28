@@ -294,7 +294,10 @@ impl Session {
                     let leads = query.leads == Some(true);
                     found.elements.extend(self.under(at, leads).await);
                 }
-                (.., Some(name)) => found.elements.extend(self.worker.finds(name).await.map(app)),
+                (.., Some(name)) => {
+                    let name = self.worker.finds(name).await;
+                    found.elements.extend(name.map(|name| self.app(name)));
+                }
                 _ if query.menus == Some(true) || query.chooses.is_some() => {
                     let commands = self.in_menus(query.chooses).await;
                     found.truncated = commands.is_none().then_some(true);
@@ -660,6 +663,17 @@ impl Session {
         self.screen.frames.borrow().mapping(None)
     }
 
+    /// As accessibility would list it. Only of one that runs the bundle id is known.
+    fn app(&self, name: String) -> AxElement {
+        let app = self.devices.desk.app(&name).and_then(|app| app.bundle);
+        AxElement {
+            role: "AXApplication".into(),
+            title: Some(name),
+            app,
+            ..AxElement::default()
+        }
+    }
+
     fn picture(&self, check: &SafetyEvent) -> Option<Mapping> {
         self.screen.frames.borrow().mapping(check.frame_seq)
     }
@@ -667,15 +681,6 @@ impl Session {
     fn tell(&self, news: Told) {
         // The app that let go of its session wants to hear nothing more.
         let _ = self.told.send(news);
-    }
-}
-
-/// As accessibility would list it.
-fn app(name: String) -> AxElement {
-    AxElement {
-        role: "AXApplication".into(),
-        title: Some(name),
-        ..AxElement::default()
     }
 }
 

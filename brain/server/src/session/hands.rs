@@ -20,6 +20,7 @@ use futures_util::future::{LocalBoxFuture, ready};
 use super::asked::Asked;
 use super::client::{Client, Money, Silence, TELLS_WITHIN, is_observed, observed};
 use super::paying::Paying;
+use super::repeating::Answer;
 use super::reported::name;
 use super::terms::{Terms, is_app_name};
 use super::trace::Trace;
@@ -256,6 +257,9 @@ impl Hands for RunHands {
         self.written.replace(cmd.to_string());
         self.previewed.set(target.is_some());
         self.at.set(target.map(|(x, y)| AxPlace { x, y, frame_seq }));
+        if let Some(one_yes) = self.asked.one_yes() {
+            one_yes.begins(cmd, self.at.get());
+        }
         let started = SafetyEvent {
             cmd_id: name(id),
             frame_seq: target.map(|_| frame_seq),
@@ -287,6 +291,9 @@ impl Hands for RunHands {
         if pays {
             self.asked.presses_to_pay(line.on);
         }
+        let on = line.on;
+        let one_yes = self.asked.one_yes();
+        one_yes.iter().for_each(|one_yes| one_yes.runs());
         let under_way = self.asked.runs(id, cmd.verb.name());
         let done = self.client.run(self.command(line));
         let paying = self.asked.paying().filter(|paying| paying.is_pressed());
@@ -299,6 +306,10 @@ impl Hands for RunHands {
             under_way.ends(self.app(), result.is_ok());
             self.note_focus(cmd, id);
             let not_done = result.as_ref().err().and_then(|why| NotDone::of(why));
+            if let Some(one_yes) = one_yes {
+                let is_done = result.is_ok().then_some(true).or(not_done.map(|_| false));
+                one_yes.ran(on, is_done);
+            }
             if not_done != Some(NotDone::StaleTarget) {
                 self.asked.ran();
             }
@@ -393,8 +404,23 @@ impl Confirm for RunHands {
         self.client.wire.tell(ev::SAFETY_FINISHED, &finished);
     }
 
-    fn ask(&self, ask: Ask) -> LocalBoxFuture<'_, Reply> {
+    fn ask(&self, mut ask: Ask) -> LocalBoxFuture<'_, Reply> {
         Box::pin(async move {
+            let mut for_good = None;
+            if let Some(one_yes) = self.asked.one_yes() {
+                match one_yes.answers(&ask).await {
+                    // They said so when it began.
+                    Answer::Is(reply) => {
+                        self.asked.answered(&reply, self.terms.asks());
+                        return reply;
+                    }
+                    Answer::Once(question, message) => {
+                        ask.summary = question;
+                        for_good = Some((one_yes, message));
+                    }
+                    Answer::Asks => {}
+                }
+            }
             let line = format!("{}: {}", self.written.borrow(), ask.summary);
             let pays = ask.pays.is_some();
             let is_a_message = self.is_a_message.get() && !pays;
@@ -432,6 +458,9 @@ impl Confirm for RunHands {
             }
             if goes_twice && reply.is_a_yes() {
                 self.asked.lets_go(line);
+            }
+            if let Some((one_yes, message)) = for_good.filter(|_| reply.is_a_yes()) {
+                one_yes.agrees(message);
             }
             reply
         })

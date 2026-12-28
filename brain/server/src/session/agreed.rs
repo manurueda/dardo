@@ -31,17 +31,23 @@ pub const NO_ANSWER: &str = "something else came before they said yes or no to t
 /// whoever has it may ask them. `is_left`: they had said yes to those and others. The error is
 /// for the model.
 pub async fn asks(place: &Workplace, turn: &Turn, to: &[String], is_left: bool) -> Result<(), &'static str> {
-    let since = place.clock.now();
     let texts = place.texts();
     let question = question(to, is_left, texts);
     let again = still_wait(to.len(), texts).to_owned();
+    match says_yes(place, turn, question, again).await {
+        Some(true) => Ok(()),
+        Some(false) => Err(NOT_AGREED),
+        None => Err(NO_ANSWER),
+    }
+}
+
+/// Whether they say yes to this. `again`: what they are asked when they talked of something else since, and say yes. `None`:
+/// it was no question any more before they answered.
+pub async fn says_yes(place: &Workplace, turn: &Turn, question: String, again: String) -> Option<bool> {
+    let since = place.clock.now();
     let reply = unless(turn.stopped(), place.client.agrees(question, again)).await;
     turn.trace().waited(place.clock.now() - since);
-    match reply {
-        Ok(reply) if reply.is_a_yes() => Ok(()),
-        Ok(_) => Err(NOT_AGREED),
-        Err(_) => Err(NO_ANSWER),
-    }
+    reply.ok().map(|reply| reply.is_a_yes())
 }
 
 fn question(to: &[String], is_left: bool, texts: &Texts) -> String {

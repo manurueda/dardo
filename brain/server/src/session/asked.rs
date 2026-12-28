@@ -22,6 +22,7 @@ use tokio::time::Instant;
 pub use self::open::{Open, Payments, Pressing};
 use super::agreed::Agreed;
 use super::paying::Paying;
+use super::repeating::OneYes;
 
 /// Of what the user said, in characters. They see the end of it.
 pub const MAX_WORDS: usize = 400;
@@ -246,6 +247,8 @@ pub struct Asked {
     paying: RefCell<Option<Rc<Paying>>>,
     /// What its lines are for, on the list of all that they want.
     works: Works,
+    /// It goes on by itself, and they may have said yes to the message that goes out by it.
+    one_yes: Option<Rc<OneYes>>,
 }
 
 impl Asked {
@@ -254,6 +257,19 @@ impl Asked {
             once: Some(cause.into()),
             ..Asked::default()
         })
+    }
+
+    /// The same for one turn of what goes on by itself.
+    pub fn in_a_turn(cause: Cause, one_yes: Option<Rc<OneYes>>) -> Rc<Asked> {
+        Rc::new(Asked {
+            once: Some(cause.into()),
+            one_yes,
+            ..Asked::default()
+        })
+    }
+
+    pub fn one_yes(&self) -> Option<&Rc<OneYes>> {
+        self.one_yes.as_ref()
     }
 
     /// What they said to a line of it that waited for them. Unless it was a

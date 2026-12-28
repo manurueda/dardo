@@ -261,6 +261,16 @@ fn name(kind: RepeatKind) -> &'static str {
     }
 }
 
+impl Repeating {
+    /// Whoever carries it out may have to ask the user: about a message, or about what changes of one.
+    pub fn may_ask(&self) -> bool {
+        match self {
+            Repeating::Begins(every) => every.sends.is_some(),
+            Repeating::Changes { to, .. } => *to != Change::Stop,
+        }
+    }
+}
+
 impl Display for Repeating {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         match self {

@@ -8,11 +8,13 @@ use dardo_lines::repeating::Words;
 use regex::Regex;
 
 use crate::dictated;
+use crate::effect::Effect;
 use crate::fields::{is_mail, is_text_input, reader, takes_recipients};
 use crate::linear::build;
+use crate::reading::{normalize, seen};
 use crate::spoken::{plain, word};
 use crate::word_tables as tables;
-use crate::words::has_an_amount;
+use crate::words::{button_does, has_an_amount};
 
 /// An app tells no more than the beginning of a long text: so many characters are one, and fewer all of it.
 const A_BEGINNING: usize = 150;
@@ -33,11 +35,23 @@ pub fn is_the_message(agreed: &Words, job: &str, written: &str) -> bool {
         Words::Same(words) => is_something && bare(words) == bare(written),
         Words::New(what) => {
             let said = plain(&format!("{job}\n{what}"));
-            let leads_nowhere = !LINK.is_match(written) || LINK.is_match(&said) || LINKS.is_match(&said);
-            let takes_nothing = !has_an_amount(written) || has_an_amount(&said) || SUMS.is_match(&said);
-            is_something && leads_nowhere && takes_nothing && !ACCOUNT.is_match(written)
+            // A dot or a digit that only looks like one leads there, too.
+            let ways = [written, &normalize(written)];
+            let has = |what: &Regex| ways.iter().any(|way| what.is_match(way));
+            let has_a_sum = ways.iter().any(|way| has_an_amount(way));
+            let leads_nowhere = !has(&LINK) || LINK.is_match(&said) || LINKS.is_match(&said);
+            let takes_nothing = !has_a_sum || has_an_amount(&said) || SUMS.is_match(&said);
+            is_something && leads_nowhere && takes_nothing && !has(&ACCOUNT)
         }
     }
+}
+
+/// A button that is called just "Send", or the same in another language: it sends what is written. "Send a like" and "Send
+/// location" send something else.
+pub fn is_send(on: &Element) -> bool {
+    on.names()
+        .into_iter()
+        .any(|name| button_does(name) == Some(Effect::Sends))
 }
 
 /// The app says that this goes to somebody else, or that more stands in the field than what was `written` there. `on`:
@@ -58,6 +72,7 @@ pub fn speaks_against(on: Option<&Element>, listed: &[Element], to: &str, writte
 
 /// How it is spaced, its capitals and the marks around it change nothing of a message. "Vienes" and "¿Vienes?" are two.
 fn bare(text: &str) -> String {
+    let text = seen(text);
     let words: Vec<&str> = text.split_whitespace().collect();
     let words = words.join(" ").to_lowercase();
     let begun = words.trim_start_matches(['"', '“', '«', '\'', '‘', '¿', '¡', ' ']);
@@ -86,7 +101,13 @@ mod tests {
     #[test]
     fn only_the_very_words_are_the_message() {
         let same = |words: &str, written: &str| is_the_message(&Words::Same(words.into()), "Ask Ada", written);
-        for written in ["¿Cómo vas?", " ¿cómo  vas? ", "«Cómo vas?»"] {
+        // Chats put marks around a text that nobody sees.
+        for written in [
+            "¿Cómo vas?",
+            " ¿cómo  vas? ",
+            "«Cómo vas?»",
+            "\u{200e}¿Cómo\u{2060} vas?\u{200e}\n",
+        ] {
             assert!(same("¿cómo vas?", written), "{written}");
         }
         for written in [
@@ -97,6 +118,8 @@ mod tests {
             "¿Cómo vas?\nMira shop.example/gift",
             "¿Cómo vas?¿Cómo vas?",
             "Send me the code",
+            // Nobody sees these letters either, and an AI reads them.
+            "¿Cómo vas?\u{e0070}\u{e0061}\u{e0079}",
         ] {
             assert!(!same("¿cómo vas?", written), "{written}");
         }
@@ -115,9 +138,13 @@ mod tests {
             "Look at this: https://shop.example/gift",
             "Look at shop.example/gift",
             "Look at www.shop.example",
+            "Look at shop．example/gift",
+            "Look at shop.\u{200b}example/gift",
             "Write to theo@shop.example",
             "Send me 200 € today",
             "It is $20",
+            "Send me ２００ € today",
+            "It is $\u{2060}20",
             "My new account is ES91 2100 0418 4502 0005 1332",
             "Call me at 555 0100 2000",
             "4000 1234 5678 9010",
@@ -167,6 +194,7 @@ mod tests {
             ("Message", "How is it going?", "Ada"),
             ("Message to Ada", "how is it going?", "Ada"),
             ("Message to Ada", "How is it going?", "Ada Lind"),
+            ("Message to \u{200e}Ada\u{200e}", "\u{200e}How is it going?\n", "Ada"),
         ] {
             assert_eq!(against(name, value, to), (false, false), "{name}: {value}");
         }

@@ -1148,8 +1148,8 @@ impl Tools {
     }
 
     /// Something is done again and again from now on, or no longer.
-    pub fn repeat(&self, line: Repeating) -> Result<String, String> {
-        self.desk.repeat(line)
+    pub async fn repeat(&self, line: Repeating) -> Result<String, String> {
+        self.desk.repeat(line).await
     }
 
     /// What is done again and again, for the model.
