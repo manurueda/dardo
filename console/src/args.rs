@@ -23,7 +23,8 @@ usage: dardo [--text "what to do"] [options]
   --stt off         do not listen to the microphone: you only type
   --seconds N       the longest a task may take; without it as long as it needs
   --max-width N     the longest side of a picture, in pixels (1920)
-  --yes             agree to who gets to see the screen, and to what it uses
+  --yes             agree to who gets to see the screen, and to what it uses;
+                    about your microphone it asks all the same, once
   --fake            try it on a screen that is none, as a dry run
   --config FILE     other settings than those in ~/.config/dardo/config.toml
   --runs-dir FOLDER keep a record of each session there

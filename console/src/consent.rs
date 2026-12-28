@@ -82,49 +82,65 @@ impl Sharing {
             .then(|| format!("It uses {HANDS}. Leave them to it while it works."))
     }
 
-    /// `yes`: the user gave it with the command. `false`: it may do all that it did before,
-    /// and not listen.
+    /// `yes`: the user gave it with the command. That can stand in a shortcut from before
+    /// Dardo listened, so it is none to the microphone. `false`: it may do all that it did
+    /// before, and not listen.
     pub fn settle(&self, env: &Env, yes: bool, terminal: &mut dyn Terminal) -> Result<bool, String> {
         let file = file(env);
         let agreed = read(&file);
         let is_new = |name: &String| !agreed.as_ref().is_some_and(|agreed| agreed.accepted.contains(name));
         let hands = self.hands.then(|| HANDS.to_owned());
         let mut new: Vec<String> = self.whom.iter().cloned().chain(hands).filter(is_new).collect();
-        let is_voice_all = new.is_empty();
         let with = self.all().split_off(self.whom.len());
         let to = |way: &Way| way.to.iter().map(|whom| format!("your voice to {whom}")).collect();
         let voice: Vec<String> = self.voice.as_ref().map(to).unwrap_or_default();
         // Whoever agreed to all the time did to less, too.
         let is_more = |way: &&Way| way.converses || is_new(&microphone(true));
         let microphone = self.voice.as_ref().filter(is_more).map(|way| microphone(way.converses));
-        new.extend(with.into_iter().chain(microphone).chain(voice).filter(is_new));
-        if agreed.is_some() && new.is_empty() {
+        let voice: Vec<String> = with.into_iter().chain(microphone).chain(voice).filter(is_new).collect();
+        let is_voice_all = new.is_empty();
+        if agreed.is_some() && is_voice_all && voice.is_empty() {
             return Ok(true);
         }
-        if !yes {
-            let since = and(&new).filter(|_| agreed.is_some());
-            let since = since.map_or(String::new(), |new| format!("New since you last agreed: {new}. "));
-            let answer = terminal.ask(&format!("{since}Do you agree? [y/N]"));
-            let answer = answer.ok_or("this needs your yes: start it in a terminal, or add --yes")?;
-            if !matches!(answer.to_lowercase().as_str(), "y" | "yes" | "s" | "si" | "sí") {
-                return match agreed.is_some() && is_voice_all {
-                    true => Ok(false),
-                    false => Err("you did not agree, so nothing of the screen was sent".into()),
-                };
+        let hears = match yes {
+            true if voice.is_empty() => true,
+            true => {
+                let answer = terminal.ask("--yes alone opens no microphone. May Dardo listen to you? [y/N]");
+                answer.is_some_and(|answer| is_a_yes(&answer))
             }
+            false => {
+                let since = and(&[&new[..], &voice[..]].concat()).filter(|_| agreed.is_some());
+                let since = since.map_or(String::new(), |new| format!("New since you last agreed: {new}. "));
+                let answer = terminal.ask(&format!("{since}Do you agree? [y/N]"));
+                let answer = answer.ok_or("this needs your yes: start it in a terminal, or add --yes")?;
+                if !is_a_yes(&answer) {
+                    return match agreed.is_some() && is_voice_all {
+                        true => Ok(false),
+                        false => Err("you did not agree, so nothing of the screen was sent".into()),
+                    };
+                }
+                true
+            }
+        };
+        if hears {
+            new.extend(voice);
         }
         let mut all = agreed.unwrap_or_default();
         all.accepted.extend(new);
         let bytes = serde_json::to_vec(&all).map_err(|why| why.to_string())?;
         private::replace(&file, &bytes)
             .map_err(|why| format!("could not remember your yes in {}: {why}", file.display()))?;
-        Ok(true)
+        Ok(hears)
     }
 }
 
 /// Whether they have ever agreed here, and be it to a model on this computer.
 pub fn was_given(env: &Env) -> bool {
     read(&file(env)).is_some()
+}
+
+fn is_a_yes(answer: &str) -> bool {
+    matches!(answer.to_lowercase().as_str(), "y" | "yes" | "s" | "si" | "sí")
 }
 
 /// As the user reads it. `converses`: see [`Way`].
@@ -395,6 +411,30 @@ mod tests {
         assert_eq!(sharing(&["Anthropic"]).settle(&env, true, &mut nobody), Ok(true));
         assert!(nobody.asked.is_empty());
         assert_eq!(settled(&home, &["Anthropic"], None), (true, vec![]));
+    }
+
+    /// Whoever has it in a shortcut wrote that before Dardo listened.
+    #[test]
+    fn a_yes_that_comes_with_the_command_opens_no_microphone() {
+        let starts = |home: &TempDir, yes: bool, answer: Option<&str>| {
+            let mut terminal = Script::new(answer);
+            let listens = Sharing {
+                voice: Some(listens()),
+                ..sharing(&["Anthropic"])
+            };
+            let done = listens.settle(&env(home.path(), &[]), yes, &mut terminal);
+            (done, terminal.asked)
+        };
+        let asks = vec!["--yes alone opens no microphone. May Dardo listen to you? [y/N]".to_owned()];
+        let home = tempfile::tempdir().unwrap();
+        for nobody in [Some("n"), None] {
+            assert_eq!(starts(&home, true, nobody), (Ok(false), asks.clone()), "{nobody:?}");
+        }
+        // To all else it was one.
+        assert_eq!(settled(&home, &["Anthropic"], None), (true, vec![]));
+        assert_eq!(starts(&home, true, Some("y")), (Ok(true), asks));
+        assert_eq!(starts(&home, true, None), (Ok(true), vec![]));
+        assert_eq!(starts(&home, false, None), (Ok(true), vec![]));
     }
 
     #[test]

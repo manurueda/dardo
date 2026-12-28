@@ -583,6 +583,10 @@ impl Home {
         let given: Vec<String> = always.iter().chain(given).map(|arg| arg.to_string()).collect();
         let mut args = Args::read(&given).expect("what the program takes");
         args.mode = mode;
+        if user.room.is_some() {
+            // To the microphone, which --yes alone does not open.
+            user.answers.push_front("y".into());
+        }
         run(system, args, &env, user)
     }
 }

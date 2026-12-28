@@ -484,11 +484,11 @@ fn whoever_holds_the_conversation_sees_the_screen_too() {
 /// The microphone would be open for nobody.
 #[test]
 fn it_ends_with_the_window_that_they_type_in() {
-    let mut user = Script::new([]).replying([]);
+    let mut user = Script::new(["y"]);
     user.room = Some(Room::default());
     user.is_over = true;
-    assert_eq!(Computer::new(&[]).run(&SYSTEM, &["--yes"], &mut user), Ok(()));
-    assert!(user.asked.is_empty());
+    assert_eq!(Computer::new(&[]).run(&SYSTEM, &[], &mut user), Ok(()));
+    assert_eq!(user.asked, ["Do you agree? [y/N]"]);
 }
 
 /// The first Esc may be enough, and then the second is typed into the next
