@@ -147,7 +147,7 @@ pub fn keep(config: &Config, what: &str, instead: Option<&str>, said: &Theirs) -
         if gone.is_some() && !is_asked && !share_a_word(before, what) && !is_to_go(before, said) {
             return Err(format!("{before:?} {STAYS}. Write the new one without it"));
         }
-        // Of one that is there already it has read the words.
+        // The model has read one that is there already.
         let is_new = !all.contains(what);
         let kept = put(&mut book.sentences, what, gone, between)?;
         Ok(own

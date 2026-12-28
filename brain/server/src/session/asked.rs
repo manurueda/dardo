@@ -789,8 +789,10 @@ impl Asked {
             // Nobody can agree to what is still to come.
             return;
         }
-        // "Remember something." "My office is 312": only now can anything come of the first.
-        let is_it = nothing_came && said.last().is_some_and(|last| wants_it_kept(&last.words));
+        // "Remember something." "My office is 312": only now can anything come of the first. "Remember to delete that"
+        // is a request of its own.
+        let says_no_more = |last: &Said| wants_it_kept(&last.words) && AskedFor::in_words("").allows(&last.words);
+        let is_it = nothing_came && said.last().is_some_and(says_no_more);
         said.push(Said {
             words: words.into(),
             complete,
@@ -1676,6 +1678,22 @@ pub(crate) mod tests {
             ..Cause::default()
         };
         assert_eq!(Asked::once(job).in_their_words(), None);
+    }
+
+    #[test]
+    fn what_they_want_remembered_they_may_say_next() {
+        for (first, says_no_more) in [
+            ("Recuerda una cosa.", true),
+            ("I want you to remember something.", true),
+            ("Acuérdate de borrar los correos de Theo.", false),
+            ("Abre Notas.", false),
+        ] {
+            let asked = Asked::default();
+            asked.hear(first, true, false);
+            asked.hear("Mi despacho es el 312.", true, false);
+            let now = asked.in_their_words().unwrap().now;
+            assert_eq!(now.starts_with(first), says_no_more, "{now}");
+        }
     }
 
     #[test]
