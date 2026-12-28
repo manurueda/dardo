@@ -62,10 +62,7 @@ impl Launch {
     pub async fn locked_down(codex: &Program) -> Result<Launch, ModelError> {
         let known = features(codex).await?;
         if !known.contains(SHELL) {
-            return Err(ModelError::other(
-                "this Codex CLI cannot turn off all its tools, so Dardo will not run it. Update Codex (`codex \
-                 --version`) and try again.",
-            ));
+            return Err(too_old());
         }
         let switches = FEATURES.iter().filter(|f| known.contains(**f));
         let switches = switches.flat_map(|f| ["--disable", *f]);
@@ -83,13 +80,23 @@ impl Launch {
     }
 }
 
-/// What this version can turn off. One that ends with an error says why itself:
-/// it does not know `NO_AGENTS`, or there is a mistake in the user's settings,
-/// which no update would mend.
+fn too_old() -> ModelError {
+    ModelError::other(
+        "this Codex CLI cannot turn off all its tools, so Dardo will not run it. Update Codex (`codex --version`) and \
+         try again.",
+    )
+}
+
+/// What this version can turn off. One that ends with an error says why itself, such as a
+/// mistake in the user's settings, which no update would mend. But one that ends only with
+/// `NO_AGENTS` does not know that yet.
 async fn features(codex: &Program) -> Result<HashSet<String>, ModelError> {
-    let args = [&NO_AGENTS[..], &["features", "list"]].concat();
-    let output = codex.run(&args, LIMIT).await.map_err(not_started)?;
+    let list = async |off: &[&str]| codex.run(&[off, &["features", "list"]].concat(), LIMIT).await;
+    let output = list(&NO_AGENTS).await.map_err(not_started)?;
     if !output.status.success() {
+        if list(&[]).await.is_ok_and(|output| output.status.success()) {
+            return Err(too_old());
+        }
         let said = squash(&String::from_utf8_lossy(&output.stderr));
         return Err(stopped("", &shown(&said), false));
     }
@@ -157,8 +164,12 @@ mod tests {
     async fn a_codex_that_cannot_be_locked_down_is_refused() {
         let unreadable = "could not list Codex MCP servers, so Dardo cannot turn them off";
         let old = "this Codex CLI cannot turn off all its tools, so Dardo will not run it. Update Codex";
+        // As one of July 2026 says it.
+        let knows_no_agents = "case \"$*\" in *agents.enabled*) echo 'Error: invalid type: boolean `false`, expected \
+                               struct AgentRoleToml in `agents`' >&2; exit 1 ;; esac";
         for (settings, expected) in [
             ("features='plugins stable true'", old),
+            (knows_no_agents, old),
             ("servers='Name  Command'", unreadable),
             ("servers_fail=1", unreadable),
             (
