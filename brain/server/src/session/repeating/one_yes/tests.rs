@@ -765,6 +765,48 @@ async fn whoever_looks_for_a_draft_sees_the_app_that_it_is_in() {
     assert_ne!(seen.jpeg, on_the_screen.jpeg);
 }
 
+/// Behind their windows the app lists what is in front, where they write to somebody else, and the screen shows that, too.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn behind_their_windows_somebody_looks_for_a_draft_in_the_chat_itself() {
+    let can = [
+        "ax.at",
+        "ax.focus",
+        "ax.query",
+        "ax.app",
+        "ax.looks",
+        "countdown",
+        "repeats",
+    ];
+    let settings = json!({"mode": "background", "confirmations": false, "sends": true, "capabilities": can});
+    for (alone, stands, presses, looks) in [
+        (Some(200), NOT_SHOWN, 1, 1),
+        (Some(200), SHOWN, 0, 1),
+        (None, NOTHING_TO_SEE, 0, 0),
+    ] {
+        let world = unlisted(model(CLICKS), settings.clone()).await;
+        front(&world, "Mail").await;
+        let theirs = field("Body", "org.example.mail", "Dear Theo");
+        world.app.shows.replace(vec![theirs, button("")]);
+        world.app.cuts.set("");
+        world.app.alone.set(alone);
+        let mut choices = world.services.decider.choices.borrow_mut();
+        choices.insert("is_begun".into(), stands.into());
+        drop(choices);
+        begins(&world, ASKS, true).await.unwrap();
+        pass(30).await;
+        assert_eq!(
+            (
+                world.app.lines().len(),
+                looks_for_a_draft(&world),
+                questions(&world).len()
+            ),
+            (presses, looks, 1),
+            "{alone:?} {stands}: {:?}",
+            world.app.lines()
+        );
+    }
+}
+
 /// Their plan is used up, or they begin to write in the seconds in which somebody looks.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_nobody_has_seen_or_what_they_change_meanwhile_is_not_pressed() {
