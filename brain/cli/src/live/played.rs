@@ -132,12 +132,15 @@ struct Happened {
     what: String,
 }
 
-/// Who talks, and what they have said so far.
-const TALK: [&str; 4] = [
+/// Who talks, what they have said so far, and that it goes on where they had stopped it.
+const TALK: [&str; 7] = [
     r#"tells the app live.activity: {"active":false,"who":"agent"}"#,
     r#"tells the app live.activity: {"active":true,"who":"user"}"#,
     r#"tells the app live.transcript: {"final":false"#,
     r#"tells the app computer.label.updated: {"label":"Listening"}"#,
+    "tells the app order.began",
+    "tells the app plan.updated",
+    r#"tells the app computer.label.updated: {"label":"Paused","thinks":true}"#,
 ];
 
 impl Record {
