@@ -1433,6 +1433,31 @@ async fn the_brain_learns_which_commands_are_in_the_closed_menus() {
     assert_eq!((found.elements.len(), found.truncated), (0, Some(true)));
 }
 
+/// Whether the user is asked can hang on what one of them does, so a busy app has
+/// longer to tell of that one than of all.
+#[tokio::test(flavor = "local")]
+async fn a_busy_app_still_tells_which_command_a_line_chooses() {
+    let mut world = World::new(|_| {});
+    let item = |title: &str| FakeElement::new("AXMenuItem").of(EDITOR).titled(title);
+    let menu = |title: &str, items: &[Arc<FakeElement>]| {
+        item(title).around(&[FakeElement::new("AXMenu").of(EDITOR).around(items)])
+    };
+    let save = item("Save").meanwhile(|| std::thread::sleep(Duration::from_millis(400)));
+    let menus = [menu("Apple", &[]), menu("Editor", &[]), menu("File", &[save])];
+    let bar = FakeElement::new("AXMenuBar").of(EDITOR).around(&menus);
+    let app = FakeElement::new("AXApplication").of(EDITOR);
+    world
+        .desk
+        .describe(EDITOR, app.with("AXMenuBar", Attribute::Element(bar)));
+    world.seen().await;
+    world.says(ev::AX_QUERY, json!({"query_id": "ax_1", "menus": true}));
+    let all = world.found().await;
+    assert_eq!((all.elements.len(), all.truncated), (0, Some(true)));
+    world.says(ev::AX_QUERY, json!({"query_id": "ax_2", "chooses": "File > Save"}));
+    let one = world.found().await;
+    assert_eq!(one.elements[0].title.as_deref(), Some("Save"), "{one:?}");
+}
+
 /// Before it begins with that, while a model reads the rest of a request.
 #[tokio::test(flavor = "local")]
 async fn the_brain_learns_which_app_a_name_would_open() {
