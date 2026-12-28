@@ -262,9 +262,8 @@ pub fn stays_before(field: &Handle, had: &str, start: usize, ticket: &Ticket) ->
     changes(field, Some(had), ticket) && !comes(ticket, || selected(field) != Some((start, 0)))
 }
 
-/// Until the text that was just typed is there, as far as the field says so. A page takes one letter after another, and
-/// what comes next can overtake them: a button that is pressed through accessibility, or a picture. `over`: what was
-/// selected.
+/// Until the text that was just typed is there, as far as the field says so. A page takes one letter after another, and a
+/// picture of it that comes too early shows half of the text. `over`: what was selected.
 pub fn wait_for(field: &Handle, had: &str, over: &str, text: &str, ticket: &Ticket) {
     let since = Instant::now();
     let mut last = field.value();

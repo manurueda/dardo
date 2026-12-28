@@ -133,9 +133,9 @@ fn a_page_that_tells_nothing_new_is_asked_to_show_its_box() {
     assert_eq!(world.typed().len(), 1 + 3 + 2, "its caret stayed where it was");
 }
 
-/// A button that was pressed through accessibility sent the first half of a message.
+/// The picture that came next showed half of it, and the model typed it once more.
 #[test]
-fn what_comes_next_waits_until_the_page_has_taken_the_text() {
+fn nothing_comes_next_until_the_page_has_taken_the_text() {
     let mut world = world();
     let field = world.show_with_keys(of_chrome(message_box()));
     let takes = field.clone();
