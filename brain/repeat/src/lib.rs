@@ -346,7 +346,8 @@ impl Repeat {
 
     /// It has been so before, and they have heard of that or got its message.
     pub fn has_been_so(&self) -> bool {
-        self.heard.is_some() && self.heard == self.wish.is
+        let both = self.heard.as_ref().zip(self.wish.is.as_ref());
+        both.is_some_and(|(heard, is)| says_the_same(heard, is))
     }
 
     /// As many have gone out as their yes is good for: they are asked before one more.

@@ -904,7 +904,12 @@ impl Turns<'_> {
         let Some(picture) = shown(self.place, app).await else {
             return Turned::Nothing;
         };
-        let before = self.seen.borrow().get(&one.id).filter(|seen| seen.is == *is).cloned();
+        let before = self
+            .seen
+            .borrow()
+            .get(&one.id)
+            .filter(|seen| says_the_same(&seen.is, is))
+            .cloned();
         if let Some(before) = &before
             && changed(&before.picture, &picture).await == Some(0)
         {

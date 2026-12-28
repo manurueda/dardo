@@ -1990,3 +1990,18 @@ async fn what_waits_for_one_time_is_not_lost_when_dardo_ends_in_the_middle_of_it
         }
     }
 }
+
+/// The same line once more, by a model that writes a letter another way.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_same_in_other_letters_has_had_its_message() {
+    let world = chat(WRITES).await;
+    sees(&world, SHOWN, SHOWN);
+    news(&world, NOT_SHOWN);
+    begins(&world, EACH, true).await.unwrap();
+    minutes(&world, 3).await;
+    assert_eq!(came_of_it(&world), (0, 1, 1));
+    let again = EACH.replace("until \"Marta has written\"", "until \"marta has written.\"");
+    says(&world, EACH, &again, None).await.unwrap();
+    minutes(&world, 5).await;
+    assert_eq!((sent(&world), questions(&world).len()), (1, 1));
+}
