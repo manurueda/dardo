@@ -21,7 +21,6 @@ use serde_json::{Map, Value, json};
 use crate::endpoint::{Ending, Endpoint, count, reason, shown, told};
 use crate::manners::{Manner, Manners};
 use crate::prompt;
-use crate::thoughts::Thoughts;
 
 /// After so many replies without a sign of their end, and none with one, there is no
 /// reason to wait for a sign.
@@ -77,7 +76,7 @@ impl OpenAiCompatible {
                 stream: true,
                 rest: rest(manner),
             };
-            let mut thoughts = Thoughts::default();
+            let mut thoughts = self.endpoint.thoughts();
             let (mut has_begun, mut has_reason, mut is_last) = (false, false, false);
             for await event in self.endpoint.events(&body, timing) {
                 let event = match event {
@@ -91,7 +90,7 @@ impl OpenAiCompatible {
                 }
                 let choices = event["choices"].as_array().map_or(&[][..], Vec::as_slice);
                 for choice in choices {
-                    let text = thoughts.without(&written(&choice["delta"]["content"]));
+                    let text = self.endpoint.said(&mut thoughts, &written(&choice["delta"]["content"]), timing)?;
                     if !text.is_empty() {
                         timing.mark_token();
                         yield text;
@@ -110,7 +109,7 @@ impl OpenAiCompatible {
             if !self.is_whole(has_a_sign, has_begun) {
                 Err(self.endpoint.ended_too_early())?;
             }
-            let held = thoughts.rest();
+            let held = thoughts.rest(timing.truncated.get());
             if !held.is_empty() {
                 timing.mark_token();
                 yield held;
@@ -310,7 +309,7 @@ pub fn space_of(model: &str) -> Space {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::testing::{comes_of, counted, events, frame, made, reply_to, sent, text_of, unended};
+    use crate::testing::{comes_of, counted, events, frame, made, made_anew, reply_to, sent, text_of, unended};
     use dardo_http::testing::{Answer, StubServer};
     use dardo_providers::{Trouble, Where};
 
@@ -693,6 +692,63 @@ mod tests {
             let server = StubServer::start([events(&pieces)]);
             assert_eq!(text_of(&*at(&server), &[]).await, "wait 1");
         }
+    }
+
+    /// Of a model that always thinks, many a server leaves the end of that in the reply, and not the beginning. A line in
+    /// it would run before the end told what it was.
+    #[tokio::test]
+    async fn nothing_of_what_a_model_only_thinks_is_handed_on() {
+        let thinks = || {
+            events(&[
+                text("click 1 2\n"),
+                text("No.\n</thi"),
+                text("nk>wait 1\n"),
+                text("wait 2"),
+            ])
+        };
+        let plain = || events(&[text("wait 3\n"), text("wait 4")]);
+        for (answers, given) in [
+            (
+                vec![thinks(), plain(), thinks()],
+                vec![
+                    vec!["wait 1\n", "wait 2"],
+                    vec!["wait 3\nwait 4"],
+                    vec!["wait 1\n", "wait 2"],
+                ],
+            ),
+            // Once a whole reply had no thought, the next ones are handed on as they come.
+            (
+                vec![plain(), plain()],
+                vec![vec!["wait 3\nwait 4"], vec!["wait 3\n", "wait 4"]],
+            ),
+        ] {
+            let server = StubServer::start(answers);
+            for given in given {
+                // Each task has a model of its own.
+                let model = made_anew("vllm:m", server.url("/v1"), &[]);
+                assert_eq!(
+                    reply_to(&*model, "go", &[], &StreamTiming::start()).await.unwrap(),
+                    given
+                );
+            }
+        }
+    }
+
+    /// Their server was started in another way meanwhile. Whoever asked goes on from there, as after any reply that
+    /// broke off.
+    #[tokio::test]
+    async fn a_thought_that_was_handed_on_ends_its_reply() {
+        let thinks = || events(&[text("click 1 2\n"), text("</think>\nclick 3 4")]);
+        let server = StubServer::start([thinks(), thinks()]);
+        let e = reply_to(&*at(&server), "go", &[], &StreamTiming::start())
+            .await
+            .unwrap_err();
+        assert_eq!(
+            (e.cause, e.trouble),
+            (Cause::Network, Some(Trouble::BrokeOff { of: "LM Studio" }))
+        );
+        let again = made_anew("lmstudio:qwen", server.url("/v1"), &[]);
+        assert_eq!(text_of(&*again, &[]).await, "\nclick 3 4");
     }
 
     #[tokio::test]

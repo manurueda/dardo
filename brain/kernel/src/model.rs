@@ -117,6 +117,8 @@ pub struct StreamTiming {
     pub said_done: Cell<bool>,
     /// It takes fewer pictures in one request, and the older ones stayed here.
     pub left_out: Cell<bool>,
+    /// The end of a thought stood in the reply, and nothing said where it began.
+    pub thought_aloud: Cell<bool>,
 }
 
 impl StreamTiming {
@@ -133,6 +135,7 @@ impl StreamTiming {
             truncated: Cell::new(false),
             said_done: Cell::new(false),
             left_out: Cell::new(false),
+            thought_aloud: Cell::new(false),
         }
     }
 

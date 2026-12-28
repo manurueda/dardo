@@ -11,6 +11,8 @@ use dardo_text::text::quoted;
 use futures_util::TryStreamExt;
 use tokio::time::Instant;
 
+use crate::manners::ROOM;
+
 /// Some take none that is much smaller.
 const SIDE: u16 = 256;
 const BLACK: [u8; 3] = [0; 3];
@@ -24,6 +26,10 @@ const SEEN: &str = "yellow";
 /// more, as are the instructions of Dardo with a screenshot.
 const FILLS: &str = "This line only shows how much you can read. ";
 const LINES: usize = 450;
+/// What is wrong with a server of theirs that gives half of a thought. Only they can start it another way.
+const THINKS_ALOUD: &str = "what the model thinks stands in its reply, and only </think> at the end of that. Start it \
+                            so that it keeps the two apart (vLLM and SGLang: --reasoning-parser), or take a model that \
+                            does not think.";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Word {
@@ -50,16 +56,21 @@ pub async fn ping(model: &dyn Model, choose_in: Where) -> Result<Word, ModelErro
     };
     let turn = Turn {
         messages: &messages,
-        max_tokens: 20,
+        // Nobody knows whether a model of theirs thinks first, and that takes more than a word.
+        max_tokens: 20 + theirs.map_or(0, |_| ROOM),
         timing: &timing,
     };
     let said: String = model.stream(turn).try_collect().await?;
+    if let (Some(Provider { name: of, .. }), true) = (theirs, timing.thought_aloud.get()) {
+        let said = THINKS_ALOUD.into();
+        return Err(ModelError::other(THINKS_ALOUD).means(Trouble::Odd { of, said }));
+    }
     let text: String = said.trim().chars().take(20).collect();
     // Whoever thinks before they write may use up all of it for that. They are there, take the
     // picture and have room for the text.
     let is_whole = !timing.truncated.get();
     if text.is_empty() && is_whole {
-        let nothing = ModelError::other("no text returned within the 20-token ping limit");
+        let nothing = ModelError::other("the reply had no text");
         return Err(match provider {
             Some(provider) => nothing.means(Trouble::NoWords { of: provider.name }),
             None => nothing,
@@ -97,7 +108,7 @@ mod tests {
     use serde_json::json;
 
     use super::*;
-    use crate::testing::{events, made};
+    use crate::testing::{events, made, made_anew};
 
     #[tokio::test(start_paused = true)]
     async fn it_needs_a_word_back() {
@@ -120,7 +131,7 @@ mod tests {
             truncated: true,
             ..Reply::default()
         };
-        let nothing = || Err(ModelError::other("no text returned within the 20-token ping limit"));
+        let nothing = || Err(ModelError::other("the reply had no text"));
         let gone = ModelError::other("model unavailable");
         for (reply, expected) in [
             (ok, Ok(word("ok", 300, 310))),
@@ -194,6 +205,48 @@ mod tests {
                 choose_in: Where::Here,
             };
             assert_eq!(trouble, (!sees).then_some(Some(blind)), "{said}");
+        }
+    }
+
+    /// Each thought of it would have to be told from its lines while it writes.
+    #[tokio::test]
+    async fn a_server_that_leaves_half_of_a_thought_in_the_reply_is_found_out() {
+        let thinks = [json!({"choices": [{"delta": {"content": "Yellow, I think.\n</think>\n\nYellow"}}]})];
+        for (spec, says) in [
+            (
+                "vllm:m",
+                Some(
+                    "vLLM did not answer as it should: what the model thinks stands in its reply, and only </think> at \
+                     the end of that. Start it so that it keeps the two apart (vLLM and SGLang: --reasoning-parser), or \
+                     take a model that does not think.",
+                ),
+            ),
+            // They cannot change that at a service, and it is taken out all the same.
+            ("groq:m", None),
+        ] {
+            let server = StubServer::start([events(&thinks)]);
+            let model = made_anew(spec, server.url("/v1"), &[("GROQ_API_KEY", "k")]);
+            let came = ping(&*model, Where::Here).await;
+            let trouble = came
+                .as_ref()
+                .err()
+                .and_then(|why| why.trouble.as_ref())
+                .map(ToString::to_string);
+            assert_eq!((trouble.as_deref(), came.is_ok()), (says, says.is_none()), "{spec}");
+        }
+    }
+
+    /// Cut in its thought, it would be taken, and nobody would know that it never gets to a word.
+    #[tokio::test]
+    async fn a_model_of_the_users_has_the_room_to_think_first() {
+        for (spec, most) in [("vllm:m", 2068), ("groq:m", 20)] {
+            let reply = json!({"choices": [{"delta": {"content": "Yellow"}, "finish_reason": "stop"}]});
+            let server = StubServer::start([events(&[reply])]);
+            let model = made(spec, server.url("/v1"), &[("GROQ_API_KEY", "k")]);
+            ping(&*model, Where::Here).await.unwrap();
+            let sent = server.requests()[0].json();
+            let asked = [&sent["max_tokens"], &sent["max_completion_tokens"]];
+            assert!(asked.contains(&&json!(most)), "{spec}: {asked:?}");
         }
     }
 }

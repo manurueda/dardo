@@ -22,7 +22,6 @@ use crate::endpoint::{Endpoint, count, shown};
 use crate::manners;
 use crate::openai_compatible::space_of;
 use crate::prompt::written;
-use crate::thoughts::Thoughts;
 
 const PORT: u16 = 11434;
 /// In tokens: what Dardo tells it, a full conversation with three screenshots, and its
@@ -76,16 +75,17 @@ impl Ollama {
         let timing = turn.timing;
         try_stream! {
             let body = self.body(written(turn.messages, Said::new), turn.max_tokens);
-            let mut thoughts = Thoughts::default();
+            let mut thoughts = self.endpoint.thoughts();
             for await event in self.endpoint.events(&body, timing) {
                 let event = event?;
                 if let Some(error) = event["error"].as_str() {
                     Err(ModelError::other(format!("{} error: {}", self.endpoint.whose(), shown(error))))?;
                 }
                 let is_done = event["done"] == true;
-                let mut text = thoughts.without(event["message"]["content"].as_str().unwrap_or_default());
+                let piece = event["message"]["content"].as_str().unwrap_or_default();
+                let mut text = self.endpoint.said(&mut thoughts, piece, timing)?;
                 if is_done {
-                    text += &thoughts.rest();
+                    text += &thoughts.rest(is_cut(&event));
                 }
                 if !text.is_empty() {
                     timing.mark_token();
@@ -134,8 +134,12 @@ fn thinking(model: &str, config: &Config) -> Option<Value> {
     (!effort.is_empty()).then(|| effort.into())
 }
 
+fn is_cut(event: &Value) -> bool {
+    event["done_reason"] == "length"
+}
+
 fn ended(event: &Value, timing: &StreamTiming) {
-    timing.truncated.set(event["done_reason"] == "length");
+    timing.truncated.set(is_cut(event));
     count(&timing.input_tokens, event, &["prompt_eval_count"]);
     count(&timing.cached_tokens, event, &["prompt_eval_cached_count"]);
     count(&timing.output_tokens, event, &["eval_count"]);
@@ -185,7 +189,7 @@ mod tests {
     use serde_json::json;
 
     use super::*;
-    use crate::testing::{counted, frame, lines, made, reply_to, sent, text_of};
+    use crate::testing::{counted, frame, lines, made, made_anew, reply_to, sent, text_of};
 
     fn text(text: &str) -> Value {
         json!({"message": {"role": "assistant", "content": text}, "done": false})
@@ -264,10 +268,19 @@ mod tests {
         for pieces in [
             [thinks, text("ok"), done()],
             [text("<think>hm"), text("</think>ok"), done()],
+            // Its instructions for the model end with the beginning.
+            [text("hm"), text("</think>ok"), done()],
         ] {
             let server = StubServer::start([lines(&pieces)]);
-            assert_eq!(text_of(&*at(&server), &[]).await, "ok");
+            assert_eq!(
+                text_of(&*made_anew("ollama:m", server.url("/v1"), &[]), &[]).await,
+                "ok"
+            );
         }
+        // It had no room left, and nobody knows whether it had come to its reply.
+        let cut = json!({"message": {"content": ""}, "done": true, "done_reason": "length"});
+        let server = StubServer::start([lines(&[text("hm"), cut])]);
+        assert_eq!(text_of(&*made_anew("ollama:m", server.url("/v1"), &[]), &[]).await, "");
     }
 
     #[tokio::test]

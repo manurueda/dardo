@@ -334,6 +334,11 @@ them under a title of their own. A server of yours at another address is named w
 taken as `openai-compatible`, and so is whoever is not in the list but speaks Chat Completions:
 `dardo use openai-compatible:MODEL --at ADDRESS`.
 
+Some servers leave what a model only thinks in its answer, and nothing of that may run. So the first
+answer of a model runs once it is whole, each time that Dardo starts, and from the second on each line
+runs as it is written. `dardo use` refuses a server of yours that gives only the end of such a thought,
+and says what to start it with.
+
 `dardo serve` opens the brain for a front end of your own, which talks to it as
 [protocol](../protocol/README.md) says. It takes API keys from its environment, or as `dardo key` saved
 them: a saved one goes only to the address that your settings had for it then.

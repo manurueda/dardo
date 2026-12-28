@@ -15,6 +15,7 @@ use serde::Serialize;
 use serde_json::Value;
 
 use crate::meant::Meant;
+use crate::thoughts::{Thoughts, WasAThought};
 
 /// So much of an error in the middle of a reply is shown.
 const MAX_ERROR: usize = 200;
@@ -130,6 +131,19 @@ impl Endpoint {
     /// whoever asked goes on from there, as after a connection that was lost.
     pub fn broke_off(&self, message: impl AsRef<str>) -> ModelError {
         ModelError::network(message).means(Trouble::BrokeOff { of: self.whose() })
+    }
+
+    /// Of its next reply.
+    pub fn thoughts(&self) -> Thoughts {
+        Thoughts::of(&self.address, &self.model)
+    }
+
+    /// What of this `piece` of a reply is for others. An error: so far all was a thought, and it
+    /// went out. The next one is held back until that is known.
+    pub fn said(&self, thoughts: &mut Thoughts, piece: &str, timing: &StreamTiming) -> Result<String, ModelError> {
+        let text = thoughts.without(piece);
+        timing.thought_aloud.set(text.is_err() || thoughts.ended_alone());
+        text.map_err(|WasAThought| self.broke_off(format!("{}: the reply was a thought so far", self.whose())))
     }
 
     /// Nothing more came, and nothing said that this was all.

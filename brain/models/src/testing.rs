@@ -16,6 +16,7 @@ use futures_util::TryStreamExt;
 use serde_json::Value;
 
 use crate::endpoint::Ending;
+use crate::thoughts::answered;
 
 pub fn env(vars: &[(&str, &str)]) -> Env {
     vars.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect()
@@ -31,8 +32,14 @@ pub fn settings(spec: &str, address: String, vars: &[(&str, &str)]) -> Config {
 }
 
 /// The model that `spec` names, at `address` instead of where it is, with these
-/// variables set.
+/// variables set. It has answered before, so its reply is handed on as it comes.
 pub fn made(spec: &str, address: String, vars: &[(&str, &str)]) -> Rc<dyn Model> {
+    answered(&address, split_spec(spec).1);
+    made_anew(spec, address, vars)
+}
+
+/// The same, and nobody knows yet how it answers.
+pub fn made_anew(spec: &str, address: String, vars: &[(&str, &str)]) -> Rc<dyn Model> {
     crate::make(spec, &settings(spec, address, vars), &Http::new()).unwrap()
 }
 
@@ -40,6 +47,7 @@ pub fn made(spec: &str, address: String, vars: &[(&str, &str)]) -> Rc<dyn Model>
 /// requests: they ask again where that may help.
 pub async fn comes_of(spec: &str, key: (&str, &str), event: Value) -> (Ending, usize) {
     let (server, timing) = (StubServer::start([events(&[event])]), StreamTiming::start());
+    answered(&server.url("/v1"), split_spec(spec).1);
     let config = settings(spec, server.url("/v1"), &[key]);
     let talk = crate::conversation(spec, &config, &Http::new(), Box::new(|_| "SYS".into()));
     let mut talk = talk.expect(spec);
