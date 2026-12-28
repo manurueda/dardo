@@ -479,6 +479,16 @@ async fn what_can_send_nothing_is_pressed() {
             "{text}: {lines:?}"
         );
     }
+    // A page is looked for by its address.
+    let world = chat(&writes("chat.example")).await;
+    begins(&world, ASKS, true).await.unwrap();
+    world.app.there.replace(None);
+    world
+        .app
+        .focused
+        .replace(Some(field("Adress- und Suchleiste", CHAT, "")));
+    pass(30).await;
+    assert_eq!(world.app.lines().len(), 2, "{:?}", world.app.lines());
 }
 
 /// The list of chats has no names in many an app. With nothing written a click there brings a chat and sends nothing,

@@ -99,8 +99,8 @@ pub use asked_for::{AskedFor, has_a_no, is_for_the_rest, names_what_not, refers_
 pub use asks_first::asks_first;
 pub use effect::{Effect, Effects};
 pub use fields::{
-    PASSWORD_ROLE, hides, is_for_anybody, is_password, is_place, is_search, keeps_return, reader, sends_with_return,
-    takes_text,
+    PASSWORD_ROLE, gets_to_nobody, hides, is_for_anybody, is_password, is_place, is_search, keeps_return, reader,
+    sends_with_return, takes_text,
 };
 pub use gate::{Ask, Asks, Confirm, Gate, Landing, Looked, May, Settings};
 pub use keyboard::Keyboard;

@@ -7,7 +7,7 @@ use dardo_lines::{Command, Deed, Element, Verb};
 use crate::brought_in::brings_nothing_in;
 use crate::dictated;
 use crate::effect::Effect;
-use crate::fields::{is_address_bar, is_mail, is_search, is_text_input, reader, takes_recipients, takes_text};
+use crate::fields::{gets_to_nobody, is_mail, is_text_input, reader, takes_recipients, takes_text};
 use crate::gate::uses_a_button;
 use crate::reading::seen;
 use crate::spoken::plain;
@@ -49,9 +49,9 @@ pub fn may_send_unseen(cmd: &Command, on: Option<&Element>) -> bool {
     presses && !on.is_some_and(is_known)
 }
 
-/// Somebody has begun to write, and a click could send that. What is looked for and where a page is do not count.
+/// Somebody has begun to write, and a click could send that.
 pub fn is_begun(listed: &[Element]) -> bool {
-    let counts = |field: &&Element| is_text_input(field) && !is_search(field) && !is_address_bar(field);
+    let counts = |field: &&Element| is_text_input(field) && !gets_to_nobody(field);
     let holds = |field: &Element| ![String::new(), bare(&field.placeholder)].contains(&bare(&field.value));
     listed.iter().filter(counts).any(holds)
 }

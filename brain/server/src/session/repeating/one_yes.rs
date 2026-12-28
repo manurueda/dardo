@@ -8,8 +8,8 @@ use std::slice;
 use std::time::Duration;
 
 use dardo_gate::{
-    Ask, AskedFor, Effect, Effects, Reply, is_begun, is_search, is_send, is_still, is_the_message, may_send_unseen,
-    reader, speaks_against,
+    Ask, AskedFor, Effect, Effects, Reply, gets_to_nobody, is_begun, is_send, is_still, is_the_message,
+    may_send_unseen, reader, speaks_against,
 };
 use dardo_kernel::Frame;
 use dardo_kernel::decider::{self, Observation, SHOWN, goes_to, is_so};
@@ -473,7 +473,7 @@ fn app_at_work(place: &Workplace) -> Option<String> {
 /// Whether words stand there after it that can go out.
 fn writes(cmd: &Command, on: Option<&Element>, one: &Repeat) -> bool {
     let pastes = || cmd.keys().len() > 1 && cmd.keys().contains(&"v");
-    cmd.typed().map_or_else(pastes, |text| !is_name(text, one)) && !on.is_some_and(is_search)
+    cmd.typed().map_or_else(pastes, |text| !is_name(text, one)) && !on.is_some_and(gets_to_nobody)
 }
 
 /// Whoever looks for somebody types their name, or how it begins. When the message is "Marta?", that is no name.
