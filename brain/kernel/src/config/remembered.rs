@@ -81,16 +81,14 @@ pub struct Book {
 }
 
 impl Book {
-    /// `None`: there is nothing. A secret is never told, and only by hand can one have come in. `without`: nor of these
-    /// cards.
-    fn told(&self, by_hand: bool, without: &BTreeSet<String>) -> Option<String> {
-        let sentences = self.sentences.iter().filter(|one| !(by_hand && is_never_kept(one)));
-        let sentences: String = sentences.map(|one| format!("\n- {one}")).collect();
+    /// `None`: there is nothing. `asleep`: not of these cards.
+    fn told(&self, asleep: &BTreeSet<String>) -> Option<String> {
+        let sentences: String = self.sentences.iter().map(|one| format!("\n- {one}")).collect();
         let mut room = MOST_OF_CARDS;
         let cards = self
             .cards
             .iter()
-            .filter(|card| !without.contains(&card.name) && !card.holds_a_secret())
+            .filter(|card| !asleep.contains(&card.name))
             .map(Card::told);
         let cards = cards.map_while(|card| {
             room = room.checked_sub(len(&card))?;
@@ -123,8 +121,8 @@ pub struct Remembered(Shared<Known>);
 #[derive(Default)]
 struct Known {
     book: Option<Book>,
-    /// It comes from a file in which somebody can write.
-    by_hand: bool,
+    /// All of it went at once, since somebody asked last.
+    is_cleared: bool,
     /// Names of cards that nobody needed for long. No model is told of one by itself.
     asleep: BTreeSet<String>,
     /// And of those that they needed since somebody asked last.
@@ -135,34 +133,41 @@ struct Known {
 
 impl Known {
     fn tell(&mut self) {
-        self.told = self
-            .book
-            .as_ref()
-            .and_then(|book| book.told(self.by_hand, &self.asleep));
+        self.told = self.book.as_ref().and_then(|book| book.told(&self.asleep));
     }
 }
 
 impl Remembered {
-    /// These sentences, as Dardo itself kept them, and no cards.
+    /// These sentences, and no cards.
     pub fn set(&self, all: Option<Vec<String>>) {
-        let book = all.map(|sentences| Book {
+        self.set_book(all.map(|sentences| Book {
             sentences,
             cards: vec![],
-        });
-        self.hold(book, false);
+        }));
     }
 
-    /// All that stands in their file.
+    /// The cards too. No secret may be in there: a model is told of all of it.
     pub fn set_book(&self, book: Option<Book>) {
-        self.hold(book, true);
-    }
-
-    fn hold(&self, book: Option<Book>, by_hand: bool) {
         let mut known = self.0.lock();
-        if (&known.book, known.by_hand) != (&book, by_hand) {
-            (known.book, known.by_hand) = (book, by_hand);
+        if known.book != book {
+            known.book = book;
             known.tell();
         }
+    }
+
+    /// All of it goes, and whoever keeps it for them deletes also what is not in here.
+    pub fn clear(&self) {
+        let mut known = self.0.lock();
+        if let Some(book) = &mut known.book {
+            *book = Book::default();
+            known.is_cleared = true;
+            known.tell();
+        }
+    }
+
+    /// Whether all of it went since this was asked last.
+    pub fn was_cleared(&self) -> bool {
+        std::mem::take(&mut self.0.lock().is_cleared)
     }
 
     /// The sentences.
@@ -218,7 +223,7 @@ impl Remembered {
     /// For a model that is told once, and hears the names before anybody else does.
     pub fn told_of_all(&self) -> Option<String> {
         let known = self.0.lock();
-        known.book.as_ref()?.told(known.by_hand, &BTreeSet::new())
+        known.book.as_ref()?.told(&BTreeSet::new())
     }
 
     /// For a model that does things for them. `None`: there is nothing.
@@ -404,9 +409,8 @@ mod tests {
         assert_eq!((own.told(), format!("{own:?}")), (None, "Some(0) remembered".into()));
     }
 
-    /// Somebody can write one into their file. It stays there, and no model reads it.
     #[test]
-    fn a_secret_is_never_told() {
+    fn a_secret_is_known_as_one() {
         let card = |opens: &str| Card {
             opens: Some(opens.into()),
             ..named("The house", "by the river")
@@ -420,19 +424,6 @@ mod tests {
             card("https://example.com/list?token=4f9d1c7a2b"),
         ] {
             assert!(secret.holds_a_secret(), "{}", secret.told());
-            let book = Book {
-                sentences: vec!["My password is hunter2".into(), "I walk".into()],
-                cards: vec![named("Nora", "my sister"), secret, named("Theo", "her son")],
-            };
-            let own = Remembered::default();
-            own.set_book(Some(book.clone()));
-            let told = own.told().unwrap();
-            assert!(
-                told.starts_with(&format!("{HOLDS}\n- I walk\n{NAMED}\n- Nora: ")),
-                "{told}"
-            );
-            assert!(told.ends_with("\n- Nora: my sister\n- Theo: her son"), "{told}");
-            assert!(own.book() == Some(book), "it is still there");
         }
         for open in [
             // Of a document that is written together: its address is no key.
@@ -445,7 +436,6 @@ mod tests {
         }
     }
 
-    /// Of what Dardo itself let in, nothing is left out that was told before.
     #[test]
     fn what_is_told_without_cards_is_what_it_was() {
         let all = ["I take the train", "My tax number is 12345678"].map(String::from);
@@ -457,8 +447,9 @@ mod tests {
         assert_eq!(own.told().as_deref(), Some(was));
         own.change(|all| all.swap(0, 1));
         assert!(own.told().unwrap().contains("12345678"));
-        // The same from a file.
-        own.set_book(own.book());
-        assert_eq!(own.told(), Some(format!("{HOLDS}\n- I take the train")));
+        assert!(!own.was_cleared());
+        own.clear();
+        assert_eq!((own.told(), own.list()), (None, Some(vec![])));
+        assert_eq!([own.was_cleared(), own.was_cleared()], [true, false]);
     }
 }

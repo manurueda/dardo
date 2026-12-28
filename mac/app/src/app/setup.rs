@@ -6,6 +6,7 @@ use dardo_data::{Notes, Record, today};
 use dardo_kernel::config::Book;
 use dardo_kernel::job::off_thread;
 use dardo_kernel::private::{self, reason};
+use dardo_kernel::redact::holds_a_secret;
 use dardo_knows::Knows;
 use futures_util::stream::once;
 
@@ -119,7 +120,18 @@ impl App {
         }
     }
 
-    /// Whoever keeps cards no longer has the sentences where they always were. The cards wait in their file.
+    /// They told Dardo to forget all of it, and not only what a brain knows.
+    pub(super) fn follow_a_clean_slate(&mut self) {
+        let is_cleared = self.mind.was_cleared();
+        if let Some(knows) = self.knows.as_mut().filter(|_| is_cleared) {
+            let gone = knows.clear();
+            self.saved(self.shown().notices.memory_not_saved, gone);
+            self.look_at_what_it_knows();
+        }
+    }
+
+    /// Whoever keeps cards no longer has the sentences where they always were. The cards wait in their file, and so does a
+    /// secret that they wrote there themselves: nobody could have told it to Dardo.
     pub(super) fn take_back_what_it_knows(&mut self) {
         let has_cards = self.thinker.as_ref().is_some_and(|thinker| thinker.config.cards);
         let path = knows_file(&self.ports.places);
@@ -128,7 +140,8 @@ impl App {
         }
         let mut knows = Knows::new(path);
         let mut done = knows.look();
-        let theirs = knows.book().sentences.clone();
+        let mut theirs = knows.book().sentences.clone();
+        theirs.retain(|one| !holds_a_secret(one));
         if !theirs.is_empty() {
             let mut all = self.memory.kept();
             all.extend(theirs.iter().filter(|one| !self.memory.kept().contains(one)).cloned());

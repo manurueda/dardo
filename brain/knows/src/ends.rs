@@ -20,15 +20,6 @@ pub(crate) fn has_ended(card: &Card, today: Date) -> bool {
     card.until.is_some_and(|last| last < today)
 }
 
-/// Without what has ended.
-pub fn held(book: &Book, today: Date) -> Book {
-    let cards = book.cards.iter().filter(|card| !has_ended(card, today));
-    Book {
-        sentences: book.sentences.clone(),
-        cards: cards.cloned().collect(),
-    }
-}
-
 /// What ended long ago goes.
 pub(crate) fn tidy(book: &mut Book, today: Date) {
     let is_long_over = |last: Date| today.days() - last.days() > STAYS;
@@ -51,20 +42,6 @@ mod tests {
 
     fn names(book: &Book) -> Vec<&str> {
         book.cards.iter().map(|card| card.name.as_str()).collect()
-    }
-
-    #[test]
-    fn a_card_holds_up_to_its_last_day() {
-        let book = Page::read("- I walk\n## Lisbon\nuntil: 2027-01-02\n## Marta\nMy partner").book;
-        for (today, holds) in [
-            ("2026-12-28", &["Lisbon", "Marta"][..]),
-            ("2027-01-02", &["Lisbon", "Marta"]),
-            ("2027-01-03", &["Marta"]),
-            ("2028-01-01", &["Marta"]),
-        ] {
-            let held = held(&book, day(today));
-            assert_eq!((names(&held), held.sentences.len()), (holds.to_vec(), 1), "{today}");
-        }
     }
 
     #[test]

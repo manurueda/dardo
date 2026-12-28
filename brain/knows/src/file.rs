@@ -92,6 +92,10 @@ impl Knows {
         self.page.book = joined(mem::take(&mut self.page.book), before, after, today);
         tidy(&mut self.page.book, today);
         self.changes(&was);
+        // There was no file, and there is nothing to write into one.
+        if self.seen == Seen::Read(None) && self.page.book == Book::default() {
+            return Ok(());
+        }
         if let Seen::Unread(why) = &self.seen {
             return Err(io::Error::other(why.clone()));
         }
@@ -112,6 +116,13 @@ impl Knows {
             let _ = private::replace(&path, needed.write().as_bytes());
         }
         needed.asleep(today)
+    }
+
+    /// They want all of it forgotten, and so also what no brain was given.
+    pub fn clear(&mut self) -> io::Result<()> {
+        *self = Knows::new(mem::take(&mut self.path));
+        Knows::delete(&self.path)?;
+        self.look()
     }
 
     /// All of it goes from this computer.
@@ -299,6 +310,19 @@ mod tests {
         Knows::delete(&folder.path()).unwrap();
         assert!(!days.exists() && !folder.path().exists());
         assert!(Knows::delete(&folder.path()).is_ok(), "there is nothing to delete");
+    }
+
+    #[test]
+    fn all_that_goes_leaves_no_file() {
+        let folder = Folder::new("# Mine\n- I walk\n## The door\nIts code is 4711");
+        let mut knows = folder.knows();
+        let before = book("- I walk");
+        knows.clear().unwrap();
+        assert_eq!(told(knows.book()), [""; 0]);
+        knows.learn(&before, &Book::default(), today(), ENGLISH).unwrap();
+        assert!(!folder.path().exists());
+        knows.learn(&Book::default(), &before, today(), ENGLISH).unwrap();
+        assert_eq!(folder.text(), "# What Dardo knows of you\n\n- I walk\n");
     }
 
     #[test]

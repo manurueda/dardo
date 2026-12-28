@@ -7,7 +7,7 @@ use crate::ends::has_ended;
 use crate::name::key;
 
 /// What a brain changed, done to what stands in the file now. `before` is what the brain was given, and `after` what it
-/// has. What nobody changed there stays as they wrote it.
+/// has. What nobody changed there stays as they wrote it, and so does a secret, whatever it is called.
 pub fn joined(mut there: Book, before: &Book, after: &Book, today: Date) -> Book {
     there
         .sentences
@@ -26,7 +26,10 @@ pub fn joined(mut there: Book, before: &Book, after: &Book, today: Date) -> Book
     };
     let place = |there: &Book, card: &Card| {
         let same = there.cards.iter().position(|one| one == card);
-        same.or_else(|| there.cards.iter().position(|one| key(&one.name) == key(&card.name)))
+        same.or_else(|| {
+            let is_that = |one: &Card| key(&one.name) == key(&card.name) && !one.holds_a_secret();
+            there.cards.iter().position(is_that)
+        })
     };
     for card in before.cards.iter().filter(|card| !after.cards.contains(card)) {
         match (place(&there, card), changed(card)) {
@@ -99,6 +102,20 @@ mod tests {
         assert_eq!(comes_to(before, before, after), comes_to(after, after, after));
         // The brain changed nothing: it is what they wrote.
         assert_eq!(comes_to(there, before, before), comes_to(there, there, there));
+    }
+
+    /// No brain knows that it is there.
+    #[test]
+    fn a_secret_stays_when_another_is_called_the_same() {
+        let there = "## The door\nIts code is 4711";
+        let after = "## The door\nIt is green";
+        let both = "# All\n\n## The door\nIts code is 4711\n\n## The door\nIt is green\n";
+        assert_eq!(comes_to(there, "", after), both);
+        assert_eq!(
+            comes_to(&both.replace("green", "red"), &after.replace("green", "red"), after),
+            both
+        );
+        assert_eq!(comes_to(both, after, ""), "# All\n\n## The door\nIts code is 4711\n");
     }
 
     /// Nobody told the brain of that one, so what it opened then says nothing of now.

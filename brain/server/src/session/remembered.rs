@@ -246,7 +246,8 @@ pub fn forget(own: &Remembered, words: &str, said: &Theirs) -> Result<String, St
 /// them. Both answers are for the model.
 pub async fn forget_all(place: &Workplace, turn: &Turn) -> Result<String, String> {
     let own = &place.config.remembered;
-    if own.book().ok_or(NO_MEMORY)? == Book::default() {
+    // With cards, there may be more in their file than a brain is given.
+    if own.book().ok_or(NO_MEMORY)? == Book::default() && !place.config.cards {
         return Ok(format!("ok, there was nothing. {IN_THE_HISTORY}"));
     }
     let question = place.texts().asks.forget_all.to_owned();
@@ -254,7 +255,7 @@ pub async fn forget_all(place: &Workplace, turn: &Turn) -> Result<String, String
     if !unless(turn.stopped(), reply).await.is_ok_and(|reply| reply.is_a_yes()) {
         return Err("they did not say yes to that, so all of it stays".into());
     }
-    own.change_book(|book| *book = Book::default());
+    own.clear();
     Ok(format!("ok. {IN_THE_HISTORY}"))
 }
 
@@ -765,7 +766,10 @@ mod tests {
         assert_eq!(keep(&config, "I walk", None, &said), Err(NO_MEMORY.into()));
         assert_eq!(forget(own, "walk", &said), Err(NO_MEMORY.into()));
         overhears(own, words);
-        assert_eq!((own.list(), told(own, &AskedFor::in_words("go home"))), (None, None));
+        assert_eq!(
+            (own.list(), told(&config, &AskedFor::in_words("go home"), None)),
+            (None, None)
+        );
     }
 
     #[test]
@@ -809,9 +813,10 @@ mod tests {
 
     #[test]
     fn another_program_is_told_nothing() {
-        let own = list(&["I walk"]);
-        assert!(told(&own, &AskedFor::in_words("take me home")).is_some_and(|told| told.ends_with("\n- I walk")));
-        assert_eq!(told(&own, &AskedFor::by_a_program("Claude Code")), None);
+        let config = keeps(&["I walk"]);
+        let told = |asked: AskedFor| told(&config, &asked, None);
+        assert!(told(AskedFor::in_words("take me home")).is_some_and(|told| told.ends_with("\n- I walk")));
+        assert_eq!(told(AskedFor::by_a_program("Claude Code")), None);
     }
 
     #[test]

@@ -118,6 +118,11 @@ impl Mind {
         self.choose_the_rest(settings);
     }
 
+    /// They told it to forget all of it, since this was asked last.
+    pub fn was_cleared(&self) -> bool {
+        self.remembered.was_cleared()
+    }
+
     /// The cards that they needed since this was asked last, by their names.
     pub fn needed(&self) -> BTreeSet<String> {
         self.remembered.needed()

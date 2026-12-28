@@ -353,8 +353,8 @@ want something (`look_in_their_file`):
 - When what a card opens is no longer there, the model hears which card that is, looks for it
   and asks them. The card stays as it is until they say so.
 - What cannot be read is never written over.
-- No model is told of a secret that they wrote there themselves, nor of the cards that
-  come after 4,000 letters of them. Both stay in the file.
+- A brain is given neither what has ended nor a secret that they wrote there themselves
+  (`given.rs`), so no model hears of it. "Forget all" takes both all the same.
 - A page that fools the model could have it write in that file. So a line that names a
   file or a folder of Dardo waits for their yes, like a click in one of its windows
   (`names_a_file` in `brain/lines`).

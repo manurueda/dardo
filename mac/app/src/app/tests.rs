@@ -1066,8 +1066,8 @@ async fn what_they_told_it_before_moves_into_a_file_that_they_can_read() {
         "the tasks stay where they are"
     );
     // They want no cards any more, and nothing of it is lost.
-    let marta = "\n## Marta\nMy partner\n";
-    fs::write(knows_file(&world.places()), world.known() + marta).unwrap();
+    let marta = "\n- My password is hunter2\n\n## Marta\nMy partner\n";
+    fs::write(knows_file(&world.places()), world.known() + &marta[1..]).unwrap();
     world.set("");
     world.start();
     world.until(|view| view.doing.is_some()).await;
@@ -1146,6 +1146,27 @@ async fn a_card_that_nobody_needed_for_long_is_told_once_they_name_it() {
     assert!(kept[0] > "2020-01-01" && kept[1] == "2020-01-01", "{kept:?}");
     world.wish(Wish::Forget).await;
     assert!(!file.exists() && !days.exists());
+}
+
+/// What they wrote there themselves and nobody may hear is known to no brain, and goes with the rest.
+#[tokio::test(flavor = "local")]
+async fn no_brain_gets_a_secret_and_forget_all_takes_it() {
+    let mut world = World::with_cards();
+    let theirs = "- I walk\n\n## The door\nIts code is 4711\n";
+    fs::create_dir_all(world.places().folder).unwrap();
+    fs::write(knows_file(&world.places()), theirs).unwrap();
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    settle().await;
+    assert_eq!(world.knows(), ["I walk"]);
+    let own = world.brains.started().last().unwrap().remembered.clone();
+    own.change(|all| all[0] = "I run".into());
+    world.say("say", json!({"text": "Noted."})).await;
+    assert!(world.known().ends_with("- I run\n\n## The door\nIts code is 4711\n"));
+    own.clear();
+    world.say("say", json!({"text": "Gone."})).await;
+    assert!(!knows_file(&world.places()).exists());
+    assert!(!world.view().knows_them);
 }
 
 #[tokio::test(flavor = "local")]

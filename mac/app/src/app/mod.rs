@@ -39,7 +39,7 @@ use std::sync::Arc;
 
 use dardo_data::{AppCheck, Lack, Recordings, today};
 use dardo_eyes::Hold;
-use dardo_knows::{Knows, held};
+use dardo_knows::{Knows, given};
 use dardo_language::{Failed, Texts};
 use dardo_lines::itself::KNOWS;
 use dardo_protocol::NackScope;
@@ -444,6 +444,7 @@ impl App {
         if self.open.is_none() {
             self.look_in_their_file();
         }
+        self.follow_a_clean_slate();
         if let Some(Learned {
             words,
             shortcuts,
@@ -459,7 +460,7 @@ impl App {
         match &mut self.knows {
             Some(knows) if self.view.settings.memory => {
                 let asleep = knows.asleep(self.mind.needed(), today());
-                let known = held(knows.book(), today());
+                let known = given(knows.book(), today());
                 self.mind.choose_with_cards(&self.view.settings, known, asleep);
             }
             _ => {
