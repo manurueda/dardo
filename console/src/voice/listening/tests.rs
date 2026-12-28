@@ -335,6 +335,33 @@ fn whoever_wants_it_hears_them_on_a_call_all_the_same() {
     assert!(world.room.is_open());
 }
 
+/// They ask for it, and what became of the microphone while the keys were down changes nothing.
+#[test]
+fn a_short_press_on_a_call_never_mutes_it() {
+    let lost = |world: &World| world.room.loses_it(Lost::NoMicrophone);
+    let rests = |world: &World| {
+        let soon = world.now + Duration::from_secs(1);
+        world.voice.wishes.send(Wish::Rest(soon)).unwrap();
+    };
+    for ends in [lost, rests] {
+        let mut world = world(true).hears();
+        world.room.is_used_by(&["Zoom"]);
+        world.wait(10).wait(500);
+        world.room.is_through();
+        world.wait(10).news();
+        let [down, up] = shortcut(9.0, 0.1);
+        world.does(&[down]);
+        assert!(world.room.is_open());
+        ends(&world);
+        world.wait(10);
+        world.room.is_through();
+        world.does(&[up]);
+        world.wait(1000);
+        assert!(!world.news().contains(&MUTED));
+        assert!(world.room.is_open(), "on the call, too");
+    }
+}
+
 #[test]
 fn of_a_call_they_read_once_somebody_could_hear_them() {
     let mut world = with(true, Some(481_000_000));

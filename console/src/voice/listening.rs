@@ -189,6 +189,8 @@ struct Press {
     /// The desktop has them for Dardo alone. Control twice is in other programs, too: it
     /// finds the mouse with the PowerToys, and runs anything in the editors of JetBrains.
     is_ours: bool,
+    /// Nobody heard them before: it was muted, or closed for a call.
+    opens: bool,
 }
 
 /// The speech model.
@@ -312,14 +314,14 @@ impl Listening {
         self.tell(News::User(Ok(event)));
         let is_ours = matches!(event.kind, UserEventKind::Talk { .. });
         match twice {
-            Some(Twice::Down) => self.press(Press { at: event.t, is_ours }),
+            Some(Twice::Down) => self.press(event.t, is_ours),
             Some(Twice::Up) => self.let_go(event.t, true),
             Some(Twice::Lost) => self.let_go(event.t, false),
             None => {}
         }
     }
 
-    fn press(&mut self, keys: Press) {
+    fn press(&mut self, at: f64, is_ours: bool) {
         if !self.can_hear() {
             return;
         }
@@ -327,8 +329,11 @@ impl Listening {
         if is_on && (self.knows_why || self.pauses.is_some() || self.rests.is_some()) {
             return self.wants_to_be_heard();
         }
-        self.pressed = Some(keys);
-        // They are heard already, unless it is muted, or closed for a call.
+        self.pressed = Some(Press {
+            at,
+            is_ours,
+            opens: !is_on,
+        });
         self.holds = !is_on;
         self.tries_again();
     }
@@ -369,7 +374,7 @@ impl Listening {
         match self.converses {
             _ if !is_all => {}
             // It was closed for a call, so whoever asks for it there wants to talk to both.
-            true if keys.is_ours && held && self.is_on => self.others.let_be(),
+            true if keys.is_ours && keys.opens && self.is_on => self.others.let_be(),
             // What they may have pressed for another program opens no microphone.
             true => self.switch(keys.is_ours && !self.is_on),
             false => self.tell(News::Tells(Tells::HoldThem)),
