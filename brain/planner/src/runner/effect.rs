@@ -18,7 +18,9 @@ impl Runner {
             Verb::Say(words) => self.story.say(words),
             Verb::Draw(drawing) if drawing.shape == Shape::Answer => self.story.say(&drawing.words),
             Verb::Done(words) => {
-                let summary = if words.is_empty() { "done" } else { words };
+                // A small model copies that word from how the command is explained to it.
+                let is_none = words.is_empty() || words.eq_ignore_ascii_case("summary");
+                let summary = if is_none { "done" } else { words };
                 self.turned.borrow_mut().done = Some(summary.into());
             }
             Verb::Note(words) => tasks.note(tasks.active().map(|task| task.id), words),

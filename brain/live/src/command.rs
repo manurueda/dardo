@@ -96,7 +96,7 @@ pub struct Outcome {
     pub told: String,
     /// The user was asked about it, and said something else than yes or no.
     pub held_back: bool,
-    /// It could not run as things were, and may be written again.
+    /// It could not run as things were, or was no command at all, and may be written again.
     pub is_undone: bool,
     /// Whether what it does on the screen got through, or what was in the way. `None`:
     /// it changes nothing there, or it was not to be: the user or the gate said so.
@@ -659,10 +659,14 @@ impl<'a> Doer<'a> {
                     ..Outcome::new(&line_on(told, ended.on.as_deref()), ended.ran(), ended.how)
                 }
             }
-            Err(why) => Outcome {
-                came: Some(Err(Obstacle::of(&why))),
-                ..Outcome::new(line, false, why)
-            },
+            Err(why) => {
+                let by = Obstacle::of(&why);
+                Outcome {
+                    is_undone: by == Obstacle::NoCommand,
+                    came: Some(Err(by)),
+                    ..Outcome::new(line, false, why)
+                }
+            }
         };
         // The lines behind it pay nothing.
         if !was_paying && self.tools.is_paying() {

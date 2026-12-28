@@ -57,6 +57,8 @@ const ONLY_A_START: &str = "[Dardo note] The user was still talking: what you we
 pub const LATE: &str = "[Dardo note] You did not answer to what you were told last, and nothing has run for it. This \
                         is all of it.";
 
+/// Before what nobody said, and the model has to know.
+pub const NOTE: &str = "[Dardo note]";
 /// Before the words of the user.
 pub const SAID: &str = "[the user said]";
 
@@ -275,7 +277,7 @@ impl History {
 
     /// What nobody said, and the model has to know.
     pub fn note(&mut self, what: impl Display) {
-        self.tell(format!("[Dardo note] {what}"));
+        self.tell(format!("{NOTE} {what}"));
     }
 
     /// `tongue`: what they are told things in.

@@ -472,6 +472,21 @@ async fn goes_another_way_when_nothing_gets_through_or_says_what_was_in_the_way(
     assert_eq!(heard, [6], "it counts anew after one that worked");
 }
 
+/// A small one copies the brackets in which the command was explained to it, again and again.
+#[tokio::test(start_paused = true)]
+async fn when_nobody_can_read_what_it_writes_they_are_to_pick_another_model() {
+    let (world, line) = (World::new(), "click 488 588 [left] [x1]");
+    let refused = || Err(format!("bad line {line:?}: unknown click option \"[left]\""));
+    world.desk.ends.borrow_mut().extend((0..9).map(|_| refused()));
+    let model = ScriptedModel::new([line; 9]);
+    let mut mind = mind(&world, &model);
+    mind.most_steps = usize::MAX;
+    mind.history.tell("click on Send");
+    let ended = mind.answer("", None, true, &SetOnce::new_with(Some(()))).await;
+    let told = ended.problem(ENGLISH).unwrap().what;
+    assert_eq!(told, "Try again, or pick another model.");
+}
+
 /// Two messages in each reply, and only the first goes out: six people have theirs then.
 #[tokio::test(start_paused = true)]
 async fn goes_on_as_long_as_something_gets_through() {

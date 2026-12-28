@@ -4,6 +4,7 @@ use dardo_lines::{Cutter, all_said};
 
 use crate::command::Command;
 use crate::failure::Failure;
+use crate::history::NOTE;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Line {
@@ -47,17 +48,17 @@ fn is_command(line: &str) -> bool {
 
 /// `None` for a line without anything in it, such as the fence of a code
 /// block, and for the end of a thought: ": the field is open already". That is
-/// for nobody.
+/// for nobody. Nor is what a small model copies from what Dardo tells it.
 fn read(line: &str) -> Option<Line> {
     let line = line.trim();
     let bare = line.trim_matches(['`', '*', ' ']);
-    if bare.is_empty() || bare.starts_with(':') {
+    if bare.is_empty() || bare.starts_with(':') || bare.starts_with(NOTE) {
         return None;
     }
     if let Some(words) = after(bare, "DONE") {
-        return Some(Line::Done(
-            words.trim_start_matches([' ', ':', '.', ',', '-']).to_owned(),
-        ));
+        let words = words.trim_start_matches([' ', ':', '.', ',', '-']);
+        let words = if words.starts_with(NOTE) { "" } else { words };
+        return Some(Line::Done(words.to_owned()));
     }
     if let Some(failure) = after_failed(line).and_then(|texts| Failure::read(&all_said(texts))) {
         return Some(Line::Failed(failure));
@@ -167,6 +168,11 @@ mod tests {
             ),
             ("failed to open it", vec![said("failed to open it")]),
             ("Failed.", vec![said("Failed.")]),
+            // They are Dardo's own words for it, and it copied them.
+            (
+                "[Dardo note] The user asked for that.\npress enter\n**[Dardo note] It is sent.**\nDONE [Dardo note] Done.",
+                vec![act("press enter"), Line::Done("".into())],
+            ),
             // Nobody hears the text of a mail.
             (
                 "type \"Dear Ann,\n\nBest, Tom\"\nDONE",

@@ -5,7 +5,7 @@
 use dardo_language::gave_up;
 use dardo_protocol::NotDone;
 
-use crate::refusal::NO_FIELD;
+use crate::refusal::{BAD_LINE, NO_FIELD};
 
 /// After so many replies in a row the model hears of it, and so many are the last. Of
 /// 1,392 jobs that went well eight had three of them, and none had six.
@@ -33,6 +33,8 @@ pub enum Obstacle {
     StaysThere,
     /// The model waits for something, and it is not there after a long time.
     NeverComes,
+    /// Nobody can read what the model writes: it is none of the commands. A small one copies their brackets, too.
+    NoCommand,
     Other,
 }
 
@@ -75,6 +77,7 @@ impl Obstacle {
             Some(NotDone::NoEcho | NotDone::NotSeen) => Obstacle::TakesNoText,
             Some(NotDone::StillThere) => Obstacle::StaysThere,
             None if why == NO_FIELD => Obstacle::TakesNoText,
+            None if why.starts_with(BAD_LINE) => Obstacle::NoCommand,
             _ => Obstacle::Other,
         }
     }
@@ -88,6 +91,7 @@ impl Obstacle {
             Obstacle::TakesNoText => says.takes_no_text,
             Obstacle::StaysThere => says.stays_there,
             Obstacle::NeverComes => says.never_comes,
+            Obstacle::NoCommand => says.pick_another_model,
             Obstacle::Other => says.nothing_works,
         }
     }
@@ -172,6 +176,10 @@ mod tests {
             ("no_such_text: nothing says it", Obstacle::IsMissing),
             ("not_seen: look first", Obstacle::TakesNoText),
             (NO_FIELD, Obstacle::TakesNoText),
+            (
+                "bad line \"click 1 1 [left]\": unknown click option",
+                Obstacle::NoCommand,
+            ),
             ("still_there: look first", Obstacle::StaysThere),
             ("refused: background mode", Obstacle::Other),
             ("window_went_away: it closed", Obstacle::Other),

@@ -48,7 +48,7 @@ impl Turned {
             Some(by) if self.acted => Some(Came::InPart(by)),
             Some(by) => Some(Came::Not(by)),
             // It wrote no command, or none that this mode takes.
-            None if !self.ran && !was_cut => Some(Came::Not(Obstacle::Other)),
+            None if !self.ran && !was_cut => Some(Came::Not(Obstacle::NoCommand)),
             None => self.acted.then_some(Came::Through),
         }
     }

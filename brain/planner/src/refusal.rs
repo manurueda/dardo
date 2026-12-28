@@ -125,6 +125,9 @@ pub fn unplaced_press(cmd: &Command) -> Refusal {
     }
 }
 
+/// How the answer begins to a line that looks like a command and is none.
+pub const BAD_LINE: &str = "bad line";
+
 /// Why [`no_field`] refuses.
 pub const NO_FIELD: &str = "refused: no field has the keys: click the field first (for a game without fields: press a)";
 

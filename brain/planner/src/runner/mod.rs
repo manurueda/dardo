@@ -34,6 +34,7 @@ use crate::hands::Hands;
 use crate::hold::FrameHold;
 use crate::journal::Journal;
 use crate::reaction::Reaction;
+use crate::refusal::BAD_LINE;
 use crate::repeats::RepeatGuard;
 use crate::settings::Settings;
 use crate::story::{Ended, Story};
@@ -315,7 +316,7 @@ impl Runner {
         };
         match grammar.read(line) {
             Some(Ok(cmd)) => Ok(cmd),
-            Some(Err(rejected)) => Err(format!("bad line {line:?}: {}", rejected.reason)),
+            Some(Err(rejected)) => Err(format!("{BAD_LINE} {line:?}: {}", rejected.reason)),
             None => Err(format!("not a command: {line:?}")),
         }
     }

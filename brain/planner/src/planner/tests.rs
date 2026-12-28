@@ -3,6 +3,7 @@ use std::time::Duration;
 use dardo_kernel::decider::{NOT_SHOWN, NOTHING_TO_SEE, SHOWN};
 use dardo_kernel::testing::{Reply as Script, ScriptedDecider, ScriptedModel};
 use dardo_kernel::{FrameRing, ModelError, SessionClock};
+use dardo_language::ENGLISH;
 use dardo_lines::Command;
 use dardo_picture::Area;
 use dardo_protocol::Mode;
@@ -77,6 +78,13 @@ async fn a_task_in_one_turn() {
         prompt.starts_with("Task: open Notes\n") && prompt.contains("remember this"),
         "{prompt}"
     );
+}
+
+/// As it stands in `done "summary"`, which it was told.
+#[tokio::test(start_paused = true)]
+async fn a_word_that_was_only_copied_is_no_summary() {
+    let copied = format!("{CLICK}done \"Summary\"\n");
+    assert_eq!(run(World::new(settings()), [&*copied]).await.outcome, done("done"));
 }
 
 #[tokio::test(start_paused = true)]
@@ -573,15 +581,21 @@ async fn a_model_that_does_not_get_through_goes_another_way_or_ends() {
     // An app that is not there: the hint alone leads nowhere.
     let missing = clicked(&[Some("open_not_found"); 9]).await;
     assert_eq!(missing.outcome, Outcome::Blocked(Obstacle::IsMissing));
-    // One that only talks to itself writes no command at all.
-    let world = World::new(Settings {
-        max_turns: u32::MAX,
-        ..settings()
-    });
-    let talks = run(world, ["I am sorry, I cannot do that.\n"; 9]).await;
+    // One that only talks to itself writes no command at all, and what a small one copies is none.
+    for writes in ["I am sorry, I cannot do that.\n", "click 488 588 [left] [x1]\n"] {
+        let world = World::new(Settings {
+            max_turns: u32::MAX,
+            ..settings()
+        });
+        let run = run(world, [writes; 9]).await;
+        assert_eq!(
+            (&run.outcome, run.model.turns()),
+            (&Outcome::Blocked(Obstacle::NoCommand), 6)
+        );
+    }
     assert_eq!(
-        (&talks.outcome, talks.model.turns()),
-        (&Outcome::Blocked(Obstacle::Other), 6)
+        Obstacle::NoCommand.told(&ENGLISH.gave_up),
+        "Try again, or pick another model."
     );
 }
 
