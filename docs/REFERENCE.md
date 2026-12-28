@@ -130,8 +130,15 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   stop it. What it finds comes down at the top right, with a button for the app, and stays there until
   you close it. An app that you name is looked at where it is, also behind your windows, and Dardo never
   brings it to the front: when it is closed, or on another desktop, you hear that it is not to be seen.
-  What it does for you waits while you type or talk. It asks you each time before it sends, deletes,
-  pays, signs in or gives somebody access, and when you are away the question goes after half an hour:
+  What it does for you waits while you type or talk. When a message goes out by it, as in “every 10
+  minutes see whether Marta has answered and, if not, ask her how it is going”, it asks you once, when
+  it begins: who gets it, in which app, how often, until when, and the message. After your yes it goes
+  out by itself, to that person, in that app and in those words, and when they are others each time, as
+  in “send Ana today's sales every hour”, the question says so. Anybody else, another app, other words,
+  a file, a link or a sum of money that was not there: then it asks you again. Your yes is for that one
+  alone, and ends with it. Without it nothing goes out: Dardo only looks and tells you. “Now every five”
+  needs no new yes. It asks you each time before it deletes, pays, signs in or gives somebody access, and
+  before each message if you said “ask me first”. When you are away the question goes after half an hour:
   then you read what waited for your yes. “Stop” ends the one that you have just heard of, or all of
   them when it was none, and says which. What it does or says by itself is only what you asked for
   yourself, never what stands on a page, and whatever it looks for, you see it begin. It cannot begin at
@@ -263,7 +270,7 @@ gone by then, Dardo pays nothing and says so. When it costs something else, it a
 Under **Before it acts** they say what it does without asking you:
 
 - **Send messages** is on. Turn it off, and it asks each time before it sends something, also when you
-  told it to.
+  told it to. What goes out again and again asks once, when it begins, with this on or off.
 - **Pay** is off. Turn it on, and what you asked it to pay or buy needs no yes. You always have three
   seconds to say “cancel”, or more if you chose more. Money you never spoke of still waits for “yes, pay”,
   and so does a second payment when Dardo can't tell whether the first one went through.

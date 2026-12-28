@@ -691,15 +691,19 @@ impl Client {
         kept.is_none_or(|kept| !kept.is_empty())
     }
 
-    /// Whether `open` would bring an app by that name, of an app that can
-    /// `ax.app`.
+    /// Whether `open` would bring an app by that name, of an app that can `ax.app`.
     pub async fn has_app(&self, name: &str) -> bool {
+        self.app(name).await.is_some()
+    }
+
+    /// The one that it would bring: what it is called, and which program it is, if the app says that.
+    pub async fn app(&self, name: &str) -> Option<Element> {
         let query = AxQuery {
             opens: Some(name.into()),
             ..AxQuery::default()
         };
         let found = self.list(query, TELLS_WITHIN).await;
-        found.is_some_and(|found| !found.is_empty())
+        found?.into_iter().next()
     }
 
     /// The windows of the app of that name and nothing else, also those behind others,

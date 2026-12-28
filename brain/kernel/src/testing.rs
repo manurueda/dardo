@@ -3,13 +3,14 @@
 mod lookup;
 
 use std::cell::{Cell, RefCell};
-use std::collections::VecDeque;
+use std::collections::{BTreeMap, VecDeque};
 use std::rc::Rc;
 use std::time::Duration;
 
 use dardo_protocol::brain::Tokens;
 use futures_util::future::LocalBoxFuture;
 use futures_util::stream::{self, LocalBoxStream, StreamExt};
+use serde_json::{Map, Value};
 use tokio::time::Instant;
 
 use crate::decider::{Answer, DecideError, Decider, Judgment, Kind, Observation, Question};
@@ -172,13 +173,20 @@ impl Conversation for Rc<ScriptedModel> {
 
 /// A decider that answers every question of a kind with the same value.
 pub struct ScriptedDecider {
+    /// Also how likely it calls what it chooses.
     pub probability: Cell<f64>,
     pub score: Cell<f64>,
     pub choice: RefCell<Option<String>>,
+    /// The same for a question of this name alone.
+    pub choices: RefCell<BTreeMap<String, String>>,
     pub error: RefCell<Option<DecideError>>,
     pub delay: Cell<Duration>,
     /// The names of the questions of each call.
     pub asked: RefCell<Vec<Vec<String>>>,
+    /// What each call was told beside the pictures.
+    pub told: RefCell<Vec<Map<String, Value>>>,
+    /// The last picture of each call.
+    pub pictures: RefCell<Vec<Option<Rc<Frame>>>>,
     /// As in [`ScriptedModel`].
     pub plan: RefCell<Option<LimitsNow>>,
 }
@@ -189,9 +197,12 @@ impl Default for ScriptedDecider {
             probability: Cell::new(1.0),
             score: Cell::new(0.0),
             choice: RefCell::new(None),
+            choices: RefCell::default(),
             error: RefCell::new(None),
             delay: Cell::new(Duration::ZERO),
             asked: RefCell::new(vec![]),
+            told: RefCell::default(),
+            pictures: RefCell::default(),
             plan: RefCell::new(None),
         }
     }
@@ -205,12 +216,14 @@ impl Decider for ScriptedDecider {
     fn decide<'a>(
         &'a self,
         questions: &'a [Question],
-        _about: Observation<'a>,
+        about: Observation<'a>,
     ) -> LocalBoxFuture<'a, Result<Vec<Answer>, DecideError>> {
         Box::pin(async move {
             self.asked
                 .borrow_mut()
                 .push(questions.iter().map(|q| q.name.to_string()).collect());
+            self.told.borrow_mut().push(about.state.cloned().unwrap_or_default());
+            self.pictures.borrow_mut().push(about.images.last().cloned());
             if !self.delay.get().is_zero() {
                 tokio::time::sleep(self.delay.get()).await;
             }
@@ -221,25 +234,27 @@ impl Decider for ScriptedDecider {
             if let Some(error) = error {
                 return Err(error);
             }
-            let judgment = |kind: &Kind| match kind {
+            let own = |name: &str| self.choices.borrow().get(name).cloned();
+            let judgment = |name: &str, kind: &Kind| match kind {
                 Kind::Predicate => Judgment::Probability(self.probability.get()),
                 Kind::Score { .. } => Judgment::Score(self.score.get()),
-                Kind::Choice(options) => Judgment::Choice {
-                    choice: self
-                        .choice
-                        .borrow()
-                        .clone()
+                Kind::Choice(options) => {
+                    let choice = own(name)
+                        .or_else(|| self.choice.borrow().clone())
                         .or_else(|| options.first().cloned())
-                        .unwrap_or_default(),
-                    probabilities: Default::default(),
-                    confidence: None,
-                },
+                        .unwrap_or_default();
+                    Judgment::Choice {
+                        probabilities: [(choice.clone(), self.probability.get())].into(),
+                        choice,
+                        confidence: None,
+                    }
+                }
             };
             Ok(questions
                 .iter()
                 .map(|q| Answer {
                     name: q.name.to_string(),
-                    judgment: judgment(&q.kind),
+                    judgment: judgment(&q.name, &q.kind),
                     latency_ms: 0.0,
                     backend: "fake".into(),
                 })

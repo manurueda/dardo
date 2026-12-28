@@ -31,7 +31,7 @@ use crate::failure::Failure;
 use crate::history::History;
 use crate::kept::Kept;
 use crate::plan::still_on_it;
-use crate::reply::{BROKEN_OFF, Halt, Limits, Reply, asks, read, run};
+use crate::reply::{BROKEN_OFF, Halt, Limits, Reply, asks_beside, read, run};
 use crate::sight::Sight;
 use crate::thinking::Thinking;
 use crate::tools::Tools;
@@ -576,7 +576,7 @@ impl Mind {
             return Answer::Given(String::new());
         }
         let words = Some(reply.says()).filter(|words| !words.is_empty()).unwrap_or(unseen);
-        let is_question = asks(&words);
+        let is_question = self.asks(&words);
         // It goes on with what they say to that.
         let count = count.filter(|_| !is_question || self.tools.left().is_empty());
         let words = count.into_iter().chain(Some(words).filter(|words| !words.is_empty()));
@@ -634,6 +634,11 @@ impl Mind {
         self.gives_time.set(false);
     }
 
+    /// It waits for an answer to these words of its own.
+    fn asks(&self, words: &str) -> bool {
+        asks_beside(words, &self.tools.goes_on().unwrap_or_default())
+    }
+
     /// Why the user must not hear yet that something is done or was sent. Only
     /// words wait for that: the commands of the reply have run.
     async fn not_yet(&self, asked: &str, acted: Option<Act>) -> Option<&'static str> {
@@ -667,7 +672,7 @@ impl Mind {
     fn app_asks(&self, asked: &str) -> Option<String> {
         let reply = self.reply.borrow();
         let words = reply.says();
-        let ends = reply.finishes() && !reply.silent && !asks(&words);
+        let ends = reply.finishes() && !reply.silent && !self.asks(&words);
         let about = format!("{asked} {words}");
         self.tools.app_asks().filter(|_| ends && !is_meant(&about))
     }
@@ -695,7 +700,7 @@ impl Mind {
     fn ends_it(&self) -> bool {
         let reply = self.reply.borrow();
         let ends = reply.finishes() && reply.speaks() && reply.failed.is_none();
-        let waits = reply.done.is_none() && asks(&reply.says());
+        let waits = reply.done.is_none() && self.asks(&reply.says());
         ends && !waits
     }
 

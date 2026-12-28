@@ -1148,8 +1148,8 @@ impl Tools {
     }
 
     /// Something is done again and again from now on, or no longer.
-    pub fn repeat(&self, line: Repeating) -> Result<String, String> {
-        self.desk.repeat(line)
+    pub async fn repeat(&self, line: Repeating) -> Result<String, String> {
+        self.desk.repeat(line).await
     }
 
     /// What is done again and again, for the model.
@@ -1298,7 +1298,7 @@ impl Turn<'_> {
         Ok(match reply {
             Reply::No => Became::Left,
             Reply::Yes | Reply::YesToAll(_) => became.get(),
-            Reply::Else(_) | Reply::Nothing | Reply::Gone => Became::Open,
+            Reply::Else(_) | Reply::Nothing | Reply::Gone | Reply::Unasked(_) => Became::Open,
         })
     }
 }

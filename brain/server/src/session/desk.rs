@@ -422,10 +422,13 @@ impl Desk for LiveDesk {
         Ok(to_do::told(&self.place.config.to_do.list()))
     }
 
-    fn repeat(&self, line: Repeating) -> Result<String, String> {
-        self.is_for_them()?;
-        let said = self.asked.in_their_words().unwrap_or_default();
-        repeating::wants(&self.place, line, &said)
+    fn repeat(&self, line: Repeating) -> LocalBoxFuture<'_, Result<String, String>> {
+        Box::pin(async move {
+            self.is_for_them()?;
+            let said = self.asked.in_their_words().unwrap_or_default();
+            let asks_first = self.asked.cause().asked.asks_first();
+            repeating::wants(&self.place, || self.turn(), line, &said, asks_first).await
+        })
     }
 
     fn goes_on(&self) -> Option<String> {

@@ -442,8 +442,13 @@ impl AskedFor {
         self.pressed.as_deref()
     }
 
+    /// They want a message to go out, or something else to be sent.
+    pub fn sends(&self) -> bool {
+        self.wants_any(Effect::Sends)
+    }
+
     /// The request is for something that costs, whoever wrote it. That is no yes to it.
-    pub(crate) fn may_cost(&self) -> bool {
+    pub fn may_cost(&self) -> bool {
         self.wants_any(Effect::Pays)
     }
 

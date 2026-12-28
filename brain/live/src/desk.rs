@@ -219,7 +219,9 @@ pub trait Desk {
     fn tasks(&self) -> Result<String, String>;
 
     /// Something goes on by itself from now on, or changes, or stops. The answer is for the model, and so is the error.
-    fn repeat(&self, line: Repeating) -> Result<String, String>;
+    ///
+    /// Before a message goes out by it again and again, the user is asked, once.
+    fn repeat(&self, line: Repeating) -> LocalBoxFuture<'_, Result<String, String>>;
 
     /// What goes on by itself, as the model is told it. `None`: nothing.
     fn goes_on(&self) -> Option<String>;

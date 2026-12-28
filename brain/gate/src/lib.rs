@@ -66,6 +66,7 @@ mod keyboard;
 pub mod keys;
 mod linear;
 mod misread;
+mod one_yes;
 mod own;
 mod payment;
 mod person;
@@ -102,6 +103,7 @@ pub use fields::{
 };
 pub use gate::{Ask, Asks, Confirm, Gate, Landing, May, Settings};
 pub use keyboard::Keyboard;
+pub use one_yes::{is_send, is_the_message, speaks_against};
 pub use person::asks_for_a_person;
 pub use question::to_pay;
 pub use reply::{Matter, Question, Reply, is_an_answer, is_yes_or_no};
