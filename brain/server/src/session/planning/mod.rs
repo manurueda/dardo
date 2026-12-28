@@ -377,7 +377,7 @@ impl Planning {
         let mut ending = ending.unwrap_or_else(|_| self.gave_up(task, "task", broke.into()));
         let stop = at_work.turn.stop();
         // Whatever did not work in the end, somebody had stopped it by then.
-        if ending == Ending::Failed && stop.is_some() {
+        if matches!(ending, Ending::Failed | Ending::Unsure) && stop.is_some() {
             ending = Ending::Stopped;
         }
         if ending == Ending::Stopped && stop == Some(Stop::MadeRoom) {

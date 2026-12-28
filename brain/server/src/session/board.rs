@@ -19,6 +19,8 @@ pub enum Ending {
     Stopped,
     /// It could not be done, or not without a yes that did not come.
     Failed,
+    /// The model did it, and nobody could look whether it is so.
+    Unsure,
     /// Stopped for what the user asked for next. It may go on after that.
     MadeRoom,
 }
@@ -104,7 +106,7 @@ impl Board {
 
     pub fn describe(&self, id: u64) -> Option<TaskUpdated> {
         let task = self.tasks.get(id)?;
-        let undone = [Ending::Stopped, Ending::Failed, Ending::MadeRoom];
+        let undone = [Ending::Stopped, Ending::Failed, Ending::Unsure, Ending::MadeRoom];
         let stopped = self.ending(id).is_some_and(|how| undone.contains(&how));
         Some(TaskUpdated {
             task_id: id.into(),
@@ -242,6 +244,7 @@ mod tests {
             (Ending::Asked, "done"),
             (Ending::Stopped, "stopped"),
             (Ending::Failed, "stopped"),
+            (Ending::Unsure, "stopped"),
             (Ending::MadeRoom, "stopped"),
         ] {
             board.resume(model);

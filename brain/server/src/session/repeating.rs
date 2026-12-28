@@ -847,6 +847,8 @@ impl Turns<'_> {
             Some(Ending::Stopped | Ending::MadeRoom) => Turned::Stopped,
             // A no of theirs is for this time, whatever the model makes of it.
             _ if place.client.noes() != noes => Turned::Stopped,
+            // Not once more what may be done. Of a message that they agreed to it is known that it did not go out.
+            Some(Ending::Unsure) if one.message().is_none() => Turned::Done,
             _ => Turned::Nothing,
         }
     }

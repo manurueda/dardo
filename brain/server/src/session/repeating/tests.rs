@@ -603,6 +603,51 @@ async fn a_job_that_fails_each_time_ends_as_well() {
     assert_eq!(told(&world), json!([]));
 }
 
+/// They want this twice, in an app that they do not see. `unseen`: why no picture shows it afterwards.
+async fn saves_twice(world: &World, unseen: Option<&str>, judge: &str) {
+    world.services.record.keep(true);
+    answers(world, judge);
+    let works_in = json!({"app": "Chat", "unseen": unseen});
+    let state = json!({"held": [], "frontmost_app": "Notes", "pointer": {"x": 0, "y": 0}, "works_in": works_in});
+    world.say("client.state", state).await;
+    wish(world, "every 600 do \"Save the page and close it\" times 2").unwrap();
+    pass(4 * 3600).await;
+}
+
+/// Its last window closes with it, or a judge finds nothing to go by. They read that it was not checked, and it was done.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_nobody_could_look_at_is_done_no_more_often_than_they_wanted() {
+    for (mode, unseen, judge) in [
+        ("background", Some("gone"), SHOWN),
+        ("background", Some("no_window"), SHOWN),
+        ("background", None, NOTHING_TO_SEE),
+        ("drive", None, NOTHING_TO_SEE),
+    ] {
+        let terms = json!({"mode": mode, "capabilities": ["repeats"]});
+        let (world, _) = World::planning(terms, ["press tab\ndone \"It is saved.\""; 30]);
+        saves_twice(&world, unseen, judge).await;
+        let saved = world.app.lines().iter().filter(|line| *line == "press tab").count();
+        assert_eq!(saved, 2, "{mode} {unseen:?}");
+        let not_checked = "I could not confirm that it is done.";
+        assert_eq!(world.app.values("error", "message"), [not_checked; 2]);
+        assert_eq!((found(&world), told(&world)), (vec![], json!([])));
+    }
+}
+
+/// The line did not get through, and the model says all the same that it is done.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_plainly_failed_is_tried_again_though_nobody_could_look() {
+    const SAVES: &str = "press tab\n";
+    const DONE: &str = "done \"It is saved.\"\n";
+    let terms = json!({"mode": "background", "capabilities": ["repeats"]});
+    let replies = [SAVES, DONE, DONE, SAVES, DONE, SAVES, DONE, SAVES, DONE];
+    let (world, _) = World::planning(terms, replies);
+    // The app does not get the first two lines.
+    world.app.fails.borrow_mut().extend(["no_echo"; 2]);
+    saves_twice(&world, Some("gone"), SHOWN).await;
+    assert_eq!(world.orders().len(), 3, "the first was nothing");
+}
+
 /// A no is for this time.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn however_often_they_say_no_it_goes_on() {
