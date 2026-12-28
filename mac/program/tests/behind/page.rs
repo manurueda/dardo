@@ -34,6 +34,34 @@ pub const TRIPS: [&str; 5] = [
     "Five tickets to Oslo",
 ];
 
+/// What goes into its chat, as a line types it and as the page tells of it.
+pub const MESSAGES: [[&str; 2]; 2] = [
+    [
+        "Hello Ada\\nThe boat leaves at noon",
+        "Hello Ada then The boat leaves at noon",
+    ],
+    ["See you there\\nBring the map", "See you there then Bring the map"],
+];
+
+/// A chat has an editor of its own, which writes what it hears. Return sends, and with shift it begins a new line. The
+/// first letter leaves the caret where it was, as in some that do not know that they have the keys.
+const EDITOR: &str = r"
+    const box = by('say');
+    box.onbeforeinput = event => {
+        event.preventDefault();
+        const caret = getSelection(), text = box.textContent, kind = event.inputType;
+        const [from, to] = [caret.anchorOffset, caret.focusOffset].sort((one, other) => one - other);
+        if (kind == 'insertParagraph') {
+            box.textContent = '';
+            return says('sent ' + text.replace('\n', ' then '));
+        }
+        const put = kind == 'insertLineBreak' ? '\n' : event.data ?? '';
+        const rest = text.slice(kind == 'deleteContentForward' ? to + 1 : to);
+        box.textContent = text.slice(0, from) + put + rest;
+        caret.collapse(box.firstChild ?? box, text ? from + put.length : 0);
+        notes(box.textContent);
+    };";
+
 pub struct Page {
     pub title: &'static str,
     chrome: Closing,
@@ -129,12 +157,15 @@ fn page(title: &str) -> String {
     format!(
         "<!doctype html><html lang=en><title>{title}</title><style>body{{margin:0;font:20px sans-serif}}\
          #lamp{{height:160px}}input,button{{margin:40px;padding:8px;font-size:24px}}\
-         input{{border:18px solid {field}}}button{{border:18px solid {button}}}</style><div id=lamp></div>\
-         <input id=what aria-label=What><button id=order>Order</button><script>\
+         #say{{margin:0 120px;min-height:60px;outline:none;white-space:pre-wrap}}\
+         input,#say{{border:18px solid {field}}}button{{border:18px solid {button}}}</style><div id=lamp></div>\
+         <input id=what aria-label=What><button id=order>Order</button>\
+         <div id=say contenteditable=true role=textbox aria-multiline=true aria-label=Say></div><script>\
          let n = 0; const lamps = ['{lamps}'], by = id => document.getElementById(id);\
          const says = what => {{ n += 1; by('lamp').style.background = lamps[n % 3];\
          fetch('/said/' + encodeURIComponent(what)); }};\
-         by('what').oninput = () => fetch('/note/' + encodeURIComponent(by('what').value));\
-         by('order').onclick = () => says('ordered ' + by('what').value); says('open');</script></html>"
+         const notes = what => fetch('/note/' + encodeURIComponent(what));\
+         by('what').oninput = () => notes(by('what').value);\
+         by('order').onclick = () => says('ordered ' + by('what').value);{EDITOR} says('open');</script></html>"
     )
 }

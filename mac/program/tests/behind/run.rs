@@ -235,6 +235,22 @@ fn things(pages: &[Page], panel: &Rc<Cell<bool>>) -> Vec<Thing> {
             closes: false,
         }));
     }
+    let names = [
+        "writes to a chat in a Chrome that always paints",
+        "writes to a chat in a Chrome as people have it",
+    ];
+    for [typed, sent] in page::MESSAGES {
+        things.extend(pages.iter().enumerate().map(|(n, page)| Thing {
+            name: names[n],
+            words: "Tell Ada about the boat on that page, and send it",
+            opens: format!("tab \"{}\"\n", page.title),
+            acts: vec![writes(typed, "press return\n", true)],
+            wants: format!("sent {sent}"),
+            at: At::Page(n),
+            asks_for_the_front: false,
+            closes: false,
+        }));
+    }
     let closes = chat(
         "closes its last window",
         "I am through with the chats of today",
