@@ -1628,6 +1628,21 @@ today = "{number}, today"
 yesterday = "{number}, yesterday"
 dated = "{number}, {date}"
 
+[news."0.5.8"]
+date = 2026-12-28
+# Claude Code renews the login of its user by itself. Dardo stopped it in the middle of that, and they had to sign in anew.
+better.signs_nobody_out = "Dardo no longer signs you out of Claude Code"
+# Of a cough or a knock at the table, while a question waits for their answer.
+better.noise_is_no_yes = "A noise is no longer taken for your “yes”"
+# Of the card with the question, which stays on the screen.
+better.says_not_heard = "If it didn’t hear your answer, the question says so"
+# Of what Dardo sends again and again, as in “every day at ten write to Ana”. After ten messages it asks whether to go on.
+better.one_yes = "A message that repeats asks for one “yes”, not one each time"
+# It was in the menu. In quotes is the name of the switch, `works_behind`, and "General" is the page of the settings, `general` in [window].
+better.works_behind = "“Work behind my windows” is in Settings, under General"
+# Of the report of a fault, which they can read before they send it.
+better.report_leaves_out = "A report leaves out what Dardo remembers of you"
+
 [news."0.5.6"]
 date = 2026-12-27
 # A text for a document spoke of “paying customers” and of what nobody wants to pay, and Dardo asked for a “yes, pay”.
