@@ -1,4 +1,4 @@
-//! What a brain gets of the file. What is not in here no model hears of, whatever it is asked.
+//! What a brain gets of the file. What is left out here no model hears of, whatever it is asked.
 
 use dardo_kernel::config::{Book, Card};
 use dardo_kernel::redact::is_never_kept;
@@ -6,7 +6,8 @@ use dardo_language::Date;
 
 use crate::ends::has_ended;
 
-/// Without what has ended, and without any secret: only they themselves can have written one there, and there it stays.
+/// Without what has ended, and without what reads like a secret: only they themselves can have written one there. Not
+/// every one reads like that, so nobody may promise them that it stays there.
 pub fn given(book: &Book, today: Date) -> Book {
     let sentences = book.sentences.iter().filter(|one| !is_never_kept(one));
     let is_given = |card: &&Card| !has_ended(card, today) && !card.holds_a_secret();

@@ -1,19 +1,24 @@
 //! What they call by a name goes on a card: who somebody is, what a job of theirs opens. A model writes it for them, only
 //! when they asked for that, and only in their words.
 
+use std::iter;
+
 use dardo_data::today;
 use dardo_kernel::Config;
-use dardo_kernel::config::Book;
-use dardo_knows::{Change, New};
+use dardo_kernel::config::{Book, Card};
+use dardo_knows::{Change, New, fits};
 use dardo_lines::called::plain;
 use dardo_lines::links::is_link;
 
-use super::own_words::not_theirs;
+use super::own_words::{self, not_theirs, share_a_word, speak_of_the_same};
 use super::ways::wants_it_kept;
 use super::{NEVER_KEPT, NO_MEMORY, NOT_THEIRS, is_to_go, offered};
 use crate::session::asked::Theirs;
 
 const NOT_ASKED: &str = "the user did not ask to remember that: ask them whether to";
+
+const NOT_MEANT: &str = "it stays as it was. If that is to change, ask them whether to remember it, with that name and \
+                         all of it in the question";
 
 /// `parts`: what else they call it, what it opens, until when, how it is. What is not named stays as it was. Both answers
 /// are for the model.
@@ -27,13 +32,10 @@ pub fn know(config: &Config, name: &str, parts: &[String], said: &Theirs) -> Res
         }
         let strange = strange(&words, &change, &config.apps.list(), said);
         if !strange.is_empty() {
-            let site = change
-                .after
-                .opens
-                .as_deref()
-                .filter(|what| said.opened.iter().any(|one| one == what));
-            let is_enough = |site| format!(". Of that page it is enough to name {site}");
-            let is_enough = site.and_then(site_of).map(is_enough).unwrap_or_default();
+            let opens = change.after.opens.as_deref();
+            let seen = opens.filter(|what| said.opened.iter().any(|one| one == what));
+            let is_enough = |name| format!(". Of what it opens it is enough to name {name}");
+            let is_enough = seen.and_then(goes_by).map(is_enough).unwrap_or_default();
             return Err(format!("the user did not say {strange:?}. {NOT_THEIRS}{is_enough}"));
         }
         let is_asked = wants_it_kept(&said.now) || !offered(said).is_empty();
@@ -41,9 +43,28 @@ pub fn know(config: &Config, name: &str, parts: &[String], said: &Theirs) -> Res
         if !is_asked && !is_no_longer_so() {
             return Err(NOT_ASKED.into());
         }
+        let is_another = |card: &&Card| !is_meant(card, book, &change.after, said);
+        if let Some(Card { name, .. }) = change.before.as_ref().filter(is_another) {
+            return Err(format!("the user did not speak of {name:?} now, and {NOT_MEANT}"));
+        }
         Ok(change.done_to(book))
     };
     config.remembered.change_book(change).ok_or(NO_MEMORY)?
+}
+
+/// Whether they speak of this card. "Remember that she is on leave" is about one that they named before, and then only
+/// words of theirs go on it. Nobody can read in them whether a day or an app is right.
+fn is_meant(card: &Card, book: &Book, after: &Card, said: &Theirs) -> bool {
+    let only_words = (&card.opens, card.until) == (&after.opens, after.until);
+    let spoken = match wants_it_kept(&said.now) && !only_words {
+        true => &said.now,
+        false => &said.all,
+    };
+    let spoken = format!("{spoken}\n{}", offered(said).join("\n"));
+    let mut names = iter::once(&card.name).chain(&card.also);
+    fits(book, &spoken).contains(&card)
+        || names.any(|name| share_a_word(name, &spoken))
+        || speak_of_the_same(&card.text, &spoken)
 }
 
 /// What of it is not theirs: they did not say it, nor what they said yes to, and it was not on that card before.
@@ -53,9 +74,13 @@ fn strange(words: &str, change: &Change, apps: &[String], said: &Theirs) -> Vec<
     let theirs = format!("{}\n{told}\n{}", said.all, offered(said).join("\n"));
     let mut strange = not_theirs(words, &theirs, apps);
     // No page can bring an app, and what was opened for them is what they see. But a page can have the model open another
-    // one of its own, so they have to hear whose that is.
+    // one of its own, or a file that it has just brought here, so they have to have named it, or to hear what it is.
     let is_an_app = |what: &str| apps.iter().any(|app| plain(app) == plain(what));
-    let is_known = |what: &str| !is_link(what) || site_of(what).is_some_and(|site| names(&theirs, site));
+    let is_known = |what: &str| match goes_by(what) {
+        Some(site) if is_link(what) => names(&theirs, site),
+        Some(name) => speak_of_the_same(&own_words::words(name).join(" "), &theirs),
+        None => false,
+    };
     let is_open = |what: &str| said.opened.iter().any(|one| one == what) && is_known(what);
     let opens = change.after.opens.as_deref();
     if let Some(what) = opens.filter(|what| !is_an_app(what) && !is_open(what)) {
@@ -64,7 +89,14 @@ fn strange(words: &str, change: &Change, apps: &[String], said: &Theirs) -> Vec<
     strange.into_iter().map(str::to_owned).collect()
 }
 
-/// `studio.example` of a page there.
+/// `studio.example` for a page there, and `lince-web` for the folder with that path.
+fn goes_by(what: &str) -> Option<&str> {
+    match is_link(what) {
+        true => site_of(what),
+        false => what.trim_end_matches('/').rsplit('/').next(),
+    }
+}
+
 fn site_of(link: &str) -> Option<&str> {
     let (scheme, rest) = link.split_once("://")?;
     let host = rest.split(['/', '?', '#']).next()?;

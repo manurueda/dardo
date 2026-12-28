@@ -251,8 +251,9 @@ any other, and so does a number that stands in the text of a page.
 
 “Report this” opens a page of GitHub that everybody can read once you send it. It says what was
 tried and what came of it, the app, its version and that of your macOS. What you asked for and what
-was typed is not in it, and names in quotes and addresses are left out. Dardo says in its own words
-what went wrong, and a name can stand there: read it before you send it.
+was typed is not in it. Names in quotes, addresses, what you told Dardo to remember and what is on
+your list are left out. Dardo says in its own words what went wrong, and some of that can stand there:
+read it before you send it.
 
 ## What waits for your yes
 

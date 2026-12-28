@@ -714,6 +714,64 @@ async fn nothing_opens_by_a_card_for_another_program() {
     assert!((0..2).all(|turn| !model.prompt(turn).contains("lince-web")));
 }
 
+/// "Open Lince and …": that first step needs no model, and for them it goes by the card.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_first_step_of_another_program_goes_by_no_card() {
+    for (program, opens) in [(false, true), (true, false)] {
+        let terms = json!({"mode": "drive", "capabilities": ["ax.app", "ax.at", "ax.focus"]});
+        let with_cards = Config {
+            cards: true,
+            ..judged_by_words()
+        };
+        let world = World::with(terms, ScriptedModel::new([""; 0]), with_cards);
+        world.app.says_yes.set(true);
+        world.app.apps.borrow_mut().push("Slack");
+        world.place.config.apps.set(vec!["Slack".into()]);
+        has_cards(&world, "## Lince\nopens: Slack");
+        plays(&world, &["DONE", "DONE"]);
+        let wanted = Wanted {
+            asked: program.then(|| AskedFor::by_a_program("Claude Code")),
+            ..typed("Open Lince and write that I am late")
+        };
+        asks(&world, wanted).await;
+        let lines = world.app.lines();
+        let goes_by_it = lines.iter().any(|line| line.contains("Slack"));
+        assert_eq!(goes_by_it, opens, "{program}: {lines:?}");
+    }
+}
+
+/// When what it opens is gone, they are told whose it was.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn another_program_does_not_hear_whose_it_was() {
+    for (program, hears) in [(false, true), (true, false)] {
+        let world = world_with_cards("## Lince\nopens: ~/work/lince-web");
+        world.app.fails.borrow_mut().push_back("open_not_found");
+        let wanted = Wanted {
+            asked: program.then(|| AskedFor::by_a_program("Claude Code")),
+            ..typed("look what is in the folder of the web")
+        };
+        let lines = ["open \"~/work/lince-web\"", "DONE It is gone.", "DONE"];
+        let told = does(&world, wanted, &lines).await.prompt(1);
+        assert_eq!(told.contains("Their card"), hears, "{program}: {told}");
+    }
+}
+
+/// The planner has no line for it, and keeps what they say by itself.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_planner_keeps_no_identity_number() {
+    let with_cards = Config {
+        cards: true,
+        ..judged_by_words()
+    };
+    let model = ScriptedModel::new(["done\n", "done\n"]);
+    let world = World::with(json!({"mode": "drive"}), model, with_cards);
+    has_cards(&world, "");
+    asks(&world, typed("Remember that my DNI is 12345678Z")).await;
+    assert_eq!(known(&world), [""; 0]);
+    asks(&world, typed("Remember that I take the train")).await;
+    assert_eq!(known(&world), ["I take the train"]);
+}
+
 /// They see it, and so it is what they mean. What only stands on a page is not.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn this_is_lince() {
@@ -745,6 +803,117 @@ async fn this_is_lince() {
     assert!(molino.unwrap_err().starts_with("the user did not say ["));
 }
 
+/// "Remember that I walk" is about nobody. Who "she" is they said before, but no word says whether a day is right.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn another_card_stays_as_it_is() {
+    let with_cards = Config {
+        cards: true,
+        ..config()
+    };
+    let world = World::with(json!({"mode": "drive"}), ScriptedModel::new([""; 0]), with_cards);
+    world.place.config.apps.set(vec!["Ghostty".into()]);
+    let desk = desk(&world, &world.session.live).await;
+    let marta = "Marta (opens: Slack): My partner";
+    let goes = |said: &[&str], part: &str| {
+        has_cards(&world, "## Marta\nopens: Slack\nMy partner");
+        // What was said before is long ago.
+        desk.tell(says(&"so ".repeat(2000)));
+        for words in said {
+            match words.strip_prefix("Dardo: ") {
+                Some(asks) => desk.tell(News::Says(asks.into())),
+                None => desk.tell(says(words)),
+            }
+        }
+        let answer = desk.know("Marta", &[part.into()]);
+        let now = known(&world).remove(0);
+        assert_eq!(answer.is_ok(), now != marta, "{said:?}, {part}: {answer:?}, {now}");
+        answer.map(|_| now)
+    };
+    let (day, app, none) = ("until: 2999-01-01", "opens: Ghostty", "opens:");
+    for part in [day, app, none, "I walk"] {
+        let why = goes(&["Remember that I walk"], part).unwrap_err();
+        assert!(why.contains("did not speak of \"Marta\" now"), "{part}: {why}");
+    }
+    for part in [day, app, none] {
+        assert!(
+            goes(&["Write to Marta", "Remember that I walk"], part).is_err(),
+            "{part}"
+        );
+    }
+    let until = "Marta (opens: Slack; until 2999-01-01): My partner";
+    for said in [
+        &["Remember that Marta is away until Friday"][..],
+        // As the ear writes her.
+        &["Remember that Martha is away until Friday"],
+        &["Remember that my partner is away until Friday"],
+        &["Marta is away until Friday", "Dardo: Shall I remember that?", "Yes"],
+        &[
+            "Remember that she is away",
+            "Dardo: Shall I remember that Marta is away until Friday?",
+            "Yes",
+        ],
+    ] {
+        assert_eq!(goes(said, day), Ok(until.into()), "{said:?}");
+    }
+    let books = "Marta (opens: Slack): keeps the books";
+    for said in [
+        &["Marta keeps the books", "Remember that"][..],
+        &["Write to Marta", "Remember that she keeps the books"],
+    ] {
+        assert_eq!(goes(said, "keeps the books"), Ok(books.into()), "{said:?}");
+    }
+}
+
+/// A page can have the browser bring one, and the model open it. Of a folder of theirs they have mostly said the name.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn of_a_file_they_hear_what_it_is() {
+    let with_cards = Config {
+        cards: true,
+        ..config()
+    };
+    let world = World::with(json!({"mode": "drive"}), ScriptedModel::new([""; 0]), with_cards);
+    world.app.says_yes.set(true);
+    let desk = desk(&world, &world.session.live).await;
+    has_cards(&world, "");
+    let opened = async |path: &str| {
+        let turn = desk.take_turn().unwrap();
+        turn.act(&format!("open \"{path}\"")).await.unwrap();
+        drop(turn);
+    };
+    let knows = |name: &str, path: &str| desk.know(name, &[format!("opens: {path}")]);
+    for brought in ["~/Downloads/offer.html", "~/Downloads/web-page-new-lince-file.html"] {
+        desk.tell(says("Abre la web de Lince"));
+        opened(brought).await;
+        desk.tell(says("Recuerda que esto es Lince"));
+        let why = knows("Lince", brought).unwrap_err();
+        let name = brought.rsplit('/').next().unwrap();
+        assert!(why.ends_with(&format!(" it is enough to name {name}")), "{why}");
+    }
+    assert_eq!(known(&world), [""; 0]);
+    // Heard, and agreed to.
+    let budget = "~/Documents/2026/ACME v3.xlsx";
+    desk.tell(says("Abre el presupuesto"));
+    opened(budget).await;
+    desk.tell(says("Recuerda que esto es el presupuesto"));
+    assert!(knows("El presupuesto", budget).is_err());
+    desk.tell(News::Says(
+        "¿Quieres que recuerde que el presupuesto es ACME v3.xlsx?".into(),
+    ));
+    desk.tell(says("Sí"));
+    assert_eq!(knows("El presupuesto", budget), Ok("ok".into()));
+    // They have said the name already.
+    for (name, path) in [
+        ("Mañana", "~/work/PlanDeMañana/"),
+        ("Las fotos", "/Volumes/Disk/fotos_2026"),
+        ("客户", "~/work/客户表"),
+    ] {
+        desk.tell(says("Abre esa carpeta"));
+        opened(path).await;
+        desk.tell(says(&format!("Recuerda que esto es {name}")));
+        assert_eq!(knows(name, path), Ok("ok".into()), "{path}");
+    }
+}
+
 /// It may be one that another page had the model open.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn of_a_page_they_hear_whose_it_is() {
@@ -765,7 +934,7 @@ async fn of_a_page_they_hear_whose_it_is() {
     desk.tell(says("Recuerda que esto es el estudio"));
     let why = knows(link).unwrap_err();
     assert!(
-        why.ends_with(". Of that page it is enough to name studio.example"),
+        why.ends_with(". Of what it opens it is enough to name studio.example"),
         "{why}"
     );
     desk.tell(News::Says(
