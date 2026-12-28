@@ -207,7 +207,8 @@ impl Request {
         runtime::start()?;
         load(self.model, &self.store.folder(self.model)).map_err(|e| {
             SpeechError::Local(format!(
-                "The speech model {spec} does not open ({e}). Download it again."
+                "The speech model {spec} does not open ({e}). Download it again; in a terminal, run: dardo \
+                 speech-model remove {spec}, and start Dardo again."
             ))
         })
     }
@@ -523,7 +524,8 @@ mod tests {
         );
         assert_eq!(
             t.ask(&BROKEN, "").await.unwrap_err(),
-            "The speech model broken:1 does not open (half a file). Download it again."
+            "The speech model broken:1 does not open (half a file). Download it again; in a terminal, run: dardo \
+             speech-model remove broken:1, and start Dardo again."
         );
         assert_eq!(
             t.ask(&A, "panic").await.unwrap_err(),
