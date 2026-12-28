@@ -53,7 +53,9 @@ pub fn as_they_said<'s>(what: &str, said: &'s str) -> Option<&'s str> {
     let is_somebody_else = !said_else.is_empty()
         && !written_else.is_empty()
         && said_else.iter().chain(&written_else).any(|word| word.is_a_name());
-    if !is_enough || knows_more || is_somebody_else {
+    // "Save my order number, please" says none: a model has read one, and only they can tell that it is theirs.
+    let is_read = written_else.len() < others.len() && !said_else.iter().any(|word| word.counts());
+    if !is_enough || knows_more || is_somebody_else || is_read {
         return None;
     }
     let own = from_to(said, stretch.first()?.written, stretch.last()?.written);
@@ -119,9 +121,9 @@ mod tests {
                 "I was born on the 3rd of March, 1990",
             ),
             (
-                "Remember that my Thursday flight leaves at half past 7.",
-                "My flight on Thursday, December 31, 2026 leaves at half past 7",
-                "my Thursday flight leaves at half past 7",
+                "Remember that I'm in Lisbon until the second of January.",
+                "I'm in Lisbon until January 2, 2027",
+                "I'm in Lisbon until the second of January",
             ),
             (
                 "Abre Notas y acuérdate de que estoy en Lisboa hasta el 2 de enero.",
@@ -137,11 +139,6 @@ mod tests {
                 "i prefer isle seats keep that in mind for next time",
                 "I prefer aisle seats",
                 "i prefer isle seats",
-            ),
-            (
-                "Merk dir, dass meine Schuhgröße zweiundvierzig ist.",
-                "Meine Schuhgröße ist 42",
-                "meine Schuhgröße zweiundvierzig ist",
             ),
             // "So" for "that is why", and who she is they have said.
             (
@@ -174,6 +171,22 @@ mod tests {
                 "Mi número de teléfono es 600111222",
             ),
             ("recuerda mi número de teléfono", "Mi número de teléfono es 600111222"),
+            (
+                "Recuerda mi número de pedido, por favor.",
+                "Mi número de pedido es 4482",
+            ),
+            ("Recuerda a qué hora sale mi vuelo.", "Mi vuelo sale a las 7:30"),
+            ("Remember the number on this page.", "The number is 4482"),
+            // Or a calendar has the day.
+            (
+                "Remember that my Thursday flight leaves at half past 7.",
+                "My flight on Thursday, December 31, 2026 leaves at half past 7",
+            ),
+            // Nobody here knows numbers in these words.
+            (
+                "Merk dir, dass meine Schuhgröße zweiundvierzig ist.",
+                "Meine Schuhgröße ist 42",
+            ),
             // Something else is on it, too, or somebody else.
             ("recuerda que uso Zed y léeme esta página", "El banco de Ada es otro"),
             ("recuerda que mi jefa es Ana", "Mi jefa es Eva"),

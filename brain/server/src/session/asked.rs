@@ -23,7 +23,7 @@ use tokio::time::Instant;
 pub use self::open::{Open, Payments, Pressing};
 use super::agreed::Agreed;
 use super::paying::Paying;
-use super::remembered::{says_to_keep_it, wants_it_kept};
+use super::remembered::{offers_to_keep, says_to_keep_it, wants_it_kept};
 use super::repeating::OneYes;
 
 /// Of what the user said, in characters. They see the end of it.
@@ -826,8 +826,9 @@ impl Asked {
     pub fn in_their_words(&self) -> Option<Theirs> {
         let Some(cause) = &self.once else {
             let said = self.said.borrow();
-            let agrees = |words: &str| approves(words) || says_to_keep_it(words);
-            let yes = said.last().filter(|said| agrees(&said.words));
+            // "Keep it" is no yes to "Shall I forget it?".
+            let keeps_it = |said: &Said| says_to_keep_it(&said.words) && offers_to_keep(&said.to);
+            let yes = said.last().filter(|said| approves(&said.words) || keeps_it(said));
             return Some(Theirs {
                 all: lines(&said),
                 now: lines(request(&said)),
@@ -1675,6 +1676,23 @@ pub(crate) mod tests {
             ..Cause::default()
         };
         assert_eq!(Asked::once(job).in_their_words(), None);
+    }
+
+    #[test]
+    fn to_keep_it_is_a_yes_to_that_question_alone() {
+        for (asks, says, is_yes) in [
+            ("Shall I remember that?", "Keep it.", true),
+            ("Shall I forget that your boss is Ana?", "Keep it.", false),
+            ("¿Olvido que tu jefa es Ana?", "No la olvides.", false),
+            ("¿Olvido que tu jefa es Ana?", "Sí.", true),
+        ] {
+            let asked = Asked::default();
+            asked.hear("what do you know of me", true, false);
+            asked.told(asks);
+            asked.hear(says, true, false);
+            let yes_to = asked.in_their_words().unwrap().yes_to;
+            assert_eq!(yes_to, if is_yes { asks } else { "" }, "{asks} {says}");
+        }
     }
 
     #[test]

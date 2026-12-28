@@ -46,6 +46,21 @@ const OPEN: &str = "he she they him her them his it this these those here there 
                     هو هي هم هذا هذه ذلك تلك هنا هناك اليوم غدا أمس \
                     nó họ này đó kia đây đấy nay";
 
+/// Numbers in words, English and Spanish. Without marks.
+const NUMBERS: &str = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen \
+                       sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety \
+                       hundred thousand million half quarter noon midnight first second third fourth fifth sixth \
+                       seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth \
+                       seventeenth eighteenth nineteenth twentieth thirtieth \
+                       cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince \
+                       dieciseis diecisiete dieciocho diecinueve veinte veintiun veintiuno veintiuna veintidos \
+                       veintitres veinticuatro veinticinco veintiseis veintisiete veintiocho veintinueve treinta \
+                       cuarenta cincuenta sesenta setenta ochenta noventa cien ciento doscientos doscientas \
+                       trescientos trescientas cuatrocientos cuatrocientas quinientos quinientas seiscientos \
+                       seiscientas setecientos setecientas ochocientos ochocientas novecientos novecientas mil \
+                       millon millones media medio cuarto mediodia medianoche primero primera segundo segunda \
+                       tercero tercera";
+
 /// Each says only what kind of thing the rest is, and a model writes that for them: "su fecha de nacimiento es el 3 de
 /// marzo", of whoever said "nací el 3 de marzo". Without marks. What it is has to be theirs all the same.
 const KINDS: [&str; 34] = [
@@ -148,6 +163,14 @@ impl Word<'_> {
     /// In digits. A time is one, and the day of a month.
     pub fn is_a_number(&self) -> bool {
         self.written.starts_with(char::is_numeric)
+    }
+
+    /// Also in words, where [`NUMBERS`] has them.
+    pub fn counts(&self) -> bool {
+        self.is_a_number()
+            || NUMBERS
+                .split_whitespace()
+                .any(|one| self.keys.iter().any(|key| key == one))
     }
 
     /// "She", "there", "tomorrow": it says something only now.

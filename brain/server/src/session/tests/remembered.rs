@@ -138,6 +138,27 @@ async fn what_they_said_is_kept_and_holds_for_the_next_request() {
     assert_eq!(kept(&world), ["My terminal is iTerm"]);
 }
 
+/// Where those are kept, and not the model's, it has to read them first. What else it wrote goes on.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_hear_is_kept_are_the_words_that_are() {
+    let line = "remember \"Mi número de zapato es el 42\"";
+    let own = "mi número de zapato es el cuarenta y dos";
+    let [its, theirs] = ["42", "cuarenta y dos"].map(|size| format!("Guardado: tu número de zapato es el {size}."));
+    let first = format!("{line}\npress tab\nDONE {its}");
+    let second = format!("DONE {theirs}");
+    // Of a line that it writes again it has read them.
+    for (second, told) in [(&second, &theirs), (&first, &its)] {
+        let world = world(&[]);
+        let model = does(&world, typed(&format!("recuerda que {own}")), &[&first, second]).await;
+        assert_eq!(kept(&world), [own]);
+        let read = model.prompt(1);
+        let came = format!("\n{line} (ok, in their own words: {own:?})\npress tab (ok)\n");
+        assert!(read.contains(&came), "{read}");
+        assert_eq!(world.app.values("say", "text"), [told.as_str()]);
+        assert_eq!(model.turns(), 2);
+    }
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_somebody_else_says_is_not_kept() {
     let job = || Some(AskedFor::in_words("read me that page"));

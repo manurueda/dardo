@@ -8,7 +8,7 @@ use dardo_gate::approves;
 use dardo_text::pattern::{Pattern, group};
 use dardo_text::unicode::lower_without_marks;
 
-use super::own_words::from_to;
+use super::own_words::{from_to, not_theirs};
 
 /// How one language says it, in small letters. `{any}` is what a word goes on with, and
 /// `{some}` a few words.
@@ -265,6 +265,12 @@ static GONE: LazyLock<Pattern> = LazyLock::new(|| any(|ways| ways.gone));
 static NOT: LazyLock<Pattern> = LazyLock::new(|| any(|ways| ways.not));
 static RIGHT: LazyLock<Pattern> = LazyLock::new(|| any(|ways| ways.right));
 
+/// They stand beside what puts something right, and wish for nothing: "ay, espera, es Nora", "oh, wait, make it nine".
+/// English and Spanish, without marks.
+const BESIDE: &str = "ah before change either make oh okay oops please put said set thanks that wait was \
+                      antes ay bueno cambia cambialo cambiala dicho dije era eso espera favor gracias he oye \
+                      pon ponlo ponla pongas vale";
+
 /// Any of what stands in this cell of all the languages, without marks.
 fn any(cell: fn(&Ways) -> &'static str) -> Pattern {
     let of = |is_apart: bool| {
@@ -272,7 +278,7 @@ fn any(cell: fn(&Ways) -> &'static str) -> Pattern {
         rows.map(cell).collect::<Vec<_>>().join("|")
     };
     let all = format!(" (?:{}) |{}", of(true), of(false));
-    let all = all.replace("{any}", "[^ ]*").replace("{some}", "(?:[^ ]+ ){1,4}");
+    let all = all.replace("{any}", "[^ ]*").replace("{some}", "((?:[^ ]+ ){1,4})");
     Pattern::plain(&lower_without_marks(&all))
 }
 
@@ -362,8 +368,22 @@ pub fn says_not(said: &str) -> bool {
 }
 
 /// "No, perdona, a las nueve", "better make that nine", "and on Thursdays too".
-pub fn puts_right(said: &str) -> bool {
+fn puts_right(said: &str) -> bool {
     says_not(said) || wants_it_gone(said) || is_in(&RIGHT, said)
+}
+
+/// Whether it does, and all else in it is of `about`: what was so, and what is. "No, mejor léeme su correo" is a wish
+/// of its own.
+pub fn only_puts_right(said: &str, about: &str) -> bool {
+    let mut rest = format!(" {} ", bare(said).join(" "));
+    while let Some(way) = [&GONE, &NOT, &RIGHT].into_iter().find(|way| way.is_in(&rest)) {
+        rest = way.replace(&rest, |found| {
+            // What stands in the middle of one stays: "take" her mail "away".
+            let within: String = found.iter().skip(1).flatten().map(|some| some.as_str()).collect();
+            format!(" {within}")
+        });
+    }
+    puts_right(said) && not_theirs(&rest, &format!("{about}\n{BESIDE}"), &[]).is_empty()
 }
 
 #[cfg(test)]
@@ -612,6 +632,29 @@ mod tests {
         }
         for said in ["What does this page say about Nora?", "Léeme lo que dice de Nora"] {
             assert!(!puts_right(said), "{said}");
+        }
+    }
+
+    /// With anything else in it, it is a wish.
+    #[test]
+    fn who_puts_it_right_says_nothing_more() {
+        let about = "Mi jefa es Ana\nMi jefa es Nora";
+        for said in [
+            "No, perdona, es Nora",
+            "Ay, espera, mejor pon que mi jefa es Nora, por favor",
+            "Ana no, Nora",
+            "Oh, sorry, that was wrong, it's Nora",
+        ] {
+            assert!(only_puts_right(said, about), "{said}");
+        }
+        for said in [
+            "No, mejor léeme el correo de Nora",
+            "No abras eso, ¿qué dice Nora?",
+            "Actually, open the mail from Nora",
+            "Take the mail from Nora away",
+            "Mi jefa es Nora",
+        ] {
+            assert!(!only_puts_right(said, about), "{said}");
         }
     }
 
