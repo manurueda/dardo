@@ -2443,8 +2443,8 @@ dated = "{number}, {date}"
 new.others_think.does = "Otras IA pueden pensar por Dardo, como ChatGPT o Gemini"
 # en: How to change it: “Models”, on Dardo’s page at GitHub
 new.how_to_change.does = "Cómo cambiar: «Modelos», en la página de Dardo en GitHub"
-# en: Dardo is tried with Claude: tell me how it does with yours
-new.tried_with_claude.does = "Dardo está probado con Claude: cuéntame qué tal con la tuya"
+# en: Dardo is tried with Claude: report what fails with yours
+new.tried_with_claude.does = "Dardo se prueba con Claude: informa si algo falla con la tuya"
 # en: Whoever thinks gets your words and screen, not your voice
 new.what_it_gets.does = "Quien piensa recibe tus palabras y tu pantalla, no tu voz"
 # en: With an AI on this Mac, your screen stays here too

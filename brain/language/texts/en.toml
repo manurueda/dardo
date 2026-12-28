@@ -1750,11 +1750,12 @@ date = 2026-12-28
 # An AI here is whoever thinks for Dardo: it reads what they ask for, looks at their screen and says what to press. That
 # was Claude. It may be a plan of theirs, a service with a key that they pay for each use, or a program on this Mac.
 new.others_think.does = "Other AIs can think for Dardo, such as ChatGPT or Gemini"
-# It is a line in the terminal, and stands there. What is in quotes is the title of that part of the page, `models.title`
-# in docs/readme/texts.
+# It is a line in the terminal, and stands there. What is in quotes is the title of that part of the page: `models.title`
+# in docs/readme/texts. The page is in English for whoever has no file there: leave “Models” as it is then.
 new.how_to_change.does = "How to change it: “Models”, on Dardo’s page at GitHub"
-# “Yours” is the AI that they take. Whoever writes this wants to hear how well it works.
-new.tried_with_claude.does = "Dardo is tried with Claude: tell me how it does with yours"
+# “Yours” is the AI that they take. They report with the button under what did not work: “Report this”
+# ("notices.report_it").
+new.tried_with_claude.does = "Dardo is tried with Claude: report what fails with yours"
 # Of the screen it gets pictures. What they say is written down on this Mac, and only the words go out.
 new.what_it_gets.does = "Whoever thinks gets your words and screen, not your voice"
 # “Too”: as their voice does with every one of them.
