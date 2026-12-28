@@ -745,6 +745,67 @@ async fn this_is_lince() {
     assert!(molino.unwrap_err().starts_with("the user did not say ["));
 }
 
+/// "Remember that I walk" is about nobody. Who "she" is they said before, but no word says whether a day is right.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn another_card_stays_as_it_is() {
+    let with_cards = Config {
+        cards: true,
+        ..config()
+    };
+    let world = World::with(json!({"mode": "drive"}), ScriptedModel::new([""; 0]), with_cards);
+    world.place.config.apps.set(vec!["Ghostty".into()]);
+    let desk = desk(&world, &world.session.live).await;
+    let marta = "Marta (opens: Slack): My partner";
+    let goes = |said: &[&str], part: &str| {
+        has_cards(&world, "## Marta\nopens: Slack\nMy partner");
+        // What was said before is long ago.
+        desk.tell(says(&"so ".repeat(2000)));
+        for words in said {
+            match words.strip_prefix("Dardo: ") {
+                Some(asks) => desk.tell(News::Says(asks.into())),
+                None => desk.tell(says(words)),
+            }
+        }
+        let answer = desk.know("Marta", &[part.into()]);
+        let now = known(&world).remove(0);
+        assert_eq!(answer.is_ok(), now != marta, "{said:?}, {part}: {answer:?}, {now}");
+        answer.map(|_| now)
+    };
+    let (day, app, none) = ("until: 2999-01-01", "opens: Ghostty", "opens:");
+    for part in [day, app, none, "I walk"] {
+        let why = goes(&["Remember that I walk"], part).unwrap_err();
+        assert!(why.contains("did not speak of \"Marta\" now"), "{part}: {why}");
+    }
+    for part in [day, app, none] {
+        assert!(
+            goes(&["Write to Marta", "Remember that I walk"], part).is_err(),
+            "{part}"
+        );
+    }
+    let until = "Marta (opens: Slack; until 2999-01-01): My partner";
+    for said in [
+        &["Remember that Marta is away until Friday"][..],
+        // As the ear writes her.
+        &["Remember that Martha is away until Friday"],
+        &["Remember that my partner is away until Friday"],
+        &["Marta is away until Friday", "Dardo: Shall I remember that?", "Yes"],
+        &[
+            "Remember that she is away",
+            "Dardo: Shall I remember that Marta is away until Friday?",
+            "Yes",
+        ],
+    ] {
+        assert_eq!(goes(said, day), Ok(until.into()), "{said:?}");
+    }
+    let books = "Marta (opens: Slack): keeps the books";
+    for said in [
+        &["Marta keeps the books", "Remember that"][..],
+        &["Write to Marta", "Remember that she keeps the books"],
+    ] {
+        assert_eq!(goes(said, "keeps the books"), Ok(books.into()), "{said:?}");
+    }
+}
+
 /// A page can have the browser bring one, and the model open it. Of a folder of theirs they have mostly said the name.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn of_a_file_they_hear_what_it_is() {
