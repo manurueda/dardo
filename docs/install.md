@@ -59,6 +59,7 @@ can do. Work in PowerShell, not in WSL: a Claude Code or Codex inside WSL does n
    - They double-click `dardo`. Nobody has signed this program yet, so Windows may warn them. Whether
      they start it all the same, with “More info” and “Run anyway”, is up to them. Where Smart App
      Control is on, it does not start. That stays on.
+   - The first time Dardo asks who should think: they type the number of one that it lists.
    - Dardo says who gets to see their screen, and that it uses their mouse and keyboard. If they
      agree, they type `y`. Never type it for them.
    - Then they type what they want, such as: open Notepad and write a shopping list. Esc twice stops
@@ -89,6 +90,7 @@ can do.
 5. **Check it.** `~/.local/opt/Dardo-for-Linux/dardo doctor` says what is ready and what is missing.
 6. **Tell the user what is theirs to do.**
    - In a terminal of their own they type `~/.local/opt/Dardo-for-Linux/dardo`.
+   - The first time Dardo asks who should think: they type the number of one that it lists.
    - Dardo says who gets to see their screen, and that it uses their mouse and keyboard. If they
      agree, they type `y`. Never type it for them.
    - Then they type what they want, such as: open the text editor and write a shopping list. Esc
@@ -101,21 +103,21 @@ they can sign in, in their browser: never do it for them, and never ask them for
 
 - **A Claude plan,** through Claude Code. `claude auth status` says whether somebody is signed in, and with
   `claude auth login` the user signs in. Without Claude Code, install it: `curl -fsSL https://claude.ai/install.sh | bash`
-  on a Mac or on Linux, `irm https://claude.ai/install.ps1 | iex` on Windows. On a Mac only this one lets the
-  user talk without holding a key.
+  on a Mac or on Linux, `irm https://claude.ai/install.ps1 | iex` on Windows.
 - **A ChatGPT plan,** through the Codex CLI. `codex login status` says whether somebody is signed in, and
   with `codex login` the user signs in. Without the CLI, [its own page](https://github.com/openai/codex) says
   how to get it.
 - **A model on this computer** that sees pictures, in Ollama: `ollama list` names those that are there.
+- **A server of their own, or a service that they have a key for,** such as OpenAI. `dardo models`, which you
+  run as you run `dardo doctor`, names them all. The user types the key by themselves, after `dardo key openai`:
+  nothing shows while they do. With a key they pay for what they use.
 
-On Windows and Linux Dardo finds by itself which one there is. On a Mac it takes Claude unless
-`~/.config/dardo/config.toml` names another one. For ChatGPT it has these three lines. If the file is there
-already, show the user what you would change, and leave the rest of it as it is:
+On Windows and Linux Dardo asks the user who it should be. On a Mac it takes Claude until they choose somebody
+else. One line does that, here for ChatGPT:
 
-```toml
-provider = "chatgpt:default"
-live_provider = "off"
-stt = "parakeet:ultra"
+```sh
+/Applications/Dardo.app/Contents/MacOS/Dardo use chatgpt
 ```
 
-Then the user presses Control twice and keeps it down while they talk.
+It answers who gets to see their screen from then on, and what is still missing: tell the user both. If Dardo
+is open, it goes by that once it has been started again.
