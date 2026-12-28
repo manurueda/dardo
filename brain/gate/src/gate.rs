@@ -607,8 +607,10 @@ impl Gate {
         // Where a Return runs nothing, a text that is too long to check is a text.
         let may_run = self.is_command(assessed.target.as_deref()) != Some(false);
         let typed = self.keyboard.check_typed(cmd, held, &self.rules);
+        // It still goes out, and they may want to be asked about that.
         let typed = typed.map(|typed| Verdict {
             needs_yes: typed.needs_yes && may_run,
+            does: typed.does.or_else(|| assessed.does.clone().filter(|_| !may_run)),
             ..typed
         });
         let answers = self.keyboard.check_draft(cmd, assessed.target.as_deref());

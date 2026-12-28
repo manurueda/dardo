@@ -2277,6 +2277,26 @@ async fn what_sends_waits_for_a_yes_when_it_may_not_send() {
     }
 }
 
+/// They want to be asked before anything goes out, also when it is too long to be read for commands. A text that grows
+/// is that soon, for each time all of it is typed.
+#[tokio::test]
+async fn a_long_text_is_asked_about_as_well() {
+    let message = Arc::new(element("AXTextArea", "Message"));
+    let grows = format!("type \"{}\"", "llego tarde ".repeat(90));
+    for (asks, times) in WAYS.into_iter().flat_map(|asks| [(asks, 1), (asks, 4)]) {
+        let mut desk = desk();
+        (desk.settings.asks, desk.settings.may.sends) = (asks, false);
+        let mut lines = vec![(grows.as_str(), Some(&message)); times];
+        lines.push(("press return", Some(&message)));
+        let became = becomes(&desk, AskedFor::in_words("dile a Ana que llego tarde"), &lines).await;
+        assert_eq!(
+            became.last(),
+            Some(&"asked"),
+            "{asks:?}, typed {times} times: {became:?}"
+        );
+    }
+}
+
 /// One yes to a list of messages is for all of them, whatever they had said before it, and
 /// for nothing else: no money, nothing that is deleted, and nothing for another program.
 #[tokio::test]
