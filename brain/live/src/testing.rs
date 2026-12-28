@@ -734,6 +734,13 @@ pub fn speech(ms: usize) -> Vec<i16> {
     (0..24 * ms).map(tone).collect()
 }
 
+/// A chair, paper, somebody who breathes: as loud as that, and nobody talks.
+pub fn scraping(ms: usize) -> Vec<i16> {
+    let next = |last: &u32| Some(last.wrapping_mul(1_664_525).wrapping_add(1_013_904_223));
+    let hiss = std::iter::successors(Some(3), next).map(|it: u32| (it >> 18) as i16 - 8_192);
+    hiss.take(24 * ms).collect()
+}
+
 /// Nobody does, and a room is never without any sound.
 pub fn quiet(ms: usize) -> Vec<i16> {
     vec![1; 24 * ms]

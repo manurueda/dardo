@@ -1,12 +1,13 @@
 //! What the user says to a line that waits for them.
 
 use dardo_language::theirs;
+use dardo_text::sentences::sentences;
 use dardo_text::text::without_stop;
 use dardo_text::tongue::Tongue;
 
 use crate::asked_for::{is_no, only_refuses, says_yes_to};
 use crate::asks_first::besides_no_questions;
-use crate::effect::Effects;
+use crate::effect::{Effect, Effects};
 use crate::rows::says_ja;
 use crate::spoken::plain;
 use crate::yes_or_no::{
@@ -86,6 +87,40 @@ pub fn is_an_answer(words: &str) -> bool {
 /// nothing does.
 pub fn is_yes_or_no(words: &str) -> bool {
     agrees(words) || is_neither(words) || is_no(words) || is_yes_to_all(words, agrees)
+}
+
+/// What else they said, when a yes is in it: to a line, to money, to messages or to what a
+/// model asked. One sentence alone can be that, since a list hears each by itself. `None`:
+/// nothing that waits goes by these words.
+pub fn besides_a_yes(words: &str) -> Option<String> {
+    if is_any_yes(words) {
+        return Some(String::new());
+    }
+    let all = sentences(words, Tongue::NEITHER);
+    let rest: Vec<&str> = all.iter().copied().filter(|one| !is_any_yes(one)).collect();
+    (rest.len() < all.len()).then(|| rest.join(" "))
+}
+
+/// Something that can wait for them goes by it.
+fn is_any_yes(words: &str) -> bool {
+    let line = |does: Effects| Question {
+        does,
+        tongue: Tongue::NEITHER,
+        ..Question::default()
+    };
+    let about = |matter| Question {
+        matter,
+        ..line(Effects::new())
+    };
+    let asks = [
+        line(Effects::new()),
+        line([Effect::Sends].into()),
+        about(Matter::Money),
+        about(Matter::Messages { talked_since: false }),
+        about(Matter::Messages { talked_since: true }),
+        about(Matter::Theirs),
+    ];
+    asks.iter().any(|asks| asks.is_yes(words) || asks.is_yes_to_all(words))
 }
 
 impl Question {
@@ -259,6 +294,95 @@ mod tests {
             "envíalo y no me preguntes más",
         ] {
             assert!(!is_yes_or_no(words), "{words}");
+        }
+    }
+
+    /// Whatever some line would go by. What a model asked goes by nothing else.
+    #[test]
+    fn a_yes_is_found_in_what_they_said() {
+        use Effect::{Closes, Deletes, Leaves, Pays, Sends, SignsIn};
+        let ways = |cells: &[&'static str]| cells.join("|").split('|').map(str::to_owned).collect::<Vec<_>>();
+        for row in &ANSWERS {
+            let yes = [
+                row.yes,
+                row.go_on,
+                row.pays,
+                row.sends,
+                row.done,
+                row.yes_to_all,
+                row.ask_no_more,
+            ];
+            for way in ways(&yes).iter().filter(|way| !way.is_empty()) {
+                assert_eq!(besides_a_yes(way).as_deref(), Some(""), "{:?}: {way}", row.language);
+            }
+            for way in ways(&[row.stop, row.cancel, row.mute, row.no, row.ask_first]) {
+                assert_eq!(besides_a_yes(&way), None, "{:?}: {way}", row.language);
+            }
+        }
+        for yes in [
+            "Sí.",
+            "Yes.",
+            "OK",
+            "vale, gracias",
+            "Sigue.",
+            "Sí, sí. Claro.",
+            "envíalo",
+            "Sí, envíalos.",
+            "a todos, sí",
+            "bórralo",
+            "Sí, págala.",
+            "Ya está.",
+            "Ja.",
+            "Sí a todo.",
+            "No me preguntes más.",
+            "Envíalo y no me preguntes más.",
+        ] {
+            assert_eq!(besides_a_yes(yes).as_deref(), Some(""), "{yes}");
+        }
+        for (words, rest) in [
+            ("Sí. Abre el correo.", "Abre el correo."),
+            ("Open the mail. Yes.", "Open the mail."),
+            ("Vale. Para.", "Para."),
+            ("No. Envíalo.", "No."),
+            ("Sí. No, espera. Sí.", "No, espera."),
+        ] {
+            assert_eq!(besides_a_yes(words).as_deref(), Some(rest), "{words}");
+        }
+        for words in [
+            "",
+            "…",
+            "No.",
+            "Para.",
+            "Stop.",
+            "Escape.",
+            "Sí, para.",
+            "Vale, para.",
+            "No, espera.",
+            "No lo envíes.",
+            "Gracias.",
+            "Mm-hmm.",
+            "Un momento.",
+            "Abre el correo.",
+            "Sí, abre el correo.",
+            "Envía el correo a Ana.",
+            "Pregúntame antes.",
+        ] {
+            assert_eq!(besides_a_yes(words), None, "{words}");
+            let does = [Closes, Deletes, Leaves, Pays, Sends, SignsIn].map(|does| (Matter::Line, [does].into()));
+            let others = [Matter::Line, Matter::Money, Matter::Theirs].map(|matter| (matter, Effects::new()));
+            let lists = [false, true].map(|talked_since| (Matter::Messages { talked_since }, Effects::new()));
+            for (matter, does) in does.into_iter().chain(others).chain(lists) {
+                for tongue in [Tongue::ENGLISH, Tongue::SPANISH, Tongue::NEITHER] {
+                    let asks = Question {
+                        matter,
+                        does: does.clone(),
+                        tongue,
+                        ..Question::default()
+                    };
+                    let reply = asks.reply(words, Some(&asks));
+                    assert!(!reply.is_some_and(|it| it.is_a_yes()), "{words}: {asks:?}");
+                }
+            }
         }
     }
 

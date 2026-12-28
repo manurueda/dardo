@@ -31,6 +31,7 @@ use dardo_text::tongue::Tongue;
 use tokio::time::Instant;
 
 use crate::sentences::Change;
+use crate::voiced::voiced;
 use by_sentence::{BySentence, Talked};
 
 /// So many samples at most are transcribed at once: the words are wanted in the
@@ -485,7 +486,8 @@ fn breaks_off(samples: &[i16]) -> bool {
 }
 
 async fn words_in(speech: &dyn Recognizer, samples: Samples) -> Words {
-    Ok(clean_transcript(&speech.transcribe(samples, RATE).await?))
+    let words = speech.transcribe(samples.clone(), RATE).await?;
+    Ok(voiced(clean_transcript(&words), &samples))
 }
 
 #[cfg(test)]
@@ -493,7 +495,7 @@ mod tests {
     mod by_sentence;
 
     use super::*;
-    use crate::testing::{quiet, speech, turned_off};
+    use crate::testing::{quiet, scraping, speech, turned_off};
     use dardo_kernel::phrases::Phrase;
     use dardo_kernel::testing::ScriptedRecognizer;
     use futures_util::FutureExt;
@@ -563,6 +565,25 @@ mod tests {
         let mut ears = ears(&ScriptedRecognizer::saying(["open the mail"]));
         heard(&mut ears, &[speech(600), quiet(800)]).await;
         assert_eq!((ears.quiet_since - start).as_millis(), 580, "its last sound came then");
+    }
+
+    /// One of several could be the yes: whoever has a list hears each by itself.
+    #[tokio::test(start_paused = true)]
+    async fn no_sentence_is_a_yes_where_nobody_talked() {
+        for (sound, all) in [
+            (speech(600), &["Sí.", "Abre el correo."][..]),
+            (scraping(600), &["Abre el correo."]),
+        ] {
+            let model = ScriptedRecognizer::saying(["Sí. Abre el correo."]);
+            let (mut ears, _phrases) = hearing(model, Some(Rc::default()));
+            let heard = in_order(&mut ears, &[sound, quiet(800)]).await;
+            let sentences = heard.iter().filter_map(|it| match it {
+                Heard::Sentence(one) => Some(&*one.words),
+                _ => None,
+            });
+            assert_eq!(sentences.collect::<Vec<_>>(), all);
+            assert!(heard.contains(&paused(&all.join(" "))), "{heard:?}");
+        }
     }
 
     /// Some microphones give nothing at all where nobody talks.

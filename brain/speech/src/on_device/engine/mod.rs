@@ -16,7 +16,6 @@ mod surest;
 mod testing;
 mod unheard;
 mod vocabulary;
-mod voice;
 mod worker;
 
 use std::path::Path;
