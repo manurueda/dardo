@@ -101,6 +101,7 @@ fn sees(world: &World, goes_there: &str, is_so: &str) {
     let mut choices = world.services.decider.choices.borrow_mut();
     choices.insert("goes_to".into(), goes_there.into());
     choices.insert("asks_for".into(), NOT_SHOWN.into());
+    choices.insert("is_begun".into(), NOT_SHOWN.into());
     choices.insert("is_so".into(), is_so.into());
 }
 
@@ -659,6 +660,148 @@ async fn a_draft_goes_out_by_nothing_that_nobody_can_name() {
         pass(30).await;
         assert!(world.app.lines().is_empty(), "{:?}", world.app.lines());
     }
+}
+
+/// How often somebody was asked whether something is written there.
+fn looks_for_a_draft(world: &World) -> usize {
+    let asked = world.services.decider.asked.borrow();
+    asked
+        .iter()
+        .filter(|names| names.iter().any(|name| name == "is_begun"))
+        .count()
+}
+
+/// The app does not say what is written there: it lists only the button, and not all that there is.
+async fn unlisted(model: Rc<ScriptedModel>, settings: Value) -> World {
+    let world = chat_of(model, settings).await;
+    world.app.focused.replace(Some(button("")));
+    world.app.shows.replace(vec![button("")]);
+    world.app.cuts.set("front");
+    world
+}
+
+const CLICKS: &str = "click 20 20\nDONE Nothing went out.";
+
+/// An app can say late what it shows, or only a part, and behind their windows it lists what is in front. Then whoever can
+/// see the app says whether something stands there. What nobody is sure of is not pressed, and nobody is asked, at no turn.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn somebody_looks_for_a_draft_that_the_app_does_not_list() {
+    let settings = json!({"confirmations": false, "sends": true});
+    let draft = vec![field("Message", CHAT, "Sorry about"), button("")];
+    let of_another = vec![field("Body", "org.example.mail", ""), button("")];
+    for (shows, cuts, tells_in) in [
+        (draft, "", 3),
+        (vec![button("")], "front", 0),
+        (vec![button("")], "", 0),
+        (of_another, "", 0),
+    ] {
+        for (stands, sure, goes) in [
+            (SHOWN, 1.0, false),
+            (NOT_SHOWN, 0.7, false),
+            (NOT_SHOWN, 1.0, true),
+            (NOTHING_TO_SEE, 1.0, true),
+        ] {
+            let model = model(CLICKS);
+            let world = unlisted(model.clone(), settings.clone()).await;
+            world.app.shows.replace(shows.clone());
+            world.app.cuts.set(cuts);
+            let decider = &world.services.decider;
+            decider.choices.borrow_mut().insert("is_begun".into(), stands.into());
+            decider.probability.set(sure);
+            begins(&world, ASKS, true).await.unwrap();
+            world.app.tells_in.set(Duration::from_secs(tells_in));
+            for turn in 1..4 {
+                pass(30).await;
+                let presses = if goes { turn } else { 0 };
+                assert_eq!(
+                    (
+                        world.app.lines().len(),
+                        questions(&world).len(),
+                        looks_for_a_draft(&world)
+                    ),
+                    (presses, 1, turn),
+                    "{shows:?} {cuts} {tells_in}: {stands} {sure}"
+                );
+                pass(570).await;
+            }
+            let told = format!("{:?}", model.sent.borrow());
+            let is_held = told.contains("leave that there, send nothing, and say so");
+            assert_eq!(is_held, !goes, "{told}");
+        }
+    }
+}
+
+/// They see that app alone, as it is then, and hear its name.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn whoever_looks_for_a_draft_sees_the_app_that_it_is_in() {
+    let can = [
+        "ax.at",
+        "ax.focus",
+        "ax.query",
+        "ax.app",
+        "ax.looks",
+        "countdown",
+        "repeats",
+    ];
+    let settings = json!({"confirmations": false, "sends": true, "capabilities": can});
+    let world = unlisted(model(CLICKS), settings).await;
+    world.app.alone.set(Some(200));
+    begins(&world, ASKS, true).await.unwrap();
+    pass(30).await;
+    assert_eq!(world.app.lines().len(), 1);
+    let decider = &world.services.decider;
+    let who = "is_begun".to_owned();
+    let at = decider
+        .asked
+        .borrow()
+        .iter()
+        .position(|names| names.contains(&who))
+        .unwrap();
+    assert_eq!(decider.told.borrow()[at][decider::APP], "Chat");
+    let seen = decider.pictures.borrow()[at].clone().unwrap();
+    let on_the_screen = world.place.screen.ring.newest().unwrap();
+    assert_ne!(seen.jpeg, on_the_screen.jpeg);
+}
+
+/// Their plan is used up, or they begin to write in the seconds in which somebody looks.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_nobody_has_seen_or_what_they_change_meanwhile_is_not_pressed() {
+    for they_write in [false, true] {
+        let settings = json!({"confirmations": false, "sends": true});
+        let world = unlisted(model(CLICKS), settings).await;
+        let decider = &world.services.decider;
+        begins(&world, ASKS, true).await.unwrap();
+        if they_write {
+            decider.delay.set(Duration::from_secs(3));
+            let looks = async {
+                while looks_for_a_draft(&world) == 0 {
+                    sleep(Duration::from_millis(1)).await;
+                }
+            };
+            assert!(timeout(Duration::from_secs(60), looks).await.is_ok());
+            state(&world, json!({"acts": true})).await;
+            pass(1).await;
+            state(&world, json!({"acts": false})).await;
+        } else {
+            let nobody = DecideError::Unreachable("nobody is there".into());
+            decider.error.replace(Some(nobody));
+        }
+        pass(30).await;
+        assert!(world.app.lines().is_empty(), "{they_write}: {:?}", world.app.lines());
+        assert_eq!(questions(&world).len(), 1, "{they_write}");
+    }
+}
+
+/// An app that lists all of it says by itself that nothing stands there.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn nobody_looks_for_a_draft_where_the_app_lists_all() {
+    let world = chat(CLICKS).await;
+    let mut message = field("Message", CHAT, "");
+    message["y"] = json!(700);
+    world.app.shows.replace(vec![message, button("")]);
+    begins(&world, ASKS, true).await.unwrap();
+    pass(30).await;
+    assert_eq!((world.app.lines().len(), looks_for_a_draft(&world)), (1, 0));
 }
 
 /// After a search the words stand in the chat that came up, also when its app does not list them.
@@ -1501,50 +1644,109 @@ async fn minutes(world: &World, so_many: u32) {
     }
 }
 
-/// "Each time Marta writes, answer her". She has her answer, and then Dardo is closed and opened, as an update does it. Her
-/// message is still in sight, and nobody knows any more what the last one saw.
+/// "Each time Marta writes, answer her."
+const EACH: &str = "every 60 look \"See whether Marta has written\" until \"Marta has written\" then \"Answer Marta\" always \
+                    to \"Marta\" by \"Chat\" saying \"How is it going?\"";
+
+/// What whoever looks at two pictures says: whether something has come since the first.
+fn news(world: &World, comes: &str) {
+    let mut choices = world.services.decider.choices.borrow_mut();
+    choices.insert("is_so_again".into(), comes.into());
+}
+
+/// She writes, and that is seen in the next look alone.
+async fn she_writes(world: &World) {
+    sees(world, SHOWN, SHOWN);
+    news(world, SHOWN);
+    minutes(world, 1).await;
+    news(world, NOT_SHOWN);
+    minutes(world, 2).await;
+}
+
+/// How often they heard that she has written, how many messages went out, and how many questions they got.
+fn came_of_it(world: &World) -> (usize, usize, usize) {
+    let hears = found(world).iter().filter(|what| *what == "Marta has written").count();
+    (hears, sent(world), questions(world).len())
+}
+
+/// What stands on the disk so many seconds after her first answer went out. The app takes so long for each line.
+async fn kept_after_an_answer(seconds: u64, takes: u64) -> Vec<Value> {
+    let world = chat(WRITES).await;
+    world.app.takes.set(Duration::from_millis(takes));
+    sees(&world, SHOWN, SHOWN);
+    news(&world, NOT_SHOWN);
+    begins(&world, EACH, true).await.unwrap();
+    let goes_out = async {
+        while sent(&world) == 0 {
+            sleep(Duration::from_millis(1)).await;
+        }
+    };
+    assert!(timeout(Duration::from_secs(60), goes_out).await.is_ok());
+    pass(seconds).await;
+    assert_eq!(came_of_it(&world), (0, 1, 1));
+    let kept = |all: &Repeats| all.all().iter().map(|one| serde_json::to_value(one).unwrap()).collect();
+    world.services.repeats.read(kept)
+}
+
+/// Dardo is opened with these, and whoever looks says that it is so, or not.
+async fn opened_with(kept: &[Value], is_so: &str) -> World {
+    let world = chat(WRITES).await;
+    sees(&world, SHOWN, is_so);
+    news(&world, NOT_SHOWN);
+    let kept = kept.to_vec();
+    world.services.repeats.change(|all| *all = Repeats::read(kept));
+    world
+}
+
+/// She has her answer, and then Dardo is closed and opened, as an update does it, or it ends before the app has said that
+/// the answer is out. Her message is still in sight. They hear of it, nobody is asked, and it gets no other answer.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_had_its_message_before_dardo_was_opened_gets_no_other_one() {
-    let each = "every 60 look \"See whether Marta has written\" until \"Marta has written\" then \"Answer Marta\" always \
-                to \"Marta\" by \"Chat\" saying \"How is it going?\"";
-    let news = |world: &World, comes: &str| {
-        let mut choices = world.services.decider.choices.borrow_mut();
-        choices.insert("is_so_again".into(), comes.into());
-    };
-    let first = chat(WRITES).await;
-    sees(&first, SHOWN, SHOWN);
-    news(&first, NOT_SHOWN);
-    begins(&first, each, true).await.unwrap();
-    minutes(&first, 5).await;
-    assert_eq!((sent(&first), questions(&first).len()), (1, 1));
-    let kept: Vec<Value> = first
-        .services
-        .repeats
-        .read(|all| all.all().iter().map(|one| serde_json::to_value(one).unwrap()).collect());
-    drop(first);
-    for (sees_first, sends, asks) in [(SHOWN, 0, 1), (NOTHING_TO_SEE, 0, 1), (NOT_SHOWN, 1, 0)] {
-        let world = chat(WRITES).await;
-        sees(&world, SHOWN, sees_first);
-        news(&world, NOT_SHOWN);
-        let kept = kept.clone();
-        world.services.repeats.change(|all| *all = Repeats::read(kept));
-        minutes(&world, 3).await;
-        sees(&world, SHOWN, SHOWN);
-        minutes(&world, 3).await;
-        assert_eq!((sent(&world), questions(&world).len()), (sends, asks), "{sees_first}");
-        if asks > 0 {
-            answer(&world, false).await;
+    for (seconds, takes) in [(300, 5), (0, 2000)] {
+        let kept = kept_after_an_answer(seconds, takes).await;
+        assert_eq!(kept[0]["sent"].is_null(), seconds == 0, "{kept:?}");
+        // Behind something else it is seen only later.
+        for sees_first in [SHOWN, NOTHING_TO_SEE] {
+            let world = opened_with(&kept, sees_first).await;
+            minutes(&world, 3).await;
+            sees(&world, SHOWN, SHOWN);
+            minutes(&world, 3).await;
+            assert_eq!(came_of_it(&world), (1, 0, 0), "{takes} {sees_first}");
+            for more in 1..3 {
+                she_writes(&world).await;
+                assert_eq!(came_of_it(&world), (1, more, 0), "{takes} {sees_first}");
+            }
         }
-        // She writes once more.
-        news(&world, SHOWN);
-        minutes(&world, 1).await;
-        news(&world, NOT_SHOWN);
-        minutes(&world, 2).await;
-        assert_eq!(
-            (sent(&world), questions(&world).len()),
-            (sends + 1, asks),
-            "{sees_first}"
-        );
+    }
+}
+
+/// Nothing waited for them when they opened it. So what comes after that is news.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_comes_after_dardo_was_opened_gets_its_message() {
+    let kept = kept_after_an_answer(300, 5).await;
+    let world = opened_with(&kept, NOT_SHOWN).await;
+    minutes(&world, 3).await;
+    assert_eq!(came_of_it(&world), (0, 0, 0));
+    for more in 1..3 {
+        she_writes(&world).await;
+        assert_eq!(came_of_it(&world), (0, more, 0));
+    }
+}
+
+/// An older version wrote neither their yes nor what they had heard of. So they are asked, as at its first one.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn one_of_an_older_version_that_answers_each_time_asks_once() {
+    let mut kept = kept_after_an_answer(300, 5).await;
+    let one = kept[0].as_object_mut().unwrap();
+    one.retain(|name, _| !["agreed", "sent", "heard"].contains(&&**name));
+    let world = opened_with(&kept, SHOWN).await;
+    minutes(&world, 1).await;
+    assert_eq!(came_of_it(&world), (0, 0, 1));
+    answer(&world, true).await;
+    pass(30).await;
+    for more in 2..4 {
+        she_writes(&world).await;
+        assert_eq!(came_of_it(&world), (0, more, 1));
     }
 }
 
