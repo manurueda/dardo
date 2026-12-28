@@ -74,7 +74,7 @@ pub fn ears(args: &Args, env: &Env, terminal: &mut dyn Terminal) -> Option<Box<d
     if args.text.is_some() || args.fake || !terminal.is_there() {
         return None;
     }
-    let ears = terminal.ears()?;
+    let mut ears = terminal.ears()?;
     // What is wrong with their settings, they read in a moment.
     let config = args.settings.clone().load(env.clone()).ok()?;
     if is_off(&config.stt) {

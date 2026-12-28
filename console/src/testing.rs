@@ -247,7 +247,7 @@ impl Room {
 }
 
 impl Ears for Room {
-    fn trouble(&self, _: &Config) -> Option<String> {
+    fn trouble(&mut self, _: &Config) -> Option<String> {
         self.inside().trouble.clone()
     }
 

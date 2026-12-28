@@ -2,13 +2,15 @@
 //! down what it hears. Tests bring their own, so none of them opens a microphone.
 
 use std::any::Any;
+use std::fs::{File, TryLockError};
+use std::path::Path;
 use std::thread;
 use std::time::Duration;
 
 use dardo_http::Http;
 use dardo_kernel::egress::gets_words;
 use dardo_kernel::job::unless;
-use dardo_kernel::{Config, Recognizer};
+use dardo_kernel::{Config, Recognizer, private};
 use dardo_speech::{MODELS, OnDevice, SpeechModel, Store, can_run, find};
 use dardo_voice::{Heard, Microphone, Others, Whom};
 use tokio::runtime::Builder;
@@ -39,8 +41,9 @@ pub type Told<T> = (Box<dyn Any + Send>, UnboundedReceiver<T>);
 
 pub trait Ears: Send {
     /// Why they cannot be heard this time, as a sentence for the user. It is asked before
-    /// anything is fetched, and before they are.
-    fn trouble(&self, config: &Config) -> Option<String>;
+    /// anything is fetched, and before they are. If there is nothing, no other Dardo hears
+    /// them as long as this lives.
+    fn trouble(&mut self, config: &Config) -> Option<String>;
 
     /// So many bytes of a speech model have to come before anybody can be heard.
     fn missing(&self, config: &Config) -> Option<u64>;
@@ -63,15 +66,50 @@ pub trait Ears: Send {
 /// Those of this computer. `None`: this Dardo was built without a way to write down
 /// what it hears.
 pub fn here() -> Option<Box<dyn Ears>> {
-    (!MODELS.is_empty()).then(|| Box::new(Here) as Box<dyn Ears>)
+    (!MODELS.is_empty()).then(|| Box::new(Here::default()) as Box<dyn Ears>)
 }
 
-struct Here;
+#[derive(Default)]
+struct Here {
+    turn: Option<Turn>,
+}
+
+/// One Dardo hears the user at a time, as one acts. Two would do the same words, a shortcut of
+/// the desktop that mutes one would unmute the other, and each would wait for the other as for
+/// a call.
+struct Turn(File);
+
+/// Closing the file is not enough: a program that is just being started still has it open
+/// for a moment.
+impl Drop for Turn {
+    fn drop(&mut self) {
+        let _ = self.0.unlock();
+    }
+}
+
+impl Here {
+    /// Whether another one has it. Where nobody can tell, they are heard.
+    fn is_too_late(&mut self, home: &Path) -> bool {
+        let Ok(file) = private::open(&home.join(".dardo").join("hearing.lock")) else {
+            return false;
+        };
+        if let Err(TryLockError::WouldBlock) = file.try_lock() {
+            return true;
+        }
+        self.turn = Some(Turn(file));
+        false
+    }
+}
 
 impl Ears for Here {
-    fn trouble(&self, config: &Config) -> Option<String> {
-        if let Err(why) = needs_one(config).then(can_run)? {
+    fn trouble(&mut self, config: &Config) -> Option<String> {
+        if let Some(Err(why)) = needs_one(config).then(can_run) {
             return Some(why.to_string());
+        }
+        if self.is_too_late(&config.env.home()) {
+            let another =
+                "Another Dardo hears you already. To talk to this one, close that one and start this one again.";
+            return Some(another.into());
         }
         // Else a large model would come for nobody.
         self.missing(config)?;
@@ -167,7 +205,10 @@ fn missing(config: &Config, store: &Store) -> Option<&'static SpeechModel> {
 
 #[cfg(test)]
 mod tests {
+    use tempfile::TempDir;
+
     use super::*;
+    use crate::testing::env;
 
     /// Nothing is fetched, and nobody writes anything down here.
     #[test]
@@ -177,7 +218,25 @@ mod tests {
             live_provider: "off".into(),
             ..Config::default()
         };
-        assert_eq!(Here.missing(&config), None);
-        assert_eq!(Here.prepare(&config).blocking_recv(), Some(Model::Ready));
+        assert_eq!(Here::default().missing(&config), None);
+        assert_eq!(Here::default().prepare(&config).blocking_recv(), Some(Model::Ready));
+    }
+
+    /// Each in its own terminal, and somebody presses the keys once for both.
+    #[test]
+    fn of_two_dardos_only_the_first_one_hears_them() {
+        let home = TempDir::new().unwrap();
+        let config = Config {
+            stt: "groq:whisper-large-v3".into(),
+            live_provider: "off".into(),
+            env: env(home.path(), &[]),
+            ..Config::default()
+        };
+        let [mut first, mut second] = [Here::default(), Here::default()];
+        assert_eq!(first.trouble(&config), None);
+        let why = second.trouble(&config).expect("a reason");
+        assert!(why.starts_with("Another Dardo hears you already. "), "{why}");
+        drop(first);
+        assert_eq!(second.trouble(&config), None);
     }
 }
