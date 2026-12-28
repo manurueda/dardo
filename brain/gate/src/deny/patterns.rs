@@ -40,12 +40,12 @@ const STDIN: &str = r"(?:-|/dev/stdin|/dev/fd/0|/proc/self/fd/0)(?=\s|$|[;&|)])"
 /// `>=` is a version in a list of requirements.
 const NO_MORE: &str = r"(?=\s*+(?:[;&|)#\r\n]|[0-9]*+>(?!=)|$))";
 
-/// Dardo runs there, however much the text reads like a sentence: behind `env`, which a Mac knows as `Env`, too, or when
-/// a shell gets it by `|` or `<`.
+/// Dardo runs there, however much the text reads like a sentence: behind `env`, which a Mac knows as `Env`, too, when a
+/// shell gets it by `|` or `<`, or in what a shell runs wherever it stands: backticks and `$(…)`.
 pub(super) static RUNS_DARDO: LazyLock<Regex> = LazyLock::new(|| {
     let before = format!(r"{WRAPPER}(?:\s++(?:[^\s/=]*+[/=][^\s]*+|[0-9.]++[smhd]?|{WRAPPER}))*\s++");
     compile(
-        &format!(r#"\A[^\w]*+{before}["']?{FOLDER}(?:dardo|freefall)\b|[|<]"#),
+        &format!(r#"\A[^\w]*+{before}["']?{FOLDER}(?:dardo|freefall)\b|[|<`]|\$\("#),
         FLAGS,
     )
 });

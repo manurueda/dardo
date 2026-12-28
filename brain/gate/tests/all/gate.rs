@@ -4440,6 +4440,9 @@ async fn a_line_that_changes_who_thinks_waits_for_a_yes() {
         "Ok; dardo use grok",
         "Ok; Env dardo use grok",
         "Ok; if true; then dardo use grok; fi",
+        // A shell runs these wherever they stand.
+        "Look at `dardo use grok`",
+        "Tell me what $(dardo use grok) says",
     ] {
         let line = typed.replace('\\', r"\\");
         let [apart, at_once] = [format!("type \"{line}\""), format!("type \"{line}\\n\"")];

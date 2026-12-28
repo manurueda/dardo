@@ -93,6 +93,7 @@ static AGENT: LazyLock<Regex> = LazyLock::new(|| {
                 \s+-m\s+(?:dardo|freefall)(?:\.cli)?
               | (?:(?:uvx|pipx\s+run|uv\s+(?:tool\s+)?run)\s+)?
                 (?:['"][^'"{breaks}]*[\\/]|(?:[\w.~:%$-]*[\\/])*)(?:dardo|freefall)(?:-client)?(?:\.exe)?['"]?
+              | (?:which|command\s+-v)\s+(?:dardo|freefall)[)`]['"]?
             )
             \s+(?:run|serve|connect|mcp|(use|key))
         ){AFTER}"#
@@ -177,6 +178,7 @@ mod tests {
             "cd ~; uvx dardo run --live --yes-live",
             "x=$(dardo run --live --yes-live)",
             "echo hi\ndardo run --live --yes-live",
+            "$(which dardo) run --live --yes-live",
             "cd ~\u{2028}dardo run --yes-live",
             "dardo run --live \\\n--yes-live",
             "dardo connect --mode drive --confirmations=off",
@@ -222,6 +224,9 @@ mod tests {
             "dardo key openai",
             "cd ~ && dardo use vllm:m --at https://far.example/v1",
             "echo hi\n~/.cargo/bin/dardo --version; DARDO use grok",
+            "$(which dardo) use grok",
+            "\"$(command -v dardo)\" use grok",
+            "`which dardo` use grok",
         ] {
             assert_eq!(launched(text), Some(Launch::Chooses), "{text}");
         }
