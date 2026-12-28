@@ -14,6 +14,8 @@ path = "fixtures/claude.rs"
 test = false
 
 [features]
+# Runs the speech models that this computer has downloaded.
+speech-models = ["dardo/speech-models"]
 # A fake brain and other helpers for the tests of the programs.
 testing = ["dep:dardo-http", "dep:tempfile", "tokio/test-util"]
 

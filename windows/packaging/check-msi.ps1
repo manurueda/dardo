@@ -6,7 +6,7 @@
   For a throwaway Windows machine, as administrator. After the install:
   - Apps and features lists Dardo, with its version and how to remove it;
   - the Start menu has an entry that starts it;
-  - `dardo` in a new terminal is the installed one, and starts.
+  - `dardo` in a new terminal is the installed one, starts, and has the files for its voice.
   After it was removed, nothing of that is left.
   Both logs of msiexec are written next to the MSI.
 
@@ -68,6 +68,9 @@ try {
   if (-not $Found -or $Found[0].Trim() -ne $Exe) { throw "'dardo' is '$Found', not '$Exe'" }
   $Says = & dardo --version
   if ($LASTEXITCODE -ne 0 -or $Says -notmatch [regex]::Escape($Version)) { throw "dardo --version says '$Says'" }
+  # It opens the files for the voice first, and then it looks for the model.
+  $Says = & dardo doctor | Out-String
+  if ($LASTEXITCODE -ne 0 -or $Says -notmatch "cohere:transcribe-2-nano, (not )?downloaded") { throw "dardo doctor says '$Says'" }
 } finally {
   Pop-Location
   $env:Path = $OldPath

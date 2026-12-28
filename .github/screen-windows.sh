@@ -3,7 +3,7 @@
 # some of it Windows is told only once.
 set -uo pipefail
 export DARDO_WINDOWS_E2E=1
-e2e() { cargo test --locked -p dardo-windows --test e2e_windows -- "$@"; }
+e2e() { cargo test --locked -p dardo-windows --no-default-features --test e2e_windows -- "$@"; }
 tests=$(e2e --list --format terse | tr -d '\r' | sed -n 's/: test$//p')
 [ -n "$tests" ] || { echo "no test is listed"; exit 1; }
 failed=

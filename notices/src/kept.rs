@@ -1,6 +1,6 @@
 //! What crates do not say in their files: whose work they bring along, and who made
 //! those that have no license there. The texts are as their makers wrote them, but those
-//! on Eigen and on the speech models, which are ours.
+//! on Eigen, on the runtime of Visual C++ and on the speech models, which are ours.
 
 use crate::crates::Crate;
 
@@ -35,6 +35,17 @@ pub const RUST: &[Text] = &[
         include_str!("../texts/object.txt"),
     ),
 ];
+
+/// In the folder of the program for Windows: `windows/packaging/build-program.ps1` puts them there.
+const RUNTIME: Text = (
+    "Beside dardo.exe: the runtime of Visual C++ (the terms of Microsoft) https://aka.ms/VisualStudioLicenses",
+    include_str!("../texts/visual-cpp.txt"),
+);
+
+/// What lies beside the program that Cargo builds with these words.
+pub fn beside(built: &[String]) -> Option<&'static Text> {
+    built.iter().any(|word| word == "dardo-windows").then_some(&RUNTIME)
+}
 
 /// Others in a crate: its name, the version that somebody looked into, and what they are.
 const INSIDE: &[(&str, &str, &[Text])] = &[
@@ -162,6 +173,23 @@ mod tests {
                  {LOOKED_INTO_RUST}: a new one that gets into a program belongs in RUST of notices/src/kept.rs. \
                  Then say {version} here"
             );
+        }
+    }
+
+    #[test]
+    fn every_file_beside_the_program_for_windows_is_named() {
+        let beside = |built: &str| super::beside(&built.split(' ').map(String::from).collect::<Vec<_>>());
+        let (_, text) = beside("-p dardo-windows --target x86_64-pc-windows-msvc").unwrap();
+        let script = include_str!("../../windows/packaging/build-program.ps1");
+        let copied = script
+            .lines()
+            .find_map(|line| line.strip_prefix("$Runtime = "))
+            .unwrap();
+        for file in copied.split(", ").chain(["onnxruntime.dll"]) {
+            assert!(text.contains(file.trim_matches('"')), "{file}");
+        }
+        for other in ["-p dardo-linux --features pipewire", "-p dardo-mac"] {
+            assert_eq!(beside(other), None, "{other}");
         }
     }
 

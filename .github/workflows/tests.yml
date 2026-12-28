@@ -109,7 +109,7 @@ jobs:
           name() { cargo run --quiet --locked -p dardo-notices -- /dev/null "$@"; }
           name -p dardo-mac --target aarch64-apple-darwin
           name -p dardo-linux --features pipewire
-          name -p dardo-windows --target x86_64-pc-windows-msvc
+          name -p dardo-windows --features speech-beside --target x86_64-pc-windows-msvc
       - name: deny.toml allows every license
         # Of all that something here is built or tried with, on any system.
         if: ${{ !cancelled() }}
@@ -144,12 +144,13 @@ jobs:
             crates: >-
               -p dardo-live -p dardo-realtime -p dardo-repeat -p dardo-speech -p dardo-planner -p dardo-decide -p dardo-instant
               -p dardo-models -p dardo-data -p dardo-server -p dardo -p dardo-score
-          # What people get there has no engine for speech models in it, so its
-          # brain is tried without one too.
+          # Without the engine for speech models, which takes long to build: the
+          # part of the brain has it, and so do the packages (packages.yml).
           - system: Linux
             part: program
             crates: >-
-              -p dardo-linux -p dardo-console -p dardo-vault -p dardo -p dardo-speech --no-default-features
+              -p dardo-linux -p dardo-console -p dardo-voice -p dardo-vault -p dardo -p dardo-speech
+              --no-default-features
               --features dardo-linux/pipewire
           # What has code of its own for Windows.
           - system: Windows
@@ -158,7 +159,9 @@ jobs:
               -p dardo-kernel -p dardo-protocol -p dardo-data -p dardo-models -p dardo-speech -p dardo-server -p dardo
           - system: Windows
             part: program
-            crates: -p dardo-windows -p dardo-console -p dardo-vault -p dardo -p dardo-speech --no-default-features
+            crates: >-
+              -p dardo-windows -p dardo-console -p dardo-voice -p dardo-vault -p dardo -p dardo-speech
+              --no-default-features
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -168,7 +171,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends xvfb openbox x11-xkb-utils at-spi2-core dbus dbus-x11 \
-            libgtk-3-0t64 libpipewire-0.3-dev clang
+            libgtk-3-0t64 libpipewire-0.3-dev clang pipewire pipewire-bin wireplumber
       - uses: ./.github/actions/rust
         id: rust
         with:

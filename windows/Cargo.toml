@@ -25,10 +25,20 @@ name = "dardo-fixture-claude"
 path = "../console/fixtures/claude.rs"
 test = false
 
+[features]
+default = ["speech-models"]
+# Runs the speech models that this computer has downloaded. What does that is large, so
+# most tests are built without it.
+speech-models = ["dardo-console/speech-models"]
+# The same with that large part in a file beside the program, as people download it:
+# packaging/build-program.ps1 says why.
+speech-beside = ["speech-models", "dardo-speech/engine-beside"]
+
 [dependencies]
 dardo-console.workspace = true
 dardo-picture.workspace = true
 dardo-protocol.workspace = true
+dardo-speech.workspace = true
 
 [dev-dependencies]
 dardo-console = { workspace = true, features = ["testing"] }

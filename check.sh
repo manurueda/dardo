@@ -10,10 +10,12 @@ all=--workspace
 
 cargo fmt --all --check
 lint $all
-# What the whole workspace hides: a brain without the engine for speech models,
-# and each program of the terminal alone.
-lint -p dardo -p dardo-speech --no-default-features
+# What the whole workspace hides: a brain and the programs of the terminal without the
+# engine for speech models, and each of those programs alone.
+lint -p dardo -p dardo-speech -p dardo-console -p dardo-linux -p dardo-windows --no-default-features
 lint -p dardo-linux -p dardo-windows
+# And with that engine in a file beside the program, as people get it on Windows.
+lint -p dardo-windows -p dardo-speech --features dardo-windows/speech-beside
 # And the app without what only its tests ask for.
 [ "$(uname)" != Darwin ] || cargo clippy --locked -p dardo-mac -- -D warnings
 [ "${1:-}" != lints ] || exit 0

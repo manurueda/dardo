@@ -775,6 +775,7 @@ dependencies = [
  "dardo-lines",
  "dardo-picture",
  "dardo-protocol",
+ "dardo-voice",
  "futures-util",
  "pipewire",
  "rustix",
@@ -1223,6 +1224,7 @@ dependencies = [
  "dardo-lines",
  "dardo-picture",
  "dardo-protocol",
+ "dardo-speech",
  "tempfile",
  "windows",
 ]

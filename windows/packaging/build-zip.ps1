@@ -1,12 +1,13 @@
 <#
 .SYNOPSIS
-  Build Dardo-for-Windows.zip: dardo.exe, and how to start it.
+  Build Dardo-for-Windows.zip: dardo.exe with the files for its voice, and how to start it.
 
 .DESCRIPTION
   1. build-program.ps1 builds the program.
   2. It goes into out\Dardo-for-Windows.zip.
   3. That is unpacked and started as somebody new would do it, in a folder with
-     a space and an accent in its name and without any settings.
+     a space and an accent in its name and without any settings. And once more
+     dardo.exe alone, which somebody may have copied: it only cannot hear.
 
   It builds a file. It does not sign, upload or publish anything.
 
@@ -33,7 +34,7 @@ Copy-Item -LiteralPath (Join-Path $PSScriptRoot "how-to-start.txt") -Destination
 Copy-Item -LiteralPath (Join-Path $Root "LICENSE") -Destination (Join-Path $Folder "LICENSE.txt")
 # What others ask to go with their work in it.
 cargo run --quiet --locked --manifest-path (Join-Path $Root "Cargo.toml") -p dardo-notices -- `
-  (Join-Path $Folder "THIRD-PARTY-NOTICES.txt") -p dardo-windows
+  (Join-Path $Folder "THIRD-PARTY-NOTICES.txt") -p dardo-windows --features speech-beside
 if ($LASTEXITCODE -ne 0) { throw "nothing says whose work is in it" }
 Compress-Archive -Path (Join-Path $Folder "*") -DestinationPath $Zip -Force
 
@@ -43,15 +44,23 @@ $PreviousUser = $env:USERPROFILE
 try {
   Expand-Archive -LiteralPath $Zip -DestinationPath $New
   Get-ChildItem -LiteralPath $New | ForEach-Object { Write-Host "$($_.Length) $($_.Name)" }
+  $Alone = Join-Path $New "alone"
+  New-Item -ItemType Directory -Path $Alone | Out-Null
+  Copy-Item -LiteralPath (Join-Path $New "dardo.exe") -Destination $Alone
   $env:USERPROFILE = $New
+  $Types = "--fake --yes --provider fake:demo --decider local --text hello" -split " "
   foreach ($Start in @(
-      @{ With = @("--version"); Says = "dardo " },
-      @{ With = @("doctor"); Says = "Brain: part of this program" },
-      @{ With = "--fake --yes --provider fake:demo --decider local --text hello" -split " "; Says = "dry run finished" }
+      @{ In = $New; With = @("--version"); Says = "dardo " },
+      @{ In = $New; With = @("doctor"); Says = "Brain: part of this program" },
+      # It opens the files for the voice first, and then it looks for the model.
+      @{ In = $New; With = @("doctor"); Says = "cohere:transcribe-2-nano, not downloaded" },
+      @{ In = $New; With = $Types; Says = "dry run finished" },
+      @{ In = $Alone; With = @("doctor"); Says = "The files for the voice are not beside dardo.exe." },
+      @{ In = $Alone; With = $Types; Says = "dry run finished" }
     )) {
     $With = $Start.With
-    $Said = & (Join-Path $New "dardo.exe") @With 2>&1 | Out-String
-    Write-Host "> dardo $With`n$Said"
+    $Said = & (Join-Path $Start.In "dardo.exe") @With 2>&1 | Out-String
+    Write-Host "> $($Start.In)\dardo $With`n$Said"
     if ($LASTEXITCODE -ne 0) { throw "it ended with $LASTEXITCODE" }
     if (-not $Said.Contains($Start.Says)) { throw "it does not say '$($Start.Says)'" }
   }
