@@ -14,17 +14,11 @@ Dardo 是一个电脑智能体，你跟它说话就行。
 ## mac.title
 Mac
 
-## mac.needs
-macOS 14+，Apple 芯片
-
 ## mac.shows
 下载 Mac 版
 
 ## windows.title
 Windows
-
-## top.first
-预览版：打字输入
 
 ## windows.shows
 下载 Windows 版，第一个预览版

@@ -7,7 +7,7 @@
 | Every word, also those inside the pictures | `texts/en.md`, `texts/es.md` and so on: one file for each language |
 | What stands where on the page | `page.md`, for all languages |
 | How the pictures look | `pictures/`, for all languages |
-| The chart of the stars | The branch `stars`, where GitHub draws it again every hour |
+| The chart of the stars | The branch `stars`, where GitHub draws it again with every star |
 
 ## Change a text
 
@@ -31,8 +31,8 @@ readme`, then `cwebp -q 90 FOLDER/pay-en-dark.png -o docs/readme/pictures/window
 
 ## The chart of the stars
 
-Nobody has to do anything. [`stars.yml`](../../.github/workflows/stars.yml) runs on GitHub every hour. When a star came, `stars.sh` draws the chart again,
-light and dark, and it goes to the branch `stars`, from where all pages take it. In `stars.txt` beside it is an hour and how many, nothing of who gave them.
+Nobody has to do anything. [`stars.yml`](../../.github/workflows/stars.yml) runs on GitHub as soon as somebody gives a star, and once an hour.
+`stars.sh` draws the chart again, light and dark, and it goes to the branch `stars`, from where all pages take it. In `stars.txt` beside it is an hour and how many, nothing of who gave them.
 
 To see how a change of `src/stars.rs` looks: `docs/readme/stars.sh target/stars`.
 
@@ -64,10 +64,11 @@ The page is long enough. Whatever comes in new, something else goes, or it stand
 - The film at the top is not in the repository: a page plays only what was uploaded to GitHub. Drop a new one into a new issue, which need not be sent, and put the address that it gets in `page.md`, on a line of its own.
 - The pictures make room for long words by themselves. Look at them all the same.
 - Dardo's own letters are Latin. For all others the system has some: `--letters` in `pictures/kit.css` says which, and `--close` how close they stand.
-- `ais.names` are the AIs over the line to paste: each name, and in brackets the program that takes the line. It has to be one that opens an
-  address and runs commands on the computer. `pictures/ais/` has their signs, unchanged: that of Gemini is from gemini.google.com, that of
-  Grok from grok.com, and the others are as [Simple Icons](https://simpleicons.org) and [logggos](https://www.logggos.club) keep them. When an
-  owner wants theirs gone, it goes.
+- `ais.names` are the AIs over the line to paste: each name, and in brackets the program that takes the line. The picture
+  shows the name alone, and its words say both. It has to be a program that opens an address and runs commands on the computer.
+  `pictures/ais/` has their signs, unchanged: that of ChatGPT is from openai.com, that of Gemini from gemini.google.com, that of Grok
+  from grok.com, and the others are as [Simple Icons](https://simpleicons.org) and [logggos](https://www.logggos.club) keep them.
+  When an owner wants theirs gone, it goes.
 - What one says to Dardo on the page has to work: “Open Notes” without Claude, and the words for no, stop and paying as `brain/text/src/answers.rs` has them.
 - What stands in Dardo's own windows has the words that they have on a Mac in that language: `brain/language/texts` has them. A page has them from there, word for word: **Allow**, **Quit**, **Open at login**.
 - A number comes from [BENCHMARKS.md](../../BENCHMARKS.md), or from the page that `compare.sources` names. Change both together.

@@ -14,17 +14,11 @@ Dardo는 말로 시키는 컴퓨터 에이전트예요.
 ## mac.title
 Mac
 
-## mac.needs
-macOS 14+, Apple Silicon
-
 ## mac.shows
 Mac용 다운로드
 
 ## windows.title
 Windows
-
-## top.first
-시험판: 글로 입력
 
 ## windows.shows
 Windows용 다운로드, 첫 시험판

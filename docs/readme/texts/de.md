@@ -14,17 +14,11 @@ Dardo ist ein Agent für deinen Computer, den du per Sprache steuerst.
 ## mac.title
 Mac
 
-## mac.needs
-macOS 14+, Apple-Chip
-
 ## mac.shows
 Für Mac herunterladen
 
 ## windows.title
 Windows
-
-## top.first
-Vorschau: du tippst
 
 ## windows.shows
 Für Windows herunterladen, eine erste Vorschau
