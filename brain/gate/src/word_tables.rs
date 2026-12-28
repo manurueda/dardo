@@ -738,6 +738,8 @@ pub(crate) const RETURN: &[&str] = &[
 pub(crate) const NOT_THAT: &[&str] = &[
     "no|not|never|don't|dont|shouldn't|without|before|ready to|instead of|rather than",
     "nunca|jamas|sin|ni|tampoco|antes de|list[oa]s? para|en vez de|en lugar de|evita(?:r)?",
+    // Portuguese and Italian have the word behind it in common with Spanish: "não envie", "non mandarlo".
+    "nao|nem|sem|non|senza",
 ];
 
 /// Nothing is to go to `{who}`, whom they name with these words around it.
