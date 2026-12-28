@@ -10,6 +10,10 @@ use dardo_console::plan::{Held, PlannedEvent};
 /// Drive mode can type before it stops waiting for the result.
 pub const TYPE_GAP_MS: u64 = 15;
 
+/// So many milliseconds a line waits in all for the user to let go of Ctrl. The
+/// longest one types for 15 s, and the brain waits 30 s for the result.
+pub const WAITS_MS: u64 = 10_000;
+
 /// Drive mode types one character per SendInput call, with [`TYPE_GAP_MS`]
 /// between characters: each `Unicode` event becomes one event per character
 /// with a pause between them, and `drive` sends each run between pauses as
@@ -40,16 +44,29 @@ pub fn pace_typing(events: &[PlannedEvent]) -> (Vec<PlannedEvent>, Vec<bool>) {
     (out, gap)
 }
 
+/// What the user pressed or scrolled since the count was `at_start` stops a
+/// line, and so do hooks that are lost.
+pub fn no_input_since(at_start: u64, now: u64) -> Result<(), String> {
+    if now == u64::MAX {
+        return Err("interrupted: the input hooks are lost".into());
+    }
+    if now != at_start {
+        return Err("interrupted: user input while typing".into());
+    }
+    Ok(())
+}
+
 /// What drive mode checks before each typed character after the first: a long
 /// line types for seconds, and Esc twice, a takeover, held modifiers and the
 /// window in front are otherwise only looked at between commands. Any change
-/// stops the line.
+/// stops the line, but Ctrl alone only holds it up.
 pub struct TypingWatch<'a> {
     /// A count of user input the hooks saw (key or button down, scroll);
     /// any change since the line began stops it, and so does `u64::MAX`,
     /// which the caller reports when the hooks are lost.
     pub user_input: &'a dyn Fn() -> u64,
-    /// `modifier_guard` for the keys held now, given what the agent holds.
+    /// `modifier_guard` for the keys held now, given what the agent holds. It may
+    /// take its time.
     pub modifiers: &'a dyn Fn(&Held) -> Result<(), String>,
     /// The window in front now.
     pub front: &'a dyn Fn() -> isize,
@@ -81,24 +98,16 @@ impl<'a> TypingWatch<'a> {
     /// check, after the line's first character, so a click earlier in the
     /// same batch may still bring a window forward.
     pub fn check(&mut self, held: &Held) -> Result<(), String> {
-        let input = (self.user_input)();
-        if input == u64::MAX {
-            return Err("interrupted: the input hooks are lost".into());
-        }
-        if input != self.input_at_start {
-            return Err("interrupted: user input while typing".into());
-        }
+        no_input_since(self.input_at_start, (self.user_input)())?;
+        // Before it waits for Ctrl: another one may come to the front meanwhile.
+        let window = *self.window.get_or_insert_with(self.front);
         (self.modifiers)(held)?;
         let now = (self.front)();
         if !(self.on_target)(now) {
             return Err("off_target_window: the target app is no longer in front".into());
         }
-        match self.window {
-            None => self.window = Some(now),
-            Some(w) if w != now => {
-                return Err("off_target_window: another window came to the front while typing".into());
-            }
-            Some(_) => {}
+        if now != window {
+            return Err("off_target_window: another window came to the front while typing".into());
         }
         Ok(())
     }

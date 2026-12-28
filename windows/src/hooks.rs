@@ -33,7 +33,8 @@ pub const VK_RCONTROL: u32 = 0xA3;
 
 /// In the scan code of the left Control that Windows adds to AltGr, on a
 /// Spanish or a German keyboard for example: 0x21D, where the key itself has
-/// 0x1D. No document of Microsoft says so. QEMU tells it by the same bit.
+/// 0x1D. In `kbd.h`, Microsoft calls that bit of a key message FAKE_KEYSTROKE.
+/// QEMU tells it by the same one.
 const ADDED_TO_ALTGR: u32 = 0x200;
 
 /// What a GetMessageW return value means for a message loop: a message to
@@ -57,9 +58,8 @@ pub fn pumped(get_message: i32) -> Pumped {
 /// Input that stops a typed line in drive mode: a key or button press or a
 /// scroll by the user, not the agent's own tagged input. Releases and plain
 /// pointer moves do not count. Nor does Control alone, which may be for the
-/// voice: with another key it is that key that counts. A line still ends while
-/// Control is held, by `modifier_guard` of the keys: what is typed then would be
-/// a shortcut.
+/// voice: with another key it is that key that counts. While it is held the line
+/// waits, by `modifier_guard` of the keys: what is typed then would be a shortcut.
 pub fn counts_as_user_input(e: &UserEvent) -> bool {
     e.tag != EVENT_TAG
         && matches!(
