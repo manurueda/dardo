@@ -6,8 +6,9 @@ mod actions;
 
 use async_stream::try_stream;
 use dardo_http::Http;
-use dardo_kernel::config::MissingKey;
+use dardo_kernel::config::Access;
 use dardo_kernel::{Model, ModelError, Turn};
+use dardo_providers::Provider;
 use futures_util::stream::LocalBoxStream;
 use serde_json::json;
 
@@ -19,8 +20,8 @@ const SCREEN: (u32, u32) = (1280, 800);
 pub struct ComputerUse(Service);
 
 impl ComputerUse {
-    pub fn new(http: &Http, model: &str, key: Result<&str, MissingKey>, base_url: &str) -> ComputerUse {
-        ComputerUse(Service::new(http, "gemini-computer-use", model, key, base_url))
+    pub fn new(http: &Http, provider: &Provider, model: &str, access: Access<'_>) -> ComputerUse {
+        ComputerUse(Service::new(http, provider, model, access))
     }
 }
 
@@ -30,7 +31,7 @@ impl Model for ComputerUse {
     }
 
     fn stream<'a>(&'a self, turn: Turn<'a>) -> LocalBoxStream<'a, Result<String, ModelError>> {
-        let screen = turn.images.last().map_or(SCREEN, |f| (f.width, f.height));
+        let screen = turn.shown().map_or(SCREEN, |f| (f.width, f.height));
         let tools = json!([{"computerUse": {"environment": "ENVIRONMENT_DESKTOP"}}]);
         Box::pin(try_stream! {
             // What it writes is talk, not lines: it is said, a line at a time.
@@ -67,13 +68,22 @@ fn said(talk: &mut String) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::testing::{counted, events, frame, reply_to, sent, text_of};
+    use std::rc::Rc;
+
+    use crate::testing::{counted, events, frame, made, reply_to, sent, text_of, unended};
     use dardo_http::testing::{Answer, StubServer};
-    use dardo_kernel::StreamTiming;
+    use dardo_kernel::{Message, Role, StreamTiming};
+    use dardo_providers::Trouble;
+    use futures_util::StreamExt;
     use serde_json::Value;
 
-    fn at(server: &StubServer) -> ComputerUse {
-        ComputerUse::new(&Http::new(), "models/gemini-4-neon", Ok("g"), &server.url("/v1beta"))
+    fn at(server: &StubServer) -> Rc<dyn Model> {
+        let key = ("GEMINI_API_KEY", "g");
+        made(
+            "gemini-computer-use:models/gemini-4-neon",
+            server.url("/v1beta"),
+            &[key],
+        )
     }
 
     fn parts(parts: Value) -> Value {
@@ -95,11 +105,12 @@ mod tests {
                 call("teleport_cursor", json!({})),
             ])),
             parts(json!([{"text": " \n"}, {"text": "All\ndone"}, {"text": "bye"}])),
-            json!({"usageMetadata": {"promptTokenCount": 1200, "candidatesTokenCount": 45}}),
+            json!({"candidates": [{"finishReason": "STOP"}],
+                   "usageMetadata": {"promptTokenCount": 1200, "candidatesTokenCount": 45}}),
         ])]);
         let (model, timing) = (at(&server), StreamTiming::start());
         assert_eq!(model.name(), "gemini-computer-use:gemini-4-neon");
-        let pieces = reply_to(&model, "go", &[frame(1440, 900)], &timing).await.unwrap();
+        let pieces = reply_to(&*model, "go", &[frame(1440, 900)], &timing).await.unwrap();
         let lines: Vec<&str> = pieces.iter().map(|piece| piece.trim_end()).collect();
         assert_eq!(
             lines,
@@ -132,13 +143,37 @@ mod tests {
 
     #[tokio::test]
     async fn an_action_shows_that_it_works_without_the_thinking_setting() {
-        let click = || events(&[parts(json!([call("click", json!({"x": 500, "y": 500}))]))]);
-        let server = StubServer::start([Answer::status(400, "{}"), click(), click()]);
+        let end = json!({"candidates": [{"finishReason": "STOP"}]});
+        let click = parts(json!([call("click", json!({"x": 500, "y": 500}))]));
+        let clicks = events(&[click, end]);
+        let server = StubServer::start([Answer::status(400, "{}"), clicks.clone(), clicks]);
         let model = at(&server);
         for _ in 0..2 {
-            assert_eq!(text_of(&model, &[]).await, "click 640 400\n");
+            assert_eq!(text_of(&*model, &[]).await, "click 640 400\n");
         }
         let sent = sent(&server);
         assert!(sent[0] != sent[1] && sent[1] == sent[2]);
+    }
+
+    /// An action is whole when it comes, and of what it was about to say nobody hears a half.
+    #[tokio::test]
+    async fn what_it_did_before_it_broke_off_counts() {
+        let half = [
+            parts(json!([call("click", json!({"x": 500, "y": 500}))])),
+            parts(json!([{"text": "Now I ty"}])),
+        ];
+        let server = StubServer::start([unended(&half)]);
+        let (model, timing) = (at(&server), StreamTiming::start());
+        let messages = [Message::new(Role::User, "go")];
+        let turn = Turn {
+            messages: &messages,
+            max_tokens: 800,
+            timing: &timing,
+        };
+        let reply: Vec<_> = model.stream(turn).collect().await;
+        assert_eq!(reply[0], Ok("click 640 400\n".into()));
+        let trouble = reply[1].as_ref().unwrap_err().trouble.clone();
+        let of = "Gemini for computers";
+        assert_eq!((reply.len(), trouble), (2, Some(Trouble::BrokeOff { of })));
     }
 }

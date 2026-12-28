@@ -9,10 +9,11 @@ use std::time::Duration;
 
 use dardo_gate::Reply;
 use dardo_gate::early::Why;
+use dardo_kernel::model::Space;
 use dardo_kernel::{Frame, Job};
 use dardo_language::Texts;
 use dardo_lines::repeating::Repeating;
-use dardo_lines::{Grammar, quote};
+use dardo_lines::{Grammar, Scale, quote};
 use dardo_list::{self as list, Id};
 use dardo_planner::{Ended, How, why_unread};
 use dardo_text::text::prefix;
@@ -243,9 +244,15 @@ impl Tools {
         self.in_hand().filter(|_| !is_at_its_own)?.named(which?)
     }
 
-    /// The model that writes the lines, by its name.
-    pub fn are_for(&self, model: &str) {
+    /// The model that writes the lines, by its name, and what it writes X Y in.
+    pub fn are_for(&self, model: &str, space: Space) {
         self.in_claude_code.set(model.starts_with("claude-code"));
+        self.targets.are_in(space);
+    }
+
+    /// What the numbers in its lines count.
+    pub fn scale(&self) -> Scale {
+        self.targets.scale()
     }
 
     /// What the model does from now on is for what the user said last. If not, it
@@ -2495,7 +2502,7 @@ mod tests {
             ("ollama:m", true, "type \"/logout\"", true),
         ] {
             let tools = world.tools(unbounded_channel().0);
-            tools.are_for(model);
+            tools.are_for(model, Space::Pixels);
             world.desk.is_in_a_terminal.set(in_a_terminal);
             assert_eq!(act(&tools, line).await, runs, "{model}: {line}");
             assert!(act(&tools, line).await, "they may want just that");

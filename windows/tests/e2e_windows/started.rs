@@ -3,11 +3,13 @@
 use std::fs::File;
 use std::io::Read;
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
+use std::path::Path;
 use std::process::{self, Command, Stdio};
 use std::thread::sleep;
 use std::time::Duration;
 
 use dardo_console::testing::Computer;
+use dardo_console::typing::takes_a_server_of_their_own;
 use dardo_windows::win;
 use windows::Win32::Foundation::HANDLE;
 use windows::Win32::Storage::FileSystem::PIPE_ACCESS_DUPLEX;
@@ -22,15 +24,22 @@ use crate::desktop::enabled;
 use crate::home;
 use crate::opened::{Fixture, Notepad, wait_for};
 
-/// As in VS Code or Alacritty, whose console shows no window. Returns what they read.
+const PROGRAM: &str = env!("CARGO_BIN_EXE_dardo-windows");
+
+/// As in VS Code or Alacritty, whose console shows no window.
+fn in_a_hidden_console(program: &Path, given: &[&str]) -> Command {
+    let mut console = Command::new("conhost.exe");
+    console.args(["--headless", "--width", "200", "--height", "50", "--"]);
+    console.arg(program).args(given);
+    console
+}
+
+/// Returns what they read.
 fn run_in_a_hidden_console(replies: &[&str]) -> String {
     let home = home(replies);
     let folder = home.claude.ancestors().nth(3).expect("where they have their files");
-    let mut console = Command::new("conhost.exe")
-        .args(["--headless", "--width", "200", "--height", "50", "--"])
-        .arg(env!("CARGO_BIN_EXE_dardo-windows"))
-        .args(["--yes", "--decider", "local", "--max-width", "7680"])
-        .args(["--seconds", "60", "--text", "try it"])
+    let given = ["--yes", "--decider", "local", "--max-width", "7680", "--seconds", "60"];
+    let mut console = in_a_hidden_console(PROGRAM.as_ref(), &[&given[..], &["--text", "try it"]].concat())
         .envs([("HOME", folder), ("USERPROFILE", folder)])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -63,11 +72,19 @@ fn the_window_that_it_was_started_in_gets_no_click() {
     assert!(!pressed, "{told}");
 }
 
+/// Their key goes into the Credential Manager of this Windows, and out of it again.
+#[test]
+fn a_server_of_their_own_is_taken_by_answering() {
+    if enabled() {
+        takes_a_server_of_their_own(PROGRAM.as_ref(), in_a_hidden_console);
+    }
+}
+
 /// On a screen that is none.
 fn program(computer: &Computer, more: &[&str]) -> Command {
     let home = computer.home.path();
     let script = home.join("script");
-    let mut program = Command::new(env!("CARGO_BIN_EXE_dardo-windows"));
+    let mut program = Command::new(PROGRAM);
     program
         .args(["--fake", "--decider", "local", "--provider", "fake:script"])
         .args(more)

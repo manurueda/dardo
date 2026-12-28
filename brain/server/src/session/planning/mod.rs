@@ -18,7 +18,6 @@ use dardo_data::{By, End};
 use dardo_gate::{AskedFor, is_an_answer, names_what_not};
 use dardo_kernel::job::unless;
 use dardo_kernel::model::Space;
-use dardo_kernel::online::Online;
 use dardo_kernel::{Conversation, Decider, egress};
 use dardo_live::Ordered;
 use dardo_planner::{Briefing, Ended, Minds, Outcome, Planner, Runner, drawing_news, untyped};
@@ -53,6 +52,13 @@ pub struct Started {
     /// Whoever does it can be told of more: [`Planning::adds`].
     pub takes_more: bool,
     pub work: JoinHandle<()>,
+}
+
+/// Whoever can say what a picture shows.
+pub struct Looker {
+    pub judge: Rc<dyn Decider>,
+    /// On this computer, so it needs no internet, and maybe more time.
+    pub is_here: bool,
 }
 
 /// What everybody needs who does a task: which it is, what it is for, and the
@@ -302,6 +308,8 @@ impl Planning {
     }
 
     fn by_a_model(&self) -> Result<Way, Refusal> {
+        let config = &self.place.config;
+        check_key(&config.provider, config)?;
         match self.for_an_errand() {
             Some(model) => Ok(Way::Errand(model, None)),
             None => self.planned(),
@@ -311,7 +319,6 @@ impl Planning {
     fn planned(&self) -> Result<Way, Refusal> {
         let place = &self.place;
         let spec = place.config.provider.clone();
-        check_key(&spec, &place.config, &place.terms)?;
         if is_scripted(&spec) && !place.terms.takes_scripts(place.terms.mode()) {
             return Err(Refusal::Scripted);
         }
@@ -321,27 +328,25 @@ impl Planning {
             Some(decider) => Some(decider.clone()),
             None => self.second_look(&spec)?,
         };
-        // One on this computer needs none.
-        let online = match egress::is_local(egress::Job::Planner, &spec, &place.config) {
-            true => Online::default(),
-            false => place.config.online.clone(),
-        };
         let minds = Minds {
             model,
-            online,
+            online: egress::online_for(&spec, &place.config),
             decider,
             checker,
         };
         Ok(Way::Planned(spec, minds))
     }
 
-    /// Whoever can say what a picture shows. `None`: nobody here sees one.
-    pub fn looker(&self) -> Judge {
-        let place = &self.place;
-        match place.decider()?.filter(|decider| !decider.text_only()) {
-            Some(decider) => Ok(Some(decider)),
-            None => place.services.decider(&format!("structured:{}", place.config.provider)),
-        }
+    /// The decider, or whoever thinks where that sees no picture. `None`: nobody here sees one.
+    pub fn looker(&self) -> Result<Option<Looker>, String> {
+        let (place, config) = (&self.place, &self.place.config);
+        let thinks = format!("structured:{}", config.provider);
+        let (spec, judge) = match place.decider()?.filter(|decider| !decider.text_only()) {
+            Some(decider) => (&config.decider, Some(decider)),
+            None => (&thinks, place.services.decider(&thinks)?),
+        };
+        let is_here = egress::is_local(egress::Job::Decider, spec, config);
+        Ok(judge.map(|judge| Looker { judge, is_here }))
     }
 
     /// Where no decider can tell whether a task is done, its own model looks
@@ -874,7 +879,11 @@ mod tests {
         let turn = ready.place.floor.take();
         assert_eq!(refused(&ready, "add up the budget"), BUSY.into());
         drop(turn);
-        assert_eq!(refused(&world("openai:x"), "add up the budget").code(), "missing_key");
+        for mode in ["background", "drive"] {
+            let world = World::with(json!({"mode": mode}), ScriptedModel::new([""; 0]), with("openai:x"));
+            world.services.kept.replace(Some(ScriptedModel::new([""; 0])));
+            assert_eq!(refused(&world, "add up the budget").code(), "missing_key", "{mode}");
+        }
         assert_eq!(refused(&world("fake:demo"), "add up the budget"), Refusal::Scripted);
     }
 

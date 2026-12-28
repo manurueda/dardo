@@ -74,10 +74,18 @@ impl Told {
 }
 
 fn in_the_stream(info: &Value, now: f64) -> Vec<Limit> {
+    let mut all: Vec<Limit> = shares(info, now).map(|(_, limit)| limit).collect();
+    all.dedup();
+    all
+}
+
+/// Each of them with how much of it is used, as a part of one. What people are shown is rounded up: 99.1 % is 100 there.
+fn shares(info: &Value, now: f64) -> impl Iterator<Item = (f64, Limit)> {
+    let share = |hours, used: Option<f64>, until| used.zip(limit(hours, used, until, now));
     let every = &info["unifiedWindows"];
     let of_all = OF_ALL.map(|(name, hours)| {
         let one = &every[name];
-        limit(hours, one["utilization"].as_f64(), one["resetsAt"].as_f64(), now)
+        share(hours, one["utilization"].as_f64(), one["resetsAt"].as_f64())
     });
     // Older versions name only the one that counts now, and how much of it is used once
     // that is a lot.
@@ -90,10 +98,22 @@ fn in_the_stream(info: &Value, now: f64) -> Vec<Limit> {
     let named = known
         .into_iter()
         .find(|(known, _)| *known == name)
-        .and_then(|(_, hours)| limit(hours, used, info["resetsAt"].as_f64(), now));
-    let mut all: Vec<Limit> = of_all.into_iter().chain([named]).flatten().collect();
-    all.dedup();
-    all
+        .and_then(|(_, hours)| share(hours, used, info["resetsAt"].as_f64()));
+    of_all.into_iter().chain([named]).flatten()
+}
+
+/// Until when nothing is left: until the last of those that are used up begins anew.
+/// `None`: something is, as far as this says it. `info`: as it stands in the stream.
+pub fn full_until(info: &Value, now: f64) -> Option<f64> {
+    let is_of_one = info["rateLimitType"]
+        .as_str()
+        .is_some_and(|name| OF_THIS_ONE.contains(&name));
+    // Another model of the same plan may answer at once, whatever else is full.
+    if is_of_one && info["status"] == "rejected" {
+        return None;
+    }
+    let full = shares(info, now).filter(|(used, _)| *used >= 1.0);
+    full.map(|(_, one)| one.until).reduce(f64::max)
 }
 
 /// What it answers when it is asked, where all of them have a name. `models`: those that
@@ -296,6 +316,49 @@ mod tests {
         assert_eq!(old("allowed_warning", "seven_day_opus", json!(0.8)), [(168, 80, SOON)]);
         // Who has used up a plan can go on for money. That is no part of the plan.
         assert_eq!(old("allowed_warning", "overage", json!(0.8)), []);
+    }
+
+    #[test]
+    fn nothing_is_left_until_the_last_full_one_begins_anew() {
+        let both = |five_hours: f64, week: f64| {
+            json!({"unifiedWindows": {
+                "five_hour": {"utilization": five_hours, "resetsAt": SOON},
+                "seven_day": {"utilization": week, "resetsAt": MONDAY},
+            }})
+        };
+        for (info, until) in [
+            (both(1.0, 0.3), Some(SOON)),
+            (both(1.0, 1.0), Some(MONDAY)),
+            // It is shown as 100, and there is a little left.
+            (both(0.999, 0.3), None),
+            // As older versions say it.
+            (
+                json!({"status": "rejected", "rateLimitType": "five_hour", "resetsAt": SOON}),
+                Some(SOON),
+            ),
+            (json!({"status": "rejected"}), None),
+            (Value::Null, None),
+        ] {
+            assert_eq!(full_until(&info, NOW), until, "{info}");
+        }
+    }
+
+    #[test]
+    fn the_week_of_one_model_is_not_the_end_of_everything() {
+        for name in OF_THIS_ONE {
+            let mut info = json!({"status": "rejected", "rateLimitType": name, "resetsAt": MONDAY});
+            assert_eq!(full_until(&info, NOW), None, "{info}");
+            // As newer versions say it, and beside a limit that is full, too.
+            info["unifiedWindows"] = json!({
+                "five_hour": {"utilization": 1.0, "resetsAt": SOON},
+                "seven_day": {"utilization": 0.4, "resetsAt": MONDAY},
+            });
+            assert_eq!(full_until(&info, NOW), None, "{info}");
+            // It is not that one that says no.
+            info["status"] = json!("allowed");
+            info["resetsAt"] = Value::Null;
+            assert_eq!(full_until(&info, NOW), Some(SOON), "{info}");
+        }
     }
 
     #[test]

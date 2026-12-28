@@ -102,15 +102,20 @@ pub enum Came {
     Stopped,
     /// Nobody could do it, or look.
     Nothing,
+    /// The same, and nobody could the next time either. Why, for the user.
+    Never(String),
 }
 
 /// Why one has ended by itself.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Over {
     IsSo,
     /// It has gone on for as long, or as many times, as they wanted.
     Enough,
+    /// It came to nothing each time.
     InVain,
+    /// It would each time, and this is why.
+    Never(String),
 }
 
 /// Why it cannot be as they want it.
@@ -427,7 +432,7 @@ impl Repeats {
         let at = self.position(id)?;
         let one = &mut self.all[at];
         one.in_vain = match came {
-            Came::Nothing => one.in_vain + 1,
+            Came::Nothing | Came::Never(_) => one.in_vain + 1,
             Came::Stopped => one.in_vain,
             Came::NotYet(_) | Came::Unseen | Came::IsSo | Came::Done => 0,
         };
@@ -439,11 +444,12 @@ impl Repeats {
         one.unseen = match came {
             Came::Unseen => one.unseen.saturating_add(1),
             Came::NotYet(_) | Came::IsSo => 0,
-            Came::Done | Came::Stopped | Came::Nothing => one.unseen,
+            Came::Done | Came::Stopped | Came::Nothing | Came::Never(_) => one.unseen,
         };
         let is_heard = matches!(came, Came::IsSo | Came::Done);
         let over = match came {
             Came::Nothing => (one.in_vain >= IN_VAIN).then_some(Over::InVain),
+            Came::Never(why) => Some(Over::Never(why)),
             Came::Stopped => None,
             Came::IsSo if !one.wish.always => Some(Over::IsSo),
             Came::Unseen => one.counts().then_some(Over::Enough),
@@ -1036,6 +1042,17 @@ mod tests {
         repeats.begin(looks(3600), NOW).unwrap();
         turn(&mut repeats, NOW, 1.0, Came::Nothing);
         assert_eq!(repeats.all()[0].next, NOW + 3600.0);
+    }
+
+    /// Its model takes no pictures, for one: the next look would come to the same.
+    #[test]
+    fn it_ends_at_once_when_nobody_could_the_next_time_either() {
+        let mut repeats = Repeats::default();
+        repeats.begin(looks(60), NOW).unwrap();
+        let why = || "It takes no pictures.".to_owned();
+        let over = turn(&mut repeats, NOW, 1.0, Came::Never(why()));
+        assert_eq!(over, Some(Over::Never(why())));
+        assert!(repeats.all().is_empty());
     }
 
     #[test]

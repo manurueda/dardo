@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread;
 use std::time::Duration;
 
-use serde_json::Value;
+use serde_json::{Value, json};
 
 /// Discard, which no computer serves any more. The port of a server that is
 /// gone may be the next test's.
@@ -22,7 +22,18 @@ pub struct Answer {
     headers: Vec<(String, String)>,
     body: Vec<u8>,
     delay: Duration,
-    breaks_off: bool,
+    last: Last,
+}
+
+/// What comes behind the body.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Last {
+    /// That was all of it.
+    End,
+    /// More was to come, and the connection breaks.
+    Break,
+    /// More was to come, and nothing does.
+    Nothing,
 }
 
 impl Answer {
@@ -32,7 +43,7 @@ impl Answer {
             headers: vec![],
             body: body.into(),
             delay: Duration::ZERO,
-            breaks_off: false,
+            last: Last::End,
         }
     }
 
@@ -52,8 +63,29 @@ impl Answer {
 
     /// The connection is gone before the end of the body.
     pub fn breaks_off(mut self) -> Answer {
-        self.breaks_off = true;
+        self.last = Last::Break;
         self
+    }
+
+    /// The body was to go on, and nothing more comes.
+    pub fn stands_still(mut self) -> Answer {
+        self.last = Last::Nothing;
+        self
+    }
+}
+
+/// As a server says it that speaks like OpenAI's.
+impl Answer {
+    /// Which models it has.
+    pub fn models(ids: &[&str]) -> Answer {
+        let all: Vec<Value> = ids.iter().map(|id| json!({ "id": id })).collect();
+        Answer::ok(json!({ "data": all }).to_string())
+    }
+
+    /// These words of a model, and it had no more to say.
+    pub fn words(words: &str) -> Answer {
+        let all = json!({"choices": [{"delta": {"content": words}, "finish_reason": "stop"}]});
+        Answer::ok(format!("data: {all}\n\ndata: [DONE]\n\n"))
     }
 }
 
@@ -135,18 +167,19 @@ fn serve(socket: TcpStream, state: &Mutex<State>) -> Option<()> {
             state.answers.pop_front()?
         };
         thread::sleep(answer.delay);
+        let missing = usize::from(answer.last != Last::End);
         let mut head = format!(
             "HTTP/1.1 {} Stub\r\ncontent-length: {}\r\n",
             answer.status,
-            answer.body.len() + usize::from(answer.breaks_off)
+            answer.body.len() + missing
         );
         for (name, value) in &answer.headers {
             head.push_str(&format!("{name}: {value}\r\n"));
         }
         head.push_str("\r\n");
-        let socket = socket.get_mut();
-        socket.write_all(&[head.as_bytes(), &answer.body].concat()).ok()?;
-        if answer.breaks_off {
+        let to = socket.get_mut();
+        to.write_all(&[head.as_bytes(), &answer.body].concat()).ok()?;
+        if answer.last == Last::Break {
             return None;
         }
     }

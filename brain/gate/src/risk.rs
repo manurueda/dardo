@@ -67,7 +67,7 @@ pub(crate) async fn judge(case: &Case<'_>, decider: Option<&dyn Decider>, limit:
                 Err(_) => failed("timed out"),
                 Ok(Err(DecideError::Unreachable(_))) => failed("unreachable"),
                 // It answered with nothing usable: broken, not away.
-                Ok(Err(DecideError::Malformed(_))) => (
+                Ok(Err(DecideError::Malformed(_) | DecideError::Blind(_))) => (
                     None,
                     format!("{name} (malformed reply) (decider returned no risk answer)"),
                 ),
@@ -173,6 +173,7 @@ mod tests {
 
     use dardo_kernel::Question;
     use dardo_kernel::decider::Judgment;
+    use dardo_providers::Trouble;
     use futures_util::future::LocalBoxFuture;
 
     use super::*;
@@ -313,6 +314,7 @@ mod tests {
                 odd(Err(DecideError::Malformed("half a reply".into()))),
                 "no risk answer",
             ),
+            (odd(Err(DecideError::Blind(Trouble::Scripted))), "no risk answer"),
         ] {
             let (score, backend) = click("", &decider).await;
             assert_eq!(score, None, "{backend}");

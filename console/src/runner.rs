@@ -1,9 +1,9 @@
 //! The program: from what the user typed to the end of what they asked for.
 
 use std::env;
-use std::mem;
 use std::time::Duration;
 
+use dardo::Settings;
 use dardo_kernel::config::Env;
 use dardo_kernel::recipient::recipients;
 use dardo_protocol::brain::Platform;
@@ -17,15 +17,13 @@ use crate::link::Link;
 use crate::privacy::{CaptureScope, TargetBinding, private_display};
 use crate::session::{Client, Terms, UserMonitor};
 use crate::terminal::{Console, Terminal};
+use crate::who;
 
 /// How long it can take until Esc is noticed.
 const LOOK_EVERY: Duration = Duration::from_millis(20);
 
 /// Every system gives the main display this number.
 const MAIN_DISPLAY: u32 = 1;
-
-/// What people type into a terminal to leave a program.
-const LEAVES: [&str; 3] = ["exit", "quit", "salir"];
 
 /// What the program of one system adds.
 pub struct System {
@@ -86,7 +84,8 @@ pub fn main(system: &System) -> ! {
     };
     let stays = args.text.is_none();
     let mut terminal = Console::default();
-    let Err(why) = run(system, args, &Env::from_process(), &mut terminal) else {
+    let env = Env::from_process().with_vault(dardo::vault());
+    let Err(why) = run(system, args, &env, &mut terminal) else {
         dardo::leave(0)
     };
     eprintln!("error: {why}");
@@ -113,10 +112,20 @@ fn work(system: &System, mut args: Args, env: &Env, terminal: &mut dyn Terminal)
         }
         terminal.tell(why);
     }
+    // Whoever gave a task waits for that, and a script for nobody.
+    let can_ask = args.text.is_none() && terminal.is_there();
+    if can_ask && !who::is_known(&args.settings, env, terminal)? {
+        return Ok(());
+    }
+    while session(system, &mut args, env, terminal)? {}
+    Ok(())
+}
+
+/// From their yes to the last thing that they ask for. Whether another one follows, with
+/// somebody else who thinks.
+fn session(system: &System, args: &mut Args, env: &Env, terminal: &mut dyn Terminal) -> Result<bool, String> {
     // Nobody listens or talks here.
-    let settings = mem::take(&mut args.settings)
-        .with("stt", "off")
-        .with("live_provider", "off");
+    let settings = args.settings.clone().with("stt", "off").with("live_provider", "off");
     let config = settings
         .settle_on_what_works(env.clone())
         .map_err(|why| why.to_string())?;
@@ -127,7 +136,7 @@ fn work(system: &System, mut args: Args, env: &Env, terminal: &mut dyn Terminal)
         terminal.tell("This is a screen that is none: nothing here is seen or touched.");
     } else {
         let sharing = Sharing {
-            what: shared(&args),
+            what: shared(args),
             whom: recipients([config.provider.as_str(), &config.decider], &config),
             hands: args.mode == Mode::Drive,
         };
@@ -148,14 +157,14 @@ fn work(system: &System, mut args: Args, env: &Env, terminal: &mut dyn Terminal)
         sharing.settle(env, args.yes, terminal)?;
     }
     let opened = match args.fake {
-        true => fake(&args),
-        false => (system.open)(&args)?,
+        true => fake(args),
+        false => (system.open)(args)?,
     };
     let terms = Terms {
         client: system.name.into(),
         platform: system.platform,
         mode: args.mode,
-        scope: scope(&args, &opened)?,
+        scope: scope(args, &opened)?,
         max_width: args.max_width,
         answers: terminal.is_there(),
         // The default is for programs that announce nothing.
@@ -167,13 +176,19 @@ fn work(system: &System, mut args: Args, env: &Env, terminal: &mut dyn Terminal)
     }
     let link = Link::start(config).map_err(|why| format!("the brain did not start: {why}"))?;
     let mut client = Client::new(terms, link, opened.backends, opened.user);
-    match args.text {
-        Some(text) => finish(&mut client, &text, terminal)?,
-        None => converse(&mut client, terminal),
+    match &args.text {
+        Some(text) => finish(&mut client, text, terminal)?.map(|()| false),
+        None => converse(&mut client, &mut args.settings, env, terminal),
     }
 }
 
-fn converse(client: &mut Client, terminal: &mut dyn Terminal) -> Result<(), String> {
+/// `true`: they want to go on with somebody else.
+fn converse(
+    client: &mut Client,
+    settings: &mut Settings,
+    env: &Env,
+    terminal: &mut dyn Terminal,
+) -> Result<bool, String> {
     let mut is_there = false;
     while let Some(text) = terminal.ask("\nWhat should Dardo do?") {
         is_there = true;
@@ -181,15 +196,21 @@ fn converse(client: &mut Client, terminal: &mut dyn Terminal) -> Result<(), Stri
         if text.is_empty() {
             continue;
         }
-        if LEAVES.contains(&text.to_lowercase().as_str()) {
+        if dardo::leaves(&text) {
             break;
+        }
+        if who::is_asked_for(&text) {
+            if who::is_another(settings, env, terminal) {
+                return Ok(true);
+            }
+            continue;
         }
         if let Err(why) = finish(client, &text, terminal)? {
             terminal.tell(&why);
         }
     }
     match is_there {
-        true => Ok(()),
+        true => Ok(false),
         false => Err("nobody is here to ask: say what to do with --text \"...\"".into()),
     }
 }
@@ -264,7 +285,7 @@ impl Question {
 }
 
 /// The first Esc may have stopped it, and the second is in what they type next.
-fn without_keys(typed: &str) -> String {
+pub fn without_keys(typed: &str) -> String {
     let words: String = typed.chars().map(|c| if c.is_control() { ' ' } else { c }).collect();
     words.trim().into()
 }

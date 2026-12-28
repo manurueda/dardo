@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use std::fmt;
 use std::rc::Rc;
 
+use dardo_providers::Trouble;
 use futures_util::future::LocalBoxFuture;
 use serde_json::{Map, Value};
 
@@ -87,12 +88,17 @@ pub enum DecideError {
     Malformed(String),
     /// The backend could not be reached.
     Unreachable(String),
+    /// Its model takes no pictures, and one was to be looked at. It says the same of the next one. For the safety gate
+    /// this is an answer that nobody can use.
+    Blind(Trouble),
 }
 
 impl fmt::Display for DecideError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let (DecideError::Malformed(m) | DecideError::Unreachable(m)) = self;
-        f.write_str(m)
+        match self {
+            DecideError::Malformed(why) | DecideError::Unreachable(why) => f.write_str(why),
+            DecideError::Blind(trouble) => trouble.fmt(f),
+        }
     }
 }
 

@@ -69,7 +69,10 @@ impl App {
             no_picture: self.unseen.is_some() && !self.is_blocked(),
             shortcut_problem: self.talk_keys.as_ref().err().cloned(),
             model: config.provider.clone(),
-            missing_key: config.missing_key(&config.provider).and_then(|key| key.variable),
+            missing_key: config
+                .missing_key(&config.provider)
+                .filter(|key| key.is_known)
+                .map(|key| key.variable.unwrap_or(key.name)),
         };
         if self.check.as_ref() != Some(&check) {
             // It is only for when something else does not work.

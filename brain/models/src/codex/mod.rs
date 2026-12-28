@@ -1,36 +1,39 @@
-//! `chatgpt:` plans on the user's ChatGPT plan, through their own Codex CLI.
+//! `chatgpt:` thinks on the user's ChatGPT plan, through their own Codex CLI.
 //!
-//! Codex runs as an app-server that is locked down (`launch`): it can only
-//! hand command lines to the one tool Dardo offers. They go through the
-//! same parser and safety gate as those of any other model. Each turn is a
-//! thread of its own that Codex does not save, since the planner sends the
-//! whole prompt and context every time.
+//! Codex runs as an app-server that is locked down (`launch`): it can only write,
+//! and hand command lines to the one tool Dardo offers it. They go through the
+//! same parser and safety gate as those of any other model. In a conversation
+//! (`kept`) one thread takes many turns. For the planner, who sends the whole
+//! prompt and context every time, each turn is a thread of its own. Codex saves
+//! none of them.
 
+mod kept;
 mod launch;
 mod problem;
 mod server;
-mod turn;
+mod thread;
 
+use std::borrow::Cow;
 use std::path::PathBuf;
 use std::rc::Rc;
 
 use async_stream::try_stream;
-use dardo_http::image::DataUrl;
 use dardo_kernel::config::Env;
-use dardo_kernel::{Frame, Message, Model, ModelError, Turn};
+use dardo_kernel::{Config, Message, Model, ModelError, Turn};
+use dardo_providers::{SignIn, Where};
 use dardo_text::text::strip;
 use futures_util::future::LocalBoxFuture;
 use futures_util::stream::LocalBoxStream;
-use serde::Serialize;
 use serde_json::{Value, json};
 use tokio::sync::OnceCell;
 
+pub use self::kept::KeptChatGpt;
 use self::launch::Launch;
-use self::problem::Asked;
+use self::problem::{Asked, not_ready};
 use self::server::Server;
-use self::turn::{CodexTurn, MAX_LINES, Said, TOOL};
+use self::thread::{Input, MAX_LINES, Said, TOOL, Thread};
 use crate::program::{Program, Programs};
-use crate::prompt::{said, system, transcript};
+use crate::prompt::{images, said, system, transcript};
 
 pub const SIGN_IN_HINT: &str = "Run `codex login` in Terminal and choose Sign in with ChatGPT.";
 pub const MISSING: &str = "Dardo could not find a trusted Codex CLI. Install it yourself (see \
@@ -51,6 +54,7 @@ pub struct ChatGpt {
     /// Empty: the one in Codex's own settings.
     model: String,
     effort: String,
+    choose_in: Where,
     codex: Option<Program>,
     /// Empty and private. Codex works here and not in a project of the user.
     folder: PathBuf,
@@ -58,41 +62,53 @@ pub struct ChatGpt {
 }
 
 impl ChatGpt {
-    pub fn new(model: &str, effort: &str, codex: Option<Program>, folder: PathBuf) -> ChatGpt {
+    pub fn new(model: &str, config: &Config) -> ChatGpt {
         let model = if model == "default" { "" } else { model };
         ChatGpt {
             name: format!("chatgpt:{}", if model.is_empty() { "default" } else { model }),
             model: model.into(),
-            effort: effort.into(),
-            codex,
-            folder,
+            effort: config.codex_effort.clone(),
+            choose_in: config.choose_in,
+            codex: find(&config.env, &config.codex_bin),
+            folder: config.data_dir.join("chatgpt-workdir"),
             launch: OnceCell::new(),
         }
     }
 
     async fn server(&self) -> Result<Rc<Server>, ModelError> {
-        let codex = self.codex.as_ref().ok_or_else(|| ModelError::other(MISSING))?;
+        let codex = self.codex.as_ref();
+        let codex = codex.ok_or_else(|| not_ready(MISSING, SignIn::NotInstalled))?;
         let launch = self.launch.get_or_try_init(|| Launch::locked_down(codex)).await?;
         private_folder(&self.folder)
             .map_err(|e| ModelError::other(format!("could not create {}: {e}", self.folder.display())))?;
         Server::shared(codex, launch, &self.folder).await
     }
 
-    fn thread(&self, messages: &[Message]) -> Value {
+    /// What a thread is started with.
+    fn thread(&self, instructions: String, tool: Option<Value>) -> Value {
         let mut thread = json!({
-            "baseInstructions": preamble() + &system(messages),
+            "baseInstructions": instructions,
             "sandbox": "read-only",
             "approvalPolicy": "never",
             "ephemeral": true,
-            "dynamicTools": [tool()],
             "config": {"web_search": "disabled"},
             "serviceName": "dardo",
             "cwd": self.folder,
         });
+        if let Some(tool) = tool {
+            thread["dynamicTools"] = json!([tool]);
+        }
         if !self.model.is_empty() {
             thread["model"] = self.model.as_str().into();
         }
         thread
+    }
+
+    fn asked(&self) -> Asked<'_> {
+        match &*self.model {
+            "" => Asked::Nothing,
+            model => Asked::Model(model, self.choose_in),
+        }
     }
 }
 
@@ -109,13 +125,13 @@ impl Model for ChatGpt {
     fn stream<'a>(&'a self, turn: Turn<'a>) -> LocalBoxStream<'a, Result<String, ModelError>> {
         Box::pin(try_stream! {
             let server = self.server().await?;
-            let ask = |thread_id| Ask { thread_id, input: input(turn.messages, turn.images), effort: &self.effort };
-            let mut codex = CodexTurn::start(server, &self.thread(turn.messages), ask).await?;
+            let how = self.thread(preamble() + &system(turn.messages), Some(tool()));
+            let mut thread = Thread::start(server, &how).await?;
+            thread.ask(input(turn.messages), &self.effort).await?;
             turn.timing.mark_headers();
-            let asked = if self.model.is_empty() { Asked::Nothing } else { Asked::Model(&self.model) };
-            let mut called = false;
+            let (mut chat, mut called) = (String::new(), false);
             loop {
-                match codex.next(asked, turn.timing).await? {
+                match thread.next(self.asked(), turn.timing).await? {
                     Said::Lines(lines) => {
                         for line in lines {
                             turn.timing.mark_token();
@@ -123,14 +139,16 @@ impl Model for ChatGpt {
                             yield line + "\n";
                         }
                     }
+                    Said::Text(text) => chat += &text,
+                    Said::Again(_) => chat.clear(),
                     // The model may write its lines as text instead. After a
                     // call the text is only talk.
-                    Said::End(chat) if !called && !strip(&chat).is_empty() => {
+                    Said::End if !called && !strip(&chat).is_empty() => {
                         turn.timing.mark_token();
                         yield format!("{}\n", strip(&chat));
                         break;
                     }
-                    Said::End(_) => break,
+                    Said::End => break,
                 }
             }
             turn.timing.mark_done();
@@ -177,38 +195,14 @@ fn tool() -> Value {
     })
 }
 
-/// The request of a turn.
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct Ask<'a> {
-    thread_id: String,
-    input: Vec<Input<'a>>,
-    #[serde(skip_serializing_if = "str::is_empty")]
-    effort: &'a str,
-}
-
-/// The screenshots travel inside the message, never as files.
-#[derive(Serialize)]
-#[serde(tag = "type", rename_all = "snake_case")]
-enum Input<'a> {
-    Image { url: DataUrl<'a> },
-    Text { text: String, text_elements: [(); 0] },
-}
-
-fn input<'a>(messages: &[Message], images: &'a [Rc<Frame>]) -> Vec<Input<'a>> {
+fn input(messages: &[Message]) -> Vec<Input<'_>> {
     let said: Vec<&Message> = said(messages).filter(|m| !m.content.is_empty()).collect();
-    let text = match said.as_slice() {
+    let text: Cow<str> = match said.as_slice() {
         [] => "Look at the screen and choose the next commands.".into(),
-        [one] => one.content.clone(),
-        several => transcript(several.iter().copied()),
+        [one] => one.content.as_str().into(),
+        several => transcript(several.iter().copied()).into(),
     };
-    let images = images.iter().map(|f| Input::Image { url: DataUrl(f) });
-    images
-        .chain([Input::Text {
-            text,
-            text_elements: [],
-        }])
-        .collect()
+    Input::of(images(messages), text)
 }
 
 #[cfg(all(test, unix))]
@@ -217,26 +211,35 @@ mod tests {
     use crate::testing::{Stub, counted, frame, reply_to, stand_still, text_of, until};
     use dardo_kernel::Role::{System, User};
     use dardo_kernel::StreamTiming;
+    use dardo_providers::{At, Trouble, find as row};
     use futures_util::future::join;
     use futures_util::{FutureExt, StreamExt};
     use std::time::Duration;
 
     const DONE: &str = r#"lines 7 c1 '["press cmd+t","done \"ok\""]'; chat 'All queued.'; finish"#;
 
-    fn model(stub: &Stub, model: &str) -> ChatGpt {
+    pub fn model(stub: &Stub, model: &str) -> ChatGpt {
         let env = stub.env();
-        ChatGpt::new(model, "low", find(&env, ""), env.home().join("data/chatgpt-workdir"))
+        let config = Config {
+            data_dir: env.home().join("data"),
+            env,
+            ..Config::default()
+        };
+        ChatGpt::new(model, &config)
     }
 
-    /// The methods it was sent.
-    fn asked(stub: &Stub) -> Vec<String> {
-        stub.messages()
-            .iter()
-            .filter_map(|m| m["method"].as_str().map(str::to_owned))
+    /// The methods it was sent. That nobody reads a thread any more comes whenever it
+    /// does.
+    pub fn asked(stub: &Stub) -> Vec<String> {
+        let messages = stub.messages();
+        let methods = messages.iter().filter_map(|m| m["method"].as_str());
+        methods
+            .filter(|method| *method != "thread/unsubscribe")
+            .map(str::to_owned)
             .collect()
     }
 
-    fn sent(stub: &Stub, method: &str) -> Value {
+    pub fn sent(stub: &Stub, method: &str) -> Value {
         stub.messages().iter().find(|m| m["method"] == method).unwrap()["params"].clone()
     }
 
@@ -425,10 +428,37 @@ mod tests {
         ] {
             let stub = Stub::codex(DONE);
             stub.set(settings);
-            let error = error(&stub, &model(&stub, "")).await;
-            assert!(error.starts_with(expected), "{error}");
+            let codex = model(&stub, "");
+            let error = reply_to(&codex, "go", &[], &StreamTiming::start()).await.unwrap_err();
+            let said = error.to_string();
+            assert!(said.starts_with(expected), "{said}");
+            // Whoever reads another language gets these words in a sentence of theirs.
+            let is_unsure = said.starts_with("could not confirm");
+            let odd = Trouble::Odd { of: "ChatGPT", said };
+            assert_eq!(error.trouble, is_unsure.then_some(odd));
             assert!(!asked(&stub).contains(&"thread/start".into()));
         }
+    }
+
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn one_that_does_not_even_say_hello_is_slow() {
+        let clock = stand_still();
+        let stub = Stub::codex(DONE);
+        // It hears all of it, and its output stays open.
+        stub.set(r#"case "$*" in app-server*) echo $$ >> "$seen/pids"; while read -r line; do :; done; exit ;; esac"#);
+        let (codex, timing) = (model(&stub, ""), StreamTiming::start());
+        let time_passes = async {
+            stub.wait_seen("pids", 1).await;
+            drop(clock);
+        };
+        let (reply, ()) = join(reply_to(&codex, "go", &[], &timing), time_passes).await;
+        let error = reply.unwrap_err();
+        assert_eq!(error.to_string(), "the Codex CLI did not answer initialize in 30 s");
+        let slow = Trouble::Slow {
+            of: "ChatGPT",
+            minutes: 1,
+        };
+        assert_eq!(error.trouble, Some(slow));
     }
 
     #[tokio::test(flavor = "local")]
@@ -500,7 +530,15 @@ mod tests {
         let stub = Stub::codex(&turn);
         assert_eq!(text_of(&model(&stub, ""), &[]).await, "press cmd+t\ndone \"ok\"\n");
         stub.tell("end");
-        stub.wait_seen("messages", 10).await;
+        // The start (5), the thread, the turn, the answer to the call, both refusals, and
+        // that nobody reads the thread any more.
+        stub.wait_seen("messages", 11).await;
+        let left = stub
+            .messages()
+            .into_iter()
+            .filter(|m| m["method"] == "thread/unsubscribe");
+        let left: Vec<Value> = left.map(|m| m["params"].clone()).collect();
+        assert_eq!(left, [json!({"threadId": "thr_1"})]);
         for id in [8, 9] {
             let refused = json!({"id": id, "error": {"code": -32601, "message": "not supported by Dardo"}});
             assert!(stub.messages().contains(&refused), "{id}");
@@ -573,6 +611,36 @@ mod tests {
         }
     }
 
+    /// Its words count where it has some, however far it had come.
+    #[tokio::test(flavor = "local")]
+    async fn whoever_ends_before_the_first_word_has_not_broken_off_in_the_middle() {
+        let ended = Trouble::Ended {
+            of: "Codex CLI",
+            command: "codex",
+        };
+        let no_room = Trouble::Odd {
+            of: "ChatGPT",
+            said: "no room on the disk".into(),
+        };
+        let says = "echo 'no room on the disk' >&2; exit 1";
+        let line = r#"lines 7 c1 '["press cmd+t"]'"#;
+        for (turn, trouble) in [
+            ("exit 1", &ended),
+            (&format!("{line}; exit 1"), &Trouble::BrokeOff { of: "ChatGPT" }),
+            (says, &no_room),
+            (&format!("{line}; {says}"), &no_room),
+        ] {
+            let stub = Stub::codex(turn);
+            let reply = reply_to(&model(&stub, ""), "go", &[], &StreamTiming::start()).await;
+            assert_eq!(reply.unwrap_err().trouble.as_ref(), Some(trouble), "{turn}");
+        }
+        // The system stops it before it has said hello.
+        let stub = Stub::codex(DONE);
+        stub.set(r#"case "$*" in app-server*) exit 1 ;; esac"#);
+        let error = model(&stub, "").warm().await.unwrap_err();
+        assert_eq!(error.trouble, Some(ended));
+    }
+
     #[tokio::test(flavor = "local")]
     async fn a_codex_that_stopped_is_started_again() {
         let stub = Stub::codex(&format!("[ $threads = 2 ] && exit 1; {DONE}"));
@@ -597,7 +665,6 @@ mod tests {
         let (one, two) = (StreamTiming::start(), StreamTiming::start());
         let turn = |timing| Turn {
             messages: &messages,
-            images: &[],
             max_tokens: 800,
             timing,
         };
@@ -621,7 +688,6 @@ mod tests {
             let (timing, messages) = (StreamTiming::start(), [Message::new(User, "go")]);
             let turn = Turn {
                 messages: &messages,
-                images: &[],
                 max_tokens: 800,
                 timing: &timing,
             };
@@ -631,6 +697,11 @@ mod tests {
                 tokio::time::pause();
                 let error = reply.next().await.unwrap().unwrap_err();
                 assert_eq!(error.to_string(), "the Codex turn took longer than 90 s");
+                let slow = Trouble::Slow {
+                    of: "ChatGPT",
+                    minutes: 2,
+                };
+                assert_eq!(error.trouble, Some(slow));
                 tokio::time::resume();
             }
             drop(reply);
@@ -640,15 +711,24 @@ mod tests {
         }
     }
 
-    #[tokio::test]
-    async fn without_the_cli_it_says_how_to_install_it() {
-        let codex = ChatGpt::new(
-            "",
-            "low",
-            find(&crate::testing::env(&[]), "/nonexistent/codex"),
-            PathBuf::new(),
-        );
-        let error = reply_to(&codex, "go", &[], &StreamTiming::start()).await.unwrap_err();
-        assert_eq!(error.to_string(), MISSING);
+    #[tokio::test(flavor = "local")]
+    async fn whoever_has_not_come_so_far_hears_what_comes_first() {
+        let Some(At::Program(program)) = row("chatgpt").map(|plan| plan.at) else {
+            panic!("a plan has a program");
+        };
+        let nowhere = Config {
+            codex_bin: "/nonexistent/codex".into(),
+            ..Config::default()
+        };
+        let stub = Stub::codex(DONE);
+        stub.set("account=null");
+        for (codex, says, trouble) in [
+            (ChatGpt::new("", &nowhere), MISSING, Trouble::NoProgram(program)),
+            (model(&stub, ""), SIGN_IN_HINT, Trouble::NoSignIn(program)),
+        ] {
+            let error = reply_to(&codex, "go", &[], &StreamTiming::start()).await.unwrap_err();
+            assert!(error.to_string().ends_with(says), "{error}");
+            assert_eq!(error.trouble, Some(trouble));
+        }
     }
 }

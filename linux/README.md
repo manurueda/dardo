@@ -16,6 +16,8 @@ dardo --text "find the invoice of March"   # does that and ends
 dardo --mode dry-run                       # tells what it would do, and does nothing
 dardo --mode background --private gedit --text "write down the date"
 dardo doctor                               # which model works here, and what to fix
+dardo use                                  # asks who should think, such as a server of your own
+dardo models                               # who else can think, and what each one needs
 dardo --help
 ```
 
@@ -68,10 +70,16 @@ It opens an app by its name in your language or in English, a folder, a link
 and a page of the settings ("Bluetooth settings"). It finds no tab by its name,
 as the app for the Mac does.
 
-Whoever names no model gets the first that works: a key in the environment,
-the Claude or ChatGPT plan of a Claude Code or Codex CLI that is signed in, or
-Ollama. Before the first picture Dardo says who gets to see what and what it
-uses, and asks for your yes, once for each of them (kept in `~/.dardo`).
+The first time Dardo asks who should think: the plan of a Claude Code or Codex CLI, a
+service, or a server of your own, with its address, its key and its model. Whoever you
+take is asked for a word at once, and kept once it has answered. To take another one, type
+`dardo use` where Dardo asks what to do, or in any terminal. Your key goes into the keyring
+of your desktop (GNOME Keyring, KWallet or whoever else offers the Secret Service), and
+nowhere else. Where there is none, as on a server, a variable of the environment holds it.
+With `--text`, and nobody chosen yet, the first that works does: one whose key you have in
+the environment, a plan that is signed in, or Ollama. Before the first picture Dardo says
+who gets to see what and what it uses, and asks for your yes, once for each of them (kept
+in `~/.dardo`).
 
 To know what a button is called, Dardo turns on the accessibility of your desktop
 as it starts, and leaves it on: another program may need it by then, such as a

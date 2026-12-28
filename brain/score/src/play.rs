@@ -10,6 +10,7 @@ use dardo::Outside;
 use dardo_http::Http;
 use dardo_kernel::config::{ConfigError, Sources};
 use dardo_kernel::connection::Connection;
+use dardo_kernel::model::System;
 use dardo_kernel::phrases::{Phrase, Phrases};
 use dardo_kernel::{Config, Conversation, Job, Model, Recognizer};
 use futures_util::future::{LocalBoxFuture, ready};
@@ -241,8 +242,8 @@ impl Outside for Played {
         Ok(self.claude.thinks(spec))
     }
 
-    fn claude(&self, _: &Config, model: &str, system: Box<dyn Fn() -> String>) -> Box<dyn Conversation> {
-        self.claude.talks(model, system)
+    fn conversation(&self, spec: &str, _: &Config, _: &Http, system: System) -> Option<Box<dyn Conversation>> {
+        Some(self.claude.talks(spec, system))
     }
 
     fn ask_limits<'a>(&self, _: &'a Config) -> LocalBoxFuture<'a, ()> {

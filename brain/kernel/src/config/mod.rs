@@ -3,8 +3,10 @@
 //! environment (`DARDO_*`) and the command line.
 //!
 //! Keys are never stored here. The settings only name the environment
-//! variable that holds each key.
+//! variable that holds each key; the others are in the safe place of the system
+//! (`vault`).
 
+mod access;
 mod address;
 mod env;
 mod keys;
@@ -13,6 +15,7 @@ mod load;
 mod remembered;
 mod shortcuts;
 mod to_do;
+mod user_file;
 mod words;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -23,6 +26,8 @@ use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 use dardo_language::Written;
+use dardo_providers::Where;
+pub use dardo_providers::{bare_model, split_spec};
 use dardo_text::tongue::Tongue;
 use serde::{Deserialize, Serialize};
 
@@ -32,15 +37,18 @@ use crate::model::Space;
 use crate::online::Online;
 use crate::phrases::Phrases;
 use crate::shared::Shared;
-use address::BASE_URLS;
-pub use address::{is_loopback, is_loopback_url};
+use crate::vault::SavedKeys;
+pub use access::Access;
+use address::usual_addresses;
+pub use address::{base_of, is_loopback, is_loopback_url};
 pub use env::{Env, is_same_name};
-use keys::KEY_ENVS;
-pub use keys::{MissingKey, bare_model, key_vendor, split_spec};
+use keys::usual_variables;
+pub use keys::{KeyPlace, MissingKey, key_vendor, whose_key, whose_keys};
 pub use load::Sources;
 pub use remembered::Remembered;
 pub use shortcuts::{SpokenShortcut, SpokenShortcuts};
 pub use to_do::ToDo;
+pub use user_file::{Setting, has_its_own_talker, user_file, write_settings};
 pub use words::Words;
 
 /// Who thinks and talks when the user names nobody: Claude Code, with the plan
@@ -163,19 +171,21 @@ pub struct Config {
     /// And what they say to have more done. In the app those of its settings
     /// count.
     pub shortcuts: SpokenShortcuts,
-    /// The speech model on this computer for Live with Claude Code, and for
-    /// push to talk when `stt` cannot run. Empty: the first one downloaded.
+    /// The speech model on this computer for Live with a model that reads, and
+    /// for push to talk when `stt` cannot run. Empty: the first one downloaded.
     pub local_stt: String,
     pub stt_early: EarlySpeech,
 
     // Live mode.
-    /// When Claude Code plans and this is not set, it is the same model.
-    /// `off`: there is no Live.
+    /// When Claude Code plans and this is not set, it is the same model. Anybody
+    /// else has to be named here, too, as `dardo use` does. One that thinks reads
+    /// what the user says, and a service such as `gemini-live` hears it. `off`:
+    /// there is no Live.
     pub live_provider: String,
     /// Finds what the accessibility table does not name; empty: nothing does.
     pub grounder: String,
-    /// Silence that ends an utterance before the live model answers. Claude
-    /// Code waits for at least half a second.
+    /// Silence that ends an utterance before the live model answers. One that
+    /// reads waits for at least half a second.
     pub live_silence_ms: u32,
     /// Claude Code begins while they still talk, with what can be taken back, and
     /// all that they want is on one list. Off: it waits until they have finished,
@@ -240,6 +250,10 @@ pub struct Config {
     /// tells them something, and ears on this computer before they write down what was said.
     #[serde(skip)]
     pub tongue: Shared<Tongue>,
+    /// Where the user gives a key, an address or the name of another model. The app that
+    /// starts a brain says it, if it has a page for that.
+    #[serde(skip)]
+    pub choose_in: Where,
     /// What the windows of that app are in, said at the same times: what stands there is called as it
     /// is there. `None`: it has none, or does not say it.
     #[serde(skip)]
@@ -247,6 +261,9 @@ pub struct Config {
 
     #[serde(skip)]
     pub env: Env,
+    /// What was read so far of the keys that the user saved.
+    #[serde(skip)]
+    pub saved: SavedKeys,
     /// The settings the user chose, as opposed to the defaults.
     #[serde(skip)]
     pub named: BTreeSet<String>,
@@ -294,11 +311,8 @@ impl Default for Config {
             data_dir: PathBuf::new(),
             app_notes: true,
             updates: true,
-            base_urls: BASE_URLS.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(),
-            key_envs: KEY_ENVS
-                .iter()
-                .map(|(k, v)| (k.to_string(), v.iter().map(|s| s.to_string()).collect()))
-                .collect(),
+            base_urls: usual_addresses(),
+            key_envs: usual_variables(),
             phrases: Phrases::default(),
             to_do: ToDo::default(),
             remembered: Remembered::default(),
@@ -308,8 +322,10 @@ impl Default for Config {
             online: Online::default(),
             limits: LimitsNow::default(),
             tongue: Shared::default(),
+            choose_in: Where::default(),
             shown: Shared::default(),
             env: Env::default(),
+            saved: SavedKeys::default(),
             named: BTreeSet::new(),
             notes: vec![],
         }

@@ -1,30 +1,40 @@
 //! The brain of Dardo, put together: the only place that picks adapters.
 //! And the command line over it.
 
+mod access;
 mod adapters;
 mod args;
+mod choose;
 mod doctor;
 mod given;
+mod hidden;
+mod key;
 mod live;
 mod mcp;
 mod models;
 mod notes;
 mod outside;
+mod question;
 pub mod runtime;
 mod serve;
 mod speech_model;
 mod start;
 mod tried;
+mod who;
 
 use std::env::args_os;
 use std::fmt;
 use std::io::{self, Write};
 
 use dardo_kernel::config::{ConfigError, Env};
+use dardo_providers::NotOpen;
+pub use dardo_vault::vault;
 
 use crate::args::Command;
 pub use crate::given::{Given, Settings};
+pub use crate::hidden::line as hidden_line;
 pub use crate::outside::{Installed, Outside};
+pub use crate::question::{Person, leaves};
 pub use crate::start::start;
 
 /// Why a command did not do what it was asked: a sentence for the user.
@@ -45,6 +55,26 @@ impl From<ConfigError> for Failure {
     fn from(error: ConfigError) -> Failure {
         Failure::Usage(error.to_string())
     }
+}
+
+impl From<NotOpen> for Failure {
+    fn from(why: NotOpen) -> Failure {
+        Failure::Other(why.to_string())
+    }
+}
+
+impl fmt::Display for Failure {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let (Failure::Usage(why) | Failure::Other(why)) = self;
+        f.write_str(why)
+    }
+}
+
+/// Asks somebody at a terminal who should think for Dardo. It is kept, in the settings of
+/// theirs, once whoever it is has answered. `false`: they left. An error is a sentence for them.
+pub fn ask_who_thinks(settings: &Settings, env: &Env, person: &mut dyn Person) -> Result<bool, String> {
+    let asked = choose::ask(settings, env, person);
+    asked.map(|taken| taken.is_some()).map_err(|why| why.to_string())
 }
 
 /// A line for whoever started the program. They may be gone, and what it does
@@ -77,7 +107,7 @@ fn run() -> Result<(), Failure> {
     let args: Result<Vec<String>, _> = args_os().skip(1).map(|arg| arg.into_string()).collect();
     let args = args.map_err(|arg| Failure::Usage(format!("{arg:?} is not text")))?;
     let command = args::parse(&args).map_err(Failure::Usage)?;
-    let env = Env::from_process();
+    let env = Env::from_process().with_vault(vault());
     match command {
         Command::Help => tell(args::HELP),
         Command::Version => tell(concat!("dardo ", env!("CARGO_PKG_VERSION"))),
@@ -85,6 +115,8 @@ fn run() -> Result<(), Failure> {
         Command::SpeechModel(action) => speech_model::run(action, env)?,
         Command::Notes(notes) => notes::run(notes, env)?,
         Command::Models(models) => models::run(models, env)?,
+        Command::Use(chosen) => choose::run(chosen, env)?,
+        Command::Key(key) => key::run(key, env)?,
         Command::Tried(tried) => tried::run(tried, env)?,
         Command::Doctor(doctor) => doctor::run(doctor, env)?,
         Command::Mcp => mcp::run(env)?,

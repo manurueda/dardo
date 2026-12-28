@@ -13,6 +13,8 @@ use tokio::io::AsyncWriteExt;
 
 use self::lock::{Lock, Next};
 use self::tokens::Took;
+use super::limits::{full_until, now};
+use super::problem::turn_error;
 use super::{ClaudeCode, ClaudeProcess, message, or_default};
 
 /// Each question has a process of its own. It is gone with the answer, and as soon as
@@ -66,14 +68,18 @@ impl ClaudeProcess {
             // the read.
             let _ = self.input.write_all_buf(&mut self.unsent).await;
             let Some(line) = self.output.recv().await else {
-                return Err(self.ended().await);
+                return Err(self.ended(false).await);
             };
             // First of all, for a line that does not fit has its tokens too.
             used.set(took.hears(&line));
+            if line["type"] == "rate_limit_event" {
+                self.known.full_until = full_until(&line["rate_limit_info"], now());
+            }
             match lock.hears(&line, rules)? {
                 Next::Nothing => {}
                 Next::Tell(line) => self.unsent.extend(format!("{line}\n").into_bytes()),
                 Next::Answer(answer) => return Ok(answer),
+                Next::Failed(said) => return Err(turn_error(&said, &self.known)),
             }
         }
     }

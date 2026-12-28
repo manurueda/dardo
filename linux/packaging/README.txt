@@ -8,7 +8,8 @@ What you need: a computer with a processor of Intel or AMD, and Ubuntu 24.04,
 Linux Mint 22, Debian 13, Fedora 40 or anything newer. Older ones cannot start
 it: ldd --version has to say 2.39 or more. And Claude Code, which does the
 thinking, with a Claude plan that includes it. https://claude.com/claude-code
-says how to get it: start it once and sign in.
+says how to get it: start it once and sign in. Instead of it, a server of your
+own can think, or a service that you have a key for.
 
 1. Open a terminal in this folder and install what Dardo looks at your screen
    with. Most desktops have it already.
@@ -25,10 +26,15 @@ says how to get it: start it once and sign in.
    password. If there is none, read "On Wayland" below first.
 
 3. Start it:  ./dardo
-   It says who gets to see your screen, and that it uses your mouse and your
+   The first time it asks who should think: type the number in front of Claude
+   Code, or that of your own server, and press Enter. Of a server it asks you
+   for the address, the key and the model, and tells you at once whether that
+   works.
+
+4. It says who gets to see your screen, and that it uses your mouse and your
    keyboard. If you agree, type y and press Enter.
 
-4. Type what you want, such as: open the text editor and write a shopping list
+5. Type what you want, such as: open the text editor and write a shopping list
    Then press Enter.
 
 To stop it, press Esc twice. A click or a key of yours stops it, too, while it
@@ -65,6 +71,8 @@ On Wayland no program sees what you press or click. So there
 If it does not start and names libpipewire, do step 1. If it says that nothing
 can think for it, ./dardo doctor tells you what to do about that.
 
+To let another model think, type this where Dardo asks what it should do, and
+press Enter: dardo use
+
 What it can do and what is missing: https://github.com/manurueda/dardo/tree/main/linux
-How to use another model than Claude Code stands there, too. To tell us what
-went wrong, click "Issues" at the top of that page.
+To tell us what went wrong, click "Issues" at the top of that page.

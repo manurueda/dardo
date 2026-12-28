@@ -3,19 +3,20 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::env::current_dir;
 use std::io;
+use std::path::PathBuf;
 
 use dardo_http::Http;
-use dardo_kernel::Config;
-use dardo_kernel::config::{ConfigError, Env, Sources};
+use dardo_kernel::config::{ConfigError, Env, Sources, user_file};
 use dardo_kernel::egress::keep_unnamed_local;
 use dardo_kernel::keyless::leave_out;
+use dardo_kernel::{Config, redact};
 use dardo_models::accounts;
 use dardo_models::first_model::{self, Plans};
 use dardo_speech::tongue_of;
-use tokio::runtime::{Builder, LocalOptions};
 use toml::{Table, Value};
 
 use crate::live::longer_silence;
+use crate::runtime;
 
 /// The options that are settings. Each is taken wherever settings are.
 const SETTINGS: [&str; 5] = ["provider", "decider", "stt", "stt-language", "runs-dir"];
@@ -91,7 +92,7 @@ impl Given {
 }
 
 /// Where settings come from, besides the usual files and the environment.
-#[derive(Debug, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct Settings {
     pub(crate) file: Option<String>,
     pub(crate) options: Table,
@@ -104,14 +105,34 @@ impl Settings {
         self
     }
 
+    /// As if the user had not typed it.
+    pub fn without(mut self, name: &str) -> Settings {
+        self.options.remove(name);
+        self
+    }
+
+    /// Whether nobody was chosen yet who thinks.
+    pub fn name_nobody(&self, env: &Env) -> Result<bool, ConfigError> {
+        let config = self.clone().load(env.clone())?;
+        Ok(!config.named.contains("provider"))
+    }
+
+    /// The file that a choice of the user's goes into.
+    pub(crate) fn of_the_user(&self, env: &Env) -> PathBuf {
+        self.file.as_ref().map_or_else(|| user_file(env), PathBuf::from)
+    }
+
+    /// Whoever has them says no key of the environment any more, whatever a service answers.
     pub fn load(self, env: Env) -> Result<Config, ConfigError> {
-        Config::load(Sources {
+        let config = Config::load(Sources {
             env,
             file: self.file.map(Into::into),
             working_directory: current_dir().ok(),
             overrides: self.options,
             app_provider: None,
-        })
+        })?;
+        redact::remember(redact::secrets_in(&config));
+        Ok(config)
     }
 
     /// What a brain can start with. Claude Code thinks for whoever names no
@@ -138,12 +159,9 @@ fn settled(mut config: Config) -> Config {
     config
 }
 
-/// Before anything runs, and so on a runtime of its own. Where none works the user
+/// Before anything runs. Where none works the user
 /// reads what to do now, and not once they have agreed and asked for something.
 fn look_for_a_model(config: &mut Config) -> io::Result<()> {
-    let runtime = Builder::new_current_thread()
-        .enable_all()
-        .build_local(LocalOptions::default())?;
     let asked = config.clone();
     let mut fix = None;
     let plans = async {
@@ -152,7 +170,7 @@ fn look_for_a_model(config: &mut Config) -> io::Result<()> {
         fix = report.claude.fix;
         plans
     };
-    let is_there = runtime.block_on(name_a_model(config, &Http::new(), plans));
+    let is_there = runtime::between_questions(name_a_model(config, &Http::new(), plans))?;
     if let Some(fix) = fix.filter(|_| !is_there) {
         config
             .notes
@@ -176,7 +194,7 @@ pub(crate) async fn name_a_model(config: &mut Config, http: &Http, plans: impl F
         return false;
     };
     config.notes.push(format!(
-        "you named no model, so this uses {spec}, which works here (another one: --provider)"
+        "you named no model, so this uses {spec}, which works here (another one: dardo use NAME)"
     ));
     config.provider = spec;
     true
@@ -257,7 +275,7 @@ mod tests {
         };
         let config = first("--decider local");
         assert_eq!(config.provider, "openai:gpt-6-luna");
-        let note = "you named no model, so this uses openai:gpt-6-luna, which works here (another one: --provider)";
+        let note = "you named no model, so this uses openai:gpt-6-luna, which works here (another one: dardo use NAME)";
         assert_eq!(config.notes, [note]);
         assert_eq!(first("--provider anthropic:m --decider local").provider, "anthropic:m");
     }
@@ -281,7 +299,7 @@ mod tests {
     }
 
     #[test]
-    fn a_silence_that_claude_code_does_not_keep_is_told() {
+    fn a_silence_that_nobody_keeps_is_told() {
         let notes = |ms, live| {
             let vars = [
                 ("DARDO_LIVE_SILENCE_MS", ms),
@@ -290,14 +308,30 @@ mod tests {
             ];
             settle("", &vars).notes
         };
-        let told = "live_silence_ms is 300, but Live with Claude Code waits for 500 ms: after less it would cut a \
-                    sentence in two";
-        assert_eq!(notes("300", "claude-code:m"), [told]);
+        for live in ["claude-code:m", "openai:m"] {
+            let told = format!(
+                "live_silence_ms is 300, but Live with {live} waits for 500 ms: after less it would cut a sentence \
+                 in two"
+            );
+            assert_eq!(notes("300", live), [told]);
+        }
         // Enough, or somebody else listens.
         for (ms, live) in [("500", "claude-code:m"), ("300", "off"), ("300", "openai-realtime:x")] {
-            assert!(!notes(ms, live).contains(&told.to_owned()), "{ms} {live}");
+            let is_told = notes(ms, live).iter().any(|note| note.contains("live_silence_ms"));
+            assert!(!is_told, "{ms} {live}");
         }
         assert!(settle("", &[]).notes.is_empty(), "nobody asked for less");
+    }
+
+    /// No command has to think of it.
+    #[test]
+    fn a_key_of_the_environment_is_scrubbed_from_then_on() {
+        let key = "sleepertothecoast";
+        let said = format!("no such key: {key}");
+        assert_eq!(redact::redact(&said), said, "nobody could know it by its shape");
+        let (settings, env) = typed("", &[("GROQ_API_KEY", key)]);
+        settings.load(env).unwrap();
+        assert_eq!(redact::redact(&said), "no such key: [redacted]");
     }
 
     #[test]

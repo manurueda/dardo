@@ -186,20 +186,20 @@ rm -rf ~/Library/Application\ Support/Dardo ~/.dardo ~/.config/dardo
 
 {{models.file}}
 
-```toml
-provider = "chatgpt:default"
-live_provider = "off"
-stt = "parakeet:ultra"
+```sh
+alias dardo=/Applications/Dardo.app/Contents/MacOS/Dardo
+dardo key openai
+dardo use openai
 ```
 
 {{models.file.means}}
 
-| {{models.you}} | `provider` | {{models.needs}} |
+| {{models.you}} | `dardo use` | {{models.needs}} |
 |---|---|---|
-| {{models.claude}} | `claude-code:claude-sonnet-5-6` | {{models.claude.needs}} |
-| {{models.chatgpt}} | `chatgpt:default` | {{models.chatgpt.needs}} |
-| {{models.own}} | `ollama:`, `lmstudio:`, `vllm:`, `openai-compatible:` | {{models.own.needs}} |
-| {{models.key}} | `openai:`, `anthropic:`, `gemini:`, `openrouter:`, `deepseek:`, `vercel:` | {{models.key.needs}} |
+| {{models.claude}} | `claude-code` | {{models.claude.needs}} |
+| {{models.chatgpt}} | `chatgpt` | {{models.chatgpt.needs}} |
+| {{models.own}} | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | {{models.own.needs}} |
+| {{models.key}} | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | {{models.key.needs}} |
 
 {{models.live}}
 

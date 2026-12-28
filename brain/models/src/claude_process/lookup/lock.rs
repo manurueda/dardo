@@ -7,7 +7,7 @@ use dardo_kernel::ModelError;
 use dardo_kernel::lookup::{Back, Rules, Use};
 use serde_json::{Value, json};
 
-use crate::claude_process::events::{is_on, result_error};
+use crate::claude_process::events::{is_on, why};
 use crate::claude_process::launch::{PAGE, SEARCH};
 
 /// The names of the one mode in which it asks: the help of Claude Code has another by now
@@ -25,6 +25,8 @@ pub enum Next {
     Tell(Value),
     /// It is over, and this is the last thing that it says.
     Answer(String),
+    /// It is over without an answer, and this is why, in its own words.
+    Failed(String),
 }
 
 #[derive(Default)]
@@ -45,7 +47,7 @@ impl Lock {
                 self.has_started = true;
             }
             // Also before that: then nobody is signed in.
-            Some("result") if line["is_error"] == true => return Err(result_error(line)),
+            Some("result") if line["is_error"] == true => return Ok(Next::Failed(why(line))),
             Some("assistant" | "control_request" | "user" | "result") if !self.has_started => {
                 return Err(not_allowed("did not report how it started"));
             }
@@ -53,8 +55,8 @@ impl Lock {
             Some("control_request") => return self.asks(line, rules).map(Next::Tell),
             Some("user") => self.brings(line, rules)?,
             Some("result") => {
-                let answer = line["result"].as_str().ok_or_else(|| result_error(line))?;
-                return Ok(Next::Answer(answer.into()));
+                let answer = line["result"].as_str().map(|answer| Next::Answer(answer.into()));
+                return Ok(answer.unwrap_or_else(|| Next::Failed(why(line))));
             }
             // There are more with every version, and nothing is used by any of them.
             _ => {}
@@ -352,8 +354,10 @@ mod tests {
 
     #[test]
     fn an_end_without_a_word_is_no_answer() {
+        let mut lock = Lock::default();
         let end = json!({"type": "result", "subtype": "error_during_execution", "is_error": false});
-        let why = stops(&[start(json!([SEARCH])), end]);
-        assert_eq!(why, "Claude Code error: error_during_execution");
+        lock.hears(&start(json!([SEARCH])), &mut OnlyFound::default()).unwrap();
+        let next = lock.hears(&end, &mut OnlyFound::default());
+        assert_eq!(next, Ok(Next::Failed("error_during_execution".into())));
     }
 }

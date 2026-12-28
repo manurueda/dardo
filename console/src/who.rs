@@ -1,0 +1,221 @@
+//! Who thinks, asked of the user in the terminal: before the first task if nobody was
+//! chosen yet, and later when they type the command for it. Whoever has a window for this
+//! program alone has no shell to type that in.
+
+use std::{io, mem};
+
+use dardo::{Person, Settings, ask_who_thinks};
+use dardo_kernel::config::Env;
+
+use crate::runner::without_keys;
+use crate::terminal::Terminal;
+
+/// `false`: they were asked, and left.
+pub fn is_known(settings: &Settings, env: &Env, terminal: &mut dyn Terminal) -> Result<bool, String> {
+    if !settings.name_nobody(env).map_err(|why| why.to_string())? {
+        return Ok(true);
+    }
+    let is_known = ask_who_thinks(settings, env, &mut AtTerminal(terminal))?;
+    if is_known {
+        terminal.tell("To choose again, type dardo use here.");
+    }
+    Ok(is_known)
+}
+
+/// Whether they typed that where they were asked for a task. A key is part of the question,
+/// and for the agent neither would be anything to do on the screen.
+pub fn is_asked_for(text: &str) -> bool {
+    let text = text.to_lowercase();
+    let mut words = text.split_whitespace();
+    words.next() == Some("dardo") && matches!(words.next(), Some("use" | "key"))
+}
+
+/// Whether somebody else thinks from now on, by `settings`.
+pub fn is_another(settings: &mut Settings, env: &Env, terminal: &mut dyn Terminal) -> bool {
+    // Whoever was named when the program started would count before them.
+    *settings = mem::take(settings).without("provider");
+    let taken = ask_who_thinks(settings, env, &mut AtTerminal(terminal));
+    taken.unwrap_or_else(|why| {
+        terminal.tell(&why);
+        false
+    })
+}
+
+struct AtTerminal<'a>(&'a mut dyn Terminal);
+
+impl Person for AtTerminal<'_> {
+    fn tell(&mut self, words: &str) {
+        self.0.tell(words);
+    }
+
+    fn ask(&mut self, question: &str) -> Option<String> {
+        self.0.ask(question).map(|typed| without_keys(&typed))
+    }
+
+    fn ask_unseen(&mut self, question: &str) -> io::Result<Option<String>> {
+        self.0.ask_unseen(question)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+    use std::sync::Arc;
+
+    use dardo_http::testing::{Answer, StubServer};
+    use dardo_kernel::testing::MemoryVault;
+    use dardo_protocol::brain::Platform;
+    use tempfile::TempDir;
+
+    use super::*;
+    use crate::args::Args;
+    use crate::runner::{System, Words, run};
+    use crate::testing::{Script, env};
+
+    const SYSTEM: System = System {
+        name: "dardo-test",
+        platform: Platform::Linux,
+        words: |_| Words::USUAL,
+        open: |_| Err("nobody asked for a real screen".into()),
+    };
+
+    /// Where nobody was chosen yet, and no plan is.
+    struct Computer {
+        home: TempDir,
+        vault: Arc<MemoryVault>,
+    }
+
+    impl Computer {
+        fn new() -> Computer {
+            Computer {
+                home: tempfile::tempdir().unwrap(),
+                vault: Arc::default(),
+            }
+        }
+
+        /// The program with these words, on a screen that is none.
+        fn starts(&self, given: &[&str], user: &mut Script) -> Result<(), String> {
+            let script = self.home.path().join("script");
+            fs::write(&script, "done \"The one before\"").unwrap();
+            let vars = [
+                ("DARDO_CLAUDE_BIN", "/nowhere"),
+                ("DARDO_CODEX_BIN", "/nowhere"),
+                ("DARDO_FAKE_SCRIPT_FILE", script.to_str().unwrap()),
+            ];
+            let env = env(self.home.path(), &vars).with_vault(self.vault.clone());
+            let given = [&["--fake", "--decider", "local"], given].concat();
+            let args = Args::read(&given.iter().map(ToString::to_string).collect::<Vec<_>>())?;
+            run(&SYSTEM, args, &env, user)
+        }
+
+        fn settings(&self) -> Option<String> {
+            fs::read_to_string(self.home.path().join(".config/dardo/config.toml")).ok()
+        }
+    }
+
+    /// Whether they read these, one after another.
+    fn reads(user: &Script, lines: &[&str]) -> bool {
+        let mut told = user.told.iter();
+        lines.iter().all(|line| told.any(|words| words == line))
+    }
+
+    #[test]
+    fn whoever_starts_it_for_the_first_time_names_a_server_of_theirs() {
+        let done = || Answer::words("done \"All set\"");
+        let server = StubServer::start([Answer::models(&["m"]), Answer::words("yellow"), done(), done()]);
+        let computer = Computer::new();
+        let address = server.url("/v1");
+        let mut user = Script::new(["openai-compatible", &address, "k-typed", "", "try it"]);
+        assert_eq!(computer.starts(&[], &mut user), Ok(()));
+        let lines = [
+            "From now on openai-compatible:m thinks for Dardo.",
+            "To choose again, type dardo use here.",
+            "All set",
+        ];
+        assert!(reads(&user, &lines), "{:#?}", user.told);
+        assert_eq!(user.unseen.len(), 1, "the key: {:?}", user.unseen);
+        assert_eq!(
+            computer.vault.keys(),
+            [("openai-compatible".to_owned(), "k-typed".to_owned())].into()
+        );
+
+        // From then on nobody asks.
+        let mut user = Script::new(["try it"]);
+        assert_eq!(computer.starts(&[], &mut user), Ok(()));
+        assert!(reads(&user, &["All set"]), "{:#?}", user.told);
+        assert_eq!(user.asked.len(), 2, "{:?}", user.asked);
+        let sent = server.requests();
+        let keys: Vec<_> = sent.iter().map(|request| request.header("authorization")).collect();
+        assert_eq!(keys, [Some("Bearer k-typed"); 4]);
+    }
+
+    /// A script would wait for ever.
+    #[test]
+    fn whoever_has_a_task_for_it_or_no_terminal_is_not_asked() {
+        for (given, mut user) in [
+            (&["--text", "try it"][..], Script::new(["1"])),
+            (&["--text", "try it"], Script::new([])),
+            (&[], Script::new([])),
+        ] {
+            assert!(Computer::new().starts(given, &mut user).is_err());
+            let asked = [&user.asked[..], &user.unseen].concat();
+            assert!(asked.iter().all(|asks| asks == "\nWhat should Dardo do?"), "{asked:?}");
+        }
+    }
+
+    #[test]
+    fn whoever_leaves_the_question_has_left() {
+        let computer = Computer::new();
+        let mut user = Script::new(["exit", "try it"]);
+        assert_eq!(computer.starts(&[], &mut user), Ok(()));
+        assert_eq!((user.asked.len(), computer.settings()), (1, None));
+        assert_eq!(user.told.last().unwrap(), "Nothing has changed.");
+    }
+
+    #[test]
+    fn another_one_can_think_between_two_tasks() {
+        let words = Answer::words("done \"The one after\"");
+        let server = StubServer::start([Answer::models(&["m"]), Answer::words("yellow"), words]);
+        let address = server.url("/v1");
+        let mut user = Script::new([
+            "one",
+            "dardo use",
+            "exit",
+            "two",
+            " Dardo  key openai",
+            "openai-compatible",
+            &address,
+            "",
+            "",
+            "three",
+        ]);
+        let computer = Computer::new();
+        // Their choice counts before what the program was started with.
+        assert_eq!(computer.starts(&["--provider", "fake:script"], &mut user), Ok(()));
+        let lines = [
+            "The one before",
+            "Nothing has changed.",
+            "The one before",
+            "From now on openai-compatible:m thinks for Dardo.",
+            "The one after",
+        ];
+        assert!(reads(&user, &lines), "{:#?}", user.told);
+        let settings = computer.settings().unwrap();
+        assert!(settings.contains("openai-compatible:m"), "{settings}");
+    }
+
+    #[test]
+    fn a_task_about_dardo_is_no_command() {
+        for (typed, is_one) in [
+            ("dardo use", true),
+            ("Dardo use openrouter", true),
+            ("dardo key", true),
+            ("dardo", false),
+            ("use dardo", false),
+            ("dardo users of this page", false),
+            ("", false),
+        ] {
+            assert_eq!(is_asked_for(typed), is_one, "{typed}");
+        }
+    }
+}

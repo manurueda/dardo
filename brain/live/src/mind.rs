@@ -10,8 +10,9 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use dardo_kernel::job::unless;
-use dardo_kernel::model::Cause;
+use dardo_kernel::model::{Breaks, Cause, Space};
 use dardo_kernel::online::Online;
+use dardo_kernel::recipient::thinker;
 use dardo_kernel::{Conversation, Frame, ModelError, StreamTiming};
 use dardo_language::Texts;
 use dardo_planner::{AGAIN, ANOTHER_WAY, Blocked, Circles, Obstacle, Obstacles, Round, answer_card};
@@ -31,7 +32,7 @@ use crate::failure::Failure;
 use crate::history::History;
 use crate::kept::Kept;
 use crate::plan::still_on_it;
-use crate::reply::{BROKEN_OFF, Halt, Limits, Reply, asks, read, run};
+use crate::reply::{BROKEN_OFF, Halt, Limits, NoEnd, Reply, asks, read, run};
 use crate::sight::Sight;
 use crate::thinking::Thinking;
 use crate::tools::Tools;
@@ -83,9 +84,6 @@ pub const WAITED: &str = "[Dardo note] You could not be reached until now, so th
                           screen may be another one by now.";
 /// So long nobody wonders whether they were heard.
 const PATIENCE: Duration = Duration::from_secs(6);
-/// What it is told of a reply that ended where the connection did.
-const CUT_OFF: &str = "[Dardo note] The connection was lost, and your reply broke off there. What you wrote to the \
-                       user in it was not shown to them.";
 /// Why it is not done, when parts of its list are left. What they are comes
 /// before that.
 const UNDONE: &str = "Cross off what is done, go on with what is not, and ask the user where you need a word of \
@@ -183,7 +181,7 @@ impl Mind {
         thinking: Rc<Thinking>,
         most_steps: usize,
     ) -> Mind {
-        tools.are_for(model.name());
+        tools.are_for(model.name(), model.space());
         Mind {
             model,
             history: History::default(),
@@ -213,6 +211,7 @@ impl Mind {
         // Whoever asks it next gets the problem.
         if let Ok(remembers_nothing) = self.model.ready().await
             && talks
+            && self.model.reads_ahead()
             && self.online.is()
             && self.sight.is_worth_a_look(&self.eyes).await
         {
@@ -237,7 +236,8 @@ impl Mind {
             self.tools.wants_no_questions(),
             remembers_nothing,
         );
-        let message = format!("{news}\n\n{BEGINS} {} {WAIT}", attached(&frame));
+        let screen = attached(&frame, self.model.space());
+        let message = format!("{news}\n\n{BEGINS} {screen} {WAIT}");
         // It stays in the conversation also when nobody waits for the answer.
         self.sight.gets(&self.eyes, Some(&frame));
         let timing = StreamTiming::start();
@@ -421,7 +421,7 @@ impl Mind {
         // Its last words for them that nobody showed, for they still talked.
         let mut unseen = String::new();
         let (mut circles, mut obstacles) = (Circles::default(), Obstacles::default());
-        let mut waiting = Waiting::default();
+        let (mut waiting, mut breaks) = (Waiting::default(), Breaks::default());
         for step in 0..self.most_steps {
             if let Some(act) = acted.take() {
                 self.tools.note(Note::Looked(self.eyes.settled(act).await));
@@ -455,12 +455,20 @@ impl Mind {
                     return Err(problem);
                 }
             }
-            if self.reply.get_mut().is_cut_off {
-                self.close("");
-                self.history.tell(CUT_OFF);
+            if let Some(why) = self.reply.get_mut().no_end.take() {
+                let ran = self.close("").went_well() > 0;
+                self.history.tell(why.told());
+                match why {
+                    NoEnd::BrokeOff(problem) if breaks.again(ran) => return Err(problem),
+                    // It said all that it may.
+                    NoEnd::TooLong => breaks.over(),
+                    // The internet is waited for.
+                    NoEnd::BrokeOff(_) | NoEnd::Offline => {}
+                }
                 (look, recheck) = (true, true);
                 continue;
             }
+            breaks.over();
             sure.wait().await;
             let left = self.leaves();
             let through = self.tools.through_a_full_one().filter(|_| self.ends_the_work());
@@ -718,7 +726,7 @@ impl Mind {
         };
         let (model, history, eyes, reply) = (&mut self.model, &mut self.history, &self.eyes, &self.reply);
         let (sight, kept) = (&mut self.sight, &mut self.kept);
-        let tools = &self.tools;
+        let (tools, space, who) = (&self.tools, model.space(), thinker(model.name()));
         let reading = async {
             let remembers_nothing = model.ready().await.map_err(Halt::Failed)?;
             // What was said longer ago does not have it.
@@ -738,7 +746,7 @@ impl Mind {
             if picture.is_some() || remembers_nothing {
                 sight.gets(eyes, picture);
             }
-            let screen = about_the_screen(eyes, &limits, is_known);
+            let screen = about_the_screen(eyes, &limits, is_known, space);
             let about = [Some(news), procedure, waited, Some(screen), given];
             let message = about.into_iter().flatten().collect::<Vec<_>>().join("\n\n");
             let timing = StreamTiming::start();
@@ -753,19 +761,20 @@ impl Mind {
                 answers();
                 tools.note(Note::Writes);
             };
-            read(stream.inspect(writes).boxed_local(), &limits, reply, tools, commands).await
+            let stream = stream.inspect(writes).boxed_local();
+            read(stream, &timing, &limits, reply, tools, commands).await
         };
         // What was written by the time the connection is lost runs to its end.
         let is_cut_off = |problem: &ModelError| {
             let has_begun = !reply.borrow().written.is_empty();
-            !self.online.is() || has_begun && problem.cause == Cause::Network
+            has_begun && problem.cause == Cause::Network
         };
         let waiting = async {
             limits.sure.wait().await;
             sleep(PATIENCE).await;
             tools.until_they_finish().await;
             if !has_begun.get() {
-                tools.say(self.tongue.texts().meanwhile.slow);
+                tools.say(&self.tongue.texts().meanwhile.slow(&who));
                 // They can say more, and a noise breaks nothing off.
                 is_late.set(true);
                 gives_time.set(true);
@@ -773,14 +782,16 @@ impl Mind {
             pending::<Infallible>().await
         };
         let reading = async {
-            let read = match unless(self.online.goes(), unless(waiting, reading)).await {
-                Ok(Ok(Err(Halt::Failed(problem)))) if is_cut_off(&problem) => None,
-                Ok(Ok(read)) => Some(read),
-                Err(()) => None,
-            };
+            let read = unless(self.online.goes(), unless(waiting, reading)).await;
             answers();
-            reply.borrow_mut().is_cut_off = read.is_none();
-            read.unwrap_or(Ok(()))
+            let no_end = match read {
+                Err(()) => NoEnd::Offline,
+                Ok(Ok(Err(Halt::Failed(_)))) if !self.online.is() => NoEnd::Offline,
+                Ok(Ok(Err(Halt::Failed(problem)))) if is_cut_off(&problem) => NoEnd::BrokeOff(problem),
+                Ok(Ok(read)) => return read,
+            };
+            reply.borrow_mut().no_end = Some(no_end);
+            Ok(())
         };
         let doer = Doer::new(tools, eyes, &self.gives_time);
         let running = run(queue, &limits, reply, eyes, doer);
@@ -962,23 +973,29 @@ fn has_come(before: bool, is_late: &Cell<bool>, reply: &RefCell<Reply>) -> bool 
     before || is_late.get() || reply.borrow().has_begun()
 }
 
-fn about_the_screen(eyes: &Eyes, limits: &Limits<'_>, is_known: bool) -> String {
+fn about_the_screen(eyes: &Eyes, limits: &Limits<'_>, is_known: bool, space: Space) -> String {
     match limits.shown {
         Some(frame) if is_known => format!(
-            "[The screen still looks as in the last screenshot, which counts as attached; it is {}x{} pixels.]",
-            frame.width, frame.height
+            "[The screen still looks as in the last screenshot, which counts as attached{}.]",
+            size(frame, space)
         ),
-        Some(frame) => format!("[{}]", attached(frame)),
+        Some(frame) => format!("[{}]", attached(frame, space)),
         None if limits.may_look => "[No screenshot is attached. Reply LOOK if you need to see the screen.]".into(),
         None => format!("[The screen cannot be shown now: {}.]", eyes.why_not()),
     }
 }
 
-fn attached(frame: &Frame) -> String {
-    format!(
-        "A screenshot of the screen as it is now is attached; it is {}x{} pixels.",
-        frame.width, frame.height
-    )
+fn attached(frame: &Frame, space: Space) -> String {
+    let size = size(frame, space);
+    format!("A screenshot of the screen as it is now is attached{size}.")
+}
+
+/// It is only for a model that writes pixels.
+fn size(frame: &Frame, space: Space) -> String {
+    match space {
+        Space::Pixels => format!("; it is {}x{} pixels", frame.width, frame.height),
+        Space::Norm1000 => String::new(),
+    }
 }
 
 /// What the model is told of a command that does not wait for it.

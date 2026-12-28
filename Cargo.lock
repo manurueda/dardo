@@ -492,14 +492,17 @@ dependencies = [
  "dardo-director",
  "dardo-http",
  "dardo-kernel",
+ "dardo-language",
  "dardo-live",
  "dardo-models",
  "dardo-picture",
  "dardo-planner",
  "dardo-protocol",
+ "dardo-providers",
  "dardo-realtime",
  "dardo-server",
  "dardo-speech",
+ "dardo-vault",
  "futures-util",
  "libc",
  "serde_json",
@@ -507,6 +510,7 @@ dependencies = [
  "tokio",
  "tokio-tungstenite",
  "toml",
+ "windows",
 ]
 
 [[package]]
@@ -522,6 +526,7 @@ dependencies = [
  "dardo-language",
  "dardo-lines",
  "dardo-protocol",
+ "dardo-providers",
  "dardo-stage",
  "dardo-system",
  "dardo-text",
@@ -543,6 +548,7 @@ dependencies = [
  "dardo",
  "dardo-console",
  "dardo-gate",
+ "dardo-http",
  "dardo-instant",
  "dardo-kernel",
  "dardo-lines",
@@ -585,6 +591,7 @@ dependencies = [
  "dardo-http",
  "dardo-kernel",
  "dardo-lines",
+ "dardo-providers",
  "dardo-text",
  "futures-util",
  "getrandom 0.4.4",
@@ -645,6 +652,7 @@ dependencies = [
  "dardo-language",
  "dardo-lines",
  "dardo-protocol",
+ "dardo-providers",
  "dardo-text",
  "dardo-undo",
  "fancy-regex",
@@ -716,6 +724,7 @@ version = "0.0.0"
 dependencies = [
  "dardo-language",
  "dardo-protocol",
+ "dardo-providers",
  "dardo-text",
  "futures-util",
  "serde",
@@ -812,6 +821,7 @@ dependencies = [
  "dardo-models",
  "dardo-picture",
  "dardo-protocol",
+ "dardo-providers",
  "dardo-server",
  "dardo-speech",
  "dardo-stage",
@@ -837,6 +847,8 @@ dependencies = [
  "dardo-kernel",
  "dardo-language",
  "dardo-lines",
+ "dardo-picture",
+ "dardo-providers",
  "dardo-text",
  "futures-util",
  "regex",
@@ -868,6 +880,7 @@ dependencies = [
  "dardo-lines",
  "dardo-picture",
  "dardo-protocol",
+ "dardo-providers",
  "dardo-text",
  "futures-util",
  "serde_json",
@@ -880,6 +893,13 @@ version = "0.0.0"
 dependencies = [
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "dardo-providers"
+version = "0.0.0"
+dependencies = [
+ "dardo-language",
 ]
 
 [[package]]
@@ -974,6 +994,7 @@ dependencies = [
  "dardo-picture",
  "dardo-planner",
  "dardo-protocol",
+ "dardo-providers",
  "dardo-repeat",
  "dardo-speech",
  "dardo-text",
@@ -1127,6 +1148,18 @@ dependencies = [
  "tempfile",
  "tokio",
  "url",
+]
+
+[[package]]
+name = "dardo-vault"
+version = "0.0.0"
+dependencies = [
+ "dardo-kernel",
+ "dardo-providers",
+ "security-framework",
+ "serde",
+ "windows",
+ "zbus",
 ]
 
 [[package]]

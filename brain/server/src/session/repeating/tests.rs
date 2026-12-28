@@ -8,6 +8,7 @@ use dardo_lines::testing::line;
 use dardo_list::{Ended, Hand, Hold, How, Work};
 use dardo_live::News;
 use dardo_protocol::brain::{RepeatTo, RepeatUntil};
+use dardo_providers::{Trouble, Where};
 use futures_util::FutureExt;
 use serde_json::{Value, json};
 use tokio::time::Instant;
@@ -559,6 +560,31 @@ async fn they_hear_that_it_has_stopped_because_it_fails_each_time() {
         ["Stopped, because it fails each time: See whether Ada has written"]
     );
     assert_eq!(told(&world), json!([]));
+}
+
+/// It would take none the next time either, and only they can choose another one.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn they_hear_at_the_first_look_that_its_model_takes_no_pictures() {
+    let world = world();
+    let blind = Trouble::Blind {
+        id: "groq",
+        model: "reads".into(),
+        choose_in: Where::Settings,
+    };
+    world
+        .services
+        .decider
+        .error
+        .replace(Some(DecideError::Blind(blind.clone())));
+    wish(&world, LOOK).unwrap();
+    pass(1).await;
+    assert_eq!(
+        found(&world),
+        ["Stopped, because it fails each time: See whether Ada has written"]
+    );
+    assert_eq!(world.app.values("say", "text"), [blind.to_string()]);
+    pass(600).await;
+    assert_eq!((asked(&world), told(&world)), (1, json!([])));
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
@@ -1236,6 +1262,53 @@ async fn without_a_picture_or_the_internet_it_waits_too() {
     pass(15).await;
     assert_eq!(found(&world), ["Drink"]);
     assert_eq!(told(&world)[0]["state"], "held");
+}
+
+/// A model on this computer needs none, whether it looks or does something.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn without_the_internet_whoever_is_on_this_computer_goes_on() {
+    let job = "every 600 do \"Reload the page\"";
+    let both = &*format!("{job} until \"Ada has written\"");
+    let (away, here) = ("claude-code:m", "ollama:m");
+    for (thinks, judges, line, goes_on) in [
+        (away, "local", LOOK, false),
+        (away, "local", job, false),
+        (here, "local", LOOK, true),
+        (here, "local", job, true),
+        (here, "local", both, true),
+        // Somebody else looks for them, and is far away or here.
+        (here, "scripted", LOOK, false),
+        (here, "scripted", job, true),
+        (here, "scripted", both, false),
+        (away, "structured:ollama:m", LOOK, true),
+        (away, "structured:ollama:m", job, false),
+    ] {
+        let config = Config {
+            provider: thinks.into(),
+            decider: judges.into(),
+            ..Config::default()
+        };
+        let terms = json!({"mode": "drive", "capabilities": ["repeats"]});
+        let world = World::with(terms, ScriptedModel::new([""; 0]), config);
+        world
+            .services
+            .kept
+            .replace(Some(ScriptedModel::new(["DONE It is new."; 4])));
+        world.services.record.keep(true);
+        answers(&world, NOT_SHOWN);
+        world.place.config.online.set(false);
+        if line == both {
+            // Whoever writes that is asked first whether it is meant.
+            wish(&world, line).unwrap_err();
+        }
+        wish(&world, line).unwrap();
+        pass(30).await;
+        let turns = || asked(&world) + world.orders().len();
+        assert_eq!(turns() > 0, goes_on, "{thinks}, {judges}: {line}");
+        world.place.config.online.set(true);
+        pass(5).await;
+        assert!(turns() > 0, "{thinks}, {judges}: {line}");
+    }
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]

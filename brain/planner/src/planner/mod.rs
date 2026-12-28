@@ -13,13 +13,14 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use dardo_kernel::job::unless;
+use dardo_kernel::model::Breaks;
 use dardo_kernel::online::Online;
 use dardo_kernel::{Decider, Frame, Model};
 use serde_json::json;
 use tokio::time::Instant;
 
 use self::again::Tried;
-use self::ask::Cut;
+use self::ask::{Cut, End};
 use crate::circles::Circles;
 use crate::obstacles::Obstacles;
 use crate::outcome::Outcome;
@@ -68,6 +69,7 @@ pub struct Planner {
     pub(crate) restless: Restless,
     circles: RefCell<Circles>,
     obstacles: RefCell<Obstacles>,
+    breaks: RefCell<Breaks>,
     /// The model heard that the screen does not show its task done, and has
     /// not acted since.
     doubted: Cell<bool>,
@@ -82,6 +84,7 @@ impl Planner {
             restless: Restless::default(),
             circles: RefCell::default(),
             obstacles: RefCell::default(),
+            breaks: RefCell::default(),
             doubted: Cell::default(),
         }
     }
@@ -136,9 +139,15 @@ impl Planner {
                 Err(why) => return Break(Outcome::Unseen(why)),
             };
             match self.ask(n, &frames, maybe_done && !tried.any()).await {
-                Ok(true) => break frames.last().cloned(),
+                Ok(End::Whole) => {
+                    self.breaks.borrow_mut().over();
+                    break frames.last().cloned();
+                }
+                Ok(End::BrokeOff(error)) if self.breaks.borrow_mut().again(runner.turned().ran) => {
+                    return Break(Outcome::Failed(error));
+                }
                 // The next turn goes on from what it did.
-                Ok(false) => {
+                Ok(End::BrokeOff(_) | End::Offline) => {
                     self.settle().await;
                     return Continue(false);
                 }

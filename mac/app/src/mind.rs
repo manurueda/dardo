@@ -10,11 +10,16 @@ use dardo_kernel::online::Online;
 use dardo_kernel::phrases::Phrases;
 use dardo_kernel::shared::Shared;
 use dardo_language::Written;
+use dardo_providers::Where;
 use dardo_text::tongue::Tongue;
 
 use crate::choice::Choice;
 use crate::ports::{Brain, Brains};
 use crate::settings::Settings;
+
+/// Where the user gives Dardo a key or an address, and takes another model. Once the
+/// settings have a page for that, it is there.
+const CHOOSE_IN: Where = Where::Terminal;
 
 pub struct Mind {
     brains: Rc<dyn Brains>,
@@ -144,6 +149,7 @@ impl Mind {
         config.open = self.open.clone();
         config.online = self.online.clone();
         config.tongue = self.tongue.clone();
+        config.choose_in = CHOOSE_IN;
         config.shown = self.shown.clone();
         let config = Rc::new(config);
         Ok(Thinker {

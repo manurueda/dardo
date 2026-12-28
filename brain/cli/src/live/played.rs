@@ -8,9 +8,10 @@ use std::time::Duration;
 use dardo_http::Http;
 use dardo_kernel::config::ConfigError;
 use dardo_kernel::connection::{Connection, Message};
+use dardo_kernel::model::{Space, System};
 use dardo_kernel::speech::{Samples, SpeechError};
 use dardo_kernel::testing::{Reply, ScriptedModel, ScriptedRecognizer};
-use dardo_kernel::{Config, Conversation, Frame, Job, Model, ModelError, Recognizer, StreamTiming};
+use dardo_kernel::{Config, Conversation, Frame, Job, Model, ModelError, Recognizer, StreamTiming, split_spec};
 use dardo_picture::Picture;
 use dardo_protocol::media::{MediaKind, decode, encode};
 use dardo_server::Brain;
@@ -180,19 +181,20 @@ impl Outside for Played {
         )))
     }
 
-    fn claude(&self, _: &Config, model: &str, system: Box<dyn Fn() -> String>) -> Box<dyn Conversation> {
-        let instructions = system();
+    fn conversation(&self, spec: &str, _: &Config, _: &Http, system: System) -> Option<Box<dyn Conversation>> {
+        let instructions = system(Space::default());
         let who = Who::of(&instructions);
         let first = instructions.lines().next().unwrap_or_default();
+        let (_, model) = split_spec(spec);
         let begins = format!("begins Claude {model} for {}: {first}", who.name());
         self.record.writes(begins);
-        Box::new(Claude {
+        Some(Box::new(Claude {
             who,
             answers: self.answers,
             now: Rc::default(),
             is_new: true,
             record: self.record.clone(),
-        })
+        }))
     }
 
     fn ask_limits<'a>(&self, _: &'a Config) -> LocalBoxFuture<'a, ()> {

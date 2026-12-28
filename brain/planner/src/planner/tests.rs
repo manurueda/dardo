@@ -6,6 +6,7 @@ use dardo_kernel::{FrameRing, ModelError, SessionClock};
 use dardo_lines::Command;
 use dardo_picture::Area;
 use dardo_protocol::Mode;
+use dardo_providers::Trouble;
 use futures_util::future::join;
 use tokio::task::LocalSet;
 use tokio::time::sleep;
@@ -368,6 +369,49 @@ async fn a_call_that_breaks_after_a_line_ran_is_not_repeated() {
     assert!(told.contains(CUT_OFF) && told.contains("click 10 10"), "{told}");
 }
 
+/// Three in a row that did nothing are enough, and ten whatever they did. `x`: its line was
+/// refused, as Guide does with all that act. `+`: it ran. `v`: the reply came to its end.
+#[tokio::test(start_paused = true)]
+async fn replies_that_keep_breaking_off_end_the_run() {
+    for (replies, last) in [
+        ("xxv", None),
+        ("xxxv", Some(3)),
+        ("xx+xxv", None),
+        ("+++++++++v", None),
+        ("++++++++++v", Some(10)),
+    ] {
+        let why = |n: usize| ModelError::network(format!("it broke off, number {n}"));
+        let reply = |(n, reply): (usize, char)| {
+            let text = match reply {
+                'x' => "click 10 10\nclick 640 4",
+                '+' => "say \"It is on the left\"\nsay \"and th",
+                _ => "say \"Click it\"\n",
+            };
+            Script {
+                error: (reply != 'v').then(|| why(n + 1)),
+                ..text.into()
+            }
+        };
+        let world = World::new(Settings {
+            mode: Mode::Guide,
+            max_turns: 20,
+            ..settings()
+        });
+        let run = run(world, replies.chars().enumerate().map(reply)).await;
+        match last {
+            Some(n) => assert_eq!(run.outcome, Outcome::Failed(why(n)), "{replies}"),
+            None => assert!(
+                matches!(run.outcome, Outcome::Done { .. }),
+                "{replies}: {:?}",
+                run.outcome
+            ),
+        }
+        assert_eq!(run.model.turns(), last.unwrap_or(replies.len()), "{replies}");
+        let half = |line: &String| line.contains("640") || line.contains("and th");
+        assert!(!run.ran().iter().any(half), "{replies}: {:?}", run.ran());
+    }
+}
+
 /// The internet goes as soon as the model was asked so many times, for ten
 /// minutes.
 async fn run_offline(replies: impl IntoIterator<Item = Script>, asked: usize) -> Run {
@@ -388,12 +432,13 @@ async fn run_offline(replies: impl IntoIterator<Item = Script>, asked: usize) ->
     Run { world, model, outcome }
 }
 
-/// A program may say it before anybody is sure.
+/// The program of a plan may say it before anybody is sure.
 fn no_way() -> Script {
+    let offline = Trouble::Offline { of: "Claude Code" };
     Script {
         before_first: Duration::from_secs(1),
         between: Duration::from_secs(1),
-        ..ModelError::other("no way to it").into()
+        ..ModelError::other("no way to it").means(offline).into()
     }
 }
 

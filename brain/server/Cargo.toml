@@ -18,6 +18,7 @@ dardo-live.workspace = true
 dardo-picture.workspace = true
 dardo-planner.workspace = true
 dardo-protocol.workspace = true
+dardo-providers.workspace = true
 dardo-repeat.workspace = true
 dardo-text.workspace = true
 dardo-speech.workspace = true

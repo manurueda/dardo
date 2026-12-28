@@ -4,7 +4,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use dardo_kernel::{Frame, ModelError};
+use dardo_kernel::{Frame, ModelError, StreamTiming};
 use dardo_lines::quote;
 use dardo_planner::Came;
 use futures_util::StreamExt;
@@ -25,6 +25,12 @@ pub const MAX_COMMANDS: usize = 40;
 pub const BROKEN_OFF: &str = "broken off: it may be done, or a part of it";
 /// Of one that points at what may be something else by now, or whose keys would go elsewhere.
 const CHANGED: &str = "not run: the screen changed after that screenshot. Here it is now.";
+/// What the model is told of a reply that was longer than it may be.
+pub const TOO_LONG: &str = "[Dardo note] Your reply was too long and broke off there. What you wrote to the user in it \
+                            was not shown to them. Go on from there, with less in each reply.";
+/// And of one that ended where the connection did.
+pub const CUT_OFF: &str = "[Dardo note] The connection was lost, and your reply broke off there. What you wrote to \
+                           the user in it was not shown to them.";
 
 #[derive(Debug, Default)]
 pub struct Reply {
@@ -44,8 +50,29 @@ pub struct Reply {
     /// It wants to see the screen, and was shown it: something that it waits for
     /// is not there yet.
     pub waits: bool,
-    /// The connection was lost before its end.
-    pub is_cut_off: bool,
+    /// Why it has no end.
+    pub no_end: Option<NoEnd>,
+}
+
+/// Why a reply has no end. Its last line does not run then, and the model goes on from there.
+#[derive(Debug)]
+pub enum NoEnd {
+    /// It was longer than it may be.
+    TooLong,
+    /// The internet went.
+    Offline,
+    /// It broke off with this error, while there was internet.
+    BrokeOff(ModelError),
+}
+
+impl NoEnd {
+    /// For the model.
+    pub fn told(&self) -> &'static str {
+        match self {
+            NoEnd::TooLong => TOO_LONG,
+            NoEnd::Offline | NoEnd::BrokeOff(_) => CUT_OFF,
+        }
+    }
 }
 
 /// Why a reply was not read to its end.
@@ -170,6 +197,7 @@ pub fn asks(words: &str) -> bool {
 /// Read a reply to its end. Its commands go out as soon as each is written.
 pub async fn read(
     pieces: LocalBoxStream<'_, Result<String, ModelError>>,
+    timing: &StreamTiming,
     limits: &Limits<'_>,
     reply: &RefCell<Reply>,
     tools: &Tools,
@@ -186,14 +214,23 @@ pub async fn read(
                 reply.written.push_str(piece);
                 lines.feed(piece)
             }
-            None => lines.end().into_iter().collect(),
+            None => {
+                let last = lines.end();
+                let is_command = matches!(last, Some(Line::Do(..)));
+                // Words alone are an answer, and need no more than what is there.
+                let is_cut = timing.truncated.get() && (is_command || !reply.commands.is_empty());
+                reply.no_end = is_cut.then_some(NoEnd::TooLong);
+                // Nobody knows what it was going to be.
+                last.into_iter().filter(|_| !(is_cut && is_command)).collect()
+            }
         };
         for line in whole {
             match line {
                 Line::Do(line, command) => {
                     reply.commands.push((line, None));
                     reply.acts |= command.as_ref().is_ok_and(Command::acts);
-                    let points = command.as_ref().is_ok_and(|command| !command.points().is_empty());
+                    let scale = tools.scale();
+                    let points = command.as_ref().is_ok_and(|command| !command.points(scale).is_empty());
                     let blind = points && limits.shown.is_none();
                     let command = match command {
                         _ if blind && limits.may_look && reply.commands.len() == 1 => {
@@ -251,7 +288,7 @@ pub async fn run(
             // They may be quicker than the lines before it.
             to_recheck = limits.shown.filter(|_| limits.recheck);
         }
-        let points = command.as_ref().map(Command::points).unwrap_or_default();
+        let points = command.as_ref().map(|command| doer.points(command)).unwrap_or_default();
         let line = reply.borrow().commands[n].0.clone();
         let outcome = loop {
             if acts {

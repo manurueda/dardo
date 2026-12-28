@@ -93,6 +93,17 @@ mod tests {
         assert_eq!(config.live_provider, "claude-code:claude-haiku-5-5");
     }
 
+    /// `dardo use openai` in a terminal writes both, and here they chose Claude once.
+    #[test]
+    fn whom_they_chose_here_does_all_of_it() {
+        let claude = "claude-code:claude-opus-5-6";
+        let (_home, env) = user("provider = 'openai:gpt-6-luna'\nlive_provider = 'openai:gpt-6-luna'");
+        let config = settled(&model(claude), &env);
+        assert_eq!((&*config.provider, &*config.live_provider), (claude, claude));
+        let config = settled(&Choice::default(), &env);
+        assert_eq!(config.live_provider, "openai:gpt-6-luna", "with nobody chosen here");
+    }
+
     #[test]
     fn the_voice_chosen_here_is_the_one_of_live_too() {
         let (_home, env) = user("local_stt = 'cohere:transcribe-2-nano'\nstt_language = 'es'");

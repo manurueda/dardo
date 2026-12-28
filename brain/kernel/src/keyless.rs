@@ -41,7 +41,8 @@ pub fn who_listens(config: &Config) -> Option<&'static str> {
 }
 
 /// Who runs Live when the model of the settings has no key: Claude Code, when
-/// it plans.
+/// it plans. With anybody else Live stays without its key and says so: no other
+/// company hears the user because of a key that they have for something else.
 pub fn who_talks(config: &Config) -> Option<String> {
     let claude_plans = split_spec(&config.provider).0 == "claude-code";
     let can = claude_plans && config.missing_key(&config.live_provider).is_some();
@@ -98,6 +99,13 @@ mod tests {
         claude.provider = "claude-code:claude-opus-5-6".into();
         leave_out(&mut claude);
         assert_eq!(claude.live_provider, "claude-code:claude-opus-5-6");
+        // They have that key for something else, and that server for itself.
+        for plans in ["openai:x", "ollama:qwen3-vl:4b"] {
+            let mut other = config(&[("OPENAI_API_KEY", "x")]);
+            other.provider = plans.into();
+            leave_out(&mut other);
+            assert_eq!(other.live_provider, "gemini-live:gemini-live-1", "{plans}");
+        }
         let mut gemini = config(&[("GEMINI_API_KEY", "x")]);
         gemini.provider = "claude-code:claude-opus-5-6".into();
         leave_out(&mut gemini);

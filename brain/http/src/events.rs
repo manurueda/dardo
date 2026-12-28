@@ -2,6 +2,9 @@
 
 use serde_json::Value;
 
+/// The content type of a stream in which each line is an object.
+pub const LINES: &str = "application/x-ndjson";
+
 /// Feed it the stream's bytes; it gives back each event's JSON object.
 ///
 /// Some compatible servers leave out the blank line between complete objects
@@ -15,9 +18,19 @@ pub struct EventParser {
     after_cr: bool,
     saw_data: bool,
     done: bool,
+    /// Each line is an object, with nothing before it.
+    is_bare: bool,
 }
 
 impl EventParser {
+    /// `kind`: the content type of the stream.
+    pub fn of(kind: &str) -> EventParser {
+        EventParser {
+            is_bare: kind == LINES,
+            ..EventParser::default()
+        }
+    }
+
     /// `data: [DONE]` arrived: nothing after it counts.
     pub fn is_done(&self) -> bool {
         self.done
@@ -60,7 +73,12 @@ impl EventParser {
             out.extend(serde_json::from_str(&whole).ok().filter(Value::is_object));
             return;
         }
-        let Some(data) = line.strip_prefix("data:").map(str::trim).filter(|d| !d.is_empty()) else {
+        let data = if self.is_bare {
+            Some(line)
+        } else {
+            line.strip_prefix("data:")
+        };
+        let Some(data) = data.map(str::trim).filter(|d| !d.is_empty()) else {
             return;
         };
         self.saw_data = true;
@@ -115,6 +133,15 @@ mod tests {
     #[test]
     fn objects_without_blank_lines_between() {
         assert_eq!(read("data: {\"n\": 1}\ndata: {\"n\": 2}\ndata: [DONE]\n"), [1, 2]);
+    }
+
+    #[test]
+    fn some_send_only_the_objects() {
+        for (kind, expected) in [(LINES, 2), ("text/event-stream", 0)] {
+            let mut parser = EventParser::of(kind);
+            let events = parser.push(b"{\"n\": 1}\n{\"n\": 2}\n");
+            assert_eq!((events.len(), parser.saw_data()), (expected, expected > 0), "{kind}");
+        }
     }
 
     #[test]

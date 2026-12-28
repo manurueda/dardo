@@ -9,6 +9,7 @@ use std::future::pending;
 use std::rc::Rc;
 use std::time::Duration;
 
+use dardo_kernel::model::System;
 use dardo_kernel::{Conversation, Frame, Message, Model, ModelError, Role, StreamTiming, Turn};
 use futures_util::StreamExt;
 use futures_util::future::{LocalBoxFuture, ready};
@@ -76,10 +77,10 @@ impl Claude {
     }
 
     /// A conversation, for Live or for what they typed.
-    pub fn talks(self: &Rc<Self>, model: &str, system: Box<dyn Fn() -> String>) -> Box<dyn Conversation> {
+    pub fn talks(self: &Rc<Self>, spec: &str, system: System) -> Box<dyn Conversation> {
         Box::new(Talk {
             claude: self.clone(),
-            name: format!("claude-code:{model}"),
+            name: spec.into(),
             system,
             told: String::new(),
             remembers: false,
@@ -239,7 +240,7 @@ impl Drop for Answer<'_> {
 struct Talk {
     claude: Rc<Claude>,
     name: String,
-    system: Box<dyn Fn() -> String>,
+    system: System,
     /// The instructions that it began with.
     told: String,
     remembers: bool,
@@ -252,7 +253,7 @@ impl Conversation for Talk {
     }
 
     fn ready(&mut self) -> LocalBoxFuture<'_, Result<bool, ModelError>> {
-        let system = (self.system)();
+        let system = (self.system)(self.space());
         if system != self.told {
             (self.told, self.remembers) = (system, false);
         }
@@ -302,7 +303,7 @@ impl Model for Thinker {
             who: self.name.clone(),
             instructions: words(turn.messages.iter().find(is_told)),
             text: words(turn.messages.last()),
-            pictures: turn.images.len(),
+            pictures: turn.messages.iter().map(|message| message.images.len()).sum(),
         };
         self.claude.answers(&Rc::default(), question, turn.timing)
     }
@@ -315,6 +316,7 @@ mod tests {
     use super::*;
     use crate::order::LOOKS;
 
+    const CLAUDE: &str = "claude-code:m";
     const LIVE: &str = "You receive \"[the user said] ...\" lines.";
 
     fn asked_about(order: Order) -> (Rc<Diary>, Rc<Claude>) {
@@ -344,7 +346,7 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn it_answers_to_the_pieces_that_are_new_and_then_with_what_is_left() {
         let (_, claude) = asked_about(order());
-        let mut live = claude.talks("m", Box::new(|| LIVE.into()));
+        let mut live = claude.talks(CLAUDE, Box::new(|_| LIVE.into()));
         let timing = StreamTiming::start();
         for (text, lines) in [
             (
@@ -374,7 +376,7 @@ mod tests {
             writes: Times::Each(vec![50, 20]),
             ..order()
         });
-        let mut live = claude.talks("m", Box::new(|| LIVE.into()));
+        let mut live = claude.talks(CLAUDE, Box::new(|_| LIVE.into()));
         assert_eq!(live.ready().await, Ok(true));
         let timing = StreamTiming::start();
         let mut dropped = live.ask("[the user said] Open the mail", &[], &timing);
@@ -416,8 +418,8 @@ mod tests {
             listens: Times::Each(vec![70, 90]),
             ..order()
         });
-        let mut director = claude.talks("m", Box::new(|| format!("{INSTRUCTIONS} They speak English.")));
-        let mut live = claude.talks("m", Box::new(|| LIVE.into()));
+        let mut director = claude.talks(CLAUDE, Box::new(|_| format!("{INSTRUCTIONS} They speak English.")));
+        let mut live = claude.talks(CLAUDE, Box::new(|_| LIVE.into()));
         assert_eq!(director.ready().await, Ok(true));
         assert_eq!(live.ready().await, Ok(true));
         let timing = StreamTiming::start();
@@ -443,7 +445,7 @@ mod tests {
             directs: Some(vec![vec!["NOW 1 open the mail".into()], vec![], vec![]]),
             ..order()
         });
-        let mut director = claude.talks("m", Box::new(|| INSTRUCTIONS.into()));
+        let mut director = claude.talks(CLAUDE, Box::new(|_| INSTRUCTIONS.into()));
         assert_eq!(director.ready().await, Ok(true));
         for (wrong, ended, truncated) in [
             (Wrong::FailsAtOnce, "Director fails\n", false),
@@ -472,7 +474,7 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn a_question_without_an_answer_in_the_order_ends_the_play() {
         let (_, claude) = asked_about(order());
-        let mut director = claude.talks("m", Box::new(|| INSTRUCTIONS.into()));
+        let mut director = claude.talks(CLAUDE, Box::new(|_| INSTRUCTIONS.into()));
         assert_eq!(director.ready().await, Ok(true));
         let timing = StreamTiming::start();
         assert_eq!(all(director.ask("s1: Open the mail", &[], &timing)).await, "DONE\n");
@@ -486,7 +488,7 @@ mod tests {
         let (diary, claude) = asked_about(order());
         let system = Rc::new(RefCell::new("Do what they type."));
         let told = system.clone();
-        let mut typed = claude.talks("m", Box::new(move || (*told.borrow()).into()));
+        let mut typed = claude.talks(CLAUDE, Box::new(move |_| (*told.borrow()).into()));
         let timing = StreamTiming::start();
         assert_eq!(typed.name(), "claude-code:m");
         assert_eq!(typed.ready().await, Ok(true));
@@ -501,7 +503,6 @@ mod tests {
         ];
         let turn = Turn {
             messages: &messages,
-            images: &[],
             max_tokens: 9,
             timing: &timing,
         };
