@@ -324,6 +324,29 @@ memory, or a program without one. What an app before 0.4.80 noted by itself stan
 apart in that file. A model reads it with the last tasks, as text that nobody vouches
 for, and goes by none of it.
 
+### What they call by a name
+
+With `cards = true` in the settings file it also keeps who Marta is, or which folder a
+job is in. That is on trial, and no window shows it yet. A model writes
+`remember "Marta" "my partner at the studio" "also: Martita" "opens: Slack"`, and
+`by_name.rs` in `brain/server` lets it in by the rules above. Two are stricter there: a
+card is never kept unasked, and "delete the mail from Marta" has nobody forgotten. What
+it opens is an app of this Mac, or in their words.
+
+The sentences and the cards then stand in one file, `knows.md`, where `memory.json` is.
+`brain/knows` says what it looks like, and the app looks at it each time they begin to
+want something (`look_in_their_file`):
+
+- They write in it as they like, and nothing of theirs is lost. Dardo writes it in one
+  form.
+- What a brain learned goes in beside what they wrote in the same minute, part by part.
+- What cannot be read is never written over.
+- No model is told of a secret that they wrote there themselves, nor of the cards that
+  come after 4,000 letters of them. Both stay in the file.
+- A page that fools the model could have it write in that file. So a line that names a
+  file or a folder of Dardo waits for their yes, like a click in one of its windows
+  (`names_a_file` in `brain/lines`).
+
 ## The history, What's new and the reports
 
 - **History.** The brain tells which order begins and how it ended.
@@ -365,6 +388,7 @@ A crate uses only those below it.
 | `writer` | The words of a text that grows while the user says it |
 | `gate` | Allow, ask or deny a line. One agent acts at a time, and a picture shows only what it may |
 | `undo` | How each line is taken back, and what became of that |
+| `knows` | What Dardo knows of its user, as a file that they can read and change: sentences, and a card for each name |
 | `http` | The one HTTP client: limits, streams, errors without secrets |
 | `kernel` | What everybody shares: settings, the clock, private files, what must not be shown, what a request costs, and the traits a part asks for |
 | `lines` | The lines a model writes, the names of keys, what nearly every app writes on its buttons, the list of elements |
