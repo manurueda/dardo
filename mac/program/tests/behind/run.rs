@@ -45,6 +45,8 @@ const TAKES: Duration = Duration::from_secs(45);
 const SETTLES: Duration = Duration::from_millis(700);
 /// Pictures of what went wrong go into the folder that this names: only those of our own apps.
 const PICTURES: &str = "DARDO_PICTURES";
+/// Only what has one of these in its name, with commas between them.
+const ONLY: &str = "DARDO_ONLY";
 
 pub fn try_all() {
     let main = MainThreadMarker::new().unwrap();
@@ -220,17 +222,18 @@ fn things(pages: &[Page], panel: &Rc<Cell<bool>>) -> Vec<Thing> {
         "fills in a page in a Chrome that always paints",
         "fills in a page in a Chrome as people have it",
     ];
-    for (n, page) in pages.iter().enumerate() {
-        things.push(Thing {
+    // Once would say little: what a page tells of itself comes sooner or later.
+    for trip in page::TRIPS {
+        things.extend(pages.iter().enumerate().map(|(n, page)| Thing {
             name: names[n],
             words: "I want two tickets on that page",
             opens: format!("tab \"{}\"\n", page.title),
-            acts: vec![writes(page::TRIP, "", false), Box::new(presses)],
-            wants: format!("ordered {}", page::TRIP),
+            acts: vec![writes(trip, "", false), Box::new(presses)],
+            wants: format!("ordered {trip}"),
             at: At::Page(n),
             asks_for_the_front: false,
             closes: false,
-        });
+        }));
     }
     let closes = chat(
         "closes its last window",
@@ -488,7 +491,10 @@ async fn try_them(hands: Hands, own: OwnWindows, (home, env): (TempDir, Env), th
     println!("{:<48} {:<5} {:<5} {:<8}", "", "done", "seen", "theirs");
     let panel = Rc::<Cell<bool>>::default();
     let mut is_well = true;
-    for (n, thing) in things(&world.pages, &panel).into_iter().enumerate() {
+    let only = std::env::var(ONLY).unwrap_or_default();
+    let is_wanted = |thing: &Thing| only.split(',').any(|part| thing.name.contains(part));
+    let things = things(&world.pages, &panel);
+    for (n, thing) in things.into_iter().filter(is_wanted).enumerate() {
         let came = world.tries(thing).await;
         println!("{}", came.row());
         if let (Some(folder), Some(picture)) = (&pictures, &came.saw.last) {

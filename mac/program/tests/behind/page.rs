@@ -25,7 +25,14 @@ const OF_ITS_OWN: [&str; 7] = [
 ];
 /// Without it a Chrome that windows cover paints nothing.
 const PAINTS_ALWAYS: &str = "--disable-backgrounding-occluded-windows";
-pub const TRIP: &str = "Two tickets";
+/// What goes into its field, each text over the one before.
+pub const TRIPS: [&str; 5] = [
+    "Two tickets",
+    "Three tickets",
+    "Four of them",
+    "One ticket",
+    "Five tickets to Oslo",
+];
 
 pub struct Page {
     pub title: &'static str,
