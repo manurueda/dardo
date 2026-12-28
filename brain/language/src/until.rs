@@ -1,7 +1,7 @@
-//! Until when: the hour, and before it the day, unless that is today.
+//! How often, and until when: the hour, and before it the day, unless that is today.
 
 use crate::Texts;
-use crate::written::clock::Until;
+use crate::written::clock::{self, Until};
 
 /// From Monday on.
 const DAYS: [fn(&Until, u64, &str) -> String; 7] = [
@@ -13,6 +13,21 @@ const DAYS: [fn(&Until, u64, &str) -> String; 7] = [
     Until::saturday,
     Until::sunday,
 ];
+
+impl clock::Texts {
+    /// "30 s", "10 min", "2 h": how often something goes on by itself, as somebody said it. Never "1 min" or "1 h": what
+    /// some languages put before it goes only with more than one of them ("Alle 60 min", "Toutes les 60 s").
+    pub fn how_often(&self, seconds: u32) -> String {
+        let whole = |unit: u32| (seconds > unit && seconds.is_multiple_of(unit)).then(|| (seconds / unit).to_string());
+        if let Some(hours) = whole(3600) {
+            self.hours(&hours)
+        } else if let Some(minutes) = whole(60) {
+            self.minutes(&minutes)
+        } else {
+            self.seconds(&seconds.to_string())
+        }
+    }
+}
 
 impl Texts {
     /// "until Monday 7:00 AM". `day`: of the week, from 0, which is Monday. `None`: today.

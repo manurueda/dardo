@@ -71,6 +71,8 @@ pub struct Evidence {
     /// The last one with a card, whose button is about that one alone.
     on_a_card: Option<Failure>,
     written: VecDeque<String>,
+    /// All that they have told Dardo to keep.
+    pub told: Vec<String>,
 }
 
 impl Evidence {
@@ -119,6 +121,7 @@ impl Evidence {
     pub fn report<'a>(&self, mut orders: impl Iterator<Item = &'a Order>) -> Option<Report> {
         let order = orders.find(|order| acts(order) || order.ended == End::Failed);
         let app = order.and_then(|order| order.app.clone());
+        let step = |line: &OrderLine| step(line, |why| self.hide(why));
         let done = |order: &Order| order.did.iter().filter_map(step).collect();
         let (what, heading, steps) = match &self.failure {
             Some((what, tried)) if !tried.is_empty() => (what.clone(), "What I tried", tried.clone()),
@@ -142,7 +145,10 @@ impl Evidence {
     }
 
     fn hide(&self, words: &str) -> String {
-        hide(&without(words, self.written.iter().cloned().collect()))
+        let theirs = self.written.iter().chain(&self.told);
+        // Whoever repeats a sentence may go on behind it.
+        let theirs = theirs.map(|text| text.trim_end_matches('.').to_owned());
+        hide(&without(words, theirs.collect()))
     }
 }
 
@@ -205,7 +211,7 @@ fn acts(order: &Order) -> bool {
 }
 
 /// `None`: it was to say what went wrong.
-fn step(line: &OrderLine) -> Option<String> {
+fn step(line: &OrderLine, hides: impl Fn(&str) -> String) -> Option<String> {
     let verb = verb_of(&line.line)?;
     let without_names = OrderLine {
         // What it opened can be a folder or a page of theirs.
@@ -222,7 +228,7 @@ fn step(line: &OrderLine) -> Option<String> {
     Some(match came(line, ENGLISH) {
         Came::Done => did,
         Came::NothingChanged => format!("{did}: nothing changed"),
-        Came::NotDone(why) => format!("{did}: {}", hide(&why)),
+        Came::NotDone(why) => format!("{did}: {}", hides(&why)),
     })
 }
 
@@ -259,10 +265,15 @@ fn cut(what: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    use std::fs;
+
+    use dardo_data::{Moment, Record};
     use dardo_protocol::brain::By;
     use dardo_system::Rect;
+    use serde_json::json;
 
     use super::*;
+    use crate::orders::Orders;
 
     const SEEN: &str = "Screen 1512 x 982 at 2x, picture 1280 x 831";
 
@@ -414,6 +425,74 @@ mod tests {
         // Nor where a picture is of what was opened.
         let says = |what: &str| lines.iter().any(|line| line.contains(what));
         assert!(!says("Ana") && !says("pictures"), "{lines:?}");
+    }
+
+    #[test]
+    fn nothing_that_they_told_dardo_is_in_it() {
+        let mut evidence = Evidence {
+            told: ["I take pills for my heart.", "Marta", "In hospital"]
+                .map(String::from)
+                .into(),
+            ..Evidence::default()
+        };
+        // Whatever a model says of it.
+        let what = "I did not write to Marta: you said that I take pills for my heart, and she is In hospital.";
+        evidence.fails(what, &["Look for Marta's chat: no".into()]);
+        let (title, lines) = written(&evidence.report([].into_iter()).unwrap());
+        assert_eq!(
+            [&*title, &*lines[0], &*lines[1]],
+            [
+                "I did not write to \"…\": you said that \"…\", and she is \"…\".",
+                "What I tried",
+                "1. Look for \"…\"'s chat: no"
+            ]
+        );
+        // And whatever came of a line.
+        let failed = Order {
+            why: Some("Marta is not there.".into()),
+            ..order(End::Failed, &[("tab (5 letters)", "error: Marta is In hospital")])
+        };
+        evidence.forget();
+        let (title, lines) = written(&evidence.report([&failed].into_iter()).unwrap());
+        assert_eq!(title, "\"…\" is not there.");
+        assert!(lines[1].ends_with(": \"…\" is \"…\""), "{lines:?}");
+    }
+
+    /// An older version wrote it into the record, where the app has its last orders from.
+    #[test]
+    fn nothing_that_they_told_dardo_comes_from_an_older_record() {
+        let home = tempfile::tempdir().unwrap();
+        let record = Record::in_folder(home.path());
+        let did = [
+            (
+                "forget (7 letters)",
+                "none has these words. This is kept: - I take pills for my heart By a name: Marta",
+            ),
+            (
+                "remember (12 letters)",
+                "(5 letters) is another one already: Marta: In hospital. Ask them which one they mean",
+            ),
+            (
+                "untask (7 letters)",
+                "none has these words. On their list: 1. Call the doctor",
+            ),
+            ("press cmd+f", "ok"),
+        ];
+        let did = did.map(|(line, how)| json!({"line": line, "how": how, "ms": 5}));
+        let order = json!({
+            "at": Moment::now(), "said": "forget the car", "by": "voice", "did": did, "ended": "done", "ms": {"end": 9},
+        });
+        fs::write(record.path(), format!("{order}\n")).unwrap();
+        let orders = Orders::of(&record).unwrap().all();
+        let report = Evidence::default().report(orders.iter()).unwrap();
+        let page = Url::parse(&report.page("0.5.8", "27.0", SEEN)).unwrap();
+        let read: String = page.query_pairs().map(|(_, part)| part + "\n").collect();
+        for theirs in ["pills", "Marta", "hospital", "doctor", "car"] {
+            assert!(!read.contains(theirs), "{read}");
+        }
+        for says in ["none has these words", "is another one already", "Pressed cmd+f"] {
+            assert!(read.contains(says), "{read}");
+        }
     }
 
     #[test]

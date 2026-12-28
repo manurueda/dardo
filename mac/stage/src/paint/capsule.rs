@@ -152,7 +152,7 @@ impl Capsule {
     fn put(&mut self, says: &Says, is_left: bool, now: Instant) {
         let (up, since) = match says {
             Says::Bubble(bubble) => (bubble.up, bubble.since),
-            Says::Question(question) => (question.wait.since, question.wait.since),
+            Says::Question(question) => (question.wait.since, question.stands),
             Says::Notice(notice) => (notice.wait.since, notice.wait.since),
             Says::Payment(paying, _) => (paying.below_since(now), paying.below_since(now)),
         };
@@ -344,6 +344,18 @@ mod tests {
         assert!(way.w < heard.w && way.w > question.w, "{heard:?} {way:?} {question:?}");
         assert_eq!(next, Some(1100));
         assert_eq!(world.show(2000), (question, None));
+    }
+
+    #[test]
+    fn a_question_that_says_more_is_painted_anew() {
+        let mut world = World::new(Look::default());
+        world.stage.ask("Press Send?", Duration::from_secs(9), world.at(0));
+        let (before, _) = world.show(0);
+        world.stage.not_heard("No speech heard", world.at(1000));
+        world.show(1000);
+        let (after, _) = world.show(1300);
+        assert!(after.h > before.h && after.w > before.w, "{before:?} {after:?}");
+        assert_eq!(world.capsule.buttons().count(), 2);
     }
 
     #[test]

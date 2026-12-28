@@ -21,7 +21,7 @@ use dardo_kernel::noted::NoNotes;
 use dardo_kernel::redact::redact;
 use dardo_kernel::speech::Samples;
 use dardo_kernel::{Config, Conversation, split_spec};
-use dardo_live::{Listed, Live, Meanwhile, Parts, Reaches, instructions};
+use dardo_live::{Listed, Live, Meanwhile, Parts, Reaches, instructions, instructions_with_cards};
 use dardo_models::counted::{Count, Counted};
 use dardo_realtime::{self as realtime, Realtime};
 use dardo_server::{Call, LiveParts};
@@ -41,7 +41,12 @@ pub async fn call(
     count: &Count,
 ) -> Result<Box<dyn Call>, String> {
     let (words, platform) = (config.words.clone(), parts.platform);
-    let system = move || words.after(instructions(platform, Reaches::Live));
+    let told = if config.cards {
+        instructions_with_cards
+    } else {
+        instructions
+    };
+    let system = move || words.after(told(platform, Reaches::Live));
     Ok(match conversation(spec, system, config, outside, count) {
         Some(model) => Box::new(with_words(model, spec, parts, config, outside, count).await?),
         None => Box::new(with_service(spec, parts, config, http).await?),

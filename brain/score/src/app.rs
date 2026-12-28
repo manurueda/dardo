@@ -114,6 +114,10 @@ impl App {
         self.wire.tell(ev::LIVE_START, &start);
     }
 
+    pub fn sets(&self, changed: &brain::SessionUpdate) {
+        self.wire.tell(ev::SESSION_UPDATE, changed);
+    }
+
     pub fn keeps_a_record(&self) {
         self.wire.tell(ev::RECORD_SET, &RecordSet { on: true });
     }

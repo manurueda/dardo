@@ -1148,8 +1148,8 @@ impl Tools {
     }
 
     /// Something is done again and again from now on, or no longer.
-    pub fn repeat(&self, line: Repeating) -> Result<String, String> {
-        self.desk.repeat(line)
+    pub async fn repeat(&self, line: Repeating) -> Result<String, String> {
+        self.desk.repeat(line).await
     }
 
     /// What is done again and again, for the model.
@@ -1165,6 +1165,11 @@ impl Tools {
     /// The user wants this kept for good, in place of what has these words.
     pub fn remember(&self, what: &str, instead: Option<&str>) -> Result<String, String> {
         self.desk.remember(what, instead)
+    }
+
+    /// Or what they call by this name.
+    pub fn know(&self, name: &str, parts: &[String]) -> Result<String, String> {
+        self.desk.know(name, parts)
     }
 
     /// Or no longer: what has these words, or all of it.
@@ -1302,7 +1307,7 @@ impl Turn<'_> {
         Ok(match reply {
             Reply::No => Became::Left,
             Reply::Yes | Reply::YesToAll(_) => became.get(),
-            Reply::Else(_) | Reply::Nothing | Reply::Gone => Became::Open,
+            Reply::Else(_) | Reply::Nothing | Reply::Gone | Reply::Unasked(_) => Became::Open,
         })
     }
 }

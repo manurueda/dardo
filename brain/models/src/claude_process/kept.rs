@@ -121,6 +121,12 @@ mod tests {
         kept.ask("go on", &[], &StreamTiming::start()).try_collect().await
     }
 
+    /// Somebody else stops it.
+    async fn kill(process: &mut Option<ClaudeProcess>) {
+        let running = process.as_mut().unwrap().running.as_mut().unwrap();
+        running.child.kill().await.unwrap();
+    }
+
     /// Drops the reply after its first piece.
     async fn ask_and_drop(kept: &mut KeptClaude) {
         let first = kept.ask("go", &[], &StreamTiming::start()).next().await;
@@ -160,7 +166,7 @@ mod tests {
         }
         stub.wait_gone(0).await;
         // One that is gone between two turns is replaced too.
-        kept.process.as_mut().unwrap().child.kill().await.unwrap();
+        kill(&mut kept.process).await;
         assert_eq!(kept.ready().await, Ok(true));
         assert_eq!(ask(&mut kept).await.unwrap(), "1");
         assert_eq!(stub.seen("pids").len(), 3);
@@ -302,7 +308,7 @@ mod tests {
         let system = move || now.borrow().to_string();
         let mut kept = KeptClaude::new(ClaudeCode::new(&stub.env()), "m", None, system, 4);
         go_on_until_the_next(&mut kept).await;
-        kept.process.as_mut().unwrap().child.kill().await.unwrap();
+        kill(&mut kept.process).await;
         assert_eq!(kept.ready().await, Ok(true));
         assert_eq!(ask(&mut kept).await.unwrap(), "1");
         assert_eq!(stub.seen("pids").len(), 2);
@@ -313,8 +319,8 @@ mod tests {
             match new_words {
                 "NEW" => drop(words.replace(new_words)),
                 _ => {
-                    kept.process.as_mut().unwrap().child.kill().await.unwrap();
-                    kept.next.as_mut().unwrap().child.kill().await.unwrap();
+                    kill(&mut kept.process).await;
+                    kill(&mut kept.next).await;
                 }
             }
             assert_eq!(kept.ready().await, Ok(true));

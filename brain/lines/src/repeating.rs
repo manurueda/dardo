@@ -5,12 +5,19 @@ use std::fmt::{self, Display, Formatter};
 
 use dardo_protocol::brain::RepeatKind;
 use dardo_text::text::{len, squash, strip};
+use serde::{Deserialize, Serialize};
 
 use crate::quotes::{CUT_OFF, quote, quoted_end, unquote};
 
 /// Of what is to be done, in characters, and of anything else that a line says of it.
 const MAX_JOB: usize = 500;
 const MAX_WORDS: usize = 160;
+/// "See whether she has answered, and if not, ask her": written as a look, nothing would go out.
+const ONLY_LOOKS: &str =
+    "look sends nothing: write do to send it each time until that is so, or then to send it once it is";
+/// Whoever is asked about a message has to hear all of it.
+const NEEDS_ALL: &str = "a message needs all three: to \"NAME\" by \"APP\" saying \"WORDS\", or about \"WHAT\" in place of \
+                         saying when its words are others each time";
 /// All of them, in place of the id of one.
 pub const ALL: &str = "all";
 
@@ -40,6 +47,26 @@ pub struct Every {
     pub until: Option<Until>,
     /// The app that it is about.
     pub app: Option<String>,
+    /// The message that goes out by it. This is no yes to it: only the user gives one.
+    pub sends: Option<Message>,
+}
+
+/// A message that goes out again and again: who gets it, in which app, and what it says.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+pub struct Message {
+    /// A person or a group, by the name that the app shows for it.
+    pub to: String,
+    pub app: String,
+    pub words: Words,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Words {
+    /// The same each time, word for word.
+    Same(String),
+    /// Others each time, and what they are about: "today's sales".
+    New(String),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -165,7 +192,9 @@ pub(crate) fn every(rest: &str) -> Result<Repeating, String> {
         then: None,
         until: None,
         app: None,
+        sends: None,
     };
+    let (mut to, mut by, mut words) = (None, None, None);
     while !rest.0.is_empty() {
         match rest.word() {
             "until" if rest.is_text() => every.is = Some(rest.text("until", MAX_WORDS)?),
@@ -175,13 +204,31 @@ pub(crate) fn every(rest: &str) -> Result<Repeating, String> {
             "always" => every.always = true,
             "as" => every.short = Some(rest.text("as", MAX_WORDS)?),
             "in" => every.app = Some(rest.text("in", MAX_WORDS)?),
-            other => return Err(format!("every takes until|times|then|always|as|in, not {other}")),
+            "to" => to = Some(rest.text("to", MAX_WORDS)?),
+            "by" => by = Some(rest.text("by", MAX_WORDS)?),
+            "saying" => words = Some(Words::Same(rest.text("saying", MAX_JOB)?)),
+            "about" => words = Some(Words::New(rest.text("about", MAX_WORDS)?)),
+            other => {
+                return Err(format!(
+                    "every takes until|times|then|always|as|in|to|by|saying|about, not {other}"
+                ));
+            }
         }
     }
-    match (kind, &every.is, &every.then) {
-        (RepeatKind::Looks, None, _) => Err("look needs what is so then: until \"she has written\"".into()),
-        (RepeatKind::Tells, Some(_), _) => Err("tell looks at nothing: until 22:00 or times 5".into()),
-        (_, None, Some(_)) => Err("then needs what has to be so: until \"she has written\"".into()),
+    every.sends = match (to, by, words) {
+        (None, None, None) => None,
+        (Some(to), by, Some(words)) => {
+            let app = by.or_else(|| every.app.clone()).ok_or(NEEDS_ALL)?;
+            Some(Message { to, app, words })
+        }
+        _ => return Err(NEEDS_ALL.into()),
+    };
+    match (kind, &every.is, &every.then, &every.sends) {
+        (RepeatKind::Looks, None, ..) => Err("look needs what is so then: until \"she has written\"".into()),
+        (RepeatKind::Looks, _, None, Some(_)) => Err(ONLY_LOOKS.into()),
+        (RepeatKind::Tells, Some(_), ..) => Err("tell looks at nothing: until 22:00 or times 5".into()),
+        (RepeatKind::Tells, .., Some(_)) => Err("tell is for the user alone: what goes to others is a do".into()),
+        (_, None, Some(_), _) => Err("then needs what has to be so: until \"she has written\"".into()),
         _ => Ok(Repeating::Begins(every)),
     }
 }
@@ -214,6 +261,16 @@ fn name(kind: RepeatKind) -> &'static str {
     }
 }
 
+impl Repeating {
+    /// Whoever carries it out may have to ask the user: about a message, or about what changes of one.
+    pub fn may_ask(&self) -> bool {
+        match self {
+            Repeating::Begins(every) => every.sends.is_some(),
+            Repeating::Changes { to, .. } => *to != Change::Stop,
+        }
+    }
+}
+
 impl Display for Repeating {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         match self {
@@ -237,10 +294,29 @@ impl Display for Every {
                 write!(f, " {before} {}", quote(words))?;
             }
         }
+        if let Some(message) = &self.sends {
+            write!(f, " {message}")?;
+        }
         if let Some(until) = self.until {
             write!(f, " {until}")?;
         }
         if self.always { write!(f, " always") } else { Ok(()) }
+    }
+}
+
+impl Display for Message {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        let Message { to, app, words } = self;
+        write!(f, "to {} by {} {words}", quote(to), quote(app))
+    }
+}
+
+impl Display for Words {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        match self {
+            Words::Same(words) => write!(f, "saying {}", quote(words)),
+            Words::New(what) => write!(f, "about {}", quote(what)),
+        }
     }
 }
 
@@ -293,6 +369,9 @@ mod tests {
             r#"every 3600 do "Reload the page""#,
             r#"every 60 do "Reload the page" until "There are tickets" times 20"#,
             r#"every 3000 tell "Get up and walk a little" until 9:00"#,
+            r#"every 600 do "Ask Ada how it is going" until "Ada has answered" to "Ada" by "WhatsApp" saying "How is it going?""#,
+            r#"every 3600 do "Send Ana today's sales" to "Ana" by "Slack" about "today's sales" until 22:00"#,
+            r#"every 60 look "See whether it is there" until "It is there" then "Tell Ana" in "Safari" to "Ana" by "Mail" saying "It is there""#,
             "repeat r_1 now",
             "repeat r_1 stop",
             "repeat all stop",
@@ -339,10 +418,33 @@ mod tests {
             ("every 9999999h do \"it\"", "number of seconds"),
             ("repeat r_1", "now|stop"),
             ("repeat r_1 now stop", "one change"),
+            // Half of a message is none that anybody can say yes to.
+            ("every 600 do \"it\" to \"Ada\"", "all three"),
+            ("every 600 do \"it\" to \"Ada\" by \"Mail\"", "all three"),
+            ("every 600 do \"it\" to \"Ada\" saying \"Hello\"", "all three"),
+            ("every 600 do \"it\" by \"Mail\" saying \"Hello\"", "all three"),
+            ("every 600 do \"it\" to \"Ada\" by \"Mail\" saying \"\"", "quoted text"),
+            (
+                "every 600 look \"it\" until \"it is so\" to \"Ada\" by \"Mail\" saying \"Hello\"",
+                "sends nothing",
+            ),
+            (
+                "every 600 tell \"it\" to \"Ada\" by \"Mail\" saying \"Hello\"",
+                "for the user alone",
+            ),
         ] {
             let said = reads(text).expect("a line").expect_err(text).reason;
             assert!(said.contains(why), "{text}: {said}");
         }
+    }
+
+    /// The app that it is about is the one that it is sent with, unless the line says another.
+    #[test]
+    fn a_message_goes_by_the_app_that_it_is_about() {
+        let app = |text: &str| begins(text).sends.unwrap().app;
+        let job = "every 600 do \"Ask Ada\" to \"Ada\" saying \"How is it going?\" in \"WhatsApp\"";
+        assert_eq!(app(job), "WhatsApp");
+        assert_eq!(app(&format!("{job} by \"Mail\"")), "Mail");
     }
 
     #[test]

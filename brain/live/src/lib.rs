@@ -37,6 +37,7 @@ mod theirs;
 mod thinking;
 mod tools;
 mod user;
+mod voiced;
 mod waiting;
 
 pub use app_asks::{after_the_end, is_meant};
@@ -52,8 +53,9 @@ pub use matching::{names_it, speaks_of, who_is};
 pub use mind::Answer;
 pub use named::{is_named, is_still, one_command, one_named, one_switch};
 pub use plan::{End, Plan, Step, not_to};
-pub use prompt::{Reaches, for_computer, instructions};
+pub use prompt::{Reaches, for_computer, instructions, instructions_with_cards};
 pub use reply::asks;
 pub use targets::Targets;
 pub use theirs::THEIRS_LASTS;
 pub use tools::{AFTER_A_FAILURE, BUSY, Tools};
+pub use voiced::voiced;

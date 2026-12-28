@@ -3,6 +3,9 @@
 //! A new version of Dardo is one table more in `texts/en.toml`, above the others: with its
 //! number, its day, what is new and what is better, each line in few words of the user.
 
+use std::fmt;
+use std::str::FromStr;
+
 use crate::learn::Thing;
 use crate::writing::Writing;
 pub use crate::written::news::Texts;
@@ -68,7 +71,7 @@ impl Date {
 
     /// Since 1970. Counted in years that begin in March, so the leap day is the last
     /// one.
-    fn days(self) -> i64 {
+    pub fn days(self) -> i64 {
         const BEFORE_1970: i64 = 719_468;
         let (year, month) = match self.month {
             1 | 2 => (self.year - 1, self.month + 9),
@@ -80,6 +83,35 @@ impl Date {
     }
 }
 
+/// "2027-01-02".
+impl fmt::Display for Date {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{:04}-{:02}-{:02}", self.year, self.month, self.day)
+    }
+}
+
+impl FromStr for Date {
+    type Err = ();
+
+    /// It is written just as above, and there is such a day.
+    fn from_str(text: &str) -> Result<Date, ()> {
+        let mut numbers = text.split('-').map(|part| part.parse::<u16>().ok());
+        let mut next = || numbers.next().flatten().ok_or(());
+        let (year, month, day) = (i64::from(next()?), next()?, next()?);
+        let small = |number: u16| u8::try_from(number).map_err(|_| ());
+        let date = on(year, small(month)?, small(day)?);
+        let after = match date.month {
+            1..=11 => on(year, date.month + 1, 1),
+            12 => on(year + 1, 1, 1),
+            _ => return Err(()),
+        };
+        let is_there = date.day > 0 && date.days() < after.days();
+        (is_there && text.len() == 10 && date.to_string() == text)
+            .then_some(date)
+            .ok_or(())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -87,6 +119,37 @@ mod tests {
 
     /// Christmas Eve of 2026.
     const EVE: Date = on(2026, 12, 24);
+
+    #[test]
+    fn a_day_is_written_in_one_way_only() {
+        for day in ["2027-01-02", "2028-02-29", "2000-02-29", "2027-12-31", "0999-04-30"] {
+            assert_eq!(day.parse().map(|day: Date| day.to_string()), Ok(day.into()));
+        }
+        for none in [
+            "",
+            "-",
+            "2027",
+            "2027-01",
+            "2027-1-2",
+            "02-01-2027",
+            "2027-01-02 ",
+            "2027-01-02-03",
+            "+027-01-02",
+            "2027-00-10",
+            "2027-13-01",
+            "2027-01-00",
+            "2027-02-29",
+            "2100-02-29",
+            "2027-04-31",
+            "2027-01-32",
+            "20270-01-02",
+            "2027-01-257",
+            "tomorrow",
+            "２０２７-01-02",
+        ] {
+            assert_eq!(none.parse::<Date>(), Err(()), "{none}");
+        }
+    }
 
     #[test]
     fn a_day_is_counted_from_1970() {

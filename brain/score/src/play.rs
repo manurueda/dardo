@@ -12,6 +12,7 @@ use dardo_kernel::config::{ConfigError, Sources};
 use dardo_kernel::connection::Connection;
 use dardo_kernel::phrases::{Phrase, Phrases};
 use dardo_kernel::{Config, Conversation, Job, Model, Recognizer};
+use dardo_protocol::brain::SessionUpdate;
 use futures_util::future::{LocalBoxFuture, ready};
 use tempfile::TempDir;
 use tokio::sync::mpsc::UnboundedReceiver;
@@ -113,6 +114,11 @@ impl Player {
     /// have to play five minutes in which nothing comes.
     pub fn gives_up_after(&self, longest: Duration) {
         self.longest.set(longest);
+    }
+
+    /// They change their settings.
+    pub fn sets(&self, changed: &SessionUpdate) {
+        self.app.sets(changed);
     }
 
     /// The user wants a record of their orders.

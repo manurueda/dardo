@@ -164,12 +164,6 @@ async fn what_nobody_can_take_back_goes_out_unasked_only_after_words_that_were_h
             // What somebody reads behind the first line is one question with it.
             let is_read = words == Some(HALF) && silent > 200 || words == Some(YES) && matches!(ends, Ends::Button);
             let is_one = matches!(waits, Waits::FirstLine) && is_read;
-            // Then it reads how that ends, too, as without a list.
-            let then = if is_one && words == Some(HALF) {
-                Then::Goes
-            } else {
-                then
-            };
             let is_asked = is_one || then == Then::Goes;
             let mut story = ((0, 0), true, vec![]);
             plays(async {

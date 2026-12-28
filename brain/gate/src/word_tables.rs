@@ -210,6 +210,19 @@ pub(crate) const MONEY: &[&str] = &[
     "argent|virements?|geld|überweisung|überweisungen|dinheiro|transferências?|pix|деньги|средства|перевод",
 ];
 
+/// Whoever wants to hear of one of these wants to read sums of money: "today's sales". As [`plain`] words.
+///
+/// [`plain`]: crate::spoken::plain
+pub(crate) const SPEAK_OF_SUMS: &[&str] = &[
+    "sales|revenues?|takings|turnover|income|earnings|prices?|costs?|totals?|budgets?|balances?|expenses?|spending|bills?|\
+     invoices?|rates?|fares?|money|figures",
+    "ventas|ingresos|facturacion|facturas?|recaudacion|caja|precios?|costes?|costos?|total(?:es)?|presupuestos?|saldos?|\
+     gastos?|tarifas?|dinero|cifras|cuanto (?:cuesta|vale|llevamos)",
+];
+
+/// The same of links.
+pub(crate) const LINKS: &str = "links?|urls?|enlaces?";
+
 /// The same, anywhere in the text: Arabic, Hindi, Chinese, Japanese, Korean.
 pub(crate) const MONEY_ANYWHERE: &[&str] = &["نقود|أموال|اموال|पैसे|पैसा|रुपये|钱|錢|红包|お金|돈을"];
 

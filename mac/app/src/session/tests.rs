@@ -1444,6 +1444,10 @@ async fn the_brain_learns_which_app_a_name_would_open() {
                 titles,
                 Vec::from_iter(title.map(|title| ("AXApplication", Some(title))))
             );
+            // Which of those that run it is, whatever it is called.
+            let ids: Vec<_> = found.elements.iter().map(|app| app.app.as_deref()).collect();
+            let id = title.map(|title| format!("org.example.{}", title.to_lowercase()));
+            assert_eq!(ids, Vec::from_iter(id.as_deref().map(Some)));
         }
         assert!(world.workspace.opened().is_empty() && !world.hands.work().is_acting());
     }

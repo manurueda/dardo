@@ -12,6 +12,7 @@ use std::convert::Infallible;
 use std::rc::Rc;
 use std::time::Duration;
 
+use dardo_gate::Looked;
 use dardo_gate::early::Early;
 use dardo_kernel::job::{unless, wait_until};
 use dardo_kernel::noted::{Noted, Notes};
@@ -30,6 +31,10 @@ use crate::list::{Helpers, List, Told, Which};
 use crate::quest::{Quest, Scouts};
 use crate::shown::{Shown, Standing};
 use crate::work::{Did, Ended, Given, Turn, Work};
+
+/// He who has looked for a word goes on within this time, or he has finished (measured). It is counted from the moment
+/// in which anybody else would have.
+const NOTHING_MORE: Duration = Duration::from_secs(9);
 
 /// The list of one session, for all who write on it and all who work from it.
 pub struct Keeper {
@@ -175,6 +180,14 @@ impl Keeper {
 
     pub fn misses_the_end(&self) {
         self.change(List::misses_the_end);
+    }
+
+    pub fn looks_for_a_word(&self) {
+        self.change(List::looks_for_a_word);
+    }
+
+    pub fn goes_on_over_a_question(&self) {
+        self.change(List::goes_on_over_a_question);
     }
 
     pub fn goes_whole(&self, words: String) -> Given {
@@ -405,6 +418,19 @@ impl Work for Keeper {
 
     fn is_sure(&self, id: Id) {
         self.list.borrow_mut().is_sure(id);
+    }
+
+    fn looked_for_a_word(&self, id: Id) -> Looked {
+        self.list.borrow().looked_for_a_word(id)
+    }
+
+    fn stay_silent(&self) -> LocalBoxFuture<'_, bool> {
+        Box::pin(async {
+            let Some(since) = self.silent.get() else {
+                return false;
+            };
+            unless(self.voice(), sleep_until(since + NOTHING_MORE)).await.is_ok()
+        })
     }
 
     fn order(&self, id: Id) -> u32 {

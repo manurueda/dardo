@@ -1,0 +1,13 @@
+[package]
+name = "dardo-notices"
+description = "What goes with every copy of Dardo about the work of others in it"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# What Cargo says of its crates.
+serde_json.workspace = true
+# The licenses that `deny.toml` allows.
+toml.workspace = true

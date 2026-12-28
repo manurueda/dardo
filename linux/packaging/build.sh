@@ -33,12 +33,15 @@ rm -rf -- "${OUT:?}"
 mkdir -p "$OUT/$NAME"
 install -m 0755 "$CARGO_TARGET_DIR/release/dardo-linux" "$OUT/$NAME/dardo"
 install -m 0644 "$HERE/README.txt" "$HERE/ai.dardo.app.desktop" "$ROOT/LICENSE" "$OUT/$NAME/"
+# What others ask to go with their work in it.
+cargo run --quiet --locked --manifest-path "$ROOT/Cargo.toml" -p dardo-notices -- \
+  "$OUT/$NAME/THIRD-PARTY-NOTICES.txt" -p dardo-linux --features pipewire
 if grep -rlF --binary-files=text -e "$HOME" -e "$ROOT" "$OUT/$NAME"; then
   echo "these hold paths of this machine" >&2
   exit 1
 fi
 # Without the name of whoever builds it.
-tar -C "$OUT" --owner=0 --group=0 --numeric-owner -czf "$OUT/$NAME.tar.gz" "$NAME"
+tar -C "$OUT" --owner=0 --group=0 --numeric-owner -czvf "$OUT/$NAME.tar.gz" "$NAME"
 echo "built $OUT/$NAME.tar.gz (not published)"
 
 if [ "${1:-}" = --try ]; then

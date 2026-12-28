@@ -252,7 +252,7 @@ impl Client {
                 self.leave_the_question();
                 self.write(&words);
             }
-            Some(Reply::No | Reply::Nothing | Reply::Gone) => self.settle(false)?,
+            Some(Reply::No | Reply::Nothing | Reply::Gone | Reply::Unasked(_)) => self.settle(false)?,
             // A list of messages waits on in the brain, whatever else they ask for: whoever left
             // the question here would never see it again.
             Some(Reply::Else(_)) | None => {

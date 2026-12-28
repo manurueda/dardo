@@ -49,6 +49,7 @@ impl Fixture {
             numbers: true,
             open: &[],
             apps: &[],
+            known: &[],
         };
         let frame = Frame::new([], *width, *height, self.now);
         let line = match recognize(text, &situation)?.lines(&frame, *pointer) {

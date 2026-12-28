@@ -5,6 +5,8 @@
 //! [`redact`] replaces every key the brain knows and the common token shapes
 //! with `[redacted]`, and keeps the rest so the error stays useful.
 
+mod identity;
+
 use std::borrow::Cow;
 use std::collections::BTreeSet;
 use std::sync::{LazyLock, RwLock};
@@ -15,6 +17,8 @@ use dardo_text::text;
 use url::Url;
 
 use crate::config::Config;
+
+use identity::holds_an_identity;
 
 /// Parts of the words for a password, anywhere. The gate asks by these: a word too many is only a question more there.
 pub const PASSWORDS: &str = "pass|pwd|kennw|wachtw|hasł|hasl|contrase|senha|mot de passe|mdp|parola";
@@ -230,6 +234,12 @@ pub fn holds_a_secret(text: &str) -> bool {
         || is_of_a_card()
         || numbers.any(is_long)
         || redact_provider_text(text) != text
+}
+
+/// Whether nobody may keep this for the user, not even in a file of theirs: a secret, or the number of a paper that says
+/// who somebody is.
+pub fn is_never_kept(text: &str) -> bool {
+    holds_a_secret(text) || holds_an_identity(text)
 }
 
 /// Whether there is a number beside a word for a code.

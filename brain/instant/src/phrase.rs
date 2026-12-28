@@ -4,6 +4,7 @@ use std::iter;
 
 use dardo_kernel::Platform;
 use dardo_lines::keys::{combo, joined};
+use dardo_lines::sounds::of_a_name;
 use dardo_lines::{MAX_TYPED, Nth, Tab};
 use dardo_text::Language;
 use dardo_text::text::{len, split, strip};
@@ -54,6 +55,16 @@ pub struct Situation<'a> {
     pub open: &'a [String],
     /// And of the apps on this computer.
     pub apps: &'a [String],
+    /// What the user calls by a name, and it says what that opens.
+    pub known: &'a [String],
+}
+
+impl Situation<'_> {
+    /// Whether all of it is such a name, with "the" or "my" in front or without.
+    pub fn knows(&self, name: &str) -> bool {
+        let called = of_a_name(name);
+        !called.is_empty() && self.known.iter().any(|one| of_a_name(one) == called)
+    }
 }
 
 /// Whether that begins a text to write, however it goes on: "escribe …", "can
@@ -186,11 +197,13 @@ fn first_that_fits(said: &[String], text: &str, situation: &Situation) -> Option
     said.iter().find_map(|said| in_english_or_spanish(said, situation))
 }
 
-/// An address, a path, an app or a folder. `said`: with the end of the sentence,
+/// An address, a path, what they call by a name, an app or a folder. `said`: with the end of the sentence,
 /// which may belong to an address.
 fn to_open(said: &str, name: &str, situation: &Situation) -> Option<String> {
     path(said)
         .or_else(|| link(said))
+        // "La app de fotos" is no app that is called "Fotos".
+        .or_else(|| situation.knows(name).then(|| name.to_owned()))
         .or_else(|| name_to_open(name, situation.overheard))
 }
 

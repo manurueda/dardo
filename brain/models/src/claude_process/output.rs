@@ -10,7 +10,8 @@ use tokio::sync::mpsc::{UnboundedReceiver, unbounded_channel};
 
 use super::limits::{Told, now};
 
-/// Until it writes no more, or nobody has the lines any more.
+/// Until it writes no more, also when nobody has the lines any more: nothing may hold up
+/// one that was told to end.
 pub fn lines(output: ChildStdout, limits: LimitsNow) -> UnboundedReceiver<Value> {
     let (lines, read) = unbounded_channel();
     tokio::spawn(async move {
@@ -26,9 +27,7 @@ pub fn lines(output: ChildStdout, limits: LimitsNow) -> UnboundedReceiver<Value>
                 if let Some(yes) = told.has_answered(&said) {
                     limits.answers(yes);
                 }
-                if lines.send(said).is_err() {
-                    return;
-                }
+                let _ = lines.send(said);
             }
             line.clear();
         }

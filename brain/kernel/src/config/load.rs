@@ -293,6 +293,17 @@ mod tests {
     }
 
     #[test]
+    fn it_keeps_cards_only_when_they_want_that() {
+        let home = Home::new("cards");
+        let cards = |variables: &[(&str, &str)]| home.load(variables, "", None).unwrap().cards;
+        assert!(!cards(&[]));
+        assert!(cards(&[("DARDO_CARDS", "1")]));
+        home.user_file("cards = true");
+        assert!(cards(&[]));
+        assert!(!cards(&[("DARDO_CARDS", "0")]));
+    }
+
+    #[test]
     fn what_is_no_setting_is_noted() {
         let home = Home::new("unknown");
         home.user_file("pointer = 'x'\nmax-turn = 3\nmax_turns = 4\n[key_envs]\nopenai = ['X']");

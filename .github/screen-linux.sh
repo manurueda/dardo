@@ -4,5 +4,5 @@
 set -euo pipefail
 sudo apt-get update
 sudo apt-get install -y --no-install-recommends xvfb openbox x11-xkb-utils at-spi2-core dbus dbus-x11 \
-  python3-gi gir1.2-gtk-3.0
+  libgtk-3-0t64
 exec linux/scripts/e2e.sh

@@ -1,12 +1,16 @@
-//! Dardo as one more app: how its elements say whose they are, and what `open` calls a window of it: "Dardo
-//! settings", "el historial de Dardo", "Dardoの設定".
+//! Dardo as one more app: how its elements say whose they are, what `open` calls a window of it ("Dardo settings", "el
+//! historial de Dardo", "Dardoの設定"), and where its files are.
+
+use std::sync::LazyLock;
 
 use dardo_language::{Texts, Written};
+use dardo_text::pattern::{Pattern, group};
 use dardo_text::text::{len, strip};
-use dardo_text::unicode::lower_without_marks;
+use dardo_text::unicode::{casefold, lower_without_marks};
 
 use crate::called::{fit, plain};
 use crate::kind::named;
+use crate::links::decoded;
 use crate::settings::SETTINGS;
 
 /// What people call it, in small letters.
@@ -18,6 +22,10 @@ pub const BUNDLE: &str = "io.github.manurueda.dardo";
 /// The identifier of a control of ours that only shows something, as a page in the list of the settings does. Its
 /// name is in the language of the user.
 pub const ONLY_SHOWS: &str = "only-shows";
+
+/// The file with what they told it to remember, which they read and change by hand. It holds for the next request as soon
+/// as it has changed.
+pub const KNOWS: &str = "knows.md";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Part {
@@ -115,6 +123,50 @@ fn titles(texts: &Texts) -> [(&'static str, Part); 6] {
         (window.news, Part::News),
         (texts.list.title, Part::ToDo),
     ]
+}
+
+/// Whether a text names a folder where Dardo keeps what is its own, or something in there, by its path: what it may do
+/// without asking, and what it has recorded. What it knows of them it names by the file alone. The address of a page never
+/// does, whatever stands in it.
+pub fn names_a_file(text: &str) -> bool {
+    // It ends where no address goes on: at a space, a quote, or a sign of the terminal.
+    static ADDRESS: LazyLock<Pattern> = LazyLock::new(|| Pattern::plain(r#"(https?|file):[^\s"'<>|`]*"#));
+    // Whole parts of a path: ".dardorc" and ".Dardo.app.installing" are something else, and a full stop can end the
+    // sentence. A terminal has a backslash before the space.
+    static FOLDER: LazyLock<Pattern> = LazyLock::new(|| {
+        Pattern::plain(r"(?<![\w.-])(?:(?:application\\* support|\.config)[/\\]+dardo|\.dardo)(?!\.*[\w-])")
+    });
+    static ALONE: LazyLock<Pattern> = LazyLock::new(|| {
+        let name = KNOWS.replace('.', r"\.");
+        Pattern::plain(&format!(r"(?<![\w.-]){name}(?!\.*[\w-])"))
+    });
+    let text = ADDRESS.replace(&casefold(text), |found| match group(found, 1) {
+        // A code can stand for a capital.
+        "file" => decoded(group(found, 0)).map_or_else(|| group(found, 0).into(), |link| casefold(&link)),
+        _ => String::new(),
+    });
+    let text = text.replace(['"', '\''], "");
+    // Every line that types is read here, and hardly any goes on.
+    text.contains(NAME) && (FOLDER.is_in(&text) || FOLDER.is_in(&straight(&text)))
+        || text.contains(KNOWS) && ALONE.is_in(&text)
+}
+
+/// The same paths by the shortest way: "./" and a second slash lead nowhere, and "trains/../" back to where it was.
+fn straight(text: &str) -> String {
+    fn name(part: &str) -> &str {
+        part.trim_end_matches(['/', '\\'])
+    }
+    let mut way: Vec<&str> = vec![];
+    for part in text.split_inclusive(['/', '\\']) {
+        match (name(part), way.last().copied().map(name)) {
+            ("" | ".", Some(_)) => {}
+            ("..", Some(last)) if last != ".." => {
+                way.pop();
+            }
+            _ => way.push(part),
+        }
+    }
+    way.concat()
 }
 
 #[cfg(test)]
@@ -263,6 +315,83 @@ mod tests {
             "https://dardo.example/settings",
         ] {
             assert_eq!(part_of(name), None, "{name}");
+        }
+    }
+
+    #[test]
+    fn a_file_of_dardo_goes_by_its_path() {
+        for text in [
+            "~/.dardo",
+            "~/.dardo/",
+            "~/.dardo/notes.txt",
+            "~/.config/dardo",
+            "~/.config/dardo/config.toml",
+            "~/Library/Application Support/Dardo",
+            "/home/ada/Library/Application Support/Dardo/settings.json",
+            "/HOME/ADA/.DARDO",
+            "~/library/application support/dardo/settings.json",
+            // In a terminal.
+            r"nano ~/Library/Application\ Support/Dardo/settings.json",
+            r#"nano ~/Library/"Application Support"/Dardo/settings.json"#,
+            "nano '/home/ada/Library/Application Support/Dardo/settings.json'",
+            "echo 'pays = true'>~/.config/dardo/config.toml",
+            "cd ~; ls .dardo",
+            r"notepad ~\.config\dardo\config.toml",
+            r"dir .config\dardo",
+            // The address of a file.
+            "file:///home/ada/.config/dardo/config.toml",
+            "FILE:///home/ada/Library/Application%20Support/Dardo/settings.json",
+            "file:///home/ada/.dardo/100%.txt",
+            "file:///home/ada/.config/%44ardo/config.toml",
+            // By a way around.
+            "~/.config/./dardo/config.toml",
+            "~/.config//./dardo",
+            "~/.config/trains/../dardo/config.toml",
+            "~/.config/trains/old/../../dardo",
+            "~/.config/dardo/../dardo/config.toml",
+            "/home/ada/notes/../.config/trains/.././dardo/config.toml",
+            "~/Library/Application Support/./Dardo/settings.json",
+            "~/Library/./Application Support/My trains/../Dardo",
+            "file:///home/ada/.config/%2e/dardo/config.toml",
+            r"notepad ~\.config\trains\..\dardo\config.toml",
+            "nano ~/notes/train.txt ~/.config/trains/../dardo/config.toml",
+            // From within the folder.
+            "nano knows.md",
+            "echo '## Marta'>>./KNOWS.md",
+            // In a sentence, and beside the address of a page.
+            "It is in ~/.config/dardo.",
+            "curl https://example.com/new.toml>~/.config/dardo/config.toml",
+        ] {
+            assert!(names_a_file(text), "{text}");
+        }
+        for text in [
+            "",
+            "dardo",
+            "Dardo hears you",
+            "~/code/dardo",
+            "brain/dardo",
+            "~/.dardorc",
+            "~/.dardo-old/notes.txt",
+            "trains.dardo",
+            ".Dardo.app.installing",
+            "~/Library/Application Support/Dardos",
+            "~/Library/Application Support/Trains/dardo",
+            "~/.config/trains/config.toml",
+            "~/.config/../dardo",
+            "~/.config/dardos/../trains",
+            "~/.config/trains/dardo/..",
+            "../../dardo",
+            "~/.config and ../dardo",
+            "https://example.com/dardo",
+            "https://example.com/.config/dardo/config.toml",
+            "HTTP://example.com/.dardo/",
+            "example.com/.config-dardo",
+            "https://example.com/knows.md",
+            "who-knows.md",
+            "knows.mdx",
+            "she knows Marta",
+        ] {
+            assert!(!names_a_file(text), "{text}");
         }
     }
 }

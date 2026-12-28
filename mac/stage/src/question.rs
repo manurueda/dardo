@@ -39,8 +39,10 @@ pub(crate) struct Question {
     /// It stands still while the pointer is over it, and while somebody talks:
     /// they may be answering.
     pub wait: Wait,
+    /// Why nobody heard what they said to it: its card begins with that.
+    pub unheard: String,
     /// From when on it stands there to be read.
-    stands: Instant,
+    pub stands: Instant,
     is_pointed: bool,
     they_talk: bool,
 }
@@ -50,6 +52,7 @@ impl Question {
         Question {
             asks: asks.into(),
             wait: Wait::new(lasts, now),
+            unheard: String::new(),
             stands: now,
             is_pointed: false,
             they_talk: false,
@@ -76,6 +79,13 @@ impl Question {
 
     fn hold(&mut self, now: Instant) {
         self.wait.hold(self.is_pointed || self.they_talk, now);
+    }
+
+    /// It waits on as before. A second noise changes nothing, or a keyboard would do it all the time.
+    pub fn not_heard(&mut self, why: &str, now: Instant) {
+        if self.unheard != why {
+            (self.unheard, self.stands) = (why.to_owned(), now);
+        }
     }
 
     pub fn takes_yes(&self, now: Instant) -> bool {

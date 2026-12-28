@@ -1,6 +1,7 @@
 //! How a word check reads the text an app shows: as a person sees it, not as
 //! it is spelled.
 
+use std::borrow::Cow;
 use std::sync::LazyLock;
 
 use dardo_text::unicode::{casefold, nfkc};
@@ -18,8 +19,13 @@ pub(crate) const INVISIBLE: &str = "\u{ad}\u{34f}\u{61c}\u{115f}\u{1160}\u{17b4}
 /// Send; accents are joined to their letters), case folded (Paßwort becomes
 /// passwort) and invisible characters dropped.
 pub(crate) fn normalize(text: &str) -> String {
+    casefold(&seen(&nfkc(text)))
+}
+
+/// Without the characters that nobody sees.
+pub(crate) fn seen(text: &str) -> Cow<'_, str> {
     static UNSEEN: LazyLock<Regex> = LazyLock::new(|| compile(&format!("[{INVISIBLE}]"), EXACT));
-    casefold(&UNSEEN.replace_all(&nfkc(text), ""))
+    UNSEEN.replace_all(text, "")
 }
 
 /// Whether `found` holds for a normalized text in any reading: itself, `bare`

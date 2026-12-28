@@ -67,7 +67,8 @@ What counts, above all:
   them, to go from page to page, to look around, to scroll, to open a task of the
   history or a menu and to write in a field needs no question. A setting is known by the
   name that stands beside it: in other words than those, or in another language, you are
-  asked once.
+  asked once. A line that names one of its files by its path, to open it or in what it
+  types, waits for your yes in the same way.
 - **Whoever talks.** With Live on, everything that the microphone hears goes to
   Claude as words, and a picture of the screen can go along with them or ahead of
   them, when somebody begins to talk. Half a second after another app begins to use
@@ -96,6 +97,15 @@ What counts, above all:
   button that hides that it pays, in a request that never spoke of money, looks like any
   other. What it costs is read from there too, and not from the rest of the page: look at
   the total yourself.
+- **One yes for what repeats.** "Every 10 minutes ask Marta how it is going" asks you
+  once, and then sends while nobody looks. By that yes one message goes out at each
+  turn: with the words that were on the card, to the person and in the app that were on
+  it. Right before, a model looks at a picture of the chat and says whether it is that
+  person, and rules check the rest. When it is not, or not surely, you are asked.
+  Two chats of the same name can still be taken for each other. Where you let the words
+  change each time, the model writes them from what it reads, so a page can have its say
+  in them: only a link, an account or a sum of money that you had not spoken of is asked
+  about. "Stop" ends it, and your yes with it.
 - **The names of your tabs.** When you begin to talk, Dardo reads the names of
   the tabs and windows that are open, so that it hears "go to Invoices" right and
   can go there. They stay in the memory of your Mac until the next time. Only when

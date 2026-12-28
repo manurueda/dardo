@@ -16,7 +16,6 @@
 {"id":"ends-with-an-exclamation-mark","say":["Show me the boat trip!"],"does":[["click @\"Boat trip\"","DONE"]]}
 {"id":"ends-with-three-dots","say":["Show me the boat trip..."],"does":[["click @\"Boat trip\"","DONE"]]}
 {"id":"ends-with-and","say":["Open the note about the soup and"],"does":[["click @\"Soup\"","DONE Here it is."]]}
-{"id":"half-a-text","front":"Terminal","say":["Write a quiet harbour in the"],"does":[["type \"a quiet harbour\"","press return","DONE Written."]]}
 {"id":"tells-the-terminal","front":"Terminal","say":["Tell it to water the beans."],"does":[["type \"Water the beans.\"","press return","DONE It knows."]]}
 {"id":"writes-in-a-chat","front":"Messages","say":["Tell Nora that I am late."],"does":[["type \"I am late.\"","press return","DONE"]]}
 {"id":"a-mail-and-they-say-yes","front":"Mail","say":["Write to Nora that the soup is ready, but ask me before you send it."],"does":[["press cmd+n","type \"Nora\"","press tab","type \"The soup\"","press tab","type \"It is ready.\"","click @\"Send\"","DONE It is **sent**."]],"yes":1500}

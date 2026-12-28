@@ -1111,6 +1111,22 @@ no_yes = "Esperaba tu sí: {what}"
 used_up = "En espera: tu plan de Claude se agotó"
 # en: Stopped: {what}
 stopped = "Lo dejo: {what}"
+# en: Send this to {who} in {app} now and every {time}, without asking again, until you stop it?
+send_on = "¿Envío esto a {who} en {app} ahora y cada {time}, sin volver a preguntar, hasta que lo pares?"
+# en: Send this to {who} in {app} now and every {time}, without asking again, {until}?
+send_until = "¿Envío esto a {who} en {app} ahora y cada {time}, sin volver a preguntar, {until}?"
+# en: Send this to {who} in {app} now and every {time}, without asking again, until I see {what}?
+send_until_so = "¿Envío esto a {who} en {app} ahora y cada {time}, sin volver a preguntar, hasta que vea {what}?"
+# en: Send this to {who} in {app} now, without asking again?
+send_times.one = "¿Envío esto a {who} en {app} ahora, sin volver a preguntar?"
+# en: Send this to {who} in {app} {count} times, now and every {time}, without asking again?
+send_times.other = "¿Envío esto a {who} en {app} {count} veces, ahora y cada {time}, sin volver a preguntar?"
+# en: Send this to {who} in {app} once I see {what}, without asking again?
+send_once_so = "¿Envío esto a {who} en {app} cuando vea {what}, sin volver a preguntar?"
+# en: Send this to {who} in {app} each time that I see {what}, without asking again?
+send_each_so = "¿Envío esto a {who} en {app} cada vez que vea {what}, sin volver a preguntar?"
+# en: Its words change each time: {what}.
+words_change = "Las palabras cambian cada vez: {what}."
 
 [asks]
 # en: Close this tab
@@ -1459,6 +1475,16 @@ change_it = "{says} significa {means}. ¿Lo cambio?"
 already_means = "{says} ya significa {means}."
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says} ya hace otra cosa: elige otra palabra."
+
+[knows]
+# en: What Dardo knows of you
+title = "Lo que Dardo sabe de ti"
+# en: also
+also = "también"
+# en: opens
+opens = "abre"
+# en: until
+until = "hasta"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.

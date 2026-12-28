@@ -3,6 +3,7 @@
 use std::collections::BTreeSet;
 use std::mem::take;
 
+use dardo_gate::Looked;
 use dardo_kernel::Sentence;
 use dardo_undo::{Became, Stays};
 use tokio::time::Instant;
@@ -88,7 +89,8 @@ impl List {
         }
         let waits = |entry: &&Entry| {
             let is_new = matches!(entry.state, State::Now | State::Ready(_)) && entry.began.is_none();
-            is_new && entry.by == By::Voice && !self.is_in_doubt(entry.id)
+            let is_all = self.looked_for_a_word(entry.id) != Looked::Last;
+            is_new && entry.by == By::Voice && is_all && !self.is_in_doubt(entry.id)
         };
         let mut ids: Vec<Id> = vec![];
         for entry in self.of_this_order().filter(waits) {

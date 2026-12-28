@@ -54,6 +54,7 @@ use dardo_kernel::connection::Message;
 use dardo_kernel::egress::hears_here;
 use dardo_kernel::{Config, SessionClock};
 use dardo_language::ENGLISH;
+use dardo_live::voiced;
 use dardo_planner::Ids;
 use dardo_protocol::brain::{
     ClientEvent, ClientState, Incoming, InputTextAppend, LiveStart, SessionCreate, Speaker, TaskId,
@@ -476,7 +477,7 @@ impl Session {
         let clock = self.place.clock;
         let mut came = Came::at(about.ended.map_or(clock.now(), |ended| clock.at(ended)));
         came.marks(WORDS, clock.now());
-        let words = clean_transcript(words);
+        let words = voiced(clean_transcript(words), &about.sound);
         let wants = shortcuts::wants(&words, &self.place);
         let steps = StepsOrder::read(&words, &self.place);
         let may_be_an_answer = !words.is_empty() && steps.is_none();

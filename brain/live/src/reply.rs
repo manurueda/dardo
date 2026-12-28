@@ -167,6 +167,17 @@ pub fn asks(words: &str) -> bool {
     })
 }
 
+/// The same, where they may end with a message that goes out by itself. That one can be a question, and none to the user:
+/// "Every ten minutes I ask her «How is it going?»". `goes_on`: all that goes on, with its messages.
+pub fn asks_beside(words: &str, goes_on: &str) -> bool {
+    let bare = words.trim_end_matches(|c: char| !c.is_alphanumeric() && !QUESTION_MARKS.contains(&c));
+    let is_a_message = |quoted: &str| goes_on.to_lowercase().contains(&quoted.to_lowercase());
+    match bare.rsplit_once(['"', '«', '“']) {
+        Some((before, quoted)) if is_a_message(quoted) => asks(before),
+        _ => asks(words),
+    }
+}
+
 /// Read a reply to its end. Its commands go out as soon as each is written.
 pub async fn read(
     pieces: LocalBoxStream<'_, Result<String, ModelError>>,
@@ -326,5 +337,21 @@ mod tests {
         ] {
             assert_eq!(asks(words), is_one, "{words}");
         }
+    }
+
+    #[test]
+    fn a_message_that_goes_out_by_itself_asks_them_nothing() {
+        let goes_on = "r_1 every 600 s: \"Ask Marta how it is going\" to \"Marta\" by \"Chat\" saying \"¿Cómo vas?\"";
+        for (words, is_one) in [
+            ("Le he preguntado a **Marta**: «¿Cómo vas?».", false),
+            ("Every ten minutes I ask her **\"¿cómo vas?\"**", false),
+            ("¿Se lo mando otra vez? Era «¿Cómo vas?»", true),
+            ("Shall I write “Are you coming?”", true),
+            ("¿Paro lo de Marta?", true),
+            ("Sent.", false),
+        ] {
+            assert_eq!(asks_beside(words, goes_on), is_one, "{words}");
+        }
+        assert!(asks_beside("Le escribo «¿Cómo vas?»", ""), "nothing goes on");
     }
 }

@@ -2,7 +2,7 @@
 //! it, and takes off what they have done.
 
 use dardo_kernel::config::ToDo;
-use dardo_lines::called::fit;
+use dardo_lines::called;
 use dardo_text::text::{len, lower, squash};
 
 /// In characters. What is longer is a text, and nobody reads that in a list.
@@ -36,13 +36,7 @@ pub fn take_off(own: &ToDo, what: &str) -> Result<String, String> {
 
 /// Which of all these they mean, by some of its words. The error is for the model.
 pub fn the_one(words: &str, all: &[String]) -> Result<usize, &'static str> {
-    let best = all.iter().filter_map(|one| fit(words, one)).min();
-    let mut meant = (0..all.len()).filter(|at| best.is_some() && fit(words, &all[*at]) == best);
-    match (meant.next(), meant.next()) {
-        (Some(at), None) => Ok(at),
-        (Some(_), _) => Err("more than one has these words"),
-        (None, _) => Err("none has these words"),
-    }
+    called::the_one(words, all.iter().map(|one| [one.as_str()]))
 }
 
 /// What is on it, for the model.
