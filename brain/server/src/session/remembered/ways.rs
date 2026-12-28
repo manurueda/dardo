@@ -1,10 +1,13 @@
 //! What people say when something is to hold from now on, or to hold no more, in the
 //! languages that Dardo hears.
 
+use std::iter;
 use std::sync::LazyLock;
 
-use dardo_text::pattern::Pattern;
+use dardo_text::pattern::{Pattern, group};
 use dardo_text::unicode::lower_without_marks;
+
+use super::own_words::from_to;
 
 /// How one language says it, in small letters. `{any}` is what a word goes on with, and
 /// `{some}` a few words.
@@ -21,6 +24,8 @@ struct Ways {
     forget: &'static str,
     /// It goes, or is no longer so. People say that of a mail and a window as well.
     gone: &'static str,
+    /// What makes the contrary of a sentence.
+    not: &'static str,
 }
 
 /// As [`Language::ALL`](dardo_text::Language::ALL) has them.
@@ -29,7 +34,8 @@ const ALL: [Ways; 14] = [
     Ways {
         is_apart: true,
         keep: "remember|memori[sz]e|(?:keep|bear) (?:that |this |it )?in mind|(?:don'?t|do not|never) forget|\
-               note that|make a note|learn that|from (?:now|today|here) on|going forward|(?:to|in|into) your memory|\
+               note that|(?:make a|take) note|so you know|learn that|from (?:now|today|here) on|going forward|\
+               (?:to|in|into) your memory|\
                (?:save|store|keep|put|add|commit) (?:{some})?(?:to|in|into) (?:the )?memory(?! (?:card|stick|of))|\
                (?:save|store|keep) my (?:name|surname|birthday|birth ?date|date of birth|age|\
                (?:home |e-?mail )?address|(?:phone |mobile )?(?:number|phone)|e-?mail)",
@@ -39,13 +45,15 @@ const ALL: [Ways; 14] = [
         gone: "no longer|any ?more|delet{any}|remov{any}|eras{any}|drop|clear|undo|\
                take {some}(?:out|away|off|back)|take (?:out|away|off|back)|get rid of|wrong|not (?:true|right|so)|stop|\
                chang{any}",
+        not: "no|not|never|nor|neither|without|[^ ]+n't|dont|doesnt|didnt|isnt|arent|cant|wont",
     },
-    // Spanish
+    // Spanish. The ear loses the beginning of "apunta que" and of "anota que".
     Ways {
         is_apart: true,
-        keep: "recuerd[ae][sn]?(?:l[oa]s?)?|record(?:ar|ad)(?:l[oa]s?)?|acuerd(?:ate|ese|[ae]s)|\
+        keep: "recuerd[ae][sn]?(?:l[oa]s?)?|record(?:ar|ad)(?:l[oa]s?)?|acuerd(?:ate|en?se|[ae]s)|\
                acord(?:arte|arse|aos)|no (?:(?:te|se|lo|la) ){0,2}olvid{any}|memoriza{any}|apunta(?:l[oa]|te|telo)?|\
-               anota(?:l[oa]|te|telo)?|ten(?:l[oa]|er|erl[oa]|gas?)? (?:en cuenta|presente)|que (?:lo )?sepas|\
+               anota(?:l[oa]|te|telo)?|que (?:te )?(?:l[oa] )?(?:apunt|anot|memoric)es|tom(?:a|e|es|ar) nota|\
+               (?:punta|nota) que|ten(?:l[oa]|er|erl[oa]|gas?)? (?:en cuenta|presente)|que (?:lo )?sepas|\
                a partir de (?:ahora|hoy|ya)|en adelante|desde (?:ahora|hoy|ya)|(?:en|a) tu memoria|\
                en (?:la )?memoria(?! (?:del?|usb|externa|interna))|te (?:l[oa]s? )?guard[ae]s|\
                guárdate(?:l[oa]s?)?|guardarte(?:l[oa]s?)?|guard(?:a|e|es|ar) mis? (?:nombre|apellidos?|cumpleaños|\
@@ -54,6 +62,7 @@ const ALL: [Ways; 14] = [
         forget: "olvida(?:l[oa]s?|te|os)?|olvidar(?:l[oa]s?|te)?|que (?:te |l[oa] )?olvides",
         gone: "ya no|borr{any}|quit{any}|elimin{any}|suprim{any}|tach{any}|sac{any}|fuera|dej(?:a|es|ar) de|\
                no es (?:así|verdad|cierto|correcto)|está mal|equivoc{any}|cambi{any}",
+        not: "no|nunca|jamás|ni|sin|tampoco|nada|nadie|ningun{any}",
     },
     // French
     Ways {
@@ -69,6 +78,7 @@ const ALL: [Ways; 14] = [
         forget: "oubli(?:e|ez)(?:-l[ea])?|(?<!pas )oublier",
         gone: "ne {some}plus|n'{any} {some}?plus|plus besoin|supprim{any}|effac{any}|enlev{any}|retir{any}|faux|\
                pas vrai|arrêt{any}|chang{any}",
+        not: "ne|n'{any}|pas|jamais|sans|ni|aucune?",
     },
     // German
     Ways {
@@ -84,6 +94,7 @@ const ALL: [Ways; 14] = [
         forget: "(?:vergiss|vergesst)(?! (?:das |es |bitte )?nicht )|(?<!nicht )vergessen",
         gone: "nicht mehr|kein{any} {some}?mehr|lösch{any}|entfern{any}|streich{any}|nimm {some}(?:raus|weg|heraus)|\
                stimmt nicht|falsch|hör auf|änder{any}|geändert",
+        not: "nicht|nichts|nie|niemals|kein{any}|ohne",
     },
     // Italian
     Ways {
@@ -99,6 +110,7 @@ const ALL: [Ways; 14] = [
         forget: "dimentica(?:l[oa]|ti|telo|tene)?|(?<!non )dimenticare",
         gone: "non {some}più|cancell{any}|elimin{any}|togli{any}|rimuov{any}|sbagliat{any}|non è vero|smett{any}|\
                cambia{any}",
+        not: "non|mai|senza|né|nessun{any}",
     },
     // Portuguese
     Ways {
@@ -115,6 +127,7 @@ const ALL: [Ways; 14] = [
         forget: "(?<!não )(?<!te )(?<!se )(?<!me )esque(?:ce|ça|cer)(?:-?(?:o|a|te|se))?",
         gone: "já não|não {some}mais|apag{any}|elimin{any}|remov{any}|tir[ae]{any}|exclu{any}|errad{any}|\
                não é verdade|(?:deix|par)[ae]r? de|mud(?:a|e|ou|ei)",
+        not: "não|nunca|jamais|nem|sem|nenhum{any}",
     },
     // Dutch
     Ways {
@@ -128,6 +141,7 @@ const ALL: [Ways; 14] = [
         forget: "vergeet(?! (?:het |dat )?niet )|(?<!niet )vergeten",
         gone: "niet (?:langer|meer)|geen {some}meer|verwijder{any}|wis|haal {some}weg|schrap{any}|klopt niet|fout|\
                stop met|verander{any}",
+        not: "niet|niets|nooit|geen|zonder",
     },
     // Polish
     Ways {
@@ -140,6 +154,7 @@ const ALL: [Ways; 14] = [
         lasts: "na przyszłość|w przyszłości|zawsze|nigdy|za każdym razem|następnym razem|domyślnie",
         forget: "(?<!nie )zapomnij|(?<!nie )zapomnieć",
         gone: "już nie|nie {some}już|usuń|usunąć|skasuj|wykreśl|wymaż|nieprawda|błąd|źle|przestań|zmieni{any}",
+        not: "nie|nigdy|bez|ani|żaden|żadn{any}",
     },
     // Greek
     Ways {
@@ -152,6 +167,7 @@ const ALL: [Ways; 14] = [
         lasts: "στο μέλλον|πάντα|πάντοτε|ποτέ|κάθε φορά|την επόμενη φορά",
         forget: "ξέχασε|ξέχνα|ξεχάστε",
         gone: "δεν {some}πια|όχι πια|διέγραψε|σβήσε|βγάλε|αφαίρεσε|λάθος|δεν ισχύει|σταμάτα|άλλαξ{any}",
+        not: "δεν|δε|μην?|ποτέ|χωρίς|ούτε",
     },
     // Arabic: "تذكرة" is a ticket.
     Ways {
@@ -161,6 +177,7 @@ const ALL: [Ways; 14] = [
         lasts: "دائما|أبدا|كل مرة|المرة القادمة|المرة المقبلة|في المستقبل|مستقبلا",
         forget: " انس | انسى | انسي | انسه | انسها ",
         gone: "لم يعد|لم تعد|لم أعد|احذف|امسح|أزل|خطأ|غير صحيح|توقف عن|تغير",
+        not: " لا | ليس{any} | لم | لن | بدون | دون | غير ",
     },
     // Japanese
     Ways {
@@ -171,6 +188,7 @@ const ALL: [Ways; 14] = [
         lasts: "これから|以後|次回|いつも|必ず|常に|毎回|絶対|決して|二度と|ずっと|デフォルト",
         forget: "忘れて(?![ない])|忘れろ",
         gone: "もう|消して|削除|取り消して|外して|やめて|違う|違います|間違い|変わった|変わりました",
+        not: "ない|なく|なし|ません|ずに",
     },
     // Korean
     Ways {
@@ -180,6 +198,7 @@ const ALL: [Ways; 14] = [
         lasts: "앞으로|항상|언제나|절대|매번|다음번|결코|기본으로",
         forget: "잊어",
         gone: "더 ?이상|더는|이제 ?안|이제 ?아니|지워|삭제|빼 ?줘|틀렸|틀려|그만|바뀌었|바꿨",
+        not: " 안 |않|못|없|말고|마세요|지 ?마",
     },
     // Chinese (simplified, traditional)
     Ways {
@@ -190,6 +209,7 @@ const ALL: [Ways; 14] = [
         lasts: "以后|以後|往后|往後|将来|將來|总是|總是|一直|永远|永遠|从不|從不|每次|每当|每當|下次|默认|默認|預設|始终|始終|一律",
         forget: "(?<![别別要])忘(?:了|掉|记|記)",
         gone: "不再|不用|删除|刪除|删掉|刪掉|去掉|不对|不對|错了|錯了|已经不|已經不|不是了|改了|变了|變了",
+        not: "不|没|沒|别|別|无|無|勿",
     },
     // Vietnamese
     Ways {
@@ -202,6 +222,7 @@ const ALL: [Ways; 14] = [
                mặc định|mãi mãi",
         forget: "(?<!đừng )(?<!đừng có )quên",
         gone: "không còn|không {some}nữa|xóa|bỏ|sai rồi|hết rồi|thay đổi|đổi rồi",
+        not: "không|đừng|chưa|chẳng|chớ",
     },
 ];
 
@@ -221,6 +242,7 @@ static KEEP: LazyLock<Pattern> = LazyLock::new(|| any(|ways| ways.keep));
 static LASTS: LazyLock<Pattern> = LazyLock::new(|| any(|ways| ways.lasts));
 static FORGET: LazyLock<Pattern> = LazyLock::new(|| any(|ways| ways.forget));
 static GONE: LazyLock<Pattern> = LazyLock::new(|| any(|ways| ways.gone));
+static NOT: LazyLock<Pattern> = LazyLock::new(|| any(|ways| ways.not));
 
 /// Any of what stands in this cell of all the languages, without marks.
 fn any(cell: fn(&Ways) -> &'static str) -> Pattern {
@@ -233,12 +255,43 @@ fn any(cell: fn(&Ways) -> &'static str) -> Pattern {
     Pattern::plain(&lower_without_marks(&all))
 }
 
-/// Only words and what is in the middle of one: "don't", "rappelle-toi".
 fn is_in(ways: &Pattern, said: &str) -> bool {
+    ways.is_in(&format!(" {} ", bare(said).join(" ")))
+}
+
+/// Only words and what is in the middle of one: "don't", "rappelle-toi".
+fn bare(said: &str) -> Vec<String> {
     let said = lower_without_marks(said).replace('’', "'");
     let words = said.split(|c: char| !(c.is_alphanumeric() || "'-".contains(c)));
-    let words: Vec<&str> = words.filter(|word| !word.is_empty()).collect();
-    ways.is_in(&format!(" {} ", words.join(" ")))
+    words.filter(|word| !word.is_empty()).map(str::to_owned).collect()
+}
+
+/// What stands before the words that ask to keep it, between them and behind them.
+pub fn around_the_asking(said: &str) -> Vec<&str> {
+    /// No sign that a word has.
+    const ASKS: &str = "_";
+    let words: Vec<&str> = said.split_whitespace().collect();
+    // One for each of them, so that the first is the first.
+    let all: Vec<String> = words.iter().map(|word| bare(word).concat()).collect();
+    let all: Vec<&str> = all
+        .iter()
+        .map(|word| if word.is_empty() { "-" } else { word })
+        .collect();
+    let marked = KEEP.replace(&format!(" {} ", all.join(" ")), |asks| {
+        let words = group(asks, 0).split(' ');
+        let marked: Vec<&str> = words.map(|word| if word.is_empty() { "" } else { ASKS }).collect();
+        marked.join(" ")
+    });
+    let asks: Vec<bool> = marked.split_whitespace().map(|word| word.contains(ASKS)).collect();
+    let mut around = vec![];
+    for of_a_kind in iter::zip(words, asks).collect::<Vec<_>>().chunk_by(|a, b| a.1 == b.1) {
+        if let [(first, false), ..] = of_a_kind
+            && let [.., (last, _)] = of_a_kind
+        {
+            around.push(from_to(said, first, last));
+        }
+    }
+    around
 }
 
 /// Something of this is to hold from now on.
@@ -272,6 +325,11 @@ pub fn offers_to_forget(question: &str) -> bool {
 /// Something goes or is no longer so, whatever it is.
 pub fn wants_it_gone(said: &str) -> bool {
     is_in(&GONE, said)
+}
+
+/// Something in it is not so.
+pub fn says_not(said: &str) -> bool {
+    is_in(&NOT, said)
 }
 
 #[cfg(test)]
@@ -445,7 +503,8 @@ mod tests {
             assert!(wants_it_forgotten(forgets), "{language:?}: {forgets}");
             assert!(!wants_it_kept(forgets), "{language:?}: {forgets}");
             assert!(wants_it_gone(goes), "{language:?}: {goes}");
-            for says in [wants_it_kept, wants_it_forgotten, wants_it_gone] {
+            assert!(says_not(goes), "{language:?}: {goes}");
+            for says in [wants_it_kept, wants_it_forgotten, wants_it_gone, says_not] {
                 assert!(!says(nothing), "{language:?}: {nothing}");
             }
         }
@@ -471,6 +530,44 @@ mod tests {
             "Đừng quên là tôi đi tàu",
         ] {
             assert!(wants_it_kept(said) && !wants_it_forgotten(said), "{said}");
+        }
+    }
+
+    /// The ear had lost the beginning of the last two of them.
+    #[test]
+    fn there_are_many_ways_to_ask_for_it() {
+        for said in [
+            "Toma nota de que voy en tren",
+            "Quiero que te apuntes que voy en tren",
+            "Acuérdense de que voy en tren",
+            "Take note, I take the train",
+            "Just so you know, I take the train",
+            "Nota que voy en tren",
+            "Punta que voy en tren",
+        ] {
+            assert!(wants_it_kept(said), "{said}");
+        }
+        for said in ["Abre la nota de ayer", "Abre mis apuntes", "Open the note"] {
+            assert!(!wants_it_kept(said), "{said}");
+        }
+    }
+
+    #[test]
+    fn what_stands_around_the_asking_is_as_they_said_it() {
+        for (said, around) in [
+            (
+                "Abre Notas y recuerda que voy en tren, por favor.",
+                &["Abre Notas y", "que voy en tren, por favor."][..],
+            ),
+            ("I take the train — don’t forget it!", &["I take the train —", "it!"]),
+            ("N'oublie pas que je prends le train", &["que je prends le train"]),
+            ("기차를 탄다고 기억해 줘", &["기차를 탄다고", "줘"]),
+            ("Voy en tren", &["Voy en tren"]),
+            ("recuérdalo", &[]),
+            ("记住我坐火车", &[]),
+            ("", &[]),
+        ] {
+            assert_eq!(around_the_asking(said), around, "{said}");
         }
     }
 

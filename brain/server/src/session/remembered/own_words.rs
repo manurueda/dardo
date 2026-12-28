@@ -86,13 +86,13 @@ struct Part<'t> {
     asks: bool,
 }
 
-struct Word<'t> {
+pub struct Word<'t> {
     /// Without the signs around it.
-    written: &'t str,
+    pub written: &'t str,
     /// In small letters.
     low: String,
     /// The same without marks. An address and a time have more than one.
-    keys: Vec<String>,
+    pub keys: Vec<String>,
     /// It may stand in another form. A number, an address and a name are what they are: a
     /// name has a large letter where no sentence begins. Where letters have no case nobody
     /// can tell.
@@ -102,19 +102,22 @@ struct Word<'t> {
 impl Word<'_> {
     /// Who types leaves marks out. Where both have some they tell words apart: "đúng" is
     /// right, and "đừng" is don't.
-    fn is(&self, other: &Word) -> bool {
+    pub fn is(&self, other: &Word) -> bool {
         // Japanese is never written without its marks.
         let is_bare = |word: &Word| !runs_on(&word.low) && word.low == lower_without_marks(&word.low);
         self.keys == other.keys && (self.low == other.low || is_bare(self) || is_bare(other))
     }
 
-    /// "Escribe" and "escríbele", "invoice" and "invoices". What is only half the same is
+    /// "Escribe" and "escríbele", "invoice" and "invoices", "21" and "the 21st". What is only half the same is
     /// another word: "with" and "without".
-    fn is_a_form_of(&self, other: &Word) -> bool {
+    pub fn is_a_form_of(&self, other: &Word) -> bool {
         const TELLS: usize = 4;
         let ([a], [b]) = (&self.keys[..], &other.keys[..]) else {
             return false;
         };
+        if a != b && number_of(a).is_some_and(|number| Some(number) == number_of(b)) {
+            return true;
+        }
         let same = iter::zip(a.chars(), b.chars()).take_while(|(a, b)| a == b).count();
         let begins_like_it = same >= TELLS && 3 * same > 2 * len(a).max(len(b));
         // Only their marks are not the same.
@@ -122,7 +125,7 @@ impl Word<'_> {
         self.bends && other.bends && begins_like_it && !is_another
     }
 
-    fn is_small(&self) -> bool {
+    pub fn is_small(&self) -> bool {
         let [key] = &self.keys[..] else { return false };
         let is_one = IS.contains(&key.as_str()) || WHOSE.contains(&key.as_str()) || JOINS.contains(&key.as_str());
         is_one && (self.bends || self.written == "I")
@@ -241,6 +244,13 @@ fn has_no_spaces(word: &str) -> bool {
     runs_on(word) || word.chars().any(is_one)
 }
 
+/// "21st" is 21.
+fn number_of(key: &str) -> Option<&str> {
+    let number = ["st", "nd", "rd", "th"].iter().find_map(|end| key.strip_suffix(end));
+    let number = number.unwrap_or(key);
+    (!number.is_empty() && number.bytes().all(|digit| digit.is_ascii_digit())).then_some(number)
+}
+
 /// Without case, accents and signs.
 pub fn words(text: &str) -> Vec<String> {
     let text = lower_without_marks(text);
@@ -252,8 +262,14 @@ pub fn has(sentence: &[String], name: &[String]) -> bool {
     !name.is_empty() && sentence.windows(name.len()).any(|words| words == name)
 }
 
-fn read(text: &str) -> Vec<Word<'_>> {
+pub fn read(text: &str) -> Vec<Word<'_>> {
     parts(text).into_iter().flat_map(|part| part.words).collect()
+}
+
+/// Of `text`, from one of its words to another.
+pub fn from_to<'t>(text: &'t str, first: &str, last: &str) -> &'t str {
+    let at = |word: &str| word.as_ptr().addr() - text.as_ptr().addr();
+    &text[at(first)..at(last) + last.len()]
 }
 
 fn parts(text: &str) -> Vec<Part<'_>> {
@@ -340,6 +356,7 @@ mod tests {
                 "Invoices are in Documents/2026",
             ),
             ("remember I'm vegetarian", "I am vegetarian"),
+            ("I was born on the 3rd of March, 1990", "I was born on 3 March 1990"),
             ("mi musica esta en el disco grande", "La música está en el disco grande"),
             // They were heard wrong.
             ("recuerda que mi terminal es gosti", "Mi terminal es Ghostty"),

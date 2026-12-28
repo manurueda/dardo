@@ -199,6 +199,11 @@ impl Command {
         )
     }
 
+    /// It needs none of those before it: what they told Dardo of themselves is so, whatever came of a click.
+    pub fn needs_none(&self) -> bool {
+        matches!(self, Command::Remember { .. } | Command::Know { .. })
+    }
+
     /// Only the user can do it.
     pub fn is_theirs(&self) -> bool {
         matches!(self, Command::Theirs { .. })

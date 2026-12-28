@@ -271,7 +271,7 @@ pub async fn run(
             reply.borrow_mut().commands[n].1 = Some(Outcome::new(&line, false, BROKEN_OFF));
             let outcome = match &command {
                 Err(why) => doer.refused(&line, why),
-                Ok(_) if stuck => doer.refused(&line, AFTER_A_FAILURE),
+                Ok(command) if stuck && !command.needs_none() => doer.refused(&line, AFTER_A_FAILURE),
                 Ok(command) => doer.run(&line, command).await,
             };
             let Some(why) = outcome.waits else {
