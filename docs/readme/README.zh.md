@@ -226,7 +226,7 @@ stt = "parakeet:ultra"
 | Claude 订阅 | `claude-code:claude-sonnet-5-6` | [Claude Code](https://code.claude.com)，应用会替你装好 |
 | ChatGPT 订阅 | `chatgpt:default` | [Codex CLI](https://github.com/openai/codex)，并且已经登录 |
 | 你自己的模型 | `ollama:`, `lmstudio:`, `vllm:`, `openai-compatible:` | 能看图的模型 |
-| API 密钥 | `openai:`, `anthropic:`, `gemini:`, `openrouter:`, `deepseek:`, `vercel:` | `dardo serve`，只有大脑，没有应用。应用不收密钥 |
+| API 密钥 | `openai:`, `anthropic:`, `gemini:`, `openrouter:`, `trustedrouter:`, `deepseek:`, `vercel:` | `dardo serve`，只有大脑，没有应用。应用不收密钥 |
 
 一直听着，在应用里叫 **Live**。设成 `off` 的话，按两下 Control，第二下按住不放，边按边说。
 

@@ -1,5 +1,5 @@
-//! The public model lists of OpenRouter and Vercel AI Gateway, to find the
-//! models that can drive Dardo: they take images and call tools.
+//! The public model lists of OpenRouter, TrustedRouter and Vercel AI Gateway, to
+//! find the models that can drive Dardo: they take images and call tools.
 //!
 //! The list is asked for without a key and kept for a day in the data folder.
 //! When the network fails, the copy is used whatever its age.
@@ -24,6 +24,7 @@ const FRESH_SECONDS: f64 = 24.0 * 3600.0;
 #[serde(rename_all = "lowercase")]
 pub enum Vendor {
     OpenRouter,
+    TrustedRouter,
     Vercel,
 }
 
@@ -31,7 +32,17 @@ impl Vendor {
     pub fn as_str(self) -> &'static str {
         match self {
             Vendor::OpenRouter => "openrouter",
+            Vendor::TrustedRouter => "trustedrouter",
             Vendor::Vercel => "vercel",
+        }
+    }
+
+    /// Where its list is. TrustedRouter's whole list has what makes no text too,
+    /// and a longer entry for each model than is read here.
+    fn list(self) -> &'static str {
+        match self {
+            Vendor::OpenRouter | Vendor::Vercel => "models",
+            Vendor::TrustedRouter => "models?output_modalities=text&view=compact",
         }
     }
 }
@@ -40,12 +51,12 @@ impl FromStr for Vendor {
     type Err = ConfigError;
 
     fn from_str(name: &str) -> Result<Vendor, ConfigError> {
-        let vendor = [Vendor::OpenRouter, Vendor::Vercel]
+        let vendor = [Vendor::OpenRouter, Vendor::TrustedRouter, Vendor::Vercel]
             .into_iter()
             .find(|v| v.as_str() == name);
         vendor.ok_or_else(|| {
             ConfigError::new(format!(
-                "no public catalog for {name:?}; pick one of: openrouter, vercel"
+                "no public catalog for {name:?}; pick one of: openrouter, trustedrouter, vercel"
             ))
         })
     }
@@ -149,7 +160,7 @@ async fn load_at(vendor: Vendor, config: &Config, http: &Http, refresh: bool, no
 
 async fn fetch(vendor: Vendor, base_url: &str, http: &Http) -> Result<Vec<Listed>, ModelError> {
     let request = http
-        .get(&format!("{base_url}/models"))
+        .get(&format!("{base_url}/{}", vendor.list()))
         .header("accept", "application/json")
         .timeout(LIMIT);
     let answer = json_body(http.send(request).await?).await?;
@@ -169,7 +180,7 @@ const BATCH: [&str; 2] = [":batch", "-batch"];
 /// answer at once.
 fn listed(vendor: Vendor, model: &Value) -> Option<Listed> {
     let (modalities, reads, writes, context) = match vendor {
-        Vendor::OpenRouter => (
+        Vendor::OpenRouter | Vendor::TrustedRouter => (
             &model["architecture"],
             "input_modalities",
             "output_modalities",
@@ -292,8 +303,10 @@ mod tests {
         let (folder, server) = (tempfile::tempdir().unwrap(), StubServer::start(answers));
         let env = env(&[
             ("DARDO_OPENROUTER_BASE_URL", &server.url("/api/v1")),
+            ("DARDO_TRUSTEDROUTER_BASE_URL", &server.url("/tr/v1")),
             ("DARDO_VERCEL_BASE_URL", &server.url("/v1")),
             ("OPENROUTER_API_KEY", "sk-or-test-not-real"),
+            ("TRUSTEDROUTER_API_KEY", "sk-tr-test-not-real"),
             ("AI_GATEWAY_API_KEY", "vck_test-not-real"),
         ]);
         let config = Config {
@@ -392,6 +405,12 @@ mod tests {
                 vec!["google/gemini-3.1-flash-lite"],
             ),
             (
+                Vendor::TrustedRouter,
+                openrouter(),
+                vec!["google/gemini-3.1-flash-lite", "text/only", "vision/no-tools"],
+                vec!["google/gemini-3.1-flash-lite"],
+            ),
+            (
                 Vendor::Vercel,
                 vercel(),
                 vec!["alibaba/qwen-3-14b", "openai/gpt-6-luna", "xai/grok-vision"],
@@ -408,14 +427,18 @@ mod tests {
 
     #[tokio::test]
     async fn the_request_carries_no_key() {
-        let setup = setup([openrouter(), vercel()]);
-        for vendor in [Vendor::OpenRouter, Vendor::Vercel] {
+        let setup = setup([openrouter(), openrouter(), vercel()]);
+        for vendor in [Vendor::OpenRouter, Vendor::TrustedRouter, Vendor::Vercel] {
             setup.load(vendor, false, T0).await.unwrap();
         }
         let requests = setup.server.requests();
         assert_eq!(
             requests.iter().map(|r| r.path.as_str()).collect::<Vec<_>>(),
-            ["/api/v1/models", "/v1/models"]
+            [
+                "/api/v1/models",
+                "/tr/v1/models?output_modalities=text&view=compact",
+                "/v1/models"
+            ]
         );
         assert!(!format!("{requests:?}").contains("not-real"));
     }
@@ -517,14 +540,14 @@ mod tests {
 
     #[test]
     fn the_list_of_tested_models_can_be_read() {
-        for vendor in [Vendor::OpenRouter, Vendor::Vercel] {
+        for vendor in [Vendor::OpenRouter, Vendor::TrustedRouter, Vendor::Vercel] {
             tested(vendor);
             assert_eq!(vendor.as_str().parse(), Ok(vendor));
         }
         let error = "ollama".parse::<Vendor>().unwrap_err().to_string();
         assert_eq!(
             error,
-            "no public catalog for \"ollama\"; pick one of: openrouter, vercel"
+            "no public catalog for \"ollama\"; pick one of: openrouter, trustedrouter, vercel"
         );
     }
 

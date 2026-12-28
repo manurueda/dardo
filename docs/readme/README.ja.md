@@ -226,7 +226,7 @@ stt = "parakeet:ultra"
 | Claudeのプラン | `claude-code:claude-sonnet-5-6` | [Claude Code](https://code.claude.com)。アプリが取ってきます |
 | ChatGPTのプラン | `chatgpt:default` | [Codex CLI](https://github.com/openai/codex)。サインインしておきます |
 | 自前のモデル | `ollama:`, `lmstudio:`, `vllm:`, `openai-compatible:` | 画像を見られるモデル |
-| APIキー | `openai:`, `anthropic:`, `gemini:`, `openrouter:`, `deepseek:`, `vercel:` | `dardo serve`。アプリなしの、頭脳だけのものです。アプリはキーを受け付けません |
+| APIキー | `openai:`, `anthropic:`, `gemini:`, `openrouter:`, `trustedrouter:`, `deepseek:`, `vercel:` | `dardo serve`。アプリなしの、頭脳だけのものです。アプリはキーを受け付けません |
 
 ずっと聞いている状態を、アプリでは**Live**と呼びます。`off`のときは、Controlキーを2回押し、2回目は話し終わるまで押したままにします。
 

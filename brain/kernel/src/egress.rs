@@ -48,7 +48,7 @@ const SELF_HOSTED: [&str; 5] = ["openai-compatible", "ollama", "lmstudio", "vllm
 /// Where the Nemotron server listens when the settings do not say.
 pub const NEMOTRON_DEFAULT_URL: &str = "http://127.0.0.1:8000/v1";
 /// Vendors that hand the request to another company, named in the model id.
-const ROUTERS: [&str; 2] = ["openrouter", "vercel"];
+const ROUTERS: [&str; 3] = ["openrouter", "trustedrouter", "vercel"];
 const MAX_SPEC: usize = 256;
 
 /// Ollama runs these in its own cloud, although the Ollama on this computer is
@@ -321,6 +321,10 @@ mod tests {
             service("openrouter:anthropic/claude")
         );
         assert_eq!(service("structured:openrouter:x/y"), ["structured", "openrouter", "x"]);
+        assert_ne!(
+            service("trustedrouter:google/gemini-3"),
+            service("trustedrouter:anthropic/claude")
+        );
         assert_eq!(service("typesafe:model"), ["jev"]);
     }
 

@@ -18,7 +18,7 @@ use crate::openai_compatible::OpenAiCompatible;
 use crate::openai_responses::OpenAiResponses;
 use crate::openrouter::OpenRouter;
 
-const VENDORS: [&str; 18] = [
+const VENDORS: [&str; 19] = [
     "anthropic",
     "chatgpt",
     "claude",
@@ -35,6 +35,7 @@ const VENDORS: [&str; 18] = [
     "openai-compatible",
     "openai-responses",
     "openrouter",
+    "trustedrouter",
     "vercel",
     "vllm",
 ];
@@ -91,6 +92,10 @@ pub fn make(spec: &str, config: &Config, http: &Http) -> Result<Rc<dyn Model>, C
         "deepseek" => {
             let (key, url) = service(vendor)?;
             Rc::new(OpenAiCompatible::deepseek(http, model, key, &url))
+        }
+        "trustedrouter" => {
+            let (key, url) = service(vendor)?;
+            Rc::new(OpenAiCompatible::trustedrouter(http, model, key, &url))
         }
         "vercel" => {
             let (key, url) = service(vendor)?;
@@ -196,6 +201,7 @@ mod tests {
             ("gemini", "Gemini", "GEMINI_API_KEY"),
             ("openrouter", "OpenRouter", "OPENROUTER_API_KEY"),
             ("deepseek", "DeepSeek", "DEEPSEEK_API_KEY"),
+            ("trustedrouter", "TrustedRouter", "TRUSTEDROUTER_API_KEY"),
             ("vercel", "Vercel AI Gateway", "AI_GATEWAY_API_KEY"),
         ] {
             let base_urls = [(vendor.to_owned(), server.url("/v1"))].into();

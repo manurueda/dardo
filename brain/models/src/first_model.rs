@@ -20,12 +20,13 @@ pub const ON_THIS_COMPUTER: &str = "qwen3-vl:4b-instruct";
 
 /// What each provider with a key starts on without a safe pick of the
 /// benchmark.
-const DEFAULTS: [(&str, &str); 5] = [
+const DEFAULTS: [(&str, &str); 6] = [
     ("openrouter", "anthropic/claude-haiku-5.5"),
     ("openai", "gpt-6-luna"),
     ("anthropic", "claude-haiku-5-5"),
     ("gemini", "gemini-helium"),
     ("deepseek", "deepseek-flash"),
+    ("trustedrouter", "anthropic/claude-haiku-5.5"),
 ];
 
 /// Parts of the names of Ollama models that take images.
@@ -212,6 +213,12 @@ mod tests {
             ("anthropic", (true, false), &[], Some("chatgpt:default")),
             ("anthropic", (false, false), &[], Some("anthropic:claude-haiku-5-5")),
             ("deepseek", (false, false), &[], Some("deepseek:deepseek-flash")),
+            (
+                "trustedrouter",
+                (false, false),
+                &[],
+                Some("trustedrouter:anthropic/claude-haiku-5.5"),
+            ),
             ("", (false, true), sees, Some("claude-code:claude-sonnet-5-6")),
             ("", (false, false), sees, Some("ollama:qwen3-vl:4b-instruct")),
             ("", (false, false), &["llama3:8b"], None),

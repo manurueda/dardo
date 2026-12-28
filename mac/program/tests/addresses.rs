@@ -6,12 +6,13 @@ use std::collections::BTreeSet;
 
 /// Of a service that somebody can choose, each with a key or a yes of theirs.
 #[cfg(target_os = "macos")]
-const CHOSEN: [&str; 8] = [
+const CHOSEN: [&str; 9] = [
     "ai-gateway.vercel.sh",
     "ap-southeast-1.maas.qwencloudapi.com",
     "api.anthropic.com",
     "api.deepseek.com",
     "api.openai.com",
+    "api.trustedrouter.com",
     "api.typesafe.ai",
     "generativelanguage.googleapis.com",
     "openrouter.ai",

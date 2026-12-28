@@ -11,7 +11,7 @@ usage: dardo <command> [options]
     --port PORT                 8765 unless you say another
   speech-model    speech-to-text on this computer: list, install MODEL or remove MODEL
   notes           what the model should know in one app only: list, add APP TEXT, remove APP or clear
-  models          the public models of --vendor openrouter or vercel
+  models          the public models of --vendor openrouter, trustedrouter or vercel
     --vision --tools            only those that take images, only those that call tools
     --refresh                   ask again instead of using the copy of the last day
   tried           what you asked for lately, where it looks as if that had not worked
@@ -137,7 +137,7 @@ pub fn parse(args: &[String]) -> Result<Command, String> {
             let mut given = options(command, rest, &["vendor"], &["vision", "tools", "refresh"])?;
             let vendor = given
                 .option("vendor")
-                .ok_or("models needs --vendor openrouter or --vendor vercel")?;
+                .ok_or("models needs --vendor openrouter, --vendor trustedrouter or --vendor vercel")?;
             Command::Models(Models {
                 vendor,
                 vision: given.flag("vision"),
@@ -262,7 +262,10 @@ mod tests {
                 "speech-model takes list, install MODEL or remove MODEL",
             ),
             ("notes add Mail", "notes takes list, add APP TEXT, remove APP or clear"),
-            ("models", "models needs --vendor openrouter or --vendor vercel"),
+            (
+                "models",
+                "models needs --vendor openrouter, --vendor trustedrouter or --vendor vercel",
+            ),
             ("serve 8767", "serve does not take \"8767\": see dardo --help"),
             (
                 "models --vendor vercel free",

@@ -226,7 +226,7 @@ stt = "parakeet:ultra"
 | Um plano do Claude | `claude-code:claude-sonnet-5-6` | [Claude Code](https://code.claude.com), que o app baixa para você |
 | Um plano do ChatGPT | `chatgpt:default` | [Codex CLI](https://github.com/openai/codex), com a sua conta conectada |
 | Um modelo seu | `ollama:`, `lmstudio:`, `vllm:`, `openai-compatible:` | Um modelo que veja imagens |
-| Uma chave de API | `openai:`, `anthropic:`, `gemini:`, `openrouter:`, `deepseek:`, `vercel:` | `dardo serve`, o cérebro sem o app. O app não aceita chaves |
+| Uma chave de API | `openai:`, `anthropic:`, `gemini:`, `openrouter:`, `trustedrouter:`, `deepseek:`, `vercel:` | `dardo serve`, o cérebro sem o app. O app não aceita chaves |
 
 Ouvir o tempo todo se chama **Live** no app. Com `off`, aperte Control duas vezes e segure a tecla enquanto fala.
 

@@ -226,7 +226,7 @@ stt = "parakeet:ultra"
 | Un abbonamento a Claude | `claude-code:claude-sonnet-5-6` | [Claude Code](https://code.claude.com), che l’app ti procura |
 | Un abbonamento a ChatGPT | `chatgpt:default` | [Codex CLI](https://github.com/openai/codex), con l’accesso già fatto |
 | Un modello tuo | `ollama:`, `lmstudio:`, `vllm:`, `openai-compatible:` | Un modello che veda le immagini |
-| Una chiave API | `openai:`, `anthropic:`, `gemini:`, `openrouter:`, `deepseek:`, `vercel:` | `dardo serve`, il cervello senza l’app. L’app non accetta chiavi |
+| Una chiave API | `openai:`, `anthropic:`, `gemini:`, `openrouter:`, `trustedrouter:`, `deepseek:`, `vercel:` | `dardo serve`, il cervello senza l’app. L’app non accetta chiavi |
 
 Nell’app, ascoltare di continuo si chiama **Live**. Con `off`, premi Ctrl due volte e tienilo premuto mentre parli.
 

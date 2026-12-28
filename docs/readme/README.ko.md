@@ -226,7 +226,7 @@ stt = "parakeet:ultra"
 | Claude 요금제 | `claude-code:claude-sonnet-5-6` | [Claude Code](https://code.claude.com). 앱이 받아 와요 |
 | ChatGPT 요금제 | `chatgpt:default` | [Codex CLI](https://github.com/openai/codex). 로그인해 두세요 |
 | 직접 마련한 모델 | `ollama:`, `lmstudio:`, `vllm:`, `openai-compatible:` | 이미지를 볼 수 있는 모델 |
-| API 키 | `openai:`, `anthropic:`, `gemini:`, `openrouter:`, `deepseek:`, `vercel:` | `dardo serve`. 앱 없이 두뇌만 있는 거예요. 앱은 키를 받지 않아요 |
+| API 키 | `openai:`, `anthropic:`, `gemini:`, `openrouter:`, `trustedrouter:`, `deepseek:`, `vercel:` | `dardo serve`. 앱 없이 두뇌만 있는 거예요. 앱은 키를 받지 않아요 |
 
 계속 듣고 있는 걸 앱에서는 **Live**라고 불러요. `off`일 때는 Control 키를 두 번 누르되, 두 번째에는 말이 끝날 때까지 누르고 계세요.
 

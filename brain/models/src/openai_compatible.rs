@@ -64,6 +64,15 @@ impl OpenAiCompatible {
         OpenAiCompatible::over(http, "vercel", model, key.map(Some), base_url)
     }
 
+    /// TrustedRouter: one key, models from many labs. It is asked to leave out
+    /// what a model does not take, as some take no temperature, instead of
+    /// refusing the request.
+    pub fn trustedrouter(http: &Http, model: &str, key: Result<&str, MissingKey>, base_url: &str) -> OpenAiCompatible {
+        OpenAiCompatible::over(http, "trustedrouter", model, key.map(Some), base_url)
+            .header("x-title", "Dardo")
+            .header("x-trustedrouter-lenient", "true")
+    }
+
     pub fn deepseek(http: &Http, model: &str, key: Result<&str, MissingKey>, base_url: &str) -> OpenAiCompatible {
         OpenAiCompatible {
             // Asked for pixels it often misses vertically; on the grid it
@@ -386,6 +395,24 @@ mod tests {
                 .filter_map(|k| body.as_object_mut()?.remove_entry(*k));
             assert_eq!(Value::Object(own.collect()), *extra, "{}", model.name());
         }
+    }
+
+    #[tokio::test]
+    async fn trustedrouter_is_told_the_app_and_to_leave_out_what_a_model_does_not_take() {
+        let (http, server) = (Http::new(), StubServer::start([events(&[text("ok")])]));
+        let model = OpenAiCompatible::trustedrouter(&http, "m", Ok("k"), &server.url("/v1"));
+        assert_eq!(text_of(&model, &[]).await, "ok");
+        let request = &server.requests()[0];
+        assert_eq!(request.path, "/v1/chat/completions");
+        let header = |name| request.header(name);
+        assert_eq!(
+            [
+                header("authorization"),
+                header("x-title"),
+                header("x-trustedrouter-lenient")
+            ],
+            [Some("Bearer k"), Some("Dardo"), Some("true")]
+        );
     }
 
     #[tokio::test]

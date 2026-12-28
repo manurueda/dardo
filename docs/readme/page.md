@@ -205,7 +205,7 @@ stt = "parakeet:ultra"
 | {{models.claude}} | `claude-code:claude-sonnet-5-6` | {{models.claude.needs}} |
 | {{models.chatgpt}} | `chatgpt:default` | {{models.chatgpt.needs}} |
 | {{models.own}} | `ollama:`, `lmstudio:`, `vllm:`, `openai-compatible:` | {{models.own.needs}} |
-| {{models.key}} | `openai:`, `anthropic:`, `gemini:`, `openrouter:`, `deepseek:`, `vercel:` | {{models.key.needs}} |
+| {{models.key}} | `openai:`, `anthropic:`, `gemini:`, `openrouter:`, `trustedrouter:`, `deepseek:`, `vercel:` | {{models.key.needs}} |
 
 {{models.live}}
 

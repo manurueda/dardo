@@ -13,9 +13,10 @@ use dardo_speech::{HOW_TO_GET_ONE, MODELS, ServerState, Store, WhisperServer, fi
 
 /// For whoever just installed Dardo.
 const NO_OTHER: &str = "No other model is ready either. Pick one (README: Models) and name it with --provider: set \
-                        OPENROUTER_API_KEY (one key, many models), start Ollama (ollama serve) with a model that takes \
-                        images, or use a plan you have: install the Codex CLI, run codex login, then --provider \
-                        chatgpt:, or install Claude Code, run claude once, then --provider claude-code:.";
+                        OPENROUTER_API_KEY or TRUSTEDROUTER_API_KEY (one key, many models), start Ollama (ollama \
+                        serve) with a model that takes images, or use a plan you have: install the Codex CLI, run \
+                        codex login, then --provider chatgpt:, or install Claude Code, run claude once, then \
+                        --provider claude-code:.";
 const THE_APP: &str =
     "Using the app instead? It needs no key: it gets Claude Code for you and works on your Claude plan.";
 

@@ -49,6 +49,7 @@ fn recipient(spec: &str, config: &Config) -> Option<String> {
 fn company(vendor: &str) -> Option<&'static str> {
     Some(match vendor {
         "openrouter" => "OpenRouter",
+        "trustedrouter" => "TrustedRouter",
         "openai" | "openai-responses" | "openai-realtime" | "realtime" | "openai-decisions" | "decisions"
         | "chatgpt" | "codex" => "OpenAI",
         "anthropic" | "claude" | "claude-code" => "Anthropic",
@@ -122,6 +123,7 @@ mod tests {
                 "OpenRouter (Google model)",
             ),
             ("jev:openrouter:typesafe/jev-1.14", "OpenRouter"),
+            ("trustedrouter:google/gemini-3.8-flash", "TrustedRouter (Google model)"),
             // Asked of the Ollama on this computer, which passes it on.
             ("ollama:gemma4:cloud", "Ollama"),
             ("structured:ollama:gemma4:31b-cloud", "Ollama"),
