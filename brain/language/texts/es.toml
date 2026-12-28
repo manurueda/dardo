@@ -1113,8 +1113,10 @@ used_up = "En espera: tu plan de Claude se agotó"
 stopped = "Lo dejo: {what}"
 # en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
 send_on = "¿Envío {text} a {who} en {app} cada {time} sin preguntar, hasta que lo pares?"
-# en: Send {text} to {who} in {app} every {time} without asking, {until}?
-send_until = "¿Envío {text} a {who} en {app} cada {time} sin preguntar, {until}?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.one = "¿Envío {text} a {who} en {app} cada {time} sin preguntar, hasta la {end}?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "¿Envío {text} a {who} en {app} cada {time} sin preguntar, hasta las {end}?"
 # en: Send {text} to {who} in {app} every {time} without asking, until {what}?
 send_until_so = "¿Envío {text} a {who} en {app} cada {time} sin preguntar, hasta ver {what}?"
 # en: Send {text} to {who} in {app} once without asking?
