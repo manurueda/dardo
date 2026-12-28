@@ -145,9 +145,22 @@ impl Screen {
         }
     }
 
-    /// The next picture has come, or it takes longer than this.
+    /// The brain has a picture of where they went, or it takes longer than this. None comes while nothing may leave.
     pub async fn comes(&self, within: Duration) {
-        let _ = timeout(within, self.newest.subscribe().changed()).await;
+        let is_there = |_: &_| self.hides.get().is_some() || self.is_there();
+        let _ = timeout(within, self.newest.subscribe().wait_for(is_there)).await;
+    }
+
+    /// The last picture is of what they are to show now, and not of what they showed before.
+    fn is_there(&self) -> bool {
+        let frames = self.frames.borrow();
+        let Some(last) = frames.mapping(None) else { return true };
+        let app = frames.behind(None).and_then(|app| app.shared).map(|app| app.pid);
+        match *self.shows.borrow() {
+            Shows::Any => true,
+            Shows::Display(display) => app.is_none() && last.display == display,
+            Shows::Behind(pid, _) => app == Some(pid),
+        }
     }
 
     /// They ask for something. The pictures stay with what they look at until a line brings something else up.
