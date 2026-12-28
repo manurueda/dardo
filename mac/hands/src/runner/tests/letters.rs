@@ -63,7 +63,9 @@ fn a_page_behind_the_windows_gets_one_letter_at_a_time() {
         .unwrap();
     assert_eq!(world.typed(), letters("Ana"), "also when the line names it");
     // It is no page.
-    world.show(&[canvas()]);
+    let canvas = Attribute::Element(canvas());
+    let app = FakeElement::new("AXApplication").of(NOTES);
+    world.desk.describe(NOTES, app.with("AXFocusedUIElement", canvas));
     world.act(text("Ana"), &behind).unwrap();
     assert_eq!(world.typed(), [Input::Text("Ana".into())]);
 }
@@ -165,6 +167,7 @@ fn a_page_without_a_field_for_it_gets_no_letter() {
 
 #[test]
 fn a_box_has_the_keys_a_moment_after_the_click() {
+    // Before that they are the button's, and then those of another field.
     let mut world = world();
     let app = FakeElement::new("AXApplication").of(NOTES);
     let has_the_keys = |element| {

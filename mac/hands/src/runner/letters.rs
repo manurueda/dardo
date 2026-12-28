@@ -6,7 +6,7 @@ use std::borrow::Cow;
 
 use dardo_lines::keys::has_line_break;
 use dardo_protocol::NotDone;
-use dardo_system::{Facts, Handle, Process};
+use dardo_system::{Handle, Process};
 
 use super::Runner;
 use crate::boxes::{breaks_in, takes_letters};
@@ -23,21 +23,25 @@ impl Runner {
     /// Behind the windows. `None`: no page has the keys of that app.
     pub(super) fn type_in_page(&mut self, text: &str, app: Process, ticket: &Ticket) -> Result<Option<Done>, Refusal> {
         let root = self.desk.elements(app.pid);
-        let known = [root.focused(), self.field.clone()].into_iter().flatten();
-        if !known
-            .filter(|element| element.pid() == app.pid)
+        let clicked = self.field.clone().filter(|field| field.pid() == app.pid);
+        // An app that does not say what has its keys leaves them to that.
+        let with_keys = || root.focused().or_else(|| clicked.clone());
+        if !with_keys()
+            .into_iter()
+            .chain(clicked.clone())
             .any(|element| is_in_page(&element))
         {
             return Ok(None);
         }
         let mut there = None;
-        // What was clicked last has the keys a moment later.
+        // It gets them a moment after the click.
         comes(ticket, || {
-            there = with_keys(&root).filter(|(element, facts)| takes_letters(element, facts));
-            let is_due = |element: &Handle| self.field.as_ref().is_none_or(|field| field.is(&**element));
-            there.as_ref().is_some_and(|(element, _)| is_due(element))
+            there = with_keys().and_then(|element| Some((element.facts()?, element)));
+            there.take_if(|(facts, element)| !takes_letters(element, facts));
+            let is_it = |element: &Handle| clicked.as_ref().is_none_or(|clicked| clicked.is(&**element));
+            there.as_ref().is_some_and(|(_, element)| is_it(element))
         });
-        let Some((field, facts)) = there else {
+        let Some((facts, field)) = there else {
             let refused = Refusal::saying(NotDone::NotInBackground, NO_FIELD);
             return Err(refused.unless_stopped(ticket));
         };
@@ -47,7 +51,8 @@ impl Runner {
         chords::check(&all, &self.held, true)?;
         let route = Route::all(To::Process(app.pid));
         // In a field of another kind it goes along with the letters.
-        let caret = (breaks == Break::WithShift).then(|| selected(&field)).flatten();
+        let may_stay = breaks == Break::WithShift && facts.hides().is_none();
+        let caret = may_stay.then(|| selected(&field)).flatten();
         let (first, rest) = text.split_at(text.chars().next().map_or(0, char::len_utf8));
         let (Some((start, _)), false) = (caret, rest.is_empty()) else {
             return self.send(&all, route, None, ticket).map(Some);
@@ -81,20 +86,15 @@ impl Runner {
         let mut there = None;
         // As above.
         comes(ticket, || {
-            there = with_keys(&root).filter(|(_, facts)| facts.takes_text());
+            there = root.focused().and_then(|element| Some((element.facts()?, element)));
+            there.take_if(|(facts, _)| !facts.takes_text());
             there.is_some()
         });
         match there {
-            Some((field, facts)) if is_in_page(&field) && breaks_in(&field, &facts) == Break::WithShift => {
+            Some((facts, field)) if is_in_page(&field) && breaks_in(&field, &facts) == Break::WithShift => {
                 typed(&text, Break::WithShift, false, &self.held).into()
             }
             _ => events.into(),
         }
     }
-}
-
-fn with_keys(app: &Handle) -> Option<(Handle, Facts)> {
-    let element = app.focused()?;
-    let facts = element.facts()?;
-    Some((element, facts))
 }
