@@ -115,6 +115,7 @@ impl Drop for Thread {
 }
 
 fn think(config: Config, outside: Outsiders, app: Connection) -> Result<(), String> {
+    dardo::keep_no_log();
     let ended = until_they_leave(async {
         let brain = dardo::start(Rc::new(config), outside()).map_err(|why| why.to_string())?;
         brain.attend(app).await.map_err(String::from)
@@ -142,17 +143,18 @@ fn until_they_leave(work: impl Future<Output = Result<(), String>>) -> Result<()
 
 #[cfg(test)]
 mod tests {
-    #[cfg(unix)]
     use std::{env, process::Command};
 
     use dardo_protocol::brain::Empty;
     use dardo_protocol::ev;
+    use serde_json::json;
 
     use super::*;
     use crate::testing::quiet;
 
     #[cfg(unix)]
     const PRESSES_HOME: &str = "DARDO_TEST_PRESSES_HOME";
+    const TALKS_HOME: &str = "DARDO_TEST_TALKS_HOME";
 
     #[test]
     fn it_carries_what_both_say() {
@@ -195,6 +197,29 @@ mod tests {
             }
         };
         assert!(ended.contains("session.create"), "{ended}");
+    }
+
+    /// It would stand in the middle of what they type, once a minute for as long as nobody can converse with them.
+    #[test]
+    fn why_nobody_converses_is_not_in_the_terminal_twice() {
+        let home = tempfile::tempdir().unwrap();
+        let mut program = Command::new(env::current_exe().unwrap());
+        program.args(["link::tests::talks_to_nobody", "--exact"]);
+        let ended = program.env(TALKS_HOME, home.path()).output().unwrap();
+        assert!(ended.status.success(), "{ended:?}");
+        assert_eq!(String::from_utf8_lossy(&ended.stderr), "");
+    }
+
+    /// Not a test of its own: the program of the one above.
+    #[test]
+    fn talks_to_nobody() {
+        let Some(home) = env::var_os(TALKS_HOME) else { return };
+        let mut link = Link::start(quiet(home.as_ref()), installed()).unwrap();
+        link.wire
+            .tell(ev::SESSION_CREATE, &json!({"modes": ["dry-run"], "mode": "dry-run"}));
+        link.wire.tell(ev::LIVE_START, &json!({"provider": "nobody:m"}));
+        let mut hears = || link.hear(Duration::from_secs(20)).expect("a brain that goes on");
+        while !hears().expect("why nobody converses").contains("nobody:m") {}
     }
 
     /// Between two of them they are asked whether the next one may see the screen.

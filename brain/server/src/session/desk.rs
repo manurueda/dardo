@@ -232,7 +232,7 @@ impl Desk for LiveDesk {
                 };
                 wire.tell(ev::LIVE_ACTIVITY, &activity);
             }
-            News::Problem(why) => crate::log(&format!("Live: {}", squash(&redact(&why)))),
+            News::Problem(why) => crate::warn(&format!("Live: {}", squash(&redact(&why)))),
             News::Says(text) => {
                 self.asked.told(&text);
                 self.spoken.trace().tells(&text);
