@@ -93,6 +93,8 @@ pub struct Client {
     queue: VecDeque<WireCommand>,
     /// When the `wait` that is the first of them is over.
     wake: Option<Instant>,
+    /// What became of the last one, until the brain is told.
+    done: Option<(String, Result<(), String>)>,
     /// What the brain is at. It thinks from the moment that something is asked for.
     label: Label,
     /// When they last sent something from the terminal.
@@ -140,6 +142,7 @@ impl Client {
             form: None,
             queue: VecDeque::new(),
             wake: None,
+            done: None,
             label: Label::Listening,
             stopped: None,
             terminal: None,
@@ -270,10 +273,20 @@ impl Client {
             if let Some(line) = self.queue.pop_front()
                 && let Some(done) = self.carry_out(&line)
             {
-                self.report(line.cmd_id, done, Map::new());
+                self.done = Some((line.cmd_id, done));
+                // What they said while it typed was to nothing that the brain asks after this.
+                self.heed_the_user()?;
+                self.report_the_last();
             }
         }
         Ok(())
+    }
+
+    /// If the brain does not know yet what became of it.
+    fn report_the_last(&mut self) {
+        if let Some((cmd_id, done)) = self.done.take() {
+            self.report(cmd_id, done, Map::new());
+        }
     }
 
     fn report(&self, cmd_id: String, done: Result<(), String>, observed: Map<String, Value>) {
@@ -355,6 +368,8 @@ impl Client {
     }
 
     fn stop(&mut self, scope: NackScope) {
+        // Else the brain would do it again.
+        self.report_the_last();
         let released = self.let_go();
         let opening = self.opening.take().map(|opening| opening.cmd_id);
         let left = mem::take(&mut self.queue).into_iter().map(|line| line.cmd_id);

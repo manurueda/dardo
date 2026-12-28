@@ -1,5 +1,6 @@
 //! What they say instead of typing it, to a brain that the test plays.
 
+use std::cell::RefCell;
 use std::thread::sleep;
 
 use dardo_kernel::Config;
@@ -26,7 +27,7 @@ const HUM: i16 = 9;
 struct Talking {
     world: World,
     room: Room,
-    listening: Listening,
+    listening: Rc<RefCell<Listening>>,
     hums: bool,
 }
 
@@ -57,7 +58,7 @@ fn in_a_room(mut world: World, room: Room, converses: bool) -> Talking {
     Talking {
         world,
         room,
-        listening,
+        listening: Rc::new(listening.into()),
         hums: false,
     }
 }
@@ -70,7 +71,8 @@ impl Talking {
     }
 
     fn listens(&mut self) {
-        assert!(self.listening.look(self.world.client.link.now()));
+        let now = self.world.client.link.now();
+        assert!(self.listening.borrow_mut().look(now));
     }
 
     /// So much time goes by, as in the program.
@@ -266,6 +268,52 @@ fn what_they_say_while_the_session_stands_still_waits_and_comes_in_order() {
         .collect();
     assert_eq!(sounds, (0..250).collect::<Vec<i32>>());
     assert!(!they.heard().contains(&ev::LIVE_STOP.to_owned()));
+}
+
+/// Hands that type for so long that somebody says something meanwhile, and then uses the mouse.
+struct Slow {
+    room: Room,
+    user: Arc<Mutex<Vec<UserEvent>>>,
+    listening: Rc<RefCell<Listening>>,
+    now: Instant,
+    clicks: bool,
+}
+
+impl Input for Slow {
+    fn post(&mut self, _: &[PlannedEvent], _: Mode, _: Option<TargetBinding>) -> Result<(), String> {
+        self.room.sounds(1);
+        self.listening.borrow_mut().look(self.now);
+        let click = UserEvent {
+            kind: UserEventKind::MouseDown,
+            tag: 0,
+            t: 1.0,
+        };
+        self.user.lock().unwrap().extend(self.clicks.then_some(click));
+        self.listening.borrow_mut().look(self.now);
+        Ok(())
+    }
+}
+
+/// Once the brain knows what became of it, it asks about the next line, and a yes from before is
+/// none to that. A stop comes after it, or the text would be typed again.
+#[test]
+fn what_they_say_while_it_types_comes_before_what_became_of_the_text() {
+    for (clicks, then) in [(false, vec![]), (true, vec![ev::INPUT_NACK])] {
+        let mut they = talking(Mode::Drive, true).converses();
+        they.world.client.label = Label::Working;
+        they.world.client.backends.input = Box::new(Slow {
+            room: they.room.clone(),
+            user: they.world.user.clone(),
+            listening: they.listening.clone(),
+            now: they.world.client.link.now(),
+            clicks,
+        });
+        they.world.brain.ask_for(&["type \"a long text\""], 1);
+        they.goes_on();
+        let mut heard = they.heard();
+        heard.retain(|kind| ["sound", ev::COMMAND_RESULTS, ev::INPUT_NACK].contains(&&**kind));
+        assert_eq!(heard, [vec!["sound", ev::COMMAND_RESULTS], then].concat());
+    }
 }
 
 /// Hands that type for as long as nobody listens.
@@ -836,7 +884,8 @@ fn a_session_that_does_not_see_their_keys_any_more_ends() {
     let mut world = world(Mode::Drive, None);
     world.client.user = Box::new(|| Err(UNSEEN.into()));
     let mut they = in_a_room(world, Room::default(), true);
-    assert!(!they.listening.look(they.world.client.link.now()));
+    let now = they.world.client.link.now();
+    assert!(!they.listening.borrow_mut().look(now));
     assert_eq!(they.world.client.pump(Duration::ZERO), Err(UNSEEN.to_owned()));
     // Nor without the thread that tells of them.
     let mut they = talking(Mode::Drive, true);

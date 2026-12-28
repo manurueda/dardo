@@ -5,6 +5,8 @@
 use std::cell::RefCell;
 use std::fs;
 use std::rc::Rc;
+use std::thread::sleep;
+use std::time::Duration;
 
 use dardo_console::args::Args;
 use dardo_console::backend::Input;
@@ -21,6 +23,8 @@ thread_local! {
     static SCREEN: RefCell<Option<FakeHandles>> = const { RefCell::new(None) };
     /// What was in front at each click.
     static CLICKED: RefCell<Vec<u64>> = const { RefCell::new(vec![]) };
+    /// What somebody says while the next text is typed.
+    static SAID_MEANWHILE: RefCell<Option<(Room, &'static str)>> = const { RefCell::new(None) };
 }
 
 /// Hands on this desk.
@@ -34,6 +38,13 @@ impl Input for Hands {
         {
             let front = self.1.borrow().windows.as_ref().and_then(|windows| windows.front);
             CLICKED.with_borrow_mut(|clicked| clicked.extend(front));
+        }
+        if events.iter().any(|event| matches!(event, PlannedEvent::Unicode { .. }))
+            && let Some((room, words)) = SAID_MEANWHILE.take()
+        {
+            room.says(words);
+            // It is a long one.
+            sleep(Duration::from_millis(300));
         }
         self.0.post(events, mode, target)
     }
@@ -249,12 +260,23 @@ fn what_comes_after_a_text_of_many_lines_is_done_too() {
 fn talks(
     settings: &str,
     replies: &[&str],
+    plays: impl FnMut(&Room, &str) -> Option<&'static str> + 'static,
+) -> Vec<String> {
+    talks_with(&[], settings, replies, plays)
+}
+
+/// The same with these options.
+fn talks_with(
+    options: &[&str],
+    settings: &str,
+    replies: &[&str],
     mut plays: impl FnMut(&Room, &str) -> Option<&'static str> + 'static,
 ) -> Vec<String> {
     let home = Home::new(env!("CARGO_BIN_EXE_dardo-console-fixture-claude"), replies);
     let file = home.claude.with_extension("toml");
     fs::write(&file, format!("provider = 'claude-code:'\n{settings}")).expect("a file beside it");
-    let given = ["--config", file.to_str().expect("a folder with a plain name")];
+    let settings = ["--config", file.to_str().expect("a folder with a plain name")];
+    let given = [&settings, options].concat();
     let room = Room::default();
     // Asked for anything else than what to do, they leave it.
     let mut user = Script::new(["exit"]);
@@ -387,6 +409,26 @@ fn a_yes_that_is_said_while_it_is_muted_is_none() {
         (clicks, &told[1..]),
         (0, &["Listening.", "\n> No.", "Left."].map(String::from)[..])
     );
+}
+
+/// They could not read it yet. The microphone hears them while it types, and the brain hears of that
+/// before it asks.
+#[test]
+fn a_yes_from_before_the_question_is_none_to_it() {
+    let lines = format!("type \"Dear Ana\"\n{SEND}\nDONE");
+    for options in [&[][..], &["--private", "Mail"]] {
+        let told = talks_with(options, "", &[&lines, "DONE Left."], |room, line| match line {
+            LISTENS => {
+                SAID_MEANWHILE.set(Some((room.clone(), "Yes.")));
+                room.says("Write to Ana, but do not send it yet.");
+                None
+            }
+            "Done" | "Left." => Some("exit"),
+            _ => None,
+        });
+        assert_eq!(clicked(), [0; 0], "{options:?}: {told:?}");
+        assert!(told.contains(&"\n> Yes.".into()), "{told:?}");
+    }
 }
 
 /// As with a key of a service. They typed for the keys.
