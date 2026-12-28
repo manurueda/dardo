@@ -13,7 +13,16 @@
 
 <a id="let-claude-install-it"></a>
 
-<p align="center"><a href="../../docs/install.md"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/it/aisphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/it/aisphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/ais-dark.webp"><img src="../../assets/readme/it/ais-light.webp" alt="O fallo installare alla tua IA: Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source). Incolla questa riga in quella che usi" width="100%"></picture></a></p>
+<h3 align="center">O fallo installare alla tua IA</h3>
+
+<p align="center">
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/claude-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Claude</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/chatgpt-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>ChatGPT</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/gemini-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Gemini</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/grok-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Grok</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/copilot-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Copilot</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/opencode-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>OpenCode</b>
+</p>
 
 ```text
 Install Dardo. Follow https://raw.githubusercontent.com/manurueda/dardo/main/docs/install.md
@@ -370,7 +379,7 @@ Se qualcosa non funziona, meglio una [issue](https://github.com/manurueda/dardo/
 - [Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent), di aievolutionpl (MIT), per i tasti di Windows.
 - Cohere (Apache 2.0), NVIDIA e Moondream (CC BY 4.0) per i modelli vocali, e melser, istupakov e Olicorne per averne fatto dei file ONNX.
 - [Geist](https://github.com/vercel/geist-font), di Vercel e basement.studio (SIL Open Font License 1.1), per le lettere.
-- I nomi e i loghi delle IA sono dei rispettivi proprietari. Mostrano dove funziona la riga per installare; nessuna di queste aziende è dietro Dardo.
+- I nomi e i loghi di Apple, Windows, Linux e delle IA sono dei rispettivi proprietari. Mostrano dove funzionano Dardo e la riga per installarlo; nessuna di queste aziende è dietro Dardo.
 
 [MIT](../../LICENSE), come l’originale.
 

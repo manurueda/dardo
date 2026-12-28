@@ -29,17 +29,8 @@ Linux
 ## linux.shows
 Linux版をダウンロード、最初のプレビュー版
 
-## ais.names
-Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source)
-
 ## ais.title
 AIにインストールを頼む
-
-## ais.under
-この1行を、お使いのAIに貼り付けます
-
-## ais.shows
-{{ais.title}}：{{ais.names}}。{{ais.under}}
 
 ## badge.tests
 4,400件を超えるテスト、すべて合格
@@ -769,7 +760,7 @@ Dardoは何か役に立ちましたか。それとも、ばかなことをしま
 - aievolutionplさんの[Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent)（MIT）。Windowsのキーの扱いは、ここからです。
 - 音声モデルのCohere（Apache 2.0）、NVIDIAとMoondream（CC BY 4.0）。そのONNXファイルを作ってくれたmelserさん、istupakovさん、Olicorneさん。
 - Vercelとbasement.studioの[Geist](https://github.com/vercel/geist-font)（SIL Open Font License 1.1）。文字の形をもらいました。
-- AIの名前とロゴは、それぞれの持ち主のものです。インストールの1行が使える場所を示すだけで、どの会社もDardoには関わっていません。
+- Apple、Windows、Linux、各AIの名前とロゴは、それぞれの持ち主のものです。Dardoとインストールの1行が使える場所を示すだけで、どの会社もDardoには関わっていません。
 
 元のFreefallと同じ[MIT]({root}LICENSE)ライセンスです。
 

@@ -4026,3 +4026,18 @@ async fn what_comes_again_waits_for_a_yes_whatever_they_let_it_do_by_itself() {
         }
     }
 }
+
+/// Of the second reader: an app can say that a button is there, and not what it is called.
+#[tokio::test]
+async fn once_they_looked_for_a_word_a_button_whose_name_nobody_says_waits_beside_a_text() {
+    let no_name = Arc::new(element("AXButton", ""));
+    for (looked, asked) in [(Looked::Before, 0), (Looked::Last, 1)] {
+        let mut desk = desk();
+        desk.settings.asks = Asks::AtOnce;
+        in_its_turn(&desk, "type \"llego tarde\"", None).await;
+        desk.heard();
+        desk.user.looked.set(looked);
+        in_its_turn(&desk, "click 40 40", Some(&no_name)).await;
+        assert_eq!((desk.user.waited.get(), desk.asked().len()), (1, asked), "{looked:?}");
+    }
+}

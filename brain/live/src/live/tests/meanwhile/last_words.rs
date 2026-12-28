@@ -313,3 +313,23 @@ async fn words_that_stand_on_the_list_are_asked_once() {
     })
     .await;
 }
+
+/// Of the second reader: somebody comes in while they look for a word, or a noise is written down.
+#[tokio::test(start_paused = true)]
+async fn half_a_message_is_asked_about_whatever_they_say_to_others() {
+    for (more, asks) in [
+        ("Do you want some coffee?", true),
+        ("Thank you for watching.", true),
+        ("yes, send it", false),
+    ] {
+        plays(async {
+            let replies = ["press cmd+1\npress enter\nDONE Sent."];
+            let call = WithAList::start(&["write to Ana about the", more], replies, []).await;
+            call.talks(600, 5_000).await;
+            call.talks(600, A_WHILE).await;
+            let last = if asks { "asks: press enter" } else { "press enter" };
+            assert_eq!(call.ran(), ["press cmd+1", last], "{more}: {:?}", call.states());
+        })
+        .await;
+    }
+}

@@ -1102,6 +1102,9 @@ pub(crate) const PRESSES: &[&str] = &[
      (?: (?:ya|por favor|porfa|please|now|ahora|then))*$",
     r"(?:busca|search|look (?:up|for)|google|find) \w+",
 ];
+/// What they say to Dardo right behind a message, and hardly at the end of one.
+pub(crate) const ENDS_A_MESSAGE: &str = "dejal[aeo]s?|olvidal[aeo]s?|cancelal[aeo]s?|mejor no|never ?mind|hold on|\
+    (?:forget|scratch|cancel|leave) (?:it|that)|actually (?:don't|no)";
 /// What may stand before a request that sends.
 pub(crate) const BEFORE_A_REQUEST: &str = "please|ok|okay|yes|just|now|also|finally|(?:can|could|would|will) you|\
      (?:i want|i need|i'd like) (?:you )?to|help me|por favor|porfa|vale|si|venga|ahora|entonces|tambien|ya|finalmente|\

@@ -8,7 +8,6 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 
 use dardo_system::testing::Closing;
-use tempfile::TempDir;
 
 use crate::model::Colour;
 
@@ -31,12 +30,12 @@ pub struct Page {
     pub title: &'static str,
     chrome: Closing,
     heard: Arc<Mutex<Vec<String>>>,
-    _profile: TempDir,
 }
 
 impl Page {
-    /// `None`: there is no Chrome on this Mac. `home`: the one of the user, for whatever Chrome reads there.
-    pub fn open(title: &'static str, place: u32, paints_always: bool, home: &Path) -> Option<Page> {
+    /// `None`: there is no Chrome on this Mac. `home`: the one of the user, for whatever Chrome reads there. Its profile
+    /// goes into `folder`.
+    pub fn open(title: &'static str, place: u32, paints_always: bool, home: &Path, folder: &Path) -> Option<Page> {
         if !Path::new(CHROME).exists() {
             return None;
         }
@@ -51,10 +50,12 @@ impl Page {
                 thread::spawn(move || answer(asked, title, &hears));
             }
         });
-        let profile = tempfile::tempdir().unwrap();
         let mut chrome = Command::new(CHROME);
         chrome.env("HOME", home);
-        chrome.arg(format!("--user-data-dir={}", profile.path().display()));
+        chrome.arg(format!(
+            "--user-data-dir={}",
+            folder.join(format!("chrome-{place}")).display()
+        ));
         chrome.args(OF_ITS_OWN).arg(format!("--window-position={place},60"));
         chrome.args(paints_always.then_some(PAINTS_ALWAYS));
         let quiet = chrome
@@ -65,7 +66,6 @@ impl Page {
             title,
             chrome: Closing(quiet.spawn().unwrap()),
             heard,
-            _profile: profile,
         })
     }
 

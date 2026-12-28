@@ -128,6 +128,7 @@ fn a_sentence_that_was_heard_again_with_its_rest_had_the_hum_all_the_same() {
 fn what_they_only_asked_for_after_it_does_not_wait() {
     let mut list = at_a_message("Tell Ana that, eh,");
     list.looks_for_a_word();
+    goes_on(&mut list, "I am late.");
     says(&mut list, "And open the notes.");
     answers(&mut list, [Line::Now(2, step("open the notes"))]);
     list.finishes();
@@ -136,4 +137,19 @@ fn what_they_only_asked_for_after_it_does_not_wait() {
         (list.looked_for_a_word(1), list.looked_for_a_word(id)),
         (Looked::Before, Looked::Never)
     );
+}
+
+/// Of the second reader: somebody comes in, the phone rings, or a noise is written down.
+#[test]
+fn half_a_message_is_half_a_message_whatever_they_say_to_others() {
+    let mut list = at_a_message("Dile a Ana que");
+    list.looks_for_a_word();
+    list.finishes();
+    says(&mut list, "¿Quieres un café?");
+    answers(&mut list, [Line::Done]);
+    list.finishes();
+    assert_eq!(list.looked_for_a_word(1), Looked::Last);
+    goes_on(&mut list, "llego tarde.");
+    list.finishes();
+    assert_eq!(list.looked_for_a_word(1), Looked::Before);
 }

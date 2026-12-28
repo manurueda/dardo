@@ -153,6 +153,7 @@ impl Live {
                     desk.tongue(),
                     sentences,
                 ),
+                desk: desk.clone(),
             },
             notes,
             user: User::new(desk.clone()),
@@ -238,6 +239,7 @@ enum Event {
 struct Sounds {
     inbox: UnboundedReceiver<Input>,
     ears: Ears,
+    desk: Rc<dyn Desk>,
 }
 
 impl Sounds {
@@ -251,7 +253,12 @@ impl Sounds {
                 Err(Some(Input::Finishes(leaves))) => return Event::Finishes(leaves),
                 Err(Some(Input::TheirHands)) => return Event::TheirHands,
                 Err(None) => pending().await,
-                Ok(heard) => return Event::Heard(heard),
+                Ok(heard) => {
+                    if heard == Heard::Done && self.ears.unvoiced.get() {
+                        self.desk.note(Note::Unvoiced);
+                    }
+                    return Event::Heard(heard);
+                }
             }
         }
     }
@@ -478,6 +485,11 @@ impl Talk {
         self.gives_up();
         if is_mute(&words) {
             self.desk.tell(News::Muted);
+        }
+        // The line of a job has a card that says so. What the model asked them has none.
+        let is_to_the_model = !was_asked && matches!(work, Work::WasAsked(_));
+        if is_to_the_model && words.is_empty() && self.sounds.ears.unvoiced.get() {
+            self.desk.tell(News::HeardNothing);
         }
         None
     }

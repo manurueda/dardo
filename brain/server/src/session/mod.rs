@@ -477,7 +477,7 @@ impl Session {
         let clock = self.place.clock;
         let mut came = Came::at(about.ended.map_or(clock.now(), |ended| clock.at(ended)));
         came.marks(WORDS, clock.now());
-        let words = voiced(clean_transcript(words), &about.sound);
+        let (words, is_unvoiced) = voiced(clean_transcript(words), &about.sound);
         let wants = shortcuts::wants(&words, &self.place);
         let steps = StepsOrder::read(&words, &self.place);
         let may_be_an_answer = !words.is_empty() && steps.is_none();
@@ -491,7 +491,7 @@ impl Session {
         }
         if words.is_empty() {
             self.place.orders("", By::Voice, came).fails(ENGLISH.hearing.nothing);
-            self.place.error(unheard::CODE, self.place.texts().hearing.nothing);
+            self.place.heard_nothing(is_unvoiced);
         } else if !is_answer {
             let trace = self.place.orders(&words, By::Voice, came);
             if let Some(lesson) = Lesson::read(&words, &self.place) {

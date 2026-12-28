@@ -29,17 +29,8 @@ Linux
 ## linux.shows
 Baixar para Linux, uma primeira prévia
 
-## ais.names
-Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source)
-
 ## ais.title
 Ou deixe sua IA instalar
-
-## ais.under
-Cole esta linha na que você usa
-
-## ais.shows
-{{ais.title}}: {{ais.names}}. {{ais.under}}
 
 ## badge.tests
 Mais de 4.400 testes, todos passando
@@ -769,7 +760,7 @@ Agradecimentos
 - [Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent), de aievolutionpl (MIT), pelas teclas do Windows.
 - Cohere (Apache 2.0), NVIDIA e Moondream (CC BY 4.0) pelos modelos de voz, e melser, istupakov e Olicorne por transformá-los em arquivos ONNX.
 - [Geist](https://github.com/vercel/geist-font), da Vercel e do basement.studio (SIL Open Font License 1.1), pelas letras.
-- Os nomes e logos das IAs são dos seus donos. Mostram onde a linha de instalação funciona; nenhuma dessas empresas está por trás do Dardo.
+- Os nomes e logos da Apple, do Windows, do Linux e das IAs são dos seus donos. Mostram onde o Dardo e a linha de instalação funcionam; nenhuma dessas empresas está por trás do Dardo.
 
 [MIT]({root}LICENSE), como o original.
 

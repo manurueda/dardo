@@ -1832,6 +1832,36 @@ mod tests {
         }
     }
 
+    /// Of the second reader: the model that writes down what they say often puts no mark before these.
+    #[test]
+    fn a_no_right_behind_a_message_needs_no_mark() {
+        for words in [
+            "Dile a Ana que llego tarde déjalo.",
+            "Dile a Ana que llego tarde cancélalo.",
+            "Dile a Ana que llego tarde olvídalo.",
+            "Dile a Ana que llego tarde mejor no.",
+            "Tell Ana I'm late never mind.",
+            "Tell Ana I'm late hold on.",
+            "Tell Ana I'm late forget it.",
+            "Tell Ana that I'm late scratch that.",
+            "Tell Ana I'm late actually don't.",
+        ] {
+            assert!(has_a_no(words), "{words}");
+        }
+        for words in [
+            "Dile a Ana que no me espere para cenar.",
+            "Dile a Ana que se olvide de la cena.",
+            "Dile a Nora que cancele la reserva.",
+            "Pregúntale a Ana si al final viene.",
+            "Tell Grace to cancel the meeting.",
+            "Tell Ana not to wait for me.",
+            "Tell Ana to leave it.",
+            "Tell Grace to forget it.",
+        ] {
+            assert!(!has_a_no(words), "{words}");
+        }
+    }
+
     #[test]
     fn a_no_can_say_to_what() {
         for words in [
