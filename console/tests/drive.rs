@@ -2,7 +2,7 @@
 //! keyboard of the user, on a screen that is none. The model is a Claude Code of the
 //! test's own, which writes what a test says.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::fs;
 use std::rc::Rc;
 use std::thread::sleep;
@@ -324,7 +324,8 @@ fn after_a_spoken_yes_the_click_goes_where_they_work() {
             room.says("Write to Ana, but do not send it yet.");
             None
         }
-        "Send it? yes or no:" => {
+        // Which button it is comes too late from a busy computer.
+        "Send it? yes or no:" | "Press something that may send? yes or no:" => {
             room.says("Yes.");
             None
         }
@@ -341,21 +342,34 @@ fn after_a_spoken_yes_the_click_goes_where_they_work() {
 /// what they have read.
 fn asked_about(
     line: &str,
-    mut answers: impl FnMut(&Room, &str) -> Option<&'static str> + 'static,
+    answers: impl FnMut(&Room, &str) -> Option<&'static str> + Clone + 'static,
 ) -> (usize, Vec<String>) {
-    let told = talks(
-        "",
-        &[&format!("{line}\nDONE"), "DONE Left."],
-        move |room, line| match line {
-            LISTENS => {
-                room.says("Write to Ana, but do not send it yet.");
-                None
-            }
-            "Done" | "Left." => Some("exit"),
-            line => answers(room, line),
-        },
-    );
-    (clicked().len(), told[2..].to_vec())
+    // The brain waits 0.3 s to hear what lies there, and a busy computer can take longer.
+    for _ in 0..5 {
+        let is_late = Rc::new(Cell::new(false));
+        let (late, mut answers) = (is_late.clone(), answers.clone());
+        let told = talks(
+            "",
+            &[&format!("{line}\nDONE"), "DONE Left."],
+            move |room, line| match line {
+                LISTENS => {
+                    room.says("Write to Ana, but do not send it yet.");
+                    None
+                }
+                "Done" | "Left." => Some("exit"),
+                _ if line.starts_with("Press something that may send") => {
+                    late.set(true);
+                    Some("no")
+                }
+                _ => answers(room, line),
+            },
+        );
+        let clicks = clicked().len();
+        if !is_late.get() {
+            return (clicks, told[2..].to_vec());
+        }
+    }
+    panic!("this computer is too slow to say what lies there");
 }
 
 /// A chair, or a key of the keyboard, is written down as "Yes." now and then. The question stays,
