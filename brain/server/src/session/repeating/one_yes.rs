@@ -20,7 +20,7 @@ use dardo_lines::{Command, Element, quote};
 use dardo_planner::Unseen;
 use dardo_protocol::brain::RepeatKind;
 use dardo_protocol::{AxPlace, Mode};
-use dardo_repeat::{Repeat, says_the_same};
+use dardo_repeat::{Repeat, Wish, says_the_same};
 use dardo_text::unicode::lower_without_marks;
 use serde_json::json;
 use tokio::time::{Instant, sleep, timeout};
@@ -379,13 +379,18 @@ impl OneYes {
         Some(Message { to, app, words })
     }
 
-    /// What whoever can see the screen says of it. `None`: nobody can, or not for certain. `is_named`: the app says
-    /// whose chat it is, so any model will do.
+    /// What whoever can see the screen says of it. `None`: nobody can, or not for certain, or it would not count.
+    /// `is_named`: the app says whose chat it is.
     async fn sees(&self, one: &Repeat, message: &Message, written: &str, is_named: bool) -> Option<Sees> {
         let (place, client) = (&self.place, &self.place.client);
         let looker = place.looker().ok()??;
         // "Ask her each ten minutes until she has answered": she may have, by now.
         let ends = one.wish.is.as_deref().filter(|_| one.wish.then.is_none());
+        let is_believed = is_believed(looker.judge.name(), &one.wish, is_named);
+        if !is_believed && ends.is_none() {
+            // They are asked, whatever it would say, and it can take minutes to say it.
+            return None;
+        }
         let questions: Vec<_> = [goes_to()].into_iter().chain(ends.map(|_| is_so())).collect();
         let mut state = times(one);
         let theirs = [
@@ -416,8 +421,7 @@ impl OneYes {
             if client.reported.acted() == acted && !are_at_something(client) {
                 let on = |name: &str| answers.iter().find(|it| it.name == name);
                 return Some(Sees {
-                    goes_there: on("goes_to").is_some_and(|it| it.is_surely(SHOWN, SURE))
-                        && (is_named || knows_a_chat(looker.judge.name())),
+                    goes_there: is_believed && on("goes_to").is_some_and(|it| it.is_surely(SHOWN, SURE)),
                     // A doubt about this one sends nothing either.
                     is_so: on("is_so").is_some_and(|it| it.choice() == Some(SHOWN)),
                 });
@@ -428,9 +432,14 @@ impl OneYes {
     }
 }
 
-/// Whether one yes can be good for each message there: whoever looks [knows the chat](knows_a_chat), or the app has it
-/// open and names them.
-pub async fn is_sure_of(place: &Workplace, message: &Message) -> bool {
+/// Whether a message may go out by what whoever looks says: it [knows the chat](knows_a_chat), or the app names them,
+/// `is_named`. "Once the tickets are there, tell her": no app says that it is time, only whoever looks.
+fn is_believed(looker: &str, wish: &Wish, is_named: bool) -> bool {
+    knows_a_chat(looker) || is_named && wish.then.is_none()
+}
+
+/// Whether one yes can be good for each message there. The app has to have that chat open by now.
+pub async fn is_sure_of(place: &Workplace, wish: &Wish, message: &Message) -> bool {
     let Some(looker) = place.looker().ok().flatten() else {
         return false;
     };
@@ -438,7 +447,8 @@ pub async fn is_sure_of(place: &Workplace, message: &Message) -> bool {
         let (on, listed) = (has_the_keys(place).await, listed(place).await);
         is_named(on.as_ref(), &listed, &message.to, "")
     };
-    knows_a_chat(looker.judge.name()) || names_them().await
+    let believes = |is_named| is_believed(looker.judge.name(), wish, is_named);
+    believes(false) || believes(names_them().await)
 }
 
 /// What has the keys, when the app says that.

@@ -284,6 +284,38 @@ async fn a_small_model_alone_is_not_believed_about_a_chat() {
     }
 }
 
+/// That the app names Marta says nothing of the tickets: only whoever looks says that they are there, and a small model
+/// says so of a page without any.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_small_model_alone_does_not_say_that_it_is_time_to_send() {
+    let once = "every 60 look \"See whether the tickets are there\" until \"The tickets are there\" then \"Tell Marta \
+                that they are there\" to \"Marta\" by \"Chat\" saying \"How is it going?\"";
+    // They take a small one after their yes, or a large one says it.
+    for (looker, goes) in [(SMALL, 0), ("structured:claude-code:default", 1)] {
+        let world = chat(WRITES).await;
+        is_at(&world, field("Message to Marta", CHAT, ""));
+        begins(&world, once, true).await.unwrap();
+        world.services.decider.name.set(looker);
+        sees(&world, SHOWN, SHOWN);
+        (0..60).for_each(|_| world.app.show_screen());
+        pass(100).await;
+        assert_eq!((sent(&world), questions(&world).len()), (goes, 2 - goes), "{looker}");
+        // Where its word does not count, nobody waits for it.
+        let asked = world.services.decider.asked.borrow();
+        let is_asked_whose = asked.iter().any(|names| names.contains(&"goes_to".to_owned()));
+        assert_eq!(is_asked_whose, goes == 1, "{looker}");
+    }
+    // With a small one from the beginning no such yes is asked for.
+    let world = chat(WRITES).await;
+    is_at(&world, field("Message to Marta", CHAT, ""));
+    world.services.decider.name.set(SMALL);
+    let hears = says(&world, once, once, None).await.unwrap_err();
+    assert!(
+        hears.contains("before each message") && hears.contains("whether it is time"),
+        "{hears}"
+    );
+}
+
 /// One yes would not be good for all of them, so nobody asks for it before the app says that it is she.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn one_yes_is_asked_for_only_where_it_will_do() {

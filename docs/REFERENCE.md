@@ -141,12 +141,13 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   that one alone, and ends with it. Without it nothing goes out: Dardo only looks and tells you. A
   message too long for the card that asks gets no such yes: you are asked before each one. So you are
   when anybody but Claude or GPT thinks, or one of their smallest models, unless the app itself says
-  whose chat it is. “Now every five” needs no new yes. It asks you each time before it deletes, pays,
-  signs in or gives somebody access, and before each message if you said “ask me first”. When you are
-  away the question goes after half an hour: then you read what waited for your yes. “Stop” ends the one
-  that you have just heard of, or all of them when it was none, and says which. What it does or says by
-  itself is only what you asked for yourself, never what stands on a page, and whatever it looks for,
-  you see it begin. It cannot begin at a time of day, such as every morning at nine.
+  whose chat it is. When something has to happen first, as in “once the tickets are there, tell Marta”,
+  such a model asks you there, too. “Now every five” needs no new yes. It asks you each time before it
+  deletes, pays, signs in or gives somebody access, and before each message if you said “ask me first”.
+  When you are away the question goes after half an hour: then you read what waited for your yes. “Stop”
+  ends the one that you have just heard of, or all of them when it was none, and says which. What it does
+  or says by itself is only what you asked for yourself, never what stands on a page, and whatever it
+  looks for, you see it begin. It cannot begin at a time of day, such as every morning at nine.
 - **A long request** has a bar at the top right of the screen: the step that it is at, and how many
   there are. The list of all of them hangs from it for a moment at the start. Press the bar to see it
   again, and once more to put it away. “Show me the list” and “close the list” do the same with your

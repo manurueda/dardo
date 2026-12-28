@@ -75,6 +75,7 @@ const NO_ROOM: &str =
     "all of it has to be read before one yes is good for all of them, and it is too long for the card";
 const UNSURE: &str = "one yes is good for all of them only when Claude or GPT looks who gets it, or when the app itself \
                       says whose chat it is";
+const UNSURE_WHEN: &str = "one yes is good for that only when Claude or GPT looks whether it is time to send";
 const SOMETHING_ELSE: &str = "something else came before they said yes or no to that, so nothing goes on. If they come \
                               back to it, write the line again";
 const NOT_THEIRS: &str = "nothing of that is in what the user said, and only what they ask for goes on by itself: never \
@@ -217,15 +218,19 @@ impl<T: Fn() -> Option<Rc<Turn>>> Asks<'_, T> {
                 .map(|_| format!("{} goes on as they want it now", one.id))
                 .map_err(|why| why.to_string());
         }
-        let is_sure = is_sure_of(place, &message).await;
+        let is_sure = is_sure_of(place, &wish, &message).await;
         let is_yes = match is_sure {
             true => self.asks(&wish, &message).await?,
             false => None,
         };
         let Some(is_yes) = is_yes else {
-            // Once the app names whoever gets it, one yes will do, and that turn asks for it.
+            let why = match () {
+                () if is_sure => NO_ROOM,
+                () if wish.then.is_some() => UNSURE_WHEN,
+                () => UNSURE,
+            };
+            // Once whoever looks is believed, one yes will do, and that turn asks for it.
             let begun = asks_each(wish, message, is_sure)?;
-            let why = if is_sure { NO_ROOM } else { UNSURE };
             return Err(format!(
                 "{begun}: {why}. Tell them so in a few words, and do not write the line again"
             ));
