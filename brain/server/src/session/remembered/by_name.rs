@@ -8,7 +8,7 @@ use dardo_knows::{Change, New};
 use dardo_lines::called::plain;
 use dardo_lines::links::is_link;
 
-use super::own_words::not_theirs;
+use super::own_words::{self, not_theirs, speak_of_the_same};
 use super::ways::wants_it_kept;
 use super::{NEVER_KEPT, NO_MEMORY, NOT_THEIRS, is_to_go, offered};
 use crate::session::asked::Theirs;
@@ -27,13 +27,10 @@ pub fn know(config: &Config, name: &str, parts: &[String], said: &Theirs) -> Res
         }
         let strange = strange(&words, &change, &config.apps.list(), said);
         if !strange.is_empty() {
-            let site = change
-                .after
-                .opens
-                .as_deref()
-                .filter(|what| said.opened.iter().any(|one| one == what));
-            let is_enough = |site| format!(". Of that page it is enough to name {site}");
-            let is_enough = site.and_then(site_of).map(is_enough).unwrap_or_default();
+            let opens = change.after.opens.as_deref();
+            let seen = opens.filter(|what| said.opened.iter().any(|one| one == what));
+            let is_enough = |name| format!(". Of what it opens it is enough to name {name}");
+            let is_enough = seen.and_then(goes_by).map(is_enough).unwrap_or_default();
             return Err(format!("the user did not say {strange:?}. {NOT_THEIRS}{is_enough}"));
         }
         let is_asked = wants_it_kept(&said.now) || !offered(said).is_empty();
@@ -53,9 +50,13 @@ fn strange(words: &str, change: &Change, apps: &[String], said: &Theirs) -> Vec<
     let theirs = format!("{}\n{told}\n{}", said.all, offered(said).join("\n"));
     let mut strange = not_theirs(words, &theirs, apps);
     // No page can bring an app, and what was opened for them is what they see. But a page can have the model open another
-    // one of its own, so they have to hear whose that is.
+    // one of its own, or a file that it has just brought here, so they have to have named it, or to hear what it is.
     let is_an_app = |what: &str| apps.iter().any(|app| plain(app) == plain(what));
-    let is_known = |what: &str| !is_link(what) || site_of(what).is_some_and(|site| names(&theirs, site));
+    let is_known = |what: &str| match goes_by(what) {
+        Some(site) if is_link(what) => names(&theirs, site),
+        Some(name) => speak_of_the_same(&own_words::words(name).join(" "), &theirs),
+        None => false,
+    };
     let is_open = |what: &str| said.opened.iter().any(|one| one == what) && is_known(what);
     let opens = change.after.opens.as_deref();
     if let Some(what) = opens.filter(|what| !is_an_app(what) && !is_open(what)) {
@@ -64,7 +65,14 @@ fn strange(words: &str, change: &Change, apps: &[String], said: &Theirs) -> Vec<
     strange.into_iter().map(str::to_owned).collect()
 }
 
-/// `studio.example` of a page there.
+/// `studio.example` for a page there, and `lince-web` for the folder with that path.
+fn goes_by(what: &str) -> Option<&str> {
+    match is_link(what) {
+        true => site_of(what),
+        false => what.trim_end_matches('/').rsplit('/').next(),
+    }
+}
+
 fn site_of(link: &str) -> Option<&str> {
     let (scheme, rest) = link.split_once("://")?;
     let host = rest.split(['/', '?', '#']).next()?;

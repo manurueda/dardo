@@ -745,6 +745,56 @@ async fn this_is_lince() {
     assert!(molino.unwrap_err().starts_with("the user did not say ["));
 }
 
+/// A page can have the browser bring one, and the model open it. Of a folder of theirs they have mostly said the name.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn of_a_file_they_hear_what_it_is() {
+    let with_cards = Config {
+        cards: true,
+        ..config()
+    };
+    let world = World::with(json!({"mode": "drive"}), ScriptedModel::new([""; 0]), with_cards);
+    world.app.says_yes.set(true);
+    let desk = desk(&world, &world.session.live).await;
+    has_cards(&world, "");
+    let opened = async |path: &str| {
+        let turn = desk.take_turn().unwrap();
+        turn.act(&format!("open \"{path}\"")).await.unwrap();
+        drop(turn);
+    };
+    let knows = |name: &str, path: &str| desk.know(name, &[format!("opens: {path}")]);
+    for brought in ["~/Downloads/offer.html", "~/Downloads/web-page-new-lince-file.html"] {
+        desk.tell(says("Abre la web de Lince"));
+        opened(brought).await;
+        desk.tell(says("Recuerda que esto es Lince"));
+        let why = knows("Lince", brought).unwrap_err();
+        let name = brought.rsplit('/').next().unwrap();
+        assert!(why.ends_with(&format!(" it is enough to name {name}")), "{why}");
+    }
+    assert_eq!(known(&world), [""; 0]);
+    // Heard, and agreed to.
+    let budget = "~/Documents/2026/ACME v3.xlsx";
+    desk.tell(says("Abre el presupuesto"));
+    opened(budget).await;
+    desk.tell(says("Recuerda que esto es el presupuesto"));
+    assert!(knows("El presupuesto", budget).is_err());
+    desk.tell(News::Says(
+        "¿Quieres que recuerde que el presupuesto es ACME v3.xlsx?".into(),
+    ));
+    desk.tell(says("Sí"));
+    assert_eq!(knows("El presupuesto", budget), Ok("ok".into()));
+    // They have said the name already.
+    for (name, path) in [
+        ("Mañana", "~/work/PlanDeMañana/"),
+        ("Las fotos", "/Volumes/Disk/fotos_2026"),
+        ("客户", "~/work/客户表"),
+    ] {
+        desk.tell(says("Abre esa carpeta"));
+        opened(path).await;
+        desk.tell(says(&format!("Recuerda que esto es {name}")));
+        assert_eq!(knows(name, path), Ok("ok".into()), "{path}");
+    }
+}
+
 /// It may be one that another page had the model open.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn of_a_page_they_hear_whose_it_is() {
@@ -765,7 +815,7 @@ async fn of_a_page_they_hear_whose_it_is() {
     desk.tell(says("Recuerda que esto es el estudio"));
     let why = knows(link).unwrap_err();
     assert!(
-        why.ends_with(". Of that page it is enough to name studio.example"),
+        why.ends_with(". Of what it opens it is enough to name studio.example"),
         "{why}"
     );
     desk.tell(News::Says(
