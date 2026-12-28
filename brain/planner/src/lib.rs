@@ -56,4 +56,4 @@ pub use settings::{Settings, scale};
 pub use story::{Ended, How, line_on};
 pub use tasks::{Ids, Status, Task, Tasks};
 pub use unread::{told_unread, why_unread};
-pub use unsent::{only_typed, says_sent};
+pub use unsent::{Typed, says_sent};

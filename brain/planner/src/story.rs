@@ -80,6 +80,8 @@ pub struct Ended {
     pub how: How,
     /// When the app did it, if it did.
     pub posted: Option<Posted>,
+    /// "Sent" can be true of it, whatever is typed afterwards.
+    pub may_have_sent: bool,
 }
 
 impl Ended {
@@ -221,6 +223,7 @@ mod tests {
                 on: on.map(String::from),
                 how,
                 posted: None,
+                may_have_sent: false,
             });
         }
         assert_eq!(story.recent(2), "press return (error: no); wait 5 (ok)");
@@ -259,6 +262,7 @@ mod tests {
                 on: None,
                 how,
                 posted: None,
+                may_have_sent: false,
             });
         }
         assert_eq!(story.recent(2), "tab \"Ana\" (error: no_tab); wait 5 (ok)");

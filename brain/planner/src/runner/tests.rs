@@ -313,7 +313,7 @@ async fn a_text_for_what_may_take_none_needs_a_look() {
     ] {
         world.hands.keys.replace(keys.clone());
         let runner = world.runner();
-        let lines = ["type \"Hi Ana\"", "say \"Sent.\""].map(str::to_owned);
+        let lines = ["type \"Hi Ana\"", "say \"There.\""].map(str::to_owned);
         let log = LocalSet::new().run_until(runner.act(&lines)).await.unwrap();
         assert_eq!(log.len(), if runs { 2 } else { 1 }, "{keys:?} {log:?}");
         let told = log[0].to_string();
@@ -382,7 +382,7 @@ async fn a_message_is_not_for_a_stranger() {
         world.hands.stranger.replace(Some("Bob"));
         world.hands.keys.replace(Some(element("AXTextArea", name).into()));
         let runner = world.runner();
-        let lines = ["press tab", line, "say \"Sent.\""].map(str::to_owned);
+        let lines = ["press tab", line, "say \"There.\""].map(str::to_owned);
         let log = LocalSet::new().run_until(runner.act(&lines)).await.unwrap();
         assert_eq!(log[1].ran(), runs, "{log:?}");
         assert_eq!(world.hands.ran().len(), if runs { 3 } else { 1 }, "{line} in {name}");
@@ -410,7 +410,7 @@ async fn what_does_not_say_who_gets_it_waits_until_the_model_has_looked() {
         world.hands.unseen.replace(Some("Ana"));
         world.hands.keys.replace(Some(element("AXTextArea", name).into()));
         let runner = world.runner();
-        let lines = [line, "say \"Sent.\""].map(str::to_owned);
+        let lines = [line, "say \"There.\""].map(str::to_owned);
         let log = LocalSet::new().run_until(runner.act(&lines)).await.unwrap();
         assert_eq!(log[0].ran(), !waits, "{line} in {name}: {log:?}");
         assert_eq!(world.hands.ran().len(), if waits { 0 } else { 2 }, "{line} in {name}");
@@ -476,7 +476,7 @@ async fn the_model_looks_once_before_anybody_gets_a_message_twice() {
         };
         LocalSet::new()
             .run_until(async {
-                let log = act(&[line, "say \"Sent.\""]).await;
+                let log = act(&[line, "say \"There.\""]).await;
                 assert_eq!(log[0].ran(), !is_for_somebody, "{log:?}");
                 let ran = if is_for_somebody { 0 } else { 2 };
                 assert_eq!(world.hands.ran().len(), ran, "{line} in {name}");
@@ -545,7 +545,7 @@ async fn what_they_only_dictated_is_not_sent_and_the_model_goes_on_from_there() 
     world.user.asked_for.replace(AskedFor::in_words("escribe hola"));
     world.hands.there.replace(Some(element("AXTextArea", "Message").into()));
     let runner = world.runner();
-    let lines = ["click 10 55", "type \"hola\"", "press return", "say \"Sent.\""].map(str::to_owned);
+    let lines = ["click 10 55", "type \"hola\"", "press return", "say \"There.\""].map(str::to_owned);
     let log = LocalSet::new().run_until(runner.act(&lines)).await.unwrap();
     let refused = log[2].to_string();
     assert!(refused.contains("(refused: they asked you to write it"), "{refused}");
@@ -758,7 +758,7 @@ async fn a_text_that_stays_in_its_field_was_not_sent() {
     };
     LocalSet::new()
         .run_until(async {
-            let log = act(&["click 10 55", "type \"I'm late\"", "press return", "say \"Sent.\""]).await;
+            let log = act(&["click 10 55", "type \"I'm late\"", "press return", "say \"There.\""]).await;
             assert_eq!(world.hands.ran().last().unwrap(), "press return", "and it says nothing");
             assert!(
                 log[2]
@@ -769,11 +769,11 @@ async fn a_text_that_stays_in_its_field_was_not_sent() {
             assert_eq!(runner.halt.stopped(), None);
             world.hands.there.replace(Some(element("AXButton", "Send").into()));
             assert!(runner.halt.new_turn(), "it was written as if it had gone");
-            act(&["click 90 55", "say \"Sent.\""]).await;
+            act(&["click 90 55", "say \"There.\""]).await;
         })
         .await;
     assert_eq!(*world.hands.sent.borrow(), ["press return", "click 90 55"]);
-    assert_eq!(world.hands.ran().last().unwrap(), "say \"Sent.\"");
+    assert_eq!(world.hands.ran().last().unwrap(), "say \"There.\"");
     assert!(world.user.asked.borrow().is_empty());
 }
 
@@ -1699,4 +1699,27 @@ async fn before_their_end_nothing_gets_past_the_gate_and_the_rule() {
         "wait 100",
     ];
     assert!(harmless.iter().all(|text| went.contains(text)), "{went:?}");
+}
+
+/// Who hears it by `say` hears no more than by `done`.
+#[tokio::test(start_paused = true)]
+async fn it_does_not_say_that_it_sent_what_it_only_typed() {
+    let world = World::new(settings());
+    let runner = world.runner();
+    let act = async |lines: &[&str]| {
+        let lines: Vec<String> = lines.iter().map(|line| (*line).to_owned()).collect();
+        runner.act(&lines).await.unwrap()
+    };
+    LocalSet::new()
+        .run_until(async {
+            let log = act(&["type \"I am late\"", "say \"Sent to Ada.\""]).await;
+            assert!(
+                log[1].to_string().contains("nothing has sent what you typed last"),
+                "{log:?}"
+            );
+            assert_eq!(world.hands.ran(), ["type \"I am late\""]);
+            act(&["press return", "say \"Sent to Ada.\""]).await;
+        })
+        .await;
+    assert_eq!(world.hands.ran().last().unwrap(), "say \"Sent to Ada.\"");
 }

@@ -119,6 +119,41 @@ async fn never_says_that_it_has_sent_what_it_only_typed() {
     }
 }
 
+/// Whoever doubts a true "sent" has it sent twice.
+#[tokio::test(start_paused = true)]
+async fn what_was_sent_before_is_sent_whatever_is_typed_later() {
+    let sends = "type \"I am late\"\npress enter\n";
+    for (words, then, shown) in [
+        (
+            "tell Ada that I am late, and write that down in my notes",
+            "open \"Notes\"\ntype \"Told Ada\"\nDONE Sent to Ada, and it is in your notes.",
+            "Sent to Ada, and it is in your notes.",
+        ),
+        (
+            "dile a Ada que llego tarde, y apúntalo",
+            "open \"Notas\"\ntype \"Avisada Ada\"\nDONE Enviado a Ada y apuntado.",
+            "Enviado a Ada y apuntado.",
+        ),
+        (
+            "tell Ada that I am late, and leave a draft for Theo",
+            "click 5 5\ntype \"Sorry, Theo\"\nDONE **Sent** to Ada. The one for Theo is a draft.",
+            "**Sent** to Ada. The one for Theo is a draft.",
+        ),
+    ] {
+        for name in ["claude-code:m", "ollama:m"] {
+            let world = World::new();
+            let model = ScriptedModel::new([format!("{sends}{then}")]);
+            model.name.set(name);
+            let ended = answer(&world, &model, words, true).await;
+            assert_eq!(*world.desk.news.borrow(), [says(shown)], "{name}: {words}");
+            assert!(
+                ended.problem(ENGLISH).is_none() && model.turns() == 1,
+                "{name}: {words}"
+            );
+        }
+    }
+}
+
 /// A click that went well is no reason to say so. The page is.
 #[tokio::test(start_paused = true)]
 async fn never_says_that_it_is_paid_before_it_has_looked() {

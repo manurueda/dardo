@@ -505,6 +505,7 @@ mod tests {
                 on: None,
                 how,
                 posted,
+                may_have_sent: false,
             };
             Traced::new(Rc::new(()), trace.clone(), true).ended(&cmd, &ended);
         }

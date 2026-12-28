@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use dardo_lines::{Element, quote};
+use dardo_lines::{Command, Element, quote};
 use dardo_protocol::NotDone;
 
 use crate::early::Why;
@@ -104,6 +104,13 @@ impl Verdict {
     pub fn sends_to_somebody(&self) -> bool {
         let is_theirs_alone = |on: &Element| is_search(on) || is_terminal(on);
         self.does_send() && !self.target.as_deref().is_some_and(is_theirs_alone)
+    }
+
+    /// Once this line has run, "sent" can be true: somebody gets it, or a program in a terminal does, or nobody knows
+    /// what has the keys.
+    pub fn may_have_sent(&self, cmd: &Command) -> bool {
+        let is_for_a_program = || self.target.as_deref().is_none_or(is_terminal);
+        self.sends || self.sends_to_somebody() || cmd.presses_return() && is_for_a_program()
     }
 
     /// One message goes out by it: what is written, or something without words, as a photo.
@@ -296,6 +303,45 @@ mod tests {
             assert_eq!(verdict.is_a_message(), is_one, "{verdict:?}");
             let writes = Verdict { sends: true, ..verdict };
             assert!(writes.is_a_message());
+        }
+    }
+
+    #[test]
+    fn a_return_can_have_sent_something_but_in_a_search() {
+        use crate::testing::element;
+
+        let on = |field: Option<Element>, does: &[Effect]| Verdict {
+            target: field.map(Arc::new),
+            ..Verdict::allow("").doing(does.iter().copied())
+        };
+        let terminal = Element {
+            app: "com.apple.Terminal".into(),
+            ..element("AXTextArea", "shell")
+        };
+        for (line, verdict, sent) in [
+            (
+                "press enter",
+                on(Some(element("AXTextArea", "Message")), &[Effect::Sends]),
+                true,
+            ),
+            (
+                "click 5 5",
+                on(Some(element("AXButton", "Send")), &[Effect::Sends]),
+                true,
+            ),
+            ("press enter", on(Some(terminal.clone()), &[]), true),
+            ("press enter", on(None, &[]), true),
+            (
+                "press enter",
+                on(Some(element("AXSearchField", "Search")), &[Effect::Sends]),
+                false,
+            ),
+            ("press enter", on(Some(element("AXTextField", "Address")), &[]), false),
+            ("type \"I am late\"", on(Some(terminal), &[]), false),
+            ("click 5 5", on(None, &[]), false),
+        ] {
+            let cmd = dardo_lines::testing::line(line);
+            assert_eq!(verdict.may_have_sent(&cmd), sent, "{line}: {verdict:?}");
         }
     }
 

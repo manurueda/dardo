@@ -706,6 +706,7 @@ impl ActingTurn for FakeTurn {
                     on: None,
                     how,
                     posted: None,
+                    may_have_sent: false,
                 });
             }
             self.desk.lines.borrow_mut().push(line.into());
@@ -727,6 +728,7 @@ impl ActingTurn for FakeTurn {
                 on: self.desk.on.borrow().clone(),
                 how,
                 posted: self.desk.posted.get(),
+                may_have_sent: line == "press enter",
             })
         })
     }

@@ -101,6 +101,7 @@ fn does(trace: &Trace, line: &str, posted: f64) {
         on: None,
         how: How::Ran,
         posted: Some(posted),
+        may_have_sent: false,
     };
     Traced::new(Rc::new(()), trace.clone(), true).ended(&cmd, &ended);
 }

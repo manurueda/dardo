@@ -28,17 +28,37 @@ const TO: [&str; 4] = ["to", "a", "al", "para"];
 /// Then somebody else did: "sent by Ada".
 const BY: [&str; 3] = ["by", "from", "por"];
 
-/// Whether all that was done last was to type a text, so that nothing can have sent it. `was`: before
-/// this line. What is typed into a search is no message.
-pub fn only_typed(was: bool, cmd: &Command, ended: &Ended) -> bool {
-    if !(ended.ran() && cmd.acts()) {
-        return was;
+/// What became of the texts of a request, as far as Dardo knows.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Typed {
+    #[default]
+    Nothing,
+    /// All that was done last was to type one, so nothing can have sent that.
+    Only,
+    /// Something has gone out, and "Sent to Ada" can be about that, whatever is typed later. Who doubts a true word has
+    /// the message sent twice.
+    Sent,
+}
+
+impl Typed {
+    /// After this line. What is typed into a search is no message.
+    pub fn and(self, cmd: &Command, ended: &Ended) -> Typed {
+        if self == Typed::Sent || !(ended.ran() && cmd.acts()) {
+            return self;
+        }
+        if ended.may_have_sent {
+            return Typed::Sent;
+        }
+        let is_search = |on: &String| {
+            let on = lower_without_marks(on);
+            on.contains("search") || on.contains("busca")
+        };
+        let is_only_typed = cmd.typed().is_some() && !cmd.presses_return();
+        match is_only_typed && !ended.on.as_ref().is_some_and(is_search) {
+            true => Typed::Only,
+            false => Typed::Nothing,
+        }
     }
-    let is_search = |on: &String| {
-        let on = lower_without_marks(on);
-        on.contains("search") || on.contains("busca")
-    };
-    cmd.typed().is_some() && !cmd.presses_return() && !ended.on.as_ref().is_some_and(is_search)
 }
 
 /// Whether the model says here that it has sent something.
@@ -71,15 +91,17 @@ mod tests {
     #[test]
     fn a_text_is_only_typed_until_something_can_have_sent_it() {
         let after = |lines: &[(&str, Option<&str>, bool)]| {
-            lines.iter().fold(false, |was, (line, on, ran)| {
+            let typed = lines.iter().fold(Typed::Nothing, |was, (line, on, ran)| {
                 let ended = Ended {
                     line: (*line).into(),
                     on: on.map(String::from),
                     how: if *ran { How::Ran } else { How::Failed("no".into()) },
                     posted: None,
+                    may_have_sent: *on == Some("\"Send\""),
                 };
-                only_typed(was, &Grammar::default().read(line).unwrap().unwrap(), &ended)
-            })
+                was.and(&Grammar::default().read(line).unwrap().unwrap(), &ended)
+            });
+            typed == Typed::Only
         };
         let types = ("type \"I am late\"", Some("\"Message\""), true);
         for (lines, expected) in [
@@ -90,6 +112,9 @@ mod tests {
             (&[types, ("press enter", None, true)], false),
             // Nobody knows what that was.
             (&[types, ("click 1 1", None, true)], false),
+            (&[types, ("click 1 1", None, true), types], true),
+            // It is true of the one before.
+            (&[types, ("click 9 9", Some("\"Send\""), true), types], false),
             (&[("type \"I am late\\n\"", None, true)], false),
             (&[types, ("type \"Theo\"", Some("searchfield"), true)], false),
             (&[types, ("type \"Theo\"", Some("\"Buscar\""), true)], false),

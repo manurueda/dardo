@@ -15,7 +15,6 @@ use crate::obstacles::Obstacle;
 use crate::reaction::Posted;
 use crate::refusal::{self, Refusal};
 use crate::story::{Ended, How};
-use crate::unsent::only_typed;
 
 /// What the model is told when the user said something else than yes or no.
 const INSTEAD: &str = "The user was asked about your last command and said something else: read it there. If it asks \
@@ -94,6 +93,7 @@ impl Runner {
             before,
             would_ask,
             on,
+            may_have_sent,
         }: Sent,
     ) -> Ran {
         let Step {
@@ -122,7 +122,7 @@ impl Runner {
         } else {
             How::Ran
         };
-        self.ended_on(&cmd, on, how, Some(ran.posted));
+        self.ended_on(&cmd, on, how, Some(ran.posted), may_have_sent);
         self.parts.hands.clocks(id, &marks);
         self.update_clocks();
         ran
@@ -197,10 +197,10 @@ impl Runner {
     }
 
     pub(super) fn ended(&self, cmd: &Command, how: How) {
-        self.ended_on(cmd, None, how, None);
+        self.ended_on(cmd, None, how, None, false);
     }
 
-    fn ended_on(&self, cmd: &Command, on: Option<String>, how: How, posted: Option<Posted>) {
+    fn ended_on(&self, cmd: &Command, on: Option<String>, how: How, posted: Option<Posted>, may_have_sent: bool) {
         self.parts.journal.note(
             "line",
             json!({"line": cmd.to_string(), "on": on, "how": how.to_string()}),
@@ -210,8 +210,9 @@ impl Runner {
             on,
             how,
             posted,
+            may_have_sent,
         };
-        self.only_typed.set(only_typed(self.only_typed.get(), cmd, &line));
+        self.typed.set(self.typed.get().and(cmd, &line));
         self.parts.journal.ended(cmd, &line);
         self.story.ended(line);
     }

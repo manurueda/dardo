@@ -266,6 +266,18 @@ async fn what_was_only_typed_was_not_sent() {
     }
 }
 
+/// "Tell Ada that I am late, and write that down": the last thing was to type, and it is true all the same.
+#[tokio::test(start_paused = true)]
+async fn what_was_sent_before_is_sent_whatever_is_typed_later() {
+    let world = World::new(settings());
+    world.decider.probability.set(0.6);
+    let lines =
+        "type \"I am late\"\npress return\nopen \"Notes\"\ntype \"Told Ada\"\nsay \"Sent.\"\ndone \"Sent to Ada.\"\n";
+    let run = run(world, [lines]).await;
+    assert_eq!((run.outcome.clone(), run.model.turns()), (done("Sent to Ada."), 1));
+    assert!(run.ran().contains(&"say \"Sent.\"".to_owned()), "{:?}", run.ran());
+}
+
 /// Sending a message twice is worse than not being sure.
 #[tokio::test(start_paused = true)]
 async fn nobody_has_to_do_again_what_leaves_no_trace() {

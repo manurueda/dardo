@@ -100,6 +100,7 @@ impl ActingTurn for SessionTurn {
                 on: None,
                 how,
                 posted: None,
+                may_have_sent: false,
             })));
         }
         ran.borrow_mut().push((now.get(), line.into()));

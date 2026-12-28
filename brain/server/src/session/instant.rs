@@ -1114,6 +1114,7 @@ mod tests {
                 on: None,
                 how: How::Denied(why.into()),
                 posted: None,
+                may_have_sent: false,
             };
             let came = order.came(&world.place, &Asked::default(), Ok(vec![ended])).await;
             let told = format!("“press enter” did not run: {told}");
@@ -1285,6 +1286,7 @@ mod tests {
                     on: None,
                     how,
                     posted: None,
+                    may_have_sent: false,
                 };
                 let came = order.came(&world.place, &Asked::default(), Ok(vec![ended])).await;
                 assert!(matches!(&came, Ordered::Failed(why) if why == told), "{came:?}");
@@ -1301,6 +1303,7 @@ mod tests {
             on: None,
             how,
             posted: None,
+            may_have_sent: false,
         };
         let waits = |code: &str| How::Denied(code.into());
         let opens = Instant::read("open Notes", None, false, &world.place).unwrap();
@@ -1406,6 +1409,7 @@ mod tests {
             on: None,
             how,
             posted: None,
+            may_have_sent: false,
         };
         let ran = |hows: Vec<How>| Ok(hows.into_iter().map(ended).collect());
         let why = || "app_not_ready".to_owned();

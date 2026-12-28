@@ -12,7 +12,7 @@ use tokio::time::timeout;
 
 use crate::planner::Planner;
 use crate::runner::Parts;
-use crate::unsent::{ONLY_TYPED, says_sent};
+use crate::unsent::{ONLY_TYPED, Typed, says_sent};
 
 /// How long an answer may take.
 const ANSWER: Duration = Duration::from_secs(8);
@@ -50,7 +50,7 @@ impl Planner {
         if let Some(why) = self.wrong_app() {
             return Look::Doubt(why);
         }
-        if self.runner.only_typed.get() && says_sent(claim) {
+        if self.runner.typed.get() == Typed::Only && says_sent(claim) {
             return Look::Doubt(ONLY_TYPED.into());
         }
         let frames = match self.frames().await {

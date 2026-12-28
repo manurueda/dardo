@@ -37,8 +37,9 @@ use crate::reaction::Reaction;
 use crate::refusal::BAD_LINE;
 use crate::repeats::RepeatGuard;
 use crate::settings::Settings;
-use crate::story::{Ended, Story};
+use crate::story::{Ended, How, Story};
 use crate::tasks::Tasks;
+use crate::unsent::{ONLY_TYPED, Typed, says_sent};
 
 /// What a run works with.
 pub struct Parts {
@@ -87,8 +88,7 @@ pub struct Runner {
     /// The last line with a place did not run, because that looked different by
     /// then.
     looked_different: Cell<bool>,
-    /// See [`only_typed`](crate::only_typed).
-    pub(crate) only_typed: Cell<bool>,
+    pub(crate) typed: Cell<Typed>,
 }
 
 impl Runner {
@@ -108,7 +108,7 @@ impl Runner {
             unseen: Unseen::default(),
             mouse_down: RefCell::default(),
             looked_different: Cell::default(),
-            only_typed: Cell::default(),
+            typed: Cell::default(),
             parts,
         }
     }
@@ -258,6 +258,13 @@ impl Runner {
     /// Run a line in its turn.
     pub(crate) async fn run(&self, step: Step, frame: &Rc<Frame>) {
         let cmd = step.cmd.clone();
+        // As `verify` has it of `done`.
+        if let Verb::Say(words) = &cmd.verb
+            && self.typed.get() == Typed::Only
+            && says_sent(words)
+        {
+            return self.ended(&cmd, How::Skipped(format!("not said: {ONLY_TYPED}")));
+        }
         self.turned.borrow_mut().wrote(&cmd);
         let Some(ran) = self.attempt(step, frame).await else {
             return;

@@ -54,6 +54,8 @@ pub(super) struct Sent {
     pub(super) would_ask: bool,
     /// The app's name for what it acted on.
     pub(super) on: Option<String>,
+    /// See [`Verdict::may_have_sent`].
+    pub(super) may_have_sent: bool,
 }
 
 impl Runner {
@@ -213,6 +215,7 @@ impl Runner {
                         before,
                         would_ask,
                         on: verdict.on(),
+                        may_have_sent: verdict.may_have_sent(cmd),
                     });
                 }
                 Err(why) => match NotDone::of(&why) {
