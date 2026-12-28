@@ -187,7 +187,7 @@ fn nothing_comes_next_until_the_page_has_taken_the_text() {
 /// It was held back for a second, and the letters came on top of it.
 #[test]
 fn a_busy_page_gets_a_text_once() {
-    for (reads, answer) in [(40, Ok(())), (4_000, Err("no_echo"))] {
+    for (reads, answer) in [(40, Ok(())), (4_000, Err("not_seen"))] {
         let mut world = world();
         let field = of_a_page("AXTextField").holding("").taking(&["AXFocused", "AXValue"]);
         let field = world.show_with_keys(of_chrome(field.late(reads)));
@@ -203,10 +203,151 @@ fn a_box_that_shows_nothing_of_a_text_has_not_got_it() {
     let behind = only_notes(Mode::Background);
     let mut world = world();
     let field = world.show_with_keys(of_chrome(message_box()));
-    assert_eq!(world.act(text("Ana"), &behind).map(drop), Err("no_echo"));
+    assert_eq!(world.act(text("Ana"), &behind).map(drop), Err("not_seen"));
     // An editor of code draws it elsewhere.
     let _ = of_class(field, "inputarea");
     assert_eq!(world.act(text("Ana"), &behind).map(drop), Ok(()));
+}
+
+/// All letters were on their way, and Dardo said that the text is not there.
+#[test]
+fn a_page_that_is_busy_gets_its_time_to_show_a_text() {
+    for (role, busy) in [("AXTextField", 400), ("AXTextArea", 700)] {
+        let mut world = world();
+        let field = of_a_page(role).holding("");
+        let field = field.with("AXSelectedTextRange", Attribute::Range(0, 0));
+        let field = world.show_with_keys(of_chrome(field));
+        world.later(1, Duration::from_millis(busy), move |_| {
+            let caret = Attribute::Range(6, 0);
+            let _ = field.holding("Hi Ada").with("AXSelectedTextRange", caret);
+        });
+        world.act(text("Hi Ada"), &only_notes(Mode::Background)).unwrap();
+        assert_eq!(world.typed(), letters("Hi Ada"), "{role}");
+    }
+}
+
+/// Nobody had seen the first letter yet, so its caret counted as moved, and that letter ended up behind all others.
+#[test]
+fn an_editor_that_leaves_its_caret_may_be_in_a_page_that_is_busy() {
+    let mut world = world();
+    let field = world.show_with_keys(of_chrome(message_box()));
+    world.later(1, Duration::from_millis(400), move |_| {
+        let caret = Attribute::Range(0, 0);
+        let _ = field.holding("A").with("AXSelectedTextRange", caret);
+    });
+    world.act(text("Ana"), &only_notes(Mode::Background)).unwrap();
+    let forward = [Input::KeyDown("forwarddelete"), Input::KeyUp("forwarddelete")];
+    assert_eq!(world.typed(), [letters("AAna"), forward.to_vec()].concat());
+}
+
+/// Chrome says then that the suggestion has the keys.
+#[test]
+fn a_box_gets_its_letters_while_the_page_marks_a_suggestion_for_it() {
+    let behind = only_notes(Mode::Background);
+    for way in ["named", "clicked", "neither"] {
+        let mut world = world();
+        let field = of_chrome(message_box().taking(&["AXFocused"])).of(NOTES);
+        let marked = of_chrome(FakeElement::new("AXStaticText").holding("Ada Byron")).of(NOTES);
+        let list = of_chrome(FakeElement::new("AXList")).of(NOTES);
+        let list = list.around(std::slice::from_ref(&marked));
+        let _ = field.clone().with("AXOwns", Attribute::Elements(vec![list.clone()]));
+        let page = of_chrome(FakeElement::new("AXWebArea")).of(NOTES);
+        let page = page.around(&[field.clone(), list]);
+        let fields = Attribute::Elements(vec![field.clone()]);
+        let page = page.with("AXUIElementsForSearchPredicate", fields);
+        let app = FakeElement::new("AXApplication").of(NOTES).around(&[page]);
+        world
+            .desk
+            .describe(NOTES, app.with("AXFocusedUIElement", Attribute::Element(marked)));
+        world.writes_in(&field);
+        let line = match way {
+            "named" => using(use_of(&field, Deed::Type("Ada".into()))),
+            _ => Order::Act(text("Ada")),
+        };
+        if way == "clicked" {
+            world.act(click(Point::new(150.0, 150.0)), &behind).unwrap();
+        }
+        code(world.run(line, &behind)).unwrap();
+        assert_eq!(world.typed(), letters("Ada"), "{way}");
+    }
+}
+
+/// A field for addresses makes a name of each at its comma.
+#[test]
+fn a_field_that_is_empty_again_has_had_the_text() {
+    let said = "ada@example.com,";
+    let mut world = world();
+    let field = world.show_with_keys(of_chrome(of_a_page("AXTextField").holding("")));
+    world.later(said.len(), Duration::from_millis(30), move |_| {
+        let field = field.holding("ada@exam");
+        thread::sleep(Duration::from_millis(60));
+        let _ = field.holding("");
+    });
+    world.act(text(said), &only_notes(Mode::Background)).unwrap();
+    assert_eq!(world.typed(), letters(said));
+}
+
+#[test]
+fn a_list_has_a_text_once_it_shows_a_name_that_begins_so() {
+    for (shows, answer) in [("Spain", Ok(())), ("Portugal", Err("not_seen"))] {
+        let mut world = world();
+        let list = of_a_page("AXPopUpButton").holding(shows).taking(&["AXValue"]);
+        world.show_with_keys(of_chrome(list));
+        let done = world.act(text("sp"), &only_notes(Mode::Background));
+        assert_eq!((done.map(drop), world.typed()), (answer, letters("sp")));
+    }
+}
+
+/// A long text would jump before the eyes of the user.
+#[test]
+fn no_slow_field_of_another_app_is_asked_to_show_itself() {
+    for in_a_page in [false, true] {
+        let mut world = world();
+        let field = of_a_page("AXTextField").holding("").taking(&["AXFocused", "AXValue"]);
+        let field = field.doing(&["AXScrollToVisible"]).late(10).of(NOTES);
+        match in_a_page {
+            true => drop(world.show_with_keys(field.clone())),
+            false => world.show(std::slice::from_ref(&field)),
+        }
+        let named = using(use_of(&field, Deed::Type("Hello".into())));
+        code(world.run(named, &only_notes(Mode::Drive))).unwrap();
+        assert_eq!((field.clone() as Handle).value().as_deref(), Some("Hello"));
+        assert!(!field.done().contains(&"AXScrollToVisible".into()), "{in_a_page}");
+    }
+}
+
+/// Such an app says nothing of its keys behind the windows. All of a text was lost there after cmd+a, or after the
+/// shortcut that opens a search, and Dardo said that it had typed it.
+#[test]
+fn a_page_of_an_electron_app_says_itself_where_the_letters_go() {
+    let behind = only_notes(Mode::Background);
+    let says = |element: Arc<FakeElement>, is_so| element.with("AXFocused", Attribute::Flag(is_so));
+    // It has the keys at once, a moment later, or never.
+    for (after, answer) in [(Some(0), Ok(())), (Some(300), Ok(())), (None, Err("not_in_background"))] {
+        let mut world = world();
+        let field = says(of_chrome(message_box()), after == Some(0)).of(NOTES);
+        let page = says(of_chrome(FakeElement::new("AXWebArea")), false).of(NOTES);
+        let fields = Attribute::Elements(vec![field.clone()]);
+        let page = page.with("AXUIElementsForSearchPredicate", fields);
+        let page = page.around(std::slice::from_ref(&field));
+        let window = FakeElement::new("AXWindow").of(NOTES).around(&[page]);
+        let app = FakeElement::new("AXApplication").of(NOTES);
+        let app = app.with("AXManualAccessibility", Attribute::Flag(false));
+        world
+            .desk
+            .describe(NOTES, app.with("AXFocusedWindow", Attribute::Element(window)));
+        world.writes_in(&field);
+        let opens = after.map(|after| {
+            thread::spawn(move || {
+                thread::sleep(Duration::from_millis(after));
+                drop(says(field, true));
+            })
+        });
+        let done = world.act(text("Ada"), &behind);
+        let typed = if answer.is_ok() { letters("Ada") } else { vec![] };
+        assert_eq!((done.map(drop), world.typed()), (answer, typed), "{after:?}");
+        opens.into_iter().for_each(|opens| opens.join().unwrap());
+    }
 }
 
 /// A dialog of the page did not give the keys away, and its search got the message.

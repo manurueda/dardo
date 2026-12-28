@@ -10,14 +10,17 @@ use dardo_system::{Handle, Process};
 
 use super::Runner;
 use super::act::NOT_SHOWN;
-use crate::boxes::{breaks_in, is_of_chrome, takes_letters};
+use crate::boxes::{box_of, breaks_in, is_of_chrome, takes_letters};
 use crate::brake::Ticket;
 use crate::chords;
 use crate::echo::app_of;
-use crate::field::{comes, is_in_page, selected, stays_before, wait_for};
+use crate::field::{comes, has_chosen, has_taken, is_in_page, selected, stays_before, tells, wait_for};
 use crate::order::{Action, Done, Refusal};
 use crate::plan::{Break, Event, Input, Route, To, typed};
 use crate::view::DEEP;
+
+/// So often as long a field gets to take the keys, one that a shortcut has just opened.
+const OPENS: usize = 3;
 
 const NO_FIELD: &str = "no field of that page has the keys, so nothing was typed; click into one first";
 const OTHER_FIELD: &str = "something else in that page has the keys, so nothing was typed; click into this field first";
@@ -35,19 +38,29 @@ impl Runner {
         let text = &*text.replace("\r\n", "\n");
         let clicked = self.clicked_in(app.pid);
         let mut known = self.with_keys(app.pid).into_iter().chain(clicked.clone());
-        if !known.any(|element| is_of_chrome(&element) && is_in_page(&element)) {
+        let is_of_it = known.any(|element| is_of_chrome(&element) && is_in_page(&element));
+        if !is_of_it && !self.desk.elements(app.pid).is_electron() {
             return Ok(None);
         }
+        let is_it = |element: &Handle| clicked.as_ref().is_none_or(|clicked| clicked.is(&**element));
         let mut there = None;
-        // What was clicked has the keys a moment later.
-        comes(ticket, || {
-            there = self
-                .with_keys(app.pid)
-                .and_then(|element| Some((element.facts()?, element)));
-            there.take_if(|(facts, element)| !takes_letters(element, facts));
-            let is_it = |element: &Handle| clicked.as_ref().is_none_or(|clicked| clicked.is(&**element));
-            there.as_ref().is_some_and(|(_, element)| is_it(element))
-        });
+        for _ in 0..OPENS {
+            // What was clicked has the keys a moment later.
+            let has_them = || {
+                there = self
+                    .with_keys(app.pid)
+                    .and_then(|element| Some((element.facts()?, element)));
+                there.take_if(|(facts, element)| !takes_letters(element, facts));
+                there.as_ref().is_some_and(|(_, element)| is_it(element))
+            };
+            let _ = match &clicked {
+                Some(clicked) => tells(clicked, ticket, has_them),
+                None => comes(ticket, has_them),
+            };
+            if there.is_some() {
+                break;
+            }
+        }
         let Some((facts, field)) = there else {
             let refused = Refusal::saying(NotDone::NotInBackground, NO_FIELD);
             return Err(refused.unless_stopped(ticket));
@@ -82,12 +95,17 @@ impl Runner {
             }
             _ => self.send(&all, route, None, ticket)?,
         };
-        match wait_for(&field, [&had, &over, text], done.at, ticket) {
+        let is_right = |holds: &str| match facts.is_list() {
+            true => has_chosen(text, holds),
+            false => has_taken(&had, &over, text, holds),
+        };
+        let shows_all = breaks != Break::Return;
+        match wait_for(&field, &had, is_right, shows_all, done.at, ticket) {
             Some(at) => Ok(Some(Done { at, ..done })),
             // An editor of code draws its text elsewhere, and a page can take the keys to another field.
             None if breaks == Break::Return || !self.is_with(&field, app.pid) => Ok(Some(done)),
             None => {
-                let refused = Refusal::saying(NotDone::NoEcho, NOT_SHOWN);
+                let refused = Refusal::saying(NotDone::NotSeen, NOT_SHOWN);
                 Err(refused.unless_stopped(ticket).since(done.at))
             }
         }
@@ -95,7 +113,7 @@ impl Runner {
 
     /// Of a field that a line names: a page of Chrome can keep the keys where they were.
     pub(super) fn gets_letters(&self, field: &Handle, app: Process, ticket: &Ticket) -> Result<(), Refusal> {
-        if !is_of_chrome(field) || comes(ticket, || self.is_with(field, app.pid)) {
+        if !is_of_chrome(field) || tells(field, ticket, || self.is_with(field, app.pid)) {
             return Ok(());
         }
         Err(Refusal::saying(NotDone::NotInBackground, OTHER_FIELD).unless_stopped(ticket))
@@ -144,6 +162,7 @@ impl Runner {
     /// Of an app that does not say it, as Safari behind the windows, what was clicked last.
     fn with_keys(&self, app: i32) -> Option<Handle> {
         let focused = self.desk.elements(app).focused();
+        let focused = focused.map(|focused| box_of(&focused).unwrap_or(focused));
         focused.or_else(|| self.clicked_in(app))
     }
 

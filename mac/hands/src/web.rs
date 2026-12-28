@@ -4,13 +4,10 @@
 use std::collections::VecDeque;
 use std::time::Instant;
 
-use dardo_system::{Attribute, Handle};
+use dardo_system::{AROUND_A_PAGE, Attribute, Handle};
 
 use crate::address::is_written_so;
 use crate::tabs::{AppWindow, named_windows_of, tabs_in};
-
-/// What the page of a window can be in.
-const AROUND_A_PAGE: [&str; 4] = ["AXGroup", "AXSplitGroup", "AXTabGroup", "AXScrollArea"];
 
 /// What the field can be in: it is beside the page.
 const AROUND_THE_FIELD: [&str; 3] = ["AXGroup", "AXSplitGroup", "AXToolbar"];

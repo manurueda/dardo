@@ -9,6 +9,7 @@ use dardo_protocol::NotDone;
 use dardo_system::{Attribute, Facts, Handle};
 use dardo_text::unicode::lower_without_marks;
 
+use crate::boxes::is_of_chrome;
 use crate::brake::Ticket;
 use crate::order::Refusal;
 use crate::view::{DEEP, PAGE};
@@ -19,6 +20,9 @@ const LOOKS: usize = 20;
 const LOOK: Duration = Duration::from_millis(10);
 /// A page that is seen has told of a letter by then.
 const SILENT: usize = 6;
+
+/// So often as long it gets to begin with one: it may be busy with something else.
+const BUSY: usize = 5;
 
 /// The longest that anybody waits for a page to take a text.
 const PATIENCE: Duration = Duration::from_secs(10);
@@ -84,8 +88,7 @@ pub fn give(field: &Handle, facts: &Facts, text: &str, ticket: &Ticket) -> Given
     if !field.can_set("AXValue") || !set("AXValue", &whole) {
         return Given::Not;
     }
-    // A page may be busy with something else.
-    let looks = if in_page { 5 } else { 1 };
+    let looks = if in_page { BUSY } else { 1 };
     match is_secret || (0..looks).any(|_| is_there()) {
         true => Given::IsThere,
         false => unseen(in_page),
@@ -109,7 +112,7 @@ pub fn is_in_page(field: &Handle) -> bool {
 
 /// Whether the text went into what the field had, over what was selected. More
 /// may come right after it, as in an address that is completed.
-fn has_taken(had: &str, selected: &str, text: &str, has: &str) -> bool {
+pub fn has_taken(had: &str, selected: &str, text: &str, has: &str) -> bool {
     let [had, selected, text, has] = [had, selected, text, has].map(by_letters(text));
     // Some say what they are for while they are empty.
     if has == text {
@@ -134,6 +137,12 @@ fn by_signs(text: &str) -> fn(&str) -> String {
         true => normal,
         false => |text| text.split_whitespace().collect(),
     }
+}
+
+/// Whether a list shows one that begins so. It shows the whole name, however little was typed.
+pub fn has_chosen(text: &str, has: &str) -> bool {
+    let [text, has] = [text, has].map(by_letters(text));
+    has.starts_with(&text)
 }
 
 /// The same for a field that writes it its own way, like a card number in
@@ -180,12 +189,12 @@ pub fn comes(ticket: &Ticket, mut is_so: impl FnMut() -> bool) -> bool {
     false
 }
 
-/// The same of what a field tells. A page that nobody sees tells nothing new until something is asked of it.
-fn tells(field: &Handle, ticket: &Ticket, mut is_so: impl FnMut() -> bool) -> bool {
+/// The same of what a field tells. A page of Chrome that nobody sees tells nothing new until something is asked of it.
+pub fn tells(field: &Handle, ticket: &Ticket, mut is_so: impl FnMut() -> bool) -> bool {
     let mut looks = 0;
     comes(ticket, || {
         looks += 1;
-        if looks == SILENT {
+        if looks == SILENT && is_of_chrome(field) {
             field.perform("AXScrollToVisible");
         }
         is_so()
@@ -291,24 +300,42 @@ pub fn selected(field: &Handle) -> Option<(usize, usize)> {
 /// Whether the field holds something else since a letter was typed, and the caret is still before that, at `start`. Behind
 /// the windows a page does not know that it has the keys, and an editor can leave the caret so. `had`: what it held.
 pub fn stays_before(field: &Handle, had: &str, start: usize, ticket: &Ticket) -> bool {
-    changes(field, Some(had), ticket).is_some() && !comes(ticket, || selected(field) != Some((start, 0)))
+    begins(field, had, ticket).is_some() && !comes(ticket, || selected(field) != Some((start, 0)))
 }
 
 /// Until the text that was typed since `at` is there, as far as the field says so. A page takes one letter after another,
-/// and a picture of it that comes too early shows half of the text. `over`: what was selected. The last moment before the
-/// last of it came. `None`: the field holds what it had.
-pub fn wait_for(field: &Handle, [had, over, text]: [&str; 3], mut at: Instant, ticket: &Ticket) -> Option<Instant> {
+/// and a picture of it that comes too early shows half of the text. `shows_all`: whether it draws its text itself, so that
+/// a page that is only busy gets its time. The last moment before the last of it came. `None`: nothing of it came.
+pub fn wait_for(
+    field: &Handle,
+    had: &str,
+    is_there: impl Fn(&str) -> bool,
+    shows_all: bool,
+    mut at: Instant,
+    ticket: &Ticket,
+) -> Option<Instant> {
     let since = Instant::now();
-    let is_there = |holds: &Option<String>| holds.as_deref().is_some_and(|holds| has_taken(had, over, text, holds));
-    let mut last = field.value();
+    let mut holds = field.value();
+    let mut has_begun = holds.as_deref() != Some(had);
     // It goes on for as long as something new comes.
-    while !is_there(&last) && since.elapsed() < PATIENCE {
-        let Some(before) = changes(field, last.as_deref(), ticket) else {
-            break;
+    while !holds.as_deref().is_some_and(&is_there) && since.elapsed() < PATIENCE {
+        let is_busy = shows_all && !has_begun;
+        let next = match is_busy {
+            true => begins(field, had, ticket),
+            false => changes(field, holds.as_deref(), ticket),
         };
-        (at, last) = (before, field.value());
+        let Some(before) = next else {
+            // A field can make something else of the text, and be empty again.
+            return has_begun.then_some(at);
+        };
+        (at, holds, has_begun) = (before, field.value(), true);
     }
-    (is_there(&last) || last.as_deref() != Some(had)).then_some(at)
+    Some(at)
+}
+
+/// The last moment before it holds something else for the first time.
+fn begins(field: &Handle, had: &str, ticket: &Ticket) -> Option<Instant> {
+    (0..BUSY).find_map(|_| changes(field, Some(had), ticket))
 }
 
 /// The last moment before it holds something else, if that comes soon.

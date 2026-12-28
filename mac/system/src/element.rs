@@ -7,6 +7,7 @@ use std::{fmt, iter};
 
 use dardo_lines::secrets::{Names, Secret};
 
+use crate::behind;
 use crate::place::{Point, Rect};
 
 /// An element, or an app as the root of its elements. Every call goes to that
@@ -309,6 +310,12 @@ impl dyn Element {
     /// Of an app: the element its keys go to.
     pub fn focused(&self) -> Option<Handle> {
         self.element("AXFocusedUIElement")
+            .or_else(|| behind::has_the_keys(self))
+    }
+
+    /// Of an app: whether it is made with Electron, so that all it shows is a page.
+    pub fn is_electron(&self) -> bool {
+        behind::is_electron(self)
     }
 
     /// Of an app: every window it tells of. The list alone can be empty, as

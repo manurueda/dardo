@@ -176,7 +176,7 @@ impl Runner {
         match field::give(field, facts, text, ticket) {
             // Letters would come on top of it.
             Given::Unseen if mode == Mode::Background && is_of_chrome(field) => {
-                Err(Refusal::saying(NotDone::NoEcho, NOT_SHOWN).unless_stopped(ticket))
+                Err(Refusal::saying(NotDone::NotSeen, NOT_SHOWN).unless_stopped(ticket))
             }
             given => Ok(given == Given::IsThere),
         }

@@ -5,6 +5,7 @@ use dardo_lines::documents;
 use dardo_system::{Facts, Handle};
 
 use crate::plan::Break;
+use crate::web::page_around;
 
 /// What editors of code, terminals and sheets call the element that has the keys. Return sends the line in a terminal, and
 /// with shift it runs a cell of a notebook, or goes up in a sheet.
@@ -29,6 +30,30 @@ const SEEN: f64 = 8.0;
 /// Whether it is of Chrome, or of an app that is made with it.
 pub fn is_of_chrome(element: &Handle) -> bool {
     element.get("ChromeAXNodeId").is_some()
+}
+
+/// The most fields of a page to look at, and how far up from a suggestion its list can be.
+const FIELDS: usize = 60;
+const LISTS: usize = 4;
+
+/// The box that `marked` is a suggestion for. Chrome says that this one has the keys as long as the page marks it, and
+/// what is typed goes to the box.
+pub fn box_of(marked: &Handle) -> Option<Handle> {
+    if marked.facts()?.takes_text() || !is_of_chrome(marked) {
+        return None;
+    }
+    let around: Vec<Handle> = marked
+        .clone()
+        .outwards()
+        .skip(1)
+        .take(LISTS)
+        .map(|(it, _)| it)
+        .collect();
+    let is_around = |list: &Handle| around.iter().any(|it| it.is(&**list));
+    let fields = page_around(marked)?.text_fields(FIELDS).ok()??;
+    fields
+        .into_iter()
+        .find(|field| field.elements("AXOwns").iter().any(is_around))
 }
 
 /// Of an element in a page: elsewhere each letter would be a shortcut of that page, and a blank press the button.
