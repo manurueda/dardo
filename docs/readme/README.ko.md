@@ -13,7 +13,16 @@
 
 <a id="let-claude-install-it"></a>
 
-<p align="center"><a href="../../docs/install.md"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/ko/aisphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/ko/aisphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/ais-dark.webp"><img src="../../assets/readme/ko/ais-light.webp" alt="AI에게 설치 맡기기: Claude (Claude Code), ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Copilot (Copilot CLI), OpenCode (open source). 쓰고 있는 AI에 이 한 줄을 붙여넣으세요" width="100%"></picture></a></p>
+<h3 align="center">AI에게 설치 맡기기</h3>
+
+<p align="center">
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/claude-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Claude</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/chatgpt-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>ChatGPT</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/gemini-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Gemini</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/grok-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Grok</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/copilot-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>Copilot</b> &nbsp; &nbsp;
+  <a href="../../docs/install.md"><img src="../../assets/readme/en/opencode-light.webp" alt="" width="28" align="absmiddle"></a>&nbsp;<b>OpenCode</b>
+</p>
 
 ```text
 Install Dardo. Follow https://raw.githubusercontent.com/manurueda/dardo/main/docs/install.md
@@ -370,7 +379,7 @@ Dardo가 좋은 일을 했나요, 아니면 바보 같은 짓을 했나요? 둘 
 - aievolutionpl 님의 [Voice-control-agent](https://github.com/aievolutionpl/Voice-control-agent)(MIT). Windows의 키는 여기서 왔어요.
 - 음성 모델을 만든 Cohere(Apache 2.0), NVIDIA와 Moondream(CC BY 4.0). 그걸 ONNX 파일로 만들어 주신 melser 님, istupakov 님, Olicorne 님.
 - Vercel과 basement.studio의 [Geist](https://github.com/vercel/geist-font)(SIL Open Font License 1.1). 글자 모양을 빌렸어요.
-- AI의 이름과 로고는 각 소유자의 것이에요. 설치 한 줄을 쓸 수 있는 곳을 보여 줄 뿐, 이 회사들은 Dardo와 관련이 없어요.
+- Apple, Windows, Linux와 AI들의 이름과 로고는 각 소유자의 것이에요. Dardo와 설치 한 줄을 쓸 수 있는 곳을 보여 줄 뿐, 이 회사들은 Dardo와 관련이 없어요.
 
 원본인 Freefall과 같은 [MIT](../../LICENSE) 라이선스예요.
 
