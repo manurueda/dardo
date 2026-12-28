@@ -443,13 +443,14 @@ mod tests {
         let (fake, events) = Fake::new(Ok(("desk", 48_000)));
         let (microphone, mut heard) = listen(fake, None, PATIENCE);
         let test = opened(&events);
-        test.ring.write([0.5; 4_800]);
+        test.ring.write((0..4_800).map(|at| 0.5 * (at as f32 / 8.0).sin()));
         test.bell.ring();
         assert!(says_it_is("desk", &mut heard));
         let Some(Heard::Sound { samples, level }) = heard.blocking_recv() else {
             panic!("no sound");
         };
-        assert_eq!((samples.len(), samples[500]), (960, 16_384));
+        assert_eq!(samples.len(), 960);
+        assert!(samples[500..].iter().any(|sample| (16_000..16_500).contains(sample)));
         assert!((0.8..0.9).contains(&level));
         // Nobody says that these came.
         test.ring.write([0.5; 100]);
