@@ -13,11 +13,12 @@ use dardo_lines::{Command, Deed, Element, Hold, Verb, quote};
 
 use crate::agent::{Launch, join_continuations, launch, names_a_choice};
 use crate::combos::Combos;
-use crate::deny::{deny_text, normalize_for_deny, spells_command, windows_asks, windows_deny_text};
+use crate::deny::{deny_text, normalize_for_deny, runs_a_part, spells_command, windows_asks, windows_deny_text};
 use crate::effect::Effect;
 use crate::fields::{are_quiet, keeps_return, return_may_send, takes_text};
 use crate::harmless::only_shows;
 use crate::keys::{Held, is_focus_key, is_safe, keys_of};
+use crate::typed_line::is_a_sentence;
 use crate::verdict::{Action, Verdict};
 use crate::words::button_does;
 
@@ -74,7 +75,9 @@ impl Rules {
 
     /// What they say besides about a line that a terminal runs.
     pub(crate) fn of_a_run(&self, line: &str) -> Option<Verdict> {
-        names_a_choice(line, &normalize_for_deny(line)).then(chooses_who_thinks)
+        // "Make Dardo use less memory" is for Claude Code, or whoever reads there, and chooses nobody.
+        let is_told = is_a_sentence(line) && !runs_a_part(line);
+        (!is_told && names_a_choice(line, &normalize_for_deny(line))).then(chooses_who_thinks)
     }
 
     /// Never, or only after asking. `None`: the rules have nothing to say.

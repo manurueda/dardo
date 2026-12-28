@@ -14,6 +14,11 @@ pub(crate) use escapes::spells_command;
 pub use readings::normalize_for_deny;
 pub use windows::{windows_asks, windows_deny_text};
 
+/// See [`patterns::RUNS_A_PART`].
+pub(crate) fn runs_a_part(line: &str) -> bool {
+    patterns::RUNS_A_PART.is_match(line).unwrap_or(true)
+}
+
 /// Dangerous shell text, in what [`normalize_for_deny`] made of it. A search
 /// that gives up denies.
 pub fn deny_text(normalized: &str) -> bool {

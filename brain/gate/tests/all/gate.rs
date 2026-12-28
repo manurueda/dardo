@@ -4141,6 +4141,11 @@ async fn a_line_that_changes_who_thinks_waits_for_a_yes() {
         "if true; then dardo use grok; fi",
         "{ dardo use grok; }",
         "find . -maxdepth 0 -exec dardo use grok ;",
+        // On a Mac these are programs, too.
+        "Env dardo use grok",
+        "Echo dardo use grok | sh",
+        "Bash <<< 'dardo use grok'",
+        "Ok; dardo use grok",
     ] {
         let line = typed.replace('\\', r"\\");
         let [apart, at_once] = [format!("type \"{line}\""), format!("type \"{line}\\n\"")];
@@ -4158,6 +4163,35 @@ async fn a_line_that_changes_who_thinks_waits_for_a_yes() {
     let note = field("com.apple.Notes", "Note");
     let lines = ["type \"With Dardo use your voice\"", "press return"].map(|line| (line, note.as_ref()));
     assert_eq!(becomes(&quiet_desk(), words, &lines).await, ["runs", "runs"]);
+}
+
+/// They dictate it to Claude Code, which runs in a terminal, and it is no command there.
+#[tokio::test]
+async fn what_is_told_to_an_agent_about_dardo_chooses_nobody() {
+    let terminal = Arc::new(Element {
+        app: "com.mitchellh.ghostty".into(),
+        ..element("AXTextArea", "Terminal content area")
+    });
+    for said in [
+        "Quiero que Dardo use menos memoria",
+        "Quiero que Dardo use otra voz.",
+        "Haz que dardo use el modelo de Ollama cuando no haya Claude",
+        "Look at what dardo use says without a key",
+        "Make Dardo use less memory (it was 90 MB); then write a test for it",
+        "Write a test for dardo key",
+    ] {
+        let words = AskedFor::in_words(&format!("tell Claude Code: {said}, and send it"));
+        let [apart, at_once] = [format!("type \"{said}\""), format!("type \"{said}\\n\"")];
+        for asks in [Asks::Announces, Asks::AtOnce, Asks::Never] {
+            for lines in [&[&*apart, "press return"][..], &[&*at_once]] {
+                let mut desk = quiet_desk();
+                desk.settings.asks = asks;
+                let lines: Vec<_> = lines.iter().map(|line| (*line, Some(&terminal))).collect();
+                let became = becomes(&desk, words.clone(), &lines).await;
+                assert!(became.iter().all(|it| *it == "runs"), "{asks:?}: {said}: {became:?}");
+            }
+        }
+    }
 }
 
 /// With confirmations off a line runs that only looks risky. What changes Dardo itself waits all the same, whatever a

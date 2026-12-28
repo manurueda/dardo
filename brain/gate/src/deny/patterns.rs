@@ -40,6 +40,11 @@ const STDIN: &str = r"(?:-|/dev/stdin|/dev/fd/0|/proc/self/fd/0)(?=\s|$|[;&|)])"
 /// `>=` is a version in a list of requirements.
 const NO_MORE: &str = r"(?=\s*+(?:[;&|)#\r\n]|[0-9]*+>(?!=)|$))";
 
+/// A part of such a line runs, however much it reads like a sentence: what stands behind `env`, which a Mac also knows
+/// as `Env`, and what a shell gets by `|` or `<`.
+pub(super) static RUNS_A_PART: LazyLock<Regex> =
+    LazyLock::new(|| compile(&format!(r"\A\W*{WRAPPER}|[|<]"), IGNORE_CASE));
+
 /// Shell text that destroys data, takes root or runs what it fetched.
 pub(super) static SHELL: LazyLock<Regex> = LazyLock::new(|| {
     // Not past another fetch, which is found by itself.
