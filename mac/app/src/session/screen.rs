@@ -259,6 +259,16 @@ impl Screen {
         self.follows.borrow().as_ref().is_some_and(|it| it.unseen.is_some())
     }
 
+    /// What is there is of the app that it works in, though that shows no window: its icon in the menu bar, or a panel
+    /// that floats over all others.
+    pub async fn is_its_own(&self, place: Option<Point>) -> bool {
+        let Some((it, place)) = self.follows().zip(place) else {
+            return false;
+        };
+        let desk = self.desk.clone();
+        off_thread(move || desk.app_at(place) == Some(it.app.pid)).await
+    }
+
     /// A picture comes that is not from before. Whether it is the first one of where they went.
     pub fn has_come(&self) -> bool {
         let mut follows = self.follows.borrow_mut();

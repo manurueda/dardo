@@ -188,7 +188,10 @@ impl Worker {
             let (frames, tables) = (self.screen.frames.borrow(), self.screen.tables.borrow());
             Wanted::read(line, self.mode.get(), &frames, &tables)
         };
-        let wanted = wanted.and_then(|wanted| self.unless_blind(wanted));
+        let wanted = match wanted {
+            Ok(wanted) => self.unless_blind(wanted).await,
+            refused => refused,
+        };
         // One that types can have a password in it.
         let told = wanted.as_ref().ok().map(|wanted| (&wanted.line, wanted.mode));
         let told = told.filter(|(line, _)| line.typed().is_none());
@@ -245,9 +248,11 @@ impl Worker {
 
     /// While no picture shows the app that it works in, the brain has only what the user looks at. Whoever does not know
     /// that takes the one for the other, so nothing is pressed there.
-    fn unless_blind(&self, wanted: Wanted) -> Result<Wanted, Refusal> {
-        let is_for_theirs = wanted.on_screen && matches!(wanted.what, What::Do { .. });
-        match is_for_theirs && self.screen.is_blind() {
+    async fn unless_blind(&self, wanted: Wanted) -> Result<Wanted, Refusal> {
+        let What::Do { at, .. } = &wanted.what else {
+            return Ok(wanted);
+        };
+        match wanted.on_screen && self.screen.is_blind() && !self.screen.is_its_own(*at).await {
             true => Err(Refusal::told(NotDone::StaleTarget.saying(THEIRS))),
             false => Ok(wanted),
         }

@@ -471,6 +471,51 @@ async fn only_what_works_behind_them_leads_the_pictures_away() {
     }
 }
 
+/// An app of the menu bar shows no window when it is opened, and a launcher only one that floats over all others. They see
+/// both, and the model does, too: to open it once more leads nowhere.
+#[tokio::test(flavor = "local")]
+async fn what_the_opened_app_shows_without_a_window_can_be_pressed() {
+    let (mut world, [save, _]) = World::with_a_chat(|_| {}).await;
+    world.desk.close_window(WINDOW);
+    let element = |role| FakeElement::new(role).of(CHAT);
+    let (bar, there) = (Rect::new(0.0, 0.0, 400.0, 12.0), Rect::new(360.0, 0.0, 20.0, 12.0));
+    let icon = element("AXMenuBarItem")
+        .titled("Chat")
+        .placed(there)
+        .doing(&["AXPress"]);
+    let extras = element("AXMenuBar").placed(bar).around(std::slice::from_ref(&icon));
+    let app = element("AXApplication").with("AXExtrasMenuBar", Attribute::Element(extras));
+    world.desk.describe(CHAT, app);
+    world.desk.show_menu_bar(9, bar);
+    world.line("c_1", "open \"Chat\"");
+    assert_eq!(world.hears().await, ["in Chat NoWindow", "ok"]);
+    // What lies beside it is theirs.
+    world.line("c_2", "click 20 15");
+    let refused = world.result().await.error.unwrap();
+    assert!(refused.starts_with("stale_target: "), "{refused}");
+    world.sent.sent();
+    world.line("c_3", "click 185 3");
+    let pressed = world.result().await;
+    assert!(pressed.ok, "{pressed:?}");
+    let sent = world.sent.sent();
+    assert!(
+        !sent.is_empty() && sent.iter().all(|(_, to)| *to == To::Process(CHAT)),
+        "{sent:?}"
+    );
+
+    let (mut world, [its_save, send]) = World::with_a_chat(|_| {}).await;
+    world.desk.close_window(WINDOW);
+    world.desk.float_window(9, CHAT, Rect::new(0.0, 0.0, 100.0, 60.0));
+    world.desk.bring_forward(EDITOR);
+    world.line("c_1", "open \"Chat\"");
+    assert_eq!(world.hears().await, ["in Chat NoWindow", "ok"]);
+    world.line("c_2", "click 20 15");
+    let pressed = world.result().await;
+    assert!(pressed.ok, "{pressed:?}");
+    assert_eq!(send.done(), ["AXPress"]);
+    assert!(save.done().is_empty() && its_save.done().is_empty());
+}
+
 /// How often whoever waits was woken.
 #[derive(Default)]
 struct Wakes(AtomicUsize);
