@@ -79,7 +79,15 @@ struct Open {
 impl Open {
     /// It does or asks something, or has something left to do.
     fn is_at_work(&self) -> bool {
-        self.call.is_at_work() || self.keeper.as_ref().is_some_and(|keeper| keeper.is_open())
+        self.call.is_at_work() || self.has_left()
+    }
+
+    fn goes_on(&self) -> bool {
+        self.call.goes_on() || self.has_left()
+    }
+
+    fn has_left(&self) -> bool {
+        self.keeper.as_ref().is_some_and(|keeper| keeper.is_open())
     }
 }
 
@@ -319,6 +327,14 @@ impl LiveMode {
     pub fn is_at_work(&self) -> bool {
         match &*self.state.borrow() {
             State::On(open) | State::Finishing { open, .. } => open.is_at_work(),
+            State::Off | State::Starting { .. } => false,
+        }
+    }
+
+    /// Whether its next line can go on from the last one: it is at something, or has asked them.
+    pub fn goes_on(&self) -> bool {
+        match &*self.state.borrow() {
+            State::On(open) | State::Finishing { open, .. } => open.goes_on(),
             State::Off | State::Starting { .. } => false,
         }
     }

@@ -60,18 +60,20 @@ impl Planner {
                 summary: Some(claim.into()),
             })
         };
-        let unverified = |why: String| {
+        let ends = |why: String, may_be| {
             Break(Outcome::Unverified {
                 claim: claim.into(),
                 why: format!("the model said done, {why}"),
+                may_be,
             })
         };
+        let unverified = |why| ends(why, false);
         let reacted = self.settle().await;
         let doubt = match self.verify(claim, reacted).await {
             Look::Shown => return done(),
             Look::Unknown(_) if settings.dry_run() => return done(),
             // It may well have worked: no answer is no reason to do it again.
-            Look::Unknown(why) => return unverified(why),
+            Look::Unknown(why) => return ends(why, self.obstacles.borrow().went),
             Look::Doubt(why) => why,
         };
         if settings.dry_run() {

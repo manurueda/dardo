@@ -17,7 +17,7 @@ use dardo_kernel::{Config, Conversation, Frame, Job, Model, ModelError, Recogniz
 use dardo_live::{Finder, Listed};
 use dardo_picture::Picture;
 use dardo_planner::{AppNotes, Ids, Journal};
-use dardo_protocol::brain::Unread;
+use dardo_protocol::brain::{FrameMeta, Unread};
 use dardo_protocol::media::decode;
 use futures_util::FutureExt;
 use futures_util::future::{LocalBoxFuture, ready};
@@ -340,6 +340,17 @@ pub enum Draws {
 impl App {
     pub fn show_screen(&self) {
         self.next_frame(&jpeg((self.frames.get() + 1) as u8));
+    }
+
+    /// The newest picture is of the chat alone, behind the user's windows.
+    pub fn show_the_chat(&self) {
+        let screen = &self.place.screen;
+        screen.describe(FrameMeta {
+            seq: screen.ring.newest().unwrap().seq,
+            windows: Some(1),
+            app: Some("Chat".into()),
+            ..FrameMeta::default()
+        });
     }
 
     fn show_the_same(&self) {

@@ -1,6 +1,7 @@
 //! The conversation: what the user and the service say, and what it means for
 //! the other one.
 
+use std::cell::Cell;
 use std::future::pending;
 use std::mem::take;
 use std::rc::Rc;
@@ -32,6 +33,8 @@ const GOODBYE: Duration = Duration::from_secs(2);
 /// A model that was told what came of a call takes its next step sooner than
 /// this. Some say nothing when there is none.
 const NEXT_STEP: Duration = Duration::from_secs(5);
+/// Whoever was asked has answered by then, or wants something else. A slow service takes its next step sooner, too.
+const COMES_OR_NOT: Duration = Duration::from_mins(1);
 /// The words come after the user has finished, or never.
 const WORDS_COME_WITHIN: Duration = Duration::from_secs(5);
 /// So soon after they finished the words are of that, though they talk again. Some services
@@ -54,8 +57,13 @@ pub enum Order {
 }
 
 /// Talk until the owner of `orders` lets go of it, or until the service ends
-/// it: then the answer is why.
-pub async fn talk(service: Box<dyn Service>, parts: Parts, orders: UnboundedReceiver<Order>) -> Option<String> {
+/// it: then the answer is why. `until`: see [`Talk::until`].
+pub async fn talk(
+    service: Box<dyn Service>,
+    parts: Parts,
+    orders: UnboundedReceiver<Order>,
+    until: Rc<Cell<Option<Instant>>>,
+) -> Option<String> {
     let facts = service.facts();
     let (tell, told) = unbounded_channel();
     let (say, events) = unbounded_channel();
@@ -94,6 +102,7 @@ pub async fn talk(service: Box<dyn Service>, parts: Parts, orders: UnboundedRece
         answered: None,
         plays_until: None,
         stopped: false,
+        until,
     };
     let mut carried = service.carry(told, say);
     match unless(&mut carried, unless(screen.show(), talk.go_on())).await {
@@ -147,6 +156,8 @@ struct Talk {
     plays_until: Option<Instant>,
     /// The user said stop, and nothing since.
     stopped: bool,
+    /// The next line can go on from the last one until then, for the owner of the conversation.
+    until: Rc<Cell<Option<Instant>>>,
 }
 
 impl Talk {
@@ -194,6 +205,7 @@ impl Talk {
                 }
                 Ok(Ok(Ok(Ok(answer)))) => {
                     self.answered = Some(Instant::now());
+                    self.expects_more();
                     self.tell(answer);
                 }
             }
@@ -230,6 +242,7 @@ impl Talk {
                 self.desk.tell(News::Talking(true));
             }
             Event::Talking(false) => {
+                self.expects_more();
                 self.ended.get_or_insert((self.sound.len(), Instant::now()));
                 let waits = self.is_broken_off || self.desk.question().is_some();
                 if waits && !self.is_understood {
@@ -241,6 +254,7 @@ impl Talk {
             Event::Heard { words, complete } => self.hear(&words, complete).await,
             Event::Call { id, tool, args } => {
                 self.asks = false;
+                self.expects_more();
                 let refusal = self.stopped.then_some(HEARD_STOP);
                 self.calls.begin(id, tool, args, refusal);
             }
@@ -267,6 +281,11 @@ impl Talk {
                     self.answer(words, true);
                 }
                 if self.calls.work() == Work::Nothing {
+                    match self.asks {
+                        true => self.expects_more(),
+                        // They may break in on its voice.
+                        false => self.until.set(self.plays_until.map(|end| end + PLAYS_LATE)),
+                    }
                     self.desk.tell(News::Through);
                 }
             }
@@ -380,6 +399,11 @@ impl Talk {
         !self.stopped && (self.asks || is_busy)
     }
 
+    /// The next step is the model's, or it has asked them something. Neither may ever come.
+    fn expects_more(&self) {
+        self.until.set((!self.stopped).then(|| Instant::now() + COMES_OR_NOT));
+    }
+
     /// The voice may still play.
     fn is_heard(&self) -> bool {
         self.plays_until.is_some_and(|end| Instant::now() < end + PLAYS_LATE)
@@ -414,6 +438,7 @@ impl Talk {
     /// that.
     async fn stop(&mut self) {
         self.stopped = true;
+        self.until.set(None);
         self.hush();
         // First its own calls: the desk waits until nothing acts.
         self.calls.stop();
@@ -555,6 +580,49 @@ mod tests {
             sleep(Duration::from_secs(6)).await;
             scene.says([Event::Finished]).await;
             assert_eq!(desk.through.take(), 1);
+        })
+        .await;
+    }
+
+    /// Whoever holds it leaves the pictures where it works until then. A service may say nothing more, and they may not
+    /// answer.
+    #[tokio::test(start_paused = true)]
+    async fn it_goes_on_while_a_step_is_due_or_it_has_asked_them() {
+        let wants = || [Event::Talking(true), heard("tidy up", true), Event::Talking(false)];
+        let a_minute = || sleep(Duration::from_secs(60));
+        Scene::play(facts(), true, async |scene| {
+            let goes_on = || scene.live.goes_on();
+            assert!(!goes_on(), "nobody has said anything");
+            scene.says(wants()).await;
+            assert!(goes_on(), "it may be for it");
+            a_minute().await;
+            assert!(!goes_on(), "it was not");
+            scene.says(wants()).await;
+            scene.acts("c1", "press a").await;
+            assert!(goes_on(), "it has heard what came of that");
+            scene.says([Event::Finished]).await;
+            assert!(!goes_on());
+            scene.says([said("Which one?"), Event::Finished]).await;
+            sleep(Duration::from_secs(50)).await;
+            assert!(goes_on(), "it has asked them");
+            a_minute().await;
+            assert!(!goes_on(), "they do not answer");
+            scene
+                .says([said("Done."), Event::Voice(voice(3)), Event::Finished])
+                .await;
+            sleep(Duration::from_secs(2)).await;
+            assert!(goes_on(), "they may break in on its voice");
+            sleep(Duration::from_secs(3)).await;
+            assert!(!goes_on());
+        })
+        .await;
+        Scene::play(duplex(), false, async |scene| {
+            scene.world.desk.takes.set(Duration::from_secs(5));
+            scene.says(wants()).await;
+            scene.acts("c1", "press a").await;
+            let stop = [Event::Talking(true), heard("stop", true), Event::Talking(false)];
+            scene.says(stop).await;
+            assert!(!scene.live.goes_on(), "they said stop");
         })
         .await;
     }

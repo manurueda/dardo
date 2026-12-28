@@ -169,6 +169,10 @@ impl Call for Service {
         self.0.stop();
     }
 
+    fn goes_on(&self) -> bool {
+        self.0.goes_on()
+    }
+
     fn provider(&self) -> Option<&str> {
         Some(self.0.provider())
     }

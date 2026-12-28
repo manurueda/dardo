@@ -130,7 +130,7 @@ impl Session {
     /// From now on it works where they want it.
     pub(super) fn moves(&self) {
         let mode = self.wanted.get();
-        if self.worker.mode.replace(mode) != mode {
+        if self.worker.moves(mode) {
             self.heed();
             self.update(SessionUpdate {
                 mode: Some(mode),

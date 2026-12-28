@@ -210,7 +210,7 @@ async fn done_is_not_believed_when_the_screen_does_not_show_it() {
         run.prompt(2)
             .contains("You wrote done, but the screen does not show it.")
     );
-    let Outcome::Unverified { claim, why } = run.outcome else {
+    let Outcome::Unverified { claim, why, .. } = run.outcome else {
         panic!("{:?}", run.outcome)
     };
     assert!(claim == "now it is" && why.ends_with("no turns left"), "{why}");
@@ -251,9 +251,35 @@ async fn nobody_has_to_do_again_what_leaves_no_trace() {
         let unverified = Outcome::Unverified {
             claim: "it is open".into(),
             why: why.into(),
+            may_be: said == NOTHING_TO_SEE,
         };
         assert_eq!((run.outcome.clone(), run.model.turns()), (unverified, turns), "{said}");
         assert_eq!(run.ran().iter().filter(|line| line.starts_with("click")).count(), 1);
+    }
+}
+
+/// Whoever wants it several times would get it once more. A model that says done after a line that did not get through, or
+/// after none, says nothing of the kind.
+#[tokio::test(start_paused = true)]
+async fn what_nobody_could_look_at_may_be_done_if_its_last_lines_got_through() {
+    const SAVES: &str = "press cmd+s\n";
+    const LOOKS: &str = "inspect 0 0 50 50\n";
+    let fails = Some("no_echo");
+    for (replies, ends, may) in [
+        (&[CLICK, DONE][..], &[][..], true),
+        (&[CLICK, LOOKS, DONE], &[], true),
+        (&[SAVES, CLICK, DONE], &[fails], true),
+        (&[CLICK, SAVES, DONE], &[None, fails], false),
+        (&[DONE], &[], false),
+    ] {
+        let world = World::new(settings());
+        world.hold.misses(Some("no window".into()));
+        world.hands.fails.borrow_mut().extend(ends);
+        let run = run(world, replies.iter().copied()).await;
+        let Outcome::Unverified { may_be, .. } = run.outcome else {
+            panic!("{replies:?}: {:?}", run.outcome)
+        };
+        assert_eq!(may_be, may, "{replies:?}");
     }
 }
 

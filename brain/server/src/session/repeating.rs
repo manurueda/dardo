@@ -596,7 +596,7 @@ impl Turns<'_> {
     /// What goes on for them comes first. A look takes nothing out of their hands.
     fn is_in_the_way(&self, one: &Repeat) -> bool {
         let place = self.place;
-        let can_see = place.config.online.is() && place.screen.is_seen();
+        let can_see = place.config.online.is() && place.screen.is_seen() && place.screen.is_theirs();
         let does = one.wish.kind == RepeatKind::Does;
         !can_see || does && self.are_at_something() || (self.is_at_work)() || self.waits_for_the_plan(one)
     }
@@ -878,6 +878,8 @@ impl Turns<'_> {
             Some(Ending::Stopped | Ending::MadeRoom) => Turned::Stopped,
             // A no of theirs is for this time, whatever the model makes of it.
             _ if place.client.noes() != noes => Turned::Stopped,
+            // Not once more what may be done. Of a message that they agreed to it is known that it did not go out.
+            Some(Ending::Unsure) if one.message().is_none() => Turned::Done,
             _ => Turned::Nothing,
         }
     }
@@ -1006,6 +1008,8 @@ async fn shown(place: &Workplace, app: Option<&String>) -> Option<Rc<Frame>> {
 async fn picture(place: &Workplace) -> Option<Rc<Frame>> {
     let screen = &place.screen;
     screen.fresh().await.ok()?;
+    // What it did itself just now may have been behind their windows.
+    screen.turns_to_theirs().await.then_some(())?;
     screen.ring.newest().filter(|frame| screen.hold.trusts(frame))
 }
 

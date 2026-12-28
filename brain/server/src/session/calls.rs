@@ -4,8 +4,9 @@ use std::time::Duration;
 
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
-use dardo_data::{Did, End};
+use dardo_data::End;
 use dardo_gate::AskedFor;
+use dardo_planner::alone;
 use dardo_protocol::Origin;
 use dardo_text::text::on_one_line;
 use serde::Deserialize;
@@ -75,8 +76,12 @@ impl Session {
                 Ok(self.follow(job, None, news).await)
             }
             Call::See => {
-                self.place.screen.fresh().await?;
-                Ok(json!({"app": self.place.app(), "jpeg": self.picture()}))
+                let screen = &self.place.screen;
+                screen.fresh().await?;
+                if !self.goes_on_there() {
+                    screen.turns_to_theirs().await;
+                }
+                Ok(self.shows(json!({"app": self.place.app()})))
             }
         }
     }
@@ -119,40 +124,37 @@ impl Session {
             return json!({"job": job.number, "state": "goes on", "last": heard.last, "said": heard.said});
         };
         let did: Vec<_> = order.did.iter().filter(|did| did.acts()).collect();
-        let picture = match did.is_empty() {
-            true => None,
-            false => self.picture_after().await,
-        };
-        json!({
+        let told = json!({
             "job": job.number,
             "state": state(order.ended),
             "why": order.why,
             "said": heard.said,
-            "did": did.into_iter().map(Did::to_string).collect::<Vec<_>>(),
-            "jpeg": picture,
-        })
+            "did": did.iter().map(ToString::to_string).collect::<Vec<_>>(),
+            "jpeg": null,
+        });
+        if did.is_empty() {
+            return told;
+        }
+        // With what the last line did.
+        let (now, ring) = (self.place.clock.now(), &self.place.screen.ring);
+        ring.wait_for(|frame| frame.t > now, SHOWS_WITHIN).await;
+        self.shows(told)
     }
 
     fn waits_for(&self, job: &Job) -> Working {
         Working::on(job.number, self.place.clone(), LEFT)
     }
 
-    /// With what the last line did.
-    async fn picture_after(&self) -> Option<String> {
-        let now = self.place.clock.now();
-        self.place
-            .screen
-            .ring
-            .wait_for(|frame| frame.t > now, SHOWS_WITHIN)
-            .await;
-        self.picture()
-    }
-
-    /// `None`: the app keeps the screen back.
-    fn picture(&self) -> Option<String> {
+    /// With the newest picture, unless the app keeps the screen back. Whoever reads that would take the one of an app
+    /// behind the user's windows for their screen.
+    fn shows(&self, mut told: Value) -> Value {
         let screen = &self.place.screen;
         let frame = screen.ring.newest().filter(|frame| screen.hold.trusts(frame));
-        frame.map(|frame| BASE64_STANDARD.encode(&frame.jpeg))
+        if let Some(app) = frame.as_deref().and_then(alone) {
+            told["picture"] = format!("of {app}, behind the user's windows").into();
+        }
+        told["jpeg"] = frame.map(|frame| BASE64_STANDARD.encode(&frame.jpeg)).into();
+        told
     }
 }
 

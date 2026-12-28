@@ -1,48 +1,73 @@
 //! Dardo works in an app that a window of the user covers, and they go on in theirs.
 
+use std::future::pending;
 use std::slice;
 use std::sync::Arc;
 use std::time::Duration;
 
 use dardo_app::Settings;
-use dardo_app::testing::LEFT;
+use dardo_app::testing::{LEFT, RIGHT};
 use dardo_eyes::Sight;
-use dardo_hands::Place;
+use dardo_hands::{Place, Takeover};
+use dardo_kernel::Job;
 use dardo_kernel::testing::Reply;
 use dardo_protocol::Mode;
+use dardo_protocol::brain::End;
 use dardo_system::testing::FakeElement;
 use dardo_system::{Attribute, Desk as _, Rect};
 use futures_util::future::join;
 use tokio::time::Instant;
 
 use super::world::{NOTE, World, lines};
-use super::{CHAT, EDITOR, SCREEN};
+use super::{BESIDE, CHAT, EDITOR, SCREEN};
 
 const ALONE: &str = "of \"Chat\" alone";
 
 /// The editor lies over all of the chat, which has a button where the editor has one. The one of the chat.
-async fn over_a_chat<const N: usize>(settings: Settings, replies: [Reply; N]) -> (World, Arc<FakeElement>) {
-    let world = World::new(settings, "New note", replies).await;
-    let element = |role| FakeElement::new(role).of(CHAT);
-    let button = element("AXButton")
-        .titled("New chat")
-        .placed(Rect::new(40.0, 30.0, 80.0, 20.0))
-        .doing(&["AXPress"]);
-    let window = element("AXWindow").placed(SCREEN).around(slice::from_ref(&button));
-    let chat = element("AXApplication").with("AXWindows", Attribute::Elements(vec![window]));
+async fn over_a_chat(settings: Settings, replies: impl IntoIterator<Item = Reply>) -> (World, Arc<FakeElement>) {
+    let (world, [_, its]) = with_buttons(["New note", "New chat"], SCREEN, settings, replies).await;
+    (world, its)
+}
+
+/// The same with these names on them. First the button of the editor, and then the one of the chat. `theirs`: where the
+/// editor lies, with their pointer on it. On the other display it covers nothing.
+async fn with_buttons(
+    names: [&str; 2],
+    theirs: Rect,
+    settings: Settings,
+    replies: impl IntoIterator<Item = Reply>,
+) -> (World, [Arc<FakeElement>; 2]) {
+    let world = World::new(settings, names[0], replies).await;
     let (desk, workspace) = (&world.mac.desk, &world.mac.workspace);
     desk.open_app(CHAT, "Chat", "org.example.chat");
-    desk.describe(CHAT, chat);
+    let buttons = [(EDITOR, names[0], theirs), (CHAT, names[1], SCREEN)].map(|(pid, name, area)| {
+        let element = |role| FakeElement::new(role).of(pid);
+        let button = element("AXButton")
+            .titled(name)
+            .placed(Rect::new(area.x + 40.0, 30.0, 80.0, 20.0))
+            .doing(&["AXPress"]);
+        let window = element("AXWindow").placed(area).around(slice::from_ref(&button));
+        let app = element("AXApplication").with("AXWindows", Attribute::Elements(vec![window]));
+        desk.describe(pid, app);
+        button
+    });
     desk.close_window(1);
     desk.open_window(2, CHAT, SCREEN);
-    desk.open_window(1, EDITOR, SCREEN);
+    desk.open_window(1, EDITOR, theirs);
     desk.bring_forward(EDITOR);
+    desk.point(theirs.center());
     workspace.knows("chat", Place::App("/Applications/Chat.app".into()));
     workspace.opens_in(CHAT, "Chat");
-    (world, button)
+    (world, buttons)
 }
 
 impl World {
+    /// They look at this display.
+    async fn shows(&self, display: u32) {
+        self.comes(|| self.mac.looks_at() == Some(Sight::Screen(Some(display))))
+            .await;
+    }
+
     /// Their pointer, their keys and the window that they see.
     fn is_as_they_had_it(&self) -> bool {
         let front = self.mac.desk.active().map(|app| app.pid);
@@ -75,11 +100,12 @@ async fn what_they_say_is_done_behind_the_window_that_they_see() {
     );
     assert!(after.contains(ALONE), "{after}");
     assert_eq!(world.mac.looks_at(), Some(Sight::App(CHAT.to_string())));
+    // They say nothing more, and nobody looks into the chat for nothing.
+    world.shows(LEFT).await;
 
     // The next thing is about what they see themselves.
     world.says("¿Qué estoy haciendo ahora mismo?").await;
     world.ends(2).await;
-    assert_eq!(world.mac.looks_at(), Some(Sight::Screen(Some(LEFT))));
     let asked = world.model.prompt(world.model.turns() - 1);
     assert!(!asked.contains(ALONE), "{asked}");
 }
@@ -99,9 +125,7 @@ async fn what_they_type_is_done_behind_the_window_that_they_see() {
     assert_eq!(button.done(), ["AXPress"]);
     assert!(world.is_as_they_had_it());
     assert!(world.model.prompt(1).contains(ALONE), "{}", world.model.prompt(1));
-    world
-        .comes(|| world.mac.looks_at() == Some(Sight::Screen(Some(LEFT))))
-        .await;
+    world.shows(LEFT).await;
 }
 
 /// The chat closes its window once the message is sent, and no picture shows that. Who hears that nothing changed sends
@@ -123,9 +147,7 @@ async fn what_closes_its_window_once_it_is_sent_goes_out_once() {
     world.ends(1).await;
     assert_eq!((button.done().len(), world.model.turns()), (1, 2));
     assert!(world.is_as_they_had_it());
-    world
-        .comes(|| world.mac.looks_at() == Some(Sight::Screen(Some(LEFT))))
-        .await;
+    world.shows(LEFT).await;
 }
 
 /// What it opens comes up on another desktop. All that the model gets is a picture of their own window, and a click in that
@@ -157,4 +179,96 @@ async fn what_opens_out_of_their_sight_is_told_at_once_and_nothing_of_theirs_is_
         assert!(refused.contains("stale_target") && refused.contains(TOLD), "{refused}");
         assert!(world.is_as_they_had_it());
     }
+}
+
+/// A job works in the chat for a while, and by then the model has these replies left. Both apps have a button of this name.
+/// `theirs`: see [`with_buttons`].
+async fn while_a_job_works_there(name: &str, theirs: Rect, replies: [Reply; 5]) -> (World, [Arc<FakeElement>; 2]) {
+    let settings = Settings {
+        mode: Mode::Background,
+        ..Settings::default()
+    };
+    let first = [
+        lines(0.6, 0.0, ["delegate \"write to Ana in the chat\"", "DONE Voy."]),
+        lines(0.6, 20.0, ["open \"Chat\"", "press escape", "press escape"]),
+    ];
+    let replies = first.into_iter().chain(replies);
+    let (world, buttons) = with_buttons([name; 2], theirs, settings, replies).await;
+    world.says(NOTE).await;
+    world
+        .comes(|| world.mac.looks_at() == Some(Sight::App(CHAT.to_string())))
+        .await;
+    world.pass(1.0).await;
+    (world, buttons)
+}
+
+/// In the picture of the chat the model takes its button for the one that they mean, and a name is looked up in the app of
+/// the newest picture. Their window covers the chat, or they have it on the other display.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_order_while_a_job_works_there_is_done_in_their_own_window() {
+    let says = || lines(0.6, 0.1, ["DONE Hecho."]);
+    for area in [SCREEN, BESIDE] {
+        for (name, click, looks_again) in [
+            ("Enviar", "click 40 20", true),
+            ("Delete account", "click 40 20", true),
+            ("Enviar", "click @\"Enviar\"", false),
+        ] {
+            let clicks = || lines(0.6, 0.1, [click, "DONE Hecho."]);
+            let second = if looks_again { clicks() } else { says() };
+            let replies = [clicks(), second, says(), says(), says()];
+            let (world, [theirs, its]) = while_a_job_works_there(name, area, replies).await;
+            world.says(&format!("Dale al botón de {name}, por favor.")).await;
+            world.pass(8.0).await;
+            assert!(its.done().is_empty(), "{name}: {click}, {area:?}");
+            assert_eq!(theirs.done(), ["AXPress"], "{name}: {click}, {area:?}");
+        }
+    }
+}
+
+/// None comes of what they see, and the model goes on with the one of the chat. A stop does not wait for it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn without_a_picture_of_theirs_nothing_is_pressed_in_the_chat() {
+    let clicks = || lines(0.6, 0.1, ["click 40 20", "DONE Hecho."]);
+    for is_stopped in [false, true] {
+        let replies = [clicks(), clicks(), clicks(), clicks(), clicks()];
+        let (world, [theirs, its]) = while_a_job_works_there("Enviar", SCREEN, replies).await;
+        let turns = world.model.turns();
+        world.films(Job::spawn(pending()));
+        world.says("Dale al botón de enviar, por favor.").await;
+        world.comes(|| world.model.turns() > turns).await;
+        // Its first line is there by now, and waits.
+        world.pass(0.9).await;
+        if is_stopped {
+            world.mac.touch(Takeover::StopAll);
+            world.pass(0.2).await;
+            assert_eq!(world.orders()[0].1, End::ByEsc);
+        }
+        world.pass(5.0).await;
+        assert!(its.done().is_empty() && theirs.done().is_empty(), "{is_stopped}");
+        let hears_why = (turns..world.model.turns()).any(|turn| world.model.prompt(turn).contains("stale_target"));
+        assert_eq!(hears_why, !is_stopped);
+    }
+}
+
+/// They read on the right display, with the pointer there. The chat lies on the left one, and nothing covers it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_ask_next_is_about_the_display_where_they_are() {
+    let settings = Settings {
+        mode: Mode::Background,
+        ..Settings::default()
+    };
+    let says = || lines(0.6, 0.1, ["DONE Dice hola."]);
+    let replies = [lines(0.6, 0.1, ["open \"Chat\"", "DONE It is there."]), says(), says()];
+    let (world, _) = with_buttons(["New note", "New chat"], BESIDE, settings, replies).await;
+    world.says(NOTE).await;
+    world
+        .comes(|| world.mac.looks_at() == Some(Sight::App(CHAT.to_string())))
+        .await;
+    world.ends(1).await;
+    world.shows(RIGHT).await;
+    world.says("¿Qué pone aquí, en lo que estoy leyendo?").await;
+    world.ends(2).await;
+    let pictures = world.model.pictures.borrow();
+    let last = pictures.last().unwrap().details();
+    assert_eq!(last.as_ref().and_then(|picture| picture.display), Some(RIGHT));
 }
