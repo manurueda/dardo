@@ -94,7 +94,7 @@ pub fn takes_a_server_of_their_own(program: &Path, terminal: impl Fn(&Path, &[&s
         "{shown}"
     );
     // Another server gets a key of its own, and not the one that they saved.
-    let other = StubServer::start([has(), has()]);
+    let other = StubServer::start([sees(), has(), has()]);
     let other_address = other.url("/v1");
     let moves = ["use", "openai-compatible:reads", "--at", &other_address];
     let shown = talk(theirs(terminal(program, &moves)), &[(its_key, OTHER_KEY)]);
