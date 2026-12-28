@@ -53,7 +53,7 @@ pub async fn comes_of(spec: &str, key: (&str, &str), event: Value) -> (Ending, u
     let mut talk = talk.expect(spec);
     talk.ready().await.unwrap();
     let answer: Result<String, _> = talk.ask("go", &[], &timing).try_collect().await;
-    let ending = match answer.map_err(|e| (e.cause, e.told(ENGLISH), e.trouble)) {
+    let ending = match answer.map_err(|e| (e.cause, e.told(ENGLISH), e.trouble().cloned())) {
         Ok(_) if timing.truncated.get() => Ending::TooLong,
         Ok(_) => Ending::Whole,
         Err((Cause::Refused, told, None)) if told == ENGLISH.gave_up.no_answer => Ending::Refused,

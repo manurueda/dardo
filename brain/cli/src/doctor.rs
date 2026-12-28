@@ -171,7 +171,7 @@ fn pinged(config: &Config, facts: &Facts) -> Vec<String> {
 }
 
 fn why_not(why: &ModelError) -> String {
-    let said = match &why.trouble {
+    let said = match why.trouble() {
         Some(trouble) => format!("{trouble} ({why})"),
         None => why.to_string(),
     };
@@ -221,7 +221,7 @@ fn to_do(config: &Config, app: Option<&App>, facts: &Facts) -> Vec<String> {
     // Otherwise it is said already.
     if let (None, Some(Err(why))) = (&facts.planner.problem, &facts.ping) {
         let spec = &config.provider;
-        fixes.push(match &why.trouble {
+        fixes.push(match why.trouble() {
             Some(trouble) => trouble.to_string(),
             None => format!("Check the ping result above for {spec}. Verify the model name and access."),
         });

@@ -231,7 +231,7 @@ mod tests {
                 .start("m", None, "SYS")
                 .unwrap_err();
             assert_eq!(error.to_string(), INSTALL_HINT);
-            assert_eq!(error.trouble, Some(Trouble::NoProgram(program)));
+            assert_eq!(error.trouble(), Some(&Trouble::NoProgram(program)));
         }
     }
 }

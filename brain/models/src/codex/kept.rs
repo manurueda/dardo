@@ -302,10 +302,10 @@ mod tests {
         kept.ready().await.unwrap();
         let e = ask(&mut kept, "go").await.unwrap_err();
         assert_eq!(e.to_string(), "Codex turn failed: You have hit your usage limit.");
-        let Some(Trouble::NoMore {
+        let Some(&Trouble::NoMore {
             of: "ChatGPT",
             wait: wait @ Some(seconds),
-        }) = e.trouble
+        }) = e.trouble()
         else {
             panic!("{e:?}");
         };

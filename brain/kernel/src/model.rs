@@ -250,8 +250,9 @@ pub trait Conversation {
 pub struct ModelError {
     message: String,
     pub cause: Cause,
-    /// What stands in the way, where anybody knows it. The user hears that then.
-    pub trouble: Option<Trouble>,
+    /// In a box: whatever waits for a model keeps room for its error on the stack, once for each
+    /// future around it.
+    trouble: Option<Box<Trouble>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -288,9 +289,14 @@ impl ModelError {
 
     pub fn means(self, trouble: Trouble) -> ModelError {
         ModelError {
-            trouble: Some(trouble),
+            trouble: Some(Box::new(trouble)),
             ..self
         }
+    }
+
+    /// What stands in the way, where anybody knows it. The user hears that then.
+    pub fn trouble(&self) -> Option<&Trouble> {
+        self.trouble.as_deref()
     }
 
     pub fn other(message: impl AsRef<str>) -> ModelError {
@@ -315,7 +321,7 @@ impl ModelError {
     /// failure is not a passing one.
     pub fn blip_delay(&self) -> Option<f64> {
         // It comes with the number of a busy server, too.
-        if matches!(self.trouble, Some(Trouble::NoMoney { .. })) {
+        if matches!(self.trouble(), Some(Trouble::NoMoney { .. })) {
             return None;
         }
         match self.cause {
@@ -331,7 +337,7 @@ impl ModelError {
     /// the words of another program, so in English.
     pub fn told(&self, texts: &Texts) -> String {
         let says = &texts.gave_up;
-        if let Some(trouble) = &self.trouble {
+        if let Some(trouble) = self.trouble() {
             let told = trouble.told(texts);
             return match (self.cause, trouble) {
                 // Their own words may know more of it: until when there is no more, or which plan

@@ -67,7 +67,7 @@ impl Structured {
     }
 
     fn failed(&self, error: &ModelError) -> DecideError {
-        if let Some(blind @ Trouble::Blind { .. }) = &error.trouble {
+        if let Some(blind @ Trouble::Blind { .. }) = error.trouble() {
             return DecideError::Blind(blind.clone());
         }
         match error.cause {

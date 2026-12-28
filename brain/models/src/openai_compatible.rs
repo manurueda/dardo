@@ -484,7 +484,7 @@ mod tests {
         let e = reply_to(&*model, "go", &pictures, &StreamTiming::start())
             .await
             .unwrap_err();
-        assert_eq!(e.trouble, Some(Trouble::NoMore { of: "Groq", wait: None }));
+        assert_eq!(e.trouble(), Some(&Trouble::NoMore { of: "Groq", wait: None }));
         assert_eq!(sent(&server).len(), 1);
     }
 
@@ -537,7 +537,7 @@ mod tests {
             let e = reply_to(&*at(&server), "go", &[], &StreamTiming::start())
                 .await
                 .unwrap_err();
-            assert_eq!((e.blip_delay(), &e.trouble), (delay, &trouble), "{e}");
+            assert_eq!((e.blip_delay(), e.trouble()), (delay, trouble.as_ref()), "{e}");
         }
     }
 
@@ -556,7 +556,7 @@ mod tests {
             model: "qwen".into(),
             choose_in: Where::default(),
         };
-        assert_eq!(e.trouble, Some(no_model));
+        assert_eq!(e.trouble(), Some(&no_model));
         assert_eq!(e.to_string(), "HTTP 404 from 127.0.0.1: model gone");
     }
 
@@ -582,7 +582,7 @@ mod tests {
             let model = made("openai-compatible:m", server.url("/api"), &[]);
             let e = reply_to(&*model, "go", &[], &StreamTiming::start()).await.unwrap_err();
             let says = says.replace("URL", &server.url("/api"));
-            assert_eq!(e.trouble.unwrap().to_string(), format!("OpenAI-compatible {says}"));
+            assert_eq!(e.trouble().unwrap().to_string(), format!("OpenAI-compatible {says}"));
         }
     }
 
@@ -744,8 +744,8 @@ mod tests {
             .await
             .unwrap_err();
         assert_eq!(
-            (e.cause, e.trouble),
-            (Cause::Network, Some(Trouble::BrokeOff { of: "LM Studio" }))
+            (e.cause, e.trouble()),
+            (Cause::Network, Some(&Trouble::BrokeOff { of: "LM Studio" }))
         );
         let again = made_anew("lmstudio:qwen", server.url("/v1"), &[]);
         assert_eq!(text_of(&*again, &[]).await, "\nclick 3 4");

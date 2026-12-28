@@ -256,7 +256,7 @@ mod tests {
             let (model, address) = (made("ollama:m", server.url(path), &[]), server.url(path));
             let e = reply_to(&*model, "go", &[], &StreamTiming::start()).await.unwrap_err();
             let says = format!("Ollama answers at {address}, but not as a model does. {step}");
-            assert_eq!(e.trouble.unwrap().to_string(), says);
+            assert_eq!(e.trouble().unwrap().to_string(), says);
             let asked = server.requests()[0].path.clone();
             assert_eq!(asked, format!("{}/api/chat", path.trim_end_matches("/v1")));
         }
@@ -307,7 +307,10 @@ mod tests {
         let e = reply_to(&*at(&server), "go", &[], &StreamTiming::start())
             .await
             .unwrap_err();
-        assert!(matches!(e.trouble, Some(Trouble::NoModel { of: "Ollama", .. })), "{e}");
+        assert!(
+            matches!(e.trouble(), Some(Trouble::NoModel { of: "Ollama", .. })),
+            "{e}"
+        );
     }
 
     #[test]

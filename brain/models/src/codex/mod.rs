@@ -490,7 +490,7 @@ mod tests {
             // Whoever reads another language gets these words in a sentence of theirs.
             let is_unsure = said.starts_with("could not confirm");
             let odd = Trouble::Odd { of: "ChatGPT", said };
-            assert_eq!(error.trouble, is_unsure.then_some(odd));
+            assert_eq!(error.trouble(), is_unsure.then_some(&odd));
             assert!(!asked(&stub).contains(&"thread/start".into()));
         }
     }
@@ -513,7 +513,7 @@ mod tests {
             of: "ChatGPT",
             minutes: 1,
         };
-        assert_eq!(error.trouble, Some(slow));
+        assert_eq!(error.trouble(), Some(&slow));
     }
 
     #[tokio::test(flavor = "local")]
@@ -687,13 +687,13 @@ mod tests {
         ] {
             let stub = Stub::codex(turn);
             let reply = reply_to(&model(&stub, ""), "go", &[], &StreamTiming::start()).await;
-            assert_eq!(reply.unwrap_err().trouble.as_ref(), Some(trouble), "{turn}");
+            assert_eq!(reply.unwrap_err().trouble(), Some(trouble), "{turn}");
         }
         // The system stops it before it has said hello.
         let stub = Stub::codex(DONE);
         stub.set(r#"case "$*" in app-server*) exit 1 ;; esac"#);
         let error = model(&stub, "").warm().await.unwrap_err();
-        assert_eq!(error.trouble, Some(ended));
+        assert_eq!(error.trouble(), Some(&ended));
     }
 
     #[tokio::test(flavor = "local")]
@@ -756,7 +756,7 @@ mod tests {
                     of: "ChatGPT",
                     minutes: 2,
                 };
-                assert_eq!(error.trouble, Some(slow));
+                assert_eq!(error.trouble(), Some(&slow));
                 tokio::time::resume();
             }
             drop(reply);
@@ -783,7 +783,7 @@ mod tests {
         ] {
             let error = reply_to(&codex, "go", &[], &StreamTiming::start()).await.unwrap_err();
             assert!(error.to_string().ends_with(says), "{error}");
-            assert_eq!(error.trouble, Some(trouble));
+            assert_eq!(error.trouble(), Some(&trouble));
         }
     }
 }

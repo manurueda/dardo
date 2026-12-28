@@ -251,7 +251,7 @@ mod tests {
             ("no room", false, odd),
         ] {
             let e = stopped(" mid-turn", said, has_begun);
-            assert_eq!(e.trouble, Some(trouble), "{said}, {has_begun}");
+            assert_eq!(e.trouble(), Some(&trouble), "{said}, {has_begun}");
         }
     }
 
@@ -297,11 +297,15 @@ mod tests {
         ] {
             let error = json!({"message": said, "codexErrorInfo": kind});
             let asked = Asked::Model("gpt-x", Where::Here);
-            assert_eq!(problem("Codex error", &error, asked).trouble, expected, "{error}");
+            assert_eq!(
+                problem("Codex error", &error, asked).trouble(),
+                expected.as_ref(),
+                "{error}"
+            );
         }
         // The one in their own settings of Codex has no name here.
         let error = json!({"message": not_supported});
-        assert_eq!(problem("Codex error", &error, Asked::Nothing).trouble, None);
+        assert_eq!(problem("Codex error", &error, Asked::Nothing).trouble(), None);
     }
 
     #[test]

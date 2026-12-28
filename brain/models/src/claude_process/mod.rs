@@ -616,7 +616,7 @@ mod tests {
             (&format!("start; {says}"), &no_room),
             (&format!("start; say x; {says}"), &no_room),
         ] {
-            assert_eq!(failure(turn).await.trouble.as_ref(), Some(trouble), "{turn}");
+            assert_eq!(failure(turn).await.trouble(), Some(trouble), "{turn}");
         }
     }
 
@@ -632,7 +632,7 @@ mod tests {
         };
         let error = ask(&mut process, "x").await.unwrap_err();
         assert_eq!(error.to_string(), "Claude Code ended without an answer");
-        assert_eq!(error.trouble, Some(ended));
+        assert_eq!(error.trouble(), Some(&ended));
     }
 
     /// The model does not go on with its reply.

@@ -68,7 +68,7 @@ async fn answers(of: &'static str, model: &dyn Model) -> Result<(), Trouble> {
         Ok(Ok(_)) => Ok(()),
         Ok(Err(why)) => {
             let said = why.to_string();
-            Err(why.trouble.unwrap_or(Trouble::Odd { of, said }))
+            Err(why.trouble().cloned().unwrap_or(Trouble::Odd { of, said }))
         }
         Err(_) => Err(Trouble::Slow {
             of,

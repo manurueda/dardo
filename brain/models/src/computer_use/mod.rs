@@ -172,8 +172,8 @@ mod tests {
         };
         let reply: Vec<_> = model.stream(turn).collect().await;
         assert_eq!(reply[0], Ok("click 640 400\n".into()));
-        let trouble = reply[1].as_ref().unwrap_err().trouble.clone();
+        let trouble = reply[1].as_ref().unwrap_err().trouble();
         let of = "Gemini for computers";
-        assert_eq!((reply.len(), trouble), (2, Some(Trouble::BrokeOff { of })));
+        assert_eq!((reply.len(), trouble), (2, Some(&Trouble::BrokeOff { of })));
     }
 }

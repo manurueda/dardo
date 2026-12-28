@@ -73,7 +73,7 @@ impl LimitsNow {
         match came {
             Ok(_) => self.ends(None),
             Err(e) => {
-                if let Some(Trouble::NoMore { of, wait }) = e.trouble {
+                if let Some(&Trouble::NoMore { of, wait }) = e.trouble() {
                     self.ends(Some(UsedUp::Other { of, wait }));
                 }
             }

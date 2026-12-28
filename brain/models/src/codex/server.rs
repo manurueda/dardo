@@ -232,7 +232,7 @@ impl Server {
 
     /// With how long the user has to wait, where their plan is used up.
     pub async fn with_the_wait(&self, e: ModelError) -> ModelError {
-        let Some(Trouble::NoMore { of, .. }) = e.trouble else {
+        let Some(&Trouble::NoMore { of, .. }) = e.trouble() else {
             return e;
         };
         let read = self

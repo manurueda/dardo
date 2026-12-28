@@ -133,7 +133,7 @@ impl ScriptedModel {
         let reply = self.replies.borrow_mut().pop_front().unwrap_or_default();
         if let Some(plan) = &*self.plan.borrow() {
             match &reply.error {
-                Some(e) if e.trouble.is_some() => plan.another(&Err::<(), _>(e.clone())),
+                Some(e) if e.trouble().is_some() => plan.another(&Err::<(), _>(e.clone())),
                 error => plan.answers(error.is_none()),
             }
         }

@@ -210,7 +210,7 @@ impl Endpoint {
 
     fn explain(&self, e: ModelError) -> ModelError {
         // That a reply made no sense to the server is nobody's setting.
-        if e.trouble.is_some() || e.unreadable_reply() {
+        if e.trouble().is_some() || e.unreadable_reply() {
             return e;
         }
         let (code, wait) = match e.cause {
@@ -346,8 +346,8 @@ mod tests {
                 let model = made(spec, server.url("/v1"), &[(key, "k")]);
                 let e = reply_to(&*model, "go", &[], &StreamTiming::start()).await.unwrap_err();
                 assert_eq!(
-                    (e.cause, &e.trouble),
-                    (Cause::Network, &Some(Trouble::BrokeOff { of })),
+                    (e.cause, e.trouble()),
+                    (Cause::Network, Some(&Trouble::BrokeOff { of })),
                     "{e}"
                 );
             }
@@ -411,7 +411,7 @@ mod tests {
             };
             let (reply, ()) = join(reply_to(&*model, "go", &[], &timing), time_passes).await;
             let e = reply.unwrap_err();
-            assert_eq!((e.cause, e.trouble), (cause, Some(trouble)));
+            assert_eq!((e.cause, e.trouble()), (cause, Some(&trouble)));
         }
     }
 
@@ -430,7 +430,7 @@ mod tests {
         };
         let trouble = |address, e: HttpError| {
             let groq = groq(address);
-            groq.explain(groq.failed(e, false)).trouble
+            groq.explain(groq.failed(e, false)).trouble().cloned()
         };
         let status = Problem::Status {
             code: 404,
@@ -498,7 +498,7 @@ mod tests {
         let groq = groq();
         for (retry_after, wait) in [(Some(61.2), Some(62)), (Some(0.0), Some(0)), (None, None)] {
             let e = groq.explain(ModelError::status(429, retry_after, "HTTP 429 from there: slow down"));
-            assert_eq!(e.trouble, Some(Trouble::NoMore { of: "Groq", wait }));
+            assert_eq!(e.trouble(), Some(&Trouble::NoMore { of: "Groq", wait }));
         }
     }
 

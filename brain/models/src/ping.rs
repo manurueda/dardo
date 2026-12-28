@@ -153,8 +153,8 @@ mod tests {
         for (spec, asks, is_long) in [("lmstudio:m", LOOKS, true), ("groq:m", ASKS, false)] {
             let server = refuses();
             let model = made(spec, server.url("/v1"), &[("GROQ_API_KEY", "k")]);
-            let trouble = ping(&*model, Where::default()).await.unwrap_err().trouble;
-            assert!(matches!(trouble, Some(Trouble::NoRoom { .. })), "{trouble:?}");
+            let e = ping(&*model, Where::default()).await.unwrap_err();
+            assert!(matches!(e.trouble(), Some(Trouble::NoRoom { .. })), "{e:?}");
             let sent = server.requests()[0].json();
             let messages = sent["messages"].as_array().unwrap();
             assert_eq!(messages.last().unwrap()["content"][1]["text"], asks);
@@ -173,7 +173,10 @@ mod tests {
             model: "reads-only".into(),
             choose_in: Where::default(),
         };
-        assert_eq!(ping(&*model, Where::default()).await.unwrap_err().trouble, Some(blind));
+        assert_eq!(
+            ping(&*model, Where::default()).await.unwrap_err().trouble(),
+            Some(&blind)
+        );
         let sent = server.requests()[0].json();
         let picture = &sent["messages"][1]["content"][0]["image_url"]["url"];
         assert!(
@@ -198,7 +201,7 @@ mod tests {
             let reply = json!({"choices": [{"delta": {"content": said}, "finish_reason": end}]});
             let server = StubServer::start([events(&[reply])]);
             let model = made(spec, server.url("/v1"), &[("GROQ_API_KEY", "k")]);
-            let trouble = ping(&*model, Where::Here).await.err().map(|why| why.trouble);
+            let trouble = ping(&*model, Where::Here).await.err().map(|why| why.trouble().cloned());
             let blind = Trouble::Blind {
                 id: "vllm",
                 model: "m".into(),
@@ -230,7 +233,7 @@ mod tests {
             let trouble = came
                 .as_ref()
                 .err()
-                .and_then(|why| why.trouble.as_ref())
+                .and_then(|why| why.trouble())
                 .map(ToString::to_string);
             assert_eq!((trouble.as_deref(), came.is_ok()), (says, says.is_none()), "{spec}");
         }

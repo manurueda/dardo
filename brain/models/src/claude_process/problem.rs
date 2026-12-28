@@ -205,7 +205,7 @@ mod tests {
     /// does, and what stands in the way of the user then.
     fn shown(said: &str) -> ([String; 2], [Option<Trouble>; 2]) {
         let both = [turn_error(said, &asked()), exit_error(said, &asked(), false)];
-        (both.clone().map(|e| e.to_string()), both.map(|e| e.trouble))
+        (both.clone().map(|e| e.to_string()), both.map(|e| e.trouble().cloned()))
     }
 
     /// The same words in both, and this is what they mean.
@@ -360,7 +360,7 @@ mod tests {
         for (has_begun, trouble) in [(true, broke_off()), (false, ended)] {
             let e = exit_error("", &asked(), has_begun);
             assert_eq!(e.to_string(), "Claude Code ended without an answer");
-            assert_eq!(e.trouble, Some(trouble));
+            assert_eq!(e.trouble(), Some(&trouble));
         }
     }
 

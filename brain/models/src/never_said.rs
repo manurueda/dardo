@@ -80,7 +80,7 @@ async fn a_key_is_in_nothing_that_comes_of_a_request() {
             let is_scrubbed = e.to_string().contains("no such key: [redacted]");
             assert!(is_scrubbed || provider.speaks == Speaks::Messages, "{who}: {e}");
             said.extend([e.to_string(), format!("{e:?}"), e.told(spanish)]);
-            said.extend(e.trouble.iter().flat_map(all_of));
+            said.extend(e.trouble().into_iter().flat_map(all_of));
         }
 
         let found = look(provider, &config, &http).await;
