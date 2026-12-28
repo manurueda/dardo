@@ -1,6 +1,7 @@
 //! The brain for what the user chose. When they choose something else, it is
 //! another one.
 
+use std::collections::BTreeSet;
 use std::future::pending;
 use std::rc::Rc;
 
@@ -110,10 +111,16 @@ impl Mind {
         self.choose_the_rest(settings);
     }
 
-    /// `known`: all that stands in their file, the cards too.
-    pub fn choose_with_cards(&mut self, settings: &Settings, known: Book) {
+    /// `known`: all that stands in their file, the cards too. `asleep`: those of them that nobody needed for long.
+    pub fn choose_with_cards(&mut self, settings: &Settings, known: Book, asleep: BTreeSet<String>) {
         self.remembered.set_book(Some(known));
+        self.remembered.sleep(asleep);
         self.choose_the_rest(settings);
+    }
+
+    /// The cards that they needed since this was asked last, by their names.
+    pub fn needed(&self) -> BTreeSet<String> {
+        self.remembered.needed()
     }
 
     fn choose_the_rest(&mut self, settings: &Settings) {

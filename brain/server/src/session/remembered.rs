@@ -13,7 +13,7 @@ use dardo_kernel::Config;
 use dardo_kernel::config::{Book, Remembered};
 use dardo_kernel::job::unless;
 use dardo_kernel::redact::{holds_a_secret, is_never_kept};
-use dardo_knows::{Gone, listed};
+use dardo_knows::{Gone, fits, listed};
 use dardo_lines::called::plain;
 use dardo_text::pattern::Pattern;
 use dardo_text::text::{len, squash};
@@ -257,8 +257,15 @@ pub async fn forget_all(place: &Workplace, turn: &Turn) -> Result<String, String
 
 /// For a model that works for them. Another program that `asked` would hear from it how
 /// the user lives, so that one is told nothing.
-pub fn told(own: &Remembered, asked: &AskedFor) -> Option<String> {
-    own.told().filter(|_| asked.program().is_none())
+pub fn told(config: &Config, asked: &AskedFor, said: Option<&Theirs>) -> Option<String> {
+    if asked.program().is_some() {
+        return None;
+    }
+    if let Some(said) = said.filter(|_| config.cards) {
+        let named = |book: &Book| fits(book, &said.now).into_iter().map(|card| card.name.clone());
+        config.remembered.need(|book| named(book).collect());
+    }
+    config.remembered.told()
 }
 
 /// The app that they mean by a name: "the terminal", when they said that theirs is

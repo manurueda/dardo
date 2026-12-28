@@ -526,6 +526,31 @@ async fn another_program_hears_of_no_card() {
     assert!((0..2).all(|turn| !model.prompt(turn).contains("the books")));
 }
 
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn who_sleeps_is_not_told_but_found() {
+    let world = world_with_cards("## Marta\nalso: my partner\nKeeps the books\n## Nora\nMy sister");
+    let own = &world.place.config.remembered;
+    own.sleep(["Marta".to_owned(), "Nora".to_owned()].into());
+    let model = plays(&world, &["DONE", "DONE", "DONE"]);
+    asks(&world, typed("write that I am late")).await;
+    // Whoever is not them wakes nobody.
+    let wanted = Wanted {
+        asked: Some(AskedFor::by_a_program("Claude Code")),
+        ..typed("write to Marta")
+    };
+    asks(&world, wanted).await;
+    assert!((0..2).all(|turn| !model.prompt(turn).contains(HOLDS)));
+    assert!(own.needed().is_empty());
+    asks(&world, typed("write to my partner that I am late")).await;
+    let told = model.prompt(2);
+    assert!(
+        told.contains("\n- Marta (also: my partner): Keeps the books\n"),
+        "{told}"
+    );
+    assert!(!told.contains("My sister"), "{told}");
+    assert_eq!(own.needed(), ["Marta".to_owned()].into());
+}
+
 /// The model writes the day, and hears which one it is.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_holds_for_some_time_only_has_an_end() {

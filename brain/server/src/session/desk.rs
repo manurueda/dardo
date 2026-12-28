@@ -475,7 +475,8 @@ impl Desk for LiveDesk {
     }
 
     fn remembered(&self) -> Option<String> {
-        remembered::told(&self.place.config.remembered, &self.asked.cause().asked)
+        let said = self.asked.in_their_words();
+        remembered::told(&self.place.config, &self.asked.cause().asked, said.as_ref())
     }
 
     fn agrees(&self, messages: Plan, before: Before) -> LocalBoxFuture<'_, Result<(), String>> {

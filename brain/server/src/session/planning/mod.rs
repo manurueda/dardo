@@ -520,13 +520,17 @@ impl Planning {
         // The number of an identity document is kept on no card, nor beside them.
         let is_secret = |words: &str| place.config.cards && is_never_kept(words);
         let may_keep = place.terms.mode() != Mode::DryRun;
-        if let Some(words) = in_their_words.filter(|words| may_keep && !is_secret(&words.now)) {
+        if let Some(words) = in_their_words
+            .as_ref()
+            .filter(|words| may_keep && !is_secret(&words.now))
+        {
             remembered::overhears(own, &words.now);
         }
         let mut briefing = self.briefing(task, at_work.turn.trace());
+        let asked = at_work.asked.cause().asked;
         briefing
             .hints
-            .extend(remembered::told(own, &at_work.asked.cause().asked));
+            .extend(remembered::told(&place.config, &asked, in_their_words.as_ref()));
         let planner = Planner::new(run.runner.clone(), minds, briefing);
         let says_so = async {
             online.goes().await;

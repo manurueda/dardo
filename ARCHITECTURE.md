@@ -343,6 +343,9 @@ want something (`look_in_their_file`):
 - `until: 2027-01-02` is the last day on which a card holds (`ends.rs`). From the next one on
   no model is told of it. In the file it stays for 30 days more, and nothing else ever goes
   from there by itself.
+- A card that nobody needed for 90 days sleeps (`needed.rs`): no model is told of it until
+  they name it (`fits.rs`, which goes by how a name sounds: "linse" is Lince). When each was
+  needed last is in `knows.json` beside the file, a day behind each name and nothing else.
 - What cannot be read is never written over.
 - No model is told of a secret that they wrote there themselves, nor of the cards that
   come after 4,000 letters of them. Both stay in the file.

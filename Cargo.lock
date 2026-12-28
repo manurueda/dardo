@@ -735,6 +735,7 @@ dependencies = [
  "dardo-language",
  "dardo-lines",
  "dardo-text",
+ "serde_json",
  "tempfile",
 ]
 

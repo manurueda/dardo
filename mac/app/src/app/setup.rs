@@ -209,7 +209,7 @@ impl App {
         self.delete_recordings();
         self.knows = None;
         let notices = &self.shown().notices;
-        let knows = private::delete(&knows_file(&self.ports.places));
+        let knows = Knows::delete(&knows_file(&self.ports.places));
         let knows = knows.map_err(|why| notices.memory_not_saved.full(&reason(&why)));
         let notes = self.notes().map_or(Ok(()), |notes| notes.clear());
         let notes = notes.map_err(|why| notices.notes_not_deleted(&why.to_string()));

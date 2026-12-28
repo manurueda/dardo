@@ -1,7 +1,8 @@
 //! The file where it lies on this computer. They can write in it at any moment, so what stands there is what counts, and
 //! nothing is ever written over what could not be read.
 
-use std::path::PathBuf;
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 use std::{fs, io, mem};
 
@@ -11,6 +12,7 @@ use dardo_language::{Date, Texts};
 
 use crate::ends::tidy;
 use crate::join::joined;
+use crate::needed::Needed;
 use crate::page::Page;
 
 /// In bytes. What is longer is another file.
@@ -20,6 +22,10 @@ pub struct Knows {
     path: PathBuf,
     page: Page,
     seen: Seen,
+    /// `None`: nobody has looked yet.
+    needed: Option<Needed>,
+    /// Cards that are new or another since they were counted last.
+    changed: BTreeSet<String>,
 }
 
 /// What came of the last look at it.
@@ -42,6 +48,8 @@ impl Knows {
             path,
             page: Page::default(),
             seen: Seen::NotYet,
+            needed: None,
+            changed: BTreeSet::new(),
         }
     }
 
@@ -59,7 +67,11 @@ impl Knows {
         }
         match is.and_then(|is| Ok((is, read(&self.path, is)?))) {
             Ok((is, text)) => {
-                self.page = Page::read(&text);
+                let before = mem::replace(&mut self.page, Page::read(&text));
+                // At first all of them would be new.
+                if self.seen != Seen::NotYet {
+                    self.changes(&before.book);
+                }
                 self.seen = Seen::Read(is);
                 Ok(())
             }
@@ -76,14 +88,40 @@ impl Knows {
     pub fn learn(&mut self, before: &Book, after: &Book, today: Date, texts: &Texts) -> io::Result<()> {
         // Why it cannot be read is why it cannot be written.
         let _ = self.look();
+        let was = self.page.book.clone();
         self.page.book = joined(mem::take(&mut self.page.book), before, after, today);
         tidy(&mut self.page.book, today);
+        self.changes(&was);
         if let Seen::Unread(why) = &self.seen {
             return Err(io::Error::other(why.clone()));
         }
         private::replace(&self.path, self.page.write(texts).as_bytes())?;
         self.seen = Seen::Read(stamp(&self.path)?);
         Ok(())
+    }
+
+    /// Their words needed the cards with these names, and today is as good as now. The answer: those that nobody needed for
+    /// long.
+    pub fn asleep(&mut self, mut now: BTreeSet<String>, today: Date) -> BTreeSet<String> {
+        let path = self.path.with_extension("json");
+        let read = || Needed::read(&fs::read_to_string(&path).unwrap_or_default());
+        let needed = self.needed.get_or_insert_with(read);
+        now.append(&mut self.changed);
+        if needed.count(&self.page.book, &now, today) {
+            // Without it a card sleeps later, and nobody has to hear of that.
+            let _ = private::replace(&path, needed.write().as_bytes());
+        }
+        needed.asleep(today)
+    }
+
+    /// All of it goes from this computer.
+    pub fn delete(path: &Path) -> io::Result<()> {
+        private::delete(path).and(private::delete(&path.with_extension("json")))
+    }
+
+    fn changes(&mut self, before: &Book) {
+        let cards = self.page.book.cards.iter().filter(|card| !before.cards.contains(card));
+        self.changed.extend(cards.map(|card| card.name.clone()));
     }
 
     /// These sentences stood somewhere else until now. Those that are there already do not come twice.
@@ -104,7 +142,7 @@ fn only(sentences: Vec<String>) -> Book {
     }
 }
 
-fn stamp(path: &std::path::Path) -> io::Result<Option<Stamp>> {
+fn stamp(path: &Path) -> io::Result<Option<Stamp>> {
     match fs::metadata(path) {
         Ok(info) => Ok(Some((info.modified()?, info.len()))),
         Err(why) if why.kind() == io::ErrorKind::NotFound => Ok(None),
@@ -112,7 +150,7 @@ fn stamp(path: &std::path::Path) -> io::Result<Option<Stamp>> {
     }
 }
 
-fn read(path: &std::path::Path, is: Option<Stamp>) -> io::Result<String> {
+fn read(path: &Path, is: Option<Stamp>) -> io::Result<String> {
     match is {
         None => Ok(String::new()),
         Some((_, length)) if length > LONGEST => Err(io::ErrorKind::FileTooLarge.into()),
@@ -223,6 +261,44 @@ mod tests {
             knows.take_in(vec![run.into()], today, ENGLISH).unwrap();
             assert_eq!(folder.text(), format!("# Mine\n\n{left}\n## Marta\nMy partner\n"));
         }
+    }
+
+    #[test]
+    fn a_card_sleeps_until_somebody_needs_it_or_changes_it() {
+        let folder = Folder::new("- I walk\n## Marta\nMy partner\n## Nora\nMy sister\n## Theo\nHer son");
+        let days = folder.path().with_extension("json");
+        let none = BTreeSet::new;
+        let names = |names: &[&str]| -> BTreeSet<String> { names.iter().map(|name| (*name).into()).collect() };
+        assert_eq!(folder.knows().asleep(none(), today()), none());
+        let spring = "2027-04-01".parse().unwrap();
+        // The app has started again.
+        let mut knows = folder.knows();
+        assert_eq!(knows.asleep(names(&["Marta"]), spring), names(&["Nora", "Theo"]));
+        folder.write("- I walk\n## Marta\nMy partner\n## Nora\nMy sister, in May\n## Theo\nHer son");
+        knows.look().unwrap();
+        assert_eq!(
+            knows.asleep(none(), spring),
+            names(&["Theo"]),
+            "they wrote there by hand"
+        );
+        let written = fs::read_to_string(&days).unwrap();
+        assert_eq!(
+            written,
+            "{\n  \"Marta\": \"2027-04-01\",\n  \"Nora\": \"2027-04-01\",\n  \"Theo\": \"2026-12-28\"\n}\n"
+        );
+        // Not once more on the same day.
+        fs::remove_file(&days).unwrap();
+        assert_eq!(knows.asleep(names(&["Marta"]), spring), names(&["Theo"]));
+        assert!(!days.exists());
+        // A brain has something new of him, and Nora has gone.
+        let before = knows.book().clone();
+        let after = book("- I walk\n## Marta\nMy partner\n## Theo\nHer son, at school");
+        knows.learn(&before, &after, spring, ENGLISH).unwrap();
+        assert_eq!(knows.asleep(none(), spring), none());
+        assert!(!fs::read_to_string(&days).unwrap().contains("Nora"));
+        Knows::delete(&folder.path()).unwrap();
+        assert!(!days.exists() && !folder.path().exists());
+        assert!(Knows::delete(&folder.path()).is_ok(), "there is nothing to delete");
     }
 
     #[test]

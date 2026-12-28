@@ -456,10 +456,12 @@ impl App {
         }
         *self.mind.tongue.lock() = self.tongue;
         *self.mind.shown.lock() = self.view.shown_in;
-        match &self.knows {
-            Some(knows) if self.view.settings.memory => self
-                .mind
-                .choose_with_cards(&self.view.settings, held(knows.book(), today())),
+        match &mut self.knows {
+            Some(knows) if self.view.settings.memory => {
+                let asleep = knows.asleep(self.mind.needed(), today());
+                let known = held(knows.book(), today());
+                self.mind.choose_with_cards(&self.view.settings, known, asleep);
+            }
             _ => {
                 let remembered = self.view.settings.memory.then(|| self.memory.kept());
                 self.mind.choose(&self.view.settings, remembered);

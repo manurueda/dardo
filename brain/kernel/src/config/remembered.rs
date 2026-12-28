@@ -1,6 +1,7 @@
 //! What the user told it to remember for good: how they like things, "recuerda que mi terminal es Ghostty", and what they
 //! call by a name, "Marta es mi socia".
 
+use std::collections::BTreeSet;
 use std::fmt;
 
 use dardo_language::Date;
@@ -80,12 +81,17 @@ pub struct Book {
 }
 
 impl Book {
-    /// `None`: there is nothing. A secret is never told, and only by hand can one have come in.
-    fn told(&self, by_hand: bool) -> Option<String> {
+    /// `None`: there is nothing. A secret is never told, and only by hand can one have come in. `without`: nor of these
+    /// cards.
+    fn told(&self, by_hand: bool, without: &BTreeSet<String>) -> Option<String> {
         let sentences = self.sentences.iter().filter(|one| !(by_hand && is_never_kept(one)));
         let sentences: String = sentences.map(|one| format!("\n- {one}")).collect();
         let mut room = MOST_OF_CARDS;
-        let cards = self.cards.iter().filter(|card| !card.holds_a_secret()).map(Card::told);
+        let cards = self
+            .cards
+            .iter()
+            .filter(|card| !without.contains(&card.name) && !card.holds_a_secret())
+            .map(Card::told);
         let cards = cards.map_while(|card| {
             room = room.checked_sub(len(&card))?;
             Some(format!("\n- {card}"))
@@ -119,13 +125,20 @@ struct Known {
     book: Option<Book>,
     /// It comes from a file in which somebody can write.
     by_hand: bool,
-    /// What a model is told of it. It is asked for at every step, and changes only with the book.
+    /// Names of cards that nobody needed for long. No model is told of one by itself.
+    asleep: BTreeSet<String>,
+    /// And of those that they needed since somebody asked last.
+    needed: BTreeSet<String>,
+    /// What a model is told of it. It is asked for at every step, and changes only with the book and who sleeps.
     told: Option<String>,
 }
 
 impl Known {
     fn tell(&mut self) {
-        self.told = self.book.as_ref().and_then(|book| book.told(self.by_hand));
+        self.told = self
+            .book
+            .as_ref()
+            .and_then(|book| book.told(self.by_hand, &self.asleep));
     }
 }
 
@@ -172,6 +185,40 @@ impl Remembered {
         let answer = change(known.book.as_mut()?);
         known.tell();
         Some(answer)
+    }
+
+    /// Nobody needed the cards with these names for long.
+    pub fn sleep(&self, asleep: BTreeSet<String>) {
+        let mut known = self.0.lock();
+        if known.asleep != asleep {
+            known.asleep = asleep;
+            known.tell();
+        }
+    }
+
+    /// They need these cards now, by their names, and whoever slept is awake.
+    pub fn need(&self, which: impl FnOnce(&Book) -> Vec<String>) {
+        let mut known = self.0.lock();
+        let names = known.book.as_ref().map(which).unwrap_or_default();
+        let mut wakes = false;
+        for name in names {
+            wakes |= known.asleep.remove(&name);
+            known.needed.insert(name);
+        }
+        if wakes {
+            known.tell();
+        }
+    }
+
+    /// Those that they needed since this was asked last.
+    pub fn needed(&self) -> BTreeSet<String> {
+        std::mem::take(&mut self.0.lock().needed)
+    }
+
+    /// For a model that is told once, and hears the names before anybody else does.
+    pub fn told_of_all(&self) -> Option<String> {
+        let known = self.0.lock();
+        known.book.as_ref()?.told(known.by_hand, &BTreeSet::new())
     }
 
     /// For a model that does things for them. `None`: there is nothing.
@@ -294,6 +341,26 @@ mod tests {
         ] {
             assert_eq!(card.told(), told);
         }
+    }
+
+    #[test]
+    fn who_sleeps_is_told_once_they_need_it() {
+        let own = Remembered::default();
+        own.need(|_| panic!("there is no memory"));
+        own.set_book(Some(Book {
+            sentences: vec![],
+            cards: vec![named("Nora", "my sister"), named("Theo", "her son")],
+        }));
+        let told = |names: &str| Some(format!("{HOLDS}\n{NAMED}{names}"));
+        own.sleep(["Theo".to_owned()].into());
+        assert_eq!(own.told(), told("\n- Nora: my sister"));
+        assert_eq!(own.told_of_all(), told("\n- Nora: my sister\n- Theo: her son"));
+        own.need(|book| book.cards.iter().map(|card| card.name.clone()).collect());
+        assert_eq!(own.told(), told("\n- Nora: my sister\n- Theo: her son"));
+        assert_eq!(own.needed(), ["Nora".to_owned(), "Theo".to_owned()].into());
+        assert_eq!(own.needed(), BTreeSet::new());
+        own.sleep(["Nora".to_owned(), "Theo".to_owned()].into());
+        assert_eq!(own.told(), None);
     }
 
     /// The whole of a card, or nothing of it.

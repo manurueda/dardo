@@ -4,14 +4,17 @@
 
 mod ends;
 mod file;
+mod fits;
 mod join;
 mod name;
+mod needed;
 mod page;
 mod put;
 mod take;
 
 pub use ends::held;
 pub use file::Knows;
+pub use fits::fits;
 pub use page::Page;
 pub use put::{Change, New};
 pub use take::{Gone, listed, remove, the_one};

@@ -1124,6 +1124,30 @@ async fn what_has_ended_is_no_longer_told() {
     );
 }
 
+/// What it is for is in no file but theirs: beside it there is only a day for each name.
+#[tokio::test(flavor = "local")]
+async fn a_card_that_nobody_needed_for_long_is_told_once_they_name_it() {
+    let mut world = World::with_cards();
+    let file = knows_file(&world.places());
+    let days = file.with_extension("json");
+    fs::create_dir_all(world.places().folder).unwrap();
+    fs::write(&file, "## Marta\nMy partner\n## Nora\nMy sister").unwrap();
+    fs::write(&days, r#"{"Marta": "2020-01-01", "Nora": "2020-01-01"}"#).unwrap();
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    settle().await;
+    let own = world.brains.started().last().unwrap().remembered.clone();
+    assert_eq!((own.told(), world.knows().len()), (None, 2));
+    own.need(|_| vec!["Marta".into()]);
+    world.say("say", json!({"text": "Done."})).await;
+    assert!(own.told().is_some_and(|told| told.ends_with("\n- Marta: My partner")));
+    let kept: HashMap<String, String> = serde_json::from_str(&fs::read_to_string(&days).unwrap()).unwrap();
+    let kept = ["Marta", "Nora"].map(|name| kept[name].as_str());
+    assert!(kept[0] > "2020-01-01" && kept[1] == "2020-01-01", "{kept:?}");
+    world.wish(Wish::Forget).await;
+    assert!(!file.exists() && !days.exists());
+}
+
 #[tokio::test(flavor = "local")]
 async fn delete_all_takes_the_file_too() {
     let mut world = World::with_cards();

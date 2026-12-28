@@ -98,7 +98,7 @@ pub fn plain(name: &str) -> String {
 
 /// Without case, accents and signs. A number is a word of its own, so that
 /// "goal 216" is "goal216".
-fn words(name: &str) -> Vec<String> {
+pub fn words(name: &str) -> Vec<String> {
     let letters: Vec<char> = lower_without_marks(name).chars().collect();
     let kind = |c: &char| (c.is_alphabetic(), c.is_numeric());
     let words = letters.chunk_by(|a, b| kind(a) == kind(b));
