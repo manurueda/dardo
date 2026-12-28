@@ -1,11 +1,13 @@
 //! What the tests of this crate and of the two programs share.
 
-use std::collections::VecDeque;
+use std::collections::{BTreeSet, VecDeque};
 use std::env::consts::EXE_SUFFIX;
-use std::fs;
+use std::fs::{self, File};
 use std::io;
 use std::mem;
 use std::path::{Path, PathBuf};
+use std::thread::sleep;
+use std::time::{Duration, Instant};
 
 use dardo::Settings;
 use dardo_kernel::Config;
@@ -252,6 +254,29 @@ impl Home {
         self.start(system, Mode::Drive, &["--text", words], user)
     }
 
+    /// The folder of the user.
+    pub fn path(&self) -> &Path {
+        self.folder.path()
+    }
+
+    fn begins_to_renew(&self) {
+        let renewing = self.claude.with_extension("renewing");
+        wait_for("Claude Code to renew the login", || renewing.exists());
+    }
+
+    /// Lets it come to the end of that, and waits until none of them runs any more. True: whoever began has the new login.
+    fn has_renewed(&self) -> bool {
+        let beside = |name| self.claude.with_extension(name);
+        fs::write(beside("answered"), "").expect("a file beside it");
+        let runs = File::open(beside("runs")).expect("it was started");
+        wait_for("the end of Claude Code", || runs.try_lock().is_ok());
+        let [began, ended] = ["renewing", "renewed"].map(|name| {
+            let all = fs::read_to_string(beside(name)).unwrap_or_default();
+            all.lines().map(str::to_owned).collect::<BTreeSet<_>>()
+        });
+        began == ended
+    }
+
     /// The words that the model was given, turn by turn.
     pub fn heard(&self) -> Vec<String> {
         let all = fs::read_to_string(self.claude.with_extension("heard")).unwrap_or_default();
@@ -275,4 +300,75 @@ impl Home {
         args.mode = mode;
         run(system, args, &env, user)
     }
+}
+
+fn wait_for(what: &str, is_there: impl Fn() -> bool) {
+    let too_late = Instant::now() + Duration::from_secs(20);
+    while !is_there() {
+        assert!(Instant::now() < too_late, "waited in vain for {what}");
+        sleep(Duration::from_millis(10));
+    }
+}
+
+/// A terminal of its own with the real program in it. It stays open until it is dropped.
+pub trait Window {
+    fn open(home: &Home) -> Self;
+    fn types(&mut self, keys: &str);
+    /// More of what stands there. Nothing: it is over.
+    fn shows(&mut self) -> String;
+    fn closes(&mut self);
+    /// The program, by somebody else and at once.
+    fn kills(&mut self);
+    /// Waits for the end of the program, and for no other. True: it says that all was well.
+    fn ends(&mut self) -> bool;
+}
+
+fn read_until(words: &str, window: &mut impl Window) {
+    let mut all = String::new();
+    while !all.contains(words) {
+        let more = window.shows();
+        assert_ne!(more, "", "no {words:?} in {all:?}");
+        all += &more;
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Ends {
+    Leaves,
+    CtrlC,
+    WindowCloses,
+    Killed,
+}
+
+/// Claude Code renews the login of its user while the program ends. Stopped in the middle of
+/// that it signs them out, and it does not run on for nobody either.
+pub fn renews_a_login_to_its_end<W: Window>(stand_in: &str) {
+    let ends = [Ends::CtrlC, Ends::WindowCloses, Ends::Killed];
+    // It is asked first who is signed in, and nobody can type anything yet.
+    let at_first = ends.map(|how| (&["renews"][..], how));
+    // And after each step the next one is started ahead.
+    let ahead = &["done \"All set\"", "renews"][..];
+    let ahead = ends.into_iter().chain([Ends::Leaves]).map(|how| (ahead, how));
+    let is_broken_off = |(replies, how): &(&[&str], Ends)| {
+        let home = Home::new(stand_in, replies);
+        let mut window = W::open(&home);
+        if replies.len() > 1 {
+            read_until("What should Dardo do?", &mut window);
+            window.types("try it\r");
+        }
+        home.begins_to_renew();
+        match how {
+            Ends::Leaves => {
+                read_until("What should Dardo do?", &mut window);
+                window.types("exit\r");
+            }
+            Ends::CtrlC => window.types("\x03"),
+            Ends::WindowCloses => window.closes(),
+            Ends::Killed => window.kills(),
+        }
+        assert_eq!(window.ends(), *how == Ends::Leaves, "{replies:?} {how:?}");
+        !home.has_renewed()
+    };
+    let broken_off: Vec<_> = at_first.into_iter().chain(ahead).filter(is_broken_off).collect();
+    assert!(broken_off.is_empty(), "{broken_off:?}");
 }

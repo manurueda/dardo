@@ -46,3 +46,7 @@ dardo-console = { workspace = true, features = ["testing"] }
 dardo-lines = { workspace = true, features = ["testing"] }
 serde_json.workspace = true
 tempfile.workspace = true
+
+# A terminal of its own, for a test of how the program ends in one.
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+rustix = { workspace = true, features = ["pty"] }

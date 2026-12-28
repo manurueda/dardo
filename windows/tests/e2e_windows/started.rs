@@ -37,7 +37,7 @@ fn in_a_hidden_console(program: &Path, given: &[&str]) -> Command {
 /// Returns what they read.
 fn run_in_a_hidden_console(replies: &[&str]) -> String {
     let home = home(replies);
-    let folder = home.claude.ancestors().nth(3).expect("where they have their files");
+    let folder = home.path();
     let given = ["--yes", "--decider", "local", "--max-width", "7680", "--seconds", "60"];
     let mut console = in_a_hidden_console(PROGRAM.as_ref(), &[&given[..], &["--text", "try it"]].concat())
         .envs([("HOME", folder), ("USERPROFILE", folder)])

@@ -98,9 +98,6 @@ impl Server {
     fn start(codex: &Program, launch: &Launch, folder: &Path) -> Result<Server, ModelError> {
         let mut command = codex.command();
         command.args(&launch.args).current_dir(folder).kill_on_drop(false);
-        // Whoever ends Dardo with Ctrl+C in a terminal would stop it on the spot, too.
-        #[cfg(unix)]
-        command.process_group(0);
         command
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())

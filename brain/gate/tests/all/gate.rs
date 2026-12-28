@@ -4274,6 +4274,10 @@ async fn with_confirmations_off_dardo_itself_is_still_theirs() {
                 "asked",
             ),
             (["type \"nohup make us\"", "type \"e grok\"", "press return"], "runs"),
+            (
+                ["type \"nano ~/.con\"", "type \"fig/other/config.toml\"", "press return"],
+                "runs",
+            ),
         ] {
             let mut desk = quiet_desk();
             desk.settings.asks = Asks::Never;
