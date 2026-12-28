@@ -181,6 +181,27 @@ fn holding(holds: &[(u8, Range<Duration>)]) -> Fake {
     desk
 }
 
+/// They say stop, and somebody has to hear that before the text is over.
+#[test]
+fn a_text_ends_between_two_letters_or_while_it_waits_once_nobody_wants_it() {
+    for (holds, typed) in [(vec![], "abcd"), (vec![(CONTROL, Duration::ZERO..SECOND * 5)], "")] {
+        let desk = holding(&holds);
+        let (mut asked, text) = (
+            0,
+            PlannedEvent::Unicode {
+                text: "abcdefgh".into(),
+            },
+        );
+        let end = hands(&desk).post_while(&[text], Mode::Drive, None, &mut || {
+            asked += 1;
+            (asked < 5).then_some(()).ok_or("nobody wants it".into())
+        });
+        assert_eq!((end, desk.text(EDITOR)), (Err("nobody wants it".into()), typed.into()));
+        let state = desk.0.borrow();
+        assert!(state.down.is_empty() && state.clock < SECOND, "{:?}", state.clock);
+    }
+}
+
 #[test]
 fn a_line_waits_while_the_user_holds_control() {
     for keys in [&[CONTROL][..], &[RIGHT_CONTROL], &[CONTROL, RIGHT_CONTROL]] {

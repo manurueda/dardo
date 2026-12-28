@@ -1,5 +1,6 @@
 //! One line of the brain, from the words to the deed.
 
+use std::mem;
 use std::time::Duration;
 
 use dardo_instant::did_not_run;
@@ -7,8 +8,10 @@ use dardo_lines::{Command, Deed, Effect, Hold, Verb, received};
 use dardo_protocol::brain::{AxElement, Platform};
 use dardo_protocol::{Mode, NotDone, WireCommand};
 
-use super::Client;
+use super::{Client, is_a_stop};
+use crate::backend::Input;
 use crate::plan::{PlannedEvent, plan};
+use crate::privacy::TargetBinding;
 use crate::safety::check_mode;
 
 /// The element the brain names is gone, or another one by now: it plans again
@@ -40,7 +43,7 @@ impl Client {
     }
 
     /// What came of it, for the brain. The user hears of it as well. `None`: it
-    /// is not over yet.
+    /// is not over yet, or the brain has stopped it and does not wait for it.
     pub(super) fn carry_out(&mut self, order: &WireCommand) -> Option<Result<(), String>> {
         if self.is_stopping() {
             return Some(Err(NotDone::BadCommand.saying("stopped by the user")));
@@ -65,7 +68,8 @@ impl Client {
                 done
             }
         };
-        if self.opening.is_some() {
+        let is_dropped = done.is_err() && self.said.iter().any(is_a_stop);
+        if self.opening.is_some() || is_dropped {
             return None;
         }
         self.tell(&line, &done);
@@ -123,7 +127,7 @@ impl Client {
         if mode == Mode::DryRun {
             return Ok(());
         }
-        let done = self.backends.input.post(&events, mode, target);
+        let done = self.post(&events, target);
         if events.iter().any(is_typed) {
             self.has_typed();
         }
@@ -131,6 +135,15 @@ impl Client {
             // Some of it may have gone out.
             self.let_go();
         })
+    }
+
+    fn post(&mut self, events: &[PlannedEvent], target: Option<TargetBinding>) -> Result<(), String> {
+        let mode = self.terms.mode;
+        let mut hands = AtWork(Box::new(Busy));
+        mem::swap(&mut self.backends.input, &mut hands.0);
+        let done = hands.0.post_while(events, mode, target, &mut || self.heed_meanwhile());
+        mem::swap(&mut self.backends.input, &mut hands.0);
+        done
     }
 
     /// A dry run only tells what it would do.
@@ -157,6 +170,24 @@ impl Client {
             (_, Some(target)) => self.backends.ax.act(target, &element, deed),
             (_, None) => Err(STALE.into()),
         }
+    }
+}
+
+/// The hands, as long as they are at a line. However that ends, nothing stays down.
+struct AtWork(Box<dyn Input>);
+
+impl Drop for AtWork {
+    fn drop(&mut self) {
+        let _ = self.0.let_go();
+    }
+}
+
+/// In their place meanwhile.
+struct Busy;
+
+impl Input for Busy {
+    fn post(&mut self, _: &[PlannedEvent], _: Mode, _: Option<TargetBinding>) -> Result<(), String> {
+        Err(NotDone::BadCommand.saying("the line before it is not over"))
     }
 }
 

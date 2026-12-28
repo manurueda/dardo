@@ -5,6 +5,7 @@ mod opening;
 mod talking;
 
 use std::cell::Cell;
+use std::panic::{self, AssertUnwindSafe};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
@@ -14,7 +15,7 @@ use serde_json::{Value, json};
 
 use super::looking::{LOOK_AGAIN, PICTURE_EVERY};
 use super::*;
-use crate::backend::{Accessibility, Capture, Deed, Frame, Input};
+use crate::backend::{Accessibility, Capture, Deed, Frame, GoesOn, Input};
 use crate::fakes::{self, FakeCapture, FakeHandles};
 use crate::plan::{Button, Mapping, PlannedEvent};
 use crate::privacy::{AxNode, CapturePlan, TargetBinding, WindowInfo};
@@ -1017,6 +1018,29 @@ fn a_window_that_took_nothing_is_explained_to_the_user() {
     let words = world.client.words();
     assert!(words[0].contains("that place is covered"), "{words:?}");
     assert!(words[1].contains("the field you mean"), "{words:?}");
+}
+
+#[test]
+fn nothing_stays_held_when_it_breaks_in_the_middle_of_a_line() {
+    struct Breaks(Rc<Cell<u32>>);
+    impl Input for Breaks {
+        fn post(&mut self, _: &[PlannedEvent], _: Mode, _: Option<TargetBinding>) -> Result<(), String> {
+            panic!("a mistake in them (this one belongs to the test)")
+        }
+        fn let_go(&mut self) -> Result<Vec<String>, String> {
+            self.0.set(self.0.get() + 1);
+            Ok(vec![])
+        }
+    }
+    let let_go = Rc::new(Cell::new(0));
+    let hands = Breaks(let_go.clone());
+    let mut world = with(Mode::Drive, None, Platform::Linux, |backends| {
+        backends.input = Box::new(hands);
+    })
+    .at_work();
+    let_go.take();
+    let broke = panic::catch_unwind(AssertUnwindSafe(|| world.does(&["hold shift"])));
+    assert_eq!((broke.is_err(), let_go.get()), (true, 1));
 }
 
 #[test]

@@ -6,10 +6,10 @@ use std::cell::{Cell, RefCell};
 use std::fs;
 use std::rc::Rc;
 use std::thread::sleep;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use dardo_console::args::Args;
-use dardo_console::backend::Input;
+use dardo_console::backend::{GoesOn, Input};
 use dardo_console::fakes::{self, FAKE_TERMINAL, FakeDesk, FakeHandles};
 use dardo_console::plan::{Button, PlannedEvent};
 use dardo_console::privacy::{AxNode, TargetBinding};
@@ -23,8 +23,8 @@ thread_local! {
     static SCREEN: RefCell<Option<FakeHandles>> = const { RefCell::new(None) };
     /// What was in front at each click.
     static CLICKED: RefCell<Vec<u64>> = const { RefCell::new(vec![]) };
-    /// What somebody says while the next text is typed.
-    static SAID_MEANWHILE: RefCell<Option<(Room, &'static str)>> = const { RefCell::new(None) };
+    /// What somebody says while the next text is typed, and how long that takes.
+    static SAID_MEANWHILE: RefCell<Option<(Room, &'static str, Duration)>> = const { RefCell::new(None) };
 }
 
 /// Hands on this desk.
@@ -39,14 +39,26 @@ impl Input for Hands {
             let front = self.1.borrow().windows.as_ref().and_then(|windows| windows.front);
             CLICKED.with_borrow_mut(|clicked| clicked.extend(front));
         }
+        self.0.post(events, mode, target)
+    }
+    fn post_while(
+        &mut self,
+        events: &[PlannedEvent],
+        mode: Mode,
+        target: Option<TargetBinding>,
+        goes_on: GoesOn<'_>,
+    ) -> Result<(), String> {
         if events.iter().any(|event| matches!(event, PlannedEvent::Unicode { .. }))
-            && let Some((room, words)) = SAID_MEANWHILE.take()
+            && let Some((room, words, takes)) = SAID_MEANWHILE.take()
         {
             room.says(words);
-            // It is a long one.
-            sleep(Duration::from_millis(300));
+            let began = Instant::now();
+            while began.elapsed() < takes {
+                sleep(Duration::from_millis(5));
+                goes_on()?;
+            }
         }
-        self.0.post(events, mode, target)
+        self.post(events, mode, target)
     }
     fn held(&self) -> Vec<String> {
         self.0.held()
@@ -433,7 +445,7 @@ fn a_yes_from_before_the_question_is_none_to_it() {
     for options in [&[][..], &["--private", "Mail"]] {
         let told = talks_with(options, "", &[&lines, "DONE Left."], |room, line| match line {
             LISTENS => {
-                SAID_MEANWHILE.set(Some((room.clone(), "Yes.")));
+                SAID_MEANWHILE.set(Some((room.clone(), "Yes.", Duration::from_millis(300))));
                 room.says("Write to Ana, but do not send it yet.");
                 None
             }
@@ -443,6 +455,25 @@ fn a_yes_from_before_the_question_is_none_to_it() {
         assert_eq!(clicked(), [0; 0], "{options:?}: {told:?}");
         assert!(told.contains(&"\n> Yes.".into()), "{told:?}");
     }
+}
+
+/// It takes longer than anybody waits, and a click would come after it.
+#[test]
+fn whoever_says_stop_while_it_types_ends_the_text_there() {
+    let lines = format!("type \"Dear Ana\"\n{SEARCH}\nDONE");
+    let told = talks("", &[&lines, "DONE Left."], |room, line| match line {
+        LISTENS => {
+            SAID_MEANWHILE.set(Some((room.clone(), "Stop.", Duration::from_secs(20))));
+            room.says("Search for the mail from Ana.");
+            None
+        }
+        "Done" | "Left." | "Stopped" => Some("exit"),
+        _ => None,
+    });
+    // It stops before it has written down why.
+    assert_eq!(told[2..], ["Stopped", "\n> Stop."].map(String::from));
+    let posted = SCREEN.with_borrow(|screen| screen.as_ref().expect("a screen that was opened").posted.take());
+    assert_eq!(posted, []);
 }
 
 /// As with a key of a service. They typed for the keys.

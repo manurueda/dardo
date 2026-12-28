@@ -95,6 +95,8 @@ pub struct Client {
     wake: Option<Instant>,
     /// What became of the last one, until the brain is told.
     done: Option<(String, Result<(), String>)>,
+    /// What the brain has said since somebody looked for a stop, until it is obeyed.
+    said: VecDeque<BrainEvent>,
     /// What the brain is at. It thinks from the moment that something is asked for.
     label: Label,
     /// When they last sent something from the terminal.
@@ -143,6 +145,7 @@ impl Client {
             queue: VecDeque::new(),
             wake: None,
             done: None,
+            said: VecDeque::new(),
             label: Label::Listening,
             stopped: None,
             terminal: None,
@@ -202,23 +205,39 @@ impl Client {
 
     fn hear(&mut self, within: Duration) -> Result<Option<BrainEvent>, String> {
         loop {
-            return match self.link.hear(within) {
-                Ok(Some(text)) => {
+            let event = match self.said.pop_front() {
+                Some(event) => event,
+                None => match self.link.hear(within) {
                     // What it does not know is not for it.
-                    let Ok(event) = BrainEvent::parse(&text) else { continue };
-                    self.obey(&event)?;
-                    Ok(Some(event))
-                }
-                // Only now: a stop the brain has sent comes before the next line.
-                Ok(None) => {
-                    self.work()?;
-                    Ok(None)
-                }
-                Err(Over) => {
-                    self.let_go();
-                    Err(self.link.why_over())
-                }
+                    Ok(Some(text)) => match BrainEvent::parse(&text) {
+                        Ok(event) => event,
+                        Err(_) => continue,
+                    },
+                    // Only now: a stop the brain has sent comes before the next line.
+                    Ok(None) => {
+                        self.work()?;
+                        return Ok(None);
+                    }
+                    Err(Over) => {
+                        self.let_go();
+                        return Err(self.link.why_over());
+                    }
+                },
             };
+            self.obey(&event)?;
+            return Ok(Some(event));
+        }
+    }
+
+    /// Whether the brain has said by now that nothing is wanted any more. It is obeyed when
+    /// it is its turn.
+    fn is_told_to_stop(&mut self) -> bool {
+        loop {
+            match self.link.hear(Duration::ZERO) {
+                Ok(Some(text)) => self.said.extend(BrainEvent::parse(&text)),
+                Ok(None) => return self.said.iter().any(is_a_stop),
+                Err(Over) => return true,
+            }
         }
     }
 
@@ -266,8 +285,8 @@ impl Client {
     /// Does the lines of the queue, up to a `wait` that is not over.
     fn work(&mut self) -> Result<(), String> {
         while !self.queue.is_empty() {
-            // The user goes first.
-            if self.heed_the_user()? != Decision::Ignore || self.must_wait() {
+            // The user goes first, and what the brain has stopped for them is not begun.
+            if self.heed_the_user()? != Decision::Ignore || self.must_wait() || self.is_told_to_stop() {
                 break;
             }
             if let Some(line) = self.queue.pop_front()
@@ -399,6 +418,10 @@ impl Client {
             vec![]
         })
     }
+}
+
+fn is_a_stop(event: &BrainEvent) -> bool {
+    matches!(event, BrainEvent::Label(label) if Label::parse(&label.label).is_some_and(Label::is_rest))
 }
 
 /// However it ends, nothing stays down.

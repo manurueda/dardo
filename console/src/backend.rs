@@ -49,6 +49,9 @@ pub trait Accessibility {
     }
 }
 
+/// Whether a line that takes a while is still wanted. An error ends it there.
+pub type GoesOn<'a> = &'a mut dyn FnMut() -> Result<(), String>;
+
 /// Whoever implements it keeps a [`crate::plan::Held`], leaves what the agent
 /// holds out when it asks whether the user holds a key, and lets go of it
 /// before it returns an error halfway.
@@ -56,6 +59,17 @@ pub trait Input {
     /// In Background mode to `target` only, without the user's pointer; in
     /// Drive mode as the mouse and the keyboard of the computer.
     fn post(&mut self, events: &[PlannedEvent], mode: Mode, target: Option<TargetBinding>) -> Result<(), String>;
+    /// The same, and hands that take their time ask between two letters, and while they
+    /// wait for the user.
+    fn post_while(
+        &mut self,
+        events: &[PlannedEvent],
+        mode: Mode,
+        target: Option<TargetBinding>,
+        _goes_on: GoesOn<'_>,
+    ) -> Result<(), String> {
+        self.post(events, mode, target)
+    }
     /// What the agent holds down, by the names the brain is told.
     fn held(&self) -> Vec<String> {
         vec![]

@@ -2,9 +2,9 @@
 //! something, and what they hold. What only Windows can say or do is a
 //! [`Desktop`], so a test can be one.
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 
-use dardo_console::backend::Input;
+use dardo_console::backend::{GoesOn, Input};
 use dardo_console::plan::{Held, PlannedEvent};
 use dardo_console::privacy::TargetBinding;
 use dardo_protocol::Mode;
@@ -65,8 +65,14 @@ impl<D: Desktop> Hands<D> {
     }
 
     /// `target`: Private mode, and the pointer and the keys stay on that app.
-    fn drive(&mut self, events: &[PlannedEvent], target: Option<TargetBinding>) -> Result<(), String> {
+    fn drive(
+        &mut self,
+        events: &[PlannedEvent],
+        target: Option<TargetBinding>,
+        goes_on: GoesOn<'_>,
+    ) -> Result<(), String> {
         let desktop = &self.desktop;
+        let goes_on = RefCell::new(goes_on);
         let user_input = || desktop.user_input();
         // All that it waits for Ctrl is of this one line.
         let (at_start, left) = (user_input(), Cell::new(WAITS_MS));
@@ -76,6 +82,7 @@ impl<D: Desktop> Hands<D> {
             };
             left.set(rest);
             desktop.sleep(TYPE_GAP_MS);
+            (goes_on.borrow_mut())()?;
             no_input_since(at_start, user_input()).map(|()| true)
         };
         let modifiers = |held: &Held| modifier_guard(&|vk| desktop.is_down(vk), &held_vks(held), &wait);
@@ -112,6 +119,7 @@ impl<D: Desktop> Hands<D> {
             &mut |ms| desktop.sleep(ms),
             &mut |ms, held| {
                 desktop.sleep(ms);
+                (goes_on.borrow_mut())()?;
                 watch.check(held)
             },
         );
@@ -140,8 +148,18 @@ type Records = fn(&Held, VirtualScreen, &dyn Fn(char) -> Option<i16>) -> Vec<Rec
 
 impl<D: Desktop> Input for Hands<D> {
     fn post(&mut self, events: &[PlannedEvent], mode: Mode, target: Option<TargetBinding>) -> Result<(), String> {
+        self.post_while(events, mode, target, &mut || Ok(()))
+    }
+
+    fn post_while(
+        &mut self,
+        events: &[PlannedEvent],
+        mode: Mode,
+        target: Option<TargetBinding>,
+        goes_on: GoesOn<'_>,
+    ) -> Result<(), String> {
         match mode {
-            Mode::Drive => self.drive(events, target),
+            Mode::Drive => self.drive(events, target, goes_on),
             _ => Err("bad_command: these are the hands of Drive mode".into()),
         }
     }
@@ -272,6 +290,26 @@ mod tests {
     /// The agent types [`LINE`] there.
     fn types(pc: Pc) -> (Pc, Result<(), String>) {
         does(&[PlannedEvent::Unicode { text: LINE.into() }], pc)
+    }
+
+    /// They say stop, and somebody has to hear that before the text is over.
+    #[test]
+    fn a_line_ends_between_two_letters_or_while_it_waits_once_nobody_wants_it() {
+        for (holds, typed, ends) in [
+            (vec![], "abcd", 4 * TYPE_GAP_MS),
+            (vec![(LEFT_CTRL, 0..5_000)], "", 4 * TYPE_GAP_MS),
+        ] {
+            let mut hands = Hands::new(Pc { holds, ..Pc::default() });
+            let (mut asked, line) = (0, PlannedEvent::Unicode { text: LINE.into() });
+            let end = hands.post_while(&[line], Mode::Drive, None, &mut || {
+                asked += 1;
+                (asked < 4).then_some(()).ok_or("nobody wants it".into())
+            });
+            assert_eq!(
+                (end, hands.desktop.text(), hands.desktop.now.get()),
+                (Err("nobody wants it".into()), typed.into(), ends)
+            );
+        }
     }
 
     #[test]

@@ -86,6 +86,11 @@ impl FakeBrain {
         self.say("computer.label.updated", json!({"label": label.as_str()}));
     }
 
+    /// A brain that nobody talks to. The test plays this one elsewhere meanwhile.
+    pub fn leaves(&mut self) -> FakeBrain {
+        mem::replace(self, FakeBrain(Connection::pair().0))
+    }
+
     /// What it was told since it was last asked: the name of the event and
     /// its data, `picture` with its number, and `sound` with its first sample.
     pub fn heard(&mut self) -> Vec<(String, Value)> {

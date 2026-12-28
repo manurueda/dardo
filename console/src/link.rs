@@ -13,6 +13,7 @@ use dardo_kernel::connection::{Connection, Message};
 use dardo_kernel::wire::Wire;
 use tokio::runtime::{Builder, Runtime};
 use tokio::sync::mpsc::UnboundedReceiver;
+use tokio::sync::mpsc::error::TryRecvError;
 use tokio::time::timeout;
 
 use crate::terminal;
@@ -81,11 +82,22 @@ impl Link {
     /// The next thing the brain says, if it says something in that time.
     pub fn hear(&mut self, within: Duration) -> Result<Option<String>, Over> {
         let heard = &mut self.heard;
-        match self.waiting.block_on(async { timeout(within, heard.recv()).await }) {
-            Ok(Some(Message::Text(text))) => Ok(Some(text)),
+        let next = match heard.try_recv() {
+            Ok(message) => Some(message),
+            Err(TryRecvError::Disconnected) => None,
+            // Somebody asks between two letters, and to wait for no time at all takes two
+            // where the clock of the system ticks slowly.
+            Err(TryRecvError::Empty) if within.is_zero() => return Ok(None),
+            Err(TryRecvError::Empty) => match self.waiting.block_on(async { timeout(within, heard.recv()).await }) {
+                Ok(next) => next,
+                Err(_) => return Ok(None),
+            },
+        };
+        match next {
+            Some(Message::Text(text)) => Ok(Some(text)),
             // A voice, which nobody plays here.
-            Ok(Some(Message::Media(_))) | Err(_) => Ok(None),
-            Ok(None) => Err(Over),
+            Some(Message::Media(_)) => Ok(None),
+            None => Err(Over),
         }
     }
 

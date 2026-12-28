@@ -293,6 +293,17 @@ impl Input for Slow {
         self.listening.borrow_mut().look(self.now);
         Ok(())
     }
+
+    fn post_while(
+        &mut self,
+        events: &[PlannedEvent],
+        mode: Mode,
+        target: Option<TargetBinding>,
+        goes_on: GoesOn<'_>,
+    ) -> Result<(), String> {
+        self.post(events, mode, target)?;
+        goes_on()
+    }
 }
 
 /// Once the brain knows what became of it, it asks about the next line, and a yes from before is
@@ -314,6 +325,94 @@ fn what_they_say_while_it_types_comes_before_what_became_of_the_text() {
         let mut heard = they.heard();
         heard.retain(|kind| ["sound", ev::COMMAND_RESULTS, ev::INPUT_NACK].contains(&&**kind));
         assert_eq!(heard, [vec!["sound", ev::COMMAND_RESULTS], then].concat());
+    }
+}
+
+/// Hands that type a hundred letters, and a brain that stops them once it has heard somebody.
+struct Typist {
+    room: Room,
+    user: Arc<Mutex<Vec<UserEvent>>>,
+    listening: Rc<RefCell<Listening>>,
+    brain: Rc<RefCell<FakeBrain>>,
+    now: Instant,
+    /// What it stops at: they talk, or they have let go of the keys.
+    hears: &'static str,
+    typed: Rc<RefCell<Vec<usize>>>,
+}
+
+impl Input for Typist {
+    fn post(&mut self, _: &[PlannedEvent], _: Mode, _: Option<TargetBinding>) -> Result<(), String> {
+        unreachable!("a line that takes a while asks whether it goes on")
+    }
+
+    fn post_while(
+        &mut self,
+        _: &[PlannedEvent],
+        _: Mode,
+        _: Option<TargetBinding>,
+        goes_on: GoesOn<'_>,
+    ) -> Result<(), String> {
+        self.typed.borrow_mut().push(0);
+        for letter in 1..=100 {
+            let does = |kinds: &[(UserEventKind, f64)]| {
+                let events = kinds.iter().map(|&(kind, t)| UserEvent { kind, tag: 0, t });
+                self.user.lock().unwrap().extend(events);
+            };
+            match letter {
+                10 => does(&[(DOWN, 1.0), (UP, 1.1), (DOWN, 1.2)]),
+                20 => drop(self.room.sounds(1)),
+                30 => {
+                    does(&[(UP, 3.0)]);
+                    self.room.is_through();
+                }
+                _ => {}
+            }
+            self.listening.borrow_mut().look(self.now);
+            goes_on()?;
+            let mut brain = self.brain.borrow_mut();
+            if brain.heard().iter().any(|(kind, _)| kind == self.hears) {
+                brain.label(Label::Paused);
+            }
+            *self.typed.borrow_mut().last_mut().unwrap() = letter;
+        }
+        Ok(())
+    }
+}
+
+#[test]
+fn whoever_says_stop_while_it_types_does_not_wait_for_the_end_of_the_text() {
+    for (converses, hears, typed) in [(true, "sound", 20), (false, ev::INPUT_AUDIO_END, 30)] {
+        let mut they = match converses {
+            true => talking(Mode::Drive, true).converses(),
+            false => talking(Mode::Drive, false),
+        };
+        they.hums = false;
+        they.world.client.label = Label::Working;
+        they.world.brain.ask_for(&["type \"a long text\"", "press return"], 1);
+        let brain = Rc::new(RefCell::new(they.world.brain.leaves()));
+        let all = Rc::new(RefCell::new(vec![]));
+        they.world.client.backends.input = Box::new(Typist {
+            room: they.room.clone(),
+            user: they.world.user.clone(),
+            listening: they.listening.clone(),
+            brain: brain.clone(),
+            now: they.world.client.link.now(),
+            hears,
+            typed: all.clone(),
+        });
+        they.goes_on();
+        assert_eq!(*all.borrow(), [typed], "and the next line is not begun");
+        they.goes_on();
+        // The brain has dropped both, and they know that they have said so.
+        let mut brain = brain.borrow_mut();
+        assert_eq!(brain.told(ev::COMMAND_RESULTS), [Value::Null; 0]);
+        assert_eq!(they.world.client.words(), [""; 0]);
+        assert!(they.world.client.queue.is_empty() && they.world.client.label == Label::Paused);
+        // And it goes on with whatever they ask for next.
+        brain.label(Label::Working);
+        brain.ask_for(&["wait 1"], 1);
+        they.wait(Duration::from_millis(20));
+        assert_eq!(outcomes(&brain.told(ev::COMMAND_RESULTS)), ["ok"]);
     }
 }
 

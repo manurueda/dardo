@@ -17,7 +17,7 @@ mod tests;
 
 use std::time::Duration;
 
-use dardo_console::backend::Input;
+use dardo_console::backend::{GoesOn, Input};
 use dardo_console::plan::{Held, PlannedEvent};
 use dardo_console::privacy::TargetBinding;
 use dardo_protocol::{Mode, NotDone};
@@ -126,7 +126,12 @@ impl<S: Server + Owners> Hands<S> {
         })
     }
 
-    fn line(&mut self, events: &[PlannedEvent], target: Option<TargetBinding>) -> Result<(), String> {
+    fn line(
+        &mut self,
+        events: &[PlannedEvent],
+        target: Option<TargetBinding>,
+        goes_on: GoesOn<'_>,
+    ) -> Result<(), String> {
         // Of what they did until now the session has heard.
         self.server.user_did_something();
         self.waited = Duration::ZERO;
@@ -139,7 +144,7 @@ impl<S: Server + Owners> Hands<S> {
             let pointer = self.server.pointer()?;
             // The last thing before any of it goes out, and what was looked at
             // before a wait is old after it.
-            if !self.waits()? {
+            if !self.waits(goes_on)? {
                 break front;
             }
             if names_no_place(events) && self.server.pointer()? != pointer {
@@ -147,8 +152,8 @@ impl<S: Server + Owners> Hands<S> {
             }
         };
         match events.iter().any(is_a_character) {
-            true => self.unlocked(|hands| hands.perform(events, front)),
-            false => self.perform(events, front),
+            true => self.unlocked(|hands| hands.perform(events, front, goes_on)),
+            false => self.perform(events, front, goes_on),
         }
     }
 
@@ -176,7 +181,7 @@ impl<S: Server + Owners> Hands<S> {
     /// is no reason to give up, as any other modifier is. `false`: it is not
     /// down. Between this answer and the next event is a fraction of a
     /// millisecond, and X11 has no way to close that.
-    fn waits(&mut self) -> Result<bool, String> {
+    fn waits(&mut self, goes_on: GoesOn<'_>) -> Result<bool, String> {
         if !self.they_hold_control()? {
             return Ok(false);
         }
@@ -189,6 +194,7 @@ impl<S: Server + Owners> Hands<S> {
             }
             self.server.rest(LOOKS)?;
             self.waited += LOOKS;
+            goes_on()?;
             self.nobody_took_over()?;
         }
         match self.server.window_in_front()? == front {
@@ -260,10 +266,10 @@ impl<S: Server + Owners> Hands<S> {
         done
     }
 
-    fn perform(&mut self, events: &[PlannedEvent], front: Option<u32>) -> Result<(), String> {
+    fn perform(&mut self, events: &[PlannedEvent], front: Option<u32>, goes_on: GoesOn<'_>) -> Result<(), String> {
         for event in events {
             match event {
-                PlannedEvent::MouseMove { x, y } => self.go_to((*x, *y))?,
+                PlannedEvent::MouseMove { x, y } => self.go_to((*x, *y), goes_on)?,
                 PlannedEvent::MouseDown { button } => self.server.button(x_button(*button), true)?,
                 PlannedEvent::MouseUp { button } => {
                     self.server.button(x_button(*button), false)?;
@@ -282,7 +288,7 @@ impl<S: Server + Owners> Hands<S> {
                     self.keys.let_up(keysym(key)?, &mut self.server)?;
                     self.pressed = true;
                 }
-                PlannedEvent::Unicode { text } => self.write(text, front)?,
+                PlannedEvent::Unicode { text } => self.write(text, front, goes_on)?,
                 PlannedEvent::Sleep { ms } => self.server.rest(Duration::from_millis(*ms))?,
             }
             self.held.apply(event);
@@ -290,18 +296,18 @@ impl<S: Server + Owners> Hands<S> {
         self.server.rest(Duration::ZERO)
     }
 
-    fn go_to(&mut self, there: (f64, f64)) -> Result<(), String> {
+    fn go_to(&mut self, there: (f64, f64), goes_on: GoesOn<'_>) -> Result<(), String> {
         if !holds_a_button(&self.held) {
             return self.server.point_at(pixel(there));
         }
         let (x, y) = self.server.pointer()?;
         for step in on_the_way((x.into(), y.into()), there) {
-            self.may_go_on(None)?;
+            self.may_go_on(None, goes_on)?;
             self.server.point_at(pixel(step))?;
             self.server.rest(STEP)?;
         }
         self.server.rest(TAKES_THE_DROP)?;
-        while self.may_go_on(None)? {
+        while self.may_go_on(None, goes_on)? {
             // The user may have moved the pointer meanwhile.
             self.server.point_at(pixel(there))?;
             self.server.rest(TAKES_THE_DROP)?;
@@ -309,13 +315,13 @@ impl<S: Server + Owners> Hands<S> {
         Ok(())
     }
 
-    fn write(&mut self, text: &str, front: Option<u32>) -> Result<(), String> {
+    fn write(&mut self, text: &str, front: Option<u32>, goes_on: GoesOn<'_>) -> Result<(), String> {
         for (nth, symbol) in symbols(text)?.into_iter().enumerate() {
             if nth > 0 {
                 self.server.rest(BETWEEN_CHARACTERS)?;
             }
             self.keys.find(symbol, &mut self.server)?;
-            self.may_go_on(front)?;
+            self.may_go_on(front, goes_on)?;
             self.keys.press(symbol, &mut self.server)?;
             self.keys.let_up(symbol, &mut self.server)?;
         }
@@ -325,13 +331,14 @@ impl<S: Server + Owners> Hands<S> {
     /// In the middle of a line: neither has the user taken over, nor would the
     /// rest of a text go to another window than its beginning. `true`: it had to
     /// wait for that.
-    fn may_go_on(&mut self, front: Option<u32>) -> Result<bool, String> {
+    fn may_go_on(&mut self, front: Option<u32>, goes_on: GoesOn<'_>) -> Result<bool, String> {
+        goes_on()?;
         self.nobody_took_over()?;
         match front {
             Some(front) if self.server.window_in_front()? != front => {
                 Err(NotDone::OffTargetWindow.saying("another window came to the front while typing"))
             }
-            _ => self.waits(),
+            _ => self.waits(goes_on),
         }
     }
 
@@ -361,10 +368,20 @@ impl<S: Server + Owners> Hands<S> {
 
 impl<S: Server + Owners> Input for Hands<S> {
     fn post(&mut self, events: &[PlannedEvent], mode: Mode, target: Option<TargetBinding>) -> Result<(), String> {
+        self.post_while(events, mode, target, &mut || Ok(()))
+    }
+
+    fn post_while(
+        &mut self,
+        events: &[PlannedEvent],
+        mode: Mode,
+        target: Option<TargetBinding>,
+        goes_on: GoesOn<'_>,
+    ) -> Result<(), String> {
         if mode != Mode::Drive {
             return ElementsOnly.post(events, mode, target);
         }
-        let done = self.line(events, target);
+        let done = self.line(events, target, goes_on);
         if done.is_err() {
             // The first error says more.
             let _ = self.let_go();

@@ -12,7 +12,7 @@
 
 use std::time::Duration;
 
-use dardo_console::backend::Input;
+use dardo_console::backend::{GoesOn, Input};
 use dardo_console::plan::{Held, PlannedEvent};
 use dardo_console::privacy::TargetBinding;
 use dardo_protocol::{Mode, NotDone};
@@ -67,14 +67,14 @@ impl<R: Remote> BlindHands<R> {
         }
     }
 
-    fn line(&mut self, events: &[PlannedEvent]) -> Result<(), String> {
+    fn line(&mut self, events: &[PlannedEvent], goes_on: GoesOn<'_>) -> Result<(), String> {
         // What nobody can do is refused before any of it goes out.
         ops(events)?;
         if is_for_the_window(events, &self.held) && self.may_be_in_the_terminal() {
             return Err(NotDone::OffTargetWindow.saying(NOBODY_TELLS));
         }
         self.waited = Duration::ZERO;
-        if self.may_go_on()?
+        if self.may_go_on(goes_on)?
             && names_no_place(events)
             && let Some((x, y)) = self.at
         {
@@ -89,19 +89,19 @@ impl<R: Remote> BlindHands<R> {
             match (event, self.at) {
                 (PlannedEvent::MouseMove { x, y }, Some(from)) if holds_a_button(&self.held) => {
                     for (x, y) in on_the_way(from, (*x, *y)) {
-                        self.may_go_on()?;
+                        self.may_go_on(goes_on)?;
                         self.remote.send(&Op::Motion { x, y })?;
                         self.rest(STEP)?;
                     }
                     self.rest(TAKES_THE_DROP)?;
-                    while self.may_go_on()? {
+                    while self.may_go_on(goes_on)? {
                         self.remote.send(&Op::Motion { x: *x, y: *y })?;
                         self.rest(TAKES_THE_DROP)?;
                     }
                 }
                 (PlannedEvent::Unicode { .. }, _) => {
                     for stroke in ops(std::slice::from_ref(event))?.chunks(2) {
-                        self.may_go_on()?;
+                        self.may_go_on(goes_on)?;
                         stroke.iter().try_for_each(|op| self.remote.send(op))?;
                         self.rest(BETWEEN_CHARACTERS)?;
                     }
@@ -124,7 +124,8 @@ impl<R: Remote> BlindHands<R> {
 
     /// Asked before a line, every letter and every step of a drag. `true`: it
     /// had to wait for the user.
-    fn may_go_on(&mut self) -> Result<bool, String> {
+    fn may_go_on(&mut self, goes_on: GoesOn<'_>) -> Result<bool, String> {
+        goes_on()?;
         self.nobody_stopped_it()?;
         if !self.stopped.talks() {
             return Ok(false);
@@ -136,6 +137,7 @@ impl<R: Remote> BlindHands<R> {
             }
             self.rest(LOOKS)?;
             self.waited += LOOKS;
+            goes_on()?;
             self.nobody_stopped_it()?;
         }
         // Of all other windows nobody tells anything.
@@ -180,10 +182,20 @@ impl<R: Remote> BlindHands<R> {
 
 impl<R: Remote> Input for BlindHands<R> {
     fn post(&mut self, events: &[PlannedEvent], mode: Mode, target: Option<TargetBinding>) -> Result<(), String> {
+        self.post_while(events, mode, target, &mut || Ok(()))
+    }
+
+    fn post_while(
+        &mut self,
+        events: &[PlannedEvent],
+        mode: Mode,
+        target: Option<TargetBinding>,
+        goes_on: GoesOn<'_>,
+    ) -> Result<(), String> {
         if mode != Mode::Drive {
             return ElementsOnly.post(events, mode, target);
         }
-        let done = self.line(events);
+        let done = self.line(events, goes_on);
         if done.is_err() {
             // The first error says more.
             let _ = self.let_go();
@@ -362,6 +374,28 @@ mod tests {
             assert_eq!(post(&mut hands, line), took_over, "{line}");
             assert_eq!((hands.held(), hands.remote.sent.len()), (vec![], sent), "{line}");
             assert_eq!(post(&mut hands, line), Ok(()), "it is over: {line}");
+        }
+    }
+
+    /// They say stop, and somebody has to hear that before the text is over.
+    #[test]
+    fn a_text_ends_between_two_letters_or_while_it_waits_once_nobody_wants_it() {
+        for (is_held, letters) in [(false, 3), (true, 0)] {
+            let mut portal = portal();
+            let held = match is_held {
+                true => talks(&mut portal, Duration::ZERO..SECOND * 5),
+                false => Touched::default(),
+            };
+            let mut hands = BlindHands::new(&mut portal, held, Box::new(|| Some(false)));
+            let (mut asked, text) = (0, PlannedEvent::Unicode { text: "train".into() });
+            let end = hands.post_while(&[text], Mode::Drive, None, &mut || {
+                asked += 1;
+                (asked < 5).then_some(()).ok_or("nobody wants it".into())
+            });
+            assert_eq!(end, Err("nobody wants it".into()));
+            // Each goes down and up.
+            assert_eq!(keys(&portal).len(), 2 * letters);
+            assert!(portal.clock < SECOND);
         }
     }
 

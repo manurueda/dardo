@@ -5,6 +5,7 @@
 //! what is to be done, also when that is a yes to a question. It counts time by the
 //! sound that comes: where no more comes, it gets silence.
 
+use std::collections::VecDeque;
 use std::mem;
 use std::time::{Duration, Instant};
 
@@ -13,7 +14,7 @@ use dardo_protocol::brain::{
     By, Empty, End, InputAudioEnd, LiveActivity, LiveStart, LiveState, LiveTranscript, Order, Speaker,
 };
 use dardo_protocol::media::RATE;
-use dardo_protocol::{BrainEvent, Label, NackScope, ev};
+use dardo_protocol::{BrainEvent, Label, NackScope, NotDone, ev};
 use dardo_speech::is_mute;
 use tokio::sync::mpsc::error::TryRecvError;
 
@@ -47,6 +48,8 @@ const SILENCE: usize = 150;
 
 pub(super) struct Talk {
     voice: Voice,
+    /// What they did with the mouse and the keyboard while the hands were at a line.
+    kept: VecDeque<News>,
     way: Way,
     live: Live,
     patience: Patience,
@@ -98,6 +101,7 @@ impl Talk {
     pub fn new(voice: Voice, way: Way) -> Talk {
         Talk {
             voice,
+            kept: VecDeque::new(),
             way,
             live: Live::Off,
             patience: Patience::default(),
@@ -253,10 +257,31 @@ impl Client {
         let Some(talk) = &mut self.talk else {
             return Ok(None);
         };
+        if let Some(kept) = talk.kept.pop_front() {
+            return Ok(Some(kept));
+        }
         match talk.voice.news.try_recv() {
             Ok(news) => Ok(Some(news)),
             Err(TryRecvError::Empty) => Ok(None),
             Err(TryRecvError::Disconnected) => Err(UNSEEN.into()),
+        }
+    }
+
+    /// While the hands are at a line, which can take a quarter of a minute: whoever says stop
+    /// means now. An error: the brain has heard it, and nobody wants the rest of the line. What
+    /// they press or click the hands see by themselves.
+    pub(super) fn heed_meanwhile(&mut self) -> Result<(), String> {
+        while let Some(talk) = &mut self.talk
+            && let Ok(news) = talk.voice.news.try_recv()
+        {
+            match news {
+                News::User(_) => talk.kept.push_back(news),
+                news => self.heed_the_voice(news)?,
+            }
+        }
+        match self.is_told_to_stop() {
+            true => Err(NotDone::Interrupted.saying("nobody wants it any more")),
+            false => Ok(()),
         }
     }
 
