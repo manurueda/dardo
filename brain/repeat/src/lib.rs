@@ -101,6 +101,10 @@ pub struct Repeat {
     /// more of when something came.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sent: Option<Sent>,
+    /// What was so the last time that they heard of it or got its message. That is written before the message goes, so
+    /// nothing goes twice when Dardo ends in between.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    heard: Option<String>,
     /// Its turn goes on and is counted already: the message is out.
     #[serde(skip)]
     is_counted: bool,
@@ -340,6 +344,11 @@ impl Repeat {
         self.agreed().or(self.wish.sends.as_ref())
     }
 
+    /// It has been so before, and they have heard of that or got its message.
+    pub fn has_been_so(&self) -> bool {
+        self.heard.is_some() && self.heard == self.wish.is
+    }
+
     /// As many have gone out as their yes is good for: they are asked before one more.
     pub fn has_to_ask(&self) -> bool {
         self.agreed.as_ref().is_some_and(|yes| yes.left == 0)
@@ -547,11 +556,11 @@ impl Repeats {
         // They have just asked for it: when the first look does not show the place, they are there to hear it.
         let unseen = IN_VAIN - 1;
         let at = known.unwrap_or(self.all.len());
-        let id = match self.all.get(at) {
-            Some(known) => known.id.clone(),
+        let (id, heard) = match self.all.get(at) {
+            Some(known) => (known.id.clone(), known.heard.clone()),
             None => {
                 self.newest += 1;
-                format!("r_{}", self.newest)
+                (format!("r_{}", self.newest), None)
             }
         };
         self.last = Some((id.clone(), now));
@@ -568,6 +577,7 @@ impl Repeats {
             agreed: agreed.map(Yes::to),
             asks_each: false,
             sent: None,
+            heard,
             is_counted: false,
         };
         self.all.splice(at..(at + 1).min(self.all.len()), [one]);
@@ -692,6 +702,9 @@ impl Repeats {
             Came::Done | Came::Stopped | Came::Nothing => one.unseen,
         };
         let is_heard = matches!(came, Came::IsSo | Came::Done);
+        if came == Came::IsSo {
+            one.heard.clone_from(&one.wish.is);
+        }
         let over = match came {
             Came::Nothing => (one.in_vain >= IN_VAIN).then_some(Over::InVain),
             Came::Stopped => None,
@@ -1790,6 +1803,36 @@ mod tests {
         again.woke(NOW + 10.0);
         assert!(again.due(NOW + 10.0).is_none());
         assert!(again.due(NOW + 600.0).is_some());
+    }
+
+    /// "Each time Ada writes, answer her": also when Dardo ends before the answer is out, or says that it is.
+    #[test]
+    fn what_was_so_stands_on_the_disk_before_its_message_goes() {
+        let each = Wish {
+            always: true,
+            then: Some("answer her".into()),
+            ..looks(60)
+        };
+        let mut repeats = Repeats::default();
+        let begins = |repeats: &mut Repeats, now: f64| {
+            let answer = Some(message("Ada", "I am driving"));
+            repeats.begin_doubtless(each.clone(), answer, now).unwrap().id.clone()
+        };
+        let has_been_so = |repeats: &Repeats| kept(repeats).get("r_1").unwrap().has_been_so();
+        begins(&mut repeats, NOW);
+        turn(&mut repeats, NOW, 1.0, Came::NotYet(None));
+        assert!(!has_been_so(&repeats));
+        turn(&mut repeats, NOW + 60.0, 1.0, Came::IsSo);
+        assert!(has_been_so(&repeats));
+        // What is not so now, or not in sight, was so all the same, and so it is when they say the same once more.
+        turn(&mut repeats, NOW + 120.0, 1.0, Came::NotYet(None));
+        turn(&mut repeats, NOW + 180.0, 1.0, Came::Unseen);
+        assert_eq!(begins(&mut repeats, NOW + 200.0), "r_1");
+        assert!(has_been_so(&repeats));
+        // Nobody has heard of what they look for from now on.
+        let theo = RepeatTo::Until(Some(RepeatUntil::Is("Theo has written".into())));
+        repeats.change("r_1", &theo, NOW + 210.0).unwrap();
+        assert!(!has_been_so(&repeats));
     }
 
     /// "Twice" is two messages, whatever happens to their turns.

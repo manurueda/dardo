@@ -9,10 +9,10 @@ use std::time::Duration;
 
 use dardo_gate::{
     Ask, AskedFor, Effect, Effects, Reply, gets_to_nobody, is_begun, is_send, is_still, is_the_message,
-    may_send_unseen, reader, speaks_against,
+    may_send_unseen, reader, speaks_against, takes_a_message,
 };
 use dardo_kernel::Frame;
-use dardo_kernel::decider::{self, NOT_SHOWN, Observation, SHOWN, asks_for, goes_to, is_so};
+use dardo_kernel::decider::{self, NOT_SHOWN, NOTHING_TO_SEE, Observation, SHOWN, asks_for, goes_to, is_so};
 use dardo_lines::apps::{is_browser, is_terminal, is_terminal_by_name};
 use dardo_lines::keys::has_line_break;
 use dardo_lines::repeating::{Message, Words};
@@ -22,12 +22,12 @@ use dardo_protocol::brain::RepeatKind;
 use dardo_protocol::{AxPlace, Mode};
 use dardo_repeat::{Repeat, says_the_same};
 use dardo_text::unicode::lower_without_marks;
-use serde_json::json;
+use serde_json::{Map, json};
 use tokio::time::{Instant, sleep, timeout};
 
 use super::question::{names, question};
 use super::written::Written;
-use super::{ANSWER, IN_THE_WAY, alone, are_at_something, deed, now, sent_since, times};
+use super::{ANSWER, IN_THE_WAY, alone, are_at_something, deed, now, sent_since, shown, times};
 use crate::session::client::TELLS_WITHIN;
 use crate::session::planning::Planning;
 use crate::session::workplace::Workplace;
@@ -241,12 +241,57 @@ impl OneYes {
         if self.stands_there() {
             return Some(Unseen::Typed);
         }
-        let is_draft = |field: &Element| is_begun(slice::from_ref(field)) && !is_name(&field.value, &one);
+        let is_draft = |field: &&Element| is_begun(slice::from_ref(*field)) && !is_name(&field.value, &one);
         let has_the_keys = self.has_the_keys().await;
+        let listed = self.listed().await.unwrap_or_default();
         // On a Mac only the list says what is written there.
-        let field = has_the_keys.into_iter().chain(self.listed().await).find(is_draft)?;
-        // Behind their windows it is where they are themselves.
-        self.goes_out_there(&one, Some(&field)).await.then_some(Unseen::Begun)
+        let draft = has_the_keys.iter().chain(&listed).find(is_draft);
+        let may_be_there = match draft.or_else(|| listed.iter().find(|field| takes_a_message(field))) {
+            Some(field) if self.goes_out_there(&one, Some(field)).await => draft.is_some(),
+            // Behind their windows the list is of where they are themselves.
+            _ => self.may_be_begun(&one).await,
+        };
+        may_be_there.then_some(Unseen::Begun)
+    }
+
+    /// Whether something may stand in the app where this goes out, which does not say so: whoever can see it does. What
+    /// nobody can see, or not for certain, may be.
+    async fn may_be_begun(&self, one: &Repeat) -> bool {
+        let (place, reported) = (&self.place, &self.place.client.reported);
+        let acted = reported.acted();
+        let sees = async {
+            let judge = self.planning.looker().ok()??;
+            let app = one
+                .message()
+                .map(|message| message.app.clone())
+                .or_else(|| place.app())?;
+            // What the line before this one did may not be drawn yet.
+            sleep(RESTS).await;
+            let picture = match place.terms.mode() {
+                // The screen shows another app then.
+                Mode::Background => alone(place, &app).await?,
+                _ => shown(place, Some(&app)).await?,
+            };
+            let state = Map::from_iter([(decider::APP.to_owned(), json!(app))]);
+            let about = Observation {
+                text: "",
+                images: &[picture],
+                state: Some(&state),
+            };
+            let answers = timeout(ANSWER, judge.decide(&[decider::is_begun()], about))
+                .await
+                .ok()?
+                .ok()?;
+            let answer = answers.first()?;
+            Some(
+                [NOT_SHOWN, NOTHING_TO_SEE]
+                    .iter()
+                    .any(|choice| answer.is_surely(choice, SURE)),
+            )
+        };
+        let is_empty = sees.await == Some(true);
+        // What they have written since is not on that picture.
+        !is_empty || reported.acted() != acted || are_at_something(&place.client)
     }
 
     /// Whether that is in the app where the message goes out.
@@ -283,7 +328,7 @@ impl OneYes {
         let by_return = line.presses_return();
         if only_sends && is_free && may_send_unseen(&line, on) {
             // The words of what they want sent made it ask, and nothing else.
-            let is_written = self.stands_there() || is_begun(&self.listed().await);
+            let is_written = self.stands_there() || self.listed().await.is_some_and(|all| is_begun(&all));
             return (!is_written).then_some(Answer::Opens);
         }
         let written = self.written.borrow().sent_from(on, by_return).map(str::to_owned);
@@ -304,7 +349,8 @@ impl OneYes {
         if !is_the_message(&message.words, deed(&one.wish), &written) || !is_in(place, &message.app, on).await {
             return None;
         }
-        if speaks_against(on, &self.listed().await, &message.to, &written) {
+        let listed = self.listed().await.unwrap_or_default();
+        if speaks_against(on, &listed, &message.to, &written) {
             return None;
         }
         let sees = self.sees(&one, &message, &written).await?;
@@ -345,11 +391,11 @@ impl OneYes {
         }
     }
 
-    /// What the app in front shows, as far as it says that.
-    async fn listed(&self) -> Vec<Element> {
+    /// What the app in front shows. `None`: it did not say, or not all of it.
+    async fn listed(&self) -> Option<Vec<Element>> {
         match self.place.terms.can("ax.query") {
-            true => self.place.client.in_front(TAKES_ITS_TIME).await.unwrap_or_default(),
-            false => vec![],
+            true => self.place.client.in_front(TAKES_ITS_TIME).await,
+            false => None,
         }
     }
 

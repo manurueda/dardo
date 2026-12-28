@@ -51,11 +51,15 @@ pub(crate) fn says_what_it_is(on: &Element) -> bool {
     takes_text(on) || is_send(on) || names.any(says_what_it_does)
 }
 
+/// A message can stand in this field.
+pub fn takes_a_message(field: &Element) -> bool {
+    is_text_input(field) && !gets_to_nobody(field)
+}
+
 /// Somebody has begun to write, and a click could send that.
 pub fn is_begun(listed: &[Element]) -> bool {
-    let counts = |field: &&Element| is_text_input(field) && !gets_to_nobody(field);
     let holds = |field: &Element| ![String::new(), bare(&field.placeholder)].contains(&bare(&field.value));
-    listed.iter().filter(counts).any(holds)
+    listed.iter().filter(|field| takes_a_message(field)).any(holds)
 }
 
 /// The app says that this goes to somebody else, or that more stands in the field than what was `written` there. `on`:

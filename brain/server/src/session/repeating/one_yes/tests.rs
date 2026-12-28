@@ -708,6 +708,8 @@ async fn somebody_looks_for_a_draft_that_the_app_does_not_list() {
             let decider = &world.services.decider;
             decider.choices.borrow_mut().insert("is_begun".into(), stands.into());
             decider.probability.set(sure);
+            // The first turn begins with a look, and by then the app is slow.
+            decider.delay.set(Duration::from_secs(1));
             begins(&world, ASKS, true).await.unwrap();
             world.app.tells_in.set(Duration::from_secs(tells_in));
             for turn in 1..4 {
@@ -1740,7 +1742,7 @@ async fn one_of_an_older_version_that_answers_each_time_asks_once() {
     let one = kept[0].as_object_mut().unwrap();
     one.retain(|name, _| !["agreed", "sent", "heard"].contains(&&**name));
     let world = opened_with(&kept, SHOWN).await;
-    minutes(&world, 1).await;
+    minutes(&world, 2).await;
     assert_eq!(came_of_it(&world), (0, 0, 1));
     answer(&world, true).await;
     pass(30).await;
