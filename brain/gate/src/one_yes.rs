@@ -41,12 +41,14 @@ pub fn is_send(on: &Element) -> bool {
 pub fn may_send_unseen(cmd: &Command, on: Option<&Element>) -> bool {
     let presses =
         uses_a_button(cmd) || matches!(cmd.verb, Verb::Use(_, Deed::Press)) || matches!(cmd.keys(), ["space"]);
+    presses && !on.is_some_and(says_what_it_is)
+}
+
+/// It takes text, or has a name that says more than how it looks.
+pub(crate) fn says_what_it_is(on: &Element) -> bool {
     let says_what_it_does = |name: &String| dictated::words(&plain(name)).any(|word| !LOOKS.contains(&word));
-    let is_known = |on: &Element| {
-        let mut names = [&on.title, &on.label, &on.help].into_iter();
-        takes_text(on) || is_send(on) || names.any(says_what_it_does)
-    };
-    presses && !on.is_some_and(is_known)
+    let mut names = [&on.title, &on.label, &on.help].into_iter();
+    takes_text(on) || is_send(on) || names.any(says_what_it_does)
 }
 
 /// Somebody has begun to write, and a click could send that.

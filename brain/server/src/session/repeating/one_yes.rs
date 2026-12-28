@@ -239,7 +239,8 @@ impl OneYes {
             false => None,
         };
         let is_draft = |field: &Element| is_begun(slice::from_ref(field)) && !is_name(&field.value, &one);
-        let field = has_the_keys.filter(is_draft)?;
+        // On a Mac only the list says what is written there.
+        let field = has_the_keys.into_iter().chain(self.listed().await).find(is_draft)?;
         // Behind their windows it is where they are themselves.
         self.goes_out_there(&one, Some(&field)).await.then_some(Unseen::Begun)
     }

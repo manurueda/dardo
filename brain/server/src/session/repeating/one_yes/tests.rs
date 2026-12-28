@@ -429,6 +429,60 @@ async fn nothing_goes_out_by_what_nobody_can_name() {
     assert_eq!(world.app.lines(), ["type \"Marta?\""]);
 }
 
+/// An app that is busy says too late what has the keys, and some never do. It is looked at and counted all the same,
+/// whatever the words of the wish are.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn somebody_looks_also_where_the_app_says_nothing() {
+    for job in [
+        "Ask Marta how it is going",
+        "Pregúntale a Marta cómo va",
+        "Envíale a Marta: ¿cómo vas?",
+    ] {
+        for late in [None, Some(400)] {
+            let world = chat(WRITES).await;
+            match late {
+                Some(late) => world.app.tells_in.set(Duration::from_millis(late)),
+                None => drop((world.app.there.take(), world.app.focused.take())),
+            }
+            begins(&world, &ASKS.replace("Ask Marta how it is going", job), true)
+                .await
+                .unwrap();
+            pass(11 * 600).await;
+            assert_eq!(
+                (sent(&world), questions(&world).len()),
+                (10, 2),
+                "{job}, {late:?}: {:?}",
+                questions(&world)
+            );
+            let world = chat(WRITES).await;
+            drop((world.app.there.take(), world.app.focused.take()));
+            sees(&world, NOT_SHOWN, NOT_SHOWN);
+            begins(&world, &ASKS.replace("Ask Marta how it is going", job), true)
+                .await
+                .unwrap();
+            pass(30).await;
+            assert!(waits(&world, 1), "{job}: {:?}", world.app.lines());
+        }
+    }
+}
+
+/// Tab goes from the field to the arrow that sends, and nobody can say what it is.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn return_on_what_has_no_name_waits_for_them() {
+    for name in ["", "Arrow up"] {
+        let world = chat("type \"How is it going?\"\npress tab\npress enter\nDONE Sent.").await;
+        begins(&world, ASKS, true).await.unwrap();
+        let tab = async {
+            while !world.app.lines().iter().any(|line| line == "press tab") {
+                sleep(Duration::from_millis(1)).await;
+            }
+            world.app.focused.replace(Some(button(name)));
+        };
+        join(tab, pass(30)).await;
+        assert!(waits(&world, 1), "{name:?}: {:?}", world.app.lines());
+    }
+}
+
 /// Nor what they have begun to write there, or what a turn before this one could not send.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_draft_goes_out_by_nothing_that_nobody_can_name() {
@@ -454,6 +508,16 @@ async fn a_draft_goes_out_by_nothing_that_nobody_can_name() {
             (usize::from(goes), !goes),
             "{has_the_keys}"
         );
+    }
+    // On a Mac what has the keys does not say what is written in it.
+    for writes in ["click 20 20", "press space"] {
+        let world = chat(&format!("{writes}\nDONE Nothing went out.")).await;
+        world.app.there.replace(None);
+        world.app.focused.replace(Some(button("")));
+        world.app.shows.replace(vec![field("Message", CHAT, "Sorry about")]);
+        begins(&world, ASKS, true).await.unwrap();
+        pass(30).await;
+        assert!(world.app.lines().is_empty(), "{:?}", world.app.lines());
     }
 }
 

@@ -16,6 +16,7 @@ use crate::effect::{Effect, Effects};
 use crate::fields::{is_text_input, only_helps_to_write, takes_requests};
 use crate::keys::{is_delete_key, is_focus_key};
 use crate::misread::Meant;
+use crate::one_yes::says_what_it_is;
 use crate::words::{effects, mild_level};
 
 const LEVELS: u32 = 5;
@@ -103,6 +104,11 @@ impl Case<'_> {
             Some(asked) if !is_told => &effects(&action) | asked,
             _ => effects(judged),
         };
+        // By itself, with nobody there: that Return may send, whatever the words of the wish are.
+        let is_known = || self.elements.iter().any(|on| says_what_it_is(on));
+        if self.asked.is_by_itself() && self.cmd.presses_return() && !is_known() {
+            does.insert(Effect::Sends);
+        }
         // "Everyone can reply" has a word for it in its name.
         if is_told && self.on().is_some_and(only_helps_to_write) {
             does.remove(&Effect::Sends);
