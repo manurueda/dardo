@@ -466,6 +466,28 @@ async fn somebody_looks_also_where_the_app_says_nothing() {
     }
 }
 
+/// Nor does one go out without the question that they were promised before each.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn who_is_asked_before_each_is_so_where_the_app_says_nothing() {
+    for (fits, asks_first) in [(None, false), (Some(false), false), (Some(true), true)] {
+        for job in ["Ask Marta how it is going", "Envíale a Marta: ¿cómo vas?"] {
+            let world = chat(WRITES).await;
+            world.app.fits.set(fits);
+            drop((world.app.there.take(), world.app.focused.take()));
+            let wish = ASKS.replace("Ask Marta how it is going", job);
+            let said = if asks_first {
+                format!("{wish} and ask me before you send it")
+            } else {
+                wish.clone()
+            };
+            let hears = says(&world, &said, &wish, None).await.unwrap_or_else(|hears| hears);
+            assert!(hears.contains("before each message"), "{hears}");
+            pass(30).await;
+            assert!(waits(&world, 0), "{fits:?} {job}: {:?}", world.app.lines());
+        }
+    }
+}
+
 /// Tab goes from the field to the arrow that sends, and nobody can say what it is.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn return_on_what_has_no_name_waits_for_them() {
