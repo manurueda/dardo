@@ -80,6 +80,9 @@ What counts, above all:
   a microphone, as on a call, it hears nothing more until that is over, unless you
   tell it to with Control twice. What macOS hears by itself, as for "Hey Siri", does
   not count. It knows nothing of a call on a phone beside your Mac: mute it for that.
+  On Windows and Linux it is the same for as long as Dardo's terminal is open, once you
+  have said yes to the microphone. There it can take two seconds until it knows of a call,
+  the words go to whoever thinks, and `--stt off` never opens the microphone.
 - **Your silence.** What you did not ask for is on the screen for three seconds, or as
   many as you chose in the settings, and then it happens, unless you say anything but a
   yes or thanks. With "At once" in its place it just happens, and so it does once you

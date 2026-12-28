@@ -591,7 +591,7 @@ Sus límites
 
 **Necesita un plan de pago de Claude.** Lo que le pides cuenta para los límites de ese plan. [Otro modelo](#models) puede pensar en su lugar, pero todo lo que has visto arriba se hizo con Claude.
 
-**Solo le puedes hablar.** No hay dónde escribirle. En Windows y Linux es al revés.
+**Solo le puedes hablar.** No hay dónde escribirle. En Windows y Linux puedes hacer las dos cosas.
 
 ## install.title
 Instalarlo
@@ -705,7 +705,7 @@ Preguntas
 
 **¿Por qué me sigue una segunda flecha junto al puntero?** Es Dardo. Su luz dice si te está oyendo. Para esconderla hasta que tenga algo que decir, desactiva **Mostrar la flecha junto al ratón** en los ajustes.
 
-**¿Hay uno para Windows o Linux?** Hay una primera versión de prueba para los dos, en un terminal: le escribes, y todavía no tiene voz. Nadie nos ha contado todavía qué tal va en su propio ordenador. [Puedes estrenarla tú]({root}docs/preview.md) (en inglés).
+**¿Hay uno para Windows o Linux?** Hay una primera versión de prueba para los dos, en un terminal: le hablas o le escribes, y te contesta por escrito. Nadie nos ha contado todavía qué tal va en su propio ordenador. [Puedes estrenarla tú]({root}docs/preview.md) (en inglés).
 
 ## privacy.title
 Privacidad

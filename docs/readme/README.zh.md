@@ -149,7 +149,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 **你得有付费的 Claude 订阅**。你让它做的事，都算进这份订阅的用量。[别的模型](#models)也能用，只是你在上面看到的，会少掉一些。
 
-**你只能跟它说话**。没有打字的地方。在 Windows 和 Linux 上正好反过来。
+**你只能跟它说话**。没有打字的地方。在 Windows 和 Linux 上，说话和打字都行。
 
 <a id="install"></a>
 
@@ -322,7 +322,7 @@ Dardo 在你的 Mac 上启动的，就是 Anthropic 原装的 `claude` 程序，
 <details>
 <summary><b>有 Windows 或 Linux 版吗？</b></summary>
 
-两个都有了第一个预览版，在终端里用：你打字，语音还没有。放到自己的电脑上用起来怎么样，还没有人告诉过我们。[你可以来当第一个](../../docs/preview.md)（英文）。
+两个都有了第一个预览版，在终端里用：你说话或者打字，它用文字回答。放到自己的电脑上用起来怎么样，还没有人告诉过我们。[你可以来当第一个](../../docs/preview.md)（英文）。
 
 </details>
 

@@ -149,7 +149,7 @@ O [Glide](https://github.com/wrong-nebula/glide) é outro agente aberto para o M
 
 **Ele precisa de um plano pago do Claude.** O que você pede conta para os limites desse plano. [Outros modelos](#models) também funcionam, com menos do que você viu acima.
 
-**Você só pode falar com ele.** Não há onde digitar. No Windows e no Linux é o contrário.
+**Você só pode falar com ele.** Não há onde digitar. No Windows e no Linux dá para fazer as duas coisas.
 
 <a id="install"></a>
 
@@ -322,7 +322,7 @@ Do que você pedir: “lembra que o meu terminal é o Ghostty”. Com “o que v
 <details>
 <summary><b>Existe para Windows ou Linux?</b></summary>
 
-Existe uma primeira prévia para os dois, em um terminal: você digita, e ela ainda não tem voz. Até agora ninguém nos contou como ela se sai no próprio computador. [Você pode ser a primeira pessoa](../../docs/preview.md) (em inglês).
+Existe uma primeira prévia para os dois, em um terminal: você fala ou digita, e ela responde por escrito. Até agora ninguém nos contou como ela se sai no próprio computador. [Você pode ser a primeira pessoa](../../docs/preview.md) (em inglês).
 
 </details>
 

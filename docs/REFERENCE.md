@@ -395,10 +395,10 @@ Qwen can be your `live_provider` for `dardo serve`, and then your voice goes the
 
 ## Windows and Linux
 
-There is a first preview for both: Dardo in a terminal, where you type what you want and it does it with
-your mouse and keyboard. It has the same brain, and no voice yet. Tests try each change in real windows of
-both systems, but **nobody has told us yet how it does on a desktop of their own**. [How to try it](preview.md)
-takes a page.
+There is a first preview for both: Dardo in a terminal, where you say or type what you want and it does it
+with your mouse and keyboard. It has the same brain and the same speech model, and it answers in writing. Tests
+try each change in real windows of both systems, but **nobody has told us yet how it does on a desktop of
+their own, or with a microphone of their own**. [How to try it](preview.md) takes a page.
 
 The guides for [Windows](../windows/README.md) and [Linux](../linux/README.md) say what works there and
 what does not. A shortcut that you tell it holds until the program ends. One that is to stay goes into

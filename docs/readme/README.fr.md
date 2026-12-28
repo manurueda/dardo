@@ -149,7 +149,7 @@ De votre dernier mot jusqu’au moment où il dit que c’est fait. Sur des page
 
 **Il lui faut un abonnement Claude payant.** Ce que vous demandez compte dans les limites de cet abonnement. [D’autres modèles](#models) marchent aussi, avec moins de ce que vous avez vu plus haut.
 
-**Vous pouvez seulement lui parler.** Il n’y a pas d’endroit où écrire. Sous Windows et Linux, c’est l’inverse.
+**Vous pouvez seulement lui parler.** Il n’y a pas d’endroit où écrire. Sous Windows et Linux, vous pouvez faire les deux.
 
 <a id="install"></a>
 
@@ -322,7 +322,7 @@ C’est Dardo. Sa lumière montre s’il vous entend. Pour la cacher tant qu’i
 <details>
 <summary><b>Y en a-t-il un pour Windows ou Linux ?</b></summary>
 
-Il y a un premier aperçu des deux, dans un terminal : vous lui écrivez, il n’a pas encore de voix. Personne ne nous a encore dit ce que ça donne sur son propre ordinateur. [À vous d’ouvrir le bal](../../docs/preview.md) (en anglais).
+Il y a un premier aperçu des deux, dans un terminal : vous lui parlez ou vous lui écrivez, et il répond par écrit. Personne ne nous a encore dit ce que ça donne sur son propre ordinateur. [À vous d’ouvrir le bal](../../docs/preview.md) (en anglais).
 
 </details>
 

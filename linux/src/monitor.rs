@@ -602,7 +602,9 @@ mod tests {
         assert!(!STOP_SHORTCUT_TRIGGER.ends_with("Escape"), "{STOP_SHORTCUT_TRIGGER}");
         assert_ne!(STOP_SHORTCUT_TRIGGER, TALK_SHORTCUT_TRIGGER);
         let guides = [include_str!("../README.md"), include_str!("../packaging/README.txt")];
-        assert!(guides.iter().all(|guide| guide.contains("Super+Backspace")));
+        for keys in ["Super+Backspace", "Super+Enter"] {
+            assert!(guides.iter().all(|guide| guide.contains(keys)), "{keys}");
+        }
     }
 
     #[test]

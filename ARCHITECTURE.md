@@ -190,7 +190,7 @@ others. All numbers are in [BENCHMARKS.md](BENCHMARKS.md).
   because the microphone is gone or muted, the app sends silence, and what they
   said has an end.
 - Muted, or while another app has the microphone, nobody hears them, and what they
-  asked for goes on (`yielding.rs` in `mac/app`).
+  asked for goes on (`yielding.rs` in `mac/app`, `voice/listening.rs` in `console`).
 
 ## Who goes first
 
@@ -473,7 +473,7 @@ A crate uses only those below it.
 
 | | One job |
 |---|---|
-| `console` | What the programs for a terminal share: what the user types and is asked, their consent, the session, what opens by its name, what is private, what is safe |
+| `console` | What the programs for a terminal share: what the user says, types and is asked, their consent, the session, what opens by its name, what is private, what is safe |
 | `windows`, `linux` | What only that system has: pictures, elements, mouse and keys, its apps and their windows |
 | `protocol` | What an app and the brain say to each other, checked against its [schema](protocol/README.md) |
 | `notices` | Names everybody whose work is in a program, with the words that go with it, and refuses a license that `deny.toml` does not allow. It is in no program |

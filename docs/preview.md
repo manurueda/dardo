@@ -1,8 +1,8 @@
 # Try Dardo on Windows or Linux
 
-This is a first preview: Dardo in a terminal. You type what you want, and it does it with your
+This is a first preview: Dardo in a terminal. You say or type what you want, and it does it with your
 mouse and keyboard. Tests try each change in real windows, but **nobody has told us yet how
-it does on a desktop of their own**. Stay with it while it works, and
+it does on a desktop of their own, or with a microphone of their own**. Stay with it while it works, and
 [tell us](https://github.com/manurueda/dardo/issues) what went wrong.
 
 1. Get [Claude Code](https://claude.com/claude-code) for the terminal, start it once and sign in.
@@ -10,6 +10,7 @@ it does on a desktop of their own**. Stay with it while it works, and
    You do not want it? Codex, an API key, Ollama or [a server of your own](#a-model-of-your-own) will do.
 2. Get `Dardo-for-Windows.zip` or `Dardo-for-Linux.tar.gz` from the
    [releases](https://github.com/manurueda/dardo/releases), and unpack it.
+   On Windows leave its files together: `dardo.exe` alone cannot hear you.
 3. **Windows:** double-click `dardo`. Nobody has signed it yet, so Windows warns you: click "More
    info", then "Run anyway". Where Smart App Control is on, it does not start.
    **Linux** (Intel or AMD; Ubuntu 24.04, Debian 13, Fedora 40 or newer): log in with X11, which
@@ -17,14 +18,24 @@ it does on a desktop of their own**. Stay with it while it works, and
    `./dardo`. Nobody has tried Wayland, where you stop it in another way: read `README.txt` first.
 4. The first time it asks who should think. Type the number of one that it lists and press Enter. The
    last one is a server of your own.
-5. It asks for your yes, because pictures of your main screen go to whoever thinks, and because it uses
-   your mouse and keyboard. If you agree, type `y` and press Enter.
-6. Type what you want, such as: open Notepad and write a shopping list.
+5. It asks for your yes, because pictures of your main screen go to whoever thinks, because it uses your
+   mouse and keyboard, and because it listens to your microphone. If you agree, type `y` and press Enter.
+   Then it fetches a speech model, once: 481 MB. You can type meanwhile.
+6. When it says that it is listening, say what you want, or type it, such as: open Notepad and write a
+   shopping list.
 
 **To stop it,** press Esc twice, or click or press any key while it works. `exit` ends it. Before it
 sends or deletes something that you did not ask for, it tells you for five seconds: type `no` and
 press Enter, and it does not. A payment waits until you type `yes, pay`.
-**It cannot yet** hear you or talk, see a second screen, go to a tab by its name or update itself.
+
+**To mute it,** press Control twice, or type `mute`. The same again, or `unmute`, and it listens. On Wayland
+the keys are Super+Enter. While another program uses the microphone, as on a call, Dardo hears nothing. It
+cannot tell your voice from another one, so mute it when others talk. `dardo --stt off` never listens.
+**What you say** is written down on your own computer: the words go to whoever thinks, and your voice to
+nobody, unless your settings name a service for it.
+
+**It cannot yet** talk back, so you read what it answers. Nor can it see a second screen, go to a tab by its
+name or update itself.
 
 ## A model of your own
 

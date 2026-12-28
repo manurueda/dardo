@@ -591,7 +591,7 @@ Ses limites
 
 **Il lui faut un abonnement Claude payant.** Ce que vous demandez compte dans les limites de cet abonnement. [D’autres modèles](#models) marchent aussi, avec moins de ce que vous avez vu plus haut.
 
-**Vous pouvez seulement lui parler.** Il n’y a pas d’endroit où écrire. Sous Windows et Linux, c’est l’inverse.
+**Vous pouvez seulement lui parler.** Il n’y a pas d’endroit où écrire. Sous Windows et Linux, vous pouvez faire les deux.
 
 ## install.title
 Installation
@@ -705,7 +705,7 @@ Questions
 
 **Pourquoi une deuxième flèche suit-elle mon pointeur ?** C’est Dardo. Sa lumière montre s’il vous entend. Pour la cacher tant qu’il n’a rien à dire, désactivez **Afficher la flèche à côté de ma souris** dans les réglages.
 
-**Y en a-t-il un pour Windows ou Linux ?** Il y a un premier aperçu des deux, dans un terminal : vous lui écrivez, il n’a pas encore de voix. Personne ne nous a encore dit ce que ça donne sur son propre ordinateur. [À vous d’ouvrir le bal]({root}docs/preview.md) (en anglais).
+**Y en a-t-il un pour Windows ou Linux ?** Il y a un premier aperçu des deux, dans un terminal : vous lui parlez ou vous lui écrivez, et il répond par écrit. Personne ne nous a encore dit ce que ça donne sur son propre ordinateur. [À vous d’ouvrir le bal]({root}docs/preview.md) (en anglais).
 
 ## privacy.title
 Vie privée

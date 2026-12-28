@@ -591,7 +591,7 @@ I suoi limiti
 
 **Gli serve un abbonamento a pagamento a Claude.** Quello che chiedi pesa sui limiti di quell’abbonamento. Funzionano anche [altri modelli](#models), con meno di quello che hai visto qui sopra.
 
-**Puoi soltanto parlargli.** Non c’è un posto dove scrivere. Su Windows e Linux è il contrario.
+**Puoi soltanto parlargli.** Non c’è un posto dove scrivere. Su Windows e Linux puoi fare tutte e due le cose.
 
 ## install.title
 Come si installa
@@ -705,7 +705,7 @@ Domande
 
 **Perché una seconda freccia segue il mio puntatore?** È Dardo. La sua luce mostra se ti sente. Per nasconderla finché non ha qualcosa da dire, disattiva **Mostra la freccia accanto al mio mouse** nelle impostazioni.
 
-**Ce n’è uno per Windows o Linux?** C’è una prima versione di prova per tutti e due, in un terminale: tu scrivi, e la voce non c’è ancora. Nessuno ci ha ancora raccontato come va sul proprio computer. [Potresti cominciare tu]({root}docs/preview.md) (in inglese).
+**Ce n’è uno per Windows o Linux?** C’è una prima versione di prova per tutti e due, in un terminale: tu parli o scrivi, e lui risponde per iscritto. Nessuno ci ha ancora raccontato come va sul proprio computer. [Potresti cominciare tu]({root}docs/preview.md) (in inglese).
 
 ## privacy.title
 Privacy

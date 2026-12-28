@@ -149,7 +149,7 @@ Desde tu última palabra hasta que dice que está hecho. En páginas nuestras: n
 
 **Necesita un plan de pago de Claude.** Lo que le pides cuenta para los límites de ese plan. [Otro modelo](#models) puede pensar en su lugar, pero todo lo que has visto arriba se hizo con Claude.
 
-**Solo le puedes hablar.** No hay dónde escribirle. En Windows y Linux es al revés.
+**Solo le puedes hablar.** No hay dónde escribirle. En Windows y Linux puedes hacer las dos cosas.
 
 <a id="install"></a>
 
@@ -322,7 +322,7 @@ Es Dardo. Su luz dice si te está oyendo. Para esconderla hasta que tenga algo q
 <details>
 <summary><b>¿Hay uno para Windows o Linux?</b></summary>
 
-Hay una primera versión de prueba para los dos, en un terminal: le escribes, y todavía no tiene voz. Nadie nos ha contado todavía qué tal va en su propio ordenador. [Puedes estrenarla tú](../../docs/preview.md) (en inglés).
+Hay una primera versión de prueba para los dos, en un terminal: le hablas o le escribes, y te contesta por escrito. Nadie nos ha contado todavía qué tal va en su propio ordenador. [Puedes estrenarla tú](../../docs/preview.md) (en inglés).
 
 </details>
 

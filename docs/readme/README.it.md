@@ -149,7 +149,7 @@ Dalla tua ultima parola fino a quando dice che è fatto. Su pagine nostre: nessu
 
 **Gli serve un abbonamento a pagamento a Claude.** Quello che chiedi pesa sui limiti di quell’abbonamento. Funzionano anche [altri modelli](#models), con meno di quello che hai visto qui sopra.
 
-**Puoi soltanto parlargli.** Non c’è un posto dove scrivere. Su Windows e Linux è il contrario.
+**Puoi soltanto parlargli.** Non c’è un posto dove scrivere. Su Windows e Linux puoi fare tutte e due le cose.
 
 <a id="install"></a>
 
@@ -322,7 +322,7 @@ Di quello che gli dici di ricordare: «ricordati che il mio terminale è Ghostty
 <details>
 <summary><b>Ce n’è uno per Windows o Linux?</b></summary>
 
-C’è una prima versione di prova per tutti e due, in un terminale: tu scrivi, e la voce non c’è ancora. Nessuno ci ha ancora raccontato come va sul proprio computer. [Potresti cominciare tu](../../docs/preview.md) (in inglese).
+C’è una prima versione di prova per tutti e due, in un terminale: tu parli o scrivi, e lui risponde per iscritto. Nessuno ci ha ancora raccontato come va sul proprio computer. [Potresti cominciare tu](../../docs/preview.md) (in inglese).
 
 </details>
 

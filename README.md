@@ -149,7 +149,7 @@ From your last word until it says that it is done. On pages of our own: nobody g
 
 **It needs a paid Claude plan.** What you ask counts toward the limits of that plan. [Another model](#models) can do the thinking instead, but what you saw above was all done with Claude.
 
-**You can only talk to it.** There is no place to type. On Windows and Linux it is the other way round.
+**You can only talk to it.** There is no place to type. On Windows and Linux you can do both.
 
 <a id="install"></a>
 
@@ -322,7 +322,7 @@ That is Dardo. Its light shows whether it hears you. To hide it until it has som
 <details>
 <summary><b>Is there one for Windows or Linux?</b></summary>
 
-There is a first preview of both, in a terminal: you type, and it has no voice yet. Nobody has told us yet how it does on a desktop of their own. [You could be the first](docs/preview.md).
+There is a first preview of both, in a terminal: you talk to it or type, and it answers in writing. Nobody has told us yet how it does on a desktop of their own. [You could be the first](docs/preview.md).
 
 </details>
 

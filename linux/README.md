@@ -1,7 +1,8 @@
 # Dardo for Linux
 
-A first preview: one program, for a terminal, on X11 and on Wayland. The brain
-is part of it, so nothing else has to run, and it opens no port.
+A first preview: one program, for a terminal, on X11 and on Wayland. You say what you
+want done, or type it. The brain is part of it, so nothing else has to run, and it opens
+no port.
 
 `Dardo-for-Linux.tar.gz` holds the program, how to start it and which packages
 it needs. It is for Intel and AMD, and for a glibc of 2.39 or later: Ubuntu
@@ -11,7 +12,8 @@ needs a desktop that has the GlobalShortcuts portal, such as GNOME 48; without i
 Dardo says so and does not start to act.
 
 ```
-dardo                                      # asks you what to do, time after time
+dardo                                      # listens, and does what you say or type, time after time
+dardo --stt off                            # the same, but you only type, and no microphone is open
 dardo --text "find the invoice of March"   # does that and ends
 dardo --mode dry-run                       # tells what it would do, and does nothing
 dardo --mode background --private gedit --text "write down the date"
@@ -21,11 +23,30 @@ dardo models                               # who else can think, and what each o
 dardo --help
 ```
 
+After your yes it listens to the microphone that you have picked in the settings of your
+desktop, for as long as its terminal is open. You just talk, as on the Mac, but it does
+not talk back: you read what it answers. A speech model on your computer writes down what
+you say. The words go to whoever thinks, and your voice goes to nobody, unless your
+settings name a service for it. Dardo fetches that model the first time, 481 MB, into
+`~/.dardo/models`, and you can type meanwhile. It hears through PipeWire: where that does
+not run, it says so and you type.
+
+On X11 Control twice, with no other key, mutes it, and twice again lets it hear you. So do
+the words `mute` and `unmute`, typed. While it is muted, keep Control down the second time,
+and it hears you for that long. On Wayland a shortcut does all of that, Super+Enter: once
+is like Control twice, and kept down is like Control kept down. Dardo cannot tell your
+voice from another one, so mute it when others talk. While another program uses a
+microphone, as on a call, it hears nothing, tells you which one that is, and goes on
+afterwards. With the same keys it hears you on the call, too.
+
+With `--provider openai:gpt-6-luna` it knows who thinks and not who talks: then it hears
+you only while you keep the keys down.
+
 Dardo works with your mouse and keyboard, in any app. On X11 Esc twice stops it,
 and so does what you press or click yourself while it works; it then lets go of
 whatever it held, as it does when you close its terminal. On Wayland no program
 sees what you press or click: there a shortcut stops it, Super+Backspace. The
-first time your desktop asks you about it, and you can choose other keys there.
+first time your desktop asks you about both, and you can choose other keys there.
 GNOME only does so for an app that it knows: put the program on your PATH as
 `dardo`, and `packaging/ai.dardo.app.desktop` into `~/.local/share/applications`.
 No desktop tells whether the keys work. If they do nothing, Ctrl+C in the terminal
@@ -115,7 +136,9 @@ parts that call Linux.
 | Hands, background | the actions of AT-SPI (one that means press, never just the first) and its text. Focus, points and keys are refused: the pointer never moves | the same |
 | Hands, drive | XTest | RemoteDesktop portal |
 | What opens | `.desktop` files, which are also the pages of the settings, and `xdg-open`. An app that runs already only comes to the front | the same, but no program is told of the windows: an app that runs is started again, and it counts as open once the picture changes |
-| The user | raw events of XInput2 | GlobalShortcuts portal, and only a shortcut the desktop says it bound. GNOME says so of keys that it keeps for itself, too, such as Super+Escape, and nobody hears them: Dardo proposes free ones. The end of the sharing: `Closed` of the portal, or the stream |
+| The microphone | PipeWire, with the feature `pipewire`: the one that is picked, and another one as soon as you pick that | the same |
+| Who else uses one | the streams that PipeWire tells of, by the names that they have there. A sound setting that shows how loud it is and a filter that takes the noise away do not count | the same |
+| The user | raw events of XInput2 | GlobalShortcuts portal, and only a shortcut the desktop says it bound. Without the one for the voice you type `mute` and `unmute`. GNOME says so of keys that it keeps for itself, too, such as Super+Escape, and nobody hears them: Dardo proposes free ones. The end of the sharing: `Closed` of the portal, or the stream |
 
 Which process a window belongs to is told by its number and the moment it was
 made. A mode that acts does not start without a way to stop it, and Dardo
@@ -139,8 +162,9 @@ gets one of its unused keys until the task is over. If your first layout is not
 a Latin one, that is every letter, and slow.
 
 Before each character it looks again: a key or a click of yours, or another
-window in front, end the line, and it lets go of whatever it held. With
-`--private` it types nothing unless that app is in front, and clicks nowhere
+window in front, end the line, and it lets go of whatever it held. While you hold
+Control, or the shortcut for the voice on Wayland, the line waits, for ten seconds in
+all. With `--private` it types nothing unless that app is in front, and clicks nowhere
 else. When you close its terminal it does so too, and gives back the layout, Caps
 Lock and the keys that it had borrowed. With `nohup` it goes on without one.
 
@@ -174,12 +198,18 @@ click would press and what has the keys; that the mouse and the keyboard write
 a sentence and press a button with an American, a Spanish and a Russian layout
 and with Caps Lock on, leave nothing held, and take no key of their own for the
 user's; that a text whose terminal is closed leaves the keyboard as it was; and that
-the whole program fills in a form with a scripted model, both ways.
+the whole program fills in a form with a scripted model, both ways. A stand-in for a
+desktop gives it the two shortcuts of Wayland, on a bus of its own.
+
+`scripts/voice.sh`, which it runs at the end, starts a PipeWire of its own, where a tone
+plays in place of a microphone: Dardo hears it as it is, goes on with another one that is
+picked, tells who else listens, and says so when there is no microphone or no PipeWire.
+No microphone of the machine is opened.
 
 GitHub runs all of it on Ubuntu 24.04 with every change
 (`.github/workflows/tests.yml`), and builds and starts the package there before a
 release (`packages.yml`). The portals of Wayland have never been tried on a real
-desktop.
+desktop, nor has the voice with a real microphone, a headset or a call.
 
 ## The package
 
