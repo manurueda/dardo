@@ -22,7 +22,7 @@ use tokio::time::Instant;
 pub use self::open::{Open, Payments, Pressing};
 use super::agreed::Agreed;
 use super::paying::Paying;
-use super::remembered::says_to_keep_it;
+use super::remembered::{says_to_keep_it, wants_it_kept};
 
 /// Of what the user said, in characters. They see the end of it.
 pub const MAX_WORDS: usize = 400;
@@ -756,6 +756,7 @@ impl Asked {
 
     fn notes(&self, words: &str, complete: bool, goes_on: bool) {
         self.let_go.take();
+        let nothing_came = self.is_new.get();
         if complete && !goes_on {
             self.wrote.take();
             self.is_new.set(true);
@@ -771,10 +772,12 @@ impl Asked {
             // Nobody can agree to what is still to come.
             return;
         }
+        // "Remember something." "My office is 312": only now can anything come of the first.
+        let is_it = nothing_came && said.last().is_some_and(|last| wants_it_kept(&last.words));
         said.push(Said {
             words: words.into(),
             complete,
-            goes_on: goes_on || refers_back(words),
+            goes_on: goes_on || is_it || refers_back(words),
             to: self.told.borrow().clone(),
             settled: Effects::new(),
         });

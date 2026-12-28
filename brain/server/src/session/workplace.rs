@@ -393,7 +393,7 @@ pub fn needs_an_app(line: &str) -> bool {
 }
 
 /// What they read on a card after this line: it is too long for the bubble.
-pub fn on_a_card(line: &str) -> Option<String> {
+pub fn told_on_a_card(line: &str) -> Option<String> {
     let cmd = Grammar::default().read(line).and_then(Result::ok)?;
     let is_answer = matches!(&cmd.verb, Verb::Draw(drawing) if drawing.shape == Shape::Answer);
     is_answer.then(|| cmd.text().into())

@@ -759,6 +759,25 @@ async fn a_yes_may_be_to_a_question_on_a_card() {
     }
 }
 
+/// The model says nothing to the first: it cannot know yet what they want remembered.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn that_they_want_something_remembered_they_may_say_first() {
+    for (answer, asks) in [(None, true), (Some("Hecho"), false)] {
+        let world = World::with(json!({"mode": "drive"}), ScriptedModel::new([""; 0]), config());
+        let desk = desk(&world, &world.session.live).await;
+        remembers(&world, &[]);
+        desk.tell(says("Recuerda una cosa."));
+        if let Some(answer) = answer {
+            desk.tell(News::Says(answer.into()));
+        }
+        desk.tell(says("El estudio cierra a las siete y media."));
+        let told = desk.remember("El estudio cierra a las 7:30", None);
+        assert_eq!(told.is_ok(), asks, "{told:?}");
+        let own = "El estudio cierra a las siete y media";
+        assert_eq!(kept(&world), [own][..usize::from(asks)]);
+    }
+}
+
 /// The model writes the day, and hears which one it is.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_holds_for_some_time_only_has_an_end() {

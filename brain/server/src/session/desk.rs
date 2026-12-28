@@ -45,7 +45,7 @@ use super::steps::StepsOrder;
 use super::to_do;
 use super::undo::in_words;
 use super::working::Working;
-use super::workplace::{Workplace, needs_an_app, on_a_card};
+use super::workplace::{Workplace, needs_an_app, told_on_a_card};
 
 /// The `code` of an error that the model itself told.
 const GAVE_UP: &str = "failed";
@@ -698,7 +698,7 @@ impl ActingTurn for LiveTurn {
                 self.place.paid_nothing();
                 return Err(format!("{}{HAS_READ}", ended.how));
             }
-            if let Some(words) = on_a_card(line).filter(|_| ended.ran()) {
+            if let Some(words) = told_on_a_card(line).filter(|_| ended.ran()) {
                 // It may ask them something, as what the bubble says.
                 self.asked.told(&words);
             }
