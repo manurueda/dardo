@@ -1,6 +1,7 @@
 //! The brain, in this program: it thinks on a thread of its own, and what
 //! both say to each other never leaves the process.
 
+use std::future::pending;
 use std::io;
 use std::rc::Rc;
 use std::thread::{self, JoinHandle};
@@ -105,10 +106,19 @@ impl Drop for Thread {
 }
 
 fn think(config: Config, app: Connection) -> Result<(), String> {
-    let work = async {
+    let ended = until_they_leave(async {
         let brain = dardo::start(Rc::new(config), Rc::new(dardo::Installed)).map_err(|why| why.to_string())?;
         brain.attend(app).await.map_err(String::from)
-    };
+    });
+    // Before another one starts they are asked something, and once it was listened for, Unix leaves Ctrl+C to
+    // whoever listens.
+    let listens = thread::Builder::new().name("dardo-end".into());
+    drop(listens.spawn(|| until_they_leave(pending())));
+    ended
+}
+
+/// Whoever ends the program ends this first.
+fn until_they_leave(work: impl Future<Output = Result<(), String>>) -> Result<(), String> {
     match dardo::runtime::run(work) {
         Ok(Some(ended)) => ended,
         Ok(None) => {
@@ -123,11 +133,17 @@ fn think(config: Config, app: Connection) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(unix)]
+    use std::{env, process::Command};
+
     use dardo_protocol::brain::Empty;
     use dardo_protocol::ev;
 
     use super::*;
     use crate::testing::quiet;
+
+    #[cfg(unix)]
+    const PRESSES_HOME: &str = "DARDO_TEST_PRESSES_HOME";
 
     #[test]
     fn it_carries_what_both_say() {
@@ -170,5 +186,29 @@ mod tests {
             }
         };
         assert!(ended.contains("session.create"), "{ended}");
+    }
+
+    /// Between two of them they are asked whether the next one may see the screen.
+    #[cfg(unix)]
+    #[test]
+    fn ctrl_c_ends_the_program_when_a_brain_has_ended() {
+        let home = tempfile::tempdir().unwrap();
+        let mut program = Command::new(env::current_exe().unwrap());
+        program.args(["link::tests::presses_ctrl_c", "--exact"]);
+        let ended = program.env(PRESSES_HOME, home.path()).output().unwrap();
+        assert_eq!(ended.status.code(), Some(ENDED), "{ended:?}");
+    }
+
+    /// Not a test of its own: the program of the one above.
+    #[cfg(unix)]
+    #[test]
+    fn presses_ctrl_c() {
+        let Some(home) = env::var_os(PRESSES_HOME) else { return };
+        drop(Link::start(quiet(home.as_ref())).unwrap());
+        for _ in 0..500 {
+            // SAFETY: it is sent to this program alone.
+            unsafe { libc::raise(libc::SIGINT) };
+            thread::sleep(Duration::from_millis(20));
+        }
     }
 }
