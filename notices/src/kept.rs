@@ -1,12 +1,14 @@
 //! What crates do not say in their files: whose work they bring along, and who made
-//! those that have no license there. The texts are as their makers wrote them.
+//! those that have no license there. The texts are as their makers wrote them, but those
+//! on Eigen and on the speech models, which are ours.
 
 use crate::crates::Crate;
 
 /// What it is, with its license and the place of its source, and its words.
 pub type Text = (&'static str, &'static str);
 
-/// Rust's own library is in every program. What else is in it are crates that Dardo has, too.
+/// Rust's own library is in every program, with these crates. It has adler2, cfg-if, hashbrown, libc, memchr and
+/// miniz_oxide, too: those Dardo has anyway.
 pub const RUST: &[Text] = &[
     (
         "Rust's own library (MIT OR Apache-2.0) https://github.com/rust-lang/rust",
@@ -80,6 +82,11 @@ const INSIDE: &[(&str, &str, &[Text])] = &[
                 "In ONNX Runtime: others, as Microsoft names them. Not all of them are in the build that Dardo has",
                 include_str!("../texts/onnxruntime-others.txt"),
             ),
+            // It runs them, so whoever has it can fetch them.
+            (
+                "Not in the package: the speech models that Dardo fetches",
+                include_str!("../texts/models.txt"),
+            ),
         ],
     ),
 ];
@@ -123,4 +130,52 @@ pub fn from(repository: &str) -> Option<&'static [&'static str]> {
         .iter()
         .find(|(known, _)| *known == repository)
         .map(|(_, texts)| *texts)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+
+    /// Somebody held what is in the library of this Rust against `RUST`.
+    const LOOKED_INTO_RUST: &str = "1.96.1";
+
+    #[test]
+    fn somebody_looked_into_the_library_of_this_rust() {
+        let workflows = fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../.github/workflows")).unwrap();
+        let workflows: Vec<_> = workflows
+            .map(|one| fs::read_to_string(one.unwrap().path()).unwrap())
+            .collect();
+        let words = workflows.iter().flat_map(|one| one.split_whitespace());
+        let words = words.map(|word| word.trim_matches(['"', '\'']));
+        // Not the `1.` of a list.
+        let is_one = |word: &&str| {
+            word.strip_prefix("1.")
+                .is_some_and(|more| more.starts_with(char::is_numeric))
+        };
+        let versions: Vec<_> = words.filter(is_one).collect();
+        assert!(!versions.is_empty(), "no workflow says any more which Rust it takes");
+        for version in versions {
+            assert_eq!(
+                version, LOOKED_INTO_RUST,
+                "Rust {version} can have crates in its library that {LOOKED_INTO_RUST} had not. Compare its list, \
+                 https://github.com/rust-lang/rust/blob/{version}/library/Cargo.lock, with the one of \
+                 {LOOKED_INTO_RUST}: a new one that gets into a program belongs in RUST of notices/src/kept.rs. \
+                 Then say {version} here"
+            );
+        }
+    }
+
+    #[test]
+    fn every_speech_model_is_named() {
+        let catalog = include_str!("../../brain/speech/src/on_device/catalog.rs");
+        let from: Vec<_> = catalog
+            .lines()
+            .filter_map(|line| line.trim().strip_prefix("repo: "))
+            .collect();
+        assert!(!from.is_empty());
+        for one in from {
+            let page = format!("https://huggingface.co/{}\n", one.trim_matches(['"', ',']));
+            assert!(include_str!("../texts/models.txt").contains(&page), "{page}");
+        }
+    }
 }

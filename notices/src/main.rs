@@ -6,10 +6,14 @@
 //! What follows the file goes to Cargo, so it is what the program is built with. A
 //! crate that says nowhere whose it is ends this with an error: `kept.rs` is the place
 //! for its words. What Dardo took over into its own folders has them beside it.
+//!
+//! `cargo run -p dardo-notices -- licenses` writes nothing: it is an error when a crate
+//! has a license that `deny.toml` does not allow.
 
 mod crates;
 mod files;
 mod kept;
+mod licenses;
 mod page;
 
 use std::{env, fs};
@@ -21,6 +25,9 @@ fn main() -> Result<(), String> {
     let file = words
         .next()
         .ok_or("say a file, and what Cargo builds: FILE -p dardo-mac")?;
+    if file == "licenses" {
+        return licenses::check();
+    }
     let mut page = Page::default();
     for one in crates::of(&words.collect::<Vec<_>>())? {
         let found = files::of(&one.folder).map_err(|why| format!("{}: {why}", one.folder.display()))?;

@@ -9,3 +9,5 @@ publish.workspace = true
 [dependencies]
 # What Cargo says of its crates.
 serde_json.workspace = true
+# The licenses that `deny.toml` allows.
+toml.workspace = true

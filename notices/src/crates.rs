@@ -55,7 +55,7 @@ pub fn of(built: &[String]) -> Result<Vec<Crate>, String> {
         .collect()
 }
 
-fn cargo(words: &[&str], more: &[String]) -> Result<String, String> {
+pub fn cargo(words: &[&str], more: &[String]) -> Result<String, String> {
     let mut cargo = Command::new("cargo");
     cargo
         .args(words)

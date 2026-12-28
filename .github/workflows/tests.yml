@@ -110,6 +110,10 @@ jobs:
           name -p dardo-mac --target aarch64-apple-darwin
           name -p dardo-linux --features pipewire
           name -p dardo-windows --target x86_64-pc-windows-msvc
+      - name: deny.toml allows every license
+        # Of all that something here is built or tried with, on any system.
+        if: ${{ !cancelled() }}
+        run: cargo run --quiet --locked -p dardo-notices -- licenses
       - uses: ./.github/actions/keep
         if: ${{ success() && github.event_name != 'pull_request' && steps.rust.outputs.hit != 'true' }}
         with:
