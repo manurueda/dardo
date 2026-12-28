@@ -809,6 +809,31 @@ mod tests {
         runtime().block_on(stub.wait_seen("saved", 1));
     }
 
+    /// Or it would write the rest for nobody, on their plan.
+    #[test]
+    fn one_that_answers_is_interrupted_when_this_program_ends_first() {
+        let stub = Stub::claude(r#"start; say 1; echo > "$seen/says"; interrupted"#);
+        let build = || {
+            tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build_local(tokio::runtime::LocalOptions::default())
+                .unwrap()
+        };
+        let dardo = build();
+        dardo.block_on(async {
+            let mut process = started(&stub);
+            // Nobody but the runtime has it when that goes.
+            tokio::task::spawn_local(async move {
+                let timing = StreamTiming::start();
+                process.ask("x", &[], &timing).for_each(|_| ready(())).await;
+            });
+            stub.wait_seen("says", 1).await;
+        });
+        dardo.shutdown_background();
+        build().block_on(stub.wait_seen("messages", 2));
+        assert_eq!(sent(&stub), ["user", "control_request"]);
+    }
+
     /// Half a line would stop it on the spot.
     #[tokio::test]
     async fn a_message_that_was_begun_comes_before_its_end() {
