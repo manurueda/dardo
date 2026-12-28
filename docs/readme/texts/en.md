@@ -550,6 +550,15 @@ One program in Rust, 44 MB. No server, no account, no open port
 ## speed.title
 How fast is it?
 
+## message.shows
+A real recording. A computer voice says “Tell Ana I’m ten minutes late”, and 1.5 seconds after the last word the message is in the chat. Dardo says: Sent to Ana, 10 minutes late
+
+## cart.shows
+A real recording. A computer voice says “Put the cheapest one that arrives tomorrow in my cart”, and 1.7 seconds after the last word the right one of six kettles is in the cart. Dardo says: Added Beacon to your cart, it’s the cheapest one arriving tomorrow
+
+## speed.clock
+Real speed, one take each, on a MacBook with an M3 Max. From the last word to the end: 1.5 and 1.7 seconds. A computer voice speaks, and the chat and the shop are made up.
+
 ## jobs.shows
 How long jobs take, from the last word until Dardo says that it is done. Scroll down: 0.4 seconds. Tell Ana I’m ten minutes late: 1.5. Solve this sudoku: 9.3. Buy the cheapest decaf, one bag, and pay: 12.1. Write to the four creators here who talk about AI: 14.6
 

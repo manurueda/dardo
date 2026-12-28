@@ -29,6 +29,22 @@ then `cwebp -q 92 FOLDER/say-en-dark.png -o docs/readme/pictures/window/en-dark.
 It has the card that asks before a payment, too, in every language: `cargo run -p dardo-stage --features testing --example payments -- FOLDER
 readme`, then `cwebp -q 90 FOLDER/pay-en-dark.png -o docs/readme/pictures/window/pay-en-dark.webp`, and so on.
 
+## The two recordings with a clock
+
+They show Dardo at work, under “How fast is it?”. The page has them beside each other, and on a phone one below the other.
+
+| File in `assets/readme/en` and `assets/readme/es` | What it is |
+|---|---|
+| `message.webp`, `cart.webp` | The recording: 820 × 1440 pixels, 30 pictures a second, 8.5 seconds, and again |
+| `message-still.webp`, `cart-still.webp` | Its last picture, for who has motion turned off |
+
+- Each is one take, with nothing cut and nothing made faster. Only the last picture stands longer, so that both last 8.5 seconds.
+- The words above the window light up when they are said. The clock starts at the end of the last word and stops when Dardo says that it is done. Both times come from the recording.
+- They are tries of the table in [BENCHMARKS.md](../../BENCHMARKS.md#whole-jobs-spoken), with a computer voice, a made-up chat and a made-up shop. In English the message is one of two tries (1.49 and 1.51 s), and the cart the third quickest of four (1.57 to 1.82 s). In Spanish there was one try of each.
+- The languages in `FILMED` in `src/page.rs` have recordings of their own. The others show the English ones, and their texts say that the voice speaks English.
+- In a new recording the times are others: change them in `speed.clock`, `message.shows` and `cart.shows`, in every language that shows it. And look at each picture first, for names, addresses and windows that are nobody's business.
+- The recordings are not in the repository, nor is the script that puts the words and the clock on them.
+
 ## The chart of the stars
 
 Nobody has to do anything. [`stars.yml`](../../.github/workflows/stars.yml) runs on GitHub as soon as somebody gives a star, and once an hour.
@@ -45,6 +61,7 @@ To see how a change of `src/stars.rs` looks: `docs/readme/stars.sh target/stars`
 | `{{list.text}}` | The text of that name. A text may name others. |
 | `{{picture NAME WIDTH}}` | The picture, dark or light, as wide as that. A third word names another picture for a phone: `{{picture how 720 howphone}}`. |
 | `{{moving NAME WIDTH}}` | A picture that moves, and the one that stands still for whoever wants nothing to move. |
+| `{{film NAME WIDTH}}` | A recording, the same in dark and light, and its last picture for whoever wants nothing to move. |
 | `{{sign yes}}` | One of the signs of the table: `ours`, `yes` or `no`, from `assets/readme`. Who does not see it reads the text `sign.yes`. |
 | `{{folded questions.text}}` | Each question of the text, folded: what is bold is the question, and what follows is the answer. |
 

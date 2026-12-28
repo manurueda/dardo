@@ -550,6 +550,15 @@ Un programa en Rust, de 44 MB. Sin servidor, sin cuenta y sin puertos abiertos
 ## speed.title
 ¿Es rápido?
 
+## message.shows
+Una grabación real. Una voz de ordenador dice «Dile a Ana que llego diez minutos tarde», y 1,4 segundos después de la última palabra el mensaje ya está en el chat. Dardo dice: Enviado a Ana, llegas diez minutos tarde
+
+## cart.shows
+Una grabación real. Una voz de ordenador dice «Mete en el carrito el más barato que llegue mañana», y 2,1 segundos después de la última palabra el hervidor que toca, de seis que hay, ya está en el carrito. Dardo dice: Añadido al carrito el Faro, 27,50 €
+
+## speed.clock
+A velocidad real, en una sola toma cada uno, en un MacBook con M3 Max. Desde la última palabra hasta el final: 1,4 y 2,1 segundos. Habla una voz de ordenador, y el chat y la tienda son inventados.
+
 ## jobs.shows
 Cuánto tardan los encargos, desde la última palabra hasta que Dardo dice que está hecho. Baja: 0,4 segundos. Dile a Ana que llego diez minutos tarde: 1,5. Resuélveme este sudoku: 9,3. Compra el descafeinado más barato, una bolsa, y págalo: 12,1. Escribe a los cuatro creadores de aquí que hablan de IA: 14,6
 

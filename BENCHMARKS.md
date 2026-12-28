@@ -93,6 +93,8 @@ moment when Dardo says that it is done, the median.
   for that click, and the two orders have not been measured again.
 - The same orders in Spanish, once each, all came out right in 0.4 to 17.6 s, without
   those two.
+- The two recordings with a clock in the README are tries of the second and the fourth
+  line: 1.5 and 1.7 s, and 1.4 and 2.1 s on the Spanish page.
 
 ## Small orders, beside Glide
 

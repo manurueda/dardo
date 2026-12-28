@@ -135,6 +135,10 @@ Dois dias. Foi quanto duraram os meus créditos quando usei o Skydive. O Dardo n
 
 ## Ele é rápido?
 
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/message-still.webp"><img src="../../assets/readme/en/message.webp" alt="Uma gravação real, em inglês. Uma voz de computador diz “Avisa a Ana que vou atrasar dez minutos”, e 1,5 segundo depois da última palavra a mensagem está na conversa. O Dardo diz: Enviado para a Ana, dez minutos de atraso" width="400"></picture> <picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/cart-still.webp"><img src="../../assets/readme/en/cart.webp" alt="Uma gravação real, em inglês. Uma voz de computador diz “Põe no carrinho o mais barato que chega amanhã”, e 1,7 segundo depois da última palavra a chaleira certa, entre seis, está no carrinho. O Dardo diz: Está no carrinho, é a mais barata que chega amanhã" width="400"></picture></p>
+
+Em velocidade real, sem cortes, em um MacBook com M3 Max. Da última palavra até o fim: 1,5 e 1,7 segundo. Quem fala é uma voz de computador, em inglês, e a conversa e a loja são inventadas.
+
 Da sua última palavra até ele dizer que está feito. Em páginas nossas: ninguém recebeu mensagem, e nada foi pago.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/pt/jobs-dark.webp"><img src="../../assets/readme/pt/jobs-light.webp" alt="Quanto tempo demoram os trabalhos, da última palavra até o Dardo dizer que está feito. Rola para baixo: 0,4 segundo. Avisa a Ana que vou atrasar dez minutos: 1,5. Resolve este sudoku: 9,3. Compra o café descafeinado mais barato, um pacote, e paga: 12,1. Escreve para os quatro criadores daqui que falam de IA: 14,6" width="640"></picture></p>

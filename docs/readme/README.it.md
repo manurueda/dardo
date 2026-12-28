@@ -135,6 +135,10 @@ Due giorni. Tanto sono durati i miei crediti quando ho usato Skydive. Dardo non 
 
 ## Quanto è veloce?
 
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/message-still.webp"><img src="../../assets/readme/en/message.webp" alt="Una registrazione vera, in inglese. La voce di un computer dice «Di’ ad Ana che tardo dieci minuti», e 1,5 secondi dopo l’ultima parola il messaggio è nella chat. Dardo dice: Inviato ad Ana, dieci minuti di ritardo" width="400"></picture> <picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/cart-still.webp"><img src="../../assets/readme/en/cart.webp" alt="Una registrazione vera, in inglese. La voce di un computer dice «Metti nel carrello il più economico che arriva domani», e 1,7 secondi dopo l’ultima parola il bollitore giusto, fra sei, è nel carrello. Dardo dice: Aggiunto al carrello, è il più economico che arriva domani" width="400"></picture></p>
+
+A velocità reale, in un’unica ripresa ciascuno, su un MacBook con M3 Max. Dall’ultima parola alla fine: 1,5 e 1,7 secondi. A parlare è la voce di un computer, in inglese, e la chat e il negozio sono inventati.
+
 Dalla tua ultima parola fino a quando dice che è fatto. Su pagine nostre: nessuno ha ricevuto messaggi, e nulla è stato pagato.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/jobs-dark.webp"><img src="../../assets/readme/it/jobs-light.webp" alt="Quanto durano dei lavori, dall’ultima parola fino a quando Dardo dice che è fatto. Scorri giù: 0,4 secondi. Di’ ad Ana che tardo dieci minuti: 1,5. Risolvi questo sudoku: 9,3. Compra il decaffeinato più economico, un pacchetto, e paga: 12,1. Scrivi ai quattro creator di questa pagina che parlano di IA: 14,6" width="640"></picture></p>

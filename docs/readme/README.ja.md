@@ -135,6 +135,10 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## どのくらい速い？
 
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/message-still.webp"><img src="../../assets/readme/en/message.webp" alt="本物の録画です（英語）。コンピュータの声が「10分遅れるとAnaさんに伝えて」と言うと、言い終えてから1.5秒で、メッセージがチャットに入ります。Dardoの返事：Anaさんに送りました、10分遅れます" width="400"></picture> <picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/cart-still.webp"><img src="../../assets/readme/en/cart.webp" alt="本物の録画です（英語）。コンピュータの声が「明日届く中でいちばん安いのをカートに入れて」と言うと、言い終えてから1.7秒で、6つのケトルのうち正しい1つがカートに入ります。Dardoの返事：カートに入れました、明日届く中でいちばん安いものです" width="400"></picture></p>
+
+どちらも実際の速さで、カットなしで撮りました。M3 MaxのMacBookで、言い終えてから終わるまで1.5秒と1.7秒です。話しているのはコンピュータの声（英語）で、チャットも店も架空のものです。
+
 言い終えてから、終わったとDardoが言うまでの時間です。使ったのは自作のページなので、誰にも何も届いていませんし、お金も動いていません。
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/jobs-dark.webp"><img src="../../assets/readme/ja/jobs-light.webp" alt="頼んだことにかかる時間。言い終えてから、終わったとDardoが言うまで。下にスクロールして：0.4秒。10分遅れるとAnaさんに伝えて：1.5秒。この数独を解いて：9.3秒。いちばん安いデカフェを1袋買って、支払って：12.1秒。ここでAIの話をしているクリエイター4人にメッセージを書いて：14.6秒" width="640"></picture></p>

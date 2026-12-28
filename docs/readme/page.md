@@ -133,6 +133,10 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## {{speed.title}}
 
+<p align="center">{{film message 400}} {{film cart 400}}</p>
+
+{{speed.clock}}
+
 {{jobs.text}}
 
 <p align="center">{{picture jobs 640}}</p>

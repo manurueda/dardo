@@ -135,6 +135,10 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## 얼마나 빠른가요?
 
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/message-still.webp"><img src="../../assets/readme/en/message.webp" alt="실제로 찍은 영상이에요(영어). 컴퓨터 목소리가 “Ana한테 10분 늦는다고 전해 줘”라고 말하면, 말이 끝나고 1.5초 만에 메시지가 채팅에 올라가요. Dardo의 대답: Ana에게 보냈어요, 10분 늦어요" width="400"></picture> <picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/cart-still.webp"><img src="../../assets/readme/en/cart.webp" alt="실제로 찍은 영상이에요(영어). 컴퓨터 목소리가 “내일 도착하는 것 중에 제일 싼 걸 장바구니에 담아 줘”라고 말하면, 말이 끝나고 1.7초 만에 주전자 여섯 개 중 맞는 하나가 장바구니에 담겨요. Dardo의 대답: 장바구니에 담았어요, 내일 도착하는 것 중에 제일 싸요" width="400"></picture></p>
+
+둘 다 실제 속도로, 끊지 않고 한 번에 찍었어요. M3 Max MacBook에서 말이 끝나고 일이 다 될 때까지 1.5초와 1.7초예요. 말하는 건 컴퓨터 목소리(영어)이고, 채팅과 가게는 지어낸 거예요.
+
 말이 끝난 순간부터 다 됐다고 할 때까지 걸린 시간이에요. 저희가 만든 페이지에서 쟀으니, 메시지를 받은 사람도 없고 나간 돈도 없어요.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/jobs-dark.webp"><img src="../../assets/readme/ko/jobs-light.webp" alt="부탁한 일에 걸리는 시간. 말이 끝난 순간부터 Dardo가 다 됐다고 할 때까지. 아래로 스크롤해 줘: 0.4초. Ana한테 10분 늦는다고 전해 줘: 1.5초. 이 스도쿠 풀어 줘: 9.3초. 제일 싼 디카페인 원두 한 봉지 사고 결제까지 해 줘: 12.1초. 여기서 AI 이야기를 하는 크리에이터 네 명한테 메시지 써 줘: 14.6초" width="640"></picture></p>
