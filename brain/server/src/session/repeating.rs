@@ -875,6 +875,11 @@ impl Turns<'_> {
                 self.looks(one).await
             }
             Some(Ending::Done) => Turned::Done,
+            // They asked for something else in the middle of it. They count on this one and see nothing of it, so they hear.
+            Some(Ending::MadeRoom) if one.message().is_some() || one.wish.then.is_some() => {
+                self.explains(one, &format!("{}: {job}", place.texts().spoken.marked_not_done));
+                Turned::Stopped
+            }
             Some(Ending::Stopped | Ending::MadeRoom) => Turned::Stopped,
             // A no of theirs is for this time, whatever the model makes of it.
             _ if place.client.noes() != noes => Turned::Stopped,

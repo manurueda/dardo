@@ -1900,3 +1900,46 @@ async fn whoever_looks_gets_no_picture_from_before_the_words() {
     let typed = drawn.iter().find(|(line, _)| line.starts_with("type")).unwrap().1;
     assert!(seen.seq >= u64::from(typed), "{} {drawn:?}", seen.seq);
 }
+
+/// "Once the tickets are there, tell Marta."
+const ONCE: &str = "every 60 look \"See whether the tickets are there\" until \"The tickets are there\" then \"Tell Marta \
+                    that they are there\" to \"Marta\" by \"Chat\" saying \"How is it going?\"";
+const DAILY: &str =
+    "every 86400 do \"Send Marta the word of the day\" to \"Marta\" by \"Chat\" saying \"How is it going?\"";
+
+async fn has_run(world: &World, begins: &str) {
+    let runs = async {
+        while !world.app.lines().iter().any(|line| line.starts_with(begins)) {
+            sleep(Duration::from_millis(1)).await;
+        }
+    };
+    assert!(timeout(Duration::from_secs(60), runs).await.is_ok(), "{begins}");
+}
+
+/// They ask for something else in the middle of it. That comes first, and nothing else would tell them that this message did
+/// not go: one that waits for one time is over with it, and the next of a day comes tomorrow.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_makes_room_in_the_middle_of_it_is_said_not_to_be_done() {
+    for (wish, job, goes_on) in [
+        (EACH, "Answer Marta", 1),
+        (ONCE, "Tell Marta that they are there", 0),
+        (DAILY, "Send Marta the word of the day", 1),
+    ] {
+        for (line, is_out) in [("type", false), ("press return", true)] {
+            let world = chat(WRITES).await;
+            world.app.takes.set(Duration::from_secs(1));
+            sees(&world, SHOWN, SHOWN);
+            news(&world, NOT_SHOWN);
+            begins(&world, wish, true).await.unwrap();
+            has_run(&world, line).await;
+            world
+                .say("input.text.append", json!({"text": "Open the weather app"}))
+                .await;
+            minutes(&world, 5).await;
+            assert!(world.app.lines().contains(&"open \"weather\"".to_owned()));
+            let hears: Vec<String> = (!is_out).then(|| format!("Not done: {job}")).into_iter().collect();
+            assert_eq!((sent(&world), found(&world)), (usize::from(is_out), hears), "{wish}");
+            assert_eq!((questions(&world).len(), kinds(&world).len()), (1, goes_on), "{wish}");
+        }
+    }
+}
