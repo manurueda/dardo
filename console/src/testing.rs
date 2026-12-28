@@ -254,6 +254,13 @@ impl Home {
         self.start(system, Mode::Drive, &["--text", words], user)
     }
 
+    /// Whoever thinks for them from now on. Nobody asks them for that when it starts.
+    fn chooses(&self, provider: &str) {
+        let settings = self.path().join(".config/dardo");
+        fs::create_dir_all(&settings).expect("a folder in it");
+        fs::write(settings.join("config.toml"), format!("provider = {provider:?}\n")).expect("a file in it");
+    }
+
     /// The folder of the user.
     pub fn path(&self) -> &Path {
         self.folder.path()
@@ -344,15 +351,20 @@ enum Ends {
 /// that it signs them out, and it does not run on for nobody either.
 pub fn renews_a_login_to_its_end<W: Window>(stand_in: &str) {
     let ends = [Ends::CtrlC, Ends::WindowCloses, Ends::Killed];
-    // It is asked first who is signed in, and nobody can type anything yet.
+    // Whoever has chosen nobody yet is asked who should think, and before that Claude Code says who is signed in: nobody
+    // can type anything yet.
     let at_first = ends.map(|how| (&["renews"][..], how));
     // And after each step the next one is started ahead.
     let ahead = &["done \"All set\"", "renews"][..];
     let ahead = ends.into_iter().chain([Ends::Leaves]).map(|how| (ahead, how));
     let is_broken_off = |(replies, how): &(&[&str], Ends)| {
         let home = Home::new(stand_in, replies);
+        let has_chosen = replies.len() > 1;
+        if has_chosen {
+            home.chooses("claude-code");
+        }
         let mut window = W::open(&home);
-        if replies.len() > 1 {
+        if has_chosen {
             read_until("What should Dardo do?", &mut window);
             window.types("try it\r");
         }
