@@ -9,7 +9,7 @@ use dardo_http::Http;
 use dardo_kernel::egress::gets_words;
 use dardo_kernel::job::unless;
 use dardo_kernel::{Config, Recognizer};
-use dardo_speech::{MODELS, OnDevice, SpeechModel, Store, find};
+use dardo_speech::{MODELS, OnDevice, SpeechModel, Store, can_run, find};
 use dardo_voice::{Heard, Microphone, Others, Whom};
 use tokio::runtime::Builder;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
@@ -68,8 +68,9 @@ pub fn here() -> Option<Box<dyn Ears>> {
 struct Here;
 
 impl Ears for Here {
-    fn trouble(&self, _: &Config) -> Option<String> {
-        None
+    fn trouble(&self, config: &Config) -> Option<String> {
+        let why = needs_one(config).then(can_run)?.err()?;
+        Some(why.to_string())
     }
 
     fn missing(&self, config: &Config) -> Option<u64> {

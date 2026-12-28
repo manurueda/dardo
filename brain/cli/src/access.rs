@@ -31,15 +31,15 @@ fn no_other() -> String {
     }
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Access {
     /// What was found.
     pub state: String,
     /// What stops it and what to do, to be read after its name. `None`: there is
     /// nothing to do.
     pub problem: Option<String>,
-    /// It cannot run yet: somebody fetches its speech model, as the app does by
-    /// itself.
+    /// It cannot run yet: its speech model comes without the user, as the app and
+    /// the program for a terminal fetch it.
     pub is_coming: bool,
 }
 
@@ -109,6 +109,7 @@ pub async fn access_to(spec: &str, config: &Config, http: &Http) -> Access {
         config,
         http,
         accounts: &accounts,
+        in_a_terminal: false,
     };
     computer.model(spec).await
 }
@@ -119,6 +120,8 @@ pub struct Computer<'a> {
     pub http: &'a Http,
     /// Of the programs the user signed in to.
     pub accounts: &'a Report,
+    /// Dardo runs in a terminal here, and fetches its speech model when it starts.
+    pub in_a_terminal: bool,
 }
 
 impl Computer<'_> {
@@ -184,6 +187,7 @@ impl Computer<'_> {
             ("whisper-local", _) => self.whisper_server(model).await,
             (_, Ok(model)) if store.has(model) => Access::ready("downloaded"),
             (_, Ok(model)) if store.is_coming(model) => Access::coming("on its way"),
+            (_, Ok(_)) if self.in_a_terminal => Access::coming("comes when Dardo starts"),
             (_, Ok(model)) => {
                 let how = format!("{HOW_TO_GET_ONE} {}", model.spec);
                 Access::stopped("not downloaded", format!("is not downloaded. {how}."))
@@ -210,9 +214,11 @@ impl Computer<'_> {
             ));
         } else if gets_words && access.problem.is_none() && store.ready(&[], "").is_none() {
             let needs = format!("needs a speech model on this computer. {HOW_TO_GET_ONE}.");
-            access = match MODELS.iter().any(|model| store.is_coming(model)) {
-                true => Access::coming("its speech model is on its way"),
-                false => Access::stopped("no speech model is on this computer", needs),
+            let is_coming = MODELS.iter().any(|model| store.is_coming(model));
+            access = match dardo_speech::can_run() {
+                Ok(()) if is_coming => Access::coming("its speech model is on its way"),
+                Ok(()) if self.in_a_terminal => Access::coming("its speech model comes when Dardo starts"),
+                _ => Access::stopped("no speech model is on this computer", needs),
             };
         }
         // Without one of their own they get the one that plans, which is a
@@ -456,6 +462,7 @@ mod tests {
             config: &config,
             http: &http,
             accounts: &accounts,
+            in_a_terminal: false,
         };
         look(computer).await
     }
@@ -841,22 +848,26 @@ mod tests {
         let mut config = config(&[("DARDO_MODELS_DIR", models.path().to_str().unwrap())]);
         (config.stt, config.live_provider) = ("cohere:transcribe-2-nano".into(), "claude-code:".into());
         config.named.insert("live_provider".into());
-        let both = async || {
+        let both = async |in_a_terminal| {
             let (http, accounts) = (Http::new(), accounts(false, true));
             let computer = Computer {
                 config: &config,
                 http: &http,
                 accounts: &accounts,
+                in_a_terminal,
             };
             [computer.speech().await, computer.live().await]
         };
         let on_its_way = ["on its way", "its speech model is on its way"].map(Access::coming);
-        assert_eq!(both().await, on_its_way);
+        assert_eq!([both(false).await, both(true).await], [on_its_way.clone(), on_its_way]);
         // Whoever fetched it ended before the model was here.
         drop(lock);
-        for access in both().await {
+        for access in both(false).await {
             assert!(access.problem.is_some() && !access.is_coming, "{access:?}");
         }
+        // In a terminal Dardo fetches it itself.
+        let comes = ["comes when Dardo starts", "its speech model comes when Dardo starts"];
+        assert_eq!(both(true).await, comes.map(Access::coming));
     }
 
     #[tokio::test]

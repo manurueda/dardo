@@ -78,6 +78,7 @@ pub const LINUX: System = System {
                           window, close it, or end the sharing of your screen: each of these ends Dardo. Esc does not \
                           stop it: on Wayland no program sees what you press.",
             how_to_mute: "Press Super+Enter to mute it, and again to go on.",
+            how_to_talk: "To talk, hold Super+Enter.",
         },
         _ => Words::USUAL,
     },
