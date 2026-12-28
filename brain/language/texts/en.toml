@@ -1640,6 +1640,9 @@ better.says_not_heard = "If it didn’t hear your answer, the question says so"
 better.one_yes = "A message that repeats asks for one “yes”, not one each time"
 # It was in the menu. In quotes is the name of the switch, `works_behind`, and "General" is the page of the settings, `general` in [window].
 better.works_behind = "“Work behind my windows” is in Settings, under General"
+# Of that switch: whoever turns it on, or had it on, agrees to more than the pictures of the screen that they know of. Claude
+# gets pictures of the app that Dardo works in, with all that their own windows cover of it, and of no other app behind them.
+better.sees_behind = "With it on, Claude sees the app behind your windows"
 # Of the report of a fault, which they can read before they send it.
 better.report_leaves_out = "A report leaves out what Dardo remembers of you"
 
