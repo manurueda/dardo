@@ -806,10 +806,11 @@ stopped = "Stopped: {what}"
 # Before a message goes out by itself, again and again. This is the only question about it: what goes out, to whom, where,
 # how often, that nobody is asked again, and until when, in this order. Its card has three lines, some 110 letters in all,
 # and nobody is asked for a yes to words that it cuts off: with each letter more here, fewer messages can go out by one yes.
-# "text" is the message in quotes, or new_words. "time" is "10 min", "until" is "until 22:00", and "what" is what Dardo
-# looks for each time, in quotes: “Ada has answered”.
+# "text" is the message in quotes, or new_words. "time" is "10 min", "end" is the hour at which it stops, as "22:00", and
+# "what" is what Dardo looks for each time, in quotes: “Ada has answered”. English has only `other` before an hour: where
+# one o'clock needs another word, add the form for it, as Spanish does ("hasta la 1:00", "hasta las 2:00").
 send_on = "Send {text} to {who} in {app} every {time} without asking, until you stop it?"
-send_until = "Send {text} to {who} in {app} every {time} without asking, {until}?"
+send_until.other = "Send {text} to {who} in {app} every {time} without asking, until {end}?"
 send_until_so = "Send {text} to {who} in {app} every {time} without asking, until {what}?"
 send_times.one = "Send {text} to {who} in {app} once without asking?"
 send_times.other = "Send {text} to {who} in {app} {count} times, every {time}, without asking?"
