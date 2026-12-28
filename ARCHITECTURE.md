@@ -329,9 +329,10 @@ for, and goes by none of it.
 With `cards = true` in the settings file it also keeps who Marta is, or which folder a
 job is in. That is on trial, and no window shows it yet. A model writes
 `remember "Marta" "my partner at the studio" "also: Martita" "opens: Slack"`, and
-`by_name.rs` in `brain/server` lets it in by the rules above. Two are stricter there: a
-card is never kept unasked, and "delete the mail from Marta" has nobody forgotten. What
-it opens is an app of this Mac, or in their words.
+`by_name.rs` in `brain/server` lets it in by the rules above. Three are stricter there: a
+card is never kept unasked, one that is there changes only when they speak of it, and
+"delete the mail from Marta" has nobody forgotten. What it opens is an app of this Mac, or
+in their words.
 
 The sentences and the cards then stand in one file, `knows.md`, where `memory.json` is.
 `brain/knows` says what it looks like, and the app looks at it each time they begin to
@@ -350,13 +351,14 @@ want something (`look_in_their_file`):
   (`opens.rs`). An app with that very name comes first, and so does what is open under it. The
   gate asks as it would without a card, and another program hears nothing of it.
 - "Remember that this is Lince" lets a line write down what a line before it has opened.
-  Of a page they first hear whose it is, and say yes: another page can have had the model
-  open it.
+  Of a page, or of a file that is called otherwise than they said, they first hear what it
+  is, and say yes: another page can have had the model open it.
 - When what a card opens is no longer there, the model hears which card that is, looks for it
   and asks them. The card stays as it is until they say so.
 - What cannot be read is never written over.
-- A brain is given neither what has ended nor a secret that they wrote there themselves
-  (`given.rs`), so no model hears of it. "Forget all" takes both all the same.
+- A brain is given neither what has ended nor what reads like a secret (`given.rs`).
+  "Forget all" takes both all the same. Patterns know a secret, and "Home wifi: Perro1234"
+  is none for them: no window and no page may promise that a secret stays in that file.
 - No model is told more than 4,000 letters of cards. The ones after that stay in the file,
   and by voice no more go in.
 - A page that fools the model could have it write in that file. So a line that names a
@@ -378,9 +380,9 @@ want something (`look_in_their_file`):
   nothing goes on and they make a pause, and ticks what they try (`Did`).
 - **"Report this"** makes an issue for GitHub of the last failure that they were
   told (`report.rs` in `mac/app`), with the size of the screen and of its last
-  picture, and without names in quotes, addresses or anything that was written. It
-  opens in their browser, and they send it themselves. When nothing failed, there
-  is none.
+  picture, and without names in quotes, addresses, anything that was written or
+  anything that they told Dardo to keep. It opens in their browser, and they send it
+  themselves. When nothing failed, there is none.
 
 ## Crates
 
