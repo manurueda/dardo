@@ -1673,7 +1673,7 @@ blind = "{model} no admite imágenes, y Dardo tiene que enseñarle la pantalla."
 no_room = "{model} tiene poco sitio para todo lo que le cuenta Dardo."
 # en: Load it there with a context length of 20,000 or more.
 more_room = "Cárgalo allí con una longitud de contexto de 20.000 o más."
-# en: To see those that there are, type {command} in a terminal.
+# en: To see which there are, type {command} in a terminal.
 see_models = "Para ver los que hay, escribe {command} en un terminal."
 # en: Take another one in the settings, under {page}.
 take_another = "Elige otro en los ajustes, en {page}."

@@ -414,7 +414,7 @@ mod tests {
             ),
             (
                 model(Where::default()),
-                "OpenAI has no model “gpt-x”, or not for you. To see those that there are, type “dardo models \
+                "OpenAI has no model “gpt-x”, or not for you. To see which there are, type “dardo models \
                  openai” in a terminal.",
             ),
             (

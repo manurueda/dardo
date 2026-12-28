@@ -347,7 +347,7 @@ mod tests {
             ("dardo use", true),
             ("Dardo use openrouter", true),
             ("dardo key", true),
-            // As a sentence tells them: "OpenAI has no model called x. To see those that there are, type …".
+            // As a sentence tells them: "OpenAI has no model called x. To see which there are, type …".
             ("dardo models openai", true),
             ("dardo", false),
             ("use dardo", false),

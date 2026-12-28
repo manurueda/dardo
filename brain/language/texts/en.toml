@@ -1225,7 +1225,7 @@ no_room = "{model} has too little room for all that Dardo tells it."
 # Behind it, when it runs on a computer of theirs. "Context length" is what such programs call that room.
 more_room = "Load it there with a context length of 20,000 or more."
 # Behind one of those: in a terminal, and in the settings.
-see_models = "To see those that there are, type {command} in a terminal."
+see_models = "To see which there are, type {command} in a terminal."
 take_another = "Take another one in the settings, under {page}."
 all_blind = "{name} has no model that takes pictures, and Dardo has to show it the screen."
 # Behind it.
