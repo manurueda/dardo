@@ -463,7 +463,8 @@ impl Gate {
         let asks = verdict.action == Action::Confirm && self.settings.live;
         if asks {
             let asked = self.user.asked_for();
-            let was_refused = asked.refuses(verdict.does.as_ref()) || self.may_be_refused(&asked);
+            let does = verdict.does.as_ref();
+            let was_refused = asked.refuses(does) || self.may_be_refused(&asked, does);
             let (question, reply) = loop {
                 let question = self.to_ask(cmd, &verdict, &then).await;
                 let reply = self.user.ask(question.clone()).await;
@@ -750,8 +751,8 @@ impl Gate {
 
     /// See [`AskedFor::may_refuse`]. Whoever looks twice has read what it is about, and while a line counts down they say
     /// so themselves.
-    fn may_be_refused(&self, asked: &AskedFor) -> bool {
-        asked.may_refuse() && !self.settings.looks_twice && self.way(asked) == Asks::AtOnce
+    fn may_be_refused(&self, asked: &AskedFor, does: Option<&Effects>) -> bool {
+        asked.may_refuse(does) && !self.settings.looks_twice && self.way(asked) == Asks::AtOnce
     }
 
     /// The model reads why it did not run. When it writes the line again after that, it does.
@@ -971,7 +972,7 @@ impl Gate {
         let is_a_password = || !signs_in && password(cmd, on).is_some();
         let is_kept = self.asks_to_send(cmd, &asked, does, on, &held) || is_a_password();
         let keeps_moving = then.moved > MAY_MOVE || !then.can_look;
-        let waits = asked.waits_for(does) || self.may_be_refused(&asked);
+        let waits = asked.waits_for(does) || self.may_be_refused(&asked, does);
         let by_itself = is_told && !is_kept && !verdict.needs_yes && !waits && !keeps_moving;
         let tongue = asked.tongue();
         let texts = tongue.texts();

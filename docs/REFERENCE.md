@@ -300,7 +300,8 @@ Under **Before it acts** they say what it does without asking you:
   what you said not to do. With **At once** Claude Code looks a second time at what you said not to do,
   and then does it or leaves it. It does not ask you.
 - Only Claude Code gets that second look. When another model thinks, what you said not to do waits for
-  your yes with **At once** too, and one yes is enough for the rest of that request.
+  your yes with **At once** too. One yes to a message is enough for the others of that request, and is
+  none to what deletes.
 - Dardo reads what you said not to do in English and in Spanish. Of the other languages it only knows the
   “not”. What it would send or delete then counts down as ever, and with **At once** and another model
   than Claude Code it waits for your yes.

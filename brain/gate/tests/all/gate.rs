@@ -1125,6 +1125,133 @@ async fn of_a_model_that_gets_no_second_look_a_not_in_any_language_waits_for_a_y
     }
 }
 
+/// Of whatever they may have said not to do, a yes is for that one alone.
+#[tokio::test]
+async fn a_yes_to_one_thing_lets_go_none_of_the_others_that_a_not_can_be_about() {
+    let (send, delete) = (button("Send"), button("Delete"));
+    let (sends, deletes) = (("click 5 5", Some(&send)), ("click 5 5", Some(&delete)));
+    for (words, first, then) in [
+        (
+            "delete yesterday's draft and write to Ana that I am coming, but don't send it yet",
+            deletes,
+            sends,
+        ),
+        (
+            "lösch den Entwurf von gestern und schreib Ana, dass ich komme, aber schick es noch nicht ab",
+            deletes,
+            sends,
+        ),
+        (
+            "supprime le brouillon d'hier et écris à Ana que j'arrive, mais ne l'envoie pas encore",
+            deletes,
+            sends,
+        ),
+        ("删除昨天的草稿，给 Ana 写信说我会来，但是先不要发送", deletes, sends),
+        (
+            "schreib Ana, dass ich komme, und räum meine Mails auf, aber lösch nichts",
+            sends,
+            deletes,
+        ),
+    ] {
+        let mut desk = quiet_desk();
+        (desk.settings.asks, desk.settings.looks_twice) = (Asks::AtOnce, false);
+        let became = becomes(&desk, AskedFor::in_words(words), &[first, then, then]).await;
+        assert_eq!(became[1], "asked", "{words}");
+        assert_ne!(became[2], "asked", "one yes is for all of them: {words}");
+    }
+}
+
+/// They go on while it works, and the "not" is in that.
+#[tokio::test]
+async fn a_not_in_what_they_add_counts_in_every_language() {
+    let send = button("Send");
+    for (first, more) in [
+        (
+            "write to Ana that I am coming",
+            "write to Theo as well, but don't send it yet",
+        ),
+        (
+            "schreib Ana, dass ich komme",
+            "schreib auch Theo, aber schick es noch nicht ab",
+        ),
+        (
+            "écris à Ana que j'arrive",
+            "écris aussi à Theo, mais ne l'envoie pas encore",
+        ),
+        ("给 Ana 写信说我会来", "也给 Theo 写，但是先不要发送"),
+    ] {
+        let mut desk = quiet_desk();
+        (desk.settings.asks, desk.settings.looks_twice) = (Asks::AtOnce, false);
+        let mut asked = AskedFor::in_words(first);
+        asked.adds(AskedFor::in_words(more));
+        let became = becomes(&desk, asked, &[("click 5 5", Some(&send))]).await;
+        assert_eq!(became, ["asked"], "{first} / {more}");
+    }
+}
+
+/// "Don't send it yet", then the model asks something, and they say yes: to that, and to nothing else.
+#[tokio::test]
+async fn a_yes_is_to_what_the_model_asked_in_every_language() {
+    let send = button("Send");
+    for (words, yes, title, goes) in [
+        (
+            "write to Ana that I am coming, but don't send it yet",
+            "yes",
+            "Shall I add a subject?",
+            Some("Written. Shall I send it?"),
+        ),
+        (
+            "schreib Ana, dass ich komme, aber schick es noch nicht ab",
+            "ja",
+            "Soll ich einen Betreff hinzufügen?",
+            Some("Fertig. Soll ich es abschicken?"),
+        ),
+        (
+            "écris à Ana que j'arrive, mais ne l'envoie pas encore",
+            "oui",
+            "J'ajoute un objet ?",
+            Some("C'est écrit. Je l'envoie ?"),
+        ),
+        (
+            "给 Ana 写信说我会来，但是先不要发送",
+            "好的",
+            "要加个标题吗？",
+            Some("写好了。现在发送吗？"),
+        ),
+        // Not in all of them a question is known for one about sending. There they are asked once more.
+        (
+            "scrivi ad Ana che arrivo, ma non inviarlo ancora",
+            "sì",
+            "Aggiungo un oggetto?",
+            None,
+        ),
+    ] {
+        for (asks, after_another) in [(Asks::Announces, ["told", "asked"]), (Asks::AtOnce, ["asked"; 2])] {
+            let becomes = async |told: &str| {
+                let mut desk = quiet_desk();
+                (desk.settings.asks, desk.settings.looks_twice) = (asks, false);
+                let turns = [(words, Effects::new()), (yes, Effects::new())];
+                let asked = AskedFor::in_turns(&turns).to(told);
+                becomes(&desk, asked, &[("click 5 5", Some(&send))]).await[0]
+            };
+            assert!(after_another.contains(&becomes(title).await), "{asks:?} {title}");
+            if let Some(goes) = goes {
+                assert_eq!(becomes(goes).await, "runs", "{asks:?} {goes}");
+            }
+        }
+    }
+    // What they asked for themselves is theirs, whatever a "not" of another language is about.
+    let mut desk = quiet_desk();
+    (desk.settings.asks, desk.settings.looks_twice) = (Asks::AtOnce, false);
+    let turns = [
+        ("send Ana the letter, set in a sans font", Effects::new()),
+        ("yes", Effects::new()),
+    ];
+    let asked = AskedFor::in_turns(&turns).to("Shall I add a subject?");
+    let became = becomes(&desk, asked, &[("click 5 5", Some(&send))]).await;
+    assert_eq!(became, ["runs"]);
+}
+
 /// Not every app names the field that has the keys, and behind what is written a Return sends it, wherever that is.
 #[tokio::test]
 async fn after_dont_send_it_a_return_in_a_field_that_nobody_knows_waits_for_a_yes() {

@@ -29,7 +29,7 @@ use crate::rows;
 use crate::several::says_not_elsewhere;
 use crate::spoken::{any_name_of, begins, pattern, plain, whole, word};
 use crate::word_tables as tables;
-use crate::words::{is_for_a_message, names_cookies, pays_elsewhere};
+use crate::words::{effects, is_for_a_message, names_cookies, pays_elsewhere};
 use crate::yes_or_no::{agrees, approves, approves_with_thanks, lets_go, says_no};
 
 static REQUESTS: LazyLock<Vec<(Effect, Regex)>> = LazyLock::new(|| {
@@ -135,8 +135,10 @@ struct Wants {
     lifted: Effects,
     /// Whatever waited when they said "no" or "wait" and named nothing.
     stopped: Effects,
-    /// See [`says_not_elsewhere`]. What that is about nobody knows, until they said yes to something.
-    may_refuse: bool,
+    /// See [`says_not_elsewhere`]. It can be about any of these, until they said yes to that one.
+    may_refuse: Effects,
+    /// The same, until they said yes to whatever it was.
+    may_be_lifted: Effects,
     /// The money itself has to go out: "send Marta 20 euros".
     gives: bool,
     /// What they want to be another way in Dardo itself, in their words.
@@ -169,10 +171,11 @@ impl AskedFor {
         // "Yes" says it all, and what it is about is on the screen.
         if words.lines().last().is_some_and(approves) {
             before_thanks = wants.before_thanks(words);
+            // What they had asked for in words that are known is theirs, whatever the "not" is about.
+            wants.may_be_lifted = &take(&mut wants.may_refuse) - &wants.effects;
             wants.extend(Wants::all());
             wants.lifted = take(&mut wants.refused);
             wants.stopped.clear();
-            wants.may_refuse = false;
             wants.text = Text::GoesOut;
         }
         wants.questions = questions(words);
@@ -200,9 +203,12 @@ impl AskedFor {
         } else if !told.is_empty() {
             let (wants, offers) = (&mut self.wants, offers(told));
             wants.lifted.retain(|effect| !offers.contains(effect));
-            wants.effects.retain(|effect| !wants.lifted.contains(effect));
-            wants.by_return &= !wants.lifted.contains(&Effect::Sends);
+            wants.may_be_lifted = &(&wants.may_be_lifted - &offers) - &offers_elsewhere(told);
+            let stays = &wants.lifted | &wants.may_be_lifted;
+            wants.effects.retain(|effect| !stays.contains(effect));
+            wants.by_return &= !stays.contains(&Effect::Sends);
             wants.refused.append(&mut wants.lifted);
+            wants.may_refuse.append(&mut wants.may_be_lifted);
         }
         self
     }
@@ -326,6 +332,7 @@ impl AskedFor {
         let wants = &mut self.wants;
         wants.refused.append(&mut more.refused);
         wants.stopped.append(&mut more.stopped);
+        wants.may_refuse.append(&mut more.may_refuse);
         wants.questions = wants.questions.then(more.questions);
         if more.text != Text::Unsaid {
             wants.text = take(&mut more.text);
@@ -614,8 +621,9 @@ impl AskedFor {
     }
 
     /// They may have said not to do something, in a language of which only the "not" is known: "schick es noch nicht".
-    pub(crate) fn may_refuse(&self) -> bool {
-        self.wants.may_refuse
+    pub(crate) fn may_refuse(&self, does: Option<&Effects>) -> bool {
+        let these = &self.wants.may_refuse;
+        does.map_or(!these.is_empty(), |does| !does.is_disjoint(these))
     }
 
     /// All that they said not to do, or not yet.
@@ -783,8 +791,7 @@ impl Wants {
 
     /// They want it after all.
     fn let_go(&mut self, wanted: &Effects) {
-        self.may_refuse &= wanted.is_empty();
-        for refused in [&mut self.refused, &mut self.stopped] {
+        for refused in [&mut self.refused, &mut self.stopped, &mut self.may_refuse] {
             refused.retain(|effect| !wanted.contains(effect));
         }
     }
@@ -800,7 +807,7 @@ impl Wants {
     /// See [`AskedFor::settles`].
     fn settles(&mut self, does: &Effects) {
         self.stopped.clear();
-        self.may_refuse = false;
+        self.may_refuse.retain(|effect| !does.contains(effect));
         self.refused
             .retain(|effect| *effect == Effect::Pays || !does.contains(effect));
     }
@@ -907,7 +914,9 @@ impl Wants {
         self.by_return &= !unwanted.by_return;
         self.refused.extend(unwanted.effects);
         // The "not" of "frag nicht mehr" holds nothing back.
-        self.may_refuse |= !asks_nothing(said) && says_not_elsewhere(&normalize(said));
+        if !asks_nothing(said) && says_not_elsewhere(&normalize(said)) {
+            self.may_refuse = Wants::all().effects;
+        }
     }
 }
 
@@ -990,23 +999,30 @@ fn gives_money(clause: &str) -> Option<usize> {
     gives.map(|gives| gives.start())
 }
 
+/// What it asks in there. `told`: [normalized](normalize).
+fn questions_in(told: &str) -> impl Iterator<Item = &str> {
+    static QUESTION: LazyLock<Regex> = LazyLock::new(|| pattern(r"[^.!?¿؟。\n]*[?؟]"));
+    QUESTION.find_iter(told).map(|question| question.as_str())
+}
+
 /// What a model asks whether it should: "¿Lo envío?", "Do you want me to delete it?".
 fn offers(told: &str) -> Effects {
-    static QUESTION: LazyLock<Regex> = LazyLock::new(|| pattern(r"[^.!?¿\n]*\?"));
     static OFFERS: LazyLock<Vec<(Effect, Regex)>> = LazyLock::new(|| {
         let read = |(effect, words): &(Effect, &str)| (*effect, word(&[words]));
         tables::OFFERS.iter().map(read).collect()
     });
     let told = plain(told);
-    let asks = |words: &Regex| {
-        QUESTION
-            .find_iter(&told)
-            .any(|question| words.is_match(question.as_str()))
-    };
+    let asks = |words: &Regex| questions_in(&told).any(|question| words.is_match(question));
     let all = REQUESTS.iter().chain(&*OFFERS);
     all.filter(|(_, words)| asks(words))
         .map(|(effect, _)| *effect)
         .collect()
+}
+
+/// The same in the languages in which nobody understands a request, by the words that stand on buttons there: "Soll ich
+/// es abschicken?".
+fn offers_elsewhere(told: &str) -> Effects {
+    questions_in(&normalize(told)).flat_map(effects).collect()
 }
 
 /// They are asked something in it, in whatever language. A Greek asks with a semicolon, and the
