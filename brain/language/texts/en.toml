@@ -816,6 +816,9 @@ send_times.other = "Send {text} to {who} in {app} {count} times, every {time}, w
 # The same for a message that waits until something is so. The first goes out once, the other one each time.
 send_once_so = "Send {text} to {who} in {app} without asking, once I see {what}?"
 send_each_so = "Send {text} to {who} in {app} without asking, each time I see {what}?"
+# The same card once ten of them have gone out: whether more do. "count" is how many went out since the beginning.
+go_on.one = "I have sent {text} to {who} in {app}. Go on without asking?"
+go_on.other = "I have sent {text} to {who} in {app} {count} times. Go on without asking?"
 # In place of the message, where its words are others each time. "what" is what it is about, in quotes: “today's sales”.
 new_words = "a new text about {what}"
 

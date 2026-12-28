@@ -29,7 +29,7 @@ use tokio::time::{sleep, timeout};
 
 use self::one_yes::is_in;
 pub use self::one_yes::{Answer, OneYes};
-use self::question::question;
+use self::question::{one_more, question};
 use self::said::is_said;
 use super::agreed;
 use super::asked::Theirs;
@@ -39,7 +39,7 @@ use super::floor::Turn;
 use super::planning::{Planning, Wanted};
 use super::refusal::BUSY;
 use super::remembered::speak_of_the_same;
-use super::trace::{Came, changed};
+use super::trace::{Came, Trace, changed};
 use super::workplace::Workplace;
 
 mod one_yes;
@@ -227,7 +227,7 @@ impl<T: Fn() -> Option<Rc<Turn>>> Asks<'_, T> {
             return Err(as_it_was(&one.id));
         }
         // They still want to know of it, and for that nothing has to go out.
-        let Some(is) = wish.is.clone() else {
+        let Some((is, looks)) = wish.is.as_ref().zip(wish.only_looks()) else {
             return Err("they did not say yes to that: nothing goes on, and no message goes out. Tell them so".into());
         };
         // One of them may look for that already.
@@ -238,11 +238,6 @@ impl<T: Fn() -> Option<Rc<Turn>>> Asks<'_, T> {
                  it is so. Tell them that"
             ));
         }
-        let mut looks = wish;
-        if looks.kind == RepeatKind::Does {
-            looks.what = is;
-        }
-        (looks.kind, looks.short, looks.then) = (RepeatKind::Looks, None, None);
         let begun = begins_with(place, looks, None)?;
         Err(format!(
             "they did not say yes to that, so no message goes out by itself: {begun}, only looks, and tells them once it \
@@ -674,6 +669,7 @@ impl Turns<'_> {
                 Turned::IsSo => Turned::IsSo,
                 // They may have stopped it while somebody looked, or type something by now.
                 _ if !self.may_act(&one.id).await => Turned::Stopped,
+                _ if !self.goes_on(one).await => Turned::Stopped,
                 _ => self.does(&wish.what, one).await,
             },
             RepeatKind::Does => self.does(&wish.what, one).await,
@@ -711,7 +707,10 @@ impl Turns<'_> {
             (Some(then), is) => {
                 // With what they changed in it while somebody looked: another message has no yes.
                 let one = over.as_ref().map_or(one, |(one, _)| one);
-                let came = self.does(then, one).await;
+                let came = match self.goes_on(one).await {
+                    true => self.does(then, one).await,
+                    false => Turned::Nothing,
+                };
                 // What it waited for has happened all the same, and this was the only time to do something about it.
                 if let Some(is) = is.as_ref().filter(|_| came == Turned::Nothing) {
                     self.tells(one, is, false);
@@ -762,6 +761,40 @@ impl Turns<'_> {
             false => self.place.client.says(what),
         }
         self.place.client.told();
+    }
+
+    /// So many messages have gone out by their yes that they are asked whether one more does. Without a yes to that it
+    /// only looks from now on.
+    async fn goes_on(&self, one: &Repeat) -> bool {
+        let (place, repeats) = (self.place, &self.repeats);
+        let Some(message) = one.agreed().filter(|_| one.has_to_ask()) else {
+            return true;
+        };
+        let texts = place.texts();
+        let asks = one_more(texts, message, one.sent.as_ref().map_or(0, |sent| sent.times));
+        if !place.client.fits(&asks).await {
+            repeats.change(|all| all.asks_each_time(&one.id));
+            return true;
+        }
+        // Whatever they want meanwhile comes first, and then it is asked at the next turn.
+        let Some(turn) = place.floor.take_for(Trace::default()) else {
+            return false;
+        };
+        let noes = place.client.noes();
+        repeats.change(|all| all.acts(Some(&one.id)));
+        let is_yes = agreed::says_yes(place, &turn, asks.clone(), asks).await;
+        repeats.change(|all| all.acts(None));
+        match is_yes {
+            Some(true) => repeats.change(|all| all.agrees(&one.id, message.clone())),
+            Some(false) => {
+                if place.client.noes() == noes {
+                    self.explains(one, &texts.repeats.no_yes(deed(&one.wish)));
+                }
+                repeats.change(|all| all.sends_no_more(&one.id));
+                false
+            }
+            None => false,
+        }
     }
 
     /// As an order of theirs. They are not there, or do something else: so whatever would be asked waits for their yes,

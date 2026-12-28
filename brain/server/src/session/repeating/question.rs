@@ -13,10 +13,7 @@ use super::on_the_clock;
 pub fn question(texts: &Texts, wish: &Wish, message: &Message) -> String {
     let (says, writing) = (&texts.repeats, &texts.writing);
     let Message { to, app, words } = message;
-    let text = match words {
-        Words::Same(words) => writing.quoted(words),
-        Words::New(what) => says.new_words(&writing.quoted(what)),
-    };
+    let text = what_goes_out(texts, words);
     let time = texts.clock.how_often(wish.every);
     let sees = wish.is.as_deref().map(|is| writing.quoted(is));
     match (sees, wish.until()) {
@@ -26,6 +23,20 @@ pub fn question(texts: &Texts, wish: &Wish, message: &Message) -> String {
         (_, Some(RepeatUntil::At(at))) => says.send_until(app, &text, &time, &until(at, texts), to),
         (_, Some(RepeatUntil::Times(times))) => says.send_times(u64::from(times), app, &text, &time, to),
         _ => says.send_on(app, &text, &time, to),
+    }
+}
+
+/// The next one once so many have gone out: see [`dardo_repeat::ONE_YES`].
+pub fn one_more(texts: &Texts, message: &Message, times: u32) -> String {
+    let Message { to, app, words } = message;
+    let text = what_goes_out(texts, words);
+    texts.repeats.go_on(u64::from(times), app, &text, to)
+}
+
+fn what_goes_out(texts: &Texts, words: &Words) -> String {
+    match words {
+        Words::Same(words) => texts.writing.quoted(words),
+        Words::New(what) => texts.repeats.new_words(&texts.writing.quoted(what)),
     }
 }
 
