@@ -12,11 +12,13 @@ use dardo_kernel::keyless::leave_out;
 use dardo_kernel::{Config, redact};
 use dardo_models::accounts;
 use dardo_models::first_model::{self, Plans};
+use dardo_providers::Where;
 use dardo_speech::tongue_of;
 use toml::{Table, Value};
 
 use crate::live::longer_silence;
 use crate::runtime;
+use crate::started::command;
 
 /// The options that are settings. Each is taken wherever settings are.
 const SETTINGS: [&str; 5] = ["provider", "decider", "stt", "stt-language", "runs-dir"];
@@ -124,13 +126,14 @@ impl Settings {
 
     /// Whoever has them says no key of the environment any more, whatever a service answers.
     pub fn load(self, env: Env) -> Result<Config, ConfigError> {
-        let config = Config::load(Sources {
+        let mut config = Config::load(Sources {
             env,
             file: self.file.map(Into::into),
             working_directory: current_dir().ok(),
             overrides: self.options,
             app_provider: None,
         })?;
+        config.choose_in = Where::Terminal(command());
         redact::remember(redact::secrets_in(&config));
         Ok(config)
     }

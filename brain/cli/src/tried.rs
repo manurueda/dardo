@@ -5,7 +5,7 @@ use dardo_data::{By, Entry, Moment, Record, Tried as Order, tried};
 use dardo_kernel::config::Env;
 
 use crate::args::Tried;
-use crate::{Failure, tell};
+use crate::{Failure, tell_as_it_is};
 
 pub fn run(args: Tried, env: Env) -> Result<(), Failure> {
     let config = args.settings.load(env)?;
@@ -18,7 +18,7 @@ pub fn run(args: Tried, env: Env) -> Result<(), Failure> {
     }
     let since = args.since.unwrap_or(i64::MAX);
     for line in lines(orders, since, args.json, &Moment::now()) {
-        tell(line);
+        tell_as_it_is(line);
     }
     Ok(())
 }

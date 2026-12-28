@@ -19,6 +19,7 @@ pub mod runtime;
 mod serve;
 mod speech_model;
 mod start;
+mod started;
 mod tried;
 mod who;
 
@@ -36,6 +37,7 @@ pub use crate::hidden::line as hidden_line;
 pub use crate::outside::{Installed, Outside};
 pub use crate::question::{Person, leaves};
 pub use crate::start::start;
+pub use crate::started::{as_started, command, is_named_as_started};
 
 /// Why a command did not do what it was asked: a sentence for the user.
 #[derive(Debug, PartialEq)]
@@ -83,14 +85,20 @@ pub fn ask_for_its_key(settings: &Settings, env: &Env, person: &mut dyn Person) 
     choose::ask_for_its_key(settings, env, person).map_err(|why| why.to_string())
 }
 
-/// A line for whoever started the program. They may be gone, and what it does
-/// goes on without them.
+/// A line of ours for whoever started the program.
 fn tell(line: impl fmt::Display) {
+    tell_as_it_is(as_started(&line.to_string()));
+}
+
+/// One with words of theirs in it. They may be gone, and what the program does goes on
+/// without them.
+fn tell_as_it_is(line: impl fmt::Display) {
     let _ = writeln!(io::stdout(), "{line}");
 }
 
 /// The `dardo` program.
 pub fn main() -> ! {
+    is_named_as_started();
     let code = match run() {
         Ok(()) => 0,
         Err(Failure::Other(why)) => {
@@ -106,7 +114,7 @@ pub fn main() -> ! {
 }
 
 fn complain(why: &str) {
-    let _ = writeln!(io::stderr(), "error: {why}");
+    let _ = writeln!(io::stderr(), "error: {}", as_started(why));
 }
 
 fn run() -> Result<(), Failure> {

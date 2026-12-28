@@ -3,15 +3,26 @@
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
+use std::os::unix::fs::symlink;
+use std::path::Path;
 use std::process::{Child, Command, Output, Stdio};
 use std::time::Duration;
 
 use dardo_http::testing::{Answer, StubServer};
+use dardo_providers::typed_path;
 use tempfile::TempDir;
+
+/// As a test types it.
+const DARDO: &str = env!("CARGO_BIN_EXE_dardo");
 
 /// The program in a home of its own, with no settings and no keys.
 fn dardo(home: &TempDir, args: &[&str]) -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_dardo"));
+    started_by(DARDO.as_ref(), home, args)
+}
+
+/// The same, by this name.
+fn started_by(typed: &Path, home: &TempDir, args: &[&str]) -> Command {
+    let mut command = Command::new(typed);
     command
         .args(args)
         .env_clear()
@@ -54,11 +65,45 @@ fn a_mistake_in_the_command_is_not_a_failure_of_the_program() {
     let (code, _, why) = ran(&["serve", "--pointer", "x"]);
     assert_eq!(
         (code, &why[..]),
-        (2, "error: there is no option --pointer: see dardo --help\n")
+        (
+            2,
+            &*format!("error: there is no option --pointer: see {DARDO} --help\n")
+        )
     );
     let (code, _, why) = ran(&["serve", "--port", "0", "--stt-language", "klingon"]);
     assert_eq!(code, 2);
     assert!(why.starts_with("error: unknown language \"klingon\""), "{why}");
+}
+
+/// On a Mac nothing is called `dardo` until they say so, and they type the whole path.
+#[test]
+fn what_they_are_to_type_begins_as_they_began() {
+    let home = tempfile::tempdir().unwrap();
+    let there = home.path().join("Free Fall");
+    symlink(DARDO, &there).unwrap();
+    let typed = typed_path(&there);
+    let ran = |args: &[&str]| {
+        let Output { stdout, stderr, .. } = started_by(&there, &home, args).output().unwrap();
+        String::from_utf8([stdout, stderr].concat()).unwrap()
+    };
+    for (args, line) in [
+        (&["key", "claude-code"][..], "To think with it: PROGRAM use claude-code"),
+        (&["use", "ollamma"], "(PROGRAM models lists them all)"),
+        (&["use", "azure:m"], "PROGRAM use azure:MODEL --at ADDRESS"),
+        (&["models"], "Save its key:      PROGRAM key NAME"),
+        (&["doctor"], "PROGRAM key openrouter, then PROGRAM use openrouter"),
+        (&["notes"], "no app notes yet: PROGRAM notes add <App>"),
+    ] {
+        let said = ran(args);
+        assert!(said.contains(&line.replace("PROGRAM", typed)), "{args:?}: {said}");
+        assert!(
+            !said.contains(" dardo use") && !said.contains(" dardo key"),
+            "{args:?}: {said}"
+        );
+    }
+    // Their own words stay as they are.
+    ran(&["notes", "add", "Notes", "I type dardo use here"]);
+    assert!(ran(&["notes"]).contains("- I type dardo use here\n"));
 }
 
 #[cfg(feature = "speech-models")]
@@ -176,7 +221,7 @@ fn a_key_in_the_place_of_a_name_is_not_said_again() {
         let home = tempfile::tempdir().unwrap();
         let Output { status, stdout, stderr } = dardo(&home, &[command, &typed]).output().unwrap();
         let why =
-            format!("error: that looks like a key and not like a model. To give Dardo a key: dardo key {whose}\n");
+            format!("error: that looks like a key and not like a model. To give Dardo a key: {DARDO} key {whose}\n");
         assert_eq!((status.code(), String::from_utf8(stderr).unwrap()), (Some(2), why));
         assert!(stdout.is_empty() && !home.path().join(".config").exists());
     }
@@ -197,8 +242,10 @@ fn a_key_of_the_environment_is_not_said_again_either() {
     assert_eq!(status.code(), Some(1));
     assert_eq!(
         String::from_utf8(stderr).unwrap(),
-        "error: Groq wants a key, or another one than it got: dardo key groq (HTTP 401 from 127.0.0.1: [redacted] is \
-         no key)\n"
+        format!(
+            "error: Groq wants a key, or another one than it got: {DARDO} key groq (HTTP 401 from 127.0.0.1: \
+             [redacted] is no key)\n"
+        )
     );
 }
 

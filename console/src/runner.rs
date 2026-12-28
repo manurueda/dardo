@@ -3,7 +3,7 @@
 use std::env;
 use std::time::Duration;
 
-use dardo::Settings;
+use dardo::{Settings, as_started};
 use dardo_kernel::config::Env;
 use dardo_kernel::recipient::recipients;
 use dardo_protocol::brain::Platform;
@@ -65,10 +65,11 @@ pub struct Opened {
 }
 
 pub fn main(system: &System) -> ! {
+    dardo::is_named_as_started();
     let args: Vec<String> = env::args().skip(1).collect();
     match args.first().map(String::as_str) {
         Some("-h" | "--help") => {
-            Console::default().tell(HELP.trim_end());
+            Console::default().tell(&as_started(HELP.trim_end()));
             dardo::leave(0)
         }
         // What the brain can do besides, such as `dardo doctor`.
@@ -78,7 +79,7 @@ pub fn main(system: &System) -> ! {
     let args = match Args::read(&args) {
         Ok(args) => args,
         Err(why) => {
-            eprintln!("error: {why}");
+            eprintln!("error: {}", as_started(&why));
             dardo::leave(2)
         }
     };
@@ -88,7 +89,7 @@ pub fn main(system: &System) -> ! {
     let Err(why) = run(system, args, &env, &mut terminal) else {
         dardo::leave(0)
     };
-    eprintln!("error: {why}");
+    eprintln!("error: {}", as_started(&why));
     if stays {
         // Its window closes with it, and nobody could read this.
         terminal.ask("Press Enter to close.");

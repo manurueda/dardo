@@ -6,13 +6,13 @@ use dardo_data::{Notes as Store, NotesError, same_app};
 use dardo_kernel::config::Env;
 
 use crate::args::{Change, Notes};
-use crate::{Failure, tell};
+use crate::{Failure, as_started, tell_as_it_is};
 
 pub fn run(args: Notes, env: Env) -> Result<(), Failure> {
     let config = args.settings.load(env)?;
     let notes = Store::in_folder(&config.data_dir);
     for line in lines(&notes, args.change, config.app_notes, running_apps)? {
-        tell(line);
+        tell_as_it_is(line);
     }
     Ok(())
 }
@@ -26,9 +26,10 @@ fn lines(notes: &Store, change: Change, sent: bool, running: fn() -> String) -> 
             let kept = notes.add(&app, &text).map_err(refused)?;
             let count = format!("{}: {} of {} notes", kept.app, kept.lines.len(), Store::MAX_NOTES);
             let other_name = shown_as(&kept.app, &running()).map(|shown| {
+                let add = as_started("dardo notes add");
                 format!(
                     "note: macOS shows this app as \"{shown}\" here, and notes are matched by that name, so these will \
-                     not be used. Add them under it: dardo notes add \"{shown}\" \"...\""
+                     not be used. Add them under it: {add} \"{shown}\" \"...\""
                 )
             });
             [count].into_iter().chain(other_name).collect()
@@ -51,7 +52,7 @@ fn list(notes: &Store, sent: bool) -> Result<Vec<String>, NotesError> {
         lines.extend(its_notes.iter().map(|note| format!("  - {note}")));
     }
     if lines.is_empty() {
-        lines.push("no app notes yet: dardo notes add <App> \"<note>\"".into());
+        lines.push(as_started("no app notes yet: dardo notes add <App> \"<note>\""));
     }
     lines.push(format!(
         "(up to {} apps, {} notes each, {} characters per note; stored in {})",

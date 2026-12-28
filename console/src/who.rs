@@ -25,9 +25,21 @@ pub fn is_known(settings: &Settings, env: &Env, terminal: &mut dyn Terminal) -> 
 /// Whether they typed that where they were asked for a task. A key is part of the question, as are the models of
 /// each, and for the agent none of them would be anything to do on the screen.
 pub fn is_asked_for(text: &str) -> bool {
+    is_command(text, dardo::command())
+}
+
+/// `started`: what starts this program in a shell. A sentence of ours may have named it so.
+fn is_command(text: &str, started: &str) -> bool {
     let text = text.to_lowercase();
-    let mut words = text.split_whitespace();
-    words.next() == Some("dardo") && matches!(words.next(), Some("use" | "key" | "models"))
+    let behind = |name: &str| {
+        text.trim_start()
+            .strip_prefix(name)?
+            .strip_prefix(' ')
+            .map(str::to_owned)
+    };
+    let words = behind("dardo").or_else(|| behind(&started.to_lowercase()));
+    let word = words.as_deref().and_then(|words| words.split_whitespace().next());
+    matches!(word, Some("use" | "key" | "models"))
 }
 
 /// Whether somebody else thinks from now on, by `settings`.
@@ -242,6 +254,11 @@ mod tests {
             ("", false),
         ] {
             assert_eq!(is_asked_for(typed), is_one, "{typed}");
+            for started in ["./dardo", r"/home/ada/free\ fall/dardo", r#""C:\Free Fall\dardo.exe""#] {
+                assert_eq!(is_command(typed, started), is_one, "{typed}");
+                let typed = typed.replacen("dardo", started, 1);
+                assert_eq!(is_command(&typed, started), is_one, "{typed}");
+            }
         }
     }
 }
