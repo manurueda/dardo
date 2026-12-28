@@ -296,7 +296,7 @@ mod tests {
             (
                 "nobody",
                 Some("https://far.example"),
-                "unknown provider vendor 'nobody'; known: ",
+                "unknown provider vendor 'nobody' (dardo models lists them all)",
             ),
             (
                 "supergrok",

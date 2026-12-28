@@ -866,7 +866,11 @@ mod tests {
             (&["2"][..], "openai-compatible:", ""),
             (&["", "Grok"], "xai:", ""),
             (&["vllm:my/model"], "vllm:my/model", ""),
-            (&["3", "1"], "openai:", "unknown provider vendor '3'; known: "),
+            (
+                &["3", "1"],
+                "openai:",
+                "unknown provider vendor '3' (dardo models lists them all)",
+            ),
             (&["supergrok", "1"], "openai:", "xAI allows SuperGrok"),
             (&[&format!("groq:{key}"), "1"], "openai:", NO_NAME),
             (&[&key, "1"], "openai:", "that looks like a key"),

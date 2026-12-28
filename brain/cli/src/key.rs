@@ -257,7 +257,10 @@ mod tests {
                 "supergrok",
                 "xAI allows SuperGrok, X Premium and Cursor only in programs that it names, and Dardo is none of them. ",
             ),
-            ("nobody", "unknown provider vendor 'nobody'; known: "),
+            (
+                "nobody",
+                "unknown provider vendor 'nobody' (dardo models lists them all)",
+            ),
         ] {
             let said = whose(typed, &Config::default()).unwrap_err();
             assert!(said.starts_with(why), "{said}");

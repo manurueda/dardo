@@ -9,7 +9,7 @@ use dardo_kernel::redact::looks_like_a_key;
 use dardo_kernel::{Config, Conversation, Model};
 use dardo_language::ENGLISH;
 use dardo_providers::ollama::in_its_cloud;
-use dardo_providers::{BARRED, Provider, Speaks, all, find};
+use dardo_providers::{BARRED, Provider, Speaks, find, near};
 use dardo_text::text::quoted;
 
 use crate::anthropic::Anthropic;
@@ -126,12 +126,15 @@ pub fn unknown(vendor: &str) -> ConfigError {
         // It ends with an address, which stays alone at the end of its line.
         Some(plan) => format!("{}\nTo take that one: dardo use {}", plan.told(ENGLISH), plan.instead),
         None => {
-            let mut known: Vec<&str> = all().map(|provider| provider.id).chain([FAKE]).collect();
-            known.sort_unstable();
+            let near = near(vendor).join(", ");
+            let near = if near.is_empty() {
+                near
+            } else {
+                format!("; near it: {near}")
+            };
             format!(
-                "unknown provider vendor {}; known: {}",
-                quoted(vendor),
-                known.join(", ")
+                "unknown provider vendor {}{near} (dardo models lists them all)",
+                quoted(vendor)
             )
         }
     })
@@ -145,7 +148,7 @@ mod tests {
     use dardo_kernel::StreamTiming;
     use dardo_kernel::config::Sources;
     use dardo_kernel::model::Space;
-    use dardo_providers::At;
+    use dardo_providers::{At, all};
     use futures_util::TryStreamExt;
     use serde_json::{Value, json};
 
@@ -302,13 +305,20 @@ mod tests {
 
     #[test]
     fn a_vendor_nobody_knows_is_an_error_of_the_settings() {
-        for spec in ["nonsense", ":", ":gpt", "open router:gpt", "gemini-live:x"] {
-            let error = error(spec);
-            let vendor = spec.split(':').next().unwrap();
-            assert!(
-                error.starts_with(&format!("unknown provider vendor '{vendor}'; known: abacus, aimlapi, ")),
-                "{error}"
-            );
+        for (spec, vendor, near) in [
+            ("nonsense", "nonsense", ""),
+            (":", "", ""),
+            (":gpt", "", ""),
+            ("open router:gpt", "open router", "; near it: openrouter"),
+            ("gemini-live:x", "gemini-live", "; near it: gemini"),
+            (
+                "llama",
+                "llama",
+                "; near it: llama-cpp, llama-swap, llamafile, ollama, ollama-cloud",
+            ),
+        ] {
+            let said = format!("unknown provider vendor '{vendor}'{near} (dardo models lists them all)");
+            assert_eq!(error(spec), said);
         }
     }
 

@@ -492,8 +492,8 @@ mod tests {
             ("fake:demo", "needs no key", ""),
             (
                 "nonsense",
-                "unknown provider vendor 'nonsense'; known: ",
-                "cannot run: unknown provider vendor 'nonsense'; known: ",
+                "unknown provider vendor 'nonsense' (dardo models lists them all)",
+                "cannot run: unknown provider vendor 'nonsense' (dardo models lists them all).",
             ),
         ] {
             check(&planner(spec, &vars, (true, false)).await, state, problem);
