@@ -9,6 +9,17 @@ use tokio::signal;
 #[cfg(unix)]
 use tokio::signal::unix::SignalKind;
 
+/// For work between two questions to the user. Ctrl+C ends the program there as it ends
+/// any other: once it was listened for, Unix leaves that to whoever listened.
+pub fn between_questions<T>(work: impl Future<Output = T>) -> io::Result<T> {
+    let runtime = Builder::new_current_thread()
+        .enable_all()
+        .build_local(LocalOptions::default())?;
+    let done = runtime.block_on(work);
+    runtime.shutdown_background();
+    Ok(done)
+}
+
 /// `None`: somebody ended it. What the work left in files or other programs
 /// is gone by then.
 pub fn run<T>(work: impl Future<Output = T>) -> io::Result<Option<T>> {

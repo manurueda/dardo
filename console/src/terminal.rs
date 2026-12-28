@@ -11,7 +11,7 @@ mod unix;
 #[cfg(windows)]
 mod windows;
 
-use std::io::{IsTerminal, Write, stderr, stdin, stdout};
+use std::io::{self, IsTerminal, Write, stderr, stdin, stdout};
 use std::mem;
 
 #[cfg(unix)]
@@ -50,6 +50,9 @@ pub trait Terminal {
         self.forget();
         self.read(question)
     }
+
+    /// The same, and nothing shows what they type: a key.
+    fn ask_unseen(&mut self, question: &str) -> io::Result<Option<String>>;
 }
 
 /// For whoever ends the program while another thread has the terminal: what was
@@ -117,6 +120,15 @@ impl Terminal for Console {
         // Their Return ended the line that stood there.
         self.shown = 0;
         Some(line.trim().into())
+    }
+
+    fn ask_unseen(&mut self, question: &str) -> io::Result<Option<String>> {
+        self.forget();
+        self.leave_the_line();
+        // The right button of the mouse pastes it.
+        #[cfg(windows)]
+        let _lent = clicks::lend();
+        dardo::hidden_line(question)
     }
 
     fn tell(&mut self, words: &str) {

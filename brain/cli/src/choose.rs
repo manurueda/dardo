@@ -1,11 +1,12 @@
-//! `dardo use`: who thinks and talks from now on. It goes into the user's own settings,
-//! and they read who gets their screen now, and what is still missing.
+//! `dardo use`: who thinks and talks from now on, by name or by a question. It goes into
+//! the user's own settings, and they read who gets their screen now, and what is still
+//! missing.
 
-use std::path::PathBuf;
+use std::io::{self, IsTerminal, Write};
 
 use dardo_http::Http;
 use dardo_kernel::Config;
-use dardo_kernel::config::{Env, split_spec, user_file};
+use dardo_kernel::config::{Env, split_spec};
 use dardo_kernel::egress::{is_off, is_the_same_model};
 use dardo_kernel::recipient::recipients;
 use dardo_language::ENGLISH;
@@ -13,8 +14,10 @@ use dardo_models::choose::{Chosen, Unclear, choose};
 use dardo_providers::{Trouble, find};
 
 use crate::access::{Access, access_to};
-use crate::args::Use;
-use crate::{Failure, runtime, tell};
+use crate::args::{USE_TAKES, Use};
+use crate::given::Settings;
+use crate::question::{self, Person};
+use crate::{Failure, hidden, runtime, tell};
 
 /// There is an app only for the Mac.
 pub const OF_THE_APP: &str = "Dardo.app goes by this too when it starts, unless you chose a model there.";
@@ -22,37 +25,77 @@ pub const OF_THE_APP: &str = "Dardo.app goes by this too when it starts, unless 
 const SUCH_AS: usize = 5;
 
 pub fn run(args: Use, env: Env) -> Result<(), Failure> {
-    let Some(lines) = runtime::run(chosen(args, env))? else {
+    let lines = match &args.spec {
+        Some(spec) => runtime::run(chosen(spec, &args, env))?.transpose()?,
+        None => from_a_list(&args.settings, &env)?,
+    };
+    let Some(lines) = lines else {
         return Ok(());
     };
-    lines?.into_iter().for_each(tell);
+    lines.into_iter().for_each(tell);
     if cfg!(target_os = "macos") {
         tell(OF_THE_APP);
     }
     Ok(())
 }
 
-async fn chosen(args: Use, env: Env) -> Result<Vec<String>, Failure> {
+async fn chosen(spec: &str, args: &Use, env: Env) -> Result<Vec<String>, Failure> {
     let http = Http::new();
     let mut config = args.settings.clone().load(env.clone())?;
-    let chosen = choose(&args.spec, args.at.as_deref(), &mut config, &http).await;
-    let chosen = chosen.map_err(|unclear| said_why(&args.spec, unclear))?;
-    let file = args.settings.file.as_ref();
-    chosen.write(&file.map_or_else(|| user_file(&env), PathBuf::from))?;
-    let Chosen { spec, address } = chosen;
+    let chosen = choose(spec, args.at.as_deref(), &mut config, &http).await;
+    let chosen = chosen.map_err(|unclear| said_why(spec, unclear))?;
+    chosen.write(&args.settings.of_the_user(&env))?;
 
-    let config = args.settings.load(env)?;
-    let mut lines = said(&spec, &config, &access_to(&spec, &config, &http).await);
-    if config.provider != spec {
-        lines.push(format!(
-            "But DARDO_PROVIDER or an option names {}, and that counts first.",
-            config.provider
-        ));
+    let config = args.settings.clone().load(env)?;
+    let access = access_to(&chosen.spec, &config, &http).await;
+    Ok(said(&chosen, &config, &access))
+}
+
+/// Somebody who gave no name is asked. What the question does not tell of who it is now,
+/// if they took somebody.
+fn from_a_list(settings: &Settings, env: &Env) -> Result<Option<Vec<String>>, Failure> {
+    if !io::stdin().is_terminal() {
+        return Err(Failure::Usage(USE_TAKES.into()));
     }
-    if address.is_some_and(|(place, address)| config.base_url_unchecked(place) != address) {
-        lines.push("But a variable of your environment names another address, and that counts first.".into());
+    let asked = ask(settings, env, &mut Shell)?;
+    Ok(asked.map(|(spec, config)| {
+        let gets_it = [who_gets_it(&spec, &config)];
+        gets_it.into_iter().chain(who_else_talks(&spec, &config)).collect()
+    }))
+}
+
+/// Whoever it is from now on, and the settings with that. `None`: they left.
+pub fn ask(settings: &Settings, env: &Env, person: &mut dyn Person) -> Result<Option<(String, Config)>, Failure> {
+    let answer = runtime::between_questions(question::answer(settings, env, person))?;
+    let Some(chosen) = answer? else {
+        person.tell("Nothing has changed.");
+        return Ok(None);
+    };
+    let config = settings.clone().load(env.clone())?;
+    let lines = [thinks_now(&chosen.spec)].into_iter().chain(but(&chosen.spec));
+    let lines = lines.chain(what_counts_first(&chosen, &config));
+    lines.for_each(|line| person.tell(&line));
+    Ok(Some((chosen.spec, config)))
+}
+
+/// Whoever typed the command, in their terminal.
+struct Shell;
+
+impl Person for Shell {
+    fn tell(&mut self, words: &str) {
+        tell(words);
     }
-    Ok(lines)
+
+    fn ask(&mut self, question: &str) -> Option<String> {
+        let _ = write!(io::stderr(), "{question} ");
+        let mut line = String::new();
+        let read = io::stdin().read_line(&mut line).ok()?;
+        (read > 0).then_some(line)
+    }
+
+    fn ask_unseen(&mut self, question: &str) -> io::Result<Option<String>> {
+        hidden::line(question)
+    }
 }
 
 /// `spec`: as they wrote it.
@@ -72,18 +115,48 @@ fn said_why(spec: &str, unclear: Unclear) -> Failure {
     })
 }
 
-fn said(spec: &str, config: &Config, access: &Access) -> Vec<String> {
-    let gets_it = match &recipients([spec, &config.live_provider], config)[..] {
-        [] => "What you say and your screen stay on this computer.".into(),
-        who => format!("What you say and your screen go to {}.", who.join(", ")),
-    };
+fn said(chosen: &Chosen, config: &Config, access: &Access) -> Vec<String> {
+    let spec = &chosen.spec;
     let state = match &access.problem {
         Some(problem) => format!("It {problem}"),
         None => format!("It is ready: {}.", access.state),
     };
-    let mut lines = vec![format!("From now on {spec} thinks for Dardo."), gets_it, state];
-    lines.extend(find(&split_spec(spec).0).and_then(|provider| provider.but(ENGLISH)));
+    let mut lines = vec![thinks_now(spec), who_gets_it(spec, config), state];
+    lines.extend(but(spec));
     lines.extend(who_else_talks(spec, config));
+    lines.extend(what_counts_first(chosen, config));
+    lines
+}
+
+fn thinks_now(spec: &str) -> String {
+    format!("From now on {spec} thinks for Dardo.")
+}
+
+fn who_gets_it(spec: &str, config: &Config) -> String {
+    match &recipients([spec, &config.live_provider], config)[..] {
+        [] => "What you say and your screen stay on this computer.".into(),
+        who => format!("What you say and your screen go to {}.", who.join(", ")),
+    }
+}
+
+/// What whoever takes them should know, if it is out of the ordinary.
+fn but(spec: &str) -> Option<String> {
+    find(&split_spec(spec).0)?.but(ENGLISH)
+}
+
+/// `config`: the settings with whom they chose. Something else may count more.
+fn what_counts_first(chosen: &Chosen, config: &Config) -> Vec<String> {
+    let mut lines = vec![];
+    if config.provider != chosen.spec {
+        lines.push(format!(
+            "But DARDO_PROVIDER or an option names {}, and that counts first.",
+            config.provider
+        ));
+    }
+    let is_elsewhere = |(place, address): &(&str, String)| config.base_url_unchecked(place) != *address;
+    if chosen.address.as_ref().is_some_and(is_elsewhere) {
+        lines.push("But a variable of your environment names another address, and that counts first.".into());
+    }
     lines
 }
 
@@ -105,10 +178,10 @@ mod tests {
     use std::fs;
 
     use dardo_http::testing::{Answer, StubServer};
+    use dardo_kernel::config::user_file;
 
     use super::*;
     use crate::access::testing::config;
-    use crate::given::Settings;
 
     /// What the user reads, and what their file says then.
     async fn used(spec: &str, at: Option<&str>, vars: &[(&str, &str)]) -> (Result<Vec<String>, Failure>, String) {
@@ -131,11 +204,11 @@ mod tests {
             fs::write(&place, file).unwrap();
         }
         let args = Use {
-            spec: spec.into(),
+            spec: Some(spec.into()),
             at: at.map(str::to_owned),
             settings: Settings::default(),
         };
-        let said = chosen(args, env).await;
+        let said = chosen(spec, &args, env).await;
         (said, fs::read_to_string(place).unwrap_or_default())
     }
 

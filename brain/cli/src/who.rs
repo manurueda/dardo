@@ -58,7 +58,7 @@ fn lines(config: &Config, offers: &[Offer]) -> Vec<String> {
     if let Some(why) = config.no_saved_keys() {
         lines.push(format!("Nobody can see whether you saved a key: {why}"));
     }
-    lines.push("Take another one:  dardo use NAME".into());
+    lines.push("Take another one:  dardo use NAME, or dardo use alone: it asks you".into());
     lines.push("Save its key:      dardo key NAME".into());
     lines.push("See its models:    dardo models NAME".into());
     lines
@@ -73,7 +73,7 @@ fn title_over(offer: &Offer) -> &'static str {
     }
 }
 
-fn state(is: &Is) -> String {
+pub fn state(is: &Is) -> String {
     match is {
         Is::Plan(sign_in) => sign_in.words().into(),
         Is::Service { key, address } => {

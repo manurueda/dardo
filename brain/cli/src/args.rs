@@ -13,8 +13,9 @@ usage: dardo <command> [options]
     --vision                    only those that take images
     --tools                     only those that call tools (openrouter, vercel)
     --refresh                   a new list and not the one of the last day (openrouter, vercel)
-  use             who thinks from now on: NAME or NAME:MODEL
-    --at ADDRESS                where that is, such as a server of your own
+  use             who thinks from now on: NAME or NAME:MODEL. Without a name you are asked,
+                  also for the address, the model and the key of a server of your own
+    --at ADDRESS                where NAME is
   key             save the key of NAME: you are asked for it, and it is not shown
     --forget                    take it away again
   speech-model    speech-to-text on this computer: list, install MODEL or remove MODEL
@@ -88,8 +89,8 @@ pub struct Models {
 #[derive(Debug, PartialEq)]
 pub struct Use {
     pub settings: Settings,
-    /// `vendor:model`, or a vendor alone.
-    pub spec: String,
+    /// `vendor:model`, or a vendor alone. `None`: they are asked for one.
+    pub spec: Option<String>,
     pub at: Option<String>,
 }
 
@@ -113,6 +114,8 @@ pub struct Doctor {
     pub settings: Settings,
     pub ping: bool,
 }
+
+pub const USE_TAKES: &str = "use takes who thinks from now on, such as openai: see dardo models";
 
 /// The error is a sentence for whoever typed it.
 pub fn parse(args: &[String]) -> Result<Command, String> {
@@ -176,13 +179,15 @@ pub fn parse(args: &[String]) -> Result<Command, String> {
         }
         "use" => {
             let mut given = Given::read(rest, &["at"], &[])?;
-            let spec = match &given.words()[..] {
-                [spec] => spec.to_string(),
-                _ => return Err("use takes who thinks from now on, such as openai: see dardo models".into()),
+            let at = given.option("at");
+            let spec = match (&given.words()[..], &at) {
+                ([spec], _) => Some(spec.to_string()),
+                ([], None) => None,
+                _ => return Err(USE_TAKES.into()),
             };
             Command::Use(Use {
                 spec,
-                at: given.option("at"),
+                at,
                 settings: given.settings(),
             })
         }
@@ -309,8 +314,19 @@ mod tests {
                 "use vllm:my/model --at http://localhost:8000/v1",
                 Command::Use(Use {
                     settings: settings(),
-                    spec,
+                    spec: Some(spec),
                     at,
+                }),
+            ),
+            (
+                "use --config my.toml",
+                Command::Use(Use {
+                    settings: Settings {
+                        file: Some("my.toml".into()),
+                        ..settings()
+                    },
+                    spec: None,
+                    at: None,
                 }),
             ),
             (
@@ -376,10 +392,9 @@ mod tests {
             ),
             ("notes add Mail", "notes takes list, add APP TEXT, remove APP or clear"),
             ("models vercel free", "models takes one name, such as openrouter"),
-            (
-                "use",
-                "use takes who thinks from now on, such as openai: see dardo models",
-            ),
+            ("use openai vllm", USE_TAKES),
+            // Of whom would that be?
+            ("use --at http://localhost:8000/v1", USE_TAKES),
             ("use vllm --at", "--at needs a value"),
             ("key", "key takes whose it is, such as openai: see dardo models"),
             (

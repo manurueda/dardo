@@ -3,6 +3,7 @@
 use std::collections::VecDeque;
 use std::env::consts::EXE_SUFFIX;
 use std::fs;
+use std::io;
 use std::mem;
 use std::path::{Path, PathBuf};
 
@@ -123,6 +124,8 @@ pub struct Script {
     /// They have read what stands there now.
     reads: bool,
     pub asked: Vec<String>,
+    /// What they were asked for where nothing shows it.
+    pub unseen: Vec<String>,
     pub told: Vec<String>,
     /// What stood there for a moment.
     pub shown: Vec<String>,
@@ -138,6 +141,7 @@ impl Script {
             replies: VecDeque::new(),
             reads: false,
             asked: vec![],
+            unseen: vec![],
             told: vec![],
             shown: vec![],
         }
@@ -165,6 +169,11 @@ impl Terminal for Script {
     fn read(&mut self, prompt: &str) -> Option<String> {
         self.asked.push(prompt.into());
         self.waiting.pop_front().or_else(|| self.answers.pop_front())
+    }
+
+    fn ask_unseen(&mut self, question: &str) -> io::Result<Option<String>> {
+        self.unseen.push(question.into());
+        Ok(self.answers.pop_front())
     }
 
     fn typed(&mut self) -> Option<String> {

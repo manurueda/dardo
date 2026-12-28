@@ -26,3 +26,6 @@ pub mod session;
 pub mod terminal;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;
+#[cfg(feature = "testing")]
+pub mod typing;
+mod who;

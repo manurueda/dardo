@@ -18,7 +18,7 @@ usage: dardo [--text "what to do"] [options]
   --private APP     share the windows of this app and nothing else; without it
                     one whole screen, the main one unless your desktop asks you
   --provider MODEL  who thinks, such as claude-code or openai:gpt-6-luna; without
-                    it the first that works here
+                    it whoever you chose, and Dardo asks you the first time
   --decider MODEL   who judges what is risky; without it fixed rules here do
   --seconds N       the longest a task may take; without it as long as it needs
   --max-width N     the longest side of a picture, in pixels (1920)
@@ -30,8 +30,9 @@ usage: dardo [--text "what to do"] [options]
 Some seconds before it does what you did not ask for, such as to send or delete
 something, it tells you here: type no and press Enter, and it stays undone.
 
-dardo doctor says which model works here and what to fix. dardo models lists who
-else can think for you, dardo key saves a key, and dardo use takes one from now on.
+dardo use asks who should think from now on, such as a server of your own. You can
+type that where Dardo asks what to do, too. dardo doctor says which model works here
+and what to fix, dardo models lists who can think, and dardo key saves a key.
 dardo help tells about these and about notes, serve and mcp.
 "#;
 

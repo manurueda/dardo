@@ -30,7 +30,8 @@ fn done(args: Key, env: Env, types: impl FnOnce(&str) -> io::Result<Option<Strin
         return Ok(vec![forget(&whose, &**vault)?]);
     }
     // Nobody types a key for a place that keeps none.
-    vault.names().map_err(|why| not_kept(&whose, &why, &config))?;
+    let names = vault.names();
+    names.map_err(|why| Failure::Other(not_kept(&whose, &why, &config)))?;
     let Some(typed) = types(&whose.asked())? else {
         return Ok(vec![]);
     };
@@ -46,7 +47,7 @@ fn done(args: Key, env: Env, types: impl FnOnce(&str) -> io::Result<Option<Strin
 }
 
 /// Why no key can be saved here, and where it can go where that will not change soon.
-fn not_kept(whose: &Whose, why: &NotOpen, config: &Config) -> Failure {
+pub fn not_kept(whose: &Whose, why: &NotOpen, config: &Config) -> String {
     let name = &whose.name;
     let instead = match (why, whose.variable(config)) {
         // It opens again, and there the key is safer.
@@ -62,7 +63,7 @@ fn not_kept(whose: &Whose, why: &NotOpen, config: &Config) -> Failure {
             )
         }
     };
-    Failure::Other(format!("{why}{instead}"))
+    format!("{why}{instead}")
 }
 
 fn typed_key(typed: &str) -> Result<&str, String> {
@@ -74,7 +75,7 @@ fn typed_key(typed: &str) -> Result<&str, String> {
 }
 
 #[derive(Debug, PartialEq)]
-struct Whose {
+pub struct Whose {
     /// The key is kept under this.
     name: String,
     /// As people write it.
@@ -83,7 +84,7 @@ struct Whose {
     provider: Option<&'static Provider>,
 }
 
-fn whose(name: &str, config: &Config) -> Result<Whose, String> {
+pub fn whose(name: &str, config: &Config) -> Result<Whose, String> {
     let (vendor, _) = split_spec(name);
     let Some(provider) = find(&vendor) else {
         return match config.key_envs.contains_key(&vendor) {
@@ -121,7 +122,7 @@ impl Whose {
         names.filter_map(|name| config.key_envs.get(name)).flatten().next()
     }
 
-    fn asked(&self) -> String {
+    pub fn asked(&self) -> String {
         let page = self.provider.and_then(|provider| provider.key?.page);
         let made = page.map(|page| format!(" (made at {page})")).unwrap_or_default();
         format!(
@@ -309,7 +310,7 @@ mod tests {
             for names in config.key_envs.values_mut() {
                 names.retain(|name| variables.contains(&&**name));
             }
-            assert_eq!(not_kept(&found(name), &why, &config), Failure::Other(said));
+            assert_eq!(not_kept(&found(name), &why, &config), said);
         }
     }
 

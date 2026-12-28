@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread;
 use std::time::Duration;
 
-use serde_json::Value;
+use serde_json::{Value, json};
 
 /// Discard, which no computer serves any more. The port of a server that is
 /// gone may be the next test's.
@@ -71,6 +71,21 @@ impl Answer {
     pub fn stands_still(mut self) -> Answer {
         self.last = Last::Nothing;
         self
+    }
+}
+
+/// As a server says it that speaks like OpenAI's.
+impl Answer {
+    /// Which models it has.
+    pub fn models(ids: &[&str]) -> Answer {
+        let all: Vec<Value> = ids.iter().map(|id| json!({ "id": id })).collect();
+        Answer::ok(json!({ "data": all }).to_string())
+    }
+
+    /// These words of a model, and it had no more to say.
+    pub fn words(words: &str) -> Answer {
+        let all = json!({"choices": [{"delta": {"content": words}, "finish_reason": "stop"}]});
+        Answer::ok(format!("data: {all}\n\ndata: [DONE]\n\n"))
     }
 }
 

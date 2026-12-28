@@ -508,6 +508,7 @@ dependencies = [
  "tokio",
  "tokio-tungstenite",
  "toml",
+ "windows",
 ]
 
 [[package]]
@@ -545,6 +546,7 @@ dependencies = [
  "dardo",
  "dardo-console",
  "dardo-gate",
+ "dardo-http",
  "dardo-instant",
  "dardo-kernel",
  "dardo-lines",

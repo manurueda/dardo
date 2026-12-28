@@ -14,6 +14,7 @@ mod mcp;
 mod models;
 mod notes;
 mod outside;
+mod question;
 pub mod runtime;
 mod serve;
 mod speech_model;
@@ -31,7 +32,9 @@ pub use dardo_vault::vault;
 
 use crate::args::Command;
 pub use crate::given::{Given, Settings};
+pub use crate::hidden::line as hidden_line;
 pub use crate::outside::{Installed, Outside};
+pub use crate::question::{Person, leaves};
 pub use crate::start::start;
 
 /// Why a command did not do what it was asked: a sentence for the user.
@@ -58,6 +61,20 @@ impl From<NotOpen> for Failure {
     fn from(why: NotOpen) -> Failure {
         Failure::Other(why.to_string())
     }
+}
+
+impl fmt::Display for Failure {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let (Failure::Usage(why) | Failure::Other(why)) = self;
+        f.write_str(why)
+    }
+}
+
+/// Asks somebody at a terminal who should think for Dardo. It is kept, in the settings of
+/// theirs, once whoever it is has answered. `false`: they left. An error is a sentence for them.
+pub fn ask_who_thinks(settings: &Settings, env: &Env, person: &mut dyn Person) -> Result<bool, String> {
+    let asked = choose::ask(settings, env, person);
+    asked.map(|taken| taken.is_some()).map_err(|why| why.to_string())
 }
 
 /// A line for whoever started the program. They may be gone, and what it does

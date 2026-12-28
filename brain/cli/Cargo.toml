@@ -39,6 +39,11 @@ serde_json.workspace = true
 tokio = { workspace = true, features = ["net", "signal"] }
 toml.workspace = true
 
+# A line that the console does not show.
+[target.'cfg(windows)'.dependencies.windows]
+workspace = true
+features = ["Win32_Foundation", "Win32_System_Console"]
+
 [dev-dependencies]
 dardo-http = { workspace = true, features = ["testing"] }
 dardo-kernel = { workspace = true, features = ["testing"] }

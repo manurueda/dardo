@@ -3,19 +3,20 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::env::current_dir;
 use std::io;
+use std::path::PathBuf;
 
 use dardo_http::Http;
-use dardo_kernel::config::{ConfigError, Env, Sources};
+use dardo_kernel::config::{ConfigError, Env, Sources, user_file};
 use dardo_kernel::egress::keep_unnamed_local;
 use dardo_kernel::keyless::leave_out;
 use dardo_kernel::{Config, redact};
 use dardo_models::accounts;
 use dardo_models::first_model::{self, Plans};
 use dardo_speech::tongue_of;
-use tokio::runtime::{Builder, LocalOptions};
 use toml::{Table, Value};
 
 use crate::live::longer_silence;
+use crate::runtime;
 
 /// The options that are settings. Each is taken wherever settings are.
 const SETTINGS: [&str; 5] = ["provider", "decider", "stt", "stt-language", "runs-dir"];
@@ -104,6 +105,23 @@ impl Settings {
         self
     }
 
+    /// As if the user had not typed it.
+    pub fn without(mut self, name: &str) -> Settings {
+        self.options.remove(name);
+        self
+    }
+
+    /// Whether nobody was chosen yet who thinks.
+    pub fn name_nobody(&self, env: &Env) -> Result<bool, ConfigError> {
+        let config = self.clone().load(env.clone())?;
+        Ok(!config.named.contains("provider"))
+    }
+
+    /// The file that a choice of the user's goes into.
+    pub(crate) fn of_the_user(&self, env: &Env) -> PathBuf {
+        self.file.as_ref().map_or_else(|| user_file(env), PathBuf::from)
+    }
+
     /// Whoever has them says no key of the environment any more, whatever a service answers.
     pub fn load(self, env: Env) -> Result<Config, ConfigError> {
         let config = Config::load(Sources {
@@ -141,12 +159,9 @@ fn settled(mut config: Config) -> Config {
     config
 }
 
-/// Before anything runs, and so on a runtime of its own. Where none works the user
+/// Before anything runs. Where none works the user
 /// reads what to do now, and not once they have agreed and asked for something.
 fn look_for_a_model(config: &mut Config) -> io::Result<()> {
-    let runtime = Builder::new_current_thread()
-        .enable_all()
-        .build_local(LocalOptions::default())?;
     let asked = config.clone();
     let mut fix = None;
     let plans = async {
@@ -155,7 +170,7 @@ fn look_for_a_model(config: &mut Config) -> io::Result<()> {
         fix = report.claude.fix;
         plans
     };
-    let is_there = runtime.block_on(name_a_model(config, &Http::new(), plans));
+    let is_there = runtime::between_questions(name_a_model(config, &Http::new(), plans))?;
     if let Some(fix) = fix.filter(|_| !is_there) {
         config
             .notes

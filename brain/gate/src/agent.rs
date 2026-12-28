@@ -205,6 +205,7 @@ mod tests {
     #[test]
     fn a_command_that_changes_who_gets_the_screen() {
         for text in [
+            "dardo use",
             "dardo use ollama",
             "dardo key openai",
             "cd ~ && dardo use vllm:m --at https://far.example/v1",
