@@ -40,6 +40,7 @@ use std::sync::Arc;
 
 use dardo_data::{AppCheck, Lack, Recordings, today};
 use dardo_eyes::Hold;
+use dardo_kernel::job::Job;
 use dardo_knows::{Knows, given};
 use dardo_language::{Failed, Texts};
 use dardo_lines::itself::KNOWS;
@@ -116,6 +117,8 @@ struct App {
     open: Option<Open>,
     microphone: Option<Microphone>,
     errands: Errands<Errand, Then>,
+    /// While the apps are asked what is open. Once this is gone nothing comes of it.
+    asks_what_is_open: Option<Job<()>>,
     tasks: Tasks,
     orders: Orders,
     evidence: Evidence,
@@ -328,6 +331,7 @@ impl App {
             open: None,
             microphone: None,
             errands: Errands::default(),
+            asks_what_is_open: None,
             wants: Wants::default(),
             broken: None,
             trouble: None,

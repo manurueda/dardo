@@ -5,17 +5,18 @@ use std::collections::HashMap;
 use std::io;
 use std::pin::pin;
 use std::rc::{Rc, Weak};
-use std::sync::Arc;
+use std::sync::{Arc, mpsc};
 use std::time::Duration;
 
 use dardo_eyes::{Seen, Sight};
 use dardo_hands::testing::{FakePoster, FakeWorkspace};
-use dardo_hands::{Hands, Runner, Stops, Stroke, Takeover, Tolerance, names_open_now};
+use dardo_hands::{Hands, Runner, Scope, Stops, Stroke, Takeover, Tolerance, names_open_now};
 use dardo_kernel::Config;
-use dardo_kernel::config::{Env, Words};
+use dardo_kernel::config::Env;
 use dardo_kernel::connection::{Connection, Message};
 use dardo_kernel::job::unless;
 use dardo_language::Texts;
+use dardo_protocol::Mode;
 use dardo_protocol::brain::{ClientEvent, Incoming, encode_brain};
 use dardo_protocol::media::{self, MediaKind};
 use dardo_providers::{Offer, Pick, Trouble};
@@ -27,7 +28,7 @@ use serde_json::Value;
 use tempfile::TempDir;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 use tokio::sync::oneshot;
-use tokio::task::yield_now;
+use tokio::task::{spawn_blocking, yield_now};
 use tokio::time::{sleep, timeout};
 
 use crate::claude::Missing;
@@ -41,11 +42,43 @@ pub async fn soon<T>(what: impl Future<Output = T>) -> T {
     timeout(Duration::from_secs(8), what).await.expect("in time")
 }
 
-/// Everything that can go on now does.
+thread_local! {
+    /// The hands of the Mac of this test. Each test has a thread of its own.
+    static HANDS: RefCell<Weak<Hands>> = const { RefCell::new(Weak::new()) };
+}
+
+/// Everything that can go on now does, also what waits for the thread of the hands.
 pub async fn settle() {
+    // What comes of it can have to wait for them again.
+    for _ in 0..2 {
+        take_turns().await;
+        hands_come_through().await;
+    }
+    take_turns().await;
+}
+
+async fn take_turns() {
     for _ in 0..100 {
         yield_now().await;
     }
+}
+
+/// They do one thing after another, so all before this is done when they answer.
+async fn hands_come_through() {
+    let Some(hands) = HANDS.with_borrow(Weak::upgrade) else {
+        return;
+    };
+    // As long as another thread is at work, the clock of a test stands still.
+    let (goes_on, stands) = mpsc::channel::<()>();
+    let clock = spawn_blocking(move || stands.recv());
+    let nowhere = Scope {
+        mode: Mode::Drive,
+        app: None,
+        own: false,
+    };
+    hands.finds(String::new(), nowhere).await;
+    drop(goes_on);
+    let _ = clock.await;
 }
 
 /// Whatever goes on meanwhile, nothing comes of it.
@@ -84,6 +117,8 @@ pub struct FakeMac {
     /// What macOS says of what was not simply allowed.
     pub access: RefCell<HashMap<Permission, Access>>,
     pub allowed: RefCell<Vec<Permission>>,
+    /// The next time it says what is open only after this.
+    pub open_later: RefCell<Option<oneshot::Receiver<()>>>,
     /// Whose settings were opened.
     pub opened: RefCell<Vec<Permission>>,
     /// The names of the apps on it.
@@ -141,6 +176,7 @@ impl FakeMac {
             let (desk, sent, workspace) = (desk.clone(), Box::new(sent.clone()), Box::new(workspace.clone()));
             Rc::new(Hands::start(move || Runner::new(desk, OwnWindows::default(), sent, workspace)).unwrap())
         };
+        HANDS.replace(Rc::downgrade(&hands));
         FakeMac {
             desk,
             sent,
@@ -152,6 +188,7 @@ impl FakeMac {
             takeovers: RefCell::default(),
             access: RefCell::default(),
             allowed: RefCell::default(),
+            open_later: RefCell::default(),
             opened: RefCell::default(),
             installed: RefCell::new(vec!["Chat".into(), "Editor".into()]),
             clicks: Cell::default(),
@@ -266,8 +303,14 @@ impl Mac for FakeMac {
         self.installed.borrow().clone()
     }
 
-    fn read_open(&self, into: &Words) {
-        into.set(names_open_now(&*self.desk, None));
+    fn open_now(&self) -> LocalBoxFuture<'static, Vec<String>> {
+        let (names, late) = (names_open_now(&*self.desk, None), self.open_later.take());
+        Box::pin(async move {
+            if let Some(late) = late {
+                let _ = late.await;
+            }
+            names
+        })
     }
 
     fn clicks(&self) -> u32 {

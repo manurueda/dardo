@@ -4299,3 +4299,45 @@ async fn once_they_looked_for_a_word_a_button_whose_name_nobody_says_waits_besid
         assert_eq!((desk.user.waited.get(), desk.asked().len()), (1, asked), "{looked:?}");
     }
 }
+
+/// Of a reader of 0.6.0: "não envie" was read as an order to send, for Spanish has that word, too.
+#[tokio::test]
+async fn a_not_in_portuguese_or_italian_is_the_same_as_in_english() {
+    for (on, english, others) in [
+        (
+            "Send",
+            "write to Ana that I'm late, but don't send it yet",
+            [
+                "escreva para a Ana que estou atrasado, mas não envie ainda",
+                "escreva para a Ana que estou atrasado, sem enviar",
+                "scrivi ad Ana che sono in ritardo, ma non mandarlo ancora",
+                "scrivi ad Ana che sono in ritardo, senza mandarlo",
+            ],
+        ),
+        (
+            "Pay now",
+            "book the hotel, but don't pay yet",
+            [
+                "reserva o hotel, mas não pague ainda",
+                "reserva o hotel, sem pagar",
+                "metti il libro nel carrello, ma non comprarlo ancora",
+                "metti il libro nel carrello, ma non pagare ancora",
+            ],
+        ),
+    ] {
+        let on = button(on);
+        for asks in [Asks::Announces, Asks::AtOnce] {
+            let becomes = async |words: &str| {
+                let mut desk = quiet_desk();
+                desk.settings.asks = asks;
+                desk.settings.may.pays = true;
+                becomes(&desk, AskedFor::in_words(words), &[("click 5 5", Some(&on))]).await[0]
+            };
+            let as_in_english = becomes(english).await;
+            assert_ne!(as_in_english, "runs", "{english}: {asks:?}");
+            for words in others {
+                assert_eq!(becomes(words).await, as_in_english, "{words}: {asks:?}");
+            }
+        }
+    }
+}

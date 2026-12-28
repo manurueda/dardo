@@ -10,7 +10,7 @@ publish.workspace = true
 ## A Mac, a brain and a user that a test plays, for the tests of other crates.
 testing = ["dep:tempfile", "dardo-hands/testing", "dardo-system/testing", "dardo-update/testing"]
 
-[target.'cfg(target_os = "macos")'.dependencies]
+[target.'cfg(unix)'.dependencies]
 dardo-data.workspace = true
 dardo-eyes.workspace = true
 dardo-hands.workspace = true
@@ -35,7 +35,7 @@ tokio.workspace = true
 toml.workspace = true
 url.workspace = true
 
-[target.'cfg(target_os = "macos")'.dev-dependencies]
+[target.'cfg(unix)'.dev-dependencies]
 dardo-hands = { workspace = true, features = ["testing"] }
 dardo-lines = { workspace = true, features = ["testing"] }
 dardo-stage = { workspace = true, features = ["testing"] }

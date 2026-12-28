@@ -1,48 +1,56 @@
 //! For tests: what is shown, as somebody who looks at the screen can tell it.
 
+#[cfg(target_os = "macos")]
 mod film;
 
 use std::borrow::Cow;
-use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use dardo_language::{Texts, texts};
+use dardo_language::texts;
 use dardo_protocol::brain::{PlanUpdated, StepWhy};
-use dardo_system::{Display, Point, Rect};
-use objc2::MainThreadMarker;
-use objc2::rc::Retained;
-use objc2_core_foundation::CGRect;
-use objc2_quartz_core::CALayer;
+use dardo_system::Point;
+#[cfg(target_os = "macos")]
+use {
+    crate::again::Again,
+    crate::board::Mark,
+    crate::geometry::{Size, moved},
+    crate::layout::{arrives, corner, is_free, middle, places, room, room_under, strip, under, unfolded},
+    crate::motion::Motion,
+    crate::overlay::{Card, Checklist, Single},
+    crate::paint::{
+        self, Around, Canvas, Companion, Drawings, ICON, Rings, STRIP, Strip, at_once, picture, point, rect,
+    },
+    crate::strip::Large,
+    crate::taken::Taken,
+    crate::theme::Look,
+    crate::underline::grown,
+    dardo_language::Texts,
+    dardo_system::{Display, Rect},
+    objc2::MainThreadMarker,
+    objc2::rc::Retained,
+    objc2_core_foundation::CGRect,
+    objc2_quartz_core::CALayer,
+    std::rc::Rc,
+};
 
-use crate::again::Again;
 use crate::answer::plain;
-use crate::board::Mark;
 use crate::choices::TextSize;
 use crate::colour::{self, Colour};
-use crate::geometry::{Size, moved};
 use crate::keys::{Cap, Keys};
-use crate::layout::{arrives, corner, is_free, middle, places, room, room_under, strip, under, unfolded};
 use crate::list::{Kind, List, Part, Step};
-use crate::motion::Motion;
 use crate::notice::Stops;
-use crate::overlay::{Card, Checklist, Single};
-#[cfg(feature = "testing")]
+#[cfg(all(feature = "testing", target_os = "macos"))]
 use crate::paint::Sheet;
-use crate::paint::{
-    self, Around, Canvas, Companion, Drawings, ICON, Rings, STRIP, Strip, at_once, picture, point, rect,
-};
 use crate::payment::Came;
 use crate::scene::Scene;
 use crate::shape::Shape;
 use crate::small::Sight;
-use crate::strip::Large;
-use crate::taken::Taken;
-use crate::theme::Look;
-use crate::underline::grown;
 
+#[cfg(target_os = "macos")]
 pub use film::WholeFilm;
 
 /// How high the bar of a long request is where letters have their usual size.
+#[cfg(target_os = "macos")]
 pub const STRIP_HIGH: f64 = STRIP.h;
 
 /// A list as the brain sends it. `+`: the user asked for that part while the
@@ -234,6 +242,7 @@ fn lines(list: &List) -> Vec<(String, bool)> {
 }
 
 /// The app's icon, so many pixels wide: the bytes of a PNG.
+#[cfg(target_os = "macos")]
 pub fn icon(pixels: u32) -> Vec<u8> {
     let scale = f64::from(pixels) / ICON.w;
     let canvas = Canvas {
@@ -245,6 +254,7 @@ pub fn icon(pixels: u32) -> Vec<u8> {
 }
 
 /// The logo, so many pixels to each of its points: the bytes of a PNG.
+#[cfg(target_os = "macos")]
 pub fn logo(is_dark: bool, scale: f64) -> Vec<u8> {
     let canvas = Canvas {
         look: Look {
@@ -259,7 +269,7 @@ pub fn logo(is_dark: bool, scale: f64) -> Vec<u8> {
 
 /// What is by the companion, in motion: one moment after the other, painted as the screen paints
 /// it. Nothing comes on the screen.
-#[cfg(feature = "testing")]
+#[cfg(all(feature = "testing", target_os = "macos"))]
 pub struct Film {
     canvas: Canvas,
     companion: Companion,
@@ -269,7 +279,7 @@ pub struct Film {
     start: Instant,
 }
 
-#[cfg(feature = "testing")]
+#[cfg(all(feature = "testing", target_os = "macos"))]
 impl Film {
     /// `size`: of the picture, in points. From its upper left corner all places on the `display`
     /// count, of which it shows a part. `has_desk`: it lies on a wallpaper, else on nothing.
@@ -332,7 +342,7 @@ impl Film {
 }
 
 /// What they have chosen in the settings of their Mac, and how large they want to read.
-#[cfg(feature = "testing")]
+#[cfg(all(feature = "testing", target_os = "macos"))]
 #[derive(Debug, Clone, Copy, Default)]
 pub struct FilmLooks {
     pub is_dark: bool,
@@ -343,6 +353,7 @@ pub struct FilmLooks {
 }
 
 /// A picture of what is over a wallpaper, made without a window.
+#[cfg(target_os = "macos")]
 #[derive(Debug, Clone, Copy)]
 pub struct Shot {
     /// The part of the screens in it, as if that was a display.
@@ -363,6 +374,7 @@ pub struct Shot {
     pub has_companion: bool,
 }
 
+#[cfg(target_os = "macos")]
 impl Shot {
     /// The bytes of a PNG.
     pub fn paint(&self, scene: &Scene, now: Instant) -> Vec<u8> {
@@ -578,8 +590,10 @@ impl Shot {
     }
 }
 
+#[cfg(all(test, target_os = "macos"))]
+pub(crate) use lines::drawn;
 #[cfg(test)]
-pub(crate) use lines::{drawing, drawn, line};
+pub(crate) use lines::{drawing, line};
 
 /// Lines of the agent, as the brain sends them.
 #[cfg(test)]
