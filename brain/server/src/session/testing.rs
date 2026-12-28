@@ -307,7 +307,7 @@ pub struct App {
     pub focused: RefCell<Option<Value>>,
     /// What has the keys after the next click, when that is something else.
     pub clicked: RefCell<Option<Value>>,
-    /// The apps that `open` finds by their name.
+    /// The apps that `open` finds by their name: "Chat", or "Ghostty: com.mitchellh.ghostty" with its id.
     pub apps: RefCell<Vec<&'static str>>,
     /// How long it takes to say so.
     pub tells_in: Cell<Duration>,
@@ -419,10 +419,16 @@ impl App {
                 let one = |element: &RefCell<Option<Value>>| element.borrow().clone().map(|element| vec![element]);
                 let elements = match data["opens"].as_str() {
                     Some(name) => {
-                        let is_there = self.apps.borrow().contains(&name);
-                        let mut app = named("AXApplication", name);
-                        app["app"] = json!(format!("org.example.{}", name.to_lowercase()));
-                        Some(Vec::from_iter(is_there.then_some(app)))
+                        let id = |app: &&str| match app.split_once(": ") {
+                            Some((called, id)) => (called == name).then(|| id.to_owned()),
+                            None => (*app == name).then(|| format!("org.example.{}", name.to_lowercase())),
+                        };
+                        let found = self.apps.borrow().iter().find_map(id).map(|id| {
+                            let mut app = named("AXApplication", name);
+                            app["app"] = json!(id);
+                            app
+                        });
+                        Some(Vec::from_iter(found))
                     }
                     None if data["kept"] == true => {
                         let has_it = !self.gone.get();

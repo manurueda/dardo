@@ -381,6 +381,40 @@ mod tests {
         assert_eq!(click("Task: open the weather app", &blind(0.0)).await.0, Some(0.0));
     }
 
+    /// Nobody is there to see where it goes. Whoever sees the screen has not said that it is right either.
+    #[tokio::test]
+    async fn a_return_by_itself_may_send_where_no_app_says_what_gets_it() {
+        let told = |role, takes_text| Element {
+            takes_text,
+            ..element(role, "Chats")
+        };
+        for (on, may_send) in [
+            (None, true),
+            (Some(element("AXButton", "")), true),
+            // An app that says only which window has the keys.
+            (Some(told("AXWindow", None)), true),
+            (Some(told("AXWebArea", None)), true),
+            (Some(told("AXWebArea", Some(false))), false),
+            (Some(told("AXSearchField", None)), false),
+            (Some(told("AXButton", Some(false))), false),
+        ] {
+            let targets: Vec<_> = on.into_iter().map(Arc::new).collect();
+            for decider in [None, Some(scores(0.0))] {
+                let of = async |asked: &AskedFor, text: &str| {
+                    let task = "Task: open the weather app";
+                    risk(&line(text), &targets, task, asked, decider.as_ref()).await.score
+                };
+                let (by_itself, once) = (AskedFor::by_itself(), AskedFor::in_words("open the weather app"));
+                let sees = decider.is_some();
+                let score = if may_send { 1.0 } else { 0.0 };
+                assert_eq!(of(&by_itself, "press return").await, Some(score), "{targets:?} {sees}");
+                // Of what they want just now they see where it goes.
+                assert_eq!(of(&once, "press return").await, Some(0.0), "{targets:?} {sees}");
+                assert_eq!(of(&by_itself, "press down").await, Some(0.0), "{targets:?} {sees}");
+            }
+        }
+    }
+
     #[tokio::test]
     async fn what_an_app_says_stands_on_its_own_line() {
         let el = Element {
