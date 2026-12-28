@@ -466,7 +466,9 @@ mod tests {
             let server = StubServer::start([refusal, answer(), answer()]);
             let model = made("vllm:m", server.url("/v1"), &[]);
             for _ in 0..2 {
-                assert_eq!(text_of(&*model, &pictures).await, "wait 1");
+                let timing = StreamTiming::start();
+                let reply = reply_to(&*model, "go", &pictures, &timing).await.unwrap();
+                assert_eq!((reply.concat(), timing.left_out.get()), ("wait 1".into(), true));
             }
             let image = |data: &str| json!({"type": "image_url", "image_url": {"url": data}});
             let [old, new] = ["AQ==", "Ag=="].map(|data| image(&format!("data:image/jpeg;base64,{data}")));

@@ -115,6 +115,8 @@ pub struct StreamTiming {
     pub truncated: Cell<bool>,
     /// `[DONE]` stood behind it, with which many services say that a reply is whole.
     pub said_done: Cell<bool>,
+    /// It takes fewer pictures in one request, and the older ones stayed here.
+    pub left_out: Cell<bool>,
 }
 
 impl StreamTiming {
@@ -130,6 +132,7 @@ impl StreamTiming {
             price: Cell::new(None),
             truncated: Cell::new(false),
             said_done: Cell::new(false),
+            left_out: Cell::new(false),
         }
     }
 

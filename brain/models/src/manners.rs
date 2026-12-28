@@ -103,6 +103,7 @@ impl Manners {
             let mut has_text = false;
             loop {
                 let takes = self.takes.get();
+                turn.timing.left_out.set(pictures > takes.pictures);
                 let mut instead = None;
                 for await piece in request(self.manner(takes, turn.max_tokens)) {
                     match piece {

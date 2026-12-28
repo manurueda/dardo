@@ -45,13 +45,21 @@ impl Structured {
         };
         let payload = serde_json::to_string(&payload).expect("text, numbers and names are JSON");
         let asks = Message::new(Role::User, payload).showing(about.images);
+        let timing = StreamTiming::start();
         let turn = Turn {
             messages: &[Message::new(Role::System, PROMPT), asks],
             max_tokens: MIN_TOKENS.max(ANSWER_TOKENS * questions.len() as u32),
-            timing: &StreamTiming::start(),
+            timing: &timing,
         };
         let reply: Result<String, _> = self.model.stream(turn).try_collect().await;
         let reply = reply.map_err(|e| self.failed(&e))?;
+        // Whether something is so once more, for one, nobody can tell from the last picture alone.
+        if timing.left_out.get() {
+            return Err(unusable(
+                &self.name,
+                "it takes fewer pictures than the question is about",
+            ));
+        }
         let judgments = serde_json::from_str(object(&reply))
             .map_err(|_| "it is not JSON")
             .and_then(|reply| read(questions, &reply, Shape::Listed));
@@ -259,6 +267,38 @@ mod tests {
         let busy = Trouble::Busy { of: "Groq" };
         let refused = says(ModelError::status(400, None, "no").means(busy)).await;
         assert!(matches!(refused, Err(DecideError::Malformed(_))), "{refused:?}");
+    }
+
+    #[tokio::test]
+    async fn an_answer_about_fewer_pictures_is_none() {
+        let yes = r#"{"answers": [{"name": "done", "probability": 1}]}"#;
+        let decider = Structured::new(Rc::new(TakesOne(ScriptedModel::new([yes; 2]))));
+        for (images, is_an_answer) in [(vec![frame()], true), (vec![frame(); 2], false)] {
+            let about = Observation {
+                images: &images,
+                ..Observation::default()
+            };
+            assert_eq!(decider.decide(&[predicate("done")], about).await.is_ok(), is_an_answer);
+        }
+    }
+
+    /// Its server takes one picture in a request.
+    struct TakesOne(Rc<ScriptedModel>);
+
+    impl Model for TakesOne {
+        fn name(&self) -> &str {
+            self.0.name()
+        }
+
+        fn stream<'a>(
+            &'a self,
+            turn: Turn<'a>,
+        ) -> futures_util::stream::LocalBoxStream<'a, Result<String, ModelError>> {
+            turn.timing
+                .left_out
+                .set(turn.messages.iter().any(|m| m.images.len() > 1));
+            self.0.stream(turn)
+        }
     }
 
     #[tokio::test]
