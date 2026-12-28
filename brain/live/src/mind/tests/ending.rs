@@ -254,6 +254,11 @@ async fn a_click_that_changed_nothing_is_not_done() {
 #[tokio::test(start_paused = true)]
 async fn what_no_screenshot_shows_any_more_is_not_undone() {
     let world = World::new();
+    let posted = Posted {
+        at: 0.0,
+        client_at: None,
+    };
+    world.desk.posted.set(Some(posted));
     world.hold.misses(Some("\"Chat\" shows no window.".into()));
     let model = ScriptedModel::new(["press enter\nDONE Sent.", "press enter\nDONE Sent."]);
     answer(&world, &model, "send it", false).await;
