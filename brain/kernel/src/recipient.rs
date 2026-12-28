@@ -1,6 +1,6 @@
 //! Who gets what a model is sent, by the name people know.
 
-use dardo_providers::{find, ollama};
+use dardo_providers::{Provider, find, ollama};
 
 use crate::config::{Config, host_of, split_spec};
 use crate::egress::{Job, speech_is_local, stays_here};
@@ -21,6 +21,19 @@ const FAMILIES: [(&[&str], &str); 10] = [
     (&["llama"], "Meta"),
     (&["glm"], "Zhipu AI"),
 ];
+
+/// Where a company serves the same besides its usual address: in another region, or for one
+/// workspace, whose name stands before it. Only the company gives out names that end so.
+const ALSO_AT: [(&str, &[&str]); 1] = [(
+    "Alibaba Cloud",
+    &[
+        "dashscope.aliyuncs.com",
+        "dashscope-intl.aliyuncs.com",
+        "dashscope-us.aliyuncs.com",
+        "maas.aliyuncs.com",
+        "maas.qwencloudapi.com",
+    ],
+)];
 
 /// Everybody who gets something from these models, once each.
 pub fn recipients<'a>(specs: impl IntoIterator<Item = &'a str>, config: &Config) -> Vec<String> {
@@ -63,13 +76,26 @@ fn recipient(spec: &str, config: &Config) -> Option<String> {
         return Some(vendor);
     };
     // Whoever is there gets it, by whatever name the settings call them.
-    if let Some(host) = config.moved_to(place).and_then(|there| host_of(&there)) {
+    let usual = find(place).and_then(Provider::address).and_then(host_of);
+    let moved = config.moved_to(place).and_then(|there| host_of(&there));
+    if let Some(host) = moved.filter(|host| !is_theirs(host, company, usual.as_deref())) {
         return Some(format!("{host} in the place of {company}"));
     }
     match maker(rest).filter(|_| provider.is_some_and(|provider| provider.passes_on)) {
         Some(maker) if maker != company => Some(format!("{company} ({maker} model)")),
         _ => Some(company.into()),
     }
+}
+
+/// Whether another host than the `usual` one is of the same company.
+fn is_theirs(host: &str, company: &str, usual: Option<&str>) -> bool {
+    let also = ALSO_AT.iter().filter(|(whose, _)| *whose == company);
+    let mut all = also.flat_map(|(_, at)| *at).copied().chain(usual);
+    let ends_so = |name: &str| {
+        host.strip_suffix(name)
+            .is_some_and(|before| before.is_empty() || before.ends_with('.'))
+    };
+    all.any(ends_so)
 }
 
 /// Whose a service is that only listens, talks or judges, and the name that its address goes by in the settings.
@@ -287,6 +313,49 @@ mod tests {
         }
         let mine = [("azure", "https://mine.openai.azure.com/openai/v1")];
         assert_eq!(named("azure:gpt-6-luna", &mine).as_deref(), Some("Microsoft"));
+    }
+
+    /// The settings tell people to write the one of a workspace there.
+    #[test]
+    fn another_address_of_the_same_company_is_no_stranger() {
+        for (spec, place, host, who) in [
+            (
+                "qwen-omni:x",
+                "dashscope",
+                "ws-1.ap-southeast-1.maas.aliyuncs.com",
+                "Alibaba Cloud",
+            ),
+            (
+                "qwen:x",
+                "dashscope",
+                "ap-southeast-1.maas.qwencloudapi.com",
+                "Alibaba Cloud",
+            ),
+            ("alibaba:x", "alibaba", "dashscope-us.aliyuncs.com", "Alibaba Cloud"),
+            (
+                "alibaba:x",
+                "alibaba",
+                "WS-1.eu-central-1.maas.aliyuncs.com",
+                "Alibaba Cloud",
+            ),
+            ("openai:gpt-6-luna", "openai", "eu.api.openai.com", "OpenAI"),
+            ("openai-realtime:x", "openai", "eu.api.openai.com", "OpenAI"),
+        ] {
+            let urls = [(place, &*format!("https://{host}/v1"))];
+            assert_eq!(named(spec, &urls).as_deref(), Some(who), "{spec} at {host}");
+        }
+        // Anybody can have one of these.
+        for (spec, place, host) in [
+            ("qwen-omni:x", "dashscope", "far.oss-ap-southeast-1.aliyuncs.com"),
+            ("qwen-omni:x", "dashscope", "maas.aliyuncs.com.far.example"),
+            ("qwen-omni:x", "dashscope", "farmaas.aliyuncs.com"),
+            ("alibaba:x", "alibaba", "eu.api.openai.com"),
+            ("openai:x", "openai", "ws-1.ap-southeast-1.maas.aliyuncs.com"),
+            ("openai:x", "openai", "farapi.openai.com"),
+        ] {
+            let who = named(spec, &[(place, &*format!("https://{host}/v1"))]).unwrap();
+            assert!(who.starts_with(&format!("{host} in the place of ")), "{who}");
+        }
     }
 
     #[test]
