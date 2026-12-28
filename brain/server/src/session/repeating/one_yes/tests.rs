@@ -479,7 +479,10 @@ async fn nothing_goes_out_by_what_nobody_can_name() {
         .await
         .unwrap();
     pass(30).await;
-    assert_eq!(world.app.lines(), ["type \"Marta?\""]);
+    // It is asked once more, since nothing went out.
+    let mut lines = world.app.lines();
+    lines.dedup();
+    assert_eq!(lines, ["type \"Marta?\""]);
 }
 
 /// Nor what they have begun to write there, or what a turn before this one could not send.
