@@ -2444,6 +2444,8 @@ better.says_not_heard = "Si no ha oído tu respuesta, la pregunta lo dice"
 better.one_yes = "Un mensaje que se repite pide un solo «sí», no uno cada vez"
 # en: “Work behind my windows” is in Settings, under General
 better.works_behind = "«Trabajar detrás de mis ventanas» está en Ajustes, en General"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "Si lo activas, Claude ve la app detrás de tus ventanas"
 # en: A report leaves out what Dardo remembers of you
 better.report_leaves_out = "Un informe ya no lleva lo que Dardo recuerda de ti"
 
