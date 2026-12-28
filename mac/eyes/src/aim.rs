@@ -288,7 +288,8 @@ fn process_id(name: &str) -> Option<i32> {
 fn shown_of_us(own: &OwnWindows, windows: &[Window]) -> BTreeSet<u32> {
     let us = process::id() as i32;
     let windows = windows.iter().filter(|window| window.pid == us);
-    let like_any_other = windows.filter(|window| !window.is_overlay() && !window.is_icon());
+    let is_for_the_user = |window: &&Window| window.is_overlay() || window.is_our_tip();
+    let like_any_other = windows.filter(|window| !is_for_the_user(window) && !window.is_icon());
     let drawings = own.drawings().into_iter();
     drawings.chain(like_any_other.map(|window| window.id)).collect()
 }
@@ -297,7 +298,7 @@ fn shown_of_us(own: &OwnWindows, windows: &[Window]) -> BTreeSet<u32> {
 /// that it shows over the screen.
 fn over_the_screen(pid: i32, windows: &[Window]) -> BTreeSet<u32> {
     let its_own = windows.iter().filter(|window| window.pid == pid);
-    let over = its_own.filter(|window| window.is_overlay());
+    let over = its_own.filter(|window| window.is_overlay() || window.is_our_tip());
     over.map(|window| window.id).collect()
 }
 

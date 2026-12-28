@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use objc2::MainThreadMarker;
 
-use crate::element::{Answer, Attribute, Element, Handle, Unanswered};
+use crate::element::{Answer, Attribute, Element, Facts, Handle, Unanswered};
 use crate::main_thread::ask_on_main;
 use crate::place::Point;
 
@@ -123,6 +123,8 @@ fn is_private(element: &Handle) -> bool {
     element.text("AXIdentifier").as_deref() == Some(PRIVATE_ID)
 }
 
+/// Or under a pointer that rests, where AppKit says all of what is cut, also of what is private.
 fn is_over_the_screen(element: &Handle) -> bool {
-    element.clone().outwards().any(|(_, facts)| facts.id == OVERLAY_ID)
+    let is_over = |facts: &Facts| facts.id == OVERLAY_ID || facts.role == "AXHelpTag";
+    element.clone().outwards().any(|(_, facts)| is_over(&facts))
 }

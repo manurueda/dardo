@@ -3,6 +3,7 @@
 //! none of the others. In any of them there can be a place for the user alone.
 
 use std::collections::BTreeSet;
+use std::mem;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -18,14 +19,9 @@ pub struct OwnWindows(Arc<Mutex<Known>>);
 #[derive(Default)]
 struct Known {
     drawings: BTreeSet<u32>,
-    private: Vec<Private>,
-}
-
-struct Private {
-    window: u32,
-    place: Rect,
-    /// `None`: it still is.
-    until: Option<Instant>,
+    private: Vec<Rect>,
+    /// What was private too, up to that moment.
+    before: Vec<(Rect, Instant)>,
 }
 
 impl OwnWindows {
@@ -38,34 +34,34 @@ impl OwnWindows {
         self.change(|known| known.drawings = windows.into_iter().collect());
     }
 
-    /// Where on the screen that window has something for the user alone, and
-    /// nowhere else from now on. To be told before one sees it there.
-    pub fn keep_private(&self, window: u32, places: &[Rect], now: Instant) {
+    /// Where on the screen they have something for the user alone, and nowhere else from now on.
+    /// To be told before one sees it there.
+    pub fn keep_private(&self, places: Vec<Rect>, now: Instant) {
         self.change(|known| {
-            known
-                .private
-                .retain(|one| one.until.is_none_or(|until| now < until + FADES * 60));
-            let was = known.private.iter_mut().filter(|one| one.window == window);
-            was.for_each(|one| one.until = one.until.or(Some(now)));
-            let places = places.iter().map(|place| Private {
-                window,
-                place: *place,
-                until: None,
-            });
-            known.private.extend(places);
+            let before = mem::replace(&mut known.private, places);
+            let gone = before.into_iter().filter(|place| !known.private.contains(place));
+            // A picture is looked at much sooner than that.
+            known.before.retain(|(_, until)| now < *until + FADES * 60);
+            known.before.extend(gone.map(|place| (place, now)));
         });
     }
 
     /// Where a picture that was taken then can show what is for the user alone.
     pub fn private_in(&self, taken: Instant) -> Vec<Rect> {
-        let is_there = |one: &&Private| one.until.is_none_or(|until| taken < until + FADES);
-        self.change(|known| known.private.iter().filter(is_there).map(|one| one.place).collect())
+        self.change(|known| {
+            let before = known.before.iter().filter(|(_, until)| taken < *until + FADES);
+            known
+                .private
+                .iter()
+                .chain(before.map(|(place, _)| place))
+                .copied()
+                .collect()
+        })
     }
 
     /// It is closed, and its number may go to another window.
     pub fn forget(&self, window: u32) {
         self.change(|known| known.drawings.remove(&window));
-        self.keep_private(window, &[], Instant::now());
     }
 
     fn change<T>(&self, change: impl FnOnce(&mut Known) -> T) -> T {
@@ -93,23 +89,20 @@ mod tests {
         let (own, start) = (OwnWindows::default(), Instant::now());
         let at = |seconds: f64| start + Duration::from_secs_f64(seconds);
         let [first, second, other] = [0.0, 100.0, 200.0].map(|y| Rect::new(0.0, y, 80.0, 20.0));
-        own.keep_private(1, &[first], at(1.0));
-        own.keep_private(2, &[other], at(1.0));
+        own.keep_private(vec![first, other], at(1.0));
         assert_eq!(own.private_in(at(1.0)), [first, other]);
-        // The window is elsewhere, and then it closes.
-        own.keep_private(1, &[second], at(5.0));
+        // One of them is elsewhere now, and the other is where it was.
+        own.keep_private(vec![second, other], at(5.0));
         for (taken, places) in [
-            (at(4.9), vec![first, other, second]),
-            (at(5.9), vec![first, other, second]),
-            (at(6.0), vec![other, second]),
+            (at(4.9), vec![second, other, first]),
+            (at(5.9), vec![second, other, first]),
+            (at(6.0), vec![second, other]),
         ] {
             assert_eq!(own.private_in(taken), places);
         }
-        own.keep_private(1, &[], at(8.0));
-        own.keep_private(1, &[], at(20.0));
-        assert_eq!(own.private_in(at(8.9)), [other, second], "it closed only once");
-        assert_eq!(own.private_in(at(9.0)), [other]);
-        own.forget(2);
-        assert_eq!(own.private_in(at(60.0)), []);
+        own.keep_private(vec![], at(8.0));
+        own.keep_private(vec![], at(20.0));
+        assert_eq!(own.private_in(at(8.9)), [second, other], "they closed only once");
+        assert_eq!(own.private_in(at(9.0)), []);
     }
 }

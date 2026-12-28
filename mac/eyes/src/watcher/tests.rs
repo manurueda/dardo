@@ -976,9 +976,9 @@ fn a_window_to_work_in_is_shown_also_when_it_is_one_of_dardo() {
         layer,
         ..window_of(us, id)
     };
-    // The settings, one of their menus, the box of the icon, and what nobody
-    // works in: the icon itself, and what lies over the screen.
-    for (id, layer) in [(3, 0), (4, 101), (5, 3), (6, 25), (7, OVERLAY)] {
+    // The settings, one of their menus, the box of the icon, and what nobody works in: the
+    // icon itself, what lies over the screen, and what is said under a pointer that rests.
+    for (id, layer) in [(3, 0), (4, 101), (5, 3), (6, 25), (7, OVERLAY), (8, 103)] {
         stage.desk.show(ours(id, layer));
     }
     stage.change(1.2, 0);
@@ -1013,12 +1013,21 @@ fn a_picture_of_dardo_alone_has_nothing_that_it_shows_over_the_screen() {
     assert_eq!(but(&mut stage), [7]);
     stage.change(0.1, WHITE);
     assert_eq!(stage.shots().len(), 1);
-    stage.desk.show(over_the_screen(8));
-    stage.change(1.2, 0);
-    assert!(stage.shots().is_empty(), "it is of before");
-    assert_eq!(but(&mut stage), [7, 8]);
-    stage.change(1.3, 0);
-    assert_eq!(stage.shots().len(), 1);
+    let under_the_pointer = dardo_system::Window {
+        layer: 103,
+        ..over_the_screen(9)
+    };
+    for (second, window, all) in [
+        (1.2, over_the_screen(8), vec![7, 8]),
+        (2.4, under_the_pointer, vec![7, 8, 9]),
+    ] {
+        stage.desk.show(window);
+        stage.change(second, 0);
+        assert!(stage.shots().is_empty(), "it is of before");
+        assert_eq!(but(&mut stage), all);
+        stage.change(second + 0.1, WHITE);
+        assert_eq!(stage.shots().len(), 1);
+    }
 }
 
 /// Such as whose account it is.
@@ -1038,12 +1047,12 @@ fn what_dardo_shows_to_the_user_alone_is_black() {
         let mut stage = Stage::of(name.map_or(Sight::Screen(None), |name| Sight::App(name.into())));
         stage.desk.open_app(us, "Dardo", "com.example.dardo");
         stage.desk.open_window(3, us, ON_FIRST);
-        stage.own.keep_private(3, &[place], stage.start);
+        stage.own.keep_private(vec![place], stage.start);
         stage.look(0.0).unwrap();
         stage.change(0.1, WHITE);
         assert_eq!(is_black(&stage.shots().remove(0)), black, "{name:?}");
         // The window goes on without it, and a picture of before is late.
-        stage.own.keep_private(3, &[], stage.at(0.5));
+        stage.own.keep_private(vec![], stage.at(0.5));
         let older = Event::Picture {
             pixels: white(),
             at: stage.at(0.45),

@@ -257,6 +257,7 @@ pub fn voice_over_has_something_to_say_wherever_it_stops(mtm: MainThreadMarker) 
     let views = [
         samples::ready(),
         samples::recorded(),
+        samples::paid_by("ana@example.com", samples::ready()),
         samples::with_words(&["STAGE"]),
         samples::with_shortcuts(&[("mail", "open Gmail")]),
         samples::muted(),

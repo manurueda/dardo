@@ -110,9 +110,14 @@ mod main_thread {
         let over = new("AXWindow").placed(Rect::new(0.0, 0.0, 300.0, 300.0));
         let over = over.with("AXIdentifier", Attribute::Text(OVERLAY_ID.into()));
         let over = over.around(std::slice::from_ref(&yes));
+        // The pointer rests on what is private and cut.
+        let tip = new("AXHelpTag").with("AXValue", Attribute::Text("ana@example.com".into()));
+        let tip = tip.placed(Rect::new(20.0, 135.0, 100.0, 20.0));
         let app = new("AXApplication").placed(Rect::new(0.0, 0.0, 300.0, 300.0));
-        let listed = Attribute::Elements(vec![over.clone(), settings.clone()]);
-        let app = app.around(&[settings.clone(), over.clone()]).with("AXWindows", listed);
+        let listed = Attribute::Elements(vec![tip.clone(), over.clone(), settings.clone()]);
+        let app = app
+            .around(&[settings.clone(), over.clone(), tip])
+            .with("AXWindows", listed);
         let app = app.with("AXMainWindow", Attribute::Element(settings));
         let app = app.with("AXFocusedWindow", Attribute::Element(over));
         let app = app.with("AXFocusedUIElement", Attribute::Element(yes.clone()));
@@ -172,6 +177,10 @@ mod main_thread {
             let who = Point::new(15.0, 115.0);
             assert_eq!(window.children().len(), 2);
             assert!(window.at(who).is_none() && app.under(who).is_none_or(|there| there.is(&*window)));
+            assert!(
+                app.at(Point::new(30.0, 145.0)).is_none(),
+                "nor what is under the pointer"
+            );
             let found = window.children().remove(0);
             assert!(found.can_set("AXSelectedText") && !found.can_set("AXTitle"));
             assert!(found.set("AXSelectedText", Attribute::Text("Krisp".into())));

@@ -6,6 +6,7 @@ use std::{env, fs, iter, process};
 
 use dardo_app::TalkKey;
 use dardo_language::ENGLISH;
+use dardo_system::PRIVATE_ID;
 use dardo_ui::testing::page::*;
 use dardo_ui::testing::{Act, Floor, OffScreen, Own, Sheet};
 use objc2::rc::Retained;
@@ -459,4 +460,62 @@ pub fn a_line_with_nothing_to_press_is_a_text_for_who_hears_it(mtm: MainThreadMa
     // SAFETY: nobody else is told.
     unsafe { tried.performClick(None) };
     assert_eq!(shown.own.borrow().search, "Notes");
+}
+
+/// With the air of the other rows, and in its own colour.
+pub fn the_sign_of_a_service_stands_where_words_begin(mtm: MainThreadMarker) {
+    let page = Page::from([line("Tokens today"), line("ana@example.com").served_by(Service::Claude)]);
+    let shown = Shown::new(page, mtm);
+    let sign = shown.named::<NSView>("Claude");
+    let place = |view: &NSView| view.convertRect_toView(view.bounds(), None);
+    let [tokens, words] =
+        ["Tokens today", "ana@example.com"].map(|words| place(&look::saying(shown.sheet.view(), words)));
+    let at = place(&sign);
+    assert_eq!(
+        (at.min().x, at.size.width, at.size.height),
+        (tokens.min().x, 18.0, 18.0)
+    );
+    assert_eq!(words.min().x, at.max().x + 10.0);
+    assert_eq!((at.mid().y, words.size.height), (words.mid().y, tokens.size.height));
+    assert_eq!(
+        sign.accessibilityRole().map(|role| role.to_string()).as_deref(),
+        Some("AXImage")
+    );
+    let [red, green, blue] = look::colour(&sign, [0.5, 0.5]).map(|part| (part * 255.0).round());
+    assert!(red > green + 60.0 && green > blue + 15.0, "{red} {green} {blue}");
+    // Words of more than one line are set for what the sign leaves.
+    let long = "What it does without asking me, on this Mac and on all the others";
+    let page = Page::from([line(long).noted("Your key").served_by(Service::Claude)]);
+    let shown = Shown::new(page, mtm);
+    let words = look::saying(shown.sheet.view(), long);
+    let [needs, has] = [words.intrinsicContentSize(), words.frame().size];
+    assert!(needs.width <= has.width + 0.5, "{needs:?} {has:?}");
+}
+
+/// Such as an address that has no room for all of itself.
+pub fn words_for_the_user_alone_are_marked_for_as_long_as_they_are_there(mtm: MainThreadMarker) {
+    let who = "ana.fernandez.design.and.research@studio.example.com";
+    let row = || line(who).cut().served_by(Service::Claude);
+    let shown = Shown::new(Page::from([row().private()]), mtm);
+    let marked = || {
+        let mut marked = vec![];
+        look::each(shown.sheet.view(), &mut |view| {
+            let id = view.accessibilityIdentifier().map(|id| id.to_string());
+            if id.as_deref() == Some(PRIVATE_ID) {
+                marked.push(look::words(view).unwrap_or_default());
+            }
+        });
+        marked
+    };
+    assert_eq!(marked(), [who]);
+    let said = look::saying(shown.sheet.view(), who);
+    let end = said.convertRect_toView(said.bounds(), None).max().x;
+    assert_eq!(end, FLOOR.width - FLOOR.edge - FLOOR.pad);
+    assert_eq!(
+        said.toolTip().map(|tip| tip.to_string()).as_deref(),
+        Some(who),
+        "it is cut"
+    );
+    shown.sheet.show(Page::from([row()]), true);
+    assert_eq!(marked(), [""; 0]);
 }

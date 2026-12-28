@@ -7,7 +7,7 @@ use std::rc::Rc;
 
 use block2::RcBlock;
 use dardo_app::{View, Wish};
-use dardo_system::{Process, spawn_on_main};
+use dardo_system::{OwnWindows, Process, spawn_on_main};
 use objc2::rc::Retained;
 use objc2::runtime::{NSObject, ProtocolObject};
 use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, Message, define_class, msg_send};
@@ -32,17 +32,18 @@ const PATIENCE: f64 = 3.0;
 /// What an Apple event calls the id of the process it comes from.
 const SENDER: u32 = u32::from_be_bytes(*b"spid");
 
-/// The app's windows, until the user quits. On the main thread. `asked`: those
-/// that the agent opens. `last` comes after everything else, and then AppKit
-/// ends the program.
+/// The app's windows, until the user quits. On the main thread. `own` hears what of
+/// them is for the user alone. `asked`: those that the agent opens. `last` comes after
+/// everything else, and then AppKit ends the program.
 pub fn run(
+    own: OwnWindows,
     mtm: MainThreadMarker,
     view: watch::Receiver<View>,
     wishes: UnboundedSender<Wish>,
     asked: UnboundedReceiver<Asked>,
     last: impl Fn() + 'static,
 ) {
-    run_on(Rc::new(ThisMac::new(mtm)), view, wishes, asked, last, mtm);
+    run_on(Rc::new(ThisMac::new(own, mtm)), view, wishes, asked, last, mtm);
 }
 
 pub fn run_on(
