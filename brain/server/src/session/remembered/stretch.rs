@@ -34,11 +34,20 @@ pub fn as_they_said<'s>(what: &str, said: &'s str) -> Option<&'s str> {
         return None;
     }
     let stretch = &piece[begins(&what, piece)?..=ends(&what, piece)?];
-    let mut said_else = stretch.iter().filter(|word| !word.is_small() && !has(&what, word));
+    let of_theirs_alone = || stretch.iter().filter(|word| !has(&what, word));
+    let said_else = of_theirs_alone()
+        .filter(|word| !word.is_small() && !word.is_open())
+        .count();
     // "Save my number" does not say which, and a model may have read one.
     let has_both_ends = has(piece, says.first()?) && has(piece, says.last()?);
-    let is_enough = theirs.len() > 1 || said_else.clone().next().is_some();
-    if !is_enough || !has_both_ends && said_else.next().is_none() {
+    let is_enough = if has_both_ends {
+        theirs.len() + said_else > 1
+    } else {
+        said_else > 0
+    };
+    // It says more than they, who left open who "she" is or when "tomorrow" is.
+    let knows_more = others.len() > said_else && of_theirs_alone().any(Word::is_open);
+    if !is_enough || knows_more {
         return None;
     }
     let own = from_to(said, stretch.first()?.written, stretch.last()?.written);
@@ -133,6 +142,12 @@ mod tests {
                 "Meine Schuhgröße ist 42",
                 "meine Schuhgröße zweiundvierzig ist",
             ),
+            // Who she is they have said.
+            (
+                "Remember that Grace does the invoices, she's my accountant.",
+                "Grace handles the invoices and is my accountant",
+                "Grace does the invoices, she's my accountant",
+            ),
             // In two breaths, and the asking alone.
             (
                 "Mi jefa se llama Ana\nEse vuelo sale a las siete y media\nrecuérdalo",
@@ -161,6 +176,20 @@ mod tests {
                 "Me gusta el café solo y sin azúcar",
             ),
             ("remember that I never fly with that airline", "I fly with this airline"),
+            // Who she is, which place and which day they have not said, and nobody knows it later.
+            (
+                "recuerda que ella lleva siempre las facturas",
+                "Marta lleva siempre las facturas",
+            ),
+            (
+                "remember that it closes at half past seven",
+                "The studio closes at 7:30",
+            ),
+            ("remember that I don't work tomorrow", "I don't work on 29 December"),
+            (
+                "recuerda que mañana no trabajo en el estudio",
+                "El 29 de diciembre no trabajo en el estudio",
+            ),
             // It is to be done, and once.
             ("remember to call Ana at nine", "Call Ana at 9"),
             ("acuérdate de llamar a Ana a las nueve", "Llamar a Ana a las 9"),

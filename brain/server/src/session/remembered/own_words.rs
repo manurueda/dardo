@@ -32,6 +32,20 @@ const POINTS: &str = "this that these those what which who when where how do doe
                       هذا هذه ذلك ما من متى اين كيف في على الى \
                       cai nay gi ai khi nao dau la co";
 
+/// Who is meant, which one, where and when stands before them, on the screen or in the calendar. With their marks.
+const OPEN: &str = "he she they him her them his it this these those here there then today tonight tomorrow yesterday \
+                    él ella ellos ellas lo le les este esta esto estos estas ese esa eso esos esas aquel aquella aquello \
+                    aquí ahí allí así entonces hoy mañana ayer \
+                    il elle ils elles lui leur ça cela ceci celui celle cet cette ces ici là ainsi aujourd demain hier \
+                    er sie ihn ihm ihr ihnen dieser diese dieses dort heute morgen gestern \
+                    lei loro questo questa quello quella ciò lì così oggi domani ieri \
+                    ele ela eles elas isto isso esse essa aquele aquela aqui ali lá assim hoje amanhã ontem \
+                    hij zij ze hem haar hen dit deze daar zo vandaag morgen gisteren \
+                    ona oni jego jej ta tam tak dziś dzisiaj jutro wczoraj \
+                    αυτός αυτή αυτό αυτοί αυτές αυτά εκείνος εκείνη εδώ εκεί έτσι σήμερα αύριο χθες \
+                    هو هي هم هذا هذه ذلك تلك هنا هناك اليوم غدا أمس \
+                    nó họ này đó kia đây đấy nay";
+
 /// Each says only what kind of thing the rest is, and a model writes that for them: "su fecha de nacimiento es el 3 de
 /// marzo", of whoever said "nací el 3 de marzo". Without marks. What it is has to be theirs all the same.
 const KINDS: [&str; 34] = [
@@ -124,6 +138,11 @@ impl Word<'_> {
         // Only their marks are not the same.
         let is_another = a == b;
         self.bends && other.bends && begins_like_it && !is_another
+    }
+
+    /// "She", "there", "tomorrow": it says something only now.
+    pub fn is_open(&self) -> bool {
+        OPEN.split_whitespace().any(|open| open == self.low)
     }
 
     pub fn is_small(&self) -> bool {

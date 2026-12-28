@@ -302,12 +302,18 @@ on, and `remembered.rs` in `brain/server` keeps it:
 - Only when they ask for it, in any language that Dardo answers in (`ways.rs` beside
   it), or say yes to the question whether to. Else it has to have their "always" or
   "never" in it, or be a whole sentence that they have just said, and nothing to be
-  done now: "write to Ana that I am late" is for once.
+  done now: "write to Ana that I am late" is for once. What puts right what they have
+  just had kept, or adds to it, needs no asking: "better make that nine".
 - Only in their words (`own_words.rs`). A model may write one in another form and add
   small ones, such as "the", and the names of the apps on this Mac, which are often
   heard wrong. Any other word came from a page, a mail or another program, and a
   number, an address, a name and a "never" have to be just as they said them. A secret
   (`holds_a_secret` in `brain/kernel`) is not kept at all.
+- Where a model has other words all the same, what they said is kept instead: "my shoe
+  size is forty two" for its "My shoe size is 42". Its sentence only shows which stretch
+  of theirs it is about (`stretch.rs`), and it hears what was kept. Where that stretch
+  has no such end, says the contrary or was never said, nothing is kept, and they hear so
+  and why.
 - `forget "…"` needs their word too, or a page could have "never write to my boss"
   forgotten.
 - What says something else of the same thing is refused until the model names the one
