@@ -1209,8 +1209,10 @@ dependencies = [
  "objc2-foundation",
  "objc2-service-management",
  "objc2-speech",
+ "pipewire",
  "tempfile",
  "tokio",
+ "windows",
 ]
 
 [[package]]

@@ -1,6 +1,8 @@
 //! The other programs that use a microphone of this Mac, as Core Audio tells
 //! it. None is opened for it, and macOS wants no permission.
 
+#[cfg(not(target_os = "macos"))]
+mod none;
 #[cfg(target_os = "macos")]
 mod this_mac;
 
@@ -10,6 +12,8 @@ use std::time::Duration;
 use tokio::sync::mpsc::UnboundedSender;
 
 use crate::whom::Whom;
+#[cfg(not(target_os = "macos"))]
+pub use none::Others;
 #[cfg(target_os = "macos")]
 pub use this_mac::Others;
 

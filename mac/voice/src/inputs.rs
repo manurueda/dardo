@@ -1,8 +1,12 @@
-//! The microphones of this Mac, through Core Audio.
+//! The microphones of this computer: on a Mac through Core Audio.
 
+#[cfg(not(target_os = "macos"))]
+mod none;
 #[cfg(target_os = "macos")]
 mod this_mac;
 
+#[cfg(not(target_os = "macos"))]
+pub use none::NoSound as Here;
 #[cfg(target_os = "macos")]
 pub use this_mac::{CoreAudio, inputs};
 

@@ -77,6 +77,7 @@ pub const LINUX: System = System {
                           about these keys, and you can choose others there. If they do nothing, press Ctrl+C in this \
                           window, close it, or end the sharing of your screen: each of these ends Dardo. Esc does not \
                           stop it: on Wayland no program sees what you press.",
+            ..Words::USUAL
         },
         _ => Words::USUAL,
     },

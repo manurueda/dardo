@@ -2,6 +2,8 @@
 //! thread of its own: a device takes its time to open, and the thread that the
 //! Mac calls with the sound only leaves it in a ring.
 
+#[cfg(not(target_os = "macos"))]
+mod elsewhere;
 #[cfg(target_os = "macos")]
 mod this_mac;
 

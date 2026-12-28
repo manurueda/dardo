@@ -45,6 +45,8 @@ pub struct Words {
     /// What else they have to allow, or it cannot use their mouse and keyboard.
     pub to_allow: Option<&'static str>,
     pub how_to_stop: &'static str,
+    /// The microphone, and what they press to be heard again.
+    pub how_to_mute: &'static str,
 }
 
 impl Words {
@@ -54,6 +56,7 @@ impl Words {
         which_window: None,
         to_allow: None,
         how_to_stop: "Esc twice stops it.",
+        how_to_mute: "Press Control twice to mute it, and twice again to go on.",
     };
 }
 

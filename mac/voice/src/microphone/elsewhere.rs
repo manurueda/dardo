@@ -1,0 +1,29 @@
+//! Opens a microphone of any other system.
+
+use tokio::sync::mpsc::UnboundedReceiver;
+
+use super::{Heard, Microphone, PATIENCE, listen};
+use crate::inputs::Here;
+
+impl Microphone {
+    /// `input`: which one, by the name that the system has for it. While that one is not
+    /// there, and for `None`, it is the one that the system uses.
+    ///
+    /// Nothing waits for the device: what goes wrong is [`Heard::Lost`].
+    pub fn open(input: Option<&str>) -> (Microphone, UnboundedReceiver<Heard>) {
+        listen(Here, input, PATIENCE)
+    }
+}
+
+#[cfg(all(test, not(windows), not(feature = "pipewire")))]
+mod tests {
+    use super::*;
+    use crate::microphone::Lost;
+
+    #[test]
+    fn without_a_way_to_hear_it_says_so() {
+        let (_microphone, mut heard) = Microphone::open(None);
+        assert!(matches!(heard.blocking_recv(), Some(Heard::Lost(Lost::Shut(why))) if why.contains("built without")));
+        assert_eq!(heard.blocking_recv(), None);
+    }
+}
