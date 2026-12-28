@@ -5,6 +5,7 @@ use dardo_kernel::Platform;
 use dardo_lines::{Command, Effect, Hold, Verb, quote};
 use dardo_protocol::{Mode, NotDone};
 
+use crate::hands::Unseen;
 use crate::settings::Settings;
 use crate::shortcuts::{is_global, is_screenshot};
 
@@ -206,9 +207,15 @@ pub fn may_be_paid(line: &str) -> Refusal {
 }
 
 /// It may be what sends the text that waits, and nobody has looked who would get that.
-pub fn may_send_unseen(line: &str) -> Refusal {
-    let what = "nobody can say whether that sends what you typed before";
-    let then = "send it by enter in a line of its own, or take your own words out again and end";
+pub fn may_send_unseen(line: &str, what: Unseen) -> Refusal {
+    let (what, then) = match what {
+        Unseen::Typed => (
+            "what you typed before",
+            "send it by enter in a line of its own, or take your own words out again and end",
+        ),
+        Unseen::Begun => ("what stood there before", "leave that there, send nothing, and say so"),
+    };
+    let what = format!("nobody can say whether that sends {what}");
     Refusal {
         why: format!("refused: {what}: {then}"),
         advice: Some(format!(

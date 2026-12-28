@@ -52,7 +52,8 @@ pub fn may_send_unseen(cmd: &Command, on: Option<&Element>) -> bool {
 /// Somebody has begun to write, and a click could send that. What is looked for and where a page is do not count.
 pub fn is_begun(listed: &[Element]) -> bool {
     let counts = |field: &&Element| is_text_input(field) && !is_search(field) && !is_address_bar(field);
-    listed.iter().filter(counts).any(|field| !bare(&field.value).is_empty())
+    let holds = |field: &Element| ![String::new(), bare(&field.placeholder)].contains(&bare(&field.value));
+    listed.iter().filter(counts).any(holds)
 }
 
 /// The app says that this goes to somebody else, or that more stands in the field than what was `written` there. `on`:
@@ -253,6 +254,13 @@ mod tests {
         ] {
             assert!(!has(role, name, value), "{role} {name}");
         }
+        // Some apps say their gray hint as if it stood there.
+        let hint = String::from("Write to Marta");
+        assert!(!is_begun(&[Element {
+            value: hint.clone(),
+            placeholder: hint,
+            ..element("AXTextArea", "")
+        }]));
     }
 
     /// A Mac tells the first 120 letters of what stands in a field, see `NAME` in dardo-eyes.

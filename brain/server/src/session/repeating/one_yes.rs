@@ -4,6 +4,7 @@
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
+use std::slice;
 use std::time::Duration;
 
 use dardo_gate::{
@@ -16,6 +17,7 @@ use dardo_lines::apps::is_browser;
 use dardo_lines::keys::has_line_break;
 use dardo_lines::repeating::{Message, Words};
 use dardo_lines::{Command, Element, quote};
+use dardo_planner::Unseen;
 use dardo_protocol::brain::RepeatKind;
 use dardo_protocol::{AxPlace, Mode};
 use dardo_repeat::{Repeat, says_the_same};
@@ -221,15 +223,27 @@ impl OneYes {
         stands.iter().any(|one| one.is_none() || app.is_none() || *one == app)
     }
 
-    /// Whether this may send what the turn has typed, and nobody can tell, so that [nobody would look](Self::judges) who
-    /// gets it.
-    pub async fn may_send_unseen(&self, cmd: &Command, on: Option<&Element>) -> bool {
-        let Some(one) = self
-            .repeat()
-            .filter(|_| may_send_unseen(cmd, on) && self.stands_there())
-        else {
-            return false;
+    /// What this may send, and nobody can tell, so that [nobody would look](Self::judges) who gets it.
+    pub async fn may_send_unseen(&self, cmd: &Command, on: Option<&Element>) -> Option<Unseen> {
+        let one = self.repeat().filter(|_| may_send_unseen(cmd, on))?;
+        if !self.goes_out_there(&one, on).await {
+            return None;
+        }
+        if self.stands_there() {
+            return Some(Unseen::Typed);
+        }
+        let (client, clock) = (&self.place.client, self.place.clock);
+        let has_the_keys = match self.place.terms.can("ax.focus") {
+            true => client.focused(clock, TELLS_WITHIN).await,
+            false => None,
         };
+        let field = has_the_keys.filter(|field| is_begun(slice::from_ref(field)))?;
+        // Behind their windows it is where they are themselves.
+        self.goes_out_there(&one, Some(&field)).await.then_some(Unseen::Begun)
+    }
+
+    /// Whether that is in the app where the message goes out.
+    async fn goes_out_there(&self, one: &Repeat, on: Option<&Element>) -> bool {
         match one.message() {
             Some(message) => is_in(&self.place, &message.app, on).await,
             None => AskedFor::in_words(deed(&one.wish)).sends(),

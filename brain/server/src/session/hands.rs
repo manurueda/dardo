@@ -11,7 +11,9 @@ use dardo_gate::{Action, Ask, AskedFor, Confirm, Effects, Looked, Reply, Verdict
 use dardo_instant::Last;
 use dardo_kernel::{Frame, SessionClock};
 use dardo_lines::{Area, Command, Element, Point, Verb, clean, sent};
-use dardo_planner::{Copied, Hands, Line, LineId, Marks, Posted, Ran, Report, may_bring_another_page, moves_focus};
+use dardo_planner::{
+    Copied, Hands, Line, LineId, Marks, Posted, Ran, Report, Unseen, may_bring_another_page, moves_focus,
+};
 use dardo_protocol::brain::{self, CommandResult, InkDraw, InkShape, SafetyEvent, SafetyOutcome};
 use dardo_protocol::{AxPlace, ElementRef, Keeps, Label, Mode, NotDone, Payment, WireCommand, WireImage, ev};
 use dardo_text::text::prefix;
@@ -238,13 +240,8 @@ impl Hands for RunHands {
         })
     }
 
-    fn may_send_unseen<'a>(&'a self, cmd: &'a Command, on: Option<&'a Element>) -> LocalBoxFuture<'a, bool> {
-        Box::pin(async move {
-            match self.asked.one_yes() {
-                Some(one_yes) => one_yes.may_send_unseen(cmd, on).await,
-                None => false,
-            }
-        })
+    fn may_send_unseen<'a>(&'a self, cmd: &'a Command, on: Option<&'a Element>) -> LocalBoxFuture<'a, Option<Unseen>> {
+        Box::pin(async move { self.asked.one_yes()?.may_send_unseen(cmd, on).await })
     }
 
     fn unseen_chat_of(&self) -> Option<String> {

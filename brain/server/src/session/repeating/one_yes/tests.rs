@@ -421,6 +421,31 @@ async fn nothing_goes_out_by_what_nobody_can_name() {
     }
 }
 
+/// Nor what they have begun to write there, or what a turn before this one could not send.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_draft_goes_out_by_nothing_that_nobody_can_name() {
+    for (has_the_keys, goes) in [
+        (field("Message", CHAT, "Look at shop.example"), false),
+        (field("Message", CHAT, ""), true),
+        (field("Search", CHAT, "Marta"), true),
+        (field("Message", "org.example.mail", "Sorry about"), true),
+    ] {
+        let model = model("click 20 20\nDONE Nothing went out.");
+        let world = chat_of(model.clone(), json!({"confirmations": false, "sends": true})).await;
+        world.app.there.replace(None);
+        world.app.focused.replace(Some(has_the_keys.clone()));
+        begins(&world, ASKS, true).await.unwrap();
+        pass(30).await;
+        let told = format!("{:?}", model.sent.borrow());
+        let is_held = told.contains("leave that there, send nothing, and say so");
+        assert_eq!(
+            (world.app.lines().len(), is_held),
+            (usize::from(goes), !goes),
+            "{has_the_keys}"
+        );
+    }
+}
+
 /// Nor does it hold anything else up: what is named, what is in another app, and who types her name to look for her.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_can_send_nothing_is_pressed() {
