@@ -23,6 +23,7 @@ use tokio::time::Instant;
 pub use self::open::{Open, Payments, Pressing};
 use super::agreed::Agreed;
 use super::paying::Paying;
+use super::remembered::{offers_to_keep, says_to_keep_it, wants_it_kept};
 use super::repeating::OneYes;
 
 /// Of what the user said, in characters. They see the end of it.
@@ -772,6 +773,7 @@ impl Asked {
 
     fn notes(&self, words: &str, complete: bool, goes_on: bool) {
         self.let_go.take();
+        let nothing_came = self.is_new.get();
         if complete && !goes_on {
             self.wrote.take();
             self.is_new.set(true);
@@ -787,10 +789,14 @@ impl Asked {
             // Nobody can agree to what is still to come.
             return;
         }
+        // "Remember something." "My office is 312": only now can anything come of the first. "Remember to delete that"
+        // is a request of its own.
+        let says_no_more = |last: &Said| wants_it_kept(&last.words) && AskedFor::in_words("").allows(&last.words);
+        let is_it = nothing_came && said.last().is_some_and(says_no_more);
         said.push(Said {
             words: words.into(),
             complete,
-            goes_on: goes_on || refers_back(words),
+            goes_on: goes_on || is_it || refers_back(words),
             to: self.told.borrow().clone(),
             settled: Effects::new(),
         });
@@ -822,7 +828,9 @@ impl Asked {
     pub fn in_their_words(&self) -> Option<Theirs> {
         let Some(cause) = &self.once else {
             let said = self.said.borrow();
-            let yes = said.last().filter(|said| approves(&said.words));
+            // "Keep it" is no yes to "Shall I forget it?".
+            let keeps_it = |said: &Said| says_to_keep_it(&said.words) && offers_to_keep(&said.to);
+            let yes = said.last().filter(|said| approves(&said.words) || keeps_it(said));
             return Some(Theirs {
                 all: lines(&said),
                 now: lines(request(&said)),
@@ -1670,6 +1678,39 @@ pub(crate) mod tests {
             ..Cause::default()
         };
         assert_eq!(Asked::once(job).in_their_words(), None);
+    }
+
+    #[test]
+    fn what_they_want_remembered_they_may_say_next() {
+        for (first, says_no_more) in [
+            ("Recuerda una cosa.", true),
+            ("I want you to remember something.", true),
+            ("Acuérdate de borrar los correos de Theo.", false),
+            ("Abre Notas.", false),
+        ] {
+            let asked = Asked::default();
+            asked.hear(first, true, false);
+            asked.hear("Mi despacho es el 312.", true, false);
+            let now = asked.in_their_words().unwrap().now;
+            assert_eq!(now.starts_with(first), says_no_more, "{now}");
+        }
+    }
+
+    #[test]
+    fn to_keep_it_is_a_yes_to_that_question_alone() {
+        for (asks, says, is_yes) in [
+            ("Shall I remember that?", "Keep it.", true),
+            ("Shall I forget that your boss is Ana?", "Keep it.", false),
+            ("¿Olvido que tu jefa es Ana?", "No la olvides.", false),
+            ("¿Olvido que tu jefa es Ana?", "Sí.", true),
+        ] {
+            let asked = Asked::default();
+            asked.hear("what do you know of me", true, false);
+            asked.told(asks);
+            asked.hear(says, true, false);
+            let yes_to = asked.in_their_words().unwrap().yes_to;
+            assert_eq!(yes_to, if is_yes { asks } else { "" }, "{asks} {says}");
+        }
     }
 
     #[test]

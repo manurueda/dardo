@@ -13,6 +13,7 @@ use dardo_kernel::job::unless;
 use dardo_kernel::model::Space;
 use dardo_kernel::{Config, Decider, SessionClock};
 use dardo_language::{Texts, Written};
+use dardo_lines::drawing::Shape;
 use dardo_lines::keys::{is_media, is_screenshot};
 use dardo_lines::{Command, Effect, Grammar, Verb, quote};
 use dardo_live::{Failure, Works};
@@ -405,6 +406,13 @@ impl Workplace {
 pub fn needs_an_app(line: &str) -> bool {
     let cmd = Grammar::default().read(line).and_then(Result::ok);
     cmd.is_some_and(|cmd| acts_on_an_app(&cmd))
+}
+
+/// What they read on a card after this line: it is too long for the bubble.
+pub fn told_on_a_card(line: &str) -> Option<String> {
+    let cmd = Grammar::default().read(line).and_then(Result::ok)?;
+    let is_answer = matches!(&cmd.verb, Verb::Draw(drawing) if drawing.shape == Shape::Answer);
+    is_answer.then(|| cmd.text().into())
 }
 
 pub fn acts_on_an_app(cmd: &Command) -> bool {

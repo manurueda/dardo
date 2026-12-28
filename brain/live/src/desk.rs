@@ -24,6 +24,11 @@ use crate::plan::Plan;
 /// In place of words that nobody understood. They are no yes.
 pub const NOT_UNDERSTOOD: &str = "…";
 
+/// So begins the answer of [`Desk::remember`] when these words of theirs are kept, and not the ones that the model wrote.
+/// Nobody is shown what it wrote to the user behind that line.
+pub const IN_THEIR_WORDS: &str = "ok, but kept in their own words, and they have not been told yet. Tell them these, as \
+                                  they stand: ";
+
 /// What the user sees of a live conversation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum News {
