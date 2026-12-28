@@ -263,6 +263,7 @@ mod tests {
         assert!(!against("Ada"));
         assert!(against("Ada, Theo") && against("ada@example.org; theo@example.org"));
     }
+
     #[test]
     fn a_small_model_does_not_know_a_chat() {
         for (looker, knows) in [

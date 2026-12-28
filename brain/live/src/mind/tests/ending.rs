@@ -142,7 +142,7 @@ async fn what_was_sent_before_is_sent_whatever_is_typed_later() {
     ] {
         for name in ["claude-code:m", "ollama:m"] {
             let world = World::new();
-            let model = ScriptedModel::new([format!("{sends}{then}")]);
+            let model = ScriptedModel::new([&*format!("{sends}{then}")]);
             model.name.set(name);
             let ended = answer(&world, &model, words, true).await;
             assert_eq!(*world.desk.news.borrow(), [says(shown)], "{name}: {words}");
