@@ -37,6 +37,7 @@ mod theirs;
 mod thinking;
 mod tools;
 mod user;
+mod voiced;
 mod waiting;
 
 pub use app_asks::{after_the_end, is_meant};
@@ -57,3 +58,4 @@ pub use reply::asks;
 pub use targets::Targets;
 pub use theirs::THEIRS_LASTS;
 pub use tools::{AFTER_A_FAILURE, BUSY, Tools};
+pub use voiced::voiced;

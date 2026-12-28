@@ -9,7 +9,7 @@ use std::time::Duration;
 use dardo_gate::{Question, says_escape};
 use dardo_kernel::job::unless;
 use dardo_kernel::speech::Samples;
-use dardo_live::{Desk, NOT_UNDERSTOOD, News, Targets, Tools, asks};
+use dardo_live::{Desk, NOT_UNDERSTOOD, News, Targets, Tools, asks, voiced};
 use dardo_protocol::media::RATE;
 use dardo_speech::{is_mute, is_stop};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
@@ -34,6 +34,10 @@ const GOODBYE: Duration = Duration::from_secs(2);
 const NEXT_STEP: Duration = Duration::from_secs(5);
 /// The words come after the user has finished, or never.
 const WORDS_COME_WITHIN: Duration = Duration::from_secs(5);
+/// Of the sound so much is kept: a yes is short, and then its words come.
+const KEPT: usize = 10 * RATE as usize;
+/// A service tells so much later at most that somebody began to talk.
+const TOLD_WITHIN: usize = RATE as usize;
 
 /// What the owner of a conversation wants of it.
 pub enum Order {
@@ -66,6 +70,7 @@ pub async fn talk(service: Box<dyn Service>, parts: Parts, orders: UnboundedRece
         notes,
         calls: Calls::new(tools, check),
         pace,
+        sound: vec![],
         speak: parts.speak,
         facts,
         heard: String::new(),
@@ -100,6 +105,8 @@ struct Talk {
     notes: UnboundedReceiver<String>,
     calls: Calls,
     pace: Rc<Pace>,
+    /// What the microphone heard since the user began to talk.
+    sound: Vec<i16>,
     /// The client plays the model's voice.
     speak: bool,
     facts: Facts,
@@ -152,6 +159,8 @@ impl Talk {
             match unless(self.orders.recv(), unless(next(&mut self.events), ours)).await {
                 Err(Some(Order::Hear(samples))) => {
                     self.pace.hears(&samples);
+                    self.sound.extend_from_slice(&samples);
+                    self.keeps(KEPT);
                     self.tell(Input::Sound(samples));
                 }
                 Err(Some(Order::Stop)) => self.calls.stop(),
@@ -184,6 +193,7 @@ impl Talk {
                 // The words may come after what the model does for them.
                 self.calls.tools.serves_the_user(true);
                 self.heard.clear();
+                self.keeps(TOLD_WITHIN);
                 self.waited = self.desk.question();
                 (self.is_understood, self.unheard_until) = (false, None);
                 if !self.goes_on() {
@@ -240,20 +250,28 @@ impl Talk {
         self.desk.tell(News::Answers { words, complete });
     }
 
+    /// The end of the sound, and so many samples of it at most.
+    fn keeps(&mut self, samples: usize) {
+        self.sound.drain(..self.sound.len().saturating_sub(samples));
+    }
+
     async fn hear(&mut self, words: &str, complete: bool) {
         if complete {
             self.heard.clear();
+        }
+        self.heard.push_str(words);
+        let words = &voiced(self.heard.clone(), &self.sound);
+        if complete {
             self.is_understood = true;
             self.answer_a_line(words);
         }
-        self.heard.push_str(words);
-        if !self.heard.is_empty() {
+        if !words.is_empty() {
             self.desk.tell(News::Heard {
-                words: self.heard.clone(),
+                words: words.clone(),
                 means: None,
                 complete,
                 goes_on: false,
-                stops: is_stop(&self.heard),
+                stops: is_stop(words),
             });
         }
         if complete {
@@ -346,7 +364,7 @@ async fn next<T>(messages: &mut UnboundedReceiver<T>) -> T {
 #[cfg(test)]
 mod tests {
     use dardo_gate::{Matter, Reply};
-    use dardo_live::testing::{button, view};
+    use dardo_live::testing::{button, scraping, speech, view};
     use serde_json::{Value, json};
     use tokio::time::sleep;
 
@@ -527,6 +545,37 @@ mod tests {
                 })
                 .await;
             }
+        }
+    }
+
+    /// A key of the keyboard is written down as "yes" now and then. What they said before that
+    /// is no voice in it, and a no needs none.
+    #[tokio::test(start_paused = true)]
+    async fn a_yes_in_a_sound_without_a_voice_is_none() {
+        for (says, reply) in [
+            ("Yes.", None),
+            ("Sí, sigue.", None),
+            ("No.", Some(Reply::No)),
+            ("Stop.", Some(Reply::No)),
+        ] {
+            Scene::play(facts(), false, async |scene| {
+                let desk = &scene.world.desk;
+                desk.ask("may I press enter?");
+                scene.acts("c1", "press enter").await;
+                scene.live.hear(speech(2_000).into());
+                scene.live.hear(scraping(1_500).into());
+                let events = [Event::Talking(true), heard(says, false), heard(says, true)];
+                scene.says(events).await;
+                assert_eq!(desk.answers.take().pop(), reply, "{says}");
+                let is_told = |news: &News| matches!(news, News::Heard { .. });
+                assert_eq!(scene.news().iter().any(is_told), reply.is_some(), "{says}");
+                if reply.is_none() {
+                    scene.live.hear(speech(300).into());
+                    scene.says([Event::Talking(true), heard(says, true)]).await;
+                    assert_eq!(desk.answers.take().pop(), Some(Reply::Yes), "{says}");
+                }
+            })
+            .await;
         }
     }
 
