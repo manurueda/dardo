@@ -135,17 +135,19 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   it begins: the message, who gets it, in which app, how often and until when. After your yes it goes
   out by itself, to that person, in that app and in those words, and when they are others each time, as
   in “send Ana today's sales every hour”, the question says so. After ten of them it says how many have
-  gone out and asks whether to go on. Anybody else, another app, other words, a file, or a link, a
-  phone, a code or a sum of money that was not there: then it asks you again. When you have begun to
-  write something to that person yourself, it leaves that where it is and sends nothing. Your yes is for
-  that one alone, and ends with it. Without it nothing goes out: Dardo only looks and tells you. A
-  message too long for the card that asks gets no such yes: you are asked before each one. “Now every
-  five” needs no new yes. It asks you each time before it deletes, pays, signs in or gives somebody
-  access, and before each message if you said “ask me first”. When you are away the question goes after
-  half an hour: then you read what waited for your yes. “Stop” ends the one that you have just heard of,
-  or all of them when it was none, and says which. What it does or says by itself is only what you asked
-  for yourself, never what stands on a page, and whatever it looks for, you see it begin. It cannot
-  begin at a time of day, such as every morning at nine.
+  gone out and asks whether to go on. When it is to go out each time that something happens, as in “each
+  time Marta writes, tell her that I am driving”, the first one after you opened Dardo again asks you
+  too: by then it does not know which of her messages had their answer. Anybody else, another app, other
+  words, a file, or a link, a phone, a code or a sum of money that was not there: then it asks you
+  again. When you have begun to write something to that person yourself, it leaves that where it is and
+  sends nothing. Your yes is for that one alone, and ends with it. Without it nothing goes out: Dardo
+  only looks and tells you. A message too long for the card that asks gets no such yes: you are asked
+  before each one. “Now every five” needs no new yes. It asks you each time before it deletes, pays,
+  signs in or gives somebody access, and before each message if you said “ask me first”. When you are
+  away the question goes after half an hour: then you read what waited for your yes. “Stop” ends the one
+  that you have just heard of, or all of them when it was none, and says which. What it does or says by
+  itself is only what you asked for yourself, never what stands on a page, and whatever it looks for,
+  you see it begin. It cannot begin at a time of day, such as every morning at nine.
 - **A long request** has a bar at the top right of the screen: the step that it is at, and how many
   there are. The list of all of them hangs from it for a moment at the start. Press the bar to see it
   again, and once more to put it away. “Show me the list” and “close the list” do the same with your
