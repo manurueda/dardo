@@ -467,7 +467,6 @@ A crate uses only those below it.
 | `stage` | The companion, its question, its lists, what it copied of the screen, and what the agent draws over that |
 | `eyes` | Pictures that may leave the Mac, and the elements in them |
 | `hands` | Does a line: mouse, keys, accessibility, links, the clipboard |
-| `voice` | The microphone and who else uses one, the voice, permissions |
 | `update` | A newer version of the app: found on GitHub, fetched, checked, put in place |
 | `system` | Apps, windows, screens and what accessibility says of them |
 
@@ -475,6 +474,7 @@ A crate uses only those below it.
 |---|---|
 | `console` | What the programs for a terminal share: what the user says, types and is asked, their consent, the session, what opens by its name, what is private, what is safe |
 | `windows`, `linux` | What only that system has: pictures, elements, mouse and keys, its apps and their windows |
+| `voice` | The microphone and who else uses one, on each system. On the Mac also the voice, and permissions |
 | `protocol` | What an app and the brain say to each other, checked against its [schema](protocol/README.md) |
 | `notices` | Names everybody whose work is in a program, with the words that go with it, and refuses a license that `deny.toml` does not allow. It is in no program |
 

@@ -47,9 +47,9 @@ members = [
   "mac/system",
   "mac/ui",
   "mac/update",
-  "mac/voice",
   "docs/readme",
   "notices",
+  "voice",
 ]
 
 [workspace.package]
@@ -99,7 +99,7 @@ dardo-stage = { path = "mac/stage" }
 dardo-system = { path = "mac/system" }
 dardo-ui = { path = "mac/ui" }
 dardo-update = { path = "mac/update" }
-dardo-voice = { path = "mac/voice" }
+dardo-voice = { path = "voice" }
 serde = { version = "=1.0.230", features = ["derive"] }
 # Every number as it was written: one moment is compared with another.
 serde_json = { version = "=1.0.157", features = ["float_roundtrip"] }

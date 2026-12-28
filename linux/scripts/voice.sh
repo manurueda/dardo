@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# What mac/voice/tests/linux.rs needs, and then the test: PipeWire and WirePlumber
+# What voice/tests/linux.rs needs, and then the test: PipeWire and WirePlumber
 # on a session bus and in folders of their own. Runs on Linux only, and needs no
 # sound card. No microphone of this computer is opened: what plays a tone stands
 # in for one.
