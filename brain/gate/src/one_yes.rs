@@ -119,7 +119,7 @@ mod tests {
             "Send me 200 € today",
             "It is $20",
             "My new account is ES91 2100 0418 4502 0005 1332",
-            "Call me at +34 600 000 000",
+            "Call me at 555 0100 2000",
             "4000 1234 5678 9010",
         ] {
             assert!(!news(written), "{written}");
