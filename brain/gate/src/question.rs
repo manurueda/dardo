@@ -20,8 +20,10 @@ use dardo_text::text::{len, prefix};
 use dardo_text::tongue::Tongue;
 use regex::Regex;
 
+use crate::agent::names_a_choice;
 use crate::buttons::{self, BUTTONS, Kind, Named};
 use crate::combos::Combos;
+use crate::deny::normalize_for_deny;
 use crate::effect::{Effect, Effects};
 use crate::fields::{is_mail, is_password, is_row, is_terminal, keeps_return, reader, sends_with_return, takes_text};
 use crate::keys::{Held, is_delete_key, is_focus_key, keys_of};
@@ -34,6 +36,8 @@ pub(crate) const NAME_CHARS: usize = 40;
 /// Of a name that is about money. They say yes to all of that.
 const MONEY_CHARS: usize = 80;
 const TEXT_CHARS: usize = 70;
+/// So much of what a line says of Dardo itself is enough to read which file that is, or who is to think.
+const SAYS_WHICH: usize = 30;
 
 /// The gravest first.
 const GRAVE: [Effect; 5] = [
@@ -140,7 +144,7 @@ impl Line<'_> {
         match &self.cmd.verb {
             Verb::Type(text) | Verb::Use(_, Deed::Type(text)) => self.types(text),
             Verb::Press(_) | Verb::Hold(Hold::Key(_)) => self.presses_a_key(),
-            Verb::Open { name, .. } => asks.open(&self.name(&with_its_file(name, NAME_CHARS))),
+            Verb::Open { name, .. } => asks.open(&self.name(&self.with_ours(name, NAME_CHARS))),
             Verb::Drag { .. } => self.to_it(|it| asks.drop(it)),
             Verb::Click {
                 button: Button::Right, ..
@@ -376,32 +380,41 @@ impl Line<'_> {
 
     /// What is typed, on one line.
     fn text(&self, text: &str) -> String {
-        let text = clean(&with_its_file(text, TEXT_CHARS));
+        let text = clean(&self.with_ours(text, TEXT_CHARS));
         self.texts.writing.quoted(&short(&text, TEXT_CHARS))
     }
-}
 
-/// All of it, or its beginning and the file of Dardo itself that it names, when that would be cut off: they have to read
-/// what they say yes to.
-fn with_its_file(text: &str, most: usize) -> Cow<'_, str> {
-    let seen = clean(text);
-    if !names_a_file(text) || names_a_file(prefix(&seen, most)) {
-        return text.into();
+    /// All of it, or its beginning and the last that it says of Dardo itself, when that would be cut off: they have to
+    /// read what they say yes to.
+    fn with_ours<'a>(&self, text: &'a str, most: usize) -> Cow<'a, str> {
+        let ours = from_the_last(text, |end| self.is_ours(end));
+        // With the space between the two.
+        let before = len(&clean(&text[..text.len() - ours.len()])) + 1;
+        if ours.is_empty() || before + len(ours).min(SAYS_WHICH) <= most {
+            return text.into();
+        }
+        let room = most.saturating_sub(len(ours) + 1);
+        format!("{}…{ours}", prefix(&clean(text), room)).into()
     }
-    let file = from_its_file(text);
-    let room = most.saturating_sub(len(file) + 1);
-    format!("{}…{file}", prefix(&seen, room)).into()
+
+    /// It names a file of Dardo itself, or who is to think for it. In a chat "I let Dardo use my calendar" does neither.
+    fn is_ours(&self, text: &str) -> bool {
+        let may_choose = self.does.is_none_or(|does| does.contains(&Effect::Itself));
+        names_a_file(text) || may_choose && names_a_choice(text, &normalize_for_deny(text))
+    }
 }
 
-/// From the last file of Dardo itself on that it names.
-fn from_its_file(text: &str) -> &str {
-    let mut ends = text.char_indices().rev().map(|(at, _)| &text[at..]);
-    ends.find(|end| names_a_file(end)).unwrap_or_default()
+/// From the last one on that is in there. Whatever has one has it as well with more before it, so it is looked for by
+/// halves.
+fn from_the_last(text: &str, has_one: impl Fn(&str) -> bool) -> &str {
+    let starts: Vec<usize> = text.char_indices().map(|(at, _)| at).collect();
+    let after = starts.partition_point(|at| has_one(&text[*at..]));
+    after.checked_sub(1).map_or("", |last| &text[starts[last]..])
 }
 
 /// Of a whole typed line no more than the path of that folder: the rest can be of another field, and a password.
 fn its_folder(line: &str) -> &str {
-    let file = from_its_file(line);
+    let file = from_the_last(line, names_a_file);
     let mut paths = (1..=len(file)).map(|most| prefix(file, most));
     paths.find(|path| names_a_file(path)).unwrap_or_default()
 }

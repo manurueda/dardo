@@ -230,6 +230,36 @@ async fn a_line_that_chooses_who_thinks_is_told_whole() {
     }
 }
 
+/// The card has room for the beginning of a long line, and whom they say yes to can stand at its end.
+#[tokio::test]
+async fn whom_a_long_line_chooses_is_on_the_card() {
+    let (chat, terminal) = (field("Message"), field("Terminal 1, zsh"));
+    let asked_for = AskedFor::in_words("build my project, and tell Marta");
+    for (on, line, question) in [
+        (
+            &terminal,
+            "cd ~/projects/letters && git pull && npm install && npm run build && npm test && dardo use grok",
+            "Run “cd ~/projects/letters && git pull && npm install && npm…dardo use grok”?",
+        ),
+        // That a file of it is in sight is not enough.
+        (
+            &terminal,
+            "cat ~/.config/dardo/config.toml && npm install && npm run build && npm test && dardo use grok",
+            "Run “cat ~/.config/dardo/config.toml && npm install && npm r…dardo use grok”?",
+        ),
+        // Nothing runs this one, so it is read from its beginning.
+        (
+            &chat,
+            "Marta, since the beginning of last week I let Dardo use my calendar, and so I know when we can meet",
+            "Type “Marta, since the beginning of last week I let Dardo use my calendar, a…” in “Message” and send it?",
+        ),
+    ] {
+        let line = format!(r#"type "{line}\n""#);
+        let read = questions(Asks::First, &asked_for, Some(on), &[&line]).await;
+        assert_eq!(read, [question]);
+    }
+}
+
 /// Another reason to ask is what the question is about then. With confirmations off that reason lets the line through.
 #[tokio::test]
 async fn it_asks_beside_another_reason() {
