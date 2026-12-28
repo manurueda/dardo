@@ -4,6 +4,7 @@
 use std::time::Duration;
 
 use dardo_kernel::ModelError;
+use dardo_kernel::model::Cause;
 use dardo_kernel::redact::redact;
 use dardo_providers::{Is, Offer, Provider, SignIn, Trouble, Where, find};
 use dardo_text::text::prefix;
@@ -93,16 +94,18 @@ fn problem(what: &str, said: &str, known: &Known) -> ModelError {
     // Scrubbed before it is cut, so a key is never left half visible.
     let scrubbed = redact(said);
     let shown = prefix(&scrubbed, MAX_ERROR);
-    let message = if has(&words, &SIGNED_OUT) {
-        format!("Claude Code is not signed in. {SIGN_IN_HINT}")
-    } else {
-        format!("{what}: {shown}")
+    let (cause, message) = match has(&words, &SIGNED_OUT) {
+        true => (
+            Cause::SignedOut,
+            format!("Claude Code is not signed in. {SIGN_IN_HINT}"),
+        ),
+        false => (Cause::Other, format!("{what}: {shown}")),
     };
     let trouble = trouble(&words, known, now()).unwrap_or_else(|| Trouble::Odd {
         of: row().name,
         said: shown.into(),
     });
-    ModelError::other(message).means(trouble)
+    ModelError::new(cause, message).means(trouble)
 }
 
 /// It is not on this computer.
@@ -238,6 +241,7 @@ mod tests {
             let trouble = Some(Trouble::NoSignIn(program));
             let both = ([what_to_do.clone(), what_to_do], [trouble.clone(), trouble]);
             assert_eq!(shown(said), both, "{said}");
+            assert_eq!(turn_error(said, &asked()).cause, Cause::SignedOut, "{said}");
         }
     }
 
