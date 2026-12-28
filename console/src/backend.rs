@@ -1,6 +1,9 @@
 //! What each system does for a session. [`crate::fakes`] does it on any of
 //! them, without touching the screen, the mouse or the keyboard.
 
+use std::sync::mpsc::{Receiver, channel};
+use std::time::Duration;
+
 pub use dardo_lines::Deed;
 use dardo_picture::Picture;
 use dardo_protocol::Mode;
@@ -38,16 +41,36 @@ pub trait Accessibility {
     fn tree(&mut self, target: TargetBinding, picture: &Mapping) -> Result<Vec<AxNode>, String>;
     /// Without the pointer.
     fn act(&mut self, target: TargetBinding, element: &AxElement, deed: &Deed) -> Result<(), String>;
-    /// What a click there would press, whatever app it is of, in the pixels of a
-    /// picture of the whole screen. `None`: nobody can say.
-    fn at(&mut self, _place: [f64; 2], _picture: &Mapping) -> Result<Option<AxNode>, String> {
-        Ok(None)
-    }
-    /// What has the keys now, whatever app it is of, in the same pixels.
+    /// What has the keys now, whatever app it is of, in the pixels of a picture of
+    /// the whole screen. The picture waits for it, so a busy app is not waited for.
+    /// `None`: nobody can say.
     fn focus(&mut self, _picture: &Mapping) -> Result<Option<AxNode>, String> {
         Ok(None)
     }
+    /// The same, or another element of whatever app, for the brain. It takes no time: what
+    /// a busy app says comes later, up to [`SAYS_WITHIN`].
+    fn one(&mut self, _which: One, _picture: &Mapping) -> Answer {
+        channel().1
+    }
 }
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum One {
+    /// What a click there would press, in the pixels of the picture.
+    At([f64; 2]),
+    /// What has the keys now.
+    Keys,
+}
+
+/// `None`, or nobody left who could send one: nobody can say.
+pub type Answer = Receiver<Option<AxNode>>;
+
+/// How long an app has to say what an element is. The brain waits for 1.5 s, and asks
+/// nobody about a "Delete" whose name came later.
+pub const SAYS_WITHIN: Duration = Duration::from_millis(1400);
+
+/// And how long a picture waits for what has the keys.
+pub const SAYS_SOON: Duration = Duration::from_millis(150);
 
 /// Whoever implements it keeps a [`crate::plan::Held`], leaves what the agent
 /// holds out when it asks whether the user holds a key, and lets go of it

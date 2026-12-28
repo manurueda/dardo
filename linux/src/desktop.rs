@@ -2,11 +2,12 @@
 //! reads and uses its elements, and hears its user.
 
 use std::rc::Rc;
+use std::sync::Arc;
 use std::time::Duration;
 use std::{env, future, process, thread};
 
 use dardo_console::args::Args;
-use dardo_console::backend::{Accessibility, Backends, Capture, Input};
+use dardo_console::backend::{Accessibility, Backends, Capture, Input, SAYS_WITHIN};
 use dardo_console::plan::Mapping;
 use dardo_console::privacy::{ProcessProbe, TargetBinding};
 use dardo_console::runner::Opened;
@@ -24,7 +25,7 @@ use crate::open::windows::desk;
 use crate::portal_dbus::{self, FrameSource, Portal, PortalCapture, PortalSession, RemoteInput};
 use crate::proc::{self, ProcProbe};
 use crate::target::{self, Candidate};
-use crate::whole_screen::{Reader, TELLS_WITHIN, WholeScreen, Windows};
+use crate::whole_screen::{Reader, Readers, WholeScreen, Windows};
 use crate::x11::{self, Seat, X11, X11Capture};
 
 /// How long `--private NAME` waits for the app to register on the AT-SPI bus
@@ -176,19 +177,19 @@ fn on_the_bus(bus: &mut DbusSource) -> Vec<Candidate> {
 /// connect turns accessibility on for all of them. It is done at the start: some
 /// tell nothing before.
 pub fn whole_screen(server: DisplayServer) -> WholeScreen {
-    WholeScreen::start(move || reader(server))
+    WholeScreen::start(move || readers(server))
 }
 
-fn reader(server: DisplayServer) -> Result<Reader, String> {
-    let bus = DbusSource::connect(TELLS_WITHIN)?;
+fn readers(server: DisplayServer) -> Result<Readers, String> {
+    let bus = DbusSource::connect(SAYS_WITHIN)?;
     bus.follow_the_keys()?;
-    let windows: Option<Box<dyn Windows>> = match server {
-        DisplayServer::X11 => Some(Box::new(X11::connect()?)),
+    let x = match server {
+        DisplayServer::X11 => Some(Arc::new(X11::connect()?)),
         DisplayServer::Wayland => None,
     };
-    Ok(Reader {
-        src: Box::new(bus),
-        windows,
+    Ok(Box::new(move || Reader {
+        src: Box::new(bus.clone()),
+        windows: x.clone().map(|x| Box::new(x) as Box<dyn Windows>),
         probe: Box::new(ProcProbe),
-    })
+    }))
 }

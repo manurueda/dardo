@@ -593,6 +593,19 @@ async fn a_field_may_take_the_keys_a_little_later() {
     }
 }
 
+/// Before a line the user can be asked because of what has the keys. After a text
+/// nobody is, so an app that is busy holds up the next line less.
+#[tokio::test(start_paused = true)]
+async fn after_a_text_nobody_waits_long_for_what_has_the_keys() {
+    let world = World::new(settings());
+    world.hands.tells_in.set(Duration::from_millis(1400));
+    let start = Instant::now();
+    let log = on(&world, &["type \"Ana\""]).await;
+    assert!(log[0].ends_with("(ok)"), "{log:?}");
+    let waited = start.elapsed().as_millis() as u64;
+    assert!((1700..1800).contains(&waited), "{waited} ms");
+}
+
 #[tokio::test(start_paused = true)]
 async fn who_is_never_asked_waits_only_for_the_field_of_a_text() {
     for (line, asks, needs) in [

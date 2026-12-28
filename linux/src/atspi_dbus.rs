@@ -41,10 +41,12 @@ fn element((bus, path): (String, OwnedObjectPath)) -> Option<ObjRef> {
     (path != NOTHING).then(|| ObjRef { bus, path: path.into() })
 }
 
+/// A copy asks the same bus, with an end of its own.
+#[derive(Clone)]
 pub struct DbusSource {
     conn: Connection,
     /// The process behind each name of the bus. No name is given twice.
-    pids: HashMap<String, u32>,
+    pids: Arc<Mutex<HashMap<String, u32>>>,
     /// The last element that got the keys.
     keys: Arc<Mutex<Option<ObjRef>>>,
     /// Until when somebody waits for an answer.
@@ -86,7 +88,7 @@ impl DbusSource {
             .map_err(e)?;
         Ok(DbusSource {
             conn,
-            pids: HashMap::new(),
+            pids: Arc::default(),
             keys: Arc::default(),
             end: None,
         })
@@ -203,8 +205,9 @@ impl Source for DbusSource {
     }
 
     fn pid(&mut self, bus: &str) -> Option<u32> {
-        if let Some(pid) = self.pids.get(bus) {
-            return Some(*pid);
+        let known = self.pids.lock().ok()?.get(bus).copied();
+        if known.is_some() {
+            return known;
         }
         let pid = self.call(
             "org.freedesktop.DBus",
@@ -214,7 +217,7 @@ impl Source for DbusSource {
             &(bus,),
         );
         let pid = pid.ok()?;
-        self.pids.insert(bus.into(), pid);
+        self.pids.lock().ok()?.insert(bus.into(), pid);
         Some(pid)
     }
 

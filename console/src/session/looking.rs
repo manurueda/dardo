@@ -1,14 +1,15 @@
 //! What the brain is shown: the screen or one app, and the elements of that app.
 
 use std::mem;
-use std::time::Duration;
+use std::sync::mpsc::{TryRecvError, channel};
+use std::time::{Duration, Instant};
 
 use dardo_picture::Picture;
 use dardo_protocol::brain::{AxElement, AxResult, FrameMeta};
 use dardo_protocol::{AxPlace, AxQuery, Mode, ev};
 
 use super::{Client, Terms};
-use crate::backend::Backends;
+use crate::backend::{Answer, Backends, One, SAYS_WITHIN};
 use crate::plan::Mapping;
 use crate::privacy::{
     AxNode, CapturePlan, can_be_read, element_table, owner_at, plan_capture, pressed_at, told_alone, without_secrets,
@@ -24,6 +25,9 @@ pub(super) const LOOK_AGAIN: Duration = Duration::from_millis(100);
 
 const PATIENCE: Duration = Duration::from_millis(1500);
 
+/// How often to look whether an app has said what an element is. A line of the brain waits for that.
+const LISTENS_EVERY: Duration = Duration::from_millis(10);
+
 /// Of the JPEG, out of 100: that of the program for the Mac.
 const QUALITY: u8 = 70;
 
@@ -32,6 +36,13 @@ struct Look {
     plan: CapturePlan,
     captured: f64,
     picture: Picture,
+}
+
+/// An app that has not said yet what one of its elements is.
+pub(super) struct Silent {
+    query: AxQuery,
+    answer: Answer,
+    until: Instant,
 }
 
 impl Client {
@@ -178,30 +189,41 @@ impl Client {
         Some((rows, more))
     }
 
-    /// What a click there would press, or without a place what has the keys. `None`:
-    /// nobody can say.
-    fn alone(&mut self, at: Option<AxPlace>) -> Option<AxElement> {
-        // Of an app that it is bound to there is the list, and nothing of any
-        // other is read.
-        if self.terms.scope.app().is_some() {
-            return self.listed_at(at?);
-        }
-        let ax = &mut self.backends.ax;
-        let found = match at {
+    /// What a click there would press, or without a place what has the keys.
+    fn ask_the_app(&mut self, at: Option<AxPlace>) -> Answer {
+        let asked = match at {
             // In the middle of that pixel, where the click goes.
             Some(AxPlace { x, y, frame_seq }) => {
                 let place = [x, y].map(|side| side as f64 + 0.5);
-                ax.at(place, self.shown.find(frame_seq)?)
+                self.shown.find(frame_seq).map(|picture| (One::At(place), *picture))
             }
-            None => ax.focus(&self.shown.last()?),
+            None => self.shown.last().map(|picture| (One::Keys, picture)),
         };
-        // An app that refuses to tell is one that does not say.
-        let found = found.ok().flatten()?;
-        let app = found.owner.and_then(|owner| self.backends.probe.program(owner.pid));
-        Some(AxElement {
-            app,
-            ..told_alone(&found)
-        })
+        let ask = |(which, picture)| self.backends.ax.one(which, &picture);
+        // Of a picture that is gone nobody can say anything.
+        asked.map_or_else(|| channel().1, ask)
+    }
+
+    /// Tells the brain what the apps have said by now. Returns when to look again.
+    pub(super) fn heed_the_apps(&mut self) -> Option<Instant> {
+        let now = self.link.now();
+        for app in mem::take(&mut self.silent) {
+            match app.answer.try_recv() {
+                Err(TryRecvError::Empty) if now < app.until => self.silent.push(app),
+                said => {
+                    let found = said.ok().flatten().map(|found| self.as_told(&found));
+                    self.tell_of(&app.query, Vec::from_iter(found), false);
+                }
+            }
+        }
+        (!self.silent.is_empty()).then(|| now + LISTENS_EVERY)
+    }
+
+    fn as_told(&self, found: &AxNode) -> AxElement {
+        AxElement {
+            app: found.owner.and_then(|owner| self.backends.probe.program(owner.pid)),
+            ..told_alone(found)
+        }
     }
 
     /// What a click there would press of the app that it is bound to. `None`: nothing
@@ -223,14 +245,31 @@ impl Client {
 
     /// The app by a name, one element, or all of the app that it is bound to.
     pub(super) fn list(&mut self, query: &AxQuery) -> Result<(), String> {
-        let one = |found: Option<AxElement>| (Vec::from_iter(found), false);
-        let (elements, more) = match (query, self.shown.last()) {
-            (AxQuery { opens: Some(name), .. }, _) => one(self.app_called(name)),
-            (AxQuery { at: Some(at), .. }, _) => one(self.alone(Some(*at))),
-            (AxQuery { focus: Some(true), .. }, _) => one(self.alone(None)),
-            (_, Some(picture)) => self.elements(picture)?.unwrap_or_default(),
-            (_, None) => (vec![], true),
+        let is_one = query.at.is_some() || query.focus == Some(true);
+        let is_bound = self.terms.scope.app().is_some();
+        let (elements, more) = match (&query.opens, self.shown.last()) {
+            (Some(name), _) => (Vec::from_iter(self.app_called(name)), false),
+            (None, _) if is_one && !is_bound => {
+                let app = Silent {
+                    query: query.clone(),
+                    answer: self.ask_the_app(query.at),
+                    until: self.link.now() + SAYS_WITHIN,
+                };
+                // Everything goes on until it has said it.
+                self.silent.push(app);
+                self.heed_the_apps();
+                return Ok(());
+            }
+            // There is its list, and nothing of any other is read.
+            (None, _) if is_one => (Vec::from_iter(query.at.and_then(|at| self.listed_at(at))), false),
+            (None, Some(picture)) => self.elements(picture)?.unwrap_or_default(),
+            (None, None) => (vec![], true),
         };
+        self.tell_of(query, elements, more);
+        Ok(())
+    }
+
+    fn tell_of(&self, query: &AxQuery, elements: Vec<AxElement>, more: bool) {
         let list = AxResult {
             query_id: query.query_id.clone(),
             elements,
@@ -238,6 +277,5 @@ impl Client {
             ..AxResult::default()
         };
         self.link.wire.tell(ev::AX_RESULT, &list);
-        Ok(())
     }
 }
