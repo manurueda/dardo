@@ -153,8 +153,9 @@ pub enum Works {
     #[default]
     InFront,
     /// It stays behind the windows of the user, who goes on with theirs, and the keys go where the last line went. Until
-    /// one has gone somewhere for what they ask now, they go to this app, the one in front of the user.
-    Behind(Option<String>),
+    /// one has gone somewhere for what they ask now, they go to this app, the one in front of the user. The number says how
+    /// often they have come back to it.
+    Behind(Option<String>, u32),
 }
 
 /// The user's computer and tasks, as far as Live may touch them.

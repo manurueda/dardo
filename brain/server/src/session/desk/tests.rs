@@ -665,12 +665,18 @@ async fn the_app_in_front_is_one_that_they_come_back_to() {
 /// The app forgets where a line went once they say something new, and types into what they have in front.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn it_knows_where_the_next_keys_go_when_nothing_comes_to_the_front() {
-    let safari = || Works::Behind(Some("Safari".into()));
-    for (terms, begins, goes_on) in [
-        (json!({"mode": "drive"}), Works::InFront, Works::InFront),
-        (json!({"mode": "background"}), safari(), Works::Behind(None)),
+    let safari = |times| Works::Behind(Some("Safari".into()), times);
+    for (terms, begins, goes_on, then) in [
+        (json!({"mode": "drive"}), Works::InFront, Works::InFront, Works::InFront),
+        (
+            json!({"mode": "background"}),
+            safari(0),
+            Works::Behind(None, 0),
+            safari(1),
+        ),
         (
             json!({"mode": "background", "target_app": "Notes"}),
+            Works::InFront,
             Works::InFront,
             Works::InFront,
         ),
@@ -685,7 +691,7 @@ async fn it_knows_where_the_next_keys_go_when_nothing_comes_to_the_front() {
         assert!(desk.take_turn().unwrap().act("press tab").await.unwrap().ran());
         assert_eq!(desk.works(), goes_on);
         desk.begins();
-        assert_eq!(desk.works(), begins);
+        assert_eq!(desk.works(), then, "it is told once more");
     }
 }
 

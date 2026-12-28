@@ -67,6 +67,8 @@ pub struct Workplace {
     /// The app knows where a line of Live worked. In Background the next one goes
     /// there when it says no place. A task goes on from nobody's.
     worked: Cell<bool>,
+    /// So often it forgot that, and the next keys went to the app in front of them again.
+    forgets: Cell<u32>,
 }
 
 impl Workplace {
@@ -100,6 +102,7 @@ impl Workplace {
             knows_behind: Cell::default(),
             forecast: Rc::new(RefCell::new(Forecast::new(terms.platform))),
             worked: Cell::default(),
+            forgets: Cell::default(),
             terms: Rc::new(terms),
             config,
             services,
@@ -209,14 +212,14 @@ impl Workplace {
             return Works::InFront;
         }
         let front = || self.client.reported.front_app();
-        Works::Behind(if self.worked.get() { None } else { front() })
+        Works::Behind(if self.worked.get() { None } else { front() }, self.forgets.get())
     }
 
     /// The user says something new to Live. The app forgets where the last line
     /// worked when it hears of an agent that nobody cut off and that has nothing left
     /// to do.
     pub fn begins(&self) {
-        self.worked.set(false);
+        self.works_there_no_more();
         self.client.wire.talks(Speaker::Agent, false);
         self.client.app_questions.begin();
     }
@@ -249,7 +252,16 @@ impl Workplace {
             client.reported.focus_moved(self.clock.now(), client.last_line());
             self.forecast.replace(Forecast::new(self.terms.platform));
         }
-        self.worked.set(false);
+        self.works_there_no_more();
+    }
+
+    fn works_there_no_more(&self) {
+        let forgets = u32::from(self.worked.replace(false));
+        self.forgets.set(self.forgets.get() + forgets);
+        // The only app keeps them.
+        if self.terms.target_app.is_none() && self.client.reported.works_in().is_some() {
+            self.client.leaves_it_behind();
+        }
     }
 
     /// The decider of the user's settings.
