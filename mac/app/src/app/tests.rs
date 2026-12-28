@@ -94,7 +94,7 @@ impl World {
     /// Live is off.
     fn new() -> World {
         let (home, env) = home(&[]);
-        let agreed = ["Anthropic", "Google", "OpenAI"];
+        let agreed = ["Anthropic", "Google", "LLM Gateway", "OpenAI"];
         let brains = FakeBrains::default();
         brains.providers.replace(vec![provider("claude-code", None)]);
         brains.speech_models.replace(vec![speech_model(EAR, true)]);
