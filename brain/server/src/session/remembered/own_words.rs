@@ -140,6 +140,16 @@ impl Word<'_> {
         self.bends && other.bends && begins_like_it && !is_another
     }
 
+    /// As far as its letters say. An address is one as well.
+    pub fn is_a_name(&self) -> bool {
+        !self.bends && !self.is_a_number()
+    }
+
+    /// In digits. A time is one, and the day of a month.
+    pub fn is_a_number(&self) -> bool {
+        self.written.starts_with(char::is_numeric)
+    }
+
     /// "She", "there", "tomorrow": it says something only now.
     pub fn is_open(&self) -> bool {
         OPEN.split_whitespace().any(|open| open == self.low)

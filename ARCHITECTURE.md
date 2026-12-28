@@ -312,8 +312,8 @@ on, and `remembered.rs` in `brain/server` keeps it:
 - Where a model has other words all the same, what they said is kept instead: "my shoe
   size is forty two" for its "My shoe size is 42". Its sentence only shows which stretch
   of theirs it is about (`stretch.rs`), and it hears what was kept. Where that stretch
-  has no such end, says the contrary or was never said, nothing is kept, and they hear so
-  and why.
+  has no such end, says the contrary, names somebody else ("CEO" was heard for "Teo") or
+  was never said, nothing is kept, and they hear so and why.
 - `forget "…"` needs their word too, or a page could have "never write to my boss"
   forgotten.
 - What says something else of the same thing is refused until the model names the one

@@ -35,19 +35,24 @@ pub fn as_they_said<'s>(what: &str, said: &'s str) -> Option<&'s str> {
     }
     let stretch = &piece[begins(&what, piece)?..=ends(&what, piece)?];
     let of_theirs_alone = || stretch.iter().filter(|word| !has(&what, word));
-    let said_else = of_theirs_alone()
+    let said_else: Vec<&Word<'_>> = of_theirs_alone()
         .filter(|word| !word.is_small() && !word.is_open())
-        .count();
+        .collect();
+    let written_else: Vec<&Word<'_>> = others.iter().copied().filter(|word| !word.is_a_number()).collect();
     // "Save my number" does not say which, and a model may have read one.
     let has_both_ends = has(piece, says.first()?) && has(piece, says.last()?);
     let is_enough = if has_both_ends {
-        theirs.len() + said_else > 1
+        theirs.len() + said_else.len() > 1
     } else {
-        said_else > 0
+        !said_else.is_empty()
     };
     // It says more than they, who left open who "she" is or when "tomorrow" is.
-    let knows_more = others.len() > said_else && of_theirs_alone().any(Word::is_open);
-    if !is_enough || knows_more {
+    let knows_more = others.len() > said_else.len() && of_theirs_alone().any(Word::is_open);
+    // "CEO" was heard for "Teo", or a page has another boss for them: who it is only they can tell.
+    let is_somebody_else = !said_else.is_empty()
+        && !written_else.is_empty()
+        && said_else.iter().chain(&written_else).any(|word| word.is_a_name());
+    if !is_enough || knows_more || is_somebody_else {
         return None;
     }
     let own = from_to(said, stretch.first()?.written, stretch.last()?.written);
@@ -133,11 +138,6 @@ mod tests {
                 "i prefer isle seats",
             ),
             (
-                "Quiero que recuerdes que el Wii, Free de la oficina va fatal.",
-                "El wifi de la oficina va fatal",
-                "el Wii, Free de la oficina va fatal",
-            ),
-            (
                 "Merk dir, dass meine Schuhgröße zweiundvierzig ist.",
                 "Meine Schuhgröße ist 42",
                 "meine Schuhgröße zweiundvierzig ist",
@@ -168,8 +168,16 @@ mod tests {
                 "Mi número de teléfono es 600111222",
             ),
             ("recuerda mi número de teléfono", "Mi número de teléfono es 600111222"),
-            // Something else is on it, too.
+            // Something else is on it, too, or somebody else.
             ("recuerda que uso Zed y léeme esta página", "El banco de Ada es otro"),
+            ("recuerda que mi jefa es Ana", "Mi jefa es Eva"),
+            // Who it is was heard wrong, or what.
+            ("Nota que CEO es alérgico a los gatos.", "Teo es alérgico a los gatos"),
+            ("remember that my terminal is ghosty", "My terminal is Ghostty"),
+            (
+                "Quiero que recuerdes que el Wii, Free de la oficina va fatal.",
+                "El wifi de la oficina va fatal",
+            ),
             // It says the contrary.
             (
                 "Recuerda que me gusta el café solo es en azúcar.",
