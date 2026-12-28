@@ -23,7 +23,7 @@ fn lost() -> List {
     list
 }
 
-fn in_doubt(list: &List) -> Vec<Id> {
+pub fn in_doubt(list: &List) -> Vec<Id> {
     let ids = list.entries().iter().map(|entry| entry.id);
     ids.filter(|id| list.is_in_doubt(*id)).collect()
 }

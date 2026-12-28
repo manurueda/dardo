@@ -71,6 +71,8 @@ pub enum Tell {
     Hears(Sentence),
     Stands(u64),
     LeavesOut(u64),
+    /// What it heard last needs more behind it.
+    LooksForAWord,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]

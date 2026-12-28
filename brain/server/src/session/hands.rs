@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
-use dardo_gate::{Action, Ask, AskedFor, Confirm, Effects, Reply, Verdict, hides, is_password};
+use dardo_gate::{Action, Ask, AskedFor, Confirm, Effects, Looked, Reply, Verdict, hides, is_password};
 use dardo_instant::Last;
 use dardo_kernel::{Frame, SessionClock};
 use dardo_lines::{Area, Command, Element, Point, Verb, clean, sent};
@@ -483,6 +483,14 @@ impl Confirm for RunHands {
 
     fn has_finished(&self) -> bool {
         self.asked.has_finished()
+    }
+
+    fn looked_for_a_word(&self) -> Looked {
+        self.asked.looked_for_a_word()
+    }
+
+    fn stays_silent(&self) -> LocalBoxFuture<'_, bool> {
+        self.asked.stay_silent()
     }
 
     fn order(&self) -> u32 {

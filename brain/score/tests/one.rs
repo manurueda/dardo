@@ -21,8 +21,8 @@ const ORDERS: [&[&str]; 8] = [
     ],
     // They breathe within it, and never so long where it could be over.
     &["a-short-breath", "two-breaths", "half-a-sentence"],
-    // How it ends: with a number, a name, nothing, an exclamation mark, or as if more came. Nothing was done before it,
-    // so nobody is asked about it for that.
+    // How it ends: with a number, a name, nothing, an exclamation mark, or as if more came. That does no harm, so nobody
+    // is asked about it. What goes out then is in in_pieces.rs.
     &[
         "ends-with-a-number",
         "ends-with-a-name",
@@ -30,7 +30,6 @@ const ORDERS: [&[&str]; 8] = [
         "ends-with-an-exclamation-mark",
         "ends-with-three-dots",
         "ends-with-and",
-        "half-a-text",
     ],
     // A text goes out, into a terminal, a chat or a mail, and a page is paid for. They are asked before, and say yes,
     // or nobody answers.

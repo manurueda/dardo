@@ -52,7 +52,7 @@ fn what_nobody_had_begun_with_stands_behind_what_was_under_way() {
 /// Their last words can be "no, not that one", or they asked to wait.
 #[test]
 fn nothing_goes_on_that_they_may_not_want_any_more() {
-    let last_words: [fn(&mut List); 5] = [
+    let last_words: [fn(&mut List); 6] = [
         |list| says(list, "No, leave it there."),
         |list| {
             says(list, "No, leave it there.");
@@ -70,6 +70,10 @@ fn nothing_goes_on_that_they_may_not_want_any_more() {
         |list| {
             list.talks();
             list.misses_the_end();
+        },
+        |list| {
+            list.looks_for_a_word();
+            list.finishes();
         },
     ];
     for (nth, says_last) in last_words.into_iter().enumerate() {

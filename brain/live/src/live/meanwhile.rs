@@ -14,6 +14,7 @@ use std::mem::take;
 use std::pin::pin;
 use std::time::Duration;
 
+use dardo_gate::answers_first;
 use dardo_kernel::job::unless;
 use dardo_kernel::{Job, SpeechError};
 use dardo_list::{Given, Hand, Id, Told};
@@ -238,7 +239,7 @@ impl Alongside {
             None if is_nothing => Are::Nothing,
             are => are.unwrap_or(Are::Words),
         };
-        let then = heeds.they_pause(are, is_for_the_hand, &talk.user, &talk.sounds.ears);
+        let then = heeds.they_pause(are, is_for_the_hand, &talk.user, &mut talk.sounds.ears);
         self.follows(then)
     }
 
@@ -508,7 +509,7 @@ impl Alongside {
                             let may_say_for_whom = heeds.trial.is_some() && !is_elsewhere && user.asked.is_none();
                             heeds.takes(user, said, quiet_since, may_say_for_whom)
                         });
-                        let then = heeds.they_pause(are, false, user, &sounds.ears);
+                        let then = heeds.they_pause(are, false, user, &mut sounds.ears);
                         heeds.follows(then, is_out)
                     }
                     Event::Heard(Heard::Done) => {
@@ -594,7 +595,14 @@ impl Alongside {
             Left::TheyGoOn => self.reacts(Event::Heard(Heard::Talking)).await,
             Left::Asks => self.asks(false),
             Left::Ends(end) => self.ends(end).await,
-            Left::Listens { said, .. } => self.they_pause(said, is_for_the_hand),
+            Left::Listens { said, asked } => {
+                let goes_on = asked && said.as_ref().is_ok_and(|words| !answers_first(words));
+                let next = self.they_pause(said, is_for_the_hand);
+                if goes_on {
+                    self.heeds.keeper.goes_on_over_a_question();
+                }
+                next
+            }
             Left::Stops => Next::Stands,
             Left::CutOff | Left::TheirHands => Next::Works,
         }

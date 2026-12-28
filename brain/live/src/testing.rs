@@ -6,7 +6,7 @@ use std::collections::VecDeque;
 use std::rc::{Rc, Weak};
 use std::time::Duration;
 
-use dardo_gate::{Matter, Question, Reply};
+use dardo_gate::{Looked, Matter, Question, Reply};
 use dardo_kernel::config::{Remembered, SpokenShortcut, SpokenShortcuts, ToDo, Words};
 use dardo_kernel::job::{unless, wait_until};
 use dardo_kernel::online::Online;
@@ -16,6 +16,7 @@ use dardo_lines::{Area, Element, Point};
 use dardo_list::{Id, Work};
 use dardo_picture::Picture;
 use dardo_planner::{Ended, FrameHold, How, Posted};
+use dardo_protocol::NotDone;
 use dardo_protocol::brain::Unread;
 use dardo_text::tongue::Tongue;
 use futures_util::future::{LocalBoxFuture, ready};
@@ -254,7 +255,8 @@ pub struct FakeDesk {
     pub since: RefCell<Since>,
     pub answers: RefCell<Vec<Reply>>,
     acting: Rc<Cell<bool>>,
-    /// Once there is one: `press enter` waits for their yes when the list is in doubt about it, as in a session.
+    /// Once there is one: `press enter` waits as in a session, for their yes when the list is in doubt about it, and until
+    /// nothing more comes when they looked for a word.
     pub list: RefCell<Option<Rc<dyn Work>>>,
     works_for: Cell<Option<Id>>,
     /// What was sent waits, for this reason.
@@ -291,11 +293,23 @@ impl FakeDesk {
         self.acting.get()
     }
 
-    /// `None`: the line runs. One that is in doubt waits for half a minute for their yes.
+    /// `None`: the line runs. One that is in doubt waits for half a minute for their yes, and one in which they looked for
+    /// a word until nothing more comes.
     async fn is_let_go(&self, line: &str) -> Option<How> {
         let (list, id) = self.list.borrow().clone().zip(self.works_for.get())?;
-        if line != "press enter" || !list.has_finished(id) || !list.is_in_doubt(id) {
+        if line != "press enter" || !list.has_finished(id) {
             return None;
+        }
+        if !list.is_in_doubt(id) {
+            if list.looked_for_a_word(id) == Looked::Never {
+                return None;
+            }
+            if !list.stay_silent().await {
+                return Some(How::Denied(NotDone::OnlyAfterTheEnd.saying("sends")));
+            }
+            if list.looked_for_a_word(id) != Looked::Last {
+                return None;
+            }
         }
         self.lines.borrow_mut().push(format!("asks: {line}"));
         self.ask("Shall I?");
