@@ -4345,3 +4345,55 @@ async fn a_not_in_portuguese_or_italian_is_the_same_as_in_english() {
         }
     }
 }
+
+/// A "don't" of another language, and behind it a word that Spanish or English has, too: "não envie", "non mandarlo",
+/// "nicht posten". It is no order to do that.
+#[tokio::test]
+async fn a_no_of_another_language_is_no_order() {
+    let (send, delete, post) = (button("Send"), button("Delete"), button("Post"));
+    for (words, on) in [
+        ("escreve à Ana que estou atrasado, mas não mandes ainda", &send),
+        ("escreve à Ana que estou atrasado, mas não envies ainda", &send),
+        ("escreva para a Ana que estou atrasado, mas não mande", &send),
+        ("responda à Ana, mas não envie", &send),
+        ("prepara o post, mas não publique ainda", &post),
+        ("arruma o meu correio, mas não elimine nada", &delete),
+        ("arruma o meu correio, sem eliminar nada", &delete),
+        ("scrivi ad Ana che sono in ritardo, ma non inviare ancora", &send),
+        ("metti in ordine la posta, ma non eliminare niente", &delete),
+        ("prépare le message, mais ne poste rien", &post),
+        ("bereite die Nachricht vor, aber noch nicht posten", &post),
+        ("schrijf het bericht, maar nog niet posten", &post),
+        ("escriu a l'Ana que faig tard, però no ho enviïs encara", &send),
+    ] {
+        for asks in [Asks::Announces, Asks::AtOnce] {
+            for looks_twice in [true, false] {
+                let mut desk = quiet_desk();
+                (desk.settings.asks, desk.settings.looks_twice) = (asks, looks_twice);
+                let became = becomes(&desk, AskedFor::in_words(words), &[("click 5 5", Some(on))]).await;
+                assert_ne!(became, ["runs"], "{words}: {asks:?}, looks twice: {looks_twice}");
+            }
+        }
+    }
+}
+
+/// With "Pay" on, what they asked to pay goes by itself after a moment. "Não pague ainda" asks for nothing.
+#[tokio::test]
+async fn a_no_of_another_language_pays_nothing() {
+    let pay = button("Pay now");
+    for words in [
+        "reserva o hotel, mas não pagues ainda",
+        "põe o livro no carrinho, mas não compre ainda",
+        "põe o livro no carrinho, sem comprar",
+        "mets le livre dans le panier, mais ne paie pas encore",
+        "leg das Buch in den Warenkorb, aber bezahl noch nicht",
+    ] {
+        for asks in [Asks::Announces, Asks::AtOnce] {
+            let mut desk = quiet_desk();
+            (desk.settings.asks, desk.settings.looks_twice) = (asks, false);
+            desk.settings.may.pays = true;
+            let became = becomes(&desk, AskedFor::in_words(words), &[("click 5 5", Some(&pay))]).await;
+            assert_eq!(became, ["asked"], "{words}: {asks:?}");
+        }
+    }
+}

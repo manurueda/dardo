@@ -828,4 +828,43 @@ mod tests {
             assert_eq!(world.app.lines(), lines, "{words}");
         }
     }
+
+    /// What they say while it counts down holds for the rest of the request, too. The model writes the line again.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn a_no_in_the_countdown_is_no_order_to_send() {
+        let chat = named("AXTextArea", "Type a message to Ana");
+        for (words, no) in [
+            ("put in the chat of Ana that I am late", "Don't send it yet."),
+            ("pon en el chat de Ana que llego tarde", "No lo envíes todavía."),
+            ("escreve à Ana que estou atrasado", "Não envies ainda."),
+            ("escreve à Ana que estou atrasado", "Não mandes ainda."),
+            ("escreva para a Ana que estou atrasado", "Não envie!"),
+            ("escreva para a Ana que estou atrasado", "Espera, não mande."),
+            ("scrivi ad Ana che sono in ritardo", "Non mandarlo ancora."),
+            ("scrivi ad Ana che sono in ritardo", "Non inviarlo ancora."),
+            ("écris à Ana que je suis en retard", "Ne l'envoie pas encore."),
+            ("schreib Ana, dass ich zu spät komme", "Schick es noch nicht ab."),
+        ] {
+            let terms = json!({
+                "mode": "drive", "confirmations": false, "ultra_fast": false,
+                "capabilities": ["ax.focus", "ax.at", "countdown"],
+            });
+            let model = ScriptedModel::new(["type \"I am late\"\npress return\n", "press return\n", "DONE Tidy."]);
+            model.name.set("ollama:m");
+            let world = World::with(terms, model.clone(), judged_by_words());
+            world.services.kept.replace(Some(model));
+            world.app.there.replace(Some(chat.clone()));
+            world.app.focused.replace(Some(chat.clone()));
+            let says_no = async {
+                while world.app.heard("confirm.request").is_empty() {
+                    sleep(Duration::from_millis(20)).await;
+                }
+                assert!(world.place.client.hears(no, None), "{no}");
+            };
+            join(ask(&world, typed(words)), says_no).await;
+            let sent = world.app.lines().iter().filter(|line| *line == "press return").count();
+            let told = world.app.heard("confirm.request").len();
+            assert!(sent < told, "{words}: {no}: told {told} times, sent {sent} times");
+        }
+    }
 }
