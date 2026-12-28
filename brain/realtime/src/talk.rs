@@ -81,6 +81,7 @@ pub async fn talk(service: Box<dyn Service>, parts: Parts, orders: UnboundedRece
         sound: vec![],
         ended: None,
         earlier: None,
+        asked: None,
         speak: parts.speak,
         facts,
         heard: String::new(),
@@ -121,6 +122,8 @@ struct Talk {
     ended: Option<(usize, Instant)>,
     /// What they said before that, until then: its words may still come.
     earlier: Option<(Vec<i16>, Instant)>,
+    /// The line that waits, and how much of the sound was there when it asked.
+    asked: Option<(String, usize)>,
     /// The client plays the model's voice.
     speak: bool,
     facts: Facts,
@@ -173,6 +176,7 @@ impl Talk {
             match unless(self.orders.recv(), unless(next(&mut self.events), ours)).await {
                 Err(Some(Order::Hear(samples))) => {
                     self.pace.hears(&samples);
+                    self.sees_what_asks();
                     self.sound.extend_from_slice(&samples);
                     self.forgets(self.sound.len().saturating_sub(KEPT));
                     self.tell(Input::Sound(samples));
@@ -213,7 +217,10 @@ impl Talk {
                 self.earlier = over
                     .filter(|_| !self.is_understood)
                     .map(|(end, told)| (self.sound[..end].to_vec(), told + WORDS_FOLLOW));
-                self.forgets(self.begins().max(over.map_or(0, |(end, _)| end)));
+                // What they said before a line asked is not to it, however late that is told.
+                self.sees_what_asks();
+                let asked = self.asked.as_ref().map_or(0, |(_, since)| *since);
+                self.forgets(self.begins().max(over.map_or(0, |(end, _)| end)).max(asked));
                 self.waited = self.desk.question();
                 (self.is_understood, self.unheard_until) = (false, None);
                 if !self.goes_on() {
@@ -271,10 +278,26 @@ impl Talk {
         self.desk.tell(News::Answers { words, complete });
     }
 
-    /// So many samples at the start of the sound are of nothing any more.
+    /// Another line may ask since the last sound.
+    fn sees_what_asks(&mut self) {
+        let asks = self.desk.question().map(|question| question.name);
+        if asks.as_ref() != self.asked.as_ref().map(|(name, _)| name) {
+            self.asked = asks.map(|name| (name, self.sound.len()));
+        }
+    }
+
+    /// So many samples at the start of the sound are of nothing any more. One of them stays: a yes
+    /// counts where there is no sound at all.
     fn forgets(&mut self, samples: usize) {
+        let samples = samples.min(self.sound.len().saturating_sub(1));
+        if samples == 0 {
+            return;
+        }
         self.sound.drain(..samples);
-        self.ended = self.ended.map(|(end, told)| (end.saturating_sub(samples), told));
+        self.ended = self.ended.map(|(end, told)| (end.saturating_sub(samples).max(1), told));
+        if let Some((_, since)) = &mut self.asked {
+            *since = since.saturating_sub(samples);
+        }
     }
 
     /// Where in the sound that is what a service tells of now. A slow one tells of a short
@@ -717,6 +740,32 @@ mod tests {
                 scene.says([Event::Talking(true), Event::Talking(false)]).await;
                 sleep(Duration::from_secs(2)).await;
                 scene.live.hear([room(1_500, 100), then].concat().into());
+                scene
+                    .says([Event::Talking(true), Event::Talking(false), heard("Yes.", true)])
+                    .await;
+                assert_eq!(desk.answers.take().pop(), reply);
+            })
+            .await;
+        }
+    }
+
+    /// They said yes, a slow service told nothing of it, they clicked, and the next line asks.
+    #[tokio::test(start_paused = true)]
+    async fn a_yes_from_before_a_line_asked_is_none_to_it() {
+        for (before, since, reply) in [
+            (speech(300), room(300, 100), None),
+            (room(300, 100), speech(300), Some(Reply::Yes)),
+        ] {
+            Scene::play(facts(), false, async |scene| {
+                let desk = &scene.world.desk;
+                desk.ask("may I press enter?");
+                scene.acts("c1", "press enter").await;
+                scene.live.hear([before, room(1_000, 100)].concat().into());
+                sleep(Duration::from_millis(1)).await;
+                desk.ask("may I delete it?");
+                scene
+                    .live
+                    .hear([room(300, 100), since, room(1_500, 100)].concat().into());
                 scene
                     .says([Event::Talking(true), Event::Talking(false), heard("Yes.", true)])
                     .await;
