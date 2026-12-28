@@ -801,6 +801,7 @@ dependencies = [
 name = "dardo-mac"
 version = "0.5.7"
 dependencies = [
+ "block2",
  "dardo",
  "dardo-app",
  "dardo-eyes",
