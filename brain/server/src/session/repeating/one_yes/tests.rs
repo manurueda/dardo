@@ -261,6 +261,33 @@ async fn nobody_looks_at_a_picture_from_before() {
     assert_eq!(seen.seq + 1, last.seq);
 }
 
+/// Whoever looks sees the words that were typed, also where the app answers before it has drawn them.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn whoever_looks_sees_what_was_typed() {
+    let draws = async |draws_in: u64| {
+        let world = chat(WRITES).await;
+        world.app.draws_beside.set(true);
+        world.app.draws_in.set(Duration::from_millis(draws_in));
+        begins(&world, ASKS, true).await.unwrap();
+        pass(30).await;
+        world
+    };
+    for draws_in in [50, 300, 500, 700, 1500, 2500] {
+        let world = draws(draws_in).await;
+        let decider = &world.services.decider;
+        let who = "goes_to".to_owned();
+        let at = decider.asked.borrow().iter().position(|names| names.contains(&who));
+        let seen = decider.pictures.borrow()[at.unwrap()].clone().unwrap();
+        let drawn = world.app.drawn.borrow();
+        let typed = drawn.iter().find(|(line, _)| line.starts_with("type")).unwrap().1;
+        assert!(seen.seq >= u64::from(typed), "{draws_in} ms: {} {drawn:?}", seen.seq);
+        assert_eq!((sent(&world), questions(&world).len()), (1, 1), "{draws_in} ms");
+    }
+    // It has drawn nothing yet, and what is there to be seen can be the chat from before.
+    let world = draws(9000).await;
+    assert!(waits(&world, 1), "{:?}", world.app.lines());
+}
+
 /// While somebody looks at the chat another app comes to the front, or a question over it: that Return is not for them.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_comes_over_the_chat_gets_nothing() {
@@ -388,10 +415,11 @@ async fn after_ten_messages_they_are_asked_whether_more_go_out() {
     }
 }
 
-/// Ten of them have gone out by it.
-fn has_sent_ten(world: &World) {
+/// Its first turn is over, and it is as if so many had gone out since.
+async fn has_sent(world: &World, more: u32) {
+    pass(30).await;
     let repeats = &world.services.repeats;
-    repeats.change(|all| (0..10).for_each(|_| all.sent("r_1", "How is it going?".into(), now())));
+    repeats.change(|all| (0..more).for_each(|_| all.sent("r_1", "How is it going?".into(), now())));
 }
 
 /// A no, or nobody there to say anything.
@@ -400,9 +428,9 @@ async fn without_a_yes_to_more_it_only_looks() {
     for is_no in [true, false] {
         let world = chat(WRITES).await;
         begins(&world, ASKS, true).await.unwrap();
-        has_sent_ten(&world);
-        pass(630).await;
-        assert_eq!((sent(&world), questions(&world).len()), (0, 2));
+        has_sent(&world, 9).await;
+        pass(600).await;
+        assert_eq!((sent(&world), questions(&world).len()), (1, 2));
         match is_no {
             true => answer(&world, false).await,
             false => pass(1900).await,
@@ -415,15 +443,15 @@ async fn without_a_yes_to_more_it_only_looks() {
         (0..60).for_each(|_| world.app.show_screen());
         pass(700).await;
         assert_eq!(found(&world).pop().as_deref(), Some("Marta has answered"));
-        assert_eq!((sent(&world), questions(&world).len(), told(&world)), (0, 2, json!([])));
+        assert_eq!((sent(&world), questions(&world).len(), told(&world)), (1, 2, json!([])));
     }
     // There is nothing to look for in this one, and "stop" ends any.
     let each = "every 600 do \"Ask Marta how it is going\" to \"Marta\" by \"Chat\" saying \"How is it going?\"";
     for (line, stops) in [(each, false), (ASKS, true)] {
         let world = chat(WRITES).await;
         begins(&world, line, true).await.unwrap();
-        has_sent_ten(&world);
-        pass(630).await;
+        has_sent(&world, 9).await;
+        pass(600).await;
         match stops {
             true => {
                 world
@@ -433,11 +461,8 @@ async fn without_a_yes_to_more_it_only_looks() {
             false => answer(&world, false).await,
         }
         pass(1300).await;
-        assert_eq!(
-            (sent(&world), questions(&world).len(), told(&world)),
-            (0, 2, json!([])),
-            "{line}"
-        );
+        let said = (sent(&world), questions(&world).len(), told(&world));
+        assert_eq!(said, (1, 2, json!([])), "{line}");
     }
 }
 
@@ -446,27 +471,25 @@ async fn without_a_yes_to_more_it_only_looks() {
 async fn what_they_want_meanwhile_comes_before_that_question() {
     let world = chat(WRITES).await;
     begins(&world, ASKS, true).await.unwrap();
-    has_sent_ten(&world);
-    pass(630).await;
+    has_sent(&world, 9).await;
+    pass(600).await;
     world.place.make_room().await;
     pass(30).await;
-    assert_eq!((sent(&world), questions(&world).len()), (0, 2));
+    assert_eq!((sent(&world), questions(&world).len()), (1, 2));
     pass(600).await;
-    assert_eq!(
-        (sent(&world), questions(&world).len(), kinds(&world)),
-        (0, 3, vec![json!("does")])
-    );
+    assert_eq!((sent(&world), questions(&world).len()), (1, 3));
+    assert_eq!(kinds(&world), ["does"]);
     answer(&world, true).await;
     pass(30).await;
-    assert_eq!(sent(&world), 1);
+    assert_eq!(sent(&world), 2);
     // Where the card would cut it off, they are asked about each one.
     let world = chat(WRITES).await;
     begins(&world, ASKS, true).await.unwrap();
-    has_sent_ten(&world);
+    has_sent(&world, 9).await;
     world.app.fits.set(Some(false));
     for turn in 1..3 {
-        pass(630).await;
-        assert_eq!((sent(&world), questions(&world).len()), (turn - 1, turn + 1));
+        pass(600).await;
+        assert_eq!((sent(&world), questions(&world).len()), (turn, turn + 1));
         assert!(!questions(&world)[turn].contains("without asking"));
         answer(&world, true).await;
     }
@@ -479,11 +502,10 @@ async fn whoever_wants_no_more_messages_hears_what_was_seen() {
                 \"Marta\" by \"Chat\" saying \"How is it going?\"";
     let world = chat(WRITES).await;
     begins(&world, each, true).await.unwrap();
-    has_sent_ten(&world);
-    pass(70).await;
+    has_sent(&world, 10).await;
     sees(&world, SHOWN, SHOWN);
     (0..60).for_each(|_| world.app.show_screen());
-    pass(70).await;
+    pass(100).await;
     assert_eq!((sent(&world), questions(&world).len(), found(&world).len()), (0, 2, 0));
     answer(&world, false).await;
     pass(5).await;
@@ -744,6 +766,31 @@ async fn a_turn_that_finds_it_so_sends_nothing_and_ends_it() {
         assert_eq!((sent(&world), found(&world)), (0, hears), "{is_so}");
         assert_eq!(kinds(&world).len(), goes_on, "{is_so}");
         assert_eq!(questions(&world).len(), 1);
+    }
+}
+
+/// Nobody could say who gets it, or they are asked each time, and they let this one go. Whoever looks next has to know of
+/// it all the same, and it is the one of its turn.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn one_that_they_let_go_alone_is_noted_too() {
+    let twice =
+        "click 10 10\ntype \"How is it going?\"\npress enter\nclick 10 10\ntype \"How is it going?\"\npress enter";
+    for (writes, fits) in [(WRITES, true), (WRITES, false), (twice, true)] {
+        let world = chat(writes).await;
+        world.app.fits.set(Some(fits));
+        says(&world, ASKS, ASKS, fits.then_some(true)).await.unwrap();
+        sees(&world, NOT_SHOWN, NOT_SHOWN);
+        pass(30).await;
+        assert_eq!((sent(&world), questions(&world).len()), (0, 1 + usize::from(fits)));
+        answer(&world, true).await;
+        pass(30).await;
+        assert_eq!(
+            (sent(&world), questions(&world).len()),
+            (1, 1 + usize::from(fits)),
+            "{writes}"
+        );
+        let noted = world.services.repeats.read(|all| sent_since(&all.all()[0]));
+        assert!(noted.is_some_and(|noted| noted.contains("How is it going?")));
     }
 }
 

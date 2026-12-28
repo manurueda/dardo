@@ -319,6 +319,10 @@ pub struct App {
     pub says_yes: Cell<bool>,
     /// Whether its card shows all of a question. `None`: it does not know what that is.
     pub fits: Cell<Option<bool>>,
+    /// It goes on answering while it draws, as a Mac does.
+    pub draws_beside: Cell<bool>,
+    /// The number of the picture from which on each line is to be seen.
+    pub drawn: RefCell<Vec<(String, u32)>>,
     frames: Cell<u32>,
 }
 
@@ -352,8 +356,17 @@ impl App {
                 });
                 let results = serde_json::from_value(json!({"results": [result]})).unwrap();
                 self.place.client.ran(results);
-                sleep(self.draws_in.get()).await;
-                self.show_screen();
+                let app = self.clone();
+                let line = data["cmds"][0]["line"].as_str().unwrap().to_owned();
+                let draws = async move {
+                    sleep(app.draws_in.get()).await;
+                    app.show_screen();
+                    app.drawn.borrow_mut().push((line, app.frames.get()));
+                };
+                match self.draws_beside.get() {
+                    true => drop(tokio::task::spawn_local(draws)),
+                    false => draws.await,
+                }
             }
             if kind == "ax.query" && data["unread"] == true {
                 let unread = self.unread.get();
@@ -579,6 +592,8 @@ impl World {
             tells_in: Cell::default(),
             says_yes: Cell::default(),
             fits: Cell::new(Some(true)),
+            draws_beside: Cell::default(),
+            drawn: RefCell::default(),
             frames: Cell::default(),
         });
         let working = session.clone();

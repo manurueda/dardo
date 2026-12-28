@@ -411,8 +411,9 @@ impl Confirm for RunHands {
 
     fn ask(&self, mut ask: Ask) -> LocalBoxFuture<'_, Reply> {
         Box::pin(async move {
+            let one_yes = self.asked.one_yes();
             let mut for_good = None;
-            if let Some(one_yes) = self.asked.one_yes() {
+            if let Some(one_yes) = &one_yes {
                 match one_yes.answers(&ask).await {
                     // They said so when it began.
                     Answer::Is(reply) => {
@@ -421,7 +422,7 @@ impl Confirm for RunHands {
                     }
                     Answer::Once(question, message) => {
                         ask.summary = question;
-                        for_good = Some((one_yes, message));
+                        for_good = Some(message);
                     }
                     Answer::Asks => {}
                 }
@@ -464,8 +465,9 @@ impl Confirm for RunHands {
             if goes_twice && reply.is_a_yes() {
                 self.asked.lets_go(line);
             }
-            if let Some((one_yes, message)) = for_good.filter(|_| reply.is_a_yes()) {
-                one_yes.agrees(message);
+            let goes_out = reply.is_a_yes() && (is_a_message || for_good.is_some());
+            if let Some(one_yes) = one_yes.filter(|_| goes_out) {
+                one_yes.goes_out(for_good);
             }
             reply
         })

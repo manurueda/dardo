@@ -16,8 +16,9 @@ use crate::spoken::{plain, word};
 use crate::word_tables as tables;
 use crate::words::{button_does, has_an_amount};
 
-/// An app tells no more than the beginning of a long text: so many characters are one, and fewer all of it.
-const A_BEGINNING: usize = 150;
+/// An app tells no more than the beginning of a long text, on a Mac 120 characters, and of blanks in a row only one is
+/// counted. So many are a beginning, and fewer all of it.
+const A_BEGINNING: usize = 110;
 
 /// With a domain in it, or an address to write to: what somebody taps.
 static LINK: LazyLock<Regex> = LazyLock::new(|| build(r"(?i)\w+://|\bwww\.|[\w@-]+\.[a-z]{2,}(?:/|\b)"));
@@ -58,16 +59,19 @@ pub fn is_send(on: &Element) -> bool {
 /// what the line acts on. That it says nothing of the kind is no proof that it is right.
 pub fn speaks_against(on: Option<&Element>, listed: &[Element], to: &str, written: &str) -> bool {
     let words = bare(written);
-    let has_a_field = on.filter(|on| is_text_input(on) && !on.value.is_empty());
-    let is_elsewhere = has_a_field.is_some_and(|on| !is_mail(on) && !is_it(&on.value, &words));
-    let holds = listed
-        .iter()
-        .filter(|one| is_text_input(one) && bare(&one.value).contains(&words));
     let has_more = |field: &Element| !is_mail(field) && !is_it(&field.value, &words);
+    let has_a_field = on.filter(|on| is_text_input(on) && !on.value.is_empty());
+    let fields = || listed.iter().filter(|one| is_text_input(one));
+    // Where no field shows the words, they can stand behind the beginning of a long text.
+    let is_shown = fields().any(|field| is_it(&field.value, &words));
+    let may_hold = |field: &&Element| bare(&field.value).contains(&words) || !is_shown && is_cut(&field.value);
+    let holds = || fields().filter(may_hold);
     let is_for_another = |field: &Element| reader(field).is_some_and(|reader| !is_called(reader, to));
-    let mut fields = on.into_iter().chain(holds.clone());
     let several = |field: &Element| takes_recipients(field) && field.value.contains([',', ';']);
-    is_elsewhere || fields.any(is_for_another) || holds.clone().any(has_more) || listed.iter().any(several)
+    has_a_field.is_some_and(has_more)
+        || on.into_iter().chain(holds()).any(is_for_another)
+        || holds().any(has_more)
+        || listed.iter().any(several)
 }
 
 /// How it is spaced, its capitals and the marks around it change nothing of a message. "Vienes" and "¿Vienes?" are two.
@@ -82,7 +86,12 @@ fn bare(text: &str) -> String {
 /// `words`: the message, [bare](bare). `value`: what an app says is in a field.
 fn is_it(value: &str, words: &str) -> bool {
     let value = bare(value);
-    value == words || value.chars().count() >= A_BEGINNING && words.starts_with(&value)
+    value == words || is_cut(&value) && words.starts_with(&value)
+}
+
+/// There can be more of it than the app tells.
+fn is_cut(value: &str) -> bool {
+    value.chars().count() >= A_BEGINNING
 }
 
 /// Each word of `reader` is one of that name: "Ana" of "Ana Ruiz", and not the other way round.
@@ -217,6 +226,28 @@ mod tests {
         let cut = field("Message", &long[..190]);
         assert!(!speaks_against(Some(&cut), &[], "Ada", &long));
         assert!(speaks_against(Some(&field("Message", "all of it")), &[], "Ada", &long));
+    }
+
+    /// A Mac tells the first 120 letters of what stands in a field, see `NAME` in dardo-eyes.
+    #[test]
+    fn a_draft_before_a_long_text_speaks_against() {
+        let long = "Hello Ada, this is about the plan for next week, which I would like to go through with you before \
+                    Monday, if you have the time for it.";
+        let button = element("AXButton", "Send");
+        let against = |value: &str| {
+            let told: String = value.chars().take(120).collect();
+            speaks_against(Some(&button), &[field("Message", &told)], "Ada", long)
+        };
+        assert!(!against(long));
+        assert!(!against(&long.replace(", ", ",\n\n")), "blanks are counted once");
+        assert!(against(&format!("I am so tired of you. {long}")));
+        // It is longer than what the app tells, and nothing shows the words.
+        let draft = "I am so tired of you, and of all that you say about it. ".repeat(3);
+        assert!(against(&format!("{draft}{long}")));
+        // Another field with a long text says nothing where one shows them.
+        let notes = field("Notes", &draft[..120]);
+        let both = [notes, field("Message", &long[..120])];
+        assert!(!speaks_against(Some(&button), &both, "Ada", long));
     }
 
     #[test]
