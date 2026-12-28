@@ -385,10 +385,12 @@ impl Client {
     /// why. Whoever talks has Dardo there all day: what goes on ends, and it looks again by
     /// itself.
     pub(super) fn sees_nothing(&mut self, why: String) -> Result<(), String> {
-        // An app that they have closed does not come back.
+        // An app that they have closed does not come back, and nor does a screen that they
+        // no longer share.
         self.terms.scope.check(self.backends.probe.as_ref())?;
+        let is_over = self.backends.capture.is_over();
         let now = self.link.now();
-        let Some(talk) = &mut self.talk else {
+        let Some(talk) = self.talk.as_mut().filter(|_| !is_over) else {
             return Err(why);
         };
         let again = talk.patience.failed(now, LOOKS_AGAIN);

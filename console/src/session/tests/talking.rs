@@ -906,6 +906,44 @@ fn a_closed_app_ends_the_session_of_whoever_talks_too() {
     assert_eq!(they.world.client.pump(Duration::ZERO), Err("no frame".into()));
 }
 
+/// A screen that they shared until now.
+struct NoLongerShared;
+
+impl Capture for NoLongerShared {
+    fn displays(&self) -> Vec<[f64; 4]> {
+        FakeCapture::new().displays()
+    }
+    fn windows(&self) -> Vec<WindowInfo> {
+        vec![]
+    }
+    fn grab(&mut self, _: u32, _: &CapturePlan) -> Result<Option<Frame>, String> {
+        Err("the sharing has ended".into())
+    }
+    fn is_over(&self) -> bool {
+        true
+    }
+}
+
+/// On Wayland they read that this ends Dardo, and GNOME does it when they lock the computer.
+/// Whoever looked again and again would have the microphone and never see anything.
+#[test]
+fn whoever_ends_the_sharing_of_the_screen_ends_the_session_also_when_they_talk() {
+    for converses in [true, false] {
+        let mut they = talking(Mode::Drive, converses);
+        they.world.client.backends.capture = Box::new(NoLongerShared);
+        if !converses {
+            they.world.user_does(DOWN, 1.0);
+            they.world.user_does(UP, 1.1);
+            they.world.user_does(DOWN, 1.2);
+        }
+        they.listens();
+        they.room.sounds(1);
+        they.listens();
+        let end = they.world.client.pump(Duration::ZERO);
+        assert_eq!(end, Err("the sharing has ended".into()), "converses: {converses}");
+    }
+}
+
 #[test]
 fn on_a_call_what_was_half_heard_is_for_nobody_and_the_work_goes_on() {
     for (talks, ends) in [(true, true), (false, false)] {

@@ -28,8 +28,13 @@ pub trait Capture {
     /// Top-level windows, the topmost first.
     fn windows(&self) -> Vec<WindowInfo>;
     /// What `plan` allows, and nothing else. `None`: nothing of it is there
-    /// any more. An error ends the session.
+    /// any more. An error ends what goes on, and without a voice the session.
     fn grab(&mut self, display: u32, plan: &CapturePlan) -> Result<Option<Frame>, String>;
+    /// No picture will ever come again, as they no longer share their screen. The
+    /// next look ends every session.
+    fn is_over(&self) -> bool {
+        false
+    }
 }
 
 pub trait Accessibility {
