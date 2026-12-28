@@ -85,7 +85,6 @@ pub fn what_of_the_others(words: &str, names: &[&str]) -> Others {
     static FOR_GOOD: LazyLock<Regex> = LazyLock::new(|| word(&[tables::ONLY_THEM, tables::NOBODY_ELSE]));
     static A_NO: LazyLock<Regex> = LazyLock::new(|| whole(&format!(" *(?:{}) *", tables::A_NO)));
     static ONLY: LazyLock<Regex> = LazyLock::new(|| elsewhere(tables::ONLY_ELSEWHERE));
-    static NOT: LazyLock<Regex> = LazyLock::new(|| elsewhere(tables::NOT_ELSEWHERE));
     let (line, marked) = (in_one(&plain(words)), in_one(&normalize(words)));
     let them = any_of(names);
     let is_only_them = || them.as_deref().is_some_and(|them| says(&line, tables::ONLY, them));
@@ -101,7 +100,7 @@ pub fn what_of_the_others(words: &str, names: &[&str]) -> Others {
         false => sends_nothing(words),
     };
     let is_only_somebody = || !line.contains('?') && says(&line, &[tables::ONLY_SOMEBODY], r"\w");
-    let may_wait = || ONLY.is_match(&marked) || !is_named(words) && NOT.is_match(&marked) || is_only_somebody();
+    let may_wait = || ONLY.is_match(&marked) || !is_named(words) && says_not_elsewhere(&marked) || is_only_somebody();
     match waits {
         true => Others::Wait,
         // The "not" of "frag nicht mehr" holds nobody back.
@@ -176,6 +175,12 @@ fn form(form: &str, who: &str) -> Regex {
     pattern(&around.fold(form.to_owned(), |form, (name, stands_for)| {
         form.replace(name, stands_for)
     }))
+}
+
+/// There may be a "not" in it, in one of the languages of which only that is known. `marked`: [normalized](normalize).
+pub(crate) fn says_not_elsewhere(marked: &str) -> bool {
+    static NOT: LazyLock<Regex> = LazyLock::new(|| elsewhere(tables::NOT_ELSEWHERE));
+    NOT.is_match(marked)
 }
 
 /// `alone`: words of their own.

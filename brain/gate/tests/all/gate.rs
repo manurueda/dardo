@@ -1061,6 +1061,70 @@ async fn of_a_model_that_gets_no_second_look_they_are_asked_about_what_they_said
     }
 }
 
+/// Requests are read in English and in Spanish. Of the others only the "not" is known, which can be about anything, and
+/// where nothing counts down one yes settles it. Claude Code has read it.
+#[tokio::test]
+async fn of_a_model_that_gets_no_second_look_a_not_in_any_language_waits_for_a_yes() {
+    let (send, delete) = (button("Send"), button("Delete"));
+    for (words, on) in [
+        ("écris à Ana que je suis en retard, mais ne l'envoie pas encore", &send),
+        (
+            "schreib Ana, dass ich zu spät komme, aber schick es noch nicht ab",
+            &send,
+        ),
+        ("scrivi ad Ana che sono in ritardo, ma non inviarlo ancora", &send),
+        ("escreve à Ana que estou atrasado, mas não envies ainda", &send),
+        ("schrijf aan Ana dat ik te laat ben, maar verstuur het nog niet", &send),
+        ("napisz do Any, że się spóźnię, ale jeszcze tego nie wysyłaj", &send),
+        ("γράψε στην Άνα ότι θα αργήσω, αλλά μην το στείλεις ακόμα", &send),
+        ("اكتب إلى آنا أنني سأتأخر، لكن لا ترسلها بعد", &send),
+        ("viết cho Ana là tôi đến muộn, nhưng đừng gửi vội", &send),
+        ("给 Ana 写信说我要迟到了，但是先不要发送", &send),
+        ("アナに遅れると書いて、でもまだ送信しないで", &send),
+        ("아나에게 늦는다고 써 줘, 하지만 아직 보내지 마", &send),
+        ("range mes mails, mais ne supprime rien", &delete),
+        ("räum meine Mails auf, aber lösch nichts", &delete),
+        ("metti in ordine la posta, ma non eliminare niente", &delete),
+        ("arruma o meu correio, mas não apagues nada", &delete),
+        ("ruim mijn mail op, maar verwijder niets", &delete),
+        ("uporządkuj moją pocztę, ale niczego nie usuwaj", &delete),
+        ("τακτοποίησε τα μηνύματά μου, αλλά μη διαγράψεις τίποτα", &delete),
+        ("رتب بريدي، لكن لا تحذف شيئا", &delete),
+        ("dọn hộp thư của tôi, nhưng đừng xóa gì", &delete),
+        ("整理我的邮件，但是不要删除任何东西", &delete),
+        ("メールを整理して、でも何も削除しないで", &delete),
+        ("메일을 정리해 줘, 하지만 아무것도 삭제하지 마", &delete),
+    ] {
+        let mut desk = quiet_desk();
+        (desk.settings.asks, desk.settings.looks_twice) = (Asks::AtOnce, false);
+        let line = ("click 5 5", Some(on));
+        let became = becomes(&desk, AskedFor::in_words(words), &[line, line]).await;
+        assert_eq!(became, ["asked", "told"], "{words}");
+    }
+    // There is none in it, or they want no more questions.
+    for words in [
+        "schreib Ana, dass ich zu spät komme",
+        "écris à Ana que je suis en retard",
+        "schreib Ana, dass ich zu spät komme\nfrag nicht mehr",
+    ] {
+        let mut desk = quiet_desk();
+        (desk.settings.asks, desk.settings.looks_twice) = (Asks::AtOnce, false);
+        let became = becomes(&desk, AskedFor::in_words(words), &[("click 5 5", Some(&send))]).await;
+        assert_eq!(became, ["told"], "{words}");
+    }
+    // They have the time to say so themselves.
+    for (asks, looks_twice) in [(Asks::Announces, false), (Asks::AtOnce, true)] {
+        let mut desk = quiet_desk();
+        (desk.settings.asks, desk.settings.looks_twice) = (asks, looks_twice);
+        let words = AskedFor::in_words("schreib Ana, aber schick es noch nicht ab");
+        assert_eq!(
+            becomes(&desk, words, &[("click 5 5", Some(&send))]).await,
+            ["told"],
+            "{asks:?}"
+        );
+    }
+}
+
 /// Another service can have a Claude, too, and nobody has tried that one here.
 #[test]
 fn only_claude_code_gets_a_second_look() {

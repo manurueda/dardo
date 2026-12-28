@@ -23,7 +23,9 @@ use crate::early::waits_for_their_word;
 use crate::effect::{Effect, Effects};
 use crate::fields::{is_mail, is_search};
 use crate::misread::speaks_of_what_is_kept;
+use crate::reading::normalize;
 use crate::rows;
+use crate::several::says_not_elsewhere;
 use crate::spoken::{any_name_of, begins, pattern, plain, whole, word};
 use crate::word_tables as tables;
 use crate::words::{is_for_a_message, names_cookies, pays_elsewhere};
@@ -132,6 +134,8 @@ struct Wants {
     lifted: Effects,
     /// Whatever waited when they said "no" or "wait" and named nothing.
     stopped: Effects,
+    /// See [`says_not_elsewhere`]. What that is about nobody knows, until they said yes to something.
+    may_refuse: bool,
     /// The money itself has to go out: "send Marta 20 euros".
     gives: bool,
     /// What they want to be another way in Dardo itself, in their words.
@@ -167,6 +171,7 @@ impl AskedFor {
             wants.extend(Wants::all());
             wants.lifted = take(&mut wants.refused);
             wants.stopped.clear();
+            wants.may_refuse = false;
             wants.text = Text::GoesOut;
         }
         wants.questions = questions(words);
@@ -607,6 +612,11 @@ impl AskedFor {
         is_theirs_to_say || self.objects(does).is_some()
     }
 
+    /// They may have said not to do something, in a language of which only the "not" is known: "schick es noch nicht".
+    pub(crate) fn may_refuse(&self) -> bool {
+        self.wants.may_refuse
+    }
+
     /// All that they said not to do, or not yet.
     pub(crate) fn refused(&self) -> Effects {
         self.wants.all_refused()
@@ -772,6 +782,7 @@ impl Wants {
 
     /// They want it after all.
     fn let_go(&mut self, wanted: &Effects) {
+        self.may_refuse &= wanted.is_empty();
         for refused in [&mut self.refused, &mut self.stopped] {
             refused.retain(|effect| !wanted.contains(effect));
         }
@@ -788,6 +799,7 @@ impl Wants {
     /// See [`AskedFor::settles`].
     fn settles(&mut self, does: &Effects) {
         self.stopped.clear();
+        self.may_refuse = false;
         self.refused
             .retain(|effect| *effect == Effect::Pays || !does.contains(effect));
     }
@@ -892,6 +904,8 @@ impl Wants {
         self.effects.retain(|effect| !unwanted.effects.contains(effect));
         self.by_return &= !unwanted.by_return;
         self.refused.extend(unwanted.effects);
+        // The "not" of "frag nicht mehr" holds nothing back.
+        self.may_refuse |= !asks_nothing(said) && says_not_elsewhere(&normalize(said));
     }
 }
 
