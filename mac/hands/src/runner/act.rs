@@ -4,7 +4,7 @@ use std::time::Instant;
 
 use dardo_lines::Button;
 use dardo_lines::keys::{is_media, is_modifier, is_screenshot};
-use dardo_protocol::Mode;
+use dardo_protocol::{Mode, NotDone};
 use dardo_system::{Facts, Handle, Process};
 
 use super::files::is_in_one;
@@ -12,12 +12,15 @@ use super::ours::is_us;
 use super::send::only_keys;
 use super::{Runner, no_app};
 use crate::aim::Look;
+use crate::boxes::is_of_chrome;
 use crate::brake::Ticket;
 use crate::echo::terminal;
-use crate::field::{self, Selection};
+use crate::field::{self, Given, Selection};
 use crate::order::{Action, Done, Refusal, Scope};
 use crate::plan::{Route, To};
 use crate::{aim, chords, find};
+
+pub(super) const NOT_SHOWN: &str = "the field does not show this text";
 
 /// No app would do anything with those keys: they are for the sound, the brightness or the music, or take a picture of
 /// the screen.
@@ -140,24 +143,43 @@ impl Runner {
         // With a key held, it is no text for a field.
         let field = self.held.is_empty().then(|| self.field_of(&root)).flatten();
         let secret = self.is_secret(field.as_ref().map(|(_, facts)| facts), process);
-        let done = match field {
-            Some((field, facts)) if self.insert(process, &field, &facts, text, ticket) => Done::since(at),
-            field => {
-                if let Some((field, _)) = field {
-                    self.is_in_reach(&field, &root, ticket)?;
-                }
-                self.send_behind(&Action::Type(text.into()), process, ticket)?
+        if let Some((field, facts)) = field {
+            let given = self.give(process, &field, &facts, text, Mode::Background, ticket);
+            if given.map_err(|refused| refused.since(at))? {
+                return Ok(Done {
+                    secret,
+                    ..Done::since(at)
+                });
             }
-        };
+            self.is_in_reach(&field, &root, ticket)?;
+        }
+        let done = self.send_behind(&Action::Type(text.into()), process, ticket)?;
         Ok(Done { secret, ..done })
     }
 
-    /// Into a field of this app, without a key. The screen of a terminal says yes to a text that is set in it, and does
-    /// nothing. One that tells late would even show itself without the text for the next half second, for being asked
-    /// right before it.
-    pub(super) fn insert(&self, app: Process, field: &Handle, facts: &Facts, text: &str, ticket: &Ticket) -> bool {
+    /// Into a field of this app, without a key. `false`: keys may try. The screen of a terminal says yes to a text that is
+    /// set in it, and does nothing. One that tells late would even show itself without the text for the next half second,
+    /// for being asked right before it.
+    pub(super) fn give(
+        &self,
+        app: Process,
+        field: &Handle,
+        facts: &Facts,
+        text: &str,
+        mode: Mode,
+        ticket: &Ticket,
+    ) -> Result<bool, Refusal> {
         let is_screen = facts.role == "AXTextArea" && terminal(&*self.desk, To::Process(app.pid)).is_some();
-        !is_screen && field::insert(field, facts, text, ticket)
+        if is_screen {
+            return Ok(false);
+        }
+        match field::give(field, facts, text, ticket) {
+            // Letters would come on top of it.
+            Given::Unseen if mode == Mode::Background && is_of_chrome(field) => {
+                Err(Refusal::saying(NotDone::NoEcho, NOT_SHOWN).unless_stopped(ticket))
+            }
+            given => Ok(given == Given::IsThere),
+        }
     }
 
     /// Whether what is typed there may be a password, or is for nobody else to see.

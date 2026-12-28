@@ -9,6 +9,7 @@ use dardo_protocol::NotDone;
 use dardo_system::{Handle, Process};
 
 use super::Runner;
+use super::act::NOT_SHOWN;
 use crate::boxes::{breaks_in, is_of_chrome, takes_letters};
 use crate::brake::Ticket;
 use crate::chords;
@@ -16,8 +17,12 @@ use crate::echo::app_of;
 use crate::field::{comes, is_in_page, selected, stays_before, wait_for};
 use crate::order::{Action, Done, Refusal};
 use crate::plan::{Break, Event, Input, Route, To, typed};
+use crate::view::DEEP;
 
-const NO_FIELD: &str = "no field has the keys there, so nothing was typed; click into the field first";
+const NO_FIELD: &str = "no field of that page has the keys, so nothing was typed; click into one first";
+const OTHER_FIELD: &str = "something else in that page has the keys, so nothing was typed; click into this field first";
+const MAY_SEND: &str = "a new line may send or run there what was typed, so nothing was; type each line by itself and press what begins the \
+     next one there";
 
 impl Runner {
     /// Behind the windows, into a page of Chrome or of an app that is made with it. `None`: that app has no such page.
@@ -27,6 +32,7 @@ impl Runner {
         app: Process,
         ticket: &Ticket,
     ) -> Result<Option<Done>, Refusal> {
+        let text = &*text.replace("\r\n", "\n");
         let clicked = self.clicked_in(app.pid);
         let mut known = self.with_keys(app.pid).into_iter().chain(clicked.clone());
         if !known.any(|element| is_of_chrome(&element) && is_in_page(&element)) {
@@ -46,7 +52,11 @@ impl Runner {
             let refused = Refusal::saying(NotDone::NotInBackground, NO_FIELD);
             return Err(refused.unless_stopped(ticket));
         };
-        let breaks = breaks_in(&field, &facts);
+        let breaks = match breaks_in(&field, &facts) {
+            Some(breaks) => breaks,
+            None if has_line_break(text) => return Err(Refusal::saying(NotDone::NotInBackground, MAY_SEND)),
+            None => Break::Return,
+        };
         let letters = |text: &str| typed(text, breaks, true, &self.held);
         let all = letters(text);
         chords::check(&all, &self.held, true)?;
@@ -62,19 +72,43 @@ impl Runner {
         let done = match caret {
             Some((start, _)) if first < text.len() => {
                 let (first, rest) = (letters(&text[..first]), letters(&text[first..]));
-                let done = self.send(&first, route, None, ticket)?;
+                self.send(&first, route, None, ticket)?;
                 let rest = match stays_before(&field, &had, start, ticket) {
                     false => rest,
                     // So the whole text goes there, and then the letter behind it.
                     true => [all, self.plan(&Action::Press(vec!["forwarddelete"]))].concat(),
                 };
-                self.send(&rest, route, None, ticket)?;
-                done
+                self.send(&rest, route, None, ticket)?
             }
             _ => self.send(&all, route, None, ticket)?,
         };
-        wait_for(&field, &had, &over, text, ticket);
-        Ok(Some(done))
+        match wait_for(&field, [&had, &over, text], done.at, ticket) {
+            Some(at) => Ok(Some(Done { at, ..done })),
+            // An editor of code draws its text elsewhere, and a page can take the keys to another field.
+            None if breaks == Break::Return || !self.is_with(&field, app.pid) => Ok(Some(done)),
+            None => {
+                let refused = Refusal::saying(NotDone::NoEcho, NOT_SHOWN);
+                Err(refused.unless_stopped(ticket).since(done.at))
+            }
+        }
+    }
+
+    /// Of a field that a line names: a page of Chrome can keep the keys where they were.
+    pub(super) fn gets_letters(&self, field: &Handle, app: Process, ticket: &Ticket) -> Result<(), Refusal> {
+        if !is_of_chrome(field) || comes(ticket, || self.is_with(field, app.pid)) {
+            return Ok(());
+        }
+        Err(Refusal::saying(NotDone::NotInBackground, OTHER_FIELD).unless_stopped(ticket))
+    }
+
+    /// Whether the keys are with it, with what it is in, or with a part of it.
+    fn is_with(&self, field: &Handle, app: i32) -> bool {
+        let is_in = |inner: &Handle, outer: &Handle| {
+            let mut around = inner.clone().outwards().take(DEEP);
+            around.any(|(around, _)| around.is(&**outer))
+        };
+        self.with_keys(app)
+            .is_some_and(|keys| is_in(&keys, field) || is_in(field, &keys))
     }
 
     /// The same events, or those of a text with its lines apart when a box of a page has the keys.
@@ -100,7 +134,7 @@ impl Runner {
             there.is_some()
         });
         match there {
-            Some((facts, field)) if is_in_page(&field) && breaks_in(&field, &facts) == Break::WithShift => {
+            Some((facts, field)) if is_in_page(&field) && breaks_in(&field, &facts) == Some(Break::WithShift) => {
                 typed(&text, Break::WithShift, false, &self.held).into()
             }
             _ => events.into(),

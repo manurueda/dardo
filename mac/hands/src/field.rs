@@ -17,15 +17,26 @@ use crate::view::{DEEP, PAGE};
 /// Keys sent in between would type a text twice.
 const LOOKS: usize = 20;
 const LOOK: Duration = Duration::from_millis(10);
+/// A page that is seen has told of a letter by then.
+const SILENT: usize = 6;
 
 /// The longest that anybody waits for a page to take a text.
 const PATIENCE: Duration = Duration::from_secs(10);
 
-/// Whether the text is in the field. When nobody can tell, keys may try. What is
-/// in a field for a password is not read.
-pub fn insert(field: &Handle, facts: &Facts, text: &str, ticket: &Ticket) -> bool {
+/// What became of a text that was given to a field.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Given {
+    IsThere,
+    /// A page has it, and shows nothing of it yet, or something else. Keys could write it twice.
+    Unseen,
+    /// Keys may try.
+    Not,
+}
+
+/// A text for a field, without a key. What is in one for a password is not read.
+pub fn give(field: &Handle, facts: &Facts, text: &str, ticket: &Ticket) -> Given {
     if text.is_empty() {
-        return false;
+        return Given::Not;
     }
     let is_secret = facts.is_secret();
     let read = |name| if is_secret { None } else { field.text(name) };
@@ -33,24 +44,26 @@ pub fn insert(field: &Handle, facts: &Facts, text: &str, ticket: &Ticket) -> boo
     // An app that is busy with the text says nothing for a while.
     let was_told = before.is_some();
     if !is_secret && wants_keys(field, facts, before.as_deref()) {
-        return false;
+        return Given::Not;
     }
+    let in_page = is_in_page(field);
+    let unseen = if in_page { Given::Unseen } else { Given::Not };
     let selected = read("AXSelectedText").unwrap_or_default();
     let set = |name, value: &str| ticket.holds() && field.set(name, Attribute::Text(value.into()));
     // Over the selection, at the caret, like typing.
     if field.can_set("AXSelectedText") {
         if !is_secret && normal(&selected) == normal(text) {
-            return true;
+            return Given::IsThere;
         }
         if set("AXSelectedText", text) {
             let had = before.as_deref().unwrap_or_default();
             let is_right = |after: &str| has_taken(had, &selected, text, after);
             if is_secret || shows(field, ticket, is_right).unwrap_or(was_told) {
-                return true;
+                return Given::IsThere;
             }
             // It holds something else by now, which the whole would undo.
             if read("AXValue") != before {
-                return false;
+                return unseen;
             }
         }
     }
@@ -65,11 +78,18 @@ pub fn insert(field: &Handle, facts: &Facts, text: &str, ticket: &Ticket) -> boo
     // A terminal says yes and does nothing, and what runs in it changes what it
     // shows at any time: only the text itself counts there, and no silence. In a
     // plain field of a page only the page writes, in its own way: "1,234" for 1234.
-    let in_page = is_in_page(field);
     let plain = by_signs(text);
     let is_right = |after: &str| plain(after) == plain(&whole) || in_page && after != before;
     let is_there = || shows(field, ticket, is_right).unwrap_or(in_page && was_told);
-    field.can_set("AXValue") && set("AXValue", &whole) && (is_secret || is_there())
+    if !field.can_set("AXValue") || !set("AXValue", &whole) {
+        return Given::Not;
+    }
+    // A page may be busy with something else.
+    let looks = if in_page { 5 } else { 1 };
+    match is_secret || (0..looks).any(|_| is_there()) {
+        true => Given::IsThere,
+        false => unseen,
+    }
 }
 
 /// Whether it is a rich text box of a web page, or may be one. Such a box shows
@@ -137,7 +157,7 @@ pub fn normal(text: &str) -> String {
 /// `is_right`: of what the field holds. `None`: it does not say.
 pub fn shows(field: &Handle, ticket: &Ticket, is_right: impl Fn(&str) -> bool) -> Option<bool> {
     let mut is_told = true;
-    let is_there = comes(ticket, || match field.value() {
+    let is_there = tells(field, ticket, || match field.value() {
         Some(value) => is_right(&value),
         None => {
             is_told = false;
@@ -158,6 +178,18 @@ pub fn comes(ticket: &Ticket, mut is_so: impl FnMut() -> bool) -> bool {
         }
     }
     false
+}
+
+/// The same of what a field tells. A page that nobody sees tells nothing new until something is asked of it.
+fn tells(field: &Handle, ticket: &Ticket, mut is_so: impl FnMut() -> bool) -> bool {
+    let mut looks = 0;
+    comes(ticket, || {
+        looks += 1;
+        if looks == SILENT {
+            field.perform("AXScrollToVisible");
+        }
+        is_so()
+    })
 }
 
 /// Everything in a field, selected, and seen to be. An app in the background
@@ -220,7 +252,7 @@ impl Selection {
         };
         let name = ways.into_iter().find(|name| self.field.can_set(name));
         let is_written = name.is_some_and(|name| ticket.holds() && self.field.set(name, Attribute::Text(text.into())));
-        // A page writes it in its own way, as in `insert`.
+        // A page writes it in its own way, as in `give`.
         let is_right = |now: &str| normal(now) == normal(text) || in_page && now != value;
         // An app that is busy with the text says nothing for a while, and so does
         // a page. A terminal is busy with something else.
@@ -256,29 +288,41 @@ pub fn selected(field: &Handle) -> Option<(usize, usize)> {
     field.get("AXSelectedTextRange")?.range()
 }
 
-/// Whether the letter that was just typed is there, and the caret still before it, at `start`. Behind the windows a page
-/// does not know that it has the keys, and an editor can leave the caret so. `had`: what the field held.
+/// Whether the field holds something else since a letter was typed, and the caret is still before that, at `start`. Behind
+/// the windows a page does not know that it has the keys, and an editor can leave the caret so. `had`: what it held.
 pub fn stays_before(field: &Handle, had: &str, start: usize, ticket: &Ticket) -> bool {
-    changes(field, Some(had), ticket) && !comes(ticket, || selected(field) != Some((start, 0)))
+    changes(field, Some(had), ticket).is_some() && !comes(ticket, || selected(field) != Some((start, 0)))
 }
 
-/// Until the text that was just typed is there, as far as the field says so. A page takes one letter after another, and a
-/// picture of it that comes too early shows half of the text. `over`: what was selected.
-pub fn wait_for(field: &Handle, had: &str, over: &str, text: &str, ticket: &Ticket) {
+/// Until the text that was typed since `at` is there, as far as the field says so. A page takes one letter after another,
+/// and a picture of it that comes too early shows half of the text. `over`: what was selected. The last moment before the
+/// last of it came. `None`: the field holds what it had.
+pub fn wait_for(field: &Handle, [had, over, text]: [&str; 3], mut at: Instant, ticket: &Ticket) -> Option<Instant> {
     let since = Instant::now();
-    let mut last = field.value();
     let is_there = |holds: &Option<String>| holds.as_deref().is_some_and(|holds| has_taken(had, over, text, holds));
+    let mut last = field.value();
     // It goes on for as long as something new comes.
-    while !is_there(&last) && since.elapsed() < PATIENCE && changes(field, last.as_deref(), ticket) {
-        last = field.value();
+    while !is_there(&last) && since.elapsed() < PATIENCE {
+        let Some(before) = changes(field, last.as_deref(), ticket) else {
+            break;
+        };
+        (at, last) = (before, field.value());
     }
+    (is_there(&last) || last.as_deref() != Some(had)).then_some(at)
 }
 
-/// Whether it holds something else within a moment.
-fn changes(field: &Handle, had: Option<&str>, ticket: &Ticket) -> bool {
-    let is_told = || comes(ticket, || field.value().as_deref() != had);
-    // A page that nobody sees tells nothing new until something is asked of it.
-    is_told() || ticket.holds() && field.perform("AXScrollToVisible") && is_told()
+/// The last moment before it holds something else, if that comes soon.
+fn changes(field: &Handle, had: Option<&str>, ticket: &Ticket) -> Option<Instant> {
+    let mut at = Instant::now();
+    let is_new = tells(field, ticket, || {
+        let before = Instant::now();
+        let is_new = field.value().as_deref() != had;
+        if !is_new {
+            at = before;
+        }
+        is_new
+    });
+    is_new.then_some(at)
 }
 
 fn print(text: &str) -> u64 {
@@ -304,7 +348,7 @@ mod tests {
 
     fn typed_until(field: &Arc<FakeElement>, text: &str, ticket: &Ticket) -> bool {
         let field: Handle = field.clone();
-        insert(&field, &field.facts().unwrap(), text, ticket)
+        give(&field, &field.facts().unwrap(), text, ticket) == Given::IsThere
     }
 
     fn typed(field: &Arc<FakeElement>, text: &str) -> bool {
