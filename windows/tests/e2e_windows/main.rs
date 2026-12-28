@@ -9,6 +9,8 @@ mod claude_code;
 mod desktop;
 mod drive;
 #[cfg(windows)]
+mod ended;
+#[cfg(windows)]
 mod listed;
 #[cfg(windows)]
 mod opened;

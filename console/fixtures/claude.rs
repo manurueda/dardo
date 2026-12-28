@@ -1,17 +1,27 @@
 //! A stand-in for the user's Claude Code, for tests: somebody is signed in, and it
 //! gives the replies of a script, one for each turn. No model and no account has a
-//! part in it. Its files lie beside it: the script, what it was started with, and what
-//! it was told.
+//! part in it. Its files lie beside it: the script, what it was started with, what it was
+//! told, and whose login it renewed. It renews one when the script says so next, before it
+//! does anything else.
 //! Each of the two programs builds it for its own tests, which `testing::Home` runs.
 
 use std::env;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufRead, Write};
 use std::path::Path;
+use std::process;
+use std::thread::sleep;
+use std::time::{Duration, Instant};
 
 fn main() -> io::Result<()> {
     let me = env::current_exe()?;
     let args: Vec<String> = env::args().skip(1).collect();
+    // While one of them runs nobody else has this file for himself.
+    let runs = File::create(me.with_extension("runs"))?;
+    runs.lock_shared()?;
+    if fs::read_to_string(me.with_extension("script"))? == "renews" {
+        renew(&me)?;
+    }
     if args.iter().any(|arg| arg == "auth") {
         println!(r#"{{"loggedIn":true}}"#);
         return Ok(());
@@ -37,6 +47,27 @@ fn main() -> io::Result<()> {
         }
     }
     Ok(())
+}
+
+/// Claude Code does so by itself. The old login is worth nothing from the beginning on, and nobody else has the new
+/// one before the end.
+fn renew(me: &Path) -> io::Result<()> {
+    let note = |name: &str| {
+        let mut file = OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(me.with_extension(name))?;
+        writeln!(file, "{}", process::id())
+    };
+    note("renewing")?;
+    let too_late = Instant::now() + Duration::from_mins(1);
+    while !me.with_extension("answered").exists() {
+        if Instant::now() > too_late {
+            return Err(io::ErrorKind::TimedOut.into());
+        }
+        sleep(Duration::from_millis(10));
+    }
+    note("renewed")
 }
 
 /// Each step has a process of its own, so what is left is written back.
