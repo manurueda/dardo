@@ -98,6 +98,22 @@ async fn a_file_of_dardo_is_like_a_window_of_it() {
             "Open “~/.config/dardo/config.toml”?",
         ),
         (None, &[r#"open "/home/ada/.DARDO/""#], "Open “/home/ada/.DARDO/”?"),
+        // They read the way that stands there.
+        (
+            None,
+            &[r#"open "~/.config/./dardo/config.toml""#],
+            "Open “~/.config/./dardo/config.toml”?",
+        ),
+        (
+            None,
+            &[r#"open "file:///home/ada/.config/a/..//%44ardo""#],
+            "Open “/home/ada/.config/a/..//Dardo”?",
+        ),
+        (
+            Some(&terminal),
+            &[r#"type "nano ~/.config/trains/../dardo/config.toml\n""#],
+            "Run “nano ~/.config/trains/../dardo/config.toml”?",
+        ),
         (
             None,
             &[r#"open "~/Library/Application Support/Dardo""#],
