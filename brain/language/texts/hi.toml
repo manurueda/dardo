@@ -1763,7 +1763,7 @@ dated = "{number}, {date}"
 
 [news."0.5.8"]
 # en: The menu shows which Claude account pays
-new.whose_account.does = "पैनल दिखाता है कि Dardo कौन-सा Claude अकाउंट इस्तेमाल करता है"
+new.whose_account.does = "मेन्यू दिखाता है कि Dardo कौन-सा Claude अकाउंट इस्तेमाल करता है"
 # en: Dardo no longer signs you out of Claude Code
 better.signs_nobody_out = "Dardo अब आपको Claude Code से साइन आउट नहीं करता"
 # en: A noise is no longer taken for your “yes”
