@@ -105,15 +105,13 @@ What counts, above all:
   words that were on the card, to the person and in the app that were on it. Right
   before, a model looks at a picture of the chat and says whether it is that person, and
   rules check the rest. When it is not, or not surely, you are asked. Two chats of the
-  same name can still be taken for each other. Where something of yours stands in the
-  field already, nothing goes out, and you hear so. In Background mode nobody can tell a
-  picture from before the typing, so what an app shows late is not seen there. Where you
-  let the words change each time, the model writes them from what it reads, so a page
-  can have its say in them. Rules ask you when a link, an account, a phone, a code or a
-  sum of money is in them that you had not spoken of, or when they ask for money. These
-  are rules of words, for Spanish and English: money asked for in other words, or in
-  another language, passes, and so does a lie or an order without any of that. "Stop"
-  ends it, and your yes with it.
+  same name can still be taken for each other. Where you have begun to write there
+  yourself, nothing goes out, and you hear so. Where you let the words change each time,
+  the model writes them from what it reads, so a page can have its say in them. Rules
+  ask you when a link, an account, a phone, a code or a sum of money is in them that you
+  had not spoken of, or when they ask for money. They are rules of words, for Spanish
+  and English: what asks for money in other words or in another language passes, and so
+  does a lie, or an order without any of that. "Stop" ends it, and your yes with it.
 - **The names of your tabs.** When you begin to talk, Dardo reads the names of
   the tabs and windows that are open, so that it hears "go to Invoices" right and
   can go there. They stay in the memory of your Mac until the next time. Only when
