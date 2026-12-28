@@ -409,6 +409,34 @@ fn where_nobody_holds_a_conversation_they_say_what_they_would_type() {
     assert_eq!(clicked(), [FAKE_TERMINAL]);
 }
 
+/// They read that nobody heard it, and the task goes on waiting for them.
+#[test]
+fn with_the_keys_down_a_yes_takes_a_voice_too() {
+    let settings = "live_provider = 'off'\nstt = 'fake:yes, pay'";
+    let answers = |is_said: bool| {
+        let mut nth = 0;
+        let told = talks(settings, &[PAY, "done"], move |room, line| match line {
+            "I can hear you now." => Some("look for the mail from Ana"),
+            "I am listening. Type mute when you have said it." => {
+                match is_said {
+                    true => room.says(""),
+                    false => room.rustles(""),
+                }
+                Some("mute")
+            }
+            "No speech heard" => Some("no"),
+            "done" => Some("exit"),
+            _ if line.starts_with("Make the payment? ") => {
+                nth += 1;
+                (nth == 1).then_some("unmute")
+            }
+            _ => None,
+        });
+        (clicked().len(), told.contains(&"No speech heard".into()))
+    };
+    assert_eq!([answers(false), answers(true)], [(0, true), (1, false)]);
+}
+
 #[test]
 fn whoever_can_talk_can_type_all_the_same() {
     let told = talks("", &[SEARCH, "done"], |_, line| match line {
