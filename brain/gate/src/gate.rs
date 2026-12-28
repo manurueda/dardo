@@ -24,6 +24,7 @@ use crate::keyboard::Keyboard;
 use crate::keys::{Held, MODIFIER_KEYS, reported_name};
 use crate::misread::Meant;
 use crate::payment::paid_by;
+use crate::removes::removes;
 use crate::reply::Reply;
 use crate::rules::Rules;
 use crate::said_no::{NOBODY_ANSWERED, NOT_CONFIRMED, STOPPED};
@@ -39,6 +40,8 @@ use crate::{fast_path, floor, own, person, question, risk, stays};
 const LEAVE_IT: &str = "they asked you to write it, not to send it: leave it in its field, and ask nothing";
 const TYPE_IT: &str = "they asked you to write it, not to send it: type it without the line break at the end";
 const NOBODY_CAN_SAY: &str = "nobody can say what it presses";
+const MAY_SEND: &str = "nobody can say where it goes, and something is written";
+const DELETES: &str = "runs a command that deletes";
 /// So often a payment that they only hear of may cost something else than they heard, and still go by itself. A price that
 /// goes on like that would be let go by whoever looks away.
 const MAY_MOVE: u32 = 1;
@@ -671,11 +674,9 @@ impl Gate {
             let why = if cmd.typed().is_some() { TYPE_IT } else { LEAVE_IT };
             return (verdict.unasked(why), false);
         }
-        let (is_blind, refused) = (self.is_blind(cmd, &verdict, &asked), asked.refused());
-        let verdict = match is_blind && !refused.is_empty() {
-            true => verdict.or_stricter(Some(Verdict::confirm(NOBODY_CAN_SAY).doing(refused))),
-            false => verdict,
-        };
+        let is_blind = self.is_blind(cmd, &verdict, &asked);
+        let refused = self.refused(cmd, &verdict, &held, &asked);
+        let verdict = verdict.or_stricter(refused);
         let (does, on) = (verdict.does.as_ref(), verdict.target.as_deref());
         if verdict.action == Action::Confirm {
             // Whatever they said before that, this was the question about it.
@@ -781,6 +782,43 @@ impl Gate {
     fn is_blind(&self, cmd: &Command, verdict: &Verdict, asked: &AskedFor) -> bool {
         let is_known = verdict.target.is_some() || asked.names_it(false);
         self.settings.platform != Platform::Macos && !is_known && uses_a_button(cmd)
+    }
+
+    /// What they said not to do, where the verdict does not know that the line may do that.
+    fn refused(&self, cmd: &Command, verdict: &Verdict, held: &Held, asked: &AskedFor) -> Option<Verdict> {
+        let (refused, on) = (asked.refused(), verdict.target.as_deref());
+        if refused.is_empty() {
+            return None;
+        }
+        if self.is_blind(cmd, verdict, asked) {
+            return Some(Verdict::confirm(NOBODY_CAN_SAY).doing(refused));
+        }
+        let may = [
+            (Effect::Deletes, DELETES, self.may_delete(cmd, on, held)),
+            (Effect::Sends, MAY_SEND, on.is_none() && self.may_send_it(cmd, held)),
+        ];
+        let may = may
+            .into_iter()
+            .filter(|(effect, _, may)| *may && refused.contains(effect));
+        may.map(|(effect, why, _)| Verdict::confirm(why).doing([effect]))
+            .reduce(|one, more| one.or_stricter(Some(more)))
+    }
+
+    /// A Return behind what is written, before it or in this very line, where nobody knows the field. In a terminal
+    /// it runs that.
+    fn may_send_it(&self, cmd: &Command, held: &Held) -> bool {
+        let writes = || {
+            self.keyboard
+                .run_by(cmd, held)
+                .is_some_and(|line| !line.trim().is_empty())
+        };
+        cmd.presses_return() && self.is_command(None) != Some(true) && (self.keyboard.has_a_draft() || writes())
+    }
+
+    /// The line runs a command that deletes, and that may be in a terminal.
+    fn may_delete(&self, cmd: &Command, on: Option<&Element>, held: &Held) -> bool {
+        let lines = [self.may_run(cmd, on, held), self.keyboard.run_here(cmd, held)];
+        self.is_command(on) != Some(false) && lines.iter().flatten().any(|line| removes(line))
     }
 
     /// It would send what they only dictated. Who wants to be asked is asked about

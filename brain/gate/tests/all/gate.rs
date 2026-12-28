@@ -1125,6 +1125,109 @@ async fn of_a_model_that_gets_no_second_look_a_not_in_any_language_waits_for_a_y
     }
 }
 
+/// Not every app names the field that has the keys, and behind what is written a Return sends it, wherever that is.
+#[tokio::test]
+async fn after_dont_send_it_a_return_in_a_field_that_nobody_knows_waits_for_a_yes() {
+    let words = "write to Ana that I am late, but don't send it yet";
+    let send = button("Send");
+    for asks in [Asks::Announces, Asks::AtOnce] {
+        for platform in [Platform::Macos, Platform::Linux] {
+            let becomes = async |words: &str, lines: &[(&str, Option<&Arc<Element>>)]| {
+                let mut desk = quiet_desk();
+                (desk.settings.asks, desk.settings.looks_twice) = (asks, false);
+                desk.settings.platform = platform;
+                becomes(&desk, AskedFor::in_words(words), lines).await
+            };
+            let written = ("type \"I am late\"", None);
+            for lines in [
+                [written, ("press return", None), ("press return", None)],
+                [written, ("type \"\\n\"", None), ("click 5 5", Some(&send))],
+                [written, ("press cmd+return", None), ("click 5 5", Some(&send))],
+            ] {
+                let became = becomes(words, &lines).await;
+                assert_eq!(became[..2], ["runs", "asked"], "{asks:?} {platform:?} {lines:?}");
+                // One yes is for all that sends.
+                assert_ne!(became[2], "asked", "{asks:?} {platform:?} {lines:?}");
+            }
+            let at_once = [("type \"I am late\\n\"", None)];
+            assert_eq!(becomes(words, &at_once).await, ["asked"], "{asks:?} {platform:?}");
+            // Nothing is written yet, or they said nothing against it.
+            assert_eq!(
+                becomes(words, &[("press return", None)]).await,
+                ["runs"],
+                "{asks:?} {platform:?}"
+            );
+            for words in ["write to Ana that I am late", "tidy up, but don't delete anything"] {
+                let became = becomes(words, &[written, ("press return", None)]).await;
+                assert_eq!(became, ["runs"; 2], "{asks:?} {platform:?}: {words}");
+            }
+        }
+    }
+}
+
+/// "Don't delete anything" is about a terminal, too.
+#[tokio::test]
+async fn after_dont_delete_anything_a_command_that_deletes_waits_for_a_yes() {
+    let terminal = Arc::new(Element {
+        app: "com.apple.Terminal".into(),
+        ..element("AXTextArea", "shell")
+    });
+    let on = Some(&terminal);
+    for asks in WAYS {
+        for looks_twice in [false, true] {
+            let becomes = async |words: &str, lines: &[&str]| {
+                let mut desk = quiet_desk();
+                (desk.settings.asks, desk.settings.looks_twice) = (asks, looks_twice);
+                let lines: Vec<_> = lines.iter().map(|line| (*line, on)).collect();
+                becomes(&desk, AskedFor::in_words(words), &lines).await
+            };
+            let refuses = "tidy up my downloads, but don't delete anything";
+            let waits = match looks_twice && asks == Asks::AtOnce {
+                true => "looks twice",
+                false => "asked",
+            };
+            let case = format!("{asks:?}, looks twice: {looks_twice}");
+            // One yes is enough. What waits before the text of the first line is written is that alone.
+            let lines = ["type \"rm -r old\"", "press return", "type \"git clean -fd\\n\""];
+            let became = becomes(refuses, &lines).await;
+            assert_eq!(became[..2], ["runs", waits], "{case}");
+            for line in ["type \"rm old.pdf\\n\"", "type \"cd old && trash *\\n\""] {
+                assert_eq!(becomes(refuses, &[line]).await, [waits], "{case}: {line}");
+            }
+            // Whatever else runs there is what it was, and so is this when they said nothing against it.
+            for line in ["type \"ls -la\\n\"", "type \"cat rm.txt\\n\"", "type \"rm -r old\\n\""] {
+                let words = "tidy up my downloads";
+                let before = becomes(words, &["type \"ls\\n\""]).await;
+                assert_eq!(becomes(words, &[line]).await, before, "{case}: {line}");
+                if !line.contains("old") {
+                    assert_eq!(becomes(refuses, &[line]).await, before, "{case}: {line}");
+                }
+            }
+        }
+    }
+}
+
+/// The shell never saw what stands in the field that they were in before.
+#[tokio::test]
+async fn a_text_in_another_field_hides_no_command_that_deletes() {
+    let shell = Arc::new(Element {
+        app: "com.apple.Terminal".into(),
+        ..element("AXTextArea", "shell")
+    });
+    let (note, there) = (Arc::new(element("AXTextArea", "Note")), Some(&shell));
+    let mut desk = quiet_desk();
+    (desk.settings.asks, desk.settings.looks_twice) = (Asks::AtOnce, false);
+    let lines = [
+        ("type \"I am late\"", Some(&note)),
+        ("click 5 5", there),
+        ("type \"rm -r old\"", there),
+        ("press return", there),
+    ];
+    let words = "write that I am late and tidy up, but don't delete anything";
+    let became = becomes(&desk, AskedFor::in_words(words), &lines).await;
+    assert_eq!(became, ["runs", "runs", "runs", "asked"]);
+}
+
 /// Another service can have a Claude, too, and nobody has tried that one here.
 #[test]
 fn only_claude_code_gets_a_second_look() {

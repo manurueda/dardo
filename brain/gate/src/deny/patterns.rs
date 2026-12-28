@@ -26,9 +26,9 @@ const SHELL_NAME: &str = "(?:(?:ba|z|da|k|a|c|tc|mk|ya)?sh|fish)";
 const INTERPRETER: &str = r"(?:python[0-9.]*|perl[0-9.]*|ruby|node(?:js)?|php[0-9.]*|osascript)\b";
 const POWERSHELL: &str = r"(?:pwsh|powershell)(?:\.exe)?\b";
 /// Runs the program named after it.
-const WRAPPER: &str = r"(?:env|command|exec|nohup|xargs|busybox|nice|setsid|time|stdbuf|timeout|sudo|doas|caffeinate
+pub(crate) const WRAPPER: &str = r"(?:env|command|exec|nohup|xargs|busybox|nice|setsid|time|stdbuf|timeout|sudo|doas|caffeinate
     |unbuffer|arch|ionice|chrt|flock)\b";
-const FOLDER: &str = r"(?:[^\s|;&()<>`]*/)?";
+pub(crate) const FOLDER: &str = r"(?:[^\s|;&()<>`]*/)?";
 /// `|`, `|&` or `>(`, and what may open a group after it. No `||`, and not
 /// the empty cell of a table (`| |`).
 const PIPE: &str = r"(?:(?<!\|)(?<!\|\s)\|(?!\|)&?|>\()\s*+(?:[({]\s*+)*+";
@@ -119,8 +119,10 @@ const TAKES_VALUE: &str = r"(?:ep|ex\w*+|w\w*+|v\w*+|o\w*+|if|inp\w*+|psc\w*+|co
 const QUOTED: &str = r#""[^"\r\n]*+"|'[^'\r\n]*+'"#;
 const VALUE: &str = r#"[^\s;&|()<>"'/-][^\s;&|()<>"']*+"#;
 const START: &str = "(?:start-process|saps|start)";
-/// Commands that delete, format, stop the computer or run a text.
-const DANGEROUS: &str = "del|erase|rd|rmdir|deltree|diskpart|shutdown|taskkill|bcdedit|remove-item|ri|rm|clear-disk
+/// The commands of either system that delete.
+pub(crate) const REMOVES: &str = "del|erase|rd|rmdir|deltree|remove-item|ri|rm";
+/// Commands that format, stop the computer or run a text.
+const DANGEROUS: &str = "diskpart|shutdown|taskkill|bcdedit|clear-disk
     |initialize-disk|format-volume|remove-partition|remove-volume|stop-computer|restart-computer|stop-process
     |invoke-expression|iex";
 /// The folder before a command, from a drive or a variable on.
@@ -129,7 +131,7 @@ const WINDOWS_FOLDER: &str = r#"@?(?:(?:[a-z]:|\$env:\w++|\$\{env:\w++\})?[^\s;&
 /// What never runs, once it stands where a command does.
 fn windows_command() -> String {
     format!(
-        r#"(?:{DANGEROUS}|cipher\s+/w)(?:\.exe)?(?=[\s/;"']|$)
+        r#"(?:{REMOVES}|{DANGEROUS}|cipher\s+/w)(?:\.exe)?(?=[\s/;"']|$)
         | (?:invoke-expression|iex)\s*+\(
         | \[scriptblock\]::create\s*+\(
         | format(?:\.com|\.exe)?\s+(?:[a-z]:|/)
@@ -162,7 +164,7 @@ pub(super) static WINDOWS: LazyLock<Regex> = LazyLock::new(|| {
         (?:
             (?:[\s'",@(]*+(?:
                 -{TAKES_VALUE}\s++(?:{QUOTED}|{VALUE})
-              | [/-](?!(?:{DANGEROUS}|cipher|format|sc|reg|vssadmin|wmic)(?:\.exe|\.com)?\b)[\w:]++
+              | [/-](?!(?:{REMOVES}|{DANGEROUS}|cipher|format|sc|reg|vssadmin|wmic)(?:\.exe|\.com)?\b)[\w:]++
             ))++\s*+
           | (?:[\s'",@(]*+[/-][\w:]++)++\s++
           | \s++

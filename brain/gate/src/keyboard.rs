@@ -62,6 +62,11 @@ impl Keyboard {
         self.typed.borrow().run_by(cmd, held)
     }
 
+    /// The same without what may be in another field.
+    pub(crate) fn run_here(&self, cmd: &Command, held: &Held) -> Option<String> {
+        self.typed.borrow().run_here(cmd, held)
+    }
+
     /// Whether `cmd` may send what is written. `on`: what it acts on.
     pub(crate) fn check_draft(&self, cmd: &Command, on: Option<&Element>) -> Option<Verdict> {
         self.draft.borrow().check(cmd, on)
@@ -122,6 +127,7 @@ impl Keyboard {
         let typed = TypedLine {
             text: typed.to_owned(),
             overflow,
+            here: 0,
         };
         Keyboard {
             held: held.into(),

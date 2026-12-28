@@ -303,6 +303,9 @@ Under **Before it acts** they say what it does without asking you:
 - Dardo reads what you said not to do in English and in Spanish. Of the other languages it only knows the
   “not”. What it would send or delete then counts down as ever, and with **At once** and another model
   than Claude Code it waits for your yes.
+- After “don’t delete anything” a command in a terminal that deletes waits too, such as `rm`, `trash` or
+  `git clean`. After “don’t send it yet” so does Return behind a text, where Dardo cannot tell which
+  field that is in.
 - “Yes to all” and “don’t ask me again” end the questions about what it is doing now, whichever way you
   chose. Money, and what is always asked about, wait all the same. With your next request it is as
   before.

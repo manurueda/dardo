@@ -113,13 +113,15 @@ static CHECKS_OFF: LazyLock<Regex> = LazyLock::new(|| {
     compile(&pattern, VERBOSE)
 });
 
+/// A text in quotes, up to the end of its line.
+pub(crate) static QUOTED: LazyLock<Regex> = LazyLock::new(|| {
+    let breaks: String = LINE_BREAKS.iter().collect();
+    compile(&format!(r#"'[^'{breaks}]*'|"[^"{breaks}]*""#), EXACT)
+});
+
 /// Separators inside quotes (a task text "open Notes (or Pages); then") do
 /// not end the command; a line break does. Every byte keeps its place.
 fn mask_quoted(text: &str) -> String {
-    static QUOTED: LazyLock<Regex> = LazyLock::new(|| {
-        let breaks: String = LINE_BREAKS.iter().collect();
-        compile(&format!(r#"'[^'{breaks}]*'|"[^"{breaks}]*""#), EXACT)
-    });
     let blank = |quoted: &regex::Captures| quoted[0].replace([';', '&', '|', '`', ')'], " ");
     QUOTED.replace_all(text, blank).into_owned()
 }

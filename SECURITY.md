@@ -87,12 +87,14 @@ What counts, above all:
   Claude Code still wants it after a second look. With any other model, what you had
   said not to do waits for your yes there too. That is read in English and in Spanish;
   in another language whatever sends or deletes waits then, once there is a "not" in
-  your request. Who does not look does not see it, and while the screen is locked nobody
-  can: then it waits for a yes. A password that you did not ask it to type waits for
-  one, and so do what another program asks for and a text that hides a command: letters
-  spelled in escape codes, or a line that starts another agent. For everything else
-  there is "Ask me" under "Before it acts" in the settings: choose it when you leave the
-  agent alone, or with pages you do not trust.
+  your request. After "don't delete anything" a command in a terminal that deletes
+  counts too, and after "don't send it yet" a Return behind a text, where nobody can
+  tell which field that is in. Who does not look does not see it, and while the screen
+  is locked nobody can: then it waits for a yes. A password that you did not ask it to
+  type waits for one, and so do what another program asks for and a text that hides a
+  command: letters spelled in escape codes, or a line that starts another agent. For
+  everything else there is "Ask me" under "Before it acts" in the settings: choose it
+  when you leave the agent alone, or with pages you do not trust.
 - **Your money.** It goes out by a yes that says so, "yes, pay" or "buy it", and never
   by "yes" or by silence. Whoever says the whole of it near the microphone is believed,
   and so is a click on **Yes**. The question waits until you answer. After your yes

@@ -100,14 +100,15 @@ may run, and checks what came of it.
    runs around it. What the user asked for in their own words passes. What else
    sends, deletes or closes is announced, and runs unless they stop it. After a
    "no, wait" the model looks at such a line a second time first. What they named
-   ("don't send it yet") waits for a yes. Where they want no questions, by "At
-   once" or by "yes to all", the model looks twice at that, too, and nobody asks
-   them line by line (`Objection` in `brain/gate`): only money, Dardo itself and
-   what a rule holds back still wait. Such a second look is for Claude Code alone
-   (`looks_twice` there), as it says who it is itself: another model may just write
-   the line again, so there all that they said no to waits for a yes. When a
-   field says that its message is for somebody whom nobody named, and Claude has
-   not seen that their chat is open, nothing is written there: it looks first.
+   ("don't send it yet") waits for a yes, also in a terminal (`removes.rs`).
+   Where they want no questions, by "At once" or by "yes to all", the model
+   looks twice at that, too, and nobody asks them line by line (`Objection` in
+   `brain/gate`): only money, Dardo itself and what a rule holds back still
+   wait. Such a second look is for Claude Code alone (`looks_twice` there), as
+   it says who it is itself: another model may just write the line again, so
+   there all that they said no to waits for a yes. When a field says that its
+   message is for somebody whom nobody named, and Claude has not seen that their
+   chat is open, nothing is written there: it looks first.
    Messages to three people or more are a list, which the user sees and says yes
    to once, unless they want no questions. That yes is for one message to each
    of them, in the order of the list. The session keeps it and not Claude

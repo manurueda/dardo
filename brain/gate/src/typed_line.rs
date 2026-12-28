@@ -22,6 +22,9 @@ const CAP: usize = 4000;
 pub(crate) struct TypedLine {
     pub(crate) text: String,
     pub(crate) overflow: bool,
+    /// Where in it the text begins that was typed since a line that is neither text nor a key: what stands before that
+    /// may be in another field.
+    pub(crate) here: usize,
 }
 
 impl TypedLine {
@@ -44,6 +47,11 @@ impl TypedLine {
         runs_line(cmd, held).then(|| format!("{}{}", self.text, held.typed(cmd).unwrap_or("")))
     }
 
+    /// The same without what may be in another field.
+    pub(crate) fn run_here(&self, cmd: &Command, held: &Held) -> Option<String> {
+        runs_line(cmd, held).then(|| format!("{}{}", &self.text[self.here..], held.typed(cmd).unwrap_or("")))
+    }
+
     /// Follow a line that runs. `held` includes what the line itself holds.
     pub(crate) fn follow(&mut self, cmd: &Command, held: &Held) {
         if let Some(text) = held.typed(cmd) {
@@ -51,7 +59,7 @@ impl TypedLine {
             if let Some(rest) = after_last_return(&self.text) {
                 *self = TypedLine {
                     text: rest.to_owned(),
-                    overflow: false,
+                    ..TypedLine::default()
                 };
             }
         } else if runs_line(cmd, held) {
@@ -60,11 +68,16 @@ impl TypedLine {
                 return;
             }
             self.text.push('\n'); // the backslash continues the line
-        } else if matches!(cmd.verb, Verb::Press(_)) && cmd.keys() == ["delete"] {
+        } else if !matches!(cmd.verb, Verb::Press(_)) {
+            self.here = self.text.len();
+        } else if cmd.keys() == ["delete"] {
             self.text.pop();
+            self.here = self.here.min(self.text.len());
         }
         if let Some(over @ 1..) = len(&self.text).checked_sub(CAP) {
-            self.text = suffix(&self.text, over).to_owned();
+            let tail = suffix(&self.text, over).to_owned();
+            self.here = self.here.saturating_sub(self.text.len() - tail.len());
+            self.text = tail;
             self.overflow = true;
         }
     }
