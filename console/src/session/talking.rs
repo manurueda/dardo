@@ -60,8 +60,8 @@ pub(super) struct Talk {
     patience: Patience,
     /// They have read why it does not listen, and not yet that it does again.
     trouble: Option<Trouble>,
-    /// Sound comes.
-    is_open: bool,
+    /// Why no sound comes. `None`: it comes.
+    closed: Option<Closed>,
     /// What still comes was said to a conversation that is over.
     is_late: bool,
     /// They say one thing with the keys down, and Live is off.
@@ -119,7 +119,7 @@ impl Talk {
             live: Live::Off,
             patience: Patience::default(),
             trouble: None,
-            is_open: false,
+            closed: Some(Closed::ForNobody),
             is_late: false,
             holds: false,
             is_unread: false,
@@ -323,7 +323,7 @@ impl Client {
             }
             News::Sound(_) if talk.is_late => {}
             News::Sound(samples) => {
-                talk.is_open = true;
+                talk.closed = None;
                 if !talk.holds && talk.live == Live::Off {
                     talk.live = Live::Starts;
                     if !self.sees_now()? {
@@ -339,7 +339,7 @@ impl Client {
             }
             News::Silent => self.falls_silent(),
             News::Closed(why) => {
-                (talk.is_open, talk.is_late) = (false, false);
+                (talk.closed, talk.is_late) = (Some(why), false);
                 if mem::take(&mut talk.holds) {
                     // Also when it was lost: what they had said until then counts.
                     (talk.says, talk.is_unread) = (Says::Said { at: now, worked: now }, true);
@@ -432,7 +432,7 @@ impl Client {
         talk.live = Live::Off;
         talk.thinks = false;
         // What still comes of that sound would begin it at once.
-        talk.is_late = talk.is_open;
+        talk.is_late = talk.closed.is_none();
         let talked = mem::replace(&mut talk.says, Says::Nothing) != Says::Nothing;
         self.link.wire.tell(ev::LIVE_STOP, &Empty {});
         match talked {
@@ -446,7 +446,7 @@ impl Client {
     /// Who hears nothing any more, and has nothing to do for them, does not have to wait
     /// for them either.
     pub(super) fn heed_the_silence(&mut self) -> Result<(), String> {
-        let is_closed = self.talk.as_ref().is_some_and(|talk| !talk.is_open);
+        let is_closed = self.talk.as_ref().is_some_and(|talk| talk.closed.is_some());
         match is_closed && !self.is_at_it() {
             true => self.end_live(),
             false => Ok(()),
@@ -489,10 +489,14 @@ impl Client {
                 who: Speaker::User,
                 active: true,
                 ..
-            }) => {
+            }) if talk.live != Live::Off => {
                 talk.says = Says::Something;
                 // It sees at once what they talk about.
                 self.due = now;
+                // It tells it late, and will never hear the end of it.
+                if talk.closed == Some(Closed::ForAnother) {
+                    self.end_live()?;
+                }
             }
             BrainEvent::LiveActivity(LiveActivity { who: Speaker::User, .. }) => {
                 talk.says = match talk.live {

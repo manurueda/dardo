@@ -1027,6 +1027,32 @@ fn whoever_ends_the_sharing_of_the_screen_ends_the_session_also_when_they_talk()
     }
 }
 
+/// It tells it a moment after they have begun, and nobody reads that before a line is over. Nobody
+/// would ever tell then that they have finished.
+#[test]
+fn that_they_talk_shows_the_brain_nothing_once_nobody_hears_them_any_more() {
+    let closes: [fn(&mut Talking); 2] = [
+        |they| they.world.client.types("mute").unwrap(),
+        |they| {
+            they.world.is_at(Label::Working);
+            they.room.is_used_by(&["Zoom"]);
+            they.wait(Duration::from_millis(600));
+        },
+    ];
+    for closes in closes {
+        let mut they = talking(Mode::Drive, true).converses();
+        they.hums = false;
+        closes(&mut they);
+        they.closes();
+        they.they_talk(true);
+        they.world.is_at(Label::Listening);
+        they.goes_on();
+        assert!(they.heard().contains(&ev::LIVE_STOP.to_owned()));
+        they.wait(Duration::from_secs(10));
+        assert_eq!(they.heard(), [""; 0]);
+    }
+}
+
 #[test]
 fn on_a_call_what_was_half_heard_is_for_nobody_and_the_work_goes_on() {
     for (talks, ends) in [(true, true), (false, false)] {
