@@ -14,17 +14,11 @@ Dardo is an agent for your computer that you control by talking.
 ## mac.title
 Mac
 
-## mac.needs
-macOS 14+, Apple silicon
-
 ## mac.shows
 Download for Mac
 
 ## windows.title
 Windows
-
-## top.first
-Preview: you type
 
 ## windows.shows
 Download for Windows, a first preview

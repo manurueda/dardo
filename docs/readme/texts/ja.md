@@ -14,17 +14,11 @@ Dardoは、声で話しかけて使うパソコン用エージェントです。
 ## mac.title
 Mac
 
-## mac.needs
-macOS 14+、Apple Silicon
-
 ## mac.shows
 Mac版をダウンロード
 
 ## windows.title
 Windows
-
-## top.first
-プレビュー版：文字で入力
 
 ## windows.shows
 Windows版をダウンロード、最初のプレビュー版

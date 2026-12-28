@@ -14,17 +14,11 @@ Dardo è un agente per il tuo computer, e lo comandi parlando.
 ## mac.title
 Mac
 
-## mac.needs
-macOS 14+, chip Apple
-
 ## mac.shows
 Scarica per Mac
 
 ## windows.title
 Windows
-
-## top.first
-Prova: scrivi tu
 
 ## windows.shows
 Scarica per Windows, una prima versione di prova

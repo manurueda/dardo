@@ -14,17 +14,11 @@ Dardo est un agent pour votre ordinateur, que vous dirigez à la voix.
 ## mac.title
 Mac
 
-## mac.needs
-macOS 14+, puce Apple
-
 ## mac.shows
 Télécharger pour Mac
 
 ## windows.title
 Windows
-
-## top.first
-Essai : vous écrivez
 
 ## windows.shows
 Télécharger pour Windows, une première version d’essai
