@@ -39,6 +39,7 @@ use crate::phrases::Phrases;
 use crate::shared::Shared;
 use crate::vault::SavedKeys;
 pub use access::Access;
+pub(crate) use address::host_of;
 use address::usual_addresses;
 pub use address::{base_of, is_loopback, is_loopback_url};
 pub use env::{Env, is_same_name};

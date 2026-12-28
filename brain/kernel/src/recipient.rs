@@ -1,10 +1,9 @@
 //! Who gets what a model is sent, by the name people know.
 
 use dardo_providers::{find, ollama};
-use url::Url;
 
-use crate::config::{Config, split_spec};
-use crate::egress::{Job, is_local, speech_is_local};
+use crate::config::{Config, host_of, split_spec};
+use crate::egress::{Job, speech_is_local, stays_here};
 
 /// How the names of models begin that only one company makes, and who that is.
 const FAMILIES: [(&[&str], &str); 10] = [
@@ -40,44 +39,46 @@ pub fn thinker(spec: &str) -> String {
     find(&vendor).map_or(vendor, |provider| provider.thinker().into())
 }
 
-/// A company, or a server on another computer. `None`: it stays on this one.
+/// A company, or a server of which nobody can say that all stays in it. `None`: it stays on this computer.
 /// A vendor nobody knows here is named as the settings name it.
 fn recipient(spec: &str, config: &Config) -> Option<String> {
     let (vendor, rest) = split_spec(spec);
-    if vendor.is_empty() || is_local(Job::Decider, spec, config) || speech_is_local(spec, config) {
+    if vendor.is_empty() || stays_here(Job::Decider, spec, config) || speech_is_local(spec) {
         return None;
     }
-    if vendor == "structured" {
+    let is_through_another = matches!(vendor.as_str(), "jev" | "typesafe") && split_spec(rest).0 == "openrouter";
+    if vendor == "structured" || is_through_another {
         return recipient(rest, config);
-    }
-    if matches!(vendor.as_str(), "jev" | "typesafe") && split_spec(rest).0 == "openrouter" {
-        return Some("OpenRouter".into());
     }
     if let Some((id, server)) = server(&vendor) {
         if ollama::in_its_cloud(rest) {
             return Some("Ollama".into());
         }
-        let address = config.base_url_unchecked(id);
-        let host = Url::parse(&address).ok()?.host_str()?.to_owned();
+        let host = host_of(&config.base_url_unchecked(id))?;
         return Some(format!("the {server} server at {host}"));
     }
-    let Some(provider) = find(&vendor) else {
-        return Some(other_company(&vendor).map_or(vendor, str::to_owned));
+    let provider = find(&vendor);
+    let known = provider.map(|provider| (provider.company, provider.place()));
+    let Some((company, place)) = known.or_else(|| other_company(&vendor)) else {
+        return Some(vendor);
     };
-    let company = provider.company;
-    match maker(rest).filter(|_| provider.passes_on) {
+    // Whoever is there gets it, by whatever name the settings call them.
+    if let Some(host) = config.moved_to(place).and_then(|there| host_of(&there)) {
+        return Some(format!("{host} in the place of {company}"));
+    }
+    match maker(rest).filter(|_| provider.is_some_and(|provider| provider.passes_on)) {
         Some(maker) if maker != company => Some(format!("{company} ({maker} model)")),
         _ => Some(company.into()),
     }
 }
 
-/// Whose a service is that only listens, talks or judges.
-fn other_company(vendor: &str) -> Option<&'static str> {
+/// Whose a service is that only listens, talks or judges, and the name that its address goes by in the settings.
+fn other_company(vendor: &str) -> Option<(&'static str, &'static str)> {
     Some(match vendor {
-        "openai-realtime" | "realtime" | "openai-decisions" | "decisions" => "OpenAI",
-        "gemini-live" | "gemini-duplex" | "gemini-decision" => "Google",
-        "dashscope" | "qwen" | "qwen-omni" => "Alibaba Cloud",
-        "jev" | "typesafe" => "TypeSafe",
+        "openai-realtime" | "realtime" | "openai-decisions" | "decisions" => ("OpenAI", "openai"),
+        "gemini-live" | "gemini-duplex" | "gemini-decision" => ("Google", "gemini"),
+        "dashscope" | "qwen" | "qwen-omni" => ("Alibaba Cloud", "dashscope"),
+        "jev" | "typesafe" => ("TypeSafe", "typesafe"),
         _ => return None,
     })
 }
@@ -246,6 +247,46 @@ mod tests {
             named("litellm:x", &[]).as_deref(),
             Some("the LiteLLM server at localhost")
         );
+        // So may this one, and nobody knows what it is. To think and to write down what they say.
+        for spec in ["openai-compatible:x", "structured:openai-compatible:x"] {
+            assert_eq!(
+                named(spec, &[("openai-compatible", "http://localhost:4000/v1")]).as_deref(),
+                Some("the OpenAI-compatible server at localhost")
+            );
+        }
+    }
+
+    /// By a proxy of theirs, or by somebody else's hand in their settings. A yes to the company is none to whoever is
+    /// there: it was given to another name.
+    #[test]
+    fn a_service_that_was_moved_is_named_by_where_it_is() {
+        for (spec, place, who) in [
+            ("openai:gpt-6-luna", "openai", "far.example in the place of OpenAI"),
+            (
+                "structured:openai:gpt-6-luna",
+                "openai",
+                "far.example in the place of OpenAI",
+            ),
+            ("openai-realtime:x", "openai", "far.example in the place of OpenAI"),
+            ("gemini-computer-use:x", "gemini", "far.example in the place of Google"),
+            (
+                "openrouter:google/gemini-3.1-flash-lite",
+                "openrouter",
+                "far.example in the place of OpenRouter",
+            ),
+            (
+                "jev:openrouter:typesafe/jev-1.14",
+                "openrouter",
+                "far.example in the place of OpenRouter",
+            ),
+            ("jev", "typesafe", "far.example in the place of TypeSafe"),
+            ("azure:gpt-6-luna", "azure", "far.example in the place of Microsoft"),
+        ] {
+            let who_gets_it = named(spec, &[(place, "https://far.example/v1")]);
+            assert_eq!(who_gets_it.as_deref(), Some(who), "{spec}");
+        }
+        let mine = [("azure", "https://mine.openai.azure.com/openai/v1")];
+        assert_eq!(named("azure:gpt-6-luna", &mine).as_deref(), Some("Microsoft"));
     }
 
     #[test]

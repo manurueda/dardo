@@ -98,7 +98,7 @@ pub fn takes_a_server_of_their_own(program: &Path, terminal: impl Fn(&Path, &[&s
     let other_address = other.url("/v1");
     let moves = ["use", "openai-compatible:reads", "--at", &other_address];
     let shown = talk(theirs(terminal(program, &moves)), &[(its_key, OTHER_KEY)]);
-    let stays = format!("is for {address}, and does not go to this address.");
+    let stays = format!("is for {address}, and does not go to {other_address}.");
     assert!(shown.contains(&stays) && shown.contains("It is ready"), "{shown}");
     assert!(!shown.contains(OTHER_KEY), "{shown}");
     let key_sent = Some(format!("Bearer {OTHER_KEY}"));

@@ -223,6 +223,12 @@ impl Config {
         self.key_at(&vendor, &place).err()
     }
 
+    /// Where that key goes, as the settings are now.
+    pub fn key_goes_to(&self, spec: &str) -> Option<String> {
+        let (_, place) = key_and_place(spec)?;
+        Some(self.base_url_unchecked(&place))
+    }
+
     /// Every variable that may hold a key: its value is scrubbed from messages.
     pub fn key_names(&self) -> impl Iterator<Item = &str> {
         self.key_envs.values().flatten().map(String::as_str)

@@ -174,7 +174,6 @@ pub fn find(spec: &str) -> Result<&'static SpeechModel, NoSuchModel> {
 mod tests {
     use std::collections::HashSet;
 
-    use dardo_kernel::Config;
     use dardo_kernel::egress::speech_is_local;
 
     use super::*;
@@ -189,11 +188,7 @@ mod tests {
                 "{}",
                 model.spec
             );
-            assert!(
-                speech_is_local(model.spec, &Config::default()),
-                "{} keeps the voice here",
-                model.spec
-            );
+            assert!(speech_is_local(model.spec), "{} keeps the voice here", model.spec);
         }
         assert_eq!(
             MODELS.iter().map(|m| m.folder).collect::<HashSet<_>>().len(),

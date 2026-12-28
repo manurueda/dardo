@@ -45,6 +45,8 @@ const OFFLINE_SPEECH: [&str; 2] = ["fake", OFF];
 const WHISPER_SERVER: &str = "whisper-local";
 /// Speech models the brain runs itself (`brain/speech`).
 pub const ON_DEVICE_SPEECH: [&str; 4] = ["parakeet", "canary", "cohere", "whisper"];
+/// A server of the user's that nobody here knows by a name.
+const ANY_SERVER: &str = "openai-compatible";
 /// A server of the user's that only judges.
 const NEMOTRON: &str = "nemotron";
 /// Where the Nemotron server listens when the settings do not say.
@@ -70,7 +72,7 @@ fn on_this_computer(config: &Config, vendor: &str, model: &str) -> bool {
     }
 }
 
-/// True when `spec` keeps everything on this computer.
+/// True when who answers for `spec` is on this computer, and needs no internet for it.
 pub fn is_local(job: Job, spec: &str, config: &Config) -> bool {
     let (vendor, rest) = split_spec(spec);
     if job == Job::Decider {
@@ -86,12 +88,21 @@ pub fn is_local(job: Job, spec: &str, config: &Config) -> bool {
     on_this_computer(config, &vendor, rest)
 }
 
+/// True when nothing that `spec` gets leaves this computer. Of a server that is here by a name of its own that is known.
+/// Whatever listens where the user has some other one may hand it on, as a proxy or a tunnel does.
+pub fn stays_here(job: Job, spec: &str, config: &Config) -> bool {
+    let (vendor, rest) = split_spec(spec);
+    let may_be_anything = match vendor.as_str() {
+        "structured" => split_spec(rest).0 == ANY_SERVER,
+        vendor => vendor == ANY_SERVER,
+    };
+    !may_be_anything && is_local(job, spec, config)
+}
+
 /// True when this speech-to-text keeps the voice on this computer.
-pub fn speech_is_local(spec: &str, config: &Config) -> bool {
-    let (vendor, model) = split_spec(spec);
-    OFFLINE_SPEECH.contains(&vendor.as_str())
-        || recognizes_here(&vendor)
-        || (vendor == "openai-compatible" && on_this_computer(config, &vendor, model))
+pub fn speech_is_local(spec: &str) -> bool {
+    let (vendor, _) = split_spec(spec);
+    OFFLINE_SPEECH.contains(&vendor.as_str()) || recognizes_here(&vendor)
 }
 
 /// The user picked speech-to-text that never lets the voice leave this
@@ -148,7 +159,7 @@ pub fn keep_local(config: &mut Config) {
 
 /// The same for a reason of the caller's; `why` starts each note.
 pub fn keep_unnamed_local(config: &mut Config, why: &str) {
-    if !config.named.contains("stt") && !speech_is_local(&config.stt, config) {
+    if !config.named.contains("stt") && !speech_is_local(&config.stt) {
         config.notes.push(format!(
             "{why}, so push to talk does not send your voice to {} (pick a speech model on this computer, or set \
              stt to choose a hosted one)",
@@ -221,7 +232,7 @@ pub fn check<'a>(job: Job, spec: &'a str, config: &Config) -> Result<&'a str, St
         .chain(more)
         .filter(|s| !s.trim().is_empty())
         .collect();
-    if allowed.iter().any(|a| allows(a, spec)) || is_local(job, spec, config) {
+    if allowed.iter().any(|a| allows(a, spec)) || stays_here(job, spec, config) {
         return Ok(spec);
     }
     let names: Vec<String> = allowed.iter().map(|a| format!("'{a}'")).collect();
@@ -251,6 +262,9 @@ mod tests {
         assert!(check(Job::Planner, "openai:gpt-6-luna", &c).is_ok());
         assert!(check(Job::Planner, "fake:demo", &c).is_ok());
         assert!(check(Job::Planner, "ollama:llava", &c).is_ok());
+        for hands_on in ["openai-compatible:m", "litellm:m"] {
+            assert!(check(Job::Planner, hands_on, &c).is_err(), "nobody knows where it goes");
+        }
         let e = check(Job::Planner, "gemini:x", &c).unwrap_err();
         assert!(
             e.contains("'gemini:x' is not allowed") && e.contains("allowed_providers"),
@@ -278,6 +292,22 @@ mod tests {
         assert!(is_local(Job::Planner, "llama.cpp:x", &c));
         assert!(!is_local(Job::Planner, "litellm:x", &c), "it hands on what it gets");
         assert!(!is_local(Job::Planner, "openai:x", &c));
+    }
+
+    /// A proxy listens there too, and a tunnel to another computer.
+    #[test]
+    fn what_listens_here_under_no_name_of_its_own_may_hand_on_what_it_gets() {
+        let c = Config::default();
+        for (job, spec, stays) in [
+            (Job::Planner, "openai-compatible:m", false),
+            (Job::Decider, "structured:openai-compatible:m", false),
+            (Job::Planner, "vllm:m", true),
+            (Job::Decider, "structured:vllm:m", true),
+            (Job::Decider, "local", true),
+        ] {
+            assert_eq!(stays_here(job, spec, &c), stays, "{spec}");
+            assert!(is_local(job, spec, &c), "it needs no internet: {spec}");
+        }
     }
 
     #[test]
@@ -397,19 +427,22 @@ mod tests {
 
     #[test]
     fn speech_on_this_computer() {
-        let c = Config::default();
         for spec in [
             "off",
             "fake:hi",
             "whisper-local",
             "parakeet:v3",
             "cohere:transcribe-2-nano",
+        ] {
+            assert!(speech_is_local(spec), "{spec}");
+        }
+        for spec in [
+            "openai:gpt-4o-mini-transcribe",
+            "gemini:x",
+            "deepseek:asr",
             "openai-compatible:x",
         ] {
-            assert!(speech_is_local(spec, &c), "{spec}");
-        }
-        for spec in ["openai:gpt-4o-mini-transcribe", "gemini:x", "deepseek:asr"] {
-            assert!(!speech_is_local(spec, &c), "{spec}");
+            assert!(!speech_is_local(spec), "{spec}");
         }
     }
 }

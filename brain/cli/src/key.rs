@@ -36,7 +36,7 @@ fn done(args: Key, env: Env, types: impl FnOnce(&str) -> io::Result<Option<Strin
         let there = config.address_of(provider);
         there.map_err(|why| Failure::Other(provider.no_address(why, Where::Terminal).to_string()))?;
     }
-    let Some(typed) = types(&whose.asked())? else {
+    let Some(typed) = types(&whose.asked(&config))? else {
         return Ok(vec![]);
     };
     let key = typed_key(&typed).map_err(Failure::Usage)?;
@@ -60,11 +60,14 @@ pub async fn keep(whose: &Whose, key: &str, config: &Config) -> Result<Option<St
 /// it does, or there is none.
 pub fn left_behind(provider: &Provider, config: &Config) -> Option<String> {
     let its = config.key_is_for(provider)?;
-    Some(stays(config.place_of_key(provider)?, &its))
+    let there = config.base_url_unchecked(provider.place());
+    Some(stays(config.place_of_key(provider)?, &its, &there))
 }
 
-pub fn stays(place: KeyPlace<'_>, its: &str) -> String {
-    format!("The key in {place} is for {its}, and does not go to this address.")
+pub fn stays(place: KeyPlace<'_>, its: &str, there: &str) -> String {
+    // Only the adapter knows that one.
+    let there = if there.is_empty() { "the usual address" } else { there };
+    format!("The key in {place} is for {its}, and does not go to {there}.")
 }
 
 /// Why no key can be saved here, and where it can go where that will not change soon.
@@ -154,13 +157,16 @@ impl Whose {
         self.provider.map_or(&*self.name, |provider| provider.place())
     }
 
-    pub fn asked(&self) -> String {
+    /// Before they type it they read where it goes, unless that is where everybody has them. Then it is no key that
+    /// one makes at the company's own page.
+    pub fn asked(&self, config: &Config) -> String {
         let page = self.provider.and_then(|provider| provider.key?.page);
         let made = page.map(|page| format!(" (made at {page})")).unwrap_or_default();
-        format!(
-            "The key of {}{made}. Nothing shows while you type or paste it:",
-            self.of
-        )
+        let whose = match config.moved_to(self.place()) {
+            Some(there) => format!("Dardo has {} at {there}, and the key goes there.", self.of),
+            None => format!("The key of {}{made}.", self.of),
+        };
+        format!("{whose} Nothing shows while you type or paste it:")
     }
 }
 
@@ -372,10 +378,18 @@ mod tests {
 
     #[test]
     fn the_question_says_where_a_key_is_made() {
-        let asked = found("groq").asked();
-        assert!(asked.starts_with("The key of Groq (made at https://"), "{asked}");
+        let asked = |name, vars: &[(&str, &str)]| found(name).asked(&config(vars));
+        assert!(asked("groq", &[]).starts_with("The key of Groq (made at https://"));
         let own = "The key of vLLM. Nothing shows while you type or paste it:";
-        assert_eq!(found("vllm").asked(), own);
+        assert_eq!(asked("vllm", &[]), own);
+        // The key of the company itself does not belong there.
+        assert_eq!(
+            asked("groq", &[("DARDO_GROQ_BASE_URL", "https://far.example/v1")]),
+            "Dardo has Groq at https://far.example/v1, and the key goes there. Nothing shows while you type or paste it:"
+        );
+        // Part of its usual address is the user's own.
+        let mine = ("DARDO_AZURE_BASE_URL", "https://mine.openai.azure.com/openai/v1");
+        assert!(asked("azure", &[mine]).starts_with("The key of Azure OpenAI (made at https://"));
     }
 
     #[tokio::test]

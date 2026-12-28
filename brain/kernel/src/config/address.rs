@@ -59,10 +59,16 @@ impl Config {
         url.trim_end_matches('/').to_owned()
     }
 
-    /// The same, if that is not where everybody has them.
+    /// The same, if that is not where everybody has them. Whoever runs what is there gets all that is
+    /// meant for them.
     pub fn moved_to(&self, vendor: &str) -> Option<String> {
         let there = self.base_url_unchecked(vendor);
-        let is_usual = usual_address(vendor).is_some_and(|usual| is_one_server(usual, &there));
+        let is_usual = match usual_address(vendor) {
+            Some(usual) => is_one_server(usual, &there),
+            None => find(vendor)
+                .zip(host_of(&there))
+                .is_some_and(|(provider, host)| provider.is_at(&host)),
+        };
         (!there.is_empty() && !is_usual).then_some(there)
     }
 
@@ -88,6 +94,11 @@ pub fn base_of(url: &str) -> &str {
     let one = ["/chat/completions", "/responses", "/messages", "/models"];
     let base = one.iter().find_map(|end| url.strip_suffix(end));
     base.unwrap_or(url)
+}
+
+/// The host in it, by its name or its number.
+pub(crate) fn host_of(url: &str) -> Option<String> {
+    Url::parse(url).ok()?.host_str().map(str::to_owned)
 }
 
 /// Whether one server is at both. Whoever runs it reads what comes to any path of it.
@@ -191,6 +202,27 @@ mod tests {
             "https://x.example/v1/models/",
         ] {
             assert_eq!(base_of(url), "https://x.example/v1", "{url}");
+        }
+    }
+
+    #[test]
+    fn an_address_that_is_not_the_usual_one_is_known() {
+        for (vendor, url, is_moved) in [
+            ("openai", "https://api.openai.com/v1", false),
+            ("openai", "https://far.example/v1", true),
+            // The user's own part is in the usual one.
+            ("azure", "https://mine.openai.azure.com/openai/v1", false),
+            ("azure", "https://far.example/openai/v1", true),
+            ("azure", "", false),
+            ("vllm", "http://localhost:8000/v1", false),
+            ("vllm", "http://localhost:4000/v1", true),
+            // It offers no models, and nobody here knows where it usually is.
+            ("typesafe", "https://far.example/v1", true),
+            ("typesafe", "", false),
+        ] {
+            let mut config = Config::default();
+            config.base_urls.insert(vendor.into(), url.into());
+            assert_eq!(config.moved_to(vendor), is_moved.then(|| url.to_owned()), "{vendor}");
         }
     }
 

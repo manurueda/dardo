@@ -140,10 +140,12 @@ What counts, above all:
   Credential Manager of Windows or the keyring of a Linux desktop, and into no file of
   Dardo. It is read when that service is to think for you, and goes only to the address
   that your settings had for it when you saved it. If they name another one later, also
-  by somebody else's hand, it stays where it is. A program that runs as you can ask for it
-  there, too: macOS asks you first, the other two do not. A key in a variable of your
-  environment goes to whatever address the settings name, and can be read by every program
-  that you start after that. Claude Code and Codex get none of them.
+  by somebody else's hand, it stays where it is. Then Dardo names that address, and asks
+  you again before your screen goes there and before you type a key for it. A program that
+  runs as you can ask for your keys there, too: macOS asks you first, the other two do not.
+  A key in a variable of your environment goes to whatever address the settings name, and
+  can be read by every program that you start after that. Claude Code and Codex get none
+  of them.
 - **The key of the author.** The app updates itself from the releases of this
   repository, and nothing of a newer version runs before macOS found it whole and
   signed by whoever signed the app that is there. That key is not on GitHub:

@@ -29,7 +29,7 @@ impl Sharing {
     /// With a brain that has these settings.
     pub fn of(config: &Config, live: bool) -> Sharing {
         let mut asked = vec![&config.provider, &config.decider, &config.stt];
-        let mut voice_stays = speech_is_local(&config.stt, config);
+        let mut voice_stays = speech_is_local(&config.stt);
         if live {
             asked.push(&config.live_provider);
             if !gets_words(&config.live_provider) {

@@ -243,7 +243,7 @@ impl Question<'_> {
         }
         let question = match pick.provider.is_their_own() {
             true => ITS_KEY.replace("if it needs none", &without_a_key(pick, &there)),
-            false => whose.asked(),
+            false => whose.asked(&there),
         };
         let typed = heeded(self.person.ask_unseen(&question)?)?;
         Ok(key_in(&typed).map(|key| {
@@ -737,8 +737,9 @@ mod tests {
         let (saw, taken) = computer.takes(THEIRS, &[&after.url("/v1"), "", ""]).await;
         assert!(taken.is_ok(), "{saw:#?}");
         let stays = format!(
-            "The key in the test's memory is for {}, and does not go to this address.",
-            before.url("/v1")
+            "The key in the test's memory is for {}, and does not go to {}.",
+            before.url("/v1"),
+            after.url("/v1")
         );
         assert_eq!(saw[2..4], [stays, ASKS_FOR_THE_KEY.into()]);
         assert!(
@@ -758,10 +759,12 @@ mod tests {
         computer.wrote(&format!("[base_urls]\ngroq = \"{}\"\n", server.url("/v1")));
         let (saw, taken) = computer.takes("groq", &["gsk-typed"]).await;
         assert!(taken.is_ok(), "{saw:#?}");
+        let there = server.url("/v1");
         let stays =
-            "The key in the test's memory is for https://api.groq.com/openai/v1, and does not go to this address.";
-        assert_eq!(saw[1..4], ["Groq needs a key.", WAY_BACK, stays]);
-        assert!(saw[4].starts_with("(unseen) The key of Groq"), "{saw:#?}");
+            format!("The key in the test's memory is for https://api.groq.com/openai/v1, and does not go to {there}.");
+        assert_eq!(saw[1..4], ["Groq needs a key.", WAY_BACK, &stays]);
+        let asks = format!("(unseen) Dardo has Groq at {there}, and the key goes there. Nothing shows");
+        assert!(saw[4].starts_with(&asks), "{saw:#?}");
         let sent = server.requests();
         assert_eq!(sent.len(), 1, "nothing went there without it");
         assert_eq!(sent[0].header("authorization"), Some("Bearer gsk-typed"));
@@ -776,10 +779,7 @@ mod tests {
         let (saw, taken) = computer.takes("groq", &["gsk-typed"]).await;
         assert!(taken.unwrap().starts_with("groq:"));
         assert_eq!(saw[..3], ["Asking it for one word…", "Groq needs a key.", WAY_BACK]);
-        assert!(
-            saw[3].starts_with("(unseen) The key of Groq (made at https://"),
-            "{saw:#?}"
-        );
+        assert!(saw[3].starts_with("(unseen) Dardo has Groq at http://"), "{saw:#?}");
         assert_eq!(computer.has().1, one("groq", &for_it("gsk-typed", &server)));
 
         // Of a plan there is nothing to type.

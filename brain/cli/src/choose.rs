@@ -7,7 +7,7 @@ use std::io::{self, IsTerminal, Write};
 use dardo_http::Http;
 use dardo_kernel::Config;
 use dardo_kernel::config::{Env, split_spec};
-use dardo_kernel::egress::{is_off, is_the_same_model};
+use dardo_kernel::egress::{Job, is_local, is_off, is_the_same_model, stays_here};
 use dardo_kernel::recipient::recipients;
 use dardo_language::ENGLISH;
 use dardo_models::choose::{Chosen, Unclear, choose};
@@ -249,7 +249,15 @@ fn thinks_now(spec: &str) -> String {
 fn who_gets_it(spec: &str, config: &Config) -> String {
     match &recipients([spec, &config.live_provider], config)[..] {
         [] => "What you say and your screen stay on this computer.".into(),
-        who => format!("What you say and your screen go to {}.", who.join(", ")),
+        who => {
+            let gets = format!("What you say and your screen go to {}.", who.join(", "));
+            // It looks as if it stayed here, and it may be a proxy or the end of a tunnel.
+            let may_go_on = is_local(Job::Planner, spec, config) && !stays_here(Job::Planner, spec, config);
+            match may_go_on {
+                true => gets + " Dardo cannot know what the program there does with them.",
+                false => gets,
+            }
+        }
     }
 }
 
@@ -490,11 +498,16 @@ mod tests {
         let said = user.uses(OWN, Some(&b), None).await.unwrap();
         assert_eq!(keys_at(&after), [None]);
         assert_eq!(
+            said[1],
+            "What you say and your screen go to the OpenAI-compatible server at 127.0.0.1. Dardo cannot know what the \
+             program there does with them."
+        );
+        assert_eq!(
             said[2],
             format!(
                 "It is ready: reachable at {b} (1 model). The key in the test's memory is for {a}, and does not go to \
-                 this address. If this one needs a key, type dardo key openai-compatible, or set \
-                 OPENAI_COMPATIBLE_API_KEY in your environment."
+                 {b}. If this one needs a key, type dardo key openai-compatible, or set OPENAI_COMPATIBLE_API_KEY in \
+                 your environment."
             )
         );
         // As somebody writes it into the file by hand.
@@ -511,7 +524,6 @@ mod tests {
     async fn at_a_terminal_they_are_asked_for_the_key_of_the_new_address() {
         let a = "https://a.example/v1";
         let its_own = format!("k-before {a}");
-        let stays = format!("The key in the test's memory is for {a}, and does not go to this address.");
         for (typed, sent, kept) in [
             (
                 "k-after-1234",
@@ -524,11 +536,12 @@ mod tests {
             for is_typed in [true, false] {
                 let after = models(&["m"]);
                 let b = after.url("/v1");
+                let stays = format!("The key in the test's memory is for {a}, and does not go to {b}.");
                 let user = User::with(OWN, if is_typed { a } else { &b }, &its_own);
                 let at = is_typed.then_some(&*b);
                 let mut typist = Typist::new(&[typed]);
                 let said = user.uses(OWN, at, Some(&mut typist)).await.unwrap();
-                assert_eq!(typist.saw, [stays.clone(), format!("(unseen) {ITS_KEY}")]);
+                assert_eq!(typist.saw, [stays, format!("(unseen) {ITS_KEY}")]);
                 let got = keys_at(&after);
                 assert!(!got.is_empty() && got.iter().all(|key| *key == sent), "{got:?}");
                 let (file, key) = user.has();
@@ -649,9 +662,15 @@ mod tests {
         let user = User::with("groq:m", "https://api.groq.com/openai/v1", "gsk-saved");
         let said = user.uses("groq:m", Some(&at), None).await.unwrap();
         assert_eq!(
-            said[2],
-            "It needs a key. Type dardo key groq, or set GROQ_API_KEY in your environment. The key in the test's memory \
-             is for https://api.groq.com/openai/v1, and does not go to this address."
+            said[1..],
+            [
+                "What you say and your screen go to 127.0.0.1 in the place of Groq.".to_owned(),
+                format!(
+                    "It needs a key. Type dardo key groq, or set GROQ_API_KEY in your environment. The key in the \
+                     test's memory is for https://api.groq.com/openai/v1, and does not go to {at}."
+                ),
+                "Groq charges for the whole conversation again at every step.".to_owned(),
+            ]
         );
         assert_eq!(keys_at(&proxy), []);
 
@@ -670,9 +689,10 @@ mod tests {
         let user = User::with(OWN, a, &format!("k-before {a}"));
         let has = user.has();
         let why = format!(
-            "OpenAI-compatible needs a key. The key in the test's memory is for {a}, and does not go to this address. \
-             Type dardo use alone, which asks for its address, its key and its model, or set \
-             OPENAI_COMPATIBLE_API_KEY in your environment."
+            "OpenAI-compatible needs a key. The key in the test's memory is for {a}, and does not go to {}. Type dardo \
+             use alone, which asks for its address, its key and its model, or set OPENAI_COMPATIBLE_API_KEY in your \
+             environment.",
+            after.url("/v1")
         );
         let said = user.uses("openai-compatible", Some(&after.url("/v1")), None).await;
         assert_eq!((said, user.has()), (Err(Failure::Usage(why)), has));

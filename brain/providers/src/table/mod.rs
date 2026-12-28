@@ -171,6 +171,24 @@ mod tests {
     }
 
     #[test]
+    fn a_company_is_known_at_its_host_whatever_part_of_that_is_the_users() {
+        for (id, host, is_its) in [
+            ("openai", "api.openai.com", true),
+            ("openai", "api.openai.com.far.example", false),
+            ("azure", "mine.openai.azure.com", true),
+            ("azure", "openai.azure.com", false),
+            ("azure", "far.example.openai.azure.com", false),
+            ("azure", "mine.openai.azure.com.far.example", false),
+            ("bedrock", "bedrock-runtime.eu-west-1.amazonaws.com", true),
+            ("bedrock", "far.eu-west-1.amazonaws.com", false),
+            ("cloudflare", "api.cloudflare.com", true),
+            ("vllm", "localhost", false),
+        ] {
+            assert_eq!(find(id).unwrap().is_at(host), is_its, "{id} at {host}");
+        }
+    }
+
+    #[test]
     fn every_address_is_safe_and_can_be_put_before_a_path() {
         for provider in all() {
             let address = match provider.at {

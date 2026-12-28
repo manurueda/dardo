@@ -259,7 +259,10 @@ impl Computer<'_> {
                 format!("key kept in {place}"),
                 format!("needs its key, and {place} does not hand it out: {why}"),
             ),
-            (Some(MissingKey { is_for: Some(its), .. }), Some(place)) => self.no_key(&vendor).or(&stays(place, &its)),
+            (Some(MissingKey { is_for: Some(its), .. }), Some(place)) => {
+                let there = config.key_goes_to(spec).unwrap_or_default();
+                self.no_key(&vendor).or(&stays(place, &its, &there))
+            }
             // One may have a place, and be gone from there when it is read.
             _ => self.no_key(&vendor),
         }
@@ -509,7 +512,7 @@ mod tests {
             ("vllm", "k-never-shown https://a.example/v1"),
         ];
         let how = "type dardo key vllm, or set OPENAI_COMPATIBLE_API_KEY in your environment";
-        let stays = "The key in the test's memory is for https://a.example/v1, and does not go to this address.";
+        let stays = "The key in the test's memory is for https://a.example/v1, and does not go to URL.";
         for (spec, place, server, state, problem) in [
             (
                 "groq:m",
@@ -517,7 +520,7 @@ mod tests {
                 server(Answer::ok(MODELS)),
                 "key missing (GROQ_API_KEY)".to_owned(),
                 "needs a key. Type dardo key groq, or set GROQ_API_KEY in your environment. The key in the test's \
-                 memory is for https://api.groq.com/openai/v1, and does not go to this address."
+                 memory is for https://api.groq.com/openai/v1, and does not go to URL."
                     .to_owned(),
             ),
             (
@@ -546,8 +549,9 @@ mod tests {
                     .iter()
                     .all(|request| request.header("authorization").is_none())
             );
-            assert_eq!(access.problem.unwrap_or_default(), problem);
-            assert_eq!(access.state, state.replace("URL", &server.url("/v1")));
+            let there = |said: String| said.replace("URL", &server.url("/v1"));
+            assert_eq!(access.problem.unwrap_or_default(), there(problem));
+            assert_eq!(access.state, there(state));
         }
     }
 

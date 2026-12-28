@@ -218,4 +218,20 @@ impl Provider {
             At::Theirs(_) | At::With(_) | At::Program(_) => None,
         }
     }
+
+    /// Whether the company is at this host, of whose name a part may be the user's.
+    pub fn is_at(&self, host: &str) -> bool {
+        let (At::Web(address) | At::Theirs(address)) = self.at else {
+            return false;
+        };
+        let its = address.split('/').nth(2).unwrap_or_default();
+        let Some((before, (_, after))) = its
+            .split_once('<')
+            .and_then(|(before, rest)| Some((before, rest.split_once('>')?)))
+        else {
+            return host == its;
+        };
+        let theirs = host.strip_prefix(before).and_then(|host| host.strip_suffix(after));
+        theirs.is_some_and(|part| !part.is_empty() && !part.contains('.'))
+    }
 }

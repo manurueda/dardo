@@ -317,7 +317,7 @@ mod tests {
         ] {
             let auto = picked(stt, EarlySpeech::Auto);
             assert_eq!(hears_here(&auto), here, "{stt}");
-            assert!(!here || speech_is_local(stt, &auto), "{stt}");
+            assert!(!here || speech_is_local(stt), "{stt}");
             assert_eq!(early_enabled(&auto), here, "{stt}");
             assert!(early_enabled(&picked(stt, EarlySpeech::On)));
             assert!(!early_enabled(&picked(stt, EarlySpeech::Off)));

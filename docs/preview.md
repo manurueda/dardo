@@ -45,6 +45,7 @@ keeps none of it before the server has answered. With a server of your own, Clau
 - The address has to begin with `https://`, unless the server runs on the same computer: others on the way
   could read your screen. To one in your own network a tunnel leads, such as
   `ssh -L 8000:localhost:8000 you@that-computer`, and then its address is `http://localhost:8000/v1`.
+  Dardo says then that your screen goes to the server at localhost: where that hands it on to, it cannot know.
 - What Dardo tells a model is long: give yours a context length of 20,000 or more. Many servers give 4,096,
   and with Ollama Dardo sees to it by itself.
 - Leave out the key if it needs none.
