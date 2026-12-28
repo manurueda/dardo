@@ -280,7 +280,7 @@ impl OneYes {
             return Some(Answer::Is(Reply::Unasked(ALONE.into())));
         }
         let written = self.written.borrow().sent_from(on, by_return)?.to_owned();
-        let message = match one.agreed() {
+        let message = match one.message() {
             Some(message) => message.clone(),
             None => self.message(&one, on, &written)?,
         };

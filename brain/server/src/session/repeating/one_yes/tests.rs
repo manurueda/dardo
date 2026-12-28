@@ -294,18 +294,19 @@ async fn one_yes_is_asked_for_only_where_it_will_do() {
         hears.contains("before each message") && hears.contains("whose chat"),
         "{hears}"
     );
-    for turn in 1..3 {
+    for (turn, next) in [(1, "Message"), (2, "Message to Marta")] {
         pass(30).await;
         assert_eq!((questions(&world).len(), sent(&world)), (turn, turn - 1));
         assert!(!questions(&world)[turn - 1].contains("without asking"));
         answer(&world, true).await;
-        pass(570).await;
+        pass(30).await;
+        is_at(&world, field(next, CHAT, ""));
+        pass(540).await;
     }
-    is_at(&world, field("Message to Marta", CHAT, ""));
     pass(30).await;
     assert_eq!(questions(&world)[2..], [QUESTION]);
     answer(&world, true).await;
-    pass(1170).await;
+    pass(600).await;
     assert_eq!((sent(&world), questions(&world).len()), (4, 3));
 }
 
