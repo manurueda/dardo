@@ -2,6 +2,8 @@
 
 use std::cell::RefCell;
 
+use dardo_http::testing::{Answer, StubServer};
+
 use super::*;
 use crate::backend::{Capture, Deed, Frame};
 use crate::fakes::FakeHandles;
@@ -230,6 +232,19 @@ fn it_asks_time_after_time() {
 
     let nobody = computer.run(&SYSTEM, &["--fake"], &mut Script::new([]));
     assert!(nobody.unwrap_err().contains("--text"));
+}
+
+/// Whoever talks with them says it, and it stands in the task, too.
+#[test]
+fn an_answer_is_told_once() {
+    let server = StubServer::start((0..4).map(|_| Answer::words("DONE It is four.")));
+    let home = tempfile::tempdir().unwrap();
+    let env = env(home.path(), &[("DARDO_VLLM_BASE_URL", &server.url("/v1"))]);
+    let args = Args::read(&["--yes", "--decider", "local", "--provider", "vllm:sees"].map(String::from)).unwrap();
+    let mut user = Script::new(["one", "two"]);
+    assert_eq!(run(&SYSTEM, args, &env, &mut user), Ok(()));
+    let told = ["Thinking…", "It is four.", "Thinking…", "It is four."];
+    assert!(user.told.ends_with(&told.map(String::from)), "{:?}", user.told);
 }
 
 /// The agent would look for something on the screen to leave.

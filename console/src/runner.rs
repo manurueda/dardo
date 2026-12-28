@@ -226,12 +226,14 @@ fn finish(client: &mut Client, text: &str, terminal: &mut dyn Terminal) -> Resul
     let mut began = false;
     let mut trouble = None;
     let mut question = Question::default();
+    let mut read_last = None;
     loop {
         let event = client.pump(LOOK_EVERY);
-        let words = client.words();
+        let mut words = client.words();
         words.iter().for_each(|words| terminal.tell(words));
         let event = event?;
         question.heed(client, terminal, !words.is_empty())?;
+        read_last = words.pop().or(read_last);
         match event {
             // Refused before it was a task.
             Some(BrainEvent::Error(error)) if !began => return Ok(Err(error.message)),
@@ -240,7 +242,11 @@ fn finish(client: &mut Client, text: &str, terminal: &mut dyn Terminal) -> Resul
                 "done" => {
                     // Of what needed no model it is the line again, which they have read.
                     let note = last_note(task.notes).filter(|note| !note.starts_with("instant: "));
-                    terminal.tell(&note.unwrap_or("Done".into()));
+                    let note = note.unwrap_or("Done".into());
+                    // Who talks with them has said it already.
+                    if read_last.as_ref() != Some(&note) {
+                        terminal.tell(&note);
+                    }
                     return Ok(Ok(()));
                 }
                 "stopped" => {
