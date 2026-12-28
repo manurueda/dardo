@@ -70,6 +70,7 @@ pub struct Locks {
 /// A key such as Shift, Ctrl or AltGr, which changes what the others do.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Modifier {
+    /// 0: it stays without one.
     pub key: u8,
     pub is_control: bool,
 }

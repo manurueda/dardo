@@ -140,7 +140,17 @@ impl Server for Seat {
             let is_control = row == 2;
             keys.iter().map(move |key| Modifier { key: *key, is_control })
         });
-        Ok(keys.filter(|Modifier { key, .. }| *key != 0 && is_down(key)).collect())
+        let mut down: Vec<Modifier> = keys.filter(|Modifier { key, .. }| *key != 0 && is_down(key)).collect();
+        // With sticky keys Control stays when it was pressed twice, and nobody holds a key.
+        let state = self.x.conn.xkb_get_state(THE_KEYBOARD).map_err(e)?;
+        let state = state.reply().map_err(e)?;
+        if (state.locked_mods | state.latched_mods).contains(ModMask::CONTROL) {
+            down.push(Modifier {
+                key: 0,
+                is_control: true,
+            });
+        }
+        Ok(down)
     }
 
     fn user_did_something(&mut self) -> bool {

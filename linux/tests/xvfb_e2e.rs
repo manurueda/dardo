@@ -33,6 +33,8 @@ use dardo_linux::x11::{Seat, X11, X11Capture, start_monitor};
 use dardo_protocol::Mode;
 use dardo_protocol::brain::AxElement;
 use serde_json::Value;
+use x11rb::protocol::xkb::{ConnectionExt as _, Group};
+use x11rb::protocol::xproto::ModMask;
 
 /// The app it may see: a blue window.
 const APP: &str = "DARDO_FIXTURE_STATUS";
@@ -419,6 +421,38 @@ fn a_text_waits_while_somebody_else_holds_control() {
         "{soon} {later}"
     );
     wait_for("the rest of it", || name_in(APP) == text);
+}
+
+/// Sticky keys do that when it is pressed twice, and then nobody holds it.
+fn control_stays(stays: bool) {
+    let (conn, _) = x11rb::connect(None).unwrap();
+    conn.xkb_use_extension(1, 0).unwrap().reply().unwrap();
+    let (none, control) = (ModMask::from(0u16), ModMask::CONTROL);
+    let locked = if stays { control } else { none };
+    let set = conn.xkb_latch_lock_state(256, control, locked, false, Group::M1, none, false, 0);
+    set.unwrap().check().unwrap();
+}
+
+#[test]
+fn a_text_waits_while_control_stays_without_a_finger() {
+    if !enabled() {
+        return;
+    }
+    let mut hands = Hands::new(seat()).unwrap();
+    post(
+        &mut hands,
+        &format!("click {}\npress control+a", place(APP, "Name")),
+        None,
+    )
+    .unwrap();
+    control_stays(true);
+    let somebody = thread::spawn(|| {
+        thread::sleep(Duration::from_millis(700));
+        control_stays(false);
+    });
+    assert_eq!(post(&mut hands, "type \"Wait for me.\"", None), Ok(()));
+    somebody.join().unwrap();
+    wait_for("all of it", || name_in(APP) == "Wait for me.");
 }
 
 fn use_layouts(names: &str) {
