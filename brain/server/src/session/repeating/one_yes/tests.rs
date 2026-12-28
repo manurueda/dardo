@@ -481,12 +481,9 @@ async fn what_can_send_nothing_is_pressed() {
     }
     // A page is looked for by its address.
     let world = chat(&writes("chat.example")).await;
-    begins(&world, ASKS, true).await.unwrap();
+    is_at(&world, field("Adress- und Suchleiste", CHAT, ""));
     world.app.there.replace(None);
-    world
-        .app
-        .focused
-        .replace(Some(field("Adress- und Suchleiste", CHAT, "")));
+    begins(&world, ASKS, true).await.unwrap();
     pass(30).await;
     assert_eq!(world.app.lines().len(), 2, "{:?}", world.app.lines());
 }
