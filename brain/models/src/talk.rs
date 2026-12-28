@@ -387,6 +387,7 @@ mod tests {
             (vec![busy(None); 4], false, 7.0),
             (vec![busy(Some(30.0)); 2], true, 60.0),
             (vec![busy(Some(90.0))], false, 0.0),
+            (vec![busy(Some(f64::INFINITY))], false, 0.0),
             (vec![reset()], true, 1.0),
             (vec![reset(), reset()], false, 1.0),
             (vec![ModelError::new(Cause::TimedOut, "late")], false, 0.0),

@@ -257,7 +257,8 @@ pub struct ModelError {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Cause {
-    /// The server answered with an error status, and how long it asks to wait.
+    /// The server answered with an error status, and how many seconds it asks to wait. Without an end: it gives no more
+    /// today, and does not say until when.
     Status { code: u16, retry_after: Option<f64> },
     /// It could not be reached, or its reply broke off. What it had written before counts.
     Network,
@@ -328,6 +329,10 @@ impl ModelError {
             return None;
         }
         match self.cause {
+            Cause::Status {
+                retry_after: Some(wait),
+                ..
+            } if wait.is_infinite() => None,
             Cause::Status { code, retry_after } if BLIPS.contains(&code) => {
                 Some(retry_after.map_or(BLIP_WAIT_S, |s| s.min(BLIP_MAX_WAIT_S)))
             }
@@ -440,6 +445,7 @@ mod tests {
             ModelError::refused(Some("x")),
             ModelError::other("x"),
             ModelError::status(429, None, "pay first").means(Trouble::NoMoney { of: "OpenAI" }),
+            ModelError::status(429, Some(f64::INFINITY), "no more today"),
         ] {
             assert_eq!(e.blip_delay(), None, "{e}");
         }

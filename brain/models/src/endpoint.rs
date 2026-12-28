@@ -214,7 +214,7 @@ impl Endpoint {
             return e;
         }
         let (code, wait) = match e.cause {
-            Cause::Status { code, retry_after } => (Some(code), retry_after),
+            Cause::Status { code, retry_after } => (Some(code), retry_after.filter(|wait| wait.is_finite())),
             Cause::Other => (None, None),
             Cause::Network | Cause::TimedOut | Cause::Refused | Cause::SignedOut => return e,
         };
@@ -496,7 +496,12 @@ mod tests {
     #[test]
     fn how_long_to_wait_is_in_whole_seconds() {
         let groq = groq();
-        for (retry_after, wait) in [(Some(61.2), Some(62)), (Some(0.0), Some(0)), (None, None)] {
+        for (retry_after, wait) in [
+            (Some(61.2), Some(62)),
+            (Some(0.0), Some(0)),
+            (Some(f64::INFINITY), None),
+            (None, None),
+        ] {
             let e = groq.explain(ModelError::status(429, retry_after, "HTTP 429 from there: slow down"));
             assert_eq!(e.trouble(), Some(&Trouble::NoMore { of: "Groq", wait }));
         }

@@ -112,12 +112,18 @@ pub(crate) fn seconds(value: &str) -> Option<f64> {
     value.trim().parse().ok().filter(|s: &f64| s.is_finite() && *s >= 0.0)
 }
 
-/// Google says it only there: `{"error": {"details": [{"retryDelay": "36s"}]}}`.
+/// Google says it only there: `{"error": {"details": [{"retryDelay": "36s"}]}}`. It names such a wait beside a quota
+/// of the day, too, `{"violations": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]}`, and after it
+/// they give no more either.
 fn asks_to_wait(body: &[u8]) -> Option<f64> {
     let body: Value = serde_json::from_slice(body).ok()?;
-    let error = body.get(0).unwrap_or(&body).get("error")?;
-    let mut details = error.get("details")?.as_array()?.iter();
-    let wait = details.find_map(|detail| detail.get("retryDelay")?.as_str())?;
+    let details = body.get(0).unwrap_or(&body).get("error")?.get("details")?.as_array()?;
+    let quotas = details.iter().filter_map(|detail| detail.get("violations")?.as_array());
+    let mut names = quotas.flatten().filter_map(|quota| quota.get("quotaId")?.as_str());
+    if names.any(|name| name.contains("PerDay")) {
+        return Some(f64::INFINITY);
+    }
+    let wait = details.iter().find_map(|detail| detail.get("retryDelay")?.as_str())?;
     seconds(wait.strip_suffix('s')?)
 }
 
@@ -207,6 +213,7 @@ mod tests {
         let quota = r#"{"@type": "type.googleapis.com/google.rpc.QuotaFailure", "violations": []}"#;
         let info = r#"{"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "36.5s"}"#;
         let error = |details: &str| format!(r#"{{"error": {{"message": "quota", "details": {details}}}}}"#);
+        let of = |quota: &str| format!(r#"{{"violations": [{{"quotaId": "{quota}"}}]}}"#);
         let both = error(&format!("[{quota}, {info}]"));
         for (body, header, wait) in [
             (both.clone(), None, Some(36.5)),
@@ -216,6 +223,22 @@ mod tests {
             (error(&format!("[{quota}]")), None, None),
             (error(r#"[{"retryDelay": "soon"}]"#), None, None),
             (error(r#""none""#), None, None),
+            (
+                error(&format!(
+                    "[{}, {info}]",
+                    of("GenerateRequestsPerMinutePerProjectPerModel-FreeTier")
+                )),
+                None,
+                Some(36.5),
+            ),
+            (
+                error(&format!(
+                    "[{}, {info}]",
+                    of("GenerateRequestsPerDayPerProjectPerModel-FreeTier")
+                )),
+                None,
+                Some(f64::INFINITY),
+            ),
         ] {
             let e = HttpError::status("google.example", 429, header, body.as_bytes());
             let expected = Problem::Status {
