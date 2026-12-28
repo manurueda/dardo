@@ -4,7 +4,7 @@ use std::rc::{Rc, Weak};
 
 use dardo_data::End;
 use dardo_gate::early::Why;
-use dardo_gate::{Asks, Question, Reply};
+use dardo_gate::{Asks, Looked, Question, Reply};
 use dardo_instant::{is_dictation, is_unfinished};
 use dardo_kernel::Model;
 use dardo_kernel::job::unless;
@@ -483,7 +483,8 @@ impl Desk for LiveDesk {
             // who had theirs by that can be on it by mistake. And some want no questions at all.
             let asks_nothing = self.place.terms.asks() == Asks::AtOnce || theirs.asks_nothing();
             let is_named = || theirs.sends_to(&to) && !self.asked.had_one(&to);
-            let is_sure = !self.asked.is_in_doubt();
+            // More names may come.
+            let is_sure = !self.asked.is_in_doubt() && self.asked.looked_for_a_word() != Looked::Last;
             let is_said = is_sure && self.place.terms.may().sends && (asks_nothing || is_named());
             let turn = match is_said {
                 true => None,

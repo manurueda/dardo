@@ -42,6 +42,8 @@ const NOBODY_CAN_SAY: &str = "nobody can say what it presses";
 /// So often a payment that they only hear of may cost something else than they heard, and still go by itself. A price that
 /// goes on like that would be let go by whoever looks away.
 const MAY_MOVE: u32 = 1;
+/// Why what they have not said to the end waits for a yes.
+const MAY_GO_ON: &str = "the user may not have said all of it";
 /// The model may have read their words another way than they stand there. It hears this once,
 /// and after that what it writes is what they want: who chose to have no questions gets none.
 const SAID_NO: &str = "not without a second look: they said no to something, or to wait. If that was about this, leave it, \
@@ -139,6 +141,18 @@ impl Default for May {
     }
 }
 
+/// Whether they looked for a word while they said something: "tell her that…", "eh…". He who dictates like that goes on
+/// after a silence that is the end of it for anybody else.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Looked {
+    #[default]
+    Never,
+    /// They have found it, and said more since.
+    Before,
+    /// That is where it ends.
+    Last,
+}
+
 /// The user's side of the gate.
 pub trait Confirm {
     /// What they asked for, with all that they said about it until now. Without
@@ -175,6 +189,16 @@ pub trait Confirm {
     /// runs, and nobody is asked anything. Without this, they have.
     fn has_finished(&self) -> bool {
         true
+    }
+
+    /// Whether they looked for a word while they said what the lines are for. Without this, they never do.
+    fn looked_for_a_word(&self) -> Looked {
+        Looked::Never
+    }
+
+    /// Ends when they have been silent for so long that nothing more comes of it. False: they talk again before that.
+    fn stays_silent(&self) -> LocalBoxFuture<'_, bool> {
+        Box::pin(ready(true))
     }
 
     /// The number of what they are asking for. What ran early for another one counts no
@@ -378,6 +402,18 @@ impl Gate {
             let is_final = self.waits(cmd, &verdict).is_some();
             verdict = verdict.or_stricter(is_final.then(|| Verdict::confirm(MAY_BE_A_NO)));
         }
+        if let Some(why) = self.waits_for_the_rest(cmd, &verdict) {
+            if !self.user.stays_silent().await {
+                self.user.holds_back(cmd, &verdict);
+                return verdict.waiting(why);
+            }
+            if self.user.looked_for_a_word() == Looked::Last {
+                let does = verdict.does.clone();
+                let asks = Verdict::confirm(MAY_GO_ON);
+                verdict = verdict.or_stricter(Some(Verdict { does, ..asks }));
+                verdict.needs_yes = true;
+            }
+        }
         if !verdict.unasked {
             self.user.decided(cmd, &verdict);
         }
@@ -458,6 +494,12 @@ impl Gate {
         self.user.asked_for().is_in_doubt()
     }
 
+    /// What they want may still change: they talk, words of theirs were lost, or they looked for one. Then each line needs a
+    /// look at what it [lands on](Verdict::lands_on) now.
+    pub fn may_change(&self) -> bool {
+        !self.has_finished() || self.is_in_doubt() || self.user.looked_for_a_word() != Looked::Never
+    }
+
     /// This line would send a message by their yes to a list of them, or it is one of those and a
     /// word of theirs holds it back for a look. `checked`: what was said of it ahead. What they
     /// say just now can be about whoever gets it.
@@ -522,6 +564,22 @@ impl Gate {
             Early::Yes(_) => Some(verdict.gravest()),
             Early::Waits(why) => Some(why),
         }
+    }
+
+    /// Why this line waits for more than the end of what they said: they looked for a word in it, and it writes something
+    /// or cannot be taken back. Whether it goes out then or they are asked: each piece would bring a question of its own.
+    fn waits_for_the_rest(&self, cmd: &Command, verdict: &Verdict) -> Option<Why> {
+        let is_known = self.user.looked_for_a_word() == Looked::Never;
+        if is_known || verdict.action == Action::Deny || verdict.is_early || verdict.lets_go || verdict.own {
+            return None;
+        }
+        let why = self.waits(cmd, verdict)?;
+        let on = verdict.target.as_deref();
+        // Nobody can say what it presses, and it may be what sends the text.
+        let is_blind = uses_a_button(cmd) && on.is_none() && self.keyboard.has_a_draft();
+        let is_heavy = why != Why::Unknown || verdict.does.as_ref().is_some_and(|does| !does.is_empty());
+        let is_final = is_heavy || is_blind || cmd.typed().is_some();
+        (is_final && !on.is_some_and(is_search)).then_some(why)
     }
 
     /// When nobody knows what it does, it may be anything.

@@ -3,14 +3,16 @@
 
 use std::rc::Rc;
 
+use dardo_gate::Looked;
 use dardo_gate::early::Why;
 use dardo_instant::Last;
 use dardo_list::Did;
 use dardo_live::{Before, Desk};
 use futures_util::future::join;
+use tokio::time::Instant;
 
 use super::*;
-use crate::session::asked::tests::{FakeWork, SAID, TYPED, with_a_list};
+use crate::session::asked::tests::{FakeWork, SAID, SILENT, TYPED, with_a_list};
 use crate::session::desk::LiveDesk;
 use crate::session::spoken::Spoken;
 use crate::session::trace::Trace;
@@ -119,11 +121,37 @@ async fn once_words_were_lost_they_are_asked_about_what_they_said_themselves() {
 
     // The same of a list of messages, with everybody on it named.
     desk.tell(heard("tell Nora that I moved", false));
-    for (is_lost, asked) in [(false, 1), (true, 2)] {
+    for (is_lost, looked, asked) in [
+        (false, Looked::Never, 1),
+        (true, Looked::Never, 2),
+        (false, Looked::Before, 2),
+        (false, Looked::Last, 3),
+    ] {
         list.1.set(is_lost);
+        list.2.set(looked);
         let messages = Plan::of_messages(&["Nora: the new house".into()]).unwrap();
         assert_eq!(desk.agrees(messages, Before::Unasked).await, Ok(()));
-        assert_eq!((talk.asks(), list.1.get()), (asked, false), "{is_lost}");
+        assert_eq!((talk.asks(), list.1.get()), (asked, false), "{is_lost}, {looked:?}");
+    }
+}
+
+/// "Escribe llego tarde y envíalo, eh…" The rest of it can still come, and nobody has to ask for it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn once_they_looked_for_a_word_what_goes_out_waits_until_they_are_silent() {
+    for (looked, asked) in [(Looked::Never, 0), (Looked::Before, 0), (Looked::Last, 1)] {
+        let talk = Talk::with(&["undo"]);
+        let Talk { world, desk, list } = &talk;
+        world.place.client.did(Last::wrote(world.place.clock.now()));
+        desk.tell(heard(WRITES_AND_SENDS, false));
+        sleep(Duration::from_millis(1)).await;
+        desk.works_for(Some(TYPED));
+        list.2.set(looked);
+        let began = Instant::now();
+        let sent = desk.order(WRITES_AND_SENDS).unwrap().run.await;
+        assert!(matches!(sent, Ordered::Done(_)), "{sent:?}");
+        assert_eq!(world.app.lines(), ["type \"llego tarde\"", "press return"]);
+        assert_eq!(talk.asks(), asked, "{looked:?}");
+        assert_eq!(began.elapsed() >= SILENT, looked != Looked::Never, "{looked:?}");
     }
 }
 

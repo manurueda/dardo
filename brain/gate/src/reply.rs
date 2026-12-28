@@ -4,7 +4,7 @@ use dardo_language::theirs;
 use dardo_text::text::without_stop;
 use dardo_text::tongue::Tongue;
 
-use crate::asked_for::{is_no, only_refuses, says_yes_to};
+use crate::asked_for::{has_a_no, is_no, only_refuses, says_yes_to};
 use crate::asks_first::besides_no_questions;
 use crate::effect::Effects;
 use crate::rows::says_ja;
@@ -86,6 +86,13 @@ pub fn is_an_answer(words: &str) -> bool {
 /// nothing does.
 pub fn is_yes_or_no(words: &str) -> bool {
     agrees(words) || is_neither(words) || is_no(words) || is_yes_to_all(words, agrees)
+}
+
+/// They answer, whatever they say behind it: "yes, and open the notes", "send it and close that", "no, at five".
+pub fn answers_first(words: &str) -> bool {
+    let ends = words.match_indices(' ').map(|(at, _)| at).chain([words.len()]);
+    let mut firsts = ends.take(3).map(|end| &words[..end]);
+    firsts.any(|first| lets_go(first) || is_no(first)) || has_a_no(words)
 }
 
 impl Question {
@@ -303,6 +310,32 @@ mod tests {
         }
         assert!(Reply::Yes.is_a_yes() && Reply::YesToAll("sí a todo".into()).is_a_yes());
         assert!(!Reply::No.is_a_yes() && !Reply::Else("sí, pero mañana".into()).is_a_yes());
+    }
+
+    #[test]
+    fn an_answer_can_have_more_behind_it() {
+        for words in [
+            "Yes. And open the notes.",
+            "Yes and open the notes.",
+            "Send it and close the window.",
+            "No, at five.",
+            "Sí, y abre las notas.",
+            "Vale, y que lleve el pan.",
+            "Envíalo y abre las notas.",
+            "No, a las cinco.",
+            "Espera, falta una cosa.",
+        ] {
+            assert!(answers_first(words), "{words}");
+        }
+        for words in [
+            "And that she can begin.",
+            "And to keep me a seat.",
+            "Y que lleve ella el pan.",
+            "Y la sopa.",
+            "Eh… y que me guarde un sitio.",
+        ] {
+            assert!(!answers_first(words), "{words}");
+        }
     }
 
     /// It pays nothing, and sends no list of messages that they were asked about before

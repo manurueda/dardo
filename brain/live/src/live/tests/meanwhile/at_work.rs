@@ -293,6 +293,30 @@ async fn what_they_add_to_a_yes_is_for_the_list_once_the_line_has_run() {
     .await;
 }
 
+/// They were asked about a line, and they go on as if nobody had. So they dictate in pieces, and what goes out next waits
+/// until there are no more. Whoever says what to change has finished.
+#[tokio::test(start_paused = true)]
+async fn whoever_goes_on_over_a_question_is_waited_for() {
+    for (more, waits) in [("and that she can begin", true), ("no, at five", false)] {
+        plays(async {
+            let replies = ["press cmd+1\nDONE Sent.", "press cmd+2\npress enter\nDONE Sent."];
+            let call = WithAList::start(&["write to Ana", more], replies, []).await;
+            call.world.desk.ask("may I?");
+            call.talks(600, 1_000).await;
+            call.talks(600, 200).await;
+            call.world.desk.asks.take();
+            call.hear(quiet(5_000)).await;
+            let ran = ["press cmd+1", "press cmd+2", "press enter"];
+            let (at_once, later) = ran.split_at(3 - usize::from(waits));
+            assert_eq!(call.ran(), at_once, "{more}");
+            call.hear(quiet(A_WHILE)).await;
+            assert_eq!(call.ran(), later, "{more}");
+            assert!(call.is_through(), "{more}: {:?}", call.states());
+        })
+        .await;
+    }
+}
+
 /// It asks while they talk, so they hear that when they have finished. What they said meanwhile is no answer to it, and
 /// waits behind it. What they say then is one, and goes to the model as it is.
 #[tokio::test(start_paused = true)]
