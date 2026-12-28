@@ -22,7 +22,7 @@ use futures_util::future::{LocalBoxFuture, ready};
 use super::asked::Asked;
 use super::client::{Client, Money, Silence, TELLS_WITHIN, is_observed, observed};
 use super::paying::Paying;
-use super::repeating::Answer;
+use super::repeating::{Answer, TAKES_ITS_TIME};
 use super::reported::name;
 use super::terms::{Terms, is_app_name};
 use super::trace::Trace;
@@ -219,7 +219,8 @@ impl Hands for RunHands {
             return Box::pin(ready(None));
         }
         let (client, clock) = (self.client.clone(), self.clock);
-        Box::pin(async move { client.focused(clock, TELLS_WITHIN).await.map(Arc::new) })
+        let within = self.asked.one_yes().map_or(TELLS_WITHIN, |_| TAKES_ITS_TIME);
+        Box::pin(async move { client.focused(clock, within).await.map(Arc::new) })
     }
 
     fn can_tell(&self, places: &[Point]) -> bool {

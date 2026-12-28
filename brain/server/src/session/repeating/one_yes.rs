@@ -12,8 +12,8 @@ use dardo_gate::{
     may_send_unseen, reader, speaks_against,
 };
 use dardo_kernel::Frame;
-use dardo_kernel::decider::{self, Observation, SHOWN, goes_to, is_so};
-use dardo_lines::apps::is_browser;
+use dardo_kernel::decider::{self, NOT_SHOWN, Observation, SHOWN, asks_for, goes_to, is_so};
+use dardo_lines::apps::{is_browser, is_terminal, is_terminal_by_name};
 use dardo_lines::keys::has_line_break;
 use dardo_lines::repeating::{Message, Words};
 use dardo_lines::{Command, Element, quote};
@@ -34,6 +34,8 @@ use crate::session::workplace::Workplace;
 
 /// So often it looks anew when they were at something meanwhile. Then it asks them: they are there.
 const LOOKS: usize = 10;
+/// An app that is busy may say late what is there. Nobody waits for this turn, and without that word they are asked.
+pub const TAKES_ITS_TIME: Duration = Duration::from_secs(2);
 /// So long an app may take to draw what was typed. When nothing has changed by then, nobody knows what stands there.
 const DRAWS_WITHIN: Duration = Duration::from_secs(3);
 /// So long it rests then, and so long somebody waits for that. A caret that blinks never does.
@@ -55,7 +57,7 @@ const IS_SO: &str = "what they wait for has happened by now, so this one is not 
 pub enum Answer {
     /// Nobody asks them.
     Is(Reply),
-    /// The same, and it runs. It is no message: with nothing written it only opens a chat.
+    /// The same, and it runs. It is no message: with nothing written it only opens a chat, or it looks for one.
     Opens,
     /// They have not been asked about this one yet. Their yes to this question is good for each message like this.
     Once(String, Message),
@@ -92,6 +94,8 @@ pub struct OneYes {
 struct Sees {
     goes_there: bool,
     is_so: bool,
+    /// Money, a code and the like, in words that nobody has read.
+    asks_for: bool,
 }
 
 impl OneYes {
@@ -233,12 +237,8 @@ impl OneYes {
         if self.stands_there() {
             return Some(Unseen::Typed);
         }
-        let (client, clock) = (&self.place.client, self.place.clock);
-        let has_the_keys = match self.place.terms.can("ax.focus") {
-            true => client.focused(clock, TELLS_WITHIN).await,
-            false => None,
-        };
         let is_draft = |field: &Element| is_begun(slice::from_ref(field)) && !is_name(&field.value, &one);
+        let has_the_keys = self.has_the_keys().await;
         // On a Mac only the list says what is written there.
         let field = has_the_keys.into_iter().chain(self.listed().await).find(is_draft)?;
         // Behind their windows it is where they are themselves.
@@ -282,13 +282,17 @@ impl OneYes {
             let is_written = self.stands_there() || is_begun(&self.listed().await);
             return (!is_written).then_some(Answer::Opens);
         }
+        let written = self.written.borrow().sent_from(on, by_return).map(str::to_owned);
+        if only_sends && is_free && by_return && self.looks_for(&one, written.as_deref()).await {
+            return Some(Answer::Opens);
+        }
         if one.asks_each || !only_sends || !is_free || !by_return && !on.is_some_and(is_send) {
             return None;
         }
         if line.typed().is_some_and(has_line_break) {
             return Some(Answer::Is(Reply::Unasked(ALONE.into())));
         }
-        let written = self.written.borrow().sent_from(on, by_return)?.to_owned();
+        let written = written?;
         let message = match one.agreed() {
             Some(message) => message.clone(),
             None => self.message(&one, on, &written)?,
@@ -309,7 +313,7 @@ impl OneYes {
             return None;
         }
         // They may have stopped or changed it meanwhile.
-        if !sees.goes_there || self.repeat()?.agreed() != one.agreed() {
+        if !sees.goes_there || sees.asks_for || self.repeat()?.agreed() != one.agreed() {
             return None;
         }
         if one.agreed().is_some() {
@@ -321,10 +325,26 @@ impl OneYes {
         fits.then_some(Answer::Once(asks, message))
     }
 
+    /// Many an app finds somebody by their name and Return, and nobody gets what is looked for. The app has to say so now:
+    /// what the plan says of the keys can be old.
+    async fn looks_for(&self, one: &Repeat, written: Option<&str>) -> bool {
+        written.is_some_and(|text| is_name(text, one))
+            && self.has_the_keys().await.is_some_and(|on| gets_to_nobody(&on))
+    }
+
+    /// What has the keys now, as far as its app says that.
+    async fn has_the_keys(&self) -> Option<Element> {
+        let place = &self.place;
+        match place.terms.can("ax.focus") {
+            true => place.client.focused(place.clock, TAKES_ITS_TIME).await,
+            false => None,
+        }
+    }
+
     /// What the app in front shows, as far as it says that.
     async fn listed(&self) -> Vec<Element> {
         match self.place.terms.can("ax.query") {
-            true => self.place.client.in_front(TELLS_WITHIN).await.unwrap_or_default(),
+            true => self.place.client.in_front(TAKES_ITS_TIME).await.unwrap_or_default(),
             false => vec![],
         }
     }
@@ -400,7 +420,9 @@ impl OneYes {
         let judge = self.planning.looker().ok()??;
         // "Ask her each ten minutes until she has answered": she may have, by now.
         let ends = one.wish.is.as_deref().filter(|_| one.wish.then.is_none());
-        let questions: Vec<_> = [goes_to()].into_iter().chain(ends.map(|_| is_so())).collect();
+        let is_new = matches!(message.words, Words::New(_));
+        let questions = [Some(goes_to()), ends.map(|_| is_so()), is_new.then(asks_for)];
+        let questions: Vec<_> = questions.into_iter().flatten().collect();
         let mut state = times(one);
         let theirs = [
             (decider::TO, &*message.to),
@@ -408,6 +430,7 @@ impl OneYes {
             (decider::WORDS, written),
         ];
         state.extend(theirs.map(|(name, says)| (name.to_owned(), json!(says))));
+        state.extend(is_new.then(|| (decider::WISH.to_owned(), json!(deed(&one.wish)))));
         let mut since = self.ran_at.get()?;
         for _ in 0..LOOKS {
             if are_at_something(client) {
@@ -430,6 +453,7 @@ impl OneYes {
                     goes_there: on("goes_to").is_some_and(|it| it.is_surely(SHOWN, SURE)),
                     // A doubt about this one sends nothing either.
                     is_so: on("is_so").is_some_and(|it| it.choice() == Some(SHOWN)),
+                    asks_for: is_new && !on("asks_for").is_some_and(|it| it.is_surely(NOT_SHOWN, SURE)),
                 });
             }
             since = place.clock.now();
@@ -438,13 +462,23 @@ impl OneYes {
     }
 }
 
+/// As the computer finds the app of this name, when it says so.
+async fn named(place: &Workplace, app: &str) -> Option<Element> {
+    match place.terms.can("ax.app") {
+        true => place.client.app(app).await,
+        false => None,
+    }
+}
+
+/// What is sent there is a command, and each of them waits for the user.
+pub async fn is_a_terminal(place: &Workplace, app: &str) -> bool {
+    is_terminal_by_name(app) || named(place, app).await.is_some_and(|found| is_terminal(&found.app))
+}
+
 /// Whether that is in the app of this name. What nobody can tell is not. `on`: what has the keys or is under a click,
 /// when that is known.
 pub async fn is_in(place: &Workplace, app: &str, on: Option<&Element>) -> bool {
-    let named = match place.terms.can("ax.app") {
-        true => place.client.app(app).await,
-        false => None,
-    };
+    let named = named(place, app).await;
     let known = |id: &str| Some(id.to_owned()).filter(|id| !id.is_empty());
     let there = on.and_then(|on| known(&on.app));
     if let Some((there, id)) = there.as_ref().zip(named.as_ref().and_then(|named| known(&named.app))) {

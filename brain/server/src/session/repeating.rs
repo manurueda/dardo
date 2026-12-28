@@ -27,8 +27,8 @@ use serde_json::{Map, Value, json};
 use tokio::sync::watch::Receiver;
 use tokio::time::{sleep, timeout};
 
-use self::one_yes::is_in;
-pub use self::one_yes::{Answer, OneYes};
+pub use self::one_yes::{Answer, OneYes, TAKES_ITS_TIME};
+use self::one_yes::{is_a_terminal, is_in};
 use self::question::{one_more, question};
 use self::said::is_said;
 use super::agreed;
@@ -197,7 +197,7 @@ impl<T: Fn() -> Option<Rc<Turn>>> Asks<'_, T> {
             repeats.change(|all| all.asks_each_time(&begun.id));
             Ok(format!("{begun}, and Dardo asks them before each message of it"))
         };
-        if asks_first || AskedFor::in_words(deed(&wish)).may_cost() {
+        if asks_first || AskedFor::in_words(deed(&wish)).may_cost() || is_a_terminal(place, app).await {
             return asks_each(wish, message);
         }
         // The same line once more, or with another number of theirs in it: that is no message more.

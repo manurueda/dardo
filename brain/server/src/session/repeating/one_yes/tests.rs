@@ -487,13 +487,13 @@ async fn somebody_looks_also_where_the_app_says_nothing() {
             (Some(&window), judged_by_words()),
             (Some(&window), judged()),
         ] {
-            for goes_there in [SHOWN, NOT_SHOWN] {
+            for (goes_there, seconds) in [(SHOWN, 11 * 600), (NOT_SHOWN, 30)] {
                 let settings = json!({"confirmations": false, "sends": true});
                 let world = chat_judged(model(WRITES), settings, judge.clone()).await;
                 drop((world.app.there.take(), world.app.focused.replace(told.cloned())));
                 sees(&world, goes_there, NOT_SHOWN);
                 begins(&world, &wish, true).await.unwrap();
-                pass(11 * 600).await;
+                pass(seconds).await;
                 let is_right = match goes_there {
                     SHOWN => (sent(&world), questions(&world).len()) == (10, 2),
                     _ => waits(&world, 1),
