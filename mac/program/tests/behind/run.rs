@@ -244,25 +244,7 @@ fn things(pages: &[Page], panel: &Rc<Cell<bool>>) -> Vec<Thing> {
             closes: false,
         }));
     }
-    let messages: [([_; 2], fn() -> Act, _); 2] = [
-        (
-            [
-                "writes to a chat in a Chrome that always paints",
-                "writes to a chat in a Chrome as people have it",
-            ],
-            || writes(page::TWO_LINES[0], "press return\n", true),
-            page::TWO_LINES[1],
-        ),
-        (
-            [
-                "writes much to a chat that always paints",
-                "writes much to a chat as people have it",
-            ],
-            || sends(page::LONG),
-            page::LONG,
-        ),
-    ];
-    for (names, act, sent) in messages {
+    let mut to_a_chat = |names: [&'static str; 2], act: fn() -> Act, sent: &str| {
         things.extend(pages.iter().enumerate().map(|(n, page)| Thing {
             name: names[n],
             words: "Tell Ada about the boat on that page, and send it",
@@ -273,7 +255,17 @@ fn things(pages: &[Page], panel: &Rc<Cell<bool>>) -> Vec<Thing> {
             asks_for_the_front: false,
             closes: false,
         }));
-    }
+    };
+    let names = [
+        "writes to a chat in a Chrome that always paints",
+        "writes to a chat in a Chrome as people have it",
+    ];
+    to_a_chat(names, || writes(page::TYPED, "press return\n", true), page::SENT);
+    let names = [
+        "writes much to a chat that always paints",
+        "writes much to a chat as people have it",
+    ];
+    to_a_chat(names, || sends(page::LONG), page::LONG);
     let closes = chat(
         "closes its last window",
         "I am through with the chats of today",

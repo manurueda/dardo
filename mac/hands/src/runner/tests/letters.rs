@@ -24,6 +24,7 @@ fn pieces(text: &str) -> Vec<Input> {
 /// Where a message is written, with the caret at its start.
 fn message_box() -> Arc<FakeElement> {
     let field = FakeElement::new("AXTextArea").holding("");
+    let field = field.placed(Rect::new(140.0, 140.0, 100.0, 20.0));
     field.with("AXSelectedTextRange", Attribute::Range(0, 0))
 }
 
@@ -35,9 +36,8 @@ fn of_chrome(element: Arc<FakeElement>) -> Arc<FakeElement> {
 impl World {
     /// Notes shows this in a page. The app that does not say that it has the keys.
     fn show_in_page(&self, element: Arc<FakeElement>) -> [Arc<FakeElement>; 2] {
-        let area = Rect::new(140.0, 140.0, 100.0, 20.0);
-        let element = element.of(NOTES).placed(area);
-        let page = FakeElement::new("AXWebArea").of(NOTES).placed(area);
+        let element = element.of(NOTES);
+        let page = FakeElement::new("AXWebArea").of(NOTES);
         let is_of_chrome = (element.clone() as Handle).get("ChromeAXNodeId").is_some();
         let page = if is_of_chrome { of_chrome(page) } else { page };
         let page = page.around(std::slice::from_ref(&element));
@@ -167,7 +167,9 @@ fn a_new_line_is_what_it_is_in_that_field_of_a_page() {
     let enter = [Input::KeyDown("return"), Input::KeyUp("return")];
     let class = |name: &str| message_box().with("AXDOMClassList", Attribute::Text(name.into()));
     let named = |name: &str| message_box().with("AXDescription", Attribute::Text(name.into()));
+    let sized = |w, h| message_box().placed(Rect::new(140.0, 140.0, w, h));
     let line = FakeElement::new("AXTextField").holding("");
+    let terminal = FakeElement::new("AXTextField").placed(Rect::new(140.0, 140.0, 1.0, 0.0));
     let cases = [
         (message_box(), SHIFT_RETURN.to_vec(), "a message"),
         (class("composer rich"), SHIFT_RETURN.to_vec(), "of no known kind"),
@@ -176,12 +178,10 @@ fn a_new_line_is_what_it_is_in_that_field_of_a_page() {
             enter.to_vec(),
             "a cell of a notebook",
         ),
-        (
-            class("inputarea monaco-mouse-cursor-text"),
-            enter.to_vec(),
-            "an editor of code",
-        ),
+        (sized(0.0, 0.0), enter.to_vec(), "an older one"),
+        (sized(1.0, 18.0), enter.to_vec(), "an editor of code"),
         (named("Document content"), enter.to_vec(), "a document"),
+        (terminal, enter.to_vec(), "a terminal"),
         (line, letters(" "), "one line"),
     ];
     for (element, between, what) in cases {

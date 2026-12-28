@@ -34,11 +34,11 @@ pub const TRIPS: [&str; 5] = [
     "Five tickets to Oslo",
 ];
 
-/// What goes into its chat, as a line types it and as the page tells of it.
-pub const TWO_LINES: [&str; 2] = [
-    "Hello Ada\\nThe boat leaves at noon",
-    "Hello Ada then The boat leaves at noon",
-];
+/// What goes into its chat, as a line types it.
+pub const TYPED: &str = "Hello Ada\\nThe boat leaves at noon";
+
+/// And as the page tells of it.
+pub const SENT: &str = "Hello Ada then The boat leaves at noon";
 
 /// The page still takes it when the next line runs.
 pub const LONG: &str = "The boat leaves at noon from the old harbour and it takes an hour to the island. We walk up to \
