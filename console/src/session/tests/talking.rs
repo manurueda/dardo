@@ -9,7 +9,7 @@ use dardo_voice::{Heard, Lost};
 use super::asking::{answers, brought, line, over_the_terminal};
 use super::*;
 use crate::fakes::FAKE_TERMINAL;
-use crate::runner::Question;
+use crate::runner::{Question, Words};
 use crate::testing::{Room, Script};
 use crate::voice::Way;
 use crate::voice::conversation::Conversation;
@@ -51,6 +51,7 @@ fn in_a_room(mut world: World, room: Room, converses: bool) -> Talking {
     let way = Way {
         converses,
         missing: room.inside().missing,
+        muted: Words::USUAL.muted,
         ..Way::default()
     };
     world.client.talks(voice, way);
@@ -605,10 +606,10 @@ fn what_is_still_on_its_way_after_a_spoken_mute_begins_nothing() {
     they.closes();
     assert!(!they.room.is_open());
     assert_eq!(they.heard(), [""; 0]);
-    let muted = "Muted. Press the keys again or type unmute, and I listen.";
-    assert_eq!(they.world.client.words(), [muted]);
+    assert_eq!(they.world.client.words(), [Words::USUAL.muted]);
     // Unmuted, all begins again.
-    they.presses(1.0, 0.1);
+    they.world.client.types("unmute").unwrap();
+    they.goes_on();
     they.room.sounds(3);
     they.goes_on();
     assert_eq!(they.heard().last().unwrap(), "sound");

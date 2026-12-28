@@ -71,6 +71,17 @@ impl From<Error> for Lost {
 
 pub struct Wasapi;
 
+/// Whether there is one, or why nobody can hear. None is opened for it.
+pub fn is_there() -> Result<(), Lost> {
+    // Whoever asks may have COM in another way on their own thread.
+    let look = thread::Builder::new().name("microphones".into()).spawn(|| {
+        let _com = Com::start()?;
+        find(&devices()?, None).map(drop)
+    });
+    let found = look.map_err(|why| Lost::Shut(why.to_string()))?.join();
+    Ok(found.map_err(|_| Lost::Gone)??)
+}
+
 /// Its thread hears for as long as this lives.
 pub struct Device {
     shared: Arc<Shared>,
@@ -205,8 +216,7 @@ struct Sound {
 impl Sound {
     fn open(input: Option<HSTRING>, shared: Arc<Shared>) -> Result<Sound, Lost> {
         let com = Com::start()?;
-        // SAFETY: COM runs on this thread. What it gives is given back when it is dropped.
-        let devices: IMMDeviceEnumerator = unsafe { CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL) }?;
+        let devices = devices()?;
         let device = find(&devices, input.as_ref())?;
         let (id, name) = (id(&device)?, name(&device).unwrap_or_default());
         // It does not say that this is for speech. For that, Windows works on the sound of a
@@ -329,6 +339,13 @@ impl Drop for Mix {
     }
 }
 
+/// All that Windows has.
+fn devices() -> windows::core::Result<IMMDeviceEnumerator> {
+    // SAFETY: whoever calls it has COM on this thread, or Windows says that it has none. What
+    // it gives is given back when it is dropped.
+    unsafe { CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL) }
+}
+
 /// The one that was asked for. While that is not there, the one that the user has picked in
 /// the settings: for Windows this is the one that hears commands, and not the one for calls.
 fn find(devices: &IMMDeviceEnumerator, input: Option<&HSTRING>) -> windows::core::Result<IMMDevice> {
@@ -363,19 +380,14 @@ mod tests {
     use super::*;
     use crate::microphone::{Heard, Microphone};
 
-    fn has_microphone() -> bool {
-        let _com = Com::start().unwrap();
-        // SAFETY: COM runs on this thread. What it gives is given back when it is dropped.
-        let devices = unsafe { CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL) }.unwrap();
-        find(&devices, None).is_ok()
-    }
-
     /// That is so where GitHub tests this.
     #[test]
     fn without_a_microphone_it_says_so_and_ends() {
-        if has_microphone() {
+        let is_there = Microphone::is_there();
+        if is_there.is_ok() {
             return println!("this computer has one, and it is not opened for a test");
         }
+        assert_eq!(is_there, Err(Lost::NoMicrophone));
         for input in [
             None,
             Some("{0.0.1.00000000}.{00000000-0000-0000-0000-000000000000}"),

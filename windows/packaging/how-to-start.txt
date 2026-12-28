@@ -43,9 +43,9 @@ you do not want that, type no and press Enter. For a payment it waits until you
 type: yes, pay
 
 It listens as long as its window is open, but not while another program uses the
-microphone, as on a call. Press Ctrl twice and it hears nothing, and twice again
-to go on. It cannot tell your voice from another one, so do that when others
-talk. What you say is written down on this PC, and your voice goes to nobody.
+microphone, as on a call. Press Ctrl twice and it hears nothing, until you type:
+unmute. It cannot tell your voice from another one, so mute it when others talk.
+What you say is written down on this PC, and your voice goes to nobody.
 Dardo does not talk: you read what it answers.
 
 It sees all that is on your main screen, and nothing on a second one. Close

@@ -191,9 +191,8 @@ mod tests {
     fn listens() -> Way {
         Way {
             converses: true,
-            missing: None,
-            to: vec![],
             keys: "Press Control twice to mute it.",
+            ..Way::default()
         }
     }
 

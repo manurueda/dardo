@@ -78,6 +78,14 @@ fn twice(t: f64, held: f64) -> [(UserEventKind, f64); 4] {
     [(DOWN, t), (UP, t + 0.1), (DOWN, t + 0.2), (UP, t + 0.2 + held)]
 }
 
+/// The keys that the desktop has for it.
+fn shortcut(t: f64, held: f64) -> [(UserEventKind, f64); 2] {
+    [
+        (UserEventKind::Talk { down: true }, t),
+        (UserEventKind::Talk { down: false }, t + held),
+    ]
+}
+
 fn sound(sample: i16) -> News {
     News::Sound(vec![sample; 960].into())
 }
@@ -85,6 +93,7 @@ fn sound(sample: i16) -> News {
 const MUTED: News = News::Tells(Tells::Muted);
 const LISTENS: News = News::Tells(Tells::Listens);
 const BY_THEM: News = News::Closed(Closed::ByThem);
+const HEAR: Wish = Wish::Hear(true);
 
 /// What they read of a call.
 fn taken() -> News {
@@ -92,49 +101,94 @@ fn taken() -> News {
 }
 
 #[test]
-fn a_short_press_mutes_it_and_the_next_one_unmutes_it() {
-    let mut world = world(true).hears();
-    world.does(&twice(1.0, 0.1));
-    assert!(!world.room.is_open());
-    // What they said before it is still on its way.
-    world.room.sounds(7);
-    world.room.is_through();
-    world.wait(10);
-    assert_eq!(world.news(), [MUTED, sound(7), BY_THEM]);
-    world.does(&twice(3.0, 0.1));
-    assert_eq!((world.room.is_open(), world.news()), (true, vec![]));
-    world.room.gives(Heard::Hears);
-    world.wait(10);
-    assert_eq!(world.news(), [LISTENS]);
-    // Nobody waits for ever for the last sound.
-    world.does(&twice(5.0, 0.1));
-    world.wait(990);
-    assert_eq!(world.news(), [MUTED]);
-    world.wait(10);
-    assert_eq!(world.news(), [BY_THEM]);
+fn a_short_press_mutes_it_and_once_they_want_it_again_it_hears_them() {
+    let press = |world: &mut World, is_ours, t| match is_ours {
+        true => drop(world.does(&shortcut(t, 0.1))),
+        false => drop(world.does(&twice(t, 0.1))),
+    };
+    for is_ours in [true, false] {
+        let mut world = world(true).hears();
+        press(&mut world, is_ours, 1.0);
+        assert!(!world.room.is_open());
+        // What they said before it is still on its way.
+        world.room.sounds(7);
+        world.room.is_through();
+        world.wait(10);
+        assert_eq!(world.news(), [MUTED, sound(7), BY_THEM]);
+        match is_ours {
+            true => press(&mut world, is_ours, 3.0),
+            false => world.voice.wishes.send(HEAR).unwrap(),
+        }
+        world.wait(10);
+        assert_eq!((world.room.is_open(), world.news()), (true, vec![]));
+        world.room.gives(Heard::Hears);
+        world.wait(10);
+        assert_eq!(world.news(), [LISTENS]);
+        // Nobody waits for ever for the last sound.
+        press(&mut world, is_ours, 5.0);
+        world.wait(990);
+        assert_eq!(world.news(), [MUTED]);
+        world.wait(10);
+        assert_eq!(world.news(), [BY_THEM]);
+    }
+}
+
+/// With Control twice they may have meant another program.
+#[test]
+fn what_other_programs_have_too_never_opens_the_microphone_for_longer_than_it_is_held() {
+    let only_pressed = [News::Holds, News::OnlyPressed, MUTED, BY_THEM];
+    let mut muted = world(true).hears();
+    muted.does(&twice(1.0, 0.1));
+    muted.room.is_through();
+    muted.wait(10).news();
+    let mut on_a_call = world(true).hears();
+    on_a_call.room.is_used_by(&["Zoom"]);
+    on_a_call.wait(10).wait(500);
+    on_a_call.room.is_through();
+    on_a_call.wait(10).news();
+    for mut world in [muted, on_a_call] {
+        let [first, up, second, end] = twice(3.0, 0.1);
+        world.does(&[first, up, second]);
+        world.room.sounds(1);
+        world.does(&[end]);
+        assert_eq!(world.news(), only_pressed, "what it heard meanwhile is nothing");
+        world.room.is_used_by(&[]);
+        world.wait(10).wait(60_000);
+        assert_eq!((world.room.is_open(), world.news()), (false, vec![]), "it is muted");
+    }
 }
 
 #[test]
-fn held_while_it_is_muted_they_say_one_thing() {
-    let mut world = world(true).hears();
-    world.does(&twice(1.0, 0.1));
-    world.room.is_through();
-    world.wait(10).news();
-    let [first, up, second, end] = twice(3.0, 2.0);
-    world.does(&[first, up, second]);
-    assert!(world.room.is_open());
-    world.room.gives(Heard::Hears);
-    world.room.sounds(1);
-    world.wait(2000);
-    assert_eq!(world.news(), [News::Holds, sound(1)]);
-    world.does(&[end]);
-    assert!(!world.room.is_open());
-    world.room.sounds(2);
-    world.room.is_through();
-    world.wait(10);
-    assert_eq!(world.news(), [sound(2), BY_THEM]);
-    world.wait(5000);
-    assert_eq!(world.room.inside().opened, 2, "it is muted still");
+fn held_while_it_is_muted_or_closed_for_a_call_they_say_one_thing() {
+    for is_muted in [true, false] {
+        let mut world = world(true).hears();
+        match is_muted {
+            true => drop(world.does(&twice(1.0, 0.1))),
+            false => world.room.is_used_by(&["Zoom"]),
+        }
+        world.wait(10).wait(500);
+        world.room.is_through();
+        world.wait(10).news();
+        let [first, up, second, end] = twice(3.0, 2.0);
+        world.does(&[first, up, second]);
+        assert!(world.room.is_open());
+        world.room.gives(Heard::Hears);
+        world.room.sounds(1);
+        world.wait(2000);
+        assert_eq!(world.news(), [News::Holds, sound(1)]);
+        world.does(&[end]);
+        assert!(!world.room.is_open());
+        world.room.sounds(2);
+        world.room.is_through();
+        world.wait(10);
+        assert_eq!(world.news(), [sound(2), BY_THEM]);
+        world.wait(5000);
+        assert_eq!(world.room.inside().opened, 2, "it is closed still");
+        // And it listens again after the call.
+        world.room.is_used_by(&[]);
+        world.wait(10).wait(1000);
+        assert_eq!(world.room.is_open(), !is_muted);
+    }
 }
 
 /// A desktop can tell late that the keys went up, with the time when they did.
@@ -214,13 +268,13 @@ fn it_opens_once_it_is_known_who_else_uses_a_microphone() {
 }
 
 #[test]
-fn on_a_call_the_keys_mean_that_it_hears_them_all_the_same() {
+fn whoever_wants_it_hears_them_on_a_call_all_the_same() {
     let mut world = world(true).hears();
     world.room.is_used_by(&["Zoom"]);
     world.wait(10).wait(500);
     world.room.is_through();
     world.wait(10).news();
-    world.does(&twice(9.0, 0.1));
+    world.does(&shortcut(9.0, 0.1));
     world.room.gives(Heard::Hears);
     world.wait(10);
     assert_eq!((world.room.is_open(), world.news()), (true, vec![LISTENS]));
@@ -230,7 +284,7 @@ fn on_a_call_the_keys_mean_that_it_hears_them_all_the_same() {
     world.room.is_used_by(&["Zoom"]);
     world.wait(10).wait(500);
     assert!(!world.room.is_open(), "that is the next call");
-    world.voice.wishes.send(Wish::Hear(true)).unwrap();
+    world.voice.wishes.send(HEAR).unwrap();
     world.room.is_through();
     world.wait(10).wait(10);
     assert!(world.room.is_open());
@@ -269,7 +323,8 @@ fn as_long_as_it_is_muted_a_call_is_no_news() {
     world.room.is_through();
     world.wait(10);
     assert_eq!(world.news(), [News::Holds, BY_THEM]);
-    world.does(&twice(7.0, 0.1));
+    world.voice.wishes.send(HEAR).unwrap();
+    world.wait(10);
     assert_eq!((world.room.is_open(), world.news()), (false, vec![taken()]));
 }
 
@@ -346,6 +401,25 @@ fn a_microphone_without_a_sound_is_told_once_and_opened_again() {
     assert_eq!(world.news(), [News::Closed(Closed::ForNobody)]);
     world.wait(1000);
     assert_eq!((world.room.is_open(), world.room.inside().opened), (true, 2));
+}
+
+/// As one does that is muted at its switch, or in the settings of the system.
+#[test]
+fn a_microphone_that_gives_nothing_but_zeros_is_told_once() {
+    let mut world = world(true).hears();
+    let mut reads = |sample, seconds| {
+        for _ in 0..seconds {
+            world.room.sounds(sample);
+            world.wait(1000);
+        }
+        let news = world.news().into_iter();
+        news.filter(|news| !matches!(news, News::Sound(_))).collect::<Vec<_>>()
+    };
+    assert_eq!(reads(0, 9), []);
+    assert_eq!(reads(0, 1), [News::Tells(Tells::HearsNothing)]);
+    assert_eq!(reads(0, 60), []);
+    assert_eq!(reads(9, 1), [LISTENS], "they have found the switch");
+    assert_eq!(reads(0, 60), [], "some give zeros between two words");
 }
 
 #[test]

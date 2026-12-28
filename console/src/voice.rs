@@ -42,6 +42,8 @@ pub struct Way {
     pub to: Vec<String>,
     /// What they press for it.
     pub keys: &'static str,
+    /// What they read once they have muted it.
+    pub muted: &'static str,
 }
 
 impl Way {
@@ -58,6 +60,7 @@ impl Way {
                 true => words.how_to_mute,
                 false => words.how_to_talk,
             },
+            muted: words.muted,
         }
     }
 }

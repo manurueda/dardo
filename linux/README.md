@@ -31,16 +31,19 @@ settings name a service for it. Dardo fetches that model the first time, 481 MB,
 `~/.dardo/models`, and you can type meanwhile. It hears through PipeWire: where that does
 not run, it says so and you type.
 
-On X11 Control twice, with no other key, mutes it, and twice again lets it hear you. So do
-the words `mute` and `unmute`, typed. While it is muted, keep Control down the second time,
-and it hears you for that long. On Wayland a shortcut does all of that, Super+Enter: once
-is like Control twice, and kept down is like Control kept down. Dardo cannot tell your
-voice from another one, so mute it when others talk. While another program uses a
-microphone, as on a call, it hears nothing, tells you which one that is, and goes on
-afterwards. With the same keys it hears you on the call, too.
+On X11 Control twice, with no other key, mutes it, and so does `mute`, typed. Type
+`unmute`, and it hears you again. Control twice never does that, because other programs
+have it, too: the editors of JetBrains run anything with it. While it is muted, keep
+Control down the second time, and it hears you for that long. On Wayland the shortcut is
+Super+Enter: it mutes Dardo, the same again lets it hear you, and kept down it does so for
+that long. Dardo cannot tell your voice from another one, so mute it when others talk.
+While another program uses a microphone, as on a call, it hears nothing, tells you which
+one that is, and goes on afterwards. Type `unmute`, or keep the keys down, and it hears
+you on the call, too.
 
-With `--provider openai:gpt-6-luna` it knows who thinks and not who talks: then it hears
-you only while you keep the keys down.
+If nothing at all comes from the microphone, Dardo asks whether it is muted. With
+`--provider openai:gpt-6-luna` it knows who thinks and not who talks: then it hears you
+only while you keep the keys down.
 
 Dardo works with your mouse and keyboard, in any app. On X11 Esc twice stops it,
 and so does what you press or click yourself while it works; it then lets go of

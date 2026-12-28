@@ -17,13 +17,13 @@ mod this_mac;
 mod this_windows;
 
 #[cfg(not(any(target_os = "macos", windows, all(target_os = "linux", feature = "pipewire"))))]
-pub use none::NoSound as Here;
+pub use none::{NoSound as Here, is_there};
 #[cfg(all(target_os = "linux", feature = "pipewire"))]
-pub use this_linux::PipeWire as Here;
+pub use this_linux::{PipeWire as Here, is_there};
 #[cfg(target_os = "macos")]
 pub use this_mac::{CoreAudio, inputs};
 #[cfg(windows)]
-pub use this_windows::{Com, Wasapi as Here};
+pub use this_windows::{Com, Wasapi as Here, is_there};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Input {

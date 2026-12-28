@@ -28,9 +28,10 @@ it does on a desktop of their own, or with a microphone of their own**. Stay wit
 sends or deletes something that you did not ask for, it tells you for five seconds: type `no` and
 press Enter, and it does not. A payment waits until you type `yes, pay`.
 
-**To mute it,** press Control twice, or type `mute`. The same again, or `unmute`, and it listens. On Wayland
-the keys are Super+Enter. While another program uses the microphone, as on a call, Dardo hears nothing. It
-cannot tell your voice from another one, so mute it when others talk. `dardo --stt off` never listens.
+**To mute it,** press Control twice, or type `mute`. Type `unmute`, and it listens again. On Wayland the
+keys are Super+Enter, for both. While another program uses the microphone, as on a call, Dardo hears
+nothing. It cannot tell your voice from another one, so mute it when others talk. `dardo --stt off` never
+listens.
 **What you say** is written down on your own computer: the words go to whoever thinks, and your voice to
 nobody, unless your settings name a service for it.
 

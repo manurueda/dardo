@@ -1,5 +1,5 @@
 //! The keys for the voice, as on the Mac: Control pressed twice in a row and nothing
-//! else with it. No app does anything with that, so it can mean the same in all of them.
+//! else with it. Or the ones that the desktop has for it.
 
 use crate::safety::{EVENT_TAG, UserEvent, UserEventKind};
 

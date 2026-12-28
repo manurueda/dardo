@@ -204,6 +204,7 @@ fn without_pipewire_it_says_so() {
         "at once: {:?}",
         since.elapsed()
     );
+    assert_eq!(Microphone::is_there(), Err(why));
 
     // And nobody listens. Once PipeWire is there, that is known, too.
     let (_others, mut them) = Others::watch();
@@ -316,7 +317,10 @@ fn without_a_microphone_it_says_that_there_is_none() {
         }
         let (_microphone, mut heard) = Microphone::open(None);
         assert_eq!(is_lost(&mut heard), Lost::NoMicrophone, "{with_a_loudspeaker}");
+        assert_eq!(Microphone::is_there(), Err(Lost::NoMicrophone), "{with_a_loudspeaker}");
     }
+    let _desk = Tone::new("Desk", 440, &[1]).plays();
+    assert_eq!(Microphone::is_there(), Ok(()));
 }
 
 #[test]

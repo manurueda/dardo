@@ -40,11 +40,35 @@ const AT_ONCE: &str = "1024/24000";
 /// A microphone is open within some hundredths of a second. One that is not by
 /// then does not open any more.
 const OPENS_WITHIN: Duration = Duration::from_secs(5);
+/// The devices come a moment after PipeWire itself, when that has only begun.
+const COMES_WITHIN: Duration = Duration::from_secs(2);
 
 /// PipeWire has answered here once: when it does not any more, it has ended.
 static HAS_ANSWERED: AtomicBool = AtomicBool::new(false);
 
 pub struct PipeWire;
+
+/// Whether there is one, or why nobody can hear. None is opened for it.
+pub fn is_there() -> Result<(), Lost> {
+    let turns = Turns::new().map_err(refused)?;
+    let remote = connect(&turns, Instant::now() + OPENS_WITHIN)?;
+    let has_one = || remote.graph.borrow().has_microphone();
+    let is_there = turns.until(Instant::now() + COMES_WITHIN, || remote.is_gone() || has_one());
+    (is_there && has_one()).then_some(()).ok_or(Lost::NoMicrophone)
+}
+
+/// Once PipeWire has told of all that is there.
+fn connect(turns: &Turns, limit: Instant) -> Result<Remote, Lost> {
+    let remote = Remote::connect(turns)
+        .ok()
+        .filter(|remote| remote.catches_up(turns, limit));
+    let remote = remote.ok_or_else(|| match HAS_ANSWERED.load(Ordering::Relaxed) {
+        true => Lost::Gone,
+        false => Lost::Shut("Dardo hears through PipeWire, and that does not run here".into()),
+    })?;
+    HAS_ANSWERED.store(true, Ordering::Relaxed);
+    Ok(remote)
+}
 
 pub struct Device {
     is_wireless: bool,
@@ -134,16 +158,7 @@ impl Ear {
         let close = is_closed.clone();
         let _closed = closed.attach(turns.inside(), move |()| close.set(true));
 
-        let remote = Remote::connect(&turns)
-            .ok()
-            .filter(|remote| remote.catches_up(&turns, limit));
-        let Some(remote) = remote else {
-            return Err(match HAS_ANSWERED.load(Ordering::Relaxed) {
-                true => Lost::Gone,
-                false => Lost::Shut("Dardo hears through PipeWire, and that does not run here".into()),
-            });
-        };
-        HAS_ANSWERED.store(true, Ordering::Relaxed);
+        let remote = connect(&turns, limit)?;
         // It says nothing of that by itself: a stream would wait until there
         // is one.
         if !remote.graph.borrow().has_microphone() {

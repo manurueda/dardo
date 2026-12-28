@@ -19,7 +19,7 @@ use super::ears::{Ears, Model, Told};
 use super::others::Others;
 use super::patience::Patience;
 use super::twice::{ControlTwice, Twice};
-use crate::safety::UserEvent;
+use crate::safety::{UserEvent, UserEventKind};
 use crate::session::UserMonitor;
 
 const LOOK_EVERY: Duration = Duration::from_millis(10);
@@ -32,6 +32,10 @@ const PAUSE: Duration = Duration::from_secs(10);
 
 /// How long the last sound of a microphone may be on its way.
 const LAST_SOUND: Duration = Duration::from_secs(1);
+
+/// One that gives nothing but zeros for so long is muted, in seconds. The quietest room is
+/// some sound, too.
+const ZEROS: f64 = 10.0;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum News {
@@ -69,6 +73,8 @@ pub enum Tells {
     Muted,
     TakenBy(Whom),
     Lost(Lost),
+    /// It is open, and nothing comes from it but zeros.
+    HearsNothing,
     /// They only pressed the keys, and have to hold them.
     HoldThem,
 }
@@ -132,8 +138,7 @@ pub struct Listening {
     wishes: UnboundedReceiver<Wish>,
     converses: bool,
     keys: ControlTwice,
-    /// When they pressed them, by the clock of the keys.
-    pressed: Option<f64>,
+    pressed: Option<Press>,
     /// They say one thing, with the keys down.
     holds: bool,
     /// They have not muted it.
@@ -154,7 +159,29 @@ pub struct Listening {
     greets: bool,
     /// They have read why nobody hears them.
     knows_why: bool,
+    silence: Silence,
     start: Instant,
+}
+
+/// As long as nothing but zeros has come from any microphone.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Silence {
+    SoFar,
+    /// They have read it.
+    Told,
+    /// Some take away the noise, and give zeros between two words. So after the first sound
+    /// zeros say nothing.
+    Over,
+}
+
+/// Of the keys, once they mean something.
+#[derive(Debug, Clone, Copy)]
+struct Press {
+    /// By the clock of the keys.
+    at: f64,
+    /// The desktop has them for Dardo alone. Control twice is in other programs, too: it
+    /// finds the mouse with the PowerToys, and runs anything in the editors of JetBrains.
+    is_ours: bool,
 }
 
 /// The speech model.
@@ -182,8 +209,8 @@ struct Open {
     _device: Box<dyn Any + Send>,
     heard: UnboundedReceiver<Heard>,
     watch: Watch,
-    /// What they say reaches it.
-    hears: bool,
+    /// From when what they say reaches it, in seconds since the start.
+    hears: Option<f64>,
     wants: Wants,
 }
 
@@ -234,6 +261,7 @@ impl Listening {
             rests: None,
             greets: converses,
             knows_why: false,
+            silence: Silence::SoFar,
             start: now,
         };
         let voice = Voice {
@@ -275,28 +303,30 @@ impl Listening {
     fn heed(&mut self, event: UserEvent) {
         let twice = self.keys.observe(event);
         self.tell(News::User(Ok(event)));
+        let is_ours = matches!(event.kind, UserEventKind::Talk { .. });
         match twice {
-            Some(Twice::Down) => self.press(event.t),
+            Some(Twice::Down) => self.press(Press { at: event.t, is_ours }),
             Some(Twice::Up) => self.let_go(event.t, true),
             Some(Twice::Lost) => self.let_go(event.t, false),
             None => {}
         }
     }
 
-    fn press(&mut self, at: f64) {
+    fn press(&mut self, keys: Press) {
         if !self.can_hear() {
             return;
         }
-        if self.yields().is_some() {
+        let yields = self.yields().is_some();
+        if yields && keys.is_ours {
             // It is closed, so whoever asks for it on a call wants to talk to both.
             return self.others.let_be();
         }
-        let is_on = self.converses && self.is_on;
+        let is_on = self.converses && self.is_on && !yields;
         if is_on && (self.knows_why || self.pauses.is_some() || self.rests.is_some()) {
             return self.wants_to_be_heard();
         }
-        self.pressed = Some(at);
-        // They are heard already, unless they have muted it.
+        self.pressed = Some(keys);
+        // They are heard already, unless it is muted, or closed for a call.
         self.holds = !is_on;
         self.tries_again();
     }
@@ -317,10 +347,9 @@ impl Listening {
     /// went up.
     fn let_go(&mut self, at: f64, is_all: bool) {
         let held = mem::take(&mut self.holds);
-        let is_short = self.pressed.take().is_some_and(|pressed| at - pressed < TAP);
-        if !is_short {
+        let Some(keys) = self.pressed.take().filter(|keys| at - keys.at < TAP) else {
             return;
-        }
+        };
         if let Microphone::Open(open) = &mut self.microphone
             && held
         {
@@ -329,7 +358,8 @@ impl Listening {
         }
         match self.converses {
             _ if !is_all => {}
-            true => self.switch(!self.is_on),
+            // What they may have pressed for another program opens no microphone.
+            true => self.switch(keys.is_ours && !self.is_on),
             false => self.tell(News::Tells(Tells::HoldThem)),
         }
     }
@@ -445,12 +475,18 @@ impl Listening {
                 Microphone::Closed => return,
                 Microphone::Open(open) => match open.heard.try_recv() {
                     Ok(Heard::Sound { samples, .. }) => {
-                        open.hears |= open.watch.heard(at);
+                        if open.watch.heard(at) {
+                            open.hears = Some(at);
+                        }
+                        if self.silence != Silence::Over && samples.iter().any(|sample| sample.unsigned_abs() > 1) {
+                            self.greets |= self.silence == Silence::Told;
+                            self.silence = Silence::Over;
+                        }
                         if open.wants != Wants::Nothing {
                             self.tell(News::Sound(samples));
                         }
                     }
-                    Ok(Heard::Hears) => open.hears = true,
+                    Ok(Heard::Hears) => open.hears = Some(at),
                     Ok(Heard::Lost(why)) => return self.lose(why, now),
                     Ok(Heard::Opened(_) | Heard::Shut) => {}
                     Err(TryRecvError::Empty) => break,
@@ -469,13 +505,18 @@ impl Listening {
             }
         }
         if let Microphone::Open(open) = &mut self.microphone {
+            let is_long = open.wants == Wants::All && open.hears.is_some_and(|since| at >= since + ZEROS);
             match open.watch.look(at) {
                 Some(Alarm::Silent) => {
-                    open.hears = false;
+                    open.hears = None;
                     self.tell(News::Silent);
                     self.explain(Lost::Silent);
                 }
                 Some(Alarm::Dead) => self.lose(Lost::Silent, now),
+                None if is_long && self.silence == Silence::SoFar => {
+                    self.silence = Silence::Told;
+                    self.tell(News::Tells(Tells::HearsNothing));
+                }
                 None => {}
             }
         }
@@ -521,7 +562,7 @@ impl Listening {
                     _device: device,
                     heard,
                     watch: Watch::new(now.saturating_duration_since(self.start).as_secs_f64()),
-                    hears: false,
+                    hears: None,
                     wants,
                 });
             }
@@ -554,8 +595,10 @@ impl Listening {
         }
     }
 
+    /// They read that they can talk, and not when it is only for one thing while it is muted.
     fn greet(&mut self) {
-        let hears = matches!(&self.microphone, Microphone::Open(open) if open.hears);
+        let wants = if self.converses { Wants::All } else { Wants::One };
+        let hears = matches!(&self.microphone, Microphone::Open(open) if open.hears.is_some() && open.wants == wants);
         if hears && mem::take(&mut self.greets) {
             self.knows_why = false;
             self.tell(News::Tells(Tells::Listens));

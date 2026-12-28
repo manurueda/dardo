@@ -28,16 +28,19 @@ say. The words go to whoever thinks, and your voice goes to nobody, unless your 
 name a service for it. Dardo fetches that model the first time, 481 MB, into
 `%USERPROFILE%\.dardo\models`, and you can type meanwhile.
 
-Control twice, with no other key, mutes it, and twice again lets it hear you. So do the
-words `mute` and `unmute`, typed. While it is muted, keep Control down the second time,
-and it hears you for that long. It cannot tell your voice from another one, so mute it
-when others talk. While another program uses a microphone, as on a call, it hears
-nothing, tells you which one that is, and goes on afterwards. With Control twice it hears
-you on the call, too.
+Control twice, with no other key, mutes it, and so does `mute`, typed. Type `unmute`, and
+it hears you again. Control twice never does that, because other programs have it, too:
+PowerToys finds the mouse with it, and the editors of JetBrains run anything. While it is
+muted, keep Control down the second time, and it hears you for that long. It cannot tell
+your voice from another one, so mute it when others talk. While another program uses a
+microphone, as on a call, it hears nothing, tells you which one that is, and goes on
+afterwards. Type `unmute`, or keep Control down the second time, and it hears you on the
+call, too.
 
 If there is no microphone, or Windows lets no desktop app use one (Settings > Privacy &
-security > Microphone), Dardo says so and you type. With `--provider openai:gpt-6-luna`
-it knows who thinks and not who talks: then it hears you only while you keep Control down.
+security > Microphone), Dardo says so and you type. If nothing at all comes from it, Dardo
+asks whether it is muted. With `--provider openai:gpt-6-luna` it knows who thinks and not
+who talks: then it hears you only while you keep Control down.
 
 Dardo works with your mouse and keyboard, in any app. Esc twice stops it, and so
 does what you press or click yourself while it works; it then lets go of

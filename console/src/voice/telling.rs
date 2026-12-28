@@ -10,6 +10,13 @@ use super::listening::Tells;
 /// Whatever is wrong with the voice.
 pub const MEANWHILE: &str = "You can type meanwhile.";
 
+/// Where PulseAudio has the devices, as in Ubuntu 22.04, PipeWire runs beside it for the
+/// screen, and has none of them.
+const NO_MICROPHONE: &str = match cfg!(target_os = "linux") {
+    true => "I find no microphone in PipeWire",
+    false => "I find no microphone",
+};
+
 /// `None`: they read it elsewhere. `knows_how`: they have read before what to do once it
 /// listens.
 pub fn told(what: &Tells, way: &Way, knows_how: bool, texts: &Texts) -> Option<String> {
@@ -19,10 +26,11 @@ pub fn told(what: &Tells, way: &Way, knows_how: bool, texts: &Texts) -> Option<S
         Tells::Listens if !way.converses => "I am listening. Type mute when you have said it.".into(),
         Tells::Listens if knows_how => format!("{}.", says.listening),
         Tells::Listens => "I am listening. Say what to do, or type it.".into(),
-        Tells::Muted => "Muted. Press the keys again or type unmute, and I listen.".into(),
+        Tells::Muted => way.muted.into(),
         Tells::HoldThem => way.keys.into(),
         Tells::TakenBy(who) => says.hears_after_the_call(called(who, says)),
         Tells::Lost(why) => lost(why, says),
+        Tells::HearsNothing => "I hear nothing at all, not even the room. Is the microphone muted?".into(),
         Tells::Model(Model::Comes(share)) if *share > 0.0 => format!("The speech model: {:.0} %", share * 100.0),
         Tells::Model(Model::Comes(_)) => {
             let size = way.missing.unwrap_or_default() / 1_000_000;
@@ -38,7 +46,7 @@ pub fn told(what: &Tells, way: &Way, knows_how: bool, texts: &Texts) -> Option<S
 
 fn lost(why: &Lost, says: &notices::Texts) -> String {
     let why = match why {
-        Lost::NoMicrophone => return "I find no microphone: plug one in, or type.".into(),
+        Lost::NoMicrophone => return format!("{NO_MICROPHONE}: plug one in, or type."),
         // The system says what to do about it.
         Lost::Shut(why) => why,
         Lost::Gone => says.microphone_is_gone,
@@ -46,6 +54,15 @@ fn lost(why: &Lost, says: &notices::Texts) -> String {
         Lost::Silent => says.microphone_is_silent,
     };
     format!("{} {MEANWHILE}", says.microphone_stopped.full(why))
+}
+
+/// The same before anything was opened, or fetched for it.
+pub fn is_not_there(why: &Lost, says: &notices::Texts) -> String {
+    match why {
+        Lost::NoMicrophone => format!("{NO_MICROPHONE}: plug one in, and start Dardo again."),
+        Lost::Shut(why) => format!("{why}."),
+        _ => says.microphone_stopped.full(says.microphone_is_gone),
+    }
 }
 
 /// As a sentence calls them.
@@ -104,10 +121,7 @@ mod tests {
     fn they_read_why_nobody_hears_them_and_that_they_can_type() {
         let allow = "Windows lets no desktop app hear: allow it in Settings > Privacy & security > Microphone";
         for (why, says) in [
-            (
-                Lost::NoMicrophone,
-                "I find no microphone: plug one in, or type.".to_owned(),
-            ),
+            (Lost::NoMicrophone, format!("{NO_MICROPHONE}: plug one in, or type.")),
             (
                 Lost::Shut(allow.into()),
                 format!("The microphone stopped: {allow}. You can type meanwhile."),
@@ -125,5 +139,16 @@ mod tests {
             let says = format!("{} You can type meanwhile.", notices.microphone_stopped.full(says));
             assert_eq!(reads(Tells::Lost(why), true, true), says);
         }
+    }
+
+    #[test]
+    fn where_nobody_can_hear_them_they_read_that_before_anything_comes_for_it() {
+        let says = |why| is_not_there(&why, &ENGLISH.notices);
+        assert_eq!(
+            says(Lost::NoMicrophone),
+            format!("{NO_MICROPHONE}: plug one in, and start Dardo again.")
+        );
+        let none = "Dardo hears through PipeWire, and that does not run here";
+        assert_eq!(says(Lost::Shut(none.into())), format!("{none}."));
     }
 }

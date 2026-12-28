@@ -2,10 +2,15 @@
 
 use tokio::sync::mpsc::UnboundedReceiver;
 
-use super::{Heard, Microphone, PATIENCE, listen};
-use crate::inputs::CoreAudio;
+use super::{Heard, Lost, Microphone, PATIENCE, listen};
+use crate::inputs::{CoreAudio, inputs};
 
 impl Microphone {
+    /// Whether there is one, or why nobody can hear. None is opened for it.
+    pub fn is_there() -> Result<(), Lost> {
+        (!inputs().is_empty()).then_some(()).ok_or(Lost::NoMicrophone)
+    }
+
     /// `input`: the `id` of one of [`inputs`](crate::inputs). While that one
     /// is not there, it is the one that the Mac uses.
     ///
