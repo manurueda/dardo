@@ -84,6 +84,7 @@ pub async fn answer(settings: &Settings, env: &Env, person: &mut dyn Person) -> 
             file: settings.of_the_user(env),
             http: Http::new(),
             person: &mut *person,
+            did_not: None,
         };
         let offers = survey(&question.config, &question.http).await.offers;
         match question.put(&offers).await {
@@ -101,6 +102,8 @@ struct Question<'a> {
     file: PathBuf,
     http: Http,
     person: &'a mut dyn Person,
+    /// The model that was tried last and will not do. Empty: the one that nobody had named.
+    did_not: Option<String>,
 }
 
 impl Question<'_> {
@@ -117,7 +120,7 @@ impl Question<'_> {
             self.person.tell(&format!("{number:>3}  {words}"));
         }
         loop {
-            let typed = self.typed("Its number, or the name of another one, such as openrouter:")?;
+            let typed = self.typed("Its number, or the name of another one, such as ollama or openrouter:")?;
             if let Some((provider, _)) = numbered(&typed, listed) {
                 return Ok(Pick::of(provider));
             }
@@ -169,6 +172,7 @@ impl Question<'_> {
             };
             self.person.tell(&told(&trouble, provider));
             let part = about(&trouble, provider).ok_or(No::Back)?;
+            self.did_not = (part == Part::Model && !may_do_later(&trouble)).then(|| pick.model.clone());
             // To ask for it would change nothing.
             if let Some(where_it_is) = self.stands_elsewhere(part, provider) {
                 self.person.tell(&where_it_is);
@@ -277,7 +281,13 @@ impl Question<'_> {
                     (&pick.model, "Its model, by number or by name")
                 }
             };
-            let now = now.clone();
+            // Enter would only try the same again.
+            let is_out = |out: &String| out.is_empty() || out == now;
+            let now = if self.did_not.as_ref().is_some_and(is_out) {
+                String::new()
+            } else {
+                now.clone()
+            };
             let typed = self.typed(&format!("{question}{}:", or_enter(&now)))?;
             let model = match numbered(&typed, &models) {
                 Some(model) => model.clone(),
@@ -388,6 +398,18 @@ fn told(trouble: &Trouble, provider: &Provider) -> String {
         Some(rest) => format!("It{rest}"),
         None => said.replace(provider.name, "it"),
     }
+}
+
+/// Whether the same model may do in a while, or once they paid.
+fn may_do_later(trouble: &Trouble) -> bool {
+    matches!(
+        trouble,
+        Trouble::NoMoney { .. }
+            | Trouble::NoMore { .. }
+            | Trouble::Busy { .. }
+            | Trouble::BrokeOff { .. }
+            | Trouble::NotKept { .. }
+    )
 }
 
 /// What to ask for once more. `None`: nothing that they could type here helps.
@@ -513,6 +535,7 @@ mod tests {
                 file: settings.of_the_user(&self.env()),
                 http: Http::new(),
                 person: &mut typist,
+                did_not: None,
             };
             let end = question.settled(Pick::of(find(whom).unwrap())).await;
             let end = end.map(|chosen| chosen.spec).map_err(|no| match no {
@@ -595,6 +618,7 @@ mod tests {
             list(),
             Answer::words("Blue"),
             list(),
+            list(),
             refuses(400, "This model does not support image input."),
             list(),
             Answer::words("Yellow"),
@@ -608,8 +632,9 @@ mod tests {
             "two words",
             "k-right-1234",
             "blind",
-            // The same once more, and then the other one.
+            // Nothing, the same once more, and then the other one.
             "",
+            "blind",
             "1",
         ];
         let (saw, taken) = computer.takes(THEIRS, &types).await;
@@ -624,7 +649,8 @@ mod tests {
             "That is no key: it has a space in it, or a sign that no key has.",
             "Its model, by number or by name:",
             "“blind” takes no pictures, and Dardo has to show it the screen.",
-            "Its model, by number or by name (Enter for blind):",
+            "Its model, by number or by name:",
+            "Its model, by number or by name:",
             "“blind” takes no pictures, and Dardo has to show it the screen.",
         ] {
             assert!(
@@ -646,6 +672,26 @@ mod tests {
         assert_eq!(taken, Ok("openai-compatible:sees".into()), "{saw:#?}");
         let last = saw.iter().rfind(|line| line.starts_with("Its model"));
         assert_eq!(last.unwrap(), "Its model (Enter for sees):");
+    }
+
+    /// They press it without a look at what it stands for.
+    #[tokio::test]
+    async fn enter_is_for_a_model_that_may_do() {
+        let list = || Answer::models(&["m"]);
+        for (fails, asks, types) in [
+            (Answer::words("Blue"), "Its model:", "1"),
+            (Answer::words(""), "Its model:", "m"),
+            // It may do now.
+            (refuses(503, "overloaded"), "Its model (Enter for m):", ""),
+            (refuses(402, "Insufficient credits"), "Its model (Enter for m):", ""),
+        ] {
+            let server = StubServer::start([list(), fails, list(), Answer::words("Yellow")]);
+            let computer = Computer::new(MemoryVault::default(), &[]);
+            let (saw, taken) = computer.takes(THEIRS, &[&server.url("/v1"), "", "", types]).await;
+            assert_eq!(taken, Ok("openai-compatible:m".into()), "{saw:#?}");
+            let last = saw.iter().rfind(|line| line.starts_with("Its model"));
+            assert_eq!(last.unwrap(), asks, "{saw:#?}");
+        }
     }
 
     #[tokio::test]
@@ -881,6 +927,7 @@ mod tests {
                 file: computer.file(),
                 http: Http::new(),
                 person: &mut typist,
+                did_not: None,
             };
             let Ok(pick) = question.whom(&numbers) else {
                 panic!("{types:?}")

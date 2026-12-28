@@ -46,7 +46,7 @@ pub fn takes_a_server_of_their_own(program: &Path, terminal: impl Fn(&Path, &[&s
     let settings = folder.path().join(".config/dardo/config.toml");
 
     let begins = [
-        ("such as openrouter:", "openai-compatible"),
+        ("or openrouter:", "openai-compatible"),
         ("Its address (Enter for http://localhost:8000/v1):", &*address),
     ];
     let its_key = "Its key. Nothing shows while you type or paste it (Enter if it needs none):";
@@ -83,7 +83,7 @@ pub fn takes_a_server_of_their_own(program: &Path, terminal: impl Fn(&Path, &[&s
     let shown = talk(
         theirs(terminal(program, &["use"])),
         &[
-            ("such as openrouter:", "openai-compatible:reads"),
+            ("or openrouter:", "openai-compatible:reads"),
             (&format!("Its address (Enter for {address}):"), ""),
             ("while you type or paste it (Enter for the one in", ""),
             ("Its model, by number or by name (Enter for reads):", ""),
