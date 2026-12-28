@@ -514,7 +514,10 @@ async fn a_draft_goes_out_by_nothing_that_nobody_can_name() {
         let world = chat(&format!("{writes}\nDONE Nothing went out.")).await;
         world.app.there.replace(None);
         world.app.focused.replace(Some(button("")));
-        world.app.shows.replace(vec![field("Message", CHAT, "Sorry about")]);
+        world
+            .app
+            .shows
+            .replace(vec![field("Message", CHAT, "Sorry about"), button("")]);
         begins(&world, ASKS, true).await.unwrap();
         pass(30).await;
         assert!(world.app.lines().is_empty(), "{:?}", world.app.lines());
@@ -580,7 +583,12 @@ async fn a_chat_is_opened_without_a_question() {
     begins(&world, &send, true).await.unwrap();
     world.app.shows.replace(vec![field("Message", CHAT, "Sorry about")]);
     pass(30).await;
-    assert!(waits(&world, 1), "{:?}", world.app.lines());
+    assert_eq!(
+        (world.app.lines().len(), questions(&world).len()),
+        (0, 1),
+        "{:?}",
+        world.app.lines()
+    );
 }
 
 /// Their yes is to a message. What else a turn would do waits for them, each time.
