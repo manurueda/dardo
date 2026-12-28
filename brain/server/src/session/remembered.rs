@@ -27,6 +27,7 @@ pub use self::by_name::know;
 pub use self::own_words::speak_of_the_same;
 use self::own_words::{has, is_said_whole, not_theirs, share_a_word, words};
 use self::stretch::as_they_said;
+pub use self::ways::says_to_keep_it;
 use self::ways::{
     offers_to_forget, offers_to_keep, puts_right, says_it_lasts, wants_it_forgotten, wants_it_gone, wants_it_kept,
 };

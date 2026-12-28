@@ -1170,7 +1170,8 @@ async fn a_yes_to_another_question_lifts_no_refusal() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_yes_to_another_question_on_a_card_lifts_none_either() {
     for (asks, runs) in [("¿Lo envío?", true), ("¿Le pongo un asunto?", false)] {
-        let terms = json!({"mode": "drive", "confirmations": false, "capabilities": ["countdown", "ax.at"]});
+        let can = ["countdown", "ax.at", "draw"];
+        let terms = json!({"mode": "drive", "confirmations": false, "capabilities": can});
         let (world, live) = world(terms, judged_by_words());
         world.app.there.replace(Some(named("AXButton", "Send")));
         let desk = desk(&world, &live).await;

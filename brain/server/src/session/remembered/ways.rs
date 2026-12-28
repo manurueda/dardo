@@ -4,6 +4,7 @@
 use std::iter;
 use std::sync::LazyLock;
 
+use dardo_gate::approves;
 use dardo_text::pattern::{Pattern, group};
 use dardo_text::unicode::lower_without_marks;
 
@@ -247,6 +248,9 @@ const ALL: [Ways; 14] = [
 const OFFERS_TO_KEEP: &str = " (?:note (?:that|this|it|down)|save (?:that (?:you|your|they|their|he|she)|your (?:full |first |last )?\
      (?:name|surname|birthday|birth ?date|date of birth|age))|(?:to|in|into) my memory|recuerdo|apunt[eo]|anot[eo]|\
      guard[eo] (?:que|tus? (?:nombre|apellidos?|cumpleaños|fecha de nacimiento|edad))|en mi memoria)";
+/// What they say to that, when it is not in the words of [`Ways::keep`]. Said of anything else it is about a document.
+const KEEPS_IT: &str =
+    " (?:(?:save|keep|store|note|write) (?:it|that|this|them)(?: down)?|guard[ae]l[oa]s?|guardarl[oa]s?) ";
 /// "¿Apunto 600 111 222 en la hoja?".
 const IN_A_DOCUMENT: &str = " (?:en|al?|in|on|to|into) (?:[^ ]+ ){0,2}(?:hojas?|documentos?|notas?|calendario|agenda|lista|\
      tabla|celda|formulario|campo|archivo|fichero|recordatorios?|tareas?|mensaje|correo|contactos?|pagina|excel|\
@@ -321,6 +325,14 @@ pub fn offers_to_keep(question: &str) -> bool {
     static OFFERS: LazyLock<Pattern> = LazyLock::new(|| Pattern::plain(OFFERS_TO_KEEP));
     static ELSEWHERE: LazyLock<Pattern> = LazyLock::new(|| Pattern::plain(IN_A_DOCUMENT));
     wants_it_kept(question) || is_in(&OFFERS, question) && !is_in(&ELSEWHERE, question)
+}
+
+/// All that they say is to keep it: "sí, apúntalo", "save it, please". It is a yes to whoever asked them whether to.
+pub fn says_to_keep_it(said: &str) -> bool {
+    static KEEPS: LazyLock<Pattern> = LazyLock::new(|| Pattern::plain(KEEPS_IT));
+    let all = format!(" {} ", bare(said).join(" "));
+    let rest = KEEPS.replace(&KEEP.replace(&all, |_| " ".into()), |_| " ".into());
+    rest != all && (approves(&rest) || approves(&format!("yes{rest}")))
 }
 
 /// It is so each time, or never.
@@ -619,6 +631,35 @@ mod tests {
             ("", &[]),
         ] {
             assert_eq!(around_the_asking(said), around, "{said}");
+        }
+    }
+
+    #[test]
+    fn to_say_that_it_be_kept_is_a_yes_and_nothing_more_with_it() {
+        for said in [
+            "Sí, apúntalo",
+            "Apúntalo",
+            "Vale, recuérdalo, gracias",
+            "sí guárdalo por favor",
+            "Yes, remember that",
+            "Save it",
+            "ok, keep that in mind",
+            "Oui, n'oublie pas",
+            "Sim, lembra-te",
+        ] {
+            assert!(says_to_keep_it(said), "{said}");
+        }
+        for said in [
+            "Sí",
+            "No, apúntalo tú",
+            "No lo guardes",
+            "Don't keep it",
+            "Sí, pero apunta que es Nora",
+            "Guárdalo en el escritorio",
+            "Save it as a new file",
+            "",
+        ] {
+            assert!(!says_to_keep_it(said), "{said}");
         }
     }
 

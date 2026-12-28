@@ -22,6 +22,7 @@ use tokio::time::Instant;
 pub use self::open::{Open, Payments, Pressing};
 use super::agreed::Agreed;
 use super::paying::Paying;
+use super::remembered::says_to_keep_it;
 
 /// Of what the user said, in characters. They see the end of it.
 pub const MAX_WORDS: usize = 400;
@@ -805,7 +806,8 @@ impl Asked {
     pub fn in_their_words(&self) -> Option<Theirs> {
         let Some(cause) = &self.once else {
             let said = self.said.borrow();
-            let yes = said.last().filter(|said| approves(&said.words));
+            let agrees = |words: &str| approves(words) || says_to_keep_it(words);
+            let yes = said.last().filter(|said| agrees(&said.words));
             return Some(Theirs {
                 all: lines(&said),
                 now: lines(request(&said)),
