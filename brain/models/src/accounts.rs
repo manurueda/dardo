@@ -49,9 +49,11 @@ impl Report {
 pub async fn check(config: &Config) -> Report {
     let codex = codex::find(&config.env, &config.codex_bin).ok_or(codex::MISSING.to_owned());
     let claude = ClaudeCode::new(&config.env).find().map_err(|e| e.to_string());
+    // A login that only their settings know of, such as a key, is none here: it runs without them.
+    let of_the_run = ["--setting-sources", "", "auth", "status"];
     let (with_codex, with_claude) = join(
         status(codex.as_ref().ok(), &["login", "status"], of_codex),
-        status(claude.as_ref().ok(), &["auth", "status"], of_claude),
+        status(claude.as_ref().ok(), &of_the_run, of_claude),
     )
     .await;
     Report {
@@ -205,7 +207,7 @@ mod tests {
             ),
             (
                 "claude",
-                r#"[ "$*$ANTHROPIC_API_KEY" = "auth status" ] || exit 9
+                r#"[ "$*$ANTHROPIC_API_KEY" = "--setting-sources  auth status" ] || exit 9
                    echo 'a note'; echo '{"loggedIn": true, "subscriptionType": "max", "email": "a@example.com"}'"#,
             ),
         ]);
@@ -244,11 +246,20 @@ mod tests {
             assert_eq!(found.is_some(), !fix.is_empty(), "{state}");
             assert!(found.unwrap_or_default().starts_with(fix));
         }
+        let signs_in =
+            "Claude Code: not signed in. Run `claude` once in Terminal and sign in with your Claude account.";
         for (claude, words, fix, sign_in) in [
             (
                 Some(r#"echo '{"loggedIn": false}'"#),
                 ", not signed in",
-                "Claude Code: not signed in. Run `claude` once in Terminal and sign in with your Claude account.",
+                signs_in,
+                SignIn::No,
+            ),
+            // One that its settings sign in.
+            (
+                Some(r#"[ "$1$2" = --setting-sources ] && exit 1; echo '{"loggedIn": true}'"#),
+                ", not signed in",
+                signs_in,
                 SignIn::No,
             ),
             (
