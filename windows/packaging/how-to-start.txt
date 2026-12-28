@@ -6,7 +6,8 @@ with it while it works.
 
 What you need: Claude Code, which does the thinking, and a Claude plan that
 includes it. https://claude.com/claude-code says how to get it: take the one
-for the terminal, start it once and sign in.
+for the terminal, start it once and sign in. Instead of it, a server of your
+own can think, or a service that you have a key for.
 
 1. Take Dardo out of the ZIP: click the ZIP with the right mouse button,
    choose "Extract All", then "Extract".
@@ -19,11 +20,15 @@ for the terminal, start it once and sign in.
    If it says that Smart App Control blocked it, Dardo cannot run on this PC
    yet. Leave Smart App Control on.
 
-4. A black window opens. That is Dardo, and nothing gets installed. It says
-   who gets to see your screen, and that it uses your mouse and your keyboard.
-   If you agree, type y and press Enter.
+4. A black window opens. That is Dardo, and nothing gets installed. The first
+   time it asks who should think: type the number in front of Claude Code, or
+   that of your own server, and press Enter. Of a server it asks you for the
+   address, the key and the model, and tells you at once whether that works.
 
-5. Type what you want, such as: open Notepad and write a shopping list
+5. It says who gets to see your screen, and that it uses your mouse and your
+   keyboard. If you agree, type y and press Enter.
+
+6. Type what you want, such as: open Notepad and write a shopping list
    Then press Enter.
 
 To stop it, press Esc twice. A click or a key of yours stops it, too, while it
@@ -42,6 +47,8 @@ window is a bar with the name of the folder. Click the empty part of that bar,
 type cmd and press Enter. In the black window that opens, type: dardo doctor
 Then press Enter, and it says what is missing.
 
+To let another model think, type this where Dardo asks what it should do, and
+press Enter: dardo use
+
 What it can do and what is missing: https://github.com/manurueda/dardo/tree/main/windows
-How to use another model than Claude Code stands there, too. To tell us what
-went wrong, click "Issues" at the top of that page.
+To tell us what went wrong, click "Issues" at the top of that page.

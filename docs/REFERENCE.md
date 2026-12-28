@@ -312,6 +312,7 @@ The app is also a command:
 alias dardo=/Applications/Dardo.app/Contents/MacOS/Dardo   # where you put it
 dardo doctor     # what works here, and what to fix
 dardo models     # who can think for Dardo, and what each one needs
+dardo use        # asks who should think, such as a server of your own, and tries them at once
 dardo key openai # asks for your key and saves it in the Keychain, without showing it
 dardo use openai # from now on that one thinks, also in the app when it starts again
 dardo tried      # what you asked for and looks as if it had not worked
