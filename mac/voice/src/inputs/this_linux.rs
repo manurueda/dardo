@@ -26,6 +26,7 @@ use pipewire::{Error, keys};
 
 use super::Format;
 use super::channels::Channels;
+use super::graph::Microphone;
 use super::remote::{LONG, Remote, Turns};
 use crate::microphone::{Bell, Inputs, Line, Lost};
 use crate::ring::Ring;
@@ -46,6 +47,7 @@ static HAS_ANSWERED: AtomicBool = AtomicBool::new(false);
 pub struct PipeWire;
 
 pub struct Device {
+    is_wireless: bool,
     is_current: Arc<AtomicBool>,
     close: Sender<()>,
     thread: Option<JoinHandle<()>>,
@@ -75,19 +77,21 @@ impl Inputs for PipeWire {
             is_current: is_current.clone(),
         };
         let listen = move || {
-            let opens = |name| drop(told.send(Ok(name)));
+            let opens = |microphone| drop(told.send(Ok(microphone)));
             if let Err(why) = ear.listen(closed, opens) {
                 let _ = told.send(Err(why));
             }
         };
         let thread = thread::Builder::new().name("pipewire".into()).spawn(listen);
-        let device = Device {
+        let mut device = Device {
+            is_wireless: false,
             is_current,
             close,
             thread: Some(thread.map_err(|why| Lost::Shut(why.to_string()))?),
         };
         // It tells one of them in any case: whatever it waits for has an end.
-        let name = opened.recv().unwrap_or(Err(Lost::Gone))?;
+        let Microphone { name, is_wireless } = opened.recv().unwrap_or(Err(Lost::Gone))?;
+        device.is_wireless = is_wireless;
         Ok(Line {
             device,
             name,
@@ -105,11 +109,11 @@ impl Inputs for PipeWire {
         false
     }
 
-    /// It makes no difference here: when a headset hangs up, its microphone
-    /// ends with an error (`sco-source.c` in PipeWire), and gives no zeros
-    /// instead.
-    fn is_wireless(&self, _: &Device) -> bool {
-        false
+    /// WirePlumber has a microphone for each headset from 0.5 on, whether that
+    /// listens or plays music. It gives zeros until the headset is called, and
+    /// when that has hung up.
+    fn is_wireless(&self, device: &Device) -> bool {
+        device.is_wireless
     }
 }
 
@@ -122,8 +126,8 @@ struct Ear {
 }
 
 impl Ear {
-    /// Until it is closed. `opens`: gets its name.
-    fn listen(self, closed: Receiver<()>, opens: impl FnOnce(String)) -> Result<(), Lost> {
+    /// Until it is closed. `opens`: gets the one that is open.
+    fn listen(self, closed: Receiver<()>, opens: impl FnOnce(Microphone)) -> Result<(), Lost> {
         let limit = Instant::now() + OPENS_WITHIN;
         let turns = Turns::new().map_err(refused)?;
         let is_closed = Rc::new(Cell::new(false));
@@ -166,17 +170,17 @@ impl Ear {
         let is_open = || *state.borrow() == StreamState::Streaming && source().is_some();
         let is_in_time = turns.until(limit, || is_over() || is_open());
         let from = source();
-        let name = from.and_then(|from| remote.graph.borrow().microphone(from).map(String::from));
-        match (&*state.borrow(), &name) {
+        let microphone = from.and_then(|from| remote.graph.borrow().microphone(from).cloned());
+        match (&*state.borrow(), &microphone) {
             _ if is_closed.get() => return Ok(()),
             _ if remote.is_gone() => return Err(Lost::Gone),
             // Nobody has linked it to anything, or only to what the computer
             // plays.
             (StreamState::Error(_), _) if from.is_none() => return Err(Lost::NoMicrophone),
-            _ if from.is_some() && name.is_none() => return Err(Lost::NoMicrophone),
+            _ if from.is_some() && microphone.is_none() => return Err(Lost::NoMicrophone),
             (StreamState::Error(why), _) => return Err(Lost::Shut(why.clone())),
             _ if !is_in_time => return Err(Lost::Silent),
-            _ => opens(name.unwrap_or_default()),
+            _ => opens(microphone.unwrap_or_default()),
         }
         // When the device stops, so does this, linked as it is.
         while !is_over() && is_open() && source() == from {

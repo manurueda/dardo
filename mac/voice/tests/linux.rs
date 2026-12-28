@@ -141,16 +141,20 @@ fn wav(hertz: u32, channels: &[i16]) -> Vec<u8> {
     file
 }
 
-/// Until this one is open: what was on its way still comes before.
-fn opens(heard: &mut UnboundedReceiver<Heard>, name: &str) {
-    let since = Instant::now();
+/// The next that is no sound: what was on its way still comes before.
+fn next_news(heard: &mut UnboundedReceiver<Heard>) -> Heard {
     loop {
         match next(heard) {
             Heard::Sound { .. } => {}
-            Heard::Opened(opened) if opened == name => break,
-            other => panic!("{other:?} and not {name}"),
+            other => return other,
         }
     }
+}
+
+/// Until this one is open.
+fn opens(heard: &mut UnboundedReceiver<Heard>, name: &str) {
+    let since = Instant::now();
+    assert_eq!(next_news(heard), Heard::Opened(name.into()));
     assert_eq!(next(heard), Heard::Hears);
     println!("{name}: open after {:?}", since.elapsed());
 }
@@ -178,12 +182,9 @@ fn hears(heard: &mut UnboundedReceiver<Heard>, hertz: u32) {
 }
 
 fn is_lost(heard: &mut UnboundedReceiver<Heard>) -> Lost {
-    loop {
-        match next(heard) {
-            Heard::Sound { .. } => {}
-            Heard::Lost(why) => return why,
-            other => panic!("{other:?}"),
-        }
+    match next_news(heard) {
+        Heard::Lost(why) => why,
+        other => panic!("{other:?}"),
     }
 }
 
@@ -262,6 +263,44 @@ fn it_hears_a_laptop_with_two_microphones_that_are_upside_down_to_each_other() {
     let (_microphone, mut heard) = Microphone::open(None);
     opens(&mut heard, "The Laptop");
     hears(&mut heard, 550);
+}
+
+/// WirePlumber has one like this for each headset from 0.5 on. It is there while they hear music,
+/// and what the headset hears comes into it once that has answered.
+#[test]
+fn a_headset_hears_once_it_has_answered_and_is_called_again_when_it_hangs_up() {
+    if folder().is_none() {
+        return;
+    }
+    let _sound = sound();
+    let _headset = Program::start(
+        "pw-loopback",
+        &[
+            "--capture-props",
+            "{ node.name = Link, media.class = Stream/Input/Audio/Internal, node.autoconnect = false, \
+             audio.channels = 1, audio.position = [ MONO ] }",
+            "--playback-props",
+            "{ node.name = bluez_input.Headset, node.description = \"The Headset\", media.class = Audio/Source, \
+             audio.channels = 1, audio.position = [ MONO ], priority.session = 2010 }",
+        ],
+    );
+    wait_for("the headset", || is_there("bluez_input.Headset"));
+    let far = Tone::new("Far", 440, &[1]).plays();
+    let (_microphone, mut heard) = Microphone::open(None);
+    let opened = Heard::Opened("The Headset".into());
+    assert_eq!(next(&mut heard), opened);
+    // For half a second.
+    for _ in 0..12 {
+        let silence = next(&mut heard);
+        assert!(matches!(silence, Heard::Sound { level: 0.0, .. }), "{silence:?}");
+    }
+    let mut answers = Command::new("pw-link");
+    answers.args(["Far:capture_MONO", "Link:input_MONO"]);
+    assert!(answers.status().unwrap().success());
+    assert_eq!(next_news(&mut heard), Heard::Hears);
+    hears(&mut heard, 440);
+    drop(far);
+    assert_eq!(next_news(&mut heard), opened, "it is called again");
 }
 
 /// A loudspeaker is none, although it says what it plays to whoever asks.

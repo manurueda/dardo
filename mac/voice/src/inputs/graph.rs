@@ -12,11 +12,17 @@ const MICROPHONES: [&str; 3] = ["Audio/Source", "Audio/Source/Virtual", "Audio/D
 
 #[derive(Debug, Default)]
 pub struct Graph {
-    /// And their names.
-    microphones: BTreeMap<u32, String>,
+    microphones: BTreeMap<u32, Microphone>,
     /// From what gives sound to what takes it.
     links: BTreeMap<u32, (u32, u32)>,
     streams: BTreeMap<u32, Stream>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Microphone {
+    /// As the desktop shows it.
+    pub name: String,
+    pub is_wireless: bool,
 }
 
 /// A program that takes sound.
@@ -37,7 +43,12 @@ impl Graph {
             let mut names = ["node.description", "node.nick", "node.name"]
                 .into_iter()
                 .flat_map(&says);
-            self.microphones.insert(id, names.next().unwrap_or_default().into());
+            let microphone = Microphone {
+                name: names.next().unwrap_or_default().into(),
+                // WirePlumber gives that name to each of them (`monitors/bluez.lua`).
+                is_wireless: says("node.name").is_some_and(|name| name.starts_with("bluez_input.")),
+            };
+            self.microphones.insert(id, microphone);
         }
     }
 
@@ -55,9 +66,9 @@ impl Graph {
         !self.microphones.is_empty()
     }
 
-    /// Its name. `None`: it is none, but what the computer plays, for example.
-    pub fn microphone(&self, id: u32) -> Option<&str> {
-        self.microphones.get(&id).map(String::as_str)
+    /// `None`: it is none, but what the computer plays, for example.
+    pub fn microphone(&self, id: u32) -> Option<&Microphone> {
+        self.microphones.get(&id)
     }
 
     /// What gives its sound to this one.
@@ -122,21 +133,38 @@ mod tests {
     #[test]
     fn a_microphone_has_the_name_that_the_desktop_shows() {
         let mut graph = graph();
+        let name = |graph: &Graph, id| graph.microphone(id).map(|microphone| microphone.name.clone());
         assert_eq!(
-            (graph.microphone(DESK), graph.microphone(SPEAKER)),
-            (Some("Desk"), None)
+            [DESK, SPEAKER].map(|id| name(&graph, id)),
+            [Some("Desk".to_owned()), None]
         );
         add(
             &mut graph,
             42,
             &[("media.class", "Audio/Source/Virtual"), ("node.name", "quiet")],
         );
-        assert_eq!(graph.microphone(42), Some("quiet"), "it has no better one");
+        assert_eq!(name(&graph, 42).as_deref(), Some("quiet"), "it has no better one");
         for id in [DESK, 42] {
             assert!(graph.has_microphone());
             graph.remove(id);
         }
         assert!(!graph.has_microphone(), "nobody hears with a loudspeaker");
+    }
+
+    #[test]
+    fn a_headset_without_a_wire_is_known() {
+        let mut graph = graph();
+        add(
+            &mut graph,
+            42,
+            &[
+                ("media.class", "Audio/Source"),
+                ("node.name", "bluez_input.00_11_22_33_44_55"),
+                ("node.description", "Headset"),
+            ],
+        );
+        let is_wireless = |id| graph.microphone(id).unwrap().is_wireless;
+        assert_eq!([DESK, 42].map(is_wireless), [false, true]);
     }
 
     #[test]
