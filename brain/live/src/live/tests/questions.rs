@@ -693,6 +693,7 @@ async fn a_yes_in_a_sound_without_a_voice_is_none() {
             let desk = &call.world.desk;
             assert!(desk.is_acting() && desk.question().is_some() && desk.answers.borrow().is_empty());
             assert_eq!(desk.heard_nothing.get(), 1, "its card can say so");
+            assert!(desk.notes.borrow().contains(&"Unvoiced".to_owned()), "and why");
             let is_told =
                 |news: &News| matches!(news, News::Heard { words, .. } | News::Answered(words) if words == "Sí.");
             assert!(!call.news().iter().any(is_told));
@@ -713,13 +714,24 @@ async fn nor_is_it_one_to_what_the_model_asked() {
     LocalSet::new()
         .run_until(async {
             let replies = ["DONE Shall I send it?", "DONE Sent."];
-            let call = Call::start(ok(&["write to Ana", "Sí, envíalo.", "yes"]), replies).await;
+            let said = ok(&["write to Ana", "Sí, envíalo.", "(cough)", "yes"]);
+            let call = Call::start(said, replies).await;
             call.say().await;
             call.news();
             call.hear(scraping(400)).await;
             call.hear(quiet(700)).await;
-            assert_eq!(call.model.turns(), 1);
-            assert!(!call.news().iter().any(|news| matches!(news, News::Heard { .. })));
+            let nothing = [News::Talking(true), News::Talking(false)];
+            assert_eq!(
+                call.news(),
+                [&nothing[..], &[News::HeardNothing]].concat(),
+                "or they wait for it"
+            );
+            call.say().await;
+            assert_eq!(
+                (call.news(), call.model.turns()),
+                (nothing.into(), 1),
+                "that was no yes"
+            );
             call.say().await;
             let told = call.model.prompt(1);
             assert!(
