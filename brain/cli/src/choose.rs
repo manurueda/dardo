@@ -12,14 +12,14 @@ use dardo_kernel::recipient::recipients;
 use dardo_language::ENGLISH;
 use dardo_models::choose::{Chosen, Unclear, choose};
 use dardo_models::offers::look;
-use dardo_models::take::{check_address, with_typed};
+use dardo_models::take::{check_address, is_no_use, with_typed};
 use dardo_providers::{NoList, Pick, Provider, Trouble, Where, find, key_in};
 
 use crate::access::{Access, access_to};
 use crate::args::{USE_TAKES, Use};
 use crate::given::Settings;
 use crate::key::{keep, left_behind, whose};
-use crate::question::{self, ITS_KEY, Person};
+use crate::question::{self, ASKS_IT, ITS_KEY, Person};
 use crate::{Failure, hidden, runtime, tell};
 
 /// There is an app only for the Mac.
@@ -56,13 +56,14 @@ async fn chosen(
     spec: &str,
     args: &Use,
     env: Env,
-    person: Option<&mut dyn Person>,
+    mut person: Option<&mut dyn Person>,
 ) -> Result<Option<Vec<String>>, Failure> {
     let http = Http::new();
     let mut config = args.settings.clone().load(env.clone())?;
     let mut pick = None;
     if let Some(provider) = find(&split_spec(spec).0) {
-        let Some(theirs) = with_its_key(provider, args.at.as_deref(), &config, person)? else {
+        let asked = person.as_mut().map(|person| &mut **person as &mut dyn Person);
+        let Some(theirs) = with_its_key(provider, args.at.as_deref(), &config, asked)? else {
             return Ok(None);
         };
         config = with_typed(&theirs, &config).map_err(|why| Failure::Usage(why.to_string()))?;
@@ -70,6 +71,14 @@ async fn chosen(
     }
     let chosen = choose(spec, args.at.as_deref(), &mut config, &http).await;
     let chosen = chosen.map_err(|unclear| said_why(spec, unclear, args, &config))?;
+    if pick.as_ref().is_some_and(|pick| pick.provider.is_their_own())
+        && let Some(person) = person
+    {
+        person.tell(ASKS_IT);
+    }
+    if let Some(trouble) = is_no_use(&chosen.spec, &config, &http).await {
+        return Err(Failure::Usage(format!("{trouble} {NOTHING_CHANGED}")));
+    }
     // The key first: whoever reads the settings after that has it.
     if let Some(pick) = pick {
         keep_its_key(&pick, &config).await?;
@@ -422,10 +431,14 @@ mod tests {
     }
 
     fn models(ids: &[&str]) -> StubServer {
-        let list: Vec<_> = ids.iter().map(|id| serde_json::json!({ "id": id })).collect();
-        // It is asked which it has, and then whether it is ready.
-        let answer = Answer::ok(serde_json::json!({ "data": list }).to_string());
-        StubServer::start([answer.clone(), answer])
+        // It is asked which it has, for a word, and then whether it is ready.
+        StubServer::start([Answer::models(ids), Answer::words("Yellow"), Answer::models(ids)])
+    }
+
+    /// Of one whose model they name, so often: a word, and whether it is ready.
+    fn named(times: usize) -> StubServer {
+        let answers = [Answer::words("Yellow"), Answer::models(&["m"])];
+        StubServer::start((0..times).flat_map(|_| answers.clone()))
     }
 
     #[tokio::test]
@@ -530,13 +543,13 @@ mod tests {
     /// Whoever runs the new one could read it.
     #[tokio::test]
     async fn a_saved_key_stays_with_the_address_that_it_was_given_for() {
-        let [before, after] = [(); 2].map(|()| models(&["m"]));
+        let [before, after] = [1, 2].map(named);
         let [a, b] = [&before, &after].map(|server| server.url("/v1"));
         let user = User::with(OWN, &a, &format!("k-before {a}"));
 
         // No terminal is there: a script does not wait.
         let said = user.uses(OWN, Some(&b), None).await.unwrap();
-        assert_eq!(keys_at(&after), [None]);
+        assert_eq!(keys_at(&after), [None, None]);
         assert_eq!(
             said[1],
             "What you say and your screen go to the OpenAI-compatible server at 127.0.0.1. Dardo cannot know what the \
@@ -553,11 +566,11 @@ mod tests {
         // As somebody writes it into the file by hand.
         assert!(user.has().0.contains(&b));
         user.uses(OWN, None, None).await.unwrap();
-        assert_eq!(keys_at(&after), [None, None]);
+        assert_eq!(keys_at(&after), [const { None }; 4]);
 
         assert_eq!(user.has().1, format!("k-before {a}"), "for whoever goes back");
         user.uses(OWN, Some(&a), None).await.unwrap();
-        assert_eq!(keys_at(&before), [Some("Bearer k-before".to_owned())]);
+        assert_eq!(keys_at(&before), vec![Some("Bearer k-before".to_owned()); 2]);
     }
 
     #[tokio::test]
@@ -574,14 +587,16 @@ mod tests {
         ] {
             // The second time their file says it already.
             for is_typed in [true, false] {
-                let after = models(&["m"]);
+                let list = || Answer::models(&["m"]);
+                // The key is tried before it is saved.
+                let after = StubServer::start([Answer::words("Yellow"), list(), list()]);
                 let b = after.url("/v1");
                 let stays = format!("The key in the test's memory is for {a}, and does not go to {b}.");
                 let user = User::with(OWN, if is_typed { a } else { &b }, &its_own);
                 let at = is_typed.then_some(&*b);
                 let mut typist = Typist::new(&[typed]);
                 let said = user.uses(OWN, at, Some(&mut typist)).await.unwrap();
-                assert_eq!(typist.saw, [stays, format!("(unseen) {ITS_KEY}")]);
+                assert_eq!(typist.saw, [stays, format!("(unseen) {ITS_KEY}"), ASKS_IT.into()]);
                 let got = keys_at(&after);
                 assert!(!got.is_empty() && got.iter().all(|key| *key == sent), "{got:?}");
                 let (file, key) = user.has();
@@ -595,7 +610,7 @@ mod tests {
     #[tokio::test]
     async fn a_key_that_the_new_one_refuses_changes_nothing() {
         let a = "https://a.example/v1";
-        let after = StubServer::start([Answer::status(401, r#"{"error": "k-after-1234 is no key"}"#)]);
+        let after = StubServer::start([(); 2].map(|()| Answer::status(401, r#"{"error": "k-after-1234 is no key"}"#)));
         let user = User::with(OWN, a, &format!("k-before {a}"));
         let has = user.has();
         for (types, why) in [
@@ -620,7 +635,33 @@ mod tests {
             .await;
         assert_eq!((said, user.has()), (Ok(vec![]), has));
         assert_eq!(typist.saw.last().unwrap(), "Nothing has changed.");
-        assert_eq!(after.requests().len(), 1, "of the first one");
+        assert_eq!(after.requests().len(), 2, "of the first one");
+    }
+
+    /// As at the first start. Whoever is not there, or wants another key, may be right later.
+    #[tokio::test]
+    async fn a_server_that_answers_and_is_of_no_use_is_not_taken() {
+        let user = User::with("groq:m", "https://api.groq.com/openai/v1", "gsk-saved");
+        let before = user.has();
+        for (says, why) in [
+            ("Yellow, I think.\n</think>\n\nYellow", "only </think> at the end"),
+            ("Blue", "takes no pictures"),
+            ("", "answered without a word"),
+        ] {
+            for spec in ["vllm", "vllm:m"] {
+                let word = || Answer::words(says);
+                let (named, unnamed) = (vec![word()], vec![Answer::models(&["m"]), word()]);
+                let server = StubServer::start(if spec == "vllm" { unnamed } else { named });
+                let said = user.uses(spec, Some(&server.url("/v1")), None).await;
+                let said = said.unwrap_err().to_string();
+                assert!(said.contains(why) && said.ends_with(NOTHING_CHANGED), "{spec}: {said}");
+                assert_eq!(user.has(), before, "{spec}: {said}");
+            }
+        }
+        let nobody = StubServer::start([]).url("/v1");
+        let said = user.uses("vllm:m", Some(&nobody), None).await.unwrap();
+        assert_eq!(said[0], "From now on vllm:m thinks for Dardo.");
+        assert!(user.has().0.contains(&nobody), "{:?}", user.has().0);
     }
 
     fn wants_one() -> Answer {

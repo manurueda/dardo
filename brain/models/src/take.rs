@@ -5,10 +5,10 @@ use std::path::Path;
 use std::time::Duration;
 
 use dardo_http::Http;
-use dardo_kernel::config::{Env, user_file};
+use dardo_kernel::config::{Env, split_spec, user_file};
 use dardo_kernel::job::off_thread;
 use dardo_kernel::{Config, Model};
-use dardo_providers::{Is, NotOpen, Offer, Pick, Provider, Trouble, Where};
+use dardo_providers::{Is, NotOpen, Offer, Pick, Provider, Trouble, Where, find};
 use tokio::time::timeout;
 
 use crate::accounts;
@@ -45,7 +45,7 @@ pub async fn take_into(file: &Path, pick: &Pick, config: &Config, http: &Http) -
         of,
         said: why.to_string(),
     })?;
-    answers(of, &*model).await?;
+    answers(of, &*model, settings.choose_in).await?;
     let (file, pick) = (file.to_owned(), pick.clone());
     let kept = off_thread(move || keep(&chosen, &pick, &file, &settings).map(|()| chosen)).await;
     kept.map_err(|why| Trouble::NotKept { of, why })
@@ -63,8 +63,8 @@ pub fn check_address(pick: &Pick, config: &Config) -> Result<(), Trouble> {
         .map_err(|why| pick.provider.no_address(why, Where::Here))
 }
 
-async fn answers(of: &'static str, model: &dyn Model) -> Result<(), Trouble> {
-    match timeout(PATIENCE, ping(model, Where::Here)).await {
+async fn answers(of: &'static str, model: &dyn Model, choose_in: Where) -> Result<(), Trouble> {
+    match timeout(PATIENCE, ping(model, choose_in)).await {
         Ok(Ok(_)) => Ok(()),
         Ok(Err(why)) => {
             let said = why.to_string();
@@ -75,6 +75,19 @@ async fn answers(of: &'static str, model: &dyn Model) -> Result<(), Trouble> {
             minutes: PATIENCE.as_secs() / 60,
         }),
     }
+}
+
+/// Why a server of the user's is no use as it is: it answers, and with nothing that Dardo could go by. One that is
+/// not there or has too much to do may be right later. `None`: it is, or it is no server of theirs.
+pub async fn is_no_use(spec: &str, config: &Config, http: &Http) -> Option<Trouble> {
+    let provider = find(&split_spec(spec).0).filter(|provider| provider.is_their_own())?;
+    let model = make(spec, config, http).ok()?;
+    let why = answers(provider.name, &*model, config.choose_in).await.err()?;
+    let has_answered = matches!(
+        why,
+        Trouble::Odd { .. } | Trouble::Blind { .. } | Trouble::NoRoom { .. } | Trouble::NoWords { .. }
+    );
+    has_answered.then_some(why)
 }
 
 /// The one that is saved for them. An error is why it does not go.
@@ -522,8 +535,14 @@ mod tests {
             }])
         };
         let of = "vLLM";
-        assert_eq!(answers(of, &*after(PATIENCE - Duration::from_secs(1))).await, Ok(()));
+        assert_eq!(
+            answers(of, &*after(PATIENCE - Duration::from_secs(1)), Where::Here).await,
+            Ok(())
+        );
         let slow = Trouble::Slow { of, minutes: 3 };
-        assert_eq!(answers(of, &*after(PATIENCE + Duration::from_secs(1))).await, Err(slow));
+        assert_eq!(
+            answers(of, &*after(PATIENCE + Duration::from_secs(1)), Where::Here).await,
+            Err(slow)
+        );
     }
 }

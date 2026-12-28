@@ -30,6 +30,8 @@ const BACK: &str = "back";
 const SHOWN: usize = 15;
 const WAY_BACK: &str = "To see the list again, type back.";
 const NO_NAME: &str = "That looks like a key, and not like a name.";
+/// Of a server of theirs.
+pub const ASKS_IT: &str = "Asking it for one word… If it has to load the model first, that takes a while.";
 /// Of whoever may need none.
 pub const ITS_KEY: &str = "Its key. Nothing shows while you type or paste it (Enter if it needs none):";
 
@@ -304,11 +306,10 @@ impl Question<'_> {
     }
 
     async fn one_word(&mut self, pick: &Pick) -> Result<Chosen, Trouble> {
-        let takes_longer = match pick.provider.is_their_own() {
-            true => " If it has to load the model first, that takes a while.",
-            false => "",
-        };
-        self.person.tell(&format!("Asking it for one word…{takes_longer}"));
+        self.person.tell(match pick.provider.is_their_own() {
+            true => ASKS_IT,
+            false => "Asking it for one word…",
+        });
         let chosen = take_into(&self.file, pick, &self.config, &self.http).await?;
         if let Some(place) = self.config.env.vault().map(|vault| vault.name())
             && !pick.key.is_empty()
