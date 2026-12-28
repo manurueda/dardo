@@ -341,7 +341,8 @@ on, and `remembered.rs` in `brain/server` keeps it:
 - What they hear is kept are the words that are. A model writes "Saved: …" behind its
   line, before it knows that theirs were kept and not its own. Then nobody is shown
   that: it reads what stands there, and tells them after (`IN_THEIR_WORDS` in
-  `brain/live`).
+  `brain/live`). Where theirs stood there already, it may have been heard wrong once more,
+  and the model asks if they seem to mean something else.
 - `forget "…"` needs their word too, or a page could have "never write to my boss"
   forgotten.
 - What says something else of the same thing is refused until the model names the one

@@ -137,6 +137,13 @@ impl Reply {
         self.commands.is_empty() && !self.waits || self.is_last() && self.went_well() == self.commands.len()
     }
 
+    /// It ends with words for the user, and a command before them did not go as it was written.
+    pub fn ends_otherwise(&self) -> bool {
+        let is_so = |(_, outcome): &(String, Option<Outcome>)| outcome.as_ref().is_some_and(|it| it.is_otherwise);
+        let has_words = self.failed.is_some() || self.done.as_ref().is_some_and(|words| !words.is_empty());
+        has_words && self.commands.iter().any(is_so)
+    }
+
     /// To the user.
     pub fn says(&self) -> String {
         let done = self.done.iter().filter(|words| self.finishes() && !words.is_empty());

@@ -56,6 +56,9 @@ const NOT_ASKED: &str = "it is not kept, since the user did not ask to remember 
                          their \"always\" or \"never\" in it";
 const STAYS: &str = "stays: the user did not say that it is to be forgotten, or no longer so";
 const NO_ROOM: &str = "there is no room for more: ask them what may go";
+/// Behind words of theirs. Who says a thing again was perhaps heard wrong, and now once more.
+const THERE_ALREADY: &str = ". That was there already. If they mean something else, ask them whether to remember that \
+                             instead, with all of it in the question";
 /// Who wants all of it forgotten means that, too, and only they can delete it.
 const IN_THE_HISTORY: &str = "What they asked for lately is still in the history: open \"Dardo's history\" shows it, \
                               and a button under it deletes all of it. Tell them.";
@@ -127,9 +130,14 @@ pub fn keep(config: &Config, what: &str, instead: Option<&str>, said: &Theirs) -
             Some(words) => Some(the_one(words, all).map_err(|why| format!("{why}. {}", listed(book)))?),
             None => None,
         };
+        let is_there = |what: &str| all.iter().any(|one| plain(one) == plain(what));
         // That one they have said, too, and what they were asked to have kept they have read.
         let before = gone.map_or("", |at| &all[at]);
-        let strange = not_theirs(&what, &format!("{}\n{before}\n{}", said.all, offered.join("\n")), &apps);
+        let strange = match is_there(&what) {
+            // However it was heard this time.
+            true => vec![],
+            false => not_theirs(&what, &format!("{}\n{before}\n{}", said.all, offered.join("\n")), &apps),
+        };
         let own = if strange.is_empty() || !is_asked {
             None
         } else {
@@ -147,12 +155,9 @@ pub fn keep(config: &Config, what: &str, instead: Option<&str>, said: &Theirs) -
         if gone.is_some() && !is_asked && !share_a_word(before, what) && !is_to_go(before, said) {
             return Err(format!("{before:?} {STAYS}. Write the new one without it"));
         }
-        // The model has read one that is there already.
-        let is_new = !all.contains(what);
+        let more = if is_there(what) { THERE_ALREADY } else { "" };
         let kept = put(&mut book.sentences, what, gone, between)?;
-        Ok(own
-            .filter(|_| is_new)
-            .map_or(kept, |own| format!("{IN_THEIR_WORDS}{own:?}")))
+        Ok(own.map_or(kept, |own| format!("{IN_THEIR_WORDS}{own:?}{more}")))
     };
     config.remembered.change_book(change).ok_or(NO_MEMORY)?
 }
@@ -684,9 +689,23 @@ mod tests {
             let config = keeps(&[]);
             let keep = || keep(&config, what, None, &after_that([before, now]));
             assert_eq!(keep(), Ok(format!("{IN_THEIR_WORDS}{own:?}")), "{now}");
-            // That it has read by now.
-            assert_eq!(keep(), Ok("ok".into()), "{now}");
+            assert_eq!(keep(), Ok(format!("{IN_THEIR_WORDS}{own:?}{THERE_ALREADY}")), "{now}");
             assert_eq!(kept(&config), [own]);
+        }
+    }
+
+    /// "Window" is heard as "widow", and that every time.
+    #[test]
+    fn what_was_put_right_stays_so() {
+        let [heard, meant] = ["i sit by the widow", "I sit by the window"];
+        let again = format!("remember that {heard}");
+        // As Claude asks it.
+        let asked = format!("I've kept \"**{heard}**\", which was there already; should I remember {meant:?} instead?");
+        let yes = yes_to(asked_last(&asked), &again);
+        let config = keeps(&[heard]);
+        for (instead, said) in [(Some(heard), yes), (None, Theirs::request(&again))] {
+            assert_eq!(keep(&config, meant, instead, &said), Ok("ok".into()));
+            assert_eq!(kept(&config), [meant]);
         }
     }
 
