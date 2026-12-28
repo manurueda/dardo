@@ -206,13 +206,14 @@ impl OneYes {
             Some((cmd, _)) => written.follow(cmd, on),
             None => *written = Written::default(),
         }
-        let to = self.one.message().map_or("", |message| &message.to);
         let mut stands = self.stands.borrow_mut();
         match (self.sends.get(), is_done) {
             (true, Some(true)) => stands.clear(),
             (true, Some(false)) => self.is_out.set(false),
             (_, Some(false)) => {}
-            _ if line.as_ref().is_some_and(|(cmd, _)| writes(cmd, on, to)) => stands.push(app_at_work(&self.place)),
+            _ if line.as_ref().is_some_and(|(cmd, _)| writes(cmd, on, &self.one)) => {
+                stands.push(app_at_work(&self.place))
+            }
             _ => {}
         }
     }
@@ -237,7 +238,8 @@ impl OneYes {
             true => client.focused(clock, TELLS_WITHIN).await,
             false => None,
         };
-        let field = has_the_keys.filter(|field| is_begun(slice::from_ref(field)))?;
+        let is_draft = |field: &Element| is_begun(slice::from_ref(field)) && !is_name(&field.value, &one);
+        let field = has_the_keys.filter(is_draft)?;
         // Behind their windows it is where they are themselves.
         self.goes_out_there(&one, Some(&field)).await.then_some(Unseen::Begun)
     }
@@ -468,27 +470,35 @@ fn app_at_work(place: &Workplace) -> Option<String> {
     place.app().filter(|_| is_known)
 }
 
-/// Whether words stand there after it that can go out. `to`: whoever looks for somebody types a name.
-fn writes(cmd: &Command, on: Option<&Element>, to: &str) -> bool {
-    let is_name = |text: &str| {
-        let bare = text.trim_matches(|c: char| !c.is_alphanumeric());
-        !bare.is_empty() && lower_without_marks(to).contains(&lower_without_marks(bare))
-    };
+/// Whether words stand there after it that can go out.
+fn writes(cmd: &Command, on: Option<&Element>, one: &Repeat) -> bool {
     let pastes = || cmd.keys().len() > 1 && cmd.keys().contains(&"v");
-    cmd.typed().map_or_else(pastes, |text| !is_name(text)) && !on.is_some_and(is_search)
+    cmd.typed().map_or_else(pastes, |text| !is_name(text, one)) && !on.is_some_and(is_search)
+}
+
+/// Whoever looks for somebody types their name, or how it begins. When the message is "Marta?", that is no name.
+fn is_name(text: &str, one: &Repeat) -> bool {
+    let Some(Message { to, words, .. }) = one.message() else {
+        return false;
+    };
+    let is_message = matches!(words, Words::Same(words) if says_the_same(words, text));
+    let (typed, names) = (parts(text), parts(to));
+    let is_in_it = |part: &String| names.iter().any(|name| name.starts_with(part));
+    !is_message && !typed.is_empty() && typed.iter().all(is_in_it)
 }
 
 /// All the words of the one stand in the other, one after another.
 fn is_part_of(words: &str, text: &str) -> bool {
-    let bare = |text: &str| -> String {
-        let text = lower_without_marks(text);
-        let words = text
-            .split(|c: char| !c.is_alphanumeric())
-            .filter(|word| !word.is_empty());
-        words.map(|word| format!(" {word}")).collect::<String>() + " "
-    };
+    let bare = |text: &str| parts(text).iter().map(|word| format!(" {word}")).collect::<String>() + " ";
     let words = bare(words);
     words != " " && bare(text).contains(&words)
+}
+
+/// Its words, without marks and capitals.
+fn parts(text: &str) -> Vec<String> {
+    let text = lower_without_marks(text);
+    let parts = text.split(|c: char| !c.is_alphanumeric());
+    parts.filter(|part| !part.is_empty()).map(str::to_owned).collect()
 }
 
 #[cfg(test)]

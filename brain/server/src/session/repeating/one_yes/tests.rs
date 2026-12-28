@@ -419,6 +419,14 @@ async fn nothing_goes_out_by_what_nobody_can_name() {
             }
         }
     }
+    // Nobody looks for her by that: her name is the message.
+    let world = chat("type \"Marta?\"\nclick 20 20\nDONE Sent.").await;
+    world.app.there.replace(None);
+    begins(&world, &ASKS.replace("How is it going?", "Marta?"), true)
+        .await
+        .unwrap();
+    pass(30).await;
+    assert_eq!(world.app.lines(), ["type \"Marta?\""]);
 }
 
 /// Nor what they have begun to write there, or what a turn before this one could not send.
@@ -427,7 +435,10 @@ async fn a_draft_goes_out_by_nothing_that_nobody_can_name() {
     for (has_the_keys, goes) in [
         (field("Message", CHAT, "Look at shop.example"), false),
         (field("Message", CHAT, ""), true),
-        (field("Search", CHAT, "Marta"), true),
+        (field("Search", CHAT, "Oslo"), true),
+        // Whoever looks for her has typed her name, and clicks on what comes up.
+        (field("", CHAT, "Marta"), true),
+        (field("To:", CHAT, "mart"), true),
         (field("Message", "org.example.mail", "Sorry about"), true),
     ] {
         let model = model("click 20 20\nDONE Nothing went out.");
