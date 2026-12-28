@@ -41,8 +41,9 @@ const RESTS: Duration = Duration::from_millis(300);
 const RESTS_WITHIN: Duration = Duration::from_millis(800);
 /// The app sends its screen every second, also when nothing has changed.
 const COMES_WITHIN: Duration = Duration::from_secs(5);
-/// So sure has to be whoever sees that it goes to the right one: a name that is nearly theirs has got a yes of 0.62.
-const SURE: f64 = 0.8;
+/// So sure has to be whoever sees that it goes to the right one: a name that is nearly theirs has got a yes of 0.62. And
+/// whoever sees that there is something to send: a message with its answer below it has got a yes of 0.57 as a new one.
+pub const SURE: f64 = 0.8;
 /// The rest is for the model.
 const ALONE: &str = "a message is typed alone, and enter is pressed in a line of its own: nothing goes out before Dardo \
                      has seen who gets it";
@@ -71,6 +72,8 @@ pub struct OneYes {
     one: Repeat,
     /// It goes on no more, and this is what was to come then.
     is_last: bool,
+    /// Nobody can tell for certain that there is something to send, so they are asked.
+    is_unsure: bool,
     written: RefCell<Written>,
     /// The apps where words of this turn stand that have not gone out, for all that anybody knows. `None`: in one that
     /// nobody knows.
@@ -95,13 +98,14 @@ struct Sees {
 }
 
 impl OneYes {
-    pub fn new(place: Rc<Workplace>, planning: Rc<Planning>, one: Repeat) -> OneYes {
+    pub fn new(place: Rc<Workplace>, planning: Rc<Planning>, one: Repeat, is_unsure: bool) -> OneYes {
         let is_last = !place.services.repeats().read(|all| all.has(&one.id));
         OneYes {
             place,
             planning,
             one,
             is_last,
+            is_unsure,
             written: RefCell::default(),
             stands: RefCell::default(),
             line: RefCell::default(),
@@ -281,7 +285,7 @@ impl OneYes {
             let is_written = self.stands_there() || is_begun(&self.listed().await);
             return (!is_written).then_some(Answer::Opens);
         }
-        if one.asks_each || !only_sends || !is_free || !by_return && !on.is_some_and(is_send) {
+        if self.is_unsure || one.asks_each || !only_sends || !is_free || !by_return && !on.is_some_and(is_send) {
             return None;
         }
         if line.typed().is_some_and(has_line_break) {

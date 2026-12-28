@@ -27,8 +27,8 @@ use serde_json::{Map, Value, json};
 use tokio::sync::watch::Receiver;
 use tokio::time::{sleep, timeout};
 
-use self::one_yes::is_in;
 pub use self::one_yes::{Answer, OneYes};
+use self::one_yes::{SURE, is_in};
 use self::question::{one_more, question};
 use self::said::is_said;
 use super::agreed;
@@ -393,6 +393,7 @@ pub async fn follow(place: &Rc<Workplace>, planning: &Rc<Planning>, is_at_work: 
         is_at_work: &is_at_work,
         is_held: Cell::default(),
         seen: RefCell::default(),
+        is_unsure: Cell::default(),
         no_more: RefCell::default(),
     };
     // A turn that the last app did not end begins again.
@@ -409,6 +410,8 @@ struct Turns<'a> {
     is_held: Cell<bool>,
     /// The last look of each.
     seen: RefCell<HashMap<String, Seen>>,
+    /// The last look said that it is so, and nobody can tell for certain that this is news. So a message is asked about.
+    is_unsure: Cell<bool>,
     no_more: RefCell<Option<NoMore>>,
 }
 
@@ -462,6 +465,8 @@ struct Seen {
     look: Look,
     /// The last picture that can show what they have heard of by now.
     heard: Option<Rc<Frame>>,
+    /// No look before this one has seen the place, since Dardo was opened.
+    is_first: bool,
 }
 
 /// What a picture says of what is looked for.
@@ -813,7 +818,12 @@ impl Turns<'_> {
     async fn carries_out(&self, job: &str, one: &Repeat) -> Turned {
         let noes = self.place.client.noes();
         let trace = self.place.orders(job, By::Again, Came::now(self.place.clock));
-        let one_yes = OneYes::new(self.place.clone(), self.planning.clone(), one.clone());
+        let one_yes = OneYes::new(
+            self.place.clone(),
+            self.planning.clone(),
+            one.clone(),
+            self.is_unsure.take(),
+        );
         let one_yes = Rc::new(one_yes);
         let wanted = Wanted {
             asked: Some(AskedFor::by_itself().in_the_tongue_of(&one.wish.words())),
@@ -854,6 +864,7 @@ impl Turns<'_> {
     /// Whether it is so now. The same picture as the last time says the same, and nobody is asked. Nothing comes to the
     /// front for a look: what they type would go there.
     async fn looks(&self, one: &Repeat) -> Turned {
+        self.is_unsure.set(false);
         let Some(is) = &one.wish.is else {
             return Turned::Done;
         };
@@ -878,6 +889,8 @@ impl Turns<'_> {
                 Look::IsSo | Look::IsNot => Turned::NotYet(None),
             };
         }
+        let has_not_seen = |before: &Seen| before.is_first && before.look == Look::Elsewhere;
+        let is_first = before.as_ref().is_none_or(has_not_seen);
         // Her message stays in sight after they have heard of it, and is there again when they come back to it.
         let heard = before.and_then(|before| before.heard);
         if let Some(heard) = &heard
@@ -885,9 +898,12 @@ impl Turns<'_> {
         {
             return Turned::NotYet(None);
         }
-        let Some(look) = self.asks(one, is, heard.as_ref(), &picture).await else {
+        let Some((look, is_sure)) = self.asks(one, is, heard.as_ref(), &picture).await else {
             return Turned::Nothing;
         };
+        // "Each time she writes": what is there when Dardo is opened again has had its message, for all that anybody knows.
+        let may_be_old = is_first && one.wish.always && one.sent.is_some();
+        self.is_unsure.set(look == Look::IsSo && (may_be_old || !is_sure));
         let heard = match look {
             Look::IsSo => Some(picture.clone()),
             Look::IsNot => heard.map(|_| picture.clone()),
@@ -898,6 +914,7 @@ impl Turns<'_> {
             picture,
             look,
             heard,
+            is_first,
         };
         self.seen.borrow_mut().insert(one.id.clone(), seen);
         match look {
@@ -907,9 +924,15 @@ impl Turns<'_> {
         }
     }
 
-    /// `before`: the picture of the look before, when they have heard by then that it was so. `None`: nobody answered, or
-    /// nobody can see.
-    async fn asks(&self, one: &Repeat, is: &str, before: Option<&Rc<Frame>>, picture: &Rc<Frame>) -> Option<Look> {
+    /// `before`: the picture of the look before, when they have heard by then that it was so. Also whether it is surely
+    /// so. `None`: nobody answered, or nobody can see.
+    async fn asks(
+        &self,
+        one: &Repeat,
+        is: &str,
+        before: Option<&Rc<Frame>>,
+        picture: &Rc<Frame>,
+    ) -> Option<(Look, bool)> {
         let judge = self.planning.looker().ok()??;
         let question = if before.is_some() { is_so_again() } else { is_so() };
         let images: Vec<Rc<Frame>> = before.into_iter().chain([picture]).cloned().collect();
@@ -920,12 +943,14 @@ impl Turns<'_> {
             state: Some(&state),
         };
         let answers = timeout(ANSWER, judge.decide(&[question], about)).await.ok()?.ok()?;
-        match answers.first()?.choice()? {
-            SHOWN => Some(Look::IsSo),
-            NOT_SHOWN => Some(Look::IsNot),
-            NOTHING_TO_SEE => Some(Look::Elsewhere),
-            _ => None,
-        }
+        let answer = answers.first()?;
+        let look = match answer.choice()? {
+            SHOWN => Look::IsSo,
+            NOT_SHOWN => Look::IsNot,
+            NOTHING_TO_SEE => Look::Elsewhere,
+            _ => return None,
+        };
+        Some((look, answer.is_surely(SHOWN, SURE)))
     }
 }
 
