@@ -271,6 +271,32 @@ async fn a_line_that_waits_gets_their_answer_and_the_list_goes_on_after_it() {
     }
 }
 
+/// The speech model is not sure that anybody said it.
+#[tokio::test(start_paused = true)]
+async fn a_yes_in_doubt_lets_no_line_go_while_more_stands_behind_it() {
+    plays(async {
+        let yes = in_doubt("Yes.");
+        let said = [TRAIN, &yes, "yes"];
+        let replies = [BOTH, "press cmd+3\nDONE There."];
+        let call = at_the_mail(&said, replies, [writes([now(10, TRAIN)])]).await;
+        call.talks(600, 700).await;
+        let desk = &call.world.desk;
+        desk.takes.set(Duration::from_secs(1));
+        // The second line has begun, and asks when it comes to that.
+        call.hear(quiet(1_400)).await;
+        desk.ask("may I?");
+        call.hear(quiet(1_600)).await;
+        call.talks(600, A_WHILE).await;
+        assert_eq!(desk.answers.take(), [], "it goes on waiting");
+        assert!(desk.is_acting() && call.model.turns() == 1);
+        call.talks(600, A_WHILE).await;
+        assert_eq!(desk.answers.take(), [Says::Yes]);
+        assert_eq!(call.ran(), ["press cmd+2", "press cmd+3"]);
+        assert!(call.is_through(), "{:?}", call.states());
+    })
+    .await;
+}
+
 /// They say yes and click on the button, too. So the line has run before they say what else they want.
 #[tokio::test(start_paused = true)]
 async fn what_they_add_to_a_yes_is_for_the_list_once_the_line_has_run() {

@@ -281,6 +281,7 @@ async fn answers_to_the_model_are_the_same() {
 #[tokio::test(start_paused = true)]
 async fn answers_to_a_line_are_the_same() {
     let mut both = Both::default();
+    let yes = in_doubt("Yes.");
     let says = [
         "Sí, envíalo.",
         "Sigue.",
@@ -296,6 +297,7 @@ async fn answers_to_a_line_are_the_same() {
         "yes, but change the date",
         "(cough)",
         "Mm-hmm.",
+        &yes,
     ];
     for (matter, by_itself) in [
         (Matter::Line, false),

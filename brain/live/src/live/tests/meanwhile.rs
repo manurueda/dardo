@@ -22,6 +22,7 @@ use dardo_kernel::noted::NoNotes;
 use dardo_lines::LineId;
 use dardo_list::{Helpers, Id, Line, NoScouts, Step};
 use dardo_planner::How;
+use dardo_speech::in_doubt;
 use dardo_undo::{Became, Taken, Thing};
 use futures_util::StreamExt;
 use futures_util::future::ready;

@@ -184,7 +184,7 @@ async fn four_sentences_are_done_once_each_and_in_their_order() {
 /// It takes nothing back, and what waited goes out when they are silent again.
 #[tokio::test(start_paused = true)]
 async fn a_cough_changes_nothing() {
-    for noise in ["(cough)", "Mm-hmm."] {
+    for noise in ["(cough)", "Mm-hmm.", &*in_doubt("Yeah.")] {
         plays(async {
             let reply = after(3_000, "press cmd+1\nDONE Here.");
             let call = WithAList::start(&["open the mail", noise], [reply], []).await;
