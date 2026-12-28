@@ -147,9 +147,11 @@ impl LiveMode {
         false
     }
 
-    /// What a conversation with that model works from. One that hears them by itself knows nothing of a list.
+    /// What a conversation with that model works from. One that hears them by itself knows nothing of a list. And the
+    /// second one, who writes it while they talk, has only been tried with Claude Code: with any other it would be one more
+    /// request after each sentence, which they pay for, or which a free limit counts.
     fn list_for(&self, spec: &str) -> Option<Listed> {
-        self.list.clone().filter(|_| egress::gets_words(spec))
+        self.list.clone().filter(|_| split_spec(spec).0 == "claude-code")
     }
 
     /// Whether the voice and the screen may go to that model.

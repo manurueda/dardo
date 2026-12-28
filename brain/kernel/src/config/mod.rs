@@ -189,7 +189,7 @@ pub struct Config {
     pub live_silence_ms: u32,
     /// Claude Code begins while they still talk, with what can be taken back, and
     /// all that they want is on one list. Off: it waits until they have finished,
-    /// and what they say while it works breaks that off.
+    /// and what they say while it works breaks that off, as with any other model.
     pub works_while_talking: bool,
 
     // Models that run as programs or servers of the user's.

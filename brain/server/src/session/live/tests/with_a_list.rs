@@ -35,19 +35,30 @@ fn any_model() -> Config {
     }
 }
 
-/// It is switched off, the app is not of this program, or the model hears them by itself.
+/// It is switched off, the app is not of this program, or somebody else thinks: one that hears them by itself, or one that
+/// reads what they say.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn without_a_list_nothing_is_another_one_than_ever() {
-    let gemini = "gemini-live:x";
-    let hears_them = Config {
-        live_provider: gemini.into(),
+    let with = |provider: &str| Config {
+        live_provider: provider.into(),
         ..any_model()
     };
     for (world, provider, asked) in [
         (world(json!({}), config()).0, CLAUDE, &["local"][..]),
         (World::from_outside(json!({}), while_they_talk()), CLAUDE, &["local"]),
         // The first is for what it points at.
-        (world(json!({}), hears_them).0, gemini, &["", "local"]),
+        (
+            world(json!({}), with("gemini-live:x")).0,
+            "gemini-live:x",
+            &["", "local"],
+        ),
+        (world(json!({}), with("openai:x")).0, "openai:x", &["local"]),
+        (
+            world(json!({}), with("chatgpt:default")).0,
+            "chatgpt:default",
+            &["local"],
+        ),
+        (world(json!({}), with("ollama:x")).0, "ollama:x", &["local"]),
     ] {
         let (live, call) = (&world.session.live, &world.services.call);
         call.at_work.set(true);
