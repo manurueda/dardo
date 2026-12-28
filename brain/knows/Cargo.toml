@@ -11,3 +11,6 @@ dardo-kernel.workspace = true
 dardo-language.workspace = true
 dardo-lines.workspace = true
 dardo-text.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

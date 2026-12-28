@@ -23,6 +23,10 @@ pub const BUNDLE: &str = "io.github.manurueda.dardo";
 /// name is in the language of the user.
 pub const ONLY_SHOWS: &str = "only-shows";
 
+/// The file with what they told it to remember, which they read and change by hand. It holds for the next request as soon
+/// as it has changed.
+pub const KNOWS: &str = "knows.md";
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Part {
     Settings,
@@ -121,8 +125,9 @@ fn titles(texts: &Texts) -> [(&'static str, Part); 6] {
     ]
 }
 
-/// Whether a text names, by its path, a folder where Dardo keeps what is its own, or something in there: what it may do
-/// without asking, and what it has recorded. The address of a page never does, whatever stands in it.
+/// Whether a text names a folder where Dardo keeps what is its own, or something in there, by its path: what it may do
+/// without asking, and what it has recorded. What it knows of them it names by the file alone. The address of a page never
+/// does, whatever stands in it.
 pub fn names_a_file(text: &str) -> bool {
     // It ends where no address goes on: at a space, a quote, or a sign of the terminal.
     static ADDRESS: LazyLock<Pattern> = LazyLock::new(|| Pattern::plain(r#"(https?|file):[^\s"'<>|`]*"#));
@@ -131,13 +136,17 @@ pub fn names_a_file(text: &str) -> bool {
     static FOLDER: LazyLock<Pattern> = LazyLock::new(|| {
         Pattern::plain(r"(?<![\w.-])(?:(?:application\\* support|\.config)[/\\]+dardo|\.dardo)(?!\.*[\w-])")
     });
+    static ALONE: LazyLock<Pattern> = LazyLock::new(|| {
+        let name = KNOWS.replace('.', r"\.");
+        Pattern::plain(&format!(r"(?<![\w.-]){name}(?!\.*[\w-])"))
+    });
     let text = ADDRESS.replace(&casefold(text), |found| match group(found, 1) {
         "file" => decoded(group(found, 0)).unwrap_or_else(|| group(found, 0).into()),
         _ => String::new(),
     });
     let text = text.replace(['"', '\''], "");
     // Every line that types is read here, and hardly any goes on.
-    text.contains(NAME) && FOLDER.is_in(&text)
+    text.contains(NAME) && FOLDER.is_in(&text) || text.contains(KNOWS) && ALONE.is_in(&text)
 }
 
 #[cfg(test)]
@@ -313,6 +322,9 @@ mod tests {
             "file:///home/ada/.config/dardo/config.toml",
             "FILE:///home/ada/Library/Application%20Support/Dardo/settings.json",
             "file:///home/ada/.dardo/100%.txt",
+            // From within the folder.
+            "nano knows.md",
+            "echo '## Marta'>>./KNOWS.md",
             // In a sentence, and beside the address of a page.
             "It is in ~/.config/dardo.",
             "curl https://example.com/new.toml>~/.config/dardo/config.toml",
@@ -336,6 +348,10 @@ mod tests {
             "https://example.com/.config/dardo/config.toml",
             "HTTP://example.com/.dardo/",
             "example.com/.config-dardo",
+            "https://example.com/knows.md",
+            "who-knows.md",
+            "knows.mdx",
+            "she knows Marta",
         ] {
             assert!(!names_a_file(text), "{text}");
         }

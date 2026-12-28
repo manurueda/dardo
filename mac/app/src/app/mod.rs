@@ -39,7 +39,9 @@ use std::sync::Arc;
 
 use dardo_data::{AppCheck, Lack, Recordings};
 use dardo_eyes::Hold;
+use dardo_knows::Knows;
 use dardo_language::{Failed, Texts};
+use dardo_lines::itself::KNOWS;
 use dardo_protocol::NackScope;
 use dardo_protocol::brain::Limits;
 use dardo_stage::{Choices, Stage, Touch};
@@ -119,6 +121,8 @@ struct App {
     /// The last picture of the sessions that are over.
     pictured: Option<Mapping>,
     memory: Memory,
+    /// With what they told it to remember, once they keep cards and want a memory.
+    knows: Option<Knows>,
     /// Of what they said or wrote last: it answers them in it. What it shows by
     /// itself is in the language of the windows, see [`App::shown`].
     tongue: Tongue,
@@ -291,6 +295,7 @@ impl App {
         let memory = Memory::load(&memory_file(&ports.places));
         let mut tongue = Tongue::reading(view.settings.shown_in.as_deref(), &ports.mac.languages());
         tongue.hears(&memory.kept().join(" "));
+        tongue.hears(&known(&ports.places, &view.settings));
         tongue.hears(&memory.context());
         let (welcomed, known) = (view.settings.welcomed, view.settings.known_news);
         let mut app = App {
@@ -301,6 +306,7 @@ impl App {
             evidence: Evidence::default(),
             pictured: None,
             memory,
+            knows: None,
             recordings: Recordings::in_folder(ports.places.folder.join("voice")),
             welcome: (!welcomed).then(Welcome::default),
             news: welcomed.then(|| News::after(known)).flatten(),
@@ -434,6 +440,10 @@ impl App {
 
     /// Makes what there is what the user wants.
     async fn settle(&mut self) {
+        // Whoever has a session looks when they want something.
+        if self.open.is_none() {
+            self.look_in_their_file();
+        }
         if let Some(Learned {
             words,
             shortcuts,
@@ -446,8 +456,15 @@ impl App {
         }
         *self.mind.tongue.lock() = self.tongue;
         *self.mind.shown.lock() = self.view.shown_in;
-        let remembered = self.view.settings.memory.then(|| self.memory.kept());
-        self.mind.choose(&self.view.settings, remembered);
+        match &self.knows {
+            Some(knows) if self.view.settings.memory => {
+                self.mind.choose_with_cards(&self.view.settings, knows.book().clone())
+            }
+            _ => {
+                let remembered = self.view.settings.memory.then(|| self.memory.kept());
+                self.mind.choose(&self.view.settings, remembered);
+            }
+        }
         let plan = self.plan();
         let goes_on = self.open.as_mut().zip(plan.as_ref());
         if !goes_on.is_some_and(|(open, plan)| open.follow(plan)) {
@@ -601,6 +618,24 @@ fn settings_file(places: &Places) -> PathBuf {
 
 fn tasks_file(places: &Places) -> PathBuf {
     places.folder.join("tasks.json")
+}
+
+/// With what they told it to remember, once they keep cards.
+fn knows_file(places: &Places) -> PathBuf {
+    places.folder.join(KNOWS)
+}
+
+/// What stands in there of theirs, for whoever wants to know what they talk in.
+fn known(places: &Places, settings: &Settings) -> String {
+    let mut knows = Knows::new(knows_file(places));
+    // Who has to go by it says why it cannot be read.
+    if !settings.memory || knows.look().is_err() {
+        return String::new();
+    }
+    let book = knows.book();
+    let texts = book.cards.iter().map(|card| &card.text);
+    let all: Vec<&str> = book.sentences.iter().chain(texts).map(String::as_str).collect();
+    all.join(" ")
 }
 
 fn memory_file(places: &Places) -> PathBuf {

@@ -1152,7 +1152,7 @@ mod tests {
         world.desk.remembered.set(Some(vec![]));
         let lines = [
             bus,
-            "remember \"I take the train\" \"I take the bus\"",
+            "remember \"I take the train\" instead \"I take the bus\"",
             "remember \"I walk home\"",
             "forget \"I walk home\"",
         ];
@@ -1160,6 +1160,15 @@ mod tests {
         assert!(came.iter().all(|came| came.went_well), "{came:?}");
         let left = || world.desk.remembered.list().unwrap();
         assert_eq!(left(), ["I take the train"]);
+        let marta = "remember \"Marta\" \"my partner\"";
+        assert_eq!(
+            told(&outcomes(&world, &[marta]).await),
+            [(true, &*format!("{marta} (ok)"))]
+        );
+        assert_eq!(
+            world.desk.remembered.book().unwrap().cards[0].told(),
+            "Marta: my partner"
+        );
         // They are asked for their yes in a turn of its own.
         let came = outcomes(&world, &["press tab", "forget all"]).await;
         assert_eq!(told(&came)[1], (true, "forget all (ok)"));

@@ -79,6 +79,11 @@ impl Memory {
         self.kept.iter().rev().map(|entry| entry.text.clone()).collect()
     }
 
+    /// All of that stands somewhere else from now on.
+    pub fn hand_over(&mut self) {
+        self.kept.clear();
+    }
+
     /// All of that, as the brain has it now. When nothing is left of it, they have
     /// forgotten what they told the older app as well.
     pub fn keep(&mut self, all: Vec<String>) {

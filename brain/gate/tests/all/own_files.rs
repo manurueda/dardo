@@ -113,6 +113,8 @@ async fn a_file_of_dardo_is_like_a_window_of_it() {
             &[r#"type "nano ~/Library/Application\\ Support/Dardo/settings.json\n""#],
             r"Run “nano ~/Library/Application\ Support/Dardo/settings.json”?",
         ),
+        (None, &[r#"open "knows.md""#], "Open “knows.md”?"),
+        (Some(&terminal), &[r#"type "nano knows.md\n""#], "Run “nano knows.md”?"),
         (Some(&terminal), &in_pieces, "Run “nano ~/.config/dardo/config.toml”?"),
         (None, &in_pieces, "Run “nano ~/.config/dardo/config.toml”?"),
     ] {
