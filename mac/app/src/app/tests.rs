@@ -1066,7 +1066,7 @@ async fn what_they_told_it_before_moves_into_a_file_that_they_can_read() {
         "the tasks stay where they are"
     );
     // They want no cards any more, and nothing of it is lost.
-    let marta = "\n- My password is hunter2\n\n## Marta\nMy partner\n";
+    let marta = "\n- My password is hunter2\n- My DNI is 12345678Z\n\n## Marta\nMy partner\n";
     fs::write(knows_file(&world.places()), world.known() + &marta[1..]).unwrap();
     world.set("");
     world.start();
@@ -1167,6 +1167,30 @@ async fn no_brain_gets_a_secret_and_forget_all_takes_it() {
     world.say("say", json!({"text": "Gone."})).await;
     assert!(!knows_file(&world.places()).exists());
     assert!(!world.view().knows_them);
+}
+
+/// Also what an older app noted by itself, and with no cards the file where theirs wait. What they asked for lately is
+/// no part of it.
+#[tokio::test(flavor = "local")]
+async fn forget_all_leaves_nothing_in_either_file() {
+    for mut world in [World::with_cards(), World::new()] {
+        let (theirs, before) = (knows_file(&world.places()), memory_file(&world.places()));
+        fs::write(&theirs, "## Marta\nMy partner").unwrap();
+        let noted = r#"{"tasks": [{"text": "open Notes"}], "preferences": [{"text": "I use Arc"}],
+            "remembered": [{"text": "I walk"}]}"#;
+        fs::write(&before, noted).unwrap();
+        world.start();
+        world.until(|view| view.doing.is_some()).await;
+        settle().await;
+        assert_eq!(world.knows()[0], "I walk");
+        world.brains.started().last().unwrap().remembered.clear();
+        world.say("say", json!({"text": "Gone."})).await;
+        assert_eq!(world.knows(), [""; 0]);
+        assert!(!theirs.exists());
+        let left = Memory::load(&before);
+        assert_eq!(left.context(), "Recent tasks (newest first): open Notes");
+        assert_eq!(left.told(), [""; 0]);
+    }
 }
 
 #[tokio::test(flavor = "local")]
