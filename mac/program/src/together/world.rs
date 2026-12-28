@@ -157,7 +157,7 @@ impl World {
         in_time(self.app.is_told()).await;
     }
 
-    /// What it did to the screen since the last look: "click", the keys, the text. A wheel turns in many small steps.
+    /// What it did to the screen since the last look: "click", the keys, the text.
     pub fn did(&self) -> Vec<String> {
         let sent = self.mac.sent.sent().into_iter();
         let did = sent.filter_map(|(input, _)| match input {
@@ -167,9 +167,7 @@ impl World {
             Input::Scroll { .. } => Some("scroll".into()),
             _ => None,
         });
-        let mut did: Vec<String> = did.collect();
-        did.dedup_by(|a, b| a == b && a == "scroll");
-        did
+        in_one_turn(did.collect())
     }
 
     /// What it does next. The hands press one key after the other, on a thread of their own, and may be in the middle
@@ -183,7 +181,7 @@ impl World {
         .await;
         self.hands_are_through().await;
         did.extend(self.did());
-        did
+        in_one_turn(did)
     }
 
     /// So many of the things they asked for are over, whatever came of them.
@@ -221,6 +219,12 @@ impl World {
         self.clock.take();
         go_on
     }
+}
+
+/// A wheel turns in many small steps.
+fn in_one_turn(mut did: Vec<String>) -> Vec<String> {
+    did.dedup_by(|a, b| a == b && a == "scroll");
+    did
 }
 
 /// What never comes fails the test that waits for it. Without this it would wait for ever, and say nothing.
