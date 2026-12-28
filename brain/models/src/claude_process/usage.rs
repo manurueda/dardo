@@ -5,7 +5,6 @@ use std::time::Duration;
 
 use dardo_kernel::{Config, split_spec};
 use serde_json::{Value, json};
-use tokio::io::AsyncWriteExt;
 use tokio::process::Child;
 use tokio::time::timeout;
 
@@ -29,10 +28,13 @@ pub async fn ask_limits(config: &Config) {
     let Some(mut process) = ClaudeCode::of(config).start_for_questions() else {
         return;
     };
-    gives_way(&process.child);
+    if let Some(running) = &process.running {
+        gives_way(&running.child);
+    }
     let question = json!({"subtype": "get_usage", "skip_behaviors": true});
     if let Ok(Some(answer)) = timeout(LIMIT, process.answers(&question)).await
         && let Some(limits) = asked(&answer, &models, now())
+        && !process.plan.is_over()
     {
         config.limits.say(limits);
     }
@@ -42,7 +44,8 @@ impl ClaudeProcess {
     /// What the program itself says to that. `None`: it has ended.
     async fn answers(&mut self, question: &Value) -> Option<Value> {
         let line = json!({"type": "control_request", "request_id": "1", "request": question});
-        self.input.write_all(format!("{line}\n").as_bytes()).await.ok()?;
+        self.unsent.extend(format!("{line}\n").into_bytes());
+        self.write().await;
         loop {
             let line = self.output.recv().await?;
             if line["type"] == "control_response" {
@@ -68,7 +71,10 @@ fn gives_way(child: &Child) {
 
 #[cfg(all(test, unix))]
 mod tests {
+    use std::pin::pin;
+
     use dardo_kernel::Limits;
+    use futures_util::FutureExt;
 
     use super::*;
     use crate::testing::Stub;
@@ -104,6 +110,24 @@ mod tests {
         assert!(stub.seen("args").join(" ").ends_with(locked_down));
         assert_eq!(stub.seen("nice")[0].trim(), "19");
         stub.wait_gone(0).await;
+    }
+
+    #[tokio::test]
+    async fn an_answer_about_the_account_before_is_not_told() {
+        let stub = Stub::claude("");
+        stub.answers_for_the_plan(&json!({"type": "control_response", "response": with_a_key()}));
+        let config = Config {
+            env: stub.env(),
+            ..Config::default()
+        };
+        let known = config.limits.follow();
+        let mut asks = pin!(ask_limits(&config));
+        assert!(asks.as_mut().now_or_never().is_none());
+        config.limits.forget();
+        asks.await;
+        assert_eq!(*known.borrow(), None);
+        ask_limits(&config).await;
+        assert!(known.borrow().is_some(), "and the next one is");
     }
 
     #[tokio::test]

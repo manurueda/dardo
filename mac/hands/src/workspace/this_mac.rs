@@ -138,6 +138,11 @@ impl Workspace for MacWorkspace {
         Ok(opened)
     }
 
+    /// Never by force: what is not saved would be lost.
+    fn ends(&self, app: i32) -> bool {
+        NSRunningApplication::runningApplicationWithProcessIdentifier(app).is_some_and(|app| app.terminate())
+    }
+
     fn cancel_ours(&self) -> Receiver<bool> {
         let (told, asked) = mpsc::channel();
         let tell = move |asked| {

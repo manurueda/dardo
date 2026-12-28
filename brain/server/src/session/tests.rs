@@ -14,6 +14,7 @@ use super::asked::{Asked, Cause};
 use super::testing::{World, judged_by_words, named};
 use super::*;
 
+mod behind;
 mod by_name;
 mod calls;
 mod known;
@@ -48,6 +49,14 @@ fn state(consent: Option<bool>) -> Value {
 fn voice() -> Vec<u8> {
     let wave = |i: u32| ((f64::from(i) * 0.05).sin() * 6000.0) as i16;
     let sound: Vec<u8> = (0..24_000).flat_map(|i| wave(i).to_le_bytes()).collect();
+    media::encode(MediaKind::AudioIn, 1.0, 1, &sound)
+}
+
+/// The same of a chair that is moved, and nobody talks.
+fn scraping() -> Vec<u8> {
+    let next = |last: &u32| Some(last.wrapping_mul(1_664_525).wrapping_add(1_013_904_223));
+    let hiss = std::iter::successors(Some(3), next).map(|it: u32| (it >> 18) as i16 - 8_192);
+    let sound: Vec<u8> = hiss.take(24_000).flat_map(i16::to_le_bytes).collect();
     media::encode(MediaKind::AudioIn, 1.0, 1, &sound)
 }
 
@@ -262,6 +271,30 @@ async fn a_question_hears_a_yes_that_is_said_with_the_keys_held() {
     sleep(Duration::from_secs(1)).await;
     assert_eq!(world.app.lines(), ["click 10 10", "done \"paid\""]);
     assert_eq!(world.states(), [ACTIVE, "done"]);
+}
+
+/// A key of the keyboard is written down as "Sí." now and then, by the brain or by the app when
+/// the brain could not. The question stays.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_yes_with_the_keys_held_takes_a_voice() {
+    let lines = ScriptedModel::new(["press cmd+q\ndone \"tidy\"\n"]);
+    let world = World::with(json!({"mode": "background"}), lines, judged_by_words());
+    let hold = async |sound: Vec<u8>, heard: Result<String, SpeechError>| {
+        world.services.speech.texts.borrow_mut().push_back(heard);
+        world.session.take(&sound);
+        world.say("input.audio.end", json!({})).await;
+        sleep(Duration::from_secs(1)).await;
+    };
+    world.types("tidy up", false).await;
+    hold(scraping(), Ok("Sí.".into())).await;
+    let nothing = world.place.texts().hearing.nothing;
+    assert_eq!(world.app.values("error", "message"), [nothing]);
+    assert_eq!(world.app.values("error", "code"), ["audio_no_voice"]);
+    hold(scraping(), Err(SpeechError::Network)).await;
+    world.types("Sí.", true).await;
+    assert!(world.waits().is_some() && world.app.lines().is_empty());
+    hold(voice(), Ok("Sí.".into())).await;
+    assert_eq!(world.app.lines(), ["press cmd+q", "done \"tidy\""]);
 }
 
 /// It asks whether to do the one, and they want the other. The model hears it.

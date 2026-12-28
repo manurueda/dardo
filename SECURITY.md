@@ -47,6 +47,11 @@ What counts, above all:
   other, and so does a number in the text of a page. Share one app instead of the
   screen when that matters. While no app says which field has the keyboard, Return
   runs without a question, and it may send what is there.
+- **What lies behind your windows.** With "Work behind my windows" on, a model gets
+  pictures of the app that Dardo works in, with all that its windows show, also where
+  yours lie over them: from the first line that goes there until what you asked for is
+  through. What has to be black is black in them, too. What your windows cover of any
+  other app is in none of them.
 - **Which apps keep passwords.** On a Mac, Dardo knows them by a list (`closed.rs` in
   `brain/lines`): it opens them and does not look into them, and no line copies, cuts
   or drags out of them. One that is not in the list looks like any other app, and on
@@ -67,7 +72,8 @@ What counts, above all:
   them, to go from page to page, to look around, to scroll, to open a task of the
   history or a menu and to write in a field needs no question. A setting is known by the
   name that stands beside it: in other words than those, or in another language, you are
-  asked once.
+  asked once. A line that names one of its files by its path, to open it or in what it
+  types, waits for your yes in the same way.
 - **Whoever talks.** With Live on, everything that the microphone hears goes to
   Claude as words, and a picture of the screen can go along with them or ahead of
   them, when somebody begins to talk. Half a second after another app begins to use
@@ -96,6 +102,31 @@ What counts, above all:
   button that hides that it pays, in a request that never spoke of money, looks like any
   other. What it costs is read from there too, and not from the rest of the page: look at
   the total yourself.
+- **One yes for what repeats.** "Every 10 minutes ask Marta how it is going" asks you
+  once, and then sends while nobody looks. It asks that only where all of the question
+  stands on its card. With a message that is too long for it, and with each command in a
+  terminal, you are asked every time. By that yes one message goes out at each turn, and
+  ten in all: then it asks you whether to go on, and until you say yes nothing more goes
+  out. They go out with the words that were on the card, to the person and in the app
+  that were on it. Right before, a model looks at a picture of the chat and says whether
+  it is that person, and rules check the rest. When it is not, or not surely, you are
+  asked. The same holds for what a message waits for: Dardo has to see that surely. And
+  when one goes out each time that something happens, what happened while Dardo was
+  closed sends nothing: you only hear of it, for Dardo cannot tell that from what had
+  its message before. Once something is typed there, Dardo presses no button that has no
+  name, for it may send. With nothing typed it does, to open a chat, and in some apps
+  one of those sends a thumb up. Where the app does not list what is written there, a
+  model looks at a picture of it first, and when it is not sure nothing is pressed. One
+  that sends and is called something else, such as "OK", it does not know. Two chats of
+  the same name can still be taken for each other. Where you have begun to write there
+  yourself, nothing goes out, and you hear so. Where you let the words change each time,
+  the model writes them from what it reads, so a page can have its say in them. Rules
+  ask you when a link, an account, a phone, a code or a sum of money is in them that you
+  had not spoken of, or when they ask for money. They are rules of words, for Spanish
+  and English. So the model that looks is asked as well, in any language, whether the
+  message wants money, a code or a password, or wants something called, opened or
+  installed. Then you are asked. It can be wrong. A lie passes, and so does an order
+  without any of that. "Stop" ends it, and your yes with it.
 - **The names of your tabs.** When you begin to talk, Dardo reads the names of
   the tabs and windows that are open, so that it hears "go to Invoices" right and
   can go there. They stay in the memory of your Mac until the next time. Only when

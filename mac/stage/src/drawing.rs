@@ -130,7 +130,7 @@ mod tests {
 
     #[test]
     fn a_failure_is_a_title_and_a_list() {
-        let tried = ["Open **Audio**: gone", "Load `it` again"].map(String::from);
+        let tried = ["Open **Audio**: gone", "Load *it* again"].map(String::from);
         let failed = Drawing::failure("I could **not** copy it.", &tried);
         assert_eq!(
             failed.words,

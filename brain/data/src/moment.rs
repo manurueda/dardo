@@ -7,6 +7,7 @@ use std::ops::Range;
 use std::str::FromStr;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use dardo_language::Date;
 use serde::{Deserialize, Serialize};
 
 const DAY: i64 = 24 * 60;
@@ -61,6 +62,13 @@ impl Moment {
     /// Milliseconds from `earlier` to this one.
     pub fn since(&self, earlier: &Moment) -> i64 {
         self.ms - earlier.ms
+    }
+
+    /// The one so many milliseconds after it, as the clock here shows it. Below 0:
+    /// before it.
+    pub fn later(&self, ms: i64) -> Moment {
+        let ms = self.ms + ms;
+        Moment::shown(ms, clock_here((ms / 1000) as u64))
     }
 
     /// `shows`: what the clock here shows then, from the year to the second.
@@ -129,6 +137,17 @@ fn days(year: i64, month: i64, day: i64) -> i64 {
     365 * year + leaps + (153 * month + 2) / 5 + day - 719_469
 }
 
+/// The day that it is here.
+pub fn today() -> Date {
+    let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default();
+    let [year, month, day, ..] = clock_here(now.as_secs());
+    Date {
+        year,
+        month: month as u8,
+        day: day as u8,
+    }
+}
+
 fn clock_here(since_1970: u64) -> [i64; 6] {
     let moment = since_1970 as libc::time_t;
     // SAFETY: a date is numbers, and the name of its time zone where it has
@@ -153,6 +172,13 @@ mod tests {
 
     fn after_1970(ms: u64) -> Moment {
         (UNIX_EPOCH + Duration::from_millis(ms)).into()
+    }
+
+    #[test]
+    fn today_is_the_day_of_now() {
+        // Midnight can lie between the two.
+        let days = [(); 2].map(|()| (today().to_string(), Moment::now()));
+        assert!(days.iter().any(|(today, now)| today == now.day()));
     }
 
     #[test]
@@ -196,6 +222,16 @@ mod tests {
     fn it_knows_how_long_ago_another_one_was() {
         let (one, other) = (after_1970(1_797_982_867_123), after_1970(1_797_982_868_500));
         assert_eq!((other.since(&one), one.since(&other)), (1377, -1377));
+    }
+
+    #[test]
+    fn a_later_one_is_as_the_clock_here_shows_it() {
+        const MS: i64 = 1_797_982_867_123;
+        let one = after_1970(MS as u64);
+        // Into the next second, the next minute and the next day, and some seconds back.
+        for ms in [0, 877, 60_000, 86_400_000, -7300] {
+            assert_eq!(one.later(ms), after_1970((MS + ms) as u64));
+        }
     }
 
     /// Also where the clocks change in spring, and where the day does not begin

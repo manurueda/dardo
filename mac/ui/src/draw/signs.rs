@@ -24,19 +24,25 @@ pub fn draw(sign: Sign, whole: NSRect, side: f64, ink: Shade) {
 }
 
 fn draw_lines(sign: Sign, whole: NSRect, side: f64, ink: Shade) {
-    let middle = whole.mid();
-    let place = NSAffineTransform::transform();
-    place.translateXBy_yBy(middle.x - side / 2.0, middle.y - side / 2.0);
-    place.scaleBy(side / SQUARE);
-    let lines = place.transformBezierPath(&path(lines(sign)));
+    let placed = |written: &str| placed(written, whole, side, SQUARE);
+    let lines = placed(lines(sign));
     lines.setLineWidth(LINE * side / SQUARE);
     lines.setLineCapStyle(NSLineCapStyle::Round);
     lines.setLineJoinStyle(NSLineJoinStyle::Round);
     ink.color().setStroke();
     lines.stroke();
     if let Some(dot) = dot(sign) {
-        fill(&place.transformBezierPath(&path(dot)), ink);
+        fill(&placed(dot), ink);
     }
+}
+
+/// What is written in a square of that side, in the middle of an area and so large.
+pub fn placed(written: &str, whole: NSRect, side: f64, square: f64) -> Retained<NSBezierPath> {
+    let middle = whole.mid();
+    let place = NSAffineTransform::transform();
+    place.translateXBy_yBy(middle.x - side / 2.0, middle.y - side / 2.0);
+    place.scaleBy(side / square);
+    place.transformBezierPath(&path(written))
 }
 
 /// What is written of it: to move, a line and a curve as in an SVG, each with its
@@ -111,6 +117,10 @@ fn lines(sign: Sign) -> &'static str {
         Sign::Shield => {
             "M9 2L14.8 4.3L14.8 8.5C14.8 12 12.5 14.7 9 16C5.5 14.7 3.2 12 3.2 8.5L3.2 4.3L9 2ZM6.5 8.9\
              L8.3 10.7L11.6 7.3"
+        }
+        Sign::Behind => {
+            "M7 13.2L2.9 2.9L13.2 7M8.4 10.1C8.4 9.1 9.2 8.4 10.1 8.4L13.9 8.4C14.9 8.4 15.6 9.1 15.6 10.1\
+                          L15.6 13.9C15.6 14.9 14.9 15.6 13.9 15.6L10.1 15.6C9.2 15.6 8.4 14.9 8.4 13.9Z"
         }
         Sign::Size => {
             "M1.7 14L5.5 4L9.3 14M3 10.7L8 10.7M15.9 9L15.9 14M15.9 11.5C15.9 12.88 14.92 14 13.7 14\

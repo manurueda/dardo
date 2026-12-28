@@ -230,6 +230,9 @@ pub struct ClientState {
     pub drive_consent: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ax_focus: Option<AxFocus>,
+    /// The app that the next keys go to in Background, unless it is the one in front.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub works_in: Option<WorksIn>,
     /// Why the client holds its frames: a password field it cannot hide, or no
     /// Accessibility access.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -243,6 +246,27 @@ pub struct ClientState {
     pub acts: Option<bool>,
 }
 
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+pub struct WorksIn {
+    /// The name that it shows.
+    pub app: String,
+    /// `None`: the newest frame shows it, or the client has not looked for a window of it yet.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unseen: Option<Unseen>,
+}
+
+/// Why the newest frame shows nothing of the app that the agent works in.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Unseen {
+    /// It had a window here, and has none any more.
+    Gone,
+    /// It has shown none here.
+    NoWindow,
+    /// It has one, and its first frame has not come.
+    NoFrame,
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]
 pub struct FrameMeta {
     pub seq: u64,
@@ -254,9 +278,12 @@ pub struct FrameMeta {
     /// What changed since the frame before: nothing when it is empty.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub changed_rect: Option<Vec<i64>>,
-    /// How many windows of the only app the frame shows.
+    /// How many windows of its app the frame shows. `None`: it shows a display.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub windows: Option<u32>,
+    /// The app that it shows alone, because it works there behind the user's windows.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub app: Option<String>,
     /// When the pixels were captured, on the client clock of `ts` and a
     /// command result's `at` (never later than `ts`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -320,6 +347,13 @@ pub struct AxElement {
     /// With it there is no `value`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hidden: Option<Hidden>,
+    /// Only of a link, and only when the query said `leads`: the address that it leads
+    /// to, whole. It can hold a key, so no model and no log ever gets it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub link: Option<String>,
+    /// With `link`: the address of the page that it is on, for nobody else either.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub page: Option<String>,
     /// Of a field that takes a text: a web page has it, and can call it what it
     /// likes. `None`: none has it, or the client cannot tell.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -355,6 +389,9 @@ pub struct AxResult {
     /// The app sees that it was read.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub read: Option<bool>,
+    /// What `fits` asked for. A client that does not know that says nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fits: Option<bool>,
     /// What `looks` asked for: a JPEG, in base64.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub picture: Option<String>,

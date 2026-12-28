@@ -87,8 +87,6 @@ try_again = "إعادة المحاولة"
 read = "قراءة"
 # en: Say “open Notes”
 say_something = "قل «افتح الملاحظات»"
-# en: Work behind my windows
-works_behind = "العمل خلف نوافذي"
 # en: Recording your voice
 records = "يجري تسجيل صوتك"
 # en: Settings
@@ -162,8 +160,8 @@ microphone.short = "شغّل الميكروفون لـ Dardo"
 microphone.full = "لا يستطيع Dardo سماعك. في إعدادات النظام > الخصوصية والأمن > الميكروفون، شغّل Dardo."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "يُسمح لـ Dardo بالتطبيقات المختارة فقط"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "لا يسمح macOS لـ Dardo إلا باستخدام التطبيقات التي اخترتها، وقد يضيع ما يكتبه. اسمح له باستخدام الـ Mac كله في إعدادات النظام > الخصوصية والأمن > System & App Protection Override، أو شغّل «العمل خلف نوافذي» في قائمة Dardo في شريط القوائم ليعمل في أحد هذه التطبيقات."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "لا يسمح macOS لـ Dardo إلا باستخدام التطبيقات التي اخترتها، وقد يضيع ما يكتبه. اسمح له باستخدام الـ Mac كله في إعدادات النظام > الخصوصية والأمن > System & App Protection Override، أو شغّل «العمل خلف نوافذي» في إعدادات Dardo ليعمل في أحد هذه التطبيقات."
 # en: Dardo could not stop for you
 cannot_be_stopped = "لن يتمكن Dardo من التوقف إن طلبت ذلك"
 # en: Your settings file has a mistake
@@ -525,6 +523,8 @@ microphone = "الميكروفون"
 system_default = "الإعداد الافتراضي للنظام"
 # en: One that is not connected
 not_connected = "ميكروفون غير متصل"
+# en: Work behind my windows
+works_behind = "العمل خلف نوافذي"
 # en: Text size of answers
 text_size = "حجم نص الإجابات"
 # en: Standard
@@ -1034,16 +1034,6 @@ step = "{at} من {all}"
 # en: Nothing is on your list
 empty = "قائمتك فارغة"
 
-# en: Show the list
-open = "عرض القائمة"
-# en: Hide it until something changes
-hide = "إخفاء القائمة حتى يتغيّر شيء"
-# en: Close the list
-close = "إغلاق القائمة"
-
-# en: Show my list in the corner
-in_corner = "إظهار قائمتي في زاوية الشاشة"
-
 # en: {count} done
 several.zero = "{count} تم"
 # en: {count} done
@@ -1064,8 +1054,20 @@ waits = "بانتظار موافقتك"
 asks = "بانتظار ردّك"
 # en: Stopped: say “go on”
 stopped = "متوقف: قل «استمر»"
+
+# en: Show the list
+open = "عرض القائمة"
+# en: Hide it until something changes
+hide = "إخفاء القائمة حتى يتغيّر شيء"
+# en: Close the list
+close = "إغلاق القائمة"
+
+# en: Show my list in the corner
+in_corner = "إظهار قائمتي في زاوية الشاشة"
+
 # en: There are no steps to see now
 no_steps = "لا توجد خطوات لعرضها الآن"
+
 # en: Write to {who}
 write_to = "رسالة إلى {who}"
 # en: go on
@@ -1133,6 +1135,9 @@ they_stop_it = "أوقفه"
 at_once = "الآن"
 # en: Stop
 stop = "إيقاف"
+# en: See it
+see = "عرض"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "توقّف ذلك لأنه يفشل في كل مرة: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1147,8 +1152,42 @@ no_yes = "كان ينتظر موافقتك: {what}"
 used_up = "في الانتظار: نفدت حصتك من Claude"
 # en: Stopped: {what}
 stopped = "توقّف ذلك: {what}"
-# en: See it
-see = "عرض"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "هل أرسل {text} إلى {who} عبر {app} كل {time} دون أن أسألك، إلى أن توقفني؟"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "هل أرسل {text} إلى {who} عبر {app} كل {time} دون أن أسألك، حتى الساعة {end}؟"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "هل أرسل {text} إلى {who} عبر {app} كل {time} دون أن أسألك، إلى أن أرى {what}؟"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.zero = "هل أرسل {text} إلى {who} عبر {app} {count} مرة، واحدة كل {time}، دون أن أسألك؟"
+# en: Send {text} to {who} in {app} once without asking?
+send_times.one = "هل أرسل {text} إلى {who} عبر {app} مرة واحدة دون أن أسألك؟"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.two = "هل أرسل {text} إلى {who} عبر {app} مرتين، بينهما {time}، دون أن أسألك؟"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.few = "هل أرسل {text} إلى {who} عبر {app} {count} مرات، واحدة كل {time}، دون أن أسألك؟"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.many = "هل أرسل {text} إلى {who} عبر {app} {count} مرة، واحدة كل {time}، دون أن أسألك؟"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "هل أرسل {text} إلى {who} عبر {app} {count} مرة، واحدة كل {time}، دون أن أسألك؟"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "هل أرسل {text} إلى {who} عبر {app} دون أن أسألك، حالما أرى {what}؟"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "هل أرسل {text} إلى {who} عبر {app} دون أن أسألك، كلما رأيتُ {what}؟"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.zero = "أرسلتُ {text} إلى {who} عبر {app} {count} مرة. هل أستمر دون أن أسألك؟"
+# en: I have sent {text} to {who} in {app}. Go on without asking?
+go_on.one = "أرسلتُ {text} إلى {who} عبر {app}. هل أستمر دون أن أسألك؟"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.two = "أرسلتُ {text} إلى {who} عبر {app} مرتين. هل أستمر دون أن أسألك؟"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.few = "أرسلتُ {text} إلى {who} عبر {app} {count} مرات. هل أستمر دون أن أسألك؟"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.many = "أرسلتُ {text} إلى {who} عبر {app} {count} مرة. هل أستمر دون أن أسألك؟"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "أرسلتُ {text} إلى {who} عبر {app} {count} مرة. هل أستمر دون أن أسألك؟"
+# en: a text about {what}
+new_words = "رسالة عن {what}"
 
 [asks]
 # en: Close this tab
@@ -1556,6 +1595,18 @@ held = "لم يُنفَّذ شيء: توقّف التطبيق عن إرسال ص
 # en: You went on elsewhere, so I did not type this.
 went_on = "انتقلت إلى مكان آخر، لذلك لم أكتب هذا."
 
+[undone]
+# en: As it was.
+as_it_was = "عاد كما كان."
+# en: I left what you changed.
+yours_stays = "أبقيتُ على ما غيّرته أنت."
+# en: That has gone out already.
+went_out = "لم يعد بالإمكان التراجع عن ذلك."
+# en: Its app asks something first, so I left it.
+app_asks_first = "يسأل التطبيق عن شيء أولًا، لذلك تركته كما هو."
+# en: I couldn't put all of it back.
+not_all_of_it = "لم أستطع إعادة كل شيء كما كان."
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "حسنًا. قل **{says}** متى شئت."
@@ -1565,6 +1616,16 @@ change_it = "معنى {says} هو {means}. هل أغيّره؟"
 already_means = "معنى {says} هو {means} بالفعل."
 # en: {says} already does something else, so pick another word.
 does_something_else = "تُستخدم {says} لشيء آخر بالفعل، لذلك اختر كلمة أخرى."
+
+[knows]
+# en: What Dardo knows of you
+title = "ما يعرفه Dardo عنك"
+# en: also
+also = "أيضًا"
+# en: opens
+opens = "يفتح"
+# en: until
+until = "حتى"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1652,8 +1713,8 @@ gone = "وصلت رسالتك إلى Claude Code."
 
 # en: It is open.
 is_open = "التطبيق مفتوح."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "التطبيق مفتوح، لكنه خلف نوافذك. لرؤيته، أوقف «{switch}» في قائمة Dardo في شريط القوائم."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "التطبيق مفتوح، لكنه خلف نوافذك. لرؤيته، أوقف «{switch}» في إعدادات Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "نسختُ صورة إلى الحافظة. وقد حلّت محل ما نسخته من قبل."
@@ -1792,27 +1853,6 @@ note = "ملاحظة من Dardo: {says}"
 to_do = "للتنفيذ: {what}"
 # en: Done: {what}
 done = "تم: {what}"
-# en: {what}, {how_far}
-line = "{what}، {how_far}"
-# en: done
-is_done = "تم"
-# en: in progress
-goes_on = "قيد التنفيذ"
-# en: waiting
-waits = "في الانتظار"
-# en: skipped
-is_skipped = "تم تخطّيه"
-# en: did not work
-did_not_work = "لم ينجح"
-# en: new
-is_new = "جديد"
-# en: Done
-marked_done = "تم"
-# en: Goes on
-marked_goes_on = "قيد التنفيذ"
-# en: Not done
-marked_not_done = "لم يتم"
-
 # en: {count} steps
 steps.zero = "{count} خطوة"
 # en: {count} step
@@ -1825,8 +1865,28 @@ steps.few = "{count} خطوات"
 steps.many = "{count} خطوة"
 # en: {count} steps
 steps.other = "{count} خطوة"
+# en: {what}, {how_far}
+line = "{what}، {how_far}"
+# en: done
+is_done = "تم"
+# en: in progress
+goes_on = "قيد التنفيذ"
+# en: waiting
+waits = "في الانتظار"
 # en: waits for you
 waits_for_you = "بانتظار موافقتك"
+# en: skipped
+is_skipped = "تم تخطّيه"
+# en: did not work
+did_not_work = "لم ينجح"
+# en: new
+is_new = "جديد"
+# en: Done
+marked_done = "تم"
+# en: Goes on
+marked_goes_on = "قيد التنفيذ"
+# en: Not done
+marked_not_done = "لم يتم"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1872,6 +1932,26 @@ today = "{number}، اليوم"
 yesterday = "{number}، أمس"
 # en: {number}, {date}
 dated = "{number}، {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "تُظهر القائمة حساب Claude الذي يستخدمه Dardo"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "لم يعد Dardo يسجّل خروجك من Claude Code"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "الضوضاء لم تعد تُحسب «نعم» منك"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "إذا لم يُسمَع جوابك، يظهر ذلك في السؤال"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "الرسالة المتكررة تكفيها «نعم» واحدة، لا واحدة كل مرة"
+# en: “Remember that…” is kept in your own words
+better.remembers = "ما تقوله بعد «تذكّر أن…» يُحفظ بكلماتك أنت"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "أصبح «العمل خلف نوافذي» في الإعدادات، ضمن «عام»"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "عند تشغيل هذا الخيار، يرى Claude التطبيق الذي خلف نوافذك"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "البلاغ لا يتضمّن ما يتذكّره Dardo عنك"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

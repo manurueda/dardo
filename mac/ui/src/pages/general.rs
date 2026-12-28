@@ -3,6 +3,7 @@
 use dardo_app::{Settings, Used, View, Wish};
 use dardo_language::window::Texts;
 use dardo_language::{Written, texts};
+use dardo_protocol::Mode;
 use dardo_stage::TextSize;
 use dardo_text::unicode::lower_without_marks;
 use dardo_voice::login_item::State;
@@ -14,7 +15,11 @@ use crate::page::{Page, Row, Sign, button, choice, line, sets, switch};
 pub fn page(view: &View, own: &Own) -> Page {
     let settings = &view.settings;
     let texts = &texts(view.shown_in).window;
-    let first = vec![microphone(settings, own, texts), text_size(settings, texts)];
+    let first = vec![
+        microphone(settings, own, texts),
+        behind(settings, texts),
+        text_size(settings, texts),
+    ];
     let looks = vec![
         arrow(settings, texts),
         list_in_corner(view),
@@ -44,6 +49,18 @@ fn microphone(settings: &Settings, own: &Own, texts: &Texts) -> Row {
     let choose = sets(|settings, id| settings.microphone = id);
     let choice = choice(options, &settings.microphone, choose);
     line(texts.microphone).signed(Sign::Microphone).with(choice)
+}
+
+/// On, they keep their mouse: Dardo works behind their windows.
+fn behind(settings: &Settings, texts: &Texts) -> Row {
+    let is_behind = switch(settings.mode == Mode::Background, sets(stay_behind));
+    line(texts.works_behind).signed(Sign::Behind).with(is_behind)
+}
+
+/// Otherwise it uses their mouse and keyboard, and they have just said so.
+fn stay_behind(settings: &mut Settings, on: bool) {
+    settings.mode = if on { Mode::Background } else { Mode::Drive };
+    settings.drive |= !on;
 }
 
 fn text_size(settings: &Settings, texts: &Texts) -> Row {
@@ -152,6 +169,7 @@ mod tests {
     use crate::testing::samples::{ready, used_up};
 
     const MICROPHONE: &str = "Microphone";
+    const BEHIND: &str = "Work behind my windows";
     const SIZE: &str = "Text size of answers";
     const LOGIN: &str = "Open at login";
     const PROGRAMS: &str = "Let other programs use Dardo";
@@ -179,6 +197,7 @@ mod tests {
             shown(&Own::default()).words(),
             [
                 MICROPHONE,
+                BEHIND,
                 SIZE,
                 LOGIN,
                 PROGRAMS,
@@ -227,6 +246,23 @@ mod tests {
             assert!(usual.is_on(name), "{name}: until they do not");
         }
         assert!(!usual.is_on(LIMITS), "not until they want it");
+    }
+
+    #[test]
+    fn it_works_behind_their_windows_or_with_their_mouse() {
+        let page = |settings: &Settings| page(&with(settings.clone()), &Own::default());
+        let (mut own, drives) = (Own::default(), Settings::default());
+        assert!(!page(&drives).is_on(BEHIND));
+        page(&drives).turn(BEHIND, true, &mut own);
+        let behind = Settings {
+            drive: false,
+            ..own.changed(&drives)
+        };
+        assert_eq!(behind.mode, Mode::Background);
+        assert!(page(&behind).is_on(BEHIND));
+        page(&behind).turn(BEHIND, false, &mut own);
+        let drives = own.changed(&behind);
+        assert_eq!((drives.mode, drives.drive), (Mode::Drive, true), "nothing is asked");
     }
 
     #[test]

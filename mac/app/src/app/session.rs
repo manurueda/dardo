@@ -3,6 +3,7 @@
 use dardo_data::Lack;
 use dardo_kernel::Config;
 use dardo_kernel::config::split_spec;
+use dardo_kernel::job::Job;
 use dardo_language::{Texts, notices};
 use dardo_protocol::brain::PlanUpdated;
 use dardo_protocol::{Label, Mode};
@@ -71,18 +72,32 @@ impl App {
     }
 
     /// They want something, and mean the display they are at. What works goes on
-    /// where it is. They may call something that is open by its name: with one
-    /// app shared, those of the others are nobody's business.
+    /// where it is.
     pub(super) fn looks(&mut self) {
-        match self.view.settings.only_app {
-            None => self.ports.mac.read_open(&self.mind.open),
-            Some(_) => self.mind.open.set(vec![]),
-        }
+        self.look_in_their_file();
+        self.ask_what_is_open();
         if !self.tasks.go_on()
             && let Some(open) = &mut self.open
         {
             open.look();
         }
+    }
+
+    /// They may call something that is open by its name. Nobody waits for the names: until they come, those of before are
+    /// there. And no event tells of them: a request that waits looks after each event, and would ask without end.
+    fn ask_what_is_open(&mut self) {
+        let is_asked = (self.asks_what_is_open.as_ref()).is_some_and(|asks| !asks.is_finished());
+        if is_asked || self.view.settings.only_app.is_some() {
+            return;
+        }
+        let (names, open) = (self.ports.mac.open_now(), self.mind.open.clone());
+        self.asks_what_is_open = Some(Job::spawn(async move { open.set(names.await) }));
+    }
+
+    /// With one app shared, what the others have open is nobody's business. Neither are the names that are on their way.
+    pub(super) fn forget_what_is_open(&mut self) {
+        self.asks_what_is_open = None;
+        self.mind.open.set(vec![]);
     }
 
     /// Nothing of the session goes on, and nothing that it brought. Why, if it
@@ -121,6 +136,7 @@ impl App {
             Ok(thinker) => {
                 self.tongue = self.knows_tongue(&thinker.config).then(self.tongue);
                 self.thinker = Some(thinker);
+                self.take_back_what_it_knows();
                 self.let_programs_ask();
                 self.look_at_models();
                 self.look_at_what_it_knows();

@@ -70,8 +70,11 @@ impl Runner {
         let asked = Instant::now();
         let mut done = Done::since(asked);
         let running = self.desk.apps();
+        self.may_come_up(|runner| runner.acts_by_itself(opening), ticket)?;
+        self.keep_before(opening, ticket)?;
         let opened = answer(&self.workspace.open(opening, is_drive)?, ticket)?;
         let app = self.desk.process(opened.pid);
+        self.opens_in(app);
         let starts = opened.in_dock && !running.iter().any(|app| app.pid == opened.pid);
         // An app by itself may have no window. For what lies at a path there is one.
         let has_to_show = opened.in_dock && matches!(opening, Opening::Place(Place::Folder(_) | Place::File(_)));
@@ -103,7 +106,7 @@ impl Runner {
             // A folder is shown, and nobody types into it.
             Opening::Place(Place::Folder(_)) => {}
             // It stays behind, so nothing else says where the next keys go.
-            _ if !is_drive => self.app = app,
+            _ if !is_drive => app.into_iter().for_each(|app| self.went_to(app)),
             _ => {}
         }
         Ok((done, opened.pid))
@@ -172,7 +175,7 @@ impl Runner {
         !self.shows(settings, page) && self.titles(settings).any(is_another)
     }
 
-    fn titles(&self, app: i32) -> impl Iterator<Item = String> {
+    pub(super) fn titles(&self, app: i32) -> impl Iterator<Item = String> {
         let windows = self.desk.glance(app).windows().into_iter();
         windows.filter_map(|window| window.text("AXTitle"))
     }

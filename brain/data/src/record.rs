@@ -50,7 +50,7 @@ impl Record {
             let (file, pictures) = (self.file.clone(), self.pictures.clone());
             let tidy = move || {
                 let now = SystemTime::now();
-                if let Err(e) = file.drop_the_old(&now.into()) {
+                if let Err(e) = file.tidy(&now.into(), Entry::anew) {
                     complain(file.path(), &e);
                 }
                 if let Err(e) = pictures.of_the_last(DAYS, now) {
@@ -103,6 +103,7 @@ mod tests {
     use std::fs;
     use std::time::Duration;
 
+    use serde_json::json;
     use tempfile::TempDir;
     use tokio::time::sleep;
 
@@ -122,6 +123,7 @@ mod tests {
             ms: Times::default(),
             talk_ms: None,
             changed: None,
+            early: None,
         }
     }
 
@@ -171,6 +173,53 @@ mod tests {
         assert_eq!(said(&record), ["it", "it"]);
         sleep(Duration::from_millis(1)).await;
         assert_eq!(said(&record), ["it"]);
+    }
+
+    /// Since 0.4.80 a line could say what else they had told Dardo.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn what_an_older_version_kept_too_much_goes_and_all_the_rest_stays() {
+        let (_home, record) = record();
+        let order = |said: &str, line: &str, how: &str| {
+            let did = json!([{"line": line, "how": how, "ms": 700}]);
+            json!({"at": Moment::now(), "said": said, "by": "voice", "did": did, "ended": "done", "ms": {"end": 900}})
+        };
+        let listed = "none has these words. This is kept: - I take the train";
+        let [before, theirs, after] = [
+            order("open the trains", "open \"Trains\"", "ok"),
+            order("forget the car", "forget (7 letters)", listed),
+            order("remember that I walk", "remember (6 letters)", "ok"),
+        ];
+        let half = r#"{"at":"2026-12-23T00:41"#;
+        fs::create_dir_all(record.path().parent().unwrap()).unwrap();
+        fs::write(
+            record.path(),
+            format!("{before}\n{theirs}\nno line at all\n{after}\n{half}"),
+        )
+        .unwrap();
+        record.keep(true);
+        sleep(Duration::from_millis(1)).await;
+        let text = fs::read_to_string(record.path()).unwrap();
+        let lines: Vec<&str> = text.split('\n').collect();
+        let [one, two, three, four, five] = lines[..] else {
+            panic!("{text}")
+        };
+        assert_eq!(
+            [one, three, four, five],
+            [&*before.to_string(), "no line at all", &*after.to_string(), half]
+        );
+        assert!(
+            two.contains("forget the car") && two.contains("none has these words. (32 letters)"),
+            "{two}"
+        );
+        assert_eq!(
+            said(&record),
+            ["open the trains", "forget the car", "remember that I walk"]
+        );
+
+        let written = || fs::metadata(record.path()).unwrap().modified().unwrap();
+        let once = written();
+        sleep(Duration::from_secs(3 * 60 * 60)).await;
+        assert_eq!(written(), once, "nobody writes it again");
     }
 
     /// Whoever turns it off, and whoever deletes it while it is on.

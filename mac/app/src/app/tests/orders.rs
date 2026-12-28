@@ -48,6 +48,7 @@ pub(super) fn record(world: &World, who: Option<&str>, said: &[&str]) {
             ms: Times::default(),
             talk_ms: None,
             changed: None,
+            early: None,
         });
     }
 }

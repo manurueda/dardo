@@ -13,6 +13,7 @@ mod hands;
 mod instant;
 mod jobs;
 mod limits;
+mod list;
 mod live;
 mod memory;
 mod paying;
@@ -36,6 +37,7 @@ mod to_do;
 mod tokens;
 mod told_in;
 mod trace;
+mod undo;
 mod unheard;
 mod waiting;
 mod wire;
@@ -52,7 +54,8 @@ use dardo_kernel::connection::Message;
 use dardo_kernel::egress::hears_here;
 use dardo_kernel::{Config, SessionClock};
 use dardo_language::ENGLISH;
-use dardo_planner::Ids;
+use dardo_live::voiced;
+use dardo_planner::{Ids, unseen};
 use dardo_protocol::brain::{
     ClientEvent, ClientState, Incoming, InputTextAppend, LiveStart, SessionCreate, Speaker, TaskId,
 };
@@ -62,6 +65,7 @@ use dardo_speech::{clean_transcript, early_enabled, is_cancel, is_stop};
 use futures_util::future::{join3, join5};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
+use self::app_asks::COMES_WITHIN;
 use self::board::Ending;
 use self::instant::Instant;
 use self::jobs::Jobs;
@@ -81,6 +85,8 @@ use crate::services::Services;
 
 /// Why a task ends that nobody waits for any more.
 const GONE: &str = "the app is gone";
+/// Why it ends when they stop it.
+const THEY_STOPPED: &str = "the user stopped it";
 
 /// What the sessions of a brain share.
 pub struct Shared {
@@ -99,6 +105,8 @@ pub struct Session {
     talk: Talk,
     /// What the last stop ended was for a request of theirs, and nobody wants anything else yet.
     stopped_theirs: Cell<bool>,
+    /// Since when nothing goes on from a line behind their windows.
+    rests: Cell<Option<f64>>,
     wishes: UnboundedSender<Wish>,
     /// Of other programs.
     jobs: Jobs,
@@ -162,12 +170,14 @@ impl Session {
         });
         let talk = Talk::new(speech, phrases, early, place.client.clone(), said, unread);
         let planning = Rc::new(Planning::new(place.clone()));
+        let list = list::of_session(&place);
         let session = Session {
-            live: Rc::new(LiveMode::new(place.clone(), planning.clone())),
+            live: Rc::new(LiveMode::new(place.clone(), planning.clone(), list)),
             talk,
             place,
             planning,
             stopped_theirs: Cell::default(),
+            rests: Cell::default(),
             wishes,
             jobs: Jobs::default(),
         };
@@ -199,7 +209,7 @@ impl Session {
 
     /// The app is gone, or the brain ends. What goes on for it ends.
     pub fn hang_up(&self) {
-        self.live.stop();
+        self.live.hang_up();
         self.talk.cancel();
         self.place.floor.interrupt(GONE);
     }
@@ -272,6 +282,10 @@ impl Session {
             ClientEvent::SessionCreate(_) => return Err("this is a session already".into()),
             ClientEvent::SessionUpdate(changed) => place.terms.update(changed)?,
             ClientEvent::InputTextAppend(text) => self.wish(Wish::Text(text)),
+            // The app runs nothing more until whoever acts has let go. A task ends with that: it has no list.
+            ClientEvent::InputNack(stopped) if stopped.scope == NackScope::UserInput && self.live.their_hands() => {
+                place.floor.interrupt(THEY_STOPPED);
+            }
             ClientEvent::InputNack(stopped) => self.wish(Wish::Stop(match stopped.scope {
                 NackScope::Escape => End::ByEsc,
                 NackScope::UserInput => End::ByHand,
@@ -298,6 +312,7 @@ impl Session {
     fn learn(&self, mut state: ClientState) -> Result<(), String> {
         let terms = &self.place.terms;
         self.place.screen.held(state.frames_held.clone())?;
+        self.place.screen.hold.misses(state.works_in.as_ref().and_then(unseen));
         if let Some(given) = state.drive_consent {
             terms.consent(given);
             if terms.mode() == Mode::Drive && terms.check(Mode::Drive).is_err() {
@@ -309,7 +324,22 @@ impl Session {
         let newest = self.place.screen.ring.newest();
         client.app_questions.update(state.app_asks.take(), newest.as_deref());
         client.reported.update(self.place.clock.now(), state);
+        self.lets_go();
         Ok(())
+    }
+
+    /// The pictures are of an app behind their windows only while something works there. They may say nothing new for
+    /// hours, so the app hears by itself when that is over: once no app can ask something because of the last line.
+    fn lets_go(&self) {
+        let (place, now) = (&self.place, self.place.clock.now());
+        if !place.stays_behind() || self.goes_on_there() {
+            return self.rests.set(None);
+        }
+        let since = self.rests.get().unwrap_or(now);
+        self.rests.set(Some(since));
+        if now - since >= COMES_WITHIN.as_secs_f64() {
+            place.rests();
+        }
     }
 
     async fn fulfil(&self, wish: Wish) -> Result<(), Refusal> {
@@ -357,7 +387,7 @@ impl Session {
         self.place.traces.stopped(how, &Trace::default());
         self.talk.cancel();
         self.live.halt();
-        self.place.halt("the user stopped it", was_at_work).await;
+        self.place.halt(THEY_STOPPED, was_at_work).await;
     }
 
     /// Whoever was at the list goes on with it, as if they had said so. Nothing else can go on by itself.
@@ -422,6 +452,11 @@ impl Session {
         self.place.floor.is_busy() || self.live.is_at_work()
     }
 
+    /// Whether the next line can go on from the last one. What they say now can be about that, too.
+    fn goes_on_there(&self) -> bool {
+        self.place.floor.is_busy() || self.live.goes_on() || self.place.client.they_talk().is_some()
+    }
+
     /// What somebody can mean who says or types something now.
     fn about(&self) -> About {
         About {
@@ -467,7 +502,7 @@ impl Session {
         let clock = self.place.clock;
         let mut came = Came::at(about.ended.map_or(clock.now(), |ended| clock.at(ended)));
         came.marks(WORDS, clock.now());
-        let words = clean_transcript(words);
+        let (words, is_unvoiced) = voiced(clean_transcript(words), &about.sound);
         let wants = shortcuts::wants(&words, &self.place);
         let steps = StepsOrder::read(&words, &self.place);
         let may_be_an_answer = !words.is_empty() && steps.is_none();
@@ -481,7 +516,7 @@ impl Session {
         }
         if words.is_empty() {
             self.place.orders("", By::Voice, came).fails(ENGLISH.hearing.nothing);
-            self.place.error(unheard::CODE, self.place.texts().hearing.nothing);
+            self.place.heard_nothing(is_unvoiced);
         } else if !is_answer {
             let trace = self.place.orders(&words, By::Voice, came);
             if let Some(lesson) = Lesson::read(&words, &self.place) {

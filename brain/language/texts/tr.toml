@@ -81,8 +81,6 @@ try_again = "Yeniden dene"
 read = "Oku"
 # en: Say “open Notes”
 say_something = "“open Notes” (Notlar’ı aç) deyin"
-# en: Work behind my windows
-works_behind = "Pencerelerimin arkasında çalış"
 # en: Recording your voice
 records = "Sesinizi kaydediyor"
 # en: Settings
@@ -148,8 +146,8 @@ microphone.short = "Dardo için Mikrofon’a izin verin"
 microphone.full = "Dardo sizi duyamıyor. Sistem Ayarları > Gizlilik ve Güvenlik > Mikrofon bölümünde Dardo’yu etkinleştirin."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo yalnızca seçtiğiniz uygulamalarda"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "macOS, Dardo’nun yalnızca seçtiğiniz uygulamaları kullanmasına izin veriyor ve Dardo’nun yazdıkları kaybolabilir. Sistem Ayarları > Gizlilik ve Güvenlik > System & App Protection Override bölümünde ona tüm Mac için izin verin ya da o uygulamalardan birinde çalışması için menüde “Pencerelerimin arkasında çalış” seçeneğini açın."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS, Dardo’nun yalnızca seçtiğiniz uygulamaları kullanmasına izin veriyor ve Dardo’nun yazdıkları kaybolabilir. Sistem Ayarları > Gizlilik ve Güvenlik > System & App Protection Override bölümünde ona tüm Mac için izin verin ya da o uygulamalardan birinde çalışması için Dardo’nun ayarlarında “Pencerelerimin arkasında çalış” seçeneğini açın."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Siz isteseniz de Dardo duramaz"
 # en: Your settings file has a mistake
@@ -503,6 +501,8 @@ microphone = "Mikrofon"
 system_default = "Sistem saptanmışı"
 # en: One that is not connected
 not_connected = "Bağlı olmayan bir mikrofon"
+# en: Work behind my windows
+works_behind = "Pencerelerimin arkasında çalış"
 # en: Text size of answers
 text_size = "Yanıtların metin puntosu"
 # en: Standard
@@ -982,16 +982,6 @@ step = "{at} / {all}"
 # en: Nothing is on your list
 empty = "Listeniz boş"
 
-# en: Show the list
-open = "Listeyi göster"
-# en: Hide it until something changes
-hide = "Bir şey değişene kadar gizle"
-# en: Close the list
-close = "Listeyi kapat"
-
-# en: Show my list in the corner
-in_corner = "Listemi köşede göster"
-
 # en: {count} done
 several.one = "{count} tamam"
 # en: {count} done
@@ -1004,8 +994,20 @@ waits = "Onayınızı bekliyor"
 asks = "Yanıtınızı bekliyor"
 # en: Stopped: say “go on”
 stopped = "Durdu: “go on” deyin"
+
+# en: Show the list
+open = "Listeyi göster"
+# en: Hide it until something changes
+hide = "Bir şey değişene kadar gizle"
+# en: Close the list
+close = "Listeyi kapat"
+
+# en: Show my list in the corner
+in_corner = "Listemi köşede göster"
+
 # en: There are no steps to see now
 no_steps = "Şu anda görülecek adım yok"
+
 # en: Write to {who}
 write_to = "Mesaj (alıcı: {who})"
 # en: go on
@@ -1073,6 +1075,9 @@ they_stop_it = "ben durdurunca"
 at_once = "Şimdi"
 # en: Stop
 stop = "Durdur"
+# en: See it
+see = "Gör"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "Durduruldu, çünkü her seferinde başarısız oluyor: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1087,8 +1092,26 @@ no_yes = "Onayınızı bekledi: {what}"
 used_up = "Bekliyor: Claude kotanız bitti"
 # en: Stopped: {what}
 stopped = "Durduruldu: {what}"
-# en: See it
-see = "Gör"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "{text} ({app}, alıcı: {who}) siz durdurana kadar sormadan {time} arayla göndereyim mi?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "{text} ({app}, alıcı: {who}) saat {end} olana kadar sormadan {time} arayla göndereyim mi?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "{text} ({app}, alıcı: {who}) {what} görülene kadar sormadan {time} arayla göndereyim mi?"
+# en: Send {text} to {who} in {app} once without asking?
+send_times.one = "{text} ({app}, alıcı: {who}) sormadan bir kez göndereyim mi?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "{text} ({app}, alıcı: {who}) sormadan {time} arayla {count} kez göndereyim mi?"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "{text} ({app}, alıcı: {who}) {what} görülünce sormadan göndereyim mi?"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "{text} ({app}, alıcı: {who}) {what} her görüldüğünde sormadan göndereyim mi?"
+# en: I have sent {text} to {who} in {app}. Go on without asking?
+go_on.one = "{text} gönderildi ({app}, alıcı: {who}). Sormadan devam edeyim mi?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "{text} {count} kez gönderildi ({app}, alıcı: {who}). Sormadan devam edeyim mi?"
+# en: a text about {what}
+new_words = "{what} hakkında bir mesaj"
 
 [asks]
 # en: Close this tab
@@ -1416,6 +1439,18 @@ held = "Hiçbir şey yapılmadı: uygulama ekranı göndermeyi bıraktı."
 # en: You went on elsewhere, so I did not type this.
 went_on = "Başka bir yere geçtiniz, bu yüzden bunu yazmadım."
 
+[undone]
+# en: As it was.
+as_it_was = "Eski haline döndü."
+# en: I left what you changed.
+yours_stays = "Değişiklikleriniz duruyor."
+# en: That has gone out already.
+went_out = "Bu artık geri alınamaz."
+# en: Its app asks something first, so I left it.
+app_asks_first = "Uygulama önce bir şey soruyor, o yüzden dokunmadım."
+# en: I couldn't put all of it back.
+not_all_of_it = "Hepsini geri alamadım."
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "Tamam. İstediğiniz zaman **{says}** deyin."
@@ -1425,6 +1460,16 @@ change_it = "{says} şu demek: {means}. Değiştireyim mi?"
 already_means = "{says} zaten şu demek: {means}."
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says} zaten başka bir iş yapıyor, bu yüzden başka bir sözcük seçin."
+
+[knows]
+# en: What Dardo knows of you
+title = "Dardo’nun hakkınızda bildikleri"
+# en: also
+also = "diğer adları"
+# en: opens
+opens = "açar"
+# en: until
+until = "son gün"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1504,8 +1549,8 @@ gone = "Mesajınız artık Claude Code’da."
 
 # en: It is open.
 is_open = "Uygulama açık."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "Uygulama açık ama pencerelerinizin arkasında. Görmek için Dardo’nun menüsünde “{switch}” seçeneğini kapatın."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "Uygulama açık ama pencerelerinizin arkasında. Görmek için Dardo’nun ayarlarında “{switch}” seçeneğini kapatın."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Panonuza bir görüntü kopyaladım. Daha önce kopyaladığınız şeyin yerini aldı."
@@ -1644,6 +1689,10 @@ note = "Dardo’nun notu: {says}"
 to_do = "Yapılacak: {what}"
 # en: Done: {what}
 done = "Yapıldı: {what}"
+# en: {count} step
+steps.one = "{count} adım"
+# en: {count} steps
+steps.other = "{count} adım"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1652,6 +1701,8 @@ is_done = "yapıldı"
 goes_on = "sürüyor"
 # en: waiting
 waits = "bekliyor"
+# en: waits for you
+waits_for_you = "sizi bekliyor"
 # en: skipped
 is_skipped = "atlandı"
 # en: did not work
@@ -1664,13 +1715,6 @@ marked_done = "Yapıldı"
 marked_goes_on = "Sürüyor"
 # en: Not done
 marked_not_done = "Yapılmadı"
-
-# en: {count} step
-steps.one = "{count} adım"
-# en: {count} steps
-steps.other = "{count} adım"
-# en: waits for you
-waits_for_you = "sizi bekliyor"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1716,6 +1760,26 @@ today = "{number}, bugün"
 yesterday = "{number}, dün"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "Simgenin altında hangi Claude hesabının kullanıldığı yazar"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "Dardo artık sizi Claude Code oturumundan çıkarmıyor"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "Bir gürültü artık sizin “yes” yanıtınız sayılmıyor"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "Yanıtınızı duymadıysa bunu soruda belirtir"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "Tekrarlanan bir mesaj için tek bir “yes” yeter"
+# en: “Remember that…” is kept in your own words
+better.remembers = "“Remember that…” artık kendi sözlerinizle saklanıyor"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "“Pencerelerimin arkasında çalış” Ayarlar’da, “Genel” sayfasında"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "Açıkken Claude, pencerelerinizin arkasındaki uygulamayı görür"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "Hata raporuna Dardo’nun sizinle ilgili hatırladıkları girmez"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

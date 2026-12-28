@@ -3,11 +3,13 @@
 use std::sync::Arc;
 
 use dardo_lines::{Element, quote};
+use dardo_protocol::NotDone;
 
+use crate::early::Why;
 use crate::effect::{Effect, Effects};
 use crate::fields::{is_search, is_terminal};
+use crate::one_yes::is_send;
 use crate::question::short;
-use crate::words::button_does;
 
 const NAME_CHARS: usize = 60;
 
@@ -71,6 +73,19 @@ pub struct Verdict {
     /// Of one that is denied: they asked for less than that. Only the model hears
     /// of it, and goes on without it.
     pub unasked: bool,
+    /// While they still talk: all that it lands on now, as somebody has just looked. Empty:
+    /// nobody knows.
+    pub lands_on: Vec<Arc<Element>>,
+    /// It lets go of what an earlier line holds down. That waits for nobody.
+    pub lets_go: bool,
+    /// Of one that is denied: they still talk, and it cannot be taken back in this way. It is
+    /// no refusal: whoever wrote it tries it again when they have finished.
+    pub waits: Option<Why>,
+    /// They still talk, and it runs all the same, since it can be taken back. Of every other one that
+    /// runs they had finished when it was judged.
+    pub is_early: bool,
+    /// It was [in doubt](crate::AskedFor::in_doubt) when this was said.
+    pub was_in_doubt: bool,
 }
 
 impl Verdict {
@@ -94,9 +109,24 @@ impl Verdict {
     /// One message goes out by it: what is written, or something without words, as a photo.
     /// Then the button is called just "Send". A row that says "send me that" opens a chat.
     pub fn is_a_message(&self) -> bool {
-        let is_send = |name: &str| button_does(name) == Some(Effect::Sends);
         let on = self.target.as_deref().filter(|_| self.does_send());
-        self.sends || on.is_some_and(|on| on.names().into_iter().any(is_send))
+        self.sends || on.is_some_and(is_send)
+    }
+
+    /// The gravest of what it does, for a line that waits because of that.
+    pub(crate) fn gravest(&self) -> Why {
+        let Some(does) = self.does.as_ref().filter(|does| !does.is_empty()) else {
+            return Why::Unknown;
+        };
+        let from_the_gravest = [
+            (Effect::Pays, Why::Pays),
+            (Effect::Sends, Why::Sends),
+            (Effect::Deletes, Why::Deletes),
+            (Effect::SignsIn, Why::SignsIn),
+            (Effect::Closes, Why::Closes),
+        ];
+        let first = from_the_gravest.into_iter().find(|(effect, _)| does.contains(effect));
+        first.map_or(Why::Changes, |(_, why)| why)
     }
 
     fn new(action: Action, reason: impl Into<String>) -> Verdict {
@@ -118,6 +148,11 @@ impl Verdict {
             sends: false,
             instead: None,
             unasked: false,
+            lands_on: vec![],
+            lets_go: false,
+            waits: None,
+            is_early: false,
+            was_in_doubt: false,
         }
     }
 
@@ -154,6 +189,18 @@ impl Verdict {
             action: Action::Deny,
             reason: why.into(),
             unasked: true,
+            ..self
+        }
+    }
+
+    /// They still talk, and it does not run before they have finished. Whatever it was until
+    /// now, it is no refusal.
+    pub(crate) fn waiting(self, why: Why) -> Verdict {
+        Verdict {
+            action: Action::Deny,
+            reason: NotDone::OnlyAfterTheEnd.saying(why.as_str()),
+            unasked: false,
+            waits: Some(why),
             ..self
         }
     }
@@ -250,6 +297,52 @@ mod tests {
             let writes = Verdict { sends: true, ..verdict };
             assert!(writes.is_a_message());
         }
+    }
+
+    /// The planner says where it lands before the rules have had their say.
+    #[test]
+    fn where_it_lands_and_that_it_lets_go_stay_with_a_verdict() {
+        let there = vec![Arc::new(crate::testing::element("AXTextArea", "Note"))];
+        let verdict = || Verdict {
+            lands_on: there.clone(),
+            lets_go: true,
+            ..Verdict::allow("")
+        };
+        for made in [
+            verdict().or_stricter(Some(Verdict::deny("never"))),
+            verdict().or_stricter(Some(Verdict::allow("rule"))),
+            verdict().or_stricter(None),
+            verdict().doing([Effect::Sends]).needing_yes().let_through(""),
+            verdict().unasked("they did not ask for it"),
+            verdict().waiting(Why::Unknown),
+        ] {
+            assert!(made.lands_on == there && made.lets_go, "{made:?}");
+        }
+        let waits = Verdict::allow("").unasked("not that").waiting(Why::Sends);
+        let stricter = waits.clone().or_stricter(Some(Verdict::confirm("closes")));
+        assert_eq!(stricter, waits);
+        assert_eq!(
+            (waits.action, &*waits.reason, waits.waits, waits.unasked),
+            (Action::Deny, "only_after_the_end: sends", Some(Why::Sends), false)
+        );
+    }
+
+    #[test]
+    fn a_line_waits_because_of_the_gravest_that_it_does() {
+        use Effect::{Closes, Deletes, Itself, Leaves, Pays, Sends, SignsIn};
+        for (does, why) in [
+            (&[Closes, SignsIn, Deletes, Sends, Pays][..], Why::Pays),
+            (&[Closes, SignsIn, Deletes, Sends], Why::Sends),
+            (&[Closes, SignsIn, Deletes], Why::Deletes),
+            (&[Closes, SignsIn], Why::SignsIn),
+            (&[Leaves, Closes], Why::Closes),
+            (&[Leaves, Itself], Why::Changes),
+            (&[], Why::Unknown),
+        ] {
+            let asks = Verdict::confirm("").doing(does.iter().copied());
+            assert_eq!(asks.gravest(), why, "{does:?}");
+        }
+        assert_eq!(Verdict::confirm("no usable risk score").gravest(), Why::Unknown);
     }
 
     #[test]

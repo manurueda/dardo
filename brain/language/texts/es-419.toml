@@ -59,8 +59,8 @@ screen.full = "Dardo no puede ver la pantalla. En Configuración del Sistema > P
 accessibility.full = "Dardo no puede leer ni usar otras apps, así que no envía la pantalla, ni hace clic, ni escribe nada. En Configuración del Sistema > Privacidad y seguridad > Accesibilidad (desde macOS 27.3: System & App Protection Override), activa Dardo (no tu terminal). ¿Ya está activado? Quítalo de ahí con - y agrega esta copia con +."
 # en: Dardo cannot hear you. In System Settings > Privacy & Security > Microphone, turn on Dardo.
 microphone.full = "Dardo no puede oírte. En Configuración del Sistema > Privacidad y seguridad > Micrófono, activa Dardo."
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "macOS solo deja que Dardo use las apps que elegiste, y lo que escribe puede perderse. Dale acceso a toda la Mac en Configuración del Sistema > Privacidad y seguridad > System & App Protection Override, o activa “Trabajar detrás de mis ventanas” en el menú para que trabaje en una de esas apps."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS solo deja que Dardo use las apps que elegiste, y lo que escribe puede perderse. Dale acceso a toda la Mac en Configuración del Sistema > Privacidad y seguridad > System & App Protection Override, o activa “Trabajar detrás de mis ventanas” en la configuración de Dardo para que trabaje en una de esas apps."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Dardo no podrá detenerse si se lo pides"
 # en: Your settings file has a mistake
@@ -353,9 +353,14 @@ reported = "Escribió un reporte en GitHub, para que lo envíes tú"
 # en: you stopped it
 you_stopped_it = "lo detuviste tú"
 
+[list]
+# en: Stopped: say “go on”
+stopped = "Detenido: di “sigue”"
+
 [repeats]
 # en: Doing it now
 doing = "En eso"
+
 # en: Time is up, and it has not happened: {what}
 not_so = "Se acabó el tiempo y no pasó: {what}"
 # en: Time is up, and I could not check it: {what}
@@ -488,8 +493,8 @@ not_gone = "Todavía no ha salido: sigue en el cuadro de texto de Claude Code."
 # en: I have answered, but Claude Code has not reacted yet.
 no_reaction = "Ya contesté, pero Claude Code todavía no reacciona."
 
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "Está abierto, pero detrás de tus ventanas. Para verlo, desactiva “{switch}” en el menú de Dardo."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "Está abierto, pero detrás de tus ventanas. Para verlo, desactiva “{switch}” en la configuración de Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Copié una imagen en el portapapeles. Reemplaza lo que tenías copiado."
@@ -676,10 +681,6 @@ tokens.says = "¿Cuánto gastaste hoy?"
 
 # en: Hide the arrow beside my mouse
 hide_the_arrow.says = "Esconde la flecha del mouse"
-
-[list]
-# en: Stopped: say “go on”
-stopped = "Detenido: di “sigue”"
 
 [news."0.5.2"]
 # en: If it isn’t sure you said “yes, pay”, it asks again

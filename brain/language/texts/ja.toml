@@ -78,8 +78,6 @@ try_again = "やり直す"
 read = "読む"
 # en: Say “open Notes”
 say_something = "「メモを開いて」と言ってみてください"
-# en: Work behind my windows
-works_behind = "ウインドウの裏で作業する"
 # en: Recording your voice
 records = "声を録音しています"
 # en: Settings
@@ -143,8 +141,8 @@ microphone.short = "「マイク」でDardoをオンに"
 microphone.full = "Dardoには声が聞こえません。「システム設定」>「プライバシーとセキュリティ」>「マイク」で、Dardoをオンにしてください。"
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardoが使えるのは選んだアプリだけです"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "macOSがDardoに許しているのは、あなたが選んだアプリだけです。Dardoが打った文字が入らないこともあります。「システム設定」>「プライバシーとセキュリティ」>「System & App Protection Override」でMac全体を許可するか、メニューの「ウインドウの裏で作業する」をオンにして、選んだアプリのどれかで作業させてください。"
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOSがDardoに許しているのは、あなたが選んだアプリだけです。Dardoが打った文字が入らないこともあります。「システム設定」>「プライバシーとセキュリティ」>「System & App Protection Override」でMac全体を許可するか、Dardoの設定の「ウインドウの裏で作業する」をオンにして、選んだアプリのどれかで作業させてください。"
 # en: Dardo could not stop for you
 cannot_be_stopped = "止めたいときにDardoを止められません"
 # en: Your settings file has a mistake
@@ -496,6 +494,8 @@ microphone = "マイク"
 system_default = "システムデフォルト"
 # en: One that is not connected
 not_connected = "接続されていないマイク"
+# en: Work behind my windows
+works_behind = "ウインドウの裏で作業する"
 # en: Text size of answers
 text_size = "答えの文字サイズ"
 # en: Standard
@@ -967,16 +967,6 @@ step = "{at}/{all}"
 # en: Nothing is on your list
 empty = "リストには何もありません"
 
-# en: Show the list
-open = "リストを表示"
-# en: Hide it until something changes
-hide = "変化があるまで隠す"
-# en: Close the list
-close = "リストを閉じる"
-
-# en: Show my list in the corner
-in_corner = "画面の隅に自分のリストを出す"
-
 # en: {count} done
 several.other = "{count}件完了"
 # en: Finished: {done} of {all} done
@@ -987,8 +977,20 @@ waits = "承認を待っています"
 asks = "返事を待っています"
 # en: Stopped: say “go on”
 stopped = "停止中：「続けて」でどうぞ"
+
+# en: Show the list
+open = "リストを表示"
+# en: Hide it until something changes
+hide = "変化があるまで隠す"
+# en: Close the list
+close = "リストを閉じる"
+
+# en: Show my list in the corner
+in_corner = "画面の隅に自分のリストを出す"
+
 # en: There are no steps to see now
 no_steps = "今は表示できるステップがありません"
+
 # en: Write to {who}
 write_to = "{who}へのメッセージ"
 # en: go on
@@ -1056,6 +1058,9 @@ they_stop_it = "自分で止める"
 at_once = "今すぐ"
 # en: Stop
 stop = "停止"
+# en: See it
+see = "見る"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "毎回失敗するので停止しました：{what}"
 # en: Time is up, and it has not happened: {what}
@@ -1070,8 +1075,22 @@ no_yes = "あなたの「はい」を待っていました：{what}"
 used_up = "待機中：Claudeの利用上限に達しました"
 # en: Stopped: {what}
 stopped = "停止しました：{what}"
-# en: See it
-see = "見る"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "{text}を{who}に{app}で{time}ごとに、止めるまで尋ねずに送信しますか？"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "{text}を{who}に{app}で{time}ごとに、{end}まで尋ねずに送信しますか？"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "{text}を{who}に{app}で{time}ごとに、{what}とわかるまで尋ねずに送信しますか？"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "{text}を{who}に{app}で{time}ごとに、尋ねずに合計{count}回送信しますか？"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "{text}を{who}に{app}で、{what}とわかったら尋ねずに送信しますか？"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "{text}を{who}に{app}で、{what}とわかるたびに尋ねずに送信しますか？"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "{text}を{who}に{app}で{count}回送信しました。このまま尋ねずに続けますか？"
+# en: a text about {what}
+new_words = "{what}についてのメッセージ"
 
 [asks]
 # en: Close this tab
@@ -1379,6 +1398,18 @@ held = "何もしていません。アプリから画面が届かなくなった
 # en: You went on elsewhere, so I did not type this.
 went_on = "あなたが別のところへ移ったので、これは入力しませんでした。"
 
+[undone]
+# en: As it was.
+as_it_was = "元に戻しました。"
+# en: I left what you changed.
+yours_stays = "あなたの変更は残しました。"
+# en: That has gone out already.
+went_out = "それはもう取り消せません。"
+# en: Its app asks something first, so I left it.
+app_asks_first = "アプリが確認を求めているので、そのままにしました。"
+# en: I couldn't put all of it back.
+not_all_of_it = "全部は元に戻せませんでした。"
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "覚えました。いつでも**{says}**と言ってください。"
@@ -1388,6 +1419,16 @@ change_it = "{says}は{means}の意味です。変更しますか？"
 already_means = "{says}はもう{means}の意味です。"
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says}はもう別のことに使われています。ほかの言葉を選んでください。"
+
+[knows]
+# en: What Dardo knows of you
+title = "Dardoが知っているあなたのこと"
+# en: also
+also = "別名"
+# en: opens
+opens = "開くもの"
+# en: until
+until = "有効期限"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1465,8 +1506,8 @@ gone = "Claude Codeにメッセージが届きました。"
 
 # en: It is open.
 is_open = "開きました。"
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "開きましたが、あなたのウインドウの裏にあります。見るには、Dardoのメニューで「{switch}」をオフにしてください。"
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "開きましたが、あなたのウインドウの裏にあります。見るには、Dardoの設定で「{switch}」をオフにしてください。"
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "画像をクリップボードにコピーしました。前にコピーしてあったものは、この画像に置き換わりました。"
@@ -1605,6 +1646,8 @@ note = "Dardoのメモ：{says}"
 to_do = "やること：{what}"
 # en: Done: {what}
 done = "完了：{what}"
+# en: {count} steps
+steps.other = "{count}ステップ"
 # en: {what}, {how_far}
 line = "{what}、{how_far}"
 # en: done
@@ -1613,6 +1656,8 @@ is_done = "完了"
 goes_on = "進行中"
 # en: waiting
 waits = "順番待ち"
+# en: waits for you
+waits_for_you = "承認待ち"
 # en: skipped
 is_skipped = "飛ばしました"
 # en: did not work
@@ -1625,11 +1670,6 @@ marked_done = "完了"
 marked_goes_on = "進行中"
 # en: Not done
 marked_not_done = "未完了"
-
-# en: {count} steps
-steps.other = "{count}ステップ"
-# en: waits for you
-waits_for_you = "承認待ち"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1675,6 +1715,26 @@ today = "{number}、今日"
 yesterday = "{number}、昨日"
 # en: {number}, {date}
 dated = "{number}、{date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "どのClaudeアカウントのプランを使うか、メニューに出ます"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "Claude Codeから勝手にサインアウトされなくなりました"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "物音を「はい」と聞き間違えなくなりました"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "返事を聞き取れなかったときは、質問にそう表示します"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "繰り返し送るメッセージは、一度の「はい」だけで済みます"
+# en: “Remember that…” is kept in your own words
+better.remembers = "「…と覚えておいて」と言うと、言ったとおりに覚えます"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "「ウインドウの裏で作業する」は設定の「一般」に移りました"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "オンの間、ウインドウの裏で使うアプリがClaudeに見えます"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "報告には、Dardoが覚えているあなたのことは入りません"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

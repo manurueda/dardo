@@ -34,6 +34,7 @@ mod takeover;
 mod tap;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;
+mod touched;
 mod twice;
 mod unread;
 mod view;
@@ -56,12 +57,13 @@ pub use places::Place;
 pub use plan::{Event, Input, To};
 pub use poster::Poster;
 pub use question::{Question, asked_by};
-pub use runner::Runner;
+pub use runner::{Keeping, Runner};
 pub use takeover::{Stops, Tolerance};
 pub use tap::Takeover;
+pub use touched::Touched;
 pub use twice::Twice;
 pub use unread::Sent;
-pub use worker::{Hands, Work};
+pub use worker::{Hands, TookBack, Work};
 pub use workspace::{Itself, Opened, Opening, Tell, Workspace};
 
 #[cfg(target_os = "macos")]

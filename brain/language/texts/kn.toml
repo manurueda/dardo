@@ -82,8 +82,6 @@ try_again = "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ"
 read = "ಓದಿ"
 # en: Say “open Notes”
 say_something = "“open Notes” ಎಂದು ಹೇಳಿ"
-# en: Work behind my windows
-works_behind = "ನನ್ನ ವಿಂಡೋಗಳ ಹಿಂದೆ ಕೆಲಸ ಮಾಡಿ"
 # en: Recording your voice
 records = "ಧ್ವನಿ ರೆಕಾರ್ಡ್ ಆಗುತ್ತಿದೆ"
 # en: Settings
@@ -149,8 +147,8 @@ microphone.short = "Microphone: Dardo ಆನ್ ಮಾಡಿ"
 microphone.full = "ನೀವು ಹೇಳುವುದು Dardo ಗೆ ಕೇಳಿಸುತ್ತಿಲ್ಲ. System Settings > Privacy & Security > Microphone ನಲ್ಲಿ Dardo ಅನ್ನು ಆನ್ ಮಾಡಿ."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo ಗೆ ಅನುಮತಿ ಕೆಲವು ಆ್ಯಪ್‌ಗಳಲ್ಲಿ ಮಾತ್ರ"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "ನೀವು ಆರಿಸಿದ ಆ್ಯಪ್‌ಗಳನ್ನು ಮಾತ್ರ ಬಳಸಲು macOS Dardo ಗೆ ಅನುಮತಿ ನೀಡಿದೆ. ಅದು ಟೈಪ್ ಮಾಡುವುದು ಕಳೆದುಹೋಗಬಹುದು. System Settings > Privacy & Security > System & App Protection Override ನಲ್ಲಿ ಇಡೀ Mac ಬಳಸಲು ಅದಕ್ಕೆ ಅನುಮತಿ ನೀಡಿ. ಅಥವಾ ಆ ಆ್ಯಪ್‌ಗಳಲ್ಲಿ ಒಂದರಲ್ಲಿ ಕೆಲಸ ಮಾಡಲು, ಮೆನುವಿನಲ್ಲಿ “ನನ್ನ ವಿಂಡೋಗಳ ಹಿಂದೆ ಕೆಲಸ ಮಾಡಿ” ಎಂಬುದನ್ನು ಆನ್ ಮಾಡಿ."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "ನೀವು ಆರಿಸಿದ ಆ್ಯಪ್‌ಗಳನ್ನು ಮಾತ್ರ ಬಳಸಲು macOS Dardo ಗೆ ಅನುಮತಿ ನೀಡಿದೆ. ಅದು ಟೈಪ್ ಮಾಡುವುದು ಕಳೆದುಹೋಗಬಹುದು. System Settings > Privacy & Security > System & App Protection Override ನಲ್ಲಿ ಇಡೀ Mac ಬಳಸಲು ಅದಕ್ಕೆ ಅನುಮತಿ ನೀಡಿ. ಅಥವಾ ಆ ಆ್ಯಪ್‌ಗಳಲ್ಲಿ ಒಂದರಲ್ಲಿ ಕೆಲಸ ಮಾಡಲು, Dardo ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ “ನನ್ನ ವಿಂಡೋಗಳ ಹಿಂದೆ ಕೆಲಸ ಮಾಡಿ” ಎಂಬುದನ್ನು ಆನ್ ಮಾಡಿ."
 # en: Dardo could not stop for you
 cannot_be_stopped = "ನೀವು ಹೇಳಿದರೂ Dardo ಗೆ ನಿಲ್ಲಲಾಗುವುದಿಲ್ಲ"
 # en: Your settings file has a mistake
@@ -504,6 +502,8 @@ microphone = "ಮೈಕ್"
 system_default = "ಸಿಸ್ಟಂ ಡೀಫಾಲ್ಟ್"
 # en: One that is not connected
 not_connected = "ಕನೆಕ್ಟ್ ಆಗಿರದ ಮೈಕ್"
+# en: Work behind my windows
+works_behind = "ನನ್ನ ವಿಂಡೋಗಳ ಹಿಂದೆ ಕೆಲಸ ಮಾಡಿ"
 # en: Text size of answers
 text_size = "ಉತ್ತರಗಳ ಅಕ್ಷರದ ಗಾತ್ರ"
 # en: Standard
@@ -983,16 +983,6 @@ step = "{at} / {all}"
 # en: Nothing is on your list
 empty = "ನಿಮ್ಮ ಪಟ್ಟಿಯಲ್ಲಿ ಏನೂ ಇಲ್ಲ"
 
-# en: Show the list
-open = "ಪಟ್ಟಿಯನ್ನು ತೋರಿಸಿ"
-# en: Hide it until something changes
-hide = "ಏನಾದರೂ ಬದಲಾಗುವವರೆಗೆ ಮರೆಮಾಡಿ"
-# en: Close the list
-close = "ಪಟ್ಟಿಯನ್ನು ಮುಚ್ಚಿ"
-
-# en: Show my list in the corner
-in_corner = "ನನ್ನ ಪಟ್ಟಿಯನ್ನು ಮೂಲೆಯಲ್ಲಿ ತೋರಿಸಿ"
-
 # en: {count} done
 several.one = "{count} ಆಯಿತು"
 # en: {count} done
@@ -1005,8 +995,20 @@ waits = "ನಿಮ್ಮ ಒಪ್ಪಿಗೆಗೆ ಕಾಯುತ್ತಿದ
 asks = "ನಿಮ್ಮ ಉತ್ತರಕ್ಕೆ ಕಾಯುತ್ತಿದೆ"
 # en: Stopped: say “go on”
 stopped = "ನಿಂತಿದೆ: “go on” ಎನ್ನಿ"
+
+# en: Show the list
+open = "ಪಟ್ಟಿಯನ್ನು ತೋರಿಸಿ"
+# en: Hide it until something changes
+hide = "ಏನಾದರೂ ಬದಲಾಗುವವರೆಗೆ ಮರೆಮಾಡಿ"
+# en: Close the list
+close = "ಪಟ್ಟಿಯನ್ನು ಮುಚ್ಚಿ"
+
+# en: Show my list in the corner
+in_corner = "ನನ್ನ ಪಟ್ಟಿಯನ್ನು ಮೂಲೆಯಲ್ಲಿ ತೋರಿಸಿ"
+
 # en: There are no steps to see now
 no_steps = "ಈಗ ನೋಡಲು ಯಾವುದೇ ಹಂತಗಳಿಲ್ಲ"
+
 # en: Write to {who}
 write_to = "{who} ಗೆ ಮೆಸೇಜ್"
 # en: go on
@@ -1074,6 +1076,9 @@ they_stop_it = "ನಾನು ನಿಲ್ಲಿಸಿದಾಗ"
 at_once = "ಈಗ"
 # en: Stop
 stop = "ನಿಲ್ಲಿಸಿ"
+# en: See it
+see = "ನೋಡಿ"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "ನಿಲ್ಲಿಸಲಾಗಿದೆ, ಏಕೆಂದರೆ ಪ್ರತಿ ಬಾರಿಯೂ ವಿಫಲವಾಗುತ್ತಿದೆ: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1088,8 +1093,26 @@ no_yes = "ಇದು ನಿಮ್ಮ ಒಪ್ಪಿಗೆಗಾಗಿ ಕಾಯ�
 used_up = "ಕಾಯುತ್ತಿದೆ: ನಿಮ್ಮ Claude ಪ್ಲಾನ್ ಮುಗಿದಿದೆ"
 # en: Stopped: {what}
 stopped = "ನಿಲ್ಲಿಸಲಾಗಿದೆ: {what}"
-# en: See it
-see = "ನೋಡಿ"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "{text} {who} ಗೆ {app} ನಲ್ಲಿ ಪ್ರತಿ {time}, ನೀವು ನಿಲ್ಲಿಸುವವರೆಗೆ ಕೇಳದೆ ಕಳುಹಿಸಲೇ?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "{text} {who} ಗೆ {app} ನಲ್ಲಿ ಪ್ರತಿ {time}, {end} ರವರೆಗೆ ಕೇಳದೆ ಕಳುಹಿಸಲೇ?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "{text} {who} ಗೆ {app} ನಲ್ಲಿ ಪ್ರತಿ {time}, {what} ಎಂದು ತಿಳಿಯುವವರೆಗೆ ಕೇಳದೆ ಕಳುಹಿಸಲೇ?"
+# en: Send {text} to {who} in {app} once without asking?
+send_times.one = "{text} {who} ಗೆ {app} ನಲ್ಲಿ ಕೇಳದೆ ಒಮ್ಮೆ ಕಳುಹಿಸಲೇ?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "{text} {who} ಗೆ {app} ನಲ್ಲಿ ಪ್ರತಿ {time}, ಒಟ್ಟು {count} ಬಾರಿ ಕೇಳದೆ ಕಳುಹಿಸಲೇ?"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "{text} {who} ಗೆ {app} ನಲ್ಲಿ, {what} ಎಂದು ತಿಳಿದ ತಕ್ಷಣ ಕೇಳದೆ ಕಳುಹಿಸಲೇ?"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "{text} {who} ಗೆ {app} ನಲ್ಲಿ, {what} ಎಂದು ತಿಳಿದಾಗಲೆಲ್ಲಾ ಕೇಳದೆ ಕಳುಹಿಸಲೇ?"
+# en: I have sent {text} to {who} in {app}. Go on without asking?
+go_on.one = "{text} {who} ಗೆ {app} ನಲ್ಲಿ ಕಳುಹಿಸಿದ್ದೇನೆ. ಕೇಳದೆ ಮುಂದುವರಿಸಲೇ?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "{text} {who} ಗೆ {app} ನಲ್ಲಿ {count} ಬಾರಿ ಕಳುಹಿಸಿದ್ದೇನೆ. ಕೇಳದೆ ಮುಂದುವರಿಸಲೇ?"
+# en: a text about {what}
+new_words = "{what} ಕುರಿತ ಮೆಸೇಜ್"
 
 [asks]
 # en: Close this tab
@@ -1417,6 +1440,18 @@ held = "ಏನನ್ನೂ ಮಾಡಿಲ್ಲ: ಆ್ಯಪ್ ಸ್ಕ್�
 # en: You went on elsewhere, so I did not type this.
 went_on = "ನೀವು ಬೇರೆ ಕಡೆ ಹೋದಿರಿ, ಹಾಗಾಗಿ ನಾನು ಇದನ್ನು ಟೈಪ್ ಮಾಡಲಿಲ್ಲ."
 
+[undone]
+# en: As it was.
+as_it_was = "ಮತ್ತೆ ಮೊದಲಿನಂತೆಯೇ ಇದೆ."
+# en: I left what you changed.
+yours_stays = "ನೀವು ಬದಲಾಯಿಸಿದ್ದನ್ನು ಹಾಗೆಯೇ ಬಿಟ್ಟಿದ್ದೇನೆ."
+# en: That has gone out already.
+went_out = "ಅದನ್ನು ಇನ್ನು ಹಿಂಪಡೆಯಲಾಗದು."
+# en: Its app asks something first, so I left it.
+app_asks_first = "ಆ್ಯಪ್ ಮೊದಲು ಏನೋ ಕೇಳುತ್ತಿದೆ, ಆದ್ದರಿಂದ ಹಾಗೆಯೇ ಬಿಟ್ಟಿದ್ದೇನೆ."
+# en: I couldn't put all of it back.
+not_all_of_it = "ಎಲ್ಲವನ್ನೂ ಮೊದಲಿನಂತೆ ಮಾಡಲಾಗಲಿಲ್ಲ."
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "ಅರ್ಥವಾಯಿತು. ಯಾವಾಗ ಬೇಕಾದರೂ **{says}** ಎಂದು ಹೇಳಿ."
@@ -1426,6 +1461,16 @@ change_it = "{says} ಎಂದರೆ {means}. ಇದನ್ನು ಬದಲಾಯ�
 already_means = "{says} ಎಂದರೆ ಈಗಾಗಲೇ {means} ಎಂದು ಅರ್ಥ."
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says} ಈಗಾಗಲೇ ಬೇರೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ, ಹಾಗಾಗಿ ಬೇರೆ ಪದ ಆರಿಸಿ."
+
+[knows]
+# en: What Dardo knows of you
+title = "ನಿಮ್ಮ ಬಗ್ಗೆ Dardo ಗೆ ತಿಳಿದಿರುವುದು"
+# en: also
+also = "ಬೇರೆ ಹೆಸರು"
+# en: opens
+opens = "ತೆರೆಯುವುದು"
+# en: until
+until = "ಕೊನೆಯ ದಿನ"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1505,8 +1550,8 @@ gone = "ನಿಮ್ಮ ಮೆಸೇಜ್ ಈಗ Claude Code ಗೆ ತಲು�
 
 # en: It is open.
 is_open = "ಅದು ತೆರೆದಿದೆ."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "ಅದು ತೆರೆದಿದೆ, ಆದರೆ ನಿಮ್ಮ ವಿಂಡೋಗಳ ಹಿಂದೆ. ಅದನ್ನು ನೋಡಲು, Dardo ಮೆನುವಿನಲ್ಲಿ “{switch}” ಎಂಬುದನ್ನು ಆಫ್ ಮಾಡಿ."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "ಅದು ತೆರೆದಿದೆ, ಆದರೆ ನಿಮ್ಮ ವಿಂಡೋಗಳ ಹಿಂದೆ. ಅದನ್ನು ನೋಡಲು, Dardo ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ “{switch}” ಎಂಬುದನ್ನು ಆಫ್ ಮಾಡಿ."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "ಒಂದು ಚಿತ್ರವನ್ನು ನಿಮ್ಮ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ಕಾಪಿ ಮಾಡಿದ್ದೇನೆ. ನೀವು ಮೊದಲು ಕಾಪಿ ಮಾಡಿದ್ದು ಈಗ ಅದರಲ್ಲಿ ಇಲ್ಲ."
@@ -1645,6 +1690,10 @@ note = "Dardo ನೋಟ್: {says}"
 to_do = "ಮಾಡಬೇಕಾದದ್ದು: {what}"
 # en: Done: {what}
 done = "ಮುಗಿಯಿತು: {what}"
+# en: {count} step
+steps.one = "{count} ಹಂತಗಳು"
+# en: {count} steps
+steps.other = "{count} ಹಂತಗಳು"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1653,6 +1702,8 @@ is_done = "ಮುಗಿಯಿತು"
 goes_on = "ನಡೆಯುತ್ತಿದೆ"
 # en: waiting
 waits = "ಕಾಯುತ್ತಿದೆ"
+# en: waits for you
+waits_for_you = "ನಿಮಗಾಗಿ ಕಾಯುತ್ತಿದೆ"
 # en: skipped
 is_skipped = "ಬಿಡಲಾಗಿದೆ"
 # en: did not work
@@ -1665,13 +1716,6 @@ marked_done = "ಮುಗಿಯಿತು"
 marked_goes_on = "ನಡೆಯುತ್ತಿದೆ"
 # en: Not done
 marked_not_done = "ಮಾಡಿಲ್ಲ"
-
-# en: {count} step
-steps.one = "{count} ಹಂತಗಳು"
-# en: {count} steps
-steps.other = "{count} ಹಂತಗಳು"
-# en: waits for you
-waits_for_you = "ನಿಮಗಾಗಿ ಕಾಯುತ್ತಿದೆ"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1717,6 +1761,26 @@ today = "{number}, ಇಂದು"
 yesterday = "{number}, ನಿನ್ನೆ"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "ಯಾವ Claude ಖಾತೆಯ ಪ್ಲಾನ್ ಬಳಸುತ್ತಿದೆ ಎಂದು ಮೆನು ತೋರಿಸುತ್ತದೆ"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "Dardo ಇನ್ನು ನಿಮ್ಮನ್ನು Claude Code ನಿಂದ ಸೈನ್ ಔಟ್ ಮಾಡುವುದಿಲ್ಲ"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "ಸದ್ದನ್ನು ಇನ್ನು ನಿಮ್ಮ “yes” ಎಂದು ತಿಳಿಯುವುದಿಲ್ಲ"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "ನಿಮ್ಮ ಉತ್ತರ ಕೇಳಿಸದಿದ್ದರೆ, ಅದನ್ನು ಪ್ರಶ್ನೆಯಲ್ಲೇ ತಿಳಿಸುತ್ತದೆ"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "ಪದೇ ಪದೇ ಹೋಗುವ ಮೆಸೇಜ್‌ಗೆ ಒಂದೇ “yes” ಸಾಕು, ಪ್ರತಿ ಬಾರಿ ಬೇಡ"
+# en: “Remember that…” is kept in your own words
+better.remembers = "“Remember that…” ನಿಮ್ಮದೇ ಮಾತುಗಳಲ್ಲಿ ಉಳಿಯುತ್ತದೆ"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "“ನನ್ನ ವಿಂಡೋಗಳ ಹಿಂದೆ ಕೆಲಸ ಮಾಡಿ” ಸೆಟ್ಟಿಂಗ್‌ಗಳ “ಸಾಮಾನ್ಯ”ದಲ್ಲಿದೆ"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "ಇದು ಆನ್ ಇದ್ದರೆ, ವಿಂಡೋಗಳ ಹಿಂದಿನ ಆ್ಯಪ್ Claude ಗೆ ಕಾಣುತ್ತದೆ"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "ನಿಮ್ಮ ಬಗ್ಗೆ Dardo ನೆನಪಿಟ್ಟಿದ್ದು ರಿಪೋರ್ಟ್‌ನಲ್ಲಿ ಇರುವುದಿಲ್ಲ"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

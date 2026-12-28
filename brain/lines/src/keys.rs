@@ -103,6 +103,11 @@ pub fn is_media(key: &str) -> bool {
     MEDIA.contains(&key)
 }
 
+/// The same for keys that go down together, with a modifier or without.
+pub fn are_media(keys: &[Key]) -> bool {
+    keys.iter().any(|key| is_media(key)) && keys.iter().all(|key| is_media(key) || is_modifier(key))
+}
+
 /// They get the user out of what is in front, whatever that is: its tab or its window closes, a new one or another one
 /// comes, another app does, or the keys go to the address bar. `on_mac`: elsewhere Control does what Cmd does there.
 pub fn gets_out(keys: &[Key], on_mac: bool) -> bool {
@@ -255,6 +260,22 @@ mod tests {
         }
         assert!(ALIASES.iter().all(|(key, _)| KEYS.contains(key)));
         assert!(MODIFIERS.iter().chain(MEDIA).all(|key| KEYS.contains(key)));
+    }
+
+    #[test]
+    fn a_modifier_makes_no_key_for_the_sound_one_for_an_app() {
+        let are_media = |keys| are_media(&combo(keys, false).unwrap());
+        for keys in [
+            "volumeup",
+            "volumeup+volumeup",
+            "shift+option+brightnessdown",
+            "rightcmd+playpause",
+        ] {
+            assert!(are_media(keys), "{keys}");
+        }
+        for keys in ["shift", "cmd+c", "cmd+c+volumeup", "cmd+shift+3"] {
+            assert!(!are_media(keys), "{keys}");
+        }
     }
 
     #[test]

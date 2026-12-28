@@ -7,11 +7,12 @@
 
 use std::sync::LazyLock;
 
-use regex::Regex;
+use regex::{Captures, Regex};
 
 use crate::effect::Effect;
 use crate::spoken::{pattern, plain, whole, word};
 use crate::word_tables as tables;
+use crate::yes_or_no::says_no;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) enum Text {
@@ -185,6 +186,50 @@ fn is_for_somebody_there(line: &str) -> bool {
     let told = told.find(&line[up_to_her.len()..]);
     let who = told.and_then(|told| told.as_str().trim_start().split_once(' '));
     who.is_some_and(|(_, who)| !nobody.is_match(who))
+}
+
+/// A line without what somebody else hears of it: "tell ana that" of "tell ana that i'd rather not". A mark ends that,
+/// and "que mejor mañana" goes on with it behind one. "… no lo mandes" is said to nobody else, mark or not.
+pub(crate) fn without_a_message(line: &str) -> String {
+    static PARTS: LazyLock<Regex> = LazyLock::new(|| pattern(r"[^.,;:!?¡¿()…]+"));
+    static GOES_ON: LazyLock<Regex> = LazyLock::new(|| pattern(&format!(r"^ ?(?:{})\b", tables::SAYING)));
+    static AND: LazyLock<Regex> = LazyLock::new(|| pattern("^ ?(?:(?:y|and|pero|but) )?"));
+    // "Tell Ana I'm late", "tell her not to wait".
+    static TELLS: LazyLock<Regex> = LazyLock::new(|| {
+        let subjects = tables::SUBJECTS;
+        pattern(&format!(
+            r"(?:tell|ask|text|message|remind|write(?: to)?) (?:(?:my|our|the) )?\w+ ((?:{subjects}|not|to)\b)"
+        ))
+    });
+    static ENDS: LazyLock<Regex> = LazyLock::new(|| pattern(&format!(" (?:{})$", tables::ENDS_A_MESSAGE)));
+    let mut is_told = false;
+    let without = PARTS.replace_all(line, |part: &Captures| {
+        let part = &part[0];
+        let is_new = sends(&AND.replace(part, ""));
+        is_told = is_new || is_told && GOES_ON.is_match(part) && !says_no(part);
+        let said = SAYING.find(part).map(|said| said.end());
+        let told = TELLS
+            .captures(part)
+            .and_then(|tells| tells.get(1))
+            .map(|told| told.start());
+        let Some(at) = said.into_iter().chain(told).min().filter(|_| is_told) else {
+            return part.to_owned();
+        };
+        let (order, message) = part.split_at(at);
+        // "Tell Ana to leave it" is all for Ana.
+        let is_a_word_of_it = |at: usize| at == 0 || message[..at].ends_with("to");
+        if let Some(ends) = ENDS.find(message).filter(|ends| !is_a_word_of_it(ends.start())) {
+            return format!("{order},{}", ends.as_str());
+        }
+        let no = [" no ", " don't "].into_iter().flat_map(|no| message.match_indices(no));
+        let mut takes_back = no
+            .map(|(at, _)| (at, &message[at..]))
+            .filter(|(at, no)| *at > 0 && says_no(no));
+        takes_back
+            .next()
+            .map_or_else(|| order.to_owned(), |(_, no)| format!("{order},{no}"))
+    });
+    without.into_owned()
 }
 
 /// "Hola a Ana", and not "hola a todos".

@@ -96,7 +96,7 @@ Capisce 14 lingue. «Apri Note», «scorri giù» e «premi Salva» funzionano s
 
 Questa finestra si apre con **Impostazioni**, nel pannello. Ci trovi quello che puoi dirgli, spesso con un pulsante per provare. Ci sono anche le tue parole, le tue scorciatoie, le novità di ogni versione e tutto quello che hai chiesto, passo per passo.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Il suo pannello: come sta, con i tasti e l’interruttore che gli spengono il microfono, le ultime cose che gli hai chiesto, l’interruttore per lavorare dietro le finestre, i token di oggi, Settings (impostazioni) e Quit (esci)" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/word-dark.webp"><img src="../../assets/readme/it/word-light.webp" alt="Basta una parola." width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Il suo pannello: come sta, con i tasti e l’interruttore che gli spengono il microfono, le ultime cose che gli hai chiesto, i token di oggi, Settings (impostazioni) e Quit (esci)" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/word-dark.webp"><img src="../../assets/readme/it/word-light.webp" alt="Basta una parola." width="410"></picture>
 
 Clicca sulla freccia nella barra dei menu. Vedi le ultime cose che gli hai chiesto, che cosa è andato storto e quanto ha consumato oggi. L’interruttore in alto gli spegne il microfono, e Ctrl premuto due volte fa lo stesso. Quello che sta facendo va avanti.
 

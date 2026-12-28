@@ -4,6 +4,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use dardo_kernel::Frame;
+pub use dardo_lines::LineId;
 use dardo_lines::{Command, Element, Point};
 use futures_util::future::{LocalBoxFuture, ready};
 
@@ -24,14 +25,20 @@ pub struct Report {
     pub held: Vec<String>,
 }
 
-/// Names one line on the wire.
-pub type LineId = u64;
-
 /// A part of the screen, for the clipboard.
 pub struct Copied {
     pub png: Vec<u8>,
     pub width: u32,
     pub height: u32,
+}
+
+/// Whose words would go out.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Unseen {
+    /// The turn has typed them.
+    Typed,
+    /// They stood there before it.
+    Begun,
 }
 
 /// A checked line, ready to run.
@@ -114,6 +121,16 @@ pub trait Hands {
     /// `pays`: money may go out by it now.
     fn may_be_paid_by<'a>(&'a self, _button: &'a Element, _pays: bool) -> LocalBoxFuture<'a, bool> {
         Box::pin(ready(false))
+    }
+
+    /// What this may send, and nobody can tell, in a job where nobody may be there to see it. `on`: what it lands on.
+    /// Without this, nobody minds.
+    fn may_send_unseen<'a>(
+        &'a self,
+        _cmd: &'a Command,
+        _on: Option<&'a Element>,
+    ) -> LocalBoxFuture<'a, Option<Unseen>> {
+        Box::pin(ready(None))
     }
 
     /// Who gets the next message of such a list, when the model has not looked since a line

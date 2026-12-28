@@ -27,6 +27,8 @@ fn number(name: Option<&str>) -> LineId {
 pub struct Reported {
     /// The last report, and when it arrived.
     last: RefCell<Option<(f64, ClientState)>>,
+    /// So many reports said that they typed or clicked just then.
+    acted: Cell<u32>,
     /// When a line last moved keyboard focus, and which one.
     moved: Cell<(f64, LineId)>,
 }
@@ -34,6 +36,9 @@ pub struct Reported {
 impl Reported {
     /// A new report replaces the whole old one: what it leaves out is unknown.
     pub fn update(&self, now: f64, state: ClientState) {
+        if state.acts == Some(true) {
+            self.acted.update(|times| times + 1);
+        }
         self.last.replace(Some((now, state)));
     }
 
@@ -46,9 +51,19 @@ impl Reported {
         self.read(|state| state.frontmost_app.clone())
     }
 
+    /// The app that the keys go to while they have another one in front.
+    pub fn works_in(&self) -> Option<String> {
+        self.read(|state| state.works_in.as_ref().map(|there| there.app.clone()))
+    }
+
     /// They typed or clicked just now, as far as the app says.
     pub fn acts(&self) -> bool {
         self.read(|state| state.acts) == Some(true)
+    }
+
+    /// It is another number once they did so again.
+    pub fn acted(&self) -> u32 {
+        self.acted.get()
     }
 
     /// The keys and buttons that are down, as the app names them.

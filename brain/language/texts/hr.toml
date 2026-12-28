@@ -82,8 +82,6 @@ try_again = "Pokušaj ponovno"
 read = "Pročitaj"
 # en: Say “open Notes”
 say_something = "Recite „open Notes”"
-# en: Work behind my windows
-works_behind = "Rad iza mojih prozora"
 # en: Recording your voice
 records = "Snima vaš glas"
 # en: Settings
@@ -151,8 +149,8 @@ microphone.short = "Uključite Mikrofon za Dardo"
 microphone.full = "Dardo vas ne čuje. U Postavkama sustava > Privatnost i sigurnost > Mikrofon uključite Dardo."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo smije samo u odabrane aplikacije"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "Dardo u sustavu macOS smije koristiti samo aplikacije koje ste odabrali, a ono što tipka može se izgubiti. Pristup cijelom Macu dajte mu u Postavkama sustava > Privatnost i sigurnost > System & App Protection Override. Ili u izborniku uključite „Rad iza mojih prozora” pa će raditi u jednoj od tih aplikacija."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "Dardo u sustavu macOS smije koristiti samo aplikacije koje ste odabrali, a ono što tipka može se izgubiti. Pristup cijelom Macu dajte mu u Postavkama sustava > Privatnost i sigurnost > System & App Protection Override. Ili u postavkama aplikacije Dardo uključite „Rad iza mojih prozora” pa će raditi u jednoj od tih aplikacija."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Dardo se ne bi mogao zaustaviti"
 # en: Your settings file has a mistake
@@ -508,6 +506,8 @@ microphone = "Mikrofon"
 system_default = "Standardno podešenje sustava"
 # en: One that is not connected
 not_connected = "Nije priključen"
+# en: Work behind my windows
+works_behind = "Rad iza mojih prozora"
 # en: Text size of answers
 text_size = "Veličina teksta odgovora"
 # en: Standard
@@ -995,16 +995,6 @@ step = "{at} od {all}"
 # en: Nothing is on your list
 empty = "Na vašem popisu nema ničega"
 
-# en: Show the list
-open = "Prikaži popis"
-# en: Hide it until something changes
-hide = "Sakrij dok se nešto ne promijeni"
-# en: Close the list
-close = "Zatvori popis"
-
-# en: Show my list in the corner
-in_corner = "Prikaži moj popis u kutu"
-
 # en: {count} done
 several.one = "Gotovo: {count}"
 # en: {count} done
@@ -1019,8 +1009,20 @@ waits = "Čeka vaš pristanak"
 asks = "Čeka vaš odgovor"
 # en: Stopped: say “go on”
 stopped = "Zaustavljeno: recite „go on”"
+
+# en: Show the list
+open = "Prikaži popis"
+# en: Hide it until something changes
+hide = "Sakrij dok se nešto ne promijeni"
+# en: Close the list
+close = "Zatvori popis"
+
+# en: Show my list in the corner
+in_corner = "Prikaži moj popis u kutu"
+
 # en: There are no steps to see now
 no_steps = "Trenutačno nema koraka za prikaz"
+
 # en: Write to {who}
 write_to = "Poruka za: {who}"
 # en: go on
@@ -1088,6 +1090,9 @@ they_stop_it = "zaustavljanja"
 at_once = "Sada"
 # en: Stop
 stop = "Zaustavi"
+# en: See it
+see = "Prikaži"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "Zaustavljeno jer svaki put ne uspije: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1102,8 +1107,30 @@ no_yes = "Čekalo je vaš pristanak: {what}"
 used_up = "Čeka: potrošili ste Claude plan"
 # en: Stopped: {what}
 stopped = "Zaustavljeno: {what}"
-# en: See it
-see = "Prikaži"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "Slati {text} ({app}, za: {who}) svakih {time} bez pitanja, dok to ne zaustavite?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "Slati {text} ({app}, za: {who}) svakih {time} bez pitanja, do {end}?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "Slati {text} ({app}, za: {who}) svakih {time} bez pitanja, dok ne vidim {what}?"
+# en: Send {text} to {who} in {app} once without asking?
+send_times.one = "Poslati {text} ({app}, za: {who}) {count} put, svakih {time}, bez pitanja?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.few = "Poslati {text} ({app}, za: {who}) {count} puta, svakih {time}, bez pitanja?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "Poslati {text} ({app}, za: {who}) {count} puta, svakih {time}, bez pitanja?"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "Poslati {text} ({app}, za: {who}) bez pitanja, čim vidim {what}?"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "Slati {text} ({app}, za: {who}) bez pitanja svaki put kad vidim {what}?"
+# en: I have sent {text} to {who} in {app}. Go on without asking?
+go_on.one = "Već sam {count} put poslao {text} ({app}, za: {who}). Slati dalje bez pitanja?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.few = "Već sam {count} puta poslao {text} ({app}, za: {who}). Slati dalje bez pitanja?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "Već sam {count} puta poslao {text} ({app}, za: {who}). Slati dalje bez pitanja?"
+# en: a text about {what}
+new_words = "poruku na temu {what}"
 
 [asks]
 # en: Close this tab
@@ -1451,6 +1478,18 @@ held = "Ništa nije napravljeno: aplikacija je prestala slati zaslon."
 # en: You went on elsewhere, so I did not type this.
 went_on = "Otišli ste drugamo, pa to nisam upisao."
 
+[undone]
+# en: As it was.
+as_it_was = "Sve je kao prije."
+# en: I left what you changed.
+yours_stays = "Vaše promjene ostaju."
+# en: That has gone out already.
+went_out = "To se više ne može poništiti."
+# en: Its app asks something first, so I left it.
+app_asks_first = "Aplikacija najprije nešto pita, pa sam to ostavio."
+# en: I couldn't put all of it back.
+not_all_of_it = "Nije bilo moguće vratiti sve."
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "Razumijem. **{says}** možete reći bilo kad."
@@ -1460,6 +1499,16 @@ change_it = "{says} znači {means}. Da to promijenim?"
 already_means = "{says} već znači {means}."
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says} već radi nešto drugo, zato odaberite drugu riječ."
+
+[knows]
+# en: What Dardo knows of you
+title = "Što Dardo zna o vama"
+# en: also
+also = "također"
+# en: opens
+opens = "otvara"
+# en: until
+until = "do"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1541,8 +1590,8 @@ gone = "Claude Code sada ima vašu poruku."
 
 # en: It is open.
 is_open = "Otvoreno je."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "Otvoreno je, ali iza vaših prozora. Da biste to vidjeli, u izborniku aplikacije Dardo isključite „{switch}”."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "Otvoreno je, ali iza vaših prozora. Da biste to vidjeli, u postavkama aplikacije Dardo isključite „{switch}”."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Kopirao sam sliku u vaš memorijski pretinac. Zamijenila je ono što je prije bilo u njemu."
@@ -1681,6 +1730,12 @@ note = "Bilješka aplikacije Dardo: {says}"
 to_do = "Preostaje: {what}"
 # en: Done: {what}
 done = "Gotovo: {what}"
+# en: {count} step
+steps.one = "{count} korak"
+# en: {count} steps
+steps.few = "{count} koraka"
+# en: {count} steps
+steps.other = "{count} koraka"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1689,6 +1744,8 @@ is_done = "gotovo"
 goes_on = "u tijeku"
 # en: waiting
 waits = "čeka"
+# en: waits for you
+waits_for_you = "čeka vas"
 # en: skipped
 is_skipped = "preskočeno"
 # en: did not work
@@ -1701,15 +1758,6 @@ marked_done = "Gotovo"
 marked_goes_on = "U tijeku"
 # en: Not done
 marked_not_done = "Nije gotovo"
-
-# en: {count} step
-steps.one = "{count} korak"
-# en: {count} steps
-steps.few = "{count} koraka"
-# en: {count} steps
-steps.other = "{count} koraka"
-# en: waits for you
-waits_for_you = "čeka vas"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1755,6 +1803,26 @@ today = "{number}, danas"
 yesterday = "{number}, jučer"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "Ispod ikone vidite koji Claude račun Dardo koristi"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "Dardo vas više ne odjavljuje iz aplikacije Claude Code"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "Buka se više ne računa kao vaš „yes”"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "Ako ne čuje vaš odgovor, to piše uz pitanje"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "Za poruku koja se ponavlja dovoljan je jedan „yes”"
+# en: “Remember that…” is kept in your own words
+better.remembers = "Nakon „Remember that…” zapisuje točno vaše riječi"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "„Rad iza mojih prozora” je u Postavkama, u „Općenito”"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "Kad to uključite, Claude vidi i aplikaciju iza vaših prozora"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "U prijavi problema nema onoga što Dardo pamti o vama"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

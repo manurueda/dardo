@@ -81,8 +81,6 @@ try_again = "Újrapróbálkozás"
 read = "Elolvasás"
 # en: Say “open Notes”
 say_something = "Mondja: „open Notes” (megnyitja a Jegyzeteket)"
-# en: Work behind my windows
-works_behind = "Munka az ablakaim mögött"
 # en: Recording your voice
 records = "Rögzíti a hangját"
 # en: Settings
@@ -148,8 +146,8 @@ microphone.short = "Engedély kell: Mikrofon"
 microphone.full = "A Dardo nem hallja Önt. Kapcsolja be a Dardót itt: Rendszerbeállítások > Adatvédelem és biztonság > Mikrofon."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "A Dardo csak a választott appokat éri el"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "A macOS csak azokat az appokat engedi használni a Dardónak, amelyeket Ön kiválasztott, és amit a Dardo gépel, elveszhet. Engedélyezze neki az egész Macet itt: Rendszerbeállítások > Adatvédelem és biztonság > System & App Protection Override. Vagy kapcsolja be a menüben ezt: „Munka az ablakaim mögött”, hogy ezek egyikében dolgozzon."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "A macOS csak azokat az appokat engedi használni a Dardónak, amelyeket Ön kiválasztott, és amit a Dardo gépel, elveszhet. Engedélyezze neki az egész Macet itt: Rendszerbeállítások > Adatvédelem és biztonság > System & App Protection Override. Vagy kapcsolja be a Dardo beállításaiban ezt: „Munka az ablakaim mögött”, hogy ezek egyikében dolgozzon."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Ön nem tudná leállítani a Dardót"
 # en: Your settings file has a mistake
@@ -503,6 +501,8 @@ microphone = "Mikrofon"
 system_default = "A rendszer szerinti"
 # en: One that is not connected
 not_connected = "Most nincs csatlakoztatva"
+# en: Work behind my windows
+works_behind = "Munka az ablakaim mögött"
 # en: Text size of answers
 text_size = "A válaszok szövegmérete"
 # en: Standard
@@ -982,16 +982,6 @@ step = "{at}/{all}"
 # en: Nothing is on your list
 empty = "Az Ön listája üres"
 
-# en: Show the list
-open = "A lista megjelenítése"
-# en: Hide it until something changes
-hide = "Elrejtés, amíg nem változik valami"
-# en: Close the list
-close = "A lista bezárása"
-
-# en: Show my list in the corner
-in_corner = "A saját listám megjelenítése a sarokban"
-
 # en: {count} done
 several.one = "{count} kész"
 # en: {count} done
@@ -1004,8 +994,20 @@ waits = "Az igenjére vár"
 asks = "A válaszára vár"
 # en: Stopped: say “go on”
 stopped = "Leállt: mondja: „go on”"
+
+# en: Show the list
+open = "A lista megjelenítése"
+# en: Hide it until something changes
+hide = "Elrejtés, amíg nem változik valami"
+# en: Close the list
+close = "A lista bezárása"
+
+# en: Show my list in the corner
+in_corner = "A saját listám megjelenítése a sarokban"
+
 # en: There are no steps to see now
 no_steps = "Most nincsenek megjeleníthető lépések"
+
 # en: Write to {who}
 write_to = "Üzenet ide: {who}"
 # en: go on
@@ -1073,6 +1075,9 @@ they_stop_it = "ha leállítom"
 at_once = "Most"
 # en: Stop
 stop = "Leállítás"
+# en: See it
+see = "Megnézem"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "Leállítva, mert minden alkalommal sikertelen: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1087,8 +1092,26 @@ no_yes = "Az Ön igenjére várt: {what}"
 used_up = "Várakozik: elfogyott a Claude-kerete"
 # en: Stopped: {what}
 stopped = "Leállítva: {what}"
-# en: See it
-see = "Megnézem"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "{text} ide: {who} ({app}). Küldjem {time} időközzel, rákérdezés nélkül, amíg Ön le nem állítja?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "{text} ide: {who} ({app}). Küldjem {time} időközzel, rákérdezés nélkül, {end}-ig?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "{text} ide: {who} ({app}). Küldjem {time} időközzel, rákérdezés nélkül, amíg nem látom: {what}?"
+# en: Send {text} to {who} in {app} once without asking?
+send_times.one = "{text} ide: {who} ({app}). Elküldjem egyszer, rákérdezés nélkül?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "{text} ide: {who} ({app}). Küldjem {time} időközzel {count} alkalommal, rákérdezés nélkül?"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "{text} ide: {who} ({app}). Elküldjem rákérdezés nélkül, amint ezt látom: {what}?"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "{text} ide: {who} ({app}). Küldjem rákérdezés nélkül mindig, ha ezt látom: {what}?"
+# en: I have sent {text} to {who} in {app}. Go on without asking?
+go_on.one = "{text} ide: {who} ({app}). Elküldtem. Folytassam rákérdezés nélkül?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "{text} ide: {who} ({app}). Elküldtem {count} alkalommal. Folytassam rákérdezés nélkül?"
+# en: a text about {what}
+new_words = "Üzenet erről: {what}"
 
 [asks]
 # en: Close this tab
@@ -1416,6 +1439,18 @@ held = "Nem történt semmi: az app már nem küldi a képernyőt."
 # en: You went on elsewhere, so I did not type this.
 went_on = "Ön máshol folytatta, ezért ezt nem írtam be."
 
+[undone]
+# en: As it was.
+as_it_was = "Visszaállítottam."
+# en: I left what you changed.
+yours_stays = "Meghagytam az Ön módosításait."
+# en: That has gone out already.
+went_out = "Ez már megtörtént."
+# en: Its app asks something first, so I left it.
+app_asks_first = "Az app előbb kérdez valamit, ezért így hagytam."
+# en: I couldn't put all of it back.
+not_all_of_it = "Nem tudtam mindent visszaállítani."
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "Rendben. Bármikor mondhatja: **{says}**."
@@ -1425,6 +1460,16 @@ change_it = "{says} jelentése: {means}. Módosítsam?"
 already_means = "{says} már ezt jelenti: {means}."
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says} már mást csinál, ezért válasszon másik szót."
+
+[knows]
+# en: What Dardo knows of you
+title = "Amit a Dardo Önről tud"
+# en: also
+also = "más néven"
+# en: opens
+opens = "megnyitja"
+# en: until
+until = "eddig"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1504,8 +1549,8 @@ gone = "A Claude Code megkapta az üzenetét."
 
 # en: It is open.
 is_open = "Megnyitva."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "Megnyitva, de az ablakai mögött. Ha látni szeretné, kapcsolja ki a Dardo menüjében: „{switch}”."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "Megnyitva, de az ablakai mögött. Ha látni szeretné, kapcsolja ki a Dardo beállításaiban: „{switch}”."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Egy képet másoltam a vágólapjára. Ez került annak a helyére, amit korábban másolt."
@@ -1644,6 +1689,10 @@ note = "A Dardo felirata: {says}"
 to_do = "Teendő: {what}"
 # en: Done: {what}
 done = "Kész: {what}"
+# en: {count} step
+steps.one = "{count} lépés"
+# en: {count} steps
+steps.other = "{count} lépés"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1652,6 +1701,8 @@ is_done = "kész"
 goes_on = "folyamatban"
 # en: waiting
 waits = "várakozik"
+# en: waits for you
+waits_for_you = "Önre vár"
 # en: skipped
 is_skipped = "kihagyva"
 # en: did not work
@@ -1664,13 +1715,6 @@ marked_done = "Kész"
 marked_goes_on = "Folyamatban"
 # en: Not done
 marked_not_done = "Nincs kész"
-
-# en: {count} step
-steps.one = "{count} lépés"
-# en: {count} steps
-steps.other = "{count} lépés"
-# en: waits for you
-waits_for_you = "Önre vár"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1716,6 +1760,26 @@ today = "{number}, ma"
 yesterday = "{number}, tegnap"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "A menü mutatja, melyik Claude-fiókot használja a Dardo"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "A Dardo már nem jelentkezteti ki Önt a Claude Code-ból"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "Egy zaj már nem számít „yes” válasznak"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "Ha a Dardo nem hallotta a válaszát, azt a kérdésnél jelzi"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "Ismétlődő üzenethez elég egyetlen „yes”"
+# en: “Remember that…” is kept in your own words
+better.remembers = "A „Remember that…” után az Ön saját szavait jegyzi meg"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "„Munka az ablakaim mögött”: a Beállítások Általános oldalán"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "Bekapcsolva a Claude látja az Ön ablakai mögötti appot"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "A hibajelentésből kimarad, amit a Dardo Önről megjegyzett"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

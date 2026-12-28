@@ -37,7 +37,10 @@ When it asks something (`confirm.request`), show its `summary` as it is: it says
 what will happen, or is a whole question, in the language the user talks in. It
 begins with the name of the program that wants it, when that is not the user.
 `language` says which one it is written in, such as `es` or `pt-BR`: all that you show
-beside it, above all the words on your buttons, is in the same one. With `theirs` a model
+beside it, above all the words on your buttons, is in the same one. A question whose yes
+goes on by itself, as to a message every ten minutes, has to be read whole: before it the
+brain asks with `ax.query` whether all of it `fits` on your card. Say so only when none of
+it is cut off. Without that yes of yours it asks before each message instead. With `theirs` a model
 wrote the `summary`, and the brain does not know for sure which one it took. Then
 answer `confirm.reply`: a no when they said nothing for `countdown_s` seconds,
 which stand still while they talk.
@@ -46,8 +49,9 @@ What the line does that cannot be taken back is in `does`, when anybody knows it
 Dardo `itself`. An app that reads their answer in words goes by that: one that asks for
 something else ("delete them", to messages that are to be sent) is no yes.
 The user can also answer out loud: then the label is no longer `Waiting for
-you`, and the question is over. When the user takes over, send
-`computer.input.nack`: the task stops.
+you`, and the question is over. When nobody heard what they said, an `error` with the
+code `audio` says so, and the question still waits: show both. When the user takes over,
+send `computer.input.nack`: the task stops.
 
 With `theirs` it asks nothing: the `summary` says what only the user can do, such as to
 tick the box that asks whether they are a person. Show it as it is, with a way to say that it
@@ -120,8 +124,13 @@ after `paid` that something was paid. That a line went well is no reason to say 
 
 An app that can tell what is under a point or what has the keyboard says so in
 `capabilities` (`ax.at`, `ax.focus`). The brain asks it with `ax.query` before a
-click, a Return or a text, and judges the line by what it hears. It types
-nothing where the app says that no text would take it (`takes_text`).
+click, a Return or a text, and judges the line by what it hears. It waits up to 1.5 s
+for what is under a point: a click on what has no name may go out without a question.
+It types nothing where the app says that no text would take it (`takes_text`).
+With `leads` it asks also where a link at that point leads (`link`) and which page
+that is on (`page`), to find out whether a press on it only shows a page. Only a
+rule in its code reads these two, and no model and no log ever gets them, since an
+address can hold a key.
 
 One that can keep hold of an element says `ax.kept`. While a payment waits, the brain
 asks once what is there with `keeps`, and then now and then with `kept` whether that
@@ -219,7 +228,12 @@ it for what it shows next.
 
 In `background` nothing comes to the front, also what `open` and `tab` are about.
 The app says `stayed_behind` in `observed` then, so that the brain does not open it
-again and the user hears why they do not see it.
+again and the user hears why they do not see it. While the windows of the user cover
+the app that the lines go to, the frames show that one alone, and say its name.
+`works_in` of `client.state` says it, too, for a question about keys. When no window
+of it is on this desktop, or its first frame has not come yet, `unseen` says so
+before the line has its result. Until then the newest frame shows what is the
+user's, and the app presses nothing at a place in it.
 
 In `drive`, `open` goes to the tab or the window that has the page of a link open,
 or a name that no app has. Then the app says `was_open` in `observed`, so that no
@@ -238,6 +252,16 @@ of them into that one, one after another, and closes it on `order.ended`. It lea
 it open when the user has done something in it, when it is the last tab of its
 window, and when it is not certain that it is that very tab. To any other app it is
 an `open` like all others.
+
+An app that can put back what a line has changed says `undo` in its `capabilities`.
+Before it does a line with `keeps`, it keeps how things are: in memory only, for ten
+minutes at most, and never what a field for a password, a card or a code holds. With
+`what_it_can` the line runs in any case, with `everything` only when all of it can go
+back. A command with `undoes` has no line: it names earlier ones, and the app puts back
+what they changed, from the last change to the first, and looks whether it is as it was.
+What the user has changed since then stays. `taken` in `observed` says what became of
+each thing. With `untouched` the app does nothing once the user has pressed a key or a
+button since, and says `touched`.
 
 "Do you want to save the changes?" comes up some 100 to 500 ms after the line that
 brought it, when its result is long sent and nobody waits for anything any more. An

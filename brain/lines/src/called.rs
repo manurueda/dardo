@@ -32,6 +32,27 @@ impl Fit {
     };
 }
 
+/// These are for a model that has to say it more clearly.
+pub const SEVERAL: &str = "more than one has these words";
+pub const NONE: &str = "none has these words";
+
+/// Which of all these they mean, by some of the words of what it is called. One thing can have several names.
+pub fn the_one<'a, Names: IntoIterator<Item = &'a str>>(
+    words: &str,
+    all: impl IntoIterator<Item = Names>,
+) -> Result<usize, &'static str> {
+    let fits = all
+        .into_iter()
+        .map(|names| names.into_iter().filter_map(|name| fit(words, name)).min());
+    let fits: Vec<Option<Fit>> = fits.collect();
+    let best = fits.iter().flatten().min().ok_or(NONE)?;
+    let mut meant = (0..fits.len()).filter(|at| fits[*at] == Some(*best));
+    match (meant.next(), meant.next()) {
+        (Some(at), None) => Ok(at),
+        _ => Err(SEVERAL),
+    }
+}
+
 /// Only whole words count: Ana is not in "Analytics", nor in "semana".
 pub fn fit(wanted: &str, name: &str) -> Option<Fit> {
     let (wanted, words) = (plain(wanted), words(name));
@@ -77,7 +98,7 @@ pub fn plain(name: &str) -> String {
 
 /// Without case, accents and signs. A number is a word of its own, so that
 /// "goal 216" is "goal216".
-fn words(name: &str) -> Vec<String> {
+pub fn words(name: &str) -> Vec<String> {
     let letters: Vec<char> = lower_without_marks(name).chars().collect();
     let kind = |c: &char| (c.is_alphabetic(), c.is_numeric());
     let words = letters.chunk_by(|a, b| kind(a) == kind(b));
@@ -158,6 +179,28 @@ mod tests {
             ("✳", "✳", "no"),
         ] {
             assert_eq!(told(wanted, name), fits, "{wanted}: {name}");
+        }
+    }
+
+    #[test]
+    fn it_is_the_one_of_several_that_fits_best() {
+        let all = [
+            &["Marta", "Marta from the studio"][..],
+            &["The studio"],
+            &["Nora"],
+            &["Nora B."],
+        ];
+        let the_one = |words: &str| the_one(words, all.iter().map(|names| names.iter().copied()));
+        for (words, which) in [
+            ("marta", Ok(0)),
+            ("from the studio", Ok(0)),
+            ("the studio", Ok(1)),
+            ("nora", Ok(2)),
+            ("studio", Err(SEVERAL)),
+            ("Theo", Err(NONE)),
+            ("", Err(NONE)),
+        ] {
+            assert_eq!(the_one(words), which, "{words}");
         }
     }
 

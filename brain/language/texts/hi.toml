@@ -81,8 +81,6 @@ try_again = "फिर कोशिश करें"
 read = "पढ़ें"
 # en: Say “open Notes”
 say_something = "“open Notes” बोलें"
-# en: Work behind my windows
-works_behind = "मेरी विंडो के पीछे काम करें"
 # en: Recording your voice
 records = "आपकी आवाज़ रिकॉर्ड हो रही है"
 # en: Settings
@@ -148,8 +146,8 @@ microphone.short = "माइक्रोफ़ोन में Dardo चाल�
 microphone.full = "Dardo आपको नहीं सुन पा रहा है। सिस्टम सेटिंग > गोपनीयता और सुरक्षा > माइक्रोफ़ोन में Dardo को चालू करें।"
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo सिर्फ़ आपके चुने ऐप्स चला सकता है"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "macOS, Dardo को सिर्फ़ आपके चुने हुए ऐप्स इस्तेमाल करने देता है, और यह जो टाइप करता है, वह खो सकता है। सिस्टम सेटिंग > गोपनीयता और सुरक्षा > System & App Protection Override में इसे पूरे Mac की अनुमति दें, या उन ऐप्स में से किसी एक में काम करने के लिए मेन्यू में “मेरी विंडो के पीछे काम करें” चालू करें।"
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS, Dardo को सिर्फ़ आपके चुने हुए ऐप्स इस्तेमाल करने देता है, और यह जो टाइप करता है, वह खो सकता है। सिस्टम सेटिंग > गोपनीयता और सुरक्षा > System & App Protection Override में इसे पूरे Mac की अनुमति दें, या उन ऐप्स में से किसी एक में काम करने के लिए Dardo की सेटिंग में “मेरी विंडो के पीछे काम करें” चालू करें।"
 # en: Dardo could not stop for you
 cannot_be_stopped = "Dardo आपके कहने पर रुक नहीं पाएगा"
 # en: Your settings file has a mistake
@@ -503,6 +501,8 @@ microphone = "माइक्रोफ़ोन"
 system_default = "सिस्टम डिफ़ॉल्ट"
 # en: One that is not connected
 not_connected = "जो अभी कनेक्ट नहीं है"
+# en: Work behind my windows
+works_behind = "मेरी विंडो के पीछे काम करें"
 # en: Text size of answers
 text_size = "जवाबों के टेक्स्ट का आकार"
 # en: Standard
@@ -982,16 +982,6 @@ step = "{all} में से {at}"
 # en: Nothing is on your list
 empty = "आपकी लिस्ट में कुछ नहीं है"
 
-# en: Show the list
-open = "लिस्ट दिखाएँ"
-# en: Hide it until something changes
-hide = "कुछ बदलने तक लिस्ट छिपाएँ"
-# en: Close the list
-close = "लिस्ट बंद करें"
-
-# en: Show my list in the corner
-in_corner = "मेरी लिस्ट कोने में दिखाएँ"
-
 # en: {count} done
 several.one = "{count} हो गए"
 # en: {count} done
@@ -1004,8 +994,20 @@ waits = "आपकी हाँ का इंतज़ार है"
 asks = "आपके जवाब का इंतज़ार है"
 # en: Stopped: say “go on”
 stopped = "रुका है: “go on” कहें"
+
+# en: Show the list
+open = "लिस्ट दिखाएँ"
+# en: Hide it until something changes
+hide = "कुछ बदलने तक लिस्ट छिपाएँ"
+# en: Close the list
+close = "लिस्ट बंद करें"
+
+# en: Show my list in the corner
+in_corner = "मेरी लिस्ट कोने में दिखाएँ"
+
 # en: There are no steps to see now
 no_steps = "अभी देखने के लिए कोई चरण नहीं है"
+
 # en: Write to {who}
 write_to = "{who} को मैसेज"
 # en: go on
@@ -1073,6 +1075,9 @@ they_stop_it = "मेरे रोकने पर"
 at_once = "अभी"
 # en: Stop
 stop = "रोकें"
+# en: See it
+see = "देखें"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "रोक दिया, क्योंकि यह हर बार नाकाम हो रहा है: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1087,8 +1092,26 @@ no_yes = "यह आपकी हाँ का इंतज़ार कर र�
 used_up = "इंतज़ार में: आपका Claude प्लान खत्म हो गया"
 # en: Stopped: {what}
 stopped = "रोक दिया: {what}"
-# en: See it
-see = "देखें"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "{who} को {app} पर {text} बिना पूछे हर {time} पर भेजता रहूँ, जब तक आप न रोकें?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "{who} को {app} पर {text} बिना पूछे {end} बजे तक हर {time} पर भेजता रहूँ?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "{who} को {app} पर {text} बिना पूछे हर {time} पर भेजता रहूँ, जब तक {what} न दिखे?"
+# en: Send {text} to {who} in {app} once without asking?
+send_times.one = "{who} को {app} पर {text} बिना पूछे एक बार भेज दूँ?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "{who} को {app} पर {text} बिना पूछे कुल {count} बार भेजूँ, हर {time} में एक बार?"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "{who} को {app} पर {text} बिना पूछे भेज दूँ, जैसे ही {what} दिखे?"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "{who} को {app} पर {text} बिना पूछे भेजूँ, हर बार जब {what} दिखे?"
+# en: I have sent {text} to {who} in {app}. Go on without asking?
+go_on.one = "{who} को {app} पर {text} भेज दिया है। बिना पूछे भेजता रहूँ?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "{who} को {app} पर {text} {count} बार भेज चुका हूँ। बिना पूछे भेजता रहूँ?"
+# en: a text about {what}
+new_words = "{what} के बारे में मैसेज"
 
 [asks]
 # en: Close this tab
@@ -1416,6 +1439,18 @@ held = "कुछ नहीं किया गया: ऐप ने स्क�
 # en: You went on elsewhere, so I did not type this.
 went_on = "आप कहीं और चले गए, इसलिए मैंने यह टाइप नहीं किया।"
 
+[undone]
+# en: As it was.
+as_it_was = "पहले जैसा कर दिया।"
+# en: I left what you changed.
+yours_stays = "आपने जो बदला, उसे रहने दिया।"
+# en: That has gone out already.
+went_out = "इसे अब वापस नहीं लिया जा सकता।"
+# en: Its app asks something first, so I left it.
+app_asks_first = "ऐप पहले कुछ पूछ रहा है, इसलिए रहने दिया।"
+# en: I couldn't put all of it back.
+not_all_of_it = "सब कुछ पहले जैसा नहीं कर पाया।"
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "समझ गया। जब चाहें, **{says}** बोलें।"
@@ -1425,6 +1460,16 @@ change_it = "{says} का मतलब {means} है। इसे बदल �
 already_means = "{says} का मतलब पहले से ही {means} है।"
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says} से पहले ही कुछ और होता है, इसलिए कोई दूसरा शब्द चुनें।"
+
+[knows]
+# en: What Dardo knows of you
+title = "Dardo आपके बारे में क्या जानता है"
+# en: also
+also = "अन्य नाम"
+# en: opens
+opens = "खोलें"
+# en: until
+until = "कब तक"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1504,8 +1549,8 @@ gone = "Claude Code को आपका मैसेज मिल गया ह�
 
 # en: It is open.
 is_open = "यह खुल गया है।"
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "यह खुल गया है, पर आपकी विंडो के पीछे है। इसे देखने के लिए Dardo के मेन्यू में “{switch}” को बंद करें।"
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "यह खुल गया है, पर आपकी विंडो के पीछे है। इसे देखने के लिए Dardo की सेटिंग में “{switch}” को बंद करें।"
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "मैंने आपके क्लिपबोर्ड में एक तस्वीर कॉपी की है। आपने पहले जो कॉपी किया था, उसकी जगह अब यह तस्वीर है।"
@@ -1644,6 +1689,10 @@ note = "Dardo का नोट: {says}"
 to_do = "करना है: {what}"
 # en: Done: {what}
 done = "हो गया: {what}"
+# en: {count} step
+steps.one = "{count} चरण"
+# en: {count} steps
+steps.other = "{count} चरण"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1652,6 +1701,8 @@ is_done = "हो गया"
 goes_on = "चल रहा है"
 # en: waiting
 waits = "इंतज़ार में"
+# en: waits for you
+waits_for_you = "आपका इंतज़ार है"
 # en: skipped
 is_skipped = "छोड़ा गया"
 # en: did not work
@@ -1664,13 +1715,6 @@ marked_done = "हो गया"
 marked_goes_on = "चल रहा है"
 # en: Not done
 marked_not_done = "नहीं हुआ"
-
-# en: {count} step
-steps.one = "{count} चरण"
-# en: {count} steps
-steps.other = "{count} चरण"
-# en: waits for you
-waits_for_you = "आपका इंतज़ार है"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1716,6 +1760,26 @@ today = "{number}, आज"
 yesterday = "{number}, कल"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "मेन्यू दिखाता है कि Dardo कौन-सा Claude अकाउंट इस्तेमाल करता है"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "Dardo अब आपको Claude Code से साइन आउट नहीं करता"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "शोर को अब आपका “yes” नहीं माना जाता"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "आपका जवाब सुनाई न दे, तो सवाल में यह लिखा आता है"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "बार-बार जाने वाले मैसेज के लिए एक ही “yes” चाहिए, हर बार नहीं"
+# en: “Remember that…” is kept in your own words
+better.remembers = "“Remember that…” के बाद कही बात आपके ही शब्दों में याद रहती है"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "“मेरी विंडो के पीछे काम करें” अब सेटिंग के “सामान्य” पेज पर है"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "यह चालू हो, तो Claude को आपकी विंडो के पीछे वाला ऐप दिखता है"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "Dardo आपके बारे में जो याद रखता है, वह रिपोर्ट में नहीं जाता"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

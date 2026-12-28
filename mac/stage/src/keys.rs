@@ -4,15 +4,17 @@
 use std::slice;
 
 use dardo_language::{Texts, Written};
-use objc2::rc::Retained;
-use objc2_app_kit::NSBezierPath;
-use objc2_foundation::{NSPoint, NSRect};
-
-use crate::brand::{KEY, KEY_EDGE, KEY_SHADE};
-use crate::lettering::{Letters, Weight, font};
-use crate::paint::{Setting, Text};
-use crate::shapes::{Ink, area, blend, cast, plate, rim};
-use crate::theme::Look;
+#[cfg(target_os = "macos")]
+use {
+    crate::brand::{KEY, KEY_EDGE, KEY_SHADE},
+    crate::lettering::{Letters, Weight, font},
+    crate::paint::{Setting, Text},
+    crate::shapes::{Ink, area, blend, cast, plate, rim},
+    crate::theme::Look,
+    objc2::rc::Retained,
+    objc2_app_kit::NSBezierPath,
+    objc2_foundation::{NSPoint, NSRect},
+};
 
 /// The letter that keys are in a printed text: what Unicode has for things
 /// that are none.
@@ -111,6 +113,7 @@ impl Keys {
     }
 }
 
+#[cfg(target_os = "macos")]
 impl Measures {
     /// Of all of them, side by side.
     pub fn width(&self, keys: &Keys) -> f64 {
@@ -232,6 +235,7 @@ fn is_alone(name: &str) -> bool {
     name.chars().count() == 1
 }
 
+#[cfg(target_os = "macos")]
 fn letters(points: f64) -> Letters {
     Letters {
         points,
@@ -240,6 +244,7 @@ fn letters(points: f64) -> Letters {
     }
 }
 
+#[cfg(target_os = "macos")]
 fn printed(words: &str, points: f64, look: Look) -> Text {
     let letters = letters(points);
     let how = Setting {
@@ -253,7 +258,7 @@ fn printed(words: &str, points: f64, look: Look) -> Text {
     Text::new(words, &how, f64::from(u16::MAX))
 }
 
-#[cfg(test)]
+#[cfg(all(test, target_os = "macos"))]
 mod tests {
     use dardo_language::ENGLISH;
 

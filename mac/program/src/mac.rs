@@ -12,11 +12,12 @@ use dardo_eyes::{Eyes, Options, Seen, Sight};
 use dardo_hands::{
     Hands, Itself, Layout, MacWorkspace, Quartz, Runner, Stops, Stroke, Takeover, Tap, Tell, Tolerance, names_open_now,
 };
-use dardo_kernel::config::Words;
+use dardo_kernel::job::off_thread;
 use dardo_lines::itself::Part;
 use dardo_system::{Desk, Internet, OwnWindows, Window};
 use dardo_ui::Asked;
 use dardo_voice::{Access, Permission};
+use futures_util::future::{FutureExt, LocalBoxFuture};
 use objc2_app_kit::{NSPasteboard, NSPasteboardTypeString};
 use objc2_foundation::{NSLocale, NSString};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
@@ -96,7 +97,7 @@ impl dardo_app::Mac for Mac {
     }
 
     fn guard(&self) -> Result<(Rc<dyn Guard>, UnboundedReceiver<Takeover>), String> {
-        let (tap, takeovers) = Tap::start(self.hands.brake())?;
+        let (tap, takeovers) = Tap::start(self.hands.brake(), self.hands.touched())?;
         Ok((Rc::new(Listening(tap)), takeovers))
     }
 
@@ -116,9 +117,9 @@ impl dardo_app::Mac for Mac {
         dardo_hands::installed_apps()
     }
 
-    fn read_open(&self, into: &Words) {
-        let (desk, into) = (self.desk.clone(), into.clone());
-        thread::spawn(move || into.set(names_open_now(&*desk, None)));
+    fn open_now(&self) -> LocalBoxFuture<'static, Vec<String>> {
+        let desk = self.desk.clone();
+        off_thread(move || names_open_now(&*desk, None)).boxed_local()
     }
 
     fn clicks(&self) -> u32 {

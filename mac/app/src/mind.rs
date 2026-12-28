@@ -1,11 +1,12 @@
 //! The brain for what the user chose. When they choose something else, it is
 //! another one.
 
+use std::collections::BTreeSet;
 use std::future::pending;
 use std::rc::Rc;
 
 use dardo_kernel::Config;
-use dardo_kernel::config::{Env, Remembered, SpokenShortcut, SpokenShortcuts, ToDo, Words};
+use dardo_kernel::config::{Book, Env, Remembered, SpokenShortcut, SpokenShortcuts, ToDo, Words};
 use dardo_kernel::online::Online;
 use dardo_kernel::phrases::Phrases;
 use dardo_kernel::shared::Shared;
@@ -50,7 +51,7 @@ pub struct Learned {
     pub shortcuts: Vec<SpokenShortcut>,
     pub to_do: Vec<String>,
     /// `None`: they want no memory.
-    pub remembered: Option<Vec<String>>,
+    pub remembered: Option<Book>,
 }
 
 /// What thinks now.
@@ -87,7 +88,7 @@ impl Mind {
             words: self.words.list(),
             shortcuts: self.shortcuts.list(),
             to_do: self.to_do.list(),
-            remembered: self.remembered.list(),
+            remembered: self.remembered.book(),
         };
         (now != self.chosen).then_some(now)
     }
@@ -95,22 +96,48 @@ impl Mind {
     /// They had all deleted that it knows of them: also what the brain was told to
     /// remember since the last choice.
     pub fn forget(&mut self) {
-        self.remembered.change(Vec::clear);
-        self.chosen.remembered = self.remembered.list();
+        self.remembered.change_book(|book| *book = Book::default());
+        self.chosen.remembered = self.remembered.book();
+    }
+
+    /// What of that the brain was given at the last choice.
+    pub fn given(&self) -> Book {
+        self.chosen.remembered.clone().unwrap_or_default()
     }
 
     /// `remembered`: all of it. `None`: they want no memory.
     pub fn choose(&mut self, settings: &Settings, remembered: Option<Vec<String>>) {
+        self.remembered.set(remembered);
+        self.choose_the_rest(settings);
+    }
+
+    /// `known`: all that stands in their file, the cards too. `asleep`: those of them that nobody needed for long.
+    pub fn choose_with_cards(&mut self, settings: &Settings, known: Book, asleep: BTreeSet<String>) {
+        self.remembered.set_book(Some(known));
+        self.remembered.sleep(asleep);
+        self.choose_the_rest(settings);
+    }
+
+    /// They told it to forget all of it, since this was asked last.
+    pub fn was_cleared(&self) -> bool {
+        self.remembered.was_cleared()
+    }
+
+    /// The cards that they needed since this was asked last, by their names.
+    pub fn needed(&self) -> BTreeSet<String> {
+        self.remembered.needed()
+    }
+
+    fn choose_the_rest(&mut self, settings: &Settings) {
         self.chosen = Learned {
             words: settings.words.clone(),
             shortcuts: settings.shortcuts.clone(),
             to_do: settings.to_do.clone(),
-            remembered: remembered.clone(),
+            remembered: self.remembered.book(),
         };
         self.words.set(settings.words.clone());
         self.shortcuts.set(settings.shortcuts.clone(), settings.numbers);
         self.to_do.set(settings.to_do.clone());
-        self.remembered.set(remembered);
         let choice = Choice {
             model: settings.model.clone(),
             speech: settings.speech.clone(),
@@ -303,7 +330,7 @@ mod tests {
         );
         config.remembered.change(|all| all.push("I walk".into()));
         let learned = world.mind.learned().unwrap().remembered.unwrap();
-        assert_eq!(learned, ["I take the train", "I walk"]);
+        assert_eq!(learned.sentences, ["I take the train", "I walk"]);
         // Nobody had picked that up yet.
         world.mind.forget();
         assert_eq!((config.remembered.list(), world.mind.learned()), (Some(vec![]), None));

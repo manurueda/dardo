@@ -85,7 +85,7 @@ pub(crate) fn as_read(name: &str) -> String {
 }
 
 /// One of the words is there, with its accents or without them.
-fn has(words: &Regex, text: &str) -> bool {
+pub(crate) fn has(words: &Regex, text: &str) -> bool {
     in_any_reading(text, &without_marks(text), |t| words.is_match(t))
 }
 

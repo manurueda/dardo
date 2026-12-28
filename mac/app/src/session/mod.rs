@@ -24,7 +24,7 @@ use std::time::{Duration, Instant};
 
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
-use dardo_eyes::{Scope, Seen, clicked, typing};
+use dardo_eyes::{Lost, Scope, Seen, clicked, typing};
 use dardo_hands::{Hands, MenuCommand, Stops, command, commands};
 use dardo_kernel::connection::Message;
 use dardo_kernel::job::{off_thread, unless, wait_until};
@@ -36,8 +36,9 @@ use dardo_protocol::brain::{
 };
 use dardo_protocol::media::{self, MediaKind};
 use dardo_protocol::{AxPlace, AxQuery, BrainEvent, Label, Mode, TaskUpdated, ev};
+use dardo_stage::shows_all;
 use dardo_system::{Attribute, Desk, Handle, Mapping, Rect, Unanswered};
-use futures_util::future::{LocalBoxFuture, join4, join5};
+use futures_util::future::{LocalBoxFuture, join5};
 use serde_json::Value;
 use tokio::sync::Notify;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
@@ -47,6 +48,7 @@ use self::app_asks::AppQuestions;
 pub use self::plan::Plan;
 use self::report::{Known, Touches, Typing, Work};
 use self::screen::Screen;
+pub use self::screen::Shows;
 #[cfg(test)]
 pub use self::told::On;
 pub use self::told::{Sees, Showing, Told};
@@ -122,6 +124,8 @@ impl Session {
         wire.tell(ev::SESSION_CREATE, &plan.greeting());
         let screen = Rc::new(Screen::new(wire.clone(), devices.desk.clone()));
         let hands = devices.hands.clone();
+        // Its lines have the names of those of the session before it.
+        hands.keeps_nothing();
         let session = Session {
             wanted: Cell::new(plan.mode),
             app_questions: AppQuestions::new(devices.desk.clone()),
@@ -152,18 +156,20 @@ impl Session {
 
     /// Goes on until the brain is gone. `seen`: what the eyes see.
     pub async fn work(&self, heard: UnboundedReceiver<Message>, seen: UnboundedReceiver<Seen>) {
+        let tells = || self.tell_state();
         let beside = join5(
             self.follow_eyes(seen),
             self.screen.list(),
             self.follow_queries(),
             self.report(),
-            self.worker.work(),
+            self.worker.work(&tells),
         );
-        let beside = join4(
+        let beside = join5(
             beside,
             self.follow_looks(),
             self.follow_app_questions(),
             self.worker.follow_front(),
+            self.worker.follow_behind(&tells),
         );
         let mut all = pin!(unless(self.follow_brain(heard), beside));
         // Whatever happened, the user can interrupt it from now on.
@@ -235,13 +241,14 @@ impl Session {
     async fn follow_eyes(&self, mut seen: UnboundedReceiver<Seen>) -> Infallible {
         while let Some(seen) = seen.recv().await {
             let sees = match seen {
-                Seen::Bound(_, process) => {
-                    self.screen.shared.set(Some(process));
+                Seen::Bound(app, process) => {
+                    self.screen.finds(app, process);
                     continue;
                 }
                 Seen::Shot(shot) if self.screen.is_from_before(&shot) => continue,
                 Seen::Shot(shot) => {
-                    if self.screen.hides.take().is_some() {
+                    let was_hidden = self.screen.hides.take().is_some();
+                    if self.screen.has_come() || was_hidden {
                         // The brain believes no picture that comes before.
                         self.tell_state();
                     }
@@ -259,6 +266,14 @@ impl Session {
                     self.screen.hides.set(Some(why));
                     self.tell_state();
                     Sees::Hidden(why)
+                }
+                // The screen is there still.
+                Seen::Lost {
+                    why: Lost::NoWindow | Lost::AppEnded,
+                    ..
+                } if self.screen.loses_it() => {
+                    self.tell(Told::LooksBack);
+                    continue;
                 }
                 Seen::Lost { why, again } => Sees::Lost { why, again },
             };
@@ -288,15 +303,21 @@ impl Session {
             match (query.unread, query.focus, query.at, query.opens) {
                 (Some(true), ..) => (found.unread, found.read) = self.unread().await.unwrap_or_default(),
                 (_, Some(true), ..) => found.elements.extend(self.focused().await.map(Typing::element)),
-                (_, _, Some(at), _) => found.elements.extend(self.under(at).await),
-                (.., Some(name)) => found.elements.extend(self.worker.finds(name).await.map(app)),
+                (_, _, Some(at), _) => {
+                    let leads = query.leads == Some(true);
+                    found.elements.extend(self.under(at, leads).await);
+                }
+                (.., Some(name)) => {
+                    let name = self.worker.finds(name).await;
+                    found.elements.extend(name.map(|name| self.app(name)));
+                }
                 _ if query.menus == Some(true) || query.chooses.is_some() => {
                     let commands = self.in_menus(query.chooses).await;
                     found.truncated = commands.is_none().then_some(true);
                     found.elements = commands.unwrap_or_default();
                 }
                 _ => {
-                    if let Some(scope) = self.place().sees(&*self.devices.desk) {
+                    if let Some(scope) = self.sees(None) {
                         let only_front = query.front == Some(true);
                         let (elements, is_cut) = self.screen.search(scope, only_front).await;
                         found.elements = elements;
@@ -341,7 +362,7 @@ impl Session {
         let found = match at {
             Some(at) => {
                 let picture = self.screen.frames.borrow().mapping(Some(at.frame_seq));
-                let Some((picture, scope)) = picture.zip(self.place().sees(&*desk)) else {
+                let Some((picture, scope)) = picture.zip(self.sees(Some(at.frame_seq))) else {
                     return;
                 };
                 let place = picture.on_screen(at.x as f64, at.y as f64);
@@ -376,11 +397,11 @@ impl Session {
         }
     }
 
-    async fn under(&self, at: AxPlace) -> Option<AxElement> {
+    async fn under(&self, at: AxPlace, leads: bool) -> Option<AxElement> {
         let picture = self.screen.frames.borrow().mapping(Some(at.frame_seq))?;
         let place = picture.on_screen(at.x as f64, at.y as f64);
-        let scope = self.place().sees(&*self.devices.desk)?;
-        self.screen.under(scope, place, picture).await
+        let scope = self.sees(Some(at.frame_seq))?;
+        self.screen.under(scope, place, picture, leads).await
     }
 
     /// The commands of the app that a line would press them in, or only the one at
@@ -443,6 +464,7 @@ impl Session {
             drive: self.worker.drive,
             asks: self.app_questions.now().filter(|_| hides.is_none()),
             acts: self.touches.go_on(self.devices.desk.touches()),
+            follows: self.screen.follows(),
         };
         let typing = self.typing.borrow().clone();
         let state = self.place().report(&*self.devices.desk, typing, known);
@@ -460,6 +482,15 @@ impl Session {
 
     fn scope(&self) -> Option<Scope> {
         self.place().scope(&*self.devices.desk)
+    }
+
+    /// What there is in the picture of that number, or in the last one: all of the screen, or one app.
+    fn sees(&self, picture: Option<u32>) -> Option<Scope> {
+        let behind = self.screen.frames.borrow().behind(picture);
+        match behind.and_then(|app| app.shared) {
+            Some(app) => Some(Scope::App(app.pid)),
+            None => self.place().sees(&*self.devices.desk),
+        }
     }
 
     async fn follow_brain(&self, mut heard: UnboundedReceiver<Message>) {
@@ -556,7 +587,11 @@ impl Session {
                 Told::Paid(ended, why)
             }
             BrainEvent::SafetyStarted(check) => {
-                let Some(place) = check.target.zip(self.picture(&check)) else {
+                // Where an app lies behind the others they see a window of theirs.
+                let picture = self
+                    .picture(&check)
+                    .filter(|_| !self.screen.was_behind(check.frame_seq));
+                let Some(place) = check.target.zip(picture) else {
                     return;
                 };
                 let (at, picture) = place;
@@ -568,12 +603,26 @@ impl Session {
                 _ => return,
             },
             BrainEvent::InkDraw(ink) => {
-                let Some(picture) = self.last_picture() else { return };
+                let picture = self.last_picture().filter(|_| !self.screen.was_behind(None));
+                let Some(picture) = picture else { return };
                 Told::Looked(ink.shape, area(&ink, picture), Duration::from_millis(ink.ttl_ms))
             }
             BrainEvent::AxQuery(query) if query.looks.is_some() => {
                 self.look.replace(Some(query));
                 self.wants_look.notify_one();
+                return;
+            }
+            BrainEvent::AxQuery(AxQuery {
+                query_id,
+                fits: Some(question),
+                ..
+            }) => {
+                let told = AxResult {
+                    query_id,
+                    fits: Some(shows_all(&question)),
+                    ..AxResult::default()
+                };
+                self.wire.tell(ev::AX_RESULT, &told);
                 return;
             }
             BrainEvent::AxQuery(query) => {
@@ -589,7 +638,12 @@ impl Session {
                 self.follow_task(&task);
                 Told::Task(task)
             }
-            BrainEvent::OrderBegan(order) => Told::Began(order),
+            BrainEvent::OrderBegan(order) => {
+                if self.devices.hands.work().app().is_none() {
+                    self.begins_there();
+                }
+                Told::Began(order)
+            }
             BrainEvent::OrderEnded(order) => Told::Order(order),
             BrainEvent::LiveState(state) => Told::Live(state),
             BrainEvent::LiveTranscript(words) => Told::Heard(words),
@@ -612,6 +666,7 @@ impl Session {
             *at_work = is_active.then(|| task.task_id.clone());
             self.is_through();
             if is_active {
+                self.begins_there();
                 self.they_ask();
                 self.begin_afresh();
             }
@@ -629,6 +684,16 @@ impl Session {
         }
     }
 
+    /// In Background the first keys go to the app that the user has in front now, unless a line says where: by the time
+    /// they come the user can be in another one.
+    fn begins_there(&self) {
+        if self.worker.mode.get() == Mode::Background {
+            let front = self.devices.desk.front();
+            let front = front.and_then(|app| self.devices.desk.process(app.pid));
+            self.devices.hands.stay(front);
+        }
+    }
+
     /// Nobody works any more for what they asked for.
     pub fn has_read(&self) {
         self.worker.has_read();
@@ -637,7 +702,13 @@ impl Session {
     /// Nothing goes on from the lines until now.
     fn is_through(&self) {
         self.devices.hands.forget();
+        self.worker.turns_back(&|| self.tell_state());
         self.moves();
+    }
+
+    /// The pictures are of the app that it works in behind the user's windows.
+    pub fn looks_behind(&self) -> bool {
+        self.screen.is_behind()
     }
 
     /// What comes to the front from now on was brought there by them, until a line does something.
@@ -645,14 +716,25 @@ impl Session {
         self.screen.they_ask();
     }
 
-    /// The eyes go there now. `None`: to the windows of an app, wherever they are.
-    pub fn is_shown(&self, display: Option<u32>) {
-        self.screen.display.set(display);
+    /// The eyes go there now.
+    pub fn is_shown(&self, shows: Shows) {
+        self.screen.shows.replace(shows);
     }
 
     /// `None`: the brain has got none yet.
     pub fn last_picture(&self) -> Option<Mapping> {
         self.screen.frames.borrow().mapping(None)
+    }
+
+    /// As accessibility would list it. Only of one that runs the bundle id is known.
+    fn app(&self, name: String) -> AxElement {
+        let app = self.devices.desk.app(&name).and_then(|app| app.bundle);
+        AxElement {
+            role: "AXApplication".into(),
+            title: Some(name),
+            app,
+            ..AxElement::default()
+        }
     }
 
     fn picture(&self, check: &SafetyEvent) -> Option<Mapping> {
@@ -662,15 +744,6 @@ impl Session {
     fn tell(&self, news: Told) {
         // The app that let go of its session wants to hear nothing more.
         let _ = self.told.send(news);
-    }
-}
-
-/// As accessibility would list it.
-fn app(name: String) -> AxElement {
-    AxElement {
-        role: "AXApplication".into(),
-        title: Some(name),
-        ..AxElement::default()
     }
 }
 

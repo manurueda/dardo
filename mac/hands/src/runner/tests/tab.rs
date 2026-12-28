@@ -53,7 +53,7 @@ pub(super) fn has(world: &World, pid: i32, windows: &[Arc<FakeElement>]) -> Arc<
 
 /// Notes is in front with a window, Chat behind it with two tabs, of which
 /// the second is on.
-fn tabbed() -> (World, Arc<FakeElement>, Vec<Arc<FakeElement>>) {
+pub(super) fn tabbed() -> (World, Arc<FakeElement>, Vec<Arc<FakeElement>>) {
     let world = world();
     has(&world, NOTES, &[window("Groceries", &[])]);
     let (bar, tabs) = bar(&["✳ Audio", "Invoices"], 1);
@@ -64,7 +64,7 @@ fn tabbed() -> (World, Arc<FakeElement>, Vec<Arc<FakeElement>>) {
 }
 
 /// The app does when it is opened.
-fn comes_forward(world: &World, pid: i32) {
+pub(super) fn comes_forward(world: &World, pid: i32) {
     let desk = world.desk.clone();
     world.mac.then(move || desk.bring_forward(pid));
 }
@@ -304,7 +304,7 @@ fn in_the_background_it_shows_in_its_window_and_nothing_comes_to_the_front() {
     assert_eq!(chats.done(), ["AXMain = true"], "it is not raised");
     assert_eq!((world.mac.opened(), world.front()), (vec![], Some(NOTES)));
     assert_eq!(
-        world.runner.app().map(|app| app.pid),
+        world.runner.app().map(|there| there.app.pid),
         Some(CHAT),
         "the next keys go there"
     );

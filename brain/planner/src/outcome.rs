@@ -26,6 +26,8 @@ pub enum Outcome {
     Unverified {
         claim: String,
         why: String,
+        /// Nobody could look, and its last lines got through.
+        may_be: bool,
     },
     OutOfTurns(u32),
     OutOfTime,
@@ -152,6 +154,7 @@ mod tests {
                 Outcome::Unverified {
                     claim: "sent it".into(),
                     why: "no turns left".into(),
+                    may_be: false,
                 },
                 "I could not confirm that it is done.",
             ),

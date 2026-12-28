@@ -6,7 +6,7 @@ use std::rc::{Rc, Weak};
 
 use dardo_kernel::job::unless;
 use dardo_kernel::{Conversation, Frame, ModelError, StreamTiming};
-use dardo_live::{Answer, Errand, Past, Reaches, after_the_end, instructions};
+use dardo_live::{Answer, Errand, Past, Reaches, after_the_end, instructions, instructions_with_cards};
 use dardo_planner::{Briefing, Outcome};
 use dardo_protocol::{Label, Mode};
 use futures_util::StreamExt;
@@ -40,7 +40,12 @@ impl Planning {
             return None;
         }
         self.next.take().or_else(|| {
-            let system = instructions(place.terms.platform, Reaches::AsRequest);
+            let told = if place.config.cards {
+                instructions_with_cards
+            } else {
+                instructions
+            };
+            let system = told(place.terms.platform, Reaches::AsRequest);
             place.services.conversation(&place.config.provider, &system)
         })
     }

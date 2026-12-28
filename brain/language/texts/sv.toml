@@ -81,8 +81,6 @@ try_again = "Försök igen"
 read = "Läs"
 # en: Say “open Notes”
 say_something = "Säg ”open Notes” (öppna Anteckningar)"
-# en: Work behind my windows
-works_behind = "Arbeta bakom mina fönster"
 # en: Recording your voice
 records = "Spelar in din röst"
 # en: Settings
@@ -148,8 +146,8 @@ microphone.short = "Slå på Mikrofon för Dardo"
 microphone.full = "Dardo kan inte höra dig. Slå på Dardo i Systeminställningar > Integritet och säkerhet > Mikrofon."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo får bara använda valda appar"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "macOS låter Dardo bara använda de appar du har valt, och det den skriver kan gå förlorat. Ge den tillgång till hela Macen i Systeminställningar > Integritet och säkerhet > System & App Protection Override. Eller slå på ”Arbeta bakom mina fönster” i menyn, så arbetar den i en av de apparna."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS låter Dardo bara använda de appar du har valt, och det den skriver kan gå förlorat. Ge den tillgång till hela Macen i Systeminställningar > Integritet och säkerhet > System & App Protection Override. Eller slå på ”Arbeta bakom mina fönster” i Dardos inställningar, så arbetar den i en av de apparna."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Du skulle inte kunna stoppa Dardo"
 # en: Your settings file has a mistake
@@ -503,6 +501,8 @@ microphone = "Mikrofon"
 system_default = "Systemförval"
 # en: One that is not connected
 not_connected = "En som inte är ansluten"
+# en: Work behind my windows
+works_behind = "Arbeta bakom mina fönster"
 # en: Text size of answers
 text_size = "Textstorlek i svar"
 # en: Standard
@@ -982,16 +982,6 @@ step = "{at} av {all}"
 # en: Nothing is on your list
 empty = "Det finns inget på din lista"
 
-# en: Show the list
-open = "Visa listan"
-# en: Hide it until something changes
-hide = "Göm den tills något ändras"
-# en: Close the list
-close = "Stäng listan"
-
-# en: Show my list in the corner
-in_corner = "Visa min lista i hörnet"
-
 # en: {count} done
 several.one = "{count} klara"
 # en: {count} done
@@ -1004,8 +994,20 @@ waits = "Väntar på ditt ja"
 asks = "Väntar på ditt svar"
 # en: Stopped: say “go on”
 stopped = "Stoppad: säg ”go on”"
+
+# en: Show the list
+open = "Visa listan"
+# en: Hide it until something changes
+hide = "Göm den tills något ändras"
+# en: Close the list
+close = "Stäng listan"
+
+# en: Show my list in the corner
+in_corner = "Visa min lista i hörnet"
+
 # en: There are no steps to see now
 no_steps = "Det finns inga steg att visa nu"
+
 # en: Write to {who}
 write_to = "Skriv till {who}"
 # en: go on
@@ -1073,6 +1075,9 @@ they_stop_it = "när jag stoppar"
 at_once = "Nu"
 # en: Stop
 stop = "Stoppa"
+# en: See it
+see = "Visa"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "Stoppat, för det misslyckas varje gång: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1087,8 +1092,26 @@ no_yes = "Väntade på ditt ja: {what}"
 used_up = "Väntar: din Claude-kvot är slut"
 # en: Stopped: {what}
 stopped = "Stoppat: {what}"
-# en: See it
-see = "Visa"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "Skicka {text} till {who} i {app} med {time} emellan utan att fråga, tills du stoppar det?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "Skicka {text} till {who} i {app} med {time} emellan utan att fråga, till kl. {end}?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "Skicka {text} till {who} i {app} med {time} emellan utan att fråga, tills {what}?"
+# en: Send {text} to {who} in {app} once without asking?
+send_times.one = "Skicka {text} till {who} i {app} en gång utan att fråga?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "Skicka {text} till {who} i {app} {count} gånger med {time} emellan utan att fråga?"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "Skicka {text} till {who} i {app} utan att fråga, så snart jag ser {what}?"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "Skicka {text} till {who} i {app} utan att fråga, varje gång jag ser {what}?"
+# en: I have sent {text} to {who} in {app}. Go on without asking?
+go_on.one = "Jag har skickat {text} till {who} i {app}. Fortsätta utan att fråga?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "Jag har skickat {text} till {who} i {app} {count} gånger. Fortsätta utan att fråga?"
+# en: a text about {what}
+new_words = "meddelande om {what}"
 
 [asks]
 # en: Close this tab
@@ -1416,6 +1439,18 @@ held = "Inget gjordes: appen har slutat skicka skärmen."
 # en: You went on elsewhere, so I did not type this.
 went_on = "Du gick vidare någon annanstans, så det här skrev jag inte."
 
+[undone]
+# en: As it was.
+as_it_was = "Som förut."
+# en: I left what you changed.
+yours_stays = "Jag lät dina ändringar vara."
+# en: That has gone out already.
+went_out = "Det har redan hänt."
+# en: Its app asks something first, so I left it.
+app_asks_first = "Appen frågar något först, så jag lät det vara."
+# en: I couldn't put all of it back.
+not_all_of_it = "Jag kunde inte återställa allt."
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "Uppfattat. Säg **{says}** när du vill."
@@ -1425,6 +1460,16 @@ change_it = "{says} betyder {means}. Vill du ändra det?"
 already_means = "{says} betyder redan {means}."
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says} gör redan något annat, så välj ett annat ord."
+
+[knows]
+# en: What Dardo knows of you
+title = "Vad Dardo vet om dig"
+# en: also
+also = "även"
+# en: opens
+opens = "öppnar"
+# en: until
+until = "till"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1504,8 +1549,8 @@ gone = "Claude Code har ditt meddelande nu."
 
 # en: It is open.
 is_open = "Appen är öppen."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "Appen är öppen, men bakom dina fönster. Slå av ”{switch}” i Dardos meny för att se den."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "Appen är öppen, men bakom dina fönster. Slå av ”{switch}” i Dardos inställningar för att se den."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Jag kopierade en bild till urklipp. Den ersatte det du hade kopierat tidigare."
@@ -1644,6 +1689,10 @@ note = "Anteckning från Dardo: {says}"
 to_do = "Att göra: {what}"
 # en: Done: {what}
 done = "Klart: {what}"
+# en: {count} step
+steps.one = "{count} steg"
+# en: {count} steps
+steps.other = "{count} steg"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1652,6 +1701,8 @@ is_done = "klart"
 goes_on = "pågår"
 # en: waiting
 waits = "väntar"
+# en: waits for you
+waits_for_you = "väntar på dig"
 # en: skipped
 is_skipped = "överhoppat"
 # en: did not work
@@ -1664,13 +1715,6 @@ marked_done = "Klart"
 marked_goes_on = "Pågår"
 # en: Not done
 marked_not_done = "Inte gjort"
-
-# en: {count} step
-steps.one = "{count} steg"
-# en: {count} steps
-steps.other = "{count} steg"
-# en: waits for you
-waits_for_you = "väntar på dig"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1716,6 +1760,26 @@ today = "{number}, idag"
 yesterday = "{number}, igår"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "Menyn visar vilket Claude-konto Dardo använder"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "Dardo loggar inte längre ut dig från Claude Code"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "Ett ljud räknas inte längre som ditt ”yes”"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "Om Dardo inte hörde ditt svar står det vid frågan"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "Ett meddelande som upprepas kräver bara ett ”yes”"
+# en: “Remember that…” is kept in your own words
+better.remembers = "”Remember that…” sparas med dina egna ord"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "”Arbeta bakom mina fönster” finns i Inställningar > Allmänt"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "När det är på ser Claude appen bakom dina fönster"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "En problemrapport utelämnar det Dardo minns om dig"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

@@ -7,19 +7,22 @@ use std::sync::Arc;
 
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
-use dardo_gate::{Action, Ask, AskedFor, Confirm, Effects, Reply, Verdict, hides, is_password};
+use dardo_gate::{Action, Ask, AskedFor, Confirm, Effects, Looked, Reply, Verdict, hides, is_password};
 use dardo_instant::Last;
-use dardo_kernel::{Frame, SessionClock};
-use dardo_lines::{Area, Command, Element, Point, Verb, clean, sent};
-use dardo_planner::{Copied, Hands, Line, LineId, Marks, Posted, Ran, Report, may_bring_another_page, moves_focus};
+use dardo_kernel::{Frame, FrameRing, SessionClock};
+use dardo_lines::{Area, Command, Element, Hold, Point, Verb, clean, sent};
+use dardo_planner::{
+    Copied, Hands, Line, LineId, Marks, Posted, Ran, Report, Unseen, may_bring_another_page, moves_focus,
+};
 use dardo_protocol::brain::{self, CommandResult, InkDraw, InkShape, SafetyEvent, SafetyOutcome};
-use dardo_protocol::{AxPlace, ElementRef, Label, Mode, NotDone, Payment, WireCommand, WireImage, ev};
+use dardo_protocol::{AxPlace, ElementRef, Keeps, Label, Mode, NotDone, Payment, WireCommand, WireImage, ev};
 use dardo_text::text::prefix;
 use futures_util::future::{LocalBoxFuture, ready};
 
 use super::asked::Asked;
-use super::client::{Client, Money, Silence, TELLS_WITHIN, is_observed, observed};
+use super::client::{Client, Money, NAMES_WITHIN, Silence, TELLS_WITHIN, is_observed, observed};
 use super::paying::Paying;
+use super::repeating::{Answer, TAKES_ITS_TIME};
 use super::reported::name;
 use super::terms::{Terms, is_app_name};
 use super::trace::Trace;
@@ -50,11 +53,20 @@ pub struct RunHands {
     is_a_message: Cell<bool>,
     /// The user knows that the clipboard is no longer theirs.
     told_clipboard: Cell<bool>,
+    /// What the app shows.
+    ring: Rc<FrameRing>,
 }
 
 impl RunHands {
     /// For a run in the mode the session is in now, and for what they `asked`.
-    pub fn new(client: Rc<Client>, terms: Rc<Terms>, clock: SessionClock, asked: Rc<Asked>, trace: Trace) -> RunHands {
+    pub fn new(
+        client: Rc<Client>,
+        terms: Rc<Terms>,
+        clock: SessionClock,
+        asked: Rc<Asked>,
+        trace: Trace,
+        ring: Rc<FrameRing>,
+    ) -> RunHands {
         RunHands {
             mode: terms.mode(),
             client,
@@ -68,6 +80,7 @@ impl RunHands {
             at: Cell::default(),
             is_a_message: Cell::default(),
             told_clipboard: Cell::default(),
+            ring,
         }
     }
 
@@ -110,6 +123,31 @@ impl RunHands {
             to_read: cmd.is_to_read().then_some(true),
             image: line.picture.map(image),
             reach,
+            keeps: self.keeps(cmd),
+            undoes: None,
+            untouched: None,
+        }
+    }
+
+    /// How much of what this line changes the app has to keep, to put it back. `None`: it cannot do that, or there is no
+    /// list that says what goes back.
+    fn keeps(&self, cmd: &Command) -> Option<Keeps> {
+        let goes_back = self.asked.has_a_list() && self.takes_back();
+        goes_back.then(|| match cmd.verb {
+            // Nothing can put that back, and what is down has to come up all the same.
+            Verb::Release(_) => Keeps::WhatItCan,
+            _ if self.asked.has_finished() => Keeps::WhatItCan,
+            _ => Keeps::Everything,
+        })
+    }
+
+    /// What it types where a password, a card or a code belongs stays out of the record.
+    fn hides_what_it_types(&self, cmd: &Command, verdict: &Verdict) {
+        let writes = cmd.typed().is_some() || !cmd.keys().is_empty();
+        match verdict.target.as_deref().filter(|_| writes) {
+            Some(target) if is_password(target) => self.trace.hides_words(),
+            Some(target) if hides(target) => self.trace.hides_numbers(),
+            _ => {}
         }
     }
 
@@ -181,7 +219,8 @@ impl Hands for RunHands {
             return Box::pin(ready(None));
         }
         let (client, clock) = (self.client.clone(), self.clock);
-        Box::pin(async move { client.focused(clock, TELLS_WITHIN).await.map(Arc::new) })
+        let within = self.asked.one_yes().map_or(NAMES_WITHIN, |_| TAKES_ITS_TIME);
+        Box::pin(async move { client.focused(clock, within).await.map(Arc::new) })
     }
 
     fn can_tell(&self, places: &[Point]) -> bool {
@@ -212,6 +251,10 @@ impl Hands for RunHands {
         })
     }
 
+    fn may_send_unseen<'a>(&'a self, cmd: &'a Command, on: Option<&'a Element>) -> LocalBoxFuture<'a, Option<Unseen>> {
+        Box::pin(async move { self.asked.one_yes()?.may_send_unseen(cmd, on).await })
+    }
+
     fn unseen_chat_of(&self) -> Option<String> {
         self.asked.unseen_chat_of()
     }
@@ -231,6 +274,9 @@ impl Hands for RunHands {
         self.written.replace(cmd.to_string());
         self.previewed.set(target.is_some());
         self.at.set(target.map(|(x, y)| AxPlace { x, y, frame_seq }));
+        if let Some(one_yes) = self.asked.one_yes() {
+            one_yes.begins(cmd, self.at.get());
+        }
         let started = SafetyEvent {
             cmd_id: name(id),
             frame_seq: target.map(|_| frame_seq),
@@ -262,6 +308,10 @@ impl Hands for RunHands {
         if pays {
             self.asked.presses_to_pay(line.on);
         }
+        let on = line.on;
+        let one_yes = self.asked.one_yes();
+        one_yes.iter().for_each(|one_yes| one_yes.runs());
+        let under_way = self.asked.runs(id, cmd.verb.name());
         let done = self.client.run(self.command(line));
         let paying = self.asked.paying().filter(|paying| paying.is_pressed());
         // From now on, in case nobody waits for the answer, and once more when
@@ -270,8 +320,13 @@ impl Hands for RunHands {
         let is_on_their_list = is_a_message && self.asked.goes_out();
         Box::pin(async move {
             let result = done.await;
+            under_way.ends(self.app(), result.is_ok());
             self.note_focus(cmd, id);
             let not_done = result.as_ref().err().and_then(|why| NotDone::of(why));
+            if let Some(one_yes) = one_yes {
+                let is_done = result.is_ok().then_some(true).or(not_done.map(|_| false));
+                one_yes.ran(on, is_done);
+            }
             if not_done != Some(NotDone::StaleTarget) {
                 self.asked.ran();
             }
@@ -279,13 +334,22 @@ impl Hands for RunHands {
                 self.asked.stays();
             }
             // After anything else that the app can say, it may be paid.
-            if pays && matches!(not_done, Some(NotDone::StaleTarget | NotDone::ElementDisabled)) {
+            let was_not_pressed = matches!(
+                not_done,
+                Some(NotDone::StaleTarget | NotDone::ElementDisabled | NotDone::OnlyAfterTheEnd)
+            );
+            if pays && was_not_pressed {
                 self.asked.was_not_pressed();
                 paying.iter().for_each(|paying| paying.is_not_pressed());
             }
             let result = result?;
             if let Some(last) = Last::of(cmd, self.clock.now()) {
                 self.client.did(last);
+            }
+            if let Verb::Open { name, .. } = &cmd.verb
+                && self.mode == Mode::Drive
+            {
+                self.asked.opens(name);
             }
             if matches!(cmd.verb, Verb::Copy(_)) && self.mode != Mode::DryRun && !self.told_clipboard.replace(true) {
                 self.say(self.client.tongue.now().texts().meanwhile.copied_a_picture);
@@ -329,7 +393,8 @@ impl Confirm for RunHands {
         let asked = asked
             .with_a_payment(self.asked.may_be_paid())
             .with_another_try(self.asked.was_refused())
-            .after_a_payment(self.asked.can_be_tried_again());
+            .after_a_payment(self.asked.can_be_tried_again())
+            .in_doubt(self.asked.is_in_doubt());
         match self.asked.is_on_their_list() {
             Some(is_on_it) => asked
                 .with_a_list(is_on_it)
@@ -344,12 +409,7 @@ impl Confirm for RunHands {
     }
 
     fn decided(&self, cmd: &Command, verdict: &Verdict) {
-        let writes = cmd.typed().is_some() || !cmd.keys().is_empty();
-        match verdict.target.as_deref().filter(|_| writes) {
-            Some(target) if is_password(target) => self.trace.hides_words(),
-            Some(target) if hides(target) => self.trace.hides_numbers(),
-            _ => {}
-        }
+        self.hides_what_it_types(cmd, verdict);
         let sends = cmd.presses_return() || verdict.is_a_message();
         self.is_a_message.set(sends && verdict.sends_to_somebody());
         let finished = SafetyEvent {
@@ -366,13 +426,30 @@ impl Confirm for RunHands {
         self.client.wire.tell(ev::SAFETY_FINISHED, &finished);
     }
 
-    fn ask(&self, ask: Ask) -> LocalBoxFuture<'_, Reply> {
+    fn ask(&self, mut ask: Ask) -> LocalBoxFuture<'_, Reply> {
         Box::pin(async move {
+            let one_yes = self.asked.one_yes();
+            let mut for_good = None;
+            if let Some(one_yes) = &one_yes {
+                match one_yes.answers(&ask).await {
+                    // They said so when it began.
+                    Answer::Is(reply) => {
+                        self.asked.answered(&reply, self.terms.asks());
+                        return reply;
+                    }
+                    Answer::Opens => return Reply::Yes,
+                    Answer::Once(question, message) => {
+                        ask.summary = question;
+                        for_good = Some(message);
+                    }
+                    Answer::Asks => {}
+                }
+            }
             let line = format!("{}: {}", self.written.borrow(), ask.summary);
             let pays = ask.pays.is_some();
             let is_a_message = self.is_a_message.get() && !pays;
             // Of money they are told each time.
-            let goes_twice = ask.by_itself && !pays;
+            let (by_itself, goes_twice) = (ask.by_itself, ask.by_itself && !pays);
             let reply = match self.asked.has_let_go(&line) && goes_twice {
                 true => Reply::Yes,
                 false => {
@@ -400,8 +477,15 @@ impl Confirm for RunHands {
             if !no.is_some_and(|no| self.asked.refuses_the_next(&no)) {
                 self.asked.answered(&reply, self.terms.asks());
             }
+            if reply.is_a_yes() && !by_itself {
+                self.asked.is_sure();
+            }
             if goes_twice && reply.is_a_yes() {
                 self.asked.lets_go(line);
+            }
+            let goes_out = reply.is_a_yes() && (is_a_message || for_good.is_some());
+            if let Some(one_yes) = one_yes.filter(|_| goes_out) {
+                one_yes.goes_out(for_good);
             }
             reply
         })
@@ -419,7 +503,55 @@ impl Confirm for RunHands {
     }
 
     fn app(&self) -> Option<String> {
-        self.terms.app(&self.client.reported)
+        let works_in = self.client.reported.works_in();
+        works_in.or_else(|| self.terms.app(&self.client.reported))
+    }
+
+    fn behind(&self, cmd: &Command) -> Option<String> {
+        if cmd.point().is_some() || cmd.target().is_some() {
+            // It is in what the newest frame shows. When that is the screen, an arrow points at it.
+            let newest = self.ring.newest()?;
+            let details = newest.details();
+            return details.as_ref()?.app.clone();
+        }
+        let is_for_keys = matches!(
+            cmd.verb,
+            Verb::Press(_) | Verb::Type(_) | Verb::Choose(_) | Verb::Hold(Hold::Key(_))
+        );
+        is_for_keys.then(|| self.client.reported.works_in()).flatten()
+    }
+
+    fn has_finished(&self) -> bool {
+        self.asked.has_finished()
+    }
+
+    fn looked_for_a_word(&self) -> Looked {
+        self.asked.looked_for_a_word()
+    }
+
+    fn at_theirs(&self) -> LocalBoxFuture<'_, (String, u32)> {
+        Box::pin(async {
+            let app = self.keys().await.map_or_else(String::new, |on| on.app.clone());
+            // In Background it works in an app of its own, and they go on in theirs.
+            let is_front = self.terms.mode() == Mode::Drive;
+            (app, if is_front { self.client.reported.acted() } else { 0 })
+        })
+    }
+
+    fn stays_silent(&self) -> LocalBoxFuture<'_, bool> {
+        self.asked.stay_silent()
+    }
+
+    fn order(&self) -> u32 {
+        self.asked.order()
+    }
+
+    fn takes_back(&self) -> bool {
+        self.terms.can("undo")
+    }
+
+    fn holds_back(&self, cmd: &Command, verdict: &Verdict) {
+        self.hides_what_it_types(cmd, verdict);
     }
 }
 
@@ -454,10 +586,13 @@ mod tests {
     use std::iter;
     use std::time::Duration;
 
-    use dardo_kernel::Config;
+    use dardo_data::{By, Record};
+    use dardo_kernel::noted::{Noted, Who};
+    use dardo_kernel::{Config, FrameRing};
     use dardo_language::ENGLISH;
     use dardo_lines::Elements;
     use dardo_lines::testing::{element, line_in};
+    use dardo_list::Did;
     use futures_util::FutureExt;
     use futures_util::future::join;
     use serde_json::{Value, json};
@@ -465,7 +600,9 @@ mod tests {
     use tokio::time::{Instant, sleep};
 
     use super::*;
+    use crate::session::asked::tests::{SAID, TYPED, with_a_list};
     use crate::session::testing::event;
+    use crate::session::trace::{Came, Traces};
     use crate::session::wire::Wire;
     use dardo_kernel::connection::Message;
     use dardo_kernel::shared::Shared;
@@ -483,6 +620,11 @@ mod tests {
         }
 
         fn that_can(capabilities: &[&str], mode: &str) -> World {
+            World::working_for(Rc::default(), capabilities, mode)
+        }
+
+        /// Its lines are for what they want of this.
+        fn working_for(theirs: Rc<Asked>, capabilities: &[&str], mode: &str) -> World {
             let (out, app) = unbounded_channel();
             let clock = SessionClock::start();
             let wire = Wire::new("s".into(), clock, out);
@@ -495,16 +637,17 @@ mod tests {
             let terms = Terms::agree(asked, true, &Config::default()).unwrap();
             let mut frame = Frame::new(*b"a frame", 100, 80, 0.0);
             frame.seq = 5;
+            let ring = Rc::new(FrameRing::new(1));
             World {
-                hands: RunHands::new(client.clone(), Rc::new(terms), clock, Rc::default(), Trace::default()),
+                hands: RunHands::new(client.clone(), Rc::new(terms), clock, theirs, Trace::default(), ring),
                 client,
                 app,
                 frame: Rc::new(frame),
             }
         }
 
-        /// Run a line that the app says it ran, and what it says it saw.
-        fn run(&mut self, cmd: &Command, observed: Value) -> Result<Ran, String> {
+        /// The app has the line, and has said nothing of it yet.
+        fn posts<'a>(&'a self, cmd: &'a Command) -> (LineId, LocalBoxFuture<'a, Result<Ran, String>>) {
             let id = self.hands.begin(cmd, &self.frame);
             let line = Line {
                 id,
@@ -518,7 +661,12 @@ mod tests {
                 own: false,
                 on: None,
             };
-            let done = self.hands.run(line);
+            (id, self.hands.run(line))
+        }
+
+        /// Run a line that the app says it ran, and what it says it saw.
+        fn run(&mut self, cmd: &Command, observed: Value) -> Result<Ran, String> {
+            let (id, done) = self.posts(cmd);
             let result = json!({"cmd_id": name(id), "ok": true, "at": 4.0, "observed": observed});
             self.client
                 .ran(serde_json::from_value(json!({"results": [result]})).unwrap());
@@ -808,6 +956,125 @@ mod tests {
         ] {
             let ran = World::new("drive").run(&line("click 40 60"), observed).unwrap();
             assert_eq!(ran.chosen.as_deref(), chosen);
+        }
+    }
+
+    #[test]
+    fn the_gate_hears_of_the_entry_that_the_lines_are_for() {
+        for (entry, can, hears) in [
+            (Some(SAID), "undo", (false, 40, true)),
+            (Some(TYPED), "draw", (true, 30, false)),
+            (None, "undo", (true, 0, true)),
+        ] {
+            let (asked, ..) = with_a_list();
+            asked.works_for(entry);
+            let hands = World::working_for(asked.into(), &[can], "drive").hands;
+            let told = (hands.has_finished(), hands.order(), hands.takes_back());
+            assert_eq!(told, hears, "{entry:?}");
+        }
+    }
+
+    /// The app hears nothing of one that waits, so nobody else would say that these words are for no record.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn what_goes_into_such_a_field_is_in_no_record_also_while_the_line_waits() {
+        type Tells = fn(&RunHands, &Command, &Verdict);
+        let ways: [(Tells, usize); 2] = [(RunHands::decided, 1), (RunHands::holds_back, 0)];
+        for (role, called, said, kept) in [
+            (
+                "AXSecureTextField",
+                "Password",
+                "log me in with hunter2",
+                "(22 letters)",
+            ),
+            ("AXTextField", "Card number", "type 482913 there", "type ••• there"),
+            ("AXTextField", "When", "type 482913 there", "type 482913 there"),
+        ] {
+            let verdict = Verdict {
+                target: Some(element(role, called).into()),
+                ..Verdict::allow("")
+            };
+            for (tells, events) in ways {
+                let home = tempfile::tempdir().unwrap();
+                let record = Rc::new(Record::in_folder(home.path()));
+                record.keep(true);
+                let mut world = World::new("drive");
+                let (clock, ring) = (world.hands.clock, Rc::new(FrameRing::new(1)));
+                let traces = Traces::new(record.clone(), None, clock, ring, Rc::default(), Duration::ZERO);
+                world.hands.trace = traces.begins(said, By::Typed, None, Came::now(clock));
+                tells(&world.hands, &line("type \"482913\""), &verdict);
+                assert_eq!(world.heard().len(), events, "{called}");
+                drop(world);
+                assert_eq!(record.all().unwrap()[0].said, kept, "{called}");
+            }
+        }
+    }
+
+    /// While they talk it does nothing that it cannot put back.
+    #[tokio::test]
+    async fn the_app_hears_how_much_it_has_to_keep_of_what_a_line_changes() {
+        let (all, some) = (json!("everything"), json!("what_it_can"));
+        for (entry, can, text, keeps) in [
+            (Some(SAID), "undo", "click 40 60", &all),
+            (Some(TYPED), "undo", "click 40 60", &some),
+            (None, "undo", "click 40 60", &some),
+            // What is down comes up, whether anybody can put that back or not.
+            (Some(SAID), "undo", "release mouse", &some),
+            (Some(SAID), "draw", "click 40 60", &Value::Null),
+        ] {
+            let (asked, ..) = with_a_list();
+            asked.works_for(entry);
+            let mut world = World::working_for(asked.into(), &[can], "drive");
+            world.run(&line(text), json!(null)).unwrap();
+            let sent = &world.heard_of("computer.commands")[0]["cmds"][0];
+            assert_eq!(&sent["keeps"], keeps, "{entry:?}, {can}: {text}");
+        }
+        // There is nothing on which it says what goes back.
+        let mut world = World::that_can(&["undo"], "drive");
+        world.run(&line("click 40 60"), json!(null)).unwrap();
+        let sent = &world.heard_of("computer.commands")[0]["cmds"][0];
+        let as_ever = json!({"cmd_id": "c_000000000001", "line": "click 40 60", "frame_seq": 5, "mode": "drive"});
+        assert_eq!(*sent, as_ever);
+    }
+
+    /// Also of one that the app did not do, and of one for whose answer nobody waits any more: it may have run.
+    #[tokio::test(start_paused = true)]
+    async fn the_list_hears_of_each_line_once() {
+        let (asked, list, notes) = with_a_list();
+        asked.works_for(Some(SAID));
+        let world = World::working_for(asked.into(), &[], "drive");
+        let in_front = json!({"held": [], "pointer": {"x": 0, "y": 0}, "frontmost_app": "Notes"});
+        let in_front = serde_json::from_value(in_front).unwrap();
+        world.client.reported.update(world.hands.clock.now(), in_front);
+        let cmd = line("click 40 60");
+        for (error, on, ok) in [
+            (Some(""), Some("Notes"), true),
+            (Some("stale_target"), Some("Notes"), false),
+            (None, None, false),
+        ] {
+            let (id, done) = world.posts(&cmd);
+            assert!(list.0.borrow().is_empty(), "the app has it");
+            match error {
+                Some(error) => {
+                    let result = json!({"cmd_id": name(id), "ok": ok, "at": 4.0, "error": error});
+                    let results = serde_json::from_value(json!({"results": [result]})).unwrap();
+                    world.client.ran(results);
+                    assert_eq!(done.await.is_ok(), ok);
+                }
+                None => drop(done),
+            }
+            let did = Did {
+                line: id,
+                on: on.map(Into::into),
+            };
+            assert_eq!(list.0.take(), [(SAID, did)]);
+            let line = Noted::Line {
+                id: Some(SAID),
+                who: Who::Operator(0),
+                verb: "click",
+                began: Instant::now(),
+                ok,
+            };
+            assert_eq!(notes.take(), [(Instant::now(), line)]);
         }
     }
 

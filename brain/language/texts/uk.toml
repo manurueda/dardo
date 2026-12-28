@@ -82,8 +82,6 @@ try_again = "Ще раз"
 read = "Читати"
 # en: Say “open Notes”
 say_something = "Скажіть «open Notes» (відкрити Нотатки)"
-# en: Work behind my windows
-works_behind = "Працювати позаду моїх вікон"
 # en: Recording your voice
 records = "Запис голосу"
 # en: Settings
@@ -151,8 +149,8 @@ microphone.short = "Дозвольте Dardo доступ до мікрофон�
 microphone.full = "Dardo вас не чує. Увімкніть Dardo тут: Системні параметри > Приватність і безпека > Мікрофон."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo доступні лише вибрані програми"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "macOS дозволяє Dardo користуватися лише програмами, які ви вибрали, і те, що він друкує, може загубитися. Дайте Dardo доступ до всього Mac тут: Системні параметри > Приватність і безпека > System & App Protection Override. Або ввімкніть у меню «Працювати позаду моїх вікон», щоб він працював в одній із цих програм."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS дозволяє Dardo користуватися лише програмами, які ви вибрали, і те, що він друкує, може загубитися. Дайте Dardo доступ до всього Mac тут: Системні параметри > Приватність і безпека > System & App Protection Override. Або ввімкніть у параметрах Dardo «Працювати позаду моїх вікон», щоб він працював в одній із цих програм."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Ви не змогли б зупинити Dardo"
 # en: Your settings file has a mistake
@@ -508,6 +506,8 @@ microphone = "Мікрофон"
 system_default = "Як у системі"
 # en: One that is not connected
 not_connected = "Зараз не підʼєднаний"
+# en: Work behind my windows
+works_behind = "Працювати позаду моїх вікон"
 # en: Text size of answers
 text_size = "Розмір тексту відповідей"
 # en: Standard
@@ -995,16 +995,6 @@ step = "{at} із {all}"
 # en: Nothing is on your list
 empty = "Ваш список порожній"
 
-# en: Show the list
-open = "Показати список"
-# en: Hide it until something changes
-hide = "Сховати, поки щось не зміниться"
-# en: Close the list
-close = "Закрити список"
-
-# en: Show my list in the corner
-in_corner = "Показувати мій список у кутку екрана"
-
 # en: {count} done
 several.one = "Готово: {count}"
 # en: {count} done
@@ -1019,8 +1009,20 @@ waits = "Чекає на ваше «так»"
 asks = "Чекає на відповідь"
 # en: Stopped: say “go on”
 stopped = "Зупинено: скажіть «go on»"
+
+# en: Show the list
+open = "Показати список"
+# en: Hide it until something changes
+hide = "Сховати, поки щось не зміниться"
+# en: Close the list
+close = "Закрити список"
+
+# en: Show my list in the corner
+in_corner = "Показувати мій список у кутку екрана"
+
 # en: There are no steps to see now
 no_steps = "Зараз немає кроків для показу"
+
 # en: Write to {who}
 write_to = "Повідомлення в чат {who}"
 # en: go on
@@ -1088,6 +1090,9 @@ they_stop_it = "зупинки"
 at_once = "Зараз"
 # en: Stop
 stop = "Зупинити"
+# en: See it
+see = "Показати"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "Зупинено, бо щоразу не вдається: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1102,8 +1107,30 @@ no_yes = "Чекало на вашу згоду: {what}"
 used_up = "Очікування: ліміт Claude вичерпано"
 # en: Stopped: {what}
 stopped = "Зупинено: {what}"
-# en: See it
-see = "Показати"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "Надсилати {text} ({app}, кому: {who}) кожні {time}, не питаючи, доки не зупините?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "Надсилати {text} ({app}, кому: {who}) кожні {time}, не питаючи, до {end}?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "Надсилати {text} ({app}, кому: {who}) кожні {time}, не питаючи, доки не побачу {what}?"
+# en: Send {text} to {who} in {app} once without asking?
+send_times.one = "Надіслати {text} ({app}, кому: {who}) {count} раз, кожні {time}, не питаючи?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.few = "Надіслати {text} ({app}, кому: {who}) {count} рази, кожні {time}, не питаючи?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "Надіслати {text} ({app}, кому: {who}) {count} разів, кожні {time}, не питаючи?"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "Надіслати {text} ({app}, кому: {who}), щойно побачу {what}, не питаючи?"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "Надсилати {text} ({app}, кому: {who}) щоразу, коли побачу {what}, не питаючи?"
+# en: I have sent {text} to {who} in {app}. Go on without asking?
+go_on.one = "Я вже {count} раз надіслав {text} ({app}, кому: {who}). Продовжувати, не питаючи?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.few = "Я вже {count} рази надіслав {text} ({app}, кому: {who}). Продовжувати, не питаючи?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "Я вже {count} разів надіслав {text} ({app}, кому: {who}). Продовжувати, не питаючи?"
+# en: a text about {what}
+new_words = "текст на тему {what}"
 
 [asks]
 # en: Close this tab
@@ -1451,6 +1478,18 @@ held = "Нічого не зроблено: програма перестала 
 # en: You went on elsewhere, so I did not type this.
 went_on = "Ви перейшли в інше місце, тому цей текст не введено."
 
+[undone]
+# en: As it was.
+as_it_was = "Усе як було."
+# en: I left what you changed.
+yours_stays = "Ваші зміни лишаються."
+# en: That has gone out already.
+went_out = "Це вже не скасувати."
+# en: Its app asks something first, so I left it.
+app_asks_first = "Програма спершу щось запитує, тож я лишив як є."
+# en: I couldn't put all of it back.
+not_all_of_it = "Не все вдалося повернути."
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "Готово. Кажіть **{says}** будь-коли."
@@ -1460,6 +1499,16 @@ change_it = "{says} означає {means}. Змінити?"
 already_means = "{says} уже означає {means}."
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says} уже робить щось інше, виберіть інше слово."
+
+[knows]
+# en: What Dardo knows of you
+title = "Що Dardo знає про вас"
+# en: also
+also = "також"
+# en: opens
+opens = "відкриває"
+# en: until
+until = "до"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1541,8 +1590,8 @@ gone = "Claude Code отримав ваше повідомлення."
 
 # en: It is open.
 is_open = "Відкрито."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "Відкрито, але позаду ваших вікон. Щоб побачити, вимкніть «{switch}» у меню Dardo."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "Відкрито, але позаду ваших вікон. Щоб побачити, вимкніть «{switch}» у параметрах Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Я скопіював зображення у ваш буфер обміну. Воно замінило те, що ви скопіювали раніше."
@@ -1681,6 +1730,12 @@ note = "Напис Dardo: {says}"
 to_do = "Треба зробити: {what}"
 # en: Done: {what}
 done = "Готово: {what}"
+# en: {count} step
+steps.one = "{count} крок"
+# en: {count} steps
+steps.few = "{count} кроки"
+# en: {count} steps
+steps.other = "{count} кроків"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1689,6 +1744,8 @@ is_done = "готово"
 goes_on = "виконується"
 # en: waiting
 waits = "чекає"
+# en: waits for you
+waits_for_you = "чекає на вас"
 # en: skipped
 is_skipped = "пропущено"
 # en: did not work
@@ -1701,15 +1758,6 @@ marked_done = "Готово"
 marked_goes_on = "Виконується"
 # en: Not done
 marked_not_done = "Не зроблено"
-
-# en: {count} step
-steps.one = "{count} крок"
-# en: {count} steps
-steps.few = "{count} кроки"
-# en: {count} steps
-steps.other = "{count} кроків"
-# en: waits for you
-waits_for_you = "чекає на вас"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1755,6 +1803,26 @@ today = "{number}, сьогодні"
 yesterday = "{number}, учора"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "Під значком видно поточний обліковий запис Claude"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "Dardo більше не змушує вас знову входити в Claude Code"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "Шум більше не вважається вашим «yes»"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "Якщо він не розчув відповіді, це видно біля запитання"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "Для повторюваного повідомлення досить одного «yes»"
+# en: “Remember that…” is kept in your own words
+better.remembers = "Після «Remember that…» записує саме ваші слова"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "«Працювати позаду моїх вікон» є в Параметрах: «Загальні»"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "Якщо ввімкнути, Claude бачить і програму позаду вікон"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "У звіті про помилку немає того, що Dardo памʼятає про вас"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

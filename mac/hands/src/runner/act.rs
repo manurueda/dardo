@@ -108,7 +108,7 @@ impl Runner {
         }
         let process = self.app_behind(app, action.place()).ok_or_else(no_app)?;
         self.check_ours(action, scope, || is_us(process))?;
-        self.app = Some(process);
+        self.went_to(process);
         if let Action::Type(text) = action {
             return self.type_behind(text, process, selection, ticket);
         }

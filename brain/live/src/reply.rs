@@ -23,6 +23,8 @@ use crate::tools::{AFTER_A_FAILURE, Tools};
 pub const MAX_COMMANDS: usize = 40;
 /// Of a command that began and of which nothing more was heard.
 pub const BROKEN_OFF: &str = "broken off: it may be done, or a part of it";
+/// Of one that points at what may be something else by now, or whose keys would go elsewhere.
+const CHANGED: &str = "not run: the screen changed after that screenshot. Here it is now.";
 
 #[derive(Debug, Default)]
 pub struct Reply {
@@ -69,9 +71,10 @@ pub struct Limits<'a> {
 }
 
 impl Reply {
-    /// So many commands did, before one that did not.
+    /// So many commands did, and as the model wrote them, before one that did not.
     pub fn went_well(&self) -> usize {
-        let went_well = |(_, outcome): &&(String, Option<Outcome>)| outcome.as_ref().is_some_and(|it| it.went_well);
+        let is_so = |it: &Outcome| it.went_well && !it.is_otherwise;
+        let went_well = |(_, outcome): &&(String, Option<Outcome>)| outcome.as_ref().is_some_and(is_so);
         self.commands.iter().take_while(went_well).count()
     }
 
@@ -134,6 +137,13 @@ impl Reply {
         self.commands.is_empty() && !self.waits || self.is_last() && self.went_well() == self.commands.len()
     }
 
+    /// It ends with words for the user, and a command before them did not go as it was written.
+    pub fn ends_otherwise(&self) -> bool {
+        let is_so = |(_, outcome): &(String, Option<Outcome>)| outcome.as_ref().is_some_and(|it| it.is_otherwise);
+        let has_words = self.failed.is_some() || self.done.as_ref().is_some_and(|words| !words.is_empty());
+        has_words && self.commands.iter().any(is_so)
+    }
+
     /// To the user.
     pub fn says(&self) -> String {
         let done = self.done.iter().filter(|words| self.finishes() && !words.is_empty());
@@ -163,6 +173,17 @@ pub fn asks(words: &str) -> bool {
         };
         QUESTION_MARKS.contains(&c) && !is_quoted && !next.is_some_and(char::is_alphanumeric)
     })
+}
+
+/// The same, where they may end with a message that goes out by itself. That one can be a question, and none to the user:
+/// "Every ten minutes I ask her «How is it going?»". `goes_on`: all that goes on, with its messages.
+pub fn asks_beside(words: &str, goes_on: &str) -> bool {
+    let bare = words.trim_end_matches(|c: char| !c.is_alphanumeric() && !QUESTION_MARKS.contains(&c));
+    let is_a_message = |quoted: &str| goes_on.to_lowercase().contains(&quoted.to_lowercase());
+    match bare.rsplit_once(['"', '«', '“']) {
+        Some((before, quoted)) if quoted.contains(char::is_alphanumeric) && is_a_message(quoted) => asks(before),
+        _ => asks(words),
+    }
 }
 
 /// Read a reply to its end. Its commands go out as soon as each is written.
@@ -229,7 +250,8 @@ pub async fn read(
     Ok(())
 }
 
-/// Run the commands one after another, once the user has finished talking.
+/// Run the commands one after another, once the user has finished talking. From the list they begin before that: then
+/// one that nobody can take back is held here, with all behind it, and tried again when they have finished.
 pub async fn run(
     mut commands: UnboundedReceiver<Result<Command, String>>,
     limits: &Limits<'_>,
@@ -242,33 +264,50 @@ pub async fn run(
     let mut n = 0;
     while let Some(command) = commands.recv().await {
         limits.sure.wait().await;
-        if !stuck && command.as_ref().is_ok_and(Command::acts) {
-            // Before the look: a job would go on changing the screen.
-            doer.make_room().await;
-        }
+        let acts = !stuck && command.as_ref().is_ok_and(Command::acts);
         let is_theirs = command.as_ref().is_ok_and(Command::is_theirs);
         if is_theirs {
             // They may be quicker than the lines before it.
             to_recheck = limits.shown.filter(|_| limits.recheck);
         }
         let points = command.as_ref().map(Command::points).unwrap_or_default();
-        if let Some(shown) = to_recheck.filter(|_| !points.is_empty()) {
-            // What it opened covers what is in the screenshot.
-            if is_theirs || doer.acted.is_some_and(|act| act.opened) {
-                doer.looks().await;
-            }
-            if eyes.moved(shown, points).await {
-                let why = "not run: the screen changed after that screenshot. Here it is now.";
-                return Err(Halt::Look(why, doer.acted));
-            }
-            to_recheck = None;
-        }
         let line = reply.borrow().commands[n].0.clone();
-        reply.borrow_mut().commands[n].1 = Some(Outcome::new(&line, false, BROKEN_OFF));
-        let outcome = match &command {
-            Err(why) => doer.refused(&line, why),
-            Ok(_) if stuck => doer.refused(&line, AFTER_A_FAILURE),
-            Ok(command) => doer.run(&line, command).await,
+        let outcome = loop {
+            if acts {
+                // Before the look: a job would go on changing the screen.
+                doer.make_room().await;
+            }
+            if let Some(shown) = to_recheck.filter(|_| !points.is_empty()) {
+                // What it opened covers what is in the screenshot.
+                if is_theirs || doer.acted.is_some_and(|act| act.opened) {
+                    doer.looks().await;
+                }
+                if eyes.moved(shown, points.clone()).await {
+                    return Err(Halt::Look(CHANGED, doer.acted));
+                }
+                to_recheck = None;
+            }
+            // A command before this one can have led the pictures elsewhere, as to an app behind the user's windows.
+            let shown = limits.shown.filter(|_| !points.is_empty());
+            if shown.is_some_and(|shown| eyes.are_elsewhere(shown)) {
+                return Err(Halt::Look(CHANGED, doer.acted));
+            }
+            reply.borrow_mut().commands[n].1 = Some(Outcome::new(&line, false, BROKEN_OFF));
+            let outcome = match &command {
+                Err(why) => doer.refused(&line, why),
+                Ok(command) if stuck && !command.needs_none() => doer.refused(&line, AFTER_A_FAILURE),
+                Ok(command) => doer.run(&line, command).await,
+            };
+            let Some(why) = outcome.waits else {
+                break outcome;
+            };
+            // Nothing of it ran.
+            reply.borrow_mut().commands[n].1 = None;
+            let is_elsewhere = doer.holds(why).await;
+            if is_elsewhere && acts && points.is_empty() {
+                return Err(Halt::Look(CHANGED, doer.acted));
+            }
+            to_recheck = limits.shown;
         };
         if is_theirs {
             // It was their screen until now.
@@ -306,5 +345,22 @@ mod tests {
         ] {
             assert_eq!(asks(words), is_one, "{words}");
         }
+    }
+
+    #[test]
+    fn a_message_that_goes_out_by_itself_asks_them_nothing() {
+        let goes_on = "r_1 every 600 s: \"Ask Marta how it is going\" to \"Marta\" by \"Chat\" saying \"¿Cómo vas?\"";
+        for (words, is_one) in [
+            ("Le he preguntado a **Marta**: «¿Cómo vas?».", false),
+            ("Every ten minutes I ask her **\"¿cómo vas?\"**", false),
+            ("¿Se lo mando otra vez? Era «¿Cómo vas?»", true),
+            ("Shall I write “Are you coming?”", true),
+            ("¿Paro lo de Marta?", true),
+            ("Shall I stop \"Ask Marta\"?", true),
+            ("Sent.", false),
+        ] {
+            assert_eq!(asks_beside(words, goes_on), is_one, "{words}");
+        }
+        assert!(asks_beside("Le escribo «¿Cómo vas?»", ""), "nothing goes on");
     }
 }

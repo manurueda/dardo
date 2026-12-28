@@ -1,5 +1,6 @@
 //! The whole app, with a Mac, a brain and a user that the tests play.
 
+mod account;
 mod bringing;
 mod diary;
 mod hearing;
@@ -27,10 +28,10 @@ use std::fs;
 use std::rc::Rc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use dardo_data::{Notes, SOME_APPS_ONLY};
+use dardo_data::{Moment, Notes, SOME_APPS_ONLY};
 use dardo_eyes::{Hold, Seen, Shot, Sight};
 use dardo_hands::{Takeover, Tolerance, Twice};
-use dardo_kernel::config::{Env, Sources, SpokenShortcut};
+use dardo_kernel::config::{Card, Env, Sources, SpokenShortcut};
 use dardo_kernel::{Config, Job};
 use dardo_language::{ENGLISH, Written, texts};
 use dardo_protocol::Mode;
@@ -46,6 +47,7 @@ use dardo_voice::{Access, Heard, Lost, Permission};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
+use tokio::sync::oneshot;
 use tokio::time::{pause, sleep, timeout};
 
 use super::*;
@@ -116,6 +118,13 @@ impl World {
     fn live() -> World {
         let mut world = World::new();
         world.settings.live = Settings::default().live;
+        world
+    }
+
+    /// The same, with a card for what they call by a name.
+    fn with_cards() -> World {
+        let world = World::new();
+        world.set("cards = true");
         world
     }
 
@@ -386,6 +395,7 @@ fn provider(vendor: &str, problem: Option<&str>) -> Provider {
         name: vendor.to_uppercase(),
         problem: problem.map(String::from),
         missing: None,
+        account: None,
     }
 }
 
@@ -1024,6 +1034,261 @@ async fn what_they_told_the_agent_to_remember_is_there_after_a_new_start() {
     assert!(!world.view().keeps_anything());
 }
 
+impl World {
+    /// Their file, as it stands there.
+    fn known(&self) -> String {
+        fs::read_to_string(knows_file(&self.places())).unwrap_or_default()
+    }
+
+    /// What the newest brain knows, a line for each.
+    fn knows(&self) -> Vec<String> {
+        let book = self.brains.started().last().unwrap().remembered.book().unwrap();
+        book.sentences
+            .into_iter()
+            .chain(book.cards.iter().map(Card::told))
+            .collect()
+    }
+}
+
+const TWO_SENTENCES: &str =
+    r#"{"tasks": [{"text": "open Notes"}], "remembered": [{"text": "I use Zed"}, {"text": "I walk"}]}"#;
+
+#[tokio::test(flavor = "local")]
+async fn what_they_told_it_before_moves_into_a_file_that_they_can_read() {
+    let mut world = World::with_cards();
+    fs::write(memory_file(&world.places()), TWO_SENTENCES).unwrap();
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    settle().await;
+    assert_eq!(world.known(), "# What Dardo knows of you\n\n- I walk\n- I use Zed\n");
+    assert_eq!(world.knows(), ["I walk", "I use Zed"]);
+    let left = Memory::load(&memory_file(&world.places()));
+    assert_eq!(
+        (left.kept(), left.is_empty()),
+        (vec![], false),
+        "the tasks stay where they are"
+    );
+    // They want no cards any more, and nothing of it is lost.
+    let marta = "\n- My password is hunter2\n- My DNI is 12345678Z\n\n## Marta\nMy partner\n";
+    fs::write(knows_file(&world.places()), world.known() + &marta[1..]).unwrap();
+    world.set("");
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    settle().await;
+    assert_eq!(world.knows(), ["I walk", "I use Zed"]);
+    assert_eq!(
+        Memory::load(&memory_file(&world.places())).kept(),
+        ["I walk", "I use Zed"]
+    );
+    assert_eq!(world.known(), format!("# What Dardo knows of you\n{marta}"));
+}
+
+#[tokio::test(flavor = "local")]
+async fn what_they_change_by_hand_holds_for_the_next_request() {
+    let mut world = World::with_cards();
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    settle().await;
+    assert_eq!(world.knows(), [""; 0]);
+    fs::write(knows_file(&world.places()), "- I walk\n## Marta\nMy partner").unwrap();
+    world.wish(Wish::Ask("write to Marta".into())).await;
+    assert_eq!(world.knows(), ["I walk", "Marta: My partner"]);
+    // They tell it something, and write there in the same minute.
+    let own = world.brains.started().last().unwrap().remembered.clone();
+    own.change_book(|book| book.cards[0].opens = Some("Slack".into()));
+    fs::write(knows_file(&world.places()), "- I run\n## Marta\nMy partner, on leave").unwrap();
+    world.say("say", json!({"text": "Noted."})).await;
+    let both = "# What Dardo knows of you\n\n- I run\n\n## Marta\nopens: Slack\nMy partner, on leave\n";
+    assert_eq!(world.known(), both);
+    assert_eq!(world.knows(), ["I run", "Marta (opens: Slack): My partner, on leave"]);
+}
+
+/// It is still in their file, and stays there when Dardo writes something else into it.
+#[tokio::test(flavor = "local")]
+async fn what_has_ended_is_no_longer_told() {
+    let mut world = World::with_cards();
+    let day = |days: i64| {
+        let then = UNIX_EPOCH + Duration::from_secs(((today().days() + days) * 24 * 3600 + 12 * 3600) as u64);
+        Moment::from(then).day().to_owned()
+    };
+    let theirs = format!("## Lisbon\nuntil: {}\n\n## Madrid\nuntil: {}\n", day(-3), day(3));
+    fs::create_dir_all(world.places().folder).unwrap();
+    fs::write(knows_file(&world.places()), &theirs).unwrap();
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    settle().await;
+    assert_eq!(world.knows(), [format!("Madrid (until {})", day(3))]);
+    let own = world.brains.started().last().unwrap().remembered.clone();
+    own.change(|all| all.push("I walk".into()));
+    world.say("say", json!({"text": "Noted."})).await;
+    assert_eq!(
+        world.known(),
+        format!("# What Dardo knows of you\n\n- I walk\n\n{theirs}")
+    );
+}
+
+/// What it is for is in no file but theirs: beside it there is only a day for each name.
+#[tokio::test(flavor = "local")]
+async fn a_card_that_nobody_needed_for_long_is_told_once_they_name_it() {
+    let mut world = World::with_cards();
+    let file = knows_file(&world.places());
+    let days = file.with_extension("json");
+    fs::create_dir_all(world.places().folder).unwrap();
+    fs::write(&file, "## Marta\nMy partner\n## Nora\nMy sister").unwrap();
+    fs::write(&days, r#"{"Marta": "2020-01-01", "Nora": "2020-01-01"}"#).unwrap();
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    settle().await;
+    let own = world.brains.started().last().unwrap().remembered.clone();
+    assert_eq!((own.told(), world.knows().len()), (None, 2));
+    own.need(|_| vec!["Marta".into()]);
+    world.say("say", json!({"text": "Done."})).await;
+    assert!(own.told().is_some_and(|told| told.ends_with("\n- Marta: My partner")));
+    let kept: HashMap<String, String> = serde_json::from_str(&fs::read_to_string(&days).unwrap()).unwrap();
+    let kept = ["Marta", "Nora"].map(|name| kept[name].as_str());
+    assert!(kept[0] > "2020-01-01" && kept[1] == "2020-01-01", "{kept:?}");
+    world.wish(Wish::Forget).await;
+    assert!(!file.exists() && !days.exists());
+}
+
+/// What they wrote there themselves and nobody may hear is known to no brain, and goes with the rest.
+#[tokio::test(flavor = "local")]
+async fn no_brain_gets_a_secret_and_forget_all_takes_it() {
+    let mut world = World::with_cards();
+    let theirs = "- I walk\n\n## The door\nIts code is 4711\n";
+    fs::create_dir_all(world.places().folder).unwrap();
+    fs::write(knows_file(&world.places()), theirs).unwrap();
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    settle().await;
+    assert_eq!(world.knows(), ["I walk"]);
+    let own = world.brains.started().last().unwrap().remembered.clone();
+    own.change(|all| all[0] = "I run".into());
+    world.say("say", json!({"text": "Noted."})).await;
+    assert!(world.known().ends_with("- I run\n\n## The door\nIts code is 4711\n"));
+    own.clear();
+    world.say("say", json!({"text": "Gone."})).await;
+    assert!(!knows_file(&world.places()).exists());
+    assert!(!world.view().knows_them);
+}
+
+/// Also what an older app noted by itself, and with no cards the file where theirs wait. What they asked for lately is
+/// no part of it.
+#[tokio::test(flavor = "local")]
+async fn forget_all_leaves_nothing_in_either_file() {
+    for mut world in [World::with_cards(), World::new()] {
+        let (theirs, before) = (knows_file(&world.places()), memory_file(&world.places()));
+        fs::write(&theirs, "## Marta\nMy partner").unwrap();
+        let noted = r#"{"tasks": [{"text": "open Notes"}], "preferences": [{"text": "I use Arc"}],
+            "remembered": [{"text": "I walk"}]}"#;
+        fs::write(&before, noted).unwrap();
+        world.start();
+        world.until(|view| view.doing.is_some()).await;
+        settle().await;
+        assert_eq!(world.knows()[0], "I walk");
+        world.brains.started().last().unwrap().remembered.clear();
+        world.say("say", json!({"text": "Gone."})).await;
+        assert_eq!(world.knows(), [""; 0]);
+        assert!(!theirs.exists());
+        let left = Memory::load(&before);
+        assert_eq!(left.context(), "Recent tasks (newest first): open Notes");
+        assert_eq!(left.told(), [""; 0]);
+    }
+}
+
+#[tokio::test(flavor = "local")]
+async fn delete_all_takes_the_file_too() {
+    let mut world = World::with_cards();
+    fs::create_dir_all(world.places().folder).unwrap();
+    fs::write(knows_file(&world.places()), "## Marta\nMy partner").unwrap();
+    world.start();
+    world.until(|view| view.knows_them).await;
+    settle().await;
+    assert_eq!(world.knows(), ["Marta: My partner"]);
+    world.wish(Wish::Forget).await;
+    assert!(!knows_file(&world.places()).exists());
+    assert_eq!(world.knows(), [""; 0]);
+    assert!(!world.view().keeps_anything());
+}
+
+fn marta() -> Card {
+    Card {
+        name: "Marta".into(),
+        text: "My partner".into(),
+        ..Card::default()
+    }
+}
+
+/// The one request that is still under way learns a card, and no other begins before that.
+#[tokio::test(flavor = "local")]
+async fn what_they_tell_it_after_delete_all_is_kept() {
+    let mut world = World::with_cards();
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    settle().await;
+    world.wish(Wish::Forget).await;
+    let own = world.brains.started().last().unwrap().remembered.clone();
+    own.change_book(|book| book.cards.push(marta()));
+    world.say("say", json!({"text": "Noted."})).await;
+    assert_eq!(world.known(), "# What Dardo knows of you\n\n## Marta\nMy partner\n");
+    assert_eq!(world.knows(), ["Marta: My partner"]);
+}
+
+/// A session that ends because of that can still learn one.
+#[tokio::test(flavor = "local")]
+async fn what_they_tell_it_as_their_settings_break_is_kept() {
+    let mut world = World::with_cards();
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    settle().await;
+    let own = world.brains.started().last().unwrap().remembered.clone();
+    world.set("cards = ");
+    world.change(|settings| settings.model = Some(GEMINI.into())).await;
+    assert!(world.view().problem.is_some());
+    own.change_book(|book| book.cards.push(marta()));
+    world.wish(Wish::Stop).await;
+    assert_eq!(world.known(), "# What Dardo knows of you\n\n## Marta\nMy partner\n");
+}
+
+/// They turn cards off while they want no memory, and later they want one.
+#[tokio::test(flavor = "local")]
+async fn what_waits_in_their_file_is_told_once_they_want_memory() {
+    let mut world = World::new();
+    world.settings.memory = false;
+    let theirs = "- I walk\n\n## Marta\nMy partner\n";
+    fs::write(knows_file(&world.places()), theirs).unwrap();
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    settle().await;
+    assert_eq!(world.known(), theirs);
+    world.change(|settings| settings.memory = true).await;
+    assert_eq!(world.knows(), ["I walk"]);
+    assert_eq!(world.known(), "# What Dardo knows of you\n\n## Marta\nMy partner\n");
+}
+
+#[tokio::test(flavor = "local")]
+async fn without_memory_the_file_is_neither_read_nor_written() {
+    let mut world = World::with_cards();
+    world.settings.memory = false;
+    let theirs = "- I walk\n## Marta\nMy partner";
+    fs::create_dir_all(world.places().folder).unwrap();
+    fs::write(knows_file(&world.places()), theirs).unwrap();
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    settle().await;
+    let own = world.brains.started().last().unwrap().remembered.clone();
+    assert!(own.book().is_none());
+    world.wish(Wish::Ask("write to Marta".into())).await;
+    assert_eq!((own.told(), world.known()), (None, theirs.into()));
+    // They want one, and later none again.
+    world.change(|settings| settings.memory = true).await;
+    world.wish(Wish::Ask("write to Marta".into())).await;
+    assert_eq!(world.knows(), ["I walk", "Marta: My partner"]);
+    world.change(|settings| settings.memory = false).await;
+    assert!(own.book().is_none());
+    assert_eq!(world.known(), theirs);
+}
+
 #[tokio::test(flavor = "local")]
 async fn a_rehearsal_only_shows_what_it_would_do() {
     let world = World::ready().await;
@@ -1177,6 +1442,31 @@ async fn an_answer_takes_the_pictures_to_no_other_display() {
     settle().await;
     world.wish(Wish::Ask("and what is this?".into())).await;
     assert_eq!(world.mac.looks_at(), looks_at(RIGHT), "the pointer lies there still");
+}
+
+/// They read on the right, with the pointer there, and the app with the keys is on the left. They ask twice, and move
+/// nothing in between.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_second_question_is_about_what_they_look_at_too() {
+    let mut world = World::new();
+    world.settings.mode = Mode::Background;
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    world.see().await;
+    world.mac.desk.point(Point::new(600.0, 10.0));
+    let mut looked = vec![];
+    for at in [10.0, 20.0] {
+        world.wish(Wish::Talk(true)).await;
+        looked.push(world.mac.looks_at());
+        world.let_go().await;
+        let asked = json!({"at": at, "said": "what does this say?"});
+        world.say("order.began", asked).await;
+        sleep(Duration::from_millis(1200)).await;
+        settle().await;
+        looked.push(world.mac.looks_at());
+    }
+    let theirs = Some(Sight::Screen(Some(RIGHT)));
+    assert!(looked.iter().all(|at| *at == theirs), "{looked:?}");
 }
 
 #[tokio::test(flavor = "local")]
@@ -2377,6 +2667,23 @@ async fn they_say_whether_it_may() {
     assert_eq!((answers(), world.scene().asks), (vec![("q4".into(), false)], None));
 }
 
+/// With the talk keys held, too. Nothing else shows beside a question.
+#[tokio::test(flavor = "local")]
+async fn its_card_says_that_nobody_heard_them() {
+    let world = World::ready().await;
+    let error = json!({"code": "audio", "message": "No speech heard"});
+    let question = json!({"confirm_id": "q1", "summary": "Press Send?", "countdown_s": 60.0});
+    world.say("confirm.request", question).await;
+    for _ in 0..2 {
+        world.say("error", error.clone()).await;
+        assert_eq!(world.scene().pill, "No speech heard\nPress Send?");
+    }
+    world.touch(Touch::Yes).await;
+    assert_eq!((answers(&world), world.scene().asks), (vec![("q1".into(), true)], None));
+    world.say("error", error).await;
+    assert_eq!(world.scene().pill, "No speech heard");
+}
+
 /// What the user, or their silence, said to each question.
 fn answers(world: &World) -> Vec<(String, bool)> {
     let heard = world.brain().heard().into_iter();
@@ -2702,9 +3009,15 @@ async fn the_brain_knows_what_is_open_when_they_begin_to_talk() {
         begins().await;
         assert_eq!(open.list(), [name], "as it is now");
     }
-    world.change(|settings| settings.only_app = Some("Mail".into())).await;
+    // The apps are still being asked.
+    let (say, later) = oneshot::channel();
+    world.mac.open_later.replace(Some(later));
     begins().await;
+    world.change(|settings| settings.only_app = Some("Mail".into())).await;
     assert!(open.list().is_empty(), "only Mail is shared");
+    let _ = say.send(());
+    begins().await;
+    assert!(open.list().is_empty(), "nor what comes late");
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]

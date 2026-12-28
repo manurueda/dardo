@@ -81,8 +81,6 @@ try_again = "വീണ്ടും ശ്രമിക്കുക"
 read = "വായിക്കുക"
 # en: Say “open Notes”
 say_something = "“open Notes” എന്ന് പറയൂ"
-# en: Work behind my windows
-works_behind = "വിൻഡോകൾക്ക് പിന്നിൽ ജോലി ചെയ്യുക"
 # en: Recording your voice
 records = "നിങ്ങളുടെ ശബ്ദം റെക്കോർഡ് ചെയ്യുന്നു"
 # en: Settings
@@ -148,8 +146,8 @@ microphone.short = "Dardo-യ്ക്ക് Microphone ഓണാക്കൂ"
 microphone.full = "Dardo-യ്ക്ക് നിങ്ങളെ കേൾക്കാനാകുന്നില്ല. System Settings > Privacy & Security > Microphone എന്നതിൽ Dardo ഓണാക്കൂ."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo-യ്ക്ക് അനുമതി ചില ആപ്പുകളിൽ മാത്രം"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "നിങ്ങൾ തിരഞ്ഞെടുത്ത ആപ്പുകൾ മാത്രം ഉപയോഗിക്കാനാണ് macOS Dardo-യെ അനുവദിക്കുന്നത്, അത് ടൈപ്പ് ചെയ്യുന്നത് നഷ്ടപ്പെട്ടേക്കാം. System Settings > Privacy & Security > System & App Protection Override എന്നതിൽ Dardo-യ്ക്ക് Mac മുഴുവൻ ഉപയോഗിക്കാൻ അനുമതി നൽകൂ, അല്ലെങ്കിൽ ആ ആപ്പുകളിലൊന്നിൽ ജോലി ചെയ്യാൻ മെനുവിലെ “വിൻഡോകൾക്ക് പിന്നിൽ ജോലി ചെയ്യുക” ഓണാക്കൂ."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "നിങ്ങൾ തിരഞ്ഞെടുത്ത ആപ്പുകൾ മാത്രം ഉപയോഗിക്കാനാണ് macOS Dardo-യെ അനുവദിക്കുന്നത്, അത് ടൈപ്പ് ചെയ്യുന്നത് നഷ്ടപ്പെട്ടേക്കാം. System Settings > Privacy & Security > System & App Protection Override എന്നതിൽ Dardo-യ്ക്ക് Mac മുഴുവൻ ഉപയോഗിക്കാൻ അനുമതി നൽകൂ, അല്ലെങ്കിൽ ആ ആപ്പുകളിലൊന്നിൽ ജോലി ചെയ്യാൻ Dardo-യുടെ സെറ്റിംഗ്സിലെ “വിൻഡോകൾക്ക് പിന്നിൽ ജോലി ചെയ്യുക” ഓണാക്കൂ."
 # en: Dardo could not stop for you
 cannot_be_stopped = "പറഞ്ഞാലും Dardo-യ്ക്ക് നിർത്താനാകില്ല"
 # en: Your settings file has a mistake
@@ -503,6 +501,8 @@ microphone = "മൈക്ക്"
 system_default = "സിസ്റ്റം ഡിഫോൾട്ട്"
 # en: One that is not connected
 not_connected = "കണക്റ്റ് ചെയ്യാത്ത ഒന്ന്"
+# en: Work behind my windows
+works_behind = "വിൻഡോകൾക്ക് പിന്നിൽ ജോലി ചെയ്യുക"
 # en: Text size of answers
 text_size = "മറുപടികളുടെ ടെക്സ്റ്റ് വലുപ്പം"
 # en: Standard
@@ -982,16 +982,6 @@ step = "{at} / {all}"
 # en: Nothing is on your list
 empty = "നിങ്ങളുടെ ലിസ്റ്റിൽ ഒന്നുമില്ല"
 
-# en: Show the list
-open = "ലിസ്റ്റ് കാണിക്കുക"
-# en: Hide it until something changes
-hide = "എന്തെങ്കിലും മാറുന്നതുവരെ മറയ്ക്കുക"
-# en: Close the list
-close = "ലിസ്റ്റ് അടയ്ക്കുക"
-
-# en: Show my list in the corner
-in_corner = "എന്റെ ലിസ്റ്റ് സ്ക്രീനിന്റെ മൂലയിൽ കാണിക്കുക"
-
 # en: {count} done
 several.one = "{count} എണ്ണം കഴിഞ്ഞു"
 # en: {count} done
@@ -1004,8 +994,20 @@ waits = "നിങ്ങളുടെ സമ്മതം കാക്കുന്
 asks = "നിങ്ങളുടെ മറുപടി കാക്കുന്നു"
 # en: Stopped: say “go on”
 stopped = "നിർത്തി: “go on” എന്നു പറയൂ"
+
+# en: Show the list
+open = "ലിസ്റ്റ് കാണിക്കുക"
+# en: Hide it until something changes
+hide = "എന്തെങ്കിലും മാറുന്നതുവരെ മറയ്ക്കുക"
+# en: Close the list
+close = "ലിസ്റ്റ് അടയ്ക്കുക"
+
+# en: Show my list in the corner
+in_corner = "എന്റെ ലിസ്റ്റ് സ്ക്രീനിന്റെ മൂലയിൽ കാണിക്കുക"
+
 # en: There are no steps to see now
 no_steps = "ഇപ്പോൾ കാണാൻ ഘട്ടങ്ങളൊന്നുമില്ല"
+
 # en: Write to {who}
 write_to = "{who} എന്ന ചാറ്റിലേക്ക് മെസേജ്"
 # en: go on
@@ -1073,6 +1075,9 @@ they_stop_it = "ഞാൻ നിർത്തുമ്പോൾ"
 at_once = "ഇപ്പോൾ"
 # en: Stop
 stop = "നിർത്തുക"
+# en: See it
+see = "കാണുക"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "നിർത്തി, കാരണം ഓരോ തവണയും പരാജയപ്പെടുന്നു: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1087,8 +1092,26 @@ no_yes = "ഇത് നിങ്ങളുടെ സമ്മതത്തിന�
 used_up = "കാത്തിരിക്കുന്നു: Claude പ്ലാൻ തീർന്നു"
 # en: Stopped: {what}
 stopped = "നിർത്തി: {what}"
-# en: See it
-see = "കാണുക"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "{text} {app}-ലെ {who} ചാറ്റിൽ {time} ഇടവിട്ട്, നിങ്ങൾ നിർത്തുംവരെ ചോദിക്കാതെ അയയ്ക്കട്ടെ?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "{text} {app}-ലെ {who} ചാറ്റിൽ {time} ഇടവിട്ട്, {end} വരെ ചോദിക്കാതെ അയയ്ക്കട്ടെ?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "{text} {app}-ലെ {who} ചാറ്റിൽ {time} ഇടവിട്ട്, {what} എന്ന് കാണുംവരെ ചോദിക്കാതെ അയയ്ക്കട്ടെ?"
+# en: Send {text} to {who} in {app} once without asking?
+send_times.one = "{text} {app}-ലെ {who} ചാറ്റിൽ ചോദിക്കാതെ ഒരു തവണ അയയ്ക്കട്ടെ?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "{text} {app}-ലെ {who} ചാറ്റിൽ {time} ഇടവിട്ട്, ആകെ {count} തവണ ചോദിക്കാതെ അയയ്ക്കട്ടെ?"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "{text} {app}-ലെ {who} ചാറ്റിൽ, {what} എന്ന് കണ്ടാലുടൻ ചോദിക്കാതെ അയയ്ക്കട്ടെ?"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "{text} {app}-ലെ {who} ചാറ്റിൽ, {what} എന്ന് കാണുമ്പോഴെല്ലാം ചോദിക്കാതെ അയയ്ക്കട്ടെ?"
+# en: I have sent {text} to {who} in {app}. Go on without asking?
+go_on.one = "{text} {app}-ലെ {who} ചാറ്റിൽ അയച്ചു. ചോദിക്കാതെ തുടരട്ടെ?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "{text} {app}-ലെ {who} ചാറ്റിൽ {count} തവണ അയച്ചു. ചോദിക്കാതെ തുടരട്ടെ?"
+# en: a text about {what}
+new_words = "{what} സംബന്ധിച്ച മെസേജ്"
 
 [asks]
 # en: Close this tab
@@ -1416,6 +1439,18 @@ held = "ഒന്നും ചെയ്തിട്ടില്ല: ആപ്പ
 # en: You went on elsewhere, so I did not type this.
 went_on = "നിങ്ങൾ മറ്റൊരിടത്തേക്ക് പോയി, അതിനാൽ ഞാൻ ഇത് ടൈപ്പ് ചെയ്തില്ല."
 
+[undone]
+# en: As it was.
+as_it_was = "പഴയപടിയാക്കി."
+# en: I left what you changed.
+yours_stays = "നിങ്ങൾ മാറ്റിയത് അങ്ങനെതന്നെ വിട്ടു."
+# en: That has gone out already.
+went_out = "അത് ഇനി തിരിച്ചെടുക്കാനാവില്ല."
+# en: Its app asks something first, so I left it.
+app_asks_first = "ആപ്പ് ആദ്യം എന്തോ ചോദിക്കുന്നു, അതിനാൽ അങ്ങനെതന്നെ വിട്ടു."
+# en: I couldn't put all of it back.
+not_all_of_it = "എല്ലാം പഴയപടിയാക്കാനായില്ല."
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "മനസ്സിലായി. എപ്പോൾ വേണമെങ്കിലും **{says}** എന്ന് പറയൂ."
@@ -1425,6 +1460,16 @@ change_it = "{says} എന്നാൽ {means}. ഇത് മാറ്റട്�
 already_means = "{says} എന്നാൽ ഇപ്പോൾ തന്നെ {means} എന്നാണ് അർത്ഥം."
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says} ഇപ്പോൾ തന്നെ മറ്റൊരു കാര്യം ചെയ്യുന്നുണ്ട്, അതിനാൽ വേറെ വാക്ക് തിരഞ്ഞെടുക്കൂ."
+
+[knows]
+# en: What Dardo knows of you
+title = "നിങ്ങളെക്കുറിച്ച് Dardo-യ്ക്ക് അറിയാവുന്നത്"
+# en: also
+also = "മറ്റ് പേരുകൾ"
+# en: opens
+opens = "തുറക്കുന്നത്"
+# en: until
+until = "അവസാന ദിവസം"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1504,8 +1549,8 @@ gone = "നിങ്ങളുടെ മെസേജ് ഇപ്പോൾ Claude
 
 # en: It is open.
 is_open = "അത് തുറന്നിട്ടുണ്ട്."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "അത് തുറന്നിട്ടുണ്ട്, പക്ഷേ നിങ്ങളുടെ വിൻഡോകൾക്ക് പിന്നിലാണ്. അത് കാണാൻ, Dardo-യുടെ മെനുവിൽ “{switch}” ഓഫാക്കൂ."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "അത് തുറന്നിട്ടുണ്ട്, പക്ഷേ നിങ്ങളുടെ വിൻഡോകൾക്ക് പിന്നിലാണ്. അത് കാണാൻ, Dardo-യുടെ സെറ്റിംഗ്സിൽ “{switch}” ഓഫാക്കൂ."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "ഞാൻ ഒരു ചിത്രം നിങ്ങളുടെ ക്ലിപ്പ്ബോർഡിലേക്ക് കോപ്പി ചെയ്തു. നിങ്ങൾ മുമ്പ് കോപ്പി ചെയ്തത് ഇപ്പോൾ അതിലില്ല."
@@ -1644,6 +1689,10 @@ note = "Dardo നോട്ട്: {says}"
 to_do = "ചെയ്യാനുള്ളത്: {what}"
 # en: Done: {what}
 done = "പൂർത്തിയായി: {what}"
+# en: {count} step
+steps.one = "{count} ഘട്ടം"
+# en: {count} steps
+steps.other = "{count} ഘട്ടം"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1652,6 +1701,8 @@ is_done = "പൂർത്തിയായി"
 goes_on = "നടക്കുന്നു"
 # en: waiting
 waits = "കാത്തിരിക്കുന്നു"
+# en: waits for you
+waits_for_you = "നിങ്ങളെ കാക്കുന്നു"
 # en: skipped
 is_skipped = "ഒഴിവാക്കി"
 # en: did not work
@@ -1664,13 +1715,6 @@ marked_done = "പൂർത്തിയായി"
 marked_goes_on = "നടക്കുന്നു"
 # en: Not done
 marked_not_done = "ചെയ്തിട്ടില്ല"
-
-# en: {count} step
-steps.one = "{count} ഘട്ടം"
-# en: {count} steps
-steps.other = "{count} ഘട്ടം"
-# en: waits for you
-waits_for_you = "നിങ്ങളെ കാക്കുന്നു"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1716,6 +1760,26 @@ today = "{number}, ഇന്ന്"
 yesterday = "{number}, ഇന്നലെ"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "ഉപയോഗിക്കുന്ന Claude അക്കൗണ്ട് ഏതെന്ന് മെനുവിൽ കാണാം"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "Dardo ഇനി നിങ്ങളെ Claude Code-ൽ നിന്ന് സൈൻ ഔട്ട് ചെയ്യില്ല"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "ശബ്ദങ്ങളെ ഇനി നിങ്ങളുടെ “yes” ആയി തെറ്റിദ്ധരിക്കില്ല"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "നിങ്ങളുടെ മറുപടി കേട്ടില്ലെങ്കിൽ, ചോദ്യത്തിൽ തന്നെ അത് കാണാം"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "ആവർത്തിക്കുന്ന മെസേജിന് ഒറ്റത്തവണ “yes” പറഞ്ഞാൽ മതി"
+# en: “Remember that…” is kept in your own words
+better.remembers = "“Remember that…” നിങ്ങളുടെ വാക്കുകളിൽ തന്നെ സൂക്ഷിക്കും"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "“വിൻഡോകൾക്ക് പിന്നിൽ ജോലി ചെയ്യുക”: “പൊതുവായവ” പേജിൽ"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "ഇത് ഓണാണെങ്കിൽ, വിൻഡോയ്ക്ക് പിന്നിലെ ആപ്പ് Claude കാണും"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "നിങ്ങളെക്കുറിച്ച് Dardo ഓർക്കുന്നത് റിപ്പോർട്ടിൽ ഉണ്ടാകില്ല"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

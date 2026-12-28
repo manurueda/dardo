@@ -1,6 +1,7 @@
 //! What the user asked for. The safety gate has to know it: what they said to
 //! send is sent, and a click on something without a name is harmless or not by
-//! what it is for.
+//! what it is for. Where all that they want stands on a list ([`Work`]), it knows
+//! for which entry of that the lines run.
 
 mod open;
 
@@ -8,19 +9,27 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use dardo_gate::{
-    AskedFor, Asks, Effect, Effects, Reply, approves, asks_first, is_a_bare_no, is_another_try, is_still, is_worth,
-    is_yes_or_no, pays_for, reader, refers_back, says_how_it_pays,
+    AskedFor, Asks, Effect, Effects, Looked, Reply, approves, asks_first, is_a_bare_no, is_another_try, is_still,
+    is_worth, is_yes_or_no, pays_for, reader, refers_back, says_how_it_pays,
 };
-use dardo_lines::Element;
+use dardo_kernel::noted::{NoNotes, Noted, Notes, Who};
+use dardo_lines::{Element, LineId};
+use dardo_list::{Did, Id, Work};
 use dardo_live::{Since, names_it};
 use dardo_text::text::{len, suffix};
+use futures_util::future::{LocalBoxFuture, ready};
+use tokio::time::Instant;
 
 pub use self::open::{Open, Payments, Pressing};
 use super::agreed::Agreed;
 use super::paying::Paying;
+use super::remembered::{offers_to_keep, says_to_keep_it, wants_it_kept};
+use super::repeating::OneYes;
 
 /// Of what the user said, in characters. They see the end of it.
 pub const MAX_WORDS: usize = 400;
+/// So many things that were opened can be "this".
+const MOST_OPENED: usize = 5;
 
 /// What some lines are for.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -83,6 +92,8 @@ pub struct Theirs {
     pub now: String,
     /// What the model asked them, when they said yes to it and nothing else.
     pub yes_to: String,
+    /// What was opened for them of late, as the line said it: "remember that this is Lince".
+    pub opened: Vec<String>,
 }
 
 impl Theirs {
@@ -90,7 +101,7 @@ impl Theirs {
         Theirs {
             all: words.into(),
             now: words.into(),
-            yes_to: String::new(),
+            ..Theirs::default()
         }
     }
 }
@@ -222,6 +233,8 @@ pub struct Asked {
     let_go: RefCell<Option<String>>,
     /// What the model wrote for their last request, line by line.
     wrote: RefCell<String>,
+    /// What its lines have opened, before they spoke last and since.
+    opened: RefCell<[Vec<String>; 2]>,
     /// Nothing came of that request yet: no line, and not even a question.
     is_new: Cell<bool>,
     /// Who gets the messages that are written where the model is, as far as
@@ -240,6 +253,10 @@ pub struct Asked {
     sum: RefCell<Option<String>>,
     /// The payment that they were asked about last, for an app that shows what comes of it.
     paying: RefCell<Option<Rc<Paying>>>,
+    /// What its lines are for, on the list of all that they want.
+    works: Works,
+    /// It goes on by itself, and they may have said yes to the message that goes out by it.
+    one_yes: Option<Rc<OneYes>>,
 }
 
 impl Asked {
@@ -248,6 +265,19 @@ impl Asked {
             once: Some(cause.into()),
             ..Asked::default()
         })
+    }
+
+    /// The same for one turn of what goes on by itself.
+    pub fn in_a_turn(cause: Cause, one_yes: Option<Rc<OneYes>>) -> Rc<Asked> {
+        Rc::new(Asked {
+            once: Some(cause.into()),
+            one_yes,
+            ..Asked::default()
+        })
+    }
+
+    pub fn one_yes(&self) -> Option<&Rc<OneYes>> {
+        self.one_yes.as_ref()
     }
 
     /// What they said to a line of it that waited for them. Unless it was a
@@ -260,7 +290,7 @@ impl Asked {
             _ => {}
         }
         let words = match reply {
-            Reply::Yes | Reply::Nothing | Reply::Gone => return,
+            Reply::Yes | Reply::Nothing | Reply::Gone | Reply::Unasked(_) => return,
             Reply::No => "not yet",
             Reply::YesToAll(words) => words,
             Reply::Else(words) if asks.only_tells() => words,
@@ -743,9 +773,15 @@ impl Asked {
 
     fn notes(&self, words: &str, complete: bool, goes_on: bool) {
         self.let_go.take();
+        let nothing_came = self.is_new.get();
         if complete && !goes_on {
             self.wrote.take();
             self.is_new.set(true);
+            // A yes is to a question about what is there already.
+            if !approves(words) {
+                let [_, since] = self.opened.take();
+                self.opened.replace([since, vec![]]);
+            }
         }
         let mut said = self.said.borrow_mut();
         said.pop_if(|last| !last.complete);
@@ -753,10 +789,14 @@ impl Asked {
             // Nobody can agree to what is still to come.
             return;
         }
+        // "Remember something." "My office is 312": only now can anything come of the first. "Remember to delete that"
+        // is a request of its own.
+        let says_no_more = |last: &Said| wants_it_kept(&last.words) && AskedFor::in_words("").allows(&last.words);
+        let is_it = nothing_came && said.last().is_some_and(says_no_more);
         said.push(Said {
             words: words.into(),
             complete,
-            goes_on: goes_on || refers_back(words),
+            goes_on: goes_on || is_it || refers_back(words),
             to: self.told.borrow().clone(),
             settled: Effects::new(),
         });
@@ -764,25 +804,45 @@ impl Asked {
             *length += len(&said.words);
             (*length <= MAX_WORDS).then_some(())
         });
-        // The last one stays, however long it is.
-        let kept = too_old.count().max(1);
+        // The last one stays, however long it is. With a list each sentence comes by itself, and all of what they want now
+        // does.
+        let stays = match self.has_a_list() {
+            true => request(&said).len(),
+            false => 1,
+        };
+        let kept = too_old.count().max(stays);
         let old = said.len() - kept;
         said.drain(..old);
+    }
+
+    /// A line of it has opened this.
+    pub fn opens(&self, what: &str) {
+        let since = &mut self.opened.borrow_mut()[1];
+        since.push(what.into());
+        // They mean the last thing, and hardly ever one of many before it.
+        let old = since.len().saturating_sub(MOST_OPENED);
+        since.drain(..old);
     }
 
     /// `None`: somebody else put in words what this is for.
     pub fn in_their_words(&self) -> Option<Theirs> {
         let Some(cause) = &self.once else {
             let said = self.said.borrow();
-            let yes = said.last().filter(|said| approves(&said.words));
+            // "Keep it" is no yes to "Shall I forget it?".
+            let keeps_it = |said: &Said| says_to_keep_it(&said.words) && offers_to_keep(&said.to);
+            let yes = said.last().filter(|said| approves(&said.words) || keeps_it(said));
             return Some(Theirs {
                 all: lines(&said),
                 now: lines(request(&said)),
                 yes_to: yes.map(|said| said.to.clone()).unwrap_or_default(),
+                opened: self.opened.borrow().concat(),
             });
         };
         let cause = cause.borrow();
-        cause.is_theirs.then(|| Theirs::request(&cause.task))
+        cause.is_theirs.then(|| Theirs {
+            opened: self.opened.borrow().concat(),
+            ..Theirs::request(&cause.task)
+        })
     }
 
     pub fn cause(&self) -> Cause {
@@ -820,12 +880,182 @@ pub fn end(words: &str) -> &str {
     suffix(words, len(words).saturating_sub(MAX_WORDS))
 }
 
-#[cfg(test)]
-mod tests {
-    use std::slice;
+/// For which entry of the list the lines run, and who writes and counts them. A copy keeps the entry of its moment.
+#[derive(Clone)]
+struct Works {
+    /// All that they want. `None`: nobody writes that down, and all is as if they had finished.
+    list: Option<Rc<dyn Work>>,
+    /// Whoever counts.
+    notes: Rc<dyn Notes>,
+    /// The entry. `None`: the lines are for nothing that stands on the list.
+    id: Cell<Option<Id>>,
+    /// Whoever writes the lines.
+    who: Who,
+}
 
+impl Default for Works {
+    /// There is no list, and nobody counts.
+    fn default() -> Works {
+        Works {
+            list: None,
+            notes: Rc::new(NoNotes),
+            id: Cell::default(),
+            who: Who::Operator(0),
+        }
+    }
+}
+
+impl Works {
+    /// What the lines are for now, and the list on which it stands.
+    fn entry(&self) -> Option<(&dyn Work, Id)> {
+        self.list.as_deref().zip(self.id.get())
+    }
+}
+
+/// Its lines, and what they are for on the list of all that they want.
+impl Asked {
+    /// For a conversation. `work`: the list that it works from, if there is one. `notes`: whoever counts.
+    pub fn new(work: Option<Rc<dyn Work>>, notes: Rc<dyn Notes>) -> Asked {
+        let works = Works {
+            list: work,
+            notes,
+            ..Works::default()
+        };
+        Asked {
+            works,
+            ..Asked::default()
+        }
+    }
+
+    /// For lines that have a cause of their own, and are for the entry that this one is for now.
+    pub fn beside(&self, cause: Cause) -> Rc<Asked> {
+        let works = Works {
+            who: Who::Quick,
+            ..self.works.clone()
+        };
+        Rc::new(Asked {
+            once: Some(cause.into()),
+            works,
+            ..Asked::default()
+        })
+    }
+
+    /// The lines from now on are for this entry. `None`: for nothing on the list, and then none of them has to wait.
+    pub fn works_for(&self, entry: Option<Id>) {
+        self.works.id.set(entry);
+    }
+
+    /// Whether they are for one. The words of a step are those of the model that wrote the list: whoever makes an order of
+    /// them has no wish of the user in it.
+    pub fn is_for_an_entry(&self) -> bool {
+        self.works.entry().is_some()
+    }
+
+    /// Whether what nobody can take back may go out.
+    pub fn has_finished(&self) -> bool {
+        self.works.entry().is_none_or(|(list, id)| list.has_finished(id))
+    }
+
+    /// Whether words of theirs were lost since they asked for that.
+    pub fn is_in_doubt(&self) -> bool {
+        self.works.entry().is_some_and(|(list, id)| list.is_in_doubt(id))
+    }
+
+    /// Whether they looked for a word while they said that. See [`Asked::stay_silent`].
+    pub fn looked_for_a_word(&self) -> Looked {
+        self.works
+            .entry()
+            .map_or(Looked::Never, |(list, id)| list.looked_for_a_word(id))
+    }
+
+    /// Ends when they have been silent for so long that nothing more comes. False: they talk again before that.
+    pub fn stay_silent(&self) -> LocalBoxFuture<'_, bool> {
+        match self.works.entry() {
+            Some((list, _)) => list.stay_silent(),
+            None => Box::pin(ready(true)),
+        }
+    }
+
+    /// They said yes to a line of it.
+    pub fn is_sure(&self) {
+        if let Some((list, id)) = self.works.entry() {
+            list.is_sure(id);
+        }
+    }
+
+    /// Whether there is a list: then the app keeps what was there before a line.
+    pub fn has_a_list(&self) -> bool {
+        self.works.list.is_some()
+    }
+
+    /// The number of the order that the entry belongs to. 0: there is none.
+    pub fn order(&self) -> u32 {
+        self.works.entry().map_or(0, |(list, id)| list.order(id))
+    }
+
+    /// A line goes to the app now. `verb`: its name.
+    pub fn runs(&self, line: LineId, verb: &'static str) -> UnderWay {
+        if let Some((list, id)) = self.works.entry() {
+            list.runs(id, line);
+        }
+        UnderWay {
+            works: self.works.clone(),
+            line,
+            verb,
+            began: Instant::now(),
+            on: None,
+            ok: false,
+        }
+    }
+}
+
+/// A line that the app has, as the list knows. It and whoever counts hear of its end once: when it `ends`, or when
+/// nobody waits for that any more. Then it may have run all the same.
+#[must_use = "the line has ended when this is dropped"]
+pub struct UnderWay {
+    /// With the entry that it began for.
+    works: Works,
+    line: LineId,
+    verb: &'static str,
+    began: Instant,
+    on: Option<String>,
+    ok: bool,
+}
+
+impl UnderWay {
+    /// The app says what came of it. `on`: what it was done in, if anybody knows. `ok`: it did what it says.
+    pub fn ends(mut self, on: Option<String>, ok: bool) {
+        (self.on, self.ok) = (on, ok);
+    }
+}
+
+impl Drop for UnderWay {
+    fn drop(&mut self) {
+        let (line, on) = (self.line, self.on.take());
+        if let Some((list, id)) = self.works.entry() {
+            list.did(id, Did { line, on });
+        }
+        self.works.notes.note(Noted::Line {
+            id: self.works.id.get(),
+            who: self.works.who,
+            verb: self.verb,
+            began: self.began,
+            ok: self.ok,
+        });
+    }
+}
+
+#[cfg(test)]
+pub(crate) mod tests {
+    use std::slice;
+    use std::time::Duration;
+
+    use dardo_kernel::noted::Kept;
     use dardo_lines::Area;
     use dardo_lines::testing::element;
+    use dardo_list::{Ended, Given, Hand, Turn};
+    use futures_util::future::LocalBoxFuture;
+    use tokio::time::sleep;
 
     use super::*;
 
@@ -1451,6 +1681,39 @@ mod tests {
     }
 
     #[test]
+    fn what_they_want_remembered_they_may_say_next() {
+        for (first, says_no_more) in [
+            ("Recuerda una cosa.", true),
+            ("I want you to remember something.", true),
+            ("Acuérdate de borrar los correos de Theo.", false),
+            ("Abre Notas.", false),
+        ] {
+            let asked = Asked::default();
+            asked.hear(first, true, false);
+            asked.hear("Mi despacho es el 312.", true, false);
+            let now = asked.in_their_words().unwrap().now;
+            assert_eq!(now.starts_with(first), says_no_more, "{now}");
+        }
+    }
+
+    #[test]
+    fn to_keep_it_is_a_yes_to_that_question_alone() {
+        for (asks, says, is_yes) in [
+            ("Shall I remember that?", "Keep it.", true),
+            ("Shall I forget that your boss is Ana?", "Keep it.", false),
+            ("¿Olvido que tu jefa es Ana?", "No la olvides.", false),
+            ("¿Olvido que tu jefa es Ana?", "Sí.", true),
+        ] {
+            let asked = Asked::default();
+            asked.hear("what do you know of me", true, false);
+            asked.told(asks);
+            asked.hear(says, true, false);
+            let yes_to = asked.in_their_words().unwrap().yes_to;
+            assert_eq!(yes_to, if is_yes { asks } else { "" }, "{asks} {says}");
+        }
+    }
+
+    #[test]
     fn forgets_what_was_said_long_ago_and_nothing_of_a_request_in_writing() {
         let asked = Asked::default();
         asked.hear("send it", true, false);
@@ -1460,5 +1723,195 @@ mod tests {
         assert_eq!(asked.cause().task, "a".repeat(MAX_WORDS));
         let task = Cause::request("send it ".repeat(100));
         assert_eq!(Asked::once(task.clone()).cause(), task);
+    }
+
+    /// Where there is a list, each of their sentences comes by itself.
+    #[test]
+    fn all_of_an_order_counts_however_long_it_is() {
+        const FIRST: &str = "delete the old notes";
+        const MORE: &str = "and look for a train to the coast that leaves before nine";
+        for (asked, counts) in [(with_a_list().0, true), (Asked::default(), false)] {
+            asked.hear("read my mail", true, false);
+            asked.hear(FIRST, true, false);
+            assert!(asked.in_their_words().unwrap().all.starts_with("read my mail"));
+            for _ in 0..20 {
+                // Also while they are in the middle of the next one.
+                asked.hear("and look", false, true);
+                asked.hear(MORE, true, true);
+            }
+            let Theirs { all, now, .. } = asked.in_their_words().unwrap();
+            let kept = now.lines().count();
+            assert_eq!(all, now, "what was before it goes first");
+            assert_eq!((now.starts_with(FIRST), kept > 20), (counts, counts), "{kept}");
+            // They want something else, and then it is old.
+            asked.hear("open the calendar", true, false);
+            assert_eq!(asked.in_their_words().unwrap().now, "open the calendar");
+            assert!(asked.said.borrow().len() < 20);
+        }
+    }
+
+    /// An entry that they typed, so they have finished with it.
+    pub const TYPED: Id = 3;
+    /// One that they still talk of.
+    pub const SAID: Id = 4;
+
+    /// A list with those two, and what it was told of their lines. And whether words of theirs were lost, or they looked
+    /// for one: then they are [silent for so long](SILENT).
+    #[derive(Default)]
+    pub struct FakeWork(pub RefCell<Vec<(Id, Did)>>, pub Cell<bool>, pub Cell<Looked>);
+    pub const SILENT: Duration = Duration::from_secs(9);
+
+    impl Work for FakeWork {
+        fn next(&self, _: Hand) -> LocalBoxFuture<'_, Vec<Given>> {
+            unreachable!("only a hand takes something")
+        }
+
+        fn news(&self, _: Id) -> LocalBoxFuture<'_, Turn> {
+            unreachable!("only a hand waits for news")
+        }
+
+        fn did(&self, id: Id, did: Did) {
+            self.0.borrow_mut().push((id, did));
+        }
+
+        fn ends(&self, _: Id, _: Ended) {
+            unreachable!("only a hand lets go of something")
+        }
+
+        fn has_finished(&self, id: Id) -> bool {
+            id == TYPED
+        }
+
+        fn is_in_doubt(&self, _: Id) -> bool {
+            self.1.get()
+        }
+
+        fn is_sure(&self, _: Id) {
+            self.1.set(false);
+            self.2.set(Looked::Never);
+        }
+
+        fn looked_for_a_word(&self, _: Id) -> Looked {
+            self.2.get()
+        }
+
+        fn stay_silent(&self) -> LocalBoxFuture<'_, bool> {
+            Box::pin(async {
+                sleep(SILENT).await;
+                true
+            })
+        }
+
+        fn order(&self, id: Id) -> u32 {
+            10 * id
+        }
+    }
+
+    /// A conversation that works from a list, that list, and whoever counts.
+    pub fn with_a_list() -> (Asked, Rc<FakeWork>, Rc<Kept>) {
+        let (list, notes) = (Rc::new(FakeWork::default()), Rc::new(Kept::default()));
+        (Asked::new(Some(list.clone()), notes.clone()), list, notes)
+    }
+
+    /// The hand is at the next entry by the time the app has done a line, or nobody waits for that line any more.
+    #[tokio::test(start_paused = true)]
+    async fn a_line_is_told_once_and_for_the_entry_that_it_began_for() {
+        let (asked, list, notes) = with_a_list();
+        let start = Instant::now();
+        asked.works_for(Some(TYPED));
+        let first = asked.runs(7, "click");
+        sleep(Duration::from_secs(1)).await;
+        let later = Instant::now();
+        asked.works_for(Some(SAID));
+        let second = asked.runs(8, "type");
+        assert!(
+            list.0.borrow().is_empty() && notes.take().is_empty(),
+            "the app has them"
+        );
+        first.ends(Some("Notes".into()), true);
+        asked.works_for(None);
+        drop(second);
+        // These are for nothing on the list, or there is none.
+        for asked in [asked, Asked::new(None, notes.clone())] {
+            asked.runs(9, "say").ends(None, true);
+        }
+
+        let did = |line, on: Option<&str>| Did {
+            line,
+            on: on.map(Into::into),
+        };
+        let told = [(TYPED, did(7, Some("Notes"))), (SAID, did(8, None))];
+        assert_eq!(*list.0.borrow(), told);
+        let line = |id, verb, began, ok| Noted::Line {
+            id,
+            who: Who::Operator(0),
+            verb,
+            began,
+            ok,
+        };
+        let counted: Vec<Noted> = notes.take().into_iter().map(|(_, what)| what).collect();
+        assert_eq!(
+            counted,
+            [
+                line(Some(TYPED), "click", start, true),
+                line(Some(SAID), "type", later, false),
+                line(None, "say", later, true),
+                line(None, "say", later, true),
+            ]
+        );
+    }
+
+    #[test]
+    fn only_what_stands_on_a_list_waits_until_they_have_finished() {
+        let (asked, ..) = with_a_list();
+        assert!(asked.has_a_list());
+        for (entry, has_finished, order) in [(None, true, 0), (Some(TYPED), true, 30), (Some(SAID), false, 40)] {
+            asked.works_for(entry);
+            assert_eq!(
+                (asked.has_finished(), asked.order()),
+                (has_finished, order),
+                "{entry:?}"
+            );
+            assert_eq!(asked.is_for_an_entry(), entry.is_some());
+        }
+        let without: [Rc<Asked>; 3] = [
+            Rc::default(),
+            Asked::once(Cause::this_line()),
+            Rc::new(Asked::new(None, Rc::new(NoNotes))),
+        ];
+        for asked in without {
+            asked.works_for(Some(SAID));
+            assert_eq!(
+                (asked.has_a_list(), asked.has_finished(), asked.order()),
+                (false, true, 0)
+            );
+            assert!(!asked.is_for_an_entry(), "their words are their own");
+        }
+    }
+
+    /// "Louder", while Claude writes a letter for them.
+    #[tokio::test(start_paused = true)]
+    async fn a_quick_line_has_a_cause_of_its_own_and_the_entry_of_that_moment() {
+        let (asked, list, notes) = with_a_list();
+        asked.hear("write a letter", true, false);
+        asked.works_for(Some(TYPED));
+        let quick = asked.beside(Cause::this_line());
+        assert_eq!(quick.cause(), Cause::this_line());
+        assert_eq!(asked.cause().task, "write a letter");
+        // The conversation goes on with the next one.
+        asked.works_for(Some(SAID));
+        assert_eq!((quick.order(), asked.order()), (30, 40));
+        assert!(quick.has_a_list() && quick.has_finished() && !asked.has_finished());
+        let began = Instant::now();
+        quick.runs(7, "press").ends(None, true);
+        assert_eq!(*list.0.borrow(), [(TYPED, Did { line: 7, on: None })]);
+        let line = Noted::Line {
+            id: Some(TYPED),
+            who: Who::Quick,
+            verb: "press",
+            began,
+            ok: true,
+        };
+        assert_eq!(notes.take(), [(began, line)]);
     }
 }

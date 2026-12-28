@@ -9,7 +9,7 @@ use dardo_planner::line_on;
 use dardo_protocol::brain::{By, End, Order, OrderBegan, OrderLine};
 use serde::{Deserialize, Serialize};
 
-use crate::{Moment, kept};
+use crate::{Early, Moment, kept};
 
 /// Lines that do something in an app begin so.
 const ACTS: [&str; 12] = [
@@ -43,9 +43,13 @@ pub struct Entry {
     /// millionths of the screen. `None`: nobody can say.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub changed: Option<i64>,
+    /// How it went from their first sentence on. `None`: nobody told.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub early: Option<Early>,
 }
 
-/// In milliseconds after [`Entry::at`]. `None`: it did not come to that.
+/// In milliseconds after [`Entry::at`], below 0 while they still talked. `None`: it
+/// did not come to that.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Times {
@@ -91,7 +95,18 @@ pub struct Did {
 }
 
 impl Entry {
-    /// Without what nobody may read later. The lines are so from the start.
+    /// A line of the record as it has to be from now on. `None`: as it is.
+    pub(crate) fn anew(line: &str) -> Option<String> {
+        // Hardly any goes on.
+        if !kept::may_list(line) {
+            return None;
+        }
+        let entry: Entry = serde_json::from_str(line).ok()?;
+        let tidied = entry.clone().tidied();
+        (tidied != entry).then(|| serde_json::to_string(&tidied).ok())?
+    }
+
+    /// Without what nobody may read later. The lines are so from the start, unless an older version wrote them.
     pub(crate) fn tidied(self) -> Entry {
         let said = kept::words(&self.said);
         // Whoever tells why may repeat what they said.
@@ -103,13 +118,14 @@ impl Entry {
             why: self.why.map(|why| tidied(&why, &said)),
             said,
             app: self.app.map(|app| kept::on(&app)),
+            did: self.did.into_iter().map(Did::tidied).collect(),
             ..self
         }
     }
 }
 
-/// What the app hears while it goes on. `at`, `said` and `who`: as in its
-/// [`Entry`].
+/// What the app hears while it goes on. `at`, `said` and `who`: as its [`Entry`]
+/// would have them by then.
 pub fn began(at: &Moment, said: &str, who: Option<&str>) -> OrderBegan {
     OrderBegan {
         at: at.since_1970(),
@@ -128,11 +144,14 @@ impl From<Entry> for Order {
             wrote: did.wrote,
             on: did.on,
             how: did.how,
-            after_ms: did.ms,
+            // What was done while they still talked was there at once, for them.
+            after_ms: did.ms.max(0),
             seen: did.seen,
         };
+        // They may have said more of it since the app heard that it began.
+        let began = entry.early.as_ref().map_or(0, |early| early.began);
         Order {
-            at: entry.at.since_1970(),
+            at: entry.at.later(began).since_1970(),
             said: entry.said,
             by: entry.by,
             who: entry.who,
@@ -140,7 +159,7 @@ impl From<Entry> for Order {
             did: entry.did.into_iter().map(line).collect(),
             ended: entry.ended,
             why: entry.why,
-            took_ms: entry.ms.end,
+            took_ms: entry.ms.end.max(0),
         }
     }
 }
@@ -168,6 +187,13 @@ impl Did {
             ms,
             seen: None,
             looks: vec![],
+        }
+    }
+
+    fn tidied(self) -> Did {
+        Did {
+            how: kept::without_the_list(&self.line, self.how),
+            ..self
         }
     }
 
@@ -203,6 +229,11 @@ impl Did {
     /// When that was known, in milliseconds after [`Entry::at`].
     pub fn ms(&self) -> i64 {
         self.ms
+    }
+
+    /// [`Entry::at`] is so many milliseconds later than it was taken to be.
+    pub fn counts_from(&mut self, later: i64) {
+        self.ms -= later;
     }
 
     pub(crate) fn line(&self) -> &str {
@@ -271,6 +302,7 @@ mod tests {
             },
             talk_ms: Some(2300),
             changed: Some(1250),
+            early: None,
         }
     }
 
@@ -315,6 +347,29 @@ mod tests {
         let mut refused = Did::did_not_run("click 1 2", "denied: no", 5);
         refused.changed_nothing();
         assert_eq!((refused.worked(), refused.how.as_str()), (false, "denied: no"));
+    }
+
+    /// Since 0.4.80 one can stand in the record.
+    #[test]
+    fn a_list_of_theirs_that_an_older_version_kept_reaches_no_app() {
+        const LISTS: &str = "none has these words. This is kept: - I take the train";
+        let refused = |line: &str| Did {
+            how: LISTS.into(),
+            ..Did::did_not_run(line, "", 5)
+        };
+        let old = Entry {
+            did: vec![refused("forget \"the car\""), Did::ran("remember \"I walk\"", None, 9)],
+            ..entry()
+        };
+        let tidy = old.clone().tidied();
+        assert_eq!(tidy.clone().tidied(), tidy, "a second time changes nothing");
+        let line = |entry: &Entry| serde_json::to_string(entry).unwrap();
+        assert_eq!(Entry::anew(&line(&old)), Some(line(&tidy)));
+        for as_it_is in [&*line(&tidy), LINE, "", "half a line that says \"line\":\"forget "] {
+            assert_eq!(Entry::anew(as_it_is), None, "{as_it_is}");
+        }
+        let hows: Vec<String> = Order::from(old).did.into_iter().map(|line| line.how).collect();
+        assert_eq!(hows, ["none has these words. (32 letters)", OrderLine::OK]);
     }
 
     #[test]

@@ -1,5 +1,7 @@
 //! A session between a brain and a Mac that only pretend.
 
+mod undo;
+
 use std::cell::Cell;
 use std::time::Instant;
 
@@ -11,7 +13,7 @@ use dardo_kernel::job::Job;
 use dardo_lines::Button;
 use dardo_protocol::brain::{
     self, ClientEvent, ClientState, CommandResult, ConfirmReply, Incoming, InkShape, InputAudioEnd, InputNack,
-    InputTextAppend, LiveStart, Paid, Unread, encode_brain,
+    InputTextAppend, LiveStart, Paid, Unread, Unseen, encode_brain,
 };
 use dardo_protocol::{NackScope, NotDone, Payment, Say};
 use dardo_system::testing::{FakeDesk, FakeElement};
@@ -81,6 +83,17 @@ impl World {
             let make = move || Runner::new(desk, OwnWindows::default(), Box::new(sent), Box::new(workspace));
             Rc::new(Hands::start(make).unwrap())
         };
+        World::open(&settings, desk, hands, sent, workspace)
+    }
+
+    /// A session on that Mac, which may have had another one.
+    fn open(
+        settings: &Settings,
+        desk: Arc<FakeDesk>,
+        hands: Rc<Hands>,
+        sent: FakePoster,
+        workspace: FakeWorkspace,
+    ) -> World {
         let (app, brain) = Connection::pair();
         let (busy, stops) = (Rc::new(Cell::new(false)), Rc::<Cell<Stops>>::default());
         let alone = Rc::<RefCell<Option<oneshot::Receiver<Vec<u8>>>>>::default();
@@ -103,7 +116,7 @@ impl World {
                 }
             }),
         };
-        let (session, told) = Session::open(Plan::of(&settings), app.told, devices);
+        let (session, told) = Session::open(Plan::of(settings), app.told, devices);
         let session = Rc::new(session);
         let (eyes, seen) = unbounded_channel();
         let work = Job::spawn({
@@ -342,6 +355,9 @@ macro_rules! told {
             .await
     };
 }
+
+// It uses that.
+mod behind;
 
 fn click(at: Point) -> Vec<(Input, To)> {
     let (button, count) = (Button::Left, 1);
@@ -1177,6 +1193,21 @@ async fn the_brain_hears_whether_a_list_holds_all_there_is() {
     }
 }
 
+/// Before a question whose yes is good for more than one message.
+#[tokio::test(flavor = "local")]
+async fn the_brain_hears_whether_the_card_shows_all_of_a_question() {
+    let mut world = World::new(|_| {});
+    let short = "Send “How is it going?” to Ada in Chat every 10 min without asking, until you stop it?";
+    for (question, fits) in [
+        (short.to_owned(), cfg!(target_os = "macos")),
+        (short.replace("How", &"How ".repeat(30)), false),
+    ] {
+        world.says(ev::AX_QUERY, json!({"query_id": "ax_1", "fits": question}));
+        let found = world.found().await;
+        assert_eq!((&*found.query_id, found.fits), ("ax_1", Some(fits)), "{question}");
+    }
+}
+
 #[tokio::test(flavor = "local")]
 async fn the_brain_learns_what_has_the_keys_when_no_picture_leaves_either() {
     let mut world = World::new(|_| {});
@@ -1206,6 +1237,41 @@ async fn the_brain_learns_what_a_click_would_press() {
     assert_eq!((&*save.query_id, save.elements.len()), ("ax_1", 1));
     assert_eq!(save.elements[0].title.as_deref(), Some("Save"));
     assert_eq!((&*nothing.query_id, nothing.elements.len()), ("ax_2", 0));
+}
+
+/// An address can hold a key, so none goes out that nobody asked for.
+#[tokio::test(flavor = "local")]
+async fn the_brain_learns_where_a_link_leads_only_when_it_asks_for_that() {
+    let mut world = World::new(|_| {});
+    let element = |role| FakeElement::new(role).of(EDITOR);
+    let address = |address: &str| Attribute::Text(address.into());
+    let link = element("AXLink")
+        .titled("Trains")
+        .placed(Rect::new(20.0, 20.0, 40.0, 20.0));
+    let link = link.with("AXURL", address("https://example.org/trains?at=night"));
+    let page = element("AXWebArea").placed(SCREEN).around(&[link]);
+    let page = page.with("AXURL", address("https://example.org/"));
+    let window = element("AXWindow").placed(SCREEN).around(&[page]);
+    let windows = Attribute::Elements(vec![window]);
+    world
+        .desk
+        .describe(EDITOR, element("AXApplication").with("AXWindows", windows));
+    world.seen().await;
+    let at = json!({"x": 20, "y": 15, "frame_seq": 1});
+    let both = (
+        Some("https://example.org/trains?at=night"),
+        Some("https://example.org/"),
+    );
+    for (asks, told) in [
+        (json!({"query_id": "ax_1", "at": at}), (None, None)),
+        (json!({"query_id": "ax_1", "at": at, "leads": false}), (None, None)),
+        (json!({"query_id": "ax_1", "at": at, "leads": true}), both),
+    ] {
+        world.says(ev::AX_QUERY, asks);
+        let found = world.found().await.elements.remove(0);
+        assert_eq!((&*found.role, found.title.as_deref()), ("AXLink", Some("Trains")));
+        assert_eq!((found.link.as_deref(), found.page.as_deref()), told);
+    }
 }
 
 /// The brain asks for that while the user looks for their card.
@@ -1393,6 +1459,10 @@ async fn the_brain_learns_which_app_a_name_would_open() {
                 titles,
                 Vec::from_iter(title.map(|title| ("AXApplication", Some(title))))
             );
+            // Which of those that run it is, whatever it is called.
+            let ids: Vec<_> = found.elements.iter().map(|app| app.app.as_deref()).collect();
+            let id = title.map(|title| format!("org.example.{}", title.to_lowercase()));
+            assert_eq!(ids, Vec::from_iter(id.as_deref().map(Some)));
         }
         assert!(world.workspace.opened().is_empty() && !world.hands.work().is_acting());
     }

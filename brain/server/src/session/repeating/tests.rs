@@ -1,28 +1,53 @@
+use dardo_gate::early::Why;
 use dardo_kernel::decider::{DecideError, NOTHING_TO_SEE};
 use dardo_kernel::model::Cause;
 use dardo_kernel::testing::{Reply, ScriptedModel};
 use dardo_kernel::{Config, ModelError};
 use dardo_lines::Verb;
 use dardo_lines::testing::line;
+use dardo_list::{Ended, Hand, Hold, How, Work};
 use dardo_live::News;
 use dardo_protocol::brain::{RepeatTo, RepeatUntil};
+use futures_util::FutureExt;
 use serde_json::{Value, json};
 use tokio::time::Instant;
 
 use super::*;
-use crate::session::live::testing::{config, desk};
+use crate::session::live::testing::{config, desk, list, they_say, while_they_talk};
 use crate::session::testing::{World, judged, judged_by_words, named};
 
 const LOOK: &str = "every 60 look \"See whether Ada has written\" until \"Ada has written\"";
 
-/// What a line of a model asks for, after they have said that.
+/// What a line of a model asks for, after they have said that. One that sends and does not say what is written once more,
+/// as the model is told: it begins without a yes.
 fn wish(world: &World, text: &str) -> Result<String, String> {
-    wish_after(world, text, &Theirs::request(text))
+    let said = Theirs::request(text);
+    let begins = || at_once(world, text, &said);
+    match begins() {
+        Err(why) if why.contains("saying \"WORDS\"") => begins(),
+        answer => answer,
+    }
 }
 
-fn wish_after(world: &World, text: &str, said: &Theirs) -> Result<String, String> {
+/// Nobody is asked anything.
+fn at_once(world: &World, text: &str, said: &Theirs) -> Result<String, String> {
+    let answer = wish_after(world, text, said).now_or_never();
+    answer.unwrap_or_else(|| panic!("they are asked: {text}"))
+}
+
+pub(super) async fn wish_after(world: &World, text: &str, said: &Theirs) -> Result<String, String> {
     match line(text).verb {
-        Verb::Repeat(line) => wants(&world.place, line, said),
+        Verb::Repeat(line) => {
+            let asks_first = AskedFor::in_words(&said.all).asks_first();
+            wants(
+                &world.place,
+                || world.place.floor.take().map(Rc::new),
+                line,
+                said,
+                asks_first,
+            )
+            .await
+        }
         other => panic!("{other:?}"),
     }
 }
@@ -32,16 +57,16 @@ fn world() -> World {
     World::new(json!({"capabilities": ["repeats"]}), ScriptedModel::new([""; 0]))
 }
 
-async fn pass(seconds: u64) {
+pub(super) async fn pass(seconds: u64) {
     sleep(Duration::from_secs(seconds)).await;
 }
 
-fn found(world: &World) -> Vec<String> {
+pub(super) fn found(world: &World) -> Vec<String> {
     world.app.values("repeat.found", "what")
 }
 
 /// What the app was told of them last.
-fn told(world: &World) -> Value {
+pub(super) fn told(world: &World) -> Value {
     world.app.heard("repeats.now").pop().unwrap()["all"].take()
 }
 
@@ -578,6 +603,51 @@ async fn a_job_that_fails_each_time_ends_as_well() {
     assert_eq!(told(&world), json!([]));
 }
 
+/// They want this twice, in an app that they do not see. `unseen`: why no picture shows it afterwards.
+async fn saves_twice(world: &World, unseen: Option<&str>, judge: &str) {
+    world.services.record.keep(true);
+    answers(world, judge);
+    let works_in = json!({"app": "Chat", "unseen": unseen});
+    let state = json!({"held": [], "frontmost_app": "Notes", "pointer": {"x": 0, "y": 0}, "works_in": works_in});
+    world.say("client.state", state).await;
+    wish(world, "every 600 do \"Save the page and close it\" times 2").unwrap();
+    pass(4 * 3600).await;
+}
+
+/// Its last window closes with it, or a judge finds nothing to go by. They read that it was not checked, and it was done.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_nobody_could_look_at_is_done_no_more_often_than_they_wanted() {
+    for (mode, unseen, judge) in [
+        ("background", Some("gone"), SHOWN),
+        ("background", Some("no_window"), SHOWN),
+        ("background", None, NOTHING_TO_SEE),
+        ("drive", None, NOTHING_TO_SEE),
+    ] {
+        let terms = json!({"mode": mode, "capabilities": ["repeats"]});
+        let (world, _) = World::planning(terms, ["press tab\ndone \"It is saved.\""; 30]);
+        saves_twice(&world, unseen, judge).await;
+        let saved = world.app.lines().iter().filter(|line| *line == "press tab").count();
+        assert_eq!(saved, 2, "{mode} {unseen:?}");
+        let not_checked = "I could not confirm that it is done.";
+        assert_eq!(world.app.values("error", "message"), [not_checked; 2]);
+        assert_eq!((found(&world), told(&world)), (vec![], json!([])));
+    }
+}
+
+/// The line did not get through, and the model says all the same that it is done.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_plainly_failed_is_tried_again_though_nobody_could_look() {
+    const SAVES: &str = "press tab\n";
+    const DONE: &str = "done \"It is saved.\"\n";
+    let terms = json!({"mode": "background", "capabilities": ["repeats"]});
+    let replies = [SAVES, DONE, DONE, SAVES, DONE, SAVES, DONE, SAVES, DONE];
+    let (world, _) = World::planning(terms, replies);
+    // The app does not get the first two lines.
+    world.app.fails.borrow_mut().extend(["no_echo"; 2]);
+    saves_twice(&world, Some("gone"), SHOWN).await;
+    assert_eq!(world.orders().len(), 3, "the first was nothing");
+}
+
 /// A no is for this time.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn however_often_they_say_no_it_goes_on() {
@@ -651,6 +721,54 @@ async fn an_app_behind_others_is_looked_at_where_it_is() {
     pass(60).await;
     assert_eq!(found(&world), ["Ada has written"]);
     assert!(world.app.lines().is_empty(), "nothing came to the front");
+}
+
+/// An order by voice has worked in the chat just now. What this one waits for is on their screen, and is looked at as soon
+/// as that is in the pictures again.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_look_at_their_screen_is_none_at_an_app_behind_their_windows() {
+    let world = world();
+    answers(&world, NOT_SHOWN);
+    wish(&world, LOOK).unwrap();
+    pass(1).await;
+    assert_eq!(asked(&world), 1);
+    another_screen(&world);
+    world.app.show_the_chat();
+    pass(70).await;
+    assert_eq!(asked(&world), 1, "nobody is asked whether it is so in the chat");
+    answers(&world, SHOWN);
+    another_screen(&world);
+    pass(5).await;
+    assert_eq!(found(&world), ["Ada has written"]);
+}
+
+/// Its own job has worked in the chat just now, and the pictures are on their way back.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn whether_it_is_so_after_a_job_is_looked_up_on_their_screen() {
+    for comes_back in [true, false] {
+        let (world, _) = World::planning(json!({"capabilities": ["repeats"]}), ["press tab\ndone \"It is new\""]);
+        answers(&world, SHOWN);
+        world.services.decider.delay.set(Duration::from_millis(100));
+        // The model has to mean that it is done first, and says it twice.
+        let line = "every 600 do \"Reload the chat\" until \"Ada has written\"";
+        wish(&world, line).unwrap_err();
+        wish(&world, line).unwrap();
+        while world.app.lines().is_empty() {
+            sleep(Duration::from_millis(1)).await;
+        }
+        sleep(Duration::from_millis(50)).await;
+        world.app.show_the_chat();
+        while world.place.floor.is_busy() {
+            sleep(Duration::from_millis(1)).await;
+        }
+        sleep(Duration::from_millis(300)).await;
+        assert_eq!(asked(&world), 0);
+        if comes_back {
+            another_screen(&world);
+        }
+        pass(5).await;
+        assert_eq!(asked(&world), usize::from(comes_back));
+    }
 }
 
 /// Nothing comes to the front of what they do for a look, and they can put it there themselves.
@@ -818,6 +936,29 @@ async fn with_always_it_answers_each_one_once() {
     assert_eq!(world.orders().len(), 1);
 }
 
+/// Nobody gets it twice, so it is done once more after Dardo was opened again: the music has stopped, whenever that was.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_sends_nothing_is_done_again_after_an_opening() {
+    let plays =
+        "every 60 look \"See whether the music plays\" until \"The music has stopped\" then \"Start the music\" always";
+    let mut kept = vec![];
+    for _ in 0..2 {
+        let (world, _) = World::planning(json!({"capabilities": ["repeats"]}), ["done \"It plays\""; 12]);
+        world.services.record.keep(true);
+        answers(&world, SHOWN);
+        if kept.is_empty() {
+            wish(&world, plays).unwrap();
+        } else {
+            let kept = std::mem::take(&mut kept);
+            world.services.repeats.change(|all| *all = Repeats::read(kept));
+        }
+        pass(70).await;
+        assert_eq!(world.orders().len(), 1);
+        let all = |all: &Repeats| all.all().iter().map(|one| serde_json::to_value(one).unwrap()).collect();
+        kept = world.services.repeats.read(all);
+    }
+}
+
 /// "No, tell me when Theo has": the same picture says something else of that.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn another_question_about_the_same_picture_is_asked() {
@@ -889,10 +1030,8 @@ async fn a_doubt_is_over_once_a_look_has_taken_its_place() {
     let look = "every 60 look \"See whether there are tickets\" until \"There are tickets\" then \"Open the shop\"";
     let look = wish(&world, look);
     pass(300).await;
-    let again = wish(
-        &world,
-        "every 60 do \"Write to Ada that there are tickets\" until \"There are tickets\"",
-    );
+    let again = "every 60 do \"Write to Ada that there are tickets\" until \"There are tickets\"";
+    let again = at_once(&world, again, &Theirs::request(again));
     assert!(first.is_err() && look.is_ok());
     assert!(again.is_err(), "it would do so at once: {again:?}");
 }
@@ -957,18 +1096,20 @@ async fn only_what_they_said_goes_on_by_itself() {
         "every 60 tell \"Call this number\"",
         &format!("{LOOK} then \"Send the report to Theo\""),
     ] {
-        let refused = wish_after(&world, line, &said).unwrap_err();
+        let refused = at_once(&world, line, &said).unwrap_err();
         assert!(refused.contains("in what the user said"), "{line}: {refused}");
     }
     pass(1).await;
     assert_eq!(told(&world), json!([]));
     // They see that one begin, and it only shows them something.
-    wish_after(&world, LOOK, &said).unwrap();
+    at_once(&world, LOOK, &said).unwrap();
     let agreed = Theirs {
         yes_to: "Shall I send the report to Theo every hour?".into(),
         ..Theirs::request("yes")
     };
-    wish_after(&world, line, &agreed).unwrap();
+    let refused = at_once(&world, line, &agreed).unwrap_err();
+    assert!(refused.contains("saying"), "it has to say what goes out: {refused}");
+    at_once(&world, line, &agreed).unwrap();
     pass(1).await;
     assert_eq!(told(&world).as_array().unwrap().len(), 2);
 }
@@ -1133,6 +1274,49 @@ async fn nothing_is_done_while_they_talk() {
     world.place.client.is_understood();
     pass(5).await;
     assert_eq!(world.orders().len(), 1);
+}
+
+/// What it does while they talk is only what they ask for just then. A job comes after that and as ever, and what waits for
+/// their last word is nothing to it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_job_begins_nothing_early_and_lets_nothing_go_that_waits_for_their_last_word() {
+    for is_cut_off in [false, true] {
+        let can = json!({"mode": "drive", "capabilities": ["ax.at", "repeats", "undo"]});
+        let world = World::with(can, ScriptedModel::new([""; 0]), while_they_talk());
+        // It is asked once more after each click, since nothing on the screen has changed.
+        let twice = [CLICKS, "DONE Done.", CLICKS, "DONE Done."];
+        world.services.kept.replace(Some(ScriptedModel::new(twice)));
+        world.app.there.replace(Some(named("AXButton", "Reload")));
+        desk(&world, &world.session.live).await;
+        let list = list(&world);
+        they_say("Send Ada the numbers and", &list);
+        let id = list.goes_whole("Send Ada the numbers and".into()).id;
+        list.came_of(id);
+        list.talks();
+        list.ends(id, Ended::Waits(Hold::Gate(Why::Sends)));
+        let waits = || list.shown()[0].how == How::ForTheEnd(Hold::Gate(Why::Sends));
+        wish(&world, "every 60 do \"Reload the page\"").unwrap();
+        pass(200).await;
+        assert!(world.app.lines().is_empty() && waits(), "they still talk");
+
+        // Nobody hears them any more in the middle of it, or they have finished.
+        match is_cut_off {
+            true => list.misses_the_end(),
+            false => list.finishes(),
+        }
+        let given = list.next(Hand::Operator(0)).now_or_never();
+        assert!(given.is_some() && list.is_in_doubt(id) == is_cut_off);
+        pass(200).await;
+        assert!(world.app.lines().is_empty(), "somebody is at theirs");
+        list.ends(id, Ended::Done(String::new()));
+        pass(5).await;
+        assert_eq!(world.app.lines().len(), 1, "{is_cut_off}");
+        let line = world.app.heard("computer.commands")[0]["cmds"][0].take();
+        assert!(line.get("keeps").is_none(), "nobody puts that back: {line}");
+        pass(60).await;
+        assert_eq!(world.app.lines().len(), 2, "{is_cut_off}");
+        assert!(list.next(Hand::Operator(0)).now_or_never().is_none());
+    }
 }
 
 /// Also when they say "stop".

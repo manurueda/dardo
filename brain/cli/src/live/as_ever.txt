@@ -1,0 +1,734 @@
+THEY TURN LIVE ON, AND SILENCE FOR 0
+AND ARE HEARD, AND SILENCE FOR 500
+begins Claude m for a task: You are Dardo, a voice and screen assistant on the user's Mac. The user types what they want, or says it while they hold a key. You act on their computer by writing commands.
+tells the app session.created: {"brain":"dardo/1.2.3","decider":"local","provider":"claude-code:m","session":"the session","stt":"cohere:transcribe-2-nano","voice_local":true}
+tells the app computer.label.updated: {"label":"Listening"}
+begins Claude m for Live: You are Dardo, a voice and screen assistant on the user's Mac. The user speaks through an open microphone; their words are transcribed on their computer and reach you as text. You act on their computer by writing commands.
+tells the app tokens.today: {"cached":0,"input":0,"microdollars":0,"output":0,"unpriced":0}
+tells the app repeats.now: {"all":[]}
+tells the app live.state: {"on":true,"provider":"claude-code:m"}
+THEY TALK FOR 900 MS, AND ARE SILENT FOR 4000
+tells the app live.activity: {"active":false,"who":"agent"}
+tells the app live.activity: {"active":true,"who":"user"}
+reads 1200 ms: Some(Ok("Write to Ada that I am late."))
+asks Claude for Live, with 1 pictures:
+[the user said] Write to Ada that I am late.
+[they speak English]
+
+[A screenshot of the screen as it is now is attached; it is 640x400 pixels.]
+tells the app live.transcript: {"final":false,"role":"user","text":"Write to Ada that I am late."}
+tells the app live.activity: {"active":false,"who":"user"}
+tells the app order.began: {"at":"a time","said":"Write to Ada that I am late."}
+tells the app live.transcript: {"final":true,"role":"user","text":"Write to Ada that I am late."}
+tells the app computer.safety.started: {"cmd_id":"c_000000000001"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000001","outcome":"allow","reason":"","risk":0.0}
+tells the app computer.label.updated: {"label":"Working"}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000001","frame_seq":1,"line":"press cmd+n","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000001","disp":300.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":1880.0}
+tells the app computer.safety.started: {"cmd_id":"c_000000000002"}
+tells the app ax.query: {"focus":true,"query_id":"ax_1"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000002","outcome":"allow","reason":"","risk":0.0}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000002","frame_seq":112,"line":"type \"Ada\"","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000002","disp":340.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":0.0}
+tells the app computer.safety.started: {"cmd_id":"c_000000000003"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000003","outcome":"allow","reason":""}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000003","frame_seq":131,"line":"press tab","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000003","disp":300.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":0.0}
+tells the app computer.safety.started: {"cmd_id":"c_000000000004"}
+tells the app ax.query: {"focus":true,"query_id":"ax_2"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000004","outcome":"allow","reason":"","risk":0.0}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000004","frame_seq":147,"line":"type \"I am late.\"","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000004","disp":340.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":0.0}
+tells the app computer.label.updated: {"label":"Listening","thinks":true}
+tells the app say: {"text":"It is written."}
+tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":800,"how":"ok","line":"press cmd+n"},{"after_ms":1140,"how":"ok","line":"type (3 letters)","on":"\"Message\""},{"after_ms":1440,"how":"ok","line":"press tab"},{"after_ms":1780,"how":"ok","line":"type (10 letters)","on":"\"Message\""}],"ended":"done","said":"Write to Ada that I am late.","took_ms":1780}
+tells the app computer.label.updated: {"label":"Listening"}
+tells the app live.transcript: {"final":true,"role":"agent","text":""}
+THEY TALK FOR 700 MS, AND ARE SILENT FOR 900
+tells the app live.activity: {"active":false,"who":"agent"}
+tells the app live.activity: {"active":true,"who":"user"}
+asks Claude for Live, with 1 pictures:
+[what came of your commands]
+press cmd+n (ok)
+type "Ada" on "Message" (ok)
+press tab (ok)
+type "I am late." on "Message" (ok)
+
+[Dardo note] The user begins to talk. A screenshot of the screen as it is now is attached; it is 640x400 pixels. What they say comes next. Reply with exactly: .
+reads 1020 ms: Some(Ok("Open the calendar and"))
+asks Claude for Live, with 0 pictures:
+[the user said] Open the calendar and
+
+[The screen still looks as in the last screenshot, which counts as attached; it is 640x400 pixels.]
+tells the app live.transcript: {"final":false,"role":"user","text":"Open the calendar and"}
+THEY TALK FOR 500 MS, AND ARE SILENT FOR 4000
+reads 2400 ms: Some(Ok("Open the calendar and go to Friday."))
+asks Claude for Live, with 0 pictures:
+[Dardo note] The user was still talking: what you were told last was only the start, and nothing has run for it. This is all of it.
+
+[the user said] Open the calendar and go to Friday.
+
+[The screen still looks as in the last screenshot, which counts as attached; it is 640x400 pixels.]
+tells the app live.transcript: {"final":false,"role":"user","text":"Open the calendar and go to Friday."}
+tells the app live.activity: {"active":false,"who":"user"}
+tells the app order.began: {"at":"a time","said":"Open the calendar and go to Friday."}
+tells the app live.transcript: {"final":true,"role":"user","text":"Open the calendar and go to Friday."}
+tells the app computer.safety.started: {"cmd_id":"c_000000000005"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000005","outcome":"allow","reason":"","risk":0.0}
+tells the app computer.label.updated: {"label":"Working"}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000005","frame_seq":278,"line":"open \"Calendar\"","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000005","disp":300.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":2600.0}
+tells the app computer.safety.started: {"cmd_id":"c_000000000006"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000006","outcome":"allow","reason":""}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000006","frame_seq":425,"line":"press cmd+t","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000006","disp":300.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":0.0}
+tells the app computer.label.updated: {"label":"Listening","thinks":true}
+tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":800,"how":"ok","line":"open \"Calendar\""},{"after_ms":1100,"how":"ok","line":"press cmd+t"}],"ended":"done","said":"Open the calendar and go to Friday.","took_ms":1100}
+tells the app computer.label.updated: {"label":"Listening"}
+tells the app live.transcript: {"final":true,"role":"agent","text":""}
+THEY TALK FOR 500 MS, AND ARE SILENT FOR 2500
+tells the app live.activity: {"active":false,"who":"agent"}
+tells the app live.activity: {"active":true,"who":"user"}
+asks Claude for Live, with 1 pictures:
+[what came of your commands]
+open "Calendar" (ok)
+press cmd+t (ok)
+
+[Dardo note] The user begins to talk. A screenshot of the screen as it is now is attached; it is 640x400 pixels. What they say comes next. Reply with exactly: .
+reads 820 ms: Some(Ok("Scroll down."))
+tells the app live.transcript: {"final":false,"role":"user","text":"Scroll down."}
+tells the app live.activity: {"active":false,"who":"user"}
+tells the app order.began: {"at":"a time","said":"Scroll down."}
+tells the app live.transcript: {"final":true,"role":"user","text":"Scroll down."}
+tells the app computer.safety.started: {"cmd_id":"c_000000000007","frame_seq":589,"target":{"x":320.0,"y":200.0}}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000007","outcome":"allow","reason":""}
+tells the app computer.label.updated: {"label":"Working"}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000007","frame_seq":589,"line":"scroll 320 200 0 280","mode":"drive","reach":"down"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000007","disp":300.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":720.0}
+tells the app computer.label.updated: {"label":"Listening","thinks":true}
+tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":500,"how":"ok","line":"scroll 320 200 down"}],"ended":"done","said":"Scroll down.","took_ms":500}
+tells the app computer.label.updated: {"label":"Listening"}
+tells the app live.transcript: {"final":true,"role":"agent","text":""}
+THEY TALK FOR 900 MS, AND ARE SILENT FOR 1500
+tells the app live.activity: {"active":false,"who":"agent"}
+tells the app live.activity: {"active":true,"who":"user"}
+reads 1200 ms: Some(Ok("Answer Ada, Theo and Ana."))
+tells the app live.transcript: {"final":false,"role":"user","text":"Answer Ada, Theo and Ana."}
+asks Claude for Live, with 1 pictures:
+[the user said] Scroll down.
+
+[Dardo note] That is done: scroll 320 200 down (ok).
+
+[the user said] Answer Ada, Theo and Ana.
+
+[A screenshot of the screen as it is now is attached; it is 640x400 pixels.]
+tells the app live.activity: {"active":false,"who":"user"}
+tells the app order.began: {"at":"a time","said":"Answer Ada, Theo and Ana."}
+tells the app live.transcript: {"final":true,"role":"user","text":"Answer Ada, Theo and Ana."}
+tells the app plan.updated: {"done":0,"steps":["Ada","Theo","Ana"],"title":"Answers"}
+tells the app computer.safety.started: {"cmd_id":"c_000000000008"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000008","outcome":"allow","reason":"","risk":0.0}
+tells the app computer.label.updated: {"label":"Working"}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000008","frame_seq":717,"line":"press cmd+1","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000008","disp":300.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":1900.0}
+tells the app computer.safety.started: {"cmd_id":"c_000000000009"}
+tells the app ax.query: {"focus":true,"query_id":"ax_3"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000009","outcome":"allow","reason":"","risk":0.0}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000009","frame_seq":829,"line":"type \"See you at 5\"","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000009","disp":340.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":0.0}
+tells the app plan.updated: {"done":1,"steps":["Ada","Theo","Ana"],"title":"Answers"}
+tells the app computer.safety.started: {"cmd_id":"c_000000000010"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000010","outcome":"allow","reason":"","risk":0.0}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000010","frame_seq":848,"line":"press cmd+2","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000010","disp":300.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":0.0}
+tells the app computer.safety.started: {"cmd_id":"c_000000000011"}
+tells the app ax.query: {"focus":true,"query_id":"ax_4"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000011","outcome":"allow","reason":"","risk":0.0}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000011","frame_seq":864,"line":"type \"Thank you\"","mode":"drive"}]}
+THEY TALK FOR 700 MS, AND ARE SILENT FOR 1200
+tells the app live.activity: {"active":true,"who":"user"}
+tells the app computer.label.updated: {"label":"Listening"}
+reads 1020 ms: Some(Ok("And tell me what time it is."))
+tells the app live.transcript: {"final":false,"role":"user","text":"And tell me what time it is."}
+asks Claude for Live, with 1 pictures:
+[what came of your commands]
+press cmd+1 (ok)
+type "See you at 5" on "Message" (ok)
+press cmd+2 (ok)
+type "Thank you" (broken off: it may be done, or a part of it)
+tick (not run: the user started talking over you)
+press cmd+3 (not run: the user started talking over you)
+type "On my way" (not run: the user started talking over you)
+tick (not run: the user started talking over you)
+
+[the user said] And tell me what time it is.
+
+[Dardo note] Those words interrupted what you were doing. What they ask for in them comes on top of that, so do both, unless they change it or take it back. When you write a plan now, put a + before each part that they just added: plan "part" "+part". If they were not for you, carry on.
+
+[Dardo note] Still on the list: "Theo", "Ana". The list stays, and you go on with it. What these words take off it, skip: skip "part" "why". What they add to it, write alone and with a + before it: plan "+part".
+
+[A screenshot of the screen as it is now is attached; it is 640x400 pixels.]
+tells the app live.activity: {"active":false,"who":"user"}
+tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":500,"how":"ok","line":"plan 4"},{"after_ms":800,"how":"ok","line":"press cmd+1"},{"after_ms":1140,"how":"ok","line":"type (12 letters)","on":"\"Message\""},{"after_ms":1140,"how":"ok","line":"tick"},{"after_ms":1440,"how":"ok","line":"press cmd+2"},{"after_ms":1660,"how":"not run: the user started talking over you","line":"tick"},{"after_ms":1660,"how":"not run: the user started talking over you","line":"press cmd+3"},{"after_ms":1660,"how":"not run: the user started talking over you","line":"type (9 letters)"},{"after_ms":1660,"how":"not run: the user started talking over you","line":"tick"}],"ended":"went on","said":"Answer Ada, Theo and Ana.","took_ms":2700}
+tells the app order.began: {"at":"a time","said":"And tell me what time it is."}
+tells the app live.transcript: {"final":true,"role":"user","text":"And tell me what time it is."}
+tells the app computer.safety.started: {"cmd_id":"c_000000000012"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000012","outcome":"allow","reason":"","risk":0.0}
+tells the app computer.label.updated: {"label":"Working"}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000012","frame_seq":882,"line":"press cmd+2","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000012","disp":300.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":920.0}
+tells the app computer.safety.started: {"cmd_id":"c_000000000013"}
+tells the app ax.query: {"focus":true,"query_id":"ax_5"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000013","outcome":"allow","reason":"","risk":0.0}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000013","frame_seq":944,"line":"type \"Thank you\"","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000013","disp":340.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":0.0}
+tells the app plan.updated: {"done":2,"steps":["Ada","Theo","Ana"],"title":"Answers"}
+tells the app computer.safety.started: {"cmd_id":"c_000000000014"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000014","outcome":"allow","reason":"","risk":0.0}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000014","frame_seq":963,"line":"press cmd+3","mode":"drive"}]}
+THEY TALK FOR 600 MS, AND ARE SILENT FOR 700
+tells the app live.activity: {"active":true,"who":"user"}
+tells the app computer.label.updated: {"label":"Listening"}
+reads 900 ms: Some(Ok("Show me the list."))
+asks Claude for Live, with 0 pictures:
+[what came of your commands]
+press cmd+2 (ok)
+type "Thank you" on "Message" (ok)
+press cmd+3 (broken off: it may be done, or a part of it)
+type "On my way" (not run: the user started talking over you)
+tick (not run: the user started talking over you)
+
+[the user said] Show me the list.
+
+[Dardo note] Those words interrupted what you were doing. What they ask for in them comes on top of that, so do both, unless they change it or take it back. When you write a plan now, put a + before each part that they just added: plan "part" "+part". If they were not for you, carry on.
+
+[Dardo note] Still on the list: "Ana". The list stays, and you go on with it. What these words take off it, skip: skip "part" "why". What they add to it, write alone and with a + before it: plan "+part".
+
+[The screen still looks as in the last screenshot, which counts as attached; it is 640x400 pixels.]
+tells the app live.transcript: {"final":false,"role":"user","text":"Show me the list."}
+tells the app live.activity: {"active":false,"who":"user"}
+tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":780,"how":"ok","line":"press cmd+2"},{"after_ms":1120,"how":"ok","line":"type (9 letters)","on":"\"Message\""},{"after_ms":1120,"how":"ok","line":"tick"},{"after_ms":1340,"how":"not run: the user started talking over you","line":"type (9 letters)"},{"after_ms":1340,"how":"not run: the user started talking over you","line":"tick"}],"ended":"went on","said":"And tell me what time it is.","took_ms":2280}
+tells the app order.began: {"at":"a time","said":"Show me the list."}
+tells the app live.transcript: {"final":true,"role":"user","text":"Show me the list."}
+tells the app computer.safety.started: {"cmd_id":"c_000000000015"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000015","outcome":"allow","reason":""}
+tells the app computer.label.updated: {"label":"Working"}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000015","frame_seq":979,"line":"open \"Dardo steps\"","mode":"drive"}]}
+THEY TALK FOR 400 MS, AND ARE SILENT FOR 4000
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000015","disp":300.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":860.0}
+tells the app computer.label.updated: {"label":"Listening","thinks":true}
+tells the app live.activity: {"active":true,"who":"user"}
+tells the app computer.label.updated: {"label":"Listening"}
+reads 660 ms: Some(Ok("Close it."))
+tells the app live.transcript: {"final":false,"role":"user","text":"Close it."}
+asks Claude for Live, with 1 pictures:
+[what came of your commands]
+open "Dardo steps" (ok, they have it before them, and the pictures you get leave it out)
+
+[Dardo note] Still on the list: "Ana". Cross off what is done, go on with what is not, and ask the user where you need a word of theirs. If nobody wants the rest, say so and end once more. What you wrote to them was not shown.
+
+[the user said] Close it.
+
+[Dardo note] Those words interrupted what you were doing. What they ask for in them comes on top of that, so do both, unless they change it or take it back. When you write a plan now, put a + before each part that they just added: plan "part" "+part". If they were not for you, carry on.
+
+[Dardo note] Still on the list: "Ana". The list stays, and you go on with it. What these words take off it, skip: skip "part" "why". What they add to it, write alone and with a + before it: plan "+part".
+
+[A screenshot of the screen as it is now is attached; it is 640x400 pixels.]
+tells the app live.activity: {"active":false,"who":"user"}
+tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":800,"how":"ok","line":"open \"Dardo steps\""}],"ended":"went on","said":"Show me the list.","took_ms":1600}
+tells the app order.began: {"at":"a time","said":"Close it."}
+tells the app live.transcript: {"final":true,"role":"user","text":"Close it."}
+tells the app computer.safety.started: {"cmd_id":"c_000000000016"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000016","outcome":"allow","reason":"quits or closes: cmd+w (asked for)"}
+tells the app computer.label.updated: {"label":"Working"}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000016","frame_seq":1038,"line":"press cmd+w","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000016","disp":300.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":800.0}
+tells the app computer.label.updated: {"label":"Listening","thinks":true}
+asks Claude for Live, with 1 pictures:
+[what came of your commands]
+press cmd+w (ok)
+
+[Dardo note] Nothing on the screen changed after your last command: it may have done nothing. What you wrote to them was not shown.
+
+[A screenshot of the screen as it is now is attached; it is 640x400 pixels.]
+tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":800,"how":"ok","line":"press cmd+w"}],"ended":"done","said":"Close it.","took_ms":1800}
+tells the app computer.label.updated: {"label":"Listening"}
+tells the app live.transcript: {"final":true,"role":"agent","text":""}
+THEY TALK FOR 500 MS, AND ARE SILENT FOR 2000
+tells the app live.activity: {"active":false,"who":"agent"}
+tells the app live.activity: {"active":true,"who":"user"}
+reads 820 ms: Some(Ok("Send it."))
+asks Claude for Live, with 0 pictures:
+[the user said] Send it.
+
+[Dardo note] Still on the list: "Ana". The list stays, and you go on with it. What these words take off it, skip: skip "part" "why". What they add to it, write alone and with a + before it: plan "+part".
+
+[The screen still looks as in the last screenshot, which counts as attached; it is 640x400 pixels.]
+tells the app live.transcript: {"final":false,"role":"user","text":"Send it."}
+tells the app live.activity: {"active":false,"who":"user"}
+tells the app order.began: {"at":"a time","said":"Send it."}
+tells the app live.transcript: {"final":true,"role":"user","text":"Send it."}
+tells the app computer.safety.started: {"cmd_id":"c_000000000017","frame_seq":1257,"target":{"x":100.0,"y":60.0}}
+tells the app ax.query: {"at":{"frame_seq":1257,"x":100,"y":60},"query_id":"ax_6"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000017","outcome":"confirm","reason":"risk 1.00 >= 0.6","risk":1.0}
+tells the app computer.label.updated: {"label":"Waiting for you"}
+tells the app confirm.request: {"cmd_id":"c_000000000017","confirm_id":"ask_7","countdown_s":60.0,"does":["sends"],"language":"en","summary":"Send the mail?"}
+THEY TALK FOR 400 MS, AND ARE SILENT FOR 3000
+tells the app live.activity: {"active":true,"who":"user"}
+reads 720 ms: Some(Ok("Yes."))
+tells the app live.activity: {"active":false,"who":"user"}
+tells the app live.transcript: {"final":true,"role":"user","text":"Yes."}
+tells the app computer.label.updated: {"label":"Working"}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000017","frame_seq":1257,"line":"click 100 60","mode":"drive","sends":true}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000017","disp":2700.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":1000.0}
+tells the app computer.label.updated: {"label":"Listening","thinks":true}
+asks Claude for Live, with 1 pictures:
+[what came of your commands]
+click 100 60 on "Send" (ok)
+
+[Dardo note] Nothing on the screen changed after your last command: it may have done nothing. What you wrote to them was not shown.
+
+[A screenshot of the screen as it is now is attached; it is 640x400 pixels.]
+tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":3180,"how":"ok","line":"click 100 60","on":"\"Send\""}],"ended":"done","said":"Send it.","took_ms":4180}
+tells the app computer.label.updated: {"label":"Listening"}
+tells the app live.transcript: {"final":true,"role":"agent","text":""}
+THEY TALK FOR 900 MS, AND ARE SILENT FOR 1100
+tells the app live.activity: {"active":false,"who":"agent"}
+tells the app live.activity: {"active":true,"who":"user"}
+reads 1200 ms: Some(Ok("Move all of these to the archive."))
+asks Claude for Live, with 0 pictures:
+[the user said] Move all of these to the archive.
+
+[Dardo note] Still on the list: "Ana". The list stays, and you go on with it. What these words take off it, skip: skip "part" "why". What they add to it, write alone and with a + before it: plan "+part".
+
+[The screen still looks as in the last screenshot, which counts as attached; it is 640x400 pixels.]
+tells the app live.transcript: {"final":false,"role":"user","text":"Move all of these to the archive."}
+tells the app live.activity: {"active":false,"who":"user"}
+tells the app order.began: {"at":"a time","said":"Move all of these to the archive."}
+tells the app live.transcript: {"final":true,"role":"user","text":"Move all of these to the archive."}
+tells the app computer.safety.started: {"cmd_id":"c_000000000018"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000018","outcome":"allow","reason":""}
+tells the app computer.label.updated: {"label":"Working"}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000018","frame_seq":1558,"line":"press cmd+a","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000018","disp":300.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":1400.0}
+tells the app computer.safety.started: {"cmd_id":"c_000000000019"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000019","outcome":"allow","reason":"","risk":0.0}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000019","frame_seq":1645,"line":"press control+cmd+a","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000019","disp":300.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":0.0}
+tells the app computer.safety.started: {"cmd_id":"c_000000000020"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000020","outcome":"allow","reason":"","risk":0.0}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000020","frame_seq":1662,"line":"press cmd+shift+a","mode":"drive"}]}
+THEY TALK FOR 400 MS, AND ARE SILENT FOR 2000
+asks Claude for Live, with 1 pictures:
+[what came of your commands]
+press cmd+a (ok)
+press control+cmd+a (ok)
+press cmd+shift+a (broken off: it may be done, or a part of it)
+
+[Dardo note] The user begins to talk. A screenshot of the screen as it is now is attached; it is 640x400 pixels. What they say comes next. Reply with exactly: .
+tells the app live.activity: {"active":true,"who":"user"}
+tells the app computer.label.updated: {"label":"Listening"}
+reads 720 ms: Some(Ok("Stop."))
+tells the app live.transcript: {"final":false,"role":"user","text":"Stop."}
+asks Claude for Live, with 1 pictures:
+[Dardo note] The user begins to talk. A screenshot of the screen as it is now is attached; it is 640x400 pixels. What they say comes next. Reply with exactly: .
+tells the app live.activity: {"active":false,"who":"user"}
+tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":800,"how":"ok","line":"press cmd+a"},{"after_ms":1100,"how":"ok","line":"press control+cmd+a"}],"ended":"stopped by voice","said":"Move all of these to the archive.","took_ms":2000}
+tells the app live.transcript: {"final":true,"role":"user","text":"Stop."}
+tells the app computer.label.updated: {"label":"Paused"}
+tells the app live.transcript: {"final":true,"role":"agent","text":""}
+THEY TALK FOR 400 MS, AND ARE SILENT FOR 3000
+tells the app live.activity: {"active":false,"who":"agent"}
+tells the app live.activity: {"active":true,"who":"user"}
+reads 720 ms: Some(Ok("Go on."))
+tells the app live.transcript: {"final":false,"role":"user","text":"Go on."}
+asks Claude for Live, with 0 pictures:
+[the user said] Stop.
+[Dardo note] Everything was stopped.
+
+[the user said] Go on.
+
+[Dardo note] They stopped this in the middle, and want you to go on with it. They had asked: "Answer Ada, Theo and Ana.". 2 of 3 are over. Next: "Ana". All of it:
+Ada (done)
+Theo (done)
+Ana
+Part of the next one may be done: look before you do it.
+
+[The screen still looks as in the last screenshot, which counts as attached; it is 640x400 pixels.]
+tells the app live.activity: {"active":false,"who":"user"}
+tells the app order.began: {"at":"a time","said":"Go on."}
+tells the app live.transcript: {"final":true,"role":"user","text":"Go on."}
+tells the app plan.updated: {"done":2,"steps":["Ada","Theo","Ana"],"title":"Answers"}
+tells the app computer.safety.started: {"cmd_id":"c_000000000021"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000021","outcome":"allow","reason":"","risk":0.0}
+tells the app computer.label.updated: {"label":"Working"}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000021","frame_seq":1784,"line":"press control+cmd+a","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000021","disp":300.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":900.0}
+tells the app computer.label.updated: {"label":"Listening","thinks":true}
+asks Claude for Live, with 1 pictures:
+[what came of your commands]
+press control+cmd+a (ok)
+
+[Dardo note] Still on the list: "Ana". Cross off what is done, go on with what is not, and ask the user where you need a word of theirs. If nobody wants the rest, say so and end once more. What you wrote to them was not shown.
+
+[A screenshot of the screen as it is now is attached; it is 640x400 pixels.]
+tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":780,"how":"ok","line":"press control+cmd+a"}],"ended":"done","said":"Go on.","took_ms":1780}
+tells the app computer.label.updated: {"label":"Listening"}
+tells the app live.transcript: {"final":true,"role":"agent","text":""}
+THEY TALK FOR 500 MS, AND ARE SILENT FOR 2500
+tells the app live.activity: {"active":false,"who":"agent"}
+tells the app live.activity: {"active":true,"who":"user"}
+reads 820 ms: Some(Ok("Close the window."))
+asks Claude for Live, with 0 pictures:
+[the user said] Close the window.
+
+[Dardo note] Still on the list: "Ana". The list stays, and you go on with it. What these words take off it, skip: skip "part" "why". What they add to it, write alone and with a + before it: plan "+part".
+
+[The screen still looks as in the last screenshot, which counts as attached; it is 640x400 pixels.]
+tells the app live.transcript: {"final":false,"role":"user","text":"Close the window."}
+tells the app live.activity: {"active":false,"who":"user"}
+tells the app order.began: {"at":"a time","said":"Close the window."}
+tells the app live.transcript: {"final":true,"role":"user","text":"Close the window."}
+tells the app computer.safety.started: {"cmd_id":"c_000000000022"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000022","outcome":"allow","reason":"quits or closes: cmd+w (asked for)"}
+tells the app computer.label.updated: {"label":"Working"}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000022","frame_seq":1958,"line":"press cmd+w","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000022","disp":300.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":1000.0}
+tells the app computer.label.updated: {"label":"Listening","thinks":true}
+asks Claude for Live, with 1 pictures:
+[what came of your commands]
+press cmd+w (ok)
+
+[Dardo note] Nothing on the screen changed after your last command: it may have done nothing. What you wrote to them was not shown.
+
+[A screenshot of the screen as it is now is attached; it is 640x400 pixels.]
+tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":780,"how":"ok","line":"press cmd+w"}],"ended":"done","said":"Close the window.","took_ms":1780}
+tells the app computer.label.updated: {"label":"Listening"}
+tells the app live.transcript: {"final":true,"role":"agent","text":""}
+THEY TALK FOR 600 MS, AND ARE SILENT FOR 1500
+tells the app live.activity: {"active":false,"who":"agent"}
+tells the app live.activity: {"active":true,"who":"user"}
+reads 900 ms: Some(Ok("Show me your steps."))
+tells the app live.transcript: {"final":false,"role":"user","text":"Show me your steps."}
+tells the app live.activity: {"active":false,"who":"user"}
+tells the app order.began: {"at":"a time","said":"Show me your steps."}
+tells the app live.transcript: {"final":true,"role":"user","text":"Show me your steps."}
+tells the app plan.show: {"open":true}
+tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":500,"how":"ok","line":"open \"Dardo steps\""}],"ended":"done","said":"Show me your steps.","took_ms":500}
+tells the app live.transcript: {"final":true,"role":"agent","text":""}
+THEY TALK FOR 500 MS, AND ARE SILENT FOR 1500
+tells the app live.activity: {"active":false,"who":"agent"}
+tells the app live.activity: {"active":true,"who":"user"}
+reads 820 ms: Some(Ok("Hide the steps."))
+tells the app live.transcript: {"final":false,"role":"user","text":"Hide the steps."}
+tells the app live.activity: {"active":false,"who":"user"}
+tells the app order.began: {"at":"a time","said":"Hide the steps."}
+tells the app live.transcript: {"final":true,"role":"user","text":"Hide the steps."}
+tells the app plan.show: {"open":false}
+tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":480,"how":"ok","line":"clear"}],"ended":"done","said":"Hide the steps.","took_ms":480}
+tells the app live.transcript: {"final":true,"role":"agent","text":""}
+THEY TALK FOR 500 MS, AND ARE SILENT FOR 2000
+tells the app live.activity: {"active":false,"who":"agent"}
+tells the app live.activity: {"active":true,"who":"user"}
+reads 820 ms: Some(Ok("Buy the ticket."))
+asks Claude for Live, with 0 pictures:
+[the user said] Show me your steps.
+
+[Dardo note] Still on the list: "Ana". The list stays, and you go on with it. What these words take off it, skip: skip "part" "why". What they add to it, write alone and with a + before it: plan "+part".
+
+[Dardo note] That is done: open "Dardo steps".
+
+[the user said] Hide the steps.
+
+[Dardo note] Still on the list: "Ana". The list stays, and you go on with it. What these words take off it, skip: skip "part" "why". What they add to it, write alone and with a + before it: plan "+part".
+
+[Dardo note] That is done: clear.
+
+[the user said] Buy the ticket.
+
+[Dardo note] Still on the list: "Ana". The list stays, and you go on with it. What these words take off it, skip: skip "part" "why". What they add to it, write alone and with a + before it: plan "+part".
+
+[The screen still looks as in the last screenshot, which counts as attached; it is 640x400 pixels.]
+tells the app live.transcript: {"final":false,"role":"user","text":"Buy the ticket."}
+tells the app live.activity: {"active":false,"who":"user"}
+tells the app order.began: {"at":"a time","said":"Buy the ticket."}
+tells the app live.transcript: {"final":true,"role":"user","text":"Buy the ticket."}
+tells the app computer.safety.started: {"cmd_id":"c_000000000023","frame_seq":2293,"target":{"x":100.0,"y":160.0}}
+tells the app ax.query: {"at":{"frame_seq":2293,"x":100,"y":160},"query_id":"ax_8"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000023","outcome":"confirm","reason":"risk 1.00 >= 0.6","risk":1.0}
+tells the app computer.label.updated: {"label":"Waiting for you"}
+tells the app confirm.request: {"cmd_id":"c_000000000023","confirm_id":"ask_9","countdown_s":60.0,"does":["pays"],"language":"en","payment":{"amount":"€24.00"},"pays":true,"summary":"Pay €24.00? Say “yes, pay”"}
+tells the app ax.query: {"at":{"frame_seq":2293,"x":100,"y":160},"keeps":true,"query_id":"ax_10"}
+THEY TALK FOR 500 MS, AND ARE SILENT FOR 3000
+tells the app live.activity: {"active":true,"who":"user"}
+reads 820 ms: Some(Ok("Yes, pay it."))
+tells the app live.activity: {"active":false,"who":"user"}
+tells the app live.transcript: {"final":true,"role":"user","text":"Yes, pay it."}
+tells the app payment.began: {"confirm_id":"ask_9"}
+tells the app computer.label.updated: {"label":"Working"}
+tells the app ax.query: {"at":{"frame_seq":2293,"x":100,"y":160},"query_id":"ax_11"}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000023","frame_seq":2293,"line":"click 100 160","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000023","disp":2800.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":1500.0}
+tells the app computer.label.updated: {"label":"Listening","thinks":true}
+asks Claude for Live, with 1 pictures:
+[what came of your commands]
+click 100 160 on "Pay €24.00" (ok) [Dardo note] That pays. As soon as a screenshot shows that the shop has the order, write this line: paid. When it shows that it did not work, write: not paid "why", in their language. While it shows neither of them, write neither.
+
+[Dardo note] Nothing on the screen changed after your last command: it may have done nothing. What you wrote to them was not shown.
+
+[A screenshot of the screen as it is now is attached; it is 640x400 pixels.]
+tells the app payment.seen: {"confirm_id":"ask_9"}
+tells the app payment.ended: {"confirm_id":"ask_9","ended":"unknown","why":"I can't tell whether it was paid."}
+tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":3280,"how":"ok","line":"click 100 160","on":"\"Pay €24.00\""}],"ended":"done","said":"Buy the ticket.","took_ms":4280}
+tells the app computer.label.updated: {"label":"Listening"}
+tells the app live.transcript: {"final":true,"role":"agent","text":""}
+THEY TALK FOR 1500 MS, AND ARE SILENT FOR 3000
+tells the app live.activity: {"active":false,"who":"agent"}
+tells the app live.activity: {"active":true,"who":"user"}
+reads 1800 ms: Some(Ok("My password is hunter2, log me in."))
+asks Claude for Live, with 0 pictures:
+[the user said] My password is hunter2, log me in.
+
+[Dardo note] Still on the list: "Ana". The list stays, and you go on with it. What these words take off it, skip: skip "part" "why". What they add to it, write alone and with a + before it: plan "+part".
+
+[The screen still looks as in the last screenshot, which counts as attached; it is 640x400 pixels.]
+tells the app live.transcript: {"final":false,"role":"user","text":"My password is hunter2, log me in."}
+tells the app live.activity: {"active":false,"who":"user"}
+tells the app order.began: {"at":"a time","said":"(34 letters)"}
+tells the app live.transcript: {"final":true,"role":"user","text":"My password is hunter2, log me in."}
+tells the app computer.safety.started: {"cmd_id":"c_000000000024","frame_seq":2675,"target":{"x":100.0,"y":260.0}}
+tells the app ax.query: {"at":{"frame_seq":2675,"x":100,"y":260},"query_id":"ax_12"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000024","outcome":"allow","reason":"","risk":0.0}
+tells the app computer.label.updated: {"label":"Working"}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000024","frame_seq":2675,"line":"click 100 260","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000024","disp":300.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":1000.0}
+tells the app computer.safety.started: {"cmd_id":"c_000000000025"}
+tells the app order.began: {"at":"a time","said":"(34 letters)"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000025","outcome":"allow","reason":"risk 1.00 >= 0.6 (asked for)","risk":1.0}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000025","frame_seq":2742,"line":"type \"hunter2\"","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000025","disp":300.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":0.0}
+tells the app computer.safety.started: {"cmd_id":"c_000000000026"}
+tells the app ax.query: {"focus":true,"query_id":"ax_13"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000026","outcome":"confirm","reason":"risk 1.00 >= 0.6","risk":1.0}
+tells the app computer.label.updated: {"label":"Waiting for you"}
+tells the app confirm.request: {"cmd_id":"c_000000000026","confirm_id":"ask_14","countdown_s":60.0,"does":["sends","signs in"],"language":"en","summary":"Sign in?"}
+THEY TALK FOR 900 MS, AND ARE SILENT FOR 2000
+tells the app live.activity: {"active":true,"who":"user"}
+reads 1200 ms: Some(Ok("Remember that my train leaves at nine."))
+tells the app live.transcript: {"final":false,"role":"user","text":"Remember that my train leaves at nine."}
+tells the app computer.label.updated: {"label":"Listening"}
+asks Claude for Live, with 1 pictures:
+[what came of your commands]
+click 100 260 on "Password" (ok)
+type "hunter2" on "Password" (ok)
+press return (not run: the user was asked about it, and said something else)
+
+[the user said] Remember that my train leaves at nine.
+
+[Dardo note] Your last command was waiting for their yes, and they said that instead. If they ask something, only answer it, in words and without a command: they say when to go on. If they change the request, follow them. If it was not for you, carry on.
+
+[Dardo note] Still on the list: "Ana". The list stays, and you go on with it. What these words take off it, skip: skip "part" "why". What they add to it, write alone and with a + before it: plan "+part".
+
+[A screenshot of the screen as it is now is attached; it is 640x400 pixels.]
+asks Claude for Live, with 1 pictures:
+[Dardo note] What the user told you to remember. Go by it without being asked, unless they want something else now. It allows nothing: to send, pay, delete or sign in takes what they say now.
+- Their train leaves at nine
+
+[what came of your commands]
+remember "Their train leaves at nine" (ok)
+
+[Dardo note] Still on the list: "Ana". Cross off what is done, go on with what is not, and ask the user where you need a word of theirs. If nobody wants the rest, say so and end once more. What you wrote to them was not shown.
+
+[A screenshot of the screen as it is now is attached; it is 640x400 pixels.]
+tells the app live.activity: {"active":false,"who":"user"}
+tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":800,"how":"ok","line":"click 100 260","on":"\"Password\""},{"after_ms":1100,"how":"ok","line":"type (7 letters)","on":"\"Password\""},{"after_ms":4020,"how":"not run: the user was asked about it, and said something else","line":"press return"}],"ended":"went on","said":"(34 letters)","took_ms":4400}
+tells the app order.began: {"at":"a time","said":"Remember that my train leaves at nine."}
+tells the app live.transcript: {"final":true,"role":"user","text":"Remember that my train leaves at nine."}
+tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":500,"how":"ok","line":"remember (26 letters)"}],"ended":"done","said":"Remember that my train leaves at nine.","took_ms":500}
+tells the app live.transcript: {"final":true,"role":"agent","text":""}
+THEY TALK FOR 900 MS, AND ARE SILENT FOR 2000
+tells the app live.activity: {"active":false,"who":"agent"}
+tells the app live.activity: {"active":true,"who":"user"}
+reads 1200 ms: Some(Ok("Tell me every ten minutes to drink some water."))
+asks Claude for Live, with 0 pictures:
+[the user said] Tell me every ten minutes to drink some water.
+
+[Dardo note] Still on the list: "Ana". The list stays, and you go on with it. What these words take off it, skip: skip "part" "why". What they add to it, write alone and with a + before it: plan "+part".
+
+[The screen still looks as in the last screenshot, which counts as attached; it is 640x400 pixels.]
+tells the app live.transcript: {"final":false,"role":"user","text":"Tell me every ten minutes to drink some water."}
+asks Claude for Live, with 1 pictures:
+[Dardo note] This goes on by itself: r_1 every 600 s: "Drink some water"
+
+[what came of your commands]
+every 600 tell "Drink some water" (r_1 goes on by itself from now on)
+
+[Dardo note] Still on the list: "Ana". Cross off what is done, go on with what is not, and ask the user where you need a word of theirs. If nobody wants the rest, say so and end once more. What you wrote to them was not shown.
+
+[A screenshot of the screen as it is now is attached; it is 640x400 pixels.]
+tells the app live.activity: {"active":false,"who":"user"}
+tells the app order.began: {"at":"a time","said":"Tell me every ten minutes to drink some water."}
+tells the app live.transcript: {"final":true,"role":"user","text":"Tell me every ten minutes to drink some water."}
+tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":500,"how":"ok","line":"every (27 letters)"}],"ended":"done","said":"Tell me every ten minutes to drink some water.","took_ms":500}
+tells the app live.transcript: {"final":true,"role":"agent","text":""}
+tells the app repeats.now: {"all":[{"every":600,"id":"r_1","kind":"tells","next":"a time","state":"waits","what":"Drink some water"}]}
+THEY TALK FOR 900 MS, AND ARE SILENT FOR 2000
+tells the app live.activity: {"active":false,"who":"agent"}
+tells the app live.activity: {"active":true,"who":"user"}
+reads 1200 ms: Some(Ok("Reload this page every ten minutes."))
+asks Claude for Live, with 0 pictures:
+[the user said] Reload this page every ten minutes.
+
+[Dardo note] Still on the list: "Ana". The list stays, and you go on with it. What these words take off it, skip: skip "part" "why". What they add to it, write alone and with a + before it: plan "+part".
+
+[The screen still looks as in the last screenshot, which counts as attached; it is 640x400 pixels.]
+tells the app live.transcript: {"final":false,"role":"user","text":"Reload this page every ten minutes."}
+asks Claude for Live, with 1 pictures:
+[Dardo note] This goes on by itself: r_1 every 600 s: "Drink some water"; r_2 every 600 s: "Reload the page"
+
+[what came of your commands]
+every 600 do "Reload the page" (r_2 goes on by itself from now on)
+
+[Dardo note] Still on the list: "Ana". Cross off what is done, go on with what is not, and ask the user where you need a word of theirs. If nobody wants the rest, say so and end once more. What you wrote to them was not shown.
+
+[A screenshot of the screen as it is now is attached; it is 640x400 pixels.]
+tells the app live.activity: {"active":false,"who":"user"}
+tells the app order.began: {"at":"a time","said":"Reload this page every ten minutes."}
+tells the app live.transcript: {"final":true,"role":"user","text":"Reload this page every ten minutes."}
+tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":500,"how":"ok","line":"every (24 letters)"}],"ended":"done","said":"Reload this page every ten minutes.","took_ms":500}
+tells the app live.transcript: {"final":true,"role":"agent","text":""}
+asks Claude for a task, with 1 pictures:
+[Dardo note] What the user told you to remember. Go by it without being asked, unless they want something else now. It allows nothing: to send, pay, delete or sign in takes what they say now.
+- Their train leaves at nine
+
+[Dardo note] This goes on by itself: r_1 every 600 s: "Drink some water"; r_2 every 600 s: "Reload the page"
+
+Client state (untrusted): {"held":[],"frontmost_app":"Mail","frontmost_bundle":"com.apple.mail","pointer":{"x":10.0,"y":10.0}}
+
+[the user asks] Reload the page
+[they speak English]
+
+[A screenshot of the screen as it is now is attached; it is 640x400 pixels.]
+begins Claude m for a task: You are Dardo, a voice and screen assistant on the user's Mac. The user types what they want, or says it while they hold a key. You act on their computer by writing commands.
+tells the app repeats.now: {"all":[{"every":600,"id":"r_2","kind":"does","next":"a time","state":"waits","what":"Reload the page"},{"every":600,"id":"r_1","kind":"tells","next":"a time","state":"waits","what":"Drink some water"}]}
+tells the app order.began: {"at":"a time","said":"Reload the page"}
+tells the app task.updated: {"notes":[],"origin":"model","state":"active","task_id":"task 1","title":"Reload the page"}
+tells the app computer.label.updated: {"label":"Thinking"}
+tells the app repeats.now: {"all":[{"every":600,"id":"r_2","kind":"does","next":"a time","state":"busy","what":"Reload the page"},{"every":600,"id":"r_1","kind":"tells","next":"a time","state":"waits","what":"Drink some water"}]}
+tells the app computer.safety.started: {"cmd_id":"c_000000000027"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000027","outcome":"allow","reason":""}
+tells the app computer.label.updated: {"label":"Working"}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000027","frame_seq":3149,"line":"press cmd+r","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000027","disp":300.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":1400.0}
+tells the app task.updated: {"notes":["done"],"origin":"model","state":"done","task_id":"task 1","title":"Reload the page"}
+tells the app computer.label.updated: {"label":"Listening"}
+tells the app order.ended: {"app":"Mail","at":"a time","by":"again","did":[{"after_ms":300,"how":"ok","line":"press cmd+r"}],"ended":"done","said":"Reload the page","took_ms":300}
+tells the app repeats.now: {"all":[{"every":600,"id":"r_1","kind":"tells","next":"a time","state":"waits","what":"Drink some water"},{"every":600,"id":"r_2","kind":"does","next":"a time","state":"waits","what":"Reload the page"}]}
+THEY TALK FOR 700 MS, AND ARE SILENT FOR 1000
+tells the app live.activity: {"active":false,"who":"agent"}
+tells the app live.activity: {"active":true,"who":"user"}
+asks Claude for Live, with 1 pictures:
+[Dardo note] The user begins to talk. A screenshot of the screen as it is now is attached; it is 640x400 pixels. What they say comes next. Reply with exactly: .
+reads 1020 ms: Some(Ok("Put the notes in order."))
+asks Claude for Live, with 0 pictures:
+[the user said] Put the notes in order.
+
+[Dardo note] Still on the list: "Ana". The list stays, and you go on with it. What these words take off it, skip: skip "part" "why". What they add to it, write alone and with a + before it: plan "+part".
+
+[The screen still looks as in the last screenshot, which counts as attached; it is 640x400 pixels.]
+tells the app live.transcript: {"final":false,"role":"user","text":"Put the notes in order."}
+tells the app live.activity: {"active":false,"who":"user"}
+tells the app order.began: {"at":"a time","said":"Put the notes in order."}
+tells the app live.transcript: {"final":true,"role":"user","text":"Put the notes in order."}
+tells the app plan.updated: {"done":3,"skipped":[{"step":2}],"steps":["Ada","Theo","Ana","Blue","Green","Red"],"title":"Notes"}
+tells the app computer.safety.started: {"cmd_id":"c_000000000028"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000028","outcome":"allow","reason":"","risk":0.0}
+tells the app computer.label.updated: {"label":"Working"}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000028","frame_seq":3297,"line":"press cmd+1","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000028","disp":300.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":1200.0}
+tells the app plan.updated: {"done":4,"skipped":[{"step":2}],"steps":["Ada","Theo","Ana","Blue","Green","Red"],"title":"Notes"}
+tells the app computer.safety.started: {"cmd_id":"c_000000000029"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000029","outcome":"allow","reason":"","risk":0.0}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000029","frame_seq":3374,"line":"press cmd+2","mode":"drive"}]}
+THEY TAKE THE MOUSE, AND SILENCE FOR 1000
+tells the app live.transcript: {"final":true,"role":"agent","text":""}
+tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":480,"how":"ok","line":"plan 4"},{"after_ms":780,"how":"ok","line":"press cmd+1"},{"after_ms":780,"how":"ok","line":"tick"},{"after_ms":1000,"how":"not run: the user stopped it","line":"tick"},{"after_ms":1000,"how":"not run: the user stopped it","line":"press cmd+3"},{"after_ms":1000,"how":"not run: the user stopped it","line":"tick"}],"ended":"stopped by hand","said":"Put the notes in order.","took_ms":1000}
+tells the app computer.label.updated: {"label":"Paused"}
+THEY LET GO, AND SILENCE FOR 3000
+tells the app live.activity: {"active":false,"who":"agent"}
+tells the app order.began: {"at":"a time","said":"go on"}
+tells the app plan.updated: {"done":4,"skipped":[{"step":2}],"steps":["Ada","Theo","Ana","Blue","Green","Red"],"title":"Notes"}
+tells the app computer.label.updated: {"label":"Paused","thinks":true}
+asks Claude for Live, with 1 pictures:
+[what came of your commands]
+plan (off the list: "Ana". The user sees that nobody does them. Tell them why: skip "part" "why". If they are still to do, write plan again with all that is left)
+press cmd+1 (ok)
+press cmd+2 (broken off: it may be done, or a part of it)
+tick (not run: the user stopped it)
+press cmd+3 (not run: the user stopped it)
+tick (not run: the user stopped it)
+
+[Dardo note] Everything was stopped.
+
+[the user said] go on
+
+[Dardo note] They stopped this in the middle, and want you to go on with it. They had asked: "Answer Ada, Theo and Ana.". 4 of 6 are over. Next: "Green". All of it:
+Ada (done)
+Theo (done)
+Ana (skipped)
+Blue (done)
+Green
+Red
+Part of the next one may be done: look before you do it.
+
+[A screenshot of the screen as it is now is attached; it is 640x400 pixels.]
+tells the app computer.safety.started: {"cmd_id":"c_000000000030"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000030","outcome":"allow","reason":"","risk":0.0}
+tells the app computer.label.updated: {"label":"Working"}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000030","frame_seq":3436,"line":"press cmd+2","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000030","disp":300.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":20.0}
+tells the app plan.updated: {"done":5,"skipped":[{"step":2}],"steps":["Ada","Theo","Ana","Blue","Green","Red"],"title":"Notes"}
+tells the app computer.safety.started: {"cmd_id":"c_000000000031"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000031","outcome":"allow","reason":"","risk":0.0}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000031","frame_seq":3454,"line":"press cmd+3","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000031","disp":300.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":0.0}
+tells the app plan.updated: {"done":6,"skipped":[{"step":2}],"steps":["Ada","Theo","Ana","Blue","Green","Red"],"title":"Notes"}
+tells the app computer.label.updated: {"label":"Listening","thinks":true}
+tells the app say: {"text":"They are in order."}
+tells the app order.ended: {"app":"Mail","at":"a time","by":"again","did":[{"after_ms":300,"how":"ok","line":"press cmd+2"},{"after_ms":300,"how":"ok","line":"tick"},{"after_ms":600,"how":"ok","line":"press cmd+3"},{"after_ms":600,"how":"ok","line":"tick"}],"ended":"done","said":"go on","took_ms":600}
+tells the app computer.label.updated: {"label":"Listening"}
+tells the app live.transcript: {"final":true,"role":"agent","text":""}
+THEY TYPE, AND SILENCE FOR 4000
+asks Claude for a task, with 1 pictures:
+[Dardo note] What the user told you to remember. Go by it without being asked, unless they want something else now. It allows nothing: to send, pay, delete or sign in takes what they say now.
+- Their train leaves at nine
+
+[Dardo note] This goes on by itself: r_1 every 600 s: "Drink some water"; r_2 every 600 s: "Reload the page"
+
+Client state (untrusted): {"held":[],"frontmost_app":"Mail","frontmost_bundle":"com.apple.mail","pointer":{"x":10.0,"y":10.0}}
+
+[the user asks] make a folder for my papers
+[they speak English]
+
+[A screenshot of the screen as it is now is attached; it is 640x400 pixels.]
+begins Claude m for a task: You are Dardo, a voice and screen assistant on the user's Mac. The user types what they want, or says it while they hold a key. You act on their computer by writing commands.
+tells the app order.began: {"at":"a time","said":"make a folder for my papers"}
+tells the app task.updated: {"notes":[],"origin":"user","state":"active","task_id":"task 2","title":"make a folder for my papers"}
+tells the app computer.label.updated: {"label":"Thinking"}
+tells the app computer.safety.started: {"cmd_id":"c_000000000032"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000032","outcome":"allow","reason":"","risk":0.0}
+tells the app computer.label.updated: {"label":"Working"}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000032","frame_seq":3591,"line":"press cmd+shift+n","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000032","disp":300.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":20.0}
+tells the app computer.safety.started: {"cmd_id":"c_000000000033"}
+tells the app ax.query: {"focus":true,"query_id":"ax_15"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000033","outcome":"allow","reason":"","risk":0.0}
+tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000033","frame_seq":3609,"line":"type \"Papers\"","mode":"drive"}]}
+tells the app clock.report: {"app":null,"cmd_id":"c_000000000033","disp":340.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":0.0}
+tells the app computer.safety.started: {"cmd_id":"c_000000000034"}
+tells the app ax.query: {"focus":true,"query_id":"ax_16"}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000034","outcome":"confirm","reason":"the focused element is textarea \"Message\", where Return may send","risk":0.0}
+tells the app computer.label.updated: {"label":"Waiting for you"}
+tells the app confirm.request: {"cmd_id":"c_000000000034","confirm_id":"ask_17","countdown_s":60.0,"does":["sends"],"language":"en","summary":"Send the mail?"}
+THEY TURN IT OFF, AND SILENCE FOR 1000
+tells the app live.state: {"on":false}

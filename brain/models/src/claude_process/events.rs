@@ -69,7 +69,7 @@ pub fn read(line: &Value, timing: &StreamTiming) -> Result<Event, ModelError> {
 }
 
 /// Anything but nothing, `false` or an empty list.
-fn is_on(value: &Value) -> bool {
+pub fn is_on(value: &Value) -> bool {
     match value {
         Value::Null | Value::Bool(false) => false,
         Value::Array(items) => !items.is_empty(),
@@ -77,7 +77,8 @@ fn is_on(value: &Value) -> bool {
     }
 }
 
-fn result_error(line: &Value) -> ModelError {
+/// Why there is no answer, by the line that ends the turn.
+pub fn result_error(line: &Value) -> ModelError {
     let text = ["result", "subtype"]
         .iter()
         .find_map(|k| line[*k].as_str().filter(|t| !t.is_empty()));
@@ -100,10 +101,10 @@ pub fn exit_error(why: &str) -> ModelError {
 
 fn not_signed_in(text: &str) -> Option<ModelError> {
     let text = text.to_lowercase();
-    SIGNED_OUT
-        .iter()
-        .any(|phrase| text.contains(phrase))
-        .then(|| ModelError::other(format!("Claude Code is not signed in. {SIGN_IN_HINT}")))
+    SIGNED_OUT.iter().any(|phrase| text.contains(phrase)).then(|| {
+        let why = format!("Claude Code is not signed in. {SIGN_IN_HINT}");
+        ModelError::new(Cause::SignedOut, why)
+    })
 }
 
 #[cfg(test)]
@@ -137,6 +138,7 @@ mod tests {
         ] {
             let what_to_do = format!("Claude Code is not signed in. {SIGN_IN_HINT}");
             assert_eq!(shown(said), [what_to_do.clone(), what_to_do], "{said}");
+            assert_eq!(exit_error(said).cause, Cause::SignedOut);
         }
     }
 

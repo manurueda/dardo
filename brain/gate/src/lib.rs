@@ -38,6 +38,10 @@
 //! nothing go, and "vale, voy" that they are at it. The box where a page asks whether a person
 //! is there is such a thing, and no line presses it, whatever they asked for (`person`).
 //!
+//! While they still talk nobody is asked anything. A line goes out then only when it needs no
+//! question and can be taken back (`early`). Any other one waits until they have finished
+//! (`Verdict::waits`), and passes here once more.
+//!
 //! `tests/fixtures` holds what the gate says about thousands of texts, lines
 //! and whole calls. Whoever changes a rule sees there everything it reaches.
 
@@ -45,11 +49,13 @@ pub mod acting;
 mod agent;
 mod asked_for;
 mod asks_first;
+mod brought_in;
 mod buttons;
 mod combos;
 pub mod deny;
 mod dictated;
 mod draft;
+pub mod early;
 mod effect;
 mod fast_path;
 mod fields;
@@ -61,6 +67,7 @@ mod keyboard;
 pub mod keys;
 mod linear;
 mod misread;
+mod one_yes;
 mod own;
 mod payment;
 mod person;
@@ -88,18 +95,19 @@ mod word_tables;
 pub mod words;
 mod yes_or_no;
 
-pub use asked_for::{AskedFor, is_for_the_rest, names_what_not, refers_back, says_yes_to};
+pub use asked_for::{AskedFor, has_a_no, is_for_the_rest, names_what_not, refers_back, says_yes_to};
 pub use asks_first::asks_first;
 pub use effect::{Effect, Effects};
 pub use fields::{
-    PASSWORD_ROLE, hides, is_for_anybody, is_password, is_place, is_search, keeps_return, reader, sends_with_return,
-    takes_text,
+    PASSWORD_ROLE, gets_to_nobody, hides, is_for_anybody, is_password, is_place, is_search, keeps_return, reader,
+    sends_with_return, takes_text,
 };
-pub use gate::{Ask, Asks, Confirm, Gate, Landing, May, Settings};
+pub use gate::{Ask, Asks, Confirm, Gate, Landing, Looked, May, Settings};
 pub use keyboard::Keyboard;
+pub use one_yes::{is_begun, is_send, is_the_message, may_send_unseen, speaks_against, takes_a_message};
 pub use person::asks_for_a_person;
 pub use question::to_pay;
-pub use reply::{Matter, Question, Reply, is_an_answer, is_yes_or_no};
+pub use reply::{Matter, Question, Reply, answers_first, besides_a_yes, is_an_answer, is_yes_or_no};
 pub use said_no::{NOT_CONFIRMED, STOPPED, who_said_no};
 pub use several::{Others, is_a_bare_no, takes_off, takes_off_the_list, what_of_the_others};
 pub use stays::{Takes, copies, takes};
@@ -109,4 +117,4 @@ pub use total::is_worth;
 pub use typed_line::leaves_field_at;
 pub use verdict::{Action, Verdict};
 pub use warm::warm;
-pub use yes_or_no::{approves, lets_go, says_escape, says_to_pay};
+pub use yes_or_no::{agrees, agrees_to_send, approves, is_neither, lets_go, says_escape, says_to_pay};

@@ -2,7 +2,6 @@
 //! Then a model goes on with it, unless anything else has begun by then.
 
 use std::rc::Rc;
-use std::time::Duration;
 
 use dardo_kernel::job::unless;
 use dardo_live::is_meant;
@@ -10,10 +9,8 @@ use tokio::task::spawn_local;
 use tokio::time::sleep;
 
 use super::{Planning, Wanted};
+use crate::session::app_asks::COMES_WITHIN;
 use crate::session::asked::Open;
-
-/// The app looks for two seconds after the last line, and tells it at once.
-const COMES_WITHIN: Duration = Duration::from_millis(2500);
 
 impl Planning {
     /// An errand is done. `about`: what it was for, and its last words. It holds the
@@ -49,6 +46,8 @@ impl Planning {
 
 #[cfg(test)]
 mod tests {
+    use std::time::Duration;
+
     use dardo_data::By;
     use dardo_gate::AskedFor;
     use dardo_kernel::testing::ScriptedModel;

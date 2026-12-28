@@ -1,6 +1,7 @@
 //! A file with a line for each thing that happened lately. After so many days a
 //! line goes.
 
+use std::borrow::Cow;
 use std::convert::Infallible;
 use std::fs;
 use std::io::{self, ErrorKind, Write};
@@ -74,6 +75,11 @@ impl Lately {
     }
 
     pub(crate) fn drop_the_old(&self, now: &Moment) -> io::Result<()> {
+        self.tidy(now, |_| None)
+    }
+
+    /// Without what is too old. `anew`: what has to stand in the place of a line. `None`: it stays as it is.
+    pub(crate) fn tidy(&self, now: &Moment, anew: impl Fn(&str) -> Option<String>) -> io::Result<()> {
         // What has no date goes with those around it.
         let is_old = |line: &str| serde_json::from_str(line).map_or(true, |Dated { at }| now.since(&at) > self.lasts);
         let text = self.text()?;
@@ -81,10 +87,14 @@ impl Lately {
         while let Some((_, later)) = young.split_once('\n').filter(|(line, _)| is_old(line)) {
             young = later;
         }
-        match young.len() {
+        let lines = young.split_inclusive('\n');
+        let left: String = lines
+            .map(|line| anew(line).map_or(Cow::Borrowed(line), |new| Cow::Owned(new + "\n")))
+            .collect();
+        match left.len() {
             0 => self.delete(),
-            all if all == text.len() => Ok(()),
-            _ => private::replace(&self.file, young.as_bytes()),
+            _ if left == text => Ok(()),
+            _ => private::replace(&self.file, left.as_bytes()),
         }
     }
 

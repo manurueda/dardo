@@ -80,8 +80,6 @@ try_again = "重试"
 read = "查看"
 # en: Say “open Notes”
 say_something = "说“打开备忘录”"
-# en: Work behind my windows
-works_behind = "在我的窗口后面干活"
 # en: Recording your voice
 records = "正在录你的声音"
 # en: Settings
@@ -145,8 +143,8 @@ microphone.short = "请为 Dardo 打开麦克风权限"
 microphone.full = "Dardo 听不见你说话。请在“系统设置 > 隐私与安全 > 麦克风”中打开 Dardo 的开关。"
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo 只能使用你选的应用"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "macOS 只让 Dardo 使用你选的应用，它打的字可能会丢失。请在“系统设置 > 隐私与安全 > System & App Protection Override”中允许它使用整台 Mac，或者在菜单里打开“在我的窗口后面干活”，让它在其中一个应用里干活。"
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS 只让 Dardo 使用你选的应用，它打的字可能会丢失。请在“系统设置 > 隐私与安全 > System & App Protection Override”中允许它使用整台 Mac，或者在 Dardo 的设置里打开“在我的窗口后面干活”，让它在其中一个应用里干活。"
 # en: Dardo could not stop for you
 cannot_be_stopped = "你叫停时，Dardo 会停不下来"
 # en: Your settings file has a mistake
@@ -498,6 +496,8 @@ microphone = "麦克风"
 system_default = "系统默认"
 # en: One that is not connected
 not_connected = "未连接的麦克风"
+# en: Work behind my windows
+works_behind = "在我的窗口后面干活"
 # en: Text size of answers
 text_size = "回答的文字大小"
 # en: Standard
@@ -969,16 +969,6 @@ step = "{at}/{all}"
 # en: Nothing is on your list
 empty = "你的清单上什么都没有"
 
-# en: Show the list
-open = "显示清单"
-# en: Hide it until something changes
-hide = "先隐藏，有变化时再显示"
-# en: Close the list
-close = "关闭清单"
-
-# en: Show my list in the corner
-in_corner = "在屏幕一角显示我的清单"
-
 # en: {count} done
 several.other = "完成 {count} 项"
 # en: Finished: {done} of {all} done
@@ -989,8 +979,20 @@ waits = "等你同意"
 asks = "等你回答"
 # en: Stopped: say “go on”
 stopped = "已停下：说“继续”"
+
+# en: Show the list
+open = "显示清单"
+# en: Hide it until something changes
+hide = "先隐藏，有变化时再显示"
+# en: Close the list
+close = "关闭清单"
+
+# en: Show my list in the corner
+in_corner = "在屏幕一角显示我的清单"
+
 # en: There are no steps to see now
 no_steps = "现在没有步骤可看"
+
 # en: Write to {who}
 write_to = "给{who}的消息"
 # en: go on
@@ -1058,6 +1060,9 @@ they_stop_it = "我停止"
 at_once = "现在"
 # en: Stop
 stop = "停止"
+# en: See it
+see = "查看"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "每次都失败，已停止：{what}"
 # en: Time is up, and it has not happened: {what}
@@ -1072,8 +1077,22 @@ no_yes = "一直在等你同意：{what}"
 used_up = "等待中：你的 Claude 用量已用完"
 # en: Stopped: {what}
 stopped = "已停止：{what}"
-# en: See it
-see = "查看"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "每 {time}在 {app} 上给{who}发{text}，直到你叫停，不再问你，可以吗？"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "每 {time}在 {app} 上给{who}发{text}，直到 {end}，不再问你，可以吗？"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "每 {time}在 {app} 上给{who}发{text}，直到看到{what}，不再问你，可以吗？"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "在 {app} 上给{who}发 {count} 次{text}，每 {time}一次，不再问你，可以吗？"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "看到{what}后，在 {app} 上给{who}发一次{text}，不再问你，可以吗？"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "每次看到{what}，都在 {app} 上给{who}发{text}，不再问你，可以吗？"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "已在 {app} 上给{who}发了 {count} 次{text}。继续发，不再问你，可以吗？"
+# en: a text about {what}
+new_words = "关于{what}的消息"
 
 [asks]
 # en: Close this tab
@@ -1381,6 +1400,18 @@ held = "什么都没做：应用已经不再发送屏幕了。"
 # en: You went on elsewhere, so I did not type this.
 went_on = "你去了别的地方，所以这段文字我没有输入。"
 
+[undone]
+# en: As it was.
+as_it_was = "恢复原样了。"
+# en: I left what you changed.
+yours_stays = "你改过的，我没动。"
+# en: That has gone out already.
+went_out = "那个已经撤不回来了。"
+# en: Its app asks something first, so I left it.
+app_asks_first = "应用先问了一件事，所以我没动。"
+# en: I couldn't put all of it back.
+not_all_of_it = "没能全部恢复原样。"
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "记住了。随时都可以说 **{says}**。"
@@ -1390,6 +1421,16 @@ change_it = "{says}现在代表{means}。要更改吗？"
 already_means = "{says}已经代表{means}了。"
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says}已经有别的用处了，请换一个词。"
+
+[knows]
+# en: What Dardo knows of you
+title = "Dardo 对你的了解"
+# en: also
+also = "也叫"
+# en: opens
+opens = "打开"
+# en: until
+until = "有效期至"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1467,8 +1508,8 @@ gone = "Claude Code 已经收到你的消息了。"
 
 # en: It is open.
 is_open = "已经打开了。"
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "已经打开了，不过在你的窗口后面。想看到它，就在 Dardo 的菜单里关掉“{switch}”。"
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "已经打开了，不过在你的窗口后面。想看到它，就在 Dardo 的设置里关掉“{switch}”。"
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "我往剪贴板里拷贝了一张图片，它替换了你之前拷贝的内容。"
@@ -1607,6 +1648,8 @@ note = "Dardo 的标注：{says}"
 to_do = "待办：{what}"
 # en: Done: {what}
 done = "已完成：{what}"
+# en: {count} steps
+steps.other = "{count} 个步骤"
 # en: {what}, {how_far}
 line = "{what}，{how_far}"
 # en: done
@@ -1615,6 +1658,8 @@ is_done = "已完成"
 goes_on = "进行中"
 # en: waiting
 waits = "等待中"
+# en: waits for you
+waits_for_you = "等你同意"
 # en: skipped
 is_skipped = "已跳过"
 # en: did not work
@@ -1627,11 +1672,6 @@ marked_done = "已完成"
 marked_goes_on = "进行中"
 # en: Not done
 marked_not_done = "未完成"
-
-# en: {count} steps
-steps.other = "{count} 个步骤"
-# en: waits for you
-waits_for_you = "等你同意"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1677,6 +1717,26 @@ today = "{number}，今天"
 yesterday = "{number}，昨天"
 # en: {number}, {date}
 dated = "{number}，{date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "菜单里会显示用的是哪个 Claude 账号的订阅"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "Dardo 不会再让 Claude Code 退出登录"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "杂音不会再被当成你说的“好的”"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "如果没听到你的回答，提问卡片会告诉你"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "重复发送的消息，说一次“好的”就行，不用每次都说"
+# en: “Remember that…” is kept in your own words
+better.remembers = "说“记住……”，会按你的原话保存"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "“在我的窗口后面干活”移到了设置的“通用”里"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "开启后，Claude 能看到 Dardo 在你窗口后面用的应用"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "Dardo 记住的关于你的事，不会写进问题报告"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

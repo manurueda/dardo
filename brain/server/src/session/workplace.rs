@@ -13,9 +13,10 @@ use dardo_kernel::job::unless;
 use dardo_kernel::model::Space;
 use dardo_kernel::{Config, Decider, SessionClock};
 use dardo_language::{Texts, Written};
+use dardo_lines::drawing::Shape;
 use dardo_lines::keys::{is_media, is_screenshot};
 use dardo_lines::{Command, Effect, Grammar, Verb, quote};
-use dardo_live::Failure;
+use dardo_live::{Failure, Works};
 use dardo_planner::{ElementStore, Ended, Forecast, Journal, Parts, Runner, Settings, need_a_look};
 use dardo_protocol::brain::Speaker;
 use dardo_protocol::{ErrorEvent, Label, Mode, WireCommand, ev};
@@ -36,6 +37,7 @@ use super::screen::Screen;
 use super::steps::Shown;
 use super::terms::Terms;
 use super::trace::{Came, Trace, Traced, Traces};
+use super::unheard;
 use super::wire::Wire;
 use crate::services::{Judge, Services};
 
@@ -65,6 +67,8 @@ pub struct Workplace {
     /// The app knows where a line of Live worked. In Background the next one goes
     /// there when it says no place. A task goes on from nobody's.
     worked: Cell<bool>,
+    /// So often it forgot that, and the next keys went to the app in front of them again.
+    forgets: Cell<u32>,
 }
 
 impl Workplace {
@@ -98,6 +102,7 @@ impl Workplace {
             knows_behind: Cell::default(),
             forecast: Rc::new(RefCell::new(Forecast::new(terms.platform))),
             worked: Cell::default(),
+            forgets: Cell::default(),
             terms: Rc::new(terms),
             config,
             services,
@@ -145,6 +150,12 @@ impl Workplace {
 
     pub fn error(&self, code: &str, message: impl Into<String>) {
         self.client.wire.error(code, message);
+    }
+
+    /// Of what they said, or only of a noise. `unvoiced`: it was a yes that does not count.
+    pub fn heard_nothing(&self, unvoiced: bool) {
+        let code = if unvoiced { unheard::NO_VOICE } else { unheard::CODE };
+        self.error(code, self.texts().hearing.nothing);
     }
 
     /// A few words for the user.
@@ -196,13 +207,28 @@ impl Workplace {
         self.worked.set(true);
     }
 
+    pub fn works_where(&self) -> Works {
+        if self.terms.mode() != Mode::Background || self.terms.target_app.is_some() {
+            return Works::InFront;
+        }
+        let front = || self.client.reported.front_app();
+        Works::Behind(if self.worked.get() { None } else { front() }, self.forgets.get())
+    }
+
     /// The user says something new to Live. The app forgets where the last line
     /// worked when it hears of an agent that nobody cut off and that has nothing left
     /// to do.
     pub fn begins(&self) {
-        self.worked.set(false);
+        self.works_there_no_more();
         self.client.wire.talks(Speaker::Agent, false);
         self.client.app_questions.begin();
+    }
+
+    /// Nothing goes on from the last line, and they have said nothing new. The app forgets it all the same, and its
+    /// pictures are of what they see again.
+    pub fn rests(&self) {
+        self.client.wire.talks(Speaker::Agent, false);
+        self.forgot();
     }
 
     /// What an app asks because of the last line of Live or of a task, once there is
@@ -213,13 +239,28 @@ impl Workplace {
         self.client.app_questions.next(is_ours).await
     }
 
+    /// A line of Live has worked where nothing comes to the front, and the app still knows it.
+    pub fn stays_behind(&self) -> bool {
+        self.worked.get() && self.terms.mode() == Mode::Background && self.terms.target_app.is_none()
+    }
+
     /// The app forgot it, so the next keys go elsewhere: what is known to have
     /// them was there. The only app keeps them, and so does the one in front.
     pub fn forgot(&self) {
-        if self.worked.take() && self.terms.mode() == Mode::Background && self.terms.target_app.is_none() {
+        if self.stays_behind() {
             let client = &self.client;
             client.reported.focus_moved(self.clock.now(), client.last_line());
             self.forecast.replace(Forecast::new(self.terms.platform));
+        }
+        self.works_there_no_more();
+    }
+
+    fn works_there_no_more(&self) {
+        let forgets = u32::from(self.worked.replace(false));
+        self.forgets.set(self.forgets.get() + forgets);
+        // The only app keeps them.
+        if self.terms.target_app.is_none() && self.client.reported.works_in().is_some() {
+            self.client.leaves_it_behind();
         }
     }
 
@@ -246,7 +287,8 @@ impl Workplace {
         let pressing = Pressing::begin(&self.payments, &asked);
         let trace = turn.trace().clone();
         let (client, terms) = (self.client.clone(), self.terms.clone());
-        let hands = Rc::new(RunHands::new(client, terms, self.clock, asked, trace.clone()));
+        let ring = self.screen.ring.clone();
+        let hands = Rc::new(RunHands::new(client, terms, self.clock, asked, trace.clone(), ring));
         let gate = Gate::new(decider, hands.clone(), self.safety(mode), self.client.keyboard.clone());
         let parts = Parts {
             settings: Settings {
@@ -389,6 +431,13 @@ impl Workplace {
 pub fn needs_an_app(line: &str) -> bool {
     let cmd = Grammar::default().read(line).and_then(Result::ok);
     cmd.is_some_and(|cmd| acts_on_an_app(&cmd))
+}
+
+/// What they read on a card after this line: it is too long for the bubble.
+pub fn told_on_a_card(line: &str) -> Option<String> {
+    let cmd = Grammar::default().read(line).and_then(Result::ok)?;
+    let is_answer = matches!(&cmd.verb, Verb::Draw(drawing) if drawing.shape == Shape::Answer);
+    is_answer.then(|| cmd.text().into())
 }
 
 pub fn acts_on_an_app(cmd: &Command) -> bool {

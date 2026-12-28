@@ -60,18 +60,20 @@ impl Planner {
                 summary: Some(claim.into()),
             })
         };
-        let unverified = |why: String| {
+        let ends = |why: String, may_be| {
             Break(Outcome::Unverified {
                 claim: claim.into(),
                 why: format!("the model said done, {why}"),
+                may_be,
             })
         };
+        let unverified = |why| ends(why, false);
         let reacted = self.settle().await;
         let doubt = match self.verify(claim, reacted).await {
             Look::Shown => return done(),
             Look::Unknown(_) if settings.dry_run() => return done(),
             // It may well have worked: no answer is no reason to do it again.
-            Look::Unknown(why) => return unverified(why),
+            Look::Unknown(why) => return ends(why, self.obstacles.borrow().went),
             Look::Doubt(why) => why,
         };
         if settings.dry_run() {
@@ -94,11 +96,15 @@ impl Planner {
     /// Give the screen time to react to the last action. False when a click or
     /// a Return changed nothing: the model hears it.
     pub(super) async fn settle(&self) -> bool {
-        let Parts { settings, ring, .. } = self.parts();
+        let Parts {
+            settings, ring, hold, ..
+        } = self.parts();
         if settings.dry_run() {
             return true;
         }
         let advice = self.runner.reaction.settle(ring, settings.reaction.as_secs_f64()).await;
+        // The window that it was for has closed since, and no picture shows that.
+        let advice = advice.filter(|_| hold.unseen().is_none());
         let reacted = advice.is_none();
         advice.into_iter().for_each(|a| self.runner.story.tell(a));
         reacted

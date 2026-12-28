@@ -72,7 +72,7 @@ impl Paying {
             // The page may have gone on because it is paid.
             Reply::Gone if self.is_next => self.ends(Paid::Unknown, None),
             Reply::Gone => self.ends(Paid::No, Some(self.told_in.get().texts().payment.is_gone)),
-            Reply::No | Reply::Else(_) | Reply::Nothing => self.ends(Paid::No, None),
+            Reply::No | Reply::Else(_) | Reply::Nothing | Reply::Unasked(_) => self.ends(Paid::No, None),
         }
     }
 

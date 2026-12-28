@@ -72,7 +72,7 @@ pub fn insert(field: &Handle, facts: &Facts, text: &str, ticket: &Ticket) -> boo
 /// Whether it is a rich text box of a web page, or may be one. Such a box shows
 /// a text that is set and its page never hears of it: an editor drops it, or
 /// keeps its button for sending off. `holds`: what is written in it.
-fn wants_keys(field: &Handle, facts: &Facts, holds: Option<&str>) -> bool {
+pub fn wants_keys(field: &Handle, facts: &Facts, holds: Option<&str>) -> bool {
     // What is written in a rich one are elements in it. While nothing is, a
     // plain one with many lines looks the same.
     let is_blank = || holds.is_none_or(|text| text.trim().is_empty());
@@ -127,12 +127,12 @@ fn by_letters(text: &str) -> fn(&str) -> String {
 
 /// Editors change what they were given: another end of line, a space that
 /// does not break.
-fn normal(text: &str) -> String {
+pub fn normal(text: &str) -> String {
     text.replace("\r\n", "\n").replace('\r', "\n").replace('\u{a0}', " ")
 }
 
 /// `is_right`: of what the field holds. `None`: it does not say.
-fn shows(field: &Handle, ticket: &Ticket, is_right: impl Fn(&str) -> bool) -> Option<bool> {
+pub fn shows(field: &Handle, ticket: &Ticket, is_right: impl Fn(&str) -> bool) -> Option<bool> {
     let mut is_told = true;
     let is_there = comes(ticket, || match field.value() {
         Some(value) => is_right(&value),
@@ -209,14 +209,19 @@ impl Selection {
         if wants_keys(&self.field, &facts, Some(&value)) {
             return Ok(false);
         }
-        let name = ["AXSelectedText", "AXValue"]
-            .into_iter()
-            .find(|name| self.field.can_set(name));
+        // Chrome says yes to words over a selection and does nothing. A plain field of a page takes the whole as well.
+        let in_page = is_in_page(&self.field);
+        let ways = match in_page {
+            true => ["AXValue", "AXSelectedText"],
+            false => ["AXSelectedText", "AXValue"],
+        };
+        let name = ways.into_iter().find(|name| self.field.can_set(name));
         let is_written = name.is_some_and(|name| ticket.holds() && self.field.set(name, Attribute::Text(text.into())));
-        let is_right = |value: &str| normal(value) == normal(text);
-        // An app that is busy with the text says nothing for a while. A terminal
-        // is busy with something else.
-        let is_silent_with_it = name == Some("AXSelectedText");
+        // A page writes it in its own way, as in `insert`.
+        let is_right = |now: &str| normal(now) == normal(text) || in_page && now != value;
+        // An app that is busy with the text says nothing for a while, and so does
+        // a page. A terminal is busy with something else.
+        let is_silent_with_it = in_page || name == Some("AXSelectedText");
         if is_written && shows(&self.field, ticket, is_right).unwrap_or(is_silent_with_it) {
             return Ok(true);
         }
@@ -238,13 +243,13 @@ pub fn go_to_end(field: &Handle, ticket: &Ticket) {
 }
 
 /// `range`: where it begins, and how long it is. Whether that is selected now.
-fn select(field: &Handle, range: (usize, usize), ticket: &Ticket) -> bool {
+pub fn select(field: &Handle, range: (usize, usize), ticket: &Ticket) -> bool {
     let name = "AXSelectedTextRange";
     let is_set = || ticket.holds() && field.set(name, Attribute::Range(range.0, range.1));
     field.can_set(name) && is_set() && comes(ticket, || selected(field) == Some(range))
 }
 
-fn selected(field: &Handle) -> Option<(usize, usize)> {
+pub fn selected(field: &Handle) -> Option<(usize, usize)> {
     field.get("AXSelectedTextRange")?.range()
 }
 
@@ -601,6 +606,31 @@ mod tests {
         let selection = select(&whole).unwrap();
         assert_eq!(replace(selection, &whole, "new"), Ok(true));
         assert_eq!(value(&whole), "new");
+    }
+
+    /// Of a form in a tab that lies behind their windows. As Chrome does it.
+    #[test]
+    fn over_all_of_a_field_of_a_page_goes_the_whole_value() {
+        let thousands = |text: &str| text.replace("1234", "1,234");
+        for (before, text, after) in [("", "Rome", "Rome"), ("Rome", "Oslo", "Oslo"), ("56", "1234", "1,234")] {
+            let field = super::tests::field(before).taking(&["AXSelectedTextRange", "AXValue"]);
+            let field = field.deaf_to(&["AXSelectedText"]).writing_as(thousands);
+            let _page = in_a_page(&field);
+            let selection = select(&field).unwrap();
+            assert_eq!(replace(selection, &field, text), Ok(true), "{text}");
+            assert_eq!((value(&field).as_str(), field.done().len()), (after, 2), "once");
+        }
+    }
+
+    /// It says nothing for a while after that, as after words at its caret.
+    #[test]
+    fn a_page_that_is_busy_with_the_whole_text_has_it() {
+        for in_page in [false, true] {
+            let field = super::tests::field("Rome").writing().busy_after_a_text();
+            let _page = in_page.then(|| in_a_page(&field));
+            let selection = select(&field).unwrap();
+            assert_eq!(replace(selection, &field, "Oslo"), Ok(true), "{in_page}");
+        }
     }
 
     #[test]

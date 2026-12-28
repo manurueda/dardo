@@ -1,6 +1,7 @@
 //! The app itself: what the user wants, what the brain says and what macOS
 //! allows come together here.
 
+mod account;
 mod allowing;
 mod asking;
 mod bringing;
@@ -37,9 +38,13 @@ use std::io;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use dardo_data::{AppCheck, Lack, Recordings};
+use dardo_data::{AppCheck, Lack, Recordings, today};
 use dardo_eyes::Hold;
+use dardo_kernel::Account;
+use dardo_kernel::job::Job;
+use dardo_knows::{Knows, given};
 use dardo_language::{Failed, Texts};
+use dardo_lines::itself::KNOWS;
 use dardo_protocol::NackScope;
 use dardo_protocol::brain::Limits;
 use dardo_stage::{Choices, Stage, Touch};
@@ -113,12 +118,16 @@ struct App {
     open: Option<Open>,
     microphone: Option<Microphone>,
     errands: Errands<Errand, Then>,
+    /// While the apps are asked what is open. Once this is gone nothing comes of it.
+    asks_what_is_open: Option<Job<()>>,
     tasks: Tasks,
     orders: Orders,
     evidence: Evidence,
     /// The last picture of the sessions that are over.
     pictured: Option<Mapping>,
     memory: Memory,
+    /// With what they told it to remember, once they keep cards and want a memory.
+    knows: Option<Knows>,
     /// Of what they said or wrote last: it answers them in it. What it shows by
     /// itself is in the language of the windows, see [`App::shown`].
     tongue: Tongue,
@@ -175,6 +184,8 @@ struct App {
     noted: Noted,
     /// What was said last of their plan with Claude, while they want to see it.
     limits: Option<Limits>,
+    /// Who was signed in to Claude Code when that was known last.
+    payer: Option<Account>,
     /// The brain of this session has said what goes on by itself. What is new after that begins now.
     knows_repeats: bool,
     /// When somebody last did something, or it did something for them.
@@ -291,6 +302,7 @@ impl App {
         let memory = Memory::load(&memory_file(&ports.places));
         let mut tongue = Tongue::reading(view.settings.shown_in.as_deref(), &ports.mac.languages());
         tongue.hears(&memory.kept().join(" "));
+        tongue.hears(&known(&ports.places, &view.settings));
         tongue.hears(&memory.context());
         let (welcomed, known) = (view.settings.welcomed, view.settings.known_news);
         let mut app = App {
@@ -301,6 +313,7 @@ impl App {
             evidence: Evidence::default(),
             pictured: None,
             memory,
+            knows: None,
             recordings: Recordings::in_folder(ports.places.folder.join("voice")),
             welcome: (!welcomed).then(Welcome::default),
             news: welcomed.then(|| News::after(known)).flatten(),
@@ -314,6 +327,7 @@ impl App {
             open: None,
             microphone: None,
             errands: Errands::default(),
+            asks_what_is_open: None,
             wants: Wants::default(),
             broken: None,
             trouble: None,
@@ -338,6 +352,7 @@ impl App {
             check: None,
             noted: Noted::default(),
             limits: None,
+            payer: None,
             knows_repeats: false,
             stirred: Instant::now(),
             is_due: false,
@@ -423,6 +438,7 @@ impl App {
             Wish::OpenSystemSettings => self.open_system_settings(),
             Wish::SeePermissions => self.look_at_permissions(),
             Wish::SeeVersion => self.ports.updates.look_now(),
+            Wish::SeeAccount => self.look_at_account(),
             Wish::Forget => self.forget(),
             Wish::DeleteRecordings => self.delete_recordings(),
             Wish::TalkKeys(keys) => self.talk_keys = keys,
@@ -434,6 +450,11 @@ impl App {
 
     /// Makes what there is what the user wants.
     async fn settle(&mut self) {
+        // Whoever has a session looks when they want something, and what they typed waits for this.
+        if self.open.is_none() || self.wants.request.is_some() {
+            self.look_in_their_file();
+        }
+        self.follow_a_clean_slate();
         if let Some(Learned {
             words,
             shortcuts,
@@ -446,8 +467,17 @@ impl App {
         }
         *self.mind.tongue.lock() = self.tongue;
         *self.mind.shown.lock() = self.view.shown_in;
-        let remembered = self.view.settings.memory.then(|| self.memory.kept());
-        self.mind.choose(&self.view.settings, remembered);
+        match &mut self.knows {
+            Some(knows) if self.view.settings.memory => {
+                let asleep = knows.asleep(self.mind.needed(), today());
+                let known = given(knows.book(), today());
+                self.mind.choose_with_cards(&self.view.settings, known, asleep);
+            }
+            _ => {
+                let remembered = self.view.settings.memory.then(|| self.memory.kept());
+                self.mind.choose(&self.view.settings, remembered);
+            }
+        }
         let plan = self.plan();
         let goes_on = self.open.as_mut().zip(plan.as_ref());
         if !goes_on.is_some_and(|(open, plan)| open.follow(plan)) {
@@ -544,7 +574,7 @@ impl App {
     /// and all of it where they can read it. From now on "report this" is about
     /// that.
     fn notify(&mut self, notice: &Notice) {
-        self.evidence.fails_in_passing(&notice.full);
+        self.evidence().fails_in_passing(&notice.full);
         self.mention(notice);
     }
 
@@ -601,6 +631,24 @@ fn settings_file(places: &Places) -> PathBuf {
 
 fn tasks_file(places: &Places) -> PathBuf {
     places.folder.join("tasks.json")
+}
+
+/// With what they told it to remember, once they keep cards.
+fn knows_file(places: &Places) -> PathBuf {
+    places.folder.join(KNOWS)
+}
+
+/// What stands in there of theirs, for whoever wants to know what they talk in.
+fn known(places: &Places, settings: &Settings) -> String {
+    let mut knows = Knows::new(knows_file(places));
+    // Who has to go by it says why it cannot be read.
+    if !settings.memory || knows.look().is_err() {
+        return String::new();
+    }
+    let book = knows.book();
+    let texts = book.cards.iter().map(|card| &card.text);
+    let all: Vec<&str> = book.sentences.iter().chain(texts).map(String::as_str).collect();
+    all.join(" ")
 }
 
 fn memory_file(places: &Places) -> PathBuf {

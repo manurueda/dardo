@@ -5,9 +5,11 @@
 use std::rc::Rc;
 use std::time::Duration;
 
+use dardo_gate::early::Why;
 use dardo_gate::{AskedFor, is_password, sends_with_return, takes_text, who_said_no};
 use dardo_instant::{self as phrases, Intent, Situation, by_name, did_not_run, pixel_at, recognize};
 use dardo_kernel::{Frame, Platform};
+use dardo_knows::Opens;
 use dardo_language::Texts;
 use dardo_lines::apps::how_many_tabs;
 use dardo_lines::called::fit;
@@ -21,7 +23,7 @@ use tokio::time::timeout;
 
 use super::asked::{Asked, Cause};
 use super::floor::Turn;
-use super::remembered::theirs;
+use super::remembered::{mends, on_a_card, openable, theirs};
 use super::workplace::{INTERRUPTED, Workplace};
 
 /// Of an error the app shows as one about such a command.
@@ -48,6 +50,8 @@ pub struct Instant {
     overheard: bool,
     /// What they named, when somebody has looked for it.
     named: Option<Named>,
+    /// It opens what the user told Dardo that this name opens, and nobody else has to hear of that.
+    pub is_of_a_card: bool,
 }
 
 /// What goes by the name that they said.
@@ -65,12 +69,14 @@ impl Instant {
     /// always open.
     pub fn read(title: &str, pointer: Option<Point>, overheard: bool, place: &Workplace) -> Option<Instant> {
         let intent = in_situation(overheard, place, |situation| recognize(title, situation))?;
+        let (intent, is_of_a_card) = meant(intent, place)?;
         Some(Instant {
             title: title.into(),
-            intent: meant(intent, place)?,
+            intent,
             pointer,
             overheard,
             named: None,
+            is_of_a_card,
         })
     }
 
@@ -85,6 +91,7 @@ impl Instant {
             pointer: None,
             overheard,
             named: None,
+            is_of_a_card: false,
         })
     }
 
@@ -105,6 +112,7 @@ impl Instant {
             pointer: None,
             overheard: false,
             named: None,
+            is_of_a_card: false,
         })
     }
 
@@ -148,17 +156,35 @@ impl Instant {
         }
     }
 
-    /// Do it in this turn. The answer is what came of it.
-    pub async fn run(&self, place: &Rc<Workplace>, turn: Turn) -> Ordered {
+    /// It sends something, and they still talk. Then nothing of it runs: its text would be typed now, and once more after
+    /// their end.
+    pub fn is_held_back(&self, asked: &Asked) -> bool {
+        let sends = match &self.intent {
+            Intent::Send { .. } => true,
+            Intent::Type(dictation) => dictation.is_sent,
+            _ => false,
+        };
+        sends && !asked.has_finished()
+    }
+
+    /// Do it in this turn. The answer is what came of it. `asked`: of the conversation that it is a part of. `by_another`:
+    /// see [`Instant::cause`].
+    pub async fn run(&self, place: &Rc<Workplace>, turn: Turn, asked: &Asked, by_another: Option<AskedFor>) -> Ordered {
         let came = match self.lines(place).await {
             Ok(Some(lines)) if lines.is_empty() => Ordered::Done(IS_SO.into()),
+            // They have gone on while the app was asked.
+            Ok(Some(_)) if self.is_held_back(asked) => Ordered::AfterTheEnd(Why::Sends),
             Ok(Some(lines)) => {
-                let asked = Asked::once(self.cause(None));
-                let ended = place.act(Rc::new(turn), asked.clone(), lines).await;
+                let beside = asked.beside(self.cause(by_another));
+                let ended = place.act(Rc::new(turn), beside.clone(), lines).await;
                 let ended = ended.map_err(|refusal| refusal.to_string());
-                let came = self.came(place, &asked, ended).await;
+                let came = self.came(place, &beside, ended).await;
                 if let Ordered::Done(_) = came {
-                    asked.is_done();
+                    beside.is_done();
+                    // "Remember that this is Lince" can come next.
+                    if let Intent::Open(name) = &self.intent {
+                        asked.opens(name);
+                    }
                 }
                 came
             }
@@ -195,6 +221,10 @@ impl Instant {
         let screen = &place.screen;
         if self.intent.needs_the_screen() {
             screen.fresh().await.map_err(|_| unseen(place).to_owned())?;
+        }
+        // They mean what they see. A picture of an app behind their windows has none of it.
+        if self.intent.has_a_place() && !screen.turns_to_theirs().await {
+            return Ok(None);
         }
         let frame = screen.ring.newest();
         let frame = frame.unwrap_or_else(|| Rc::new(Frame::unseen(place.clock.now())));
@@ -300,6 +330,20 @@ impl Instant {
             Err(why) if why == INTERRUPTED => return failed(&why),
             Err(why) => return lost(&why),
         };
+        let told = || lines.iter().map(|line| self.did(line)).collect::<Vec<_>>().join(", ");
+        // Only the model hears of a card.
+        let tried = |line: &Ended| {
+            let mends = mends(&place.config, &asked.cause().asked, line);
+            Some(self.did(line) + &mends.map(|mends| format!(". {mends}")).unwrap_or_default())
+        };
+        // Nothing runs after such a line.
+        if let Some(why) = lines.last().and_then(held_back) {
+            return match lines.len() {
+                1 => Ordered::AfterTheEnd(why),
+                // They have gone on, and its text is there. A model sends it then, and nobody types it twice.
+                _ => unknown(NotDone::OnlyAfterTheEnd.as_str(), Some(told())),
+            };
+        }
         let refused = lines.iter().enumerate().find_map(|(n, line)| match &line.how {
             How::Ran | How::StayedBehind | How::WasOpen | How::Chose(_) | How::InNoPicture | How::WouldAsk => None,
             // What stands there is for a model. A code has its words.
@@ -317,14 +361,14 @@ impl Instant {
             How::Failed(why) => Some(match NotDone::of(why) {
                 // Somebody can look what lies there, or whether it came up after all.
                 Some(NotDone::OpenNotFound | NotDone::OpenFailed | NotDone::OpenTimeout) if self.opens_a_path() => {
-                    unknown(why, Some(self.did(line)))
+                    unknown(why, tried(line))
                 }
                 // "Abre internet": nobody has an app or a folder of that name.
-                Some(NotDone::OpenNotFound) if !lists_names(why) => unknown(why, None),
+                Some(NotDone::OpenNotFound) if !lists_names(why) && !self.is_of_a_card => unknown(why, None),
                 // With the names of those that are there, to find the one they mean. A
                 // number can mean no other.
                 Some(NotDone::OpenNotFound | NotDone::NoTab) if how_many_tabs(why).is_none() => {
-                    unknown(why, Some(self.did(line)))
+                    unknown(why, tried(line))
                 }
                 // It was there when the app told of it, and nothing was pressed.
                 Some(NotDone::NoCommand | NotDone::ElementDisabled | NotDone::StaleTarget) if self.goes_by_name() => {
@@ -351,8 +395,7 @@ impl Instant {
                 told: told_behind(texts, place.windows(), place.knows_behind.replace(true)),
             };
         }
-        let ran: Vec<String> = lines.iter().map(|line| self.did(line)).collect();
-        Ordered::Done(ran.join(", "))
+        Ordered::Done(told())
     }
 
     fn goes_by_name(&self) -> bool {
@@ -372,6 +415,14 @@ impl Instant {
     }
 }
 
+/// Why the gate or the app lets this line go only once they have finished. `None`: something else came of it.
+fn held_back(line: &Ended) -> Option<Why> {
+    let How::Denied(why) = &line.how else { return None };
+    let is_held_back = NotDone::of(why) == Some(NotDone::OnlyAfterTheEnd);
+    let reason = || why.split(':').nth(1).and_then(|why| Why::of(why.trim()));
+    is_held_back.then(|| reason().unwrap_or(Why::Unknown))
+}
+
 /// Nobody must believe that it was sent.
 fn waits(unread: Unread, texts: &Texts) -> Ordered {
     Ordered::Waits {
@@ -383,12 +434,15 @@ fn waits(unread: Unread, texts: &Texts) -> Ordered {
 /// The line that a request begins with and that needs no model, when the rest
 /// needs one: it opens an app that is there, or goes to what is open. The app may
 /// be slow to say so, and then the model writes that line like the others.
-pub async fn first_step(words: &str, overheard: bool, place: &Workplace) -> Option<String> {
+pub async fn first_step(words: &str, overheard: bool, is_theirs: bool, place: &Workplace) -> Option<String> {
     if place.terms.mode() != Mode::Drive || !place.terms.can("ax.app") {
         return None;
     }
     let step = in_situation(overheard, place, |situation| phrases::first_step(words, situation))?;
-    let step = meant(step, place)?;
+    let (step, is_of_a_card) = meant(step, place)?;
+    if is_of_a_card && !is_theirs {
+        return None;
+    }
     let is_open = |name: &str| place.config.open.list().iter().any(|there| fit(name, there).is_some());
     match step {
         Intent::Open(name) if place.client.has_app(&name).await => Some(format!("open {}", quote(&name))),
@@ -397,12 +451,19 @@ pub async fn first_step(words: &str, overheard: bool, place: &Workplace) -> Opti
     }
 }
 
-/// "The terminal" is the one that they said is theirs. `None`: a model has to read
-/// which that is.
-fn meant(intent: Intent, place: &Workplace) -> Option<Intent> {
-    match intent {
-        Intent::Open(name) => theirs(name, &place.config).map(Intent::Open),
-        intent => Some(intent),
+/// "The terminal" is the one that they said is theirs, and what they call by a name opens what they said, which is
+/// `true`. `None`: a model has to read which that is.
+fn meant(intent: Intent, place: &Workplace) -> Option<(Intent, bool)> {
+    let Intent::Open(name) = intent else {
+        return Some((intent, false));
+    };
+    match on_a_card(&name, &place.config) {
+        Opens::This { what, of } => {
+            place.config.remembered.need(|_| vec![of]);
+            Some((Intent::Open(what), true))
+        }
+        Opens::Unclear => None,
+        Opens::Nothing => theirs(name, &place.config).map(|name| (Intent::Open(name), false)),
     }
 }
 
@@ -419,6 +480,7 @@ pub fn tab_alone(words: &str, place: &Workplace) -> Option<u8> {
 fn in_situation<T>(overheard: bool, place: &Workplace, read: impl FnOnce(&Situation) -> T) -> T {
     let app = place.app();
     let (open, apps) = (place.config.open.list(), place.config.apps.list());
+    let known = openable(&place.config);
     read(&Situation {
         platform: place.terms.platform,
         app: app.as_deref(),
@@ -429,14 +491,16 @@ fn in_situation<T>(overheard: bool, place: &Workplace, read: impl FnOnce(&Situat
         numbers: place.config.shortcuts.numbers(),
         open: &open,
         apps: &apps,
+        known: &known,
     })
 }
 
 /// The one thing that is called so: a control on the screen, or else a command of
 /// a closed menu, when nothing on the screen has that name.
 async fn find(intent: &Intent, place: &Workplace) -> Option<Named> {
-    // Before the first picture the app lists nothing, and yet there may be one.
-    if !place.screen.is_seen() {
+    // Before the first picture the app lists nothing, and yet there may be one. While the pictures are of an app behind
+    // their windows it lists that one.
+    if !place.screen.is_seen() || !place.screen.is_theirs() {
         return None;
     }
     let on_screen = |control: &Element| Named::OnScreen(control.clone().into());
@@ -628,7 +692,7 @@ mod tests {
                 "desactiva «Trabajar detrás de mis ventanas»",
                 "Está abierto.",
             ),
-            // The switch is in their menu, and that is in English.
+            // The switch is in their settings, and those are in English.
             (
                 "Vete a Safari.",
                 Some(Written::ENGLISH),
@@ -1231,6 +1295,47 @@ mod tests {
                 assert!(matches!(&came, Ordered::Failed(why) if why == told), "{came:?}");
             }
         }
+    }
+
+    /// The gate says so, or the app, which cannot put it back.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn a_line_that_waits_for_their_end_is_nothing_that_failed() {
+        let world = world(json!({"mode": "drive"}));
+        let ended = |line: &str, how| Ended {
+            line: line.into(),
+            on: None,
+            how,
+            posted: None,
+        };
+        let waits = |code: &str| How::Denied(code.into());
+        let opens = Instant::read("open Notes", None, false, &world.place).unwrap();
+        for (code, why) in [
+            ("only_after_the_end: closes", Why::Closes),
+            ("only_after_the_end: overwrites: there is a text", Why::Overwrites),
+            ("only_after_the_end: rains", Why::Unknown),
+            ("only_after_the_end", Why::Unknown),
+        ] {
+            let lines = vec![ended("open \"Notes\"", waits(code))];
+            assert_eq!(
+                opens.came(&world.place, &Asked::default(), Ok(lines)).await,
+                Ordered::AfterTheEnd(why),
+                "{code}"
+            );
+        }
+        // They went on once its text was there. Whoever does it all again after their end types it twice.
+        let sends = Instant::read("Escribe llego tarde y envíalo.", None, false, &world.place).unwrap();
+        let lines = vec![
+            ended("type \"llego tarde\"", How::Ran),
+            ended("press return", waits("only_after_the_end: sends")),
+        ];
+        let came = sends.came(&world.place, &Asked::default(), Ok(lines)).await;
+        let told = "type \"llego tarde\" (ok), press return (not run: it waits until they have finished)";
+        assert!(
+            matches!(&came, Ordered::Unknown { tried: Some(tried), .. } if tried == told),
+            "{came:?}"
+        );
+        sleep(Duration::from_millis(1)).await;
+        assert!(world.app.events().is_empty(), "nobody hears of it");
     }
 
     /// The app says when it is asked what has the keys, and twice a second only which app is in front.

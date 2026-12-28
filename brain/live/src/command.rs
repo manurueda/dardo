@@ -2,18 +2,21 @@
 
 use std::cell::Cell;
 use std::fmt::Display;
+use std::future::pending;
 use std::sync::LazyLock;
 use std::time::Duration;
 
+use dardo_gate::early::Why;
+use dardo_kernel::job::unless;
 use dardo_lines::drawing::only_draws;
 use dardo_lines::repeating::Repeating;
-use dardo_lines::{self as lines, Button, Grammar, Point, Verb, all_said, is_verb, said, verb_of};
+use dardo_lines::{self as lines, Button, Grammar, Point, Verb, all_said, around_instead, is_verb, said, verb_of};
 use dardo_planner::{Ended, How, Obstacle, line_on};
 use dardo_text::text::prefix;
 use regex::Regex;
 use tokio::time::{Instant, sleep};
 
-use crate::desk::Note;
+use crate::desk::{IN_THEIR_WORDS, Note};
 use crate::eyes::{Act, DID_NOTHING, Eyes};
 use crate::plan::{End, is_number};
 use crate::targets::{ends, has_to_look, place};
@@ -37,6 +40,8 @@ const SAY_IF_IT_IS_PAID: &str = "[Dardo note] That pays. As soon as a screenshot
                                  write this line: paid. When it shows that it did not work, write: not paid \"why\", in \
                                  their language. While it shows neither of them, write neither.";
 const NEEDS_TEXT: &str = "it needs text in quotes";
+/// The gate, or the app itself, refuses a line with this, and says why behind it: "only_after_the_end: sends".
+const ONLY_AFTER_THE_END: &str = "only_after_the_end";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Command {
@@ -64,6 +69,8 @@ pub enum Command {
     /// The user wants this kept for good. `instead`: in place of the one that has
     /// these words.
     Remember { what: String, instead: Option<String> },
+    /// They call something by this name. `parts`: what else they call it, what it opens, and how it is.
+    Know { name: String, parts: Vec<String> },
     /// Or no longer: the one that has these words. `None`: nothing of it.
     Forget(Option<String>),
     /// The user says that for something longer from now on, or not any more.
@@ -87,6 +94,8 @@ pub enum Command {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Outcome {
     pub went_well: bool,
+    /// And otherwise than the model wrote it: what it told the user behind that may not be so.
+    pub is_otherwise: bool,
     /// For the model.
     pub told: String,
     /// The user was asked about it, and said something else than yes or no.
@@ -96,6 +105,8 @@ pub struct Outcome {
     /// Whether what it does on the screen got through, or what was in the way. `None`:
     /// it changes nothing there, or it was not to be: the user or the gate said so.
     pub came: Option<Result<(), Obstacle>>,
+    /// It may go out only once they have finished, for this reason. Nothing of it ran.
+    pub waits: Option<Why>,
 }
 
 impl Command {
@@ -120,12 +131,7 @@ impl Command {
             "tasks" if rest.is_empty() => Ok(Command::Tasks),
             "learn" => words(|word| Command::Learn { word, on: true }),
             "unlearn" => words(|word| Command::Learn { word, on: false }),
-            "remember" if rest.starts_with('"') => {
-                let mut all = all_said(rest).into_iter();
-                let what = all.next().unwrap_or_default();
-                let instead = all.next();
-                Ok(Command::Remember { what, instead })
-            }
+            "remember" if rest.starts_with('"') => Ok(remember(rest)),
             "forget" if rest == "all" => Ok(Command::Forget(None)),
             "forget" if rest.starts_with('"') => words(|what| Command::Forget(Some(what))),
             "shortcut" if rest.starts_with('"') => {
@@ -187,6 +193,7 @@ impl Command {
         !matches!(
             self,
             Command::Remember { .. }
+                | Command::Know { .. }
                 | Command::Forget(_)
                 | Command::Learn { .. }
                 | Command::Shortcut { .. }
@@ -194,9 +201,35 @@ impl Command {
         )
     }
 
+    /// It needs none of those before it: what they told Dardo of themselves is so, whatever came of a click.
+    pub fn needs_none(&self) -> bool {
+        matches!(self, Command::Remember { .. } | Command::Know { .. })
+    }
+
     /// Only the user can do it.
     pub fn is_theirs(&self) -> bool {
         matches!(self, Command::Theirs { .. })
+    }
+
+    /// It changes something, or asks something of them, and no gate sees it: it is no line. So nobody but Dardo itself
+    /// can say that it has to wait until they have finished.
+    fn is_past_the_gate(&self) -> bool {
+        match self {
+            Command::Theirs { .. }
+            | Command::Delegate(_)
+            | Command::Task { .. }
+            | Command::Tasks
+            | Command::Repeat(_)
+            | Command::Learn { .. }
+            | Command::Remember { .. }
+            | Command::Know { .. }
+            | Command::Forget(_)
+            | Command::Shortcut { .. }
+            | Command::Messages(_)
+            | Command::Paid { .. }
+            | Command::Stop => true,
+            Command::Act(_) | Command::Wait(_) | Command::Show(_) | Command::Plan { .. } | Command::Ends(..) => false,
+        }
     }
 
     /// Where it is about, when it says so in pixels: where it clicks, drags or scrolls.
@@ -222,6 +255,21 @@ fn theirs(rest: &str) -> Option<Result<Command, String>> {
         Ok(what) => Ok(Command::Theirs { at, what }),
         Err(why) => Err(why.to_owned()),
     })
+}
+
+/// A sentence, one in the place of another, or something that they call by a name.
+fn remember(rest: &str) -> Command {
+    let (new, old) = around_instead(rest).unwrap_or((rest, ""));
+    let mut all = all_said(new).into_iter();
+    let first = all.next().unwrap_or_default();
+    let parts: Vec<String> = all.collect();
+    match parts.is_empty() {
+        true => Command::Remember {
+            what: first,
+            instead: all_said(old).into_iter().next(),
+        },
+        false => Command::Know { name: first, parts },
+    }
 }
 
 /// `"part" "part"`
@@ -313,6 +361,23 @@ fn came(ended: &Ended) -> Option<Result<(), Obstacle>> {
     }
 }
 
+/// See [`Outcome::waits`]. The words are those of the gate, and one that nobody knows is a reason, too.
+pub(crate) fn after_the_end(how: &How) -> Option<Why> {
+    use Why::*;
+    let (How::Denied(why) | How::Failed(why)) = how else {
+        return None;
+    };
+    let mut parts = why.split(':').map(str::trim);
+    if parts.next() != Some(ONLY_AFTER_THE_END) {
+        return None;
+    }
+    let word = parts.next().unwrap_or_default();
+    let all = [
+        Sends, Pays, Deletes, Calls, Publishes, SignsIn, Overwrites, Closes, Changes, Unknown,
+    ];
+    Some(all.into_iter().find(|why| why.as_str() == word).unwrap_or(Unknown))
+}
+
 /// It landed on that, and not on a tab or a button, which have a name.
 /// `on`: as [`dardo_planner::Ended`] says it.
 fn is_text_of_a_terminal(on: Option<&str>) -> bool {
@@ -324,10 +389,12 @@ impl Outcome {
     fn quiet() -> Outcome {
         Outcome {
             went_well: true,
+            is_otherwise: false,
             told: String::new(),
             held_back: false,
             is_undone: false,
             came: None,
+            waits: None,
         }
     }
 
@@ -335,10 +402,20 @@ impl Outcome {
     pub fn new(line: &str, went_well: bool, how: impl Display) -> Outcome {
         Outcome {
             went_well,
+            is_otherwise: false,
             told: format!("{} ({how})", prefix(line, MAX_LINE)),
             held_back: false,
             is_undone: false,
             came: None,
+            waits: None,
+        }
+    }
+
+    /// It was not even tried.
+    fn waiting(line: &str, why: Why) -> Outcome {
+        Outcome {
+            waits: Some(why),
+            ..Outcome::new(line, false, ONLY_AFTER_THE_END)
         }
     }
 }
@@ -381,6 +458,29 @@ impl<'a> Doer<'a> {
         }
     }
 
+    /// The command that was tried last has to wait. This ends once it may be tried again, and says whether another app
+    /// is in front by then: what points at nothing, such as a key, would go there. When somebody else needs the turn
+    /// meanwhile, the hand drops all of this.
+    pub async fn holds(&self, why: Why) -> bool {
+        let front = self.tools.front_app();
+        let is_wanted = async {
+            match &self.turn {
+                Some(turn) => turn.stopped().await,
+                None => pending().await,
+            }
+        };
+        self.only_waits(true);
+        if unless(self.tools.holds(why), is_wanted).await.is_ok() {
+            self.tools.gives_way().await;
+        }
+        self.only_waits(false);
+        self.tools.front_app() != front
+    }
+
+    fn only_waits(&self, yes: bool) {
+        self.turn.iter().for_each(|turn| turn.only_waits(yes));
+    }
+
     /// The last command on the screen, as far as anybody can see.
     async fn did_nothing(&self) -> bool {
         match self.acted {
@@ -398,6 +498,9 @@ impl<'a> Doer<'a> {
 
     /// `line`: the command as the model wrote it.
     pub async fn run(&mut self, line: &str, command: &Command) -> Outcome {
+        if command.is_past_the_gate() && !self.tools.they_have_finished() {
+            return Outcome::waiting(line, Why::Unknown);
+        }
         let how = match command {
             Command::Act(line) => return self.act(line).await,
             Command::Wait(limit) => {
@@ -424,9 +527,16 @@ impl<'a> Doer<'a> {
             }
             Command::Task { what, on } => self.tools.task(what, *on),
             Command::Tasks => self.tools.tasks(),
-            Command::Repeat(line) => self.tools.repeat(line.clone()),
+            Command::Repeat(line) => {
+                if line.may_ask() {
+                    // As for messages.
+                    self.turn = None;
+                }
+                self.tools.repeat(line.clone()).await
+            }
             Command::Learn { word, on } => self.tools.learn(word, *on).map(|()| "ok".into()),
             Command::Remember { what, instead } => self.tools.remember(what, instead.as_deref()),
+            Command::Know { name, parts } => self.tools.know(name, parts),
             Command::Forget(what) => {
                 if what.is_none() {
                     // Whoever asks them for their yes takes it.
@@ -454,12 +564,14 @@ impl<'a> Doer<'a> {
                 }
             }
             Command::Paid { why_not } => self.tools.paid(why_not.as_deref()),
-            Command::Ends(which, End::Done) if self.tools.is_not_out(which.is_some()) => {
-                return Outcome::new(line, true, NOT_OUT);
-            }
             Command::Ends(which, end) => {
+                // Then it is about no message and no step of the model's own list.
+                let is_an_entry = self.tools.entry(which.as_deref()).is_some();
+                if !is_an_entry && *end == End::Done && self.tools.is_not_out(which.is_some()) {
+                    return Outcome::new(line, true, NOT_OUT);
+                }
                 if !matches!(end, End::Skipped(_)) {
-                    if self.acted.is_some() && self.tools.is_in_a_procedure() {
+                    if !is_an_entry && self.acted.is_some() && self.tools.is_in_a_procedure() {
                         return self.refused(line, LOOK_AT_IT);
                     }
                     if self.did_nothing().await {
@@ -481,7 +593,10 @@ impl<'a> Doer<'a> {
         match how {
             Ok(how) => {
                 self.tools.note(Note::Did(line));
-                Outcome::new(line, true, how)
+                Outcome {
+                    is_otherwise: how.starts_with(IN_THEIR_WORDS),
+                    ..Outcome::new(line, true, how)
+                }
             }
             Err(why) => self.refused(line, why),
         }
@@ -534,8 +649,14 @@ impl<'a> Doer<'a> {
         }
         let turn = self.turn.as_ref().expect("it was taken");
         let is_in_a_terminal = self.tools.is_in_a_terminal();
+        let had_finished = self.tools.they_have_finished();
         let was_paying = self.tools.is_paying();
         let ended = turn.act(line).await;
+        let waits = ended.as_ref().ok().and_then(|ended| after_the_end(&ended.how));
+        // They had finished all the time, so there is nothing to wait for.
+        if let Some(why) = waits.filter(|_| !(had_finished && self.tools.they_have_finished())) {
+            return Outcome::waiting(line, why);
+        }
         // The app says when it did something.
         let done = ended.as_ref().ok().and_then(|ended| Some((ended, ended.posted?)));
         self.acted = Some(match done {
@@ -659,10 +780,32 @@ mod tests {
                 },
             ),
             (
-                "remember \"My terminal is iTerm\" \"Ghostty\"",
+                "remember \"My terminal is iTerm\" instead \"My terminal is Ghostty\"",
                 Command::Remember {
                     what: "My terminal is iTerm".into(),
-                    instead: Some("Ghostty".into()),
+                    instead: Some("My terminal is Ghostty".into()),
+                },
+            ),
+            (
+                "remember \"I go by train instead\"",
+                Command::Remember {
+                    what: "I go by train instead".into(),
+                    instead: None,
+                },
+            ),
+            (
+                "remember \"Marta\" \"my partner at the studio\" \"also: Martita\"",
+                Command::Know {
+                    name: "Marta".into(),
+                    parts: vec!["my partner at the studio".into(), "also: Martita".into()],
+                },
+            ),
+            // What it says of a name takes the place of what was there anyhow.
+            (
+                "remember \"Marta\" \"my partner\" instead of \"my neighbour\"",
+                Command::Know {
+                    name: "Marta".into(),
+                    parts: vec!["my partner".into()],
                 },
             ),
             ("forget \"terminal\"", Command::Forget(Some("terminal".into()))),
@@ -786,6 +929,44 @@ mod tests {
         ] {
             assert_eq!(read(line).points(), points, "{line}");
         }
+    }
+
+    /// Whoever reads another word there lets nothing go out for it.
+    #[test]
+    fn a_line_that_waits_for_the_end_says_why() {
+        for (how, why) in [
+            (How::Denied("only_after_the_end: sends".into()), Some(Why::Sends)),
+            (How::Denied("only_after_the_end: signs_in".into()), Some(Why::SignsIn)),
+            (
+                How::Failed("only_after_the_end: overwrites: it has a text".into()),
+                Some(Why::Overwrites),
+            ),
+            (How::Denied("only_after_the_end".into()), Some(Why::Unknown)),
+            (How::Denied("only_after_the_end: rains".into()), Some(Why::Unknown)),
+            (How::Denied("it deletes a file (not confirmed)".into()), None),
+            (How::Failed("stale_target".into()), None),
+            (How::Answered("only_after_the_end: sends".into()), None),
+            (How::Ran, None),
+        ] {
+            assert_eq!(after_the_end(&how), why, "{how:?}");
+        }
+    }
+
+    /// Without a list nothing waits, whatever the gate says.
+    #[tokio::test(start_paused = true)]
+    async fn when_nobody_works_from_a_list_that_is_a_no_as_any_other() {
+        let world = World::new();
+        let why = "only_after_the_end: sends";
+        world.desk.ends.borrow_mut().push_back(Ok(How::Denied(why.into())));
+        let came = outcomes(&world, &["press enter", "task \"buy milk\""]).await;
+        assert_eq!(
+            told(&came),
+            [
+                (false, "press enter (not run: it waits until they have finished)"),
+                (true, "task \"buy milk\" (ok)")
+            ]
+        );
+        assert!(came.iter().all(|outcome| outcome.waits.is_none()));
     }
 
     /// Do them, and say what came of each.
@@ -989,7 +1170,7 @@ mod tests {
         world.desk.remembered.set(Some(vec![]));
         let lines = [
             bus,
-            "remember \"I take the train\" \"I take the bus\"",
+            "remember \"I take the train\" instead \"I take the bus\"",
             "remember \"I walk home\"",
             "forget \"I walk home\"",
         ];
@@ -997,6 +1178,15 @@ mod tests {
         assert!(came.iter().all(|came| came.went_well), "{came:?}");
         let left = || world.desk.remembered.list().unwrap();
         assert_eq!(left(), ["I take the train"]);
+        let marta = "remember \"Marta\" \"my partner\"";
+        assert_eq!(
+            told(&outcomes(&world, &[marta]).await),
+            [(true, &*format!("{marta} (ok)"))]
+        );
+        assert_eq!(
+            world.desk.remembered.book().unwrap().cards[0].told(),
+            "Marta: my partner"
+        );
         // They are asked for their yes in a turn of its own.
         let came = outcomes(&world, &["press tab", "forget all"]).await;
         assert_eq!(told(&came)[1], (true, "forget all (ok)"));

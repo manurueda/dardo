@@ -35,6 +35,8 @@ pub enum Wish {
     SeePermissions,
     /// They look at the version: is there a newer one now?
     SeeVersion,
+    /// They look at who pays for the model: is it somebody else now?
+    SeeAccount,
     /// All that is kept of them: what they asked for, what it remembers, what it
     /// was told to know in one app only, and what is recorded of what they said.
     Forget,

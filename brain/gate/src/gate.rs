@@ -10,12 +10,13 @@ use dardo_kernel::config::RiskCheck;
 use dardo_kernel::{Decider, Frame, Platform};
 use dardo_lines::apps::is_terminal_by_name;
 use dardo_lines::{Command, Element, Hold, Verb};
-use dardo_protocol::Payment;
+use dardo_protocol::{NotDone, Payment};
 use dardo_text::tongue::Tongue;
 use futures_util::future::{LocalBoxFuture, ready};
 
-use crate::asked_for::{AskedFor, Objection};
+use crate::asked_for::{AskedFor, MAY_BE_A_NO, Objection};
 use crate::draft::may_send;
+use crate::early::{self, Early, Ran, Seen, Way, Why};
 use crate::effect::{Effect, Effects};
 use crate::fields::{are_quiet, is_password, is_search, is_terminal};
 use crate::harmless::is_harmless;
@@ -41,6 +42,11 @@ const NOBODY_CAN_SAY: &str = "nobody can say what it presses";
 /// So often a payment that they only hear of may cost something else than they heard, and still go by itself. A price that
 /// goes on like that would be let go by whoever looks away.
 const MAY_MOVE: u32 = 1;
+/// What a line hears that waited for the end of what they say, while they went on with their own work.
+const AT_THEIRS: &str = "the user was at something else while this waited, so nothing was typed or pressed. Look first, \
+                         go back to where it belongs and write it again";
+/// Why what they have not said to the end waits for a yes.
+const MAY_GO_ON: &str = "the user may not have said all of it";
 /// The model may have read their words another way than they stand there. It hears this once,
 /// and after that what it writes is what they want: who chose to have no questions gets none.
 const SAID_NO: &str = "not without a second look: they said no to something, or to wait. If that was about this, leave it, \
@@ -68,6 +74,8 @@ pub struct Ask {
     pub summary: String,
     pub reason: String,
     pub held: BTreeSet<Hold>,
+    /// It hides something of what it does, so nothing that they said before is a yes to it.
+    pub needs_yes: bool,
     /// The user wants no questions: whoever shows them this says yes for them
     /// once they had the time to stop it.
     pub by_itself: bool,
@@ -138,6 +146,18 @@ impl Default for May {
     }
 }
 
+/// Whether they looked for a word while they said something: "tell her that…", "eh…". He who dictates like that goes on
+/// after a silence that is the end of it for anybody else.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Looked {
+    #[default]
+    Never,
+    /// They have found it, and said more since.
+    Before,
+    /// That is where it ends.
+    Last,
+}
+
 /// The user's side of the gate.
 pub trait Confirm {
     /// What they asked for, with all that they said about it until now. Without
@@ -168,6 +188,58 @@ pub trait Confirm {
     /// The app that the lines go to, by the name it shows. `None`: nobody knows.
     fn app(&self) -> Option<String> {
         None
+    }
+
+    /// The app that this line goes to, when they do not see that: it works there behind their own windows. The question
+    /// says its name.
+    fn behind(&self, _: &Command) -> Option<String> {
+        None
+    }
+
+    /// Whether they have said all that they want. Until then only what can be taken back
+    /// runs, and nobody is asked anything. Without this, they have.
+    fn has_finished(&self) -> bool {
+        true
+    }
+
+    /// Whether they looked for a word while they said what the lines are for. Without this, they never do.
+    fn looked_for_a_word(&self) -> Looked {
+        Looked::Never
+    }
+
+    /// Ends when they have been silent for so long that nothing more comes of it. False: they talk again before that.
+    fn stays_silent(&self) -> LocalBoxFuture<'_, bool> {
+        Box::pin(ready(true))
+    }
+
+    /// What they are at themselves: the app that has the keys, and so often they were seen to type or click where Dardo
+    /// works. Without this, nobody can say.
+    fn at_theirs(&self) -> LocalBoxFuture<'_, (String, u32)> {
+        Box::pin(ready((String::new(), 0)))
+    }
+
+    /// The number of what they are asking for. What ran early for another one counts no
+    /// longer.
+    fn order(&self) -> u32 {
+        0
+    }
+
+    /// Whether the app puts things back as they were. Without this, nobody does, and before
+    /// their end only those lines run that change nothing.
+    fn takes_back(&self) -> bool {
+        false
+    }
+
+    /// This line waits for their end, and nobody is told so. What it types, and where, is known by
+    /// now: it can be the password that they have just said, which no record keeps. Without this,
+    /// nobody minds.
+    fn holds_back(&self, _: &Command, _: &Verdict) {}
+
+    /// Whether this text grows where they dictate it. Whoever types that reads the field itself,
+    /// right before, and sees that nothing stands there but what it wrote. Without this, it is a
+    /// text like any other.
+    fn grows(&self) -> bool {
+        false
     }
 }
 
@@ -320,7 +392,8 @@ impl Gate {
     }
 
     /// The verdict in line order: checked again with the keys held now, asked
-    /// to the user when it must be, and remembered when the line runs.
+    /// to the user when it must be, and remembered when the line runs. While they
+    /// still talk nobody is asked: what cannot be taken back [waits](Verdict::waits).
     pub async fn finalize(&self, cmd: &Command, verdict: Verdict) -> Verdict {
         let mut then = Then {
             sum: verdict.sum.clone(),
@@ -328,6 +401,43 @@ impl Gate {
             can_look: true,
         };
         let (mut verdict, asked_for) = self.in_order(cmd, verdict);
+        verdict.was_in_doubt = self.is_in_doubt();
+        // What a line holds down comes up whatever happens: that gets the same answer at any time.
+        if !self.has_finished() && !verdict.lets_go {
+            if let Some(why) = self.waits(cmd, &verdict) {
+                self.user.holds_back(cmd, &verdict);
+                return verdict.waiting(why);
+            }
+            let ran = Ran {
+                cmd: cmd.clone(),
+                on: verdict.lands_on.clone(),
+            };
+            self.keyboard.ran_early(self.user.order(), ran);
+            verdict.is_early = true;
+        } else if verdict.was_in_doubt && verdict.action == Action::Allow && !verdict.lets_go {
+            // Until then it would have waited, so it is what nobody can take back.
+            let is_final = self.waits(cmd, &verdict).is_some();
+            verdict = verdict.or_stricter(is_final.then(|| Verdict::confirm(MAY_BE_A_NO)));
+        }
+        if let Some(why) = self.waits_for_the_rest(cmd, &verdict) {
+            let were_at = self.user.at_theirs().await;
+            if !self.user.stays_silent().await {
+                self.user.holds_back(cmd, &verdict);
+                return verdict.waiting(why);
+            }
+            // Nine seconds are long, and a key goes to whatever they have brought to the front meanwhile.
+            if self.user.at_theirs().await != were_at {
+                let verdict = Verdict::deny(NotDone::StaleTarget.saying(AT_THEIRS));
+                self.user.decided(cmd, &verdict);
+                return verdict;
+            }
+            if self.user.looked_for_a_word() == Looked::Last {
+                let does = verdict.does.clone();
+                let asks = Verdict::confirm(MAY_GO_ON);
+                verdict = verdict.or_stricter(Some(Verdict { does, ..asks }));
+                verdict.needs_yes = true;
+            }
+        }
         if !verdict.unasked {
             self.user.decided(cmd, &verdict);
         }
@@ -363,6 +473,7 @@ impl Gate {
                     (Action::Deny, " (the user said something else)")
                 }
                 (Reply::Nothing, _) => (Action::Deny, NOBODY_ANSWERED),
+                (Reply::Unasked(why), _) => return verdict.unasked(&why),
                 // The page has gone on, and nobody can say that they paid nothing.
                 (Reply::Gone, _) if self.user.asked_for().may_be_paid() => return verdict.unasked(GONE_ON),
                 (Reply::Gone, _) => {
@@ -371,6 +482,10 @@ impl Gate {
                 }
             };
             verdict.let_go = action == Action::Allow;
+            if verdict.let_go {
+                // Their yes settles it. What they say behind that can put it in doubt once more.
+                verdict.was_in_doubt = self.is_in_doubt();
+            }
             if verdict.let_go && was_refused {
                 self.settles(verdict.does.as_ref());
             }
@@ -391,6 +506,23 @@ impl Gate {
     /// What the last line was to send is still in its field.
     pub fn is_still_there(&self) {
         self.keyboard.keep_draft();
+    }
+
+    /// See [`Confirm::has_finished`]. Until then each line needs a look at what it
+    /// [lands on](Verdict::lands_on) now.
+    pub fn has_finished(&self) -> bool {
+        self.user.has_finished()
+    }
+
+    /// See [`AskedFor::in_doubt`]. Each line needs that look then as well.
+    pub fn is_in_doubt(&self) -> bool {
+        self.user.asked_for().is_in_doubt()
+    }
+
+    /// What they want may still change: they talk, words of theirs were lost, or they looked for one. Then each line needs a
+    /// look at what it [lands on](Verdict::lands_on) now.
+    pub fn may_change(&self) -> bool {
+        !self.has_finished() || self.is_in_doubt() || self.user.looked_for_a_word() != Looked::Never
     }
 
     /// This line would send a message by their yes to a list of them, or it is one of those and a
@@ -429,6 +561,53 @@ impl Gate {
         self.down(&BTreeSet::new()).mouse()
     }
 
+    /// Why a line waits until they have finished. While they still talk it goes out only when all
+    /// of this is so, and nothing else lets one pass.
+    fn waits(&self, cmd: &Command, verdict: &Verdict) -> Option<Why> {
+        let asked = self.user.asked_for();
+        if asked.waits_for_their_word() {
+            return Some(Why::Unknown);
+        }
+        let (app, held) = (self.user.app(), self.down(&BTreeSet::new()));
+        let before = self.keyboard.early(self.user.order());
+        let seen = Seen {
+            on: &verdict.lands_on,
+            app: app.as_deref(),
+            held: &held,
+            before: &before,
+            said: asked.said(),
+        };
+        let early = match self.user.grows() {
+            true => early::of_growing(cmd, &seen),
+            false => early::of_line(cmd, &seen),
+        };
+        // What it would ask is asked after their end: what they still say can change the answer.
+        let asks_nobody = verdict.action == Action::Allow;
+        let is_taken_back = early == Early::Yes(Way::Looks) || self.user.takes_back();
+        match early {
+            Early::Yes(_) if asks_nobody && is_taken_back => None,
+            Early::Yes(_) => Some(verdict.gravest()),
+            Early::Waits(why) => Some(why),
+        }
+    }
+
+    /// Why this line waits for more than the end of what they said: they looked for a word in it, and it writes something
+    /// or cannot be taken back. Whether it goes out then or they are asked: each piece would bring a question of its own.
+    fn waits_for_the_rest(&self, cmd: &Command, verdict: &Verdict) -> Option<Why> {
+        let is_known = self.user.looked_for_a_word() == Looked::Never;
+        if is_known || verdict.action == Action::Deny || verdict.is_early || verdict.lets_go || verdict.own {
+            return None;
+        }
+        let why = self.waits(cmd, verdict)?;
+        let on = verdict.target.as_deref();
+        // Nobody can say what it presses, and it may be what sends the text.
+        let has_no_name = on.is_none_or(|on| on.name().is_empty());
+        let is_blind = uses_a_button(cmd) && has_no_name && self.keyboard.has_a_draft();
+        let is_heavy = why != Why::Unknown || verdict.does.as_ref().is_some_and(|does| !does.is_empty());
+        let is_final = is_heavy || is_blind || cmd.typed().is_some();
+        (is_final && !on.is_some_and(is_search)).then_some(why)
+    }
+
     /// When nobody knows what it does, it may be anything.
     fn settles(&self, does: Option<&Effects>) {
         let does = does.cloned().unwrap_or_else(Effect::all);
@@ -454,8 +633,10 @@ impl Gate {
         // Where a Return runs nothing, a text that is too long to check is a text.
         let may_run = self.is_command(assessed.target.as_deref()) != Some(false);
         let typed = self.keyboard.check_typed(cmd, held, &self.rules);
+        // It still goes out, and they may want to be asked about that.
         let typed = typed.map(|typed| Verdict {
             needs_yes: typed.needs_yes && may_run,
+            does: typed.does.or_else(|| assessed.does.clone().filter(|_| !may_run)),
             ..typed
         });
         let answers = self.keyboard.check_draft(cmd, assessed.target.as_deref());
@@ -498,8 +679,7 @@ impl Gate {
                     || self.costs(cmd, &asked, does, on, &held)
                     || self.asks_to_send(cmd, &asked, does, on, &held);
                 if !waits && self.is_for_the_model(objection, &asked) {
-                    self.settles(does);
-                    return (verdict.unasked(SAID_NO), false);
+                    return (self.for_a_second_look(verdict), false);
                 }
                 let reason = format!("{} ({})", verdict.reason, objection.why());
                 return (Verdict { reason, ..verdict }, false);
@@ -510,8 +690,7 @@ impl Gate {
             }
             // In the other ways that one asks by itself.
             if can_send && !self.is_theirs_alone(on) && self.looks_twice(&asked, does) {
-                self.settles(does);
-                return (verdict.unasked(SAID_NO), false);
+                return (self.for_a_second_look(verdict), false);
             }
             let is_asked_for = |does: &Effects| match does.contains(&Effect::Itself) {
                 true => on.is_some_and(|on| asked.changes(on)),
@@ -531,7 +710,13 @@ impl Gate {
         // What they chose is about their own words.
         let is_theirs = asked.program().is_none();
         match self.way(&asked) {
-            Asks::Never if is_theirs => (self.rules.without_confirmations(cmd, verdict, &held), false),
+            Asks::Never if is_theirs => {
+                let runs = self.may_run(cmd, verdict.target.as_deref(), &held);
+                (
+                    self.rules.without_confirmations(cmd, verdict, &held, runs.as_deref()),
+                    false,
+                )
+            }
             _ => (verdict, false),
         }
     }
@@ -542,11 +727,20 @@ impl Gate {
     fn is_for_the_model(&self, objection: Objection, asked: &AskedFor) -> bool {
         let way = self.way(asked);
         let is_told = match objection {
-            Objection::NoMoney | Objection::AsksFirst => false,
+            Objection::NoMoney | Objection::AsksFirst | Objection::InDoubt => false,
             Objection::SaidNot => way == Asks::AtOnce,
             Objection::Waits => way.only_tells(),
         };
         is_told && asked.program().is_none()
+    }
+
+    /// The model reads why it did not run. When it writes the line again after that, it does.
+    fn for_a_second_look(&self, verdict: Verdict) -> Verdict {
+        // One that waits for their end comes again after it, and by then the model has read nothing yet.
+        if self.has_finished() {
+            self.settles(verdict.does.as_ref());
+        }
+        verdict.unasked(SAID_NO)
     }
 
     /// A word of theirs holds this message of their list back, and nobody asks them about it: so
@@ -640,6 +834,12 @@ impl Gate {
         on.map(is_terminal).or_else(in_front)
     }
 
+    /// The whole line typed so far, when `cmd` runs it and that may be in a terminal.
+    fn may_run(&self, cmd: &Command, on: Option<&Element>, held: &Held) -> Option<String> {
+        let line = self.keyboard.run_by(cmd, held)?;
+        (self.is_command(on) != Some(false)).then_some(line)
+    }
+
     /// Everything down now: by the lines planned before this one, by the lines
     /// that ran, and by the user as the client reports it. The client's report
     /// can miss a key after a reconnect and the lines' own after a pause, so
@@ -699,6 +899,7 @@ impl Gate {
     fn question(&self, cmd: &Command, verdict: &Verdict, listed: &[Element], then: &Then) -> Ask {
         let (does, on, asked) = (verdict.does.as_ref(), verdict.target.as_deref(), self.user.asked_for());
         let (held, app) = (self.down(&BTreeSet::new()), self.user.app());
+        let behind = self.user.behind(cmd);
         let costs = self.costs(cmd, &asked, does, on, &held);
         let way = self.way(&asked);
         let is_told = match costs {
@@ -724,6 +925,7 @@ impl Gate {
             held: &held,
             platform: self.settings.platform,
             app: app.as_deref(),
+            behind: behind.as_deref(),
             listed,
             texts,
         };
@@ -754,6 +956,7 @@ impl Gate {
             }),
             reason: verdict.reason.clone(),
             held: self.keyboard.held(),
+            needs_yes: verdict.needs_yes,
             by_itself,
             pays: pays_again,
             told_in: tongue,
@@ -781,7 +984,7 @@ fn password<'a>(cmd: &'a Command, on: Option<&Element>) -> Option<&'a str> {
 }
 
 /// One of the mouse. What is under it also fires where that is let go.
-fn uses_a_button(cmd: &Command) -> bool {
+pub(crate) fn uses_a_button(cmd: &Command) -> bool {
     let is_held = |hold: &Hold| matches!(hold, Hold::Mouse(_));
     match &cmd.verb {
         Verb::Click { .. } | Verb::Double(_) | Verb::Drag { .. } => true,

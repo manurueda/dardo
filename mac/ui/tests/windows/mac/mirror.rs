@@ -48,6 +48,7 @@ fn window(windows: &Windows, shown: Shown) -> &NSWindow {
 fn show(windows: &Windows, shown: Shown, is_from_right: bool) {
     let view = match shown {
         Shown::Repeats => samples::repeating(1),
+        Shown::Box => samples::paid_by("ana@example.com", samples::ready()),
         _ => samples::ready(),
     };
     let content = shown.content(&view, &samples::own());

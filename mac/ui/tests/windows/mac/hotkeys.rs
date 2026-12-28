@@ -6,6 +6,7 @@ use std::ffi::{c_ulong, c_void};
 use std::ptr;
 use std::rc::Rc;
 
+use dardo_system::OwnWindows;
 use dardo_ui::testing::host::*;
 use objc2::MainThreadMarker;
 
@@ -53,7 +54,7 @@ pub fn a_key_of_ours_is_told_when_it_goes_down_and_up(mtm: MainThreadMarker) {
         let heard = heard.clone();
         move |key, is_down| heard.borrow_mut().push((key, is_down))
     };
-    let mac = ThisMac::new(mtm);
+    let mac = ThisMac::new(OwnWindows::default(), mtm);
     assert!(mac.grab(&[], Rc::new(note)).is_empty());
     let (talk, open) = (Key::Talk as u32, Key::Open as u32);
     assert!(send(PRESSED, b"FFLL", talk, mtm));
@@ -79,7 +80,7 @@ pub fn a_key_may_change_the_keys(mtm: MainThreadMarker) {
             mac.grab(&[], Rc::new(|_, _| {}));
         }
     };
-    let this = mac.get_or_init(|| ThisMac::new(mtm));
+    let this = mac.get_or_init(|| ThisMac::new(OwnWindows::default(), mtm));
     this.grab(&[], Rc::new(change));
     assert!(send(PRESSED, b"FFLL", Key::Open as u32, mtm));
     assert!(send(RELEASED, b"FFLL", Key::Open as u32, mtm));

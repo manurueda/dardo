@@ -89,12 +89,19 @@ fn main() {
     };
     let used = View {
         tokens: Some((used, samples::NOW)),
-        ..samples::behind()
+        ..samples::ready()
     };
     let listening = View {
         tokens: samples::recorded().tokens,
         ..samples::ready()
     };
+    // Under how much of their plan is used, and under the tokens.
+    let both = View {
+        tokens: samples::recorded().tokens,
+        ..samples::used_up(17)
+    };
+    let paid = |view: View| samples::paid_by("ana@example.com", view);
+    let long = samples::paid_by("ana.fernandez.design@mail.studio.example.com", both.clone());
     let nothing_yet = View {
         orders: Arc::default(),
         ..samples::ready()
@@ -112,8 +119,12 @@ fn main() {
         ("broken", samples::broken(), 0),
         ("loading", samples::loading(), 0),
         ("no-internet", samples::without_internet(), 0),
-        ("behind", used, 0),
+        ("used-most", used, 0),
         ("limits", samples::used_up(94), 0),
+        ("account", paid(both), 0),
+        ("account-long", long, 0),
+        ("account-no-tokens", paid(samples::used_up(17)), 0),
+        ("account-alone", paid(samples::ready()), 0),
         ("working", samples::working(), 3),
         ("asks", asks.clone(), 0),
         ("starting", View::default(), 0),
@@ -242,6 +253,7 @@ fn main() {
 
     for (name, view) in [
         ("general", ready.clone()),
+        ("general-behind", samples::behind()),
         ("general-programs", with(|settings| settings.programs_ask = true)),
         ("general-limits", samples::used_up(94)),
         ("general-up-to-date", samples::with_news(Update::UpToDate)),

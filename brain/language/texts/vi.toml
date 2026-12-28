@@ -78,8 +78,6 @@ try_again = "Thử lại"
 read = "Xem"
 # en: Say “open Notes”
 say_something = "Hãy nói “mở Ghi chú”"
-# en: Work behind my windows
-works_behind = "Làm việc phía sau các cửa sổ của tôi"
 # en: Recording your voice
 records = "Đang ghi âm giọng bạn"
 # en: Settings
@@ -143,8 +141,8 @@ microphone.short = "Hãy bật Micrô cho Dardo"
 microphone.full = "Dardo không nghe thấy bạn. Trong Cài đặt hệ thống > Quyền riêng tư & Bảo mật > Micrô, hãy bật Dardo."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo chỉ được dùng ứng dụng bạn chọn"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "macOS chỉ cho Dardo dùng những ứng dụng bạn đã chọn, và những gì Dardo gõ có thể bị mất. Hãy cho phép Dardo dùng toàn bộ máy Mac trong Cài đặt hệ thống > Quyền riêng tư & Bảo mật > System & App Protection Override, hoặc bật “Làm việc phía sau các cửa sổ của tôi” trong menu để Dardo làm việc trong một trong các ứng dụng đó."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS chỉ cho Dardo dùng những ứng dụng bạn đã chọn, và những gì Dardo gõ có thể bị mất. Hãy cho phép Dardo dùng toàn bộ máy Mac trong Cài đặt hệ thống > Quyền riêng tư & Bảo mật > System & App Protection Override, hoặc bật “Làm việc phía sau các cửa sổ của tôi” trong phần cài đặt của Dardo để Dardo làm việc trong một trong các ứng dụng đó."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Dardo sẽ không dừng được khi bạn bảo"
 # en: Your settings file has a mistake
@@ -496,6 +494,8 @@ microphone = "Micrô"
 system_default = "Mặc định hệ thống"
 # en: One that is not connected
 not_connected = "Micrô không được kết nối"
+# en: Work behind my windows
+works_behind = "Làm việc phía sau các cửa sổ của tôi"
 # en: Text size of answers
 text_size = "Cỡ chữ của câu trả lời"
 # en: Standard
@@ -967,16 +967,6 @@ step = "{at}/{all}"
 # en: Nothing is on your list
 empty = "Danh sách của bạn chưa có gì"
 
-# en: Show the list
-open = "Hiện danh sách"
-# en: Hide it until something changes
-hide = "Ẩn cho đến khi có thay đổi"
-# en: Close the list
-close = "Đóng danh sách"
-
-# en: Show my list in the corner
-in_corner = "Hiện danh sách của tôi ở góc màn hình"
-
 # en: {count} done
 several.other = "Xong {count}"
 # en: Finished: {done} of {all} done
@@ -987,8 +977,20 @@ waits = "Chờ bạn đồng ý"
 asks = "Chờ bạn trả lời"
 # en: Stopped: say “go on”
 stopped = "Đã dừng: nói “tiếp tục”"
+
+# en: Show the list
+open = "Hiện danh sách"
+# en: Hide it until something changes
+hide = "Ẩn cho đến khi có thay đổi"
+# en: Close the list
+close = "Đóng danh sách"
+
+# en: Show my list in the corner
+in_corner = "Hiện danh sách của tôi ở góc màn hình"
+
 # en: There are no steps to see now
 no_steps = "Hiện không có bước nào để xem"
+
 # en: Write to {who}
 write_to = "Nhắn cho {who}"
 # en: go on
@@ -1056,6 +1058,9 @@ they_stop_it = "khi tôi dừng"
 at_once = "Ngay"
 # en: Stop
 stop = "Dừng"
+# en: See it
+see = "Xem"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "Đã dừng vì lần nào cũng không được: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1070,8 +1075,22 @@ no_yes = "Đã chờ bạn đồng ý: {what}"
 used_up = "Đang chờ: gói Claude của bạn đã hết"
 # en: Stopped: {what}
 stopped = "Đã dừng: {what}"
-# en: See it
-see = "Xem"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "Gửi {text} cho {who} trên {app} mỗi {time}, không hỏi lại, đến khi bạn bảo dừng?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "Gửi {text} cho {who} trên {app} mỗi {time}, không hỏi lại, đến {end}?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "Gửi {text} cho {who} trên {app} mỗi {time}, không hỏi lại, đến khi thấy {what}?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "Gửi {text} cho {who} trên {app} {count} lần, cứ {time} một lần, không hỏi lại?"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "Gửi {text} cho {who} trên {app} ngay khi thấy {what}, không hỏi lại?"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "Gửi {text} cho {who} trên {app} mỗi khi thấy {what}, không hỏi lại?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "Đã gửi {text} cho {who} trên {app} {count} lần. Gửi tiếp mà không hỏi lại?"
+# en: a text about {what}
+new_words = "tin nhắn về {what}"
 
 [asks]
 # en: Close this tab
@@ -1379,6 +1398,18 @@ held = "Chưa làm gì cả: ứng dụng đã ngừng gửi màn hình."
 # en: You went on elsewhere, so I did not type this.
 went_on = "Bạn đã chuyển sang chỗ khác, nên tôi không gõ đoạn này."
 
+[undone]
+# en: As it was.
+as_it_was = "Đã trở lại như cũ."
+# en: I left what you changed.
+yours_stays = "Phần bạn sửa tôi giữ nguyên."
+# en: That has gone out already.
+went_out = "Việc đó không rút lại được nữa."
+# en: Its app asks something first, so I left it.
+app_asks_first = "Ứng dụng đang hỏi một điều trước, nên tôi để yên."
+# en: I couldn't put all of it back.
+not_all_of_it = "Tôi không khôi phục được hết."
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "Nhớ rồi. Bạn có thể nói **{says}** bất cứ lúc nào."
@@ -1388,6 +1419,16 @@ change_it = "{says} đang có nghĩa là {means}. Bạn có muốn đổi không
 already_means = "{says} đã có nghĩa là {means} rồi."
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says} đã được dùng cho việc khác, hãy chọn một từ khác."
+
+[knows]
+# en: What Dardo knows of you
+title = "Những gì Dardo biết về bạn"
+# en: also
+also = "còn gọi là"
+# en: opens
+opens = "mở"
+# en: until
+until = "đến hết ngày"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1465,8 +1506,8 @@ gone = "Claude Code đã nhận được tin nhắn của bạn."
 
 # en: It is open.
 is_open = "Đã mở rồi."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "Đã mở rồi, nhưng nằm phía sau các cửa sổ của bạn. Muốn nhìn thấy, hãy tắt “{switch}” trong menu của Dardo."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "Đã mở rồi, nhưng nằm phía sau các cửa sổ của bạn. Muốn nhìn thấy, hãy tắt “{switch}” trong phần cài đặt của Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Tôi đã sao chép một ảnh vào bảng nhớ tạm. Ảnh này thay cho những gì bạn đã sao chép trước đó."
@@ -1605,6 +1646,8 @@ note = "Chú thích của Dardo: {says}"
 to_do = "Cần làm: {what}"
 # en: Done: {what}
 done = "Đã xong: {what}"
+# en: {count} steps
+steps.other = "{count} bước"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1613,6 +1656,8 @@ is_done = "đã xong"
 goes_on = "đang làm"
 # en: waiting
 waits = "đang chờ"
+# en: waits for you
+waits_for_you = "chờ bạn"
 # en: skipped
 is_skipped = "đã bỏ qua"
 # en: did not work
@@ -1625,11 +1670,6 @@ marked_done = "Đã xong"
 marked_goes_on = "Đang làm"
 # en: Not done
 marked_not_done = "Chưa làm"
-
-# en: {count} steps
-steps.other = "{count} bước"
-# en: waits for you
-waits_for_you = "chờ bạn"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1675,6 +1715,26 @@ today = "{number}, hôm nay"
 yesterday = "{number}, hôm qua"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "Menu cho biết đang dùng gói của tài khoản Claude nào"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "Dardo không còn làm bạn bị đăng xuất khỏi Claude Code"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "Tiếng động không còn bị nghe nhầm thành “có”"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "Nếu không nghe được câu trả lời, câu hỏi sẽ báo cho bạn"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "Với tin nhắn lặp lại, bạn chỉ cần nói “có” một lần"
+# en: “Remember that…” is kept in your own words
+better.remembers = "“Nhớ là…” được lưu đúng lời bạn nói"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "“Làm việc phía sau các cửa sổ của tôi” nay ở Cài đặt chung"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "Khi bật, Claude thấy cả ứng dụng phía sau cửa sổ của bạn"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "Báo cáo lỗi không kèm những gì Dardo ghi nhớ về bạn"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

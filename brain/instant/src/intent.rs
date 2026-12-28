@@ -77,6 +77,19 @@ impl Intent {
         self.needs_an_app() && !goes_unseen
     }
 
+    /// It goes to a place on the screen, which they see.
+    pub fn has_a_place(&self) -> bool {
+        matches!(
+            self,
+            Intent::Scroll(_)
+                | Intent::Click
+                | Intent::DoubleClick
+                | Intent::RightClick
+                | Intent::Button(_)
+                | Intent::Switch(..)
+        )
+    }
+
     /// Whether it does no harm when the user had not finished: "next song" was
     /// the start of "next song by Rosalía".
     pub fn is_harmless(&self) -> bool {

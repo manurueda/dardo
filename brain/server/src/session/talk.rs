@@ -1,12 +1,14 @@
 //! Push to talk: the user holds the keys, speaks and lets go.
 
 use std::cell::RefCell;
+use std::mem::take;
 use std::rc::Rc;
 use std::time::Duration;
 
 use dardo_gate::Question;
 use dardo_kernel::phrases::Phrases;
 use dardo_kernel::redact::redact;
+use dardo_kernel::speech::Samples;
 use dardo_kernel::{Job, Recognizer, SpeechError};
 use dardo_protocol::brain::{Point, Speaker};
 use dardo_protocol::media::RATE;
@@ -48,6 +50,8 @@ pub struct About {
     pub pointer: Option<Point>,
     /// When that was.
     pub ended: Option<Instant>,
+    /// All of it. Empty when only the app has it.
+    pub sound: Samples,
 }
 
 #[derive(Default)]
@@ -136,17 +140,19 @@ impl Talk {
             return nobody_heard(Unheard::NoSound);
         }
         let question = recording.asked.take();
+        let sound: Samples = take(&mut recording.samples).into();
         self.about.replace(Some(About {
             question,
             was_busy: recording.was_busy,
             pointer,
             ended: Some(ended),
+            sound: sound.clone(),
         }));
         self.client.falls_silent();
         let client = self.client.clone();
         let (said, unread) = (self.said.clone(), self.unread.clone());
         *transcribing = Some(Job::spawn(async move {
-            match words(recording).await {
+            match words(recording, sound).await {
                 Ok(words) => said(words),
                 Err(error) => {
                     crate::log(&format!("push to talk: {}", redact(&error.to_string())));
@@ -183,14 +189,14 @@ impl Talk {
     }
 }
 
-async fn words(recording: Recording) -> Result<String, SpeechError> {
+async fn words(recording: Recording, sound: Samples) -> Result<String, SpeechError> {
     if let Some(early) = recording.early
         && let Some(words) = early.take().await
     {
         return Ok(words);
     }
     match recording.speech {
-        Some(speech) => speech.transcribe(recording.samples.into(), RATE).await,
+        Some(speech) => speech.transcribe(sound, RATE).await,
         None => Ok(String::new()),
     }
 }

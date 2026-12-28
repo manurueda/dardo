@@ -1,4 +1,4 @@
-//! What only the services of the Mac can do: open things, and the clipboard.
+//! What only the services of the Mac can do: open things, end an app, and the clipboard.
 
 #[cfg(target_os = "macos")]
 mod this_mac;
@@ -58,6 +58,9 @@ pub trait Workspace {
     /// `front`: and brings it forward. What comes out of it is there when the
     /// Mac says so; `None` when it does not open.
     fn open(&self, what: &Opening, front: bool) -> Result<Receiver<Option<Opened>>, Refusal>;
+    /// Asks the app with that process id to end, as Quit in its menu does: it can ask
+    /// the user something first. Whether it could be asked.
+    fn ends(&self, app: i32) -> bool;
     /// What the windows of Dardo itself ask goes away. Whether they asked
     /// anything comes out once it has gone.
     fn cancel_ours(&self) -> Receiver<bool>;

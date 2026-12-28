@@ -286,14 +286,19 @@ impl<C: Camera, L: Looker> Watcher<C, L> {
     }
 
     /// What to hide in a picture that was `taken` then: password fields and their
-    /// like, and apps as a whole. `None`: it cannot leave.
+    /// like, apps as a whole, and what Dardo itself shows for the user alone.
+    /// `None`: it cannot leave.
     fn secrets_in(&mut self, target: &Target, taken: Instant, now: Instant) -> Result<Option<Vec<Rect>>, End> {
         let scope = self.scope_of(target);
         match self
             .secrets
             .verdict(scope, &target.others, taken, now, &mut self.looker)
         {
-            Ok(secrets) => Ok(Some(secrets.into_iter().chain(target.closed.iter().copied()).collect())),
+            Ok(mut secrets) => {
+                secrets.extend(&target.closed);
+                secrets.extend(self.aim.private_in(target, taken));
+                Ok(Some(secrets))
+            }
             Err(why) => self.hold_back(why, now).map(|()| None),
         }
     }

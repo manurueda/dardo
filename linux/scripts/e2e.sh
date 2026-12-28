@@ -7,20 +7,20 @@
 # own display.
 #
 # Ubuntu packages:
-#   sudo apt-get install -y xvfb openbox x11-xkb-utils at-spi2-core dbus dbus-x11 python3-gi gir1.2-gtk-3.0
+#   sudo apt-get install -y xvfb openbox x11-xkb-utils at-spi2-core dbus dbus-x11 libgtk-3-0t64
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-# The windows need PyGObject, which the distribution's Python has.
-FIXTURE_PYTHON=${FIXTURE_PYTHON:-/usr/bin/python3}
 
 if [ "$(uname -s)" != "Linux" ]; then
   echo "e2e.sh runs on Linux only" >&2
   exit 2
 fi
 
-# Re-run inside a private D-Bus session so nothing reaches the user's bus.
+# Build all of it once, and re-run inside a private D-Bus session so nothing
+# reaches the user's bus.
 if [ -z "${DARDO_E2E_MANAGER:-}" ]; then
+  cargo build --locked --manifest-path "$ROOT/Cargo.toml" -p dardo-linux --test xvfb_e2e --example gtk_fixture
   result=0
   for manager in none openbox; do
     printf '\nWindow manager: %s\n' "$manager"
@@ -86,10 +86,10 @@ PIDS+=($!)
 export NO_AT_BRIDGE=0 GTK_A11Y=atspi
 sleep 0.5
 
+export DARDO_FIXTURE="${CARGO_TARGET_DIR:-$ROOT/target}/debug/examples/gtk_fixture"
 start_fixture() { # status name color x y
   rm -f "${1:?}"
-  "$FIXTURE_PYTHON" "$ROOT/linux/fixtures/gtk_fixture.py" "$1" --name "$2" --color "$3" --at "$4" "$5" \
-    >"$1.log" 2>&1 &
+  "$DARDO_FIXTURE" "$@" 0 >"$1.log" 2>&1 &
   PIDS+=($!)
   # The first window of a computer that was just set up can take many seconds.
   for _ in $(seq 1200); do

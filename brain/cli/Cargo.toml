@@ -21,6 +21,7 @@ speech-models = ["dardo-speech/engine"]
 [dependencies]
 dardo-data.workspace = true
 dardo-decide.workspace = true
+dardo-director.workspace = true
 dardo-http.workspace = true
 dardo-kernel.workspace = true
 dardo-live.workspace = true
@@ -39,6 +40,7 @@ toml.workspace = true
 [dev-dependencies]
 dardo-http = { workspace = true, features = ["testing"] }
 dardo-kernel = { workspace = true, features = ["testing"] }
+dardo-picture.workspace = true
 tempfile.workspace = true
 tokio-tungstenite.workspace = true
 tokio = { workspace = true, features = ["macros", "test-util"] }

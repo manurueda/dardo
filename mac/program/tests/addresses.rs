@@ -21,10 +21,10 @@ const CHOSEN: [&str; 8] = [
 #[cfg(target_os = "macos")]
 const ASKED: [&str; 3] = ["claude.ai", "github.com", "huggingface.co"];
 
-/// Named in what a library says of itself, or in a signature. Nothing asks
-/// them.
+/// Named in what a library says of itself, in a signature, or in an example that the rules of the gate read once to be
+/// quick afterwards. Nothing asks them.
 #[cfg(target_os = "macos")]
-const NAMED: [&str; 12] = [
+const NAMED: [&str; 13] = [
     "arxiv.org",
     "crl.apple.com",
     "docs.nvidia.com",
@@ -37,6 +37,7 @@ const NAMED: [&str; 12] = [
     "ocsp.apple.com",
     "tinyurl.com",
     "www.apple.com",
+    "www.google.com",
 ];
 
 #[cfg(target_os = "macos")]

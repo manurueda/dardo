@@ -10,10 +10,11 @@ use dardo_text::unicode::{lower_without_marks, nfkc};
 use super::{IS, WHOSE};
 
 /// With [`IS`] and [`WHOSE`] the small words that a sentence may need. They say nothing
-/// themselves, and none of them says no.
-const JOINS: [&str; 36] = [
+/// themselves, and none of them says no: "ni" stands behind one that does.
+const JOINS: [&str; 40] = [
     "a", "al", "am", "an", "and", "as", "at", "be", "by", "como", "con", "de", "del", "e", "en", "for", "i", "in",
-    "it", "lo", "m", "me", "of", "on", "para", "por", "que", "re", "s", "se", "soy", "to", "un", "una", "with", "y",
+    "it", "lo", "m", "me", "ni", "nor", "o", "of", "on", "or", "para", "por", "que", "re", "s", "se", "soy", "to",
+    "un", "una", "with", "y",
 ];
 
 /// More of them, in the languages that Dardo hears. They are in every request and on every page, and do not say what
@@ -30,6 +31,35 @@ const POINTS: &str = "this that these those what which who when where how do doe
                       το τα η οι αυτο αυτη τι που ποτε πως εγω εσυ και να \
                       هذا هذه ذلك ما من متى اين كيف في على الى \
                       cai nay gi ai khi nao dau la co";
+
+/// Who is meant, which one, where and when stands before them, on the screen or in the calendar. With their marks.
+const OPEN: &str = "he she they him her them his it this these those here there then today tonight tomorrow yesterday \
+                    él ella ellos ellas lo le les este esta esto estos estas ese esa eso esos esas aquel aquella aquello \
+                    aquí ahí allí así entonces hoy mañana ayer \
+                    il elle ils elles lui leur ça cela ceci celui celle cet cette ces ici là ainsi aujourd demain hier \
+                    er sie ihn ihm ihr ihnen dieser diese dieses dort heute morgen gestern \
+                    lei loro questo questa quello quella ciò lì così oggi domani ieri \
+                    ele ela eles elas isto isso esse essa aquele aquela aqui ali lá assim hoje amanhã ontem \
+                    hij zij ze hem haar hen dit deze daar zo vandaag morgen gisteren \
+                    ona oni jego jej ta tam tak dziś dzisiaj jutro wczoraj \
+                    αυτός αυτή αυτό αυτοί αυτές αυτά εκείνος εκείνη εδώ εκεί έτσι σήμερα αύριο χθες \
+                    هو هي هم هذا هذه ذلك تلك هنا هناك اليوم غدا أمس \
+                    nó họ này đó kia đây đấy nay";
+
+/// Numbers in words, English and Spanish. Without marks.
+const NUMBERS: &str = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen \
+                       sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety \
+                       hundred thousand million half quarter noon midnight first second third fourth fifth sixth \
+                       seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth \
+                       seventeenth eighteenth nineteenth twentieth thirtieth \
+                       cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince \
+                       dieciseis diecisiete dieciocho diecinueve veinte veintiun veintiuno veintiuna veintidos \
+                       veintitres veinticuatro veinticinco veintiseis veintisiete veintiocho veintinueve treinta \
+                       cuarenta cincuenta sesenta setenta ochenta noventa cien ciento doscientos doscientas \
+                       trescientos trescientas cuatrocientos cuatrocientas quinientos quinientas seiscientos \
+                       seiscientas setecientos setecientas ochocientos ochocientas novecientos novecientas mil \
+                       millon millones media medio cuarto mediodia medianoche primero primera segundo segunda \
+                       tercero tercera";
 
 /// Each says only what kind of thing the rest is, and a model writes that for them: "su fecha de nacimiento es el 3 de
 /// marzo", of whoever said "nací el 3 de marzo". Without marks. What it is has to be theirs all the same.
@@ -86,13 +116,13 @@ struct Part<'t> {
     asks: bool,
 }
 
-struct Word<'t> {
+pub struct Word<'t> {
     /// Without the signs around it.
-    written: &'t str,
+    pub written: &'t str,
     /// In small letters.
     low: String,
     /// The same without marks. An address and a time have more than one.
-    keys: Vec<String>,
+    pub keys: Vec<String>,
     /// It may stand in another form. A number, an address and a name are what they are: a
     /// name has a large letter where no sentence begins. Where letters have no case nobody
     /// can tell.
@@ -102,19 +132,22 @@ struct Word<'t> {
 impl Word<'_> {
     /// Who types leaves marks out. Where both have some they tell words apart: "đúng" is
     /// right, and "đừng" is don't.
-    fn is(&self, other: &Word) -> bool {
+    pub fn is(&self, other: &Word) -> bool {
         // Japanese is never written without its marks.
         let is_bare = |word: &Word| !runs_on(&word.low) && word.low == lower_without_marks(&word.low);
         self.keys == other.keys && (self.low == other.low || is_bare(self) || is_bare(other))
     }
 
-    /// "Escribe" and "escríbele", "invoice" and "invoices". What is only half the same is
+    /// "Escribe" and "escríbele", "invoice" and "invoices", "21" and "the 21st". What is only half the same is
     /// another word: "with" and "without".
-    fn is_a_form_of(&self, other: &Word) -> bool {
+    pub fn is_a_form_of(&self, other: &Word) -> bool {
         const TELLS: usize = 4;
         let ([a], [b]) = (&self.keys[..], &other.keys[..]) else {
             return false;
         };
+        if a != b && number_of(a).is_some_and(|number| Some(number) == number_of(b)) {
+            return true;
+        }
         let same = iter::zip(a.chars(), b.chars()).take_while(|(a, b)| a == b).count();
         let begins_like_it = same >= TELLS && 3 * same > 2 * len(a).max(len(b));
         // Only their marks are not the same.
@@ -122,7 +155,30 @@ impl Word<'_> {
         self.bends && other.bends && begins_like_it && !is_another
     }
 
-    fn is_small(&self) -> bool {
+    /// As far as its letters say. An address is one as well.
+    pub fn is_a_name(&self) -> bool {
+        !self.bends && !self.is_a_number()
+    }
+
+    /// In digits. A time is one, and the day of a month.
+    pub fn is_a_number(&self) -> bool {
+        self.written.starts_with(char::is_numeric)
+    }
+
+    /// Also in words, where [`NUMBERS`] has them.
+    pub fn counts(&self) -> bool {
+        self.is_a_number()
+            || NUMBERS
+                .split_whitespace()
+                .any(|one| self.keys.iter().any(|key| key == one))
+    }
+
+    /// "She", "there", "tomorrow": it says something only now.
+    pub fn is_open(&self) -> bool {
+        OPEN.split_whitespace().any(|open| open == self.low)
+    }
+
+    pub fn is_small(&self) -> bool {
         let [key] = &self.keys[..] else { return false };
         let is_one = IS.contains(&key.as_str()) || WHOSE.contains(&key.as_str()) || JOINS.contains(&key.as_str());
         is_one && (self.bends || self.written == "I")
@@ -241,6 +297,13 @@ fn has_no_spaces(word: &str) -> bool {
     runs_on(word) || word.chars().any(is_one)
 }
 
+/// "21st" is 21.
+fn number_of(key: &str) -> Option<&str> {
+    let number = ["st", "nd", "rd", "th"].iter().find_map(|end| key.strip_suffix(end));
+    let number = number.unwrap_or(key);
+    (!number.is_empty() && number.bytes().all(|digit| digit.is_ascii_digit())).then_some(number)
+}
+
 /// Without case, accents and signs.
 pub fn words(text: &str) -> Vec<String> {
     let text = lower_without_marks(text);
@@ -252,8 +315,14 @@ pub fn has(sentence: &[String], name: &[String]) -> bool {
     !name.is_empty() && sentence.windows(name.len()).any(|words| words == name)
 }
 
-fn read(text: &str) -> Vec<Word<'_>> {
+pub fn read(text: &str) -> Vec<Word<'_>> {
     parts(text).into_iter().flat_map(|part| part.words).collect()
+}
+
+/// Of `text`, from one of its words to another.
+pub fn from_to<'t>(text: &'t str, first: &str, last: &str) -> &'t str {
+    let at = |word: &str| word.as_ptr().addr() - text.as_ptr().addr();
+    &text[at(first)..at(last) + last.len()]
 }
 
 fn parts(text: &str) -> Vec<Part<'_>> {
@@ -340,6 +409,7 @@ mod tests {
                 "Invoices are in Documents/2026",
             ),
             ("remember I'm vegetarian", "I am vegetarian"),
+            ("I was born on the 3rd of March, 1990", "I was born on 3 March 1990"),
             ("mi musica esta en el disco grande", "La música está en el disco grande"),
             // They were heard wrong.
             ("recuerda que mi terminal es gosti", "Mi terminal es Ghostty"),

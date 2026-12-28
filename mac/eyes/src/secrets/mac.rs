@@ -203,6 +203,22 @@ mod tests {
         assert!(told.recv_timeout(Duration::from_secs(20)).unwrap());
     }
 
+    /// The tests of the app ask, too, but on a Linux.
+    #[test]
+    fn an_app_has_the_keys_until_something_is_over_it_or_the_mac_says_who_has() {
+        const APP: i32 = 501;
+        const OTHER: i32 = 502;
+        let desk = Arc::new(FakeDesk::new());
+        let typing = || typing(&(desk.clone() as Arc<dyn Desk>), Scope::Screen { front: Some(APP) });
+        let area = Rect::new(0.0, 0.0, 100.0, 100.0);
+        desk.open_window(1, APP, area);
+        assert_eq!(typing(), Some(APP));
+        desk.float_window(2, OTHER, area);
+        assert_eq!(typing(), None);
+        desk.say_who_types(Ok(Some(OTHER)));
+        assert_eq!(typing(), Some(OTHER));
+    }
+
     #[test]
     #[ignore = "reads where this Mac's menu bars are: it needs a screen that is on and unlocked"]
     fn the_window_list_tells_where_the_menu_bars_are() {

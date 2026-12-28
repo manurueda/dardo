@@ -21,6 +21,8 @@ pub struct Spoken {
     trace: RefCell<Trace>,
     /// Something was at work when they began to talk.
     was_busy: Cell<bool>,
+    /// They said a yes that does not count: see [`Note::Unvoiced`].
+    unvoiced: Cell<bool>,
 }
 
 impl Spoken {
@@ -32,11 +34,16 @@ impl Spoken {
             came: RefCell::default(),
             trace: trace.into(),
             was_busy: Cell::default(),
+            unvoiced: Cell::default(),
         }
     }
 
     pub fn was_busy(&self) -> bool {
         self.was_busy.get()
+    }
+
+    pub fn is_unvoiced(&self) -> bool {
+        self.unvoiced.get()
     }
 
     pub fn trace(&self) -> Trace {
@@ -60,10 +67,16 @@ impl Spoken {
         self.trace()
     }
 
+    /// They said this while the order under way goes on, and that hears nothing of it.
+    pub fn beside(&self, words: &str) -> Trace {
+        self.orders(words)
+    }
+
     pub fn hears(&self, news: &News) {
         match news {
             News::Talking(true) => {
                 self.was_busy.set(self.place.floor.is_busy());
+                self.unvoiced.set(false);
                 self.came.take();
                 self.talk.replace(self.begins());
                 if self.trace.borrow().is_wordless() {
@@ -100,6 +113,7 @@ impl Spoken {
             Note::NotHeard(why) => {
                 self.orders("").fails(why);
             }
+            Note::Unvoiced => self.unvoiced.set(true),
             Note::Asks(shown) => self.times(|came, now| came.asks(shown, now)),
             Note::Writes => {
                 self.marks(LETTERS);
@@ -213,15 +227,21 @@ mod tests {
     use super::*;
     use crate::session::testing::{HEIGHT, WIDTH, World, came};
 
-    /// A conversation, and a user who wants a record of it.
     async fn live() -> (World, Rc<dyn Desk>) {
+        conversation(false).await
+    }
+
+    /// A conversation in an app that shows their orders, and a user who wants a record of it.
+    async fn conversation(works_while_talking: bool) -> (World, Rc<dyn Desk>) {
         let config = Config {
             live_provider: "claude-code:m".into(),
             risk_threshold: 1.1,
+            works_while_talking,
             ..Config::default()
         };
         let model = ScriptedModel::new(["press tab\ndone \"did it\"\n"]);
-        let world = World::with(json!({"mode": "drive", "capabilities": ["cancel"]}), model, config);
+        let terms = json!({"mode": "drive", "capabilities": ["cancel", "orders"]});
+        let world = World::with(terms, model, config);
         world.services.record.keep(true);
         world.session.live.start(None, false);
         after(1000).await;
@@ -487,6 +507,22 @@ mod tests {
         );
         let why = |order: usize| world.orders().remove(order).why;
         assert!(why(3).is_some() && why(2).as_deref() == Some("Where?"));
+    }
+
+    /// The page with the field may come up only now, when that order is over. So whatever names a password is only
+    /// counted from the start, in the record and for the app.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn who_talks_on_while_it_logs_them_in_leaves_no_password_behind() {
+        for has_a_list in [false, true] {
+            let (world, desk) = conversation(has_a_list).await;
+            desk.tell(heard("Log me in, my password is hunter2.", true));
+            desk.note(Note::Did("wait 5"));
+            desk.tell(heard("And then open the mail.", true));
+            after(1).await;
+            assert_eq!(ended(&world)[0].0, "(34 letters)");
+            assert_eq!(world.app.values("order.began", "said")[0], "(34 letters)");
+            assert_eq!(world.app.values("order.ended", "said"), ["(34 letters)"]);
+        }
     }
 
     /// "Para Dardo" can be both. Who heard it knows whether it was a stop.

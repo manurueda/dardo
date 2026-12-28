@@ -12,7 +12,7 @@ use regex::Regex;
 use crate::linear::{AFTER, BEFORE, IGNORE_CASE, any_word, begins_with, compile};
 use crate::spoken::plain;
 use crate::word_tables as tables;
-use crate::words::{is_for_a_message, may_send_it, sensitive, who_reads};
+use crate::words::{as_read, has, is_for_a_message, may_send_it, sensitive, who_reads};
 
 /// Of a password field: the name of the Mac, on every system.
 pub const PASSWORD_ROLE: &str = "AXSecureTextField";
@@ -111,7 +111,7 @@ const ADDRESS_BAR_NAMES: &[&str] = &[
 /// ids, never a prefix: a vendor also ships chat apps. Browsers, mail, chat
 /// and terminal apps are never here. Those of Windows and Linux are in
 /// `QUIET_APPS`: a text of many lines there is a field like any other.
-const DOCUMENT_APPS: &[&str] = &[
+pub(crate) const DOCUMENT_APPS: &[&str] = &[
     "com.apple.notes",
     "com.apple.textedit",
     "com.apple.iwork.pages",
@@ -217,14 +217,14 @@ static EDITOR_AREA: LazyLock<Regex> = LazyLock::new(|| begins_with("source edito
 /// A chat or prompt box, where Return sends, or a terminal, where it runs the
 /// line.
 static CHAT_OR_TERMINAL: LazyLock<Regex> = LazyLock::new(|| {
-    let chat =
-        "chat|i?message|reply|comment|ask|prompt|agent|composer|copilot|assistant|send|question|post|write|input";
-    let others = "mensaje|mensagem|nachricht|escrib|respond|respuesta|pregunta";
     compile(
-        &format!("{BEFORE}(?:{chat}|{others}|(?:{TERMINALS}){AFTER})"),
+        &format!("{BEFORE}(?:{CHAT}|{CHAT_ELSEWHERE}|(?:{TERMINALS}){AFTER})"),
         IGNORE_CASE,
     )
 });
+const CHAT: &str =
+    "chat|i?message|reply|comment|ask|prompt|agent|composer|copilot|assistant|send|question|post|write|input";
+const CHAT_ELSEWHERE: &str = r"mensaje|mensagem|nachricht|escrib\w*|respond\w*|respuesta|pregunta";
 const TERMINALS: &str = "terminal|console|shell|bash|zsh|fish|powershell|pwsh|cmd|ssh|tty";
 /// Where a page asks for the code that it has sent: "Verification code", "Digit
 /// 1 of 6". Not a "Security code", which is a card's, nor a zip or promo code.
@@ -393,7 +393,7 @@ pub(crate) fn takes_answers(element: &Element) -> bool {
     is_mail_body(element) || takes_recipients(element) || return_may_send(element, true)
 }
 
-fn is_mail_body(element: &Element) -> bool {
+pub(crate) fn is_mail_body(element: &Element) -> bool {
     keeps_return(element) && MAIL_BODY.is_match(element.name())
 }
 
@@ -404,7 +404,7 @@ pub(crate) fn is_the_text_of_a_document(element: &Element) -> bool {
 }
 
 /// Of a mail. A page has to say that it is one.
-fn takes_recipients(element: &Element) -> bool {
+pub(crate) fn takes_recipients(element: &Element) -> bool {
     let name = element.name();
     is_text_input(element) && (RECIPIENTS.is_match(name) || TO.is_match(name) && is_mail(element))
 }
@@ -458,6 +458,11 @@ pub(crate) fn is_address_bar(element: &Element) -> bool {
     is_one_of(ADDRESS_BAR_IDS, &element.id) || names.any(|name| is_one_of(ADDRESS_BAR_NAMES, name))
 }
 
+/// Nobody gets what is written there: it is looked for, or it is where a page is.
+pub fn gets_to_nobody(element: &Element) -> bool {
+    is_search(element) || is_address_bar(element)
+}
+
 /// A text area where Return starts a new line, in an app known for them. Never
 /// one that reads like a chat.
 fn is_document(element: &Element, app: &str) -> bool {
@@ -480,11 +485,28 @@ pub(crate) fn are_quiet(elements: &[Arc<Element>]) -> bool {
 }
 
 /// Itself or what is around it: a chat, a prompt or a terminal.
-fn reads_like_a_chat(element: &Element) -> bool {
+pub(crate) fn reads_like_a_chat(element: &Element) -> bool {
     let around = [&element.ancestor, &element.dialog, &element.layer].map(String::as_str);
     // "terminal_output" is a terminal.
     let sends = |text: &str| CHAT_OR_TERMINAL.is_match(&text.replace('_', " "));
     element.names().into_iter().chain(around).any(sends)
+}
+
+/// One of its own names has the whole word for a chat or a prompt in it: "Search posts" and "Postcode" do not. What is
+/// around it does not count, since the subject of a mail stands in a window called "New Message".
+pub(crate) fn is_called_a_chat(element: &Element) -> bool {
+    static NAMES: LazyLock<Regex> = LazyLock::new(|| {
+        // A message in the other languages that Dardo hears, without accents. The last ones have no spaces.
+        let (whole, anywhere) = (
+            "messaggio|bericht|wiadomosc|μηνυμα|رسالة|tin nhan",
+            "メッセージ|메시지|消息|訊息",
+        );
+        compile(
+            &format!("{BEFORE}(?:{CHAT}|{CHAT_ELSEWHERE}|{whole}){AFTER}|{anywhere}"),
+            IGNORE_CASE,
+        )
+    });
+    element.names().into_iter().any(|name| has(&NAMES, &as_read(name)))
 }
 
 #[cfg(test)]

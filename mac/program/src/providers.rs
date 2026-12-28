@@ -4,7 +4,7 @@ use dardo_app::{Missing, Provider};
 use dardo_kernel::Config;
 use dardo_kernel::config::split_spec;
 use dardo_kernel::recipient::recipients;
-use dardo_models::accounts::{Report, SignIn};
+use dardo_models::accounts::{Plan, Report, SignIn};
 use dardo_models::first_model::{ON_THIS_COMPUTER, models_that_see};
 use dardo_models::servers::Found;
 
@@ -19,11 +19,12 @@ pub struct Facts<'a> {
 }
 
 pub fn all(facts: &Facts) -> Vec<Provider> {
-    let plan = |vendor, name, fix: &Option<String>| Provider {
-        problem: fix.clone(),
+    let plan = |vendor, name, plan: &Plan| Provider {
+        problem: plan.fix.clone(),
+        account: plan.account.clone(),
         ..provider(vendor, name)
     };
-    let mut claude = plan("claude-code", "Claude Code", &facts.accounts.claude.fix);
+    let mut claude = plan("claude-code", "Claude Code", &facts.accounts.claude);
     claude.missing = match facts.accounts.claude.sign_in {
         SignIn::NotInstalled => Some(Missing::Program),
         SignIn::No => Some(Missing::SignIn),
@@ -34,7 +35,7 @@ pub fn all(facts: &Facts) -> Vec<Provider> {
         problem: Some(DEMO.into()),
         ..provider("fake", "Demo")
     };
-    let chatgpt = plan("chatgpt", "ChatGPT", &facts.accounts.chatgpt.fix);
+    let chatgpt = plan("chatgpt", "ChatGPT", &facts.accounts.chatgpt);
     let mut all = vec![claude, chatgpt, ollama(facts.ollama), demo];
     let named = [&facts.config.provider, &facts.config.live_provider];
     all.extend(named.into_iter().filter_map(|model| without_a_key(model, facts.config)));
@@ -47,6 +48,7 @@ fn provider(vendor: &str, name: &str) -> Provider {
         name: name.into(),
         problem: None,
         missing: None,
+        account: None,
     }
 }
 
@@ -79,7 +81,7 @@ fn ollama(found: &Found) -> Provider {
 
 #[cfg(test)]
 mod tests {
-    use dardo_models::accounts::Plan;
+    use dardo_kernel::Account;
 
     use super::*;
 
@@ -88,6 +90,7 @@ mod tests {
             state: String::new(),
             fix: fix.map(str::to_owned),
             sign_in,
+            account: None,
         }
     }
 
@@ -180,6 +183,26 @@ mod tests {
                 .collect();
             assert_eq!(found, Vec::from_iter(missing.map(|missing| ("claude-code", missing))));
         }
+    }
+
+    #[test]
+    fn whoever_is_signed_in_to_claude_code_pays_for_that_alone() {
+        let ana = Account::new("ana@example.com", "");
+        let claude = Plan {
+            account: ana.clone(),
+            ..plan(SignIn::Yes, None)
+        };
+        let all = with_claude(claude, &Config::default(), Err("not running"));
+        let accounts: Vec<_> = all.iter().map(|one| (&*one.vendor, one.account.clone())).collect();
+        assert_eq!(
+            accounts,
+            [
+                ("claude-code", ana),
+                ("chatgpt", None),
+                ("ollama", None),
+                ("fake", None)
+            ]
+        );
     }
 
     #[test]

@@ -1,4 +1,5 @@
-# What a dependency must be, for cargo-deny (make ci-deps).
+# What a dependency must be. The licenses are looked at with each push, by our own
+# `notices`. The rest is for cargo-deny, which somebody has to run by hand.
 # Advisories: any RustSec advisory, unmaintained or yanked crate fails.
 # Licenses: permissive only. Sources: crates.io only, no git dependencies.
 
@@ -27,6 +28,9 @@ confidence-threshold = 0.9
 allow = [
   "MIT",
   "Apache-2.0",
+  # The same with fewer conditions. Rust's own library has it, and target-lexicon,
+  # which helps to build the Linux version and is not in it.
+  "Apache-2.0 WITH LLVM-exception",
   "Unicode-3.0",
   "Unlicense",
   # TLS: rustls, what it computes with, and the certificates the web trusts.

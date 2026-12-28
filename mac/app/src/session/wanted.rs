@@ -5,15 +5,18 @@ use std::time::Duration;
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
 use dardo_eyes::Row;
-use dardo_hands::{Action, Order, Refusal, Use};
+use dardo_hands::{Action, Keeping, Order, Refusal, Target, Use};
+use dardo_lines::drawing::Shape;
 use dardo_lines::itself::{Part, part_of};
 use dardo_lines::keys::is_media;
 use dardo_lines::{Command, Tables, Verb, received};
-use dardo_protocol::{Mode, NotDone, WireCommand};
+use dardo_protocol::{Keeps, Mode, NotDone, WireCommand};
 use dardo_system::Point;
 
 use super::frames::Frames;
 use super::told::On;
+
+const COVERED: &str = "the user does not see that app, because their own windows lie over it";
 
 pub struct Wanted {
     /// The line as it was read.
@@ -24,6 +27,13 @@ pub struct Wanted {
     pub sends: bool,
     /// It was checked for a window of Dardo itself.
     pub own: bool,
+    /// The app behind the user's windows that its picture shows. A place in it is for that one, and not for what lies
+    /// over it.
+    pub behind: Option<Target>,
+    /// It is at a place, or a control, that a picture of the screen shows.
+    pub on_screen: bool,
+    /// Before the hands do it they keep how things are.
+    pub keeping: Option<Keeping>,
 }
 
 pub enum What {
@@ -43,7 +53,34 @@ pub enum What {
     },
 }
 
+impl What {
+    /// The app opens it by itself, and nobody can take it away again.
+    fn is_ours(&self) -> bool {
+        matches!(self, What::Report | What::ShowWhatIsNew | What::ShowToDo)
+    }
+}
+
+/// Where it may act, also when it has no line and puts back what others did. `mode`: the one the user chose.
+pub fn mode_of(line: &WireCommand, mode: Mode) -> Result<Mode, Refusal> {
+    match (line.mode, mode) {
+        // To say what it would do is always fine.
+        (Some(Mode::DryRun), _) => Ok(Mode::DryRun),
+        // They chose another one while the brain wrote it. It takes their
+        // mouse only when both say so.
+        (Some(Mode::Background), Mode::Drive) | (Some(Mode::Drive), Mode::Background) => Ok(Mode::Background),
+        (Some(other), _) if other != mode => Err(Refusal::new(NotDone::ModeUnavailable)),
+        _ => Ok(mode),
+    }
+}
+
 impl Wanted {
+    /// Whether it is for something that a picture of the screen shows. `None`: it does not say where it goes, and is for
+    /// the app that the last one went to.
+    pub fn says_where(&self) -> Option<bool> {
+        let is_by_name = matches!(self.line.verb, Verb::Open { .. } | Verb::Tab(_));
+        (is_by_name || self.behind.is_some() || self.on_screen).then_some(self.on_screen)
+    }
+
     /// It does something in front of the user.
     pub fn acts_in_front(&self) -> bool {
         self.mode == Mode::Drive && matches!(self.what, What::Do { .. })
@@ -61,15 +98,7 @@ impl Wanted {
 
     /// `mode`: the one the user chose.
     pub fn read(line: &WireCommand, mode: Mode, frames: &Frames, tables: &Tables<Row>) -> Result<Wanted, Refusal> {
-        let mode = match (line.mode, mode) {
-            // To say what it would do is always fine.
-            (Some(Mode::DryRun), _) => Mode::DryRun,
-            // They chose another one while the brain wrote it. It takes their
-            // mouse only when both say so.
-            (Some(Mode::Background), Mode::Drive) | (Some(Mode::Drive), Mode::Background) => Mode::Background,
-            (Some(other), _) if other != mode => return Err(Refusal::new(NotDone::ModeUnavailable)),
-            _ => mode,
-        };
+        let mode = mode_of(line, mode)?;
         let row = match &line.element {
             // Of a table that is gone: the brain plans again on a newer one.
             Some(element) => Some(tables.find(element).ok_or_else(|| Refusal::new(NotDone::StaleTarget))?),
@@ -131,12 +160,30 @@ impl Wanted {
                     .map(|((x, y), picture)| picture.on_screen(x as f64, y as f64)),
             },
         };
+        let all = line.keeps == Some(Keeps::Everything);
+        // A dry run opens nothing.
+        if all && what.is_ours() && mode != Mode::DryRun {
+            return Err(Refusal::told(NotDone::OnlyAfterTheEnd.saying("unknown")));
+        }
+        let has_place = command.point().is_some();
+        let draws = matches!(&command.verb, Verb::Draw(drawing) if drawing.shape != Shape::Answer);
+        let is_somewhere = has_place || draws || line.element.is_some();
+        let behind = is_somewhere.then(|| frames.behind(line.frame_seq)).flatten();
+        if behind.is_some() && matches!(what, What::Show(_)) {
+            return Err(Refusal::told(NotDone::NotInBackground.saying(COVERED)));
+        }
         Ok(Wanted {
+            on_screen: is_somewhere && behind.is_none(),
+            behind: behind.filter(|_| has_place),
             line: command,
             mode,
             what,
             sends: line.sends == Some(true),
             own: line.own == Some(true),
+            keeping: line.keeps.map(|_| Keeping {
+                line: line.cmd_id.clone(),
+                all,
+            }),
         })
     }
 }
@@ -184,13 +231,13 @@ mod tests {
         };
         let mut frames = Frames::default();
         let clock = SessionClock::start();
-        frames.add(&shot, clock);
+        frames.add(&shot, None, clock);
         let part = Mapping {
             width: 100,
             area: LAST,
             ..mapping
         };
-        frames.add(&Shot { mapping: part, ..shot }, clock);
+        frames.add(&Shot { mapping: part, ..shot }, None, clock);
         let save = FakeElement::new("AXButton")
             .titled("Save")
             .placed(Rect::new(10.0, 20.0, 30.0, 40.0));
@@ -218,13 +265,7 @@ mod tests {
             line: text.into(),
             frame_seq: Some(1),
             mode: Some(Mode::Background),
-            element: None,
-            ax_only: None,
-            image: None,
-            reach: None,
-            sends: None,
-            own: None,
-            to_read: None,
+            ..WireCommand::default()
         }
     }
 
@@ -355,6 +396,46 @@ mod tests {
     }
 
     #[test]
+    fn a_line_goes_where_its_place_or_a_name_says_and_else_where_the_last_one_went() {
+        let Seen { mut frames, tables, .. } = seen();
+        let shot = Shot {
+            jpeg: vec![],
+            mapping: frames.mapping(None).unwrap(),
+            windows: Some(1),
+            changed: None,
+            captured: std::time::Instant::now(),
+        };
+        let chat = Target {
+            name: "Chat".into(),
+            shared: None,
+        };
+        let (alone, _) = frames.add(&shot, Some(chat), SessionClock::start());
+        let says_where = |line: WireCommand, picture| {
+            let line = WireCommand {
+                frame_seq: Some(picture),
+                ..line
+            };
+            Wanted::read(&line, Mode::Background, &frames, &tables).map(|wanted| wanted.says_where())
+        };
+        for (line, on_the_screen, of_the_chat) in [
+            (line("click 10 20"), Some(true), Some(false)),
+            (on_save("press #3"), Some(true), None),
+            (line("open \"Chat\""), Some(false), Some(false)),
+            (line("tab \"Ana\""), Some(false), Some(false)),
+            (line("press cmd+t"), None, None),
+        ] {
+            assert_eq!(says_where(line.clone(), 1), Ok(on_the_screen), "{}", line.line);
+            assert_eq!(says_where(line.clone(), alone), Ok(of_the_chat), "{}", line.line);
+        }
+        // They would see it over a window of their own.
+        for line in [line("circle 10 20 30"), on_save("point #3 \"here\"")] {
+            assert!(says_where(line.clone(), 1).is_ok());
+            let why = says_where(line, alone).unwrap_err().error;
+            assert!(why.starts_with("not_in_background: "), "{why}");
+        }
+    }
+
+    #[test]
     fn what_an_app_asks_is_cancelled_wherever_it_is() {
         for (text, may_be_written_in) in [("cancel", false), ("cancel any", true)] {
             let What::Do {
@@ -404,6 +485,46 @@ mod tests {
         };
         assert_eq!(copied(&copy("aGk=")), b"hi");
         assert!(copied(&copy("not base64")).is_empty());
+    }
+
+    #[test]
+    fn a_line_is_kept_by_its_name_and_only_when_it_says_so() {
+        let keeping = |keeps| {
+            let line = WireCommand {
+                keeps,
+                ..line("press cmd+t")
+            };
+            read(&line).unwrap().keeping
+        };
+        let kept = |all| {
+            let line = "c_1".into();
+            Some(Keeping { line, all })
+        };
+        assert_eq!(keeping(None), None);
+        assert_eq!(keeping(Some(Keeps::WhatItCan)), kept(false));
+        assert_eq!(keeping(Some(Keeps::Everything)), kept(true));
+    }
+
+    /// Of all else the hands say it, or it changes nothing of theirs.
+    #[test]
+    fn what_dardo_opens_of_itself_is_refused_when_all_has_to_go_back() {
+        let refused = |text, keeps, mode| {
+            let line = WireCommand {
+                keeps: Some(keeps),
+                mode: Some(mode),
+                ..line(text)
+            };
+            read(&line).err()
+        };
+        for text in ["report", "open \"Dardo news\"", "open \"Dardo list\""] {
+            let why = refused(text, Keeps::Everything, Mode::Background);
+            assert_eq!(why.as_deref(), Some("only_after_the_end: unknown"), "{text}");
+            assert_eq!(refused(text, Keeps::WhatItCan, Mode::Background), None, "{text}");
+            assert_eq!(refused(text, Keeps::Everything, Mode::DryRun), None, "{text}");
+        }
+        for text in ["say \"Hello\"", "wait 300", "circle 10 20 30", "clear", "press cmd+s"] {
+            assert_eq!(refused(text, Keeps::Everything, Mode::Background), None, "{text}");
+        }
     }
 
     #[test]

@@ -14,7 +14,7 @@ use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 use tokio::time::{Instant, sleep, timeout};
 
 use crate::ports::{Brain, Guard, Mac};
-use crate::session::{Devices, Plan, Session, Told};
+use crate::session::{Devices, Plan, Session, Shows, Told};
 use crate::settings::Settings;
 use crate::shortcut::Shortcut;
 use crate::wait::next_of;
@@ -126,6 +126,14 @@ impl Open {
     /// the one where Dardo went, as long as they have left the pointer alone since.
     pub fn look(&mut self) {
         self.session.they_ask();
+        // What works there goes on, and so do the pictures of it.
+        if !self.session.looks_behind() {
+            self.goes_back();
+        }
+    }
+
+    /// The pictures are of the display again.
+    pub fn goes_back(&mut self) {
         let desk = self.mac.desk();
         let is_there = |display: u32| desk.displays().iter().any(|one| one.id == display);
         let stays = |(display, pointer): &(u32, Point)| *pointer == desk.pointer() && is_there(*display);
@@ -134,22 +142,27 @@ impl Open {
             Some((display, _)) => Sight::Screen(Some(display)),
             None => sight(&self.plan, &*desk),
         };
-        self.turns(sight);
+        let shows = match sight {
+            Sight::Screen(Some(display)) => Shows::Display(display),
+            _ => Shows::Any,
+        };
+        self.turns(sight, shows);
     }
 
     /// Dardo has brought something to the front on that display.
     pub fn goes_to(&mut self, display: u32) {
         self.went = Some((display, self.mac.desk().pointer()));
-        self.turns(Sight::Screen(Some(display)));
+        self.turns(Sight::Screen(Some(display)), Shows::Display(display));
     }
 
-    fn turns(&mut self, sight: Sight) {
+    /// It works in this process, behind the user's windows.
+    pub fn goes_into(&mut self, app: i32) {
+        self.turns(Sight::App(app.to_string()), Shows::Behind(app, None));
+    }
+
+    fn turns(&mut self, sight: Sight, shows: Shows) {
         if sight != self.sight || self.eyes.is_finished() {
-            let display = match &sight {
-                Sight::Screen(display) => *display,
-                Sight::App(_) => None,
-            };
-            self.session.is_shown(display);
+            self.session.is_shown(shows);
             self.eyes = Job::spawn(watch(self.mac.clone(), sight.clone(), self.seen.clone()));
             self.sight = sight;
         }
@@ -199,7 +212,8 @@ fn sight(plan: &Plan, desk: &dyn Desk) -> Sight {
 }
 
 fn shows_a_window(desk: &dyn Desk, app: &str) -> bool {
-    let app = desk.app(app).map(|app| app.pid);
+    let named = || desk.app(app).map(|app| app.pid);
+    let app = app.parse().ok().or_else(named);
     let is_its = |window: &Window| window.is_ordinary() && Some(window.pid) == app;
     !desk.displays().is_empty() && desk.windows().iter().any(is_its)
 }
@@ -391,6 +405,37 @@ mod tests {
             mac.looks_at(),
             Some(Sight::Screen(Some(LEFT))),
             "nobody has the other one any more"
+        );
+    }
+
+    /// They talk on while it works in an app that their windows cover.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn it_stays_with_the_app_behind_them_until_it_is_through_there() {
+        const CHAT: i32 = 11;
+        let mac = Rc::new(FakeMac::with_two_displays());
+        let (mut open, _brain) = open(plan(Mode::Background), &mac);
+        settle().await;
+        let chat = Some(Sight::App(CHAT.to_string()));
+        open.goes_into(CHAT);
+        settle().await;
+        assert_eq!(
+            (mac.looks_at(), open.has_a_view()),
+            (chat.clone(), false),
+            "it has no window yet"
+        );
+        mac.desk.open_app(CHAT, "Chat", "org.example.chat");
+        mac.desk.open_window(1, CHAT, Rect::new(0.0, 0.0, 400.0, 200.0));
+        assert!(open.has_a_view());
+        mac.desk.point(Point::new(600.0, 10.0));
+        open.look();
+        settle().await;
+        assert_eq!((mac.looks_at(), mac.looked()), (chat, 2));
+        open.goes_back();
+        settle().await;
+        assert_eq!(
+            mac.looks_at(),
+            Some(Sight::Screen(Some(RIGHT))),
+            "where they are by now"
         );
     }
 

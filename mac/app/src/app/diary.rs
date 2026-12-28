@@ -178,6 +178,8 @@ impl Noted {
                 None => format!("Error: {code}"),
             },
             Told::Sees(sees) => return self.sees(sees),
+            Told::LooksInto(_) => "Looks into an app behind their windows".into(),
+            Told::LooksBack => "Looks at the screen again".into(),
             Told::Ended => "The brain is gone".into(),
             _ => return None,
         };

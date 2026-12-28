@@ -1,6 +1,7 @@
 //! What a model may do in a session, and what the app hears of it: on the desk
 //! that it gets when Live is on.
 
+mod early;
 mod messages;
 
 use std::future::pending;
@@ -8,12 +9,12 @@ use std::mem::take;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
-use dardo_gate::Reply as Says;
+use dardo_gate::{Matter, Question, Reply as Says};
 use dardo_instant::did_not_run;
 use dardo_kernel::Config;
 use dardo_kernel::testing::{Reply, ScriptedModel};
 use dardo_language::ENGLISH;
-use dardo_live::{Delegated, Failure, LOOK_AT_IT, News, Note, Ordered, Plan, Step};
+use dardo_live::{Delegated, Failure, LOOK_AT_IT, News, Note, Ordered, Plan, Step, Works};
 use dardo_protocol::Origin;
 use dardo_text::text::len;
 use dardo_text::tongue::Tongue;
@@ -661,6 +662,39 @@ async fn the_app_in_front_is_one_that_they_come_back_to() {
     }
 }
 
+/// The app forgets where a line went once they say something new, and types into what they have in front.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn it_knows_where_the_next_keys_go_when_nothing_comes_to_the_front() {
+    let safari = |times| Works::Behind(Some("Safari".into()), times);
+    for (terms, begins, goes_on, then) in [
+        (json!({"mode": "drive"}), Works::InFront, Works::InFront, Works::InFront),
+        (
+            json!({"mode": "background"}),
+            safari(0),
+            Works::Behind(None, 0),
+            safari(1),
+        ),
+        (
+            json!({"mode": "background", "target_app": "Notes"}),
+            Works::InFront,
+            Works::InFront,
+            Works::InFront,
+        ),
+    ] {
+        let (world, live) = world(terms, config());
+        let desk = desk(&world, &live).await;
+        let state = json!({
+            "held": [], "pointer": {"x": 0, "y": 0}, "drive_consent": true, "frontmost_app": "Safari",
+        });
+        world.say("client.state", state).await;
+        assert_eq!(desk.works(), begins);
+        assert!(desk.take_turn().unwrap().act("press tab").await.unwrap().ran());
+        assert_eq!(desk.works(), goes_on);
+        desk.begins();
+        assert_eq!(desk.works(), then, "it is told once more");
+    }
+}
+
 fn heard(words: &str, goes_on: bool) -> News {
     News::Heard {
         words: words.into(),
@@ -925,6 +959,49 @@ async fn a_click_nobody_can_name_is_judged_by_what_they_said() {
     }
 }
 
+/// An app that is busy, or reads a list first, says late what a click would press.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_click_waits_for_the_name_of_what_it_presses() {
+    for ms in [0, 200, 400, 1400] {
+        let (world, live) = world(json!({"mode": "drive", "capabilities": ["ax.at"]}), judged_by_words());
+        world.app.there.replace(Some(named("AXButton", "Delete")));
+        world.app.tells_in.set(Duration::from_millis(ms));
+        world.app.says_yes.set(true);
+        let desk = desk(&world, &live).await;
+        desk.tell(heard("look for the mail from Ana", false));
+        assert!(
+            desk.take_turn().unwrap().act("click 10 10").await.unwrap().ran(),
+            "{ms}"
+        );
+        assert_eq!(world.app.heard("confirm.request").len(), 1, "{ms}");
+    }
+}
+
+/// So does a key, which presses what has the keyboard, and a command of a menu.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_key_waits_for_the_name_of_what_it_presses() {
+    for (line, has_the_keys) in [
+        ("press enter", "Pay now"),
+        ("press space", "Delete"),
+        ("choose \"Message > Delete\"", "Subject"),
+    ] {
+        for ms in [0, 200, 400, 1400] {
+            let asked = json!({"mode": "drive", "capabilities": ["ax.focus", "ax.menus"]});
+            let (world, live) = world(asked, judged_by_words());
+            world.app.focused.replace(Some(named("AXButton", has_the_keys)));
+            let mut delete = named("AXMenuItem", "Delete");
+            delete["ancestor"] = json!("Message");
+            world.app.menus.replace(vec![delete]);
+            world.app.tells_in.set(Duration::from_millis(ms));
+            world.app.says_yes.set(true);
+            let desk = desk(&world, &live).await;
+            desk.tell(heard("look for the mail from Ana", false));
+            assert!(desk.take_turn().unwrap().act(line).await.unwrap().ran(), "{line} {ms}");
+            assert_eq!(world.app.heard("confirm.request").len(), 1, "{line} {ms}");
+        }
+    }
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_question_can_be_answered_by_voice() {
     let (world, live) = world(json!({"mode": "drive"}), judged_by_words());
@@ -955,6 +1032,51 @@ async fn a_question_can_be_answered_by_voice() {
     assert!(timeout(Duration::from_secs(9), &mut deletes).await.is_err());
     answers("no");
     assert!(!deletes.await.unwrap().ran());
+}
+
+/// Whoever whispers would wait for nothing. The question is the same one as before.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_question_says_that_nobody_heard_them() {
+    let (world, live) = world(json!({"mode": "drive"}), judged_by_words());
+    let desk = desk(&world, &live).await;
+    desk.tell(heard("tidy up", false));
+    let turn = desk.take_turn().unwrap();
+    let mut deletes = turn.act("press cmd+delete");
+    assert!(timeout(Duration::from_secs(9), &mut deletes).await.is_err(), "it waits");
+    let asked = desk.question().unwrap();
+    let nothing_said_to = async |line: Option<&Question>| {
+        desk.answer("", line);
+        sleep(Duration::from_millis(1)).await;
+        world.app.values("error", "code")
+    };
+    // What began before it was asked. A countdown, which needs no answer. A payment, which has a
+    // card of its own.
+    let of = |by_itself, matter| Question {
+        by_itself,
+        matter,
+        ..asked.clone()
+    };
+    for line in [None, Some(of(true, Matter::Line)), Some(of(false, Matter::Money))] {
+        assert!(nothing_said_to(line.as_ref()).await.is_empty(), "{line:?}");
+    }
+    assert_eq!(nothing_said_to(Some(&asked)).await, ["audio"]);
+    assert_eq!(
+        (world.app.heard("confirm.request").len(), desk.question()),
+        (1, Some(asked.clone()))
+    );
+    // The app keeps the code, so one can count how often it was a yes.
+    desk.note(Note::Unvoiced);
+    assert_eq!(nothing_said_to(Some(&asked)).await, ["audio", "audio_no_voice"]);
+    desk.answer("yes", Some(&asked));
+    assert!(deletes.await.unwrap().ran());
+    assert_eq!(nothing_said_to(Some(&asked)).await.len(), 2, "nothing waits any more");
+    // What the model asks has no card.
+    desk.tell(News::HeardNothing);
+    desk.tell(News::Talking(true));
+    assert_eq!(nothing_said_to(None).await[2..], ["audio_no_voice"]);
+    desk.tell(News::HeardNothing);
+    assert_eq!(nothing_said_to(None).await[3..], ["audio"], "that is over");
+    assert_eq!(world.app.values("error", "message"), [ENGLISH.hearing.nothing; 4]);
 }
 
 /// They see where it is, and Dardo does nothing until they have done it.
@@ -1162,6 +1284,25 @@ async fn a_yes_to_another_question_lifts_no_refusal() {
         let asked = world.app.heard("confirm.request");
         assert_eq!(asked.len(), usize::from(!runs));
         assert!(asked.iter().all(|asked| asked.get("by_itself").is_none()), "{asked:?}");
+    }
+}
+
+/// What has no room in the bubble they read on a card.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_yes_to_another_question_on_a_card_lifts_none_either() {
+    for (asks, runs) in [("¿Lo envío?", true), ("¿Le pongo un asunto?", false)] {
+        let can = ["countdown", "ax.at", "draw"];
+        let terms = json!({"mode": "drive", "confirmations": false, "capabilities": can});
+        let (world, live) = world(terms, judged_by_words());
+        world.app.there.replace(Some(named("AXButton", "Send")));
+        let desk = desk(&world, &live).await;
+        desk.tell(heard("escribe a Ana, pero no lo envíes todavía", false));
+        let turn = desk.take_turn().unwrap();
+        let card = format!("answer \"Está escrito. {asks}\"");
+        assert!(turn.act(&card).await.unwrap().ran());
+        desk.tell(heard("sí", true));
+        let sends = timeout(Duration::from_secs(1), turn.act("click 10 10")).await;
+        assert_eq!(sends.is_ok_and(|sent| sent.unwrap().ran()), runs, "{asks}");
     }
 }
 

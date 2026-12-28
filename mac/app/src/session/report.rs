@@ -7,9 +7,11 @@ use std::time::Duration;
 
 use dardo_eyes::{Scope, bundle_of, focus, typing};
 use dardo_protocol::Mode;
-use dardo_protocol::brain::{self, AxElement, AxFocus, ClientState};
+use dardo_protocol::brain::{self, AxElement, AxFocus, ClientState, WorksIn};
 use dardo_system::{Desk, Process};
 use tokio::time::Instant;
+
+use super::screen::Followed;
 
 /// Its programs tell of every field they have.
 const OF_THE_SYSTEM: &str = "com.apple.";
@@ -28,6 +30,8 @@ pub struct Known {
     pub asks: Option<String>,
     /// The user is at something.
     pub acts: bool,
+    /// The app that the last line went to, while nothing comes to the front.
+    pub follows: Option<Followed>,
 }
 
 /// Whether the user is at something, by how often they have touched the keys, the mouse or its wheel.
@@ -160,6 +164,21 @@ impl Work<'_> {
         }
     }
 
+    /// The app that gets the next keys. `None`: the user has it in front of them, or nobody knows it.
+    fn works_in(&self, desk: &dyn Desk, follows: Option<Followed>) -> Option<WorksIn> {
+        let app = self
+            .behind
+            .filter(|_| self.mode == Mode::Background && self.only_app.is_none())?;
+        let it = follows.filter(|it| it.app == app);
+        let unseen = it.as_ref().and_then(|it| it.unseen);
+        if unseen.is_none() && desk.front().is_some_and(|front| front.pid == app.pid) {
+            return None;
+        }
+        let running = desk.running(app.pid).map(|app| app.name);
+        let name = running.or(it.map(|it| it.name)).filter(|name| !name.is_empty())?;
+        Some(WorksIn { app: name, unseen })
+    }
+
     pub fn report(&self, desk: &dyn Desk, typing: Option<Typing>, known: Known) -> ClientState {
         // The name of another app is nothing the brain may know.
         let front = desk
@@ -177,6 +196,7 @@ impl Work<'_> {
             },
             drive_consent: Some(known.drive),
             ax_focus: focus,
+            works_in: self.works_in(desk, known.follows),
             frames_held: known.hides,
             app_asks: known.asks,
             acts: known.acts.then_some(true),
@@ -187,6 +207,7 @@ impl Work<'_> {
 #[cfg(test)]
 mod tests {
     use dardo_lines::itself;
+    use dardo_protocol::brain::Unseen;
     use dardo_system::testing::{FakeDesk, FakeElement};
     use dardo_system::{Attribute, Point, Rect, Unanswered};
 
@@ -255,6 +276,7 @@ mod tests {
             drive: true,
             asks: Some("Save it?".into()),
             acts: true,
+            follows: None,
         };
         let typing = Typing {
             bundle: Some("org.example.search".into()),
@@ -271,6 +293,39 @@ mod tests {
             (report.app_asks.as_deref(), report.acts),
             (Some("Save it?"), Some(true))
         );
+    }
+
+    #[test]
+    fn the_brain_knows_in_which_app_it_works_that_they_do_not_see() {
+        let desk = desk();
+        let behind = |mode| Work {
+            behind: Some(process(CHAT)),
+            ..anywhere(mode)
+        };
+        let works_in = |work: &Work, unseen| {
+            let mut follows = Followed::new(process(CHAT));
+            (follows.name, follows.unseen) = ("Chat".into(), unseen);
+            let known = Known {
+                follows: Some(follows),
+                ..Known::default()
+            };
+            let there = work.report(&desk, None, known).works_in?;
+            Some((there.app, there.unseen))
+        };
+        let chat = |unseen| Some(("Chat".to_owned(), unseen));
+        let (at_work, gone) = (behind(Mode::Background), Some(Unseen::Gone));
+        assert_eq!(works_in(&at_work, None), chat(None));
+        assert_eq!(works_in(&behind(Mode::Drive), None), None);
+        let only = Work {
+            only_app: Some("Chat"),
+            ..behind(Mode::Background)
+        };
+        assert_eq!(works_in(&only, None), None);
+        desk.bring_forward(CHAT);
+        assert_eq!(works_in(&at_work, None), None, "they have it in front of them");
+        assert_eq!(works_in(&at_work, gone), chat(gone));
+        desk.quit(CHAT);
+        assert_eq!(works_in(&at_work, gone), chat(gone), "by the name that it had");
     }
 
     #[tokio::test(start_paused = true)]

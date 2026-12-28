@@ -5,8 +5,8 @@ use std::mem::{replace, take};
 use std::rc::Rc;
 
 use dardo_gate::{Matter, Question, asks_first, is_an_answer, to_pay};
-use dardo_kernel::SpeechError;
-use dardo_speech::{is_mute, is_stop, may_be_for_dardo};
+use dardo_kernel::{SpeechError, one_text};
+use dardo_speech::{is_cancel, is_mute, is_stop, may_be_for_dardo};
 use dardo_text::answers::ToSay;
 use dardo_text::text::lower;
 use dardo_text::tongue::Tongue;
@@ -35,6 +35,8 @@ pub struct User {
     means: Option<String>,
     /// They had finished, and began to talk again before anything came of it.
     pub unanswered: Option<Request>,
+    /// They said this before, and nobody could make anything of it yet.
+    pub before: String,
     /// They began to talk while the model was at work: what it is told then.
     pub interrupted: Option<&'static str>,
     /// What they said is about what was under way, or was asked.
@@ -45,6 +47,8 @@ pub struct User {
     pub asked: Option<Question>,
     /// What they said, or only a noise, is for that line and not for the model.
     answer: Option<String>,
+    /// What they said is only about the steps that they see: neither that line nor the model hears of it.
+    about_the_steps: Option<String>,
 }
 
 impl User {
@@ -56,11 +60,13 @@ impl User {
             said: Ok(String::new()),
             means: None,
             unanswered: None,
+            before: String::new(),
             interrupted: None,
             goes_on: false,
             stops: false,
             asked: None,
             answer: None,
+            about_the_steps: None,
         }
     }
 
@@ -70,7 +76,7 @@ impl User {
             self.waits = true;
             let asked = self.desk.question().or_else(|| self.desk.just_done());
             (self.said, self.means, self.asked) = (Ok(String::new()), None, asked);
-            self.stops = false;
+            (self.stops, self.about_the_steps) = (false, None);
             if !goes_on {
                 self.desk.begins();
             }
@@ -89,7 +95,7 @@ impl User {
     /// no stop.
     pub fn pauses(&mut self, said: Result<String, SpeechError>, goes_on: bool, may_say_for_whom: bool) {
         let means = said.as_ref().ok().and_then(|words| self.desk.means(words));
-        (self.said, self.means, self.answer) = (said, means, None);
+        (self.said, self.means, self.answer, self.about_the_steps) = (said, means, None, None);
         self.goes_on = goes_on;
         let words = self.words();
         self.stops = is_stop(words) && !(may_say_for_whom && may_be_for_dardo(words));
@@ -116,19 +122,37 @@ impl User {
             }
             return;
         }
-        self.show_words(true);
+        let about_the_steps = self.about_the_steps.take();
+        match &about_the_steps {
+            Some(words) => self.desk.tell(News::AboutTheSteps(words.clone())),
+            None => self.show_words(true),
+        }
         if let Err(problem) = &self.said {
             self.desk.note(Note::NotHeard(&problem.to_string()));
             let texts = self.desk.tongue().texts();
             self.desk.tell(News::Says(problem.told(&texts.hearing)));
         }
-        // What the model hears is no yes to the line of a job, so it does not go
-        // by itself any more. A stop ends all.
+        let words = self.said.as_ref().map_or(NOT_UNDERSTOOD, |_| self.words());
+        self.is_no_yes(about_the_steps.as_deref().unwrap_or(words));
+    }
+
+    /// What the model hears is no yes to the line of a job, so it does not go by itself any more. A stop ends all.
+    fn is_no_yes(&self, words: &str) {
         let goes = self.desk.question().is_some_and(|line| line.by_itself);
         if goes && !self.stops {
-            let words = self.said.as_ref().map_or(NOT_UNDERSTOOD, |_| self.words());
             self.desk.answer(words, None);
         }
+    }
+
+    /// Nobody hears them any more, in the middle of a sentence. These `words` before it stand. The rest may have been a
+    /// "no", so no line gets an answer, and the one that goes by itself does so no more.
+    pub fn is_cut_off(&mut self, words: String) {
+        (self.talking, self.interrupted) = (false, None);
+        (self.said, self.means, self.stops) = (Ok(words), None, false);
+        (self.asked, self.answer, self.about_the_steps) = (None, None, None);
+        self.desk.tell(News::Talking(false));
+        self.show_words(true);
+        self.is_no_yes(NOT_UNDERSTOOD);
     }
 
     /// They have stopped a list for a look at it, and would say this now.
@@ -142,7 +166,7 @@ impl User {
     /// What they said so far is for nobody.
     pub fn takes_back(&mut self) {
         (self.said, self.means, self.answer) = (Ok(String::new()), None, None);
-        self.stops = false;
+        (self.stops, self.about_the_steps) = (false, None);
         if self.talking {
             self.finishes();
         }
@@ -161,6 +185,11 @@ impl User {
         self.means.as_deref().unwrap_or(said)
     }
 
+    /// They said something, and nobody could tell what.
+    pub fn was_not_understood(&self) -> bool {
+        self.said.is_err()
+    }
+
     /// The one that they said, and what it stands for.
     pub fn shortcut(&self) -> Option<(&str, &str)> {
         self.said.as_deref().ok().zip(self.means.as_deref())
@@ -170,7 +199,7 @@ impl User {
     pub fn request(&self) -> Request {
         match &self.unanswered {
             None => Request {
-                words: self.words().into(),
+                words: one_text(&self.before, self.words()),
                 goes_on: self.goes_on,
                 interrupted: self.interrupted,
             },
@@ -207,6 +236,36 @@ impl User {
         let says = says.filter(|words| words.is_empty() || is_answer(words) || is_lost(words));
         self.answer = says.filter(|_| self.asked.is_some());
         self.answer.is_some()
+    }
+
+    /// The same while the model is at work. The work goes on without what they do not want
+    /// to do themselves, and without the line after an "escape". Any other no is for the
+    /// model, too: it may be about the rest of it.
+    pub fn answers_at_work(&mut self, said: &Result<String, SpeechError>) -> bool {
+        let (line, now) = (self.asked.clone(), self.desk.question());
+        let is_answer = |words: &str| {
+            let Some(line) = &line else {
+                return false;
+            };
+            let still_waits = now.as_ref().is_some_and(|now| now.is_same(line));
+            let stops = is_stop(words) || is_cancel(words) || is_mute(words);
+            line.stays_or_goes(words) || still_waits && line.leaves_it(words) && !stops
+        };
+        self.answers(said, is_answer)
+    }
+
+    /// Whether all that they say while the model is at work is about the steps of that, which they see. The work goes on,
+    /// and a line that waits for them waits on.
+    pub fn is_about_the_steps(&mut self, said: &Result<String, SpeechError>) -> bool {
+        let is_it = |words: &&String| {
+            let means = self.desk.means(words);
+            self.desk.are_about_the_steps(means.as_ref().unwrap_or(words))
+        };
+        self.about_the_steps = said.as_ref().ok().filter(is_it).cloned();
+        let is_it = self.about_the_steps.is_some();
+        // "Yes … show me the list": nobody can tell any more what the yes was to.
+        self.answer.take_if(|_| is_it);
+        is_it
     }
 }
 

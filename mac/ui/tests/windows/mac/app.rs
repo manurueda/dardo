@@ -4,6 +4,7 @@ use std::sync::Arc;
 
 use dardo_app::{Settings, Shortcut, View, Wish};
 use dardo_lines::itself::Part;
+use dardo_system::Rect;
 use dardo_ui::testing::host::*;
 use dardo_ui::testing::samples::with;
 use dardo_ui::testing::{Shown, Window, samples};
@@ -11,9 +12,9 @@ use objc2::MainThreadMarker;
 use objc2::rc::Retained;
 use objc2_app_kit::{
     NSAccessibility, NSButton, NSControlStateValueOff, NSControlStateValueOn, NSEvent, NSEventModifierFlags,
-    NSEventType, NSPopUpButton, NSTextField, NSWindowSharingType,
+    NSEventType, NSPopUpButton, NSTextField, NSView, NSWindowSharingType,
 };
-use objc2_foundation::{NSPoint, NSString};
+use objc2_foundation::{NSPoint, NSSize, NSString};
 use tokio::sync::mpsc::error::TryRecvError;
 
 use super::stage::{Mac, Stage};
@@ -46,7 +47,12 @@ pub fn the_shortcut_opens_the_box_under_the_menu_bar_and_closes_it(mtm: MainThre
     assert_eq!((frame.mid().x, frame.max().y, frame.size.width), (960.0, 1047.0, 380.0));
     stage.hot_key(Key::Open);
     assert_eq!(stage.app.shown(), []);
-    assert!(stage.wishes().is_empty(), "that is all of it");
+    assert!(matches!(stage.wishes()[..], [Wish::SeeAccount]), "that is all of it");
+    stage.hot_key(Key::Open);
+    assert!(
+        matches!(stage.wishes()[..], [Wish::SeeAccount]),
+        "it may be another one by now"
+    );
 }
 
 pub fn the_box_grows_downwards_for_what_is_wrong(mtm: MainThreadMarker) {
@@ -85,7 +91,6 @@ pub fn the_arrows_and_return_do_what_they_do_in_a_menu(mtm: MainThreadMarker) {
         (UP, "Quit"),
         (DOWN, "Quit"),
         (UP, "Open the settings"),
-        (UP, "Work behind my windows"),
         (UP, LAST),
         (UP, "Live"),
         (UP, "Mute and unmute"),
@@ -96,7 +101,7 @@ pub fn the_arrows_and_return_do_what_they_do_in_a_menu(mtm: MainThreadMarker) {
         assert_eq!(lit(&stage).as_deref(), Some(name));
     }
     assert!(press(&stage, RETURN));
-    assert!(matches!(stage.wishes()[..], [Wish::Live(false)]));
+    assert!(matches!(stage.wishes()[..], [Wish::SeeAccount, Wish::Live(false)]));
     assert_eq!(stage.app.shown(), [Shown::Box], "one sees that it is off");
     stage.hot_key(Key::Open);
     stage.hot_key(Key::Open);
@@ -176,6 +181,53 @@ pub fn a_window_shows_what_is_new_only_while_it_is_open(mtm: MainThreadMarker) {
     assert!(!stage.has("Try again"));
 }
 
+/// Where a view is, from the top of the display, and a little around it.
+fn on_the_screen(stage: &Stage, view: &NSView) -> Rect {
+    let area = view.convertRect_toView(view.bounds(), None);
+    let area = stage.window().convertRectToScreen(area);
+    let top = stage.mac.display.frame.max().y - area.max().y;
+    let NSSize { width, height } = area.size;
+    Rect::new(area.min().x - 8.0, top - 8.0, width + 16.0, height + 16.0)
+}
+
+/// Whose account pays: no picture for a model shows it.
+pub fn what_is_for_the_user_alone_is_told_before_they_see_it(mtm: MainThreadMarker) {
+    const WHO: &str = "ana@example.com";
+    let paid = |view| samples::paid_by(WHO, view);
+    let stage = Stage::new(paid(samples::recorded()), mtm);
+    let private = || stage.mac.private.borrow().clone();
+    let there = || on_the_screen(&stage, &stage.saying(WHO));
+    assert_eq!(private(), [], "nobody sees it yet");
+    stage.hot_key(Key::Open);
+    let first = there();
+    assert!(first.w > 100.0 && first.h > 20.0, "{first:?}");
+    assert_eq!(
+        (private(), stage.mac.private_in_front.borrow().clone()),
+        (vec![first], vec![first])
+    );
+    // Something above it pushes it down.
+    stage.app.hear(paid(samples::broken()));
+    assert_ne!(there(), first);
+    assert_eq!(private(), [there()]);
+    // They have signed out, and in again.
+    stage.app.hear(samples::ready());
+    assert_eq!(private(), []);
+    stage.app.hear(paid(samples::ready()));
+    assert_eq!(private(), [there()]);
+    stage.hot_key(Key::Open);
+    assert_eq!((stage.app.shown(), private()), (vec![], vec![]));
+}
+
+/// On a small display. Nobody hears how far the user has scrolled.
+pub fn what_scrolls_can_have_it_anywhere(mtm: MainThreadMarker) {
+    let mut mac = Mac::default();
+    mac.display.visible.size.height = 300.0;
+    let stage = Stage::on(mac, samples::paid_by("ana@example.com", samples::recorded()), mtm);
+    stage.hot_key(Key::Open);
+    let all = stage.window().contentView().expect("a window has one");
+    assert_eq!(*stage.mac.private.borrow(), [on_the_screen(&stage, &all)]);
+}
+
 /// In a screenshot, a recording or a screen that is shared.
 pub fn others_see_all_of_them_until_the_user_turns_that_off(mtm: MainThreadMarker) {
     let stage = Stage::new(samples::ready(), mtm);
@@ -200,7 +252,7 @@ pub fn the_settings_find_out_what_they_show(mtm: MainThreadMarker) {
     stage.hot_key(Key::Open);
     stage.press("Open the settings");
     assert_eq!(stage.app.shown(), [Shown::Window(Window::General)]);
-    assert!(matches!(stage.wishes()[..], [Wish::SeeVersion]));
+    assert!(matches!(stage.wishes()[..], [Wish::SeeAccount, Wish::SeeVersion]));
     let microphone = stage.named::<NSPopUpButton>("Microphone");
     let names = microphone.itemTitles();
     assert!(names.iter().any(|name| name.to_string() == "Studio Display Microphone"));

@@ -13,16 +13,27 @@ use super::lines::Lines;
 use super::place::rect;
 use super::spot::{Button, Spot};
 use super::words::{Style, Words};
+use crate::colour::Colour;
 use crate::geometry::{Size, side};
 use crate::layout::{LINE, Row, SIDE};
 use crate::mood::Mood;
 use crate::question::{Asks, Question};
 use crate::signs::signs;
+use crate::theme::WHITE;
 
 /// The answers take some of the room.
 const WIDEST: f64 = 340.0;
 /// More lines than that end in dots.
 const MOST_LINES: usize = 3;
+
+/// Whether its card shows all of a question. To what it cuts off nobody can say yes.
+pub fn shows_all(about: &str) -> bool {
+    lines(about, WHITE).is_whole
+}
+
+fn lines(about: &str, ink: Colour) -> Lines {
+    Lines::new(&signs(about), Style::Large, ink, WIDEST, MOST_LINES)
+}
 
 /// Its places are from its own top left corner.
 pub(crate) struct Asking {
@@ -40,7 +51,10 @@ impl Asking {
         let Asks { about, no, yes, .. } = &question.asks;
         let no = Words::new(no, Style::Strong, look.ink());
         let yes = Words::new(yes, Style::Strong, look.surface());
-        let about = Lines::new(&signs(about), Style::Large, look.ink(), WIDEST, MOST_LINES);
+        let set = |text: &str| lines(text, look.ink());
+        // Without room for both it says what it is about, and to whom.
+        let both = (!question.unheard.is_empty()).then(|| set(&format!("{}\n{about}", question.unheard)));
+        let about = both.filter(|both| both.is_whole).unwrap_or_else(|| set(about));
         let mut row = Row::new(SIDE, about.size.h + LINE - about.pitch);
         let text = row.put(about.size);
         row.skip(SIDE);
@@ -97,7 +111,7 @@ mod tests {
     use std::time::Duration;
 
     use super::*;
-    use crate::theme::{Look, WHITE};
+    use crate::theme::Look;
 
     #[test]
     fn it_is_read_from_the_side_of_its_answers_also_about_words_of_another_language() {
@@ -150,6 +164,56 @@ mod tests {
             );
             assert!(no.x >= SIDE + SIDE);
         }
+    }
+
+    /// One yes to these is good for many messages, and the brain asks for it only where all of it can be read. A larger
+    /// card has room for more: then these are longer.
+    #[test]
+    fn it_says_whether_all_of_a_question_can_be_read() {
+        for about in [
+            "¿Envío «¿Cómo vas?» a Marta Fernández de Córdoba en Microsoft Teams cada 10 min sin preguntar, hasta ver «Marta \
+             ha contestado»?",
+            "Send “How is it going?” to Marta in WhatsApp every 10 min without asking, until “Marta has answered”?",
+            "¿Envío algo sobre «las ventas de hoy» a Ana en Slack cada 60 min sin preguntar, hasta que lo pares?",
+            "¿Envío «Hola, ¿has podido mirar lo que te mandé?» a Marta en WhatsApp cada 10 min sin preguntar, hasta que \
+             lo pares?",
+            "¿Envío «Hola\nAdiós» a Ana en Slack cada 60 min sin preguntar, hasta que lo pares?",
+        ] {
+            assert!(shows_all(about), "{about}");
+        }
+        for about in [
+            "¿Envío «Hola, ¿has podido mirar lo que te mandé ayer por la tarde?» a Marta en WhatsApp cada 10 min sin \
+             preguntar, hasta que lo pares?",
+            // No more letters than those above, but wide ones.
+            "¿Envío «MMMMMMMMMM» a WWWWW WWWWW en WWWWWWWWWW cada 10 min sin preguntar, hasta ver «WWWWWW WW WWWWWWWWW»?",
+            // Three lines would do for the letters. It has five of its own.
+            "¿Envío «Hola\nAdiós\nHola\nAdiós» a Ana en Slack cada 60 min, hasta que lo pares?",
+        ] {
+            assert!(!shows_all(about), "{about}");
+        }
+    }
+
+    #[test]
+    fn who_and_what_is_never_cut_to_say_that_nobody_heard_them() {
+        let canvas = Canvas {
+            look: Look::default(),
+            scale: 1.0,
+            still_at: None,
+        };
+        let size = |about: &str, why: &str| {
+            let mut question = Question::new(about, Duration::from_secs(5), Instant::now());
+            question.not_heard(why, Instant::now());
+            Asking::new(canvas, &question, true).size
+        };
+        let why = "No speech heard";
+        for about in ["Press Send?", "Move 214 messages from last year to the bin?"] {
+            assert!(size(about, why).h > size(about, "").h, "{about}");
+        }
+        // This one takes all the lines that there are.
+        let long = "Send “I will be there at four, and the others a little later, once the last train is in” to Ana, Grace, Theo, Nora and Marta?";
+        let all = size("Press Send?", "").h + (MOST_LINES - 1) as f64 * Style::Large.letters().pitch;
+        assert_eq!(size(long, "").h, all);
+        assert_eq!(size(long, why), size(long, ""));
     }
 
     #[test]

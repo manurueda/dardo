@@ -82,8 +82,6 @@ try_again = "Spróbuj ponownie"
 read = "Przeczytaj"
 # en: Say “open Notes”
 say_something = "Powiedz „otwórz Notatki”"
-# en: Work behind my windows
-works_behind = "Pracuj za moimi oknami"
 # en: Recording your voice
 records = "Nagrywa głos"
 # en: Settings
@@ -151,8 +149,8 @@ microphone.short = "Włącz Mikrofon dla Dardo"
 microphone.full = "Dardo Cię nie słyszy. Wejdź w Ustawienia systemowe > Prywatność i ochrona > Mikrofon i włącz Dardo."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dostęp tylko do wybranych aplikacji"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the menu to work in one of those apps.
-some_apps_only.full = "macOS pozwala Dardo używać tylko wybranych przez Ciebie aplikacji, a to, co Dardo pisze, może się zgubić. Daj mu dostęp do całego Maca w: Ustawienia systemowe > Prywatność i ochrona > System & App Protection Override. Możesz też włączyć w menu „Pracuj za moimi oknami”, żeby pracował w jednej z tych aplikacji."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS pozwala Dardo używać tylko wybranych przez Ciebie aplikacji, a to, co Dardo pisze, może się zgubić. Daj mu dostęp do całego Maca w: Ustawienia systemowe > Prywatność i ochrona > System & App Protection Override. Możesz też włączyć w ustawieniach Dardo „Pracuj za moimi oknami”, żeby pracował w jednej z tych aplikacji."
 # en: Dardo could not stop for you
 cannot_be_stopped = "Nie dałoby się zatrzymać Dardo"
 # en: Your settings file has a mistake
@@ -508,6 +506,8 @@ microphone = "Mikrofon"
 system_default = "Domyślny systemowy"
 # en: One that is not connected
 not_connected = "Niepodłączony"
+# en: Work behind my windows
+works_behind = "Pracuj za moimi oknami"
 # en: Text size of answers
 text_size = "Wielkość tekstu odpowiedzi"
 # en: Standard
@@ -995,16 +995,6 @@ step = "{at} z {all}"
 # en: Nothing is on your list
 empty = "Na Twojej liście nic nie ma"
 
-# en: Show the list
-open = "Pokaż listę"
-# en: Hide it until something changes
-hide = "Ukryj ją, dopóki coś się nie zmieni"
-# en: Close the list
-close = "Zamknij listę"
-
-# en: Show my list in the corner
-in_corner = "Pokazuj moją listę w rogu"
-
 # en: {count} done
 several.one = "Zrobione: {count}"
 # en: {count} done
@@ -1019,8 +1009,20 @@ waits = "Czeka na Twoje „tak”"
 asks = "Czeka na odpowiedź"
 # en: Stopped: say “go on”
 stopped = "Zatrzymane: powiedz „dalej”"
+
+# en: Show the list
+open = "Pokaż listę"
+# en: Hide it until something changes
+hide = "Ukryj ją, dopóki coś się nie zmieni"
+# en: Close the list
+close = "Zamknij listę"
+
+# en: Show my list in the corner
+in_corner = "Pokazuj moją listę w rogu"
+
 # en: There are no steps to see now
 no_steps = "Teraz nie ma kroków do pokazania"
+
 # en: Write to {who}
 write_to = "Wiadomość do: {who}"
 # en: go on
@@ -1088,6 +1090,9 @@ they_stop_it = "zatrzymania"
 at_once = "Teraz"
 # en: Stop
 stop = "Zatrzymaj"
+# en: See it
+see = "Zobacz"
+
 # en: Stopped, because it fails each time: {what}
 in_vain = "Zatrzymane, bo za każdym razem się nie udaje: {what}"
 # en: Time is up, and it has not happened: {what}
@@ -1102,8 +1107,30 @@ no_yes = "Czekało na Twoją zgodę: {what}"
 used_up = "Czeka: limit Claude się skończył"
 # en: Stopped: {what}
 stopped = "Zatrzymane: {what}"
-# en: See it
-see = "Zobacz"
+# en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
+send_on = "Wysyłać {text} ({app}, do: {who}) co {time} bez pytania, aż to zatrzymasz?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {end}?
+send_until.other = "Wysyłać {text} ({app}, do: {who}) co {time} bez pytania, do {end}?"
+# en: Send {text} to {who} in {app} every {time} without asking, until {what}?
+send_until_so = "Wysyłać {text} ({app}, do: {who}) co {time} bez pytania, aż zobaczę {what}?"
+# en: Send {text} to {who} in {app} once without asking?
+send_times.one = "Wysłać {text} ({app}, do: {who}) raz, bez pytania?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.few = "Wysłać {text} ({app}, do: {who}) {count} razy, co {time}, bez pytania?"
+# en: Send {text} to {who} in {app} {count} times, every {time}, without asking?
+send_times.other = "Wysłać {text} ({app}, do: {who}) {count} razy, co {time}, bez pytania?"
+# en: Send {text} to {who} in {app} without asking, once I see {what}?
+send_once_so = "Wysłać {text} ({app}, do: {who}) bez pytania, gdy zobaczę {what}?"
+# en: Send {text} to {who} in {app} without asking, each time I see {what}?
+send_each_so = "Wysyłać {text} ({app}, do: {who}) bez pytania, zawsze gdy zobaczę {what}?"
+# en: I have sent {text} to {who} in {app}. Go on without asking?
+go_on.one = "Wysłałem już {text} ({app}, do: {who}). Wysyłać dalej bez pytania?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.few = "Wysłałem już {count} razy {text} ({app}, do: {who}). Wysyłać dalej bez pytania?"
+# en: I have sent {text} to {who} in {app} {count} times. Go on without asking?
+go_on.other = "Wysłałem już {count} razy {text} ({app}, do: {who}). Wysyłać dalej bez pytania?"
+# en: a text about {what}
+new_words = "tekst na temat {what}"
 
 [asks]
 # en: Close this tab
@@ -1451,6 +1478,18 @@ held = "Nic nie zostało zrobione: aplikacja przestała wysyłać ekran."
 # en: You went on elsewhere, so I did not type this.
 went_on = "Jesteś już gdzie indziej, więc tego nie wpisałem."
 
+[undone]
+# en: As it was.
+as_it_was = "Cofnięte."
+# en: I left what you changed.
+yours_stays = "Twoje zmiany zostają."
+# en: That has gone out already.
+went_out = "To już poszło."
+# en: Its app asks something first, so I left it.
+app_asks_first = "Aplikacja najpierw o coś pyta, więc to zostawiłem."
+# en: I couldn't put all of it back.
+not_all_of_it = "Nie wszystko udało się cofnąć."
+
 [shortcuts]
 # en: Got it. Say **{says}** any time.
 got_it = "Zapamiętane. Mów **{says}**, kiedy tylko chcesz."
@@ -1460,6 +1499,16 @@ change_it = "{says} znaczy {means}. Zmienić to?"
 already_means = "{says} już znaczy {means}."
 # en: {says} already does something else, so pick another word.
 does_something_else = "{says} robi już coś innego, więc wybierz inne słowo."
+
+[knows]
+# en: What Dardo knows of you
+title = "Co Dardo wie o Tobie"
+# en: also
+also = "także"
+# en: opens
+opens = "otwiera"
+# en: until
+until = "do"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1541,8 +1590,8 @@ gone = "Claude Code ma już Twoją wiadomość."
 
 # en: It is open.
 is_open = "Jest otwarte."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the menu of Dardo.
-is_open_behind = "Jest otwarte, ale za Twoimi oknami. Żeby to zobaczyć, wyłącz „{switch}” w menu Dardo."
+# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
+is_open_behind = "Jest otwarte, ale za Twoimi oknami. Żeby to zobaczyć, wyłącz „{switch}” w ustawieniach Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Skopiowałem obraz do Twojego schowka. Zastąpił to, co było w nim wcześniej."
@@ -1681,6 +1730,12 @@ note = "Notatka Dardo: {says}"
 to_do = "Do zrobienia: {what}"
 # en: Done: {what}
 done = "Zrobione: {what}"
+# en: {count} step
+steps.one = "{count} krok"
+# en: {count} steps
+steps.few = "{count} kroki"
+# en: {count} steps
+steps.other = "{count} kroków"
 # en: {what}, {how_far}
 line = "{what}, {how_far}"
 # en: done
@@ -1689,6 +1744,8 @@ is_done = "zrobione"
 goes_on = "w toku"
 # en: waiting
 waits = "czeka"
+# en: waits for you
+waits_for_you = "czeka na Ciebie"
 # en: skipped
 is_skipped = "pominięte"
 # en: did not work
@@ -1701,15 +1758,6 @@ marked_done = "Zrobione"
 marked_goes_on = "W toku"
 # en: Not done
 marked_not_done = "Niezrobione"
-
-# en: {count} step
-steps.one = "{count} krok"
-# en: {count} steps
-steps.few = "{count} kroki"
-# en: {count} steps
-steps.other = "{count} kroków"
-# en: waits for you
-waits_for_you = "czeka na Ciebie"
 
 [macos]
 # en: It listens until you mute it. Your voice stays on this Mac.
@@ -1755,6 +1803,26 @@ today = "{number}, dziś"
 yesterday = "{number}, wczoraj"
 # en: {number}, {date}
 dated = "{number}, {date}"
+
+[news."0.5.8"]
+# en: The menu shows which Claude account pays
+new.whose_account.does = "Pod ikoną widać, które konto Claude jest używane"
+# en: Dardo no longer signs you out of Claude Code
+better.signs_nobody_out = "Dardo już nie wylogowuje Cię z Claude Code"
+# en: A noise is no longer taken for your “yes”
+better.noise_is_no_yes = "Hałas nie jest już brany za Twoje „tak”"
+# en: If it didn’t hear your answer, the question says so
+better.says_not_heard = "Jeśli nie usłyszy Twojej odpowiedzi, pokaże to przy pytaniu"
+# en: A message that repeats asks for one “yes”, not one each time
+better.one_yes = "Przy powtarzanej wiadomości wystarczy jedno „tak”"
+# en: “Remember that…” is kept in your own words
+better.remembers = "Po „Zapamiętaj, że…” zapisuje dokładnie Twoje słowa"
+# en: “Work behind my windows” is in Settings, under General
+better.works_behind = "„Pracuj za moimi oknami” jest w Ustawieniach, strona „Ogólne”"
+# en: With it on, Claude sees the app behind your windows
+better.sees_behind = "Gdy to włączysz, Claude widzi też aplikację za Twoimi oknami"
+# en: A report leaves out what Dardo remembers of you
+better.report_leaves_out = "W zgłoszeniu błędu nie ma tego, co Dardo o Tobie pamięta"
 
 [news."0.5.6"]
 # en: Writing about payments in Google Docs is no longer a payment

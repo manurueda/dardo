@@ -38,6 +38,7 @@ impl App {
             Need::Microphones => own.microphones = self.host.microphones(),
             Need::Login => self.later(self.host.login(), |own, login| own.login = login),
             Need::Version => own.wish(Wish::SeeVersion),
+            Need::Account => own.wish(Wish::SeeAccount),
         }
     }
 

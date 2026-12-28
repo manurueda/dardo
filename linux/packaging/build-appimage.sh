@@ -46,7 +46,7 @@ rm -rf -- "${APPDIR:?}"
 mkdir -p "$APPDIR/usr/bin"
 install -m 0755 "$MADE/dardo" "$APPDIR/usr/bin/dardo"
 install -m 0755 "$HERE/AppRun" "$APPDIR/AppRun"
-install -m 0644 "$HERE/ai.dardo.app.desktop" "$HERE/dardo.svg" "$ROOT/LICENSE" "$APPDIR/"
+install -m 0644 "$HERE/ai.dardo.app.desktop" "$HERE/dardo.svg" "$MADE/LICENSE" "$MADE/THIRD-PARTY-NOTICES.txt" "$APPDIR/"
 
 echo "2/2 the AppImage"
 TOOL_PATH=$(fetch "$TOOL")

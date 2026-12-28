@@ -1,7 +1,7 @@
 use std::rc::Rc;
 
 use dardo_kernel::testing::ScriptedModel;
-use dardo_live::{Desk, News, Plan, Step};
+use dardo_live::{Answer, Desk, News, Note, Plan, Step};
 use dardo_protocol::Label;
 use serde_json::{Value, json};
 use tokio::time::sleep;
@@ -83,6 +83,61 @@ async fn in_a_conversation_it_takes_no_turn_either() {
     }
     sleep(Duration::from_millis(1)).await;
     assert_eq!((shown(&world), acts.stop()), (vec![json!(true), json!(false)], None));
+}
+
+/// It works while they talk, so it goes on while they say this. The order under way has nothing of it in its record.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_say_of_the_steps_is_beside_the_order_under_way() {
+    let (world, desk) = world().await;
+    desk.tell(News::Heard {
+        words: "Close the shop.".into(),
+        means: None,
+        complete: true,
+        goes_on: false,
+        stops: false,
+    });
+    lists(&desk, 4, 1);
+    let acts = desk.take_turn().unwrap();
+    desk.tell(News::Talking(true));
+    let words = "Show me the list.";
+    assert!(desk.are_about_the_steps(words) && !desk.are_about_the_steps("Show me the first one."));
+    desk.tell(News::Talking(false));
+    assert!(world.place.client.they_talk().is_some());
+    desk.tell(News::AboutTheSteps(words.into()));
+    assert!(
+        world.place.client.they_talk().is_none(),
+        "whoever waits to know goes on"
+    );
+    sleep(Duration::from_millis(1)).await;
+    assert_eq!(shown(&world), [true]);
+    assert_eq!(world.app.heard("live.transcript").last().unwrap()["text"], words);
+    let orders = world.orders();
+    let its = orders
+        .iter()
+        .map(|order| (&*order.said, came(order)))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        its,
+        [(words, vec![format!("{OPENED}: ok")])],
+        "the other one is not over"
+    );
+    acts.act("press tab").await.unwrap();
+    drop(acts);
+    desk.note(Note::Answered(&Answer::Given("It is closed.".into())));
+    sleep(Duration::from_secs(2)).await;
+    let closed = world.orders().pop().unwrap();
+    assert_eq!(
+        (&*closed.said, came(&closed)),
+        ("Close the shop.", vec!["press tab: ok".into()])
+    );
+
+    // Whatever they say holds back what goes by itself, so that is for whoever asks them.
+    let place = world.place.clone();
+    let asks = async move { place.client.confirm(Some(7), "Send it to Ada?".into(), true).await };
+    let asks = tokio::task::spawn_local(asks);
+    sleep(Duration::from_millis(500)).await;
+    assert!(!desk.are_about_the_steps(words));
+    asks.abort();
 }
 
 /// Without a bar it can be a list on the page that they look at.

@@ -1,14 +1,18 @@
 //! What Live needs from the session it runs in.
 
+use std::future::pending;
 use std::rc::Rc;
 
+use dardo_gate::early::Why;
 use dardo_gate::{Question, Reply};
 use dardo_kernel::{Frame, Look};
 use dardo_lines::repeating::Repeating;
 use dardo_lines::{Element, Point};
+use dardo_list::Id;
 use dardo_planner::Ended;
 use dardo_protocol::brain::Unread;
 use dardo_text::tongue::Tongue;
+use dardo_undo::Taken;
 use futures_util::future::LocalBoxFuture;
 use tokio::time::Instant;
 
@@ -19,6 +23,11 @@ use crate::plan::Plan;
 
 /// In place of words that nobody understood. They are no yes.
 pub const NOT_UNDERSTOOD: &str = "…";
+
+/// So begins the answer of [`Desk::remember`] when these words of theirs are kept, and not the ones that the model wrote.
+/// Nobody is shown what it wrote to the user behind that line.
+pub const IN_THEIR_WORDS: &str = "ok, but kept in their own words, and they have not been told yet. Tell them these, as \
+                                  they stand: ";
 
 /// What the user sees of a live conversation.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -40,11 +49,15 @@ pub enum News {
     GoesOn(String),
     /// What they said was only for a line of a job that waits for them.
     Answered(String),
+    /// What they said is only about the steps that they see, which come out or go back: see [`Desk::are_about_the_steps`].
+    AboutTheSteps(String),
     /// They did not say yes to a line that waited for it, but something else:
     /// it was broken off, and is not to go by itself the next time.
     HeldBack,
     /// A few words from the model.
     Says(String),
+    /// What they did not want any more went back, or stayed.
+    Undone(Vec<Taken>),
     /// What they said to a line that waits for them was not understood, and it still waits.
     /// They are asked this about it.
     NotThat(String),
@@ -75,6 +88,8 @@ pub enum News {
     /// The model could not do something, and the conversation goes on. Why, in
     /// words that are safe to show.
     Problem(String),
+    /// They said yes to what the model had asked, and nobody heard it: see [`Note::Unvoiced`].
+    HeardNothing,
     /// The user wants nobody to listen any more: the conversation is over.
     Muted,
 }
@@ -86,6 +101,8 @@ pub enum Note<'a> {
     Silent(Instant),
     /// They have finished, and nobody could read what they said, for this reason.
     NotHeard(&'a str),
+    /// They have, and a yes in it does not count, since there was no voice in its sound.
+    Unvoiced,
     /// The model is asked now, and sees this picture.
     Asks(Option<&'a Rc<Frame>>),
     /// More of its reply is here.
@@ -129,12 +146,27 @@ pub struct Since {
     pub unnamed: Vec<String>,
 }
 
+/// Where what is done is to be seen.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub enum Works {
+    /// What opens comes to the front.
+    #[default]
+    InFront,
+    /// It stays behind the windows of the user, who goes on with theirs, and the keys go where the last line went. Until
+    /// one has gone somewhere for what they ask now, they go to this app, the one in front of the user. The number says how
+    /// often they have come back to it.
+    Behind(Option<String>, u32),
+}
+
 /// The user's computer and tasks, as far as Live may touch them.
 pub trait Desk {
     fn tell(&self, news: News);
 
     /// It changes nothing of what is done.
     fn note(&self, _: Note<'_>) {}
+
+    /// The lines from now on are for this entry of the list, or for none.
+    fn works_for(&self, _: Option<Id>) {}
 
     /// The user begins to say something new: nothing is under way that it could
     /// be about, and nothing was asked. Its lines do not go on from the ones
@@ -161,6 +193,12 @@ pub trait Desk {
     /// middle of something they may mean something else.
     fn tab_alone(&self, words: &str) -> Option<u8>;
 
+    /// These words are only about the steps of what is under way, which they see: "show me the list". Whoever works goes
+    /// on, and hears nothing of them.
+    fn are_about_the_steps(&self, _: &str) -> bool {
+        false
+    }
+
     /// They said "cancel", and everything is about to stop. After that, this takes
     /// away what an app asks in front of them. `was_busy`: the word may be for what
     /// was under way here. `None`: no app can.
@@ -174,6 +212,9 @@ pub trait Desk {
     /// An order that does no harm runs as soon as its words are understood, and the
     /// model asks them nothing.
     fn is_ultra_fast(&self) -> bool;
+
+    /// See [`Works`].
+    fn works(&self) -> Works;
 
     /// What they are told things in now: their words change it, and so does what they
     /// choose.
@@ -202,7 +243,9 @@ pub trait Desk {
     fn tasks(&self) -> Result<String, String>;
 
     /// Something goes on by itself from now on, or changes, or stops. The answer is for the model, and so is the error.
-    fn repeat(&self, line: Repeating) -> Result<String, String>;
+    ///
+    /// Before a message goes out by it again and again, the user is asked, once.
+    fn repeat(&self, line: Repeating) -> LocalBoxFuture<'_, Result<String, String>>;
 
     /// What goes on by itself, as the model is told it. `None`: nothing.
     fn goes_on(&self) -> Option<String>;
@@ -214,6 +257,10 @@ pub trait Desk {
     /// The user wants this kept for good, in place of what has the words `instead`.
     /// Both answers are for the model.
     fn remember(&self, what: &str, instead: Option<&str>) -> Result<String, String>;
+
+    /// The user calls something by this name: what else they call it, what it opens, how it is. What is not named of it
+    /// stays as it was. Both answers are for the model.
+    fn know(&self, name: &str, parts: &[String]) -> Result<String, String>;
 
     /// They want that no longer which has these words. `None`: nothing of it, once
     /// they have said yes to that.
@@ -305,6 +352,19 @@ pub enum Ordered {
     Unknown { why: String, tried: Option<String> },
     /// There was nothing to do it to, and nobody has to hear of that.
     Nothing,
+    /// The gate lets it go only once they have finished, for this reason. Nothing of it ran.
+    AfterTheEnd(Why),
+}
+
+impl Ordered {
+    /// For the user: what they do not see by themselves.
+    pub fn told(&self) -> Option<&str> {
+        match self {
+            Ordered::Waits { told, .. } => Some(told),
+            Ordered::Failed(why) => Some(why),
+            Ordered::Done(_) | Ordered::Unknown { .. } | Ordered::Nothing | Ordered::AfterTheEnd(_) => None,
+        }
+    }
 }
 
 pub trait ActingTurn {
@@ -321,6 +381,15 @@ pub trait ActingTurn {
         at: Option<Point>,
         done: LocalBoxFuture<'a, ()>,
     ) -> LocalBoxFuture<'a, Reply>;
+
+    /// Yes: its next line waits until the user has finished, and nothing runs in it. It is kept all the same, so that a
+    /// click or a key of theirs is noticed. No: that is over, and the line is tried again.
+    fn only_waits(&self, _: bool) {}
+
+    /// Ends when somebody else needs it, and then whoever has it lets go. It is asked only while it `only_waits`.
+    fn stopped(&self) -> LocalBoxFuture<'_, ()> {
+        Box::pin(pending())
+    }
 }
 
 /// Tells whoever does a job what they add to it. False: it is over.

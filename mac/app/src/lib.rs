@@ -1,6 +1,7 @@
 //! The Mac app without its windows: what the user chose, a session with the
-//! brain, and what there is to see.
-#![cfg(target_os = "macos")]
+//! brain, and what there is to see. Nothing in it calls macOS itself: it is tested
+//! on a Linux, too.
+#![cfg(unix)]
 
 mod app;
 mod choice;

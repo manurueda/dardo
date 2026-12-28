@@ -14,10 +14,10 @@ use dardo_kernel::connection::Message;
 use dardo_kernel::speech::Samples;
 use dardo_kernel::testing::{ScriptedDecider, ScriptedModel, ScriptedRecognizer};
 use dardo_kernel::{Config, Conversation, Frame, Job, Model, ModelError, Recognizer, StreamTiming, Tokens};
-use dardo_live::Finder;
+use dardo_live::{Finder, Listed};
 use dardo_picture::Picture;
 use dardo_planner::{AppNotes, Ids, Journal};
-use dardo_protocol::brain::Unread;
+use dardo_protocol::brain::{FrameMeta, Unread};
 use dardo_protocol::media::decode;
 use futures_util::FutureExt;
 use futures_util::future::{LocalBoxFuture, ready};
@@ -25,7 +25,7 @@ use futures_util::stream::LocalBoxStream;
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use tokio::sync::mpsc::{UnboundedReceiver, unbounded_channel};
-use tokio::sync::watch;
+use tokio::sync::{Notify, watch};
 use tokio::time::{Instant, sleep, sleep_until};
 
 use super::workplace::Workplace;
@@ -57,6 +57,8 @@ pub struct FakeServices {
     pub call: Rc<FakeCall>,
     /// What the live conversation got.
     pub finder: RefCell<Option<Finder>>,
+    /// The list that each of them is to work from.
+    pub lists: RefCell<Vec<Option<Listed>>>,
     /// The specs it was asked for.
     pub asked: RefCell<Vec<String>>,
     pub tokens: watch::Sender<Tokens>,
@@ -65,7 +67,7 @@ pub struct FakeServices {
     /// It is off until a test wants one.
     pub record: Rc<Record>,
     pub repeats: Rc<KeptRepeats>,
-    _data: TempDir,
+    pub data: TempDir,
 }
 
 impl FakeServices {
@@ -79,12 +81,13 @@ impl FakeServices {
             speech: ScriptedRecognizer::saying([]),
             call: Rc::default(),
             finder: RefCell::default(),
+            lists: RefCell::default(),
             asked: RefCell::default(),
             tokens: watch::Sender::default(),
             asks_limits: Cell::default(),
             record: Rc::new(Record::in_folder(data.path())),
             repeats: Rc::new(KeptRepeats::in_folder(data.path())),
-            _data: data,
+            data,
         }
     }
 }
@@ -119,6 +122,7 @@ impl Services for FakeServices {
 
     fn live<'a>(&'a self, _: &'a str, parts: LiveParts) -> LocalBoxFuture<'a, Result<Box<dyn Call>, String>> {
         self.finder.replace(Some(parts.finder));
+        self.lists.borrow_mut().push(parts.list);
         Box::pin(async {
             sleep(self.call.starts_in.get()).await;
             match self.call.fails.take() {
@@ -204,6 +208,10 @@ pub struct FakeCall {
     pub ended: Cell<usize>,
     /// The other side hangs up: why.
     pub hangs_up: RefCell<Option<tokio::sync::oneshot::Receiver<String>>>,
+    /// Told, all is done that was left to do when nobody heard them any more.
+    pub through: Notify,
+    /// So often it heard that they took the mouse while they talk.
+    pub hands: Cell<usize>,
 }
 
 struct Caller(Rc<FakeCall>);
@@ -224,6 +232,15 @@ impl Call for Caller {
 
     fn is_at_work(&self) -> bool {
         self.0.at_work.get()
+    }
+
+    fn finishes(&self) -> LocalBoxFuture<'static, ()> {
+        let call = self.0.clone();
+        Box::pin(async move { call.through.notified().await })
+    }
+
+    fn their_hands(&self) {
+        self.0.hands.set(self.0.hands.get() + 1);
     }
 
     fn provider(&self) -> Option<&str> {
@@ -290,7 +307,7 @@ pub struct App {
     pub focused: RefCell<Option<Value>>,
     /// What has the keys after the next click, when that is something else.
     pub clicked: RefCell<Option<Value>>,
-    /// The apps that `open` finds by their name.
+    /// The apps that `open` finds by their name: "Chat", or "Ghostty: com.mitchellh.ghostty" with its id.
     pub apps: RefCell<Vec<&'static str>>,
     /// How long it takes to say so.
     pub tells_in: Cell<Duration>,
@@ -300,14 +317,50 @@ pub struct App {
     pub alone: Cell<Option<u8>>,
     /// The user says yes to every question, as soon as they see it.
     pub says_yes: Cell<bool>,
+    /// Whether its card shows all of a question. `None`: it does not know what that is.
+    pub fits: Cell<Option<bool>>,
+    pub draws: Cell<Draws>,
+    /// The number of the picture from which on each line is to be seen.
+    pub drawn: RefCell<Vec<(String, u32)>>,
     frames: Cell<u32>,
+}
+
+/// When it draws what a line does.
+#[derive(Clone, Copy, Default)]
+pub enum Draws {
+    /// Between its answer and the next line.
+    #[default]
+    After,
+    /// While it answers more, as an app does that is slow.
+    Beside,
+    /// Before it answers. A second later it says that nothing has changed.
+    Before,
 }
 
 impl App {
     pub fn show_screen(&self) {
+        self.next_frame(&jpeg((self.frames.get() + 1) as u8));
+    }
+
+    /// The newest picture is of the chat alone, behind the user's windows.
+    pub fn show_the_chat(&self) {
+        let screen = &self.place.screen;
+        screen.describe(FrameMeta {
+            seq: screen.ring.newest().unwrap().seq,
+            windows: Some(1),
+            app: Some("Chat".into()),
+            ..FrameMeta::default()
+        });
+    }
+
+    fn show_the_same(&self) {
+        self.next_frame(&self.place.screen.ring.newest().unwrap().jpeg);
+    }
+
+    fn next_frame(&self, jpeg: &[u8]) {
         let n = self.frames.get() + 1;
         self.frames.set(n);
-        self.place.screen.show(f64::from(n), n, &jpeg(n as u8)).unwrap();
+        self.place.screen.show(f64::from(n), n, jpeg).unwrap();
     }
 
     async fn run(self: Rc<Self>, mut events: UnboundedReceiver<Message>) {
@@ -332,14 +385,41 @@ impl App {
                     "observed": observed,
                 });
                 let results = serde_json::from_value(json!({"results": [result]})).unwrap();
-                self.place.client.ran(results);
-                sleep(self.draws_in.get()).await;
-                self.show_screen();
+                let app = self.clone();
+                let line = data["cmds"][0]["line"].as_str().unwrap().to_owned();
+                let draws = async move {
+                    sleep(app.draws_in.get()).await;
+                    app.show_screen();
+                    app.drawn.borrow_mut().push((line, app.frames.get()));
+                };
+                let answers = || self.place.client.ran(results);
+                match self.draws.get() {
+                    Draws::After => {
+                        answers();
+                        draws.await;
+                    }
+                    Draws::Beside => {
+                        answers();
+                        tokio::task::spawn_local(draws);
+                    }
+                    Draws::Before => {
+                        draws.await;
+                        answers();
+                        let app = self.clone();
+                        tokio::task::spawn_local(async move {
+                            sleep(Duration::from_secs(1)).await;
+                            app.show_the_same();
+                        });
+                    }
+                }
             }
             if kind == "ax.query" && data["unread"] == true {
                 let unread = self.unread.get();
                 let read = unread.is_none().then_some(true);
                 let told = json!({"query_id": data["query_id"], "elements": [], "unread": unread, "read": read});
+                self.place.client.listed(serde_json::from_value(told).unwrap());
+            } else if kind == "ax.query" && data["fits"].is_string() {
+                let told = json!({"query_id": data["query_id"], "elements": [], "fits": self.fits.get()});
                 self.place.client.listed(serde_json::from_value(told).unwrap());
             } else if kind == "ax.query" && data["looks"].is_string() {
                 let picture = self.alone.get().map(|level| BASE64_STANDARD.encode(jpeg(level)));
@@ -350,8 +430,16 @@ impl App {
                 let one = |element: &RefCell<Option<Value>>| element.borrow().clone().map(|element| vec![element]);
                 let elements = match data["opens"].as_str() {
                     Some(name) => {
-                        let is_there = self.apps.borrow().contains(&name);
-                        Some(Vec::from_iter(is_there.then(|| named("AXApplication", name))))
+                        let id = |app: &&str| match app.split_once(": ") {
+                            Some((called, id)) => (called == name).then(|| id.to_owned()),
+                            None => (*app == name).then(|| format!("org.example.{}", name.to_lowercase())),
+                        };
+                        let found = self.apps.borrow().iter().find_map(id).map(|id| {
+                            let mut app = named("AXApplication", name);
+                            app["app"] = json!(id);
+                            app
+                        });
+                        Some(Vec::from_iter(found))
                     }
                     None if data["kept"] == true => {
                         let has_it = !self.gone.get();
@@ -554,6 +642,9 @@ impl World {
             apps: RefCell::default(),
             tells_in: Cell::default(),
             says_yes: Cell::default(),
+            fits: Cell::new(Some(true)),
+            draws: Cell::default(),
+            drawn: RefCell::default(),
             frames: Cell::default(),
         });
         let working = session.clone();

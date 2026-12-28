@@ -314,16 +314,14 @@ fn a_window_with_many_buttons_is_listed() {
     if !enabled() {
         return;
     }
-    let script = concat!(env!("CARGO_MANIFEST_DIR"), "/fixtures/gtk_fixture.py");
-    let python = env::var("FIXTURE_PYTHON").unwrap_or("/usr/bin/python3".into());
+    let fixture = env::var("DARDO_FIXTURE").expect("the program that opens a window");
     let mut ax = AtspiAx::new(DbusSource::connect(PATIENCE).unwrap(), Box::new(ProcProbe));
     for more in [0, 60, 240] {
         let folder = tempfile::tempdir().unwrap();
         let file = folder.path().join("status.json");
-        let window = Command::new(&python)
-            .arg(script)
+        let window = Command::new(&fixture)
             .arg(&file)
-            .args(["--name", "dardo-many", "--at", "10", "10", "--more", &more.to_string()])
+            .args(["dardo-many", "#2050c0", "10", "10", &more.to_string()])
             .spawn();
         let window = OwnWindow(window.unwrap());
         wait_for("the window", || file.exists());
@@ -449,7 +447,7 @@ fn a_text_that_ends_with_the_terminal_leaves_the_keyboard_as_it_was() {
     );
     let mut dardo = Command::new(env!("CARGO_BIN_EXE_dardo-linux"))
         .args(["--yes", "--decider", "local", "--text", "try it"])
-        .env("HOME", home.claude.ancestors().nth(3).unwrap())
+        .env("HOME", home.path())
         .stdin(Stdio::null())
         .spawn()
         .unwrap();

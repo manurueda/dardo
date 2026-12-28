@@ -1,5 +1,19 @@
 //! The signs of the window: what a page is about, or a row, at one glance.
 
+/// What thinks for Dardo.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Service {
+    Claude,
+}
+
+impl Service {
+    pub fn name(self) -> &'static str {
+        match self {
+            Service::Claude => "Claude",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Sign {
     // Of the pages.
@@ -13,6 +27,7 @@ pub enum Sign {
     Shield,
 
     // Of what one sets.
+    Behind,
     Size,
     Login,
     Plug,
@@ -34,7 +49,7 @@ pub enum Sign {
 
 impl Sign {
     #[cfg(test)]
-    pub const ALL: [Sign; 24] = [
+    pub const ALL: [Sign; 25] = [
         Sign::Spark,
         Sign::Gift,
         Sign::Words,
@@ -43,6 +58,7 @@ impl Sign {
         Sign::Microphone,
         Sign::Timer,
         Sign::Shield,
+        Sign::Behind,
         Sign::Size,
         Sign::Login,
         Sign::Plug,

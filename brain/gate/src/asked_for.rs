@@ -19,6 +19,7 @@ use regex::Regex;
 
 use crate::asks_first::{Questions, asks_nothing, questions};
 use crate::dictated::{self, THERE, Text};
+use crate::early::waits_for_their_word;
 use crate::effect::{Effect, Effects};
 use crate::fields::{is_mail, is_search};
 use crate::misread::speaks_of_what_is_kept;
@@ -95,6 +96,8 @@ pub struct AskedFor {
     tongue: Tongue,
     /// All of it, as [`plain`] words: a password that they gave is in it.
     said: String,
+    /// The same as they said it, and what they said while it was done.
+    heard: String,
     /// They saw a list of messages and said yes to all of it. Whether the one that goes
     /// out next is on it. `None`: there is no such list.
     is_on_their_list: Option<bool>,
@@ -112,6 +115,8 @@ pub struct AskedFor {
     is_after_a_payment: bool,
     /// See [`AskedFor::by_itself`].
     is_by_itself: bool,
+    /// Words of theirs were lost since they asked for this, and it may have been "no".
+    is_in_doubt: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -169,6 +174,7 @@ impl AskedFor {
             unsure: Wants::elsewhere(words),
             is_theirs: true,
             said,
+            heard: words.into(),
             ..AskedFor::default()
         }
         .in_the_tongue_of(words)
@@ -271,6 +277,7 @@ impl AskedFor {
         }
         self.unsure.extend(Wants::elsewhere(words));
         self.said = format!("{}\n{said}", self.said);
+        self.heard = format!("{}\n{words}", self.heard);
         self.wants.questions = self.wants.questions.then(questions(words));
         words.lines().for_each(|line| self.tongue.hears(line));
     }
@@ -300,12 +307,14 @@ impl AskedFor {
             is_theirs,
             tongue,
             said,
+            heard,
             ..
         } = more;
         self.unsure.extend(unsure);
         self.is_theirs &= is_theirs;
         self.tongue = self.tongue.then(tongue);
         self.said = format!("{}\n{said}", self.said);
+        self.heard = format!("{}\n{heard}", self.heard);
         let wants = &mut self.wants;
         wants.refused.append(&mut more.refused);
         wants.stopped.append(&mut more.stopped);
@@ -346,6 +355,17 @@ impl AskedFor {
         self
     }
 
+    /// Words of theirs were lost since they asked for this, and nothing that they said after that is about it. So what
+    /// nobody can take back waits for their yes, whatever they had asked for.
+    pub fn in_doubt(mut self, is_in_doubt: bool) -> AskedFor {
+        self.is_in_doubt = is_in_doubt;
+        self
+    }
+
+    pub fn is_in_doubt(&self) -> bool {
+        self.is_in_doubt
+    }
+
     /// `is_one`: something was pressed to pay for this, and the model has read that it was refused. It can be wrong
     /// about that, so the next one waits for a yes, too.
     pub fn with_another_try(mut self, is_one: bool) -> AskedFor {
@@ -382,6 +402,12 @@ impl AskedFor {
         self.is_theirs && is_no_more && later.itself.is_empty()
     }
 
+    /// All that they said for it, in small letters without accents. Of what another program wants it is
+    /// nothing: those are not their words.
+    pub(crate) fn said(&self) -> &str {
+        if self.is_theirs { &self.said } else { "" }
+    }
+
     pub(crate) fn tongue(&self) -> Tongue {
         self.tongue
     }
@@ -416,8 +442,13 @@ impl AskedFor {
         self.pressed.as_deref()
     }
 
+    /// They want a message to go out, or something else to be sent.
+    pub fn sends(&self) -> bool {
+        self.wants_any(Effect::Sends)
+    }
+
     /// The request is for something that costs, whoever wrote it. That is no yes to it.
-    pub(crate) fn may_cost(&self) -> bool {
+    pub fn may_cost(&self) -> bool {
         self.wants_any(Effect::Pays)
     }
 
@@ -513,7 +544,7 @@ impl AskedFor {
     /// others on its list, and does nothing else. Money always asks by itself, and so
     /// does what another program wants.
     pub(crate) fn has_their_yes(&self, does: Option<&Effects>) -> bool {
-        self.is_on_their_list == Some(true) && self.is_for_a_list(does)
+        self.is_on_their_list == Some(true) && self.is_for_a_list(does) && !self.is_in_doubt
     }
 
     /// Whether a click that nobody can name, with nothing written, is the way to the next chat
@@ -549,6 +580,11 @@ impl AskedFor {
     pub(crate) fn names_it(&self, is_return: bool) -> bool {
         let is_for_the_key = self.wants.by_return && !self.wants.effects.contains(&Effect::Sends);
         self.is_the_line || is_return && is_for_the_key
+    }
+
+    /// They said that nothing begins before they are through: "don't do anything until I say so".
+    pub(crate) fn waits_for_their_word(&self) -> bool {
+        waits_for_their_word(&self.heard)
     }
 
     /// What becomes of a text that they dictated.
@@ -609,13 +645,16 @@ impl AskedFor {
         if is_in(&wants.refused) {
             return Some(Objection::SaidNot);
         }
-        is_in(&wants.stopped).then_some(Objection::Waits)
+        if is_in(&wants.stopped) {
+            return Some(Objection::Waits);
+        }
+        self.is_in_doubt.then_some(Objection::InDoubt)
     }
 
     /// They said not to do that, or to wait.
     pub(crate) fn refuses(&self, does: Option<&Effects>) -> bool {
         self.objects(does)
-            .is_some_and(|objection| objection != Objection::AsksFirst)
+            .is_some_and(|objection| !matches!(objection, Objection::AsksFirst | Objection::InDoubt))
     }
 
     /// They said yes to something that does this, or whoever wrote it looks at it a second
@@ -627,6 +666,9 @@ impl AskedFor {
     }
 }
 
+/// Why what is in doubt waits.
+pub(crate) const MAY_BE_A_NO: &str = "the user may have said no to it since";
+
 /// Why something waits that they may want.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Objection {
@@ -637,6 +679,8 @@ pub(crate) enum Objection {
     /// "No, wait": that was to whatever went on then.
     Waits,
     AsksFirst,
+    /// "No, n–", or so it may have been.
+    InDoubt,
 }
 
 impl Objection {
@@ -644,6 +688,7 @@ impl Objection {
         match self {
             Objection::NoMoney | Objection::SaidNot | Objection::Waits => "the user said not to",
             Objection::AsksFirst => "the user wants to be asked first",
+            Objection::InDoubt => MAY_BE_A_NO,
         }
     }
 }
@@ -975,6 +1020,19 @@ pub fn only_refuses(words: &str) -> bool {
 /// The same, and they name it. A "no" or a "wait" does not.
 pub fn names_what_not(words: &str) -> bool {
     only_refuses(words) && !AskedFor::in_words(words).wants.refused.is_empty()
+}
+
+/// There is a "no" in it or a "wait", whatever it is about: "don't send it yet", "no, to Grace". Or they may have
+/// changed their mind without one: "keep it", "I'll send it myself". What somebody else is to be told has none.
+pub fn has_a_no(words: &str) -> bool {
+    static MAY: LazyLock<Regex> = LazyLock::new(|| word(&[tables::MAY_TAKE_BACK]));
+    // "¿Ha llegado o no?" "Si no, …"
+    static OR_NOT: LazyLock<Regex> = LazyLock::new(|| pattern(r"\b(?:o|si) no$"));
+    let words = dictated::without_a_message(&plain(words));
+    let mut clauses = CLAUSE.split(&words).map(str::trim).filter(|clause| !clause.is_empty());
+    // "A Ana no."
+    let is_no = |clause: &str| !OR_NOT.is_match(clause) && (says_no(clause) || clause.ends_with(" no"));
+    clauses.any(is_no) || MAY.is_match(&words) || !AskedFor::in_words(&words).wants.all_refused().is_empty()
 }
 
 /// "And to Juan, too": it is about what they asked for before.
@@ -1699,6 +1757,108 @@ mod tests {
             "escribe el código de verificación 482913",
         ] {
             assert_eq!(*AskedFor::in_words(code).text(), Text::GoesOut, "{code}");
+        }
+    }
+
+    #[test]
+    fn a_no_can_be_anywhere_in_what_they_say() {
+        for words in [
+            "No, to Grace.",
+            "Don't send it yet, I want to read it.",
+            "No lo envíes, eh,",
+            "Espera, que lo leo.",
+            "Ah, no, que tengo ahí el billete.",
+            "Open the notes, but don't close anything.",
+            "Nein, warte.",
+        ] {
+            assert!(has_a_no(words), "{words}");
+        }
+        for words in [
+            "Send it to Grace.",
+            "I know nobody there.",
+            "Let me know when she answers.",
+            "Leave a comment on the first one.",
+            "Look for the best restaurant nearby.",
+            "Busca el mejor restaurante de la zona.",
+            "Y dile que ya la llamo luego.",
+            "Pon la segunda canción del disco.",
+            "Tell her that I am late.",
+            "Yes.",
+            "",
+        ] {
+            assert!(!has_a_no(words), "{words}");
+        }
+    }
+
+    /// What they dictate for somebody else is not said to Dardo, and neither is the "no" of "or not?".
+    #[test]
+    fn a_no_in_a_message_or_behind_an_or_is_none() {
+        for words in [
+            "¿Ha llegado ya el correo o no?",
+            "Mira si ha llegado el correo, ¿o no?",
+            "Pregúntale a Ana si viene o no.",
+            "Si no, ábrelo tú.",
+            "Dile a Ana que no.",
+            "Y dile que hoy no puedo.",
+            "Dile a Ana que hoy no, que mejor mañana.",
+            "Dile a Ana que al final voy yo mismo.",
+            "Escríbele a Theo que no mande nada todavía.",
+            "Pregúntale si en realidad lo prefiere antes.",
+            "Tell Ana that I'd rather go tomorrow.",
+            "Tell Ana I'd rather go tomorrow.",
+            "And tell her not to leave the door open.",
+            "Ask Theo whether he can do it himself after all.",
+        ] {
+            assert!(!has_a_no(words), "{words}");
+        }
+        // Behind the message they talk to Dardo again.
+        for words in [
+            "Dile a Ana que llego tarde. No, espera.",
+            "Dile a Ana que llego tarde, no, déjalo.",
+            "Dile a Ana que llego tarde, no lo mandes.",
+            "Dile a Ana que llego tarde no lo mandes.",
+            "Dile a Ana que llego tarde, pero no lo mandes todavía.",
+            "Dile a Ana que no, que no lo mandes.",
+            "Dile a Ana que voy. Mejor no.",
+            "Dile a Ana que voy, en realidad mándaselo a Marta.",
+            "En realidad dile que voy.",
+            "Tell Ana that I am late. No, wait.",
+            "Tell Ana I am late, don't send it.",
+            "Tell Ana I am late don't send it.",
+            "Tell Ana that I am late, actually send it to Grace.",
+            "Tell Ana that I am late, I'll send it myself.",
+        ] {
+            assert!(has_a_no(words), "{words}");
+        }
+    }
+
+    /// Of the second reader: the model that writes down what they say often puts no mark before these.
+    #[test]
+    fn a_no_right_behind_a_message_needs_no_mark() {
+        for words in [
+            "Dile a Ana que llego tarde déjalo.",
+            "Dile a Ana que llego tarde cancélalo.",
+            "Dile a Ana que llego tarde olvídalo.",
+            "Dile a Ana que llego tarde mejor no.",
+            "Tell Ana I'm late never mind.",
+            "Tell Ana I'm late hold on.",
+            "Tell Ana I'm late forget it.",
+            "Tell Ana that I'm late scratch that.",
+            "Tell Ana I'm late actually don't.",
+        ] {
+            assert!(has_a_no(words), "{words}");
+        }
+        for words in [
+            "Dile a Ana que no me espere para cenar.",
+            "Dile a Ana que se olvide de la cena.",
+            "Dile a Nora que cancele la reserva.",
+            "Pregúntale a Ana si al final viene.",
+            "Tell Grace to cancel the meeting.",
+            "Tell Ana not to wait for me.",
+            "Tell Ana to leave it.",
+            "Tell Grace to forget it.",
+        ] {
+            assert!(!has_a_no(words), "{words}");
         }
     }
 

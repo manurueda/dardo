@@ -33,14 +33,14 @@ mod stream;
 mod watch;
 
 pub use closed::is_closed;
-pub use elements::{Row, Table, bundle_of, clicked, focus, search, secure_fields, table, under, words_of};
+pub use elements::{
+    Row, Table, bundle_of, clicked, focus, search, secure_fields, table, under, under_with_link, words_of,
+};
 pub use hold::Hold;
 pub use pace::Acted;
-pub use secrets::Scope;
+pub use secrets::{Scope, typing};
 pub use seen::{Lost, Options, Seen, Shot, Sight};
 
-#[cfg(target_os = "macos")]
-pub use secrets::typing;
 #[cfg(target_os = "macos")]
 pub use stream::is_unanswered;
 #[cfg(target_os = "macos")]

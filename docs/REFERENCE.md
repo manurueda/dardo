@@ -18,7 +18,7 @@ is there.
 | mute it, or unmute it | Control twice, in any app, or the switch in the panel. What it is doing goes on to its end. “Mute” and “deja de escuchar” work, too, and end that as well |
 | say one thing while it is muted | Control twice, and keep it down the second time while you talk |
 | stop whatever it does | Esc twice, or say “stop” |
-| go on with your own mouse and keyboard meanwhile | Turn on **Work behind my windows** in the panel. A few apps ignore clicks while they are behind |
+| go on with your own mouse and keyboard meanwhile | Turn on **Work behind my windows**, under **General** in the settings. A few apps ignore clicks while they are behind, and many ignore a drag |
 | be asked before it sends, deletes or closes | Choose **Ask me** in place of **Count down**, under **Before it acts**, or say “ask me first” |
 | have more than three seconds to cancel | **Seconds to cancel**, at the same place, goes from 1 to 10 |
 | have no countdown and no questions | Choose **At once** there. Then there is no time to say no, except to money, and only [a few things](#whatever-you-choose) still ask |
@@ -30,6 +30,7 @@ is there.
 | see its arrow only when it has something to say | Turn off **Show the arrow beside my mouse** there |
 | leave it out of your screenshots | Turn off **Show Dardo in screenshots and recordings** there |
 | see how much of your Claude plan is used | Turn on **Show my Claude usage in the menu bar** there. The number beside the icon is of the limit that ends first, of the week or of five hours. Rest the pointer on it, and it says which one that is and until when |
+| see which of your Claude accounts pays | Open the panel: its address is under the tokens of today. Sign in to Claude Code with another one, and once that one is there, it pays for what you ask next |
 | have no updates | Write `updates = false` in `~/.config/dardo/config.toml` |
 | delete what it knows about you | **Delete all**, at the bottom of the history. Your list, **My words** and your shortcuts stay: you wrote those, and you take them away where they are |
 
@@ -130,12 +131,30 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   stop it. What it finds comes down at the top right, with a button for the app, and stays there until
   you close it. An app that you name is looked at where it is, also behind your windows, and Dardo never
   brings it to the front: when it is closed, or on another desktop, you hear that it is not to be seen.
-  What it does for you waits while you type or talk. It asks you each time before it sends, deletes,
-  pays, signs in or gives somebody access, and when you are away the question goes after half an hour:
-  then you read what waited for your yes. “Stop” ends the one that you have just heard of, or all of
-  them when it was none, and says which. What it does or says by itself is only what you asked for
-  yourself, never what stands on a page, and whatever it looks for, you see it begin. It cannot begin at
-  a time of day, such as every morning at nine.
+  What it does for you waits while you type or talk. When a message goes out by it, as in “every 10
+  minutes see whether Marta has answered and, if not, ask her how it is going”, it asks you once, when
+  it begins: the message, who gets it, in which app, how often and until when. After your yes it goes
+  out by itself, to that person, in that app and in those words, and when they are others each time, as
+  in “send Ana today's sales every hour”, the question says so. After ten of them it says how many have
+  gone out and asks whether to go on. When it is to go out each time that something happens, as in “each
+  time Marta writes, tell her that I am driving”, what she wrote while Dardo was closed gets no answer:
+  you only hear that she has written, for Dardo cannot tell that from what had its answer before.
+  Anybody else, another app, other words, a file, or a link, a phone, a code or a sum of money that was
+  not there: then it asks you again. Words that are others each time come from what Dardo reads, so a
+  page can have its say in them. It asks you when they want money, a code or a password, or want
+  something opened. A lie goes out, and so does any other order in them. When you have begun to write
+  something to that person yourself, it leaves that where it is and sends nothing. With nothing written
+  there it may press a button that has no name, to open a chat, and in some apps one of those sends a
+  thumb up. Where the app does not list what is written there, Claude looks at a picture of it first,
+  and when it is not sure nothing is pressed. Your yes is for that one alone, and ends with it. Without
+  it nothing goes out: Dardo only looks and tells you. A message too long for the card that asks gets no
+  such yes: you are asked before each one, as you are before each command in a terminal. “Now every
+  five” needs no new yes. It asks you each time before it deletes, pays, signs in or gives somebody
+  access, and before each message if you said “ask me first”. When you are away the question goes after
+  half an hour: then you read what waited for your yes. “Stop” ends the one that you have just heard of,
+  or all of them when it was none, and says which. What it does or says by itself is only what you asked
+  for yourself, never what stands on a page, and whatever it looks for, you see it begin. It cannot
+  begin at a time of day, such as every morning at nine.
 - **A long request** has a bar at the top right of the screen: the step that it is at, and how many
   there are. The list of all of them hangs from it for a moment at the start. Press the bar to see it
   again, and once more to put it away. “Show me the list” and “close the list” do the same with your
@@ -166,6 +185,12 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
 - With several displays, the pictures are of the one that your pointer is on. When Dardo brings up an app
   or a window that lies on another one, or types in one there, they go there, and stay until you move the
   pointer.
+- With **Work behind my windows** on, Claude gets pictures of the app that Dardo works in, with all that its
+  windows show, also where yours lie over them, or when they are on another display than your pointer. That
+  begins once Dardo has opened that app or done something in it, and ends with what you asked for: then the
+  pictures are of your screen again. What your windows cover of any other app is in none of them. While that
+  app shows no window on the desktop where you are, as when one of yours fills the screen, the pictures are of
+  your screen, Claude hears that the app is not on it, and it presses nothing in what is yours.
 - A picture of the screen can go to Claude as soon as you begin to talk, before your words are
   there, because Claude takes longer to read it than to read them. That is so after an order that
   was about the screen, while the screen keeps still. Mute the microphone, or turn Live off, and
@@ -177,9 +202,11 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   goes while the screen is as it was. Its icon stands in the menu bar for as long as it goes on.
 - What you told Dardo to remember goes with what you say.
 - Claude Code by itself adds the e-mail address of your account and the date to each
-  conversation. Dardo never sees that address, and has no way to leave it out.
+  conversation, and Dardo has no way to leave it out. Dardo itself asks Claude Code whose
+  account it is and shows you the address, in the panel. That is for your eyes alone: its place
+  is black in the pictures, and the address is in nothing that Dardo sends or writes down.
 - While a window of Dardo is open, such as the settings or the history, it is in the pictures
-  like that of any app. Its arrow and its questions are not.
+  like that of any app. Its arrow and its questions are not, nor the tip that comes up under your pointer.
 - When you ask for a tab and none has that name, your model gets the names of the tabs and windows
   that you have open, at most 40, to find the one you mean. For an app it gets the names of up to
   five that are called nearly so.
@@ -244,8 +271,9 @@ any other, and so does a number that stands in the text of a page.
 
 “Report this” opens a page of GitHub that everybody can read once you send it. It says what was
 tried and what came of it, the app, its version and that of your macOS. What you asked for and what
-was typed is not in it, and names in quotes and addresses are left out. Dardo says in its own words
-what went wrong, and a name can stand there: read it before you send it.
+was typed is not in it. Names in quotes, addresses, what you told Dardo to remember and what is on
+your list are left out. Dardo says in its own words what went wrong, and some of that can stand there:
+read it before you send it.
 
 ## What waits for your yes
 
@@ -263,7 +291,7 @@ gone by then, Dardo pays nothing and says so. When it costs something else, it a
 Under **Before it acts** they say what it does without asking you:
 
 - **Send messages** is on. Turn it off, and it asks each time before it sends something, also when you
-  told it to.
+  told it to. What goes out again and again asks once, when it begins, with this on or off.
 - **Pay** is off. Turn it on, and what you asked it to pay or buy needs no yes. You always have three
   seconds to say “cancel”, or more if you chose more. Money you never spoke of still waits for “yes, pay”,
   and so does a second payment when Dardo can't tell whether the first one went through.

@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 
 use dardo_app::{Shortcut, View, Wish};
 use dardo_lines::itself::Part;
-use dardo_system::spawn_on_main;
+use dardo_system::{Rect, spawn_on_main};
 use dardo_ui::Asked;
 use dardo_ui::testing::host::*;
 use dardo_ui::testing::{App, samples};
@@ -36,6 +36,9 @@ pub struct Mac {
     pub front: RefCell<Vec<Retained<NSWindow>>>,
     /// Those that opened behind it.
     pub behind: RefCell<Vec<Retained<NSWindow>>>,
+    /// What is for the user alone: now, and as the last one came to the front.
+    pub private: RefCell<Vec<Rect>>,
+    pub private_in_front: RefCell<Vec<Rect>>,
     /// How many times the app behind them got the keyboard.
     pub left: Cell<u32>,
     /// The shortcuts that are ours, and whom to tell of them.
@@ -64,6 +67,8 @@ impl Default for Mac {
             },
             front: RefCell::default(),
             behind: RefCell::default(),
+            private: RefCell::default(),
+            private_in_front: RefCell::default(),
             left: Cell::default(),
             ours: RefCell::default(),
             told: RefCell::default(),
@@ -138,7 +143,12 @@ impl Host for Mac {
         None
     }
 
+    fn keep_private(&self, places: Vec<Rect>) {
+        self.private.replace(places);
+    }
+
     fn front(&self, window: &NSWindow) {
+        self.private_in_front.replace(self.private.borrow().clone());
         self.front.borrow_mut().push(window.into());
     }
 

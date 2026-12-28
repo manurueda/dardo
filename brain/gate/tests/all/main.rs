@@ -2,5 +2,7 @@
 //! through by macOS before it runs for the first time.
 
 mod backtracking;
+mod early;
 mod gate;
+mod own_files;
 mod recorded;
