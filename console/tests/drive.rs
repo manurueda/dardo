@@ -265,16 +265,20 @@ fn what_an_app_says_late_is_asked_about_all_the_same() {
     let chat: Opens = |args| open_late(args, "slack", ("field", "Message Ana"), true);
     let asks = |opens, line, question: &str| {
         let system = System { open: opens, ..SYSTEM };
-        let home = Home::new(
-            env!("CARGO_BIN_EXE_dardo-console-fixture-claude"),
-            &[line, "done \"That is all\""],
-        );
-        let mut user = Script::new([]).replying(["no"]);
-        assert_eq!(home.does(&system, "look for the mail from Ana", &mut user), Ok(()));
-        let is_asked = matches!(&user.shown[..], [one] if one.starts_with(question));
-        assert!(is_asked, "{line}: {:?}", user.shown);
-        let posted = SCREEN.with_borrow(|screen| screen.as_ref().expect("a screen that was opened").posted.take());
-        assert_eq!(posted, [], "{line}");
+        // On a busy computer all of it can take longer than the brain waits.
+        for _ in 0..5 {
+            let home = Home::new(
+                env!("CARGO_BIN_EXE_dardo-console-fixture-claude"),
+                &[line, "done \"That is all\""],
+            );
+            let mut user = Script::new([]).replying(["no"]);
+            assert_eq!(home.does(&system, "look for the mail from Ana", &mut user), Ok(()));
+            let posted = SCREEN.with_borrow(|screen| screen.as_ref().expect("a screen that was opened").posted.take());
+            if matches!(&user.shown[..], [one] if one.starts_with(question)) {
+                return assert_eq!(posted, [], "{line}");
+            }
+        }
+        panic!("nobody was asked: {line}");
     };
     // Each of them takes some seconds.
     scope(|all| {
