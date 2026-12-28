@@ -1,15 +1,23 @@
 //! The microphones of this computer: on a Mac through Core Audio.
-//! On Windows through WASAPI.
+//! On Windows through WASAPI, and on Linux through PipeWire.
 
-#[cfg(not(any(target_os = "macos", windows)))]
+#[cfg(any(target_os = "linux", test))]
+pub mod graph;
+#[cfg(not(any(target_os = "macos", windows, all(target_os = "linux", feature = "pipewire"))))]
 mod none;
+#[cfg(all(target_os = "linux", feature = "pipewire"))]
+pub mod remote;
+#[cfg(all(target_os = "linux", feature = "pipewire"))]
+mod this_linux;
 #[cfg(target_os = "macos")]
 mod this_mac;
 #[cfg(windows)]
 mod this_windows;
 
-#[cfg(not(any(target_os = "macos", windows)))]
+#[cfg(not(any(target_os = "macos", windows, all(target_os = "linux", feature = "pipewire"))))]
 pub use none::NoSound as Here;
+#[cfg(all(target_os = "linux", feature = "pipewire"))]
+pub use this_linux::PipeWire as Here;
 #[cfg(target_os = "macos")]
 pub use this_mac::{CoreAudio, inputs};
 #[cfg(windows)]

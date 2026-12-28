@@ -1,9 +1,11 @@
 //! The other programs that use a microphone of this Mac, as Core Audio tells
 //! it. None is opened for it, and macOS wants no permission.
-//! On Windows nobody tells it: it looks.
+//! On Windows nobody tells it: it looks. On Linux PipeWire tells it.
 
-#[cfg(not(any(target_os = "macos", windows)))]
+#[cfg(not(any(target_os = "macos", windows, all(target_os = "linux", feature = "pipewire"))))]
 mod none;
+#[cfg(all(target_os = "linux", feature = "pipewire"))]
+mod this_linux;
 #[cfg(target_os = "macos")]
 mod this_mac;
 #[cfg(windows)]
@@ -15,8 +17,10 @@ use std::time::Duration;
 use tokio::sync::mpsc::UnboundedSender;
 
 use crate::whom::Whom;
-#[cfg(not(any(target_os = "macos", windows)))]
+#[cfg(not(any(target_os = "macos", windows, all(target_os = "linux", feature = "pipewire"))))]
 pub use none::Others;
+#[cfg(all(target_os = "linux", feature = "pipewire"))]
+pub use this_linux::Others;
 #[cfg(target_os = "macos")]
 pub use this_mac::Others;
 #[cfg(windows)]

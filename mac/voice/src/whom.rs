@@ -102,6 +102,38 @@ fn file_on_windows(program: &str) -> &str {
     program.rsplit('\\').next().unwrap_or(program)
 }
 
+/// Libraries that sign with their own name for the app that uses them. Its
+/// program has one that the user knows better.
+#[cfg(any(target_os = "linux", test))]
+const LIBRARIES: [&str; 3] = ["Chromium", "WEBRTC VoiceEngine", "ZOOM VoiceEngine"];
+
+/// Who takes the sound of a microphone, by what PipeWire `says` of their
+/// stream. `own`: the number of this program. `None`: it is this one, or
+/// nobody.
+#[cfg(any(target_os = "linux", test))]
+pub fn whom_on_linux<'a>(says: impl Fn(&str) -> Option<&'a str>, own: u32) -> Option<Whom> {
+    let is_own = says("application.process.id").is_some_and(|id| id == own.to_string());
+    // Only its level, as every sound settings show it.
+    let is_a_level = says("stream.monitor") == Some("true");
+    // It gives what it takes to others, without the noise for example, and
+    // those are told.
+    let is_a_filter = says("node.link-group").is_some();
+    if is_own || is_a_level || is_a_filter {
+        return None;
+    }
+    let name = says("application.name").map(|name| name.strip_suffix(" input").unwrap_or(name));
+    let name = match name {
+        Some(library) if LIBRARIES.contains(&library) => says("application.process.binary").or(name),
+        // "PipeWire ALSA [audacity]".
+        Some(through) => through
+            .strip_suffix(']')
+            .and_then(|name| Some(name.split_once(" [")?.1))
+            .or(name),
+        None => says("node.name"),
+    };
+    Some(name.map_or(Whom::SomeApp, |name| Whom::App(name.into())))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -172,6 +204,46 @@ mod tests {
         }
         let own = "/Applications/Sound.app/Contents/MacOS/Sound";
         assert_eq!(whom(own, own), Some(Whom::App("Sound".into())), "that is an app");
+    }
+
+    fn on_linux(says: &[(&str, &'static str)]) -> Option<Whom> {
+        let says = |key: &str| says.iter().find(|(known, _)| *known == key).map(|(_, value)| *value);
+        whom_on_linux(says, 77)
+    }
+
+    #[test]
+    fn on_linux_it_is_the_app_that_they_know() {
+        for (called, program, name) in [
+            ("Firefox", "firefox", "Firefox"),
+            ("Google Chrome input", "chrome", "Google Chrome"),
+            // What is made with Electron calls itself by its libraries.
+            ("Chromium input", "slack", "slack"),
+            ("WEBRTC VoiceEngine", "Discord", "Discord"),
+            ("ZOOM VoiceEngine", "zoom", "zoom"),
+            ("PipeWire ALSA [audacity]", "audacity", "audacity"),
+        ] {
+            let all = [("application.name", called), ("application.process.binary", program)];
+            assert_eq!(on_linux(&all), Some(Whom::App(name.into())), "{called}");
+        }
+        assert_eq!(
+            on_linux(&[("node.name", "pw-record")]),
+            Some(Whom::App("pw-record".into()))
+        );
+        assert_eq!(on_linux(&[]), Some(Whom::SomeApp));
+    }
+
+    #[test]
+    fn on_linux_dardo_itself_a_level_and_a_filter_are_nobody() {
+        let name = ("application.name", "Dardo");
+        assert_eq!(on_linux(&[name, ("application.process.id", "77")]), None);
+        let another = on_linux(&[name, ("application.process.id", "78")]);
+        assert_eq!(another, Some(Whom::App("Dardo".into())), "only one of them can listen");
+        for nobody in [("stream.monitor", "true"), ("node.link-group", "echo-cancel-1")] {
+            assert_eq!(
+                on_linux(&[("application.name", "PulseAudio Volume Control"), nobody]),
+                None
+            );
+        }
     }
 
     #[test]

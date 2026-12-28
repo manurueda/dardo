@@ -4,7 +4,7 @@
 # stacked over it). First without a window manager and then with one, which
 # puts frames around the windows and decides who gets the keys. Runs on Linux
 # only. Nothing on a real screen is captured or touched: each run starts its
-# own display.
+# own display. What needs none comes at the end: the microphone, in voice.sh.
 #
 # Ubuntu packages:
 #   sudo apt-get install -y xvfb openbox x11-xkb-utils at-spi2-core dbus dbus-x11 libgtk-3-0t64
@@ -17,15 +17,24 @@ if [ "$(uname -s)" != "Linux" ]; then
   exit 2
 fi
 
+# Without the engine for speech models, which takes long to build.
+CARGO=(--locked --manifest-path "$ROOT/Cargo.toml" -p dardo-linux --no-default-features)
+
 # Build all of it once, and re-run inside a private D-Bus session so nothing
 # reaches the user's bus.
 if [ -z "${DARDO_E2E_MANAGER:-}" ]; then
-  cargo build --locked --manifest-path "$ROOT/Cargo.toml" -p dardo-linux --test xvfb_e2e --example gtk_fixture
+  cargo build "${CARGO[@]}" --test xvfb_e2e --example gtk_fixture
   result=0
   for manager in none openbox; do
     printf '\nWindow manager: %s\n' "$manager"
     DARDO_E2E_MANAGER=$manager dbus-run-session -- "$0" "$@" || result=1
   done
+  printf '\nThe microphone\n'
+  if pkg-config --exists libpipewire-0.3; then
+    "$ROOT/linux/scripts/voice.sh" || result=1
+  else
+    echo "not tried: voice.sh says which packages it needs"
+  fi
   exit "$result"
 fi
 
@@ -110,8 +119,7 @@ export DARDO_LINUX_E2E=1
 export DARDO_FIXTURE_STATUS="$SCRATCH/target.json"
 export DARDO_OTHER_STATUS="$SCRATCH/other.json"
 e2e() {
-  cargo test --locked --manifest-path "$ROOT/Cargo.toml" -p dardo-linux --test xvfb_e2e -- \
-    --nocapture --test-threads 1 "$@"
+  cargo test "${CARGO[@]}" --test xvfb_e2e -- --nocapture --test-threads 1 "$@"
 }
 # Without a window manager, whatever acts on the app puts it on top. So those
 # that look at how the windows lie go first.
