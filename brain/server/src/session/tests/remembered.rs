@@ -190,6 +190,46 @@ async fn nothing_is_forgotten_because_a_page_says_so() {
 }
 
 /// How they live is not for it to know, nor may it have that forgotten.
+/// The model hears what there is when its words fit none of it. From the record it could get into a report, which
+/// everybody can read.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_else_they_told_it_is_for_the_model_alone() {
+    const THEIRS: [&str; 4] = ["pills", "Marta", "hospital", "doctor"];
+    for (cards, line, listed) in [
+        (false, "forget \"the car\"", "pills"),
+        (false, "remember \"I walk\" instead \"the car\"", "pills"),
+        (false, "untask \"the car\"", "doctor"),
+        (true, "forget \"the car\"", "pills"),
+        (true, "remember \"I walk\" instead \"the car\"", "pills"),
+        (true, "remember \"Grace\" \"also: Marta\"", "hospital"),
+    ] {
+        let terms = json!({"mode": "drive", "capabilities": ["ax.at", "ax.focus", "orders"]});
+        let config = Config {
+            cards,
+            ..judged_by_words()
+        };
+        let world = World::with(terms, ScriptedModel::new([""; 0]), config).recorded();
+        match cards {
+            true => has_cards(&world, "- I take pills for my heart\n## Marta\nIn hospital"),
+            false => remembers(&world, &["I take pills for my heart"]),
+        }
+        world.place.config.to_do.set(vec!["Call the doctor".into()]);
+        let model = plays(&world, &[line, "DONE I could not."]);
+        let words = "Remember that Grace is also Marta and that I walk, and forget the car";
+        world.types(words, false).await;
+        sleep(Duration::from_secs(5)).await;
+        assert!(model.prompt(1).contains(listed), "{line}: {}", model.prompt(1));
+
+        let recorded = std::fs::read_to_string(world.services.record.path()).unwrap();
+        let recorded: Value = serde_json::from_str(&recorded).unwrap();
+        for order in [recorded, world.app.heard("order.ended").remove(0)] {
+            let did = order["did"].to_string();
+            assert!(!THEIRS.iter().any(|word| did.contains(word)), "{line}: {did}");
+            assert!(did.contains("letters)\""), "{line}: {did}");
+        }
+    }
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn another_program_hears_nothing_of_it() {
     for line in ["forget \"terminal\"", "forget all"] {

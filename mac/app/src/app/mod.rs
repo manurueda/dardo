@@ -564,7 +564,7 @@ impl App {
     /// and all of it where they can read it. From now on "report this" is about
     /// that.
     fn notify(&mut self, notice: &Notice) {
-        self.evidence.fails_in_passing(&notice.full);
+        self.evidence().fails_in_passing(&notice.full);
         self.mention(notice);
     }
 

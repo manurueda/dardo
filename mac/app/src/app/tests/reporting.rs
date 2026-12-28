@@ -245,6 +245,42 @@ async fn what_it_wrote_into_an_app_is_not_in_it() {
     assert!(!title.contains("eight") && !text.contains("eight"), "{title}\n{text}");
 }
 
+/// GitHub has that page before they have read it.
+#[tokio::test(flavor = "local")]
+async fn what_they_told_dardo_to_keep_is_not_in_it() {
+    const SENTENCES: &str = r#"{"preferences": [{"text": "I use Arc"}], "remembered": [{"text": "I take pills"}]}"#;
+    for mut world in [World::new(), World::with_cards()] {
+        fs::write(memory_file(&world.places()), SENTENCES).unwrap();
+        world.settings.to_do = vec!["Call the doctor".into()];
+        world.start();
+        world.until(|view| view.doing.is_some()).await;
+        settle().await;
+        let has_cards = knows_file(&world.places()).exists();
+        if has_cards {
+            // They write there by hand, and then want something.
+            let card = "\n## Marta\nopens: ~/My clinic/marta\nIn hospital since March\n";
+            fs::write(knows_file(&world.places()), format!("- I take pills\n{card}")).unwrap();
+            world.wish(Wish::Ask("write to Marta".into())).await;
+        }
+        let error = json!({
+            "code": "failed",
+            "message": "I take pills. I use Arc.",
+            "tried": ["Call the doctor: no", "Write to Marta: In hospital since March", "Look in ~/My clinic/marta: no"],
+        });
+        world.say("error", error).await;
+        world.failure().await;
+        world.touch(Touch::Report).await;
+        let [(title, text)] = &reports(&world)[..] else {
+            panic!("one page")
+        };
+        assert_eq!(title, "\"…\". \"…\".");
+        assert!(!text.contains("doctor"), "{text}");
+        for theirs in ["Marta", "hospital", "clinic"] {
+            assert_eq!(text.contains(theirs), !has_cards, "{theirs}: {text}");
+        }
+    }
+}
+
 #[tokio::test(flavor = "local")]
 async fn to_see_what_it_would_do_opens_no_page() {
     let world = World::ready().await;

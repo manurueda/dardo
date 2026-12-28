@@ -95,7 +95,18 @@ pub struct Did {
 }
 
 impl Entry {
-    /// Without what nobody may read later. The lines are so from the start.
+    /// A line of the record as it has to be from now on. `None`: as it is.
+    pub(crate) fn anew(line: &str) -> Option<String> {
+        // Hardly any goes on.
+        if !kept::may_list(line) {
+            return None;
+        }
+        let entry: Entry = serde_json::from_str(line).ok()?;
+        let tidied = entry.clone().tidied();
+        (tidied != entry).then(|| serde_json::to_string(&tidied).ok())?
+    }
+
+    /// Without what nobody may read later. The lines are so from the start, unless an older version wrote them.
     pub(crate) fn tidied(self) -> Entry {
         let said = kept::words(&self.said);
         // Whoever tells why may repeat what they said.
@@ -107,6 +118,7 @@ impl Entry {
             why: self.why.map(|why| tidied(&why, &said)),
             said,
             app: self.app.map(|app| kept::on(&app)),
+            did: self.did.into_iter().map(Did::tidied).collect(),
             ..self
         }
     }
@@ -175,6 +187,13 @@ impl Did {
             ms,
             seen: None,
             looks: vec![],
+        }
+    }
+
+    fn tidied(self) -> Did {
+        Did {
+            how: kept::without_the_list(&self.line, self.how),
+            ..self
         }
     }
 
@@ -328,6 +347,29 @@ mod tests {
         let mut refused = Did::did_not_run("click 1 2", "denied: no", 5);
         refused.changed_nothing();
         assert_eq!((refused.worked(), refused.how.as_str()), (false, "denied: no"));
+    }
+
+    /// Since 0.4.80 one can stand in the record.
+    #[test]
+    fn a_list_of_theirs_that_an_older_version_kept_reaches_no_app() {
+        const LISTS: &str = "none has these words. This is kept: - I take the train";
+        let refused = |line: &str| Did {
+            how: LISTS.into(),
+            ..Did::did_not_run(line, "", 5)
+        };
+        let old = Entry {
+            did: vec![refused("forget \"the car\""), Did::ran("remember \"I walk\"", None, 9)],
+            ..entry()
+        };
+        let tidy = old.clone().tidied();
+        assert_eq!(tidy.clone().tidied(), tidy, "a second time changes nothing");
+        let line = |entry: &Entry| serde_json::to_string(entry).unwrap();
+        assert_eq!(Entry::anew(&line(&old)), Some(line(&tidy)));
+        for as_it_is in [&*line(&tidy), LINE, "", "half a line that says \"line\":\"forget "] {
+            assert_eq!(Entry::anew(as_it_is), None, "{as_it_is}");
+        }
+        let hows: Vec<String> = Order::from(old).did.into_iter().map(|line| line.how).collect();
+        assert_eq!(hows, ["none has these words. (32 letters)", OrderLine::OK]);
     }
 
     #[test]
