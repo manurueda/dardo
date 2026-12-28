@@ -110,19 +110,21 @@ What counts, above all:
   out. They go out with the words that were on the card, to the person and in the app
   that were on it. Right before, a model looks at a picture of the chat and says whether
   it is that person, and rules check the rest. When it is not, or not surely, you are
-  asked. Once something is typed there, Dardo presses no button that has no name, for it
-  may send. With nothing typed it does, to open a chat, and in some apps one of those
-  sends a thumb up. One that sends and is called something else, such as "OK", it does
-  not know. Two chats of the same name can still be taken for each other. Where you have
-  begun to write there yourself, nothing goes out, and you hear so. Where you let the
-  words change each time, the model writes them from what it reads, so a page can have
-  its say in them. Rules ask you when a link, an account, a phone, a code or a sum of
-  money is in them that you had not spoken of, or when they ask for money. They are
-  rules of words, for Spanish and English. So the model that looks is asked as well, in
-  any language, whether the message wants money, a code or a password, or wants
-  something called, opened or installed. Then you are asked. It can be wrong. A lie
-  passes, and so does an order without any of that. "Stop" ends it, and your yes with
-  it.
+  asked. The same holds for what a message waits for: Dardo has to see that surely. And
+  when one goes out each time that something happens, the first one after you opened
+  Dardo again asks you: by then it does not know what had its message before. Once
+  something is typed there, Dardo presses no button that has no name, for it may send.
+  With nothing typed it does, to open a chat, and in some apps one of those sends a
+  thumb up. One that sends and is called something else, such as "OK", it does not know.
+  Two chats of the same name can still be taken for each other. Where you have begun to
+  write there yourself, nothing goes out, and you hear so. Where you let the words
+  change each time, the model writes them from what it reads, so a page can have its say
+  in them. Rules ask you when a link, an account, a phone, a code or a sum of money is
+  in them that you had not spoken of, or when they ask for money. They are rules of
+  words, for Spanish and English. So the model that looks is asked as well, in any
+  language, whether the message wants money, a code or a password, or wants something
+  called, opened or installed. Then you are asked. It can be wrong. A lie passes, and so
+  does an order without any of that. "Stop" ends it, and your yes with it.
 - **The names of your tabs.** When you begin to talk, Dardo reads the names of
   the tabs and windows that are open, so that it hears "go to Invoices" right and
   can go there. They stay in the memory of your Mac until the next time. Only when

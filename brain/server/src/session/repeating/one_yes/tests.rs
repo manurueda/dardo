@@ -1492,3 +1492,147 @@ async fn a_later_end_needs_their_word() {
     pass(3000).await;
     assert_eq!(sent(&world), 3, "one before that, and two more");
 }
+
+/// Another picture is one that is another by far.
+async fn minutes(world: &World, so_many: u32) {
+    for _ in 0..so_many {
+        (0..60).for_each(|_| world.app.show_screen());
+        pass(60).await;
+    }
+}
+
+/// "Each time Marta writes, answer her". She has her answer, and then Dardo is closed and opened, as an update does it. Her
+/// message is still in sight, and nobody knows any more what the last one saw.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_had_its_message_before_dardo_was_opened_gets_no_other_one() {
+    let each = "every 60 look \"See whether Marta has written\" until \"Marta has written\" then \"Answer Marta\" always \
+                to \"Marta\" by \"Chat\" saying \"How is it going?\"";
+    let news = |world: &World, comes: &str| {
+        let mut choices = world.services.decider.choices.borrow_mut();
+        choices.insert("is_so_again".into(), comes.into());
+    };
+    let first = chat(WRITES).await;
+    sees(&first, SHOWN, SHOWN);
+    news(&first, NOT_SHOWN);
+    begins(&first, each, true).await.unwrap();
+    minutes(&first, 5).await;
+    assert_eq!((sent(&first), questions(&first).len()), (1, 1));
+    let kept: Vec<Value> = first
+        .services
+        .repeats
+        .read(|all| all.all().iter().map(|one| serde_json::to_value(one).unwrap()).collect());
+    drop(first);
+    for (sees_first, sends, asks) in [(SHOWN, 0, 1), (NOTHING_TO_SEE, 0, 1), (NOT_SHOWN, 1, 0)] {
+        let world = chat(WRITES).await;
+        sees(&world, SHOWN, sees_first);
+        news(&world, NOT_SHOWN);
+        let kept = kept.clone();
+        world.services.repeats.change(|all| *all = Repeats::read(kept));
+        minutes(&world, 3).await;
+        sees(&world, SHOWN, SHOWN);
+        minutes(&world, 3).await;
+        assert_eq!((sent(&world), questions(&world).len()), (sends, asks), "{sees_first}");
+        if asks > 0 {
+            answer(&world, false).await;
+        }
+        // She writes once more.
+        news(&world, SHOWN);
+        minutes(&world, 1).await;
+        news(&world, NOT_SHOWN);
+        minutes(&world, 2).await;
+        assert_eq!(
+            (sent(&world), questions(&world).len()),
+            (sends + 1, asks),
+            "{sees_first}"
+        );
+    }
+}
+
+/// Nobody is there who could see that it is not so.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn whoever_is_not_sure_that_it_is_so_sends_nothing() {
+    let once = "every 60 look \"See whether the tickets are there\" until \"The tickets are there\" then \"Tell Marta \
+                that they are there\" to \"Marta\" by \"Chat\" saying \"How is it going?\"";
+    for (sure, sends) in [(0.4, 0), (0.75, 0), (0.8, 1), (0.95, 1)] {
+        let world = chat(WRITES).await;
+        sees(&world, SHOWN, NOT_SHOWN);
+        begins(&world, once, true).await.unwrap();
+        minutes(&world, 2).await;
+        assert_eq!(sent(&world), 0);
+        let decider = &world.services.decider;
+        decider.probability.set(sure);
+        sees(&world, SHOWN, SHOWN);
+        (0..60).for_each(|_| world.app.show_screen());
+        while !world.app.lines().iter().any(|line| line.starts_with("click")) {
+            pass(1).await;
+        }
+        // Who gets it is seen for certain.
+        decider.probability.set(1.0);
+        pass(60).await;
+        assert_eq!((sent(&world), questions(&world).len()), (sends, 2 - sends), "{sure}");
+    }
+}
+
+/// In the seconds in which somebody looks who gets it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_stop_or_change_while_somebody_looks_does_not_go_out() {
+    for way in [
+        "nothing",
+        "spoken",
+        "clicked",
+        "all of them",
+        "other words",
+        "each time",
+    ] {
+        let world = chat(WRITES).await;
+        world.services.decider.delay.set(Duration::from_secs(4));
+        begins(&world, ASKS, true).await.unwrap();
+        pass(6).await;
+        assert!(world.app.lines().iter().any(|line| line.starts_with("type")));
+        assert_eq!(sent(&world), 0);
+        let repeats = &world.services.repeats;
+        match way {
+            "spoken" => {
+                let stop = json!({"text": "stop", "spoken": true});
+                world.say("input.text.append", stop).await;
+            }
+            "clicked" => world.say("repeat.change", json!({"id": "r_1", "to": "stop"})).await,
+            "all of them" => drop(repeats.change(Repeats::stop_all)),
+            "other words" => {
+                let other = Message {
+                    to: "Marta".into(),
+                    app: "Chat".into(),
+                    words: Words::Same("Are you there?".into()),
+                };
+                assert!(repeats.change(|all| all.agrees("r_1", other)));
+            }
+            "each time" => repeats.change(|all| all.asks_each_time("r_1")),
+            _ => {}
+        }
+        pass(60).await;
+        assert_eq!(sent(&world), usize::from(way == "nothing"), "{way}");
+    }
+}
+
+/// Something else moves while the app still types, and the words are drawn a moment after it said that they are typed.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn whoever_looks_gets_no_picture_from_before_the_words() {
+    let world = chat(WRITES).await;
+    world.app.draws.set(Draws::Beside);
+    world.app.takes.set(Duration::from_secs(1));
+    begins(&world, ASKS, true).await.unwrap();
+    while !world.app.lines().iter().any(|line| line.starts_with("type")) {
+        sleep(Duration::from_millis(50)).await;
+    }
+    world.app.draws_in.set(Duration::from_millis(1500));
+    sleep(Duration::from_millis(400)).await;
+    world.app.show_screen();
+    pass(30).await;
+    let decider = &world.services.decider;
+    let who = "goes_to".to_owned();
+    let at = decider.asked.borrow().iter().position(|names| names.contains(&who));
+    let seen = decider.pictures.borrow()[at.unwrap()].clone().unwrap();
+    let drawn = world.app.drawn.borrow();
+    let typed = drawn.iter().find(|(line, _)| line.starts_with("type")).unwrap().1;
+    assert!(seen.seq >= u64::from(typed), "{} {drawn:?}", seen.seq);
+}
