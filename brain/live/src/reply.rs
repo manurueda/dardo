@@ -181,7 +181,7 @@ pub fn asks_beside(words: &str, goes_on: &str) -> bool {
     let bare = words.trim_end_matches(|c: char| !c.is_alphanumeric() && !QUESTION_MARKS.contains(&c));
     let is_a_message = |quoted: &str| goes_on.to_lowercase().contains(&quoted.to_lowercase());
     match bare.rsplit_once(['"', '«', '“']) {
-        Some((before, quoted)) if is_a_message(quoted) => asks(before),
+        Some((before, quoted)) if quoted.contains(char::is_alphanumeric) && is_a_message(quoted) => asks(before),
         _ => asks(words),
     }
 }
@@ -356,6 +356,7 @@ mod tests {
             ("¿Se lo mando otra vez? Era «¿Cómo vas?»", true),
             ("Shall I write “Are you coming?”", true),
             ("¿Paro lo de Marta?", true),
+            ("Shall I stop \"Ask Marta\"?", true),
             ("Sent.", false),
         ] {
             assert_eq!(asks_beside(words, goes_on), is_one, "{words}");

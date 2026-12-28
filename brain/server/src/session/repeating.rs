@@ -27,8 +27,8 @@ use serde_json::{Map, Value, json};
 use tokio::sync::watch::Receiver;
 use tokio::time::{sleep, timeout};
 
-use self::one_yes::is_in;
-pub use self::one_yes::{Answer, OneYes};
+pub use self::one_yes::{Answer, OneYes, TAKES_ITS_TIME};
+use self::one_yes::{SURE, is_a_terminal, is_in};
 use self::question::{one_more, question};
 use self::said::is_said;
 use super::agreed;
@@ -197,7 +197,7 @@ impl<T: Fn() -> Option<Rc<Turn>>> Asks<'_, T> {
             repeats.change(|all| all.asks_each_time(&begun.id));
             Ok(format!("{begun}, and Dardo asks them before each message of it"))
         };
-        if asks_first || AskedFor::in_words(deed(&wish)).may_cost() {
+        if asks_first || AskedFor::in_words(deed(&wish)).may_cost() || is_a_terminal(place, app).await {
             return asks_each(wish, message);
         }
         // The same line once more, or with another number of theirs in it: that is no message more.
@@ -393,6 +393,7 @@ pub async fn follow(place: &Rc<Workplace>, planning: &Rc<Planning>, is_at_work: 
         is_at_work: &is_at_work,
         is_held: Cell::default(),
         seen: RefCell::default(),
+        news: Cell::default(),
         no_more: RefCell::default(),
     };
     // A turn that the last app did not end begins again.
@@ -409,6 +410,8 @@ struct Turns<'a> {
     is_held: Cell<bool>,
     /// The last look of each.
     seen: RefCell<HashMap<String, Seen>>,
+    /// What the look of this turn says of something that is so.
+    news: Cell<News>,
     no_more: RefCell<Option<NoMore>>,
 }
 
@@ -460,8 +463,28 @@ struct Seen {
     /// The last picture, and what it said.
     picture: Rc<Frame>,
     look: Look,
-    /// The last picture that can show what they have heard of by now.
-    heard: Option<Rc<Frame>>,
+    heard: Heard,
+}
+
+/// What they have heard of by now, or what has had its message.
+#[derive(Clone)]
+enum Heard {
+    Nothing,
+    /// Something, before Dardo was opened. No look since then has shown the place.
+    Before,
+    /// The last picture that can show it.
+    In(Rc<Frame>),
+}
+
+/// Whether that is news.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+enum News {
+    #[default]
+    Is,
+    /// Whoever looked is not certain that it is so. A message is asked about then.
+    MayBe,
+    /// It may be what had its message before Dardo was opened. They hear of it, and no other goes out.
+    MayBeOld,
 }
 
 /// What a picture says of what is looked for.
@@ -662,6 +685,7 @@ impl Turns<'_> {
         if !self.repeats.change(|all| all.start(&one.id, now()).is_some()) {
             return;
         }
+        self.news.set(News::Is);
         let wish = &one.wish;
         let plan = &self.place.config.limits;
         let (limits, before) = (plan.follow(), plan.last_question());
@@ -690,8 +714,10 @@ impl Turns<'_> {
             self.waits_no_more(&one.id);
         }
         let is_so = came == Turned::IsSo;
+        // A message that may have gone out before goes out no more.
+        let acts = wish.then.is_some() && self.news.get() != News::MayBeOld;
         // They may have stopped it meanwhile, and then nobody wants to hear of it.
-        let is_wanted = match is_so && wish.then.is_some() {
+        let is_wanted = match is_so && acts {
             true => self.may_act(&one.id).await,
             false => self.repeats.read(|all| all.has(&one.id)),
         };
@@ -708,7 +734,7 @@ impl Turns<'_> {
         }
         match (&wish.then, &wish.is) {
             _ if !is_so || !is_wanted => {}
-            (Some(then), is) => {
+            (Some(then), is) if acts => {
                 // With what they changed in it while somebody looked: another message has no yes.
                 let one = over.as_ref().map_or(one, |(one, _)| one);
                 let came = match self.goes_on(one).await {
@@ -720,8 +746,8 @@ impl Turns<'_> {
                     self.tells(one, is, false);
                 }
             }
-            (None, Some(is)) => self.tells(one, is, false),
-            (None, None) => {}
+            (_, Some(is)) => self.tells(one, is, false),
+            (_, None) => {}
         }
     }
 
@@ -813,7 +839,12 @@ impl Turns<'_> {
     async fn carries_out(&self, job: &str, one: &Repeat) -> Turned {
         let noes = self.place.client.noes();
         let trace = self.place.orders(job, By::Again, Came::now(self.place.clock));
-        let one_yes = OneYes::new(self.place.clone(), self.planning.clone(), one.clone());
+        let one_yes = OneYes::new(
+            self.place.clone(),
+            self.planning.clone(),
+            one.clone(),
+            self.news.get() == News::MayBe,
+        );
         let one_yes = Rc::new(one_yes);
         let wanted = Wanted {
             asked: Some(AskedFor::by_itself().in_the_tongue_of(&one.wish.words())),
@@ -860,15 +891,7 @@ impl Turns<'_> {
             return Turned::Done;
         };
         let app = one.wish.app.as_ref().or(one.message().map(|message| &message.app));
-        let alone = match app {
-            Some(app) => alone(self.place, app).await,
-            None => None,
-        };
-        let picture = match alone {
-            Some(picture) => Some(picture),
-            None => picture(self.place).await,
-        };
-        let Some(picture) = picture else {
+        let Some(picture) = shown(self.place, app).await else {
             return Turned::Nothing;
         };
         let before = self.seen.borrow().get(&one.id).filter(|seen| seen.is == *is).cloned();
@@ -881,19 +904,34 @@ impl Turns<'_> {
             };
         }
         // Her message stays in sight after they have heard of it, and is there again when they come back to it.
-        let heard = before.and_then(|before| before.heard);
-        if let Some(heard) = &heard
-            && changed(heard, &picture).await == Some(0)
+        let heard = match before {
+            Some(before) => before.heard,
+            None if one.message().is_some() && one.has_been_so() => Heard::Before,
+            None => Heard::Nothing,
+        };
+        let known = match &heard {
+            Heard::In(picture) => Some(picture),
+            Heard::Nothing | Heard::Before => None,
+        };
+        if let Some(known) = known
+            && changed(known, &picture).await == Some(0)
         {
             return Turned::NotYet(None);
         }
-        let Some(look) = self.asks(one, is, heard.as_ref(), &picture).await else {
+        let Some((look, is_sure)) = self.asks(one, is, known, &picture).await else {
             return Turned::Nothing;
         };
-        let heard = match look {
-            Look::IsSo => Some(picture.clone()),
-            Look::IsNot => heard.map(|_| picture.clone()),
-            Look::Elsewhere => heard,
+        if look == Look::IsSo {
+            self.news.set(match heard {
+                Heard::Before => News::MayBeOld,
+                _ if is_sure => News::Is,
+                _ => News::MayBe,
+            });
+        }
+        let heard = match (look, heard) {
+            (Look::IsNot, Heard::Nothing) => Heard::Nothing,
+            (Look::Elsewhere, heard) => heard,
+            (Look::IsSo | Look::IsNot, _) => Heard::In(picture.clone()),
         };
         let seen = Seen {
             is: is.clone(),
@@ -909,9 +947,15 @@ impl Turns<'_> {
         }
     }
 
-    /// `before`: the picture of the look before, when they have heard by then that it was so. `None`: nobody answered, or
-    /// nobody can see.
-    async fn asks(&self, one: &Repeat, is: &str, before: Option<&Rc<Frame>>, picture: &Rc<Frame>) -> Option<Look> {
+    /// `before`: the picture of the look before, when they have heard by then that it was so. Also whether it is surely
+    /// so. `None`: nobody answered, or nobody can see.
+    async fn asks(
+        &self,
+        one: &Repeat,
+        is: &str,
+        before: Option<&Rc<Frame>>,
+        picture: &Rc<Frame>,
+    ) -> Option<(Look, bool)> {
         let judge = self.planning.looker().ok()??;
         let question = if before.is_some() { is_so_again() } else { is_so() };
         let images: Vec<Rc<Frame>> = before.into_iter().chain([picture]).cloned().collect();
@@ -922,12 +966,14 @@ impl Turns<'_> {
             state: Some(&state),
         };
         let answers = timeout(ANSWER, judge.decide(&[question], about)).await.ok()?.ok()?;
-        match answers.first()?.choice()? {
-            SHOWN => Some(Look::IsSo),
-            NOT_SHOWN => Some(Look::IsNot),
-            NOTHING_TO_SEE => Some(Look::Elsewhere),
-            _ => None,
-        }
+        let answer = answers.first()?;
+        let look = match answer.choice()? {
+            SHOWN => Look::IsSo,
+            NOT_SHOWN => Look::IsNot,
+            NOTHING_TO_SEE => Look::Elsewhere,
+            _ => return None,
+        };
+        Some((look, answer.is_surely(SHOWN, SURE)))
     }
 }
 
@@ -944,6 +990,18 @@ async fn alone(place: &Workplace, app: &str) -> Option<Rc<Frame>> {
     }
     let jpeg = place.client.looks_at(app).await?;
     place.screen.read(&jpeg).ok().map(Rc::new)
+}
+
+/// As it looks now: that app alone where that can be, else all that is on the screen.
+async fn shown(place: &Workplace, app: Option<&String>) -> Option<Rc<Frame>> {
+    let alone = match app {
+        Some(app) => alone(place, app).await,
+        None => None,
+    };
+    match alone {
+        Some(alone) => Some(alone),
+        None => picture(place).await,
+    }
 }
 
 /// `None`: the app keeps it back, or sends none.

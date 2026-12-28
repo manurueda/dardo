@@ -936,6 +936,29 @@ async fn with_always_it_answers_each_one_once() {
     assert_eq!(world.orders().len(), 1);
 }
 
+/// Nobody gets it twice, so it is done once more after Dardo was opened again: the music has stopped, whenever that was.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_sends_nothing_is_done_again_after_an_opening() {
+    let plays =
+        "every 60 look \"See whether the music plays\" until \"The music has stopped\" then \"Start the music\" always";
+    let mut kept = vec![];
+    for _ in 0..2 {
+        let (world, _) = World::planning(json!({"capabilities": ["repeats"]}), ["done \"It plays\""; 12]);
+        world.services.record.keep(true);
+        answers(&world, SHOWN);
+        if kept.is_empty() {
+            wish(&world, plays).unwrap();
+        } else {
+            let kept = std::mem::take(&mut kept);
+            world.services.repeats.change(|all| *all = Repeats::read(kept));
+        }
+        pass(70).await;
+        assert_eq!(world.orders().len(), 1);
+        let all = |all: &Repeats| all.all().iter().map(|one| serde_json::to_value(one).unwrap()).collect();
+        kept = world.services.repeats.read(all);
+    }
+}
+
 /// "No, tell me when Theo has": the same picture says something else of that.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn another_question_about_the_same_picture_is_asked() {
