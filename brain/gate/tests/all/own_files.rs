@@ -236,7 +236,7 @@ async fn whom_a_long_line_chooses_is_on_the_card() {
     // Return sends what stands in a field of one line.
     let chat = Arc::new(element("AXTextField", "Message"));
     let terminal = field("Terminal 1, zsh");
-    let asked_for = AskedFor::in_words("build my project");
+    let asked_for = AskedFor::in_words("sum this page up");
     for (on, line, question) in [
         (
             &terminal,
