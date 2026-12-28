@@ -127,10 +127,10 @@ impl Accessibility for FakeAccessibility {
         let takes = self.takes.get();
         let says = move || {
             thread::sleep(takes);
-            tell.send(found)
+            let _ = tell.send(found);
         };
         match takes {
-            Duration::ZERO => drop(says()),
+            Duration::ZERO => says(),
             _ => drop(thread::spawn(says)),
         }
         answer

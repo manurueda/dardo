@@ -89,7 +89,7 @@ impl WholeScreen {
         let (readers, picture, end) = (self.readers.clone(), *picture, Instant::now() + within);
         let asks = move || {
             let reader = readers.as_ref().as_ref().map(|reader| reader());
-            tell.send(reader.and_then(|mut reader| reader.answer(question, &picture, end)))
+            let _ = tell.send(reader.and_then(|mut reader| reader.answer(question, &picture, end)));
         };
         let _ = thread::Builder::new().name("dardo-element".into()).spawn(asks);
         answer
