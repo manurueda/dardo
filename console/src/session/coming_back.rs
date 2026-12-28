@@ -156,6 +156,6 @@ impl Client {
             is_its_place && line.end_point() == line.point()
         };
         let on = about.on.filter(|(place, _)| is_there(place));
-        !on.is_some_and(|(place, on)| self.alone(Some(place)).is_some_and(|now| now == on))
+        !on.is_some_and(|(place, on)| self.under(place).is_some_and(|now| now == on))
     }
 }

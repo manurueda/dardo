@@ -192,9 +192,9 @@ fn editor(button: &str) -> Arc<FakeElement> {
     element("AXApplication").with("AXWindows", Attribute::Elements(vec![window]))
 }
 
-/// The windows of the editor, half as large, and never twice the same: as with
-/// a clock in a corner. Where the model clicks nothing changes, until they tick
-/// something there.
+/// The windows of the editor, half as large, and never the same twice in a row:
+/// as with a clock in a corner. Where the model clicks nothing changes, until
+/// they tick something there.
 async fn film(mac: Rc<FakeMac>, is_ticked: Rc<Cell<bool>>) {
     let mapping = |display| Mapping {
         width: 200,

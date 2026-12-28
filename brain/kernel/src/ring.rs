@@ -7,9 +7,10 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use tokio::sync::Notify;
-use tokio::time::{Instant, timeout_at};
+use tokio::time::{Instant, timeout, timeout_at};
 
 use crate::frame::Frame;
+use crate::job;
 
 /// How long a reader waits for a frame's description after its pixels, when
 /// the capture time in it decides whether the frame counts.
@@ -85,6 +86,11 @@ impl FrameRing {
     /// The first kept frame that changed after `t`.
     pub fn changed_after(&self, t: f64) -> Option<Rc<Frame>> {
         self.find(|f| f.changed && f.t > t)
+    }
+
+    /// Wait until `is_so`, looked at again whenever the readers are woken. No frame has to come for it.
+    pub async fn until(&self, is_so: impl Fn() -> bool, limit: Duration) {
+        let _ = timeout(limit, job::wait_until(&self.news, || is_so().then_some(()))).await;
     }
 
     /// Wait for a frame that matches; the ones already here count.

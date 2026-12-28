@@ -5,7 +5,7 @@ use std::sync::mpsc::channel;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dardo_console::backend::Backends;
+use dardo_console::backend::{Answer, Backends, One, SAYS_WITHIN};
 use dardo_console::plan::{Button, Mapping, PlannedEvent};
 use dardo_console::privacy::AxNode;
 use dardo_protocol::Mode;
@@ -13,11 +13,11 @@ use dardo_windows::win;
 use windows::Win32::Foundation::{LPARAM, RECT, WPARAM};
 use windows::Win32::System::LibraryLoader::LoadLibraryW;
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DestroyWindow, DispatchMessageW, ES_MULTILINE, FindWindowW, GetDlgItem, GetMessageW,
-    GetWindowRect, IDOK, MB_OKCANCEL, MB_SETFOREGROUND, MB_TOPMOST, MSG, MessageBoxW, PostMessageW, TranslateMessage,
-    WINDOW_STYLE, WM_CLOSE, WS_EX_TOPMOST, WS_POPUP, WS_VISIBLE,
+    CreateWindowExW, DispatchMessageW, ES_MULTILINE, FindWindowW, GetDlgItem, GetMessageW, GetWindowRect, IDOK,
+    MB_OKCANCEL, MB_SETFOREGROUND, MB_TOPMOST, MSG, MessageBoxW, PostMessageW, TranslateMessage, WINDOW_STYLE,
+    WM_CLOSE, WS_EX_TOPMOST, WS_POPUP, WS_VISIBLE,
 };
-use windows::core::w;
+use windows::core::{HSTRING, w};
 
 use crate::desktop::{SECRET, enabled};
 use crate::opened::{Fixture, bring, wait_for};
@@ -46,8 +46,12 @@ impl Screen {
     }
 
     pub fn at(&mut self, place: [f64; 2]) -> Option<AxNode> {
+        self.asks_at(place).recv().ok()?
+    }
+
+    fn asks_at(&mut self, place: [f64; 2]) -> Answer {
         let place = place.map(|side| side / 2.0);
-        self.backends.ax.at(place, &self.picture).unwrap()
+        self.backends.ax.one(One::At(place), &self.picture)
     }
 
     pub fn focus(&mut self) -> Option<AxNode> {
@@ -66,6 +70,45 @@ impl Screen {
             PlannedEvent::MouseUp { button },
         ]);
     }
+}
+
+/// Where a window of [`open_window`] is.
+const THERE: [f64; 2] = [700.0, 530.0];
+
+/// In front of all others, until the test ends. For a while it looks at no message, as an
+/// app that saves a file.
+fn open_window(class: &'static str, text: &'static str, style: i32, busy: Duration) {
+    let (tell, opened) = channel();
+    thread::spawn(move || {
+        let [class, text] = [class, text].map(HSTRING::from);
+        let style = WS_POPUP | WS_VISIBLE | WINDOW_STYLE(style as u32);
+        // SAFETY: a window of this thread, and its messages.
+        unsafe {
+            CreateWindowExW(
+                WS_EX_TOPMOST,
+                &class,
+                &text,
+                style,
+                600,
+                500,
+                300,
+                100,
+                None,
+                None,
+                None,
+                None,
+            )
+            .unwrap();
+            tell.send(()).unwrap();
+            thread::sleep(busy);
+            let mut message = MSG::default();
+            while GetMessageW(&mut message, None, 0, 0).0 > 0 {
+                let _ = TranslateMessage(&message);
+                DispatchMessageW(&message);
+            }
+        }
+    });
+    opened.recv().unwrap();
 }
 
 #[test]
@@ -112,43 +155,14 @@ fn a_rich_text_says_that_a_text_goes_into_it() {
         return;
     }
     let mut screen = Screen::open();
-    let (tell, opened) = channel();
-    thread::spawn(move || {
-        let style = WS_POPUP | WS_VISIBLE | WINDOW_STYLE(ES_MULTILINE as u32);
-        // SAFETY: a window of this thread, which looks at its messages until the test ends.
-        unsafe {
-            LoadLibraryW(w!("Msftedit.dll")).unwrap();
-            let (class, text) = (w!("RICHEDIT50W"), w!("Trains"));
-            CreateWindowExW(
-                WS_EX_TOPMOST,
-                class,
-                text,
-                style,
-                600,
-                500,
-                300,
-                100,
-                None,
-                None,
-                None,
-                None,
-            )
-            .unwrap();
-            tell.send(()).unwrap();
-            let mut message = MSG::default();
-            while GetMessageW(&mut message, None, 0, 0).0 > 0 {
-                let _ = TranslateMessage(&message);
-                DispatchMessageW(&message);
-            }
-        }
-    });
-    opened.recv().unwrap();
-    let place = [700.0, 530.0];
-    screen.click(place);
+    // SAFETY: a part of Windows, which has that text.
+    unsafe { LoadLibraryW(w!("Msftedit.dll")) }.unwrap();
+    open_window("RICHEDIT50W", "Trains", ES_MULTILINE, Duration::ZERO);
+    screen.click(THERE);
     let is_there = |node: &AxNode| node.role == "document";
     let keys = wait_for("text with the keys", || screen.focus().filter(is_there));
     assert_eq!(keys.takes_text, Some(true), "{keys:?}");
-    assert_eq!(screen.at(place), Some(keys));
+    assert_eq!(screen.at(THERE), Some(keys));
 }
 
 #[test]
@@ -182,43 +196,22 @@ fn the_ok_of_a_dialog_is_told_with_what_it_asks() {
     answered.join().unwrap();
 }
 
+/// A "Delete" without its name would go without a question.
 #[test]
-fn nobody_waits_for_an_app_that_hangs() {
+fn a_busy_app_is_heard_once_it_goes_on_and_nobody_stands_still_for_it() {
     if !enabled() {
         return;
     }
     let mut screen = Screen::open();
-    let (tell, hangs) = channel();
-    let (end, ends) = channel::<()>();
-    let app = thread::spawn(move || {
-        let (class, name, style) = (w!("BUTTON"), w!("Delete"), WS_POPUP | WS_VISIBLE);
-        // SAFETY: a window of this thread, which looks at none of its messages.
-        unsafe {
-            let window = CreateWindowExW(
-                WS_EX_TOPMOST,
-                class,
-                name,
-                style,
-                600,
-                500,
-                200,
-                60,
-                None,
-                None,
-                None,
-                None,
-            )
-            .unwrap();
-            tell.send(()).unwrap();
-            let _ = ends.recv();
-            DestroyWindow(window).unwrap();
-        }
-    });
-    hangs.recv().unwrap();
+    open_window("BUTTON", "Delete", 0, Duration::from_millis(400));
     let asked = Instant::now();
-    assert_eq!(screen.at([700.0, 530.0]), None);
+    let answer = screen.asks_at(THERE);
     let waited = asked.elapsed();
-    assert!(waited < Duration::from_secs(1), "{waited:?}");
-    drop(end);
-    app.join().unwrap();
+    assert!(waited < Duration::from_millis(100), "{waited:?}");
+    let says = answer
+        .recv_timeout(SAYS_WITHIN)
+        .map(|says| says.and_then(|node| node.title));
+    let after = asked.elapsed();
+    assert_eq!(says, Ok(Some("Delete".into())), "after {after:?}");
+    assert!(after > Duration::from_millis(300), "it was not busy: {after:?}");
 }

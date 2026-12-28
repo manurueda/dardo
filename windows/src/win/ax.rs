@@ -17,7 +17,7 @@
 
 mod alone;
 
-use dardo_console::backend::{Accessibility, Deed};
+use dardo_console::backend::{Accessibility, Answer, Deed, One, SAYS_SOON, SAYS_WITHIN};
 use dardo_console::plan::Mapping;
 use dardo_console::privacy::{AxNode, TargetBinding};
 use dardo_protocol::brain::AxElement;
@@ -257,18 +257,25 @@ impl Accessibility for WinAx {
         Ok(self.last.iter().map(|e| uia::to_ax(e, &start)).collect())
     }
 
-    fn at(&mut self, [x, y]: [f64; 2], picture: &Mapping) -> Result<Option<AxNode>, String> {
-        // The pixel that a click there goes to.
-        let (x, y) = picture.to_global((x.floor() as i64, y.floor() as i64));
-        let there = POINT {
-            x: x.floor() as i32,
-            y: y.floor() as i32,
-        };
-        Ok(alone::answer(Question::At(there), *picture))
+    fn focus(&mut self, picture: &Mapping) -> Result<Option<AxNode>, String> {
+        let answer = alone::ask(Question::Focus, *picture, SAYS_SOON);
+        Ok(answer.recv_timeout(SAYS_SOON).ok().flatten())
     }
 
-    fn focus(&mut self, picture: &Mapping) -> Result<Option<AxNode>, String> {
-        Ok(alone::answer(Question::Focus, *picture))
+    fn one(&mut self, which: One, picture: &Mapping) -> Answer {
+        let question = match which {
+            One::At(place) => {
+                // The pixel that a click there goes to.
+                let [x, y] = place.map(|side| side.floor() as i64);
+                let (x, y) = picture.to_global((x, y));
+                Question::At(POINT {
+                    x: x.floor() as i32,
+                    y: y.floor() as i32,
+                })
+            }
+            One::Keys => Question::Focus,
+        };
+        alone::ask(question, *picture, SAYS_WITHIN)
     }
 
     fn act(&mut self, target: TargetBinding, element: &AxElement, deed: &Deed) -> Result<(), String> {

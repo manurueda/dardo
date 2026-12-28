@@ -59,6 +59,9 @@ const REPORTS: Duration = Duration::from_millis(500);
 
 /// The brain waits a little longer for what is in all menus of an app.
 const TELLS_MENUS_WITHIN: Duration = Duration::from_millis(250);
+/// Of the one that a line chooses: whether the user is asked can hang on it, so
+/// the brain waits longer, and a little longer than this.
+const TELLS_COMMAND_WITHIN: Duration = Duration::from_millis(1300);
 /// An app that nobody has opened a menu of has to make them first. So they are read
 /// on when the brain waits no longer, and the next time they are there.
 const READS_MENUS_WITHIN: Duration = Duration::from_secs(1);
@@ -413,14 +416,15 @@ impl Session {
             _ => return None,
         };
         let desk = self.devices.desk.clone();
-        let found = off_thread(move || {
-            let app = desk.glance(app);
-            match way {
-                Some(way) => Some(command(&app, &way).into_iter().collect()),
-                None => commands(&app, Instant::now() + READS_MENUS_WITHIN),
-            }
+        let within = match way {
+            Some(_) => TELLS_COMMAND_WITHIN,
+            None => TELLS_MENUS_WITHIN,
+        };
+        let found = off_thread(move || match way {
+            Some(way) => Some(command(&desk.elements(app), &way).into_iter().collect()),
+            None => commands(&desk.glance(app), Instant::now() + READS_MENUS_WITHIN),
         });
-        let found = timeout(TELLS_MENUS_WITHIN, found).await.ok()??;
+        let found = timeout(within, found).await.ok()??;
         Some(found.into_iter().map(in_a_menu).collect())
     }
 

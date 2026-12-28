@@ -5,7 +5,7 @@
 use std::cell::{Cell, RefCell};
 use std::fs;
 use std::rc::Rc;
-use std::thread::sleep;
+use std::thread::{scope, sleep};
 use std::time::{Duration, Instant};
 
 use dardo_console::args::Args;
@@ -220,24 +220,74 @@ fn what_they_asked_for_goes_without_a_word_and_nothing_with_it() {
 /// Somebody writes in an editor, and the terminal is behind it. A page to read has
 /// the same role, and of this one the system says that a text goes into it.
 fn open_beside_an_editor(args: &Args) -> Result<Opened, String> {
-    const EDITOR: u64 = 7;
+    open_beside(args, "editor", ("document", "Text Editor"), true)
+}
+
+/// They work in this app, and this in it has the keys.
+fn open_beside(args: &Args, app: &str, (role, title): (&str, &str), takes_text: bool) -> Result<Opened, String> {
+    const ITS_WINDOW: u64 = 7;
     let opened = open(args)?;
     SCREEN.with_borrow(|screen| {
         let screen = screen.as_ref().expect("a screen that was opened");
         *screen.focus.borrow_mut() = Some(AxNode {
-            role: "document".into(),
-            title: Some("Text Editor".into()),
+            role: role.into(),
+            title: Some(title.into()),
             enabled: true,
             rect: [0, 0, 500, 700],
-            takes_text: Some(true),
+            takes_text: Some(takes_text),
             ..AxNode::default()
         });
         let mut desk = screen.desk.borrow_mut();
         desk.terminal = Some(FAKE_TERMINAL);
-        desk.shows(EDITOR, "editor", "A note");
-        desk.windows.as_mut().expect("windows").front = Some(EDITOR);
+        desk.shows(ITS_WINDOW, app, "A note");
+        desk.windows.as_mut().expect("windows").front = Some(ITS_WINDOW);
     });
     Ok(opened)
+}
+
+/// The same, and the app is busy.
+fn open_late(args: &Args, app: &str, has_the_keys: (&str, &str), takes_text: bool) -> Result<Opened, String> {
+    let opened = open_beside(args, app, has_the_keys, takes_text)?;
+    SCREEN.with_borrow(|screen| {
+        let screen = screen.as_ref().expect("a screen that was opened");
+        screen.takes.set(Duration::from_millis(400));
+    });
+    Ok(opened)
+}
+
+/// Else a "Delete" whose name comes late would be one that nobody is asked about.
+#[test]
+fn what_an_app_says_late_is_asked_about_all_the_same() {
+    type Opens = fn(&Args) -> Result<Opened, String>;
+    let pay: Opens = |args| open_late(args, "shop", ("button", "Pay now"), false);
+    let delete: Opens = |args| open_late(args, "mail", ("button", "Delete"), false);
+    let mail: Opens = |args| open_late(args, "mail", ("row", "Mail from Ana"), false);
+    let chat: Opens = |args| open_late(args, "slack", ("field", "Message Ana"), true);
+    let asks = |opens, line, question: &str| {
+        let system = System { open: opens, ..SYSTEM };
+        let home = Home::new(
+            env!("CARGO_BIN_EXE_dardo-console-fixture-claude"),
+            &[line, "done \"That is all\""],
+        );
+        let mut user = Script::new([]).replying(["no"]);
+        assert_eq!(home.does(&system, "look for the mail from Ana", &mut user), Ok(()));
+        let is_asked = matches!(&user.shown[..], [one] if one.starts_with(question));
+        assert!(is_asked, "{line}: {:?}", user.shown);
+        let posted = SCREEN.with_borrow(|screen| screen.as_ref().expect("a screen that was opened").posted.take());
+        assert_eq!(posted, [], "{line}");
+    };
+    // Each of them takes some seconds.
+    scope(|all| {
+        for (opens, line, question) in [
+            (mail, DELETE, "Delete it in 5 s."),
+            (delete, "press space", "Delete it in 5 s."),
+            (mail, "press delete", "Delete “Mail from Ana” in 5 s."),
+            (chat, "press enter", "Send the message in 5 s."),
+            (pay, "press enter", "Make the payment? "),
+        ] {
+            all.spawn(move || asks(opens, line, question));
+        }
+    });
 }
 
 /// They are asked about the text, and the model writes no line twice.

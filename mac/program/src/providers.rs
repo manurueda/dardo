@@ -143,7 +143,7 @@ mod tests {
         for (provider, live, vendor, name) in [
             ("openai:gpt-6-luna", "off", "openai", "OpenAI"),
             ("openai:gpt-6-luna", "openai:gpt-6-luna", "openai", "OpenAI"),
-            ("vercel:some/model", "off", "vercel", "Vercel"),
+            ("vercel:some/model", "off", "vercel", "Vercel AI Gateway"),
             (
                 "ollama:qwen3-vl:4b",
                 "gemini-live:gemini-live-1",

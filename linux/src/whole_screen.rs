@@ -1,20 +1,18 @@
 //! `Accessibility` for a session of the whole screen: what a click at a place
-//! would press, and what has the keys. A thread asks the apps, as each of them
-//! can hang.
+//! would press, and what has the keys. Every question has a thread of its own, as
+//! an app can be busy or hang, and nobody waits for one that is not about it.
 
-use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::mpsc::channel;
+use std::sync::{Arc, LazyLock};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dardo_console::backend::{Accessibility, Deed};
+use dardo_console::backend::{Accessibility, Answer, Deed, One, SAYS_SOON, SAYS_WITHIN};
 use dardo_console::plan::Mapping;
 use dardo_console::privacy::{AxNode, ProcessProbe, TargetBinding};
 use dardo_protocol::brain::AxElement;
 
 use crate::atspi::{Shown, Source, focus, target_apps, under};
-
-/// Nobody waits for an answer any longer.
-pub const TELLS_WITHIN: Duration = Duration::from_millis(150);
 
 /// Where the windows are, on a desktop that says it.
 pub trait Windows {
@@ -24,7 +22,7 @@ pub trait Windows {
     fn window_in_front(&mut self) -> Option<Shown>;
 }
 
-/// Who asks the apps.
+/// Who asks the apps one question.
 pub struct Reader {
     pub src: Box<dyn Source>,
     /// `None`: the desktop does not say where a window is, and on Wayland not
@@ -41,83 +39,60 @@ enum Question {
     Keys,
 }
 
-struct Asked {
-    number: u64,
-    question: Question,
-    picture: Mapping,
-    /// Until when somebody waits for the answer.
-    end: Instant,
-}
-
 impl Reader {
-    fn answer(&mut self, asked: &Asked) -> Option<AxNode> {
+    /// `end`: until when somebody waits for the answer.
+    fn answer(&mut self, question: Question, picture: &Mapping, end: Instant) -> Option<AxNode> {
         let (src, probe) = (self.src.as_mut(), self.probe.as_ref());
-        src.until(asked.end);
-        match asked.question {
+        src.until(end);
+        match question {
             Question::At(place) => {
                 let window = self.windows.as_mut()?.window_at(place)?;
                 let apps = target_apps(src, window.owner, probe).ok()?;
-                under(src, probe, &apps, &window, place, &asked.picture)
+                under(src, probe, &apps, &window, place, picture)
             }
             Question::Keys => {
                 let front = match &mut self.windows {
                     Some(windows) => Some(windows.window_in_front()?),
                     None => None,
                 };
-                focus(src, probe, front.as_ref(), &asked.picture)
+                focus(src, probe, front.as_ref(), picture)
             }
         }
     }
 }
+
+/// Gives each question its reader.
+pub type Readers = Box<dyn Fn() -> Reader + Send + Sync>;
 
 pub struct WholeScreen {
-    questions: Sender<Asked>,
-    answers: Receiver<(u64, Option<AxNode>)>,
-    asked: u64,
+    /// `None`: nobody can say anything, and the session goes on.
+    readers: Arc<LazyLock<Option<Readers>, Opens>>,
 }
 
+type Opens = Box<dyn FnOnce() -> Option<Readers> + Send>;
+
 impl WholeScreen {
-    /// `open` is done by the thread, as it takes a while. Without a reader
-    /// nobody can say anything, and the session goes on.
-    pub fn start(open: impl FnOnce() -> Result<Reader, String> + Send + 'static) -> WholeScreen {
-        let (questions, asked) = channel::<Asked>();
-        let (tell, answers) = channel();
-        let read = move || {
-            let Ok(mut reader) = open() else { return };
-            for asked in asked {
-                let is_late = Instant::now() >= asked.end;
-                let answer = if is_late { None } else { reader.answer(&asked) };
-                if tell.send((asked.number, answer)).is_err() {
-                    return;
-                }
-            }
-        };
-        let _ = thread::Builder::new().name("dardo-elements".into()).spawn(read);
-        WholeScreen {
-            questions,
-            answers,
-            asked: 0,
-        }
+    /// `open` is done by a thread, as it takes a while, and at once: some apps tell
+    /// nothing before.
+    pub fn start(open: impl FnOnce() -> Result<Readers, String> + Send + 'static) -> WholeScreen {
+        let opens: Opens = Box::new(|| open().ok());
+        let readers = Arc::new(LazyLock::new(opens));
+        let first = readers.clone();
+        let _ = thread::Builder::new()
+            .name("dardo-elements".into())
+            .spawn(move || LazyLock::force(&first).is_some());
+        WholeScreen { readers }
     }
 
-    fn ask(&mut self, question: Question, picture: &Mapping) -> Option<AxNode> {
-        self.asked += 1;
-        let end = Instant::now() + TELLS_WITHIN;
-        let asked = Asked {
-            number: self.asked,
-            question,
-            picture: *picture,
-            end,
+    fn ask(&self, question: Question, picture: &Mapping, within: Duration) -> Answer {
+        let (tell, answer) = channel();
+        let (readers, picture, end) = (self.readers.clone(), *picture, Instant::now() + within);
+        let asks = move || {
+            let reader = readers.as_ref().as_ref().map(|reader| reader());
+            let _ = tell.send(reader.and_then(|mut reader| reader.answer(question, &picture, end)));
         };
-        self.questions.send(asked).ok()?;
-        loop {
-            let left = end.saturating_duration_since(Instant::now());
-            // One of before can come late.
-            match self.answers.recv_timeout(left).ok()? {
-                (number, answer) if number == self.asked => return answer,
-                _ => {}
-            }
-        }
+        let _ = thread::Builder::new().name("dardo-element".into()).spawn(asks);
+        answer
     }
 }
 
@@ -131,19 +106,29 @@ impl Accessibility for WholeScreen {
         Err("no_target_app".into())
     }
 
-    fn at(&mut self, place: [f64; 2], picture: &Mapping) -> Result<Option<AxNode>, String> {
-        let [x, y] = place.map(|side| side.floor() as i64);
-        let (x, y) = picture.to_global((x, y));
-        Ok(self.ask(Question::At([x.floor() as i32, y.floor() as i32]), picture))
+    fn focus(&mut self, picture: &Mapping) -> Result<Option<AxNode>, String> {
+        let answer = self.ask(Question::Keys, picture, SAYS_SOON);
+        Ok(answer.recv_timeout(SAYS_SOON).ok().flatten())
     }
 
-    fn focus(&mut self, picture: &Mapping) -> Result<Option<AxNode>, String> {
-        Ok(self.ask(Question::Keys, picture))
+    fn one(&mut self, which: One, picture: &Mapping) -> Answer {
+        let question = match which {
+            One::At(place) => {
+                let [x, y] = place.map(|side| side.floor() as i64);
+                let (x, y) = picture.to_global((x, y));
+                Question::At([x.floor() as i32, y.floor() as i32])
+            }
+            One::Keys => Question::Keys,
+        };
+        self.ask(question, picture, SAYS_WITHIN)
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Mutex;
+    use std::sync::mpsc::{Receiver, TryRecvError};
+
     use super::*;
     use crate::atspi::testing::{APP, FakeBus, alive, obj};
 
@@ -188,13 +173,7 @@ mod tests {
     }
 
     fn answer(reader: &mut Reader, question: Question) -> Option<String> {
-        let asked = Asked {
-            number: 1,
-            question,
-            picture: PICTURE,
-            end: Instant::now(),
-        };
-        reader.answer(&asked)?.title
+        reader.answer(question, &PICTURE, Instant::now())?.title
     }
 
     #[test]
@@ -212,32 +191,47 @@ mod tests {
         assert_eq!(answer(&mut reader(None), Question::At([120, 180])), None);
     }
 
+    /// The other app says nothing before the test lets it.
+    struct Hangs(Arc<Mutex<Receiver<()>>>);
+
+    impl Windows for Hangs {
+        fn window_at(&mut self, place: [i32; 2]) -> Option<Shown> {
+            let window = TwoWindows.window_at(place)?;
+            if window.owner == OTHER {
+                let _ = self.0.lock().unwrap().recv();
+            }
+            Some(window)
+        }
+
+        fn window_in_front(&mut self) -> Option<Shown> {
+            self.window_at([500, 100])
+        }
+    }
+
     #[test]
-    fn an_answer_that_comes_late_is_not_taken_for_the_next_one() {
-        let (questions, asked) = channel();
-        let (tell, answers) = channel();
-        let mut screen = WholeScreen {
-            questions,
-            answers,
-            asked: 4,
-        };
-        let called = |title: &str| AxNode {
-            title: Some(title.into()),
-            ..AxNode::default()
-        };
-        tell.send((4, Some(called("Cancel")))).unwrap();
-        tell.send((5, Some(called("Delete")))).unwrap();
-        // The middle of that pixel, as the session gives it.
-        let found = screen.at([60.5, 90.5], &PICTURE).unwrap().unwrap();
-        assert_eq!(found.title.as_deref(), Some("Delete"));
-        let asked = asked.recv().unwrap();
-        assert!(matches!(asked.question, Question::At([121, 181])) && asked.number == 5);
+    fn an_app_that_hangs_keeps_nobody_else_waiting() {
+        let (goes_on, hangs) = channel();
+        let hangs = Arc::new(Mutex::new(hangs));
+        let readers: Readers = Box::new(move || reader(Some(Box::new(Hangs(hangs.clone())))));
+        let mut screen = WholeScreen::start(|| Ok(readers));
+        // The middle of a pixel, as the session gives it.
+        let hung = screen.one(One::At([255.5, 90.5]), &PICTURE);
+        let go = screen.one(One::At([60.5, 90.5]), &PICTURE).recv().unwrap();
+        assert_eq!(go.unwrap().title.as_deref(), Some("Go"));
+        assert_eq!(
+            screen.focus(&PICTURE),
+            Ok(None),
+            "it has the keys, and the picture goes without it"
+        );
+        assert_eq!(hung.try_recv(), Err(TryRecvError::Empty));
+        goes_on.send(()).unwrap();
+        assert_eq!(hung.recv(), Ok(None));
     }
 
     #[test]
     fn without_accessibility_nobody_can_say_and_nothing_ends() {
         let mut screen = WholeScreen::start(|| Err("no bus".into()));
-        assert_eq!(screen.at([60.5, 90.5], &PICTURE), Ok(None));
+        assert_eq!(screen.one(One::At([60.5, 90.5]), &PICTURE).recv(), Ok(None));
         assert_eq!(screen.focus(&PICTURE), Ok(None));
     }
 }

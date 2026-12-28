@@ -67,6 +67,9 @@ impl World {
             ScriptedModel::new(replies),
             Rc::<Notify>::default(),
         );
+        // Each reply is for their words. A model that is shown the screen while they still talk would spend one on that,
+        // and whether it is shown hangs on which of its two pictures the film has just then.
+        model.is_paid.set(true);
         let hears_them = settings.live;
         // One on their computer, for those who chose it. Nobody is there: the model is played.
         let theirs = home(&[("DARDO_VLLM_BASE_URL", "http://127.0.0.1:1/v1")]);
@@ -154,7 +157,7 @@ impl World {
         in_time(self.app.is_told()).await;
     }
 
-    /// What it did to the screen since the last look: "click", the keys, the text. A wheel turns in many small steps.
+    /// What it did to the screen since the last look: "click", the keys, the text.
     pub fn did(&self) -> Vec<String> {
         let sent = self.mac.sent.sent().into_iter();
         let did = sent.filter_map(|(input, _)| match input {
@@ -164,12 +167,11 @@ impl World {
             Input::Scroll { .. } => Some("scroll".into()),
             _ => None,
         });
-        let mut did: Vec<String> = did.collect();
-        did.dedup_by(|a, b| a == b && a == "scroll");
-        did
+        in_one_turn(did.collect())
     }
 
-    /// What it does next.
+    /// What it does next. The hands press one key after the other, on a thread of their own, and may be in the middle
+    /// of that.
     pub async fn does(&self) -> Vec<String> {
         let mut did = vec![];
         self.comes(|| {
@@ -177,7 +179,9 @@ impl World {
             !did.is_empty()
         })
         .await;
-        did
+        self.hands_are_through().await;
+        did.extend(self.did());
+        in_one_turn(did)
     }
 
     /// So many of the things they asked for are over, whatever came of them.
@@ -215,6 +219,12 @@ impl World {
         self.clock.take();
         go_on
     }
+}
+
+/// A wheel turns in many small steps.
+fn in_one_turn(mut did: Vec<String>) -> Vec<String> {
+    did.dedup_by(|a, b| a == b && a == "scroll");
+    did
 }
 
 /// What never comes fails the test that waits for it. Without this it would wait for ever, and say nothing.

@@ -27,6 +27,7 @@ use serde_json::{Map, Value};
 use self::asking::Asked;
 pub use self::asking::Standing;
 use self::coming_back::{Agreed, ComingBack};
+use self::looking::Silent;
 use self::opening::Opening;
 use self::shown::Shown;
 use self::talking::Talk;
@@ -91,6 +92,7 @@ pub struct Client {
     /// The app with a form that can be read and that nobody may see, when the
     /// whole screen is shown.
     form: Option<TargetBinding>,
+    silent: Vec<Silent>,
     /// Lines that wait for their turn.
     queue: VecDeque<WireCommand>,
     /// When the `wait` that is the first of them is over.
@@ -145,6 +147,7 @@ impl Client {
             seen: None,
             hidden: false,
             form: None,
+            silent: vec![],
             queue: VecDeque::new(),
             wake: None,
             done: None,
@@ -199,7 +202,8 @@ impl Client {
         self.heed_the_opening()?;
         let picture = shows.then_some(self.due);
         let opens = self.opening.as_ref().map(|opening| opening.next);
-        let first = [picture, self.wake, opens].into_iter().flatten().min();
+        let says = self.heed_the_apps();
+        let first = [picture, self.wake, opens, says].into_iter().flatten().min();
         let until = first.map(|first| first.saturating_duration_since(self.link.now()));
         self.hear(until.map_or(within, |until| within.min(until)))
     }

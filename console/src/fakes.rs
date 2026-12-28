@@ -5,12 +5,15 @@
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
+use std::sync::mpsc::channel;
+use std::thread;
+use std::time::Duration;
 
 use dardo_picture::Picture;
 use dardo_protocol::Mode;
 use dardo_protocol::brain::AxElement;
 
-use crate::backend::{Accessibility, Backends, Capture, Deed, Desk, Frame, Input, Window, Windows};
+use crate::backend::{Accessibility, Answer, Backends, Capture, Deed, Desk, Frame, Input, One, Window, Windows};
 use crate::places::{App, Place, Places};
 use crate::plan::{Held, Mapping, PlannedEvent};
 use crate::privacy::{AxNode, CapturePlan, ProcessProbe, TargetBinding, WindowInfo};
@@ -92,8 +95,21 @@ pub struct FakeAccessibility {
     pub tree: Rc<RefCell<Vec<AxNode>>>,
     /// What has the keys.
     pub focus: Rc<RefCell<Option<AxNode>>>,
+    /// How long the app needs to say what one of them is.
+    pub takes: Rc<Cell<Duration>>,
     pub acted: Rc<RefCell<Vec<(String, Deed)>>>,
     pub reads: Rc<RefCell<Vec<TargetBinding>>>,
+}
+
+impl FakeAccessibility {
+    fn at(&self, [x, y]: [f64; 2]) -> Option<AxNode> {
+        let is_in = |start: i64, length: i64, place: f64| (start as f64..(start + length) as f64).contains(&place);
+        let is_there = |node: &&AxNode| {
+            let [left, top, w, h] = node.rect;
+            is_in(left, w, x) && is_in(top, h, y)
+        };
+        self.tree.borrow().iter().find(is_there).cloned()
+    }
 }
 
 impl Accessibility for FakeAccessibility {
@@ -106,16 +122,25 @@ impl Accessibility for FakeAccessibility {
         self.acted.borrow_mut().push((name, deed.clone()));
         Ok(())
     }
-    fn at(&mut self, [x, y]: [f64; 2], _picture: &Mapping) -> Result<Option<AxNode>, String> {
-        let is_in = |start: i64, length: i64, place: f64| (start as f64..(start + length) as f64).contains(&place);
-        let is_there = |node: &&AxNode| {
-            let [left, top, w, h] = node.rect;
-            is_in(left, w, x) && is_in(top, h, y)
-        };
-        Ok(self.tree.borrow().iter().find(is_there).cloned())
-    }
     fn focus(&mut self, _picture: &Mapping) -> Result<Option<AxNode>, String> {
         Ok(self.focus.borrow().clone())
+    }
+    fn one(&mut self, which: One, _picture: &Mapping) -> Answer {
+        let (tell, answer) = channel();
+        let found = match which {
+            One::At(place) => self.at(place),
+            One::Keys => self.focus.borrow().clone(),
+        };
+        let takes = self.takes.get();
+        let says = move || {
+            thread::sleep(takes);
+            let _ = tell.send(found);
+        };
+        match takes {
+            Duration::ZERO => says(),
+            _ => drop(thread::spawn(says)),
+        }
+        answer
     }
 }
 
@@ -306,6 +331,7 @@ pub struct FakeHandles {
     pub looks: Rc<Cell<bool>>,
     pub tree: Rc<RefCell<Vec<AxNode>>>,
     pub focus: Rc<RefCell<Option<AxNode>>>,
+    pub takes: Rc<Cell<Duration>>,
     pub acted: Rc<RefCell<Vec<(String, Deed)>>>,
     pub ax_reads: Rc<RefCell<Vec<TargetBinding>>>,
     pub posted: Rc<RefCell<Vec<(Mode, PlannedEvent)>>>,
@@ -340,6 +366,7 @@ pub fn backends(target: Option<TargetBinding>) -> (Backends, FakeHandles) {
         looks: capture.looks.clone(),
         tree: ax.tree.clone(),
         focus: ax.focus.clone(),
+        takes: ax.takes.clone(),
         acted: ax.acted.clone(),
         ax_reads: ax.reads.clone(),
         posted: input.posted.clone(),

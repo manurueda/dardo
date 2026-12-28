@@ -98,6 +98,8 @@ pub struct FakeHands {
     /// What has the keys, and how often it was asked.
     pub keys: RefCell<Option<Arc<Element>>>,
     pub asked_keys: Cell<usize>,
+    /// How long it takes to say what has them.
+    pub tells_in: Cell<Duration>,
     /// What an app asks by the time that the judge has looked, one time after the
     /// other.
     pub app_asks: RefCell<VecDeque<&'static str>>,
@@ -162,7 +164,13 @@ impl Hands for FakeHands {
 
     fn keys(&self) -> LocalBoxFuture<'static, Option<Arc<Element>>> {
         self.asked_keys.update(|asked| asked + 1);
-        Box::pin(ready(self.keys.borrow().clone()))
+        let (keys, tells_in) = (self.keys.borrow().clone(), self.tells_in.get());
+        Box::pin(async move {
+            if !tells_in.is_zero() {
+                sleep(tells_in).await;
+            }
+            keys
+        })
     }
 
     fn can_tell(&self, _: &[Point]) -> bool {
@@ -325,6 +333,7 @@ impl World {
                 command: RefCell::default(),
                 keys: RefCell::default(),
                 asked_keys: Cell::default(),
+                tells_in: Cell::default(),
                 app_asks: RefCell::default(),
                 stranger: Cell::default(),
                 has_theirs: Cell::default(),
