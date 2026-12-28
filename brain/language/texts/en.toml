@@ -1751,11 +1751,11 @@ new.how_to_change.does = "How to change it: “Models”, on Dardo’s page at G
 # “Yours” is the AI that they take. Whoever writes this wants to hear how well it works.
 new.tried_with_claude.does = "Dardo is tried with Claude: tell me how it does with yours"
 # Of the screen it gets pictures. What they say is written down on this Mac, and only the words go out.
-new.what_it_gets.does = "Whoever thinks gets your words and your screen, not your voice"
+new.what_it_gets.does = "Whoever thinks gets your words and screen, not your voice"
 # “Too”: as their voice does with every one of them.
 new.on_this_mac.does = "With an AI on this Mac, your screen stays here too"
 # One that fits on a Mac, with four billion parameters. Of five orders that were spoken it came to the end of none.
-new.small_ones.does = "A small AI is for one typed step at a time, not for your voice"
+new.small_ones.does = "A small AI is for single typed steps, not for your voice"
 new.nothing_changes.does = "If you change nothing, Claude thinks for Dardo as before"
 # In a terminal, such as “rm”. What they had said against it held only for what is deleted in an app.
 better.commands_wait = "After “don’t delete anything”, commands that delete wait too"
