@@ -24,6 +24,7 @@ use crate::effect::{Effect, Effects};
 use crate::fields::{is_mail, is_search};
 use crate::misread::speaks_of_what_is_kept;
 use crate::reading::normalize;
+use crate::refused::refused_in;
 use crate::rows;
 use crate::several::says_not_elsewhere;
 use crate::spoken::{any_name_of, begins, pattern, plain, whole, word};
@@ -870,6 +871,7 @@ impl Wants {
         if ONLY_WRITTEN.is_match(line) && !WRITTEN_GOES_OUT.is_match(line) {
             unwanted.effects.insert(Effect::Sends);
         }
+        unwanted.effects.extend(refused_in(line, &wanted.effects));
         // A no that names nothing is for whatever waits.
         if nothing || is_no && wanted.is_nothing() && unwanted.is_nothing() {
             return self.refuse_all();

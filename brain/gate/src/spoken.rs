@@ -12,7 +12,7 @@ use crate::reading::normalize;
 use crate::word_tables as tables;
 
 /// What stands for a name in braces.
-const NAMES: [(&str, &str); 20] = [
+const NAMES: [(&str, &str); 32] = [
     // "envíaselo", "bórralas"
     ("{it}", "(?:me|te|se|nos|os)?(?:l[aoe]s?)?"),
     // The same, but not for who talks: "respóndele", no "respóndeme".
@@ -41,6 +41,46 @@ const NAMES: [(&str, &str); 20] = [
     ("{word}", "(?:[^a ][^ ]*|a(?:[^n ][^ ]*)?|an(?:[^d ][^ ]*)?|and[^ ]+)"),
     // In English what follows is what they do not want. A "no" is not that: "there is no order".
     ("{dont}", "(?:don't|dont|do not|never|without)"),
+    // What must not be, and what went out or away when it was.
+    (
+        "{must_not}",
+        "(?:(?:must|should|shall)(?: not|n't)|(?:not|n't) to)(?: yet)?",
+    ),
+    ("{shall}", "(?:should|must|may|shall|is to|are to|gets?|is allowed to)"),
+    (
+        "{sent}",
+        "(?:go out|(?:be )?(?:sent|posted|published|submitted|forwarded|shared|e-?mailed|mailed))",
+    ),
+    (
+        "{gone}",
+        "(?:be |get )?(?:deleted|removed|erased|trashed|thrown (?:away|out)|lost|wiped|uninstalled)",
+    ),
+    (
+        "{hold_off}",
+        "(?:hold(?:ing)? off(?: on| with)?|refrain(?:ing)? from|avoid|wait with)",
+    ),
+    // It ends there, or says until when.
+    ("{yet}", r"(?:$|[^\w ]|{later})"),
+    (
+        "{later}",
+        "(?: (?:todavia|aun|de momento|por ahora|hoy|hasta|antes|sin|yet|now|for now|today|until|till|before|\
+         without|unless)\\b)",
+    ),
+    // It ends there, or something else is asked for.
+    (
+        "{no_more}",
+        r"(?:$|[^\w ]| (?:and|y|e|please|por favor|for now|por ahora|de momento|safe|though|there|you find)\b)",
+    ),
+    (
+        "{this}",
+        "(?:it|them|this|that|everything|the (?:e-?mail|mail|message|reply|answer|post|text|letter)s?)",
+    ),
+    ("{all_of_it}", "(?:everything|it all|them all|all of (?:it|them|that))"),
+    ("{no_file}", r"(?:nada|ningun\w*|ni un\w*|(?:el|la|{these}) {file})"),
+    (
+        "{these}",
+        "(?:the|my|our|your|these|those|los|las|mis|nuestr[oa]s|est[oa]s|es[oa]s)",
+    ),
     // What costs, and what somebody writes down to do later.
     (
         "{buy}",

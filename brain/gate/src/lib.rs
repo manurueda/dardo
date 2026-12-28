@@ -73,6 +73,7 @@ mod payment;
 mod person;
 mod question;
 mod reading;
+mod refused;
 mod removes;
 mod reply;
 mod risk;

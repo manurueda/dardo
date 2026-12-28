@@ -920,6 +920,62 @@ pub(crate) const NOTHING_PAID: &[&str] = &[
     "(?:no|nunca) l[ao]s? (?:pidas|vendas|renueves)(?:{now}| (?:hasta|antes))|no pidas nada",
     "sin (?:(?:pedir|reservar|contratar)l[ao]s?|reservar|contratar){now}",
 ];
+/// What they do not want, in words that no request has: "it must not go out yet", "nothing should be deleted".
+pub(crate) const REFUSED: &[(Effect, &[&str])] = &[
+    (
+        Effect::Sends,
+        &[
+            "{must_not} {sent}",
+            "(?:may|can)(?: not|not|'t) {sent}{later}",
+            "(?:nothing|none|no {file}) {shall} {sent}|nothing goes out{later}",
+            r"(?:don't|dont|do not|never) (?:want|let) (?:\w+ ){1,3}(?:to )?{sent}",
+            "{hold_off} (?:sending|posting|publishing|submitting|forwarding|replying|answering|sharing|e-?mailing)",
+            "wait to (?:send|post|publish|submit|forward|reply|answer|share)|(?:send|post|publish) nothing{yet}",
+            "(?:leave|keep) the sending (?:to|for) me|(?:leave|keep) {this} (?:unsent|there{yet})",
+            "(?:leave|keep|save|put) {this} (?:in|to|as|into) (?:my |the |your )?drafts",
+            // "Recorta la foto para que no salga."
+            "no salgan?{later}|(?:pero|y) que no salgan?{yet}|no (?:quiero|dejes) que salgan?{yet}",
+            "no (?:deben?|deberian?|tienen? que|han? de) (?:salir{yet}|ser (?:envi|mand|public|compart)[ai]d[oa]s?)",
+            r"nada (?:de|debe|deberia|puede|se|tiene que|ha de) (?:envi|mand|public|salir|contest|respond|compart)\w*",
+            "(?:espera(?:te)?|aguanta) (?:para|con|a) (?:enviar|mandar|publicar|contestar|responder){it}",
+            "(?:aguanta|espera con|retrasa|pospon|aplaza|reten|frena) el envio|deja el envio (?:para|en mis manos)",
+            "(?:del|el) envio (?:me encargo|me ocupo|lo hago) yo",
+            r"(?:deja|guarda|pon|mete|manten)(?:me)?(?:l[oa]s?| (?:el|la) \w+) (?:en|entre|como) (?:los |mis )?borradores",
+            "deja(?:me)?l[oa]s? (?:solo |ya )?escrit[oa]s?{yet}",
+        ],
+    ),
+    (
+        Effect::Deletes,
+        &[
+            "{must_not} {gone}",
+            r"(?:nothing|none(?: of \w+(?: \w+)?)?|no {file}) {shall} {gone}",
+            "(?:so|that|sure|ensure) nothing (?:is|gets) {gone}",
+            r"(?:don't|dont|do not) want (?:\w+ ){1,3}(?:to )?{gone}",
+            r"(?:don't|dont|do not|never|without) (?:want to )?(?:lose|losing) (?:any\w*|a {file}|(?:the|my) {file})",
+            "{hold_off} (?:deleting|removing|erasing|throwing|discarding|uninstalling)",
+            "(?:delete|remove|erase|discard|throw away) nothing{yet}",
+            "no (?:deben?|deberian?|tienen? que|han? de) ser (?:borr|elimin)ad[oa]s?",
+            r"nada (?:de|debe|deberia|puede|se|tiene que|ha de) (?:borr|elimin|perd|pierd|quit|tir)\w*",
+            r"(?:no|sin) (?:(?:quiero|quisiera|hay|que|se|me|debes?|vayas|a) )*(?:perder|pierd[ae][sn]?)(?:se)? {no_file}",
+            "no (?:me )?toques {no_file}",
+        ],
+    ),
+    (
+        Effect::Pays,
+        &["{hold_off} (?:paying|buying|ordering|booking|purchasing)"],
+    ),
+    (Effect::Closes, &["{hold_off} (?:closing|quitting)"]),
+];
+/// They want all of it to stay. Where they also want some of it gone, it is about the rest.
+pub(crate) const KEPT: &[&str] = &[
+    "keep (?:{all_of_it}|(?:all|every|each)(?: (?:of )?{these})? {file}){no_more}",
+    "leave (?:{all_of_it}|(?:all )?{these} {file}) \
+     (?:alone|untouched|in place|(?:as|where) (?:it|they) (?:is|are|was|were))",
+    "(?:conserva|guarda|manten)(?:me)?(?:l[oa]s?)? (?:tod[oa]s?(?: {these})?(?: {file})?|cada {file}){no_more}",
+    "deja(?:me)?(?:l[oa]s?)? (?:tod[oa]s?|(?:tod[oa]s )?{these} {file}) \
+     (?:(?:como|donde) esta(?:ba)?n?|tal cual|en su sitio)",
+    "quedate con tod[oa]s?{no_more}",
+];
 /// They do it themselves. In "tell Ana I'll send it" that is what she hears.
 pub(crate) const THEMSELVES: &[&str] = &[
     r"(?:i'll|i will|let me) (?:\w+ )?(?:send|press|hit|click|submit|post|publish|reply|answer|do (?:it|that))\b",
@@ -987,8 +1043,8 @@ pub(crate) const NOTHING_OF_IT: &[&str] = &[
 ];
 
 /// All of a clause: what was said before it does not count any more.
-pub(crate) const TAKES_BACK: &str =
-    "no+|espera(?:te)?|para|quieto|dejalo|olvidalo|cancela|wait|stop|hold on|cancel|never ?mind|leave it";
+pub(crate) const TAKES_BACK: &str = "no+|espera(?:te)?|para|quieto|dejalo|olvidalo|cancela|wait|stop|hold on|\
+    hold off(?: (?:on|with) (?:it|that|this))?(?: for now)?|cancel|never ?mind|leave it";
 
 /// A text that is only written, for now.
 pub(crate) const ONLY_WRITTEN: &str = "borrador|draft";
@@ -1165,7 +1221,7 @@ pub(crate) const DONE: &[&str] = &[
 /// "vale" to "tick the box" has not ticked it.
 pub(crate) const AT_IT: &[&str] = &[
     "ok|okay|sure(?: thing)?|all right|alright|of course|(?:i'm )?(?:on it|doing it|coming)|i will|i'll do it|wait|\
-     hold on|hang on|(?:one|a|just a) (?:moment|second|minute)|not yet",
+     hold o(?:n|ff)|hang on|(?:one|a|just a) (?:moment|second|minute)|not yet",
     "vale|okey|venga|claro(?: que si)?|de acuerdo|por supuesto|(?:(?:ya|ahora) )*voy(?: a ello)?|(?:estoy )?en ello|\
      (?:ahora )?lo hago|espera(?:te)?|un (?:momento|momentito|segundo|minuto)|(?:todavia|aun) no",
 ];
@@ -1177,7 +1233,7 @@ pub(crate) const NO: &str = "nope|nah|not|never|don't|dont|hang on|forget it|(?:
 /// What somebody says who takes back what they wanted, or wants it otherwise, without a "no". It can mean something else
 /// as well ("leave the tab open"), so it is only for whoever asks them once more because of it.
 pub(crate) const MAY_TAKE_BACK: &str = "actually|after all|on second thoughts?|changed my mind|i(?:'d| would) rather|\
-    (?:keep|leave) (?:it|that|this|them|those|these|the|my|his|her|their|everything)|never mind|hold on|hang on|\
+    (?:keep|leave) (?:it|that|this|them|those|these|the|my|his|her|their|everything)|never mind|hold o(?:n|ff)|hang on|\
     (?:forget|skip|scratch) (?:it|that|this|them|those|these|the|about)|cancel|myself|\
     not (?:to|the|that|this|those|these|him|her|them|now|yet|today)|\
     let me (?:do|read|see|look|check|think|finish|write|send)|\
