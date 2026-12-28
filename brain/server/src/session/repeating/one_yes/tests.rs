@@ -792,9 +792,8 @@ async fn behind_their_windows_somebody_looks_for_a_draft_in_the_chat_itself() {
         world.app.shows.replace(vec![theirs, button("")]);
         world.app.cuts.set("");
         world.app.alone.set(alone);
-        let mut choices = world.services.decider.choices.borrow_mut();
-        choices.insert("is_begun".into(), stands.into());
-        drop(choices);
+        let decider = &world.services.decider;
+        decider.choices.borrow_mut().insert("is_begun".into(), stands.into());
         begins(&world, ASKS, true).await.unwrap();
         pass(30).await;
         assert_eq!(
