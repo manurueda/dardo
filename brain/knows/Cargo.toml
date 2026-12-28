@@ -1,0 +1,13 @@
+[package]
+name = "dardo-knows"
+description = "What Dardo knows of its user: sentences, and a card for each name, in one file that they can read and change"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+dardo-kernel.workspace = true
+dardo-language.workspace = true
+dardo-lines.workspace = true
+dardo-text.workspace = true

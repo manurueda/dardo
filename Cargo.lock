@@ -727,6 +727,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "dardo-knows"
+version = "0.0.0"
+dependencies = [
+ "dardo-kernel",
+ "dardo-language",
+ "dardo-lines",
+ "dardo-text",
+]
+
+[[package]]
 name = "dardo-language"
 version = "0.0.0"
 dependencies = [
