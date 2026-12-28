@@ -90,7 +90,8 @@ pub enum Tells {
 pub enum Wish {
     /// They typed or said what the keys mean: to be heard, or not to be.
     Hear(bool),
-    /// Until then nobody could hear them all the time.
+    /// Nobody could hear them now, whatever it is open for, and until then it does not open
+    /// again by itself.
     Rest(Instant),
     /// They are asked something else meanwhile, or not any more: nothing of what they say
     /// then is for Dardo.
@@ -406,7 +407,10 @@ impl Listening {
     fn heed_the_session(&mut self) -> bool {
         loop {
             match self.wishes.try_recv() {
-                Ok(Wish::Rest(until)) => self.rests = Some(until),
+                Ok(Wish::Rest(until)) => {
+                    self.rests = Some(until);
+                    (self.holds, self.greets) = (false, self.greets && self.converses);
+                }
                 Ok(Wish::Stand(stands)) => self.stands = stands,
                 Ok(Wish::Hear(true)) => self.hears_them(),
                 Ok(Wish::Hear(false)) if self.converses => self.switch(false),

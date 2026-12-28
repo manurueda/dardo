@@ -357,6 +357,8 @@ impl Client {
                     Closed::ForAnother | Closed::ForNobody => self.end_live()?,
                 }
             }
+            // It closes in a moment.
+            News::Tells(Tells::Listens) if talk.is_late => {}
             News::Tells(what) => {
                 let says = told(&what, &talk.way, talk.knows_how, self.tongue.texts());
                 if what == Tells::Listens {

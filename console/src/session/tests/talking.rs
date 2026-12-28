@@ -883,6 +883,63 @@ fn with_the_keys_down_they_read_each_time_that_it_sees_nothing() {
     assert_eq!(they.heard(), all);
 }
 
+/// Nobody hears what they say then, however long it stays open. They have typed `unmute`, so no
+/// key goes up that closes it.
+#[test]
+fn what_opened_for_one_thing_closes_when_it_sees_nothing_and_the_next_time_they_are_heard() {
+    let (mut they, is_locked) = at_a_screen_that_locks(None, false);
+    is_locked.set(true);
+    they.world.client.types("unmute").unwrap();
+    they.listens();
+    they.room.gives(Heard::Hears);
+    they.goes_on();
+    assert_eq!(they.world.client.words(), [SEES_NOTHING], "and not that it listens");
+    they.goes_on();
+    assert!(!they.room.is_open());
+    they.closes();
+    is_locked.set(false);
+    they.heard();
+    they.world.client.types("unmute").unwrap();
+    they.goes_on();
+    they.room.gives(Heard::Hears);
+    they.room.sounds(1);
+    they.goes_on();
+    let says = "I am listening. Type mute when you have said it.";
+    assert_eq!(they.world.client.words(), [says]);
+    they.world.client.types("mute").unwrap();
+    they.goes_on();
+    they.closes();
+    let all = ["picture", ev::FRAME_META, "sound", ev::INPUT_AUDIO_END];
+    assert_eq!(they.heard(), all);
+}
+
+/// With the keys that the desktop has for it, a short press unmutes it, and it opens before
+/// anybody knows how short that is.
+#[test]
+fn whoever_unmutes_it_while_it_sees_nothing_is_heard_once_it_does() {
+    let talk = |down| UserEventKind::Talk { down };
+    let (they, is_locked) = at_a_screen_that_locks(None, true);
+    let mut they = they.converses();
+    they.hums = false;
+    they.world.client.types("mute").unwrap();
+    they.goes_on();
+    they.closes();
+    is_locked.set(true);
+    they.world.user_does(talk(true), 5.0);
+    they.goes_on();
+    assert_eq!(they.world.client.words().last().unwrap(), SEES_NOTHING);
+    they.listens();
+    they.world.user_does(talk(false), 5.1);
+    they.goes_on();
+    is_locked.set(false);
+    they.heard();
+    they.wait(Duration::from_secs(1));
+    they.room.sounds(1);
+    they.goes_on();
+    let all = ["picture", ev::FRAME_META, ev::LIVE_START, "sound"];
+    assert_eq!(they.heard(), all);
+}
+
 /// It does not come back, and without a voice nobody would look again.
 #[test]
 fn a_closed_app_ends_the_session_of_whoever_talks_too() {
