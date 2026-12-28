@@ -1740,6 +1740,26 @@ today = "{number}, today"
 yesterday = "{number}, yesterday"
 dated = "{number}, {date}"
 
+[news."0.6.0"]
+date = 2026-12-28
+# An AI here is whoever thinks for Dardo: it reads what they ask for, looks at their screen and says what to press. That
+# was Claude. It may be a plan of theirs, a service with a key that they pay for each use, or a program on this Mac.
+new.others_think.does = "Other AIs can think for Dardo, such as ChatGPT or Gemini"
+# It is a line in the terminal, and stands there. What is in quotes is the title of that part of the page, `models.title`
+# in docs/readme/texts.
+new.how_to_change.does = "How to change it: “Models”, on Dardo’s page at GitHub"
+# “Yours” is the AI that they take. Whoever writes this wants to hear how well it works.
+new.tried_with_claude.does = "Dardo is tried with Claude: tell me how it does with yours"
+# Of the screen it gets pictures. What they say is written down on this Mac, and only the words go out.
+new.what_it_gets.does = "Whoever thinks gets your words and your screen, not your voice"
+# “Too”: as their voice does with every one of them.
+new.on_this_mac.does = "With an AI on this Mac, your screen stays here too"
+# One that fits on a Mac, with four billion parameters. Of five orders that were spoken it came to the end of none.
+new.small_ones.does = "A small AI is for one typed step at a time, not for your voice"
+new.nothing_changes.does = "If you change nothing, Claude thinks for Dardo as before"
+# In a terminal, such as “rm”. What they had said against it held only for what is deleted in an app.
+better.commands_wait = "After “don’t delete anything”, commands that delete wait too"
+
 [news."0.5.8"]
 date = 2026-12-28
 # The box under its icon has the address of that account. Some have several, for themselves and for their work, and the plan

@@ -2435,6 +2435,24 @@ yesterday = "{number}, ayer"
 # en: {number}, {date}
 dated = "{number}, {date}"
 
+[news."0.6.0"]
+# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
+new.others_think.does = "Otras IA pueden pensar por Dardo, como ChatGPT o Gemini"
+# en: How to change it: “Models”, on Dardo’s page at GitHub
+new.how_to_change.does = "Cómo cambiar: «Modelos», en la página de Dardo en GitHub"
+# en: Dardo is tried with Claude: tell me how it does with yours
+new.tried_with_claude.does = "Dardo está probado con Claude: cuéntame qué tal con la tuya"
+# en: Whoever thinks gets your words and your screen, not your voice
+new.what_it_gets.does = "Quien piensa recibe tus palabras y tu pantalla, no tu voz"
+# en: With an AI on this Mac, your screen stays here too
+new.on_this_mac.does = "Con una IA en este Mac, tu pantalla tampoco sale de aquí"
+# en: A small AI is for one typed step at a time, not for your voice
+new.small_ones.does = "Una IA pequeña es para un paso escrito, no para tu voz"
+# en: If you change nothing, Claude thinks for Dardo as before
+new.nothing_changes.does = "Si no cambias nada, piensa Claude, como hasta ahora"
+# en: After “don’t delete anything”, commands that delete wait too
+better.commands_wait = "Tras «no borres nada», también esperan las órdenes que borran"
+
 [news."0.5.8"]
 # en: The panel shows which Claude account pays
 new.whose_account.does = "El panel dice qué cuenta de Claude paga"
