@@ -10,10 +10,11 @@ use dardo_text::unicode::{lower_without_marks, nfkc};
 use super::{IS, WHOSE};
 
 /// With [`IS`] and [`WHOSE`] the small words that a sentence may need. They say nothing
-/// themselves, and none of them says no.
-const JOINS: [&str; 36] = [
+/// themselves, and none of them says no: "ni" stands behind one that does.
+const JOINS: [&str; 40] = [
     "a", "al", "am", "an", "and", "as", "at", "be", "by", "como", "con", "de", "del", "e", "en", "for", "i", "in",
-    "it", "lo", "m", "me", "of", "on", "para", "por", "que", "re", "s", "se", "soy", "to", "un", "una", "with", "y",
+    "it", "lo", "m", "me", "ni", "nor", "o", "of", "on", "or", "para", "por", "que", "re", "s", "se", "soy", "to",
+    "un", "una", "with", "y",
 ];
 
 /// More of them, in the languages that Dardo hears. They are in every request and on every page, and do not say what

@@ -26,6 +26,8 @@ struct Ways {
     gone: &'static str,
     /// What makes the contrary of a sentence.
     not: &'static str,
+    /// What they have just said is put right, or goes on: "better", "sorry", "also".
+    right: &'static str,
 }
 
 /// As [`Language::ALL`](dardo_text::Language::ALL) has them.
@@ -46,6 +48,7 @@ const ALL: [Ways; 14] = [
                take {some}(?:out|away|off|back)|take (?:out|away|off|back)|get rid of|wrong|not (?:true|right|so)|stop|\
                chang{any}",
         not: "no|not|never|nor|neither|without|[^ ]+n't|dont|doesnt|didnt|isnt|arent|cant|wont",
+        right: "better|sorry|i mean|i meant|actually|rather|instead|also|too|as well|make (?:that|it)|put (?:that|it) right|correct{any}",
     },
     // Spanish. The ear loses the beginning of "apunta que" and of "anota que".
     Ways {
@@ -63,6 +66,7 @@ const ALL: [Ways; 14] = [
         gone: "ya no|borr{any}|quit{any}|elimin{any}|suprim{any}|tach{any}|sac{any}|fuera|dej(?:a|es|ar) de|\
                no es (?:así|verdad|cierto|correcto)|está mal|equivoc{any}|cambi{any}",
         not: "no|nunca|jamás|ni|sin|tampoco|nada|nadie|ningun{any}",
+        right: "mejor|perdon[ae]?|perdón|digo|quería decir|quise decir|en realidad|en vez de|también|además|corr(?:ige|ijo){any}",
     },
     // French
     Ways {
@@ -79,6 +83,7 @@ const ALL: [Ways; 14] = [
         gone: "ne {some}plus|n'{any} {some}?plus|plus besoin|supprim{any}|effac{any}|enlev{any}|retir{any}|faux|\
                pas vrai|arrêt{any}|chang{any}",
         not: "ne|n'{any}|pas|jamais|sans|ni|aucune?",
+        right: "plutôt|pardon|je veux dire|je voulais dire|en fait|aussi|également|corrige{any}",
     },
     // German
     Ways {
@@ -95,6 +100,7 @@ const ALL: [Ways; 14] = [
         gone: "nicht mehr|kein{any} {some}?mehr|lösch{any}|entfern{any}|streich{any}|nimm {some}(?:raus|weg|heraus)|\
                stimmt nicht|falsch|hör auf|änder{any}|geändert",
         not: "nicht|nichts|nie|niemals|kein{any}|ohne",
+        right: "besser|lieber|entschuldigung|ich meine|ich meinte|eigentlich|sondern|auch|korrigier{any}",
     },
     // Italian
     Ways {
@@ -111,6 +117,7 @@ const ALL: [Ways; 14] = [
         gone: "non {some}più|cancell{any}|elimin{any}|togli{any}|rimuov{any}|sbagliat{any}|non è vero|smett{any}|\
                cambia{any}",
         not: "non|mai|senza|né|nessun{any}",
+        right: "meglio|scusa{any}|anzi|volevo dire|voglio dire|in realtà|anche|pure|corregg{any}",
     },
     // Portuguese
     Ways {
@@ -128,6 +135,7 @@ const ALL: [Ways; 14] = [
         gone: "já não|não {some}mais|apag{any}|elimin{any}|remov{any}|tir[ae]{any}|exclu{any}|errad{any}|\
                não é verdade|(?:deix|par)[ae]r? de|mud(?:a|e|ou|ei)",
         not: "não|nunca|jamais|nem|sem|nenhum{any}",
+        right: "melhor|desculp{any}|aliás|queria dizer|quero dizer|na verdade|também|corri(?:ge|ja|jo){any}",
     },
     // Dutch
     Ways {
@@ -142,6 +150,7 @@ const ALL: [Ways; 14] = [
         gone: "niet (?:langer|meer)|geen {some}meer|verwijder{any}|wis|haal {some}weg|schrap{any}|klopt niet|fout|\
                stop met|verander{any}",
         not: "niet|niets|nooit|geen|zonder",
+        right: "beter|liever|sorry|ik bedoel{any}|eigenlijk|ook|corrigeer",
     },
     // Polish
     Ways {
@@ -155,6 +164,7 @@ const ALL: [Ways; 14] = [
         forget: "(?<!nie )zapomnij|(?<!nie )zapomnieć",
         gone: "już nie|nie {some}już|usuń|usunąć|skasuj|wykreśl|wymaż|nieprawda|błąd|źle|przestań|zmieni{any}",
         not: "nie|nigdy|bez|ani|żaden|żadn{any}",
+        right: "lepiej|raczej|przepraszam|to znaczy|właściwie|też|także|również|popraw{any}",
     },
     // Greek
     Ways {
@@ -168,6 +178,7 @@ const ALL: [Ways; 14] = [
         forget: "ξέχασε|ξέχνα|ξεχάστε",
         gone: "δεν {some}πια|όχι πια|διέγραψε|σβήσε|βγάλε|αφαίρεσε|λάθος|δεν ισχύει|σταμάτα|άλλαξ{any}",
         not: "δεν|δε|μην?|ποτέ|χωρίς|ούτε",
+        right: "καλύτερα|μάλλον|συγγνώμη|εννοώ|εννοούσα|βασικά|επίσης|διόρθωσ{any}",
     },
     // Arabic: "تذكرة" is a ticket.
     Ways {
@@ -178,6 +189,7 @@ const ALL: [Ways; 14] = [
         forget: " انس | انسى | انسي | انسه | انسها ",
         gone: "لم يعد|لم تعد|لم أعد|احذف|امسح|أزل|خطأ|غير صحيح|توقف عن|تغير",
         not: " لا | ليس{any} | لم | لن | بدون | دون | غير ",
+        right: " بل | عفوا | أقصد | قصدي | في الواقع | أيضا | كذلك |صحح",
     },
     // Japanese
     Ways {
@@ -189,6 +201,7 @@ const ALL: [Ways; 14] = [
         forget: "忘れて(?![ない])|忘れろ",
         gone: "もう|消して|削除|取り消して|外して|やめて|違う|違います|間違い|変わった|変わりました",
         not: "ない|なく|なし|ません|ずに",
+        right: "やっぱり|やはり|ごめん|じゃなくて|ではなく|というか|実は|訂正|直して",
     },
     // Korean
     Ways {
@@ -199,6 +212,7 @@ const ALL: [Ways; 14] = [
         forget: "잊어",
         gone: "더 ?이상|더는|이제 ?안|이제 ?아니|지워|삭제|빼 ?줘|틀렸|틀려|그만|바뀌었|바꿨",
         not: " 안 |않|못|없|말고|마세요|지 ?마",
+        right: "아니라|미안|죄송|사실은|정정|고쳐|또한",
     },
     // Chinese (simplified, traditional)
     Ways {
@@ -210,6 +224,7 @@ const ALL: [Ways; 14] = [
         forget: "(?<![别別要])忘(?:了|掉|记|記)",
         gone: "不再|不用|删除|刪除|删掉|刪掉|去掉|不对|不對|错了|錯了|已经不|已經不|不是了|改了|变了|變了",
         not: "不|没|沒|别|別|无|無|勿",
+        right: "应该|應該|抱歉|对不起|對不起|其实|其實|而是|也|还有|還有|改成|更正",
     },
     // Vietnamese
     Ways {
@@ -222,7 +237,8 @@ const ALL: [Ways; 14] = [
                mặc định|mãi mãi",
         forget: "(?<!đừng )(?<!đừng có )quên",
         gone: "không còn|không {some}nữa|xóa|bỏ|sai rồi|hết rồi|thay đổi|đổi rồi",
-        not: "không|đừng|chưa|chẳng|chớ",
+        not: "không|chưa|chẳng",
+        right: "đúng hơn|xin lỗi|ý tôi là|ý mình là|thật ra|mà là|cũng|sửa lại",
     },
 ];
 
@@ -243,6 +259,7 @@ static LASTS: LazyLock<Pattern> = LazyLock::new(|| any(|ways| ways.lasts));
 static FORGET: LazyLock<Pattern> = LazyLock::new(|| any(|ways| ways.forget));
 static GONE: LazyLock<Pattern> = LazyLock::new(|| any(|ways| ways.gone));
 static NOT: LazyLock<Pattern> = LazyLock::new(|| any(|ways| ways.not));
+static RIGHT: LazyLock<Pattern> = LazyLock::new(|| any(|ways| ways.right));
 
 /// Any of what stands in this cell of all the languages, without marks.
 fn any(cell: fn(&Ways) -> &'static str) -> Pattern {
@@ -330,6 +347,11 @@ pub fn wants_it_gone(said: &str) -> bool {
 /// Something in it is not so.
 pub fn says_not(said: &str) -> bool {
     is_in(&NOT, said)
+}
+
+/// "No, perdona, a las nueve", "better make that nine", "and on Thursdays too".
+pub fn puts_right(said: &str) -> bool {
+    says_not(said) || wants_it_gone(said) || is_in(&RIGHT, said)
 }
 
 #[cfg(test)]
@@ -504,7 +526,7 @@ mod tests {
             assert!(!wants_it_kept(forgets), "{language:?}: {forgets}");
             assert!(wants_it_gone(goes), "{language:?}: {goes}");
             assert!(says_not(goes), "{language:?}: {goes}");
-            for says in [wants_it_kept, wants_it_forgotten, wants_it_gone, says_not] {
+            for says in [wants_it_kept, wants_it_forgotten, puts_right] {
                 assert!(!says(nothing), "{language:?}: {nothing}");
             }
         }
@@ -549,6 +571,35 @@ mod tests {
         }
         for said in ["Abre la nota de ayer", "Abre mis apuntes", "Open the note"] {
             assert!(!wants_it_kept(said), "{said}");
+        }
+    }
+
+    #[test]
+    fn what_was_just_said_can_be_put_right() {
+        for said in [
+            "No, I meant Nora",
+            "Better make that nine",
+            "And on Thursdays too",
+            "Perdona, a las nueve",
+            "Mejor a las nueve",
+            "Y los jueves tampoco",
+            "Plutôt à neuf heures",
+            "Besser um neun",
+            "Anzi, alle nove",
+            "Aliás, às nove",
+            "Liever om negen",
+            "Raczej o dziewiątej",
+            "Καλύτερα στις εννιά",
+            "أقصد الساعة التاسعة",
+            "やっぱり9時",
+            "미안, 아홉 시",
+            "应该是九点",
+            "Ý tôi là chín giờ",
+        ] {
+            assert!(puts_right(said), "{said}");
+        }
+        for said in ["What does this page say about Nora?", "Léeme lo que dice de Nora"] {
+            assert!(!puts_right(said), "{said}");
         }
     }
 
