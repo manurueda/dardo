@@ -59,8 +59,10 @@ dardo use openai-compatible:MODEL --at https://your-server/v1
 dardo key openai-compatible
 ```
 
-`MODEL` is the name that your server gives it. `dardo use` alone asks you as above, `dardo models` lists
-everybody who can think and what each one needs, and `dardo doctor --ping` asks the model for a word.
+`MODEL` is the name that your server gives it. The key goes to that address alone: if you name another one
+later, here or in your settings file, Dardo asks for the key of that one. `dardo use` alone asks you as
+above, `dardo models` lists everybody who can think and what each one needs, and `dardo doctor --ping` asks the
+model for a word.
 
 The same can be said with variables, which count before what you chose there:
 `DARDO_PROVIDER=openai-compatible:MODEL`, `DARDO_OPENAI_COMPATIBLE_BASE_URL` and

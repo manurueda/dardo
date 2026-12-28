@@ -11,13 +11,13 @@ use dardo_kernel::config::{Env, KeyPlace, base_of, split_spec};
 use dardo_kernel::redact::{self, looks_like_a_key};
 use dardo_models::choose::Chosen;
 use dardo_models::survey::survey;
-use dardo_models::take::{check_address, leaves_its_key, models_of, take_into};
+use dardo_models::take::{check_address, models_of, take_into, with_typed};
 use dardo_models::unknown;
 use dardo_providers::{Is, Offer, Pick, Provider, Trouble, Where, find, key_in};
 
 use crate::Failure;
 use crate::given::Settings;
-use crate::key::{not_kept, whose};
+use crate::key::{left_behind, not_kept, whose};
 use crate::who::state;
 
 /// Any server that speaks like OpenAI's. Only the user knows where it is.
@@ -30,6 +30,8 @@ const BACK: &str = "back";
 const SHOWN: usize = 15;
 const WAY_BACK: &str = "To see the list again, type back.";
 const NO_NAME: &str = "That looks like a key, and not like a name.";
+/// Of whoever may need none.
+pub const ITS_KEY: &str = "Its key. Nothing shows while you type or paste it (Enter if it needs none):";
 
 /// Somebody at a terminal.
 pub trait Person {
@@ -232,11 +234,15 @@ impl Question<'_> {
 
     fn key(&mut self, pick: &mut Pick) -> Result<Result<(), Trouble>, No> {
         let whose = whose(pick.provider.id, &self.config).map_err(Failure::Usage)?;
+        let there = match with_typed(pick, &self.config) {
+            Ok(there) => there,
+            Err(trouble) => return Ok(Err(trouble)),
+        };
+        if let Some(stays) = left_behind(pick.provider, &there) {
+            self.person.tell(&stays);
+        }
         let question = match pick.provider.is_their_own() {
-            true => format!(
-                "Its key. Nothing shows while you type or paste it (Enter {}):",
-                self.without_a_key(pick)
-            ),
+            true => ITS_KEY.replace("if it needs none", &without_a_key(pick, &there)),
             false => whose.asked(),
         };
         let typed = heeded(self.person.ask_unseen(&question)?)?;
@@ -247,24 +253,6 @@ impl Question<'_> {
                 pick.key = key.into();
             }
         }))
-    }
-
-    /// What it means to type none.
-    fn without_a_key(&mut self, pick: &Pick) -> String {
-        if !pick.key.is_empty() {
-            return "for the one that you typed".into();
-        }
-        match self.config.place_of_key(pick.provider) {
-            Some(KeyPlace::Saved(place)) if leaves_its_key(pick, &self.config) => {
-                self.person.tell(&format!(
-                    "The key in {place} is for the address of before. It does not go to this one, and is \
-                     forgotten once this one has answered."
-                ));
-                "if it needs none".into()
-            }
-            Some(KeyPlace::Saved(place)) => format!("for the one in {place}"),
-            _ => "if it needs none".into(),
-        }
     }
 
     async fn model(&mut self, pick: &mut Pick) -> Result<Result<(), Trouble>, No> {
@@ -332,6 +320,18 @@ impl Question<'_> {
 
     fn typed(&mut self, question: &str) -> Result<String, No> {
         heeded(self.person.ask(question))
+    }
+}
+
+/// What it means to type no key. `there`: the settings with what they typed so far.
+fn without_a_key(pick: &Pick, there: &Config) -> String {
+    if !pick.key.is_empty() {
+        return "for the one that you typed".into();
+    }
+    let key = there.access(pick.provider).map(|access| access.key);
+    match there.place_of_key(pick.provider) {
+        Some(KeyPlace::Saved(place)) if matches!(key, Ok(Ok(Some(_)))) => format!("for the one in {place}"),
+        _ => "if it needs none".into(),
     }
 }
 
@@ -547,6 +547,11 @@ mod tests {
         vec![(name.into(), key.into())]
     }
 
+    /// As a key lies there that was given for the address of this one.
+    fn for_it(key: &str, server: &StubServer) -> String {
+        format!("{key} {}", server.url("/v1"))
+    }
+
     #[tokio::test]
     async fn a_server_of_their_own_is_kept_once_it_has_said_a_word() {
         let server = StubServer::start([Answer::models(&["a", "b"]), Answer::words("Yellow")]);
@@ -573,7 +578,7 @@ mod tests {
         assert_eq!(requests[1].json()["model"], "b");
 
         let (settings, keys) = computer.has();
-        assert_eq!(keys, one(THEIRS, "k-typed-1234"));
+        assert_eq!(keys, one(THEIRS, &for_it("k-typed-1234", &server)));
         let said = [("base_urls", &*address), ("provider", "openai-compatible:b")];
         for (name, value) in said {
             assert!(settings.contains(name) && settings.contains(value), "{settings}");
@@ -627,7 +632,7 @@ mod tests {
             );
         }
         assert!(!saw.concat().contains("-1234"), "{saw:#?}");
-        assert_eq!(computer.has().1, one(THEIRS, "k-right-1234"));
+        assert_eq!(computer.has().1, one(THEIRS, &for_it("k-right-1234", &server)));
     }
 
     #[tokio::test]
@@ -717,7 +722,8 @@ mod tests {
     #[tokio::test]
     async fn a_saved_key_goes_to_the_address_that_it_was_given_for() {
         let [before, after] = [(); 2].map(|()| StubServer::start([Answer::models(&["m"]), Answer::words("yellow")]));
-        let computer = Computer::new(MemoryVault::with(&[(THEIRS, "k-saved")]), &[]);
+        let kept = for_it("k-saved", &before);
+        let computer = Computer::new(MemoryVault::with(&[(THEIRS, &kept)]), &[]);
         computer.wrote(&format!("[base_urls]\nopenai-compatible = \"{}\"\n", before.url("/v1")));
         let (saw, taken) = computer.takes(THEIRS, &["", "", ""]).await;
         assert!(taken.is_ok(), "{saw:#?}");
@@ -727,25 +733,39 @@ mod tests {
             "{saw:#?}"
         );
         assert_eq!(before.requests()[0].header("authorization"), Some("Bearer k-saved"));
-        assert_eq!(computer.has().1, one(THEIRS, "k-saved"));
 
         let (saw, taken) = computer.takes(THEIRS, &[&after.url("/v1"), "", ""]).await;
         assert!(taken.is_ok(), "{saw:#?}");
-        assert_eq!(
-            saw[2..4],
-            [
-                "The key in the test's memory is for the address of before. It does not go to this one, and is \
-                 forgotten once this one has answered.",
-                ASKS_FOR_THE_KEY,
-            ]
+        let stays = format!(
+            "The key in the test's memory is for {}, and does not go to this address.",
+            before.url("/v1")
         );
+        assert_eq!(saw[2..4], [stays, ASKS_FOR_THE_KEY.into()]);
         assert!(
             after
                 .requests()
                 .iter()
                 .all(|request| request.header("authorization").is_none())
         );
-        assert_eq!(computer.has().1, vec![]);
+        assert_eq!(computer.has().1, one(THEIRS, &kept), "for whoever goes back");
+    }
+
+    /// Their file has another address for it than when they saved the key.
+    #[tokio::test]
+    async fn a_service_that_was_moved_asks_for_the_key_of_there() {
+        let server = StubServer::start([Answer::words("ok")]);
+        let computer = Computer::new(MemoryVault::with(&[("groq", "gsk-saved")]), &[]);
+        computer.wrote(&format!("[base_urls]\ngroq = \"{}\"\n", server.url("/v1")));
+        let (saw, taken) = computer.takes("groq", &["gsk-typed"]).await;
+        assert!(taken.is_ok(), "{saw:#?}");
+        let stays =
+            "The key in the test's memory is for https://api.groq.com/openai/v1, and does not go to this address.";
+        assert_eq!(saw[1..4], ["Groq needs a key.", WAY_BACK, stays]);
+        assert!(saw[4].starts_with("(unseen) The key of Groq"), "{saw:#?}");
+        let sent = server.requests();
+        assert_eq!(sent.len(), 1, "nothing went there without it");
+        assert_eq!(sent[0].header("authorization"), Some("Bearer gsk-typed"));
+        assert_eq!(computer.has().1, one("groq", &for_it("gsk-typed", &server)));
     }
 
     /// Its table says where it is and which model it has to begin with.
@@ -760,7 +780,7 @@ mod tests {
             saw[3].starts_with("(unseen) The key of Groq (made at https://"),
             "{saw:#?}"
         );
-        assert_eq!(computer.has().1, one("groq", "gsk-typed"));
+        assert_eq!(computer.has().1, one("groq", &for_it("gsk-typed", &server)));
 
         // Of a plan there is nothing to type.
         let (saw, taken) = computer.takes("claude-code", &[]).await;

@@ -31,7 +31,7 @@ fn settings(provider: &Provider, address: String, key: &str, is_typed: bool) -> 
     let name = provider.key_name().unwrap();
     let saved = match is_typed {
         true => MemoryVault::default(),
-        false => MemoryVault::with(&[(name, key)]),
+        false => MemoryVault::with(&[(name, &format!("{key} {address}"))]),
     };
     let config = Config {
         env: Env::default().with_vault(Arc::new(saved)),
@@ -39,7 +39,7 @@ fn settings(provider: &Provider, address: String, key: &str, is_typed: bool) -> 
         ..Config::default()
     };
     match is_typed {
-        true => config.with_key(name, key),
+        true => config.with_key(name, provider.place(), key),
         false => config,
     }
 }

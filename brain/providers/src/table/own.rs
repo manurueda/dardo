@@ -1,7 +1,7 @@
 //! Servers that people run themselves, on this computer or on another. Most ask for
 //! no key unless one sets it.
 
-use super::{BY_ITSELF, NONE, NONE_IF_HEEDED, NOT_ENABLED, OLLAMA_KEY, PERHAPS, ROW, low};
+use super::{BY_ITSELF, NONE, NONE_IF_HEEDED, NOT_ENABLED, PERHAPS, ROW, key, low};
 use crate::provider::{At, Key, Provider, Speaks, Start, Thinking};
 
 /// The key of any server of the user's. Whoever has two gives each its own, in
@@ -13,6 +13,15 @@ const ONE_FOR_ALL: Option<Key> = Some(Key {
     header: None,
     page: None,
 });
+
+/// Only Ollama's own: a key meant for another server never goes to Ollama's
+/// address.
+const OLLAMA_KEY: Option<Key> = key(
+    "ollama",
+    "Ollama",
+    &["OLLAMA_API_KEY"],
+    "https://ollama.com/settings/keys",
+);
 
 /// Unsloth Studio always asks for one. One makes it in its settings, under API.
 const UNSLOTH_KEY: Option<Key> = Some(Key {

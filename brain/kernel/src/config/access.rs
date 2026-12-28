@@ -54,6 +54,14 @@ impl Config {
         self.key_place(self.name_of_key(provider)?)
     }
 
+    /// The address that their saved key is for, if the settings have another one for them and
+    /// no other key goes there in its place. The one of another server never was theirs.
+    pub fn key_is_for(&self, provider: &Provider) -> Option<Box<str>> {
+        let own = self.key_at(provider.key_name()?, provider.place());
+        let is_for = own.err()?.is_for;
+        is_for.filter(|_| !matches!(self.key_for(provider), Ok(Some(_))))
+    }
+
     /// The key that goes along when nobody asked for this one, and Dardo only looks who is
     /// there. At a port of this computer that may be anybody: a program that the user is
     /// writing, or one of somebody else who works on it. So a server gets the key that is its
@@ -82,12 +90,16 @@ impl Config {
     }
 
     fn key_for(&self, provider: &Provider) -> Result<Option<&str>, MissingKey> {
-        let Some(name) = self.name_of_key(provider) else {
+        let (Some(name), Some(common)) = (self.name_of_key(provider), provider.key) else {
             return Ok(None);
         };
-        match self.key_of(name) {
+        let mut key = self.key_at(name, provider.place());
+        if matches!(&key, Err(missing) if missing.is_for.is_some()) {
+            key = self.key_at(common.id, provider.place());
+        }
+        match key {
             Ok(key) => Ok(Some(key)),
-            // There may be none, but not one that is kept from us.
+            // There may be none, or one for another address, but not one that is kept from us.
             Err(missing) if !provider.needs_key() && missing.kept.is_none() => Ok(None),
             Err(missing) => Err(missing),
         }
@@ -177,10 +189,16 @@ mod tests {
             env: Env::default().with_vault(Arc::new(vault)),
             ..Config::default()
         };
-        for (id, key) in [("vllm", "k-vllm"), ("lmstudio", "k-common")] {
-            assert_eq!(config.access(find(id).unwrap()).unwrap().key, Ok(Some(key)), "{id}");
+        for (id, key) in [
+            ("vllm", Some("k-vllm")),
+            ("openai-compatible", Some("k-common")),
+            // At another port, so it is another program.
+            ("lmstudio", None),
+            ("ollama", None),
+        ] {
+            assert_eq!(config.access(find(id).unwrap()).unwrap().key, Ok(key), "{id}");
+            assert_eq!(config.key_is_for(find(id).unwrap()), None, "{id}");
         }
-        assert_eq!(config.access(find("ollama").unwrap()).unwrap().key, Ok(None));
         for (id, is_there) in [
             ("vllm", true),
             ("lmstudio", true),
@@ -188,6 +206,55 @@ mod tests {
             ("chatgpt", false),
         ] {
             assert_eq!(config.place_of_key(find(id).unwrap()).is_some(), is_there, "{id}");
+        }
+    }
+
+    /// They read that they can set that variable.
+    #[test]
+    fn the_key_of_all_their_servers_goes_where_the_own_one_does_not() {
+        let vault = MemoryVault::with(&[("vllm", "k-vllm https://a.example/v1")]);
+        let common = [("OPENAI_COMPATIBLE_API_KEY".to_owned(), "k-common".to_owned())];
+        let mut config = Config {
+            env: common.into_iter().collect::<Env>().with_vault(Arc::new(vault)),
+            ..Config::default()
+        };
+        let vllm = find("vllm").unwrap();
+        for (address, key) in [("https://a.example/v1", "k-vllm"), ("https://b.example/v1", "k-common")] {
+            config.base_urls.insert("vllm".into(), address.into());
+            assert_eq!(config.access(vllm).unwrap().key, Ok(Some(key)), "{address}");
+            assert_eq!(config.key_is_for(vllm), None, "{address}");
+        }
+    }
+
+    /// A server that needs none answers without it. A service says that it lacks one.
+    #[test]
+    fn whoever_is_somewhere_else_gets_no_saved_key() {
+        let [a, b] = ["https://a.example/v1", "https://b.example/v1"];
+        let common = format!("k-common {a}");
+        let vault = MemoryVault::with(&[("openai-compatible", &common), ("groq", "k-groq")]);
+        let mut config = Config {
+            env: Env::default().with_vault(Arc::new(vault)),
+            ..Config::default()
+        };
+        let [vllm, groq] = ["vllm", "groq"].map(|id| find(id).unwrap());
+        config
+            .base_urls
+            .extend(["vllm", "groq"].map(|place| (place.into(), b.into())));
+        assert_eq!(config.access(vllm).unwrap().key, Ok(None));
+        assert_eq!(config.key_for_a_look(vllm), None);
+        assert_eq!(config.key_is_for(vllm), None, "it was never theirs");
+        assert!(config.access(groq).unwrap().key.is_err());
+        assert_eq!(config.key_is_for(groq).as_deref(), groq.address());
+
+        let theirs = find("openai-compatible").unwrap();
+        assert_eq!(config.key_is_for(theirs).as_deref(), Some(a));
+        assert_eq!(config.access(theirs).unwrap().key, Ok(None));
+        config
+            .base_urls
+            .extend(["vllm", theirs.id].map(|place| (place.into(), a.into())));
+        for server in [vllm, theirs] {
+            assert_eq!(config.access(server).unwrap().key, Ok(Some("k-common")));
+            assert_eq!(config.key_is_for(server), None);
         }
     }
 

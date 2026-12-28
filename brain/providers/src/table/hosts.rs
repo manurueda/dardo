@@ -457,7 +457,13 @@ pub const HOSTS: &[Provider] = &[
         name: "Ollama's cloud",
         company: "Ollama",
         at: At::Web("https://ollama.com/v1"),
-        key: super::OLLAMA_KEY,
+        // By a name of its own: what is saved for the Ollama of this computer stays with that.
+        key: key(
+            "ollama-cloud",
+            "Ollama",
+            &["OLLAMA_API_KEY"],
+            "https://ollama.com/settings/keys",
+        ),
         thinking: NONE,
         start: Some("gemma4:31b"),
         by_plan: true,

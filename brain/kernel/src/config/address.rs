@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::net::{IpAddr, Ipv6Addr};
 
-use dardo_providers::{NoAddress, Provider};
+use dardo_providers::{NoAddress, Provider, find};
 use url::Url;
 
 use super::{Config, ConfigError};
@@ -59,10 +59,22 @@ impl Config {
         url.trim_end_matches('/').to_owned()
     }
 
+    /// The same, if that is not where everybody has them.
+    pub fn moved_to(&self, vendor: &str) -> Option<String> {
+        let there = self.base_url_unchecked(vendor);
+        let is_usual = usual_address(vendor).is_some_and(|usual| is_one_server(usual, &there));
+        (!there.is_empty() && !is_usual).then_some(there)
+    }
+
     /// The variable that has the address, if one does. It counts before the settings.
     pub fn address_variable(&self, vendor: &str) -> Option<String> {
         Some(variable_of(vendor)).filter(|name| self.env.get(name).is_some())
     }
+}
+
+/// `None`: the user's own part is in it, or nobody of that name offers models.
+pub(super) fn usual_address(vendor: &str) -> Option<&'static str> {
+    find(vendor)?.address()
 }
 
 fn variable_of(vendor: &str) -> String {
@@ -76,6 +88,12 @@ pub fn base_of(url: &str) -> &str {
     let one = ["/chat/completions", "/responses", "/messages", "/models"];
     let base = one.iter().find_map(|end| url.strip_suffix(end));
     base.unwrap_or(url)
+}
+
+/// Whether one server is at both. Whoever runs it reads what comes to any path of it.
+pub(super) fn is_one_server(one: &str, other: &str) -> bool {
+    let server = |url: &str| Url::parse(url).ok().map(|url| url.origin());
+    server(one).is_some_and(|it| server(other) == Some(it))
 }
 
 /// A name or address of this computer. Any other name may resolve elsewhere.

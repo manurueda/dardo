@@ -12,6 +12,8 @@ use dardo_models::offers::look;
 use dardo_providers::{At, Found, NoList, Provider, Speaks, Start};
 use dardo_speech::{HOW_TO_GET_ONE, MODELS, ServerState, Store, WhisperServer, find};
 
+use crate::key::{left_behind, stays, whose};
+
 /// For whoever just installed Dardo.
 const NO_OTHER: &str = "No other model is ready either. dardo models tells who can think for Dardo (README: Models). \
                         One key for many models: dardo key openrouter, then dardo use openrouter. A model on this \
@@ -72,6 +74,14 @@ impl Access {
     fn or(mut self, instead: &str) -> Access {
         self.problem = self.problem.map(|problem| format!("{problem} {instead}"));
         self
+    }
+
+    /// Sentences to know, whether it can run or not. A state ends without its stop.
+    fn and(self, more: &str) -> Access {
+        match self.problem {
+            Some(_) => self.or(more),
+            None => Access::ready(format!("{}. {}", self.state, more.trim_end_matches('.'))),
+        }
     }
 }
 
@@ -214,7 +224,11 @@ impl Computer<'_> {
         match (provider.at, provider.speaks) {
             (At::Own { start, .. }, _) => {
                 let found = look(provider, self.config, self.http).await;
-                server(provider, start, model, &found)
+                let access = server(provider, start, model, &found);
+                match self.without_its_key(provider, &found) {
+                    Some(why) => access.and(&why),
+                    None => access,
+                }
             }
             (_, Speaks::Codex) => Access::from(&self.accounts.chatgpt),
             (_, Speaks::ClaudeCode) => Access::from(&self.accounts.claude),
@@ -222,17 +236,30 @@ impl Computer<'_> {
         }
     }
 
+    /// That the saved key does not go to a server of the user's. It may do without one.
+    fn without_its_key(&self, server: &Provider, found: &Found) -> Option<String> {
+        let stays = left_behind(server, self.config)?;
+        // Then they read already how to give it one.
+        if matches!(found.models, Err(NoList::Key { .. })) {
+            return Some(stays);
+        }
+        let or_set = whose(server.id, self.config).ok()?.or_set(self.config);
+        let id = server.id;
+        Some(format!("{stays} If this one needs a key, type dardo key {id}{or_set}."))
+    }
+
     fn key(&self, spec: &str) -> Access {
         let Some(vendor) = key_vendor(spec) else {
             return Access::ready("needs no key");
         };
         let config = self.config;
-        match (config.key_of(&vendor), config.key_place(&vendor)) {
-            (Ok(_), Some(place)) => Access::ready(format!("key found in {place}")),
-            (Err(MissingKey { kept: Some(why), .. }), Some(place)) => Access::stopped(
+        match (config.missing_key(spec), config.key_place(&vendor)) {
+            (None, Some(place)) => Access::ready(format!("key found in {place}")),
+            (Some(MissingKey { kept: Some(why), .. }), Some(place)) => Access::stopped(
                 format!("key kept in {place}"),
                 format!("needs its key, and {place} does not hand it out: {why}"),
             ),
+            (Some(MissingKey { is_for: Some(its), .. }), Some(place)) => self.no_key(&vendor).or(&stays(place, &its)),
             // One may have a place, and be gone from there when it is read.
             _ => self.no_key(&vendor),
         }
@@ -470,6 +497,57 @@ mod tests {
             config.provider = spec.into();
             let access = found(config, (false, false), async |computer| computer.planner().await).await;
             check(&access, state, problem);
+        }
+    }
+
+    /// Whoever runs what is there could read it.
+    #[tokio::test]
+    async fn a_key_that_was_given_for_another_address_is_not_ready() {
+        let server = |answer| StubServer::start([answer]);
+        let keys = [
+            ("groq", "gsk-never-shown"),
+            ("vllm", "k-never-shown https://a.example/v1"),
+        ];
+        let how = "type dardo key vllm, or set OPENAI_COMPATIBLE_API_KEY in your environment";
+        let stays = "The key in the test's memory is for https://a.example/v1, and does not go to this address.";
+        for (spec, place, server, state, problem) in [
+            (
+                "groq:m",
+                "groq",
+                server(Answer::ok(MODELS)),
+                "key missing (GROQ_API_KEY)".to_owned(),
+                "needs a key. Type dardo key groq, or set GROQ_API_KEY in your environment. The key in the test's \
+                 memory is for https://api.groq.com/openai/v1, and does not go to this address."
+                    .to_owned(),
+            ),
+            (
+                "vllm:m",
+                "vllm",
+                server(Answer::ok(MODELS)),
+                format!("reachable at URL (1 model). {stays} If this one needs a key, {how}"),
+                String::new(),
+            ),
+            (
+                "vllm:m",
+                "vllm",
+                server(Answer::status(401, "{}")),
+                "asks for a key (URL)".to_owned(),
+                format!("runs on vLLM, which wants a key, or another one than it got. Type dardo key vllm. {stays}"),
+            ),
+        ] {
+            let mut config = config(&[]);
+            config.env = config.env.with_vault(Arc::new(MemoryVault::with(&keys)));
+            config.base_urls.insert(place.into(), server.url("/v1"));
+            let look = async |computer: Computer<'_>| computer.model(spec).await;
+            let access = found(config, (false, false), look).await;
+            assert!(
+                server
+                    .requests()
+                    .iter()
+                    .all(|request| request.header("authorization").is_none())
+            );
+            assert_eq!(access.problem.unwrap_or_default(), problem);
+            assert_eq!(access.state, state.replace("URL", &server.url("/v1")));
         }
     }
 

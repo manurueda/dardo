@@ -5,7 +5,7 @@ use std::path::Path;
 use std::time::Duration;
 
 use dardo_http::Http;
-use dardo_kernel::config::{Env, base_of, user_file};
+use dardo_kernel::config::{Env, user_file};
 use dardo_kernel::job::off_thread;
 use dardo_kernel::{Config, Model};
 use dardo_providers::{Is, NotOpen, Offer, Pick, Provider, Trouble, Where};
@@ -30,7 +30,7 @@ pub async fn take(pick: &Pick, config: &Config, http: &Http) -> Result<(), Troub
 /// The same with another file for who it is.
 pub async fn take_into(file: &Path, pick: &Pick, config: &Config, http: &Http) -> Result<Chosen, Trouble> {
     let (provider, of) = (pick.provider, pick.provider.name);
-    let mut settings = with_key(pick, config)?;
+    let mut settings = here(with_typed(pick, config)?);
     let chosen = choose_from(provider, &pick.model, pick.address(), &mut settings, http).await?;
     if provider.is_a_plan() {
         let is = Is::Plan(accounts::check(&settings).await.sign_in(provider));
@@ -46,21 +46,9 @@ pub async fn take_into(file: &Path, pick: &Pick, config: &Config, http: &Http) -
         said: why.to_string(),
     })?;
     answers(of, &*model).await?;
-    let typed = pick.key()?.map(str::to_owned);
-    let key = provider
-        .key_name()
-        .filter(|_| typed.is_some() || leaves_its_key(pick, config));
-    let key = key.map(|name| (name, typed));
-    let (file, env) = (file.to_owned(), config.env.clone());
-    let kept = off_thread(move || keep(&chosen, key, &file, &env).map(|()| chosen)).await;
+    let (file, pick) = (file.to_owned(), pick.clone());
+    let kept = off_thread(move || keep(&chosen, &pick, &file, &settings).map(|()| chosen)).await;
     kept.map_err(|why| Trouble::NotKept { of, why })
-}
-
-/// The key that is saved was given for another address, and goes to no new one. Only of
-/// a server of the user's: a service is the same company wherever it is.
-pub fn leaves_its_key(pick: &Pick, config: &Config) -> bool {
-    let before = config.base_url_unchecked(pick.provider.place());
-    pick.provider.is_their_own() && pick.address().is_some_and(|address| base_of(address) != before)
 }
 
 /// Whether anything of the user's may go to the address of `pick`. Nobody is asked there.
@@ -104,10 +92,7 @@ pub async fn models_of(pick: &Pick, config: &Config, http: &Http) -> Result<Vec<
     if provider.is_a_plan() {
         return Ok(vec![]);
     }
-    let mut settings = with_key(pick, config)?;
-    if let Some(address) = pick.address() {
-        moves(provider, address, &mut settings);
-    }
+    let settings = here(with_typed(pick, config)?);
     let found = look(provider, &settings, http).await;
     match found.trouble(provider, settings.choose_in) {
         Some(trouble) => Err(trouble),
@@ -115,31 +100,33 @@ pub async fn models_of(pick: &Pick, config: &Config, http: &Http) -> Result<Vec<
     }
 }
 
-/// The settings with the key that was typed. Otherwise with those that are saved now:
-/// there may be one more than when the settings were read. Whatever is missing is missing
-/// where the user is.
-fn with_key(pick: &Pick, config: &Config) -> Result<Config, Trouble> {
-    let settings = match pick.provider.key_name().zip(pick.key()?) {
-        Some((name, key)) => config.with_key(name, key),
-        None if leaves_its_key(pick, config) => config.with_no_saved_key(),
-        None => config.with_keys_of_now(),
-    };
-    Ok(Config {
-        choose_in: Where::Here,
-        ..settings
+/// The settings with the address and the key that were typed. Otherwise with the keys that
+/// are saved now: there may be one more than when the settings were read.
+pub fn with_typed(pick: &Pick, config: &Config) -> Result<Config, Trouble> {
+    let mut settings = config.with_keys_of_now();
+    if let Some(address) = pick.address() {
+        moves(pick.provider, address, &mut settings);
+    }
+    Ok(match pick.provider.key_name().zip(pick.key()?) {
+        Some((name, key)) => settings.with_key(name, pick.provider.place(), key),
+        None => settings,
     })
 }
 
-/// The key first: whoever reads the settings after that has it. `None` for the key of
-/// that name: the one that is there goes away, before anybody could send it there.
-fn keep(chosen: &Chosen, key: Option<(&str, Option<String>)>, file: &Path, env: &Env) -> Result<(), NotOpen> {
-    if let Some((name, key)) = key {
-        let vault = env.vault().expect("the program brings the one of the system");
-        match key {
-            Some(key) => vault.save(name, &key)?,
-            None if vault.names().is_ok_and(|names| names.contains(name)) => vault.forget(name)?,
-            None => {}
-        }
+/// Whatever is missing is missing where the user is.
+fn here(config: Config) -> Config {
+    Config {
+        choose_in: Where::Here,
+        ..config
+    }
+}
+
+/// The key first: whoever reads the settings after that has it. `settings`: with the
+/// address that it is for.
+fn keep(chosen: &Chosen, pick: &Pick, file: &Path, settings: &Config) -> Result<(), NotOpen> {
+    let key = pick.key().ok().flatten();
+    if let Some((name, key)) = pick.provider.key_name().zip(key) {
+        settings.save_key(name, pick.provider.place(), key)?;
     }
     let written = chosen.write(file);
     written.map_err(|why| NotOpen::Says(why.to_string()))
@@ -224,6 +211,11 @@ mod tests {
         vec![(name.into(), key.into())]
     }
 
+    /// As a key lies there that was given for the address of this one.
+    fn for_it(key: &str, server: &StubServer) -> String {
+        format!("{key} {}", server.url("/v1"))
+    }
+
     /// The lines of whoever does all of it.
     fn both(spec: &str) -> String {
         format!("provider = \"{spec}\"\nlive_provider = \"{spec}\"\n")
@@ -252,7 +244,7 @@ mod tests {
         let asked = &server.requests()[0];
         assert_eq!(asked.header("authorization"), Some("Bearer k-typed"));
         let file = format!("base_urls.vllm = \"{at}\"\n{}", both("vllm:my/model"));
-        assert_eq!(user.has(), (file, one("vllm", "k-typed")));
+        assert_eq!(user.has(), (file, one("vllm", &for_it("k-typed", &server))));
     }
 
     #[tokio::test]
@@ -261,7 +253,7 @@ mod tests {
         let mut user = User::with(&[]);
         user.config.base_urls.insert("groq".into(), server.url("/v1"));
         assert_eq!(user.config.api_key("groq"), None, "nobody had one");
-        user.vault.save("groq", "k-saved").unwrap();
+        user.vault.save("groq", &for_it("k-saved", &server)).unwrap();
         assert_eq!(user.takes(&pick("groq", "m", "", "")).await, Ok(()));
         assert_eq!(server.requests()[0].header("authorization"), Some("Bearer k-saved"));
         assert_eq!(user.has().0, both("groq:m"));
@@ -271,7 +263,9 @@ mod tests {
     #[tokio::test]
     async fn a_key_goes_to_no_other_address_than_the_one_it_was_given_for() {
         let [before, after] = [(); 2].map(|()| StubServer::start([yellow(), yellow()]));
-        let mut user = User::with(&[("openai-compatible", "k-before"), ("groq", "k-groq")]);
+        let its_own = for_it("k-before", &before);
+        let mut user = User::with(&[("openai-compatible", &its_own), ("groq", "k-groq")]);
+        let kept = user.has().1;
         let place = |server: &StubServer| ("openai-compatible".to_owned(), server.url("/v1"));
         user.config.base_urls.extend([place(&before)]);
         let taken = |address: &str| pick("openai-compatible", "m", address, "");
@@ -284,13 +278,20 @@ mod tests {
             assert_eq!(key_sent(&before, at).as_deref(), Some("Bearer k-before"));
         }
 
-        let nobody = StubServer::start([]).url("/v1");
-        assert!(user.takes(&taken(&nobody)).await.is_err());
-        assert_eq!(user.has().1.len(), 2, "whoever does not answer changes nothing");
-
         assert_eq!(user.takes(&taken(&after.url("/v1"))).await, Ok(()));
-        assert_eq!(key_sent(&after, 0), None);
-        assert_eq!(user.has().1, one("groq", "k-groq"));
+        // Somebody wrote it into the file.
+        user.config.base_urls.extend([place(&after)]);
+        assert_eq!(user.takes(&taken("")).await, Ok(()));
+        for at in [0, 1] {
+            assert_eq!(key_sent(&after, at), None);
+        }
+
+        // A service cannot do without one.
+        user.config.base_urls.insert("groq".into(), after.url("/v1"));
+        let groq = user.takes(&pick("groq", "m", "", "")).await;
+        assert_eq!(groq, Err(find("groq").unwrap().no_key(Where::Here)));
+        assert_eq!(after.requests().len(), 2, "nobody was asked");
+        assert_eq!(user.has().1, kept, "for whoever goes back");
     }
 
     #[test]
@@ -383,7 +384,7 @@ mod tests {
             let thinks = json!({"choices": [{"delta": {"content": "", "reasoning": "The picture is"}}]});
             let ends = json!({"choices": [{"delta": {}, "finish_reason": why}]});
             let server = StubServer::start([events(&[thinks, ends])]);
-            let mut user = User::with(&[("vercel", "k")]);
+            let mut user = User::with(&[("vercel", &for_it("k", &server))]);
             user.config.base_urls.insert("vercel".into(), server.url("/v1"));
             let file = if taken.is_ok() { both("vercel:m") } else { String::new() };
             assert_eq!(user.takes(&pick("vercel", "m", "", "")).await, taken, "{why}");

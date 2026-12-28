@@ -77,6 +77,12 @@ pub fn ask_who_thinks(settings: &Settings, env: &Env, person: &mut dyn Person) -
     asked.map(|taken| taken.is_some()).map_err(|why| why.to_string())
 }
 
+/// Asks somebody at a terminal for the key of whoever thinks, if the one that they saved is
+/// for another address than their settings have by now. `false`: they left.
+pub fn ask_for_its_key(settings: &Settings, env: &Env, person: &mut dyn Person) -> Result<bool, String> {
+    choose::ask_for_its_key(settings, env, person).map_err(|why| why.to_string())
+}
+
 /// A line for whoever started the program. They may be gone, and what it does
 /// goes on without them.
 fn tell(line: impl fmt::Display) {
