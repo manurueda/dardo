@@ -1202,7 +1202,8 @@ async fn a_yes_is_to_what_the_model_asked_in_every_language() {
         ),
         (
             "schreib Ana, dass ich komme, aber schick es noch nicht ab",
-            "ja",
+            // "Ja" alone may be a laugh in Spanish.
+            "ja, bitte",
             "Soll ich einen Betreff hinzufügen?",
             Some("Fertig. Soll ich es abschicken?"),
         ),

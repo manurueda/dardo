@@ -387,6 +387,8 @@ impl Line<'_> {
     /// All of it, or its beginning and the last that it says of Dardo itself, when that would be cut off: they have to
     /// read what they say yes to.
     fn with_ours<'a>(&self, text: &'a str, most: usize) -> Cow<'a, str> {
+        // The line break that runs it takes no room.
+        let text = text.trim_end();
         let ours = from_the_last(text, |end| self.is_ours(end));
         // With the space between the two.
         let before = len(&clean(&text[..text.len() - ours.len()])) + 1;
