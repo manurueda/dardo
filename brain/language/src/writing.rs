@@ -190,7 +190,10 @@ pub fn in_quotes(text: &str) -> Vec<Range<usize>> {
 pub fn without_quotes(text: &str, other: &str) -> String {
     let letters: Vec<char> = text.chars().collect();
     let (mut parts, open) = quotes(text);
-    parts.extend(open.map(|from| from..letters.len()));
+    if let Some(from) = open {
+        parts.retain(|part| part.start < from);
+        parts.push(from..letters.len());
+    }
     let (mut kept, mut at) = (String::new(), 0);
     for part in parts {
         kept.extend(&letters[at..part.start]);
@@ -201,7 +204,8 @@ pub fn without_quotes(text: &str, other: &str) -> String {
     kept
 }
 
-/// What stands in quotes, and where one opens that nothing closes.
+/// What stands in quotes, and where one opens that nothing closes. A name can have marks of its own
+/// within them: „Ana “Hi” Ruiz“.
 fn quotes(text: &str) -> (Vec<Range<usize>>, Option<usize>) {
     /// What opens them, and all that can close them then: "“" does it for a German and not for
     /// an American.
@@ -216,24 +220,37 @@ fn quotes(text: &str) -> (Vec<Range<usize>>, Option<usize>) {
         pairs
     });
     let letters: Vec<char> = text.chars().collect();
-    let mut parts = Vec::new();
-    let mut open: Option<(usize, &[char])> = None;
+    let mut parts: Vec<Range<usize>> = Vec::new();
+    // The outermost first.
+    let mut open: Vec<(usize, &[char])> = Vec::new();
     for (at, sign) in letters.iter().enumerate() {
         if is_in_a_word(&letters, at) {
             continue;
         }
-        if let Some((from, _)) = open.filter(|(_, closes)| closes.contains(sign)) {
-            parts.push(from..at + 1);
-            open = None;
-        } else if let Some((_, closes)) = PAIRS.iter().find(|(opens, _)| opens == sign) {
-            // One that also closes them opens them where words begin.
-            let begins = || letters.get(at + 1).is_some_and(|next| !next.is_whitespace());
-            if !closes.contains(sign) || begins() {
-                open = Some((at, closes.as_slice()));
+        let opens = PAIRS.iter().find(|(opens, _)| opens == sign);
+        let next = letters.get(at + 1);
+        // Within others, only what stands before a word opens them.
+        let is_before_a_word = next.is_some_and(|next| next.is_alphanumeric())
+            && at.checked_sub(1).is_none_or(|before| letters[before].is_whitespace());
+        let closes = open
+            .iter()
+            .enumerate()
+            .rposition(|(depth, (from, closes))| closes.contains(sign) || depth > 0 && letters[*from] == *sign);
+        match (closes, opens) {
+            (Some(which), opens) if opens.is_none() || !is_before_a_word => {
+                let (from, _) = open[which];
+                open.truncate(which);
+                parts.retain(|part| part.start < from);
+                parts.push(from..at + 1);
             }
+            // One that also closes them opens them where words begin.
+            (_, Some((_, closes))) if !closes.contains(sign) || next.is_some_and(|next| !next.is_whitespace()) => {
+                open.push((at, closes.as_slice()));
+            }
+            _ => {}
         }
     }
-    (parts, open.map(|(from, _)| from))
+    (parts, open.first().map(|(from, _)| *from))
 }
 
 /// Whether the sign there is a part of a word, and no mark.
@@ -366,6 +383,9 @@ mod tests {
             ("Di «uno» y «dos»", &["«uno»", "«dos»"]),
             ("Ask me while I’m busy", &[]),
             ("Say “one", &[]),
+            // The words of a name.
+            ("Say “Ana “Hi” Ruiz” or “two”", &["“Ana “Hi” Ruiz”", "“two”"]),
+            ("Say “one, or “two”", &["“two”"]),
         ] {
             assert_eq!(found(text), said, "{text}");
         }
@@ -389,14 +409,23 @@ mod tests {
             ("I can’t find ‘Ana’s 12’", "I can’t find …"),
             ("It is not in “Ana", "It is not in …"),
             ("Nothing is", "Nothing is"),
+            ("Kein Modell „Ana “Hi“ Ruiz“ da", "Kein Modell … da"),
+            (
+                "Ce n’est pas « Ana « Hi » Ruiz », mais « Leo ».",
+                "Ce n’est pas …, mais ….",
+            ),
+            ("It is not “Ana “Hi” Ruiz", "It is not …"),
             ("", ""),
         ] {
             assert_eq!(without_quotes(text, "…"), kept);
         }
         for language in Written::all() {
             let name = language.texts().writing.quoted("Ana");
-            let kept = without_quotes(&format!("1 {name} 2 {name}"), "…");
-            assert_eq!(kept.replace('\u{200F}', ""), "1 … 2 …", "{language:?}");
+            // As whoever puts a name in marks without a look at it.
+            for name in [name.clone(), name.replace("Ana", "Ana “Hi” Ruiz")] {
+                let kept = without_quotes(&format!("1 {name} 2 {name}"), "…");
+                assert_eq!(kept.replace('\u{200F}', ""), "1 … 2 …", "{language:?}");
+            }
         }
     }
 
