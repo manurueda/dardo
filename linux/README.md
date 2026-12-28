@@ -53,7 +53,8 @@ first time your desktop asks you about both, and you can choose other keys there
 GNOME only does so for an app that it knows: put the program on your PATH as
 `dardo`, and `packaging/ai.dardo.app.desktop` into `~/.local/share/applications`.
 No desktop tells whether the keys work. If they do nothing, Ctrl+C in the terminal
-ends Dardo, and so does closing the terminal or ending the sharing of your screen.
+ends Dardo, and so does closing the terminal or ending the sharing of your screen. GNOME
+may end that by itself when the computer is locked: start Dardo again then.
 
 `--mode background` acts in the one app that `--private` names, without your
 mouse, and `--mode guide` explains. `--fake` tries it on a screen that is none, as

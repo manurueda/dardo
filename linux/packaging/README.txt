@@ -66,7 +66,8 @@ On Wayland no program sees what you press or click. So there
   your desktop asks you about it, and you can choose other keys there. Esc does
   nothing, nor does a click. If your shortcut does nothing either, press Ctrl+C
   in its terminal, close the terminal or end the sharing of your screen: each of
-  these ends Dardo.
+  these ends Dardo. GNOME may end the sharing by itself when the computer is
+  locked: start Dardo again then.
 - Super+Enter mutes the microphone, and Ctrl does nothing. Your desktop asks you
   about it together with the other one.
 - your desktop has to have such shortcuts. GNOME has them since version 48, for
