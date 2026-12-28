@@ -984,14 +984,19 @@ async fn a_key_waits_for_the_name_of_what_it_presses() {
         ("press enter", "Pay now"),
         ("press space", "Delete"),
         ("choose \"Message > Delete\"", "Subject"),
+        // Known by its keys alone, which the line does not have.
+        ("choose \"Message > Radera\"", "Subject"),
     ] {
         for ms in [0, 200, 400, 1400] {
             let asked = json!({"mode": "drive", "capabilities": ["ax.focus", "ax.menus"]});
             let (world, live) = world(asked, judged_by_words());
             world.app.focused.replace(Some(named("AXButton", has_the_keys)));
-            let mut delete = named("AXMenuItem", "Delete");
-            delete["ancestor"] = json!("Message");
-            world.app.menus.replace(vec![delete]);
+            let delete = |title: &str| {
+                let mut item = named("AXMenuItem", title);
+                (item["ancestor"], item["keys"]) = (json!("Message"), json!("cmd+delete"));
+                item
+            };
+            world.app.menus.replace(vec![delete("Delete"), delete("Radera")]);
             world.app.tells_in.set(Duration::from_millis(ms));
             world.app.says_yes.set(true);
             let desk = desk(&world, &live).await;

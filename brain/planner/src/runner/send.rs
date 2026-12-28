@@ -15,7 +15,7 @@ use dardo_lines::{Command, Element, Place, Point, Verb};
 use dardo_protocol::brain::Unread;
 use dardo_protocol::{Mode, NotDone};
 use futures_util::future::join_all;
-use tokio::time::sleep;
+use tokio::time::{sleep, timeout};
 
 use super::ended::{came_to_nothing, greyed_out, not_seen};
 use super::{Miss, Parts, Runner, Step};
@@ -524,16 +524,23 @@ impl Runner {
         false
     }
 
+    /// What has them after a text. Nobody is asked because of it, so nobody waits
+    /// for it as long as before a line.
+    async fn has_the_keys(&self) -> Option<Arc<Element>> {
+        let limit = Duration::from_secs_f64(TELLS_OF_IT_WITHIN);
+        timeout(limit, self.parts.hands.keys()).await.ok().flatten()
+    }
+
     /// Whether what has the keys turns out to be a field with this text in it.
     async fn a_field_has(&self, text: &str) -> bool {
-        let Parts { hands, clock, .. } = &self.parts;
+        let Parts { clock, .. } = &self.parts;
         let letters = |text: &str| -> String { text.split_whitespace().collect() };
         // The app sends no more than the beginning of what is in it.
         let begins: String = letters(text).chars().take(24).collect();
         let latest = clock.now() + TELLS_OF_IT_WITHIN;
         while clock.now() < latest {
             sleep(LOOKS_EVERY).await;
-            let has = hands.keys().await.filter(|has| takes_text(has));
+            let has = self.has_the_keys().await.filter(|has| takes_text(has));
             if has.is_some_and(|has| letters(&has.value).contains(&begins)) {
                 return true;
             }
@@ -547,7 +554,6 @@ impl Runner {
     async fn needs_a_look(&self, cmd: &Command, verdict: &Verdict) -> bool {
         let Parts {
             settings,
-            hands,
             forecast,
             clock,
             ..
@@ -557,7 +563,7 @@ impl Runner {
         if is_sure || settings.mode != Mode::Drive || settings.blind {
             return false;
         }
-        let into = hands.keys().await.filter(|into| may_take_none(into));
+        let into = self.has_the_keys().await.filter(|into| may_take_none(into));
         let Some(into) = into.filter(|into| !is_terminal(&into.app)) else {
             return false;
         };
