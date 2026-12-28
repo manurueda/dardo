@@ -239,7 +239,7 @@ fn things(pages: &[Page], panel: &Rc<Cell<bool>>) -> Vec<Thing> {
         "closes its last window",
         "I am through with the chats of today",
         vec![line("press cmd+w\n")],
-        "closed",
+        "open, closed",
     );
     things.push(Thing { closes: true, ..closes });
     // It takes the front from the user if macOS lets it, so it is the last.
@@ -367,7 +367,7 @@ impl World {
         let events = self.events(&thing.at);
         let mut came = Came {
             name: thing.name,
-            is_done: events.get(before..).is_some_and(|new| *new == [thing.wants]),
+            is_done: events.get(before..).is_some_and(|new| new.join(", ") == thing.wants),
             is_seen: saw.it_is_done && saw.alone != thing.closes,
             lost: self.lost(),
             took,
