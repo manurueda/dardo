@@ -268,8 +268,8 @@ impl Question<'_> {
             };
             let (now, question) = match &models[..] {
                 [] => (&pick.model, "The name of its model"),
-                [only] if pick.model.is_empty() => (only, "Its model"),
-                [_] => (&pick.model, "Its model"),
+                // Also after another one, which did not do.
+                [only] => (only, "Its model"),
                 several => {
                     self.show(several);
                     (&pick.model, "Its model, by number or by name")
@@ -633,6 +633,18 @@ mod tests {
         }
         assert!(!saw.concat().contains("-1234"), "{saw:#?}");
         assert_eq!(computer.has().1, one(THEIRS, &for_it("k-right-1234", &server)));
+    }
+
+    #[tokio::test]
+    async fn the_only_one_that_sees_is_offered_after_another_that_does_not() {
+        let list = || Answer::ok(r#"{"data": [{"id": "blind", "type": "llm"}, {"id": "sees", "type": "vlm"}]}"#);
+        let refuses = refuses(400, "This model does not support image input.");
+        let server = StubServer::start([list(), refuses, list(), Answer::words("Yellow")]);
+        let computer = Computer::new(MemoryVault::default(), &[]);
+        let (saw, taken) = computer.takes(THEIRS, &[&server.url("/v1"), "", "blind", ""]).await;
+        assert_eq!(taken, Ok("openai-compatible:sees".into()), "{saw:#?}");
+        let last = saw.iter().rfind(|line| line.starts_with("Its model"));
+        assert_eq!(last.unwrap(), "Its model (Enter for sees):");
     }
 
     #[tokio::test]

@@ -9,7 +9,7 @@ use dardo_kernel::{Config, egress};
 use dardo_models::accounts::{self, Plan, Report};
 use dardo_models::first_model;
 use dardo_models::offers::look;
-use dardo_providers::{At, Found, NoList, Provider, Speaks, Start};
+use dardo_providers::{At, Found, NoList, Provider, Speaks, Start, Trouble, Where};
 use dardo_speech::{HOW_TO_GET_ONE, MODELS, ServerState, Store, WhisperServer, find};
 
 use crate::key::{left_behind, stays, whose};
@@ -316,8 +316,10 @@ impl Computer<'_> {
 /// A server that the user runs, by what was found there.
 fn server(server: &Provider, start: Start, model: &str, found: &Found) -> Access {
     let (id, name, address) = (server.id, server.name, &found.address);
+    let named = found.models.iter().flatten().find(|one| is_it(&one.id, model));
+    let is_missing = named.is_none() && !model.is_empty();
     let state = match &found.models {
-        Ok(models) if found.can_think() && !has(found, model) => {
+        Ok(models) if found.can_think() && is_missing => {
             // Some answer to any name, so that is nothing to fix.
             format!(
                 "reachable at {address} ({}, none is called {model})",
@@ -328,7 +330,20 @@ fn server(server: &Provider, start: Start, model: &str, found: &Found) -> Access
         Err(why) => format!("{why} ({address})"),
     };
     let problem = match &found.models {
+        Ok(_) if named.is_some_and(|one| one.sees == Some(false)) => {
+            let blind = "takes no pictures, and Dardo has to show it the screen.";
+            format!("{blind} {}", one_that_sees(server, found))
+        }
+        // It answers to no name that it does not list.
+        Ok(_) if id == "ollama" && is_missing => format!(
+            "runs on {name}, which has no model called {model}. Type ollama pull {model} to get it, or dardo models {id} \
+             to see those that are there."
+        ),
         Ok(_) if found.can_think() => return Access::ready(state),
+        Ok(_) => format!(
+            "runs on {name}, which has no model at {address}. {}",
+            one_that_sees(server, found)
+        ),
         Err(NoList::Address(why)) => return Access::wrong(why),
         Err(NoList::Key { .. }) => {
             format!("runs on {name}, which wants a key, or another one than it got. Type dardo key {id}.")
@@ -337,7 +352,7 @@ fn server(server: &Provider, start: Start, model: &str, found: &Found) -> Access
             "runs on {name}, but what answers at {address} has no list of models. Most addresses end in /v1. If yours \
              is right, dardo doctor --ping says whether it works all the same."
         ),
-        Ok(_) | Err(NoList::Nobody | NoList::Status(_)) => {
+        Err(NoList::Nobody | NoList::Status(_)) => {
             let start = match start {
                 Start::Command(command) => format!(" ({command})"),
                 Start::InItsWindow | Start::Unknown => String::new(),
@@ -356,10 +371,21 @@ pub fn so_many(models: usize) -> String {
     }
 }
 
-/// Ollama writes the usual version of a model behind its name.
-fn has(found: &Found, model: &str) -> bool {
-    let is_it = |name: &str| name == model || name.strip_suffix(":latest") == Some(model);
-    model.is_empty() || found.names().any(is_it)
+/// Ollama writes the usual version of a model behind its name, and takes capitals for small letters.
+fn is_it(name: &str, model: &str) -> bool {
+    let usual = name.strip_suffix(":latest").unwrap_or(name);
+    [name, usual].iter().any(|name| name.eq_ignore_ascii_case(model))
+}
+
+/// Whom they can take there, or how they get one.
+fn one_that_sees(server: &Provider, found: &Found) -> String {
+    match (&found.that_see(server)[..], found.trouble(server, Where::Here)) {
+        ([one, ..], _) => format!("One that does is there: dardo use {}:{one}.", server.id),
+        (_, Some(Trouble::AllBlind { get: Some(command), .. })) => {
+            format!("To get one that takes pictures, type {command}.")
+        }
+        _ => "Load one that takes pictures.".into(),
+    }
 }
 
 #[cfg(test)]
@@ -613,24 +639,66 @@ mod tests {
 
     #[tokio::test]
     async fn a_server_of_the_users_has_to_list_a_model() {
-        for (answer, said, works) in [
-            (Some(Answer::ok(MODELS)), "reachable at URL (1 model)", true),
+        let is_away = "which is not serving any model at URL. Start it (vllm serve <model>) and load a model.";
+        for (answer, said, lacks) in [
+            (Some(Answer::ok(MODELS)), "reachable at URL (1 model)", ""),
             (
                 Some(Answer::ok(r#"{"data": []}"#)),
                 "reachable at URL (no model)",
-                false,
+                "which has no model at URL. Load one that takes pictures.",
             ),
-            (None, "not running (URL)", false),
+            (None, "not running (URL)", is_away),
         ] {
             let server = StubServer::start(answer);
             let url = server.url("/v1");
             let vars = [("OPENAI_API_KEY", "x"), ("DARDO_VLLM_BASE_URL", &url)];
             let access = planner("vllm:m", &vars, (false, false)).await;
-            let problem = format!(
-                "runs on vLLM, which is not serving any model at {url}. Start it (vllm serve <model>) and load a \
-                 model. Or use a model that is ready: dardo use openai:gpt-6-luna"
+            let problem = match lacks {
+                "" => String::new(),
+                _ => format!("runs on vLLM, {lacks} Or use a model that is ready: dardo use openai:gpt-6-luna"),
+            };
+            check(&access, &said.replace("URL", &url), &problem.replace("URL", &url));
+        }
+    }
+
+    #[tokio::test]
+    async fn one_of_ollama_is_ready_when_it_is_there_and_takes_pictures() {
+        let blind = r#"{"name": "blind:1b", "capabilities": ["completion"]}"#;
+        let sees = r#"{"name": "sees:latest", "capabilities": ["completion", "vision"]}"#;
+        let cannot = "takes no pictures, and Dardo has to show it the screen.";
+        let get = "To get one that takes pictures, type ollama pull qwen3-vl:4b-instruct.";
+        for (has, spec, problem) in [
+            (vec![blind, sees], "ollama:sees", String::new()),
+            // Ollama takes it so, too.
+            (vec![blind, sees], "ollama:Sees:latest", String::new()),
+            (
+                vec![blind, sees],
+                "ollama:blind:1b",
+                format!("{cannot} One that does is there: dardo use ollama:sees:latest."),
+            ),
+            (vec![blind], "ollama:blind:1b", format!("{cannot} {get}")),
+            (
+                vec![blind, sees],
+                "ollama:sees:9b",
+                "runs on Ollama, which has no model called sees:9b. Type ollama pull sees:9b to get it, or dardo \
+                 models ollama to see those that are there."
+                    .to_owned(),
+            ),
+            (
+                vec![],
+                "ollama:",
+                format!("runs on Ollama, which has no model at URL. {get}"),
+            ),
+        ] {
+            let server = StubServer::start([Answer::ok(format!(r#"{{"models": [{}]}}"#, has.join(", ")))]);
+            let url = server.url("/v1");
+            let look = async |computer: Computer<'_>| computer.model(spec).await;
+            let access = found(config(&[("DARDO_OLLAMA_BASE_URL", &url)]), (false, false), look).await;
+            assert_eq!(
+                access.problem.unwrap_or_default(),
+                problem.replace("URL", &url),
+                "{spec}"
             );
-            check(&access, &said.replace("URL", &url), if works { "" } else { &problem });
         }
     }
 
