@@ -1587,10 +1587,7 @@ fn message(holds: &str) -> [Arc<FakeElement>; 2] {
 #[test]
 fn a_rich_text_box_of_a_page_gets_the_keys() {
     let mut world = world();
-    let keys = |text: &str| -> Vec<_> {
-        let units = text.encode_utf16();
-        units.map(|unit| (Input::Letter(unit), To::Process(NOTES))).collect()
-    };
+    let keys = |text: &str| [(Input::Text(text.into()), To::Process(NOTES))];
     let [field, page] = message("Dear");
     world.show(std::slice::from_ref(&page));
     let named = || using(use_of(&field, Deed::Type("Ana".into())));
@@ -1623,15 +1620,11 @@ fn a_box_that_had_no_caret_gets_it_at_the_end_of_its_text() {
         let field = field.with("AXSelectedTextRange", Attribute::Range(0, 0));
         world.show(std::slice::from_ref(&page));
         let app = FakeElement::new("AXApplication").of(NOTES).around(&[page]);
-        let [other, _] = message("");
-        let caret = Attribute::Element(if has_caret { field.clone() } else { other });
+        let caret = Attribute::Element(if has_caret { field.clone() } else { app.clone() });
         world.desk.describe(NOTES, app.with("AXFocusedUIElement", caret));
         let named = using(use_of(&field, Deed::Type(" Ana".into())));
         world.run(named, &only_notes(Mode::Background)).unwrap();
-        let letters = " Ana"
-            .encode_utf16()
-            .map(|unit| (Input::Letter(unit), To::Process(NOTES)));
-        assert_eq!(world.sent.sent(), letters.collect::<Vec<_>>());
+        assert_eq!(world.sent.sent(), [(Input::Text(" Ana".into()), To::Process(NOTES))]);
         assert_eq!(field.done(), does, "{has_caret}");
     }
 }

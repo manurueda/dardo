@@ -2,7 +2,7 @@
 //! user's own focus stays where it is.
 
 use std::hash::{DefaultHasher, Hash, Hasher};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use dardo_lines::keys::Key;
 use dardo_protocol::NotDone;
@@ -17,6 +17,9 @@ use crate::view::{DEEP, PAGE};
 /// Keys sent in between would type a text twice.
 const LOOKS: usize = 20;
 const LOOK: Duration = Duration::from_millis(10);
+
+/// The longest that anybody waits for a page to take a text.
+const PATIENCE: Duration = Duration::from_secs(10);
 
 /// Whether the text is in the field. When nobody can tell, keys may try. What is
 /// in a field for a password is not read.
@@ -253,13 +256,30 @@ pub fn selected(field: &Handle) -> Option<(usize, usize)> {
     field.get("AXSelectedTextRange")?.range()
 }
 
-/// Whether the letter that was just typed is there, and the caret before it still, at `start`. Behind the windows a page
+/// Whether the letter that was just typed is there, and the caret still before it, at `start`. Behind the windows a page
 /// does not know that it has the keys, and an editor can leave the caret so. `had`: what the field held.
-pub fn stays_before(field: &Handle, had: Option<&str>, start: usize, ticket: &Ticket) -> bool {
+pub fn stays_before(field: &Handle, had: &str, start: usize, ticket: &Ticket) -> bool {
+    changes(field, Some(had), ticket) && !comes(ticket, || selected(field) != Some((start, 0)))
+}
+
+/// Until the text that was just typed is there, as far as the field says so. A page takes one letter after another, and
+/// what comes next can overtake them: a button that is pressed through accessibility, or a picture. `over`: what was
+/// selected.
+pub fn wait_for(field: &Handle, had: &str, over: &str, text: &str, ticket: &Ticket) {
+    let since = Instant::now();
+    let mut last = field.value();
+    let is_there = |holds: &Option<String>| holds.as_deref().is_some_and(|holds| has_taken(had, over, text, holds));
+    // It goes on for as long as something new comes.
+    while !is_there(&last) && since.elapsed() < PATIENCE && changes(field, last.as_deref(), ticket) {
+        last = field.value();
+    }
+}
+
+/// Whether it holds something else within a moment.
+fn changes(field: &Handle, had: Option<&str>, ticket: &Ticket) -> bool {
     let is_told = || comes(ticket, || field.value().as_deref() != had);
     // A page that nobody sees tells nothing new until something is asked of it.
-    let is_there = is_told() || ticket.holds() && field.perform("AXScrollToVisible") && is_told();
-    is_there && !comes(ticket, || selected(field) != Some((start, 0)))
+    is_told() || ticket.holds() && field.perform("AXScrollToVisible") && is_told()
 }
 
 fn print(text: &str) -> u64 {

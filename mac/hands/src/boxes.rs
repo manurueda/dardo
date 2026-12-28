@@ -21,6 +21,11 @@ const NO_MESSAGE: [&str; 6] = [
     "xterm-helper-textarea",
 ];
 
+/// Whether it is of Chrome, or of an app that is made with it.
+pub fn is_of_chrome(element: &Handle) -> bool {
+    element.get("ChromeAXNodeId").is_some()
+}
+
 /// Of an element in a page: elsewhere each letter would be a shortcut of that page, and a blank press the button. A list
 /// goes to what is typed.
 pub fn takes_letters(element: &Handle, facts: &Facts) -> bool {

@@ -175,7 +175,7 @@ impl Runner {
             return Ok(done);
         }
         if let Action::Type(text) = action
-            && let Some(done) = self.type_in_page(text, process, ticket)?
+            && let Some(done) = self.type_by_letter(text, process, ticket)?
         {
             return Ok(done);
         }

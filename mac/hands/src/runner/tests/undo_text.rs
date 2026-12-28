@@ -66,11 +66,10 @@ fn selection(now: &str, before: &str) -> String {
     format!("AXSelectedTextRange = {} from {}", part.length, part.start)
 }
 
-/// The keys that change that part, once it is selected. `behind`: of a page behind the windows.
-fn keys_for(now: &str, before: &str, behind: bool) -> Vec<Input> {
+/// The keys that change that part, once it is selected.
+fn keys_for(now: &str, before: &str) -> Vec<Input> {
     match edit(now, before).unwrap().words {
         "" => vec![Input::KeyDown("delete"), Input::KeyUp("delete")],
-        words if behind => words.encode_utf16().map(Input::Letter).collect(),
         words => vec![Input::Text(words.into())],
     }
 }
@@ -284,7 +283,7 @@ fn a_text_of_several_lines_never_goes_back_as_a_whole() {
     let (field, now) = (text(), "Milk and bread");
     world.show(slice::from_ref(&field));
     let (one, was) = changed(&mut world, &field, now);
-    let (keys, back) = (keys_for(now, "Milk", false), field.clone());
+    let (keys, back) = (keys_for(now, "Milk"), field.clone());
     world.sent.after(keys.len(), move || holds(&back, "Milk"));
     assert_eq!(put(&mut world, &one, &was), Ok(()));
     assert_eq!(world.sent.sent().len(), keys.len());
@@ -317,7 +316,7 @@ fn a_rich_box_of_a_page_goes_back_by_keys() {
             world.runner.went_to(process(&world, CHAT));
             let next = world.runner.app;
             let before = before.trim_end_matches('\n');
-            let (keys, back) = (keys_for(now, before, in_front == CHAT), field.clone());
+            let (keys, back) = (keys_for(now, before), field.clone());
             world.sent.after(keys.len(), move || holds(&back, before));
             assert_eq!(put(&mut world, &one, &was), Ok(()), "{now:?}");
             assert!(look(&mut world, &one) == was);
