@@ -99,10 +99,11 @@ impl Window {
         self.pid == process::id() as i32 && self.layer < OVERLAY
     }
 
-    /// What AppKit says where the pointer rests on something of Dardo, over its menus too. That
-    /// can be all of what is cut and for the user alone.
+    /// What AppKit shows there by itself, such as what it says under a pointer that rests: that can be
+    /// all of what is cut and for the user alone. No layer is promised for it, so it is each one that
+    /// neither a window of Dardo has nor a menu.
     pub fn is_our_tip(&self) -> bool {
-        self.is_ours() && self.layer > MENU
+        self.is_ours() && ![0, MENU_BOX, ICON, MENU].contains(&self.layer)
     }
 
     /// The box under the icon of Dardo. It closes as soon as it has lost the
@@ -456,6 +457,8 @@ mod tests {
             assert_eq!(of(us, layer).is_our_tip(), layer >= TIP);
             assert!(!of(20, layer).is_our_box() && !of(20, layer).is_our_tip());
         }
+        // Another macOS may have it on another layer.
+        assert!(of(us, MENU - 1).is_our_tip());
         for layer in [OVERLAY, OVERLAY + 4] {
             assert_eq!(clicked(of(us, layer)), Some(10), "layer {layer}");
             assert_eq!(clicked(of(20, layer)), Some(20), "the one of another app");
