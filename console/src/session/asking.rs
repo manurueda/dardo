@@ -43,16 +43,28 @@ pub(super) struct Asked {
     behind: Option<u64>,
     about: Option<About>,
     turn: Turn,
-    /// How long they have for an answer.
+    /// How long they have for an answer, and how much of it was left when somebody last
+    /// looked at the clock.
     lasts: Duration,
-    until: Instant,
-    /// Since when they type one. The clock stands still from then on.
-    types: Option<Instant>,
+    left: Duration,
+    looked: Instant,
+    /// They type one.
+    types: bool,
 }
 
 impl Asked {
-    fn is_over(&self, now: Instant) -> bool {
-        self.types.is_none() && self.until <= now
+    /// The clock does. `talks`: they say something, and it may be the answer, or another
+    /// one than before.
+    fn stands_still(&self, talks: bool) -> bool {
+        self.types || talks
+    }
+
+    /// How much is left of their time.
+    fn left(&self, now: Instant, talks: bool) -> Duration {
+        match self.stands_still(talks) {
+            true => self.left,
+            false => self.left.saturating_sub(now.saturating_duration_since(self.looked)),
+        }
     }
 }
 
@@ -75,7 +87,7 @@ pub struct Standing {
 impl Client {
     pub(super) fn asks(&mut self, request: &ConfirmRequest) {
         // It was on its way when they stopped everything.
-        if self.stopping {
+        if self.is_stopping() {
             return;
         }
         let (by_itself, pays) = (request.by_itself == Some(true), request.pays == Some(true));
@@ -126,8 +138,9 @@ impl Client {
             }),
             turn: Turn::Answer,
             lasts,
-            until: self.link.now() + lasts,
-            types: None,
+            left: lasts,
+            looked: self.link.now(),
+            types: false,
         });
     }
 
@@ -173,33 +186,43 @@ impl Client {
     /// Whoever begins to type an answer has all the time that they need for it.
     pub(super) fn heed_the_key(&mut self, event: UserEvent) {
         let is_theirs = event.tag != EVENT_TAG && matches!(event.kind, UserEventKind::KeyDown { .. });
-        let waits = |asked: &Asked| asked.turn == Turn::Answer && asked.types.is_none();
+        let waits = |asked: &Asked| asked.turn == Turn::Answer && !asked.types;
         if !is_theirs || !self.asked.as_ref().is_some_and(waits) {
             return;
         }
-        let (terminal, front, now) = (self.terminal, self.in_front(), self.link.now());
+        let (terminal, front) = (self.terminal, self.in_front());
         // It is for another window, as far as anybody can tell.
         if front.is_some() && terminal.is_some() && front != terminal {
             return;
         }
+        self.looks_at_the_clock();
         if let Some(asked) = &mut self.asked {
-            asked.types = Some(now);
+            asked.types = true;
         }
+    }
+
+    /// Whether their time for an answer is over.
+    fn looks_at_the_clock(&mut self) -> bool {
+        let (now, talks) = (self.link.now(), self.may_answer());
+        let Some(asked) = &mut self.asked else {
+            return false;
+        };
+        (asked.left, asked.looked) = (asked.left(now, talks), now);
+        asked.left.is_zero() && !asked.stands_still(talks)
     }
 
     /// What waits for them now, with the seconds that are left.
     pub fn standing(&self) -> Option<Standing> {
+        let asked = self.asked.as_ref()?;
         let Asked {
             question,
             summary,
             tongue,
             turn,
-            until,
-            types,
             ..
-        } = self.asked.as_ref()?;
-        let now = types.unwrap_or_else(|| self.link.now());
-        let left = until.saturating_duration_since(now).as_secs_f64().ceil().to_string();
+        } = asked;
+        let left = asked.left(self.link.now(), self.may_answer());
+        let left = left.as_secs_f64().ceil().to_string();
         let ([yes, no], says) = (Client::what_to_type(question, *tongue), &tongue.texts().terminal);
         let line = match turn {
             // Esc twice does it too, but not on every system.
@@ -238,6 +261,11 @@ impl Client {
             return Ok(());
         };
         let (question, tongue, lasts) = (asked.question.clone(), asked.tongue, asked.lasts);
+        if self.is_for_the_microphone(words) {
+            // It is no answer, and their time begins again.
+            self.turns(Turn::Answer, lasts);
+            return Ok(());
+        }
         self.tongue.hears(words);
         let words = in_full(words);
         match question.reply(words, Some(&question)) {
@@ -282,13 +310,22 @@ impl Client {
 
     /// Silence is a no, but for what was only announced.
     pub(super) fn heed_the_question(&mut self) -> Result<(), String> {
-        let now = self.link.now();
+        let is_over = self.looks_at_the_clock();
         match &self.asked {
-            Some(asked) if asked.is_over(now) => {
+            Some(asked) if is_over => {
                 let approved = asked.question.by_itself || asked.turn == Turn::GoBack;
                 self.settle(approved)
             }
             _ => Ok(()),
+        }
+    }
+
+    /// They said something to it, and nobody will ever know what. That is no yes to what
+    /// goes by itself.
+    pub(super) fn is_misheard(&mut self) -> Result<(), String> {
+        match self.asked.as_ref().is_some_and(|asked| asked.question.by_itself) {
+            true => self.settle(false),
+            false => Ok(()),
         }
     }
 
@@ -307,9 +344,9 @@ impl Client {
     }
 
     fn turns(&mut self, turn: Turn, lasts: Duration) {
-        let until = self.link.now() + lasts;
+        let now = self.link.now();
         if let Some(asked) = &mut self.asked {
-            (asked.turn, asked.until, asked.types) = (turn, until, None);
+            (asked.turn, asked.left, asked.looked, asked.types) = (turn, lasts, now, false);
         }
     }
 
@@ -322,6 +359,18 @@ impl Client {
         let is_there = asked.question.matter == Matter::Theirs && !self.is_in_the_terminal();
         if self.terms.mode == Mode::Drive && !is_there {
             self.comes_back(asked.behind, asked.about, None);
+        }
+    }
+
+    /// Nothing is done any more, so nothing waits for them. Whoever types stays in the
+    /// terminal, and whoever talks goes on where they were.
+    pub(super) fn drop_the_question(&mut self) {
+        if !self.listens() {
+            (self.asked, self.back) = (None, None);
+        } else if self.asked.is_some() {
+            self.leave_the_question();
+        } else if let Some(back) = &mut self.back {
+            back.reply = None;
         }
     }
 

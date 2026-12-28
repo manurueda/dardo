@@ -3,19 +3,49 @@
 //! test's own, which writes what a test says.
 
 use std::cell::RefCell;
+use std::fs;
+use std::rc::Rc;
 
 use dardo_console::args::Args;
-use dardo_console::fakes::{self, FAKE_TERMINAL, FakeHandles};
+use dardo_console::backend::Input;
+use dardo_console::fakes::{self, FAKE_TERMINAL, FakeDesk, FakeHandles};
 use dardo_console::plan::{Button, PlannedEvent};
 use dardo_console::privacy::{AxNode, TargetBinding};
 use dardo_console::runner::{Opened, System, Words};
-use dardo_console::testing::{Home, Script};
+use dardo_console::testing::{Home, Room, Script};
 use dardo_protocol::Mode;
 use dardo_protocol::brain::Platform;
 
 thread_local! {
     /// The screen the program opened last.
     static SCREEN: RefCell<Option<FakeHandles>> = const { RefCell::new(None) };
+    /// What was in front at each click.
+    static CLICKED: RefCell<Vec<u64>> = const { RefCell::new(vec![]) };
+}
+
+/// Hands on this desk.
+struct Hands(Box<dyn Input>, Rc<RefCell<FakeDesk>>);
+
+impl Input for Hands {
+    fn post(&mut self, events: &[PlannedEvent], mode: Mode, target: Option<TargetBinding>) -> Result<(), String> {
+        if events
+            .iter()
+            .any(|event| matches!(event, PlannedEvent::MouseDown { .. }))
+        {
+            let front = self.1.borrow().windows.as_ref().and_then(|windows| windows.front);
+            CLICKED.with_borrow_mut(|clicked| clicked.extend(front));
+        }
+        self.0.post(events, mode, target)
+    }
+    fn held(&self) -> Vec<String> {
+        self.0.held()
+    }
+    fn release_all(&mut self) -> Result<Vec<String>, String> {
+        self.0.release_all()
+    }
+    fn let_go(&mut self) -> Result<Vec<String>, String> {
+        self.0.let_go()
+    }
 }
 
 const SYSTEM: System = System {
@@ -31,7 +61,8 @@ const APP: TargetBinding = TargetBinding { pid: 42, start_time: 7 };
 /// A mail with four buttons.
 fn open(args: &Args) -> Result<Opened, String> {
     let target = args.private.is_some().then_some(APP);
-    let (backends, screen) = fakes::backends(target);
+    let (mut backends, screen) = fakes::backends(target);
+    backends.input = Box::new(Hands(backends.input, screen.desk.clone()));
     let button = |(top, title): (i64, &str)| AxNode {
         role: "button".into(),
         title: Some(title.into()),
@@ -211,4 +242,127 @@ fn what_comes_after_a_text_of_many_lines_is_done_too() {
         let is_done = posted.iter().any(|(_, event)| *event == done);
         assert!(is_done, "{done:?} is missing: {:?}", home.heard());
     }
+}
+
+/// Somebody sits there with a microphone, and does this for each line that they read:
+/// they may say something, and they may type. What they have read once they could.
+fn talks(
+    settings: &str,
+    replies: &[&str],
+    mut plays: impl FnMut(&Room, &str) -> Option<&'static str> + 'static,
+) -> Vec<String> {
+    let home = Home::new(env!("CARGO_BIN_EXE_dardo-console-fixture-claude"), replies);
+    let file = home.claude.with_extension("toml");
+    fs::write(&file, format!("provider = 'claude-code:'\n{settings}")).expect("a file beside it");
+    let given = ["--config", file.to_str().expect("a folder with a plain name")];
+    let room = Room::default();
+    // Asked for anything else than what to do, they leave it.
+    let mut user = Script::new(["exit"]);
+    user.room = Some(room.clone());
+    let they = room.clone();
+    user.plays = Some(Box::new(move |line| plays(&they, line).map(String::from)));
+    let end = home.talks(&SYSTEM, &given, &mut user);
+    assert_eq!((end, room.is_open()), (Ok(()), false), "{:?}", user.told);
+    let start = user.told.iter().position(|line| line.starts_with("Esc twice"));
+    user.told.split_off(start.expect("how to stop it") + 1)
+}
+
+/// Where the clicks went: into the terminal, or into the window that they work in.
+fn clicked() -> Vec<u64> {
+    CLICKED.take()
+}
+
+const LISTENS: &str = "I am listening. Say what to do, or type it.";
+
+#[test]
+fn whoever_says_what_to_do_reads_what_was_understood_and_it_is_done() {
+    let told = talks("", &[&format!("{SEARCH}\nDONE")], |room, line| match line {
+        LISTENS => {
+            room.says("Search for the mail from Ana.");
+            None
+        }
+        "Done" => Some("exit"),
+        _ => None,
+    });
+    assert_eq!(told, [LISTENS, "\n> Search for the mail from Ana.", SEARCH, "Done"]);
+    assert_eq!(clicked(), [FAKE_TERMINAL]);
+}
+
+/// The brain hears the yes, and sends the click in the same moment. The terminal is in
+/// front then, where they read the question.
+#[test]
+fn after_a_spoken_yes_the_click_goes_where_they_work() {
+    let told = talks("", &[&format!("{SEND}\nDONE")], |room, line| match line {
+        LISTENS => {
+            SCREEN.with_borrow(|screen| {
+                let mut desk = screen.as_ref().expect("a screen that was opened").desk.borrow_mut();
+                desk.shows(7, "mail", "Ana");
+                desk.windows.as_mut().expect("windows").front = Some(7);
+            });
+            room.says("Write to Ana, but do not send it yet.");
+            None
+        }
+        "Send it? yes or no:" => {
+            room.says("Yes.");
+            None
+        }
+        "Done" => Some("exit"),
+        _ => None,
+    });
+    let written = "\n> Write to Ana, but do not send it yet.";
+    assert_eq!(told, [LISTENS, written, "\n> Yes.", SEND, "Done"]);
+    assert_eq!(clicked(), [7]);
+}
+
+/// As with a key of a service. They typed for the keys.
+#[test]
+fn where_nobody_holds_a_conversation_they_say_what_they_would_type() {
+    let settings = "live_provider = 'off'\nstt = 'fake:look for the mail from Ana'";
+    const CAN: &str = "I can hear you now.";
+    const HEARS: &str = "I am listening. Type mute when you have said it.";
+    let told = talks(settings, &[SEARCH, "done"], |room, line| match line {
+        CAN => Some("unmute"),
+        HEARS => {
+            room.says("");
+            Some("mute")
+        }
+        "done" => Some("exit"),
+        _ => None,
+    });
+    let said = "\n> look for the mail from Ana";
+    assert_eq!(told, [CAN, HEARS, said, "Thinking…", SEARCH, "done"]);
+    assert_eq!(clicked(), [FAKE_TERMINAL]);
+}
+
+#[test]
+fn whoever_can_talk_can_type_all_the_same() {
+    let told = talks("", &[SEARCH, "done"], |_, line| match line {
+        LISTENS => Some("look for the mail from Ana"),
+        "done" => Some("exit"),
+        _ => None,
+    });
+    assert_eq!(told, [LISTENS, "Thinking…", SEARCH, "done"]);
+    assert_eq!(clicked(), [FAKE_TERMINAL]);
+}
+
+/// Their key is not for its ears, and what they choose with somebody is no order.
+#[test]
+fn nobody_hears_them_while_they_choose_who_thinks() {
+    let was_open = Rc::new(RefCell::new(vec![]));
+    let sees = was_open.clone();
+    let mut nth = 0;
+    let told = talks("", &[SEARCH, "done"], move |room, line| {
+        nth += usize::from(line == LISTENS);
+        match line {
+            LISTENS if nth == 1 => Some("dardo use"),
+            "Nothing has changed." => {
+                sees.borrow_mut().push(room.is_open());
+                Some("look for the mail from Ana")
+            }
+            "done" => Some("exit"),
+            _ => None,
+        }
+    });
+    assert_eq!(*was_open.borrow(), [false], "{told:?}");
+    assert_eq!(told.last().map(String::as_str), Some("done"), "{told:?}");
 }

@@ -2,27 +2,38 @@
 
 use std::collections::{BTreeSet, VecDeque};
 use std::env::consts::EXE_SUFFIX;
+use std::f64::consts::TAU;
 use std::fs::{self, File};
+use std::future::ready;
 use std::io;
 use std::mem;
 use std::path::{Path, PathBuf};
+use std::pin::Pin;
+use std::rc::Rc;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
-use dardo::Settings;
-use dardo_kernel::Config;
-use dardo_kernel::config::Env;
+use dardo::{Installed, Outside, Settings};
+use dardo_http::Http;
+use dardo_kernel::config::{ConfigError, Env};
 use dardo_kernel::connection::{Connection, Message};
+use dardo_kernel::model::System as Instructions;
+use dardo_kernel::speech::{Samples, SpeechError};
+use dardo_kernel::{Config, Conversation, Model as Thinker, Recognizer};
 use dardo_picture::Picture;
-use dardo_protocol::media::decode;
+use dardo_protocol::media::{MediaKind, decode};
 use dardo_protocol::{Label, Mode};
+use dardo_voice::{Heard, Lost, Whom};
 use serde_json::{Value, json};
 use tempfile::TempDir;
+use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
 use crate::args::Args;
-use crate::link::Link;
+use crate::link::{Link, Outsiders};
 use crate::runner::{System, run};
 use crate::terminal::Terminal;
+use crate::voice::ears::{Ears, Model, Told};
 
 /// The environment of somebody without any settings, whose files are in
 /// `home`.
@@ -75,7 +86,7 @@ impl FakeBrain {
     }
 
     /// What it was told since it was last asked: the name of the event and
-    /// its data, and `picture` with its number.
+    /// its data, `picture` with its number, and `sound` with its first sample.
     pub fn heard(&mut self) -> Vec<(String, Value)> {
         let mut all = vec![];
         while let Ok(message) = self.0.heard.try_recv() {
@@ -85,10 +96,13 @@ impl FakeBrain {
                     let kind = event["type"].as_str().expect("its name").to_owned();
                     (kind, event["data"].take())
                 }
-                Message::Media(bytes) => {
-                    let (_, _, number, _) = decode(&bytes).expect("a picture");
-                    ("picture".into(), number.into())
-                }
+                Message::Media(bytes) => match decode(&bytes).expect("a picture or a sound") {
+                    (MediaKind::AudioIn, _, _, sound) => {
+                        let first = [0, 1].map(|n| sound.get(n).copied().unwrap_or_default());
+                        ("sound".into(), i16::from_le_bytes(first).into())
+                    }
+                    (_, _, number, _) => ("picture".into(), number.into()),
+                },
             });
         }
         all
@@ -98,8 +112,9 @@ impl FakeBrain {
     pub fn sees(&mut self) -> Vec<Picture> {
         let mut all = vec![];
         while let Ok(message) = self.0.heard.try_recv() {
-            if let Message::Media(bytes) = message {
-                let (_, _, _, jpeg) = decode(&bytes).expect("a picture");
+            if let Message::Media(bytes) = message
+                && let (MediaKind::ScreenFrame, _, _, jpeg) = decode(&bytes).expect("a picture or a sound")
+            {
                 all.push(Picture::from_jpeg(jpeg).expect("one that can be read"));
             }
         }
@@ -114,6 +129,196 @@ impl FakeBrain {
     }
 }
 
+/// A microphone, the other programs that use one and a speech model, as a test plays
+/// them. Whoever hears with it is on another thread.
+#[derive(Clone, Default)]
+pub struct Room(Arc<Mutex<InTheRoom>>);
+
+#[derive(Default)]
+pub struct InTheRoom {
+    pub trouble: Option<String>,
+    /// So many bytes of the model are still to come. Otherwise it is there at once.
+    pub missing: Option<u64>,
+    /// How often the microphone was opened.
+    pub opened: usize,
+    /// What the brain has not heard yet of what was said here.
+    said: VecDeque<String>,
+    /// The other programs that have a microphone open.
+    users: Vec<Whom>,
+    /// The system takes a moment to tell of them.
+    pub is_slow: bool,
+    model: Option<UnboundedSender<Model>>,
+    others: Option<UnboundedSender<Vec<Whom>>>,
+    microphone: Option<UnboundedSender<Heard>>,
+    /// It is open for somebody.
+    is_open: bool,
+}
+
+/// It closes when it is dropped. What it has heard is still on its way then.
+struct Device(Room);
+
+impl Drop for Device {
+    fn drop(&mut self) {
+        self.0.inside().is_open = false;
+    }
+}
+
+impl Room {
+    pub fn inside(&self) -> MutexGuard<'_, InTheRoom> {
+        // A test that fails in it says why, and not that this did.
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    pub fn is_open(&self) -> bool {
+        self.inside().is_open
+    }
+
+    /// What comes from the microphone. `false`: nobody waits for it.
+    pub fn gives(&self, heard: Heard) -> bool {
+        let inside = self.inside();
+        inside.microphone.as_ref().is_some_and(|told| told.send(heard).is_ok())
+    }
+
+    /// 40 ms of it, and each sample is this one.
+    pub fn sounds(&self, sample: i16) -> bool {
+        let samples = vec![sample; 960].into();
+        self.gives(Heard::Sound { samples, level: 0.5 })
+    }
+
+    /// Somebody says that, for about a second, and then nothing for two.
+    pub fn says(&self, words: &str) {
+        self.inside().said.push_back(words.into());
+        let tone = |i: usize| (6_000.0 * (TAU * 200.0 * i as f64 / 24_000.0).sin()) as i16;
+        for samples in [(0..960 * 25).map(tone).collect::<Vec<i16>>(), vec![1; 960 * 50]] {
+            for samples in samples.chunks(960) {
+                let samples = samples.into();
+                self.gives(Heard::Sound { samples, level: 0.5 });
+            }
+        }
+    }
+
+    /// The last sound has come.
+    pub fn is_through(&self) {
+        self.inside().microphone = None;
+    }
+
+    pub fn loses_it(&self, why: Lost) {
+        self.gives(Heard::Lost(why));
+        self.is_through();
+    }
+
+    /// Whoever watches is told of it, now or once somebody does.
+    pub fn is_used_by(&self, them: &[&str]) {
+        let mut inside = self.inside();
+        inside.users = them.iter().map(|name| Whom::App((*name).into())).collect();
+        if let Some(told) = &inside.others {
+            told.send(inside.users.clone()).expect("somebody who still watches");
+        }
+    }
+
+    /// The system does not tell of them any more.
+    pub fn nobody_watches(&self) {
+        self.inside().others = None;
+    }
+
+    pub fn model(&self, model: Model) {
+        let told = self.inside().model.clone();
+        told.expect("somebody who waits for it")
+            .send(model)
+            .expect("and still does");
+    }
+}
+
+impl Ears for Room {
+    fn trouble(&self, _: &Config) -> Option<String> {
+        self.inside().trouble.clone()
+    }
+
+    fn missing(&self, _: &Config) -> Option<u64> {
+        self.inside().missing
+    }
+
+    fn prepare(&mut self, _: &Config) -> UnboundedReceiver<Model> {
+        let (told, news) = unbounded_channel();
+        let mut inside = self.inside();
+        if inside.missing.is_none() {
+            told.send(Model::Ready).expect("somebody who waits for it");
+        }
+        inside.model = Some(told);
+        news
+    }
+
+    fn listen(&mut self) -> Told<Heard> {
+        let (told, heard) = unbounded_channel();
+        let mut inside = self.inside();
+        (inside.is_open, inside.microphone) = (true, Some(told));
+        inside.opened += 1;
+        (Box::new(Device(self.clone())), heard)
+    }
+
+    fn others(&mut self) -> Told<Vec<Whom>> {
+        let (told, them) = unbounded_channel();
+        let mut inside = self.inside();
+        if !inside.is_slow {
+            told.send(inside.users.clone()).expect("somebody who watches");
+        }
+        inside.others = Some(told);
+        (Box::new(()), them)
+    }
+
+    fn outsiders(&self) -> Outsiders {
+        let room = self.clone();
+        Box::new(move || Rc::new(InTheirRoom(room)))
+    }
+}
+
+/// Their Claude Code and their services, with an ear that reads from a script.
+struct InTheirRoom(Room);
+
+type Soon<'a, T> = Pin<Box<dyn Future<Output = T> + 'a>>;
+
+impl Outside for InTheirRoom {
+    fn model(&self, spec: &str, config: &Config, http: &Http) -> Result<Rc<dyn Thinker>, ConfigError> {
+        Installed.model(spec, config, http)
+    }
+
+    fn conversation(
+        &self,
+        spec: &str,
+        config: &Config,
+        http: &Http,
+        system: Instructions,
+    ) -> Option<Box<dyn Conversation>> {
+        Installed.conversation(spec, config, http, system)
+    }
+
+    fn ask_limits<'a>(&self, config: &'a Config) -> Soon<'a, ()> {
+        Installed.ask_limits(config)
+    }
+
+    fn ear(&self, _: &Config) -> Result<Rc<dyn Recognizer>, String> {
+        Ok(Rc::new(InTheirRoom(self.0.clone())))
+    }
+}
+
+impl Recognizer for InTheirRoom {
+    fn name(&self) -> &str {
+        "fake"
+    }
+
+    fn transcribe(&self, _: Samples, _: u32) -> Soon<'_, Result<String, SpeechError>> {
+        let words = self.0.inside().said.pop_front();
+        Box::pin(ready(Ok(words.unwrap_or_default())))
+    }
+}
+
+/// What somebody does who has read this line: they may say something, and they may type
+/// one.
+pub type Plays = Box<dyn FnMut(&str) -> Option<String>>;
+
+/// Longer than anything takes. A test that waits for nothing says so then.
+const PATIENCE: Duration = Duration::from_secs(30);
+
 /// Somebody at a terminal who gives these answers, one after another, and
 /// then is gone.
 pub struct Script {
@@ -123,6 +328,15 @@ pub struct Script {
     pub waiting: VecDeque<String>,
     /// What they type once a question stands, one for each.
     pub replies: VecDeque<String>,
+    /// Where they sit, with a microphone that hears them, and what they do there.
+    pub room: Option<Room>,
+    pub plays: Option<Plays>,
+    /// They have closed the window that they typed in.
+    pub is_over: bool,
+    /// What they do nothing about yet.
+    unread: VecDeque<String>,
+    /// Since when they have read nothing new.
+    waits: Option<Instant>,
     /// They have read what stands there now.
     reads: bool,
     pub asked: Vec<String>,
@@ -141,6 +355,11 @@ impl Script {
             answers,
             waiting: VecDeque::new(),
             replies: VecDeque::new(),
+            room: None,
+            plays: None,
+            is_over: false,
+            unread: VecDeque::new(),
+            waits: None,
             reads: false,
             asked: vec![],
             unseen: vec![],
@@ -164,6 +383,14 @@ impl Terminal for Script {
         self.is_there
     }
 
+    fn ears(&self) -> Option<Box<dyn Ears>> {
+        self.room.clone().map(|room| Box::new(room) as Box<dyn Ears>)
+    }
+
+    fn is_over(&self) -> bool {
+        self.is_over
+    }
+
     fn forget(&mut self) {
         self.waiting.clear();
     }
@@ -179,17 +406,34 @@ impl Terminal for Script {
     }
 
     fn typed(&mut self) -> Option<String> {
+        if let Some(room) = &self.room {
+            room.gives(Heard::Hears);
+            room.sounds(1);
+            let waits = self.waits.get_or_insert_with(Instant::now).elapsed();
+            assert!(waits < PATIENCE, "nothing happens any more: {:?}", self.told);
+        }
         let reply = |script: &mut Script| mem::take(&mut script.reads).then(|| script.replies.pop_front())?;
-        self.waiting.pop_front().or_else(|| reply(self))
+        let typed = self.waiting.pop_front().or_else(|| reply(self));
+        let plays = self.plays.as_mut().filter(|_| typed.is_none());
+        typed.or_else(|| {
+            let plays = plays?;
+            self.unread.drain(..).find_map(|line| plays(&line))
+        })
     }
 
     fn tell(&mut self, words: &str) {
         self.told.push(words.into());
+        self.unread.push_back(words.into());
+        self.waits = None;
     }
 
     fn show(&mut self, now: &str) {
+        // It stands there once more when other words came below it.
+        if self.shown.last().is_none_or(|last| last != now) {
+            self.unread.push_back(now.into());
+        }
         self.shown.push(now.into());
-        self.reads = true;
+        (self.reads, self.waits) = (true, None);
     }
 }
 
@@ -290,6 +534,11 @@ impl Home {
             all.lines().map(str::to_owned).collect::<BTreeSet<_>>()
         });
         began == ended
+    }
+
+    /// `user` says and types what they like, until they leave.
+    pub fn talks(&self, system: &System, given: &[&str], user: &mut Script) -> Result<(), String> {
+        self.start(system, Mode::Drive, given, user)
     }
 
     /// The words that the model was given, turn by turn.

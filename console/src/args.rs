@@ -9,8 +9,8 @@ pub const HELP: &str = r#"Dardo does what you ask for on this computer.
 
 usage: dardo [--text "what to do"] [options]
 
-  --text TEXT       do this and end; without it Dardo asks you, time after time,
-                    until you type exit
+  --text TEXT       do this and end; without it you say what to do, time after
+                    time, until you type exit
   --mode MODE       drive       do it, with your mouse and keyboard (as it starts)
                     dry-run     say what it would do, and do nothing
                     background  do it in one app, without your mouse: needs --private
@@ -20,6 +20,7 @@ usage: dardo [--text "what to do"] [options]
   --provider MODEL  who thinks, such as claude-code or openai:gpt-6-luna; without
                     it whoever you chose, and Dardo asks you the first time
   --decider MODEL   who judges what is risky; without it fixed rules here do
+  --stt off         do not listen to the microphone: you only type
   --seconds N       the longest a task may take; without it as long as it needs
   --max-width N     the longest side of a picture, in pixels (1920)
   --yes             agree to who gets to see the screen, and to what it uses

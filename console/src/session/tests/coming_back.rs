@@ -45,9 +45,12 @@ fn a_line_that_they_say_yes_to_waits_until_its_window_is_in_front_and_shown() {
     is_slow(&world);
     they_say_yes(&mut world);
     assert_eq!((line(&world), brought(&world)), (None, vec![7]));
-    world.wait(COMES_BACK / 2);
-    is_in_front(&world, 7);
-    world.client.pump(Duration::ZERO).unwrap();
+    world.wait(COMES_BACK / 4);
+    // Something else comes before it once more.
+    for (window, time) in [(7, Duration::ZERO), (FAKE_TERMINAL, SHOWN), (7, Duration::ZERO)] {
+        is_in_front(&world, window);
+        world.wait(time);
+    }
     assert!(world.posted().is_empty(), "it is not on the screen yet");
     assert!(world.brain.heard().is_empty(), "nor does the brain see the terminal");
     world.wait(SHOWN);

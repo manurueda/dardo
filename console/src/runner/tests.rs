@@ -1,6 +1,7 @@
 //! The whole program with its real brain, on a screen that is none.
 
 use std::cell::RefCell;
+use std::fs;
 
 use dardo_http::testing::{Answer, StubServer};
 
@@ -10,7 +11,7 @@ use crate::fakes::FakeHandles;
 use crate::places::Place;
 use crate::privacy::{AxNode, CapturePlan, WindowInfo};
 use crate::safety::{UserEvent, UserEventKind};
-use crate::testing::{Computer, Script, env};
+use crate::testing::{Computer, KEY, Room, Script, env};
 
 const APP: TargetBinding = TargetBinding { pid: 42, start_time: 7 };
 
@@ -392,6 +393,82 @@ fn escape_twice_ends_the_task_and_not_the_program() {
     // On this system, with Ctrl.
     let zoomed = user.told.iter().position(|words| words == "press control+=");
     assert!(stopped.is_some() && stopped < zoomed, "{:?}", user.told);
+}
+
+/// They agreed to all the rest before this Dardo could listen.
+#[test]
+fn whoever_wants_no_microphone_goes_on_typing() {
+    let computer = Computer::new(&[]);
+    let mut user = Script::new(["y", "exit"]);
+    assert_eq!(computer.run(&SYSTEM, &[], &mut user), Ok(()));
+    let room = Room::default();
+    let mut user = Script::new(["n", "zoom in"]);
+    user.room = Some(room.clone());
+    assert_eq!(computer.run(&SYSTEM, &[], &mut user), Ok(()));
+    let [microphone, does @ ..] = &user.asked[..] else {
+        panic!("they were asked nothing")
+    };
+    assert_eq!(
+        microphone,
+        "New since you last agreed: your microphone. Do you agree? [y/N]"
+    );
+    assert_eq!(does, ["\nWhat should Dardo do?"; 2]);
+    assert!(user.told.contains(&"press control+=".into()), "{:?}", user.told);
+    assert_eq!(room.inside().opened, 0);
+}
+
+#[test]
+fn whoever_can_be_heard_reads_it_before_their_yes() {
+    let mut user = Script::new(["n"]);
+    user.room = Some(Room::default());
+    assert!(Computer::new(&[]).run(&SYSTEM, &[], &mut user).is_err());
+    let hears = "It listens to your microphone only while you hold the keys for it. What you say is written down on \
+                 this computer.\nTo talk, press Control twice and hold it the second time. To only type, start it with \
+                 --stt off.";
+    let at = user.told.iter().position(|line| line == hears);
+    let next = at.map(|at| &user.told[at + 1]);
+    let uses = "It uses your mouse and keyboard. Leave them to it while it works.";
+    assert_eq!(next.map(String::as_str), Some(uses), "{:?}", user.told);
+}
+
+/// It can be somebody else than for what they type.
+#[test]
+fn whoever_holds_the_conversation_sees_the_screen_too() {
+    let computer = Computer::new(&[]);
+    let settings = computer.home.path().join("settings.toml");
+    let nano = "cohere:transcribe-2-nano";
+    for (live, given, sees) in [
+        ("claude-code:m", &[][..], Some("Anthropic")),
+        ("claude-code:m", &["--stt", "off"], None),
+        ("openai-realtime:m", &[], Some("OpenAI")),
+        // It would hear their voice, which stays here.
+        ("openai-realtime:m", &["--stt", nano], None),
+    ] {
+        fs::write(&settings, format!("live_provider = '{live}'\nkeys.openai = '{KEY}'")).unwrap();
+        let mut user = Script::new(["n"]);
+        user.room = Some(Room::default());
+        let given = [&["--config", settings.to_str().unwrap()][..], given].concat();
+        assert!(computer.run(&SYSTEM, &given, &mut user).is_err());
+        let whom = sees.map(|whom| format!(" what you ask for to {whom}. "));
+        let is_told = |words: &str| user.told.iter().any(|line| line.contains(words));
+        assert_eq!(
+            is_told(" what you ask for to "),
+            whom.is_some(),
+            "{live}: {:?}",
+            user.told
+        );
+        assert!(whom.is_none_or(|whom| is_told(&whom)), "{live}: {:?}", user.told);
+    }
+}
+
+/// The microphone would be open for nobody.
+#[test]
+fn it_ends_with_the_window_that_they_type_in() {
+    let mut user = Script::new([]).replying([]);
+    user.room = Some(Room::default());
+    user.is_over = true;
+    assert_eq!(Computer::new(&[]).run(&SYSTEM, &["--yes"], &mut user), Ok(()));
+    assert!(user.asked.is_empty());
 }
 
 /// The first Esc may be enough, and then the second is typed into the next

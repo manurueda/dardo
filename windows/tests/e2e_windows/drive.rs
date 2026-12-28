@@ -5,7 +5,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use dardo_console::backend::Input;
-use dardo_console::fakes;
+use dardo_console::fakes::{self, FakeHandles};
 use dardo_console::plan::PlannedEvent;
 use dardo_console::privacy::TargetBinding;
 use dardo_console::runner::{Opened, System, Words};
@@ -165,6 +165,8 @@ impl Desktop for Seat {
 
 thread_local! {
     static COMPUTER: Rc<Pc> = Rc::default();
+    /// The screen that the program opened last.
+    static SCREEN: RefCell<Option<FakeHandles>> = const { RefCell::new(None) };
 }
 
 const SYSTEM: System = System {
@@ -176,15 +178,18 @@ const SYSTEM: System = System {
         // Whoever starts a task just wrote it there.
         computer.front.set(TERMINAL);
         let (mut backends, screen) = fakes::backends(None);
-        backends.input = Box::new(Hands::new(Seat(computer.clone())));
+        backends.input = Box::new(Hands::new(Seat(computer)));
+        SCREEN.set(Some(screen));
         Ok(Opened {
             backends,
             target: None,
-            user: Box::new(move || {
+            user: Box::new(|| {
                 // Something always moves there, so nobody waits for a change.
-                let first = &mut screen.screen.borrow_mut().rgb[0];
-                *first = first.wrapping_sub(1);
-                Ok(computer.pressed.take())
+                SCREEN.with_borrow(|screen| {
+                    let first = &mut screen.as_ref().expect("a screen").screen.borrow_mut().rgb[0];
+                    *first = first.wrapping_sub(1);
+                });
+                Ok(COMPUTER.with(|computer| computer.pressed.take()))
             }),
         })
     },

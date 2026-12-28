@@ -8,7 +8,7 @@ use dardo_protocol::brain::{AxElement, Platform};
 use dardo_protocol::{Mode, NotDone, WireCommand};
 
 use super::Client;
-use crate::plan::plan;
+use crate::plan::{PlannedEvent, plan};
 use crate::safety::check_mode;
 
 /// The element the brain names is gone, or another one by now: it plans again
@@ -26,7 +26,7 @@ impl Client {
         if self.asked.is_some() || self.back.is_some() || self.opening.is_some() {
             return true;
         }
-        let next = self.queue.front().filter(|_| !self.stopping);
+        let next = self.queue.front().filter(|_| !self.is_stopping());
         let Some(Ok(Verb::Wait(ms))) = next.map(|next| self.read(next).map(|line| line.verb)) else {
             return false;
         };
@@ -42,7 +42,7 @@ impl Client {
     /// What came of it, for the brain. The user hears of it as well. `None`: it
     /// is not over yet.
     pub(super) fn carry_out(&mut self, order: &WireCommand) -> Option<Result<(), String>> {
-        if self.stopping {
+        if self.is_stopping() {
             return Some(Err(NotDone::BadCommand.saying("stopped by the user")));
         }
         let line = match self.read(order) {
@@ -123,7 +123,11 @@ impl Client {
         if mode == Mode::DryRun {
             return Ok(());
         }
-        self.backends.input.post(&events, mode, target).inspect_err(|_| {
+        let done = self.backends.input.post(&events, mode, target);
+        if events.iter().any(is_typed) {
+            self.has_typed();
+        }
+        done.inspect_err(|_| {
             // Some of it may have gone out.
             self.let_go();
         })
@@ -154,6 +158,10 @@ impl Client {
             (_, None) => Err(STALE.into()),
         }
     }
+}
+
+fn is_typed(event: &PlannedEvent) -> bool {
+    matches!(event, PlannedEvent::KeyDown { .. } | PlannedEvent::Unicode { .. })
 }
 
 /// The same element in the same place, give or take a pixel.

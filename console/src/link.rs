@@ -7,6 +7,7 @@ use std::rc::Rc;
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
+use dardo::{Installed, Outside};
 use dardo_kernel::Config;
 use dardo_kernel::connection::{Connection, Message};
 use dardo_kernel::wire::Wire;
@@ -31,16 +32,24 @@ pub struct Link {
     brain: Thread,
 }
 
+/// Who runs its models. The thread of the brain asks for them.
+pub type Outsiders = Box<dyn FnOnce() -> Rc<dyn Outside> + Send>;
+
+/// Those that this computer has.
+pub fn installed() -> Outsiders {
+    Box::new(|| Rc::new(Installed))
+}
+
 /// The brain says nothing any more.
 #[derive(Debug, PartialEq)]
 pub struct Over;
 
 impl Link {
-    pub fn start(config: Config) -> io::Result<Link> {
+    pub fn start(config: Config, outside: Outsiders) -> io::Result<Link> {
         let (ours, its) = Connection::pair();
         let brain = thread::Builder::new()
             .name("brain".into())
-            .spawn(move || think(config, its))?;
+            .spawn(move || think(config, outside, its))?;
         let waiting = Builder::new_current_thread().enable_time().build()?;
         Ok(Link::over(ours, waiting, Thread(Some(brain))))
     }
@@ -105,9 +114,9 @@ impl Drop for Thread {
     }
 }
 
-fn think(config: Config, app: Connection) -> Result<(), String> {
+fn think(config: Config, outside: Outsiders, app: Connection) -> Result<(), String> {
     let ended = until_they_leave(async {
-        let brain = dardo::start(Rc::new(config), Rc::new(dardo::Installed)).map_err(|why| why.to_string())?;
+        let brain = dardo::start(Rc::new(config), outside()).map_err(|why| why.to_string())?;
         brain.attend(app).await.map_err(String::from)
     });
     // Before another one starts they are asked something, and once it was listened for, Unix leaves Ctrl+C to
@@ -177,7 +186,7 @@ mod tests {
     #[test]
     fn a_brain_that_ends_says_why() {
         let home = tempfile::tempdir().unwrap();
-        let mut link = Link::start(quiet(home.path())).unwrap();
+        let mut link = Link::start(quiet(home.path()), installed()).unwrap();
         // It expects to be told first what kind of a session this is.
         link.wire.tell(ev::LIVE_STOP, &Empty {});
         let ended = loop {
@@ -204,7 +213,7 @@ mod tests {
     #[test]
     fn presses_ctrl_c() {
         let Some(home) = env::var_os(PRESSES_HOME) else { return };
-        drop(Link::start(quiet(home.as_ref())).unwrap());
+        drop(Link::start(quiet(home.as_ref()), installed()).unwrap());
         for _ in 0..500 {
             // SAFETY: it is sent to this program alone.
             unsafe { libc::raise(libc::SIGINT) };

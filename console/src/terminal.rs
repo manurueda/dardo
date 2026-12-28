@@ -18,6 +18,7 @@ use std::mem;
 use self::unix::Keys;
 #[cfg(windows)]
 use self::windows::Keys;
+use crate::voice::ears::{self, Ears};
 
 pub trait Terminal {
     /// Before the first word: Dardo works from now on.
@@ -33,6 +34,14 @@ pub trait Terminal {
     /// about it.
     fn unheard(&self) -> Option<&'static str> {
         None
+    }
+    /// What hears whoever is there, if anything can.
+    fn ears(&self) -> Option<Box<dyn Ears>> {
+        None
+    }
+    /// Nobody will type a line here any more.
+    fn is_over(&self) -> bool {
+        false
     }
     /// Throws away what was typed and nobody has read yet.
     fn forget(&mut self);
@@ -89,6 +98,14 @@ impl Terminal for Console {
     #[cfg(windows)]
     fn unheard(&self) -> Option<&'static str> {
         self::windows::unheard()
+    }
+
+    fn ears(&self) -> Option<Box<dyn Ears>> {
+        ears::here()
+    }
+
+    fn is_over(&self) -> bool {
+        !self.is_there() || self.keys.is_over()
     }
 
     fn forget(&mut self) {

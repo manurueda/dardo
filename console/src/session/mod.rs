@@ -10,6 +10,7 @@ mod doing;
 mod looking;
 mod opening;
 mod shown;
+mod talking;
 #[cfg(test)]
 mod tests;
 
@@ -28,10 +29,12 @@ pub use self::asking::Standing;
 use self::coming_back::{Agreed, ComingBack};
 use self::opening::Opening;
 use self::shown::Shown;
+use self::talking::Talk;
 use crate::backend::Backends;
 use crate::link::{Link, Over};
 use crate::privacy::{CaptureScope, TargetBinding};
 use crate::safety::{Decision, InputArbiter, UserEvent, UserEventKind};
+use crate::voice::listening::News;
 
 /// What the user agreed to.
 #[derive(Debug, Clone)]
@@ -48,17 +51,22 @@ pub struct Terms {
     pub answers: bool,
     /// They want to be asked about what is otherwise only announced.
     pub asks_first: bool,
+    /// They can say what they would type.
+    pub talks: bool,
     /// What they are told things in, until their words are in another one.
     pub tongue: Tongue,
 }
 
 /// What the user did with the mouse and the keyboard since it was last asked.
 /// An error, [`UNSEEN`], once nobody sees that any more.
-pub type UserMonitor = Box<dyn FnMut() -> Result<Vec<UserEvent>, String>>;
+pub type UserMonitor = Box<dyn FnMut() -> Result<Vec<UserEvent>, String> + Send>;
 
 /// So long after they sent something from the terminal, a key can still be the
 /// Return of that.
 const SEEN_LATE: Duration = Duration::from_millis(500);
+
+/// So long after a stop at rest, a line can still be on its way.
+const STOPS: Duration = Duration::from_millis(500);
 
 /// Why the session ends then.
 pub const UNSEEN: &str = "Dardo would not notice any more if you stopped it, so it ends here. Start it again.";
@@ -89,8 +97,8 @@ pub struct Client {
     label: Label,
     /// When they last sent something from the terminal.
     sent: Instant,
-    /// The user stopped the task: lines on their way are not done any more.
-    stopping: bool,
+    /// When the user stopped it: lines on their way are not done any more.
+    stopped: Option<Instant>,
     /// The window of the terminal, where they read and type.
     terminal: Option<u64>,
     /// The line that waits for them.
@@ -106,6 +114,8 @@ pub struct Client {
     /// The last picture from before something came to the front that nobody can
     /// name.
     unknown: Option<u32>,
+    /// `None`: they only type.
+    talk: Option<Talk>,
     /// What they are told in.
     tongue: Tongue,
     words: Vec<String>,
@@ -131,7 +141,7 @@ impl Client {
             queue: VecDeque::new(),
             wake: None,
             label: Label::Listening,
-            stopping: false,
+            stopped: None,
             terminal: None,
             asked: None,
             back: None,
@@ -139,6 +149,7 @@ impl Client {
             told: None,
             opening: None,
             unknown: None,
+            talk: None,
             words: vec![],
         }
     }
@@ -150,7 +161,7 @@ impl Client {
         while self.hear(Duration::ZERO)?.is_some() {}
         (self.user)()?;
         self.arbiter = InputArbiter::default();
-        self.stopping = false;
+        self.stopped = None;
         self.label = Label::Thinking;
         self.sent = self.link.now();
         // With `--text` they typed this some time ago, and may be elsewhere by now.
@@ -165,9 +176,10 @@ impl Client {
     /// that long. An error ends the session.
     pub fn pump(&mut self, within: Duration) -> Result<Option<BrainEvent>, String> {
         self.heed_the_user()?;
+        self.heed_the_silence()?;
         self.heed_the_question()?;
         self.heed_the_return()?;
-        let shows = !self.covers_the_screen();
+        let shows = self.is_at_it() && !self.covers_the_screen();
         if shows && self.due <= self.link.now() {
             self.show()?;
         }
@@ -208,6 +220,7 @@ impl Client {
     }
 
     fn obey(&mut self, event: &BrainEvent) -> Result<(), String> {
+        self.heed_the_talk(event)?;
         match event {
             BrainEvent::Commands(lines) => {
                 self.queue.extend(lines.cmds.iter().cloned());
@@ -217,6 +230,9 @@ impl Client {
                 let Some(label) = Label::parse(&label.label) else {
                     return Ok(());
                 };
+                if !self.is_stopping() {
+                    self.stopped = None;
+                }
                 self.label = label;
                 match label {
                     label if label.is_rest() => self.rest(),
@@ -238,10 +254,8 @@ impl Client {
     fn rest(&mut self) {
         self.queue.clear();
         self.wake = None;
-        self.stopping = false;
-        self.asked = None;
-        self.back = None;
-        self.agreed = None;
+        self.stopped = None;
+        self.drop_the_question();
         self.opening = None;
         self.let_go();
     }
@@ -274,28 +288,43 @@ impl Client {
         self.link.wire.tell(ev::COMMAND_RESULTS, &CommandResults { results });
     }
 
-    /// Esc twice stops the agent in every mode. Where both would use the same
-    /// mouse and keyboard, any other use of them does too.
+    /// What they do with the mouse and the keyboard, and what they say, in the order in
+    /// which it happened.
     fn heed_the_user(&mut self) -> Result<Decision, String> {
         let mut all = Decision::Ignore;
         for event in (self.user)()? {
-            self.heed_the_key(event);
-            let shared = self.is_in_the_way(event.kind);
-            let decision = self.arbiter.observe(event, shared);
-            match decision {
-                Decision::Ignore => {}
-                Decision::Interrupt => {
-                    // Whoever presses Esc knows. Many only meant to look at another window.
-                    if event.kind != (UserEventKind::KeyDown { escape: true }) {
-                        self.words.push(self.tongue.texts().terminal.took_over.into());
-                    }
-                    self.stop(NackScope::UserInput);
-                }
-                Decision::StopAll => self.stop(NackScope::Escape),
+            all = all.max(self.heed(event));
+        }
+        while let Some(news) = self.news()? {
+            match news {
+                News::User(event) => all = all.max(self.heed(event?)),
+                news => self.heed_the_voice(news)?,
             }
-            all = all.max(decision);
         }
         Ok(all)
+    }
+
+    /// Esc twice stops the agent in every mode. Where both would use the same
+    /// mouse and keyboard, any other use of them does too.
+    fn heed(&mut self, event: UserEvent) -> Decision {
+        self.heed_the_key(event);
+        let shared = self.is_in_the_way(event.kind);
+        let decision = self.arbiter.observe(event, shared);
+        match decision {
+            Decision::Ignore => {}
+            Decision::Interrupt => {
+                // Whoever presses Esc knows. Many only meant to look at another window.
+                if event.kind != (UserEventKind::KeyDown { escape: true }) {
+                    self.words.push(self.tongue.texts().terminal.took_over.into());
+                    if let Some(talk) = &mut self.talk {
+                        talk.is_told = true;
+                    }
+                }
+                self.stop(NackScope::UserInput);
+            }
+            Decision::StopAll => self.stop(NackScope::Escape),
+        }
+        decision
     }
 
     /// Whether both would use the mouse and the keyboard now, from the request to
@@ -304,7 +333,7 @@ impl Client {
     fn is_in_the_way(&self, kind: UserEventKind) -> bool {
         // What they type is for the question, or it has stopped already.
         let is_asked = self.asked.is_some() || self.back.is_some();
-        if self.terms.mode != Mode::Drive || is_asked || self.stopping {
+        if self.terms.mode != Mode::Drive || is_asked || self.is_stopping() {
             return false;
         }
         if !self.queue.is_empty() || !self.backends.input.held().is_empty() {
@@ -319,15 +348,20 @@ impl Client {
         is_meant && matches!(self.label, Label::Thinking | Label::Working)
     }
 
+    /// Until the brain has stopped, too. At rest it does not say so.
+    fn is_stopping(&self) -> bool {
+        let still = |stopped: Instant| !self.label.is_rest() || self.link.now() < stopped + STOPS;
+        self.stopped.is_some_and(still)
+    }
+
     fn stop(&mut self, scope: NackScope) {
         let released = self.let_go();
         let opening = self.opening.take().map(|opening| opening.cmd_id);
         let left = mem::take(&mut self.queue).into_iter().map(|line| line.cmd_id);
         let left: Vec<String> = opening.into_iter().chain(left).collect();
         self.wake = None;
-        self.asked = None;
-        self.back = None;
-        self.stopping = true;
+        self.drop_the_question();
+        self.stopped = Some(self.link.now());
         let stopped = InputNack {
             scope,
             cmd_ids: left.clone(),
@@ -379,7 +413,9 @@ impl Terms {
             .chain(clicks.then_some("ax.at"))
             .chain((!has_app).then_some("ax.focus"))
             .chain(opens.then_some("ax.app"))
-            .chain(acts.then_some("countdown"));
+            .chain(acts.then_some("countdown"))
+            // What was understood of what they said with the keys down.
+            .chain(self.talks.then_some("orders"));
         SessionCreate {
             client: Some(self.client.clone()),
             modes,

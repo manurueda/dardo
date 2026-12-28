@@ -2,9 +2,11 @@ mod asking;
 mod blind;
 mod coming_back;
 mod opening;
+mod talking;
 
-use std::cell::{Cell, RefCell};
+use std::cell::Cell;
 use std::rc::Rc;
+use std::sync::{Arc, Mutex};
 
 use dardo_lines::MAX_ELEMENTS;
 use dardo_protocol::brain::AxElement;
@@ -27,7 +29,7 @@ struct World {
     brain: FakeBrain,
     fakes: FakeHandles,
     /// What the user does next.
-    user: Rc<RefCell<Vec<UserEvent>>>,
+    user: Arc<Mutex<Vec<UserEvent>>>,
 }
 
 fn world(mode: Mode, app: Option<&str>) -> World {
@@ -46,7 +48,7 @@ fn with(mode: Mode, app: Option<&str>, platform: Platform, change: impl FnOnce(&
         },
         None => CaptureScope::FullScreen { display: 1 },
     };
-    let user = Rc::new(RefCell::new(vec![]));
+    let user = Arc::new(Mutex::new(vec![]));
     let theirs = user.clone();
     let terms = Terms {
         client: "dardo-test/1".into(),
@@ -56,10 +58,16 @@ fn with(mode: Mode, app: Option<&str>, platform: Platform, change: impl FnOnce(&
         max_width: 1280,
         answers: true,
         asks_first: false,
+        talks: false,
         tongue: Tongue::default(),
     };
     World {
-        client: Client::new(terms, link, backends, Box::new(move || Ok(theirs.take()))),
+        client: Client::new(
+            terms,
+            link,
+            backends,
+            Box::new(move || Ok(mem::take(&mut *theirs.lock().unwrap()))),
+        ),
         brain,
         fakes,
         user,
@@ -105,7 +113,7 @@ impl World {
     }
 
     fn user_does(&self, kind: UserEventKind, t: f64) {
-        self.user.borrow_mut().push(UserEvent { kind, tag: 0, t });
+        self.user.lock().unwrap().push(UserEvent { kind, tag: 0, t });
     }
 
     fn escape_twice(&self) {
@@ -220,6 +228,7 @@ fn nothing_goes_by_itself_where_nobody_could_stop_it() {
         let terms = Terms {
             answers,
             asks_first: wants,
+            talks: false,
             ..world.client.terms.clone()
         };
         terms.greeting().confirmations
@@ -807,7 +816,8 @@ fn escape_twice_stops_it_until_it_is_asked_again() {
         );
         let results: Vec<Value> = heard[1..].iter().map(|(_, data)| data.clone()).collect();
         assert_eq!(outcomes(&results), ["bad_command: interrupted by the user"; 2]);
-        // Those were on their way.
+        // Those were on their way, and so was that it works.
+        world.is_at(Label::Working);
         assert_eq!(
             world.does(&["wait 9000", "press b"]),
             ["bad_command: stopped by the user"; 2]
@@ -937,13 +947,12 @@ fn what_is_not_meant_for_the_agent_does_not_stop_it() {
 #[test]
 fn the_user_goes_before_the_next_line() {
     let mut world = world(Mode::Drive, None).at_work();
-    let looks = Rc::new(Cell::new(0));
-    let looked = looks.clone();
+    let mut looks = 0;
     // They use the mouse right after the first line.
     world.client.user = Box::new(move || {
-        looked.set(looked.get() + 1);
+        looks += 1;
         let kind = UserEventKind::MouseDown;
-        let is_then = looked.get() == 3;
+        let is_then = looks == 3;
         let event = is_then.then_some(UserEvent { kind, tag: 0, t: 1.0 });
         Ok(event.into_iter().collect())
     });

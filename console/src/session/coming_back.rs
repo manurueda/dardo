@@ -36,7 +36,7 @@ pub(super) struct ComingBack {
     until: Instant,
     /// The name of the question, and what they typed. `None`: the brain knows by
     /// itself what they want.
-    reply: Option<(String, bool)>,
+    pub reply: Option<(String, bool)>,
     about: Option<About>,
     /// What the brain asks about a place meanwhile. The terminal may lie there.
     queries: Vec<AxQuery>,
