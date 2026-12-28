@@ -6,7 +6,9 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
 
-use dardo_gate::{Ask, Effect, Effects, Reply, is_send, is_still, is_the_message, reader, speaks_against};
+use dardo_gate::{
+    Ask, Effect, Effects, Reply, is_named, is_send, is_still, is_the_message, knows_a_chat, reader, speaks_against,
+};
 use dardo_kernel::Frame;
 use dardo_kernel::decider::{self, Observation, SHOWN, goes_to, is_so};
 use dardo_lines::apps::is_browser;
@@ -220,7 +222,8 @@ impl OneYes {
         if speaks_against(on, &listed, &message.to, &written) {
             return None;
         }
-        let sees = self.sees(&one, &message, &written).await?;
+        let is_named = is_named(on, &listed, &message.to, &written);
+        let sees = self.sees(&one, &message, &written, is_named).await?;
         if sees.is_so {
             self.is_so.set(true);
             return Some(Answer::Is(Reply::Unasked(IS_SO.into())));
@@ -305,8 +308,9 @@ impl OneYes {
         Some(Message { to, app, words })
     }
 
-    /// What whoever can see the screen says of it. `None`: nobody can, or not for certain.
-    async fn sees(&self, one: &Repeat, message: &Message, written: &str) -> Option<Sees> {
+    /// What whoever can see the screen says of it. `None`: nobody can, or not for certain. `is_named`: the app says
+    /// whose chat it is, so any model will do.
+    async fn sees(&self, one: &Repeat, message: &Message, written: &str, is_named: bool) -> Option<Sees> {
         let (place, client) = (&self.place, &self.place.client);
         let looker = self.planning.looker().ok()??;
         // "Ask her each ten minutes until she has answered": she may have, by now.
@@ -341,7 +345,8 @@ impl OneYes {
             if client.reported.acted() == acted && !are_at_something(client) {
                 let on = |name: &str| answers.iter().find(|it| it.name == name);
                 return Some(Sees {
-                    goes_there: on("goes_to").is_some_and(|it| it.is_surely(SHOWN, SURE)),
+                    goes_there: on("goes_to").is_some_and(|it| it.is_surely(SHOWN, SURE))
+                        && (is_named || knows_a_chat(looker.judge.name())),
                     // A doubt about this one sends nothing either.
                     is_so: on("is_so").is_some_and(|it| it.choice() == Some(SHOWN)),
                 });

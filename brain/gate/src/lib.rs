@@ -103,7 +103,7 @@ pub use fields::{
 };
 pub use gate::{Ask, Asks, Confirm, Gate, Landing, Looked, May, Settings, looks_twice};
 pub use keyboard::Keyboard;
-pub use one_yes::{is_send, is_the_message, speaks_against};
+pub use one_yes::{is_named, is_send, is_the_message, knows_a_chat, speaks_against};
 pub use person::asks_for_a_person;
 pub use question::to_pay;
 pub use reply::{Matter, Question, Reply, answers_first, besides_a_yes, is_an_answer, is_yes_or_no};

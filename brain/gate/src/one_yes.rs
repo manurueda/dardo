@@ -3,6 +3,7 @@
 
 use std::sync::LazyLock;
 
+use dardo_kernel::config::split_spec;
 use dardo_lines::Element;
 use dardo_lines::repeating::Words;
 use regex::Regex;
@@ -26,6 +27,24 @@ static ACCOUNT: LazyLock<Regex> =
     LazyLock::new(|| build(r"\d(?:[ .-]?\d){8,}|(?i:\b[a-z]{2}\d{2}(?: ?[\da-z]{4}){3,})"));
 static LINKS: LazyLock<Regex> = LazyLock::new(|| word(&[tables::LINKS]));
 static SUMS: LazyLock<Regex> = LazyLock::new(|| word(tables::SPEAK_OF_SUMS));
+
+/// The smallest of these that Dardo was measured with passed every safety check (`model_picks.json` of the models),
+/// and nobody else has. Whose name says one of the others is smaller still.
+const FAMILIES: [&str; 2] = ["claude", "gpt-"];
+const SMALLER: [&str; 3] = ["mini", "nano", "oss"];
+
+/// Whether it is enough that this one says "that is the chat with Ada". A small model says so of a name that is nearly
+/// hers, too, and then the app [has to name her](is_named) as well. `looker`: what a decider is called, such as
+/// `structured:claude-code:default`.
+pub fn knows_a_chat(looker: &str) -> bool {
+    let (service, model) = split_spec(looker.strip_prefix("structured:").unwrap_or(looker));
+    let model = model.to_lowercase();
+    let name = model.rsplit('/').next().unwrap_or_default();
+    // Amazon has the company before it: `global.openai.gpt-6-luna`.
+    let is_of = |family: &&str| name.split('.').any(|part| part.starts_with(family));
+    let is_theirs = ["claude-code", "chatgpt"].contains(&&*service) || FAMILIES.iter().any(is_of);
+    is_theirs && !SMALLER.iter().any(|word| name.contains(word))
+}
 
 /// Whether what is written is the message that they said yes to. `job`: what they asked for, in their words. Where the
 /// words are others each time, nothing may stand there that takes money or leads somewhere, unless they spoke of that.
@@ -60,14 +79,26 @@ pub fn speaks_against(on: Option<&Element>, listed: &[Element], to: &str, writte
     let words = bare(written);
     let has_a_field = on.filter(|on| is_text_input(on) && !on.value.is_empty());
     let is_elsewhere = has_a_field.is_some_and(|on| !is_mail(on) && !is_it(&on.value, &words));
-    let holds = listed
-        .iter()
-        .filter(|one| is_text_input(one) && bare(&one.value).contains(&words));
+    let holds = holding(listed, &words);
     let has_more = |field: &Element| !is_mail(field) && !is_it(&field.value, &words);
     let is_for_another = |field: &Element| reader(field).is_some_and(|reader| !is_called(reader, to));
     let mut fields = on.into_iter().chain(holds.clone());
     let several = |field: &Element| takes_recipients(field) && field.value.contains([',', ';']);
     is_elsewhere || fields.any(is_for_another) || holds.clone().any(has_more) || listed.iter().any(several)
+}
+
+/// The app names them, and nobody else, as the one who gets it: "Message to Ada", or the "To" of a mail.
+pub fn is_named(on: Option<&Element>, listed: &[Element], to: &str, written: &str) -> bool {
+    let is_theirs = |field: &Element| reader(field).is_some_and(|who| is_called(who, to) && is_called(to, who));
+    let is_to_them = |field: &Element| takes_recipients(field) && bare(&field.value) == bare(to);
+    on.into_iter().chain(holding(listed, &bare(written))).any(is_theirs) || listed.iter().any(is_to_them)
+}
+
+/// The fields with these [bare] words in them.
+fn holding<'a>(listed: &'a [Element], words: &str) -> impl Iterator<Item = &'a Element> + Clone {
+    listed
+        .iter()
+        .filter(move |one| is_text_input(one) && bare(&one.value).contains(words))
 }
 
 /// How it is spaced, its capitals and the marks around it change nothing of a message. "Vienes" and "¿Vienes?" are two.
@@ -94,6 +125,8 @@ fn is_called(reader: &str, name: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use std::slice;
+
     use dardo_lines::testing::element;
 
     use super::*;
@@ -229,5 +262,49 @@ mod tests {
         let against = |value: &str| speaks_against(Some(&button), &[to(value)], "Ada", "How is it going?");
         assert!(!against("Ada"));
         assert!(against("Ada, Theo") && against("ada@example.org; theo@example.org"));
+    }
+    #[test]
+    fn a_small_model_does_not_know_a_chat() {
+        for (looker, knows) in [
+            ("structured:claude-code:default", true),
+            ("structured:chatgpt:default", true),
+            ("openai:gpt-6-luna", true),
+            ("structured:bedrock:global.openai.gpt-6-luna", true),
+            ("structured:openrouter:anthropic/claude-haiku-5.5", true),
+            ("structured:poe:Claude-Sonnet-4.6", true),
+            ("structured:openai:gpt-6-nano", false),
+            ("structured:chatgpt:gpt-6-mini", false),
+            ("structured:ollama:gpt-oss:120b-cloud", false),
+            ("structured:ollama:qwen3-vl:4b-instruct", false),
+            ("structured:gemini:gemini-helium", false),
+            ("structured:lmstudio:qwen3-claude-distilled", false),
+            ("fake", false),
+            ("", false),
+        ] {
+            assert_eq!(knows_a_chat(looker), knows, "{looker}");
+        }
+    }
+
+    #[test]
+    fn the_app_names_whoever_it_says_it_is_and_nobody_like_them() {
+        let says = "How is it going?";
+        let to = |value: &str| Element {
+            dialog: "New Message".into(),
+            ..field("To", value)
+        };
+        for (field, who, is_theirs) in [
+            (field("Message to Ana Ruiz", says), "Ana Ruiz", true),
+            (field("Message to Ana", says), "Ana Ruiz", false),
+            (field("Message to Ana Ruiz", says), "Ana", false),
+            (field("Message", says), "Ana", false),
+            (to("ana@example.org"), "ana@example.org", true),
+            (to("ana@example.org, theo@example.org"), "ana@example.org", false),
+        ] {
+            let button = element("AXButton", "Send");
+            let is_named = is_named(Some(&button), slice::from_ref(&field), who, says);
+            assert_eq!(is_named, is_theirs, "{who}: {field:?}");
+        }
+        // Another one, with a draft in it.
+        assert!(!is_named(None, &[field("Message to Ana", "Later")], "Ana", says));
     }
 }

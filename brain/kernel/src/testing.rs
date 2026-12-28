@@ -210,6 +210,7 @@ impl Conversation for Rc<ScriptedModel> {
 
 /// A decider that answers every question of a kind with the same value.
 pub struct ScriptedDecider {
+    pub name: Cell<&'static str>,
     /// Also how likely it calls what it chooses.
     pub probability: Cell<f64>,
     pub score: Cell<f64>,
@@ -231,6 +232,7 @@ pub struct ScriptedDecider {
 impl Default for ScriptedDecider {
     fn default() -> ScriptedDecider {
         ScriptedDecider {
+            name: Cell::new("fake"),
             probability: Cell::new(1.0),
             score: Cell::new(0.0),
             choice: RefCell::new(None),
@@ -247,7 +249,7 @@ impl Default for ScriptedDecider {
 
 impl Decider for ScriptedDecider {
     fn name(&self) -> &str {
-        "fake"
+        self.name.get()
     }
 
     fn decide<'a>(

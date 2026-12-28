@@ -102,7 +102,9 @@ What counts, above all:
   once, and then sends while nobody looks. By that yes one message goes out at each
   turn: with the words that were on the card, to the person and in the app that were on
   it. Right before, a model looks at a picture of the chat and says whether it is that
-  person, and rules check the rest. When it is not, or not surely, you are asked.
+  person, and rules check the rest. When it is not, or not surely, you are asked. Only
+  Claude and GPT are believed there, and not their smallest: with any other model each
+  message asks you, unless the app itself says whose chat it is.
   Two chats of the same name can still be taken for each other. Where you let the words
   change each time, the model writes them from what it reads, so a page can have its say
   in them: only a link, an account or a sum of money that you had not spoken of is asked

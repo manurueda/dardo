@@ -48,6 +48,7 @@ async fn chat_of(model: Rc<ScriptedModel>, settings: Value) -> World {
         .extend(settings.as_object().unwrap().clone());
     let world = World::with(asked, ScriptedModel::new([""; 0]), judged_by_words());
     world.services.kept.replace(Some(model));
+    world.services.decider.name.set("structured:claude-code:default");
     world.app.apps.replace(vec!["Chat"]);
     world.app.draws_in.set(Duration::from_millis(40));
     is_at(&world, field("Message", CHAT, ""));
@@ -201,6 +202,28 @@ async fn it_goes_out_in_no_other_app() {
             (sent(&world), questions(&world).len()),
             (1 + goes, 2 - goes),
             "{is_there}"
+        );
+    }
+}
+
+/// A small model takes a name that is nearly hers for hers: then the app has to say that it is she.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_small_model_alone_is_not_believed_about_a_chat() {
+    let small = "structured:ollama:qwen3-vl:4b-instruct";
+    for (looker, name, goes) in [
+        (small, "Message", false),
+        (small, "Message to Marta", true),
+        ("structured:openrouter:anthropic/claude-haiku-5.5", "Message", true),
+    ] {
+        let world = chat(WRITES).await;
+        world.services.decider.name.set(looker);
+        is_at(&world, field(name, CHAT, ""));
+        begins(&world, ASKS, true).await.unwrap();
+        pass(30).await;
+        assert_eq!(
+            (sent(&world), questions(&world).len()),
+            (usize::from(goes), 2 - usize::from(goes)),
+            "{looker} {name}"
         );
     }
 }
