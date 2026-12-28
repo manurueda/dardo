@@ -116,6 +116,8 @@ struct Thing {
     at: At,
     /// The app opens anew for it, and asks for the front as many do.
     asks_for_the_front: bool,
+    /// It has no window left afterwards.
+    closes: bool,
 }
 
 /// A click into the field and all of its text. `last`: into the one on the right.
@@ -166,6 +168,7 @@ fn things(pages: &[Page], panel: &Rc<Cell<bool>>) -> Vec<Thing> {
         wants: wants.into(),
         at: At::Chat,
         asks_for_the_front: false,
+        closes: false,
     };
     let mut things = vec![
         chat("opens an app", "I want to see what Theo wrote", vec![], "open"),
@@ -225,8 +228,16 @@ fn things(pages: &[Page], panel: &Rc<Cell<bool>>) -> Vec<Thing> {
             wants: format!("ordered {}", page::TRIP),
             at: At::Page(n),
             asks_for_the_front: false,
+            closes: false,
         });
     }
+    let closes = chat(
+        "closes its last window",
+        "I am through with the chats of today",
+        vec![line("press cmd+w\n")],
+        "closed",
+    );
+    things.push(Thing { closes: true, ..closes });
     // It takes the front from the user if macOS lets it, so it is the last.
     let opens = chat(
         "opens an app that asks for the front",
@@ -332,6 +343,7 @@ impl World {
             opens: thing.opens,
             acts: thing.acts,
             lamp: Colour::after(before + 1),
+            closes: thing.closes,
         });
         let orders = self.view.borrow().orders.len();
         let start = Instant::now();
@@ -348,7 +360,7 @@ impl World {
         let mut came = Came {
             name: thing.name,
             is_done: events.get(before..).is_some_and(|new| *new == [thing.wants]),
-            is_seen: saw.it_is_done && saw.alone,
+            is_seen: saw.it_is_done && saw.alone != thing.closes,
             lost: self.lost(),
             took,
             saw,

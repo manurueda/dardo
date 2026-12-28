@@ -208,6 +208,14 @@ define_class!(
             self.note("a second window");
         }
 
+        #[unsafe(method(closeAll:))]
+        fn close_all(&self, _: &NSMenuItem) {
+            for talk in &*self.ivars().talks.borrow() {
+                talk.window.close();
+            }
+            self.happens("closed");
+        }
+
         #[unsafe(method(saveChat:))]
         fn save_chat(&self, _: &NSMenuItem) {
             self.asks_where();
@@ -417,6 +425,7 @@ fn menus(app: &NSApplication, acts: &Acts, main: MainThreadMarker) {
     add(NAME, &[("Quit Theo Chat", sel!(terminate:), "q", false)]);
     let file = [
         ("New Chat", sel!(newChat:), "n", true),
+        ("Close All", sel!(closeAll:), "w", true),
         ("Save…", sel!(saveChat:), "s", true),
     ];
     add("File", &file);
