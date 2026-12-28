@@ -447,7 +447,7 @@ fn a_text_that_ends_with_the_terminal_leaves_the_keyboard_as_it_was() {
     );
     let mut dardo = Command::new(env!("CARGO_BIN_EXE_dardo-linux"))
         .args(["--yes", "--decider", "local", "--text", "try it"])
-        .env("HOME", home.claude.ancestors().nth(3).unwrap())
+        .env("HOME", home.path())
         .stdin(Stdio::null())
         .spawn()
         .unwrap();

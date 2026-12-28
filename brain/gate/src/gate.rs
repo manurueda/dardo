@@ -710,7 +710,13 @@ impl Gate {
         // What they chose is about their own words.
         let is_theirs = asked.program().is_none();
         match self.way(&asked) {
-            Asks::Never if is_theirs => (self.rules.without_confirmations(cmd, verdict, &held), false),
+            Asks::Never if is_theirs => {
+                let runs = self.may_run(cmd, verdict.target.as_deref(), &held);
+                (
+                    self.rules.without_confirmations(cmd, verdict, &held, runs.as_deref()),
+                    false,
+                )
+            }
             _ => (verdict, false),
         }
     }
@@ -826,6 +832,12 @@ impl Gate {
     fn is_command(&self, on: Option<&Element>) -> Option<bool> {
         let in_front = || self.user.app().map(|app| is_terminal_by_name(&app));
         on.map(is_terminal).or_else(in_front)
+    }
+
+    /// The whole line typed so far, when `cmd` runs it and that may be in a terminal.
+    fn may_run(&self, cmd: &Command, on: Option<&Element>, held: &Held) -> Option<String> {
+        let line = self.keyboard.run_by(cmd, held)?;
+        (self.is_command(on) != Some(false)).then_some(line)
     }
 
     /// Everything down now: by the lines planned before this one, by the lines
@@ -972,7 +984,7 @@ fn password<'a>(cmd: &'a Command, on: Option<&Element>) -> Option<&'a str> {
 }
 
 /// One of the mouse. What is under it also fires where that is let go.
-fn uses_a_button(cmd: &Command) -> bool {
+pub(crate) fn uses_a_button(cmd: &Command) -> bool {
     let is_held = |hold: &Hold| matches!(hold, Hold::Mouse(_));
     match &cmd.verb {
         Verb::Click { .. } | Verb::Double(_) | Verb::Drag { .. } => true,

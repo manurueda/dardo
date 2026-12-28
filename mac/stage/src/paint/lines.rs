@@ -28,6 +28,8 @@ impl Lines {
         let words = |text: &str| Words::new(text, style, ink);
         let mut lines = balanced(text, widest, |text, room| words(text).lines(room));
         let rest = lines.split_off(lines.len().min(most.max(1)).saturating_sub(1)).concat();
+        // Two of their lines would be one here.
+        let is_joined = rest.trim_end().contains('\n');
         lines.push(rest);
         let is_from_right = is_from_right(text);
         let set = |line: &String| words(line.trim_end()).read(is_from_right);
@@ -37,7 +39,7 @@ impl Lines {
         Lines {
             size: Size::new(wide, lines.len() as f64 * pitch),
             pitch,
-            is_whole: lines.iter().all(|line| line.typeset().width() <= widest + 0.01),
+            is_whole: !is_joined && lines.iter().all(|line| line.typeset().width() <= widest + 0.01),
             lines,
         }
     }
@@ -77,6 +79,11 @@ mod tests {
         let long = set(&"Move the messages from last year to the bin. ".repeat(9), 3);
         assert_eq!((long.lines.len(), long.size), (3, Size::new(340.0, 72.0)));
         assert!(one.is_whole && two.is_whole && !long.is_whole);
+        let written = |lines: &str| set(lines, 3).is_whole;
+        assert!(
+            written("One\ntwo\nthree\n") && !written("One\ntwo\nthree\nfour"),
+            "no two of them are one"
+        );
         assert_eq!(set("", 3).size, Size::new(0.0, 24.0));
     }
 

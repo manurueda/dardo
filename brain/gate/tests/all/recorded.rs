@@ -140,7 +140,7 @@ fn every_line_gets_its_verdict() {
             .rule_check(&cmd, &held)
             .map(|v| (v.action.as_str().to_owned(), v.reason));
         let scored = [mutating, rules(RiskCheck::Off)].map(|rules| rules.needs_risk_check(&cmd, &held));
-        let unasked = mutating.without_confirmations(&cmd, Verdict::confirm("risky"), &held);
+        let unasked = mutating.without_confirmations(&cmd, Verdict::confirm("risky"), &held, None);
         let still_asks = (unasked.action == Action::Confirm).then_some(unasked.reason);
         let same = verdict == line.verdict
             && scored == [line.scored, false]

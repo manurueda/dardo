@@ -103,14 +103,22 @@ What counts, above all:
   other. What it costs is read from there too, and not from the rest of the page: look at
   the total yourself.
 - **One yes for what repeats.** "Every 10 minutes ask Marta how it is going" asks you
-  once, and then sends while nobody looks. By that yes one message goes out at each
-  turn: with the words that were on the card, to the person and in the app that were on
-  it. Right before, a model looks at a picture of the chat and says whether it is that
-  person, and rules check the rest. When it is not, or not surely, you are asked.
-  Two chats of the same name can still be taken for each other. Where you let the words
-  change each time, the model writes them from what it reads, so a page can have its say
-  in them: only a link, an account or a sum of money that you had not spoken of is asked
-  about. "Stop" ends it, and your yes with it.
+  once, and then sends while nobody looks. It asks that only where all of the question
+  stands on its card. With a message that is too long for it you are asked before each
+  one. By that yes one message goes out at each turn, and ten in all: then it asks you
+  whether to go on, and until you say yes nothing more goes out. They go out with the
+  words that were on the card, to the person and in the app that were on it. Right
+  before, a model looks at a picture of the chat and says whether it is that person, and
+  rules check the rest. When it is not, or not surely, you are asked. Once something is
+  typed there, Dardo presses no button that has no name, for it may send. One that sends
+  and is called something else, such as "OK", it does not know. Two chats of the same
+  name can still be taken for each other. Where you have begun to write there yourself,
+  nothing goes out, and you hear so. Where you let the words change each time, the model
+  writes them from what it reads, so a page can have its say in them. Rules ask you when
+  a link, an account, a phone, a code or a sum of money is in them that you had not
+  spoken of, or when they ask for money. They are rules of words, for Spanish and
+  English: what asks for money in other words or in another language passes, and so does
+  a lie, or an order without any of that. "Stop" ends it, and your yes with it.
 - **The names of your tabs.** When you begin to talk, Dardo reads the names of
   the tabs and windows that are open, so that it hears "go to Invoices" right and
   can go there. They stay in the memory of your Mac until the next time. Only when

@@ -4027,6 +4027,35 @@ async fn what_comes_again_waits_for_a_yes_whatever_they_let_it_do_by_itself() {
     }
 }
 
+/// With confirmations off a line runs that only looks risky. What changes Dardo itself waits all the same, whatever a
+/// decider says of it besides.
+#[tokio::test]
+async fn with_confirmations_off_dardo_itself_is_still_theirs() {
+    let terminal = Arc::new(Element {
+        app: "com.mitchellh.ghostty".into(),
+        ..element("AXTextArea", "Terminal content area")
+    });
+    for risk in [0.0, 4.0] {
+        for (pieces, last) in [
+            (
+                ["type \"nano ~/.con\"", "type \"fig/dardo/config.toml\"", "press return"],
+                "asked",
+            ),
+            (
+                ["type \"nano ~/.con\"", "type \"fig/other/config.toml\"", "press return"],
+                "runs",
+            ),
+        ] {
+            let mut desk = quiet_desk();
+            desk.settings.asks = Asks::Never;
+            desk.decider.score.set(risk);
+            let lines = pieces.map(|line| (line, Some(&terminal)));
+            let became = becomes(&desk, AskedFor::in_words("sum this page up"), &lines).await;
+            assert_eq!(became, ["runs", "runs", last], "{pieces:?}: {risk}");
+        }
+    }
+}
+
 /// Of the second reader: an app can say that a button is there, and not what it is called.
 #[tokio::test]
 async fn once_they_looked_for_a_word_a_button_whose_name_nobody_says_waits_beside_a_text() {

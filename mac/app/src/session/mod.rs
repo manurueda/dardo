@@ -36,6 +36,7 @@ use dardo_protocol::brain::{
 };
 use dardo_protocol::media::{self, MediaKind};
 use dardo_protocol::{AxPlace, AxQuery, BrainEvent, Label, Mode, TaskUpdated, ev};
+use dardo_stage::shows_all;
 use dardo_system::{Attribute, Desk, Handle, Mapping, Rect, Unanswered};
 use futures_util::future::{LocalBoxFuture, join5};
 use serde_json::Value;
@@ -609,6 +610,19 @@ impl Session {
             BrainEvent::AxQuery(query) if query.looks.is_some() => {
                 self.look.replace(Some(query));
                 self.wants_look.notify_one();
+                return;
+            }
+            BrainEvent::AxQuery(AxQuery {
+                query_id,
+                fits: Some(question),
+                ..
+            }) => {
+                let told = AxResult {
+                    query_id,
+                    fits: Some(shows_all(&question)),
+                    ..AxResult::default()
+                };
+                self.wire.tell(ev::AX_RESULT, &told);
                 return;
             }
             BrainEvent::AxQuery(query) => {

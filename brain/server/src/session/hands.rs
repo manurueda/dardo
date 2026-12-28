@@ -11,7 +11,9 @@ use dardo_gate::{Action, Ask, AskedFor, Confirm, Effects, Looked, Reply, Verdict
 use dardo_instant::Last;
 use dardo_kernel::{Frame, FrameRing, SessionClock};
 use dardo_lines::{Area, Command, Element, Hold, Point, Verb, clean, sent};
-use dardo_planner::{Copied, Hands, Line, LineId, Marks, Posted, Ran, Report, may_bring_another_page, moves_focus};
+use dardo_planner::{
+    Copied, Hands, Line, LineId, Marks, Posted, Ran, Report, Unseen, may_bring_another_page, moves_focus,
+};
 use dardo_protocol::brain::{self, CommandResult, InkDraw, InkShape, SafetyEvent, SafetyOutcome};
 use dardo_protocol::{AxPlace, ElementRef, Keeps, Label, Mode, NotDone, Payment, WireCommand, WireImage, ev};
 use dardo_text::text::prefix;
@@ -248,6 +250,10 @@ impl Hands for RunHands {
         })
     }
 
+    fn may_send_unseen<'a>(&'a self, cmd: &'a Command, on: Option<&'a Element>) -> LocalBoxFuture<'a, Option<Unseen>> {
+        Box::pin(async move { self.asked.one_yes()?.may_send_unseen(cmd, on).await })
+    }
+
     fn unseen_chat_of(&self) -> Option<String> {
         self.asked.unseen_chat_of()
     }
@@ -421,17 +427,19 @@ impl Confirm for RunHands {
 
     fn ask(&self, mut ask: Ask) -> LocalBoxFuture<'_, Reply> {
         Box::pin(async move {
+            let one_yes = self.asked.one_yes();
             let mut for_good = None;
-            if let Some(one_yes) = self.asked.one_yes() {
+            if let Some(one_yes) = &one_yes {
                 match one_yes.answers(&ask).await {
                     // They said so when it began.
                     Answer::Is(reply) => {
                         self.asked.answered(&reply, self.terms.asks());
                         return reply;
                     }
+                    Answer::Opens => return Reply::Yes,
                     Answer::Once(question, message) => {
                         ask.summary = question;
-                        for_good = Some((one_yes, message));
+                        for_good = Some(message);
                     }
                     Answer::Asks => {}
                 }
@@ -474,8 +482,9 @@ impl Confirm for RunHands {
             if goes_twice && reply.is_a_yes() {
                 self.asked.lets_go(line);
             }
-            if let Some((one_yes, message)) = for_good.filter(|_| reply.is_a_yes()) {
-                one_yes.agrees(message);
+            let goes_out = reply.is_a_yes() && (is_a_message || for_good.is_some());
+            if let Some(one_yes) = one_yes.filter(|_| goes_out) {
+                one_yes.goes_out(for_good);
             }
             reply
         })
