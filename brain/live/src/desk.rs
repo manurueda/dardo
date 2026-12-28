@@ -83,6 +83,8 @@ pub enum News {
     /// The model could not do something, and the conversation goes on. Why, in
     /// words that are safe to show.
     Problem(String),
+    /// They said yes to what the model had asked, and nobody heard it: see [`Note::Unvoiced`].
+    HeardNothing,
     /// The user wants nobody to listen any more: the conversation is over.
     Muted,
 }
@@ -94,6 +96,8 @@ pub enum Note<'a> {
     Silent(Instant),
     /// They have finished, and nobody could read what they said, for this reason.
     NotHeard(&'a str),
+    /// They have, and a yes in it does not count, since there was no voice in its sound.
+    Unvoiced,
     /// The model is asked now, and sees this picture.
     Asks(Option<&'a Rc<Frame>>),
     /// More of its reply is here.

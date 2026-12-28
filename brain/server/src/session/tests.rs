@@ -288,6 +288,7 @@ async fn a_yes_with_the_keys_held_takes_a_voice() {
     hold(scraping(), Ok("Sí.".into())).await;
     let nothing = world.place.texts().hearing.nothing;
     assert_eq!(world.app.values("error", "message"), [nothing]);
+    assert_eq!(world.app.values("error", "code"), ["audio_no_voice"]);
     hold(scraping(), Err(SpeechError::Network)).await;
     world.types("Sí.", true).await;
     assert!(world.waits().is_some() && world.app.lines().is_empty());

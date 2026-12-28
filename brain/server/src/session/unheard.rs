@@ -6,6 +6,9 @@ use dardo_protocol::ErrorEvent;
 
 /// Of an error the app shows as one about speech.
 pub const CODE: &str = "audio";
+/// Of a yes without a voice in its sound. The app shows it alike, and its diary keeps the
+/// code, so one can count them.
+pub const NO_VOICE: &str = "audio_no_voice";
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Unheard {

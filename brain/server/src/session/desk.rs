@@ -45,7 +45,6 @@ use super::spoken::Spoken;
 use super::steps::StepsOrder;
 use super::to_do;
 use super::undo::in_words;
-use super::unheard;
 use super::working::Working;
 use super::workplace::{Workplace, needs_an_app};
 
@@ -261,6 +260,7 @@ impl Desk for LiveDesk {
                 self.place.steps.tell(&list);
                 wire.tell(ev::PLAN_UPDATED, &list);
             }
+            News::HeardNothing => self.place.heard_nothing(self.spoken.is_unvoiced()),
             // The app goes on showing it. Nobody gets a message by the yes from before.
             News::Stopped => self.asked.list(vec![], &[]),
             News::Muted => {
@@ -619,7 +619,7 @@ impl Desk for LiveDesk {
         // answer, and a payment has a card of its own.
         let seen = seen.filter(|line| !line.by_itself && line.matter != Matter::Money);
         if words.is_empty() && seen.zip(self.question()).is_some_and(|(seen, now)| seen.is_same(&now)) {
-            self.place.error(unheard::CODE, self.place.texts().hearing.nothing);
+            self.place.heard_nothing(self.spoken.is_unvoiced());
         }
     }
 }
