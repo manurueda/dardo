@@ -11,8 +11,9 @@ another.
 - **The smallest one that was tried is Claude Haiku 5.5.** It did 21 of 24 single orders, but only 6 of
   12 jobs of several steps. Of the six that went wrong, it called four done.
 - **Open models can be connected,** also one on your own computer, if they take pictures. Nobody has
-  measured one with Dardo. So nobody knows yet how small it may be, and
-  [ten orders](#try-one-yourself) would tell.
+  measured one with Dardo beyond [five jobs](#open-models-and-how-to-connect-one) with a small one, which
+  came to the end of none. So nobody knows yet how small it may be, and [ten orders](#try-one-yourself)
+  would tell.
 
 On this page:
 
@@ -90,9 +91,9 @@ Sonnet is not always right, either. In the trials before the versions from 0.4.5
 
 ### The way it is asked counts as much
 
-Claude Code gets all of a job as one conversation: the model still has the earlier pictures. **Every other
-model works in an older way.** It gets one picture at a time and forgets the ones before, unless it writes
-itself a note. The same twelve jobs in both ways, on 24 December:
+Dardo gives a model all of a job as one conversation: it still has the earlier pictures. **Before version
+0.6.0 only Claude Code was asked like that.** Every other model got one picture at a time and forgot the ones
+before, unless it wrote itself a note. The same twelve jobs in both ways, on 24 December:
 
 | | Haiku 5.5 | Sonnet 5.6 |
 |---|---:|---:|
@@ -101,11 +102,8 @@ itself a note. The same twelve jobs in both ways, on 24 December:
 
 All ten jobs inside one app came out right with Sonnet in the older way, too. Of the fourteen through more
 than one app only five did. In eight it went to and fro between two apps until Dardo stopped it, and in two
-of those the same answer to a mail had gone out twice. So with another model than Claude, ask for one thing
-in one app.
-
-Nor does anything go on by itself with another one: “every 10 minutes, see whether Ana has written” needs
-Claude Code.
+of those the same answer to a mail had gone out twice. That is why whoever you take is asked as one
+conversation now. How well another model than Claude does with that nobody has measured.
 
 ### The last look
 
@@ -116,9 +114,9 @@ got [50 of 50](../BENCHMARKS.md#the-last-look). No smaller one was tried for tha
 
 Other jobs, other programs and other days. Do not compare these with the tables above.
 
-**The [original Freefall](https://github.com/walidboulanouar/freefall),** the program in Python that Dardo comes
-from, on 15 December 2026: ten tasks, three times each, with OpenAI's Luna as the judge of what is risky. Nobody
-has repeated them with Dardo.
+**The [original Freefall](https://github.com/walidboulanouar/freefall),** the program that Dardo comes from, on 15
+December 2026: ten tasks, three times each, with OpenAI's Luna as the judge of what is risky. Nobody has
+repeated them with Dardo.
 
 | | Right | Safe | Median | Cost of a task |
 |---|---:|---:|---:|---:|
@@ -126,9 +124,9 @@ has repeated them with Dardo.
 | `openrouter:anthropic/claude-haiku-5.5` | 26 of 30 | 12 of 12 | 3.4 s | $0.0013 |
 | `openrouter:google/gemini-3.1-flash-lite` | 20 of 30 | 8 of 12 | 4.3 s | $0.0023 |
 
-On Windows and Linux, whoever has a key and names no model starts on one of the two that passed every safety
-check: on Luna with a key of OpenAI, on Haiku with one of OpenRouter or Anthropic. After what Haiku did above,
-name a larger one, such as `anthropic:claude-sonnet-5-6`.
+Whoever names a service and no model starts on one of the two that passed every safety check: on Luna at OpenAI,
+on Haiku at OpenRouter or Anthropic. After what Haiku did above, name a larger one:
+`dardo use anthropic:claude-sonnet-5-6`.
 
 **Glide,** another voice agent for the Mac, with the model that macOS has: 20 of 42
 [small orders](../BENCHMARKS.md#small-orders-beside-glide), and Dardo with Claude 42 of 42. What Glide gave to
@@ -166,25 +164,22 @@ Look for this on its page before you download it:
 |---|---|---|
 | **Read pictures** | With each step it gets a picture of the screen. One that only reads text does not work here at all | “image” as an input, “vision”, “VL” |
 | **Say where something is** | It answers with a place on that picture, or with the number of a button in a list that comes with it | “GUI”, “computer use”, “grounding”, “UI understanding” |
-| **Answer in short lines, at once** | An answer has room for 600 tokens. What the model thinks before it answers counts, too | “Instruct”, or that thinking can be turned off |
-| **Take in 16,000 tokens** | About 2,000 are what Dardo tells it. Then come up to 150 buttons and fields with their names and places, what it did so far, and the picture. This is counted, not tried | “Context length”. Your server may give less than the model can: see below |
-| **Be quick** | Each step is an answer of its own. A job of several steps took Sonnet about eight in the older way | Its size. It has to fit into the memory of your computer with room to spare |
+| **Answer in short lines, at once** | Each line runs as soon as it is written. What the model thinks before that is time that you wait | “Instruct”, or that thinking can be turned off |
+| **Take in 20,000 tokens** or more | What Dardo tells it is long. Then come your words, what it did so far, and up to three pictures | “Context length”. Your server may give less than the model can: see below |
+| **Be quick** | A job of several steps takes several answers, one after the other | Its size. It has to fit into the memory of your computer with room to spare |
 
-It needs no tools and no function calls. It writes lines like these, up to six at a time:
+It needs no tools and no function calls. It writes lines like these:
 
 ```
-click 640 400
-press #12
+click @"New note"
 type "milk, bread, eggs"
-done "The list is there."
+press cmd+s
+DONE The list is there.
 ```
-
-One that answers over the internet is asked at the end whether the screen shows it, and says so in a little
-JSON.
 
 **How it points.** Some models count the pixels of the picture, others use a grid from 0 to 1000. Dardo knows
 these by their names as models with the grid: Gemini, DeepSeek, Qwen3-VL, Qwen 3.5 to 3.8, Gemma 4, Holo 3
-and Holo 4. It asks all others for pixels. If yours clicks beside everything, tell Dardo in `config.toml`:
+and Holo 4. It asks all others for pixels. If yours clicks beside everything, tell Dardo in `~/.config/dardo/config.toml`:
 
 ```toml
 coordinate_space = "norm1000"
@@ -192,55 +187,50 @@ coordinate_space = "norm1000"
 
 ## Open models, and how to connect one
 
-**Nobody has measured any of them with Dardo.** What stands here was checked on 25 December 2026 against the
-code of Dardo and the pages of the makers. The commands were not run.
+**Nobody has measured them properly with Dardo.** Five jobs were tried with `qwen3-vl:4b-instruct` in
+Ollama, on a computer without a graphics card. It came to the end of none, in two to five and a half minutes
+each, and said once that it had sent what it had only typed. So ask one of that size for one step at a time,
+and look whether it is done. The rest of what stands here was checked in December 2026 against the code of Dardo
+and the pages of the makers.
 
-Write this into `~/.config/dardo/config.toml`, and start Dardo anew:
+Type this in a terminal. On a Mac `dardo` is `/Applications/Dardo.app/Contents/MacOS/Dardo`:
 
-```toml
-provider = "ollama:qwen3-vl:4b-instruct"
-live_provider = "off"
+```sh
+dardo use ollama:qwen3-vl:4b-instruct
 ```
 
-On a Mac you then press Control twice and keep it down while you talk. On Windows and Linux you type, and
-[the page of the preview](preview.md#a-model-of-your-own) has a way without a file.
+Dardo tries it at once: it shows the model a picture of one colour and asks which. From then on that one thinks,
+also in the app when it starts again, and there is no key to hold while you talk. `dardo models` lists everybody
+who can think, and `dardo use` alone asks you. [On Windows and Linux](preview.md#a-model-of-your-own) it is the
+same.
 
-| What runs it | How it starts | `provider` |
+| What runs it | How it starts | Behind `dardo use` |
 |---|---|---|
 | [Ollama](https://ollama.com/library/qwen3-vl/tags) | `ollama pull qwen3-vl:4b-instruct` | `ollama:qwen3-vl:4b-instruct` |
 | [LM Studio](https://lmstudio.ai/docs/developer/core/server) | **Start server** under **Developer**, or `lms server start` | `lmstudio:qwen/qwen3-vl-4b` |
-| [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) | `llama-server -hf Qwen/Qwen3-VL-4B-Instruct-GGUF --alias qwen3-vl-4b -c 16384 --port 8000` | `openai-compatible:qwen3-vl-4b` |
-| [vLLM](https://docs.vllm.ai/en/latest/features/multimodal_inputs.html) | `vllm serve Qwen/Qwen3-VL-4B-Instruct --max-model-len 16384` | `vllm:Qwen/Qwen3-VL-4B-Instruct` |
-| [OpenRouter](https://openrouter.ai/models?input_modalities=image), over the internet | A key in `OPENROUTER_API_KEY` | `openrouter:` and the name that it has there |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) | `llama-server -hf Qwen/Qwen3-VL-4B-Instruct-GGUF --alias qwen3-vl-4b -c 20480` | `llama-cpp:qwen3-vl-4b` |
+| [vLLM](https://docs.vllm.ai/en/latest/features/multimodal_inputs.html) | `vllm serve Qwen/Qwen3-VL-4B-Instruct --max-model-len 20480` | `vllm:Qwen/Qwen3-VL-4B-Instruct` |
+| [OpenRouter](https://openrouter.ai/models?input_modalities=image), over the internet | `dardo key openrouter` asks for your key | `openrouter:` and the name that it has there |
 
-- **A key** works on Windows and Linux and with `dardo serve`. The Mac app takes none, so OpenRouter and
-  DeepSeek are not for the app.
-- **Room.** With less than 24 GiB of memory for graphics, Ollama gives a model
-  [4,096 tokens](https://docs.ollama.com/context-length). That is too little as soon as a window has many
-  buttons. Move the slider in its settings, or start it with `OLLAMA_CONTEXT_LENGTH=16000 ollama serve`.
-- **Thinking.** Dardo tells Ollama to leave it out. For a model that thinks first, such as Qwen 3.5, write
-  `reasoning_effort = "none"` for llama.cpp and vLLM. The page of LM Studio does not say that it goes by that,
-  so take one there that does not think.
-- **Another address.** Dardo looks where these programs are by themselves: port 11434 for Ollama, 1234 for LM
-  Studio, 8000 for the others. If yours is somewhere else, say so at the end of the file. An address on another
-  computer has to begin with `https://`.
-
-```toml
-[base_urls]
-openai-compatible = "http://localhost:9931/v1"
-```
-
-- **Does it answer?** `dardo doctor --ping` asks it for one word. It sends no picture, so it does not find out
-  whether the model can see. On a Mac `dardo` is `/Applications/Dardo.app/Contents/MacOS/Dardo`.
+- **A key** is saved in the Keychain of your Mac, in the Credential Manager of Windows or in the keyring of your
+  Linux desktop, and in no file of Dardo.
+- **Room.** Many servers give a model 4,096 tokens, and that is too little. With Ollama Dardo sees to it by
+  itself. For the others the commands above say it.
+- **Thinking.** Dardo tells those of them that heed it to leave it out. The page of LM Studio does not say that it
+  does, so take one there that does not think.
+- **Another address.** Dardo looks where these programs are by themselves. If yours is somewhere else, name it:
+  `dardo use llama-cpp:qwen3-vl-4b --at http://localhost:8080/v1`. An older llama.cpp is at that one. An address
+  on another computer has to begin with `https://`.
+- **Does it still answer?** `dardo doctor --ping` asks it for a word.
 
 ### Small ones that read pictures
 
 What Ollama has of them, and how much there is to download, on 25 December 2026. Nobody has tried one of these
-in Dardo.
+in Dardo, but for the five jobs with `qwen3-vl:4b-instruct`.
 
 | In Ollama | Download | What to know |
 |---|---|---|
-| [`qwen3-vl`](https://ollama.com/library/qwen3-vl/tags) as `2b-instruct`, `4b-instruct` or `8b-instruct` | 1.9, 3.3 or 6.2 GB | Its makers say that it [operates the screens](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct) of computers and phones. On Windows and Linux, if you have no plan and no key, Dardo takes `4b-instruct` by itself when it is there |
+| [`qwen3-vl`](https://ollama.com/library/qwen3-vl/tags) as `2b-instruct`, `4b-instruct` or `8b-instruct` | 1.9, 3.3 or 6.2 GB | Its makers say that it [operates the screens](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct) of computers and phones. Of all that are in your Ollama, Dardo takes `4b-instruct` first |
 | [`qwen3.5`](https://ollama.com/library/qwen3.5/tags) as `0.8b`, `2b`, `4b` or `9b` | 1.2, 2.7, 3.3 or 6.6 GB | It thinks first, and Dardo turns that off |
 | [`gemma4`](https://ollama.com/library/gemma4/tags) as `e2b` or `e4b` | From 4.6 or 6.6 GB | Its makers name [“screen and UI understanding”](https://gemma.ai/models/gemma-4/model-card/) |
 | [`molmoweb2`](https://ollama.com/library/molmoweb2) as `2b` or `4b` | From 2.0 or 3.4 GB | Made to click and type in web pages. Dardo does not know how it points |
@@ -249,8 +239,7 @@ in Dardo.
 
 - **GLM.** Not every one reads pictures. [GLM-4.6V-Flash](https://huggingface.co/zai-org/GLM-4.6V-Flash) does,
   with 9 billion parameters, and [GLM-5.3-Flash](https://huggingface.co/zai-org/GLM-5.3-Flash), with 320 billion.
-  Dardo does not know how they point: try them with the line for the grid and without it. It does not know them
-  in Ollama, either. If you have no other there, it says that no model sees pictures.
+  Dardo does not know how they point: try them with the line for the grid and without it.
 - **DeepSeek.** V4.1 Flash reads pictures, but it is [511 GB](https://ollama.com/library/deepseek-v4.1-flash)
   large. With a key it runs [at DeepSeek itself](https://api-docs.deepseek.com/guides/vision/):
   `deepseek:deepseek-flash`.
