@@ -1,5 +1,9 @@
 //! Dardo works in an app behind the windows of the user, who goes on with theirs.
 
+use std::pin::pin;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::task::{Context, Wake, Waker};
+
 use super::*;
 
 /// Of the chat, where the editor has one of its own.
@@ -464,5 +468,44 @@ async fn only_what_works_behind_them_leads_the_pictures_away() {
         sleep(Duration::from_millis(700)).await;
         let mut told = std::iter::from_fn(|| world.told.try_recv().ok());
         assert!(!told.any(|told| matches!(told, Told::LooksInto(_))), "{mode:?}");
+    }
+}
+
+/// How often whoever waits was woken.
+#[derive(Default)]
+struct Wakes(AtomicUsize);
+
+impl Wake for Wakes {
+    fn wake(self: Arc<Self>) {
+        self.0.fetch_add(1, Ordering::Relaxed);
+    }
+}
+
+/// To look four times a second would keep the Mac awake all day for nothing. `mode`: with the switch off, and with it on.
+#[tokio::test(flavor = "local")]
+async fn nobody_looks_behind_their_windows_until_something_works_there() {
+    for mode in [Mode::Drive, Mode::Background] {
+        let (world, _) = World::with_a_chat(|settings| settings.mode = mode).await;
+        let (worker, wakes, tells) = (&world.session.worker, Arc::<Wakes>::default(), || {});
+        let waker = Waker::from(wakes.clone());
+        let mut follows = pin!(worker.follow_behind(&tells));
+        // It goes on until it waits. How often it is woken in the time of some looks.
+        let mut woken = async || {
+            let before = wakes.0.load(Ordering::Relaxed);
+            assert!(follows.as_mut().poll(&mut Context::from_waker(&waker)).is_pending());
+            sleep(Duration::from_millis(700)).await;
+            wakes.0.load(Ordering::Relaxed) - before
+        };
+        assert_eq!(woken().await, 0, "{mode:?}, nothing works");
+        world.line("c_1", "wait 9000");
+        while worker.is_idle() {
+            yield_now().await;
+        }
+        if mode == Mode::Drive {
+            assert_eq!(woken().await, 0, "it works in front of them");
+            world.wants(Mode::Background);
+            assert_eq!(woken().await, 1, "they turn it on in the middle");
+        }
+        assert_eq!(woken().await, 1, "{mode:?}, a line works");
     }
 }

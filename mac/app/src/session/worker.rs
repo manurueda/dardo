@@ -7,7 +7,7 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use dardo_hands::{Action, Done, Hands, Order, Refusal, Scope, Target, TookBack, unchanged};
-use dardo_kernel::job::{off_thread, unless};
+use dardo_kernel::job::{off_thread, unless, wait_until};
 use dardo_kernel::wire::Wire;
 use dardo_lines::keys::copies_the_screen;
 use dardo_lines::{Command, Verb};
@@ -63,6 +63,8 @@ pub struct Worker {
     pub through: Notify,
     /// A line has run in front of the user.
     acted: Notify,
+    /// A line has come, or it works somewhere else from now on. See [`Worker::follow_behind`].
+    stirs: Notify,
     /// The last line that has run.
     last: RefCell<Option<String>>,
     /// The app behind the others that the brain has heard of last, and why no picture shows it.
@@ -96,6 +98,7 @@ impl Worker {
             stopped: Notify::new(),
             through: Notify::new(),
             acted: Notify::new(),
+            stirs: Notify::new(),
             last: RefCell::default(),
             told_where: Cell::default(),
         }
@@ -104,6 +107,14 @@ impl Worker {
     pub fn add(&self, line: WireCommand) {
         self.lines.borrow_mut().push_back(line);
         self.news.notify_one();
+        self.stirs.notify_waiters();
+    }
+
+    /// From now on it works like this. False: it did so already.
+    pub fn moves(&self, mode: Mode) -> bool {
+        let is_another = self.mode.replace(mode) != mode;
+        self.stirs.notify_waiters();
+        is_another
     }
 
     /// It comes from a plan that was stopped.
@@ -302,9 +313,11 @@ impl Worker {
     }
 
     /// They go on with their own: a window of theirs can come to lie over what it works in at any time, and the last one
-    /// there can close, of which the eyes say nothing.
+    /// there can close, of which the eyes say nothing. It looks only while there is something to lose.
     pub async fn follow_behind(&self, tells: &dyn Fn()) -> Infallible {
+        let is_there = || self.screen.follows().is_some() || self.works_behind() && !self.is_idle();
         loop {
+            wait_until(&self.stirs, || is_there().then_some(())).await;
             sleep(LOOKS_BEHIND).await;
             self.goes_behind(tells).await;
         }
