@@ -10,7 +10,7 @@ use dardo_kernel::config::RiskCheck;
 use dardo_kernel::{Decider, Frame, Platform};
 use dardo_lines::apps::is_terminal_by_name;
 use dardo_lines::{Command, Element, Hold, Verb};
-use dardo_protocol::Payment;
+use dardo_protocol::{NotDone, Payment};
 use dardo_text::tongue::Tongue;
 use futures_util::future::{LocalBoxFuture, ready};
 
@@ -42,6 +42,9 @@ const NOBODY_CAN_SAY: &str = "nobody can say what it presses";
 /// So often a payment that they only hear of may cost something else than they heard, and still go by itself. A price that
 /// goes on like that would be let go by whoever looks away.
 const MAY_MOVE: u32 = 1;
+/// What a line hears that waited for the end of what they say, while they went on with their own work.
+const AT_THEIRS: &str = "the user was at something else while this waited, so nothing was typed or pressed. Look first, \
+                         go back to where it belongs and write it again";
 /// Why what they have not said to the end waits for a yes.
 const MAY_GO_ON: &str = "the user may not have said all of it";
 /// The model may have read their words another way than they stand there. It hears this once,
@@ -201,6 +204,12 @@ pub trait Confirm {
     /// Ends when they have been silent for so long that nothing more comes of it. False: they talk again before that.
     fn stays_silent(&self) -> LocalBoxFuture<'_, bool> {
         Box::pin(ready(true))
+    }
+
+    /// What they are at themselves: the app that has the keys, and so often they were seen to type or click where Dardo
+    /// works. Without this, nobody can say.
+    fn at_theirs(&self) -> LocalBoxFuture<'_, (String, u32)> {
+        Box::pin(ready((String::new(), 0)))
     }
 
     /// The number of what they are asking for. What ran early for another one counts no
@@ -405,9 +414,16 @@ impl Gate {
             verdict = verdict.or_stricter(is_final.then(|| Verdict::confirm(MAY_BE_A_NO)));
         }
         if let Some(why) = self.waits_for_the_rest(cmd, &verdict) {
+            let were_at = self.user.at_theirs().await;
             if !self.user.stays_silent().await {
                 self.user.holds_back(cmd, &verdict);
                 return verdict.waiting(why);
+            }
+            // Nine seconds are long, and a key goes to whatever they have brought to the front meanwhile.
+            if self.user.at_theirs().await != were_at {
+                let verdict = Verdict::deny(NotDone::StaleTarget.saying(AT_THEIRS));
+                self.user.decided(cmd, &verdict);
+                return verdict;
             }
             if self.user.looked_for_a_word() == Looked::Last {
                 let does = verdict.does.clone();
@@ -579,7 +595,8 @@ impl Gate {
         let why = self.waits(cmd, verdict)?;
         let on = verdict.target.as_deref();
         // Nobody can say what it presses, and it may be what sends the text.
-        let is_blind = uses_a_button(cmd) && on.is_none() && self.keyboard.has_a_draft();
+        let has_no_name = on.is_none_or(|on| on.name().is_empty());
+        let is_blind = uses_a_button(cmd) && has_no_name && self.keyboard.has_a_draft();
         let is_heavy = why != Why::Unknown || verdict.does.as_ref().is_some_and(|does| !does.is_empty());
         let is_final = is_heavy || is_blind || cmd.typed().is_some();
         (is_final && !on.is_some_and(is_search)).then_some(why)

@@ -243,13 +243,12 @@ impl List {
     pub fn hears(&mut self, sentence: Sentence) -> Vec<Event> {
         self.begins(self.nobodys_before(&sentence));
         let mut events = self.talks();
-        self.is_unfinished = false;
         // With its rest it can be heard as one.
         if self
             .looked_behind
             .is_some_and(|behind| sentence.replaces.contains(&behind))
         {
-            self.looked_behind = Some(sentence.number);
+            (self.looked_behind, self.is_unfinished) = (Some(sentence.number), false);
         }
         (self.knows_the_end, self.is_corrected, self.is_held) = (false, false, false);
         if !sentence.replaces.is_empty() {
@@ -336,7 +335,7 @@ impl List {
     /// They were asked about something, and what they said last goes on instead. So they had only seemed to have finished,
     /// and they may do that again: it is as if they had looked for a word.
     pub fn goes_on_over_a_question(&mut self) -> Vec<Event> {
-        self.looked_behind = Some(self.last_heard());
+        (self.looked_behind, self.is_unfinished) = (Some(self.last_heard()), false);
         vec![]
     }
 
@@ -351,7 +350,9 @@ impl List {
         if may_go || !self.get(id).is_some_and(is_of_it) {
             return Looked::Never;
         }
-        match self.is_unfinished {
+        // Whatever else they say is no rest of it: to somebody who came in, or a noise that was written down.
+        let has_its_rest = |entry: &Entry| entry.from.iter().any(|number| *number > behind);
+        match self.is_unfinished && !self.get(id).is_some_and(has_its_rest) {
             true => Looked::Last,
             false => Looked::Before,
         }
