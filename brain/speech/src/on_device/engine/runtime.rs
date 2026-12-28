@@ -130,6 +130,11 @@ fn encoder_threads(fast_cores: Option<usize>) -> usize {
 
 /// The cores a Mac keeps for work that somebody waits for.
 fn fast_cores() -> Option<usize> {
+    // Windows would look for it on its own disk, too, where anybody who uses the computer can
+    // make such a folder, and run what they put there: https://kb.cert.org/vuls/id/429301
+    if !cfg!(target_os = "macos") {
+        return None;
+    }
     let asked = Command::new("/usr/sbin/sysctl")
         .args(["-n", "hw.perflevel0.physicalcpu"])
         .output()
