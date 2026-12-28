@@ -67,7 +67,7 @@ pub struct FakeServices {
     /// It is off until a test wants one.
     pub record: Rc<Record>,
     pub repeats: Rc<KeptRepeats>,
-    _data: TempDir,
+    pub data: TempDir,
 }
 
 impl FakeServices {
@@ -87,7 +87,7 @@ impl FakeServices {
             asks_limits: Cell::default(),
             record: Rc::new(Record::in_folder(data.path())),
             repeats: Rc::new(KeptRepeats::in_folder(data.path())),
-            _data: data,
+            data,
         }
     }
 }

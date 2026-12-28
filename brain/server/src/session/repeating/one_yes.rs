@@ -46,6 +46,9 @@ const COMES_WITHIN: Duration = Duration::from_secs(5);
 /// So sure has to be whoever sees that it goes to the right one: a name that is nearly theirs has got a yes of 0.62. And
 /// whoever sees that there is something to send: a message with its answer below it has got a yes of 0.57 as a new one.
 pub const SURE: f64 = 0.8;
+/// And whoever sees that something has come once more: two of hers, both with their answer, got a yes of 0.68 when another chat
+/// had been open in between. One that was new got 0.98.
+pub const SURE_AGAIN: f64 = 0.9;
 /// The rest is for the model.
 const ALONE: &str = "a message is typed alone, and enter is pressed in a line of its own: nothing goes out before Dardo \
                      has seen who gets it";
@@ -335,7 +338,15 @@ impl OneYes {
         if only_sends && is_free && by_return && self.looks_for(&one, written.as_deref()).await {
             return Some(Answer::Opens);
         }
-        if self.is_unsure || one.asks_each || !only_sends || !is_free || !by_return && !on.is_some_and(is_send) {
+        // What went out would go out once more after a restart, and be counted anew.
+        let is_kept = place.services.repeats().is_kept();
+        if self.is_unsure
+            || !is_kept
+            || one.asks_each
+            || !only_sends
+            || !is_free
+            || !by_return && !on.is_some_and(is_send)
+        {
             return None;
         }
         if line.typed().is_some_and(has_line_break) {

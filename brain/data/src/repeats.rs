@@ -1,6 +1,6 @@
 //! What Dardo does again and again, in a file of the user, so that it goes on after a restart and after an update.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -15,6 +15,7 @@ pub struct KeptRepeats {
     all: RefCell<Repeats>,
     /// What the file has now.
     written: RefCell<Vec<u8>>,
+    is_kept: Cell<bool>,
     news: watch::Sender<()>,
 }
 
@@ -26,6 +27,7 @@ impl KeptRepeats {
             all: RefCell::new(Repeats::read(serde_json::from_slice(&written).unwrap_or_default())),
             file,
             written: RefCell::new(written),
+            is_kept: Cell::new(true),
             news: watch::Sender::default(),
         }
     }
@@ -39,13 +41,20 @@ impl KeptRepeats {
         let changed = change(&mut self.all.borrow_mut());
         let kept = serde_json::to_vec(self.all.borrow().all()).unwrap_or_default();
         if kept != *self.written.borrow() && !(self.written.borrow().is_empty() && kept == b"[]") {
-            match private::replace(&self.file, &kept) {
+            let done = private::replace(&self.file, &kept);
+            self.is_kept.set(done.is_ok());
+            match done {
                 Ok(()) => drop(self.written.replace(kept)),
                 Err(error) => complain(&self.file, &error),
             }
         }
         self.stir();
         changed
+    }
+
+    /// The last change is in the file. With a full disk it is not, and after a restart nobody would know of it.
+    pub fn is_kept(&self) -> bool {
+        self.is_kept.get()
     }
 
     /// Whoever follows them looks again: something else that counts for them is another one now.
