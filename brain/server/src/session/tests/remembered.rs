@@ -5,7 +5,7 @@ use dardo_gate::AskedFor;
 use dardo_kernel::config::Card;
 use dardo_knows::Page;
 use dardo_lines::itself::{Part, part_of};
-use dardo_live::{News, Ordered};
+use dardo_live::{IN_THEIR_WORDS, News, Ordered};
 use dardo_planner::answer_card;
 use dardo_protocol::Origin;
 
@@ -152,7 +152,7 @@ async fn what_they_hear_is_kept_are_the_words_that_are() {
         let model = does(&world, typed(&format!("recuerda que {own}")), &[&first, second]).await;
         assert_eq!(kept(&world), [own]);
         let read = model.prompt(1);
-        let came = format!("\n{line} (ok, in their own words: {own:?})\npress tab (ok)\n");
+        let came = format!("\n{line} ({IN_THEIR_WORDS}{own:?})\npress tab (ok)\n");
         assert!(read.contains(&came), "{read}");
         assert_eq!(world.app.values("say", "text"), [told.as_str()]);
         assert_eq!(model.turns(), 2);

@@ -25,7 +25,9 @@ use crate::plan::Plan;
 pub const NOT_UNDERSTOOD: &str = "…";
 
 /// So begins the answer of [`Desk::remember`] when these words of theirs are kept, and not the ones that the model wrote.
-pub const IN_THEIR_WORDS: &str = "ok, in their own words: ";
+/// Nobody is shown what it wrote to the user behind that line.
+pub const IN_THEIR_WORDS: &str = "ok, but kept in their own words, and they have not been told yet. Tell them these, as \
+                                  they stand: ";
 
 /// What the user sees of a live conversation.
 #[derive(Debug, Clone, PartialEq, Eq)]

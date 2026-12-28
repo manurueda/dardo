@@ -683,7 +683,7 @@ mod tests {
         ] {
             let config = keeps(&[]);
             let keep = || keep(&config, what, None, &after_that([before, now]));
-            assert_eq!(keep(), Ok(format!("ok, in their own words: {own:?}")), "{now}");
+            assert_eq!(keep(), Ok(format!("{IN_THEIR_WORDS}{own:?}")), "{now}");
             // That it has read by now.
             assert_eq!(keep(), Ok("ok".into()), "{now}");
             assert_eq!(kept(&config), [own]);
