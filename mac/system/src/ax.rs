@@ -123,7 +123,16 @@ impl Node {
         if let Some(array) = value.downcast_ref::<CFArray>() {
             // SAFETY: accessibility puts only objects in an array.
             let array: &CFArray<CFType> = unsafe { array.cast_unchecked() };
-            let elements: Option<_> = array.iter().map(|value| self.attribute(&value)?.element()).collect();
+            let all: Vec<_> = array
+                .iter()
+                .map(|value| self.attribute(&value))
+                .collect::<Option<_>>()?;
+            // The classes that a page gives an element, as it writes them.
+            if let [Attribute::Text(_), ..] = &all[..] {
+                let texts: Option<Vec<_>> = all.into_iter().map(Attribute::text).collect();
+                return texts.map(|texts| Attribute::Text(texts.join(" ")));
+            }
+            let elements: Option<_> = all.into_iter().map(Attribute::element).collect();
             return elements.map(Attribute::Elements);
         }
         let value = value.downcast_ref::<AXValue>()?;
@@ -417,5 +426,8 @@ mod tests {
         assert!(matches!(list(&[element, element]), Ok(Some(Attribute::Elements(all))) if all.len() == 2));
         assert!(matches!(list(&[]), Ok(Some(Attribute::Elements(all))) if all.is_empty()));
         assert!(matches!(list(&[element, word]), Err(Unanswered::Failed)));
+        assert!(matches!(list(&[word, element]), Err(Unanswered::Failed)));
+        // As the classes of an element of a page.
+        assert!(matches!(list(&[word, word]), Ok(Some(Attribute::Text(all))) if all == "AXButton AXButton"));
     }
 }

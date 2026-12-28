@@ -80,7 +80,7 @@ pub fn wants_keys(field: &Handle, facts: &Facts, holds: Option<&str>) -> bool {
     may_be_rich && is_in_page(field)
 }
 
-fn is_in_page(field: &Handle) -> bool {
+pub fn is_in_page(field: &Handle) -> bool {
     field.clone().outwards().take(DEEP).any(|(_, facts)| facts.role == PAGE)
 }
 
@@ -145,7 +145,7 @@ pub fn shows(field: &Handle, ticket: &Ticket, is_right: impl Fn(&str) -> bool) -
 }
 
 /// Whether it is so within a moment.
-fn comes(ticket: &Ticket, mut is_so: impl FnMut() -> bool) -> bool {
+pub fn comes(ticket: &Ticket, mut is_so: impl FnMut() -> bool) -> bool {
     for look in 0..=LOOKS {
         if look > 0 && !ticket.rest(LOOK) {
             break;
@@ -251,6 +251,15 @@ pub fn select(field: &Handle, range: (usize, usize), ticket: &Ticket) -> bool {
 
 pub fn selected(field: &Handle) -> Option<(usize, usize)> {
     field.get("AXSelectedTextRange")?.range()
+}
+
+/// Whether the letter that was just typed is there, and the caret before it still, at `start`. Behind the windows a page
+/// does not know that it has the keys, and an editor can leave the caret so. `had`: what the field held.
+pub fn stays_before(field: &Handle, had: Option<&str>, start: usize, ticket: &Ticket) -> bool {
+    let is_told = || comes(ticket, || field.value().as_deref() != had);
+    // A page that nobody sees tells nothing new until something is asked of it.
+    let is_there = is_told() || ticket.holds() && field.perform("AXScrollToVisible") && is_told();
+    is_there && !comes(ticket, || selected(field) != Some((start, 0)))
 }
 
 fn print(text: &str) -> u64 {

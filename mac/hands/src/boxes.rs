@@ -1,0 +1,48 @@
+//! What takes a text in a page, and what a new line is there. A program of the page hears the keys, and no field of the
+//! Mac.
+
+use dardo_lines::documents;
+use dardo_system::{Facts, Handle};
+
+use crate::plan::Break;
+
+/// What editors of code, terminals and sheets call the element that has the keys. Shift and Return run a cell of a
+/// notebook, send the line in a terminal, and go up in a sheet.
+const NO_MESSAGE: [&str; 6] = [
+    "ace_text-input",
+    // Of Google Sheets.
+    "cell-input",
+    // Of CodeMirror.
+    "cm-content",
+    // Both of Monaco.
+    "inputarea",
+    "native-edit-context",
+    // Of xterm.js.
+    "xterm-helper-textarea",
+];
+
+/// Of an element in a page: elsewhere each letter would be a shortcut of that page, and a blank press the button. A list
+/// goes to what is typed.
+pub fn takes_letters(element: &Handle, facts: &Facts) -> bool {
+    // Some are a whole page.
+    let is_written_in = || element.element("AXEditableAncestor").is_some();
+    facts.takes_text() || facts.is_list() || is_written_in()
+}
+
+/// Of one that takes letters.
+pub fn breaks_in(element: &Handle, facts: &Facts) -> Break {
+    let classes = element.text("AXDOMClassList").unwrap_or_default();
+    let is_no_message = classes.split(' ').any(|class| NO_MESSAGE.contains(&class));
+    let is_a_document = || {
+        [&facts.title, &facts.label]
+            .into_iter()
+            .any(|name| documents::is_the_text(name))
+    };
+    match &*facts.role {
+        _ if is_no_message || is_a_document() => Break::Return,
+        "AXTextArea" => Break::WithShift,
+        // It has one line.
+        _ if facts.takes_text() || facts.is_list() => Break::Space,
+        _ => Break::WithShift,
+    }
+}

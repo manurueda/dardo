@@ -9,6 +9,7 @@ pub mod called;
 pub mod closed;
 mod command;
 mod cutter;
+pub mod documents;
 pub mod drawing;
 mod element;
 mod field_names;

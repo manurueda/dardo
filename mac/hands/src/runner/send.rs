@@ -55,7 +55,7 @@ impl Runner {
         let terminal = types.then(|| echo::terminal(&*self.desk, route.keys)).flatten();
         let events = match terminal {
             Some(terminal) => terminal.takes(events),
-            None => events.into(),
+            None => self.lines_apart(events, route.keys, ticket),
         };
         let at = Instant::now();
         if let Some(terminal) = terminal {

@@ -6,7 +6,7 @@ use std::ops::Range;
 use std::time::Duration;
 
 use dardo_lines::Button;
-use dardo_lines::keys::{Key, is_modifier};
+use dardo_lines::keys::{Key, LINE_BREAKS, is_modifier};
 use dardo_system::Point;
 
 pub use self::held::Held;
@@ -64,6 +64,8 @@ pub enum Input {
     KeyUp(Key),
     /// Characters, whatever the keys that type them.
     Text(String),
+    /// One unit of UTF-16, which can be half of a character. A page behind the windows drops a text of more.
+    Letter(u16),
     /// Nothing, for that long.
     Rest(Duration),
     /// Nothing, until the app that is dragged in has taken what came so far.
@@ -73,7 +75,7 @@ pub enum Input {
 impl Input {
     /// It writes, or runs a shortcut.
     pub fn is_typed(&self) -> bool {
-        matches!(self, Input::KeyDown(_) | Input::Text(_))
+        matches!(self, Input::KeyDown(_) | Input::Text(_) | Input::Letter(_))
     }
 
     fn place(&self) -> Option<Point> {
@@ -240,6 +242,42 @@ fn press(keys: &[Key], held: &Held) -> Vec<Event> {
             input: Input::KeyUp(key),
             flags,
         });
+    }
+    events
+}
+
+/// How a page begins a new line where the caret is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Break {
+    /// With shift and Return: Return alone can send a message.
+    WithShift,
+    Return,
+    /// Not at all: there is one line, and Return sends off its form.
+    Space,
+}
+
+/// A text for a page, which never gets a break inside a piece of it. `by_letter`: one unit in each event, in place of as
+/// much as it carries.
+pub fn typed(text: &str, breaks: Break, by_letter: bool, held: &Held) -> Vec<Event> {
+    let flags = held.flags();
+    let between = match breaks {
+        Break::WithShift => press(&["shift", "return"], held),
+        Break::Return => press(&["return"], held),
+        Break::Space => {
+            let input = Input::Letter(b' '.into());
+            vec![Event { input, flags }]
+        }
+    };
+    let mut events = Vec::new();
+    for (n, line) in text.replace("\r\n", "\n").split(LINE_BREAKS).enumerate() {
+        if n > 0 {
+            events.extend_from_slice(&between);
+        }
+        let inputs: Vec<_> = match by_letter {
+            true => line.encode_utf16().map(Input::Letter).collect(),
+            false => chunks(line).into_iter().map(Input::Text).collect(),
+        };
+        events.extend(inputs.into_iter().map(|input| Event { input, flags }));
     }
     events
 }
@@ -554,5 +592,38 @@ mod tests {
             [endless, "a".into()],
             "longer than an event all the same"
         );
+    }
+
+    #[test]
+    fn a_text_for_a_page_has_its_breaks_apart() {
+        let text = |text: &str| Input::Text(text.into());
+        let letters = |text: &str| text.encode_utf16().map(Input::Letter).collect::<Vec<_>>();
+        let typed = |text: &str, breaks, by_letter| inputs(&super::typed(text, breaks, by_letter, &Held::default()));
+        let with_shift = [
+            Input::KeyDown("shift"),
+            Input::KeyDown("return"),
+            Input::KeyUp("return"),
+            Input::KeyUp("shift"),
+        ];
+        let enter = [Input::KeyDown("return"), Input::KeyUp("return")];
+        assert_eq!(typed("Ana", Break::WithShift, false), [text("Ana")]);
+        // Two breaks in a row, one at the end, and one that is two characters.
+        let twice = [&with_shift[..], &with_shift].concat();
+        let wanted = [&[text("a")][..], &twice, &[text("b")], &with_shift].concat();
+        assert_eq!(typed("a\n\r\nb\n", Break::WithShift, false), wanted);
+        assert_eq!(
+            typed("a\nb", Break::Return, true),
+            [&letters("a")[..], &enter, &letters("b")].concat()
+        );
+        assert_eq!(typed("a\nb", Break::Space, true), letters("a b"));
+        assert_eq!(
+            typed("👍", Break::Return, true),
+            [Input::Letter(0xD83D), Input::Letter(0xDC4D)]
+        );
+        // Shift that is down already stays so.
+        let held = after(&[Action::Hold("shift")]);
+        let events = super::typed("a\nb", Break::WithShift, true, &held);
+        assert_eq!(inputs(&events), [&letters("a")[..], &enter, &letters("b")].concat());
+        assert!(events.iter().all(|event| event.flags == SHIFT));
     }
 }
