@@ -46,8 +46,7 @@ pub fn give(field: &Handle, facts: &Facts, text: &str, ticket: &Ticket) -> Given
     if !is_secret && wants_keys(field, facts, before.as_deref()) {
         return Given::Not;
     }
-    let in_page = is_in_page(field);
-    let unseen = if in_page { Given::Unseen } else { Given::Not };
+    let unseen = |in_page: bool| if in_page { Given::Unseen } else { Given::Not };
     let selected = read("AXSelectedText").unwrap_or_default();
     let set = |name, value: &str| ticket.holds() && field.set(name, Attribute::Text(value.into()));
     // Over the selection, at the caret, like typing.
@@ -63,7 +62,7 @@ pub fn give(field: &Handle, facts: &Facts, text: &str, ticket: &Ticket) -> Given
             }
             // It holds something else by now, which the whole would undo.
             if read("AXValue") != before {
-                return unseen;
+                return unseen(is_in_page(field));
             }
         }
     }
@@ -78,6 +77,7 @@ pub fn give(field: &Handle, facts: &Facts, text: &str, ticket: &Ticket) -> Given
     // A terminal says yes and does nothing, and what runs in it changes what it
     // shows at any time: only the text itself counts there, and no silence. In a
     // plain field of a page only the page writes, in its own way: "1,234" for 1234.
+    let in_page = is_in_page(field);
     let plain = by_signs(text);
     let is_right = |after: &str| plain(after) == plain(&whole) || in_page && after != before;
     let is_there = || shows(field, ticket, is_right).unwrap_or(in_page && was_told);
@@ -88,7 +88,7 @@ pub fn give(field: &Handle, facts: &Facts, text: &str, ticket: &Ticket) -> Given
     let looks = if in_page { 5 } else { 1 };
     match is_secret || (0..looks).any(|_| is_there()) {
         true => Given::IsThere,
-        false => unseen,
+        false => unseen(in_page),
     }
 }
 
