@@ -741,6 +741,7 @@ dependencies = [
  "dardo-lines",
  "dardo-protocol",
  "dardo-text",
+ "serde",
 ]
 
 [[package]]

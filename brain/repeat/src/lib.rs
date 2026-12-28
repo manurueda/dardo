@@ -7,7 +7,7 @@ use std::fmt::{self, Display, Formatter};
 use std::{iter, mem};
 
 use dardo_lines::quote;
-use dardo_lines::repeating::{Change, Every, Until};
+use dardo_lines::repeating::{Change, Every, Message, Until};
 use dardo_protocol::brain::{Repeat as Shown, RepeatKind, RepeatState, RepeatTo, RepeatUntil, RepeatsNow};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -85,6 +85,13 @@ pub struct Repeat {
     /// They have just asked for it, or for a turn of it now, and want to see whether it goes.
     #[serde(skip)]
     pub at_once: bool,
+    /// The message that goes out by it with no other question: this one alone, to this person, in this app. Only their
+    /// own yes puts it here, and it ends with this repeat.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    agreed: Option<Message>,
+    /// They want to be asked each time before it sends. So nobody asks them for a yes that stays.
+    #[serde(default)]
+    pub asks_each: bool,
 }
 
 /// What came of a turn.
@@ -210,6 +217,11 @@ impl Display for Refused {
 }
 
 impl Repeat {
+    /// The message that goes out by it with no other question.
+    pub fn agreed(&self) -> Option<&Message> {
+        self.agreed.as_ref()
+    }
+
     fn every(&self) -> f64 {
         f64::from(self.wish.every)
     }
@@ -290,15 +302,56 @@ impl Repeats {
     /// The same thing twice is one, as they want it now. A look or a deed begins at once, so that they see that it
     /// works. What is only said comes when its first time is over.
     pub fn begin(&mut self, wish: Wish, now: f64) -> Result<&Repeat, Refused> {
-        can_begin(&wish, now)?;
-        let known = self.all.iter().position(|one| is_the_same(&one.wish, &wish));
-        if known.is_none() && self.all.len() >= MOST {
-            return Err(Refused::TooMany);
-        }
-        let is_doubtful = known.is_none() && wish.kind == RepeatKind::Does && wish.is.is_some();
+        self.can_begin(&wish, None, now)?;
+        let is_new = self.same(&wish, None).is_none();
+        let is_doubtful = is_new && wish.kind == RepeatKind::Does && wish.is.is_some();
         if is_doubtful && !self.is_meant(&wish, now) {
             return Err(Refused::AtOnce);
         }
+        self.begins(wish, None, now)
+    }
+
+    /// The same, after their yes to `message`. That question said when it goes out, so nobody doubts it any more.
+    pub fn begin_agreed(&mut self, wish: Wish, message: Message, now: f64) -> Result<&Repeat, Refused> {
+        self.begins(wish, Some(message), now)
+    }
+
+    /// Whether there is room and time for it. Whoever asks them for a yes looks here first.
+    pub fn can_begin(&self, wish: &Wish, message: Option<&Message>, now: f64) -> Result<(), Refused> {
+        can_begin(wish, now)?;
+        let is_full = self.same(wish, message).is_none() && self.all.len() >= MOST;
+        if is_full { Err(Refused::TooMany) } else { Ok(()) }
+    }
+
+    /// The one that does this already, with their yes to this very message.
+    pub fn has_yes_for(&self, wish: &Wish, message: &Message) -> Option<&Repeat> {
+        let one = &self.all[self.same(wish, Some(message))?];
+        (one.agreed.as_ref() == Some(message)).then_some(one)
+    }
+
+    /// They said yes to this message for as long as this one goes on. False: they have stopped it.
+    pub fn agrees(&mut self, id: &str, message: Message) -> bool {
+        let Some(at) = self.position(id) else {
+            return false;
+        };
+        self.all[at].agreed = Some(message);
+        true
+    }
+
+    /// The one that does the same. In the same words for somebody else it is another one.
+    fn same(&self, wish: &Wish, message: Option<&Message>) -> Option<usize> {
+        let goes_there = |one: &Repeat| {
+            let both = one.agreed.as_ref().zip(message);
+            both.is_none_or(|(one, other)| (&one.to, &one.app) == (&other.to, &other.app))
+        };
+        self.all
+            .iter()
+            .position(|one| is_the_same(&one.wish, wish) && goes_there(one))
+    }
+
+    fn begins(&mut self, wish: Wish, agreed: Option<Message>, now: f64) -> Result<&Repeat, Refused> {
+        self.can_begin(&wish, agreed.as_ref(), now)?;
+        let known = self.same(&wish, agreed.as_ref());
         // Whoever takes a look for that has understood. With the next one it may be wrong anew.
         if wish.then.is_some() {
             self.doubted.retain(|(one, _)| one.is != wish.is);
@@ -328,6 +381,8 @@ impl Repeats {
             in_vain: 0,
             unseen,
             at_once: true,
+            agreed,
+            asks_each: false,
         };
         self.all.splice(at..(at + 1).min(self.all.len()), [one]);
         Ok(&self.all[at])
@@ -592,7 +647,11 @@ impl Repeats {
         let told = |one: &Repeat| {
             let is = one.wish.is.iter().map(|is| format!(" until {}", quote(is)));
             let then = one.wish.then.iter().map(|then| format!(" then {}", quote(then)));
-            let more: String = is.chain(then).collect();
+            let yes = one
+                .agreed
+                .iter()
+                .map(|message| format!(" {message}: they said yes to that"));
+            let more: String = is.chain(then).chain(yes).collect();
             format!("{} every {} s: {}{more}", one.id, one.wish.every, quote(&one.wish.what))
         };
         self.all.iter().map(told).collect()
@@ -642,6 +701,7 @@ pub fn says_the_same(one: &str, other: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use dardo_lines::repeating::Words;
     use serde_json::json;
 
     use super::*;
@@ -776,6 +836,110 @@ mod tests {
         repeats.begin_instead("r_2", looks(60), NOW + 601.0).unwrap();
         let all: Vec<&str> = repeats.all().iter().map(|one| one.id.as_str()).collect();
         assert_eq!(all, ["r_1"]);
+    }
+
+    fn every(line: &str) -> Every {
+        let Some(Ok(line)) = dardo_lines::Grammar::default().read(line) else {
+            panic!("no line")
+        };
+        match line.verb {
+            dardo_lines::Verb::Repeat(dardo_lines::repeating::Repeating::Begins(every)) => every,
+            _ => panic!("{line:?}"),
+        }
+    }
+
+    fn message(to: &str, words: &str) -> Message {
+        Message {
+            to: to.into(),
+            app: "WhatsApp".into(),
+            words: Words::Same(words.into()),
+        }
+    }
+
+    /// The yes to the message of one, by its id.
+    fn yes(repeats: &Repeats, id: &str) -> Option<Message> {
+        let one = repeats.all().iter().find(|one| one.id == id);
+        one.expect("it goes on").agreed().cloned()
+    }
+
+    /// A line of a model can hold anything, and so can what it has read.
+    #[test]
+    fn only_a_yes_of_theirs_lets_a_message_go_by_itself() {
+        let mut repeats = Repeats::default();
+        let line = "every 600 do \"ask Ada\" to \"Ada\" by \"WhatsApp\" saying \"How is it going?\"";
+        let line = every(line);
+        let ada = line.sends.clone().unwrap();
+        repeats.begin(Wish::of(line, |_, _| NOW), NOW).unwrap();
+        assert_eq!(yes(&repeats, "r_1"), None);
+        assert!(repeats.agrees("r_1", ada.clone()));
+        assert_eq!(yes(&repeats, "r_1"), Some(ada.clone()));
+        assert!(!repeats.agrees("r_2", ada), "they have stopped that one");
+    }
+
+    #[test]
+    fn a_yes_ends_with_its_repeat_and_goes_to_no_other() {
+        let ada = message("Ada", "How is it going?");
+        let job = || wish(RepeatKind::Does, "ask Ada", 600);
+        let begun = || {
+            let mut repeats = Repeats::default();
+            repeats.begin_agreed(job(), ada.clone(), NOW).unwrap();
+            repeats
+        };
+        assert_eq!(yes(&begun(), "r_1"), Some(ada.clone()));
+        // It was stopped, and begins once more.
+        let mut repeats = begun();
+        repeats.change("r_1", &RepeatTo::Stop, NOW).unwrap();
+        repeats.begin(job(), NOW).unwrap();
+        assert_eq!(yes(&repeats, "r_2"), None);
+        // The same job in a line that says nothing of the message. Or a better one that takes its place.
+        let mut repeats = begun();
+        repeats.begin(job(), NOW).unwrap();
+        assert_eq!(yes(&repeats, "r_1"), None);
+        let mut repeats = begun();
+        repeats.begin_instead("r_1", looks(60), NOW).unwrap();
+        assert_eq!(yes(&repeats, "r_2"), None);
+        // How often and until when they change with the mouse, and the message stays.
+        let mut repeats = begun();
+        repeats.change("r_1", &RepeatTo::Every(300), NOW).unwrap();
+        repeats.change("r_1", &RepeatTo::Until(None), NOW).unwrap();
+        assert_eq!(yes(&repeats, "r_1"), Some(ada));
+    }
+
+    /// Both are "Send the message" for whoever wrote the lines.
+    #[test]
+    fn the_same_job_for_somebody_else_is_another_one() {
+        let mut repeats = Repeats::default();
+        let job = || wish(RepeatKind::Does, "send the message", 600);
+        let [ada, theo] = ["Ada", "Theo"].map(|who| message(who, "How is it going?"));
+        repeats.begin_agreed(job(), ada.clone(), NOW).unwrap();
+        repeats.begin_agreed(job(), theo.clone(), NOW).unwrap();
+        assert_eq!(
+            [yes(&repeats, "r_1"), yes(&repeats, "r_2")],
+            [Some(ada.clone()), Some(theo)]
+        );
+        // Other words for Ada are the same one, and only that yes counts.
+        let other = message("Ada", "Are you there?");
+        assert!(repeats.has_yes_for(&job(), &other).is_none());
+        assert_eq!(repeats.has_yes_for(&job(), &ada).unwrap().id, "r_1");
+        repeats.begin_agreed(job(), other.clone(), NOW).unwrap();
+        assert_eq!((repeats.all().len(), yes(&repeats, "r_1")), (2, Some(other)));
+    }
+
+    /// The question said that it goes out now, and again until that is so.
+    #[test]
+    fn what_they_said_yes_to_is_not_doubted() {
+        let until = Wish {
+            is: Some("Ada has answered".into()),
+            ..wish(RepeatKind::Does, "ask Ada", 600)
+        };
+        let mut repeats = Repeats::default();
+        assert_eq!(repeats.can_begin(&until, None, NOW), Ok(()));
+        repeats
+            .begin_agreed(until, message("Ada", "How is it going?"), NOW)
+            .unwrap();
+        let told = "r_1 every 600 s: \"ask Ada\" until \"Ada has answered\" to \"Ada\" by \"WhatsApp\" saying \
+                    \"How is it going?\": they said yes to that";
+        assert_eq!(repeats.told(), [told]);
     }
 
     /// Nobody wants to hear all at once in the morning that they have sat for too long. The pizza is another matter.
@@ -1175,6 +1339,25 @@ mod tests {
     }
 
     #[test]
+    fn a_yes_outlives_a_restart_and_what_an_older_version_kept_has_none() {
+        let mut repeats = Repeats::default();
+        let ada = message("Ada", "How is it going?");
+        repeats
+            .begin_agreed(wish(RepeatKind::Does, "ask Ada", 600), ada.clone(), NOW)
+            .unwrap();
+        let Value::Array(kept) = serde_json::to_value(repeats.all()).unwrap() else {
+            panic!("a list")
+        };
+        assert_eq!(yes(&Repeats::read(kept), "r_1"), Some(ada));
+        // As 0.5.7 writes one that sends.
+        let before = json!({
+            "id": "r_4", "what": "ask Ada how it is going", "kind": "does", "every": 600, "always": false,
+            "asked": NOW, "since": NOW, "next": NOW, "in_vain": 0, "unseen": 4,
+        });
+        assert_eq!(yes(&Repeats::read(vec![before]), "r_4"), None);
+    }
+
+    #[test]
     fn what_was_kept_goes_on_after_a_restart() {
         let mut repeats = Repeats::default();
         repeats.begin(looks(600), NOW).unwrap();
@@ -1216,14 +1399,9 @@ mod tests {
 
     #[test]
     fn a_line_of_a_model_says_what_is_wanted() {
-        let Some(Ok(line)) = dardo_lines::Grammar::default().read(
+        let line = every(
             "every 30 look \"See how much is used\" until \"It is 99 % or more\" then \"Change the account\" until 22:00",
-        ) else {
-            panic!("no line")
-        };
-        let dardo_lines::Verb::Repeat(dardo_lines::repeating::Repeating::Begins(line)) = line.verb else {
-            panic!("{line:?}")
-        };
+        );
         let wish = Wish::of(line, |hour, minute| {
             NOW + f64::from(hour) * 60.0 * MINUTE + f64::from(minute)
         });
