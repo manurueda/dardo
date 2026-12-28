@@ -40,7 +40,9 @@ pub(super) enum Question {
 /// In the pixels of the picture. `within`: nobody waits for it any longer.
 pub(super) fn ask(question: Question, picture: Mapping, within: Duration) -> Answer {
     let (tell, answer) = mpsc::channel();
-    let asks = move || tell.send(look(question, picture, within));
+    let asks = move || {
+        let _ = tell.send(look(question, picture, within));
+    };
     let _ = thread::Builder::new().spawn(asks);
     answer
 }
