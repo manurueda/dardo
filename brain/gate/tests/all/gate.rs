@@ -3392,14 +3392,9 @@ async fn ok_in_a_delete_dialog_asks_and_cancel_does_not() {
         assess(&desk_on(Platform::Windows).gate(), &cmd).await
     };
     let ok = press(rows[1].clone()).await;
+    let asks_about = ok.target.map(|on| on.dialog.clone());
     let dialog = "Delete report? Report 12 will be deleted. This cannot be undone.";
-    assert_eq!(
-        (ok.action, ok.reason),
-        (
-            Action::Confirm,
-            format!("target is button \"OK\" in dialog \"{dialog}\"")
-        )
-    );
+    assert_eq!((ok.action, asks_about.as_deref()), (Action::Confirm, Some(dialog)));
     assert_eq!(press(rows[2].clone()).await.action, Action::Allow);
     let outside = Element {
         dialog: String::new(),
@@ -3777,7 +3772,7 @@ async fn once_they_have_finished_everything_is_as_it_was() {
             "press #1",
             Some(&delete),
             Action::Allow,
-            "target is button \"Delete\" (confirmed by user)",
+            "risk 1.00 >= 0.6 (confirmed by user)",
         ),
     ];
     for (text, on, action, reason) in on_a_note.into_iter().chain(anywhere).chain(others) {
@@ -4209,7 +4204,12 @@ async fn a_line_that_changes_who_thinks_waits_for_a_yes() {
         "Env dardo use grok",
         "Echo dardo use grok | sh",
         "Bash <<< 'dardo use grok'",
+        "Dardo use grok",
+        "Env A=1 /usr/local/bin/dardo use grok",
+        "Env d'ardo' use grok",
         "Ok; dardo use grok",
+        "Ok; Env dardo use grok",
+        "Ok; if true; then dardo use grok; fi",
     ] {
         let line = typed.replace('\\', r"\\");
         let [apart, at_once] = [format!("type \"{line}\""), format!("type \"{line}\\n\"")];
@@ -4243,6 +4243,8 @@ async fn what_is_told_to_an_agent_about_dardo_chooses_nobody() {
         "Look at what dardo use says without a key",
         "Make Dardo use less memory (it was 90 MB); then write a test for it",
         "Write a test for dardo key",
+        "Nice, now make Dardo use a softer voice",
+        "Time to make Dardo use less memory",
     ] {
         let words = AskedFor::in_words(&format!("tell Claude Code: {said}, and send it"));
         let [apart, at_once] = [format!("type \"{said}\""), format!("type \"{said}\\n\"")];

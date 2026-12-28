@@ -383,14 +383,17 @@ mod tests {
     /// A small model says of anything that it is harmless.
     #[tokio::test]
     async fn no_decider_talks_away_what_words_know_a_line_does() {
-        for (name, score) in [
-            ("Send", 1.0),
-            ("Delete", 1.0),
-            ("Pay now", 1.0),
-            ("Everyone can reply", 0.0),
-            ("Notes", 0.0),
+        for (name, dialog, score) in [
+            ("Send", "", 1.0),
+            ("Delete", "", 1.0),
+            ("Pay now", "", 1.0),
+            ("Everyone can reply", "Compose new post", 0.0),
+            ("Notes", "", 0.0),
         ] {
-            let button = element("AXButton", name);
+            let button = Element {
+                dialog: dialog.into(),
+                ..element("AXButton", name)
+            };
             let judged = judged(&line_on("press #1", &button), &[], "", Some(&scores(0.0))).await;
             assert_eq!(judged.0, Some(score), "{name}");
         }

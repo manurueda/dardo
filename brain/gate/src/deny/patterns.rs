@@ -40,10 +40,15 @@ const STDIN: &str = r"(?:-|/dev/stdin|/dev/fd/0|/proc/self/fd/0)(?=\s|$|[;&|)])"
 /// `>=` is a version in a list of requirements.
 const NO_MORE: &str = r"(?=\s*+(?:[;&|)#\r\n]|[0-9]*+>(?!=)|$))";
 
-/// A part of such a line runs, however much it reads like a sentence: what stands behind `env`, which a Mac also knows
-/// as `Env`, and what a shell gets by `|` or `<`.
-pub(super) static RUNS_A_PART: LazyLock<Regex> =
-    LazyLock::new(|| compile(&format!(r"\A\W*{WRAPPER}|[|<]"), IGNORE_CASE));
+/// Dardo runs there, however much the text reads like a sentence: behind `env`, which a Mac knows as `Env`, too, or when
+/// a shell gets it by `|` or `<`.
+pub(super) static RUNS_DARDO: LazyLock<Regex> = LazyLock::new(|| {
+    let before = format!(r"{WRAPPER}(?:\s++(?:[^\s/=]*+[/=][^\s]*+|[0-9.]++[smhd]?|{WRAPPER}))*\s++");
+    compile(
+        &format!(r#"\A[^\w]*+{before}["']?{FOLDER}(?:dardo|freefall)\b|[|<]"#),
+        FLAGS,
+    )
+});
 
 /// Shell text that destroys data, takes root or runs what it fetched.
 pub(super) static SHELL: LazyLock<Regex> = LazyLock::new(|| {

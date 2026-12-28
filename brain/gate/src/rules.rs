@@ -2,6 +2,7 @@
 //! ask, and lines worth a risk score.
 
 use std::collections::BTreeSet;
+use std::iter;
 use std::sync::Arc;
 
 use dardo_kernel::Platform;
@@ -13,7 +14,7 @@ use dardo_lines::{Command, Deed, Element, Hold, Verb, quote};
 
 use crate::agent::{Launch, join_continuations, launch, names_a_choice};
 use crate::combos::Combos;
-use crate::deny::{deny_text, normalize_for_deny, runs_a_part, spells_command, windows_asks, windows_deny_text};
+use crate::deny::{deny_text, normalize_for_deny, runs_dardo, spells_command, windows_asks, windows_deny_text};
 use crate::effect::Effect;
 use crate::fields::{are_quiet, keeps_return, return_may_send, takes_text};
 use crate::harmless::only_shows;
@@ -76,8 +77,14 @@ impl Rules {
     /// What they say besides about a line that a terminal runs.
     pub(crate) fn of_a_run(&self, line: &str) -> Option<Verdict> {
         // "Make Dardo use less memory" is for Claude Code, or whoever reads there, and chooses nobody.
-        let is_told = is_a_sentence(line) && !runs_a_part(line);
-        (!is_told && names_a_choice(line, &normalize_for_deny(line))).then(chooses_who_thinks)
+        let chooses = |text: &str| {
+            let normalized = normalize_for_deny(text);
+            let is_told = is_a_sentence(text) && !runs_dardo(text) && !runs_dardo(&normalized);
+            !is_told && names_a_choice(text, &normalized)
+        };
+        // Whatever begins it, a shell runs what stands behind one of these.
+        let mut parts = iter::once(line).chain(line.split([';', '&']));
+        parts.any(chooses).then(chooses_who_thinks)
     }
 
     /// Never, or only after asking. `None`: the rules have nothing to say.
