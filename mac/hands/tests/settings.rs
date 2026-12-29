@@ -54,6 +54,20 @@ mod settings {
         }
     }
 
+    /// What they call their windows for a second, each name once in a row: a page may turn back.
+    fn titles(desk: &dyn Desk) -> Vec<String> {
+        let mut all = vec![];
+        for _ in 0..100 {
+            for settings in &NSRunningApplication::runningApplicationsWithBundleIdentifier(ns_string!(SETTINGS)) {
+                let windows = desk.elements(settings.processIdentifier()).windows();
+                all.extend(windows.iter().filter_map(|window| window.text("AXTitle")));
+            }
+            all.dedup();
+            thread::sleep(Duration::from_millis(10));
+        }
+        all
+    }
+
     pub fn try_all() {
         let desk: Arc<dyn Desk> = Arc::new(Mac);
         assert_eq!(desk.app(SETTINGS), None, "somebody uses them");
@@ -90,7 +104,7 @@ mod settings {
             let order = Order::Open(page.into());
             let done = runner.run(&order, &scope, &Brake::default().ticket());
             println!("{:>8.2?}  {page}", start.elapsed());
-            let done = done.unwrap_or_else(|refused| panic!("{page}: {refused:?}"));
+            let done = done.unwrap_or_else(|refused| panic!("{page}: {refused:?}, and then {:?}", titles(&*desk)));
             // It went on as soon as the page was there, however long a busy Mac took for that. If the window never says
             // so, it goes on after a second.
             let since = done.at.elapsed();
