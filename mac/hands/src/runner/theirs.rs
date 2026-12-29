@@ -2,6 +2,8 @@
 //! writes. So the window of the last line is remembered, and no key goes to another one that only the user can have
 //! gone to.
 
+use std::process;
+
 use dardo_protocol::NotDone;
 use dardo_system::{Attribute, Handle, Point, Window};
 
@@ -134,9 +136,35 @@ impl Runner {
     pub(super) fn makes_main(&self, window: &Handle, ticket: &Ticket) {
         let app = self.desk.elements(window.pid());
         let is_main = || main_of(&app).is_none_or(|main| main.is(&**window));
-        let may = !self.is_in_front(window.pid()) && !is_main() && ticket.holds();
-        if may && window.set("AXMain", Attribute::Flag(true)) {
-            is_so_within(FORWARD, ticket, is_main);
+        if self.is_in_front(window.pid()) || is_main() || !ticket.holds() {
+            return;
+        }
+        let before = self.desk.windows();
+        if window.set("AXMain", Attribute::Flag(true)) && is_so_within(FORWARD, ticket, is_main) {
+            self.goes_back_under(&before, window);
+        }
+    }
+
+    /// An app brings its main window over those of other apps as well. What the user reads beside the app in front goes
+    /// over it again.
+    fn goes_back_under(&self, before: &[Window], window: &Handle) {
+        let Some((_, Some(number))) = self.window_of(window.pid(), window.clone()) else {
+            return;
+        };
+        let Some(at) = before.iter().position(|one| one.id == number) else {
+            return;
+        };
+        let front = self.desk.front().map(|front| front.pid);
+        let stay = [Some(window.pid()), Some(process::id() as i32), front];
+        let is_covered = |over: &&Window| {
+            let is_of_another = !stay.contains(&Some(over.pid));
+            is_of_another && over.is_ordinary() && over.area.common(before[at].area).is_some()
+        };
+        // The one on top last.
+        for over in before[..at].iter().filter(is_covered).rev() {
+            if let Some((it, _)) = told_of(&self.desk.glance(over.pid), over) {
+                it.perform("AXRaise");
+            }
         }
     }
 

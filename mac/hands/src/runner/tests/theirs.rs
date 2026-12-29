@@ -1,6 +1,7 @@
 //! While Dardo works behind the windows, the user may write in another window of the same app. No key is for that one.
 
 use std::slice::from_ref;
+use std::sync::Mutex;
 use std::sync::atomic::AtomicBool;
 
 use super::tab::{bar, has, window};
@@ -514,6 +515,60 @@ fn behind_the_others_the_window_of_the_lines_gets_the_keys() {
         assert_eq!(both.act(action), Ok(()));
         assert_eq!(both.windows[1].done(), ["AXMain = true"]);
     }
+}
+
+/// An app brings its main window over those of the other apps as well, but for the one in front.
+#[test]
+fn what_they_read_beside_it_stays_over_the_window_of_dardo() {
+    const READER: i32 = 700;
+    let mut both = both();
+    let desk = both.world.desk.clone();
+    desk.open_app(READER, "Reader", "org.example.reader");
+    desk.bring_forward(CHAT);
+    let at = |x, y| Rect::new(x, y, 200.0, 200.0);
+    // Each over the ones before it. The last but one does not touch the window of Dardo.
+    let lie = [
+        ("under", READER, at(0.0, 0.0)),
+        ("ours", NOTES, Rect::new(100.0, 100.0, 400.0, 300.0)),
+        ("page", READER, at(300.0, 200.0)),
+        ("letter", READER, at(50.0, 50.0)),
+        ("far", READER, at(900.0, 600.0)),
+        ("front", CHAT, at(120.0, 120.0)),
+    ];
+    desk.close_window(1);
+    let windows = lie.map(|(name, pid, area)| {
+        let id = if pid == NOTES {
+            1
+        } else {
+            10 + desk.windows().len() as u32
+        };
+        desk.open_window(id, pid, area);
+        window(name, &[]).of(pid).placed(area)
+    });
+    let names = lie.map(|(name, ..)| name);
+    let raised = Arc::new(Mutex::new(vec![]));
+    let (listed, seen) = (windows.clone(), raised.clone());
+    let look = move || {
+        let mut seen = seen.lock().unwrap();
+        for (name, window) in names.iter().zip(&listed) {
+            if window.done() == ["AXRaise"] && !seen.contains(name) {
+                seen.push(*name);
+            }
+        }
+    };
+    let _ = has(&both.world, CHAT, from_ref(&windows[5]));
+    let its = windows.iter().filter(|window| window.pid() == READER);
+    let fronts = its.rev().map(|window| window.clone() as Handle).collect();
+    let reader = FakeElement::new("AXApplication")
+        .of(READER)
+        .with("AXWindows", Attribute::Elements(fronts));
+    desk.describe(READER, reader.meanwhile(look.clone()));
+    both.keys_come_with_ours();
+    both.act(click(INSIDE)).unwrap();
+    both.act(text("Hi")).unwrap();
+    look();
+    assert_eq!(*raised.lock().unwrap(), ["page", "letter"]);
+    assert!(windows[5].done().is_empty(), "{:?}", windows[5].done());
 }
 
 /// The field gets the caret only in the window that has the keys.
