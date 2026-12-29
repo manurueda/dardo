@@ -192,12 +192,22 @@ impl Keeper {
         given
     }
 
+    pub fn goes_early(&self, words: String) -> Given {
+        let (given, events) = self.list.borrow_mut().goes_early(words, Instant::now());
+        self.tell(&events);
+        given
+    }
+
     pub fn may_go_whole(&self) -> bool {
         self.list.borrow().may_go_whole()
     }
 
     pub fn nobodys_words(&self) -> String {
         self.list.borrow().nobodys_words()
+    }
+
+    pub fn has_refused_words(&self) -> bool {
+        self.list.borrow().has_refused_words()
     }
 
     /// Waits until they have finished, and what is left waits for their go.

@@ -116,8 +116,8 @@ impl Life {
         for _ in 0..steps {
             self.now += Duration::from_millis(100);
             match self.dice.roll(100) {
-                0..5 => self.make_a_sound(),
-                5..23 => self.say(),
+                0..7 => self.make_a_sound()?,
+                7..23 => self.say()?,
                 23..35 => self.finish()?,
                 35..58 => self.directs()?,
                 58..86 => {
@@ -170,8 +170,7 @@ impl Life {
         let is_their_turn = self.is_held || self.list.entries().iter().any(has_asked);
         self.holds(is_their_turn, "it hangs")?;
         self.holds(!self.list.has_open(), "it says that something goes on")?;
-        self.say();
-        Ok(())
+        self.say()
     }
 
     /// Of what they took back.
@@ -296,7 +295,13 @@ impl Life {
             self.on_trial = None;
             let from = self.list.get(whole).map_or(vec![], |entry| entry.from.clone());
             if self.list.heard().iter().all(|it| from.contains(&it.number)) {
-                let is_of_it = |entry: &&Entry| from.iter().any(|number| entry.from.contains(number));
+                let is_in = |number: &u64| from.contains(number);
+                // The Director can have given some of them to somebody else as well, who had others before.
+                let is_answer = matches!(has_all, Some(Event::Changed(_)));
+                let is_of_it = |entry: &&Entry| match is_answer {
+                    true => !entry.from.is_empty() && entry.from.iter().all(is_in),
+                    false => entry.from.iter().any(is_in),
+                };
                 let is_other = |entry: &&Entry| entry.id != whole && self.list.is_of_this_order(entry);
                 let all = self.list.entries().iter().filter(is_other).filter(is_of_it);
                 self.unwanted.extend(all.map(|entry| entry.id));

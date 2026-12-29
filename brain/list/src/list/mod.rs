@@ -97,6 +97,8 @@ pub struct List {
     is_told: bool,
     /// They had, at some time in this order.
     was_told: bool,
+    /// The first hand has the beginning of it from before that, and something may have come of it.
+    went_early: bool,
     /// The last sentence before words of theirs that nobody could tell, or that were cut off.
     lost_after: Option<u64>,
     /// The last sentence behind which they looked for a word, and whether they have said nothing since.
@@ -418,6 +420,10 @@ impl List {
                 // What was put in other words the Director puts again: it hears the
                 // sentence, and which one it stands for.
                 text.hears(sentence);
+                // Also when the first hand had written it.
+                if !sentence.words.is_empty() {
+                    self.were_whole.remove(&entry.id);
+                }
                 rewritten.push(entry.id);
             }
         }
@@ -483,7 +489,7 @@ impl List {
         self.held_by.clear();
         (self.waited, self.is_held, self.knows_the_end) = (None, false, false);
         (self.is_corrected, self.is_lost, self.gave_up) = (false, false, false);
-        self.trial = None;
+        (self.trial, self.went_early) = (None, false);
         self.parts = Parts::default();
         self.refused.clear();
         self.refused_about.clear();

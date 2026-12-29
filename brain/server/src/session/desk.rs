@@ -181,7 +181,10 @@ impl Desk for LiveDesk {
         match news {
             News::Talking(active) => {
                 match active {
-                    true => drop(self.place.client.begins()),
+                    true => {
+                        drop(self.place.client.begins());
+                        self.asked.talks();
+                    }
                     false => self.place.client.falls_silent(),
                 }
                 wire.talks(Speaker::User, active);
@@ -306,6 +309,10 @@ impl Desk for LiveDesk {
 
     fn begins(&self) {
         self.place.begins();
+    }
+
+    fn begins_early(&self) {
+        self.place.payments.begin(&self.asked, || self.asked.begins_early());
     }
 
     fn elements(&self) -> LocalBoxFuture<'_, Option<Vec<Element>>> {

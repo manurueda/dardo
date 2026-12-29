@@ -189,6 +189,12 @@ others. All numbers are in [BENCHMARKS.md](BENCHMARKS.md).
 
 - Claude is asked before anybody knows whether the user has finished. Nothing that
   it writes is done or shown until then. When they go on, it is thrown away.
+- With `works_while_talking = true` in the settings file, which is on trial, a
+  sentence that is over is not thrown away when they go on. What opens, goes to a tab,
+  scrolls or makes it quieter begins at once, and the sentences behind it are added to
+  that, change it or take it back (`goes_early` in `heeds.rs`). All else waits until
+  they have finished: a click, what is sent, paid, deleted or closed, and what they
+  are told.
 - "Open the" is no end: such words wait 2 s instead of 500 ms. After 20 s in one
   go, what was said until then counts.
 - Many go on with a message behind a whole sentence. So it goes out only when they

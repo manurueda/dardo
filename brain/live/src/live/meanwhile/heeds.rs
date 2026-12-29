@@ -6,6 +6,7 @@ use std::rc::Rc;
 use dardo_kernel::{Sentence, SpeechError};
 use dardo_list::{Given, How, Id, Keeper, Told};
 use dardo_speech::is_mute;
+use dardo_text::sentences::ENDS;
 use tokio::time::Instant;
 
 use super::Left;
@@ -37,6 +38,8 @@ pub struct Heeds {
     stopped: Option<Instant>,
     /// The microphone went off in the middle of their last sound.
     broke_off: bool,
+    /// A hand has the first sentences of this go already. The words of the next pause have them, too.
+    pub went_early: bool,
 }
 
 /// All their words went out as one question, as if they had finished. If they go on before anything comes of it, it is as
@@ -44,6 +47,8 @@ pub struct Heeds {
 pub struct Trial {
     pub id: Id,
     pub request: Option<Request>,
+    /// What was unanswered before this go. The words of the go itself come again with the next pause, if they go on in it.
+    pub before: Option<Request>,
 }
 
 impl Heeds {
@@ -60,6 +65,7 @@ impl Heeds {
             on_the_list: false,
             stopped: None,
             broke_off: false,
+            went_early: false,
         }
     }
 
@@ -86,10 +92,11 @@ impl Heeds {
     }
 
     /// The beginning of what they say now, when nobody could make anything of that yet. What Dardo does by itself does not
-    /// need it.
+    /// need it, unless they had asked for something there.
     pub fn what_they_said_before(&self, user: &User) -> String {
         let (before, words) = (self.keeper.nobodys_words(), user.words());
-        match before.is_empty() || only_goes_on(words) || self.desk.order(words).is_some() {
+        let is_all = || only_goes_on(words) || self.desk.order(words).is_some();
+        match before.is_empty() || !self.keeper.has_refused_words() && is_all() {
             true => String::new(),
             false => before,
         }
@@ -138,7 +145,9 @@ impl Heeds {
         let (line, model) = (user.asked.is_some(), self.is_asked());
         let said = said.map(|words| counted(&words, line, model).to_owned());
         self.desk.note(Note::Silent(quiet_since));
-        user.pauses(said, true, may_say_for_whom);
+        // What they add to a sentence of the same go is as new as that one was.
+        let goes_on = !self.went_early || user.goes_on;
+        user.pauses(said, goes_on, may_say_for_whom);
         are(user).unwrap_or(Are::Nothing)
     }
 
@@ -230,11 +239,44 @@ impl Heeds {
             self.keeper.misses_the_end();
         }
         self.tells_how_it_ends(user);
+        self.is_tried(given)
+    }
+
+    fn is_tried(&mut self, given: Given) -> Given {
         self.trial = Some(Trial {
             id: given.id,
             request: None,
+            before: None,
         });
         given
+    }
+
+    /// They pause no longer than one does between two sentences, and what they said until then can be begun with: no word of
+    /// it was lost, and it ends as a sentence does. Without a mark it never does. "Go on" is about what was there before, and
+    /// "tell her that." needs its rest.
+    pub fn ends_a_sentence(&self, user: &User, words: &str) -> bool {
+        let trails_off = words.ends_with('…') || words.ends_with("..");
+        let has_its_mark = words.ends_with(ENDS) && !trails_off;
+        let is_whole = self.hears_all(user) && !self.desk.is_unfinished(user.words());
+        self.meant.ends && has_its_mark && is_whole && !only_goes_on(words)
+    }
+
+    /// They go on behind it, and all of it until there is one question to a hand, as these `words`.
+    pub fn goes_early(&mut self, words: &str) -> Given {
+        self.went_early = true;
+        let given = self.keeper.goes_early(words.to_owned());
+        self.is_tried(given)
+    }
+
+    /// There is more of what they want by now, and nothing has come of the sentence that [went early](Heeds::goes_early):
+    /// all of it is one question, as if that had never gone.
+    pub fn was_too_early(&mut self, heard: &Heard) -> bool {
+        let is_more = matches!(heard, Heard::Sentence(_) | Heard::Stands(_) | Heard::Paused(_));
+        if !self.went_early || !is_more {
+            return false;
+        }
+        self.asks_the_list();
+        self.trial.is_some()
     }
 
     /// Half a sentence is no reason to ask them about something that does no harm. What goes out waits for the rest of
@@ -305,14 +347,14 @@ impl Heeds {
 
     /// They have finished, and what they say next is another go.
     pub fn they_finish(&mut self) -> End {
-        self.asks_at = None;
+        (self.asks_at, self.went_early) = (None, false);
         self.said.clear();
         self.meant.finishes()
     }
 
     /// What they have said in this go is for nobody.
     pub fn forgets(&mut self) {
-        self.asks_at = None;
+        (self.asks_at, self.went_early) = (None, false);
         self.trial = None;
         self.said.clear();
         self.meant.forgets();

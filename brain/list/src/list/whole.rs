@@ -18,10 +18,23 @@ impl List {
     /// now. It is also the answer to what a hand had asked them. Until something comes of
     /// it they may go on, and then it can still be [`not_yet`](List::not_yet).
     pub fn goes_whole(&mut self, words: String, now: Instant) -> (Given, Vec<Event>) {
+        self.goes_to_the_first(words, true, now)
+    }
+
+    /// The same behind a sentence that is over, and they go on. They have not finished, so the round goes on as well: what
+    /// nobody can take back waits, and once something has come of it, the rest is for the Director.
+    pub fn goes_early(&mut self, words: String, now: Instant) -> (Given, Vec<Event>) {
+        self.goes_to_the_first(words, false, now)
+    }
+
+    fn goes_to_the_first(&mut self, words: String, have_finished: bool, now: Instant) -> (Given, Vec<Event>) {
         self.begins(vec![]);
         self.stands_by_itself();
         let (before, round) = (self.as_it_is(), self.round);
-        self.round_ends();
+        self.went_early |= !have_finished;
+        if have_finished {
+            self.round_ends();
+        }
         // Whatever the Director could not write down of them, that hand has it now. It is
         // not asked again in this order all the same.
         self.gave_up |= take(&mut self.is_lost);

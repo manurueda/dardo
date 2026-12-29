@@ -188,9 +188,10 @@ pub struct Config {
     /// Silence that ends an utterance before the live model answers. One that
     /// reads waits for at least half a second.
     pub live_silence_ms: u32,
-    /// Claude Code begins while they still talk, with what can be taken back, and
-    /// all that they want is on one list. Off: it waits until they have finished,
-    /// and what they say while it works breaks that off, as with any other model.
+    /// Claude Code begins while they still talk, behind each sentence that is
+    /// over, with what can be taken back, and all that they want is on one
+    /// list. Off: it waits until they have finished, and what they say while it
+    /// works breaks that off, as with any other model.
     pub works_while_talking: bool,
     /// What they call by a name is kept on a card, beside the sentences that they told it to remember, and all of that in
     /// one file that they can read and change. Off: the sentences alone.

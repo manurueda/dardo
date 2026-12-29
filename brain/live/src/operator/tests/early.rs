@@ -30,6 +30,25 @@ async fn a_step_that_needs_no_model_runs_while_they_still_talk() {
     );
 }
 
+/// They had said that before the first began. If they answer something to the first, the model does not do both.
+#[tokio::test(start_paused = true)]
+async fn what_they_said_after_a_step_is_told_with_its_own() {
+    let mut stage = Stage::new(["press cmd+f\nDONE"]);
+    let went = Ordered::Done("open \"Notes\" (ok)".into());
+    stage.world.desk.orders.borrow_mut().push_back(went);
+    stage.keeper.says("Open the notes.", [now(1, "open the notes")]);
+    stage.keeper.says("Find the bill.", [now(2, "find the bill")]);
+    stage.works(a_while()).await;
+    assert_eq!(
+        stage.reads(0),
+        format!(
+            "[the user said] Open the notes.\n[they speak English]\n\n[Dardo note] That is done: open \"Notes\" (ok).\n\n\
+             [the user said] Find the bill.\n\n{}\n\n{LOOK}",
+            first_note("find the bill")
+        )
+    );
+}
+
 #[tokio::test(start_paused = true)]
 async fn a_step_ends_as_its_order_did() {
     let (why, told) = ("It is behind their windows.", "It is open behind this.");

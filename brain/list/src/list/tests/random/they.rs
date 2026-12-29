@@ -17,13 +17,23 @@ pub struct Question {
 }
 
 impl Life {
-    pub fn make_a_sound(&mut self) {
+    /// Now and then they go on behind a sentence that is over, and a hand has begun with it by then.
+    pub fn make_a_sound(&mut self) -> Holds {
+        if self.talks && self.may_go_whole() && self.dice.roll(2) == 0 {
+            self.goes_whole(false)?;
+        }
         self.notes("they make a sound".into());
         self.list.talks();
         self.talks = true;
+        Ok(())
     }
 
-    pub fn say(&mut self) {
+    pub fn say(&mut self) -> Holds {
+        // As the conversation does: there is more now, and nothing has come of what went early.
+        let early = self.on_trial.as_ref().filter(|trial| trial.is_early);
+        if let Some(id) = early.map(|trial| trial.id) {
+            self.not_yet(id)?;
+        }
         self.list.stands(self.said);
         self.said += 1;
         let all = ["Open the mail.", "No, the notes.", "Send it to Ana.", "One moment."];
@@ -50,6 +60,7 @@ impl Life {
         if let Some(question) = &mut self.asked {
             question.finished = false;
         }
+        Ok(())
     }
 
     fn is_gone(&mut self, number: u64, instead: Option<u64>) {
@@ -61,18 +72,22 @@ impl Life {
         }
     }
 
+    fn may_go_whole(&self) -> bool {
+        let is_new = |sentence: &Sentence| sentence.number > self.finished;
+        // Else they only made a sound, or said nothing after all.
+        let has_words = self.list.heard().iter().any(is_new);
+        let is_free = self.hands[0].1.iter().all(|has| self.is_on_trial(has.id));
+        is_free && has_words && self.list.may_go_whole()
+    }
+
     /// When nothing else is under way the first hand has an answer to all of it by now,
     /// or nobody has asked it.
     pub fn finish(&mut self) -> Holds {
         if !self.talks {
             return Ok(());
         }
-        let is_new = |sentence: &Sentence| sentence.number > self.finished;
-        // Else they only made a sound, or said nothing after all.
-        let has_words = self.list.heard().iter().any(is_new);
-        let is_free = self.hands[0].1.iter().all(|has| self.is_on_trial(has.id));
-        if is_free && has_words && self.list.may_go_whole() && self.dice.roll(5) > 0 {
-            return self.goes_whole();
+        if self.may_go_whole() && self.dice.roll(5) > 0 {
+            return self.goes_whole(true);
         }
         self.notes("they have finished".into());
         self.have_finished();
@@ -120,7 +135,7 @@ impl Life {
     /// They want that it goes on, and have said nothing else since the stop.
     fn go_on(&mut self) -> Holds {
         let (is_clear, unwanted) = self.at_the_stop.clone();
-        self.goes_whole()?;
+        self.goes_whole(true)?;
         let before = self.list.entries().to_vec();
         self.notes("go on".into());
         let events = self.list.resumes();

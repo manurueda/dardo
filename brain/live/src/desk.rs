@@ -176,6 +176,10 @@ pub trait Desk {
     /// until now.
     fn begins(&self);
 
+    /// Lines of that run from now on, and they go on talking: their end begins nothing new any more. Without a list
+    /// nothing runs before they have finished.
+    fn begins_early(&self) {}
+
     /// What accessibility lists now, in frame pixels. `None`: the app cannot
     /// say.
     fn elements(&self) -> LocalBoxFuture<'_, Option<Vec<Element>>>;

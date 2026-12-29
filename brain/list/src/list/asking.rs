@@ -238,7 +238,10 @@ impl List {
         let is_new = self.has_unheard() && !self.may_go_whole();
         let is_unclear = !self.is_held && self.of_this_order().any(|entry| self.is_unclear(entry));
         let is_wrong = !self.refused.is_empty() && !self.is_corrected;
-        (is_new || finished && (is_unclear || is_wrong)).then(|| Asked {
+        // One hand would have read what it waited with, had the first sentence not gone early.
+        let has_waited = self.waited == Some(self.asked) && !self.knows_the_end;
+        let is_left = self.went_early && has_waited && !self.nobodys.is_empty();
+        (is_new || finished && (is_unclear || is_wrong || is_left)).then(|| Asked {
             finished,
             refused: self.refused.clone(),
         })

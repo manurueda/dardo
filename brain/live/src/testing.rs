@@ -491,7 +491,7 @@ impl Desk for FakeDesk {
     }
 
     fn is_unfinished(&self, words: &str) -> bool {
-        words.ends_with(" the")
+        words.trim_end_matches('.').ends_with(" the")
     }
 
     fn take_turn(&self) -> Option<Box<dyn ActingTurn>> {

@@ -116,7 +116,7 @@ pub struct Meant {
     /// The list has so many of these, from the first one on. The others are held.
     listed: usize,
     /// One ended since they began to talk last, and nothing came after it.
-    ends: bool,
+    pub ends: bool,
     /// They are silent, and a sentence that comes late goes the way of this. The hand has listened by then, and
     /// `may_go_whole` stays only while the moment of [`Asks::At`] is still to come.
     paused: Option<Pause>,

@@ -243,6 +243,8 @@ pub struct Asked {
     opened: RefCell<[Vec<String>; 2]>,
     /// Nothing came of that request yet: no line, and not even a question.
     is_new: Cell<bool>,
+    /// It began while they still talked, so their end begins no other one. True: something had been done for the one before.
+    began_early: Cell<Option<bool>>,
     /// Who gets the messages that are written where the model is, as far as
     /// anybody knows.
     reader: RefCell<Option<String>>,
@@ -583,7 +585,7 @@ impl Asked {
         let is_theirs = self.once.as_ref().is_none_or(is_theirs);
         let mut open = self.open.borrow_mut();
         match is_theirs {
-            true => open.hears(words),
+            true => open.hears(words, None),
             false => open.is_for_another(),
         }
     }
@@ -798,11 +800,13 @@ impl Asked {
     }
 
     pub fn hear(&self, words: &str, complete: bool, goes_on: bool) {
+        let mut began_early = None;
         if complete {
+            began_early = self.began_early.take();
             if !goes_on && !is_yes_or_no(words) {
                 // They want something else now.
                 self.agreed.take();
-                self.open.borrow_mut().hears(words);
+                self.open.borrow_mut().hears(words, began_early);
             }
             let is_to_the_next = self.asks_of_the_next.take() && is_a_bare_no(words);
             if !(is_to_the_next && self.refuses_the_next(words)) {
@@ -811,20 +815,46 @@ impl Asked {
             self.is_clear();
         }
         self.notes(words, complete, goes_on);
+        if complete && !goes_on && began_early.is_none() {
+            self.begins_anew(words);
+        }
+    }
+
+    /// Lines run for what they said until now, and they go on. So this is the new request, and their end adds to it.
+    pub fn begins_early(&self) {
+        let words = self
+            .said
+            .borrow()
+            .last()
+            .map(|said| said.words.clone())
+            .unwrap_or_default();
+        if is_yes_or_no(&words) {
+            return;
+        }
+        self.agreed.take();
+        self.began_early.set(Some(self.open.borrow_mut().begins()));
+        self.begins_anew(&words);
+    }
+
+    /// They begin to talk.
+    pub fn talks(&self) {
+        self.began_early.take();
+    }
+
+    /// They want something else: what the model wrote and opened was for what they wanted before.
+    fn begins_anew(&self, words: &str) {
+        self.wrote.take();
+        self.is_new.set(true);
+        // A yes is to a question about what is there already.
+        if !approves(words) {
+            let [_, since] = self.opened.take();
+            self.opened.replace([since, vec![]]);
+        }
     }
 
     fn notes(&self, words: &str, complete: bool, goes_on: bool) {
         self.let_go.take();
         let nothing_came = self.is_new.get();
-        if complete && !goes_on {
-            self.wrote.take();
-            self.is_new.set(true);
-            // A yes is to a question about what is there already.
-            if !approves(words) {
-                let [_, since] = self.opened.take();
-                self.opened.replace([since, vec![]]);
-            }
-        }
         let mut said = self.said.borrow_mut();
         said.pop_if(|last| !last.complete);
         if goes_on && self.is_new.get() && approves(words) {
@@ -1319,6 +1349,31 @@ pub(crate) mod tests {
         }
         // They are at that chat, and send what is written there.
         assert!(Asked::once(Cause::request("send it".into())).knows("Bob"));
+    }
+
+    /// Lines of a sentence run while they say the next one. So that was the new request, and their end is none.
+    #[test]
+    fn a_request_that_began_early_begins_once() {
+        for (began_early, who, knows) in [
+            (true, "Ana", false),
+            (true, "Nora", true),
+            (false, "Ana", false),
+            (false, "Nora", false),
+        ] {
+            let asked = Asked::default();
+            asked.hear("tell my neighbour", true, false);
+            asked.writes("tab \"Ana\"");
+            asked.hear("tell the one from the bakery", false, false);
+            if began_early {
+                asked.begins_early();
+            }
+            asked.writes("tab \"Nora\"");
+            asked.hear("tell the one from the bakery that I am late", true, false);
+            assert_eq!(asked.knows(who), knows, "{who}, early: {began_early}");
+            // The next one is a new one again.
+            asked.hear("tell my mum", true, false);
+            assert!(!asked.knows("Theo") && asked.wrote.borrow().is_empty());
+        }
     }
 
     /// "Pay" is there for each of the bills in a list. What was pressed is known until they

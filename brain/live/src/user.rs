@@ -40,7 +40,7 @@ pub struct User {
     /// They began to talk while the model was at work: what it is told then.
     pub interrupted: Option<&'static str>,
     /// What they said is about what was under way, or was asked.
-    goes_on: bool,
+    pub goes_on: bool,
     /// All that they said is an order to stop.
     pub stops: bool,
     /// The line that waited for them when they began to talk.
@@ -112,6 +112,13 @@ impl User {
         let words = self.words();
         self.stops = is_stop(words) && !(may_say_for_whom && may_be_for_dardo(words));
         self.show_words(false);
+    }
+
+    /// They go on, and a hand has what they said until now.
+    pub fn goes_early(&self) {
+        if !self.goes_on {
+            self.desk.begins_early();
+        }
     }
 
     pub fn finishes(&mut self) {
