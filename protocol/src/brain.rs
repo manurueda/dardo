@@ -468,6 +468,7 @@ pub enum ClientEvent {
     MemorySet(MemorySet),
     RecordSet(RecordSet),
     RepeatChange(RepeatChange),
+    KnowReply(KnowReply),
     DrawEvent(DrawEvent),
 }
 
@@ -508,6 +509,7 @@ impl ClientEvent {
             ev::MEMORY_SET => ClientEvent::MemorySet(d(kind, data)?),
             ev::RECORD_SET => ClientEvent::RecordSet(d(kind, data)?),
             ev::REPEAT_CHANGE => ClientEvent::RepeatChange(d(kind, data)?),
+            ev::KNOW_REPLY => ClientEvent::KnowReply(d(kind, data)?),
             ev::DRAW_EVENT => ClientEvent::DrawEvent(d(kind, data)?),
             other if BRAIN_TO_CLIENT.contains(&other) => return Err(format!("{other} goes brain to client")),
             other => return Err(format!("unknown event {other}")),
@@ -537,6 +539,7 @@ impl ClientEvent {
             ClientEvent::MemorySet(_) => ev::MEMORY_SET,
             ClientEvent::RecordSet(_) => ev::RECORD_SET,
             ClientEvent::RepeatChange(_) => ev::REPEAT_CHANGE,
+            ClientEvent::KnowReply(_) => ev::KNOW_REPLY,
             ClientEvent::DrawEvent(_) => ev::DRAW_EVENT,
         }
     }
@@ -1064,6 +1067,44 @@ pub enum RepeatTo {
     Every(u32),
     /// `None`: until they stop it.
     Until(Option<RepeatUntil>),
+}
+
+/// Something of the user's that they may want kept. The app asks them once, in a line that goes by itself. Only a yes to
+/// that very line keeps it, and it is a yes to nothing else.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+pub struct KnowOffer {
+    pub offer_id: String,
+    /// What they call it: "Marta".
+    pub name: String,
+    /// In their language: "Is Marta your partner?".
+    pub question: String,
+}
+
+/// The line goes, if it is still there.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+pub struct KnowOver {
+    pub offer_id: String,
+    /// They had no time to answer: something else has to be asked first. They may be asked this another time.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub again: bool,
+}
+
+/// What became of the line on their screen.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+pub struct KnowReply {
+    pub offer_id: String,
+    pub how: KnowHow,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum KnowHow {
+    /// They see it from now on, so what they begin to say can be to that.
+    Shown,
+    /// They pressed its button.
+    Yes,
+    /// It went without an answer, or they were not asked.
+    Gone,
 }
 
 /// One brain envelope as JSON text: brain frames always carry id, session and ts.

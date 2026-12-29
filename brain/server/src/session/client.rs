@@ -28,6 +28,7 @@ use tokio::sync::Notify;
 use tokio::time::{Instant, sleep, timeout};
 
 use super::app_asks::AppQuestions;
+use super::offers::Offers;
 use super::paying::Paying;
 use super::reported::{Reported, name};
 use super::sent::Sent;
@@ -65,6 +66,7 @@ pub struct Client {
     pub wire: Rc<Wire>,
     pub reported: Reported,
     pub app_questions: AppQuestions,
+    pub offers: Offers,
     /// What the lines hold down there.
     pub keyboard: Rc<Keyboard>,
     /// For "again", "a bit more" and "close it", whoever did it.
@@ -177,6 +179,7 @@ impl Client {
     /// `tongue`: see [`Config::tongue`](dardo_kernel::Config::tongue).
     pub fn new(wire: Rc<Wire>, asked: Arc<AtomicBool>, tongue: Shared<Tongue>) -> Client {
         Client {
+            offers: Offers::new(wire.clone()),
             wire,
             reported: Reported::default(),
             app_questions: AppQuestions::default(),
@@ -285,8 +288,9 @@ impl Client {
     /// waits for them now, and to no later one.
     pub fn begins(&self) -> Option<Question> {
         self.talk.set(Talks::Yes);
+        let is_offered = self.offers.begins();
         let question = self.question().or_else(|| self.just_done());
-        self.asked.store(question.is_some(), Ordering::Relaxed);
+        self.asked.store(question.is_some() || is_offered, Ordering::Relaxed);
         question
     }
 
@@ -308,6 +312,11 @@ impl Client {
         if self.talk.get() != Talks::Yes {
             self.is_understood();
         }
+    }
+
+    /// Nothing waits for them, and they say nothing.
+    pub fn is_at_rest(&self) -> bool {
+        self.question().is_none() && self.they_talk().is_none()
     }
 
     /// Ends when it is known what they are saying, and does not wait for long. `None`: they say
@@ -356,9 +365,10 @@ impl Client {
 
     /// They said this, and it may be to something else than what waits for them.
     pub fn overhears(&self, words: &str) {
+        self.offers.overhears(words, self.tongue.now());
         let is_to_it = |question: Question| question.stays_or_goes(words);
         if !self.question().is_some_and(is_to_it) {
-            self.talks_on();
+            self.may_be_to_another();
         }
     }
 
@@ -377,6 +387,11 @@ impl Client {
 
     /// They said or heard something else since they were asked, and a yes may be to that.
     pub fn talks_on(&self) {
+        self.offers.goes(true);
+        self.may_be_to_another();
+    }
+
+    fn may_be_to_another(&self) {
         self.talked_since.set(self.may_be_away.get());
         if let Matter::Messages { .. } = self.matter.get() {
             self.matter.set(Matter::Messages { talked_since: true });
@@ -548,6 +563,7 @@ impl Client {
             payment,
             paying,
         } = asks;
+        self.offers.goes(true);
         let by_itself = silence == Silence::Yes;
         let id = self.next_question("ask");
         let answer = self.confirms.listen(&id);

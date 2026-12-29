@@ -17,6 +17,9 @@ use super::{NEVER_KEPT, NO_MEMORY, NOT_THEIRS, is_to_go, offered};
 use crate::session::asked::Theirs;
 
 const NOT_ASKED: &str = "the user did not ask to remember that: ask them whether to";
+/// The same, for an app that asks them itself.
+const OFFER_IT: &str = "the user did not ask to remember that. If it helps the next time, too, write it as offer, as your \
+                        last command: Dardo asks them itself";
 
 const NOT_MEANT: &str = "it stays as it was. If that is to change, ask them whether to remember it, with that name and \
                          all of it in the question";
@@ -59,6 +62,11 @@ pub fn know(config: &Config, name: &str, parts: &[String], said: &Theirs) -> Res
     config.remembered.change_book(change).ok_or(NO_MEMORY)?
 }
 
+/// Whoever wrote it unasked need not ask them in words of its own.
+pub fn is_to_be_offered(why: String) -> String {
+    if why == NOT_ASKED { OFFER_IT.into() } else { why }
+}
+
 /// It gets a last day, or another one. No model is told of it after that.
 fn ends(change: &Change) -> bool {
     let before = change.before.as_ref().and_then(|card| card.until);
@@ -66,7 +74,7 @@ fn ends(change: &Change) -> bool {
 }
 
 /// Of late, and what they were asked and said yes to.
-fn theirs(said: &Theirs) -> String {
+pub(super) fn theirs(said: &Theirs) -> String {
     format!("{}\n{}", said.all, offered(said).join("\n"))
 }
 
@@ -86,7 +94,7 @@ fn is_meant(card: &Card, book: &Book, after: &Card, said: &Theirs) -> bool {
 }
 
 /// What of it is not theirs: they did not say it, nor what they said yes to, and it was not on that card before.
-fn strange(words: &str, change: &Change, apps: &[String], said: &Theirs) -> Vec<String> {
+pub(super) fn strange(words: &str, change: &Change, apps: &[String], said: &Theirs) -> Vec<String> {
     let before = change.before.as_ref();
     let told = before.map(|card| card.told()).unwrap_or_default();
     let theirs = format!("{}\n{told}", theirs(said));
@@ -112,7 +120,7 @@ fn strange(words: &str, change: &Change, apps: &[String], said: &Theirs) -> Vec<
 }
 
 /// `studio.example` for a page there, and `lince-web` for the folder with that path.
-fn goes_by(what: &str) -> Option<&str> {
+pub(super) fn goes_by(what: &str) -> Option<&str> {
     match is_link(what) {
         true => site_of(what),
         false => what.trim_end_matches('/').rsplit('/').next(),

@@ -3,6 +3,7 @@
 
 mod by_name;
 mod ends;
+mod offer;
 mod own_words;
 mod stretch;
 mod ways;
@@ -25,7 +26,8 @@ use dardo_text::pattern::Pattern;
 use dardo_text::text::{len, squash};
 use dardo_text::unicode::lower_without_marks;
 
-pub use self::by_name::know;
+pub use self::by_name::{is_to_be_offered, know};
+pub use self::offer::{Offer, offer, take};
 pub use self::own_words::speak_of_the_same;
 use self::own_words::{has, is_said_whole, not_theirs, share_a_word, words};
 use self::stretch::as_they_said;

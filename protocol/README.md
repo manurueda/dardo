@@ -195,6 +195,16 @@ is so, or one has something to say, `repeat.found` comes: show it until the user
 seen it, and with `again` only for a while, since it says so anew the next time. What
 they change with the mouse goes back in `repeat.change`.
 
+An app that can ask the user whether to keep something says `offers` in its
+`capabilities`. They have told Dardo who Marta is, and did not ask it to remember that.
+Once all that they asked for is done, `know.offer` comes with a question. Show it in one
+line with one button, take it away after a few seconds, and ask the same only once: that
+is for the app to know, and so is how many a day are too many. `know.reply` says when
+they see it (`shown`), that they pressed the button (`yes`), or that it went, or was
+never there (`gone`). What they begin to say while they see it can be the answer. No
+other yes of theirs is one to this, and this is none to anything else: before anything
+else is asked, `know.over` takes the line away.
+
 An app that can show another app by itself, also behind the windows of others, says
 `ax.looks`. A look at that app then takes nothing away from what the user is at: the
 brain asks for its picture with `looks`, and nothing comes to the front. While they

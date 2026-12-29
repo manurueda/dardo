@@ -1113,6 +1113,8 @@ also = "also"
 opens = "opens"
 # The last day on which that holds, as in "until: 2027-01-02".
 until = "until"
+# They had just said yes to having something kept, and it could not be.
+not_kept = "I couldn't note that. Tell me once more."
 
 # Why Dardo did not end what they asked for.
 [gave_up]

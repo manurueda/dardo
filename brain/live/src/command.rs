@@ -73,6 +73,8 @@ pub enum Command {
     Remember { what: String, instead: Option<String> },
     /// They call something by this name. `parts`: what else they call it, what it opens, and how it is.
     Know { name: String, parts: Vec<String> },
+    /// The same, and they did not ask for it: they are asked once this is done, and it is kept only by a yes to that.
+    Offer { name: String, parts: Vec<String> },
     /// Or no longer: the one that has these words. `None`: nothing of it.
     Forget(Option<String>),
     /// The user says that for something longer from now on, or not any more.
@@ -134,6 +136,7 @@ impl Command {
             "learn" => words(|word| Command::Learn { word, on: true }),
             "unlearn" => words(|word| Command::Learn { word, on: false }),
             "remember" if rest.starts_with('"') => Ok(remember(rest)),
+            "offer" if rest.starts_with('"') => Ok(offer(rest)),
             "forget" if rest == "all" => Ok(Command::Forget(None)),
             "forget" if rest.starts_with('"') => words(|what| Command::Forget(Some(what))),
             "shortcut" if rest.starts_with('"') => {
@@ -196,6 +199,7 @@ impl Command {
             self,
             Command::Remember { .. }
                 | Command::Know { .. }
+                | Command::Offer { .. }
                 | Command::Forget(_)
                 | Command::Learn { .. }
                 | Command::Shortcut { .. }
@@ -205,7 +209,10 @@ impl Command {
 
     /// It needs none of those before it: what they told Dardo of themselves is so, whatever came of a click.
     pub fn needs_none(&self) -> bool {
-        matches!(self, Command::Remember { .. } | Command::Know { .. })
+        matches!(
+            self,
+            Command::Remember { .. } | Command::Know { .. } | Command::Offer { .. }
+        )
     }
 
     /// Only the user can do it.
@@ -225,6 +232,7 @@ impl Command {
             | Command::Learn { .. }
             | Command::Remember { .. }
             | Command::Know { .. }
+            | Command::Offer { .. }
             | Command::Forget(_)
             | Command::Shortcut { .. }
             | Command::Messages(_)
@@ -272,6 +280,15 @@ fn remember(rest: &str) -> Command {
             instead: all_said(old).into_iter().next(),
         },
         false => Command::Know { name: first, parts },
+    }
+}
+
+/// `"Marta" "my partner" "ask: Is Marta your partner?"`
+fn offer(rest: &str) -> Command {
+    let mut all = all_said(rest).into_iter();
+    Command::Offer {
+        name: all.next().unwrap_or_default(),
+        parts: all.collect(),
     }
 }
 
@@ -545,6 +562,13 @@ impl<'a> Doer<'a> {
             Command::Learn { word, on } => self.tools.learn(word, *on).map(|()| "ok".into()),
             Command::Remember { what, instead } => self.tools.remember(what, instead.as_deref()),
             Command::Know { name, parts } => self.tools.know(name, parts),
+            Command::Offer { name, parts } => {
+                // They wait for none of this: it is in no record, and no reply comes only because it is refused.
+                return match self.tools.offer(name, parts) {
+                    Ok(()) => Outcome::quiet(),
+                    Err(why) => Outcome::new(line, true, format!("not asked: {why}")),
+                };
+            }
             Command::Forget(what) => {
                 if what.is_none() {
                     // Whoever asks them for their yes takes it.
@@ -825,6 +849,13 @@ mod tests {
                 Command::Know {
                     name: "Marta".into(),
                     parts: vec!["my partner".into()],
+                },
+            ),
+            (
+                "offer \"Marta\" \"my partner\" \"ask: Is Marta your partner?\"",
+                Command::Offer {
+                    name: "Marta".into(),
+                    parts: vec!["my partner".into(), "ask: Is Marta your partner?".into()],
                 },
             ),
             ("forget \"terminal\"", Command::Forget(Some("terminal".into()))),
@@ -1186,6 +1217,10 @@ mod tests {
         let bus = "remember \"I take the bus\"";
         let why = format!("{bus} (they want no memory)");
         assert_eq!(told(&outcomes(&world, &[bus]).await), [(false, &*why)]);
+        // Nothing went wrong for them, so it is no reason for one more reply.
+        let offer = "offer \"Nora\" \"my sister\"";
+        let why = format!("{offer} (not asked: they want no memory)");
+        assert_eq!(told(&outcomes(&world, &[offer]).await), [(true, &*why)]);
         world.desk.remembered.set(Some(vec![]));
         let lines = [
             bus,
@@ -1206,6 +1241,14 @@ mod tests {
             world.desk.remembered.book().unwrap().cards[0].told(),
             "Marta: my partner"
         );
+        // They did not ask for this one, so it only waits for their yes. The model hears of it when that cannot be.
+        let nora = "offer \"Nora\" \"my sister\" \"ask: Is Nora your sister?\"";
+        assert_eq!(told(&outcomes(&world, &[nora]).await), [(true, "")]);
+        assert_eq!(
+            world.desk.offers.take(),
+            [["Nora", "my sister", "ask: Is Nora your sister?"]]
+        );
+        assert_eq!(world.desk.remembered.book().unwrap().cards.len(), 1);
         // They are asked for their yes in a turn of its own.
         let came = outcomes(&world, &["press tab", "forget all"]).await;
         assert_eq!(told(&came)[1], (true, "forget all (ok)"));

@@ -36,6 +36,8 @@ pub mod ev {
     pub const MEMORY_SET: &str = "memory.set";
     pub const RECORD_SET: &str = "record.set";
     pub const REPEAT_CHANGE: &str = "repeat.change";
+    /// Only from an app with the `offers` capability.
+    pub const KNOW_REPLY: &str = "know.reply";
     /// Only from an app with the `draw` capability.
     pub const DRAW_EVENT: &str = "draw.event";
     // brain -> client
@@ -70,9 +72,12 @@ pub mod ev {
 
     pub const REPEATS_NOW: &str = "repeats.now";
     pub const REPEAT_FOUND: &str = "repeat.found";
+    /// Both only to an app with the `offers` capability.
+    pub const KNOW_OFFER: &str = "know.offer";
+    pub const KNOW_OVER: &str = "know.over";
 }
 
-pub const CLIENT_TO_BRAIN: [&str; 21] = [
+pub const CLIENT_TO_BRAIN: [&str; 22] = [
     ev::SESSION_CREATE,
     ev::SESSION_UPDATE,
     ev::INPUT_TEXT_APPEND,
@@ -93,9 +98,10 @@ pub const CLIENT_TO_BRAIN: [&str; 21] = [
     ev::MEMORY_SET,
     ev::RECORD_SET,
     ev::REPEAT_CHANGE,
+    ev::KNOW_REPLY,
     ev::DRAW_EVENT,
 ];
-pub const BRAIN_TO_CLIENT: [&str; 26] = [
+pub const BRAIN_TO_CLIENT: [&str; 28] = [
     ev::SESSION_CREATED,
     ev::LABEL_UPDATED,
     ev::COMMANDS,
@@ -122,6 +128,8 @@ pub const BRAIN_TO_CLIENT: [&str; 26] = [
     ev::PAYMENT_ENDED,
     ev::REPEATS_NOW,
     ev::REPEAT_FOUND,
+    ev::KNOW_OFFER,
+    ev::KNOW_OVER,
 ];
 
 /// What the apps of this repository can do: answer what accessibility lists,
@@ -504,6 +512,8 @@ pub enum BrainEvent {
     PaymentEnded(brain::PaymentEnded),
     RepeatsNow(brain::RepeatsNow),
     RepeatFound(brain::RepeatFound),
+    KnowOffer(brain::KnowOffer),
+    KnowOver(brain::KnowOver),
 }
 
 impl BrainEvent {
@@ -539,6 +549,8 @@ impl BrainEvent {
             ev::PAYMENT_ENDED => BrainEvent::PaymentEnded(data(&env)?),
             ev::REPEATS_NOW => BrainEvent::RepeatsNow(data(&env)?),
             ev::REPEAT_FOUND => BrainEvent::RepeatFound(data(&env)?),
+            ev::KNOW_OFFER => BrainEvent::KnowOffer(data(&env)?),
+            ev::KNOW_OVER => BrainEvent::KnowOver(data(&env)?),
             other => return Err(format!("unknown event {other}")),
         })
     }

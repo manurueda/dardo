@@ -35,7 +35,7 @@ fn kept(world: &World) -> Vec<String> {
 }
 
 /// A model that runs all the time writes these replies from now on.
-fn plays(world: &World, replies: &[&str]) -> Rc<ScriptedModel> {
+pub fn plays(world: &World, replies: &[&str]) -> Rc<ScriptedModel> {
     let model = ScriptedModel::new(replies.iter().copied());
     world.services.kept.replace(Some(model.clone()));
     model
@@ -53,11 +53,11 @@ async fn does(world: &World, wanted: Wanted, replies: &[&str]) -> Rc<ScriptedMod
     model
 }
 
-fn typed(words: &str) -> Wanted {
+pub fn typed(words: &str) -> Wanted {
     Wanted::new(words, Origin::User)
 }
 
-fn says(words: &str) -> News {
+pub fn says(words: &str) -> News {
     News::Heard {
         words: words.into(),
         means: None,
@@ -412,12 +412,12 @@ fn world_with_cards(page: &str) -> World {
     world
 }
 
-fn has_cards(world: &World, page: &str) {
+pub fn has_cards(world: &World, page: &str) {
     world.place.config.remembered.set_book(Some(Page::read(page).book));
 }
 
 /// All that is kept, a line for each.
-fn known(world: &World) -> Vec<String> {
+pub fn known(world: &World) -> Vec<String> {
     let book = world.place.config.remembered.book().unwrap();
     book.sentences
         .into_iter()

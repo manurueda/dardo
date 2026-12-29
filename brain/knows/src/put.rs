@@ -153,8 +153,14 @@ pub struct Change {
 }
 
 impl Change {
-    pub fn done_to(self, book: &mut Book) -> String {
+    /// What stood on that card and does no more. `None`: all of it stays.
+    pub fn gone(&self) -> Option<Card> {
         let gone = self.before.as_ref().map(|before| what_goes(before, &self.after));
+        gone.filter(|gone| !is_only_a_name(gone))
+    }
+
+    pub fn done_to(self, book: &mut Book) -> String {
+        let gone = self.gone();
         // They hear until when, and so whether that is the day which they meant.
         let kept = match self.after.until {
             Some(last) => format!("ok, all of it holds up to {} and no longer", named(last)),
@@ -164,7 +170,7 @@ impl Change {
             Some(place) => *place = self.after,
             None => book.cards.push(self.after),
         }
-        match gone.filter(|gone| !is_only_a_name(gone)) {
+        match gone {
             Some(gone) => format!("{kept}, before it said: {}", gone.told()),
             None => kept,
         }

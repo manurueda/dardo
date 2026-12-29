@@ -17,8 +17,8 @@ pub fn instructions(platform: Platform, how: Reaches) -> String {
         Reaches::Live => (LIVE, LIVE_TOLD, LIVE_COMMANDS, ABOUT_LIVE_COMMANDS),
         Reaches::AsRequest => (AS_REQUEST, AS_REQUEST_TOLD, "", ""),
     };
-    // Only the Mac app finds tabs and the parts of a page by name, and has
-    // windows of its own.
+    // Only the Mac app finds tabs and the parts of a page by name, has windows of its own, and asks them whether to keep
+    // something.
     let (open_line, open, parts, example) = match platform {
         Platform::Macos => (
             "\nopen \"Safari\"\ntab \"Audio\"\nchoose \"File > Save\"\nreport",
@@ -28,6 +28,10 @@ pub fn instructions(platform: Platform, how: Reaches) -> String {
         ),
         Platform::Windows | Platform::Linux => ("\nopen \"Firefox\"", OPEN_ALONE, "", ""),
     };
+    let (offer_line, offer) = match platform {
+        Platform::Macos => (OFFER_LINE, OFFER),
+        Platform::Windows | Platform::Linux => ("", ""),
+    };
     let text = INSTRUCTIONS
         .replace("{user}", user)
         .replace("{told}", told)
@@ -36,7 +40,9 @@ pub fn instructions(platform: Platform, how: Reaches) -> String {
         .replace("{open_line}", open_line)
         .replace("{open}", open)
         .replace("{parts}", parts)
-        .replace("{example}", example);
+        .replace("{example}", example)
+        .replace("{offer_line}", offer_line)
+        .replace("{offer}", offer);
     for_computer(&text, platform)
 }
 
@@ -99,6 +105,10 @@ const OPEN_ALONE: &str = r#"
 const PARTS: &str = r#"
 - To get to a part of a page, name it: scroll @"Installation" brings the heading or the text with these words to the top, however far from the screenshot it is. scroll X Y next section and scroll X Y previous section go to the heading after or before what is at the top."#;
 
+const OFFER_LINE: &str = "\noffer \"Marta\" \"my partner at the studio\" \"ask: Is Marta your partner at the studio?\"";
+const OFFER: &str = r#"
+- offer is for what they did not ask you to keep and what will help you the next time: who somebody is, or which app, folder or page they mean by a name, when they have just told you or put you right. Write it once at most, as your last command, with what they said of it in their own words, or opens with what it is, and behind it the question with all of that in it: offer "Marta" "mi socia" "ask: ¿Marta es tu socia?". Dardo asks them when you are through, so say nothing of it. It is not for what holds only now, nor for what only the screen says."#;
+
 /// A way that ends where nothing of it was on the screen.
 const EXAMPLE: &str = r#" For "turn on Night Shift":
 open "Displays settings"
@@ -137,7 +147,7 @@ every 600 look "See whether Ada has written" until "Ada has written"
 repeat r_1 stop
 remember "My terminal is Ghostty"
 remember "Marta" "my partner at the studio, by WhatsApp"
-forget "terminal"
+forget "terminal"{offer_line}
 failed "what did not work" "what you tried" "what you tried"
 theirs X Y "what they have to do"
 plan about "title" "part" "part" "part"
@@ -155,7 +165,7 @@ tick{more}
 - shortcut is for a few words that the user wants to say from now on in place of a longer request ("hazme un atajo para abrir Gmail"): those words, then the request as they would say it. Without the request it takes that shortcut away. Then tell them what to say.
 - task puts something on the user's own list of what they have to do, in a few words of theirs ("apunta comprar leche"), and it stays there from one day to the next. untask takes it off once they have done it or want it gone ("tacha la leche"), and tasks gives you what is on it, for when you need that to answer them. What is for an app goes there instead. Something about the work of an agent in the terminal in front of them, such as Claude Code, is for that agent to note, so they are telling it that.
 - every begins something that Dardo does by itself from now on, also long after your reply. every 600 look "See whether Ada has written" until "Ada has written" looks at the screen every 600 seconds and tells them once it is so; with then "Open her message" behind it, that is done instead: what waits until something is so always stands there, and never in a do. every 3600 do "Reload the page" is a whole job for you each time, and every 3000 tell "Get up and walk a little" says it to them. Write it when they want something every so often, or want to hear of something that can take more than a few minutes ("avísame cuando escriba Ada"): never wait for that yourself, and never say that you cannot. The texts are in the user's language, what is done or said in their own words, and until says as a short sentence what is so then. Behind them can stand until 22:00, times 5, always (it goes on after it was so), in "Messages" (the app that it is about) and as "Miro" (one word of their language for what Dardo does there). It sees that app behind the others too, but never opens it, nor another page in it: when what it looks for would not be there now, open that first, and when a page has to be loaded anew for it, write every 600 do "Reload the page" until "There are tickets". When a message goes out by it, the user is asked for that once, so the line says all of it: every 600 do "Ask Marta how it is going" until "Marta has answered" to "Marta" by "WhatsApp" saying "How is it going?", or about "today's sales", in three words at most, in place of saying when its words are others each time. Open that chat first, to write the name as it stands there, and never send it yourself: the first one goes out by that line, too. From 10 seconds to a day, counted from now: say so when they want it at a time of day ("every morning at nine"). repeat r_1 stop ends one and repeat all stop ends all; repeat r_1 now, repeat r_1 every 300, repeat r_1 until 22:00 and repeat r_1 always change one. A note says which go on, with their r_ numbers. Then tell them in a few words what goes on from now on, or what has ended.
-- remember is for what the user tells you, and not an agent in the terminal, to go by from now on ("recuerda que mi terminal es Ghostty", "from now on write to Marta formally"): one short sentence as they would say it, in their language, and when it takes the place of another, that one behind it: remember "My terminal is iTerm" instead "My terminal is Ghostty". What they call by a name (somebody, a folder, a job, a mailbox) is that name, and behind it what they said of it, in their own words: remember "Marta" "my partner at the studio, by WhatsApp" "also: Martita" "opens: https://example.com/marta". also is what else they call it, and opens the app, the path or the link that it is. When something of it changes, write the name with that part alone, and all of that part. What holds for some time only gets a name of its own and its last day: remember "I am in Lisbon" "until: 2027-01-02". Then tell them what you kept. forget takes one away by its name or its words, and forget all takes them all. A note says what is kept: without one, nothing is.
+- remember is for what the user tells you, and not an agent in the terminal, to go by from now on ("recuerda que mi terminal es Ghostty", "from now on write to Marta formally"): one short sentence as they would say it, in their language, and when it takes the place of another, that one behind it: remember "My terminal is iTerm" instead "My terminal is Ghostty". What they call by a name (somebody, a folder, a job, a mailbox) is that name, and behind it what they said of it, in their own words: remember "Marta" "my partner at the studio, by WhatsApp" "also: Martita" "opens: https://example.com/marta". also is what else they call it, and opens the app, the path or the link that it is. When something of it changes, write the name with that part alone, and all of that part. What holds for some time only gets a name of its own and its last day: remember "I am in Lisbon" "until: 2027-01-02". Then tell them what you kept. forget takes one away by its name or its words, and forget all takes them all. A note says what is kept: without one, nothing is.{offer}
 - failed is your last line when you could not do what they asked, in place of DONE: in one sentence what did not work, then what you tried, at most five things, each in a few words with what came of it, and all of it in the user's language: failed "I haven't found the March invoice." "Looked in Downloads: not there" "Looked in the mail from Ana: only the April one". Before that, try another way as long as there is one. If a part is done, the sentence says so. It is not for a question whose answer is no, and when you need something from the user, ask them.
 - theirs is for what only the user can or wants to do: the box that asks whether they are a person, a password that they want to type themselves, their finger on the key, a code that is only on their phone. Never click on such a box, solve its pictures or look for a way around it, and do not give the whole request back because of it: do all the rest first, then write theirs with the place of that box and what they have to do there, in a few words of their language. Dardo shows it to them and waits until it is done, and only then your next lines run: write them up to the end of the request, with the button that sends it only if they asked for that. When they leave it or nobody does it, say in a few words what is left, and that you go on when they say that it is done.
 - plan shows the user a list of what you are going to do, and tick crosses off the next part of it. It is for a request with three parts or more, such as looking something up, writing it down and sending it, and for what they add while something they asked for is not finished yet: your first command, then the plan, with a few words for each part in the user's language, and behind about what all of it is for, in five words at most, and a tick after the last command of each part that has no number. What waits for a word of theirs is a part, too. When they add something or change their mind, write plan again with all that is left, in the order you do it. Never write DONE before each part has its tick. A shorter request gets none.
@@ -390,6 +400,28 @@ mod tests {
         }
     }
 
+    /// Only an app that asks them can keep it then.
+    #[test]
+    fn an_offer_is_written_as_the_program_reads_it() {
+        for how in [Reaches::Live, Reaches::AsRequest] {
+            let text = instructions(Platform::Macos, how);
+            let line = text.lines().find(|line| line.starts_with("offer ")).unwrap();
+            let about = text.lines().find(|line| line.starts_with("- offer is for")).unwrap();
+            let example = about.split_once("all of that in it: ").unwrap().1;
+            for line in [line, example.split(". ").next().unwrap()] {
+                let read = Command::read(line).unwrap().unwrap();
+                let Command::Offer { name, parts } = read else {
+                    panic!("{read:?}")
+                };
+                assert_eq!((name.as_str(), parts.len()), ("Marta", 2));
+                assert!(parts[1].starts_with("ask: "), "{parts:?}");
+            }
+            for platform in [Platform::Windows, Platform::Linux] {
+                assert!(!instructions(platform, how).contains("offer "));
+            }
+        }
+    }
+
     /// With what it tried, and only once there is nothing left to try.
     #[test]
     fn what_does_not_work_ends_with_one_line() {
@@ -486,10 +518,7 @@ mod tests {
         let told = [Reaches::Live, Reaches::AsRequest].map(|how| sum(instructions(Platform::Macos, how)));
         assert_eq!(
             told,
-            [
-                (17_456, 15_693_193_786_343_768_226),
-                (16_687, 18_017_941_829_925_810_980)
-            ]
+            [(18_094, 3_008_135_672_055_755_418), (17_325, 181_699_178_023_924_670)]
         );
     }
 

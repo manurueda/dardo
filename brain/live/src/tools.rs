@@ -1197,6 +1197,11 @@ impl Tools {
         self.desk.know(name, parts)
     }
 
+    /// They are asked whether to keep that.
+    pub fn offer(&self, name: &str, parts: &[String]) -> Result<(), String> {
+        self.desk.offer(name, parts)
+    }
+
     /// Or no longer: what has these words, or all of it.
     pub async fn forget(&self, what: Option<&str>) -> Result<String, String> {
         self.desk.forget(what).await

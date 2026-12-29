@@ -287,6 +287,8 @@ pub struct FakeDesk {
     pub repeats: RefCell<Vec<String>>,
     /// `None`: they want no memory.
     pub remembered: Remembered,
+    /// What they are to be asked: a name, and what else the line says.
+    pub offers: RefCell<Vec<Vec<String>>>,
 }
 
 impl FakeDesk {
@@ -557,6 +559,13 @@ impl Desk for FakeDesk {
             });
         });
         kept.map(|()| "ok".into()).ok_or("they want no memory".into())
+    }
+
+    fn offer(&self, name: &str, parts: &[String]) -> Result<(), String> {
+        self.remembered.book().ok_or("they want no memory")?;
+        let offer = [&[name.to_owned()], parts].concat();
+        self.offers.borrow_mut().push(offer);
+        Ok(())
     }
 
     /// Like a session, it asks them in a turn of its own.
