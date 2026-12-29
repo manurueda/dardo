@@ -46,7 +46,7 @@ pub use aside::Aside;
 pub use beside::{font as bar_font, picture as with_beside};
 pub use field::editor;
 pub use glass::{Glass, pane, plate_of};
-pub use icon::{SIDE as ICON, Sign, icon};
+pub use icon::{Dart, SIDE as ICON, Sign, icon};
 pub use list::List;
 pub use mirror::{is_from_right, seen, turn};
 pub use plates::ROUND;

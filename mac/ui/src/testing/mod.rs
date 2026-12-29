@@ -11,6 +11,7 @@ use objc2_app_kit::{NSButton, NSColor};
 use objc2_foundation::NSSize;
 
 use crate::page::{Control, Kind, Page, Seconds, ToPress};
+use crate::pages::how::behind;
 use crate::pages::limits::beside_the_icon;
 use crate::pages::repeats::beside_the_dart;
 use crate::shell::icon::dress;
@@ -32,7 +33,7 @@ pub fn in_the_menu_bar(view: &View, own: &Own, mtm: MainThreadMarker) -> (Retain
     let used = beside_the_icon(view, || own.clock);
     let number = used.as_ref().map_or("", |(number, _)| number);
     let beside = beside_the_dart(view, || own.clock);
-    dress(&button, view.status(), beside.as_ref(), number);
+    dress(&button, view.status(), behind(view).is_some(), beside.as_ref(), number);
     let size = NSSize::new(button.fittingSize().width, 24.0);
     (button, size)
 }
