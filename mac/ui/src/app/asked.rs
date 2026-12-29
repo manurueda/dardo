@@ -4,6 +4,7 @@ use dardo_lines::itself::Part;
 use objc2_app_kit::NSWindow;
 
 use super::App;
+use crate::pages::knows::Which;
 use crate::shown::Window;
 
 pub enum Asked {
@@ -43,16 +44,18 @@ impl App {
         let window = match part {
             Part::Settings => Window::Settings,
             Part::History => Window::History,
-            Part::MyWords => Window::MyWords,
-            Part::Shortcuts => Window::Shortcuts,
+            Part::MyWords | Part::Shortcuts => Window::Knows,
             // It is gone as soon as the user is elsewhere, and they are.
             Part::Menu if !in_front => return None,
             Part::Menu => return self.open_box(),
             // The app shows it by itself.
             Part::News | Part::ToDo | Part::Steps | Part::SignIn => return None,
         };
-        // All of the history, and not the one that they looked at there.
-        self.own.borrow_mut().order = None;
+        // All that a page has, and not the one that they looked at there.
+        let mut own = self.own.borrow_mut();
+        own.order = None;
+        own.knows.look_at((part == Part::MyWords).then_some(Which::Words));
+        drop(own);
         Some(self.open(window, in_front))
     }
 }

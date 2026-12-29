@@ -59,6 +59,9 @@ pub enum Sign {
     Bookmark,
     Route,
     Terminal,
+    /// Whoever uses it.
+    Me,
+
     /// The way back.
     Back,
 }
@@ -101,6 +104,7 @@ impl Sign {
         Sign::Bookmark,
         Sign::Route,
         Sign::Terminal,
+        Sign::Me,
         Sign::Back,
     ];
 }

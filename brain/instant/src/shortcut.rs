@@ -12,7 +12,8 @@ use dardo_text::text::{capital, strip};
 use dardo_text::tongue::Tongue;
 use dardo_text::unicode::lower_without_marks;
 
-use crate::phrase::{Situation, in_english_or_spanish, recognize_in};
+use crate::first::first_step;
+use crate::phrase::{Situation, in_english_or_spanish, recognize, recognize_in};
 use crate::said::words;
 use crate::words::{without_courtesies, without_stutter};
 use crate::{Intent, Last};
@@ -108,6 +109,12 @@ fn key(said: &str) -> Option<String> {
         keys.pop_if(|last| last == NAME);
     }
     (1..=MOST_WORDS).contains(&keys.len()).then(|| keys.concat())
+}
+
+/// Whether they are an order that opens something, alone or before more of it.
+pub fn opens_something(words: &str) -> bool {
+    let at_once = recognize(words, &ANYWHERE);
+    matches!(at_once, Some(Intent::Open(_) | Intent::Tab(_))) || first_step(words, &ANYWHERE).is_some()
 }
 
 /// Why they cannot be one, for the user.

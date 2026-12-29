@@ -17,7 +17,8 @@ use crate::shell::icon::dress;
 
 pub use crate::app::App;
 pub use crate::draw::{Act, Floor, List, Sheet, turn};
-pub use crate::own::{Draft, Own, Todo};
+pub use crate::own::{Own, Todo};
+pub use crate::pages::knows::{Knows, Refused, Which, Whole};
 pub use crate::run::run_on;
 pub use crate::shown::{Body, Content, Looked, Pages, Shown, Window};
 pub use crate::windows::Windows;
@@ -96,14 +97,14 @@ impl Page {
 
     pub fn write(&self, name: &str, text: &str, own: &mut Own) {
         match self.control(name) {
-            Kind::Field { typed, .. } => typed.run(text.into(), own),
+            Kind::Field { typed, .. } | Kind::Writes { typed, .. } => typed.run(text.into(), own),
             _ => panic!("{name:?} is no field"),
         }
     }
 
     pub fn enter(&self, name: &str, own: &mut Own) {
         match self.control(name) {
-            Kind::Field { entered, .. } => entered.run((), own),
+            Kind::Field { entered, .. } | Kind::Writes { entered, .. } => entered.run((), own),
             _ => panic!("{name:?} is no field"),
         }
     }

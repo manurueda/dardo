@@ -17,6 +17,7 @@ use super::arrows::Arrow;
 use super::button::{Button, has_keyboard};
 use super::faces::{Face, On};
 use super::glass::plate_of;
+use super::look::Theme;
 use super::mirror::{right, seen};
 use super::plates::ROUND;
 use super::shapes::area;
@@ -24,17 +25,24 @@ use super::sheet::{Floor, Sheet};
 use super::still::{EDGE, StillView, TILE};
 use super::target::{Act, Target};
 use super::tile::{NAME, SIZE, is_whole};
-use crate::page::{Do, Kind, Look, Tile, Tiles, Under};
+use super::words::{Label, Setting};
+use crate::page::{Do, Kind, Look, Style, Tile, Tiles, Under};
 
 /// Between two tiles, and between two of the list.
-const BETWEEN: f64 = 12.0;
+pub const BETWEEN: f64 = 12.0;
 const LISTED: f64 = 4.0;
+/// The heading of the later ones: how high its line is, how far in it begins, and how much farther down they lie by it.
+const SMALL: f64 = 16.0;
+const PAD: f64 = 16.0;
+const HEADING: f64 = 10.0 + SMALL + BETWEEN;
+/// So much of those is left.
+const ASLEEP: f64 = 0.62;
 /// So many are in a row.
 const ACROSS: usize = 3;
 /// The first one, when there would be one alone in the last row.
 const WIDE: NSSize = NSSize::new(ACROSS as f64 * (SIZE.width + BETWEEN) - BETWEEN, SIZE.height);
 /// The sheet, beside the list. What is on it keeps this distance to its edges.
-const SHEET: Floor = Floor {
+pub const SHEET: Floor = Floor {
     width: WIDE.width - NAME.width - BETWEEN,
     top: 12.0,
     bottom: 26.0,
@@ -120,7 +128,7 @@ impl Tiled {
         }
         if was != at {
             self.sheet.begin();
-            self.goes_along(was, at);
+            goes_along(&self.all, [&self.list, &self.grid], was, at);
         }
         self.grid.hide(at.is_some());
         self.list.hide(at.is_none());
@@ -149,38 +157,11 @@ impl Tiled {
         }
     }
 
-    /// The keyboard does: to the one that is open, in the list, and back to its tile. With the
-    /// pointer nobody wants a ring around that.
-    fn goes_along(&self, was: Option<usize>, at: Option<usize>) {
-        let Some(window) = self.all.window() else { return };
-        let writer = window.firstResponder();
-        if writer.is_some_and(|writer| writer.downcast_ref::<NSTextView>().is_some()) {
-            return;
-        }
-        let event = NSApplication::sharedApplication(self.all.mtm()).currentEvent();
-        let by_key = event.is_some_and(|event| event.r#type() == NSEventType::KeyDown);
-        let next = match (was, at) {
-            (_, Some(at)) => self.list.at(at),
-            (Some(was), None) if by_key => self.grid.at(was),
-            _ => None,
-        };
-        window.makeFirstResponder(next.as_deref().map(|next| next as &NSResponder));
-        if let Some(next) = next {
-            next.scrollRectToVisible(next.bounds());
-        }
-    }
-
     /// The keyboard goes from tile to tile, and in the list to the next one, which opens.
     /// `false`: none of them has it.
     pub fn step(&self, arrow: Arrow) -> bool {
         match (self.open.get(), arrow) {
-            (Some(at), Arrow::Down(by)) => {
-                if let Some(next) = at.checked_add_signed(by.into()).and_then(|next| self.list.at(next)) {
-                    // SAFETY: both were set together.
-                    unsafe { next.sendAction_to(next.action(), next.target().as_deref()) };
-                }
-                true
-            }
+            (Some(at), Arrow::Down(by)) => self.list.press_beside(at, by),
             (Some(_), Arrow::Across(_)) => false,
             (None, arrow) => self.grid.step(arrow),
         }
@@ -188,7 +169,7 @@ impl Tiled {
 }
 
 /// All the tiles, or all of the list. One scrolls them when there are many.
-struct Buttons {
+pub struct Buttons {
     scroll: Retained<Scroll>,
     on: Retained<Ground>,
     width: f64,
@@ -198,11 +179,14 @@ struct Buttons {
     /// On the first tile, while that is as wide as three.
     still: OnceCell<Retained<StillView>>,
     is_wide: Cell<bool>,
+    /// The first one that nobody has needed for long, and what stands over it.
+    late: Cell<Option<usize>>,
+    heading: Retained<Label>,
     act: Act,
 }
 
 impl Buttons {
-    fn new(face: Face, width: f64, free: Free, act: &Act, mtm: MainThreadMarker) -> Buttons {
+    pub fn new(face: Face, width: f64, free: Free, act: &Act, mtm: MainThreadMarker) -> Buttons {
         let on = ground(mtm);
         on.setFrameSize(NSSize::new(width, SIZE.height));
         on.setAccessibilityElement(true);
@@ -213,6 +197,8 @@ impl Buttons {
                 false => NSAccessibilityGroupRole,
             }
         }));
+        let heading = Label::new(Setting::of(Style::Label), 0.0, width, mtm);
+        on.addSubview(&heading);
         Buttons {
             scroll: Scroll::new(&on, mtm),
             on,
@@ -222,11 +208,31 @@ impl Buttons {
             all: RefCell::default(),
             still: OnceCell::new(),
             is_wide: Cell::new(false),
+            late: Cell::default(),
+            heading,
             act: act.clone(),
         }
     }
 
-    fn show(&self, name: &str, tiles: &[Tile], open: Option<usize>, press: &Do<usize>) {
+    pub fn view(&self) -> &NSView {
+        &self.scroll
+    }
+
+    /// Those from this place on are pale, and on tiles they lie under this heading. It holds from the next
+    /// [`Buttons::show`] on.
+    pub fn part(&self, late: Option<(usize, &str)>) {
+        self.late.set(late.map(|(at, _)| at));
+        let heading = late.filter(|_| self.face == Face::Tile);
+        self.heading.say(heading.map_or("", |(_, heading)| heading));
+    }
+
+    /// How far down the last of them ends.
+    pub fn end(&self) -> f64 {
+        let last = self.all.borrow().len().checked_sub(1);
+        last.map_or(self.free.top, |last| self.place(last).max().y)
+    }
+
+    pub fn show(&self, name: &str, tiles: &[Tile], open: Option<usize>, press: &Do<usize>) {
         self.on.setAccessibilityLabel(Some(&NSString::from_str(name)));
         let still = match tiles.first().map(|tile| &tile.under) {
             Some(Under::Seen(_, still)) if self.face == Face::Tile && tiles.len() % ACROSS == 1 => Some(still),
@@ -267,9 +273,22 @@ impl Buttons {
                 ..On::default()
             });
             button.turn(open == Some(place));
+            let is_late = self.late.get().is_some_and(|late| place >= late);
+            let is_pale = is_late && !Theme::of(&self.on).is_strong;
+            button.setAlphaValue(if is_pale { ASLEEP } else { 1.0 });
             let there = self.place(place);
             end = there.max().y;
             button.setFrame(seen(&self.on, self.width, there));
+        }
+        if let Some(late) = self.late.get().filter(|_| self.face == Face::Tile) {
+            let top = self.place(late).min().y - BETWEEN - SMALL;
+            let there = area(
+                self.free.edge + PAD,
+                top,
+                self.width - 2.0 * (self.free.edge + PAD),
+                SMALL,
+            );
+            self.heading.setFrame(seen(&self.on, self.width, there));
         }
         self.on.setFrameSize(NSSize::new(self.width, end + self.free.bottom));
         if let Some(still) = still {
@@ -293,37 +312,53 @@ impl Buttons {
     }
 
     fn place(&self, place: usize) -> NSRect {
-        let (row, column, size, between) = match self.face {
-            Face::Tile if self.is_wide.get() && place == 0 => (0, 0, WIDE, BETWEEN),
-            Face::Tile => {
-                let place = if self.is_wide.get() { place + ACROSS - 1 } else { place };
-                (place / ACROSS, place % ACROSS, SIZE, BETWEEN)
-            }
-            _ => (place, 0, NAME, LISTED),
+        let Free { edge, top, .. } = self.free;
+        if self.face != Face::Tile {
+            let top = top + place as f64 * (NAME.height + LISTED);
+            return area(edge, top, NAME.width, NAME.height);
+        }
+        if self.is_wide.get() && place == 0 {
+            return area(edge, top, WIDE.width, WIDE.height);
+        }
+        // It has the room of three.
+        let place = if self.is_wide.get() { place + ACROSS - 1 } else { place };
+        let late = self.late.get().unwrap_or(usize::MAX);
+        let (row, column, over) = match place.checked_sub(late) {
+            None => (place / ACROSS, place % ACROSS, 0.0),
+            Some(after) => (late.div_ceil(ACROSS) + after / ACROSS, after % ACROSS, HEADING),
         };
-        let left = self.free.edge + column as f64 * (size.width + between);
-        let top = self.free.top + row as f64 * (size.height + between);
-        area(left, top, size.width, size.height)
+        let left = edge + column as f64 * (SIZE.width + BETWEEN);
+        let top = top + row as f64 * (SIZE.height + BETWEEN) + over;
+        area(left, top, SIZE.width, SIZE.height)
     }
 
-    fn at(&self, place: usize) -> Option<Retained<Button>> {
+    pub fn at(&self, place: usize) -> Option<Retained<Button>> {
         self.all.borrow().get(place).map(|(button, _)| button.clone())
     }
 
-    fn hide(&self, is_hidden: bool) {
+    /// The one so many places beside this one opens, if there is one.
+    pub fn press_beside(&self, at: usize, by: i8) -> bool {
+        if let Some(next) = at.checked_add_signed(by.into()).and_then(|next| self.at(next)) {
+            // SAFETY: both were set together.
+            unsafe { next.sendAction_to(next.action(), next.target().as_deref()) };
+        }
+        true
+    }
+
+    pub fn hide(&self, is_hidden: bool) {
         if is_hidden {
             self.all.borrow().iter().for_each(|(button, _)| button.is_gone());
         }
         self.scroll.setHidden(is_hidden);
     }
 
-    fn begin(&self) {
+    pub fn begin(&self) {
         let clip = self.scroll.contentView();
         clip.scrollToPoint(NSRect::ZERO.origin);
         self.scroll.reflectScrolledClipView(&clip);
     }
 
-    fn step(&self, arrow: Arrow) -> bool {
+    pub fn step(&self, arrow: Arrow) -> bool {
         let all = self.all.borrow();
         let Some(now) = all.iter().position(|(button, _)| has_keyboard(button)) else {
             return false;
@@ -333,10 +368,13 @@ impl Buttons {
             // The nearest one of the next row.
             Arrow::Down(by) => {
                 let here = self.place(now).min();
-                let row = here.y + f64::from(by) * (SIZE.height + BETWEEN);
-                let far = |place: &usize| (self.place(*place).min().x - here.x).abs();
-                let next = (0..all.len()).filter(|place| self.place(*place).min().y == row);
-                next.min_by(|one, other| far(one).total_cmp(&far(other)))
+                let beyond = |place: &usize| (self.place(*place).min().y - here.y) * f64::from(by);
+                let aside = |place: &usize| (self.place(*place).min().x - here.x).abs();
+                let next = (0..all.len()).filter(|place| beyond(place) > 0.0);
+                next.min_by(|one, other| {
+                    let nearer = beyond(one).total_cmp(&beyond(other));
+                    nearer.then(aside(one).total_cmp(&aside(other)))
+                })
             }
         };
         if let (Some((next, _)), Some(window)) = (next.and_then(|next| all.get(next)), self.on.window()) {
@@ -344,6 +382,27 @@ impl Buttons {
             next.scrollRectToVisible(next.bounds());
         }
         true
+    }
+}
+
+/// The keyboard does: to the one that is open, in the `list`, and back to its tile. With the pointer nobody wants a ring
+/// around that.
+pub fn goes_along(all: &NSView, [list, grid]: [&Buttons; 2], was: Option<usize>, at: Option<usize>) {
+    let Some(window) = all.window() else { return };
+    let writer = window.firstResponder();
+    if writer.is_some_and(|writer| writer.downcast_ref::<NSTextView>().is_some()) {
+        return;
+    }
+    let event = NSApplication::sharedApplication(all.mtm()).currentEvent();
+    let by_key = event.is_some_and(|event| event.r#type() == NSEventType::KeyDown);
+    let next = match (was, at) {
+        (_, Some(at)) => list.at(at),
+        (Some(was), None) if by_key => grid.at(was),
+        _ => None,
+    };
+    window.makeFirstResponder(next.as_deref().map(|next| next as &NSResponder));
+    if let Some(next) = next {
+        next.scrollRectToVisible(next.bounds());
     }
 }
 

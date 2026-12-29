@@ -6,6 +6,7 @@ mod aside;
 mod before;
 mod beside;
 mod button;
+mod carded;
 mod control;
 mod dart;
 mod drawn;
@@ -42,6 +43,7 @@ mod tiles;
 mod ways;
 mod well;
 mod words;
+mod writes;
 
 use dardo_stage::shapes;
 
@@ -49,6 +51,7 @@ pub use arrows::{Arrow, arrow};
 pub use aside::Aside;
 pub use before::Before;
 pub use beside::{font as bar_font, picture as with_beside};
+pub use carded::Carded;
 pub use field::editor;
 pub use glass::{pane, plate_of};
 pub use icon::{SIDE as ICON, Sign, icon};

@@ -505,6 +505,56 @@ when.other = "{day} {time}, in {app}"
 # How long it took stands beside it.
 took = "Took"
 
+# The page with all that they told Dardo to remember: how they like things, and a card for each person, folder, page or
+# thing that they call by a name. Here somebody speaks of Dardo as "it", as in the names of the other pages.
+knows = "What it knows"
+search_knows = "Search what it knows"
+# A button at the right of the title: a new card.
+new_card = "New"
+# The first card: how they like things, a sentence in each line. The other one is what stands there while it is empty.
+about_me = "About me"
+like_about_me = "How you like things done"
+# On the card "My words", while it is empty.
+like_my_words = "Names and words that it hears wrong"
+# The fields of a card, and what stands in each while it is empty.
+card_name = "Name"
+card_text = "Who it is, or what it is"
+card_also = "Other names"
+like_card_also = "What else you call it"
+# The app, the folder or the page that it is.
+card_opens = "Opens"
+like_card_opens = "An app, a folder or a website"
+# The last day on which that holds.
+card_until = "Until"
+# Two buttons, while they write on a card, and when something is wrong with what they wrote.
+keep_card = "Save"
+leave_card = "Leave it as it was"
+# "it" is the name of a card. The buttons are cancel and delete.
+deletes_card = "Delete {it}?"
+# When they named it last in something that they asked for. "date" is as "December 22".
+used_today = "Used today at {time}"
+used_yesterday = "Used yesterday"
+used_on = "Used on {date}"
+not_used_since = "Not used since {date}"
+# Over the cards that nobody has needed for that long.
+not_used_lately = "Not used for three months"
+# While there is no card: what one can say, in quotes, and under it what comes of that.
+like_remember = "Remember that Marta is my partner"
+comes_here = "Say it like this, and it is here"
+# They look for something, "what", in quotes. Dardo speaks.
+knows_nothing = "I know nothing about {what}"
+# What is wrong with what they wrote on a card. Dardo speaks.
+no_secrets = "I keep no passwords or card numbers"
+card_lacks = "The name is missing, or what it is"
+# "name" is what it is called, or one of its other names.
+card_taken = "There is already one called {name}"
+# "day" is as 2027-01-02.
+card_day = "Write a day to come, like {day}"
+card_long = "That is too long"
+cards_full = "There is no room for more. Delete one that you do not use"
+# In place of the cards, for whoever has turned its memory off in the file with the settings.
+memory_is_off = "My memory is off, so I keep nothing else"
+
 # The keys: how each is called, and why they cannot have some of them.
 [keys]
 # The ones that mute it, unless they chose others.

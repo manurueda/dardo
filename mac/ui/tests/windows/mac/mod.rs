@@ -1,6 +1,7 @@
 mod app;
 mod corners;
 mod hotkeys;
+mod knows;
 mod list;
 mod look;
 mod mirror;
@@ -80,6 +81,15 @@ const TESTS: &[Test] = tests! {
         the_button_that_closes_it_stays_on_the_plate_of_the_list
         it_gets_higher_and_no_wider
         a_page_begins_at_its_top_and_a_long_one_stays_where_it_was;
+    knows:
+        a_card_opens_from_its_tile_and_esc_leads_back
+        return_keeps_a_card_and_with_shift_it_is_another_line
+        a_new_card_begins_with_its_name
+        another_card_does_not_take_what_they_type
+        those_that_nobody_needed_lie_under_their_heading
+        a_secret_on_a_card_is_for_their_eyes_alone
+        nothing_of_ours_is_cut_off_on_a_card
+        every_part_of_a_card_has_its_name;
     mirror:
         all_of_a_window_stands_as_in_a_mirror
         the_language_says_from_where_one_reads_and_the_window_stays

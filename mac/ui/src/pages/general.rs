@@ -19,6 +19,7 @@ pub fn page(view: &View, own: &Own) -> Page {
     hears.push(microphone(settings, own, texts));
     let does = vec![
         behind(settings, texts),
+        numbers(settings, texts),
         text_size(settings, texts),
         language(settings, texts),
     ];
@@ -66,6 +67,13 @@ fn microphone(settings: &Settings, own: &Own, texts: &Texts) -> Row {
 fn behind(settings: &Settings, texts: &Texts) -> Row {
     let is_behind = switch(settings.mode == Mode::Background, sets(stay_behind));
     line(texts.works_behind).signed(Sign::Behind).with(is_behind)
+}
+
+/// Nobody has to teach it these.
+fn numbers(settings: &Settings, texts: &Texts) -> Row {
+    let are_heard = switch(settings.numbers, sets(|settings, on| settings.numbers = on));
+    let row = line(texts.numbers).noted(texts.that_tab).signed(Sign::Tabs);
+    row.with(are_heard)
 }
 
 /// Otherwise it uses their mouse and keyboard, and they have just said so.

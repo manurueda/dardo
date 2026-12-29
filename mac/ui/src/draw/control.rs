@@ -18,7 +18,8 @@ use super::stepper::Stepper;
 use super::still::StillView;
 use super::target::{Act, Target};
 use super::ways::Ways;
-use crate::page::{Control, Kind, Light, Look};
+use super::writes;
+use crate::page::{Control, Kind, Light, Look, Style};
 
 pub struct ControlView {
     control: Control,
@@ -74,7 +75,7 @@ impl ControlView {
 
     /// What one writes in.
     pub fn field(&self) -> Option<Retained<NSTextField>> {
-        if !matches!(self.control.kind, Kind::Field { .. }) {
+        if !matches!(self.control.kind, Kind::Field { .. } | Kind::Writes { .. }) {
             return None;
         }
         let inside = self.view.subviews();
@@ -113,6 +114,11 @@ impl ControlView {
                     field::show(&field, text, hint);
                 }
             }
+            Kind::Writes { text, hint, style, .. } => {
+                if let Some(field) = self.field() {
+                    writes::show(&field, text, hint, *style);
+                }
+            }
             Kind::Choice { options, chosen, .. } => self.made::<Menu>().show(options, *chosen),
             Kind::Ways { ways, chosen, .. } => self.made::<Ways>().show(ways, *chosen),
             Kind::Seconds { seconds, .. } => self.made::<Stepper>().show(*seconds),
@@ -141,6 +147,7 @@ fn shape(kind: &Kind) -> (Discriminant<Kind>, Option<Look>, bool, usize) {
         Kind::Field { finds, .. } => (None, *finds, 0),
         Kind::Ways { ways, .. } => (None, false, ways.len()),
         Kind::Phrase(phrase) => (None, phrase.is_only_read(), 0),
+        Kind::Writes { style, lines, .. } => (None, *style == Style::Head, *lines as usize),
         _ => (None, false, 0),
     };
     (discriminant(kind), look, finds, many)
@@ -150,7 +157,7 @@ fn shape(kind: &Kind) -> (Discriminant<Kind>, Option<Look>, bool, usize) {
 pub fn stretches(control: &Control) -> bool {
     matches!(
         control.kind,
-        Kind::Field { .. } | Kind::Ways { .. } | Kind::Phrase(_) | Kind::Still(_)
+        Kind::Field { .. } | Kind::Writes { .. } | Kind::Ways { .. } | Kind::Phrase(_) | Kind::Still(_)
     )
 }
 

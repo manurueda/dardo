@@ -5,10 +5,11 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use dardo_app::{Missing, Update, View};
+use dardo_knows::Wrong;
 use dardo_language::Written;
 use dardo_protocol::Label;
 use dardo_protocol::brain::Tokens;
-use dardo_ui::testing::{Shown, Window, Windows, samples};
+use dardo_ui::testing::{Refused, Shown, Which, Window, Windows, samples};
 use objc2::MainThreadMarker;
 use objc2::runtime::ProtocolObject;
 use objc2_app_kit::{
@@ -22,11 +23,10 @@ use super::stage::Mac;
 type Case = (Window, View);
 
 /// Of the window with the list, and the one with the first steps.
-const ALL: [Window; 9] = [
+const ALL: [Window; 8] = [
     Window::Say,
     Window::News,
-    Window::MyWords,
-    Window::Shortcuts,
+    Window::Knows,
     Window::History,
     Window::General,
     Window::BeforeItActs,
@@ -45,10 +45,8 @@ fn ours() -> Vec<Case> {
     ];
     let steps = steps.map(|view| (Window::FirstSteps, view));
     let learn = [Window::Say, Window::News].map(|window| (window, samples::ready()));
-    let words = samples::with_words(&["STAGE", "Supabase"]);
-    let words = (Window::MyWords, words);
     let shortcuts = samples::with_shortcuts(&[("agenda", "abre Calendar"), ("mail", "open Gmail")]);
-    let shortcuts = (Window::Shortcuts, shortcuts);
+    let knows = [samples::ready(), shortcuts].map(|view| (Window::Knows, view));
     let news = [
         Update::UpToDate,
         Update::Coming(samples::release()),
@@ -64,7 +62,7 @@ fn ours() -> Vec<Case> {
         (Window::Privacy, samples::ready()),
         (Window::Privacy, samples::recorded()),
     ];
-    let lists = learn.into_iter().chain([words, shortcuts]);
+    let lists = learn.into_iter().chain(knows);
     lists.chain(news).chain(settings).chain(steps).collect()
 }
 
@@ -81,7 +79,7 @@ fn in_all_languages(cases: Vec<Case>) -> Vec<Case> {
 }
 
 /// Lays it out, and tells of all that one can see in it.
-fn each_seen(window: &NSWindow, tell: &mut dyn FnMut(&NSView)) {
+pub fn each_seen(window: &NSWindow, tell: &mut dyn FnMut(&NSView)) {
     let page = window.contentView().expect("a window has one");
     page.layoutSubtreeIfNeeded();
     look::each(&page, &mut |view| {
@@ -108,7 +106,7 @@ fn wrong(cases: Vec<Case>, is_wrong: fn(&NSWindow, &NSView) -> bool, mtm: MainTh
     all
 }
 
-fn is_cut(_: &NSWindow, view: &NSView) -> bool {
+pub fn is_cut(_: &NSWindow, view: &NSView) -> bool {
     // Words that are cut can be read whole under the pointer. A row says more
     // of itself there.
     if view.toolTip().is_some() && view.downcast_ref::<NSStackView>().is_none() {
@@ -252,8 +250,8 @@ pub fn voice_over_has_something_to_say_wherever_it_stops(mtm: MainThreadMarker) 
     let mut asks = samples::own();
     asks.forgets = true;
     asks.is_recording = true;
-    asks.shortcut.text = "When I say “mail”, open Safari".into();
-    asks.shortcut.is_entered = true;
+    asks.knows.look_at(Some(Which::New));
+    asks.knows.wrong = Some(Refused::Card(Wrong::Missing));
     let views = [
         samples::ready(),
         samples::recorded(),

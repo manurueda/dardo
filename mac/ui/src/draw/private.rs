@@ -15,6 +15,14 @@ pub fn keep_private(view: &NSView) {
     view.setAccessibilityIdentifier(Some(&NSString::from_str(PRIVATE_ID)));
 }
 
+/// The same place can have something private at one time and something else later.
+pub fn for_all_eyes(view: &NSView, is_it: bool) {
+    match is_it {
+        true => view.setAccessibilityIdentifier(None),
+        false => keep_private(view),
+    }
+}
+
 /// Where on the screen a window has that.
 pub fn private_in(window: &NSWindow) -> Vec<NSRect> {
     let mut all = vec![];

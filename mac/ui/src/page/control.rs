@@ -10,7 +10,7 @@ use dardo_language::{Around, Written, texts};
 use dardo_stage::Still;
 use dardo_stage::keys::Keys;
 
-use super::{Phrase, Sign};
+use super::{Phrase, Sign, Style};
 use crate::own::Own;
 
 /// In seconds: what one says when one says how often.
@@ -46,6 +46,16 @@ pub enum Kind {
         /// Return.
         entered: Do<()>,
     },
+    /// Words that one can change where they stand: they look like words until one does.
+    Writes {
+        text: String,
+        /// There while it is empty.
+        hint: String,
+        style: Style,
+        lines: Lines,
+        typed: Do<String>,
+        entered: Do<()>,
+    },
     Choice {
         options: Vec<Item>,
         /// `None`: none of them yet.
@@ -69,6 +79,16 @@ pub enum Kind {
     Phrase(Phrase),
     /// What there is to see of that on the screen.
     Still(Still),
+}
+
+/// How many lines such words can have, and what Return does in them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Lines {
+    One,
+    /// Return is for whoever is through with them. With Shift it begins another line.
+    Several,
+    /// Return begins another line: each says something of its own.
+    Each,
 }
 
 /// One of a choice.
@@ -205,6 +225,24 @@ pub fn field(
         text: text.into(),
         hint: hint.into(),
         finds: false,
+        typed: Do::new(typed),
+        entered: Do::new(move |(), own| entered(own)),
+    })
+}
+
+/// The same, for words that stand there like any others.
+pub fn writes(
+    text: &str,
+    hint: impl Into<String>,
+    (style, lines): (Style, Lines),
+    typed: impl Fn(String, &mut Own) + 'static,
+    entered: impl Fn(&mut Own) + 'static,
+) -> Control {
+    unnamed(Kind::Writes {
+        text: text.into(),
+        hint: hint.into(),
+        style,
+        lines,
         typed: Do::new(typed),
         entered: Do::new(move |(), own| entered(own)),
     })

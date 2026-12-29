@@ -16,6 +16,7 @@ use super::faces::{Face, GAP, HEIGHT, On};
 use super::ground::Place;
 use super::lines::Lines;
 use super::look::INK;
+use super::make::OUT;
 use super::photo::photo;
 use super::private::keep_private;
 use super::target::{Act, Target};
@@ -23,6 +24,8 @@ use super::words::{Label, Setting};
 use super::{keys, marks, round, services, signs};
 use crate::page::{Control, Do, Gap, Ground, Kind, Look, Mark, Row, Service, Sign, Style};
 
+/// The names of what one writes stand in a column that is so wide.
+const COLUMN: f64 = 118.0;
 /// Over and under a sentence, so that one of a single line is as high as any
 /// other row.
 const LIFT: f64 = 4.0;
@@ -77,8 +80,10 @@ impl RowView {
         let further = further + if row.dated.is_some() { DATED } else { 0.0 };
         let inside = room.width - 2.0 * room.pad - further;
         // Without words a field takes the line, and all others stand at its right edge.
-        let widest = (row.controls.iter().position(stretches)).filter(|_| row.words.is_empty());
-        let alone = widest.filter(|_| row.controls.len() == 1).map(|_| inside);
+        let widest = (row.controls.iter().position(stretches)).filter(|_| row.words.is_empty() || row.is_part);
+        let after_a_name = if row.is_part { OUT - COLUMN } else { 0.0 };
+        let alone = widest.filter(|_| row.controls.len() == 1);
+        let alone = alone.map(|_| inside + after_a_name);
         let controls = row.controls.iter().enumerate().map(|(place, control)| {
             let room = (widest == Some(place)).then_some(inside - HEIGHT - GAP);
             ControlView::new(control.clone(), alone.or(room), act, mtm)
@@ -125,6 +130,12 @@ impl RowView {
             hug(words.view(), 1.0);
             resist(words.view(), 250.0);
             line.addArrangedSubview(words.view());
+        }
+        if row.is_part {
+            line.addArrangedSubview(words.view());
+            line.setCustomSpacing_afterView(0.0, words.view());
+            let column = words.view().widthAnchor().constraintEqualToConstant(COLUMN);
+            column.setActive(true);
         }
         let then = row.keys.as_ref().map(|(keys, heard)| {
             // What is after them has the room that is left, and is cut first.
@@ -305,7 +316,7 @@ impl RowView {
             let is_whole = row.press.is_some();
             (
                 (row.ground, row.style, row.gap == Gap::None),
-                (row.wraps, row.is_cut, row.leads),
+                (row.wraps, row.is_cut, row.leads, row.is_part, row.is_foot),
                 (row.sign, row.service, row.round.is_some(), row.is_under, row.is_private),
                 // Which one it is changes nothing, but for the room of a dart.
                 row.mark.filter(|_| !is_whole).map(|mark| matches!(mark, Mark::Dart(_))),
@@ -457,7 +468,13 @@ fn is_all_of_it(control: &Control) -> bool {
 fn room_of(row: &Row, room: Room) -> Room {
     let is_wide = |control: &Control| stretches(control) && !is_all_of_it(control);
     let is_field = row.ground == Ground::Window && row.words.is_empty() && row.controls.iter().any(is_wide);
-    let pad = if is_field { 0.0 } else { room.pad };
+    let writes = |control: &Control| matches!(control.kind, Kind::Writes { .. });
+    let pad = match row.words.is_empty() && row.controls.iter().any(writes) {
+        // The words in it begin where all others do.
+        true => room.pad - OUT,
+        false if is_field => 0.0,
+        false => room.pad,
+    };
     Room { pad, ..room }
 }
 
@@ -479,7 +496,11 @@ fn line(row: &Row, room: Room, mtm: MainThreadMarker) -> Retained<NSStackView> {
         top: lift,
         left: room.pad + if row.is_under { IN } else { 0.0 },
         bottom: lift,
-        right: if is_way_on(row) || is_head(row) { 0.0 } else { room.pad },
+        right: match is_way_on(row) || is_head(row) || row.is_foot {
+            true => 0.0,
+            false if row.is_part => room.pad - OUT,
+            false => room.pad,
+        },
     });
     if !row.wraps && !is_small(row) && !row.controls.iter().any(is_all_of_it) && row.picture.is_none() {
         let height = line.heightAnchor().constraintGreaterThanOrEqualToConstant(HEIGHT);

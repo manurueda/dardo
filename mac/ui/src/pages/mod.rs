@@ -11,17 +11,16 @@ pub mod first_steps;
 pub mod general;
 pub mod history;
 pub mod how;
+pub mod knows;
 pub mod limits;
 pub mod menu_box;
 mod mute_keys;
-pub mod my_words;
 pub mod news;
 mod order;
 pub mod privacy;
 pub mod repeats;
 pub mod say;
 mod seen;
-pub mod shortcuts;
 mod tokens;
 pub mod version;
 

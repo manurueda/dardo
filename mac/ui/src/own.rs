@@ -8,6 +8,7 @@ use dardo_voice::{Input, login_item};
 
 use crate::clock::Clock;
 use crate::pages::first_steps;
+use crate::pages::knows::Knows;
 use crate::shortcuts::{Key, Keyboard};
 use crate::shown::Window;
 
@@ -39,10 +40,8 @@ pub struct Own {
     /// Which of what goes on by itself they look at, by its id. `None`: they see all of it.
     pub repeat: Option<String>,
 
-    /// What they write to have it among their words.
-    pub new_word: String,
-    /// The shortcut that they write.
-    pub shortcut: Draft,
+    /// What they look at and write among all that they told it to remember.
+    pub knows: Knows,
 
     /// The next keys they press are the ones to talk.
     pub is_recording: bool,
@@ -62,17 +61,6 @@ pub struct Own {
 
     /// For whoever holds the windows, in this order.
     pub todo: Vec<Todo>,
-}
-
-/// A shortcut that says a word for something longer, as the sentence that asks
-/// for it.
-#[derive(Default)]
-pub struct Draft {
-    pub text: String,
-    /// What they say for the one that this is to be in place of.
-    pub of: Option<String>,
-    /// They pressed Return. Until they go on they see what is wrong with it.
-    pub is_entered: bool,
 }
 
 /// Whether the app opens when the user logs in.
@@ -128,8 +116,7 @@ impl Default for Own {
             order: None,
             forgets: false,
             repeat: None,
-            new_word: String::new(),
-            shortcut: Draft::default(),
+            knows: Knows::default(),
             is_recording: false,
             refusal: None,
             held: None,
@@ -155,6 +142,7 @@ impl Own {
     pub fn open(&mut self, window: Window) {
         self.order = None;
         self.topic = None;
+        self.knows.look_at(None);
         self.todo.push(Todo::Open(window));
     }
 
@@ -222,16 +210,16 @@ impl Own {
     /// They see something else now, press Esc or say "cancel": what a page waited
     /// for does not come. Whether one waited.
     pub fn turn_away(&mut self) -> bool {
-        let waited = self.is_recording || self.forgets || self.shortcut.is_entered;
+        let waited = self.is_recording || self.forgets;
         self.record(false);
         self.forgets = false;
-        self.shortcut.is_entered = false;
-        waited
+        self.knows.turn_away() || waited
     }
 
     /// What cannot wait for the user to look for it opens by itself, and goes
     /// once it is done.
     pub fn hear(&mut self, view: &View) {
+        self.knows.hear(view);
         let is_needed = first_steps::is_needed(view);
         match (std::mem::replace(&mut self.was_needed, is_needed), is_needed) {
             (false, true) => self.open(Window::FirstSteps),

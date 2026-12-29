@@ -1130,6 +1130,7 @@ dependencies = [
  "dardo-data",
  "dardo-instant",
  "dardo-kernel",
+ "dardo-knows",
  "dardo-language",
  "dardo-lines",
  "dardo-protocol",

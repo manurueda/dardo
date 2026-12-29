@@ -17,15 +17,14 @@ use super::look;
 use super::stage::Stage;
 
 /// The list, from its top to its end, and how far down each page is.
-const LIST: [(Window, &str, f64); 8] = [
+const LIST: [(Window, &str, f64); 7] = [
     (Window::Say, "What you can say", 72.0),
     (Window::News, "What’s new", 107.0),
-    (Window::MyWords, "My words", 172.0),
-    (Window::Shortcuts, "Shortcuts", 207.0),
-    (Window::History, "History", 242.0),
-    (Window::General, "General", 307.0),
-    (Window::BeforeItActs, "Before it acts", 342.0),
-    (Window::Privacy, "Privacy", 377.0),
+    (Window::Knows, "What it knows", 172.0),
+    (Window::History, "History", 207.0),
+    (Window::General, "General", 272.0),
+    (Window::BeforeItActs, "Before it acts", 307.0),
+    (Window::Privacy, "Privacy", 342.0),
 ];
 const SEARCH: &str = "Search your history";
 /// As AppKit writes the arrows, and Esc.
@@ -169,7 +168,7 @@ pub fn a_click_opens_a_page_and_the_window_stays(mtm: MainThreadMarker) {
 pub fn the_settings_open_where_they_were_the_last_time(mtm: MainThreadMarker) {
     let stage = open(samples::ready(), mtm);
     turn(&stage, "Privacy");
-    turn(&stage, "My words");
+    turn(&stage, "What it knows");
     stage.close();
     assert_eq!(stage.app.shown(), []);
     stage.app.open_again();
@@ -311,23 +310,23 @@ pub fn it_gets_higher_and_no_wider(mtm: MainThreadMarker) {
 }
 
 pub fn a_page_begins_at_its_top_and_a_long_one_stays_where_it_was(mtm: MainThreadMarker) {
-    let words: Vec<String> = (0..60).map(|word| format!("Word {word}")).collect();
-    let words: Vec<&str> = words.iter().map(String::as_str).collect();
-    let view = samples::with_words(&words);
+    let names: Vec<String> = (0..60).map(|card| format!("Card {card}")).collect();
+    let cards: Vec<[&str; 4]> = names.iter().map(|name| [name.as_str(), "", "", ""]).collect();
+    let view = samples::with_cards(&cards, 0);
     let orders = samples::busy(200).orders;
     let stage = open(View { orders, ..view }, mtm);
-    turn(&stage, "My words");
+    turn(&stage, "What it knows");
     let top = |name: &str| place(&stage.named::<NSButton>(name))[1];
-    let begins = top("Remove Word 59");
-    let row = stage.named::<NSButton>("Remove Word 0");
+    let begins = top("Card 0");
+    let row = stage.named::<NSButton>("Card 59");
     row.scrollRectToVisible(row.bounds());
-    assert!(top("Remove Word 59") < begins, "they have scrolled it");
+    assert!(top("Card 0") < begins, "they have scrolled it");
     turn(&stage, "History");
     let list = || look::first::<NSTableView>(&stage.window().contentView().expect("a window has one"));
     list().scrollRowToVisible(150);
     let there = list().visibleRect();
-    turn(&stage, "My words");
-    assert_eq!(top("Remove Word 59"), begins);
+    turn(&stage, "What it knows");
+    assert_eq!(top("Card 0"), begins);
     turn(&stage, "History");
     assert_eq!(list().visibleRect(), there, "they find again what they looked at");
 }

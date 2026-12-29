@@ -660,6 +660,69 @@ when.other = "{day} {time}, en {app}"
 # en: Took
 took = "Tardó"
 
+# en: What it knows
+knows = "Lo que sabe"
+# en: Search what it knows
+search_knows = "Buscar en lo que sabe"
+# en: New
+new_card = "Nueva"
+# en: About me
+about_me = "Sobre mí"
+# en: How you like things done
+like_about_me = "Cómo te gusta que haga las cosas"
+# en: Names and words that it hears wrong
+like_my_words = "Nombres y palabras que oye mal"
+# en: Name
+card_name = "Nombre"
+# en: Who it is, or what it is
+card_text = "Quién es, o qué es"
+# en: Other names
+card_also = "Otros nombres"
+# en: What else you call it
+like_card_also = "Cómo más la llamas"
+# en: Opens
+card_opens = "Abre"
+# en: An app, a folder or a website
+like_card_opens = "Una app, una carpeta o una web"
+# en: Until
+card_until = "Hasta"
+# en: Save
+keep_card = "Guardar"
+# en: Leave it as it was
+leave_card = "Dejarlo como estaba"
+# en: Delete {it}?
+deletes_card = "¿Borrar {it}?"
+# en: Used today at {time}
+used_today = "Usada hoy a las {time}"
+# en: Used yesterday
+used_yesterday = "Usada ayer"
+# en: Used on {date}
+used_on = "Usada el {date}"
+# en: Not used since {date}
+not_used_since = "Sin usar desde el {date}"
+# en: Not used for three months
+not_used_lately = "Sin usar desde hace tres meses"
+# en: Remember that Marta is my partner
+like_remember = "Recuerda que Marta es mi socia"
+# en: Say it like this, and it is here
+comes_here = "Díselo así, y sale aquí"
+# en: I know nothing about {what}
+knows_nothing = "No sé nada de {what}"
+# en: I keep no passwords or card numbers
+no_secrets = "No guardo contraseñas ni números de tarjeta"
+# en: The name is missing, or what it is
+card_lacks = "Falta el nombre, o qué es"
+# en: There is already one called {name}
+card_taken = "Ya hay otra que se llama {name}"
+# en: Write a day to come, like {day}
+card_day = "Escribe un día que aún no ha pasado, como {day}"
+# en: That is too long
+card_long = "Es demasiado largo"
+# en: There is no room for more. Delete one that you do not use
+cards_full = "No caben más. Borra una que no uses"
+# en: My memory is off, so I keep nothing else
+memory_is_off = "Tengo la memoria apagada, así que no guardo nada más"
+
 [keys]
 # en: Control twice
 control_twice = "Control dos veces"

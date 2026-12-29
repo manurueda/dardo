@@ -11,7 +11,7 @@ use objc2_foundation::{NSPoint, NSRect, NSSize};
 
 use super::one_page::FLOOR;
 use super::{Frame, LongPage, Moved, press};
-use crate::draw::{Act, Arrow, Aside, Before, Floor, Free, Plated, Sheet, Tiled, arrow, seen};
+use crate::draw::{Act, Arrow, Aside, Before, Carded, Floor, Free, Plated, Sheet, Tiled, arrow, seen};
 use crate::own::{ESC, Todo};
 use crate::page::Do;
 use crate::shown::{Body, Looked, Window};
@@ -83,6 +83,7 @@ struct Parts {
     bodies: [OnceCell<Sheet>; Window::LISTED],
     plates: [OnceCell<Plated>; Window::LISTED],
     tiles: [OnceCell<Tiled>; Window::LISTED],
+    cards: OnceCell<Carded>,
     long: OnceCell<LongPage>,
     /// Which of them is there now.
     body: RefCell<Option<Retained<NSView>>>,
@@ -154,6 +155,7 @@ impl Whole {
             bodies: Default::default(),
             plates: Default::default(),
             tiles: Default::default(),
+            cards: OnceCell::new(),
             long: OnceCell::new(),
             body: RefCell::default(),
         };
@@ -239,6 +241,19 @@ impl Whole {
                     tiled.begin();
                 }
             }
+            Body::Cards(cards) => {
+                let free = Free {
+                    edge: BODY.edge,
+                    top: BODY.top,
+                    bottom: BODY.bottom,
+                };
+                let carded = parts.cards.get_or_init(|| Carded::new(free, act, mtm));
+                self.put(carded.view());
+                carded.show(cards, is_news);
+                if begins {
+                    carded.begin();
+                }
+            }
             Body::Long { name, rows, under } => {
                 let place = [BODY.edge, BODY.top, BODY.width - 2.0 * BODY.edge];
                 let long = parts.long.get_or_init(|| LongPage::new(place, act, mtm));
@@ -274,12 +289,14 @@ impl Whole {
         let is_there = |view: &NSView| view.window().is_some();
         let tiles = parts.tiles.get(at.get() as usize).and_then(OnceCell::get);
         let tiles = tiles.filter(|tiles| is_there(tiles.view()));
+        let cards = parts.cards.get().filter(|cards| is_there(cards.view()));
         match arrow {
             Arrow::Down(by) if parts.aside.has_the_keyboard() => {
                 parts.aside.step(by.into());
                 true
             }
             arrow if tiles.is_some_and(|tiles| tiles.step(arrow)) => true,
+            arrow if cards.is_some_and(|cards| cards.step(arrow)) => true,
             Arrow::Down(by) => parts.long.get().is_some_and(|long| long.step(by.into())),
             Arrow::Across(_) => false,
         }

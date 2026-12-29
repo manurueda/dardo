@@ -1,6 +1,7 @@
 //! What a window shows, as a value: rows of words and controls. Two pages are
 //! equal when they look the same.
 
+mod cards;
 mod control;
 mod list;
 mod phrase;
@@ -12,6 +13,7 @@ use dardo_language::Texts;
 use dardo_stage::keys::Keys;
 
 use crate::own::Own;
+pub use cards::Cards;
 pub use control::*;
 pub use list::{Entry, Group};
 pub use phrase::*;
@@ -81,6 +83,10 @@ pub struct Row {
     pub controls: Vec<Control>,
     /// They stand where words would begin.
     pub leads: bool,
+    /// Its words are the name of what one writes behind them, and stand in a column.
+    pub is_part: bool,
+    /// It is what can be done with the plate over it: its controls end where that does.
+    pub is_foot: bool,
     /// Its words are for the user alone, and not for the model that sees the screen.
     pub is_private: bool,
 }
@@ -194,6 +200,12 @@ pub fn head(words: impl Into<String>) -> Row {
     }
 }
 
+/// One of several fields below each other.
+pub fn part(name: impl Into<String>, control: Control) -> Row {
+    let name = pale(name).cut();
+    Row { is_part: true, ..name }.with(control)
+}
+
 /// Controls with no words before them.
 pub fn bare(control: Control) -> Row {
     line("").with(control)
@@ -252,6 +264,11 @@ impl Row {
     pub fn loose(self) -> Row {
         let ground = Ground::Window;
         Row { ground, ..self }
+    }
+
+    pub fn at_the_foot(self) -> Row {
+        let is_foot = true;
+        Row { is_foot, ..self }.loose()
     }
 
     pub fn leading(self) -> Row {

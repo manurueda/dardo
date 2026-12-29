@@ -5,9 +5,9 @@ use dardo_language::texts;
 use dardo_language::window::Texts;
 
 use crate::own::Own;
-use crate::page::{Control, Do, Entry, Group, Kind, Page, Plate, Sign, Tiles, head, search};
+use crate::page::{Cards, Control, Do, Entry, Group, Kind, Page, Plate, Row, Sign, Tiles, head, search};
 use crate::pages::{
-    before_it_acts, first_steps, general, history, menu_box, my_words, news, privacy, repeats, say, shortcuts, version,
+    before_it_acts, first_steps, general, history, knows, menu_box, news, privacy, repeats, say, version,
 };
 
 /// A page that the user looks at.
@@ -26,8 +26,7 @@ pub enum Window {
     // by its number.
     Say,
     News,
-    MyWords,
-    Shortcuts,
+    Knows,
     History,
     General,
     BeforeItActs,
@@ -53,10 +52,7 @@ enum On {
 /// The list of the pages: those that belong together, under a name.
 const LIST: [(Name, &[Window]); 3] = [
     (|texts| texts.learn, &[Window::Say, Window::News]),
-    (
-        |texts| texts.yours,
-        &[Window::MyWords, Window::Shortcuts, Window::History],
-    ),
+    (|texts| texts.yours, &[Window::Knows, Window::History]),
     (
         |texts| texts.settings,
         &[Window::General, Window::BeforeItActs, Window::Privacy],
@@ -72,8 +68,7 @@ impl Window {
         let listed: Listed = match self {
             Window::Say => (Sign::Spark, |texts| texts.say, On::More(say::body)),
             Window::News => (Sign::Gift, |texts| texts.news, On::More(news::body)),
-            Window::MyWords => (Sign::Words, |texts| texts.my_words, On::One(my_words::page)),
-            Window::Shortcuts => (Sign::Shortcuts, |texts| texts.shortcuts, On::One(shortcuts::page)),
+            Window::Knows => (Sign::Words, |texts| texts.knows, On::More(knows::body)),
             Window::History => (Sign::History, |texts| texts.history, On::More(history::body)),
             Window::General => (Sign::Microphone, |texts| texts.general, On::One(general::page)),
             Window::BeforeItActs => (Sign::Timer, |texts| texts.before_it_acts, On::One(before_it_acts::page)),
@@ -84,15 +79,16 @@ impl Window {
     }
 
     /// At the other end of its title.
-    fn beside(self, view: &View, own: &Own) -> Option<Control> {
+    fn beside(self, view: &View, own: &Own) -> Vec<Control> {
         let texts = &texts(view.shown_in).window;
         match self {
             Window::Say => {
                 let typed = |text, own: &mut Own| own.say = text;
-                Some(search(&own.say, texts.search, typed).named(texts.search_say))
+                vec![search(&own.say, texts.search, typed).named(texts.search_say)]
             }
-            Window::History => history::beside(view, own),
-            _ => None,
+            Window::Knows => knows::beside(view, own),
+            Window::History => history::beside(view, own).into_iter().collect(),
+            _ => vec![],
         }
     }
 
@@ -100,6 +96,7 @@ impl Window {
     fn back(self, view: &View, own: &Own) -> Option<Control> {
         match self {
             Window::Say => say::back(view, own),
+            Window::Knows => knows::back(view, own),
             Window::History => history::back(view, own),
             _ => None,
         }
@@ -109,6 +106,7 @@ impl Window {
     fn clears(self, own: &Own) -> Option<Do<()>> {
         match self {
             Window::Say if !own.say.is_empty() => Some(Do::new(|(), own| own.say.clear())),
+            Window::Knows => knows::leave(own),
             Window::History if !own.search.is_empty() => Some(Do::new(|(), own| own.search.clear())),
             _ => None,
         }
@@ -170,6 +168,7 @@ pub enum Body {
     Page(Page),
     Plate(Plate),
     Tiles(Tiles),
+    Cards(Cards),
     /// So many rows that only those one sees are made, and what stays in sight under
     /// them.
     Long {
@@ -184,10 +183,7 @@ impl Looked {
     fn of(window: Window, (_, name, on): Listed, view: &View, own: &Own) -> Looked {
         let texts = &texts(view.shown_in).window;
         let title = name(texts);
-        let row = match window.beside(view, own) {
-            Some(beside) => head(title).with(beside),
-            None => head(title),
-        };
+        let row = window.beside(view, own).into_iter().fold(head(title), Row::with);
         let back = window.back(view, own);
         let goes_back = back.as_ref().and_then(|back| match &back.kind {
             Kind::Button { press, .. } => Some(press.clone()),
