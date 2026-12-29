@@ -442,6 +442,50 @@ fn the_tab_that_a_link_took_the_place_of_is_theirs() {
     }
 }
 
+/// Behind the windows a browser takes its time. Until then the tab of before is on, whoever writes there.
+#[test]
+fn a_key_right_after_a_link_waits_for_its_tab() {
+    let comes_in = |ms| Some(Duration::from_millis(ms));
+    for (what, after, answer) in [
+        ("in time", comes_in(0), Ok(())),
+        ("later", comes_in(100), Ok(())),
+        ("never", None, REFUSED),
+    ] {
+        for (front, hides_its_bar) in [(NOTES, false), (BROWSER, false), (NOTES, true)] {
+            let mut browser = Browser::with(vec![Tabbed::with(&["Nora"], LIES, hides_its_bar)]);
+            browser.world.desk.bring_forward(front);
+            browser.world.mac.opens_in(BROWSER, "Browser");
+            let tabbed = browser.windows[0].clone();
+            browser.world.mac.then(move || {
+                let tabbed = tabbed.clone();
+                match after {
+                    Some(Duration::ZERO) => tabbed.opens("Trips"),
+                    Some(after) => drop(thread::spawn(move || {
+                        thread::sleep(after);
+                        tabbed.opens("Trips");
+                    })),
+                    None => {}
+                }
+            });
+            browser.world.runner.keeps(Keeping {
+                line: "1".into(),
+                all: false,
+            });
+            browser.run(Order::Open("https://trips.example.com".into())).unwrap();
+            let there = (browser.act(return_key()), browser.windows[0].is_on());
+            let on = if answer.is_ok() { TRIPS } else { NORA };
+            assert_eq!(there, (answer, on), "{what} {front} {hides_its_bar}");
+            // Whoever names what is in that page means it.
+            let field = use_of(&browser.windows[0].field(on), Deed::Focus);
+            assert_eq!(
+                (browser.run(using(field)), browser.act(return_key())),
+                (Ok(()), Ok(())),
+                "{what}"
+            );
+        }
+    }
+}
+
 /// By its name, or by a click on its button, which is in no page.
 #[test]
 fn behind_the_others_a_line_goes_back_to_its_tab() {

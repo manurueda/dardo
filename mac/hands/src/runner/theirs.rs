@@ -5,7 +5,7 @@
 use std::process;
 
 use dardo_protocol::NotDone;
-use dardo_system::{Answer, Attribute, Handle, Point, Unanswered, Window};
+use dardo_system::{Answer, Attribute, Handle, Point, Process, Unanswered, Window};
 
 use super::Runner;
 use super::bar::{Tabs, Turned};
@@ -35,6 +35,8 @@ pub(super) struct Since {
     windows: Vec<u32>,
     /// The one with the keys in the app of the line: the user is there, or was.
     keys: Vec<Handle>,
+    /// For a link: the main windows of the browsers that may open it.
+    tabs: Vec<(Handle, Tabs)>,
 }
 
 /// The window that the lines work in.
@@ -67,7 +69,15 @@ impl Runner {
             touches,
             keys: keys.map(|(window, _)| window).into_iter().collect(),
             windows: self.numbers(),
+            tabs: vec![],
         }
+    }
+
+    /// One of these is about to open a link. Behind the windows its tab can come up after the line.
+    pub(super) fn looks_at_tabs(&self, since: &mut Since, apps: &[Process]) {
+        let browsers = apps.iter().filter(|app| self.is_browser(app.pid));
+        let windows = browsers.filter_map(|app| main_of(&self.desk.glance(app.pid)));
+        since.tabs = windows.map(|window| (window.clone(), self.tabs_of(&window))).collect();
     }
 
     /// The line is about this element of an app, and the next ones go on in its window.
@@ -137,6 +147,8 @@ impl Runner {
     ) -> Result<(), Refusal> {
         let Some((window, number)) = there else { return Ok(()) };
         let mut tabs = self.tabs_of(&window);
+        let is_as_before = |(known, had): &(Handle, Tabs)| known.is(&*window) && tabs.turned(had) == Turned::Not;
+        tabs.is_coming = since.tabs.iter().any(is_as_before);
         // The button of a tab puts that one on.
         if let Some(button) = about.clone().filter(|about| tabs.has(about) && !tabs.is_on(about)) {
             if self.is_at_work_in(&window, &since) {
@@ -332,7 +344,7 @@ impl Runner {
         if is_now(&last.window) {
             let was_named = |tab: &Handle| last.named.iter().any(|named| named.is(&**tab));
             let is_its_tab = match now.tabs.turned(&last.tabs) {
-                Turned::Not => true,
+                Turned::Not => !last.tabs.is_coming,
                 Turned::ToNew => is_alone,
                 // The browser goes back to another one then, and that can be the one where the user writes.
                 Turned::Closed => is_alone && now.tabs.on.as_ref().is_some_and(was_named),

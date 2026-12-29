@@ -15,6 +15,8 @@ const TELLS_WITHIN: Duration = Duration::from_millis(400);
 pub(super) struct Tabs {
     pub on: Option<Handle>,
     pub all: Vec<Handle>,
+    /// A link has opened, and its tab is not there yet.
+    pub is_coming: bool,
 }
 
 /// What became of the tab that was on.
@@ -59,6 +61,7 @@ impl Runner {
         let tabs = Tabs {
             on,
             all: all.into_iter().map(|tab| tab.button).collect(),
+            is_coming: false,
         };
         let title = is_browser.then(|| window.text("AXTitle").unwrap_or_default());
         if Instant::now() < until {

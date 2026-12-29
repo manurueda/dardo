@@ -68,11 +68,14 @@ impl Runner {
         ticket: &Ticket,
     ) -> Result<(Done, i32), Refusal> {
         let asked = Instant::now();
-        let since = (!is_drive).then(|| self.begins(None));
+        let mut since = (!is_drive).then(|| self.begins(None));
         let mut done = Done::since(asked);
         let running = self.desk.apps();
         self.may_come_up(|runner| runner.acts_by_itself(opening), ticket)?;
-        self.keep_before(opening, ticket)?;
+        let may_open = self.keep_before(opening, ticket)?;
+        if let (Some(since), Opening::Link { .. }) = (&mut since, opening) {
+            self.looks_at_tabs(since, &may_open);
+        }
         let opened = answer(&self.workspace.open(opening, is_drive)?, ticket)?;
         let app = self.desk.process(opened.pid);
         self.opens_in(app);
