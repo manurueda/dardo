@@ -136,7 +136,8 @@ mod pictures {
         /// Dardo has kept it for them.
         fn kept(&mut self, what: &str) {
             let texts = &spanish().texts().knows;
-            self.stage.kept(texts.saving, &texts.saved(what), self.start);
+            self.stage
+                .kept(texts.saving, &texts.saved(what), "Dardo knows", self.start);
         }
 
         fn found(&mut self, what: &str, app: Option<&str>) {
@@ -757,6 +758,7 @@ mod pictures {
             world.stage.kept(
                 "\u{62d}\u{641}\u{638}",
                 "\u{62a}\u{645} \u{627}\u{644}\u{62d}\u{641}\u{638}: Ada",
+                "Dardo knows",
                 world.start,
             );
         }),

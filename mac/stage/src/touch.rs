@@ -33,7 +33,8 @@ pub enum Touch {
     DismissToDo,
     /// So does what it has found by itself.
     DismissFound,
-    /// The same, and they want to see it in the app of that name.
+    /// The same, and they want to see it in the app of that name. Or what it has kept, in the window of Dardo that
+    /// `open` calls so.
     See(String),
     /// What became of the line that asks them whether to keep something: they see it, press its button, or it went by
     /// itself.
@@ -70,7 +71,7 @@ pub enum Waits {
     News,
     /// The one of what they have to do.
     ToDo,
-    /// What it has found by itself, by when that came up.
+    /// What it has found by itself or kept for them, by when that came up.
     Found(Instant),
     /// Whether to keep something, by when that came up.
     Offer(Instant),

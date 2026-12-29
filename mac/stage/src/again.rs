@@ -56,7 +56,8 @@ pub(crate) struct Again {
     pub of: String,
     /// "Every 10 min: See whether Ada has written", or "Ada has written". One line.
     pub words: String,
-    /// The app that it is about, by its name.
+    /// The app that it is about, by its name. Or where they see what it has kept: a window of
+    /// Dardo, as `open` calls it.
     pub app: Option<String>,
     /// It has found what it looked for, or says what it was to say, or why it cannot. Else it begins.
     pub is_found: bool,
@@ -103,9 +104,20 @@ impl Again {
         self.words == next.words || self.of == next.of && !(is_news && next.is_trouble)
     }
 
+    /// Whether it goes up again, and can be pressed. What begins has somewhere to go.
+    pub fn goes_up(&self) -> bool {
+        self.is_found || self.keeps.is_some()
+    }
+
+    /// Whether the clicks on it are its own. Who reads "Saving" has nothing to open yet.
+    pub fn takes_clicks(&self, look: Look, now: Instant) -> bool {
+        let is_kept = look.is_still || now >= self.since + KEEPS;
+        self.is_found || self.keeps.is_some() && is_kept
+    }
+
     /// Whether the user has the pointer on it. What begins does not wait for that.
     pub fn point(&mut self, is_on: bool, now: Instant) {
-        if self.is_found {
+        if self.goes_up() {
             self.stay.point(is_on, now);
         }
     }
@@ -140,7 +152,7 @@ impl Again {
             return (place, 1.0 - goes);
         }
         // What begins has somewhere to go. The others leave as the bar does.
-        let goes_up = self.is_found || self.keeps.is_some();
+        let goes_up = self.goes_up();
         let leaves = if goes_up { goes } else { 0.0 };
         let (seen, up) = arrives(self.came, leaves, size, now);
         let there = moved(place, 0.0, -up);
@@ -204,6 +216,14 @@ mod tests {
         Again::new(words, Some("Messages"), Moment::FoundAndGoesOn, None, start)
     }
 
+    fn kept(start: Instant) -> Again {
+        let (words, opens) = ("Saved: Ada".into(), Some("Dardo knows about Ada"));
+        Again {
+            ring: Some(IN_THE_MENU_BAR),
+            ..Again::new(words, opens, Moment::Kept("Saving"), None, start)
+        }
+    }
+
     fn seen(again: &Again, now: Instant) -> (Rect, f64) {
         again.seen(PLACE, DISPLAY, Look::default(), now)
     }
@@ -228,12 +248,8 @@ mod tests {
     #[test]
     fn what_dardo_has_kept_goes_up_by_itself() {
         let start = Instant::now();
-        let mut kept = Again {
-            ring: Some(IN_THE_MENU_BAR),
-            ..Again::new("Saved: I walk".into(), None, Moment::Kept("Saving"), None, start)
-        };
+        let kept = kept(start);
         assert_eq!((kept.keeps.as_deref(), kept.is_found), (Some("Saving"), false));
-        kept.point(true, start + ms(1000));
         assert_eq!(seen(&kept, start + ms(4500)), (PLACE, 1.0));
         let (at, opacity) = seen(&kept, start + ms(4800));
         assert!(
@@ -241,7 +257,37 @@ mod tests {
             "{at:?}"
         );
         assert!(opacity < 1.0 && !kept.is_gone(start + ms(4899)));
-        assert!(kept.is_gone(start + ms(4900)), "nobody presses anything there");
+        assert!(kept.is_gone(start + ms(4900)));
+    }
+
+    #[test]
+    fn what_dardo_has_kept_waits_for_the_pointer() {
+        let start = Instant::now();
+        let mut kept = kept(start);
+        kept.point(true, start + ms(4000));
+        let late = start + ms(600_000);
+        assert_eq!((seen(&kept, late), kept.is_gone(late)), ((PLACE, 1.0), false));
+        kept.point(false, late);
+        assert!(!kept.is_gone(late + ms(3000)), "it stays for a moment more");
+        assert!(kept.is_gone(late + ms(3400)));
+    }
+
+    #[test]
+    fn it_takes_clicks_once_it_says_what_it_has_kept() {
+        let start = Instant::now();
+        let still = Look {
+            is_still: true,
+            ..Look::default()
+        };
+        let takes = |again: &Again, at| {
+            let at = start + ms(at);
+            [Look::default(), still].map(|look| again.takes_clicks(look, at))
+        };
+        let kept = kept(start);
+        assert_eq!(takes(&kept, 1299), [false, true], "without motion they read it at once");
+        assert_eq!(takes(&kept, 1300), [true; 2]);
+        assert_eq!(takes(&found(start), 0), [true; 2]);
+        assert_eq!(takes(&begins(start), 2000), [false; 2]);
     }
 
     #[test]

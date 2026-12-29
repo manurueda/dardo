@@ -1,6 +1,7 @@
 //! What they told Dardo to remember: they see it once it is in their file, and only then.
 
 use dardo_kernel::config::Book;
+use dardo_lines::itself::{Part, part_of};
 
 use super::*;
 
@@ -47,6 +48,29 @@ async fn a_card_is_kept_by_its_name() {
     fs::write(knows_file(&world.places()), "- I run\n").unwrap();
     world.wish(Wish::Ask("open Notes".into())).await;
     assert_eq!((world.knows(), world.scene().kept), (vec!["I run".into()], None));
+}
+
+/// One thing opens where it stands, and more than one all that it knows.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_press_on_it_opens_what_it_has_kept() {
+    let mut world = World::ready().await;
+    let kept: [(fn(&mut Book), _); 3] = [
+        (|book| book.sentences.push("I walk".into()), Some("About me")),
+        (|book| book.cards.push(marta()), Some("Marta")),
+        (
+            |book| {
+                book.sentences.push("I run".into());
+                book.cards[0].text = "My sister".into();
+            },
+            None,
+        ),
+    ];
+    for (change, card) in kept {
+        world.keeps(change).await;
+        let opens = world.scene().kept_opens.unwrap();
+        let part = Part::Knows(card.map(Into::into));
+        assert_eq!(part_of(&opens), Some(part), "{opens}");
+    }
 }
 
 /// Its file cannot be written, so what it says is why.

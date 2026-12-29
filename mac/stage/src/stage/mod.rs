@@ -251,9 +251,9 @@ impl Stage {
     }
 
     /// Dardo has kept this for the user: "Saved: My birthday is 14 March". They see `first` for a moment before, as
-    /// "Saving", and all of it goes by itself.
-    pub fn kept(&mut self, first: &str, what: &str, now: Instant) {
-        self.again("", what, None, Moment::Kept(first), now);
+    /// "Saving", and all of it goes by itself. A press on it opens `opens`, a window of Dardo by its name.
+    pub fn kept(&mut self, first: &str, what: &str, opens: &str, now: Instant) {
+        self.again("", what, Some(opens), Moment::Kept(first), now);
     }
 
     fn again(&mut self, id: &str, what: &str, app: Option<&str>, moment: Moment<'_>, now: Instant) {
@@ -881,6 +881,7 @@ mod tests {
 
     #[test]
     fn what_dardo_has_kept_is_there_for_a_moment_and_covers_nothing_for_good() {
+        const ALL: &str = "Dardo knows";
         let mut world = World::new();
         let seen = |world: &World, ms: u64| {
             let read = world.scene().read(world.at(ms));
@@ -888,13 +889,13 @@ mod tests {
         };
         let [walks, runs, ada] = ["Saved: I walk", "Saved: I run", "Ada has written"].map(|says| Some(says.to_owned()));
         world.stage.found("r_1", "Ada has written", None, false, world.start);
-        world.stage.kept("Saving", "Saved: I walk", world.at(1000));
+        world.stage.kept("Saving", "Saved: I walk", ALL, world.at(1000));
         assert_eq!(seen(&world, 5899), [walks, None]);
         assert_eq!(seen(&world, 5900), [None, ada.clone()]);
         world.stage.touched(&Touch::DismissFound, world.at(6000));
-        world.stage.kept("Saving", "Saved: I walk", world.at(7000));
+        world.stage.kept("Saving", "Saved: I walk", ALL, world.at(7000));
         assert!(!world.stage.is_read(world.at(7500)), "nobody has to wait for that");
-        world.stage.kept("Saving", "Saved: I run", world.at(8000));
+        world.stage.kept("Saving", "Saved: I run", ALL, world.at(8000));
         assert_eq!(seen(&world, 8000), [runs, None], "the next one takes its place");
         assert_eq!(seen(&world, 12_900), [None, None], "and nothing comes after it");
     }

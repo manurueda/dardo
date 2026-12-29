@@ -89,7 +89,7 @@ mod windows {
 
     type Test = fn(MainThreadMarker);
 
-    const TESTS: [(&str, Test); 70] = [
+    const TESTS: [(&str, Test); 71] = [
         ("each display has its own window", each_display_has_its_own_window),
         (
             "a full-screen window has no picture",
@@ -216,6 +216,10 @@ mod windows {
         (
             "what it has kept is seen for a moment",
             what_it_has_kept_is_seen_for_a_moment,
+        ),
+        (
+            "a press on what it has kept opens it",
+            a_press_on_what_it_has_kept_opens_it,
         ),
         (
             "what it has found is where the bar is",
@@ -2851,7 +2855,7 @@ mod windows {
         let mut world = World::new(marker);
         let start = world.start;
         let at = |ms: u64| start + Duration::from_millis(ms);
-        world.stage.kept("Saving", "Saved: I take the train", at(1000));
+        world.stage.kept("Saving", "Saved: I take the train", ADA, at(1000));
         for (ms, next) in [
             (1000, 1000),
             (2299, 2299),
@@ -2862,12 +2866,76 @@ mod windows {
         ] {
             assert_eq!(world.frame(BAR.center(), ms), Some(at(next)), "after {ms} ms");
         }
+        assert_eq!(world.touch(), None, "the pointer has been there before it came");
         let window = world.window_at(DRAWINGS);
-        assert!(window.ignoresMouseEvents() && !window.canBecomeKeyWindow());
-        assert_eq!(world.touch(), None, "clicks fall through it");
+        assert!(!window.canBecomeKeyWindow());
         drop(window);
-        assert_eq!(world.frame(AWAY, 5900), None);
+        assert_eq!(world.frame(BAR.center(), 5900), None, "the pointer does not hold it");
         assert_eq!(world.windows_at(DRAWINGS).len(), 0);
+    }
+
+    const ADA: &str = "Dardo knows about Ada";
+
+    /// It looks like no button. While the pointer is on it, it stays.
+    fn a_press_on_what_it_has_kept_opens_it(marker: MainThreadMarker) {
+        let mut world = World::new(marker);
+        let start = world.start;
+        world.stage.kept("Saving", "Saved: Ada", ADA, start);
+        for ms in [0, 700] {
+            world.frame(AWAY, ms);
+        }
+        let on = world.found().unwrap().center();
+        let through = |world: &World| world.small_window().unwrap().ignoresMouseEvents();
+        world.moved(on, false, 800);
+        assert!(through(&world), "it does not say yet what it keeps");
+        world.frame(on, 1300);
+        assert!(!through(&world), "and now it does");
+        assert_eq!(world.touch(), Some(Touch::Over(Some(Waits::Found(start)))));
+        world.touched(&Touch::Over(Some(Waits::Found(start))), 1300);
+        world.frame(on, 60_000);
+        assert_eq!(
+            world.windows_at(DRAWINGS).len(),
+            1,
+            "it waits as long as they are there"
+        );
+        world.moved(on, true, 60_010);
+        assert!(through(&world), "Dardo has brought the pointer there");
+        world.moved(on, false, 60_020);
+        while world.touch().is_some() {}
+        autoreleasepool(|_| {
+            let window = world.small_window().unwrap();
+            assert!(!window.canBecomeKeyWindow() && !window.canBecomeMainWindow());
+            let around = window.contentView().unwrap();
+            let all = buttons(&around).remove(0);
+            assert_eq!(all.toolTip(), None, "they have read all of it");
+            assert_eq!(all.bounds().size, around.subviews().lastObject().unwrap().bounds().size);
+            // Who cannot see it finds one button, and hears what it says.
+            let mut found = Vec::new();
+            presses_in(&around, &mut found);
+            let found: Vec<&str> = found.iter().map(|(name, _)| &**name).collect();
+            assert_eq!(found, ["Saved: Ada"]);
+            for kind in [NSEventType::LeftMouseDown, NSEventType::LeftMouseUp] {
+                let place = button_of(&window, "Saved: Ada");
+                window.sendEvent(&posted_click(&click(&window, kind, place)));
+            }
+        });
+        assert_eq!(world.touch(), None, "a click of the agent is for what lies under it");
+        press(&world.small_window().unwrap(), "Saved: Ada");
+        let opens = Touch::See(ADA.into());
+        assert_eq!(world.touch().as_ref(), Some(&opens));
+        world.touched(&opens, 61_000);
+        for ms in [61_000, 61_400] {
+            world.frame(on, ms);
+        }
+        assert_eq!(world.windows_at(DRAWINGS).len(), 0, "and it goes");
+        let long = "Saved: My sister Marta is a vegetarian and comes for lunch on Thursdays";
+        world.stage.kept("Saving", long, ADA, start + Duration::from_secs(62));
+        world.frame(AWAY, 62_000);
+        let all = autoreleasepool(|_| {
+            let around = world.small_window().unwrap().contentView().unwrap();
+            buttons(&around)[0].toolTip().map(|all| all.to_string())
+        });
+        assert_eq!(all.as_deref(), Some(long), "the rest of it is where the pointer is");
     }
 
     const FOUND: &str = "Ada has written";

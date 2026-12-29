@@ -152,8 +152,9 @@ pub struct Read {
     pub copied: Option<Vec<u8>>,
     /// What goes on by itself from now on and the app that it is about, for as long as they see that.
     pub begins: Option<(String, Option<String>)>,
-    /// What Dardo has kept for the user, while they see that.
+    /// What Dardo has kept for the user, while they see that, and what a press on it opens.
     pub kept: Option<String>,
+    pub kept_opens: Option<String>,
     /// What it has found by itself, and the app where they can see it.
     pub found: Option<(String, Option<String>)>,
     /// Where the ring of what goes on by itself is, while either of the two is there.
@@ -232,6 +233,7 @@ impl Scene {
             begins: (self.again(now).filter(|again| !again.is_found && again.keeps.is_none()))
                 .map(|begins| (begins.words, begins.app)),
             kept: (self.again(now).filter(|again| again.keeps.is_some())).map(|kept| kept.words),
+            kept_opens: (self.again(now).filter(|again| again.keeps.is_some())).and_then(|kept| kept.app),
             found: (self.again(now).filter(|again| again.is_found)).map(|found| (found.words, found.app)),
             goes_on_at: self.again(now).and_then(|again| again.ring),
             drawings: self.marks.iter().filter(|mark| !mark.life.is_gone(now)).count(),

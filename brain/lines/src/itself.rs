@@ -107,6 +107,11 @@ fn known(name: &str) -> Option<Part> {
     Some(Part::Knows(card.map(str::to_owned)))
 }
 
+/// What `open` takes for the card of that name.
+pub fn knows_about(card: &str) -> String {
+    format!("Dardo knows about {card}")
+}
+
 /// In the other languages a window is called as its title is: "die Einstellungen von Dardo", "Dardoの設定".
 fn by_its_title(name: &str) -> Option<Part> {
     /// "Of", where nothing is between it and the words beside it.
@@ -271,6 +276,22 @@ mod tests {
             for name in names {
                 assert_eq!(part_of(name).as_ref(), Some(&part), "{name}");
             }
+        }
+    }
+
+    /// Also one that begins as if somebody asked about it.
+    #[test]
+    fn a_card_is_opened_by_its_name() {
+        for card in [
+            "Marta Soler",
+            "About me",
+            "Sobre verde",
+            "De la Fuente",
+            "3,5 kg",
+            "\u{5de0}",
+        ] {
+            let part = Part::Knows(Some(card.into()));
+            assert_eq!(part_of(&knows_about(card)), Some(part), "{card}");
         }
     }
 
