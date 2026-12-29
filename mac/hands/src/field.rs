@@ -317,6 +317,13 @@ fn is_box(field: &Handle) -> bool {
     is_of_chrome(field) && field.facts().is_some_and(has_lines)
 }
 
+/// Whether as many letters as `text` has, which the field holds, are all that its page has in it.
+fn counts_all(field: &Handle, text: &str) -> bool {
+    let is_blank = |unit: u16| char::from_u32(unit.into()).is_some_and(char::is_whitespace);
+    let is_all = |has: String| has.encode_utf16().skip(text.encode_utf16().count()).all(is_blank);
+    !is_box(field) || field.in_page().is_none_or(is_all)
+}
+
 /// Selects all of `text`, which the field holds, and says how much that is for the field.
 fn select_all(field: &Handle, text: &str, ticket: &Ticket) -> Result<(usize, usize), Refusal> {
     let as_its_page_has_it = || {
@@ -328,7 +335,7 @@ fn select_all(field: &Handle, text: &str, ticket: &Ticket) -> Result<(usize, usi
     let by_page = (is_box(field) && ticket.holds()).then(as_its_page_has_it).flatten();
     let letters = (0, text.encode_utf16().count());
     by_page
-        .or_else(|| select(field, letters, ticket).then_some(letters))
+        .or_else(|| (counts_all(field, text) && select(field, letters, ticket)).then_some(letters))
         .ok_or_else(|| Refusal::new(NotDone::SelectionUnverified))
 }
 
@@ -341,6 +348,7 @@ pub fn go_to_end(field: &Handle, ticket: &Ticket) {
     if let Some(text) = field.value().filter(|text| begins(text))
         && is_at_start()
         && !(is_box(field) && ticket.holds() && field.go_to_end() && comes(ticket, || !is_at_start()))
+        && counts_all(field, &text)
     {
         select(field, (text.encode_utf16().count(), 0), ticket);
     }
