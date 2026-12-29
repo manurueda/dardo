@@ -60,6 +60,9 @@ const NO_ROOM: &str = "there is no room for more: ask them what may go";
 /// Behind words of theirs. Who says a thing again was perhaps heard wrong, and now once more.
 const THERE_ALREADY: &str = ". That was there already. If they mean something else, ask them whether to remember that \
                              instead, with all of it in the question";
+/// In place of all of it, when another program asks.
+const FOR_THEM_ALONE: &str = "What the user told you to remember is for them alone, and another program asks now. Go by \
+                              none of it, and when that program wants to know something of it, say so.";
 /// Who wants all of it forgotten means that, too, and only they can delete it.
 const IN_THE_HISTORY: &str = "What they asked for lately is still in the history: open \"Dardo's history\" shows it, \
                               and a button under it deletes all of it. Tell them.";
@@ -308,10 +311,10 @@ pub async fn forget_all(place: &Workplace, turn: &Turn) -> Result<String, String
 }
 
 /// For a model that works for them. Another program that `asked` would hear from it how
-/// the user lives, so that one is told nothing.
+/// the user lives, so that one is told that there is something, and nothing of it.
 pub fn told(config: &Config, asked: &AskedFor, said: Option<&Theirs>) -> Option<String> {
     if asked.program().is_some() {
-        return None;
+        return config.remembered.told().map(|_| FOR_THEM_ALONE.into());
     }
     if let Some(said) = said {
         let names = |cards: Vec<&Card>| cards.into_iter().map(|card| card.name.clone()).collect();

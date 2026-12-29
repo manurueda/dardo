@@ -264,6 +264,8 @@ async fn another_program_hears_nothing_of_it() {
         };
         let model = does(&world, wanted, &[line, "DONE"]).await;
         assert!((0..2).all(|turn| !model.prompt(turn).contains("Ghostty")));
+        // Told nothing at all, it would say that nobody ever told it anything.
+        assert!(model.prompt(0).contains("is for them alone"), "{}", model.prompt(0));
         assert_eq!(kept(&world), ["My terminal is Ghostty"]);
         assert!(world.app.heard("confirm.request").is_empty());
     }
