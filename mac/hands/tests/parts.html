@@ -28,7 +28,10 @@
     // Many pages glide to what is brought into view. This one does once it was at its end.
     if (scrollY + innerHeight > root.scrollHeight - 2) root.style.scrollBehavior = "smooth"
   }
-  addEventListener("scroll", tell)
-  addEventListener("resize", tell)
-  tell()
+  // Until it is painted for the first time a page may lose the first turns of a wheel.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    addEventListener("scroll", tell)
+    addEventListener("resize", tell)
+    tell()
+  }))
 </script>
