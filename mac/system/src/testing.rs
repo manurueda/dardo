@@ -41,7 +41,7 @@ struct State {
     again: Option<Duration>,
     told: Option<(Instant, HashMap<String, Attribute>)>,
     is_field: bool,
-    counts: Option<usize>,
+    counts: Option<Vec<u16>>,
     form: Option<fn(&str) -> String>,
     is_busy_after: bool,
     hides_what_is_in_it: bool,
@@ -68,6 +68,11 @@ impl State {
     }
 
     fn show(&mut self, name: String, value: Attribute) {
+        if let (Some(counts), Attribute::Range(start, length)) = (&self.counts, &value) {
+            let selected = String::from_utf16_lossy(&counts[*start..start + length]);
+            self.attributes
+                .insert("AXSelectedText".into(), Attribute::Text(selected));
+        }
         match (&*name, value) {
             ("AXSelectedText", Attribute::Text(text)) if self.is_field => self.write(&text),
             (_, value) => {
@@ -176,9 +181,18 @@ impl FakeElement {
         ])
     }
 
-    /// So many letters, as the element counts them: it says yes to a selection of more, and does nothing.
-    pub fn counting(self: Arc<Self>, letters: usize) -> Arc<Self> {
-        self.change(|state| state.counts = Some(letters))
+    /// A box of a page that counts this text in it, whatever it says that it holds. To a selection of more it says yes, and
+    /// does nothing. Deaf to `AXSelectedTextMarkerRange`: so it is when it is told to select all that its page has in it.
+    pub fn counting(self: Arc<Self>, text: &str) -> Arc<Self> {
+        self.change(|state| state.counts = Some(text.encode_utf16().collect()))
+    }
+
+    fn select(&self, range: impl FnOnce(usize) -> (usize, usize)) -> bool {
+        let state = self.state();
+        let range = state.counts.as_ref().map(|counts| range(counts.len()));
+        let is_deaf = state.deaf.iter().any(|deaf| deaf == "AXSelectedTextMarkerRange");
+        drop(state);
+        range.is_some_and(|(start, length)| is_deaf || self.set("AXSelectedTextRange", Attribute::Range(start, length)))
     }
 
     /// Gives whatever is written in it a form of its own.
@@ -305,6 +319,19 @@ impl Element for FakeElement {
         Ok(caret.and_then(Attribute::element))
     }
 
+    fn in_page(&self) -> Option<String> {
+        let counts = self.state().counts.clone();
+        counts.map(|counts| String::from_utf16_lossy(&counts))
+    }
+
+    fn select_all(&self) -> bool {
+        self.select(|all| (0, all))
+    }
+
+    fn go_to_end(&self) -> bool {
+        self.select(|all| (all, 0))
+    }
+
     /// What it has under that name is all there is to find: of the wanted
     /// kind, when that is headings, and with the words.
     fn search(&self, key: &str, words: Option<&str>, most: usize) -> Answer<Vec<Handle>> {
@@ -337,7 +364,8 @@ impl Element for FakeElement {
             state.silent.insert("AXValue".into(), Unanswered::NoReply);
         }
         let is_deaf = state.deaf.iter().any(|deaf| deaf == name);
-        let is_beyond = |range: (usize, usize)| state.counts.is_some_and(|counts| range.0 + range.1 > counts);
+        let counts = state.counts.as_ref().map(Vec::len);
+        let is_beyond = |range: (usize, usize)| counts.is_some_and(|counts| range.0 + range.1 > counts);
         if is_deaf || value.clone().range().is_some_and(is_beyond) {
             return true;
         }

@@ -4,14 +4,14 @@
 
 use std::borrow::Cow;
 
-use dardo_lines::keys::has_line_break;
+use dardo_lines::keys::{Key, has_line_break};
 use dardo_protocol::NotDone;
 use dardo_system::{Handle, Process};
 use dardo_text::unicode::is_from_right;
 
 use super::Runner;
 use super::act::NOT_SHOWN;
-use crate::boxes::{box_of, breaks_in, is_of_chrome, leaves_its_caret, takes_letters};
+use crate::boxes::{box_of, breaks_in, is_draft, is_of_chrome, takes_letters};
 use crate::brake::Ticket;
 use crate::chords;
 use crate::echo::{self, app_of};
@@ -26,6 +26,8 @@ pub(super) const OPENS: usize = 3;
 const NO_FIELD: &str = "no field of that page has the keys, so nothing was typed; click into one first";
 const OTHER_FIELD: &str = "something else in that page has the keys, so nothing was typed; click into this field first";
 const MIXED_UP: &str = "the field has mixed up this text";
+const LOST_CARET: &str = "this editor does not know behind the windows where its caret is, so nothing was done; it takes \
+    a text there only while it is empty";
 const MAY_SEND: &str = "a new line may send or run what is typed there, so nothing was typed; type each line by itself, and \
                         press what begins the next one";
 
@@ -77,11 +79,13 @@ impl Runner {
             return self.send(&all, route, None, ticket).map(Some);
         };
         let over = field.text("AXSelectedText").unwrap_or_default();
-        let now = |holds: &str| match facts.is_list() {
-            true if has_chosen(text, holds) => Shown::All,
-            true => Shown::Other,
-            false => shown(&had, &over, text, holds),
-        };
+        let is_blank = |text: &str| echo::letters(text).next().is_none();
+        let is_empty = is_blank(&had) && had.matches('\n').count() < 2;
+        let is_deaf = self.is_deaf(&field, app);
+        let goes_on = self.begun.take().is_some_and(|begun| begun.is(&*field)) && is_blank(&over);
+        if is_deaf && !is_empty && !goes_on {
+            return Err(Refusal::saying(NotDone::NotInBackground, LOST_CARET));
+        }
         // In a field of another kind it goes along with the letters.
         let caret = (breaks == Break::WithShift).then(|| selected(&field)).flatten();
         let is_letter = |event: &Event| matches!(event.input, Input::Letter(_));
@@ -89,8 +93,12 @@ impl Runner {
         // Half of a sign is a letter, too, but the field tells nothing of it. So the arrow goes out unseen, and only
         // where the caret is known to stay. In a box that holds something it would go over the next letter.
         let is_half = text.starts_with(|sign: char| sign.len_utf16() > 1);
-        let knows = !is_half || leaves_its_caret(&field) && echo::letters(&had).next().is_none();
-        let has_keys = |runner: &Runner| runner.is_with(&field, app.pid);
+        let knows = !is_half || is_deaf && is_empty;
+        // A suggestion that the page marks is no field, and the letters go to the box all the same.
+        let has_keys = |runner: &Runner| {
+            let is_field = |keys: Handle| keys.facts().is_some_and(|facts| takes_letters(&keys, &facts));
+            !runner.with_keys(app.pid).is_some_and(is_field) || runner.is_with(&field, app.pid)
+        };
         let mut stays = false;
         let done = match caret {
             Some((start, _)) if knows && first < all.len() => {
@@ -114,15 +122,50 @@ impl Runner {
             let refused = Refusal::saying(NotDone::NotSeen, what);
             Err(refused.unless_stopped(ticket).since(done.at))
         };
+        // Letters and digits say nothing of the sign of a tag that went elsewhere.
+        let wanted: String = echo::letters(&had).chain(echo::letters(text)).collect();
+        let in_draft = |holds: &str| match wanted.strip_prefix(&*echo::letters(holds).collect::<String>()) {
+            Some("") => Shown::All,
+            Some(left) => Shown::Part(left.len()),
+            None => Shown::Other,
+        };
+        let now = |holds: &str| match facts.is_list() {
+            true if has_chosen(text, holds) => Shown::All,
+            true => Shown::Other,
+            false => match shown(&had, &over, text, holds) {
+                Shown::All if is_deaf || self.is_deaf(&field, app) => in_draft(holds),
+                there => there,
+            },
+        };
         let shows_all = breaks != Break::Return;
-        match wait_for(&field, &had, now, shows_all, || has_keys(self), done.at, ticket) {
+        let shown = wait_for(&field, &had, now, shows_all, || has_keys(self), done.at, ticket);
+        // They can have gone to another window since it was begun.
+        let is_deaf = is_deaf || self.is_deaf(&field, app);
+        if is_deaf && matches!(shown, Some((_, Shown::All))) {
+            self.begun = Some(field.clone());
+        }
+        match shown {
             // An editor like that can lose its caret again.
-            Some((_, there)) if stays && there != Shown::All => not_seen(MIXED_UP),
+            Some((_, there)) if (stays || is_deaf) && there != Shown::All => not_seen(MIXED_UP),
             Some((at, _)) => Ok(Some(Done { at, ..done })),
             // An editor of code draws its text elsewhere, and a page can take the keys to another field.
             None if breaks == Break::Return || !has_keys(self) => Ok(Some(done)),
             None => not_seen(NOT_SHOWN),
         }
+    }
+
+    /// Of keys behind the windows: whether they would delete something else than what the page shows.
+    pub(super) fn check_delete(&self, keys: &[Key], app: Process) -> Result<(), Refusal> {
+        let is_delete = keys.iter().any(|key| matches!(*key, "delete" | "forwarddelete"));
+        match is_delete && self.with_keys(app.pid).is_some_and(|field| self.is_deaf(&field, app)) {
+            true => Err(Refusal::saying(NotDone::NotInBackground, LOST_CARET)),
+            false => Ok(()),
+        }
+    }
+
+    /// Whether that is Draft in a page that has not the user's keys: only with them it hears of its caret in every browser.
+    fn is_deaf(&self, field: &Handle, app: Process) -> bool {
+        is_draft(field) && app_of(&*self.desk, To::System) != Some(app.pid)
     }
 
     /// Of a field that a line names: a page of Chrome can keep the keys where they were.

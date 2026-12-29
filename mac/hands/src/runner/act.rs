@@ -202,6 +202,12 @@ impl Runner {
         {
             return Ok(done);
         }
+        if let Action::Press(keys) = action {
+            self.check_delete(keys, process)?;
+        }
+        if !matches!(action, Action::Press(keys) if keys.ends_with(&["return"])) {
+            self.begun = None;
+        }
         let fitted = self.fitted(action, Some(process.pid), ticket)?;
         let events = self.plan(fitted.as_ref().unwrap_or(action));
         chords::check(&events, &self.held, true)?;
@@ -218,7 +224,10 @@ impl Runner {
                 button: Button::Left,
                 count: 1,
             } => match app.under(*at).and_then(find::target_of) {
-                Some(find::Target::Field(field)) => self.focus(&field, ticket),
+                Some(find::Target::Field(field)) => {
+                    let facts = field.facts();
+                    facts.is_some_and(|facts| self.enter(&field, &facts, app, ticket))
+                }
                 Some(find::Target::Control(control)) => ticket.holds() && control.perform("AXPress"),
                 None => false,
             },

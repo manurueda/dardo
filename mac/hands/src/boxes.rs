@@ -73,8 +73,9 @@ pub fn takes_letters(element: &Handle, facts: &Facts) -> bool {
 /// What Draft, the editor of X and others, calls the element that has the keys.
 const DRAFT: &str = "public-DraftEditor-content";
 
-/// Whether its editor is known to leave the caret before the first letter behind the windows.
-pub fn leaves_its_caret(element: &Handle) -> bool {
+/// Whether that is its editor. Behind the windows it does not hear where the caret is and what is selected: it writes and
+/// deletes where it had it last, and leaves it before the first letter.
+pub fn is_draft(element: &Handle) -> bool {
     let classes = element.get("AXDOMClassList").and_then(|classes| classes.text());
     classes.is_some_and(|classes| classes.split(' ').any(|class| class == DRAFT))
 }

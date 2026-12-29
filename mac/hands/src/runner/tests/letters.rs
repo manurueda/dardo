@@ -35,6 +35,8 @@ fn message_box() -> Arc<FakeElement> {
     field.with("AXSelectedTextRange", Attribute::Range(0, 0))
 }
 
+const DRAFT: &str = "notranslate public-DraftEditor-content";
+
 fn of_class(element: Arc<FakeElement>, classes: &str) -> Arc<FakeElement> {
     element.with("AXDOMClassList", Attribute::Text(classes.into()))
 }
@@ -148,6 +150,176 @@ fn press(key: Key) -> Vec<Input> {
     vec![Input::KeyDown(key), Input::KeyUp(key)]
 }
 
+/// It does not hear there where the caret is and what is selected: it writes and deletes where it had it last. A letter
+/// stood in the middle of another word, a text before the one that it was to replace, and what went out was not always
+/// what the page showed.
+#[test]
+fn behind_the_windows_draft_gets_a_text_only_while_it_is_empty() {
+    let press = |keys: &[Key]| Action::Press(keys.to_vec());
+    for (class, holds, selected, action, answer) in [
+        (DRAFT, "\n", "", text("Hi"), Ok(())),
+        (DRAFT, "boats", "", text("Hi"), Err("not_in_background")),
+        (DRAFT, "boats", "boats", text("Hi"), Err("not_in_background")),
+        // Nobody sees in which of several empty lines it has it.
+        (DRAFT, "\n\n\n", "", text("Hi"), Err("not_in_background")),
+        (DRAFT, "boats", "", press(&["delete"]), Err("not_in_background")),
+        (
+            DRAFT,
+            "boats",
+            "boats",
+            press(&["alt", "forwarddelete"]),
+            Err("not_in_background"),
+        ),
+        (DRAFT, "boats", "", press(&["right"]), Ok(())),
+        ("tiptap ProseMirror", "boats", "boats", text("Hi"), Ok(())),
+        ("tiptap ProseMirror", "boats", "", press(&["delete"]), Ok(())),
+    ] {
+        let mut world = world();
+        world.desk.bring_forward(CHAT);
+        let field = message_box().holding(holds);
+        let field = field.with("AXSelectedText", Attribute::Text(selected.into()));
+        let field = world.show_with_keys(of_class(of_chrome(field), class));
+        world.makes_in(&field, move |typed, _| (format!("{typed}{holds}"), typed.len()));
+        let done = world.act(action, &only_notes(Mode::Background));
+        assert_eq!(done.map(drop), answer, "{class}: {selected:?} of {holds:?}");
+        assert_eq!(world.typed().is_empty(), answer.is_err());
+    }
+}
+
+/// It goes along with what is written there, so its caret is behind that.
+#[test]
+fn draft_gets_more_of_a_text_that_was_begun_behind_the_windows() {
+    let press = |keys: &[Key]| Some(Action::Press(keys.to_vec()));
+    for (between, selected, answer) in [
+        (None, "", Ok(())),
+        (press(&["shift", "return"]), "", Ok(())),
+        (Some(click(INSIDE)), "", Ok(())),
+        (press(&["left"]), "", Err("not_in_background")),
+        (None, "Hello", Err("not_in_background")),
+    ] {
+        let mut world = world();
+        world.desk.bring_forward(CHAT);
+        let field = of_class(of_chrome(message_box()), DRAFT).taking(&["AXFocused"]);
+        let field = world.show_with_keys(field);
+        world.makes_in(&field, |typed, _| (typed.into(), typed.len()));
+        let behind = only_notes(Mode::Background);
+        world.act(text("Hello"), &behind).unwrap();
+        let what = format!("{between:?}, over {selected:?}");
+        if let Some(between) = between {
+            world.act(between, &behind).unwrap();
+        }
+        let _ = field.with("AXSelectedText", Attribute::Text(selected.into()));
+        assert_eq!(world.act(text("👍 Ada"), &behind).map(drop), answer, "{what}");
+        // An arrow would go over the next letter.
+        assert!(!world.typed().contains(&Input::KeyDown("right")), "{what}");
+    }
+}
+
+/// The app in front hears where its caret is and what is selected, and Dardo works there too when it stays behind the
+/// windows. All of this went well in 0.5.8, and was refused.
+#[test]
+fn in_front_draft_gets_a_text_as_any_other_box() {
+    let delete = Action::Press(vec!["delete"]);
+    for (selected, action) in [("", text("Hi")), ("boats", text("Hi")), ("boats", delete)] {
+        // Who has the keys, if macOS says it: this app, or a box of Dardo itself in front of it.
+        for (types, answer) in [
+            (Err(Unanswered::NoReply), Ok(())),
+            (Ok(Some(NOTES)), Ok(())),
+            (Ok(Some(own())), Err("not_in_background")),
+        ] {
+            let mut world = world();
+            world.desk.say_who_types(types);
+            let field = message_box().holding("boats");
+            let field = field.with("AXSelectedText", Attribute::Text(selected.into()));
+            let field = world.show_with_keys(of_class(of_chrome(field), DRAFT));
+            world.makes_in(&field, move |typed, _| match (selected, typed) {
+                ("", _) | (_, "") => (format!("boats{typed}"), 5 + typed.len()),
+                _ => (typed.into(), typed.len()),
+            });
+            let done = world.act(action.clone(), &only_notes(Mode::Background));
+            assert_eq!(
+                done.map(drop),
+                answer,
+                "{action:?} over {selected:?}, {types:?} has the keys"
+            );
+        }
+    }
+}
+
+/// These are what Draft made of tags and names, one after the other, in Chromium 156 to 159 without the focus. Dardo said
+/// that the text is there, and went on to send it.
+#[test]
+fn draft_has_to_show_every_sign_of_a_text() {
+    for (said, makes) in [
+        ("@ada @theo", "@@ada @theo"),
+        ("Great boat trip today! #sea #sun", "#Great boat trip today! #sea #sun"),
+        ("Thanks @ada, @theo!", " @Thanks @ada, @theo!"),
+    ] {
+        let mut world = world();
+        world.desk.bring_forward(CHAT);
+        let field = world.show_with_keys(of_class(of_chrome(message_box()), DRAFT));
+        world.makes_in(&field, move |typed, _| {
+            let shows = if typed == said { makes } else { typed };
+            (shows.into(), shows.len())
+        });
+        let done = world.act(text(said), &only_notes(Mode::Background));
+        assert_eq!(done.map(drop), Err("not_seen"), "{makes}");
+    }
+}
+
+/// They ask for a text and go to another window while it is written. From then on Draft hears nothing of its caret, and
+/// Dardo said that the text is there.
+#[test]
+fn draft_can_lose_the_keys_while_a_text_is_written() {
+    let mut world = world();
+    let field = world.show_with_keys(of_class(of_chrome(message_box()), DRAFT));
+    let desk = Arc::clone(&world.desk);
+    world.makes_in(&field, move |typed, _| {
+        if typed.len() > 4 {
+            desk.bring_forward(CHAT);
+        }
+        let shows = if typed == "@ada @theo" { "@@ada @theo" } else { typed };
+        (shows.into(), shows.len())
+    });
+    let done = world.act(text("@ada @theo"), &only_notes(Mode::Background));
+    assert_eq!(done.map(drop), Err("not_seen"));
+}
+
+/// A page that is busy has the last sign later than the last letter. Dardo said that the text is mixed up.
+#[test]
+fn draft_gets_its_time_for_the_last_sign_of_a_text() {
+    let mut world = world();
+    world.desk.bring_forward(CHAT);
+    let field = world.show_with_keys(of_class(of_chrome(message_box()), DRAFT));
+    let since = OnceLock::new();
+    world.makes_in(&field, move |typed, _| {
+        let is_early =
+            |since: &OnceLock<Instant>| since.get_or_init(Instant::now).elapsed() < Duration::from_millis(500);
+        let shows = if typed == "Hi Ada!" && is_early(&since) {
+            "Hi Ada"
+        } else {
+            typed
+        };
+        (shows.into(), shows.len())
+    });
+    let done = world.act(text("Hi Ada!"), &only_notes(Mode::Background));
+    assert_eq!(done.map(drop), Ok(()));
+}
+
+/// Dardo went on with half of a text, and nobody was told.
+#[test]
+fn draft_has_to_show_a_text_as_it_is() {
+    let mut world = world();
+    world.desk.bring_forward(CHAT);
+    let field = world.show_with_keys(of_class(of_chrome(message_box()), DRAFT));
+    world.makes_in(&field, |typed, _| (typed.replacen('d', "", 1), typed.len()));
+    let done = world.act(text("Hi Ada"), &only_notes(Mode::Background));
+    assert_eq!(done.map(drop), Err("not_seen"));
+    // And it is none that was begun well.
+    let done = world.act(text("!"), &only_notes(Mode::Background));
+    assert_eq!(done.map(drop), Err("not_in_background"));
+}
+
 /// The first letter of a text stood behind all others.
 #[test]
 fn an_editor_that_leaves_its_caret_gets_it_over_the_first_letter() {
@@ -172,22 +344,18 @@ fn an_editor_that_leaves_its_caret_gets_it_over_the_first_letter() {
 /// In Draft its first half stood behind the second. In a box that is written from the right the arrow parted the two.
 #[test]
 fn half_of_a_sign_goes_out_alone_only_where_the_caret_is_known_to_stay() {
-    let draft = "notranslate public-DraftEditor-content";
     let sign = letters("👍");
     let apart = [&sign[..1], &press("right"), &sign[1..], &letters(" Ana")].concat();
     for (class, holds, wanted) in [
-        (draft, "", &apart),
-        (draft, "\n", &apart),
-        // The arrow would go over the next letter.
-        (draft, "Ana", &letters("👍 Ana")),
+        (DRAFT, "", &apart),
+        (DRAFT, "\n", &apart),
         ("tiptap ProseMirror", "", &letters("👍 Ana")),
     ] {
         let mut world = world();
+        world.desk.bring_forward(CHAT);
         let field = of_class(of_chrome(message_box().holding(holds)), class);
         let field = world.show_with_keys(field);
-        if !holds.contains("Ana") {
-            world.writes_in(&field);
-        }
+        world.writes_in(&field);
         drop(world.act(text("👍 Ana"), &only_notes(Mode::Background)));
         assert_eq!(&world.typed(), wanted, "{class}, with {holds:?}");
     }
@@ -207,7 +375,31 @@ fn nobody_waits_for_a_text_where_the_keys_are_no_more() {
     let since = Instant::now();
     world.act(text("Ada"), &only_notes(Mode::Background)).unwrap();
     assert_eq!(world.typed(), letters("Ada"));
-    assert!(since.elapsed() < Duration::from_millis(1_200), "{:?}", since.elapsed());
+    assert!(since.elapsed() < Duration::from_millis(1_800), "{:?}", since.elapsed());
+}
+
+/// The page marked a suggestion that is in no list, and was busy: Dardo said that the text is there, and it was half of it.
+#[test]
+fn what_is_no_field_takes_no_letters_from_a_box() {
+    let mut world = world();
+    let [field, app] = world.show_in_page(of_chrome(message_box()));
+    let app = app.with("AXFocusedUIElement", Attribute::Element(field.clone()));
+    let marked = of_chrome(FakeElement::new("AXStaticText").holding("Ada Byron")).of(NOTES);
+    let since = OnceLock::new();
+    world.makes_in(&field, move |typed, _| match typed.len() {
+        6 => {
+            let _ = app
+                .clone()
+                .with("AXFocusedUIElement", Attribute::Element(marked.clone()));
+            match since.get_or_init(Instant::now).elapsed() < Duration::from_millis(400) {
+                true => ("Hi".into(), 2),
+                false => (typed.into(), 6),
+            }
+        }
+        all => (typed.into(), all),
+    });
+    world.act(text("Hi Ada"), &only_notes(Mode::Background)).unwrap();
+    assert_eq!((field as Handle).value().as_deref(), Some("Hi Ada"));
 }
 
 /// Chrome says that it can cancel what its page marks in a menu, and does nothing then.
@@ -483,6 +675,23 @@ fn a_click_waits_until_the_page_says_that_its_field_has_the_keys() {
         tells.join().unwrap();
         let held = [first, clicked].map(|field| (field as Handle).value().unwrap());
         assert_eq!(held, ["Theo", "Ada"], "Electron: {is_electron}, all of it: {selects}");
+    }
+}
+
+/// Behind the windows it stood before what somebody had begun to write there.
+#[test]
+fn a_text_goes_on_with_what_stands_in_the_field_that_was_clicked() {
+    for has_keys in [false, true] {
+        let mut world = world();
+        let field = of_chrome(message_box().holding("Hi Ada,\nhello")).counting("Hi Ada,hello");
+        let [field, app] = world.show_in_page(field.taking(&["AXFocused", "AXSelectedTextRange"]));
+        if has_keys {
+            let _ = app.with("AXFocusedUIElement", Attribute::Element(field.clone()));
+        }
+        world.act(click(INSIDE), &only_notes(Mode::Background)).unwrap();
+        // Where it has the keys already somebody left the caret there.
+        let caret = if has_keys { 0 } else { 12 };
+        assert_eq!(crate::field::selected(&(field as Handle)), Some((caret, 0)));
     }
 }
 

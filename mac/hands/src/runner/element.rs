@@ -101,7 +101,7 @@ impl Runner {
     }
 
     /// Whether it has the keys now. The caret is where somebody would go on.
-    fn enter(&mut self, element: &Handle, now: &Facts, app: &Handle, ticket: &Ticket) -> bool {
+    pub(super) fn enter(&mut self, element: &Handle, now: &Facts, app: &Handle, ticket: &Ticket) -> bool {
         let is_text = now.takes_text() && !now.is_secret();
         let is_new = is_text && !app.focused().is_some_and(|field| field.is(&**element));
         let has_keys = self.focus(element, ticket);

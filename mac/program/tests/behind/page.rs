@@ -43,6 +43,9 @@ pub const TYPED: &str = "Hello Ada\\nThe boat leaves at noon";
 /// And as the page tells of it.
 pub const SENT: &str = "Hello Ada then The boat leaves at noon";
 
+/// What goes into it in two parts.
+pub const IN_TWO: [&str; 2] = ["Hello Ada", " and Theo"];
+
 /// The page still takes it when the next line runs.
 pub const LONG: &str = "The boat leaves at noon from the old harbour and it takes an hour to the island. We walk up to \
     the lighthouse and eat there. Bring good shoes and a warm coat because the wind is strong on the way back. The last \
