@@ -19,7 +19,7 @@ use crate::strip::{Piece, State};
 use crate::theme::{Glow, Look, WHITE};
 
 /// How wide the line of the ring is.
-const LINE: f64 = 2.0;
+pub(super) const LINE: f64 = 2.0;
 /// The same of the light on the edge, how far it lies inside of that, and what shines around it.
 const EDGE: f64 = 2.0;
 const INSET: f64 = 1.0;
