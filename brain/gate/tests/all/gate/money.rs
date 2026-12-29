@@ -580,6 +580,35 @@ async fn a_button_that_says_what_it_agrees_to_pays_on_any_page() {
     assert!(unasked.is_empty(), "{unasked:#?}");
 }
 
+/// A judge has a number and no word for it, or no answer that anybody can use. What a button says of money stays known.
+#[tokio::test]
+async fn no_judge_makes_less_of_a_button_that_says_that_it_pays() {
+    let mut unasked = vec![];
+    for name in [
+        "Buy now",
+        "Complete order",
+        "Tramitar pedido",
+        "Finaliser la commande",
+        "Bestellung aufgeben",
+    ] {
+        let on = button(name);
+        for words in [
+            "I forgot to pay the rent, can you take care of that?",
+            "book it",
+            "open the next page",
+        ] {
+            for (asks, risk) in WAYS.iter().flat_map(|asks| [4.0, f64::NAN].map(|risk| (*asks, risk))) {
+                let desk = yes_man(asks, Looked::Never, AskedFor::in_words(words));
+                desk.user.shows.replace(page(&["Lugo"], &on));
+                if asks_by(&gate_at(&desk, Some(risk)), &desk, &["click 40 40"], &on).await != [true] {
+                    unasked.push(format!("{words}: {name}, {asks:?}, {risk}"));
+                }
+            }
+        }
+    }
+    assert!(unasked.is_empty(), "{unasked:#?}");
+}
+
 /// Where to, which car, and the last word: only that one is about money.
 #[tokio::test]
 async fn a_ride_has_one_question() {
