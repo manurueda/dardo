@@ -1,6 +1,6 @@
 //! A text for a page of Notes, in front and behind the windows of others.
 
-use std::sync::mpsc;
+use std::sync::{OnceLock, mpsc};
 
 use dardo_system::Handle;
 
@@ -66,6 +66,15 @@ impl World {
 
     /// The page writes what is typed there, and its caret goes along.
     fn writes_in(&self, field: &Arc<FakeElement>) {
+        self.makes_in(field, |typed, _| (typed.into(), typed.encode_utf16().count()));
+    }
+
+    /// What its page `makes` of the letters so far, and whether an arrow went there: a text, and where the caret is.
+    fn makes_in(
+        &self,
+        field: &Arc<FakeElement>,
+        makes: impl Fn(&str, bool) -> (String, usize) + Send + Sync + 'static,
+    ) {
         let (sent, me) = (self.sent.clone(), Arc::downgrade(field));
         let _ = field.clone().meanwhile(move || {
             let Some(field) = me.upgrade() else { return };
@@ -74,11 +83,15 @@ impl World {
                 Input::KeyDown("return") => Some(u16::from(b'\n')),
                 _ => None,
             };
-            let units: Vec<u16> = sent.so_far().iter().filter_map(sign).collect();
-            let caret = Attribute::Range(units.len(), 0);
+            let sent = sent.so_far();
+            let units: Vec<u16> = sent.iter().filter_map(sign).collect();
+            let has_arrow = sent
+                .iter()
+                .any(|input| matches!(input, Input::KeyDown("left" | "right")));
+            let (holds, caret) = makes(&String::from_utf16_lossy(&units), has_arrow);
             let _ = field
-                .holding(&String::from_utf16_lossy(&units))
-                .with("AXSelectedTextRange", caret);
+                .holding(&holds)
+                .with("AXSelectedTextRange", Attribute::Range(caret, 0));
         });
     }
 
@@ -133,29 +146,47 @@ fn press(key: Key) -> Vec<Input> {
     vec![Input::KeyDown(key), Input::KeyUp(key)]
 }
 
-/// The first letter of a text stood behind all others.
+/// The first letter of a text stood behind all others, and the first half of a sign behind the second.
 #[test]
 fn an_editor_that_leaves_its_caret_gets_it_over_the_first_letter() {
-    for (said, caret, over) in [
-        ("Ana", 1, vec![]),
-        ("Ana", 0, press("right")),
-        ("עדה", 0, press("left")),
+    let (right, left) = (press("right"), press("left"));
+    for (said, stays, over) in [
+        ("Ana", false, vec![]),
+        ("Ana", true, right.clone()),
+        ("👍 Ana", true, right),
+        ("עדה", true, left),
     ] {
         let mut world = world();
         let field = world.show_with_keys(of_chrome(message_box()));
-        let first: String = said.chars().take(1).collect();
-        let shown = first.clone();
-        world.sent.after(1, move || {
-            let field = field.clone().holding(&shown);
-            let _ = field.with("AXSelectedTextRange", Attribute::Range(caret, 0));
+        world.makes_in(&field, move |typed, has_arrow| {
+            let is_there = has_arrow || !stays;
+            (typed.into(), if is_there { typed.encode_utf16().count() } else { 0 })
         });
         world.act(text(said), &only_notes(Mode::Background)).unwrap();
-        let rest = letters(said).split_off(1);
-        assert_eq!(
-            world.typed(),
-            [letters(&first), over, rest].concat(),
-            "{said}, at {caret}"
-        );
+        let all = letters(said);
+        let (first, rest) = all.split_at(1);
+        assert_eq!(world.typed(), [first, &over, rest].concat(), "{said}, stays: {stays}");
+    }
+}
+
+/// It lost its caret once more at the first tag of a text, and Dardo sent what came of that.
+#[test]
+fn an_editor_that_leaves_its_caret_has_to_show_the_text_as_it_is() {
+    for (stays, makes, answer) in [
+        (true, "Hello #boats", Ok(())),
+        (true, "boats Hello #", Err("not_seen")),
+        // A box makes something else of it, like a name.
+        (false, "Hello Ada Byron", Ok(())),
+    ] {
+        let mut world = world();
+        let field = world.show_with_keys(of_chrome(message_box()));
+        world.makes_in(&field, move |typed, _| match typed.len() {
+            1 if stays => (typed.into(), 0),
+            12 => (makes.into(), 0),
+            all => (typed.into(), all),
+        });
+        let done = world.act(text("Hello #boats"), &only_notes(Mode::Background));
+        assert_eq!(done.map(drop), answer, "{makes}");
     }
 }
 
@@ -165,11 +196,11 @@ fn a_page_that_tells_nothing_new_is_asked_to_show_its_box() {
     let mut world = world();
     let field = message_box().doing(&["AXScrollToVisible"]);
     let field = world.show_with_keys(of_chrome(field));
-    let me = Arc::downgrade(&field);
+    let (sent, me) = (world.sent.clone(), Arc::downgrade(&field));
     let _ = field.clone().meanwhile(move || {
         let Some(field) = me.upgrade() else { return };
         if field.done().iter().any(|done| done == "AXScrollToVisible") {
-            field.holding("A");
+            field.holding(if sent.so_far().len() > 1 { "Ana" } else { "A" });
         }
     });
     world.act(text("Ana"), &only_notes(Mode::Background)).unwrap();
@@ -245,9 +276,11 @@ fn a_page_that_is_busy_gets_its_time_to_show_a_text() {
 fn an_editor_that_leaves_its_caret_may_be_in_a_page_that_is_busy() {
     let mut world = world();
     let field = world.show_with_keys(of_chrome(message_box()));
-    world.later(1, Duration::from_millis(400), move |_| {
-        let caret = Attribute::Range(0, 0);
-        let _ = field.holding("A").with("AXSelectedTextRange", caret);
+    let since = OnceLock::new();
+    world.makes_in(&field, move |typed, _| match typed.len() {
+        1 if since.get_or_init(Instant::now).elapsed() < Duration::from_millis(400) => (String::new(), 0),
+        1 => (typed.into(), 0),
+        all => (typed.into(), all),
     });
     world.act(text("Ana"), &only_notes(Mode::Background)).unwrap();
     assert_eq!(world.typed(), [letters("A"), press("right"), letters("na")].concat());

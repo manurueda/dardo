@@ -25,6 +25,7 @@ const OPENS: usize = 3;
 
 const NO_FIELD: &str = "no field of that page has the keys, so nothing was typed; click into one first";
 const OTHER_FIELD: &str = "something else in that page has the keys, so nothing was typed; click into this field first";
+const MIXED_UP: &str = "the field has mixed up this text";
 const MAY_SEND: &str = "a new line may send or run what is typed there, so nothing was typed; type each line by itself, and \
                         press what begins the next one";
 
@@ -80,14 +81,22 @@ impl Runner {
             return self.send(&all, route, None, ticket).map(Some);
         };
         let over = field.text("AXSelectedText").unwrap_or_default();
+        let is_right = |holds: &str| match facts.is_list() {
+            true => has_chosen(text, holds),
+            false => has_taken(&had, &over, text, holds),
+        };
         // In a field of another kind it goes along with the letters.
         let caret = (breaks == Break::WithShift).then(|| selected(&field)).flatten();
-        let first = text.chars().next().map_or(0, char::len_utf8);
+        // Half of a sign is a letter, too.
+        let is_letter = |event: &Event| matches!(event.input, Input::Letter(_));
+        let first = all.iter().take_while(|event| !is_letter(event)).count().max(1);
+        let mut stays = false;
         let done = match caret {
-            Some((start, _)) if first < text.len() => {
-                let (first, rest) = (letters(&text[..first]), letters(&text[first..]));
-                self.send(&first, route, None, ticket)?;
-                if stays_before(&field, &had, start, ticket) {
+            Some((start, _)) if first < all.len() => {
+                let (first, rest) = all.split_at(first);
+                self.send(first, route, None, ticket)?;
+                stays = stays_before(&field, &had, start, ticket);
+                if stays {
                     let over = match text.starts_with(is_from_right) {
                         true => "left",
                         false => "right",
@@ -96,23 +105,22 @@ impl Runner {
                     let over = plan(&Action::Press(vec![over]), &Held::default(), self.pointer());
                     self.send(&over, route, None, ticket)?;
                 }
-                self.send(&rest, route, None, ticket)?
+                self.send(rest, route, None, ticket)?
             }
             _ => self.send(&all, route, None, ticket)?,
         };
-        let is_right = |holds: &str| match facts.is_list() {
-            true => has_chosen(text, holds),
-            false => has_taken(&had, &over, text, holds),
+        let not_seen = |what| {
+            let refused = Refusal::saying(NotDone::NotSeen, what);
+            Err(refused.unless_stopped(ticket).since(done.at))
         };
         let shows_all = breaks != Break::Return;
         match wait_for(&field, &had, is_right, shows_all, done.at, ticket) {
+            // An editor like that can lose its caret again.
+            Some(_) if stays && !field.value().is_some_and(|holds| is_right(&holds)) => not_seen(MIXED_UP),
             Some(at) => Ok(Some(Done { at, ..done })),
             // An editor of code draws its text elsewhere, and a page can take the keys to another field.
             None if breaks == Break::Return || !self.is_with(&field, app.pid) => Ok(Some(done)),
-            None => {
-                let refused = Refusal::saying(NotDone::NotSeen, NOT_SHOWN);
-                Err(refused.unless_stopped(ticket).since(done.at))
-            }
+            None => not_seen(NOT_SHOWN),
         }
     }
 
