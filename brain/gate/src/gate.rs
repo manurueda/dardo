@@ -638,7 +638,7 @@ impl Gate {
         let comes_back = || self.user.takes_back() && dardo_undo::way(cmd, &verdict.lands_on) == Some(Way::Writes);
         match cmd.verb {
             // They press nothing, whatever they are over.
-            Verb::Move(_) | Verb::Scroll { .. } | Verb::Report => false,
+            Verb::Move(_) | Verb::Scroll { .. } | Verb::Report(_) => false,
             Verb::Drag { .. } | Verb::Repeat(Repeating::Begins(_)) => true,
             // Whoever checked it has read the name, too: "Login Items" is no login.
             Verb::Click { .. } | Verb::Double(_) => acts || is_unseen(cmd, on),
