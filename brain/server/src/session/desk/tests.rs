@@ -815,6 +815,30 @@ async fn nothing_is_written_to_somebody_whom_nobody_named() {
     assert_eq!(world.app.values("confirm.request", "summary"), [""; 0]);
 }
 
+/// A command that destroys goes into a script by their yes, and what their card cuts off nobody has said yes to.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn they_read_all_of_a_command_that_goes_into_a_script() {
+    for (fits, asked, hears) in [
+        (Some(true), &["Type “rm -rf old” in “clean_up.sh”?"][..], "(ok)"),
+        (Some(false), &[], "cannot show all of that"),
+        (None, &[], "dangerous shell text"),
+    ] {
+        let (world, live) = world(who_wants_no_questions(), judged_by_words());
+        let mut script = named("AXTextArea", "clean_up.sh");
+        script["app"] = json!("com.microsoft.VSCode");
+        world.app.focused.replace(Some(script));
+        world.app.fits.set(fits);
+        world.app.says_yes.set(true);
+        let desk = desk(&world, &live).await;
+        desk.tell(heard("write the script that cleans up", false));
+        let typed = desk.take_turn().unwrap().act("type \"rm -rf old\"").await;
+        let typed = typed.unwrap().to_string();
+        assert_eq!(world.app.values("confirm.request", "summary"), asked, "{fits:?}");
+        assert_eq!(world.app.lines().len(), asked.len(), "{fits:?}: {typed}");
+        assert!(typed.contains(hears), "{typed}");
+    }
+}
+
 /// They open the chats themselves, and say no name.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_message_goes_to_whom_the_model_sees_there() {

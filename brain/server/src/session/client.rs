@@ -731,12 +731,17 @@ impl Client {
     /// Whether the card of a question shows all of these words: nobody can say yes for good to what it cuts off. An app
     /// that does not know may cut them.
     pub async fn fits(&self, words: &str) -> bool {
+        self.shows_all(words).await == Some(true)
+    }
+
+    /// The same. `None`: an app that does not know.
+    pub async fn shows_all(&self, words: &str) -> Option<bool> {
         let query = AxQuery {
             fits: Some(words.into()),
             ..AxQuery::default()
         };
         let found = self.ask(query, FITS_WITHIN).await;
-        found.is_some_and(|found| found.fits == Some(true))
+        found?.fits
     }
 
     /// What has the keys once they are where the last line put them, of an app

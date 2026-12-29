@@ -80,6 +80,8 @@ pub struct Ask {
     pub held: BTreeSet<Hold>,
     /// It hides something of what it does, so nothing that they said before is a yes to it.
     pub needs_yes: bool,
+    /// It writes what destroys something. A yes to that counts only where they can read all of `summary`.
+    pub is_read_whole: bool,
     /// The user wants no questions: whoever shows them this says yes for them
     /// once they had the time to stop it.
     pub by_itself: bool,
@@ -1040,6 +1042,7 @@ impl Gate {
             reason: verdict.reason.clone(),
             held: self.keyboard.held(),
             needs_yes: verdict.needs_yes,
+            is_read_whole: self.writes_script(cmd, verdict),
             by_itself,
             pays: pays_again,
             told_in: tongue,

@@ -24,10 +24,10 @@ use crate::typed_line::{is_a_sentence, leaves_field_at};
 use crate::verdict::{Action, Verdict};
 use crate::words::button_does;
 
-pub(crate) const DANGEROUS: &str = "dangerous shell text";
+pub const DANGEROUS: &str = "dangerous shell text";
 /// For the model.
 const BEHIND_A_TAB: &str = "a Tab in it may leave this file: type what is before it, press tab, then type the rest";
-const TOO_MUCH: &str =
+pub const TOO_MUCH: &str =
     "the question about it cannot show all of that: type fewer such commands at once, each on one line";
 
 /// With the keys of Vim an editor takes ":!rm old" and "!!rm old" for orders, and for no lines of the file. "![" begins a
