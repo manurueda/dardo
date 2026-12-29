@@ -41,6 +41,7 @@ struct State {
     again: Option<Duration>,
     told: Option<(Instant, HashMap<String, Attribute>)>,
     is_field: bool,
+    counts: Option<usize>,
     form: Option<fn(&str) -> String>,
     is_busy_after: bool,
     hides_what_is_in_it: bool,
@@ -173,6 +174,11 @@ impl FakeElement {
             "AXValue",
             "AXFocused",
         ])
+    }
+
+    /// So many letters, as the element counts them: it says yes to a selection of more, and does nothing.
+    pub fn counting(self: Arc<Self>, letters: usize) -> Arc<Self> {
+        self.change(|state| state.counts = Some(letters))
     }
 
     /// Gives whatever is written in it a form of its own.
@@ -330,7 +336,9 @@ impl Element for FakeElement {
         if state.is_busy_after && matches!(value, Attribute::Text(_)) {
             state.silent.insert("AXValue".into(), Unanswered::NoReply);
         }
-        if state.deaf.iter().any(|deaf| deaf == name) {
+        let is_deaf = state.deaf.iter().any(|deaf| deaf == name);
+        let is_beyond = |range: (usize, usize)| state.counts.is_some_and(|counts| range.0 + range.1 > counts);
+        if is_deaf || value.clone().range().is_some_and(is_beyond) {
             return true;
         }
         match state.late {

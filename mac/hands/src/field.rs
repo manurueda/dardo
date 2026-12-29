@@ -232,7 +232,8 @@ pub fn tells(field: &Handle, ticket: &Ticket, mut is_so: impl FnMut() -> bool) -
 /// can ignore cmd+a, and the next text would go after the old one.
 pub struct Selection {
     field: Handle,
-    length: usize,
+    /// As the field counts it. `None`: there is nothing in it.
+    range: Option<(usize, usize)>,
     /// Of the text, which is not kept.
     print: u64,
 }
@@ -254,13 +255,13 @@ impl Selection {
         let Some(value) = field.value() else {
             return Err(Refusal::new(NotDone::StaleTarget));
         };
-        let length = value.encode_utf16().count();
-        if !select(&field, (0, length), ticket) {
-            return Err(Refusal::new(NotDone::SelectionUnverified));
-        }
+        let range = match is_bare(&value) && is_in_page(&field) {
+            true => None,
+            false => Some(select_all(&field, &value, ticket)?),
+        };
         Ok(Selection {
             field,
-            length,
+            range,
             print: print(&value),
         })
     }
@@ -272,7 +273,7 @@ impl Selection {
         let is_it = |other: &Handle| self.field.is(&**other);
         let as_it_was = open_field(app).as_ref().is_some_and(is_it)
             && wanted.is_none_or(is_it)
-            && selected(&self.field) == Some((0, self.length));
+            && self.range.is_none_or(|range| selected(&self.field) == Some(range));
         let value = self.field.value().filter(|value| print(value) == self.print);
         let (Some(value), Some(facts), true) = (value, self.field.facts(), as_it_was) else {
             return Err(Refusal::new(NotDone::StaleTarget));
@@ -299,6 +300,33 @@ impl Selection {
         // Not once more: it may be there, and would be there twice.
         Err(Refusal::new(NotDone::ReplacementUnverified))
     }
+}
+
+/// An editor of a page that holds nothing says that it has a line, or a sign that nobody sees. It puts its caret back when
+/// that is selected.
+fn is_bare(text: &str) -> bool {
+    let line = text.trim_matches(['\u{feff}', '\u{200b}']);
+    !text.is_empty() && matches!(line, "" | "\n" | "\r\n")
+}
+
+/// Selects all of `text`, which the field holds, and says how much that is for the field. A page counts no end of a
+/// paragraph, though its text has one, and does nothing when it is asked for more than it counts.
+fn select_all(field: &Handle, text: &str, ticket: &Ticket) -> Result<(usize, usize), Refusal> {
+    let length = text.encode_utf16().count();
+    if select(field, (0, length), ticket) {
+        return Ok((0, length));
+    }
+    let counted = length - text.matches('\n').count();
+    let flat = |text: &str| text.split_whitespace().collect::<String>();
+    let is_all = || {
+        field
+            .text("AXSelectedText")
+            .is_some_and(|selected| flat(&selected) == flat(text))
+    };
+    if counted < length && select(field, (0, counted), ticket) && is_all() {
+        return Ok((0, counted));
+    }
+    Err(Refusal::new(NotDone::SelectionUnverified))
 }
 
 /// Whoever goes on with a text does it at its end. An app that gives a field the
@@ -780,6 +808,40 @@ mod tests {
             let selection = select(&field).unwrap();
             assert_eq!(replace(selection, &field, "Oslo"), Ok(true), "{in_page}");
         }
+    }
+
+    /// Each paragraph is an element of its own there, and what is between them is none of its letters.
+    #[test]
+    fn a_page_counts_no_ends_of_paragraphs() {
+        let paragraphs = |selected: &str| {
+            let field = super::tests::field("Hello Ada\nbye").writing().counting(12);
+            field.with("AXSelectedText", Attribute::Text(selected.into()))
+        };
+        let field = paragraphs("Hello Adabye");
+        assert_eq!(select(&field).unwrap().range, Some((0, 12)));
+        let tried = ["AXSelectedTextRange = 13 from 0", "AXSelectedTextRange = 12 from 0"];
+        assert_eq!(field.done(), tried);
+        // Some of the ends are letters there, so that this is less than all of it.
+        let refused = select(&paragraphs("Hello Adaby"))
+            .map(drop)
+            .map_err(|refused| refused.error);
+        assert_eq!(refused, Err("selection_unverified".into()));
+    }
+
+    /// Such an editor puts its caret back, and whoever waits for the selection never sees it.
+    #[test]
+    fn nothing_is_selected_in_an_empty_editor() {
+        for empty in ["\n", "\r\n", "\u{feff}\n", "\u{feff}", "\u{200b}\n"] {
+            let field = FakeElement::new("AXTextArea").of(42).holding(empty);
+            let field = field.around(&[FakeElement::new("AXGroup")]).writing().counting(0);
+            let _page = in_a_page(&field);
+            let selection = select(&field).unwrap();
+            assert_eq!(replace(selection, &field, "Hello"), Ok(false), "{empty:?}: with keys");
+            assert_eq!(field.done(), [""; 0]);
+        }
+        // A line that is empty is something in an app.
+        let field = super::tests::field("\n").writing();
+        assert_eq!(select(&field).unwrap().range, Some((0, 1)));
     }
 
     #[test]
