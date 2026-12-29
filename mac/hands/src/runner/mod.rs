@@ -29,6 +29,7 @@ mod stays;
 mod tab;
 #[cfg(test)]
 mod tests;
+mod theirs;
 mod undo;
 
 use std::process;
@@ -39,6 +40,7 @@ use dardo_protocol::{Mode, NotDone};
 use dardo_system::{Desk, Handle, OwnWindows, Point, Process, Window};
 use dardo_undo::Taken;
 
+use self::theirs::WorksIn;
 use self::undo::{Keeper, changes_nothing};
 use crate::brake::{Brake, Ticket};
 use crate::came_up::CameUp;
@@ -89,6 +91,8 @@ pub struct Runner {
     /// The app behind the others that the last line went to. The next one
     /// goes there too when it does not say where.
     app: Option<There>,
+    /// The window of it that the last line was about, while nothing comes to the front.
+    works_in: Option<WorksIn>,
     /// The field that the last click put the caret in, until a line may have
     /// moved it.
     field: Option<Handle>,
@@ -134,6 +138,7 @@ impl Runner {
             held: Held::default(),
             pace: None,
             app: None,
+            works_in: None,
             field: None,
             begun: None,
             selection: None,
@@ -190,6 +195,9 @@ impl Runner {
         let selection = self.selection.take();
         if !leaves_the_caret(order) {
             self.field = None;
+        }
+        if scope.mode == Mode::Drive {
+            self.works_in = None;
         }
         if same_tab::writes(order) {
             self.written = self.written.wrapping_add(1);
@@ -263,6 +271,7 @@ impl Runner {
     /// What comes now does not go on from the lines until now.
     pub fn forget(&mut self) {
         self.app = None;
+        self.works_in = None;
         self.field = None;
         self.begun = None;
         self.clicked = None;
@@ -280,6 +289,7 @@ impl Runner {
         let app = if is_another { self.front() } else { front };
         let app = app.filter(|app| app.pid != process::id() as i32);
         self.app = app.map(|app| There { app, went: None });
+        self.works_in = None;
     }
 
     /// Everything goes up where it went down. The names of what did.

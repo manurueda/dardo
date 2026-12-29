@@ -22,7 +22,7 @@ use crate::tabs::shown_by;
 
 /// In points. What is lower has no field to type in: the address of a link that a
 /// browser shows over its page.
-const LOWEST: f64 = 40.0;
+pub(super) const LOWEST: f64 = 40.0;
 
 impl Runner {
     /// Before a button goes down. A window that does not come in time is clicked as
@@ -144,7 +144,7 @@ fn is_over_theirs(look: &Look, window: &Window, front: Option<i32>) -> bool {
 }
 
 /// The same window as its app tells of it, and whether that is its main one.
-fn told_of(app: &Handle, window: &Window) -> Option<(Handle, bool)> {
+pub(super) fn told_of(app: &Handle, window: &Window) -> Option<(Handle, bool)> {
     let told: [_; 2] = app.read(&["AXMainWindow", "AXWindows"]).try_into().ok()?;
     let [main, all] = told;
     let is_it = |told: &Handle| {

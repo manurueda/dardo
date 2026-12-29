@@ -117,6 +117,11 @@ impl Runner {
             return self.type_behind(text, process, selection, ticket);
         }
         let root = self.desk.elements(process.pid);
+        if let Some(place) = action.place() {
+            self.works_at(&root, place);
+        } else if matches!(action, Action::Press(_) | Action::Hold(_)) {
+            self.wait_for_ours(process.pid, ticket)?;
+        }
         let at = Instant::now();
         if self.held.is_empty() && self.ask(&root, action, ticket)? {
             return Ok(Done::since(at));
@@ -154,6 +159,7 @@ impl Runner {
             }
             self.is_in_reach(&field, &root, ticket)?;
         }
+        self.wait_for_ours(process.pid, ticket)?;
         let done = self.send_behind(&Action::Type(text.into()), process, ticket)?;
         Ok(Done { secret, ..done })
     }
@@ -265,9 +271,10 @@ impl Runner {
         is_set
     }
 
-    /// The one with the caret, else the one that the last click was on.
+    /// The one with the caret, unless that is where the user writes, else the one that the last click was on.
     pub(super) fn field_of(&self, app: &Handle) -> Option<(Handle, Facts)> {
-        let fields = [app.focused(), self.field.clone()].into_iter().flatten();
+        let focused = app.focused().filter(|_| !self.are_theirs(app));
+        let fields = [focused, self.field.clone()].into_iter().flatten();
         let its_own = fields.filter(|field| field.pid() == app.pid());
         let mut known = its_own.filter_map(|field| field.facts().map(|facts| (field, facts)));
         known.find(|(_, facts)| facts.takes_text())

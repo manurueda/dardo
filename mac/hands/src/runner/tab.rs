@@ -50,7 +50,12 @@ impl Runner {
             // Whoever names it may want to see it.
             self.came_up.is_theirs(&tab.button);
         }
-        self.go_to(app, &goal, scope.mode == Mode::Drive, ticket)
+        let since = self.begins();
+        let done = self.go_to(app, &goal, scope.mode == Mode::Drive, ticket)?;
+        if scope.mode == Mode::Background {
+            self.works_in_front(app.pid, since);
+        }
+        Ok(done)
     }
 
     /// Those that a line may act in, as they were used last.
@@ -119,8 +124,7 @@ impl Goal<'_> {
 
     /// The main window of its app is that one, or has that tab on.
     fn is_shown(&self, app: &Handle, until: Instant) -> bool {
-        let main = app.element("AXMainWindow").or_else(|| app.element("AXFocusedWindow"));
-        let Some(main) = main else { return false };
+        let Some(main) = main_of(app) else { return false };
         let Some(tab) = self.tab else {
             return main.is(&**self.window);
         };
@@ -132,6 +136,11 @@ impl Goal<'_> {
         let mut tabs = tabs_in(&main, until).into_iter().enumerate();
         tabs.any(|(place, now)| now.is_on != Some(false) && is_it(place, &now))
     }
+}
+
+/// The window that an app shows before its others. The keys can still be in one of them.
+pub(super) fn main_of(app: &Handle) -> Option<Handle> {
+    app.element("AXMainWindow").or_else(|| app.element("AXFocusedWindow"))
 }
 
 /// Of those that fit equally well it is the one that was used last.

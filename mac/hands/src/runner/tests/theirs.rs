@@ -1,0 +1,498 @@
+//! While Dardo works behind the windows, the user may write in another window of the same app. No key is for that one.
+
+use std::slice::from_ref;
+
+use super::tab::{bar, has, window};
+use super::*;
+use crate::menus::testing::{app_with, item, menu};
+
+/// The window of the user. That of the lines is 1, with [`INSIDE`] in it.
+const THEIRS: u32 = 3;
+const BESIDE: Rect = Rect::new(600.0, 100.0, 400.0, 300.0);
+/// Where another one opens.
+const NEW: Rect = Rect::new(200.0, 450.0, 400.0, 300.0);
+const REFUSED: Result<(), &str> = Err("not_in_background");
+const SAVE: &[Key] = &["cmd", "s"];
+
+/// Notes is in front with two windows, and a field in each. The user writes in theirs.
+struct Both {
+    world: World,
+    notes: Arc<FakeElement>,
+    ours: Arc<FakeElement>,
+    theirs: Arc<FakeElement>,
+    /// Theirs and ours.
+    windows: [Arc<FakeElement>; 2],
+}
+
+/// It takes a text by keys alone.
+fn field_for_keys() -> Arc<FakeElement> {
+    FakeElement::new("AXTextArea").of(NOTES).taking(&["AXFocused"])
+}
+
+/// A window with this in it.
+fn window_of(inside: &Arc<FakeElement>, title: &str, area: Rect) -> Arc<FakeElement> {
+    let _ = inside
+        .clone()
+        .placed(Rect::new(area.x + 40.0, area.y + 40.0, 100.0, 20.0));
+    let window = window(title, from_ref(inside)).of(NOTES).placed(area);
+    let _ = inside.clone().with("AXWindow", Attribute::Element(window.clone()));
+    window
+}
+
+fn gives_the_keys(app: &Arc<FakeElement>, to: &Arc<FakeElement>) {
+    let _ = app.clone().with("AXFocusedUIElement", Attribute::Element(to.clone()));
+}
+
+fn press(keys: &[Key]) -> Action {
+    Action::Press(keys.to_vec())
+}
+
+fn both() -> Both {
+    both_with(field_for_keys())
+}
+
+fn both_with(ours: Arc<FakeElement>) -> Both {
+    let (world, theirs) = (world(), field_for_keys().holding("Dear Nora"));
+    world.desk.open_window(THEIRS, NOTES, BESIDE);
+    let ours_lies = Rect::new(100.0, 100.0, 400.0, 300.0);
+    let windows = [window_of(&theirs, "Nora", BESIDE), window_of(&ours, "Trips", ours_lies)];
+    let notes = has(&world, NOTES, &windows);
+    gives_the_keys(&notes, &theirs);
+    Both {
+        world,
+        notes,
+        ours,
+        theirs,
+        windows,
+    }
+}
+
+impl Both {
+    fn run(&mut self, order: Order) -> Result<(), &'static str> {
+        code(self.world.run(order, &only_notes(Mode::Background))).map(drop)
+    }
+
+    fn act(&mut self, action: Action) -> Result<(), &'static str> {
+        self.run(Order::Act(action))
+    }
+
+    /// Dardo is about to work in its window, whoever has the keys.
+    fn goes_to_ours(&mut self) {
+        self.act(Action::Move(INSIDE)).unwrap();
+        self.world.sent.sent();
+    }
+}
+
+#[test]
+fn no_key_goes_into_the_window_where_the_user_writes() {
+    let mut both = both();
+    // It would do as much without a key.
+    let _ = both
+        .theirs
+        .clone()
+        .doing(&["AXConfirm"])
+        .taking(&["AXSelectedTextRange"]);
+    both.act(click(INSIDE)).unwrap();
+    for action in [
+        text("Hi Ada"),
+        press(&["cmd", "a"]),
+        press(&["delete"]),
+        press(&["return"]),
+        Action::Hold("shift"),
+    ] {
+        assert_eq!(both.act(action.clone()), REFUSED, "{action:?}");
+    }
+    assert!(both.world.sent.sent().is_empty() && both.theirs.done().is_empty());
+}
+
+#[test]
+fn nor_into_the_program_that_they_run_in_another_window_of_a_terminal() {
+    const TERMINAL: i32 = 703;
+    let mut world = world();
+    world.desk.open_app(TERMINAL, "Ghostty", "com.mitchellh.ghostty");
+    let [ours, theirs] = [(4, NEW), (THEIRS, BESIDE)].map(|(id, area)| {
+        world.desk.open_window(id, TERMINAL, area);
+        let screen = field_for_keys().holding("$ ").of(TERMINAL);
+        let window = window_of(&screen, "~", area).of(TERMINAL);
+        (window, screen)
+    });
+    let app = has(&world, TERMINAL, &[theirs.0, ours.0]);
+    gives_the_keys(&app, &theirs.1);
+    let behind = everywhere(Mode::Background);
+    world.act(click(Point::new(250.0, 500.0)), &behind).unwrap();
+    for action in [text("ls"), press(&["return"])] {
+        assert_eq!(world.act(action, &behind).map(drop), REFUSED);
+    }
+    assert!(world.sent.sent().is_empty());
+}
+
+#[test]
+fn whatever_a_line_names_says_where_the_next_keys_belong() {
+    type Line = fn(&Both) -> Order;
+    let lines: [Line; 5] = [
+        |_| Order::Act(Action::Move(INSIDE)),
+        |_| Order::Act(scroll(INSIDE, Reach::Bottom)),
+        |both| using(use_of(&both.ours, Deed::Focus)),
+        |_| Order::Tab(Tab::Named("Trips".into())),
+        |_| Order::Open("Notes".into()),
+    ];
+    for line in lines {
+        let mut both = both();
+        let ours = both.windows[1].clone();
+        both.world
+            .mac
+            .knows("notes", Place::App("/Applications/Notes.app".into()));
+        both.world.mac.opens_in(NOTES, "Notes");
+        both.world.mac.then(move || {
+            ours.set("AXMain", Attribute::Flag(true));
+        });
+        let line = line(&both);
+        both.run(line).unwrap();
+        // No field was clicked that could take it.
+        let refused = [both.act(text("Hi")), both.act(press(SAVE))];
+        assert_eq!((refused, both.world.keys()), ([REFUSED; 2], vec![]));
+    }
+}
+
+/// It needs no key for that, and what goes back later is in the same field.
+#[test]
+fn a_field_that_was_clicked_takes_its_text_while_they_write_elsewhere() {
+    let mut both = both_with(long_field());
+    let _ = both.theirs.clone().writing();
+    both.act(click(INSIDE)).unwrap();
+    let line = || "1".to_owned();
+    both.world.runner.keeps(Keeping {
+        line: line(),
+        all: false,
+    });
+    both.act(text("Hi Ada")).unwrap();
+    let holds = |field: &Arc<FakeElement>| (field.clone() as Handle).value().unwrap();
+    assert_eq!(
+        (holds(&both.ours), holds(&both.theirs)),
+        ("Hi Ada".into(), "Dear Nora".into())
+    );
+    let ticket = both.world.brake.ticket();
+    both.world.runner.take_back(&[line()], Mode::Background, &ticket);
+    assert_eq!(
+        (holds(&both.ours), holds(&both.theirs)),
+        (String::new(), "Dear Nora".into())
+    );
+    assert!(both.world.sent.sent().is_empty());
+}
+
+/// The text of the user stays where it is. Whoever waited for that would say that nothing was sent.
+#[test]
+fn what_leaves_is_the_text_of_the_line() {
+    let mut both = both_with(long_field());
+    let send = button().placed(Rect::new(300.0, 300.0, 50.0, 20.0));
+    let _ = both.windows[1].clone().around(&[both.ours.clone(), send.clone()]);
+    both.act(click(INSIDE)).unwrap();
+    both.act(text("Hi Ada")).unwrap();
+    let (ours, pressed) = (Arc::downgrade(&both.ours), send.clone());
+    let _ = both.ours.clone().meanwhile(move || {
+        if !pressed.done().is_empty() {
+            let _ = ours.upgrade().unwrap().holding("");
+        }
+    });
+    let order = using(use_of(&send, Deed::Press));
+    let ticket = both.world.brake.ticket();
+    let sent = both
+        .world
+        .runner
+        .run_to_send(&order, &only_notes(Mode::Background), &ticket);
+    assert_eq!(code(sent).map(drop), Ok(()));
+}
+
+#[test]
+fn the_keys_may_come_a_moment_after_the_line() {
+    let mut both = both();
+    both.goes_to_ours();
+    let (notes, ours) = (both.notes.clone(), both.ours.clone());
+    let came = later(&both.world, move |_| gives_the_keys(&notes, &ours));
+    assert_eq!(both.act(press(SAVE)), Ok(()));
+    came.join().unwrap();
+}
+
+/// The one that a line opens has the keys at once, and once it has closed its own they are in an older one. While the
+/// user is at it, too, nobody knows whose doing that is.
+#[test]
+fn the_keys_move_with_a_window_that_a_line_opens_or_closes() {
+    for (opens, is_touched) in [(true, false), (true, true), (false, false), (false, true)] {
+        let mut both = both();
+        both.goes_to_ours();
+        if opens {
+            both.world.desk.open_window(4, NOTES, NEW);
+            let field = field_for_keys();
+            let _window = window_of(&field, "To Ada", NEW);
+            gives_the_keys(&both.notes, &field);
+        } else {
+            both.world.desk.close_window(1);
+        }
+        if is_touched {
+            both.world.desk.touch();
+        }
+        let answer = if is_touched { REFUSED } else { Ok(()) };
+        assert_eq!(both.act(text("Hi")), answer, "it opens: {opens}, touched: {is_touched}");
+    }
+}
+
+/// Its app can still say that another window is before it.
+#[test]
+fn what_opens_for_a_line_has_the_keys_of_the_next() {
+    let mut both = both();
+    let field = field_for_keys();
+    let _window = window_of(&field, "To Ada", NEW);
+    let (desk, notes, new) = (both.world.desk.clone(), both.notes.clone(), field.clone());
+    both.world
+        .mac
+        .knows("notes", Place::App("/Applications/Notes.app".into()));
+    both.world.mac.opens_in(NOTES, "Notes");
+    both.world.mac.then(move || {
+        desk.open_window(4, NOTES, NEW);
+        gives_the_keys(&notes, &new);
+    });
+    both.run(Order::Open("Notes".into())).unwrap();
+    assert_eq!(both.act(text("Hi")), Ok(()));
+}
+
+/// Such as cmd+` to the next one.
+#[test]
+fn the_keys_stay_where_those_of_dardo_led_them() {
+    let mut both = both();
+    gives_the_keys(&both.notes, &both.ours);
+    both.goes_to_ours();
+    both.act(press(&["cmd", "`"])).unwrap();
+    gives_the_keys(&both.notes, &both.theirs);
+    assert_eq!(both.act(text("Hi")), Ok(()), "nobody else can have done it");
+    both.world.desk.touch();
+    assert_eq!(both.act(text("Hi")), Ok(()), "they did something elsewhere");
+    both.world.desk.touch();
+    gives_the_keys(&both.notes, &both.ours);
+    assert_eq!(both.act(text("Hi")), REFUSED, "they came there");
+}
+
+/// One with tools or colours stands beside the window that it is for, and leaves the keys to that.
+#[test]
+fn a_press_on_a_panel_leaves_the_keys_where_they_were() {
+    let some = |layer, subrole: &str, height| (layer, subrole.to_owned(), height);
+    for (layer, subrole, height) in [
+        some(3, "AXStandardWindow", 200.0),
+        some(0, "AXFloatingWindow", 200.0),
+        some(0, "AXStandardWindow", 30.0),
+    ] {
+        let mut both = both();
+        gives_the_keys(&both.notes, &both.ours);
+        both.goes_to_ours();
+        let area = Rect::new(200.0, 450.0, 200.0, height);
+        both.world.desk.show(Window {
+            id: 5,
+            pid: NOTES,
+            owner: "Notes".into(),
+            layer,
+            area,
+            alpha: 1.0,
+        });
+        let colour = button().placed(Rect::new(210.0, 455.0, 20.0, 20.0));
+        let panel = window("Colours", from_ref(&colour)).of(NOTES).placed(area);
+        let panel = panel.with("AXSubrole", Attribute::Text(subrole));
+        let [theirs, ours] = both.windows.clone();
+        let _ = both.notes.clone().around(&[theirs, ours, panel]);
+        both.act(click(Point::new(215.0, 460.0))).unwrap();
+        assert_eq!(colour.done(), ["AXPress"]);
+        assert_eq!(both.act(press(SAVE)), Ok(()), "for the window below");
+        gives_the_keys(&both.notes, &colour);
+        assert_eq!(both.act(press(SAVE)), Ok(()), "for the panel");
+    }
+}
+
+/// A sheet hangs on its window, and what has the keys can be a window itself.
+#[test]
+fn the_window_with_the_keys_is_found_from_wherever_they_are() {
+    for in_ours in [true, false] {
+        let mut both = both();
+        both.goes_to_ours();
+        both.world.desk.touch();
+        let window = both.windows[usize::from(in_ours)].clone();
+        let name = field_for_keys();
+        let sheet = FakeElement::new("AXSheet").of(NOTES).around(from_ref(&name));
+        let _ = window.clone().around(from_ref(&sheet));
+        let _ = name.clone().with("AXWindow", Attribute::Element(sheet));
+        for has_the_keys in [&name, &window] {
+            gives_the_keys(&both.notes, has_the_keys);
+            assert_eq!(both.act(press(SAVE)), if in_ours { Ok(()) } else { REFUSED });
+        }
+    }
+}
+
+#[test]
+fn an_app_that_does_not_say_where_the_keys_are_gets_them() {
+    let silent = || FakeElement::new("AXApplication").of(NOTES);
+    let nowhere = FakeElement::new("AXGroup").of(NOTES);
+    let of_no_window = silent().with("AXFocusedUIElement", Attribute::Element(nowhere));
+    for (app, answer) in [
+        (silent(), Ok(())),
+        (of_no_window, Ok(())),
+        // It names no element, and still the window.
+        (
+            silent().with("AXFocusedWindow", Attribute::Element(both().windows[0].clone())),
+            REFUSED,
+        ),
+    ] {
+        let mut both = both();
+        both.goes_to_ours();
+        both.world.desk.describe(NOTES, app);
+        assert_eq!(both.act(press(SAVE)), answer);
+    }
+}
+
+/// Nor does every app say what is at a place. Its window is there all the same.
+#[test]
+fn the_window_of_a_place_is_known_without_the_app() {
+    let mut both = both();
+    let _ = both.notes.clone().answering_for_all();
+    both.goes_to_ours();
+    assert_eq!(both.act(press(SAVE)), REFUSED);
+}
+
+/// They can be in it again before the next line.
+#[test]
+fn an_app_that_is_not_in_front_gets_its_keys_wherever_they_are() {
+    let mut both = both();
+    both.goes_to_ours();
+    both.world.desk.bring_forward(CHAT);
+    assert_eq!(both.act(press(SAVE)), Ok(()));
+    both.world.desk.bring_forward(NOTES);
+    assert_eq!(both.act(press(SAVE)), REFUSED);
+    // A helper that nobody sees changes nothing.
+    both.world.desk.open_app(900, "Mouse", "org.example.mouse");
+    both.world.desk.leave_the_dock(900);
+    assert_eq!(both.act(press(SAVE)), REFUSED);
+}
+
+/// "Write hello here" is for where the user is.
+#[test]
+fn what_is_asked_anew_goes_where_they_are() {
+    let mut both = both();
+    assert_eq!(both.act(text("Hi")), Ok(()));
+    both.goes_to_ours();
+    both.world.runner.forget();
+    assert_eq!(both.act(text("Hi")), Ok(()));
+    both.goes_to_ours();
+    let notes = both.world.desk.process(NOTES);
+    both.world.runner.stay(notes, Instant::now());
+    assert_eq!(both.act(text("Hi")), Ok(()));
+}
+
+#[test]
+fn who_goes_to_another_window_gets_nothing_of_the_text_under_way() {
+    for leaves in [true, false] {
+        let mut both = both();
+        gives_the_keys(&both.notes, &both.ours);
+        let (desk, notes, theirs) = (both.world.desk.clone(), both.notes.clone(), both.theirs.clone());
+        both.world.sent.after(1, move || {
+            desk.touch();
+            if leaves {
+                gives_the_keys(&notes, &theirs);
+            }
+        });
+        let done = both.act(text("Hi Ada, the boat leaves at nine and the train at ten"));
+        let came = both.world.sent.sent().len();
+        assert_eq!((done, came), if leaves { (Err("not_seen"), 1) } else { (Ok(()), 3) });
+    }
+}
+
+/// The look at the panels comes after that at the window, and before the first letter.
+#[test]
+fn nor_who_goes_there_right_before_it() {
+    let mut both = both();
+    gives_the_keys(&both.notes, &both.ours);
+    let (desk, notes, theirs) = (
+        both.world.desk.clone(),
+        Arc::downgrade(&both.notes),
+        both.theirs.clone(),
+    );
+    let _ = both.notes.clone().meanwhile(move || {
+        let notes = notes.upgrade().unwrap();
+        if desk.touches() == 0 && notes.was_asked("AXFocusedWindow") {
+            desk.touch();
+            gives_the_keys(&notes, &theirs);
+        }
+    });
+    let named = using(use_of(&both.ours, Deed::Type("Hi".into())));
+    assert_eq!((both.run(named), both.world.sent.sent()), (Err("not_seen"), vec![]));
+}
+
+/// Whoever puts it back sees for itself where the keys are. The next line goes on in the window of the last one.
+#[test]
+fn what_goes_back_does_so_in_its_own_window() {
+    let rich = long_field().around(&[FakeElement::new("AXStaticText")]);
+    let mut both = both_with(rich);
+    let page = FakeElement::new("AXWebArea").of(NOTES).around(from_ref(&both.ours));
+    let _ = both.windows[1].clone().around(&[page]);
+    gives_the_keys(&both.notes, &both.ours);
+    let writes = |both: &Both, words: &'static str| {
+        let field = both.ours.clone();
+        both.world.sent.after(1, move || drop(field.clone().holding(words)));
+    };
+    let line = "1".to_owned();
+    both.world.runner.keeps(Keeping {
+        line: line.clone(),
+        all: false,
+    });
+    writes(&both, "Hi");
+    both.act(text("Hi")).unwrap();
+    both.act(Action::Move(BESIDE.center())).unwrap();
+    both.world.sent.sent();
+    writes(&both, "");
+    let ticket = both.world.brake.ticket();
+    both.world.runner.take_back(&[line], Mode::Background, &ticket);
+    assert_eq!(both.world.keys(), [("delete", To::Process(NOTES))]);
+    assert_eq!(both.act(press(SAVE)), REFUSED);
+}
+
+#[test]
+fn a_command_is_not_chosen_for_their_window() {
+    let mut both = both();
+    let save = item("Save");
+    let menus: Handle = app_with(&[menu("Notes", &[]), menu("File", from_ref(&save))]);
+    let bar = menus.element("AXMenuBar").unwrap();
+    let _ = both.notes.clone().with("AXMenuBar", Attribute::Element(bar));
+    both.goes_to_ours();
+    let choose = || Order::Choose("File > Save".into());
+    assert_eq!((both.run(choose()), save.done().len()), (REFUSED, 0));
+    gives_the_keys(&both.notes, &both.ours);
+    assert_eq!((both.run(choose()), save.done().len()), (Ok(()), 1));
+}
+
+/// With the tabs of macOS each has a window of its own, and the one of before says nothing any more.
+#[test]
+fn a_tab_that_is_a_window_of_its_own_is_the_one_for_the_next_keys() {
+    let mut world = world();
+    let ((old, tabs), (new, _)) = (bar(&["Audio", "Invoices"], 1), bar(&["Audio", "Invoices"], 0));
+    let [old, new] = [("Invoices", old), ("Audio", new)].map(|(name, bar)| window(name, &[bar]).of(NOTES));
+    let app = has(&world, NOTES, &[old]);
+    let (me, pressed) = (Arc::downgrade(&app), tabs[0].clone());
+    let app = app.meanwhile(move || {
+        if !pressed.done().is_empty() {
+            let _ = me
+                .upgrade()
+                .unwrap()
+                .with("AXMainWindow", Attribute::Element(new.clone()));
+        }
+    });
+    let behind = only_notes(Mode::Background);
+    world.run(Order::Tab(Tab::Named("Audio".into())), &behind).unwrap();
+    world.desk.touch();
+    let shown = (app.clone() as Handle).element("AXMainWindow").unwrap();
+    let _ = app.with("AXFocusedWindow", Attribute::Element(shown));
+    world.act(press(SAVE), &behind).unwrap();
+}
+
+/// There a click brings its window to the front.
+#[test]
+fn who_drives_goes_by_what_is_in_front() {
+    let mut both = both();
+    both.goes_to_ours();
+    both.world.desk.touch();
+    assert!(both.world.act(text("Hi"), &only_notes(Mode::Drive)).is_ok());
+}
