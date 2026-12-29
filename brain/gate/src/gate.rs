@@ -468,8 +468,13 @@ impl Gate {
                 verdict.needs_yes = true;
             }
         }
-        // Their yes is to whatever it may do. What they are asked is about what is known.
-        let settled = verdict.does.clone();
+        // Their yes is to whatever it may do, and one to a text is none to send it. What they are asked is about what is
+        // known.
+        let is_a_text = cmd.typed().is_some() && !cmd.presses_return();
+        let settled = match verdict.does.clone() {
+            None if is_a_text => Some(&Effect::all() - &[Effect::Sends].into()),
+            does => does,
+        };
         if verdict.action == Action::Confirm && does.is_some() {
             verdict.does = does;
         }
