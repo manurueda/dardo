@@ -622,7 +622,7 @@ mod tests {
         sleep(Duration::from_millis(ms))
     }
 
-    #[tokio::test(flavor = "local")]
+    #[tokio::test(flavor = "local", start_paused = true)]
     async fn a_line_says_on_what_kind_of_thing_it_was_and_in_which_other_app() {
         let world = World::new();
         let trace = world.begins("tell Nora about the note");
@@ -632,6 +632,7 @@ mod tests {
             world.runs(&trace, "press tab");
         }
         drop(trace);
+        after(3000).await;
         let order = Order::from(world.order());
         let where_it_was = |did: &OrderLine| (did.app.clone(), did.kind.clone());
         let [notes, area] = ["Notes", "textarea"].map(|name| Some(name.to_owned()));
