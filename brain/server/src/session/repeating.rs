@@ -824,6 +824,7 @@ impl Turns<'_> {
         let could_not_check = self.no_more.borrow().as_ref().is_some_and(is_refused) || one.is_long_ago(now());
         self.waits_no_more(&one.id);
         match (why, &one.wish.is) {
+            (Over::Ended, _) => {}
             (Over::InVain, _) => self.explains(one, &texts.in_vain(&one.wish.what)),
             // The card has room for a line, and why is more than that.
             (Over::Never(why), _) => {
