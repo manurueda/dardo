@@ -13,6 +13,9 @@ pub(super) const PLAN: &str = "https://www.figma.com/design/AbCdEf0123456789GhIj
 pub(super) const ANOTHER_PLAN: &str = "https://www.figma.com/design/ZyXwVu9876543210TsRqPo/Plan";
 pub(super) const NEWS: &str = "https://news.example.com/today";
 
+/// Less than Dardo waits for it, and more than the looks take on a quick one.
+const TO_COMPLETE: Duration = Duration::from_millis(80);
+
 /// A window of a browser as Chrome has them. The tab that was pressed last is
 /// on, and the window says the address of its page.
 pub(super) struct Web {
@@ -40,9 +43,11 @@ pub(super) struct Inside {
     /// in it that is not the address of the page.
     seen: usize,
     written: Option<String>,
+    written_at: Option<Instant>,
     has_the_keys: bool,
     pub once_written: Option<Box<dyn Fn() + Send>>,
-    /// What the browser puts behind an address after so many looks.
+    /// What the browser puts behind an address after so many looks, or once it
+    /// had [`TO_COMPLETE`] for it: a slow machine looks less often.
     pub completes: Option<(usize, &'static str)>,
     /// The field never gets the keys, or does not go where its address says.
     pub is_deaf: bool,
@@ -112,6 +117,7 @@ impl Web {
             match told.split_once(" = ") {
                 Some(("AXValue", text)) => {
                     inside.written = Some(text.trim_matches('"').into());
+                    inside.written_at = Some(Instant::now());
                     inside.once_written.take().iter().for_each(|happens| happens());
                 }
                 Some(_) => inside.has_the_keys = !inside.is_deaf,
@@ -128,8 +134,9 @@ impl Web {
         let title = format!("{} - Browser{}", shown.name, inside.says);
         let address = Attribute::Text(shown.address.clone());
         let _ = self.window.clone().titled(&title).with("AXDocument", address);
+        let has_time = inside.written_at.is_some_and(|at| at.elapsed() < TO_COMPLETE);
         match (&mut inside.written, &mut inside.completes) {
-            (Some(_), Some((looks, _))) if *looks > 0 => *looks -= 1,
+            (Some(_), Some((looks, _))) if *looks > 0 && has_time => *looks -= 1,
             (Some(written), completes @ Some(_)) => {
                 written.push_str(completes.take().unwrap().1);
                 let _ = self.field.clone().holding(written);
