@@ -35,6 +35,8 @@ fn message_box() -> Arc<FakeElement> {
     field.with("AXSelectedTextRange", Attribute::Range(0, 0))
 }
 
+const DRAFT: &str = "notranslate public-DraftEditor-content";
+
 fn of_class(element: Arc<FakeElement>, classes: &str) -> Arc<FakeElement> {
     element.with("AXDOMClassList", Attribute::Text(classes.into()))
 }
@@ -148,42 +150,80 @@ fn press(key: Key) -> Vec<Input> {
     vec![Input::KeyDown(key), Input::KeyUp(key)]
 }
 
-/// It does not hear then where the caret is and what is selected. A text went into two of its paragraphs at once, and a
-/// delete took one letter from the end in place of all that was selected. The page showed nothing of it, and it went out.
+/// It does not hear there where the caret is and what is selected: it writes and deletes where it had it last. A letter
+/// stood in the middle of another word, a text before the one that it was to replace, and what went out was not always
+/// what the page showed.
 #[test]
-fn behind_the_windows_draft_gets_nothing_that_it_would_mix_up() {
-    let draft = "notranslate public-DraftEditor-content";
+fn behind_the_windows_draft_gets_a_text_only_while_it_is_empty() {
     let press = |keys: &[Key]| Action::Press(keys.to_vec());
-    let holds = "One\nboats at noon";
-    let two = "Oneboats at noon";
-    for (class, has, selected, action, answer) in [
-        (draft, two, two, text("Hi"), Err("not_in_background")),
-        (draft, two, "", text("Hi"), Err("not_in_background")),
-        // Shift and Return begin a line in the same one.
-        (draft, holds, holds, text("Hi"), Ok(())),
-        (draft, holds, "", text("Hi"), Ok(())),
-        ("tiptap ProseMirror", two, two, text("Hi"), Ok(())),
-        (draft, holds, "boats", press(&["delete"]), Err("not_in_background")),
+    for (class, holds, selected, action, answer) in [
+        (DRAFT, "\n", "", text("Hi"), Ok(())),
+        (DRAFT, "boats", "", text("Hi"), Err("not_in_background")),
+        (DRAFT, "boats", "boats", text("Hi"), Err("not_in_background")),
+        // Nobody sees in which of several empty lines it has it.
+        (DRAFT, "\n\n\n", "", text("Hi"), Err("not_in_background")),
+        (DRAFT, "boats", "", press(&["delete"]), Err("not_in_background")),
         (
-            draft,
-            holds,
+            DRAFT,
+            "boats",
             "boats",
             press(&["alt", "forwarddelete"]),
             Err("not_in_background"),
         ),
-        (draft, holds, "", press(&["delete"]), Ok(())),
-        (draft, holds, "boats", press(&["right"]), Ok(())),
-        ("tiptap ProseMirror", two, "boats", press(&["delete"]), Ok(())),
+        (DRAFT, "boats", "", press(&["right"]), Ok(())),
+        ("tiptap ProseMirror", "boats", "boats", text("Hi"), Ok(())),
+        ("tiptap ProseMirror", "boats", "", press(&["delete"]), Ok(())),
     ] {
         let mut world = world();
-        let field = message_box().holding(holds).counting(has);
+        let field = message_box().holding(holds);
         let field = field.with("AXSelectedText", Attribute::Text(selected.into()));
         let field = world.show_with_keys(of_class(of_chrome(field), class));
         world.makes_in(&field, move |typed, _| (format!("{typed}{holds}"), typed.len()));
         let done = world.act(action, &only_notes(Mode::Background));
-        assert_eq!(done.map(drop), answer, "{class}: over {selected:?} of {has:?}");
+        assert_eq!(done.map(drop), answer, "{class}: {selected:?} of {holds:?}");
         assert_eq!(world.typed().is_empty(), answer.is_err());
     }
+}
+
+/// It goes along with what is written there, so its caret is behind that.
+#[test]
+fn draft_gets_more_of_a_text_that_was_begun_behind_the_windows() {
+    let press = |keys: &[Key]| Some(Action::Press(keys.to_vec()));
+    for (between, selected, answer) in [
+        (None, "", Ok(())),
+        (press(&["shift", "return"]), "", Ok(())),
+        (Some(click(INSIDE)), "", Ok(())),
+        (press(&["left"]), "", Err("not_in_background")),
+        (None, "Hello", Err("not_in_background")),
+    ] {
+        let mut world = world();
+        let field = of_class(of_chrome(message_box()), DRAFT).taking(&["AXFocused"]);
+        let field = world.show_with_keys(field);
+        world.makes_in(&field, |typed, _| (typed.into(), typed.len()));
+        let behind = only_notes(Mode::Background);
+        world.act(text("Hello"), &behind).unwrap();
+        let what = format!("{between:?}, over {selected:?}");
+        if let Some(between) = between {
+            world.act(between, &behind).unwrap();
+        }
+        let _ = field.with("AXSelectedText", Attribute::Text(selected.into()));
+        assert_eq!(world.act(text("👍 Ada"), &behind).map(drop), answer, "{what}");
+        // An arrow would go over the next letter.
+        assert!(!world.typed().contains(&Input::KeyDown("right")), "{what}");
+    }
+}
+
+/// Dardo went on with half of a text, and nobody was told.
+#[test]
+fn draft_has_to_show_a_text_as_it_is() {
+    let mut world = world();
+    let field = world.show_with_keys(of_class(of_chrome(message_box()), DRAFT));
+    world.makes_in(&field, |typed, _| (typed.replacen('d', "", 1), typed.len()));
+    let done = world.act(text("Hi Ada"), &only_notes(Mode::Background));
+    assert_eq!(done.map(drop), Err("not_seen"));
+    // And it is none that was begun well.
+    let done = world.act(text("!"), &only_notes(Mode::Background));
+    assert_eq!(done.map(drop), Err("not_in_background"));
 }
 
 /// The first letter of a text stood behind all others.
@@ -210,22 +250,17 @@ fn an_editor_that_leaves_its_caret_gets_it_over_the_first_letter() {
 /// In Draft its first half stood behind the second. In a box that is written from the right the arrow parted the two.
 #[test]
 fn half_of_a_sign_goes_out_alone_only_where_the_caret_is_known_to_stay() {
-    let draft = "notranslate public-DraftEditor-content";
     let sign = letters("👍");
     let apart = [&sign[..1], &press("right"), &sign[1..], &letters(" Ana")].concat();
     for (class, holds, wanted) in [
-        (draft, "", &apart),
-        (draft, "\n", &apart),
-        // The arrow would go over the next letter.
-        (draft, "Ana", &letters("👍 Ana")),
+        (DRAFT, "", &apart),
+        (DRAFT, "\n", &apart),
         ("tiptap ProseMirror", "", &letters("👍 Ana")),
     ] {
         let mut world = world();
         let field = of_class(of_chrome(message_box().holding(holds)), class);
         let field = world.show_with_keys(field);
-        if !holds.contains("Ana") {
-            world.writes_in(&field);
-        }
+        world.writes_in(&field);
         drop(world.act(text("👍 Ana"), &only_notes(Mode::Background)));
         assert_eq!(&world.typed(), wanted, "{class}, with {holds:?}");
     }
