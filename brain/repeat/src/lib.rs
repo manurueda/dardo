@@ -1056,7 +1056,7 @@ mod tests {
             panic!("no line")
         };
         match line.verb {
-            dardo_lines::Verb::Repeat(dardo_lines::repeating::Repeating::Begins(every)) => every,
+            dardo_lines::Verb::Repeat(dardo_lines::repeating::Repeating::Begins(every)) => *every,
             _ => panic!("{line:?}"),
         }
     }

@@ -88,7 +88,7 @@ mod tests {
             panic!("{line:?}")
         };
         let message = every.sends.clone().unwrap();
-        (Wish::of(every, |_, _| now()), message)
+        (Wish::of(*every, |_, _| now()), message)
     }
 
     #[tokio::test(start_paused = true)]

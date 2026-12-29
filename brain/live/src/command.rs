@@ -165,7 +165,7 @@ impl Command {
             "theirs" => theirs(rest)?,
             "wait" => Ok(wait(line)),
             "show" => Ok(Command::Show(Duration::from_millis(rest.parse().ok()?))),
-            "every" | "repeat" => match Grammar::default().read(line)? {
+            "every" | "repeat" | "watch" => match Grammar::default().read(line)? {
                 Ok(dardo_lines::Command {
                     verb: Verb::Repeat(line),
                     ..
@@ -929,6 +929,21 @@ mod tests {
             ("delegate \"tidy the", "unterminated quoted string"),
         ] {
             assert_eq!(Command::read(line), Some(Err(why.into())), "{line}");
+        }
+    }
+
+    #[test]
+    fn what_goes_on_by_itself_is_a_command_and_a_film_is_none() {
+        for line in [
+            "every 600 look \"See whether Ada has written\" until \"Ada has written\"",
+            "watch",
+            "watch download in \"Chrome\"",
+        ] {
+            let command = read(line);
+            assert!(matches!(command, Command::Repeat(Repeating::Begins(_))), "{command:?}");
+        }
+        for words in ["watch the film with her", "watch out", "every time she writes"] {
+            assert_eq!(Command::read(words), None, "{words}");
         }
     }
 

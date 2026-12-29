@@ -1,9 +1,10 @@
-//! What a line says of the things that Dardo does again and again: `every 600 look "…" until "…"`,
-//! `repeat r_1 stop`.
+//! What a line says of the things that Dardo does again and again, or once something is over:
+//! `every 600 look "…" until "…"`, `watch download`, `repeat r_1 stop`.
 
 use std::fmt::{self, Display, Formatter};
 
 use dardo_protocol::brain::RepeatKind;
+use dardo_protocol::ends::WorkKind;
 use dardo_text::text::{len, squash, strip};
 use serde::{Deserialize, Serialize};
 
@@ -15,15 +16,21 @@ const MAX_WORDS: usize = 160;
 /// "See whether she has answered, and if not, ask her": written as a look, nothing would go out.
 const ONLY_LOOKS: &str =
     "look sends nothing: write do to send it each time until that is so, or then to send it once it is";
+const ONLY_WATCHES: &str =
+    "watch only tells the user. Write what goes out as what follows: then \"Tell Ada that it is over\"";
 /// Whoever is asked about a message has to hear all of it.
 const NEEDS_ALL: &str = "a message needs all three: to \"NAME\" by \"APP\" saying \"WORDS\", or about \"WHAT\" in place of \
                          saying when its words are others each time";
+/// What a `watch` can go on with.
+const AFTER_WATCH: &[&str] = &["until", "then", "as", "in", "of", "to"];
+/// In seconds, for `watch`.
+const LOOKS_EVERY: u32 = 600;
 /// All of them, in place of the id of one.
 pub const ALL: &str = "all";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Repeating {
-    Begins(Every),
+    Begins(Box<Every>),
     /// One that goes on, by the id that the model was told, or [`ALL`].
     Changes {
         id: String,
@@ -49,6 +56,30 @@ pub struct Every {
     pub app: Option<String>,
     /// The message that goes out by it. This is no yes to it: only the user gives one.
     pub sends: Option<Message>,
+    /// Only of `watch`: what it waits for is one of these.
+    pub work: Option<WorkKind>,
+    /// Only of `watch`: some words of its name, or its number in the list that
+    /// the user was shown.
+    pub of: Option<String>,
+}
+
+impl Every {
+    fn new(seconds: u32, kind: RepeatKind, what: String) -> Every {
+        Every {
+            seconds,
+            kind,
+            what,
+            short: None,
+            is: None,
+            always: false,
+            then: None,
+            until: None,
+            app: None,
+            sends: None,
+            work: None,
+            of: None,
+        }
+    }
 }
 
 /// A message that goes out again and again: who gets it, in which app, and what it says.
@@ -182,26 +213,26 @@ pub(crate) fn every(rest: &str) -> Result<Repeating, String> {
         "tell" => RepeatKind::Tells,
         _ => return Err("every SECONDS needs look|do|tell \"what\"".into()),
     };
-    let mut every = Every {
-        seconds,
-        kind,
-        what: rest.text(name(kind), MAX_JOB)?,
-        short: None,
-        is: None,
-        always: false,
-        then: None,
-        until: None,
-        app: None,
-        sends: None,
-    };
+    let every = Every::new(seconds, kind, rest.text(name(kind), MAX_JOB)?);
+    more(every, rest)
+}
+
+/// What comes after that says until when, and what follows. It is the same for all of them.
+fn more(mut every: Every, mut rest: Rest<'_>) -> Result<Repeating, String> {
+    let kind = every.kind;
+    let watches = kind == RepeatKind::Watches;
     let (mut to, mut by, mut words) = (None, None, None);
     while !rest.0.is_empty() {
         match rest.word() {
+            word @ ("until" | "as") if watches => {
+                rest.text(word, MAX_WORDS)?;
+            }
             "until" if rest.is_text() => every.is = Some(rest.text("until", MAX_WORDS)?),
             "until" => every.until = Some(rest.until()?),
-            "times" => every.until = Some(rest.times()?),
+            "times" if !watches => every.until = Some(rest.times()?),
+            "always" if !watches => every.always = true,
+            "of" if watches => every.of = Some(rest.text("of", MAX_WORDS)?),
             "then" => every.then = Some(rest.text("then", MAX_JOB)?),
-            "always" => every.always = true,
             "as" => every.short = Some(rest.text("as", MAX_WORDS)?),
             "in" => every.app = Some(rest.text("in", MAX_WORDS)?),
             "to" => to = Some(rest.text("to", MAX_WORDS)?),
@@ -209,9 +240,11 @@ pub(crate) fn every(rest: &str) -> Result<Repeating, String> {
             "saying" => words = Some(Words::Same(rest.text("saying", MAX_JOB)?)),
             "about" => words = Some(Words::New(rest.text("about", MAX_WORDS)?)),
             other => {
-                return Err(format!(
-                    "every takes until|times|then|always|as|in|to|by|saying|about, not {other}"
-                ));
+                let takes = match watches {
+                    true => "watch takes then|in|of|to|by|saying|about",
+                    false => "every takes until|times|then|always|as|in|to|by|saying|about",
+                };
+                return Err(format!("{takes}, not {other}"));
             }
         }
     }
@@ -224,13 +257,53 @@ pub(crate) fn every(rest: &str) -> Result<Repeating, String> {
         _ => return Err(NEEDS_ALL.into()),
     };
     match (kind, &every.is, &every.then, &every.sends) {
+        (RepeatKind::Watches, _, None, Some(_)) => Err(ONLY_WATCHES.into()),
+        (RepeatKind::Watches, ..) => Ok(Repeating::Begins(Box::new(every))),
         (RepeatKind::Looks, None, ..) => Err("look needs what is so then: until \"she has written\"".into()),
         (RepeatKind::Looks, _, None, Some(_)) => Err(ONLY_LOOKS.into()),
         (RepeatKind::Tells, Some(_), ..) => Err("tell looks at nothing: until 22:00 or times 5".into()),
         (RepeatKind::Tells, .., Some(_)) => Err("tell is for the user alone: what goes to others is a do".into()),
         (_, None, Some(_), _) => Err("then needs what has to be so: until \"she has written\"".into()),
-        _ => Ok(Repeating::Begins(every)),
+        _ => Ok(Repeating::Begins(Box::new(every))),
     }
+}
+
+/// "watch", "watch download" and "watch in \"Chrome\"" are lines, and "watch the film until the end" is none. After a kind
+/// nobody means words: whoever writes them wrong hears what is missing.
+pub(crate) fn is_watch(rest: &str) -> bool {
+    let (work, mut rest) = after_work(rest);
+    let is_whole = rest.0.is_empty() || rest.is_text();
+    is_whole || AFTER_WATCH.contains(&rest.word()) && (work.is_some() || rest.is_text())
+}
+
+/// The kind that a `watch` says first, or `None`, and the rest.
+fn after_work(rest: &str) -> (Option<WorkKind>, Rest<'_>) {
+    let mut rest = Rest(strip(rest));
+    let work = work(Rest(rest.0).word());
+    if work.is_some() {
+        rest.word();
+    }
+    (work, rest)
+}
+
+fn work(word: &str) -> Option<WorkKind> {
+    match word {
+        "download" => Some(WorkKind::Download),
+        "command" => Some(WorkKind::Command),
+        _ => None,
+    }
+}
+
+/// `watch` and what comes after it: until something that is at work is over.
+/// Where the computer cannot tell, somebody looks every [`LOOKS_EVERY`].
+pub(crate) fn watch(rest: &str) -> Result<Repeating, String> {
+    let (work, mut rest) = after_work(rest);
+    // As an `every` begins. But what they read of it is Dardo's to say, who knows what it waits for.
+    if rest.is_text() {
+        rest.text("watch", MAX_JOB)?;
+    }
+    let watch = Every::new(LOOKS_EVERY, RepeatKind::Watches, String::new());
+    more(Every { work, ..watch }, rest)
 }
 
 /// `repeat` and what comes after it.
@@ -283,12 +356,18 @@ impl Display for Repeating {
 
 impl Display for Every {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        write!(f, "every {} {} {}", self.seconds, name(self.kind), quote(&self.what))?;
+        match (self.kind, self.work) {
+            (RepeatKind::Watches, None) => write!(f, "watch")?,
+            (RepeatKind::Watches, Some(WorkKind::Download)) => write!(f, "watch download")?,
+            (RepeatKind::Watches, Some(_)) => write!(f, "watch command")?,
+            (kind, _) => write!(f, "every {} {} {}", self.seconds, name(kind), quote(&self.what))?,
+        }
         let words = [
             ("until", &self.is),
             ("then", &self.then),
             ("as", &self.short),
             ("in", &self.app),
+            ("of", &self.of),
         ];
         for (before, words) in words {
             if let Some(words) = words {
@@ -355,7 +434,7 @@ mod tests {
 
     fn begins(text: &str) -> Every {
         match line(text).verb {
-            Verb::Repeat(Repeating::Begins(every)) => every,
+            Verb::Repeat(Repeating::Begins(every)) => *every,
             other => panic!("{text}: {other:?}"),
         }
     }
@@ -373,6 +452,10 @@ mod tests {
             r#"every 600 do "Ask Ada how it is going" until "Ada has answered" to "Ada" by "WhatsApp" saying "How is it going?""#,
             r#"every 3600 do "Send Ana today's sales" to "Ana" by "Slack" about "today's sales" until 22:00"#,
             r#"every 60 look "See whether it is there" until "It is there" then "Tell Ana" in "Safari" to "Ana" by "Mail" saying "It is there""#,
+            "watch",
+            r#"watch download in "Chrome""#,
+            r#"watch command then "Open the report" in "Terminal" of "cargo test""#,
+            r#"watch then "Tell Ada" to "Ada" by "Mail" saying "It is there""#,
             "repeat r_1 now",
             "repeat r_1 stop",
             "repeat all stop",
@@ -417,6 +500,17 @@ mod tests {
             ("every 600 do \"it\" quickly", "quickly"),
             ("every 99999999999 do \"it\"", "number of seconds"),
             ("every 9999999h do \"it\"", "number of seconds"),
+            // Nobody reads it as an answer.
+            ("watch download in Chrome", "quoted text"),
+            ("watch command until it stops", "quoted text"),
+            ("watch download \"it\" until", "quoted text"),
+            ("watch until \"it is so\" always", "always"),
+            ("watch \"it\" until 22:00", "quoted text"),
+            ("watch \"it\" until \"it is so\" to \"Ada\"", "all three"),
+            (
+                "watch \"it\" until \"it is so\" to \"Ada\" by \"Mail\" saying \"Hi\"",
+                "as what follows",
+            ),
             ("repeat r_1", "now|stop"),
             ("repeat r_1 now stop", "one change"),
             // Half of a message is none that anybody can say yes to.
@@ -439,6 +533,19 @@ mod tests {
         }
     }
 
+    /// Some write it as they write an `every`. But what they read while it waits, and at its end, is no model's to say.
+    #[test]
+    fn a_wait_has_no_words_of_its_own() {
+        for kind in ["watch", "watch download", "watch command"] {
+            let bare = begins(&format!("{kind} in \"Chrome\""));
+            let more = begins(&format!(
+                "{kind} \"It is here\" until \"It is here\" as \"Hope\" in \"Chrome\""
+            ));
+            assert_eq!(more, bare);
+            assert_eq!((&*bare.what, bare.is), ("", None));
+        }
+    }
+
     /// The app that it is about is the one that it is sent with, unless the line says another.
     #[test]
     fn a_message_goes_by_the_app_that_it_is_about() {
@@ -454,6 +561,12 @@ mod tests {
             "every time you click there",
             "Every 10 minutes it is loaded again",
             "repeat after me",
+            "watch the film",
+            "watch download speeds",
+            "watch until the end",
+            "watch in silence",
+            "Watch \"The Third Man\"",
+            "Watch",
             "Repeat r_1 now",
         ] {
             assert!(reads(text).is_none(), "{text}");

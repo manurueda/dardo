@@ -101,8 +101,8 @@ pub async fn wants(
     match line {
         Repeating::Begins(every) if !is_theirs(&every, said) => Err(NOT_THEIRS.into()),
         Repeating::Begins(mut every) => match every.sends.take() {
-            Some(message) => asks.begins(Wish::of(every, Moment::next), message, asks_first).await,
-            None => begins(place, Wish::of(every, Moment::next)),
+            Some(message) => asks.begins(Wish::of(*every, Moment::next), message, asks_first).await,
+            None => begins(place, Wish::of(*every, Moment::next)),
         },
         Repeating::Changes { id, to: Change::Stop } if id == ALL => {
             let repeats = place.services.repeats();
