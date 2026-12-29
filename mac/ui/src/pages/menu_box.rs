@@ -61,6 +61,7 @@ fn light(view: &View) -> Light {
     match view.status() {
         Status::Listening | Status::Thinking | Status::Working => Light::Bright,
         Status::NeedsYou | Status::Asking => Light::Waits,
+        Status::Broken => Light::Failed,
         Status::Offline => Light::Offline,
         // It waits for the keys, and nothing is off.
         Status::Ready if view.settings.holds_to_talk => Light::Usual,
@@ -323,7 +324,8 @@ mod tests {
             (doing(Label::Thinking), Light::Bright, "Thinking"),
             (doing(Label::Working), Light::Bright, "Working"),
             (doing(Label::Asking), Light::Waits, "Waiting for you"),
-            (broken(Fix::Again), Light::Waits, "Needs you"),
+            (broken(Fix::Again), Light::Failed, "Not working"),
+            (broken(Fix::OpenSettings), Light::Waits, "Needs you"),
             (doing(Label::Listening), Light::Off, "Starting"),
             (View::default(), Light::Off, "Starting"),
             (without_internet(), Light::Offline, "No internet"),
@@ -409,7 +411,7 @@ mod tests {
         let all = [
             ("next tab", "15:03", None),
             ("find a train", "14:54", failed),
-            ("read the mail", "Yesterday", failed),
+            ("read the mail", "Yesterday", Some(Mark::Stopped)),
             ("mute the bell", "Dec 14", None),
             ("scroll down", "Dec 14", None),
         ];

@@ -18,7 +18,7 @@ pub const PEN: [u32; 4] = [DEEP[1], DEEP[2], DEEP[3], DEEP[4]];
 /// The dart when it waits for the user, when something went wrong, and when it
 /// is off.
 pub const WAITS: [u32; 5] = [0xFFF8E8, 0xFFDC93, 0xFFB648, 0xFF8A55, 0xF0689E];
-pub const FAILED: [u32; 5] = [0xFFF0F3, 0xFFA3B7, 0xFF5C7E, 0xE8386A, 0xB92B78];
+pub const FAILED: [u32; 5] = [0xFFF1F0, 0xFFA9A3, 0xFF5B52, 0xE92C34, 0xB0163A];
 pub const OFF: [u32; 5] = [0xF4F6FA, 0xCBD2DE, 0x9CA6B8, 0x7E889C, 0x6C7489];
 /// Under white words, from one side to the other.
 pub const FILL: [u32; 2] = [0x3D5BFF, 0x7C54FF];
@@ -27,7 +27,9 @@ pub const ACCENT: Pair = [0x3D5BFF, 0x8EA2FF];
 /// It waits for the user.
 pub const AMBER: Pair = [0xC27400, 0xFFC15C];
 /// Of words over the screen that say what did not work.
-pub const WRONG: Pair = [0xB3101F, 0xFF8A8A];
+pub const WRONG: Pair = [0xB3101F, 0xFF8A80];
+/// Of a sign that says so: larger than a letter, it can be redder.
+pub const FAILS: Pair = [0xC0161D, 0xFF6259];
 /// What the agent answers, to be told from what the user says.
 pub const ANSWER: Pair = [0x0A2D9E, 0xA9E1FF];
 /// What that is about, which is bold too: white, and on a light ground the ink
@@ -100,6 +102,19 @@ mod tests {
             }
             let Colour { r, g, b, .. } = Colour::hex(WRONG[look]);
             assert!(r - g.max(b) > 0.4, "{:06X}", WRONG[look]);
+        }
+    }
+
+    #[test]
+    fn the_sign_of_that_is_seen_and_is_redder() {
+        for (look, glasses) in GLASS.iter().enumerate() {
+            let red = Colour::hex(FAILS[look]);
+            for glass in glasses.iter().chain([&SURFACE[look]]) {
+                let contrast = contrast(red, Colour::hex(*glass));
+                assert!(contrast >= 3.0, "on {glass:06X}: {contrast}");
+            }
+            let how_red = |Colour { r, g, b, .. }: Colour| r - g.max(b);
+            assert!(how_red(red) > how_red(Colour::hex(WRONG[look])), "{:06X}", FAILS[look]);
         }
     }
 

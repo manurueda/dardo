@@ -103,6 +103,8 @@ pub struct View {
 pub enum Status {
     /// See [`View::problem`] and [`View::asks`].
     NeedsYou,
+    /// The same, and there is nothing that they left undone.
+    Broken,
     Starting,
     /// Nothing comes of what they say until the internet is back.
     Offline,
@@ -143,6 +145,7 @@ impl View {
             _ if self.thinks && (self.hears() || self.settings.holds_to_talk) => Status::Thinking,
             _ if self.hears() => Status::Listening,
             Some(Label::Thinking) => Status::Thinking,
+            _ if self.is_broken() => Status::Broken,
             _ if self.problem.is_some() || self.asks => Status::NeedsYou,
             None => Status::Starting,
             // Who holds the keys to talk can say at once what to do instead.
@@ -150,6 +153,12 @@ impl View {
             Some(Label::Listening) if self.live_waits.is_some() || self.talk == Talk::LiveStarts => Status::Starting,
             Some(Label::Listening | Label::Paused) => Status::Ready,
         }
+    }
+
+    /// Something does not work, and it is not for want of their yes.
+    pub fn is_broken(&self) -> bool {
+        let fix = self.problem.as_ref().map(|problem| problem.fix);
+        matches!(fix, Some(Fix::Models | Fix::Again))
     }
 
     /// Whether what they say now is for it.
@@ -265,7 +274,10 @@ mod tests {
             }),
             ..ready.clone()
         };
-        assert_eq!(broken.status(), Status::NeedsYou);
+        assert_eq!(broken.status(), Status::Broken, "nothing that they left undone");
+        let mut waits = broken;
+        waits.problem.as_mut().unwrap().fix = Fix::Allow(Lack::Screen);
+        assert_eq!(waits.status(), Status::NeedsYou);
     }
 
     #[test]

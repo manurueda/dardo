@@ -134,7 +134,7 @@ fn inks(look: Look, state: State) -> [Colour; 4] {
     match state {
         State::Works | State::Done => look.underline(),
         State::Waits => [look.amber(); 4],
-        State::Failed => [look.wrong(); 4],
+        State::Failed => [look.fails(); 4],
         State::Stopped => [look.pale(); 4],
     }
 }

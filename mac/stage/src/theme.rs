@@ -85,6 +85,11 @@ impl Look {
         self.pick(brand::WRONG)
     }
 
+    /// Of a sign that says so.
+    pub fn fails(self) -> Colour {
+        self.pick(brand::FAILS)
+    }
+
     /// Of what is over, and of a ring that waits to be ticked off.
     pub fn pale(self) -> Colour {
         self.pick(brand::PALE_INK)

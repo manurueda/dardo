@@ -110,6 +110,8 @@ tokens_cached = "{tokens} de lo que leyó estaban en la caché."
 tokens_price = "A precios de API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "A precios de API. Tu plan lo cubre."
+# en: Not working
+not_working = "No funciona"
 
 [light]
 # en: Lit: I hear you

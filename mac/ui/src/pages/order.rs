@@ -14,7 +14,7 @@ use crate::page::{Mark, Page, Row, bare, button, line, picture, sentence};
 /// Its line among others. `when`: what they do not say of that yet.
 pub fn line_of(order: &Order, when: String, reads: Option<Written>) -> Row {
     // Nothing is to be said of what is done.
-    let mark = sign(order).filter(|sign| *sign == Mark::Failed);
+    let mark = sign(order).filter(|sign| *sign != Mark::Done);
     let row = line(words::asked(order, reads)).noted(when).cut();
     with_a_sign(row, mark, reads)
 }
@@ -34,7 +34,7 @@ fn sign(order: &Order) -> Option<Mark> {
     match order.ended {
         End::Done => Some(Mark::Done),
         End::Failed => Some(Mark::Failed),
-        ended if ended.is_stop() => Some(Mark::Failed),
+        ended if ended.is_stop() => Some(Mark::Stopped),
         _ => None,
     }
 }
@@ -203,8 +203,8 @@ mod tests {
             (End::Asked, None),
             (End::WentOn, None),
             (End::Failed, Some(Mark::Failed)),
-            (End::ByEsc, Some(Mark::Failed)),
-            (End::Stopped, Some(Mark::Failed)),
+            (End::ByEsc, Some(Mark::Stopped)),
+            (End::Stopped, Some(Mark::Stopped)),
         ] {
             let row = line(ended);
             assert_eq!(

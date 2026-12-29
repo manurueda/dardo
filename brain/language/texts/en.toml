@@ -55,6 +55,7 @@ one = "n = 1"
 "notices.cannot_update" = 40
 "went_wrong.*" = 40
 "hearing.*" = 40
+"menu_box.not_working" = 18
 
 # The page with what there is to do before the first task. The box under the icon has a line of it too, for as long as
 # something is missing.
@@ -120,6 +121,9 @@ tokens_cost = "${number}"
 tokens_cached = "{tokens} of what it read came from the cache."
 tokens_price = "At API prices."
 tokens_price_on_a_plan = "At API prices. Your plan covers it."
+
+# In the place of "listening", when it has to be started again.
+not_working = "Not working"
 
 # What the light of the companion, the small arrow beside the mouse, means. It is said beside it the first time.
 [light]

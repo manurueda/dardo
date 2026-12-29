@@ -129,7 +129,7 @@ fn need(view: &View, lack: Lack, all: &dardo_language::Texts) -> Row {
     }
     match view.asked.filter(|(asked, _)| *asked == lack) {
         Some((_, Way::Asks)) => row.marked(Mark::Runs, all),
-        Some((_, Way::Settings | Way::Restart)) => row.marked(Mark::Failed, all),
+        Some((_, Way::Settings | Way::Restart)) => row.marked(Mark::Refused, all),
         None => row,
     }
 }
@@ -230,7 +230,7 @@ mod tests {
     fn a_no_can_be_changed_in_the_settings_of_macos() {
         let mut own = Own::default();
         let view = asked(Lack::Microphone, Way::Settings);
-        assert_eq!((marks(&view), controls(&view)), ([Some(Mark::Failed), None, None], 2));
+        assert_eq!((marks(&view), controls(&view)), ([Some(Mark::Refused), None, None], 2));
         page(&view).press("Open System Settings", &mut own);
         assert!(matches!(own.wishes()[..], [Wish::OpenSystemSettings]));
     }
@@ -240,7 +240,7 @@ mod tests {
         let mut own = Own::default();
         let mut view = asked(Lack::Screen, Way::Restart);
         view.lacks = [Lack::Screen].into();
-        assert_eq!(marks(&view), [Some(Mark::Done), Some(Mark::Done), Some(Mark::Failed)]);
+        assert_eq!(marks(&view), [Some(Mark::Done), Some(Mark::Done), Some(Mark::Refused)]);
         page(&view).press("Restart Dardo", &mut own);
         assert!(matches!(own.todo[..], [Todo::Restart]));
     }

@@ -260,7 +260,7 @@ fn inks(look: Look, card: &Drawing) -> Inks {
         Shape::Failure => Inks {
             words: look.ink(),
             stressed: look.wrong(),
-            signs: look.wrong(),
+            signs: look.fails(),
             sign: "✕",
             ..answer
         },

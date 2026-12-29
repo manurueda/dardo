@@ -109,6 +109,8 @@ pub enum Light {
     Bright,
     /// The user has to do something.
     Waits,
+    /// Something does not work.
+    Failed,
     /// There is no internet.
     Offline,
     Off,
