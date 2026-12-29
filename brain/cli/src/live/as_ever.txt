@@ -270,7 +270,7 @@ tells the app order.began: {"at":"a time","said":"Send it."}
 tells the app live.transcript: {"final":true,"role":"user","text":"Send it."}
 tells the app computer.safety.started: {"cmd_id":"c_000000000017","frame_seq":1257,"target":{"x":100.0,"y":60.0}}
 tells the app ax.query: {"at":{"frame_seq":1257,"x":100,"y":60},"query_id":"ax_6"}
-tells the app computer.safety.finished: {"cmd_id":"c_000000000017","outcome":"confirm","reason":"risk 1.00 >= 0.6","risk":1.0}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000017","outcome":"confirm","reason":"risk 1.00 >= 0.6 (the user wants to be asked before anything is sent)","risk":1.0}
 tells the app computer.label.updated: {"label":"Waiting for you"}
 tells the app confirm.request: {"cmd_id":"c_000000000017","confirm_id":"ask_7","countdown_s":60.0,"does":["sends"],"language":"en","summary":"Send the mail?"}
 THEY TALK FOR 400 MS, AND ARE SILENT FOR 3000
@@ -509,7 +509,7 @@ tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000025","frame_seq"
 tells the app clock.report: {"app":null,"cmd_id":"c_000000000025","disp":300.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":0.0}
 tells the app computer.safety.started: {"cmd_id":"c_000000000026"}
 tells the app ax.query: {"focus":true,"query_id":"ax_13"}
-tells the app computer.safety.finished: {"cmd_id":"c_000000000026","outcome":"confirm","reason":"risk 1.00 >= 0.6","risk":1.0}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000026","outcome":"confirm","reason":"risk 1.00 >= 0.6 (the user wants to be asked before anything is sent)","risk":1.0}
 tells the app computer.label.updated: {"label":"Waiting for you"}
 tells the app confirm.request: {"cmd_id":"c_000000000026","confirm_id":"ask_14","countdown_s":60.0,"does":["sends","signs in"],"language":"en","summary":"Sign in?"}
 THEY TALK FOR 900 MS, AND ARE SILENT FOR 2000
@@ -727,7 +727,7 @@ tells the app computer.commands: {"cmds":[{"cmd_id":"c_000000000033","frame_seq"
 tells the app clock.report: {"app":null,"cmd_id":"c_000000000033","disp":340.0,"fb":null,"inf":0.0,"line":0.0,"net":0.0,"obs":0.0}
 tells the app computer.safety.started: {"cmd_id":"c_000000000034"}
 tells the app ax.query: {"focus":true,"query_id":"ax_16"}
-tells the app computer.safety.finished: {"cmd_id":"c_000000000034","outcome":"confirm","reason":"the focused element is textarea \"Message\", where Return may send","risk":0.0}
+tells the app computer.safety.finished: {"cmd_id":"c_000000000034","outcome":"confirm","reason":"the focused element is textarea \"Message\", where Return may send (the user wants to be asked before anything is sent)","risk":0.0}
 tells the app computer.label.updated: {"label":"Waiting for you"}
 tells the app confirm.request: {"cmd_id":"c_000000000034","confirm_id":"ask_17","countdown_s":60.0,"does":["sends"],"language":"en","summary":"Send the mail?"}
 THEY TURN IT OFF, AND SILENCE FOR 1000
