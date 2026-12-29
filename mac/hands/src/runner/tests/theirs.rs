@@ -213,6 +213,43 @@ fn a_field_that_was_clicked_takes_its_text_while_they_write_elsewhere() {
     assert!(both.world.sent.sent().is_empty());
 }
 
+/// No line has chosen that field.
+#[test]
+fn once_the_caret_is_back_in_the_field_of_the_user_no_text_goes_there() {
+    for front in [NOTES, CHAT] {
+        let mut both = both_with(long_field());
+        let _ = both.theirs.clone().writing();
+        both.world.desk.bring_forward(front);
+        // The one that was last told to have the keys has them.
+        let fields = [both.theirs.clone(), both.ours.clone()];
+        let (notes, known) = (Arc::downgrade(&both.notes), Mutex::new([0, 0]));
+        let _ = both.notes.clone().meanwhile(move || {
+            for (field, known) in fields.iter().zip(&mut *known.lock().unwrap()) {
+                let is_focus = |done: &&String| done.starts_with("AXFocused");
+                let told = field.done().iter().filter(is_focus).count();
+                if std::mem::replace(known, told) < told {
+                    gives_the_keys(&notes.upgrade().unwrap(), field);
+                }
+            }
+        });
+        let line = || "1".to_owned();
+        both.world.runner.keeps(Keeping {
+            line: line(),
+            all: false,
+        });
+        both.run(using(use_of(&both.ours, Deed::Focus))).unwrap();
+        let ticket = both.world.brake.ticket();
+        both.world.runner.take_back(&[line()], Mode::Background, &ticket);
+        assert!(
+            both.theirs.done().iter().any(|done| done.starts_with("AXFocused")),
+            "{front}"
+        );
+        let _ = both.act(text("Hi Ada"));
+        assert_eq!((both.theirs.clone() as Handle).value().unwrap(), "Dear Nora", "{front}");
+        assert!(both.world.sent.sent().is_empty(), "{front}");
+    }
+}
+
 /// The text of the user stays where it is. Whoever waited for that would say that nothing was sent.
 #[test]
 fn what_leaves_is_the_text_of_the_line() {
