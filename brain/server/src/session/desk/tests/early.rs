@@ -208,6 +208,55 @@ async fn what_the_model_sends_for_them_waits_a_moment() {
     assert_eq!(talk.world.app.lines().len(), 3);
 }
 
+/// In those seconds they bring another window to the front, click somewhere else or press Return themselves. The text goes
+/// out where it was written or not at all, and the model hears why.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_waits_goes_to_no_other_window() {
+    let field = |app: &str, title: &str| {
+        let mut field = named("AXTextArea", title);
+        field["app"] = json!(app);
+        field
+    };
+    let (note, shell) = (
+        field("com.apple.MobileSMS", "Message"),
+        field("com.apple.Terminal", "shell"),
+    );
+    for (words, text, is_in, other) in [
+        ("escribe a Ana que llego tarde", "Llego tarde.", &note, &shell),
+        (
+            "dile a Claude que mire la página",
+            "Mira la página otra vez.",
+            &shell,
+            &note,
+        ),
+    ] {
+        for (opens, acts) in [(false, false), (true, false), (false, true), (true, true)] {
+            let talk = Talk::with(&[]).without_a_list();
+            let Talk { world, desk, .. } = &talk;
+            world.app.focused.replace(Some(is_in.clone()));
+            desk.tell(heard(words, false));
+            let turn = desk.take_turn().unwrap();
+            turn.act(&format!("type \"{text}\"")).await.unwrap();
+            let they = async {
+                sleep(Duration::from_secs(1)).await;
+                if opens {
+                    world.app.focused.replace(Some(other.clone()));
+                }
+                if acts {
+                    let state = json!({"held": [], "pointer": {"x": 0, "y": 0}, "drive_consent": true, "acts": true});
+                    world.say("client.state", state).await;
+                }
+            };
+            let (sent, ()) = join(turn.act("press return"), they).await;
+            let (goes, sent) = (!opens && !acts, sent.unwrap());
+            let is_told = sent.to_string().contains("the user was at something else");
+            let what = format!("{words}, {opens} {acts}: {sent}");
+            assert_eq!((sent.ran(), is_told), (goes, !goes), "{what}");
+            assert_eq!(world.app.lines().len(), if goes { 2 } else { 1 }, "{what}");
+        }
+    }
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn nothing_is_typed_when_they_go_on_while_the_app_looks_for_the_field() {
     let Talk { world, desk, list } = Talk::with(&["undo"]);

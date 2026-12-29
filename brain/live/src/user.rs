@@ -48,7 +48,7 @@ pub struct User {
     /// What they said, or only a noise, is for that line and not for the model.
     answer: Option<String>,
     /// A text of theirs was about to go out when they began to talk, unless they [go on](Desk::may_go_on) with it.
-    pub rests: bool,
+    pub may_go_on: bool,
     /// What they said is only that it goes out now.
     sends: Option<String>,
     /// What they said is only about the steps that they see: neither that line nor the model hears of it.
@@ -70,7 +70,7 @@ impl User {
             stops: false,
             asked: None,
             answer: None,
-            rests: false,
+            may_go_on: false,
             sends: None,
             about_the_steps: None,
         }
@@ -83,7 +83,7 @@ impl User {
             let asked = self.desk.question().or_else(|| self.desk.just_done());
             (self.said, self.means, self.asked) = (Ok(String::new()), None, asked);
             (self.stops, self.about_the_steps) = (false, None);
-            (self.rests, self.sends) = (self.desk.may_go_on(), None);
+            (self.may_go_on, self.sends) = (self.desk.may_go_on(), None);
             if !goes_on {
                 self.desk.begins();
             }
@@ -95,6 +95,11 @@ impl User {
     /// can be more to it than that it is done: "ya está, pero no lo envíes".
     pub fn is_at_theirs(&self) -> bool {
         self.asked.as_ref().is_some_and(|line| line.matter == Matter::Theirs)
+    }
+
+    /// A line waited when they began to talk: for their word, or to see whether they go on. A "cancel" is for that one.
+    pub fn held_a_line(&self) -> bool {
+        self.asked.is_some() || self.may_go_on
     }
 
     /// It is for the model, and answers no question about a line. `goes_on`: it is
@@ -266,11 +271,11 @@ impl User {
         self.answers(said, is_answer)
     }
 
-    /// Whether all that they say is that the text goes out that [waited](User::rests) when they began: "envíalo", or a yes.
+    /// Whether all that they say is that the text goes out that [waited](User::may_go_on) when they began: "envíalo", or a yes.
     /// The work goes on, and so does the text once they have finished.
     pub fn sends_it(&mut self, said: &Result<String, SpeechError>) -> bool {
         let says_so = |words: &&String| says_to_send_it(words) || agrees_to_send(words);
-        let words = said.as_ref().ok().filter(|_| self.rests);
+        let words = said.as_ref().ok().filter(|_| self.may_go_on);
         self.sends = words.filter(says_so).cloned();
         self.sends.is_some()
     }

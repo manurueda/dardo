@@ -468,7 +468,7 @@ impl Talk {
 
     /// Nothing that they said was for the model, or it would be at work.
     async fn they_finish(&mut self) -> Option<Task> {
-        let (was_asked, work) = (self.user.asked.is_some(), self.work());
+        let (was_asked, work) = (self.user.held_a_line(), self.work());
         self.user.finishes();
         self.nothing_for_the_model(was_asked, work).await
     }
@@ -714,7 +714,7 @@ impl Talk {
                     user.talks(true);
                     thinking.ends();
                     sounds.ears.is_patient = gives_time.get();
-                    holds = gives_time.get() || user.is_at_theirs() || user.rests;
+                    holds = gives_time.get() || user.is_at_theirs() || user.may_go_on;
                     holds || user.asked.is_some()
                 }
                 Event::Heard(Heard::Paused(said)) => {

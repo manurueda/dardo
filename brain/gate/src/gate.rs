@@ -51,7 +51,7 @@ const AT_THEIRS: &str = "the user was at something else while this waited, so no
 /// Why what they have not said to the end waits for a yes.
 const MAY_GO_ON: &str = "the user may not have said all of it";
 /// What they dictate goes out so long after they seem to have finished: many a one goes on behind a whole sentence. Of 513
-/// messages 220 went out too early without this, and 83 with it (measured).
+/// messages 220 went out too early without this, and 92 with it (measured).
 const GOES_ON_WITHIN: Duration = Duration::from_secs(3);
 /// The same of one who has [looked for a word](Looked) (measured).
 const FINDS_IT_WITHIN: Duration = Duration::from_secs(9);

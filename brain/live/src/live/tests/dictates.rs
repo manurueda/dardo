@@ -80,6 +80,31 @@ async fn it_goes_out_at_once_when_they_say_so() {
     }
 }
 
+/// "Cancel" is for the text that waits, and for no button of the app.
+#[tokio::test(start_paused = true)]
+async fn it_never_goes_out_after_a_no() {
+    for (words, stops) in [
+        ("Cancela.", true),
+        ("Cancel.", true),
+        ("Stop.", true),
+        ("Para.", true),
+        ("No.", false),
+        ("Espera.", false),
+    ] {
+        LocalSet::new()
+            .run_until(async {
+                let call = written(&[words], &["DONE All right."]).await;
+                call.say().await;
+                call.hear(quiet(4000)).await;
+                assert_eq!(call.lines(), [TYPES], "{words}");
+                let turns = if stops { 1 } else { 2 };
+                assert_eq!(call.model.turns(), turns, "{words}");
+                assert!(call.world.desk.cancels.borrow().is_empty(), "{words}");
+            })
+            .await;
+    }
+}
+
 #[tokio::test(start_paused = true)]
 async fn a_noise_is_no_more_of_it() {
     LocalSet::new()

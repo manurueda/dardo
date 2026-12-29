@@ -288,7 +288,7 @@ impl Alongside {
         // "… and then open the mail. No, stop."
         talk.user.stops |= end == End::Stops;
         let work = if was_busy { Work::IsUnderWay } else { talk.work() };
-        let was_asked = talk.user.asked.is_some();
+        let was_asked = talk.user.held_a_line();
         talk.user.finishes();
         match end {
             End::Asks => return self.asks(true),
@@ -474,7 +474,7 @@ impl Alongside {
                 };
                 let left = match event {
                     Event::Heard(heard @ (Heard::Sentence(_) | Heard::Stands(_))) => {
-                        let waits = heeds.is_theirs || user.asked.is_some() || user.rests;
+                        let waits = heeds.is_theirs || user.held_a_line();
                         let then = heeds.hears(heard, waits);
                         heeds.follows(then, is_out)
                     }
