@@ -4,6 +4,7 @@
 mod account;
 mod allowing;
 mod asking;
+mod behind;
 mod bringing;
 mod choosing;
 mod diary;
@@ -78,6 +79,7 @@ use crate::view::{Fix, Problem, Rehearsal, View};
 use crate::wait::{first_of, there};
 use crate::wish::Wish;
 use allowing::Asked;
+use behind::Behind;
 use diary::Noted;
 use glance::Glance;
 use live::{Live, Setback};
@@ -180,6 +182,7 @@ struct App {
     begun: Option<f64>,
     /// The brain says that the model thinks about what they said in the conversation.
     model_thinks: bool,
+    behind: Behind,
     /// Which they are, or why they do not work.
     talk_keys: Result<TalkKey, String>,
     /// Whether anybody hears them take over, and the keys that macOS tells no window of.
@@ -287,6 +290,8 @@ enum Errand {
     Limits,
     /// The app opens where they can see what was found.
     Sees,
+    /// Where it has worked behind their windows.
+    Behind,
     /// Where the pointer is, after they have looked at the steps.
     Glance,
 }
@@ -372,6 +377,7 @@ impl App {
             is_unheard: false,
             begun: None,
             model_thinks: false,
+            behind: Behind::default(),
             talk_keys: Ok(TalkKey::ControlTwice),
             is_guarded: true,
             escaped: [false; 2],

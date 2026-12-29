@@ -7,6 +7,7 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use dardo_language::texts;
 use dardo_protocol::Label;
 use dardo_protocol::brain::{DrawEvent, PlanUpdated, StepState};
 use dardo_system::Point;
@@ -22,6 +23,8 @@ use crate::keys::Keys;
 use crate::list::Part;
 use crate::mood::{Mood, Moods};
 use crate::notice::{Notice, Stops};
+#[cfg(target_os = "macos")]
+use crate::paint::fits;
 use crate::payment::Paying;
 use crate::plan::{Plan, ToDo};
 use crate::question::{Asks, Question};
@@ -34,6 +37,9 @@ use crate::wait::Wait;
 
 /// The drawing around what only they can do has this name, and goes with its card.
 const AROUND_THEIRS: &str = "theirs";
+
+/// What was done behind their windows says it under this name. Only the last of that is there.
+const DONE: &str = "done";
 
 /// Everything Dardo shows over the screen. Whoever runs the app tells it
 /// what happens; an [`Overlay`](crate::Overlay) paints what follows.
@@ -248,8 +254,23 @@ impl Stage {
         self.again(id, what, app, Moment::Trouble, now);
     }
 
+    /// What they asked for is done, in this app behind their windows, and a button brings that before them. What the
+    /// agent has just `said` of it goes on here, and leaves the pill. When it is too long for one line it stays there,
+    /// and this says only that it is done, as when nothing was said.
+    pub fn done_behind(&mut self, said: Option<&str>, app: &str, now: Instant) {
+        let texts = texts(self.scene.borrow().choices.shown_in);
+        let line = said.map(one_line).unwrap_or_default();
+        let line = Some(without_its_stop(&line)).filter(|line| !line.is_empty() && fits(line, texts.repeats.see));
+        let words = line.unwrap_or(texts.orders.ended.done);
+        self.again(DONE, words, Some(app), Moment::Done, now);
+        if let Some(said) = said.filter(|_| line.is_some()) {
+            let is_it = |bubble: &mut Bubble| bubble.voice == Voice::Said && bubble.is_same(said);
+            self.change(|scene| drop(scene.bubble.take_if(is_it)));
+        }
+    }
+
     fn again(&mut self, id: &str, what: &str, app: Option<&str>, moment: Moment, now: Instant) {
-        let words = signs(&plain(what)).split_whitespace().collect::<Vec<_>>().join(" ");
+        let words = one_line(what);
         if words.is_empty() {
             return;
         }
@@ -613,7 +634,7 @@ impl Stage {
                 self.change(Scene::close_to_do);
                 None
             }
-            Touch::DismissFound | Touch::See(_) => {
+            Touch::DismissFound | Touch::See(_) | Touch::SeeDone => {
                 self.change(|scene| scene.close_again(now));
                 None
             }
@@ -656,6 +677,26 @@ impl Stage {
             *scene != before
         });
     }
+}
+
+/// Without the stars of the model.
+fn one_line(words: &str) -> String {
+    signs(&plain(words)).split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// A single sentence, as the other lines there: they have no full stop.
+fn without_its_stop(line: &str) -> &str {
+    const STOPS: [char; 3] = ['.', '。', '।'];
+    match line.strip_suffix(STOPS) {
+        Some(one) if !one.contains(STOPS) => one,
+        _ => line,
+    }
+}
+
+/// Only a Mac measures letters. Elsewhere so many of them are one line.
+#[cfg(not(target_os = "macos"))]
+fn fits(found: &str, _see: &str) -> bool {
+    found.chars().count() <= 30
 }
 
 /// What is there goes on when that is the same.
@@ -743,6 +784,47 @@ mod tests {
             let found = |ms: u64| world.scene().read(world.at(ms)).found.is_some();
             assert_eq!([1399, 1400].map(found), [true, false]);
         }
+    }
+
+    /// They read it once, where the button is.
+    #[test]
+    fn what_was_done_behind_their_windows_has_the_words_of_the_pill() {
+        let long = "The note has milk, eggs and bread, and I left out the tea since you still have some.";
+        for (said, reads, stays) in [
+            (Some("Note **created**."), "Note created", None),
+            (Some("Done. It is 1.5 km."), "Done. It is 1.5 km.", None),
+            (Some("¿Algo más?"), "¿Algo más?", None),
+            (Some(long), "Done", Some(long)),
+            (None, "Done", None),
+        ] {
+            let mut world = World::new();
+            said.into_iter().for_each(|said| world.stage.say(said, world.start));
+            world.stage.done_behind(said, "Notes", world.at(700));
+            let read = world.scene().read(world.at(1000));
+            assert_eq!(read.found, Some((reads.into(), Some("Notes".into()))), "{said:?}");
+            assert_eq!(read.bubble.as_deref(), stays, "{said:?}");
+            assert_eq!(world.scene().read(world.at(22_000)).found, None, "it goes by itself");
+        }
+    }
+
+    #[test]
+    fn what_was_done_behind_their_windows_leaves_what_they_read_of_something_else() {
+        let mut world = World::new();
+        world.stage.done_behind(Some("Note created."), "Notes", world.start);
+        world.stage.say("It is ten.", world.at(500));
+        world
+            .stage
+            .done_behind(Some("List sorted."), "Reminders", world.at(1000));
+        let read = world.scene().read(world.at(1500));
+        assert_eq!(read.bubble.as_deref(), Some("It is ten."));
+        let last = Some(("List sorted".to_owned(), Some("Reminders".to_owned())));
+        assert_eq!(read.found, last);
+        world.stage.touched(&Touch::SeeDone, world.at(2000));
+        assert_eq!(
+            world.scene().read(world.at(2500)).found,
+            None,
+            "the one before it is over, too"
+        );
     }
 
     #[test]

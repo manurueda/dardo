@@ -8,6 +8,7 @@ use dardo_protocol::Payment;
 
 use crate::again::Again;
 use crate::answer::plain;
+use crate::bubble::are_same;
 use crate::life::earliest;
 use crate::list::{Kind, List, Part, Step, Talk};
 use crate::mood::{Mood, State};
@@ -31,6 +32,8 @@ pub(crate) struct Announcer {
     told: Option<Instant>,
     /// Of the answer in the pill, and of the one on a card.
     heard: [Heard; 2],
+    /// The last one of them.
+    answered: String,
     /// The steps of a long request, the list in the corner, the one in the middle, and
     /// what the user has to do, each as it was when it was said last.
     listed: [Option<Listed>; 4],
@@ -88,9 +91,14 @@ impl Announcer {
         let is_urgent = self.told.is_some() && self.told != told;
         let is_new = before.is_some() && before != self.mood;
         let is_soon = now < self.calm(now);
-        // What was found the app reads aloud itself, and it is not said once more when they turn that off.
+        // What was found the app reads aloud itself, and it is not said once more when they turn that off. What was done
+        // behind their windows says what the pill has said.
+        let is_done = |again: &Again| {
+            let done = texts.orders.ended.done;
+            again.is_done && (again.words == done || are_same(&again.words, &self.answered))
+        };
         let found = scene.again.iter().rfind(|again| again.is_found);
-        if let Some(found) = found.filter(|_| scene.choices.speaks) {
+        if let Some(found) = found.filter(|found| scene.choices.speaks || is_done(found)) {
             self.again = self.again.max(Some(found.since));
         }
         let words = match wants {
@@ -106,6 +114,7 @@ impl Announcer {
             None => match self.unsaid(scene, now) {
                 Some((place, answer, said)) if answer.due <= now => {
                     self.heard[place] = Some((answer.up, answer.text.chars().count()));
+                    self.answered = answer.text.to_owned();
                     plain(&answer.text.chars().skip(said).collect::<String>())
                 }
                 _ if is_soon => return None,
@@ -771,6 +780,26 @@ mod tests {
             .stage
             .begins("r_4", "Every 10 min: Get up", None, world.at(60_000));
         assert_eq!(world.said(60_000), calmly("Every 10 min: Get up"));
+    }
+
+    /// The pill has said it, or the companion that it is done.
+    #[test]
+    fn it_says_once_what_was_done_behind_their_windows() {
+        let mut world = World::new();
+        world.stage.say("Note **created**.", world.at(0));
+        assert_eq!(world.said(700), calmly("Note created."));
+        world
+            .stage
+            .done_behind(Some("Note **created**."), "Notes", world.at(800));
+        assert_eq!((world.said(3000), world.next(3000)), (None, None), "once");
+        // Nobody had said it yet when it left the pill.
+        world.stage.say("List sorted.", world.at(4000));
+        world
+            .stage
+            .done_behind(Some("List sorted."), "Reminders", world.at(4100));
+        assert_eq!(world.said(4100), calmly("List sorted"));
+        world.stage.done_behind(None, "Reminders", world.at(6000));
+        assert_eq!((world.said(9000), world.next(9000)), (None, None), "it was done");
     }
 
     #[test]

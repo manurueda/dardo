@@ -13,6 +13,7 @@ use dardo_kernel::Job;
 use dardo_kernel::testing::Reply;
 use dardo_protocol::Mode;
 use dardo_protocol::brain::End;
+use dardo_stage::Touch;
 use dardo_system::testing::FakeElement;
 use dardo_system::{Attribute, Desk as _, Rect};
 use futures_util::future::join;
@@ -126,6 +127,47 @@ async fn what_they_type_is_done_behind_the_window_that_they_see() {
     assert!(world.is_as_they_had_it());
     assert!(world.model.prompt(1).contains(ALONE), "{}", world.model.prompt(1));
     world.shows(LEFT).await;
+}
+
+/// Its last words come before the end of the order, and stand beside the button by then.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_was_done_there_comes_before_them_with_a_button() {
+    let writes = vec![
+        lines(0.6, 0.1, ["open \"Chat\"", "click 40 20", "DONE It is there."]),
+        lines(0.6, 0.1, ["click 40 20", "DONE It is there."]),
+    ];
+    // The second one needs no model.
+    for (live, says, pressed, replies) in [
+        (true, "It is there", vec!["AXPress"], writes),
+        (false, "It is open", vec![], vec![]),
+    ] {
+        let settings = Settings {
+            model: Some("vllm:editor".into()).filter(|_| !live),
+            mode: Mode::Background,
+            live,
+            ..Settings::default()
+        };
+        let (world, button) = over_a_chat(settings, replies).await;
+        match live {
+            true => world.says(NOTE).await,
+            false => world.types("Open Chat."),
+        }
+        assert_eq!(world.ends(1).await.orders[0].ended, End::Done, "{says}");
+        world.pass(1.0).await;
+        let read = || world.scene.borrow().read(super::now());
+        let there = Some((says.to_owned(), Some("Chat".to_owned())));
+        assert_eq!((read().found, read().bubble), (there, None));
+        assert!(world.is_as_they_had_it());
+        assert_eq!(button.done(), pressed);
+
+        let desk = world.mac.desk.clone();
+        world.mac.workspace.then(move || desk.bring_forward(CHAT));
+        world.touches.send(Touch::SeeDone).unwrap();
+        world
+            .comes(|| world.mac.desk.active().is_some_and(|app| app.pid == CHAT))
+            .await;
+        world.comes(|| read().found.is_none()).await;
+    }
 }
 
 /// The chat closes its window once the message is sent, and no picture shows that. Who hears that nothing changed sends

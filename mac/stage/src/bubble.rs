@@ -158,11 +158,7 @@ impl Bubble {
     /// Whether these are its words, now perhaps with their signs: what was
     /// heard comes once more when all of it was understood.
     pub fn is_same(&self, text: &str) -> bool {
-        let letters = |text: &str| -> String {
-            let letters = text.chars().filter(|letter| letter.is_alphanumeric());
-            letters.flat_map(char::to_lowercase).collect()
-        };
-        letters(&self.text) == letters(text)
+        are_same(&self.text, text)
     }
 
     /// How much of its new letters has come, from 0 to 1.
@@ -234,6 +230,15 @@ fn coming(voice: Voice, letters: usize) -> Duration {
     LETTER
         .saturating_mul(u32::try_from(letters).unwrap_or(u32::MAX))
         .min(Duration::from_millis(most))
+}
+
+/// Whether two texts have the same words, whatever signs are between them.
+pub(crate) fn are_same(one: &str, other: &str) -> bool {
+    let letters = |text: &str| -> String {
+        let letters = text.chars().filter(|letter| letter.is_alphanumeric());
+        letters.flat_map(char::to_lowercase).collect()
+    };
+    letters(one) == letters(other)
 }
 
 #[cfg(test)]

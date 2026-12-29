@@ -1196,6 +1196,8 @@ cannot_begin = "I could not begin"
 not_heard = "I could not hear that"
 only_a_script = "This model only replays a script"
 did_not_work = "That did not work"
+# They press “See it” ("repeats.see") beside what is done, and its window or its tab is there no more.
+is_closed = "That has been closed since"
 
 # Why Dardo does nothing at all: the whole of it, under the line for that in [went_wrong].
 [refused]

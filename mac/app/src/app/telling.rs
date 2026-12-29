@@ -70,6 +70,7 @@ impl App {
             }
             Told::Began(order) => {
                 self.glance.is_over();
+                self.behind.said = None;
                 // What they say themselves they see as they say it.
                 match order.who {
                     Some(_) => stage.transcript(&words::asks(&order, self.view.shown_in), now()),
@@ -89,6 +90,7 @@ impl App {
                     self.did(did);
                 }
                 self.leaves(&order);
+                self.tells_what_is_behind(&order);
                 let how = order.ended;
                 self.orders.add(order);
                 if self.orders.are_over(how)
@@ -101,6 +103,7 @@ impl App {
                 let text = self.with_what_helps(text);
                 self.show.stage.say(&text, now());
                 self.reads(&text);
+                self.behind.said = Some(text);
             }
             Told::Error(error) => self.failed(error),
             Told::Blocked(note) => self.mention(&Notice::line(&note)),
@@ -196,7 +199,10 @@ impl App {
                     self.glance.is_over();
                 }
                 Speaker::Agent if text.is_empty() => self.live.answers(),
-                Speaker::Agent => stage.say(&text, now()),
+                Speaker::Agent => {
+                    stage.say(&text, now());
+                    self.behind.said = Some(text);
+                }
             },
             Told::Talks(activity) => {
                 if activity.who == Speaker::User {
@@ -293,6 +299,7 @@ impl App {
                 self.report();
             }
             Touch::See(app) => self.see(app),
+            Touch::SeeDone => self.see_what_was_done(),
             Touch::DismissWhatsNew => self.knows_whats_new(),
             Touch::Over(waits) => self.looks_at_the_steps(waits == Some(Waits::Steps)),
             Touch::OpenPlan | Touch::DismissPlan => self.glance.presses(Instant::now()),

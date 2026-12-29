@@ -1636,6 +1636,8 @@ not_heard = "No te he oído bien"
 only_a_script = "Este modelo solo repite un guion"
 # en: That did not work
 did_not_work = "Eso no ha funcionado"
+# en: That has been closed since
+is_closed = "Eso ya se ha cerrado"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.

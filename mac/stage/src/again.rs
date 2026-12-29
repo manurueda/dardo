@@ -10,6 +10,7 @@ use crate::layout::{ARRIVES, arrives};
 use crate::life::share;
 use crate::stay::Stay;
 use crate::theme::Look;
+use crate::touch::Touch;
 
 /// They read what begins, and then it goes on in the menu bar.
 const BEGINS: Duration = Duration::from_millis(2600);
@@ -32,6 +33,8 @@ pub(crate) enum Moment {
     FoundAndGoesOn,
     /// Why they do not get what they wait for.
     Trouble,
+    /// What they asked for is done, behind their windows. It goes by itself: it was done, and that is all they need to know.
+    Done,
 }
 
 impl Moment {
@@ -39,7 +42,7 @@ impl Moment {
         match self {
             Moment::Begins => Stay::of(BEGINS, now),
             Moment::Found | Moment::Trouble => Stay::for_good(),
-            Moment::FoundAndGoesOn => Stay::of(FOUND, now),
+            Moment::FoundAndGoesOn | Moment::Done => Stay::of(FOUND, now),
         }
     }
 }
@@ -55,6 +58,8 @@ pub(crate) struct Again {
     /// It has found what it looked for, or says what it was to say, or why it cannot. Else it begins.
     pub is_found: bool,
     is_trouble: bool,
+    /// It was done behind their windows.
+    pub is_done: bool,
     /// Since when it says that. No two of them say it since the same moment.
     pub since: Instant,
     /// Since when the capsule is there. The next one takes its place, and nothing comes down again.
@@ -76,12 +81,24 @@ impl Again {
             app: app.map(Into::into),
             is_found: moment != Moment::Begins,
             is_trouble: moment == Moment::Trouble,
+            is_done: moment == Moment::Done,
             since: now,
             came: there.map_or(now, |there| there.came),
             stay: moment.stay(now),
             put_away: None,
             ring: None,
         }
+    }
+
+    /// What brings before them what it is about, and what that is called. `None`: nobody knows where that is.
+    pub fn see(&self) -> Option<(Touch, &str)> {
+        let app = self.app.as_deref().filter(|_| self.is_found)?;
+        let touch = if self.is_done {
+            Touch::SeeDone
+        } else {
+            Touch::See(app.into())
+        };
+        Some((touch, app))
     }
 
     /// They read `next` instead of this from now on. They close the same words once. What the same one says next takes

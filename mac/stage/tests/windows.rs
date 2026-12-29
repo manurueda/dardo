@@ -2879,10 +2879,14 @@ mod windows {
         let buttons = [
             ("Close", Touch::DismissFound),
             ("See it", Touch::See("Messages".into())),
+            ("See it", Touch::SeeDone),
         ];
         for (says, touch) in &buttons {
             let mut world = World::new(marker);
-            world.finds(FOUND, 0);
+            match touch {
+                Touch::SeeDone => world.stage.done_behind(Some(FOUND), "Messages", world.start),
+                _ => world.finds(FOUND, 0),
+            }
             world.frame(AWAY, 0);
             world.frame(AWAY, 700);
             let on = world.found().unwrap().center();
