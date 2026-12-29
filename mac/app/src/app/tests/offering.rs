@@ -35,7 +35,7 @@ impl World {
     /// It is the next day, as far as that file goes.
     fn sleeps(&self) {
         let mut there: Value = serde_json::from_slice(&fs::read(self.offered()).unwrap()).unwrap();
-        there["asked"] = json!(["2026-12-01"; 3]);
+        there["asked"] = json!(vec!["2026-12-01"; 3]);
         fs::write(self.offered(), there.to_string()).unwrap();
     }
 }

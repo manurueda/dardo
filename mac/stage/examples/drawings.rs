@@ -213,7 +213,7 @@ mod pictures {
     type Story<'a> = (&'a str, u64, Tell<'a>);
     type Tell<'a> = &'a dyn Fn(&mut World);
 
-    const COMPANION: [Story; 33] = [
+    const COMPANION: [Story; 35] = [
         ("idle", 0, &|_| {}),
         ("ready", 0, &|world| world.ready()),
         // They have just let go.
