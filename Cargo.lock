@@ -1097,6 +1097,7 @@ name = "dardo-system"
 version = "0.0.0"
 dependencies = [
  "block2",
+ "dardo-ends",
  "dardo-lines",
  "dardo-system",
  "dispatch2",

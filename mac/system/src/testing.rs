@@ -1,5 +1,6 @@
 //! A desk without a Mac behind it. Tests put on it what they need.
 
+mod runs;
 #[cfg(target_os = "macos")]
 mod this_mac;
 
@@ -14,6 +15,7 @@ use crate::desk::{App, Desk, MENU_BAR, WINDOW_SERVER, Window};
 use crate::element::{Answer, Attribute, Element, Handle, Unanswered};
 use crate::place::{Display, Point, Rect};
 use crate::process::Process;
+pub use runs::FakeRuns;
 #[cfg(target_os = "macos")]
 pub use this_mac::{Closing, app_behind, later, on_this_mac};
 
