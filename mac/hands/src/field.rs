@@ -820,22 +820,48 @@ mod tests {
         }
     }
 
-    /// Each paragraph is an element of its own there, and what is between them is none of its letters.
+    /// A box and its page, which is one of Chrome and counts this of what the box `holds`. The caret is in the middle.
+    fn counting(holds: &str, counts: &str) -> [Arc<FakeElement>; 2] {
+        let field = FakeElement::new("AXTextArea").of(42).holding(holds).writing();
+        let field = field.with("ChromeAXNodeId", Attribute::Text("7".into()));
+        let field = field.with("AXDOMClassList", Attribute::Elements(vec![]));
+        let field = field
+            .with("AXSelectedTextRange", Attribute::Range(3, 0))
+            .counting(counts);
+        [field.clone(), in_a_page(&field)]
+    }
+
     #[test]
-    fn a_page_counts_no_ends_of_paragraphs() {
-        let paragraphs = |selected: &str| {
-            let field = super::tests::field("Hello Ada\nbye").writing().counting(12);
-            field.with("AXSelectedText", Attribute::Text(selected.into()))
-        };
-        let field = paragraphs("Hello Adabye");
-        assert_eq!(select(&field).unwrap().range, Some((0, 12)));
-        let tried = ["AXSelectedTextRange = 13 from 0", "AXSelectedTextRange = 12 from 0"];
-        assert_eq!(field.done(), tried);
-        // Some of the ends are letters there, so that this is less than all of it.
-        let refused = select(&paragraphs("Hello Adaby"))
-            .map(drop)
-            .map_err(|refused| refused.error);
+    fn all_of_a_box_is_what_its_page_has() {
+        for (holds, counts) in [
+            // Each paragraph is an element of its own there, and what is between them is none of its letters.
+            ("Hello Ada\nbye", "Hello Adabye"),
+            // A break is one.
+            ("Hello\nAda\nbye", "Hello\nAdabye"),
+            ("Hi \n\n Ada\nbye", "Hi \u{fffc} Adabye"),
+            // With the marks of a list, a selection of as many letters as it holds ended before the last of them.
+            ("For Ada:\nbread\nmilk", "For Ada:• bread• milk"),
+        ] {
+            let [field, _page] = counting(holds, counts);
+            let all = counts.encode_utf16().count();
+            let range = select(&field).map(|all| all.range).map_err(|refused| refused.error);
+            assert_eq!(range, Ok(Some((0, all))), "{holds:?}");
+            assert_eq!(field.done(), [format!("AXSelectedTextRange = {all} from 0")], "at once");
+        }
+        // A plain field that ends with an empty line says yes, and does nothing.
+        let [field, _page] = counting("Hello\n", "Hello\n\n");
+        let field = field.deaf_to(&["AXSelectedTextMarkerRange"]);
+        assert_eq!(select(&field).unwrap().range, Some((0, 6)));
+    }
+
+    /// It draws the lines in view and no others, and the next text would go over these.
+    #[test]
+    fn a_part_of_an_editor_of_code_is_never_told_as_all_of_it() {
+        let [field, _page] = counting("one\ntwo", "onetwo");
+        let field = field.with("AXDOMClassList", Attribute::Text("cm-content".into()));
+        let refused = select(&field).map(drop).map_err(|refused| refused.error);
         assert_eq!(refused, Err("selection_unverified".into()));
+        assert_eq!(super::selected(&(field as Handle)), Some((3, 0)), "as it was");
     }
 
     /// Such an editor puts its caret back, and whoever waits for the selection never sees it.
@@ -843,7 +869,7 @@ mod tests {
     fn nothing_is_selected_in_an_empty_editor() {
         for empty in ["\n", "\r\n", "\u{feff}\n", "\u{feff}", "\u{200b}\n"] {
             let field = FakeElement::new("AXTextArea").of(42).holding(empty);
-            let field = field.around(&[FakeElement::new("AXGroup")]).writing().counting(0);
+            let field = field.around(&[FakeElement::new("AXGroup")]).writing().counting("");
             let _page = in_a_page(&field);
             let selection = select(&field).unwrap();
             assert_eq!(replace(selection, &field, "Hello"), Ok(false), "{empty:?}: with keys");
@@ -882,6 +908,15 @@ mod tests {
         ] {
             assert_eq!(goes_on(holds, caret), Some(caret), "{holds:?}");
         }
+    }
+
+    /// The new words stood before the first one there.
+    #[test]
+    fn the_end_of_several_paragraphs_is_where_their_page_has_it() {
+        let [field, _page] = counting("Dear Ana,\nthe boat", "Dear Ana,the boat");
+        let field: Handle = field.with("AXSelectedTextRange", Attribute::Range(0, 0));
+        go_to_end(&field, &Brake::default().ticket());
+        assert_eq!(super::selected(&field), Some((17, 0)));
     }
 
     #[test]

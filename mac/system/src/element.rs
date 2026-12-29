@@ -36,6 +36,15 @@ pub trait Element: Send + Sync + 'static {
     fn at_caret(&self) -> Answer<Handle> {
         Ok(None)
     }
+    /// Of a box in a page of Chrome: selects all that is in it, as the page has it, which counts letters in a way of its
+    /// own. What the box says then that is selected. `None`: nothing was done.
+    fn select_all(&self) -> Option<String> {
+        None
+    }
+    /// Of such a box: the caret goes behind all that is in it.
+    fn go_to_end(&self) -> bool {
+        false
+    }
     /// Of a web page: what its browser finds in it, at most so many, in the
     /// order of the page. `key` is Apple's (`AXHeadingSearchKey`), and `words`
     /// are in what is found. `Ok(None)`: this browser has no such search.
