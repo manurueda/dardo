@@ -280,6 +280,27 @@ async fn who_sends_a_picture_of_the_screen_reads_that_it_is_one() {
     }
 }
 
+/// A Return behind it would send the words alone, and a look would say that nothing came.
+#[tokio::test(start_paused = true)]
+async fn a_picture_that_is_pasted_has_the_time_to_arrive() {
+    let copy = "press cmd+control+shift+3";
+    for (lines, is_waited_for) in [
+        (&[copy, "press cmd+v", "press return"][..], true),
+        (&["copy 40 40 90 90", "press cmd+v", "press return"], true),
+        // A text is there at once.
+        (&["press cmd+c", "press cmd+v", "press return"], false),
+        (&[copy, "type \"Hello\"", "press return"], false),
+    ] {
+        let world = World::new(settings());
+        world.ring.push(screen(2, 0.0, None));
+        let start = Instant::now();
+        let log = on(&world, lines).await;
+        assert_eq!(log.len(), 3, "{log:?}");
+        let has_waited = start.elapsed() >= Duration::from_millis(1500);
+        assert_eq!(has_waited, is_waited_for, "{lines:?} took {:?}", start.elapsed());
+    }
+}
+
 /// What has the keys, as its app tells it.
 fn keys(role: &str, takes_text: Option<bool>) -> Option<Arc<Element>> {
     let element = element(role, "Sign in");

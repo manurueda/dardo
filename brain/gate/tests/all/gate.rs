@@ -2621,6 +2621,37 @@ async fn a_picture_of_the_screen_goes_to_the_program_in_a_terminal() {
     }
 }
 
+/// Whoever pastes one waits until it is there. In a terminal of a Mac control+v is for that alone, and it can be a file
+/// that they copied.
+#[tokio::test]
+async fn a_line_that_pastes_a_picture_is_known() {
+    let terminal = Element {
+        app: "com.mitchellh.ghostty".into(),
+        ..element("AXTextArea", "Terminal content area")
+    };
+    let (terminal, chat) = (Arc::new(terminal), Arc::new(element("AXTextArea", "Message to Ana")));
+    let (copy, by_control, by_cmd) = ("press cmd+control+shift+3", "press control+v", "press cmd+v");
+    for (platform, before, text, on, is_one) in [
+        (Platform::Macos, "press cmd+c", by_control, &terminal, true),
+        (Platform::Macos, "press cmd+c", by_cmd, &terminal, false),
+        (Platform::Macos, "press cmd+c", by_cmd, &chat, false),
+        (Platform::Macos, copy, by_cmd, &chat, true),
+        (Platform::Macos, copy, "type \"Look\"", &chat, false),
+        (Platform::Windows, "press ctrl+c", by_control, &terminal, false),
+    ] {
+        let desk = desk_on(platform);
+        becomes(&desk, AskedFor::in_words("give it to them"), &[(before, None)]).await;
+        let gate = desk.gate();
+        judged(&gate, "", text, Some(on)).await;
+        assert_eq!(
+            gate.pastes_a_picture(&line(text), Some(on)),
+            is_one,
+            "{before}, {text} on {}",
+            on.app
+        );
+    }
+}
+
 /// It had a text to write into a document, and asked whether it may pay, twice: the text spoke of "the paying customer"
 /// and of what nobody wants to pay. In the text of a document, what it says is nothing that the line does.
 #[tokio::test]

@@ -31,6 +31,9 @@ use crate::unread::why_unread;
 /// longer.
 const FIELD_COMES_WITHIN: f64 = 1.0;
 const LOOKS_EVERY: Duration = Duration::from_millis(50);
+/// How long a picture may take to be where it was pasted. Claude Code starts a program of macOS twice for it, and on a
+/// busy Mac one start took half a second. Whoever looks before says that nothing came, or sends the words without it.
+const A_PICTURE_COMES_WITHIN: Duration = Duration::from_millis(1500);
 /// How long an app may take to say that a field has the keys which the click before the text has opened, in seconds.
 /// The drawing programs in a browser have such fields. A look of the model takes four times as long and more.
 const TELLS_OF_IT_WITHIN: f64 = 0.3;
@@ -203,6 +206,10 @@ impl Runner {
             };
             match hands.run(line).await {
                 Ok(ran) => {
+                    let is_a_picture = gate.pastes_a_picture(cmd, verdict.target.as_deref());
+                    if is_a_picture && !self.parts.settings.dry_run() {
+                        sleep(A_PICTURE_COMES_WITHIN).await;
+                    }
                     if self.is_greyed_out(cmd, &verdict, frame).await {
                         return Err(Miss::DidNothing(greyed_out(&verdict)));
                     }
