@@ -103,6 +103,9 @@ impl Text {
         style.setLineBreakStrategy(NSLineBreakStrategy::PushOut | NSLineBreakStrategy::HangulWordPriority);
         if Typeset::new(set).is_from_right() {
             reads_from_the_right(&style);
+        } else if Pixels::here().are_mirrored() {
+            // Each of its lines begins at that side there, and not only the longest one.
+            style.setAlignment(NSTextAlignment::Right);
         }
         if !how.wraps {
             style.setLineBreakMode(NSLineBreakMode::ByTruncatingTail);
@@ -470,6 +473,30 @@ mod tests {
             sheet,
             || f.paint_in(place)
         ))));
+    }
+
+    #[test]
+    fn in_a_mirror_every_line_begins_at_the_other_side() {
+        let sheet = room(0.0, 0.0, 400.0, 100.0);
+        let paints = || lines("Calle del Olmo\n28000", BODY, 300.0).paint(NSPoint::new(20.0, 10.0));
+        let size = Size::new(400.0, 100.0);
+        let usual = picture::painted(size, 2.0, paints);
+        let mirrored = picture::painted(size, 2.0, || mirrored(sheet, paints));
+        let second = ((10.0 + BODY.pitch) * 2.0) as usize;
+        let ends = |painted: &[Vec<u8>], side: usize| {
+            [&painted[..second], &painted[second..]]
+                .map(|line| ink((0..800).map(|x| line.iter().any(|row| row[x] > 90)), 2.0)[side])
+        };
+        let [first, second] = ends(&usual, 0);
+        assert!(
+            (first - 20.0).abs() <= 3.0 && (second - 20.0).abs() <= 3.0,
+            "{first} {second}"
+        );
+        let [first, second] = ends(&mirrored, 1);
+        assert!(
+            (first - 380.0).abs() <= 3.0 && (second - 380.0).abs() <= 3.0,
+            "{first} {second}"
+        );
     }
 
     #[test]
