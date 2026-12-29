@@ -1177,6 +1177,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "dardo-usage"
+version = "0.0.0"
+dependencies = [
+ "dardo-http",
+ "dardo-kernel",
+ "dardo-protocol",
+ "dardo-providers",
+ "dardo-text",
+ "futures-util",
+ "getrandom 0.4.4",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "dardo-vault"
 version = "0.0.0"
 dependencies = [
