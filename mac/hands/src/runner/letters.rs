@@ -81,15 +81,20 @@ impl Runner {
         let over = field.text("AXSelectedText").unwrap_or_default();
         let is_blank = |text: &str| echo::letters(text).next().is_none();
         let is_empty = is_blank(&had) && had.matches('\n').count() < 2;
-        let is_draft = is_draft(&field);
+        let is_deaf = self.is_deaf(&field, app);
         let goes_on = self.draft.take().is_some_and(|draft| draft.is(&*field)) && is_blank(&over);
-        if is_draft && !is_empty && !goes_on {
+        if is_deaf && !is_empty && !goes_on {
             return Err(Refusal::saying(NotDone::NotInBackground, LOST_CARET));
         }
+        // Letters and digits say nothing of the sign of a tag that went elsewhere.
+        let is_exact = |holds: &str| echo::letters(holds).eq(echo::letters(&had).chain(echo::letters(text)));
         let now = |holds: &str| match facts.is_list() {
             true if has_chosen(text, holds) => Shown::All,
             true => Shown::Other,
-            false => shown(&had, &over, text, holds),
+            false => match shown(&had, &over, text, holds) {
+                Shown::All if is_deaf && !is_exact(holds) => Shown::Other,
+                there => there,
+            },
         };
         // In a field of another kind it goes along with the letters.
         let caret = (breaks == Break::WithShift).then(|| selected(&field)).flatten();
@@ -98,7 +103,7 @@ impl Runner {
         // Half of a sign is a letter, too, but the field tells nothing of it. So the arrow goes out unseen, and only
         // where the caret is known to stay. In a box that holds something it would go over the next letter.
         let is_half = text.starts_with(|sign: char| sign.len_utf16() > 1);
-        let knows = !is_half || is_draft && is_empty;
+        let knows = !is_half || is_deaf && is_empty;
         // A suggestion that the page marks is no field, and the letters go to the box all the same.
         let has_keys = |runner: &Runner| {
             let is_field = |keys: Handle| keys.facts().is_some_and(|facts| takes_letters(&keys, &facts));
@@ -129,12 +134,12 @@ impl Runner {
         };
         let shows_all = breaks != Break::Return;
         let shown = wait_for(&field, &had, now, shows_all, || has_keys(self), done.at, ticket);
-        if is_draft && matches!(shown, Some((_, Shown::All))) {
+        if is_deaf && matches!(shown, Some((_, Shown::All))) {
             self.draft = Some(field.clone());
         }
         match shown {
             // An editor like that can lose its caret again.
-            Some((_, there)) if (stays || is_draft) && there != Shown::All => not_seen(MIXED_UP),
+            Some((_, there)) if (stays || is_deaf) && there != Shown::All => not_seen(MIXED_UP),
             Some((at, _)) => Ok(Some(Done { at, ..done })),
             // An editor of code draws its text elsewhere, and a page can take the keys to another field.
             None if breaks == Break::Return || !has_keys(self) => Ok(Some(done)),
@@ -145,10 +150,15 @@ impl Runner {
     /// Of keys behind the windows: whether they would delete something else than what the page shows.
     pub(super) fn check_delete(&self, keys: &[Key], app: Process) -> Result<(), Refusal> {
         let is_delete = keys.iter().any(|key| matches!(*key, "delete" | "forwarddelete"));
-        match is_delete && self.with_keys(app.pid).is_some_and(|field| is_draft(&field)) {
+        match is_delete && self.with_keys(app.pid).is_some_and(|field| self.is_deaf(&field, app)) {
             true => Err(Refusal::saying(NotDone::NotInBackground, LOST_CARET)),
             false => Ok(()),
         }
+    }
+
+    /// Whether that is Draft in a page that has not the keys of the user: only with them it hears of its caret.
+    fn is_deaf(&self, field: &Handle, app: Process) -> bool {
+        is_draft(field) && app_of(&*self.desk, To::System) != Some(app.pid)
     }
 
     /// Of a field that a line names: a page of Chrome can keep the keys where they were.
