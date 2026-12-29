@@ -135,6 +135,10 @@ Deux jours. C’est le temps qu’ont duré mes crédits quand j’ai utilisé S
 
 ## Est-il rapide ?
 
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/message-still.webp"><img src="../../assets/readme/en/message.webp" alt="Un vrai enregistrement, en anglais. Une voix d’ordinateur dit « Dis à Ana que j’ai dix minutes de retard », et 1,5 seconde après le dernier mot, le message est dans la conversation. Dardo répond : envoyé à Ana, dix minutes de retard" width="400"></picture> <picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/cart-still.webp"><img src="../../assets/readme/en/cart.webp" alt="Un vrai enregistrement, en anglais. Une voix d’ordinateur dit « Mets dans mon panier le moins cher qui arrive demain », et 1,7 seconde après le dernier mot, la bonne bouilloire parmi six est dans le panier. Dardo répond : ajoutée au panier, c’est la moins chère qui arrive demain" width="400"></picture></p>
+
+À vitesse réelle, en une seule prise chacun, sur un MacBook avec M3 Max. Du dernier mot à la fin : 1,5 et 1,7 seconde. Une voix d’ordinateur parle anglais, et la messagerie et la boutique sont inventées.
+
 De votre dernier mot jusqu’au moment où il dit que c’est fait. Sur des pages à nous : personne n’a reçu de message, et rien n’a été payé.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/fr/jobs-dark.webp"><img src="../../assets/readme/fr/jobs-light.webp" alt="Combien de temps prennent des travaux, de votre dernier mot jusqu’à ce que Dardo dise que c’est fait. Descends : 0,4 seconde. Dis à Ana que j’ai dix minutes de retard : 1,5. Résous ce sudoku : 9,3. Achète le déca le moins cher, un paquet, et paie : 12,1. Écris aux quatre créateurs de cette page qui parlent d’IA : 14,6" width="640"></picture></p>

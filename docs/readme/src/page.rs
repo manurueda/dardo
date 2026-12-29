@@ -2,16 +2,20 @@
 //! others in the same way. `{{picture NAME WIDTH}}` is a picture in both looks, and
 //! the text `NAME.shows`, or else its title, is what it says to who cannot see it.
 //! `{{picture NAME WIDTH OTHER}}` shows the picture OTHER on a phone. `{{moving NAME
-//! WIDTH}}` is one that moves, and stands still for who wants no motion. `{{sign
-//! NAME}}` is a small one that looks the same everywhere. `{{folded NAME}}` is a text
-//! of questions and answers, where each question unfolds its answer. `{{languages}}`
-//! are the links to the other languages. In a text, `{root}` is the way to the root,
-//! and `{windows}` in how many languages the windows of Dardo are.
+//! WIDTH}}` is one that moves, and stands still for who wants no motion. `{{film NAME
+//! WIDTH}}` is a recording, the same in both looks, and stands still on its last picture
+//! for them. `{{sign NAME}}` is a small one that looks the same everywhere. `{{folded
+//! NAME}}` is a text of questions and answers, where each question unfolds its answer.
+//! `{{languages}}` are the links to the other languages. In a text, `{root}` is the way to
+//! the root, and `{windows}` in how many languages the windows of Dardo are.
 
 use dardo_language::Written;
 
 use crate::place;
 use crate::texts::Texts;
+
+/// The languages in which somebody speaks in the films. The others see the English ones.
+const FILMED: [&str; 2] = ["en", "es"];
 
 pub fn fill(page: &str, language: &str, texts: &Texts, all: &[(&str, Texts)]) -> Result<String, String> {
     let root = if language == "en" { "" } else { "../../" };
@@ -35,6 +39,7 @@ fn fill_once(page: &str, language: &str, texts: &Texts, all: &[(&str, Texts)], r
             ["picture", name, width] => picture(name, width, language, texts, &Shown::Always)?,
             ["picture", name, width, other] => picture(name, width, language, texts, &Shown::OnPhones(other))?,
             ["moving", name, width] => picture(name, width, language, texts, &Shown::Moving)?,
+            ["film", name, width] => film(name, width, language, texts)?,
             ["sign", name] => sign(name, texts)?,
             ["folded", key] => folded(texts.get(key)?)?,
             [key] => texts.get(key)?.to_owned(),
@@ -68,9 +73,7 @@ enum Shown<'a> {
 }
 
 fn picture(name: &str, width: &str, language: &str, texts: &Texts, shown: &Shown) -> Result<String, String> {
-    let shows = texts.get(&format!("{name}.shows"));
-    let shows = shows.or_else(|_| texts.get(&format!("{name}.title")))?;
-    let shows = shows.replace("<br>", " ");
+    let shows = in_words(name, texts)?;
     let file = |name: &str| format!("{{root}}assets/readme/{language}/{name}");
     let dark = "prefers-color-scheme: dark";
     // The first one that is right counts.
@@ -104,6 +107,22 @@ fn picture(name: &str, width: &str, language: &str, texts: &Texts, shown: &Shown
         "<picture>{first}<source media=\"({dark})\" srcset=\"{file}-dark{which}.webp\">\
          <img src=\"{file}-light{which}.webp\" alt=\"{shows}\" width=\"{width}\"></picture>"
     ))
+}
+
+fn film(name: &str, width: &str, language: &str, texts: &Texts) -> Result<String, String> {
+    let spoken = if FILMED.contains(&language) { language } else { "en" };
+    let (shows, file) = (in_words(name, texts)?, format!("{{root}}assets/readme/{spoken}/{name}"));
+    Ok(format!(
+        "<picture><source media=\"(prefers-reduced-motion: reduce)\" srcset=\"{file}-still.webp\">\
+         <img src=\"{file}.webp\" alt=\"{shows}\" width=\"{width}\"></picture>"
+    ))
+}
+
+/// What a picture says to who cannot see it.
+fn in_words(name: &str, texts: &Texts) -> Result<String, String> {
+    let shows = texts.get(&format!("{name}.shows"));
+    let shows = shows.or_else(|_| texts.get(&format!("{name}.title")))?;
+    Ok(shows.replace("<br>", " "))
 }
 
 /// The word of a sign is `sign.NAME`.
@@ -211,6 +230,26 @@ mod tests {
                 )
             );
         }
+    }
+
+    #[test]
+    fn a_film_stands_still_for_who_wants_no_motion() {
+        assert_eq!(
+            filled("{{film pay 400}}", 1).unwrap(),
+            "<picture><source media=\"(prefers-reduced-motion: reduce)\" srcset=\"../../assets/readme/es/pay-still.webp\">\
+             <img src=\"../../assets/readme/es/pay.webp\" alt=\"No paga\" width=\"400\"></picture>"
+        );
+    }
+
+    #[test]
+    fn a_language_without_films_shows_the_english_ones_in_its_own_words() {
+        let french = Texts::read("# Français\n\n## pay.shows\nNe paie pas").unwrap();
+        let shown = fill("{{film pay 400}}", "fr", &french, &[]).unwrap();
+        assert!(
+            shown.contains("src=\"../../assets/readme/en/pay.webp\" alt=\"Ne paie pas\""),
+            "{shown}"
+        );
+        assert!(!shown.contains("/fr/"), "{shown}");
     }
 
     #[test]
