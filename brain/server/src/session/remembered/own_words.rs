@@ -4,6 +4,7 @@
 use std::iter;
 use std::mem::take;
 
+use dardo_lines::sounds::are_alike;
 use dardo_text::text::{len, lower};
 use dardo_text::unicode::{lower_without_marks, nfkc};
 
@@ -185,8 +186,8 @@ impl Word<'_> {
     }
 }
 
-/// What in `what` is not theirs, as it is written there. The names of their `apps` are:
-/// "gosti" is how Ghostty is heard, and no page can bring one.
+/// What in `what` is not theirs, as it is written there. The names of their `apps` are,
+/// however they were heard: see [`is_heard`]. No page can bring one.
 pub fn not_theirs<'t>(what: &'t str, said: &str, apps: &[String]) -> Vec<&'t str> {
     if is_word_for_word(what, said) {
         return vec![];
@@ -206,7 +207,7 @@ pub fn not_theirs<'t>(what: &'t str, said: &str, apps: &[String]) -> Vec<&'t str
     let apps: Vec<_> = apps
         .iter()
         .map(|app| words(app))
-        .filter(|app| has(&sentence, app))
+        .filter(|app| has(&sentence, app) && is_app_heard(app, &all))
         .collect();
     let is_of_an_app = |word: &Word| apps.iter().any(|app| word.keys.iter().all(|key| app.contains(key)));
     let kinds = kinds(what, &told);
@@ -216,6 +217,23 @@ pub fn not_theirs<'t>(what: &'t str, said: &str, apps: &[String]) -> Vec<&'t str
     let says_nothing = !told.iter().any(|word| !word.is_small() && is_said(word));
     let strange = told.iter().filter(|word| says_nothing || is_from_elsewhere(word));
     strange.map(|word| word.written).collect()
+}
+
+/// Whether they said the name of this app. An ear writes "gosti" for Ghostty and "i term"
+/// for iTerm, and of "Google Chrome" they say the half.
+pub fn is_heard(app: &str, said: &str) -> bool {
+    is_app_heard(&words(app), &words(said)) || stands_in(&run_on(said), &run_on(app))
+}
+
+fn is_app_heard(app: &[String], said: &[String]) -> bool {
+    let joined = said.windows(2).map(<[String]>::concat);
+    let said: Vec<String> = said.iter().cloned().chain(joined).collect();
+    let is_there = |name: &String| said.iter().any(|one| are_alike(one, name));
+    let telling = app
+        .iter()
+        .filter(|word| !word.bytes().all(|byte| byte.is_ascii_digit()));
+    let (heard, silent): (Vec<_>, Vec<_>) = telling.partition(|word| is_there(word));
+    is_there(&app.concat()) || !heard.is_empty() && heard.len() >= silent.len()
 }
 
 /// Those of [`KINDS`] that stand before what it is: "su fecha de nacimiento es", "teléfono:". Anywhere else such a word
@@ -493,6 +511,12 @@ mod tests {
             ("my train goes at 18:30", "My train goes at 18:39", &["18:39"]),
             ("my train goes at 1830", "My train goes at 18301", &["18301"]),
             ("remember that", "My app is Ghostty", &["My", "app", "is", "Ghostty"]),
+            // They have that app, and nobody said it.
+            (
+                "recuerda que mi terminal es iTerm",
+                "Mi terminal es Ghostty",
+                &["Ghostty"],
+            ),
             ("记住我的老板是王先生", "我的老板是李先生", &["我的老板是李先生"]),
             ("19시에 엄마한테 전화해", "엄마 9시에", &["9시에"]),
             ("đúng, gọi tôi là sếp", "đừng gọi tôi là sếp", &["đừng"]),
@@ -500,6 +524,24 @@ mod tests {
             ("صديقي محمد في فيغو", "صديقي محمود في فيغو", &["محمود"]),
         ] {
             assert_eq!(strange(what, said), not_theirs, "{what}");
+        }
+    }
+
+    #[test]
+    fn an_app_is_theirs_however_it_was_heard() {
+        for (said, app, is_theirs) in [
+            ("a Marta le escribo por eslac", "Slack", true),
+            ("it opens in i term", "iTerm", true),
+            ("abre visual estudio", "Visual Studio Code", true),
+            ("I use Chrome", "Google Chrome", true),
+            ("photoshop", "Photoshop 2026", true),
+            ("我用Ghostty写东西", "Ghostty", true),
+            ("Nora is my sister", "Slack", false),
+            ("I use code 7", "Visual Studio Code 7", false),
+            ("I have mynotes", "Notes", false),
+            ("", "Slack", false),
+        ] {
+            assert_eq!(is_heard(app, said), is_theirs, "{app}: {said}");
         }
     }
 

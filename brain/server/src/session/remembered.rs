@@ -2,6 +2,7 @@
 //! nothing is kept that they did not say themselves, nor what they want only now.
 
 mod by_name;
+mod ends;
 mod own_words;
 mod stretch;
 mod ways;

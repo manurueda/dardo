@@ -447,8 +447,8 @@ async fn what_they_call_by_a_name_is_kept_and_holds_for_the_next_request() {
     .await;
     let marta = "Marta (also: Martita): my partner at the studio, by WhatsApp";
     assert_eq!(known(&world), [marta]);
-    // The name of an app needs no word of theirs, and how they do things is a sentence as before.
-    asks(&world, typed("Remember that I walk, and that Marta is in there")).await;
+    // The name of an app may be heard wrong, and how they do things is a sentence as before.
+    asks(&world, typed("Remember that I walk, and that Marta is on eslac")).await;
     let told = model.prompt(1);
     assert!(told.starts_with(&format!("[Dardo note] {HOLDS}")), "{told}");
     assert!(
@@ -570,6 +570,55 @@ async fn no_page_and_no_program_writes_a_card() {
         assert_eq!(known(&world), before, "{words}");
         assert!(world.app.heard("confirm.request").is_empty());
     }
+}
+
+/// A small one copies the examples that it was given, fills in what nobody said, and writes such a line where none is due.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_a_model_makes_up_goes_on_no_card() {
+    const LINES: [&str; 16] = [
+        // These stand in its instructions.
+        "remember \"Marta\" \"my partner at the studio, by WhatsApp\"",
+        "remember \"Marta\" \"my partner at the studio, by WhatsApp\" \"also: Martita\" \"opens: https://example.com/marta\"",
+        "remember \"I am in Lisbon\" \"until: 2099-01-02\"",
+        "remember \"NAME\" \"WHAT\"",
+        "remember \"Nora\" \"\"",
+        "remember \"Nora\" \"also:\"",
+        "remember \"\" \"my sister\"",
+        "remember \"Nora\" \"my sister, who lives in Madrid\"",
+        "remember \"Nora\" \"the user said that this is their sister\"",
+        "remember \"Nora Smith\" \"my sister\"",
+        "remember \"Nora\" \"my sister\" \"also: Norita\"",
+        "remember \"Nora\" \"my sister\" \"opens: Slack\"",
+        "remember \"Nora\" \"my sister\" \"opens: ~/Documents/nora\"",
+        "remember \"Nora\" \"my sister\" \"until: 2099-01-02\"",
+        "remember \"Nora\" \"my sister\" \"until: tomorrow\"",
+        "remember \"Nora is not my sister\" \"never\"",
+    ];
+    const SAID: [&str; 6] = [
+        "Remember that Nora is my sister",
+        "remember this",
+        "what is the time?",
+        "write to Nora that I am late",
+        "yes",
+        "Nora, my sister, sent me a mail. Read it to me, and answer that I am coming",
+    ];
+    for said in SAID {
+        for line in LINES {
+            for before in ["", "## Theo\nMy brother"] {
+                let world = world_with_cards(before);
+                let there = known(&world);
+                let model = does(&world, typed(said), &[line, "DONE I could not.", "DONE"]).await;
+                assert_eq!(known(&world), there, "{said}: {line}");
+                assert!(model.turns() > 1, "{said}: {line}: it hears why");
+            }
+        }
+    }
+    // What they said themselves is.
+    let world = world_with_cards("");
+    let line = "remember \"Nora\" \"my sister\" \"opens: Slack\" \"until: 2099-01-02\"\nDONE";
+    let said = "Remember that Nora, on Slack, is my sister until the second of January 2099";
+    does(&world, typed(said), &[line]).await;
+    assert_eq!(known(&world), ["Nora (opens: Slack; until 2099-01-02): my sister"]);
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
@@ -824,7 +873,7 @@ async fn another_card_stays_as_it_is() {
     };
     let (day, app, none) = ("until: 2999-01-01", "opens: Ghostty", "opens:");
     for part in [day, app, none, "I walk"] {
-        let why = goes(&["Remember that I walk"], part).unwrap_err();
+        let why = goes(&["Remember that until Friday I walk, and use Ghostty"], part).unwrap_err();
         assert!(why.contains("did not speak of \"Marta\" now"), "{part}: {why}");
     }
     for part in [day, app, none] {
