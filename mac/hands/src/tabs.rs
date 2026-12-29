@@ -1,7 +1,7 @@
 //! The windows of an app and the tabs in them, by their names.
 
 use std::collections::VecDeque;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use dardo_lines::clean;
 use dardo_system::{Attribute, Handle};
@@ -15,6 +15,10 @@ const HOLDERS: [&str; 4] = ["AXGroup", "AXSplitGroup", "AXToolbar", "AXOpaquePro
 /// The most elements of a window to look at before its tabs. Chrome has them
 /// behind about fifty.
 const MOST: usize = 150;
+
+/// So long an app has to say all that it has open. That is how long
+/// `Desk::elements` waits for one answer.
+pub const SAYS_ALL_WITHIN: Duration = Duration::from_secs(1);
 
 pub struct AppWindow {
     pub window: Handle,
@@ -61,6 +65,15 @@ pub fn windows_of(app: &Handle, until: Instant) -> Vec<AppWindow> {
         window.tabs = tabs_in(&window.window, until);
     }
     windows
+}
+
+/// All of them. `None`: the app did not say them in time, and a tab that is
+/// missing in half a list looks like one that somebody closed. `app` is of
+/// `Desk::elements`: one answer that does not come takes all the time there is.
+pub fn all_windows_of(app: &Handle, until: Instant) -> Option<Vec<AppWindow>> {
+    let until = until.min(Instant::now() + SAYS_ALL_WITHIN);
+    let windows = windows_of(app, until);
+    (Instant::now() < until).then_some(windows)
 }
 
 /// The same without the tabs.

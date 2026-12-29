@@ -53,6 +53,12 @@ impl Mac {
     /// The only window of that app has these tabs now. The bar with their names
     /// is at its top, and each is a hundred points wide.
     fn shows(&self, app: i32, area: Rect, tabs: &[(&str, bool)]) {
+        self.shows_slowly(Duration::ZERO, app, area, tabs);
+    }
+
+    /// The same of an app that thinks so long about each of the two answers of
+    /// its bar.
+    fn shows_slowly(&self, thinks: Duration, app: i32, area: Rect, tabs: &[(&str, bool)]) {
         let tab = |(n, (title, is_on)): (usize, &(&str, bool))| {
             let tab = FakeElement::new("AXRadioButton").titled(title);
             let tab = tab.with("AXSubrole", Attribute::Text("AXTabButton".into()));
@@ -62,6 +68,7 @@ impl Mac {
         };
         let tabs: Vec<_> = tabs.iter().enumerate().map(tab).collect();
         let bar = FakeElement::new("AXTabGroup").around(&tabs);
+        let bar = bar.meanwhile(move || thread::sleep(thinks));
         let window = FakeElement::new("AXWindow").placed(area).around(&[bar]);
         let app_itself = FakeElement::new("AXApplication").of(app).around(&[window]);
         self.desk.describe(app, app_itself);
@@ -85,7 +92,7 @@ impl Mac {
     }
 
     fn called(&self, name: &str) -> Vec<AtWork> {
-        at_work(&*self.desk, &self.runs, name)
+        at_work(&*self.desk, &self.runs, name).all
     }
 
     fn follower(&self, thing: Thing) -> Follower<'_> {
@@ -225,6 +232,23 @@ fn of_an_agent_the_title_of_its_tab_tells() {
     assert_eq!(mac.names(), ["Fix the tests"]);
     mac.runs.end(claude.pid, Exit::Well, None);
     assert_eq!(mac.names(), ["Fix the tests (Codex)"]);
+}
+
+/// With many agents at work the answers of a terminal take their time.
+#[test]
+fn a_busy_terminal_has_time_to_say_its_tabs() {
+    let mac = mac();
+    mac.shows_slowly(Duration::from_millis(350), GHOSTTY, RIGHT, &[(TESTS, true)]);
+    assert_eq!(mac.names(), ["Fix the tests"]);
+}
+
+#[test]
+fn who_has_not_said_all_is_named() {
+    let mac = mac();
+    let within = |ms| all_that_is_open(&*mac.desk, Duration::from_millis(ms)).1;
+    assert_eq!(within(60_000), [""; 0]);
+    mac.shows_slowly(Duration::from_millis(60), GHOSTTY, RIGHT, &[(TESTS, true)]);
+    assert_eq!(within(100), ["Ghostty"]);
 }
 
 /// Some put the same turning sign before their own name.
@@ -465,6 +489,21 @@ fn a_tab_that_nobody_can_read_is_given_up_after_a_minute() {
 }
 
 /// `None`: it said nothing for so long.
+/// The tab that is missing in half a list can be the one that they wait for.
+#[test]
+fn half_a_list_is_no_end() {
+    let mac = mac();
+    let tabs = [("dardo", true), (TESTS, false)];
+    mac.shows(GHOSTTY, RIGHT, &tabs);
+    let mut follower = mac.follower(tab());
+    assert_eq!(follower.looks(0.0), None);
+    mac.shows_slowly(Duration::from_millis(600), GHOSTTY, RIGHT, &tabs);
+    assert_eq!((follower.looks(1.0), follower.looks(5.0)), (None, None));
+    assert_eq!(follower.looks(62.0), Some((Sign::Silent, false)));
+    mac.shows(GHOSTTY, RIGHT, &tabs);
+    assert_eq!(follower.looks(63.0), None, "it is there again");
+}
+
 fn hears(heard: &Receiver<(Sign, bool)>, within: Duration) -> Option<(Sign, bool)> {
     heard.recv_timeout(within).ok()
 }

@@ -7,10 +7,10 @@ use std::time::Duration;
 
 use dardo_data::Moment;
 use dardo_ends::named::{Known, known};
-use dardo_ends::pick::{Meant, Said, meant};
+use dardo_ends::pick::{Meant, Said, can_be_in, meant};
 use dardo_language::Texts;
 use dardo_lines::repeating::Every;
-use dardo_protocol::ends::{AtWork, RepeatSign, Sign, WorkKind};
+use dardo_protocol::ends::{AtWork, RepeatSign, Sign, WorkKind, Works};
 use dardo_repeat::{On, Repeat, Wish};
 use dardo_text::text::on_one_line;
 use tokio::time::Instant;
@@ -32,6 +32,12 @@ const GONE: &str = "that one is at work no more: it has ended since they were as
 const WHEN_SEEN: &str = "when you see it at work on the screen, write every 600 look … until … for it, never more \
                          often: each look costs them some of their plan. When you do not, tell them so, and begin nothing";
 
+/// A busy app has not said all in time. That is no "nothing is at work".
+const UNKNOWN: &str = "nothing goes on: an app did not say in time what is at work in it, so nobody knows \
+                       whether it is. They have read that, and that they can ask again: reply SILENT";
+/// The same of this whole computer, and nobody has told them.
+const NOT_SAID: &str = "nothing goes on: this computer did not say in time what is at work, so nobody knows \
+                        whether it is. Tell them so, and that they can ask again in a moment";
 /// What they read when they were asked which one, as the app finds each, in the order of the numbers.
 #[derive(Default)]
 pub struct Which(RefCell<Option<(Instant, Vec<String>)>>);
@@ -50,28 +56,37 @@ impl Which {
 /// from now on". It hears no name: they read these themselves.
 pub async fn wish(place: &Workplace, mut every: Every) -> Result<(Wish, String), String> {
     let words = every.of.as_deref().unwrap_or_default();
-    let all = match place.terms.can("ends") {
-        true => place.client.at_work(words).await,
-        false => vec![],
+    let Works { all, silent } = match place.terms.can("ends") {
+        true => place.client.at_work(words).await.ok_or(NOT_SAID)?,
+        false => Works::default(),
     };
     let said = Said {
         kind: every.work,
         name: every.of.as_deref(),
         app: every.app.as_deref(),
     };
-    let one = match place.which.thing(words) {
-        Some(thing) => all.iter().find(|one| one.thing == thing).ok_or(GONE)?,
+    let mean = match place.which.thing(words) {
+        Some(thing) => all.iter().find(|one| one.thing == thing).ok_or_else(|| GONE.into()),
         None => match meant(&all, said) {
-            Meant::One(one) => one,
+            Meant::One(one) => Ok(one),
             Meant::Several(some) => return Err(asks(place, &some)),
-            Meant::None => return Err(nothing(&all)),
+            Meant::None => Err(nothing(&all)),
         },
+    };
+    let one = match (mean, can_be_in(&silent, said)) {
+        (Err(_), Some(app)) => return Err(unknown(place, app)),
+        // They gave it no name, and in the same app there can be another.
+        (Ok(one), Some(app)) if said.name.is_none() && one.app.as_deref() == Some(app) => {
+            return Err(unknown(place, app));
+        }
+        (mean, _) => mean?,
     };
     if one.endless {
         place.client.says(place.texts().repeats.endless(&short(one)));
         return Err(NEVER_ENDS.into());
     }
-    every.app = every.app.or_else(|| one.app.clone());
+    // Its own name, and not "the terminal".
+    every.app = one.app.clone().or(every.app);
     let name = short(one);
     let (what, is) = they_read(place.texts(), one, &all, &name);
     every.is = Some(is);
@@ -102,6 +117,12 @@ fn they_read(texts: &Texts, one: &AtWork, all: &[AtWork], name: &str) -> (String
 pub fn shown(texts: &Texts, wish: &Wish) -> Option<String> {
     let then = wish.then.as_ref().filter(|_| wish.on.is_some())?;
     Some(texts.repeats.and_then(then, &wish.what))
+}
+
+/// They read which app does not say what is at work. The answer is for the model.
+fn unknown(place: &Workplace, app: &str) -> String {
+    place.client.says(place.texts().repeats.unknown(app));
+    UNKNOWN.into()
 }
 
 /// For the model, when nothing at work is what the line says.
@@ -162,7 +183,11 @@ pub fn hears(place: &Workplace, sign: &RepeatSign) -> Result<(), String> {
     }
     let told = place.services.repeats().change(|all| all.hears(sign, now()));
     if let Some(one) = told {
-        let stuck = place.texts().repeats.still(name(&one));
+        let (says, app) = (&place.texts().repeats, one.wish.app.as_deref());
+        let stuck = match sign.sign {
+            Sign::Silent => says.silent(app.unwrap_or(name(&one))),
+            _ => says.still(name(&one)),
+        };
         sends(place, &one, &stuck, false, true);
     }
     Ok(())
@@ -191,7 +216,7 @@ pub fn ending(texts: &Texts, one: &Repeat) -> Option<(String, bool)> {
         Sign::Stopped => (says.cut_short(name), true),
         Sign::Rests => (says.rests(name), false),
         Sign::Well => (is_so(texts, &one.wish), false),
-        Sign::Over | Sign::Moves | Sign::Still | Sign::Lost => (says.ended(name), false),
+        Sign::Over | Sign::Moves | Sign::Still | Sign::Silent | Sign::Lost => (says.ended(name), false),
     })
 }
 

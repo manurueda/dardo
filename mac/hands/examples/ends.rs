@@ -19,18 +19,19 @@ fn main() {
 
     use dardo_ends::pick::{Meant, Said, meant};
     use dardo_hands::{at_work, follow};
-    use dardo_protocol::ends::{Sign, WorkKind};
+    use dardo_protocol::ends::{Sign, WorkKind, Works};
     use dardo_system::{Desk, Mac, Programs};
 
     let name = std::env::args().nth(1).unwrap_or_default();
     let desk: Arc<dyn Desk> = Arc::new(Mac);
     let began = Instant::now();
-    let all = at_work(&*desk, &Programs, &name);
+    let Works { all, silent } = at_work(&*desk, &Programs, &name);
     let took = began.elapsed().as_millis();
     let count = |kind| all.iter().filter(|one| one.kind == kind).count();
     let [downloads, commands, others] = [WorkKind::Download, WorkKind::Command, WorkKind::Other].map(count);
     says(&format!(
-        "{downloads} downloads, {commands} commands, {others} others, after {took} ms"
+        "{downloads} downloads, {commands} commands, {others} others, {} apps silent, after {took} ms",
+        silent.len()
     ));
     if name.is_empty() {
         return;

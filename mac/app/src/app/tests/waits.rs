@@ -1,6 +1,6 @@
 //! What they wait for on this Mac: the app follows it, and the brain hears what happens with it.
 
-use dardo_protocol::ends::{AtWork, RepeatSign, Sign, WorkKind};
+use dardo_protocol::ends::{AtWork, RepeatSign, Sign, WorkKind, Works};
 
 use super::*;
 
@@ -170,7 +170,12 @@ async fn the_mac_stays_awake_while_they_wait_and_it_is_plugged_in() {
 async fn the_brain_hears_what_is_at_work() {
     let world = World::ready().await;
     let [film, tests] = [work("film.mp4", "Google Chrome"), work("cargo test", "Editor")];
-    world.mac.at_work.replace(vec![film.clone(), tests.clone()]);
+    let works = |all: &[&AtWork], silent: &[&str]| Works {
+        all: all.iter().copied().cloned().collect(),
+        silent: silent.iter().map(ToString::to_string).collect(),
+    };
+    let all = works(&[&film, &tests], &["Ghostty", "Editor"]);
+    world.mac.at_work.replace(all.clone());
     let answers = async |query: &str| {
         world.brain().heard();
         world
@@ -183,10 +188,10 @@ async fn the_brain_hears_what_is_at_work() {
         });
         answers.next()
     };
-    assert_eq!(answers("q_1").await, Some(vec![film, tests.clone()]));
+    assert_eq!(answers("q_1").await, Some(all));
     assert_eq!(*world.mac.called.borrow(), ["the film"]);
     // With one app shared, what the others do is nobody's business.
     world.change(|settings| settings.only_app = Some("Editor".into())).await;
     settle().await;
-    assert_eq!(answers("q_2").await, Some(vec![tests]));
+    assert_eq!(answers("q_2").await, Some(works(&[&tests], &["Editor"])));
 }

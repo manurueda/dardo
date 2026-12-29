@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 use dardo_system::{App, Desk, Handle};
 
-use crate::tabs::{AppWindow, Tab, windows_of};
+use crate::tabs::{AppWindow, Tab, all_windows_of, windows_of};
 use crate::web::browser_windows_of;
 
 /// How long an app may take to tell its windows and tabs.
@@ -61,6 +61,33 @@ pub fn apps_by_use(desk: &dyn Desk, only: Option<i32>) -> Vec<App> {
 pub fn what_is_open(desk: &dyn Desk, apps: Vec<App>, enough: impl Fn(&str) -> bool) -> Vec<Open> {
     let is_enough = |app: &App, windows: &[AppWindow]| goals(app, windows).any(|goal| enough(goal.name));
     all_at_once(desk, apps, windows_of, is_enough)
+}
+
+/// All that everybody has open, for a question that can wait for `within`, and
+/// the names of those that did not say it by then. With many agents at work a
+/// terminal with ten tabs takes longer for them than a glance. Each is asked
+/// again until it has said all.
+pub fn all_that_is_open(desk: &dyn Desk, within: Duration) -> (Vec<Open>, Vec<String>) {
+    let until = Instant::now() + within;
+    let apps = apps_by_use(desk, None);
+    let asks = |app: &App| {
+        let (app, (told, heard)) = (desk.elements(app.pid), channel());
+        let mut again = iter::repeat(()).take_while(move |()| Instant::now() < until);
+        // Nobody listens any more when it takes too long.
+        thread::spawn(move || told.send(again.find_map(|()| all_windows_of(&app, until))));
+        heard
+    };
+    let asked: Vec<_> = apps.iter().map(asks).collect();
+    let left = || (until + LAST_ANSWER).saturating_duration_since(Instant::now());
+    let mut silent = vec![];
+    let open = iter::zip(apps, asked).map(|(app, heard)| {
+        let windows = heard.recv_timeout(left()).ok().flatten();
+        silent.extend(windows.is_none().then(|| app.name.clone()));
+        let windows = windows.unwrap_or_default();
+        Open { app, windows }
+    });
+    let open = open.collect();
+    (open, silent)
 }
 
 /// The same of browsers, with the page that each window shows. `enough`: by the

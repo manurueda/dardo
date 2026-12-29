@@ -71,7 +71,7 @@ impl Waits {
             return false;
         };
         wait.last = match sign.sign {
-            Sign::Still | Sign::Moves => None,
+            Sign::Still | Sign::Moves | Sign::Silent => None,
             _ => Some(sign.clone()),
         };
         true

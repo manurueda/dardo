@@ -59,7 +59,7 @@ impl Repeats {
         // It may have been given up already.
         one.wish.on.as_ref()?;
         match heard.sign {
-            Sign::Still => return Some(one.clone()),
+            Sign::Still | Sign::Silent => return Some(one.clone()),
             Sign::Moves => one.said = None,
             // From now on somebody looks every so often, and first at once.
             Sign::Lost => (one.wish.on, one.said, one.next) = (None, None, now),
@@ -237,8 +237,10 @@ mod tests {
     #[test]
     fn what_stands_still_is_told_and_goes_on() {
         let mut repeats = waits(on("file 7"));
-        let still = repeats.hears(&sign(Sign::Still), NOW + 700.0).unwrap();
-        assert_eq!(still.wish.on.unwrap().name, "film.mp4");
+        for of in [Sign::Still, Sign::Silent] {
+            let told = repeats.hears(&sign(of), NOW + 700.0).unwrap();
+            assert_eq!(told.wish.on.unwrap().name, "film.mp4");
+        }
         assert_eq!(now(&repeats, NOW + 700.0), NOTHING);
         assert!(repeats.has("r_1"));
     }

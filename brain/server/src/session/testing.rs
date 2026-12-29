@@ -331,6 +331,8 @@ pub struct App {
     pub alone: Cell<Option<u8>>,
     /// What is at work on the computer and ends by itself.
     pub at_work: RefCell<Vec<AtWork>>,
+    /// Apps that have not said all that they have open.
+    pub silent: RefCell<Vec<String>>,
     /// The user says yes to every question, as soon as they see it.
     pub says_yes: Cell<bool>,
     /// Whether its card shows all of a question. `None`: it does not know what that is.
@@ -437,7 +439,9 @@ impl App {
                 let told = json!({"query_id": data["query_id"], "elements": [], "unread": unread, "read": read});
                 self.place.client.listed(serde_json::from_value(told).unwrap());
             } else if kind == "ax.query" && data["at_work"].is_string() {
-                let told = json!({"query_id": data["query_id"], "elements": [], "at_work": *self.at_work.borrow()});
+                sleep(self.tells_in.get()).await;
+                let works = json!({"all": *self.at_work.borrow(), "silent": *self.silent.borrow()});
+                let told = json!({"query_id": data["query_id"], "elements": [], "at_work": works});
                 self.place.client.listed(serde_json::from_value(told).unwrap());
             } else if kind == "ax.query" && (data["fits"].is_string() || data["fits_message"].is_object()) {
                 let fits = if data["fits"].is_string() {
@@ -668,6 +672,7 @@ impl World {
             apps: RefCell::default(),
             tells_in: Cell::default(),
             at_work: RefCell::default(),
+            silent: RefCell::default(),
             says_yes: Cell::default(),
             fits: Cell::new(Some(true)),
             fits_message: Cell::default(),

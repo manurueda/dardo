@@ -4,6 +4,7 @@
 
 use std::cmp::Ordering;
 use std::collections::BTreeSet;
+use std::time::Duration;
 
 use dardo_ends::file::part;
 use dardo_ends::named::{Kind, agent, called, kind_of};
@@ -12,10 +13,10 @@ use dardo_ends::thing::{Born, Thing};
 use dardo_ends::title::{Mark, read};
 use dardo_lines::apps::is_terminal_by_name;
 use dardo_lines::called::fit;
-use dardo_protocol::ends::{AtWork, Near, WorkKind};
+use dardo_protocol::ends::{AtWork, Near, WorkKind, Works};
 use dardo_system::{App, Desk, Runs, Window};
 
-use crate::open_now::{Open, apps_by_use, what_is_open};
+use crate::open_now::{Open, all_that_is_open};
 use crate::tabs::AppWindow;
 
 mod follower;
@@ -27,9 +28,14 @@ pub use follower::{Follows, follow};
 /// So many programs that work unseen have a name that fits.
 const MOST: usize = 5;
 
+/// So long the apps have to say what is in their windows. They have asked for
+/// it and wait, but nobody may tell them that nothing is at work when a busy
+/// terminal has only not said it yet.
+const SAY_WITHIN: Duration = Duration::from_secs(3);
+
 /// All of it, the nearest to the user first. `of`: what they call it, or
 /// nothing. Only by that a program is found that works where nobody sees it.
-pub fn at_work(desk: &dyn Desk, runs: &dyn Runs, of: &str) -> Vec<AtWork> {
+pub fn at_work(desk: &dyn Desk, runs: &dyn Runs, of: &str) -> Works {
     let now = Now::of(desk, runs);
     let mut all = now.downloads();
     let commands = now.commands();
@@ -43,7 +49,8 @@ pub fn at_work(desk: &dyn Desk, runs: &dyn Runs, of: &str) -> Vec<AtWork> {
         Some(Near::Front) => 1,
         None => 2,
     });
-    all
+    let silent = now.silent;
+    Works { all, silent }
 }
 
 /// All that there is at one moment.
@@ -52,6 +59,8 @@ struct Now<'a> {
     table: Table,
     apps: Vec<App>,
     places: Vec<Place>,
+    /// Apps of which nobody knows what else they have open.
+    silent: Vec<String>,
     front: Option<i32>,
     /// The app whose window is under the pointer.
     under: Option<i32>,
@@ -68,7 +77,7 @@ impl Now<'_> {
     fn of<'a>(desk: &dyn Desk, runs: &'a dyn Runs) -> Now<'a> {
         let under = desk.clicked(desk.pointer()).filter(Window::is_ordinary);
         let front = desk.front().map(|app| app.pid);
-        let open = what_is_open(desk, apps_by_use(desk, None), |_| false);
+        let (open, silent) = all_that_is_open(desk, SAY_WITHIN);
         Now {
             runs,
             table: runs.table(),
@@ -77,6 +86,7 @@ impl Now<'_> {
                 .iter()
                 .flat_map(|open| places(desk, open, front, under.as_ref()))
                 .collect(),
+            silent,
             front,
             under: under.map(|window| window.pid),
         }

@@ -168,10 +168,11 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
 - **Once it is over.** “Tell me when it is over” waits for what ends by itself on your Mac: a download, a
   command or a run of tests in a terminal, or the answer of Claude Code, also in a tab behind another one.
   Point at the one that you mean, or say its name. When several are at work, and you point at none and have
-  none in front, it asks you which one. When nothing is at work, it says so and waits for nothing. The menu
+  none in front, it asks you which one. When nothing is at work, it says so and waits for nothing. When an app
+  is too busy to say what is in its windows, it says that, and you can ask again in a moment. The menu
   bar says “Waiting” until then. What comes of it stays at the
   top right until you close it: that it is over, that it ended with an error, or that somebody stopped it. You
-  also hear when it has not moved for ten minutes, and it goes on waiting. Say what comes next, as in “when
+  also hear when it has not moved for ten minutes, or its app has not answered for one, and it goes on waiting. Say what comes next, as in “when
   the tests are through, open the report”, and it does that once they went well, and only then. Most of this
   your Mac says by itself, and no model looks. Where it cannot say how something ended, Claude looks at one
   picture of it, at the end. Of an agent in a tab behind another one you hear that it has finished or asks you

@@ -359,9 +359,17 @@
         "read": {"type": "boolean", "description": "With unread absent, and true: the app sees that it was read. Absent: nobody can say, as when its tab is not on the screen."},
         "picture": {"type": "string", "description": "What looks asked for: a JPEG, in base64."},
         "fits": {"type": "boolean", "description": "What fits or fits_message asked for, and true: the card shows all of it. Absent: the client does not know that, and the brain takes it for false."},
-        "at_work": {"type": "array", "items": {"$ref": "#/$defs/AtWork"}, "description": "What at_work asked for. Absent: the client cannot tell."}
+        "at_work": {"$ref": "#/$defs/Works", "description": "What at_work asked for. Absent: the client cannot tell."}
       },
-      "examples": [{"query_id": "ax_1", "elements": [{"role": "button", "title": "Search", "x": 700, "y": 130, "w": 68, "h": 28}]}, {"query_id": "ax_6", "elements": [{"role": "AXMenuItem", "title": "Save", "ancestor": "File", "keys": "cmd+s", "x": 0, "y": 0, "w": 0, "h": 0}]}, {"query_id": "ax_4", "elements": [], "unread": "queued"}, {"query_id": "ax_5", "elements": [], "read": true}, {"query_id": "ax_8", "elements": [], "truncated": true}, {"query_id": "ax_11", "elements": [], "picture": "/9j/4AAQSkZJRg=="}, {"query_id": "ax_13", "elements": [], "fits": true}, {"query_id": "ax_15", "elements": [], "at_work": [{"thing": "file 88123", "kind": "download", "name": "report.pdf", "app": "Google Chrome", "near": "front"}, {"thing": "command 733 740", "kind": "command", "name": "npm run dev", "app": "Terminal", "endless": true}]}]
+      "examples": [{"query_id": "ax_1", "elements": [{"role": "button", "title": "Search", "x": 700, "y": 130, "w": 68, "h": 28}]}, {"query_id": "ax_6", "elements": [{"role": "AXMenuItem", "title": "Save", "ancestor": "File", "keys": "cmd+s", "x": 0, "y": 0, "w": 0, "h": 0}]}, {"query_id": "ax_4", "elements": [], "unread": "queued"}, {"query_id": "ax_5", "elements": [], "read": true}, {"query_id": "ax_8", "elements": [], "truncated": true}, {"query_id": "ax_11", "elements": [], "picture": "/9j/4AAQSkZJRg=="}, {"query_id": "ax_13", "elements": [], "fits": true}, {"query_id": "ax_15", "elements": [], "at_work": {"all": [{"thing": "file 88123", "kind": "download", "name": "report.pdf", "app": "Google Chrome", "near": "front"}, {"thing": "command 733 740", "kind": "command", "name": "npm run dev", "app": "Terminal", "endless": true}], "silent": ["Ghostty"]}}]
+    },
+    "Works": {
+      "description": "What is at work on the computer of the user and ends by itself, as far as its apps say it.",
+      "type": "object", "required": ["all"], "additionalProperties": false,
+      "properties": {
+        "all": {"type": "array", "items": {"$ref": "#/$defs/AtWork"}},
+        "silent": {"type": "array", "items": {"type": "string"}, "description": "Apps that did not say in time what they have open, by their names. Nobody knows what else is at work there, so the brain tells the user that, and never that nothing is. Absent: all have said it."}
+      }
     },
     "AtWork": {
       "description": "Something that is at work on the computer of the user and ends by itself: a download, a command in a terminal, an agent in one of its tabs, a program.",
@@ -680,7 +688,7 @@
         "looks": {"type": "string", "description": "Only for clients that announce ax.looks: a name as in an `open` line. Answer just a picture of the windows of that app as they are, also behind those of others, with everything black that would be black in a frame. Nothing opens and nothing comes to the front. Without a picture when it shows no window, when something in it cannot be hidden, and in a session with a target app. The brain waits 7 s, and may ask something else meanwhile: that comes first."},
         "fits": {"type": "string", "description": "Answer just whether the card of a question shows all of these words, in fits. Nothing is shown. The brain asks it before a question whose yes goes on by itself, as to a message every ten minutes: nobody may agree to what a card cuts off. Without fits, and true, within 2 s it does not ask that, and asks before each message instead."},
         "fits_message": {"$ref": "#/$defs/ToSend"},
-        "at_work": {"type": "string", "description": "Only for clients that announce ends: answer just what is at work on the computer and ends by itself, in at_work. The words are those by which the user calls it, or none at all: a program that shows nowhere is in the answer only when it is called so. The brain waits 3 s."}
+        "at_work": {"type": "string", "description": "Only for clients that announce ends: answer just what is at work on the computer and ends by itself, in at_work. The words are those by which the user calls it, or none at all: a program that shows nowhere is in the answer only when it is called so. The brain waits 6 s."}
       },
       "examples": [{"query_id": "ax_1"}, {"query_id": "ax_2", "at": {"x": 640, "y": 360, "frame_seq": 17}}, {"query_id": "ax_3", "focus": true}, {"query_id": "ax_4", "unread": true}, {"query_id": "ax_5", "opens": "Safari"}, {"query_id": "ax_6", "menus": true}, {"query_id": "ax_7", "chooses": "File > Export as PDF…"}, {"query_id": "ax_8", "front": true}, {"query_id": "ax_9", "at": {"x": 640, "y": 360, "frame_seq": 17}, "keeps": true}, {"query_id": "ax_10", "kept": true}, {"query_id": "ax_11", "at": {"x": 640, "y": 360, "frame_seq": 17}, "leads": true}, {"query_id": "ax_12", "looks": "Messages"}, {"query_id": "ax_13", "fits": "Send “How is it going?” to Ada in Messages every 10 min without asking, until you stop it?"}, {"query_id": "ax_14", "fits_message": {"to": "To Ada", "app": "Messages", "text": "How is it going?", "how": ["Every 10 min without asking, until you stop it."], "asks": "Send it?"}}, {"query_id": "ax_15", "at_work": ""}, {"query_id": "ax_16", "at_work": "ffmpeg"}]
     },
@@ -845,11 +853,11 @@
     },
     "RepeatSign": {
       "x-events": ["repeat.sign"], "x-direction": "client-to-brain",
-      "description": "Only from clients that announce ends: what happens with the thing that one of them watches. well: it is over, and it went as it should: the file is there, the program said that all went well. badly: it is over, and the program said that it failed. stopped: somebody ended it before its end. over: it is gone, and nobody can say how it went. rests: nothing is at work there now, so it is over, or it waits for the user. moves: it is at work again after rests or still, which meant nothing then. still: it is there and does not get on any more: nothing of it has moved for ten minutes, or a download broke off. lost: the client can tell nothing of it any more. Say each once.",
+      "description": "Only from clients that announce ends: what happens with the thing that one of them watches. well: it is over, and it went as it should: the file is there, the program said that all went well. badly: it is over, and the program said that it failed. stopped: somebody ended it before its end. over: it is gone, and nobody can say how it went. rests: nothing is at work there now, so it is over, or it waits for the user. moves: it is at work again after rests or still, which meant nothing then. still: it is there and does not get on any more: nothing of it has moved for ten minutes, or a download broke off. silent: its app has not answered for a minute, so nobody knows, and the client goes on asking it. lost: the client can tell nothing of it any more. Say each once.",
       "type": "object", "required": ["id", "sign"], "additionalProperties": false,
       "properties": {
         "id": {"type": "string"},
-        "sign": {"enum": ["well", "badly", "stopped", "over", "rests", "moves", "still", "lost"]},
+        "sign": {"enum": ["well", "badly", "stopped", "over", "rests", "moves", "still", "silent", "lost"]},
         "behind": {"type": "boolean", "description": "Only with over and rests, and true: a tab in front of it hides it, so a picture of its app would show something else. The brain tells the user then without a look."}
       },
       "examples": [{"id": "r_2", "sign": "well"}, {"id": "r_3", "sign": "rests"}, {"id": "r_3", "sign": "rests", "behind": true}]

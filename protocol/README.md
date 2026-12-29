@@ -208,12 +208,15 @@ they change with the mouse goes back in `repeat.change`.
 
 An app that can tell what is at work on the computer and ends by itself says `ends`:
 a download, a command in a terminal, an agent in one of its tabs. When the user wants to
-hear when one is over, the brain asks for all of them with `at_work`. With several it asks
-the user which one they mean, by the names in the answer: no model gets these. The one that
+hear when one is over, the brain asks for all of them with `at_work`. An app that is too busy
+to say what it has open is named in `silent`, so that nobody takes half a list for all. With
+several it asks the user which one they mean, by the names in the answer: no model gets
+these. The one that
 it waits for comes back in `repeats.now` as `thing`, also after a restart. Follow it from
 then on, as cheaply as the system lets you, and say in `repeat.sign` what happens there. No
 clock runs for it, and no picture leaves the computer before something does. `rests` says
-only that a look is worth it now, and `moves` that it went on after all. When you can tell
+only that a look is worth it now, and `moves` that it went on after all. Of half an answer say
+nothing, and ask again: after a minute without a whole one, `silent` says so. When you can tell
 nothing of it any more, `lost` says so: then the brain looks now and then, as it does for
 an app without `ends`.
 

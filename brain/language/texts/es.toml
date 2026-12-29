@@ -1363,6 +1363,10 @@ still = "Se ha quedado parado: {name}"
 which = "¿Cuál?"
 # en: This does not end by itself: {name}. What shall I wait for?
 endless = "Esto no acaba solo: {name}. ¿A qué espero?"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "{app} no contesta y no veo qué tiene en marcha. Pídemelo otra vez en un momento."
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "{app} no contesta y no veo cómo va. Sigo intentándolo."
 
 [asks]
 # en: Close this tab

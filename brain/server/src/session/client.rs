@@ -21,7 +21,7 @@ use dardo_planner::LineId;
 use dardo_protocol::brain::{
     AxResult, CommandResult, CommandResults, ConfirmReply, DrawEvent, DrawKind, Speaker, Unread,
 };
-use dardo_protocol::ends::AtWork;
+use dardo_protocol::ends::Works;
 use dardo_protocol::{AxPlace, AxQuery, Commands, ConfirmRequest, Label, Payment, ToSend, WireCommand, ev};
 use dardo_text::tongue::Tongue;
 use serde_json::Value;
@@ -51,8 +51,9 @@ pub const TELLS_WITHIN: Duration = Duration::from_millis(300);
 pub const NAMES_WITHIN: Duration = Duration::from_millis(1500);
 /// The app gives up after 5 s.
 const LOOKS_WITHIN: Duration = Duration::from_secs(7);
-/// It asks several apps for their windows, and one of them can be busy.
-const AT_WORK_WITHIN: Duration = Duration::from_secs(3);
+/// It gives a busy app three seconds to say what is in its windows, and reads
+/// the programs besides.
+const AT_WORK_WITHIN: Duration = Duration::from_secs(6);
 /// It only measures its letters, but may be at something else.
 const FITS_WITHIN: Duration = Duration::from_secs(2);
 /// How often somebody looks whether what they are to pay with is still there.
@@ -780,14 +781,13 @@ impl Client {
     }
 
     /// What is at work on the computer and ends by itself, of an app that can say `ends`: a download, a run of tests.
-    /// `words`: what the user called it, or nothing. The app may know more by them.
-    pub async fn at_work(&self, words: &str) -> Vec<AtWork> {
+    /// `words`: what the user called it, or nothing. The app may know more by them. `None`: it did not say so in time.
+    pub async fn at_work(&self, words: &str) -> Option<Works> {
         let query = AxQuery {
             at_work: Some(words.into()),
             ..AxQuery::default()
         };
-        let found = self.ask(query, AT_WORK_WITHIN).await;
-        found.and_then(|found| found.at_work).unwrap_or_default()
+        self.ask(query, AT_WORK_WITHIN).await?.at_work
     }
 
     /// How a card shows all of this question: in one sentence, or else in parts on a card of its own. `None`: it cuts some
