@@ -21,6 +21,7 @@ use crate::element::{Answer, Attribute, Element, Handle, Unanswered};
 use crate::ours::Ours;
 use crate::place::{Display, Point, Rect};
 use crate::process::Process;
+use crate::visits::visits;
 
 /// How long an app may take to answer about one of its elements.
 const PATIENCE: Duration = Duration::from_secs(1);
@@ -152,6 +153,15 @@ impl Desk for Mac {
             CGEventType::ScrollWheel,
         ];
         events.into_iter().map(how_often).fold(0, u32::wrapping_add)
+    }
+
+    fn swipes(&self) -> u32 {
+        // What the Dock hears of them. The headers have no name for it.
+        how_often(CGEventType(30))
+    }
+
+    fn visits(&self, pid: i32) -> u32 {
+        visits(pid)
     }
 
     fn process(&self, pid: i32) -> Option<Process> {

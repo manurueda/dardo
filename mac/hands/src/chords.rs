@@ -52,7 +52,7 @@ pub fn check(plan: &[Event], held: &Held, one_app: bool) -> Result<(), Refusal> 
         held.note(&event.input, To::Nowhere);
         match event.input {
             Input::KeyDown(_) => refuse(held.keys(), one_app)?,
-            Input::Text(_) if has_shortcut(event.flags) || has_shortcut(flags_of(held.keys())) => {
+            Input::Text(_) | Input::Letter(_) if has_shortcut(event.flags) || has_shortcut(flags_of(held.keys())) => {
                 return Err(Refusal::saying(NotDone::BadCommand, SHORTCUTS));
             }
             _ => {}

@@ -54,6 +54,16 @@ pub trait Desk: Send + Sync {
     /// How often the user pressed a key or a button of the mouse, or turned
     /// its wheel, since the Mac started, in any app. It needs no permission.
     fn touches(&self) -> u32;
+    /// How far the user has swiped to another desktop or a full screen since then, as macOS counts it. No key and no
+    /// button goes with that, so `touches` does not know.
+    fn swipes(&self) -> u32 {
+        0
+    }
+    /// How often that app has come to the front since somebody first asked. Whoever left it again has been there.
+    fn visits(&self, _pid: i32) -> u32 {
+        0
+    }
+
     fn process(&self, pid: i32) -> Option<Process>;
     /// The root of an app's elements.
     fn elements(&self, pid: i32) -> Handle;
@@ -211,6 +221,15 @@ impl dyn Desk + '_ {
         self.windows().into_iter().find(|window| window.id == hit)
     }
 
+    /// The window of that app which takes a click there, or would if no other app covered it.
+    pub fn clicked_in(&self, app: i32, at: Point) -> Option<Window> {
+        let (hit, windows) = (self.hit(at), self.windows());
+        // Clicks go through the ones that lie over it.
+        let first = windows.iter().position(|window| Some(window.id) == hit).unwrap_or(0);
+        let mut below = windows.into_iter().skip(first);
+        below.find(|window| window.pid == app && window.area.contains(at))
+    }
+
     /// The front one of that app at a place, whatever covers it.
     pub fn window_of(&self, app: i32, at: Point) -> Option<Window> {
         let mut windows = self.windows().into_iter();
@@ -364,6 +383,20 @@ mod tests {
         assert!(!asks("Notes", area) && !asks("", area));
         let point = Rect::new(0.0, 0.0, 1.0, 1.0);
         assert!(!asks("UserNotificationCenter", point), "nobody sees it");
+    }
+
+    #[test]
+    fn a_click_for_an_app_is_for_its_own_window_there() {
+        let (desk, all) = (FakeDesk::new(), Rect::new(0.0, 0.0, 500.0, 500.0));
+        desk.open_window(1, 10, Rect::new(100.0, 100.0, 100.0, 100.0));
+        let clicked = |at| (&desk as &dyn Desk).clicked_in(10, at).map(|window| window.id);
+        let here = Point::new(150.0, 150.0);
+        desk.open_window(2, 11, all);
+        assert_eq!((clicked(here), clicked(Point::new(50.0, 50.0))), (Some(1), None));
+        desk.open_window(3, 10, all);
+        assert_eq!(clicked(here), Some(3));
+        desk.let_through(3);
+        assert_eq!(clicked(here), Some(1));
     }
 
     #[test]

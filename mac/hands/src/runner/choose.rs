@@ -13,7 +13,7 @@ use crate::order::{Done, Refusal, Scope};
 
 impl Runner {
     /// `way`: `File > Export as PDF…`.
-    pub(super) fn choose(&self, way: &str, scope: &Scope, ticket: &Ticket) -> Result<Done, Refusal> {
+    pub(super) fn choose(&mut self, way: &str, scope: &Scope, ticket: &Ticket) -> Result<Done, Refusal> {
         let app = match (&scope.app, scope.mode) {
             (Some(only), _) => self.process_of(only),
             (None, Mode::Background) => self.app_behind(None, None),
@@ -25,6 +25,10 @@ impl Runner {
         let command = find(&root, way).map_err(there_is)?;
         if command.is_disabled {
             return Err(Refusal::new(NotDone::ElementDisabled));
+        }
+        // It is done in the window with the keys.
+        if scope.mode == Mode::Background {
+            self.wait_for_ours(app.pid, ticket)?;
         }
         if self.is_kept(&command.title, command.keys.as_deref(), app.pid) {
             return Err(stays::refusal());

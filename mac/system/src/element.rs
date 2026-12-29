@@ -7,6 +7,7 @@ use std::{fmt, iter};
 
 use dardo_lines::secrets::{Names, Secret};
 
+use crate::behind;
 use crate::place::{Point, Rect};
 
 /// An element, or an app as the root of its elements. Every call goes to that
@@ -34,6 +35,19 @@ pub trait Element: Send + Sync + 'static {
     /// Of a web page: the element where its selection starts.
     fn at_caret(&self) -> Answer<Handle> {
         Ok(None)
+    }
+    /// Of a box in a page of Chrome: all the text that its page has in it. What the box says that it holds is another text,
+    /// with an end of a line between two paragraphs, where the page has nothing.
+    fn in_page(&self) -> Option<String> {
+        None
+    }
+    /// Selects all of that. Whether the app took it.
+    fn select_all(&self) -> bool {
+        false
+    }
+    /// The caret goes behind it.
+    fn go_to_end(&self) -> bool {
+        false
     }
     /// Of a web page: what its browser finds in it, at most so many, in the
     /// order of the page. `key` is Apple's (`AXHeadingSearchKey`), and `words`
@@ -309,6 +323,12 @@ impl dyn Element {
     /// Of an app: the element its keys go to.
     pub fn focused(&self) -> Option<Handle> {
         self.element("AXFocusedUIElement")
+            .or_else(|| behind::has_the_keys(self))
+    }
+
+    /// Of an app: whether it is made with Electron, so that all it shows is a page.
+    pub fn is_electron(&self) -> bool {
+        behind::is_electron(self)
     }
 
     /// Of an app: every window it tells of. The list alone can be empty, as

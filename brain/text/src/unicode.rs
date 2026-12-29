@@ -32,6 +32,12 @@ fn nfd(s: &str) -> String {
     normalized(s, |part| form.normalize(part))
 }
 
+/// Whether it is read from the right, as the letters of Arabic and Hebrew are.
+pub fn is_from_right(letter: char) -> bool {
+    matches!(letter, '\u{590}'..='\u{8FF}' | '\u{FB1D}'..='\u{FDFF}' | '\u{FE70}'..='\u{FEFC}'
+        | '\u{10800}'..='\u{10FFF}' | '\u{1E800}'..='\u{1EFFF}')
+}
+
 /// Accents joined to their letters, and fullwidth letters, math letters and
 /// ligatures as plain ones.
 pub fn nfkc(s: &str) -> String {

@@ -56,7 +56,7 @@ impl Held {
         let of_key = |key| self.keys.iter().find(|(held, _)| held == key).map(|(_, to)| *to);
         match input {
             Input::KeyUp(key) => of_key(key).unwrap_or(route.keys),
-            Input::KeyDown(_) | Input::Text(_) => route.keys,
+            Input::KeyDown(_) | Input::Text(_) | Input::Letter(_) => route.keys,
             Input::Up { .. } | Input::Drag(..) => self.button.map_or(route.mouse, |(_, _, to)| to),
             _ => route.mouse,
         }

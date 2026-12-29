@@ -2,10 +2,9 @@
 
 use std::sync::{Arc, LazyLock};
 
-use dardo_lines::apps;
 use dardo_lines::keys::{LINE_BREAKS, has_line_break};
 use dardo_lines::secrets::Names;
-use dardo_lines::{Command, Deed, Element, TEXT_FIELDS, Verb};
+use dardo_lines::{Command, Deed, Element, TEXT_FIELDS, Verb, apps, documents};
 use dardo_text::text::{is_format_char, lower};
 use regex::Regex;
 
@@ -184,26 +183,6 @@ static TO: LazyLock<Regex> = LazyLock::new(|| {
     compile(&format!(r"\A(?:{names})\s*:?\Z"), IGNORE_CASE)
 });
 const MAIL_APP: &str = "com.apple.mail";
-/// Where a document of Google Docs is written, as its own files call that in each of its languages. Return starts a new
-/// line there and never sends, whatever the title of the document around it says: "Questions", "Terminal". A page that
-/// calls its chat so gets what is typed there all the same.
-#[rustfmt::skip]
-const TEXTS_OF_DOCUMENTS: &[&str] = &[
-    "document content", "contenido del documento", "contenu du document", "inhalt des dokuments",
-    "contenuti del documento", "conteúdo do documento", "documentinhoud", "treść dokumentu", "περιεχόμενο εγγράφου",
-    "محتوى المستند", "ドキュメントのコンテンツ", "문서 내용", "文档内容", "文件內容", "nội dung tài liệu",
-    "contingut del document", "dokumentinhoud", "የሰነድ ይዘት", "съдържание на документа", "দস্তাবেজের সামগ্রী",
-    "obsah dokumentu", "dokumentindhold", "dokumendi sisu", "محتوای سند", "asiakirjan sisältö",
-    "nilalaman ng dokumento", "દસ્તાવેજ સામગ્રી", "תוכן מסמך", "दस्तावेज़ सामग्री", "sadržaj dokumenta",
-    "dokumentum tartalma", "konten dokumen", "innihald skjals", "ಡಾಕ್ಯುಮೆಂಟ್ ಕಂಟೆಂಟ್", "dokumento turinys",
-    "dokumenta saturs", "പ്രമാണ ഉള്ളടക്കം", "दस्तऐवज आशय", "kandungan dokumen", "dokumentinnhold",
-    "conținutul documentului", "содержание документа", "vsebina dokumenta", "садржај документа", "dokumentinnehåll",
-    "maudhui ya hati", "ஆவண உள்ளடக்கம்", "డాక్యుమెంట్ కంటెంట్", "เนื้อหาเอกสาร", "dokümanın içeriği", "вміст документа",
-    "دستاویز کا مواد", "sənəd kontenti", "змест дакументу", "cynnwys y ddogfen", "dokumentuaren edukia",
-    "contido do documento", "փաստաթղթի բովանդակությունը", "დოკუმენტის ქონთენთი", "құжат контенті", "មាតិកាឯកសារ",
-    "ເນື້ອໃນເອກະສານ", "документын контент", "မှတ်တမ်း အကြောင်းအရာ", "कागजात सामग्री", "ਦਸਤਾਵੇਜ਼ ਸਮੱਗਰੀ", "ලේඛන අන්තර්ගතය",
-    "okuqukethwe kwedokhumenti",
-];
 /// The title of what opens on a page to write a mail in.
 static NEW_MAIL: LazyLock<Regex> = LazyLock::new(|| begins_with(tables::NEW_MAIL));
 /// The same of whatever is written for others, as [`plain`] words.
@@ -397,10 +376,10 @@ pub(crate) fn is_mail_body(element: &Element) -> bool {
     keeps_return(element) && MAIL_BODY.is_match(element.name())
 }
 
-/// See [`TEXTS_OF_DOCUMENTS`].
+/// See [`documents::TEXTS`].
 pub(crate) fn is_the_text_of_a_document(element: &Element) -> bool {
     let takes_lines = is_text_input(element) || keeps_return(element);
-    takes_lines && TEXTS_OF_DOCUMENTS.contains(&lower(element.name().trim()).as_str())
+    takes_lines && documents::is_the_text(element.name())
 }
 
 /// Of a mail. A page has to say that it is one.
@@ -636,7 +615,7 @@ mod tests {
 
     #[test]
     fn the_names_that_pages_and_browsers_give_are_as_they_are_compared() {
-        for name in ADDRESS_BAR_NAMES.iter().chain(TEXTS_OF_DOCUMENTS) {
+        for name in ADDRESS_BAR_NAMES.iter().chain(documents::TEXTS) {
             assert_eq!(lower(&clean(name)), *name);
         }
     }

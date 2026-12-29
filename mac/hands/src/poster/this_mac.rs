@@ -94,7 +94,11 @@ impl Quartz {
                 flags |= stroke.flags;
                 vec![self.key(stroke.code, false)?]
             }
-            Input::Text(text) => vec![self.text(text, true)?, self.text(text, false)?],
+            Input::Text(text) => {
+                let units: Vec<_> = text.encode_utf16().collect();
+                vec![self.text(&units, true)?, self.text(&units, false)?]
+            }
+            Input::Letter(unit) => vec![self.text(&[*unit], true)?, self.text(&[*unit], false)?],
             Input::Rest(_) | Input::Taken => vec![],
         };
         for event in &made {
@@ -146,21 +150,17 @@ impl Quartz {
     /// The window of an app that takes a click at that place, or would if no
     /// other app covered it. None of them is there: its front one.
     fn window(&self, pid: i32, at: Point) -> Option<Window> {
-        let (hit, windows) = (self.desk.hit(at), self.desk.windows());
-        // Clicks go through the ones that lie over it.
-        let first = windows.iter().position(|window| Some(window.id) == hit).unwrap_or(0);
-        let its_own = |window: &&Window| window.pid == pid;
-        let mut below = windows[first..].iter().filter(its_own);
-        let front = || windows.iter().filter(its_own).find(|window| window.layer == 0);
-        below.find(|window| window.area.contains(at)).or_else(front).cloned()
+        let its_front = |window: &Window| window.pid == pid && window.layer == 0;
+        let front = || self.desk.windows().into_iter().find(its_front);
+        self.desk.clicked_in(pid, at).or_else(front)
     }
 
     fn key(&self, code: u16, down: bool) -> Option<Made> {
         CGEvent::new_keyboard_event(self.source.as_deref(), code, down)
     }
 
-    fn text(&self, text: &str, down: bool) -> Option<Made> {
-        let units: Vec<u16> = text.encode_utf16().collect();
+    /// `units`: of UTF-16.
+    fn text(&self, units: &[u16], down: bool) -> Option<Made> {
         let event = self.key(0, down)?;
         // SAFETY: there are as many units there as it is told.
         unsafe { CGEvent::keyboard_set_unicode_string(Some(&event), units.len() as _, units.as_ptr()) };
@@ -380,15 +380,22 @@ mod tests {
 
     #[test]
     fn a_text_goes_down_and_up() {
-        let events = made(&mut quartz(), Input::Text("ñ🍎".into()), To::System);
-        let kinds: Vec<_> = events.iter().map(|event| CGEvent::r#type(Some(event))).collect();
-        assert_eq!(kinds, [CGEventType::KeyDown, CGEventType::KeyUp]);
-        let mut length = 0;
-        let mut units = [0; 8];
-        // SAFETY: there is room for as many as it is told.
-        unsafe {
-            CGEvent::keyboard_get_unicode_string(Some(&events[0]), 8, &raw mut length, units.as_mut_ptr());
+        let text: Vec<_> = "ñ🍎".encode_utf16().collect();
+        // Half of a sign, too.
+        for (input, wanted) in [
+            (Input::Text("ñ🍎".into()), &text[..]),
+            (Input::Letter(text[1]), &text[1..2]),
+        ] {
+            let events = made(&mut quartz(), input, To::System);
+            let kinds: Vec<_> = events.iter().map(|event| CGEvent::r#type(Some(event))).collect();
+            assert_eq!(kinds, [CGEventType::KeyDown, CGEventType::KeyUp]);
+            let mut length = 0;
+            let mut units = [0; 8];
+            // SAFETY: there is room for as many as it is told.
+            unsafe {
+                CGEvent::keyboard_get_unicode_string(Some(&events[0]), 8, &raw mut length, units.as_mut_ptr());
+            }
+            assert_eq!(&units[..length as usize], wanted);
         }
-        assert_eq!(String::from_utf16_lossy(&units[..length as usize]), "ñ🍎");
     }
 }

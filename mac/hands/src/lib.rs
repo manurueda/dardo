@@ -9,6 +9,7 @@
 
 mod address;
 mod aim;
+mod boxes;
 mod brake;
 mod came_up;
 mod chords;

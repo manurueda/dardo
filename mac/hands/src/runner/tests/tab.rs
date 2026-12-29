@@ -301,7 +301,7 @@ fn in_the_background_it_shows_in_its_window_and_nothing_comes_to_the_front() {
     let done = world.tab("audio", &everywhere(Mode::Background)).unwrap();
     assert!(done.opened.is_none() && done.stayed_behind);
     assert_eq!(tabs[0].done(), ["AXPress"]);
-    assert_eq!(chats.done(), ["AXMain = true"], "it is not raised");
+    assert!(chats.done().is_empty(), "it is the main one, and nothing raises it");
     assert_eq!((world.mac.opened(), world.front()), (vec![], Some(NOTES)));
     assert_eq!(
         world.runner.app().map(|there| there.app.pid),

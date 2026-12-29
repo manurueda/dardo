@@ -535,10 +535,7 @@ mod tests {
             assert_eq!(sends(&mut echo, &desk, LATE), Ok(()));
             let took = since.elapsed();
             match asked {
-                0 => assert!(
-                    took >= SHOWN_AFTER + AFTER && took < Duration::from_millis(300),
-                    "{took:?}"
-                ),
+                0 => assert!(took >= SHOWN_AFTER + AFTER && took < AGAIN, "{took:?}"),
                 _ => assert!(took >= AGAIN + AFTER, "{took:?}: that one is from before"),
             }
         }
