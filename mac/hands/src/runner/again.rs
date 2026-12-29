@@ -10,6 +10,7 @@ use dardo_system::App;
 use super::Runner;
 use super::open::SHOWS_WITHIN;
 use super::send::{LOOK, is_so_within};
+use super::tab::Takes;
 use crate::address::{is_same_page, leads_to, may_be_called};
 use crate::brake::Ticket;
 use crate::open_now::{Goal, Open, what_browsers_show};
@@ -101,7 +102,7 @@ impl Runner {
             tab: None,
             place: None,
         };
-        let done = self.go_to(app, &goal, true, ticket).ok()?;
+        let done = self.go_to(app, &goal, Takes::Front, ticket).ok()?;
         // The browser is not what a link names.
         Some(Done { opened: None, ..done })
     }

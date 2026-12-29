@@ -11,6 +11,7 @@ use super::Runner;
 use super::again::{shows, tabs};
 use super::open::SHOWS_WITHIN;
 use super::send::is_so_within;
+use super::tab::Takes;
 use crate::brake::Ticket;
 use crate::open_now::{Goal, Open};
 use crate::order::{Action, Done, Order, Refusal, Scope, Target};
@@ -99,7 +100,7 @@ impl Runner {
             place: None,
         };
         // Another one of its name can be there instead.
-        let is_there = self.go_to(&app, &goal, true, ticket).is_ok()
+        let is_there = self.go_to(&app, &goal, Takes::Front, ticket).is_ok()
             && shown_by(&self.desk.glance(app.pid)).is_some_and(|shown| is_on(ours, &shown) == Some(true));
         if is_there && self.reads_in().is_some() {
             let only_there = Scope {

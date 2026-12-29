@@ -5,6 +5,7 @@ mod act;
 mod again;
 mod answer;
 mod apps;
+mod bar;
 mod behind;
 mod cancels;
 mod choose;
@@ -32,6 +33,7 @@ mod tests;
 mod theirs;
 mod undo;
 
+use std::cell::RefCell;
 use std::process;
 use std::sync::Arc;
 use std::time::Instant;
@@ -40,6 +42,7 @@ use dardo_protocol::{Mode, NotDone};
 use dardo_system::{Desk, Handle, OwnWindows, Point, Process, Window};
 use dardo_undo::Taken;
 
+use self::bar::Seen;
 use self::theirs::WorksIn;
 use self::undo::{Keeper, changes_nothing};
 use crate::brake::{Brake, Ticket};
@@ -93,6 +96,8 @@ pub struct Runner {
     app: Option<There>,
     /// The window of it that the last line was about, while nothing comes to the front.
     works_in: Option<WorksIn>,
+    /// The windows that somebody has looked at for their tabs since then.
+    seen: RefCell<Vec<Seen>>,
     /// The field that the last click put the caret in, until a line may have
     /// moved it.
     field: Option<Handle>,
@@ -139,6 +144,7 @@ impl Runner {
             pace: None,
             app: None,
             works_in: None,
+            seen: RefCell::default(),
             field: None,
             begun: None,
             selection: None,
@@ -272,6 +278,7 @@ impl Runner {
     pub fn forget(&mut self) {
         self.app = None;
         self.works_in = None;
+        self.seen.get_mut().clear();
         self.field = None;
         self.begun = None;
         self.clicked = None;
@@ -290,6 +297,7 @@ impl Runner {
         let app = app.filter(|app| app.pid != process::id() as i32);
         self.app = app.map(|app| There { app, went: None });
         self.works_in = None;
+        self.seen.get_mut().clear();
     }
 
     /// Everything goes up where it went down. The names of what did.

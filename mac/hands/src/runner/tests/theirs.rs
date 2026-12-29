@@ -291,12 +291,14 @@ fn one_that_a_line_shows_again_is_as_good_as_new() {
 fn once_the_window_of_dardo_has_closed_theirs_stays_theirs() {
     let clicks: fn(&mut Both) = |both| both.goes_to_ours();
     let opens_a_tab = |both: &mut Both| {
+        both.world.desk.bring_forward(CHAT);
         both.keys_come_with_ours();
         both.run(Order::Tab(Tab::Named("Trips".into()))).unwrap();
         both.act(press(SAVE)).unwrap();
         both.goes_to_ours();
     };
     let closes_it_by_a_key = |both: &mut Both| {
+        both.world.desk.bring_forward(CHAT);
         both.keys_come_with_ours();
         both.run(Order::Tab(Tab::Named("Trips".into()))).unwrap();
         both.act(press(&["cmd", "w"])).unwrap();

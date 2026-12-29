@@ -53,7 +53,7 @@ impl Runner {
     ) -> Result<Option<Instant>, Refusal> {
         let root = self.desk.elements(process.pid);
         if scope.mode == Mode::Background {
-            self.works_in(process.pid, it.element.clone());
+            self.works_in(process.pid, it.element.clone())?;
         }
         let mut is_selected = false;
         if let (Some(selection), Deed::Type(text)) = (selection, &it.deed) {

@@ -14,6 +14,7 @@ mod reads;
 mod same_tab;
 mod stays;
 mod tab;
+mod their_tab;
 mod theirs;
 mod undo;
 mod undo_ends;

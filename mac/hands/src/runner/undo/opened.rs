@@ -13,6 +13,7 @@ use crate::open_now::Goal;
 use crate::order::Action;
 use crate::question::asks;
 use crate::runner::send::{FORWARD, is_so_within};
+use crate::runner::tab::Takes;
 use crate::tabs::{Tab, shown_by, tabs_in};
 
 /// For an app to say what is open in it. `Desk::glance` waits longer than this for a
@@ -105,7 +106,7 @@ impl OnMac<'_> {
         }
         let tabs = bar_once_it_answers(self, window).map(|tabs| tabs.len());
         // A browser has all of them in one window, and the keys would take a single one.
-        let Some(tabs) = tabs.filter(|tabs| *tabs < 2 || !is_browser(self, app)) else {
+        let Some(tabs) = tabs.filter(|tabs| *tabs < 2 || !self.runner.is_browser(app.pid)) else {
             return Err(self.stays(Stays::DidNotWork));
         };
         // About something else than what closes now.
@@ -313,11 +314,6 @@ fn new_tab(desk: &dyn Desk, app: Process, had: &Had, known: &[One]) -> Option<On
     })
 }
 
-fn is_browser(mac: &OnMac, app: Process) -> bool {
-    let path = mac.runner.desk.running(app.pid).and_then(|app| app.path);
-    path.is_some_and(|path| mac.runner.workspace.is_browser(&path))
-}
-
 /// The window comes before the others of its app, with that tab on. The keys go out once it
 /// is seen to have them there, and `is_it` says that they close the right thing.
 fn presses_cmd_w(mac: &mut OnMac, app: Process, goal: &Goal, is_it: impl Fn(&Front) -> bool) -> Result<(), Stays> {
@@ -326,7 +322,7 @@ fn presses_cmd_w(mac: &mut OnMac, app: Process, goal: &Goal, is_it: impl Fn(&Fro
     let running = running.ok_or_else(|| mac.stays(Stays::IsGone))?;
     let goes_on = mac.runner.app;
     // The app is never called forward: the user may be in another one by now.
-    let came = mac.runner.go_to(&running, goal, false, mac.ticket);
+    let came = mac.runner.go_to(&running, goal, Takes::Keys, mac.ticket);
     // The next line goes on from where it would have without this.
     mac.runner.app = goes_on;
     // One that is behind is not raised: it could cover what the user looks at.

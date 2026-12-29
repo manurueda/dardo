@@ -20,7 +20,8 @@ const OTHER_WINDOW: &str =
     "another window of that app has its keys, so nothing was typed; the user has to click into this one";
 
 const LEFT_FRONT: &str = "the shared app left the front while typing; stopped and released held keys";
-const LEFT_WINDOW: &str = "the user went to another window of that app while typing, so only a part of it is there";
+const LEFT_WINDOW: &str =
+    "the user went to another window or tab of that app while typing, so only a part of it is there";
 
 /// How long the app may take to come forward after a click, or before one.
 pub(super) const FORWARD: Duration = Duration::from_millis(500);

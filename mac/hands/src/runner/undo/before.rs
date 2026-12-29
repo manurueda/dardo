@@ -207,8 +207,7 @@ impl OnMac<'_> {
     }
 
     fn is_browser(&self, app: Process) -> bool {
-        let path = self.runner.desk.running(app.pid).and_then(|app| app.path);
-        path.is_some_and(|path| self.runner.workspace.is_browser(&path))
+        self.runner.is_browser(app.pid)
     }
 
     fn is_terminal(&self, app: Process) -> bool {
