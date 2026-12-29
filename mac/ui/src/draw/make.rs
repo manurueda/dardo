@@ -39,6 +39,7 @@ pub fn make(kind: &Kind, room: Option<f64>, target: &Retained<Target>, mtm: Main
             Look::Primary => Face::Primary,
         }),
         Kind::Switch { .. } => button(Face::Switch),
+        Kind::Play { .. } => button(Face::Play),
         Kind::Field { finds: true, .. } => {
             let field = field::make(ProtocolObject::from_ref(&**target), mtm);
             let find = Drawn::new(NSSize::new(FIND, FIND), 0.0, mtm);

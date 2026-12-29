@@ -266,6 +266,8 @@ fn main() {
         ("general-behind", samples::behind()),
         ("general-holds", samples::holds()),
         ("general-programs", with(|settings| settings.programs_ask = true)),
+        ("general-voice", samples::aloud("es-ES")),
+        ("general-voice-none", samples::aloud("sv-SE")),
         ("general-limits", samples::used_up(94)),
         ("general-up-to-date", samples::with_news(Update::UpToDate)),
         ("general-updating", samples::with_news(Update::Coming(release()))),

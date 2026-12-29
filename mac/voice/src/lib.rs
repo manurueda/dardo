@@ -41,7 +41,7 @@ pub use inputs::Input;
 pub use microphone::{Heard, Lost, Microphone};
 pub use mouth::Mouth;
 pub use permission::{Access, Permission};
-pub use voices::{Kind, Reading, Voice, missing, speaking};
+pub use voices::{Kind, Reading, Voice, choose, missing, speaking};
 pub use watch::{Alarm, Watch};
 pub use whom::Whom;
 
@@ -52,6 +52,6 @@ pub use others::Others;
 #[cfg(target_os = "macos")]
 pub use player::Player;
 #[cfg(target_os = "macos")]
-pub use reader::{Reader, voices};
+pub use reader::{Reader, fetch, voices};
 #[cfg(target_os = "macos")]
 pub use recognizer::transcribe;

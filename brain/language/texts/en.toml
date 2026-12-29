@@ -506,6 +506,22 @@ when.other = "{day} {time}, in {app}"
 took = "Took"
 # What one hears to know how a voice sounds.
 voice_sample = "Hello, I'm Dardo. I have sent the message to Ada."
+# Under it, the voice and how fast it speaks.
+speaks = "Speak out loud"
+voice = "Voice"
+hear_voice = "Hear the voice"
+# At the end of the list of voices.
+more_voices = "More voices in System Settings…"
+# Where there is none for the language that they speak yet. macOS brings it.
+fetch_voice = "Download the voice of macOS"
+fetches_voice = "Downloading…"
+voice_not_here = "It did not arrive. Try again"
+# Beside "Voice".
+no_voice = "None in this language"
+speed = "Speed"
+slow = "Slow"
+normal = "Normal"
+fast = "Fast"
 
 # The keys: how each is called, and why they cannot have some of them.
 [keys]

@@ -139,6 +139,7 @@ impl Button {
         // What it does, and what VoiceOver says it is.
         button.setButtonType(match face {
             Face::Switch => NSButtonType::Switch,
+            Face::Play => NSButtonType::PushOnPushOff,
             _ if face.is_one_of_several() => NSButtonType::Radio,
             _ => NSButtonType::MomentaryPushIn,
         });

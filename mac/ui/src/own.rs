@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 
 use dardo_app::{Modifier, Refusal, Settings, Shortcut, TalkKey, View, Wish};
 use dardo_language::ENGLISH;
-use dardo_voice::{Input, login_item};
+use dardo_voice::{Input, Voice, login_item};
 
 use crate::clock::Clock;
 use crate::pages::first_steps;
@@ -20,6 +20,11 @@ pub struct Own {
     pub keyboard: Keyboard,
     pub login: Login,
     pub microphones: Vec<Input>,
+    /// `None`: nobody knows them yet.
+    pub voices: Option<Vec<Voice>>,
+    /// The one that macOS brings, by its id, and the last one that did not come.
+    pub fetches: Option<String>,
+    pub not_come: Option<String>,
 
     /// What they look for in the history.
     pub search: String,
@@ -93,6 +98,8 @@ pub enum Todo {
     /// A page of the web, in their browser.
     Browse(String),
     OpenAtLogin(bool),
+    /// macOS brings the usual voice of that name: they pressed for it.
+    Fetch(Voice),
     Close(Window),
     /// The app hears where the icon is.
     Icon,
@@ -116,6 +123,9 @@ impl Default for Own {
                 trouble: None,
             },
             microphones: vec![],
+            voices: None,
+            fetches: None,
+            not_come: None,
             search: String::new(),
             say: String::new(),
             older: false,
@@ -153,6 +163,17 @@ impl Own {
 
     pub fn copy(&mut self, text: String) {
         self.todo.push(Todo::Copy(text));
+    }
+
+    pub fn fetch(&mut self, small: Voice) {
+        self.fetches = Some(small.id.clone());
+        self.todo.push(Todo::Fetch(small));
+    }
+
+    /// macOS has brought one, or does not. These are there now.
+    pub fn fetched(&mut self, voices: Vec<Voice>) {
+        self.not_come = self.fetches.take();
+        self.voices = Some(voices);
     }
 
     /// The app says elsewhere too which they are, or why they do not work.

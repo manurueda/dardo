@@ -20,7 +20,7 @@ use objc2_avf_audio::{
 use objc2_foundation::{NSDictionary, NSNumber, NSString};
 
 use crate::resample::Resampler;
-use crate::voices::{Kind, Reading, Voice, choose, language_of};
+use crate::voices::{Kind, Reading, Voice, choose, language_of, speaking};
 
 /// A voice that gives nothing for so long will not go on. The first word that
 /// a program has it say may take over a second.
@@ -28,6 +28,9 @@ const SOON: Duration = Duration::from_secs(5);
 /// For so long the list of the voices holds, and one that has spoken speaks
 /// again at once.
 const LASTS: Duration = Duration::from_secs(60);
+/// How long one waits for macOS to bring a voice, and how often it is looked for.
+const COMES: Duration = Duration::from_secs(60);
+const LOOKS: Duration = Duration::from_secs(1);
 
 /// The voices of macOS, by language and name. It takes a moment: not for the
 /// main thread.
@@ -53,6 +56,22 @@ pub fn voices() -> Vec<Voice> {
         .collect();
     voices.sort_by(|a, b| (&a.language, &a.name).cmp(&(&b.language, &b.name)));
     voices
+}
+
+/// macOS brings the usual voice of a language when its [small one](Kind::Small)
+/// speaks. This has it say a dot to nobody, and gives all the voices that there
+/// are once that has come. Without one it waits a minute, so not on the main thread.
+pub fn fetch(small: &Voice) -> Vec<Voice> {
+    let reader = Aloud::new(Arc::default(), |_: &[i16]| {});
+    reader.write(".", small, 0.5, |_| false);
+    let until = Instant::now() + COMES;
+    loop {
+        let all = voices();
+        if !speaking(&all, &small.language).is_empty() || Instant::now() > until {
+            return all;
+        }
+        thread::sleep(LOOKS);
+    }
 }
 
 /// Those that macOS keeps for itself are in its list, too. An app that asks for

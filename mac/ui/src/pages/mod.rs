@@ -6,6 +6,7 @@ use dardo_text::text::capital;
 use crate::page::{Row, label};
 
 mod account;
+mod aloud;
 pub mod before_it_acts;
 pub mod first_steps;
 pub mod general;

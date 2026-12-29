@@ -35,6 +35,11 @@ pub enum Kind {
         is_on: bool,
         turn: Do<bool>,
     },
+    /// To hear something, and to stop it.
+    Play {
+        is_on: bool,
+        turn: Do<bool>,
+    },
     Field {
         text: String,
         /// There while it is empty.
@@ -190,6 +195,11 @@ pub fn primary(title: impl Into<String>, press: impl Fn(&mut Own) + 'static) -> 
 pub fn switch(is_on: bool, turn: impl Fn(bool, &mut Own) + 'static) -> Control {
     let turn = Do::new(turn);
     unnamed(Kind::Switch { is_on, turn })
+}
+
+pub fn play(is_on: bool, turn: impl Fn(bool, &mut Own) + 'static) -> Control {
+    let turn = Do::new(turn);
+    unnamed(Kind::Play { is_on, turn })
 }
 
 pub fn field(

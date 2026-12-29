@@ -36,6 +36,7 @@ impl App {
             Need::Permissions => own.wish(Wish::SeePermissions),
             Need::Keyboard => own.keyboard.dictates = self.host.dictates(),
             Need::Microphones => own.microphones = self.host.microphones(),
+            Need::Voices => self.later(self.host.voices(), |own, voices| own.voices = Some(voices)),
             Need::Login => self.later(self.host.login(), |own, login| own.login = login),
             Need::Version => own.wish(Wish::SeeVersion),
             Need::Account => own.wish(Wish::SeeAccount),
@@ -52,15 +53,20 @@ impl App {
     }
 
     fn sees_permissions(&self) -> bool {
-        self.shown()
-            .iter()
-            .any(|shown| shown.needs().contains(&Need::Permissions))
+        self.needs(Need::Permissions)
+    }
+
+    fn needs(&self, need: Need) -> bool {
+        self.shown().iter().any(|shown| shown.needs().contains(&need))
     }
 
     /// The user may come from the settings of macOS.
     pub fn came_to_the_front(&self) {
         if self.sees_permissions() {
             self.wish(Wish::SeePermissions);
+        }
+        if self.needs(Need::Voices) {
+            self.find_out(Need::Voices);
         }
     }
 }

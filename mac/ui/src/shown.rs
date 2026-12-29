@@ -108,6 +108,7 @@ pub enum Need {
     /// Whether macOS dictates with the keys that mute it.
     Keyboard,
     Microphones,
+    Voices,
     /// Whether the app opens when they log in.
     Login,
     /// Whether there is a newer version.
@@ -222,7 +223,7 @@ impl Shown {
             Shown::Box => &[Need::Keyboard, Need::Account],
             Shown::Repeats => &[],
             Shown::Window(Window::FirstSteps) => &[Need::Permissions],
-            Shown::Window(Window::General) => &[Need::Version, Need::Login, Need::Microphones],
+            Shown::Window(Window::General) => &[Need::Version, Need::Login, Need::Microphones, Need::Voices],
             // The version is under the list, whatever they look at.
             Shown::Window(_) => &[Need::Version],
         }
@@ -315,6 +316,7 @@ mod tests {
         assert_eq!(who(Need::Keyboard), [Shown::Box]);
         assert_eq!(who(Need::Account), [Shown::Box]);
         assert_eq!(who(Need::Microphones), [general]);
+        assert_eq!(who(Need::Voices), [general]);
         assert_eq!(who(Need::Login), [general]);
         assert_eq!(who(Need::Version), pages, "it stands under the list");
     }

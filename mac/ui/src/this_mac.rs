@@ -7,7 +7,7 @@ use std::{process, thread};
 
 use dardo_app::Shortcut;
 use dardo_system::{Desk, OwnWindows, Rect, Reopen};
-use dardo_voice::{Input, login_item};
+use dardo_voice::{Input, Voice, login_item};
 use objc2::MainThreadMarker;
 use objc2::rc::{Retained, autoreleasepool};
 use objc2_app_kit::{
@@ -71,6 +71,14 @@ impl Host for ThisMac {
 
     fn microphones(&self) -> Vec<Input> {
         dardo_voice::inputs()
+    }
+
+    fn voices(&self) -> Soon<Vec<Voice>> {
+        apart(dardo_voice::voices)
+    }
+
+    fn fetch(&self, small: Voice) -> Soon<Vec<Voice>> {
+        apart(move || dardo_voice::fetch(&small))
     }
 
     fn login(&self) -> Soon<Login> {

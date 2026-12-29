@@ -137,6 +137,8 @@ impl App {
 
     /// Does what comes of it, and shows how things are then.
     fn follow(&self, is_news: bool) {
+        // A menu shows the line that leads elsewhere as the one they chose.
+        let mut leads_away = false;
         loop {
             self.look();
             self.grab();
@@ -144,9 +146,10 @@ impl App {
             if todo.is_empty() {
                 break;
             }
+            leads_away |= todo.iter().any(|one| matches!(one, Todo::Browse(_)));
             todo.into_iter().for_each(|one| self.does(one));
         }
-        self.show(is_news);
+        self.show(is_news || leads_away);
     }
 
     fn does(&self, todo: Todo) {
@@ -159,6 +162,7 @@ impl App {
             Todo::Copy(text) => self.host.copy(&text),
             Todo::Browse(page) => self.host.browse(&page),
             Todo::OpenAtLogin(on) => self.later(self.host.open_at_login(on), |own, login| own.login = login),
+            Todo::Fetch(voice) => self.later(self.host.fetch(voice), Own::fetched),
             Todo::Close(window) => self.windows.frame(window).close(),
             Todo::Icon => {
                 let displays = self.host.displays();

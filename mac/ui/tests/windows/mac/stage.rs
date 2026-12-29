@@ -12,8 +12,8 @@ use dardo_system::{Rect, spawn_on_main};
 use dardo_ui::Asked;
 use dardo_ui::testing::host::*;
 use dardo_ui::testing::{App, samples};
-use dardo_voice::Input;
 use dardo_voice::login_item::State;
+use dardo_voice::{Input, Voice};
 use objc2::rc::Retained;
 use objc2::{DowncastTarget, MainThreadMarker, sel};
 use objc2_app_kit::{
@@ -99,6 +99,14 @@ impl Host for Mac {
 
     fn microphones(&self) -> Vec<Input> {
         samples::own().microphones
+    }
+
+    fn voices(&self) -> Soon<Vec<Voice>> {
+        soon(samples::own().voices.unwrap_or_default())
+    }
+
+    fn fetch(&self, _: Voice) -> Soon<Vec<Voice>> {
+        self.voices()
     }
 
     fn login(&self) -> Soon<Login> {

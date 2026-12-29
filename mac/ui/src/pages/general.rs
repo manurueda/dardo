@@ -8,7 +8,7 @@ use dardo_stage::TextSize;
 use dardo_text::unicode::lower_without_marks;
 use dardo_voice::login_item::State;
 
-use super::{apart, with_a_note};
+use super::{aloud, apart, with_a_note};
 use crate::own::{Login, Own, Todo, Trouble};
 use crate::page::{Page, Row, Sign, bare, button, choice, heading, line, sets, switch, ways};
 
@@ -17,6 +17,7 @@ pub fn page(view: &View, own: &Own) -> Page {
     let texts = &texts(view.shown_in).window;
     let mut hears = when_it_listens(settings, texts);
     hears.push(microphone(settings, own, texts));
+    hears.extend(aloud::rows(view, own, texts));
     let does = vec![
         behind(settings, texts),
         text_size(settings, texts),
@@ -181,6 +182,7 @@ mod tests {
 
     const WHEN: &str = "When it listens";
     const MICROPHONE: &str = "Microphone";
+    const ALOUD: &str = "Speak out loud";
     const BEHIND: &str = "Work behind my windows";
     const SIZE: &str = "Text size of answers";
     const LOGIN: &str = "Open at login";
@@ -210,6 +212,7 @@ mod tests {
             [
                 WHEN,
                 MICROPHONE,
+                ALOUD,
                 BEHIND,
                 SIZE,
                 LANGUAGE,

@@ -6,7 +6,7 @@ use std::rc::Rc;
 
 use dardo_app::Shortcut;
 use dardo_system::Rect;
-use dardo_voice::Input;
+use dardo_voice::{Input, Voice};
 use objc2::rc::Retained;
 use objc2_app_kit::{NSStatusItem, NSWindow};
 use objc2_foundation::NSPoint;
@@ -26,6 +26,10 @@ pub type Told = Rc<dyn Fn(Key, bool)>;
 pub trait Host {
     fn clock(&self) -> Clock;
     fn microphones(&self) -> Vec<Input>;
+    fn voices(&self) -> Soon<Vec<Voice>>;
+    /// Has macOS bring the usual voice of the name of a small one, and tells which
+    /// there are then.
+    fn fetch(&self, small: Voice) -> Soon<Vec<Voice>>;
     fn login(&self) -> Soon<Login>;
     /// And how it is then.
     fn open_at_login(&self, on: bool) -> Soon<Login>;
