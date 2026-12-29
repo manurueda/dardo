@@ -161,6 +161,28 @@ const QUIET_APPS: &[&str] = &[
     "xed",
 ];
 
+/// Apps that are there to write to somebody or to a program, whatever their fields are called. Exact ids in small letters:
+/// those of a Mac, and the file names of the programs of Windows and Linux.
+const CHAT_APPS: &[&str] = &[
+    "com.anthropic.claudefordesktop",
+    "com.apple.mobilesms",
+    "com.hnc.discord",
+    "com.microsoft.teams2",
+    "com.openai.chat",
+    "com.tinyspeck.slackmacgap",
+    "net.whatsapp.whatsapp",
+    "org.telegram.desktop",
+    "org.whispersystems.signal-desktop",
+    "ru.keepcoder.telegram",
+    "claude",
+    "discord",
+    "ms-teams",
+    "signal-desktop",
+    "slack",
+    "telegram-desktop",
+    "whatsapp",
+];
+
 /// Siri has the system's search since macOS 27: the field that finds an app
 /// also takes a request ("send Ana a message"), and Return is all it needs.
 const SIRI_APP: &str = "com.apple.campo";
@@ -392,6 +414,19 @@ pub(crate) fn takes_recipients(element: &Element) -> bool {
 pub(crate) fn is_mail(element: &Element) -> bool {
     let is_app = element.app().is_some_and(|app| lower(app) == MAIL_APP);
     is_app || NEW_MAIL.is_match(&element.dialog) || is_mail_body(element) || RECIPIENTS.is_match(element.name())
+}
+
+/// What is written there is for whoever reads it, a person or a program, and its Return presses no button of a form: a
+/// mail, a note, a chat. On a page that is a chat only with room for more than one line, since the Return in the last field
+/// of an order places it, whatever that is called.
+pub(crate) fn is_for_a_reader(element: &Element) -> bool {
+    let app = element.app().map(lower).unwrap_or_default();
+    let has_lines = keeps_return(element);
+    let is_a_note = has_lines && (is_document(element, &app) || is_quiet(element, &app));
+    let is_a_chat = CHAT_APPS.contains(&app.as_str()) || has_lines && reads_like_a_chat(element);
+    let is_read = is_mail(element) || is_the_text_of_a_document(element) || is_a_note || is_a_chat;
+    let takes_words = has_lines || is_text_input(element);
+    is_read && takes_words && !is_search(element) && !takes_requests(element)
 }
 
 /// A button in the window in which something is written, and it says that it does something

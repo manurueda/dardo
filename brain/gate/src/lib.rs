@@ -82,6 +82,7 @@ mod said_no;
 mod scripts;
 mod several;
 mod shop;
+mod signs;
 mod spoken;
 mod stays;
 mod still;

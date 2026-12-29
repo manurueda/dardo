@@ -93,7 +93,7 @@ fn only_stays(name: &str) -> bool {
 }
 
 /// Any word for it, also one that stands on the form of a card.
-fn has_money(text: &str) -> bool {
+pub(crate) fn has_money(text: &str) -> bool {
     has_an_amount(text) || speaks_of_money(text) || effects(text).contains(&Effect::Pays)
 }
 

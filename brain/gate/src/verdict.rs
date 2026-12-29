@@ -54,6 +54,8 @@ pub struct Verdict {
     pub does: Option<Effects>,
     /// Of one that asks: it does not go by itself, because it hides what it does.
     pub needs_yes: bool,
+    /// No money can go out by it, whatever they said of that.
+    pub pays_nothing: bool,
     /// They were asked or told what it does, and it may run.
     pub let_go: bool,
     /// They were asked or told that money goes out by it.
@@ -140,6 +142,7 @@ impl Verdict {
             own: false,
             does: None,
             needs_yes: false,
+            pays_nothing: false,
             let_go: false,
             pays: false,
             sum: None,

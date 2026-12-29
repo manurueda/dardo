@@ -75,7 +75,7 @@ const MINUS: [char; 4] = ['-', '−', '–', '－'];
 const TRIANGLES: [char; 2] = ['▲', '△'];
 
 /// Any of the words in `whole` on their own, or any in `anywhere`.
-fn any_of(whole: &[&str], anywhere: &[&str], flags: Flags) -> Regex {
+pub(crate) fn any_of(whole: &[&str], anywhere: &[&str], flags: Flags) -> Regex {
     let (whole, anywhere) = (whole.join("|"), anywhere.join("|"));
     compile(&format!("{BEFORE}(?:{whole}){AFTER}|{anywhere}"), flags)
 }

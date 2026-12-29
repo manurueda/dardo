@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 use dardo_text::courtesies::{COURTESIES, HESITATIONS, MURMURS, OPENINGS};
 use regex::{Match, Regex};
 
-use crate::asked_for::is_no;
+use crate::asked_for::{AskedFor, is_no};
 use crate::linear::build;
 use crate::past::as_order;
 use crate::rows::{self, Rows};
@@ -50,6 +50,39 @@ pub fn says_to_pay(words: &str) -> bool {
         Answer::with(tables::BEFORE_PAYS, tables::PAYS, others, &rows::PAYS)
     });
     !plain(words).contains('?') && PAYS.is_yes(words)
+}
+
+/// What a text says behind the yes that it begins with: ", both" of "go ahead, both". There is one for each end that this
+/// yes can have, as behind "go", too.
+fn behind_a_yes(text: &str) -> impl Iterator<Item = &str> {
+    let is_an_end = |c: char| !c.is_alphanumeric() && !"'’".contains(c);
+    let ends = text
+        .char_indices()
+        .filter(move |(_, c)| is_an_end(*c))
+        .map(|(at, _)| at);
+    // No yes is longer than that.
+    let ends = ends.chain([text.len()]).filter(|at| *at > 0).take(6);
+    let parts = ends.map(|at| text.split_at(at));
+    parts
+        .filter(|(yes, _)| agrees(yes) || crate::words::agrees(yes))
+        .map(|(_, rest)| rest)
+}
+
+/// "Yes, go on with it", "OK, both", "confirm the order".
+pub(crate) fn begins_with_a_yes(text: &str) -> bool {
+    behind_a_yes(text).next().is_some()
+}
+
+/// The same, and what stands behind it is a payment: "go ahead with the payment of $500", "yes, buy both".
+pub(crate) fn lets_a_payment_go(text: &str) -> bool {
+    static PAYMENT: LazyLock<Regex> = LazyLock::new(|| {
+        let (whole, anywhere) = (
+            tables::signs::PAYMENT_BEHIND_A_YES,
+            tables::signs::PAYMENT_BEHIND_A_YES_ANYWHERE,
+        );
+        build(&format!(r"^\W*(?:{whole}\b|\w*(?:{anywhere}))"))
+    });
+    behind_a_yes(text).any(|rest| PAYMENT.is_match(&as_order(rest)) || AskedFor::in_words(rest).may_cost())
 }
 
 /// All that they said may have been "sí, paga", and nobody can tell: "sí, para" is what most voices are written down

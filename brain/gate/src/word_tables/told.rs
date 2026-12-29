@@ -161,3 +161,31 @@ pub(crate) const DOES_IT: &[&str] = &[
 /// The same as in [`ELSEWHERE_ANYWHERE`].
 pub(crate) const DOES_IT_ANYWHERE: &[&str] =
     &["افعل ذلك|افعله|कर दो|कर दीजिए|कर दें|做吧|照做|办了|辦了|やって|해 ?줘|그렇게 해"];
+
+/// Somebody is to hear it, and does it or not: "sag ihm, er soll zwei Karten kaufen". Whole words, with their accents or
+/// without them.
+pub(crate) const TELLS: &[&str] = &[
+    // English, Spanish.
+    r"(?:tell|ask) (?:it|\w{3,})",
+    "(?:d[ií]|p[ií]de|preg[uú]nta|escr[ií]be|resp[oó]nde|cont[eé]sta)les?",
+    // French.
+    "(?:dis|demande|[ée]cris|r[ée]ponds|explique)[ -](?:lui|leur|[àa])",
+    // German.
+    "(?:sage?|frage?|bitte|schreibe?|antworte|erkl[äa]re?) (?:ihm|ihr|ihnen|ihn|dem|der|den)",
+    r"(?:sage?|frage?|schreibe?) \w+,",
+    // Italian.
+    "(?:di(?:gli|lle)|chiedi(?:gli|le)|scrivi(?:gli|le)|rispondi(?:gli|le))|(?:d[iì]|di'|chiedi|scrivi|rispondi) al?",
+    // Portuguese, Catalan.
+    "(?:di[gz]a?|pe[çc]a|pede|pergunt[ae]|escrev[ae])(?:-lhes?| [aà]o?)|(?:digues|demana|escriu)(?:-li|-los| a)",
+    // Russian.
+    "(?:скажи|попроси|напиши|спроси|ответь|передай)(?:те)?",
+];
+
+/// The same as in [`ELSEWHERE_ANYWHERE`].
+pub(crate) const TELLS_ANYWHERE: &[&str] = &[
+    "قل ل|[أا]خبر|اطلب من|اكتب ل|اس[أا]ل",
+    "से कहो|से कहें|से बोलो|को बताओ|से पूछो|को लिखो",
+    "告诉|告訴|让|讓|叫|问问|問問|写给|寫給|发给|發給|转告|轉告",
+    "(?:伝え|言っ|頼ん|聞い|送っ|書い)[てで]",
+    "(?:에게|한테|께) |말해|전해|부탁해",
+];

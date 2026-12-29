@@ -67,12 +67,68 @@ pub(crate) fn does_it_elsewhere(said: &str) -> bool {
     DOES_IT.is_match(&marked(said))
 }
 
+/// They want it told to somebody, by a word that says so and nothing else.
+pub(crate) fn tells_in_words(said: &str) -> bool {
+    static TELLS: LazyLock<Regex> = LazyLock::new(|| {
+        let (whole, anywhere) = (tables::TELLS.join("|"), tables::TELLS_ANYWHERE.join("|"));
+        build(&format!(r"\b(?:{whole})(?:\b|\W|$)|{anywhere}"))
+    });
+    TELLS.is_match(&marked(said))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::asked_for::AskedFor;
 
     fn may_cost(words: &str) -> bool {
         AskedFor::in_words(words).may_cost()
+    }
+
+    /// What they want told is no order to Dardo, and "bestell mir eine Pizza" is.
+    #[test]
+    fn who_wants_it_told_is_known_in_every_language() {
+        for words in [
+            "dile a Claude que compre el vuelo",
+            "dile a Claude que le envíe veinte euros a Ana",
+            "ask it to send Ana 20 euros",
+            "tell Claude to buy the flight",
+            "demande-lui d'acheter un billet",
+            "dis à Claude d'acheter un billet",
+            "sag ihm, er soll zwei Karten kaufen",
+            "sag Claude, er soll zwei Karten kaufen",
+            "digli di comprare due biglietti",
+            "chiedi a Claude di comprare due biglietti",
+            "pede ao Claude para comprar dois bilhetes",
+            "diz-lhe que compre dois bilhetes",
+            "digues-li que compri dos bitllets",
+            "скажи ему купить два билета",
+            "قل له أن يشتري تذكرتين",
+            "उससे कहो कि दो टिकट खरीदे",
+            "告诉他买两张票",
+            "告訴他買兩張票",
+            "彼にチケットを2枚買うように伝えて",
+            "그에게 표 두 장을 사라고 말해 줘",
+        ] {
+            assert!(AskedFor::in_words(words).tells_somebody(), "{words}");
+        }
+        for words in [
+            "compra dos billetes\nsí",
+            "buy two tickets\nyes",
+            "envíale veinte euros a Ana",
+            "send Ana 20 euros",
+            "achète deux billets pour Lyon",
+            "bestell mir eine Pizza",
+            "compra due biglietti",
+            "peça uma pizza",
+            "купи два билета",
+            "اشتر تذكرتين",
+            "दो टिकट खरीदो",
+            "买两张票",
+            "チケットを2枚買って",
+            "표 두 장 사 줘",
+        ] {
+            assert!(!AskedFor::in_words(words).tells_somebody(), "{words}");
+        }
     }
 
     #[test]

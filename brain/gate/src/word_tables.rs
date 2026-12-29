@@ -8,6 +8,7 @@ use crate::effect::Effect;
 
 pub(crate) mod form;
 pub(crate) mod misread;
+pub(crate) mod signs;
 pub(crate) mod told;
 
 /// Words for one effect.

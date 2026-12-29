@@ -19,9 +19,11 @@ use dardo_language::ENGLISH;
 use dardo_lines::testing::{element, line, line_on};
 use dardo_lines::{Area, Command, Element, Hold, itself};
 use dardo_protocol::NotDone;
-use dardo_protocol::brain::AxElement;
+use dardo_protocol::brain::{AxElement, Hidden};
 use futures_util::future::{LocalBoxFuture, join_all, ready};
 use serde_json::Value;
+
+mod money;
 
 /// The user at their computer.
 #[derive(Default)]
@@ -2565,7 +2567,7 @@ async fn a_message_to_a_program_in_a_terminal_is_no_payment() {
     );
     for asks in WAYS {
         for (words, typed, on, becomes_of) in [
-            (told, "La tarjeta para pagar es la primera.", &terminal, unasked(asks)),
+            (told, "La tarjeta para pagar es la primera.", &terminal, "runs"),
             (misheard, "Me gusta la primera.", &terminal, unasked(asks)),
             ("paga la factura", "stripe payouts create 20", &terminal, "asked"),
             (
