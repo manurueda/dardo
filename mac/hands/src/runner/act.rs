@@ -235,9 +235,10 @@ impl Runner {
                     ["escape"] => "AXCancel",
                     _ => return Ok(false),
                 };
-                app.focused().is_some_and(|element| {
-                    element.can(means) && !is_in_one(&element) && ticket.holds() && element.perform(means)
-                })
+                // Chrome offers to cancel whatever stands in a menu, and does nothing then.
+                let is_true = |element: &Handle| element.can(means) && !is_in_one(element) && !is_of_chrome(element);
+                app.focused()
+                    .is_some_and(|element| is_true(&element) && ticket.holds() && element.perform(means))
             }
             _ => false,
         })

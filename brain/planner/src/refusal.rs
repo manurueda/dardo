@@ -394,6 +394,7 @@ mod tests {
         for error in [
             "off_target_window: a gap",
             "no_echo: Return was not pressed",
+            "not_seen: the field has mixed up this text",
             "no_tab: Mail: \"Inbox\"",
             "no_command: File: \"Save As…\"",
             // A page says it otherwise, and is all there still.

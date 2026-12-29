@@ -120,6 +120,22 @@ mod tests {
         assert_eq!(title(other), None, "no other app is walked for it");
     }
 
+    /// With the keys in none of its windows an app can still say which is the main one.
+    #[test]
+    fn the_main_window_counts_when_none_has_the_keys() {
+        let page = || says(page(&[("Message", true)]).0, false);
+        let window = |parts: &[Arc<FakeElement>]| Attribute::Element(FakeElement::new("AXWindow").around(parts));
+        let app = |window| {
+            let app = FakeElement::new("AXApplication").with(SWITCH, Attribute::Flag(false));
+            title(app.with("AXMainWindow", window))
+        };
+        assert_eq!(app(window(&[page()])).as_deref(), Some("Message"));
+        // Nobody walks through all of it.
+        let mut parts = vec![FakeElement::new("AXStaticText"); MOST];
+        parts.push(page());
+        assert_eq!(app(window(&parts)), None);
+    }
+
     #[test]
     fn a_page_in_which_nothing_has_the_keys_has_them_itself() {
         let (chat, _) = page(&[("Message", false)]);
@@ -133,8 +149,11 @@ mod tests {
     fn of_two_pages_in_one_window_nobody_can_tell_unless_one_has_nothing() {
         let tabs = |is_so| says(page(&[]).0, is_so);
         let plan = || says(page(&[("Plan", true)]).0, false);
-        assert_eq!(title(app(&[tabs(true), plan()])).as_deref(), Some("Plan"));
-        assert_eq!(title(app(&[tabs(false), plan()])), None);
+        for turned in [false, true] {
+            let title_of = |tabs, plan| title(app(&if turned { [plan, tabs] } else { [tabs, plan] }));
+            assert_eq!(title_of(tabs(true), plan()).as_deref(), Some("Plan"));
+            assert_eq!(title_of(tabs(false), plan()), None);
+        }
     }
 
     #[test]

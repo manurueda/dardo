@@ -70,6 +70,15 @@ pub fn takes_letters(element: &Handle, facts: &Facts) -> bool {
     facts.takes_text() || is_counted || is_a_list() || is_written_in()
 }
 
+/// What Draft, the editor of X and others, calls the element that has the keys.
+const DRAFT: &str = "public-DraftEditor-content";
+
+/// Whether its editor is known to leave the caret before the first letter behind the windows.
+pub fn leaves_its_caret(element: &Handle) -> bool {
+    let classes = element.get("AXDOMClassList").and_then(|classes| classes.text());
+    classes.is_some_and(|classes| classes.split(' ').any(|class| class == DRAFT))
+}
+
 /// Of one that takes letters. `None`: nobody can say what Return does there, alone or with shift.
 pub fn breaks_in(element: &Handle, facts: &Facts) -> Option<Break> {
     let mut names = [&facts.title, &facts.label].into_iter();

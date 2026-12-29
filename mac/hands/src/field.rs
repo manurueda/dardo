@@ -354,20 +354,22 @@ pub fn selected(field: &Handle) -> Option<(usize, usize)> {
 
 /// Whether the field holds something else since a letter was typed, and the caret is still before that, at `start`. Behind
 /// the windows a page does not know that it has the keys, and an editor can leave the caret so. `had`: what it held.
-pub fn stays_before(field: &Handle, had: &str, start: usize, ticket: &Ticket) -> bool {
-    let has_begun = changes(field, Some(had), BUSY, ticket).is_some();
+/// `has_keys`: whether the letters still go to it.
+pub fn stays_before(field: &Handle, had: &str, start: usize, has_keys: impl Fn() -> bool, ticket: &Ticket) -> bool {
+    let has_begun = changes(field, Some(had), BUSY, has_keys, ticket).is_some();
     has_begun && !comes(ticket, || selected(field) != Some((start, 0)))
 }
 
 /// Until the text that was typed since `at` is there, as far as the field says so. A page takes one letter after another,
 /// and a picture of it that comes too early shows half of the text. `shows_all`: whether it draws its text itself, so that
-/// a page that is only busy gets its time. The last moment before the last of it came, and what is there then. `None`:
-/// nothing of it came.
+/// a page that is only busy gets its time, as long as the field `has_keys`. The last moment before the last of it came,
+/// and what is there then. `None`: nothing of it came.
 pub fn wait_for(
     field: &Handle,
     had: &str,
     shown: impl Fn(&str) -> Shown,
     shows_all: bool,
+    has_keys: impl Fn() -> bool,
     mut at: Instant,
     ticket: &Ticket,
 ) -> Option<(Instant, Shown)> {
@@ -388,15 +390,22 @@ pub fn wait_for(
             Shown::Part(left) => MOST.min(BUSY + left / LETTERS),
             _ => 1,
         };
-        let Some(before) = changes(field, holds.as_deref(), times, ticket) else {
+        let Some(before) = changes(field, holds.as_deref(), times, &has_keys, ticket) else {
             return has_begun.then_some((at, there));
         };
         (at, holds, has_begun) = (before, field.value(), true);
     }
 }
 
-/// The last moment before it holds something else, if that comes soon. It gets so many `times` for that.
-fn changes(field: &Handle, had: Option<&str>, times: usize, ticket: &Ticket) -> Option<Instant> {
+/// The last moment before it holds something else, if that comes soon. It gets so many `times` for that, and one when the
+/// keys are in another field by then: a shortcut can open that a moment later.
+fn changes(
+    field: &Handle,
+    had: Option<&str>,
+    times: usize,
+    has_keys: impl Fn() -> bool,
+    ticket: &Ticket,
+) -> Option<Instant> {
     let mut at = Instant::now();
     let mut is_new = || {
         let before = Instant::now();
@@ -406,7 +415,8 @@ fn changes(field: &Handle, had: Option<&str>, times: usize, ticket: &Ticket) -> 
         }
         is_new
     };
-    (0..times).any(|_| tells(field, ticket, &mut is_new)).then_some(at)
+    let mut looks = (0..times).take_while(|time| *time == 0 || has_keys());
+    looks.any(|_| tells(field, ticket, &mut is_new)).then_some(at)
 }
 
 fn print(text: &str) -> u64 {

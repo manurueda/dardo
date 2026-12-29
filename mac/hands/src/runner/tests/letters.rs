@@ -84,7 +84,9 @@ impl World {
                 _ => None,
             };
             let sent = sent.so_far();
-            let units: Vec<u16> = sent.iter().filter_map(sign).collect();
+            let mut units: Vec<u16> = sent.iter().filter_map(sign).collect();
+            // A field tells nothing of half a sign.
+            units.pop_if(|unit| (0xD800..0xDC00).contains(unit));
             let has_arrow = sent
                 .iter()
                 .any(|input| matches!(input, Input::KeyDown("left" | "right")));
@@ -146,15 +148,15 @@ fn press(key: Key) -> Vec<Input> {
     vec![Input::KeyDown(key), Input::KeyUp(key)]
 }
 
-/// The first letter of a text stood behind all others, and the first half of a sign behind the second.
+/// The first letter of a text stood behind all others.
 #[test]
 fn an_editor_that_leaves_its_caret_gets_it_over_the_first_letter() {
-    let (right, left) = (press("right"), press("left"));
-    for (said, stays, over) in [
-        ("Ana", false, vec![]),
-        ("Ana", true, right.clone()),
-        ("👍 Ana", true, right),
-        ("עדה", true, left),
+    let over = |first: &[Input], arrow, rest| [first, &press(arrow), &letters(rest)].concat();
+    for (said, stays, wanted) in [
+        ("Ana", false, letters("Ana")),
+        ("Ana", true, over(&letters("A"), "right", "na")),
+        ("עדה", true, over(&letters("ע"), "left", "דה")),
+        ("\nAna", true, over(&SHIFT_RETURN, "right", "Ana")),
     ] {
         let mut world = world();
         let field = world.show_with_keys(of_chrome(message_box()));
@@ -163,20 +165,66 @@ fn an_editor_that_leaves_its_caret_gets_it_over_the_first_letter() {
             (typed.into(), if is_there { typed.encode_utf16().count() } else { 0 })
         });
         world.act(text(said), &only_notes(Mode::Background)).unwrap();
-        let all = letters(said);
-        let (first, rest) = all.split_at(1);
-        assert_eq!(world.typed(), [first, &over, rest].concat(), "{said}, stays: {stays}");
+        assert_eq!(world.typed(), wanted, "{said}, stays: {stays}");
     }
 }
 
-/// An arrow would go over the next letter there.
+/// In Draft its first half stood behind the second. In a box that is written from the right the arrow parted the two.
 #[test]
-fn half_of_a_sign_goes_with_the_other_half_when_something_is_written_already() {
+fn half_of_a_sign_goes_out_alone_only_where_the_caret_is_known_to_stay() {
+    let draft = "notranslate public-DraftEditor-content";
+    let sign = letters("👍");
+    let apart = [&sign[..1], &press("right"), &sign[1..], &letters(" Ana")].concat();
+    for (class, holds, wanted) in [
+        (draft, "", &apart),
+        (draft, "\n", &apart),
+        // The arrow would go over the next letter.
+        (draft, "Ana", &letters("👍 Ana")),
+        ("tiptap ProseMirror", "", &letters("👍 Ana")),
+    ] {
+        let mut world = world();
+        let field = of_class(of_chrome(message_box().holding(holds)), class);
+        let field = world.show_with_keys(field);
+        if !holds.contains("Ana") {
+            world.writes_in(&field);
+        }
+        drop(world.act(text("👍 Ana"), &only_notes(Mode::Background)));
+        assert_eq!(&world.typed(), wanted, "{class}, with {holds:?}");
+    }
+}
+
+/// A shortcut had opened a search, and its page said so a moment later. The letters went there, and Dardo waited for them
+/// in the box for two seconds.
+#[test]
+fn nobody_waits_for_a_text_where_the_keys_are_no_more() {
     let mut world = world();
-    let field = message_box().holding("Ana");
-    world.show_with_keys(of_chrome(field));
-    drop(world.act(text("👍 "), &only_notes(Mode::Background)));
-    assert_eq!(world.typed(), letters("👍 "));
+    let [field, app] = world.show_in_page(of_chrome(message_box()));
+    let app = app.with("AXFocusedUIElement", Attribute::Element(field));
+    let search = of_chrome(of_a_page("AXTextField")).of(NOTES);
+    world.later(1, Duration::ZERO, move |_| {
+        drop(app.with("AXFocusedUIElement", Attribute::Element(search)));
+    });
+    let since = Instant::now();
+    world.act(text("Ada"), &only_notes(Mode::Background)).unwrap();
+    assert_eq!(world.typed(), letters("Ada"));
+    assert!(since.elapsed() < Duration::from_millis(1_200), "{:?}", since.elapsed());
+}
+
+/// Chrome says that it can cancel what its page marks in a menu, and does nothing then.
+#[test]
+fn escape_goes_out_as_a_key_in_a_page_of_chrome() {
+    let marked = || of_a_page("AXMenuItem").doing(&["AXCancel"]);
+    for (element, wanted, done) in [
+        (of_chrome(marked()), press("escape"), &[][..]),
+        (marked(), vec![], &["AXCancel"]),
+    ] {
+        let mut world = world();
+        let marked = world.show_with_keys(element);
+        let escape = Action::Press(vec!["escape"]);
+        world.act(escape, &only_notes(Mode::Background)).unwrap();
+        assert_eq!(world.typed(), wanted);
+        assert_eq!(marked.done(), done);
+    }
 }
 
 /// It lost its caret once more at the first tag of a text, and Dardo sent what came of that.

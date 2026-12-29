@@ -11,7 +11,7 @@ use dardo_text::unicode::is_from_right;
 
 use super::Runner;
 use super::act::NOT_SHOWN;
-use crate::boxes::{box_of, breaks_in, is_of_chrome, takes_letters};
+use crate::boxes::{box_of, breaks_in, is_of_chrome, leaves_its_caret, takes_letters};
 use crate::brake::Ticket;
 use crate::chords;
 use crate::echo::{self, app_of};
@@ -55,11 +55,7 @@ impl Runner {
                 there.take_if(|(facts, element)| !takes_letters(element, facts));
                 there.as_ref().is_some_and(|(_, element)| is_it(element))
             };
-            let _ = match &clicked {
-                Some(clicked) => tells(clicked, ticket, has_them),
-                None => comes(ticket, has_them),
-            };
-            if there.is_some() {
+            if comes(ticket, has_them) || there.is_some() {
                 break;
             }
         }
@@ -90,16 +86,17 @@ impl Runner {
         let caret = (breaks == Break::WithShift).then(|| selected(&field)).flatten();
         let is_letter = |event: &Event| matches!(event.input, Input::Letter(_));
         let first = all.iter().take_while(|event| !is_letter(event)).count().max(1);
-        // Half of a sign is a letter, too. The field tells nothing of it, nor where the caret is then: in an empty one
-        // the arrow is right wherever it is.
+        // Half of a sign is a letter, too, but the field tells nothing of it. So the arrow goes out unseen, and only
+        // where the caret is known to stay. In a box that holds something it would go over the next letter.
         let is_half = text.starts_with(|sign: char| sign.len_utf16() > 1);
-        let knows = !is_half || echo::letters(&had).next().is_none();
+        let knows = !is_half || leaves_its_caret(&field) && echo::letters(&had).next().is_none();
+        let has_keys = |runner: &Runner| runner.is_with(&field, app.pid);
         let mut stays = false;
         let done = match caret {
             Some((start, _)) if knows && first < all.len() => {
                 let (first, rest) = all.split_at(first);
                 self.send(first, route, None, ticket)?;
-                stays = is_half || stays_before(&field, &had, start, ticket);
+                stays = is_half || stays_before(&field, &had, start, || has_keys(self), ticket);
                 if stays {
                     let over = match text.starts_with(is_from_right) {
                         true => "left",
@@ -118,12 +115,12 @@ impl Runner {
             Err(refused.unless_stopped(ticket).since(done.at))
         };
         let shows_all = breaks != Break::Return;
-        match wait_for(&field, &had, now, shows_all, done.at, ticket) {
+        match wait_for(&field, &had, now, shows_all, || has_keys(self), done.at, ticket) {
             // An editor like that can lose its caret again.
             Some((_, there)) if stays && there != Shown::All => not_seen(MIXED_UP),
             Some((at, _)) => Ok(Some(Done { at, ..done })),
             // An editor of code draws its text elsewhere, and a page can take the keys to another field.
-            None if breaks == Break::Return || !self.is_with(&field, app.pid) => Ok(Some(done)),
+            None if breaks == Break::Return || !has_keys(self) => Ok(Some(done)),
             None => not_seen(NOT_SHOWN),
         }
     }
