@@ -94,6 +94,7 @@ impl Runner {
         let text = Action::Type(text.clone());
         if scope.mode == Mode::Background {
             self.is_in_reach(&it.element, &root, ticket)?;
+            self.wait_for_ours(process.pid, ticket)?;
             self.gets_letters(&it.element, process, ticket)?;
             return self.send_behind(&text, process, ticket).map(|done| Some(done.at));
         }

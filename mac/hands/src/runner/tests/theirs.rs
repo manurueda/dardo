@@ -418,6 +418,15 @@ fn who_goes_to_another_window_gets_nothing_of_the_text_under_way() {
     }
 }
 
+/// Where nothing in it has the keys, the window itself has them.
+#[test]
+fn nor_does_what_is_typed_into_a_named_field_go_there() {
+    let mut both = both();
+    gives_the_keys(&both.notes, &both.windows[0]);
+    let named = using(use_of(&both.ours, Deed::Type("Hi".into())));
+    assert_eq!((both.run(named), both.world.sent.sent()), (REFUSED, vec![]));
+}
+
 /// The look at the panels comes after that at the window, and before the first letter.
 #[test]
 fn nor_who_goes_there_right_before_it() {
