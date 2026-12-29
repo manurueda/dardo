@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 
 use dardo_lines::{Command, Element, Hold, Verb};
 
+use crate::asked_for::AskedFor;
 use crate::dictated::Text;
 use crate::draft::Draft;
 use crate::early::Ran;
@@ -20,6 +21,10 @@ use crate::verdict::Verdict;
 pub struct Keyboard {
     held: RefCell<BTreeSet<Hold>>,
     typed: RefCell<TypedLine>,
+    /// The same in a text that they keep, such as a script in an editor: that is on no line of a terminal.
+    kept: RefCell<TypedLine>,
+    /// What they asked for when something was written there that destroys what it names.
+    script_for: RefCell<Option<AskedFor>>,
     draft: RefCell<Draft>,
     begun: RefCell<Begun>,
 }
@@ -53,13 +58,29 @@ impl Keyboard {
 
     /// What the rules say about the whole line typed so far, when `cmd` runs
     /// it.
-    pub(crate) fn check_typed(&self, cmd: &Command, held: &Held, rules: &Rules) -> Option<Verdict> {
-        self.typed.borrow().check(cmd, held, rules)
+    pub(crate) fn check_typed(&self, cmd: &Command, held: &Held, rules: &Rules, is_kept: bool) -> Option<Verdict> {
+        self.line(is_kept).borrow().check(cmd, held, rules, is_kept)
+    }
+
+    /// `is_kept`: of the text that they keep, where nothing runs it.
+    fn line(&self, is_kept: bool) -> &RefCell<TypedLine> {
+        if is_kept { &self.kept } else { &self.typed }
+    }
+
+    /// A command that destroys is in a text that they keep, for whoever asked for this.
+    pub(crate) fn writes_script(&self, asked: AskedFor) {
+        *self.script_for.borrow_mut() = Some(asked);
+    }
+
+    /// It was written for this same request, whatever they have said to it since.
+    pub(crate) fn has_script(&self, asked: &AskedFor) -> bool {
+        let is_the_same = |then: &AskedFor| then.program() == asked.program() && asked.said().starts_with(then.said());
+        self.script_for.borrow().as_ref().is_some_and(is_the_same)
     }
 
     /// The whole line typed so far, when `cmd` runs it.
-    pub(crate) fn run_by(&self, cmd: &Command, held: &Held) -> Option<String> {
-        self.typed.borrow().run_by(cmd, held)
+    pub(crate) fn run_by(&self, cmd: &Command, held: &Held, is_kept: bool) -> Option<String> {
+        self.line(is_kept).borrow().run_by(cmd, held)
     }
 
     /// The same without what may be in another field.
@@ -95,8 +116,22 @@ impl Keyboard {
 
     /// The line runs: what it types, into what, whether it sent something as the
     /// user wants, and what becomes of a text. After `press`.
-    pub(crate) fn follow_typed(&self, cmd: &Command, on: Option<&Element>, held: &Held, sent: bool, text: &Text) {
-        self.typed.borrow_mut().follow(cmd, held);
+    /// `is_kept`: it lands in a text that they keep.
+    pub(crate) fn follow_typed(
+        &self,
+        cmd: &Command,
+        on: Option<&Element>,
+        held: &Held,
+        sent: bool,
+        text: &Text,
+        is_kept: bool,
+    ) {
+        // What goes to the keys goes to one of the two. A click may lead from one to the other.
+        let has_the_keys = cmd.typed().is_some() || !cmd.keys().is_empty();
+        self.line(is_kept).borrow_mut().follow(cmd, held);
+        if !has_the_keys {
+            self.line(!is_kept).borrow_mut().follow(cmd, held);
+        }
         self.draft.borrow_mut().follow(cmd, on, held, sent, text);
     }
 

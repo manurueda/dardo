@@ -3986,7 +3986,7 @@ async fn once_they_have_finished_everything_is_as_it_was() {
     let on_a_note = plain.map(|text| (text, Some(&note), Action::Allow, ""));
     let anywhere = plain.map(|text| (text, None, Action::Allow, ""));
     let others = [
-        ("type \"sudo ls\"", Some(&note), Action::Deny, "dangerous shell text"),
+        ("type \"sudo ls\"", Some(&message), Action::Deny, "dangerous shell text"),
         (
             "press return",
             Some(&message),

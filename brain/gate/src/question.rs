@@ -13,6 +13,7 @@ use dardo_kernel::Platform;
 use dardo_language::Texts;
 use dardo_lines::apps::is_browser;
 use dardo_lines::itself::names_a_file;
+use dardo_lines::keys::LINE_BREAKS;
 use dardo_lines::way::titles;
 use dardo_lines::{Button, Command, Deed, Element, Hold, Verb, clean};
 use dardo_protocol::Payment;
@@ -20,10 +21,10 @@ use dardo_text::text::{len, prefix};
 use dardo_text::tongue::Tongue;
 use regex::Regex;
 
-use crate::agent::names_a_choice;
+use crate::agent::{join_continuations, names_a_choice};
 use crate::buttons::{self, BUTTONS, Kind, Named};
 use crate::combos::Combos;
-use crate::deny::normalize_for_deny;
+use crate::deny::{destroys, normalize_for_deny};
 use crate::effect::{Effect, Effects};
 use crate::fields::{is_mail, is_password, is_row, is_terminal, keeps_return, reader, sends_with_return, takes_text};
 use crate::keys::{Held, is_delete_key, is_focus_key, keys_of};
@@ -36,6 +37,8 @@ pub(crate) const NAME_CHARS: usize = 40;
 /// Of a name that is about money. They say yes to all of that.
 const MONEY_CHARS: usize = 80;
 const TEXT_CHARS: usize = 70;
+/// Of what destroys something in a script, where each letter counts.
+pub(crate) const SCRIPT_CHARS: usize = 200;
 /// So much of what a line says of Dardo itself is enough to read which file that is, or who is to think.
 const SAYS_WHICH: usize = 30;
 
@@ -235,7 +238,12 @@ impl Line<'_> {
             "" => return self.presses(),
             _ => {}
         }
-        let mut words = asks.types(&self.text(text));
+        // They are asked about one that destroys something only where nothing runs it.
+        let text = match destroys(text, self.platform) {
+            true => self.texts.writing.quoted(&clean(&script(text, self.platform))),
+            false => self.text(text),
+        };
+        let mut words = asks.types(&text);
         if let Some(name) = self.on.map(Element::name).filter(|name| !name.is_empty()) {
             words = asks.in_place(&words, &self.name(name));
         }
@@ -404,6 +412,35 @@ impl Line<'_> {
         let may_choose = self.does.is_none_or(|does| does.contains(&Effect::Itself));
         names_a_file(text) || may_choose && names_a_choice(text, &normalize_for_deny(text))
     }
+}
+
+/// Whether the question about a script shows all that destroys something in it. Nobody says yes to more than they read.
+pub(crate) fn shows_all(text: &str, platform: Platform) -> bool {
+    let is_there = |line: &str| destroys(line, platform);
+    join_continuations(text).split(LINE_BREAKS).any(is_there) && len(&script(text, platform)) <= SCRIPT_CHARS
+}
+
+/// The lines of a script that destroy something, or are about Dardo itself, whatever else is in it. Of a long one the way
+/// there is left out.
+fn script(text: &str, platform: Platform) -> String {
+    let is_told =
+        |part: &str| destroys(part, platform) || names_a_file(part) || names_a_choice(part, &normalize_for_deny(part));
+    let joined = join_continuations(text);
+    let lines = joined.split(LINE_BREAKS).filter(|line| is_told(line));
+    let shown = lines.map(|line| match len(line) <= TEXT_CHARS {
+        true => line.trim(),
+        false => from_the_first(line, &is_told),
+    });
+    shown.collect::<Vec<_>>().join(" … ")
+}
+
+/// From the first one on that is in there.
+fn from_the_first<'a>(text: &'a str, has_one: &impl Fn(&str) -> bool) -> &'a str {
+    let ends: Vec<usize> = text.char_indices().map(|(at, c)| at + c.len_utf8()).collect();
+    let first = ends.partition_point(|end| !has_one(&text[..*end]));
+    let until = ends.get(first).map_or(text, |end| &text[..*end]);
+    let from = &text[until.len() - from_the_last(until, has_one).len()..];
+    if has_one(from) { from } else { text }
 }
 
 /// From the last one on that is in there. Whatever has one has it as well with more before it, so it is looked for by

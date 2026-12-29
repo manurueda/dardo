@@ -6,3 +6,4 @@ mod early;
 mod gate;
 mod own_files;
 mod recorded;
+mod scripts;

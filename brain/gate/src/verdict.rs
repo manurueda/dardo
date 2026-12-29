@@ -49,6 +49,8 @@ pub struct Verdict {
     pub target: Option<Arc<Element>>,
     /// It acts in a window of Dardo itself, and that was checked.
     pub own: bool,
+    /// All that it lands on is a text that they keep, such as a script in an editor. Nothing runs there what it types.
+    pub kept: bool,
     /// Of one that asks: what the user has to have asked for, so that it runs
     /// without a question. `None`: nothing they said is enough.
     pub does: Option<Effects>,
@@ -145,6 +147,7 @@ impl Verdict {
             fast: false,
             target: None,
             own: false,
+            kept: false,
             does: None,
             needs_yes: false,
             let_go: false,

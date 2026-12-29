@@ -18,7 +18,7 @@ use crate::asked_for::{AskedFor, MAY_BE_A_NO, Objection};
 use crate::draft::may_send;
 use crate::early::{self, Early, Ran, Seen, Way, Why};
 use crate::effect::{Effect, Effects};
-use crate::fields::{are_quiet, is_password, is_search, is_terminal, takes_text};
+use crate::fields::{are_quiet, is_password, is_search, is_terminal, keep_a_text, takes_text};
 use crate::harmless::is_harmless;
 use crate::keyboard::Keyboard;
 use crate::keys::{Held, MODIFIER_KEYS, reported_name};
@@ -42,6 +42,7 @@ const TYPE_IT: &str = "they asked you to write it, not to send it: type it witho
 const NOBODY_CAN_SAY: &str = "nobody can say what it presses";
 const MAY_SEND: &str = "nobody can say where it goes, and something is written";
 const DELETES: &str = "runs a command that deletes";
+const MAY_RUN_IT: &str = "may run the script it has written, which destroys something";
 /// So often a payment that they only hear of may cost something else than they heard, and still go by itself. A price that
 /// goes on like that would be let go by whoever looks away.
 const MAY_MOVE: u32 = 1;
@@ -344,6 +345,7 @@ impl Gate {
         Verdict {
             target: verdict.target.clone().or_else(|| elements.first().cloned()),
             own: elements.iter().any(|on| on.is_own()),
+            kept: keep_a_text(elements),
             ..verdict.or_stricter(of_command)
         }
     }
@@ -358,7 +360,7 @@ impl Gate {
         if let Some(verdict) = stays::judge(cmd, &on, held, self.settings.platform) {
             return verdict;
         }
-        if let Some(verdict) = self.rules.rule_check(cmd, held) {
+        if let Some(verdict) = self.rules.rule_check(cmd, held, keep_a_text(case.elements)) {
             return verdict;
         }
         if let Some(verdict) = own::judge(cmd, case.elements, held) {
@@ -519,7 +521,11 @@ impl Gate {
             verdict.sends = self.sends(cmd, &verdict, &held, &asked);
             let on = verdict.target.as_deref();
             let sent = (asks || asked_for) && (verdict.does_send() || may_send(cmd, on));
-            self.keyboard.follow_typed(cmd, on, &held, sent, asked.text());
+            self.keyboard
+                .follow_typed(cmd, on, &held, sent, asked.text(), verdict.kept);
+            if self.writes_script(cmd, &verdict) {
+                self.keyboard.writes_script(asked);
+            }
         }
         verdict
     }
@@ -629,9 +635,16 @@ impl Gate {
         (is_final && !on.is_some_and(is_search)).then_some(why)
     }
 
-    /// How they hear of things in this request. "Yes to all" is for the rest of it.
+    /// Into a text that they keep it writes what destroys something once somebody runs it.
+    fn writes_script(&self, cmd: &Command, verdict: &Verdict) -> bool {
+        verdict.kept && cmd.typed().is_some_and(|text| self.rules.destroys(text))
+    }
+
+    /// How they hear of things in this request. "Yes to all" is for the rest of it. Once a script is written for it that
+    /// destroys something, any step can be the one that runs it.
     fn way(&self, asked: &AskedFor) -> Asks {
         match self.settings.asks {
+            _ if self.keyboard.has_script(asked) => Asks::First,
             asks if !asked.asks_nothing() => asks,
             Asks::First => Asks::Never,
             Asks::Announces => Asks::AtOnce,
@@ -647,7 +660,8 @@ impl Gate {
             .then(|| Verdict::confirm("a key or mouse button is held (fast path withdrawn)"));
         // Where a Return runs nothing, a text that is too long to check is a text.
         let may_run = self.is_command(assessed.target.as_deref()) != Some(false);
-        let typed = self.keyboard.check_typed(cmd, held, &self.rules);
+        let typed = self.keyboard.check_typed(cmd, held, &self.rules, assessed.kept);
+        let by_rules = self.rules.rule_check(cmd, held, assessed.kept);
         // It still goes out, and they may want to be asked about that.
         let typed = typed.map(|typed| Verdict {
             needs_yes: typed.needs_yes && may_run,
@@ -655,9 +669,13 @@ impl Gate {
             ..typed
         });
         let runs = self.may_run(cmd, assessed.target.as_deref(), held);
+        let has_script = || self.keyboard.has_script(&self.user.asked_for());
+        let may_run_it = runs.as_ref().is_some_and(|line| !line.trim().is_empty()) && has_script();
+        let by_script = may_run_it.then(|| Verdict::confirm(MAY_RUN_IT).needing_yes());
         let answers = self.keyboard.check_draft(cmd, assessed.target.as_deref());
         assessed
-            .or_stricter(self.rules.rule_check(cmd, held))
+            .or_stricter(by_rules)
+            .or_stricter(by_script)
             .or_stricter(typed)
             .or_stricter(runs.and_then(|line| self.rules.of_a_run(&line)))
             .or_stricter(answers)
@@ -727,7 +745,7 @@ impl Gate {
         // What they chose is about their own words.
         let is_theirs = asked.program().is_none();
         match self.way(&asked) {
-            Asks::Never if is_theirs => {
+            Asks::Never if is_theirs && !self.writes_script(cmd, &verdict) => {
                 let runs = self.may_run(cmd, verdict.target.as_deref(), &held);
                 (
                     self.rules.without_confirmations(cmd, verdict, &held, runs.as_deref()),
@@ -812,7 +830,7 @@ impl Gate {
     fn may_send_it(&self, cmd: &Command, held: &Held) -> bool {
         let writes = || {
             self.keyboard
-                .run_by(cmd, held)
+                .run_by(cmd, held, false)
                 .is_some_and(|line| !line.trim().is_empty())
         };
         cmd.presses_return() && self.is_command(None) != Some(true) && (self.keyboard.has_a_draft() || writes())
@@ -850,7 +868,7 @@ impl Gate {
         let only_sends = does.is_some_and(|does| does.iter().eq([&Effect::Sends]));
         let is_told = |line: String| is_a_sentence(&line) && !says_to_pay(&line);
         let tells_a_program =
-            || self.is_command(on) == Some(true) && self.keyboard.run_by(cmd, held).is_some_and(is_told);
+            || self.is_command(on) == Some(true) && self.keyboard.run_by(cmd, held, false).is_some_and(is_told);
         let is_free = || on.is_some_and(|on| Meant::of(on, cmd, asked).pays_nothing);
         asked.costs(does, on) && !(only_sends && (tells_a_program() || is_free()))
     }
@@ -899,7 +917,7 @@ impl Gate {
 
     /// The whole line typed so far, when `cmd` runs it and that may be in a terminal.
     fn may_run(&self, cmd: &Command, on: Option<&Element>, held: &Held) -> Option<String> {
-        let line = self.keyboard.run_by(cmd, held)?;
+        let line = self.keyboard.run_by(cmd, held, false)?;
         (self.is_command(on) != Some(false)).then_some(line)
     }
 
@@ -978,8 +996,9 @@ impl Gate {
         let by_itself = is_told && !is_kept && !verdict.needs_yes && !waits && !keeps_moving;
         let tongue = asked.tongue();
         let texts = tongue.texts();
-        let is_command = |line: &String| on.is_some_and(is_terminal) || self.rules.text_rules(line).is_some();
-        let runs = self.keyboard.run_by(cmd, &held).filter(is_command);
+        let is_command =
+            |line: &String| on.is_some_and(is_terminal) || self.rules.text_rules(line, verdict.kept).is_some();
+        let runs = self.keyboard.run_by(cmd, &held, verdict.kept).filter(is_command);
         let line = question::Line {
             cmd,
             on,
