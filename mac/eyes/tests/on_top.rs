@@ -25,8 +25,8 @@ mod on_top {
     use objc2::MainThreadMarker;
 
     const CENTER: &str = "com.apple.controlcenter";
-    /// More than it takes on any Mac.
-    const LONG: Duration = Duration::from_secs(3);
+    /// More than it takes on any Mac. The first time after a start a slow one needs some seconds.
+    const LONG: Duration = Duration::from_secs(20);
 
     pub fn try_all() {
         // Only an app is told which window takes a click.
