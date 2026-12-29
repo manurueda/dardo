@@ -859,6 +859,38 @@ mod tests {
         assert_eq!(select(&field).unwrap().range, Some((0, 6)));
     }
 
+    /// It did all that it was told 0.3 s later. The last of it was the count, which ends before the last two letters: they
+    /// stayed behind the new text, or it went in before them, and Dardo said that it is there.
+    #[test]
+    fn a_page_that_is_busy_gets_no_count_that_is_not_its_own() {
+        let busy = |caret: usize| {
+            let [field, page] = counting("For Ada:\nbread\nmilk", "For Ada:• bread• milk");
+            let field = field.with("AXSelectedTextRange", Attribute::Range(caret, 0));
+            let field = field.deaf_to(&["AXSelectedTextMarkerRange", "AXSelectedTextRange"]);
+            let (since, me) = (Instant::now(), Arc::downgrade(&field));
+            let field = field.meanwhile(move || {
+                let field = me.upgrade().filter(|_| since.elapsed() > Duration::from_millis(300));
+                let Some(field) = field else { return };
+                let range = match field.done().last().map(String::as_str) {
+                    Some("AXSelectedTextRange = 19 from 0") => (0, 19),
+                    Some("AXSelectedTextRange = 0 from 19") => (19, 0),
+                    _ if caret == 0 => (21, 0),
+                    _ => (0, 21),
+                };
+                let _ = field.with("AXSelectedTextRange", Attribute::Range(range.0, range.1));
+            });
+            (field, page)
+        };
+        let (field, _page) = busy(3);
+        let range = select(&field).map(|all| all.range).unwrap_or_default();
+        assert_ne!(range, Some((0, 19)), "two letters are left out");
+        let (field, _page) = busy(0);
+        let field: Handle = field;
+        go_to_end(&field, &Brake::default().ticket());
+        std::thread::sleep(Duration::from_millis(400));
+        assert_eq!(super::selected(&field), Some((21, 0)));
+    }
+
     /// It draws the lines in view and no others, and the next text would go over these.
     #[test]
     fn a_part_of_an_editor_of_code_is_never_told_as_all_of_it() {
