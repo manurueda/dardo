@@ -232,13 +232,13 @@ impl Runner {
         }
         let before = self.desk.windows();
         if window.set("AXMain", Attribute::Flag(true)) && is_so_within(FORWARD, ticket, is_main) {
-            self.goes_back_under(&before, window);
+            self.goes_back_under(&before, window, ticket);
         }
     }
 
     /// An app brings its main window over those of other apps as well. What the user reads beside the app in front goes
     /// over it again.
-    fn goes_back_under(&self, before: &[Window], window: &Handle) {
+    fn goes_back_under(&self, before: &[Window], window: &Handle, ticket: &Ticket) {
         let Some((_, Some(number))) = self.window_of(window.pid(), window.clone()) else {
             return;
         };
@@ -251,8 +251,18 @@ impl Runner {
             let is_of_another = !stay.contains(&Some(over.pid));
             is_of_another && over.is_ordinary() && over.area.common(before[at].area).is_some()
         };
+        let covered: Vec<_> = before[..at].iter().filter(is_covered).collect();
+        // Its app says that it is the main one before it has come up. What is raised by then would lie under it.
+        let has_come_up = || {
+            let now = self.desk.windows();
+            let mut under = now.iter().skip_while(|one| one.id != number);
+            under.any(|one| covered.iter().any(|over| over.id == one.id))
+        };
+        if covered.is_empty() || !is_so_within(FORWARD, ticket, has_come_up) {
+            return;
+        }
         // The one on top last.
-        for over in before[..at].iter().filter(is_covered).rev() {
+        for over in covered.into_iter().rev() {
             if let Some((it, _)) = told_of(&self.desk.glance(over.pid), over) {
                 it.perform("AXRaise");
             }

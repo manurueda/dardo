@@ -709,19 +709,23 @@ fn behind_the_others_the_window_of_the_lines_gets_the_keys() {
     }
 }
 
-/// An app brings its main window over those of the other apps as well, but for the one in front.
+/// An app brings its main window over those of the other apps as well, but for the one in front. It says that it is the
+/// main one before it has come up.
 #[test]
 fn what_they_read_beside_it_stays_over_the_window_of_dardo() {
-    stays_over_it("a click", |both| {
+    let clicks: fn(&mut Both) = |both| {
         both.act(click(INSIDE)).unwrap();
         both.act(text("Hi")).unwrap();
-    });
-    stays_over_it("its name", |both| {
-        both.run(Order::Tab(Tab::Named("Trips".into()))).unwrap()
-    });
+    };
+    let goes_there: fn(&mut Both) = |both| both.run(Order::Tab(Tab::Named("Trips".into()))).unwrap();
+    for (what, line) in [("a click", clicks), ("its name", goes_there)] {
+        stays_over_it(what, line, true);
+        // It stays where it is, and nothing has to go over it.
+        stays_over_it(what, line, false);
+    }
 }
 
-fn stays_over_it(what: &str, line: fn(&mut Both)) {
+fn stays_over_it(what: &str, line: fn(&mut Both), comes_up: bool) {
     const READER: i32 = 700;
     let mut both = both();
     let desk = both.world.desk.clone();
@@ -738,23 +742,27 @@ fn stays_over_it(what: &str, line: fn(&mut Both)) {
         ("front", CHAT, at(120.0, 120.0)),
     ];
     desk.close_window(1);
-    let windows = lie.map(|(name, pid, area)| {
-        let id = if pid == NOTES {
-            1
-        } else {
-            10 + desk.windows().len() as u32
-        };
-        desk.open_window(id, pid, area);
-        window(name, &[]).of(pid).placed(area)
-    });
-    let names = lie.map(|(name, ..)| name);
+    let number = |place: usize| if place == 1 { 1 } else { 10 + place as u32 };
+    let windows: Vec<_> = lie
+        .iter()
+        .enumerate()
+        .map(|(place, &(name, pid, area))| {
+            desk.open_window(number(place), pid, area);
+            window(name, &[]).of(pid).placed(area)
+        })
+        .collect();
+    let is_up = move |desk: &FakeDesk| {
+        let place = |number: u32| desk.windows().iter().position(|window| window.id == number);
+        place(1) < place(12)
+    };
+    // What was raised, and whether the window of Dardo was over it by then.
     let raised = Arc::new(Mutex::new(vec![]));
-    let (listed, seen) = (windows.clone(), raised.clone());
+    let (listed, seen, on) = (windows.clone(), raised.clone(), desk.clone());
     let look = move || {
         let mut seen = seen.lock().unwrap();
-        for (name, window) in names.iter().zip(&listed) {
-            if window.done() == ["AXRaise"] && !seen.contains(name) {
-                seen.push(*name);
+        for ((name, ..), window) in lie.iter().zip(&listed) {
+            if window.done() == ["AXRaise"] && !seen.iter().any(|(known, _)| known == name) {
+                seen.push((*name, is_up(&on)));
             }
         }
     };
@@ -766,9 +774,29 @@ fn stays_over_it(what: &str, line: fn(&mut Both)) {
         .with("AXWindows", Attribute::Elements(fronts));
     desk.describe(READER, reader.meanwhile(look.clone()));
     both.keys_come_with_ours();
+    let ours = both.windows[1].clone();
+    let comes = thread::spawn(move || {
+        for _ in 0..1000 {
+            if !ours.done().is_empty() {
+                break;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+        thread::sleep(Duration::from_millis(30));
+        for place in [1, 5].into_iter().filter(|_| comes_up) {
+            desk.close_window(number(place));
+            desk.open_window(number(place), lie[place].1, lie[place].2);
+        }
+    });
     line(&mut both);
+    comes.join().unwrap();
     look();
-    assert_eq!(*raised.lock().unwrap(), ["page", "letter"], "{what}");
+    let over = if comes_up {
+        vec![("page", true), ("letter", true)]
+    } else {
+        vec![]
+    };
+    assert_eq!(*raised.lock().unwrap(), over, "{what} {comes_up}");
     assert!(windows[5].done().is_empty(), "{what} {:?}", windows[5].done());
     // Once more would bring it over them again.
     assert_eq!(both.windows[1].done(), ["AXMain = true"], "{what}");
