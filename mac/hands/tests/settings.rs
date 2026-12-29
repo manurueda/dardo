@@ -67,14 +67,15 @@ mod settings {
             own: false,
         };
         // The first one starts the app. The names in between are those of the
-        // sidebar, of a page inside of another one, and in another language. The
-        // last ones are inside of the one for privacy.
+        // sidebar, of a page inside of another one, and in another language, and
+        // then those inside of the one for privacy. The last one crashes on the
+        // Macs of GitHub: the settings say so over their window, and no link does
+        // anything until somebody has read that.
         let pages = [
             "Bluetooth settings",
             "Battery",
             "About settings",
             "Ajustes de Pantallas",
-            "Login Items settings",
             "Screen Recording settings",
             "Ajustes de Cámara",
             "Full Disk Access settings",
@@ -82,6 +83,7 @@ mod settings {
             "Privacy > Accessibility settings",
             "Ajustes de Localización",
             "Ajustes de Privacidad y seguridad > Accesibilidad",
+            "Login Items settings",
         ];
         for page in pages {
             let start = Instant::now();
