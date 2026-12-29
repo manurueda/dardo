@@ -1025,8 +1025,14 @@ async fn a_place_without_a_name_is_looked_at_again_before_anybody_is_asked() {
         world.may.sends = sends;
         world.user.asked_for.replace(AskedFor::in_words(words));
         let what = format!("{words}, {sends}, {by_then:?}");
+        // The model reads what it was.
+        let name = by_then.as_ref().filter(|_| looks > 1).map_or("", |there| &there.title);
+        let ran = match name {
+            "" => "click 10 10 (ok)".into(),
+            name => format!("click 10 10 on \"{name}\" (ok)"),
+        };
         world.hands.comes_there.replace(by_then.map(Arc::new));
-        assert_eq!(on(&world, &["click 10 10"]).await, ["click 10 10 (ok)"], "{what}");
+        assert_eq!(on(&world, &["click 10 10"]).await, [ran], "{what}");
         assert_eq!(*world.user.asked.borrow(), asked, "{what}");
         assert_eq!(world.hands.asked_there.get(), looks, "{what}");
     }
