@@ -59,7 +59,12 @@ define_class!(
                     ..
                 }) => self.run(press, ()),
                 // Its delegate hears of a field, and nobody touches the rest.
-                Kind::Button { .. } | Kind::Seconds { .. } | Kind::Field { .. } | Kind::Dart | Kind::Phrase(_) => {}
+                Kind::Button { .. }
+                | Kind::Seconds { .. }
+                | Kind::Field { .. }
+                | Kind::Dart
+                | Kind::Phrase(_)
+                | Kind::Still(_) => {}
             }
         }
     }

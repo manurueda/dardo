@@ -237,9 +237,9 @@ fn main() {
     shoot("say-holds", Window::Say, &samples::holds(), samples::own());
     shoot("say-found", Window::Say, &ready, looks_for("tab"));
     shoot("say-none", Window::Say, &ready, looks_for("xyz"));
-    // Two days later the last versions are there.
+    // The day after the last version.
     let mut later = samples::own();
-    later.clock.now += 2.0 * 86_400.0;
+    later.clock.now += 6.0 * 86_400.0;
     shoot("news", Window::News, &ready, later);
 
     let words = samples::with_words(&["Siobhan", "Zaragoza", "Kubernetes", "Ada Byron"]);

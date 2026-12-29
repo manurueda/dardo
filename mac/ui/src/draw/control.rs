@@ -15,6 +15,7 @@ use super::field;
 use super::make::{DART, make};
 use super::menu::Menu;
 use super::stepper::Stepper;
+use super::still::StillView;
 use super::target::{Act, Target};
 use super::ways::Ways;
 use crate::page::{Control, Kind, Light, Look};
@@ -123,6 +124,7 @@ impl ControlView {
                 row: self.room,
                 ..On::default()
             }),
+            Kind::Still(still) => self.made::<StillView>().show(still),
         }
     }
 
@@ -146,7 +148,10 @@ fn shape(kind: &Kind) -> (Discriminant<Kind>, Option<Look>, bool, usize) {
 
 /// Whether it takes a line that has no words.
 pub fn stretches(control: &Control) -> bool {
-    matches!(control.kind, Kind::Field { .. } | Kind::Ways { .. } | Kind::Phrase(_))
+    matches!(
+        control.kind,
+        Kind::Field { .. } | Kind::Ways { .. } | Kind::Phrase(_) | Kind::Still(_)
+    )
 }
 
 pub fn hug(view: &NSView, priority: f32) {

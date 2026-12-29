@@ -95,7 +95,7 @@ pub fn is_whole(tile: &Tile, is_tile: bool) -> bool {
 /// And how wide their room is.
 fn under(tile: &Tile, theme: Theme) -> (Text, f64) {
     let (words, ink): (&str, Shade) = match &tile.under {
-        Under::Said(words) => (words, ANSWER),
+        Under::Said(words) | Under::Seen(words, _) => (words, ANSWER),
         Under::About(words) => (words, PALE),
     };
     let setting = Setting::of(Style::Body).inked(ink).wrapped(true);

@@ -7,9 +7,10 @@ use dardo_language::texts;
 use dardo_text::text::capital;
 use dardo_text::unicode::lower_without_marks;
 
+use super::seen::still;
 use crate::own::Own;
 use crate::page::{
-    Badge, Control, Do, First, Page, Phrase, Plate, Row, Sign, Tile, Tiles, Under, button, label, phrase,
+    self, Badge, Control, Do, First, Page, Phrase, Plate, Row, Sign, Tile, Tiles, Under, bare, button, label, phrase,
 };
 use crate::shown::Body;
 
@@ -25,7 +26,13 @@ pub fn body(view: &View, own: &Own) -> Body {
     let tile = |(group, things): &(&'static Group, Vec<&'static Thing>)| Tile {
         badge: Badge::Sign(sign(group.name)),
         name: group.title.to_owned(),
-        under: Under::Said(things.first().map_or_else(String::new, |thing| said(thing, view))),
+        under: things.first().map_or(Under::Said(String::new()), |thing| {
+            let says = said(thing, view);
+            match still(thing, view) {
+                Some(still) => Under::Seen(says, still),
+                None => Under::Said(says),
+            }
+        }),
     };
     let all_of = |place: usize| Some((place, all(&kinds.get(place)?.1, view, own)));
     Body::Tiles(Tiles {
@@ -71,10 +78,12 @@ fn sign(group: &str) -> Sign {
     }
 }
 
-/// First what one can say, the first of it in large words, and then what is so by itself.
+/// First what one can say, the first of it in large words and with its picture, and then what is
+/// so by itself.
 fn all(things: &[&'static Thing], view: &View, own: &Own) -> Page {
     let texts = &texts(view.shown_in).learn;
-    let (facts, said): (Vec<_>, Vec<_>) = things.iter().partition(|thing| thing.how == How::Always);
+    let (facts, said): (Vec<&'static Thing>, Vec<&'static Thing>) =
+        things.iter().partition(|thing| thing.how == How::Always);
     let line = |(place, thing): (usize, &&'static Thing)| {
         let line = line_of(thing, view, own);
         if place > 0 {
@@ -86,7 +95,9 @@ fn all(things: &[&'static Thing], view: &View, own: &Own) -> Page {
             ..line
         })
     };
-    let mut rows: Vec<Row> = said.iter().enumerate().map(line).collect();
+    let seen = said.first().and_then(|thing| still(thing, view));
+    let mut rows: Vec<Row> = seen.map(|still| bare(page::still(still)).loose()).into_iter().collect();
+    rows.extend(said.iter().enumerate().map(line));
     if !facts.is_empty() {
         rows.push(label(texts.facts).loose().under());
         rows.extend(facts.iter().map(|thing| Row::from(phrase("", thing.does))));
@@ -256,8 +267,21 @@ pub mod tests {
         for fact in facts {
             assert!(fact.first == First::Nothing && fact.says.is_empty() && fact.is_only_read());
         }
+        let picture = |row: &Row| {
+            matches!(
+                row.controls[..],
+                [Control {
+                    kind: Kind::Still(_),
+                    ..
+                }]
+            )
+        };
+        assert!(
+            picture(&page.0[0]) && !page.0[1..].iter().any(picture),
+            "over all of it"
+        );
         let name = page.0.iter().position(|row| row.words == "Good to know");
-        assert_eq!(name, Some(4), "over those");
+        assert_eq!(name, Some(5), "over those");
     }
 
     #[test]

@@ -42,5 +42,6 @@ pub use ports::{Brain, Brains, Diary, Guard, Mac, Places, Ports, Provider, Runni
 pub use settings::{Before, Settings};
 pub use sharing::Sharing;
 pub use shortcut::{Modifier, Refusal, Shortcut, TalkKey};
+pub use tongue::{asks, pay_words, stops};
 pub use view::{Download, Fix, Problem, Rehearsal, Status, Taken, Talk, View, Way};
 pub use wish::Wish;

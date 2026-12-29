@@ -448,13 +448,14 @@ fn served_by(service: Service, mtm: MainThreadMarker) -> Retained<Drawn> {
     view
 }
 
-fn is_phrase(control: &Control) -> bool {
-    matches!(control.kind, Kind::Phrase(_))
+/// It begins where the words of a page do, or a little before, and is as high as it needs.
+fn is_all_of_it(control: &Control) -> bool {
+    matches!(control.kind, Kind::Phrase(_) | Kind::Still(_))
 }
 
 /// A field on the window itself is as wide as the plates.
 fn room_of(row: &Row, room: Room) -> Room {
-    let is_wide = |control: &Control| stretches(control) && !is_phrase(control);
+    let is_wide = |control: &Control| stretches(control) && !is_all_of_it(control);
     let is_field = row.ground == Ground::Window && row.words.is_empty() && row.controls.iter().any(is_wide);
     let pad = if is_field { 0.0 } else { room.pad };
     Room { pad, ..room }
@@ -480,7 +481,7 @@ fn line(row: &Row, room: Room, mtm: MainThreadMarker) -> Retained<NSStackView> {
         bottom: lift,
         right: if is_way_on(row) || is_head(row) { 0.0 } else { room.pad },
     });
-    if !row.wraps && !is_small(row) && !row.controls.iter().any(is_phrase) && row.picture.is_none() {
+    if !row.wraps && !is_small(row) && !row.controls.iter().any(is_all_of_it) && row.picture.is_none() {
         let height = line.heightAnchor().constraintGreaterThanOrEqualToConstant(HEIGHT);
         height.setActive(true);
     }

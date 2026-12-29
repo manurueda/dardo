@@ -34,6 +34,7 @@ mod services;
 mod sheet;
 mod signs;
 mod stepper;
+mod still;
 mod symbols;
 mod target;
 mod tile;
