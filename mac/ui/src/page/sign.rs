@@ -47,11 +47,23 @@ pub enum Sign {
 
     Find,
     Tick,
+
+    // Of what one can say.
+    Voice,
+    Tabs,
+    Pencil,
+    Mac,
+    Folder,
+    Bookmark,
+    Route,
+    Terminal,
+    /// The way back.
+    Back,
 }
 
 impl Sign {
     #[cfg(test)]
-    pub const ALL: [Sign; 26] = [
+    pub const ALL: [Sign; 35] = [
         Sign::Spark,
         Sign::Gift,
         Sign::Words,
@@ -78,5 +90,14 @@ impl Sign {
         Sign::Record,
         Sign::Find,
         Sign::Tick,
+        Sign::Voice,
+        Sign::Tabs,
+        Sign::Pencil,
+        Sign::Mac,
+        Sign::Folder,
+        Sign::Bookmark,
+        Sign::Route,
+        Sign::Terminal,
+        Sign::Back,
     ];
 }

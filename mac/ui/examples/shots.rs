@@ -224,7 +224,13 @@ fn main() {
         say: say.into(),
         ..samples::own()
     };
+    let opens = |topic: usize| Own {
+        topic: Some(topic),
+        ..samples::own()
+    };
     shoot("say", Window::Say, &ready, samples::own());
+    shoot("say-open", Window::Say, &ready, opens(1));
+    shoot("say-last", Window::Say, &ready, opens(9));
     shoot("say-holds", Window::Say, &samples::holds(), samples::own());
     shoot("say-found", Window::Say, &ready, looks_for("tab"));
     shoot("say-none", Window::Say, &ready, looks_for("xyz"));

@@ -1,4 +1,5 @@
-//! What one can say to it, and what comes of that.
+//! What one can say to it, and what comes of it: a tile for each kind of that, and all of the
+//! one that they open.
 
 use dardo_app::{TalkKey, View, Wish};
 use dardo_language::learn::{How, Thing};
@@ -6,19 +7,80 @@ use dardo_language::texts;
 use dardo_text::unicode::lower_without_marks;
 
 use crate::own::Own;
-use crate::page::{Page, Phrase, Row, heading, label, phrase};
+use crate::page::{Badge, Control, Do, Page, Phrase, Row, Sign, Tile, Tiles, Under, button, heading, label, phrase};
+use crate::shown::Body;
 
-/// A card for each group that has something of what they look for: the field for that
-/// is beside the title.
-pub fn page(view: &View, own: &Own) -> Page {
+/// Of the kinds, in the order of the texts.
+const SIGNS: [Sign; 10] = [
+    Sign::Voice,
+    Sign::Tabs,
+    Sign::Find,
+    Sign::Pencil,
+    Sign::Terminal,
+    Sign::Mac,
+    Sign::List,
+    Sign::Route,
+    Sign::Shield,
+    Sign::Arrow,
+];
+
+/// What they look for, or the kinds: the field for that is beside the title.
+pub fn body(view: &View, own: &Own) -> Body {
+    if looks_for_something(own) {
+        return Body::Page(found(view, own));
+    }
+    let kinds = kinds(view, "");
+    let tile = |((title, things), sign): (&(&str, Vec<&'static Thing>), Sign)| {
+        let said = things.iter().find(|thing| !thing.says.is_empty());
+        let first = said.or(things.first()).map(|thing| line_of(thing, view));
+        let first = first.unwrap_or_default();
+        Tile {
+            badge: Badge::Sign(sign),
+            name: (*title).to_owned(),
+            under: match first.says.is_empty() {
+                true => Under::About(first.does),
+                false => Under::Said(first.says),
+            },
+        }
+    };
+    let all_of = |place: usize| {
+        let (_, things) = kinds.get(place)?;
+        let rows = things.iter().map(|thing| Row::from(line_of(thing, view)).loose());
+        Some((place, Page(rows.collect())))
+    };
+    Body::Tiles(Tiles {
+        name: texts(view.shown_in).window.say,
+        tiles: kinds.iter().zip(SIGNS).map(tile).collect(),
+        open: own.topic.and_then(all_of),
+        press: Do::new(|place, own: &mut Own| own.topic = Some(place)),
+    })
+}
+
+/// From the kind that is open to all of them.
+pub fn back(view: &View, own: &Own) -> Option<Control> {
+    let is_open = own.topic.is_some() && !looks_for_something(own);
+    is_open.then(|| button(texts(view.shown_in).window.back, |own| own.topic = None))
+}
+
+fn looks_for_something(own: &Own) -> bool {
+    !own.say.trim().is_empty()
+}
+
+/// Each with what there is in it for them.
+fn kinds(view: &View, search: &str) -> Vec<(&'static str, Vec<&'static Thing>)> {
     let texts = &texts(view.shown_in).learn;
+    texts.found(search, view.settings.holds_to_talk, lower_without_marks)
+}
+
+/// A card for each group that has something of what they look for.
+fn found(view: &View, own: &Own) -> Page {
     let mut rows = vec![];
-    for (title, things) in texts.found(&own.say, view.settings.holds_to_talk, lower_without_marks) {
+    for (title, things) in kinds(view, &own.say) {
         rows.push(heading(title));
         rows.extend(things.into_iter().map(|thing| Row::from(line_of(thing, view))));
     }
     if rows.is_empty() {
-        rows.push(label(texts.none_found).loose());
+        rows.push(label(texts(view.shown_in).learn.none_found).loose());
     }
     Page(rows)
 }
@@ -41,12 +103,12 @@ pub(super) fn line_of(thing: &'static Thing, view: &View) -> Phrase {
 }
 
 #[cfg(test)]
-pub(super) mod tests {
+pub mod tests {
     use dardo_app::{Settings, Shortcut};
     use dardo_language::Written;
 
     use super::*;
-    use crate::page::{Kind, Near};
+    use crate::page::{Kind, Near, bare};
     use crate::testing::samples;
 
     pub fn in_language(language: Written) -> View {
@@ -54,6 +116,30 @@ pub(super) mod tests {
             shown_in: Some(language),
             ..View::default()
         }
+    }
+
+    /// All that one can say, one kind after the other, or what they look for.
+    pub fn page(view: &View, own: &Own) -> Page {
+        let tiles = match body(view, own) {
+            Body::Page(page) => return page,
+            Body::Tiles(tiles) => tiles.tiles,
+            Body::Long { .. } => panic!("all of it is on the screen"),
+        };
+        let rows = (0..tiles.len()).flat_map(|topic| {
+            let own = Own {
+                topic: Some(topic),
+                ..Own::default()
+            };
+            let Body::Tiles(Tiles {
+                open: Some((at, page)), ..
+            }) = body(view, &own)
+            else {
+                panic!("{topic} opens");
+            };
+            assert_eq!(at, topic);
+            page.0
+        });
+        Page(rows.collect())
     }
 
     pub fn lines(page: &Page) -> Vec<&Phrase> {
@@ -80,17 +166,39 @@ pub(super) mod tests {
     }
 
     #[test]
-    fn all_that_one_can_say_is_there_in_groups() {
+    fn all_that_one_can_say_is_there_by_its_kinds() {
         for language in Written::all() {
-            let page = page(&in_language(language), &Own::default());
+            let view = in_language(language);
+            let Body::Tiles(all) = body(&view, &Own::default()) else {
+                panic!("{language:?}: nobody looks for anything");
+            };
+            assert!(all.open.is_none(), "they have not chosen one");
             let groups = language.texts().learn.groups;
-            let titles: Vec<_> = groups.iter().map(|group| group.title).collect();
-            assert_eq!(page.words(), titles);
+            let titles = groups.iter().map(|group| group.title);
+            assert!(all.tiles.iter().map(|tile| &*tile.name).eq(titles), "{language:?}");
             let things = groups.iter().flat_map(|group| group.things);
             let things = things.filter(|thing| thing.holds != Some(true)).count();
-            assert_eq!(lines(&page).len(), things);
-            assert_eq!(page.0.len(), titles.len() + things);
+            assert_eq!(lines(&page(&view, &Own::default())).len(), things);
         }
+    }
+
+    #[test]
+    fn one_opens_and_there_is_a_way_back() {
+        let view = in_spanish();
+        let mut own = Own::default();
+        let open = |own: &Own| match body(&view, own) {
+            Body::Tiles(Tiles { open, press, .. }) => (open.map(|(at, _)| at), Some(press)),
+            _ => (None, None),
+        };
+        assert!(back(&view, &own).is_none());
+        open(&own).1.unwrap().run(3, &mut own);
+        assert_eq!(open(&own).0, Some(3));
+        let way_back = |own: &Own| back(&view, own).map(|back| Page::from([bare(back)]));
+        own.say = "leche".into();
+        assert!(way_back(&own).is_none(), "they look for something among all");
+        own.say.clear();
+        way_back(&own).unwrap().press("Volver", &mut own);
+        assert_eq!(open(&own).0, None);
     }
 
     #[test]

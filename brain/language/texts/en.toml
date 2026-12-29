@@ -1566,7 +1566,7 @@ press_a_key.does = "Or any other key"
 press_a_key.first = "Where you can write"
 
 [learn.terminal]
-title = "The terminal and Claude Code"
+title = "Claude Code"
 
 third_tab.says = "Three"
 third_tab.does = "The third tab"

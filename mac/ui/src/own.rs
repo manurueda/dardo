@@ -25,6 +25,8 @@ pub struct Own {
     pub search: String,
     /// And among all that they can say.
     pub say: String,
+    /// Which kind of that they look at. `None`: they see all of them, on tiles.
+    pub topic: Option<usize>,
     /// They see what the versions before the last ones brought, too.
     pub older: bool,
     /// Which of what they asked for they look at there, by when they said it. `None`:
@@ -118,6 +120,7 @@ impl Default for Own {
             microphones: vec![],
             search: String::new(),
             say: String::new(),
+            topic: None,
             older: false,
             order: None,
             forgets: false,
@@ -145,9 +148,10 @@ impl Own {
         self.wish(Wish::Change(Box::new(change)));
     }
 
-    /// The history opens with all of them, and not with the one that they looked at.
+    /// A page opens with all that it has, and not with the one that they looked at.
     pub fn open(&mut self, window: Window) {
         self.order = None;
+        self.topic = None;
         self.todo.push(Todo::Open(window));
     }
 

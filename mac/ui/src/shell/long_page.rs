@@ -16,7 +16,7 @@ const RIM: f64 = 2.0;
 const EDGE: f64 = 6.0;
 /// Under the plate, and what is there when nothing stays in sight under it.
 const NEAR: f64 = 4.0;
-const FREE: f64 = 20.0;
+const FREE: f64 = 12.0;
 const LAST: f64 = 8.0;
 /// Its words are under those on the plate.
 const UNDER: Floor = Floor {

@@ -19,7 +19,7 @@ use dardo_system::MENU_BOX;
 
 use super::frame::{Watcher, asks_nothing};
 use super::{Moved, one_page, press};
-use crate::draw::{Act, Floor, Glass, Sheet, is_from_right, pane};
+use crate::draw::{Act, Floor, Sheet, is_from_right, pane};
 use crate::page::Page;
 use crate::place::Display;
 
@@ -63,7 +63,7 @@ impl MenuBox {
     pub fn new(from_left: f64, act: &Act, moved: Moved, mtm: MainThreadMarker) -> MenuBox {
         let sheet = Sheet::new(FLOOR, act, mtm);
         let panel = panel(mtm);
-        panel.setContentView(Some(&pane(Glass::Panel(ROUND), sheet.view(), mtm)));
+        panel.setContentView(Some(&pane(ROUND, sheet.view(), mtm)));
         // It is gone as soon as the user is elsewhere.
         let watcher = Watcher::new(true, moved, mtm);
         panel.setDelegate(Some(ProtocolObject::from_ref(&*watcher)));

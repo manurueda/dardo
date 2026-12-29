@@ -1,4 +1,4 @@
-//! What macOS draws around the box, in the shape of what it finds in it: a
+//! What macOS draws around a window, in the shape of what it finds in it: a
 //! shadow, and a line on its edge.
 
 use std::mem;
@@ -10,9 +10,10 @@ use objc2::runtime::{AnyObject, Bool, Imp, Sel};
 use objc2::{AnyThread, ClassType, MainThreadMarker, sel};
 use objc2_app_kit::{
     NSAppearance, NSAppearanceCustomization, NSAppearanceNameAqua, NSAppearanceNameDarkAqua, NSBitmapImageRep,
-    NSScreen, NSWindow,
+    NSScreen, NSWindow, NSWindowAnimationBehavior,
 };
 use objc2_core_graphics::{CGRectNull, CGWindowImageOption, CGWindowListOption};
+use objc2_foundation::{NSPoint, NSRect, NSSize};
 use objc2_quartz_core::CATransaction;
 
 use super::stage::{Mac, Stage, rect};
@@ -35,15 +36,50 @@ pub fn the_line_around_the_box_follows_its_corners(mtm: MainThreadMarker) {
                 ("shrinks", samples::ready()),
             ] {
                 stage.app.hear(view);
-                for way in ways_in(&window) {
-                    // Its shadow gets denser towards it, and a line stands out.
-                    let is_line = way.windows(2).any(|two| two[1] < two[0]);
-                    assert!(!is_line, "{look}, as it {what}: {way:?}");
-                }
+                has_only_a_shadow(&window, &format!("{look}, as it {what}"));
             }
             window.orderOut(None);
         }
     });
+}
+
+pub fn the_line_around_the_settings_follows_their_corners(mtm: MainThreadMarker) {
+    if is_locked() {
+        return println!("left out: the screen is locked, and no app shows what is in its windows");
+    }
+    let test = || {
+        // SAFETY: constants of AppKit.
+        for look in unsafe { [NSAppearanceNameDarkAqua, NSAppearanceNameAqua] } {
+            let mac = beside_the_displays(mtm);
+            let there = NSPoint::new(mac.display.frame.mid().x, 100.0);
+            let stage = Stage::on(mac, samples::ready(), mtm);
+            stage.hot_key(Key::Open);
+            stage.press("Open the settings");
+            let window = stage.window();
+            // macOS lets a window with a title grow as it opens, and it is smaller until then.
+            window.setAnimationBehavior(NSWindowAnimationBehavior::None);
+            window.setAppearance(NSAppearance::appearanceNamed(look).as_deref());
+            window.setFrameOrigin(there);
+            window.orderFrontRegardless();
+            for (what, by) in [("opens", 0.0), ("grows", 100.0), ("shrinks", -100.0)] {
+                let NSSize { width, height } = window.frame().size;
+                let size = NSSize::new(width, height + by);
+                window.setFrame_display(NSRect::new(there, size), true);
+                assert_eq!(window.frame().origin, there, "nobody sees it");
+                has_only_a_shadow(&window, &format!("{look}, as it {what}"));
+            }
+            window.orderOut(None);
+        }
+    };
+    as_if_they_were_at_it(|| where_one_puts_them(test));
+}
+
+/// It gets denser towards the window, and a line would stand out.
+fn has_only_a_shadow(window: &NSWindow, when: &str) {
+    for way in ways_in(window) {
+        let is_line = way.windows(2).any(|two| two[1] < two[0]);
+        assert!(!is_line, "{when}: {way:?}");
+    }
 }
 
 /// Glass of macOS asks whether they are at its window, and has a shadow of its
@@ -64,6 +100,24 @@ fn as_if_they_were_at_it(test: impl FnOnce()) {
     unsafe { asked.set_implementation(own) };
 }
 
+/// macOS would bring a window with a title to a display, where somebody sees it.
+fn where_one_puts_them(test: impl FnOnce()) {
+    extern "C-unwind" fn stays(_: &AnyObject, _: Sel, frame: NSRect, _: *const AnyObject) -> NSRect {
+        frame
+    }
+    let puts = NSWindow::class().instance_method(sel!(constrainFrameRect:toScreen:));
+    let puts = puts.expect("a window has its place");
+    // SAFETY: it takes and gives what `stays` does.
+    let own = unsafe {
+        let stays: Imp =
+            mem::transmute(stays as extern "C-unwind" fn(&AnyObject, Sel, NSRect, *const AnyObject) -> NSRect);
+        puts.set_implementation(stays)
+    };
+    test();
+    // SAFETY: it is what was there.
+    unsafe { puts.set_implementation(own) };
+}
+
 /// A Mac with a display that is not there, to the right of those that are.
 fn beside_the_displays(mtm: MainThreadMarker) -> Mac {
     let ends = NSScreen::screens(mtm).into_iter().map(|screen| screen.frame().max().x);
@@ -78,7 +132,7 @@ fn beside_the_displays(mtm: MainThreadMarker) -> Mac {
     }
 }
 
-/// From outside of each corner into the box: how much there is in each pixel.
+/// From outside of each corner into the window: how much there is in each pixel.
 fn ways_in(window: &NSWindow) -> [Vec<f64>; 4] {
     // Then the next picture has all that has changed.
     CATransaction::flush();
@@ -98,15 +152,19 @@ fn ways_in(window: &NSWindow) -> [Vec<f64>; 4] {
     let across: Vec<isize> = (0..wide).filter(|x| ink(*x, high / 2) > 0.98).collect();
     let down: Vec<isize> = (0..high).filter(|y| ink(wide / 2, *y) > 0.98).collect();
     let ([left, .., right], [top, .., bottom]) = (&across[..], &down[..]) else {
-        panic!("the box is not in its picture");
+        panic!("the window is not in its picture");
     };
     let height = window.frame().size.height * window.backingScaleFactor();
-    assert!(((bottom - top) as f64 - height).abs() < 3.0, "it is as large as it was");
+    let there = (bottom - top) as f64;
+    assert!(
+        (there - height).abs() < 3.0,
+        "it is as large as it was: {there} of {height}"
+    );
     [
         (left, 1, top, 1),
         (right, -1, top, 1),
         (left, 1, bottom, -1),
         (right, -1, bottom, -1),
     ]
-    .map(|(x, right, y, down)| (-6..20).map(|step| ink(x + step * right, y + step * down)).collect())
+    .map(|(x, right, y, down)| (-6..24).map(|step| ink(x + step * right, y + step * down)).collect())
 }

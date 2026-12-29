@@ -6,6 +6,7 @@ mod list;
 mod phrase;
 mod round;
 mod sign;
+mod tiles;
 
 use dardo_language::Texts;
 use dardo_stage::keys::Keys;
@@ -16,6 +17,7 @@ pub use list::{Entry, Group};
 pub use phrase::*;
 pub use round::{Beside, Round};
 pub use sign::{Service, Sign};
+pub use tiles::{Badge, Tile, Tiles, Under};
 
 /// From top to bottom.
 #[derive(Clone, PartialEq, Default)]
@@ -96,10 +98,13 @@ pub enum Ground {
     Head,
 }
 
-/// How words look. There are three sizes of them.
+/// How words look. No window has more than three sizes of them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Style {
+    /// What a window is about that has only one page.
     Title,
+    /// The name of a page, where the window has several.
+    Head,
     #[default]
     Body,
     /// As large as the rest, where there is nothing yet.
@@ -175,7 +180,7 @@ pub fn heading(words: impl Into<String>) -> Row {
 /// Of a page, on the one line that it has. A control stands at the other end of it.
 pub fn head(words: impl Into<String>) -> Row {
     Row {
-        style: Style::Title,
+        style: Style::Head,
         ..line(words).loose().cut()
     }
 }

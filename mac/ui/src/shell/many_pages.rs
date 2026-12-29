@@ -11,32 +11,38 @@ use objc2_foundation::{NSPoint, NSRect, NSSize};
 
 use super::one_page::FLOOR;
 use super::{Frame, LongPage, Moved, press};
-use crate::draw::{Act, Arrow, Aside, Floor, Sheet, arrow, seen};
+use crate::draw::{Act, Arrow, Aside, Before, Floor, Free, Sheet, Tiled, arrow, seen};
 use crate::own::{ESC, Todo};
+use crate::page::Do;
 use crate::shown::{Body, Looked, Window};
 
 /// It opens like this, and gets no smaller.
-const SIZE: NSSize = NSSize::new(706.0, 476.0);
+const SIZE: NSSize = NSSize::new(940.0, 620.0);
 /// From both sides to the middle of the button that closes it, on the plate of the list.
-const BUTTON: f64 = 30.5;
+const BUTTON: f64 = 32.5;
 /// The list, with what is free around its plate.
-const LIST: f64 = 216.0;
-const AROUND: f64 = 10.0;
+const LIST: f64 = 220.0;
+const AROUND: f64 = 12.0;
 /// The page is next to that plate: what is free around it is its own.
 const PAGE: f64 = LIST - AROUND;
-/// The name of the page, with room for the light of what stands beside it, and then the
-/// page.
-const NAME: f64 = 25.0;
-const TOP: f64 = 70.0;
+/// The name of the page, with room for the light of what stands beside it, the middle of
+/// its line, and then the page.
+const NAME: f64 = 24.0;
+const MIDDLE: f64 = 46.0;
+const TOP: f64 = 72.0;
 const HEAD: Floor = Floor {
     width: SIZE.width - PAGE,
     top: 8.0,
     bottom: 8.0,
+    edge: AROUND,
+    // It begins over the words of a row that has a sign.
+    pad: 44.0,
     ..FLOOR
 };
 const BODY: Floor = Floor {
-    bottom: 20.0,
-    between: 16.0,
+    bottom: AROUND,
+    pad: FLOOR.pad,
+    between: AROUND,
     ..HEAD
 };
 /// Under the list: its words are under the names in that.
@@ -49,14 +55,16 @@ const FOOT: Floor = Floor {
     ..FLOOR
 };
 /// From there to the lower edge of the window.
-const UNDER: f64 = 12.0;
+const UNDER: f64 = 14.0;
 
 struct Parts {
     aside: Aside,
     foot: Sheet,
+    before: Before,
     head: Sheet,
     /// Each at the number of its page, and there since they looked at that.
     bodies: [OnceCell<Sheet>; Window::LISTED],
+    tiles: [OnceCell<Tiled>; Window::LISTED],
     long: OnceCell<LongPage>,
     /// Which of them is there now.
     body: RefCell<Option<Retained<NSView>>>,
@@ -67,6 +75,8 @@ struct Ivars {
     at: Cell<Window>,
     /// They have just opened a page, and see its beginning.
     begins: Cell<bool>,
+    /// What Esc does while there is something to leave but the window.
+    leave: RefCell<Option<Do<()>>>,
     parts: Parts,
 }
 
@@ -88,8 +98,8 @@ define_class!(
         fn key_goes_down(&self, event: &NSEvent) {
             let writes = event.charactersIgnoringModifiers().map(|writes| writes.to_string());
             let is_known = match (arrow(event), writes.as_deref()) {
-                _ if event.keyCode() == ESC => self.close(),
-                (Some(Arrow::Down(by)), _) => self.step(by.into()),
+                _ if event.keyCode() == ESC => self.leave(),
+                (Some(arrow), _) => self.step(arrow),
                 (_, Some("\r" | " ")) => self.window().is_some_and(|window| press(&window)),
                 _ => false,
             };
@@ -102,7 +112,7 @@ define_class!(
         /// Esc, where one writes.
         #[unsafe(method(cancelOperation:))]
         fn cancels(&self, _: Option<&AnyObject>) {
-            self.close();
+            self.leave();
         }
 
         #[unsafe(method(performKeyEquivalent:))]
@@ -121,8 +131,10 @@ impl Whole {
         let parts = Parts {
             aside: Aside::new(LIST, act, mtm),
             foot: Sheet::new(FOOT, act, mtm),
+            before: Before::new(act, mtm),
             head: Sheet::new(HEAD, act, mtm),
             bodies: Default::default(),
+            tiles: Default::default(),
             long: OnceCell::new(),
             body: RefCell::default(),
         };
@@ -130,12 +142,19 @@ impl Whole {
             act: act.clone(),
             at: Cell::new(Window::General),
             begins: Cell::new(false),
+            leave: RefCell::default(),
             parts,
         });
         // SAFETY: `init` of an NSView.
         let whole: Retained<Whole> = unsafe { msg_send![super(whole), init] };
         whole.setFrameSize(SIZE);
-        let Parts { aside, foot, head, .. } = &whole.ivars().parts;
+        let Parts {
+            aside,
+            foot,
+            head,
+            before,
+            ..
+        } = &whole.ivars().parts;
         let high = NSAutoresizingMaskOptions::ViewHeightSizable;
         // It is flipped: this is what is over a view.
         let low = NSAutoresizingMaskOptions::ViewMinYMargin;
@@ -144,6 +163,8 @@ impl Whole {
             view.setAutoresizingMask(follows);
             whole.addSubview(view);
         }
+        // Over the name, which goes back too.
+        before.views().into_iter().for_each(|view| whole.addSubview(view));
         whole
     }
 
@@ -154,9 +175,12 @@ impl Whole {
     }
 
     fn show(&self, looked: Looked, is_news: bool) {
-        let Ivars { act, at, begins, parts } = self.ivars();
+        let Ivars {
+            act, at, begins, parts, ..
+        } = self.ivars();
         let mtm = self.mtm();
         at.set(looked.window);
+        self.ivars().leave.replace(looked.leave);
         let all = self.bounds().size.height;
         self.place(parts.aside.view(), [0.0, 0.0], LIST, all);
         parts.foot.show(looked.foot, is_news);
@@ -165,14 +189,34 @@ impl Whole {
         self.place(parts.foot.view(), [AROUND, all - UNDER - high], FOOT.width, high);
         parts.head.show(looked.head, is_news);
         self.place(parts.head.view(), [PAGE, NAME], HEAD.width, TOP - NAME);
+        parts.before.show(looked.back);
+        let name = [PAGE + HEAD.edge + HEAD.pad, MIDDLE];
+        let places = parts.before.places(looked.title, name);
+        for (view, NSRect { origin, size }) in parts.before.views().into_iter().zip(places) {
+            self.place(view, [origin.x, origin.y], size.width, size.height);
+        }
+        let begins = begins.take();
         match looked.body {
             Body::Page(page) => {
                 let make = || Sheet::new(BODY, act, mtm);
                 let sheet = parts.bodies[looked.window as usize].get_or_init(make);
                 let is_new = self.put(sheet.view());
                 sheet.show(page, is_news);
-                if begins.take() || is_new {
+                if begins || is_new {
                     sheet.begin();
+                }
+            }
+            Body::Tiles(tiles) => {
+                let free = Free {
+                    edge: BODY.edge,
+                    top: BODY.top,
+                    bottom: BODY.bottom,
+                };
+                let tiled = parts.tiles[looked.window as usize].get_or_init(|| Tiled::new(free, act, mtm));
+                self.put(tiled.view());
+                tiled.show(tiles, is_news);
+                if begins {
+                    tiled.begin();
                 }
             }
             Body::Long { name, rows, under } => {
@@ -203,15 +247,22 @@ impl Whole {
         true
     }
 
-    /// Whoever has the keyboard in the list goes from page to page, and in a long page
-    /// from row to row.
-    fn step(&self, by: isize) -> bool {
-        let Parts { aside, long, .. } = &self.ivars().parts;
-        if aside.has_the_keyboard() {
-            aside.step(by);
-            return true;
+    /// Whoever has the keyboard in the list goes from page to page, on tiles from one to the
+    /// next, and in a long page from row to row.
+    fn step(&self, arrow: Arrow) -> bool {
+        let Ivars { at, parts, .. } = self.ivars();
+        let is_there = |view: &NSView| view.window().is_some();
+        let tiles = parts.tiles.get(at.get() as usize).and_then(OnceCell::get);
+        let tiles = tiles.filter(|tiles| is_there(tiles.view()));
+        match arrow {
+            Arrow::Down(by) if parts.aside.has_the_keyboard() => {
+                parts.aside.step(by.into());
+                true
+            }
+            arrow if tiles.is_some_and(|tiles| tiles.step(arrow)) => true,
+            Arrow::Down(by) => parts.long.get().is_some_and(|long| long.step(by.into())),
+            Arrow::Across(_) => false,
         }
-        long.get().is_some_and(|long| long.step(by))
     }
 
     /// Whether there is a field for that.
@@ -221,9 +272,14 @@ impl Whole {
         field.is_some_and(|field| window.is_some_and(|window| window.makeFirstResponder(Some(&field))))
     }
 
-    fn close(&self) -> bool {
-        let at = self.ivars().at.get();
-        (self.ivars().act)(Box::new(move |own| own.todo.push(Todo::Close(at))));
+    /// First what they look for or have open, and then the window.
+    fn leave(&self) -> bool {
+        let Ivars { act, at, leave, .. } = self.ivars();
+        let (at, leave) = (at.get(), leave.borrow().clone());
+        act(Box::new(move |own| match leave {
+            Some(leave) => leave.run((), own),
+            None => own.todo.push(Todo::Close(at)),
+        }));
         true
     }
 }

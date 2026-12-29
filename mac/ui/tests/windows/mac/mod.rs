@@ -88,7 +88,8 @@ const TESTS: &[Test] = tests! {
         a_hint_and_what_one_writes_begin_at_the_right
         the_arrow_to_the_left_goes_on;
     corners:
-        the_line_around_the_box_follows_its_corners;
+        the_line_around_the_box_follows_its_corners
+        the_line_around_the_settings_follows_their_corners;
     app:
         the_shortcut_opens_the_box_under_the_menu_bar_and_closes_it
         the_box_grows_downwards_for_what_is_wrong

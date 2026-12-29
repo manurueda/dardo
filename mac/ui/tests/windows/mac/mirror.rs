@@ -137,12 +137,12 @@ pub fn the_language_says_from_where_one_reads_and_the_window_stays(mtm: MainThre
             middle(place(&closes.expect("one can close it")))[0],
         ]
     };
-    let usual = [16.0, 30.5];
+    let usual = [18.0, 32.5];
     for (code, there) in [
         ("en", usual),
-        ("ar", [506.0, 675.5]),
+        ("ar", [738.0, 907.5]),
         ("es", usual),
-        ("he", [506.0, 675.5]),
+        ("he", [738.0, 907.5]),
         ("en", usual),
     ] {
         assert_eq!(list(code), there, "{code}");
