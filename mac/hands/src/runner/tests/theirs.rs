@@ -378,6 +378,20 @@ fn an_app_that_opens_by_its_name_leaves_the_lines_in_their_window() {
     }
 }
 
+/// It can be busy, and each question would take its time then.
+#[test]
+fn the_app_that_the_user_is_in_is_asked_nothing_for_a_line_in_another() {
+    let mut both = both();
+    let chat = FakeElement::new("AXApplication").of(CHAT);
+    both.world.desk.describe(CHAT, chat.clone());
+    both.world.desk.bring_forward(CHAT);
+    gives_the_keys(&both.notes, &both.ours);
+    for action in [Action::Move(INSIDE), click(INSIDE), press(&["left"]), text("Hi")] {
+        both.act(action.clone()).unwrap();
+        assert_eq!(chat.reads(), 0, "{action:?}");
+    }
+}
+
 /// Its app is busy, or hangs.
 fn falls_silent(app: &Arc<FakeElement>) {
     for name in ["AXFocusedUIElement", "AXFocusedWindow", "AXMainWindow"] {

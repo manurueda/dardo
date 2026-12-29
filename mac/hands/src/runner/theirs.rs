@@ -33,7 +33,7 @@ pub(super) struct Since {
     touches: u32,
     /// The numbers of the windows on the screens.
     windows: Vec<u32>,
-    /// Those with the keys, of the app in front and of the one of the line: the user is there, or was.
+    /// The one with the keys in the app of the line: the user is there, or was.
     keys: Vec<Handle>,
 }
 
@@ -58,15 +58,14 @@ pub(super) struct WorksIn {
 }
 
 impl Runner {
-    /// `app`: that of the line, if somebody knows it by now.
+    /// `app`: that of the line. `None`: nobody knows it yet, and it can be the one in front.
     pub(super) fn begins(&self, app: Option<i32>) -> Since {
         let touches = self.moves();
-        let front = self.desk.front().map(|front| front.pid);
-        let apps = front.into_iter().chain(app.filter(|app| Some(*app) != front));
-        let keys = apps.filter_map(|app| self.window_with_keys(&self.desk.glance(app)).ok()?);
+        let app = app.or_else(|| self.desk.front().map(|front| front.pid));
+        let keys = app.and_then(|app| self.window_with_keys(&self.desk.glance(app)).ok()?);
         Since {
             touches,
-            keys: keys.map(|(window, _)| window).collect(),
+            keys: keys.map(|(window, _)| window).into_iter().collect(),
             windows: self.numbers(),
         }
     }
