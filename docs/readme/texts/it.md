@@ -417,7 +417,7 @@ Altro: come annullare, come ti indica le cose, il suo pannello e le tue scorciat
 Il suo pannello: come sta, con i tasti e l’interruttore che gli spengono il microfono, le ultime cose che gli hai chiesto, i token di oggi, Settings (impostazioni) e Quit (esci)
 
 ## panel.text
-Clicca sulla freccia nella barra dei menu. Vedi le ultime cose che gli hai chiesto, che cosa è andato storto e quanto ha consumato oggi. L’interruttore in alto gli spegne il microfono, e Ctrl premuto due volte fa lo stesso. Quello che sta facendo va avanti.
+Clicca sulla freccia nella barra dei menu. Vedi come sta, che cosa è andato storto e quanto ha consumato oggi. L’interruttore in alto gli spegne il microfono, e Ctrl premuto due volte fa lo stesso. Quello che sta facendo va avanti.
 
 ## window.title
 Tutto quello che sa fare,<br>pronto da provare.

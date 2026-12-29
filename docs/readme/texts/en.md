@@ -417,7 +417,7 @@ More: how you cancel, how it points, its panel and your own shortcuts
 Its panel: how it is, with the keys and the switch that mute it, what was asked for last, the tokens of today, Settings and Quit
 
 ## panel.text
-Click the arrow in the menu bar. You see what you asked for last, what went wrong, and what it has used today. The switch at the top mutes it, and so does Control twice. What it is doing goes on.
+Click the arrow in the menu bar. You see how it is, what went wrong, and what it has used today. The switch at the top mutes it, and so does Control twice. What it is doing goes on.
 
 ## window.title
 Everything it can do,<br>ready to try.

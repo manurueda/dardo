@@ -272,8 +272,8 @@ Write down for each:
   has changed.
 - If it is wrong, **what it did instead,** and whether it said that it was done. With a model on your own
   computer Dardo leaves out the last look, and says at the end that it could not check it.
-- **How long** until it did something, and until it was done. On a Mac the history has the second one: click on
-  anything in the panel. On Windows and Linux `--runs-dir FOLDER` writes down how long each answer took. Your
+- **How long** until it did something, and until it was done. On a Mac the history has the second one: it is in
+  the settings. On Windows and Linux `--runs-dir FOLDER` writes down how long each answer took. Your
   words are in there, too, so keep that folder to yourself.
 
 And once: the exact name of the model and its size, what runs it and with how much room, your computer and its

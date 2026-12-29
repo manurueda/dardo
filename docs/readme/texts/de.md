@@ -417,7 +417,7 @@ Mehr: wie du ihn stoppst, wie er dir etwas zeigt, sein Menü und deine eigenen K
 Das Menü von Dardo: wie es ihm geht, mit den Tasten und dem Schalter für sein Mikrofon, worum er zuletzt gebeten wurde, die Tokens von heute, Settings und Quit
 
 ## panel.text
-Klick auf den Pfeil in der Menüleiste. Da steht, worum du zuletzt gebeten hast, was schiefgegangen ist und was Dardo heute verbraucht hat. Der Schalter oben macht sein Mikrofon aus, zweimal Control auch. Was er gerade tut, läuft weiter.
+Klick auf den Pfeil in der Menüleiste. Da steht, wie es ihm geht, was schiefgegangen ist und was er heute verbraucht hat. Der Schalter oben macht sein Mikrofon aus, zweimal Control auch. Was er gerade tut, läuft weiter.
 
 ## window.title
 Alles, was Dardo kann,<br>zum Ausprobieren.

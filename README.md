@@ -98,7 +98,7 @@ It understands 14 languages. “Open Notes”, “scroll down” and “press Sa
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/box-dark.png"><img src="assets/box-light.png" alt="Its panel: how it is, with the keys and the switch that mute it, what was asked for last, the tokens of today, Settings and Quit" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/word-dark.webp"><img src="assets/readme/en/word-light.webp" alt="One word is enough." width="410"></picture>
 
-Click the arrow in the menu bar. You see what you asked for last, what went wrong, and what it has used today. The switch at the top mutes it, and so does Control twice. What it is doing goes on.
+Click the arrow in the menu bar. You see how it is, what went wrong, and what it has used today. The switch at the top mutes it, and so does Control twice. What it is doing goes on.
 
 </div>
 </details>
