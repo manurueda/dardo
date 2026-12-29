@@ -29,7 +29,7 @@ pub fn page(view: &View, own: &Own) -> Page {
     let used = used_now(view, own).into_iter().chain(used_today(view, own));
     let used = used.chain(paid_by(view));
     let all = [
-        vec![head(view, own, texts)],
+        vec![head(view, own, wrong.as_ref(), texts)],
         wrong.into_iter().collect(),
         apart(last.into_iter().collect()),
         apart(vec![settings(texts)]),
@@ -41,13 +41,17 @@ pub fn page(view: &View, own: &Own) -> Page {
 
 /// How it is, and what mutes it: a tap of the keys does the same as the
 /// switch. Who holds them to talk has nothing to switch.
-fn head(view: &View, own: &Own, texts: &Texts) -> Row {
+fn head(view: &View, own: &Own, wrong: Option<&Row>, texts: &Texts) -> Row {
     let settings = &view.settings;
+    // In Live it may hear them, and there is still something for them to press.
+    let waits = view.status() == Status::Listening && wrong.is_some_and(|row| !row.controls.is_empty());
     let says = match own.is_recording {
         true => texts.menu_box.press_the_keys.into(),
+        false if waits => texts.menu_box.needs_you.into(),
         false => how(view),
     };
-    let row = line(says).marked(Mark::Dart(light(view)), texts).loose();
+    let light = if waits { Light::Waits } else { light(view) };
+    let row = line(says).marked(Mark::Dart(light), texts).loose();
     let row = row.with(keys(settings, own, texts));
     let row = match settings.holds_to_talk {
         true => row,
@@ -357,6 +361,41 @@ mod tests {
             let first = &shown(&view).0[0];
             assert_eq!((&*first.words, first.mark), (words, Some(Mark::Dart(light))));
         }
+    }
+
+    #[test]
+    fn it_never_says_that_it_listens_over_a_button_for_them() {
+        let mut taken = own();
+        taken.keyboard.dictates = true;
+        let (program, sign_in) = (Some(Missing::Program), Some(Missing::SignIn));
+        for (view, own) in [
+            (without_claude(program, false), own()),
+            (lacking("claude-code", program, false, ready()), own()),
+            (lacking("claude-code", sign_in, false, ready()), own()),
+            (lacking("chatgpt", sign_in, false, ready()), own()),
+            (installed(), own()),
+            (blind(), own()),
+            (broken(Fix::Models), own()),
+            (broken(Fix::Again), own()),
+            // With these it goes on, and hears them.
+            (broken(Fix::OpenSettings), own()),
+            (ready(), taken),
+        ] {
+            let hears = View {
+                talk: ready().talk,
+                doing: Some(Label::Listening),
+                ..view.clone()
+            };
+            for view in [view, hears] {
+                let page = page(&view, &own);
+                assert!(!page.0[1].controls.is_empty(), "{:?}", page.words());
+                assert_ne!(page.words()[0], "Listening", "{:?}", page.words());
+                assert_ne!(page.0[0].mark, Some(Mark::Dart(Light::Bright)), "{:?}", page.words());
+            }
+        }
+        // That goes on by itself, and asks nothing of them.
+        let comes = shown(&lacking("claude-code", program, true, ready()));
+        assert!(comes.0[1].controls.is_empty());
     }
 
     #[test]

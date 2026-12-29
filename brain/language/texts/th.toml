@@ -48,7 +48,7 @@ starting = "กำลังเริ่ม"
 # en: Loading, {percent}%
 loading = "กำลังโหลด {percent}%"
 # en: Needs you
-needs_you = "ต้องให้คุณจัดการ"
+needs_you = "รอคุณจัดการ"
 # en: No internet
 offline = "ไม่มีอินเทอร์เน็ต"
 # en: Muted

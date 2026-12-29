@@ -61,10 +61,7 @@ fn main() {
             return;
         }
         for language in Written::all().filter(is_asked) {
-            let view = View {
-                shown_in: Some(language),
-                ..view.clone()
-            };
+            let view = samples::shown_in(language, view);
             own.clock.language = view.shown_in;
             let windows = Windows::new(act.clone(), Rc::new(|| {}), mtm);
             windows.show(shown.content(&view, own), true);
@@ -216,10 +213,7 @@ fn main() {
             return;
         }
         for language in Written::all().filter(is_asked) {
-            let view = View {
-                shown_in: Some(language),
-                ..view.clone()
-            };
+            let view = samples::shown_in(language, view);
             own.clock.language = view.shown_in;
             let windows = Windows::new(act.clone(), Rc::new(|| {}), mtm);
             let frame = windows.turn_to(window);

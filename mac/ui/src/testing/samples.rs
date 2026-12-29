@@ -10,12 +10,12 @@ use dardo_app::{
 use dardo_data::Lack;
 use dardo_kernel::config::SpokenShortcut;
 use dardo_kernel::{Account, Config};
-use dardo_language::{ENGLISH, texts};
+use dardo_language::{ENGLISH, Texts, Written, texts};
 use dardo_protocol::brain::{
     By, End, Limit, Order, OrderBegan, OrderLine, Repeat, RepeatKind, RepeatState, RepeatUntil, Tokens,
 };
 use dardo_protocol::{Label, Mode};
-use dardo_providers::{At, Found, Is, NoAddress, NoList, Offer, Offered, Provider, SignIn, Trouble, all, find};
+use dardo_providers::{At, Found, Is, NoAddress, NoList, Offer, Offered, Provider, SignIn, Trouble, Where, all, find};
 use dardo_voice::Input;
 
 use crate::own::Own;
@@ -536,13 +536,29 @@ pub fn behind() -> View {
     with(ready(), |settings| settings.mode = Mode::Background)
 }
 
+/// The same in another language, with what the app has put into words.
+pub fn shown_in(language: Written, view: &View) -> View {
+    let mut view = View {
+        shown_in: Some(language),
+        ..view.clone()
+    };
+    if let Some(problem) = view.problem.as_mut().filter(|problem| problem.fix == Fix::Models) {
+        problem.notice = without_a_key(language.texts());
+    }
+    view
+}
+
+/// What the app says of somebody who is to think and has no key.
+fn without_a_key(texts: &Texts) -> Notice {
+    let who = find("openrouter").expect("somebody of the table");
+    let why = who.no_key(Where::Settings("dardo")).told(texts);
+    Notice::new(&texts.notices.not_ready(who.name), why)
+}
+
 pub fn broken() -> View {
     View {
         problem: Some(Problem {
-            notice: Notice::new(
-                "Claude Code is not signed in",
-                "Claude Code is not signed in. Run claude in Terminal once and sign in.",
-            ),
+            notice: without_a_key(ENGLISH),
             fix: Fix::Models,
         }),
         talk: Talk::LiveStarts,

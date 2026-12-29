@@ -51,7 +51,7 @@ starting = "Starter"
 # en: Loading, {percent}%
 loading = "Indlæser, {percent} %"
 # en: Needs you
-needs_you = "Har brug for dig"
+needs_you = "Din tur"
 # en: No internet
 offline = "Intet internet"
 # en: Muted

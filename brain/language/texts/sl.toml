@@ -53,7 +53,7 @@ starting = "Zaganja se"
 # en: Loading, {percent}%
 loading = "Nalaganje, {percent} %"
 # en: Needs you
-needs_you = "Potrebuje vas"
+needs_you = "Na vrsti ste"
 # en: No internet
 offline = "Ni interneta"
 # en: Muted
