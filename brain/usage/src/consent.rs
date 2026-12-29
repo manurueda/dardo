@@ -171,4 +171,20 @@ mod tests {
             assert_eq!({ nobody }.number(new_year()), None);
         }
     }
+
+    /// Those who read the papers are promised this, in the same words.
+    #[test]
+    fn both_papers_say_for_how_long_a_number_lasts() {
+        let promise = "a random number, made from nothing of your Mac or of you: there is a new one on the first \
+                       day of each month and each time that you turn this on, and turning it off throws it away. It \
+                       shows how many people use Dardo and whether they come back, and nobody can be followed for \
+                       longer than a month";
+        for paper in [
+            include_str!("../../../SECURITY.md"),
+            include_str!("../../../docs/REFERENCE.md"),
+        ] {
+            let paper: Vec<&str> = paper.split_whitespace().collect();
+            assert!(paper.join(" ").contains(promise));
+        }
+    }
 }
