@@ -43,6 +43,7 @@ pub enum What {
     Show(Box<On>),
     /// What went wrong, to who makes the app.
     Report,
+    SignIn,
     ShowWhatIsNew,
     ShowToDo,
     ShowSteps,
@@ -56,7 +57,7 @@ pub enum What {
 impl What {
     /// The app opens it by itself, and nobody can take it away again.
     fn is_ours(&self) -> bool {
-        matches!(self, What::Report | What::ShowWhatIsNew | What::ShowToDo)
+        matches!(self, What::Report | What::SignIn | What::ShowWhatIsNew | What::ShowToDo)
     }
 }
 
@@ -119,6 +120,7 @@ impl Wanted {
             (Verb::Open { name, .. }, _) if part_of(name) == Some(Part::News) => What::ShowWhatIsNew,
             (Verb::Open { name, .. }, _) if part_of(name) == Some(Part::ToDo) => What::ShowToDo,
             (Verb::Open { name, .. }, _) if part_of(name) == Some(Part::Steps) => What::ShowSteps,
+            (Verb::Open { name, .. }, _) if part_of(name) == Some(Part::SignIn) => What::SignIn,
             (Verb::Open { name, to_read }, _) => What::Do {
                 order: match to_read {
                     true => Order::Read(name.clone()),
@@ -393,6 +395,7 @@ mod tests {
         assert!(matches!(what(&line("open \"Dardo news\"")), What::ShowWhatIsNew));
         assert!(matches!(what(&line("open \"Dardo list\"")), What::ShowToDo));
         assert!(matches!(what(&line("open \"Dardo steps\"")), What::ShowSteps));
+        assert!(matches!(what(&line("open \"Dardo sign in\"")), What::SignIn));
     }
 
     #[test]

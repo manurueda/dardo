@@ -79,6 +79,8 @@ pub enum Told {
     Copied(Vec<u8>),
     /// Who makes the app is to know what went wrong.
     Reports,
+    /// They say what is on the button of the card: nobody is signed in to whoever thinks.
+    SignsIn,
     /// They want to know what is new.
     ShowsWhatIsNew,
     /// And what they have to do.

@@ -642,7 +642,7 @@ impl Stage {
                 self.change(|scene| scene.point(*on, now));
                 None
             }
-            Touch::Stop | Touch::Copy(_) | Touch::Report => None,
+            Touch::Stop | Touch::Copy(_) | Touch::Report | Touch::SignIn => None,
         };
         self.show_board();
         event

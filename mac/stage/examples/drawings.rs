@@ -91,6 +91,12 @@ mod pictures {
             self.stage.draw(landing, self.start).expect("it is always told");
         }
 
+        /// Nobody is signed in to whoever thinks, so its button is for that.
+        fn signed_out(&mut self, what: &str) {
+            let landing = Landing::of_signed_out(&self.desk, what, &[]);
+            self.stage.draw(landing, self.start).expect("it is always told");
+        }
+
         fn read_in(&mut self, text_size: TextSize) {
             self.stage.choose(Choices {
                 text_size,
@@ -1055,7 +1061,9 @@ mod pictures {
         ];
         let list = [asks.empty_trash, asks.send_mail, asks.delete_selected, asks.buy_it];
         let theirs = |world: &mut World| world.stage.to_do(&list.map(String::from), world.start);
-        let cards: [Story; 8] = [
+        let signed_out = [("Claude Code", "Claude"), ("ChatGPT", "ChatGPT")];
+        let [claude, chatgpt] = signed_out.map(|(name, plan)| texts.unready.sign_in_there(name, plan));
+        let cards: [Story; 10] = [
             ("found", 1000, &|world| world.found(asks.send_mail, Some("Mail"))),
             ("new", 1000, &|world| {
                 let new = &texts.whats_new;
@@ -1088,6 +1096,8 @@ mod pictures {
             ("failed", 1000, &|world| {
                 world.failed(asks.nothing_paid, &[texts.went_wrong.many_steps, says.copied_a_picture]);
             }),
+            ("signed-out", 1000, &|world| world.signed_out(&claude)),
+            ("signed-out-chatgpt", 1000, &|world| world.signed_out(&chatgpt)),
             ("list", 1000, &|world| {
                 theirs(world);
                 world.stage.show_to_do(world.start);

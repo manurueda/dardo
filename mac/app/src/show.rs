@@ -90,6 +90,11 @@ impl Show {
         self.land(None, None, move |desk, _| Landing::of_failure(desk, &what, &tried));
     }
 
+    /// The same, when nobody is signed in to whoever thinks.
+    pub fn signed_out(&mut self, what: String, tried: Vec<String>) {
+        self.land(None, None, move |desk, _| Landing::of_signed_out(desk, &what, &tried));
+    }
+
     fn land(
         &mut self,
         done: Option<Done>,

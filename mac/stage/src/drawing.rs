@@ -28,6 +28,8 @@ pub(crate) struct Drawing {
     pub keep: bool,
     /// How long drawing it takes.
     pub draws: Duration,
+    /// Of what did not work: nobody is signed in to whoever thinks, and its button is for that.
+    pub signs_in: bool,
 }
 
 impl Drawing {
@@ -64,6 +66,7 @@ impl Drawing {
             colour: None,
             width,
             draws,
+            signs_in: false,
         }
     }
 
@@ -73,6 +76,14 @@ impl Drawing {
         let tried = tried.iter().map(|tried| format!("\n- {}", plain(tried)));
         let words: String = once(format!("## {}", plain(what))).chain(tried).collect();
         Drawing::plain(Shape::Failure, &words)
+    }
+
+    /// The same, with the button that signs them in.
+    pub fn signed_out(what: &str, tried: &[String]) -> Drawing {
+        Drawing {
+            signs_in: true,
+            ..Drawing::failure(what, tried)
+        }
     }
 
     /// It has the card that there is one of.

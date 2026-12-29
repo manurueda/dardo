@@ -158,6 +158,8 @@ pub struct Read {
     pub drawings: usize,
     /// What did not work, and what was tried for it, a line for each.
     pub failed: Option<String>,
+    /// The button of that card signs them in.
+    pub signs_in: bool,
     /// Where the companion was sent.
     pub goes_to: Option<Point>,
     /// How loud the user speaks.
@@ -228,6 +230,7 @@ impl Scene {
             drawings: self.marks.iter().filter(|mark| !mark.life.is_gone(now)).count(),
             failed: (self.card(now).filter(|mark| mark.drawing.shape == Shape::Failure))
                 .map(|mark| plain(&mark.drawing.words)),
+            signs_in: self.card(now).is_some_and(|mark| mark.drawing.signs_in),
             goes_to: self.trip.as_ref().and_then(|trip| trip.to),
             voice: self.voice,
             text_size: self.choices.text_size,

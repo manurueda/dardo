@@ -89,7 +89,7 @@ mod windows {
 
     type Test = fn(MainThreadMarker);
 
-    const TESTS: [(&str, Test); 68] = [
+    const TESTS: [(&str, Test); 69] = [
         ("each display has its own window", each_display_has_its_own_window),
         (
             "a full-screen window has no picture",
@@ -138,6 +138,7 @@ mod windows {
         ("what is read waits for the pointer", what_is_read_waits_for_the_pointer),
         ("what VoiceOver finds", what_voice_over_finds),
         ("what VoiceOver finds on a card", what_voice_over_finds_on_a_card),
+        ("whoever is signed out has a button", whoever_is_signed_out_has_a_button),
         ("a list has its corner", a_list_has_its_corner),
         ("an answer goes below the list", an_answer_goes_below_the_list),
         ("a copy of the screen is seen", a_copy_of_the_screen_is_seen),
@@ -1579,6 +1580,24 @@ mod windows {
                 assert_eq!(world.touch().as_ref(), Some(does));
             }
         }
+    }
+
+    /// In place of the one that tells who makes the app.
+    fn whoever_is_signed_out_has_a_button(marker: MainThreadMarker) {
+        let mut world = World::new(marker);
+        let what = "Dardo thinks with Claude Code. Sign in with your Claude plan.";
+        let landing = Landing::of_signed_out(&*world.desk, what, &[]);
+        world.stage.draw(landing, world.start).unwrap();
+        world.frame(AWAY, 700);
+        let content = world.window_at(ANSWER).contentView().unwrap();
+        assert_eq!(text_in(&content).unwrap().string().to_string(), what);
+        let mut found = Vec::new();
+        presses_in(&content, &mut found);
+        let names: Vec<_> = found.iter().map(|(name, _)| name.as_str()).collect();
+        assert_eq!(names, ["Sign in", "Dismiss it (Esc)"]);
+        // SAFETY: a cell takes the actions that it names.
+        let () = unsafe { msg_send![&*found[0].1, accessibilityPerformAction: ns_string!("AXPress")] };
+        assert_eq!(world.touch(), Some(Touch::SignIn));
     }
 
     const STEPS: [&str; 3] = ["Find the invoice", "Copy the total", "Write it to Ana"];

@@ -24,6 +24,7 @@ mod reporting;
 mod seen;
 mod session;
 mod setup;
+mod signing_in;
 mod steps;
 mod stuck;
 mod talking;
@@ -83,6 +84,7 @@ use glance::Glance;
 use live::{Live, Setback};
 use patience::Patience;
 use session::Broken;
+use signing_in::SignedOut;
 use unseen::Awaited;
 use welcome::Welcome;
 use whats_new::News;
@@ -143,6 +145,8 @@ struct App {
     /// Why Claude Code did not come when they wanted it, and what was missing of
     /// it then.
     trouble: Option<(Missing, Why)>,
+    /// A card of theirs says that nobody is signed in to whoever thinks. `None`: they have since.
+    signed_out: Option<SignedOut>,
     /// Why the speech model did not come the last time, in English.
     not_fetched: Option<String>,
     /// They wanted to speak and macOS does not let the app hear them.
@@ -238,6 +242,8 @@ enum Errand {
     /// What the record has of the days before.
     Orders,
     Claude,
+    /// Until they have signed in there.
+    Browser,
     AddsToClaude,
     Internet,
     /// Until it is sure that there is none.
@@ -353,6 +359,7 @@ impl App {
             wants: Wants::default(),
             broken: None,
             trouble: None,
+            signed_out: None,
             not_fetched: None,
             deaf: false,
             some_apps_only,

@@ -20,6 +20,7 @@ mod record;
 mod recording;
 mod repeats;
 mod reporting;
+mod signing_in;
 mod stuck;
 mod to_do;
 mod unseen;

@@ -9,6 +9,7 @@ use dardo_language::Written;
 use dardo_lines::Verb;
 use dardo_protocol::brain::{LiveTranscript, Paid, Speaker, numbered};
 use dardo_protocol::{ErrorEvent, TaskUpdated};
+use dardo_providers::find;
 use dardo_stage::{Touch, Waits, plain};
 use futures_util::stream::once;
 use tokio::time::Instant;
@@ -187,6 +188,7 @@ impl App {
             }
             Told::Copied(picture) => stage.copied(&picture, now()),
             Told::Reports => self.report(),
+            Told::SignsIn => self.sign_in(),
             Told::ShowsWhatIsNew => self.show_whats_new(),
             Told::ShowsToDo => self.show_to_do(),
             Told::ShowsSteps(open) => self.show_steps(open),
@@ -296,6 +298,7 @@ impl App {
                 self.evidence.is_on_the_card();
                 self.report();
             }
+            Touch::SignIn => self.sign_in(),
             Touch::See(app) => self.see(app),
             Touch::DismissWhatsNew => self.knows_whats_new(),
             Touch::Over(waits) => self.looks_at_the_steps(waits == Some(Waits::Steps)),
@@ -364,15 +367,20 @@ impl App {
         }
         error.message = self.with_what_helps(error.message);
         let notice = Notice::of(&error, self.tongue.texts());
-        // No model answered: nobody may be signed in any more, or somebody else is.
-        if error.code == "error" {
+        let signed_out = error.sign_in.as_deref().and_then(find);
+        // No model answered: nobody may be signed in any more, or somebody else is. Whoever is told so on a card has
+        // the button there, and what they look at is not covered by a page of ours.
+        if error.code == "error" && signed_out.is_none() {
             self.look_at_models();
         }
         if self.rehearses() {
             self.view.rehearsal = Some(Rehearsal::Failed(notice.full.clone()));
         }
         match error.tried {
-            Some(tried) => self.show_failure(notice.full, tried),
+            Some(tried) => match signed_out {
+                Some(plan) => self.tell_to_sign_in(plan, notice.full, tried),
+                None => self.show_failure(notice.full, tried),
+            },
             // Beside a question nothing else shows, so its card says why nobody heard them.
             None if error.code.starts_with("audio") && self.show.stage.not_heard(&notice.short, now()) => {}
             None => self.notify(&notice),
