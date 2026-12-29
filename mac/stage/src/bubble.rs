@@ -19,6 +19,8 @@ const GLOWS: Duration = Duration::from_millis(500);
 const SEEN: Duration = Duration::from_millis(1500);
 /// Who speaks may stop to think, and then goes on.
 const WAITS: Duration = Duration::from_secs(6);
+/// Who has finished knows what they said.
+const KNOWN: Duration = Duration::from_secs(2);
 
 /// Whose words they are.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -143,6 +145,11 @@ impl Bubble {
             settles,
             stay,
         }
+    }
+
+    /// The user has said all of it.
+    pub fn ends(&mut self, now: Instant) {
+        self.stay.last(Some(KNOWN), now);
     }
 
     /// Whether the pointer is on it. It is there to be read, or it goes on by
@@ -349,6 +356,17 @@ mod tests {
         assert_eq!(other.known, 3, "it was heard wrong");
         assert!(!more.is_over(start + ms(6000)), "who speaks may stop to think");
         assert!(more.is_over(start + ms(6600)));
+    }
+
+    #[test]
+    fn what_they_have_finished_goes_sooner() {
+        let start = Instant::now();
+        let mut whole = Bubble::new("open the budget", Voice::Heard, None, start);
+        whole.ends(start + ms(300));
+        assert_eq!([2299, 2300].map(|at| whole.is_over(start + ms(at))), [false, true]);
+        let more = Bubble::new("open the budget and", Voice::Heard, Some(&whole), start + ms(1000));
+        assert_eq!(more.up, start);
+        assert!(!more.is_over(start + ms(7000)), "they went on after all");
     }
 
     #[test]

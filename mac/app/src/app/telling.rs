@@ -5,12 +5,14 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use dardo_eyes::Hold;
 use dardo_hands::{Takeover, Twice};
+use dardo_instant::is_unfinished;
 use dardo_language::Written;
 use dardo_lines::Verb;
 use dardo_protocol::brain::{LiveTranscript, Paid, Speaker, numbered};
 use dardo_protocol::{ErrorEvent, TaskUpdated};
 use dardo_providers::find;
-use dardo_stage::{Touch, Waits, plain};
+use dardo_stage::{Stage, Touch, Waits, plain};
+use dardo_text::tongue::Tongue;
 use futures_util::stream::once;
 use tokio::time::Instant;
 
@@ -195,10 +197,9 @@ impl App {
             Told::Looked(shape, area, lasts) => self.show.look(shape, area, lasts, only),
             Told::Sees(sees) => self.sees(sees),
             Told::Live(state) => self.follow_live(state),
-            Told::Heard(LiveTranscript { role, text, .. }) => match role {
+            Told::Heard(LiveTranscript { role, text, is_final }) => match role {
                 Speaker::User => {
-                    stage.transcript(&text, now());
-                    self.tongue.hears(&text);
+                    hears(stage, &mut self.tongue, &text, is_final == Some(true));
                     self.glance.is_over();
                 }
                 Speaker::Agent if text.is_empty() => self.live.answers(),
@@ -402,8 +403,7 @@ impl App {
             let words = words.await.unwrap_or_default().trim().to_owned();
             then(move |app| match &app.open {
                 Some(open) if !words.is_empty() => {
-                    app.show.stage.transcript(&words, now());
-                    app.tongue.hears(&words);
+                    hears(&mut app.show.stage, &mut app.tongue, &words, true);
                     open.session.ask_as_spoken(words);
                 }
                 _ => {
@@ -485,6 +485,16 @@ impl App {
     pub(super) fn read_aloud(&self, text: &str) {
         let settings = &self.view.settings;
         self.ports.sound.read(text, settings.voice.as_deref(), settings.rate);
+    }
+}
+
+/// What the user has said so far. `has_ended`: they say no more. In the middle of a sentence they only look for a word.
+fn hears(stage: &mut Stage, tongue: &mut Tongue, words: &str, has_ended: bool) {
+    tongue.hears(words);
+    if has_ended && !is_unfinished(words, tongue.other()) {
+        stage.whole_transcript(words, now());
+    } else {
+        stage.transcript(words, now());
     }
 }
 

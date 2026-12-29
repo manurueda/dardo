@@ -1792,6 +1792,8 @@ async fn macos_understands_them_when_the_brain_cannot() {
         "{heard:?}"
     );
     assert_eq!(world.scene().bubble.as_deref(), Some("open Notes"));
+    sleep(Duration::from_millis(2500)).await;
+    assert_eq!(world.scene().bubble, None, "they have let go of the keys");
 
     world.sound.is_slow.set(true);
     world.wish(Wish::Talk(true)).await;
@@ -2021,6 +2023,33 @@ async fn what_is_said_in_live_is_shown_and_not_read_aloud() {
     assert_eq!(world.scene().bubble.as_deref(), Some("Done."));
     world.say("say", json!({"text": "It is Tuesday."})).await;
     assert!(world.sound.read.borrow().is_empty(), "the model has a voice of its own");
+}
+
+/// These words are there for so many seconds. `is_final`: they have finished.
+async fn stays(world: &World, text: &str, is_final: bool, seconds: f64) {
+    let heard = json!({"role": "user", "text": text, "final": is_final});
+    world.say("live.transcript", heard).await;
+    after(seconds - 0.2).await;
+    assert_eq!(world.scene().bubble.as_deref(), Some(text), "final: {is_final}");
+    after(0.6).await;
+    assert_eq!(world.scene().bubble, None, "{text}, final: {is_final}");
+}
+
+/// They know what they said. Who stops in the middle of a sentence looks for the rest of it, and finds where they were.
+#[tokio::test(flavor = "local")]
+async fn what_they_have_said_goes_two_seconds_later() {
+    let world = World::ready().await;
+    stays(&world, "Open Notes", true, 2.0).await;
+    stays(&world, "¿Qué hora es?", true, 2.0).await;
+    stays(&world, "Open Notes", false, 6.0).await;
+    stays(&world, "Open the", true, 6.0).await;
+    stays(&world, "Escribe un correo a Ana y", true, 6.0).await;
+
+    let mut world = World::live();
+    world.settings.language = "de".into();
+    let world = world.hears().await;
+    stays(&world, "Öffne Notizen", true, 2.0).await;
+    stays(&world, "Öffne Notizen und", true, 6.0).await;
 }
 
 #[tokio::test(flavor = "local")]
