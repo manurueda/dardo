@@ -1882,13 +1882,435 @@ select_all = "എല്ലാം തിരഞ്ഞെടുക്കുക"
 # en: Close
 close = "അടയ്ക്കുക"
 
+[learn]
+# en: Try it
+try_it = "ചെയ്തുനോക്കുക"
+# en: Nothing has these words
+none_found = "ഈ വാക്കുകളുള്ള ഒന്നുമില്ല"
+# en: Good to know
+facts = "അറിഞ്ഞിരിക്കേണ്ടവ"
+
+[learn.talk]
+# en: Talk and stop
+title = "പറയാം, നിർത്താം"
+
+# en: while it works
+stop.first = "അത് ജോലി ചെയ്യുമ്പോൾ"
+# en: leaves all that it is doing
+stop.does = "ചെയ്യുന്നതെല്ലാം നിർത്തും"
+
+# en: Control twice
+hold_them.says = "Control രണ്ടുതവണ"
+
+# en: in its countdown, or when it asks
+cancel.first = "കൗണ്ട്ഡൗണിലോ ചോദിക്കുമ്പോഴോ"
+# en: sends, deletes or pays nothing
+cancel.does = "ഒന്നും അയയ്ക്കില്ല, ഡിലീറ്റ് ചെയ്യില്ല, പണം അടയ്ക്കില്ല"
+
+# en: when it asks you
+yes.first = "നിങ്ങളോട് ചോദിക്കുമ്പോൾ"
+
+# en: when it asks too much
+yes_to_all.first = "അത് ഒരുപാട് ചോദിക്കുമ്പോൾ"
+# en: Delete “April invoice”
+yes_to_all.asks = "“April invoice” ഡിലീറ്റ് ചെയ്യുന്നു"
+
+# en: when it shows you what only you can do
+done.first = "നിങ്ങൾ തന്നെ ചെയ്യേണ്ടത് Dardo കാണിക്കുമ്പോൾ"
+
+# en: when you talk to somebody else
+stop_listening.first = "മറ്റൊരാളോട് സംസാരിക്കുമ്പോൾ"
+# en: turns its microphone off, until you turn it on again
+stop_listening.does = "നിങ്ങൾ വീണ്ടും ഓണാക്കുന്നതുവരെ അതിന്റെ മൈക്ക് ഓഫാക്കും"
+
+# en: Control twice
+control_twice.says = "Control രണ്ടുതവണ"
+# en: turns its microphone off, or on again
+control_twice.does = "അതിന്റെ മൈക്ക് ഓഫാക്കും, വീണ്ടും അമർത്തിയാൽ ഓണാക്കും"
+
+# en: after something failed
+report.first = "എന്തെങ്കിലും നടക്കാതെ വന്നാൽ"
+# en: writes what went wrong, for you to send
+report.does = "എന്താണ് തെറ്റിയതെന്ന് എഴുതിത്തരും, അയയ്ക്കേണ്ടത് നിങ്ങളാണ്"
+
+# en: Just talk: it listens from the start
+just_talk.does = "വെറുതെ സംസാരിച്ചാൽ മതി: തുടക്കം മുതൽ അത് കേട്ടുകൊണ്ടിരിക്കും"
+
+# en: It can listen only while you hold the keys: see General
+only_the_keys.does = "കീകൾ അമർത്തിപ്പിടിച്ചാൽ മാത്രം കേൾക്കുന്ന രീതി: “പൊതുവായവ”"
+
+# en: Touch the mouse or the keyboard, and it stops
+touch.does = "മൗസിലോ കീബോർഡിലോ തൊട്ടാൽ, അത് നിൽക്കും"
+
+# en: Before it does what you did not ask for, it waits, so that you can cancel
+waits_first.does = "നിങ്ങൾ ആവശ്യപ്പെടാത്തത് ചെയ്യുന്നതിന് മുമ്പ് കാത്തിരിക്കും, നിങ്ങൾക്ക് റദ്ദാക്കാം"
+
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+not_a_robot.does = "“ഞാൻ ഒരു റോബോട്ടല്ല”: നിങ്ങൾ ടിക്ക് ചെയ്യൂ, ബാക്കി Dardo ചെയ്യും"
+
+# en: It hears nothing while you are on a call
+on_a_call.does = "നിങ്ങൾ കോളിലായിരിക്കുമ്പോൾ അത് ഒന്നും കേൾക്കില്ല"
+
+# en: It understands 14 languages, and answers in yours
+languages.does = "അതിന് 14 ഭാഷകൾ മനസ്സിലാകും, മലയാളം അക്കൂട്ടത്തിലില്ല: ഇംഗ്ലീഷിൽ പറഞ്ഞാൽ, ഇംഗ്ലീഷിൽ മറുപടി തരും"
+
+[learn.apps]
+# en: Apps and tabs
+title = "ആപ്പുകളും ടാബുകളും"
+
+# en: goes to it if it is open
+open_an_app.does = "Notes ആപ്പ് തുറക്കും, തുറന്നിട്ടുണ്ടെങ്കിൽ അതിലേക്ക് പോകും"
+
+# en: when you have it open
+go_to_a_tab.first = "അത് തുറന്നിട്ടുണ്ടെങ്കിൽ"
+# en: whichever app has it
+go_to_a_tab.does = "ഏത് ആപ്പിലാണെങ്കിലും ആ ടാബിലേക്ക് പോകും"
+
+# en: in an app with tabs
+next_tab.first = "ടാബുകളുള്ള ആപ്പിൽ"
+# en: “previous tab” goes back
+next_tab.does = "അടുത്ത ടാബിലേക്ക് പോകും. “Previous tab” പറഞ്ഞാൽ മുമ്പത്തെ ടാബിലേക്ക്"
+
+# en: after going to a tab
+go_to_next.first = "ഒരു ടാബിലേക്ക് പോയ ശേഷം"
+# en: “go to the previous one” goes back
+go_to_next.does = "“Go to the previous one”: മടങ്ങും"
+
+# en: in a browser or the terminal
+new_tab.first = "ബ്രൗസറിലോ ടെർമിനലിലോ"
+# en: “close this tab” closes it
+new_tab.does = "പുതിയൊരു ഒഴിഞ്ഞ ടാബ് തുറക്കും. “Close this tab” പറഞ്ഞാൽ ഈ ടാബ് അടയ്ക്കും"
+
+# en: in a browser
+close_the_others.first = "ബ്രൗസറിൽ"
+# en: only this one stays
+close_the_others.does = "മറ്റ് ടാബുകൾ അടയ്ക്കും, ഇത് മാത്രം ബാക്കിയാകും"
+
+# en: in a browser
+move_a_tab.first = "ബ്രൗസറിൽ"
+# en: drags it there, and checks that it has arrived
+move_a_tab.does = "ഈ ടാബ് അവസാനത്തേക്ക് വലിച്ചുനീക്കി, അവിടെ എത്തിയോ എന്ന് നോക്കും"
+
+# en: with some open
+go_through_tabs.first = "പല ടാബുകൾ തുറന്നിട്ടുണ്ടെങ്കിൽ"
+# en: shows you one after another
+go_through_tabs.does = "അവ ഒന്നിനു പുറകെ ഒന്നായി കാണിക്കും"
+
+# en: with two windows of an app
+other_window.first = "ഒരു ആപ്പിന് രണ്ട് വിൻഡോ ഉണ്ടെങ്കിൽ"
+
+# en: where there is one
+press_a_button.first = "ആ ബട്ടൺ ഉള്ളിടത്ത്"
+
+[learn.messages]
+# en: Messages
+title = "മെസേജുകൾ"
+
+# en: where you have a chat with Ana
+tell_somebody.first = "Ana-യുമായി ചാറ്റ് ഉള്ളിടത്ത്"
+# en: writes it in her chat, and sends it
+tell_somebody.does = "Ana-യുടെ ചാറ്റിൽ “I’m late” എന്ന് എഴുതി അയയ്ക്കും"
+# en: Send “I’m late” to Ana
+tell_somebody.announces = "Ana-യ്ക്ക് “I’m late” അയയ്ക്കുന്നു"
+
+# en: with his message in front
+answer.first = "Bruno-യുടെ മെസേജ് മുന്നിലുള്ളപ്പോൾ"
+
+# en: with three people or more
+write_to_each.first = "മൂന്ന് പേരെങ്കിലും ഉള്ളപ്പോൾ"
+# en: shows you all the messages, and one yes sends them
+write_to_each.does = "എല്ലാ മെസേജുകളും കാണിക്കും, ഒരു “yes” പറഞ്ഞാൽ എല്ലാം അയയ്ക്കും"
+
+# en: while it writes to several
+not_to.first = "പലർക്ക് എഴുതുമ്പോൾ"
+# en: the others get theirs
+not_to.does = "Theo-യ്ക്ക് അയയ്ക്കില്ല, മറ്റുള്ളവർക്ക് അയയ്ക്കും"
+
+# en: With two Anas it asks which one, also at “At once”
+which_ana.does = "രണ്ട് രവി ഉണ്ടെങ്കിൽ ആരെന്ന് ചോദിക്കും, “ഉടൻ ചെയ്യുക”-ലും"
+
+[learn.write]
+# en: Write
+title = "എഴുതാം"
+
+# en: where you can write
+write_for_me.first = "എഴുതാൻ കഴിയുന്നിടത്ത്"
+
+# en: where you can write
+dictate.first = "എഴുതാൻ കഴിയുന്നിടത്ത്"
+# en: word for word, up to two minutes
+dictate.does = "“Type” കഴിഞ്ഞ് നിങ്ങൾ പറയുന്നത് അതേപടി എഴുതും, രണ്ട് മിനിറ്റ് വരെ"
+
+# en: where you wrote something
+add_to_it.first = "എന്തെങ്കിലും എഴുതിയിടത്ത്"
+
+# en: after you dictated something
+send_it.first = "എന്തെങ്കിലും പറഞ്ഞെഴുതിച്ച ശേഷം"
+
+# en: In a form it knows what a list says, even one that looks empty
+reads_lists.does = "ഫോമിലെ ലിസ്റ്റ് കാലിയായി തോന്നിയാലും അതിലുള്ളത് അറിയും"
+
+[learn.read]
+# en: Read and find
+title = "വായിക്കാം, തിരയാം"
+
+# en: tells you in a few words
+on_my_screen.does = "സ്ക്രീനിൽ എന്താണുള്ളതെന്ന് കുറച്ച് വാക്കുകളിൽ പറയും"
+
+# en: looks it up, and tells you
+when_is.does = "Marta-യുമൊത്തുള്ള ഉച്ചഭക്ഷണം എപ്പോഴാണെന്ന് നോക്കി പറയും"
+
+# en: after another question
+and_tomorrow.first = "മറ്റൊരു ചോദ്യത്തിന് ശേഷം"
+# en: it knows what you talked about
+and_tomorrow.does = "എന്തിനെക്കുറിച്ചാണ് സംസാരിച്ചതെന്ന് അതിനറിയാം, അതിനാൽ ഇത്രയും മതി"
+
+# en: points at it, and clicks nothing
+show_me.does = "ക്ലോക്ക് ചൂണ്ടിക്കാണിക്കും, ക്ലിക്ക് ചെയ്യില്ല"
+
+# en: on a page with parts
+go_to_a_part.first = "പല ഭാഗങ്ങളുള്ള പേജിൽ"
+# en: “next section” goes on
+go_to_a_part.does = "വിലകളുടെ ഭാഗത്തേക്ക് പോകും. “Next section”: അടുത്തതിലേക്ക്"
+
+# en: in a browser
+go_back.first = "ബ്രൗസറിൽ"
+# en: “reload” loads the page again
+go_back.does = "മുമ്പത്തെ പേജിലേക്ക് പോകും. “Reload” പറഞ്ഞാൽ ഈ പേജ് വീണ്ടും ലോഡ് ചെയ്യും"
+
+# en: right after it
+again.first = "അത് ചെയ്ത ഉടൻ"
+# en: repeats the last scroll, volume or brightness
+again.does = "അവസാനത്തെ സ്ക്രോൾ, ശബ്ദം അല്ലെങ്കിൽ ബ്രൈറ്റ്നസ് മാറ്റം ആവർത്തിക്കും"
+
+[learn.mac]
+# en: Your Mac
+title = "നിങ്ങളുടെ Mac"
+
+# en: where there is one
+turn_on_a_switch.first = "സ്വിച്ച് ഉള്ളിടത്ത്"
+# en: presses the switch, if it is off
+turn_on_a_switch.does = "ഓഫാണെങ്കിൽ സ്വിച്ച് അമർത്തും"
+
+# en: while it plays
+pause_the_music.first = "പാട്ട് പ്ലേ ചെയ്യുമ്പോൾ"
+
+# en: on the screen of the Mac itself
+brightness.first = "Mac-ന്റെ സ്വന്തം സ്ക്രീനിൽ"
+# en: “less brightness” dims it
+brightness.does = "സ്ക്രീനിന്റെ ബ്രൈറ്റ്നസ് കൂട്ടും. “Less brightness” പറഞ്ഞാൽ കുറയ്ക്കും"
+
+[learn.files]
+# en: Files
+title = "ഫയലുകൾ"
+
+# en: in an app that has it
+press_in_a_menu.first = "അതുള്ള ആപ്പിൽ"
+# en: finds it in the menus, and opens none
+press_in_a_menu.does = "മെനുവൊന്നും തുറക്കാതെ തന്നെ അത് കണ്ടെത്തി അമർത്തും"
+
+# en: saves a picture of the screen
+take_a_picture.does = "സ്ക്രീനിന്റെ ഒരു ചിത്രമെടുത്ത് സേവ് ചെയ്യും"
+
+[learn.list]
+# en: Your list
+title = "നിങ്ങളുടെ ലിസ്റ്റ്"
+
+# en: shows you all of it
+what_is_on_it.does = "ലിസ്റ്റ് മുഴുവൻ കാണിക്കും"
+
+[learn.remember]
+# en: Remember
+title = "ഓർത്തുവെക്കൂ"
+
+# en: goes by that from then on
+remember.does = "ഇനി അതനുസരിച്ച് ചെയ്യും"
+
+# en: does it like that every time
+from_now_on.does = "ഇനി എല്ലാ തവണയും Marta-യ്ക്ക് ബഹുമാനത്തോടെ എഴുതും"
+
+# en: tells you all of it
+what_it_remembers.does = "നിങ്ങളെക്കുറിച്ച് ഓർത്തുവെച്ചതെല്ലാം പറയും"
+
+# en: after you told it
+forget_one.first = "അത് നേരത്തേ പറഞ്ഞിട്ടുണ്ടെങ്കിൽ"
+# en: forgets just that
+forget_one.does = "അത് മാത്രം മറക്കും"
+
+# en: to start anew
+forget_all.first = "പുതുതായി തുടങ്ങാൻ"
+# en: asks you, and then forgets all of it
+forget_all.does = "നിങ്ങളോട് ചോദിച്ചിട്ട്, എല്ലാം മറക്കും"
+
+# en: It keeps only what you tell it yourself
+only_what_you_say.does = "നിങ്ങൾ തന്നെ പറയുന്നത് മാത്രമേ ഓർത്തുവെക്കൂ"
+
+# en: It never keeps a password, a code, a key or a card
+never_keeps.does = "പാസ്‌വേഡ്, കോഡ്, കീ, കാർഡ് വിവരങ്ങൾ എന്നിവ ഒരിക്കലും ഓർത്തുവെക്കില്ല"
+
+# en: It is in a file on your Mac, and goes to Claude with what you ask for
+where_it_is.does = "അത് നിങ്ങളുടെ Mac-ലെ ഒരു ഫയലിലാണ്, നിങ്ങൾ ആവശ്യപ്പെടുന്നതിനൊപ്പം Claude-ലേക്ക് പോകും"
+
+# en: What it remembers allows nothing: before it pays, it still asks
+allows_nothing.does = "ഓർത്തുവെച്ചത് ഒന്നിനും അനുമതിയല്ല: പണം അടയ്ക്കും മുമ്പ് അപ്പോഴും ചോദിക്കും"
+
+[learn.payments]
+# en: Payments
+title = "പേയ്‌മെന്റുകൾ"
+
+# en: on the page of a shop
+buy.first = "ഓൺലൈൻ കടയുടെ പേജിൽ"
+# en: tells you how much and to whom, and waits
+buy.does = "എത്രയെന്നും ആർക്കെന്നും പറയും, എന്നിട്ട് നിങ്ങളുടെ മറുപടിക്കായി കാത്തിരിക്കും"
+# en: $14.90 / Café Nora
+buy.pays = "₹349 / Café Nora"
+
+# en: at the last button of a shop
+buy_it.first = "കടയിലെ അവസാന ബട്ടണിലെത്തുമ്പോൾ"
+
+# en: when it asks whether to pay
+yes_pay.first = "പണം അടയ്ക്കണോ എന്ന് ചോദിച്ചാൽ"
+# en: only this pays, not a yes alone
+yes_pay.does = "ഇങ്ങനെ പറഞ്ഞാൽ മാത്രമേ പണം അടയ്ക്കൂ, വെറും “yes” പോരാ"
+
+# en: when it asks whether to pay
+pay_nothing.first = "പണം അടയ്ക്കണോ എന്ന് ചോദിച്ചാൽ"
+# en: pays nothing, and stops there
+pay_nothing.does = "പണമൊന്നും അടയ്ക്കില്ല, അവിടെവെച്ച് നിർത്തും"
+
+# en: “Yes to all” pays nothing: it asks all the same
+not_with_the_rest.does = "“Yes to all” പറഞ്ഞാലും പണം അടയ്ക്കില്ല: അതിന് പ്രത്യേകം ചോദിക്കും"
+
+# en: If the price changes while it waits, it asks again
+price_changes.does = "കാത്തിരിക്കുമ്പോൾ വില മാറിയാൽ, വീണ്ടും ചോദിക്കും"
+
+# en: “Paid” shows only when the shop confirms the order
+shows_paid.does = "കട ഓർഡർ സ്ഥിരീകരിച്ചാലേ “പണം അടച്ചു” എന്ന് കാണിക്കൂ"
+
+# en: It never pays a second time by itself: it asks you
+never_pays_again.does = "തനിയെ രണ്ടാമതും പണം അടയ്ക്കില്ല: നിങ്ങളോട് ചോദിക്കും"
+
+# en: To let it pay without asking, turn on Pay in Before it acts
+pays_without_asking.does = "ചോദിക്കാതെ പണം അടയ്ക്കണമെങ്കിൽ, “ചെയ്യുന്നതിന് മുമ്പ്” പേജിൽ “പണം അടയ്ക്കുക” ഓണാക്കൂ"
+
+# en: Even then you have three seconds to say “cancel”
+can_be_stopped.does = "അപ്പോഴും “cancel” എന്ന് പറയാൻ മൂന്ന് സെക്കൻഡ് കിട്ടും"
+
+[learn.long]
+# en: Long jobs
+title = "വലിയ ജോലികൾ"
+
+# en: with a note of steps in front
+steps_of_a_note.first = "നോട്ടിൽ സ്റ്റെപ്പുകളുണ്ടെങ്കിൽ"
+# en: does its steps one by one, to the end
+steps_of_a_note.does = "ഓരോ സ്റ്റെപ്പായി, അവസാനം വരെ ചെയ്യും"
+
+# en: while it works on a list
+not_that_one.first = "ഒരു ലിസ്റ്റ് ചെയ്യുമ്പോൾ"
+# en: leaves that out, and does the rest
+not_that_one.does = "പാൽ ഒഴിവാക്കി, ബാക്കിയുള്ളത് ചെയ്യും"
+
+# en: after you stopped it
+go_on.first = "നിങ്ങൾ അത് നിർത്തിയ ശേഷം"
+# en: takes up its list where it was
+go_on.does = "നിർത്തിയിടത്തുനിന്ന് അതിന്റെ ലിസ്റ്റ് തുടരും"
+
+# en: when you need your mouse
+behind_my_windows.first = "നിങ്ങൾക്ക് മൗസ് വേണ്ടപ്പോൾ"
+
+# en: Ask for three things or more, and a list shows how far it is
+three_things.does = "മൂന്നോ അതിലധികമോ കാര്യങ്ങൾ പറഞ്ഞാൽ, എവിടെ വരെയായെന്ന് ഒരു ലിസ്റ്റ് കാണിക്കും"
+
+# en: What you ask for meanwhile waits its turn
+waits_its_turn.does = "അതിനിടെ നിങ്ങൾ ആവശ്യപ്പെടുന്നത് അതിന്റെ ഊഴം കാത്തുനിൽക്കും"
+
+# en: Without internet it waits, and goes on when it is back
+without_internet.does = "ഇന്റർനെറ്റ് ഇല്ലെങ്കിൽ കാത്തിരിക്കും, അത് തിരിച്ചുവരുമ്പോൾ തുടരും"
+
+# en: It closes the pages that it opened to look something up
+closes_its_pages.does = "എന്തെങ്കിലും നോക്കാൻ തുറന്ന പേജുകൾ അത് തന്നെ അടയ്ക്കും"
+
+[learn.claude]
+# en: Claude Code
+title = "Claude Code"
+
+# en: with Claude Code in front
+tell_it_more.first = "Claude Code മുന്നിലുള്ളപ്പോൾ"
+# en: writes it there, and sends it
+tell_it_more.does = "അത് Claude Code-ന് എഴുതി അയയ്ക്കും"
+
+# en: when Claude Code asks you
+tell_it_yes.first = "Claude Code ചോദിക്കുമ്പോൾ"
+# en: answers its question
+tell_it_yes.does = "അതിന്റെ ചോദ്യത്തിന് “yes” എന്ന് മറുപടി നൽകും"
+
+# en: with the terminal open
+tell_me_when_done.first = "ടെർമിനൽ തുറന്നിട്ടുണ്ടെങ്കിൽ"
+
+# en: with Claude Code in front
+when_it_finishes.first = "Claude Code മുന്നിലുള്ളപ്പോൾ"
+
+# en: with the terminal open
+third_tab.first = "ടെർമിനൽ തുറന്നിട്ടുണ്ടെങ്കിൽ"
+
+# en: in the terminal
+go_to_third.first = "ടെർമിനലിൽ"
+
+# en: in the terminal or a browser
+last_tab.first = "ടെർമിനലിലോ ബ്രൗസറിലോ"
+# en: however many there are
+last_tab.does = "എത്ര ടാബുണ്ടെങ്കിലും അവസാനത്തേതിലേക്ക് പോകും"
+
+# en: It tells you once Claude Code has your message
+has_your_message.does = "നിങ്ങളുടെ മെസേജ് Claude Code-ന് കിട്ടിയാലുടൻ നിങ്ങളോട് പറയും"
+
+# en: Claude Code can ask it for things, if you allow it in General
+may_ask.does = "“പൊതുവായവ” പേജിൽ അനുവദിച്ചാൽ, Claude Code-നും Dardo-യോട് കാര്യങ്ങൾ ആവശ്യപ്പെടാം"
+
+[learn.dardo]
+# en: Dardo
+title = "Dardo"
+
+# en: your last 200 requests, step by step
+history.does = "അവസാനം ആവശ്യപ്പെട്ട 200 കാര്യങ്ങൾ, ഓരോ സ്റ്റെപ്പും"
+
+# en: when there is one
+close_the_cards.first = "കാർഡ് ഉള്ളപ്പോൾ"
+# en: clears what Dardo put on the screen
+close_the_cards.does = "Dardo സ്ക്രീനിൽ കാണിച്ചതെല്ലാം നീക്കം ചെയ്യും"
+
+# en: Shift, Command and Space
+open_its_menu.says = "Shift, Command, Space"
+# en: opens its menu, in any app
+open_its_menu.does = "നിങ്ങൾ ഏത് ആപ്പിലാണെങ്കിലും അതിന്റെ മെനു തുറക്കും"
+
+# en: Point at a card: it stays, and you can copy it
+point_at_a_card.does = "കാർഡിന് മുകളിൽ മൗസ് വെക്കൂ: അത് മായാതെ നിൽക്കും, കോപ്പി ചെയ്യാം"
+
+# en: It is in your screenshots, until you turn that off in General
+in_screenshots.does = "“പൊതുവായവ” പേജിൽ ഓഫാക്കുന്നതുവരെ, നിങ്ങളുടെ സ്ക്രീൻഷോട്ടുകളിൽ Dardo കാണാം"
+
+# en: Dardo’s windows in 50 languages: choose yours in General
+its_languages.does = "Dardo 50 ഭാഷകളിൽ: “പൊതുവായവ” പേജിൽ തിരഞ്ഞെടുക്കൂ"
+
+# en: Your Claude usage in the menu bar: turn it on in General
+claude_usage.does = "മെനു ബാറിൽ Claude ഉപയോഗം: “പൊതുവായവ” പേജിൽ ഓണാക്കൂ"
+
+# en: It keeps itself up to date, while you are not using it
+updates.does = "നിങ്ങൾ ഉപയോഗിക്കാത്തപ്പോൾ തനിയെ അപ്ഡേറ്റ് ആകും"
+
+# en: It can keep your requests for 14 days, on your Mac
+keeps_requests.does = "നിങ്ങൾ ആവശ്യപ്പെട്ടത് 14 ദിവസം നിങ്ങളുടെ Mac-ൽ സൂക്ഷിക്കാൻ അതിന് കഴിയും"
+
+# en: It can record your voice, to find out what it misheard
+records.does = "എന്താണ് തെറ്റായി കേട്ടതെന്ന് അറിയാൻ, നിങ്ങളുടെ ശബ്ദം റെക്കോർഡ് ചെയ്യാൻ അതിന് കഴിയും"
+
+# en: VoiceOver reads its answers and its buttons
+voice_over.does = "VoiceOver അതിന്റെ മറുപടികളും ബട്ടണുകളും വായിച്ചുകേൾപ്പിക്കും"
+
 [news]
 # en: Older
 older = "പഴയവ"
-# en: New
-is_new = "പുതിയത്"
-# en: Better
-is_better = "മെച്ചപ്പെട്ടത്"
 
 # en: {number}, today
 today = "{number}, ഇന്ന്"
@@ -1896,265 +2318,3 @@ today = "{number}, ഇന്ന്"
 yesterday = "{number}, ഇന്നലെ"
 # en: {number}, {date}
 dated = "{number}, {date}"
-
-[news."0.6.0"]
-# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
-new.others_think.does = "ChatGPT, Gemini പോലുള്ള മറ്റ് AI വഴിയും Dardo-യ്ക്ക് ചിന്തിക്കാം"
-# en: How to change it: “Models”, on Dardo’s page at GitHub
-new.how_to_change.does = "AI മാറ്റാൻ: GitHub-ൽ Dardo-യുടെ പേജിലെ “Models”"
-# en: Dardo is tried with Claude: report what fails with yours
-new.tried_with_claude.does = "പരീക്ഷണം Claude-ലാണ്: മറ്റ് AI-ലെ കുഴപ്പങ്ങൾ റിപ്പോർട്ട് ചെയ്യൂ"
-# en: Whoever thinks gets your words and screen, not your voice
-new.what_it_gets.does = "AI-ക്ക് കിട്ടുന്നത് നിങ്ങളുടെ വാക്കുകളും സ്ക്രീനുമാണ്, ശബ്ദമല്ല"
-# en: With an AI on this Mac, your screen stays here too
-new.on_this_mac.does = "ഈ Mac-ലെ AI ആണെങ്കിൽ സ്ക്രീനും ഈ Mac-ൽ തന്നെ തുടരും"
-# en: A small AI is for single typed steps, not for your voice
-new.small_ones.does = "ചെറിയ AI ടൈപ്പ് ചെയ്യുന്ന ഓരോ സ്റ്റെപ്പിന് മാത്രം, ശബ്ദത്തിനല്ല"
-# en: If you change nothing, Claude thinks for Dardo as before
-new.nothing_changes.does = "ഒന്നും മാറ്റിയില്ലെങ്കിൽ, മുമ്പത്തെപ്പോലെ Claude ചിന്തിക്കും"
-# en: After “don’t delete anything”, commands that delete wait too
-better.commands_wait = "“don’t delete anything” കേട്ടാൽ ഡിലീറ്റ് കമാൻഡും കാത്തിരിക്കും"
-
-[news."0.5.8"]
-# en: The menu shows which Claude account pays
-new.whose_account.does = "ഉപയോഗിക്കുന്ന Claude അക്കൗണ്ട് ഏതെന്ന് മെനുവിൽ കാണാം"
-# en: Dardo no longer signs you out of Claude Code
-better.signs_nobody_out = "Dardo ഇനി നിങ്ങളെ Claude Code-ൽ നിന്ന് സൈൻ ഔട്ട് ചെയ്യില്ല"
-# en: A noise is no longer taken for your “yes”
-better.noise_is_no_yes = "ശബ്ദങ്ങളെ ഇനി നിങ്ങളുടെ “yes” ആയി തെറ്റിദ്ധരിക്കില്ല"
-# en: If it didn’t hear your answer, the question says so
-better.says_not_heard = "നിങ്ങളുടെ മറുപടി കേട്ടില്ലെങ്കിൽ, ചോദ്യത്തിൽ തന്നെ അത് കാണാം"
-# en: A message that repeats asks for one “yes”, not one each time
-better.one_yes = "ആവർത്തിക്കുന്ന മെസേജിന് ഒറ്റത്തവണ “yes” പറഞ്ഞാൽ മതി"
-# en: “Remember that…” is kept in your own words
-better.remembers = "“Remember that…” നിങ്ങളുടെ വാക്കുകളിൽ തന്നെ സൂക്ഷിക്കും"
-# en: “Work behind my windows” is in Settings, under General
-better.works_behind = "“വിൻഡോകൾക്ക് പിന്നിൽ ജോലി ചെയ്യുക”: “പൊതുവായവ” പേജിൽ"
-# en: With it on, Claude sees the app behind your windows
-better.sees_behind = "ഇത് ഓണാണെങ്കിൽ, വിൻഡോയ്ക്ക് പിന്നിലെ ആപ്പ് Claude കാണും"
-# en: A report leaves out what Dardo remembers of you
-better.report_leaves_out = "നിങ്ങളെക്കുറിച്ച് Dardo ഓർക്കുന്നത് റിപ്പോർട്ടിൽ ഉണ്ടാകില്ല"
-
-[news."0.5.6"]
-# en: Writing about payments in Google Docs is no longer a payment
-better.only_writes = "Google Docs-ൽ പേയ്‌മെന്റിനെപ്പറ്റി എഴുതുന്നത് ഇനി പേയ്‌മെന്റല്ല"
-# en: What repeats waits when your Claude plan is used up
-better.waits_for_plan = "Claude പ്ലാൻ തീർന്നാൽ ആവർത്തിക്കുന്നവ കാത്തിരിക്കും"
-# en: What keeps failing stops after half an hour and tells you
-better.gives_up = "എപ്പോഴും പരാജയപ്പെടുന്നത് അര മണിക്കൂറിൽ നിർത്തി പറയും"
-# en: What it has found stays until you have read it
-better.stays_unread = "കണ്ടെത്തിയത് നിങ്ങൾ വായിക്കുംവരെ ഉണ്ടാകും"
-
-[news."0.5.5"]
-# en: Show me the list
-new.show_list.says = "Show me the list"
-# en: Shows every step, and goes on working
-new.show_list.does = "എല്ലാ ഘട്ടവും കാണിച്ച് ജോലി തുടരും"
-# en: During a long task
-new.show_list.first = "നീണ്ട ജോലിക്കിടെ"
-# en: Rest the pointer on the bar: the list opens, and it waits
-new.rest_on_it.does = "ബാറിൽ പോയിന്റർ വെക്കൂ: ലിസ്റ്റ് തുറക്കും, Dardo കാത്തിരിക്കും"
-# en: The bar says who it writes to, not what
-better.to_whom = "ആർക്ക് എഴുതുന്നു എന്ന് ബാർ പറയും, എന്തെന്നല്ല"
-
-[news."0.5.4"]
-# en: Every 10 minutes, see if Ana wrote
-new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
-# en: Tells you once she has
-new.every_so_often.does = "എഴുതിയാൽ അറിയിക്കും"
-# en: With her chat open
-new.every_so_often.first = "ചാറ്റ് തുറന്നിരിക്കെ"
-# en: Every 50 minutes, tell me to get up
-new.remind_me.says = "Every 50 minutes, tell me to get up"
-# en: Until you say “stop”
-new.remind_me.does = "“stop” പറയുന്നതുവരെ"
-# en: With anything you like
-new.remind_me.first = "ഇഷ്ടമുള്ള എന്തും"
-# en: A ring in the menu bar shows when it is due: click it
-new.its_ring.does = "മെനു ബാറിലെ വളയം എപ്പോഴെന്ന് കാണിക്കും: ക്ലിക്ക് ചെയ്യൂ"
-# en: Your Claude usage is now the number that /usage shows
-better.same_usage = "Claude ഉപയോഗം ഇപ്പോൾ /usage കാണിക്കുന്ന അതേ സംഖ്യ"
-
-[news."0.5.3"]
-# en: A bar at the top shows the step a long task is at
-better.bar = "നീണ്ട ജോലി ഏത് ഘട്ടത്തിലെന്ന് മുകളിലെ ബാർ കാണിക്കും"
-# en: Press that bar to see the whole list
-better.opens = "മുഴുവൻ ലിസ്റ്റും കാണാൻ ബാറിൽ അമർത്തുക"
-
-[news."0.5.2"]
-# en: Saving a card or deleting a user is no longer a payment
-better.no_payment = "കാർഡ് സേവ് ചെയ്യുന്നതോ യൂസറെ നീക്കുന്നതോ പേയ്‌മെന്റല്ല"
-# en: If it isn’t sure you said “yes, pay”, it asks again
-better.misheard_yes = "“yes, pay” ഉറപ്പില്ലെങ്കിൽ വീണ്ടും ചോദിക്കും"
-# en: A page to sign in no longer holds Dardo up
-better.signs_in = "സൈൻ ഇൻ പേജിൽ Dardo ഇനി നിന്നുപോകില്ല"
-# en: Say “save my birthday” and it remembers it
-better.saves_it = "“Save my birthday” എന്നു പറഞ്ഞാൽ അത് ഓർക്കും"
-
-[news."0.5.1"]
-# en: “Not to Ana, Theo or Ada” takes all three off the list
-better.takes_off_three = "“Not to Ana, Theo or Ada” മൂവരെയും ലിസ്റ്റിൽനിന്ന് മാറ്റും"
-# en: If it may be paid already, the next try waits for “yes, pay”
-better.may_be_paid_waits = "പണം അടച്ചിരിക്കാമെങ്കിൽ “yes, pay” പറയുന്നതുവരെ കാക്കും"
-# en: Claude sees no card number in a tab that comes back, either
-better.card_in_a_tab = "ടാബിലേക്ക് മടങ്ങുമ്പോഴും കാർഡ് നമ്പർ Claude കാണില്ല"
-# en: It doesn’t ask for a password that your browser filled in
-better.browser_filled_it = "ബ്രൗസർ പൂരിപ്പിച്ച പാസ്‌വേഡ് ഇനി ചോദിക്കില്ല"
-# en: It hides passwords and cards on pages in 29 more languages
-better.secrets_elsewhere = "29 ഭാഷകളിലെ പേജുകളിൽക്കൂടി പാസ്‌വേഡും കാർഡും മറയ്ക്കും"
-# en: A question and its buttons are always in one language
-better.one_language = "ചോദ്യവും അതിന്റെ ബട്ടണുകളും എപ്പോഴും ഒരേ ഭാഷയിൽ"
-
-[news."0.5.0"]
-# en: Dardo’s windows in 50 languages: choose yours in General
-new.languages.does = "Dardo 50 ഭാഷകളിൽ: “പൊതുവായവ” പേജിൽ തിരഞ്ഞെടുക്കൂ"
-# en: “Yes to all” works in all 14 languages that it hears
-better.yes_to_all = "Dardo കേൾക്കുന്ന 14 ഭാഷകളിലും “Yes to all” പ്രവർത്തിക്കും"
-
-[news."0.4.89"]
-# en: Claude no longer sees cards or passwords in windows behind
-better.no_secrets_behind = "പിന്നിലെ വിൻഡോയിലും കാർഡും പാസ്‌വേഡും Claude കാണില്ല"
-# en: Your tick at “I’m not a robot” counts in a window behind, too
-better.robot_behind = "“ഞാൻ ഒരു റോബോട്ടല്ല”: പിന്നിലെ വിൻഡോയിലെ ടിക്കും മതി"
-
-[news."0.4.88"]
-# en: Done
-new.done.says = "Done"
-# en: It goes on from there
-new.done.does = "ചെയ്തു: Dardo അവിടെ നിന്ന് തുടരും"
-# en: When it shows you what only you can do
-new.done.first = "നിങ്ങൾ തന്നെ ചെയ്യേണ്ടത് Dardo കാണിക്കുമ്പോൾ"
-# en: “I’m not a robot”: you tick it, and Dardo does the rest
-better.not_a_robot = "“ഞാൻ ഒരു റോബോട്ടല്ല”: നിങ്ങൾ ടിക്ക് ചെയ്യൂ, ബാക്കി Dardo ചെയ്യും"
-# en: In the app you use, Claude no longer sees cards or passwords
-better.sees_no_secrets = "മുന്നിലെ ആപ്പിൽ ബാങ്ക് കാർഡും പാസ്‌വേഡും Claude ഇനി കാണില്ല"
-# en: If a payment fails, the next try waits for your “yes, pay”
-better.next_try_waits = "പേയ്‌മെന്റ് പരാജയപ്പെട്ടാൽ “yes, pay” പറഞ്ഞാലേ വീണ്ടും ശ്രമിക്കൂ"
-# en: So does a price that changes again and again
-better.moving_price_waits = "വില മാറിക്കൊണ്ടിരുന്നാലും “yes, pay” കേൾക്കാൻ കാത്തിരിക്കും"
-
-[news."0.4.87"]
-# en: Your Claude usage in the menu bar: turn it on in General
-new.claude_usage.does = "മെനു ബാറിൽ Claude ഉപയോഗം: “പൊതുവായവ” പേജിൽ ഓണാക്കൂ"
-# en: The arrow shows when Dardo thinks, also between two steps
-better.arrow_thinks = "Dardo ചിന്തിക്കുന്നത് അമ്പടയാളം കാണിക്കും, രണ്ട് സ്റ്റെപ്പിനിടയിലും"
-# en: In a form it knows what a list says, even one that looks empty
-better.reads_lists = "ഫോമിലെ ലിസ്റ്റ് കാലിയായി തോന്നിയാലും അതിലുള്ളത് അറിയും"
-
-[news."0.4.86"]
-# en: Buy it
-new.buy_it.says = "Buy it"
-# en: A card: how much, and which shop
-new.buy_it.does = "വാങ്ങും മുമ്പ് വിലയും കടയും കാണിക്കുന്ന കാർഡ്"
-# en: At the last button of a shop
-new.buy_it.first = "കടയിലെ അവസാന ബട്ടണിലെത്തുമ്പോൾ"
-# en: Only “yes, pay” pays: after a “yes” alone the words nod
-better.only_yes_pay = "“yes, pay” പറഞ്ഞാലേ പണമടയ്ക്കൂ: “yes”-ന് വാക്കുകൾ അനങ്ങും"
-# en: If the price changes while it waits, it asks again
-better.price_changes = "കാത്തിരിക്കുമ്പോൾ വില മാറിയാൽ, വീണ്ടും ചോദിക്കും"
-# en: “Paid” shows only when the shop confirms the order
-better.shows_paid = "കട ഓർഡർ സ്ഥിരീകരിച്ചാലേ “പണം അടച്ചു” എന്ന് കാണിക്കൂ"
-
-[news."0.4.85"]
-# en: Go to the third
-new.go_to_third.says = "Go to the third"
-# en: That tab: its number is enough
-new.go_to_third.does = "മൂന്നാമത്തെ ടാബിലേക്ക്: നമ്പർ മതി"
-# en: In the terminal
-new.go_to_third.first = "ടെർമിനലിൽ"
-# en: Go to the next one
-new.go_to_next.says = "Go to the next one"
-# en: “Go to the previous one” goes back
-new.go_to_next.does = "“Go to the previous one”: മടങ്ങും"
-# en: After going to a tab
-new.go_to_next.first = "ഒരു ടാബിലേക്ക് പോയ ശേഷം"
-# en: It never pays a second time by itself: it asks you
-better.never_pays_again = "തനിയെ രണ്ടാമതും പണം അടയ്ക്കില്ല: നിങ്ങളോട് ചോദിക്കും"
-# en: A tab by its number: “tab three”, in all 14 languages
-better.tab_by_number = "നമ്പർ പറഞ്ഞ് ടാബിലെത്താം: “tab three”, 14 ഭാഷകളിലും"
-# en: After a search it goes on at once
-better.after_a_search = "തിരഞ്ഞ ശേഷം ഉടൻ തുടരും"
-
-[news."0.4.84"]
-# en: With two Anas it asks which one, also at “At once”
-better.which_ana = "രണ്ട് രവി ഉണ്ടെങ്കിൽ ആരെന്ന് ചോദിക്കും, “ഉടൻ ചെയ്യുക”-ലും"
-
-[news."0.4.83"]
-# en: Yes to all
-new.yes_to_all.says = "Yes to all"
-# en: It asks no more about that request
-new.yes_to_all.does = "എല്ലാത്തിനും സമ്മതം: അതിന് ഇനി ചോദിക്കില്ല"
-# en: When it asks too much
-new.yes_to_all.first = "അത് ഒരുപാട് ചോദിക്കുമ്പോൾ"
-# en: “At once” no longer stops to ask at each step
-better.at_once_no = "“ഉടൻ ചെയ്യുക”: ഓരോ സ്റ്റെപ്പിലും ചോദിക്കാൻ ഇനി നിർത്തില്ല"
-# en: “Pay” in what you dictate to Claude is no payment any more
-better.pay_dictate_claude = "Claude-നോട് നിങ്ങൾ പറയുന്നതിലെ “pay” ഇനി പേയ്‌മെന്റല്ല"
-# en: What you think of Claude’s work gets there with no question
-better.what_you_think = "Claude-ന്റെ ജോലിയെപ്പറ്റി നിങ്ങൾ പറയുന്നത് ചോദിക്കാതെ എത്തും"
-# en: It fills in Figma’s number fields without a stop at each
-better.fills_figma_s = "Figma-യിലെ നമ്പർ ബോക്സുകൾ ഇടയ്ക്ക് നിർത്താതെ പൂരിപ്പിക്കും"
-
-[news."0.4.82"]
-# en: Do what this note says
-new.this_note_says.says = "Do what this note says"
-# en: Step by step, to its end
-new.this_note_says.does = "ഓരോ സ്റ്റെപ്പായി, അവസാനം വരെ"
-# en: With a note of steps in front
-new.this_note_says.first = "സ്റ്റെപ്പുകളുള്ള നോട്ട് മുന്നിലുള്ളപ്പോൾ"
-# en: Write to each of these people
-new.write_each_these.says = "Write to each of these people"
-# en: One yes for all of them
-new.write_each_these.does = "എല്ലാവർക്കും ഒരു “yes” മതി"
-# en: With three people or more
-new.write_each_these.first = "മൂന്ന് പേരെങ്കിലും ഉള്ളപ്പോൾ"
-# en: After a stop, “go on” takes up its list where it was
-better.after_stop_go = "നിർത്തിയ ശേഷം “go on” പറഞ്ഞാൽ, ലിസ്റ്റ് അവിടെനിന്ന് തുടരും"
-# en: After six tries that fail it stops, and says at what
-better.after_six_tries = "ആറ് തവണയും നടന്നില്ലെങ്കിൽ നിർത്തും, എവിടെയെന്നും പറയും"
-# en: Its list has up to 40 steps, and says which it left out
-better.list_up_40 = "അതിന്റെ ലിസ്റ്റിൽ 40 സ്റ്റെപ്പ് വരെ, ഒഴിവാക്കിയത് ഏതെന്നും പറയും"
-
-[news."0.4.81"]
-# en: Short orders run at once in all 14 languages
-new.short_orders_run.does = "അറിയാവുന്ന 14 ഭാഷകളിലും ചെറിയ കമാൻഡുകൾ ഉടൻ നടക്കും"
-# en: “Onglet suivant” and “Nächster Tab” need no Claude
-better.onglet_suivant_nachster = "“Onglet suivant”, “Nächster Tab” എന്നിവയ്ക്ക് Claude വേണ്ട"
-# en: “Ouvre Notes” opens the app as soon as you have said it
-better.ouvre_notes_opens = "“Ouvre Notes” എന്ന് പറഞ്ഞാലുടൻ ആപ്പ് തുറക്കും"
-
-[news."0.4.80"]
-# en: All of Dardo is in one window, with a list
-new.all_dardo_window.does = "Dardo-യിലുള്ളതെല്ലാം ഒരൊറ്റ വിൻഡോയിൽ, ഒരു ലിസ്റ്റ് സഹിതം"
-# en: What you can say, and what is new, each on a page
-new.can_say_new.does = "എന്തൊക്കെ പറയാം, പുതിയതെന്താണ്: ഓരോന്നിനും ഓരോ പേജ്"
-# en: What it shows can be in English or in Spanish
-new.shows_can_english.does = "അത് കാണിക്കുന്നത് ഇംഗ്ലീഷിലോ സ്പാനിഷിലോ ആകാം"
-# en: Your list stays small in the corner
-new.list_stays_small.does = "നിങ്ങളുടെ ലിസ്റ്റ് മൂലയിൽ ചെറുതായി നിൽക്കും"
-# en: “Yes”, “no” and “stop” work in 14 languages
-new.yes_stop_work.does = "“Yes”, “no”, “stop” എന്നിവ 14 ഭാഷകളിൽ പ്രവർത്തിക്കും"
-# en: Remember that I use Safari
-new.remember_use_safari.says = "Remember that I use Safari"
-# en: It goes by that from then on
-new.remember_use_safari.does = "ഇനി അതനുസരിച്ച് ചെയ്യും"
-# en: With what it should know
-new.remember_use_safari.first = "അത് അറിയേണ്ട കാര്യം പറയൂ"
-# en: Turn on Wi-Fi
-new.turn_wi_fi.says = "Turn on Wi-Fi"
-# en: Presses the switch, if it is off
-new.turn_wi_fi.does = "ഓഫാണെങ്കിൽ സ്വിച്ച് അമർത്തും"
-# en: Where there is one
-new.turn_wi_fi.first = "സ്വിച്ച് ഉള്ളിടത്ത്"
-# en: Before it pays it asks, and only “yes, pay” is a yes
-better.before_pays_asks = "പണം അടയ്ക്കും മുമ്പ് ചോദിക്കും, “yes, pay” മാത്രമാണ് സമ്മതം"
-# en: To send, to pay and to type passwords: a switch for each
-better.send_pay_type = "അയയ്ക്കാൻ, പണമടയ്ക്കാൻ, പാസ്‌വേഡിന്: വെവ്വേറെ സ്വിച്ചുകൾ"
-# en: Menus go by their name, too: “press Export”
-better.menus_go_their = "മെനുവിലുള്ളതും പേര് പറഞ്ഞ് അമർത്താം: “press Export”"
-# en: A button is found by the first line of what it says
-better.button_found_first = "ബട്ടണിലെ ആദ്യ വരി കൊണ്ടുതന്നെ അത് കണ്ടെത്തും"
-# en: “Open the camera settings” opens that page of Privacy
-better.open_camera_settings = "“Open the camera settings”: Privacy-യിലെ ആ പേജ് തുറക്കും"
-# en: It waits for a slow page before it says “not sent”
-better.waits_slow_page = "പേജ് പതുക്കെയാണെങ്കിൽ കാത്തിരുന്നിട്ടേ “അയച്ചില്ല” എന്ന് പറയൂ"

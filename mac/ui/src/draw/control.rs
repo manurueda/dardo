@@ -1,6 +1,6 @@
 //! A control of a row: its view, and what that shows now.
 
-use std::mem::{Discriminant, discriminant};
+use std::mem::{self, Discriminant, discriminant};
 
 use objc2::rc::Retained;
 use objc2::{DowncastTarget, MainThreadMarker};
@@ -21,6 +21,8 @@ use crate::page::{Control, Kind, Light, Look};
 
 pub struct ControlView {
     control: Control,
+    /// What there is of the line, where that tells how high it is.
+    room: Option<f64>,
     pub view: Retained<NSView>,
     target: Retained<Target>,
 }
@@ -30,7 +32,12 @@ impl ControlView {
     pub fn new(control: Control, room: Option<f64>, act: &Act, mtm: MainThreadMarker) -> ControlView {
         let target = Target::new(control.kind.clone(), act.clone(), mtm);
         let view = make(&control.kind, room, &target, mtm);
-        let made = ControlView { control, view, target };
+        let made = ControlView {
+            control,
+            room,
+            view,
+            target,
+        };
         made.name();
         made.set(&made.control);
         made
@@ -58,7 +65,10 @@ impl ControlView {
             self.set(&control);
         }
         self.target.does(control.kind.clone());
-        self.control = control;
+        let was = mem::replace(&mut self.control, control);
+        if was.name != self.control.name {
+            self.name();
+        }
     }
 
     /// What one writes in.
@@ -79,7 +89,14 @@ impl ControlView {
 
     /// It can have the same view.
     pub fn is_like(&self, control: &Control) -> bool {
-        self.control.name == control.name && shape(&self.control.kind) == shape(&control.kind)
+        let is_same = match (&self.control.kind, &control.kind) {
+            // That they have tried it makes no other one of it.
+            (Kind::Phrase(one), Kind::Phrase(other)) => {
+                (one.is_large, &one.says, &one.told) == (other.is_large, &other.says, &other.told)
+            }
+            _ => self.control.name == control.name,
+        };
+        is_same && shape(&self.control.kind) == shape(&control.kind)
     }
 
     /// Only what is not so already: setting it again can take the user's place.
@@ -103,6 +120,7 @@ impl ControlView {
                 .show(Box::new(|area| dart::draw(area, DART, Light::Usual))),
             Kind::Phrase(phrase) => self.made::<Button>().show(On {
                 phrase: Some(phrase.clone()),
+                row: self.room,
                 ..On::default()
             }),
         }
@@ -120,6 +138,7 @@ fn shape(kind: &Kind) -> (Discriminant<Kind>, Option<Look>, bool, usize) {
         Kind::Button { look, .. } => (Some(*look), false, 0),
         Kind::Field { finds, .. } => (None, *finds, 0),
         Kind::Ways { ways, .. } => (None, false, ways.len()),
+        Kind::Phrase(phrase) => (None, phrase.is_only_read(), 0),
         _ => (None, false, 0),
     };
     (discriminant(kind), look, finds, many)

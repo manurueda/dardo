@@ -1,63 +1,111 @@
-//! A line about something that one can say: where its parts stand, and what is there
-//! only while the pointer is.
+//! A thing that one can say, as a sentence: where its words stand, and the button that is there only
+//! while the pointer is.
 
 use dardo_stage::Text;
-use dardo_stage::lettering::Weight;
-use objc2_foundation::{NSRect, NSSize};
+use objc2_foundation::{NSPoint, NSRect, NSSize};
 
-use super::faces::{Face, On, State};
-use super::look::{INK, PALE, Theme};
+use super::faces::{Face, GAP, On, State};
+use super::look::{ANSWER, PALE, STRESSED, TOUCHED, Theme};
 use super::shapes::{area, fill, plate};
 use super::signs;
 use super::words::Setting;
-use crate::page::{Near, Phrase, Style};
+use crate::page::{First, Phrase, Sign, Style};
 
-/// Without what lies under it while the pointer is there.
-pub const HIGH: f64 = 24.0;
-/// So much that is, in light and in dark, and its corners.
-const LIT: [f64; 2] = [0.08, 0.13];
+/// So much more lights up at its sides, and over and under its words. And the corners of that.
+pub const PAD: f64 = 8.0;
+pub const OVER: f64 = 5.0;
 const ROUND: f64 = 12.0;
-/// From its button to the end of that.
-const TO_THE_EDGE: f64 = 6.0;
-const SIGN: f64 = 16.0;
-const AFTER_THE_SIGN: f64 = 10.0;
-/// From what one says to what comes of it.
-const BETWEEN: f64 = 16.0;
+/// What stands before the words, and where they begin, whether anything does or not.
+const SIGN: f64 = 18.0;
+const WORDS: f64 = SIGN + GAP;
+/// How high its button is.
+const BUTTON: f64 = 26.0;
 
-/// Words, how they are set, and the room that they have.
-struct Part<'a> {
-    words: &'a str,
-    setting: Setting,
-    room: NSRect,
+/// What of it is large, and the sentence.
+struct Set {
+    large: Option<Text>,
+    told: Text,
 }
 
-impl Part<'_> {
-    fn text(&self, theme: Theme) -> Text {
-        self.setting.text(self.words, self.room.size.width, theme)
+impl Set {
+    /// `room`: from what stands before the words to the end of the row.
+    fn new(phrase: &Phrase, room: f64, theme: Theme) -> Set {
+        let room = room - WORDS;
+        // The button never lies on words.
+        let beside = button(phrase).map_or(room, |(_, size)| room - size.width - GAP);
+        let large = phrase.is_large.then(|| {
+            let setting = Setting::of(Style::Head).inked(STRESSED).wrapped(true);
+            setting.text(&phrase.says, beside, theme)
+        });
+        let room = if phrase.is_large { room } else { beside };
+        let told = told(&phrase.parts(), room, theme);
+        Set { large, told }
+    }
+
+    fn height(&self) -> f64 {
+        self.over() + self.told.size().height
+    }
+
+    fn over(&self) -> f64 {
+        self.large.as_ref().map_or(0.0, |large| large.size().height)
     }
 }
 
-/// `inside`: `whole` without what is free at both ends.
-pub fn draw(phrase: &Phrase, whole: NSRect, inside: NSRect, state: State) {
-    let theme = state.theme;
-    let button = button(phrase, whole).filter(|_| state.is_near);
-    if button.is_some() {
-        let share = LIT[usize::from(theme.is_dark)];
-        fill(&plate(whole, ROUND), INK.faded(share));
+/// How high it is in a row with so much room.
+pub fn height(phrase: &Phrase, room: f64) -> f64 {
+    Set::new(phrase, room, Theme::default()).height()
+}
+
+/// A sentence that needs two lines goes on after its colon in the second one, if that makes no more of
+/// them.
+fn told(parts: &[(&str, bool)], room: f64, theme: Theme) -> Text {
+    let setting = Setting::of(Style::Body).inked(ANSWER).wrapped(true);
+    let set = |parts: &[(&str, bool)]| setting.told(parts, room, theme);
+    let usual = set(parts);
+    let high = usual.size().height;
+    if high <= setting.pitch() {
+        return usual;
     }
-    if let Some((sign, _)) = &phrase.sign {
-        let NSRect { origin, size } = inside;
-        signs::draw(*sign, area(origin.x, origin.y, SIGN, size.height), SIGN, PALE);
-    }
-    let [says, beside] = lay(phrase, inside, state.is_near);
-    says.text(theme).paint_in(says.room);
-    let text = beside.text(theme);
-    // It ends where the row ends, unless it stands for what one says.
-    let free = match phrase.says.is_empty() {
-        true => 0.0,
-        false => beside.room.size.width - text.size().width,
+    let Some(parts) = in_two(parts) else { return usual };
+    let two = set(&parts);
+    if two.size().height > high { usual } else { two }
+}
+
+/// With a line that ends after the first colon that is not among the words that somebody says.
+fn in_two<'a>(parts: &[(&'a str, bool)]) -> Option<Vec<(&'a str, bool)>> {
+    let colon = |(place, (part, is_said)): (usize, &(&'a str, bool))| {
+        let at = [": ", "："]
+            .into_iter()
+            .filter_map(|colon| Some(part.find(colon)? + colon.len()));
+        at.min().filter(|_| !is_said).map(|at| (place, part.split_at(at)))
     };
-    text.paint_in(after(beside.room, free));
+    let (place, (before, after)) = parts.iter().enumerate().find_map(colon)?;
+    let begins = [(before.trim_end(), false), ("\u{2028}", false), (after, false)];
+    let all = [&parts[..place], &begins, &parts[place + 1..]].concat();
+    Some(all.into_iter().filter(|(part, _)| !part.is_empty()).collect())
+}
+
+pub fn draw(phrase: &Phrase, whole: NSRect, state: State) {
+    let theme = state.theme;
+    let button = place(phrase, whole).filter(|_| state.is_near);
+    if button.is_some() {
+        fill(&plate(whole, ROUND), TOUCHED);
+    }
+    let [left, top] = [whole.origin.x + PAD, whole.origin.y + OVER];
+    let sign = match phrase.first {
+        First::Nothing => None,
+        First::Ring => Some((Sign::Ring, PALE)),
+        First::Tick(_) => Some((Sign::Tick, ANSWER)),
+        First::Sign(sign, _) => Some((sign, PALE)),
+    };
+    if let Some((sign, ink)) = sign {
+        signs::draw(sign, area(left, top, SIGN, first_line(phrase)), SIGN, ink);
+    }
+    let set = Set::new(phrase, whole.size.width - 2.0 * PAD, theme);
+    if let Some(large) = &set.large {
+        large.paint(NSPoint::new(left + WORDS, top));
+    }
+    set.told.paint(NSPoint::new(left + WORDS, top + set.over()));
     if let Some((on, place)) = button {
         // All of the row is lit already.
         let state = State {
@@ -68,135 +116,118 @@ pub fn draw(phrase: &Phrase, whole: NSRect, inside: NSRect, state: State) {
     }
 }
 
-/// What one says, and what stands beside it.
-fn lay<'a>(phrase: &'a Phrase, inside: NSRect, is_near: bool) -> [Part<'a>; 2] {
-    let strong = Setting::of(Style::Body).weighing(Weight::Medium);
-    let sign = phrase.sign.as_ref().map_or(0.0, |_| SIGN + AFTER_THE_SIGN);
-    let room = after(inside, sign);
-    let says = match phrase.says.is_empty() {
-        true => 0.0,
-        false => strong.width(&phrase.says) + BETWEEN,
-    };
-    let beside: &str = match &phrase.near {
-        Near::Button(..) if is_near => "",
-        Near::Words(first) if is_near => first,
-        _ => &phrase.does,
-    };
-    [
-        Part {
-            words: &phrase.says,
-            setting: strong,
-            room,
-        },
-        Part {
-            words: beside,
-            setting: Setting::of(Style::Pale),
-            room: after(room, says),
-        },
-    ]
+fn first_line(phrase: &Phrase) -> f64 {
+    let style = if phrase.is_large { Style::Head } else { Style::Body };
+    Setting::of(style).pitch()
 }
 
-/// The one that is there while the pointer is: what is on it, and where it stands.
-pub fn button(phrase: &Phrase, whole: NSRect) -> Option<(On, NSRect)> {
-    let Near::Button(title, _) = &phrase.near else {
-        return None;
-    };
+/// What is on the button, and how large that is.
+fn button(phrase: &Phrase) -> Option<(On, NSSize)> {
+    let (title, _) = phrase.tries.as_ref()?;
     let on = On {
         words: title.clone(),
         ..On::default()
     };
-    let NSSize { width, height } = Face::Plain.size(&on);
-    let left = whole.max().x - TO_THE_EDGE - width;
-    let place = area(left, whole.mid().y - height / 2.0, width, height);
-    Some((on, place))
+    let width = Face::Plain.size(&on).width;
+    Some((on, NSSize::new(width, BUTTON)))
 }
 
-/// What is left of it.
-fn after(room: NSRect, by: f64) -> NSRect {
-    let NSRect { origin, size } = room;
-    area(origin.x + by, origin.y, (size.width - by).max(0.0), size.height)
+/// Where the one is that is there while the pointer is: at the end of the first line.
+pub fn place(phrase: &Phrase, whole: NSRect) -> Option<(On, NSRect)> {
+    let (on, NSSize { width, height }) = button(phrase)?;
+    let middle = whole.origin.y + OVER + first_line(phrase) / 2.0;
+    let place = area(whole.max().x - PAD - width, middle - height / 2.0, width, height);
+    Some((on, place))
 }
 
 #[cfg(test)]
 mod tests {
-    use dardo_app::View;
     use dardo_language::Written;
 
     use super::*;
     use crate::own::Own;
-    use crate::page::{Kind, Sign, phrase};
-    use crate::pages::{news, say};
+    use crate::page::{Tiles, phrase};
+    use crate::pages::say;
+    use crate::shown::Body;
 
-    /// A row on a card 460 wide, from where it is lit to where it is not.
-    fn whole() -> NSRect {
-        area(0.0, 0.0, 448.0, 34.0)
-    }
+    /// From what stands before the words to the end of the row, where a kind is open. Beside the day of a
+    /// version there is a little more.
+    const ROOM: f64 = 468.0;
 
-    fn inside() -> NSRect {
-        area(10.0, 0.0, 428.0, 34.0)
-    }
-
-    #[test]
-    fn a_button_takes_the_place_of_what_comes_of_it() {
-        let line = phrase("“Open Notes”", "Goes to it").tried("Try it", |_| {});
-        let beside = |is_near| {
-            let [says, beside] = lay(&line, inside(), is_near);
-            assert_eq!((says.words, says.room.origin.x), ("“Open Notes”", 10.0));
-            beside.words
-        };
-        assert_eq!([beside(false), beside(true)], ["Goes to it", ""]);
-        let (on, place) = button(&line, whole()).unwrap();
-        assert_eq!(on.words, "Try it");
-        assert_eq!((place.max().x, place.min().y, place.max().y), (442.0, 3.0, 31.0));
-    }
-
-    #[test]
-    fn what_it_needs_takes_the_place_of_what_comes_of_it() {
-        let line = phrase("“Next tab”", "").needing("In a browser");
-        let beside = |is_near| lay(&line, inside(), is_near)[1].words;
-        assert_eq!([beside(false), beside(true)], ["", "In a browser"]);
-        assert!(button(&line, whole()).is_none());
-    }
-
-    #[test]
-    fn what_nobody_has_to_say_stands_at_the_left_after_its_sign() {
-        let line = phrase("", "It listens from the start");
-        let left = |line: &Phrase| lay(line, inside(), false)[1].room.origin.x;
-        assert_eq!(left(&line), 10.0);
-        assert_eq!(left(&line.signed(Sign::Tick, "Better")), 36.0);
-    }
-
-    /// Whoever writes a line for them does not see it.
-    #[test]
-    fn nothing_that_one_can_say_is_cut() {
-        let theme = Theme::default();
-        let mut cut = Vec::new();
-        for language in Written::all() {
-            let view = View {
-                shown_in: Some(language),
-                ..View::default()
-            };
+    /// Of all kinds in that language.
+    fn each(language: Written, tell: &mut dyn FnMut(&Phrase)) {
+        let view = say::tests::in_language(language);
+        for topic in 0..language.texts().learn.groups.len() {
             let own = Own {
-                older: true,
+                topic: Some(topic),
                 ..Own::default()
             };
-            let rows = [say::tests::page(&view, &own), news::page(&view, &own)].map(|page| page.0);
-            for control in rows.iter().flatten().flat_map(|row| &row.controls) {
-                let Kind::Phrase(line) = &control.kind else { continue };
-                for is_near in [false, true] {
-                    let [says, beside] = lay(line, inside(), is_near);
-                    for part in [&says, &beside] {
-                        if part.text(theme).is_cut() {
-                            cut.push(format!("{language:?}: {}", part.words));
-                        }
-                    }
-                    if let Some((_, place)) = button(line, whole()).filter(|_| is_near) {
-                        let free = place.min().x - says.room.min().x - says.text(theme).size().width;
-                        assert!(free >= BETWEEN, "{language:?}: {}", says.words);
-                    }
-                }
-            }
+            let Body::Tiles(Tiles {
+                open: Some((_, page)), ..
+            }) = say::body(&view, &own)
+            else {
+                panic!("{topic} opens");
+            };
+            say::tests::lines(&page).into_iter().for_each(&mut *tell);
         }
-        assert!(cut.is_empty(), "{}", cut.join("\n"));
+    }
+
+    #[test]
+    fn a_sentence_has_two_lines_at_most_in_every_language() {
+        let [large, usual] = [Style::Head, Style::Body].map(|style| Setting::of(style).pitch());
+        let mut long = vec![];
+        for language in Written::all() {
+            each(language, &mut |phrase| {
+                let set = Set::new(phrase, ROOM, Theme::default());
+                if set.told.size().height > 2.0 * usual || set.over() > large {
+                    long.push(format!("{}: {}", language.code(), phrase.heard()));
+                }
+            });
+        }
+        assert!(long.is_empty(), "{long:#?}");
+    }
+
+    #[test]
+    fn a_sentence_goes_on_after_its_colon() {
+        let broken = |says: &str, told: &str| {
+            let phrase = phrase(says, told);
+            let parts = in_two(&phrase.parts())?;
+            Some(parts.into_iter().map(|(part, _)| part).collect::<String>())
+        };
+        let answer = "“Answer Bruno: at six”";
+        let told = format!("{answer} with his message in front: writes it there");
+        assert_eq!(
+            broken(answer, &told).unwrap(),
+            format!("{answer} with his message in front:\u{2028}writes it there")
+        );
+        let chinese = "「停下」工作时：放下正在做的事";
+        assert_eq!(
+            broken("「停下」", chinese).unwrap(),
+            "「停下」工作时：\u{2028}放下正在做的事"
+        );
+        assert_eq!(
+            broken("", "It learns: at 10:30, too").unwrap(),
+            "It learns:\u{2028}at 10:30, too"
+        );
+        assert_eq!(broken("“Undo”", "“Undo” in a text"), None);
+    }
+
+    /// It is there only while the pointer is, and nothing moves for it.
+    #[test]
+    fn no_word_is_under_the_button() {
+        let mut tried = 0;
+        each(Written::ENGLISH, &mut |phrase| {
+            let whole = area(0.0, 0.0, ROOM + 2.0 * PAD, 60.0);
+            let Some((_, button)) = place(phrase, whole) else {
+                return;
+            };
+            let set = Set::new(phrase, ROOM, Theme::default());
+            let first = set.large.as_ref().unwrap_or(&set.told);
+            let ends = PAD + WORDS + first.size().width;
+            assert!(ends < button.min().x, "{}: {ends} {button:?}", phrase.told);
+            assert_eq!(button.max().x, whole.max().x - PAD);
+            tried += 1;
+        });
+        assert!(tried > 5);
     }
 }

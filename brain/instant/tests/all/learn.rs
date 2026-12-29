@@ -6,7 +6,11 @@ use dardo_instant::{Intent, Last, Situation, recognize, taught};
 use dardo_language::learn::{How, Thing};
 use dardo_language::writing::in_quotes;
 use dardo_language::{Texts, Written};
+use dardo_lines::Tab;
+use dardo_lines::itself::part_of;
 use dardo_speech::{is_mute, is_stop};
+use dardo_text::Language;
+use dardo_text::answers::ToSay;
 use dardo_text::tongue::Tongue;
 
 use crate::spoken::LIVE;
@@ -22,6 +26,32 @@ const TYPED: Situation = Situation {
 /// has to.
 const KNOWN: [&str; 2] = ["en", "es"];
 
+/// And these in all fourteen that it hears.
+const KNOWN_IN_ALL: [&str; 22] = [
+    "Stop",
+    "Stop listening",
+    "Report this",
+    "Open Notes",
+    "Go to the Budget tab",
+    "Next tab",
+    "New tab",
+    "Send it",
+    "Undo",
+    "Press enter",
+    "Scroll down",
+    "Go back",
+    "Again",
+    "Louder",
+    "Pause the music",
+    "More brightness",
+    "Take a screenshot",
+    "Copy the screen",
+    "What’s on my list?",
+    "Three",
+    "What’s new?",
+    "Close the cards",
+];
+
 fn texts(code: &str) -> &'static Texts {
     Written::of(code).unwrap().texts()
 }
@@ -31,8 +61,13 @@ fn things(texts: &Texts) -> impl Iterator<Item = &'static Thing> {
     learn.chain(texts.news.versions.iter().flat_map(|version| version.new))
 }
 
+/// The same things in English and in that language.
+fn beside_english(language: Written) -> impl Iterator<Item = (&'static Thing, &'static Thing)> {
+    things(texts("en")).zip(things(language.texts()))
+}
+
 /// On a page, in the terminal, or right after what they are about.
-fn is_an_order_somewhere(says: &str) -> bool {
+fn places() -> [Situation<'static>; 6] {
     let in_app = |app| Situation {
         app: Some(app),
         ..TYPED
@@ -41,16 +76,35 @@ fn is_an_order_somewhere(says: &str) -> bool {
         last: Some(last(LIVE.now - 3.0)),
         ..TYPED
     };
-    let there = [
+    [
         in_app("Google Chrome"),
         in_app("Terminal"),
         after(Last::scrolled),
         after(Last::wrote),
         after(Last::stays),
         crate::spoken::after("press cmd+2"),
-    ];
+    ]
+}
+
+fn is_an_order_somewhere(says: &str) -> bool {
     let needs_nothing = is_stop(says) || is_mute(says) || is_yes_or_no(says) || taught(says, Tongue::UNKNOWN).is_some();
-    needs_nothing || there.iter().any(|there| recognize(says, there).is_some())
+    needs_nothing || places().iter().any(|there| recognize(says, there).is_some())
+}
+
+/// Whether it stops all or shuts the ears, and what comes of it in each of those places.
+fn meaning(says: &str, speaks: Option<Language>) -> ([bool; 2], [Option<Intent>; 6]) {
+    let orders = places().map(|place| recognize(says, &Situation { speaks, ..place }).map(unnamed));
+    ([is_stop(says), is_mute(says)], orders)
+}
+
+/// An app or a tab has another name in each language, and in some nothing stands for the "it" of "send it".
+fn unnamed(order: Intent) -> Intent {
+    match order {
+        Intent::Open(name) if part_of(&name).is_none() => Intent::Open(String::new()),
+        Intent::Tab(Tab::Named(_)) => Intent::Tab(Tab::Named(String::new())),
+        Intent::Send { .. } => Intent::Send { may_go_on: false },
+        order => order,
+    }
 }
 
 #[test]
@@ -83,14 +137,17 @@ fn what_they_can_try_is_an_order_or_one_that_a_model_knows() {
     }
 }
 
-/// "“Quieter”, or “mute the sound”".
+/// "“Louder”: “quieter” and “mute the sound” work, too".
 #[test]
 fn what_stands_in_quotation_marks_beside_it_is_an_order_too() {
     let quoted = |text: &'static str| text.split(['“', '”', '«', '»']).skip(1).step_by(2);
     for language in KNOWN {
-        let said = things(texts(language)).filter(|thing| thing.how != How::Always);
-        for says in said.flat_map(|thing| quoted(thing.does)) {
-            assert!(is_an_order_somewhere(says), "{says}");
+        for thing in things(texts(language)).filter(|thing| thing.how != How::Always) {
+            // What they teach it with that is one from then on.
+            let learnt = taught(thing.says, Tongue::UNKNOWN).map(|new| new.says);
+            for says in [thing.first, thing.does].into_iter().flat_map(quoted) {
+                assert!(learnt.as_deref() == Some(says) || is_an_order_somewhere(says), "{says}");
+            }
         }
     }
 }
@@ -211,7 +268,7 @@ fn no_question_about_messages_begins_with_an_answer() {
 /// Nobody has to speak another language to be understood at once.
 #[test]
 fn what_needs_no_model_in_one_language_needs_none_in_the_others() {
-    let is_said = |thing: &&Thing| matches!(thing.how, How::Tried | How::Needs(_));
+    let is_said = |thing: &&Thing| matches!(thing.how, How::Tried | How::Said);
     let [english, spanish] = KNOWN.map(|language| things(texts(language)).filter(is_said));
     for (one, other) in english.zip(spanish) {
         let [one, other] = [one.says, other.says];
@@ -220,5 +277,57 @@ fn what_needs_no_model_in_one_language_needs_none_in_the_others() {
             is_an_order_somewhere(other),
             "{one}, {other}"
         );
+    }
+}
+
+/// Whoever writes one of these for the windows writes it in one of the ways that Dardo knows in that
+/// language: they are in `src/in_english/rows.rs`.
+#[test]
+fn what_needs_no_model_in_any_language_is_written_in_a_way_that_dardo_knows() {
+    for says in KNOWN_IN_ALL {
+        assert!(things(texts("en")).any(|thing| thing.says == says), "{says}");
+        assert!(is_an_order_somewhere(says), "{says}");
+    }
+    for language in Written::all() {
+        let speaks = Tongue::chosen(language.code(), &[]).other();
+        let known = beside_english(language).filter(|(english, _)| KNOWN_IN_ALL.contains(&english.says));
+        for (english, thing) in known {
+            let [there, here] = [english, thing].map(|thing| meaning(thing.says, speaks));
+            assert_eq!(here, there, "{language:?}: {} for {}", thing.says, english.says);
+        }
+    }
+}
+
+/// They read the same words on the buttons of a question and beside a countdown.
+#[test]
+fn an_answer_is_the_one_that_dardo_asks_for() {
+    // Where it is said, "C’est fait" has a plain apostrophe.
+    let plain = |answer: &str| answer.to_lowercase().replace('’', "'");
+    for language in Written::all() {
+        let &ToSay {
+            yes,
+            no,
+            cancel,
+            pays,
+            done,
+            ..
+        } = Tongue::chosen(language.code(), &[]).to_say();
+        let answers = [
+            ("Yes", yes),
+            ("No", no),
+            ("Cancel", cancel),
+            ("Yes, pay", pays),
+            ("Done", done),
+        ];
+        for (english, thing) in beside_english(language) {
+            let asked = answers.iter().find(|(says, _)| *says == english.says);
+            // What nobody has written there yet is shown in English.
+            let is_written = thing.says != english.says || language.code() == "en";
+            if let Some((_, answer)) = asked
+                && is_written
+            {
+                assert_eq!(plain(thing.says), plain(answer), "{language:?}");
+            }
+        }
     }
 }

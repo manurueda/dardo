@@ -161,7 +161,8 @@ impl Face {
     fn pad(self) -> f64 {
         match self {
             Face::Plain | Face::Primary | Face::Choice => 14.0,
-            Face::Row | Face::Quiet | Face::Phrase => 10.0,
+            Face::Row | Face::Quiet => 10.0,
+            Face::Phrase => phrase::PAD,
             Face::Page | Face::Way => 8.0,
             Face::Keys => 6.0,
             Face::Switch | Face::Listed | Face::Tile | Face::Back => 0.0,
@@ -173,7 +174,7 @@ impl Face {
     pub fn over(self) -> NSEdgeInsets {
         let (high, wide) = match self {
             Face::Row | Face::Quiet => (4.0, self.pad()),
-            Face::Phrase => (5.0, self.pad()),
+            Face::Phrase => (phrase::OVER, self.pad()),
             // The light around a key, and a little air.
             Face::Keys => (6.0, self.pad()),
             _ => (0.0, 0.0),
@@ -201,7 +202,10 @@ impl Face {
         let beside = match self {
             Face::Switch => return SWITCH,
             // It has all of the line.
-            Face::Phrase => return NSSize::new(0.0, phrase::HIGH),
+            Face::Phrase => {
+                let high = |phrase: &Phrase| phrase::height(phrase, on.row.unwrap_or_default());
+                return NSSize::new(0.0, on.phrase.as_ref().map_or(0.0, high));
+            }
             Face::Listed | Face::Tile => return tile::size(self == Face::Tile),
             Face::Choice | Face::Keys => GAP + OTHERS,
             Face::Page => NAMED - self.pad(),
@@ -362,7 +366,7 @@ impl Face {
             Face::Switch => switch(whole, state),
             Face::Phrase => {
                 if let Some(phrase) = &on.phrase {
-                    phrase::draw(phrase, whole, inside, state);
+                    phrase::draw(phrase, whole, state);
                 }
             }
         }

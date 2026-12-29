@@ -45,7 +45,7 @@ define_class!(
     // SAFETY: nothing else of what NSView does is changed.
     #[unsafe(super(NSView))]
     #[thread_kind = MainThreadOnly]
-    struct Ground;
+    pub struct Ground;
 
     impl Ground {
         #[unsafe(method(isFlipped))]
@@ -312,7 +312,7 @@ impl Buttons {
     }
 }
 
-fn ground(mtm: MainThreadMarker) -> Retained<Ground> {
+pub fn ground(mtm: MainThreadMarker) -> Retained<Ground> {
     // SAFETY: `init` of an NSView.
     unsafe { msg_send![Ground::alloc(mtm), init] }
 }

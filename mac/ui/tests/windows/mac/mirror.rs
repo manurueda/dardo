@@ -183,7 +183,7 @@ fn page() -> Page {
         label("Tokens today").noted("4k in"),
         line("Typed").noted("0.3 s").marked(Mark::Failed, ENGLISH),
         line("Hear me").signed(Sign::Microphone),
-        Row::from(phrase("“Undo”", "Takes it back").signed(Sign::Spark, "New")),
+        Row::from(phrase("“Undo”", "“Undo”: takes it back").after(First::Ring)),
         bare(button("Delete all", |_| {})),
     ])
 }

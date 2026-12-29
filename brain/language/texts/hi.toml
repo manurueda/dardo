@@ -1882,13 +1882,435 @@ select_all = "सभी चुनें"
 # en: Close
 close = "बंद करें"
 
+[learn]
+# en: Try it
+try_it = "आज़माएँ"
+# en: Nothing has these words
+none_found = "ये शब्द कहीं नहीं मिले"
+# en: Good to know
+facts = "काम की बातें"
+
+[learn.talk]
+# en: Talk and stop
+title = "बोलना और रोकना"
+
+# en: while it works
+stop.first = "जब यह काम कर रहा हो"
+# en: leaves all that it is doing
+stop.does = "जो भी कर रहा हो, सब वहीं छोड़ देता है"
+
+# en: Control twice
+hold_them.says = "कंट्रोल दो बार"
+
+# en: in its countdown, or when it asks
+cancel.first = "काउंटडाउन में, या जब यह पूछे"
+# en: sends, deletes or pays nothing
+cancel.does = "न कुछ भेजता है, न डिलीट करता है, न पेमेंट करता है"
+
+# en: when it asks you
+yes.first = "जब यह आपसे कुछ पूछे"
+
+# en: when it asks too much
+yes_to_all.first = "जब यह बहुत ज़्यादा पूछे"
+# en: Delete “April invoice”
+yes_to_all.asks = "“अप्रैल का बिल” डिलीट कर रहा हूँ"
+
+# en: when it shows you what only you can do
+done.first = "जब यह ऐसा काम दिखाए जो सिर्फ़ आप कर सकते हैं"
+
+# en: when you talk to somebody else
+stop_listening.first = "जब आप किसी और से बात करें"
+# en: turns its microphone off, until you turn it on again
+stop_listening.does = "अपना माइक्रोफ़ोन बंद कर देता है, जब तक आप उसे फिर चालू न करें"
+
+# en: Control twice
+control_twice.says = "कंट्रोल दो बार"
+# en: turns its microphone off, or on again
+control_twice.does = "इसका माइक्रोफ़ोन बंद या फिर से चालू करता है"
+
+# en: after something failed
+report.first = "जब कुछ काम न करे"
+# en: writes what went wrong, for you to send
+report.does = "क्या गड़बड़ हुई, यह लिख देता है, और भेजते आप हैं"
+
+# en: Just talk: it listens from the start
+just_talk.does = "बस बोलें: यह शुरू से ही सुन रहा होता है"
+
+# en: It can listen only while you hold the keys: see General
+only_the_keys.does = "चाहें तो यह सिर्फ़ तब सुने, जब आप कीज़ दबाए रखें: “सामान्य” में देखें"
+
+# en: Touch the mouse or the keyboard, and it stops
+touch.does = "माउस या कीबोर्ड को छूते ही यह रुक जाता है"
+
+# en: Before it does what you did not ask for, it waits, so that you can cancel
+waits_first.does = "जो आपने नहीं कहा, उसे करने से पहले यह रुकता है, ताकि आप रद्द कर सकें"
+
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+not_a_robot.does = "“मैं रोबोट नहीं हूं”: टिक आप करते हैं, बाकी सब Dardo करता है"
+
+# en: It hears nothing while you are on a call
+on_a_call.does = "जब आप कॉल पर होते हैं, तब यह कुछ नहीं सुनता"
+
+# en: It understands 14 languages, and answers in yours
+languages.does = "यह अंग्रेज़ी समेत 14 भाषाएँ समझता है, और आप जिसमें बोलें, उसी में जवाब देता है"
+
+[learn.apps]
+# en: Apps and tabs
+title = "ऐप्स और टैब"
+
+# en: goes to it if it is open
+open_an_app.does = "Notes ऐप खोलता है, या पहले से खुला हो, तो उस पर जाता है"
+
+# en: when you have it open
+go_to_a_tab.first = "जब वह टैब खुला हो"
+# en: whichever app has it
+go_to_a_tab.does = "Budget नाम के टैब पर जाता है, वह चाहे किसी भी ऐप में हो"
+
+# en: in an app with tabs
+next_tab.first = "जिस ऐप में टैब हों"
+# en: “previous tab” goes back
+next_tab.does = "अगले टैब पर जाता है। “Previous tab” से पिछले पर"
+
+# en: after going to a tab
+go_to_next.first = "किसी टैब पर जाने के बाद"
+# en: “go to the previous one” goes back
+go_to_next.does = "वापस जाने के लिए “Go to the previous one”"
+
+# en: in a browser or the terminal
+new_tab.first = "ब्राउज़र या टर्मिनल में"
+# en: “close this tab” closes it
+new_tab.does = "नया टैब खोलता है। “Close this tab” उसे बंद करता है"
+
+# en: in a browser
+close_the_others.first = "ब्राउज़र में"
+# en: only this one stays
+close_the_others.does = "बाकी सभी टैब बंद करता है, सिर्फ़ यही रह जाता है"
+
+# en: in a browser
+move_a_tab.first = "ब्राउज़र में"
+# en: drags it there, and checks that it has arrived
+move_a_tab.does = "इस टैब को खींचकर सबसे आखिर में ले जाता है, और देखता है कि वह पहुँच गया"
+
+# en: with some open
+go_through_tabs.first = "जब कई टैब खुले हों"
+# en: shows you one after another
+go_through_tabs.does = "आपके टैब एक-एक करके दिखाता है, हर टैब तीन सेकंड"
+
+# en: with two windows of an app
+other_window.first = "जब ऐप की दो विंडो खुली हों"
+
+# en: where there is one
+press_a_button.first = "जहाँ वह बटन हो"
+
+[learn.messages]
+# en: Messages
+title = "मैसेज"
+
+# en: where you have a chat with Ana
+tell_somebody.first = "जहाँ Ana के साथ आपकी चैट हो"
+# en: writes it in her chat, and sends it
+tell_somebody.does = "Ana की चैट में लिखकर भेज देता है कि आपको देर हो रही है"
+# en: Send “I’m late” to Ana
+tell_somebody.announces = "Ana को “I’m late” भेज रहा हूँ"
+
+# en: with his message in front
+answer.first = "जब Bruno का मैसेज सामने हो"
+
+# en: with three people or more
+write_to_each.first = "जब तीन या ज़्यादा लोग हों"
+# en: shows you all the messages, and one yes sends them
+write_to_each.does = "सारे मैसेज आपको दिखाता है, और एक ही “yes” पर सब भेज देता है"
+
+# en: while it writes to several
+not_to.first = "जब यह कई लोगों को लिख रहा हो"
+# en: the others get theirs
+not_to.does = "Theo को छोड़कर बाकी सबको भेजता है"
+
+# en: With two Anas it asks which one, also at “At once”
+which_ana.does = "दो लोगों का नाम राहुल हो, तो पूछता है कि कौन-सा, “तुरंत” में भी"
+
+[learn.write]
+# en: Write
+title = "लिखना"
+
+# en: where you can write
+write_for_me.first = "जहाँ लिखा जा सके"
+
+# en: where you can write
+dictate.first = "जहाँ लिखा जा सके"
+# en: word for word, up to two minutes
+dictate.does = "“Type” के बाद आप जो कहें, हूबहू वही लिखता है, दो मिनट तक"
+
+# en: where you wrote something
+add_to_it.first = "जहाँ आपने कुछ लिखा हो"
+
+# en: after you dictated something
+send_it.first = "बोलकर कुछ लिखवाने के बाद"
+
+# en: In a form it knows what a list says, even one that looks empty
+reads_lists.does = "फ़ॉर्म में इसे पता रहता है कि लिस्ट में क्या चुना हुआ है, चाहे वह खाली दिखे"
+
+[learn.read]
+# en: Read and find
+title = "पढ़ना और ढूँढना"
+
+# en: tells you in a few words
+on_my_screen.does = "थोड़े शब्दों में बताता है कि स्क्रीन पर क्या है"
+
+# en: looks it up, and tells you
+when_is.does = "ढूँढकर बताता है कि Marta के साथ लंच कब है"
+
+# en: after another question
+and_tomorrow.first = "किसी सवाल के बाद"
+# en: it knows what you talked about
+and_tomorrow.does = "इसे याद रहता है कि आप किस बारे में बात कर रहे थे"
+
+# en: points at it, and clicks nothing
+show_me.does = "घड़ी की ओर इशारा करता है, और कुछ क्लिक नहीं करता"
+
+# en: on a page with parts
+go_to_a_part.first = "जिस पेज में कई हिस्से हों"
+# en: “next section” goes on
+go_to_a_part.does = "पेज के उसी हिस्से पर जाता है। “Next section” से अगले पर"
+
+# en: in a browser
+go_back.first = "ब्राउज़र में"
+# en: “reload” loads the page again
+go_back.does = "पिछले पेज पर जाता है। “Reload” पेज को फिर से लोड करता है"
+
+# en: right after it
+again.first = "उसके ठीक बाद"
+# en: repeats the last scroll, volume or brightness
+again.does = "पिछला स्क्रोल, वॉल्यूम या ब्राइटनेस का बदलाव एक बार फिर करता है"
+
+[learn.mac]
+# en: Your Mac
+title = "आपका Mac"
+
+# en: where there is one
+turn_on_a_switch.first = "जहाँ ऐसा स्विच हो"
+# en: presses the switch, if it is off
+turn_on_a_switch.does = "स्विच बंद हो, तो उसे दबाता है"
+
+# en: while it plays
+pause_the_music.first = "जब गाना चल रहा हो"
+
+# en: on the screen of the Mac itself
+brightness.first = "Mac की अपनी स्क्रीन पर"
+# en: “less brightness” dims it
+brightness.does = "स्क्रीन की ब्राइटनेस बढ़ाता है। “Less brightness” से घटती है"
+
+[learn.files]
+# en: Files
+title = "फ़ाइलें"
+
+# en: in an app that has it
+press_in_a_menu.first = "जिस ऐप में यह विकल्प हो"
+# en: finds it in the menus, and opens none
+press_in_a_menu.does = "Export as PDF को मेन्यू में खुद ढूँढकर दबाता है, कोई मेन्यू खोले बिना"
+
+# en: saves a picture of the screen
+take_a_picture.does = "स्क्रीन की तस्वीर फ़ाइल में सेव करता है"
+
+[learn.list]
+# en: Your list
+title = "आपकी लिस्ट"
+
+# en: shows you all of it
+what_is_on_it.does = "आपकी पूरी लिस्ट दिखाता है"
+
+[learn.remember]
+# en: Remember
+title = "याद रखना"
+
+# en: goes by that from then on
+remember.does = "इसके बाद यह उसी हिसाब से चलता है"
+
+# en: does it like that every time
+from_now_on.does = "इसके बाद Marta को हर बार फ़ॉर्मल ढंग से लिखता है"
+
+# en: tells you all of it
+what_it_remembers.does = "आपके बारे में इसे जो कुछ याद है, सब बताता है"
+
+# en: after you told it
+forget_one.first = "जब आपने इसे वह बात बताई हो"
+# en: forgets just that
+forget_one.does = "सिर्फ़ यही एक बात भूल जाता है"
+
+# en: to start anew
+forget_all.first = "नए सिरे से शुरू करने के लिए"
+# en: asks you, and then forgets all of it
+forget_all.does = "पहले आपसे पूछता है, और फिर सब कुछ भूल जाता है"
+
+# en: It keeps only what you tell it yourself
+only_what_you_say.does = "यह सिर्फ़ वही याद रखता है, जो आप खुद इसे बताते हैं"
+
+# en: It never keeps a password, a code, a key or a card
+never_keeps.does = "यह पासवर्ड, कोड, API key या कार्ड कभी याद नहीं रखता"
+
+# en: It is in a file on your Mac, and goes to Claude with what you ask for
+where_it_is.does = "यह सब आपके Mac की एक फ़ाइल में रहता है, और जब आप कोई काम कहते हैं, तो उसके साथ Claude को भेजा जाता है"
+
+# en: What it remembers allows nothing: before it pays, it still asks
+allows_nothing.does = "याद रखी बातों से इसे कोई अनुमति नहीं मिलती: पेमेंट से पहले यह फिर भी पूछता है"
+
+[learn.payments]
+# en: Payments
+title = "पेमेंट"
+
+# en: on the page of a shop
+buy.first = "किसी दुकान के पेज पर"
+# en: tells you how much and to whom, and waits
+buy.does = "बताता है कि किसे कितने पैसे देने हैं, और आपके जवाब का इंतज़ार करता है"
+# en: $14.90 / Café Nora
+buy.pays = "₹349 / Café Nora"
+
+# en: at the last button of a shop
+buy_it.first = "किसी ऑनलाइन दुकान के आखिरी बटन पर"
+
+# en: when it asks whether to pay
+yes_pay.first = "जब यह पेमेंट के लिए पूछे"
+# en: only this pays, not a yes alone
+yes_pay.does = "पेमेंट सिर्फ़ इसी से होता है, अकेले “yes” से नहीं"
+
+# en: when it asks whether to pay
+pay_nothing.first = "जब यह पेमेंट के लिए पूछे"
+# en: pays nothing, and stops there
+pay_nothing.does = "कोई पेमेंट नहीं करता, और वहीं रुक जाता है"
+
+# en: “Yes to all” pays nothing: it asks all the same
+not_with_the_rest.does = "“Yes to all” से पेमेंट नहीं होता: उसके लिए यह फिर भी पूछता है"
+
+# en: If the price changes while it waits, it asks again
+price_changes.does = "इंतज़ार के दौरान कीमत बदल जाए, तो फिर से पूछता है"
+
+# en: “Paid” shows only when the shop confirms the order
+shows_paid.does = "“पेमेंट हो गया” तभी दिखता है, जब दुकान ऑर्डर कन्फ़र्म करे"
+
+# en: It never pays a second time by itself: it asks you
+never_pays_again.does = "अपने आप दूसरी बार पेमेंट कभी नहीं करता: आपसे पूछता है"
+
+# en: To let it pay without asking, turn on Pay in Before it acts
+pays_without_asking.does = "बिना पूछे पेमेंट करने देना हो, तो “कुछ करने से पहले” में “पेमेंट करना” चालू करें"
+
+# en: Even then you have three seconds to say “cancel”
+can_be_stopped.does = "तब भी आपके पास “cancel” बोलने के लिए तीन सेकंड होते हैं"
+
+[learn.long]
+# en: Long jobs
+title = "लंबे काम"
+
+# en: with a note of steps in front
+steps_of_a_note.first = "जब स्टेप वाला नोट सामने हो"
+# en: does its steps one by one, to the end
+steps_of_a_note.does = "नोट में लिखे स्टेप एक-एक करके करता है, आखिर तक"
+
+# en: while it works on a list
+not_that_one.first = "जब यह किसी लिस्ट पर काम कर रहा हो"
+# en: leaves that out, and does the rest
+not_that_one.does = "दूध को छोड़ देता है, और बाकी सब करता है"
+
+# en: after you stopped it
+go_on.first = "जब आपने इसे रोका हो"
+# en: takes up its list where it was
+go_on.does = "अपनी लिस्ट पर वहीं से आगे काम करता है, जहाँ रुका था"
+
+# en: when you need your mouse
+behind_my_windows.first = "जब माउस आपको चाहिए हो"
+
+# en: Ask for three things or more, and a list shows how far it is
+three_things.does = "तीन या ज़्यादा काम एक साथ कहें, तो एक लिस्ट दिखाती है कि यह कहाँ तक पहुँचा"
+
+# en: What you ask for meanwhile waits its turn
+waits_its_turn.does = "इस बीच आप जो काम कहते हैं, वह अपनी बारी का इंतज़ार करता है"
+
+# en: Without internet it waits, and goes on when it is back
+without_internet.does = "इंटरनेट न हो, तो यह रुकता है, और उसके आते ही आगे बढ़ता है"
+
+# en: It closes the pages that it opened to look something up
+closes_its_pages.does = "कुछ ढूँढने के लिए यह जो पेज खोलता है, उन्हें खुद बंद कर देता है"
+
+[learn.claude]
+# en: Claude Code
+title = "Claude Code"
+
+# en: with Claude Code in front
+tell_it_more.first = "जब Claude Code सामने हो"
+# en: writes it there, and sends it
+tell_it_more.does = "Claude Code में लिखता है कि टेस्ट चलाओ, और भेज देता है"
+
+# en: when Claude Code asks you
+tell_it_yes.first = "जब Claude Code आपसे कुछ पूछे"
+# en: answers its question
+tell_it_yes.does = "Claude Code के सवाल का जवाब हाँ में देता है"
+
+# en: with the terminal open
+tell_me_when_done.first = "जब टर्मिनल खुला हो"
+
+# en: with Claude Code in front
+when_it_finishes.first = "जब Claude Code सामने हो"
+
+# en: with the terminal open
+third_tab.first = "जब टर्मिनल खुला हो"
+
+# en: in the terminal
+go_to_third.first = "टर्मिनल में"
+
+# en: in the terminal or a browser
+last_tab.first = "टर्मिनल या ब्राउज़र में"
+# en: however many there are
+last_tab.does = "सबसे आखिरी टैब पर जाता है, टैब चाहे कितने भी हों"
+
+# en: It tells you once Claude Code has your message
+has_your_message.does = "Claude Code को आपका मैसेज मिलते ही यह आपको बता देता है"
+
+# en: Claude Code can ask it for things, if you allow it in General
+may_ask.does = "Claude Code इससे काम करवा सकता है, अगर आप “सामान्य” में इसकी अनुमति दें"
+
+[learn.dardo]
+# en: Dardo
+title = "Dardo"
+
+# en: your last 200 requests, step by step
+history.does = "आपके कहे पिछले 200 काम दिखाता है, हर स्टेप के साथ"
+
+# en: when there is one
+close_the_cards.first = "जब कोई कार्ड सामने हो"
+# en: clears what Dardo put on the screen
+close_the_cards.does = "Dardo ने स्क्रीन पर जो कुछ दिखाया है, उसे हटाता है"
+
+# en: Shift, Command and Space
+open_its_menu.says = "शिफ़्ट, कमांड और स्पेस"
+# en: opens its menu, in any app
+open_its_menu.does = "इसका मेन्यू खोलता है, आप किसी भी ऐप में हों"
+
+# en: Point at a card: it stays, and you can copy it
+point_at_a_card.does = "कार्ड पर पॉइंटर ले जाएँ: कार्ड टिका रहता है, और आप उसे कॉपी कर सकते हैं"
+
+# en: It is in your screenshots, until you turn that off in General
+in_screenshots.does = "यह आपके स्क्रीनशॉट में दिखता है, जब तक आप इसे “सामान्य” में बंद न करें"
+
+# en: Dardo’s windows in 50 languages: choose yours in General
+its_languages.does = "Dardo 50 भाषाओं में: “सामान्य” में अपनी भाषा चुनें"
+
+# en: Your Claude usage in the menu bar: turn it on in General
+claude_usage.does = "आपने Claude कितना इस्तेमाल किया, मेन्यू बार में: “सामान्य” में चालू करें"
+
+# en: It keeps itself up to date, while you are not using it
+updates.does = "यह खुद को अपडेट करता रहता है, जब आप इसे इस्तेमाल नहीं कर रहे होते"
+
+# en: It can keep your requests for 14 days, on your Mac
+keeps_requests.does = "यह आपके कहे काम 14 दिन तक आपके Mac पर रख सकता है"
+
+# en: It can record your voice, to find out what it misheard
+records.does = "यह आपकी आवाज़ रिकॉर्ड कर सकता है, ताकि पता चले कि इसने क्या गलत सुना"
+
+# en: VoiceOver reads its answers and its buttons
+voice_over.does = "VoiceOver इसके जवाब और बटन पढ़कर सुनाता है"
+
 [news]
 # en: Older
 older = "पुराने"
-# en: New
-is_new = "नया"
-# en: Better
-is_better = "बेहतर"
 
 # en: {number}, today
 today = "{number}, आज"
@@ -1896,265 +2318,3 @@ today = "{number}, आज"
 yesterday = "{number}, कल"
 # en: {number}, {date}
 dated = "{number}, {date}"
-
-[news."0.6.0"]
-# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
-new.others_think.does = "अब दूसरे AI भी Dardo के लिए सोच सकते हैं, जैसे ChatGPT या Gemini"
-# en: How to change it: “Models”, on Dardo’s page at GitHub
-new.how_to_change.does = "बदलने का तरीका: GitHub पर Dardo के पेज में “Models”"
-# en: Dardo is tried with Claude: report what fails with yours
-new.tried_with_claude.does = "Dardo की जाँच Claude के साथ होती है: दूसरे AI से जो न हो, उसकी रिपोर्ट करें"
-# en: Whoever thinks gets your words and screen, not your voice
-new.what_it_gets.does = "सोचने वाले AI को आपकी स्क्रीन और शब्द मिलते हैं, आवाज़ नहीं"
-# en: With an AI on this Mac, your screen stays here too
-new.on_this_mac.does = "AI इसी Mac पर हो, तो आपकी स्क्रीन भी यहीं रहती है"
-# en: A small AI is for single typed steps, not for your voice
-new.small_ones.does = "छोटा AI टाइप किए गए एक-एक स्टेप के लिए है, आपकी आवाज़ के लिए नहीं"
-# en: If you change nothing, Claude thinks for Dardo as before
-new.nothing_changes.does = "कुछ न बदलें, तो पहले की तरह Claude ही Dardo के लिए सोचता है"
-# en: After “don’t delete anything”, commands that delete wait too
-better.commands_wait = "“don’t delete anything” कहें, तो डिलीट वाली कमांड भी इंतज़ार करती हैं"
-
-[news."0.5.8"]
-# en: The menu shows which Claude account pays
-new.whose_account.does = "मेन्यू दिखाता है कि Dardo कौन-सा Claude अकाउंट इस्तेमाल करता है"
-# en: Dardo no longer signs you out of Claude Code
-better.signs_nobody_out = "Dardo अब आपको Claude Code से साइन आउट नहीं करता"
-# en: A noise is no longer taken for your “yes”
-better.noise_is_no_yes = "शोर को अब आपका “yes” नहीं माना जाता"
-# en: If it didn’t hear your answer, the question says so
-better.says_not_heard = "आपका जवाब सुनाई न दे, तो सवाल में यह लिखा आता है"
-# en: A message that repeats asks for one “yes”, not one each time
-better.one_yes = "बार-बार जाने वाले मैसेज के लिए एक ही “yes” चाहिए, हर बार नहीं"
-# en: “Remember that…” is kept in your own words
-better.remembers = "“Remember that…” के बाद कही बात आपके ही शब्दों में याद रहती है"
-# en: “Work behind my windows” is in Settings, under General
-better.works_behind = "“मेरी विंडो के पीछे काम करें” अब सेटिंग के “सामान्य” पेज पर है"
-# en: With it on, Claude sees the app behind your windows
-better.sees_behind = "यह चालू हो, तो Claude को आपकी विंडो के पीछे वाला ऐप दिखता है"
-# en: A report leaves out what Dardo remembers of you
-better.report_leaves_out = "Dardo आपके बारे में जो याद रखता है, वह रिपोर्ट में नहीं जाता"
-
-[news."0.5.6"]
-# en: Writing about payments in Google Docs is no longer a payment
-better.only_writes = "Google Docs में पेमेंट के बारे में लिखना अब पेमेंट नहीं माना जाता"
-# en: What repeats waits when your Claude plan is used up
-better.waits_for_plan = "Claude प्लान खत्म हो तो बार-बार का काम इंतज़ार करता है"
-# en: What keeps failing stops after half an hour and tells you
-better.gives_up = "हर बार नाकाम होने वाला काम आधे घंटे में रुककर बताता है"
-# en: What it has found stays until you have read it
-better.stays_unread = "जो मिलता है वह आपके पढ़ने तक रहता है"
-
-[news."0.5.5"]
-# en: Show me the list
-new.show_list.says = "Show me the list"
-# en: Shows every step, and goes on working
-new.show_list.does = "सारे चरण दिखाता है और काम जारी रखता है"
-# en: During a long task
-new.show_list.first = "लंबे काम के दौरान"
-# en: Rest the pointer on the bar: the list opens, and it waits
-new.rest_on_it.does = "पट्टी पर पॉइंटर रखें: लिस्ट खुलती है, Dardo रुकता है"
-# en: The bar says who it writes to, not what
-better.to_whom = "पट्टी बताती है किसे लिख रहा है, क्या नहीं"
-
-[news."0.5.4"]
-# en: Every 10 minutes, see if Ana wrote
-new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
-# en: Tells you once she has
-new.every_so_often.does = "लिखते ही बता देता है"
-# en: With her chat open
-new.every_so_often.first = "उसकी चैट खुली हो"
-# en: Every 50 minutes, tell me to get up
-new.remind_me.says = "Every 50 minutes, tell me to get up"
-# en: Until you say “stop”
-new.remind_me.does = "जब तक “stop” न कहें"
-# en: With anything you like
-new.remind_me.first = "जो भी आप चाहें"
-# en: A ring in the menu bar shows when it is due: click it
-new.its_ring.does = "मेन्यू बार में एक छल्ला दिखाता है कि कब: उस पर क्लिक करें"
-# en: Your Claude usage is now the number that /usage shows
-better.same_usage = "Claude का इस्तेमाल अब वही संख्या है जो /usage दिखाता है"
-
-[news."0.5.3"]
-# en: A bar at the top shows the step a long task is at
-better.bar = "ऊपर की पट्टी दिखाती है कि लंबा काम किस चरण पर है"
-# en: Press that bar to see the whole list
-better.opens = "पूरी लिस्ट देखने के लिए पट्टी दबाएँ"
-
-[news."0.5.2"]
-# en: Saving a card or deleting a user is no longer a payment
-better.no_payment = "कार्ड सेव करना या यूज़र हटाना अब पेमेंट नहीं माना जाता"
-# en: If it isn’t sure you said “yes, pay”, it asks again
-better.misheard_yes = "“yes, pay” कहा या नहीं, पक्का न हो तो दोबारा पूछता है"
-# en: A page to sign in no longer holds Dardo up
-better.signs_in = "साइन-इन पेज पर Dardo अब अटकता नहीं"
-# en: Say “save my birthday” and it remembers it
-better.saves_it = "“Save my birthday” कहें, और वह याद रखता है"
-
-[news."0.5.1"]
-# en: “Not to Ana, Theo or Ada” takes all three off the list
-better.takes_off_three = "“Not to Ana, Theo or Ada” कहने पर तीनों लिस्ट से हट जाते हैं"
-# en: If it may be paid already, the next try waits for “yes, pay”
-better.may_be_paid_waits = "पेमेंट शायद हो चुका हो, तो आपके “yes, pay” का इंतज़ार करता है"
-# en: Claude sees no card number in a tab that comes back, either
-better.card_in_a_tab = "किसी टैब पर लौटने पर भी Claude को कार्ड नंबर नहीं दिखता"
-# en: It doesn’t ask for a password that your browser filled in
-better.browser_filled_it = "ब्राउज़र का भरा हुआ पासवर्ड अब नहीं माँगता"
-# en: It hides passwords and cards on pages in 29 more languages
-better.secrets_elsewhere = "29 और भाषाओं के पेजों पर पासवर्ड और कार्ड छिपाता है"
-# en: A question and its buttons are always in one language
-better.one_language = "सवाल और उसके बटन हमेशा एक ही भाषा में होते हैं"
-
-[news."0.5.0"]
-# en: Dardo’s windows in 50 languages: choose yours in General
-new.languages.does = "Dardo 50 भाषाओं में: “सामान्य” में अपनी भाषा चुनें"
-# en: “Yes to all” works in all 14 languages that it hears
-better.yes_to_all = "Dardo जो 14 भाषाएँ सुनता है, उन सबमें “Yes to all” काम करता है"
-
-[news."0.4.89"]
-# en: Claude no longer sees cards or passwords in windows behind
-better.no_secrets_behind = "पीछे की विंडो में भी Claude को अब बैंक कार्ड और पासवर्ड नहीं दिखते"
-# en: Your tick at “I’m not a robot” counts in a window behind, too
-better.robot_behind = "“मैं रोबोट नहीं हूं”: पीछे की विंडो में किया टिक भी Dardo को दिखता है"
-
-[news."0.4.88"]
-# en: Done
-new.done.says = "Done"
-# en: It goes on from there
-new.done.does = "कर दिया: यह वहीं से आगे बढ़ता है"
-# en: When it shows you what only you can do
-new.done.first = "जब यह ऐसा काम दिखाए जो सिर्फ़ आप कर सकते हैं"
-# en: “I’m not a robot”: you tick it, and Dardo does the rest
-better.not_a_robot = "“मैं रोबोट नहीं हूं”: टिक आप करते हैं, बाकी सब Dardo करता है"
-# en: In the app you use, Claude no longer sees cards or passwords
-better.sees_no_secrets = "आपके सामने खुले ऐप में Claude को अब बैंक कार्ड और पासवर्ड नहीं दिखते"
-# en: If a payment fails, the next try waits for your “yes, pay”
-better.next_try_waits = "पेमेंट न हो पाए, तो अगली कोशिश आपके “yes, pay” का इंतज़ार करती है"
-# en: So does a price that changes again and again
-better.moving_price_waits = "कीमत बार-बार बदले, तब भी यह इसी तरह इंतज़ार करता है"
-
-[news."0.4.87"]
-# en: Your Claude usage in the menu bar: turn it on in General
-new.claude_usage.does = "आपने Claude कितना इस्तेमाल किया, मेन्यू बार में: “सामान्य” में चालू करें"
-# en: The arrow shows when Dardo thinks, also between two steps
-better.arrow_thinks = "तीर दिखाता है कि Dardo कब सोच रहा है, दो स्टेप के बीच भी"
-# en: In a form it knows what a list says, even one that looks empty
-better.reads_lists = "फ़ॉर्म में इसे पता रहता है कि लिस्ट में क्या चुना हुआ है, चाहे वह खाली दिखे"
-
-[news."0.4.86"]
-# en: Buy it
-new.buy_it.says = "Buy it"
-# en: A card: how much, and which shop
-new.buy_it.does = "खरीदने से पहले स्क्रीन पर एक कार्ड: कितनी रकम, कौन-सी दुकान"
-# en: At the last button of a shop
-new.buy_it.first = "किसी ऑनलाइन दुकान के आखिरी बटन पर"
-# en: Only “yes, pay” pays: after a “yes” alone the words nod
-better.only_yes_pay = "पेमेंट सिर्फ़ “yes, pay” से होता है: अकेले “yes” पर बस कार्ड के शब्द हिलते हैं"
-# en: If the price changes while it waits, it asks again
-better.price_changes = "इंतज़ार के दौरान कीमत बदल जाए, तो फिर से पूछता है"
-# en: “Paid” shows only when the shop confirms the order
-better.shows_paid = "“पेमेंट हो गया” तभी दिखता है, जब दुकान ऑर्डर कन्फ़र्म करे"
-
-[news."0.4.85"]
-# en: Go to the third
-new.go_to_third.says = "Go to the third"
-# en: That tab: its number is enough
-new.go_to_third.does = "तीसरे टैब पर जाता है: बस नंबर काफ़ी है"
-# en: In the terminal
-new.go_to_third.first = "टर्मिनल में"
-# en: Go to the next one
-new.go_to_next.says = "Go to the next one"
-# en: “Go to the previous one” goes back
-new.go_to_next.does = "वापस जाने के लिए “Go to the previous one”"
-# en: After going to a tab
-new.go_to_next.first = "किसी टैब पर जाने के बाद"
-# en: It never pays a second time by itself: it asks you
-better.never_pays_again = "अपने आप दूसरी बार पेमेंट कभी नहीं करता: आपसे पूछता है"
-# en: A tab by its number: “tab three”, in all 14 languages
-better.tab_by_number = "टैब अपने नंबर से: “tab three”, उन 14 भाषाओं में जो यह समझता है"
-# en: After a search it goes on at once
-better.after_a_search = "खोजने के बाद तुरंत आगे बढ़ता है"
-
-[news."0.4.84"]
-# en: With two Anas it asks which one, also at “At once”
-better.which_ana = "दो लोगों का नाम राहुल हो, तो पूछता है कि कौन-सा, “तुरंत” में भी"
-
-[news."0.4.83"]
-# en: Yes to all
-new.yes_to_all.says = "Yes to all"
-# en: It asks no more about that request
-new.yes_to_all.does = "हर सवाल पर हाँ: उस काम के बारे में फिर नहीं पूछता"
-# en: When it asks too much
-new.yes_to_all.first = "जब यह बहुत ज़्यादा पूछे"
-# en: “At once” no longer stops to ask at each step
-better.at_once_no = "“तुरंत” में अब हर स्टेप पर पूछने के लिए नहीं रुकता"
-# en: “Pay” in what you dictate to Claude is no payment any more
-better.pay_dictate_claude = "Claude को लिखवाई गई बात में “pay” अब पेमेंट नहीं माना जाता"
-# en: What you think of Claude’s work gets there with no question
-better.what_you_think = "Claude के काम पर आपकी राय बिना किसी सवाल के उस तक पहुँचती है"
-# en: It fills in Figma’s number fields without a stop at each
-better.fills_figma_s = "Figma के नंबर वाले फ़ील्ड हर एक पर रुके बिना भरता है"
-
-[news."0.4.82"]
-# en: Do what this note says
-new.this_note_says.says = "Do what this note says"
-# en: Step by step, to its end
-new.this_note_says.does = "एक-एक स्टेप करके, आखिर तक"
-# en: With a note of steps in front
-new.this_note_says.first = "जब स्टेप वाला नोट सामने हो"
-# en: Write to each of these people
-new.write_each_these.says = "Write to each of these people"
-# en: One yes for all of them
-new.write_each_these.does = "सबके लिए एक ही बार “yes” बोलना"
-# en: With three people or more
-new.write_each_these.first = "जब तीन या ज़्यादा लोग हों"
-# en: After a stop, “go on” takes up its list where it was
-better.after_stop_go = "रुकने के बाद “go on” बोलने पर लिस्ट वहीं से आगे चलती है"
-# en: After six tries that fail it stops, and says at what
-better.after_six_tries = "छह नाकाम कोशिशों के बाद रुक जाता है और बताता है कि कहाँ अटका"
-# en: Its list has up to 40 steps, and says which it left out
-better.list_up_40 = "इसकी लिस्ट में 40 तक स्टेप होते हैं, और यह छूटे स्टेप भी बताता है"
-
-[news."0.4.81"]
-# en: Short orders run at once in all 14 languages
-new.short_orders_run.does = "यह जो 14 भाषाएँ समझता है, उनमें छोटी कमांड तुरंत चलती हैं"
-# en: “Onglet suivant” and “Nächster Tab” need no Claude
-better.onglet_suivant_nachster = "“Onglet suivant” और “Nächster Tab” को Claude की ज़रूरत नहीं"
-# en: “Ouvre Notes” opens the app as soon as you have said it
-better.ouvre_notes_opens = "“Ouvre Notes” बोलते ही ऐप खुल जाता है"
-
-[news."0.4.80"]
-# en: All of Dardo is in one window, with a list
-new.all_dardo_window.does = "पूरा Dardo एक ही विंडो में, पेजों की लिस्ट के साथ"
-# en: What you can say, and what is new, each on a page
-new.can_say_new.does = "आप क्या कह सकते हैं और नया क्या है, दोनों के अपने पेज"
-# en: What it shows can be in English or in Spanish
-new.shows_can_english.does = "यह जो दिखाता है, वह अंग्रेज़ी या स्पेनिश में हो सकता है"
-# en: Your list stays small in the corner
-new.list_stays_small.does = "आपकी लिस्ट कोने में छोटी-सी दिखती रहती है"
-# en: “Yes”, “no” and “stop” work in 14 languages
-new.yes_stop_work.does = "“Yes”, “no” और “stop” उन 14 भाषाओं में चलते हैं, जो यह समझता है"
-# en: Remember that I use Safari
-new.remember_use_safari.says = "Remember that I use Safari"
-# en: It goes by that from then on
-new.remember_use_safari.does = "इसके बाद यह उसी हिसाब से चलता है"
-# en: With what it should know
-new.remember_use_safari.first = "इसे जो पता होना चाहिए, वह बोलें"
-# en: Turn on Wi-Fi
-new.turn_wi_fi.says = "Turn on Wi-Fi"
-# en: Presses the switch, if it is off
-new.turn_wi_fi.does = "स्विच बंद हो, तो उसे दबाता है"
-# en: Where there is one
-new.turn_wi_fi.first = "जहाँ ऐसा स्विच हो"
-# en: Before it pays it asks, and only “yes, pay” is a yes
-better.before_pays_asks = "पेमेंट से पहले पूछता है, और सिर्फ़ “yes, pay” को हाँ मानता है"
-# en: To send, to pay and to type passwords: a switch for each
-better.send_pay_type = "भेजने, पेमेंट करने और पासवर्ड टाइप करने के अलग-अलग स्विच"
-# en: Menus go by their name, too: “press Export”
-better.menus_go_their = "मेन्यू भी अपने नाम से चलते हैं: “press Export”"
-# en: A button is found by the first line of what it says
-better.button_found_first = "बटन पर लिखी पहली लाइन से ही बटन मिल जाता है"
-# en: “Open the camera settings” opens that page of Privacy
-better.open_camera_settings = "“Open the camera settings” गोपनीयता का वही पेज खोलता है"
-# en: It waits for a slow page before it says “not sent”
-better.waits_slow_page = "“नहीं भेजा गया” कहने से पहले धीमे पेज का इंतज़ार करता है"

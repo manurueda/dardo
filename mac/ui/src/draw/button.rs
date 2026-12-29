@@ -221,7 +221,7 @@ impl Button {
         let Some(phrase) = &on.phrase else { return true };
         let place = self.convertPoint_fromView(event.locationInWindow(), None);
         let whole = self.bounds();
-        phrase::button(phrase, whole)
+        phrase::place(phrase, whole)
             .is_some_and(|(_, button)| self.mouse_inRect(place, seen(self, whole.size.width, button)))
     }
 

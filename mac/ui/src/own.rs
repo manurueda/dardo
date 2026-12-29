@@ -27,6 +27,8 @@ pub struct Own {
     pub say: String,
     /// Which kind of that they look at. `None`: they see all of them, on tiles.
     pub topic: Option<usize>,
+    /// What they have tried there, by its words.
+    pub tried: BTreeSet<&'static str>,
     /// They see what the versions before the last ones brought, too.
     pub older: bool,
     /// Which of what they asked for they look at there, by when they said it. `None`:
@@ -121,6 +123,7 @@ impl Default for Own {
             search: String::new(),
             say: String::new(),
             topic: None,
+            tried: BTreeSet::new(),
             older: false,
             order: None,
             forgets: false,

@@ -1882,13 +1882,627 @@ select_all = "Selecteer alles"
 # en: Close
 close = "Sluit"
 
+[learn]
+# en: Try it
+try_it = "Probeer het"
+# en: Nothing has these words
+none_found = "Niets met deze woorden"
+# en: Good to know
+facts = "Goed om te weten"
+
+[learn.talk]
+# en: Talk and stop
+title = "Praten en stoppen"
+
+# en: Stop
+stop.says = "Stop"
+# en: while it works
+stop.first = "terwijl hij bezig is"
+# en: leaves all that it is doing
+stop.does = "houdt op met alles waar hij mee bezig is"
+# en: Stop
+stop.hears = "Stop"
+
+# en: Control twice
+hold_them.says = "Twee keer Control"
+
+# en: Cancel
+cancel.says = "Annuleren"
+# en: in its countdown, or when it asks
+cancel.first = "bij het aftellen of bij een vraag"
+# en: sends, deletes or pays nothing
+cancel.does = "verstuurt, verwijdert of betaalt niets"
+
+# en: Yes
+yes.says = "Ja"
+# en: when it asks you
+yes.first = "als hij je iets vraagt"
+
+# en: Yes to all
+yes_to_all.says = "Ja op alles"
+# en: when it asks too much
+yes_to_all.first = "als hij te veel vraagt"
+# en: Delete “April invoice”
+yes_to_all.asks = "‘Factuur april’ verwijderen"
+
+# en: Done
+done.says = "Klaar"
+# en: when it shows you what only you can do
+done.first = "als hij je iets laat zien wat alleen jij kunt doen"
+
+# en: Stop listening
+stop_listening.says = "Stop met luisteren"
+# en: when you talk to somebody else
+stop_listening.first = "als je met iemand anders praat"
+# en: turns its microphone off, until you turn it on again
+stop_listening.does = "zet zijn microfoon uit, tot jij hem weer aanzet"
+
+# en: Control twice
+control_twice.says = "Twee keer Control"
+# en: turns its microphone off, or on again
+control_twice.does = "zet zijn microfoon uit, of weer aan"
+
+# en: Report this
+report.says = "Meld dit"
+# en: after something failed
+report.first = "als er iets is misgegaan"
+# en: writes what went wrong, for you to send
+report.does = "schrijft op wat er misging, en jij verstuurt het"
+
+# en: Just talk: it listens from the start
+just_talk.does = "Praat gewoon: hij luistert vanaf het begin"
+
+# en: It can listen only while you hold the keys: see General
+only_the_keys.does = "Alleen luisteren zolang je de toetsen vasthoudt: zie ‘Algemeen’"
+
+# en: Touch the mouse or the keyboard, and it stops
+touch.does = "Raak de muis of het toetsenbord aan, en hij stopt"
+
+# en: Before it does what you did not ask for, it waits, so that you can cancel
+waits_first.does = "Voordat hij iets doet waar je niet om hebt gevraagd, wacht hij, zodat je kunt annuleren"
+
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+not_a_robot.does = "‘Ik ben geen robot’: jij vinkt het aan en Dardo doet de rest"
+
+# en: It hears nothing while you are on a call
+on_a_call.does = "Zolang je aan het bellen bent, hoort hij niets"
+
+# en: It understands 14 languages, and answers in yours
+languages.does = "Hij verstaat 14 talen en antwoordt in jouw taal"
+
+[learn.apps]
+# en: Apps and tabs
+title = "Apps en tabbladen"
+
+# en: Open Notes
+open_an_app.says = "Open Notities"
+# en: goes to it if it is open
+open_an_app.does = "is de app al open, dan gaat hij ernaartoe"
+
+# en: Open wikipedia.org
+open_a_page.says = "Open wikipedia.org"
+
+# en: Go to the Budget tab
+go_to_a_tab.says = "Ga naar het tabblad Budget"
+# en: when you have it open
+go_to_a_tab.first = "als dat tabblad open is"
+# en: whichever app has it
+go_to_a_tab.does = "in welke app het ook staat"
+
+# en: Next tab
+next_tab.says = "Volgende tabblad"
+# en: in an app with tabs
+next_tab.first = "in een app met tabbladen"
+# en: “previous tab” goes back
+next_tab.does = "‘vorige tabblad’ gaat terug"
+
+# en: Go to the next one
+go_to_next.says = "Ga naar de volgende"
+# en: after going to a tab
+go_to_next.first = "na het wisselen van tabblad"
+# en: “go to the previous one” goes back
+go_to_next.does = "‘ga naar de vorige’ gaat terug"
+
+# en: New tab
+new_tab.says = "Nieuw tabblad"
+# en: in a browser or the terminal
+new_tab.first = "in een browser of de terminal"
+# en: “close this tab” closes it
+new_tab.does = "‘sluit dit tabblad’ doet het weer dicht"
+
+# en: Close the other tabs
+close_the_others.says = "Sluit de andere tabbladen"
+# en: in a browser
+close_the_others.first = "in een browser"
+# en: only this one stays
+close_the_others.does = "alleen dit tabblad blijft open"
+
+# en: Move this tab to the end
+move_a_tab.says = "Zet dit tabblad achteraan"
+# en: in a browser
+move_a_tab.first = "in een browser"
+# en: drags it there, and checks that it has arrived
+move_a_tab.does = "sleept het daarheen en kijkt of het er staat"
+
+# en: Go through my tabs, three seconds each
+go_through_tabs.says = "Ga mijn tabbladen langs, elk drie seconden"
+# en: with some open
+go_through_tabs.first = "als er meerdere open zijn"
+# en: shows you one after another
+go_through_tabs.does = "laat ze een voor een zien"
+
+# en: Go to the other window
+other_window.says = "Ga naar het andere venster"
+# en: with two windows of an app
+other_window.first = "als een app twee vensters heeft"
+
+# en: Press Save
+press_a_button.says = "Druk op Bewaar"
+# en: where there is one
+press_a_button.first = "waar zo’n knop is"
+
+[learn.messages]
+# en: Messages
+title = "Berichten"
+
+# en: Tell Ana I’m late
+tell_somebody.says = "Zeg tegen Ana dat ik later ben"
+# en: where you have a chat with Ana
+tell_somebody.first = "waar je met Ana chat"
+# en: writes it in her chat, and sends it
+tell_somebody.does = "schrijft het in jullie chat en verstuurt het"
+# en: Send “I’m late” to Ana
+tell_somebody.announces = "‘Ik ben later’ naar Ana versturen"
+
+# en: Answer Bruno: see you on Thursday
+answer.says = "Antwoord Bruno: we zien elkaar donderdag"
+# en: with his message in front
+answer.first = "als zijn bericht openstaat"
+
+# en: Write to Ana, but ask me first
+ask_me_first.says = "Stuur Ana een bericht, maar vraag het me eerst"
+
+# en: Write to each of these people
+write_to_each.says = "Stuur elk van deze mensen een bericht"
+# en: with three people or more
+write_to_each.first = "vanaf drie mensen"
+# en: shows you all the messages, and one yes sends them
+write_to_each.does = "laat je alle berichten zien, en met één ja worden ze verstuurd"
+
+# en: Not to Theo
+not_to.says = "Niet naar Theo"
+# en: while it writes to several
+not_to.first = "als hij aan meer mensen schrijft"
+# en: the others get theirs
+not_to.does = "de anderen krijgen hun bericht wel"
+
+# en: With two Anas it asks which one, also at “At once”
+which_ana.does = "Bij twee Anna’s vraagt hij welke je bedoelt, ook met ‘Meteen’"
+
+[learn.write]
+# en: Write
+title = "Schrijven"
+
+# en: Write a shopping list
+write_for_me.says = "Schrijf een boodschappenlijst"
+# en: where you can write
+write_for_me.first = "waar je kunt typen"
+# en: Milk, bread, coffee, tomatoes
+write_for_me.types = "Melk, brood, koffie, tomaten"
+
+# en: Type I’ll be late
+dictate.says = "Typ: ik ben wat later"
+# en: where you can write
+dictate.first = "waar je kunt typen"
+# en: word for word, up to two minutes
+dictate.does = "woord voor woord, tot twee minuten lang"
+
+# en: Add that I’ll call you
+add_to_it.says = "Zet erbij dat ik je bel"
+# en: where you wrote something
+add_to_it.first = "waar je iets hebt geschreven"
+
+# en: Send it
+send_it.says = "Verstuur maar"
+# en: after you dictated something
+send_it.first = "als je iets hebt gedicteerd"
+
+# en: Undo
+undo.says = "Maak dat ongedaan"
+
+# en: Press enter
+press_a_key.says = "Druk op Enter"
+
+# en: In a form it knows what a list says, even one that looks empty
+reads_lists.does = "In formulieren leest hij ook keuzelijsten die leeg lijken"
+
+[learn.read]
+# en: Read and find
+title = "Lezen en vinden"
+
+# en: What’s on my screen?
+on_my_screen.says = "Wat staat er op mijn scherm?"
+# en: tells you in a few words
+on_my_screen.does = "vertelt het je in een paar woorden"
+# en: A mail from Marta: she asks whether lunch on Thursday is still on.
+on_my_screen.answers = "Een e-mail van Marta: ze vraagt of de lunch van donderdag nog doorgaat."
+
+# en: When is lunch with Marta?
+when_is.says = "Wanneer is de lunch met Marta?"
+# en: looks it up, and tells you
+when_is.does = "zoekt het op en vertelt het je"
+
+# en: And tomorrow?
+and_tomorrow.says = "En morgen?"
+# en: after another question
+and_tomorrow.first = "na een andere vraag"
+# en: it knows what you talked about
+and_tomorrow.does = "hij weet nog waar jullie het over hadden"
+
+# en: Show me where the clock is
+show_me.says = "Laat me zien waar de klok is"
+# en: points at it, and clicks nothing
+show_me.does = "wijst ernaar en klikt nergens op"
+
+# en: Scroll down
+scroll.says = "Scrol naar beneden"
+
+# en: Go to the part about prices
+go_to_a_part.says = "Ga naar het gedeelte over de prijzen"
+# en: on a page with parts
+go_to_a_part.first = "op een pagina met kopjes"
+# en: “next section” goes on
+go_to_a_part.does = "met ‘volgende gedeelte’ gaat hij verder"
+
+# en: Click the first link
+first_link.says = "Klik op de eerste link"
+
+# en: Go back
+go_back.says = "Ga terug"
+# en: in a browser
+go_back.first = "in een browser"
+# en: “reload” loads the page again
+go_back.does = "‘vernieuw de pagina’ laadt die opnieuw"
+
+# en: Again
+again.says = "Nog een keer"
+# en: right after it
+again.first = "meteen daarna"
+# en: repeats the last scroll, volume or brightness
+again.does = "herhaalt het laatste: scrollen, volume of helderheid"
+
+[learn.mac]
+# en: Your Mac
+title = "Je Mac"
+
+# en: Turn on Night Shift
+settings_of_the_mac.says = "Zet Night Shift aan"
+# en: Night Shift is on.
+settings_of_the_mac.answers = "Night Shift staat aan."
+
+# en: Turn on Wi-Fi
+turn_on_a_switch.says = "Zet de wifi aan"
+# en: where there is one
+turn_on_a_switch.first = "waar er een is"
+# en: presses the switch, if it is off
+turn_on_a_switch.does = "drukt op de schakelaar als die uit staat"
+
+# en: Louder
+louder.says = "Zet het harder"
+
+# en: Pause the music
+pause_the_music.says = "Zet de muziek op pauze"
+# en: while it plays
+pause_the_music.first = "als er muziek speelt"
+
+# en: More brightness
+brightness.says = "Maak het scherm lichter"
+# en: on the screen of the Mac itself
+brightness.first = "op het scherm van de Mac zelf"
+# en: “less brightness” dims it
+brightness.does = "of ‘maak het scherm donkerder’"
+
+[learn.files]
+# en: Files
+title = "Bestanden"
+
+# en: Open the Downloads folder
+open_a_folder.says = "Open de map Downloads"
+
+# en: Tidy Downloads in the background
+in_the_background.says = "Ruim op de achtergrond mijn downloads op"
+
+# en: Press Export as PDF
+press_in_a_menu.says = "Druk op Exporteer als pdf"
+# en: in an app that has it
+press_in_a_menu.first = "in een app die dat kan"
+# en: finds it in the menus, and opens none
+press_in_a_menu.does = "vindt het in de menu’s, zonder er een te openen"
+
+# en: Take a screenshot
+take_a_picture.says = "Maak een schermafbeelding"
+# en: saves a picture of the screen
+take_a_picture.does = "bewaart een afbeelding van het scherm"
+
+# en: Copy the screen
+copy_the_screen.says = "Kopieer het scherm"
+
+[learn.list]
+# en: Your list
+title = "Je lijst"
+
+# en: Put milk on my list
+put_on_the_list.says = "Zet melk op mijn lijst"
+# en: Call Marta / Book the train / Buy milk
+put_on_the_list.to_do = "Marta bellen / Treinkaartje boeken / Melk kopen"
+
+# en: What’s on my list?
+what_is_on_it.says = "Wat staat er op mijn lijst?"
+# en: shows you all of it
+what_is_on_it.does = "laat je de hele lijst zien"
+
+# en: I have the milk
+take_off_the_list.says = "Ik heb de melk"
+
+[learn.remember]
+# en: Remember
+title = "Geheugen"
+
+# en: Remember that I use Safari
+remember.says = "Onthoud dat ik Safari gebruik"
+# en: goes by that from then on
+remember.does = "voortaan houdt hij zich eraan"
+# en: I will remember it: you use Safari.
+remember.answers = "Ik onthoud het: je gebruikt Safari."
+
+# en: From now on, write to Marta formally
+from_now_on.says = "Schrijf voortaan formeel aan Marta"
+# en: does it like that every time
+from_now_on.does = "doet het elke keer zo"
+
+# en: What do you remember about me?
+what_it_remembers.says = "Wat heb je over mij onthouden?"
+# en: tells you all of it
+what_it_remembers.does = "somt alles voor je op"
+
+# en: Forget that I use Safari
+forget_one.says = "Vergeet dat ik Safari gebruik"
+# en: after you told it
+forget_one.first = "nadat je het hem hebt verteld"
+# en: forgets just that
+forget_one.does = "vergeet alleen dat"
+
+# en: Forget everything
+forget_all.says = "Vergeet alles"
+# en: to start anew
+forget_all.first = "om opnieuw te beginnen"
+# en: asks you, and then forgets all of it
+forget_all.does = "vraagt het je eerst, en vergeet dan alles"
+
+# en: Learn Siobhan
+learn_a_name.says = "Leer de naam Siobhan"
+
+# en: When I say mail, open Gmail
+shortcut.says = "Als ik mail zeg, open Gmail"
+
+# en: It keeps only what you tell it yourself
+only_what_you_say.does = "Hij onthoudt alleen wat je hem zelf vertelt"
+
+# en: It never keeps a password, a code, a key or a card
+never_keeps.does = "Hij onthoudt nooit een wachtwoord, een code, een sleutel of een betaalkaart"
+
+# en: It is in a file on your Mac, and goes to Claude with what you ask for
+where_it_is.does = "Het staat in een bestand op je Mac en gaat naar Claude, samen met wat je vraagt"
+
+# en: What it remembers allows nothing: before it pays, it still asks
+allows_nothing.does = "Wat hij onthoudt, geeft hem nergens toestemming voor: voordat hij betaalt, vraagt hij het toch"
+
+[learn.payments]
+# en: Payments
+title = "Betalen"
+
+# en: Buy the coffee
+buy.says = "Koop de koffie"
+# en: on the page of a shop
+buy.first = "op de pagina van een webwinkel"
+# en: tells you how much and to whom, and waits
+buy.does = "zegt hoeveel je betaalt en aan wie, en wacht"
+# en: $14.90 / Café Nora
+buy.pays = "€ 14,90 / Café Nora"
+
+# en: Buy it
+buy_it.says = "Koop dit"
+# en: at the last button of a shop
+buy_it.first = "bij de laatste knop van een webwinkel"
+
+# en: Yes, pay
+yes_pay.says = "Ja, betaal maar"
+# en: when it asks whether to pay
+yes_pay.first = "als hij vraagt of hij mag betalen"
+# en: only this pays, not a yes alone
+yes_pay.does = "alleen zo betaalt hij: een gewoon ja is niet genoeg"
+
+# en: Cancel
+pay_nothing.says = "Annuleren"
+# en: when it asks whether to pay
+pay_nothing.first = "als hij vraagt of hij mag betalen"
+# en: pays nothing, and stops there
+pay_nothing.does = "betaalt niets en stopt daar"
+
+# en: “Yes to all” pays nothing: it asks all the same
+not_with_the_rest.does = "Met ‘ja op alles’ betaalt hij niets: dat vraagt hij toch"
+
+# en: If the price changes while it waits, it asks again
+price_changes.does = "Verandert de prijs terwijl Dardo wacht, dan vraagt hij opnieuw"
+
+# en: “Paid” shows only when the shop confirms the order
+shows_paid.does = "‘Betaald’ staat er pas als de winkel de bestelling bevestigt"
+
+# en: It never pays a second time by itself: it asks you
+never_pays_again.does = "Hij betaalt nooit uit zichzelf een tweede keer: hij vraagt het je"
+
+# en: To let it pay without asking, turn on Pay in Before it acts
+pays_without_asking.does = "Mag hij betalen zonder het te vragen? Zet dat aan in Voordat hij iets doet > Betalen"
+
+# en: Even then you have three seconds to say “cancel”
+can_be_stopped.does = "Ook dan heb je drie seconden om ‘annuleren’ te zeggen"
+
+[learn.long]
+# en: Long jobs
+title = "Lange taken"
+
+# en: Do what this note says
+steps_of_a_note.says = "Doe wat er in deze notitie staat"
+# en: with a note of steps in front
+steps_of_a_note.first = "open notitie met stappen"
+# en: does its steps one by one, to the end
+steps_of_a_note.does = "doet de stappen een voor een, tot het einde"
+# en: Read the note / Book the table / Write to Bruno / Put it in the calendar
+steps_of_a_note.steps = "Notitie lezen / Tafel reserveren / Bruno schrijven / In de agenda zetten"
+
+# en: Not the milk
+not_that_one.says = "De melk niet"
+# en: while it works on a list
+not_that_one.first = "terwijl hij een lijst afwerkt"
+# en: leaves that out, and does the rest
+not_that_one.does = "slaat dat over en doet de rest"
+
+# en: Go on
+go_on.says = "Ga verder"
+# en: after you stopped it
+go_on.first = "nadat je hem hebt gestopt"
+# en: takes up its list where it was
+go_on.does = "gaat verder waar hij in zijn lijst was gebleven"
+
+# en: Work behind my windows
+behind_my_windows.says = "Werk achter mijn vensters"
+# en: when you need your mouse
+behind_my_windows.first = "als je je muis nodig hebt"
+
+# en: Ask for three things or more, and a list shows how far it is
+three_things.does = "Vraag drie dingen of meer, en een lijst laat zien hoe ver hij is"
+
+# en: What you ask for meanwhile waits its turn
+waits_its_turn.does = "Wat je intussen vraagt, komt daarna aan de beurt"
+
+# en: Without internet it waits, and goes on when it is back
+without_internet.does = "Zonder internet wacht hij, en hij gaat verder als het terug is"
+
+# en: It closes the pages that it opened to look something up
+closes_its_pages.does = "Pagina’s die hij opende om iets op te zoeken, sluit hij weer"
+
+[learn.claude]
+# en: Claude Code
+title = "Claude Code"
+
+# en: Tell it to run the tests
+tell_it_more.says = "Zeg tegen Claude: draai de tests"
+# en: with Claude Code in front
+tell_it_more.first = "als Claude Code vooraan staat"
+# en: writes it there, and sends it
+tell_it_more.does = "typt het daar en verstuurt het"
+# en: Claude Code has your message now.
+tell_it_more.answers = "Claude Code heeft je bericht nu."
+
+# en: Tell it yes
+tell_it_yes.says = "Zeg ja tegen Claude"
+# en: when Claude Code asks you
+tell_it_yes.first = "als Claude Code je iets vraagt"
+# en: answers its question
+tell_it_yes.does = "beantwoordt de vraag van Claude Code"
+
+# en: with the terminal open
+tell_me_when_done.first = "als de terminal open is"
+
+# en: with Claude Code in front
+when_it_finishes.first = "als Claude Code vooraan staat"
+
+# en: Three
+third_tab.says = "Drie"
+# en: with the terminal open
+third_tab.first = "als de terminal open is"
+
+# en: Go to the third
+go_to_third.says = "Ga naar de derde"
+# en: in the terminal
+go_to_third.first = "in de terminal"
+
+# en: Go to the last tab
+last_tab.says = "Ga naar het laatste tabblad"
+# en: in the terminal or a browser
+last_tab.first = "in de terminal of een browser"
+# en: however many there are
+last_tab.does = "hoeveel het er ook zijn"
+
+# en: It tells you once Claude Code has your message
+has_your_message.does = "Hij laat het je weten zodra Claude Code je bericht heeft"
+
+# en: Claude Code can ask it for things, if you allow it in General
+may_ask.does = "Claude Code kan hem om dingen vragen, als je dat toestaat in Algemeen"
+
+[learn.dardo]
+# en: Dardo
+title = "Dardo"
+
+# en: What’s new?
+whats_new.says = "Wat is er nieuw?"
+
+# en: Open Dardo’s settings
+settings.says = "Open de instellingen van Dardo"
+
+# en: Open Dardo’s history
+history.says = "Open de geschiedenis van Dardo"
+# en: your last 200 requests, step by step
+history.does = "je laatste 200 opdrachten, stap voor stap"
+
+# en: How much have you used today?
+tokens.says = "Hoeveel heb je vandaag verbruikt?"
+
+# en: Hide the arrow beside my mouse
+hide_the_arrow.says = "Verberg de pijl naast mijn muis"
+
+# en: I want to mute you with Option and Space
+other_keys.says = "Ik wil je dempen met Option en spatie"
+
+# en: Close the cards
+close_the_cards.says = "Sluit de kaarten"
+# en: when there is one
+close_the_cards.first = "als er een op het scherm staat"
+# en: clears what Dardo put on the screen
+close_the_cards.does = "haalt weg wat Dardo op het scherm heeft gezet"
+
+# en: Shift, Command and Space
+open_its_menu.says = "Shift, Command en spatie"
+# en: opens its menu, in any app
+open_its_menu.does = "opent zijn menu, in elke app"
+
+# en: Point at a card: it stays, and you can copy it
+point_at_a_card.does = "Houd de muis op een kaart: die blijft staan, en je kunt hem kopiëren"
+
+# en: It is in your screenshots, until you turn that off in General
+in_screenshots.does = "Hij staat op je schermafbeeldingen, tot je dat uitzet in Algemeen"
+
+# en: Dardo’s windows in 50 languages: choose yours in General
+its_languages.does = "Dardo in 50 talen: kies de jouwe in ‘Algemeen’"
+
+# en: Your Claude usage in the menu bar: turn it on in General
+claude_usage.does = "Je Claude-gebruik in de menubalk: zet het aan in ‘Algemeen’"
+
+# en: It keeps itself up to date, while you are not using it
+updates.does = "Hij werkt zichzelf bij terwijl je hem niet gebruikt"
+
+# en: It can keep your requests for 14 days, on your Mac
+keeps_requests.does = "Hij kan je opdrachten 14 dagen bewaren, op je Mac"
+
+# en: It can record your voice, to find out what it misheard
+records.does = "Hij kan je stem opnemen, om uit te zoeken wat hij verkeerd heeft verstaan"
+
+# en: VoiceOver reads its answers and its buttons
+voice_over.does = "VoiceOver leest zijn antwoorden en knoppen voor"
+
 [news]
 # en: Older
 older = "Ouder"
-# en: New
-is_new = "Nieuw"
-# en: Better
-is_better = "Beter"
 
 # en: {number}, today
 today = "{number}, vandaag"
@@ -1896,265 +2510,3 @@ today = "{number}, vandaag"
 yesterday = "{number}, gisteren"
 # en: {number}, {date}
 dated = "{number}, {date}"
-
-[news."0.6.0"]
-# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
-new.others_think.does = "Dardo kan met andere AI’s denken, zoals ChatGPT of Gemini"
-# en: How to change it: “Models”, on Dardo’s page at GitHub
-new.how_to_change.does = "Zo wissel je: ‘Models’ op Dardo’s pagina op GitHub"
-# en: Dardo is tried with Claude: report what fails with yours
-new.tried_with_claude.does = "Dardo wordt getest met Claude: meld problemen met jouw AI"
-# en: Whoever thinks gets your words and screen, not your voice
-new.what_it_gets.does = "De AI krijgt je woorden en je scherm, niet je stem"
-# en: With an AI on this Mac, your screen stays here too
-new.on_this_mac.does = "Met een AI op deze Mac blijft ook je scherm hier"
-# en: A small AI is for single typed steps, not for your voice
-new.small_ones.does = "Een kleine AI is voor losse getypte stappen, niet voor je stem"
-# en: If you change nothing, Claude thinks for Dardo as before
-new.nothing_changes.does = "Verander je niets, dan blijft Dardo met Claude denken"
-# en: After “don’t delete anything”, commands that delete wait too
-better.commands_wait = "Na ‘don’t delete anything’ wachten ook verwijdercommando’s"
-
-[news."0.5.8"]
-# en: The menu shows which Claude account pays
-new.whose_account.does = "Het menu toont welk Claude-account Dardo gebruikt"
-# en: Dardo no longer signs you out of Claude Code
-better.signs_nobody_out = "Dardo logt je niet meer uit bij Claude Code"
-# en: A noise is no longer taken for your “yes”
-better.noise_is_no_yes = "Een geluid geldt niet meer als jouw ‘ja’"
-# en: If it didn’t hear your answer, the question says so
-better.says_not_heard = "Als Dardo je antwoord niet hoorde, staat dat bij de vraag"
-# en: A message that repeats asks for one “yes”, not one each time
-better.one_yes = "Voor een bericht dat zich herhaalt, is één ‘ja’ genoeg"
-# en: “Remember that…” is kept in your own words
-better.remembers = "‘Onthoud dat…’ bewaart Dardo in je eigen woorden"
-# en: “Work behind my windows” is in Settings, under General
-better.works_behind = "‘Werk achter mijn vensters’ staat in Instellingen > Algemeen"
-# en: With it on, Claude sees the app behind your windows
-better.sees_behind = "Staat het aan, dan ziet Claude de app achter je vensters"
-# en: A report leaves out what Dardo remembers of you
-better.report_leaves_out = "Wat Dardo over je onthoudt, staat niet in een probleemmelding"
-
-[news."0.5.6"]
-# en: Writing about payments in Google Docs is no longer a payment
-better.only_writes = "Over betalingen schrijven in Google Docs is geen betaling meer"
-# en: What repeats waits when your Claude plan is used up
-better.waits_for_plan = "Wat zich herhaalt, wacht als je Claude-tegoed op is"
-# en: What keeps failing stops after half an hour and tells you
-better.gives_up = "Wat steeds mislukt, stopt na een half uur en zegt het je"
-# en: What it has found stays until you have read it
-better.stays_unread = "Wat hij vindt, blijft staan tot je het hebt gelezen"
-
-[news."0.5.5"]
-# en: Show me the list
-new.show_list.says = "Laat me de lijst zien"
-# en: Shows every step, and goes on working
-new.show_list.does = "Toont alle stappen en werkt door"
-# en: During a long task
-new.show_list.first = "Tijdens een lange taak"
-# en: Rest the pointer on the bar: the list opens, and it waits
-new.rest_on_it.does = "Zet de aanwijzer op de balk: de lijst opent en Dardo wacht"
-# en: The bar says who it writes to, not what
-better.to_whom = "De balk zegt aan wie hij schrijft, niet wat"
-
-[news."0.5.4"]
-# en: Every 10 minutes, see if Ana wrote
-new.every_so_often.says = "Kijk elke 10 minuten of Ana iets schreef"
-# en: Tells you once she has
-new.every_so_often.does = "En zegt het je dan"
-# en: With her chat open
-new.every_so_often.first = "Met haar chat open"
-# en: Every 50 minutes, tell me to get up
-new.remind_me.says = "Zeg elke 50 minuten dat ik moet opstaan"
-# en: Until you say “stop”
-new.remind_me.does = "Tot je ‘stop’ zegt"
-# en: With anything you like
-new.remind_me.first = "Met wat je wilt"
-# en: A ring in the menu bar shows when it is due: click it
-new.its_ring.does = "Een ring in de menubalk toont wanneer: klik erop"
-# en: Your Claude usage is now the number that /usage shows
-better.same_usage = "Je Claude-gebruik is nu het getal dat /usage toont"
-
-[news."0.5.3"]
-# en: A bar at the top shows the step a long task is at
-better.bar = "Een balk bovenaan toont bij welke stap een lange taak is"
-# en: Press that bar to see the whole list
-better.opens = "Klik op de balk en je ziet de hele lijst"
-
-[news."0.5.2"]
-# en: Saving a card or deleting a user is no longer a payment
-better.no_payment = "Een kaart bewaren of gebruiker wissen is geen betaling meer"
-# en: If it isn’t sure you said “yes, pay”, it asks again
-better.misheard_yes = "Niet zeker van ‘ja, betaal maar’? Dan vraagt hij het weer"
-# en: A page to sign in no longer holds Dardo up
-better.signs_in = "Een inlogpagina houdt Dardo niet meer op"
-# en: Say “save my birthday” and it remembers it
-better.saves_it = "Zeg ‘bewaar mijn verjaardag’ en hij onthoudt het"
-
-[news."0.5.1"]
-# en: “Not to Ana, Theo or Ada” takes all three off the list
-better.takes_off_three = "‘Niet aan Ana, Theo of Ada’ haalt alle drie van de lijst"
-# en: If it may be paid already, the next try waits for “yes, pay”
-better.may_be_paid_waits = "Misschien al betaald? Dan wacht hij op ‘ja, betaal maar’"
-# en: Claude sees no card number in a tab that comes back, either
-better.card_in_a_tab = "Ook terug op een tabblad ziet Claude geen kaartnummer"
-# en: It doesn’t ask for a password that your browser filled in
-better.browser_filled_it = "Vraagt niet om een wachtwoord dat je browser al invulde"
-# en: It hides passwords and cards on pages in 29 more languages
-better.secrets_elsewhere = "Verbergt wachtwoord en bankpas op pagina’s in nog 29 talen"
-# en: A question and its buttons are always in one language
-better.one_language = "Een vraag en de knoppen erbij zijn altijd in dezelfde taal"
-
-[news."0.5.0"]
-# en: Dardo’s windows in 50 languages: choose yours in General
-new.languages.does = "Dardo in 50 talen: kies de jouwe in ‘Algemeen’"
-# en: “Yes to all” works in all 14 languages that it hears
-better.yes_to_all = "‘Ja op alles’ werkt in alle 14 talen die Dardo hoort"
-
-[news."0.4.89"]
-# en: Claude no longer sees cards or passwords in windows behind
-better.no_secrets_behind = "Andere vensters: Claude ziet bankpas en wachtwoord ook niet"
-# en: Your tick at “I’m not a robot” counts in a window behind, too
-better.robot_behind = "‘Ik ben geen robot’: je vinkje telt ook in een venster erachter"
-
-[news."0.4.88"]
-# en: Done
-new.done.says = "Klaar"
-# en: It goes on from there
-new.done.does = "Hij gaat vanaf daar verder"
-# en: When it shows you what only you can do
-new.done.first = "Als hij je iets laat zien wat alleen jij kunt doen"
-# en: “I’m not a robot”: you tick it, and Dardo does the rest
-better.not_a_robot = "‘Ik ben geen robot’: jij vinkt het aan en Dardo doet de rest"
-# en: In the app you use, Claude no longer sees cards or passwords
-better.sees_no_secrets = "In je actieve app ziet Claude bankpas en wachtwoord niet meer"
-# en: If a payment fails, the next try waits for your “yes, pay”
-better.next_try_waits = "Mislukt een betaling, dan wacht hij opnieuw op ‘ja, betaal maar’"
-# en: So does a price that changes again and again
-better.moving_price_waits = "Hij wacht ook als de prijs steeds weer verandert"
-
-[news."0.4.87"]
-# en: Your Claude usage in the menu bar: turn it on in General
-new.claude_usage.does = "Je Claude-gebruik in de menubalk: zet het aan in ‘Algemeen’"
-# en: The arrow shows when Dardo thinks, also between two steps
-better.arrow_thinks = "De pijl toont wanneer Dardo nadenkt, ook tussen twee stappen"
-# en: In a form it knows what a list says, even one that looks empty
-better.reads_lists = "In formulieren leest hij ook keuzelijsten die leeg lijken"
-
-[news."0.4.86"]
-# en: Buy it
-new.buy_it.says = "Koop dit"
-# en: A card: how much, and which shop
-new.buy_it.does = "Een klein venster met het bedrag en de winkel"
-# en: At the last button of a shop
-new.buy_it.first = "Bij de laatste knop van een webwinkel"
-# en: Only “yes, pay” pays: after a “yes” alone the words nod
-better.only_yes_pay = "Alleen ‘ja, betaal maar’ betaalt: bij een los ‘ja’ wiebelt de tekst"
-# en: If the price changes while it waits, it asks again
-better.price_changes = "Verandert de prijs terwijl Dardo wacht, dan vraagt hij opnieuw"
-# en: “Paid” shows only when the shop confirms the order
-better.shows_paid = "‘Betaald’ staat er pas als de winkel de bestelling bevestigt"
-
-[news."0.4.85"]
-# en: Go to the third
-new.go_to_third.says = "Ga naar de derde"
-# en: That tab: its number is enough
-new.go_to_third.does = "Naar dat tabblad: het nummer is genoeg"
-# en: In the terminal
-new.go_to_third.first = "In de terminal"
-# en: Go to the next one
-new.go_to_next.says = "Ga naar de volgende"
-# en: “Go to the previous one” goes back
-new.go_to_next.does = "‘Ga naar de vorige’ gaat terug"
-# en: After going to a tab
-new.go_to_next.first = "Na het wisselen van tabblad"
-# en: It never pays a second time by itself: it asks you
-better.never_pays_again = "Hij betaalt nooit uit zichzelf een tweede keer: hij vraagt het je"
-# en: A tab by its number: “tab three”, in all 14 languages
-better.tab_by_number = "Tabbladen werken op nummer: ‘tabblad drie’, in alle 14 talen"
-# en: After a search it goes on at once
-better.after_a_search = "Na een zoekopdracht gaat hij meteen verder"
-
-[news."0.4.84"]
-# en: With two Anas it asks which one, also at “At once”
-better.which_ana = "Bij twee Anna’s vraagt hij welke je bedoelt, ook met ‘Meteen’"
-
-[news."0.4.83"]
-# en: Yes to all
-new.yes_to_all.says = "Ja op alles"
-# en: It asks no more about that request
-new.yes_to_all.does = "Vraagt bij die opdracht niets meer"
-# en: When it asks too much
-new.yes_to_all.first = "Als hij te veel vraagt"
-# en: “At once” no longer stops to ask at each step
-better.at_once_no = "Met ‘Meteen’ stopt hij niet meer bij elke stap om iets te vragen"
-# en: “Pay” in what you dictate to Claude is no payment any more
-better.pay_dictate_claude = "‘Betaal’ in wat je Claude dicteert, is geen betaling meer"
-# en: What you think of Claude’s work gets there with no question
-better.what_you_think = "Wat je van Claudes werk vindt, geeft hij door zonder te vragen"
-# en: It fills in Figma’s number fields without a stop at each
-better.fills_figma_s = "Hij vult getalvelden in Figma in zonder bij elk te stoppen"
-
-[news."0.4.82"]
-# en: Do what this note says
-new.this_note_says.says = "Doe wat er in deze notitie staat"
-# en: Step by step, to its end
-new.this_note_says.does = "Alles, stap voor stap"
-# en: With a note of steps in front
-new.this_note_says.first = "Open notitie met stappen"
-# en: Write to each of these people
-new.write_each_these.says = "Stuur elk van deze mensen een bericht"
-# en: One yes for all of them
-new.write_each_these.does = "Eén ja voor alles"
-# en: With three people or more
-new.write_each_these.first = "Vanaf drie mensen"
-# en: After a stop, “go on” takes up its list where it was
-better.after_stop_go = "Na een stop gaat zijn lijst met ‘ga verder’ door waar hij was"
-# en: After six tries that fail it stops, and says at what
-better.after_six_tries = "Na zes mislukte pogingen stopt hij en zegt waar het misging"
-# en: Its list has up to 40 steps, and says which it left out
-better.list_up_40 = "Zijn lijst heeft tot 40 stappen en zegt wat hij oversloeg"
-
-[news."0.4.81"]
-# en: Short orders run at once in all 14 languages
-new.short_orders_run.does = "Korte opdrachten werken meteen in alle 14 talen"
-# en: “Onglet suivant” and “Nächster Tab” need no Claude
-better.onglet_suivant_nachster = "Voor ‘Onglet suivant’ en ‘Nächster Tab’ is Claude niet nodig"
-# en: “Ouvre Notes” opens the app as soon as you have said it
-better.ouvre_notes_opens = "‘Ouvre Notes’ opent de app zodra je het hebt gezegd"
-
-[news."0.4.80"]
-# en: All of Dardo is in one window, with a list
-new.all_dardo_window.does = "Heel Dardo zit in één venster, met een lijst"
-# en: What you can say, and what is new, each on a page
-new.can_say_new.does = "Wat je kunt zeggen en wat er nieuw is, elk op een pagina"
-# en: What it shows can be in English or in Spanish
-new.shows_can_english.does = "Wat hij toont, kan in het Engels of in het Spaans"
-# en: Your list stays small in the corner
-new.list_stays_small.does = "Je lijst blijft klein in de hoek staan"
-# en: “Yes”, “no” and “stop” work in 14 languages
-new.yes_stop_work.does = "‘Ja’, ‘nee’ en ‘stop’ werken in 14 talen"
-# en: Remember that I use Safari
-new.remember_use_safari.says = "Onthoud dat ik Safari gebruik"
-# en: It goes by that from then on
-new.remember_use_safari.does = "Voortaan houdt hij zich eraan"
-# en: With what it should know
-new.remember_use_safari.first = "Met wat hij moet weten"
-# en: Turn on Wi-Fi
-new.turn_wi_fi.says = "Zet de wifi aan"
-# en: Presses the switch, if it is off
-new.turn_wi_fi.does = "Drukt op de schakelaar als die uit staat"
-# en: Where there is one
-new.turn_wi_fi.first = "Waar er een is"
-# en: Before it pays it asks, and only “yes, pay” is a yes
-better.before_pays_asks = "Hij betaalt pas als je op zijn vraag ‘ja, betaal maar’ zegt"
-# en: To send, to pay and to type passwords: a switch for each
-better.send_pay_type = "Versturen, betalen, wachtwoorden typen: elk een schakelaar"
-# en: Menus go by their name, too: “press Export”
-better.menus_go_their = "Ook menu’s werken op naam: ‘druk op Exporteer’"
-# en: A button is found by the first line of what it says
-better.button_found_first = "Hij herkent een knop aan de eerste regel van de tekst erop"
-# en: “Open the camera settings” opens that page of Privacy
-better.open_camera_settings = "‘Open de camera-instellingen’ gaat naar Privacy > Camera"
-# en: It waits for a slow page before it says “not sent”
-better.waits_slow_page = "Hij wacht op een trage pagina voor hij ‘niet verstuurd’ zegt"
