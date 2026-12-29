@@ -114,8 +114,7 @@ impl Runner {
     /// be that of the user.
     pub(super) fn goes_on_there(&self, app: i32, since: &Since) -> bool {
         let is_new = |one: Window| one.pid == app && one.is_ordinary() && !since.windows.contains(&one.id);
-        let is_there = self.works_in.as_ref().is_some_and(|last| last.window.pid() == app);
-        is_there && !self.desk.windows().into_iter().any(is_new)
+        self.last_in(app).is_some() && !self.desk.windows().into_iter().any(is_new)
     }
 
     /// The same for a line that has opened something. With the tabs of macOS that is another window than before. But the
@@ -159,7 +158,7 @@ impl Runner {
         let visits = self.visits(window.pid());
         let mut theirs = since.keys;
         // The last keys went there, and this line presses a button of what the app asks.
-        if let Some(last) = &self.works_in
+        if let Some(last) = self.last_in(window.pid())
             && !last.is_named
             && self.is_alone(last)
         {
@@ -182,7 +181,7 @@ impl Runner {
     /// The user is in that window, and has done something since the last line. With the first one it is what they have
     /// asked for.
     pub(super) fn is_at_work_in(&self, window: &Handle, since: &Since) -> bool {
-        self.works_in.as_ref().is_some_and(|last| last.touches != since.touches)
+        self.works_in.last().is_some_and(|last| last.touches != since.touches)
             && self.is_in_front(window.pid())
             && since.keys.iter().any(|keys| keys.is(&**window))
     }
@@ -190,7 +189,7 @@ impl Runner {
     /// Whether what is at a place now is the window of the last line, with its page. Once the user has been in that app,
     /// anything else there can be theirs. The button of a tab is in no page. The error: why not.
     fn is_as_it_was(&self, window: &Handle, element: Option<&Handle>) -> Result<(), &'static str> {
-        let Some(last) = self.works_in.as_ref().filter(|last| last.window.pid() == window.pid()) else {
+        let Some(last) = self.last_in(window.pid()) else {
             return Ok(());
         };
         if self.is_alone(last) {
@@ -206,12 +205,14 @@ impl Runner {
 
     /// Those of the user that were known before stay so, but for the one that the lines are in now.
     fn goes_on_in(&mut self, mut now: WorksIn) {
-        if let Some(last) = self.works_in.take() {
+        let app = now.window.pid();
+        if let Some(at) = self.works_in.iter().position(|last| last.window.pid() == app) {
+            let last = self.works_in.remove(at);
             join(&mut now.theirs, last.theirs);
             join(&mut now.named, last.named);
         }
         now.theirs.retain(|one| !one.is(&*now.window));
-        self.works_in = Some(now);
+        self.works_in.push(now);
     }
 
     /// Before keys go out. They wait for the window of the last line, and go to none of the user.
@@ -229,8 +230,7 @@ impl Runner {
     /// Behind the others an app keeps its keys where the user has left them. There the window that a line named gets
     /// them.
     pub(super) fn brings_ours(&self, app: &Handle, ticket: &Ticket) {
-        let its_own = |last: &&WorksIn| last.is_named && last.window.pid() == app.pid();
-        let Some(last) = self.works_in.as_ref().filter(its_own) else {
+        let Some(last) = self.last_in(app.pid()).filter(|last| last.is_named) else {
             return;
         };
         let now = self.with_the_keys(app);
@@ -305,9 +305,8 @@ impl Runner {
     /// In the middle of a text: whether the user has gone to another window of the app. `looked`: how often they had
     /// touched the Mac when somebody last looked. Who touches nothing goes nowhere.
     pub(super) fn went_to_theirs(&mut self, keys: To, looked: &mut Option<u32>) -> bool {
-        let (To::Process(app), Some(last)) = (keys, &self.works_in) else {
-            return false;
-        };
+        let To::Process(app) = keys else { return false };
+        let Some(last) = self.last_in(app) else { return false };
         let now = self.moves();
         let has_touched = looked.replace(now).unwrap_or(last.touches) != now;
         has_touched && !self.is_alone(last) && self.may_get_keys(&self.desk.elements(app)).is_err()
@@ -315,11 +314,7 @@ impl Runner {
 
     /// Whether the keys of an app can be in a window that only the user has gone to.
     pub(super) fn are_theirs(&self, app: &Handle) -> bool {
-        let is_of_the_lines = self
-            .works_in
-            .as_ref()
-            .is_some_and(|last| last.window.pid() == app.pid());
-        is_of_the_lines && self.led_to(app.pid(), &self.with_the_keys(app)).is_err()
+        self.last_in(app.pid()).is_some() && self.led_to(app.pid(), &self.with_the_keys(app)).is_err()
     }
 
     /// The window that gets them is the one of the lines from now on. The error: why they would not be for it.
@@ -335,7 +330,7 @@ impl Runner {
     /// Whether the keys are in the window of the last line, with its tab, or the lines have led there. Once the user has
     /// been in that app, it can be their doing. The error: why not.
     fn led_to(&self, app: i32, now: &Answer<WorksIn>) -> Result<(), &'static str> {
-        let Some(last) = self.works_in.as_ref().filter(|last| last.window.pid() == app) else {
+        let Some(last) = self.last_in(app) else {
             return Ok(());
         };
         let is_alone = self.is_alone(last);
@@ -368,6 +363,11 @@ impl Runner {
         // Once the window of the lines has closed, the keys go back to where the user was writing before.
         let is_ours = is_alone && (!last.is_named || has_moved()) && !last.theirs.iter().any(is_now);
         is_ours.then_some(()).ok_or(THEIRS)
+    }
+
+    /// The last line in that app, also when others went elsewhere since.
+    fn last_in(&self, app: i32) -> Option<&WorksIn> {
+        self.works_in.iter().find(|last| last.window.pid() == app)
     }
 
     /// The user has done nothing in that app since the last line: they have touched nothing at all, or were in another

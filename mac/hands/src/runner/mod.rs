@@ -94,8 +94,8 @@ pub struct Runner {
     /// The app behind the others that the last line went to. The next one
     /// goes there too when it does not say where.
     app: Option<There>,
-    /// The window of it that the last line was about, while nothing comes to the front.
-    works_in: Option<WorksIn>,
+    /// While nothing comes to the front: the window that the last line in each app was about. The latest app is the last.
+    works_in: Vec<WorksIn>,
     /// The windows that somebody has looked at for their tabs since then.
     seen: RefCell<Vec<Seen>>,
     /// The field that the last click put the caret in, until a line may have
@@ -143,7 +143,7 @@ impl Runner {
             held: Held::default(),
             pace: None,
             app: None,
-            works_in: None,
+            works_in: vec![],
             seen: RefCell::default(),
             field: None,
             begun: None,
@@ -203,7 +203,7 @@ impl Runner {
             self.field = None;
         }
         if scope.mode == Mode::Drive {
-            self.works_in = None;
+            self.works_in.clear();
         }
         if same_tab::writes(order) {
             self.written = self.written.wrapping_add(1);
@@ -277,7 +277,7 @@ impl Runner {
     /// What comes now does not go on from the lines until now.
     pub fn forget(&mut self) {
         self.app = None;
-        self.works_in = None;
+        self.works_in.clear();
         self.seen.get_mut().clear();
         self.field = None;
         self.begun = None;
@@ -296,7 +296,7 @@ impl Runner {
         let app = if is_another { self.front() } else { front };
         let app = app.filter(|app| app.pid != process::id() as i32);
         self.app = app.map(|app| There { app, went: None });
-        self.works_in = None;
+        self.works_in.clear();
         self.seen.get_mut().clear();
     }
 
