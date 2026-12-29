@@ -278,7 +278,7 @@ mod tests {
             ..(*own("AXRadioButton", "What’s new")).clone()
         });
         for arrow in ["press down", "press up", "hold down"] {
-            assert!(shows(arrow, &[listed.clone()]).is_some(), "{arrow}");
+            assert!(shows(arrow, std::slice::from_ref(&listed)).is_some(), "{arrow}");
         }
         for (text, on) in [
             ("click 5 5", vec![listed]),
