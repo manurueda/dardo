@@ -222,7 +222,7 @@ const ORDERS: &[Order] = &[
             "captura [toda] [la|mi|esta] pantalla [completa|entera]",
             "captura de pantalla [completa]",
             "captura esto",
-            "haz|saca|toma una foto de|a la|mi|esta pantalla",
+            "haz|hazle|saca|toma una foto de|a la|mi|esta pantalla",
         ],
     ),
     // To paste it somewhere.
