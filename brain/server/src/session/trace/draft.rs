@@ -42,6 +42,8 @@ pub struct Draft {
     /// The next one, when it names something by its words.
     pub names: Option<String>,
     pub asked: Questions,
+    /// The app that the next one is for.
+    pub to: Option<String>,
     /// The last of them that the app did.
     pub last: Option<usize>,
     /// `None`: nobody said it yet.
@@ -150,8 +152,9 @@ impl Draft {
             true => Did::ran(&line.line, line.on.as_deref(), ms),
             false => Did::did_not_run(&line.line, &line.how.to_string(), ms),
         };
-        let names = self.names.take();
-        self.adds(&line.line, did.written_as(names.as_deref()));
+        let (names, to) = (self.names.take(), self.to.take());
+        let to = to.filter(|to| self.app.as_ref() != Some(to));
+        self.adds(&line.line, did.written_as(names.as_deref()).in_app(to.as_deref()));
         if line.ran() && is_for_the_user(cmd) {
             self.tells(cmd.text());
         }

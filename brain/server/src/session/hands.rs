@@ -272,6 +272,7 @@ impl Hands for RunHands {
         let (target, frame_seq) = (acts.then(|| place(cmd)).flatten(), frame.seq as u32);
         self.line.set(id);
         self.written.replace(cmd.to_string());
+        self.trace.is_for(if acts { self.app() } else { None });
         self.previewed.set(target.is_some());
         self.at.set(target.map(|(x, y)| AxPlace { x, y, frame_seq }));
         if let Some(one_yes) = self.asked.one_yes() {

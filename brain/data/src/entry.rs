@@ -83,6 +83,9 @@ pub struct Did {
     /// What it acted on, as its app calls it.
     #[serde(skip_serializing_if = "Option::is_none")]
     on: Option<String>,
+    /// See [`OrderLine::app`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    app: Option<String>,
     how: String,
     /// When that was known, in milliseconds after [`Entry::at`].
     ms: i64,
@@ -146,6 +149,7 @@ impl From<Entry> for Order {
             line: did.line,
             wrote: did.wrote,
             on: did.on,
+            app: did.app,
             how: did.how,
             // What was done while they still talked was there at once, for them.
             after_ms: did.ms.max(0),
@@ -175,6 +179,7 @@ impl Did {
             line: kept::line(line),
             wrote: None,
             on: on.map(kept::on),
+            app: None,
             how: OrderLine::OK.into(),
             ms,
             seen: None,
@@ -188,6 +193,7 @@ impl Did {
             line: kept::line(line),
             wrote: None,
             on: None,
+            app: None,
             how: kept::how(line, why),
             ms,
             seen: None,
@@ -207,6 +213,14 @@ impl Did {
     pub fn written_as(self, line: Option<&str>) -> Did {
         Did {
             wrote: line.map(kept::line),
+            ..self
+        }
+    }
+
+    /// `app`: the one it was for, when that is not the app of the order.
+    pub fn in_app(self, app: Option<&str>) -> Did {
+        Did {
+            app: app.map(kept::on),
             ..self
         }
     }
@@ -357,10 +371,11 @@ mod tests {
                 "¿Pulso eso?",
             )
         };
-        let click = Did::ran("click 325 191", None, 22_400).asked(vec![asked.clone()]);
+        let click = Did::ran("click 325 191", None, 22_400).in_app(Some("Notes"));
+        let click = click.asked(vec![asked.clone()]);
         let kept = serde_json::to_string(&click).unwrap();
         let expected = concat!(
-            r#"{"line":"click 325 191","how":"ok","ms":22400,"asked":[{"how":"first","rule":"risk 0.75 >= 0.6","#,
+            r#"{"line":"click 325 191","app":"Notes","how":"ok","ms":22400,"asked":[{"how":"first","rule":"risk 0.75 >= 0.6","#,
             r#""does":["deletes"],"says":"¿Pulso eso?","answer":"yes","took_ms":20700}]}"#
         );
         assert_eq!(kept, expected);
@@ -369,7 +384,12 @@ mod tests {
             did: vec![click],
             ..entry()
         });
-        assert_eq!(order.did[0].asked, [asked], "the app hears of it");
+        let line = &order.did[0];
+        assert_eq!(
+            (line.app.as_deref(), &line.asked[..]),
+            (Some("Notes"), &[asked][..]),
+            "the app hears of it"
+        );
     }
 
     #[test]

@@ -129,6 +129,7 @@ impl Traces {
             written: vec![],
             names: None,
             asked: Questions::default(),
+            to: None,
             last: None,
             ended: None,
             why: None,
@@ -265,6 +266,11 @@ impl Trace {
     /// The next line, before it has pixels in place of these words.
     pub fn names(&self, line: &str) {
         self.with(|draft, _| draft.names = Some(line.into()));
+    }
+
+    /// The next line is for this app.
+    pub fn is_for(&self, app: Option<String>) {
+        self.with(|draft, _| draft.to = app);
     }
 
     /// A line that does something in an app is on its way now.
@@ -607,6 +613,20 @@ mod tests {
 
     fn after(ms: u64) -> impl Future<Output = ()> {
         sleep(Duration::from_millis(ms))
+    }
+
+    #[test]
+    fn a_line_for_another_app_than_that_of_the_order_says_which() {
+        let world = World::new();
+        let trace = world.begins("tell Nora about the note");
+        for app in [Some("Notes"), Some("Mail"), None] {
+            trace.is_for(app.map(String::from));
+            world.runs(&trace, "press tab");
+        }
+        drop(trace);
+        let order = Order::from(world.order());
+        let apps: Vec<_> = order.did.iter().map(|did| did.app.as_deref()).collect();
+        assert_eq!(apps, [Some("Notes"), None, None]);
     }
 
     #[tokio::test(flavor = "local", start_paused = true)]

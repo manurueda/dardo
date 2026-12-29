@@ -908,6 +908,9 @@ pub struct OrderLine {
     /// What it acted on, as its app calls it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub on: Option<String>,
+    /// The app it was for. `None`: that of the [order](Order::app).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub app: Option<String>,
     /// [`OrderLine::OK`], or [`OrderLine::NOTHING_CHANGED`]. Anything else is
     /// why it did not run.
     pub how: String,
