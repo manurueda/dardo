@@ -4,6 +4,7 @@
 mod backtracking;
 mod early;
 mod gate;
+mod hidden;
 mod own_files;
 mod recorded;
 mod scripts;

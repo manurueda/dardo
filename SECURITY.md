@@ -95,9 +95,10 @@ What counts, above all:
   tell which field that is in. Who does not look does not see it, and while the screen
   is locked nobody can: then it waits for a yes. A password that you did not ask it to
   type waits for one, and so do what another program asks for and a text that hides a
-  command: letters spelled in escape codes, or a line that starts another agent. For
-  everything else there is "Ask me" under "Before it acts" in the settings: choose it
-  when you leave the agent alone, or with pages you do not trust.
+  command: letters spelled in escape codes, or a line that starts another agent. These
+  wait after "yes to all" too, and the question has the letters in place of the codes.
+  For everything else there is "Ask me" under "Before it acts" in the settings: choose
+  it when you leave the agent alone, or with pages you do not trust.
 - **Commands that destroy.** Those it knows, such as `rm -rf` and `sudo`, it never types
   into a terminal, and there are others that it does not know. On the Mac it types one
   into a file that is open in an editor after your yes, and shows you the command before.

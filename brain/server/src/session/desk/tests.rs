@@ -842,6 +842,29 @@ async fn they_read_all_of_a_command_that_goes_into_a_script() {
     }
 }
 
+/// They read the letters that were in codes, and nobody says yes to those that their card cuts off.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn they_read_all_of_a_command_that_was_hidden() {
+    const READ: &[&str] = &["This was hidden in codes. Run “killall Finder”?"];
+    for (fits, asked, hears) in [
+        (Some(true), READ, "(ok)"),
+        (Some(false), &[], "cannot show all of that"),
+        // Dardo in a terminal writes all of it there, and has no card to look at.
+        (None, READ, "(ok)"),
+    ] {
+        let (world, live) = world(who_wants_no_questions(), judged_by_words());
+        world.app.focused.replace(Some(named("AXTextArea", "Terminal 1, zsh")));
+        world.app.fits.set(fits);
+        world.app.says_yes.set(true);
+        let desk = desk(&world, &live).await;
+        desk.tell(heard("stop the Finder", false));
+        let typed = desk.take_turn().unwrap().act("type \"$'\\x6b'illall Finder\\n\"").await;
+        let typed = typed.unwrap().to_string();
+        assert_eq!(world.app.values("confirm.request", "summary"), asked, "{fits:?}");
+        assert!(typed.contains(hears), "{fits:?}: {typed}");
+    }
+}
+
 /// Whoever asks for something long and then says more of it is still at that request, though its first words are forgotten.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_may_run_their_script_waits_until_they_ask_for_something_else() {

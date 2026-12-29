@@ -940,6 +940,9 @@ may_be_paid_unnamed = "I have pressed something already, and I can't tell whethe
 # press or open now can be what runs that file, and nobody knows whether it is. The question whether to press it stands behind
 # this.
 may_run = "This may run {command}."
+# Before the question whether to type or to run a command. Some of its letters were written as numbers, so that nobody could
+# read it, and the question has the letters again: “killall Finder”. A page can have told Dardo to do so.
+was_hidden = "This was hidden in codes."
 
 # They said something that is neither a yes nor a no. "question" is "yes_or_no", or "to_pay".
 heard = "I heard {heard}. {question}"

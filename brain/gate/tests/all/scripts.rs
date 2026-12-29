@@ -9,12 +9,12 @@ use dardo_lines::testing::element;
 
 use crate::own_files::answered;
 
-const WAYS: [Asks; 4] = [Asks::First, Asks::Announces, Asks::AtOnce, Asks::Never];
-const CODE: &str = "com.microsoft.VSCode";
+pub(crate) const WAYS: [Asks; 4] = [Asks::First, Asks::Announces, Asks::AtOnce, Asks::Never];
+pub(crate) const CODE: &str = "com.microsoft.VSCode";
 const CLEANS: &str = r#"type "rm -rf \"$WORK\"""#;
 const CLEANS_LINE: &str = r#"type "rm -rf \"$WORK\"\n""#;
 
-fn on(app: &str, role: &str, name: &str) -> Arc<Element> {
+pub(crate) fn on(app: &str, role: &str, name: &str) -> Arc<Element> {
     Arc::new(Element {
         app: app.into(),
         ..element(role, name)
@@ -27,15 +27,15 @@ fn area(app: &str, name: &str) -> Arc<Element> {
 }
 
 /// VS Code calls a file by its name, and says behind that how it is open.
-fn script() -> Arc<Element> {
+pub(crate) fn script() -> Arc<Element> {
     area(CODE, "clean_up.sh")
 }
 
-fn terminal() -> Arc<Element> {
+pub(crate) fn terminal() -> Arc<Element> {
     area("com.apple.Terminal", "shell")
 }
 
-fn asked_for(words: &str) -> AskedFor {
+pub(crate) fn asked_for(words: &str) -> AskedFor {
     AskedFor::in_words(words)
 }
 

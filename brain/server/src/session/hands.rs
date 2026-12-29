@@ -429,11 +429,12 @@ impl Confirm for RunHands {
 
     fn ask(&self, mut ask: Ask) -> LocalBoxFuture<'_, Reply> {
         Box::pin(async move {
-            if ask.is_read_whole {
+            if ask.is_read_whole || ask.hides {
                 match self.client.shows_all(&ask.summary).await {
-                    Some(true) => {}
                     Some(false) => return Reply::Unasked(TOO_MUCH.into()),
-                    None => return Reply::Unasked(DANGEROUS.into()),
+                    None if ask.is_read_whole => return Reply::Unasked(DANGEROUS.into()),
+                    // A program in a terminal writes all of its question there.
+                    Some(true) | None => {}
                 }
             }
             let one_yes = self.asked.one_yes();

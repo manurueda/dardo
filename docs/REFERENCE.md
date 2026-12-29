@@ -310,9 +310,10 @@ Under **Before it acts** they say what it does without asking you:
 ### Whatever you choose
 
 - These always wait for your yes: money, as said above; a password that you did not ask it to type;
-  what another program asks for; a text that hides a command; a line for the terminal that is too long
-  to check; a second Dardo; and a change in Dardo itself that you did not name. Apart from money, no
-  answer after a minute is a no. While the screen is locked, nothing goes by itself.
+  what another program asks for; a text that hides a command, as with letters written as codes, and the
+  question shows you those letters; a line for the terminal that is too long to check; a second Dardo;
+  and a change in Dardo itself that you did not name. Apart from money, no answer after a minute is a no.
+  While the screen is locked, nothing goes by itself.
 - Dardo never types a command such as `rm -rf` or `sudo` into a terminal, whatever you say. On the Mac it
   types one into a script after your yes, and the question shows you the command. It does that only where it
   knows that nothing runs what is typed: in a file that is open in VS Code, Cursor or Xcode, and in TextEdit,

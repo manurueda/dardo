@@ -15,7 +15,7 @@ use dardo_kernel::Platform;
 
 use crate::agent::join_continuations;
 
-pub(crate) use escapes::spells_command;
+pub(crate) use escapes::{spelled_out, spells_command};
 pub(crate) use patterns::{FOLDER, REMOVES, WRAPPER};
 pub use readings::normalize_for_deny;
 pub use windows::{windows_asks, windows_deny_text};

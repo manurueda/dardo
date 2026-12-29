@@ -1290,6 +1290,8 @@ may_be_paid = "Ya he pulsado {it} y no sé si se ha pagado."
 may_be_paid_unnamed = "Ya he pulsado algo y no sé si se ha pagado."
 # en: This may run {command}.
 may_run = "Esto puede ejecutar {command}."
+# en: This was hidden in codes.
+was_hidden = "Esto estaba escondido en códigos."
 
 # en: I heard {heard}. {question}
 heard = "He oído {heard}. {question}"

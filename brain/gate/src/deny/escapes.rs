@@ -97,6 +97,46 @@ pub(super) fn unescaped(text: &[char], sign: char) -> Option<usize> {
     None
 }
 
+/// For whoever reads it: each letter in place of the code that spells it, wherever that stands, and without the `$'...'`
+/// around them. What is no plain sign stays the code that it is: nobody would see it, or take it for another one.
+pub(crate) fn spelled_out(text: &str) -> String {
+    let text: Vec<char> = text.chars().collect();
+    let (mut out, mut rest, mut is_in) = (String::new(), &text[..], false);
+    let sign = |code| char::from_u32(code).filter(|c| c.is_ascii_graphic() || *c == ' ');
+    while let [c, after @ ..] = rest {
+        rest = match (c, after) {
+            ('$', ['\'', body @ ..]) if !is_in => {
+                is_in = true;
+                body
+            }
+            ('\'', _) if is_in => {
+                is_in = false;
+                after
+            }
+            ('\\', _) => {
+                let (escape, length) = escape(after);
+                let code = match escape {
+                    Escape::Code(code) => sign(code),
+                    Escape::Sign | Escape::Unknown => None,
+                };
+                match code {
+                    Some(sign) => out.push(sign),
+                    None => {
+                        out.push('\\');
+                        out.extend(&after[..length]);
+                    }
+                }
+                &after[length..]
+            }
+            _ => {
+                out.push(*c);
+                after
+            }
+        };
+    }
+    out
+}
+
 /// Whether a `$'...'` anywhere, also one inside quotes, spells a letter or a
 /// digit by its number. Nobody writes text so, but it hides a command.
 pub(crate) fn spells_command(text: &str) -> bool {
@@ -165,6 +205,27 @@ mod tests {
             let body = format!("a{nul};b");
             assert_eq!(read(&body, true), "a", "{body}");
             assert_eq!(read(&body, false), "a_;b", "{body}");
+        }
+    }
+
+    #[test]
+    fn whoever_reads_it_gets_the_letters_and_all_that_is_no_letter_as_it_is() {
+        for (text, read) in [
+            (r"$'\x6b'illall Finder", "killall Finder"),
+            (r"$'\153\u0069\U0000006c'l -9 $'\x24\x24'", "kill -9 $$"),
+            (r"$'\x72\x6d\x20\x2d\x72' old", "rm -r old"),
+            // Nobody sees these, or takes them for other ones.
+            (
+                r"$'\x6b\n\x1b\u200b\u202e\u0456\xe9\0\cA'",
+                r"k\n\x1b\u200b\u202e\u0456\xe9\0\cA",
+            ),
+            // A quote that closes none, one that is no end, and a string that is left open.
+            (r#""$'" $'\x6b'ill"#, r#""" $k'ill"#),
+            (r"$'it\'s \x6b'", r"it\'s k"),
+            (r"$'\x6b\x69ll", "kill"),
+            (r"$'\x6b\", r"k\"),
+        ] {
+            assert_eq!(spelled_out(text), read, "{text}");
         }
     }
 
