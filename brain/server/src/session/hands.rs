@@ -534,6 +534,10 @@ impl Confirm for RunHands {
         self.asked.looked_for_a_word()
     }
 
+    fn stays_unsent(&self) -> LocalBoxFuture<'_, bool> {
+        Box::pin(async { self.terms.can("ax.focus") && self.client.stays_unsent(NAMES_WITHIN).await })
+    }
+
     fn at_theirs(&self) -> LocalBoxFuture<'_, (String, u32)> {
         Box::pin(async {
             let app = self.keys().await.map_or_else(String::new, |on| on.app.clone());

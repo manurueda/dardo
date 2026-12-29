@@ -23,6 +23,7 @@ use dardo_protocol::brain::AxElement;
 use futures_util::future::{LocalBoxFuture, join_all, ready};
 use serde_json::Value;
 
+mod half_said;
 mod unnamed;
 
 /// The user at their computer.
@@ -60,6 +61,8 @@ struct User {
     grows: Cell<bool>,
     /// The lines that wait for their end, each with what it lands on.
     held_back: RefCell<Vec<(String, Option<String>)>>,
+    /// What is typed stays unsent until a Return, as their app sees.
+    unsent: Cell<bool>,
     /// Whether they looked for a word, and whether they go on when a line waits for that.
     looked: Cell<Looked>,
     goes_on: Cell<bool>,
@@ -130,6 +133,10 @@ impl Confirm for User {
 
     fn looked_for_a_word(&self) -> Looked {
         self.looked.get()
+    }
+
+    fn stays_unsent(&self) -> LocalBoxFuture<'_, bool> {
+        Box::pin(ready(self.unsent.get()))
     }
 
     fn stays_silent(&self) -> LocalBoxFuture<'_, bool> {

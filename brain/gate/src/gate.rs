@@ -221,6 +221,12 @@ pub trait Confirm {
         Box::pin(ready(true))
     }
 
+    /// Whether what is typed now stays unsent until a Return, in the box of a program in a terminal. Without this,
+    /// nobody can say.
+    fn stays_unsent(&self) -> LocalBoxFuture<'_, bool> {
+        Box::pin(ready(false))
+    }
+
     /// What they are at themselves: the app that has the keys, and so often they were seen to type or click where Dardo
     /// works. Without this, nobody can say.
     fn at_theirs(&self) -> LocalBoxFuture<'_, (String, u32)> {
@@ -427,7 +433,8 @@ impl Gate {
         } else if verdict.was_in_doubt && verdict.action == Action::Allow && !verdict.lets_go {
             // Until then it would have waited, so it is what nobody can take back. A report they read, and send themselves.
             let is_final = cmd.verb != Verb::Report && self.waits(cmd, &verdict).is_some();
-            verdict = verdict.or_stricter(is_final.then(|| Verdict::confirm(MAY_BE_A_NO)));
+            let asks = is_final && !self.only_writes(cmd, &verdict).await;
+            verdict = verdict.or_stricter(asks.then(|| Verdict::confirm(MAY_BE_A_NO)));
         }
         if let Some(why) = self.waits_for_the_rest(cmd, &verdict) {
             let were_at = self.user.at_theirs().await;
@@ -441,7 +448,8 @@ impl Gate {
                 self.user.decided(cmd, &verdict);
                 return verdict;
             }
-            if self.user.looked_for_a_word() == Looked::Last {
+            // They see in its box what is written, and the Return that sends it asks.
+            if self.user.looked_for_a_word() == Looked::Last && !self.only_writes(cmd, &verdict).await {
                 let does = verdict.does.clone();
                 let asks = Verdict::confirm(MAY_GO_ON);
                 verdict = verdict.or_stricter(Some(Verdict { does, ..asks }));
@@ -604,6 +612,14 @@ impl Gate {
             Early::Yes(_) => Some(verdict.gravest()),
             Early::Waits(why) => Some(why),
         }
+    }
+
+    /// It writes into the box of a program in a terminal, and nothing goes out by that: a Return sends it. Others there
+    /// may take each key at once, as vim does or a prompt with y/n.
+    async fn only_writes(&self, cmd: &Command, verdict: &Verdict) -> bool {
+        let is_text = cmd.typed().is_some_and(|text| !text.contains(char::is_control));
+        let is_there = verdict.target.as_deref().is_some_and(is_terminal);
+        is_text && is_there && self.down(&BTreeSet::new()).is_empty() && self.user.stays_unsent().await
     }
 
     /// Why this line waits for more than the end of what they said: they looked for a word in it, and it writes something

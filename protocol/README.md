@@ -127,6 +127,11 @@ An app that can tell what is under a point or what has the keyboard says so in
 click, a Return or a text, and judges the line by what it hears. It waits up to 1.5 s
 for what is under a point: a click on what has no name may go out without a question.
 It types nothing where the app says that no text would take it (`takes_text`).
+Before the first half of a sentence that the user may not have finished it asks also
+whether what is typed there stays `unsent`: a program in a terminal shows its box, and
+only a Return sends what is in it. Then the user is asked before that Return, and not
+before the words. Say so only where you see such a box: another program may take each
+key at once.
 With `leads` it asks also where a link at that point leads (`link`) and which page
 that is on (`page`), to find out whether a press on it only shows a page. Only a
 rule in its code reads these two, and no model and no log ever gets them, since an

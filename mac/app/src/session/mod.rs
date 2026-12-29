@@ -25,7 +25,7 @@ use std::time::{Duration, Instant};
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
 use dardo_eyes::{Lost, Scope, Seen, clicked, typing};
-use dardo_hands::{Hands, MenuCommand, Stops, command, commands};
+use dardo_hands::{Hands, MenuCommand, Stops, command, commands, stays_unsent};
 use dardo_kernel::connection::Message;
 use dardo_kernel::job::{off_thread, unless, wait_until};
 use dardo_kernel::wire::Wire;
@@ -302,7 +302,12 @@ impl Session {
             }
             match (query.unread, query.focus, query.at, query.opens) {
                 (Some(true), ..) => (found.unread, found.read) = self.unread().await.unwrap_or_default(),
-                (_, Some(true), ..) => found.elements.extend(self.focused().await.map(Typing::element)),
+                (_, Some(true), ..) => {
+                    found.elements.extend(self.focused().await.map(Typing::element));
+                    if query.unsent == Some(true) {
+                        found.unsent = self.unsent().await;
+                    }
+                }
                 (_, _, Some(at), _) => {
                     let leads = query.leads == Some(true);
                     found.elements.extend(self.under(at, leads).await);
@@ -430,6 +435,18 @@ impl Session {
         let desk = self.devices.desk.clone();
         let scope = self.scope()?;
         off_thread(move || Typing::find(&desk, scope)).await
+    }
+
+    /// Whether what is typed now stays unsent, in the box of a program in a terminal. `None`: nobody can say.
+    async fn unsent(&self) -> Option<bool> {
+        let desk = self.devices.desk.clone();
+        let scope = self.scope()?;
+        off_thread(move || {
+            typing(&desk, scope)
+                .filter(|app| stays_unsent(&*desk, *app))
+                .map(|_| true)
+        })
+        .await
     }
 
     /// What became of the text that a line sent last to a program in a terminal,
