@@ -159,6 +159,35 @@ fn no_key_goes_into_the_window_where_the_user_writes() {
     assert!(both.world.sent.sent().is_empty() && both.theirs.done().is_empty());
 }
 
+/// A line in another app in between, such as to look something up there, makes it no window of the lines.
+#[test]
+fn nor_after_a_line_in_another_app() {
+    let actions = [text("Hi Ada"), press(SAVE), press(&["return"]), click(BESIDE.center())];
+    for (action, is_theirs) in actions
+        .into_iter()
+        .flat_map(|action| [(action.clone(), true), (action, false)])
+    {
+        let mut both = both();
+        both.goes_to_ours();
+        both.world.desk.touch();
+        let chat = window("Ada", &[]).of(CHAT).placed(NEW);
+        let _ = has(&both.world, CHAT, from_ref(&chat));
+        both.world.desk.open_window(CHATS, CHAT, NEW);
+        let behind = everywhere(Mode::Background);
+        both.world.act(Action::Move(IN_NEW), &behind).unwrap();
+        both.world.sent.sent();
+        if !is_theirs {
+            // It is one of Dardo from then on.
+            both.run(using(use_of(&both.theirs, Deed::Focus))).unwrap();
+            both.world.act(Action::Move(IN_NEW), &behind).unwrap();
+            both.world.desk.touch();
+        }
+        let answer = if is_theirs { REFUSED } else { Ok(()) };
+        assert_eq!(both.act(action.clone()), answer, "{action:?}");
+        assert!(!is_theirs || both.world.sent.sent().is_empty(), "{action:?}");
+    }
+}
+
 #[test]
 fn nor_into_the_program_that_they_run_in_another_window_of_a_terminal() {
     const TERMINAL: i32 = 703;

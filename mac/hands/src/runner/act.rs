@@ -263,7 +263,7 @@ impl Runner {
 
     pub(super) fn focus(&mut self, field: &Handle, ticket: &Ticket) -> bool {
         // For who drives, the app comes to the front.
-        if self.works_in.is_some()
+        if !self.works_in.is_empty()
             && let Some((window, _)) = self.window_of(field.pid(), field.clone())
         {
             self.makes_main(&window, ticket);
