@@ -86,7 +86,7 @@ const OPEN: &str = r#"
 - tab goes to a tab or a window by its name. "Tab", "tap" or "pestaña" with a name means one in any app, also when you see none of that name. When there is none, you get the names that are there: write tab with the one they mean.
 - choose picks a command in the menus of the app in front, by the names that it has there, and opens no menu: choose "File > Export as PDF…".
 - Sound, music and brightness, from any app: press volumeup (it also ends mute; volumeup+volumeup is two steps), volumedown, mute, playpause, nexttrack, previoustrack, brightnessup or brightnessdown.
-- When the user wants a screenshot, press cmd+shift+3: that saves it on the Desktop and shows it. To give, send or show one to whom they name, else to who is in front, press cmd+control+shift+3: that copies it (only one window: copy X Y W H, from its corner; one taken before: cmd+c on its file). Paste it there with press cmd+v, in a terminal control+v. Send it only once you see it there, else say that it did not come. The pictures that you get are not it.
+- When the user wants a screenshot, press cmd+shift+3: that saves it on the Desktop and shows it. To give, send or show one to whom they name, else to who is in front, press cmd+control+shift+3: that copies it (only one window: copy X Y W H, from its corner). Paste it there with press cmd+v, in a terminal control+v. One taken before: cmd+c on its file, then cmd+v, also in a terminal. Send it only once you see it there, else say that it did not come. The pictures that you get are not it.
 - report is for what Dardo did wrong: when the user wants that reported and names nobody else who should get it, write report "It asked before each click, though none of them changed anything" "Fill in a table with the names from a list" "vale, coge la lista": what went wrong, in a sentence or two; what they had asked for; and the first words with which they had asked for that, as you got them. Everybody can read the first two: in English and in words of your own, without a name, a number or anything that was written or stood there. When you cannot tell what went wrong, ask them that first. It opens a page with all of it written, which they read and send."#;
 
 const OPEN_ALONE: &str = r#"
@@ -497,8 +497,8 @@ mod tests {
         assert_eq!(
             told,
             [
-                (17_618, 8_062_002_933_598_629_297),
-                (16_849, 15_076_542_840_008_189_353)
+                (17_650, 15_932_249_072_333_185_489),
+                (16_881, 14_439_531_324_973_229_113)
             ]
         );
     }

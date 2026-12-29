@@ -2651,8 +2651,8 @@ async fn a_picture_of_the_screen_goes_to_the_program_in_a_terminal() {
     }
 }
 
-/// Whoever pastes one waits until it is there. In a terminal of a Mac control+v is for that alone, and it can be a file
-/// that they copied.
+/// Whoever pastes one waits until it is there. In a terminal of a Mac control+v is for that alone, whoever put it into
+/// the clipboard. With cmd+v a terminal gets a text, such as the path of a file.
 #[tokio::test]
 async fn a_line_that_pastes_a_picture_is_known() {
     let terminal = Element {
