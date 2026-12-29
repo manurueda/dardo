@@ -5,9 +5,9 @@ use dardo_stage::Text;
 use dardo_stage::lettering::Weight;
 use objc2_foundation::{NSPoint, NSRect, NSSize};
 
-use super::faces::State;
+use super::faces::{LISTED, State};
 use super::look::{ANSWER, CHOSEN, INK, PALE, Shade, TOUCHED, Theme};
-use super::plates::{ROUND, draw_plate};
+use super::plates::{ROUND, draw_plate, edged};
 use super::shapes::{area, fill, plate};
 use super::signs;
 use super::words::Setting;
@@ -20,7 +20,7 @@ pub const NAME: NSSize = NSSize::new(196.0, 34.0);
 const SIGN: [f64; 2] = [16.0, 18.0];
 const NAMED: f64 = 44.0;
 /// How far down in a tile the middle of the name is, and where the words under that begin.
-const LINE: f64 = 27.0;
+pub const LINE: f64 = 27.0;
 const UNDER: f64 = 39.0;
 /// After the words.
 const FREE: f64 = 16.0;
@@ -50,8 +50,23 @@ pub fn draw(tile: &Tile, whole: NSRect, state: State) {
         area(x, y, SIZE.width, 2.0 * LINE),
         State { is_on: false, ..state },
     );
-    let (text, wide) = under(tile, state.theme);
+    draw_under(tile, whole, state.theme);
+}
+
+/// The words under its name.
+pub fn draw_under(tile: &Tile, whole: NSRect, theme: Theme) {
+    let NSPoint { x, y } = whole.origin;
+    let (text, wide) = under(tile, theme);
     text.paint_in(area(x + NAMED, y + UNDER, wide, text.size().height));
+}
+
+/// Under the one of the list that is open.
+pub fn draw_mark(whole: NSRect, theme: Theme) {
+    let shape = |area: NSRect| plate(area, LISTED);
+    fill(&shape(whole), CHOSEN);
+    if theme.is_strong {
+        edged(whole, shape);
+    }
 }
 
 /// In a row of a list, or in the first line of a tile.

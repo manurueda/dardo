@@ -66,6 +66,8 @@ pub struct Still {
 pub struct Shown {
     pub width: f64,
     pub height: f64,
+    /// So much more of the wallpaper there is at both sides, for who shows it smaller or moves it.
+    pub beyond: f64,
     pub is_dark: bool,
     /// Increase Contrast.
     pub is_strong: bool,
@@ -104,7 +106,7 @@ impl Still {
         let less = less.map(|(there, free, room)| (there + 2.0 * free) / room);
         let less = less.into_iter().fold(1.0, f64::max);
 
-        let part = Size::new(on.width, on.height).times(less);
+        let part = Size::new(on.width + 2.0 * on.beyond, on.height).times(less);
         let canvas = canvas(on.scale / less);
         let sheet = at_once(|| {
             let desk = canvas.desk(part.at(0.0, 0.0), true);

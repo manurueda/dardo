@@ -254,6 +254,8 @@ pub fn voice_over_has_something_to_say_wherever_it_stops(mtm: MainThreadMarker) 
     asks.is_recording = true;
     asks.shortcut.text = "When I say “mail”, open Safari".into();
     asks.shortcut.is_entered = true;
+    // One of what one can say.
+    asks.topic = Some(4);
     let views = [
         samples::ready(),
         samples::recorded(),

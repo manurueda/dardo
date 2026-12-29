@@ -5,23 +5,29 @@ use std::cell::RefCell;
 use dardo_stage::{Shown, Still};
 use objc2::rc::Retained;
 use objc2::{AnyThread, DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send};
-use objc2_app_kit::{NSAccessibility, NSBitmapImageRep, NSCompositingOperation, NSView};
+use objc2_app_kit::{
+    NSAccessibility, NSBitmapImageRep, NSCompositingOperation, NSGraphicsContext, NSImageInterpolation, NSView,
+};
 use objc2_foundation::{NSEdgeInsets, NSPoint, NSRect, NSSize};
 
 use super::look::{LINE, Theme};
 use super::plates::edged;
-use super::shapes::{clipped, plate, rim};
+use super::shapes::{area, clipped, plate, rim};
 
-/// On the sheet of what is open, and on a tile as wide as three.
+/// What one sees of it on the sheet of what is open, and on a tile as wide as three.
 pub const OPEN: NSSize = NSSize::new(476.0, 144.0);
 pub const TILE: NSSize = NSSize::new(OPEN.width, 72.0);
+/// So much smaller it is on the tile, where one sees some of what is beyond the sides of the sheet.
+const SMALLER: f64 = 0.82;
+const BEYOND: f64 = 62.0;
 /// From there to the edges of the sheet or the tile.
 pub const EDGE: f64 = 12.0;
 
 const ROUND: f64 = 10.0;
 /// So many of its pixels lie on a point.
 const PIXELS: f64 = 2.0;
-/// So many are kept: whoever comes back finds the one before, in light and in dark.
+/// So many are kept, those that were asked for last: whoever comes back finds the one before, in
+/// light and in dark.
 const KEPT: usize = 8;
 
 type Painted = (Still, Shown, Option<Retained<NSBitmapImageRep>>);
@@ -111,32 +117,50 @@ impl StillView {
         self.paint();
     }
 
+    pub fn picture(&self) -> Option<Retained<NSBitmapImageRep>> {
+        self.ivars().picture.borrow().clone()
+    }
+
     /// Here, and not as it is drawn: the stage cannot paint then.
     fn paint(&self) {
-        let Ivars {
-            size, still, picture, ..
-        } = self.ivars();
+        let Ivars { still, picture, .. } = self.ivars();
         let Some(still) = &*still.borrow() else { return };
-        let theme = Theme::of(self);
-        let on = Shown {
-            width: size.width,
-            height: size.height,
-            is_dark: theme.is_dark,
-            is_strong: theme.is_strong,
-            scale: PIXELS,
-        };
-        picture.replace(painted(still, on));
+        picture.replace(painted(still, Theme::of(self)));
         self.setNeedsDisplay(true);
     }
+}
+
+/// Where all of it is, in the middle, when one sees so much of it.
+pub fn whole(seen: NSSize) -> NSRect {
+    let share = if seen == OPEN { 1.0 } else { SMALLER };
+    let size = NSSize::new((OPEN.width + 2.0 * BEYOND) * share, OPEN.height * share);
+    area(
+        (seen.width - size.width) / 2.0,
+        (seen.height - size.height) / 2.0,
+        size.width,
+        size.height,
+    )
+}
+
+/// The same edge around a view with pictures in it.
+pub fn frame(view: &NSView, theme: Theme) {
+    let Some(layer) = view.layer() else { return };
+    layer.setCornerRadius(ROUND);
+    layer.setMasksToBounds(true);
+    layer.setBorderWidth(0.5);
+    layer.setBorderColor(Some(&LINE.on(theme.is_dark).CGColor()));
 }
 
 fn draw(picture: &NSBitmapImageRep, place: NSRect, is_strong: bool) {
     let shape = |area: NSRect| plate(area, ROUND);
     clipped(&shape(place), || {
+        if let Some(context) = NSGraphicsContext::currentContext() {
+            context.setImageInterpolation(NSImageInterpolation::High);
+        }
         // SAFETY: it needs no hints.
         unsafe {
             picture.drawInRect_fromRect_operation_fraction_respectFlipped_hints(
-                place,
+                whole(place.size),
                 NSRect::ZERO,
                 NSCompositingOperation::SourceOver,
                 1.0,
@@ -151,12 +175,22 @@ fn draw(picture: &NSBitmapImageRep, place: NSRect, is_strong: bool) {
     }
 }
 
-/// `None`: this Mac cannot paint it.
-fn painted(still: &Still, on: Shown) -> Option<Retained<NSBitmapImageRep>> {
-    let there = LAST.with_borrow(|last| {
-        let mut last = last.iter();
-        let there = last.find(|(other, how, _)| other == still && *how == on);
-        there.map(|(.., picture)| picture.clone())
+/// `None`: this Mac cannot paint it. That can take a while, and shows whatever has changed on the
+/// screen until then: who changes more than this asks for it first, and it is kept.
+pub fn painted(still: &Still, theme: Theme) -> Option<Retained<NSBitmapImageRep>> {
+    let on = Shown {
+        width: OPEN.width,
+        height: OPEN.height,
+        beyond: BEYOND,
+        is_dark: theme.is_dark,
+        is_strong: theme.is_strong,
+        scale: PIXELS,
+    };
+    let there = LAST.with_borrow_mut(|last| {
+        let at = last.iter().position(|(other, how, _)| other == still && *how == on)?;
+        let there = last.remove(at);
+        last.push(there.clone());
+        Some(there.2)
     });
     there.unwrap_or_else(|| {
         let image = still.paint(on);

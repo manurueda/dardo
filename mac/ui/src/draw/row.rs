@@ -18,6 +18,7 @@ use super::lines::Lines;
 use super::look::INK;
 use super::photo::photo;
 use super::private::keep_private;
+use super::still::StillView;
 use super::target::{Act, Target};
 use super::words::{Label, Setting};
 use super::{keys, marks, round, services, signs};
@@ -334,6 +335,11 @@ impl RowView {
     /// What one writes in, if there is such a place in it.
     pub fn field(&self) -> Option<Retained<NSTextField>> {
         self.controls.iter().find_map(ControlView::field)
+    }
+
+    pub fn still(&self) -> Option<Retained<StillView>> {
+        let mut views = self.controls.iter().map(|control| control.view.clone());
+        views.find_map(|view| view.downcast().ok())
     }
 
     pub fn place(&self) -> Place {

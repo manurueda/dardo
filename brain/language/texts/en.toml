@@ -55,6 +55,7 @@ one = "n = 1"
 "notices.cannot_update" = 40
 "went_wrong.*" = 40
 "hearing.*" = 40
+"learn.*.title" = 20
 
 # The page with what there is to do before the first task. The box under the icon has a line of it too, for as long as
 # something is missing.

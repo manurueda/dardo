@@ -198,6 +198,9 @@ impl Whole {
             act, at, begins, parts, ..
         } = self.ivars();
         let mtm = self.mtm();
+        if let (Body::Tiles(tiles), Some(tiled)) = (&looked.body, parts.tiles[looked.window as usize].get()) {
+            tiled.prepare(tiles);
+        }
         at.set(looked.window);
         self.ivars().leave.replace(looked.leave);
         let all = self.bounds().size.height;
@@ -208,7 +211,7 @@ impl Whole {
         self.place(parts.foot.view(), [AROUND, all - UNDER - high], FOOT.width, high);
         parts.head.show(looked.head, is_news);
         self.place(parts.head.view(), [PAGE, NAME], HEAD.width, TOP - NAME);
-        parts.before.show(looked.back);
+        parts.before.show(looked.back, begins.get());
         let name = [PAGE + HEAD.edge + HEAD.pad, MIDDLE];
         let places = parts.before.places(looked.title, name);
         for (view, NSRect { origin, size }) in parts.before.views().into_iter().zip(places) {
@@ -233,8 +236,8 @@ impl Whole {
             }
             Body::Tiles(tiles) => {
                 let tiled = parts.tiles[looked.window as usize].get_or_init(|| Tiled::new(FREE, act, mtm));
-                self.put(tiled.view());
-                tiled.show(tiles, is_news);
+                let is_new = self.put(tiled.view());
+                tiled.show(tiles, is_news, begins || is_new);
                 if begins {
                     tiled.begin();
                 }

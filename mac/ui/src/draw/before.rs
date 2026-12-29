@@ -10,6 +10,7 @@ use super::button::Button;
 use super::dart;
 use super::drawn::Drawn;
 use super::faces::{Face, On};
+use super::moving::appear;
 use super::shapes::{area, within};
 use super::target::{Act, Target};
 use super::words::Setting;
@@ -49,10 +50,15 @@ impl Before {
         [&self.dart, &self.back]
     }
 
-    /// `back`: a button, and `None` where there is nothing to go back to.
-    pub fn show(&self, back: Option<Control>) {
+    /// `back`: a button, and `None` where there is nothing to go back to. `begins`: they have just
+    /// come to the page.
+    pub fn show(&self, back: Option<Control>, begins: bool) {
+        let is_other = self.dart.isHidden() != back.is_some();
         self.dart.setHidden(back.is_some());
         self.back.setHidden(back.is_none());
+        if is_other && !begins {
+            appear(if back.is_some() { &self.back } else { &self.dart });
+        }
         let name = back.as_ref().map(|back| NSString::from_str(&back.name));
         self.back.setAccessibilityLabel(name.as_deref());
         if let Some(Control { kind, .. }) = back {

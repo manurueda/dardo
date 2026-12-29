@@ -327,7 +327,10 @@ impl Face {
                 setting.weighing(weight).write(&on.words, room, state.theme);
             }
             Face::Listed => {
-                self.light(whole, state);
+                // What is under the open one goes from one to the next: that is a view of its own.
+                if !state.is_on {
+                    self.light(whole, state);
+                }
                 if let Some(tile) = &on.tile {
                     tile::draw_name(tile, whole, state);
                 }

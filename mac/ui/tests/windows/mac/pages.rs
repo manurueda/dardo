@@ -31,10 +31,10 @@ const SEARCH: &str = "Search your history";
 /// As AppKit writes the arrows, and Esc.
 pub const LEFT: &str = "\u{F702}";
 pub const RIGHT: &str = "\u{F703}";
-const DOWN: &str = "\u{F701}";
-const UP: &str = "\u{F700}";
-const ESC: &str = "\u{1B}";
-const RETURN: &str = "\r";
+pub const DOWN: &str = "\u{F701}";
+pub const UP: &str = "\u{F700}";
+pub const ESC: &str = "\u{1B}";
+pub const RETURN: &str = "\r";
 
 /// The settings are open, at their first page.
 fn open(view: View, mtm: MainThreadMarker) -> Stage {
@@ -73,7 +73,7 @@ fn around(view: &NSView) -> Retained<NSView> {
 }
 
 /// Who gets a click there.
-fn clicked(window: &NSWindow, [left, top]: [f64; 2]) -> Retained<NSView> {
+pub fn clicked(window: &NSWindow, [left, top]: [f64; 2]) -> Retained<NSView> {
     let all = around(&window.contentView().expect("a window has one"));
     let there = NSPoint::new(left, window.frame().size.height - top);
     all.hitTest(there).expect("somebody gets it")
@@ -94,7 +94,7 @@ fn press(stage: &Stage, writes: &str) {
     writer.keyDown(&key(writes, NSEventModifierFlags(0)));
 }
 
-fn has_the_keyboard<T: DowncastTarget>(stage: &Stage) -> Option<Retained<T>> {
+pub fn has_the_keyboard<T: DowncastTarget>(stage: &Stage) -> Option<Retained<T>> {
     stage.window().firstResponder()?.downcast().ok()
 }
 

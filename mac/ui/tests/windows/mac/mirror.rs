@@ -45,13 +45,13 @@ fn window(windows: &Windows, shown: Shown) -> &NSWindow {
 }
 
 /// Always in the same words.
-fn show(windows: &Windows, shown: Shown, is_from_right: bool) {
+fn show(windows: &Windows, shown: Shown, own: &Own, is_from_right: bool) {
     let view = match shown {
         Shown::Repeats => samples::repeating(1),
         Shown::Box => samples::paid_by("ana@example.com", samples::ready()),
         _ => samples::ready(),
     };
-    let content = shown.content(&view, &samples::own());
+    let content = shown.content(&view, own);
     windows.show(
         Content {
             is_from_right,
@@ -89,9 +89,13 @@ pub fn all_of_a_window_stands_as_in_a_mirror(mtm: MainThreadMarker) {
     let windows = windows(mtm);
     windows.menu_box.open(None, Mac::default().display);
     let mut wrong = vec![];
-    for shown in ALL {
+    // One of what one can say is open, too: that page has another shape then.
+    let mut opened = samples::own();
+    opened.topic = Some(4);
+    let all = ALL.map(|shown| (shown, samples::own()));
+    for (shown, own) in all.into_iter().chain([(Shown::Window(Window::Say), opened)]) {
         let places = |is_from_right: bool| {
-            show(&windows, shown, is_from_right);
+            show(&windows, shown, &own, is_from_right);
             let window = window(&windows, shown);
             let parts = parts(&window.contentView().expect("a window has one"));
             let places: Vec<_> = parts.iter().map(|part| place(part)).collect();
@@ -153,7 +157,7 @@ pub fn the_box_opens_with_its_dart_under_the_one_in_the_menu_bar(mtm: MainThread
     let windows = windows(mtm);
     let icon = rect(1000.0, 1056.0, 30.0, 24.0);
     for (is_from_right, left) in [(false, 1015.0 - 45.0), (true, 1015.0 - 335.0)] {
-        show(&windows, Shown::Box, is_from_right);
+        show(&windows, Shown::Box, &samples::own(), is_from_right);
         let window = windows.menu_box.open(Some(icon), Mac::default().display);
         assert_eq!(window.frame().min().x, left, "{is_from_right}");
         windows.menu_box.close();
