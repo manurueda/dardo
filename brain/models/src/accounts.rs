@@ -12,7 +12,7 @@ use dardo_kernel::{Account, Config};
 use dardo_providers::{Provider, SignIn, Speaks};
 use futures_util::future::join;
 
-use crate::claude_process::{self, ClaudeCode};
+use crate::claude_process::{self, ClaudeCode, SetupError, signs_in};
 use crate::codex;
 use crate::first_model::Plans;
 use crate::json::json_in;
@@ -82,6 +82,18 @@ pub async fn check(config: &Config) -> Report {
             account,
             ..plan("Claude Code", claude, with_claude, claude_process::SIGN_IN_HINT)
         },
+    }
+}
+
+/// Their browser opens, and this waits until they are done there. `provider`: a plan of the table.
+pub async fn sign_in(provider: &Provider, config: &Config) -> Result<(), SetupError> {
+    match provider.speaks {
+        Speaks::ClaudeCode => ClaudeCode::new(&config.env).sign_in().await,
+        Speaks::Codex => {
+            let codex = codex::find(&config.env, &config.codex_bin).ok_or(SetupError::NotFound)?;
+            signs_in(&codex, &["login"]).await
+        }
+        _ => Err(SetupError::NotFound),
     }
 }
 
@@ -175,6 +187,7 @@ fn plan(name: &str, program: Result<Program, String>, state: SignIn, sign_in: &s
 mod tests {
     use super::*;
     use crate::testing::{env, script, stand_still, until};
+    use dardo_providers::find;
     use futures_util::FutureExt;
     use tempfile::TempDir;
 
@@ -230,6 +243,31 @@ mod tests {
         let claude = format!("Claude Code at {}, signed in", bin.join("claude").display());
         assert_eq!((report.claude.state, report.claude.fix), (claude, None));
         assert_eq!(report.claude.account, Account::new("ana@example.com", ""));
+    }
+
+    /// Each opens the browser by itself.
+    #[tokio::test]
+    async fn each_plan_has_its_own_way_to_sign_in() {
+        let [chatgpt, claude, openai] = ["chatgpt", "claude-code", "openai"].map(|id| find(id).unwrap());
+        let (_home, there) = home(&[
+            ("codex", r#"[ "$*" = "login" ] || exit 9"#),
+            ("claude", r#"[ "$*" = "auth login" ] || exit 9"#),
+        ]);
+        // They closed the page, or said no there.
+        let (_other, nobody) = home(&[("codex", "echo ana@example.com; exit 1"), ("claude", "exit 1")]);
+        let (_empty, none) = home(&[]);
+        for plan in [chatgpt, claude] {
+            assert_eq!(sign_in(plan, &there).await, Ok(()), "{}", plan.id);
+            assert_eq!(
+                sign_in(plan, &nobody).await,
+                Err(SetupError::NobodySignedIn),
+                "{}",
+                plan.id
+            );
+            assert_eq!(sign_in(plan, &none).await, Err(SetupError::NotFound), "{}", plan.id);
+        }
+        // That one wants a key.
+        assert_eq!(sign_in(openai, &there).await, Err(SetupError::NotFound));
     }
 
     /// What `dardo doctor` prints and what a page of the app says of it are these words.

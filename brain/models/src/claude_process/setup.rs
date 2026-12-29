@@ -11,6 +11,7 @@ use dardo_language::claude;
 use dardo_text::text::prefix;
 
 use super::ClaudeCode;
+use crate::program::Program;
 
 /// Anthropic's own. It checks what it gets.
 const INSTALLER: &str = "https://claude.ai/install.sh";
@@ -86,14 +87,7 @@ impl ClaudeCode {
     /// Their browser opens, and this waits until they are done there.
     pub async fn sign_in(&self) -> Result<(), SetupError> {
         let claude = self.find().map_err(|_| SetupError::NotFound)?;
-        let is_done = match claude.run(&["auth", "login"], LIMIT).await {
-            Ok(done) => done.status.success(),
-            // They never came to the end of it.
-            Err(e) if e.kind() == io::ErrorKind::TimedOut => false,
-            Err(e) => return Err(SetupError::of(&e)),
-        };
-        // What it says can have their address in it.
-        is_done.then_some(()).ok_or(SetupError::NobodySignedIn)
+        signs_in(&claude, &["auth", "login"]).await
     }
 
     /// From then on it starts `program` wherever the user works with it, and can ask
@@ -110,6 +104,18 @@ impl ClaudeCode {
             line => Err(SetupError::Claude(line)),
         }
     }
+}
+
+/// `args`: with them the program opens their browser, and ends once they are done there.
+pub(crate) async fn signs_in(program: &Program, args: &[&str]) -> Result<(), SetupError> {
+    let is_done = match program.run(args, LIMIT).await {
+        Ok(done) => done.status.success(),
+        // They never came to the end of it.
+        Err(e) if e.kind() == io::ErrorKind::TimedOut => false,
+        Err(e) => return Err(SetupError::of(&e)),
+    };
+    // What it says can have their address in it.
+    is_done.then_some(()).ok_or(SetupError::NobodySignedIn)
 }
 
 /// The last thing it says is what it ended with.

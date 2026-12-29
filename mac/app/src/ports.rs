@@ -83,8 +83,13 @@ pub trait Brains {
     /// sentence.
     fn install_claude(&self) -> LocalBoxFuture<'static, Result<(), Why>>;
 
-    /// Opens their browser, and waits until they have signed in to it there.
-    fn sign_in_to_claude(&self) -> LocalBoxFuture<'static, Result<(), Why>>;
+    /// Opens their browser, and waits until they have signed in to this plan there. An error is why they have not, in
+    /// a sentence.
+    fn sign_in(
+        &self,
+        provider: &'static dardo_providers::Provider,
+        config: Rc<Config>,
+    ) -> LocalBoxFuture<'static, Result<(), Why>>;
 
     /// Has Claude Code take this program among its tools, wherever the user works
     /// with it. An error is why it did not, in a sentence.

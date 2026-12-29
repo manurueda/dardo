@@ -340,7 +340,11 @@ impl dardo_app::Brains for Equipped {
         unreachable!("it is there")
     }
 
-    fn sign_in_to_claude(&self) -> LocalBoxFuture<'static, Result<(), Why>> {
+    fn sign_in(
+        &self,
+        _: &'static dardo_providers::Provider,
+        _: Rc<Config>,
+    ) -> LocalBoxFuture<'static, Result<(), Why>> {
         unreachable!("they are")
     }
 
