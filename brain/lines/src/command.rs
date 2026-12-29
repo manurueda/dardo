@@ -5,6 +5,7 @@ use std::fmt::{self, Display, Formatter};
 use crate::drawing::{Drawing, Erase, Shape};
 use crate::element::{Element, Target};
 use crate::keys::{self, Key, closes, gets_out, has_line_break, is_media};
+use crate::outline::{Outline, pixel};
 use crate::place::{Area, Place, Point};
 use crate::quotes::quote;
 use crate::reach::Reach;
@@ -39,6 +40,8 @@ pub enum Verb {
         from: Point,
         to: Point,
     },
+    /// Down, along each stroke and up again, as with a pen.
+    Trace(Outline),
     Scroll {
         at: Point,
         by: Reach,
@@ -190,7 +193,8 @@ impl Command {
     /// click, with a drag, with Return and with what closes something.
     pub fn has_to_show(&self) -> bool {
         match &self.verb {
-            Verb::Click { .. } | Verb::Double(_) | Verb::Drag { .. } | Verb::Use(_, Deed::Press) => true,
+            Verb::Click { .. } | Verb::Double(_) | Verb::Drag { .. } | Verb::Trace(_) => true,
+            Verb::Use(_, Deed::Press) => true,
             _ => self.keys().contains(&"return") || closes(self.keys()).is_some(),
         }
     }
@@ -226,6 +230,7 @@ impl Command {
         match &self.verb {
             Verb::Move(at) | Verb::Click { at, .. } | Verb::Double(at) | Verb::Scroll { at, .. } => Some(*at),
             Verb::Drag { from, .. } => Some(*from),
+            Verb::Trace(outline) => outline.0.first().map(|stroke| pixel(stroke.from)),
             Verb::Copy(area) | Verb::Inspect(area) => Some((area.x, area.y)),
             Verb::Point(Place::At(at), _) => Some(*at),
             _ => None,
@@ -236,6 +241,7 @@ impl Command {
     pub fn end_point(&self) -> Option<Point> {
         match &self.verb {
             Verb::Drag { to, .. } => Some(*to),
+            Verb::Trace(outline) => outline.0.last().map(|stroke| pixel(stroke.end())),
             _ => self.point(),
         }
     }
@@ -246,7 +252,8 @@ impl Command {
 
     pub fn effect(&self) -> Effect {
         match self.verb {
-            Verb::Click { .. } | Verb::Double(_) | Verb::Drag { .. } | Verb::Scroll { .. } => Effect::Acts,
+            Verb::Click { .. } | Verb::Double(_) | Verb::Drag { .. } | Verb::Trace(_) => Effect::Acts,
+            Verb::Scroll { .. } => Effect::Acts,
             Verb::Type(_) | Verb::Press(_) | Verb::Hold(_) | Verb::Use(..) => Effect::Acts,
             Verb::Open { .. } | Verb::Tab(_) | Verb::Choose(_) | Verb::Cancel { .. } | Verb::Copy(_) => Effect::Acts,
             Verb::Move(_) | Verb::Release(_) => Effect::Prepares,
@@ -295,6 +302,7 @@ impl Display for Verb {
                 from: (x1, y1),
                 to: (x2, y2),
             } => write!(f, "drag {x1} {y1} {x2} {y2}"),
+            Verb::Trace(outline) => write!(f, "drag \"{outline}\""),
             Verb::Scroll { at: (x, y), by } => write!(f, "scroll {x} {y} {by}"),
             Verb::Type(text) => write!(f, "type {}", quote(text)),
             Verb::Press(keys) => write!(f, "press {}", keys::joined(keys)),

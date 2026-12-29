@@ -11,6 +11,7 @@ use crate::element::{Elements, Target};
 use crate::keys::{combo, key};
 use crate::links::{file_in, is_link, link_error};
 use crate::number::{NUMBER, begins_with_number, number};
+use crate::outline::Outline;
 use crate::paths::is_path;
 use crate::place::{Area, Place, Point, Scale};
 use crate::quotes::{is_quoted, said, unquote};
@@ -132,7 +133,7 @@ impl Verb {
             Verb::Move(_) => "move",
             Verb::Click { .. } => "click",
             Verb::Double(_) => "double",
-            Verb::Drag { .. } => "drag",
+            Verb::Drag { .. } | Verb::Trace(_) => "drag",
             Verb::Scroll { .. } => "scroll",
             Verb::Type(_) | Verb::Use(_, Deed::Type(_)) => "type",
             Verb::Press(_) | Verb::Use(_, Deed::Press) => "press",
@@ -321,6 +322,7 @@ impl Grammar<'_> {
         let said = words(rest);
         let pixel = |x, y| self.scale.pixel((x, y));
         Ok(match verb {
+            "drag" if is_quoted(rest) => Verb::Trace(Outline::read(&unquote(rest), self.scale)?),
             "drag" => {
                 let [x1, y1, x2, y2] = numbers(&said).ok_or("drag needs X1 Y1 X2 Y2")?;
                 Verb::Drag {

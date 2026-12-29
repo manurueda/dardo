@@ -145,7 +145,7 @@ impl Line<'_> {
             Verb::Type(text) | Verb::Use(_, Deed::Type(text)) => self.types(text),
             Verb::Press(_) | Verb::Hold(Hold::Key(_)) => self.presses_a_key(),
             Verb::Open { name, .. } => asks.open(&self.name(&self.with_ours(name, NAME_CHARS))),
-            Verb::Drag { .. } => self.to_it(|it| asks.drop(it)),
+            Verb::Drag { .. } | Verb::Trace(_) => self.to_it(|it| asks.drop(it)),
             Verb::Click {
                 button: Button::Right, ..
             } => self.to_it(|it| asks.open_menu(it)),

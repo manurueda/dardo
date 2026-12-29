@@ -54,7 +54,7 @@ pub(crate) fn judge(cmd: &Command, on: &[Arc<Element>], held: &Held, platform: P
     let is_taken = match (&cmd.verb, takes(cmd, held, platform)) {
         // Its menu shows what is selected in it.
         (Verb::Click { button, .. }, _) if *button == Button::Right => true,
-        (Verb::Drag { .. } | Verb::Hold(Hold::Mouse(_)), _) => true,
+        (Verb::Drag { .. } | Verb::Trace(_) | Verb::Hold(Hold::Mouse(_)), _) => true,
         (_, Takes::MayBe) => on.iter().any(|on| copies(on)),
         (_, takes) => takes == Takes::Something,
     };

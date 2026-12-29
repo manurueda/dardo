@@ -1056,7 +1056,7 @@ fn password<'a>(cmd: &'a Command, on: Option<&Element>) -> Option<&'a str> {
 pub(crate) fn uses_a_button(cmd: &Command) -> bool {
     let is_held = |hold: &Hold| matches!(hold, Hold::Mouse(_));
     match &cmd.verb {
-        Verb::Click { .. } | Verb::Double(_) | Verb::Drag { .. } => true,
+        Verb::Click { .. } | Verb::Double(_) | Verb::Drag { .. } | Verb::Trace(_) => true,
         Verb::Hold(hold) | Verb::Release(Some(hold)) => is_held(hold),
         _ => false,
     }
