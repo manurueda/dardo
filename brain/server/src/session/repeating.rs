@@ -292,7 +292,7 @@ impl<T: Fn() -> Option<Rc<Turn>>> Asks<'_, T> {
             return Ok(None);
         }
         let turn = (self.turn)().ok_or(BUSY)?;
-        let is_yes = agreed::says_yes(place, &turn, asks.clone(), asks).await;
+        let is_yes = agreed::says_yes(place, &turn, "every", asks.clone(), asks).await;
         Ok(Some(is_yes.ok_or(SOMETHING_ELSE)?))
     }
 }
@@ -817,7 +817,7 @@ impl Turns<'_> {
         };
         let noes = place.client.noes();
         repeats.change(|all| all.acts(Some(&one.id)));
-        let is_yes = agreed::says_yes(place, &turn, asks.clone(), asks).await;
+        let is_yes = agreed::says_yes(place, &turn, "every", asks.clone(), asks).await;
         repeats.change(|all| all.acts(None));
         match is_yes {
             Some(true) => repeats.change(|all| all.agrees(&one.id, message.clone())),

@@ -25,7 +25,7 @@ use super::paying::Paying;
 use super::repeating::{Answer, TAKES_ITS_TIME};
 use super::reported::name;
 use super::terms::{Terms, is_app_name};
-use super::trace::Trace;
+use super::trace::{Asking, Trace};
 use super::workplace::acts_on_an_app;
 
 /// How long an app may take to move the keys after a click, a Tab or a
@@ -453,8 +453,8 @@ impl Confirm for RunHands {
             let reply = match self.asked.has_let_go(&line) && goes_twice {
                 true => Reply::Yes,
                 false => {
-                    let (since, id) = (self.clock.now(), self.line.get());
-                    self.trace.asks(&ask.summary);
+                    let id = self.line.get();
+                    self.trace.asks(Asking::of_the_gate(&self.written.borrow(), &ask));
                     let gone = self.leaves(ask.on);
                     let (says, does) = ((ask.summary, ask.told_in), ask.does);
                     let may_be_away = !ask.by_itself && self.asked.cause().asked.is_by_itself();
@@ -468,7 +468,7 @@ impl Confirm for RunHands {
                     let reply = self.client.asks(Some(id), says, silence, money, does, gone);
                     let reply = reply.await;
                     self.asked.asks_of_the_next(false);
-                    self.trace.waited(self.clock.now() - since);
+                    self.trace.answered(Some(&reply));
                     reply
                 }
             };

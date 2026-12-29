@@ -233,11 +233,15 @@ fn step(line: &OrderLine, hides: impl Fn(&str) -> String) -> Option<String> {
     })
 }
 
+/// With "…" in the place of all that stands in quotes there: a name, or a text.
+pub(crate) fn without_names(words: &str) -> String {
+    without_quotes(&QUOTED.replace(words, |_| HIDDEN.into()), HIDDEN)
+}
+
 /// Without the names in quotes, the texts that were written and the addresses in
 /// it.
 fn hide(words: &str) -> String {
-    let words = QUOTED.replace(&squash(&redact(words)), |_| HIDDEN.into());
-    let words = without_quotes(&words, HIDDEN);
+    let words = without_names(&squash(&redact(words)));
     // In between: quotes can be around one, and an address can have one in it.
     let words = COUNT.replace(&words, |_| HIDDEN.into());
     ADDRESS.replace(&words, |_| HIDDEN.into())
@@ -282,11 +286,10 @@ mod tests {
     fn order(ended: End, did: &[(&str, &str)]) -> Order {
         let line = |(line, how): &(&str, &str)| OrderLine {
             line: (*line).into(),
-            wrote: None,
-            on: None,
             how: (*how).into(),
             after_ms: 400,
             seen: Some("/home/ana/.dardo/pictures/2026-12-23 00.41.07.123.jpg".into()),
+            ..OrderLine::default()
         };
         Order {
             at: 0.0,

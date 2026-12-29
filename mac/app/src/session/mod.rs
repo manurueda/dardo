@@ -53,6 +53,7 @@ pub use self::screen::Shows;
 pub use self::told::On;
 pub use self::told::{Sees, Showing, Told};
 use self::worker::Worker;
+use crate::report::without_names;
 
 /// How often the brain hears about the Mac.
 const REPORTS: Duration = Duration::from_millis(500);
@@ -96,6 +97,8 @@ pub struct Session {
     task: RefCell<Option<Value>>,
     /// What the user has to say yes or no to.
     question: RefCell<Option<String>>,
+    /// The rule for which it asks about the last line that somebody has to answer for, and the name of that line.
+    rule: RefCell<Option<(String, String)>>,
     /// That is no yes or no, but something that only they can do.
     is_theirs: Cell<bool>,
     /// When the last one of those was over.
@@ -139,6 +142,7 @@ impl Session {
             they_look: Cell::default(),
             task: RefCell::default(),
             question: RefCell::default(),
+            rule: RefCell::default(),
             is_theirs: Cell::default(),
             theirs_ended: Cell::default(),
             payment: RefCell::default(),
@@ -556,6 +560,12 @@ impl Session {
                 } else {
                     let within = Duration::try_from_secs_f64(request.countdown_s).unwrap_or_default();
                     let has_no_end = is_theirs || pays.is_some() && !by_itself;
+                    let rule = self
+                        .rule
+                        .take()
+                        .filter(|(line, _)| request.cmd_id.as_ref() == Some(line));
+                    let does = request.does.unwrap_or_default();
+                    let why: Vec<String> = does.into_iter().chain(rule.map(|(_, rule)| rule)).collect();
                     Told::Asks {
                         about: request.summary,
                         language: request.language,
@@ -563,6 +573,7 @@ impl Session {
                         within: (!has_no_end).then_some(within),
                         is_theirs,
                         pays,
+                        why: (!why.is_empty()).then(|| why.join(", ")),
                     }
                 }
             }
@@ -600,6 +611,11 @@ impl Session {
             BrainEvent::SafetyFinished(check) => match check.outcome {
                 Some(SafetyOutcome::Block) => Told::GivesUp(check.reason),
                 _ if check.withdrawn == Some(true) => Told::GivesUp(None),
+                Some(SafetyOutcome::Confirm) => {
+                    let rule = without_names(&check.reason.unwrap_or_default());
+                    self.rule.replace(Some((check.cmd_id, rule)));
+                    return;
+                }
                 _ => return,
             },
             BrainEvent::InkDraw(ink) => {

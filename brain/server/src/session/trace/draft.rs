@@ -8,12 +8,13 @@ use dardo_kernel::SessionClock;
 use dardo_kernel::redact::{names_a_secret, without_all_numbers, without_codes};
 use dardo_lines::drawing::Shape;
 use dardo_lines::{Command, Verb};
-use dardo_planner::Ended;
-use dardo_protocol::ev;
+use dardo_planner::{Ended, How};
+use dardo_protocol::{NotDone, ev};
 use dardo_text::text::len;
 
 use super::came::{ACTION, Came, WORDS};
 use super::noted::{Note, in_numbers, last_sound};
+use super::questions::{Asking, Questions};
 use super::told::Told;
 use crate::session::asker::Asker;
 
@@ -40,6 +41,7 @@ pub struct Draft {
     pub written: Vec<String>,
     /// The next one, when it names something by its words.
     pub names: Option<String>,
+    pub asked: Questions,
     /// The last of them that the app did.
     pub last: Option<usize>,
     /// `None`: nobody said it yet.
@@ -108,6 +110,17 @@ impl Draft {
         self.asker.as_ref().map(|asker| &*asker.name)
     }
 
+    /// They have to answer that first, or to do it.
+    pub fn asks(&mut self, asking: Asking, now: f64) {
+        if let Some(asker) = &self.asker {
+            match asking.is_theirs() {
+                true => asker.leaves(asking.says),
+                false => asker.asks(asking.says),
+            }
+        }
+        self.asked.asks(asking, now);
+    }
+
     pub fn tells(&self, words: &str) {
         if let Some(asker) = &self.asker {
             asker.says(words);
@@ -145,6 +158,7 @@ impl Draft {
     }
 
     pub fn adds(&mut self, written: &str, did: Did) {
+        let did = did.asked(self.asked.about(written));
         if let Some(asker) = &self.asker {
             asker.did(&did);
         }
@@ -179,6 +193,21 @@ impl Draft {
         let is_known = self.why.as_ref().is_some_and(|known| known.starts_with(why));
         if counts && !is_known {
             self.why = Some(why.into());
+        }
+    }
+
+    /// Nobody works for it any more. A line about which they were asked stays, also when it never came to run.
+    pub fn is_over(&mut self, now: f64) {
+        self.came.ms.end = self.came.until(now);
+        // What they went on from before anything was done is in the next one.
+        if self.did.is_empty() && self.ended == Some(End::WentOn) {
+            return;
+        }
+        let why = How::Failed(NotDone::Interrupted.as_str().into()).to_string();
+        for (line, question) in self.asked.left(now) {
+            let did = Did::did_not_run(&line, &why, self.came.ms.end).asked(vec![question]);
+            self.written.push(line);
+            self.did.push(did);
         }
     }
 

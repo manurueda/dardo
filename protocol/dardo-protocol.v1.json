@@ -713,7 +713,8 @@
       "examples": [
         {"at": 1798000867.123, "said": "tell Ada that I am late", "by": "voice", "app": "Mail", "did": [{"line": "click 640 212", "wrote": "click @\"Reply\"", "on": "button \"Reply\"", "how": "ok", "after_ms": 1104}, {"line": "type (9 letters)", "how": "error: no_echo", "after_ms": 1420}], "ended": "failed", "why": "The field took no text.", "took_ms": 2410},
         {"at": 1798000871.5, "said": "", "by": "voice", "did": [], "ended": "failed", "why": "No speech heard", "took_ms": 300},
-        {"at": 1798000902.8, "said": "open the budget", "by": "typed", "who": "Claude Code", "did": [{"line": "open \"Budget\"", "how": "ok", "after_ms": 1900, "seen": "/home/ada/.dardo/pictures/2026-12-23 05.41.46.312.jpg"}], "ended": "done", "took_ms": 2600}
+        {"at": 1798000902.8, "said": "open the budget", "by": "typed", "who": "Claude Code", "did": [{"line": "open \"Budget\"", "how": "ok", "after_ms": 1900, "seen": "/home/ada/.dardo/pictures/2026-12-23 05.41.46.312.jpg"}], "ended": "done", "took_ms": 2600},
+        {"at": 1798000931.4, "said": "press next", "by": "voice", "app": "Safari", "did": [{"line": "click 325 191", "how": "ok", "after_ms": 22400, "asked": [{"how": "first", "rule": "risk 0.75 >= 0.6", "says": "Shall I press that?", "answer": "yes", "took_ms": 20700}]}], "ended": "done", "took_ms": 23000}
       ]
     },
     "OrderLine": {
@@ -725,8 +726,25 @@
         "on": {"type": "string", "description": "What it acted on, as its app calls it."},
         "how": {"type": "string", "description": "ok. Or nothing changed: it ran, and the screen was the same after it. Anything else is why it did not run."},
         "after_ms": {"type": "integer", "minimum": 0, "description": "When that was known, after at."},
-        "seen": {"type": "string", "description": "The path of a small picture, a JPEG, of the screen with what it opened, for an app on the same computer. Only while the brain keeps a record (record.set): the picture is in pictures/ in its data folder, and goes when the line of the order goes."}
+        "seen": {"type": "string", "description": "The path of a small picture, a JPEG, of the screen with what it opened, for an app on the same computer. Only while the brain keeps a record (record.set): the picture is in pictures/ in its data folder, and goes when the line of the order goes."},
+        "asked": {"type": "array", "items": {"$ref": "#/$defs/Question"}, "minItems": 1, "description": "What the user was asked about it, one question after another."}
       }
+    },
+    "Question": {
+      "description": "What the user was asked about a line, and what they said to that.",
+      "type": "object", "required": ["how", "rule", "says", "answer", "took_ms"], "additionalProperties": false,
+      "properties": {
+        "how": {"enum": ["first", "tells", "leaves"], "description": "first: it waits for a yes. tells: they read what comes, and it goes by itself unless they stop it. leaves: only they can do it, and it waits until they have."},
+        "rule": {"type": "string", "description": "The rule that asked, in English. Names stand in quotes."},
+        "does": {"type": "array", "items": {"enum": ["sends", "deletes", "pays", "signs in", "leaves", "closes", "itself"]}, "minItems": 1, "uniqueItems": true, "description": "As in ConfirmRequest."},
+        "says": {"type": "string", "description": "What they read, in their language, with \"…\" in the place of every name and of every text."},
+        "answer": {"enum": ["yes", "yes to all", "no", "something else", "nothing", "gone"], "description": "yes: also when they were only told, and let it go. nothing: until nobody waited any more. gone: what it was about went away first."},
+        "took_ms": {"type": "integer", "minimum": 0, "description": "So long it waited for that."}
+      },
+      "examples": [
+        {"how": "first", "rule": "target is button \"Delete\"", "does": ["deletes"], "says": "Delete the file \"…\"?", "answer": "yes", "took_ms": 2100},
+        {"how": "leaves", "rule": "only they can do it", "says": "Tick the box", "answer": "nothing", "took_ms": 180000}
+      ]
     },
     "PaymentBegan": {
       "x-events": ["payment.began"], "x-direction": "brain-to-client",

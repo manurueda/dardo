@@ -51,6 +51,8 @@ pub enum Told {
         pays: Option<Payment>,
         is_theirs: bool,
         within: Option<Duration>,
+        /// What it would do and the rule that asks, for the diary: no name is in it.
+        why: Option<String>,
     },
     /// They said something that is no yes to money, and the question waits still.
     SaysTooLittle,

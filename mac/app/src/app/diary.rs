@@ -159,8 +159,14 @@ impl Noted {
                 "The model shows something".into()
             }
             Told::Asks { is_theirs: true, .. } => "Waits until they do that themselves".into(),
-            Told::Asks { by_itself: false, .. } => "Asks before it goes on".into(),
-            Told::Asks { by_itself: true, .. } => "Says what comes, and waits a moment".into(),
+            Told::Asks { by_itself, why, .. } => {
+                let asks = match by_itself {
+                    true => "Says what comes, and waits a moment",
+                    false => "Asks before it goes on",
+                };
+                why.as_ref()
+                    .map_or_else(|| asks.into(), |why| format!("{asks} ({why})"))
+            }
             Told::SaysTooLittle => "That was no yes to money".into(),
             Told::Pays => "The money may go".into(),
             Told::SeesThePage => "It has pressed that, and sees the page".into(),

@@ -264,11 +264,10 @@ mod tests {
     fn line(line: &str, on: Option<&str>, how: &str) -> OrderLine {
         OrderLine {
             line: line.into(),
-            wrote: None,
             on: on.map(String::from),
             how: how.into(),
             after_ms: 400,
-            seen: None,
+            ..OrderLine::default()
         }
     }
 
