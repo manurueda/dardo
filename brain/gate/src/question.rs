@@ -68,6 +68,12 @@ pub(crate) fn may_be_paid(pressed: &str, texts: &Texts) -> String {
     }
 }
 
+/// Before the question about what may run a script. `lines`: those in it that destroy something. They have read all of them,
+/// and the card has to have room for the question.
+pub(crate) fn may_run(lines: &str, texts: &Texts) -> String {
+    texts.asks.may_run(&texts.writing.quoted(&short(lines, NAME_CHARS)))
+}
+
 /// What stands beside the sum on the card of a payment. `before`: the one that they said yes to. Where
 /// there is none the whole question stands there, and that begins with the name of the `program`.
 pub(crate) fn beside_the_sum(
@@ -422,7 +428,7 @@ pub(crate) fn shows_all(text: &str, platform: Platform) -> bool {
 
 /// The lines of a script that destroy something, or are about Dardo itself, whatever else is in it. Of a long one the way
 /// there is left out.
-fn script(text: &str, platform: Platform) -> String {
+pub(crate) fn script(text: &str, platform: Platform) -> String {
     let is_told =
         |part: &str| destroys(part, platform) || names_a_file(part) || names_a_choice(part, &normalize_for_deny(part));
     let joined = join_continuations(text);

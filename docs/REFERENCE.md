@@ -316,8 +316,10 @@ Under **Before it acts** they say what it does without asking you:
 - Dardo never types a command such as `rm -rf` or `sudo` into a terminal, whatever you say. On the Mac it
   types one into a script after your yes, and the question shows you the command. It does that only where it
   knows that nothing runs what is typed: in a file that is open in VS Code, Cursor or Xcode, and in TextEdit,
-  Notes, Pages, Word, Bear and Google Docs. From there to your next request it asks as with **Ask me**, and
-  before each command in a terminal too, so that the script does not run without your yes.
+  Notes, Pages, Word, Bear and Google Docs. From there to your next request it still writes, saves, selects,
+  copies and scrolls without asking. Before everything else that it presses, opens or types in a terminal it
+  asks, and tells you what the script would run: any of that could start it. A later “run my script” is an
+  order of its own, and like most of what you ask for it runs without a question.
 - Two more wait, unless you chose **At once**: messages to three people or more whom you have not all
   named yourself (one yes is for all of them, and whoever is not on that list gets nothing by it), and
   what you said not to do. With **At once** Claude Code looks a second time at what you said not to do,

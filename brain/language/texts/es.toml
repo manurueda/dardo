@@ -1288,6 +1288,8 @@ nothing_paid = "No he pagado nada: el pago ya no está en la pantalla."
 may_be_paid = "Ya he pulsado {it} y no sé si se ha pagado."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Ya he pulsado algo y no sé si se ha pagado."
+# en: This may run {command}.
+may_run = "Esto puede ejecutar {command}."
 
 # en: I heard {heard}. {question}
 heard = "He oído {heard}. {question}"

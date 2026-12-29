@@ -27,6 +27,7 @@ use crate::payment::paid_by;
 use crate::removes::removes;
 use crate::reply::Reply;
 use crate::rules::Rules;
+use crate::runs_it::{Place, may_run_it};
 use crate::said_no::{NOBODY_ANSWERED, NOT_CONFIRMED, STOPPED};
 use crate::shop::is_the_same_shop;
 use crate::still::is_still;
@@ -526,7 +527,8 @@ impl Gate {
             self.keyboard
                 .follow_typed(cmd, on, &held, sent, asked.text(), verdict.kept);
             if self.writes_script(cmd, &verdict) {
-                self.keyboard.writes_script(asked);
+                let lines = question::script(cmd.typed().unwrap_or_default(), self.settings.platform);
+                self.keyboard.writes_script(asked, lines);
             }
         }
         verdict
@@ -642,11 +644,23 @@ impl Gate {
         verdict.kept && cmd.typed().is_some_and(|text| self.rules.destroys(text))
     }
 
-    /// How they hear of things in this request. "Yes to all" is for the rest of it. Once a script is written for it that
-    /// destroys something, any step can be the one that runs it.
+    /// The commands in the script that it has written for this request, when this can be the line that runs it.
+    fn may_run_script(&self, cmd: &Command, held: &Held, assessed: &Verdict) -> Option<String> {
+        let place = Place {
+            on: assessed.target.as_deref(),
+            is_kept: assessed.kept,
+            held,
+            platform: self.settings.platform,
+        };
+        let script = self.keyboard.script(&self.user.asked_for())?;
+        may_run_it(cmd, place).then_some(script)
+    }
+
+    /// How they hear of things in this request. "Yes to all" is for the rest of it, but not once a script is written for it
+    /// that destroys something.
     fn way(&self, asked: &AskedFor) -> Asks {
         match self.settings.asks {
-            _ if self.keyboard.has_script(asked) => Asks::First,
+            _ if self.keyboard.script(asked).is_some() => Asks::First,
             asks if !asked.asks_nothing() => asks,
             Asks::First => Asks::Never,
             Asks::Announces => Asks::AtOnce,
@@ -671,17 +685,17 @@ impl Gate {
             ..typed
         });
         let runs = self.may_run(cmd, assessed.target.as_deref(), held);
-        let has_script = || self.keyboard.has_script(&self.user.asked_for());
-        let may_run_it = runs.as_ref().is_some_and(|line| !line.trim().is_empty()) && has_script();
-        let by_script = may_run_it.then(|| Verdict::confirm(MAY_RUN_IT).needing_yes());
+        let may_run = self.may_run_script(cmd, held, &assessed);
+        let by_script = may_run.as_ref().map(|_| Verdict::confirm(MAY_RUN_IT).needing_yes());
         let answers = self.keyboard.check_draft(cmd, assessed.target.as_deref());
-        assessed
+        let verdict = assessed
             .or_stricter(by_rules)
             .or_stricter(by_script)
             .or_stricter(typed)
             .or_stricter(runs.and_then(|line| self.rules.of_a_run(&line)))
             .or_stricter(answers)
-            .or_stricter(withdrawn)
+            .or_stricter(withdrawn);
+        Verdict { may_run, ..verdict }
     }
 
     /// The same, and what they asked for: that runs, and nothing asks when they
@@ -1019,6 +1033,10 @@ impl Gate {
         let words = if by_itself { words } else { asks.asked(&words) };
         let words = match asked.pressed().filter(|_| costs) {
             Some(pressed) => texts.writing.sentences(&question::may_be_paid(pressed, texts), &words),
+            None => words,
+        };
+        let words = match &verdict.may_run {
+            Some(lines) => texts.writing.sentences(&question::may_run(lines, texts), &words),
             None => words,
         };
         let says = |words: String| match asked.program() {

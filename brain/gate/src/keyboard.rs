@@ -23,10 +23,19 @@ pub struct Keyboard {
     typed: RefCell<TypedLine>,
     /// The same in a text that they keep, such as a script in an editor: that is on no line of a terminal.
     kept: RefCell<TypedLine>,
-    /// What they asked for when something was written there that destroys what it names.
-    script_for: RefCell<Option<AskedFor>>,
+    /// What was written there last that destroys what it names.
+    script: RefCell<Option<Script>>,
     draft: RefCell<Draft>,
     begun: RefCell<Begun>,
+}
+
+/// Commands in a text that they keep. They run once somebody runs that.
+#[derive(Debug)]
+struct Script {
+    /// What they asked for when it was written.
+    asked: AskedFor,
+    /// Those that destroy something, as their question had them.
+    lines: String,
 }
 
 /// What ran before the end of one order.
@@ -67,15 +76,19 @@ impl Keyboard {
         if is_kept { &self.kept } else { &self.typed }
     }
 
-    /// A command that destroys is in a text that they keep, for whoever asked for this.
-    pub(crate) fn writes_script(&self, asked: AskedFor) {
-        *self.script_for.borrow_mut() = Some(asked);
+    /// Commands that destroy are in a text that they keep, for whoever asked for this. `lines`: those commands.
+    pub(crate) fn writes_script(&self, asked: AskedFor, lines: String) {
+        let before = self.script(&asked);
+        let lines = before.map_or(lines.clone(), |before| format!("{before} … {lines}"));
+        *self.script.borrow_mut() = Some(Script { asked, lines });
     }
 
-    /// It was written for this same request, whatever they have said to it since.
-    pub(crate) fn has_script(&self, asked: &AskedFor) -> bool {
+    /// Those that were written for this same request, whatever they have said to it since.
+    pub(crate) fn script(&self, asked: &AskedFor) -> Option<String> {
         let is_the_same = |then: &AskedFor| then.program() == asked.program() && asked.said().starts_with(then.said());
-        self.script_for.borrow().as_ref().is_some_and(is_the_same)
+        let script = self.script.borrow();
+        let script = script.as_ref().filter(|script| is_the_same(&script.asked));
+        script.map(|script| script.lines.clone())
     }
 
     /// The whole line typed so far, when `cmd` runs it.
@@ -199,5 +212,28 @@ mod tests {
             let names: Vec<&str> = keyboard.held().into_iter().map(Hold::name).collect();
             assert_eq!(names, held, "{text}");
         }
+    }
+
+    /// What they ask for later is an order of its own, also when it is to run that file.
+    #[test]
+    fn a_script_is_of_the_request_that_it_was_written_for() {
+        let keyboard = Keyboard::default();
+        let script = |said: &str| keyboard.script(&AskedFor::in_words(said));
+        assert_eq!(script("write it"), None);
+        keyboard.writes_script(AskedFor::in_words("write it"), "rm -rf old".into());
+        for (said, lines) in [
+            ("write it", Some("rm -rf old")),
+            ("write it\nand run it", Some("rm -rf old")),
+            ("run my script", None),
+        ] {
+            assert_eq!(script(said).as_deref(), lines, "{said}");
+        }
+        keyboard.writes_script(AskedFor::in_words("write it\nand another"), "rm -rf new".into());
+        assert_eq!(
+            script("write it\nand another").as_deref(),
+            Some("rm -rf old … rm -rf new")
+        );
+        keyboard.writes_script(AskedFor::in_words("write the next one"), "rm -rf next".into());
+        assert_eq!(script("write the next one").as_deref(), Some("rm -rf next"));
     }
 }

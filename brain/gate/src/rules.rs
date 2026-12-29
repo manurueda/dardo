@@ -32,7 +32,7 @@ pub const TOO_MUCH: &str =
 
 /// With the keys of Vim an editor takes ":!rm old" and "!!rm old" for orders, and for no lines of the file. "![" begins a
 /// picture in a text.
-fn is_for_vim(text: &str) -> bool {
+pub(crate) fn is_for_vim(text: &str) -> bool {
     let is_told = |line: &str| {
         let order = line.trim_start().strip_prefix([':', '!']);
         order.is_some_and(|order| order.starts_with(|c: char| c != '[' && !c.is_whitespace()))

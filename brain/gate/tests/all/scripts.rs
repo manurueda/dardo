@@ -12,13 +12,18 @@ use crate::own_files::answered;
 const WAYS: [Asks; 4] = [Asks::First, Asks::Announces, Asks::AtOnce, Asks::Never];
 const CODE: &str = "com.microsoft.VSCode";
 const CLEANS: &str = r#"type "rm -rf \"$WORK\"""#;
+const CLEANS_LINE: &str = r#"type "rm -rf \"$WORK\"\n""#;
+
+fn on(app: &str, role: &str, name: &str) -> Arc<Element> {
+    Arc::new(Element {
+        app: app.into(),
+        ..element(role, name)
+    })
+}
 
 /// What has the keys in that app.
 fn area(app: &str, name: &str) -> Arc<Element> {
-    Arc::new(Element {
-        app: app.into(),
-        ..element("AXTextArea", name)
-    })
+    on(app, "AXTextArea", name)
 }
 
 /// VS Code calls a file by its name, and says behind that how it is open.
@@ -178,7 +183,11 @@ async fn a_file_and_a_terminal_have_nothing_in_common() {
         // One that a terminal runs after that is asked about, and not refused.
         (
             &[(CLEANS, file), (r#"type "ls""#, terminal), ("press return", terminal)],
-            [question, "", "Run “ls”?"],
+            [
+                question,
+                "This may run “rm -rf '$WORK'”. Type “ls” in “shell”?",
+                "This may run “rm -rf '$WORK'”. Run “ls”?",
+            ],
         ),
         // The line that waits in the terminal still waits there.
         (
@@ -195,15 +204,170 @@ async fn a_file_and_a_terminal_have_nothing_in_common() {
     }
 }
 
-/// They said yes to write it. Whether it runs is another question for the rest of this request, whatever they chose.
+/// There is always one more way to run a file than anybody thought of. So for the rest of that request all that presses or
+/// opens something waits for a yes of its own, whatever they chose, and they read what the file would run.
 #[tokio::test]
-async fn what_was_written_runs_only_with_a_yes_of_its_own() {
-    let runs = r#"type "bash clean_up.sh\n""#;
+async fn nothing_that_may_run_it_goes_without_a_yes() {
+    let (file, terminal) = (script(), terminal());
+    let in_code = |role: &str, name: &str| on(CODE, role, name);
+    let [run, run_all] = ["Run Code", "Run All"].map(|name| in_code("AXButton", name));
+    let command = in_code("AXMenuItem", "Run Code");
+    // The sign to play has no name, and the next button that nobody thought of has none either.
+    let [sign, part] = ["AXButton", "AXGroup"].map(|role| in_code(role, ""));
+    let search = on("com.apple.spotlight", "AXSearchField", "Search");
+    let in_the_finder = on("com.apple.finder", "AXRow", "clean_up.command");
+    let nameless = "Press something without a name?";
+    let keys = "Use a keyboard shortcut?";
+    for (line, on, question) in [
+        (
+            r#"type "bash clean_up.sh\n""#,
+            Some(&terminal),
+            "Run “bash clean_up.sh”?",
+        ),
+        // One letter can be an order there, and where nobody knows what has the keys.
+        (
+            r#"type "bash clean_up.sh""#,
+            Some(&terminal),
+            "Type “bash clean_up.sh” in “shell”?",
+        ),
+        (r#"type "y""#, None, "Type “y”?"),
+        // Nobody knows what was pasted there.
+        ("press return", Some(&terminal), "Run the command?"),
+        ("press cmd+v", Some(&terminal), keys),
+        ("click 5 5", Some(&run), "Press “Run Code”?"),
+        ("press space", Some(&run), "Press “Run Code”?"),
+        (r#"choose "Run > Run Code""#, Some(&command), "Press “Run Code”?"),
+        ("click 5 5", Some(&run_all), "Press “Run All”?"),
+        ("click 5 5", Some(&sign), nameless),
+        ("click 5 5", Some(&part), nameless),
+        ("click 5 5", None, nameless),
+        // At the edge of the text there are signs to play, and the editor says that all of it is text.
+        ("click 5 5", Some(&file), "Press “clean_up.sh”?"),
+        ("press f5", Some(&file), keys),
+        ("press ctrl+f5", Some(&file), keys),
+        ("press cmd+r", Some(&file), keys),
+        ("press cmd+return", Some(&file), "Send the message?"),
+        ("press cmd+shift+p", Some(&file), keys),
+        // It runs the line in VS Code, and the cell in a notebook.
+        ("press shift+return", Some(&file), "Send the message?"),
+        // So does an editor with the keys of Vim.
+        (r#"type ":!bash %\n""#, Some(&file), "Type “:!bash %” in “clean_up.sh”?"),
+        ("double 5 5", Some(&in_the_finder), "Press “clean_up.command”?"),
+        ("press cmd+down", Some(&in_the_finder), keys),
+        (r#"type "clean up\n""#, Some(&search), "Type “clean up” in “Search”?"),
+        (r#"open "Script Editor""#, None, "Open “Script Editor”?"),
+        (r#"open "~/clean_up.command""#, None, "Open “~/clean_up.command”?"),
+    ] {
+        for asks in WAYS {
+            for words in ["write it and run it", "write it and run it\nyes to all"] {
+                let lines = [(CLEANS_LINE, Some(&file)), (line, on)];
+                let read = answered(asks, &asked_for(words), Reply::Yes, &lines).await;
+                let whole = format!("This may run “rm -rf '$WORK'”. {question}");
+                assert_eq!(read[1], whole, "{line} on {on:?}: {asks:?}, {words}");
+            }
+        }
+    }
+}
+
+/// What it does in the file and around it, and what cannot run anything.
+fn harmless() -> Vec<(&'static str, Option<Arc<Element>>)> {
+    let (file, terminal) = (Some(script()), Some(terminal()));
+    let in_the_file = [
+        r#"type "mkdir new\n""#,
+        "press return",
+        "press space",
+        "press shift+a",
+        "press delete",
+        "press cmd+s",
+        "press cmd+c",
+        "press cmd+x",
+        "press cmd+v",
+        "press cmd+z",
+        "press cmd+a",
+        "press down",
+        "press shift+down",
+        "press cmd+down",
+        "press option+left",
+        "scroll 5 5 down",
+    ];
+    let mut lines: Vec<_> = in_the_file.into_iter().map(|line| (line, file.clone())).collect();
+    lines.extend([
+        ("press down", None),
+        ("press tab", None),
+        ("press escape", None),
+        ("press cmd+s", None),
+        ("press cmd+c", terminal.clone()),
+        ("move 5 5", None),
+        (
+            r#"type "clean_up.sh""#,
+            Some(on("com.apple.TextEdit", "AXTextField", "Save As:")),
+        ),
+    ]);
+    lines
+}
+
+#[tokio::test]
+async fn it_goes_on_in_the_file_without_another_question() {
     for asks in WAYS {
-        for words in ["write it and run it", "write it and run it\nyes to all"] {
-            let lines = [(CLEANS, Some(&script())), (runs, Some(&terminal()))];
-            let read = answered(asks, &asked_for(words), Reply::Yes, &lines).await;
-            assert_eq!(read[1], "Run “bash clean_up.sh”?", "{asks:?}, {words}");
+        for (line, on) in harmless() {
+            let lines = [(CLEANS_LINE, Some(&script())), (line, on.as_ref())];
+            let read = answered(asks, &asked_for("write the script"), Reply::Yes, &lines).await;
+            assert_eq!(read[1], "", "{line} on {on:?}: {asks:?}");
+        }
+    }
+}
+
+/// They have read them all, and the card has three lines.
+#[tokio::test]
+async fn of_many_commands_the_question_says_the_first() {
+    let (file, run) = (script(), on(CODE, "AXButton", "Run Code"));
+    let two = r#"type "rm -rf old\nmkdir new\nrm -rf older\n""#;
+    let lines = [
+        (two, Some(&file)),
+        (r#"type "rm -rf oldest\n""#, Some(&file)),
+        ("click 5 5", Some(&run)),
+    ];
+    let read = answered(Asks::Never, &asked_for("write it and run it"), Reply::Yes, &lines).await;
+    assert_eq!(
+        read[2],
+        "This may run “rm -rf old … rm -rf older … rm -rf oldes…”. Press “Run Code”?"
+    );
+}
+
+/// The key is down already when the Return comes.
+#[tokio::test]
+async fn a_return_with_shift_held_may_run_it_too() {
+    let file = script();
+    let lines = [CLEANS, "hold shift", r#"type "\n""#].map(|line| (line, Some(&file)));
+    for asks in WAYS {
+        let read = answered(asks, &asked_for("write it and run it"), Reply::Yes, &lines).await;
+        assert_eq!(
+            read[1..],
+            ["", "This may run “rm -rf '$WORK'”. Press “clean_up.sh”?"],
+            "{asks:?}"
+        );
+    }
+}
+
+/// A script that destroys nothing changes nothing.
+#[tokio::test]
+async fn after_any_other_script_it_asks_as_ever() {
+    let mut lines = harmless();
+    lines.extend([
+        ("click 5 5", Some(on(CODE, "AXButton", "Run Code"))),
+        ("click 5 5", None),
+        ("press f5", Some(script())),
+        ("press cmd+r", Some(script())),
+        (r#"open "Script Editor""#, None),
+        (r#"type "bash clean_up.sh\n""#, Some(terminal())),
+    ]);
+    for asks in WAYS {
+        for (line, on) in &lines {
+            let (asked, line) = (asked_for("write the script and run it"), (*line, on.as_ref()));
+            let as_ever = answered(asks, &asked, Reply::Yes, &[line]).await;
+            let plain = (r#"type "mkdir new\n""#, Some(&script()));
+            let read = answered(asks, &asked, Reply::Yes, &[plain, line]).await;
+            assert_eq!(read[1..], as_ever, "{line:?}: {asks:?}");
         }
     }
 }
