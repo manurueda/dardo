@@ -44,7 +44,25 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## Che cosa puoi dirgli
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/sayone-dark.webp"><img src="../../assets/readme/it/sayone-light.webp" alt="«Apri Note» Lo fa all’istante. «Quand’è il pranzo con Marta?» Guarda nel tuo calendario e te lo dice. «Di’ ad Ana che giovedì alle due va bene» Trova la sua mail e risponde. «Trova un treno, mettilo nel mio calendario e avvisa Marta» Fa le cose una dopo l’altra, e le spunta da una lista." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/saytwo-dark.webp"><img src="../../assets/readme/it/saytwo-light.webp" alt="«Ricordati che uso Safari» Da lì in poi ne tiene conto. «Paga la bolletta dell’acqua» Ci va, ti dice quanto costa e aspetta il tuo «sì, paga». «Ogni 10 minuti guarda se Ana ha scritto» Guarda da solo, e ti avvisa appena ha scritto. «Annulla» Si ferma. Anche con Esc, premuto due volte." width="410"></picture></p>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="../../assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="../../assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/card-dark.svg"><img align="right" src="../../assets/readme/card-light.svg" alt="" width="38%"></picture>
+
+«Apri Note»
+
+«Quand’è il pranzo con Marta?»
+
+«Di’ ad Ana che giovedì alle due va bene»
+
+«Trova un treno, mettilo nel mio calendario e avvisa Marta»
+
+«Ricordati che uso Safari»
+
+«Paga la bolletta dell’acqua»
+
+«Ogni 10 minuti guarda se Ana ha scritto»
+
+«Annulla»
+
+<br clear="both">
 
 <details>
 <summary>Altre cose da dirgli, e che cosa fa Dardo</summary>

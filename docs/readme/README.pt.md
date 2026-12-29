@@ -44,7 +44,25 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## O que você pode dizer
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/pt/sayone-dark.webp"><img src="../../assets/readme/pt/sayone-light.webp" alt="“Abre o Notas” Abre na hora. “Quando é o almoço com a Marta?” Olha no seu calendário e conta para você. “Diz para a Ana que quinta às duas dá certo” Acha o e-mail dela e responde. “Procura um trem, põe no meu calendário e avisa a Marta” Faz uma coisa depois da outra e vai riscando da lista." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/pt/saytwo-dark.webp"><img src="../../assets/readme/pt/saytwo-light.webp" alt="“Lembra que eu uso o Safari” Daí em diante, leva isso em conta. “Paga a conta de água” Vai até lá, diz quanto custa e espera o seu “sim, confirma o pagamento”. “A cada 10 minutos, vê se a Ana escreveu” Olha sozinho e avisa você assim que ela escrever. “Cancela” Ele para. Esc duas vezes também funciona." width="410"></picture></p>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="../../assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="../../assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/card-dark.svg"><img align="right" src="../../assets/readme/card-light.svg" alt="" width="38%"></picture>
+
+“Abre o Notas”
+
+“Quando é o almoço com a Marta?”
+
+“Diz para a Ana que quinta às duas dá certo”
+
+“Procura um trem, põe no meu calendário e avisa a Marta”
+
+“Lembra que eu uso o Safari”
+
+“Paga a conta de água”
+
+“A cada 10 minutos, vê se a Ana escreveu”
+
+“Cancela”
+
+<br clear="both">
 
 <details>
 <summary>Mais coisas para dizer, e o que o Dardo faz</summary>
