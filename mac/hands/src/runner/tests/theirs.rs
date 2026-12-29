@@ -712,6 +712,16 @@ fn behind_the_others_the_window_of_the_lines_gets_the_keys() {
 /// An app brings its main window over those of the other apps as well, but for the one in front.
 #[test]
 fn what_they_read_beside_it_stays_over_the_window_of_dardo() {
+    stays_over_it("a click", |both| {
+        both.act(click(INSIDE)).unwrap();
+        both.act(text("Hi")).unwrap();
+    });
+    stays_over_it("its name", |both| {
+        both.run(Order::Tab(Tab::Named("Trips".into()))).unwrap()
+    });
+}
+
+fn stays_over_it(what: &str, line: fn(&mut Both)) {
     const READER: i32 = 700;
     let mut both = both();
     let desk = both.world.desk.clone();
@@ -756,11 +766,12 @@ fn what_they_read_beside_it_stays_over_the_window_of_dardo() {
         .with("AXWindows", Attribute::Elements(fronts));
     desk.describe(READER, reader.meanwhile(look.clone()));
     both.keys_come_with_ours();
-    both.act(click(INSIDE)).unwrap();
-    both.act(text("Hi")).unwrap();
+    line(&mut both);
     look();
-    assert_eq!(*raised.lock().unwrap(), ["page", "letter"]);
-    assert!(windows[5].done().is_empty(), "{:?}", windows[5].done());
+    assert_eq!(*raised.lock().unwrap(), ["page", "letter"], "{what}");
+    assert!(windows[5].done().is_empty(), "{what} {:?}", windows[5].done());
+    // Once more would bring it over them again.
+    assert_eq!(both.windows[1].done(), ["AXMain = true"], "{what}");
 }
 
 /// The field gets the caret only in the window that has the keys.
