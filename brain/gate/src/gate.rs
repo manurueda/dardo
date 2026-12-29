@@ -663,10 +663,11 @@ impl Gate {
     }
 
     /// They would hear of a press, or somebody would look at their window for it, only because nobody could say what it
-    /// presses when it was checked. The lines before it have run since then, and what they brought may have a name.
+    /// presses when it was checked. The lines before it have run since then, and what they brought may have a name. What
+    /// goes by itself has its one yes for a message, and holds back beside anything that nobody can name.
     pub fn wants_a_name(&self, cmd: &Command, checked: &Verdict) -> bool {
         let (does, on, asked) = (checked.does.as_ref(), checked.target.as_deref(), self.user.asked_for());
-        if checked.action == Action::Deny || !uses_a_button(cmd) || !is_unseen(cmd, on) {
+        if checked.action == Action::Deny || asked.is_by_itself() || !uses_a_button(cmd) || !is_unseen(cmd, on) {
             return false;
         }
         let held = self.down(&BTreeSet::new());
