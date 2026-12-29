@@ -217,6 +217,7 @@ impl Runner {
         let fitted = self.fitted(action, Some(process.pid), ticket)?;
         let events = self.plan(fitted.as_ref().unwrap_or(action));
         chords::check(&events, &self.held, true)?;
+        self.stays_behind(&events, process.pid)?;
         self.send(&events, Route::all(To::Process(process.pid)), None, ticket)
     }
 

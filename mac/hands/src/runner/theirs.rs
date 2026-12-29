@@ -191,7 +191,7 @@ impl Runner {
         self.desk.touches().wrapping_add(self.desk.swipes())
     }
 
-    fn is_in_front(&self, app: i32) -> bool {
+    pub(super) fn is_in_front(&self, app: i32) -> bool {
         self.desk.front().is_some_and(|front| front.pid == app)
     }
 }

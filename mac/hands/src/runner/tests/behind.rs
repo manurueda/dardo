@@ -278,12 +278,87 @@ fn a_menu_a_panel_and_a_window_of_dardo_take_their_clicks_as_always() {
 
 #[test]
 fn where_nothing_may_come_to_the_front_nothing_does() {
-    for mode in [Mode::Background, Mode::DryRun] {
+    let behind: fn() -> Pair = behind_chat;
+    for (mode, desk) in [
+        (Mode::Background, behind),
+        (Mode::DryRun, behind),
+        (Mode::DryRun, side_by_side),
+    ] {
         for scope in [everywhere(mode), only_notes(mode)] {
-            let mut desk = side_by_side();
+            let mut desk = desk();
             desk.world.act(click(CELL), &scope).unwrap();
             assert!(desk.sheet.done().is_empty(), "{scope:?}");
+            assert_eq!(desk.pressed(), (1, Some(CELL)), "{scope:?}");
         }
+    }
+}
+
+/// The app that is in front brings the window of a click before its others by itself, and the keys go with it. The
+/// user may be writing in the mail.
+#[test]
+fn in_the_background_no_button_goes_down_in_a_window_behind_theirs() {
+    let hold = Action::HoldMouse(Button::Left);
+    for action in [
+        click(CELL),
+        double(CELL),
+        drag(CELL, BELOW),
+        drag(CELL, IN_THE_MAIL),
+        hold,
+    ] {
+        for scope in [everywhere(Mode::Background), only_notes(Mode::Background)] {
+            let mut desk = side_by_side();
+            desk.world.act(Action::Move(CELL), &scope).unwrap();
+            desk.world.sent.sent();
+            assert_eq!(
+                desk.world.act(action.clone(), &scope),
+                Err("not_in_background"),
+                "{action:?}"
+            );
+            assert!(desk.world.sent.sent().is_empty() && desk.sheet.done().is_empty());
+        }
+    }
+}
+
+/// The button is for the window of the app, whatever else lies over it.
+#[test]
+fn nor_in_one_that_something_else_covers() {
+    for (pid, lets_through) in [(CHAT, false), (NOTES, true)] {
+        let mut desk = side_by_side();
+        desk.world.desk.open_window(ANOTHER, pid, SHEETS);
+        if lets_through {
+            desk.world.desk.let_through(ANOTHER);
+        }
+        let done = desk.world.act(click(CELL), &only_notes(Mode::Background));
+        assert_eq!(done, Err("not_in_background"), "{pid}");
+    }
+}
+
+#[test]
+fn in_the_background_a_button_goes_down_where_the_windows_stay_as_they_are() {
+    let another = |layer, area| Window {
+        id: ANOTHER,
+        pid: NOTES,
+        owner: "Notes".into(),
+        layer,
+        area,
+        alpha: 1.0,
+    };
+    let popover = Rect::new(300.0, 200.0, 150.0, 150.0);
+    for (shown, at, what) in [
+        (None, IN_THE_MAIL, "the window in front"),
+        (
+            Some(another(0, popover)),
+            IN_THE_MAIL,
+            "and what lies over it is its own",
+        ),
+        (Some(another(101, SHEETS)), CELL, "a menu"),
+        (Some(another(101, popover)), CELL, "a menu that closes with it"),
+        (Some(another(3, SHEETS)), CELL, "a panel"),
+    ] {
+        let mut desk = side_by_side();
+        shown.into_iter().for_each(|window| desk.world.desk.show(window));
+        desk.world.act(click(at), &only_notes(Mode::Background)).unwrap();
+        assert_eq!(desk.pressed(), (1, Some(at)), "{what}");
     }
 }
 

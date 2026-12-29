@@ -13,7 +13,7 @@ use super::Runner;
 use super::apps::presses_in_front;
 use super::menu::LAYER;
 use super::send::{FORWARD, LOOK, is_so_within};
-use crate::aim::{Look, goes_down};
+use crate::aim::{Look, goes_down, presses};
 use crate::brake::Ticket;
 use crate::find::is_near;
 use crate::order::{Order, Refusal, Scope};
@@ -23,6 +23,9 @@ use crate::tabs::shown_by;
 /// In points. What is lower has no field to type in: the address of a link that a
 /// browser shows over its page.
 pub(super) const LOWEST: f64 = 40.0;
+
+const COMES_UP: &str = "that window would come in front of the user's, so nothing was pressed; press what is in it by \
+                        its name, or the user has to click into it";
 
 impl Runner {
     /// Before a button goes down. A window that does not come in time is clicked as
@@ -48,6 +51,28 @@ impl Runner {
             self.late = Some(window.clone());
         }
         Ok(())
+    }
+
+    /// In the background, before a button goes down. The app that is in front brings the window of a click before its
+    /// others by itself, and what the user types goes there from then on.
+    pub(super) fn stays_behind(&self, events: &[Event], app: i32) -> Result<(), Refusal> {
+        if !goes_down(events) || !self.is_in_front(app) {
+            return Ok(());
+        }
+        let clicked = presses(events).first().and_then(|at| self.desk.clicked_in(app, *at));
+        let look = Look {
+            places: vec![],
+            windows: self.desk.windows(),
+            hits: vec![clicked.map(|window| window.id)],
+        };
+        let Some(window) = behind(&look, Some(app)) else {
+            return Ok(());
+        };
+        // What lies over the main one is its own, such as a popover.
+        match told_of(&self.desk.glance(app), window) {
+            Some((_, true)) => Ok(()),
+            _ => Err(Refusal::saying(NotDone::NotInBackground, COMES_UP)),
+        }
     }
 
     /// Whether it has the keys now, or nobody has to wait for them.

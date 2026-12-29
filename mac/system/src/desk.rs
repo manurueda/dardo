@@ -216,6 +216,15 @@ impl dyn Desk + '_ {
         self.windows().into_iter().find(|window| window.id == hit)
     }
 
+    /// The window of that app which takes a click there, or would if no other app covered it.
+    pub fn clicked_in(&self, app: i32, at: Point) -> Option<Window> {
+        let (hit, windows) = (self.hit(at), self.windows());
+        // Clicks go through the ones that lie over it.
+        let first = windows.iter().position(|window| Some(window.id) == hit).unwrap_or(0);
+        let mut below = windows.into_iter().skip(first);
+        below.find(|window| window.pid == app && window.area.contains(at))
+    }
+
     /// The front one of that app at a place, whatever covers it.
     pub fn window_of(&self, app: i32, at: Point) -> Option<Window> {
         let mut windows = self.windows().into_iter();
@@ -369,6 +378,20 @@ mod tests {
         assert!(!asks("Notes", area) && !asks("", area));
         let point = Rect::new(0.0, 0.0, 1.0, 1.0);
         assert!(!asks("UserNotificationCenter", point), "nobody sees it");
+    }
+
+    #[test]
+    fn a_click_for_an_app_is_for_its_own_window_there() {
+        let (desk, all) = (FakeDesk::new(), Rect::new(0.0, 0.0, 500.0, 500.0));
+        desk.open_window(1, 10, Rect::new(100.0, 100.0, 100.0, 100.0));
+        let clicked = |at| (&desk as &dyn Desk).clicked_in(10, at).map(|window| window.id);
+        let here = Point::new(150.0, 150.0);
+        desk.open_window(2, 11, all);
+        assert_eq!((clicked(here), clicked(Point::new(50.0, 50.0))), (Some(1), None));
+        desk.open_window(3, 10, all);
+        assert_eq!(clicked(here), Some(3));
+        desk.let_through(3);
+        assert_eq!(clicked(here), Some(1));
     }
 
     #[test]
