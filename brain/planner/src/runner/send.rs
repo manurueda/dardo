@@ -8,7 +8,9 @@ use std::slice;
 use std::sync::Arc;
 use std::time::Duration;
 
-use dardo_gate::{Action, Landing, Verdict, costs_the_same, is_for_anybody, is_place, is_still, reader, takes_text};
+use dardo_gate::{
+    Action, Landing, Verdict, costs_the_same, is_for_anybody, is_place, is_still, is_the_same_text, reader, takes_text,
+};
 use dardo_kernel::{Frame, Platform};
 use dardo_lines::apps::is_terminal;
 use dardo_lines::{Command, Element, Place, Point, Verb};
@@ -142,7 +144,7 @@ impl Runner {
         let keys = self.keys_at_stake(cmd, &checked).await;
         let mut assessed = checked;
         let mut verdict = self.in_its_turn(cmd, &assessed, &step.planned, frame).await;
-        if verdict.let_go && !self.are_back(keys).await {
+        if verdict.let_go && !(self.are_back(keys).await && self.is_still_kept(cmd, &verdict).await) {
             return Err(undone(Miss::Outdated(NotDone::StaleTarget.saying(LOST_THE_KEYS))));
         }
         loop {
@@ -434,6 +436,17 @@ impl Runner {
             return None;
         }
         hands.keys().await
+    }
+
+    /// What they said yes to only because nothing runs it in this file goes into that file alone, on a Mac as well: they may
+    /// have gone to a terminal before they said so.
+    async fn is_still_kept(&self, cmd: &Command, verdict: &Verdict) -> bool {
+        if !(verdict.kept && verdict.needs_yes && uses_keys(cmd)) {
+            return true;
+        }
+        let has = self.parts.hands.keys().await;
+        has.zip(verdict.target.as_ref())
+            .is_some_and(|(has, had)| is_the_same_text(had, &has))
     }
 
     /// What had the keys has them again, or nobody can say.
