@@ -87,6 +87,8 @@ pub(crate) struct Line<'a> {
     pub on: Option<&'a Element>,
     /// What it may do, if anybody knows.
     pub does: Option<&'a Effects>,
+    /// Of that, what made it a question.
+    pub about: &'a Effects,
     /// Money may go out by it.
     pub costs: bool,
     /// The command that it runs, if it is one.
@@ -341,14 +343,15 @@ impl Line<'_> {
         Some(self.texts.asks.pay_to(amount.as_deref()?, &who))
     }
 
-    /// Nobody knows what is there, only what they asked for.
+    /// Nobody knows what is there, only why they are asked.
     fn unnamed(&self) -> String {
         let asks = &self.texts.asks;
+        let is_about = |effect| self.about.contains(&effect);
         let does = match () {
-            () if self.may(Effect::Pays) => asks.may_pay,
-            () if self.may(Effect::Deletes) => asks.may_delete,
-            () if self.may(Effect::Sends) && self.cmd.presses_return() => asks.send_it,
-            () if self.may(Effect::Sends) => asks.may_send,
+            () if is_about(Effect::Pays) => asks.may_pay,
+            () if is_about(Effect::Deletes) => asks.may_delete,
+            () if is_about(Effect::Sends) && self.cmd.presses_return() => asks.send_it,
+            () if is_about(Effect::Sends) => asks.may_send,
             () if self.cmd.presses_return() => asks.confirm,
             () => asks.press_unnamed,
         };
@@ -455,6 +458,7 @@ mod tests {
             cmd,
             on,
             does: Some(does),
+            about: does,
             costs: false,
             runs: None,
             held,

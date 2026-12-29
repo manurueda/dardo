@@ -193,6 +193,14 @@ impl Verdict {
         }
     }
 
+    /// Nothing is there that it could send.
+    pub(crate) fn sending_nothing(mut self) -> Verdict {
+        if let Some(does) = &mut self.does {
+            does.remove(&Effect::Sends);
+        }
+        self
+    }
+
     /// They still talk, and it does not run before they have finished. Whatever it was until
     /// now, it is no refusal.
     pub(crate) fn waiting(self, why: Why) -> Verdict {

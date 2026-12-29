@@ -89,6 +89,7 @@ mod sum;
 mod testing;
 mod total;
 mod typed_line;
+mod unseen;
 mod verdict;
 mod warm;
 mod word_tables;

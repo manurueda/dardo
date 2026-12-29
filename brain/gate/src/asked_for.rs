@@ -115,6 +115,8 @@ pub struct AskedFor {
     is_after_a_payment: bool,
     /// See [`AskedFor::by_itself`].
     is_by_itself: bool,
+    /// See [`AskedFor::let_go_unseen`].
+    lets_unseen: bool,
     /// Words of theirs were lost since they asked for this, and it may have been "no".
     is_in_doubt: bool,
 }
@@ -122,6 +124,8 @@ pub struct AskedFor {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 struct Wants {
     effects: Effects,
+    /// Of these the ones that nobody named: a yes lets them go, and says nothing about what a click does.
+    by_yes: Effects,
     /// The Return key, whatever it does there.
     by_return: bool,
     /// They said not to do that, or not yet.
@@ -191,6 +195,7 @@ impl AskedFor {
             self.wants = before;
         } else if !told.is_empty() {
             let (wants, offers) = (&mut self.wants, offers(told));
+            wants.by_yes.retain(|effect| !offers.contains(effect));
             wants.lifted.retain(|effect| !offers.contains(effect));
             wants.effects.retain(|effect| !wants.lifted.contains(effect));
             wants.by_return &= !wants.lifted.contains(&Effect::Sends);
@@ -212,10 +217,10 @@ impl AskedFor {
 
     /// The same, and the lines write what they dictated and send it.
     pub fn this_message() -> AskedFor {
-        AskedFor {
-            is_the_line: false,
-            ..AskedFor::this_line()
-        }
+        let mut asked = AskedFor::this_line();
+        asked.is_the_line = false;
+        asked.wants.by_yes.remove(&Effect::Sends);
+        asked
     }
 
     /// The same, and the line writes what they dictated: that sends nothing.
@@ -290,6 +295,7 @@ impl AskedFor {
         self.said.truncate(said);
         self.unsure = unsure;
         self.wants.effects.retain(|effect| before.effects.contains(effect));
+        self.wants.by_yes.extend(before.by_yes);
         self.wants.itself.retain(|change| before.itself.contains(change));
         self.wants.by_return &= before.by_return;
         self.wants.text = before.text;
@@ -332,6 +338,7 @@ impl AskedFor {
     pub fn with_a_list(mut self, is_on_it: bool) -> AskedFor {
         self.is_on_their_list = Some(is_on_it);
         self.wants.effects.insert(Effect::Sends);
+        self.wants.by_yes.remove(&Effect::Sends);
         self
     }
 
@@ -380,6 +387,17 @@ impl AskedFor {
         self
     }
 
+    /// `yes`: in this request they let a press go that nobody could name and that could send what stands there. Their
+    /// yes is for the presses behind it as well, until something else is written.
+    pub fn let_go_unseen(mut self, yes: bool) -> AskedFor {
+        self.lets_unseen = yes;
+        self
+    }
+
+    pub(crate) fn lets_unseen(&self) -> bool {
+        self.lets_unseen
+    }
+
     /// `words`: what they said last, each time on a line of its own. It may be
     /// more than what they ask for now: "Slack" is of any language.
     pub fn in_the_tongue_of(mut self, words: &str) -> AskedFor {
@@ -420,6 +438,24 @@ impl AskedFor {
     /// `None`: nobody knows what the user wants.
     pub(crate) fn effects(&self) -> Option<&Effects> {
         self.is_theirs.then_some(&self.wants.effects)
+    }
+
+    /// They asked for something to go out, or said yes to whatever it was.
+    pub(crate) fn wants_it_sent(&self) -> bool {
+        self.effects().is_some_and(|wants| wants.contains(&Effect::Sends))
+    }
+
+    /// What they want without what only a yes lets go: of a line that nobody can name it is all that it may do.
+    pub(crate) fn named(&self) -> Option<Effects> {
+        self.is_theirs.then(|| self.wants.named())
+    }
+
+    /// What only a yes lets go. It names none of it.
+    pub(crate) fn let_go(&self) -> Effects {
+        match self.is_theirs {
+            true => self.wants.by_yes.clone(),
+            false => Effects::new(),
+        }
     }
 
     /// They spoke of money that has to go out, and nothing was pressed for it yet.
@@ -697,8 +733,10 @@ impl Wants {
     /// What a yes can be about. Money takes more than that.
     fn all() -> Wants {
         use Effect::{Closes, Deletes, Leaves, Sends, SignsIn};
+        let effects = Effects::from([Sends, Deletes, SignsIn, Leaves, Closes]);
         Wants {
-            effects: [Sends, Deletes, SignsIn, Leaves, Closes].into(),
+            by_yes: effects.clone(),
+            effects,
             by_return: true,
             text: Text::GoesOut,
             ..Wants::default()
@@ -782,6 +820,7 @@ impl Wants {
         }
         Wants {
             effects: take(&mut self.effects),
+            by_yes: take(&mut self.by_yes),
             by_return: take(&mut self.by_return),
             gives: take(&mut self.gives),
             itself: take(&mut self.itself),
@@ -789,8 +828,14 @@ impl Wants {
         }
     }
 
+    fn named(&self) -> Effects {
+        &self.effects - &self.by_yes
+    }
+
     fn extend(&mut self, more: Wants) {
+        let named = &self.named() | &more.named();
         self.effects.extend(more.effects);
+        self.by_yes = &self.effects - &named;
         self.itself.extend(more.itself);
         self.by_return |= more.by_return;
         self.gives |= more.gives;
@@ -1059,6 +1104,47 @@ mod tests {
     fn wants(words: &str) -> Vec<Effect> {
         let asked = AskedFor::in_words(words);
         asked.effects().unwrap().iter().copied().collect()
+    }
+
+    /// Whoever judges a click that nobody can name goes by this.
+    #[test]
+    fn a_yes_lets_it_all_go_and_names_nothing() {
+        for (words, told, named) in [
+            ("sí", "", vec![]),
+            ("abre el informe\nsí", "", vec![]),
+            ("abre el informe\nsí", "¿Abro el de marzo?", vec![]),
+            ("borra la nota\nsí", "¿La de marzo?", vec![Deletes]),
+            ("borra la nota\nvale", "", vec![Deletes]),
+            // What they were asked is what they said yes to.
+            ("abre el correo\nsí", "¿Lo envío?", vec![Sends]),
+            ("open the mail\nyes, please", "Shall I delete it?", vec![Deletes]),
+            ("escribe a Ana, pero no lo envíes\nsí", "¿Lo envío ya?", vec![Sends]),
+            ("escribe a Ana, pero no lo envíes\nsí", "¿Añado un título?", vec![]),
+            // And only by a yes.
+            ("abre el informe", "¿Lo envío?", vec![]),
+        ] {
+            let asked = AskedFor::in_words(words).to(told);
+            assert_eq!(asked.named(), Some(named.into_iter().collect()), "{words}, {told}");
+        }
+        let after_a_yes = || AskedFor::in_words("abre el informe\nsí");
+        let names = |asked: AskedFor| asked.named().unwrap();
+        let sends = Effects::from([Sends]);
+        assert_eq!(names(AskedFor::this_line()), Effects::new());
+        assert_eq!(names(AskedFor::this_message()), sends);
+        assert_eq!(names(after_a_yes().with_a_list(false)), sends);
+        assert_eq!(
+            AskedFor::by_a_program("Notes").in_its_words("envíalo\nsí").named(),
+            None
+        );
+        // They go on, somebody else hears them, or they want more of whoever is at it.
+        let (mut goes_on, mut overheard, mut more) = (after_a_yes(), after_a_yes(), after_a_yes());
+        goes_on.hears("y mándaselo a Ana");
+        overheard.overhears("mándaselo a Ana");
+        more.adds(AskedFor::in_words("mándaselo a Ana"));
+        assert_eq!(
+            [names(goes_on), names(overheard), names(more)],
+            [sends.clone(), Effects::new(), sends]
+        );
     }
 
     #[test]

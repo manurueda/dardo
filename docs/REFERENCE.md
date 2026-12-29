@@ -291,7 +291,9 @@ gone by then, Dardo pays nothing and says so. When it costs something else, it a
 Under **Before it acts** they say what it does without asking you:
 
 - **Send messages** is on. Turn it off, and it asks each time before it sends something, also when you
-  told it to. What goes out again and again asks once, when it begins, with this on or off.
+  told it to. A button without a name may send, too: it asks about the first one when something is there
+  that could go out, such as a text that is not sent yet, and again once it has written another message.
+  What goes out again and again asks once, when it begins, with this on or off.
 - **Pay** is off. Turn it on, and what you asked it to pay or buy needs no yes. You always have three
   seconds to say “cancel”, or more if you chose more. Money you never spoke of still waits for “yes, pay”,
   and so does a second payment when Dardo can't tell whether the first one went through.

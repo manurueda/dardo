@@ -394,7 +394,8 @@ impl Confirm for RunHands {
             .with_a_payment(self.asked.may_be_paid())
             .with_another_try(self.asked.was_refused())
             .after_a_payment(self.asked.can_be_tried_again())
-            .in_doubt(self.asked.is_in_doubt());
+            .in_doubt(self.asked.is_in_doubt())
+            .let_go_unseen(self.asked.lets_unseen());
         match self.asked.is_on_their_list() {
             Some(is_on_it) => asked
                 .with_a_list(is_on_it)
@@ -500,6 +501,10 @@ impl Confirm for RunHands {
 
     fn settles(&self, does: &Effects) {
         self.asked.settles(does);
+    }
+
+    fn lets_unseen_go(&self) {
+        self.asked.lets_unseen_go();
     }
 
     fn app(&self) -> Option<String> {
