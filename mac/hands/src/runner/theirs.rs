@@ -22,6 +22,8 @@ const THEIRS: &str = "another window of that app has its keys, so nothing was do
                       one by its name, or the user has to click into it";
 const THEIR_TAB: &str = "another tab of that window is on, so nothing was done; go to yours with tab and its name, or \
                          press or type into what is in this one by its name";
+const OVER_IT: &str = "another window of that app is at that place now, so nothing was done; press or type into what \
+                       you mean by its name, or go to its window with tab and its name";
 const BUSY: &str = "that app does not answer, and another of its windows may have its keys, so nothing was done; try it \
                     again in a moment";
 pub(super) const THEIR_PAGE: &str = "the user is at work in that window, and another tab would take its page from them, so \
@@ -86,8 +88,8 @@ impl Runner {
         self.names(there, Some(element), self.begins(Some(app)))
     }
 
-    /// The same for what an app has at a place. Whoever chose it saw another page there if the user has put on another
-    /// tab since.
+    /// The same for what an app has at a place. Whoever chose it saw something else there if the user has brought another
+    /// window over it since, or has put on another tab.
     pub(super) fn works_at(&mut self, app: &Handle, place: Point) -> Result<(), Refusal> {
         let its_window = || Some(told_of(app, &self.desk.window_of(app.pid(), place)?)?.0);
         let element = app.at(place);
@@ -95,11 +97,9 @@ impl Runner {
         // Not every app says what is there.
         let there = there.or_else(|| self.window_of(app.pid(), its_window()?));
         let window = there.as_ref().map(|(window, _)| window.clone());
-        if window
-            .as_ref()
-            .is_some_and(|window| self.is_in_their_page(window, element.as_ref()))
-        {
-            return Err(Refusal::saying(NotDone::NotInBackground, THEIR_TAB));
+        if let Some(window) = &window {
+            let is_ours = self.is_as_it_was(window, element.as_ref());
+            is_ours.map_err(|why| Refusal::saying(NotDone::NotInBackground, why))?;
         }
         self.names(there, element.or(window), self.begins(Some(app.pid())))
     }
@@ -187,16 +187,21 @@ impl Runner {
             && since.keys.iter().any(|keys| keys.is(&**window))
     }
 
-    /// The page there is another one than before. The button of a tab is in none.
-    fn is_in_their_page(&self, window: &Handle, element: Option<&Handle>) -> bool {
-        let Some(last) = self.works_in.as_ref().filter(|last| last.window.is(&**window)) else {
-            return false;
+    /// Whether what is at a place now is the window of the last line, with its page. Once the user has been in that app,
+    /// anything else there can be theirs. The button of a tab is in no page. The error: why not.
+    fn is_as_it_was(&self, window: &Handle, element: Option<&Handle>) -> Result<(), &'static str> {
+        let Some(last) = self.works_in.as_ref().filter(|last| last.window.pid() == window.pid()) else {
+            return Ok(());
         };
         if self.is_alone(last) {
-            return false;
+            return Ok(());
+        }
+        if !last.window.is(&**window) {
+            return Err(OVER_IT);
         }
         let tabs = self.tabs_of(window);
-        tabs.turned(&last.tabs) != Turned::Not && !element.is_some_and(|element| tabs.has(element))
+        let is_its_page = tabs.turned(&last.tabs) == Turned::Not || element.is_some_and(|element| tabs.has(element));
+        is_its_page.then_some(()).ok_or(THEIR_TAB)
     }
 
     /// Those of the user that were known before stay so, but for the one that the lines are in now.

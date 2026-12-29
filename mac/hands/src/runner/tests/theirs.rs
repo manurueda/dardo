@@ -15,6 +15,7 @@ use crate::runner::undo::One;
 /// The window of the user. That of the lines is 1, with [`INSIDE`] in it.
 const THEIRS: u32 = 3;
 const BESIDE: Rect = Rect::new(600.0, 100.0, 400.0, 300.0);
+const LIES: Rect = Rect::new(100.0, 100.0, 400.0, 300.0);
 /// Where another one opens.
 const NEW: Rect = Rect::new(200.0, 450.0, 400.0, 300.0);
 const IN_NEW: Point = Point::new(250.0, 500.0);
@@ -63,8 +64,7 @@ fn both() -> Both {
 fn both_with(ours: Arc<FakeElement>) -> Both {
     let (world, theirs) = (world(), field_for_keys().holding("Dear Nora"));
     world.desk.open_window(THEIRS, NOTES, BESIDE);
-    let ours_lies = Rect::new(100.0, 100.0, 400.0, 300.0);
-    let windows = [window_of(&theirs, "Nora", BESIDE), window_of(&ours, "Trips", ours_lies)];
+    let windows = [window_of(&theirs, "Nora", BESIDE), window_of(&ours, "Trips", LIES)];
     let notes = has(&world, NOTES, &windows);
     gives_the_keys(&notes, &theirs);
     Both {
@@ -85,8 +85,8 @@ impl Both {
         self.run(Order::Act(action))
     }
 
-    /// Another window of Notes comes up, and has the keys.
-    fn opens(&self, number: u32, drawn_by: i32) {
+    /// Another window of Notes comes up, and this field in it has the keys.
+    fn opens(&self, number: u32, drawn_by: i32) -> Arc<FakeElement> {
         let [theirs, ours] = self.windows.clone();
         let field = field_for_keys();
         let _ = self
@@ -95,6 +95,25 @@ impl Both {
             .around(&[theirs, ours, window_of(&field, "To Ada", NEW)]);
         self.world.desk.open_window(number, drawn_by, NEW);
         gives_the_keys(&self.notes, &field);
+        field
+    }
+
+    /// Theirs lies in the same place as that of the lines and over it, as when both fill the screen.
+    fn theirs_lies_over_ours(&self) {
+        let [theirs, ours] = self.windows.clone();
+        let _ = self.theirs.clone().placed(Rect::new(140.0, 140.0, 100.0, 20.0));
+        let _ = self.notes.clone().around(&[ours, theirs.placed(LIES)]);
+        self.world.desk.close_window(THEIRS);
+        self.world.desk.open_window(THEIRS, NOTES, LIES);
+    }
+
+    /// The user is there for a moment, or goes on there if they were in it.
+    fn user_comes(&self) {
+        let desk = &self.world.desk;
+        let from = self.world.front().filter(|front| *front != NOTES);
+        from.iter().for_each(|_| desk.bring_forward(NOTES));
+        desk.touch();
+        from.into_iter().for_each(|from| desk.bring_forward(from));
     }
 
     /// The window of the lines takes them as soon as a line makes it the main one.
@@ -159,6 +178,65 @@ fn nor_into_the_program_that_they_run_in_another_window_of_a_terminal() {
         assert_eq!(world.act(action, &behind).map(drop), REFUSED);
     }
     assert!(world.sent.sent().is_empty());
+}
+
+/// A place is chosen from a picture, and that shows the window of before.
+#[test]
+fn no_click_at_a_place_lands_in_the_window_that_lies_over_it() {
+    let lines = [click(INSIDE), scroll(INSIDE, Reach::Bottom), Action::Move(INSIDE)];
+    for (front, action) in [NOTES, CHAT]
+        .into_iter()
+        .flat_map(|front| lines.clone().map(|line| (front, line)))
+    {
+        let mut both = both();
+        both.world.desk.bring_forward(front);
+        both.goes_to_ours();
+        both.theirs_lies_over_ours();
+        both.user_comes();
+        assert_eq!(both.act(action.clone()), REFUSED, "{front} {action:?}");
+        assert_eq!(
+            (both.theirs.done(), both.world.sent.sent()),
+            (vec![], vec![]),
+            "{front} {action:?}"
+        );
+        // Whoever names what is in one of them means that window.
+        both.run(using(use_of(&both.ours, Deed::Focus))).unwrap();
+        both.run(using(use_of(&both.theirs, Deed::Focus))).unwrap();
+        both.user_comes();
+        assert_eq!(both.act(action.clone()), Ok(()), "{front} {action:?}");
+    }
+}
+
+/// As it was before the user came. A line that has just begun has no window yet.
+#[test]
+fn a_place_in_another_window_is_fine_while_nobody_is_there() {
+    let away: fn(&mut Both) = |both| {
+        both.world.desk.bring_forward(CHAT);
+        both.goes_to_ours();
+        both.world.desk.touch();
+    };
+    let untouched: fn(&mut Both) = |both| both.goes_to_ours();
+    let first: fn(&mut Both) = |both| both.user_comes();
+    let in_another_app: fn(&mut Both) = |both| {
+        let chat = window("Ada", &[]).of(CHAT).placed(NEW);
+        let _ = has(&both.world, CHAT, from_ref(&chat));
+        both.world.desk.open_window(CHATS, CHAT, NEW);
+        let behind = everywhere(Mode::Background);
+        both.world.act(Action::Move(IN_NEW), &behind).unwrap();
+        both.user_comes();
+    };
+    let cases = [
+        ("away", away),
+        ("untouched", untouched),
+        ("first", first),
+        ("in another app", in_another_app),
+    ];
+    for (what, goes_before) in cases {
+        let mut both = both();
+        goes_before(&mut both);
+        both.theirs_lies_over_ours();
+        assert_eq!(both.act(click(INSIDE)), Ok(()), "{what}");
+    }
 }
 
 #[test]
@@ -295,10 +373,11 @@ fn the_keys_move_with_a_window_that_the_lines_open_and_close() {
         let answer = if is_touched { REFUSED } else { Ok(()) };
         gives_the_keys(&both.notes, &both.ours);
         both.goes_to_ours();
-        both.opens(4, pid);
+        let field = both.opens(4, pid);
         touches(&both);
         assert_eq!(both.act(text("Hi")), answer, "opened by {pid}");
-        both.act(click(IN_NEW)).unwrap();
+        assert_eq!(both.act(click(IN_NEW)), answer, "opened by {pid}");
+        both.run(using(use_of(&field, Deed::Focus))).unwrap();
         both.world.desk.close_window(4);
         gives_the_keys(&both.notes, &both.ours);
         touches(&both);
@@ -557,12 +636,12 @@ fn nor_is_one_that_the_last_keys_went_to() {
         if typed {
             both.act(text("Hi")).unwrap();
         }
-        both.opens(4, NOTES);
+        let field = both.opens(4, NOTES);
         gives_the_keys(&both.notes, &both.ours);
         if is_touched {
             both.world.desk.touch();
         }
-        both.act(click(IN_NEW)).unwrap();
+        both.run(using(use_of(&field, Deed::Focus))).unwrap();
         both.world.desk.close_window(4);
         let answer = if typed && !is_touched { Ok(()) } else { REFUSED };
         assert_eq!(both.act(text(" Ada")), answer, "typed: {typed}, touched: {is_touched}");
@@ -912,7 +991,7 @@ fn behind_the_others_a_new_window_is_the_doing_of_the_lines() {
 #[test]
 fn who_was_there_meanwhile_gets_no_key_in_theirs() {
     let goes_to: fn(&Both) = |both| gives_the_keys(&both.notes, &both.theirs);
-    let opens: fn(&Both) = |both| both.opens(4, NOTES);
+    let opens: fn(&Both) = |both| drop(both.opens(4, NOTES));
     // Or it is on another desktop.
     let closes_ours: fn(&Both) = |both| {
         both.world.desk.close_window(1);
