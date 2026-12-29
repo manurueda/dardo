@@ -25,6 +25,8 @@ const SILENT: usize = 6;
 const BUSY: usize = 5;
 /// Of a long text that an editor takes its time over, so many letters come in one such time.
 const LETTERS: usize = 40;
+/// Whatever is still to come: as long as [`PATIENCE`].
+const MOST: usize = 50;
 
 /// The longest that anybody waits for a page to take a text.
 const PATIENCE: Duration = Duration::from_secs(10);
@@ -355,7 +357,7 @@ pub fn wait_for(
             _ if !has_begun => BUSY,
             // Again as it was: the field has made something else of the text.
             _ if holds.as_deref() == Some(had) => 1,
-            Shown::Part(left) => BUSY + left / LETTERS,
+            Shown::Part(left) => MOST.min(BUSY + left / LETTERS),
             _ => 1,
         };
         let Some(before) = changes(field, holds.as_deref(), times, ticket) else {
