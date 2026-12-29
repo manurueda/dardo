@@ -106,9 +106,12 @@ impl dardo_app::Brains for Brains {
         async move { claude.install().await.map_err(of_claude) }.boxed_local()
     }
 
-    fn sign_in_to_claude(&self) -> LocalBoxFuture<'static, Result<(), Why>> {
-        let claude = ClaudeCode::new(&self.env);
-        async move { claude.sign_in().await.map_err(of_claude) }.boxed_local()
+    fn sign_in(
+        &self,
+        provider: &'static dardo_providers::Provider,
+        config: Rc<Config>,
+    ) -> LocalBoxFuture<'static, Result<(), Why>> {
+        async move { accounts::sign_in(provider, &config).await.map_err(of_claude) }.boxed_local()
     }
 
     fn add_to_claude(&self) -> LocalBoxFuture<'static, Result<(), Why>> {
@@ -266,10 +269,14 @@ mod tests {
             env: brains.env.clone(),
             ..Sources::default()
         });
-        let providers = brains.providers(Rc::new(config.unwrap())).await;
+        let config = Rc::new(config.unwrap());
+        let providers = brains.providers(config.clone()).await;
         assert!(providers.iter().all(|one| one.problem.is_some()), "{providers:?}");
         assert_eq!(providers[0].missing, Some(Missing::Program));
-        assert!(brains.sign_in_to_claude().await.is_err());
+        for id in ["claude-code", "chatgpt"] {
+            let plan = dardo_providers::find(id).unwrap();
+            assert!(brains.sign_in(plan, config.clone()).await.is_err(), "{id}");
+        }
         assert!(brains.add_to_claude().await.is_err());
     }
 }

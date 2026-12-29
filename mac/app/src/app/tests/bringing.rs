@@ -67,6 +67,7 @@ async fn it_comes_and_then_they_sign_in() {
     world.ends(Ok(())).await;
     assert_eq!(world.claude(), (Some(Missing::SignIn), true, None));
     assert_eq!(world.wanted(), [Missing::Program, Missing::SignIn]);
+    assert_eq!(world.brains.sign_ins.take(), ["claude-code"]);
     world.wish(Wish::Claude).await;
     assert_eq!(world.wanted().len(), 3, "their browser opens once more");
 
