@@ -414,7 +414,7 @@ gehen an deine KI
 Mehr: wie du ihn stoppst, wie er dir etwas zeigt, sein Menü und deine eigenen Kurzbefehle
 
 ## panel.shows
-Das Menü von Dardo: wie es ihm geht, mit den Tasten und dem Schalter für sein Mikrofon, worum er zuletzt gebeten wurde, die Tokens von heute, Settings und Quit
+Das Menü von Dardo: wie es ihm geht, mit den Tasten und dem Schalter für sein Mikrofon, was schiefgegangen ist, Settings, wie viel er von Claude und an Tokens verbraucht hat, und Quit
 
 ## panel.text
 Klick auf den Pfeil in der Menüleiste. Da steht, wie es ihm geht, was schiefgegangen ist und was er heute verbraucht hat. Der Schalter oben macht sein Mikrofon aus, zweimal Control auch. Was er gerade tut, läuft weiter.

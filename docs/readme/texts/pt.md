@@ -414,7 +414,7 @@ vão para a sua IA
 Mais: como cancelar, como ele aponta, o painel dele e os seus próprios atalhos
 
 ## panel.shows
-O painel dele: como ele está, com as teclas e o interruptor que desligam o microfone, o que foi pedido por último, os tokens de hoje, Settings e Quit
+O painel dele: como ele está, com as teclas e o interruptor que desligam o microfone, o que deu errado, Settings, quanto ele usou do Claude e em tokens, e Quit
 
 ## panel.text
 Clique na seta da barra de menus. Você vê como ele está, o que deu errado e quanto ele usou hoje. O interruptor no alto desliga o microfone dele, e Control duas vezes também. O que ele está fazendo continua.
