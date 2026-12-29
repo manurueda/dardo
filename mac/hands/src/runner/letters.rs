@@ -90,7 +90,11 @@ impl Runner {
         // where the caret is known to stay. In a box that holds something it would go over the next letter.
         let is_half = text.starts_with(|sign: char| sign.len_utf16() > 1);
         let knows = !is_half || leaves_its_caret(&field) && echo::letters(&had).next().is_none();
-        let has_keys = |runner: &Runner| runner.is_with(&field, app.pid);
+        // A suggestion that the page marks is no field, and the letters go to the box all the same.
+        let has_keys = |runner: &Runner| {
+            let is_field = |keys: Handle| keys.facts().is_some_and(|facts| takes_letters(&keys, &facts));
+            !runner.with_keys(app.pid).is_some_and(is_field) || runner.is_with(&field, app.pid)
+        };
         let mut stays = false;
         let done = match caret {
             Some((start, _)) if knows && first < all.len() => {
