@@ -1030,6 +1030,34 @@ fn a_picture_of_dardo_alone_has_nothing_that_it_shows_over_the_screen() {
     }
 }
 
+/// Two Chromes, the second with a folder of its own, are one app for the camera, and the other one can lie over the window
+/// that this picture is of. Another app of the same name is none, and to the camera an exception from it would add it.
+#[test]
+fn a_picture_of_an_app_has_no_window_of_a_second_copy_of_it() {
+    const COPY: i32 = 901;
+    const OTHER: i32 = 902;
+    const NAMESAKE: i32 = 903;
+    let mut stage = Stage::of(Sight::App(APP.to_string()));
+    stage.desk.open_window(20, APP, ON_FIRST);
+    stage.desk.open_app(COPY, "Mail", "com.example.mail");
+    stage.desk.open_app(OTHER, "Notes", "com.apple.Notes");
+    stage.desk.open_app(NAMESAKE, "Mail", "org.example.mail");
+    stage.desk.open_window(21, COPY, ON_FIRST);
+    stage.desk.open_window(22, OTHER, ON_FIRST);
+    stage.desk.open_window(24, NAMESAKE, ON_FIRST);
+    stage.look(0.0).unwrap();
+    let but = |stage: &mut Stage| match &stage.camera().shown.last().unwrap().of {
+        Subject::App { pid: APP, but } => but.iter().copied().collect::<Vec<_>>(),
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(but(&mut stage), [21]);
+    stage.change(0.1, WHITE);
+    assert_eq!(stage.shots().len(), 1);
+    stage.desk.open_window(23, COPY, ON_FIRST);
+    stage.change(1.2, 0);
+    assert_eq!(but(&mut stage), [21, 23]);
+}
+
 /// Such as whose account it is.
 #[test]
 fn what_dardo_shows_to_the_user_alone_is_black() {
