@@ -100,6 +100,33 @@ async fn six_clicks_after_a_yes_ask_once_beside_what_can_go_out() {
     }
 }
 
+/// A judge sees a risk in the text, and they say yes to it. That is no yes to a click that may send it.
+#[tokio::test]
+async fn a_yes_to_a_text_is_none_to_send_what_they_said_not_to_send() {
+    let field = Arc::new(element("AXTextArea", "Message to Ana"));
+    let mut unasked = vec![];
+    for asks in [Asks::First, Asks::Announces, Asks::Never] {
+        for words in [
+            "write to Ana that I am late, but do not send it",
+            "escribe a Ana que llego tarde, pero no lo envíes",
+        ] {
+            for risk in [0.0, 4.0] {
+                let desk = careful_desk(asks, Some(chat("llego tarde")));
+                desk.user.asked_for.replace(AskedFor::in_words(words));
+                let gate = desk.gate();
+                desk.decider.score.set(4.0);
+                judged(&gate, "", "type \"llego tarde\"", Some(&field)).await;
+                desk.decider.score.set(risk);
+                judged(&gate, "", "click 5 5", None).await;
+                if desk.asked().len() != 2 {
+                    unasked.push(format!("{words}, {asks:?}, {risk}"));
+                }
+            }
+        }
+    }
+    assert!(unasked.is_empty(), "{unasked:#?}");
+}
+
 /// Each message has its question, as they chose. What they fill in has one, for all of its fields.
 #[tokio::test]
 async fn the_next_message_has_a_question_of_its_own_and_the_next_field_has_none() {
