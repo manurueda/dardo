@@ -262,6 +262,10 @@ pub struct Config {
     /// is there. `None`: it has none, or does not say it.
     #[serde(skip)]
     pub shown: Shared<Option<Written>>,
+    /// The user hears what a model writes to them, so it is told to write for the
+    /// ear. An app that reads it aloud says so, and again when they turn that off.
+    #[serde(skip)]
+    pub aloud: Shared<bool>,
 
     #[serde(skip)]
     pub env: Env,
@@ -329,6 +333,7 @@ impl Default for Config {
             tongue: Shared::default(),
             choose_in: Where::default(),
             shown: Shared::default(),
+            aloud: Shared::default(),
             env: Env::default(),
             saved: SavedKeys::default(),
             named: BTreeSet::new(),

@@ -47,6 +47,8 @@ pub struct Mind {
     pub tongue: Shared<Tongue>,
     /// And what the windows are in.
     pub shown: Shared<Option<Written>>,
+    /// They hear what they are answered.
+    pub aloud: Shared<bool>,
     /// What they were at the last choice.
     chosen: Learned,
     /// Nothing is left to do for this choice.
@@ -87,6 +89,7 @@ impl Mind {
             remembered: Remembered::default(),
             tongue: Shared::default(),
             shown: Shared::default(),
+            aloud: Shared::default(),
             chosen: Learned::default(),
             is_done: false,
         }
@@ -183,6 +186,7 @@ impl Mind {
         config.tongue = self.tongue.clone();
         config.choose_in = self.choose_in;
         config.shown = self.shown.clone();
+        config.aloud = self.aloud.clone();
         let config = Rc::new(config);
         Ok(Thinker {
             brain: self.brains.start(config.clone()),

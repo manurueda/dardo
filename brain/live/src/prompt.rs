@@ -75,6 +75,19 @@ pub fn for_space(instructions: String, space: Space) -> String {
     }
 }
 
+/// What a model that is heard is told in place of this.
+const NOT_SPOKEN: &str = "; it is not spoken.";
+const SPOKEN: &str = " and read aloud: write it as one says it, in short sentences, with no list and no address \
+                      unless they ask for one.";
+
+/// The instructions for a model whose words the user hears, or only reads.
+pub fn for_ears(instructions: String, aloud: bool) -> String {
+    match aloud {
+        true => instructions.replace(NOT_SPOKEN, SPOKEN),
+        false => instructions,
+    }
+}
+
 const LIVE: &str = "The user speaks through an open microphone; their words are transcribed on their computer and reach \
                     you as text.";
 const LIVE_TOLD: &str = r#"- "[the user said] ..." lines. A small speech model writes them down, so a word can stand for one that sounds like it: "pool center" was "pulsa enter". The microphone is open, so some of it can be background talk or noise that was not meant for you. If the newest words are not a request or a question for you, or break off before it is clear what they want ("Dile que ponga..."), reply with exactly: SILENT
@@ -221,6 +234,23 @@ mod tests {
                 assert!(!on_grid.contains(SIZE) && !on_grid.contains(PIXELS) && on_grid.contains(GRID));
                 assert_eq!(for_space(text.clone(), Space::Pixels), text);
             }
+        }
+    }
+
+    /// Whoever only reads it has the text that everybody has, see below. For who hears it, one sentence is another.
+    #[test]
+    fn a_model_that_is_heard_writes_for_the_ear() {
+        for how in [Reaches::Live, Reaches::AsRequest] {
+            let read = instructions(Platform::Macos, how);
+            assert_eq!(for_ears(read.clone(), false), read);
+            let heard = for_ears(read.clone(), true);
+            let (before, after) = read.split_once(" on screen; it is not spoken. Answer ").unwrap();
+            let theirs = heard
+                .strip_prefix(before)
+                .and_then(|rest| rest.strip_suffix(after))
+                .unwrap();
+            let line = theirs.strip_prefix(" on screen and read aloud: ").unwrap();
+            assert!(line.ends_with(". Answer "), "{line}");
         }
     }
 

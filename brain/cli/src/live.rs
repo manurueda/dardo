@@ -22,7 +22,7 @@ use dardo_kernel::noted::NoNotes;
 use dardo_kernel::redact::redact;
 use dardo_kernel::speech::Samples;
 use dardo_kernel::{Config, Conversation, Recognizer};
-use dardo_live::{Listed, Live, Meanwhile, Parts, Reaches, for_space, instructions, instructions_with_cards};
+use dardo_live::{Listed, Live, Meanwhile, Parts, Reaches, for_ears, for_space, instructions, instructions_with_cards};
 use dardo_models::counted::{Count, Counted};
 use dardo_realtime::{self as realtime, Realtime};
 use dardo_server::{Call, LiveParts};
@@ -44,13 +44,16 @@ pub async fn call(
     if !gets_words(spec) {
         return Ok(Box::new(with_service(spec, parts, config, http).await?));
     }
-    let (words, platform) = (config.words.clone(), parts.platform);
+    let (words, aloud, platform) = (config.words.clone(), config.aloud.clone(), parts.platform);
     let told = if config.cards {
         instructions_with_cards
     } else {
         instructions
     };
-    let system = move |space| words.after(for_space(told(platform, Reaches::Live), space));
+    let system = move |space| {
+        let text = for_space(told(platform, Reaches::Live), space);
+        words.after(for_ears(text, *aloud.lock()))
+    };
     let Some(model) = conversation(spec, Box::new(system), config, http, outside, count) else {
         let why = outside.model(spec, config, http).err();
         return Err(why.map_or_else(|| format!("nobody can talk with {spec}"), |why| why.to_string()));
@@ -295,7 +298,7 @@ mod tests {
             let piece = json!({"choices": [{"delta": {"content": words}}]});
             Answer::ok(format!("data: {piece}\n\ndata: [DONE]\n\n"))
         };
-        let server = StubServer::start([says("DONE Hello, Ana."), says("DONE You are Ana.")]);
+        let server = StubServer::start(["DONE Hello, Ana.", "DONE You are Ana.", "DONE It is Ana."].map(says));
         let home = tempfile::tempdir().unwrap();
         let config = Config {
             provider: "vllm:m".into(),
@@ -303,18 +306,25 @@ mod tests {
             base_urls: [("vllm".to_owned(), server.url("/v1"))].into(),
             ..at_home(home.path())
         };
-        let ear = Hears(ScriptedRecognizer::saying(["hello, I am Ana", "and who am I"]));
+        let aloud = config.aloud.clone();
+        let ear = Hears(ScriptedRecognizer::saying([
+            "hello, I am Ana",
+            "and who am I",
+            "and what is my name",
+        ]));
         let mut app = App::start(config, "dry-run", ear).await;
         app.say("live.start", json!({}));
         let state = app.until("live.state").await.pop().unwrap().1;
         assert_eq!(state, json!({"on": true, "provider": "vllm:m"}));
-        for answer in ["Hello, Ana.", "You are Ana."] {
+        let answers = async |app: &mut App, answer: &str| {
             app.sound(&speech(600));
             app.sound(&quiet(1000));
             let told = app.until("say").await.pop().unwrap().1;
             assert_eq!(told["text"], answer);
-        }
-        let asked = server.requests().pop().unwrap().json();
+            server.requests().pop().unwrap().json()
+        };
+        answers(&mut app, "Hello, Ana.").await;
+        let asked = answers(&mut app, "You are Ana.").await;
         let said: Vec<&str> = asked["messages"].as_array().unwrap()[1..]
             .iter()
             .map(|message| message["content"].as_str().unwrap())
@@ -322,6 +332,11 @@ mod tests {
         assert!(said[0].contains("[the user said] hello, I am Ana"), "{said:?}");
         assert_eq!(said[1], "DONE Hello, Ana.");
         assert!(said[2].contains("[the user said] and who am I"), "{said:?}");
+        // From now on they hear what it answers.
+        *aloud.lock() = true;
+        let then = answers(&mut app, "It is Ana.").await;
+        let is_heard = |asked: &Value| asked["messages"][0]["content"].as_str().unwrap().contains("read aloud");
+        assert_eq!((is_heard(&asked), is_heard(&then)), (false, true));
     }
 
     /// Whatever they were about to do, they read what they can do about it.
