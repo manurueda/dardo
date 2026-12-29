@@ -2,6 +2,8 @@
 
 use std::time::Instant;
 
+use dardo_protocol::brain::KnowHow;
+
 /// For whoever runs the app. [`Stage::touched`](crate::Stage::touched) takes
 /// each one first.
 #[derive(Debug, Clone, PartialEq)]
@@ -33,6 +35,9 @@ pub enum Touch {
     DismissFound,
     /// The same, and they want to see it in the app of that name.
     See(String),
+    /// What became of the line that asks them whether to keep something: they see it, press its button, or it went by
+    /// itself.
+    Offer(KnowHow),
     /// They want to see all the steps of the agent, of which the bar, or what is small in the
     /// corner, says only one. They stay until the user has seen enough.
     OpenPlan,
@@ -65,4 +70,6 @@ pub enum Waits {
     ToDo,
     /// What it has found by itself, by when that came up.
     Found(Instant),
+    /// Whether to keep something, by when that came up.
+    Offer(Instant),
 }

@@ -659,8 +659,8 @@ impl Session {
             BrainEvent::LimitsNow(limits) => Told::Limits(limits),
             BrainEvent::RepeatsNow(now) => Told::Repeats(now.all),
             BrainEvent::RepeatFound(found) => Told::Found(found),
-            // It has not said that it can ask them.
-            BrainEvent::KnowOffer(_) | BrainEvent::KnowOver(_) => return,
+            BrainEvent::KnowOffer(offer) => Told::Offers(offer),
+            BrainEvent::KnowOver(over) => Told::OfferIsOver(over),
         });
     }
 

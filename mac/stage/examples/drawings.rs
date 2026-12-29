@@ -299,6 +299,15 @@ mod pictures {
             };
             world.stage.ask(asks, Duration::from_secs(180), world.start);
         }),
+        ("offer", 1000, &|world| {
+            world.stage.offer("¿Marta es tu socia?", "Apúntalo");
+            world.stage.offer_goes_on(world.start);
+        }),
+        ("offer-long", 1000, &|world| {
+            let question = "¿Marta lleva las cuentas del estudio y contesta por WhatsApp?";
+            world.stage.offer(question, "Apúntalo");
+            world.stage.offer_goes_on(world.start);
+        }),
         ("notice", 1000, &|world| {
             world.stage.label(Label::Working, world.start);
             world.notice("Envío «Llego tarde» a Ana");

@@ -13,6 +13,7 @@ mod lights;
 mod limits;
 mod looking;
 mod muting;
+mod offering;
 mod older;
 mod orders;
 mod programs;

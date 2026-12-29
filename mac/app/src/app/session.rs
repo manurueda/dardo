@@ -125,7 +125,9 @@ impl App {
         if self.show.stage.is_paying() {
             self.is_not_paid(self.payment_tongue.texts().payment.paid_or_not);
         }
+        self.offer = None;
         let stage = &mut self.show.stage;
+        stage.leave_offer();
         stage.answered(false, now());
         stage.cancel_preview(now());
         stage.label(Label::Listening, now());

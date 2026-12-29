@@ -1522,6 +1522,8 @@ opens = "abre"
 until = "hasta"
 # en: I couldn't note that. Tell me once more.
 not_kept = "No he podido apuntarlo. Dímelo otra vez."
+# en: Remember it
+keep = "Apúntalo"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.

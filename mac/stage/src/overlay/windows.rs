@@ -22,6 +22,7 @@ use crate::choices::Choices;
 use crate::geometry::display_of;
 use crate::life::earliest;
 use crate::motion::{Body, Motion};
+use crate::offer::Offer;
 use crate::paint::{Drawings, Rings};
 use crate::press::Target;
 use crate::scene::{Says, Scene};
@@ -384,6 +385,10 @@ impl Windows {
         let is_asked = scene.question.is_some() || scene.asks_to_pay();
         if let Some(wait) = scene.wait().filter(|_| is_on_pill && is_asked) {
             return Some(Waits::Question(wait.since));
+        }
+        let offered = scene.offered(now).filter(|_| is_on_pill);
+        if let Some(since) = offered.and_then(Offer::since) {
+            return Some(Waits::Offer(since));
         }
         let answer = self.answer.area().filter(|(_, area)| area.contains(place));
         if let Some((number, _)) = answer {

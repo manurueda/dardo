@@ -47,6 +47,7 @@ pub mod logo;
 mod mood;
 mod motion;
 mod notice;
+mod offer;
 #[cfg(target_os = "macos")]
 mod overlay;
 mod pace;

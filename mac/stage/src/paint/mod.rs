@@ -32,6 +32,7 @@ mod lines;
 mod logo;
 mod looping;
 mod mirror;
+mod offering;
 mod outline;
 mod page;
 mod parts;

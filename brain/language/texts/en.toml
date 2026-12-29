@@ -1115,6 +1115,8 @@ opens = "opens"
 until = "until"
 # They had just said yes to having something kept, and it could not be.
 not_kept = "I couldn't note that. Tell me once more."
+# The only button beside "Is Marta your partner?", which comes when they have said that in passing: it is to be kept.
+keep = "Remember it"
 
 # Why Dardo did not end what they asked for.
 [gave_up]

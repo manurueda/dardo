@@ -16,6 +16,7 @@ mod left;
 mod lights;
 mod limits;
 mod live;
+mod offering;
 mod patience;
 mod pause;
 mod programs;
@@ -82,6 +83,7 @@ use allowing::Asked;
 use diary::Noted;
 use glance::Glance;
 use live::{Live, Setback};
+use offering::Line;
 use patience::Patience;
 use session::Broken;
 use unseen::Awaited;
@@ -132,6 +134,8 @@ struct App {
     memory: Memory,
     /// With what they told it to remember, once they keep cards and want a memory.
     knows: Option<Knows>,
+    /// Whether to keep what they said: they are asked, or soon will be.
+    offer: Option<Line>,
     /// Of what they said or wrote last: it answers them in it. What it shows by
     /// itself is in the language of the windows, see [`App::shown`].
     tongue: Tongue,
@@ -337,6 +341,7 @@ impl App {
             pictured: None,
             memory,
             knows: None,
+            offer: None,
             recordings: Recordings::in_folder(ports.places.folder.join("voice")),
             welcome: (!welcomed).then(Welcome::default),
             news: welcomed.then(|| News::after(known)).flatten(),

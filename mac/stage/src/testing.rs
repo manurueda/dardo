@@ -127,6 +127,8 @@ pub struct Read {
     /// What the card of a payment shows: "asks", "counts", "pays", "paid", "cancelled",
     /// "failed", or "goes" when nobody can tell. `None`: there is no card.
     pub payment: Option<&'static str>,
+    /// Whether to keep what they said, and what its button says.
+    pub offer: Option<(String, &'static str)>,
     /// How long the question or the notice waits still.
     pub left: Option<Duration>,
     /// There is a sign that there is no internet.
@@ -196,6 +198,7 @@ impl Scene {
                 None if paying.stops.is_some() => "counts",
                 None => "asks",
             }),
+            offer: self.offered(now).map(|offer| (offer.question.clone(), offer.yes)),
             left: self.wait().and_then(|wait| wait.left(now)),
             is_offline: self.offline().is_some(),
             plan: (self.large(now).map(|large| large.list))

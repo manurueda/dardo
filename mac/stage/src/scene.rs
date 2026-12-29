@@ -17,6 +17,7 @@ use crate::life::Life;
 use crate::list::List;
 use crate::mood::{Mood, Moods};
 use crate::notice::Notice;
+use crate::offer::Offer;
 use crate::payment::Paying;
 use crate::plan::{Plan, ToDo, Wants, ends};
 use crate::question::Question;
@@ -45,6 +46,8 @@ pub struct Scene {
     pub(crate) paying: Option<Paying>,
     pub(crate) bubble: Option<Bubble>,
     pub(crate) hint: Option<Bubble>,
+    /// Whether to keep what they said. It waits until nothing of the above is there, but for the hint.
+    pub(crate) offer: Option<Offer>,
     /// The last one, also when nobody sees it any more.
     pub(crate) plan: Option<Plan>,
     /// The first and the last words of those that they had closed when another one took their
@@ -80,6 +83,8 @@ pub(crate) enum Says<'a> {
     Payment(&'a Paying, Option<&'a Wait>),
     /// Words, also a few about what went wrong.
     Bubble(Cow<'a, Bubble>),
+    /// May it keep that?
+    Offer(&'a Offer),
 }
 
 impl Scene {
@@ -105,6 +110,9 @@ impl Scene {
             let words = Bubble::new(&state.words, Voice::Warns, None, state.since);
             return Some(Says::Bubble(Cow::Owned(words)));
         }
+        if let Some(offer) = self.offer.as_ref().filter(|offer| offer.since().is_some()) {
+            return Some(Says::Offer(offer));
+        }
         self.hint.as_ref().map(|hint| Says::Bubble(Cow::Borrowed(hint)))
     }
 
@@ -123,6 +131,20 @@ impl Scene {
         if let Some(paying) = self.paying.as_mut().filter(|paying| paying.asks()) {
             paying.leaves(now);
         }
+    }
+
+    /// The line that asks them whether to keep something, while they see it.
+    pub(crate) fn offered(&self, now: Instant) -> Option<&Offer> {
+        match self.says(now) {
+            Some(Says::Offer(offer)) => Some(offer),
+            _ => None,
+        }
+    }
+
+    /// It would be seen, if it came now. A hint is there all the time, and makes room.
+    pub(crate) fn has_room_for_offer(&self, now: Instant) -> bool {
+        let is_a_hint = |says: Says| matches!(says, Says::Bubble(bubble) if bubble.voice == Voice::Hints);
+        self.says(now).is_none_or(is_a_hint)
     }
 
     /// `None`: nobody says anything now.
@@ -238,6 +260,10 @@ impl Scene {
         }
         if let Some(to_do) = &mut self.to_do {
             to_do.point(on == Some(Waits::ToDo), now);
+        }
+        if let Some(offer) = &mut self.offer {
+            let since = offer.since();
+            offer.point(since.is_some() && on == since.map(Waits::Offer), now);
         }
         for again in &mut self.again {
             again.point(on == Some(Waits::Found(again.since)), now);
@@ -358,10 +384,11 @@ impl Scene {
     }
 
     /// At work it stays where it acts, a question does not run away from the
-    /// pointer that is about to answer it, and a notice stands still to be read.
-    /// The card of a payment lies where it does until that has gone.
+    /// pointer that is about to answer it, nor does an offer, and a notice stands
+    /// still to be read. The card of a payment lies where it does until that has gone.
     pub(crate) fn follows_pointer(&self, mood: Mood, now: Instant) -> bool {
-        let is_busy = self.wants() || self.paying(now).is_some() || matches!(mood, Mood::Working | Mood::Asking);
+        let has_buttons = self.wants() || self.paying(now).is_some() || self.offered(now).is_some();
+        let is_busy = has_buttons || matches!(mood, Mood::Working | Mood::Asking);
         self.choices.follows_pointer && !is_busy
     }
 }

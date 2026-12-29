@@ -3,8 +3,8 @@
 use std::process;
 
 use dardo_protocol::brain::{
-    ConfirmReply, DrawEvent, Empty, InputAudioEnd, InputNack, InputTextAppend, LiveStart, MemorySet, Point, RecordSet,
-    RepeatChange, SessionUpdate,
+    ConfirmReply, DrawEvent, Empty, InputAudioEnd, InputNack, InputTextAppend, KnowHow, KnowReply, LiveStart,
+    MemorySet, Point, RecordSet, RepeatChange, SessionUpdate,
 };
 use dardo_protocol::{Mode, NackScope, ev};
 use dardo_system::Process;
@@ -79,6 +79,11 @@ impl Session {
     /// They changed something that goes on by itself.
     pub fn change_repeat(&self, change: &RepeatChange) {
         self.wire.tell(ev::REPEAT_CHANGE, change);
+    }
+
+    /// See [`Told::Offers`].
+    pub fn offer_became(&self, offer_id: String, how: KnowHow) {
+        self.wire.tell(ev::KNOW_REPLY, &KnowReply { offer_id, how });
     }
 
     /// Something happened to the drawings that are on the screen.

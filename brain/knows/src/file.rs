@@ -14,6 +14,7 @@ use crate::ends::tidy;
 use crate::given::given;
 use crate::join::joined;
 use crate::needed::Needed;
+use crate::offered::OFFERED;
 use crate::older::Older;
 use crate::page::Page;
 
@@ -137,7 +138,7 @@ impl Knows {
 
     /// All of it goes from this computer.
     pub fn delete(path: &Path) -> io::Result<()> {
-        let beside = ["json", FOR_OLDER].map(|kind| private::delete(&path.with_extension(kind)));
+        let beside = ["json", FOR_OLDER, OFFERED].map(|kind| private::delete(&path.with_extension(kind)));
         beside.into_iter().fold(private::delete(path), io::Result::and)
     }
 

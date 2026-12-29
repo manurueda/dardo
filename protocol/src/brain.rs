@@ -1084,7 +1084,7 @@ pub struct KnowOffer {
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
 pub struct KnowOver {
     pub offer_id: String,
-    /// They had no time to answer: something else has to be asked first. They may be asked this another time.
+    /// They have not said no: they did, or something else came first. They may be asked this another time.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub again: bool,
 }

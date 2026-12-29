@@ -11,6 +11,7 @@ use crate::answer::plain;
 use crate::life::earliest;
 use crate::list::{Kind, List, Part, Step, Talk};
 use crate::mood::{Mood, State};
+use crate::offer::Offer;
 use crate::paint::Button;
 use crate::payment::{Came, Paying};
 use crate::scene::Scene;
@@ -40,6 +41,8 @@ pub(crate) struct Announcer {
     paid: Option<Instant>,
     /// Of what goes on by itself, by when that came up, it said this one.
     again: Option<Instant>,
+    /// Of the line that asks whether to keep something, by when that came up, it said this one.
+    offered: Option<Instant>,
     said: Option<Instant>,
 }
 
@@ -109,6 +112,11 @@ impl Announcer {
                     plain(&answer.text.chars().skip(said).collect::<String>())
                 }
                 _ if is_soon => return None,
+                _ if self.unoffered(scene, now).is_some() => {
+                    let offer = self.unoffered(scene, now)?;
+                    self.offered = offer.since();
+                    format!("{}\n{}", offer.question, offer.yes)
+                }
                 unsaid => match (self.untold(scene), self.unheard(scene), self.unlisted(scene, now)) {
                     (Some(offline), ..) => {
                         self.offline = Some(offline.since);
@@ -140,8 +148,9 @@ impl Announcer {
         let answer = self.unsaid(scene, now).map(|(_, answer, _)| answer.due);
         let offline = self.untold(scene).map(|_| self.calm(now));
         let again = self.unheard(scene).map(|_| self.calm(now));
+        let offered = self.unoffered(scene, now).map(|_| self.calm(now));
         let list = self.unlisted(scene, now).map(|_| self.calm(now));
-        earliest([answer, offline, again, list])
+        earliest([answer, offline, again, offered, list])
     }
 
     /// From then on it can say what can wait.
@@ -167,6 +176,11 @@ impl Announcer {
     fn untold<'a>(&self, scene: &'a Scene) -> Option<&'a State> {
         let offline = scene.moods.without_internet();
         offline.filter(|state| self.offline != Some(state.since))
+    }
+
+    /// The line that asks them whether to keep something, when that has not been said.
+    fn unoffered<'a>(&self, scene: &'a Scene, now: Instant) -> Option<&'a Offer> {
+        scene.offered(now).filter(|offer| offer.since() != self.offered)
     }
 
     /// The first that goes on by itself, and has begun or found something that has not been said. Also when it is gone
@@ -431,6 +445,9 @@ fn in_words(state: &State, texts: &Texts) -> String {
 
 /// What the buttons by the companion are for.
 pub(crate) fn buttons(scene: &Scene, now: Instant) -> String {
+    if let Some(offer) = scene.offered(now) {
+        return offer.question.clone();
+    }
     match wants(scene) {
         Some((_, wants)) => wants,
         None => in_words(&scene.moods.at(now), texts(scene.choices.shown_in)),
@@ -467,6 +484,7 @@ pub(crate) fn name(scene: &Scene, button: Button) -> &'static str {
         (Button::No, None) => says.no,
         (Button::Cancel, None) => says.cancel,
         (Button::Yes, None) => says.yes,
+        (Button::Keep, _) => scene.offer.as_ref().map_or(says.yes, |offer| offer.yes),
     }
 }
 
@@ -661,6 +679,24 @@ mod tests {
         assert_eq!(names(&world), ["Yes", "No"]);
         world.stage.ask_to_pay(coffee(), "Pay?".into(), WORDS, world.at(100));
         assert_eq!(names(&world), ["yes, pay", "cancel"]);
+    }
+
+    /// It takes their word from nobody: what Dardo has said before is said to its end.
+    #[test]
+    fn whether_to_keep_something_is_said_once() {
+        let mut world = World::new();
+        world.stage.offer("Is Marta your partner?", "Remember it");
+        assert_eq!(world.said(0), None, "nobody sees it yet");
+        world.stage.offer_goes_on(world.at(1000));
+        let asks = "Is Marta your partner?\nRemember it";
+        assert_eq!(world.said(1000), calmly(asks));
+        assert_eq!(world.said(3000), None, "they have heard it");
+        let scene = world.scene.borrow().clone();
+        assert_eq!(buttons(&scene, world.at(3000)), "Is Marta your partner?");
+        assert_eq!(name(&scene, Button::Keep), "Remember it");
+        world.stage.offer("Is Nora your sister?", "Remember it");
+        world.stage.offer_goes_on(world.at(3500));
+        assert_eq!(world.said(3500), calmly("Is Nora your sister?\nRemember it"));
     }
 
     /// It wants nothing of them.

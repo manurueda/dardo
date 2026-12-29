@@ -15,6 +15,8 @@ pub(crate) enum Button {
     No,
     /// What would happen by itself.
     Cancel,
+    /// What they are asked to have kept.
+    Keep,
 }
 
 /// A button on the glass.

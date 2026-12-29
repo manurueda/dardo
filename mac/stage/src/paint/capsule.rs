@@ -12,6 +12,7 @@ use super::answers::Answers;
 use super::asking::Asking;
 use super::canvas::Canvas;
 use super::glass::{Glass, Pane};
+use super::offering::Offering;
 use super::place::{grown, rect};
 use super::speech::Speech;
 use super::spot::{Button, Spot};
@@ -53,6 +54,7 @@ enum On {
     Question(Asking),
     Notice(Telling),
     Payment(Answers),
+    Offer(Offering),
 }
 
 impl Layered for On {
@@ -62,6 +64,7 @@ impl Layered for On {
             On::Question(asking) => &asking.layer,
             On::Notice(telling) => &telling.layer,
             On::Payment(answers) => &answers.layer,
+            On::Offer(offering) => &offering.layer,
         }
     }
 }
@@ -73,6 +76,7 @@ impl On {
             On::Question(asking) => asking.fit(size, round),
             On::Notice(telling) => telling.fit(size, round),
             On::Payment(answers) => answers.fit(size, round),
+            On::Offer(offering) => offering.fit(size, round),
         }
     }
 
@@ -82,6 +86,7 @@ impl On {
             On::Question(asking) => &asking.buttons,
             On::Notice(telling) => &telling.buttons,
             On::Payment(answers) => &answers.buttons,
+            On::Offer(offering) => &offering.buttons,
         }
     }
 }
@@ -155,6 +160,10 @@ impl Capsule {
             Says::Question(question) => (question.wait.since, question.stands),
             Says::Notice(notice) => (notice.wait.since, notice.wait.since),
             Says::Payment(paying, _) => (paying.below_since(now), paying.below_since(now)),
+            Says::Offer(offer) => {
+                let since = offer.since().unwrap_or(now);
+                (since, since)
+            }
         };
         let same = self.shown.as_ref().filter(|shown| shown.up == up);
         if same.is_some_and(|shown| shown.since == since) {
@@ -171,6 +180,7 @@ impl Capsule {
             Says::Question(question) => On::Question(Asking::new(canvas, question, is_left)),
             Says::Notice(notice) => On::Notice(Telling::new(canvas, notice)),
             Says::Payment(paying, _) => On::Payment(Answers::new(canvas, paying, now)),
+            Says::Offer(offer) => On::Offer(Offering::new(canvas, offer)),
         };
         self.zoomed.addSublayer(on.layer());
         // It has not been there before.
@@ -204,6 +214,7 @@ impl Capsule {
             (On::Question(asking), _) => (asking.size, None),
             (On::Notice(telling), _) => (telling.size, None),
             (On::Payment(answers), _) => (answers.size, None),
+            (On::Offer(offering), _) => (offering.size, None),
             _ => return None,
         };
         let size = match self.before {
@@ -225,6 +236,7 @@ impl Capsule {
             (On::Question(asking), Says::Question(question)) => asking.show(question, now),
             (On::Notice(telling), Says::Notice(notice)) => telling.show(notice, now),
             (On::Payment(answers), Says::Payment(paying, wait)) => answers.show(paying, *wait, now),
+            (On::Offer(_), Says::Offer(_)) => {}
             _ => return None,
         }
         earliest([next, (way < 1.0).then_some(now)])
@@ -373,6 +385,31 @@ mod tests {
         assert_eq!(next, None, "its light runs out by itself");
         let buttons: Vec<_> = world.capsule.buttons().map(|(button, _)| button).collect();
         assert_eq!(buttons, [Button::Cancel]);
+    }
+
+    /// It takes the place of what was said before, as every other thing there.
+    #[test]
+    fn whether_to_keep_something_has_one_button() {
+        let mut world = World::new(Look::default());
+        world.stage.say("Done.", world.at(0));
+        let (before, _) = world.show(1000);
+        world.stage.offer("Is Marta your partner?", "Remember it");
+        world.stage.offer_goes_on(world.at(4000));
+        world.show(4000);
+        let (after, next) = world.show(4300);
+        assert!(after.w > before.w + 100.0 && after.h > before.h, "{before:?} {after:?}");
+        assert_eq!(next, None, "nothing on it moves");
+        let buttons: Vec<_> = world.capsule.buttons().collect();
+        let [(Button::Keep, area)] = buttons[..] else {
+            panic!("{buttons:?}")
+        };
+        let pane = world.capsule.pane().unwrap().area;
+        assert_eq!(pane.common(area), Some(area), "{pane:?} {area:?}");
+        world.stage.leave_offer();
+        world.show(5000);
+        assert!(world.capsule.pane().is_some(), "it fades");
+        world.show(5300);
+        assert!(world.capsule.pane().is_none());
     }
 
     #[test]
