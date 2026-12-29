@@ -23,6 +23,8 @@ mod make;
 mod marks;
 mod menu;
 mod mirror;
+mod moving;
+mod passage;
 mod photo;
 mod phrase;
 mod pictured;

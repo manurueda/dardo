@@ -252,6 +252,8 @@ pub fn voice_over_has_something_to_say_wherever_it_stops(mtm: MainThreadMarker) 
     asks.is_recording = true;
     asks.knows.look_at(Some(Which::New));
     asks.knows.wrong = Some(Refused::Card(Wrong::Missing));
+    // One of what one can say.
+    asks.topic = Some(4);
     let views = [
         samples::ready(),
         samples::recorded(),

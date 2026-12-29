@@ -101,7 +101,7 @@ fn as_if_they_were_at_it(test: impl FnOnce()) {
 }
 
 /// macOS would bring a window with a title to a display, where somebody sees it.
-fn where_one_puts_them(test: impl FnOnce()) {
+pub fn where_one_puts_them(test: impl FnOnce()) {
     extern "C-unwind" fn stays(_: &AnyObject, _: Sel, frame: NSRect, _: *const AnyObject) -> NSRect {
         frame
     }
@@ -119,7 +119,7 @@ fn where_one_puts_them(test: impl FnOnce()) {
 }
 
 /// A Mac with a display that is not there, to the right of those that are.
-fn beside_the_displays(mtm: MainThreadMarker) -> Mac {
+pub fn beside_the_displays(mtm: MainThreadMarker) -> Mac {
     let ends = NSScreen::screens(mtm).into_iter().map(|screen| screen.frame().max().x);
     let area = rect(ends.fold(0.0, f64::max) + 1000.0, 0.0, 1920.0, 1080.0);
     Mac {

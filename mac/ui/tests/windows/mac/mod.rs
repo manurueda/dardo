@@ -11,6 +11,7 @@ mod seconds;
 mod sheet;
 mod speed;
 mod stage;
+mod tiles;
 mod whole;
 
 use std::env;
@@ -103,6 +104,12 @@ const TESTS: &[Test] = tests! {
     corners:
         the_line_around_the_box_follows_its_corners
         the_line_around_the_settings_follows_their_corners;
+    tiles:
+        the_arrows_go_from_tile_to_tile_and_then_from_kind_to_kind
+        one_hears_only_what_is_there
+        what_one_opens_is_there_before_one_sees_it
+        who_turns_back_in_the_middle_gets_there_too
+        nothing_takes_a_way_for_who_wants_less_to_move;
     app:
         the_shortcut_opens_the_box_under_the_menu_bar_and_closes_it
         the_box_grows_downwards_for_what_is_wrong

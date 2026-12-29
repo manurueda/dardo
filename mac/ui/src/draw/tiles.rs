@@ -15,16 +15,19 @@ use objc2_foundation::{NSRect, NSSize, NSString};
 
 use super::arrows::Arrow;
 use super::button::{Button, has_keyboard};
+use super::drawn::Drawn;
 use super::faces::{Face, On};
 use super::glass::plate_of;
 use super::look::Theme;
 use super::mirror::{right, seen};
+use super::moving;
+use super::passage::{Passage, Ways, rise};
 use super::plates::ROUND;
 use super::shapes::area;
 use super::sheet::{Floor, Sheet};
-use super::still::{EDGE, StillView, TILE};
+use super::still::{self, EDGE, StillView, TILE};
 use super::target::{Act, Target};
-use super::tile::{NAME, SIZE, is_whole};
+use super::tile::{self, NAME, SIZE, is_whole};
 use super::words::{Label, Setting};
 use crate::page::{Do, Kind, Look, Style, Tile, Tiles, Under};
 
@@ -83,6 +86,8 @@ pub struct Tiled {
     plate: Retained<NSView>,
     sheet: Sheet,
     open: Cell<Option<usize>>,
+    /// The last one from the tiles to a sheet, or back.
+    passage: RefCell<Option<Passage>>,
 }
 
 impl Tiled {
@@ -97,6 +102,7 @@ impl Tiled {
             plate: plate_of(0.0, ROUND, mtm),
             sheet: Sheet::new(SHEET, act, mtm),
             open: Cell::new(None),
+            passage: RefCell::default(),
             all,
             free,
         };
@@ -111,7 +117,22 @@ impl Tiled {
         &self.all
     }
 
-    pub fn show(&self, tiles: Tiles, is_news: bool) {
+    /// What takes a while, before anything has changed.
+    pub fn prepare(&self, tiles: &Tiles) {
+        let rows = tiles.open.iter().flat_map(|(_, page)| &page.0);
+        let open = rows
+            .flat_map(|row| &row.controls)
+            .filter_map(|control| match &control.kind {
+                Kind::Still(still) => Some(still),
+                _ => None,
+            });
+        for still in on_a_tile(&tiles.tiles).into_iter().chain(open) {
+            still::painted(still, Theme::of(&self.all));
+        }
+    }
+
+    /// `begins`: they have just come to the page.
+    pub fn show(&self, tiles: Tiles, is_news: bool, begins: bool) {
         let Tiles {
             name,
             tiles,
@@ -134,6 +155,61 @@ impl Tiled {
         self.list.hide(at.is_none());
         self.plate.setHidden(at.is_none());
         self.sheet.view().setHidden(at.is_none());
+        let is_seen = self.all.window().is_some_and(|window| window.isVisible());
+        if was != at && is_seen && !begins {
+            self.pass(&tiles, was, at);
+        }
+    }
+
+    /// What one sees of that.
+    fn pass(&self, tiles: &[Tile], was: Option<usize>, at: Option<usize>) {
+        let (at, opens) = match (was, at) {
+            (None, Some(at)) if !moving::is_still() => (at, true),
+            (Some(was), None) if !moving::is_still() => (was, false),
+            (Some(_), Some(_)) => {
+                if let Some(before) = self.passage.take() {
+                    before.end();
+                }
+                self.sheet.words().iter().for_each(|words| moving::follow(words));
+                return self.sheet.still().iter().for_each(|still| moving::change(still));
+            }
+            _ => return moving::change(&self.all),
+        };
+        if at >= tiles.len() {
+            return;
+        }
+        let wide = self.all.bounds().size.width;
+        let small = self.grid.still.get().filter(|view| !view.isHidden());
+        let large = self.sheet.still();
+        let pictures = small
+            .and_then(|view| view.picture())
+            .zip(large.as_ref().and_then(|view| view.picture()));
+        let ways = Ways {
+            tiles,
+            on_the_grid: self.grid.seen(tiles.len()),
+            in_the_list: self.list.seen(tiles.len()),
+            sheet: seen(&self.all, wide, self.plate.frame()),
+            at,
+            opens,
+            pictures: pictures.map(<[_; 2]>::from),
+        };
+        let picture = large.filter(|_| small.is_some()).map(Retained::into_super);
+        let waits: Vec<Retained<NSView>> = match opens {
+            true => {
+                let list = [
+                    Retained::into_super(self.list.scroll.clone().into_super()),
+                    self.plate.clone(),
+                ];
+                list.into_iter().chain(picture).collect()
+            }
+            false => vec![Retained::into_super(self.grid.scroll.clone().into_super())],
+        };
+        let before = self.passage.take();
+        let passage = Passage::new(ways, &self.all, waits, before, self.all.mtm());
+        self.passage.replace(Some(passage));
+        if opens {
+            rise(self.sheet.view());
+        }
     }
 
     /// They have just opened the page.
@@ -168,8 +244,18 @@ impl Tiled {
     }
 }
 
+/// The picture of the first one, which is as wide as three when it would be alone in the last row.
+fn on_a_tile(tiles: &[Tile]) -> Option<&Still> {
+    match &tiles.first()?.under {
+        Under::Seen(_, still) if tiles.len() % ACROSS == 1 => Some(still),
+        _ => None,
+    }
+}
+
 /// All the tiles, or all of the list. One scrolls them when there are many.
 pub struct Buttons {
+    /// Under the one of the list that is open.
+    mark: Option<Retained<Drawn>>,
     scroll: Retained<Scroll>,
     on: Retained<Ground>,
     width: f64,
@@ -200,7 +286,16 @@ impl Buttons {
         let heading = Label::new(Setting::of(Style::Label), 0.0, width, mtm);
         heading.setHidden(true);
         on.addSubview(&heading);
+        let mark = (face == Face::Listed).then(|| {
+            let mark = Drawn::new(NAME, 0.0, mtm);
+            mark.show(Box::new(|whole| tile::draw_mark(whole, Theme::now())));
+            mark.setAccessibilityElement(false);
+            mark.setHidden(true);
+            on.addSubview(&mark);
+            mark
+        });
         Buttons {
+            mark,
             scroll: Scroll::new(&on, mtm),
             on,
             width,
@@ -236,10 +331,7 @@ impl Buttons {
 
     pub fn show(&self, name: &str, tiles: &[Tile], open: Option<usize>, press: &Do<usize>) {
         self.on.setAccessibilityLabel(Some(&NSString::from_str(name)));
-        let still = match tiles.first().map(|tile| &tile.under) {
-            Some(Under::Seen(_, still)) if self.face == Face::Tile && tiles.len() % ACROSS == 1 => Some(still),
-            _ => None,
-        };
+        let still = on_a_tile(tiles).filter(|_| self.face == Face::Tile);
         self.is_wide.set(still.is_some());
         let mut all = self.all.borrow_mut();
         let stay = tiles.len().min(all.len());
@@ -293,6 +385,18 @@ impl Buttons {
             self.heading.setFrame(seen(&self.on, self.width, there));
         }
         self.on.setFrameSize(NSSize::new(self.width, end + self.free.bottom));
+        if let Some(mark) = &self.mark {
+            let there = open.map(|open| seen(&self.on, self.width, self.place(open)));
+            let was_there = !mark.isHidden() && self.on.window().is_some_and(|window| window.isVisible());
+            match there {
+                Some(there) if was_there && mark.frame() != there && !moving::is_still() => {
+                    moving::glide(mark, there);
+                }
+                Some(there) => mark.setFrame(there),
+                None => {}
+            }
+            mark.setHidden(there.is_none());
+        }
         if let Some(still) = still {
             self.see(still);
         } else if let Some(view) = self.still.get() {
@@ -332,6 +436,16 @@ impl Buttons {
         let left = edge + column as f64 * (SIZE.width + BETWEEN);
         let top = top + row as f64 * (SIZE.height + BETWEEN) + over;
         area(left, top, SIZE.width, SIZE.height)
+    }
+
+    /// Where so many of them are now, however far they are scrolled.
+    fn seen(&self, many: usize) -> Vec<NSRect> {
+        let down = self.scroll.contentView().bounds().min().y;
+        let place = |place| {
+            let NSRect { origin, size } = self.place(place);
+            area(origin.x, origin.y - down, size.width, size.height)
+        };
+        (0..many).map(place).collect()
     }
 
     pub fn at(&self, place: usize) -> Option<Retained<Button>> {

@@ -72,7 +72,7 @@ fn around(view: &NSView) -> Retained<NSView> {
 }
 
 /// Who gets a click there.
-fn clicked(window: &NSWindow, [left, top]: [f64; 2]) -> Retained<NSView> {
+pub fn clicked(window: &NSWindow, [left, top]: [f64; 2]) -> Retained<NSView> {
     let all = around(&window.contentView().expect("a window has one"));
     let there = NSPoint::new(left, window.frame().size.height - top);
     all.hitTest(there).expect("somebody gets it")
@@ -93,7 +93,7 @@ pub fn press(stage: &Stage, writes: &str) {
     writer.keyDown(&key(writes, NSEventModifierFlags(0)));
 }
 
-fn has_the_keyboard<T: DowncastTarget>(stage: &Stage) -> Option<Retained<T>> {
+pub fn has_the_keyboard<T: DowncastTarget>(stage: &Stage) -> Option<Retained<T>> {
     stage.window().firstResponder()?.downcast().ok()
 }
 
