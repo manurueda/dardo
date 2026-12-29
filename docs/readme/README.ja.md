@@ -147,6 +147,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 [Glide](https://github.com/wrong-nebula/glide)も、Mac用のオープンなエージェントです。同じ14の小さな指示を、どちらにも3回ずつ出しました。モデルが要らないところでは、Glideのほうが速いです。クリックにGlideは0.03秒、Dardoは0.3秒かかります。これは私たち自身が測ったもので、測り方は[BENCHMARKS.md](../../BENCHMARKS.md)（英語）にあります。
 
+[ほかの数字](https://heydardo.com/benchmarks/)（英語）：Dardoがどのくらい正しくこなせるか、もっと小さいモデルでも足りるかを載せています。
+
 ## Dardoの弱いところ
 
 **間違えます。しかも、あなたのマウスで。** 私たちのテストでは、声で頼んだ30件のうち27件がうまくいきました。

@@ -147,6 +147,8 @@ Von deinem letzten Wort, bis er sagt, dass es erledigt ist. Auf unseren eigenen 
 
 [Glide](https://github.com/wrong-nebula/glide) ist ein anderer offener Agent für den Mac. Beide bekamen dieselben 14 kleinen Aufträge, jeden dreimal. Wo Glide kein Modell braucht, ist es schneller: 0,03 Sekunden für einen Klick, und Dardo braucht 0,3. Gemessen haben wir selbst, und [BENCHMARKS.md](../../BENCHMARKS.md) (auf Englisch) sagt, wie.
 
+[Mehr Zahlen](https://heydardo.com/benchmarks/) (auf Englisch): wie oft Dardo richtigliegt und ob ihm ein kleineres Modell reicht.
+
 ## Seine Grenzen
 
 **Dardo macht Fehler, und er macht sie mit deiner Maus.** In unserem eigenen Test hat er 27 von 30 gesprochenen Aufgaben richtig erledigt.

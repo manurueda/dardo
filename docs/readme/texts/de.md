@@ -592,6 +592,9 @@ Kleine Aufträge, die geklappt haben
 ## race.text
 [Glide](https://github.com/wrong-nebula/glide) ist ein anderer offener Agent für den Mac. Beide bekamen dieselben 14 kleinen Aufträge, jeden dreimal. Wo Glide kein Modell braucht, ist es schneller: 0,03 Sekunden für einen Klick, und Dardo braucht 0,3. Gemessen haben wir selbst, und [BENCHMARKS.md]({root}BENCHMARKS.md) (auf Englisch) sagt, wie.
 
+## speed.more
+[Mehr Zahlen](https://heydardo.com/benchmarks/) (auf Englisch): wie oft Dardo richtigliegt und ob ihm ein kleineres Modell reicht.
+
 ## bad.title
 Seine Grenzen
 

@@ -147,6 +147,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 [Glide](https://github.com/wrong-nebula/glide) 是另一个开源的 Mac 智能体。两边拿到同样的 14 个小指令，每个三遍。用不着模型的事，Glide 更快：点一下 0.03 秒，Dardo 要 0.3 秒。这些是我们自己测的，[BENCHMARKS.md](../../BENCHMARKS.md)（英文）写了测法。
 
+[更多数字](https://heydardo.com/benchmarks/)（英文）：Dardo 的正确率有多高，换个更小的模型够不够用。
+
 ## 它的局限
 
 **它会犯错，而且是用你的鼠标犯错**。我们自己测的时候，30 个语音任务它做对了 27 个。

@@ -592,6 +592,9 @@ Claude Sonnet 5.6，通过你自己的 Claude Code。整条路线一次写完，
 ## race.text
 [Glide](https://github.com/wrong-nebula/glide) 是另一个开源的 Mac 智能体。两边拿到同样的 14 个小指令，每个三遍。用不着模型的事，Glide 更快：点一下 0.03 秒，Dardo 要 0.3 秒。这些是我们自己测的，[BENCHMARKS.md]({root}BENCHMARKS.md)（英文）写了测法。
 
+## speed.more
+[更多数字](https://heydardo.com/benchmarks/)（英文）：Dardo 的正确率有多高，换个更小的模型够不够用。
+
 ## bad.title
 它的局限
 

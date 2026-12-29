@@ -592,6 +592,9 @@ Piccoli comandi riusciti
 ## race.text
 [Glide](https://github.com/wrong-nebula/glide) è un altro agente open source per il Mac. Tutti e due hanno ricevuto gli stessi 14 piccoli comandi, tre volte ciascuno. Dove Glide non ha bisogno di un modello è più veloce: 0,03 secondi per un clic, e Dardo ce ne mette 0,3. Le misure le abbiamo fatte noi, e [BENCHMARKS.md]({root}BENCHMARKS.md) (in inglese) dice come.
 
+## speed.more
+[Altri numeri](https://heydardo.com/benchmarks/) (in inglese): quante volte Dardo ci riesce, e se gli basta un modello più piccolo.
+
 ## bad.title
 I suoi limiti
 

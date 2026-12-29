@@ -147,6 +147,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 [Glide](https://github.com/wrong-nebula/glide)도 Mac용 오픈 소스 에이전트예요. 둘 다 같은 작은 명령 14개를 세 번씩 받았어요. 모델이 필요 없는 일에서는 Glide가 더 빨라요. 클릭 한 번에 Glide는 0.03초, Dardo는 0.3초가 걸려요. 저희가 직접 잰 거고, 방법은 [BENCHMARKS.md](../../BENCHMARKS.md)(영어)에 있어요.
 
+[다른 수치](https://heydardo.com/benchmarks/)(영어): Dardo가 얼마나 자주 제대로 하는지, 더 작은 모델로도 되는지 나와 있어요.
+
 ## 아직 부족한 점
 
 **실수를 해요. 그것도 여러분의 마우스로요.** 저희 테스트에서는 말로 시킨 일 30개 중 27개를 제대로 했어요.
