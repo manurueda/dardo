@@ -289,7 +289,7 @@ click 100 60 on "Send" (ok)
 [Dardo note] Nothing on the screen changed after your last command: it may have done nothing. What you wrote to them was not shown.
 
 [A screenshot of the screen as it is now is attached; it is 640x400 pixels.]
-tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":3180,"asked":[{"answer":"yes","does":["sends"],"how":"first","rule":"risk 1.00 >= 0.6","says":"Send the mail?","took_ms":2400}],"how":"ok","kind":"button","line":"click 100 60","on":"\"Send\""}],"ended":"done","said":"Send it.","took_ms":4180}
+tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":3180,"asked":[{"answer":"yes","does":["sends"],"how":"first","rule":"risk 1.00 >= 0.6 (the user wants to be asked before anything is sent)","says":"Send the mail?","took_ms":2400}],"how":"ok","kind":"button","line":"click 100 60","on":"\"Send\""}],"ended":"done","said":"Send it.","took_ms":4180}
 tells the app computer.label.updated: {"label":"Listening"}
 tells the app live.transcript: {"final":true,"role":"agent","text":""}
 THEY TALK FOR 900 MS, AND ARE SILENT FOR 1100
@@ -541,7 +541,7 @@ remember "Their train leaves at nine" (ok)
 
 [A screenshot of the screen as it is now is attached; it is 640x400 pixels.]
 tells the app live.activity: {"active":false,"who":"user"}
-tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":800,"how":"ok","kind":"securetextfield","line":"click 100 260","on":"\"Password\""},{"after_ms":1100,"how":"ok","kind":"securetextfield","line":"type (7 letters)","on":"\"Password\""},{"after_ms":4020,"asked":[{"answer":"something else","does":["sends","signs in"],"how":"first","rule":"risk 1.00 >= 0.6","says":"Sign in?","took_ms":2920}],"how":"not run: the user was asked about it, and said something else","line":"press return"}],"ended":"went on","said":"(34 letters)","took_ms":4400}
+tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":800,"how":"ok","kind":"securetextfield","line":"click 100 260","on":"\"Password\""},{"after_ms":1100,"how":"ok","kind":"securetextfield","line":"type (7 letters)","on":"\"Password\""},{"after_ms":4020,"asked":[{"answer":"something else","does":["sends","signs in"],"how":"first","rule":"risk 1.00 >= 0.6 (the user wants to be asked before anything is sent)","says":"Sign in?","took_ms":2920}],"how":"not run: the user was asked about it, and said something else","line":"press return"}],"ended":"went on","said":"(34 letters)","took_ms":4400}
 tells the app order.began: {"at":"a time","said":"Remember that my train leaves at nine."}
 tells the app live.transcript: {"final":true,"role":"user","text":"Remember that my train leaves at nine."}
 tells the app order.ended: {"app":"Mail","at":"a time","by":"voice","did":[{"after_ms":500,"how":"ok","line":"remember (26 letters)"}],"ended":"done","said":"Remember that my train leaves at nine.","took_ms":500}
