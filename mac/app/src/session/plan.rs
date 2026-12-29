@@ -90,6 +90,7 @@ impl Plan {
             "orders",
             "repeats",
             "payments",
+            "sign_in",
             "tokens",
             "undo",
             "draw",
@@ -146,7 +147,9 @@ mod tests {
             (Some("Notes".into()), Some(Capture::App))
         );
         let can = greeting.capabilities.unwrap();
-        for what in ["ax.looks", "cancel", "orders", "payments", "repeats", "tokens", "undo"] {
+        for what in [
+            "ax.looks", "cancel", "orders", "payments", "repeats", "sign_in", "tokens", "undo",
+        ] {
             assert!(can.contains(&what.to_owned()), "{what}");
         }
     }

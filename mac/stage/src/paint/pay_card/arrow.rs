@@ -5,7 +5,7 @@ use dardo_system::Point;
 use objc2::rc::Retained;
 use objc2_quartz_core::{CALayer, CAShapeLayer};
 
-use super::{ARROW, inks};
+use super::inks;
 use crate::brand::{DEEP, LIGHT, OFF, WAITS};
 use crate::colour::Colour;
 use crate::dart::{self, MIDDLE, SIDE, dart, needle};
@@ -24,17 +24,18 @@ const TO: f64 = 23.8 / SIDE;
 const TIP: f64 = 0.04;
 const REACH: f64 = 1.18;
 
-/// Places all along it, as it lies on the card.
-pub(super) fn places() -> Vec<Point> {
+/// Places all along it, as it lies on the card with its middle there.
+pub(super) fn places(middle: Point) -> Vec<Point> {
     let place = |at: Point| {
         let [x, y] = [at.x - MIDDLE.x, at.y - MIDDLE.y].map(|by| by * LARGE / SIDE);
-        ARROW.moved(x, y)
+        middle.moved(x, y)
     };
     dart::places().into_iter().map(place).collect()
 }
 
 pub(super) struct Arrow {
     pub layer: Retained<CALayer>,
+    middle: Point,
     cold: Retained<CALayer>,
     /// As far as the blue has grown.
     grows: Retained<CAShapeLayer>,
@@ -42,7 +43,7 @@ pub(super) struct Arrow {
 }
 
 impl Arrow {
-    pub fn new(canvas: Canvas) -> Arrow {
+    pub fn new(canvas: Canvas, middle: Point) -> Arrow {
         let area = Size::new(LARGE, LARGE).at(0.0, 0.0);
         let shape = laid(&dart(), MIDDLE, area.center(), 0.0, LARGE / SIDE);
         let lit = |colours: [u32; 5]| {
@@ -65,7 +66,7 @@ impl Arrow {
         cut(&cold, &grows);
 
         let layer = canvas.group();
-        layer.setFrame(rect(Size::new(LARGE, LARGE).around(ARROW)));
+        layer.setFrame(rect(Size::new(LARGE, LARGE).around(middle)));
         let needle = laid(&needle(), MIDDLE, area.center(), 0.0, LARGE / SIDE);
         for part in [&warm, &cold, &off] {
             layer.addSublayer(part);
@@ -73,6 +74,7 @@ impl Arrow {
         layer.addSublayer(&canvas.fill(&needle, WHITE));
         Arrow {
             layer,
+            middle,
             cold,
             grows,
             off,
@@ -85,6 +87,6 @@ impl Arrow {
         self.cold.setHidden(blue == 0.0);
         self.grows.setAffineTransform(grown(blue));
         self.off.setOpacity(grey as f32);
-        self.layer.setPosition(point(ARROW.moved(sways, sways)));
+        self.layer.setPosition(point(self.middle.moved(sways, sways)));
     }
 }

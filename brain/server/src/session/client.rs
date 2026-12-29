@@ -21,7 +21,7 @@ use dardo_planner::LineId;
 use dardo_protocol::brain::{
     AxResult, CommandResult, CommandResults, ConfirmReply, DrawEvent, DrawKind, Speaker, Unread,
 };
-use dardo_protocol::{AxPlace, AxQuery, Commands, ConfirmRequest, Label, Payment, WireCommand, ev};
+use dardo_protocol::{AxPlace, AxQuery, Commands, ConfirmRequest, Label, Payment, ToSend, WireCommand, ev};
 use dardo_text::tongue::Tongue;
 use serde_json::Value;
 use tokio::sync::Notify;
@@ -150,11 +150,32 @@ pub struct Money {
     pub paying: Option<Rc<Paying>>,
 }
 
+/// The words of a question.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Wording {
+    /// All of it, as somebody says it.
+    pub summary: String,
+    /// The same in parts, for a card of its own: only where the other card cuts `summary` off.
+    pub message: Option<ToSend>,
+}
+
+impl From<String> for Wording {
+    fn from(summary: String) -> Wording {
+        Wording { summary, message: None }
+    }
+}
+
+impl From<&str> for Wording {
+    fn from(summary: &str) -> Wording {
+        summary.to_owned().into()
+    }
+}
+
 /// What they are asked.
 struct Asks {
     line: Option<LineId>,
-    summary: String,
-    /// The language of `summary` and `again`.
+    words: Wording,
+    /// The language of `words` and `again`.
     told_in: Tongue,
     silence: Silence,
     matter: Matter,
@@ -447,7 +468,7 @@ impl Client {
     /// `by_itself`: the app says yes for them, unless they say something while it
     /// counts down.
     pub async fn confirm(&self, line: Option<LineId>, summary: String, by_itself: bool) -> Reply {
-        let summary = (summary, self.tongue.now());
+        let summary = (summary.into(), self.tongue.now());
         self.asks(line, summary, Silence::of(by_itself), None, Effects::new(), pending())
             .await
     }
@@ -457,7 +478,7 @@ impl Client {
     pub async fn asks(
         &self,
         line: Option<LineId>,
-        (summary, told_in): (String, Tongue),
+        (words, told_in): (Wording, Tongue),
         silence: Silence,
         money: Option<Money>,
         does: Effects,
@@ -468,14 +489,14 @@ impl Client {
             Some(Money { again, payment, paying }) => (Some(again), Some(payment), paying),
             None => (None, None, None),
         };
-        let again = again.or_else(|| (silence == Silence::NoLater).then(|| summary.clone()));
+        let again = again.or_else(|| (silence == Silence::NoLater).then(|| words.summary.clone()));
         let within = match silence {
             Silence::Yes | Silence::No => CONFIRMS_WITHIN,
             Silence::NoLater => PAST_LASTS,
         };
         let asks = Asks {
             line,
-            summary,
+            words,
             told_in,
             silence,
             matter,
@@ -491,10 +512,10 @@ impl Client {
     /// What they say to several messages at once, which they see on a list. They may be
     /// away when it is there, and it waits for them as long as a conversation does. `again`:
     /// what they are asked when they talked of something else, and say yes.
-    pub async fn agrees(&self, summary: String, again: String) -> Reply {
+    pub async fn agrees(&self, words: Wording, again: String) -> Reply {
         let asks = Asks {
             line: None,
-            summary,
+            words,
             told_in: self.tongue.now(),
             silence: Silence::No,
             matter: Matter::Messages { talked_since: false },
@@ -517,7 +538,7 @@ impl Client {
         };
         let asks = Asks {
             line: None,
-            summary: what,
+            words: what.into(),
             told_in: self.tongue.now(),
             silence: Silence::No,
             matter: Matter::Theirs,
@@ -538,7 +559,7 @@ impl Client {
     async fn waits_for(&self, asks: Asks, gone: impl Future<Output = ()>) -> Reply {
         let Asks {
             line,
-            summary,
+            words: Wording { summary, message },
             told_in,
             silence,
             matter,
@@ -572,6 +593,7 @@ impl Client {
             by_itself: by_itself.then_some(true),
             pays: is_money.then_some(true),
             payment,
+            message,
             theirs: (matter == Matter::Theirs).then_some(true),
             does: Some(names).filter(|names| !names.is_empty()),
         };
@@ -728,14 +750,29 @@ impl Client {
         BASE64_STANDARD.decode(picture).ok()
     }
 
-    /// Whether the card of a question shows all of these words: nobody can say yes for good to what it cuts off. An app
-    /// that does not know may cut them.
-    pub async fn fits(&self, words: &str) -> bool {
-        let query = AxQuery {
-            fits: Some(words.into()),
+    /// How a card shows all of this question: in one sentence, or else in parts on a card of its own. `None`: it cuts some
+    /// of it off either way, and nobody can say yes for good to that. An app that does not know may cut it.
+    pub async fn fits(&self, (summary, message): (String, ToSend)) -> Option<Wording> {
+        let sentence = AxQuery {
+            fits: Some(summary.clone()),
             ..AxQuery::default()
         };
-        let found = self.ask(query, FITS_WITHIN).await;
+        if self.shows_all(sentence).await {
+            return Some(summary.into());
+        }
+        let parts = AxQuery {
+            fits_message: Some(message.clone()),
+            ..AxQuery::default()
+        };
+        let fits = self.shows_all(parts).await;
+        fits.then_some(Wording {
+            summary,
+            message: Some(message),
+        })
+    }
+
+    async fn shows_all(&self, of: AxQuery) -> bool {
+        let found = self.ask(of, FITS_WITHIN).await;
         found.is_some_and(|found| found.fits == Some(true))
     }
 

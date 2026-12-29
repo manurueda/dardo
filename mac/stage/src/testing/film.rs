@@ -212,7 +212,7 @@ impl WholeFilm {
         let size = STRIP.times(canvas.zoom());
         let Stripped { strip, since, .. } = self.strip.get_or_insert_with(|| {
             let strip = Strip::new(canvas);
-            let around = Still::of(canvas, &strip.band.around, size);
+            let around = Still::of(canvas, &strip.band.around.layer, size);
             Stripped {
                 strip,
                 since: now,

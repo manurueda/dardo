@@ -20,7 +20,7 @@ use dardo_text::text::prefix;
 use futures_util::future::{LocalBoxFuture, ready};
 
 use super::asked::Asked;
-use super::client::{Client, Money, NAMES_WITHIN, Silence, TELLS_WITHIN, is_observed, observed};
+use super::client::{Client, Money, NAMES_WITHIN, Silence, TELLS_WITHIN, Wording, is_observed, observed};
 use super::paying::Paying;
 use super::repeating::{Answer, TAKES_ITS_TIME};
 use super::reported::name;
@@ -429,7 +429,7 @@ impl Confirm for RunHands {
     fn ask(&self, mut ask: Ask) -> LocalBoxFuture<'_, Reply> {
         Box::pin(async move {
             let one_yes = self.asked.one_yes();
-            let mut for_good = None;
+            let (mut for_good, mut in_parts) = (None, None);
             if let Some(one_yes) = &one_yes {
                 match one_yes.answers(&ask).await {
                     // They said so when it began.
@@ -439,7 +439,7 @@ impl Confirm for RunHands {
                     }
                     Answer::Opens => return Reply::Yes,
                     Answer::Once(question, message) => {
-                        ask.summary = question;
+                        (ask.summary, in_parts) = (question.summary, question.message);
                         for_good = Some(message);
                     }
                     Answer::Asks => {}
@@ -456,7 +456,11 @@ impl Confirm for RunHands {
                     let (since, id) = (self.clock.now(), self.line.get());
                     self.trace.asks(&ask.summary);
                     let gone = self.leaves(ask.on);
-                    let (says, does) = ((ask.summary, ask.told_in), ask.does);
+                    let words = Wording {
+                        summary: ask.summary,
+                        message: in_parts,
+                    };
+                    let (says, does) = ((words, ask.told_in), ask.does);
                     let may_be_away = !ask.by_itself && self.asked.cause().asked.is_by_itself();
                     let silence = match may_be_away {
                         true => Silence::NoLater,

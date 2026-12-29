@@ -270,7 +270,7 @@ pub async fn read(
                 Line::Silent => reply.silent = true,
                 Line::Done(words) => reply.done = Some(words),
                 // One of a list of theirs did, and the others go on.
-                Line::Failed(Failure { what, tried }) if tools.is_on_the_list(&what) => {
+                Line::Failed(Failure { what, tried, .. }) if tools.is_on_the_list(&what) => {
                     let tried = tried.join("; ");
                     let line = format!("failed {} {}", quote(&what), quote(&tried));
                     reply.commands.push((line, None));

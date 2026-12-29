@@ -125,11 +125,11 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   its first line is small at the bottom right, and a click opens the list. Turn off **Show my list
   in the corner**, and it is not there.
 - **What it should remember.** “Remember that my terminal is Ghostty”, “from now on write to Marta
-  formally”. It tells you what it kept, and goes by that from then on. “What do you remember about
-  me?” tells you all of it, “forget what my terminal is” takes one away, and “forget everything”
-  all of it, after a yes. Only what you say yourself is kept, and never a password, a code or a
-  card. It allows nothing: paying, sending and deleting go by your settings and by what you ask for
-  then.
+  formally”. It tells you what it kept, also in green at the top right, and goes by that from then
+  on. “What do you remember about me?” tells you all of it, “forget what my terminal is” takes one
+  away, and “forget everything” all of it, after a yes. Only what you say yourself is kept, and never
+  a password, a code or a card. It allows nothing: paying, sending and deleting go by your settings
+  and by what you ask for then.
 - **Again and again.** “Every 10 minutes, see whether Ada has written” goes on until she has, also after
   a restart. Its ring beside the dart in the menu bar fills until the next time: click it to change or
   stop it. What it finds comes down at the top right, with a button for the app, and stays there until
@@ -151,9 +151,9 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   there it may press a button that has no name, to open a chat, and in some apps one of those sends a
   thumb up. Where the app does not list what is written there, Claude or GPT looks at a picture of it
   first. When it is not sure, or another model looks, nothing is pressed. Your yes is for that one alone,
-  and ends with it. Without it nothing goes out: Dardo only looks and tells you. A message too long for
-  the card that asks gets no such yes: you are asked before each one, as you are before each command in a
-  terminal. So you are when anybody but Claude or GPT thinks, or one of their smallest models, unless the
+  and ends with it. Without it nothing goes out: Dardo only looks and tells you. Two or three sentences
+  get a taller card with all of them. One that is too long for that gets no such yes: you are asked
+  before each one, as you are before each command in a terminal. So you are when anybody but Claude or GPT thinks, or one of their smallest models, unless the
   app itself says whose chat it is, the words stay the same and nothing has to happen first, as in “once
   the tickets are there, tell Marta”. “Now every five” needs no new yes. It asks you each time before it
   deletes, pays, signs in or gives somebody access, and before each message if you said “ask me first”.

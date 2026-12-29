@@ -355,6 +355,10 @@ pub struct ConfirmRequest {
     /// What the page says of that money. It is there whenever `pays` is.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub payment: Option<Payment>,
+    /// The same question in parts, for a card of its own that shows more. Only a client that said of them that they
+    /// fit gets them: see `fits_message`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub message: Option<ToSend>,
     /// It is no question: `summary` says what only the user can do, and a yes says that
     /// they have. The client counts nothing, since the brain says when it is over.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -379,6 +383,21 @@ pub struct Payment {
     pub what: Option<String>,
 }
 
+/// A message that goes out again and again by one yes, as a card shows it: each part in the language of `summary`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ToSend {
+    /// Who gets it, over all the rest: "To Marta".
+    pub to: String,
+    /// In which app: "WhatsApp".
+    pub app: String,
+    /// All of it, or what it is about when its words are others each time.
+    pub text: String,
+    /// Below that, a sentence each: how often, until when, and that they are asked again after so many.
+    pub how: Vec<String>,
+    /// Beside the two answers: "Send it?".
+    pub asks: String,
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct Say {
     pub text: String,
@@ -396,6 +415,9 @@ pub struct ErrorEvent {
     /// when nobody knows.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tried: Option<Vec<String>>,
+    /// Nobody is signed in to this plan, whose model thinks. Only for a client that can `sign_in`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sign_in: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]
@@ -440,6 +462,9 @@ pub struct AxQuery {
     /// Only whether the card of a question shows all of these words.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fits: Option<String>,
+    /// Only whether a card of its own shows all of this message, when that of a question does not. Answered in `fits`, too.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fits_message: Option<ToSend>,
     /// Only a picture of the windows of the app that `open` finds by this name, for a
     /// client that can `ax.looks`.
     #[serde(default, skip_serializing_if = "Option::is_none")]

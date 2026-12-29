@@ -59,11 +59,11 @@ impl Question {
         }
     }
 
-    /// On something that takes so long to come. It waits without an end.
-    pub fn on_its_way(asks: Asks, comes: Duration, now: Instant) -> Question {
+    /// On something that takes so long to come. `None`: it waits without an end.
+    pub fn on_its_way(asks: Asks, comes: Duration, lasts: Option<Duration>, now: Instant) -> Question {
         Question {
             stands: now + comes,
-            ..Question::new(asks, None, now)
+            ..Question::new(asks, lasts, now)
         }
     }
 
@@ -109,7 +109,7 @@ mod tests {
     fn what_takes_a_while_to_come_takes_a_yes_later() {
         let start = Instant::now();
         let at = |ms: u64| start + Duration::from_millis(ms);
-        let question = Question::on_its_way("Pay".into(), Duration::from_millis(260), start);
+        let question = Question::on_its_way("Pay".into(), Duration::from_millis(260), None, start);
         assert!(!question.takes_yes(at(759)) && question.takes_yes(at(760)));
         assert_eq!(question.wait.left(at(1 << 40)), None, "it has no end");
     }

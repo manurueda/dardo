@@ -977,6 +977,52 @@ fn what_did_not_work_can_be_reported_as_long_as_it_is_there() {
     }
 }
 
+/// Only while the card with that button is in front of them: many a page has one as well.
+#[test]
+fn who_is_signed_out_says_what_is_on_the_card() {
+    let card = |says: &str| Situation {
+        last: Some(Last::signs_in(LIVE.now - 99.0, says)),
+        ..LIVE
+    };
+    let claude = card("Dardo piensa con Claude Code. Inicia sesión con tu plan de Claude.");
+    let ways = &[
+        "Inicia sesión.",
+        "Iniciar sesión.",
+        "Por favor, inicia sesión otra vez.",
+        "Inicia sesión con mi plan de Claude.",
+        "Sign in.",
+        "Please sign me in.",
+        "Log in again.",
+        "Sign in to Claude.",
+        // The button of somebody who has Dardo in another language.
+        "Se connecter.",
+        "Anmelden.",
+        "サインイン",
+    ];
+    assert_orders(
+        claude.clone(),
+        &[("open \"Dardo sign in\"", ways), ("report", &["Reporta esto."])],
+    );
+    let more = &[
+        "Inicia sesión en Correos.",
+        "Inicia sesión con Ana.",
+        "Sign in to the shop.",
+        "Sign in to ChatGPT.",
+        "Sign in and open the mail.",
+        "Sign.",
+    ];
+    assert_for_the_model(claude, more);
+    let chatgpt = card("Dardo thinks with ChatGPT. Sign in with your ChatGPT plan.");
+    assert_orders(chatgpt, &[("open \"Dardo sign in\"", &["Sign in to ChatGPT."])]);
+    let stays = Situation {
+        last: Some(Last::stays(LIVE.now - 1.0)),
+        ..LIVE
+    };
+    for other in [LIVE, stays, after("open \"Dardo sign in\"")] {
+        assert_for_the_model(other, ways);
+    }
+}
+
 /// This and the next are the only questions that are an order. All others are
 /// for the model.
 #[test]

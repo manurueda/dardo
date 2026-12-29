@@ -1,11 +1,14 @@
 //! What goes on by itself, as wide as its words: a ring with the icon of its app in it, and what it does there. What it
 //! has found shines, and has two buttons at its end: one puts it away, and one opens the app.
 
+use std::time::Instant;
+
 use dardo_system::{Point, Rect, icon_of};
 
 use super::band::{Band, TOP, words};
 use super::button::{self, HIGH, ground};
 use super::canvas::Canvas;
+use super::kept::Kept;
 use super::parts::{cross, sign};
 use super::words::{Style, Words};
 use crate::again::Again as Says;
@@ -17,13 +20,13 @@ use crate::theme::Look;
 
 /// The middle of the ring, and from there to the middle of its line.
 const RING: Point = Point::new(28.0, LINE / 2.0);
-const AROUND: f64 = 12.5;
+pub(super) const AROUND: f64 = 12.5;
 /// Of the app in it, and of the dart when there is none.
 const APP: f64 = 15.0;
-const DART: f64 = 13.0;
+pub(super) const DART: f64 = 13.0;
 /// The words begin there. So much is after them, or before the buttons.
 const FROM: f64 = 51.0;
-const AFTER: f64 = 19.0;
+pub(super) const AFTER: f64 = 19.0;
 const BEFORE: f64 = 18.0;
 /// From one button to the other, and from there to the end.
 const APART: f64 = 6.0;
@@ -46,11 +49,23 @@ pub(crate) struct Again {
     pub see: Option<Rect>,
     /// Not all of its words fit.
     pub is_cut: bool,
+    /// Dardo keeps something for them, and the glass grows with what that is.
+    kept: Option<Kept>,
 }
 
 impl Again {
     /// `see`: what the button for the app says.
     pub fn new(canvas: Canvas, says: &Says, see: &str) -> Again {
+        if let Some(first) = &says.keeps {
+            let (band, kept) = Kept::new(canvas, [first, &says.words], says.since);
+            return Again {
+                band,
+                away: None,
+                see: None,
+                is_cut: kept.is_cut,
+                kept: Some(kept),
+            };
+        }
         let (large, zoom, look) = (canvas.zoomed(), canvas.zoom(), canvas.look);
         let words = words(&says.words, look.stressed());
         let has_app = says.is_found && says.app.is_some();
@@ -91,6 +106,23 @@ impl Again {
             away: away.map(|area| larger(area, zoom)),
             see: on_see.map(|area| larger(area, zoom)),
             is_cut: words.line(f64::MAX).w > line.w,
+            kept: None,
+        }
+    }
+
+    /// As large as it gets.
+    pub fn size(&self) -> Size {
+        self.kept.as_ref().map_or_else(|| self.band.size(), Kept::size)
+    }
+
+    /// There, so much of it. `area` is as large as it gets. Returns whether it looks different in a moment.
+    pub fn show(&mut self, area: Rect, seen: f64, now: Instant) -> bool {
+        match &self.kept {
+            Some(kept) => kept.show(&mut self.band, area, seen, now),
+            None => {
+                self.band.show(area, seen);
+                false
+            }
         }
     }
 }
@@ -118,8 +150,6 @@ pub(crate) fn fits(found: &str, see: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use std::time::Instant;
-
     use super::*;
     use crate::again::Moment;
     use crate::choices::TextSize;

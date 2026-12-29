@@ -92,7 +92,7 @@ impl OnAgain {
         let shown = self.shown.insert(shown);
         let (area, glides) = shown.stand(&lists, setting.look.is_still, now);
         let (at, seen) = says.seen(area, home.area, setting.look, now);
-        shown.painted.band.show(at, seen);
+        let grows = shown.painted.show(at, seen, now);
         shown.cover.lay([shown.painted.band.pane()]);
 
         shown.is_there = !site.is_needed(shown.standing.area(), home, now);
@@ -101,6 +101,7 @@ impl OnAgain {
         shown.cover.window.show();
         earliest([
             glides.then_some(now),
+            grows.then_some(now),
             says.changes(setting.look, now),
             shown.presence.changes(now),
         ])
@@ -155,7 +156,7 @@ impl Shown {
         let canvas = setting.canvas(home);
         let painted = Again::new(canvas, says, texts(setting.shown_in).repeats.see);
         let mut standing = Standing::nowhere();
-        let area = standing.stand(home.area, lists, || best(painted.band.size(), home.area, lists));
+        let area = standing.stand(home.area, lists, || best(painted.size(), home.area, lists));
         // What begins goes as far as the menu bar.
         let room = if says.is_found { from_above(area) } else { home.area };
         let over = canvas.over(room);
@@ -186,7 +187,7 @@ impl Shown {
 
     /// Where it is by now, and whether that is still on its way to its place.
     fn stand(&mut self, lists: &Taken, is_still: bool, now: Instant) -> (Rect, bool) {
-        let (size, display) = (self.painted.band.size(), self.cover.display.area);
+        let (size, display) = (self.painted.size(), self.cover.display.area);
         let was = self.standing.area();
         let area = self.standing.stand(display, lists, || best(size, display, lists));
         // It does not fly from one corner to another.
@@ -227,7 +228,7 @@ fn buttons(
     painted: &Again,
     tell: &Rc<dyn Fn(Touch)>,
 ) -> Retained<Sheet> {
-    let (canvas, look, size) = (setting.canvas(home), setting.look, painted.band.size());
+    let (canvas, look, size) = (setting.canvas(home), setting.look, painted.size());
     let words = texts(setting.shown_in);
     let sheet = Sheet::new(setting.marker, size);
     // AppKit counts from the bottom.

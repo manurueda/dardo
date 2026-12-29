@@ -37,24 +37,24 @@ impl Back {
         let places: Vec<Point> = (0..=PARTS)
             .filter_map(|part| along(&[short, corner, long], f64::from(part) / f64::from(PARTS)))
             .collect();
-        let echo = Echo::new(canvas, &echo::around(&places, corner), &[WHITE; 2]);
+        let echo = Echo::new(canvas, AREA, &echo::around(&places, corner), &[WHITE; 2]);
         let tick = canvas.stroke(way.path(), WHITE, WIDE);
-        let gleam = inks::gleam(canvas, true);
-        let face = side(canvas);
+        let gleam = inks::gleam(canvas, AREA, true);
+        let face = side(canvas, AREA);
         for light in inks::back(canvas) {
             face.addSublayer(&light);
         }
-        face.addSublayer(&faint(canvas, [&echo]));
+        face.addSublayer(&faint(canvas, AREA, [&echo]));
         face.addSublayer(&tick);
         face.addSublayer(&gleam);
         for words in written::back(canvas, payment, paid) {
             face.addSublayer(&words);
         }
-        face.addSublayer(&rim(canvas, inks::back_rim()));
+        face.addSublayer(&rim(canvas, AREA, inks::back_rim()));
         let layer = canvas.group();
         layer.setFrame(rect(AREA));
         layer.addSublayer(&face);
-        layer.addSublayer(&edge(canvas));
+        layer.addSublayer(&edge(canvas, AREA));
         Back {
             layer,
             echo,
@@ -76,6 +76,7 @@ impl Back {
         self.echo.show(|line| echo::white(line, paid, is_still));
         let crosses = MOVES.at(part(paid, 0.18, 1.1));
         self.gleam.setHidden(is_still);
-        self.gleam.setPosition(aside(&self.gleam, mix(-420.0, 480.0, crosses)));
+        self.gleam
+            .setPosition(aside(&self.gleam, AREA, mix(-420.0, 480.0, crosses)));
     }
 }

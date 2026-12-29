@@ -16,7 +16,7 @@ use dardo_language::Texts;
 use dardo_lines::drawing::Shape;
 use dardo_lines::keys::{is_media, is_screenshot};
 use dardo_lines::{Command, Effect, Grammar, Verb, quote};
-use dardo_live::{Failure, Works};
+use dardo_live::{Failure, SignsIn, Works};
 use dardo_planner::{ElementStore, Ended, Forecast, Journal, Parts, Runner, Settings, need_a_look};
 use dardo_protocol::brain::Speaker;
 use dardo_protocol::{ErrorEvent, Label, Mode, WireCommand, ev};
@@ -172,20 +172,34 @@ impl Workplace {
 
     /// What the user asked for did not work, and nobody goes on with it. The app
     /// shows that until they close it.
-    pub fn failed(&self, code: &str, Failure { what, tried }: Failure) {
+    pub fn failed(&self, code: &str, Failure { what, tried, signs_in }: Failure) {
+        let signs_in = signs_in.filter(|_| self.terms.can("sign_in"));
+        let (sign_in, message) = match signs_in {
+            Some(SignsIn { to, what }) => (Some(to.into()), what),
+            None => (None, what),
+        };
         let error = ErrorEvent {
             code: code.into(),
-            message: what,
+            message,
             speech_fallback: None,
             tried: Some(tried),
+            sign_in,
         };
         self.client.wire.tell(ev::ERROR, &error);
-        self.stays();
+        let now = self.clock.now();
+        self.stays_as(match error.sign_in {
+            Some(_) => Last::signs_in(now, &error.message),
+            None => Last::stays(now),
+        });
     }
 
     /// The app shows them something until they close it.
     pub fn stays(&self) {
-        self.client.did(Last::stays(self.clock.now()));
+        self.stays_as(Last::stays(self.clock.now()));
+    }
+
+    fn stays_as(&self, last: Last) {
+        self.client.did(last);
         self.client.talks_on();
     }
 

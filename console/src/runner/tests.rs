@@ -369,6 +369,7 @@ fn what_did_not_work_comes_with_what_was_tried() {
         message: "It is gone.".into(),
         speech_fallback: None,
         tried,
+        sign_in: None,
     };
     let tried = vec!["Open it: no".into(), "Look for it".into()];
     let note = || Some("It is gone.".into());

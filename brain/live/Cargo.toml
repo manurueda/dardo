@@ -31,4 +31,5 @@ tokio.workspace = true
 [dev-dependencies]
 dardo-kernel = { workspace = true, features = ["testing"] }
 dardo-list = { workspace = true, features = ["testing"] }
+dardo-providers.workspace = true
 tokio = { workspace = true, features = ["macros", "test-util"] }

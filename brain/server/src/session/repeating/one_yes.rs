@@ -28,7 +28,7 @@ use tokio::time::{Instant, sleep, timeout};
 use super::question::{names, question};
 use super::written::Written;
 use super::{IN_THE_WAY, alone, answers_within, are_at_something, deed, now, sent_since, shown, times};
-use crate::session::client::TELLS_WITHIN;
+use crate::session::client::{TELLS_WITHIN, Wording};
 use crate::session::workplace::Workplace;
 
 /// So often it looks anew when they were at something meanwhile. Then it asks them: they are there.
@@ -63,7 +63,7 @@ pub enum Answer {
     /// The same, and it runs. It is no message: with nothing written it only opens a chat, or it looks for one.
     Opens,
     /// They have not been asked about this one yet. Their yes to this question is good for each message like this.
-    Once(String, Message),
+    Once(Wording, Message),
     /// They are asked about this one alone.
     Asks,
 }
@@ -384,8 +384,8 @@ impl OneYes {
             return Some(Answer::Is(is_out.unwrap_or(Reply::Yes)));
         }
         let asks = question(ask.told_in.texts(), &one.wish, &message);
-        let fits = place.client.fits(&asks).await;
-        fits.then_some(Answer::Once(asks, message))
+        let asks = place.client.fits(asks).await?;
+        Some(Answer::Once(asks, message))
     }
 
     /// Many an app finds somebody by their name and Return, and nobody gets what is looked for. The app has to say so now:

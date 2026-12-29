@@ -46,6 +46,8 @@ pub enum Touch {
     Copy(String),
     /// Who makes the app gets to know what did not work.
     Report,
+    /// Their browser opens, where they sign in to whoever thinks.
+    SignIn,
 }
 
 /// What does not go while the pointer is on it.

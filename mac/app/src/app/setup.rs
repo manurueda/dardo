@@ -286,13 +286,20 @@ impl App {
             Some(knows) => knows,
             // A card has no other place, also when their settings broke at that moment, or want none any more.
             None if all.cards != given.cards => &mut unopened,
-            None => return self.keep_sentences(all.sentences),
+            None => {
+                if self.keep_sentences(all.sentences.clone()) {
+                    self.show_what_is_kept(&given, &all);
+                }
+                return;
+            }
         };
         if all == given {
             return;
         }
         let done = knows.learn(&given, &all, today(), texts);
-        self.saved(texts.notices.memory_not_saved, done);
+        if self.saved(texts.notices.memory_not_saved, done) {
+            self.show_what_is_kept(&given, &all);
+        }
         let count = |book: &Book| book.sentences.len() + book.cards.len();
         if count(&all) > count(&given) {
             self.did(Did::ToldItMore);
@@ -300,19 +307,22 @@ impl App {
         self.look_at_what_it_knows();
     }
 
-    fn keep_sentences(&mut self, all: Vec<String>) {
-        if all != self.memory.kept() {
-            if all.len() > self.memory.kept().len() {
-                self.did(Did::ToldItMore);
-            }
-            let before = self.memory.context();
-            self.memory.keep(all);
-            self.write_memory();
-            if self.memory.context() != before {
-                self.tell_memory();
-            }
-            self.look_at_what_it_knows();
+    /// Returns whether they are in its file.
+    fn keep_sentences(&mut self, all: Vec<String>) -> bool {
+        if all == self.memory.kept() {
+            return true;
         }
+        if all.len() > self.memory.kept().len() {
+            self.did(Did::ToldItMore);
+        }
+        let before = self.memory.context();
+        self.memory.keep(all);
+        let is_there = self.write_memory();
+        if self.memory.context() != before {
+            self.tell_memory();
+        }
+        self.look_at_what_it_knows();
+        is_there
     }
 
     fn save_memory(&mut self) {
@@ -320,11 +330,11 @@ impl App {
         self.tell_memory();
     }
 
-    fn write_memory(&mut self) {
+    fn write_memory(&mut self) -> bool {
         self.saved(
             self.shown().notices.memory_not_saved,
             self.memory.save(&memory_file(&self.ports.places)),
-        );
+        )
     }
 
     pub(super) fn tell_memory(&mut self) {

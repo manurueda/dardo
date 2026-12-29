@@ -44,6 +44,7 @@ impl Unheard {
             message: self.told(says),
             speech_fallback: self.can_be_tried_again().then_some(true),
             tried: None,
+            sign_in: None,
         }
     }
 }
