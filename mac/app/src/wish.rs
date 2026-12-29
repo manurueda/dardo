@@ -60,4 +60,8 @@ pub enum Wish {
     /// Where its icon is, to [`View::seeks_icon`](crate::View::seeks_icon).
     /// `None`: the menu bar has no room for it.
     Icon(Option<Point>),
+    /// Meanwhile the box under it opens.
+    BoxOpens,
+    /// Whether those who make Dardo may know how it is used, from now on.
+    Usage(bool),
 }

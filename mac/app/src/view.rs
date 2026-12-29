@@ -63,8 +63,9 @@ pub struct View {
     pub lacks: BTreeSet<Lack>,
     /// What they are asked for now, one after another, and how it can come.
     pub asked: Option<(Lack, Way)>,
-    /// It wants to show them its icon in the menu bar, and only the windows
-    /// know where that is: they answer with [`Wish::Icon`](crate::Wish::Icon).
+    /// It wants to show them its icon in the menu bar, or something beside it, and only the
+    /// windows know where that is. They answer with [`Wish::Icon`](crate::Wish::Icon), and again
+    /// when it moves.
     pub seeks_icon: bool,
     /// Empty until somebody asked them what they need.
     pub providers: Vec<Provider>,
@@ -100,6 +101,8 @@ pub struct View {
     pub repeats: Arc<Vec<Repeat>>,
     /// What left lately for those who make Dardo, from the oldest, letter for letter.
     pub sent: Arc<Vec<Sent>>,
+    /// They may know how it is used. `None`: from here nobody can tell them.
+    pub usage: Option<bool>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

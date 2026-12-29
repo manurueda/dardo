@@ -13,6 +13,7 @@ use dardo_kernel::private;
 use dardo_language::Written;
 use dardo_protocol::Mode;
 use dardo_stage::{Speed, TextSize};
+use dardo_usage::Consent;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
@@ -67,6 +68,8 @@ pub struct Settings {
     pub only_app: Option<String>,
     /// The companies they agreed to share with. `None`: nobody asked them yet.
     pub agreed: Option<BTreeSet<String>>,
+    /// Whether those who make Dardo may know how it is used, and under which number.
+    pub usage: Consent,
     /// Remember their last tasks and what they prefer.
     pub memory: bool,
     /// Keep what they ask for and what came of it, on this Mac and for two
@@ -158,6 +161,7 @@ impl Default for Settings {
             tolerance: Tolerance::default(),
             only_app: None,
             agreed: None,
+            usage: Consent::NotAsked,
             memory: true,
             record: false,
             programs_ask: false,

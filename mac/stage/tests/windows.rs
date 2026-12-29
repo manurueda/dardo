@@ -39,7 +39,7 @@ mod windows {
     };
     use objc2_core_foundation::CGPoint;
     use objc2_core_graphics::{CGEvent, CGEventField};
-    use objc2_foundation::{NSArray, NSPoint, NSRange, NSRect, NSString, ns_string};
+    use objc2_foundation::{NSArray, NSNumber, NSPoint, NSRange, NSRect, NSString, ns_string};
     use objc2_quartz_core::{CAGradientLayer, CALayer};
     use tokio::sync::mpsc::{UnboundedReceiver, unbounded_channel};
 
@@ -89,7 +89,7 @@ mod windows {
 
     type Test = fn(MainThreadMarker);
 
-    const TESTS: [(&str, Test); 68] = [
+    const TESTS: [(&str, Test); 71] = [
         ("each display has its own window", each_display_has_its_own_window),
         (
             "a full-screen window has no picture",
@@ -235,6 +235,18 @@ mod windows {
         (
             "what it has found waits for the pointer",
             what_it_has_found_waits_for_the_pointer,
+        ),
+        (
+            "what it asks about their data hangs from the arrow",
+            what_it_asks_about_their_data_hangs_from_the_arrow,
+        ),
+        (
+            "only they can answer what it asks about their data",
+            only_they_can_answer_what_it_asks_about_their_data,
+        ),
+        (
+            "what it asks about their data makes room for all else",
+            what_it_asks_about_their_data_makes_room_for_all_else,
         ),
     ];
 
@@ -3033,5 +3045,173 @@ mod windows {
         assert_eq!(world.frame(AWAY, 61_000), at(64_000), "it stays for a moment more");
         world.frame(AWAY, 64_400);
         assert_eq!(world.windows_at(DRAWINGS).len(), 0);
+    }
+
+    const ASKS: &str = "Send how it is used, without a word";
+    const THANKS: &str = "Thank you. Change it in Settings.";
+    /// Where the arrow in the menu bar ends.
+    const ARROW: Point = Point::new(1200.0, 33.0);
+
+    impl World {
+        /// Whether those who make it may know how it is used.
+        fn asks_consent(&mut self, hangs: Option<Point>, ms: u64) {
+            let now = self.start + Duration::from_millis(ms);
+            self.stage.ask_consent(ASKS, "Done", hangs, now);
+        }
+
+        /// The card with that or with the thanks, also while one does not see it.
+        fn consent(&self) -> Option<Retained<NSWindow>> {
+            let is_it = |window: &Retained<NSWindow>| {
+                let says = window.contentView().unwrap().accessibilityLabel();
+                says.is_some_and(|says| ["Dardo", THANKS].contains(&&*says.to_string()))
+            };
+            autoreleasepool(|_| self.windows_of(LIST).into_iter().find(is_it))
+        }
+
+        fn windows_of(&self, level: isize) -> Vec<Retained<NSWindow>> {
+            let mut windows = windows(self.marker);
+            windows.retain(|window| window.level() == level);
+            windows
+        }
+
+        /// Where one sees it.
+        fn consent_area(&self) -> Rect {
+            area_of(&self.consent().unwrap(), MAIN).grown(-60.0)
+        }
+
+        /// Its check as VoiceOver finds it: what it is, what it says and whether it is ticked.
+        fn check(&self) -> (Retained<NSCell>, String, bool) {
+            autoreleasepool(|_| {
+                let mut found = Vec::new();
+                presses_in(&self.consent().unwrap().contentView().unwrap(), &mut found);
+                let (says, check) = found.remove(0);
+                assert_eq!(check.accessibilityRole().unwrap().to_string(), "AXCheckBox");
+                let value = check.accessibilityValue().unwrap();
+                let is_on = value.downcast::<NSNumber>().unwrap().boolValue();
+                (check, says, is_on)
+            })
+        }
+    }
+
+    fn what_it_asks_about_their_data_hangs_from_the_arrow(marker: MainThreadMarker) {
+        let mut world = World::new(marker);
+        let start = world.start;
+        let at = |ms: u64| Some(start + Duration::from_millis(ms));
+        world.asks_consent(Some(ARROW), 0);
+        assert_eq!(world.frame(AWAY, 0), at(0), "it fades in");
+        assert_eq!(world.frame(AWAY, 1000), at(60_000), "nothing moves until it goes");
+        assert_eq!(world.consent().unwrap().alphaValue(), 1.0);
+        let hangs = |world: &World| (world.consent_area().center().x, world.consent_area().y);
+        assert_eq!(hangs(&world), (ARROW.x, ARROW.y + 9.0));
+
+        // The arrow goes a little to the left, and it goes along.
+        let left = ARROW.moved(-40.0, 0.0);
+        world.asks_consent(Some(left), 2000);
+        world.frame(AWAY, 2000);
+        assert_eq!((hangs(&world).0, world.windows_of(LIST).len()), (left.x, 1));
+        // Not under the pointer.
+        let on = world.consent_area().center();
+        world.frame(on, 3000);
+        world.asks_consent(Some(ARROW), 3100);
+        world.frame(on, 3100);
+        assert_eq!(hangs(&world).0, left.x);
+        world.frame(AWAY, 3200);
+        world.frame(AWAY, 3300);
+        assert_eq!(hangs(&world).0, ARROW.x);
+
+        // Nobody sees the arrow: it is in the middle of the display where they are.
+        world.asks_consent(None, 4000);
+        world.frame(AWAY, 4000);
+        assert_eq!(hangs(&world), (MAIN.area.center().x, 40.0));
+
+        // For who reads large letters it is as large, and still at the arrow.
+        let small = world.consent_area();
+        world.stage.choose(Choices {
+            text_size: TextSize::ExtraLarge,
+            ..Choices::default()
+        });
+        world.asks_consent(Some(ARROW), 5000);
+        world.frame(AWAY, 5000);
+        let large = world.consent_area();
+        assert!((large.w / small.w - 1.5).abs() < 0.02, "{small:?} {large:?}");
+        assert!(large.right() <= MAIN.area.right() - 16.0 && large.x < ARROW.x);
+    }
+
+    /// Neither the agent nor a press that was meant for something else.
+    fn only_they_can_answer_what_it_asks_about_their_data(marker: MainThreadMarker) {
+        let mut world = World::new(marker);
+        world.asks_consent(Some(ARROW), 0);
+        world.frame(AWAY, 0);
+        world.frame(AWAY, 900);
+        let through = |world: &World| world.consent().unwrap().ignoresMouseEvents();
+        assert!(through(&world), "it is in the way of nothing");
+        let on = world.consent_area().center();
+        world.moved(on, true, 1000);
+        assert!(through(&world), "Dardo has brought the pointer there");
+        world.moved(on, false, 1100);
+        assert!(!through(&world), "the user has");
+        assert_eq!(world.touch(), Some(Touch::Over(Some(Waits::Consent))));
+
+        let (check, says, is_on) = world.check();
+        assert_eq!((&*says, is_on), (ASKS, false), "nobody ticked it for them");
+        world.posting.store(true, Ordering::Relaxed);
+        press(&world.consent().unwrap(), ASKS);
+        press(&world.consent().unwrap(), "Done");
+        assert_eq!(
+            (world.touch(), world.check().2),
+            (None, false),
+            "Dardo presses something"
+        );
+        world.posting.store(false, Ordering::Relaxed);
+
+        press(&world.consent().unwrap(), ASKS);
+        assert_eq!(world.touch(), Some(Touch::Tick(true)));
+        assert!(world.check().2, "VoiceOver reads it right after the press");
+        world.touched(&Touch::Tick(true), 1200);
+        world.frame(on, 1200);
+        assert_eq!(world.check(), (check, ASKS.to_owned(), true), "it stays on it");
+        press(&world.consent().unwrap(), "Done");
+        assert_eq!((world.touch(), world.touch()), (Some(Touch::Agree(true)), None));
+
+        // The thanks have nothing to press.
+        world.stage.end_consent(
+            Some("Thank you. Change it in **Settings**."),
+            world.start + Duration::from_millis(1300),
+        );
+        for ms in [1300, 1500] {
+            world.frame(on, ms);
+        }
+        let thanks = world.consent().unwrap();
+        assert!(autoreleasepool(|_| buttons(&thanks.contentView().unwrap()).is_empty()));
+        assert!(through(&world) && world.windows_of(LIST).len() == 1);
+        drop(thanks);
+        world.touched(&Touch::Over(None), 1600);
+        for ms in [1600, 7300, 7600, 9000] {
+            world.frame(AWAY, ms);
+        }
+        assert!(world.consent().is_none(), "they go by themselves");
+    }
+
+    fn what_it_asks_about_their_data_makes_room_for_all_else(marker: MainThreadMarker) {
+        let mut world = World::new(marker);
+        world.asks_consent(Some(ARROW), 0);
+        world.frame(AWAY, 0);
+        world.frame(AWAY, 1000);
+        world.touched(&Touch::Tick(true), 1000);
+        world.stage.ask(
+            "Press Send",
+            Duration::from_secs(5),
+            world.start + Duration::from_millis(2000),
+        );
+        for ms in [2000, 2400] {
+            world.frame(AWAY, ms);
+        }
+        assert!(world.consent().is_none(), "at once, for a question");
+        assert_eq!(world.own.drawings(), BTreeSet::new(), "the agent has not drawn it");
+        world.stage.answered(true, world.start + Duration::from_millis(3000));
+        for ms in [3000, 3400] {
+            world.frame(AWAY, ms);
+        }
+        assert!(world.check().2, "it is there again, as they left it");
     }
 }

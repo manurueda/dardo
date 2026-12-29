@@ -44,7 +44,7 @@ fn pressed(lines: &[&str], how: &str) -> Value {
     merged(over(20.0, "press Save", "done"), &json!({"did": did}))
 }
 
-fn merged(mut one: Value, more: &Value) -> Value {
+pub(super) fn merged(mut one: Value, more: &Value) -> Value {
     for (key, value) in more.as_object().unwrap() {
         one[key] = value.clone();
     }
@@ -218,7 +218,7 @@ async fn it_breaks_into_nothing() {
     }
 }
 
-fn clear() -> Value {
+pub(super) fn clear() -> Value {
     json!({"cmds": [{"cmd_id": "c1", "line": "clear", "frame_seq": 1}]})
 }
 

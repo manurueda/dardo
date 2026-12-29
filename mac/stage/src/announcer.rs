@@ -8,6 +8,7 @@ use dardo_protocol::Payment;
 
 use crate::again::Again;
 use crate::answer::plain;
+use crate::consent::Consent;
 use crate::life::earliest;
 use crate::list::{Kind, List, Part, Step, Talk};
 use crate::mood::{Mood, State};
@@ -41,6 +42,8 @@ pub(crate) struct Announcer {
     paid: Option<Instant>,
     /// Of what goes on by itself, by when that came up, it said this one.
     again: Option<Instant>,
+    /// The same of what it asks about their data, and of the thanks.
+    asked: Option<Instant>,
     said: Option<Instant>,
 }
 
@@ -123,8 +126,14 @@ impl Announcer {
                         self.listed[place] = Some(listed);
                         words
                     }
-                    (None, None, None) if is_new && unsaid.is_none() => in_words(&state, texts),
-                    (None, None, None) => return None,
+                    (None, None, None) => match self.unasked(scene, now) {
+                        Some(consent) => {
+                            self.asked = Some(consent.since);
+                            texts.spoken.dardo(&plain(consent.says))
+                        }
+                        None if is_new && unsaid.is_none() => in_words(&state, texts),
+                        None => return None,
+                    },
                 },
             },
         };
@@ -142,7 +151,8 @@ impl Announcer {
         let offline = self.untold(scene).map(|_| self.calm(now));
         let again = self.unheard(scene).map(|_| self.calm(now));
         let list = self.unlisted(scene, now).map(|_| self.calm(now));
-        earliest([answer, offline, again, list])
+        let consent = self.unasked(scene, now).map(|_| self.calm(now));
+        earliest([answer, offline, again, list, consent])
     }
 
     /// From then on it can say what can wait.
@@ -174,6 +184,11 @@ impl Announcer {
     /// by now: it may have waited for an answer.
     fn unheard<'a>(&self, scene: &'a Scene) -> Option<&'a Again> {
         scene.again.iter().find(|again| self.again < Some(again.since))
+    }
+
+    /// What it asks about their data, or its thanks, when that has not been said.
+    fn unasked<'a>(&self, scene: &'a Scene, now: Instant) -> Option<&'a Consent> {
+        scene.consent(now).filter(|consent| self.asked != Some(consent.since))
     }
 
     /// The first list with something that has not been said, and where it is. Of a long
@@ -548,6 +563,32 @@ mod tests {
 
     fn at_once(words: &str) -> Option<(String, bool)> {
         Some((words.to_owned(), true))
+    }
+
+    #[test]
+    fn what_it_asks_about_their_data_is_said_once_and_can_wait() {
+        let mut world = World::new();
+        let asks = |world: &mut World, ms: u64| {
+            world
+                .stage
+                .ask_consent("Send how it is used", "Done", None, world.at(ms))
+        };
+        world.stage.label(Label::Working, world.at(0));
+        assert_eq!(world.said(0), calmly("Dardo: Working"));
+        asks(&mut world, 100);
+        assert_eq!(world.said(100), None);
+        assert_eq!(world.next(100), Some(world.at(1500)), "after a pause");
+        assert_eq!(world.said(1500), calmly("Dardo: Send how it is used"));
+        world.stage.touched(&Touch::Tick(true), world.at(3000));
+        world.stage.rest_consent();
+        asks(&mut world, 60_000);
+        assert_eq!(
+            (world.said(61_000), world.next(61_000)),
+            (None, None),
+            "it is the same one"
+        );
+        world.stage.end_consent(Some("Thank you."), world.at(62_000));
+        assert_eq!(world.said(62_000), calmly("Dardo: Thank you."));
     }
 
     #[test]

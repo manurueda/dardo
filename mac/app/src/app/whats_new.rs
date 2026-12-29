@@ -152,8 +152,12 @@ impl App {
 
     /// They can try it at once, and look at nothing else.
     fn has_room_for_news(&self, desk: &dyn Desk) -> bool {
-        let can_talk = self.live.is_on() || !self.view.settings.live;
-        let is_free = self.open.is_some() && can_talk && !self.is_busy() && !self.ports.mac.is_locked();
+        (self.live.is_on() || !self.view.settings.live) && self.has_room(desk)
+    }
+
+    /// They are there, nothing goes on for them, and they watch no film.
+    pub(super) fn has_room(&self, desk: &dyn Desk) -> bool {
+        let is_free = self.open.is_some() && !self.is_busy() && !self.ports.mac.is_locked();
         let display = || desk.display_at(desk.pointer());
         is_free && display().is_some_and(|display| !desk.is_full_screen(&display))
     }

@@ -34,6 +34,7 @@ mod tests;
 mod to_do;
 mod unseen;
 mod updating;
+mod usage;
 mod welcome;
 mod whats_new;
 mod yielding;
@@ -86,6 +87,7 @@ use live::{Live, Setback};
 use patience::Patience;
 use session::Broken;
 use unseen::Awaited;
+use usage::Asking;
 use welcome::Welcome;
 use whats_new::News;
 
@@ -177,6 +179,7 @@ struct App {
     recordings: Recordings,
     /// What those who make Dardo are told, and what they were told lately.
     usage: Usage,
+    asking: Asking,
     /// They talk to Live, or said something with the talk keys, and it is not
     /// known yet what.
     is_unheard: bool,
@@ -289,6 +292,12 @@ enum Errand {
     DeleteRecordings,
     /// What they sent is on its way, under this number.
     Sentence(Number),
+    /// Until there is more to tell of how it is used.
+    Usage,
+    /// That is on its way.
+    Letter,
+    /// Until they have said whether it may be told.
+    AsksUsage,
     /// Until what is known of their plan with Claude does not hold any more.
     Limits,
     /// The app opens where they can see what was found.
@@ -345,6 +354,7 @@ impl App {
             knows: None,
             recordings: Recordings::in_folder(ports.places.folder.join("voice")),
             usage,
+            asking: Asking::default(),
             welcome: (!welcomed).then(Welcome::default),
             news: welcomed.then(|| News::after(known)).flatten(),
             tongue,
@@ -483,7 +493,12 @@ impl App {
             Wish::TalkKeys(keys) => self.talk_keys = keys,
             Wish::Repeat(change) => self.change_repeat(&change),
             Wish::Ring(ring) => self.show.stage.goes_on_at(ring),
-            Wish::Icon(icon) => self.found_home(icon),
+            Wish::Icon(icon) => {
+                self.found_home(icon);
+                self.found_arrow(icon);
+            }
+            Wish::BoxOpens => self.show.stage.rest_consent(),
+            Wish::Usage(yes) => self.answers_usage(yes, None),
         }
     }
 
@@ -553,6 +568,7 @@ impl App {
         self.follow_welcome();
         self.follow_news();
         self.follow_letters();
+        self.follow_usage();
         self.show.stage.to_do(&self.view.settings.to_do, now());
         self.deliver();
     }

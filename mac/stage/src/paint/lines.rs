@@ -44,6 +44,16 @@ impl Lines {
         }
     }
 
+    /// The only one, which can have bold parts.
+    pub fn one(words: Words, widest: f64) -> Lines {
+        Lines {
+            size: words.line(widest),
+            pitch: words.letters.pitch,
+            is_whole: words.typeset().width() <= widest + 0.01,
+            lines: vec![words],
+        }
+    }
+
     pub fn are_from_right(&self) -> bool {
         self.lines.iter().any(Words::stand_right)
     }

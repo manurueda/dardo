@@ -12,6 +12,7 @@ use crate::again::Again;
 use crate::board::Mark;
 use crate::bubble::{Bubble, Voice};
 use crate::choices::Choices;
+use crate::consent::Consent;
 use crate::copied::Copied;
 use crate::life::Life;
 use crate::list::List;
@@ -62,6 +63,8 @@ pub struct Scene {
     pub(crate) whats_new: Option<ToTry>,
     /// The same.
     pub(crate) copied: Option<Copied>,
+    /// Whether they were asked for their data, and what they have done with that so far.
+    pub(crate) consent: Option<Consent>,
     /// What goes on by itself and has begun, or has found something that they have not put away. The newest is the last.
     pub(crate) again: Vec<Again>,
     pub(crate) trip: Option<Trip>,
@@ -188,6 +191,25 @@ impl Scene {
         self.whats_new.as_ref()?.list(now)
     }
 
+    /// The one thing about their data that they are asked. It is in the way of nothing: it goes
+    /// while there is something else.
+    pub(crate) fn consent(&self, now: Instant) -> Option<&Consent> {
+        let consent = self.consent.as_ref().filter(|consent| consent.is_up(now));
+        consent.filter(|_| !self.is_in_use(now))
+    }
+
+    /// Whether there is something to read or to answer. What is small in the corner is neither.
+    pub(crate) fn is_in_use(&self, now: Instant) -> bool {
+        let lists = [self.list(now), self.news(now), self.to_do(now)];
+        self.says(now).is_some()
+            || self.paying(now).is_some()
+            || self.large(now).is_some()
+            || lists.iter().any(Option::is_some)
+            || self.again(now).is_some()
+            || self.copied.as_ref().is_some_and(|copied| !copied.life.is_gone(now))
+            || self.marks.iter().any(|mark| !mark.life.is_gone(now))
+    }
+
     /// Where the agent acts, or is about to. What it did there last does not count once it
     /// rests, or has ended.
     pub(crate) fn acts_at(&self, now: Instant) -> Option<Point> {
@@ -262,6 +284,9 @@ impl Scene {
         }
         if let Some(to_do) = &mut self.to_do {
             to_do.point(on == Some(Waits::ToDo), now);
+        }
+        if let Some(consent) = &mut self.consent {
+            consent.point(on == Some(Waits::Consent), now);
         }
         for again in &mut self.again {
             again.point(on == Some(Waits::Found(again.since)), now);

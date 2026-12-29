@@ -972,7 +972,20 @@ mod pictures {
             world.stage.notice(&about, stops, lasts, world.start);
         };
         let twice = || Keys::Twice(control());
-        let beside: [Story; 15] = [
+        // What the user said, in the words that would go out.
+        let (wrong, wrong_twice) = match language.code() {
+            "es" => (
+                "La flecha no se ve en una pantalla blanca",
+                "La flecha no se ve en una pantalla blanca, y cuando la busco con el ratón se esconde detrás de la \
+                 ventana que tengo delante",
+            ),
+            _ => (
+                "I can't see the arrow on a white screen",
+                "I can't see the arrow on a white screen, and when I look for it with the mouse it hides behind the \
+                 window in front of me",
+            ),
+        };
+        let beside: [Story; 19] = [
             ("asks", 1300, &|world| {
                 asked(world, asks.asked(&asks.send_message_to("Ana")))
             }),
@@ -1052,6 +1065,32 @@ mod pictures {
             ("hint", 1000, &|world| {
                 world.stage.hint(Some(first.click_here), world.start)
             }),
+            ("letter", 1000, &|world| {
+                world.stage.letter(wrong, says.send_to_dardo, world.start)
+            }),
+            ("letter-long", 1000, &|world| {
+                world.stage.letter(wrong_twice, says.send_to_dardo, world.start)
+            }),
+            ("letter-again", 1000, &|world| {
+                world.stage.letter(wrong, texts.menu_box.try_again, world.start)
+            }),
+            ("letter-sent", 1000, &|world| {
+                world.stage.say(says.sent_to_dardo, world.start)
+            }),
+        ];
+        // The middle of the lower edge of the arrow in the menu bar.
+        const ARROW: Point = Point::new(420.0, 24.0);
+        let usage = &texts.usage;
+        let asks_consent = |world: &mut World, arrow| {
+            world.stage.ask_consent(usage.asks, usage.done, arrow, world.start);
+        };
+        let hangs: [Story; 3] = [
+            ("usage", 1000, &|world| asks_consent(world, Some(ARROW))),
+            ("usage-no-arrow", 1000, &|world| asks_consent(world, None)),
+            ("usage-yes", 1000, &|world| {
+                asks_consent(world, Some(ARROW));
+                world.stage.end_consent(Some(usage.thanks), world.start);
+            }),
         ];
         let list = [asks.empty_trash, asks.send_mail, asks.delete_selected, asks.buy_it];
         let theirs = |world: &mut World| world.stage.to_do(&list.map(String::from), world.start);
@@ -1119,7 +1158,13 @@ mod pictures {
             companion: false,
             ..beside
         };
-        for scenes in [cards(READ, beside.ending), cards(POINTED, &ending), beside] {
+        let hangs = Scenes {
+            stories: &hangs,
+            pointer: Point::new(40.0, 200.0),
+            companion: false,
+            ..beside
+        };
+        for scenes in [cards(READ, beside.ending), cards(POINTED, &ending), hangs, beside] {
             for story in scenes.stories {
                 scenes.paint(folder, story)?;
             }

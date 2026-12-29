@@ -7,7 +7,7 @@ use crate::wait::Wait;
 
 /// No yes counts before that: a click or a key already on its way cannot
 /// answer a question that just came up.
-const SETTLES: Duration = Duration::from_millis(500);
+pub(crate) const SETTLES: Duration = Duration::from_millis(500);
 
 /// What the agent asks, and what the two buttons say.
 #[derive(Debug, Clone, PartialEq, Eq)]

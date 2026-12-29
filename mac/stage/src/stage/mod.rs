@@ -1,5 +1,6 @@
 //! What happens becomes what there is to show.
 
+mod consent;
 mod drawings;
 mod letter;
 mod paying;
@@ -32,6 +33,8 @@ use crate::their_list::TheirList;
 use crate::to_try::{FirstSteps, ToTry, WhatsNew};
 use crate::touch::{Touch, Waits};
 use crate::wait::Wait;
+
+pub use consent::Asked;
 
 /// The drawing around what only they can do has this name, and goes with its card.
 const AROUND_THEIRS: &str = "theirs";
@@ -67,6 +70,7 @@ impl Stage {
             first_steps: None,
             whats_new: None,
             copied: None,
+            consent: None,
             again: vec![],
             trip: None,
             voice: 0.0,
@@ -644,6 +648,10 @@ impl Stage {
                 self.change(|scene| scene.letter = None);
                 None
             }
+            Touch::Tick(is_on) => {
+                self.change(|scene| scene.consent.iter_mut().for_each(|consent| consent.tick(*is_on, now)));
+                None
+            }
             Touch::Over(on) => {
                 let answer = match on {
                     Some(Waits::Answer(number)) => Some(*number),
@@ -653,7 +661,7 @@ impl Stage {
                 self.change(|scene| scene.point(*on, now));
                 None
             }
-            Touch::Stop | Touch::Copy(_) | Touch::Report => None,
+            Touch::Stop | Touch::Copy(_) | Touch::Report | Touch::Agree(_) => None,
         };
         self.show_board();
         event

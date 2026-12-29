@@ -22,6 +22,7 @@ mod breaking;
 mod bubble;
 mod choices;
 mod colour;
+mod consent;
 mod copied;
 mod crossing;
 mod curve;
@@ -103,7 +104,7 @@ pub use question::Asks;
 #[cfg(target_os = "macos")]
 pub use reading::Scroll;
 pub use scene::Scene;
-pub use stage::Stage;
+pub use stage::{Asked, Stage};
 pub use to_try::{FirstSteps, WhatsNew};
 pub use touch::{Touch, Waits};
 

@@ -3,7 +3,10 @@
 use objc2::rc::Retained;
 use objc2::runtime::AnyObject;
 use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send, sel};
-use objc2_app_kit::{NSAccessibility, NSButton, NSCursor, NSEvent, NSTrackingAreaOptions};
+use objc2_app_kit::{
+    NSAccessibility, NSButton, NSButtonType, NSCellImagePosition, NSControlStateValueOff, NSControlStateValueOn,
+    NSCursor, NSEvent, NSTrackingAreaOptions,
+};
 use objc2_foundation::NSString;
 use objc2_quartz_core::CALayer;
 
@@ -92,6 +95,23 @@ impl Button {
         Button::of(main, canvas, size, [canvas.look.ink().faded(0.0); 2], does, press)
     }
 
+    /// Over a check that is painted there, which it says to VoiceOver as well. Pressed, it is
+    /// ticked or not at once. `press` takes that back where it does not count.
+    pub fn check(
+        main: MainThreadMarker,
+        canvas: Canvas,
+        size: Size,
+        says: &str,
+        press: impl Fn(&Button) + 'static,
+    ) -> Retained<Button> {
+        let button = Button::unseen(main, canvas, size, says, press);
+        button.setButtonType(NSButtonType::Switch);
+        button.setImagePosition(NSCellImagePosition::NoImage);
+        // The words stand beside it.
+        button.setToolTip(None);
+        button
+    }
+
     /// Over one that is painted there, in the colour of what that says.
     pub fn over(
         main: MainThreadMarker,
@@ -158,6 +178,21 @@ impl Button {
         track(&button, Tells::CursorUpdate | Tells::ActiveInKeyWindow);
         button.shade(shades[0]);
         button
+    }
+
+    pub fn tick(&self, is_on: bool) {
+        let state = if is_on {
+            NSControlStateValueOn
+        } else {
+            NSControlStateValueOff
+        };
+        if self.state() != state {
+            self.setState(state);
+        }
+    }
+
+    pub fn is_ticked(&self) -> bool {
+        self.state() == NSControlStateValueOn
     }
 
     pub fn size(&self) -> Size {

@@ -46,6 +46,10 @@ pub enum Touch {
     Report,
     /// These words go to who makes the app: they have read them.
     Send(String),
+    /// They ticked that their data may go there, or took the tick back. It is no answer yet.
+    Tick(bool),
+    /// And this is their answer.
+    Agree(bool),
 }
 
 /// What does not go while the pointer is on it.
@@ -65,6 +69,8 @@ pub enum Waits {
     News,
     /// The one of what they have to do.
     ToDo,
+    /// The one that asks for their data.
+    Consent,
     /// What it has found by itself, by when that came up.
     Found(Instant),
 }

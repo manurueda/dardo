@@ -13,8 +13,7 @@ const LINE: &str = "report \"The list stays\"";
 const LONG: Duration = Duration::from_secs(60);
 
 /// There is an address, and a session is open.
-async fn telling() -> (World, Kept) {
-    let mut world = World::new();
+pub(super) async fn telling(mut world: World) -> (World, Kept) {
     let kept = Kept::default();
     world.letterbox = Some(Rc::new(kept.clone()));
     world.start();
@@ -34,7 +33,7 @@ fn says(world: &World) -> Option<String> {
 
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_sentence_goes_once_they_press_and_as_they_have_read_it() {
-    let (world, kept) = telling().await;
+    let (world, kept) = telling(World::new()).await;
     assert!(world.line(LINE).await);
     assert_eq!(stands(&world), Some((WORDS.into(), "Send to Dardo")));
     sleep(Duration::from_secs(2)).await;
@@ -58,7 +57,7 @@ async fn a_sentence_goes_once_they_press_and_as_they_have_read_it() {
 
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_nobody_presses_goes_nowhere() {
-    let (world, kept) = telling().await;
+    let (world, kept) = telling(World::new()).await;
     assert!(world.line(LINE).await);
     sleep(LONG).await;
     settle().await;
@@ -77,7 +76,7 @@ async fn what_nobody_presses_goes_nowhere() {
 
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_did_not_arrive_stands_there_again_for_them_to_try() {
-    let (world, kept) = telling().await;
+    let (world, kept) = telling(World::new()).await;
     kept.online(false);
     assert!(world.line(LINE).await);
     world.touch(Touch::Send(WORDS.into())).await;
@@ -97,7 +96,7 @@ async fn what_did_not_arrive_stands_there_again_for_them_to_try() {
 /// They would wait for an answer that never comes.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn two_that_leave_together_both_arrive() {
-    let (world, kept) = telling().await;
+    let (world, kept) = telling(World::new()).await;
     world.running().touches.send(Touch::Send(WORDS.into())).unwrap();
     world.running().touches.send(Touch::Send("It is slow".into())).unwrap();
     settle().await;

@@ -16,6 +16,9 @@ pub(crate) enum Target {
     Pill(Option<Button>),
     /// By its number.
     Drawing(u64),
+    /// On the card that asks for their data: its check, and its button.
+    Check,
+    Done,
 }
 
 /// From the button of the mouse going down until it comes up.
@@ -33,6 +36,7 @@ impl Press {
         let button = match on {
             Target::Pill(button) => button?,
             Target::Drawing(number) => return Some(Press::plain(Touch::Dismiss(number))),
+            Target::Check | Target::Done => return Press::on_consent(on, scene, posting, now),
         };
         let question = scene.question.as_ref();
         let does = match button {
@@ -55,6 +59,17 @@ impl Press {
             does: Touch::Send(letter.asks.about.clone()),
             asked: Some(letter.wait.since),
         })
+    }
+
+    /// Only they can say yes to that, and nothing that was meant for something else is an answer.
+    fn on_consent(on: Target, scene: &Scene, posting: bool, now: Instant) -> Option<Press> {
+        let consent = scene
+            .consent(now)
+            .filter(|consent| !posting && consent.takes_press(now))?;
+        Some(Press::plain(match on {
+            Target::Check => Touch::Tick(!consent.is_on),
+            _ => Touch::Agree(consent.is_on),
+        }))
     }
 
     fn plain(does: Touch) -> Press {

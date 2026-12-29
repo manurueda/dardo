@@ -18,9 +18,10 @@ use objc2_foundation::{NSArray, NSDictionary, NSNumber, NSString};
 use crate::announcer::Announcement;
 use crate::geometry::turned_over;
 use crate::paint::{Button, rect};
+use crate::press::Target;
 
 /// `false`: that does not count now.
-pub(super) type Press = Rc<dyn Fn(Button) -> bool>;
+pub(super) type Press = Rc<dyn Fn(Target) -> bool>;
 
 define_class!(
     // SAFETY: an element may have subclasses, and this one is not dropped in
@@ -33,7 +34,7 @@ define_class!(
     impl Element {
         #[unsafe(method(accessibilityPerformPress))]
         fn press(&self) -> bool {
-            self.ivars().as_ref().is_some_and(|(button, press)| press(*button))
+            self.ivars().as_ref().is_some_and(|(button, press)| press(Target::Pill(Some(*button))))
         }
     }
 );
