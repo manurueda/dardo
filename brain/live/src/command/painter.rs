@@ -132,8 +132,13 @@ impl Doer<'_> {
 
     /// Nothing is on it yet but the tools of the program.
     async fn canvas(&self, (width, height): (usize, usize)) -> Painting {
-        let mut painting = Painting::new(width, height);
-        let elements = self.tools.elements().await.unwrap_or_default();
+        let (now, elements) = join(self.eyes.picture(), self.tools.elements()).await;
+        let screen = now.map(|now| now.picture);
+        let mut painting = match screen.filter(|it| (it.width, it.height) == (width, height)) {
+            Some(screen) => Painting::on(screen),
+            None => Painting::new(width, height),
+        };
+        let elements = elements.unwrap_or_default();
         let is_tool = |it: &&Element| BUTTON.contains(&&*it.role) && it.area.w <= TOOL && it.area.h <= TOOL;
         elements
             .iter()

@@ -171,7 +171,8 @@ async fn paints(world: &World, program: Program, lines: &[&str]) -> (Rc<Program>
 }
 
 async fn paints_in(world: &World, program: Program, space: Space, lines: &[&str]) -> (Rc<Program>, Vec<Outcome>) {
-    world.desk.shows([button("Brush", 5, 20), button("Fill", 5, 80)]);
+    let tools = [button("Brush", 5, 20), button("Fill", 5, 80), button("Zoom", 240, 12)];
+    world.desk.shows(tools);
     world.ring.push(program.frame(world.clock.now()));
     let program = Rc::new(program);
     let tools = world.tools(unbounded_channel().0);
@@ -266,11 +267,12 @@ async fn a_pen_presses_no_tool() {
     let world = World::new();
     let lines = [
         "draw \"M25 30Z\"",
-        "draw \"M25 30L100 30\"",
+        "draw \"M25 30L290 30\"",
         "draw \"M25 22L25 38\" fill=red",
     ];
     let (_, came) = paints(&world, Program::new(), &lines).await;
-    assert_eq!(*world.desk.lines.borrow(), ["drag \"M47 30L100 30\""]);
+    // One is on the canvas, and two are beside it.
+    assert_eq!(*world.desk.lines.borrow(), ["drag \"M61 30L237 30M282 30L290 30\""]);
     let why = "draw \"M25 30Z\" (not drawn: a shape needs more than one place)";
     assert_eq!(told(&came)[0], (true, why));
     assert!(came[0].is_otherwise && !came[1].is_otherwise && !came[2].is_otherwise);

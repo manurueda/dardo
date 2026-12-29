@@ -1,5 +1,6 @@
 //! Pixels of a picture, each of them on or off.
 
+use dardo_lines::Point;
 use dardo_lines::outline::Spot;
 
 #[derive(Debug, Clone)]
@@ -56,6 +57,10 @@ impl Mask {
     pub fn pixel_at(&self, x: f64, y: f64) -> Option<usize> {
         let is_there = x >= 0.0 && y >= 0.0 && x < self.width as f64 && y < self.height as f64;
         is_there.then(|| y as usize * self.width + x as usize)
+    }
+
+    pub fn at(&self, pixel: usize) -> Point {
+        ((pixel % self.width) as i64, (pixel / self.width) as i64)
     }
 
     fn place(&self, pixel: usize) -> Spot {

@@ -2,6 +2,7 @@
 //! lines are seen, where a bucket is poured and with which color of the palette is worked out here: a model gets that
 //! wrong, or thinks about it for many seconds.
 
+mod canvas;
 mod colors;
 mod mask;
 mod palette;
@@ -13,6 +14,7 @@ use dardo_picture::Picture;
 pub use colors::{Color, difference, named};
 pub use palette::{Palette, Swatch};
 
+use canvas::Canvas;
 use mask::{Mask, Shape};
 
 /// As wide as a brush draws, in pixels of the picture, and a little more.
@@ -46,6 +48,8 @@ pub struct Painting {
     taken: Mask,
     /// No stroke goes there.
     off: Mask,
+    /// Where the canvas is. `None`: nobody knows.
+    canvas: Option<Canvas>,
     ink: Mask,
     /// Where the middle of its lines is.
     middles: Vec<Point>,
@@ -73,10 +77,19 @@ impl Painting {
         Painting {
             taken: Mask::empty(width, height),
             off: Mask::empty(width, height),
+            canvas: None,
             ink: Mask::empty(width, height),
             middles: vec![],
             seen: vec![0; width * height],
             colors: vec![],
+        }
+    }
+
+    /// On what this shows.
+    pub fn on(screen: Picture) -> Painting {
+        Painting {
+            canvas: Some(Canvas::new(screen.clone())),
+            ..Painting::new(screen.width, screen.height)
         }
     }
 
@@ -101,13 +114,17 @@ impl Painting {
             self.colors.push(color);
         }
         let (before, seen) = (self.taken.clone(), self.seen.clone());
+        let strokes = outline.0.iter().cloned();
+        let strokes: Vec<Stroke> = match color {
+            Some(_) => strokes.map(Stroke::closed).collect(),
+            None => strokes.collect(),
+        };
+        let marks: Vec<Mark> = strokes.iter().flat_map(|stroke| stroke.marks(1.0)).collect();
+        let canvas = self.canvas.as_mut().and_then(|canvas| canvas.under(&marks));
+        let is_there = |at: Point| canvas.is_none_or(|canvas| canvas.contains(at));
         let (mut drawn, mut shapes) = (vec![], vec![]);
-        for stroke in &outline.0 {
-            let stroke = match color {
-                Some(_) => stroke.clone().closed(),
-                None => stroke.clone(),
-            };
-            let (parts, shape) = self.stroke(&stroke, &before);
+        for stroke in &strokes {
+            let (parts, shape) = self.stroke(stroke, &before, is_there);
             drawn.extend(parts);
             shapes.extend(shape);
         }
@@ -127,7 +144,8 @@ impl Painting {
                 .pixels()
                 .filter(|&pixel| before.is_on(pixel) == shape.is_on_it)
             {
-                self.seen[pixel] = self.colors.len() as u16 * u16::from(color.is_some());
+                let is_there = is_there(before.at(pixel));
+                self.seen[pixel] = self.colors.len() as u16 * u16::from(color.is_some() && is_there);
             }
             if !shape.is_on_it {
                 self.taken.add(&shape.inside);
@@ -137,7 +155,12 @@ impl Painting {
     }
 
     /// `before`: what hides something of it, which other strokes of the same line do not.
-    fn stroke(&mut self, stroke: &Stroke, before: &Mask) -> (Vec<Stroke>, Option<Closed>) {
+    fn stroke(
+        &mut self,
+        stroke: &Stroke,
+        before: &Mask,
+        is_there: impl Fn(Point) -> bool,
+    ) -> (Vec<Stroke>, Option<Closed>) {
         let marks = stroke.marks(1.0);
         let is_shape = stroke.is_closed() && !stroke.is_dot();
         let shape = is_shape.then(|| before.shape(marks.iter().map(|mark| mark.at)));
@@ -155,7 +178,9 @@ impl Painting {
         };
         let is_on_it = covered >= ON_IT && !is_shadow();
         let is_seen = |mark: &Mark| {
-            !self.off.has(mark.at) && (covered == 0.0 || covered == 1.0 || before.has(mark.at) == is_on_it)
+            is_there(pixel(mark.at))
+                && !self.off.has(mark.at)
+                && (covered == 0.0 || covered == 1.0 || before.has(mark.at) == is_on_it)
         };
         let drawn = seen_parts(stroke, &marks, is_seen, is_shape);
         for part in &drawn {
@@ -422,6 +447,49 @@ mod tests {
         );
         assert!(is_in([120.0, 100.0, 140.0, 150.0], pours[0].at[1]));
         assert_eq!(pours[0].at.len(), 2);
+    }
+
+    /// These squares on a gray window: x, y, w, h and the color.
+    fn window(squares: &[([usize; 4], Color)]) -> Painting {
+        let mut screen = Picture {
+            width: 300,
+            height: 200,
+            rgb: vec![192; 300 * 200 * 3],
+        };
+        for ([left, top, wide, high], color) in squares {
+            for (y, x) in (*top..top + high).flat_map(|y| (*left..left + wide).map(move |x| (y, x))) {
+                screen.rgb[3 * (y * 300 + x)..][..3].copy_from_slice(color);
+            }
+        }
+        Painting::on(screen)
+    }
+
+    #[test]
+    fn a_stroke_begins_and_ends_on_the_canvas() {
+        // A handle stands out from it.
+        let mut painting = window(&[([50, 20, 200, 160], [255; 3]), ([46, 97, 4, 6], [255; 3])]);
+        let drawn = draw(&mut painting, "M30 50L200 50L200 100L30 100Z", Some(YELLOW));
+        assert_eq!(drawn, ["M51 50L200 50L200 100L51 100"]);
+        assert_eq!(draw(&mut painting, "M220 150L280 150", None), ["M220 150L248 150"]);
+        let at = pours(&painting)[0].at[0];
+        assert!((52.0..198.0).contains(&at.0) && (52.0..98.0).contains(&at.1), "{at:?}");
+        // Nobody can tell where it is.
+        let line = "M5 100L295 100";
+        assert_eq!(draw(&mut window(&[]), line, None), [line]);
+    }
+
+    #[test]
+    fn a_picture_that_was_there_is_no_edge_of_the_canvas() {
+        let sky_and_grass = [
+            ([50, 20, 200, 80], [128, 255, 255]),
+            ([50, 100, 200, 80], [0, 128, 0]),
+            ([100, 60, 60, 70], [255, 255, 0]),
+        ];
+        let tree = "M180 50L220 50L220 150L180 150L180 50";
+        assert_eq!(draw(&mut window(&sky_and_grass), tree, Some(BROWN)), [tree]);
+        // A cloud alone reaches as far as the sky.
+        let cloud = draw(&mut window(&sky_and_grass), "M40 30L90 30L90 50L40 50Z", Some(YELLOW));
+        assert_eq!(cloud, ["M51 30L90 30L90 50L51 50"]);
     }
 
     #[test]
