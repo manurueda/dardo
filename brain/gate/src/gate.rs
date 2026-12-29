@@ -15,6 +15,7 @@ use dardo_text::tongue::Tongue;
 use futures_util::future::{LocalBoxFuture, ready};
 
 use crate::asked_for::{AskedFor, MAY_BE_A_NO, Objection};
+use crate::deny::spells_command;
 use crate::draft::may_send;
 use crate::early::{self, Early, Ran, Seen, Way, Why};
 use crate::effect::{Effect, Effects};
@@ -92,6 +93,8 @@ pub struct Ask {
     pub needs_yes: bool,
     /// It writes what destroys something. A yes to that counts only where they can read all of `summary`.
     pub is_read_whole: bool,
+    /// It types letters in codes, and `summary` has the letters. A card that cuts them off hides them once more.
+    pub hides: bool,
     /// The user wants no questions: whoever shows them this says yes for them
     /// once they had the time to stop it.
     pub by_itself: bool,
@@ -125,8 +128,8 @@ pub enum Asks {
     /// questions. Those that are left are about money, a password, Dardo itself, and what
     /// another program wants, or they said that they want to be asked.
     AtOnce,
-    /// It runs. Only quit and close shortcuts ask, what changes Dardo, and
-    /// whatever another program wants.
+    /// It runs. Only quit and close shortcuts ask, what changes Dardo, what
+    /// hides what it does, and whatever another program wants.
     Never,
 }
 
@@ -675,9 +678,10 @@ impl Gate {
         goes_out && !asked.has_their_yes(verdict.does.as_ref()) && !asked.lets_it_go()
     }
 
-    /// Into a text that they keep it writes what destroys something once somebody runs it.
+    /// Into a text that they keep it writes what destroys something once somebody runs it, or what may, for all that it hides.
     fn writes_script(&self, cmd: &Command, verdict: &Verdict) -> bool {
-        verdict.kept && cmd.typed().is_some_and(|text| self.rules.destroys(text))
+        let is_one = |text: &str| self.rules.destroys(text) || spells_command(text);
+        verdict.kept && cmd.typed().is_some_and(is_one)
     }
 
     /// The commands in the script that it has written for this request, when this can be the line that runs it.
@@ -798,7 +802,7 @@ impl Gate {
         // What they chose is about their own words.
         let is_theirs = asked.program().is_none();
         match self.way(&asked) {
-            Asks::Never if is_theirs && !self.writes_script(cmd, &verdict) => {
+            Asks::Never if is_theirs => {
                 let runs = self.may_run(cmd, verdict.target.as_deref(), &held);
                 (
                     self.rules.without_confirmations(cmd, verdict, &held, runs.as_deref()),
@@ -1081,6 +1085,7 @@ impl Gate {
             does,
             costs,
             runs: runs.as_deref(),
+            is_kept: verdict.kept,
             held: &held,
             platform: self.settings.platform,
             app: app.as_deref(),
@@ -1089,11 +1094,16 @@ impl Gate {
             texts,
         };
         let asks = &texts.asks;
+        let hides = line.hidden().is_some();
         let words = line.in_words();
         let words = if by_itself { words } else { asks.asked(&words) };
         let words = match asked.pressed().filter(|_| costs) {
             Some(pressed) => texts.writing.sentences(&question::may_be_paid(pressed, texts), &words),
             None => words,
+        };
+        let words = match hides {
+            true => texts.writing.sentences(asks.was_hidden, &words),
+            false => words,
         };
         let words = match &verdict.may_run {
             Some(lines) => texts.writing.sentences(&question::may_run(lines, texts), &words),
@@ -1121,6 +1131,7 @@ impl Gate {
             held: self.keyboard.held(),
             needs_yes: verdict.needs_yes,
             is_read_whole: self.writes_script(cmd, verdict),
+            hides,
             by_itself,
             pays: pays_again,
             told_in: tongue,

@@ -1270,6 +1270,10 @@ nothing_paid = "Saya tidak membayar apa pun: pembayarannya sudah tidak ada di la
 may_be_paid = "Saya sudah menekan {it}, tetapi tidak bisa memastikan apakah pembayarannya berhasil."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Saya sudah menekan sesuatu, tetapi tidak bisa memastikan apakah pembayarannya berhasil."
+# en: This may run {command}.
+may_run = "Ini mungkin menjalankan {command}."
+# en: This was hidden in codes.
+was_hidden = "Ini tadinya disembunyikan dalam kode."
 
 # en: I heard {heard}. {question}
 heard = "Saya mendengar {heard}. {question}"
@@ -1906,6 +1910,8 @@ new.on_this_mac.does = "Dengan AI di Mac ini, layar Anda juga tetap di Mac ini"
 new.small_ones.does = "AI kecil untuk satu langkah yang diketik, bukan untuk suara"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "Jika tidak diubah, Dardo tetap berpikir dengan Claude"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "Setelah “yes” dari Anda, perintah hapus juga ditulis ke skrip"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "Setelah “don’t delete anything”, perintah hapus juga menunggu"
 

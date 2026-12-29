@@ -1269,6 +1269,10 @@ nothing_paid = "ไม่ได้จ่ายเงิน เพราะหน
 may_be_paid = "Dardo กด {it} ไปแล้ว แต่บอกไม่ได้ว่าจ่ายเงินสำเร็จหรือไม่"
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Dardo กดบางอย่างไปแล้ว แต่บอกไม่ได้ว่าจ่ายเงินสำเร็จหรือไม่"
+# en: This may run {command}.
+may_run = "สิ่งนี้อาจเรียกใช้ {command}"
+# en: This was hidden in codes.
+was_hidden = "ข้อความนี้ถูกซ่อนไว้ในรหัส"
 
 # en: I heard {heard}. {question}
 heard = "ได้ยินว่า {heard} {question}"
@@ -1905,6 +1909,8 @@ new.on_this_mac.does = "ถ้าใช้ AI ใน Mac เครื่อง�
 new.small_ones.does = "AI ขนาดเล็กเหมาะกับการพิมพ์สั่งทีละขั้น ไม่เหมาะกับการสั่งด้วยเสียง"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "ถ้าไม่เปลี่ยนอะไร Dardo จะคิดด้วย Claude เหมือนเดิม"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "เมื่อคุณพูดว่า “yes” คำสั่งที่ใช้ลบก็เขียนลงสคริปต์ได้"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "หลังพูดว่า “don’t delete anything” คำสั่งที่ใช้ลบก็จะรอคุณด้วย"
 

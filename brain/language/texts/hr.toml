@@ -1309,6 +1309,10 @@ nothing_paid = "Ništa nisam platio: plaćanja više nema na zaslonu."
 may_be_paid = "Već sam pritisnuo {it} i ne znam je li plaćeno."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Već sam nešto pritisnuo i ne znam je li plaćeno."
+# en: This may run {command}.
+may_run = "Ovo može pokrenuti {command}."
+# en: This was hidden in codes.
+was_hidden = "Ovo je bilo skriveno u kodovima."
 
 # en: I heard {heard}. {question}
 heard = "Čuo sam {heard}. {question}"
@@ -2013,6 +2017,8 @@ new.on_this_mac.does = "Ako AI radi na ovom Macu, i vaš zaslon ostaje ovdje"
 new.small_ones.does = "Mali AI je za pojedinačne korake koje upišete, ne za glas"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "Ako ništa ne promijenite, Dardo i dalje razmišlja uz Claude"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "Nakon vašeg „yes” u skriptu upisuje i naredbe koje brišu"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "Nakon „don’t delete anything” čekaju i naredbe koje brišu"
 

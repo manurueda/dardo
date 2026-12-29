@@ -1366,6 +1366,10 @@ nothing_paid = "لم أدفع شيئًا: لم تعد عملية الدفع ظا
 may_be_paid = "ضغطتُ على {it} من قبل، ولا أعرف إن كان الدفع قد تم."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "ضغطتُ على شيء من قبل، ولا أعرف إن كان الدفع قد تم."
+# en: This may run {command}.
+may_run = "قد يؤدي هذا إلى تنفيذ {command}."
+# en: This was hidden in codes.
+was_hidden = "كان هذا مخفيًا في رموز."
 
 # en: I heard {heard}. {question}
 heard = "سمعتُ {heard}. {question}"
@@ -2172,6 +2176,8 @@ new.on_this_mac.does = "مع ذكاء اصطناعي على هذا الـ Mac، 
 new.small_ones.does = "الذكاء الاصطناعي الصغير يكفي لخطوات مفردة تكتبها، لا لما تقوله بصوتك"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "إذا لم تغيّر شيئًا، يظل Claude يفكّر نيابةً عن Dardo"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "بعد «نعم» منك، يكتب أوامر الحذف أيضًا في سكربت"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "إذا قلت «don’t delete anything»، تنتظر أوامر الحذف أيضًا موافقتك"
 

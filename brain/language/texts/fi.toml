@@ -1290,6 +1290,10 @@ nothing_paid = "En maksanut mitään: maksu ei ole enää näytöllä."
 may_be_paid = "Olen jo painanut kohdetta {it}, enkä tiedä, menikö maksu läpi."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Olen jo painanut jotakin, enkä tiedä, menikö maksu läpi."
+# en: This may run {command}.
+may_run = "Tämä voi suorittaa komennon {command}."
+# en: This was hidden in codes.
+was_hidden = "Tämä oli piilotettu koodeihin."
 
 # en: I heard {heard}. {question}
 heard = "Kuulin {heard}. {question}"
@@ -1960,6 +1964,8 @@ new.on_this_mac.does = "Jos tekoäly on tässä Macissa, myös näyttösi pysyy 
 new.small_ones.does = "Pieni tekoäly sopii yksittäisiin vaiheisiin kirjoittaen, ei puhuen"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "Jos et muuta mitään, Dardo ajattelee Claudella kuten ennenkin"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "Kun sanot ”yes”, skriptiin tulevat myös poistokomennot"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "Jos sanot ”don’t delete anything”, poistokomennotkin odottavat"
 

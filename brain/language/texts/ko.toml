@@ -1269,6 +1269,10 @@ nothing_paid = "아무것도 결제하지 않았어요. 결제 화면이 더는 
 may_be_paid = "이미 {it} 눌렀는데, 결제가 됐는지 알 수 없어요."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "이미 무언가를 눌렀는데, 결제가 됐는지 알 수 없어요."
+# en: This may run {command}.
+may_run = "이렇게 하면 {command} 명령이 실행될 수 있어요."
+# en: This was hidden in codes.
+was_hidden = "이 내용은 코드로 숨겨져 있었어요."
 
 # en: I heard {heard}. {question}
 heard = "{heard}, 이렇게 들었어요. {question}"
@@ -1905,6 +1909,8 @@ new.on_this_mac.does = "이 Mac에서 도는 AI라면 화면도 이 Mac을 벗�
 new.small_ones.does = "작은 AI는 글로 한 단계씩 시키기에 알맞고, 말로 시키기에는 안 맞아요"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "아무것도 바꾸지 않으면 Dardo는 전처럼 Claude로 생각해요"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "“네”라고 하면 삭제하는 명령도 스크립트에 써요"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "“don’t delete anything”이라고 하면 삭제하는 명령도 답을 기다려요"
 

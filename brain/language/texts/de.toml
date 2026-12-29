@@ -1291,6 +1291,10 @@ nothing_paid = "Ich habe nichts bezahlt: Die Zahlung ist nicht mehr auf dem Bild
 may_be_paid = "Ich habe schon auf {it} gedrückt und weiß nicht, ob bezahlt wurde."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Ich habe schon auf etwas gedrückt und weiß nicht, ob bezahlt wurde."
+# en: This may run {command}.
+may_run = "Das führt vielleicht {command} aus."
+# en: This was hidden in codes.
+was_hidden = "Das war in Codes versteckt."
 
 # en: I heard {heard}. {question}
 heard = "Ich habe {heard} gehört. {question}"
@@ -1961,6 +1965,8 @@ new.on_this_mac.does = "Mit einer KI auf diesem Mac bleibt auch dein Bildschirm 
 new.small_ones.does = "Kleine KI: für einzelne getippte Schritte, nicht für deine Stimme"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "Änderst du nichts, denkt Dardo wie bisher mit Claude"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "Nach deinem „Ja“ kommen auch Löschbefehle in ein Skript"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "Nach „don’t delete anything“ warten auch Befehle, die löschen"
 

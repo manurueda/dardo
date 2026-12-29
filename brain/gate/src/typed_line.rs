@@ -11,8 +11,9 @@ use dardo_lines::keys::{LINE_BREAKS, has_line_break, unside};
 use dardo_lines::{Command, Verb};
 use dardo_text::text::{len, suffix};
 
+use crate::deny::spells_command;
 use crate::keys::{Held, typed_key};
-use crate::rules::{DANGEROUS, Rules};
+use crate::rules::{CODES, DANGEROUS, Rules};
 use crate::verdict::Verdict;
 
 const WHOLE_LINE: &str = " (the whole typed line)";
@@ -34,8 +35,8 @@ impl TypedLine {
         if self.text.is_empty() && !self.overflow {
             return None;
         }
-        if is_kept && self.ends_one(cmd, held, rules) {
-            return Some(Verdict::deny(format!("{DANGEROUS}{WHOLE_LINE}")));
+        if is_kept && let Some(why) = self.ends_one(cmd, held, rules) {
+            return Some(Verdict::deny(format!("{why}{WHOLE_LINE}")));
         }
         let line = self.run_by(cmd, held)?;
         if let Some(verdict) = rules.text_rules(&line, is_kept) {
@@ -46,12 +47,18 @@ impl TypedLine {
         self.overflow.then(|| Verdict::confirm(too_long).needing_yes())
     }
 
-    /// What `cmd` types makes a command that destroys of the line that has begun. In a text that they keep they are asked
-    /// about those, and would read only the end of it: so it is written in one text, or not at all.
-    fn ends_one(&self, cmd: &Command, held: &Held, rules: &Rules) -> bool {
+    /// What `cmd` types makes a command that destroys, or one with letters in codes, of the line that has begun. In a text
+    /// that they keep they are asked about those, and would read only the end of it: so it is written in one text, or not at
+    /// all. Which of the two it is.
+    fn ends_one(&self, cmd: &Command, held: &Held, rules: &Rules) -> Option<&'static str> {
         let ends = held.typed(cmd).and_then(|text| text.split(LINE_BREAKS).next());
         let parts = [self.text.as_str(), ends.unwrap_or_default()];
-        !parts.iter().any(|part| part.trim().is_empty()) && rules.destroys(&parts.concat())
+        let line = parts.concat();
+        match parts.iter().any(|part| part.trim().is_empty()) {
+            false if rules.destroys(&line) => Some(DANGEROUS),
+            false if spells_command(&line) => Some(CODES),
+            _ => None,
+        }
     }
 
     /// The whole line, with what `cmd` types itself. `None`: it does not run it.

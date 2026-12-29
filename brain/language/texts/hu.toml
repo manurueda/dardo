@@ -1290,6 +1290,10 @@ nothing_paid = "Nem fizettem ki semmit: a fizetés már nincs a képernyőn."
 may_be_paid = "Ezt már megnyomtam: {it}, és nem tudom, hogy megtörtént-e a fizetés."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Valamit már megnyomtam, és nem tudom, hogy megtörtént-e a fizetés."
+# en: This may run {command}.
+may_run = "Ez lefuttathatja ezt: {command}."
+# en: This was hidden in codes.
+was_hidden = "Ez kódokba volt rejtve."
 
 # en: I heard {heard}. {question}
 heard = "Ezt hallottam: {heard}. {question}"
@@ -1960,6 +1964,8 @@ new.on_this_mac.does = "Ha az AI ezen a Macen fut, a képernyője is itt marad"
 new.small_ones.does = "A kis AI egy-egy begépelt lépésre való, nem a hangjára"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "Ha nem változtat semmin, továbbra is a Claude gondolkodik"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "A „yes” után törlő parancsokat is beír egy szkriptbe"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "A „don’t delete anything” után a törlő parancsok is várnak"
 

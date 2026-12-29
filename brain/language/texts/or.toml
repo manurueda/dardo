@@ -1291,6 +1291,10 @@ nothing_paid = "ମୁଁ କୌଣସି ପେମେଣ୍ଟ କରିନା�
 may_be_paid = "ମୁଁ {it} ଆଗରୁ ଦବାଇସାରିଛି, ଏବଂ ପେମେଣ୍ଟ ହେଲା କି ନାହିଁ, ମୋତେ ଜଣାପଡ଼ୁନାହିଁ।"
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "ମୁଁ ଆଗରୁ କିଛି ଦବାଇସାରିଛି, ଏବଂ ପେମେଣ୍ଟ ହେଲା କି ନାହିଁ, ମୋତେ ଜଣାପଡ଼ୁନାହିଁ।"
+# en: This may run {command}.
+may_run = "ଏହାଦ୍ୱାରା {command} ଚାଲିପାରେ।"
+# en: This was hidden in codes.
+was_hidden = "ଏହା କୋଡ୍‌ରେ ଲୁଚାଯାଇଥିଲା।"
 
 # en: I heard {heard}. {question}
 heard = "ମୋତେ {heard} ଶୁଭିଲା। {question}"
@@ -1961,6 +1965,8 @@ new.on_this_mac.does = "AI ଏହି Mac ରେ ଥିଲେ ଆପଣଙ୍କ 
 new.small_ones.does = "ଛୋଟ AI ଟାଇପ୍ କରାଯାଇଥିବା ଗୋଟିଏ ଗୋଟିଏ ଷ୍ଟେପ୍ ପାଇଁ, ଆପଣଙ୍କ ସ୍ୱର ପାଇଁ ନୁହେଁ"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "କିଛି ନ ବଦଳାଇଲେ ପୂର୍ବ ପରି Claude ହିଁ Dardo ପାଇଁ ଭାବେ"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "ଆପଣ “yes” କହିଲେ ଡିଲିଟ୍ କରୁଥିବା କମାଣ୍ଡ ମଧ୍ୟ ସ୍କ୍ରିପ୍ଟରେ ଲେଖେ"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "“don’t delete anything” କହିଲେ ଡିଲିଟ୍ କରୁଥିବା କମାଣ୍ଡ ମଧ୍ୟ ଅପେକ୍ଷା କରେ"
 

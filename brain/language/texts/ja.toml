@@ -1269,6 +1269,10 @@ nothing_paid = "何も支払っていません。支払いの画面がもう出�
 may_be_paid = "{it}はすでに押しましたが、支払いが済んだかどうかわかりません。"
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "すでに何かを押しましたが、支払いが済んだかどうかわかりません。"
+# en: This may run {command}.
+may_run = "これで{command}が実行されるかもしれません。"
+# en: This was hidden in codes.
+was_hidden = "これはコードで隠されていました。"
 
 # en: I heard {heard}. {question}
 heard = "{heard}と聞こえました。{question}"
@@ -1905,6 +1909,8 @@ new.on_this_mac.does = "このMacで動くAIなら、画面もこのMacから出
 new.small_ones.does = "小さなAIは文字で1ステップずつ頼むとき用。声には不向きです"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "何も変えなければ、これまでどおりClaudeを使います"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "「はい」と言えば、削除コマンドもスクリプトに書きます"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "「don’t delete anything」の後は削除コマンドも返事を待ちます"
 

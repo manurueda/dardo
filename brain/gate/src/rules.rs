@@ -19,12 +19,13 @@ use crate::effect::Effect;
 use crate::fields::{are_quiet, keeps_return, return_may_send, takes_text};
 use crate::harmless::only_shows;
 use crate::keys::{Held, is_focus_key, is_safe, keys_of};
-use crate::question::shows_all;
+use crate::question::{has_room, shows_all};
 use crate::typed_line::{is_a_sentence, leaves_field_at};
 use crate::verdict::{Action, Verdict};
 use crate::words::button_does;
 
 pub const DANGEROUS: &str = "dangerous shell text";
+pub(crate) const CODES: &str = "types text spelled in escape codes";
 /// For the model.
 const BEHIND_A_TAB: &str = "a Tab in it may leave this file: type what is before it, press tab, then type the rest";
 pub const TOO_MUCH: &str =
@@ -56,6 +57,12 @@ impl Rules {
     /// typed before a Return. `is_kept`: it goes into a text that nothing runs,
     /// where `writes` says what becomes of a dangerous one.
     pub(crate) fn text_rules(&self, text: &str, is_kept: bool) -> Option<Verdict> {
+        let all = self.names(text, is_kept).into_iter().chain(self.hides(text));
+        all.reduce(|first, next| first.or_stricter(Some(next)))
+    }
+
+    /// A command that destroys, another agent, or Dardo itself.
+    fn names(&self, text: &str, is_kept: bool) -> Option<Verdict> {
         let windows = self.platform == Platform::Windows;
         if !is_kept && self.destroys(text) {
             return Some(Verdict::deny(DANGEROUS));
@@ -74,13 +81,16 @@ impl Rules {
         if agent == Some(Launch::Chooses) {
             return Some(chooses_who_thinks());
         }
-        // Escape codes that spell a letter ($'\x73'udo) may hide a command
-        // from the readings above, whatever the quoting around them.
-        let hides = spells_command(text).then(|| Verdict::confirm("types text spelled in escape codes").needing_yes());
-        match of_ours {
-            Some(of_ours) => Some(of_ours.or_stricter(hides)),
-            None => hides,
-        }
+        of_ours
+    }
+
+    /// Escape codes that spell a letter ($'\x73'udo) may hide a command from the readings above, whatever the quoting
+    /// around them. The question has the letters. Where it has no room for all of them they would be hidden once more.
+    fn hides(&self, text: &str) -> Option<Verdict> {
+        spells_command(text).then(|| match has_room(text, self.platform) {
+            true => Verdict::confirm(CODES).needing_yes(),
+            false => Verdict::deny(format!("{CODES}, and {TOO_MUCH}, with the letters themselves")),
+        })
     }
 
     /// Whether a shell must never get this text.
@@ -178,7 +188,7 @@ impl Rules {
 
     /// With confirmations off a line that asks runs, except one that quits or
     /// closes: the switch is not meant to allow losing unsaved work. Nor is it
-    /// for the settings of Dardo, which are the user's.
+    /// for the settings of Dardo, which are the user's, or for what hides what it does.
     /// `runs`: the line that a terminal runs by it.
     pub fn without_confirmations(&self, cmd: &Command, verdict: Verdict, held: &Held, runs: Option<&str>) -> Verdict {
         if verdict.action != Action::Confirm {
@@ -193,7 +203,7 @@ impl Rules {
         let is_ours = does(Effect::Itself) || chooses || named.any(names_a_file);
         match self.closes(cmd, held) {
             Some(reason) => Verdict { reason, ..verdict },
-            None if is_ours || closes => verdict,
+            None if is_ours || closes || verdict.needs_yes => verdict,
             None => verdict.let_through(" (confirmations off)"),
         }
     }

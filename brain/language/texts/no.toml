@@ -1291,6 +1291,10 @@ nothing_paid = "Jeg har ikke betalt noe: Betalingen er ikke på skjermen lenger.
 may_be_paid = "Jeg har allerede trykket på {it}, og jeg vet ikke om det er betalt."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Jeg har allerede trykket på noe, og jeg vet ikke om det er betalt."
+# en: This may run {command}.
+may_run = "Dette kan kjøre {command}."
+# en: This was hidden in codes.
+was_hidden = "Dette var skjult i koder."
 
 # en: I heard {heard}. {question}
 heard = "Jeg hørte {heard}. {question}"
@@ -1961,6 +1965,8 @@ new.on_this_mac.does = "Med en KI på denne Macen blir også skjermen din her"
 new.small_ones.does = "En liten KI er for enkeltsteg du skriver, ikke for stemmen din"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "Hvis du ikke endrer noe, tenker Dardo med Claude som før"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "Etter ditt «yes» skrives også slettekommandoer i et skript"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "Etter «don’t delete anything» venter også slettekommandoer"
 

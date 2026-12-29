@@ -24,7 +24,7 @@ use regex::Regex;
 use crate::agent::{join_continuations, names_a_choice};
 use crate::buttons::{self, BUTTONS, Kind, Named};
 use crate::combos::Combos;
-use crate::deny::{destroys, normalize_for_deny};
+use crate::deny::{destroys, normalize_for_deny, spelled_out, spells_command};
 use crate::effect::{Effect, Effects};
 use crate::fields::{is_mail, is_password, is_row, is_terminal, keeps_return, reader, sends_with_return, takes_text};
 use crate::keys::{Held, is_delete_key, is_focus_key, keys_of};
@@ -104,6 +104,8 @@ pub(crate) struct Line<'a> {
     pub costs: bool,
     /// The command that it runs, if it is one.
     pub runs: Option<&'a str>,
+    /// Nothing runs it: it goes into a text that they keep.
+    pub is_kept: bool,
     /// Before it runs.
     pub held: &'a Held,
     pub platform: Platform,
@@ -130,6 +132,13 @@ impl Line<'_> {
 
     fn does_what(&self) -> String {
         let asks = &self.texts.asks;
+        // They have to read it, whatever key runs it.
+        if let Some(text) = self.hidden() {
+            return match self.runs {
+                Some(_) if !self.is_kept => asks.run(&self.text(text)),
+                _ => self.types(text),
+            };
+        }
         if let Some(words) = self.shortcut() {
             return words;
         }
@@ -392,8 +401,17 @@ impl Line<'_> {
         self.texts.writing.quoted(&short(name, most))
     }
 
+    /// What it types or runs, where letters of that are in codes. Nobody shows a password.
+    pub(crate) fn hidden(&self) -> Option<&str> {
+        let text = self.runs.or(self.cmd.typed()).filter(|text| spells_command(text));
+        text.filter(|_| !self.on.is_some_and(is_password))
+    }
+
     /// What is typed, on one line.
     fn text(&self, text: &str) -> String {
+        if spells_command(text) {
+            return self.texts.writing.quoted(&clean(&script(text, self.platform)));
+        }
         let text = clean(&self.with_ours(text, TEXT_CHARS));
         self.texts.writing.quoted(&short(&text, TEXT_CHARS))
     }
@@ -423,19 +441,29 @@ impl Line<'_> {
 /// Whether the question about a script shows all that destroys something in it. Nobody says yes to more than they read.
 pub(crate) fn shows_all(text: &str, platform: Platform) -> bool {
     let is_there = |line: &str| destroys(line, platform);
-    join_continuations(text).split(LINE_BREAKS).any(is_there) && len(&script(text, platform)) <= SCRIPT_CHARS
+    join_continuations(text).split(LINE_BREAKS).any(is_there) && has_room(text, platform)
+}
+
+/// Whether it has room for all that [`script`] takes from a text.
+pub(crate) fn has_room(text: &str, platform: Platform) -> bool {
+    len(&script(text, platform)) <= SCRIPT_CHARS
 }
 
 /// The lines of a script that destroy something, or are about Dardo itself, whatever else is in it. Of a long one the way
-/// there is left out.
+/// there is left out. Those with letters in codes are there from end to end, and have the letters.
 pub(crate) fn script(text: &str, platform: Platform) -> String {
+    let has_codes = spells_command(text);
+    let is_hidden = |line: &str| has_codes && spelled_out(line) != line;
     let is_told =
         |part: &str| destroys(part, platform) || names_a_file(part) || names_a_choice(part, &normalize_for_deny(part));
     let joined = join_continuations(text);
-    let lines = joined.split(LINE_BREAKS).filter(|line| is_told(line));
-    let shown = lines.map(|line| match len(line) <= TEXT_CHARS {
-        true => line.trim(),
-        false => from_the_first(line, &is_told),
+    let lines = joined
+        .split(LINE_BREAKS)
+        .filter(|line| is_told(line) || is_hidden(line));
+    let shown = lines.map(|line| match line {
+        _ if is_hidden(line) => spelled_out(line.trim()),
+        _ if len(line) <= TEXT_CHARS => line.trim().into(),
+        _ => from_the_first(line, &is_told).into(),
     });
     shown.collect::<Vec<_>>().join(" … ")
 }
@@ -516,6 +544,7 @@ mod tests {
             does: Some(does),
             costs: false,
             runs: None,
+            is_kept: false,
             held,
             platform: Platform::Macos,
             app: None,

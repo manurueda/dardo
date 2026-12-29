@@ -1309,6 +1309,10 @@ nothing_paid = "Нічого не сплачено: платежу на екра
 may_be_paid = "Я вже натиснув {it} і не знаю, чи пройшла оплата."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Я вже щось натиснув і не знаю, чи пройшла оплата."
+# en: This may run {command}.
+may_run = "Це може запустити {command}."
+# en: This was hidden in codes.
+was_hidden = "Це було приховано в кодах."
 
 # en: I heard {heard}. {question}
 heard = "Я почув {heard}. {question}"
@@ -2013,6 +2017,8 @@ new.on_this_mac.does = "Якщо ШІ на цьому Mac, ваш екран т�
 new.small_ones.does = "Малому ШІ пишіть по одному кроку, а не говоріть"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "Якщо нічого не змінювати, за Dardo й далі думає Claude"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "Після вашого «yes» пише в скрипт і команди видалення"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "Після «don’t delete anything» чекають і команди видалення"
 
