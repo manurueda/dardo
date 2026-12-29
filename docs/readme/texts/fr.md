@@ -701,7 +701,7 @@ Questions
 
 **Quelles langues comprend-il ?** Quatorze : français, anglais, espagnol, allemand, italien, portugais, néerlandais, polonais, grec, arabe, vietnamien, chinois, japonais et coréen. Les ordres courts, « oui », « non » et « stop » se passent de Claude dans toutes. Moi, je lui parle anglais et espagnol toute la journée. Dans les douze autres, français compris, il n’a entendu que [les voix d’un ordinateur]({root}BENCHMARKS.md#short-orders-in-other-languages) (page en anglais), alors dites-moi ce que ça donne avec la vôtre. Ses fenêtres existent en {windows} langues : dans celle de votre Mac, ou dans celle que vous choisissez dans les réglages.
 
-**Est-ce qu’il se souvient de moi ?** De ce que vous lui dites de retenir : « retiens que mon terminal est Ghostty ». « Qu’est-ce que tu as retenu sur moi ? » vous dit tout, et « oublie tout » l’efface. C’est dans un fichier sur votre Mac, et Claude le lit avec ce que vous dites. Ça n’autorise rien : pour payer, il vous attend toujours.
+**Est-ce qu’il se souvient de moi ?** De ce que vous lui dites de retenir : « retiens que mon terminal est Ghostty ». « Qu’est-ce que tu as retenu sur moi ? » vous montre tout, et « oublie tout » l’efface. C’est dans un fichier sur votre Mac, et Claude le lit avec ce que vous dites. Ça n’autorise rien : pour payer, il vous attend toujours.
 
 **Pourquoi une deuxième flèche suit-elle mon pointeur ?** C’est Dardo. Sa lumière montre s’il vous entend. Pour la cacher tant qu’il n’a rien à dire, désactivez **Afficher la flèche à côté de ma souris** dans les réglages.
 

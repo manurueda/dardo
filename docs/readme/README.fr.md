@@ -310,7 +310,7 @@ Quatorze : français, anglais, espagnol, allemand, italien, portugais, néerla
 <details>
 <summary><b>Est-ce qu’il se souvient de moi ?</b></summary>
 
-De ce que vous lui dites de retenir : « retiens que mon terminal est Ghostty ». « Qu’est-ce que tu as retenu sur moi ? » vous dit tout, et « oublie tout » l’efface. C’est dans un fichier sur votre Mac, et Claude le lit avec ce que vous dites. Ça n’autorise rien : pour payer, il vous attend toujours.
+De ce que vous lui dites de retenir : « retiens que mon terminal est Ghostty ». « Qu’est-ce que tu as retenu sur moi ? » vous montre tout, et « oublie tout » l’efface. C’est dans un fichier sur votre Mac, et Claude le lit avec ce que vous dites. Ça n’autorise rien : pour payer, il vous attend toujours.
 
 </details>
 <details>

@@ -701,7 +701,7 @@ Perguntas
 
 **Quais idiomas ele entende?** Quatorze: português, inglês, espanhol, francês, alemão, italiano, holandês, polonês, grego, árabe, vietnamita, chinês, japonês e coreano. Comandos curtos, “sim”, “não” e “pare” não precisam do Claude em nenhum deles. Eu falo inglês e espanhol com ele o dia todo. Nos outros doze, até agora ele só ouviu [vozes de computador]({root}BENCHMARKS.md#short-orders-in-other-languages) (a página é em inglês), então me conte como ele se sai com a sua. As janelas dele existem em {windows} idiomas. Elas aparecem no idioma do seu Mac, e nos ajustes você pode mudar isso.
 
-**Ele se lembra de mim?** Do que você pedir: “lembra que o meu terminal é o Ghostty”. Com “o que você lembra de mim?” ele conta tudo, e “esquece tudo” apaga. Fica em um arquivo no seu Mac, e o Claude o lê junto com o que você diz. Isso não autoriza nada: para pagar, ele continua esperando você.
+**Ele se lembra de mim?** Do que você pedir: “lembra que o meu terminal é o Ghostty”. Com “o que você lembra de mim?” ele mostra tudo, e “esquece tudo” apaga. Fica em um arquivo no seu Mac, e o Claude o lê junto com o que você diz. Isso não autoriza nada: para pagar, ele continua esperando você.
 
 **Por que uma segunda seta segue o meu ponteiro?** É o Dardo. A luz dela mostra se ele está ouvindo você. Para escondê-la até ele ter algo a dizer, desligue **Mostrar a seta ao lado do meu mouse** nos ajustes.
 

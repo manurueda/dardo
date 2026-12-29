@@ -310,7 +310,7 @@ Catorce: español, inglés, francés, alemán, italiano, portugués, neerlandés
 <details>
 <summary><b>¿Se acuerda de mí?</b></summary>
 
-De lo que le pidas: «recuerda que mi terminal es Ghostty». «¿Qué recuerdas de mí?» te lo dice todo, y «olvídalo todo» lo borra. Está en un archivo de tu Mac, y Claude lo lee junto con lo que dices. No da permiso para nada: para pagar te sigue esperando.
+De lo que le pidas: «recuerda que mi terminal es Ghostty». «¿Qué recuerdas de mí?» te lo enseña todo, y «olvídalo todo» lo borra. Está en un archivo de tu Mac, y Claude lo lee junto con lo que dices. No da permiso para nada: para pagar te sigue esperando.
 
 </details>
 <details>

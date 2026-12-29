@@ -310,7 +310,7 @@ Quattordici: italiano, inglese, spagnolo, francese, tedesco, portoghese, olandes
 <details>
 <summary><b>Si ricorda di me?</b></summary>
 
-Di quello che gli dici di ricordare: «ricordati che il mio terminale è Ghostty». «Che cosa ricordi di me?» ti dice tutto, e «dimentica tutto» lo cancella. Sta in un file sul tuo Mac, e Claude lo legge insieme a quello che dici. Non autorizza niente: per pagare aspetta sempre te.
+Di quello che gli dici di ricordare: «ricordati che il mio terminale è Ghostty». «Che cosa ricordi di me?» ti mostra tutto, e «dimentica tutto» lo cancella. Sta in un file sul tuo Mac, e Claude lo legge insieme a quello che dici. Non autorizza niente: per pagare aspetta sempre te.
 
 </details>
 <details>

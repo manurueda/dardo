@@ -310,7 +310,7 @@ Fourteen: English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, 
 <details>
 <summary><b>Does it remember me?</b></summary>
 
-What you tell it to: “remember that my terminal is Ghostty”. “What do you remember about me?” tells you all of it, and “forget everything” takes it away. It is in a file on your Mac, and Claude reads it with what you say. It allows nothing: paying still waits for you.
+What you tell it to: “remember that my terminal is Ghostty”. “What do you remember about me?” shows you all of it, and “forget everything” takes it away. It is in a file on your Mac, and Claude reads it with what you say. It allows nothing: paying still waits for you.
 
 </details>
 <details>

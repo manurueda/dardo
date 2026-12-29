@@ -33,13 +33,14 @@ What the [README](../README.md) has no room for. How to install Dardo is there, 
 | see how much of your Claude plan is used | Turn on **Show my Claude usage in the menu bar** there. The number beside the icon is of the limit that ends first, of the week or of five hours. Rest the pointer on it, and it says which one that is and until when |
 | see which of your Claude accounts pays | Open the panel: its address is under the tokens of today. Sign in to Claude Code with another one, and once that one is there, it pays for what you ask next |
 | have no updates | Write `updates = false` in `~/.config/dardo/config.toml` |
-| delete what it knows about you | **Delete all**, at the bottom of the history. Your list, **My words** and your shortcuts stay: you wrote those, and you take them away where they are |
+| see, change or delete one thing that it knows | Open it under **What it knows**, in its window, or ask: “what do you know about Marta?” |
+| delete all that it knows about you | **Delete all**, at the bottom of the history. Your list, **My words** and your shortcuts stay: you wrote those, and you take them away where they are |
 
 ### Its window
 
-It has a list of pages at the left: what you can say, what each version brought, your words, your
-shortcuts, the history, and the settings. Some of them open by their names, like an app: “open
-Dardo's settings”, “abre el historial de Dardo”, “open my words in Dardo”. So does “the Dardo menu”.
+It has a list of pages at the left: what you can say, what each version brought, what it knows, the
+history, and the settings. Some of them open by their names, like an app: “open Dardo's settings”,
+“abre el historial de Dardo”, “open my words in Dardo”. So does “the Dardo menu”.
 Dardo sees them, too, and changes a setting when you name it: “turn off Live in Dardo”.
 
 ### What its arrow, its history and its cards tell you
@@ -115,21 +116,30 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   and touches nothing.
 - **Names.** “Learn Supabase” teaches it a word, and **My words** has them all: your products,
   people, places. It hears them better then. If it got one wrong, say so, and that one is gone.
-  It knows the names of your apps and of your open tabs and windows by itself.
+  It knows the names of your apps and of your open tabs and windows by itself. **My words** is under
+  **What it knows**, in its window.
 - **Shortcuts.** One can stand for anything that you can ask for, also for several things
-  at once. **Shortcuts** in its window has them, to change and to take away. “One”, “two” and
-  “three” go to that tab of the terminal without your help, and you can turn that off there.
+  at once. They are under **What it knows**, to change and to take away. To write one there, press
+  **New** and put its name in quotes: “Good morning”, and below it, what that stands for. “One”, “two”
+  and “three” go to that tab of the terminal without your help, and you can turn that off under
+  **General**.
 - **A list of what you have to do.** “Put buying milk on my list” writes it down. “What do I
   have to do?” shows you all of it, and “I have the milk” takes it off. It stays on your Mac
   from one day to the next. The list is large for a moment when it changes. The rest of the time
   its first line is small at the bottom right, and a click opens the list. Turn off **Show my list
   in the corner**, and it is not there.
-- **What it should remember.** “Remember that my terminal is Ghostty”, “from now on write to Marta
-  formally”. It tells you what it kept, also in green at the top right, and goes by that from then
-  on. “What do you remember about me?” tells you all of it, “forget what my terminal is” takes one
-  away, and “forget everything” all of it, after a yes. Only what you say yourself is kept, and never
-  a password, a code or a card. It allows nothing: paying, sending and deleting go by your settings
-  and by what you ask for then.
+- **What it should remember.** “Remember that my terminal is Ghostty”, “remember that Marta is my
+  partner at the studio, and I write to her on WhatsApp”. It tells you what it kept, also in green at the
+  top right, and goes by that from then on: “write to my partner that I am late”. A press on the green
+  notice opens it. When you say something that sounds as if it were to hold for longer, it asks once
+  whether to keep that. The question goes by itself after eight seconds, and three a day are the most.
+- **What it knows.** **What it knows**, in its window, has all of that, with a card for each person,
+  folder or thing. Open one to change it or to delete it, press **New** to write one, or search. “What do
+  you know about Marta?” opens hers, and “what do you remember about me?” all of it. “Forget what my
+  terminal is” takes one thing away, and “forget everything” all of it, after a yes. Only what you say or
+  write yourself is kept, and never a password, a code or the number of a card. It allows nothing: paying,
+  sending and deleting go by your settings and by what you ask for then. A card that you have not needed
+  for three months is no longer sent with what you say, until you name it.
 - **Again and again.** “Every 10 minutes, see whether Ada has written” goes on until she has, also after
   a restart. Its ring beside the dart in the menu bar fills until the next time: click it to change or
   stop it. What it finds comes down at the top right, with a button for the app, and stays there until
@@ -209,7 +219,7 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   microphone muted and Live off. When you have named an app, it is a picture of the windows of that
   app alone, behind yours or not, and of the whole screen for as long as that app shows none. Nothing
   goes while the screen is as it was. Its icon stands in the menu bar for as long as it goes on.
-- What you told Dardo to remember goes with what you say.
+- What you told Dardo to remember goes with what you say. While its page is open, it is in the pictures, too.
 - Claude Code by itself adds the e-mail address of your account and the date to each
   conversation, and Dardo has no way to leave it out. Dardo itself asks Claude Code whose
   account it is and shows you the address, in the panel. That is for your eyes alone: its place
@@ -231,7 +241,8 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   a link. No model gets those addresses, and no log has them.
 - Your Mac judges which steps are risky, unless you name a model for that (`decider`).
 - Settings and memory are files that only you can read, in `~/Library/Application Support/Dardo`.
-  The history is in no file, unless you turn on the record below.
+  `knows.md` has all that Dardo knows, and you can write in it, too. An older version of Dardo finds the
+  same in `memory.json`. The history is in no file, unless you turn on the record below.
 - `diary.txt` in that folder says what happened when something did not work. Of your words it
   has only how many letters they had.
 - **Delete all**, at the bottom of the history, deletes the history, all that it remembers, your
@@ -351,7 +362,8 @@ Then tell Claude Code “ask Dardo to open the budget and tell me the total”. 
 over, and hears what was done and said and why something was not. Any other agent that knows MCP
 starts the same program with `mcp`. You read who asks beside the arrow and in the history, and you
 stop it as always. Whatever your settings say, what another program wants to send, pay, delete or
-close waits for your yes.
+close waits for your yes. It is told nothing of what Dardo knows about you, and cannot open that page. When
+you have it open yourself, it is on your screen, and that is what another program can ask Dardo to look at.
 
 ### The command line
 

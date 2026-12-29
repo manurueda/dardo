@@ -701,7 +701,7 @@ Preguntas
 
 **¿Qué idiomas entiende?** Catorce: español, inglés, francés, alemán, italiano, portugués, neerlandés, polaco, griego, árabe, vietnamita, chino, japonés y coreano. Las órdenes cortas, «sí», «no» y «para» no necesitan a Claude en ninguno de ellos. Yo le hablo en español y en inglés todo el día. Los otros doce solo han oído [las voces de un ordenador]({root}BENCHMARKS.md#short-orders-in-other-languages) (la página está en inglés), así que cuéntame qué tal va con la tuya. Sus ventanas están en {windows} idiomas: como tu Mac, o como elijas en los ajustes.
 
-**¿Se acuerda de mí?** De lo que le pidas: «recuerda que mi terminal es Ghostty». «¿Qué recuerdas de mí?» te lo dice todo, y «olvídalo todo» lo borra. Está en un archivo de tu Mac, y Claude lo lee junto con lo que dices. No da permiso para nada: para pagar te sigue esperando.
+**¿Se acuerda de mí?** De lo que le pidas: «recuerda que mi terminal es Ghostty». «¿Qué recuerdas de mí?» te lo enseña todo, y «olvídalo todo» lo borra. Está en un archivo de tu Mac, y Claude lo lee junto con lo que dices. No da permiso para nada: para pagar te sigue esperando.
 
 **¿Por qué me sigue una segunda flecha junto al puntero?** Es Dardo. Su luz dice si te está oyendo. Para esconderla hasta que tenga algo que decir, desactiva **Mostrar la flecha junto al ratón** en los ajustes.
 

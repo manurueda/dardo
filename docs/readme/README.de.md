@@ -310,7 +310,7 @@ Vierzehn: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Portugiesisch,
 <details>
 <summary><b>Merkt er sich etwas über mich?</b></summary>
 
-Was du ihm aufträgst: „Merk dir, dass mein Terminal Ghostty ist“. Auf „Was hast du dir über mich gemerkt?“ sagt er dir alles, und „vergiss alles“ löscht es wieder. Es steht in einer Datei auf deinem Mac, und Claude liest sie zusammen mit dem, was du sagst. Erlaubt ist damit nichts: Mit dem Bezahlen wartet er weiter auf dich.
+Was du ihm aufträgst: „Merk dir, dass mein Terminal Ghostty ist“. Auf „Was hast du dir über mich gemerkt?“ zeigt er dir alles, und „vergiss alles“ löscht es wieder. Es steht in einer Datei auf deinem Mac, und Claude liest sie zusammen mit dem, was du sagst. Erlaubt ist damit nichts: Mit dem Bezahlen wartet er weiter auf dich.
 
 </details>
 <details>

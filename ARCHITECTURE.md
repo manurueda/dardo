@@ -389,7 +389,7 @@ want something (`look_in_their_file`):
   from there by itself.
 - A card that nobody needed for 90 days sleeps (`needed.rs`): no model is told of it until
   they name it (`fits.rs`, which goes by how a name sounds: "linse" is Lince). When each was
-  needed last is in `knows.json` beside the file, a day behind each name and nothing else.
+  needed last, and when it came or changed, is in `knows.json` beside the file, and nothing else.
 - "Open Lince" and "go to Lince" need no model when its card says what it opens
   (`opens.rs`). An app with that very name comes first, and so does what is open under it. The
   gate asks as it would without a card, and another program hears nothing of it.
@@ -404,6 +404,14 @@ want something (`look_in_their_file`):
   is none for them: no window and no page may promise that a secret stays in that file.
 - No model is told more than 4,000 letters of cards. The ones after that stay in the file,
   and by voice no more go in.
+- Dardo asks once whether to keep something, when all that they asked for is done and nothing
+  else asks (`offers.rs` in `brain/server`): what they have said, in their words. What they
+  turned down is in `knows.offers.json` for 90 days, so that nobody asks again.
+- The page is `pages/knows` in `mac/ui`. Nothing on it is kept, changed or thrown away before
+  they press a button or Return, and what they have written stays while they look at another card
+  (`state.rs`). What reads like a secret is refused there, too, with why.
+- `open "Dardo knows Marta"` shows them her card (`itself.rs` in `brain/lines`). For another
+  program nothing opens there, or the next picture would show it (`own.rs` in `brain/gate`).
 - A page that fools the model could have it write in that file. So a line that names a
   file or a folder of Dardo waits for their yes, like a click in one of its windows
   (`names_a_file` in `brain/lines`).
@@ -488,7 +496,7 @@ A crate uses only those below it.
 | `mac/` | One job |
 |---|---|
 | `program` | The app for the menu bar, and the only place that knows all the others |
-| `ui` | The menu, the settings, the history, the first steps, the shortcuts |
+| `ui` | The menu, the settings, what it knows, the history, the first steps, the keys |
 | `app` | The session with the brain and the state of the app, without windows |
 | `stage` | The companion, its question, its lists, what it copied of the screen, and what the agent draws over that |
 | `eyes` | Pictures that may leave the Mac, and the elements in them |
