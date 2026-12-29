@@ -3,7 +3,7 @@
 use dardo_providers::find;
 
 use super::reporting::title;
-use super::updating::{after, pass, tick};
+use super::updating::{pass, tick};
 use super::*;
 use crate::claude::Missing;
 
@@ -75,12 +75,17 @@ async fn whoever_says_it_needs_no_button() {
 #[tokio::test(flavor = "local")]
 async fn why_nobody_is_signed_in_yet_stands_before_it() {
     let world = signed_out().await;
-    world.touch(Touch::SignIn).await;
-    world.page_ends(Err("Nobody has signed in.")).await;
-    assert_eq!(world.failure().await, format!("Nobody has signed in. {SAYS}"));
-    assert!(world.scene().signs_in);
-    world.touch(Touch::SignIn).await;
-    assert_eq!(world.sign_ins().len(), 2);
+    for times in 1..=2 {
+        world.touch(Touch::SignIn).await;
+        assert_eq!(world.sign_ins().len(), times);
+        world.page_ends(Err("Nobody has signed in.")).await;
+        assert_eq!(
+            world.failure().await,
+            format!("Nobody has signed in. {SAYS}"),
+            "it says so once"
+        );
+        assert!(world.scene().signs_in);
+    }
 }
 
 /// They wanted something else while the page was open, and nobody could do that either.
@@ -98,16 +103,20 @@ async fn a_card_that_came_meanwhile_goes_once_they_are_signed_in() {
 async fn they_may_sign_in_by_its_key_as_well() {
     let world = signed_out().await;
     let key = || Wish::Bring(find("claude-code").unwrap());
-    world.touch(Touch::SignIn).await;
-    world.fails_for("claude-code", SAYS).await;
+    let nobody = "Nobody has signed in.";
     world.wish(key()).await;
-    assert_eq!(world.sign_ins().len(), 2);
-    world.page_ends(Err("Nobody has signed in.")).await;
+    world.page_ends(Err(nobody)).await;
     assert_eq!(world.failure().await, SAYS, "the settings say why");
+    world.touch(Touch::SignIn).await;
     world.wish(key()).await;
     world.touch(Touch::SignIn).await;
-    assert_eq!(world.sign_ins().len(), 4);
-    world.fails_for("claude-code", SAYS).await;
+    assert_eq!((world.sign_ins().len(), world.scene().failed), (4, None));
+    world.page_ends(Err(nobody)).await;
+    assert_eq!(
+        world.failure().await,
+        format!("{nobody} {SAYS}"),
+        "it was the card's page"
+    );
     world.wish(key()).await;
     world.brains.providers.replace(vec![provider("claude-code", None)]);
     world.page_ends(Ok(())).await;
@@ -124,7 +133,8 @@ async fn no_update_comes_while_the_page_is_open() {
     assert_eq!(tick(&world).await, 0);
     world.brains.providers.replace(vec![provider("claude-code", None)]);
     world.page_ends(Ok(())).await;
-    assert_eq!(after(&world, 10).await, 1);
+    pass(&world, 10).await;
+    assert_eq!(world.updates.installs.get(), 1);
 }
 
 /// It is about the one that thinks.

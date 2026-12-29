@@ -11,15 +11,22 @@ use crate::ports::Why;
 pub(super) struct SignedOut {
     /// Whose plan it is.
     plan: &'static Provider,
+    /// What asks them for it, and all that the card says.
+    asks: String,
     says: String,
 }
 
 impl App {
-    pub(super) fn tell_to_sign_in(&mut self, plan: &'static Provider, says: String, tried: Vec<String>) {
-        self.evidence().fails(&says, &tried);
-        self.reads(&says);
-        self.show.signed_out(says.clone(), tried);
-        self.signed_out = Some(SignedOut { plan, says });
+    pub(super) fn tell_to_sign_in(&mut self, plan: &'static Provider, asks: String, tried: Vec<String>) {
+        let says = asks.clone();
+        self.shows_to_sign_in(SignedOut { plan, asks, says }, tried);
+    }
+
+    fn shows_to_sign_in(&mut self, card: SignedOut, tried: Vec<String>) {
+        self.evidence().fails(&card.says, &tried);
+        self.reads(&card.says);
+        self.show.signed_out(card.says.clone(), tried);
+        self.signed_out = Some(card);
     }
 
     /// They pressed the button, or said what is on it.
@@ -49,10 +56,11 @@ impl App {
                 self.look_at_models();
             }
             Err(why) => {
-                if let Some(says) = self.takes_its_card(plan) {
+                if let Some(card) = self.takes_its_card(plan) {
                     let texts = self.tongue.texts();
-                    let says = texts.writing.sentences(&why(texts), &says);
-                    self.tell_to_sign_in(plan, says, vec![]);
+                    // Only why it did not work now, however often they try.
+                    let says = texts.writing.sentences(&why(texts), &card.asks);
+                    self.shows_to_sign_in(SignedOut { says, ..card }, vec![]);
                 }
             }
         }
@@ -60,15 +68,14 @@ impl App {
 
     /// They have signed in to this plan, on whichever page.
     pub(super) fn needs_no_card_for(&mut self, plan: &Provider) {
-        if let Some(says) = self.takes_its_card(plan) {
+        if let Some(card) = self.takes_its_card(plan) {
             // They have asked for something meanwhile, and it has come back.
-            self.show.stage.works_after_all(&says);
+            self.show.stage.works_after_all(&card.says);
         }
     }
 
-    /// What the card says that asks them to sign in to this one. The app forgets it.
-    fn takes_its_card(&mut self, plan: &Provider) -> Option<String> {
-        let card = self.signed_out.take_if(|card| card.plan.id == plan.id)?;
-        Some(card.says)
+    /// The card that asks them to sign in to this one. The app forgets it.
+    fn takes_its_card(&mut self, plan: &Provider) -> Option<SignedOut> {
+        self.signed_out.take_if(|card| card.plan.id == plan.id)
     }
 }
