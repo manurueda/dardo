@@ -20,16 +20,17 @@ pub fn beside_the_dart(view: &View, clock: impl FnOnce() -> Clock) -> Option<Bes
     let (clock, texts) = (clock(), &texts(view.shown_in).repeats);
     let says = match (when(first, &clock), view.repeats.len()) {
         (When::Now, _) => now(first, texts).to_owned(),
+        (When::Once, _) => does(first, texts).to_owned(),
         (When::In(time), 1) => texts.says(does(first, texts), &texts.in_time(&time)),
         (When::Soon, 1) => texts.says(does(first, texts), texts.soon),
         // There is no room for what each of them does.
         (When::In(time), _) => time,
         (When::Soon, _) => texts.soon.to_owned(),
     };
-    let means = view
-        .repeats
-        .iter()
-        .map(|one| texts.each(&clock.every(one.every), &one.what));
+    let means = view.repeats.iter().map(|one| match one.thing {
+        Some(_) => one.what.clone(),
+        None => texts.each(&clock.every(one.every), &one.what),
+    });
     Some(Beside {
         rounds: view
             .repeats
@@ -62,6 +63,7 @@ fn head(one: &Repeat, is_alone: bool, is_looked_at: bool, own: &Own, texts: &Tex
     let when = match when(one, &own.clock) {
         When::Now => now(one, texts).to_owned(),
         When::Soon => texts.soon.to_owned(),
+        When::Once => does(one, texts).to_owned(),
         When::In(time) => texts.in_time(&time),
     };
     let row = line(&one.what).in_a_ring(round(one, &own.clock)).noted(when);
@@ -72,12 +74,16 @@ fn head(one: &Repeat, is_alone: bool, is_looked_at: bool, own: &Own, texts: &Tex
     row.opens(move |own| own.repeat.clone_from(&id))
 }
 
-/// How often, until when, and now or no more.
+/// How often, until when, and now or no more. What ends by itself they can only stop.
 fn ways(one: &Repeat, own: &Own, texts: &Texts) -> Vec<Row> {
     let change = |to: RepeatTo| {
         let change = RepeatChange { id: one.id.clone(), to };
         move |own: &mut Own| own.wish(Wish::Repeat(change.clone()))
     };
+    let stop = button(texts.stop, change(RepeatTo::Stop));
+    if one.thing.is_some() {
+        return vec![line("").with(stop)];
+    }
     let id = one.id.clone();
     let every = often(one.every, own.clock.language, move |every, own| {
         let to = RepeatTo::Every(every);
@@ -87,10 +93,7 @@ fn ways(one: &Repeat, own: &Own, texts: &Texts) -> Vec<Row> {
         let one = button(words, change(RepeatTo::Until(until)));
         if is_so { one.looks(Look::Primary) } else { one }
     });
-    let buttons: [Control; 2] = [
-        button(texts.at_once, change(RepeatTo::Now)),
-        button(texts.stop, change(RepeatTo::Stop)),
-    ];
+    let buttons: [Control; 2] = [button(texts.at_once, change(RepeatTo::Now)), stop];
     vec![
         line(texts.every).with(every),
         until.fold(line(texts.until), Row::with),
@@ -125,12 +128,15 @@ enum When {
     Now,
     /// Its time has come, and something is in the way.
     Soon,
+    /// When the thing is over that they wait for. Nobody knows when that is.
+    Once,
     In(String),
 }
 
 fn when(one: &Repeat, clock: &Clock) -> When {
     match one.state {
         RepeatState::Busy => When::Now,
+        _ if one.thing.is_some() => When::Once,
         RepeatState::Held => When::Soon,
         RepeatState::Waits => When::In(clock.left(one.next, one.every)),
     }
@@ -139,6 +145,7 @@ fn when(one: &Repeat, clock: &Clock) -> When {
 /// What Dardo does there, in a word or two.
 fn does<'a>(one: &'a Repeat, texts: &Texts) -> &'a str {
     one.short.as_deref().unwrap_or(match one.kind {
+        RepeatKind::Watches if one.thing.is_some() => texts.watches,
         RepeatKind::Looks | RepeatKind::Watches => texts.looks,
         RepeatKind::Does => texts.does,
         RepeatKind::Tells => texts.tells,
@@ -155,7 +162,11 @@ fn now(one: &Repeat, texts: &Texts) -> &'static str {
 
 fn round(one: &Repeat, clock: &Clock) -> Round {
     let is_its_turn = one.state == RepeatState::Busy;
-    Round::at(clock.now, one.next, one.every, is_its_turn).of(one.app.clone())
+    let mut round = Round::at(clock.now, one.next, one.every, is_its_turn).of(one.app.clone());
+    if one.thing.is_some() {
+        round.filled = 0;
+    }
+    round
 }
 
 #[cfg(test)]
@@ -165,7 +176,9 @@ mod tests {
     use dardo_language::Written;
 
     use super::*;
-    use crate::testing::samples::{NOW, own, repeating};
+    use crate::testing::samples::{NOW, own, repeating, waiting};
+
+    const FILM: &str = "I tell you when the film is here";
 
     fn beside(view: &View) -> Beside {
         beside_the_dart(view, || own().clock).unwrap()
@@ -216,6 +229,45 @@ mod tests {
             ..view
         };
         assert_eq!(beside(&spanish).says, "Miro en 4 min");
+    }
+
+    /// Nobody knows when that is: it says no time, and its ring stays as it is.
+    #[test]
+    fn what_ends_by_itself_has_no_time() {
+        let mut view = waiting();
+        let shown = beside(&view);
+        assert_eq!((&*shown.says, &*shown.means), ("Waiting", FILM));
+        let still = Round {
+            app: Some("Safari".into()),
+            filled: 0,
+            turns: None,
+        };
+        assert_eq!(shown.rounds, [still]);
+        let mut says = |state| {
+            Arc::make_mut(&mut view.repeats)[0].state = state;
+            beside(&view).says
+        };
+        assert_eq!(says(RepeatState::Held), "Waiting");
+        // It has ended, and somebody looks how.
+        assert_eq!(says(RepeatState::Busy), "Looking now");
+    }
+
+    #[test]
+    fn beside_one_with_a_time_that_time_is_said() {
+        let mut view = repeating(1);
+        Arc::make_mut(&mut view.repeats).extend(waiting().repeats.iter().cloned());
+        let shown = beside(&view);
+        assert_eq!((&*shown.says, shown.rounds.len()), ("4 min", 2));
+        assert_eq!(shown.means.lines().last(), Some(FILM));
+    }
+
+    #[test]
+    fn of_what_ends_by_itself_there_is_only_to_stop_it() {
+        let (page, mut own) = (page(&waiting(), &own()), own());
+        assert_eq!(page.words(), [FILM, "Waiting"]);
+        assert!(!page.has("Now") && !page.has("Every"));
+        page.press("Stop", &mut own);
+        assert_eq!(changes(&mut own), [RepeatTo::Stop]);
     }
 
     #[test]

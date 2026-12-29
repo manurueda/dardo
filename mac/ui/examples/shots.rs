@@ -176,6 +176,7 @@ fn main() {
         ("repeats-1", samples::repeating(1)),
         ("repeats-3", samples::repeating(3)),
         ("repeats-now", is_at_it(samples::repeating(1))),
+        ("repeats-wait", samples::waiting()),
     ] {
         let (button, size) = in_the_menu_bar(&view, &own, mtm);
         save(format!("icon-{name}"), OffScreen::new(&button, size, mtm));
