@@ -55,13 +55,11 @@ pub(crate) const SIGNS_ANYWHERE: &[&str] = &[
     // Thai, Hebrew, Persian, Urdu.
     "ระเงิน|จ่าย|ซื้อ|ตะกร้า|ราคา|תשלום|שלם|קניה|קנייה|קניות|הזמנה|מחיר|پرداخت|خرید|سبد|قیمت|ادائیگی|کارٹ",
 ];
-/// Before what a button does these say nothing: "Yes, confirm", "OK, got it".
-pub(crate) const YES: &str = "yes|ok(?:ay)?|done|s[ií]|hecho|listo|vale|oui|ja|sim|да";
-
 /// What a button says that stands on the way: "Accept all cookies", "Agree and continue", "Sign in". Without accents.
 pub(crate) const STEPS: &[&str] = &[
     r"\b(?:cookies?|terms|conditions|terminos|condiciones|termos|bedingungen|all|alles?|tod[oa]s?|tout|tutt[oi])\b",
     r"\b(?:continue|next|continuar|seguir|siguiente|continuer|suivant|weiter|continua|doorgaan)$",
+    r"\b(?:got it|entendido|compris|verstanden|capito|entendi)$",
     r"^sign (?:in|up|out|on|off)\b|^(?:принять|да)$",
 ];
 

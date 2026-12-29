@@ -10,7 +10,7 @@ use regex::Regex;
 use crate::linear::{IGNORE_CASE, build};
 use crate::misread::has_money;
 use crate::word_tables::{CURRENCIES, CURRENCY_SIGNS, signs as tables};
-use crate::words::{agrees_to_more, any_of, as_read, has, orders};
+use crate::words::{any_of, as_read, confirms, has, orders};
 
 /// An app tells no more characters than this of a text in a window.
 const CUT: usize = 120;
@@ -52,7 +52,7 @@ pub(crate) fn shows_money(on: &Element) -> bool {
     let around = [&on.value, &on.ancestor, &on.first_text, &on.layer];
     let is_one = |text: &String| is_for_money(text) || text.chars().count() >= CUT;
     let is_untold = on.hidden.is_some() || dialog_of(on).ends_with('…');
-    asks_for_money(on) || around.into_iter().any(is_one) || agrees_to_more(on.name()) || is_untold
+    asks_for_money(on) || around.into_iter().any(is_one) || confirms(on.name()) || is_untold
 }
 
 fn is_for_money(name: &str) -> bool {

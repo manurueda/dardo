@@ -14,6 +14,7 @@ use crate::signs::{asks_for_money, is_about_money, shows_money};
 use crate::still::is_still;
 use crate::typed_line::is_a_sentence;
 use crate::verdict::{Action, Verdict};
+use crate::words::agrees_to_more;
 use crate::yes_or_no::{begins_with_a_yes, lets_a_payment_go, says_to_pay};
 
 impl Gate {
@@ -99,7 +100,7 @@ impl Gate {
         // There it is the words that do it, whatever stands around them.
         let runs_words = self.is_command(Some(on)) == Some(true) || takes_requests(on);
         let line = self.keyboard.run_by(cmd, held);
-        let says_so = || shows_money(on) || line.is_some_and(|line| is_about_money(&line));
+        let says_so = || agrees_to_more(on.name()) || shows_money(on) || line.is_some_and(|line| is_about_money(&line));
         let is_another_matter = asked.gives_money() || asked.is_after_a_payment() || self.user.behind(cmd).is_some();
         if !costs || runs_words || is_another_matter || says_so() {
             return false;

@@ -762,8 +762,9 @@ impl Gate {
                 reason: MAY_GO_OUT.into(),
                 ..verdict.or_stricter(Some(Verdict::confirm("").doing([Effect::Sends])))
             },
-            Some(false) => verdict.sending_nothing(),
-            None => verdict,
+            // Of what they said not to send only a question can come.
+            Some(false) if asked.wants_it_sent() => verdict.sending_nothing(),
+            _ => verdict,
         }
     }
 

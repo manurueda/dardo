@@ -432,6 +432,10 @@ async fn a_word_of_theirs_makes_no_payment_of_a_page_without_a_price() {
                 !asks_on(page(&["Lugo", "2 adults", "Address and search bar"], &on)).await,
                 "{what}"
             );
+            // The other buttons there say nothing of this one.
+            let mut window = page(&["Lugo"], &on).unwrap();
+            window.extend([element("AXButton", "Sign in"), element("AXLink", "Hacer check-in")]);
+            assert!(!asks_on(Some(window)).await, "{what}");
             for sign in [
                 "24,90 €",
                 "€",
