@@ -27,7 +27,8 @@ const PATIENCE: Duration = Duration::from_secs(5);
 /// How long an app may take to show a window. Some have none.
 pub(super) const SHOWS_WITHIN: Duration = Duration::from_secs(1);
 
-/// The same for one that has just started, or has to show what lies at a path.
+/// The same for one that has just started, or has to show what lies at a path,
+/// and for the settings to turn to a page.
 const STARTS_WITHIN: Duration = Duration::from_secs(5);
 
 const NOTHING_THERE: &str = "nothing lies at that path";
@@ -145,7 +146,10 @@ impl Runner {
         patience: Duration,
         ticket: &Ticket,
     ) -> Shows {
-        let until = Instant::now() + patience;
+        let start = Instant::now();
+        // The page before stands there until the next one has come. Those for privacy take their time.
+        let still_turns =
+            |now: Instant| now < start + STARTS_WITHIN && page.is_some_and(|page| self.shows_another(app.pid, page));
         let mut shows = Shows::AtOnce;
         loop {
             let now = Instant::now();
@@ -153,7 +157,8 @@ impl Runner {
             if is_there && page.is_none_or(|page| self.shows(app.pid, page)) {
                 return shows;
             }
-            if now >= until || !self.is_running(app) || !ticket.rest(LOOK) {
+            let is_over = now >= start + patience && !still_turns(now);
+            if is_over || !self.is_running(app) || !ticket.rest(LOOK) {
                 return Shows::NotYet;
             }
             shows = Shows::Since(now);
