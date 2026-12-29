@@ -1036,6 +1036,32 @@ mod tests {
         assert_eq!((ms.action, ms.waited), (Some(4000), Some(3500)));
     }
 
+    /// Nothing else says it: the words for that yes stand in quotes, like a name.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn a_question_that_waits_for_money_says_that_it_pays() {
+        let world = World::new();
+        let trace = world.begins("ask them whether we have the tickets");
+        let pays = Ask {
+            pays: Some("To pay, say “yes, pay”. Shall I?".into()),
+            ..risky("Shall I? Say “yes, pay”")
+        };
+        trace.asks(Asking::of_the_gate("press return", &pays));
+        after(85_100).await;
+        trace.answered(Some(&Reply::Yes));
+        world.runs(&trace, "press return");
+        drop(trace);
+        after(5000).await;
+        let expected = Question {
+            how: Asks::First,
+            rule: "risk 0.75 >= 0.6".into(),
+            does: vec!["pays".into()],
+            says: "Shall I? Say \"…\"".into(),
+            answer: Answer::Yes,
+            took_ms: 85_100,
+        };
+        assert_eq!(Order::from(world.order()).did[0].asked, [expected]);
+    }
+
     #[tokio::test(flavor = "local", start_paused = true)]
     async fn a_line_has_what_they_were_asked_about_it_and_what_they_said() {
         let world = World::new();

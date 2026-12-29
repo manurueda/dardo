@@ -27,12 +27,17 @@ pub struct Asking<'a> {
 impl<'a> Asking<'a> {
     /// `line`: as it was written.
     pub fn of_the_gate(line: &'a str, ask: &'a Ask) -> Asking<'a> {
+        let mut does = ask.does.clone();
+        // Whoever waits for "yes, pay" may only have a score that says so.
+        if ask.pays.is_some() {
+            does.insert(Effect::Pays);
+        }
         Asking {
             line,
             is_next: false,
             how: if ask.by_itself { Asks::Tells } else { Asks::First },
             rule: &ask.reason,
-            does: Effect::names(&ask.does),
+            does: Effect::names(&does),
             says: &ask.summary,
             hides: false,
         }
