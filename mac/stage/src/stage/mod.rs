@@ -360,7 +360,17 @@ impl Stage {
         self.speak(text, None, Voice::Heard, now);
     }
 
-    /// Nothing comes of what the user `said`, and `why` stands under it. It goes as their words do.
+    /// All that the user has said, once they have finished. They know what it was, so it goes soon.
+    pub fn whole_transcript(&mut self, text: &str, now: Instant) {
+        self.transcript(text, now);
+        self.change(|scene| {
+            if let Some(words) = &mut scene.bubble {
+                words.ends(now);
+            }
+        });
+    }
+
+    /// Nothing comes of what the user `said`, and `why` stands under it. It goes as their words do while they may go on.
     /// VoiceOver does not say it, or whoever talks with somebody in the room would hear it, too.
     pub fn leaves(&mut self, said: &str, why: &str, now: Instant) {
         let said = said.trim();
