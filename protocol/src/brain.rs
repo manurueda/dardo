@@ -908,6 +908,10 @@ pub struct OrderLine {
     /// What it acted on, as its app calls it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub on: Option<String>,
+    /// What kind of thing that is: `button`, as macOS calls it. `None`: nobody
+    /// knew of anything there, or it acts on nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
     /// The app it was for. `None`: that of the [order](Order::app).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub app: Option<String>,

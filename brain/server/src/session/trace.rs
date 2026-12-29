@@ -19,7 +19,7 @@ use dardo_gate::Reply;
 use dardo_kernel::clock::seconds;
 use dardo_kernel::noted::{NoNotes, Notes};
 use dardo_kernel::{FrameRing, Look, SessionClock};
-use dardo_lines::{Command, Verb};
+use dardo_lines::{Command, Element, Verb};
 use dardo_planner::{Ended, FrameHold, How, Journal, Posted};
 use serde_json::Value;
 use tokio::sync::watch;
@@ -130,6 +130,7 @@ impl Traces {
             names: None,
             asked: Questions::default(),
             to: None,
+            kind: None,
             last: None,
             ended: None,
             why: None,
@@ -270,7 +271,12 @@ impl Trace {
 
     /// The next line is for this app.
     pub fn is_for(&self, app: Option<String>) {
-        self.with(|draft, _| draft.to = app);
+        self.with(|draft, _| (draft.to, draft.kind) = (app, None));
+    }
+
+    /// And it acts on such a thing.
+    pub fn is_on(&self, thing: Option<&Element>) {
+        self.with(|draft, _| draft.kind = thing.map(Element::kind));
     }
 
     /// A line that does something in an app is on its way now.
@@ -448,6 +454,7 @@ mod tests {
     use dardo_kernel::Frame;
     use dardo_kernel::connection::Message;
     use dardo_lines::Grammar;
+    use dardo_lines::testing::element;
     use dardo_picture::Picture;
     use dardo_protocol::brain::{Answer, Asks, FrameMeta, Order, OrderBegan, OrderLine, Question};
     use dardo_text::tongue::Tongue;
@@ -615,18 +622,21 @@ mod tests {
         sleep(Duration::from_millis(ms))
     }
 
-    #[test]
-    fn a_line_for_another_app_than_that_of_the_order_says_which() {
+    #[tokio::test(flavor = "local")]
+    async fn a_line_says_on_what_kind_of_thing_it_was_and_in_which_other_app() {
         let world = World::new();
         let trace = world.begins("tell Nora about the note");
         for app in [Some("Notes"), Some("Mail"), None] {
             trace.is_for(app.map(String::from));
+            trace.is_on(app.map(|_| element("AXTextArea", "Message")).as_ref());
             world.runs(&trace, "press tab");
         }
         drop(trace);
         let order = Order::from(world.order());
-        let apps: Vec<_> = order.did.iter().map(|did| did.app.as_deref()).collect();
-        assert_eq!(apps, [Some("Notes"), None, None]);
+        let where_it_was = |did: &OrderLine| (did.app.clone(), did.kind.clone());
+        let [notes, area] = ["Notes", "textarea"].map(|name| Some(name.to_owned()));
+        let were: Vec<_> = order.did.iter().map(where_it_was).collect();
+        assert_eq!(were, [(notes, area.clone()), (None, area), (None, None)]);
     }
 
     #[tokio::test(flavor = "local", start_paused = true)]

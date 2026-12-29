@@ -141,8 +141,9 @@ impl RunHands {
         })
     }
 
-    /// What it types where a password, a card or a code belongs stays out of the record.
-    fn hides_what_it_types(&self, cmd: &Command, verdict: &Verdict) {
+    /// What the line is on. What it types where a password, a card or a code belongs stays out of the record.
+    fn notes(&self, cmd: &Command, verdict: &Verdict) {
+        self.trace.is_on(verdict.target.as_deref());
         let writes = cmd.typed().is_some() || !cmd.keys().is_empty();
         match verdict.target.as_deref().filter(|_| writes) {
             Some(target) if is_password(target) => self.trace.hides_words(),
@@ -410,7 +411,7 @@ impl Confirm for RunHands {
     }
 
     fn decided(&self, cmd: &Command, verdict: &Verdict) {
-        self.hides_what_it_types(cmd, verdict);
+        self.notes(cmd, verdict);
         let sends = cmd.presses_return() || verdict.is_a_message();
         self.is_a_message.set(sends && verdict.sends_to_somebody());
         let finished = SafetyEvent {
@@ -552,7 +553,7 @@ impl Confirm for RunHands {
     }
 
     fn holds_back(&self, cmd: &Command, verdict: &Verdict) {
-        self.hides_what_it_types(cmd, verdict);
+        self.notes(cmd, verdict);
     }
 }
 
