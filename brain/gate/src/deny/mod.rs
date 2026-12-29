@@ -2,13 +2,18 @@
 //! what they fetched from the network.
 //!
 //! Nothing here knows whether the text goes into a terminal or into a letter,
-//! so a match denies both.
+//! so a match denies both. Only where the gate knows that nothing runs it, in a
+//! document or a file that is open in an editor, they are asked instead.
 
 mod bash;
 mod escapes;
 mod patterns;
 mod readings;
 mod windows;
+
+use dardo_kernel::Platform;
+
+use crate::agent::join_continuations;
 
 pub(crate) use escapes::spells_command;
 pub(crate) use patterns::{FOLDER, REMOVES, WRAPPER};
@@ -24,6 +29,18 @@ pub(crate) fn runs_dardo(text: &str) -> bool {
 /// that gives up denies.
 pub fn deny_text(normalized: &str) -> bool {
     patterns::SHELL.is_match(normalized).unwrap_or(true)
+}
+
+/// Whether a shell of that system must never get this text.
+pub(crate) fn destroys(text: &str, platform: Platform) -> bool {
+    // normalize_for_deny keeps a space where a backslash continued the
+    // line; the shell keeps nothing (`su\` Return `do` is sudo).
+    let joined = join_continuations(text);
+    // The Windows check reads the raw text: normalize_for_deny drops
+    // backslashes, which are path separators there.
+    deny_text(&normalize_for_deny(text))
+        || (joined != text && deny_text(&normalize_for_deny(&joined)))
+        || (platform == Platform::Windows && windows_deny_text(text))
 }
 
 #[cfg(test)]

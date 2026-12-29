@@ -12,9 +12,10 @@ use dardo_lines::{Command, Verb};
 use dardo_text::text::{len, suffix};
 
 use crate::keys::{Held, typed_key};
-use crate::rules::Rules;
+use crate::rules::{DANGEROUS, Rules};
 use crate::verdict::Verdict;
 
+const WHOLE_LINE: &str = " (the whole typed line)";
 /// A longer line keeps its tail, and its Return asks.
 const CAP: usize = 4000;
 
@@ -28,18 +29,29 @@ pub(crate) struct TypedLine {
 }
 
 impl TypedLine {
-    /// What the rules say about the whole line, when `cmd` runs it.
-    pub(crate) fn check(&self, cmd: &Command, held: &Held, rules: &Rules) -> Option<Verdict> {
+    /// What the rules say about the whole line, when `cmd` runs it. `is_kept`: see `Rules::text_rules`.
+    pub(crate) fn check(&self, cmd: &Command, held: &Held, rules: &Rules, is_kept: bool) -> Option<Verdict> {
         if self.text.is_empty() && !self.overflow {
             return None;
         }
+        if is_kept && self.ends_one(cmd, held, rules) {
+            return Some(Verdict::deny(format!("{DANGEROUS}{WHOLE_LINE}")));
+        }
         let line = self.run_by(cmd, held)?;
-        if let Some(verdict) = rules.text_rules(&line) {
-            let reason = verdict.reason + " (the whole typed line)";
+        if let Some(verdict) = rules.text_rules(&line, is_kept) {
+            let reason = verdict.reason + WHOLE_LINE;
             return Some(Verdict { reason, ..verdict });
         }
         let too_long = format!("the typed line is over {CAP} characters, too long to check");
         self.overflow.then(|| Verdict::confirm(too_long).needing_yes())
+    }
+
+    /// What `cmd` types makes a command that destroys of the line that has begun. In a text that they keep they are asked
+    /// about those, and would read only the end of it: so it is written in one text, or not at all.
+    fn ends_one(&self, cmd: &Command, held: &Held, rules: &Rules) -> bool {
+        let ends = held.typed(cmd).and_then(|text| text.split(LINE_BREAKS).next());
+        let parts = [self.text.as_str(), ends.unwrap_or_default()];
+        !parts.iter().any(|part| part.trim().is_empty()) && rules.destroys(&parts.concat())
     }
 
     /// The whole line, with what `cmd` types itself. `None`: it does not run it.
@@ -156,7 +168,7 @@ mod tests {
     }
 
     fn verdict(so_far: &TypedLine, cmd: &Command, held: &Held) -> Option<Action> {
-        so_far.check(cmd, held, &RULES).map(|v| v.action)
+        so_far.check(cmd, held, &RULES, false).map(|v| v.action)
     }
 
     #[test]
@@ -179,11 +191,11 @@ mod tests {
                 typed("\n"),
                 line("press ctrl+m"),
             ] {
-                let said = so_far.check(&cmd, &nothing, &RULES).unwrap();
+                let said = so_far.check(&cmd, &nothing, &RULES, false).unwrap();
                 assert_eq!(said.action, action, "{:?} {cmd}", so_far.text);
                 assert!(said.reason.ends_with(" (the whole typed line)"), "{}", said.reason);
             }
-            assert_eq!(so_far.check(&line("press tab"), &nothing, &RULES), None);
+            assert_eq!(so_far.check(&line("press tab"), &nothing, &RULES, false), None);
         }
     }
 

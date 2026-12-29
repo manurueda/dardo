@@ -8,6 +8,7 @@ mod open;
 use std::cell::{Cell, RefCell};
 use std::mem::take;
 use std::rc::Rc;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use dardo_gate::{
     AskedFor, Asks, Effect, Effects, Looked, Reply, approves, asks_first, is_a_bare_no, is_another_try, is_still,
@@ -31,6 +32,12 @@ use super::repeating::OneYes;
 pub const MAX_WORDS: usize = 400;
 /// So many things that were opened can be "this".
 const MOST_OPENED: usize = 5;
+
+/// For one more request. No other one has it, whichever conversation that is of.
+fn next_number() -> u64 {
+    static REQUESTS: AtomicU64 = AtomicU64::new(1);
+    REQUESTS.fetch_add(1, Ordering::Relaxed)
+}
 
 /// What some lines are for.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -240,6 +247,8 @@ pub struct Asked {
     opened: RefCell<[Vec<String>; 2]>,
     /// Nothing came of that request yet: no line, and not even a question.
     is_new: Cell<bool>,
+    /// See [`AskedFor::of_request`]. `None`: they have asked for nothing yet.
+    request: Cell<Option<u64>>,
     /// Who gets the messages that are written where the model is, as far as
     /// anybody knows.
     reader: RefCell<Option<String>>,
@@ -267,15 +276,13 @@ pub struct Asked {
 
 impl Asked {
     pub fn once(cause: Cause) -> Rc<Asked> {
-        Rc::new(Asked {
-            once: Some(cause.into()),
-            ..Asked::default()
-        })
+        Asked::in_a_turn(cause, None)
     }
 
     /// The same for one turn of what goes on by itself.
     pub fn in_a_turn(cause: Cause, one_yes: Option<Rc<OneYes>>) -> Rc<Asked> {
         Rc::new(Asked {
+            request: Some(cause.asked.request().unwrap_or_else(next_number)).into(),
             once: Some(cause.into()),
             one_yes,
             ..Asked::default()
@@ -829,10 +836,14 @@ impl Asked {
         // is a request of its own.
         let says_no_more = |last: &Said| wants_it_kept(&last.words) && AskedFor::in_words("").allows(&last.words);
         let is_it = nothing_came && said.last().is_some_and(says_no_more);
+        let goes_on = goes_on || is_it || refers_back(words);
+        if complete && !goes_on {
+            self.request.set(Some(next_number()));
+        }
         said.push(Said {
             words: words.into(),
             complete,
-            goes_on: goes_on || is_it || refers_back(words),
+            goes_on,
             to: self.told.borrow().clone(),
             settled: Effects::new(),
             looked_at: Effects::new(),
@@ -880,6 +891,11 @@ impl Asked {
             opened: self.opened.borrow().concat(),
             ..Theirs::request(&cause.task)
         })
+    }
+
+    /// What they asked for, with its number. Whatever is handed on of it has the same one.
+    pub fn asked_for(&self) -> AskedFor {
+        self.cause().asked.of_request(self.request.get())
     }
 
     pub fn cause(&self) -> Cause {
@@ -1094,6 +1110,7 @@ impl Drop for UnderWay {
 
 #[cfg(test)]
 pub(crate) mod tests {
+    use std::collections::BTreeSet;
     use std::slice;
     use std::time::Duration;
 
@@ -1725,6 +1742,31 @@ pub(crate) mod tests {
             ..Cause::default()
         };
         assert_eq!(Asked::once(job).in_their_words(), None);
+    }
+
+    #[test]
+    fn every_request_has_a_number_and_a_job_that_of_its_conversation() {
+        let number = |asked: &Asked| asked.asked_for().request();
+        let job = |asked: AskedFor| {
+            Asked::once(Cause {
+                asked,
+                ..Cause::default()
+            })
+        };
+        let they = Asked::default();
+        assert_eq!(number(&they), None);
+        they.hear("write the script", true, false);
+        let first = number(&they);
+        they.hear(&"and a line below it ".repeat(MAX_WORDS), true, true);
+        they.hear("and now", false, false);
+        assert_eq!([number(&they), number(&job(they.asked_for()))], [first; 2]);
+        they.hear("open Notes", true, false);
+        let by_itself = || number(&job(AskedFor::by_itself()));
+        let all: BTreeSet<u64> = [first, number(&they), by_itself(), by_itself()]
+            .into_iter()
+            .flatten()
+            .collect();
+        assert_eq!(all.len(), 4);
     }
 
     #[test]

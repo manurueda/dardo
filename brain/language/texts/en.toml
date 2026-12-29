@@ -1041,6 +1041,10 @@ nothing_paid = "I paid nothing: the payment is no longer on the screen."
 may_be_paid = "I have pressed {it} already, and I can't tell whether it was paid."
 # The same where the button has no name.
 may_be_paid_unnamed = "I have pressed something already, and I can't tell whether it was paid."
+# With their yes Dardo has written a command that destroys something into a file, such as “rm -rf old”. What it is about to
+# press or open now can be what runs that file, and nobody knows whether it is. The question whether to press it stands behind
+# this.
+may_run = "This may run {command}."
 
 # They said something that is neither a yes nor a no. "question" is "yes_or_no", or "to_pay".
 heard = "I heard {heard}. {question}"

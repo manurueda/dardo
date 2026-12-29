@@ -1154,6 +1154,51 @@ async fn what_they_let_go_is_typed_only_where_the_keys_were() {
     }
 }
 
+/// They are asked about it because it goes into a file, where nothing runs it. On a Mac, too, they can click into a
+/// terminal before they say yes.
+#[tokio::test(start_paused = true)]
+async fn a_script_goes_into_the_file_they_said_yes_to() {
+    let area = |app: &str, name: &str| {
+        Some(Arc::new(Element {
+            app: app.into(),
+            ..element("AXTextArea", name)
+        }))
+    };
+    let code = "com.microsoft.VSCode";
+    let file = area(code, "clean_up.sh, preview");
+    for (has, runs) in [
+        (file.clone(), true),
+        (area(code, "clean_up.sh"), true),
+        (area(code, "other.sh"), false),
+        (area(code, "Terminal 1, zsh"), false),
+        (area("com.apple.Terminal", "shell"), false),
+        (None, false),
+    ] {
+        let world = World {
+            asks: Asks::AtOnce,
+            ..World::new(settings())
+        };
+        world.hands.keys.replace(file.clone());
+        world.user.thinks.set(Duration::from_secs(3));
+        let moves = async {
+            sleep(Duration::from_secs(1)).await;
+            world.hands.keys.replace(has.clone());
+        };
+        let runner = world.runner();
+        let lines = ["type \"rm -rf old\\n\"".to_owned()];
+        let (log, ()) = LocalSet::new()
+            .run_until(futures_util::future::join(runner.act(&lines), moves))
+            .await;
+        let told = log.unwrap()[0].to_string();
+        assert_eq!(
+            *world.user.asked.borrow(),
+            ["Type “rm -rf old” in “clean_up.sh, preview”?"]
+        );
+        assert_eq!(world.hands.ran().len(), usize::from(runs), "{has:?}: {told}");
+        assert_eq!(told.contains("what had the keys lost them"), !runs, "{told}");
+    }
+}
+
 #[tokio::test(start_paused = true)]
 async fn a_line_for_a_screen_that_is_gone_does_not_run() {
     let world = World::new(settings());

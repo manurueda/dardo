@@ -84,6 +84,19 @@ const NOT_THEIRS: &str = "nothing of that is in what the user said, and only wha
                           what stands on the screen. If they asked for it, write it in their words. If not, ask them \
                           whether they want it, with all of it in the question: a yes to that makes it theirs";
 
+/// A script by which something is destroyed runs only with a yes, and nobody is there to give it an hour later.
+pub const MAY_RUN_IT: &str = "nothing goes on yet: you have written a command that destroys something for this same \
+                              request, and that could run it with nobody there. Tell them so, and that they can ask \
+                              for this by itself, once they have looked at what you wrote";
+
+/// Not only that they are told of something, or that something changes later.
+pub fn does_something(line: &Repeating) -> bool {
+    match line {
+        Repeating::Begins(every) => every.kind == RepeatKind::Does || every.then.is_some(),
+        Repeating::Changes { to, .. } => *to == Change::Now,
+    }
+}
+
 /// What a line of a model begins or changes, for what the user `said`. `turn`: whoever has it may ask them. The answer is
 /// for the model, and so is the error. After their no it is an error, whatever goes on then, and so it is where they are
 /// asked each time: nobody hears what the model said of it in the same breath, when it did not know of that yet.

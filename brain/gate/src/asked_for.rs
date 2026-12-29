@@ -122,6 +122,8 @@ pub struct AskedFor {
     is_in_doubt: bool,
     /// See [`AskedFor::looked_at`].
     before_a_look: Option<Box<AskedFor>>,
+    /// See [`AskedFor::of_request`].
+    request: Option<u64>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -281,6 +283,25 @@ impl AskedFor {
             tongue,
             ..self
         }
+    }
+
+    /// The number of this request, where somebody counts them: no other one has it. What they say more of a long one is of
+    /// it still when its first words are forgotten, and a job that goes by itself has no words of theirs at all.
+    pub fn of_request(mut self, request: Option<u64>) -> AskedFor {
+        self.request = request;
+        self
+    }
+
+    /// See [`AskedFor::of_request`].
+    pub fn request(&self) -> Option<u64> {
+        self.request
+    }
+
+    /// It is the request that it was `then`, whatever they have said to it since.
+    pub(crate) fn is_still(&self, then: &AskedFor) -> bool {
+        let is_counted = then.request.is_some() && self.request == then.request;
+        let is_said = !then.said.is_empty() && self.said.starts_with(&then.said);
+        self.program == then.program && (is_counted || is_said)
     }
 
     /// They went on, in these words.
@@ -700,7 +721,7 @@ impl AskedFor {
     /// For a model that goes on with it, and does not look twice.
     pub fn before_a_look(self) -> AskedFor {
         match self.before_a_look {
-            Some(before) => *before,
+            Some(before) => before.of_request(self.request),
             None => self,
         }
     }

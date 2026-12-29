@@ -137,7 +137,7 @@ fn every_line_gets_its_verdict() {
         };
         let mutating = rules(RiskCheck::Mutating);
         let verdict = mutating
-            .rule_check(&cmd, &held)
+            .rule_check(&cmd, &held, false)
             .map(|v| (v.action.as_str().to_owned(), v.reason));
         let scored = [mutating, rules(RiskCheck::Off)].map(|rules| rules.needs_risk_check(&cmd, &held));
         let unasked = mutating.without_confirmations(&cmd, Verdict::confirm("risky"), &held, None);

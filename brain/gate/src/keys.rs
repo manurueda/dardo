@@ -13,7 +13,7 @@ const MOVING_KEYS: &[Key] = &[
 pub(crate) const MODIFIER_KEYS: &[&str] = &["cmd", "control", "option", "shift", "fn"];
 
 /// Alone it does nothing to an app or a file: it moves around, or changes the sound, the brightness or the music.
-pub(crate) fn is_safe(key: Key) -> bool {
+pub(crate) fn is_safe(key: &str) -> bool {
     MOVING_KEYS.contains(&key) || is_media(key)
 }
 

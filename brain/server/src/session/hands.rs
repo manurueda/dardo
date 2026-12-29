@@ -7,6 +7,7 @@ use std::sync::Arc;
 
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
+use dardo_gate::rules::{DANGEROUS, TOO_MUCH};
 use dardo_gate::{Action, Ask, AskedFor, Confirm, Effects, Looked, Reply, Verdict, hides, is_password};
 use dardo_instant::Last;
 use dardo_kernel::{Frame, FrameRing, SessionClock};
@@ -389,7 +390,7 @@ impl Hands for RunHands {
 
 impl Confirm for RunHands {
     fn asked_for(&self) -> AskedFor {
-        let asked = self.asked.cause().asked.told_in(self.client.tongue.for_a_question());
+        let asked = self.asked.asked_for().told_in(self.client.tongue.for_a_question());
         let asked = asked
             .with_a_payment(self.asked.may_be_paid())
             .with_another_try(self.asked.was_refused())
@@ -428,6 +429,13 @@ impl Confirm for RunHands {
 
     fn ask(&self, mut ask: Ask) -> LocalBoxFuture<'_, Reply> {
         Box::pin(async move {
+            if ask.is_read_whole {
+                match self.client.shows_all(&ask.summary).await {
+                    Some(true) => {}
+                    Some(false) => return Reply::Unasked(TOO_MUCH.into()),
+                    None => return Reply::Unasked(DANGEROUS.into()),
+                }
+            }
             let one_yes = self.asked.one_yes();
             let (mut for_good, mut in_parts) = (None, None);
             if let Some(one_yes) = &one_yes {

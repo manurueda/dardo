@@ -98,6 +98,14 @@ What counts, above all:
   command: letters spelled in escape codes, or a line that starts another agent. For
   everything else there is "Ask me" under "Before it acts" in the settings: choose it
   when you leave the agent alone, or with pages you do not trust.
+- **Commands that destroy.** Those it knows, such as `rm -rf` and `sudo`, it never types
+  into a terminal, and there are others that it does not know. On the Mac it types one
+  into a file that is open in an editor after your yes, and shows you the command before.
+  Until your next request it then writes on, saves and moves about in that file without
+  asking, and asks before everything else that it presses, opens or types in a terminal:
+  what it has written does not run without another yes, and the question says what that
+  would run. A later "run my script" is an order of its own, and like most of what you
+  ask for it runs without a question.
 - **Your money.** It goes out by a yes that says so, "yes, pay" or "buy it", and never
   by "yes" or by silence. Whoever says the whole of it near the microphone is believed,
   and so is a click on **Yes**. The question waits until you answer. After your yes

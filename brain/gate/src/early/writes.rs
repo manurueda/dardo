@@ -11,16 +11,13 @@ use dardo_text::text::{lower, strip};
 use super::presses::takes_the_caret;
 use super::{Grows, Seen};
 use crate::fields::{
-    DOCUMENT_APPS, hides, is_address_bar, is_mail_body, is_search, is_terminal, keeps_return, reads_like_a_chat,
-    takes_answers,
+    DOCUMENT_APPS, WITH_AN_ASSISTANT, hides, is_address_bar, is_mail_body, is_search, is_terminal, keeps_return,
+    reads_like_a_chat, takes_answers,
 };
 
 /// Programs for mail, by their ids in small letters. On a page a field can be called like the text of a mail and be a chat,
 /// where the other side reads each letter.
 const FOR_MAIL: [&str; 2] = ["com.apple.mail", "com.microsoft.outlook"];
-
-/// It has documents, and a box for an assistant beside them that is a field like any other.
-const WITH_AN_ASSISTANT: &str = "md.obsidian";
 
 /// What a field is, as far as that says what becomes of a text in it.
 #[derive(Clone, Copy, PartialEq)]

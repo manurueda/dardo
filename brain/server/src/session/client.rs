@@ -753,27 +753,27 @@ impl Client {
     /// How a card shows all of this question: in one sentence, or else in parts on a card of its own. `None`: it cuts some
     /// of it off either way, and nobody can say yes for good to that. An app that does not know may cut it.
     pub async fn fits(&self, (summary, message): (String, ToSend)) -> Option<Wording> {
-        let sentence = AxQuery {
-            fits: Some(summary.clone()),
-            ..AxQuery::default()
-        };
-        if self.shows_all(sentence).await {
+        if self.shows_all(&summary).await == Some(true) {
             return Some(summary.into());
         }
         let parts = AxQuery {
             fits_message: Some(message.clone()),
             ..AxQuery::default()
         };
-        let fits = self.shows_all(parts).await;
+        let fits = self.ask(parts, FITS_WITHIN).await?.fits == Some(true);
         fits.then_some(Wording {
             summary,
             message: Some(message),
         })
     }
 
-    async fn shows_all(&self, of: AxQuery) -> bool {
-        let found = self.ask(of, FITS_WITHIN).await;
-        found.is_some_and(|found| found.fits == Some(true))
+    /// Whether the card of a question shows all of these words in one sentence. `None`: an app that does not know.
+    pub async fn shows_all(&self, words: &str) -> Option<bool> {
+        let query = AxQuery {
+            fits: Some(words.into()),
+            ..AxQuery::default()
+        };
+        self.ask(query, FITS_WITHIN).await?.fits
     }
 
     /// What has the keys once they are where the last line put them, of an app

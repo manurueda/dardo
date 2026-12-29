@@ -118,6 +118,9 @@ pub(crate) const DOCUMENT_APPS: &[&str] = &[
     "md.obsidian",
     "net.shinyfrog.bear",
 ];
+/// It has documents, and a box for an assistant beside them that is a field like any other.
+pub(crate) const WITH_AN_ASSISTANT: &str = "md.obsidian";
+
 /// Code editors also hold AI chat boxes and terminals, all text areas too.
 /// Only the editor itself, named as one (`EDITOR_AREA`), is exempt.
 const CODE_EDITOR_APPS: &[&str] = &[
@@ -193,6 +196,13 @@ static NEW_TEXT: LazyLock<Regex> = LazyLock::new(|| {
 /// How a code editor's text area names itself: Xcode's "Source Editor", VS
 /// Code's and Cursor's "Editor content; ...", JetBrains' "Editor for <file>".
 static EDITOR_AREA: LazyLock<Regex> = LazyLock::new(|| begins_with("source editor|editor content|editor for"));
+/// VS Code and Cursor call the text of a file by its name: "clean_up.sh, preview, Editor Group 2", where all behind the
+/// comma is in the language of the program. "Editor content" is any other of theirs: a chat, or a cell that runs.
+static OPEN_FILE: LazyLock<Regex> = LazyLock::new(|| {
+    let file = r"[\w.()\[\]+@~-]*\.[a-z0-9]{1,12}|dockerfile|makefile|untitled-\d+";
+    compile(&format!(r"\A(?:{file})(?:,|\z)"), IGNORE_CASE)
+});
+const NAMES_ITS_FILE: &[&str] = &["com.microsoft.vscode", "com.todesktop.230313mzl4w4u92"];
 /// A chat or prompt box, where Return sends, or a terminal, where it runs the
 /// line.
 static CHAT_OR_TERMINAL: LazyLock<Regex> = LazyLock::new(|| {
@@ -414,7 +424,8 @@ pub(crate) fn is_terminal(element: &Element) -> bool {
     let around = [element.name(), &element.ancestor, &element.dialog];
     let is_app = element.app().is_some_and(apps::is_terminal);
     let is_called_so = || around.into_iter().any(|name| NAMES.is_match(&name.replace('_', " ")));
-    is_app || is_called_so() && !is_the_text_of_a_document(element)
+    let is_a_text = || is_the_text_of_a_document(element) || is_an_open_file(element);
+    is_app || is_called_so() && !is_a_text()
 }
 
 /// What a Return does there depends on what was typed.
@@ -447,7 +458,42 @@ pub fn gets_to_nobody(element: &Element) -> bool {
 fn is_document(element: &Element, app: &str) -> bool {
     let is_editor = || element.names().into_iter().any(|name| EDITOR_AREA.is_match(name));
     let is_known = DOCUMENT_APPS.contains(&app) || (CODE_EDITOR_APPS.contains(&app) && is_editor());
-    is_known && !reads_like_a_chat(element)
+    is_known && !reads_like_a_chat(element) || is_an_open_file(element)
+}
+
+/// The text of a file, by its name. "chat.ts" is no chat and "bash.sh" no terminal: only what is around it can say that it
+/// is one.
+fn is_an_open_file(element: &Element) -> bool {
+    let is_file = |name: &str| OPEN_FILE.is_match(name);
+    let around = [&element.ancestor, &element.dialog, &element.layer].map(String::as_str);
+    let is_beside = around.into_iter().any(|name| !is_file(name) && names_a_chat(name));
+    let app = element.app().map(lower);
+    app.is_some_and(|app| NAMES_ITS_FILE.contains(&app.as_str())) && is_file(element.name()) && !is_beside
+}
+
+/// What is written there is a text that they keep, and nothing runs it: a document, or a file in an editor. Only where that
+/// is sure. JetBrains may call the field of a chat like a file, and nobody has looked.
+fn keeps_a_text(element: &Element) -> bool {
+    let is_editor = |app: &str| match app {
+        WITH_AN_ASSISTANT => false,
+        "com.apple.dt.xcode" => lower(element.name()) == "source editor",
+        app => DOCUMENT_APPS.contains(&app) || QUIET_APPS.contains(&app),
+    };
+    let is_in_one = || element.app().is_some_and(|app| is_editor(&lower(app))) && !reads_like_a_chat(element);
+    let is_a_text = is_an_open_file(element) || is_the_text_of_a_document(element) || is_in_one();
+    keeps_return(element) && !is_terminal(element) && is_a_text
+}
+
+/// All of these are that, and there is one.
+pub(crate) fn keep_a_text(elements: &[Arc<Element>]) -> bool {
+    !elements.is_empty() && elements.iter().all(|element| keeps_a_text(element))
+}
+
+/// What has the keys now is the text that had them, and still one that they keep.
+pub fn is_the_same_text(had: &Element, has: &Element) -> bool {
+    // An editor says less behind the name of a file once something is written in it.
+    let name = |element: &Element| element.name().split(',').next().map(str::to_owned);
+    had.app == has.app && name(had) == name(has) && keeps_a_text(has)
 }
 
 fn is_quiet(element: &Element, app: &str) -> bool {
@@ -466,9 +512,12 @@ pub(crate) fn are_quiet(elements: &[Arc<Element>]) -> bool {
 /// Itself or what is around it: a chat, a prompt or a terminal.
 pub(crate) fn reads_like_a_chat(element: &Element) -> bool {
     let around = [&element.ancestor, &element.dialog, &element.layer].map(String::as_str);
-    // "terminal_output" is a terminal.
-    let sends = |text: &str| CHAT_OR_TERMINAL.is_match(&text.replace('_', " "));
-    element.names().into_iter().chain(around).any(sends)
+    element.names().into_iter().chain(around).any(names_a_chat)
+}
+
+/// "terminal_output" is a terminal.
+fn names_a_chat(name: &str) -> bool {
+    CHAT_OR_TERMINAL.is_match(&name.replace('_', " "))
 }
 
 /// One of its own names has the whole word for a chat or a prompt in it: "Search posts" and "Postcode" do not. What is

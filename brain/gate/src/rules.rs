@@ -8,20 +8,37 @@ use std::sync::Arc;
 use dardo_kernel::Platform;
 use dardo_kernel::config::RiskCheck;
 use dardo_lines::itself::names_a_file;
-use dardo_lines::keys::{has_line_break, is_modifier};
+use dardo_lines::keys::{LINE_BREAKS, has_line_break, is_modifier};
 use dardo_lines::way::titles;
 use dardo_lines::{Command, Deed, Element, Hold, Verb, quote};
 
-use crate::agent::{Launch, join_continuations, launch, names_a_choice};
+use crate::agent::{Launch, launch, names_a_choice};
 use crate::combos::Combos;
-use crate::deny::{deny_text, normalize_for_deny, runs_dardo, spells_command, windows_asks, windows_deny_text};
+use crate::deny::{destroys, normalize_for_deny, runs_dardo, spells_command, windows_asks};
 use crate::effect::Effect;
 use crate::fields::{are_quiet, keeps_return, return_may_send, takes_text};
 use crate::harmless::only_shows;
 use crate::keys::{Held, is_focus_key, is_safe, keys_of};
-use crate::typed_line::is_a_sentence;
+use crate::question::shows_all;
+use crate::typed_line::{is_a_sentence, leaves_field_at};
 use crate::verdict::{Action, Verdict};
 use crate::words::button_does;
+
+pub const DANGEROUS: &str = "dangerous shell text";
+/// For the model.
+const BEHIND_A_TAB: &str = "a Tab in it may leave this file: type what is before it, press tab, then type the rest";
+pub const TOO_MUCH: &str =
+    "the question about it cannot show all of that: type fewer such commands at once, each on one line";
+
+/// With the keys of Vim an editor takes ":!rm old" and "!!rm old" for orders, and for no lines of the file. "![" begins a
+/// picture in a text.
+pub(crate) fn is_for_vim(text: &str) -> bool {
+    let is_told = |line: &str| {
+        let order = line.trim_start().strip_prefix([':', '!']);
+        order.is_some_and(|order| order.starts_with(|c: char| c != '[' && !c.is_whitespace()))
+    };
+    text.split(LINE_BREAKS).any(is_told)
+}
 
 #[derive(Debug, Clone, Copy)]
 pub struct Rules {
@@ -36,22 +53,14 @@ impl Rules {
     }
 
     /// What the rules say about typed text: one `type` line, or the whole line
-    /// typed before a Return.
-    pub(crate) fn text_rules(&self, text: &str) -> Option<Verdict> {
+    /// typed before a Return. `is_kept`: it goes into a text that nothing runs,
+    /// where `writes` says what becomes of a dangerous one.
+    pub(crate) fn text_rules(&self, text: &str, is_kept: bool) -> Option<Verdict> {
         let windows = self.platform == Platform::Windows;
-        let normalized = normalize_for_deny(text);
-        // normalize_for_deny keeps a space where a backslash continued the
-        // line; the shell keeps nothing (`su\` Return `do` is sudo).
-        let joined = join_continuations(text);
-        // The Windows check reads the raw text: normalize_for_deny drops
-        // backslashes, which are path separators there.
-        if deny_text(&normalized)
-            || (joined != text && deny_text(&normalize_for_deny(&joined)))
-            || (windows && windows_deny_text(text))
-        {
-            return Some(Verdict::deny("dangerous shell text"));
+        if !is_kept && self.destroys(text) {
+            return Some(Verdict::deny(DANGEROUS));
         }
-        let agent = launch(text, &normalized);
+        let agent = launch(text, &normalize_for_deny(text));
         if agent == Some(Launch::Unchecked) {
             return Some(Verdict::deny("starts another Dardo agent with its checks off"));
         }
@@ -74,6 +83,23 @@ impl Rules {
         }
     }
 
+    /// Whether a shell must never get this text.
+    pub(crate) fn destroys(&self, text: &str) -> bool {
+        destroys(text, self.platform)
+    }
+
+    /// Such a text on its way into one that they keep. Whether it is written there is theirs to say, whatever they chose:
+    /// somebody can run it later. Nobody is asked about what the card cannot show, nor about what a Tab may take into a
+    /// field that nobody knows.
+    fn writes(&self, text: &str) -> Option<Verdict> {
+        self.destroys(text).then(|| match leaves_field_at(text) {
+            _ if is_for_vim(text) => Verdict::deny(DANGEROUS),
+            Some(_) => Verdict::deny(format!("{DANGEROUS}, and {BEHIND_A_TAB}")),
+            None if shows_all(text, self.platform) => Verdict::confirm("writes a command that destroys").needing_yes(),
+            None => Verdict::deny(format!("{DANGEROUS}, and {TOO_MUCH}")),
+        })
+    }
+
     /// What they say besides about a line that a terminal runs.
     pub(crate) fn of_a_run(&self, line: &str) -> Option<Verdict> {
         // "Make Dardo use less memory" is for Claude Code, or whoever reads there, and chooses nobody.
@@ -88,8 +114,12 @@ impl Rules {
     }
 
     /// Never, or only after asking. `None`: the rules have nothing to say.
-    pub fn rule_check(&self, cmd: &Command, held: &Held) -> Option<Verdict> {
+    /// `is_kept`: what it types goes into a text that nothing runs.
+    pub fn rule_check(&self, cmd: &Command, held: &Held, is_kept: bool) -> Option<Verdict> {
         let text = cmd.typed().unwrap_or_default();
+        // With a key held down it is no text.
+        let is_kept = is_kept && held.is_empty();
+        let writes = is_kept.then(|| self.writes(text)).flatten();
         // Each line break is a Return: with those keys, and Cmd+Return sends,
         // or wherever the Tab went. Else it asks where a Return does (`floor`).
         let returns = has_line_break(text) && (!held.is_empty() || text.contains('\t'));
@@ -99,7 +129,7 @@ impl Rules {
         let chords = held
             .chords(cmd)
             .flat_map(|keys| [combos.never(&keys), combos.asks(&keys)]);
-        let by_text = self.text_rules(text).into_iter().chain(opens);
+        let by_text = self.text_rules(text, is_kept).into_iter().chain(writes).chain(opens);
         let all = by_text.chain(returns).chain(chords.flatten());
         all.reduce(|first, next| first.or_stricter(Some(next)))
     }
@@ -236,7 +266,7 @@ mod tests {
 
     /// "confirm: why", or "" when the rules have nothing to say.
     fn says(platform: Platform, held: &[&str], cmd: &Command) -> String {
-        let verdict = rules(platform).rule_check(cmd, &held.iter().collect());
+        let verdict = rules(platform).rule_check(cmd, &held.iter().collect(), false);
         verdict.map_or(String::new(), |v| format!("{}: {}", v.action.as_str(), v.reason))
     }
 
@@ -451,7 +481,7 @@ mod tests {
             ("echo $((1<<2))\n$'\\x73'udo ls", Action::Deny),
             ("((x=1<<2))\n$'\\x73'udo ls", Action::Deny),
         ] {
-            let verdict = rules(MAC).text_rules(text);
+            let verdict = rules(MAC).text_rules(text, false);
             assert_eq!(verdict.map(|v| v.action), Some(action), "{text}");
         }
         for text in [
@@ -464,7 +494,7 @@ mod tests {
             "grep 'a$' f",
             "cat <<EOF\nhello $USER\nEOF",
         ] {
-            let verdict = rules(MAC).text_rules(text);
+            let verdict = rules(MAC).text_rules(text, false);
             assert_eq!(verdict, None, "{text}");
         }
     }
@@ -487,7 +517,11 @@ mod tests {
         ] {
             let asks = Verdict::confirm("is about a file of Dardo itself");
             let asks = asks.doing([Effect::Itself]).needing_yes();
-            assert_eq!(rules(platform).rule_check(&cmd, &held), Some(asks.clone()), "{cmd}");
+            assert_eq!(
+                rules(platform).rule_check(&cmd, &held, false),
+                Some(asks.clone()),
+                "{cmd}"
+            );
             let off = rules(platform).without_confirmations(&cmd, asks.clone(), &held, None);
             assert_eq!(off, asks, "{cmd}");
         }
@@ -541,7 +575,7 @@ mod tests {
             ),
         ] {
             let cmd = typed(text);
-            let verdict = rules(platform).rule_check(&cmd, &held).unwrap();
+            let verdict = rules(platform).rule_check(&cmd, &held, false).unwrap();
             assert_eq!(verdict, Verdict::confirm(why).needing_yes(), "{text}");
             let off = rules(platform).without_confirmations(&cmd, verdict.clone(), &held, None);
             assert_eq!(off, verdict, "{text}");

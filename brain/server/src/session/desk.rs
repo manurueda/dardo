@@ -116,7 +116,7 @@ impl LiveDesk {
             if order.needs_an_app() {
                 place.works();
             }
-            let by_another = (!are_theirs).then(|| asked.cause().asked);
+            let by_another = (!are_theirs).then(|| asked.asked_for());
             order.run(&place, turn, &asked, by_another).await
         });
         Order {
@@ -398,7 +398,7 @@ impl Desk for LiveDesk {
 
     fn delegate(&self, job: &str) -> Result<Delegated, String> {
         let wanted = Wanted {
-            asked: Some(self.asked.cause().asked),
+            asked: Some(self.asked.asked_for()),
             open: Some(self.asked.leaves_open()),
             trace: self.spoken.trace(),
             ..Wanted::new(job, Origin::Model)
@@ -442,8 +442,11 @@ impl Desk for LiveDesk {
         Box::pin(async move {
             self.is_for_them()?;
             let said = self.asked.in_their_words().unwrap_or_default();
-            let asks_first = self.asked.cause().asked.asks_first();
-            repeating::wants(&self.place, || self.turn(), line, &said, asks_first).await
+            let asked = self.asked.asked_for();
+            if repeating::does_something(&line) && self.place.client.keyboard.has_script(&asked) {
+                return Err(repeating::MAY_RUN_IT.into());
+            }
+            repeating::wants(&self.place, || self.turn(), line, &said, asked.asks_first()).await
         })
     }
 

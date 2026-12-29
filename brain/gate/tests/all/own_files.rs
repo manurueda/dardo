@@ -18,9 +18,10 @@ use futures_util::future::{LocalBoxFuture, ready};
 
 const WAYS: [Asks; 4] = [Asks::First, Asks::Announces, Asks::AtOnce, Asks::Never];
 
-/// Somebody who says yes to all of it.
+/// Somebody who says the same to all of it.
 struct User {
     asked_for: AskedFor,
+    says: Reply,
     /// What goes by itself has no question mark.
     read: RefCell<Vec<String>>,
 }
@@ -38,7 +39,7 @@ impl Confirm for User {
 
     fn ask(&self, ask: Ask) -> LocalBoxFuture<'_, Reply> {
         self.read.borrow_mut().push(ask.summary);
-        Box::pin(ready(Reply::Yes))
+        Box::pin(ready(self.says.clone()))
     }
 
     fn settles(&self, _: &Effects) {}
@@ -47,8 +48,20 @@ impl Confirm for User {
 /// What they read about each of these lines, one after the other: nothing when it just runs, or that it is "refused".
 /// `on`: what has the keys, if anybody knows.
 async fn questions(asks: Asks, asked_for: &AskedFor, on: Option<&Arc<Element>>, lines: &[&str]) -> Vec<String> {
+    let lines: Vec<_> = lines.iter().map(|text| (*text, on)).collect();
+    answered(asks, asked_for, Reply::Yes, &lines).await
+}
+
+/// The same of somebody who `says` this, and each line has what it lands on beside it.
+pub(crate) async fn answered(
+    asks: Asks,
+    asked_for: &AskedFor,
+    says: Reply,
+    lines: &[(&str, Option<&Arc<Element>>)],
+) -> Vec<String> {
     let user = Rc::new(User {
         asked_for: asked_for.clone(),
+        says,
         read: RefCell::default(),
     });
     let settings = Settings {
@@ -64,18 +77,17 @@ async fn questions(asks: Asks, asked_for: &AskedFor, on: Option<&Arc<Element>>, 
     };
     let sees_no_risk = Rc::new(ScriptedDecider::default());
     let gate = Gate::new(Some(sees_no_risk), user.clone(), settings, Rc::new(Keyboard::default()));
-    let landing = Landing {
-        targets: on.into_iter().cloned().collect(),
-        ..Landing::default()
-    };
     let mut read = vec![];
-    for text in lines {
+    for (text, on) in lines {
+        let landing = Landing {
+            targets: on.iter().copied().cloned().collect(),
+            ..Landing::default()
+        };
         let cmd = line(text);
         let verdict = gate.assess(&cmd, None, "", &landing, true).await;
-        read.push(match gate.finalize(&cmd, verdict).await.action {
-            Action::Deny => "refused".into(),
-            _ => user.read.take().concat(),
-        });
+        let is_refused = gate.finalize(&cmd, verdict).await.action == Action::Deny;
+        let refused = if is_refused { "refused" } else { "" };
+        read.push(user.read.take().concat() + refused);
     }
     read
 }
