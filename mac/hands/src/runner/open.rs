@@ -68,7 +68,7 @@ impl Runner {
         ticket: &Ticket,
     ) -> Result<(Done, i32), Refusal> {
         let asked = Instant::now();
-        let since = self.begins();
+        let since = (!is_drive).then(|| self.begins());
         let mut done = Done::since(asked);
         let running = self.desk.apps();
         self.may_come_up(|runner| runner.acts_by_itself(opening), ticket)?;
@@ -108,7 +108,7 @@ impl Runner {
             Opening::Place(Place::Folder(_)) => {}
             // It stays behind, so nothing else says where the next keys go.
             _ if !is_drive => {
-                if let Some(app) = app {
+                if let Some((app, since)) = app.zip(since) {
                     self.went_to(app);
                     self.works_in_front(app.pid, since);
                 }

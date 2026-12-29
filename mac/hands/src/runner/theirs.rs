@@ -22,8 +22,10 @@ const THEIRS: &str = "another window of that app has its keys, so nothing was do
 pub(super) struct Since {
     /// How often the user had touched it.
     touches: u32,
-    /// The numbers of all windows.
+    /// The numbers of the windows on the screens.
     windows: Vec<u32>,
+    /// The one with the keys, of the app in front: the user is there.
+    keys: Option<Handle>,
 }
 
 /// The window that the lines work in.
@@ -35,13 +37,19 @@ pub(super) struct WorksIn {
     touches: u32,
     /// The windows there were when a line named something in this one. `None`: it had the keys, and some went there.
     named: Option<Vec<u32>>,
+    /// Those that had the keys while a line worked in another one: there the user writes.
+    theirs: Vec<Handle>,
 }
 
 impl Runner {
     pub(super) fn begins(&self) -> Since {
+        let touches = self.moves();
+        let front = self.desk.front().map(|app| self.desk.glance(app.pid));
+        let keys = front.and_then(|app| self.with_the_keys(&app));
         Since {
-            touches: self.moves(),
-            windows: self.desk.numbers(),
+            touches,
+            keys: keys.map(|now| now.window),
+            windows: self.desk.windows().iter().map(|window| window.id).collect(),
         }
     }
 
@@ -69,13 +77,22 @@ impl Runner {
     /// A press on a panel or in a menu leaves all as it was.
     fn names(&mut self, there: Option<(Handle, Option<u32>)>, since: Since) {
         if let Some((window, number)) = there {
-            self.works_in = Some(WorksIn {
+            self.goes_on_in(WorksIn {
                 window,
                 number,
                 touches: since.touches,
                 named: Some(since.windows),
+                theirs: since.keys.into_iter().collect(),
             });
         }
+    }
+
+    /// Those of the user that were known before stay so, but for the one that the lines are in now.
+    fn goes_on_in(&mut self, mut now: WorksIn) {
+        let known = self.works_in.take().into_iter().flat_map(|last| last.theirs);
+        now.theirs.extend(known);
+        now.theirs.retain(|one| !one.is(&*now.window));
+        self.works_in = Some(now);
     }
 
     /// Before keys go out. They wait for the window of the last line, and go to none of the user.
@@ -113,7 +130,7 @@ impl Runner {
         };
         let is_ours = self.led_to(app.pid(), &now);
         if is_ours {
-            self.works_in = Some(now);
+            self.goes_on_in(now);
         }
         is_ours || !self.is_in_front(app.pid())
     }
@@ -124,15 +141,17 @@ impl Runner {
         let Some(last) = self.works_in.as_ref().filter(|last| last.window.pid() == app) else {
             return true;
         };
-        // A line that names something moves the keys only when it opens a window or closes its own. Else they are where
-        // the user has them.
+        let is_now = |one: &Handle| now.window.is(&**one);
+        // A line that names something moves the keys only when it opens a window or closes its own, and then not to one
+        // where the user was writing before. Else they are where the user has them.
         let has_moved = |before: &Vec<u32>| {
             let is_open = |number: u32| self.desk.windows().iter().any(|window| window.id == number);
             let is_new = now.number.is_some_and(|number| !before.contains(&number));
-            is_new || last.number.is_some_and(|number| !is_open(number))
+            let is_closed = last.number.is_some_and(|number| !is_open(number));
+            is_new || is_closed && !last.theirs.iter().any(is_now)
         };
         let is_untouched = last.touches == self.moves();
-        now.window.is(&*last.window) || is_untouched && last.named.as_ref().is_none_or(has_moved)
+        is_now(&last.window) || is_untouched && last.named.as_ref().is_none_or(has_moved)
     }
 
     fn with_the_keys(&self, app: &Handle) -> Option<WorksIn> {
@@ -144,6 +163,7 @@ impl Runner {
             number,
             touches,
             named: None,
+            theirs: vec![],
         })
     }
 
@@ -156,11 +176,14 @@ impl Runner {
             .outwards()
             .take(DEEP)
             .find(|(_, facts)| facts.role == "AXWindow")?;
-        let is_it = |seen: &Window| seen.pid == app && facts.area.is_some_and(|area| is_near(seen.area, area));
-        let seen: Vec<_> = self.desk.windows().into_iter().filter(is_it).collect();
-        let to_work_in = seen.iter().find(|seen| seen.is_ordinary() && seen.area.h >= LOWEST);
-        let is_panel = facts.subrole.ends_with("FloatingWindow") || !seen.is_empty() && to_work_in.is_none();
-        (!is_panel).then(|| (window, to_work_in.map(|seen| seen.id)))
+        let is_it = |seen: &&Window| facts.area.is_some_and(|area| is_near(seen.area, area));
+        let windows = self.desk.windows();
+        let its_own: Vec<_> = windows.iter().filter(is_it).filter(|seen| seen.pid == app).collect();
+        let to_work_in = its_own.iter().find(|seen| seen.is_ordinary() && seen.area.h >= LOWEST);
+        let is_panel = facts.subrole.ends_with("FloatingWindow") || !its_own.is_empty() && to_work_in.is_none();
+        // One to pick a file in is drawn by another process.
+        let seen = to_work_in.copied().or_else(|| windows.iter().find(is_it));
+        (!is_panel).then(|| (window, seen.map(|seen| seen.id)))
     }
 
     /// How often the user did something that can take them to another window.

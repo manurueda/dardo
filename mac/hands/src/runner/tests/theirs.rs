@@ -3,6 +3,7 @@
 use std::slice::from_ref;
 
 use super::tab::{bar, has, window};
+use super::undo_opened::{Hidden, WithHidden};
 use super::*;
 use crate::menus::testing::{app_with, item, menu};
 
@@ -11,6 +12,9 @@ const THEIRS: u32 = 3;
 const BESIDE: Rect = Rect::new(600.0, 100.0, 400.0, 300.0);
 /// Where another one opens.
 const NEW: Rect = Rect::new(200.0, 450.0, 400.0, 300.0);
+const IN_NEW: Point = Point::new(250.0, 500.0);
+/// It has no place in the Dock.
+const HELPER: i32 = 900;
 const REFUSED: Result<(), &str> = Err("not_in_background");
 const SAVE: &[Key] = &["cmd", "s"];
 
@@ -76,6 +80,18 @@ impl Both {
         self.run(Order::Act(action))
     }
 
+    /// Another window of Notes comes up, and has the keys.
+    fn opens(&self, number: u32, drawn_by: i32) {
+        let [theirs, ours] = self.windows.clone();
+        let field = field_for_keys();
+        let _ = self
+            .notes
+            .clone()
+            .around(&[theirs, ours, window_of(&field, "To Ada", NEW)]);
+        self.world.desk.open_window(number, drawn_by, NEW);
+        gives_the_keys(&self.notes, &field);
+    }
+
     /// Dardo is about to work in its window, whoever has the keys.
     fn goes_to_ours(&mut self) {
         self.act(Action::Move(INSIDE)).unwrap();
@@ -119,7 +135,7 @@ fn nor_into_the_program_that_they_run_in_another_window_of_a_terminal() {
     let app = has(&world, TERMINAL, &[theirs.0, ours.0]);
     gives_the_keys(&app, &theirs.1);
     let behind = everywhere(Mode::Background);
-    world.act(click(Point::new(250.0, 500.0)), &behind).unwrap();
+    world.act(click(IN_NEW), &behind).unwrap();
     for action in [text("ls"), press(&["return"])] {
         assert_eq!(world.act(action, &behind).map(drop), REFUSED);
     }
@@ -213,27 +229,83 @@ fn the_keys_may_come_a_moment_after_the_line() {
     came.join().unwrap();
 }
 
-/// The one that a line opens has the keys at once, and once it has closed its own they are in an older one. While the
-/// user is at it, too, nobody knows whose doing that is.
+/// The one that a line opens has the keys at once, and once it has closed they are in an older one. Another process
+/// draws it when it is there to pick a file in. While the user is at it, too, nobody knows whose doing that is.
 #[test]
-fn the_keys_move_with_a_window_that_a_line_opens_or_closes() {
-    for (opens, is_touched) in [(true, false), (true, true), (false, false), (false, true)] {
+fn the_keys_move_with_a_window_that_the_lines_open_and_close() {
+    for (pid, is_touched) in [(NOTES, false), (NOTES, true), (HELPER, false), (HELPER, true)] {
         let mut both = both();
-        both.goes_to_ours();
-        if opens {
-            both.world.desk.open_window(4, NOTES, NEW);
-            let field = field_for_keys();
-            let _window = window_of(&field, "To Ada", NEW);
-            gives_the_keys(&both.notes, &field);
-        } else {
-            both.world.desk.close_window(1);
-        }
-        if is_touched {
-            both.world.desk.touch();
-        }
+        let touches = |both: &Both| (0..u8::from(is_touched)).for_each(|_| both.world.desk.touch());
         let answer = if is_touched { REFUSED } else { Ok(()) };
-        assert_eq!(both.act(text("Hi")), answer, "it opens: {opens}, touched: {is_touched}");
+        gives_the_keys(&both.notes, &both.ours);
+        both.goes_to_ours();
+        both.opens(4, pid);
+        touches(&both);
+        assert_eq!(both.act(text("Hi")), answer, "opened by {pid}");
+        both.act(click(IN_NEW)).unwrap();
+        both.world.desk.close_window(4);
+        gives_the_keys(&both.notes, &both.ours);
+        touches(&both);
+        assert_eq!(both.act(text("Hi")), answer, "closed by {pid}");
     }
+}
+
+/// An app hides some of its windows and shows them again. They keep their numbers.
+#[test]
+fn one_that_a_line_shows_again_is_as_good_as_new() {
+    let mut both = both();
+    let World {
+        desk, own, sent, mac, ..
+    } = &both.world;
+    let desk = WithHidden(desk.clone(), Hidden::new(vec![4].into()));
+    both.world.runner = Runner::new(
+        Arc::new(desk),
+        own.clone(),
+        Box::new(sent.clone()),
+        Box::new(mac.clone()),
+    );
+    both.goes_to_ours();
+    both.opens(4, NOTES);
+    assert_eq!(both.act(text("Hi")), Ok(()));
+}
+
+/// Nobody has touched anything. But the user was writing there all the time, or until a tab or a question of Dardo took
+/// the keys.
+#[test]
+fn once_the_window_of_dardo_has_closed_theirs_stays_theirs() {
+    let clicks: fn(&mut Both) = |both| both.goes_to_ours();
+    let opens_a_tab = |both: &mut Both| {
+        both.run(Order::Tab(Tab::Named("Trips".into()))).unwrap();
+        gives_the_keys(&both.notes, &both.ours);
+        both.act(press(SAVE)).unwrap();
+        both.goes_to_ours();
+    };
+    let is_asked = |both: &mut Both| {
+        both.goes_to_ours();
+        both.opens(4, NOTES);
+        both.act(click(IN_NEW)).unwrap();
+        both.world.desk.close_window(4);
+    };
+    for (way, works) in [("click", clicks), ("tab", opens_a_tab), ("question", is_asked)] {
+        let mut both = both();
+        works(&mut both);
+        both.world.desk.close_window(1);
+        gives_the_keys(&both.notes, &both.theirs);
+        assert_eq!(both.act(press(SAVE)), REFUSED, "{way}");
+    }
+}
+
+/// It is theirs no more: what opens there gives the keys back when it closes.
+#[test]
+fn a_window_of_the_user_that_a_line_goes_to_is_one_of_dardo() {
+    let mut both = both();
+    both.goes_to_ours();
+    both.act(Action::Move(BESIDE.center())).unwrap();
+    both.opens(4, NOTES);
+    both.act(click(IN_NEW)).unwrap();
+    both.world.desk.close_window(4);
+    gives_the_keys(&both.notes, &both.theirs);
+    assert_eq!(both.act(press(SAVE)), Ok(()));
 }
 
 /// Its app can still say that another window is before it.
@@ -381,8 +453,8 @@ fn an_app_that_is_not_in_front_gets_its_keys_wherever_they_are() {
     both.world.desk.bring_forward(NOTES);
     assert_eq!(both.act(press(SAVE)), REFUSED);
     // A helper that nobody sees changes nothing.
-    both.world.desk.open_app(900, "Mouse", "org.example.mouse");
-    both.world.desk.leave_the_dock(900);
+    both.world.desk.open_app(HELPER, "Mouse", "org.example.mouse");
+    both.world.desk.leave_the_dock(HELPER);
     assert_eq!(both.act(press(SAVE)), REFUSED);
 }
 

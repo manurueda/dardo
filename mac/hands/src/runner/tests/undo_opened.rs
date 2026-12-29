@@ -23,9 +23,9 @@ const SOON: Duration = Duration::from_millis(80);
 const LATE: Duration = Duration::from_millis(160);
 
 /// The numbers of windows on no screen: in the Dock, on another desktop, behind another tab.
-type Hidden = Arc<Mutex<Vec<u32>>>;
+pub(super) type Hidden = Arc<Mutex<Vec<u32>>>;
 
-struct WithHidden(Arc<FakeDesk>, Hidden);
+pub(super) struct WithHidden(pub(super) Arc<FakeDesk>, pub(super) Hidden);
 
 impl Desk for WithHidden {
     fn numbers(&self) -> Vec<u32> {
