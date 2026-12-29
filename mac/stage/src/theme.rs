@@ -194,6 +194,8 @@ impl Look {
             // The light is for when they are heard.
             Mood::Idle | Mood::Ready | Mood::Paused => [near.faded(0.0), near.faded(0.0)],
             Mood::Waking => [middle.faded(0.30), far.faded(0.22)],
+            // One sees that it heard them, before anything moves. The same for both: a task goes from one to the other and back.
+            Mood::Thinking | Mood::Working => [WHITE.faded(0.75), WHITE.faded(0.15)],
             Mood::Asking | Mood::Error | Mood::Offline => [middle.faded(0.60), end.faded(0.40)],
             Mood::StillOffline => [middle.faded(0.30), end.faded(0.20)],
             _ => [near.faded(0.60), far.faded(0.45)],
@@ -234,6 +236,21 @@ mod tests {
                 let fresh = contrast(fresh, look.surface());
                 assert!(fresh >= 3.0, "{is_dark}: {fresh}");
             }
+        }
+    }
+
+    /// In every look of the Mac: white says that it heard them, and the blue that it listens.
+    #[test]
+    fn its_light_is_white_from_the_moment_it_thinks() {
+        for is_dark in [false, true] {
+            let look = Look {
+                is_dark,
+                ..Look::default()
+            };
+            let white = |mood| look.halo(mood).iter().all(|light| light.faded(1.0 / light.a) == WHITE);
+            assert!(white(Mood::Thinking) && white(Mood::Working));
+            assert_eq!(look.halo(Mood::Thinking), look.halo(Mood::Working));
+            assert!(!white(Mood::Listening) && !white(Mood::Asking) && !white(Mood::Done));
         }
     }
 

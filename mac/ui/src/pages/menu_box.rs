@@ -136,7 +136,8 @@ fn foot(view: &View, all: &Texts) -> Vec<Row> {
     let settings = button(texts.settings, |own| own.open(Window::Settings));
     let settings = settings.named(texts.open_the_settings);
     let quit = button(texts.quit, |own| own.todo.push(Todo::Quit));
-    let buttons = bare(settings).with(quit).loose();
+    let version = label(format!("v{}", view.version));
+    let buttons = version.with(settings).with(quit).loose();
     if !view.settings.records_voice || !view.hears() {
         return vec![buttons];
     }
@@ -228,9 +229,9 @@ mod tests {
             orders: ready().orders[..2].to_vec().into(),
             ..ready()
         };
-        let mut words = [&["Listening"][..], &asked.concat()].concat();
+        let above = [&["Listening"][..], &asked.concat()].concat();
         let page = shown(&with(None));
-        assert_eq!(page.words(), words);
+        assert_eq!(page.words(), [&above[..], &["v1.2.3"]].concat());
         for name in ["Mute and unmute", "Live", "Open the settings", "Quit"] {
             assert!(page.has(name), "{name}");
         }
@@ -241,8 +242,8 @@ mod tests {
             microdollars: 986_000,
             unpriced: 0,
         };
-        words.extend(["Tokens today", "1.2M in, 34k out, about $0.99"]);
-        assert_eq!(shown(&with(Some((used, NOW)))).words(), words);
+        let tokens = ["Tokens today", "1.2M in, 34k out, about $0.99", "v1.2.3"];
+        assert_eq!(shown(&with(Some((used, NOW)))).words(), [&above[..], &tokens].concat());
     }
 
     /// Under all that says what was used, or alone on its plate.
@@ -302,7 +303,7 @@ mod tests {
         let view = |view: View| View { shown_in, ..view };
         let page_of = |view: &View| page(view, &own);
         let new = page_of(&view(new()));
-        assert_eq!(new.words(), ["Arrancando", "Di «abre Notas»"]);
+        assert_eq!(new.words(), ["Arrancando", "Di «abre Notas»", "v1.2.3"]);
         for name in ["Silenciar y volver a oír", "Escuchar", "Abrir los ajustes", "Salir"] {
             assert!(new.has(name), "{name}");
         }
