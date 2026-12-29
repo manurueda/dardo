@@ -91,6 +91,12 @@ mod pictures {
             self.stage.draw(landing, self.start).expect("it is always told");
         }
 
+        /// Nobody is signed in to whoever thinks, so its button is for that.
+        fn signed_out(&mut self, what: &str) {
+            let landing = Landing::of_signed_out(&self.desk, what, &[]);
+            self.stage.draw(landing, self.start).expect("it is always told");
+        }
+
         fn read_in(&mut self, text_size: TextSize) {
             self.stage.choose(Choices {
                 text_size,
@@ -125,6 +131,12 @@ mod pictures {
 
         fn begins(&mut self, what: &str, app: Option<&str>) {
             self.stage.begins("r_1", what, app, self.start);
+        }
+
+        /// Dardo has kept it for them.
+        fn kept(&mut self, what: &str) {
+            let texts = &spanish().texts().knows;
+            self.stage.kept(texts.saving, &texts.saved(what), self.start);
         }
 
         fn found(&mut self, what: &str, app: Option<&str>) {
@@ -719,8 +731,9 @@ mod pictures {
         "Comprar los billetes de tren",
         "Pedir cita para el DNI",
     ];
-    /// What goes on by itself, as it begins and once it has found something.
-    const AGAIN: [Story; 9] = [
+    const BIRTHDAY: &str = "Mi cumpleaños es el 14 de marzo";
+    /// What goes on by itself, as it begins and once it has found something, and what Dardo keeps.
+    const AGAIN: [Story; 16] = [
         ("again", 1000, &|world| world.begins(WHETHER, Some("Messages"))),
         ("again-no-app", 1000, &|world| {
             world.begins("Every 30 min: get up", None)
@@ -728,6 +741,24 @@ mod pictures {
         ("again-goes", 2790, &|world| {
             world.stage.goes_on_at(Some(Point::new(430.0, 12.0)));
             world.begins(WHETHER, Some("Messages"));
+        }),
+        ("kept-turns", 700, &|world| world.kept(BIRTHDAY)),
+        ("kept-grows", 1370, &|world| world.kept(BIRTHDAY)),
+        ("kept-closes", 1600, &|world| world.kept(BIRTHDAY)),
+        ("kept", 3000, &|world| world.kept(BIRTHDAY)),
+        ("kept-long", 3000, &|world| {
+            world.kept("A Marta le escribo siempre por Mensajes y nunca por correo")
+        }),
+        ("kept-largest", 3000, &|world| {
+            world.read_in(TextSize::ExtraLarge);
+            world.kept(BIRTHDAY);
+        }),
+        ("kept-from-right", 1370, &|world| {
+            world.stage.kept(
+                "\u{62d}\u{641}\u{638}",
+                "\u{62a}\u{645} \u{627}\u{644}\u{62d}\u{641}\u{638}: Ada",
+                world.start,
+            );
         }),
         ("again-found", 1000, &|world| {
             world.found("Ada has written", Some("Messages"))
@@ -1064,7 +1095,9 @@ mod pictures {
         ];
         let list = [asks.empty_trash, asks.send_mail, asks.delete_selected, asks.buy_it];
         let theirs = |world: &mut World| world.stage.to_do(&list.map(String::from), world.start);
-        let cards: [Story; 8] = [
+        let signed_out = [("Claude Code", "Claude"), ("ChatGPT", "ChatGPT")];
+        let [claude, chatgpt] = signed_out.map(|(name, plan)| texts.unready.sign_in_there(name, plan));
+        let cards: [Story; 10] = [
             ("found", 1000, &|world| world.found(asks.send_mail, Some("Mail"))),
             ("new", 1000, &|world| {
                 let new = &texts.whats_new;
@@ -1097,6 +1130,8 @@ mod pictures {
             ("failed", 1000, &|world| {
                 world.failed(asks.nothing_paid, &[texts.went_wrong.many_steps, says.copied_a_picture]);
             }),
+            ("signed-out", 1000, &|world| world.signed_out(&claude)),
+            ("signed-out-chatgpt", 1000, &|world| world.signed_out(&chatgpt)),
             ("list", 1000, &|world| {
                 theirs(world);
                 world.stage.show_to_do(world.start);

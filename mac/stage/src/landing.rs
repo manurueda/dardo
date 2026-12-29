@@ -118,12 +118,21 @@ impl Landing {
 
     /// Of what did not work, on the display that the user is at.
     pub fn of_failure(desk: &dyn Desk, what: &str, tried: &[String]) -> Landing {
+        Landing::of_card(desk, Drawing::failure(what, tried))
+    }
+
+    /// The same, when nobody is signed in to whoever thinks.
+    pub fn of_signed_out(desk: &dyn Desk, what: &str, tried: &[String]) -> Landing {
+        Landing::of_card(desk, Drawing::signed_out(what, tried))
+    }
+
+    fn of_card(desk: &dyn Desk, drawing: Drawing) -> Landing {
         let pointer = desk.pointer();
         let Some(home) = display_of(pointer, &desk.displays()) else {
             return Landing(Err(NO_PICTURE));
         };
         Landing(Ok(Wish::Draw(Box::new(Placed {
-            drawing: Drawing::failure(what, tried),
+            drawing,
             home,
             host: Host::Nothing,
             over_password: false,

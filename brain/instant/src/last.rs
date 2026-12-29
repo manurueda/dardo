@@ -3,12 +3,13 @@
 
 use dardo_lines::keys::{Key, has_line_break, is_media};
 use dardo_lines::{Command, Reach, Tab, Verb};
+use dardo_text::unicode::lower_without_marks;
 
-use crate::Intent;
 use crate::orders::by_steps;
 use crate::pattern::fits_any;
 use crate::scroll::{A_BIT, ANOTHER_PAGE};
 use crate::tab::numbered_again;
+use crate::{Intent, sign_in};
 
 /// How many seconds such a word is still about it.
 const FRESH: f64 = 15.0;
@@ -78,6 +79,8 @@ enum Act {
     Shows,
     /// That stays until they close it.
     Stays,
+    /// The same with a button to sign in, under a sentence with these words.
+    SignsIn(Vec<String>),
     /// It clicked or dragged there. "A bit lower" may be about the place.
     Points,
     /// There is no more of it to ask for. "Close it" is about what it brought.
@@ -126,6 +129,16 @@ impl Last {
         Last { at, act: Act::Stays }
     }
 
+    /// The same, with a button to sign in. `says`: what stands over it.
+    pub fn signs_in(at: f64, says: &str) -> Last {
+        let says = lower_without_marks(says);
+        let words = says
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|word| !word.is_empty());
+        let act = Act::SignsIn(words.map(String::from).collect());
+        Last { at, act }
+    }
+
     /// The one of the two that the next words are about: after a page came up
     /// and "Here it is", "close it" means the page.
     pub fn after(self, before: Option<Last>) -> Last {
@@ -138,12 +151,17 @@ impl Last {
 
     /// What it did last was to show something of its own.
     pub fn shows(&self) -> bool {
-        matches!(self.act, Act::Shows | Act::Stays)
+        self.act == Act::Shows || self.is_open()
     }
 
     /// It is there until they close it.
     pub fn is_open(&self) -> bool {
-        self.act == Act::Stays
+        matches!(self.act, Act::Stays | Act::SignsIn(_))
+    }
+
+    /// They read a card with a button to sign in, and say what is on it.
+    pub fn is_to_sign_in(&self, words: &[&str]) -> bool {
+        matches!(&self.act, Act::SignsIn(card) if sign_in::is_wanted(words, card))
     }
 
     /// It wrote a text that nobody has sent yet.
@@ -153,7 +171,7 @@ impl Last {
 
     pub fn is_fresh(&self, now: f64) -> bool {
         let lasts = match self.act {
-            Act::Stays => f64::INFINITY,
+            Act::Stays | Act::SignsIn(_) => f64::INFINITY,
             Act::Writes => READS,
             _ => FRESH,
         };
@@ -197,7 +215,7 @@ impl Last {
                 let may_go_on = says(&[SEND]);
                 return (may_go_on || says(&[SEND_IT])).then_some(Intent::Send { may_go_on });
             }
-            Act::Shows | Act::Stays | Act::Points | Act::Else => return None,
+            Act::Shows | Act::Stays | Act::SignsIn(_) | Act::Points | Act::Else => return None,
         };
         if let Some([less, more]) = level(key) {
             let key = if is_the_same() {

@@ -79,9 +79,9 @@ impl Card {
             (text, column, height)
         };
         let highest = HIGHEST.min(room(display).h / zoom).floor();
-        // What did not work can be reported, under all of it.
-        let report = is_failure.then(|| report(main, canvas, words, tell.clone()));
-        let foot = report.as_ref().map_or(0.0, |report| report.size().h + AROUND);
+        // What helps when something did not work is under all of it.
+        let helps = is_failure.then(|| helps(main, canvas, words, answer.signs_in, tell.clone()));
+        let foot = helps.as_ref().map_or(0.0, |helps| helps.size().h + AROUND);
         // What scrolls comes to rest where its letters are sharp: in each size
         // so many points are a whole number of pixels.
         let most = |column: &Column| ((highest - column.under - foot) / WHOLE).floor() * WHOLE;
@@ -111,10 +111,10 @@ impl Card {
             ..area
         });
         on.addSubview(&text.view);
-        if let Some(report) = &report {
-            let place = report.size().at(SIDE, column.under + height);
-            report.setFrame(rect(canvas.sharp(side(place, WIDE, is_from_right))));
-            on.addSubview(report);
+        if let Some(helps) = &helps {
+            let place = helps.size().at(SIDE, column.under + height);
+            helps.setFrame(rect(canvas.sharp(side(place, WIDE, is_from_right))));
+            on.addSubview(helps);
         }
 
         let Texts { on_screen, spoken, .. } = words;
@@ -291,10 +291,19 @@ fn close(main: MainThreadMarker, canvas: Canvas, says: &str, number: u64, tell: 
     close
 }
 
-/// The button that tells who makes the app.
-fn report(main: MainThreadMarker, canvas: Canvas, words: &Texts, tell: Rc<dyn Fn(Touch)>) -> Retained<Button> {
-    let (says, does) = (words.notices.report_it, words.on_screen.opens_github);
-    Button::with_word(main, canvas, says, does, move |_| tell(Touch::Report))
+/// The button that signs them in, or that tells who makes the app.
+fn helps(
+    main: MainThreadMarker,
+    canvas: Canvas,
+    words: &Texts,
+    signs_in: bool,
+    tell: Rc<dyn Fn(Touch)>,
+) -> Retained<Button> {
+    let (says, does, touch) = match signs_in {
+        true => (words.first_steps.sign_in, words.on_screen.opens_sign_in, Touch::SignIn),
+        false => (words.notices.report_it, words.on_screen.opens_github, Touch::Report),
+    };
+    Button::with_word(main, canvas, says, does, move |_| tell(touch.clone()))
 }
 
 /// The button that copies its text.

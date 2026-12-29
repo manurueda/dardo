@@ -152,6 +152,8 @@ pub struct Read {
     pub copied: Option<Vec<u8>>,
     /// What goes on by itself from now on and the app that it is about, for as long as they see that.
     pub begins: Option<(String, Option<String>)>,
+    /// What Dardo has kept for the user, while they see that.
+    pub kept: Option<String>,
     /// What it has found by itself, and the app where they can see it.
     pub found: Option<(String, Option<String>)>,
     /// Where the ring of what goes on by itself is, while either of the two is there.
@@ -160,6 +162,8 @@ pub struct Read {
     pub drawings: usize,
     /// What did not work, and what was tried for it, a line for each.
     pub failed: Option<String>,
+    /// The button of that card signs them in.
+    pub signs_in: bool,
     /// Where the companion was sent.
     pub goes_to: Option<Point>,
     /// How loud the user speaks.
@@ -225,12 +229,15 @@ impl Scene {
             copied: (self.copied.as_ref())
                 .filter(|copied| !copied.life.is_gone(now))
                 .map(|copied| copied.picture.to_vec()),
-            begins: (self.again(now).filter(|again| !again.is_found)).map(|begins| (begins.words, begins.app)),
+            begins: (self.again(now).filter(|again| !again.is_found && again.keeps.is_none()))
+                .map(|begins| (begins.words, begins.app)),
+            kept: (self.again(now).filter(|again| again.keeps.is_some())).map(|kept| kept.words),
             found: (self.again(now).filter(|again| again.is_found)).map(|found| (found.words, found.app)),
             goes_on_at: self.again(now).and_then(|again| again.ring),
             drawings: self.marks.iter().filter(|mark| !mark.life.is_gone(now)).count(),
             failed: (self.card(now).filter(|mark| mark.drawing.shape == Shape::Failure))
                 .map(|mark| plain(&mark.drawing.words)),
+            signs_in: self.card(now).is_some_and(|mark| mark.drawing.signs_in),
             goes_to: self.trip.as_ref().and_then(|trip| trip.to),
             voice: self.voice,
             text_size: self.choices.text_size,
@@ -515,10 +522,10 @@ impl Shot {
         now: Instant,
     ) -> (Rect, Retained<CALayer>) {
         let mut painted = paint::Again::new(canvas, again, words.repeats.see);
-        let place = taken.best(places(painted.band.size(), self.area, taken.list));
+        let place = taken.best(places(painted.size(), self.area, taken.list));
         let place = place.expect("a display has corners");
         let (at, seen) = again.seen(place, self.area, canvas.look, now);
-        painted.band.show(at, seen);
+        painted.show(at, seen, now);
         let on = canvas.over(self.area);
         on.addSublayer(&painted.band.layer);
         (place, on)

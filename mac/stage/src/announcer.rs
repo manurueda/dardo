@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
 use dardo_language::{Texts, spoken, texts};
-use dardo_protocol::Payment;
+use dardo_protocol::{Payment, ToSend};
 
 use crate::again::Again;
 use crate::answer::plain;
@@ -13,7 +13,7 @@ use crate::list::{Kind, List, Part, Step, Talk};
 use crate::mood::{Mood, State};
 use crate::offer::Offer;
 use crate::paint::Button;
-use crate::payment::{Came, Paying};
+use crate::payment::{Came, Goes, Paying};
 use crate::scene::Scene;
 use crate::strip::Large;
 
@@ -163,7 +163,11 @@ impl Announcer {
     fn unpaid(&self, scene: &Scene, now: Instant) -> Option<(Instant, String)> {
         let paying = scene.paying(now)?;
         let (came, since) = paying.end(now).filter(|(_, since)| self.paid != Some(*since))?;
-        let words = match (came, &paying.payment.amount) {
+        let amount = match &paying.goes {
+            Goes::Money(payment) => payment.amount.as_ref(),
+            Goes::Message(_) => None,
+        };
+        let words = match (came, amount) {
             (Came::Paid, Some(amount)) => texts(scene.choices.shown_in).spoken.paid(amount),
             (Came::Paid, None) => paying.words.paid.into(),
             (Came::Cancelled, _) => paying.words.cancelled.into(),
@@ -418,7 +422,7 @@ fn wants(scene: &Scene) -> Option<(Instant, String)> {
     let says = &texts(scene.choices.shown_in).spoken;
     let paying = scene.paying.as_ref().filter(|paying| paying.asks());
     let asks = scene.question.as_ref().map(|question| {
-        let words = paying.map_or_else(|| question.asks.about.clone(), payment);
+        let words = paying.map_or_else(|| question.asks.about.clone(), on_its_card);
         (question.wait.since, says.dardo(&words))
     });
     asks.or_else(|| {
@@ -454,11 +458,32 @@ pub(crate) fn buttons(scene: &Scene, now: Instant) -> String {
     }
 }
 
-/// All that is on the card of a payment, and what there is to say to it, one under the other: each only when what it is
-/// about does not say it already.
-fn payment(paying: &Paying) -> String {
+/// All that is on a card of its own, one under the other.
+fn on_its_card(paying: &Paying) -> String {
+    match &paying.goes {
+        Goes::Money(money) => payment(money, paying),
+        Goes::Message(message) => {
+            let ToSend {
+                to,
+                app,
+                text,
+                how,
+                asks,
+            } = message;
+            let all: Vec<&str> = [to, app, text]
+                .into_iter()
+                .chain(how)
+                .chain([asks])
+                .map(String::as_str)
+                .collect();
+            all.join("\n")
+        }
+    }
+}
+
+/// The parts of a payment, and what there is to say to it: each only when what it is about does not say it already.
+fn payment(Payment { amount, to, what }: &Payment, paying: &Paying) -> String {
     let (about, words) = (&*paying.about, paying.words);
-    let Payment { amount, to, what } = &paying.payment;
     let more = [to, what, amount].into_iter().flatten().map(String::as_str);
     let mut lines: Vec<&str> = more.filter(|part| !about.contains(part)).collect();
     lines.push(about);
@@ -500,7 +525,7 @@ mod tests {
     use crate::choices::Choices;
     use crate::keys::{Cap, Keys};
     use crate::landing::Landing;
-    use crate::payment::tests::{WORDS, coffee};
+    use crate::payment::tests::{SEND_WORDS, WORDS, coffee, moving};
     use crate::question::Asks;
     use crate::stage::Stage;
     use crate::testing::{SAY_CANCEL, line, to_do};
@@ -672,6 +697,24 @@ mod tests {
     }
 
     #[test]
+    fn it_says_all_of_a_message_that_goes_out_again_and_again() {
+        let mut world = World::new();
+        let about = (moving(), "Send it to Marta every 10 min?".to_owned());
+        world.stage.ask_to_send(about, SEND_WORDS, None, world.at(0));
+        let asked = "Dardo: To Marta\nWhatsApp\nHow is the move going? Tell me when the van gets there and I will come \
+                     over.\nEvery 10 min without asking, until “Marta has answered”.\nAfter 10 messages I ask you whether \
+                     to go on.\nSend it?";
+        assert_eq!(world.said(0), at_once(asked));
+        assert_eq!(
+            [Button::Yes, Button::No].map(|button| name(&world.scene.borrow(), button)),
+            ["Yes", "No"]
+        );
+        world.stage.touched(&Touch::Yes, world.at(23_000));
+        world.said(23_000);
+        assert_eq!(world.said(26_000), None, "nothing is paid");
+    }
+
+    #[test]
     fn the_buttons_of_a_payment_are_called_as_what_there_is_to_say() {
         let mut world = World::new();
         let names = |world: &World| [Button::Yes, Button::No].map(|button| name(&world.scene.borrow(), button));
@@ -807,6 +850,12 @@ mod tests {
             .stage
             .begins("r_4", "Every 10 min: Get up", None, world.at(60_000));
         assert_eq!(world.said(60_000), calmly("Every 10 min: Get up"));
+        world.stage.kept("Saving", "Saved: I walk", world.at(70_000));
+        assert_eq!(
+            world.said(70_000),
+            calmly("Saved: I walk"),
+            "without what comes before it"
+        );
     }
 
     #[test]

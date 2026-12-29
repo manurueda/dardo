@@ -121,6 +121,12 @@ fn questions(world: &World) -> Vec<String> {
     world.app.values("confirm.request", "summary")
 }
 
+/// The same in parts, for a card of its own. Null: it was one sentence.
+fn in_parts(world: &World) -> Vec<Value> {
+    let asked = world.app.heard("confirm.request").into_iter();
+    asked.map(|mut asked| asked["message"].take()).collect()
+}
+
 async fn answer(world: &World, yes: bool) {
     let id = world.app.heard("confirm.request").pop().unwrap()["confirm_id"].take();
     world
@@ -211,6 +217,82 @@ async fn what_the_card_cuts_off_gets_no_yes_for_good() {
     assert!(hears.contains("as it was") && hears.contains("too long"), "{hears}");
     pass(700).await;
     assert_eq!((sent(&world), questions(&world).len()), (2, 1));
+}
+
+/// Two or three sentences are cut off on the small card. The app has another with more room, and nobody gets that one
+/// where the small one will do.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_longer_message_has_a_card_of_its_own() {
+    for fits in [true, false] {
+        let world = chat(WRITES).await;
+        world.app.fits.set(Some(fits));
+        world.app.fits_message.set(Some(true));
+        begins(&world, ASKS, true).await.unwrap();
+        let message = json!({
+            "to": "To Marta", "app": "Chat", "text": "How is it going?", "asks": "Send it?",
+            "how": [
+                "Every 10 min without asking, until “Marta has answered”.",
+                "After 10 messages I ask you whether to go on.",
+            ],
+        });
+        let asks = |message: Value| if fits { Value::Null } else { message };
+        assert_eq!(in_parts(&world), [asks(message.clone())], "{fits}");
+        assert_eq!(questions(&world), [QUESTION], "whoever cannot see it hears all of it");
+        let measured = world
+            .app
+            .heard("ax.query")
+            .into_iter()
+            .map(|query| query["fits_message"].clone());
+        let measured: Vec<Value> = measured.filter(|message| !message.is_null()).collect();
+        assert_eq!(
+            measured,
+            Vec::from_iter((!fits).then_some(message)),
+            "it asks what it was measured for"
+        );
+        has_sent(&world, 9).await;
+        pass(600).await;
+        let again = json!({
+            "to": "To Marta", "app": "Chat", "text": "How is it going?", "asks": "Go on without asking?",
+            "how": ["I have sent it 10 times."],
+        });
+        assert_eq!(in_parts(&world)[1..], [asks(again)], "{fits}");
+        answer(&world, true).await;
+        pass(600).await;
+        assert_eq!((sent(&world), questions(&world).len()), (3, 2), "{fits}");
+    }
+}
+
+/// The app says only at the third message that it is she, and one yes will do from then on.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_message_under_way_gets_that_card_too() {
+    let world = chat(WRITES).await;
+    world.app.fits.set(Some(false));
+    world.app.fits_message.set(Some(true));
+    world.services.decider.name.set(SMALL);
+    says(&world, ASKS, ASKS, None).await.unwrap_err();
+    for next in ["Message", "Message to Marta"] {
+        pass(30).await;
+        answer(&world, true).await;
+        pass(30).await;
+        is_at(&world, field(next, CHAT, ""));
+        pass(540).await;
+    }
+    pass(30).await;
+    let [_, _, third] = &in_parts(&world)[..] else {
+        panic!("{:?}", questions(&world));
+    };
+    assert_eq!(
+        (&third["text"], &third["asks"]),
+        (&json!("How is it going?"), &json!("Send it?"))
+    );
+    let says_yes_for_them = |asked: &Value| asked["by_itself"] == true;
+    assert!(
+        !world.app.heard("confirm.request").iter().any(says_yes_for_them),
+        "it is good for ten"
+    );
+    answer(&world, true).await;
+    pass(600).await;
+    assert_eq!((sent(&world), questions(&world).len()), (4, 3));
 }
 
 /// The screen shows somebody else, or a group with her in it, or nobody can tell.

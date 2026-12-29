@@ -305,16 +305,16 @@ impl<T: Fn() -> Option<Rc<Turn>>> Asks<'_, T> {
         more.iter().all(is_said)
     }
 
-    /// The card with that question. `None`: it would cut some of it off, so nobody is asked. An error: something else came
+    /// The card with that question. `None`: any would cut some of it off, so nobody is asked. An error: something else came
     /// before they answered.
     async fn asks(&self, wish: &Wish, message: &Message) -> Result<Option<bool>, String> {
         let place = self.place;
-        let asks = question(place.texts(), wish, message);
-        if !place.client.fits(&asks).await {
+        let Some(asks) = place.client.fits(question(place.texts(), wish, message)).await else {
             return Ok(None);
-        }
+        };
         let turn = (self.turn)().ok_or(BUSY)?;
-        let is_yes = agreed::says_yes(place, &turn, asks.clone(), asks).await;
+        let again = asks.summary.clone();
+        let is_yes = agreed::says_yes(place, &turn, asks, again).await;
         Ok(Some(is_yes.ok_or(SOMETHING_ELSE)?))
     }
 }
@@ -872,17 +872,18 @@ impl Turns<'_> {
         };
         let texts = place.texts();
         let asks = one_more(texts, message, one.sent.as_ref().map_or(0, |sent| sent.times));
-        if !place.client.fits(&asks).await {
+        let Some(asks) = place.client.fits(asks).await else {
             repeats.change(|all| all.asks_each_time(&one.id));
             return true;
-        }
+        };
         // Whatever they want meanwhile comes first, and then it is asked at the next turn.
         let Some(turn) = place.floor.take_for(Trace::default()) else {
             return false;
         };
         let noes = place.client.noes();
         repeats.change(|all| all.acts(Some(&one.id)));
-        let is_yes = agreed::says_yes(place, &turn, asks.clone(), asks).await;
+        let again = asks.summary.clone();
+        let is_yes = agreed::says_yes(place, &turn, asks, again).await;
         repeats.change(|all| all.acts(None));
         match is_yes {
             Some(true) => repeats.change(|all| all.agrees(&one.id, message.clone())),

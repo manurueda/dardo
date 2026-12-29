@@ -813,6 +813,7 @@ dependencies = [
  "dardo-picture",
  "dardo-planner",
  "dardo-protocol",
+ "dardo-providers",
  "dardo-speech",
  "dardo-text",
  "dardo-undo",

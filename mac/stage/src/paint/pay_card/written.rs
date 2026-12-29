@@ -18,21 +18,21 @@ use crate::signs::signs;
 
 /// From the edges of the card to what is small, and to what is large: that has a little air of
 /// its own at its left.
-const SIDE: f64 = 24.0;
+pub(super) const SIDE: f64 = 24.0;
 const LARGE_SIDE: f64 = 23.0;
-const TOP: f64 = 20.0;
+pub(super) const TOP: f64 = 20.0;
 /// What the largest thing on it stands on, and the bottom of the small line over that.
 const BASE: f64 = 186.5;
 const OVER: f64 = SIZE.h - 69.0;
 /// As far as words go beside the arrow.
-const WIDE: f64 = 192.0;
+pub(super) const WIDE: f64 = 192.0;
 /// The room for the largest.
 const LARGE_WIDE: f64 = SIZE.w - LARGE_SIDE - SIDE;
 /// So many lines of a name, over the sum and where that would be, and of what is small. Nearly every
 /// name is there as a whole: it says who gets the money.
-const NAME_LINES: usize = 3;
+pub(super) const NAME_LINES: usize = 3;
 const LARGE_LINES: usize = 2;
-const SMALL_LINES: usize = 2;
+pub(super) const SMALL_LINES: usize = 2;
 
 /// So far the largest line on the card goes to the right.
 pub(super) type Ends = f64;

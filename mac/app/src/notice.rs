@@ -120,6 +120,7 @@ mod tests {
             message: message.into(),
             speech_fallback: None,
             tried: None,
+            sign_in: None,
         };
         Notice::of(&error, ENGLISH)
     }

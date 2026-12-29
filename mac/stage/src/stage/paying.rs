@@ -2,7 +2,7 @@
 
 use std::time::{Duration, Instant};
 
-use dardo_protocol::Payment;
+use dardo_protocol::{Payment, ToSend};
 
 use super::Stage;
 use crate::notice::{Notice, Stops};
@@ -23,7 +23,31 @@ impl Stage {
         self.change(|scene| {
             let paying = Paying::new((payment, about), words, None, scene.paying.as_ref(), now);
             scene.paying = Some(paying);
-            scene.question = Some(Question::on_its_way(asks, STANDS, now));
+            scene.question = Some(Question::on_its_way(asks, STANDS, None, now));
+            scene.notice = None;
+            scene.tell_plan(now);
+        });
+    }
+
+    /// The same for a message that goes out again and again by one yes. Nobody has to be there: `lasts` is how long it
+    /// waits.
+    pub fn ask_to_send(
+        &mut self,
+        (message, about): (ToSend, String),
+        words: PayWords,
+        lasts: Option<Duration>,
+        now: Instant,
+    ) {
+        let asks = Asks {
+            about: about.clone(),
+            no: words.no,
+            yes: words.yes,
+            is_theirs: false,
+        };
+        self.change(|scene| {
+            let paying = Paying::new((message, about), words, None, scene.paying.as_ref(), now);
+            scene.paying = Some(paying);
+            scene.question = Some(Question::on_its_way(asks, STANDS, lasts, now));
             scene.notice = None;
             scene.tell_plan(now);
         });
@@ -103,10 +127,14 @@ impl Stage {
         self.scene.borrow().paying.as_ref().is_some_and(Paying::is_paying)
     }
 
-    /// The last one, until all is said of it.
+    /// The last one, until all is said of it. Of a message nobody says anything.
     fn tell_payment(&mut self, what: impl FnOnce(&mut Paying), now: Instant) {
         self.change(|scene| {
-            if let Some(paying) = scene.paying.as_mut().filter(|paying| !paying.is_over(now)) {
+            if let Some(paying) = scene
+                .paying
+                .as_mut()
+                .filter(|paying| paying.message().is_none() && !paying.is_over(now))
+            {
                 what(paying);
             }
         });
@@ -127,7 +155,7 @@ mod tests {
     use super::super::tests::World;
     use super::*;
     use crate::payment::Came;
-    use crate::payment::tests::{WORDS, coffee};
+    use crate::payment::tests::{SEND_WORDS, WORDS, coffee, moving};
     use crate::scene::Says;
     use crate::testing::SAY_CANCEL;
     use crate::touch::{Touch, Waits};
@@ -191,6 +219,43 @@ mod tests {
         world.stage.paid(world.at(90_000));
         assert_eq!(came(&world, 90_260), Some(Some(Came::Paid)));
         assert_eq!(came(&world, 92_780), None);
+    }
+
+    /// They may be away for a while. What is told of a payment is about another one.
+    #[test]
+    fn a_message_waits_for_its_yes_until_its_time_is_over() {
+        let half_an_hour = Duration::from_secs(1800);
+        let asked = || {
+            let mut world = World::new();
+            let about = (moving(), "Send it?".to_owned());
+            world
+                .stage
+                .ask_to_send(about, SEND_WORDS, Some(half_an_hour), world.start);
+            world
+        };
+        let mut world = asked();
+        assert_eq!(
+            world.stage.question_left(world.at(60_000)),
+            Some(half_an_hour - Duration::from_secs(60))
+        );
+        let scene = world.scene();
+        assert!(matches!(scene.says(world.at(60_000)), Some(Says::Payment(..))));
+        assert!(
+            !scene.question.unwrap().takes_yes(world.at(759)),
+            "nobody has read it by then"
+        );
+        world.stage.paid(world.at(60_000));
+        world
+            .stage
+            .not_paid(Some("The shop refused the card"), world.at(60_000));
+        assert_eq!(came(&world, 60_500), Some(None));
+        world.stage.touched(&Touch::Yes, world.at(61_000));
+        assert!(!world.stage.waits() && !world.stage.is_paying());
+        assert_eq!((came(&world, 61_600), came(&world, 62_100)), (Some(None), None));
+        // Aloud, or since the brain gave up: whoever heard it says so.
+        let mut world = asked();
+        world.stage.answered_aloud(world.at(1000));
+        assert_eq!((world.stage.waits(), came(&world, 1320)), (false, None));
     }
 
     #[test]

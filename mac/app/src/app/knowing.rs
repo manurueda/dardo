@@ -127,7 +127,9 @@ impl App {
             self.memory.stands_in(new_lines(&given, &all));
             let _ = self.memory.save(&memory_file(&self.ports.places));
         }
-        self.saved(texts.notices.memory_not_saved, done);
+        if self.saved(texts.notices.memory_not_saved, done) {
+            self.show_what_is_kept(&given, &all);
+        }
         let count = |book: &Book| book.sentences.len() + book.cards.len();
         if count(&all) > count(&given) {
             self.did(Did::ToldItMore);

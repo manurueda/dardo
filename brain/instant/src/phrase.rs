@@ -22,6 +22,7 @@ use crate::orders;
 use crate::path::path;
 use crate::report;
 use crate::scroll::{is_to_read, scroll};
+use crate::sign_in;
 use crate::tab::{number_alone, numbered, numbered_as_heard, numbered_there, place_to_go_to, tab_to_go_to};
 use crate::to_do;
 use crate::words::{
@@ -155,6 +156,9 @@ pub fn in_english_or_spanish(text: &str, situation: &Situation) -> Option<Intent
         }
         if is_mac && last.is_some_and(Last::is_open) && report::is_wanted(&words) {
             return Some(Intent::Report);
+        }
+        if is_mac && last.is_some_and(|last| last.is_to_sign_in(&words)) {
+            return Some(Intent::Open(sign_in::PLACE.into()));
         }
         if let Some(last) = last {
             let more = last.more(&words, little);

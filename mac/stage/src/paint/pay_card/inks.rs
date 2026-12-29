@@ -1,11 +1,11 @@
 //! What the card is made of. Its arrow has the light of the brand; where that lies on white it
 //! is a little deeper.
 
-use dardo_system::Point;
+use dardo_system::{Point, Rect};
 use objc2::rc::Retained;
 use objc2_quartz_core::CAGradientLayer;
 
-use super::{AREA, SIZE};
+use super::AREA;
 use crate::colour::Colour;
 use crate::geometry::Size;
 use crate::paint::canvas::{Canvas, locate};
@@ -50,27 +50,34 @@ pub(super) fn back_rim() -> [Colour; 3] {
 }
 
 /// Its edge, five times one behind the other: that is how thick it is.
-pub(super) fn plate(canvas: Canvas) -> Retained<CAGradientLayer> {
+pub(super) fn plate(canvas: Canvas, area: Rect) -> Retained<CAGradientLayer> {
     let [end, near, middle] = pick(
         canvas.look,
         [[0x9AA4D8, 0x5E6694, 0xC9D0F4], [0xFFFFFF, 0xAAB3D4, 0xFFFFFF]],
     )
     .map(Colour::hex);
-    let plate = canvas.gradient(AREA, &[end, near, middle, near, end], (0.0, 0.5), (1.0, 0.5));
+    let plate = canvas.gradient(area, &[end, near, middle, near, end], (0.0, 0.5), (1.0, 0.5));
     locate(&plate, &[0.0, 0.2, 0.5, 0.8, 1.0]);
     plate
 }
 
 /// What its front is made of: a sheet, and light on it from the upper left.
-pub(super) fn front(canvas: Canvas) -> [Retained<CAGradientLayer>; 2] {
+pub(super) fn front(canvas: Canvas, area: Rect) -> [Retained<CAGradientLayer>; 2] {
     let sheet = pick(
         canvas.look,
         [[0x242734, 0x14151D, 0x0C0D13], [0xFBFCFF, 0xECEFF9, 0xD9DEEE]],
     );
-    let sheet = slanted(canvas, AREA, 158.0, &sheet.map(Colour::hex));
+    let sheet = slanted(canvas, area, 158.0, &sheet.map(Colour::hex));
     locate(&sheet, &[0.0, 0.52, 1.0]);
     let light = pick(canvas.look, [0x343849, 0xFFFFFF]);
-    let light = glow(canvas, (0.08, -0.10), (0.90, 1.20), light, &[(0.0, 1.0), (0.6, 0.0)]);
+    let light = glow(
+        canvas,
+        area,
+        (0.08, -0.10),
+        (0.90, 1.20),
+        light,
+        &[(0.0, 1.0), (0.6, 0.0)],
+    );
     [sheet, light]
 }
 
@@ -81,6 +88,7 @@ pub(super) fn back(canvas: Canvas) -> [Retained<CAGradientLayer>; 3] {
         slanted(canvas, AREA, 118.0, &LIGHT.map(Colour::hex)),
         glow(
             canvas,
+            AREA,
             (1.04, 1.08),
             (0.80, 1.20),
             0xE864CE,
@@ -88,6 +96,7 @@ pub(super) fn back(canvas: Canvas) -> [Retained<CAGradientLayer>; 3] {
         ),
         glow(
             canvas,
+            AREA,
             (0.04, 0.0),
             (0.95, 0.90),
             0x40C4FF,
@@ -97,9 +106,9 @@ pub(super) fn back(canvas: Canvas) -> [Retained<CAGradientLayer>; 3] {
 }
 
 /// The light that goes over it: wider than it is high, a little aslant.
-pub(super) fn gleam(canvas: Canvas, is_back: bool) -> Retained<CAGradientLayer> {
+pub(super) fn gleam(canvas: Canvas, card: Rect, is_back: bool) -> Retained<CAGradientLayer> {
     let is_bright = !is_back && !canvas.look.is_dark;
-    let area = Size::new(240.0, 1.4 * SIZE.h).at(0.0, -0.2 * SIZE.h);
+    let area = Size::new(240.0, 1.4 * card.h).at(0.0, -0.2 * card.h);
     let white = |share: f64| crate::theme::WHITE.faded(share);
     let (lit, places): (&[f64], &[f64]) = match is_bright {
         true => (&[0.0, 0.70, 0.0], &[0.10, 0.50, 0.90]),
@@ -112,7 +121,7 @@ pub(super) fn gleam(canvas: Canvas, is_back: bool) -> Retained<CAGradientLayer> 
 }
 
 /// From one end to the other at an angle: clockwise, from straight up.
-fn slanted(canvas: Canvas, area: dardo_system::Rect, degrees: f64, colours: &[Colour]) -> Retained<CAGradientLayer> {
+fn slanted(canvas: Canvas, area: Rect, degrees: f64, colours: &[Colour]) -> Retained<CAGradientLayer> {
     let (sin, cos) = degrees.to_radians().sin_cos();
     // So long that both its ends begin in a corner.
     let half = ((area.w * sin).abs() + (area.h * cos).abs()) / 2.0;
@@ -124,13 +133,14 @@ fn slanted(canvas: Canvas, area: dardo_system::Rect, degrees: f64, colours: &[Co
 /// it is where.
 fn glow(
     canvas: Canvas,
+    card: Rect,
     middle: (f64, f64),
     reach: (f64, f64),
     colour: u32,
     fades: &[(f64, f64)],
 ) -> Retained<CAGradientLayer> {
-    let size = Size::new(2.0 * reach.0 * SIZE.w, 2.0 * reach.1 * SIZE.h);
-    let area = size.around(Point::new(middle.0 * SIZE.w, middle.1 * SIZE.h));
+    let size = Size::new(2.0 * reach.0 * card.w, 2.0 * reach.1 * card.h);
+    let area = size.around(Point::new(middle.0 * card.w, middle.1 * card.h));
     let colours: Vec<Colour> = fades
         .iter()
         .map(|(_, share)| Colour::hex(colour).faded(*share))

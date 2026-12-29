@@ -47,6 +47,17 @@ pub fn pay_words(tongue: Tongue) -> PayWords {
     }
 }
 
+/// The same for a message that goes out again and again. Its card asks as any question does, and nothing is paid.
+pub fn send_words(tongue: Tongue) -> PayWords {
+    let &ToSay { no, yes, .. } = tongue.to_say();
+    PayWords {
+        say: [""; 3],
+        no,
+        yes,
+        ..pay_words(tongue)
+    }
+}
+
 /// How to stop what is about to happen. `is_heard`: they can say it.
 pub fn stops(tongue: Tongue, is_heard: bool) -> Stops {
     let texts = tongue.texts();

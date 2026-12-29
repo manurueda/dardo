@@ -47,7 +47,7 @@ pub use desk::{
 };
 pub use errand::Errand;
 pub use eyes::{Act, Eyes};
-pub use failure::Failure;
+pub use failure::{Failure, SignsIn};
 pub use finder::Finder;
 pub use history::{PAST_LASTS, Past};
 pub use live::{Listed, Live, Meanwhile, Parts};

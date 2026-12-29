@@ -110,6 +110,7 @@ fn in_words(told: Told) -> String {
         Told::Ran(line) => format!("ran {line}"),
         Told::Blocked(why) => why,
         Told::Reports => "reports".into(),
+        Told::SignsIn => "signs in".into(),
         Told::ShowsWhatIsNew => "shows what is new".into(),
         Told::ShowsToDo => "shows what there is to do".into(),
         _ => "something else".into(),

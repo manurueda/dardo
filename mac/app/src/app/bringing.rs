@@ -2,6 +2,7 @@
 //! then they sign in: both are between them and Anthropic.
 
 use dardo_language::Texts;
+use dardo_providers::find;
 use futures_util::future::LocalBoxFuture;
 use futures_util::stream::once;
 
@@ -34,7 +35,9 @@ impl App {
     }
 
     fn sign_in_to_claude(&mut self) {
-        let sign_in = self.ports.brains.sign_in_to_claude();
+        let Some(thinker) = &self.thinker else { return };
+        let claude = find("claude-code").expect("it is in the table");
+        let sign_in = self.ports.brains.sign_in(claude, thinker.config.clone());
         self.wait_for_claude(sign_in, |_| {});
     }
 

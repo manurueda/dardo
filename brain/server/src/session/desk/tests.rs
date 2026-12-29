@@ -47,6 +47,7 @@ async fn the_app_shows_the_conversation() {
     desk.tell(News::Failed(Failure {
         what: "It is gone.".into(),
         tried: vec!["Look for it".into()],
+        signs_in: None,
     }));
     desk.tell(News::Through);
     desk.tell(News::Found((100, 50)));

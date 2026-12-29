@@ -36,7 +36,7 @@ use dardo_protocol::brain::{
 };
 use dardo_protocol::media::{self, MediaKind};
 use dardo_protocol::{AxPlace, AxQuery, BrainEvent, Label, Mode, TaskUpdated, ev};
-use dardo_stage::shows_all;
+use dardo_stage::{shows_all, shows_message};
 use dardo_system::{Attribute, Desk, Handle, Mapping, Rect, Unanswered};
 use futures_util::future::{LocalBoxFuture, join5};
 use serde_json::Value;
@@ -203,6 +203,16 @@ impl Session {
             self.theirs_ended.set(Some(tokio::time::Instant::now()));
         }
         Some(question)
+    }
+
+    /// The brain wants to know that before it asks for a yes that goes on by itself.
+    fn tell_whether_it_fits(&self, query_id: String, fits: bool) {
+        let told = AxResult {
+            query_id,
+            fits: Some(fits),
+            ..AxResult::default()
+        };
+        self.wire.tell(ev::AX_RESULT, &told);
     }
 
     /// Whether what is there to see is about this payment. They have answered it by now.
@@ -567,6 +577,7 @@ impl Session {
                         within: (!has_no_end).then_some(within),
                         is_theirs,
                         pays,
+                        message: request.message.map(Box::new),
                     }
                 }
             }
@@ -621,12 +632,15 @@ impl Session {
                 fits: Some(question),
                 ..
             }) => {
-                let told = AxResult {
-                    query_id,
-                    fits: Some(shows_all(&question)),
-                    ..AxResult::default()
-                };
-                self.wire.tell(ev::AX_RESULT, &told);
+                self.tell_whether_it_fits(query_id, shows_all(&question));
+                return;
+            }
+            BrainEvent::AxQuery(AxQuery {
+                query_id,
+                fits_message: Some(message),
+                ..
+            }) => {
+                self.tell_whether_it_fits(query_id, shows_message(&message));
                 return;
             }
             BrainEvent::AxQuery(query) => {

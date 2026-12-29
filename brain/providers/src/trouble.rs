@@ -7,7 +7,7 @@ use std::path::Path;
 use dardo_language::{ENGLISH, Texts, unready};
 
 use crate::provider::{At, Program, Provider, Start};
-use crate::table::find;
+use crate::table::{all, find};
 
 /// `of` is whose models they are, as people know them: "OpenAI".
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -161,6 +161,14 @@ impl Trouble {
             (matter, Some(step)) => texts.writing.sentences(&matter, &step),
             (matter, None) => matter,
         }
+    }
+
+    /// For whoever has a button that opens their browser for it: whose plan it is, by its id, and what stands over
+    /// that button. `None`: it is not that nobody is signed in.
+    pub fn signs_in(&self, texts: &Texts) -> Option<(&'static str, String)> {
+        let Trouble::NoSignIn(program) = self else { return None };
+        let plan = all().find(|one| one.at == At::Program(*program))?;
+        Some((plan.id, texts.unready.sign_in_there(plan.name, plan.thinker())))
     }
 
     fn matter(&self, texts: &Texts) -> String {
@@ -474,6 +482,24 @@ mod tests {
         ] {
             assert_eq!(typed_path(Path::new(path)), typed);
         }
+    }
+
+    #[test]
+    fn over_a_button_nobody_reads_of_a_terminal() {
+        let spanish = Written::of("es").unwrap().texts();
+        for (id, says) in [
+            (
+                "claude-code",
+                "Dardo piensa con Claude Code. Inicia sesión con tu plan de Claude.",
+            ),
+            (
+                "chatgpt",
+                "Dardo piensa con ChatGPT. Inicia sesión con tu plan de ChatGPT.",
+            ),
+        ] {
+            assert_eq!(of(id).bad_key().signs_in(spanish), Some((id, says.into())));
+        }
+        assert_eq!(of("openai").bad_key().signs_in(spanish), None, "that one wants a key");
     }
 
     #[test]
