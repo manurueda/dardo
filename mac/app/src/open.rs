@@ -70,6 +70,10 @@ impl Open {
                 let mac = mac.clone();
                 move |app| Box::pin(look_at(mac.clone(), app))
             }),
+            at_work: Box::new({
+                let mac = mac.clone();
+                move |of| mac.at_work(of)
+            }),
         };
         let (session, told) = Session::open(plan.clone(), app.told, devices);
         let session = Rc::new(session);

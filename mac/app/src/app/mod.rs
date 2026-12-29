@@ -33,6 +33,7 @@ mod tests;
 mod to_do;
 mod unseen;
 mod updating;
+mod waits;
 mod welcome;
 mod whats_new;
 mod yielding;
@@ -54,7 +55,7 @@ use dardo_stage::{Choices, Stage, Touch};
 use dardo_system::Mapping;
 use dardo_text::tongue::Tongue;
 use futures_util::FutureExt;
-use tokio::sync::mpsc::UnboundedReceiver;
+use tokio::sync::mpsc::{UnboundedReceiver, unbounded_channel};
 use tokio::sync::watch;
 use tokio::time::Instant;
 
@@ -84,6 +85,7 @@ use live::{Live, Setback};
 use patience::Patience;
 use session::Broken;
 use unseen::Awaited;
+use waits::Waits;
 use welcome::Welcome;
 use whats_new::News;
 
@@ -201,6 +203,7 @@ struct App {
     payer: Option<Account>,
     /// The brain of this session has said what goes on by itself. What is new after that begins now.
     knows_repeats: bool,
+    waits: Waits,
     /// When somebody last did something, or it did something for them.
     stirred: Instant,
     /// A newer version waits until nobody would notice.
@@ -289,6 +292,10 @@ enum Errand {
     Sees,
     /// Where the pointer is, after they have looked at the steps.
     Glance,
+    /// What happens with what they wait for.
+    Waits,
+    /// Whether the Mac is plugged in, while they wait.
+    Awake,
 }
 
 /// What comes of an errand.
@@ -327,6 +334,7 @@ impl App {
         tongue.hears(&known(&ports.places, &view.settings));
         tongue.hears(&memory.context());
         let (welcomed, known) = (view.settings.welcomed, view.settings.known_news);
+        let (told, signs) = unbounded_channel();
         let mut app = App {
             mind: Mind::new(ports.brains.clone(), ports.env.clone(), &ports.places.app),
             show: Show::new(stage, touches, ports.mac.desk()),
@@ -381,6 +389,7 @@ impl App {
             limits: None,
             payer: None,
             knows_repeats: false,
+            waits: Waits::new(told),
             stirred: Instant::now(),
             is_due: false,
             is_replaced: false,
@@ -388,6 +397,7 @@ impl App {
         app.follow_language();
         app.look_at_permissions();
         app.watch_internet();
+        app.hear_signs(signs);
         app.watch_others();
         app.show_as_chosen();
         app.say_if_updated();

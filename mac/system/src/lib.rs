@@ -20,6 +20,8 @@ mod tidy;
 mod under;
 
 #[cfg(target_os = "macos")]
+mod awake;
+#[cfg(target_os = "macos")]
 mod ax;
 #[cfg(target_os = "macos")]
 mod event;
@@ -50,6 +52,8 @@ pub use reopen::Reopen;
 pub use runs::{Exits, Runs};
 pub use tidy::tidy_after;
 
+#[cfg(target_os = "macos")]
+pub use awake::Awake;
 #[cfg(target_os = "macos")]
 pub use event::{EVENT_TAG, address};
 #[cfg(target_os = "macos")]

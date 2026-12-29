@@ -51,6 +51,20 @@ async fn they_see_the_next_one_first_and_what_they_change_is_for_the_brain() {
     assert!(world.goes_on().is_empty());
 }
 
+/// Nobody knows when a thing ends that they wait for, so the others come first. Once it is over, and somebody looks at it or
+/// does what follows, it is the one to see.
+#[tokio::test(flavor = "local")]
+async fn one_that_waits_comes_last_until_its_turn() {
+    let world = World::ready().await;
+    for (state, order) in [("waits", ["Drink", "Film"]), ("busy", ["Film", "Drink"])] {
+        let film = json!({
+            "id": "r_9", "what": "Film", "kind": "watches", "every": 600, "next": 100.0, "state": state, "thing": "film",
+        });
+        world.say("repeats.now", json!({"all": [film, all(2)["all"][1]]})).await;
+        assert_eq!(world.goes_on(), order);
+    }
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn they_see_what_they_ask_for_begin_and_not_what_goes_on_from_before() {
     let world = World::ready().await;

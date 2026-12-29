@@ -18,6 +18,7 @@ use dardo_kernel::job::unless;
 use dardo_language::Texts;
 use dardo_protocol::Mode;
 use dardo_protocol::brain::{ClientEvent, Incoming, encode_brain};
+use dardo_protocol::ends::{AtWork, Sign};
 use dardo_protocol::media::{self, MediaKind};
 use dardo_providers::{Offer, Pick, Trouble};
 use dardo_system::testing::FakeDesk;
@@ -134,6 +135,19 @@ pub struct FakeMac {
     pub copied: RefCell<String>,
     /// The pages that were opened.
     pub pages: RefCell<Vec<String>>,
+    pub at_work: RefCell<Vec<AtWork>>,
+    /// What the user calls it, each time that somebody asked for that.
+    pub called: RefCell<Vec<String>>,
+    follows: RefCell<Vec<Follow>>,
+    pub is_plugged_in: Cell<bool>,
+    awake: RefCell<Weak<()>>,
+}
+
+/// Whoever follows a thing, for as long as `running` is there.
+struct Follow {
+    thing: String,
+    tell: Box<dyn Fn(Sign, bool) + Send + Sync>,
+    running: Weak<()>,
 }
 
 #[derive(Default)]
@@ -199,6 +213,11 @@ impl FakeMac {
             internet: RefCell::default(),
             copied: RefCell::default(),
             pages: RefCell::default(),
+            at_work: RefCell::default(),
+            called: RefCell::default(),
+            follows: RefCell::default(),
+            is_plugged_in: Cell::new(true),
+            awake: RefCell::default(),
         }
     }
 
@@ -229,6 +248,29 @@ impl FakeMac {
     pub fn is_watched(&self) -> bool {
         let internet = self.internet.borrow();
         internet.as_ref().is_some_and(|(_, running)| running.strong_count() > 0)
+    }
+
+    /// What is followed now.
+    pub fn follows(&self) -> Vec<String> {
+        let follows = self.follows.borrow();
+        let goes_on = follows.iter().filter(|one| one.running.strong_count() > 0);
+        goes_on.map(|one| one.thing.clone()).collect()
+    }
+
+    /// How many times somebody began to follow something.
+    pub fn followed(&self) -> usize {
+        self.follows.borrow().len()
+    }
+
+    /// Something happens with that thing. Whoever let go of it can hear the last of it.
+    pub fn signs(&self, thing: &str, sign: Sign, is_behind: bool) {
+        let follows = self.follows.borrow();
+        let one = follows.iter().rfind(|one| one.thing == thing);
+        (one.expect("somebody followed it").tell)(sign, is_behind);
+    }
+
+    pub fn is_kept_awake(&self) -> bool {
+        self.awake.borrow().strong_count() > 0
     }
 
     /// What it looks at now.
@@ -310,6 +352,29 @@ impl Mac for FakeMac {
                 let _ = late.await;
             }
             names
+        })
+    }
+
+    fn at_work(&self, of: String) -> LocalBoxFuture<'static, Vec<AtWork>> {
+        self.called.borrow_mut().push(of);
+        Box::pin(ready(self.at_work.borrow().clone()))
+    }
+
+    fn follow(&self, thing: &str, tell: Box<dyn Fn(Sign, bool) + Send + Sync>) -> Running {
+        let running = Rc::new(());
+        self.follows.borrow_mut().push(Follow {
+            thing: thing.into(),
+            tell,
+            running: Rc::downgrade(&running),
+        });
+        Box::new(running)
+    }
+
+    fn stay_awake(&self) -> Option<Running> {
+        let running = Rc::new(());
+        self.is_plugged_in.get().then(|| {
+            self.awake.replace(Rc::downgrade(&running));
+            Box::new(running) as Running
         })
     }
 

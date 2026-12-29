@@ -34,6 +34,7 @@ use dardo_protocol::brain::{
     AxElement, AxFocus, AxResult, InkDraw, LiveActivity, PaymentBegan, PaymentEnded, PaymentSeen, PlanShow,
     SafetyEvent, SafetyOutcome, Speaker, Unread,
 };
+use dardo_protocol::ends::AtWork;
 use dardo_protocol::media::{self, MediaKind};
 use dardo_protocol::{AxPlace, AxQuery, BrainEvent, Label, Mode, TaskUpdated, ev};
 use dardo_stage::shows_all;
@@ -79,6 +80,9 @@ pub struct Devices {
     /// A picture of the windows of the app of that name, also of those behind others.
     /// `None`: it shows none, or something in it cannot be hidden.
     pub looks: Box<dyn Fn(String) -> LocalBoxFuture<'static, Option<Vec<u8>>>>,
+    /// What is at work on this Mac and ends by itself. It hears what the user calls it,
+    /// or nothing.
+    pub at_work: Box<dyn Fn(String) -> LocalBoxFuture<'static, Vec<AtWork>>>,
 }
 
 pub struct Session {
@@ -297,6 +301,14 @@ impl Session {
                 // While its app does not say, nobody else does.
                 let Ok(kept) = self.has_it_still().await else { continue };
                 found.elements.extend(kept);
+                self.wire.tell(ev::AX_RESULT, &found);
+                continue;
+            }
+            if let Some(of) = query.at_work {
+                let mut all = (self.devices.at_work)(of).await;
+                let is_seen = |one: &AtWork| self.worker.only_app.is_none() || one.app == self.worker.only_app;
+                all.retain(is_seen);
+                found.at_work = Some(all);
                 self.wire.tell(ev::AX_RESULT, &found);
                 continue;
             }

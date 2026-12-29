@@ -2,7 +2,7 @@
 
 use dardo_hands::{Order, Scope};
 use dardo_instant::did_not_run;
-use dardo_protocol::brain::{Repeat, RepeatChange, RepeatFound};
+use dardo_protocol::brain::{Repeat, RepeatChange, RepeatFound, RepeatState};
 use dardo_protocol::{Mode, NotDone};
 use dardo_stage::plain;
 use futures_util::stream::once;
@@ -16,12 +16,21 @@ impl App {
     /// They see what is new among them begin. What goes on from yesterday comes back in silence: the brain says that
     /// first in every session.
     pub(super) fn repeats(&mut self, mut all: Vec<Repeat>) {
-        all.sort_by(|one, other| one.next.total_cmp(&other.next));
+        // Nobody knows when a thing ends that they wait for: that comes after the others, until its turn.
+        let waits = |one: &Repeat| one.thing.is_some() && one.state == RepeatState::Waits;
+        all.sort_by(|one, other| {
+            let order = waits(one).cmp(&waits(other));
+            order.then(one.next.total_cmp(&other.next))
+        });
+        self.follow_all(&all);
         let is_known = |one: &Repeat| self.view.repeats.iter().any(|known| known.id == one.id);
         let new = all.iter().find(|one| !is_known(one));
         if let Some(new) = new.filter(|_| self.knows_repeats) {
             let texts = self.tongue.texts();
-            let words = texts.repeats.each(&how_often(new.every, &texts.clock), &new.what);
+            let words = match new.thing {
+                Some(_) => new.what.clone(),
+                None => texts.repeats.each(&how_often(new.every, &texts.clock), &new.what),
+            };
             self.show.stage.begins(&new.id, &words, new.app.as_deref(), now());
         }
         self.knows_repeats = true;
