@@ -1033,11 +1033,12 @@ mod tests {
     }
 
     #[test]
-    fn another_program_is_told_nothing() {
-        let config = keeps(&["I walk"]);
-        let told = |asked: AskedFor| told(&config, &asked, None);
-        assert!(told(AskedFor::in_words("take me home")).is_some_and(|told| told.ends_with("\n- I walk")));
-        assert_eq!(told(AskedFor::by_a_program("Claude Code")), None);
+    fn another_program_is_told_only_that_there_is_something() {
+        let told = |all: &[&str], asked: AskedFor| told(&keeps(all), &asked, None);
+        let program = || AskedFor::by_a_program("Claude Code");
+        assert!(told(&["I walk"], AskedFor::in_words("take me home")).is_some_and(|told| told.ends_with("\n- I walk")));
+        assert_eq!(told(&["I walk"], program()).as_deref(), Some(FOR_THEM_ALONE));
+        assert_eq!(told(&[], program()), None);
     }
 
     #[test]
