@@ -1,7 +1,8 @@
 //! One element told alone on a real desktop: what a click there would press,
 //! and what has the keys.
 
-use std::sync::mpsc::channel;
+use std::sync::Mutex;
+use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -10,12 +11,13 @@ use dardo_console::plan::{Button, Mapping, PlannedEvent};
 use dardo_console::privacy::AxNode;
 use dardo_protocol::Mode;
 use dardo_windows::win;
-use windows::Win32::Foundation::{LPARAM, RECT, WPARAM};
+use windows::Win32::Foundation::{LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::System::LibraryLoader::LoadLibraryW;
+use windows::Win32::System::Threading::GetCurrentThreadId;
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DispatchMessageW, ES_MULTILINE, FindWindowW, GetDlgItem, GetMessageW, GetWindowRect, IDOK,
-    MB_OKCANCEL, MB_SETFOREGROUND, MB_TOPMOST, MSG, MessageBoxW, PostMessageW, TranslateMessage, WINDOW_STYLE,
-    WM_CLOSE, WS_EX_TOPMOST, WS_POPUP, WS_VISIBLE,
+    CWPSTRUCT, CallNextHookEx, CreateWindowExW, DispatchMessageW, ES_MULTILINE, FindWindowW, GetDlgItem, GetMessageW,
+    GetWindowRect, IDOK, MB_OKCANCEL, MB_SETFOREGROUND, MB_TOPMOST, MSG, MessageBoxW, PostMessageW, SetWindowsHookExW,
+    TranslateMessage, WH_CALLWNDPROC, WINDOW_STYLE, WM_CLOSE, WM_GETOBJECT, WS_EX_TOPMOST, WS_POPUP, WS_VISIBLE,
 };
 use windows::core::{HSTRING, w};
 
@@ -75,9 +77,25 @@ impl Screen {
 /// Where a window of [`open_window`] is.
 const THERE: [f64; 2] = [700.0, 530.0];
 
-/// In front of all others, until the test ends. For a while it looks at no message, as an
-/// app that saves a file.
-fn open_window(class: &'static str, text: &'static str, style: i32, busy: Duration) {
+/// The next question finds the app of [`open_window`] in the middle of something, as one that saves a file: it tells
+/// that it has the question, and goes on once it hears.
+static SAVES: Mutex<Option<(Sender<()>, Receiver<()>)>> = Mutex::new(None);
+
+/// Windows calls it for all that is sent to a window of that app.
+unsafe extern "system" fn is_sent(code: i32, what: WPARAM, how: LPARAM) -> LRESULT {
+    // SAFETY: that is what Windows hands it, for as long as this takes.
+    let sent = unsafe { &*(how.0 as *const CWPSTRUCT) };
+    let saves = (sent.message == WM_GETOBJECT).then(|| SAVES.lock().unwrap().take());
+    if let Some((tell, goes_on)) = saves.flatten() {
+        let _ = tell.send(());
+        let _ = goes_on.recv_timeout(SAYS_WITHIN);
+    }
+    // SAFETY: as it came.
+    unsafe { CallNextHookEx(None, code, what, how) }
+}
+
+/// In front of all others, until the test ends.
+fn open_window(class: &'static str, text: &'static str, style: i32) {
     let (tell, opened) = channel();
     thread::spawn(move || {
         let [class, text] = [class, text].map(HSTRING::from);
@@ -99,8 +117,8 @@ fn open_window(class: &'static str, text: &'static str, style: i32, busy: Durati
                 None,
             )
             .unwrap();
+            SetWindowsHookExW(WH_CALLWNDPROC, Some(is_sent), None, GetCurrentThreadId()).unwrap();
             tell.send(()).unwrap();
-            thread::sleep(busy);
             let mut message = MSG::default();
             while GetMessageW(&mut message, None, 0, 0).0 > 0 {
                 let _ = TranslateMessage(&message);
@@ -157,7 +175,7 @@ fn a_rich_text_says_that_a_text_goes_into_it() {
     let mut screen = Screen::open();
     // SAFETY: a part of Windows, which has that text.
     unsafe { LoadLibraryW(w!("Msftedit.dll")) }.unwrap();
-    open_window("RICHEDIT50W", "Trains", ES_MULTILINE, Duration::ZERO);
+    open_window("RICHEDIT50W", "Trains", ES_MULTILINE);
     screen.click(THERE);
     let is_there = |node: &AxNode| node.role == "document";
     let keys = wait_for("text with the keys", || screen.focus().filter(is_there));
@@ -203,15 +221,19 @@ fn a_busy_app_is_heard_once_it_goes_on_and_nobody_stands_still_for_it() {
         return;
     }
     let mut screen = Screen::open();
-    open_window("BUTTON", "Delete", 0, Duration::from_millis(400));
-    let asked = Instant::now();
-    let answer = screen.asks_at(THERE);
-    let waited = asked.elapsed();
-    assert!(waited < Duration::from_millis(100), "{waited:?}");
-    let says = answer
-        .recv_timeout(SAYS_WITHIN)
-        .map(|says| says.and_then(|node| node.title));
-    let after = asked.elapsed();
-    assert_eq!(says, Ok(Some("Delete".into())), "after {after:?}");
-    assert!(after > Duration::from_millis(300), "it was not busy: {after:?}");
+    open_window("BUTTON", "Delete", 0);
+    let says = wait_for("answer while the brain waits", || {
+        let ((tell, has_it), (go_on, goes_on)) = (channel(), channel());
+        *SAVES.lock().unwrap() = Some((tell, goes_on));
+        let asked = Instant::now();
+        let answer = screen.asks_at(THERE);
+        // The app goes on only when it hears below. Whoever stood still for it would be too late here.
+        has_it.recv_timeout(SAYS_WITHIN).ok()?;
+        thread::sleep(Duration::from_millis(400));
+        go_on.send(()).ok()?;
+        let says = answer.recv().unwrap();
+        // The brain waits no longer. A computer that was too slow says nothing of the app, so it is asked again.
+        (asked.elapsed() < SAYS_WITHIN).then_some(says)
+    });
+    assert_eq!(says.and_then(|node| node.title).as_deref(), Some("Delete"));
 }
