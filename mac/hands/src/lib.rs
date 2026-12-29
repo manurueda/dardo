@@ -14,6 +14,7 @@ mod brake;
 mod came_up;
 mod chords;
 mod echo;
+mod ends;
 mod field;
 mod find;
 pub mod keys;
@@ -49,6 +50,7 @@ mod bundle;
 mod shortcuts;
 
 pub use brake::Brake;
+pub use ends::{Follows, at_work, follow};
 pub use find::unchanged;
 pub use layout::Stroke;
 pub use menus::{MenuCommand, command, commands};

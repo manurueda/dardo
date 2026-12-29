@@ -679,6 +679,7 @@ name = "dardo-hands"
 version = "0.0.0"
 dependencies = [
  "block2",
+ "dardo-ends",
  "dardo-hands",
  "dardo-lines",
  "dardo-protocol",
