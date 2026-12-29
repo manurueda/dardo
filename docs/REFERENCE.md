@@ -319,8 +319,9 @@ Under **Before it acts** they say what it does without asking you:
 - Two more wait, unless you chose **At once**: messages to three people or more whom you have not all
   named yourself (one yes is for all of them, and whoever is not on that list gets nothing by it), and
   what you said not to do. With **At once** Claude Code looks a second time at what you said not to do,
-  and then does it or leaves it. It does not ask you, unless that deletes something after you said not to:
-  if Claude still wants it then, it waits for your yes.
+  and then does it or leaves it. It does not ask you, unless that sends or deletes something after you said
+  not to: if Claude still wants it then, it waits for your yes. What you dictate to a program in a terminal
+  goes there without that: a “don’t publish it” in it is for whoever reads it.
 - Only Claude Code gets that second look. When another model thinks, what you said not to do waits for
   your yes with **At once** too. One yes to a message is enough for the others of that request, and is
   none to what deletes.

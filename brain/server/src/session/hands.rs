@@ -503,8 +503,8 @@ impl Confirm for RunHands {
         self.asked.settles(does);
     }
 
-    fn looked_at(&self, does: &Effects) {
-        self.asked.looked_at(does);
+    fn looked_at(&self, does: &Effects, for_good: &Effects) {
+        self.asked.looked_at(does, for_good);
     }
 
     fn app(&self) -> Option<String> {

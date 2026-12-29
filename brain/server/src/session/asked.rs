@@ -118,8 +118,9 @@ struct Said {
     to: String,
     /// What they had said against, and it is in the way no longer: see [`AskedFor::settles`].
     settled: Effects,
-    /// The same, but only because the model looked twice.
+    /// The same, but only because the model looked twice. What of it is done for good waits for them even so.
     looked_at: Effects,
+    for_good: Effects,
 }
 
 /// What was pressed to pay.
@@ -327,24 +328,25 @@ impl Asked {
 
     /// They said yes to what does this: see [`AskedFor::settles`].
     pub fn settles(&self, does: &Effects) {
-        self.lets(does, |said| &mut said.settled, AskedFor::settles);
+        self.lets(does, |said| said.settled.extend(does), |asked| asked.settles(does));
     }
 
     /// The model looks twice at what does this: see [`AskedFor::is_looked_at`].
-    pub fn looked_at(&self, does: &Effects) {
-        self.lets(does, |said| &mut said.looked_at, AskedFor::is_looked_at);
+    pub fn looked_at(&self, does: &Effects, for_good: &Effects) {
+        let notes = |said: &mut Said| {
+            said.looked_at.extend(does);
+            said.for_good.extend(for_good);
+        };
+        self.lets(does, notes, |asked| asked.is_looked_at(does, for_good));
     }
 
-    fn lets(&self, does: &Effects, by: impl Fn(&mut Said) -> &mut Effects, once: impl Fn(&mut AskedFor, &Effects)) {
+    fn lets(&self, does: &Effects, notes: impl Fn(&mut Said), once: impl Fn(&mut AskedFor)) {
         if *does == Effects::from([Effect::Sends]) {
             self.agreed.borrow_mut().iter_mut().for_each(Agreed::is_looked_at);
         }
         match &self.once {
-            Some(cause) => once(&mut cause.borrow_mut().asked, does),
-            None => {
-                let mut said = self.said.borrow_mut();
-                said.iter_mut().for_each(|said| by(said).extend(does));
-            }
+            Some(cause) => once(&mut cause.borrow_mut().asked),
+            None => self.said.borrow_mut().iter_mut().for_each(notes),
         }
     }
 
@@ -840,6 +842,7 @@ impl Asked {
             to: self.told.borrow().clone(),
             settled: Effects::new(),
             looked_at: Effects::new(),
+            for_good: Effects::new(),
         });
         let too_old = said.iter().rev().scan(0, |length, said| {
             *length += len(&said.words);
@@ -912,6 +915,7 @@ fn asked_for(said: &[Said], looked: bool) -> AskedFor {
         words: &said.words,
         settled: said.settled.clone(),
         looked_at: if looked { said.looked_at.clone() } else { Effects::new() },
+        for_good: said.for_good.clone(),
     });
     AskedFor::in_turns(&turns.collect::<Vec<_>>())
         .to(told)

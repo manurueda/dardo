@@ -285,8 +285,8 @@ impl Confirm for FakeUser {
         self.asked_for.borrow_mut().settles(does);
     }
 
-    fn looked_at(&self, does: &Effects) {
-        self.asked_for.borrow_mut().is_looked_at(does);
+    fn looked_at(&self, does: &Effects, for_good: &Effects) {
+        self.asked_for.borrow_mut().is_looked_at(does, for_good);
     }
 
     fn has_finished(&self) -> bool {

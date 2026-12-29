@@ -59,10 +59,10 @@ const FINDS_IT_WITHIN: Duration = Duration::from_secs(9);
 /// and after that what it writes is what they want: who chose to have no questions gets none.
 const SAID_NO: &str = "not without a second look: they said no to something, or to wait. If that was about this, leave it, \
                        and ask nothing. If this is what they want now, write the line again, and it runs";
-/// The same of what deletes. What is gone is gone, so then they are asked.
-const NOT_DELETED: &str = "not without a second look: they said not to delete something. If that was about this, leave \
-                           it, and ask nothing. If this is what they want now, write the line again, and Dardo asks \
-                           them";
+/// The same of what nobody can take back. Then they are asked.
+const FOR_GOOD: &str = "not without a second look: they said not to do that, and nobody can take it back. If that was \
+                        about this, leave it, and ask nothing. If this is what they want now, write the line again, and \
+                        Dardo asks them";
 /// It waited for their yes to pay, and it was not the first one.
 const GONE_ON: &str = "it is no longer there, and you had pressed something to pay before it: look at the page whether \
                        that was paid";
@@ -198,8 +198,9 @@ pub trait Confirm {
     fn settles(&self, does: &Effects);
 
     /// Whoever writes the lines looks twice at what does this. That is no word of theirs, and nobody
-    /// else has looked. See [`AskedFor::is_looked_at`]. Without this no line gets past that look.
-    fn looked_at(&self, _does: &Effects) {}
+    /// else has looked. What of it is `for_good` waits for them after that. See [`AskedFor::is_looked_at`].
+    /// Without this no line gets past that look.
+    fn looked_at(&self, _does: &Effects, _for_good: &Effects) {}
 
     /// The app that the lines go to, by the name it shows. `None`: nobody knows.
     fn app(&self) -> Option<String> {
@@ -729,12 +730,8 @@ impl Gate {
                     || self.costs(cmd, &asked, does, on, &held)
                     || self.asks_to_send(cmd, &asked, does, on, &held);
                 if !waits && self.is_for_the_model(objection, &asked) {
-                    let why = if asked.refuses_to_delete(does) {
-                        NOT_DELETED
-                    } else {
-                        SAID_NO
-                    };
-                    return (self.for_a_second_look(verdict, why), false);
+                    let for_good = self.for_good(cmd, &asked, does, on, &held);
+                    return (self.for_a_second_look(verdict, &for_good), false);
                 }
                 let reason = format!("{} ({})", verdict.reason, objection.why());
                 return (Verdict { reason, ..verdict }, false);
@@ -745,7 +742,7 @@ impl Gate {
             }
             // In the other ways that one asks by itself.
             if can_send && !self.is_theirs_alone(on) && self.looks_twice(&asked, does) {
-                return (self.for_a_second_look(verdict, SAID_NO), false);
+                return (self.for_a_second_look(verdict, &Effects::new()), false);
             }
             // iTerm calls its field "shell". What a field is called says nothing of what is written there.
             let names_it = |on: &Element| asked.is_direct() || on.is_own() || !takes_text(on);
@@ -784,7 +781,7 @@ impl Gate {
     fn is_for_the_model(&self, objection: Objection, asked: &AskedFor) -> bool {
         let way = self.way(asked);
         let is_told = match objection {
-            Objection::NoMoney | Objection::NotDeleted | Objection::AsksFirst | Objection::InDoubt => false,
+            Objection::NoMoney | Objection::ForGood | Objection::AsksFirst | Objection::InDoubt => false,
             Objection::SaidNot => way == Asks::AtOnce,
             Objection::Waits => way.only_tells(),
         };
@@ -797,13 +794,32 @@ impl Gate {
         asked.may_refuse(does) && !self.settings.looks_twice && self.way(asked) == Asks::AtOnce
     }
 
-    /// The model reads `why` it did not run. When it writes the line again after that, it does, or they are asked.
-    fn for_a_second_look(&self, verdict: Verdict, why: &str) -> Verdict {
+    /// The model reads why it did not run. When it writes the line again after that, it does, or they are asked: about
+    /// what it does [for good](Gate::for_good).
+    fn for_a_second_look(&self, verdict: Verdict, for_good: &Effects) -> Verdict {
         // One that waits for their end comes again after it, and by then the model has read nothing yet.
         if self.has_finished() {
-            self.user.looked_at(&all_of(verdict.does.as_ref()));
+            self.user.looked_at(&all_of(verdict.does.as_ref()), for_good);
         }
-        verdict.unasked(why)
+        verdict.unasked(if for_good.is_empty() { SAID_NO } else { FOR_GOOD })
+    }
+
+    /// What this line does that they said not to do, and nobody can take back. "Don't publish it" in what they dictate to a
+    /// program in a terminal is for whoever reads it there.
+    fn for_good(
+        &self,
+        cmd: &Command,
+        asked: &AskedFor,
+        does: Option<&Effects>,
+        on: Option<&Element>,
+        held: &Held,
+    ) -> Effects {
+        let mut for_good = asked.refused_for_good(does);
+        let is_told = || self.keyboard.run_by(cmd, held).is_some_and(|line| is_a_sentence(&line));
+        if self.is_command(on) == Some(true) && is_told() {
+            for_good.remove(&Effect::Sends);
+        }
+        for_good
     }
 
     /// A word of theirs holds this message of their list back, and nobody asks them about it: so

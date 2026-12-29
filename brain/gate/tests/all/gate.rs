@@ -96,8 +96,8 @@ impl Confirm for User {
         self.asked_for.borrow_mut().settles(does);
     }
 
-    fn looked_at(&self, does: &Effects) {
-        self.asked_for.borrow_mut().is_looked_at(does);
+    fn looked_at(&self, does: &Effects, for_good: &Effects) {
+        self.asked_for.borrow_mut().is_looked_at(does, for_good);
     }
 
     fn app(&self) -> Option<String> {
@@ -961,8 +961,8 @@ async fn what_they_said_not_to_do_waits_for_a_yes() {
 }
 
 /// Who wants no questions gets none about a "no" either, which can have been to something
-/// else: the model has read it as well, and looks twice. When it still wants to delete what they said
-/// not to, they are asked. Money waits all the same, and so does what they want to be asked about.
+/// else: the model has read it as well, and looks twice. When it still wants to send or to delete what
+/// they said not to, they are asked. Money waits all the same, and so does what they want to be asked about.
 #[tokio::test]
 async fn at_once_the_model_looks_twice_at_what_they_said_not_to_do() {
     let (send, delete, order) = (button("Send"), button("Delete"), button("Order"));
@@ -972,9 +972,15 @@ async fn at_once_the_model_looks_twice_at_what_they_said_not_to_do() {
             Asks::AtOnce,
             "write to Ana, but don't send it yet",
             [sends, sends, deletes],
-            ["looks twice", "told", "told"],
+            ["looks twice", "asked", "told"],
         ),
         // Their yes is for the rest of it.
+        (
+            Asks::AtOnce,
+            "escribe a Ana, pero no se lo envíes",
+            [sends, sends, sends],
+            ["looks twice", "asked", "told"],
+        ),
         (
             Asks::AtOnce,
             "ordena mi correo, pero no borres nada",
@@ -986,7 +992,7 @@ async fn at_once_the_model_looks_twice_at_what_they_said_not_to_do() {
             Asks::AtOnce,
             "tidy up, but don't delete or send anything",
             [deletes, sends, sends],
-            ["looks twice", "looks twice", "told"],
+            ["looks twice", "looks twice", "asked"],
         ),
         (
             Asks::AtOnce,
@@ -1442,7 +1448,40 @@ async fn in_a_window_for_writing_only_what_sends_it_is_a_question() {
     let lines = [&photos, &post, &post].map(|on| ("click 5 5", Some(on)));
     let words = "make a new post with this photo, but don't post it";
     let became = becomes(&desk, AskedFor::in_words(words), &lines).await;
-    assert_eq!(became, ["runs", "looks twice", "told"]);
+    assert_eq!(became, ["runs", "looks twice", "asked"]);
+}
+
+/// "Fix the page, and don't publish it yet." That is for whoever reads it in the terminal, so they are asked nothing when
+/// it goes there. They are when it goes to somebody.
+#[tokio::test]
+async fn a_no_in_what_they_dictate_to_a_program_is_for_that_one() {
+    let shell = Arc::new(Element {
+        app: "com.apple.Terminal".into(),
+        ..element("AXTextArea", "shell")
+    });
+    let note = Arc::new(Element {
+        app: "com.apple.MobileSMS".into(),
+        ..element("AXTextArea", "Message")
+    });
+    for (words, text) in [
+        (
+            "dile que arregle la página y que no la publique todavía",
+            "Arregla la página y no la publiques todavía.",
+        ),
+        (
+            "tell it to fix the page, but don't publish it yet",
+            "Fix the page, but don't publish it yet.",
+        ),
+    ] {
+        for (on, last) in [(&shell, "told"), (&note, "asked")] {
+            let mut desk = quiet_desk();
+            desk.settings.asks = Asks::AtOnce;
+            let types = format!("type \"{text}\"");
+            let lines = [&*types, "press return", "press return"].map(|line| (line, Some(on)));
+            let became = becomes(&desk, AskedFor::in_words(words), &lines).await;
+            assert_eq!(became, ["runs", "looks twice", last], "{words}: {}", on.app);
+        }
+    }
 }
 
 /// "Sí a todo" and "don't ask me again" are for the rest of what they asked for. Of money they

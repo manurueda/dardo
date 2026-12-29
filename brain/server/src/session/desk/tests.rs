@@ -1158,7 +1158,8 @@ async fn what_they_say_instead_of_a_yes_holds_the_line_back() {
 }
 
 /// They chose to have no questions. Whatever they say while it works, a "no" that was for
-/// something else too, makes the model look twice at the next line, and nobody asks them.
+/// something else too, makes the model look twice at the next line, and nobody asks them. "Don't tell Ana" is about
+/// what sends, and of that they are asked, once.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn at_once_no_word_of_theirs_makes_it_ask_line_by_line() {
     let at_once = json!({"confirmations": false, "ultra_fast": true, "capabilities": ["countdown", "ax.at"]});
@@ -1184,8 +1185,8 @@ async fn at_once_no_word_of_theirs_makes_it_ask_line_by_line() {
                 assert!(turn.act("click 10 10").await.unwrap().ran(), "{says}, {button}");
             }
         }
-        let asked = world.app.heard("confirm.request");
-        assert!(asked.iter().all(|asked| asked["by_itself"] == true), "{asked:?}");
+        let asked = questions(&world);
+        assert_eq!(asked.len(), usize::from(button == "Send"), "{button}: {asked:?}");
     }
 }
 

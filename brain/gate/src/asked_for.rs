@@ -82,8 +82,9 @@ pub struct Turn<'a> {
     pub words: &'a str,
     /// What of it [settled](AskedFor::settles) since.
     pub settled: Effects,
-    /// What the model [looked twice](AskedFor::is_looked_at) at since.
+    /// What the model [looked twice](AskedFor::is_looked_at) at since, and what of it waits for them all the same.
     pub looked_at: Effects,
+    pub for_good: Effects,
 }
 
 /// What the lines of a task may do without a question.
@@ -143,8 +144,8 @@ struct Wants {
     by_return: bool,
     /// They said not to do that, or not yet.
     refused: Effects,
-    /// They said not to delete anything, and since then the model has looked twice at a line that does.
-    is_looked_at: bool,
+    /// What of that nobody can take back, and the model has looked at it twice since.
+    looked_at: Effects,
     /// The same, until they said yes to whatever it was.
     lifted: Effects,
     /// Whatever waited when they said "no" or "wait" and named nothing.
@@ -178,11 +179,12 @@ impl AskedFor {
             words,
             settled,
             looked_at,
+            for_good,
         } in turns
         {
             words.lines().for_each(|line| wants.follow(line));
             if !looked_at.is_empty() {
-                wants.is_looked_at(looked_at);
+                wants.is_looked_at(looked_at, for_good);
             }
             if !settled.is_empty() {
                 wants.settles(settled);
@@ -700,12 +702,8 @@ impl AskedFor {
             return Some(Objection::AsksFirst);
         }
         if is_in(&wants.refused) {
-            let has_looked = wants.is_looked_at && self.refuses_to_delete(does);
-            return Some(if has_looked {
-                Objection::NotDeleted
-            } else {
-                Objection::SaidNot
-            });
+            let is_new = is_in(&(&wants.refused - &wants.looked_at));
+            return Some(if is_new { Objection::SaidNot } else { Objection::ForGood });
         }
         if is_in(&wants.stopped) {
             return Some(Objection::Waits);
@@ -726,17 +724,19 @@ impl AskedFor {
         self.wants.settles(does);
     }
 
-    /// Whoever wrote it looks at it a second time. That is as good as their yes, unless it deletes what they said not to:
-    /// they are asked about that when the model writes it all the same.
-    pub fn is_looked_at(&mut self, does: &Effects) {
+    /// Whoever wrote it looks at it a second time. That is as good as their yes, but for what is done `for_good`: they are
+    /// asked about that when the model writes it all the same.
+    pub fn is_looked_at(&mut self, does: &Effects, for_good: &Effects) {
         self.is_held_back &= !self.is_for_a_list(Some(does));
-        self.wants.is_looked_at(does);
+        self.wants.is_looked_at(does, for_good);
     }
 
-    /// Whether a line does this, or nobody knows what, and they said not to delete anything.
-    pub(crate) fn refuses_to_delete(&self, does: Option<&Effects>) -> bool {
-        let deletes = does.is_none_or(|does| does.contains(&Effect::Deletes));
-        deletes && self.wants.refused.contains(&Effect::Deletes)
+    /// What of this they said not to do, and nobody can take back: what is sent and what is deleted. `None`: nobody knows
+    /// what the line does.
+    pub(crate) fn refused_for_good(&self, does: Option<&Effects>) -> Effects {
+        let is_it =
+            |effect: &Effect| self.wants.refused.contains(effect) && does.is_none_or(|does| does.contains(effect));
+        [Effect::Sends, Effect::Deletes].into_iter().filter(is_it).collect()
     }
 
     /// Some of it is settled only because a model [looked twice](crate::looks_twice) at it. `before`: all of it without
@@ -765,8 +765,8 @@ pub(crate) enum Objection {
     NoMoney,
     /// "Don't send it yet": they named it.
     SaidNot,
-    /// "Don't delete anything", and the model has looked at that and still wants to.
-    NotDeleted,
+    /// "Don't delete anything", "don't send it", and the model has looked at that and still wants to.
+    ForGood,
     /// "No, wait": that was to whatever went on then.
     Waits,
     AsksFirst,
@@ -860,13 +860,11 @@ impl Wants {
     }
 
     /// See [`AskedFor::is_looked_at`].
-    fn is_looked_at(&mut self, does: &Effects) {
-        let stays = does.contains(&Effect::Deletes) && self.refused.contains(&Effect::Deletes);
+    fn is_looked_at(&mut self, does: &Effects, for_good: &Effects) {
+        let stays = &self.refused & for_good;
         self.settles(does);
-        if stays {
-            self.refused.insert(Effect::Deletes);
-            self.is_looked_at = true;
-        }
+        self.refused.extend(&stays);
+        self.looked_at.extend(stays);
     }
 
     /// See [`AskedFor::settles`].
@@ -977,7 +975,7 @@ impl Wants {
         }
         self.effects.retain(|effect| !unwanted.effects.contains(effect));
         self.by_return &= !unwanted.by_return;
-        self.is_looked_at &= !unwanted.effects.contains(&Effect::Deletes);
+        self.looked_at.retain(|effect| !unwanted.effects.contains(effect));
         self.refused.extend(unwanted.effects);
         // The "not" of "frag nicht mehr" holds nothing back.
         if !asks_nothing(said) && says_not_elsewhere(&normalize(said)) {

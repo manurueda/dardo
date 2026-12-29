@@ -104,8 +104,10 @@ may run, and checks what came of it.
    Where they want no questions, by "At once" or by "yes to all", the model
    looks twice at that, too, and nobody asks them line by line (`Objection` in
    `brain/gate`): only money, Dardo itself and what a rule holds back still
-   wait. What is deleted is gone, so after "don't delete anything" they are asked
-   when the model still wants to after that look (`NotDeleted`). Such a second look
+   wait. What is sent or deleted nobody can take back, so after "don't delete
+   anything" or "don't send it yet" they are asked when the model still wants to
+   after that look (`ForGood`), but not about a sentence for a program in a
+   terminal: "don't publish it" is for whoever reads it there. Such a second look
    is for Claude Code alone (`looks_twice` there), as it says who it is itself:
    another model may just write the line again, so there all that they said no to
    waits for a yes. When a field says that its
