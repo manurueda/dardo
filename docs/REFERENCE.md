@@ -286,6 +286,9 @@ on waiting. Take your time to find your card: this question does not end by itse
 gone by then, Dardo pays nothing and says so. When it costs something else, it asks again. It says
 “Paid” only once the page shows that the shop has the order.
 
+Speaking of money is no payment. What you bought, what something costs, and words for a chat, a mail, a
+note or an agent in your terminal go their usual way. That agent has to ask you itself before it pays.
+
 ### Three switches
 
 Under **Before it acts** they say what it does without asking you:
