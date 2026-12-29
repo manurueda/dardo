@@ -76,21 +76,31 @@ impl Runner {
 
     /// A press on a panel or in a menu leaves all as it was.
     fn names(&mut self, there: Option<(Handle, Option<u32>)>, since: Since) {
-        if let Some((window, number)) = there {
-            self.goes_on_in(WorksIn {
-                window,
-                number,
-                touches: since.touches,
-                named: Some(since.windows),
-                theirs: since.keys.into_iter().collect(),
-            });
+        let Some((window, number)) = there else { return };
+        let mut theirs = Vec::from_iter(since.keys);
+        // The last keys went there, and this line presses a button of what the app asks.
+        if let Some(last) = &self.works_in
+            && last.named.is_none()
+            && last.touches == since.touches
+        {
+            theirs.retain(|keys| !keys.is(&*last.window));
         }
+        self.goes_on_in(WorksIn {
+            window,
+            number,
+            touches: since.touches,
+            named: Some(since.windows),
+            theirs,
+        });
     }
 
     /// Those of the user that were known before stay so, but for the one that the lines are in now.
     fn goes_on_in(&mut self, mut now: WorksIn) {
-        let known = self.works_in.take().into_iter().flat_map(|last| last.theirs);
-        now.theirs.extend(known);
+        for known in self.works_in.take().into_iter().flat_map(|last| last.theirs) {
+            if !now.theirs.iter().any(|one| one.is(&*known)) {
+                now.theirs.push(known);
+            }
+        }
         now.theirs.retain(|one| !one.is(&*now.window));
         self.works_in = Some(now);
     }

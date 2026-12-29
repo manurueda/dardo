@@ -341,6 +341,38 @@ fn what_opens_for_a_line_has_the_keys_of_the_next() {
     assert_eq!(both.act(text("Hi")), Ok(()));
 }
 
+/// Such as below a question of the app. A press on its button leaves the keys where the last line had them.
+#[test]
+fn nor_is_one_that_the_last_keys_went_to() {
+    for (typed, is_touched) in [(true, false), (true, true), (false, false)] {
+        let mut both = both();
+        gives_the_keys(&both.notes, &both.ours);
+        both.goes_to_ours();
+        if typed {
+            both.act(text("Hi")).unwrap();
+        }
+        both.opens(4, NOTES);
+        gives_the_keys(&both.notes, &both.ours);
+        if is_touched {
+            both.world.desk.touch();
+        }
+        both.act(click(IN_NEW)).unwrap();
+        both.world.desk.close_window(4);
+        let answer = if typed && !is_touched { Ok(()) } else { REFUSED };
+        assert_eq!(both.act(text(" Ada")), answer, "typed: {typed}, touched: {is_touched}");
+    }
+}
+
+/// A task can have hundreds of lines.
+#[test]
+fn a_window_of_the_user_is_noted_once() {
+    let mut both = both();
+    both.goes_to_ours();
+    let held = Arc::strong_count(&both.windows[0]);
+    both.goes_to_ours();
+    assert_eq!(Arc::strong_count(&both.windows[0]), held);
+}
+
 /// The window of the lines is on no screen then, and no key and no button went with it.
 #[test]
 fn who_swipes_to_a_desktop_with_their_window_gets_no_key() {
