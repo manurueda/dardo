@@ -15,7 +15,7 @@ What the [README](../README.md) has no room for. How to install Dardo is there, 
 
 | If you want to | do this |
 |---|---|
-| mute it, or unmute it | Control twice, in any app, or the switch in the panel. What it is doing goes on to its end. “Mute” and “deja de escuchar” work, too, and end that as well |
+| mute it, or unmute it | Control twice, in any app, or the switch in the menu. What it is doing goes on to its end. “Mute” and “deja de escuchar” work, too, and end that as well |
 | say one thing while it is muted | Control twice, and keep it down the second time while you talk |
 | have it listen only while you hold the keys | Choose **While I hold the keys**, under **When it listens** in **General**. The microphone is closed until you press Control twice and keep it down, also on a call and after a restart, and what you said counts as soon as you let go |
 | stop whatever it does | Esc twice, or say “stop” |
@@ -33,7 +33,7 @@ What the [README](../README.md) has no room for. How to install Dardo is there, 
 | see its arrow only when it has something to say | Turn off **Show the arrow beside my mouse** there |
 | leave it out of your screenshots | Turn off **Show Dardo in screenshots and recordings** there |
 | see how much of your Claude plan is used | Turn on **Show my Claude usage in the menu bar** there. The number beside the icon is of the limit that ends first, of the week or of five hours. Rest the pointer on it, and it says which one that is and until when |
-| see which of your Claude accounts pays | Open the panel: its address is under the tokens of today. Sign in to Claude Code with another one, and once that one is there, it pays for what you ask next |
+| see which of your Claude accounts pays | Open the menu: its address is under the tokens of today. Sign in to Claude Code with another one, and once that one is there, it pays for what you ask next |
 | have no updates | Write `updates = false` in `~/.config/dardo/config.toml` |
 | see, change or delete one thing that it knows | Open it under **What it knows**, in its window, or ask: “what do you know about Marta?” |
 | delete all that it knows about you | **Delete all**, at the bottom of the history. Your list, **My words** and your shortcuts stay: you wrote those, and you take them away where they are |
@@ -53,13 +53,13 @@ Dardo sees them, too, and changes a setting when you name it: “turn off Live i
 - **On a call** it hears nothing as long as another app uses the microphone, and says so.
   Afterwards it listens again by itself, or at once with Control twice.
 - **A MacBook with its lid closed** turns its own microphone off. Then Dardo needs another one,
-  such as that of a headset. The panel says so and lists them.
+  such as that of a headset. The menu says so and lists them.
 - **Without internet** the arrow is red, with a small sign beside it. Dardo still hears you
   and does what needs no thinking. The rest waits until the internet is back. When Claude is
   slow to answer, it says that it heard you, and what you say meanwhile is added.
 - **The history** is in the settings: the last 200, by day, with what was done for each, how long
   it took, and why it did not work or what it asked you. When the last one did not work, it is in
-  the panel too, and a click opens it there. **Copy** gives you that as text. It begins empty
+  the menu too, and a click opens it there. **Copy** gives you that as text. It begins empty
   when the app starts, unless you let it keep what you ask. Then it also has small pictures of
   what it opened.
 - **A card** shows what did not work and what it tried, with a button to report it. It also comes
@@ -67,7 +67,7 @@ Dardo sees them, too, and changes a setting when you name it: “turn off Live i
 - **What's new** in a newer version is in the middle of the screen once you pause: a few things,
   and what to say to try each. What you have tried is crossed off, and after a minute all of it
   goes. “What's new?” brings it back.
-- **Other keys** to mute it, or to hold while you talk, can be picked in the panel.
+- **Other keys** to mute it, or to hold while you talk, can be picked in the menu.
 - **Esc twice** mutes the microphone when nothing runs and you are talking, as on the phone.
   Twice again unmutes it. When it listens only while you hold the keys, there is nothing to mute:
   it stops what runs, and that is all.
@@ -249,7 +249,7 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
 - What you told Dardo to remember goes with what you say. While its page is open, it is in the pictures, too.
 - Claude Code by itself adds the e-mail address of your account and the date to each
   conversation, and Dardo has no way to leave it out. Dardo itself asks Claude Code whose
-  account it is and shows you the address, in the panel. That is for your eyes alone: its place
+  account it is and shows you the address, in the menu. That is for your eyes alone: its place
   is black in the pictures, and the address is in nothing that Dardo sends or writes down.
 - While a window of Dardo is open, such as the settings or the history, it is in the pictures
   like that of any app. Its arrow and its questions are not, nor the tip that comes up under your pointer.
@@ -295,7 +295,7 @@ They are under **Privacy** in the settings. What they keep never leaves your Mac
 - **Record my voice, for 7 days.** This is there to find out what the speech model misheard. Each
   phrase is kept in the folder `voice`, beside the diary, with the second before it, the words that
   were understood and the name of the microphone. Whoever talks near you is in it, too. While it
-  records you, the panel says so. Each phrase goes after 7 days, and its sound before that when all
+  records you, the menu says so. Each phrase goes after 7 days, and its sound before that when all
   of them take more than 1 GB. **Delete what is recorded**, under the switch, takes them at once.
 
 ### What those who make Dardo get
