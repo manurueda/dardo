@@ -150,7 +150,8 @@ What counts, above all:
   was typed into a password field. Of the number of a card, of what goes with it and
   of a code, the words stay without the digits. A password that you say for anything
   else, without calling it one, is in it. When a model gives up or asks you something,
-  that is there in its own words, which can be about what was on your screen.
+  that is there in its own words, which can be about what was on your screen. What
+  you were asked about a step has "…" in the place of each name.
   For each app, page or tab that Dardo went to, `~/.dardo/pictures` has a small
   picture of the screen, with all that was there: also a mail or a chat. They are the
   pictures that a model can get, only smaller: what a model may not see is black, and

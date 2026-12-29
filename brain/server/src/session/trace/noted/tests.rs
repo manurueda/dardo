@@ -6,6 +6,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use dardo_data::{By, End, Times};
+use dardo_gate::Reply;
 use dardo_kernel::Tokens;
 use dardo_kernel::noted::Answer;
 use dardo_kernel::testing::ScriptedModel;
@@ -17,7 +18,7 @@ use tokio::time::{sleep, sleep_until};
 
 use super::*;
 use crate::session::testing::World;
-use crate::session::trace::{Came, LETTERS, REQUEST, Trace, Traced, WORDS};
+use crate::session::trace::{Asking, Came, LETTERS, REQUEST, Trace, Traced, WORDS};
 
 const TOKENS: Tokens = Tokens {
     input: 5000,
@@ -129,7 +130,9 @@ async fn what_was_done_while_they_talked_was_before_their_last_sound() {
     ];
     story.tells(&*notes, first).await;
     trace.marks(LETTERS);
-    trace.waited(0.2);
+    trace.asks(Asking::first("open \"Notes\"", "a rule", "Shall I open it?"));
+    sleep(Duration::from_millis(200)).await;
+    trace.answered(Some(&Reply::Yes));
     sleep_until(story.at(4500)).await;
     does(&trace, "open \"Notes\"", 4.5);
     let opened = Noted::Line {

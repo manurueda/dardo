@@ -897,7 +897,7 @@ impl End {
 }
 
 /// A line of the model, and what came of it.
-#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]
 pub struct OrderLine {
     /// What was typed is only counted.
     pub line: String,
@@ -908,6 +908,13 @@ pub struct OrderLine {
     /// What it acted on, as its app calls it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub on: Option<String>,
+    /// What kind of thing that is: `button`, as macOS calls it. `None`: nobody
+    /// knew of anything there, or it acts on nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
+    /// The app it was for. `None`: that of the [order](Order::app).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub app: Option<String>,
     /// [`OrderLine::OK`], or [`OrderLine::NOTHING_CHANGED`]. Anything else is
     /// why it did not run.
     pub how: String,
@@ -917,6 +924,9 @@ pub struct OrderLine {
     /// Only while the brain keeps a record, which it goes with.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub seen: Option<String>,
+    /// What the user was asked about it, one question after another.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub asked: Vec<Question>,
 }
 
 impl OrderLine {
@@ -924,6 +934,53 @@ impl OrderLine {
     pub const OK: &str = "ok";
     /// It ran, and the screen was the same after it.
     pub const NOTHING_CHANGED: &str = "nothing changed";
+}
+
+/// What the user was asked about a line, and what they said to that.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub struct Question {
+    pub how: Asks,
+    /// The rule that asked, in English: `risk 0.75 >= 0.6`. Names stand in quotes.
+    pub rule: String,
+    /// As [`ConfirmRequest::does`](crate::ConfirmRequest::does).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub does: Vec<String>,
+    /// What they read, with "…" in the place of every name and of every text.
+    pub says: String,
+    pub answer: Answer,
+    /// So long it waited for that.
+    pub took_ms: i64,
+}
+
+/// How they are asked.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum Asks {
+    /// It waits for a yes.
+    First,
+    /// They read what comes, and it goes by itself unless they stop it.
+    Tells,
+    /// Only they can do it, and it waits until they have.
+    Leaves,
+}
+
+/// What they said to a question.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum Answer {
+    /// Also when they were only told, and let it go.
+    Yes,
+    /// The same, and they want no question about the rest of it.
+    #[serde(rename = "yes to all")]
+    YesToAll,
+    No,
+    /// Neither of them, but something of their own.
+    #[serde(rename = "something else")]
+    Else,
+    /// Nothing, until nobody waited any more.
+    Nothing,
+    /// What it was about went away before they answered.
+    Gone,
 }
 
 /// They let the payment go that this question was about, and the brain is about to

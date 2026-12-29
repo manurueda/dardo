@@ -44,6 +44,7 @@ use super::shortcuts::{self, Lesson};
 use super::spoken::Spoken;
 use super::steps::StepsOrder;
 use super::to_do;
+use super::trace::Asking;
 use super::undo::in_words;
 use super::working::Working;
 use super::workplace::{Workplace, needs_an_app, told_on_a_card};
@@ -738,12 +739,11 @@ impl ActingTurn for LiveTurn {
     ) -> LocalBoxFuture<'a, Reply> {
         Box::pin(async move {
             let (place, trace) = (&self.place, self.turn.trace());
-            let since = place.clock.now();
-            trace.leaves(what);
+            trace.asks(Asking::theirs(what));
             let ring = at.map(|at| Ring::around(place.clone(), at));
             let reply = unless(self.turn.stopped(), place.client.leaves_to_them(what.into(), done)).await;
             drop(ring);
-            trace.waited(place.clock.now() - since);
+            trace.answered(reply.as_ref().ok());
             reply.unwrap_or(Reply::Nothing)
         })
     }

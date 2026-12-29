@@ -112,11 +112,9 @@ mod tests {
     fn with_a_line(order: Order) -> Order {
         let line = OrderLine {
             line: "press tab".into(),
-            wrote: None,
-            on: None,
             how: "ok".into(),
             after_ms: 400,
-            seen: None,
+            ..OrderLine::default()
         };
         Order {
             did: vec![line],

@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 use dardo_text::pattern::{Flags, Pattern, group};
 use dardo_text::text::{int, is_printable, is_space, len, lower, quoted, squash, strip};
 
-use crate::command::{Button, Command, Deed, Hold, Nth, Tab, Task, Verb};
+use crate::command::{Button, Command, Deed, Fault, Hold, Nth, Tab, Task, Verb};
 use crate::drawing::{self, Shape};
 use crate::element::{Elements, Target};
 use crate::keys::{combo, key};
@@ -13,7 +13,7 @@ use crate::links::{file_in, is_link, link_error};
 use crate::number::{NUMBER, begins_with_number, number};
 use crate::paths::is_path;
 use crate::place::{Area, Place, Point, Scale};
-use crate::quotes::{is_quoted, said, unquote};
+use crate::quotes::{all_said, is_quoted, said, unquote};
 use crate::reach::{self, Reach};
 use crate::repeating::{self, Repeating};
 use crate::way::is_way;
@@ -171,7 +171,7 @@ impl Verb {
             },
             Verb::Erase(_) => "erase",
             Verb::Clear => "clear",
-            Verb::Report => "report",
+            Verb::Report(_) => "report",
         }
     }
 }
@@ -258,7 +258,9 @@ impl Grammar<'_> {
             "press" | "hold" | "release" => self.with_keys(verb, rest),
             "cancel" if rest.is_empty() => Ok(Verb::Cancel { any: false }),
             "cancel" if rest == "any" => Ok(Verb::Cancel { any: true }),
-            "report" if rest.is_empty() => Ok(Verb::Report),
+            "report" if rest.is_empty() => Ok(Verb::Report(Fault::default())),
+            // "Report it to them".
+            "report" if rest.starts_with('"') => Ok(Verb::Report(fault(rest)?)),
             "wait" => wait(rest),
             "task" => task(rest),
             // "Every time you click there", "repeat after me".
@@ -485,6 +487,16 @@ fn typed(text: String) -> Result<String, String> {
     }
 }
 
+/// `"It clicked the wrong button" "Send a message" "mándale"`.
+fn fault(rest: &str) -> Result<Fault, String> {
+    let mut texts = all_said(rest).into_iter().map(|text| squash(&text));
+    let [what, wanted, said] = [(); 3].map(|()| texts.next().unwrap_or_default());
+    match what.is_empty() || wanted.is_empty() {
+        true => Err("report needs what went wrong and what they had asked for: report \"...\" \"...\"".into()),
+        false => Ok(Fault { what, wanted, said }),
+    }
+}
+
 fn opened(name: String) -> Result<String, String> {
     let name = file_in(&name).unwrap_or(name);
     if !is_name(&name) {
@@ -614,6 +626,7 @@ mod tests {
             "erase @here",
             "clear",
             "report",
+            "report \"it asked at nine\" \"tell me the time\"",
         ];
         for line in lines {
             let name = line_on(line, &element("AXTextField", "When")).verb.name();

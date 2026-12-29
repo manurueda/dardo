@@ -6,7 +6,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use dardo_eyes::Hold;
 use dardo_hands::{Takeover, Twice};
 use dardo_language::Written;
-use dardo_lines::Verb;
+use dardo_lines::{Fault, Verb};
 use dardo_protocol::brain::{LiveTranscript, Paid, Speaker, numbered};
 use dardo_protocol::{ErrorEvent, TaskUpdated};
 use dardo_stage::{Touch, Waits, plain};
@@ -133,6 +133,7 @@ impl App {
                 pays,
                 is_theirs,
                 within,
+                ..
             } => {
                 let tongue = self.tongue.beside(language.as_deref());
                 // It would go by itself, and nobody sees that on a locked Mac. It is no
@@ -177,7 +178,7 @@ impl App {
                 self.show.draw(*what, only);
             }
             Told::Copied(picture) => stage.copied(&picture, now()),
-            Told::Reports => self.report(),
+            Told::Reports(fault) => self.report(&fault),
             Told::ShowsWhatIsNew => self.show_whats_new(),
             Told::ShowsToDo => self.show_to_do(),
             Told::ShowsSteps(open) => self.show_steps(open),
@@ -285,7 +286,7 @@ impl App {
             Touch::Copy(text) => self.ports.mac.copy(&text),
             Touch::Report => {
                 self.evidence.is_on_the_card();
-                self.report();
+                self.report(&Fault::default());
             }
             Touch::See(app) => self.see(app),
             Touch::DismissWhatsNew => self.knows_whats_new(),
@@ -364,7 +365,7 @@ impl App {
         }
         match error.tried {
             Some(tried) => {
-                self.evidence().fails(&notice.full, &tried);
+                self.evidence().fails(&notice.full, &tried, error.code != "error");
                 self.reads(&notice.full);
                 self.show.failed(notice.full, tried);
             }

@@ -294,6 +294,48 @@ async fn the_talk_keys_and_what_came_of_a_question_stand_in_it() {
     );
 }
 
+/// Whoever is asked too often finds there which rule it is.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn it_says_why_they_are_asked_and_no_name() {
+    let world = World::ready().await;
+    world.diary.read();
+    let check = async |line: &str, outcome: &str, reason: &str| {
+        let check = json!({"cmd_id": line, "outcome": outcome, "reason": reason});
+        world.say("computer.safety.finished", check).await;
+    };
+    let ask = async |line: &str, by_itself: bool, does: &[&str]| {
+        let mut about =
+            json!({"confirm_id": line, "cmd_id": line, "summary": "Delete “Report 12”?", "countdown_s": 60.0});
+        about["by_itself"] = json!(by_itself);
+        if !does.is_empty() {
+            about["does"] = json!(does);
+        }
+        world.say("confirm.request", about).await;
+    };
+    check(
+        "c_1",
+        "confirm",
+        "target is button \"Delete\" in dialog \"Delete Report 12?\"",
+    )
+    .await;
+    ask("c_1", false, &["deletes"]).await;
+    check("c_2", "confirm", "risk 0.75 >= 0.6").await;
+    ask("c_2", true, &[]).await;
+    // The one before was about another line, and nobody asks about one that may run.
+    check("c_3", "allow", "point move").await;
+    ask("c_3", false, &["sends"]).await;
+    ask("c_3", false, &[]).await;
+    assert_eq!(
+        world.diary.read(),
+        [
+            "Asks before it goes on (deletes, target is button \"…\" in dialog \"…\")",
+            "Says what comes, and waits a moment (risk 0.75 >= 0.6)",
+            "Asks before it goes on (sends)",
+            "Asks before it goes on",
+        ]
+    );
+}
+
 /// Never how much it was, nor for whom.
 #[tokio::test(flavor = "local")]
 async fn what_became_of_their_money_stands_in_it() {

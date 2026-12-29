@@ -6,6 +6,7 @@ use std::cmp::Reverse;
 use std::sync::LazyLock;
 
 use dardo_kernel::redact::{names_a_secret, redact, without_codes};
+use dardo_language::writing::without_quotes;
 use dardo_lines::keys::{Key, combo, is_modifier, joined, unside};
 use dardo_lines::links::is_link;
 use dardo_lines::{drawing, is_verb, quote, said, verb_of};
@@ -20,8 +21,8 @@ const NAMING: [&str; 16] = [
     "stop", "tab", "tasks", "wait",
 ];
 /// Besides those of [`dardo_lines`], in a conversation.
-const SPOKEN: [&str; 7] = [
-    "delegate", "forget", "learn", "remember", "shortcut", "unlearn", "untask",
+const SPOKEN: [&str; 8] = [
+    "delegate", "forget", "learn", "remember", "shortcut", "theirs", "unlearn", "untask",
 ];
 /// Those of them that show the model what else is on that list of theirs, when they did nothing.
 const LISTING: [&str; 3] = ["forget", "remember", "untask"];
@@ -31,6 +32,9 @@ const MAX_LINE: usize = 120;
 const MAX_WHY: usize = 400;
 /// Of what they said, in characters.
 pub const MAX_SAID: usize = 1000;
+
+/// In the place of a name.
+const HIDDEN: &str = "\"…\"";
 
 static LINE: LazyLock<Pattern> = LazyLock::new(|| through_lines(r"[^A-Za-z_]*[A-Za-z_]*(.*)"));
 /// An element by its number, before the text for it.
@@ -113,6 +117,12 @@ pub(crate) fn without_the_list(line: &str, how: String) -> String {
         }
         _ => how,
     }
+}
+
+/// What the user read about the line. The names in it stand in the marks of their language, and so does a text, which
+/// may be only the beginning of one.
+pub(crate) fn says(words: &str) -> String {
+    prefix(&redact(&squash(&without_quotes(words, HIDDEN))), MAX_WHY).to_owned()
 }
 
 /// What the line acted on, as its app calls it.
@@ -212,6 +222,10 @@ fn read(line: &str) -> Line {
     let rest = LINE.at_start(&line).map(|found| strip(group(&found, 1)).to_owned());
     let rest = rest.unwrap_or_default();
     match verb.as_str() {
+        // There is nothing in it to be counted.
+        "every" | "messages" | "report" | "theirs" if rest.is_empty() => Line::Names(verb),
+        // What went wrong and what they had asked for: that is in the page which they read.
+        "report" if QUOTED.split(&rest).len() > 2 => Line::Names(verb),
         "point" => Line::Draws(verb),
         _ if drawing::draws(&verb) => Line::Draws(verb),
         "press" | "hold" | "release" => keys(verb, &rest),
@@ -312,6 +326,11 @@ mod tests {
             ("tasks", "tasks"),
             ("plan \"Write to Ada\" \"+Book the court\"", "plan 2"),
             ("plan hunter2", "plan 0"),
+            ("messages", "messages"),
+            ("theirs \"Sign in as Ada\"", "theirs (14 letters)"),
+            ("theirs", "theirs"),
+            ("report", "report"),
+            ("report \"It asked twice\" \"Close the tab\"", "report"),
             ("messages \"Nora: her post\" \"Theo: his photo\"", "messages 2"),
             ("tick", "tick"),
             ("tick 7", "tick 7"),

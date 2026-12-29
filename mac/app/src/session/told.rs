@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use dardo_eyes::{Hold, Lost};
 use dardo_hands::Refusal;
-use dardo_lines::Command;
+use dardo_lines::{Command, Fault};
 use dardo_protocol::brain::{
     InkShape, Limits, LiveActivity, LiveState, LiveTranscript, Order, OrderBegan, Paid, PlanUpdated, Repeat,
     RepeatFound, Tokens,
@@ -51,6 +51,8 @@ pub enum Told {
         pays: Option<Payment>,
         is_theirs: bool,
         within: Option<Duration>,
+        /// What it would do and the rule that asks, for the diary: no name is in it.
+        why: Option<String>,
     },
     /// They said something that is no yes to money, and the question waits still.
     SaysTooLittle,
@@ -76,7 +78,7 @@ pub enum Told {
     /// This picture of the screen is in the clipboard now: a PNG or a JPEG.
     Copied(Vec<u8>),
     /// Who makes the app is to know what went wrong.
-    Reports,
+    Reports(Fault),
     /// They want to know what is new.
     ShowsWhatIsNew,
     /// And what they have to do.

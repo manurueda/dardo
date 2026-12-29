@@ -9,7 +9,7 @@ use dardo_hands::{Action, Keeping, Order, Refusal, Target, Use};
 use dardo_lines::drawing::Shape;
 use dardo_lines::itself::{Part, part_of};
 use dardo_lines::keys::is_media;
-use dardo_lines::{Command, Tables, Verb, received};
+use dardo_lines::{Command, Fault, Tables, Verb, received};
 use dardo_protocol::{Keeps, Mode, NotDone, WireCommand};
 use dardo_system::Point;
 
@@ -42,7 +42,7 @@ pub enum What {
     Rest(Duration),
     Show(Box<On>),
     /// What went wrong, to who makes the app.
-    Report,
+    Report(Fault),
     ShowWhatIsNew,
     ShowToDo,
     ShowSteps,
@@ -56,7 +56,7 @@ pub enum What {
 impl What {
     /// The app opens it by itself, and nobody can take it away again.
     fn is_ours(&self) -> bool {
-        matches!(self, What::Report | What::ShowWhatIsNew | What::ShowToDo)
+        matches!(self, What::Report(_) | What::ShowWhatIsNew | What::ShowToDo)
     }
 }
 
@@ -112,7 +112,7 @@ impl Wanted {
             (Verb::Say(_) | Verb::Done(_) | Verb::Note(_) | Verb::Task(_) | Verb::Repeat(_), _) => What::Nothing,
             (Verb::Inspect(_), _) => What::Nothing,
             (Verb::Wait(ms), _) => What::Rest(Duration::from_millis(*ms)),
-            (Verb::Report, _) => What::Report,
+            (Verb::Report(fault), _) => What::Report(fault.clone()),
             (Verb::Point(..) | Verb::Draw(_) | Verb::Erase(_) | Verb::Clear, element) => {
                 What::Show(Box::new(On { picture, element }))
             }
@@ -389,7 +389,9 @@ mod tests {
             );
         }
         assert!(matches!(what(&line("clear")), What::Show(_)));
-        assert!(matches!(what(&line("report")), What::Report));
+        assert!(matches!(what(&line("report")), What::Report(fault) if fault == Fault::default()));
+        let told = r#"report "It clicked twice" "Send a message" "mándale""#;
+        assert!(matches!(what(&line(told)), What::Report(fault) if fault.to_string() == told));
         assert!(matches!(what(&line("open \"Dardo news\"")), What::ShowWhatIsNew));
         assert!(matches!(what(&line("open \"Dardo list\"")), What::ShowToDo));
         assert!(matches!(what(&line("open \"Dardo steps\"")), What::ShowSteps));

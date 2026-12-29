@@ -25,7 +25,7 @@ use super::paying::Paying;
 use super::repeating::{Answer, TAKES_ITS_TIME};
 use super::reported::name;
 use super::terms::{Terms, is_app_name};
-use super::trace::Trace;
+use super::trace::{Asking, Trace};
 use super::workplace::acts_on_an_app;
 
 /// How long an app may take to move the keys after a click, a Tab or a
@@ -141,8 +141,9 @@ impl RunHands {
         })
     }
 
-    /// What it types where a password, a card or a code belongs stays out of the record.
-    fn hides_what_it_types(&self, cmd: &Command, verdict: &Verdict) {
+    /// What the line is on. What it types where a password, a card or a code belongs stays out of the record.
+    fn notes(&self, cmd: &Command, verdict: &Verdict) {
+        self.trace.is_on(verdict.target.as_deref());
         let writes = cmd.typed().is_some() || !cmd.keys().is_empty();
         match verdict.target.as_deref().filter(|_| writes) {
             Some(target) if is_password(target) => self.trace.hides_words(),
@@ -272,6 +273,7 @@ impl Hands for RunHands {
         let (target, frame_seq) = (acts.then(|| place(cmd)).flatten(), frame.seq as u32);
         self.line.set(id);
         self.written.replace(cmd.to_string());
+        self.trace.is_for(if acts { self.app() } else { None });
         self.previewed.set(target.is_some());
         self.at.set(target.map(|(x, y)| AxPlace { x, y, frame_seq }));
         if let Some(one_yes) = self.asked.one_yes() {
@@ -409,7 +411,7 @@ impl Confirm for RunHands {
     }
 
     fn decided(&self, cmd: &Command, verdict: &Verdict) {
-        self.hides_what_it_types(cmd, verdict);
+        self.notes(cmd, verdict);
         let sends = cmd.presses_return() || verdict.is_a_message();
         self.is_a_message.set(sends && verdict.sends_to_somebody());
         let finished = SafetyEvent {
@@ -453,8 +455,8 @@ impl Confirm for RunHands {
             let reply = match self.asked.has_let_go(&line) && goes_twice {
                 true => Reply::Yes,
                 false => {
-                    let (since, id) = (self.clock.now(), self.line.get());
-                    self.trace.asks(&ask.summary);
+                    let id = self.line.get();
+                    self.trace.asks(Asking::of_the_gate(&self.written.borrow(), &ask));
                     let gone = self.leaves(ask.on);
                     let (says, does) = ((ask.summary, ask.told_in), ask.does);
                     let may_be_away = !ask.by_itself && self.asked.cause().asked.is_by_itself();
@@ -468,7 +470,7 @@ impl Confirm for RunHands {
                     let reply = self.client.asks(Some(id), says, silence, money, does, gone);
                     let reply = reply.await;
                     self.asked.asks_of_the_next(false);
-                    self.trace.waited(self.clock.now() - since);
+                    self.trace.answered(Some(&reply));
                     reply
                 }
             };
@@ -551,7 +553,7 @@ impl Confirm for RunHands {
     }
 
     fn holds_back(&self, cmd: &Command, verdict: &Verdict) {
-        self.hides_what_it_types(cmd, verdict);
+        self.notes(cmd, verdict);
     }
 }
 
