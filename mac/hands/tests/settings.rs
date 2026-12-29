@@ -83,16 +83,19 @@ mod settings {
             "Ajustes de Localización",
             "Ajustes de Privacidad y seguridad > Accesibilidad",
         ];
-        let mut patience = Duration::from_secs(5);
         for page in pages {
             let start = Instant::now();
             let order = Order::Open(page.into());
             let done = runner.run(&order, &scope, &Brake::default().ticket());
-            let took = start.elapsed();
-            println!("{took:>8.2?}  {page}");
-            done.unwrap_or_else(|refused| panic!("{page}: {refused:?}"));
-            assert!(took < patience, "the window does not say that it shows {page}");
-            patience = Duration::from_secs(1);
+            println!("{:>8.2?}  {page}", start.elapsed());
+            let done = done.unwrap_or_else(|refused| panic!("{page}: {refused:?}"));
+            // It went on as soon as the page was there, however long a busy Mac took for that. If the window never says
+            // so, it goes on after a second.
+            let since = done.at.elapsed();
+            assert!(
+                since < Duration::from_millis(900),
+                "the window does not say that it shows {page}"
+            );
         }
         assert_eq!(desk.front(), in_front, "they stayed behind");
         drop(settings);

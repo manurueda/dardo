@@ -2255,6 +2255,24 @@ fn a_page_of_the_settings_has_opened_when_the_window_shows_it() {
     }
 }
 
+/// The first of those for privacy takes a second on a Mac with nothing else to do.
+#[test]
+fn a_page_that_takes_its_time_is_not_missing() {
+    let mut world = world();
+    world.settings_open();
+    settings_at(&world.desk, "Bluetooth");
+    let desk = world.desk.clone();
+    let turns = thread::spawn(move || {
+        thread::sleep(SHOWS_WITHIN + 20 * LOOK);
+        settings_at(&desk, "Sound");
+        Instant::now()
+    });
+    let start = Instant::now();
+    let done = world.open("Sound settings", &everywhere(Mode::Drive)).unwrap();
+    // What the next picture shows is the page, and not the one before.
+    assert!(done.at > start + SHOWS_WITHIN && done.at < turns.join().unwrap());
+}
+
 #[test]
 fn a_page_that_this_mac_does_not_show_is_not_found() {
     let mut world = world();
