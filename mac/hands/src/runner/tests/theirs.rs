@@ -355,6 +355,28 @@ fn what_opens_for_a_line_has_the_keys_of_the_next() {
     assert_eq!(both.act(text("Hi")), Ok(()));
 }
 
+/// The window that comes before its others then can be that of the user. Without a line before, that one is meant.
+#[test]
+fn an_app_that_opens_by_its_name_leaves_the_lines_in_their_window() {
+    for front in [NOTES, CHAT] {
+        let mut both = both();
+        both.world
+            .mac
+            .knows("notes", Place::App("/Applications/Notes.app".into()));
+        both.world.mac.opens_in(NOTES, "Notes");
+        both.world.desk.bring_forward(front);
+        both.run(Order::Open("Notes".into())).unwrap();
+        assert_eq!(both.act(press(SAVE)), Ok(()));
+        both.keys_come_with_ours();
+        both.goes_to_ours();
+        both.run(Order::Open("Notes".into())).unwrap();
+        // Behind the others they come with it.
+        let (answer, keys) = if front == NOTES { (REFUSED, 0) } else { (Ok(()), 2) };
+        assert_eq!((both.act(press(SAVE)), both.world.keys().len()), (answer, keys));
+        assert_eq!(both.windows[1].done().len(), usize::from(front == CHAT));
+    }
+}
+
 /// Such as below a question of the app. A press on its button leaves the keys where the last line had them.
 #[test]
 fn nor_is_one_that_the_last_keys_went_to() {

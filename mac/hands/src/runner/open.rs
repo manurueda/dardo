@@ -110,7 +110,10 @@ impl Runner {
             _ if !is_drive => {
                 if let Some((app, since)) = app.zip(since) {
                     self.went_to(app);
-                    self.works_in_front(app.pid, since);
+                    let is_by_name = matches!(opening, Opening::Place(Place::App(_) | Place::Itself(_)));
+                    if !is_by_name || !self.goes_on_there(app.pid, &since) {
+                        self.works_in_front(app.pid, since);
+                    }
                 }
             }
             _ => {}

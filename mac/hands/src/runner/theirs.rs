@@ -97,6 +97,14 @@ impl Runner {
         let _ = self.names(Some((window.clone(), None)), Some(window), since);
     }
 
+    /// The lines have a window in that app, and it has shown no new one since. The one that comes before its others can
+    /// be that of the user.
+    pub(super) fn goes_on_there(&self, app: i32, since: &Since) -> bool {
+        let is_new = |one: Window| one.pid == app && one.is_ordinary() && !since.windows.contains(&one.id);
+        let is_there = self.works_in.as_ref().is_some_and(|last| last.window.pid() == app);
+        is_there && !self.desk.windows().into_iter().any(is_new)
+    }
+
     /// The same for a line that has opened something. With the tabs of macOS that is another window than before.
     pub(super) fn works_in_front(&mut self, app: i32, since: Since) {
         let main = main_of(&self.desk.glance(app));
