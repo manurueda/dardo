@@ -105,12 +105,13 @@ pub(super) static SHELL: LazyLock<Regex> = LazyLock::new(|| {
         | \bsudo\b
         | \bmkfs\b
         | \bdd\s+if=
+        | \bdd\s[^;&|\r\n]*?\bof=/dev/(?!null\b|std|fd\b)
         | :\(\)\s*\{{
         | {into_a_shell}
         | {by_a_shell}
         | {into_an_interpreter}
         | {by_an_interpreter}
-        | \bdiskutil\s+erase
+        | \bdiskutil\s+(?:quiet\s+)?erase
         | csrutil\s+disable"
     );
     compile(&pattern, BY_LINE)

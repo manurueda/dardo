@@ -278,6 +278,22 @@ mod tests {
         ]);
     }
 
+    /// Whatever else stands between the name and the disk.
+    #[test]
+    fn what_erases_a_disk_is_known_in_any_order() {
+        denied(&[
+            "dd of=/dev/disk2 if=old.iso",
+            "dd bs=1m if=old.iso of=/dev/rdisk2",
+            "cat old.iso | dd bs=1m of=/dev/sdb",
+            "diskutil quiet eraseDisk JHFS+ Old disk2",
+        ]);
+        allowed(&[
+            "dd bs=1m count=1 if=/dev/zero of=old.img",
+            "dd bs=1m if=old.img of=/dev/null",
+            "diskutil quiet mountDisk disk2",
+        ]);
+    }
+
     /// In each a quote before the command pairs in another way than it seems
     /// to, or a word that begins or ends a `case` stands where it means nothing.
     #[test]
@@ -310,6 +326,8 @@ mod tests {
             ("", "sh $("),
             ("", "eval $(x "),
             ("", "$($($(sh "),
+            ("", "dd "),
+            ("dd", " of="),
             ("curl x ", "|$(a"),
             ("curl x | ", " "),
             ("cmd", " "),
