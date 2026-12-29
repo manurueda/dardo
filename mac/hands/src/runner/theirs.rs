@@ -105,10 +105,23 @@ impl Runner {
         is_there && !self.desk.windows().into_iter().any(is_new)
     }
 
-    /// The same for a line that has opened something. With the tabs of macOS that is another window than before.
-    pub(super) fn works_in_front(&mut self, app: i32, since: Since) {
-        let main = main_of(&self.desk.glance(app));
-        let _ = self.names(main.map(|main| (main, None)), None, since);
+    /// The same for a line that has opened something. With the tabs of macOS that is another window than before. But the
+    /// user can have gone from the one where it opened to an older one meanwhile.
+    pub(super) fn works_in_front(&mut self, app: i32, mut since: Since) {
+        let Some(main) = main_of(&self.desk.glance(app)) else {
+            return;
+        };
+        let number = self.window_of(app, main.clone()).and_then(|(_, number)| number);
+        let is_new = number.is_some_and(|number| !since.windows.contains(&number));
+        let was_there = since.keys.iter().find(|keys| keys.pid() == app && !keys.is(&*main));
+        let there = match was_there.cloned() {
+            Some(before) if !is_new && since.touches != self.moves() => {
+                since.keys.push(main);
+                (before, None)
+            }
+            _ => (main, number),
+        };
+        let _ = self.names(Some(there), None, since);
     }
 
     /// A press on a panel or in a menu leaves all as it was. `about`: what the line names in there. `None`: it has only

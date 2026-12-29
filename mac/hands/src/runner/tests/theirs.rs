@@ -377,6 +377,42 @@ fn an_app_that_opens_by_its_name_leaves_the_lines_in_their_window() {
     }
 }
 
+/// A link opens in the window that the user is in, and takes its time. What they press elsewhere moves nothing.
+#[test]
+fn who_leaves_the_window_that_a_link_opens_in_takes_no_key_along() {
+    for (front, is_touched, goes) in [
+        (NOTES, true, REFUSED),
+        (NOTES, false, Ok(())),
+        (CHAT, true, Ok(())),
+        (CHAT, false, Ok(())),
+    ] {
+        let mut both = both();
+        both.world.mac.browses_with("/Applications/Notes.app");
+        both.world.mac.opens_in(NOTES, "Notes");
+        both.world.desk.bring_forward(front);
+        let main = |notes: &Arc<FakeElement>, window: &Arc<FakeElement>| {
+            let _ = notes.clone().with("AXMainWindow", Attribute::Element(window.clone()));
+        };
+        let _ = both.notes.clone().meanwhile(|| ());
+        main(&both.notes, &both.windows[1]);
+        gives_the_keys(&both.notes, &both.ours);
+        let (desk, notes) = (both.world.desk.clone(), both.notes.clone());
+        let (theirs, window) = (both.theirs.clone(), both.windows[0].clone());
+        both.world.mac.then(move || {
+            (0..u8::from(is_touched)).for_each(|_| desk.touch());
+            main(&notes, &window);
+            gives_the_keys(&notes, &theirs);
+        });
+        both.run(Order::Open("https://trips.example.com".into())).unwrap();
+        let answer = [text("Hi"), press(&["return"])].map(|action| both.act(action));
+        assert_eq!(answer, [goes, goes], "{front} {is_touched}");
+        if goes.is_err() {
+            gives_the_keys(&both.notes, &both.ours);
+            assert_eq!(both.act(press(&["return"])), Ok(()), "it opened there");
+        }
+    }
+}
+
 /// Such as below a question of the app. A press on its button leaves the keys where the last line had them.
 #[test]
 fn nor_is_one_that_the_last_keys_went_to() {
