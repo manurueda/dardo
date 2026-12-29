@@ -520,6 +520,7 @@ mod tests {
             // That may have been a cough.
             ("Mm-hmm.", None, None),
             ("Hmm.", None, other("Hmm.")),
+            ("Oh.", None, other("Oh.")),
             ("Sí, pero espera.", None, other("Sí, pero espera.")),
             ("no, gracias", Some(Reply::No), Some(Reply::No)),
             ("sigue bajando", None, other("sigue bajando")),

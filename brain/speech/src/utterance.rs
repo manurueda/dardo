@@ -152,10 +152,12 @@ pub fn is_mute(text: &str) -> bool {
     is_one_of(&MUTE_WORDS, text)
 }
 
-/// All of it is what is heard of a cough, a breath or a hum.
+/// All of it is what is heard of a cough, a breath or a hum. Or of a chime that the computer
+/// plays: for a model that is "Oh."
 pub fn is_murmur(text: &str) -> bool {
     let said = bare(text);
-    !said.is_empty() && said.split(' ').all(|word| MURMURS.contains(&word))
+    let is_one = |word| word == "oh" || MURMURS.contains(&word);
+    !said.is_empty() && said.split(' ').all(is_one)
 }
 
 fn is_one_of(all: &HashSet<String>, text: &str) -> bool {
@@ -260,10 +262,19 @@ mod tests {
 
     #[test]
     fn a_murmur_is_nothing_else() {
-        for murmur in ["Mm-hmm.", "Mhm, mhm.", "Uh-huh…", "¡Ajá!"] {
+        for murmur in ["Mm-hmm.", "Mhm, mhm.", "Uh-huh…", "¡Ajá!", "Oh."] {
             assert!(is_murmur(murmur), "{murmur}");
         }
-        for words in ["", "...", "Mm-hmm, open it.", "Sí.", "Gracias.", "Hm, no."] {
+        for words in [
+            "",
+            "...",
+            "Mm-hmm, open it.",
+            "Sí.",
+            "Gracias.",
+            "Hm, no.",
+            "Oh, no.",
+            "Oh, wait.",
+        ] {
             assert!(!is_murmur(words), "{words}");
         }
     }
