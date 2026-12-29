@@ -74,7 +74,7 @@ live = "સાંભળવું"
 # en: Press the keys
 press_the_keys = "કી દબાવો"
 # en: Try again
-try_again = "ફરી પ્રયાસ કરો"
+try_again = "ફરી પ્રયાસ"
 # en: Read
 read = "વાંચો"
 # en: Say “open Notes”
@@ -83,8 +83,6 @@ say_something = "“open Notes” બોલો"
 records = "તમારો અવાજ રેકોર્ડ થાય છે"
 # en: Settings
 settings = "સેટિંગ"
-# en: Open the settings
-open_the_settings = "સેટિંગ ખોલો"
 # en: Quit
 quit = "બંધ કરો"
 
@@ -102,6 +100,22 @@ tokens_cached = "તેણે જે વાંચ્યું, તેમાં�
 tokens_price = "API ના ભાવ પ્રમાણે."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "API ના ભાવ પ્રમાણે. તમારા પ્લાનમાં આ આવી જાય છે."
+# en: Not working
+not_working = "કામ કરતું નથી"
+# en: Signed out of {name}
+signed_out = "{name} માં સાઇન ઇન નથી"
+# en: Claude Code is missing
+no_claude = "Claude Code નથી"
+# en: Installing Claude Code
+installing = "Claude Code ઇન્સ્ટૉલ થાય છે"
+# en: Some apps are not allowed
+some_apps = "અમુક ઍપને મંજૂરી નથી"
+# en: The lid is closed
+lid = "ઢાંકણું બંધ છે"
+# en: Open the lid or connect a microphone
+lid_alone = "ઢાંકણું ખોલો અથવા માઇક્રોફોન જોડો"
+# en: Change microphone
+change_microphone = "બીજો માઇક્રોફોન"
 
 [light]
 # en: Lit: I hear you
@@ -671,6 +685,18 @@ are_of_macos = "{does} macOS {keys} વાપરે છે."
 dictates = "Control બે વાર દબાવવાથી macOS પોતાનું ડિક્ટેશન શરૂ કરે છે. બીજી કી પસંદ કરો, અથવા System Settings > Keyboard માં તેને બંધ કરો."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "બીજી એક ઍપ {keys} વાપરે છે. બીજી કી પસંદ કરો."
+# en: These keys are taken
+not_free = "આ કી પહેલેથી વપરાય છે"
+# en: macOS uses {keys}
+macos_has_them = "macOS {keys} વાપરે છે"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo પહેલેથી {keys} વાપરે છે"
+# en: Press another key with them
+needs_another = "તેની સાથે બીજી કોઈ કી દબાવો"
+# en: Esc stops everything
+esc_stops = "Esc બધું અટકાવે છે"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "⌃, ⌥ કે ⌘ ઉમેરો"
 
 [keys.names]
 # en: Control

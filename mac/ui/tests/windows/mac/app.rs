@@ -4,6 +4,7 @@ use std::sync::Arc;
 
 use dardo_app::{Settings, Shortcut, View, Wish};
 use dardo_lines::itself::Part;
+use dardo_protocol::brain::{End, Order};
 use dardo_system::Rect;
 use dardo_ui::testing::host::*;
 use dardo_ui::testing::samples::with;
@@ -19,8 +20,6 @@ use tokio::sync::mpsc::error::TryRecvError;
 
 use super::stage::{Mac, Stage};
 
-/// The last one that is over among the samples, in the box.
-const LAST: &str = "What is on my calendar tomorrow?, 15:01";
 const ESC: u16 = 53;
 const RETURN: u16 = 36;
 const DOWN: u16 = 125;
@@ -68,12 +67,7 @@ pub fn the_box_grows_downwards_for_what_is_wrong(mtm: MainThreadMarker) {
 }
 
 pub fn the_arrows_and_return_do_what_they_do_in_a_menu(mtm: MainThreadMarker) {
-    let ready = samples::ready();
-    let one = View {
-        orders: Arc::new(ready.orders[..1].to_vec()),
-        ..ready
-    };
-    let mut stage = Stage::new(one, mtm);
+    let mut stage = Stage::new(samples::ready(), mtm);
     let press = |stage: &Stage, code: u16| stage.app.key_down(&key(code, NSEventModifierFlags(0)));
     assert!(!press(&stage, DOWN), "it is for somebody else");
     stage.hot_key(Key::Open);
@@ -88,10 +82,9 @@ pub fn the_arrows_and_return_do_what_they_do_in_a_menu(mtm: MainThreadMarker) {
     assert_eq!(lit(&stage), None);
     assert!(!press(&stage, RETURN), "there is nothing to press");
     for (code, name) in [
-        (UP, "Quit"),
-        (DOWN, "Quit"),
-        (UP, "Open the settings"),
-        (UP, LAST),
+        (UP, "Quit Dardo"),
+        (DOWN, "Quit Dardo"),
+        (UP, "Settings"),
         (UP, "Live"),
         (UP, "Mute and unmute"),
         (UP, "Mute and unmute"),
@@ -145,7 +138,7 @@ pub fn the_app_behind_gets_the_keyboard_after_the_last_of_ours(mtm: MainThreadMa
         stage.mac.left.get()
     };
     stage.hot_key(Key::Open);
-    stage.press("Open the settings");
+    stage.press("Settings");
     assert_eq!(left(), 0, "the settings open as the box closes");
     stage.press("Privacy");
     stage.press("Read what is sent");
@@ -233,7 +226,7 @@ pub fn others_see_all_of_them_until_the_user_turns_that_off(mtm: MainThreadMarke
     let stage = Stage::new(samples::ready(), mtm);
     stage.hot_key(Key::Open);
     let menu_box = stage.window();
-    stage.press("Open the settings");
+    stage.press("Settings");
     let settings = stage.window();
     let sharing = || [&menu_box, &settings].map(|window| window.sharingType());
     assert_eq!(sharing(), [NSWindowSharingType::ReadOnly; 2]);
@@ -250,7 +243,7 @@ pub fn others_see_all_of_them_until_the_user_turns_that_off(mtm: MainThreadMarke
 pub fn the_settings_find_out_what_they_show(mtm: MainThreadMarker) {
     let mut stage = Stage::new(samples::ready(), mtm);
     stage.hot_key(Key::Open);
-    stage.press("Open the settings");
+    stage.press("Settings");
     assert_eq!(stage.app.shown(), [Shown::Window(Window::General)]);
     assert!(matches!(
         stage.wishes()[..],
@@ -266,7 +259,7 @@ pub fn the_settings_find_out_what_they_show(mtm: MainThreadMarker) {
 pub fn what_takes_a_moment_comes_later(mtm: MainThreadMarker) {
     let stage = Stage::new(samples::ready(), mtm);
     stage.hot_key(Key::Open);
-    stage.press("Open the settings");
+    stage.press("Settings");
     let opens = stage.named::<NSButton>("Open at login");
     assert_eq!(opens.state(), NSControlStateValueOff);
     stage.wait_until(|| opens.state() == NSControlStateValueOn);
@@ -448,7 +441,7 @@ pub fn the_next_keys_are_the_new_shortcut(mtm: MainThreadMarker) {
     let modifiers = one | NSEventModifierFlags::Option;
     begin(&stage);
     hold(&stage, &[one, nothing]);
-    stage.saying("Press another key with them, such as Space or a letter.");
+    stage.saying("Press another key with them");
     assert!(stage.app.key_down(&key(40, modifiers)), "nobody else gets them");
     assert_eq!(*stage.mac.ours.borrow(), ours, "until the app has answered");
     let Some(Wish::Change(change)) = stage.wishes().pop() else {
@@ -510,7 +503,7 @@ pub fn the_app_hears_that_somebody_else_has_our_keys(mtm: MainThreadMarker) {
 pub fn what_is_sent_is_there_to_read_again(mtm: MainThreadMarker) {
     let stage = Stage::new(samples::ready(), mtm);
     stage.hot_key(Key::Open);
-    stage.press("Open the settings");
+    stage.press("Settings");
     stage.press("Privacy");
     stage.press("Read what is sent");
     assert_eq!(
@@ -528,32 +521,35 @@ pub fn what_is_sent_is_there_to_read_again(mtm: MainThreadMarker) {
 }
 
 pub fn the_history_opens_at_what_they_click(mtm: MainThreadMarker) {
-    let stage = Stage::new(samples::ready(), mtm);
-    let invoices = "Put the March invoices in one folder";
-    for (row, asked) in [
-        (&*format!("{invoices}, 14:39"), invoices),
-        (LAST, "What is on my calendar tomorrow?"),
-    ] {
-        stage.hot_key(Key::Open);
-        stage.press(row);
-        assert_eq!(
-            stage.app.shown(),
-            [Shown::Window(Window::History)],
-            "the box makes room"
-        );
-        assert_eq!(stage.window().title().to_string(), "History");
-        stage.saying(asked);
-    }
-    assert!(stage.has("Back") && !stage.has(LAST));
+    let ready = samples::ready();
+    let failed = |order: &&Order| order.ended != End::Failed;
+    let orders: Vec<_> = ready.orders.iter().skip_while(failed).cloned().collect();
+    let asked = orders[0].said.clone();
+    let row = format!("{asked}, Not done, 12:34");
+    let last = View {
+        orders: Arc::new(orders),
+        ..ready
+    };
+    let stage = Stage::new(last, mtm);
+    stage.hot_key(Key::Open);
+    stage.press(&row);
+    assert_eq!(
+        stage.app.shown(),
+        [Shown::Window(Window::History)],
+        "the box makes room"
+    );
+    assert_eq!(stage.window().title().to_string(), "History");
+    stage.saying(&asked);
+    assert!(stage.has("Back") && !stage.has(&row));
     stage.press("Back");
     stage.window().layoutIfNeeded();
-    assert!(stage.has(LAST) && !stage.has("Back"), "all of them are there again");
+    assert!(stage.has(&row) && !stage.has("Back"), "all of them are there again");
 }
 
 pub fn nobody_wishes_for_anything_after_they_quit(mtm: MainThreadMarker) {
     let mut stage = Stage::new(samples::ready(), mtm);
     stage.hot_key(Key::Open);
-    stage.press("Quit");
+    stage.press("Quit Dardo");
     assert!(stage.mac.has_quit.get());
     stage.wishes();
     stage.app.end();

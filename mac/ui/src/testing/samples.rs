@@ -10,7 +10,7 @@ use dardo_app::{
 use dardo_data::Lack;
 use dardo_kernel::config::SpokenShortcut;
 use dardo_kernel::{Account, Config};
-use dardo_language::texts;
+use dardo_language::{ENGLISH, texts};
 use dardo_protocol::brain::{
     By, End, Limit, Order, OrderBegan, OrderLine, Repeat, RepeatKind, RepeatState, RepeatUntil, Tokens,
 };
@@ -66,6 +66,7 @@ pub fn own() -> Own {
     let input = |id: &str, name: &str| Input {
         id: id.into(),
         name: name.into(),
+        is_shut: false,
     };
     let mut own = Own {
         microphones: vec![
@@ -490,6 +491,18 @@ pub fn holds() -> View {
 pub fn on_a_call() -> View {
     View {
         talk: Talk::Waits("Zoom uses the microphone".into()),
+        ..ready()
+    }
+}
+
+/// The lid is closed over the microphone of this Mac.
+pub fn shut() -> View {
+    let lid = ENGLISH.notices.lid;
+    View {
+        doing: Some(Label::Paused),
+        talk: Talk::LiveStarts,
+        live_waits: Some(Notice::new(lid.short, lid.full)),
+        is_shut: true,
         ..ready()
     }
 }

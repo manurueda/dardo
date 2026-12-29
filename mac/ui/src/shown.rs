@@ -221,7 +221,7 @@ impl Shown {
 
     pub fn needs(self) -> &'static [Need] {
         match self {
-            Shown::Box => &[Need::Keyboard, Need::Account],
+            Shown::Box => &[Need::Keyboard, Need::Account, Need::Microphones],
             Shown::Repeats => &[],
             Shown::Window(Window::FirstSteps) => &[Need::Permissions, Need::Offers],
             Shown::Window(Window::General) => &[Need::Version, Need::Login, Need::Microphones, Need::Offers],
@@ -316,7 +316,7 @@ mod tests {
         assert_eq!(who(Need::Permissions), [first_steps]);
         assert_eq!(who(Need::Keyboard), [Shown::Box]);
         assert_eq!(who(Need::Account), [Shown::Box]);
-        assert_eq!(who(Need::Microphones), [general]);
+        assert_eq!(who(Need::Microphones), [Shown::Box, general]);
         assert_eq!(who(Need::Login), [general]);
         assert_eq!(who(Need::Offers), [first_steps, general]);
         assert_eq!(who(Need::Version), pages, "it stands under the list");

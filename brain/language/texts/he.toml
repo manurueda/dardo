@@ -87,8 +87,6 @@ say_something = "אפשר לומר ״open Notes״ (פתיחת ״פתקים״)"
 records = "הקול שלך מוקלט"
 # en: Settings
 settings = "הגדרות"
-# en: Open the settings
-open_the_settings = "פתיחת ההגדרות"
 # en: Quit
 quit = "סיום"
 
@@ -106,6 +104,22 @@ tokens_cached = "מתוך מה שקרא, {tokens} הגיעו מהמטמון."
 tokens_price = "לפי מחירי API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "לפי מחירי API. המינוי שלך מכסה את זה."
+# en: Not working
+not_working = "לא פועל"
+# en: Signed out of {name}
+signed_out = "לא מחובר ל-{name}"
+# en: Claude Code is missing
+no_claude = "חסר Claude Code"
+# en: Installing Claude Code
+installing = "מתקין את Claude Code"
+# en: Some apps are not allowed
+some_apps = "חלק מהיישומים לא מותרים"
+# en: The lid is closed
+lid = "המכסה סגור"
+# en: Open the lid or connect a microphone
+lid_alone = "אפשר לפתוח את המכסה או לחבר מיקרופון"
+# en: Change microphone
+change_microphone = "החלפת מיקרופון"
 
 [light]
 # en: Lit: I hear you
@@ -155,7 +169,7 @@ some_apps_only.full = "מערכת macOS מאפשרת ל-Dardo להשתמש רק 
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "ל-Dardo אין אפשרות לדעת מתי העכבר או המקלדת בשימוש. בהגדרות המערכת > פרטיות ואבטחה > ניטור קלט יש להפעיל את Dardo (ולא את המסוף). הוא כבר מופעל? יש להסיר אותו שם בכפתור -, ואז לסיים את Dardo ולפתוח אותו מחדש."
 # en: Dardo could not stop for you
-cannot_be_stopped = "גם אם יתבקש, Dardo לא יוכל לעצור"
+cannot_be_stopped = "אי אפשר לעצור את Dardo"
 # en: Your settings file has a mistake
 settings_file = "יש טעות בקובץ ההגדרות שלך"
 # en: The model does not start
@@ -683,6 +697,18 @@ are_of_macos = "הצירוף {keys} משמש ב-macOS עבור {does}."
 dictates = "מערכת macOS מתחילה הכתבה משלה בשתי לחיצות על Control. יש לבחור מקשים אחרים, או לכבות את זה בהגדרות המערכת > מקלדת."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "יישום אחר משתמש ב-{keys}. יש לבחור מקשים אחרים."
+# en: These keys are taken
+not_free = "המקשים תפוסים"
+# en: macOS uses {keys}
+macos_has_them = "הצירוף {keys} משמש את macOS"
+# en: Dardo uses {keys} already
+dardo_has_them = "הצירוף {keys} כבר משמש את Dardo"
+# en: Press another key with them
+needs_another = "יש ללחוץ איתם על מקש נוסף"
+# en: Esc stops everything
+esc_stops = "המקש Esc עוצר הכול"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "יש להוסיף ⌃, ⌥ או ⌘"
 
 [keys.names]
 # en: Control

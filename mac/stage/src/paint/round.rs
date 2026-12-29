@@ -40,7 +40,7 @@ impl Round {
     pub fn offline(canvas: Canvas) -> Round {
         let size = Size::new(OFFLINE, OFFLINE);
         let (name, points) = NO_INTERNET;
-        let sign = canvas.symbol(name, canvas.look.wrong(), points, size.at(0.0, 0.0));
+        let sign = canvas.symbol(name, canvas.look.fails(), points, size.at(0.0, 0.0));
         Round::new(canvas, size, sign.as_deref())
     }
 

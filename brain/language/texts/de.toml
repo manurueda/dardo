@@ -75,7 +75,7 @@ live = "Zuhören"
 # en: Press the keys
 press_the_keys = "Drück die Tasten"
 # en: Try again
-try_again = "Erneut versuchen"
+try_again = "Nochmal"
 # en: Read
 read = "Lesen"
 # en: Say “open Notes”
@@ -84,8 +84,6 @@ say_something = "Sag „öffne Notizen“"
 records = "Nimmt deine Stimme auf"
 # en: Settings
 settings = "Einstellungen"
-# en: Open the settings
-open_the_settings = "Einstellungen öffnen"
 # en: Quit
 quit = "Beenden"
 
@@ -103,6 +101,22 @@ tokens_cached = "{tokens} der gelesenen Tokens kamen aus dem Cache."
 tokens_price = "Zu API-Preisen."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "Zu API-Preisen. Dein Abo deckt das ab."
+# en: Not working
+not_working = "Funktioniert nicht"
+# en: Signed out of {name}
+signed_out = "Bei {name} abgemeldet"
+# en: Claude Code is missing
+no_claude = "Claude Code fehlt"
+# en: Installing Claude Code
+installing = "Installiert Claude Code"
+# en: Some apps are not allowed
+some_apps = "Nicht alle Apps erlaubt"
+# en: The lid is closed
+lid = "Der Deckel ist zu"
+# en: Open the lid or connect a microphone
+lid_alone = "Öffne den Deckel oder schließ ein Mikro an"
+# en: Change microphone
+change_microphone = "Anderes Mikrofon"
 
 [light]
 # en: Lit: I hear you
@@ -672,6 +686,18 @@ are_of_macos = "macOS benutzt {keys}, um {does}."
 dictates = "macOS startet mit zweimal Control sein eigenes Diktat. Wähl andere Tasten, oder schalte das aus unter Systemeinstellungen > Tastatur."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Eine andere App benutzt {keys}. Wähl andere Tasten."
+# en: These keys are taken
+not_free = "Die Tasten sind belegt"
+# en: macOS uses {keys}
+macos_has_them = "macOS benutzt {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo benutzt {keys} schon"
+# en: Press another key with them
+needs_another = "Drück dazu noch eine andere Taste"
+# en: Esc stops everything
+esc_stops = "Esc hält alles an"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "Nimm ⌃, ⌥ oder ⌘ dazu"
 
 [keys.names]
 # en: Control

@@ -9,7 +9,7 @@ use objc2_app_kit::{NSLayoutConstraint, NSView};
 use objc2_foundation::{NSEdgeInsets, NSRect};
 
 use super::drawn::around;
-use super::look::{INK, LINE, PRESSED, Theme, WELL, WRONG, lit};
+use super::look::{FAILS, INK, LINE, PRESSED, Theme, WELL, lit};
 use super::shapes::{capsule, fill, glowing, rim, within};
 
 /// Around the capsule, for its light.
@@ -52,7 +52,7 @@ define_class!(
             };
             if is_wrong.get() {
                 fill(&shape, shade);
-                return rim(area, capsule, &[WRONG, WRONG], 0.0, 1.5);
+                return rim(area, capsule, &[FAILS, FAILS], 0.0, 1.5);
             }
             if is_lit.get() {
                 glowing(lit()[1].faded(0.55), GLOW, 0.0, || rim(area, capsule, &lit(), 0.0, 1.5));

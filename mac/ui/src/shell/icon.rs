@@ -209,7 +209,7 @@ fn sign(status: Status) -> Sign {
         Status::Ready => Sign::Ready,
         Status::Listening => Sign::Hears,
         Status::Thinking | Status::Working => Sign::Works,
-        Status::NeedsYou | Status::Asking => Sign::Waits,
+        Status::NeedsYou | Status::Broken | Status::Asking => Sign::Waits,
         Status::Offline => Sign::Offline,
         Status::Starting | Status::Paused => Sign::Off,
     }

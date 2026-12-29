@@ -84,8 +84,6 @@ say_something = "Скажіть «open Notes» (відкрити Нотатки)
 records = "Запис голосу"
 # en: Settings
 settings = "Параметри"
-# en: Open the settings
-open_the_settings = "Відкрити параметри"
 # en: Quit
 quit = "Завершити"
 
@@ -103,6 +101,22 @@ tokens_cached = "Із прочитаного {tokens} взято з кешу."
 tokens_price = "За цінами API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "За цінами API. Ваша підписка це покриває."
+# en: Not working
+not_working = "Не працює"
+# en: Signed out of {name}
+signed_out = "Вхід у {name} не виконано"
+# en: Claude Code is missing
+no_claude = "Немає Claude Code"
+# en: Installing Claude Code
+installing = "Інсталює Claude Code"
+# en: Some apps are not allowed
+some_apps = "Не всі програми дозволено"
+# en: The lid is closed
+lid = "Кришку закрито"
+# en: Open the lid or connect a microphone
+lid_alone = "Відкрийте кришку або підʼєднайте мікрофон"
+# en: Change microphone
+change_microphone = "Інший мікрофон"
 
 [light]
 # en: Lit: I hear you
@@ -154,7 +168,7 @@ input_monitoring = "Dardo не помічає, коли ви користуєт�
 # en: Dardo could not stop for you
 cannot_be_stopped = "Ви не змогли б зупинити Dardo"
 # en: Your settings file has a mistake
-settings_file = "У вашому файлі параметрів помилка"
+settings_file = "Помилка у файлі параметрів"
 # en: The model does not start
 model = "Модель не запускається"
 # en: {who} is not ready
@@ -680,6 +694,18 @@ are_of_macos = "macOS використовує {keys}, щоб {does}."
 dictates = "Коли Control натискають двічі, macOS вмикає своє диктування. Виберіть інші клавіші або вимкніть це тут: Системні параметри > Клавіатура."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Інша програма вже використовує {keys}. Виберіть інші клавіші."
+# en: These keys are taken
+not_free = "Ці клавіші зайняті"
+# en: macOS uses {keys}
+macos_has_them = "macOS використовує {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo вже використовує {keys}"
+# en: Press another key with them
+needs_another = "Натисніть із ними ще одну клавішу"
+# en: Esc stops everything
+esc_stops = "Esc зупиняє все"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "Додайте ⌃, ⌥ або ⌘"
 
 [keys.names]
 # en: Control

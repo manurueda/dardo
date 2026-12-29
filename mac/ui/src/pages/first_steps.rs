@@ -92,24 +92,21 @@ pub fn next(view: &View) -> Option<(Cow<'static, str>, Step)> {
 
 /// Somebody new chooses one. Whoever had somebody hears what that one lacks, if it can be brought.
 fn nobody_thinks(view: &View) -> Option<(Cow<'static, str>, Step)> {
-    let says = &texts(view.shown_in).who_thinks;
+    let all = texts(view.shown_in);
     let now = view.thinker.as_ref().filter(|now| !now.can)?;
     if view.settings.agreed.is_none() {
-        return Some((says.who.into(), Step::Choose));
+        return Some((all.who_thinks.who.into(), Step::Choose));
     }
     let missing = now.missing?;
     let mut comes = view.brings.iter().filter(|one| one.trouble.is_none());
     let comes = comes.any(|one| one.provider.id == now.provider.id);
-    // Also while they sign in: they may have closed that page.
-    let step = match missing {
-        Missing::Program if comes => Step::Wait,
-        _ => Step::Bring(now.provider, missing),
-    };
-    let what_for = match missing {
-        Missing::Program => says.needs_claude.into(),
-        Missing::SignIn => says.with_plan(now.provider.thinker()).into(),
-    };
-    Some((what_for, step))
+    let (says, brings) = (&all.menu_box, Step::Bring(now.provider, missing));
+    Some(match missing {
+        Missing::Program if comes => (says.installing.into(), Step::Wait),
+        Missing::Program => (says.no_claude.into(), brings),
+        // Also while they sign in: they may have closed that page.
+        Missing::SignIn => (says.signed_out(now.provider.thinker()).into(), brings),
+    })
 }
 
 fn what_for(lack: Lack, texts: &first_steps::Texts) -> &'static str {
@@ -151,7 +148,7 @@ fn need(view: &View, lack: Lack, all: &Texts) -> Row {
     }
     match view.asked.filter(|(asked, _)| *asked == lack) {
         Some((_, Way::Asks)) => row.marked(Mark::Runs, all),
-        Some((_, Way::Settings | Way::Restart)) => row.marked(Mark::Failed, all),
+        Some((_, Way::Settings | Way::Restart)) => row.marked(Mark::Refused, all),
         None => row,
     }
 }
@@ -261,7 +258,7 @@ mod tests {
     fn a_no_can_be_changed_in_the_settings_of_macos() {
         let mut own = Own::default();
         let view = asked(Lack::Microphone, Way::Settings);
-        assert_eq!((marks(&view), controls(&view)), ([Some(Mark::Failed), None, None], 3));
+        assert_eq!((marks(&view), controls(&view)), ([Some(Mark::Refused), None, None], 3));
         page(&view).press("Open System Settings", &mut own);
         assert!(matches!(own.wishes()[..], [Wish::OpenSystemSettings]));
     }
@@ -271,7 +268,7 @@ mod tests {
         let mut own = Own::default();
         let mut view = asked(Lack::Screen, Way::Restart);
         view.lacks = [Lack::Screen].into();
-        assert_eq!(marks(&view), [Some(Mark::Done), Some(Mark::Done), Some(Mark::Failed)]);
+        assert_eq!(marks(&view), [Some(Mark::Done), Some(Mark::Done), Some(Mark::Refused)]);
         page(&view).press("Restart Dardo", &mut own);
         assert!(matches!(own.todo[..], [Todo::Restart]));
     }
@@ -313,9 +310,9 @@ mod tests {
 
     #[test]
     fn whoever_is_signed_out_later_finds_that_here_at_once() {
-        for (id, plan) in [
-            ("claude-code", "With your Claude plan"),
-            ("chatgpt", "With your ChatGPT plan"),
+        for (id, plan, in_the_menu) in [
+            ("claude-code", "With your Claude plan", "Signed out of Claude"),
+            ("chatgpt", "With your ChatGPT plan", "Signed out of ChatGPT"),
         ] {
             let view = lacking(id, Some(Missing::SignIn), false, ready());
             let page = page(&view);
@@ -324,7 +321,7 @@ mod tests {
             let mut own = Own::default();
             page.press("Sign in", &mut own);
             assert!(matches!(own.wishes()[..], [Wish::Bring(who)] if who.id == id));
-            assert_eq!(next(&view).unwrap().0, plan);
+            assert_eq!(next(&view).unwrap().0, in_the_menu);
         }
         let comes = lacking("claude-code", Some(Missing::Program), true, ready());
         assert_eq!(next(&comes).unwrap().1, Step::Wait);

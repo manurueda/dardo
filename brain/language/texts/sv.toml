@@ -83,8 +83,6 @@ say_something = "Säg ”open Notes” (öppna Anteckningar)"
 records = "Spelar in din röst"
 # en: Settings
 settings = "Inställningar"
-# en: Open the settings
-open_the_settings = "Öppna inställningarna"
 # en: Quit
 quit = "Avsluta"
 
@@ -102,6 +100,22 @@ tokens_cached = "{tokens} av det lästa kom från cachen."
 tokens_price = "Till API-priser."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "Till API-priser. Det ingår i ditt abonnemang."
+# en: Not working
+not_working = "Fungerar inte"
+# en: Signed out of {name}
+signed_out = "Utloggad från {name}"
+# en: Claude Code is missing
+no_claude = "Claude Code saknas"
+# en: Installing Claude Code
+installing = "Installerar Claude Code"
+# en: Some apps are not allowed
+some_apps = "Vissa appar tillåts inte"
+# en: The lid is closed
+lid = "Locket är stängt"
+# en: Open the lid or connect a microphone
+lid_alone = "Öppna locket eller anslut en mikrofon"
+# en: Change microphone
+change_microphone = "Byt mikrofon"
 
 [light]
 # en: Lit: I hear you
@@ -149,9 +163,9 @@ some_apps_only.full = "macOS låter Dardo bara använda de appar du har valt, oc
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "Dardo märker inte när du använder musen eller tangentbordet. Slå på Dardo (inte din terminal) i Systeminställningar > Integritet och säkerhet > Övervakning av inmatning. Är den redan på? Ta bort den där med -, avsluta sedan Dardo och öppna den igen."
 # en: Dardo could not stop for you
-cannot_be_stopped = "Du skulle inte kunna stoppa Dardo"
+cannot_be_stopped = "Du kan inte stoppa Dardo"
 # en: Your settings file has a mistake
-settings_file = "Det är något fel i din inställningsfil"
+settings_file = "Fel i din inställningsfil"
 # en: The model does not start
 model = "Modellen startar inte"
 # en: {who} is not ready
@@ -671,6 +685,18 @@ are_of_macos = "macOS använder {keys} för att {does}."
 dictates = "macOS startar sin egen diktering med Kontroll två gånger. Välj andra tangenter, eller slå av det i Systeminställningar > Tangentbord."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "En annan app använder {keys}. Välj andra tangenter."
+# en: These keys are taken
+not_free = "Upptagna tangenter"
+# en: macOS uses {keys}
+macos_has_them = "macOS använder {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo använder redan {keys}"
+# en: Press another key with them
+needs_another = "Tryck på en tangent till samtidigt"
+# en: Esc stops everything
+esc_stops = "Esc stoppar allt"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "Ta med ⌃, ⌥ eller ⌘"
 
 [keys.names]
 # en: Control

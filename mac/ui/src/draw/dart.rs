@@ -5,7 +5,7 @@ use objc2::rc::Retained;
 use objc2_app_kit::{NSAffineTransformNSAppKitAdditions, NSBezierPath};
 use objc2_foundation::{NSAffineTransform, NSRect};
 
-use super::look::{self, KNOB, RIM, SOLID, Shade, WRONG};
+use super::look::{self, FAILS, KNOB, RIM, SOLID, Shade};
 use super::shapes::{self, blend, capsule, fill, glowing, rim};
 use super::symbols::{put, symbol};
 use crate::page::Light;
@@ -44,7 +44,7 @@ fn no_internet(dart: NSRect, side: f64) {
     rim(round, capsule, &RIM, 90.0, 0.5);
     let (name, points) = NO_INTERNET;
     if let Some(sign) = symbol(name, points * side) {
-        put(&sign, WRONG, round);
+        put(&sign, FAILS, round);
     }
 }
 
@@ -52,7 +52,7 @@ fn no_internet(dart: NSRect, side: f64) {
 fn lit(dart: &NSBezierPath, needle: &NSBezierPath, light: Light, glow: f64) {
     let colours = look::light(light);
     let share = match light {
-        Light::Usual | Light::Waits | Light::Offline => 0.45,
+        Light::Usual | Light::Waits | Light::Failed | Light::Offline => 0.45,
         Light::Bright => 0.9,
         Light::Off => 0.0,
     };

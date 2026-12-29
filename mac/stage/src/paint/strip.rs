@@ -305,7 +305,7 @@ fn place(is_from_right: bool) -> Rect {
 
 fn sign_of(canvas: Canvas, sign: Sign, state: State, is_from_right: bool) -> Retained<CALayer> {
     let ink = match state {
-        State::Failed => canvas.look.wrong(),
+        State::Failed => canvas.look.fails(),
         State::Waits => canvas.look.amber(),
         _ => canvas.look.stressed(),
     };

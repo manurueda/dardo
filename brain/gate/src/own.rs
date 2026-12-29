@@ -24,7 +24,7 @@ static HARMLESS: LazyLock<HashSet<String>> = LazyLock::new(|| {
         [
             texts.window.cancel,
             texts.keys.cancel,
-            texts.menu_box.open_the_settings,
+            texts.menu_box.settings,
             texts.first_steps.open_system_settings,
         ]
     };
@@ -157,10 +157,10 @@ mod tests {
             ),
             (("AXMenuItem", "Large"), &[], &["click 5 5"]),
             (("AXButton", "Delete all"), &[], &["click 5 5"]),
-            (("AXButton", "Open the settings"), &["click 5 5"], &["press return"]),
+            (("AXButton", "Settings"), &["click 5 5"], &["press return"]),
             // No window has it.
             (("AXButton", "Open my words"), &[], &["click 5 5"]),
-            (("AXButton", "Abrir los ajustes"), &["click 5 5"], &["press return"]),
+            (("AXButton", "Ajustes"), &["click 5 5"], &["press return"]),
             (("AXButton", "Cancel"), &["click 5 5"], &["press return"]),
             (("AXButton", "Cancelar"), &["click 5 5"], &["press return"]),
             (("AXCheckBox", "Cancel"), &[], &["click 5 5"]),
@@ -183,11 +183,11 @@ mod tests {
         );
     }
 
-    /// "Abbrechen" was a question, and so were "Cancel" and "Open the settings" in most of the languages.
+    /// "Abbrechen" was a question, and so were "Cancel" and what opens the settings in most of the languages.
     #[test]
     fn to_leave_things_as_they_are_needs_no_yes_in_any_language_of_the_windows() {
         let needs_yes = |role: &str, name: &str| asks(&line("click 5 5"), own(role, name), &[]);
-        for name in ["Abbrechen", "Annuler", "キャンセル", "Einstellungen öffnen"] {
+        for name in ["Abbrechen", "Annuler", "キャンセル", "Einstellungen"] {
             assert!(!needs_yes("AXButton", name), "{name}");
             assert!(needs_yes("AXCheckBox", name), "a switch called {name}");
         }
@@ -196,7 +196,7 @@ mod tests {
             for name in [
                 texts.window.cancel,
                 texts.keys.cancel,
-                texts.menu_box.open_the_settings,
+                texts.menu_box.settings,
                 texts.first_steps.open_system_settings,
             ] {
                 // As its element is read: some have a letter in them that nobody sees.

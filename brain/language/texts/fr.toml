@@ -83,8 +83,6 @@ say_something = "Dites « ouvre Notes »"
 records = "Enregistre votre voix"
 # en: Settings
 settings = "Réglages"
-# en: Open the settings
-open_the_settings = "Ouvrir les réglages"
 # en: Quit
 quit = "Quitter"
 
@@ -102,6 +100,22 @@ tokens_cached = "Sur ce qu’il a lu, {tokens} venaient du cache."
 tokens_price = "Aux prix de l’API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "Aux prix de l’API. C’est compris dans votre abonnement."
+# en: Not working
+not_working = "En panne"
+# en: Signed out of {name}
+signed_out = "Déconnecté de {name}"
+# en: Claude Code is missing
+no_claude = "Il manque Claude Code"
+# en: Installing Claude Code
+installing = "Installation de Claude Code"
+# en: Some apps are not allowed
+some_apps = "Apps non autorisées"
+# en: The lid is closed
+lid = "Couvercle fermé"
+# en: Open the lid or connect a microphone
+lid_alone = "Ouvrez le couvercle ou connectez un micro"
+# en: Change microphone
+change_microphone = "Changer de micro"
 
 [light]
 # en: Lit: I hear you
@@ -149,9 +163,9 @@ some_apps_only.full = "macOS ne laisse Dardo utiliser que les apps que vous avez
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "Dardo ne peut pas savoir quand vous utilisez la souris ou le clavier. Dans Réglages Système > Confidentialité et sécurité > Surveillance de l’entrée, activez Dardo (et non votre terminal). Il est déjà activé ? Retirez-le de cette liste avec -, puis quittez Dardo et rouvrez-le."
 # en: Dardo could not stop for you
-cannot_be_stopped = "Vous ne pourriez pas arrêter Dardo"
+cannot_be_stopped = "Impossible d’arrêter Dardo"
 # en: Your settings file has a mistake
-settings_file = "Erreur dans votre fichier de réglages"
+settings_file = "Erreur dans vos réglages"
 # en: The model does not start
 model = "Le modèle ne démarre pas"
 # en: {who} is not ready
@@ -671,6 +685,18 @@ are_of_macos = "macOS utilise {keys} pour {does}."
 dictates = "Avec Contrôle deux fois, macOS lance sa propre dictée. Choisissez d’autres touches, ou désactivez ce raccourci dans Réglages Système > Clavier."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Une autre app utilise {keys}. Choisissez d’autres touches."
+# en: These keys are taken
+not_free = "Ces touches sont prises"
+# en: macOS uses {keys}
+macos_has_them = "macOS utilise {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo utilise déjà {keys}"
+# en: Press another key with them
+needs_another = "Appuyez aussi sur une autre touche"
+# en: Esc stops everything
+esc_stops = "Esc arrête tout"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "Ajoutez ⌃, ⌥ ou ⌘"
 
 [keys.names]
 # en: Control

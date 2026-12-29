@@ -14,15 +14,16 @@ use crate::page::{Mark, Page, Row, bare, button, line, picture, sentence};
 /// Its line among others. `when`: what they do not say of that yet.
 pub fn line_of(order: &Order, when: String, reads: Option<Written>) -> Row {
     // Nothing is to be said of what is done.
-    let mark = sign(order).filter(|sign| *sign == Mark::Failed);
+    let mark = sign(order).filter(|sign| *sign != Mark::Done);
     let row = line(words::asked(order, reads)).noted(when).cut();
     with_a_sign(row, mark, reads)
 }
 
-/// The same of one that goes on.
-pub fn line_of_open(order: &OrderBegan, when: String, reads: Option<Written>) -> Row {
-    let row = line(words::asks(order, reads)).noted(when).cut();
-    with_a_sign(row, Some(Mark::Runs), reads)
+/// The same of one that goes on. What a program asks for says less than who it
+/// is.
+pub fn line_of_open(order: &OrderBegan, reads: Option<Written>) -> Row {
+    let words = order.who.clone().unwrap_or_else(|| words::asks(order, reads));
+    with_a_sign(line(words).cut(), Some(Mark::Runs), reads)
 }
 
 fn with_a_sign(row: Row, sign: Option<Mark>, reads: Option<Written>) -> Row {
@@ -34,7 +35,7 @@ fn sign(order: &Order) -> Option<Mark> {
     match order.ended {
         End::Done => Some(Mark::Done),
         End::Failed => Some(Mark::Failed),
-        ended if ended.is_stop() => Some(Mark::Failed),
+        ended if ended.is_stop() => Some(Mark::Stopped),
         _ => None,
     }
 }
@@ -203,8 +204,8 @@ mod tests {
             (End::Asked, None),
             (End::WentOn, None),
             (End::Failed, Some(Mark::Failed)),
-            (End::ByEsc, Some(Mark::Failed)),
-            (End::Stopped, Some(Mark::Failed)),
+            (End::ByEsc, Some(Mark::Stopped)),
+            (End::Stopped, Some(Mark::Stopped)),
         ] {
             let row = line(ended);
             assert_eq!(

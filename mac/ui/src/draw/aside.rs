@@ -141,6 +141,10 @@ impl Aside {
 }
 
 fn pressed(entry: &Entry) -> Kind {
-    let (title, look, press) = (String::new(), Look::Plain, entry.open.clone());
-    Kind::Button { title, look, press }
+    Kind::Button {
+        title: String::new(),
+        sign: None,
+        look: Look::Plain,
+        press: entry.open.clone(),
+    }
 }

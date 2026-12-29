@@ -84,8 +84,6 @@ say_something = "Скажите «open Notes» (открыть Заметки)"
 records = "Запись голоса"
 # en: Settings
 settings = "Настройки"
-# en: Open the settings
-open_the_settings = "Открыть настройки"
 # en: Quit
 quit = "Завершить"
 
@@ -103,6 +101,22 @@ tokens_cached = "Из прочитанного {tokens} взято из кэша
 tokens_price = "По ценам API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "По ценам API. Ваша подписка это покрывает."
+# en: Not working
+not_working = "Не работает"
+# en: Signed out of {name}
+signed_out = "Вход в {name} не выполнен"
+# en: Claude Code is missing
+no_claude = "Нет Claude Code"
+# en: Installing Claude Code
+installing = "Устанавливает Claude Code"
+# en: Some apps are not allowed
+some_apps = "Приложения без доступа"
+# en: The lid is closed
+lid = "Крышка закрыта"
+# en: Open the lid or connect a microphone
+lid_alone = "Откройте крышку или подключите микрофон"
+# en: Change microphone
+change_microphone = "Другой микрофон"
 
 [light]
 # en: Lit: I hear you
@@ -152,9 +166,9 @@ some_apps_only.full = "macOS разрешает Dardo использовать �
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "Dardo не замечает, когда вы пользуетесь мышью или клавиатурой. Включите Dardo (не терминал) здесь: Системные настройки > Конфиденциальность и безопасность > Мониторинг ввода. Уже включен? Удалите его там кнопкой -, затем завершите Dardo и откройте снова."
 # en: Dardo could not stop for you
-cannot_be_stopped = "Вы не смогли бы остановить Dardo"
+cannot_be_stopped = "Dardo не остановить"
 # en: Your settings file has a mistake
-settings_file = "В вашем файле настроек ошибка"
+settings_file = "Ошибка в файле настроек"
 # en: The model does not start
 model = "Модель не запускается"
 # en: {who} is not ready
@@ -680,6 +694,18 @@ are_of_macos = "macOS использует {keys}, чтобы {does}."
 dictates = "По двойному нажатию Control macOS включает свою диктовку. Выберите другие клавиши или отключите это здесь: Системные настройки > Клавиатура."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Другое приложение уже использует {keys}. Выберите другие клавиши."
+# en: These keys are taken
+not_free = "Эти клавиши заняты"
+# en: macOS uses {keys}
+macos_has_them = "macOS использует {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo уже использует {keys}"
+# en: Press another key with them
+needs_another = "Нажмите с ними еще одну клавишу"
+# en: Esc stops everything
+esc_stops = "Esc останавливает всё"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "Добавьте ⌃, ⌥ или ⌘"
 
 [keys.names]
 # en: Control

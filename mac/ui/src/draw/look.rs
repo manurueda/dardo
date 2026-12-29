@@ -25,7 +25,7 @@ pub const PALE: Shade = Shade(brand::PALE_INK, [1.0; 2]);
 /// Of words on what is filled with ink.
 pub const ON_INK: Shade = Shade(brand::SURFACE, [1.0; 2]);
 pub const AMBER: Shade = Shade(brand::AMBER, [1.0; 2]);
-pub const WRONG: Shade = Shade(brand::WRONG, [1.0; 2]);
+pub const FAILS: Shade = Shade(brand::FAILS, [1.0; 2]);
 /// Something to press, with the pointer over it, and while it is pressed.
 pub const PRESSED: [Shade; 3] = [
     Shade(brand::INK, [0.07, 0.10]),
@@ -104,7 +104,7 @@ pub fn light(light: Light) -> [Shade; 5] {
     let [on_light, on_dark] = match light {
         Light::Usual | Light::Bright => [brand::DEEP, brand::LIGHT],
         Light::Waits => [brand::WAITS; 2],
-        Light::Offline => [brand::FAILED; 2],
+        Light::Failed | Light::Offline => [brand::FAILED; 2],
         Light::Off => [brand::OFF; 2],
     };
     std::array::from_fn(|place| {

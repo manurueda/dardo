@@ -87,8 +87,9 @@ impl ControlView {
     /// Only what is not so already: setting it again can take the user's place.
     fn set(&self, control: &Control) {
         match &control.kind {
-            Kind::Button { title, .. } => self.made::<Button>().show(On {
+            Kind::Button { title, sign, .. } => self.made::<Button>().show(On {
                 words: title.clone(),
+                sign: *sign,
                 ..On::default()
             }),
             Kind::Switch { is_on, .. } => self.made::<Button>().turn(*is_on),
@@ -103,7 +104,7 @@ impl ControlView {
                 }
             }
             Kind::Minds { minds, .. } => self.made::<Minds>().show(minds),
-            Kind::Choice { options, chosen, .. } => self.made::<Menu>().show(options, *chosen),
+            Kind::Choice { options, chosen, .. } => self.made::<Menu>().show(options, *chosen, &control.name),
             Kind::Ways { ways, chosen, .. } => self.made::<Ways>().show(ways, *chosen),
             Kind::Seconds { seconds, .. } => self.made::<Stepper>().show(*seconds),
             Kind::Dart => self

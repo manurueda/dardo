@@ -80,8 +80,6 @@ say_something = "ลองพูดว่า “open Notes” (เปิดแ�
 records = "กำลังบันทึกเสียงของคุณ"
 # en: Settings
 settings = "การตั้งค่า"
-# en: Open the settings
-open_the_settings = "เปิดการตั้งค่า"
 # en: Quit
 quit = "ออก"
 
@@ -99,6 +97,22 @@ tokens_cached = "ในส่วนที่อ่าน {tokens} มาจา�
 tokens_price = "คิดตามราคา API"
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "คิดตามราคา API แต่รวมอยู่ในแพ็กเกจของคุณแล้ว"
+# en: Not working
+not_working = "ไม่ทำงาน"
+# en: Signed out of {name}
+signed_out = "ลงชื่อออกจาก {name} แล้ว"
+# en: Claude Code is missing
+no_claude = "ไม่มี Claude Code"
+# en: Installing Claude Code
+installing = "กำลังติดตั้ง Claude Code"
+# en: Some apps are not allowed
+some_apps = "บางแอปไม่ได้รับอนุญาต"
+# en: The lid is closed
+lid = "ฝาปิดอยู่"
+# en: Open the lid or connect a microphone
+lid_alone = "เปิดฝาหรือต่อไมโครโฟน"
+# en: Change microphone
+change_microphone = "เปลี่ยนไมโครโฟน"
 
 [light]
 # en: Lit: I hear you
@@ -660,6 +674,18 @@ are_of_macos = "macOS ใช้ {keys} สำหรับ “{does}”"
 dictates = "macOS เริ่มการป้อนตามคำบอกเมื่อกดปุ่ม Control สองครั้ง ให้เลือกปุ่มอื่น หรือปิดปุ่มลัดนั้นในการตั้งค่าระบบ > แป้นพิมพ์"
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "แอปอื่นใช้ {keys} อยู่ ให้เลือกปุ่มอื่น"
+# en: These keys are taken
+not_free = "ปุ่มเหล่านี้ถูกใช้แล้ว"
+# en: macOS uses {keys}
+macos_has_them = "macOS ใช้ {keys} อยู่"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo ใช้ {keys} อยู่แล้ว"
+# en: Press another key with them
+needs_another = "กดปุ่มอื่นพร้อมกันด้วย"
+# en: Esc stops everything
+esc_stops = "Esc หยุดทุกอย่าง"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "เพิ่ม ⌃, ⌥ หรือ ⌘"
 
 [keys.names]
 # en: Control

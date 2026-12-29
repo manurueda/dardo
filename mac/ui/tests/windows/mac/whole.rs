@@ -1,15 +1,17 @@
 //! Each window with all that can be in it.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use dardo_app::{Missing, Update, View};
+use dardo_app::{Fix, Missing, Notice, Problem, Settings, Talk, Update, View};
+use dardo_data::Lack;
 use dardo_language::Written;
 use dardo_protocol::Label;
 use dardo_protocol::brain::Tokens;
-use dardo_ui::testing::{Shown, Window, Windows, samples};
+use dardo_ui::testing::{Own, Shown, Window, Windows, samples};
 use objc2::MainThreadMarker;
+use objc2::rc::Retained;
 use objc2::runtime::ProtocolObject;
 use objc2_app_kit::{
     NSAccessibility, NSButton, NSControl, NSPopUpButton, NSScreen, NSStackView, NSTextView, NSView, NSWindow,
@@ -159,6 +161,7 @@ pub fn nothing_of_ours_is_cut_off_in_the_box(mtm: MainThreadMarker) {
         (asks.clone(), &own),
         (asks.clone(), &records),
         (samples::on_a_call(), &own),
+        (samples::shut(), &own),
         (samples::loading(), &own),
         (samples::without_internet(), &own),
         (samples::recorded(), &own),
@@ -185,6 +188,172 @@ pub fn nothing_of_ours_is_cut_off_in_the_box(mtm: MainThreadMarker) {
             let why = || (view.status(), &view.settings.talk, part.accessibilityLabel());
             assert!(!is_cut(window, part), "{part:?} {:?}", why());
         });
+    }
+}
+
+/// All that the box can say when something is wrong or waits, or when they have
+/// to do something first.
+fn says_what_is_wrong(language: Written) -> Vec<(View, Own)> {
+    let texts = language.texts();
+    let says = &texts.notices;
+    let fails = [
+        says.cannot_be_stopped,
+        says.settings_file,
+        says.model,
+        says.stopped,
+        &says.not_ready("Claude Code"),
+    ]
+    .map(|short| (short.to_owned(), Fix::Again));
+    let some_apps = (says.some_apps_only.short.to_owned(), Fix::OpenSettings);
+    let needs_a_key = (says.not_ready("OpenRouter"), Fix::Models);
+    let fails = fails.into_iter().chain([some_apps, needs_a_key]);
+    let fails = fails.map(|(short, fix)| View {
+        problem: Some(Problem {
+            notice: Notice::new(&short, ""),
+            fix,
+        }),
+        // Whoever is heard sees that it listens, whatever else went wrong.
+        talk: Talk::Off,
+        ..samples::ready()
+    });
+    let waits = [
+        says.no_microphone.short,
+        says.waits_for_microphone.short,
+        says.waits_for_speech_model.short,
+        says.live_stopped,
+        says.nobody_runs_live.short,
+        says.keeps_voice,
+    ]
+    .map(|short| View {
+        live_waits: Some(Notice::new(short, "")),
+        ..samples::ready()
+    });
+    let calls = [says.a_call, says.another_app, "Microsoft Teams"].map(|who| View {
+        talk: Talk::Waits(says.on_a_call(who)),
+        ..samples::ready()
+    });
+    let (program, sign_in) = (Some(Missing::Program), Some(Missing::SignIn));
+    let nobody = samples::without_claude(program, false);
+    let plans = [
+        ("claude-code", program, false),
+        ("claude-code", program, true),
+        ("claude-code", sign_in, false),
+        ("chatgpt", sign_in, false),
+    ];
+    let plans = plans.map(|(id, missing, comes)| samples::lacking(id, missing, comes, samples::ready()));
+    let lacks = Lack::ALL.map(|lack| View {
+        lacks: [lack].into(),
+        asked: None,
+        ..samples::allowing()
+    });
+    let steps = [
+        samples::installed(),
+        samples::allowing(),
+        samples::refused(),
+        samples::stale(),
+        samples::shut(),
+        samples::recorded(),
+    ];
+    let views = fails
+        .chain(waits)
+        .chain(calls)
+        .chain([nobody])
+        .chain(plans)
+        .chain(lacks)
+        .chain(steps);
+    let mut all: Vec<_> = views.map(|view| (view, samples::own())).collect();
+
+    let mut own = samples::own();
+    own.microphones.truncate(1);
+    own.microphones[0].is_shut = true;
+    all.push((samples::shut(), own));
+    let mut own = samples::own();
+    own.keyboard.dictates = true;
+    all.push((samples::ready(), own));
+    let mut own = samples::own();
+    let theirs = samples::with_keys("control+option+cmd+space");
+    own.keyboard.taken = theirs.settings.talk.clone().into_iter().collect();
+    all.push((theirs, own));
+    let keys = ["cmd", "option+esc", "k", "shift+cmd+space", "cmd+space", "shift+cmd+3"];
+    all.extend(keys.map(|keys| {
+        let mut own = samples::own();
+        own.record(true);
+        own.pressed(keys.parse().expect("keys"), &Settings::default());
+        assert!(own.refusal.is_some(), "{keys}");
+        (samples::ready(), own)
+    }));
+    all.into_iter()
+        .map(|(view, mut own)| {
+            own.clock.language = Some(language);
+            let shown_in = Some(language);
+            (View { shown_in, ..view }, own)
+        })
+        .collect()
+}
+
+/// One line each, with the button that puts it right beside it, in every language.
+pub fn what_is_wrong_is_one_line_of_the_box(mtm: MainThreadMarker) {
+    let windows = Windows::new(Rc::new(|_| {}), Rc::new(|| {}), mtm);
+    let window = windows.menu_box.open(None, Mac::default().display);
+    let said = |(view, own): &(View, Own)| {
+        windows.show(Shown::Box.content(view, own), true);
+        let page = window.contentView().expect("a window has one");
+        page.layoutSubtreeIfNeeded();
+        let says = |part: Retained<NSView>| {
+            let is_button = part.downcast_ref::<NSButton>().is_some();
+            let words = look::words(&part).filter(|words| !words.is_empty() && !is_button)?;
+            Some((words, part))
+        };
+        look::all(&page).into_iter().filter_map(says).collect::<Vec<_>>()
+    };
+    let one = said(&(samples::ready(), samples::own()));
+    let high = |name: &str| {
+        let (_, part) = one.iter().find(|(words, _)| words == name).expect(name);
+        part.frame().size.height
+    };
+    let (line, small) = (high("Listening"), high("v1.2.3"));
+    let words = |case: &(View, Own)| said(case).into_iter().map(|(words, _)| words);
+    let english = says_what_is_wrong(Written::of("en").expect("it is there"));
+    let english: Vec<HashSet<String>> = english.iter().map(|case| words(case).collect()).collect();
+    let mut longer = BTreeSet::new();
+    for language in Written::all() {
+        for (case, english) in says_what_is_wrong(language).iter().zip(&english) {
+            for (words, part) in said(case) {
+                // Until a language has a new text, it says that in English.
+                let is_theirs = language.code() == "en" || !english.contains(&words);
+                let is_small = words == language.texts().menu_box.records;
+                let high = if is_small { small } else { line };
+                let is_longer = part.frame().size.height > high + 0.5;
+                if is_theirs && (is_longer || part.toolTip().is_some()) {
+                    longer.insert(format!("{}: {words}", language.code()));
+                }
+            }
+        }
+    }
+    assert!(longer.is_empty(), "{longer:#?}");
+}
+
+/// The sign before a name is only seen, and so is how small it is.
+pub fn voice_over_names_the_settings_and_how_to_quit(mtm: MainThreadMarker) {
+    let windows = Windows::new(Rc::new(|_| {}), Rc::new(|| {}), mtm);
+    let window = windows.menu_box.open(None, Mac::default().display);
+    for (code, names) in [
+        ("en", ["Settings", "Quit Dardo"]),
+        ("es", ["Ajustes", "Salir de Dardo"]),
+    ] {
+        let view = View {
+            shown_in: Written::of(code),
+            ..samples::ready()
+        };
+        windows.show(Shown::Box.content(&view, &samples::own()), true);
+        let page = window.contentView().expect("a window has one");
+        for name in names {
+            let button = look::named::<NSButton>(&page, name);
+            let part = button.cell().expect("a button has one");
+            let role = part.accessibilityRole().map(|role| role.to_string());
+            assert_eq!(role.as_deref(), Some("AXButton"), "{name}");
+            assert_eq!(unsaid(&button), None, "{name}");
+        }
     }
 }
 
@@ -233,6 +402,9 @@ pub fn unsaid(view: &NSView) -> Option<&'static str> {
     let has_name = view.accessibilityLabel().is_some_and(|name| !name.is_empty());
     let value = part.accessibilityValue();
     let words = value.as_ref().and_then(|value| value.downcast_ref::<NSString>());
+    // As long as nothing is chosen, its name is all that one sees.
+    let has_none = |menu: &NSPopUpButton| menu.indexOfSelectedItem() < 0;
+    let is_only_a_name = view.downcast_ref::<NSPopUpButton>().is_some_and(has_none);
     match role.as_deref() {
         None | Some("" | "AXUnknown") => Some("what it is"),
         Some("AXStaticText") => words.is_none_or(|words| words.is_empty()).then_some("any words"),
@@ -240,6 +412,7 @@ pub fn unsaid(view: &NSView) -> Option<&'static str> {
         // is: there is one where somebody uses a mouse.
         Some("AXScrollArea" | "AXScrollBar") => None,
         _ if !has_name => Some("its name"),
+        _ if is_only_a_name => None,
         Some("AXCheckBox" | "AXPopUpButton" | "AXTextField" | "AXIncrementor" | "AXRadioButton") if value.is_none() => {
             Some("its value")
         }
@@ -263,6 +436,7 @@ pub fn voice_over_has_something_to_say_wherever_it_stops(mtm: MainThreadMarker) 
         samples::muted(),
         samples::holds(),
         samples::on_a_call(),
+        samples::shut(),
         samples::loading(),
         samples::working(),
         samples::broken(),

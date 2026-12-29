@@ -74,7 +74,7 @@ live = "শোনা"
 # en: Press the keys
 press_the_keys = "বোতামগুলো চাপুন"
 # en: Try again
-try_again = "আবার চেষ্টা করুন"
+try_again = "আবার চেষ্টা"
 # en: Read
 read = "পড়ুন"
 # en: Say “open Notes”
@@ -83,8 +83,6 @@ say_something = "“open Notes” বলুন"
 records = "আপনার ভয়েস রেকর্ড হচ্ছে"
 # en: Settings
 settings = "সেটিংস"
-# en: Open the settings
-open_the_settings = "সেটিংস খুলুন"
 # en: Quit
 quit = "বন্ধ করুন"
 
@@ -102,6 +100,22 @@ tokens_cached = "এটি যা পড়েছে, তার মধ্যে 
 tokens_price = "API-র দাম অনুযায়ী।"
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "API-র দাম অনুযায়ী। এটি আপনার প্ল্যানের মধ্যেই পড়ে।"
+# en: Not working
+not_working = "কাজ করছে না"
+# en: Signed out of {name}
+signed_out = "{name}-এ সাইন ইন করা নেই"
+# en: Claude Code is missing
+no_claude = "Claude Code নেই"
+# en: Installing Claude Code
+installing = "Claude Code ইনস্টল হচ্ছে"
+# en: Some apps are not allowed
+some_apps = "কিছু অ্যাপের অনুমতি নেই"
+# en: The lid is closed
+lid = "ঢাকনা বন্ধ আছে"
+# en: Open the lid or connect a microphone
+lid_alone = "ঢাকনা খুলুন বা মাইক্রোফোন কানেক্ট করুন"
+# en: Change microphone
+change_microphone = "অন্য মাইক্রোফোন"
 
 [light]
 # en: Lit: I hear you
@@ -149,9 +163,9 @@ some_apps_only.full = "macOS Dardo-কে শুধু আপনার বেছ
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "আপনি কখন মাউস বা কীবোর্ড ব্যবহার করছেন, Dardo তা বুঝতে পারছে না। System Settings > Privacy & Security > Input Monitoring-এ Dardo চালু করুন (আপনার টার্মিনাল নয়)। আগে থেকেই চালু আছে? সেখানে - চেপে সেটি সরান, তারপর Dardo বন্ধ করে আবার খুলুন।"
 # en: Dardo could not stop for you
-cannot_be_stopped = "আপনি বললেও Dardo থামতে পারবে না"
+cannot_be_stopped = "Dardo থামতে পারবে না"
 # en: Your settings file has a mistake
-settings_file = "আপনার সেটিংস ফাইলে একটি ভুল আছে"
+settings_file = "সেটিংস ফাইলে ভুল আছে"
 # en: The model does not start
 model = "মডেল চালু হচ্ছে না"
 # en: {who} is not ready
@@ -671,6 +685,18 @@ are_of_macos = "{does} জন্য macOS {keys} ব্যবহার করে
 dictates = "Control দুবার চাপলে macOS নিজের ডিক্টেশন চালু করে। অন্য বোতাম বেছে নিন, অথবা System Settings > Keyboard-এ সেটি বন্ধ করুন।"
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "অন্য একটি অ্যাপ {keys} ব্যবহার করে। অন্য বোতাম বেছে নিন।"
+# en: These keys are taken
+not_free = "বোতামগুলো আগেই নেওয়া"
+# en: macOS uses {keys}
+macos_has_them = "macOS {keys} ব্যবহার করে"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo আগেই {keys} ব্যবহার করে"
+# en: Press another key with them
+needs_another = "এগুলোর সঙ্গে আরেকটি বোতাম চাপুন"
+# en: Esc stops everything
+esc_stops = "Esc সবকিছু থামিয়ে দেয়"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "⌃, ⌥ বা ⌘ যোগ করুন"
 
 [keys.names]
 # en: Control

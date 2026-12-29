@@ -83,8 +83,6 @@ say_something = "Sig “open Notes” (åbn Noter)"
 records = "Optager din stemme"
 # en: Settings
 settings = "Indstillinger"
-# en: Open the settings
-open_the_settings = "Åbn indstillingerne"
 # en: Quit
 quit = "Slut"
 
@@ -102,6 +100,22 @@ tokens_cached = "{tokens} af det læste kom fra cachen."
 tokens_price = "Til API-priser."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "Til API-priser. Dit abonnement dækker det."
+# en: Not working
+not_working = "Virker ikke"
+# en: Signed out of {name}
+signed_out = "Logget ud af {name}"
+# en: Claude Code is missing
+no_claude = "Claude Code mangler"
+# en: Installing Claude Code
+installing = "Installerer Claude Code"
+# en: Some apps are not allowed
+some_apps = "Nogle apps er ikke tilladt"
+# en: The lid is closed
+lid = "Låget er lukket"
+# en: Open the lid or connect a microphone
+lid_alone = "Åbn låget, eller tilslut en mikrofon"
+# en: Change microphone
+change_microphone = "Skift mikrofon"
 
 [light]
 # en: Lit: I hear you
@@ -671,6 +685,18 @@ are_of_macos = "macOS bruger {keys} til at {does}."
 dictates = "macOS starter sin egen diktering med Ctrl to gange. Vælg andre taster, eller slå det fra i Systemindstillinger > Tastatur."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "En anden app bruger {keys}. Vælg andre taster."
+# en: These keys are taken
+not_free = "Tasterne er optaget"
+# en: macOS uses {keys}
+macos_has_them = "macOS bruger {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo bruger allerede {keys}"
+# en: Press another key with them
+needs_another = "Tryk også på en anden tast"
+# en: Esc stops everything
+esc_stops = "Esc stopper alt"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "Tag ⌃, ⌥ eller ⌘ med"
 
 [keys.names]
 # en: Control

@@ -80,8 +80,6 @@ say_something = "Sebut “open Notes” (buka Nota)"
 records = "Merakam suara anda"
 # en: Settings
 settings = "Seting"
-# en: Open the settings
-open_the_settings = "Buka seting"
 # en: Quit
 quit = "Keluar"
 
@@ -99,6 +97,22 @@ tokens_cached = "{tokens} daripada yang dibaca diambil dari cache."
 tokens_price = "Mengikut harga API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "Mengikut harga API. Sudah termasuk dalam pelan anda."
+# en: Not working
+not_working = "Tidak berfungsi"
+# en: Signed out of {name}
+signed_out = "Belum log masuk ke {name}"
+# en: Claude Code is missing
+no_claude = "Claude Code belum ada"
+# en: Installing Claude Code
+installing = "Memasang Claude Code"
+# en: Some apps are not allowed
+some_apps = "Ada app tanpa kebenaran"
+# en: The lid is closed
+lid = "Mac ditutup"
+# en: Open the lid or connect a microphone
+lid_alone = "Buka Mac atau sambungkan mikrofon"
+# en: Change microphone
+change_microphone = "Tukar mikrofon"
 
 [light]
 # en: Lit: I hear you
@@ -144,9 +158,9 @@ some_apps_only.full = "macOS hanya membenarkan Dardo menggunakan app yang anda p
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "Dardo tidak dapat mengetahui bila anda menggunakan tetikus atau papan kekunci. Dalam Seting Sistem > Privasi & Keselamatan > Pemantauan Input, aktifkan Dardo (bukan terminal anda). Sudah aktif? Keluarkan Dardo dari situ dengan -, kemudian keluar daripada Dardo dan buka semula."
 # en: Dardo could not stop for you
-cannot_be_stopped = "Dardo tidak dapat berhenti jika disuruh"
+cannot_be_stopped = "Dardo tidak dapat dihentikan"
 # en: Your settings file has a mistake
-settings_file = "Ada kesilapan dalam fail seting anda"
+settings_file = "Ada kesilapan dalam seting"
 # en: The model does not start
 model = "Model tidak dapat dimulakan"
 # en: {who} is not ready
@@ -660,6 +674,18 @@ are_of_macos = "macOS menggunakan {keys} untuk {does}."
 dictates = "macOS memulakan Perencanaannya sendiri dengan Control dua kali. Pilih kekunci lain, atau nyahaktifkan ciri itu dalam Seting Sistem > Papan Kekunci."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "App lain menggunakan {keys}. Pilih kekunci lain."
+# en: These keys are taken
+not_free = "Kekunci telah digunakan"
+# en: macOS uses {keys}
+macos_has_them = "macOS menggunakan {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo sudah menggunakan {keys}"
+# en: Press another key with them
+needs_another = "Tekan satu lagi kekunci bersamanya"
+# en: Esc stops everything
+esc_stops = "Esc menghentikan semuanya"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "Tambah ⌃, ⌥ atau ⌘"
 
 [keys.names]
 # en: Control

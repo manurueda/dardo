@@ -38,6 +38,7 @@ pub fn make(kind: &Kind, room: Option<f64>, target: &Retained<Target>, mtm: Main
         Kind::Button { look, .. } => button(match look {
             Look::Plain => Face::Plain,
             Look::Primary => Face::Primary,
+            Look::Quiet => Face::Small,
         }),
         Kind::Switch { .. } => button(Face::Switch),
         Kind::Field { finds: true, .. } => {

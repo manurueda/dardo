@@ -89,8 +89,6 @@ say_something = "قل «افتح الملاحظات»"
 records = "يجري تسجيل صوتك"
 # en: Settings
 settings = "الإعدادات"
-# en: Open the settings
-open_the_settings = "فتح الإعدادات"
 # en: Quit
 quit = "إنهاء"
 
@@ -108,6 +106,22 @@ tokens_cached = "جاء {tokens} مما قرأه من الذاكرة المؤق�
 tokens_price = "بأسعار API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "بأسعار API. اشتراكك يغطّيها."
+# en: Not working
+not_working = "لا يعمل"
+# en: Signed out of {name}
+signed_out = "تم الخروج من {name}"
+# en: Claude Code is missing
+no_claude = "لا يوجد Claude Code"
+# en: Installing Claude Code
+installing = "يجري تثبيت Claude Code"
+# en: Some apps are not allowed
+some_apps = "تطبيقات غير مسموح بها"
+# en: The lid is closed
+lid = "الغطاء مغلق"
+# en: Open the lid or connect a microphone
+lid_alone = "افتح الغطاء أو وصّل ميكروفونًا"
+# en: Change microphone
+change_microphone = "تغيير الميكروفون"
 
 [light]
 # en: Lit: I hear you
@@ -707,6 +721,18 @@ are_of_macos = "يستخدم macOS المفاتيح {keys} من أجل {does}."
 dictates = "يفتح macOS الإملاء الخاص به عند الضغط على Control مرتين. اختر مفاتيح أخرى، أو أوقف ذلك في إعدادات النظام > لوحة المفاتيح."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "يستخدم تطبيق آخر {keys}. اختر مفاتيح أخرى."
+# en: These keys are taken
+not_free = "المفاتيح مستخدمة"
+# en: macOS uses {keys}
+macos_has_them = "يستخدم macOS المفاتيح {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "يستخدم Dardo {keys} بالفعل"
+# en: Press another key with them
+needs_another = "اضغط معها على مفتاح آخر"
+# en: Esc stops everything
+esc_stops = "مفتاح Esc يوقف كل شيء"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "أضِف ⌃ أو ⌥ أو ⌘"
 
 [keys.names]
 # en: Control

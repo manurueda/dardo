@@ -9,6 +9,7 @@ pub fn how(view: &View) -> String {
     let words = match view.status() {
         Status::Starting => return starting(view),
         Status::NeedsYou => texts.needs_you,
+        Status::Broken => texts.not_working,
         Status::Offline => texts.offline,
         Status::Ready if view.settings.holds_to_talk => shown.keys.holds,
         // They want it so, or another app has the microphone.

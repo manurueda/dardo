@@ -243,7 +243,7 @@ mod own_windows {
         println!("a word comes to the others");
 
         world.open("the Dardo menu", Mode::Drive).await;
-        let settings = world.finds("Open the settings").await;
+        let settings = world.finds("Settings").await;
         world.until("who pays, in black", World::hides_who_pays).await;
         world.look("box");
         assert_eq!(world.find(WHO), None, "that is for the user alone");

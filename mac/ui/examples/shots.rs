@@ -126,6 +126,7 @@ fn main() {
         ("muted", samples::muted(), 0),
         ("holds", samples::holds(), 0),
         ("on-a-call", samples::on_a_call(), 0),
+        ("lid", samples::shut(), 0),
         ("broken", samples::broken(), 0),
         ("loading", samples::loading(), 0),
         ("no-internet", samples::without_internet(), 0),

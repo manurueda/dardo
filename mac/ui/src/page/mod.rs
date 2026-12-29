@@ -117,6 +117,10 @@ pub enum Mark {
     Runs,
     Done,
     Failed,
+    /// They did not allow it, and can still.
+    Refused,
+    /// They ended it themselves: nothing went wrong.
+    Stopped,
     /// The dart, in the light of what the words say.
     Dart(Light),
 }
@@ -128,7 +132,7 @@ impl Mark {
         match self {
             Mark::Runs => says.marked_goes_on,
             Mark::Done => says.marked_done,
-            Mark::Failed => says.marked_not_done,
+            Mark::Failed | Mark::Refused | Mark::Stopped => says.marked_not_done,
             Mark::Dart(_) => "",
         }
     }

@@ -74,7 +74,7 @@ live = "Dinleme"
 # en: Press the keys
 press_the_keys = "Tuşlara basın"
 # en: Try again
-try_again = "Yeniden dene"
+try_again = "Yeniden"
 # en: Read
 read = "Oku"
 # en: Say “open Notes”
@@ -83,8 +83,6 @@ say_something = "“open Notes” (Notlar’ı aç) deyin"
 records = "Sesinizi kaydediyor"
 # en: Settings
 settings = "Ayarlar"
-# en: Open the settings
-open_the_settings = "Ayarları aç"
 # en: Quit
 quit = "Çık"
 
@@ -102,6 +100,22 @@ tokens_cached = "Okuduklarının {tokens} kadarı önbellekten geldi."
 tokens_price = "API fiyatlarıyla."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "API fiyatlarıyla. Aboneliğiniz bunu kapsıyor."
+# en: Not working
+not_working = "Çalışmıyor"
+# en: Signed out of {name}
+signed_out = "{name} oturumu kapalı"
+# en: Claude Code is missing
+no_claude = "Claude Code yok"
+# en: Installing Claude Code
+installing = "Claude Code yükleniyor"
+# en: Some apps are not allowed
+some_apps = "Bazı uygulamalar izinsiz"
+# en: The lid is closed
+lid = "Kapak kapalı"
+# en: Open the lid or connect a microphone
+lid_alone = "Kapağı açın ya da bir mikrofon bağlayın"
+# en: Change microphone
+change_microphone = "Başka mikrofon"
 
 [light]
 # en: Lit: I hear you
@@ -671,6 +685,18 @@ are_of_macos = "macOS, {keys} tuşlarını {does} için kullanır."
 dictates = "macOS, Control tuşuna iki kez basılınca kendi Dikte özelliğini başlatır. Başka tuşlar seçin ya da bunu Sistem Ayarları > Klavye bölümünde kapatın."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Başka bir uygulama {keys} tuşlarını kullanıyor. Başka tuşlar seçin."
+# en: These keys are taken
+not_free = "Bu tuşlar kullanılıyor"
+# en: macOS uses {keys}
+macos_has_them = "macOS {keys} kullanıyor"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo zaten {keys} kullanıyor"
+# en: Press another key with them
+needs_another = "Bunlarla birlikte bir tuşa daha basın"
+# en: Esc stops everything
+esc_stops = "Esc her şeyi durdurur"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "⌃, ⌥ ya da ⌘ ekleyin"
 
 [keys.names]
 # en: Control
