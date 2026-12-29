@@ -77,7 +77,7 @@ live = "Počúvanie"
 # en: Press the keys
 press_the_keys = "Stlačte klávesy"
 # en: Try again
-try_again = "Skúsiť znovu"
+try_again = "Znovu"
 # en: Read
 read = "Prečítať"
 # en: Say “open Notes”
@@ -86,8 +86,6 @@ say_something = "Povedzte „open Notes“"
 records = "Nahráva váš hlas"
 # en: Settings
 settings = "Nastavenia"
-# en: Open the settings
-open_the_settings = "Otvoriť nastavenia"
 # en: Quit
 quit = "Ukončiť"
 

@@ -76,7 +76,7 @@ live = "ऐकणे"
 # en: Press the keys
 press_the_keys = "कीज दाबा"
 # en: Try again
-try_again = "पुन्हा प्रयत्न करा"
+try_again = "पुन्हा"
 # en: Read
 read = "वाचा"
 # en: Say “open Notes”
@@ -85,8 +85,6 @@ say_something = "“open Notes” म्हणा"
 records = "तुमचा आवाज रेकॉर्ड होत आहे"
 # en: Settings
 settings = "सेटिंग्ज"
-# en: Open the settings
-open_the_settings = "सेटिंग्ज उघडा"
 # en: Quit
 quit = "बंद करा"
 

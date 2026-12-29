@@ -28,6 +28,8 @@ pub struct Control {
 pub enum Kind {
     Button {
         title: String,
+        /// Before the title.
+        sign: Option<Sign>,
         look: Look,
         press: Do<()>,
     },
@@ -47,7 +49,7 @@ pub enum Kind {
     },
     Choice {
         options: Vec<Item>,
-        /// `None`: none of them yet.
+        /// `None`: none of them yet, and one sees the name of it.
         chosen: Option<usize>,
         choose: Do<usize>,
     },
@@ -121,6 +123,8 @@ pub enum Look {
     Plain,
     /// The one thing to do on this page.
     Primary,
+    /// Small and pale, for what is seldom wanted.
+    Quiet,
 }
 
 impl Seconds {
@@ -164,6 +168,14 @@ impl Control {
         self
     }
 
+    /// Of a button.
+    pub fn signed(mut self, new: Sign) -> Control {
+        if let Kind::Button { sign, .. } = &mut self.kind {
+            *sign = Some(new);
+        }
+        self
+    }
+
     /// When its title says too little without what stands around it.
     pub fn named(self, name: impl Into<String>) -> Control {
         Control {
@@ -179,6 +191,7 @@ pub fn button(title: impl Into<String>, press: impl Fn(&mut Own) + 'static) -> C
         name: title.clone(),
         kind: Kind::Button {
             title,
+            sign: None,
             look: Look::Plain,
             press: Do::new(move |(), own| press(own)),
         },

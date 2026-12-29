@@ -23,6 +23,8 @@ const WIDEST: f64 = 260.0;
 #[derive(Default)]
 pub struct Ivars {
     options: RefCell<Vec<Item>>,
+    /// What one sees while none is chosen.
+    name: RefCell<String>,
     is_near: Cell<bool>,
 }
 
@@ -113,7 +115,8 @@ impl Menu {
     }
 
     /// `chosen`: `None` when it is none of them.
-    pub fn show(&self, options: &[Item], chosen: Option<usize>) {
+    pub fn show(&self, options: &[Item], chosen: Option<usize>, name: &str) {
+        name.clone_into(&mut self.ivars().name.borrow_mut());
         if *self.ivars().options.borrow() != options {
             self.fill(options);
         }
@@ -159,7 +162,8 @@ impl Menu {
         let options = self.ivars().options.borrow();
         // None is no place in any list.
         let place = self.indexOfSelectedItem().try_into().unwrap_or(usize::MAX);
-        let Item { words, keys } = options.get(place).cloned().unwrap_or_default();
+        let of_none = || self.ivars().name.borrow().clone().into();
+        let Item { words, keys } = options.get(place).cloned().unwrap_or_else(of_none);
         let (words, keys) = match keys {
             Some(press) if !keys::fit(&press) => (press.short, None),
             keys => (words, keys),

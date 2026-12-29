@@ -56,6 +56,19 @@ one = "n = 1"
 "went_wrong.*" = 40
 "hearing.*" = 40
 "menu_box.not_working" = 18
+"menu_box.signed_out" = 26
+"menu_box.no_claude" = 24
+"menu_box.some_apps" = 26
+"menu_box.lid" = 21
+"menu_box.lid_alone" = 42
+"menu_box.change_microphone" = 17
+"menu_box.try_again" = 14
+"keys.not_free" = 24
+"keys.macos_has_them" = 34
+"keys.dardo_has_them" = 34
+"keys.needs_another" = 40
+"keys.esc_stops" = 40
+"keys.needs_one_of" = 40
 
 # The page with what there is to do before the first task. The box under the icon has a line of it too, for as long as
 # something is missing.
@@ -108,7 +121,6 @@ read = "Read"
 say_something = "Say “open Notes”"
 records = "Recording your voice"
 settings = "Settings"
-open_the_settings = "Open the settings"
 quit = "Quit"
 
 # How much the models have read and written today: "1.2M", "34k". "cost" is such as "$0.99".
@@ -124,6 +136,15 @@ tokens_price_on_a_plan = "At API prices. Your plan covers it."
 
 # In the place of "listening", when it has to be started again.
 not_working = "Not working"
+# What is wrong, in one line beside its button. The whole of it is under the pointer.
+# "name" is "Claude" or "ChatGPT".
+signed_out = "Signed out of {name}"
+no_claude = "Claude Code is missing"
+installing = "Installing Claude Code"
+some_apps = "Some apps are not allowed"
+lid = "The lid is closed"
+lid_alone = "Open the lid or connect a microphone"
+change_microphone = "Change microphone"
 
 # What the light of the companion, the small arrow beside the mouse, means. It is said beside it the first time.
 [light]
@@ -542,6 +563,14 @@ would_type = "Add ⌃, ⌥ or ⌘ so normal typing never triggers it."
 are_of_macos = "{keys} is used by macOS for {does}."
 dictates = "macOS starts its own dictation with Control twice. Pick other keys, or turn that off in System Settings > Keyboard."
 are_taken = "Another app uses {keys}. Pick other keys."
+
+# The same in one line beside a button. The whole sentence is under the pointer.
+not_free = "These keys are taken"
+macos_has_them = "macOS uses {keys}"
+dardo_has_them = "Dardo uses {keys} already"
+needs_another = "Press another key with them"
+esc_stops = "Esc stops everything"
+needs_one_of = "Add ⌃, ⌥ or ⌘"
 
 # As they are called on the keyboard of a Mac in this language.
 [keys.names]

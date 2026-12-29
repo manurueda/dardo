@@ -82,8 +82,6 @@ say_something = "「メモを開いて」と言ってみてください"
 records = "声を録音しています"
 # en: Settings
 settings = "設定"
-# en: Open the settings
-open_the_settings = "設定を開く"
 # en: Quit
 quit = "終了"
 
@@ -146,13 +144,13 @@ some_apps_only.full = "macOSがDardoに許しているのは、あなたが選�
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "マウスやキーボードが使われても、Dardoにはわかりません。「システム設定」>「プライバシーとセキュリティ」>「入力監視」で、（ターミナルではなく）Dardoをオンにしてください。すでにオンのときは、そこで「-」を押してDardoを外してから、Dardoを終了して開き直してください。"
 # en: Dardo could not stop for you
-cannot_be_stopped = "止めたいときにDardoを止められません"
+cannot_be_stopped = "Dardoを止められません"
 # en: Your settings file has a mistake
 settings_file = "設定ファイルに間違いがあります"
 # en: The model does not start
 model = "モデルが起動しません"
 # en: {who} is not ready
-not_ready = "{who}の準備ができていません"
+not_ready = "{who}が使えません"
 # en: Dardo cannot see the screen
 sees_nothing = "Dardoには画面が見えません"
 # en: Dardo stopped

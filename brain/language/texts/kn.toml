@@ -77,7 +77,7 @@ live = "ನಾನು ಹೇಳುವುದನ್ನು ಕೇಳಿಸಿಕೊ�
 # en: Press the keys
 press_the_keys = "ಕೀಗಳನ್ನು ಒತ್ತಿ"
 # en: Try again
-try_again = "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ"
+try_again = "ಮತ್ತೆ"
 # en: Read
 read = "ಓದಿ"
 # en: Say “open Notes”
@@ -86,8 +86,6 @@ say_something = "“open Notes” ಎಂದು ಹೇಳಿ"
 records = "ಧ್ವನಿ ರೆಕಾರ್ಡ್ ಆಗುತ್ತಿದೆ"
 # en: Settings
 settings = "ಸೆಟ್ಟಿಂಗ್‌ಗಳು"
-# en: Open the settings
-open_the_settings = "ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ"
 # en: Quit
 quit = "ಕ್ವಿಟ್"
 
@@ -152,7 +150,7 @@ some_apps_only.full = "ನೀವು ಆರಿಸಿದ ಆ್ಯಪ್‌ಗಳ�
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "ನೀವು ಮೌಸ್ ಅಥವಾ ಕೀಬೋರ್ಡ್ ಯಾವಾಗ ಬಳಸುತ್ತೀರಿ ಎಂಬುದು Dardo ಗೆ ತಿಳಿಯುತ್ತಿಲ್ಲ. System Settings > Privacy & Security > Input Monitoring ನಲ್ಲಿ Dardo ಅನ್ನು (ನಿಮ್ಮ ಟರ್ಮಿನಲ್ ಅನ್ನು ಅಲ್ಲ) ಆನ್ ಮಾಡಿ. ಈಗಾಗಲೇ ಆನ್ ಆಗಿದೆಯೇ? ಅಲ್ಲಿ - ಬಟನ್ ಒತ್ತಿ ಅದನ್ನು ತೆಗೆದುಹಾಕಿ. ನಂತರ Dardo ಕ್ವಿಟ್ ಮಾಡಿ, ಮತ್ತೆ ತೆರೆಯಿರಿ."
 # en: Dardo could not stop for you
-cannot_be_stopped = "ನೀವು ಹೇಳಿದರೂ Dardo ಗೆ ನಿಲ್ಲಲಾಗುವುದಿಲ್ಲ"
+cannot_be_stopped = "Dardo ಗೆ ನಿಲ್ಲಲಾಗುವುದಿಲ್ಲ"
 # en: Your settings file has a mistake
 settings_file = "ನಿಮ್ಮ ಸೆಟ್ಟಿಂಗ್‌ಗಳ ಫೈಲ್‌ನಲ್ಲಿ ತಪ್ಪಿದೆ"
 # en: The model does not start

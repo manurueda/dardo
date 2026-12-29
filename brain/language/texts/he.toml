@@ -89,8 +89,6 @@ say_something = "אפשר לומר ״open Notes״ (פתיחת ״פתקים״)"
 records = "הקול שלך מוקלט"
 # en: Settings
 settings = "הגדרות"
-# en: Open the settings
-open_the_settings = "פתיחת ההגדרות"
 # en: Quit
 quit = "סיום"
 
@@ -157,7 +155,7 @@ some_apps_only.full = "מערכת macOS מאפשרת ל-Dardo להשתמש רק 
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "ל-Dardo אין אפשרות לדעת מתי העכבר או המקלדת בשימוש. בהגדרות המערכת > פרטיות ואבטחה > ניטור קלט יש להפעיל את Dardo (ולא את המסוף). הוא כבר מופעל? יש להסיר אותו שם בכפתור -, ואז לסיים את Dardo ולפתוח אותו מחדש."
 # en: Dardo could not stop for you
-cannot_be_stopped = "גם אם יתבקש, Dardo לא יוכל לעצור"
+cannot_be_stopped = "אי אפשר לעצור את Dardo"
 # en: Your settings file has a mistake
 settings_file = "יש טעות בקובץ ההגדרות שלך"
 # en: The model does not start

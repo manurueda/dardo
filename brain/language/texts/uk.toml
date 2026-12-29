@@ -86,8 +86,6 @@ say_something = "Скажіть «open Notes» (відкрити Нотатки)
 records = "Запис голосу"
 # en: Settings
 settings = "Параметри"
-# en: Open the settings
-open_the_settings = "Відкрити параметри"
 # en: Quit
 quit = "Завершити"
 
@@ -156,7 +154,7 @@ input_monitoring = "Dardo не помічає, коли ви користуєт�
 # en: Dardo could not stop for you
 cannot_be_stopped = "Ви не змогли б зупинити Dardo"
 # en: Your settings file has a mistake
-settings_file = "У вашому файлі параметрів помилка"
+settings_file = "Помилка у файлі параметрів"
 # en: The model does not start
 model = "Модель не запускається"
 # en: {who} is not ready

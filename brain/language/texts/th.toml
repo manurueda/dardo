@@ -82,8 +82,6 @@ say_something = "ลองพูดว่า “open Notes” (เปิดแ�
 records = "กำลังบันทึกเสียงของคุณ"
 # en: Settings
 settings = "การตั้งค่า"
-# en: Open the settings
-open_the_settings = "เปิดการตั้งค่า"
 # en: Quit
 quit = "ออก"
 

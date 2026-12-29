@@ -85,8 +85,6 @@ say_something = "Digues «abre Notas»"
 records = "Et grava la veu"
 # en: Settings
 settings = "Configuració"
-# en: Open the settings
-open_the_settings = "Obre la configuració"
 # en: Quit
 quit = "Surt"
 
@@ -153,7 +151,7 @@ input_monitoring = "El Dardo no pot saber quan fas servir el ratolí o el teclat
 # en: Dardo could not stop for you
 cannot_be_stopped = "No podries aturar el Dardo"
 # en: Your settings file has a mistake
-settings_file = "El fitxer de configuració té un error"
+settings_file = "Error a la configuració"
 # en: The model does not start
 model = "El model no s’inicia"
 # en: {who} is not ready

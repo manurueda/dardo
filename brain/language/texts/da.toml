@@ -85,8 +85,6 @@ say_something = "Sig “open Notes” (åbn Noter)"
 records = "Optager din stemme"
 # en: Settings
 settings = "Indstillinger"
-# en: Open the settings
-open_the_settings = "Åbn indstillingerne"
 # en: Quit
 quit = "Slut"
 

@@ -77,7 +77,7 @@ live = "Słuchanie"
 # en: Press the keys
 press_the_keys = "Naciśnij klawisze"
 # en: Try again
-try_again = "Spróbuj ponownie"
+try_again = "Ponów"
 # en: Read
 read = "Przeczytaj"
 # en: Say “open Notes”
@@ -86,8 +86,6 @@ say_something = "Powiedz „otwórz Notatki”"
 records = "Nagrywa głos"
 # en: Settings
 settings = "Ustawienia"
-# en: Open the settings
-open_the_settings = "Otwórz ustawienia"
 # en: Quit
 quit = "Zakończ"
 

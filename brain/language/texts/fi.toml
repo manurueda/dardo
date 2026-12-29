@@ -76,7 +76,7 @@ live = "Kuuntelu"
 # en: Press the keys
 press_the_keys = "Paina näppäimiä nyt"
 # en: Try again
-try_again = "Yritä uudelleen"
+try_again = "Uudelleen"
 # en: Read
 read = "Lue"
 # en: Say “open Notes”
@@ -85,8 +85,6 @@ say_something = "Sano ”open Notes” (avaa Muistiinpanot)"
 records = "Tallentaa ääntäsi"
 # en: Settings
 settings = "Asetukset"
-# en: Open the settings
-open_the_settings = "Avaa asetukset"
 # en: Quit
 quit = "Lopeta"
 

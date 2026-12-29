@@ -82,8 +82,6 @@ say_something = "“메모 열어 줘”라고 말해 보세요"
 records = "목소리를 녹음하고 있어요"
 # en: Settings
 settings = "설정"
-# en: Open the settings
-open_the_settings = "설정 열기"
 # en: Quit
 quit = "종료"
 

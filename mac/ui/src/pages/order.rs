@@ -19,10 +19,11 @@ pub fn line_of(order: &Order, when: String, reads: Option<Written>) -> Row {
     with_a_sign(row, mark, reads)
 }
 
-/// The same of one that goes on.
-pub fn line_of_open(order: &OrderBegan, when: String, reads: Option<Written>) -> Row {
-    let row = line(words::asks(order, reads)).noted(when).cut();
-    with_a_sign(row, Some(Mark::Runs), reads)
+/// The same of one that goes on. What a program asks for says less than who it
+/// is.
+pub fn line_of_open(order: &OrderBegan, reads: Option<Written>) -> Row {
+    let words = order.who.clone().unwrap_or_else(|| words::asks(order, reads));
+    with_a_sign(line(words).cut(), Some(Mark::Runs), reads)
 }
 
 fn with_a_sign(row: Row, sign: Option<Mark>, reads: Option<Written>) -> Row {

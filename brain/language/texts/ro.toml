@@ -86,8 +86,6 @@ say_something = "Spuneți „open Notes” (deschide Notițe)"
 records = "Vă înregistrează"
 # en: Settings
 settings = "Configurări"
-# en: Open the settings
-open_the_settings = "Deschideți configurările"
 # en: Quit
 quit = "Închideți"
 
@@ -156,7 +154,7 @@ input_monitoring = "Dardo nu poate ști când folosiți mausul sau tastatura. Î
 # en: Dardo could not stop for you
 cannot_be_stopped = "Nu ați putea opri Dardo"
 # en: Your settings file has a mistake
-settings_file = "Fișierul de configurări are o greșeală"
+settings_file = "Greșeală în configurări"
 # en: The model does not start
 model = "Modelul nu pornește"
 # en: {who} is not ready

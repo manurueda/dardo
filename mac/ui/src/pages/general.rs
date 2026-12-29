@@ -254,6 +254,7 @@ mod tests {
             microphones: vec![Input {
                 id: "2".into(),
                 name: "AirPods".into(),
+                is_shut: false,
             }],
             ..Own::default()
         };

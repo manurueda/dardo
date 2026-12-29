@@ -77,7 +77,7 @@ live = "Ouvir"
 # en: Press the keys
 press_the_keys = "Aperte as teclas"
 # en: Try again
-try_again = "Tentar de novo"
+try_again = "Repetir"
 # en: Read
 read = "Ler"
 # en: Say “open Notes”
@@ -86,8 +86,6 @@ say_something = "Diga “abre o Notas”"
 records = "Gravando a sua voz"
 # en: Settings
 settings = "Ajustes"
-# en: Open the settings
-open_the_settings = "Abrir os ajustes"
 # en: Quit
 quit = "Encerrar"
 
@@ -152,9 +150,9 @@ some_apps_only.full = "O macOS só deixa o Dardo usar os apps que você escolheu
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "O Dardo não consegue saber quando você usa o mouse ou o teclado. Em Ajustes do Sistema > Privacidade e Segurança > Monitoração de Entrada, ative o Dardo (não o seu terminal). Já está ativado? Remova-o dali com -, depois encerre o Dardo e abra de novo."
 # en: Dardo could not stop for you
-cannot_be_stopped = "O Dardo não pararia se você pedisse"
+cannot_be_stopped = "O Dardo não pararia"
 # en: Your settings file has a mistake
-settings_file = "Há um erro no seu arquivo de ajustes"
+settings_file = "Há um erro nos seus ajustes"
 # en: The model does not start
 model = "O modelo não inicia"
 # en: {who} is not ready

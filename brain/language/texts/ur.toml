@@ -79,7 +79,7 @@ live = "سننا"
 # en: Press the keys
 press_the_keys = "بٹن دبائیں"
 # en: Try again
-try_again = "دوبارہ کوشش کریں"
+try_again = "دوبارہ"
 # en: Read
 read = "پڑھیں"
 # en: Say “open Notes”
@@ -88,8 +88,6 @@ say_something = "بولیں ”open Notes“ (Notes کھولیں)"
 records = "آپ کی آواز ریکارڈ ہو رہی ہے"
 # en: Settings
 settings = "سیٹنگز"
-# en: Open the settings
-open_the_settings = "سیٹنگز کھولیں"
 # en: Quit
 quit = "بند کریں"
 

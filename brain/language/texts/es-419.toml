@@ -26,8 +26,6 @@ press_the_keys = "Presiona las teclas"
 say_something = "Di “abre Notas”"
 # en: Settings
 settings = "Configuración"
-# en: Open the settings
-open_the_settings = "Abrir la configuración"
 
 # en: Tokens today
 tokens = "Tokens hoy"
@@ -64,9 +62,9 @@ some_apps_only.full = "macOS solo deja que Dardo use las apps que elegiste, y lo
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "Dardo no puede saber cuándo usas el mouse o el teclado. En Configuración del Sistema > Privacidad y seguridad > Monitorización de entrada, activa Dardo (no tu terminal). ¿Ya está activado? Quítalo de ahí con -, y luego cierra Dardo y ábrelo de nuevo."
 # en: Dardo could not stop for you
-cannot_be_stopped = "Dardo no podrá detenerse si se lo pides"
+cannot_be_stopped = "No podrías detener a Dardo"
 # en: Your settings file has a mistake
-settings_file = "Hay un error en tu configuración"
+settings_file = "Error en tu configuración"
 # en: The model does not start
 model = "El modelo no inicia"
 # en: Dardo stopped

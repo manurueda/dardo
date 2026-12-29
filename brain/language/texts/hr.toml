@@ -77,7 +77,7 @@ live = "Slušanje"
 # en: Press the keys
 press_the_keys = "Pritisnite tipke"
 # en: Try again
-try_again = "Pokušaj ponovno"
+try_again = "Ponovi"
 # en: Read
 read = "Pročitaj"
 # en: Say “open Notes”
@@ -86,8 +86,6 @@ say_something = "Recite „open Notes”"
 records = "Snima vaš glas"
 # en: Settings
 settings = "Postavke"
-# en: Open the settings
-open_the_settings = "Otvori postavke"
 # en: Quit
 quit = "Zatvori Dardo"
 

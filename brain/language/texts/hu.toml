@@ -76,7 +76,7 @@ live = "Figyelés"
 # en: Press the keys
 press_the_keys = "Nyomja le most"
 # en: Try again
-try_again = "Újrapróbálkozás"
+try_again = "Újra"
 # en: Read
 read = "Elolvasás"
 # en: Say “open Notes”
@@ -85,8 +85,6 @@ say_something = "Mondja: „open Notes” (megnyitja a Jegyzeteket)"
 records = "Rögzíti a hangját"
 # en: Settings
 settings = "Beállítások"
-# en: Open the settings
-open_the_settings = "A beállítások megnyitása"
 # en: Quit
 quit = "Kilépés"
 

@@ -50,6 +50,8 @@ pub struct View {
     /// Why nobody hears them although they want it, when `problem` and `asks`
     /// do not say it. It goes on by itself once it can.
     pub live_waits: Option<Notice>,
+    /// The lid of this Mac is closed over its microphone. Any other one hears.
+    pub is_shut: bool,
     /// There is no internet, and what needs it waits until it is back.
     pub is_offline: bool,
     pub rehearsal: Option<Rehearsal>,
@@ -149,8 +151,9 @@ impl View {
             _ if self.problem.is_some() || self.asks => Status::NeedsYou,
             None => Status::Starting,
             // Who holds the keys to talk can say at once what to do instead.
+            Some(Label::Listening | Label::Paused) if self.live_waits.is_some() => Status::Starting,
             Some(Label::Paused) if !self.settings.holds_to_talk => Status::Paused,
-            Some(Label::Listening) if self.live_waits.is_some() || self.talk == Talk::LiveStarts => Status::Starting,
+            Some(Label::Listening) if self.talk == Talk::LiveStarts => Status::Starting,
             Some(Label::Listening | Label::Paused) => Status::Ready,
         }
     }
@@ -343,6 +346,7 @@ mod tests {
         view.live_waits = Some(Notice::line("The lid is closed"));
         for (label, status) in [
             (Label::Listening, Status::Starting),
+            (Label::Paused, Status::Starting),
             (Label::Thinking, Status::Thinking),
             (Label::Working, Status::Working),
         ] {

@@ -1,9 +1,9 @@
-//! The panel that opens from the menu bar: the settings, small. How things
-//! are, what is wrong if anything is, what they asked for last, and what one
-//! wants at hand.
+//! The panel that opens from the menu bar: how things are now, what is wrong if
+//! anything is, the settings, and what was used. What is over is in the history.
 
-use dardo_app::{Fix, Status, Talk, View, Wish};
+use dardo_app::{Fix, Notice, Problem, Status, Talk, View, Wish};
 use dardo_language::{Texts, texts};
+use dardo_protocol::brain::End;
 
 use super::account::paid_by;
 use super::first_steps::{self, Step};
@@ -15,22 +15,24 @@ use super::tokens::used_today;
 use super::{apart, history};
 use crate::clock::Day;
 use crate::own::{Own, Todo};
-use crate::page::{Light, Mark, Page, Row, bare, button, label, line, pale, primary, sentence, switch};
+use crate::page::{Light, Look, Mark, Page, Row, Sign, button, choice, label, line, pale, primary, sets, switch};
 use crate::shown::Window;
-
-/// So many of what they asked for. The history has all of it.
-const LAST: usize = 5;
 
 pub fn page(view: &View, own: &Own) -> Page {
     let texts = texts(view.shown_in);
-    let mut wrong = what_is_wrong(view, texts);
-    wrong.extend(trouble(&view.settings, own, &texts.keys).map(sentence));
+    let wrong = what_is_wrong(view, own, texts);
+    let last = match last_order(view, own) {
+        None if wrong.is_none() => first_words(view, texts),
+
+        last => last,
+    };
     let used = used_now(view, own).into_iter().chain(used_today(view, own));
     let used = used.chain(paid_by(view));
     let all = [
         vec![head(view, own, texts)],
-        wrong,
-        apart(last_orders(view, own, texts)),
+        wrong.into_iter().collect(),
+        apart(last.into_iter().collect()),
+        apart(vec![settings(texts)]),
         apart(used.collect()),
         foot(view, texts),
     ];
@@ -69,92 +71,125 @@ fn light(view: &View) -> Light {
     }
 }
 
-/// One thing at a time, with the button that puts it right if it does not go
-/// on by itself.
-fn what_is_wrong(view: &View, texts: &Texts) -> Vec<Row> {
-    if let Some((what_for, step)) = first_steps::next(view) {
-        return vec![missing(what_for, step, texts)];
+/// One thing at a time and in one line, with the button that puts it right if
+/// it does not go on by itself. The rest of it is under the pointer.
+fn what_is_wrong(view: &View, own: &Own, texts: &Texts) -> Option<Row> {
+    let keys = trouble(&view.settings, own, &texts.keys);
+    // They press them now.
+    if own.is_recording && keys.is_some() {
+        return keys;
     }
-    if let Some(problem) = &view.problem {
-        let button = match problem.fix {
-            Fix::OpenSettings => {
-                let open = texts.first_steps.open_system_settings;
-                primary(open, |own| own.wish(Wish::OpenSystemSettings))
-            }
-            _ => primary(texts.menu_box.try_again, |own| own.wish(Wish::Again)),
-        };
-        return vec![sentence(&problem.notice.full), bare(button).close()];
+    let problem = view.problem.as_ref().map(|problem| wrong(problem, texts));
+    if view.is_broken() {
+        return problem;
     }
+    if let Some((what, step)) = first_steps::next(view) {
+        return Some(missing(&what, step, texts));
+    }
+
+    let waits = view.live_waits.as_ref().map(|why| match view.is_shut {
+        true => shut(why, own, texts),
+        false => in_a_line(why),
+    });
     let another_app = match &view.talk {
-        Talk::Waits(why) => Some(why),
+        Talk::Waits(why) => Some(line(why)),
         _ => None,
     };
-    let why = view.live_waits.as_ref().map(|why| &why.full).or(another_app);
-    why.map(sentence).into_iter().collect()
+    problem.or(waits).or(another_app).or(keys)
 }
 
-fn missing(what_for: &str, step: Step, texts: &Texts) -> Row {
-    let row = line(what_for);
+fn in_a_line(notice: &Notice) -> Row {
+    line(&*notice.short).hinted(&*notice.full)
+}
+
+fn wrong(problem: &Problem, texts: &Texts) -> Row {
+    let Problem { notice, fix } = problem;
+    match fix {
+        Fix::OpenSettings => {
+            let allow = primary(texts.first_steps.allow, |own| own.wish(Wish::OpenSystemSettings));
+            line(texts.menu_box.some_apps).with(allow).hinted(&*notice.full)
+        }
+        _ => in_a_line(notice).with(primary(texts.menu_box.try_again, |own| own.wish(Wish::Again))),
+    }
+}
+
+fn missing(what: &str, step: Step, texts: &Texts) -> Row {
+    let row = line(what);
     let way_on = match step {
         Step::Wait => return row.marked(Mark::Runs, texts),
         // They agree only to what they can read, and that is there.
         Step::Agree => primary(texts.menu_box.read, |own| own.open(Window::FirstSteps)),
         _ => primary(step.title(&texts.first_steps), move |own| step.go(own)),
     };
-    let name = format!("{}, {what_for}", way_on.name);
+    let name = format!("{}, {what}", way_on.name);
     row.with(way_on.named(name))
 }
 
-/// The one that goes on comes first.
-fn last_orders(view: &View, own: &Own, texts: &Texts) -> Vec<Row> {
-    let (goes_on, reads) = (view.goes_on.iter(), view.shown_in);
-    let goes_on = goes_on.map(|order| (order.at, line_of_open(order, when(order.at, own), reads)));
-    let over = view.orders.iter();
-    let over = over.map(|order| (order.at, line_of(order, when(order.at, own), reads)));
-    let last = goes_on.chain(over).take(LAST);
-    let rows: Vec<Row> = last
-        .map(|(at, row)| row.opens(move |own| history::open_at(at, own)))
-        .collect();
-    if rows.is_empty() {
-        return vec![pale(texts.menu_box.say_something)];
+/// The microphone of this Mac hears nobody. Another one does, and they can take
+/// it right here.
+fn shut(why: &Notice, own: &Own, texts: &Texts) -> Row {
+    let says = &texts.menu_box;
+    let others = own.microphones.iter().filter(|one| !one.is_shut);
+    let others: Vec<_> = others.map(|one| (Some(one.id.clone()), one.name.clone())).collect();
+    if others.is_empty() {
+        return line(says.lid_alone).hinted(&*why.full);
     }
-    rows
+    let change = choice(others, &None, sets(|settings, id| settings.microphone = id));
+    line(says.lid)
+        .with(change.named(says.change_microphone))
+        .hinted(&*why.full)
 }
 
-/// Of another day, that says more than the time.
-fn when(at: f64, own: &Own) -> String {
-    match own.clock.day(at) {
-        Day::Today => own.clock.time(at),
-        _ => own.clock.day_name(at),
-    }
+/// What goes on, or what they asked for last and did not work. All the rest is
+/// in the history. `None`: there is nothing to say.
+fn last_order(view: &View, own: &Own) -> Option<Row> {
+    let reads = view.shown_in;
+    let (at, row) = match &view.goes_on {
+        Some(order) => (order.at, line_of_open(order, reads)),
+        None => {
+            let last = view.orders.iter().find(|order| order.who.is_none())?;
+            let is_news = last.ended == End::Failed && own.clock.day(last.at) == Day::Today;
+            (last.at, is_news.then(|| line_of(last, own.clock.time(last.at), reads))?)
+        }
+    };
+    Some(row.opens(move |own| history::open_at(at, own)))
+}
+
+/// Before they ask for anything, if they would be heard.
+fn first_words(view: &View, texts: &Texts) -> Option<Row> {
+    let is_new = view.orders.is_empty() && !view.settings.is_muted();
+    is_new.then(|| pale(texts.menu_box.say_something))
+}
+
+fn settings(texts: &Texts) -> Row {
+    let row = line(texts.menu_box.settings).signed(Sign::Gear);
+    row.opens(|own| own.open(Window::Settings))
 }
 
 /// Nobody has to look in the settings whether they are recorded: it is their
 /// voice, and that of whoever is near them. That has a line of its own, for
-/// beside the buttons there is no room for it in most languages.
+/// beside the button there is no room for it in most languages.
 fn foot(view: &View, all: &Texts) -> Vec<Row> {
     let texts = &all.menu_box;
-    let settings = button(texts.settings, |own| own.open(Window::Settings));
-    let settings = settings.named(texts.open_the_settings);
     let quit = button(texts.quit, |own| own.todo.push(Todo::Quit));
-    let version = label(format!("v{}", view.version));
-    let buttons = version.with(settings).with(quit).loose();
+    let quit = quit.signed(Sign::Power).looks(Look::Quiet).named(all.menu.quit);
+    let version = label(format!("v{}", view.version)).with(quit).loose();
     if !view.settings.records_voice || !view.hears() {
-        return vec![buttons];
+        return vec![version];
     }
     let records = label(texts.records).marked(Mark::Runs, all).wrapped().loose();
-    vec![records, buttons]
+    vec![records, version]
 }
 
 #[cfg(test)]
 mod tests {
     use std::sync::Arc;
 
-    use dardo_app::{Missing, Notice, Problem, Settings, Way};
+    use dardo_app::{Missing, Settings, Way};
     use dardo_data::Lack;
     use dardo_language::Written;
     use dardo_protocol::Label;
-    use dardo_protocol::brain::{End, OrderBegan, Tokens};
+    use dardo_protocol::brain::{Order, OrderBegan, Tokens};
 
     use super::*;
     use crate::page::{Gap, Ground, Service};
@@ -202,38 +237,18 @@ mod tests {
         page(view, &own())
     }
 
-    /// What there is only when something is wrong.
+    /// What stands between how it is and the settings.
     fn wrong(view: &View) -> Vec<Row> {
-        let usual = View {
-            problem: None,
-            claude: None,
-            lacks: [].into(),
-            asks: false,
-            asked: None,
-            live_waits: None,
-            talk: Talk::LiveStarts,
-            ..view.clone()
-        };
-        let (rows, usual) = (shown(view).0, shown(&usual).0.len());
-        let more = rows.len() - usual;
-        rows.into_iter().skip(1).take(more).collect()
+        let rows = shown(view).0.into_iter().skip(1);
+        rows.take_while(|row| row.words != "Settings").collect()
     }
 
     #[test]
     fn there_is_only_this() {
-        let asked = [
-            ["What is on my calendar tomorrow?", "15:01"],
-            ["Put the March invoices in one folder", "14:39"],
-        ];
-        let with = |tokens| View {
-            tokens,
-            orders: ready().orders[..2].to_vec().into(),
-            ..ready()
-        };
-        let above = [&["Listening"][..], &asked.concat()].concat();
+        let with = |tokens| View { tokens, ..ready() };
         let page = shown(&with(None));
-        assert_eq!(page.words(), [&above[..], &["v1.2.3"]].concat());
-        for name in ["Mute and unmute", "Live", "Open the settings", "Quit"] {
+        assert_eq!(page.words(), ["Listening", "Settings", "v1.2.3"]);
+        for name in ["Mute and unmute", "Live", "Quit Dardo"] {
             assert!(page.has(name), "{name}");
         }
         let used = Tokens {
@@ -243,8 +258,9 @@ mod tests {
             microdollars: 986_000,
             unpriced: 0,
         };
-        let tokens = ["Tokens today", "1.2M in, 34k out, about $0.99", "v1.2.3"];
-        assert_eq!(shown(&with(Some((used, NOW)))).words(), [&above[..], &tokens].concat());
+        let used = shown(&with(Some((used, NOW))));
+        let tokens = ["Tokens today", "1.2M in, 34k out, about $0.99"];
+        assert_eq!(used.words()[1..], [&["Settings"], &tokens[..], &["v1.2.3"]].concat());
     }
 
     /// Under all that says what was used, or alone on its plate.
@@ -304,8 +320,8 @@ mod tests {
         let view = |view: View| View { shown_in, ..view };
         let page_of = |view: &View| page(view, &own);
         let new = page_of(&view(new()));
-        assert_eq!(new.words(), ["Arrancando", "Di «abre Notas»", "v1.2.3"]);
-        for name in ["Silenciar y volver a oír", "Escuchar", "Abrir los ajustes", "Salir"] {
+        assert_eq!(new.words(), ["Arrancando", "Di «abre Notas»", "Ajustes", "v1.2.3"]);
+        for name in ["Silenciar y volver a oír", "Escuchar", "Salir de Dardo"] {
             assert!(new.has(name), "{name}");
         }
         let asks = page_of(&view(installed()));
@@ -326,6 +342,7 @@ mod tests {
             (doing(Label::Asking), Light::Waits, "Waiting for you"),
             (broken(Fix::Again), Light::Failed, "Not working"),
             (broken(Fix::OpenSettings), Light::Waits, "Needs you"),
+            (samples::shut(), Light::Off, "Can't hear you"),
             (doing(Label::Listening), Light::Off, "Starting"),
             (View::default(), Light::Off, "Starting"),
             (without_internet(), Light::Offline, "No internet"),
@@ -374,69 +391,83 @@ mod tests {
         let waits = page(&ready(), &own);
         assert_eq!((waits.words()[0], &*tip(&own)), ("Press the keys", ""));
         own.pressed("cmd+space".parse().unwrap(), &Settings::default());
-        assert!(page(&ready(), &own).words()[1].contains("Spotlight"));
+        for view in [ready(), broken(Fix::Again)] {
+            assert_eq!(page(&view, &own).words()[1..3], ["macOS uses ⌘Space", "Settings"]);
+        }
+
         waits.press("Cancel", &mut own);
         assert_eq!(page(&ready(), &own).words()[0], "Listening");
         own.keyboard.dictates = true;
-        assert!(page(&ready(), &own).words()[1].contains("Control twice"));
+        assert_eq!(page(&ready(), &own).words()[1], "These keys are taken");
     }
 
     #[test]
     fn it_leads_to_the_settings_and_to_the_end() {
         let mut own = own();
-        shown(&ready()).press("Open the settings", &mut own);
-        shown(&ready()).press("Quit", &mut own);
+        shown(&ready()).open("Settings", &mut own);
+        shown(&ready()).press("Quit Dardo", &mut own);
         assert!(matches!(own.todo[..], [Todo::Open(Window::Settings), Todo::Quit]));
     }
 
+    /// The words of the row that opens the history, with what is beside them.
+    fn told(view: &View) -> Option<(String, String, Option<Mark>)> {
+        let mut rows = shown(view).0.into_iter();
+        let row = rows.find(|row| row.press.is_some() && row.sign.is_none())?;
+        Some((row.words, row.note, row.mark))
+    }
+
+    fn after(orders: impl Into<Arc<Vec<Order>>>) -> View {
+        View {
+            orders: orders.into(),
+            ..ready()
+        }
+    }
+
+    fn ago(seconds: f64, said: &str, ended: End) -> Order {
+        order(said, NOW - seconds, ended)
+    }
+
     #[test]
-    fn what_they_asked_for_last_is_there_with_when_and_how_it_went() {
-        let ago = |seconds: f64, said: &str, ended| order(said, NOW - seconds, ended);
-        let orders = vec![
-            ago(60.0, "next tab", End::Done),
-            ago(600.0, "find a train", End::Failed),
-            ago(90_000.0, "read the mail", End::ByEsc),
-            ago(700_000.0, "mute the bell", End::Done),
-            ago(700_060.0, "scroll down", End::Done),
-        ];
-        let view = View {
-            orders: Arc::new(orders),
-            ..new()
-        };
-        let read = |view: &View| {
-            let rows = shown(view).0.into_iter().filter(|row| row.press.is_some());
-            rows.map(|row| (row.words, row.note, row.mark)).collect::<Vec<_>>()
-        };
-        let failed = Some(Mark::Failed);
-        let all = [
-            ("next tab", "15:03", None),
-            ("find a train", "14:54", failed),
-            ("read the mail", "Yesterday", Some(Mark::Stopped)),
-            ("mute the bell", "Dec 14", None),
-            ("scroll down", "Dec 14", None),
-        ];
-        let row = |(words, note, mark): (&str, &str, _)| (words.to_owned(), note.to_owned(), mark);
-        assert_eq!(read(&view), all.map(row));
-        let began = OrderBegan {
-            at: NOW,
-            said: "tidy\nup".into(),
-            who: None,
-        };
-        let goes_on = View {
-            goes_on: Some(began),
-            ..view
-        };
-        let mut now = vec![row(("tidy up", "15:04", Some(Mark::Runs)))];
-        now.extend(all[..4].iter().copied().map(row));
-        assert_eq!(read(&goes_on), now, "the oldest makes room");
+    fn what_they_asked_for_last_is_there_if_it_did_not_work() {
+        let failed = || ago(600.0, "find a train", End::Failed);
+        let of_a_program = samples::asked_by("Claude Code", ago(60.0, "(895 letters)", End::Failed));
+        for orders in [vec![failed()], vec![of_a_program.clone(), failed()]] {
+            let it = ("find a train".to_owned(), "14:54".to_owned(), Some(Mark::Failed));
+            assert_eq!(told(&after(orders)), Some(it));
+        }
+        for (orders, why) in [
+            (vec![ago(60.0, "next tab", End::Done), failed()], "they went on"),
+            (vec![ago(60.0, "next tab", End::ByEsc)], "they stopped it"),
+            (vec![ago(90_000.0, "find a train", End::Failed)], "that was yesterday"),
+            (vec![of_a_program], "it is not theirs"),
+        ] {
+            assert_eq!(told(&after(orders)), None, "{why}");
+        }
+    }
+
+    #[test]
+    fn what_goes_on_is_there_or_who_asked_for_it() {
+        for (who, words) in [(None, "tidy up"), (Some("Claude Code".to_owned()), "Claude Code")] {
+            let goes_on = OrderBegan {
+                at: NOW,
+                said: "tidy\nup".into(),
+                who,
+            };
+            let view = View {
+                goes_on: Some(goes_on),
+                ..after(vec![ago(60.0, "find a train", End::Failed)])
+            };
+            assert_eq!(told(&view), Some((words.into(), String::new(), Some(Mark::Runs))));
+        }
     }
 
     #[test]
     fn a_click_opens_the_history_there() {
         let mut own = own();
         own.search = "photos".into();
-        shown(&ready()).open("Put the March invoices in one folder", &mut own);
-        assert_eq!((own.order, &*own.search), (Some(ready().orders[1].at), ""));
+        let failed = after(vec![ago(600.0, "find a train", End::Failed)]);
+        shown(&failed).open("find a train", &mut own);
+        assert_eq!((own.order, &*own.search), (Some(failed.orders[0].at), ""));
         assert!(matches!(own.todo[..], [Todo::Open(Window::History)]));
         // The history has it once it is over.
         let view = working();
@@ -450,6 +481,13 @@ mod tests {
         let rows = shown(&new()).0;
         assert_eq!(&*rows[1].words, "Say “open Notes”");
         assert!(rows[1].press.is_none(), "nothing is behind it");
+        let is_new = |view: View| View {
+            orders: Arc::default(),
+            ..view
+        };
+        for (view, why) in [(muted(), "they are muted"), (samples::shut(), "nobody hears them")] {
+            assert!(!shown(&is_new(view)).words().contains(&"Say “open Notes”"), "{why}");
+        }
     }
 
     #[test]
@@ -465,16 +503,11 @@ mod tests {
         for (view, what_for, button, does) in [
             (
                 without_claude(program, false),
-                "Think with Claude Code",
+                "Claude Code is missing",
                 "Install",
                 claude,
             ),
-            (
-                without_claude(sign_in, true),
-                "Think with Claude Code",
-                "Sign in",
-                claude,
-            ),
+            (without_claude(sign_in, true), "Signed out of Claude", "Sign in", claude),
             (installed(), "What is sent", "Read", reads),
             (agreed(installed()), "Hear you", "Allow", allows),
             (blind(), "See your screen", "Allow", allows),
@@ -499,7 +532,7 @@ mod tests {
         let comes = without_claude(Some(Missing::Program), true);
         assert!(matches!(allowing().asked, Some((Lack::Accessibility, Way::Asks))));
         for (view, what_for) in [
-            (comes, "Think with Claude Code"),
+            (comes, "Installing Claude Code"),
             (allowing(), "Click and type for you"),
         ] {
             let [row] = &wrong(&view)[..] else {
@@ -515,11 +548,14 @@ mod tests {
         let mut own = own();
         for fix in [Fix::Again, Fix::Models] {
             let page = shown(&broken(fix));
-            assert_eq!(page.words()[1], "It does not work, and this is why.");
+            assert_eq!(page.words()[1], "It does not work");
+            assert_eq!(page.0[1].tip, "It does not work, and this is why.");
             page.press("Try again", &mut own);
             assert!(matches!(own.wishes()[..], [Wish::Again]));
         }
-        shown(&broken(Fix::OpenSettings)).press("Open System Settings", &mut own);
+        let some_apps = shown(&broken(Fix::OpenSettings));
+        assert_eq!(some_apps.words()[1], "Some apps are not allowed");
+        some_apps.press("Allow", &mut own);
         assert!(matches!(own.wishes()[..], [Wish::OpenSystemSettings]));
     }
 
@@ -529,22 +565,39 @@ mod tests {
             live_waits: Some(Notice::new("Live waits", "The microphone is gone.")),
             ..doing(Label::Listening)
         };
-        for (view, why) in [
-            (&waits, "The microphone is gone."),
-            (&on_a_call(), "Zoom uses the microphone"),
-        ] {
+        for (view, why) in [(&waits, "Live waits"), (&on_a_call(), "Zoom uses the microphone")] {
             assert_eq!(shown(view).words()[..2], ["Can't hear you", why]);
             let [row] = &wrong(view)[..] else {
                 panic!("it goes on by itself");
             };
             assert!(row.controls.is_empty());
         }
+        let mut own = own();
+        own.keyboard.dictates = true;
         let problem = broken(Fix::Again).problem;
-        let words = shown(&View { problem, ..waits });
-        assert!(
-            !words.words().contains(&"The microphone is gone."),
+        let all = page(&View { problem, ..waits }, &own);
+        assert_eq!(
+            all.words()[1..3],
+            ["It does not work", "Settings"],
             "one thing at a time"
         );
+    }
+
+    #[test]
+    fn behind_a_closed_lid_they_take_another_microphone() {
+        let (view, name) = (samples::shut(), "Change microphone");
+        let mut own = own();
+        own.microphones[0].is_shut = true;
+        let there = page(&view, &own);
+        assert_eq!(there.words()[1], "The lid is closed");
+        assert!(there.0[1].tip.starts_with("With the lid closed"));
+        assert_eq!(there.options(name), (vec!["Studio Display Microphone"], None));
+        there.choose(name, "Studio Display Microphone", &mut own);
+        assert_eq!(own.changed(&view.settings).microphone.as_deref(), Some("2"));
+        own.microphones.truncate(1);
+        let alone = page(&view, &own);
+        assert_eq!(alone.words()[1], "Open the lid or connect a microphone");
+        assert!(!alone.has(name), "there is none to take");
     }
 
     #[test]

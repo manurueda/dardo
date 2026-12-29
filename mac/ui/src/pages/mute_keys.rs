@@ -5,7 +5,7 @@ use dardo_app::{Settings, TalkKey};
 use dardo_language::keys::Texts;
 
 use crate::own::Own;
-use crate::page::{Control, Item, ToPress, button, choice};
+use crate::page::{Control, Item, Row, ToPress, button, choice, line, primary};
 
 /// To choose them. While they press others they can go back.
 pub fn keys(settings: &Settings, own: &Own, all: &dardo_language::Texts) -> Control {
@@ -31,13 +31,16 @@ pub fn keys(settings: &Settings, own: &Own, all: &dardo_language::Texts) -> Cont
     })
 }
 
-/// Why they do not work, or why the last ones that they pressed cannot be
-/// them.
-pub fn trouble(settings: &Settings, own: &Own, texts: &Texts) -> Option<String> {
-    match own.is_recording {
-        true => own.refusal.as_ref().map(|why| why.words(texts)),
-        false => own.keyboard.trouble(&settings.talk_key(), texts),
+/// That something else has them, with the button for others. Or why the last ones
+/// that they pressed cannot be them. The rest of it is under the pointer.
+pub fn trouble(settings: &Settings, own: &Own, texts: &Texts) -> Option<Row> {
+    if own.is_recording {
+        let why = own.refusal.as_ref()?;
+        return Some(line(why.in_a_line(texts)).hinted(why.words(texts)));
     }
+    let why = own.keyboard.trouble(&settings.talk_key(), texts)?;
+    let others = primary(texts.others, |own| own.record(true));
+    Some(line(texts.not_free).with(others).hinted(why))
 }
 
 /// What the keys do. Nobody would guess that one can also hold those that mute it.
@@ -87,7 +90,7 @@ mod tests {
     }
 
     fn trouble(settings: &Settings, own: &Own) -> Option<String> {
-        super::trouble(settings, own, &texts(None).keys)
+        super::trouble(settings, own, &texts(None).keys).map(|row| row.words)
     }
 
     fn how(settings: &Settings, own: &Own) -> String {
@@ -176,11 +179,9 @@ mod tests {
         // What was wrong with the last ones is not said in the language of then.
         own.record(true);
         own.pressed(shortcut("cmd+space"), &settings);
-        let says = [&texts(None).keys, spanish].map(|texts| super::trouble(&settings, &own, texts).unwrap());
-        assert!(
-            says[0].contains("used by macOS") && says[1].contains("macOS usa"),
-            "{says:?}"
-        );
+        let says = [&texts(None).keys, spanish].map(|texts| super::trouble(&settings, &own, texts).unwrap().words);
+        assert_eq!(says, ["macOS uses ⌘Space", "macOS usa ⌘Espacio"]);
+
         assert!(page(&own).has("Cancelar"));
     }
 
@@ -204,12 +205,12 @@ mod tests {
         shown(&usual, &own).choose(MUTE, OTHERS, &mut own);
         assert_eq!(trouble(&usual, &own), None);
         for (refused, why) in [
-            ("cmd+space", "Spotlight"),
-            ("shift+cmd+space", "already a Dardo shortcut"),
+            ("cmd+space", "macOS uses ⌘Space"),
+            ("shift+cmd+space", "Dardo uses ⇧⌘Space already"),
         ] {
             own.pressed(shortcut(refused), &usual);
             let says = trouble(&usual, &own).unwrap();
-            assert!(says.contains(why) && own.is_recording, "{says}");
+            assert!(says == why && own.is_recording, "{says}");
         }
         own.pressed(shortcut("option+cmd+k"), &usual);
         assert_eq!(own.changed(&usual).talk, Some(shortcut("option+cmd+k")));
@@ -273,7 +274,7 @@ mod tests {
         own.pressed(shortcut("cmd+space"), &usual);
         own.hold(down(&[Modifier::Option, Modifier::Command]));
         own.let_go(&usual);
-        assert!(trouble(&usual, &own).unwrap().contains("Spotlight"));
+        assert_eq!(trouble(&usual, &own).as_deref(), Some("macOS uses ⌘Space"));
 
         own.hold(down(&[Modifier::Option, Modifier::Command]));
         own.pressed(shortcut("option+cmd+k"), &usual);
@@ -309,12 +310,16 @@ mod tests {
         assert_eq!(trouble(&usual, &own), None);
         assert!(how(&usual, &own).starts_with("Press Control twice to mute, and twice again"));
         own.keyboard.dictates = true;
-        let says = trouble(&usual, &own).unwrap();
-        assert!(says.starts_with("macOS starts its own dictation"), "{says}");
+        let says = super::trouble(&usual, &own, &texts(None).keys).unwrap();
+        assert_eq!(says.words, "These keys are taken");
+        assert!(says.tip.starts_with("macOS starts its own dictation"), "{}", says.tip);
         assert_eq!(how(&usual, &own), "");
+        Page::from([says]).press(OTHERS, &mut own);
+        assert!(own.is_recording);
+        own.record(false);
         own.keyboard.taken = vec![shortcut("option+cmd+k")];
         let theirs = with_keys("option+cmd+k").settings;
-        let says = trouble(&theirs, &own);
-        assert_eq!(says.as_deref(), Some("Another app uses ⌥⌘K. Pick other keys."));
+        let says = super::trouble(&theirs, &own, &texts(None).keys).unwrap();
+        assert_eq!(says.tip, "Another app uses ⌥⌘K. Pick other keys.");
     }
 }

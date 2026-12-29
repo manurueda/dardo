@@ -76,7 +76,7 @@ live = "Dinleme"
 # en: Press the keys
 press_the_keys = "Tuşlara basın"
 # en: Try again
-try_again = "Yeniden dene"
+try_again = "Yeniden"
 # en: Read
 read = "Oku"
 # en: Say “open Notes”
@@ -85,8 +85,6 @@ say_something = "“open Notes” (Notlar’ı aç) deyin"
 records = "Sesinizi kaydediyor"
 # en: Settings
 settings = "Ayarlar"
-# en: Open the settings
-open_the_settings = "Ayarları aç"
 # en: Quit
 quit = "Çık"
 

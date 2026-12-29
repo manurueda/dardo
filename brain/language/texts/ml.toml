@@ -76,7 +76,7 @@ live = "ഞാൻ പറയുന്നത് കേൾക്കുക"
 # en: Press the keys
 press_the_keys = "കീകൾ അമർത്തൂ"
 # en: Try again
-try_again = "വീണ്ടും ശ്രമിക്കുക"
+try_again = "വീണ്ടും"
 # en: Read
 read = "വായിക്കുക"
 # en: Say “open Notes”
@@ -85,8 +85,6 @@ say_something = "“open Notes” എന്ന് പറയൂ"
 records = "നിങ്ങളുടെ ശബ്ദം റെക്കോർഡ് ചെയ്യുന്നു"
 # en: Settings
 settings = "സെറ്റിംഗ്സ്"
-# en: Open the settings
-open_the_settings = "സെറ്റിംഗ്സ് തുറക്കുക"
 # en: Quit
 quit = "ക്വിറ്റ്"
 
@@ -151,9 +149,9 @@ some_apps_only.full = "നിങ്ങൾ തിരഞ്ഞെടുത്ത �
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "നിങ്ങൾ മൗസോ കീബോർഡോ എപ്പോൾ ഉപയോഗിക്കുന്നു എന്ന് Dardo-യ്ക്ക് അറിയാനാകുന്നില്ല. System Settings > Privacy & Security > Input Monitoring എന്നതിൽ Dardo ഓണാക്കൂ (നിങ്ങളുടെ ടെർമിനൽ അല്ല). ഇതിനകം ഓണാണോ? എങ്കിൽ അവിടെ - അമർത്തി അത് നീക്കം ചെയ്യൂ, എന്നിട്ട് Dardo ക്വിറ്റ് ചെയ്ത് വീണ്ടും തുറക്കൂ."
 # en: Dardo could not stop for you
-cannot_be_stopped = "പറഞ്ഞാലും Dardo-യ്ക്ക് നിർത്താനാകില്ല"
+cannot_be_stopped = "Dardo-യ്ക്ക് നിർത്താനാകില്ല"
 # en: Your settings file has a mistake
-settings_file = "നിങ്ങളുടെ സെറ്റിംഗ്സ് ഫയലിൽ തെറ്റുണ്ട്"
+settings_file = "സെറ്റിംഗ്സ് ഫയലിൽ തെറ്റുണ്ട്"
 # en: The model does not start
 model = "AI മോഡൽ സ്റ്റാർട്ട് ആകുന്നില്ല"
 # en: {who} is not ready

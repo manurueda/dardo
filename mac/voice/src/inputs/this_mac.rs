@@ -28,6 +28,7 @@ pub fn inputs() -> Vec<Input> {
         Some(Input {
             id: device.text(&ID)?,
             name: device.text(&NAME)?,
+            is_shut: is_shut(device),
         })
     };
     devices().filter_map(describe).collect()
@@ -106,12 +107,16 @@ impl Inputs for CoreAudio {
     }
 
     fn is_shut(&self, device: &Device) -> bool {
-        device.is.get(&TRANSPORT) == Some(kAudioDeviceTransportTypeBuiltIn) && lid::is_closed()
+        is_shut(device.is)
     }
 
     fn is_wireless(&self, device: &Device) -> bool {
         is_wireless(device.is)
     }
+}
+
+fn is_shut(device: Object) -> bool {
+    device.get(&TRANSPORT) == Some(kAudioDeviceTransportTypeBuiltIn) && lid::is_closed()
 }
 
 fn is_wireless(device: Object) -> bool {

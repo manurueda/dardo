@@ -76,7 +76,7 @@ live = "ਸੁਣਨਾ"
 # en: Press the keys
 press_the_keys = "ਬਟਨ ਦਬਾਓ"
 # en: Try again
-try_again = "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ"
+try_again = "ਦੁਬਾਰਾ"
 # en: Read
 read = "ਪੜ੍ਹੋ"
 # en: Say “open Notes”
@@ -85,8 +85,6 @@ say_something = "“open Notes” ਬੋਲੋ"
 records = "ਤੁਹਾਡੀ ਆਵਾਜ਼ ਰਿਕਾਰਡ ਹੋ ਰਹੀ ਹੈ"
 # en: Settings
 settings = "ਸੈਟਿੰਗਾਂ"
-# en: Open the settings
-open_the_settings = "ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ"
 # en: Quit
 quit = "ਬੰਦ ਕਰੋ"
 

@@ -87,8 +87,6 @@ say_something = "Di’ “apri Note”"
 records = "Sta registrando la tua voce"
 # en: Settings
 settings = "Impostazioni"
-# en: Open the settings
-open_the_settings = "Apri le impostazioni"
 # en: Quit
 quit = "Esci"
 
@@ -155,7 +153,7 @@ input_monitoring = "Dardo non può sapere quando usi il mouse o la tastiera. In 
 # en: Dardo could not stop for you
 cannot_be_stopped = "Non potresti fermare Dardo"
 # en: Your settings file has a mistake
-settings_file = "Il file delle impostazioni ha un errore"
+settings_file = "Errore nelle impostazioni"
 # en: The model does not start
 model = "Il modello non si avvia"
 # en: {who} is not ready

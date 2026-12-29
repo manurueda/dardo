@@ -1,6 +1,8 @@
 //! The one page before the first task: what it does, who gets what, and what
 //! macOS has to allow for that.
 
+use std::borrow::Cow;
+
 use dardo_app::{Claude, Missing, View, Way, Wish};
 use dardo_data::Lack;
 use dardo_language::first_steps::Texts;
@@ -60,7 +62,7 @@ pub fn is_needed(view: &View) -> bool {
 }
 
 /// The one thing to do now, and what for. `None`: all of it is done.
-pub fn next(view: &View) -> Option<(&'static str, Step)> {
+pub fn next(view: &View) -> Option<(Cow<'static, str>, Step)> {
     let texts = &texts(view.shown_in).first_steps;
     if let Some(Claude {
         missing: Some(missing),
@@ -68,10 +70,13 @@ pub fn next(view: &View) -> Option<(&'static str, Step)> {
         ..
     }) = view.claude
     {
-        // Also while they sign in: they may have closed that page.
-        let comes = comes && missing == Missing::Program;
-        let step = if comes { Step::Wait } else { Step::Bring(missing) };
-        return Some((texts.think, step));
+        let (says, brings) = (&self::texts(view.shown_in).menu_box, Step::Bring(missing));
+        return Some(match missing {
+            Missing::Program if comes => (says.installing.into(), Step::Wait),
+            Missing::Program => (says.no_claude.into(), brings),
+            // Also while they sign in: they may have closed that page.
+            Missing::SignIn => (says.signed_out("Claude").into(), brings),
+        });
     }
     if let Some((lack, way)) = view.asked {
         let step = match way {
@@ -79,14 +84,14 @@ pub fn next(view: &View) -> Option<(&'static str, Step)> {
             Way::Settings => Step::OpenSettings,
             Way::Restart => Step::Restart,
         };
-        return Some((what_for(lack, texts), step));
+        return Some((what_for(lack, texts).into(), step));
     }
     view.sharing.as_ref()?;
     if view.asks {
-        return Some((texts.what_is_sent, Step::Agree));
+        return Some((texts.what_is_sent.into(), Step::Agree));
     }
     let lack = NEEDS.into_iter().find(|lack| view.lacks.contains(lack))?;
-    Some((what_for(lack, texts), Step::Allow))
+    Some((what_for(lack, texts).into(), Step::Allow))
 }
 
 fn what_for(lack: Lack, texts: &Texts) -> &'static str {

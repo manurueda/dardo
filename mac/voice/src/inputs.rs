@@ -11,6 +11,8 @@ pub struct Input {
     /// Stays the same when it was unplugged, and after a restart.
     pub id: String,
     pub name: String,
+    /// The lid is closed over it, and nobody is heard through it.
+    pub is_shut: bool,
 }
 
 /// macOS makes two devices of a headset, and names them after its address.

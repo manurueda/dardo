@@ -91,8 +91,6 @@ say_something = "Di «abre Notas»"
 records = "Grabando tu voz"
 # en: Settings
 settings = "Ajustes"
-# en: Open the settings
-open_the_settings = "Abrir los ajustes"
 # en: Quit
 quit = "Salir"
 
@@ -112,6 +110,20 @@ tokens_price = "A precios de API."
 tokens_price_on_a_plan = "A precios de API. Tu plan lo cubre."
 # en: Not working
 not_working = "No funciona"
+# en: Signed out of {name}
+signed_out = "Sin sesión en {name}"
+# en: Claude Code is missing
+no_claude = "Falta Claude Code"
+# en: Installing Claude Code
+installing = "Instalando Claude Code"
+# en: Some apps are not allowed
+some_apps = "Hay apps sin permitir"
+# en: The lid is closed
+lid = "La tapa está cerrada"
+# en: Open the lid or connect a microphone
+lid_alone = "Abre la tapa o conecta un micrófono"
+# en: Change microphone
+change_microphone = "Otro micrófono"
 
 [light]
 # en: Lit: I hear you
@@ -159,9 +171,9 @@ some_apps_only.full = "macOS solo deja que Dardo use las apps que elegiste, y lo
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "Dardo no puede saber cuándo usas el ratón o el teclado. En Ajustes del Sistema > Privacidad y seguridad > Monitorización de los dispositivos de entrada, activa Dardo (no tu terminal). ¿Ya está activado? Quítalo de ahí con -, y luego cierra Dardo y ábrelo de nuevo."
 # en: Dardo could not stop for you
-cannot_be_stopped = "Dardo no podría parar cuando se lo pidas"
+cannot_be_stopped = "No podrías parar a Dardo"
 # en: Your settings file has a mistake
-settings_file = "Tu archivo de ajustes tiene un error"
+settings_file = "Error en tu archivo de ajustes"
 # en: The model does not start
 model = "El modelo no arranca"
 # en: {who} is not ready
@@ -705,6 +717,18 @@ are_of_macos = "macOS usa {keys} para {does}."
 dictates = "Con Control dos veces, macOS abre su propio dictado. Elige otras teclas, o quítalo en Ajustes del Sistema > Teclado."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Otra app usa {keys}. Elige otras teclas."
+# en: These keys are taken
+not_free = "Estas teclas ya se usan"
+# en: macOS uses {keys}
+macos_has_them = "macOS usa {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo ya usa {keys}"
+# en: Press another key with them
+needs_another = "Pulsa otra tecla con ellas"
+# en: Esc stops everything
+esc_stops = "Esc lo para todo"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "Añade ⌃, ⌥ o ⌘"
 
 [keys.names]
 # en: Control

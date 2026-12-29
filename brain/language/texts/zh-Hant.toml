@@ -84,8 +84,6 @@ say_something = "說「打開備忘錄」"
 records = "正在錄你的聲音"
 # en: Settings
 settings = "設定"
-# en: Open the settings
-open_the_settings = "打開設定"
 # en: Quit
 quit = "結束"
 

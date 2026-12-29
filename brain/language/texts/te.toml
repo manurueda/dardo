@@ -76,7 +76,7 @@ live = "నేను చెప్పేది వినాలి"
 # en: Press the keys
 press_the_keys = "కీలు నొక్కండి"
 # en: Try again
-try_again = "మళ్లీ ప్రయత్నించండి"
+try_again = "మళ్లీ"
 # en: Read
 read = "చదవండి"
 # en: Say “open Notes”
@@ -85,8 +85,6 @@ say_something = "“open Notes” అని చెప్పండి"
 records = "వాయిస్ రికార్డ్ అవుతోంది"
 # en: Settings
 settings = "సెట్టింగ్‌లు"
-# en: Open the settings
-open_the_settings = "సెట్టింగ్‌లను తెరవండి"
 # en: Quit
 quit = "క్విట్"
 

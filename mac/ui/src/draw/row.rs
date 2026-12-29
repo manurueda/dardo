@@ -27,7 +27,7 @@ use crate::page::{Control, Do, Gap, Ground, Kind, Look, Mark, Row, Service, Sign
 /// other row.
 const LIFT: f64 = 4.0;
 /// Of the sign before the words.
-const SIGN: f64 = 18.0;
+pub const SIGN: f64 = 18.0;
 /// So much farther in the words begin that stand after one, or under those.
 pub const IN: f64 = SIGN + 12.0;
 
@@ -64,11 +64,10 @@ impl RowView {
     pub fn new(row: Row, room: Room, act: &Act, mtm: MainThreadMarker) -> RowView {
         let room = room_of(&row, room);
         let line = line(&row, room, mtm);
-        let further = match row.service {
-            Some(_) => SIGN + GAP,
-            None if Place::of(&row).is_in => IN,
-            None => 0.0,
-        };
+        // On a button it is drawn with the words.
+        let sign = row.sign.filter(|_| row.press.is_none());
+        let is_in = sign.is_some() || row.service.is_some() || row.round.is_some() || row.is_under;
+        let further = if is_in { IN } else { 0.0 };
         let inside = room.width - 2.0 * room.pad - further;
         // Without words a field takes the line, and all others stand at its right edge.
         let widest = (row.controls.iter().position(stretches)).filter(|_| row.words.is_empty());
@@ -79,7 +78,6 @@ impl RowView {
         });
         let controls: Vec<ControlView> = controls.collect();
         let place = place_of(&row);
-        // On a button it is drawn with the words.
         let mark = row.mark.filter(|_| row.press.is_none());
         let mark = mark.map(|mark| marks::make(mark, place == MarkPlace::Begins, mtm));
         let words = said(&row, inside, act, mtm);
@@ -87,13 +85,15 @@ impl RowView {
             keep_private(words.view());
         }
         let note = Label::note(!row.is_cut, inside, mtm);
-        if let Some(sign) = row.sign {
+        if let Some(sign) = sign {
             let sign = signed(sign, mtm);
             line.addArrangedSubview(&sign);
             line.setCustomSpacing_afterView(IN - SIGN, &sign);
         }
         if let Some(service) = row.service {
-            line.addArrangedSubview(&served_by(service, mtm));
+            let sign = served_by(service, mtm);
+            line.addArrangedSubview(&sign);
+            line.setCustomSpacing_afterView(IN - SIGN, &sign);
         }
         let round = (row.round.as_ref()).map(|_| Drawn::upright(NSSize::new(round::SIDE, round::SIDE), mtm));
         if let Some(round) = &round {
@@ -256,6 +256,7 @@ impl RowView {
     /// All that there is to say of a row that is one button.
     fn put_on(&self, button: &Button, row: &Row) {
         let Row {
+            sign,
             words,
             mark,
             heard,
@@ -266,6 +267,7 @@ impl RowView {
         let on = On {
             words: words.clone(),
             row: (!row.is_cut).then_some(room),
+            sign: *sign,
             mark: *mark,
             note: note.clone(),
             ..On::default()
@@ -489,8 +491,12 @@ fn face(style: Style) -> Face {
 }
 
 fn pressed(press: Do<()>) -> Kind {
-    let (title, look) = (String::new(), Look::Plain);
-    Kind::Button { title, look, press }
+    Kind::Button {
+        title: String::new(),
+        sign: None,
+        look: Look::Plain,
+        press,
+    }
 }
 
 #[cfg(test)]

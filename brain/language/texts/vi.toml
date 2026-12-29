@@ -82,8 +82,6 @@ say_something = "Hãy nói “mở Ghi chú”"
 records = "Đang ghi âm giọng bạn"
 # en: Settings
 settings = "Cài đặt"
-# en: Open the settings
-open_the_settings = "Mở cài đặt"
 # en: Quit
 quit = "Thoát"
 
@@ -146,7 +144,7 @@ some_apps_only.full = "macOS chỉ cho Dardo dùng những ứng dụng bạn đ
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "Dardo không biết khi nào bạn dùng chuột hoặc bàn phím. Trong Cài đặt hệ thống > Quyền riêng tư & Bảo mật > Giám sát đầu vào, hãy bật Dardo (không phải terminal của bạn). Đã bật rồi? Hãy dùng - để xóa Dardo khỏi đó, rồi thoát Dardo và mở lại."
 # en: Dardo could not stop for you
-cannot_be_stopped = "Dardo sẽ không dừng được khi bạn bảo"
+cannot_be_stopped = "Dardo sẽ không dừng được"
 # en: Your settings file has a mistake
 settings_file = "Tệp cài đặt của bạn có lỗi"
 # en: The model does not start

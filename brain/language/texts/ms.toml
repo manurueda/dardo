@@ -82,8 +82,6 @@ say_something = "Sebut “open Notes” (buka Nota)"
 records = "Merakam suara anda"
 # en: Settings
 settings = "Seting"
-# en: Open the settings
-open_the_settings = "Buka seting"
 # en: Quit
 quit = "Keluar"
 
@@ -146,9 +144,9 @@ some_apps_only.full = "macOS hanya membenarkan Dardo menggunakan app yang anda p
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "Dardo tidak dapat mengetahui bila anda menggunakan tetikus atau papan kekunci. Dalam Seting Sistem > Privasi & Keselamatan > Pemantauan Input, aktifkan Dardo (bukan terminal anda). Sudah aktif? Keluarkan Dardo dari situ dengan -, kemudian keluar daripada Dardo dan buka semula."
 # en: Dardo could not stop for you
-cannot_be_stopped = "Dardo tidak dapat berhenti jika disuruh"
+cannot_be_stopped = "Dardo tidak dapat dihentikan"
 # en: Your settings file has a mistake
-settings_file = "Ada kesilapan dalam fail seting anda"
+settings_file = "Ada kesilapan dalam seting"
 # en: The model does not start
 model = "Model tidak dapat dimulakan"
 # en: {who} is not ready

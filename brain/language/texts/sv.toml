@@ -85,8 +85,6 @@ say_something = "Säg ”open Notes” (öppna Anteckningar)"
 records = "Spelar in din röst"
 # en: Settings
 settings = "Inställningar"
-# en: Open the settings
-open_the_settings = "Öppna inställningarna"
 # en: Quit
 quit = "Avsluta"
 
@@ -151,9 +149,9 @@ some_apps_only.full = "macOS låter Dardo bara använda de appar du har valt, oc
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "Dardo märker inte när du använder musen eller tangentbordet. Slå på Dardo (inte din terminal) i Systeminställningar > Integritet och säkerhet > Övervakning av inmatning. Är den redan på? Ta bort den där med -, avsluta sedan Dardo och öppna den igen."
 # en: Dardo could not stop for you
-cannot_be_stopped = "Du skulle inte kunna stoppa Dardo"
+cannot_be_stopped = "Du kan inte stoppa Dardo"
 # en: Your settings file has a mistake
-settings_file = "Det är något fel i din inställningsfil"
+settings_file = "Fel i din inställningsfil"
 # en: The model does not start
 model = "Modellen startar inte"
 # en: {who} is not ready
