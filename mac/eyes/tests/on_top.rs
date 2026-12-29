@@ -95,16 +95,32 @@ mod on_top {
             windows.iter().any(|window| window.pid == center && !window.is_icon())
         }
 
+        fn icons(&self) -> Vec<AxElement> {
+            let mut icons = self.found();
+            icons.retain(|found| found.role == "AXMenuBarItem");
+            icons
+        }
+
         /// The icon of the Control Center.
         fn every_icon_is_what_a_click_on_it_presses(&self) -> Point {
             let mut times: Vec<_> = (0..11).map(|_| time(|| drop(self.found()))).collect();
             times.sort();
-            let mut icons = self.found();
-            println!("a search of {} elements: {:.1?}", icons.len(), times[times.len() / 2]);
-            icons.retain(|found| found.role == "AXMenuBarItem");
+            println!(
+                "a search of {} elements: {:.1?}",
+                self.found().len(),
+                times[times.len() / 2]
+            );
+            let mut icons = self.icons();
             println!("{} icons in the menu bar", icons.len());
-            for icon in &icons {
-                assert!(self.is_pressed_there(icon), "{icon:?}");
+            // The one of the Control Center says for a while that the screen was recorded, and that can end between two looks.
+            while let Some(icon) = icons.iter().find(|icon| !self.is_pressed_there(icon)) {
+                let (now, pressed) = (
+                    self.icons(),
+                    under(self.desk, self.scope, self.middle(icon), self.picture),
+                );
+                assert_ne!(now, icons, "a click on {icon:?} presses {pressed:?}");
+                println!("another name: {:?}", icon.title);
+                icons = now;
             }
             let is_it = |icon: &&AxElement| icon.id.as_deref() == Some("controlcenter");
             self.middle(icons.iter().find(is_it).expect("the Control Center has an icon"))
