@@ -135,6 +135,10 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## 它有多快？
 
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/message-still.webp"><img src="../../assets/readme/en/message.webp" alt="真实录屏（英语）。电脑合成的声音说“告诉 Ana 我晚十分钟到”，话音落下 1.5 秒，消息就已经在聊天里了。Dardo 说：已发给 Ana，晚到十分钟" width="400"></picture> <picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/cart-still.webp"><img src="../../assets/readme/en/cart.webp" alt="真实录屏（英语）。电脑合成的声音说“明天能到的里面，挑最便宜的放进购物车”，话音落下 1.7 秒，六把水壶里对的那一把就已经在购物车里了。Dardo 说：已放进购物车，是明天能到的里面最便宜的" width="400"></picture></p>
+
+都是真实速度、一镜到底，在一台 M3 Max 的 MacBook 上录的。从说完最后一个字到做好：1.5 秒和 1.7 秒。说话的是电脑合成的声音（英语），聊天和商店都是编的。
+
 从你说完最后一个字，到它说做好了为止。用的是我们自己做的页面：没有人收到私信，也没有花出去一分钱。
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/jobs-dark.webp"><img src="../../assets/readme/zh/jobs-light.webp" alt="做一件事要多久：从你说完最后一个字，到 Dardo 说做好了。往下翻：0.4 秒。告诉 Ana 我晚十分钟到：1.5 秒。把这道数独解了：9.3 秒。买最便宜的低因咖啡，一袋，把钱付了：12.1 秒。给这里聊 AI 的四位博主发私信：14.6 秒" width="640"></picture></p>

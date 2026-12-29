@@ -135,6 +135,10 @@ Zwei Tage. So lange haben meine Credits gereicht, als ich Skydive benutzt habe. 
 
 ## Wie schnell ist Dardo?
 
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/message-still.webp"><img src="../../assets/readme/en/message.webp" alt="Eine echte Aufnahme, auf Englisch. Eine Computerstimme sagt „Sag Ana, dass ich zehn Minuten später komme“, und 1,5 Sekunden nach dem letzten Wort steht die Nachricht im Chat. Dardo sagt: An Ana geschickt, zehn Minuten später" width="400"></picture> <picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/cart-still.webp"><img src="../../assets/readme/en/cart.webp" alt="Eine echte Aufnahme, auf Englisch. Eine Computerstimme sagt „Leg das Günstigste, das morgen ankommt, in den Warenkorb“, und 1,7 Sekunden nach dem letzten Wort liegt der richtige von sechs Wasserkochern im Warenkorb. Dardo sagt: Liegt im Warenkorb, der günstigste, der morgen ankommt" width="400"></picture></p>
+
+Echtes Tempo, jeweils ohne Schnitt, auf einem MacBook mit M3 Max. Vom letzten Wort bis zum Ende: 1,5 und 1,7 Sekunden. Es spricht eine Computerstimme, auf Englisch, und Chat und Laden sind erfunden.
+
 Von deinem letzten Wort, bis er sagt, dass es erledigt ist. Auf unseren eigenen Seiten: Niemand hat eine Nachricht bekommen, und bezahlt wurde nichts.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/de/jobs-dark.webp"><img src="../../assets/readme/de/jobs-light.webp" alt="Wie lange Aufgaben dauern, vom letzten Wort bis zu dem Moment, in dem Dardo sagt, dass es erledigt ist. Scroll runter: 0,4 Sekunden. Sag Ana, dass ich zehn Minuten später komme: 1,5. Lös dieses Sudoku: 9,3. Kauf den günstigsten entkoffeinierten Kaffee, eine Packung, und bezahl: 12,1. Schreib den vier Creators hier, die über KI reden: 14,6" width="640"></picture></p>

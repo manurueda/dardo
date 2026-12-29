@@ -550,6 +550,15 @@ Un solo programma in Rust, 44 MB. Nessun server, nessun account, nessuna porta a
 ## speed.title
 Quanto è veloce?
 
+## message.shows
+Una registrazione vera, in inglese. La voce di un computer dice «Di’ ad Ana che tardo dieci minuti», e 1,5 secondi dopo l’ultima parola il messaggio è nella chat. Dardo dice: Inviato ad Ana, dieci minuti di ritardo
+
+## cart.shows
+Una registrazione vera, in inglese. La voce di un computer dice «Metti nel carrello il più economico che arriva domani», e 1,7 secondi dopo l’ultima parola il bollitore giusto, fra sei, è nel carrello. Dardo dice: Aggiunto al carrello, è il più economico che arriva domani
+
+## speed.clock
+A velocità reale, in un’unica ripresa ciascuno, su un MacBook con M3 Max. Dall’ultima parola alla fine: 1,5 e 1,7 secondi. A parlare è la voce di un computer, in inglese, e la chat e il negozio sono inventati.
+
 ## jobs.shows
 Quanto durano dei lavori, dall’ultima parola fino a quando Dardo dice che è fatto. Scorri giù: 0,4 secondi. Di’ ad Ana che tardo dieci minuti: 1,5. Risolvi questo sudoku: 9,3. Compra il decaffeinato più economico, un pacchetto, e paga: 12,1. Scrivi ai quattro creator di questa pagina che parlano di IA: 14,6
 

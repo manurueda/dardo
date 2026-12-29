@@ -550,6 +550,15 @@ Ein einziges Programm in Rust, 44 MB. Kein Server, kein Konto, kein offener Port
 ## speed.title
 Wie schnell ist Dardo?
 
+## message.shows
+Eine echte Aufnahme, auf Englisch. Eine Computerstimme sagt „Sag Ana, dass ich zehn Minuten später komme“, und 1,5 Sekunden nach dem letzten Wort steht die Nachricht im Chat. Dardo sagt: An Ana geschickt, zehn Minuten später
+
+## cart.shows
+Eine echte Aufnahme, auf Englisch. Eine Computerstimme sagt „Leg das Günstigste, das morgen ankommt, in den Warenkorb“, und 1,7 Sekunden nach dem letzten Wort liegt der richtige von sechs Wasserkochern im Warenkorb. Dardo sagt: Liegt im Warenkorb, der günstigste, der morgen ankommt
+
+## speed.clock
+Echtes Tempo, jeweils ohne Schnitt, auf einem MacBook mit M3 Max. Vom letzten Wort bis zum Ende: 1,5 und 1,7 Sekunden. Es spricht eine Computerstimme, auf Englisch, und Chat und Laden sind erfunden.
+
 ## jobs.shows
 Wie lange Aufgaben dauern, vom letzten Wort bis zu dem Moment, in dem Dardo sagt, dass es erledigt ist. Scroll runter: 0,4 Sekunden. Sag Ana, dass ich zehn Minuten später komme: 1,5. Lös dieses Sudoku: 9,3. Kauf den günstigsten entkoffeinierten Kaffee, eine Packung, und bezahl: 12,1. Schreib den vier Creators hier, die über KI reden: 14,6
 
