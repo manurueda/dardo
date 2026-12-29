@@ -1,0 +1,11 @@
+[package]
+name = "dardo-ends"
+description = "What is at work on a computer and ends by itself, and how one knows that it is over: by a file, a program, the title of a tab"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+dardo-lines.workspace = true
+dardo-protocol.workspace = true

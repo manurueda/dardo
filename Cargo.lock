@@ -620,6 +620,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "dardo-ends"
+version = "0.0.0"
+dependencies = [
+ "dardo-lines",
+ "dardo-protocol",
+]
+
+[[package]]
 name = "dardo-eyes"
 version = "0.0.0"
 dependencies = [
