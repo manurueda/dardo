@@ -62,6 +62,8 @@ fn ours() -> Vec<Case> {
     let pays = samples::with(samples::ready(), |settings| settings.pays = true);
     let settings = [
         (Window::General, programs),
+        (Window::General, samples::aloud("es-ES")),
+        (Window::General, samples::aloud("sv-SE")),
         (Window::BeforeItActs, pays),
         (Window::Privacy, samples::ready()),
         (Window::Privacy, samples::recorded()),

@@ -36,6 +36,7 @@ impl App {
             Need::Permissions => own.wish(Wish::SeePermissions),
             Need::Keyboard => own.keyboard.dictates = self.host.dictates(),
             Need::Microphones => own.microphones = self.host.microphones(),
+            Need::Voices => self.later(self.host.voices(), |own, voices| own.voices = Some(voices)),
             Need::Login => self.later(self.host.login(), |own, login| own.login = login),
             Need::Version => own.wish(Wish::SeeVersion),
             Need::Account => own.wish(Wish::SeeAccount),
@@ -67,6 +68,9 @@ impl App {
         }
         if self.sees(Need::Offers) {
             self.wish(Wish::SeeOffers);
+        }
+        if self.sees(Need::Voices) {
+            self.find_out(Need::Voices);
         }
     }
 }

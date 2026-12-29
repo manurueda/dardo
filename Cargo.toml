@@ -224,6 +224,16 @@ opt-level = 3
 [profile.dev.package.dardo-text]
 opt-level = 3
 
+# Those of the voice take it out of what a room makes of it.
+[profile.dev.package.dardo-voice]
+opt-level = 3
+
+[profile.dev.package.realfft]
+opt-level = 3
+
+[profile.dev.package.rustfft]
+opt-level = 3
+
 [profile.dev.package.fancy-regex]
 opt-level = 3
 

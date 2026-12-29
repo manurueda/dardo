@@ -303,6 +303,7 @@ impl Session {
                 NackScope::Permission => End::Stopped,
             })),
             ClientEvent::InputGoOn => self.wish(Wish::GoOn),
+            ClientEvent::InputOverVoice => place.client.is_spoken_over(),
             ClientEvent::TaskActivate(task) => self.wish(Wish::Rerun(task.task_id)),
             ClientEvent::TaskDismiss(task) => self.wish(Wish::Close(task.task_id, Ending::Stopped)),
             ClientEvent::TaskFinish(task) => self.wish(Wish::Close(task.task_id, Ending::Done)),
@@ -494,7 +495,11 @@ impl Session {
         if !is_stop(words) {
             let client = &self.place.client;
             client.overhears(words);
-            if client.hears(words, seen) {
+            let is_to_it = match by {
+                By::Voice => client.hears_said(words, seen),
+                _ => client.hears(words, seen),
+            };
+            if is_to_it {
                 return true;
             }
             let is_answer = self.planning.overhears(words);

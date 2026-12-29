@@ -640,6 +640,32 @@ when.none = "{day} {time}"
 when.other = "{day} {time}，在 {app} 裡"
 # en: Took
 took = "花了"
+# en: Hello, I'm Dardo. I have sent the message to Ada.
+voice_sample = "你好，我是 Dardo。給諾拉的訊息已經傳送了。"
+# en: Speak out loud
+speaks = "用語音回答"
+# en: Voice
+voice = "聲音"
+# en: Hear the voice
+hear_voice = "聽聽這個聲音"
+# en: More voices in System Settings…
+more_voices = "在「系統設定」中查看更多聲音…"
+# en: Download the voice of macOS
+fetch_voice = "下載 macOS 的聲音"
+# en: Downloading…
+fetches_voice = "正在下載…"
+# en: It did not arrive. Try again
+voice_not_here = "沒有收到。再試一次"
+# en: None in this language
+no_voice = "沒有這種語言的聲音"
+# en: Speed
+speed = "速度"
+# en: Slow
+slow = "慢"
+# en: Normal
+normal = "正常"
+# en: Fast
+fast = "快"
 
 [keys]
 # en: Control twice

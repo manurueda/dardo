@@ -8,15 +8,18 @@
 #![cfg_attr(not(target_os = "macos"), allow(dead_code, reason = "only a Mac calls most of it"))]
 
 mod chunks;
+mod ear;
 mod inputs;
 mod link;
 pub mod login_item;
 mod microphone;
+mod mouth;
 mod others;
 mod permission;
 mod player;
 mod resample;
 mod ring;
+mod voices;
 mod watch;
 mod whom;
 
@@ -24,6 +27,8 @@ mod whom;
 mod core_audio;
 #[cfg(target_os = "macos")]
 mod lid;
+#[cfg(target_os = "macos")]
+mod loudspeaker;
 #[cfg(target_os = "macos")]
 mod reader;
 #[cfg(target_os = "macos")]
@@ -34,7 +39,9 @@ mod speaker;
 pub use chunks::Samples;
 pub use inputs::Input;
 pub use microphone::{Heard, Lost, Microphone};
+pub use mouth::Mouth;
 pub use permission::{Access, Permission};
+pub use voices::{Kind, Reading, Voice, choose, missing, speaking};
 pub use watch::{Alarm, Watch};
 pub use whom::Whom;
 
@@ -45,6 +52,6 @@ pub use others::Others;
 #[cfg(target_os = "macos")]
 pub use player::Player;
 #[cfg(target_os = "macos")]
-pub use reader::{Reader, Voice, voices};
+pub use reader::{Reader, fetch, voices};
 #[cfg(target_os = "macos")]
 pub use recognizer::transcribe;

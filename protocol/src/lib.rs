@@ -22,6 +22,9 @@ pub mod ev {
     pub const INPUT_TEXT_APPEND: &str = "input.text.append";
     pub const INPUT_AUDIO_END: &str = "input.audio.end";
     pub const INPUT_GO_ON: &str = "input.go_on";
+    /// The sound that comes next was said while the app read something aloud:
+    /// it is no yes to a question that they had not heard to its end.
+    pub const INPUT_OVER_VOICE: &str = "input.over_voice";
     pub const COMMAND_RESULTS: &str = "computer.command.results";
     pub const INPUT_NACK: &str = "computer.input.nack";
     pub const TASK_ACTIVATE: &str = "task.activate";
@@ -75,12 +78,13 @@ pub mod ev {
     pub const REPEAT_FOUND: &str = "repeat.found";
 }
 
-pub const CLIENT_TO_BRAIN: [&str; 22] = [
+pub const CLIENT_TO_BRAIN: [&str; 23] = [
     ev::SESSION_CREATE,
     ev::SESSION_UPDATE,
     ev::INPUT_TEXT_APPEND,
     ev::INPUT_AUDIO_END,
     ev::INPUT_GO_ON,
+    ev::INPUT_OVER_VOICE,
     ev::COMMAND_RESULTS,
     ev::INPUT_NACK,
     ev::TASK_ACTIVATE,

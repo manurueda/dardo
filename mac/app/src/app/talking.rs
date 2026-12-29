@@ -32,7 +32,7 @@ impl App {
             };
         }
         // Not another word of Dardo while they speak.
-        self.ports.sound.hush();
+        self.listens_to_them();
         self.show.stage.user_begins();
         self.glance.is_over();
         if self.works_unheard() {
@@ -200,6 +200,7 @@ impl App {
                 self.greet();
                 self.pass_on(&samples, level);
             }
+            News::Over { is_heard } => self.is_spoken_over(is_heard, is_live),
             News::Silent if self.begins_live() => {
                 // One that Live tries only is lost in a moment.
             }
@@ -229,6 +230,21 @@ impl App {
                 let notices = &self.shown().notices;
                 self.notify(&Notice::unheard(&why, notices.microphone_stopped, notices));
             }
+        }
+    }
+
+    /// Somebody speaks while Dardo does. `is_heard`: what they say comes next. No
+    /// yes is in that, so they say it again to a question that waits, as whoever
+    /// was not understood has to.
+    fn is_spoken_over(&mut self, is_heard: bool, is_live: bool) {
+        self.hush();
+        if is_heard && is_live {
+            self.open.iter().for_each(|open| open.session.speaks_over());
+        }
+        let listening = self.shown().notices.listening;
+        let stage = &mut self.show.stage;
+        if !stage.not_heard(listening, now()) && !is_heard {
+            stage.say(listening, now());
         }
     }
 

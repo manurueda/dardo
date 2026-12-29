@@ -10,10 +10,13 @@ use dispatch2::{DispatchQoS, DispatchQueue, DispatchRetained, GlobalQueueIdentif
 use objc2_core_audio::{
     AudioObjectAddPropertyListenerBlock, AudioObjectGetPropertyData, AudioObjectGetPropertyDataSize, AudioObjectID,
     AudioObjectPropertyAddress, AudioObjectPropertyScope, AudioObjectPropertySelector,
-    AudioObjectRemovePropertyListenerBlock, kAudioDevicePropertyDeviceUID, kAudioDevicePropertyStreams,
-    kAudioDevicePropertyTransportType, kAudioHardwarePropertyDefaultInputDevice, kAudioHardwarePropertyDevices,
-    kAudioHardwarePropertyProcessObjectList, kAudioObjectPropertyElementMain, kAudioObjectPropertyElementWildcard,
-    kAudioObjectPropertyName, kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyScopeInput,
+    AudioObjectRemovePropertyListenerBlock, kAudioDevicePropertyBufferFrameSize, kAudioDevicePropertyDeviceUID,
+    kAudioDevicePropertyLatency, kAudioDevicePropertyMute, kAudioDevicePropertyNominalSampleRate,
+    kAudioDevicePropertySafetyOffset, kAudioDevicePropertyStreams, kAudioDevicePropertyTransportType,
+    kAudioDevicePropertyVolumeScalar, kAudioHardwarePropertyDefaultInputDevice,
+    kAudioHardwarePropertyDefaultOutputDevice, kAudioHardwarePropertyDevices, kAudioHardwarePropertyProcessObjectList,
+    kAudioObjectPropertyElementMain, kAudioObjectPropertyElementWildcard, kAudioObjectPropertyName,
+    kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyScopeInput, kAudioObjectPropertyScopeOutput,
     kAudioObjectPropertyScopeWildcard, kAudioObjectPropertySelectorWildcard, kAudioObjectSystemObject,
     kAudioProcessPropertyDevices, kAudioProcessPropertyIsRunningInput, kAudioProcessPropertyPID,
     kAudioStreamPropertyVirtualFormat,
@@ -41,6 +44,18 @@ pub const DEFAULT_INPUT: Property<Object> = property(
     kAudioHardwarePropertyDefaultInputDevice,
     kAudioObjectPropertyScopeGlobal,
 );
+pub const DEFAULT_OUTPUT: Property<Object> = property(
+    kAudioHardwarePropertyDefaultOutputDevice,
+    kAudioObjectPropertyScopeGlobal,
+);
+/// Of a device for sound out: how many frames it takes to be heard, how many it wants before, and how many at once.
+pub const WAY: Property<u32> = property(kAudioDevicePropertyLatency, kAudioObjectPropertyScopeOutput);
+pub const SAFETY: Property<u32> = property(kAudioDevicePropertySafetyOffset, kAudioObjectPropertyScopeOutput);
+pub const AHEAD: Property<u32> = property(kAudioDevicePropertyBufferFrameSize, kAudioObjectPropertyScopeGlobal);
+/// Frames in a second.
+pub const PACE: Property<f64> = property(kAudioDevicePropertyNominalSampleRate, kAudioObjectPropertyScopeGlobal);
+/// 1 while it is.
+pub const MUTE: Property<u32> = property(kAudioDevicePropertyMute, kAudioObjectPropertyScopeOutput);
 pub const INPUT_STREAMS: Property<[Object]> = property(kAudioDevicePropertyStreams, kAudioObjectPropertyScopeInput);
 pub const FORMAT: Property<AudioStreamBasicDescription> =
     property(kAudioStreamPropertyVirtualFormat, kAudioObjectPropertyScopeGlobal);
@@ -68,6 +83,13 @@ pub const ANYTHING: Property<()> = Property {
 
 /// Whoever gets it releases it.
 type Text = *mut CFString;
+
+/// From 0 to 1: of the whole device, which is 0 here, or of one of its channels.
+pub const fn volume(channel: u32) -> Property<f32> {
+    let mut volume = property(kAudioDevicePropertyVolumeScalar, kAudioObjectPropertyScopeOutput);
+    volume.address.mElement = channel;
+    volume
+}
 
 pub const fn property<T: ?Sized>(
     selector: AudioObjectPropertySelector,

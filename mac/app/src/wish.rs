@@ -66,4 +66,7 @@ pub enum Wish {
     BoxOpens,
     /// Whether those who make Dardo may know how it is used, from now on.
     Usage(bool),
+    /// They want to hear how the voice sounds that reads aloud, or have heard
+    /// enough.
+    Sample(bool),
 }

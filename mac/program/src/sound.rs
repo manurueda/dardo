@@ -1,9 +1,10 @@
 //! What the app hears and says on this Mac.
 
-use std::cell::{OnceCell, RefCell};
+use std::cell::OnceCell;
+use std::sync::Arc;
 
 use dardo_app::Running;
-use dardo_voice::{Heard, Microphone, Others, Player, Reader, Whom};
+use dardo_voice::{Heard, Microphone, Mouth, Others, Player, Reader, Reading, Whom};
 use futures_util::FutureExt;
 use futures_util::future::LocalBoxFuture;
 use tokio::sync::mpsc::UnboundedReceiver;
@@ -11,19 +12,21 @@ use tokio::sync::mpsc::UnboundedReceiver;
 /// Nobody hears the voice of a model before there is one to play.
 #[derive(Default)]
 pub struct Sound {
+    /// All that it says. The microphone never takes that for somebody.
+    mouth: Arc<Mouth>,
     player: OnceCell<Player>,
-    reader: RefCell<Option<Aloud>>,
+    reader: OnceCell<Reader>,
 }
 
-struct Aloud {
-    voice: Option<String>,
-    rate: f64,
-    reader: Reader,
+impl Sound {
+    fn player(&self) -> &Player {
+        self.player.get_or_init(|| Player::new(self.mouth.clone()))
+    }
 }
 
 impl dardo_app::Sound for Sound {
     fn listen(&self, input: Option<&str>) -> (Running, UnboundedReceiver<Heard>) {
-        let (microphone, heard) = Microphone::open(input);
+        let (microphone, heard) = Microphone::open(input, self.mouth.clone());
         (Box::new(microphone), heard)
     }
 
@@ -33,28 +36,28 @@ impl dardo_app::Sound for Sound {
     }
 
     fn play(&self, samples: &[i16]) {
-        self.player.get_or_init(Player::new).play(samples);
+        self.player().play(samples);
     }
 
-    fn read(&self, text: &str, voice: Option<&str>, rate: f64) {
-        let mut reader = self.reader.borrow_mut();
-        // A voice takes its time to load.
-        let is_another = |aloud: &mut Aloud| aloud.voice.as_deref() != voice || aloud.rate != rate;
-        reader.take_if(is_another);
-        let aloud = reader.get_or_insert_with(|| Aloud {
-            voice: voice.map(str::to_owned),
-            rate,
-            reader: Reader::new(voice, rate),
-        });
-        aloud.reader.say(text);
+    fn read(&self, reading: Reading) {
+        // Through the player, where the microphone knows of it.
+        let reader = || {
+            let player = self.player().clone();
+            Reader::new(move |sound| player.play(sound))
+        };
+        self.reader.get_or_init(reader).read(reading);
+    }
+
+    fn speaks(&self) -> bool {
+        self.reader.get().is_some_and(Reader::is_busy) || self.player.get().is_some_and(Player::is_busy)
     }
 
     fn hush(&self) {
+        if let Some(reader) = self.reader.get() {
+            reader.stop();
+        }
         if let Some(player) = self.player.get() {
             player.flush();
-        }
-        if let Some(aloud) = &*self.reader.borrow() {
-            aloud.reader.stop();
         }
     }
 

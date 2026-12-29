@@ -11,13 +11,12 @@ use dardo_lines::Verb;
 use dardo_protocol::brain::{LiveTranscript, Paid, Speaker, numbered};
 use dardo_protocol::{ErrorEvent, TaskUpdated};
 use dardo_providers::find;
-use dardo_stage::{Stage, Touch, Waits, plain};
+use dardo_stage::{Stage, Touch, Waits};
 use dardo_text::tongue::Tongue;
 use futures_util::stream::once;
 use tokio::time::Instant;
 
 use super::did::{Did, press};
-use super::live::Live;
 use super::session::Broken;
 use super::unseen::{advice, lost};
 use super::whats_new::News;
@@ -55,7 +54,10 @@ impl App {
                     self.did(Did::BeganWrittenSteps);
                 }
             }
-            Told::Ran(line) => self.did(Did::Ran(&line.verb)),
+            Told::Ran(line) => {
+                self.goes_on(&line);
+                self.did(Did::Ran(&line.verb));
+            }
             Told::LooksAt(display) => {
                 if let Some(open) = &mut self.open {
                     open.goes_to(display);
@@ -92,6 +94,10 @@ impl App {
                 if let Some(did) = press(&order) {
                     self.did(did);
                 }
+                match order.who {
+                    None => self.gives_answer(),
+                    Some(_) => self.answer = None,
+                }
                 self.leaves(&order);
                 let how = order.ended;
                 self.orders.add(order);
@@ -104,7 +110,7 @@ impl App {
             Told::Says(text) => {
                 let text = self.with_what_helps(text);
                 self.show.stage.say(&text, now());
-                self.reads(&text);
+                self.may_answer(text);
             }
             Told::Error(error) => self.failed(error),
             Told::Blocked(note) => self.mention(&Notice::line(&note)),
@@ -152,6 +158,8 @@ impl App {
                     false => about,
                 };
                 let words = if is_theirs { theirs } else { asks };
+                self.reads(&about);
+                let stage = &mut self.show.stage;
                 match (pays, message) {
                     (Some(payment), _) => {
                         self.payment_tongue = tongue;
@@ -168,7 +176,10 @@ impl App {
             Told::SeesThePage => stage.sees_the_page(now()),
             Told::Paid(ended, why) => self.shows_payment(ended, why.as_deref()),
             Told::Answered => stage.answered_aloud(now()),
-            Told::NeverMind => stage.answered(false, now()),
+            Told::NeverMind => {
+                stage.answered(false, now());
+                self.hush();
+            }
             Told::Plans(at) => stage.preview(at, now()),
             Told::GivesUp(why) => {
                 stage.cancel_preview(now());
@@ -179,6 +190,7 @@ impl App {
             Told::Acts(at) => stage.fly(at, now()),
             Told::Types(text) => {
                 stage.typing(&text, now());
+                self.answer = None;
                 self.evidence.writes(&text);
                 self.did(Did::Wrote);
             }
@@ -204,8 +216,14 @@ impl App {
                     hears(stage, &mut self.tongue, &text, is_final == Some(true));
                     self.glance.is_over();
                 }
-                Speaker::Agent if text.is_empty() => self.live.answers(),
-                Speaker::Agent => stage.say(&text, now()),
+                Speaker::Agent if text.is_empty() => {
+                    self.live.answers();
+                    self.gives_answer();
+                }
+                Speaker::Agent => {
+                    stage.say(&text, now());
+                    self.answer = Some(text);
+                }
             },
             Told::Talks(activity) => {
                 if activity.who == Speaker::User {
@@ -214,9 +232,10 @@ impl App {
                 }
                 if activity.who == Speaker::User && activity.active {
                     self.looks();
+                    self.listens_to_them();
                 }
                 if activity.interrupted == Some(true) {
-                    self.ports.sound.hush();
+                    self.hush();
                 }
             }
             Told::Voice(samples) => {
@@ -242,7 +261,7 @@ impl App {
                     // If it was for something else, a no costs them nothing.
                     self.answers_usage(false, None);
                 }
-                self.ports.sound.hush();
+                self.hush();
                 self.show.clear();
                 // It may have been for something else.
                 self.news.take_if(|news| news.is_shown());
@@ -340,8 +359,9 @@ impl App {
         self.reads(why);
     }
 
-    /// To what waits for them.
-    pub(super) fn answers(&self, yes: bool) {
+    /// To what waits for them. Nobody has to hear the rest of the question.
+    pub(super) fn answers(&mut self, yes: bool) {
+        self.hush();
         let line = if yes { "It may go on" } else { "It may not go on" };
         self.ports.diary.write(line);
         if let Some(open) = &self.open {
@@ -484,18 +504,6 @@ impl App {
             self.give_up(&notice);
         }
         self.broken = Some(broken);
-    }
-
-    /// To who wants to hear it. In Live the model has a voice of its own.
-    pub(super) fn reads(&self, text: &str) {
-        if self.view.settings.speaks && self.live == Live::Off {
-            self.read_aloud(&plain(text));
-        }
-    }
-
-    pub(super) fn read_aloud(&self, text: &str) {
-        let settings = &self.view.settings;
-        self.ports.sound.read(text, settings.voice.as_deref(), settings.rate);
     }
 }
 

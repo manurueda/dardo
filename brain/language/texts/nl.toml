@@ -649,6 +649,32 @@ when.none = "{day} {time}"
 when.other = "{day} {time}, in {app}"
 # en: Took
 took = "Duur"
+# en: Hello, I'm Dardo. I have sent the message to Ada.
+voice_sample = "Hallo, ik ben Dardo. Ik heb het bericht naar Ada gestuurd."
+# en: Speak out loud
+speaks = "Praat hardop"
+# en: Voice
+voice = "Stem"
+# en: Hear the voice
+hear_voice = "Beluister de stem"
+# en: More voices in System Settings…
+more_voices = "Meer stemmen in Systeeminstellingen…"
+# en: Download the voice of macOS
+fetch_voice = "Download de stem van macOS"
+# en: Downloading…
+fetches_voice = "Wordt gedownload…"
+# en: It did not arrive. Try again
+voice_not_here = "Niet aangekomen. Probeer opnieuw"
+# en: None in this language
+no_voice = "Geen in deze taal"
+# en: Speed
+speed = "Snelheid"
+# en: Slow
+slow = "Langzaam"
+# en: Normal
+normal = "Normaal"
+# en: Fast
+fast = "Snel"
 
 [keys]
 # en: Control twice

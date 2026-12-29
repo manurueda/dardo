@@ -1,6 +1,7 @@
 //! The whole app, with a Mac, a brain and a user that the tests play.
 
 mod account;
+mod aloud;
 mod bringing;
 mod choosing;
 mod diary;
@@ -147,6 +148,17 @@ impl World {
     /// The same, and a session is open.
     async fn ready() -> World {
         let mut world = World::new();
+        world.start();
+        world.until(|view| view.doing.is_some()).await;
+        world.brain().heard();
+        world
+    }
+
+    /// The same, and they want to hear what it answers. They hold the keys to
+    /// talk.
+    async fn aloud() -> World {
+        let mut world = World::new();
+        (world.settings.speaks, world.settings.holds_to_talk) = (true, true);
         world.start();
         world.until(|view| view.doing.is_some()).await;
         world.brain().heard();
@@ -1668,7 +1680,8 @@ async fn what_went_on_ends_with_its_session() {
 
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn an_answer_is_shown_and_read_aloud_if_they_want_that() {
-    let world = World::ready().await;
+    let world = World::aloud().await;
+    world.change(|settings| settings.speaks = false).await;
     world.say("say", json!({"text": "It is Tuesday."})).await;
     assert_eq!(world.scene().bubble.as_deref(), Some("It is Tuesday."));
     assert!(world.sound.read.borrow().is_empty());
@@ -1682,8 +1695,7 @@ async fn an_answer_is_shown_and_read_aloud_if_they_want_that() {
 
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_did_not_work_is_read_aloud_as_an_answer_is() {
-    let world = World::ready().await;
-    world.change(|settings| settings.speaks = true).await;
+    let world = World::aloud().await;
     let error = json!({"code": "save", "message": "The disk is full."});
     world.say("error", error).await;
     assert!(world.sound.read.borrow().is_empty(), "nobody asked for that");
@@ -1988,7 +2000,7 @@ async fn live_goes_on_from_the_start_until_they_turn_it_off() {
     world.speak(&[1, 2]).await;
     let heard = world.brain().heard();
     assert!(
-        matches!(&heard[..], [ClientEvent::LiveStart(live)] if live.speak == Some(true)),
+        matches!(&heard[..], [ClientEvent::LiveStart(live)] if live.speak == Some(false)),
         "{heard:?}"
     );
     world.speak(&[3]).await;
@@ -2017,7 +2029,7 @@ async fn live_goes_on_from_the_start_until_they_turn_it_off() {
 }
 
 #[tokio::test(flavor = "local")]
-async fn what_is_said_in_live_is_shown_and_not_read_aloud() {
+async fn what_is_said_in_live_is_shown_and_read_aloud() {
     let world = World::hearing().await;
     world.change(|settings| settings.speaks = true).await;
     world.speak(&[1]).await;
@@ -2030,8 +2042,9 @@ async fn what_is_said_in_live_is_shown_and_not_read_aloud() {
     assert_eq!(world.scene().bubble.as_deref(), Some("Open Notes"));
     world.say("live.transcript", words("agent", "Done.")).await;
     assert_eq!(world.scene().bubble.as_deref(), Some("Done."));
-    world.say("say", json!({"text": "It is Tuesday."})).await;
-    assert!(world.sound.read.borrow().is_empty(), "the model has a voice of its own");
+    assert!(world.sound.read.borrow().is_empty(), "it may go on");
+    world.say("live.transcript", words("agent", "")).await;
+    assert_eq!(*world.sound.read.borrow(), ["Done."]);
 }
 
 /// These words are there for so many seconds. `is_final`: they have finished.
@@ -2109,8 +2122,7 @@ async fn all_the_steps_stay_when_they_ask_for_them() {
 
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn who_asks_for_steps_that_are_not_there_is_told_so_and_who_listens_hears_it() {
-    let world = World::ready().await;
-    world.change(|settings| settings.speaks = true).await;
+    let world = World::aloud().await;
     let heard = || world.sound.read.borrow().last().cloned();
     for (asks, told) in [
         ("Show me the list", "There are no steps to see now"),
@@ -2807,7 +2819,9 @@ async fn live_does_not_send_a_voice_that_should_stay() {
 async fn live_goes_on_after_what_they_change() {
     let world = World::hearing().await;
     world.brain().heard();
-    world.change(|settings| settings.rate = 0.7).await;
+    world
+        .change(|settings| (settings.rate, settings.speaks) = (0.7, true))
+        .await;
     assert_eq!(*world.sound.opened.borrow(), [None], "it hears them as before");
     world.change(|settings| settings.microphone = Some("desk".into())).await;
     assert_eq!(*world.sound.opened.borrow(), [None, Some("desk".into())]);
@@ -2816,14 +2830,6 @@ async fn live_goes_on_after_what_they_change() {
     let heard = world.brain().heard();
     assert!(heard.is_empty(), "the conversation goes on: {heard:?}");
 
-    world.change(|settings| settings.speaks = true).await;
-    world.speak(&[1]).await;
-    let heard = world.brain().heard();
-    assert!(
-        matches!(&heard[..], [ClientEvent::LiveStop, ClientEvent::LiveStart(live)] if live.speak == Some(true)),
-        "{heard:?}"
-    );
-    lives(&world).await;
     world.change(|settings| settings.only_app = Some("Notes".into())).await;
     world.after_sessions(1).await;
     assert_eq!((world.view().talk, world.sound.is_open()), (Talk::LiveStarts, true));
@@ -3427,8 +3433,7 @@ async fn what_they_say_to_a_payment_is_seen_on_its_card() {
 /// Neither their yes nor the press says that it is paid, and what is not known is not said.
 #[tokio::test(flavor = "local")]
 async fn what_came_of_a_payment_is_what_the_page_says() {
-    let world = World::ready().await;
-    world.change(|settings| settings.speaks = true).await;
+    let world = World::aloud().await;
     let unclear = "I can't tell whether it was paid.";
     for (n, (ended, why, card, says)) in [
         ("paid", None, Some("paid"), None),

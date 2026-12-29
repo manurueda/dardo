@@ -649,6 +649,32 @@ when.none = "{day} {time}"
 when.other = "{day} {time}, {app}"
 # en: Took
 took = "Időtartam"
+# en: Hello, I'm Dardo. I have sent the message to Ada.
+voice_sample = "Üdvözlöm, Dardo vagyok. Elküldtem az üzenetet Adának."
+# en: Speak out loud
+speaks = "Válaszok felolvasása"
+# en: Voice
+voice = "Hang"
+# en: Hear the voice
+hear_voice = "A hang meghallgatása"
+# en: More voices in System Settings…
+more_voices = "További hangok a Rendszerbeállításokban…"
+# en: Download the voice of macOS
+fetch_voice = "A macOS hangjának letöltése"
+# en: Downloading…
+fetches_voice = "Letöltés…"
+# en: It did not arrive. Try again
+voice_not_here = "Nem érkezett meg. Újrapróbálkozás"
+# en: None in this language
+no_voice = "Ezen a nyelven nincs"
+# en: Speed
+speed = "Sebesség"
+# en: Slow
+slow = "Lassú"
+# en: Normal
+normal = "Normál"
+# en: Fast
+fast = "Gyors"
 
 [keys]
 # en: Control twice

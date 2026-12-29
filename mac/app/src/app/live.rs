@@ -365,7 +365,7 @@ impl App {
     pub(super) fn begin_live(&mut self) {
         self.looks();
         let Some(open) = &self.open else { return };
-        open.session.start_live(self.view.settings.speaks);
+        open.session.start_live();
         self.live = Live::Starts;
         self.setback = None;
     }
@@ -374,7 +374,7 @@ impl App {
     pub(super) fn end_live(&mut self) {
         self.microphone.take_if(|microphone| microphone.is_live());
         if std::mem::take(&mut self.live) != Live::Off {
-            self.ports.sound.hush();
+            self.hush();
             if let Some(open) = &self.open {
                 open.session.stop_live();
             }

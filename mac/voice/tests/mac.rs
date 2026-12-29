@@ -9,6 +9,7 @@
 #![cfg(target_os = "macos")]
 
 use std::ptr::{self, NonNull};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use dardo_protocol::media::RATE;
@@ -38,7 +39,7 @@ fn behind_a_closed_lid_the_microphone_of_the_mac_says_so() {
     let is_closed = !displays[..count as usize]
         .iter()
         .any(|display| CGDisplayIsBuiltin(*display));
-    let (_microphone, mut heard) = Microphone::open(Some(&own.id));
+    let (_microphone, mut heard) = Microphone::open(Some(&own.id), Arc::default());
     assert_eq!(heard.blocking_recv(), Some(Heard::Opened(own.name)));
     println!("the lid is closed: {is_closed}");
     assert_eq!(heard.blocking_recv() == Some(Heard::Shut), is_closed);
@@ -54,7 +55,7 @@ fn the_microphone_hears_also_after_it_was_unplugged() {
     assert!(inputs().iter().any(|input| input.id == id));
 
     let opened = Instant::now();
-    let (microphone, mut heard) = Microphone::open(Some(&id));
+    let (microphone, mut heard) = Microphone::open(Some(&id), Arc::default());
     println!("open: {:?}", opened.elapsed());
     listen(&mut heard, 1);
     println!("the first 40 ms: after {:?}", opened.elapsed());

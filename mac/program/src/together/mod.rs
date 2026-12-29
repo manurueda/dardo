@@ -1,6 +1,7 @@
 //! The app and a brain of this program, with a Mac, a model and a user that
 //! the tests play.
 
+mod aloud;
 mod asked;
 mod behind;
 mod held;

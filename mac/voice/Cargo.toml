@@ -8,6 +8,7 @@ publish.workspace = true
 
 [target.'cfg(unix)'.dependencies]
 dardo-protocol.workspace = true
+realfft.workspace = true
 tokio.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
@@ -31,3 +32,7 @@ objc2-speech.workspace = true
 [target.'cfg(target_os = "macos")'.dev-dependencies]
 tempfile.workspace = true
 tokio = { workspace = true, features = ["macros"] }
+
+[[test]]
+name = "aloud"
+harness = false

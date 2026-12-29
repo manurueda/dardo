@@ -92,7 +92,7 @@ impl ControlView {
                 sign: *sign,
                 ..On::default()
             }),
-            Kind::Switch { is_on, .. } => self.made::<Button>().turn(*is_on),
+            Kind::Switch { is_on, .. } | Kind::Play { is_on, .. } => self.made::<Button>().turn(*is_on),
             Kind::Field {
                 text, hint, is_wrong, ..
             } => {

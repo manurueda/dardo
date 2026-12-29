@@ -649,6 +649,32 @@ when.none = "{day} {time}"
 when.other = "{day} {time}, i {app}"
 # en: Took
 took = "Det tog"
+# en: Hello, I'm Dardo. I have sent the message to Ada.
+voice_sample = "Hej, jag är Dardo. Jag har skickat meddelandet till Ada."
+# en: Speak out loud
+speaks = "Läs upp svaren"
+# en: Voice
+voice = "Röst"
+# en: Hear the voice
+hear_voice = "Lyssna på rösten"
+# en: More voices in System Settings…
+more_voices = "Fler röster i Systeminställningar…"
+# en: Download the voice of macOS
+fetch_voice = "Hämta rösten från macOS"
+# en: Downloading…
+fetches_voice = "Hämtar…"
+# en: It did not arrive. Try again
+voice_not_here = "Den kom inte. Försök igen"
+# en: None in this language
+no_voice = "Ingen på det här språket"
+# en: Speed
+speed = "Hastighet"
+# en: Slow
+slow = "Långsam"
+# en: Normal
+normal = "Normal"
+# en: Fast
+fast = "Snabb"
 
 [keys]
 # en: Control twice

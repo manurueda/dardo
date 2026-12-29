@@ -649,6 +649,32 @@ when.none = "{day} {time}"
 when.other = "{day} {time}, {app}"
 # en: Took
 took = "എടുത്ത സമയം"
+# en: Hello, I'm Dardo. I have sent the message to Ada.
+voice_sample = "നമസ്കാരം, ഞാൻ Dardo. നോറയ്ക്ക് മെസേജ് അയച്ചിട്ടുണ്ട്."
+# en: Speak out loud
+speaks = "ഉത്തരങ്ങൾ വായിച്ചു കേൾപ്പിക്കുക"
+# en: Voice
+voice = "ശബ്ദം"
+# en: Hear the voice
+hear_voice = "ശബ്ദം കേൾക്കുക"
+# en: More voices in System Settings…
+more_voices = "System Settings-ൽ കൂടുതൽ ശബ്ദങ്ങൾ…"
+# en: Download the voice of macOS
+fetch_voice = "macOS ശബ്ദം ഡൗൺലോഡ് ചെയ്യുക"
+# en: Downloading…
+fetches_voice = "ഡൗൺലോഡ് ചെയ്യുന്നു…"
+# en: It did not arrive. Try again
+voice_not_here = "ഡൗൺലോഡ് ആയില്ല. വീണ്ടും ശ്രമിക്കുക"
+# en: None in this language
+no_voice = "ഈ ഭാഷയിൽ ഒന്നുമില്ല"
+# en: Speed
+speed = "വേഗത"
+# en: Slow
+slow = "പതുക്കെ"
+# en: Normal
+normal = "സാധാരണ"
+# en: Fast
+fast = "വേഗത്തിൽ"
 
 [keys]
 # en: Control twice

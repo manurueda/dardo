@@ -111,14 +111,14 @@ impl Page {
 
     pub fn is_on(&self, name: &str) -> bool {
         match self.control(name) {
-            Kind::Switch { is_on, .. } => *is_on,
+            Kind::Switch { is_on, .. } | Kind::Play { is_on, .. } => *is_on,
             _ => panic!("{name:?} is no switch"),
         }
     }
 
     pub fn turn(&self, name: &str, on: bool, own: &mut Own) {
         match self.control(name) {
-            Kind::Switch { turn, .. } => turn.run(on, own),
+            Kind::Switch { turn, .. } | Kind::Play { turn, .. } => turn.run(on, own),
             _ => panic!("{name:?} is no switch"),
         }
     }

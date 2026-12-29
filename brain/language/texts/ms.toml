@@ -638,6 +638,32 @@ when.none = "{day}, {time}"
 when.other = "{day}, {time}, dalam {app}"
 # en: Took
 took = "Tempoh"
+# en: Hello, I'm Dardo. I have sent the message to Ada.
+voice_sample = "Helo, saya Dardo. Mesej untuk Nora sudah saya hantar."
+# en: Speak out loud
+speaks = "Bacakan jawapan"
+# en: Voice
+voice = "Suara"
+# en: Hear the voice
+hear_voice = "Dengar suara"
+# en: More voices in System Settings…
+more_voices = "Lagi suara dalam Seting Sistem…"
+# en: Download the voice of macOS
+fetch_voice = "Muat turun suara macOS"
+# en: Downloading…
+fetches_voice = "Memuat turun…"
+# en: It did not arrive. Try again
+voice_not_here = "Belum dimuat turun. Cuba lagi"
+# en: None in this language
+no_voice = "Tiada dalam bahasa ini"
+# en: Speed
+speed = "Kelajuan"
+# en: Slow
+slow = "Perlahan"
+# en: Normal
+normal = "Biasa"
+# en: Fast
+fast = "Laju"
 
 [keys]
 # en: Control twice

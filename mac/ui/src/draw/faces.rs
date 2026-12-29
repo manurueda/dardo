@@ -1,6 +1,7 @@
 //! What a button looks like.
 
 use dardo_stage::lettering::Weight;
+use dardo_stage::upright;
 use objc2::rc::Retained;
 use objc2_app_kit::NSBezierPath;
 use objc2_foundation::{NSEdgeInsets, NSRect, NSSize};
@@ -34,6 +35,11 @@ const TILE: [f64; 2] = [8.0, 5.0];
 const NAMED: f64 = 40.0;
 /// Of the corners of what lies under it.
 const PAGE: f64 = 12.0;
+/// To hear something, and to stop it, in a square of so many points.
+const PLAY: &str = "M2 1.6L2 10.4C2 11.03 2.69 11.41 3.22 11.08L10.32 6.68C10.83 6.37 10.83 5.63 10.32 5.32\
+                    L3.22 0.92C2.69 0.59 2 0.97 2 1.6Z";
+const STOP: &str = "R1 1 10 10 2";
+const PLAYED: f64 = 12.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Face {
@@ -50,6 +56,8 @@ pub enum Face {
     /// until the pointer is there.
     Keys,
     Switch,
+    /// A round one with nothing on it but the sign of that.
+    Play,
     /// All of a row: its words, and small ones at the right with a mark before
     /// them. It lies on nothing until the pointer or the keyboard is there.
     Row,
@@ -166,7 +174,7 @@ impl Face {
             // Of a page only the chosen one is as heavy as that.
             Face::Plain | Face::Choice | Face::Keys | Face::Way | Face::Page(_) => body.weighing(Weight::Medium),
             Face::Primary => body.weighing(Weight::Medium).inked(ON_INK),
-            Face::Row | Face::Switch | Face::Phrase => body,
+            Face::Row | Face::Switch | Face::Play | Face::Phrase => body,
             Face::Quiet | Face::Small | Face::Mind { .. } => small(),
         }
     }
@@ -187,7 +195,7 @@ impl Face {
             Face::Row | Face::Quiet | Face::Phrase => 10.0,
             Face::Page(_) | Face::Way | Face::Small => 8.0,
             Face::Keys => 6.0,
-            Face::Switch | Face::Mind { .. } => 0.0,
+            Face::Switch | Face::Play | Face::Mind { .. } => 0.0,
         }
     }
 
@@ -230,6 +238,7 @@ impl Face {
         let beside = match self {
             Face::Switch => return SWITCH,
             Face::Mind { is_small } => return minds::size(on, is_small),
+            Face::Play => return NSSize::new(HEIGHT, HEIGHT),
             // It has all of the line.
             Face::Phrase => return NSSize::new(0.0, phrase::HIGH),
             Face::Choice | Face::Keys => GAP + OTHERS,
@@ -389,6 +398,11 @@ impl Face {
             }
             Face::Switch => switch(whole, state),
             Face::Mind { is_small } => minds::draw(on, whole, is_small, state),
+            Face::Play => {
+                pill(whole, state.ground().unwrap_or(PRESSED[0]), state.theme);
+                let sign = signs::placed(if state.is_on { STOP } else { PLAY }, whole, PLAYED, PLAYED);
+                upright(whole, || fill(&sign, INK));
+            }
             Face::Phrase => {
                 if let Some(phrase) = &on.phrase {
                     phrase::draw(phrase, whole, inside, state);

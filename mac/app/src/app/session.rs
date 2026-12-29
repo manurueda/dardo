@@ -112,7 +112,7 @@ impl App {
     pub(super) async fn leave(&mut self) -> Option<String> {
         let open = self.open.take()?;
         self.awaited = None;
-        self.ports.sound.hush();
+        self.hush();
         self.microphone = None;
         self.pictured = open.session.last_picture().or(self.pictured);
         self.live = Live::Off;

@@ -40,6 +40,8 @@ pub enum News {
         /// The first after a silence that was told.
         is_back: bool,
     },
+    /// They speak while Dardo does, which has to be silent now. What they say comes next, if it `is_heard`.
+    Over { is_heard: bool },
     /// No sound comes from it.
     Silent,
     /// Nor will any, for as long as the lid is closed.
@@ -135,6 +137,7 @@ impl Microphone {
                         is_back,
                     }
                 }
+                Ok(Some(Heard::Over { is_heard })) => News::Over { is_heard },
                 Ok(Some(Heard::Lost(why))) => self.lost(why),
                 Ok(None) => News::Said(self.said.take().unwrap_or_default()),
                 Err(()) => match self.watch.look(now) {

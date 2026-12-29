@@ -638,6 +638,32 @@ when.none = "{day} {time}"
 when.other = "{day} {time}, trong {app}"
 # en: Took
 took = "Mất"
+# en: Hello, I'm Dardo. I have sent the message to Ada.
+voice_sample = "Xin chào, tôi là Dardo. Tôi đã gửi tin nhắn cho Ada."
+# en: Speak out loud
+speaks = "Nói thành tiếng"
+# en: Voice
+voice = "Giọng nói"
+# en: Hear the voice
+hear_voice = "Nghe giọng nói"
+# en: More voices in System Settings…
+more_voices = "Thêm giọng nói trong Cài đặt hệ thống…"
+# en: Download the voice of macOS
+fetch_voice = "Tải giọng nói của macOS"
+# en: Downloading…
+fetches_voice = "Đang tải…"
+# en: It did not arrive. Try again
+voice_not_here = "Chưa tải được. Thử lại"
+# en: None in this language
+no_voice = "Không có giọng nào cho ngôn ngữ này"
+# en: Speed
+speed = "Tốc độ"
+# en: Slow
+slow = "Chậm"
+# en: Normal
+normal = "Bình thường"
+# en: Fast
+fast = "Nhanh"
 
 [keys]
 # en: Control twice

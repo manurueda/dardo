@@ -1832,7 +1832,7 @@ async fn what_the_user_says_and_wants_gets_to_the_brain() {
     session.ask("open Notes".into(), true);
     session.ask_as_spoken("open Notes".into());
     session.end_of_speech();
-    session.start_live(true);
+    session.start_live();
     session.stop_live();
     session.stop(NackScope::Escape);
     let mut heard = vec![];
@@ -1854,7 +1854,7 @@ async fn what_the_user_says_and_wants_gets_to_the_brain() {
     assert_eq!(heard[4], ClientEvent::InputAudioEnd(InputAudioEnd { pointer }));
     let live = LiveStart {
         provider: None,
-        speak: Some(true),
+        speak: Some(false),
     };
     assert_eq!(heard[5..7], [ClientEvent::LiveStart(live), ClientEvent::LiveStop]);
     assert!(matches!(&heard[7], ClientEvent::InputNack(stopped) if stopped.scope == NackScope::Escape));

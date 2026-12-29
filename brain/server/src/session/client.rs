@@ -63,6 +63,8 @@ const SAY_SO_WITHIN: Duration = Duration::from_secs(2);
 const HEARS_THEM_OUT: Duration = Duration::from_secs(4);
 /// So long the app shows what comes to them again and again, and an "OK" may be to that.
 const OK_TO_THAT: Duration = Duration::from_secs(20);
+/// Whoever spoke over the voice of the app is heard so soon after that is known.
+const OVER_VOICE: Duration = Duration::from_secs(3);
 
 pub struct Client {
     pub wire: Rc<Wire>,
@@ -106,6 +108,10 @@ pub struct Client {
     /// For their ears: whether one waited when they began to talk.
     asked: Arc<AtomicBool>,
     talk: Cell<Talks>,
+    /// When the app heard somebody over its own voice, which reads the questions
+    /// aloud, and whether that is what they are saying now.
+    spoken_over: Cell<Option<Instant>>,
+    is_over_voice: Cell<bool>,
     /// It is known what they said.
     understood: Notify,
     /// To a program in a terminal.
@@ -226,6 +232,8 @@ impl Client {
             unanswered: Notify::new(),
             asked,
             talk: Cell::default(),
+            spoken_over: Cell::default(),
+            is_over_voice: Cell::default(),
             understood: Notify::new(),
             sent: Sent::default(),
             found: Waiting::default(),
@@ -309,9 +317,19 @@ impl Client {
     /// waits for them now, and to no later one.
     pub fn begins(&self) -> Option<Question> {
         self.talk.set(Talks::Yes);
+        let spoken_over = self.spoken_over.take();
+        self.is_over_voice
+            .set(spoken_over.is_some_and(|at| at.elapsed() < OVER_VOICE));
         let question = self.question().or_else(|| self.just_done());
         self.asked.store(question.is_some(), Ordering::Relaxed);
         question
+    }
+
+    /// What comes next they said before the app was silent. That is no yes: they
+    /// had not heard the question to its end, and it could be the voice itself.
+    pub fn is_spoken_over(&self) {
+        self.spoken_over.set(Some(Instant::now()));
+        self.is_over_voice.set(true);
     }
 
     /// They have finished, and nobody has said yet what it was.
@@ -330,6 +348,7 @@ impl Client {
     /// The conversation is through with all that they said. They can be saying more by now.
     pub fn is_through(&self) {
         if self.talk.get() != Talks::Yes {
+            self.is_over_voice.set(false);
             self.is_understood();
         }
     }
@@ -376,6 +395,13 @@ impl Client {
                 is_to_it || seen.is_some_and(|seen| seen.stays_or_goes(words))
             }
         }
+    }
+
+    /// The same of what they said aloud. A yes over the voice of the app lets nothing
+    /// go, and is for nobody else either.
+    pub fn hears_said(&self, words: &str, seen: Option<&Question>) -> bool {
+        let is_yes = |line: &Question| line.reply(words, seen).is_some_and(|reply| reply.is_a_yes());
+        self.is_over_voice.get() && seen.is_some_and(is_yes) || self.hears(words, seen)
     }
 
     /// They said this, and it may be to something else than what waits for them.
@@ -1208,6 +1234,39 @@ mod tests {
             .await;
             assert_eq!(answer, other.unwrap_or(Reply::Nothing));
         }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_yes_over_the_voice_that_asks_is_none_and_a_no_is_one() {
+        let (client, _app) = client();
+        let says = |words: &str| {
+            let seen = client.begins();
+            client.hears_said(words, seen.as_ref())
+        };
+        let (answer, ()) = join(client.confirm(Some(7), "press cmd+q".into(), false), async {
+            for words in ["yes", "yes to all"] {
+                client.is_spoken_over();
+                assert!(says(words) && client.question().is_some(), "{words}: nothing goes");
+            }
+            // They say it again, now that it is silent.
+            assert!(says("yes"));
+        })
+        .await;
+        assert_eq!(answer, Reply::Yes);
+        let (answer, ()) = join(client.confirm(Some(8), "press cmd+q".into(), false), async {
+            client.is_spoken_over();
+            assert!(says("no"));
+        })
+        .await;
+        assert_eq!(answer, Reply::No);
+        let (answer, ()) = join(client.confirm(Some(9), "press cmd+q".into(), false), async {
+            // It was a noise, and nobody began to speak.
+            client.is_spoken_over();
+            sleep(OVER_VOICE).await;
+            assert!(says("yes"));
+        })
+        .await;
+        assert_eq!(answer, Reply::Yes);
     }
 
     /// "Yes" pays nothing. They hear once what to say, and it goes on waiting.

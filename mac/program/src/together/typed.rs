@@ -44,7 +44,7 @@ async fn as_installed(settings: Settings, server: &StubServer) -> App {
 }
 
 /// It works in the editor only, and nobody talks to it.
-fn in_editor(mode: Mode, model: &str) -> Settings {
+pub(super) fn in_editor(mode: Mode, model: &str) -> Settings {
     Settings {
         model: Some(model.into()),
         mode,

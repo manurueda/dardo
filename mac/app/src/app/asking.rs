@@ -12,6 +12,7 @@ impl App {
             self.view.rehearsal = None;
             self.show.stage.user_begins();
             self.tongue.hears(text);
+            self.listens_to_them();
             self.want(Request::Ask(text.into()));
         }
     }

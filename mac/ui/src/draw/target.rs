@@ -47,7 +47,7 @@ define_class!(
             let Some(button) = sender.downcast_ref::<NSButton>() else { return };
             let menu = button.downcast_ref::<NSPopUpButton>();
             match kind {
-                Kind::Switch { turn, .. } => self.run(turn, button.state() == NSControlStateValueOn),
+                Kind::Switch { turn, .. } | Kind::Play { turn, .. } => self.run(turn, button.state() == NSControlStateValueOn),
                 Kind::Choice { choose, .. } => {
                     // None is no place in any list.
                     let place = menu.and_then(|menu| menu.indexOfSelectedItem().try_into().ok());

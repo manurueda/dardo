@@ -53,7 +53,9 @@ Dardo `itself`. An app that reads their answer in words goes by that: one that a
 something else ("delete them", to messages that are to be sent) is no yes.
 The user can also answer out loud: then the label is no longer `Waiting for
 you`, and the question is over. When nobody heard what they said, an `error` with the
-code `audio` says so, and the question still waits: show both. When the user takes over,
+code `audio` says so, and the question still waits: show both. An app that reads the
+question aloud sends `input.over_voice` before the sound of whoever spoke meanwhile: a yes
+in that is none. When the user takes over,
 send `computer.input.nack`: the task stops.
 
 With `theirs` it asks nothing: the `summary` says what only the user can do, such as to

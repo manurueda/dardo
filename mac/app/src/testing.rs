@@ -23,7 +23,7 @@ use dardo_protocol::media::{self, MediaKind};
 use dardo_providers::{Offer, Pick, Trouble};
 use dardo_system::testing::FakeDesk;
 use dardo_system::{Desk, Display, OwnWindows, Rect};
-use dardo_voice::{Access, Heard, Permission, Whom};
+use dardo_voice::{Access, Heard, Permission, Reading, Whom};
 use futures_util::future::{LocalBoxFuture, ready};
 use serde_json::Value;
 use tempfile::TempDir;
@@ -698,7 +698,10 @@ pub struct FakeSound {
     others: RefCell<Vec<Whom>>,
     asks: RefCell<Option<Asks>>,
     pub played: RefCell<Vec<i16>>,
+    /// The texts that it has read, and how it was told to read the last one.
     pub read: RefCell<Vec<String>>,
+    pub reading: RefCell<Reading>,
+    pub speaks: Cell<bool>,
     pub hushed: Cell<usize>,
     /// What this Mac understands by itself.
     pub words: RefCell<Option<String>>,
@@ -785,12 +788,21 @@ impl Sound for FakeSound {
         self.played.borrow_mut().extend(samples);
     }
 
-    fn read(&self, text: &str, _voice: Option<&str>, _rate: f64) {
-        self.read.borrow_mut().push(text.into());
+    fn read(&self, reading: Reading) {
+        if !reading.text.is_empty() {
+            self.read.borrow_mut().push(reading.text.clone());
+            self.speaks.set(true);
+        }
+        self.reading.replace(reading);
+    }
+
+    fn speaks(&self) -> bool {
+        self.speaks.get()
     }
 
     fn hush(&self) {
         self.hushed.set(self.hushed.get() + 1);
+        self.speaks.set(false);
     }
 
     fn transcribe(&self, _samples: Vec<i16>, _language: &str) -> LocalBoxFuture<'static, Result<String, String>> {

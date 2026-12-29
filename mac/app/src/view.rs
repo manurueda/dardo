@@ -107,6 +107,8 @@ pub struct View {
     pub sent: Arc<Vec<Sent>>,
     /// They may know how it is used. `None`: from here nobody can tell them.
     pub usage: Option<bool>,
+    /// They hear how the voice sounds that reads aloud.
+    pub is_sample: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

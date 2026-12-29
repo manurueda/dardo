@@ -78,6 +78,11 @@ impl Others {
         count.next().map(|user| &user.who)
     }
 
+    /// One of them uses it, also one beside which they want to be heard.
+    pub fn are_there(&self) -> bool {
+        self.users.iter().any(|user| user.counts)
+    }
+
     /// They want to be heard all the same, until each of these has stopped.
     pub fn let_be(&mut self) {
         for user in self.users.iter_mut().filter(|user| user.counts) {

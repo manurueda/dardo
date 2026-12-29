@@ -4,7 +4,6 @@ use dardo_hands::{Order, Scope};
 use dardo_instant::did_not_run;
 use dardo_protocol::brain::{Repeat, RepeatChange, RepeatFound, RepeatState};
 use dardo_protocol::{Mode, NotDone};
-use dardo_stage::plain;
 use futures_util::stream::once;
 
 use super::{App, Errand, then};
@@ -37,16 +36,13 @@ impl App {
         self.view.repeats = all.into();
     }
 
-    /// Nobody asked for it just now, so they hear it in Live too: the model of that knows nothing of it.
     pub(super) fn found(&mut self, found: &RepeatFound) {
         let (stage, app) = (&mut self.show.stage, found.app.as_deref());
         match found.trouble {
             true => stage.in_trouble(&found.id, &found.what, app, now()),
             false => stage.found(&found.id, &found.what, app, found.again, now()),
         }
-        if self.view.settings.speaks {
-            self.read_aloud(&plain(&found.what));
-        }
+        self.reads(&found.what);
     }
 
     /// They want to see in this app what it has found. It is them who open it, whatever the agent may use.

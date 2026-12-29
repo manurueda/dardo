@@ -352,6 +352,10 @@ fn a_newer_client_is_understood_and_wrong_directions_are_refused() {
         ClientEvent::decode("input.go_on", json!({})),
         Ok(ClientEvent::InputGoOn)
     );
+    assert_eq!(
+        ClientEvent::decode("input.over_voice", json!({})),
+        Ok(ClientEvent::InputOverVoice)
+    );
     assert!(ClientEvent::decode("confirm.reply", json!({"confirm_id": "1"})).is_err());
     assert!(ClientEvent::decode("say", json!({"text": "hi"})).is_err());
     assert!(ClientEvent::decode("no.such.event", json!({})).is_err());

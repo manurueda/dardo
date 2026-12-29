@@ -17,7 +17,8 @@ use dardo_protocol::brain::{
 };
 use dardo_protocol::{Label, Mode};
 use dardo_providers::{At, Found, Is, NoAddress, NoList, Offer, Offered, Provider, SignIn, Trouble, Where, all, find};
-use dardo_voice::Input;
+use dardo_text::tongue::Tongue;
+use dardo_voice::{Input, Kind as VoiceKind, Voice};
 
 use crate::own::Own;
 use crate::page::Page;
@@ -76,6 +77,18 @@ pub fn own() -> Own {
         ],
         ..Own::default()
     };
+    let voice = |name: &str, language: &str, kind| Voice {
+        id: format!("{name} {language}"),
+        name: name.into(),
+        language: language.into(),
+        kind,
+    };
+    own.voices = Some(vec![
+        voice("Mónica", "es-ES", VoiceKind::Usual),
+        voice("Paulina", "es-MX", VoiceKind::Usual),
+        voice("Samantha", "en-US", VoiceKind::Usual),
+        voice("Alva", "sv-SE", VoiceKind::Small),
+    ]);
     own.clock.now = NOW;
     own
 }
@@ -368,6 +381,14 @@ pub fn with_news(update: Update) -> View {
 pub fn with(mut view: View, change: impl FnOnce(&mut Settings)) -> View {
     change(Arc::make_mut(&mut view.settings));
     view
+}
+
+/// Who hears what it answers, on a computer in that language.
+pub fn aloud(language: &str) -> View {
+    View {
+        tongue: Tongue::first_of(&[language.into()]),
+        ..with(ready(), |settings| settings.speaks = true)
+    }
 }
 
 /// Who mutes it with keys of their own.

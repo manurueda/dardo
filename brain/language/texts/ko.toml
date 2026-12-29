@@ -638,6 +638,32 @@ when.none = "{day} {time}"
 when.other = "{day} {time}, {app}"
 # en: Took
 took = "걸린 시간"
+# en: Hello, I'm Dardo. I have sent the message to Ada.
+voice_sample = "안녕하세요, Dardo예요. 노라에게 메시지를 보냈어요."
+# en: Speak out loud
+speaks = "소리 내어 말하기"
+# en: Voice
+voice = "목소리"
+# en: Hear the voice
+hear_voice = "목소리 듣기"
+# en: More voices in System Settings…
+more_voices = "시스템 설정에서 목소리 더 보기…"
+# en: Download the voice of macOS
+fetch_voice = "macOS 목소리 다운로드"
+# en: Downloading…
+fetches_voice = "다운로드하는 중…"
+# en: It did not arrive. Try again
+voice_not_here = "받지 못했어요. 다시 시도"
+# en: None in this language
+no_voice = "이 언어로 된 목소리 없음"
+# en: Speed
+speed = "속도"
+# en: Slow
+slow = "느리게"
+# en: Normal
+normal = "보통"
+# en: Fast
+fast = "빠르게"
 
 [keys]
 # en: Control twice

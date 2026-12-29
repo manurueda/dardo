@@ -60,9 +60,6 @@ impl App {
         if settings.programs_ask != before.programs_ask {
             self.let_programs_ask();
         }
-        if settings.speaks != before.speaks {
-            self.end_live();
-        }
         if settings.holds_to_talk != before.holds_to_talk {
             // What Esc had muted is no more to be undone.
             self.switched_by_esc = None;
