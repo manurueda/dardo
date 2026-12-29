@@ -13,6 +13,7 @@ pub mod ears;
 pub mod listening;
 pub mod others;
 pub mod patience;
+pub mod soft;
 pub mod telling;
 pub mod twice;
 

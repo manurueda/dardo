@@ -1,5 +1,6 @@
 //! The keys, the microphone and the others, on a clock that the test turns.
 
+use std::f64::consts::TAU;
 use std::slice::from_ref;
 use std::sync::{Arc, Mutex};
 
@@ -492,6 +493,42 @@ fn a_microphone_that_gives_nothing_but_zeros_is_told_once() {
     assert_eq!(reads(0, 60), []);
     assert_eq!(reads(9, 1), [LISTENS], "they have found the switch");
     assert_eq!(reads(0, 60), [], "some give zeros between two words");
+}
+
+/// Somebody talks for a second, that far below the loudest there is, and is silent for one: what they read of it.
+fn talks(world: &mut World, db: f64) -> Vec<News> {
+    let loudest = 2f64.sqrt() * 32_768.0 * 10f64.powf(db / 20.0);
+    let tone = |i: i32| (loudest * (TAU * 200.0 * f64::from(i) / 24_000.0).sin()) as i16;
+    let sound: Vec<i16> = (0..960 * 25).map(tone).collect();
+    for samples in [sound, vec![1; 960 * 25]].concat().chunks(960) {
+        world.room.gives(Heard::Sound {
+            samples: samples.into(),
+            level: 0.0,
+        });
+        world.wait(40);
+    }
+    let news = world.news().into_iter();
+    news.filter(|news| !matches!(news, News::Sound(_))).collect()
+}
+
+/// As with a microphone that nobody has turned up. The brain takes what is so soft for the room, and says nothing of it.
+#[test]
+fn whoever_is_too_soft_for_the_brain_reads_it_once() {
+    let mut world = world(true).hears();
+    assert_eq!(talks(&mut world, -53.0), [News::Tells(Tells::TooSoft)]);
+    assert_eq!(talks(&mut world, -53.0), [], "they know");
+}
+
+#[test]
+fn whoever_was_heard_once_has_a_microphone_that_is_loud_enough() {
+    let mut world = world(true).hears();
+    assert_eq!(talks(&mut world, -28.0), []);
+    assert_eq!(talks(&mut world, -53.0), [], "somebody else, far away");
+    // Another one can be too quiet, and the same one that opens again is not.
+    for (name, reads) in [("Headset", vec![News::Tells(Tells::TooSoft)]), ("Headset", vec![])] {
+        world.room.gives(Heard::Opened(name.into()));
+        assert_eq!(talks(&mut world, -53.0), reads);
+    }
 }
 
 #[test]

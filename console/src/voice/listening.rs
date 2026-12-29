@@ -11,6 +11,7 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use dardo_kernel::Config;
+use dardo_kernel::egress::gets_words;
 use dardo_voice::{Alarm, Heard, Lost, Samples, Watch, Whom};
 use tokio::sync::mpsc::error::TryRecvError;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
@@ -18,6 +19,7 @@ use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 use super::ears::{Ears, Model, Told};
 use super::others::Others;
 use super::patience::Patience;
+use super::soft::Soft;
 use super::twice::{ControlTwice, Twice};
 use crate::safety::{UserEvent, UserEventKind};
 use crate::session::UserMonitor;
@@ -79,6 +81,8 @@ pub enum Tells {
     Lost(Lost),
     /// It is open, and nothing comes from it but zeros.
     HearsNothing,
+    /// Somebody talks, and it is too soft for the brain.
+    TooSoft,
     /// They only pressed the keys, and have to hold them.
     HoldThem,
     /// Something else came with the keys, so nothing of what they said with them counts.
@@ -167,6 +171,7 @@ pub struct Listening {
     /// They have read why nobody hears them.
     knows_why: bool,
     silence: Silence,
+    soft: Soft,
     start: Instant,
 }
 
@@ -271,6 +276,7 @@ impl Listening {
             greets: converses,
             knows_why: false,
             silence: Silence::SoFar,
+            soft: Soft::new(converses && gets_words(&config.live_provider)),
             start: now,
         };
         let voice = Voice {
@@ -502,13 +508,18 @@ impl Listening {
                             self.greets |= self.silence == Silence::Told;
                             self.silence = Silence::Over;
                         }
+                        let is_too_soft = open.wants == Wants::All && self.soft.is_news(&samples);
                         if open.wants != Wants::Nothing {
                             self.tell(News::Sound(samples));
+                        }
+                        if is_too_soft {
+                            self.tell(News::Tells(Tells::TooSoft));
                         }
                     }
                     Ok(Heard::Hears) => open.hears = Some(at),
                     Ok(Heard::Lost(why)) => return self.lose(why, now),
-                    Ok(Heard::Opened(_) | Heard::Shut) => {}
+                    Ok(Heard::Opened(name)) => self.soft.opened(name),
+                    Ok(Heard::Shut) => {}
                     Err(TryRecvError::Empty) => break,
                     Err(TryRecvError::Disconnected) => return self.lose(Lost::Gone, now),
                 },

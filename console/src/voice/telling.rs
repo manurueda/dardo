@@ -36,6 +36,10 @@ pub fn told(what: &Tells, way: &Way, knows_how: bool, texts: &Texts) -> Option<S
         }
         Tells::Lost(why) => lost(why, says),
         Tells::HearsNothing => "I hear nothing at all, not even the room. Is the microphone muted?".into(),
+        Tells::TooSoft => {
+            "I hear somebody, but too softly. Come closer to the microphone, or turn it up in the sound settings."
+                .into()
+        }
         Tells::Model(Model::Comes(share)) if *share > 0.0 => format!("The speech model: {:.0} %", share * 100.0),
         Tells::Model(Model::Comes(_)) => {
             let size = way.missing.unwrap_or_default() / 1_000_000;
