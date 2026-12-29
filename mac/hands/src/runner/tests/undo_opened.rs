@@ -23,9 +23,9 @@ const SOON: Duration = Duration::from_millis(80);
 const LATE: Duration = Duration::from_millis(160);
 
 /// The numbers of windows on no screen: in the Dock, on another desktop, behind another tab.
-type Hidden = Arc<Mutex<Vec<u32>>>;
+pub(super) type Hidden = Arc<Mutex<Vec<u32>>>;
 
-struct WithHidden(Arc<FakeDesk>, Hidden);
+pub(super) struct WithHidden(pub(super) Arc<FakeDesk>, pub(super) Hidden);
 
 impl Desk for WithHidden {
     fn numbers(&self) -> Vec<u32> {
@@ -631,7 +631,10 @@ fn in_an_app_behind_it_closes_there_and_nothing_comes_to_the_front() {
     it.obeys();
     assert_eq!(it.closes(), Ok(()));
     assert_eq!(it.scene.world.keys(), CMD_W);
-    assert_eq!(it.window.element.done(), ["AXMain = true"], "it is not raised");
+    assert!(
+        it.window.element.done().is_empty(),
+        "it is the main one, and nothing raises it"
+    );
     assert_eq!(
         (it.scene.world.front(), it.scene.world.mac.opened()),
         (Some(CHAT), vec![])

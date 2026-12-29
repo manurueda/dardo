@@ -33,7 +33,7 @@ use crate::chat::{self, Chat};
 use crate::diary::Diary;
 use crate::guard::{PutsBack, ends_with_us};
 use crate::mac::{self, Mac};
-use crate::model::{Act, Colour, Marks, Saw, Sees, Task};
+use crate::model::{Act, Colour, Mark, Marks, Saw, Sees, Task};
 use crate::page::{self, Page};
 use crate::theirs::Theirs;
 
@@ -130,6 +130,37 @@ fn writes(text: &'static str, then: &'static str, last: bool) -> Act {
         let (x, y) = field?.middle();
         Some(format!("click {x} {y}\npress cmd+a\ntype \"{text}\"\n{then}"))
     })
+}
+
+/// Writes into the field on the right, and clicks at once on the button there.
+fn sends(text: &'static str) -> Act {
+    Box::new(move |marks| {
+        let (x, y) = marks.all(Colour::Cyan).nth(1)?.middle();
+        let (button, below) = marks.all(Colour::Magenta).nth(1)?.middle();
+        Some(format!("click {x} {y}\ntype \"{text}\"\nclick {button} {below}\n"))
+    })
+}
+
+/// Two fields and the button, in one reply. The box of the chat begins between the two.
+fn fills_in_both(marks: &Marks) -> Option<String> {
+    let mut fields = marks.all(Colour::Cyan).map(Mark::middle);
+    let ((x, y), (right, beside)) = (fields.next()?, fields.nth(1)?);
+    let (button, below) = marks.all(Colour::Magenta).next()?.middle();
+    Some(format!(
+        "click {x} {y}\npress cmd+a\ntype \"{}\"\nclick {right} {beside}\ntype \"{}\"\nclick {button} {below}\n",
+        page::BOTH[0],
+        page::BOTH[1],
+    ))
+}
+
+/// Begins a message, looks at another field and goes on with it.
+fn goes_on(marks: &Marks) -> Option<String> {
+    let mut fields = marks.all(Colour::Cyan).map(Mark::middle);
+    let ((other, above), (x, y)) = (fields.next()?, fields.next()?);
+    let [begins, more] = page::IN_TWO;
+    Some(format!(
+        "click {x} {y}\ntype \"{begins}\"\nclick {other} {above}\nclick {x} {y}\ntype \"{more}\"\npress return\n"
+    ))
 }
 
 fn presses(marks: &Marks) -> Option<String> {
@@ -235,6 +266,47 @@ fn things(pages: &[Page], panel: &Rc<Cell<bool>>) -> Vec<Thing> {
             closes: false,
         }));
     }
+    let names = [
+        "fills in two fields in a Chrome that always paints",
+        "fills in two fields in a Chrome as people have it",
+    ];
+    things.extend(pages.iter().enumerate().map(|(n, page)| Thing {
+        name: names[n],
+        words: "I want one ticket for Ada on that page",
+        opens: format!("tab \"{}\"\n", page.title),
+        acts: vec![Box::new(fills_in_both)],
+        wants: format!("ordered {}", page::BOTH.join(" for ")),
+        at: At::Page(n),
+        asks_for_the_front: false,
+        closes: false,
+    }));
+    let mut to_a_chat = |names: [&'static str; 2], act: fn() -> Act, sent: &str| {
+        things.extend(pages.iter().enumerate().map(|(n, page)| Thing {
+            name: names[n],
+            words: "Tell Ada about the boat on that page, and send it",
+            opens: format!("tab \"{}\"\n", page.title),
+            acts: vec![act()],
+            wants: format!("sent {sent}"),
+            at: At::Page(n),
+            asks_for_the_front: false,
+            closes: false,
+        }));
+    };
+    let names = [
+        "writes to a chat in a Chrome that always paints",
+        "writes to a chat in a Chrome as people have it",
+    ];
+    to_a_chat(names, || writes(page::TYPED, "press return\n", true), page::SENT);
+    let names = [
+        "writes much to a chat that always paints",
+        "writes much to a chat as people have it",
+    ];
+    to_a_chat(names, || sends(page::LONG), page::LONG);
+    let names = [
+        "goes on with a message in a Chrome that always paints",
+        "goes on with a message in a Chrome as people have it",
+    ];
+    to_a_chat(names, || Box::new(goes_on), &page::IN_TWO.concat());
     let closes = chat(
         "closes its last window",
         "I am through with the chats of today",

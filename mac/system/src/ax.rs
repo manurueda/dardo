@@ -87,6 +87,18 @@ impl Node {
         unsafe { copied(|out| self.element.copy_parameterized_attribute_value(&question, of, out)) }
     }
 
+    /// From where to where its page has it.
+    fn all(&self) -> Option<CFRetained<AXTextMarkerRange>> {
+        let all = self.about("AXTextMarkerRangeForUIElement", &self.element).ok()?;
+        all.downcast().ok()
+    }
+
+    fn select(&self, range: &AXTextMarkerRange) -> bool {
+        let name = CFString::from_static_str("AXSelectedTextMarkerRange");
+        // SAFETY: the app refuses a value of a kind it did not expect.
+        self.may_be_told() && is_done(unsafe { self.element.set_attribute_value(&name, range) })
+    }
+
     /// What came for one attribute: its value, or in its place an error or
     /// null, which says that it has none.
     fn answer(&self, value: &CFType) -> Answer<Attribute> {
@@ -123,7 +135,16 @@ impl Node {
         if let Some(array) = value.downcast_ref::<CFArray>() {
             // SAFETY: accessibility puts only objects in an array.
             let array: &CFArray<CFType> = unsafe { array.cast_unchecked() };
-            let elements: Option<_> = array.iter().map(|value| self.attribute(&value)?.element()).collect();
+            let all: Vec<_> = array
+                .iter()
+                .map(|value| self.attribute(&value))
+                .collect::<Option<_>>()?;
+            // The classes that a page gives an element, as it writes them.
+            if let [Attribute::Text(_), ..] = &all[..] {
+                let texts: Option<Vec<_>> = all.into_iter().map(Attribute::text).collect();
+                return texts.map(|texts| Attribute::Text(texts.join(" ")));
+            }
+            let elements: Option<_> = all.into_iter().map(Attribute::element).collect();
             return elements.map(Attribute::Elements);
         }
         let value = value.downcast_ref::<AXValue>()?;
@@ -294,6 +315,26 @@ impl Element for Node {
         }
     }
 
+    fn in_page(&self) -> Option<String> {
+        let text = self.about("AXStringForTextMarkerRange", &*self.all()?).ok()?;
+        Some(text.downcast::<CFString>().ok()?.to_string())
+    }
+
+    fn select_all(&self) -> bool {
+        self.all().is_some_and(|all| self.select(&all))
+    }
+
+    fn go_to_end(&self) -> bool {
+        let end = self.all().map(|all| {
+            // SAFETY: plain calls on a range and a place that we hold.
+            unsafe {
+                let end = all.end_marker();
+                AXTextMarkerRange::new(None, &end, &end)
+            }
+        });
+        end.is_some_and(|end| self.select(&end))
+    }
+
     fn search(&self, key: &str, words: Option<&str>, most: usize) -> Answer<Vec<Handle>> {
         let key = CFString::from_str(key);
         let forward = CFString::from_static_str("AXDirectionNext");
@@ -417,5 +458,8 @@ mod tests {
         assert!(matches!(list(&[element, element]), Ok(Some(Attribute::Elements(all))) if all.len() == 2));
         assert!(matches!(list(&[]), Ok(Some(Attribute::Elements(all))) if all.is_empty()));
         assert!(matches!(list(&[element, word]), Err(Unanswered::Failed)));
+        assert!(matches!(list(&[word, element]), Err(Unanswered::Failed)));
+        // As the classes of an element of a page.
+        assert!(matches!(list(&[word, word]), Ok(Some(Attribute::Text(all))) if all == "AXButton AXButton"));
     }
 }

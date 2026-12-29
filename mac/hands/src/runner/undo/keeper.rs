@@ -527,15 +527,20 @@ impl Runner {
         browsers.try_for_each(|app| self.keep(One::Shown(app), ticket))
     }
 
-    /// This is about to open: what the apps show that may do it, and what there is by now.
-    pub(in crate::runner) fn keep_before(&mut self, opening: &Opening, ticket: &Ticket) -> Result<(), Refusal> {
+    /// This is about to open: what the apps show that may do it, and what there is by now. Those apps, if somebody knows
+    /// them.
+    pub(in crate::runner) fn keep_before(
+        &mut self,
+        opening: &Opening,
+        ticket: &Ticket,
+    ) -> Result<Vec<Process>, Refusal> {
         let Some(line) = self.kept_line() else {
-            return Ok(());
+            return Ok(vec![]);
         };
         line.may_go_on()?;
         let mode = line.mode;
-        let apps = self.may_open(opening, &line.browsers);
-        for app in &apps {
+        let may_open = self.may_open(opening, &line.browsers);
+        for app in &may_open {
             self.keep(One::Shown(*app), ticket)?;
         }
         let ran = in_the_dock(&*self.desk);
@@ -543,10 +548,11 @@ impl Runner {
             has_a_window: self.has_its_window(opening),
             ..Until::default()
         };
+        let apps = may_open.clone();
         self.with_keeper(mode, ticket, |keeper, mac| {
             keeper.awaits(Opener::OneOf { apps, ran }, until, mac);
         });
-        Ok(())
+        Ok(may_open)
     }
 
     /// The Mac has said which app opens it.

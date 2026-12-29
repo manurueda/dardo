@@ -12,6 +12,8 @@ mod place;
 mod shown;
 mod text;
 
+use std::mem;
+
 use dardo_protocol::{Mode, NotDone};
 use dardo_system::{Handle, Process};
 use dardo_undo::{Computer, Look, Stays, Thing};
@@ -239,6 +241,8 @@ impl OnMac<'_> {
         let scope = self.only_in(app).ok_or(Stays::IsGone)?;
         // The next line goes on from where it would have without this.
         let goes_on = self.runner.app;
+        // Whoever puts something back has looked where the keys are.
+        let works_in = mem::take(&mut self.runner.works_in);
         let done = self.runner.run(&Order::Act(action), &scope, self.ticket);
         let asks = |refused: &Refusal| refused.error == NotDone::AsksFirst.as_str();
         let done = match done {
@@ -246,6 +250,7 @@ impl OnMac<'_> {
             done => done.map(drop).map_err(|_| self.stays(Stays::DidNotWork)),
         };
         self.runner.app = goes_on;
+        self.runner.works_in = works_in;
         done
     }
 

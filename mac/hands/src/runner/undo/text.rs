@@ -66,7 +66,12 @@ impl OnMac<'_> {
         if bundle.is_some_and(|bundle| is_terminal(&bundle)) {
             return None;
         }
-        let field = open_field(&self.runner.desk.glance(app.pid))?;
+        let root = self.runner.desk.glance(app.pid);
+        // While the user writes in another window of it, a text goes into the field that was clicked.
+        let field = match self.runner.are_theirs(&root) {
+            true => self.runner.field.clone(),
+            false => open_field(&root),
+        }?;
         let hides = field.facts()?.hides();
         let window = field.element("AXWindow").map(Same);
         hides.is_none().then(|| One::Text {

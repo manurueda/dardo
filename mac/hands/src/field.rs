@@ -2,27 +2,50 @@
 //! user's own focus stays where it is.
 
 use std::hash::{DefaultHasher, Hash, Hasher};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use dardo_lines::keys::Key;
 use dardo_protocol::NotDone;
 use dardo_system::{Attribute, Facts, Handle};
 use dardo_text::unicode::lower_without_marks;
 
+use crate::boxes::{breaks_in, is_of_chrome};
 use crate::brake::Ticket;
 use crate::order::Refusal;
+use crate::plan::Break;
 use crate::view::{DEEP, PAGE};
 
 /// An app with a web page inside says yes at once and shows it a moment later.
 /// Keys sent in between would type a text twice.
 const LOOKS: usize = 20;
 const LOOK: Duration = Duration::from_millis(10);
+/// A page that is seen has told of a letter by then.
+const SILENT: usize = 6;
 
-/// Whether the text is in the field. When nobody can tell, keys may try. What is
-/// in a field for a password is not read.
-pub fn insert(field: &Handle, facts: &Facts, text: &str, ticket: &Ticket) -> bool {
+/// So often as long it gets to begin with one, and to go on: it may be busy with something else.
+const BUSY: usize = 5;
+/// Of a long text that an editor takes its time over, so many letters come in one such time.
+const LETTERS: usize = 40;
+/// Whatever is still to come: as long as [`PATIENCE`].
+const MOST: usize = 50;
+
+/// The longest that anybody waits for a page to take a text.
+const PATIENCE: Duration = Duration::from_secs(10);
+
+/// What became of a text that was given to a field.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Given {
+    IsThere,
+    /// A page has it, and shows nothing of it yet, or something else. Keys could write it twice.
+    Unseen,
+    /// Keys may try.
+    Not,
+}
+
+/// A text for a field, without a key. What is in one for a password is not read.
+pub fn give(field: &Handle, facts: &Facts, text: &str, ticket: &Ticket) -> Given {
     if text.is_empty() {
-        return false;
+        return Given::Not;
     }
     let is_secret = facts.is_secret();
     let read = |name| if is_secret { None } else { field.text(name) };
@@ -30,24 +53,25 @@ pub fn insert(field: &Handle, facts: &Facts, text: &str, ticket: &Ticket) -> boo
     // An app that is busy with the text says nothing for a while.
     let was_told = before.is_some();
     if !is_secret && wants_keys(field, facts, before.as_deref()) {
-        return false;
+        return Given::Not;
     }
+    let unseen = |in_page: bool| if in_page { Given::Unseen } else { Given::Not };
     let selected = read("AXSelectedText").unwrap_or_default();
     let set = |name, value: &str| ticket.holds() && field.set(name, Attribute::Text(value.into()));
     // Over the selection, at the caret, like typing.
     if field.can_set("AXSelectedText") {
         if !is_secret && normal(&selected) == normal(text) {
-            return true;
+            return Given::IsThere;
         }
         if set("AXSelectedText", text) {
             let had = before.as_deref().unwrap_or_default();
             let is_right = |after: &str| has_taken(had, &selected, text, after);
             if is_secret || shows(field, ticket, is_right).unwrap_or(was_told) {
-                return true;
+                return Given::IsThere;
             }
             // It holds something else by now, which the whole would undo.
             if read("AXValue") != before {
-                return false;
+                return unseen(is_in_page(field));
             }
         }
     }
@@ -66,7 +90,14 @@ pub fn insert(field: &Handle, facts: &Facts, text: &str, ticket: &Ticket) -> boo
     let plain = by_signs(text);
     let is_right = |after: &str| plain(after) == plain(&whole) || in_page && after != before;
     let is_there = || shows(field, ticket, is_right).unwrap_or(in_page && was_told);
-    field.can_set("AXValue") && set("AXValue", &whole) && (is_secret || is_there())
+    if !field.can_set("AXValue") || !set("AXValue", &whole) {
+        return Given::Not;
+    }
+    let looks = if in_page { BUSY } else { 1 };
+    match is_secret || (0..looks).any(|_| is_there()) {
+        true => Given::IsThere,
+        false => unseen(in_page),
+    }
 }
 
 /// Whether it is a rich text box of a web page, or may be one. Such a box shows
@@ -80,28 +111,51 @@ pub fn wants_keys(field: &Handle, facts: &Facts, holds: Option<&str>) -> bool {
     may_be_rich && is_in_page(field)
 }
 
-fn is_in_page(field: &Handle) -> bool {
+pub fn is_in_page(field: &Handle) -> bool {
     field.clone().outwards().take(DEEP).any(|(_, facts)| facts.role == PAGE)
 }
 
-/// Whether the text went into what the field had, over what was selected. More
+/// How much of a text a field shows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Shown {
+    All,
+    /// Its beginning, where it goes. So many letters are not there yet.
+    Part(usize),
+    /// Something else than that.
+    Other,
+}
+
+/// What came of a text that goes into what the field `had`, over what was selected. More
 /// may come right after it, as in an address that is completed.
-fn has_taken(had: &str, selected: &str, text: &str, has: &str) -> bool {
-    let [had, selected, text, has] = [had, selected, text, has].map(by_letters(text));
-    // Some say what they are for while they are empty.
-    if has == text {
-        return true;
-    }
-    let [had, selected, text, has] = [&had, &selected, &text, &has].map(|text| text.as_bytes());
+pub fn shown(had: &str, selected: &str, text: &str, has: &str) -> Shown {
+    let all = [had, selected, text, has].map(by_letters(text));
+    let [had, selected, text, has] = all.each_ref().map(|text| text.as_bytes());
     let same = had.iter().zip(has).take_while(|(one, other)| one == other).count();
     let same_end = had.iter().rev().zip(has.iter().rev());
     let same_end = same_end.take_while(|(one, other)| one == other).count();
-    (0..=same).any(|start| {
-        let after = had.len().checked_sub(start + selected.len());
-        after.is_some_and(|after| after <= same_end && start + text.len() + after <= has.len())
-            && had[start..].starts_with(selected)
-            && has[start..].starts_with(text)
-    })
+    let has_taken = |text: &[u8]| {
+        (0..=same).any(|start| {
+            let after = had.len().checked_sub(start + selected.len());
+            after.is_some_and(|after| after <= same_end && start + text.len() + after <= has.len())
+                && had[start..].starts_with(selected)
+                && has[start..].starts_with(text)
+        })
+    };
+    // Some say what they are for while they are empty.
+    if has == text || has_taken(text) {
+        return Shown::All;
+    }
+    let part = (has.len() + selected.len()).checked_sub(had.len());
+    let is_part = |part: &usize| text.get(..*part).is_some_and(has_taken);
+    match part.filter(is_part) {
+        Some(part) => Shown::Part(text.len() - part),
+        None if text.starts_with(has) => Shown::Part(text.len() - has.len()),
+        None => Shown::Other,
+    }
+}
+
+pub fn has_taken(had: &str, selected: &str, text: &str, has: &str) -> bool {
+    shown(had, selected, text, has) == Shown::All
 }
 
 /// How to compare what has this text in it. Fields break lines their own way,
@@ -111,6 +165,12 @@ fn by_signs(text: &str) -> fn(&str) -> String {
         true => normal,
         false => |text| text.split_whitespace().collect(),
     }
+}
+
+/// Whether a list shows one that begins so. It shows the whole name, however little was typed.
+pub fn has_chosen(text: &str, has: &str) -> bool {
+    let [text, has] = [text, has].map(by_letters(text));
+    has.starts_with(&text)
 }
 
 /// The same for a field that writes it its own way, like a card number in
@@ -134,7 +194,7 @@ pub fn normal(text: &str) -> String {
 /// `is_right`: of what the field holds. `None`: it does not say.
 pub fn shows(field: &Handle, ticket: &Ticket, is_right: impl Fn(&str) -> bool) -> Option<bool> {
     let mut is_told = true;
-    let is_there = comes(ticket, || match field.value() {
+    let is_there = tells(field, ticket, || match field.value() {
         Some(value) => is_right(&value),
         None => {
             is_told = false;
@@ -145,7 +205,7 @@ pub fn shows(field: &Handle, ticket: &Ticket, is_right: impl Fn(&str) -> bool) -
 }
 
 /// Whether it is so within a moment.
-fn comes(ticket: &Ticket, mut is_so: impl FnMut() -> bool) -> bool {
+pub fn comes(ticket: &Ticket, mut is_so: impl FnMut() -> bool) -> bool {
     for look in 0..=LOOKS {
         if look > 0 && !ticket.rest(LOOK) {
             break;
@@ -157,11 +217,24 @@ fn comes(ticket: &Ticket, mut is_so: impl FnMut() -> bool) -> bool {
     false
 }
 
+/// The same of what a field tells. A page of Chrome that nobody sees tells nothing new until something is asked of it.
+pub fn tells(field: &Handle, ticket: &Ticket, mut is_so: impl FnMut() -> bool) -> bool {
+    let mut looks = 0;
+    comes(ticket, || {
+        looks += 1;
+        if looks == SILENT && is_of_chrome(field) {
+            field.perform("AXScrollToVisible");
+        }
+        is_so()
+    })
+}
+
 /// Everything in a field, selected, and seen to be. An app in the background
 /// can ignore cmd+a, and the next text would go after the old one.
 pub struct Selection {
     field: Handle,
-    length: usize,
+    /// As the field counts it. `None`: there is nothing in it.
+    range: Option<(usize, usize)>,
     /// Of the text, which is not kept.
     print: u64,
 }
@@ -183,13 +256,13 @@ impl Selection {
         let Some(value) = field.value() else {
             return Err(Refusal::new(NotDone::StaleTarget));
         };
-        let length = value.encode_utf16().count();
-        if !select(&field, (0, length), ticket) {
-            return Err(Refusal::new(NotDone::SelectionUnverified));
-        }
+        let range = match is_bare(&value) && is_in_page(&field) {
+            true => None,
+            false => Some(select_all(&field, &value, ticket)?),
+        };
         Ok(Selection {
             field,
-            length,
+            range,
             print: print(&value),
         })
     }
@@ -201,7 +274,7 @@ impl Selection {
         let is_it = |other: &Handle| self.field.is(&**other);
         let as_it_was = open_field(app).as_ref().is_some_and(is_it)
             && wanted.is_none_or(is_it)
-            && selected(&self.field) == Some((0, self.length));
+            && self.range.is_none_or(|range| selected(&self.field) == Some(range));
         let value = self.field.value().filter(|value| print(value) == self.print);
         let (Some(value), Some(facts), true) = (value, self.field.facts(), as_it_was) else {
             return Err(Refusal::new(NotDone::StaleTarget));
@@ -217,7 +290,7 @@ impl Selection {
         };
         let name = ways.into_iter().find(|name| self.field.can_set(name));
         let is_written = name.is_some_and(|name| ticket.holds() && self.field.set(name, Attribute::Text(text.into())));
-        // A page writes it in its own way, as in `insert`.
+        // A page writes it in its own way, as in `give`.
         let is_right = |now: &str| normal(now) == normal(text) || in_page && now != value;
         // An app that is busy with the text says nothing for a while, and so does
         // a page. A terminal is busy with something else.
@@ -230,13 +303,52 @@ impl Selection {
     }
 }
 
+/// An editor of a page that holds nothing says that it has a line, or a sign that nobody sees. It puts its caret back when
+/// that is selected.
+fn is_bare(text: &str) -> bool {
+    let line = text.trim_matches(['\u{feff}', '\u{200b}']);
+    !text.is_empty() && matches!(line, "" | "\n" | "\r\n")
+}
+
+/// Whether it is a box of Chrome with lines in it. Its page has a count of its own for them: the end of a paragraph is no
+/// letter there, though its text has one. An editor of code holds more than it shows.
+fn is_box(field: &Handle) -> bool {
+    let has_lines = |facts: Facts| breaks_in(field, &facts) == Some(Break::WithShift);
+    is_of_chrome(field) && field.facts().is_some_and(has_lines)
+}
+
+/// Whether as many letters as `text` has, which the field holds, are all that its page has in it.
+fn counts_all(field: &Handle, text: &str) -> bool {
+    let is_blank = |unit: u16| char::from_u32(unit.into()).is_some_and(char::is_whitespace);
+    let is_all = |has: String| has.encode_utf16().skip(text.encode_utf16().count()).all(is_blank);
+    !is_box(field) || field.in_page().is_none_or(is_all)
+}
+
+/// Selects all of `text`, which the field holds, and says how much that is for the field.
+fn select_all(field: &Handle, text: &str, ticket: &Ticket) -> Result<(usize, usize), Refusal> {
+    let as_its_page_has_it = || {
+        let all = field.in_page()?;
+        let is_there = || field.text("AXSelectedText").as_ref() == Some(&all);
+        let is_done = field.select_all() && comes(ticket, is_there);
+        is_done.then(|| selected(field)).flatten()
+    };
+    let by_page = (is_box(field) && ticket.holds()).then(as_its_page_has_it).flatten();
+    let letters = (0, text.encode_utf16().count());
+    by_page
+        .or_else(|| (counts_all(field, text) && select(field, letters, ticket)).then_some(letters))
+        .ok_or_else(|| Refusal::new(NotDone::SelectionUnverified))
+}
+
 /// Whoever goes on with a text does it at its end. An app that gives a field the
 /// keys can put the caret before its first word, where nobody had it. On a blank
 /// line it is right: there one writes, and a signature is below.
 pub fn go_to_end(field: &Handle, ticket: &Ticket) {
     let begins = |text: &str| text.starts_with(|letter: char| !matches!(letter, '\n' | '\r'));
+    let is_at_start = || selected(field) == Some((0, 0));
     if let Some(text) = field.value().filter(|text| begins(text))
-        && selected(field) == Some((0, 0))
+        && is_at_start()
+        && !(is_box(field) && ticket.holds() && field.go_to_end() && comes(ticket, || !is_at_start()))
+        && counts_all(field, &text)
     {
         select(field, (text.encode_utf16().count(), 0), ticket);
     }
@@ -251,6 +363,73 @@ pub fn select(field: &Handle, range: (usize, usize), ticket: &Ticket) -> bool {
 
 pub fn selected(field: &Handle) -> Option<(usize, usize)> {
     field.get("AXSelectedTextRange")?.range()
+}
+
+/// Whether the field holds something else since a letter was typed, and the caret is still before that, at `start`. Behind
+/// the windows a page does not know that it has the keys, and an editor can leave the caret so. `had`: what it held.
+/// `has_keys`: whether the letters still go to it.
+pub fn stays_before(field: &Handle, had: &str, start: usize, has_keys: impl Fn() -> bool, ticket: &Ticket) -> bool {
+    let has_begun = changes(field, Some(had), BUSY, has_keys, ticket).is_some();
+    has_begun && !comes(ticket, || selected(field) != Some((start, 0)))
+}
+
+/// Until the text that was typed since `at` is there, as far as the field says so. A page takes one letter after another,
+/// and a picture of it that comes too early shows half of the text. `shows_all`: whether it draws its text itself, so that
+/// a page that is only busy gets its time, as long as the field `has_keys`. The last moment before the last of it came,
+/// and what is there then. `None`: nothing of it came.
+pub fn wait_for(
+    field: &Handle,
+    had: &str,
+    shown: impl Fn(&str) -> Shown,
+    shows_all: bool,
+    has_keys: impl Fn() -> bool,
+    mut at: Instant,
+    ticket: &Ticket,
+) -> Option<(Instant, Shown)> {
+    let since = Instant::now();
+    let mut holds = field.value();
+    let mut has_begun = holds.as_deref() != Some(had);
+    // It goes on for as long as something new comes.
+    loop {
+        let there = holds.as_deref().map_or(Shown::Other, &shown);
+        if there == Shown::All || since.elapsed() >= PATIENCE {
+            return Some((at, there));
+        }
+        let times = match there {
+            _ if !shows_all => 1,
+            _ if !has_begun => BUSY,
+            // Again as it was: the field has made something else of the text.
+            _ if holds.as_deref() == Some(had) => 1,
+            Shown::Part(left) => MOST.min(BUSY + left / LETTERS),
+            _ => 1,
+        };
+        let Some(before) = changes(field, holds.as_deref(), times, &has_keys, ticket) else {
+            return has_begun.then_some((at, there));
+        };
+        (at, holds, has_begun) = (before, field.value(), true);
+    }
+}
+
+/// The last moment before it holds something else, if that comes soon. It gets so many `times` for that, and one when the
+/// keys are in another field by then: a shortcut can open that a moment later.
+fn changes(
+    field: &Handle,
+    had: Option<&str>,
+    times: usize,
+    has_keys: impl Fn() -> bool,
+    ticket: &Ticket,
+) -> Option<Instant> {
+    let mut at = Instant::now();
+    let mut is_new = || {
+        let before = Instant::now();
+        let is_new = field.value().as_deref() != had;
+        if !is_new {
+            at = before;
+        }
+        is_new
+    };
+    let mut looks = (0..times).take_while(|time| *time == 0 || has_keys());
+    looks.any(|_| tells(field, ticket, &mut is_new)).then_some(at)
 }
 
 fn print(text: &str) -> u64 {
@@ -276,7 +455,7 @@ mod tests {
 
     fn typed_until(field: &Arc<FakeElement>, text: &str, ticket: &Ticket) -> bool {
         let field: Handle = field.clone();
-        insert(&field, &field.facts().unwrap(), text, ticket)
+        give(&field, &field.facts().unwrap(), text, ticket) == Given::IsThere
     }
 
     fn typed(field: &Arc<FakeElement>, text: &str) -> bool {
@@ -401,6 +580,27 @@ mod tests {
             ("one", "two", "one three"),
         ] {
             assert!(!has_taken(had, "", text, has), "{text:?} in {has:?}");
+        }
+    }
+
+    #[test]
+    fn a_field_shows_a_part_of_a_text_while_its_beginning_stands_where_it_goes() {
+        for (had, selected, text, has, left) in [
+            ("", "", "Hello Ada", "Hello", 3),
+            ("", "", "Hello Ada", "", 8),
+            ("", "", "¿Sí?", "¿", 2),
+            ("Dear , bye", "", "Ada", "Dear A, bye", 2),
+            ("one two", "two", "three", "one th", 3),
+            ("Write a message", "", "Hi Ada", "Hi", 3),
+        ] {
+            assert_eq!(
+                shown(had, selected, text, has),
+                Shown::Part(left),
+                "{text:?} in {has:?}"
+            );
+        }
+        for (had, text, has) in [("", "Ana", "naA"), ("", "Hello", "Help"), ("one", "two", "onewt")] {
+            assert_eq!(shown(had, "", text, has), Shown::Other, "{text:?} in {has:?}");
         }
     }
 
@@ -633,6 +833,98 @@ mod tests {
         }
     }
 
+    /// A box and its page, which is one of Chrome and counts this of what the box `holds`. The caret is in the middle.
+    fn counting(holds: &str, counts: &str) -> [Arc<FakeElement>; 2] {
+        let field = FakeElement::new("AXTextArea").of(42).holding(holds).writing();
+        let field = field.with("ChromeAXNodeId", Attribute::Text("7".into()));
+        let field = field.with("AXDOMClassList", Attribute::Elements(vec![]));
+        let field = field
+            .with("AXSelectedTextRange", Attribute::Range(3, 0))
+            .counting(counts);
+        [field.clone(), in_a_page(&field)]
+    }
+
+    #[test]
+    fn all_of_a_box_is_what_its_page_has() {
+        for (holds, counts) in [
+            // Each paragraph is an element of its own there, and what is between them is none of its letters.
+            ("Hello Ada\nbye", "Hello Adabye"),
+            // A break is one.
+            ("Hello\nAda\nbye", "Hello\nAdabye"),
+            ("Hi \n\n Ada\nbye", "Hi \u{fffc} Adabye"),
+            // With the marks of a list, a selection of as many letters as it holds ended before the last of them.
+            ("For Ada:\nbread\nmilk", "For Ada:• bread• milk"),
+        ] {
+            let [field, _page] = counting(holds, counts);
+            let all = counts.encode_utf16().count();
+            let range = select(&field).map(|all| all.range).map_err(|refused| refused.error);
+            assert_eq!(range, Ok(Some((0, all))), "{holds:?}");
+            assert_eq!(field.done(), [format!("AXSelectedTextRange = {all} from 0")], "at once");
+        }
+        // A plain field that ends with an empty line says yes, and does nothing.
+        let [field, _page] = counting("Hello\n", "Hello\n\n");
+        let field = field.deaf_to(&["AXSelectedTextMarkerRange"]);
+        assert_eq!(select(&field).unwrap().range, Some((0, 6)));
+    }
+
+    /// It did all that it was told 0.3 s later. The last of it was the count, which ends before the last two letters: they
+    /// stayed behind the new text, or it went in before them, and Dardo said that it is there.
+    #[test]
+    fn a_page_that_is_busy_gets_no_count_that_is_not_its_own() {
+        let busy = |caret: usize| {
+            let [field, page] = counting("For Ada:\nbread\nmilk", "For Ada:• bread• milk");
+            let field = field.with("AXSelectedTextRange", Attribute::Range(caret, 0));
+            let field = field.deaf_to(&["AXSelectedTextMarkerRange", "AXSelectedTextRange"]);
+            let (since, me) = (Instant::now(), Arc::downgrade(&field));
+            let field = field.meanwhile(move || {
+                let field = me.upgrade().filter(|_| since.elapsed() > Duration::from_millis(300));
+                let Some(field) = field else { return };
+                let range = match field.done().last().map(String::as_str) {
+                    Some("AXSelectedTextRange = 19 from 0") => (0, 19),
+                    Some("AXSelectedTextRange = 0 from 19") => (19, 0),
+                    _ if caret == 0 => (21, 0),
+                    _ => (0, 21),
+                };
+                let _ = field.with("AXSelectedTextRange", Attribute::Range(range.0, range.1));
+            });
+            (field, page)
+        };
+        let (field, _page) = busy(3);
+        let range = select(&field).map(|all| all.range).unwrap_or_default();
+        assert_ne!(range, Some((0, 19)), "two letters are left out");
+        let (field, _page) = busy(0);
+        let field: Handle = field;
+        go_to_end(&field, &Brake::default().ticket());
+        std::thread::sleep(Duration::from_millis(400));
+        assert_eq!(super::selected(&field), Some((21, 0)));
+    }
+
+    /// It draws the lines in view and no others, and the next text would go over these.
+    #[test]
+    fn a_part_of_an_editor_of_code_is_never_told_as_all_of_it() {
+        let [field, _page] = counting("one\ntwo", "onetwo");
+        let field = field.with("AXDOMClassList", Attribute::Text("cm-content".into()));
+        let refused = select(&field).map(drop).map_err(|refused| refused.error);
+        assert_eq!(refused, Err("selection_unverified".into()));
+        assert_eq!(super::selected(&(field as Handle)), Some((3, 0)), "as it was");
+    }
+
+    /// Such an editor puts its caret back, and whoever waits for the selection never sees it.
+    #[test]
+    fn nothing_is_selected_in_an_empty_editor() {
+        for empty in ["\n", "\r\n", "\u{feff}\n", "\u{feff}", "\u{200b}\n"] {
+            let field = FakeElement::new("AXTextArea").of(42).holding(empty);
+            let field = field.around(&[FakeElement::new("AXGroup")]).writing().counting("");
+            let _page = in_a_page(&field);
+            let selection = select(&field).unwrap();
+            assert_eq!(replace(selection, &field, "Hello"), Ok(false), "{empty:?}: with keys");
+            assert_eq!(field.done(), [""; 0]);
+        }
+        // A line that is empty is something in an app.
+        let field = super::tests::field("\n").writing();
+        assert_eq!(select(&field).unwrap().range, Some((0, 1)));
+    }
+
     #[test]
     fn an_app_can_take_a_moment_to_select() {
         let field = field("海棠").writing().late(2);
@@ -641,6 +933,17 @@ mod tests {
         let deaf = super::tests::field("海棠").deaf_to(&["AXSelectedTextRange"]);
         let refused = select(&deaf).map(drop).map_err(|refused| refused.error);
         assert_eq!(refused, Err("selection_unverified".into()));
+    }
+
+    /// The first letter opened a search, which has the keys now. This one has got it all the same.
+    #[test]
+    fn a_field_that_lost_the_keys_gets_one_more_look() {
+        for (late, is_there) in [(5, true), (LOOKS + 5, false)] {
+            let field: Handle = field("").writing().late(late);
+            assert!(field.set("AXSelectedText", Attribute::Text("a".into())));
+            let at = changes(&field, Some(""), BUSY, || false, &Brake::default().ticket());
+            assert_eq!(at.is_some(), is_there);
+        }
     }
 
     #[test]
@@ -661,6 +964,15 @@ mod tests {
         ] {
             assert_eq!(goes_on(holds, caret), Some(caret), "{holds:?}");
         }
+    }
+
+    /// The new words stood before the first one there.
+    #[test]
+    fn the_end_of_several_paragraphs_is_where_their_page_has_it() {
+        let [field, _page] = counting("Dear Ana,\nthe boat", "Dear Ana,the boat");
+        let field: Handle = field.with("AXSelectedTextRange", Attribute::Range(0, 0));
+        go_to_end(&field, &Brake::default().ticket());
+        assert_eq!(super::selected(&field), Some((17, 0)));
     }
 
     #[test]

@@ -5,10 +5,11 @@
 use std::time::Instant;
 
 use dardo_protocol::NotDone;
-use dardo_system::{Answer, Attribute, Facts, Handle, Process, Unanswered};
+use dardo_system::{Facts, Handle, Process};
 
 use super::Runner;
 use super::cancels::goes;
+use super::theirs::said;
 use crate::brake::Ticket;
 use crate::order::{Action, Done, Refusal};
 use crate::question::{MOST, button_of, inside};
@@ -26,7 +27,7 @@ impl Runner {
     /// that goes on, and nothing else is sent to it. `None`: the action is for another
     /// window.
     pub(super) fn in_a_panel(&self, action: &Action, app: Process, ticket: &Ticket) -> Result<Option<Done>, Refusal> {
-        let has_keys = || window_with_keys(&self.desk.glance(app.pid));
+        let has_keys = || said(&self.desk.glance(app.pid), "AXFocusedWindow");
         let front = match has_keys() {
             Ok(Some(front)) if is_for_a_panel(action, &front) => front,
             _ => return Ok(None),
@@ -60,14 +61,6 @@ fn goes_on(panel: &Handle) -> Option<Handle> {
     let mut inside = inside(panel).take(MOST);
     let (button, _) = inside.find(|(_, facts)| facts.id == GOES_ON && facts.enabled)?;
     Some(button)
-}
-
-/// The error: the app does not say.
-fn window_with_keys(app: &Handle) -> Answer<Handle> {
-    match app.ask(&["AXFocusedWindow"]).remove(0) {
-        Err(Unanswered::Failed) => Ok(None),
-        told => Ok(told?.and_then(Attribute::element)),
-    }
 }
 
 /// `front`: the window with the keys. What the panel asks itself hangs on it, as

@@ -4,20 +4,24 @@ use std::time::Instant;
 
 use dardo_lines::Button;
 use dardo_lines::keys::{is_media, is_modifier, is_screenshot};
-use dardo_protocol::Mode;
+use dardo_protocol::{Mode, NotDone};
 use dardo_system::{Facts, Handle, Process};
 
 use super::files::is_in_one;
+use super::letters::OPENS;
 use super::ours::is_us;
 use super::send::only_keys;
 use super::{Runner, no_app};
 use crate::aim::Look;
+use crate::boxes::is_of_chrome;
 use crate::brake::Ticket;
 use crate::echo::terminal;
-use crate::field::{self, Selection};
+use crate::field::{self, Given, Selection};
 use crate::order::{Action, Done, Refusal, Scope};
 use crate::plan::{Route, To};
 use crate::{aim, chords, find};
+
+pub(super) const NOT_SHOWN: &str = "the field does not show this text";
 
 /// No app would do anything with those keys: they are for the sound, the brightness or the music, or take a picture of
 /// the screen.
@@ -113,6 +117,11 @@ impl Runner {
             return self.type_behind(text, process, selection, ticket);
         }
         let root = self.desk.elements(process.pid);
+        if let Some(place) = action.place() {
+            self.works_at(&root, place)?;
+        } else if matches!(action, Action::Press(_) | Action::Hold(_)) {
+            self.wait_for_ours(process.pid, ticket)?;
+        }
         let at = Instant::now();
         if self.held.is_empty() && self.ask(&root, action, ticket)? {
             return Ok(Done::since(at));
@@ -137,27 +146,48 @@ impl Runner {
                 Err(refused) => Err(refused.since(at)),
             };
         }
+        self.brings_ours(&root, ticket);
         // With a key held, it is no text for a field.
         let field = self.held.is_empty().then(|| self.field_of(&root)).flatten();
         let secret = self.is_secret(field.as_ref().map(|(_, facts)| facts), process);
-        let done = match field {
-            Some((field, facts)) if self.insert(process, &field, &facts, text, ticket) => Done::since(at),
-            field => {
-                if let Some((field, _)) = field {
-                    self.is_in_reach(&field, &root, ticket)?;
-                }
-                self.send_behind(&Action::Type(text.into()), process, ticket)?
+        if let Some((field, facts)) = field {
+            let given = self.give(process, &field, &facts, text, Mode::Background, ticket);
+            if given.map_err(|refused| refused.since(at))? {
+                return Ok(Done {
+                    secret,
+                    ..Done::since(at)
+                });
             }
-        };
+            self.is_in_reach(&field, &root, ticket)?;
+        }
+        self.wait_for_ours(process.pid, ticket)?;
+        let done = self.send_behind(&Action::Type(text.into()), process, ticket)?;
         Ok(Done { secret, ..done })
     }
 
-    /// Into a field of this app, without a key. The screen of a terminal says yes to a text that is set in it, and does
-    /// nothing. One that tells late would even show itself without the text for the next half second, for being asked
-    /// right before it.
-    pub(super) fn insert(&self, app: Process, field: &Handle, facts: &Facts, text: &str, ticket: &Ticket) -> bool {
+    /// Into a field of this app, without a key. `false`: keys may try. The screen of a terminal says yes to a text that is
+    /// set in it, and does nothing. One that tells late would even show itself without the text for the next half second,
+    /// for being asked right before it.
+    pub(super) fn give(
+        &self,
+        app: Process,
+        field: &Handle,
+        facts: &Facts,
+        text: &str,
+        mode: Mode,
+        ticket: &Ticket,
+    ) -> Result<bool, Refusal> {
         let is_screen = facts.role == "AXTextArea" && terminal(&*self.desk, To::Process(app.pid)).is_some();
-        !is_screen && field::insert(field, facts, text, ticket)
+        if is_screen {
+            return Ok(false);
+        }
+        match field::give(field, facts, text, ticket) {
+            // Letters would come on top of it.
+            Given::Unseen if mode == Mode::Background && is_of_chrome(field) => {
+                Err(Refusal::saying(NotDone::NotSeen, NOT_SHOWN).unless_stopped(ticket))
+            }
+            given => Ok(given == Given::IsThere),
+        }
     }
 
     /// Whether what is typed there may be a password, or is for nobody else to see.
@@ -174,9 +204,21 @@ impl Runner {
         if let Some(done) = self.in_a_panel(action, process, ticket)? {
             return Ok(done);
         }
+        if let Action::Type(text) = action
+            && let Some(done) = self.type_by_letter(text, process, ticket)?
+        {
+            return Ok(done);
+        }
+        if let Action::Press(keys) = action {
+            self.check_delete(keys, process)?;
+        }
+        if !matches!(action, Action::Press(keys) if keys.ends_with(&["return"])) {
+            self.begun = None;
+        }
         let fitted = self.fitted(action, Some(process.pid), ticket)?;
         let events = self.plan(fitted.as_ref().unwrap_or(action));
         chords::check(&events, &self.held, true)?;
+        self.stays_behind(&events, process.pid)?;
         self.send(&events, Route::all(To::Process(process.pid)), None, ticket)
     }
 
@@ -190,7 +232,10 @@ impl Runner {
                 button: Button::Left,
                 count: 1,
             } => match app.under(*at).and_then(find::target_of) {
-                Some(find::Target::Field(field)) => self.focus(&field, ticket),
+                Some(find::Target::Field(field)) => {
+                    let facts = field.facts();
+                    facts.is_some_and(|facts| self.enter(&field, &facts, app, ticket))
+                }
                 Some(find::Target::Control(control)) => ticket.holds() && control.perform("AXPress"),
                 None => false,
             },
@@ -207,25 +252,37 @@ impl Runner {
                     ["escape"] => "AXCancel",
                     _ => return Ok(false),
                 };
-                app.focused().is_some_and(|element| {
-                    element.can(means) && !is_in_one(&element) && ticket.holds() && element.perform(means)
-                })
+                // Chrome offers to cancel whatever stands in a menu, and does nothing then.
+                let is_true = |element: &Handle| element.can(means) && !is_in_one(element) && !is_of_chrome(element);
+                app.focused()
+                    .is_some_and(|element| is_true(&element) && ticket.holds() && element.perform(means))
             }
             _ => false,
         })
     }
 
     pub(super) fn focus(&mut self, field: &Handle, ticket: &Ticket) -> bool {
+        // For who drives, the app comes to the front.
+        if !self.works_in.is_empty()
+            && let Some((window, _)) = self.window_of(field.pid(), field.clone())
+        {
+            self.makes_main(&window, ticket);
+        }
         let is_set = ticket.holds() && field.focus();
         if is_set {
             self.field = Some(field.clone());
         }
+        // Its page says so a moment later, and the next line goes where the page says that the keys are.
+        if is_set && is_of_chrome(field) {
+            let _ = (0..OPENS).any(|_| field::tells(field, ticket, || self.is_with(field, field.pid())));
+        }
         is_set
     }
 
-    /// The one with the caret, else the one that the last click was on.
+    /// The one with the caret, unless that is where the user writes, else the one that the last click was on.
     pub(super) fn field_of(&self, app: &Handle) -> Option<(Handle, Facts)> {
-        let fields = [app.focused(), self.field.clone()].into_iter().flatten();
+        let focused = app.focused().filter(|_| !self.are_theirs(app));
+        let fields = [focused, self.field.clone()].into_iter().flatten();
         let its_own = fields.filter(|field| field.pid() == app.pid());
         let mut known = its_own.filter_map(|field| field.facts().map(|facts| (field, facts)));
         known.find(|(_, facts)| facts.takes_text())

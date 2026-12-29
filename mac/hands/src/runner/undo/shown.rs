@@ -141,10 +141,10 @@ fn number_of(runner: &Runner, app: Process, area: Option<Rect>) -> Option<u32> {
 
 /// The window comes before the others of its app, and the app stays where it is.
 pub(super) fn comes_first(mac: &OnMac<'_>, app: Process, window: &Handle) {
-    if mac.ticket.holds() {
+    // Behind, what the user reads stays over it.
+    if !mac.runner.makes_main(window, mac.ticket) && mac.ticket.holds() {
         window.set("AXMain", Attribute::Flag(true));
     }
-    // From behind it would come over what the user has in front.
     if mac.ticket.holds() && mac.runner.is_front(app) {
         window.perform("AXRaise");
     }

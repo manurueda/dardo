@@ -41,6 +41,7 @@ struct State {
     again: Option<Duration>,
     told: Option<(Instant, HashMap<String, Attribute>)>,
     is_field: bool,
+    counts: Option<Vec<u16>>,
     form: Option<fn(&str) -> String>,
     is_busy_after: bool,
     hides_what_is_in_it: bool,
@@ -67,6 +68,11 @@ impl State {
     }
 
     fn show(&mut self, name: String, value: Attribute) {
+        if let (Some(counts), Attribute::Range(start, length)) = (&self.counts, &value) {
+            let selected = String::from_utf16_lossy(&counts[*start..start + length]);
+            self.attributes
+                .insert("AXSelectedText".into(), Attribute::Text(selected));
+        }
         match (&*name, value) {
             ("AXSelectedText", Attribute::Text(text)) if self.is_field => self.write(&text),
             (_, value) => {
@@ -175,6 +181,20 @@ impl FakeElement {
         ])
     }
 
+    /// A box of a page that counts this text in it, whatever it says that it holds. To a selection of more it says yes, and
+    /// does nothing. Deaf to `AXSelectedTextMarkerRange`: so it is when it is told to select all that its page has in it.
+    pub fn counting(self: Arc<Self>, text: &str) -> Arc<Self> {
+        self.change(|state| state.counts = Some(text.encode_utf16().collect()))
+    }
+
+    fn select(&self, range: impl FnOnce(usize) -> (usize, usize)) -> bool {
+        let state = self.state();
+        let range = state.counts.as_ref().map(|counts| range(counts.len()));
+        let is_deaf = state.deaf.iter().any(|deaf| deaf == "AXSelectedTextMarkerRange");
+        drop(state);
+        range.is_some_and(|(start, length)| is_deaf || self.set("AXSelectedTextRange", Attribute::Range(start, length)))
+    }
+
     /// Gives whatever is written in it a form of its own.
     pub fn writing_as(self: Arc<Self>, form: fn(&str) -> String) -> Arc<Self> {
         self.change(|state| state.form = Some(form))
@@ -215,6 +235,11 @@ impl FakeElement {
         self.change(|state| {
             state.silent.insert(name.into(), why);
         })
+    }
+
+    /// Not silent any more.
+    pub fn answering(self: Arc<Self>) -> Arc<Self> {
+        self.change(|state| state.silent.clear())
     }
 
     /// `AXScrollToVisible` brings it there.
@@ -299,6 +324,19 @@ impl Element for FakeElement {
         Ok(caret.and_then(Attribute::element))
     }
 
+    fn in_page(&self) -> Option<String> {
+        let counts = self.state().counts.clone();
+        counts.map(|counts| String::from_utf16_lossy(&counts))
+    }
+
+    fn select_all(&self) -> bool {
+        self.select(|all| (0, all))
+    }
+
+    fn go_to_end(&self) -> bool {
+        self.select(|all| (all, 0))
+    }
+
     /// What it has under that name is all there is to find: of the wanted
     /// kind, when that is headings, and with the words.
     fn search(&self, key: &str, words: Option<&str>, most: usize) -> Answer<Vec<Handle>> {
@@ -330,7 +368,10 @@ impl Element for FakeElement {
         if state.is_busy_after && matches!(value, Attribute::Text(_)) {
             state.silent.insert("AXValue".into(), Unanswered::NoReply);
         }
-        if state.deaf.iter().any(|deaf| deaf == name) {
+        let is_deaf = state.deaf.iter().any(|deaf| deaf == name);
+        let counts = state.counts.as_ref().map(Vec::len);
+        let is_beyond = |range: (usize, usize)| counts.is_some_and(|counts| range.0 + range.1 > counts);
+        if is_deaf || value.clone().range().is_some_and(is_beyond) {
             return true;
         }
         match state.late {
@@ -361,10 +402,10 @@ impl Element for FakeElement {
     fn at(&self, point: Point) -> Option<Handle> {
         let me: Handle = self.me.upgrade()?;
         let hides = self.state().hides_what_is_in_it;
-        let children = if hides { vec![] } else { me.children() };
-        let deeper = children.into_iter().rev().find_map(|child| child.at(point));
-        let here = me.facts()?.area.is_some_and(|area| area.contains(point));
-        deeper.or(here.then_some(me))
+        let deeper = me.children().into_iter().rev().find_map(|child| child.at(point));
+        // It says so for what hangs out of it as well.
+        let here = hides && deeper.is_some() || me.facts()?.area.is_some_and(|area| area.contains(point));
+        deeper.filter(|_| !hides).or(here.then_some(me))
     }
 
     fn is(&self, other: &dyn Element) -> bool {
@@ -395,6 +436,8 @@ struct On {
     typing: Answer<i32>,
     types_in_secret: bool,
     touches: u32,
+    swipes: u32,
+    visits: HashMap<i32, u32>,
     elements: HashMap<i32, Handle>,
     looks: usize,
 }
@@ -418,6 +461,8 @@ impl Default for FakeDesk {
                 typing: Err(Unanswered::NoReply),
                 types_in_secret: false,
                 touches: 0,
+                swipes: 0,
+                visits: HashMap::new(),
                 elements: HashMap::new(),
                 looks: 0,
             }),
@@ -489,7 +534,9 @@ impl FakeDesk {
     }
 
     pub fn bring_forward(&self, pid: i32) {
-        self.on().front = Some(pid);
+        let mut on = self.on();
+        on.front = Some(pid);
+        *on.visits.entry(pid).or_default() += 1;
     }
 
     /// What the system says of who gets the keys. By default it does not.
@@ -500,6 +547,11 @@ impl FakeDesk {
     /// A password field has the keys, or no longer.
     pub fn type_in_secret(&self, secret: bool) {
         self.on().types_in_secret = secret;
+    }
+
+    /// The user goes to another desktop with three fingers.
+    pub fn swipe(&self) {
+        self.on().swipes += 1;
     }
 
     /// The user presses a key or a button, wherever that is.
@@ -622,6 +674,14 @@ impl Desk for FakeDesk {
 
     fn touches(&self) -> u32 {
         self.on().touches
+    }
+
+    fn swipes(&self) -> u32 {
+        self.on().swipes
+    }
+
+    fn visits(&self, pid: i32) -> u32 {
+        self.on().visits.get(&pid).copied().unwrap_or_default()
     }
 
     fn process(&self, pid: i32) -> Option<Process> {
