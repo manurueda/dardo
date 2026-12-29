@@ -2556,8 +2556,8 @@ again.first = "justo después"
 # en: repeats the last scroll, volume or brightness
 again.does = "repite la página, el volumen o el brillo"
 
-# en: In the app in front, Claude sees no passwords, cards or codes
-sees_no_secrets.does = "En la app de delante, Claude no ve contraseñas, tarjetas ni códigos"
+# en: In the app in front, the AI sees no passwords, cards or codes
+sees_no_secrets.does = "En la app de delante, la IA no ve contraseñas, tarjetas ni códigos"
 
 [learn.mac]
 # en: Your Mac
@@ -2676,6 +2676,13 @@ what_it_remembers.says = "¿Qué recuerdas de mí?"
 # en: shows you all of it
 what_it_remembers.does = "te lo enseña todo"
 
+# en: What do you know about Marta?
+about_somebody.says = "¿Qué sabes de Marta?"
+# en: once you have told it who she is
+about_somebody.first = "cuando ya le has dicho quién es"
+# en: opens what it keeps about her
+about_somebody.does = "abre lo que guarda de ella"
+
 # en: Forget that I use Safari
 forget_one.says = "Olvida que uso Safari"
 # en: after you told it
@@ -2708,8 +2715,8 @@ only_what_you_say.does = "Guarda solo lo que le dices tú"
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "Nunca guarda contraseñas, códigos, claves ni tarjetas"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "Está en un archivo de tu Mac, y va a Claude con lo que le pides"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "Está en un archivo de tu Mac, y va a la IA con lo que le pides"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "Lo que recuerda no da permiso para nada: antes de pagar pregunta igual"
@@ -2799,6 +2806,13 @@ behind_my_windows.says = "Déjame usar el Mac mientras trabajas"
 behind_my_windows.first = "cuando lo necesites"
 # en: from now on, it is yours
 behind_my_windows.does = "desde ahora, es tuyo"
+
+# en: Tell me when the download is over
+when_it_is_over.says = "Avísame cuando acabe la descarga"
+# en: or the tests in the terminal
+when_it_is_over.first = "o las pruebas de la terminal"
+# en: waits, and tells you how it went
+when_it_is_over.does = "espera, y te dice cómo ha ido"
 
 # en: Every 10 minutes, see if Ana wrote
 every_so_often.says = "Cada 10 minutos mira si ha escrito Ana"
