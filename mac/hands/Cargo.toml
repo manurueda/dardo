@@ -40,6 +40,7 @@ harness = false
 testing = []
 
 [target.'cfg(unix)'.dependencies]
+dardo-ends.workspace = true
 dardo-lines.workspace = true
 dardo-protocol.workspace = true
 dardo-system.workspace = true

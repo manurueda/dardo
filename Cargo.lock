@@ -620,6 +620,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "dardo-ends"
+version = "0.0.0"
+dependencies = [
+ "dardo-lines",
+ "dardo-protocol",
+]
+
+[[package]]
 name = "dardo-eyes"
 version = "0.0.0"
 dependencies = [
@@ -671,6 +679,7 @@ name = "dardo-hands"
 version = "0.0.0"
 dependencies = [
  "block2",
+ "dardo-ends",
  "dardo-hands",
  "dardo-lines",
  "dardo-protocol",
@@ -1010,6 +1019,7 @@ version = "0.0.0"
 dependencies = [
  "base64",
  "dardo-data",
+ "dardo-ends",
  "dardo-gate",
  "dardo-instant",
  "dardo-kernel",
@@ -1089,6 +1099,7 @@ name = "dardo-system"
 version = "0.0.0"
 dependencies = [
  "block2",
+ "dardo-ends",
  "dardo-lines",
  "dardo-system",
  "dispatch2",

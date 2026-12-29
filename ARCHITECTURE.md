@@ -453,6 +453,7 @@ A crate uses only those below it.
 | `writer` | The words of a text that grows while the user says it |
 | `gate` | Allow, ask or deny a line. One agent acts at a time, and a picture shows only what it may |
 | `undo` | How each line is taken back, and what became of that |
+| `ends` | What is at work on the computer and ends by itself, and how one knows that it is over: by a file, a program, the title of a tab |
 | `knows` | What Dardo knows of its user, as a file that they can read and change: sentences, and a card for each name |
 | `http` | The one HTTP client: limits, streams, errors without secrets |
 | `vault` | The safe place that a system has for passwords, for the keys that the user gave Dardo: Keychain, Credential Manager, a keyring |

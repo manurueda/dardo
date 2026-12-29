@@ -2,6 +2,7 @@
 
 use std::sync::LazyLock;
 
+use dardo_protocol::brain::RepeatKind;
 use dardo_text::pattern::{Flags, Pattern, group};
 use dardo_text::text::{int, is_printable, is_space, len, lower, quoted, squash, strip};
 
@@ -51,9 +52,9 @@ const ALIASES: [(&str, &str); 21] = [
 ];
 
 /// All verbs but the ones that draw.
-const VERBS: [&str; 25] = [
+const VERBS: [&str; 26] = [
     "cancel", "choose", "click", "copy", "done", "double", "drag", "every", "focus", "hold", "inspect", "move", "note",
-    "open", "point", "press", "release", "repeat", "report", "say", "scroll", "tab", "task", "type", "wait",
+    "open", "point", "press", "release", "repeat", "report", "say", "scroll", "tab", "task", "type", "wait", "watch",
 ];
 
 /// Bullets, a number or backticks before a line.
@@ -150,6 +151,7 @@ impl Verb {
             Verb::Done(_) => "done",
             Verb::Note(_) => "note",
             Verb::Task(_) => "task",
+            Verb::Repeat(Repeating::Begins(every)) if every.kind == RepeatKind::Watches => "watch",
             Verb::Repeat(Repeating::Begins(_)) => "every",
             Verb::Repeat(Repeating::Changes { .. }) => "repeat",
             Verb::Point(..) => "point",
@@ -261,11 +263,13 @@ impl Grammar<'_> {
             "report" if rest.is_empty() => Ok(Verb::Report),
             "wait" => wait(rest),
             "task" => task(rest),
-            // "Every time you click there", "repeat after me".
+            // "Every time you click there", "repeat after me", "watch the film".
             "every" if is_capital || !begins_with_number(rest) => Err(No::Prose),
             "repeat" if is_capital || !repeating::is_of_one(rest) => Err(No::Prose),
+            "watch" if is_capital || !repeating::is_watch(rest) => Err(No::Prose),
             "every" => Ok(Verb::Repeat(repeating::every(rest)?)),
             "repeat" => Ok(Verb::Repeat(repeating::changes(rest)?)),
+            "watch" => Ok(Verb::Repeat(repeating::watch(rest)?)),
             _ => self.drawn(verb, rest, is_capital),
         }
     }
@@ -596,6 +600,7 @@ mod tests {
             "task add \"at nine\"",
             "every 600 tell \"at nine\"",
             "repeat r_1 stop",
+            "watch download",
             "point 5 5",
             "box 0 0 50 50",
             "highlight 0 0 50 50",

@@ -23,6 +23,7 @@ members = [
   "brain/http",
   "brain/picture",
   "brain/undo",
+  "brain/ends",
   "brain/gate",
   "brain/writer",
   "brain/list",
@@ -68,6 +69,7 @@ dardo-protocol = { path = "protocol" }
 dardo = { path = "brain/cli", default-features = false }
 dardo-gate = { path = "brain/gate" }
 dardo-undo = { path = "brain/undo" }
+dardo-ends = { path = "brain/ends" }
 dardo-writer = { path = "brain/writer" }
 dardo-list = { path = "brain/list" }
 dardo-knows = { path = "brain/knows" }

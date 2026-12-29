@@ -443,6 +443,7 @@ pub fn repeating(count: usize) -> View {
         until: None,
         app: app.map(String::from),
         seen: None,
+        thing: None,
     };
     let look = Repeat {
         until: Some(RepeatUntil::Is("Ada has written".into())),
@@ -467,6 +468,27 @@ pub fn repeating(count: usize) -> View {
     ];
     View {
         repeats: Arc::new(all.into_iter().take(count).collect()),
+        ..ready()
+    }
+}
+
+/// They wait for a film to come in. Nobody knows when it is here.
+pub fn waiting() -> View {
+    let film = Repeat {
+        id: "r_1".into(),
+        what: "I tell you when the film is here".into(),
+        short: None,
+        kind: RepeatKind::Watches,
+        every: 600,
+        next: NOW + 300.0,
+        state: RepeatState::Waits,
+        until: Some(RepeatUntil::Is("The film is here".into())),
+        app: Some("Safari".into()),
+        seen: None,
+        thing: Some("a file".into()),
+    };
+    View {
+        repeats: Arc::new(vec![film]),
         ..ready()
     }
 }

@@ -17,6 +17,7 @@ dardo-kernel.workspace = true
 dardo-language.workspace = true
 dardo-lines.workspace = true
 dardo-models.workspace = true
+dardo-protocol.workspace = true
 dardo-providers.workspace = true
 dardo-server.workspace = true
 dardo-speech.workspace = true
@@ -38,7 +39,6 @@ dardo-eyes = { workspace = true, features = ["testing"] }
 dardo-http = { workspace = true, features = ["testing"] }
 dardo-kernel = { workspace = true, features = ["testing"] }
 dardo-picture.workspace = true
-dardo-protocol.workspace = true
 dardo-stage = { workspace = true, features = ["testing"] }
 dardo-system = { workspace = true, features = ["testing"] }
 dardo-update = { workspace = true, features = ["testing"] }

@@ -130,7 +130,7 @@ async fn what_is_to_be_said_comes_at_its_times() {
 }
 
 /// So much of their plan is used, and it begins anew in so many seconds.
-fn used(world: &World, percent: u32, seconds: f64) {
+pub(super) fn used(world: &World, percent: u32, seconds: f64) {
     let all = vec![Limit {
         hours: 5,
         percent,
@@ -140,13 +140,13 @@ fn used(world: &World, percent: u32, seconds: f64) {
 }
 
 /// The models run on that plan: when one of them fails, it has no more.
-fn on_the_plan(world: &World, model: &ScriptedModel) {
+pub(super) fn on_the_plan(world: &World, model: &ScriptedModel) {
     for plan in [&world.services.decider.plan, &model.plan] {
         plan.replace(Some(world.place.config.limits.clone()));
     }
 }
 
-fn no_more() -> DecideError {
+pub(super) fn no_more() -> DecideError {
     DecideError::Malformed("You've hit your limit".into())
 }
 

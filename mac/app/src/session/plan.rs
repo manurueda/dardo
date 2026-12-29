@@ -94,6 +94,7 @@ impl Plan {
             "tokens",
             "undo",
             "draw",
+            "ends",
         ]);
         can.extend(self.drawings_seen.then_some("draw.visible"));
         SessionCreate {

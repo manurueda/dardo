@@ -13,11 +13,14 @@ mod own;
 mod place;
 mod process;
 mod reopen;
+mod runs;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;
 mod tidy;
 mod under;
 
+#[cfg(target_os = "macos")]
+mod awake;
 #[cfg(target_os = "macos")]
 mod ax;
 #[cfg(target_os = "macos")]
@@ -35,6 +38,8 @@ mod others;
 #[cfg(target_os = "macos")]
 mod ours;
 #[cfg(target_os = "macos")]
+mod programs;
+#[cfg(target_os = "macos")]
 mod visits;
 
 pub use behind::AROUND_A_PAGE;
@@ -44,8 +49,11 @@ pub use own::OwnWindows;
 pub use place::{Display, Mapping, Point, Rect};
 pub use process::Process;
 pub use reopen::Reopen;
+pub use runs::{Exits, Runs};
 pub use tidy::tidy_after;
 
+#[cfg(target_os = "macos")]
+pub use awake::Awake;
 #[cfg(target_os = "macos")]
 pub use event::{EVENT_TAG, address};
 #[cfg(target_os = "macos")]
@@ -60,3 +68,5 @@ pub use main_thread::{ask_on_main, spawn_on_main};
 pub use others::show_to_others;
 #[cfg(target_os = "macos")]
 pub use ours::{OVERLAY_ID, Ours, PRIVATE_ID};
+#[cfg(target_os = "macos")]
+pub use programs::Programs;

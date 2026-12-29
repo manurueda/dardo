@@ -115,6 +115,7 @@ impl World {
                     Box::pin(async move { picture?.await.ok() })
                 }
             }),
+            at_work: Box::new(|_| panic!("nobody asks for that here")),
         };
         let (session, told) = Session::open(Plan::of(settings), app.told, devices);
         let session = Rc::new(session);

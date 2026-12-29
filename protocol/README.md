@@ -204,6 +204,17 @@ is so, or one has something to say, `repeat.found` comes: show it until the user
 seen it, and with `again` only for a while, since it says so anew the next time. What
 they change with the mouse goes back in `repeat.change`.
 
+An app that can tell what is at work on the computer and ends by itself says `ends`:
+a download, a command in a terminal, an agent in one of its tabs. When the user wants to
+hear when one is over, the brain asks for all of them with `at_work`. With several it asks
+the user which one they mean, by the names in the answer: no model gets these. The one that
+it waits for comes back in `repeats.now` as `thing`, also after a restart. Follow it from
+then on, as cheaply as the system lets you, and say in `repeat.sign` what happens there. No
+clock runs for it, and no picture leaves the computer before something does. `rests` says
+only that a look is worth it now, and `moves` that it went on after all. When you can tell
+nothing of it any more, `lost` says so: then the brain looks now and then, as it does for
+an app without `ends`.
+
 An app that can show another app by itself, also behind the windows of others, says
 `ax.looks`. A look at that app then takes nothing away from what the user is at: the
 brain asks for its picture with `looks`, and nothing comes to the front. While they

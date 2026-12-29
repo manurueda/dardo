@@ -192,6 +192,7 @@ fn main() {
         ("repeats-1", samples::repeating(1)),
         ("repeats-3", samples::repeating(3)),
         ("repeats-now", is_at_it(samples::repeating(1))),
+        ("repeats-wait", samples::waiting()),
     ] {
         let name = format!("icon-{name}");
         if is_wanted(&name) {

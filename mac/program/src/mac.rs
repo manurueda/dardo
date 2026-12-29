@@ -10,11 +10,13 @@ use std::thread::{self, JoinHandle};
 use dardo_app::{Guard, Running};
 use dardo_eyes::{Eyes, Options, Seen, Sight};
 use dardo_hands::{
-    Hands, Itself, Layout, MacWorkspace, Quartz, Runner, Stops, Stroke, Takeover, Tap, Tell, Tolerance, names_open_now,
+    Hands, Itself, Layout, MacWorkspace, Quartz, Runner, Stops, Stroke, Takeover, Tap, Tell, Tolerance, at_work,
+    follow, names_open_now,
 };
 use dardo_kernel::job::off_thread;
 use dardo_lines::itself::Part;
-use dardo_system::{Desk, Internet, OwnWindows, Window};
+use dardo_protocol::ends::{AtWork, Sign};
+use dardo_system::{Awake, Desk, Internet, OwnWindows, Programs, Window, tidy_after};
 use dardo_ui::Asked;
 use dardo_voice::{Access, Permission};
 use futures_util::future::{FutureExt, LocalBoxFuture};
@@ -120,6 +122,19 @@ impl dardo_app::Mac for Mac {
     fn open_now(&self) -> LocalBoxFuture<'static, Vec<String>> {
         let desk = self.desk.clone();
         off_thread(move || names_open_now(&*desk, None)).boxed_local()
+    }
+
+    fn at_work(&self, of: String) -> LocalBoxFuture<'static, Vec<AtWork>> {
+        let desk = self.desk.clone();
+        off_thread(move || tidy_after(|| at_work(&*desk, &Programs, &of))).boxed_local()
+    }
+
+    fn follow(&self, thing: &str, tell: Box<dyn Fn(Sign, bool) + Send + Sync>) -> Running {
+        Box::new(follow(self.desk.clone(), Arc::new(Programs), thing, tell))
+    }
+
+    fn stay_awake(&self) -> Option<Running> {
+        Some(Box::new(Awake::new("It tells you when something is over")?))
     }
 
     fn clicks(&self) -> u32 {

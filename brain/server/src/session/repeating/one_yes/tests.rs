@@ -1846,7 +1846,7 @@ async fn an_old_one_asks_once_at_its_next_turn() {
         let Verb::Repeat(Repeating::Begins(every)) = line(&format!("every 600 do {}", quote(what))).verb else {
             panic!("{what}")
         };
-        let wish = Wish::of(every, |_, _| now());
+        let wish = Wish::of(*every, |_, _| now());
         world
             .services
             .repeats

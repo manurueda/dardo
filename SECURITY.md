@@ -52,6 +52,13 @@ What counts, above all:
   yours lie over them: from the first line that goes there until what you asked for is
   through. What has to be black is black in them, too. What your windows cover of any
   other app is in none of them.
+- **What you wait for.** To tell you when a download, a command or an agent is
+  through, Dardo asks macOS once for the files that your browsers write, the commands
+  in your terminals and the titles of your tabs, and then once a second for that one
+  alone. It reads nothing of what is in a file or in a terminal. The names stay on
+  your Mac: you see them when it has to ask which one you mean. A model hears only
+  that it is a download in Chrome, say, and when nobody can say how it ended, it gets
+  one picture of its app.
 - **Which apps keep passwords.** On a Mac, Dardo knows them by a list (`closed.rs` in
   `brain/lines`): it opens them and does not look into them, and no line copies, cuts
   or drags out of them. One that is not in the list looks like any other app, and on

@@ -26,6 +26,7 @@ mod stuck;
 mod to_do;
 mod unseen;
 mod updating;
+mod waits;
 mod welcome;
 mod whats_new;
 mod yielding;

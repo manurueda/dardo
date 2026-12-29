@@ -10,6 +10,7 @@ use dardo_protocol::brain::RepeatUntil;
 use dardo_repeat::{ONE_YES, Wish, says_the_same};
 
 use super::on_the_clock;
+use super::watching::is_so;
 
 /// What they say yes to comes first, and when it ends comes last. It has to stand on its card as a whole, so here it is
 /// twice: in one sentence, and in parts for a card with more room. See [`Client::fits`](crate::session::client::Client::fits).
@@ -18,7 +19,7 @@ pub fn question(texts: &Texts, wish: &Wish, message: &Message) -> (String, ToSen
     let Message { to, app, words } = message;
     let text = what_goes_out(texts, words);
     let time = texts.clock.how_often(wish.every);
-    let sees = wish.is.as_deref().map(|is| writing.quoted(is));
+    let sees = wish.is.as_ref().map(|_| writing.quoted(&is_so(texts, wish)));
     let (sentence, how) = match (sees, wish.until()) {
         (Some(sees), _) if wish.then.is_some() && wish.always => {
             (says.send_each_so(app, &text, &sees, to), says.card_each_so(&sees))
@@ -133,7 +134,7 @@ mod tests {
             panic!("{line:?}")
         };
         let message = every.sends.clone().unwrap();
-        (Wish::of(every, |_, _| now()), message)
+        (Wish::of(*every, |_, _| now()), message)
     }
 
     #[tokio::test(start_paused = true)]

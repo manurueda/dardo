@@ -12,6 +12,10 @@ use dardo_protocol::brain::{Repeat as Shown, RepeatKind, RepeatState, RepeatTo, 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+pub use self::watching::{On, Said};
+
+mod watching;
+
 /// In seconds. Nobody can follow anything quicker, and for what comes less than once a day there are calendars.
 pub const SHORTEST: u32 = 10;
 pub const LONGEST: u32 = 24 * 60 * 60;
@@ -62,6 +66,9 @@ pub struct Wish {
     /// The app that it is about, by its name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub app: Option<String>,
+    /// What it waits for until that is over. `None`: no app can tell, so somebody looks every so often.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub on: Option<On>,
     /// What they want sent by it, where they are asked before each one. This is no yes to it: see [`Repeat::agreed`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sends: Option<Message>,
@@ -108,6 +115,9 @@ pub struct Repeat {
     /// Its turn goes on and is counted already: the message is out.
     #[serde(skip)]
     is_counted: bool,
+    /// What the app said of the thing that it waits for.
+    #[serde(skip)]
+    said: Option<Said>,
 }
 
 /// Their yes to a message that goes out by itself.
@@ -159,6 +169,8 @@ pub enum Came {
     Stopped,
     /// Nobody could do it, or look.
     Nothing,
+    /// The app says that it is over, or rests, and nobody can say that this is what they wait for.
+    Ended,
     /// The same, and nobody could the next time either. Why, for the user.
     Never(String),
 }
@@ -171,6 +183,8 @@ pub enum Over {
     Enough,
     /// It came to nothing each time.
     InVain,
+    /// As the app said: see [`Repeat::said`].
+    Ended,
     /// It would each time, and this is why.
     Never(String),
 }
@@ -217,6 +231,7 @@ impl Wish {
             then: line.then,
             until: line.until.map(|until| ends(until, clock)),
             app: line.app,
+            on: None,
             sends: line.sends,
         }
     }
@@ -282,16 +297,25 @@ impl Wish {
         let is = self.is.clone()?;
         let what = match self.kind {
             RepeatKind::Does => is,
-            RepeatKind::Looks | RepeatKind::Tells => self.what.clone(),
+            RepeatKind::Looks | RepeatKind::Tells | RepeatKind::Watches => self.what.clone(),
+        };
+        let kind = match self.kind {
+            RepeatKind::Watches => RepeatKind::Watches,
+            RepeatKind::Looks | RepeatKind::Does | RepeatKind::Tells => RepeatKind::Looks,
         };
         Some(Wish {
             what,
             short: None,
-            kind: RepeatKind::Looks,
+            kind,
             then: None,
             sends: None,
             ..self.clone()
         })
+    }
+
+    /// Also after it was so. A thing that is over is over.
+    fn goes_on(&self) -> bool {
+        self.always && self.on.is_none()
     }
 
     /// When it ends by itself, for the user.
@@ -374,7 +398,10 @@ impl Repeat {
 
     /// When it is due. The clock on the wall may have been put back since that was written down.
     fn due_at(&self, now: f64) -> f64 {
-        self.next.min(now + self.every().max(self.away()))
+        match self.rests() {
+            true => f64::INFINITY,
+            false => self.next.min(now + self.every().max(self.away())),
+        }
     }
 
     /// The time until which they want it.
@@ -391,13 +418,14 @@ impl Repeat {
     }
 
     fn speaks(&self) -> bool {
-        self.wish.kind == RepeatKind::Tells
+        self.wish.kind == RepeatKind::Tells || self.is_said()
     }
 
     /// Whether more than one of its turns had to be left out before this moment: they were at work with Dardo, the screen was
     /// locked, or the computer slept. Whatever its last look saw is old.
     pub fn is_long_ago(&self, now: f64) -> bool {
-        self.in_vain > 0 || now - self.since > (2.0 * self.every()).max(LONG_AGO)
+        let is_left_out = now - self.since > (2.0 * self.every()).max(LONG_AGO);
+        self.in_vain > 0 || is_left_out && !self.rests()
     }
 
     /// Something is to be said now.
@@ -557,7 +585,7 @@ impl Repeats {
         }
         let next = match wish.kind {
             RepeatKind::Tells => now + f64::from(wish.every),
-            RepeatKind::Looks | RepeatKind::Does => now,
+            RepeatKind::Looks | RepeatKind::Does | RepeatKind::Watches => now,
         };
         // They have just asked for it: when the first look does not show the place, they are there to hear it.
         let unseen = IN_VAIN - 1;
@@ -572,19 +600,21 @@ impl Repeats {
         self.last = Some((id.clone(), now));
         let one = Repeat {
             id,
-            wish,
             asked: now,
             since: now,
             next,
             seen: None,
             in_vain: 0,
             unseen,
-            at_once: true,
+            // Nobody has to look for what the app tells.
+            at_once: wish.on.is_none(),
             agreed: agreed.map(Yes::to),
             asks_each: false,
             sent: None,
             heard,
             is_counted: false,
+            said: None,
+            wish,
         };
         self.all.splice(at..(at + 1).min(self.all.len()), [one]);
         Ok(&self.all[at])
@@ -647,7 +677,7 @@ impl Repeats {
             .iter()
             .filter(|one| !self.is_at_it(one))
             .filter_map(Repeat::ends_at);
-        turns.chain(ends).min_by(f64::total_cmp)
+        turns.chain(ends).filter(|at| at.is_finite()).min_by(f64::total_cmp)
     }
 
     /// What is to be said now. Nothing has to be done for that, so it waits for no other. True: it comes again. What comes
@@ -657,6 +687,12 @@ impl Repeats {
     pub fn says(&mut self, now: f64, held: f64) -> Vec<(Repeat, bool)> {
         let (mut said, mut over) = (vec![], vec![]);
         for one in self.all.iter_mut().filter(|one| one.has_to_speak(now)) {
+            if one.is_said() {
+                self.last = Some((one.id.clone(), now));
+                said.push((one.clone(), false));
+                over.push(one.id.clone());
+                continue;
+            }
             let is_late = one.next + LATE + held < now;
             (one.since, one.next) = (now, now + one.every());
             if is_late && !matches!(one.wish.until, Some(RepeatUntil::Times(1))) {
@@ -695,7 +731,7 @@ impl Repeats {
         one.in_vain = match came {
             Came::Nothing | Came::Never(_) => one.in_vain + 1,
             Came::Stopped => one.in_vain,
-            Came::NotYet(_) | Came::Unseen | Came::IsSo | Came::Done => 0,
+            Came::NotYet(_) | Came::Unseen | Came::IsSo | Came::Done | Came::Ended => 0,
         };
         let rests = match came {
             Came::Nothing => one.away(),
@@ -705,7 +741,7 @@ impl Repeats {
         one.unseen = match came {
             Came::Unseen => one.unseen.saturating_add(1),
             Came::NotYet(_) | Came::IsSo => 0,
-            Came::Done | Came::Stopped | Came::Nothing | Came::Never(_) => one.unseen,
+            Came::Done | Came::Stopped | Came::Nothing | Came::Never(_) | Came::Ended => one.unseen,
         };
         let is_heard = matches!(came, Came::IsSo | Came::Done);
         if came == Came::IsSo {
@@ -714,9 +750,10 @@ impl Repeats {
         let over = match came {
             Came::Nothing => (one.in_vain >= IN_VAIN).then_some(Over::InVain),
             Came::Never(why) => Some(Over::Never(why)),
+            Came::Ended => Some(Over::Ended),
             Came::Stopped => None,
             // What follows is still to be done, and Dardo may end before that: see [`Repeats::is_through`].
-            Came::IsSo if !one.wish.always => one.wish.then.is_none().then_some(Over::IsSo),
+            Came::IsSo if !one.wish.goes_on() => one.wish.then.is_none().then_some(Over::IsSo),
             Came::Unseen => one.counts().then_some(Over::Enough),
             Came::NotYet(seen) => {
                 one.seen = seen.or(one.seen.take());
@@ -732,7 +769,7 @@ impl Repeats {
 
     /// What it waited for was so, and what follows is done or told. It is over, unless they want it always.
     pub fn is_through(&mut self, id: &str) {
-        self.all.retain(|one| one.id != id || one.wish.always);
+        self.all.retain(|one| one.id != id || one.wish.goes_on());
     }
 
     /// Its last look did not show the place where it would be seen, and they should hear of that: nobody else would tell
@@ -831,7 +868,7 @@ impl Repeats {
             short: one.wish.short.clone(),
             kind: one.wish.kind,
             every: one.wish.every,
-            next: one.due_at(now),
+            next: Some(one.due_at(now)).filter(|at| at.is_finite()).unwrap_or(one.next),
             state: match held && one.due_at(now) <= now {
                 _ if self.is_at_it(one) => RepeatState::Busy,
                 true => RepeatState::Held,
@@ -840,10 +877,13 @@ impl Repeats {
             until: one.wish.until(),
             app: one.wish.app.clone(),
             seen: one.seen.clone(),
+            thing: one.wish.on.as_ref().map(|on| on.thing.clone()),
         };
         let mut all: Vec<Shown> = self.all.iter().map(shown).collect();
         all.sort_by(|a, b| {
-            let is_later = |one: &Shown| one.state != RepeatState::Busy;
+            // One that rests has no time, and comes last.
+            let rests = |one: &Shown| one.state == RepeatState::Waits && one.thing.is_some();
+            let is_later = |one: &Shown| (one.state != RepeatState::Busy, rests(one));
             is_later(a).cmp(&is_later(b)).then(a.next.total_cmp(&b.next))
         });
         RepeatsNow { all }
@@ -860,9 +900,16 @@ impl Repeats {
             };
             let sends = one.message().into_iter().map(|message| format!(" {message}: {yes}"));
             let more: String = is.chain(then).chain(sends).collect();
-            format!("{} every {} s: {}{more}", one.id, one.wish.every, quote(&one.wish.what))
+            let Wish { kind, every, what, .. } = &one.wish;
+            match kind {
+                // What they read there has a name in it that is only theirs.
+                RepeatKind::Watches => format!("{} waits{more}", one.id),
+                _ => format!("{} every {every} s: {}{more}", one.id, quote(what)),
+            }
         };
-        self.all.iter().map(told).collect()
+        // Its end has come, and what follows is done now.
+        let is_through = |one: &&Repeat| self.is_doing(&one.id) && one.wish.then.is_some() && !one.wish.goes_on();
+        self.all.iter().filter(|one| !is_through(one)).map(told).collect()
     }
 
     fn is_at_it(&self, one: &Repeat) -> bool {
@@ -898,7 +945,11 @@ fn has_time(until: Option<&RepeatUntil>, now: f64) -> Result<(), Refused> {
 }
 
 fn is_the_same(one: &Wish, other: &Wish) -> bool {
-    one.kind == other.kind && says_the_same(&one.what, &other.what)
+    let is_of_the_same = match (&one.on, &other.on) {
+        (Some(one), Some(other)) => one.thing == other.thing,
+        _ => says_the_same(&one.what, &other.what),
+    };
+    one.kind == other.kind && is_of_the_same
 }
 
 /// "See whether Ada has written" and "see whether Ada has written." are one.
@@ -928,6 +979,7 @@ mod tests {
             then: None,
             until: None,
             app: None,
+            on: None,
             sends: None,
         }
     }
@@ -1055,7 +1107,7 @@ mod tests {
             panic!("no line")
         };
         match line.verb {
-            dardo_lines::Verb::Repeat(dardo_lines::repeating::Repeating::Begins(every)) => every,
+            dardo_lines::Verb::Repeat(dardo_lines::repeating::Repeating::Begins(every)) => *every,
             _ => panic!("{line:?}"),
         }
     }

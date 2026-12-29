@@ -31,6 +31,7 @@ pub use self::one_yes::{Answer, OneYes, TAKES_ITS_TIME};
 use self::one_yes::{SURE, SURE_AGAIN, is_a_terminal, is_in, is_sure_of};
 use self::question::{one_more, question};
 use self::said::is_said;
+pub use self::watching::{Which, hears};
 use super::agreed;
 use super::asked::Theirs;
 use super::board::Ending;
@@ -45,8 +46,10 @@ use super::workplace::{Looker, Workplace};
 mod one_yes;
 mod question;
 mod said;
+mod watching;
 mod written;
 
+const NOT_OURS: &str = "only the app of this program changes what is done again and again";
 /// While something is in the way it looks so often whether it is gone.
 const IN_THE_WAY: Duration = Duration::from_secs(2);
 /// It never sleeps longer at once: the timers stand still while the computer sleeps, and the time goes on.
@@ -113,10 +116,18 @@ pub async fn wants(
     let asks = Asks { place, turn, said };
     match line {
         Repeating::Begins(every) if !is_theirs(&every, said) => Err(NOT_THEIRS.into()),
-        Repeating::Begins(mut every) => match every.sends.take() {
-            Some(message) => asks.begins(Wish::of(every, Moment::next), message, asks_first).await,
-            None => begins(place, Wish::of(every, Moment::next)),
-        },
+        Repeating::Begins(mut every) => {
+            let message = every.sends.take();
+            let (wish, how) = match every.kind {
+                RepeatKind::Watches => watching::wish(place, *every).await?,
+                _ => (Wish::of(*every, Moment::next), String::new()),
+            };
+            let begun = match message {
+                Some(message) => asks.begins(wish, message, asks_first).await,
+                None => begins(place, wish),
+            };
+            begun.map(|begun| begun + &how)
+        }
         Repeating::Changes { id, to: Change::Stop } if id == ALL => {
             let repeats = place.services.repeats();
             Ok(format!("{} stopped", repeats.change(Repeats::stop_all).len()))
@@ -128,7 +139,8 @@ pub async fn wants(
 /// One by which no message goes out, as far as its line says.
 fn begins(place: &Workplace, wish: Wish) -> Result<String, String> {
     let repeats = place.services.repeats();
-    let sends = wish.kind != RepeatKind::Tells && AskedFor::in_words(deed(&wish)).sends();
+    let is_told = wish.kind == RepeatKind::Tells || wish.kind == RepeatKind::Watches && wish.then.is_none();
+    let sends = !is_told && AskedFor::in_words(deed(&wish)).sends();
     if !sends {
         let begun = repeats.change(|all| {
             let worse = written_worse(all, &wish);
@@ -375,7 +387,7 @@ fn written_worse(all: &Repeats, better: &Wish) -> Option<String> {
 fn is_theirs(every: &Every, said: &Theirs) -> bool {
     let is_in_theirs = |words: &str| speak_of_the_same(words, &format!("{}\n{}", said.all, said.yes_to));
     let does = match every.kind {
-        RepeatKind::Looks => None,
+        RepeatKind::Looks | RepeatKind::Watches => None,
         RepeatKind::Does | RepeatKind::Tells => Some(&every.what),
     };
     does.into_iter().chain(&every.then).all(|words| is_in_theirs(words))
@@ -391,7 +403,7 @@ pub fn told(place: &Workplace) -> Option<String> {
 /// that has to end, too.
 pub fn changes(place: &Workplace, RepeatChange { id, to }: &RepeatChange) -> Result<bool, String> {
     if !place.terms.ours {
-        return Err("only the app of this program changes what is done again and again".into());
+        return Err(NOT_OURS.into());
     }
     let repeats = place.services.repeats();
     let is_at_work = repeats.read(|all| all.is_doing(id));
@@ -549,7 +561,16 @@ impl Turns<'_> {
         let mut told = None;
         loop {
             news.borrow_and_update();
-            let all = self.repeats.read(|all| all.shown(self.is_held.get(), now()));
+            let all = self.repeats.read(|all| {
+                let mut shown = all.shown(self.is_held.get(), now());
+                for one in &mut shown.all {
+                    let wish = all.get(&one.id).map(|one| &one.wish);
+                    if let Some(what) = wish.and_then(|wish| watching::shown(self.place.texts(), wish)) {
+                        one.what = what;
+                    }
+                }
+                shown
+            });
             if told.as_ref() != Some(&all) {
                 self.place.client.wire.tell(ev::REPEATS_NOW, &all);
                 told = Some(all);
@@ -584,8 +605,10 @@ impl Turns<'_> {
                 }
                 Some(_) => {
                     let said = self.repeats.change(|all| all.says(at, take(&mut held)));
-                    said.iter()
-                        .for_each(|(one, again)| self.tells(one, &one.wish.what, *again));
+                    said.iter().for_each(|(one, again)| match one.said() {
+                        Some(_) => self.tells_the_end(one),
+                        None => self.tells(one, &one.wish.what, *again),
+                    });
                 }
             }
         }
@@ -639,9 +662,12 @@ impl Turns<'_> {
     /// What goes on for them comes first. A look takes nothing out of their hands.
     fn is_in_the_way(&self, one: &Repeat) -> bool {
         let screen = &self.place.screen;
-        let can_see = self.is_reached(one) && screen.is_seen() && screen.is_theirs();
+        // They hear that it is over also when nobody can look at it.
+        let is_heard = one.said().is_some() && one.wish.then.is_none();
+        let can_answer = is_heard || self.is_reached(one) && !self.waits_for_the_plan(one);
+        let can_see = screen.is_seen() && screen.is_theirs();
         let does = one.wish.kind == RepeatKind::Does;
-        !can_see || does && self.are_at_something() || (self.is_at_work)() || self.waits_for_the_plan(one)
+        !can_answer || !can_see || does && self.are_at_something() || (self.is_at_work)()
     }
 
     /// Whether it would come to nothing, since there is no more. Whoever has just asked for it wants to see that.
@@ -771,6 +797,7 @@ impl Turns<'_> {
             },
             RepeatKind::Does => self.does(&wish.what, one).await,
             RepeatKind::Looks | RepeatKind::Tells => self.looks(one).await,
+            RepeatKind::Watches => self.watches(one).await,
         };
         if wish.kind == RepeatKind::Does && came == Turned::Done && wish.is.is_some() && !looks_first {
             came = self.looks(one).await;
@@ -817,15 +844,32 @@ impl Turns<'_> {
                     false => Turned::Nothing,
                 };
                 // What it waited for has happened all the same, and this was the only time to do something about it.
-                if let Some(is) = is.as_ref().filter(|_| came == Turned::Nothing) {
-                    self.tells(one, is, false);
+                if is.is_some() && came == Turned::Nothing {
+                    self.tells(one, &watching::is_so(self.place.texts(), &one.wish), false);
                 }
             }
-            (_, Some(is)) => self.tells(one, is, false),
+            (_, Some(_)) => self.tells(one, &watching::is_so(self.place.texts(), wish), false),
             (_, None) => {}
         }
         if is_so {
             self.repeats.change(|all| all.is_through(&one.id));
+        }
+    }
+
+    /// What the app said of it counts. Somebody looks where that leaves something open, and so does whoever cannot be told.
+    async fn watches(&self, one: &Repeat) -> Turned {
+        let said = || self.repeats.read(|all| all.get(&one.id)?.said());
+        if said().is_some_and(|said| !said.needs_a_look()) {
+            return Turned::IsSo;
+        }
+        let was_told = said().is_some();
+        let came = self.looks(one).await;
+        let is_awaited = one.wish.then.is_some() && came == Turned::Nothing;
+        match said() {
+            _ if came == Turned::IsSo || !was_told || is_awaited => came,
+            Some(_) => Turned::Ended,
+            // It went on while somebody looked.
+            None => Turned::NotYet(None),
         }
     }
 
@@ -837,6 +881,7 @@ impl Turns<'_> {
         let could_not_check = self.no_more.borrow().as_ref().is_some_and(is_refused) || one.is_long_ago(now());
         self.waits_no_more(&one.id);
         match (why, &one.wish.is) {
+            (Over::Ended, _) => self.tells_the_end(one),
             (Over::InVain, _) => self.explains(one, &texts.in_vain(&one.wish.what)),
             // The card has room for a line, and why is more than that.
             (Over::Never(why), _) => {
@@ -851,29 +896,20 @@ impl Turns<'_> {
         }
     }
 
+    fn tells_the_end(&self, one: &Repeat) {
+        if let Some((what, is_trouble)) = watching::ending(self.place.texts(), one) {
+            sends(self.place, one, &what, false, is_trouble);
+        }
+    }
+
     /// `again`: they hear the same the next time, also when they miss it now.
     fn tells(&self, one: &Repeat, what: &str, again: bool) {
-        self.sends(one, what, again, false);
+        sends(self.place, one, what, again, false);
     }
 
     /// Why they do not get what they wait for.
     fn explains(&self, one: &Repeat, why: &str) {
-        self.sends(one, why, false, true);
-    }
-
-    fn sends(&self, one: &Repeat, what: &str, again: bool, trouble: bool) {
-        let found = RepeatFound {
-            id: one.id.clone(),
-            what: what.into(),
-            app: one.wish.app.clone(),
-            again,
-            trouble,
-        };
-        match self.place.terms.can("repeats") {
-            true => self.place.client.wire.tell(ev::REPEAT_FOUND, &found),
-            false => self.place.client.says(what),
-        }
-        self.place.client.told();
+        sends(self.place, one, why, false, true);
     }
 
     /// So many messages have gone out by their yes that they are asked whether one more does. Without a yes to that it
@@ -1077,6 +1113,22 @@ impl Turns<'_> {
 
 fn answers_within(looker: &Looker) -> Duration {
     if looker.is_here { ANSWER_HERE } else { ANSWER }
+}
+
+/// `trouble`: this is why they do not get what they wait for.
+fn sends(place: &Workplace, one: &Repeat, what: &str, again: bool, trouble: bool) {
+    let found = RepeatFound {
+        id: one.id.clone(),
+        what: what.into(),
+        app: one.wish.app.clone(),
+        again,
+        trouble,
+    };
+    match place.terms.can("repeats") {
+        true => place.client.wire.tell(ev::REPEAT_FOUND, &found),
+        false => place.client.says(what),
+    }
+    place.client.told();
 }
 
 /// They type, click or talk.

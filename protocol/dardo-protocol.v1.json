@@ -23,7 +23,7 @@
   },
   "x-modes": ["dry-run", "background", "drive", "guide"],
   "x-default-mode": "dry-run",
-  "x-capabilities": ["ax.query", "ax.elements", "ax.at", "ax.focus", "ax.app", "ax.kept", "ax.looks", "ax.menus", "cancel", "countdown", "draw", "draw.visible", "orders", "payments", "repeats", "sign_in", "tokens", "undo"],
+  "x-capabilities": ["ax.query", "ax.elements", "ax.at", "ax.focus", "ax.app", "ax.kept", "ax.looks", "ax.menus", "cancel", "countdown", "draw", "draw.visible", "ends", "orders", "payments", "repeats", "sign_in", "tokens", "undo"],
   "x-draw": {
     "description": "Drawing on the user's screen: shapes, ink and the written answer card, sent as ordinary computer.commands lines that never post input, in every mode, Guide included. The brain sends the lines below only to clients whose session.create capabilities include draw; without it only point and the four simple lines (circle X Y R, arrow X1 Y1 X2 Y2, highlight X Y W H, clear) go out. draw.visible: the client lets its drawing layer into the frames it sends, so the model sees its own marks. Coordinates are frame pixels; #N is an element of the named table (WireCommand.element) and the drawing follows that element. The Mac app implements all of it. The programs for Windows and Linux do not draw: they do not announce draw, and only acknowledge point and the four simple lines.",
     "lines": [
@@ -68,7 +68,7 @@
           "session.create", "session.update", "input.text.append", "input.audio.end", "input.go_on",
           "computer.command.results", "computer.input.nack",
           "task.activate", "task.dismiss", "task.finish", "confirm.reply", "client.state", "media.frame.meta",
-          "live.start", "live.stop", "ax.result", "ax.elements", "memory.set", "record.set", "repeat.change", "draw.event",
+          "live.start", "live.stop", "ax.result", "ax.elements", "memory.set", "record.set", "repeat.change", "repeat.sign", "draw.event",
           "session.created", "computer.label.updated", "computer.commands", "computer.safety.started",
           "computer.safety.finished", "confirm.request", "ink.draw", "say", "task.updated", "plan.updated", "plan.show", "clock.report",
           "error", "live.state", "live.transcript", "live.activity", "ax.query", "tokens.today", "limits.now",
@@ -98,6 +98,7 @@
         {"if": {"properties": {"type": {"const": "memory.set"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/MemorySet"}}}},
         {"if": {"properties": {"type": {"const": "record.set"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/RecordSet"}}}},
         {"if": {"properties": {"type": {"const": "repeat.change"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/RepeatChange"}}}},
+        {"if": {"properties": {"type": {"const": "repeat.sign"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/RepeatSign"}}}},
         {"if": {"properties": {"type": {"const": "draw.event"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/DrawEvent"}}}},
         {"if": {"properties": {"type": {"const": "session.created"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/SessionCreated"}}}},
         {"if": {"properties": {"type": {"const": "computer.label.updated"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/LabelUpdated"}}}},
@@ -357,9 +358,22 @@
         "unread": {"enum": ["sending", "queued", "compacting", "asking"], "description": "What was sent has not been read. sending: the key is on its way, so ask again in a moment. queued: it waits until the program is through with what it is at. compacting: the same, while the program compacts its conversation, which no key hurries. asking: the key answered a question of the program, and that still stands, so ask again in a moment. Absent: it was read, or nobody can say."},
         "read": {"type": "boolean", "description": "With unread absent, and true: the app sees that it was read. Absent: nobody can say, as when its tab is not on the screen."},
         "picture": {"type": "string", "description": "What looks asked for: a JPEG, in base64."},
-        "fits": {"type": "boolean", "description": "What fits or fits_message asked for, and true: the card shows all of it. Absent: the client does not know that, and the brain takes it for false."}
+        "fits": {"type": "boolean", "description": "What fits or fits_message asked for, and true: the card shows all of it. Absent: the client does not know that, and the brain takes it for false."},
+        "at_work": {"type": "array", "items": {"$ref": "#/$defs/AtWork"}, "description": "What at_work asked for. Absent: the client cannot tell."}
       },
-      "examples": [{"query_id": "ax_1", "elements": [{"role": "button", "title": "Search", "x": 700, "y": 130, "w": 68, "h": 28}]}, {"query_id": "ax_6", "elements": [{"role": "AXMenuItem", "title": "Save", "ancestor": "File", "keys": "cmd+s", "x": 0, "y": 0, "w": 0, "h": 0}]}, {"query_id": "ax_4", "elements": [], "unread": "queued"}, {"query_id": "ax_5", "elements": [], "read": true}, {"query_id": "ax_8", "elements": [], "truncated": true}, {"query_id": "ax_11", "elements": [], "picture": "/9j/4AAQSkZJRg=="}, {"query_id": "ax_13", "elements": [], "fits": true}]
+      "examples": [{"query_id": "ax_1", "elements": [{"role": "button", "title": "Search", "x": 700, "y": 130, "w": 68, "h": 28}]}, {"query_id": "ax_6", "elements": [{"role": "AXMenuItem", "title": "Save", "ancestor": "File", "keys": "cmd+s", "x": 0, "y": 0, "w": 0, "h": 0}]}, {"query_id": "ax_4", "elements": [], "unread": "queued"}, {"query_id": "ax_5", "elements": [], "read": true}, {"query_id": "ax_8", "elements": [], "truncated": true}, {"query_id": "ax_11", "elements": [], "picture": "/9j/4AAQSkZJRg=="}, {"query_id": "ax_13", "elements": [], "fits": true}, {"query_id": "ax_15", "elements": [], "at_work": [{"thing": "file 88123", "kind": "download", "name": "report.pdf", "app": "Google Chrome", "near": "front"}, {"thing": "command 733 740", "kind": "command", "name": "npm run dev", "app": "Terminal", "endless": true}]}]
+    },
+    "AtWork": {
+      "description": "Something that is at work on the computer of the user and ends by itself: a download, a command in a terminal, an agent in one of its tabs, a program.",
+      "type": "object", "required": ["thing", "kind", "name"], "additionalProperties": false,
+      "properties": {
+        "thing": {"type": "string", "description": "By this the client finds it again, also after a restart. It means nothing to anybody else, and comes back in repeats.now."},
+        "kind": {"enum": ["download", "command", "other"], "description": "download: a file that comes in. command: something in a terminal, as a run of tests, or the answer of an agent in one of its tabs. Who waits for the one is told nothing by the other."},
+        "name": {"type": "string", "description": "What people call it: the name of a file or of a command, the title of a tab. The brain shows it to the user, also when they have to say which one they mean, and gives it to no model."},
+        "app": {"type": "string", "description": "The app that it is in, by its name."},
+        "near": {"enum": ["pointed", "front"], "description": "pointed: the pointer of the user is on it, or was when they spoke. front: it is what they have in front. Absent: it is somewhere else."},
+        "endless": {"type": "boolean", "description": "True: it does not end by itself, as a server. The brain says so, and asks what they wait for."}
+      }
     },
     "AXElements": {
       "x-events": ["ax.elements"], "x-direction": "client-to-brain",
@@ -665,9 +679,10 @@
         "leads": {"type": "boolean", "description": "Only with at, and true: also where a link there leads (link) and the page that it is on (page). The brain finds out from them whether a press on it only shows a page. A client that does not know this answers without them."},
         "looks": {"type": "string", "description": "Only for clients that announce ax.looks: a name as in an `open` line. Answer just a picture of the windows of that app as they are, also behind those of others, with everything black that would be black in a frame. Nothing opens and nothing comes to the front. Without a picture when it shows no window, when something in it cannot be hidden, and in a session with a target app. The brain waits 7 s, and may ask something else meanwhile: that comes first."},
         "fits": {"type": "string", "description": "Answer just whether the card of a question shows all of these words, in fits. Nothing is shown. The brain asks it before a question whose yes goes on by itself, as to a message every ten minutes: nobody may agree to what a card cuts off. Without fits, and true, within 2 s it does not ask that, and asks before each message instead."},
-        "fits_message": {"$ref": "#/$defs/ToSend"}
+        "fits_message": {"$ref": "#/$defs/ToSend"},
+        "at_work": {"type": "string", "description": "Only for clients that announce ends: answer just what is at work on the computer and ends by itself, in at_work. The words are those by which the user calls it, or none at all: a program that shows nowhere is in the answer only when it is called so. The brain waits 3 s."}
       },
-      "examples": [{"query_id": "ax_1"}, {"query_id": "ax_2", "at": {"x": 640, "y": 360, "frame_seq": 17}}, {"query_id": "ax_3", "focus": true}, {"query_id": "ax_4", "unread": true}, {"query_id": "ax_5", "opens": "Safari"}, {"query_id": "ax_6", "menus": true}, {"query_id": "ax_7", "chooses": "File > Export as PDF…"}, {"query_id": "ax_8", "front": true}, {"query_id": "ax_9", "at": {"x": 640, "y": 360, "frame_seq": 17}, "keeps": true}, {"query_id": "ax_10", "kept": true}, {"query_id": "ax_11", "at": {"x": 640, "y": 360, "frame_seq": 17}, "leads": true}, {"query_id": "ax_12", "looks": "Messages"}, {"query_id": "ax_13", "fits": "Send “How is it going?” to Ada in Messages every 10 min without asking, until you stop it?"}, {"query_id": "ax_14", "fits_message": {"to": "To Ada", "app": "Messages", "text": "How is it going?", "how": ["Every 10 min without asking, until you stop it."], "asks": "Send it?"}}]
+      "examples": [{"query_id": "ax_1"}, {"query_id": "ax_2", "at": {"x": 640, "y": 360, "frame_seq": 17}}, {"query_id": "ax_3", "focus": true}, {"query_id": "ax_4", "unread": true}, {"query_id": "ax_5", "opens": "Safari"}, {"query_id": "ax_6", "menus": true}, {"query_id": "ax_7", "chooses": "File > Export as PDF…"}, {"query_id": "ax_8", "front": true}, {"query_id": "ax_9", "at": {"x": 640, "y": 360, "frame_seq": 17}, "keeps": true}, {"query_id": "ax_10", "kept": true}, {"query_id": "ax_11", "at": {"x": 640, "y": 360, "frame_seq": 17}, "leads": true}, {"query_id": "ax_12", "looks": "Messages"}, {"query_id": "ax_13", "fits": "Send “How is it going?” to Ada in Messages every 10 min without asking, until you stop it?"}, {"query_id": "ax_14", "fits_message": {"to": "To Ada", "app": "Messages", "text": "How is it going?", "how": ["Every 10 min without asking, until you stop it."], "asks": "Send it?"}}, {"query_id": "ax_15", "at_work": ""}, {"query_id": "ax_16", "at_work": "ffmpeg"}]
     },
     "Tokens": {
       "x-events": ["tokens.today"], "x-direction": "brain-to-client",
@@ -781,7 +796,7 @@
       "description": "Only sent to clients whose session.create capabilities include repeats: all that is done again and again for the user, the next one first. It comes whole, at the start and each time that something of it changes, but not while only the time goes on.",
       "type": "object", "required": ["all"], "additionalProperties": false,
       "properties": {"all": {"type": "array", "maxItems": 10, "items": {"$ref": "#/$defs/Repeat"}}},
-      "examples": [{"all": []}, {"all": [{"id": "r_1", "what": "See whether Ada has written", "short": "Looking", "kind": "looks", "every": 600, "next": 1798300600.5, "state": "waits", "until": {"is": "Ada has written"}, "app": "Messages"}]}]
+      "examples": [{"all": []}, {"all": [{"id": "r_1", "what": "See whether Ada has written", "short": "Looking", "kind": "looks", "every": 600, "next": 1798300600.5, "state": "waits", "until": {"is": "Ada has written"}, "app": "Messages"}]}, {"all": [{"id": "r_2", "what": "I tell you when the download is over", "kind": "watches", "every": 600, "next": 1798300600.5, "state": "waits", "until": {"is": "The download is over"}, "app": "Google Chrome", "thing": "file 88123"}]}]
     },
     "Repeat": {
       "type": "object", "required": ["id", "what", "kind", "every", "next", "state"], "additionalProperties": false,
@@ -789,13 +804,14 @@
         "id": {"type": "string"},
         "what": {"type": "string", "description": "In a few words, in the language of the user."},
         "short": {"type": "string", "description": "The same in a word or two, for where there is little room. Without it, say it by its kind."},
-        "kind": {"enum": ["looks", "does", "tells"], "description": "looks: whether something is so. does: something. tells: the user something."},
+        "kind": {"enum": ["looks", "does", "tells", "watches"], "description": "looks: whether something is so. does: something. tells: the user something. watches: until something that is at work is over. Its what is a whole sentence, a promise to the user: show it as it is, without how often."},
         "every": {"type": "integer", "minimum": 10, "maximum": 86400, "description": "In seconds."},
         "next": {"type": "number", "minimum": 0, "description": "When it is due, in seconds since 1970."},
         "state": {"enum": ["waits", "busy", "held"], "description": "busy: it looks, or does it, just now. held: its time has come, and something is in the way."},
         "until": {"$ref": "#/$defs/RepeatUntil"},
         "app": {"type": "string", "description": "The name of the app that it is about."},
-        "seen": {"type": "string", "description": "What it saw there last, when that is a number or a word or two."}
+        "seen": {"type": "string", "description": "What it saw there last, when that is a number or a word or two."},
+        "thing": {"type": "string", "description": "Only of one that watches, and only for clients that announce ends: what it waits for, as the client said it in at_work. Follow it from now on, and say in repeat.sign what happens there. Nobody looks at a clock for it, so next says nothing. When it is not there any more, say so at once: it may have ended while nobody was there."}
       }
     },
     "RepeatUntil": {
@@ -826,6 +842,17 @@
         ]}
       },
       "examples": [{"id": "r_1", "to": "now"}, {"id": "r_1", "to": {"every": 300}}, {"id": "r_1", "to": {"until": {"at": 1798311600.0}}}, {"id": "r_1", "to": {"until": null}}]
+    },
+    "RepeatSign": {
+      "x-events": ["repeat.sign"], "x-direction": "client-to-brain",
+      "description": "Only from clients that announce ends: what happens with the thing that one of them watches. well: it is over, and it went as it should: the file is there, the program said that all went well. badly: it is over, and the program said that it failed. stopped: somebody ended it before its end. over: it is gone, and nobody can say how it went. rests: nothing is at work there now, so it is over, or it waits for the user. moves: it is at work again after rests or still, which meant nothing then. still: it is there and does not get on any more: nothing of it has moved for ten minutes, or a download broke off. lost: the client can tell nothing of it any more. Say each once.",
+      "type": "object", "required": ["id", "sign"], "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string"},
+        "sign": {"enum": ["well", "badly", "stopped", "over", "rests", "moves", "still", "lost"]},
+        "behind": {"type": "boolean", "description": "Only with over and rests, and true: a tab in front of it hides it, so a picture of its app would show something else. The brain tells the user then without a look."}
+      },
+      "examples": [{"id": "r_2", "sign": "well"}, {"id": "r_3", "sign": "rests"}, {"id": "r_3", "sign": "rests", "behind": true}]
     }
   }
 }
