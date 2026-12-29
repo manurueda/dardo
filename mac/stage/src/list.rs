@@ -4,6 +4,7 @@
 use std::time::{Duration, Instant};
 
 use dardo_language::spoken::Texts;
+use dardo_text::unicode;
 
 use crate::keys::Keys;
 use crate::life::Life;
@@ -223,10 +224,7 @@ pub(crate) fn is_from_right<'a>(lines: impl Iterator<Item = &'a str>) -> bool {
     let first = |line: &str| line.chars().find(|letter| letter.is_alphabetic());
     let (mut right, mut all) = (0, 0);
     for line in lines {
-        let first = first(line);
-        let is_so =
-            |letter| matches!(letter, '\u{590}'..='\u{8FF}' | '\u{FB1D}'..='\u{FDFF}' | '\u{FE70}'..='\u{FEFC}');
-        right += usize::from(first.is_some_and(is_so));
+        right += usize::from(first(line).is_some_and(unicode::is_from_right));
         all += 1;
     }
     2 * right > all

@@ -15,6 +15,7 @@ dardo-language.workspace = true
 dardo-lines.workspace = true
 dardo-protocol.workspace = true
 dardo-system.workspace = true
+dardo-text.workspace = true
 tokio.workspace = true
 serde.workspace = true
 
@@ -36,7 +37,6 @@ dardo-system = { workspace = true, features = ["testing"] }
 serde_json.workspace = true
 
 [target.'cfg(target_os = "macos")'.dev-dependencies]
-dardo-text.workspace = true
 libc.workspace = true
 tokio = { workspace = true, features = ["macros"] }
 

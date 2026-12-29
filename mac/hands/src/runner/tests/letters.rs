@@ -129,19 +129,33 @@ fn whatever_is_no_page_of_chrome_gets_a_text_as_ever() {
     assert_eq!(world.typed(), pieces(said));
 }
 
+fn press(key: Key) -> Vec<Input> {
+    vec![Input::KeyDown(key), Input::KeyUp(key)]
+}
+
 /// The first letter of a text stood behind all others.
 #[test]
-fn an_editor_that_leaves_its_caret_gets_the_whole_text_before_the_first_letter() {
-    let forward = [Input::KeyDown("forwarddelete"), Input::KeyUp("forwarddelete")];
-    for (caret, then) in [(1, letters("na")), (0, [letters("Ana"), forward.to_vec()].concat())] {
+fn an_editor_that_leaves_its_caret_gets_it_over_the_first_letter() {
+    for (said, caret, over) in [
+        ("Ana", 1, vec![]),
+        ("Ana", 0, press("right")),
+        ("עדה", 0, press("left")),
+    ] {
         let mut world = world();
         let field = world.show_with_keys(of_chrome(message_box()));
+        let first: String = said.chars().take(1).collect();
+        let shown = first.clone();
         world.sent.after(1, move || {
-            let field = field.clone().holding("A");
+            let field = field.clone().holding(&shown);
             let _ = field.with("AXSelectedTextRange", Attribute::Range(caret, 0));
         });
-        world.act(text("Ana"), &only_notes(Mode::Background)).unwrap();
-        assert_eq!(world.typed(), [letters("A"), then].concat(), "the caret is at {caret}");
+        world.act(text(said), &only_notes(Mode::Background)).unwrap();
+        let rest = letters(said).split_off(1);
+        assert_eq!(
+            world.typed(),
+            [letters(&first), over, rest].concat(),
+            "{said}, at {caret}"
+        );
     }
 }
 
@@ -160,7 +174,7 @@ fn a_page_that_tells_nothing_new_is_asked_to_show_its_box() {
     });
     world.act(text("Ana"), &only_notes(Mode::Background)).unwrap();
     assert!(field.done().contains(&"AXScrollToVisible".into()));
-    assert_eq!(world.typed().len(), 1 + 3 + 2, "its caret stayed where it was");
+    assert_eq!(world.typed(), [letters("A"), press("right"), letters("na")].concat());
 }
 
 /// The picture that came next showed half of it, and the model typed it once more.
@@ -236,8 +250,7 @@ fn an_editor_that_leaves_its_caret_may_be_in_a_page_that_is_busy() {
         let _ = field.holding("A").with("AXSelectedTextRange", caret);
     });
     world.act(text("Ana"), &only_notes(Mode::Background)).unwrap();
-    let forward = [Input::KeyDown("forwarddelete"), Input::KeyUp("forwarddelete")];
-    assert_eq!(world.typed(), [letters("AAna"), forward.to_vec()].concat());
+    assert_eq!(world.typed(), [letters("A"), press("right"), letters("na")].concat());
 }
 
 /// Chrome says then that the suggestion has the keys.

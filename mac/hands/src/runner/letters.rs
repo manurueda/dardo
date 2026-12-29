@@ -7,6 +7,7 @@ use std::borrow::Cow;
 use dardo_lines::keys::has_line_break;
 use dardo_protocol::NotDone;
 use dardo_system::{Handle, Process};
+use dardo_text::unicode::is_from_right;
 
 use super::Runner;
 use super::act::NOT_SHOWN;
@@ -16,7 +17,7 @@ use crate::chords;
 use crate::echo::app_of;
 use crate::field::{comes, has_chosen, has_taken, is_in_page, selected, stays_before, tells, wait_for};
 use crate::order::{Action, Done, Refusal};
-use crate::plan::{Break, Event, Input, Route, To, typed};
+use crate::plan::{Break, Event, Held, Input, Route, To, plan, typed};
 use crate::view::DEEP;
 
 /// So often as long a field gets to take the keys, one that a shortcut has just opened.
@@ -86,11 +87,15 @@ impl Runner {
             Some((start, _)) if first < text.len() => {
                 let (first, rest) = (letters(&text[..first]), letters(&text[first..]));
                 self.send(&first, route, None, ticket)?;
-                let rest = match stays_before(&field, &had, start, ticket) {
-                    false => rest,
-                    // So the whole text goes there, and then the letter behind it.
-                    true => [all, self.plan(&Action::Press(vec!["forwarddelete"]))].concat(),
-                };
+                if stays_before(&field, &had, start, ticket) {
+                    let over = match text.starts_with(is_from_right) {
+                        true => "left",
+                        false => "right",
+                    };
+                    // With a key that is held it would select the letter.
+                    let over = plan(&Action::Press(vec![over]), &Held::default(), self.pointer());
+                    self.send(&over, route, None, ticket)?;
+                }
                 self.send(&rest, route, None, ticket)?
             }
             _ => self.send(&all, route, None, ticket)?,
