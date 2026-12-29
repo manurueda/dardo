@@ -86,16 +86,6 @@ impl Runner {
         if is_deaf && !is_empty && !goes_on {
             return Err(Refusal::saying(NotDone::NotInBackground, LOST_CARET));
         }
-        // Letters and digits say nothing of the sign of a tag that went elsewhere.
-        let is_exact = |holds: &str| echo::letters(holds).eq(echo::letters(&had).chain(echo::letters(text)));
-        let now = |holds: &str| match facts.is_list() {
-            true if has_chosen(text, holds) => Shown::All,
-            true => Shown::Other,
-            false => match shown(&had, &over, text, holds) {
-                Shown::All if is_deaf && !is_exact(holds) => Shown::Other,
-                there => there,
-            },
-        };
         // In a field of another kind it goes along with the letters.
         let caret = (breaks == Break::WithShift).then(|| selected(&field)).flatten();
         let is_letter = |event: &Event| matches!(event.input, Input::Letter(_));
@@ -132,8 +122,25 @@ impl Runner {
             let refused = Refusal::saying(NotDone::NotSeen, what);
             Err(refused.unless_stopped(ticket).since(done.at))
         };
+        // Letters and digits say nothing of the sign of a tag that went elsewhere.
+        let wanted: String = echo::letters(&had).chain(echo::letters(text)).collect();
+        let in_draft = |holds: &str| match wanted.strip_prefix(&*echo::letters(holds).collect::<String>()) {
+            Some("") => Shown::All,
+            Some(left) => Shown::Part(left.len()),
+            None => Shown::Other,
+        };
+        let now = |holds: &str| match facts.is_list() {
+            true if has_chosen(text, holds) => Shown::All,
+            true => Shown::Other,
+            false => match shown(&had, &over, text, holds) {
+                Shown::All if is_deaf || self.is_deaf(&field, app) => in_draft(holds),
+                there => there,
+            },
+        };
         let shows_all = breaks != Break::Return;
         let shown = wait_for(&field, &had, now, shows_all, || has_keys(self), done.at, ticket);
+        // They can have gone to another window since it was begun.
+        let is_deaf = is_deaf || self.is_deaf(&field, app);
         if is_deaf && matches!(shown, Some((_, Shown::All))) {
             self.begun = Some(field.clone());
         }
