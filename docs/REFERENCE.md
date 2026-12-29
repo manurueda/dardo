@@ -175,8 +175,8 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   that one is not done. What you add has another colour until its turn comes. A part that
   needs your yes waits for you, until you ask for something else. You can hide the list, and it is
   done all the same.
-- **“Report this”** opens an issue on GitHub about what did not work, already written. You
-  read it there, and send it yourself or not.
+- **“Report this”** opens an issue on GitHub about what did not work, already written. Say
+  what went wrong, and that stands first. You read it there, and send it yourself or not.
 
 ## Privacy, in detail
 
@@ -234,8 +234,9 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
 They are under **Privacy** in the settings. What they keep never leaves your Mac.
 
 - **Keep what I ask, what came of it and small pictures, for 14 days.** `record.jsonl` in `~/.dardo`
-  then has a line for each order: your words, the app in front, what was done, what came of it and
-  how long that took. `dardo tried` finds in it what did not work. The folder `pictures` beside it
+  then has a line for each order: your words, the app in front, what was done, what you were asked
+  about it and said to that, what came of it and how long that took. `dardo tried` finds in it what
+  did not work. The folder `pictures` beside it
   has small pictures of the screen, for the history: one for each app, page or tab that Dardo went
   to, and at most six for an order. When Dardo typed something, or you spoke of a password, a key or a
   code, the line has only the number of letters, and there is no picture. The number of a card and
@@ -269,10 +270,17 @@ any other, and so does a number that stands in the text of a page.
 
 ### “Report this”
 
-“Report this” opens a page of GitHub that everybody can read once you send it. It says what was
-tried and what came of it, the app, its version and that of your macOS. What you asked for and what
-was typed is not in it. Names in quotes, addresses, what you told Dardo to remember and what is on
-your list are left out. Dardo says in its own words what went wrong, and some of that can stand there:
+“Report this” opens a page of GitHub that everybody can read once you send it. Say what went wrong
+with it: “report this, you clicked the wrong button”. The page begins with that, and with what you had
+asked for, in a sentence or two that the model writes in English. Then come the steps of the whole job,
+with the app, the kind of thing and what came of each. Where Dardo asked you something, the rule is there
+that made it ask, with what you said and after how long. The last lines say with what: the versions of
+Dardo and macOS, your screen, your language, who thinks and how Dardo works for you.
+
+Your words are not in it as you said them, and no text that was typed. Names in quotes, names with a
+capital, numbers, addresses, the titles of tabs and windows, the words you added in the settings, what
+you told Dardo to remember and what is on your list are left out. The names of apps stay. A name in
+small letters can still stand in what the model wrote, and so can one in a language without capitals:
 read it before you send it.
 
 ## What waits for your yes

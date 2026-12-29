@@ -244,6 +244,11 @@ pub(crate) fn plain(text: &str, texts: &Texts) -> String {
     COUNT.replace(text, |count| texts.hidden(group(count, 1).parse().unwrap_or_default()))
 }
 
+/// Of a text that is only counted.
+pub(crate) fn letters_in(text: &str) -> Option<usize> {
+    group(&COUNT.at_start(text)?, 1).parse().ok()
+}
+
 /// How often something goes on by itself: "10 min".
 pub fn how_often(seconds: u32, clock: &clock::Texts) -> String {
     clock.how_often(seconds)
