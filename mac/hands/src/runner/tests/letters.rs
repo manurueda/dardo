@@ -384,15 +384,16 @@ fn half_of_a_sign_goes_out_alone_only_where_the_caret_is_known_to_stay() {
 fn nobody_waits_for_a_text_where_the_keys_are_no_more() {
     let mut world = world();
     let [field, app] = world.show_in_page(of_chrome(message_box()));
-    let app = app.with("AXFocusedUIElement", Attribute::Element(field));
+    let app = app.with("AXFocusedUIElement", Attribute::Element(field.clone()));
     let search = of_chrome(of_a_page("AXTextField")).of(NOTES);
     world.later(1, Duration::ZERO, move |_| {
         drop(app.with("AXFocusedUIElement", Attribute::Element(search)));
     });
-    let since = Instant::now();
+    let asked = field.reads();
     world.act(text("Ada"), &only_notes(Mode::Background)).unwrap();
     assert_eq!(world.typed(), letters("Ada"));
-    assert!(since.elapsed() < Duration::from_millis(1_800), "{:?}", since.elapsed());
+    let asked = field.reads() - asked;
+    assert!(asked < 100, "{asked}");
 }
 
 /// The page marked a suggestion that is in no list, and was busy: Dardo said that the text is there, and it was half of it.
