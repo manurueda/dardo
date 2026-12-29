@@ -83,6 +83,11 @@ impl Keyboard {
         self.draft.borrow().waits
     }
 
+    /// Whether a picture of their screen goes out with what is sent there.
+    pub(crate) fn shows_the_screen(&self, on: Option<&Element>) -> bool {
+        self.draft.borrow().shows_the_screen(on)
+    }
+
     /// The line that was to send what is written did not.
     pub(crate) fn keep_draft(&self) {
         self.draft.borrow_mut().waits = true;

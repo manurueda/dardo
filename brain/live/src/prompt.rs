@@ -86,7 +86,7 @@ const OPEN: &str = r#"
 - tab goes to a tab or a window by its name. "Tab", "tap" or "pestaña" with a name means one in any app, also when you see none of that name. When there is none, you get the names that are there: write tab with the one they mean.
 - choose picks a command in the menus of the app in front, by the names that it has there, and opens no menu: choose "File > Export as PDF…".
 - Sound, music and brightness, from any app: press volumeup (it also ends mute; volumeup+volumeup is two steps), volumedown, mute, playpause, nexttrack, previoustrack, brightnessup or brightnessdown.
-- When the user wants a screenshot, press cmd+shift+3: that saves it for them and shows it. The pictures that you get are not it.
+- When the user wants a screenshot, press cmd+shift+3: that saves it on the Desktop and shows it. To give, send or show one to whom they name, else to who is in front, press cmd+control+shift+3: that copies it (only one window: copy X Y W H, from its corner; one taken before: cmd+c on its file). Paste it there with press cmd+v, in a terminal control+v. Send it only once you see it there, else say that it did not come. The pictures that you get are not it.
 - report is for what you did wrong yourself: when the user wants that reported and names nobody else who should get it, write report alone. It opens a page with all of it written, which they read and send."#;
 
 const OPEN_ALONE: &str = r#"
@@ -189,6 +189,8 @@ mod tests {
     fn names_the_computer_and_its_command_key() {
         let mac = instructions(Platform::Macos, Reaches::Live);
         assert!(mac.contains("wants a screenshot, press cmd+shift+3"));
+        // One for somebody does not end on their own desktop.
+        assert!(mac.contains("press cmd+control+shift+3: that copies it") && mac.contains("in a terminal control+v"));
         assert!(mac.contains("when the user wants them gone, write clear."));
         assert!(mac.contains("on the user's Mac.") && mac.contains("press cmd+a"));
         let windows = instructions(Platform::Windows, Reaches::Live);
@@ -483,7 +485,10 @@ mod tests {
         let told = [Reaches::Live, Reaches::AsRequest].map(|how| sum(instructions(Platform::Macos, how)));
         assert_eq!(
             told,
-            [(16_765, 15_922_015_865_467_285_033), (15_996, 312_204_113_683_283_149)]
+            [
+                (17_095, 7_682_856_336_361_028_076),
+                (16_326, 12_473_564_729_758_565_694)
+            ]
         );
     }
 

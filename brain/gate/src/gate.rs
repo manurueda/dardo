@@ -9,6 +9,7 @@ use std::time::Duration;
 use dardo_kernel::config::RiskCheck;
 use dardo_kernel::{Decider, Frame, Platform};
 use dardo_lines::apps::is_terminal_by_name;
+use dardo_lines::keys::unside;
 use dardo_lines::{Command, Element, Hold, Verb};
 use dardo_protocol::{NotDone, Payment};
 use dardo_text::tongue::Tongue;
@@ -551,6 +552,17 @@ impl Gate {
         self.keyboard.held()
     }
 
+    /// The line puts a picture somewhere: one of their screen, or what the program in a terminal, as Claude Code, takes
+    /// from the clipboard with control+v. On a Mac a text goes there with cmd+v.
+    pub fn pastes_a_picture(&self, cmd: &Command, on: Option<&Element>) -> bool {
+        let mut keys: Vec<&str> = cmd.keys().iter().map(|key| unside(key)).collect();
+        keys.sort_unstable();
+        let with_control = keys == ["control", "v"];
+        let on_a_mac = self.settings.platform == Platform::Macos;
+        let is_for_a_program = with_control && on_a_mac && self.is_command(on) == Some(true);
+        is_for_a_program || (with_control || keys == ["cmd", "v"]) && self.keyboard.shows_the_screen(on)
+    }
+
     /// A line that was finalized did not run after all.
     pub fn restore_held(&self, held: BTreeSet<Hold>) {
         self.keyboard.restore_held(held);
@@ -926,6 +938,7 @@ impl Gate {
             platform: self.settings.platform,
             app: app.as_deref(),
             behind: behind.as_deref(),
+            shows_the_screen: self.keyboard.shows_the_screen(on),
             listed,
             texts,
         };
