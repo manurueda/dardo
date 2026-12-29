@@ -210,6 +210,30 @@ fn nobody_waits_for_a_text_where_the_keys_are_no_more() {
     assert!(since.elapsed() < Duration::from_millis(1_200), "{:?}", since.elapsed());
 }
 
+/// The page marked a suggestion that is in no list, and was busy: Dardo said that the text is there, and it was half of it.
+#[test]
+fn what_is_no_field_takes_no_letters_from_a_box() {
+    let mut world = world();
+    let [field, app] = world.show_in_page(of_chrome(message_box()));
+    let app = app.with("AXFocusedUIElement", Attribute::Element(field.clone()));
+    let marked = of_chrome(FakeElement::new("AXStaticText").holding("Ada Byron")).of(NOTES);
+    let since = OnceLock::new();
+    world.makes_in(&field, move |typed, _| match typed.len() {
+        6 => {
+            let _ = app
+                .clone()
+                .with("AXFocusedUIElement", Attribute::Element(marked.clone()));
+            match since.get_or_init(Instant::now).elapsed() < Duration::from_millis(400) {
+                true => ("Hi".into(), 2),
+                false => (typed.into(), 6),
+            }
+        }
+        all => (typed.into(), all),
+    });
+    world.act(text("Hi Ada"), &only_notes(Mode::Background)).unwrap();
+    assert_eq!((field as Handle).value().as_deref(), Some("Hi Ada"));
+}
+
 /// Chrome says that it can cancel what its page marks in a menu, and does nothing then.
 #[test]
 fn escape_goes_out_as_a_key_in_a_page_of_chrome() {
