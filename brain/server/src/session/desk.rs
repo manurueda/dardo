@@ -621,7 +621,7 @@ impl Desk for LiveDesk {
     }
 
     fn answer(&self, words: &str, seen: Option<&Question>) {
-        self.place.client.hears(words, seen);
+        self.place.client.hears_said(words, seen);
         // That was all of it, also when it was only a cough.
         self.place.client.is_understood();
         // Or they whispered, and its card says that nobody heard them. A countdown needs no

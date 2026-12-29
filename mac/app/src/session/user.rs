@@ -41,6 +41,11 @@ impl Session {
         self.wire.hear(sound);
     }
 
+    /// The sound that comes next was said over the voice of Dardo: it is no yes.
+    pub fn speaks_over(&self) {
+        self.wire.tell(ev::INPUT_OVER_VOICE, &Empty {});
+    }
+
     /// The user has let go of the talk keys. What they mean by "this" is
     /// where the pointer is.
     pub fn end_of_speech(&self) {

@@ -194,6 +194,12 @@ others. All numbers are in [BENCHMARKS.md](BENCHMARKS.md).
 - Who talks only while they hold the keys has muted nothing: that is how it rests
   (`holds_to_talk` in the settings of `mac/app`). The microphone is opened for each
   thing that they say, and letting go is its end (`talk.rs` in `brain/server`).
+- While Dardo reads aloud, and until the last of that has left the room, nobody gets
+  what the microphone hears (`ear.rs` in `mac/voice`): the app knows each sample that
+  it plays, and takes it out. When there seems to be somebody else, Dardo holds its
+  breath, and what goes on then is not its own voice. It falls silent and gives what
+  they said from the beginning, or nothing where that is not clear. A yes over its
+  voice lets nothing go all the same (`input.over_voice`), and a no counts.
 
 ## Who goes first
 

@@ -149,6 +149,28 @@ async fn whoever_spoke_over_it_and_was_not_understood_is_asked_to_say_it_again()
     }
 }
 
+/// It could be its own voice, and they had not heard the question to its end.
+#[tokio::test(flavor = "local")]
+async fn the_brain_knows_what_was_said_over_a_question_before_it_hears_it() {
+    let over = |world: &World| world.brain().heard().contains(&ClientEvent::InputOverVoice);
+    let world = World::hearing().await;
+    world.change(|settings| settings.speaks = true).await;
+    asks(&world, "q1").await;
+    assert!(world.sound.speaks.get() && !over(&world));
+    world.sound.tell(Heard::Over { is_heard: true });
+    settle().await;
+    assert!(!world.sound.speaks.get() && over(&world) && world.brain().voice().is_empty());
+    world.speak(&[7]).await;
+    assert_eq!(world.brain().voice(), [7]);
+    // With the keys held nobody speaks over it: it was silent before that.
+    let world = World::aloud().await;
+    asks(&world, "q1").await;
+    world.wish(Wish::Talk(true)).await;
+    world.sound.tell(Heard::Over { is_heard: true });
+    settle().await;
+    assert!(!over(&world));
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn it_is_said_in_their_language_with_the_voice_that_they_chose() {
     let world = World::aloud().await;

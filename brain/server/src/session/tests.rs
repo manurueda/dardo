@@ -303,6 +303,23 @@ async fn a_question_hears_a_yes_that_is_said_with_the_keys_held() {
     assert_eq!(world.states(), [ACTIVE, "done"]);
 }
 
+/// The app reads the question aloud. What it hears over its own voice may be that,
+/// and nobody has heard the question to its end.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_yes_over_the_voice_of_the_app_lets_nothing_go() {
+    for is_spoken in [true, false] {
+        let lines = ScriptedModel::new(["press cmd+q\ndone \"tidy\"\n"]);
+        let world = World::with(json!({"mode": "background"}), lines, judged_by_words());
+        world.types("tidy up", false).await;
+        world.say("input.over_voice", json!({})).await;
+        world.types("Sí.", true).await;
+        assert!(world.waits().is_some() && world.app.lines().is_empty());
+        // They say it once more, or write it.
+        world.types("Sí.", is_spoken).await;
+        assert_eq!(world.app.lines(), ["press cmd+q", "done \"tidy\""], "{is_spoken}");
+    }
+}
+
 /// A key of the keyboard is written down as "Sí." now and then, by the brain or by the app when
 /// the brain could not. The question stays.
 #[tokio::test(flavor = "local", start_paused = true)]
