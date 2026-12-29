@@ -827,14 +827,20 @@ fn what_they_read_beside_it_stays_over_the_window_of_dardo() {
         main(both.windows[0].clone());
         assert!(put(&mut both.world, &shown, &before).is_ok());
     };
+    let names: fn(&mut Both) = |both| both.run(using(use_of(&both.ours, Deed::Focus))).unwrap();
     for (what, line) in [("a click", clicks), ("its name", goes_there), ("an undo", goes_back)] {
-        stays_over_it(what, line, true);
+        stays_over_it(what, line, true, false);
         // It stays where it is, and nothing has to go over it.
-        stays_over_it(what, line, false);
+        stays_over_it(what, line, false, false);
+    }
+    // One of theirs lies over it in the same place, as when both fill the screen.
+    for (what, line) in [("a field", names), ("its name", goes_there)] {
+        stays_over_it(what, line, true, true);
+        stays_over_it(what, line, false, true);
     }
 }
 
-fn stays_over_it(what: &str, line: fn(&mut Both), comes_up: bool) {
+fn stays_over_it(what: &str, line: fn(&mut Both), comes_up: bool, in_one_place: bool) {
     const READER: i32 = 700;
     let mut both = both();
     let desk = both.world.desk.clone();
@@ -857,6 +863,9 @@ fn stays_over_it(what: &str, line: fn(&mut Both), comes_up: bool) {
         .enumerate()
         .map(|(place, &(name, pid, area))| {
             desk.open_window(number(place), pid, area);
+            if in_one_place && place == 1 {
+                both.theirs_lies_over_ours();
+            }
             window(name, &[]).of(pid).placed(area)
         })
         .collect();
@@ -905,7 +914,7 @@ fn stays_over_it(what: &str, line: fn(&mut Both), comes_up: bool) {
     } else {
         vec![]
     };
-    assert_eq!(*raised.lock().unwrap(), over, "{what} {comes_up}");
+    assert_eq!(*raised.lock().unwrap(), over, "{what} {comes_up} {in_one_place}");
     assert!(windows[5].done().is_empty(), "{what} {:?}", windows[5].done());
     // Once more would bring it over them again.
     assert_eq!(both.windows[1].done(), ["AXMain = true"], "{what}");

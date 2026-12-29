@@ -269,23 +269,25 @@ impl Runner {
     /// An app brings its main window over those of other apps as well. What the user reads beside the app in front goes
     /// over it again.
     fn goes_back_under(&self, before: &[Window], window: &Handle, ticket: &Ticket) {
-        let Some((_, Some(number))) = self.window_of(window.pid(), window.clone()) else {
+        let Some(area) = window.facts().and_then(|facts| facts.area) else {
             return;
         };
-        let Some(at) = before.iter().position(|one| one.id == number) else {
+        // Others of its app can lie in the same place, as when they all fill the screen. The front one counts.
+        let is_there = |one: &Window| one.pid == window.pid() && is_near(one.area, area);
+        let Some(at) = before.iter().position(is_there) else {
             return;
         };
         let front = self.desk.front().map(|front| front.pid);
         let stay = [Some(window.pid()), Some(process::id() as i32), front];
         let is_covered = |over: &&Window| {
             let is_of_another = !stay.contains(&Some(over.pid));
-            is_of_another && over.is_ordinary() && over.area.common(before[at].area).is_some()
+            is_of_another && over.is_ordinary() && over.area.common(area).is_some()
         };
         let covered: Vec<_> = before[..at].iter().filter(is_covered).collect();
         // Its app says that it is the main one before it has come up. What is raised by then would lie under it.
         let has_come_up = || {
             let now = self.desk.windows();
-            let mut under = now.iter().skip_while(|one| one.id != number);
+            let mut under = now.iter().skip_while(|one| !is_there(one));
             under.any(|one| covered.iter().any(|over| over.id == one.id))
         };
         // Whoever comes to that app meanwhile wants to see it.
