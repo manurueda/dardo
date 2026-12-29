@@ -11,6 +11,7 @@ mod did;
 mod glance;
 mod hearing;
 mod internet;
+mod knowing;
 mod left;
 mod lights;
 mod limits;
@@ -41,11 +42,11 @@ use std::io;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use dardo_data::{AppCheck, Lack, Recordings, today};
+use dardo_data::{AppCheck, Lack, Recordings};
 use dardo_eyes::Hold;
 use dardo_kernel::Account;
 use dardo_kernel::job::Job;
-use dardo_knows::{Knows, given};
+use dardo_knows::Knows;
 use dardo_language::{Failed, Texts};
 use dardo_lines::itself::KNOWS;
 use dardo_protocol::NackScope;
@@ -63,7 +64,7 @@ use crate::errands::Errands;
 use crate::light::Light;
 use crate::memory::Memory;
 use crate::microphone::{self, Microphone};
-use crate::mind::{Learned, Mind, Thinker};
+use crate::mind::{Mind, Thinker};
 use crate::notice::Notice;
 use crate::open::{self, Open};
 use crate::orders::Orders;
@@ -323,7 +324,7 @@ impl App {
         let some_apps_only = checked.is_some_and(|(check, _)| check.some_apps_only);
         let memory = Memory::load(&memory_file(&ports.places));
         let mut tongue = Tongue::reading(view.settings.shown_in.as_deref(), &ports.mac.languages());
-        tongue.hears(&memory.kept().join(" "));
+        tongue.hears(&memory.not_in_knows().unwrap_or_default().join(" "));
         tongue.hears(&known(&ports.places, &view.settings));
         tongue.hears(&memory.context());
         let (welcomed, known) = (view.settings.welcomed, view.settings.known_news);
@@ -418,6 +419,8 @@ impl App {
             }
         }
         self.leave().await;
+        // Whoever quits has perhaps just told it something.
+        self.learns_of_them();
         self.ports.updates.settled();
         self.end_diary();
     }
@@ -482,33 +485,14 @@ impl App {
     /// Makes what there is what the user wants.
     async fn settle(&mut self) {
         // Whoever has a session looks when they want something, and what they typed waits for this.
-        if self.open.is_none() || self.wants.request.is_some() {
+        if self.open.is_none() || self.wants.request.is_some() || self.knows.is_none() {
             self.look_in_their_file();
         }
-        self.follow_a_clean_slate();
-        if let Some(Learned {
-            words,
-            shortcuts,
-            to_do,
-            remembered,
-        }) = self.mind.learned()
-        {
-            self.change(|settings| (settings.words, settings.shortcuts, settings.to_do) = (words, shortcuts, to_do));
-            self.keep(remembered);
-        }
+        let known = self.learns_of_them();
         *self.mind.tongue.lock() = self.tongue;
         *self.mind.shown.lock() = self.view.shown_in;
-        match &mut self.knows {
-            Some(knows) if self.view.settings.memory => {
-                let asleep = knows.asleep(self.mind.needed(), today());
-                let known = given(knows.book(), today());
-                self.mind.choose_with_cards(&self.view.settings, known, asleep);
-            }
-            _ => {
-                let remembered = self.view.settings.memory.then(|| self.memory.kept());
-                self.mind.choose(&self.view.settings, remembered);
-            }
-        }
+        self.mind.choose(&self.view.settings, known);
+
         let plan = self.plan();
         let goes_on = self.open.as_mut().zip(plan.as_ref());
         if !goes_on.is_some_and(|(open, plan)| open.follow(plan)) {
@@ -666,7 +650,7 @@ fn tasks_file(places: &Places) -> PathBuf {
     places.folder.join("tasks.json")
 }
 
-/// With what they told it to remember, once they keep cards.
+/// With what they told it to remember.
 fn knows_file(places: &Places) -> PathBuf {
     places.folder.join(KNOWS)
 }

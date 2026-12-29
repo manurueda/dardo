@@ -143,7 +143,6 @@ impl App {
             Ok(thinker) => {
                 self.tongue = self.knows_tongue(&thinker.config).then(self.tongue);
                 self.thinker = Some(thinker);
-                self.take_back_what_it_knows();
                 self.let_programs_ask();
                 self.look_at_models();
                 // They have them in front of them, and one has another address or key.

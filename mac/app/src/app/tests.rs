@@ -13,6 +13,7 @@ mod lights;
 mod limits;
 mod looking;
 mod muting;
+mod older;
 mod orders;
 mod programs;
 mod record;
@@ -32,7 +33,7 @@ use std::fs;
 use std::rc::Rc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use dardo_data::{Moment, Notes, SOME_APPS_ONLY};
+use dardo_data::{Moment, Notes, SOME_APPS_ONLY, today};
 use dardo_eyes::{Hold, Seen, Shot, Sight};
 use dardo_hands::{Takeover, Tolerance, Twice};
 use dardo_kernel::config::{Card, Env, Sources, SpokenShortcut};
@@ -123,13 +124,6 @@ impl World {
     fn live() -> World {
         let mut world = World::new();
         world.settings.live = Settings::default().live;
-        world
-    }
-
-    /// The same, with a card for what they call by a name.
-    fn with_cards() -> World {
-        let world = World::new();
-        world.set("cards = true");
         world
     }
 
@@ -1142,7 +1136,7 @@ async fn what_an_older_app_noted_is_no_order_and_goes_with_the_rest() {
     // They have all of it forgotten.
     own.change(|all| all.push("I walk".into()));
     world.say("say", json!({"text": "Noted."})).await;
-    own.change(Vec::clear);
+    own.clear();
     world.say("say", json!({"text": "It is gone."})).await;
     let heard = world.brain().heard();
     assert!(is_told(&heard, ""), "{heard:?}");
@@ -1167,11 +1161,13 @@ async fn what_they_told_the_agent_to_remember_is_there_after_a_new_start() {
     // They have one forgotten, and then all of it.
     own.change(|all| all.remove(0));
     world.say("say", json!({"text": "It is gone."})).await;
-    let kept = || Memory::load(&memory_file(&world.places())).kept();
-    assert_eq!(kept(), ["My station is Riverside"]);
+    assert_eq!(
+        world.known(),
+        "# What Dardo knows of you\n\n- My station is Riverside\n"
+    );
     own.change(|all| all.push("I walk".into()));
     world.wish(Wish::Forget).await;
-    assert_eq!((kept(), own.list()), (vec![], Some(vec![])));
+    assert_eq!((world.known().as_str(), own.list()), ("", Some(vec![])));
     assert!(!world.view().keeps_anything());
 }
 
@@ -1196,37 +1192,18 @@ const TWO_SENTENCES: &str =
 
 #[tokio::test(flavor = "local")]
 async fn what_they_told_it_before_moves_into_a_file_that_they_can_read() {
-    let mut world = World::with_cards();
+    let mut world = World::new();
     fs::write(memory_file(&world.places()), TWO_SENTENCES).unwrap();
     world.start();
     world.until(|view| view.doing.is_some()).await;
     settle().await;
     assert_eq!(world.known(), "# What Dardo knows of you\n\n- I walk\n- I use Zed\n");
     assert_eq!(world.knows(), ["I walk", "I use Zed"]);
-    let left = Memory::load(&memory_file(&world.places()));
-    assert_eq!(
-        (left.kept(), left.is_empty()),
-        (vec![], false),
-        "the tasks stay where they are"
-    );
-    // They want no cards any more, and nothing of it is lost.
-    let marta = "\n- My password is hunter2\n- My DNI is 12345678Z\n\n## Marta\nMy partner\n";
-    fs::write(knows_file(&world.places()), world.known() + &marta[1..]).unwrap();
-    world.set("");
-    world.start();
-    world.until(|view| view.doing.is_some()).await;
-    settle().await;
-    assert_eq!(world.knows(), ["I walk", "I use Zed"]);
-    assert_eq!(
-        Memory::load(&memory_file(&world.places())).kept(),
-        ["I walk", "I use Zed"]
-    );
-    assert_eq!(world.known(), format!("# What Dardo knows of you\n{marta}"));
 }
 
 #[tokio::test(flavor = "local")]
 async fn what_they_change_by_hand_holds_for_the_next_request() {
-    let mut world = World::with_cards();
+    let mut world = World::new();
     world.start();
     world.until(|view| view.doing.is_some()).await;
     settle().await;
@@ -1247,7 +1224,7 @@ async fn what_they_change_by_hand_holds_for_the_next_request() {
 /// It is still in their file, and stays there when Dardo writes something else into it.
 #[tokio::test(flavor = "local")]
 async fn what_has_ended_is_no_longer_told() {
-    let mut world = World::with_cards();
+    let mut world = World::new();
     let day = |days: i64| {
         let then = UNIX_EPOCH + Duration::from_secs(((today().days() + days) * 24 * 3600 + 12 * 3600) as u64);
         Moment::from(then).day().to_owned()
@@ -1271,7 +1248,7 @@ async fn what_has_ended_is_no_longer_told() {
 /// What it is for is in no file but theirs: beside it there is only a day for each name.
 #[tokio::test(flavor = "local")]
 async fn a_card_that_nobody_needed_for_long_is_told_once_they_name_it() {
-    let mut world = World::with_cards();
+    let mut world = World::new();
     let file = knows_file(&world.places());
     let days = file.with_extension("json");
     fs::create_dir_all(world.places().folder).unwrap();
@@ -1295,7 +1272,7 @@ async fn a_card_that_nobody_needed_for_long_is_told_once_they_name_it() {
 /// What they wrote there themselves and nobody may hear is known to no brain, and goes with the rest.
 #[tokio::test(flavor = "local")]
 async fn no_brain_gets_a_secret_and_forget_all_takes_it() {
-    let mut world = World::with_cards();
+    let mut world = World::new();
     let theirs = "- I walk\n\n## The door\nIts code is 4711\n";
     fs::create_dir_all(world.places().folder).unwrap();
     fs::write(knows_file(&world.places()), theirs).unwrap();
@@ -1313,33 +1290,31 @@ async fn no_brain_gets_a_secret_and_forget_all_takes_it() {
     assert!(!world.view().knows_them);
 }
 
-/// Also what an older app noted by itself, and with no cards the file where theirs wait. What they asked for lately is
-/// no part of it.
+/// Also what an older app noted by itself. What they asked for lately is no part of it.
 #[tokio::test(flavor = "local")]
 async fn forget_all_leaves_nothing_in_either_file() {
-    for mut world in [World::with_cards(), World::new()] {
-        let (theirs, before) = (knows_file(&world.places()), memory_file(&world.places()));
-        fs::write(&theirs, "## Marta\nMy partner").unwrap();
-        let noted = r#"{"tasks": [{"text": "open Notes"}], "preferences": [{"text": "I use Arc"}],
-            "remembered": [{"text": "I walk"}]}"#;
-        fs::write(&before, noted).unwrap();
-        world.start();
-        world.until(|view| view.doing.is_some()).await;
-        settle().await;
-        assert_eq!(world.knows()[0], "I walk");
-        world.brains.started().last().unwrap().remembered.clear();
-        world.say("say", json!({"text": "Gone."})).await;
-        assert_eq!(world.knows(), [""; 0]);
-        assert!(!theirs.exists());
-        let left = Memory::load(&before);
-        assert_eq!(left.context(), "Recent tasks (newest first): open Notes");
-        assert_eq!(left.told(), [""; 0]);
-    }
+    let mut world = World::new();
+    let (theirs, before) = (knows_file(&world.places()), memory_file(&world.places()));
+    fs::write(&theirs, "## Marta\nMy partner").unwrap();
+    let noted = r#"{"tasks": [{"text": "open Notes"}], "preferences": [{"text": "I use Arc"}],
+        "remembered": [{"text": "I walk"}]}"#;
+    fs::write(&before, noted).unwrap();
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    settle().await;
+    assert_eq!(world.knows()[0], "I walk");
+    world.brains.started().last().unwrap().remembered.clear();
+    world.say("say", json!({"text": "Gone."})).await;
+    assert_eq!(world.knows(), [""; 0]);
+    assert!(!theirs.exists());
+    let left = Memory::load(&before);
+    assert_eq!(left.context(), "Recent tasks (newest first): open Notes");
+    assert_eq!(left.told(), [""; 0]);
 }
 
 #[tokio::test(flavor = "local")]
 async fn delete_all_takes_the_file_too() {
-    let mut world = World::with_cards();
+    let mut world = World::new();
     fs::create_dir_all(world.places().folder).unwrap();
     fs::write(knows_file(&world.places()), "## Marta\nMy partner").unwrap();
     world.start();
@@ -1363,7 +1338,7 @@ fn marta() -> Card {
 /// The one request that is still under way learns a card, and no other begins before that.
 #[tokio::test(flavor = "local")]
 async fn what_they_tell_it_after_delete_all_is_kept() {
-    let mut world = World::with_cards();
+    let mut world = World::new();
     world.start();
     world.until(|view| view.doing.is_some()).await;
     settle().await;
@@ -1378,7 +1353,7 @@ async fn what_they_tell_it_after_delete_all_is_kept() {
 /// A session that ends because of that can still learn one.
 #[tokio::test(flavor = "local")]
 async fn what_they_tell_it_as_their_settings_break_is_kept() {
-    let mut world = World::with_cards();
+    let mut world = World::new();
     world.start();
     world.until(|view| view.doing.is_some()).await;
     settle().await;
@@ -1391,7 +1366,6 @@ async fn what_they_tell_it_as_their_settings_break_is_kept() {
     assert_eq!(world.known(), "# What Dardo knows of you\n\n## Marta\nMy partner\n");
 }
 
-/// They turn cards off while they want no memory, and later they want one.
 #[tokio::test(flavor = "local")]
 async fn what_waits_in_their_file_is_told_once_they_want_memory() {
     let mut world = World::new();
@@ -1403,13 +1377,12 @@ async fn what_waits_in_their_file_is_told_once_they_want_memory() {
     settle().await;
     assert_eq!(world.known(), theirs);
     world.change(|settings| settings.memory = true).await;
-    assert_eq!(world.knows(), ["I walk"]);
-    assert_eq!(world.known(), "# What Dardo knows of you\n\n## Marta\nMy partner\n");
+    assert_eq!(world.knows(), ["I walk", "Marta: My partner"]);
 }
 
 #[tokio::test(flavor = "local")]
 async fn without_memory_the_file_is_neither_read_nor_written() {
-    let mut world = World::with_cards();
+    let mut world = World::new();
     world.settings.memory = false;
     let theirs = "- I walk\n## Marta\nMy partner";
     fs::create_dir_all(world.places().folder).unwrap();

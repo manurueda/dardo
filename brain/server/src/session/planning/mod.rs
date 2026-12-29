@@ -18,7 +18,6 @@ use dardo_data::{By, End};
 use dardo_gate::{AskedFor, is_an_answer, names_what_not};
 use dardo_kernel::job::unless;
 use dardo_kernel::model::Space;
-use dardo_kernel::redact::is_never_kept;
 use dardo_kernel::{Conversation, Decider, egress};
 use dardo_live::Ordered;
 use dardo_planner::{Briefing, Ended, Minds, Outcome, Planner, Runner, drawing_news, untyped};
@@ -506,13 +505,8 @@ impl Planning {
         let online = minds.online.clone();
         let own = &place.config.remembered;
         let in_their_words = at_work.asked.in_their_words();
-        // The number of an identity document is kept on no card, nor beside them.
-        let is_secret = |words: &str| place.config.cards && is_never_kept(words);
         let may_keep = place.terms.mode() != Mode::DryRun;
-        if let Some(words) = in_their_words
-            .as_ref()
-            .filter(|words| may_keep && !is_secret(&words.now))
-        {
+        if let Some(words) = in_their_words.as_ref().filter(|_| may_keep) {
             remembered::overhears(own, &words.now);
         }
         let mut briefing = self.briefing(task, at_work.turn.trace());

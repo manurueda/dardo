@@ -115,30 +115,12 @@ impl Mind {
         self.chosen.remembered.clone().unwrap_or_default()
     }
 
-    /// `remembered`: all of it. `None`: they want no memory.
-    pub fn choose(&mut self, settings: &Settings, remembered: Option<Vec<String>>) {
-        self.remembered.set(remembered);
-        self.choose_the_rest(settings);
-    }
-
-    /// `known`: all that stands in their file, the cards too. `asleep`: those of them that nobody needed for long.
-    pub fn choose_with_cards(&mut self, settings: &Settings, known: Book, asleep: BTreeSet<String>) {
-        self.remembered.set_book(Some(known));
-        self.remembered.sleep(asleep);
-        self.choose_the_rest(settings);
-    }
-
-    /// They told it to forget all of it, since this was asked last.
-    pub fn was_cleared(&self) -> bool {
-        self.remembered.was_cleared()
-    }
-
-    /// The cards that they needed since this was asked last, by their names.
-    pub fn needed(&self) -> BTreeSet<String> {
-        self.remembered.needed()
-    }
-
-    fn choose_the_rest(&mut self, settings: &Settings) {
+    /// `known`: all that stands in their file, and those of the cards that nobody needed for long. `None`: they want no
+    /// memory.
+    pub fn choose(&mut self, settings: &Settings, known: Option<(Book, BTreeSet<String>)>) {
+        let (book, asleep) = known.unzip();
+        self.remembered.set_book(book);
+        self.remembered.sleep(asleep.unwrap_or_default());
         self.chosen = Learned {
             words: settings.words.clone(),
             shortcuts: settings.shortcuts.clone(),
@@ -157,6 +139,16 @@ impl Mind {
             self.choice = choice;
             self.again();
         }
+    }
+
+    /// They told it to forget all of it, since this was asked last.
+    pub fn was_cleared(&self) -> bool {
+        self.remembered.was_cleared()
+    }
+
+    /// The cards that they needed since this was asked last, by their names.
+    pub fn needed(&self) -> BTreeSet<String> {
+        self.remembered.needed()
     }
 
     /// From the start, whatever came of it before.
@@ -222,7 +214,12 @@ mod tests {
 
         fn choose(&mut self, model: Option<&str>) {
             self.settings.model = model.map(String::from);
-            self.mind.choose(&self.settings, self.remembered.clone());
+            let known = self.remembered.clone().map(|sentences| Book {
+                sentences,
+                cards: vec![],
+            });
+            self.mind
+                .choose(&self.settings, known.map(|book| (book, BTreeSet::new())));
         }
 
         async fn thinker(&mut self) -> Thinker {
