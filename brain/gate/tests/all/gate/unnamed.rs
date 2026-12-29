@@ -86,6 +86,8 @@ async fn six_clicks_after_a_yes_ask_once_beside_what_can_go_out() {
             "abre el informe\nsí",
             "manda un mensaje a Ana",
             "manda un mensaje a Ana\nsí",
+            "escribe a Ana que llego tarde, pero no lo envíes",
+            "write to Ana that I am late, but do not send it",
         ] {
             let shown = Some(chat("llego tarde"));
             let theirs = comes(asks, shown.clone(), AskedFor::in_words(words), &SIX).await;
@@ -146,6 +148,11 @@ async fn once_they_spoke_of_sending_a_click_asks_where_a_message_is_open() {
             (Some(chat("")), "asked"),
             (with(element("AXButton", "Send")), "asked"),
             (with(field("AXTextField", "First name", "Ada")), "asked"),
+            // A box for many lines need not say who reads it.
+            (with(field("AXTextArea", "Add a caption", "")), "asked"),
+            (with(field("AXTextArea", "Comentario", "")), "asked"),
+            (with(field("AXTextArea", "Aa", "")), "asked"),
+            (with(field("AXTextArea", "", "")), "asked"),
             // Its app does not say, or not in time.
             (None, "asked"),
         ] {

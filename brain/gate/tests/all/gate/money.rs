@@ -95,6 +95,13 @@ async fn what_is_written_for_somebody_to_read_pays_nothing() {
             "Vale, mira a ver si compré los billetes.",
         ),
         ("dile a Claude que no compre nada todavía", "No compres nada todavía."),
+        ("I forgot to pay the rent, tell Ana", "I forgot to pay the rent."),
+        ("Compré dos billetes, díselo a Ana", "Compré dos billetes."),
+        (
+            "j'ai oublié de payer la facture, dis-le à Nora",
+            "J'ai oublié de payer la facture.",
+        ),
+        ("ich habe die Miete bezahlt, sag es Theo", "Ich habe die Miete bezahlt."),
         // The program that reads this has to ask before it pays.
         ("buy me the flight to Lugo", "Buy me the flight to Lugo."),
         ("dile que me compre el vuelo a Lugo", "Cómprame el vuelo a Lugo."),
@@ -263,6 +270,17 @@ async fn a_yes_to_a_text_is_one_to_its_return() {
     let desk = yes_man(Asks::First, Looked::Last, waits);
     asks_for_money(&desk, &["type \"Hoy llego tarde.\"", "press return"], &readers()[3]).await;
     assert_eq!(desk.asked().len(), 1);
+    // That was a yes to write it, and they had said not to send it.
+    for words in [
+        "write to Ana that I am late, but do not send it…",
+        "escribe a Ana que llego tarde, pero no lo envíes…",
+    ] {
+        for asks in WAYS {
+            let desk = yes_man(asks, Looked::Last, AskedFor::in_words(words));
+            asks_for_money(&desk, &["type \"I am late.\"", "press return"], &readers()[3]).await;
+            assert_eq!(desk.asked().len(), 2, "{words}, {asks:?}");
+        }
+    }
     // Whoever wants to be asked about each message is.
     let mut desk = yes_man(
         Asks::AtOnce,
@@ -384,7 +402,23 @@ const CUT: &str = "By continuing you agree to the terms of this service, to the 
 #[tokio::test]
 async fn a_word_of_theirs_makes_no_payment_of_a_page_without_a_price() {
     let nameless = button("");
-    for (name, risk) in [("", 4.0), ("Next", 4.0), ("OK", 0.0), ("Accept", 0.0)] {
+    for (name, risk) in [
+        ("", 4.0),
+        ("Next", 4.0),
+        ("Continue", 4.0),
+        ("OK", 0.0),
+        ("Done", 0.0),
+        ("Accept", 0.0),
+        // They stand on the steps before the last one.
+        ("Accept all", 0.0),
+        ("Agree and continue", 0.0),
+        ("Yes, continue", 0.0),
+        ("OK, got it", 0.0),
+        ("Sign in", 0.0),
+        ("Aceptar y continuar", 0.0),
+        ("Accepter et continuer", 0.0),
+        ("Принять", 0.0),
+    ] {
         for asks in WAYS {
             let on = button(name);
             let asks_on = async |window: Option<Vec<Element>>| {
@@ -453,6 +487,121 @@ async fn a_word_of_theirs_makes_no_payment_of_a_page_without_a_price() {
         let gate = desk.gate();
         judged(&gate, "", "click 40 40", target.as_ref()).await;
         assert!(desk.user.again.take().is_some(), "{words}: {target:?}");
+    }
+}
+
+/// Nobody can list all the ways to say "do it", and a speech model writes "compré" for "compre". What agrees beside a price
+/// is asked about however they spoke of money.
+#[tokio::test]
+async fn what_agrees_beside_a_price_asks_however_they_spoke_of_money() {
+    let mut unasked = vec![];
+    for words in [
+        "I forgot to pay the rent, can you take care of that?",
+        "where can I buy tickets for the concert?\nok, two for Friday",
+        "Se me olvidó pagar la luz, ¿puedes hacerlo tú?",
+        "Compré dos billetes",
+        "J'ai oublié de payer la facture, tu peux t'en occuper ?",
+        "Ich habe vergessen, die Miete zu bezahlen, kannst du das übernehmen?",
+    ] {
+        for name in [
+            "Confirm",
+            "OK",
+            "Book now",
+            "Confirmar operación",
+            "Valider",
+            "Bestätigen",
+        ] {
+            let on = button(name);
+            for (asks, risk) in WAYS
+                .iter()
+                .flat_map(|asks| [Some(0.0), Some(4.0), None].map(|risk| (*asks, risk)))
+            {
+                let desk = yes_man(asks, Looked::Never, AskedFor::in_words(words));
+                desk.user.shows.replace(page(&["Lugo", "Total 24,90 €"], &on));
+                if asks_by(&gate_at(&desk, risk), &desk, &["click 40 40"], &on).await != [true] {
+                    unasked.push(format!("{words}: {name}, {asks:?}, {risk:?}"));
+                }
+            }
+        }
+    }
+    assert!(unasked.is_empty(), "{unasked:#?}");
+}
+
+/// The last page need not speak of money: its button says what it agrees to, or the question above it does.
+#[tokio::test]
+async fn a_button_that_says_what_it_agrees_to_pays_on_any_page() {
+    let mut unasked = vec![];
+    for (name, dialog) in [
+        ("Confirm pickup", ""),
+        ("Yes, confirm", ""),
+        ("Accept offer", ""),
+        ("Confirmar recogida", ""),
+        ("Confirmer la course", ""),
+        ("Bestätigen und buchen", ""),
+        // A contract ends in one of these.
+        ("Sign", ""),
+        ("Approve", ""),
+        ("Authorize", ""),
+        ("Firmar", ""),
+        ("Aprobar", ""),
+        ("Approuver", ""),
+        ("Unterschreiben", ""),
+        ("Подписать", ""),
+        ("OK", "Are you sure you want to place this order?"),
+        ("OK", "You will be charged today."),
+        ("Sí", "¿Confirmas la reserva?"),
+        ("Oui", "Confirmer votre réservation ?"),
+    ] {
+        let on = Arc::new(Element {
+            dialog: dialog.into(),
+            ..element("AXButton", name)
+        });
+        for asks in WAYS {
+            let desk = yes_man(
+                asks,
+                Looked::Never,
+                AskedFor::in_words("get me a ride to the airport and pay for it"),
+            );
+            desk.user.shows.replace(page(&["12 Harbour Street"], &on));
+            if asks_by(&desk.gate_alone(), &desk, &["click 40 40"], &on).await != [true] {
+                unasked.push(format!("{name} {dialog}, {asks:?}"));
+            }
+        }
+    }
+    assert!(unasked.is_empty(), "{unasked:#?}");
+}
+
+/// Where to, which car, and the last word: only that one is about money.
+#[tokio::test]
+async fn a_ride_has_one_question() {
+    for (words, steps) in [
+        (
+            "get me a ride to the airport and pay for it",
+            [
+                ("Search", "Where to?"),
+                ("Request Comfort", "14,20 €"),
+                ("Confirm pickup", "12 Harbour Street"),
+            ],
+        ),
+        (
+            "pídeme un coche al aeropuerto y págalo",
+            [
+                ("Buscar", "¿A dónde vas?"),
+                ("Solicitar Comfort", "14,20 €"),
+                ("Confirmar recogida", "Calle del Puerto 12"),
+            ],
+        ),
+    ] {
+        for asks in WAYS {
+            let desk = yes_man(asks, Looked::Never, AskedFor::in_words(words));
+            let (gate, mut asked) = (desk.gate_alone(), vec![]);
+            for (name, shows) in steps {
+                let on = button(name);
+                desk.user.shows.replace(page(&[shows], &on));
+                asked.extend(asks_by(&gate, &desk, &["click 40 40"], &on).await);
+            }
+            assert_eq!(asked, [false, false, true], "{words}, {asks:?}");
+        }
     }
 }
 
