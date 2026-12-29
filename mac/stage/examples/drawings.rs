@@ -133,6 +133,12 @@ mod pictures {
             self.stage.begins("r_1", what, app, self.start);
         }
 
+        /// Dardo has kept it for them.
+        fn kept(&mut self, what: &str) {
+            let texts = &spanish().texts().knows;
+            self.stage.kept(texts.saving, &texts.saved(what), self.start);
+        }
+
         fn found(&mut self, what: &str, app: Option<&str>) {
             self.stage.found("r_1", what, app, false, self.start);
         }
@@ -716,8 +722,9 @@ mod pictures {
         "Comprar los billetes de tren",
         "Pedir cita para el DNI",
     ];
-    /// What goes on by itself, as it begins and once it has found something.
-    const AGAIN: [Story; 9] = [
+    const BIRTHDAY: &str = "Mi cumpleaños es el 14 de marzo";
+    /// What goes on by itself, as it begins and once it has found something, and what Dardo keeps.
+    const AGAIN: [Story; 16] = [
         ("again", 1000, &|world| world.begins(WHETHER, Some("Messages"))),
         ("again-no-app", 1000, &|world| {
             world.begins("Every 30 min: get up", None)
@@ -725,6 +732,24 @@ mod pictures {
         ("again-goes", 2790, &|world| {
             world.stage.goes_on_at(Some(Point::new(430.0, 12.0)));
             world.begins(WHETHER, Some("Messages"));
+        }),
+        ("kept-turns", 700, &|world| world.kept(BIRTHDAY)),
+        ("kept-grows", 1370, &|world| world.kept(BIRTHDAY)),
+        ("kept-closes", 1600, &|world| world.kept(BIRTHDAY)),
+        ("kept", 3000, &|world| world.kept(BIRTHDAY)),
+        ("kept-long", 3000, &|world| {
+            world.kept("A Marta le escribo siempre por Mensajes y nunca por correo")
+        }),
+        ("kept-largest", 3000, &|world| {
+            world.read_in(TextSize::ExtraLarge);
+            world.kept(BIRTHDAY);
+        }),
+        ("kept-from-right", 1370, &|world| {
+            world.stage.kept(
+                "\u{62d}\u{641}\u{638}",
+                "\u{62a}\u{645} \u{627}\u{644}\u{62d}\u{641}\u{638}: Ada",
+                world.start,
+            );
         }),
         ("again-found", 1000, &|world| {
             world.found("Ada has written", Some("Messages"))

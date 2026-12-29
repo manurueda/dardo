@@ -1552,6 +1552,10 @@ also = "también"
 opens = "abre"
 # en: until
 until = "hasta"
+# en: Saving
+saving = "Guardando"
+# en: Saved: {what}
+saved = "Guardado: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.

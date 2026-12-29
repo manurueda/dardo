@@ -125,11 +125,11 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   its first line is small at the bottom right, and a click opens the list. Turn off **Show my list
   in the corner**, and it is not there.
 - **What it should remember.** “Remember that my terminal is Ghostty”, “from now on write to Marta
-  formally”. It tells you what it kept, and goes by that from then on. “What do you remember about
-  me?” tells you all of it, “forget what my terminal is” takes one away, and “forget everything”
-  all of it, after a yes. Only what you say yourself is kept, and never a password, a code or a
-  card. It allows nothing: paying, sending and deleting go by your settings and by what you ask for
-  then.
+  formally”. It tells you what it kept, also in green at the top right, and goes by that from then
+  on. “What do you remember about me?” tells you all of it, “forget what my terminal is” takes one
+  away, and “forget everything” all of it, after a yes. Only what you say yourself is kept, and never
+  a password, a code or a card. It allows nothing: paying, sending and deleting go by your settings
+  and by what you ask for then.
 - **Again and again.** “Every 10 minutes, see whether Ada has written” goes on until she has, also after
   a restart. Its ring beside the dart in the menu bar fills until the next time: click it to change or
   stop it. What it finds comes down at the top right, with a button for the app, and stays there until

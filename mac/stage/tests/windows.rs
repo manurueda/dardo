@@ -89,7 +89,7 @@ mod windows {
 
     type Test = fn(MainThreadMarker);
 
-    const TESTS: [(&str, Test); 69] = [
+    const TESTS: [(&str, Test); 70] = [
         ("each display has its own window", each_display_has_its_own_window),
         (
             "a full-screen window has no picture",
@@ -212,6 +212,10 @@ mod windows {
         (
             "what begins by itself is seen for a moment",
             what_begins_by_itself_is_seen_for_a_moment,
+        ),
+        (
+            "what it has kept is seen for a moment",
+            what_it_has_kept_is_seen_for_a_moment,
         ),
         (
             "what it has found is where the bar is",
@@ -2840,6 +2844,30 @@ mod windows {
         let window = world.window_at(DRAWINGS);
         assert!(window.ignoresMouseEvents() && !window.canBecomeKeyWindow());
         assert_eq!(world.touch(), None, "clicks fall through it");
+    }
+
+    /// Its ring turns, its glass grows, and then it costs nothing until it goes.
+    fn what_it_has_kept_is_seen_for_a_moment(marker: MainThreadMarker) {
+        let mut world = World::new(marker);
+        let start = world.start;
+        let at = |ms: u64| start + Duration::from_millis(ms);
+        world.stage.kept("Saving", "Saved: I take the train", at(1000));
+        for (ms, next) in [
+            (1000, 1000),
+            (2299, 2299),
+            (2300, 2300),
+            (3199, 3199),
+            (3200, 5500),
+            (5700, 5700),
+        ] {
+            assert_eq!(world.frame(BAR.center(), ms), Some(at(next)), "after {ms} ms");
+        }
+        let window = world.window_at(DRAWINGS);
+        assert!(window.ignoresMouseEvents() && !window.canBecomeKeyWindow());
+        assert_eq!(world.touch(), None, "clicks fall through it");
+        drop(window);
+        assert_eq!(world.frame(AWAY, 5900), None);
+        assert_eq!(world.windows_at(DRAWINGS).len(), 0);
     }
 
     const FOUND: &str = "Ada has written";
