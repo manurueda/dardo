@@ -76,6 +76,16 @@ static IN_ITSELF: LazyLock<Regex> = LazyLock::new(|| {
 static ONLY_WRITTEN: LazyLock<Regex> = LazyLock::new(|| word(&[tables::ONLY_WRITTEN]));
 static WRITTEN_GOES_OUT: LazyLock<Regex> = LazyLock::new(|| word(&[tables::WRITTEN_GOES_OUT]));
 
+/// One time that they spoke.
+#[derive(Debug, Clone, Default)]
+pub struct Turn<'a> {
+    pub words: &'a str,
+    /// What of it [settled](AskedFor::settles) since.
+    pub settled: Effects,
+    /// What the model [looked twice](AskedFor::is_looked_at) at since.
+    pub looked_at: Effects,
+}
+
 /// What the lines of a task may do without a question.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct AskedFor {
@@ -133,6 +143,8 @@ struct Wants {
     by_return: bool,
     /// They said not to do that, or not yet.
     refused: Effects,
+    /// They said not to delete anything, and since then the model has looked twice at a line that does.
+    is_looked_at: bool,
     /// The same, until they said yes to whatever it was.
     lifted: Effects,
     /// Whatever waited when they said "no" or "wait" and named nothing.
@@ -153,20 +165,30 @@ impl AskedFor {
     /// In the user's own words, the last ones last, each time they spoke on a
     /// line of its own.
     pub fn in_words(words: &str) -> AskedFor {
-        AskedFor::in_turns(&[(words, Effects::new())])
+        AskedFor::in_turns(&[Turn {
+            words,
+            ..Turn::default()
+        }])
     }
 
-    /// The same, and with the words of each time that they spoke whatever [settled](Self::settles)
-    /// since.
-    pub fn in_turns(turns: &[(&str, Effects)]) -> AskedFor {
+    /// The same, and with what became of it since each time that they spoke.
+    pub fn in_turns(turns: &[Turn]) -> AskedFor {
         let mut wants = Wants::default();
-        for (words, settled) in turns {
+        for Turn {
+            words,
+            settled,
+            looked_at,
+        } in turns
+        {
             words.lines().for_each(|line| wants.follow(line));
+            if !looked_at.is_empty() {
+                wants.is_looked_at(looked_at);
+            }
             if !settled.is_empty() {
                 wants.settles(settled);
             }
         }
-        let words: Vec<&str> = turns.iter().map(|(words, _)| *words).collect();
+        let words: Vec<&str> = turns.iter().map(|turn| turn.words).collect();
         let words = &*words.join("\n");
         let said = plain(words);
         let mut before_thanks = None;
@@ -678,7 +700,12 @@ impl AskedFor {
             return Some(Objection::AsksFirst);
         }
         if is_in(&wants.refused) {
-            return Some(Objection::SaidNot);
+            let has_looked = wants.is_looked_at && self.refuses_to_delete(does);
+            return Some(if has_looked {
+                Objection::NotDeleted
+            } else {
+                Objection::SaidNot
+            });
         }
         if is_in(&wants.stopped) {
             return Some(Objection::Waits);
@@ -692,12 +719,24 @@ impl AskedFor {
             .is_some_and(|objection| !matches!(objection, Objection::AsksFirst | Objection::InDoubt))
     }
 
-    /// They said yes to something that does this, or whoever wrote it looks at it a second
-    /// time: what they had said against that is in its way no longer, and a "wait" that named
-    /// nothing is over. Only what they said of money stays.
+    /// They said yes to something that does this: what they had said against that is in its way no
+    /// longer, and a "wait" that named nothing is over. Only what they said of money stays.
     pub fn settles(&mut self, does: &Effects) {
         self.is_held_back &= !self.is_for_a_list(Some(does));
         self.wants.settles(does);
+    }
+
+    /// Whoever wrote it looks at it a second time. That is as good as their yes, unless it deletes what they said not to:
+    /// they are asked about that when the model writes it all the same.
+    pub fn is_looked_at(&mut self, does: &Effects) {
+        self.is_held_back &= !self.is_for_a_list(Some(does));
+        self.wants.is_looked_at(does);
+    }
+
+    /// Whether a line does this, or nobody knows what, and they said not to delete anything.
+    pub(crate) fn refuses_to_delete(&self, does: Option<&Effects>) -> bool {
+        let deletes = does.is_none_or(|does| does.contains(&Effect::Deletes));
+        deletes && self.wants.refused.contains(&Effect::Deletes)
     }
 
     /// Some of it is settled only because a model [looked twice](crate::looks_twice) at it. `before`: all of it without
@@ -726,6 +765,8 @@ pub(crate) enum Objection {
     NoMoney,
     /// "Don't send it yet": they named it.
     SaidNot,
+    /// "Don't delete anything", and the model has looked at that and still wants to.
+    NotDeleted,
     /// "No, wait": that was to whatever went on then.
     Waits,
     AsksFirst,
@@ -736,9 +777,9 @@ pub(crate) enum Objection {
 impl Objection {
     pub(crate) fn why(self) -> &'static str {
         match self {
-            Objection::NoMoney | Objection::SaidNot | Objection::Waits => "the user said not to",
             Objection::AsksFirst => "the user wants to be asked first",
             Objection::InDoubt => MAY_BE_A_NO,
+            _ => "the user said not to",
         }
     }
 }
@@ -816,6 +857,16 @@ impl Wants {
 
     fn all_refused(&self) -> Effects {
         &self.refused | &self.stopped
+    }
+
+    /// See [`AskedFor::is_looked_at`].
+    fn is_looked_at(&mut self, does: &Effects) {
+        let stays = does.contains(&Effect::Deletes) && self.refused.contains(&Effect::Deletes);
+        self.settles(does);
+        if stays {
+            self.refused.insert(Effect::Deletes);
+            self.is_looked_at = true;
+        }
     }
 
     /// See [`AskedFor::settles`].
@@ -926,6 +977,7 @@ impl Wants {
         }
         self.effects.retain(|effect| !unwanted.effects.contains(effect));
         self.by_return &= !unwanted.by_return;
+        self.is_looked_at &= !unwanted.effects.contains(&Effect::Deletes);
         self.refused.extend(unwanted.effects);
         // The "not" of "frag nicht mehr" holds nothing back.
         if !asks_nothing(said) && says_not_elsewhere(&normalize(said)) {

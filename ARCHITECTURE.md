@@ -104,9 +104,11 @@ may run, and checks what came of it.
    Where they want no questions, by "At once" or by "yes to all", the model
    looks twice at that, too, and nobody asks them line by line (`Objection` in
    `brain/gate`): only money, Dardo itself and what a rule holds back still
-   wait. Such a second look is for Claude Code alone (`looks_twice` there), as
-   it says who it is itself: another model may just write the line again, so
-   there all that they said no to waits for a yes. When a field says that its
+   wait. What is deleted is gone, so after "don't delete anything" they are asked
+   when the model still wants to after that look (`NotDeleted`). Such a second look
+   is for Claude Code alone (`looks_twice` there), as it says who it is itself:
+   another model may just write the line again, so there all that they said no to
+   waits for a yes. When a field says that its
    message is for somebody whom nobody named, and Claude has not seen that their
    chat is open, nothing is written there: it looks first.
    Messages to three people or more are a list, which the user sees and says yes

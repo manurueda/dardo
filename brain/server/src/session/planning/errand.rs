@@ -229,7 +229,8 @@ mod tests {
         assert!(!world.place.floor.is_busy());
     }
 
-    /// With "At once" on, too. Whoever answers says who it is: the settings name Claude Code here each time.
+    /// With "At once" on, too, and then what deletes waits for them even so. Whoever answers says who it is: the settings
+    /// name Claude Code here each time.
     #[tokio::test(flavor = "local", start_paused = true)]
     async fn what_they_said_not_to_do_waits_for_them_unless_claude_code_writes_it_twice() {
         let chat = named("AXTextArea", "Type a message to Ana");
@@ -284,8 +285,8 @@ mod tests {
                     let mut waited = world.app.heard("confirm.request");
                     waited.retain(|asked| asked["by_itself"] != true);
                     // Their yes is for the rest of it.
-                    let looks_twice = at_once && model == "claude-code:m";
-                    assert_eq!(waited.len(), usize::from(!looks_twice), "{case}: {waited:?}");
+                    let goes = at_once && model == "claude-code:m" && line == "press return";
+                    assert_eq!(waited.len(), usize::from(!goes), "{case}: {waited:?}");
                 }
             }
         }

@@ -11,7 +11,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use dardo_gate::{
-    AskedFor, Asks, Effect, Effects, Looked, Reply, approves, asks_first, is_a_bare_no, is_another_try, is_still,
+    AskedFor, Asks, Effect, Effects, Looked, Reply, Turn, approves, asks_first, is_a_bare_no, is_another_try, is_still,
     is_worth, is_yes_or_no, looks_twice, pays_for, reader, refers_back, says_how_it_pays,
 };
 use dardo_kernel::noted::{NoNotes, Noted, Notes, Who};
@@ -327,20 +327,20 @@ impl Asked {
 
     /// They said yes to what does this: see [`AskedFor::settles`].
     pub fn settles(&self, does: &Effects) {
-        self.lets(does, |said| &mut said.settled);
+        self.lets(does, |said| &mut said.settled, AskedFor::settles);
     }
 
-    /// The model looks twice at what does this.
+    /// The model looks twice at what does this: see [`AskedFor::is_looked_at`].
     pub fn looked_at(&self, does: &Effects) {
-        self.lets(does, |said| &mut said.looked_at);
+        self.lets(does, |said| &mut said.looked_at, AskedFor::is_looked_at);
     }
 
-    fn lets(&self, does: &Effects, by: impl Fn(&mut Said) -> &mut Effects) {
+    fn lets(&self, does: &Effects, by: impl Fn(&mut Said) -> &mut Effects, once: impl Fn(&mut AskedFor, &Effects)) {
         if *does == Effects::from([Effect::Sends]) {
             self.agreed.borrow_mut().iter_mut().for_each(Agreed::is_looked_at);
         }
         match &self.once {
-            Some(cause) => cause.borrow_mut().asked.settles(does),
+            Some(cause) => once(&mut cause.borrow_mut().asked, does),
             None => {
                 let mut said = self.said.borrow_mut();
                 said.iter_mut().for_each(|said| by(said).extend(does));
@@ -891,13 +891,13 @@ impl Asked {
             return cause.borrow().clone();
         }
         let said = self.said.borrow();
-        let asked = asked_for(&said, |said| &said.settled | &said.looked_at);
+        let asked = asked_for(&said, true);
         let is_looked_at = request(&said).iter().any(|said| !said.looked_at.is_empty());
         Cause {
             task: end(&lines(&said)).trim().into(),
             is_theirs: true,
             asked: match is_looked_at {
-                true => asked.looked_at(asked_for(&said, |said| said.settled.clone())),
+                true => asked.looked_at(asked_for(&said, false)),
                 false => asked,
             },
             ..Cause::default()
@@ -905,10 +905,14 @@ impl Asked {
     }
 }
 
-/// What they want by their last request. What is `settled` of it is in the way no longer.
-fn asked_for(said: &[Said], settled: impl Fn(&Said) -> Effects) -> AskedFor {
+/// What they want by their last request, with what the model `looked` at a second time or without that.
+fn asked_for(said: &[Said], looked: bool) -> AskedFor {
     let told = said.last().map_or("", |said| &said.to);
-    let turns = request(said).iter().map(|said| (&*said.words, settled(said)));
+    let turns = request(said).iter().map(|said| Turn {
+        words: &said.words,
+        settled: said.settled.clone(),
+        looked_at: if looked { said.looked_at.clone() } else { Effects::new() },
+    });
     AskedFor::in_turns(&turns.collect::<Vec<_>>())
         .to(told)
         .in_the_tongue_of(&lines(said))

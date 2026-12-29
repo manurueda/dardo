@@ -59,6 +59,10 @@ const FINDS_IT_WITHIN: Duration = Duration::from_secs(9);
 /// and after that what it writes is what they want: who chose to have no questions gets none.
 const SAID_NO: &str = "not without a second look: they said no to something, or to wait. If that was about this, leave it, \
                        and ask nothing. If this is what they want now, write the line again, and it runs";
+/// The same of what deletes. What is gone is gone, so then they are asked.
+const NOT_DELETED: &str = "not without a second look: they said not to delete something. If that was about this, leave \
+                           it, and ask nothing. If this is what they want now, write the line again, and Dardo asks \
+                           them";
 /// It waited for their yes to pay, and it was not the first one.
 const GONE_ON: &str = "it is no longer there, and you had pressed something to pay before it: look at the page whether \
                        that was paid";
@@ -189,15 +193,13 @@ pub trait Confirm {
         Box::pin(ready(None))
     }
 
-    /// They said yes to what does this, or whoever writes the lines looks twice at it: what they
-    /// had said against it by then is in its way no longer. See [`AskedFor::settles`].
+    /// They said yes to what does this: what they had said against it by then is in its way no
+    /// longer. See [`AskedFor::settles`].
     fn settles(&self, does: &Effects);
 
-    /// The same by such a look. That is no word of theirs, and nobody else has looked. Without this
-    /// it counts like a yes.
-    fn looked_at(&self, does: &Effects) {
-        self.settles(does);
-    }
+    /// Whoever writes the lines looks twice at what does this. That is no word of theirs, and nobody
+    /// else has looked. See [`AskedFor::is_looked_at`]. Without this no line gets past that look.
+    fn looked_at(&self, _does: &Effects) {}
 
     /// The app that the lines go to, by the name it shows. `None`: nobody knows.
     fn app(&self) -> Option<String> {
@@ -278,7 +280,7 @@ pub struct Settings {
     pub threshold: f64,
     pub timeout: Duration,
     /// Where nothing waits for the user, whoever writes the lines looks twice at what they said not
-    /// to do: see [`looks_twice`]. False: that waits for their yes all the same.
+    /// to do: see [`looks_twice`]. What deletes waits for their yes after that. False: all of it does, without a look.
     pub looks_twice: bool,
 }
 
@@ -727,7 +729,12 @@ impl Gate {
                     || self.costs(cmd, &asked, does, on, &held)
                     || self.asks_to_send(cmd, &asked, does, on, &held);
                 if !waits && self.is_for_the_model(objection, &asked) {
-                    return (self.for_a_second_look(verdict), false);
+                    let why = if asked.refuses_to_delete(does) {
+                        NOT_DELETED
+                    } else {
+                        SAID_NO
+                    };
+                    return (self.for_a_second_look(verdict, why), false);
                 }
                 let reason = format!("{} ({})", verdict.reason, objection.why());
                 return (Verdict { reason, ..verdict }, false);
@@ -738,7 +745,7 @@ impl Gate {
             }
             // In the other ways that one asks by itself.
             if can_send && !self.is_theirs_alone(on) && self.looks_twice(&asked, does) {
-                return (self.for_a_second_look(verdict), false);
+                return (self.for_a_second_look(verdict, SAID_NO), false);
             }
             // iTerm calls its field "shell". What a field is called says nothing of what is written there.
             let names_it = |on: &Element| asked.is_direct() || on.is_own() || !takes_text(on);
@@ -777,7 +784,7 @@ impl Gate {
     fn is_for_the_model(&self, objection: Objection, asked: &AskedFor) -> bool {
         let way = self.way(asked);
         let is_told = match objection {
-            Objection::NoMoney | Objection::AsksFirst | Objection::InDoubt => false,
+            Objection::NoMoney | Objection::NotDeleted | Objection::AsksFirst | Objection::InDoubt => false,
             Objection::SaidNot => way == Asks::AtOnce,
             Objection::Waits => way.only_tells(),
         };
@@ -790,13 +797,13 @@ impl Gate {
         asked.may_refuse(does) && !self.settings.looks_twice && self.way(asked) == Asks::AtOnce
     }
 
-    /// The model reads why it did not run. When it writes the line again after that, it does.
-    fn for_a_second_look(&self, verdict: Verdict) -> Verdict {
+    /// The model reads `why` it did not run. When it writes the line again after that, it does, or they are asked.
+    fn for_a_second_look(&self, verdict: Verdict, why: &str) -> Verdict {
         // One that waits for their end comes again after it, and by then the model has read nothing yet.
         if self.has_finished() {
             self.user.looked_at(&all_of(verdict.does.as_ref()));
         }
-        verdict.unasked(SAID_NO)
+        verdict.unasked(why)
     }
 
     /// A word of theirs holds this message of their list back, and nobody asks them about it: so

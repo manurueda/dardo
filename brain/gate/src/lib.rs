@@ -18,9 +18,9 @@
 //! are only told, and the line runs unless they say no. "Yes to all" and "don't ask me
 //! again" are for the rest of what they asked for, in any language that Dardo hears
 //! (`asks_first`). What they said not to do waits for a yes, and of who wants no
-//! questions Claude Code looks twice at it instead (`looks_twice`). What changes
-//! something in Dardo itself always waits (`own`). What a field for a password holds
-//! never leaves it (`stays`).
+//! questions Claude Code looks twice at it instead (`looks_twice`). What deletes waits
+//! after that look, too. What changes something in Dardo itself always waits (`own`).
+//! What a field for a password holds never leaves it (`stays`).
 //!
 //! Three switches of theirs come before that (`May`). Money waits for a yes that
 //! says so, "sí, paga" and not "vale" (`says_to_pay`). That has no end but their
@@ -97,7 +97,7 @@ mod word_tables;
 pub mod words;
 mod yes_or_no;
 
-pub use asked_for::{AskedFor, has_a_no, is_for_the_rest, names_what_not, refers_back, says_yes_to};
+pub use asked_for::{AskedFor, Turn, has_a_no, is_for_the_rest, names_what_not, refers_back, says_yes_to};
 pub use asks_first::asks_first;
 pub use effect::{Effect, Effects};
 pub use fields::{

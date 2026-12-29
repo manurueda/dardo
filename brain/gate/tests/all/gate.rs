@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use dardo_gate::early::Why;
 use dardo_gate::{
-    Action, Ask, AskedFor, Asks, Confirm, Effect, Effects, Gate, Keyboard, Landing, Looked, May, Reply, Settings,
+    Action, Ask, AskedFor, Asks, Confirm, Effect, Effects, Gate, Keyboard, Landing, Looked, May, Reply, Settings, Turn,
     Verdict, looks_twice, who_said_no,
 };
 use dardo_kernel::config::RiskCheck;
@@ -94,6 +94,10 @@ impl Confirm for User {
 
     fn settles(&self, does: &Effects) {
         self.asked_for.borrow_mut().settles(does);
+    }
+
+    fn looked_at(&self, does: &Effects) {
+        self.asked_for.borrow_mut().is_looked_at(does);
     }
 
     fn app(&self) -> Option<String> {
@@ -957,8 +961,8 @@ async fn what_they_said_not_to_do_waits_for_a_yes() {
 }
 
 /// Who wants no questions gets none about a "no" either, which can have been to something
-/// else: the model has read it as well, and looks twice. Money waits all the same, and so does
-/// what they want to be asked about.
+/// else: the model has read it as well, and looks twice. When it still wants to delete what they said
+/// not to, they are asked. Money waits all the same, and so does what they want to be asked about.
 #[tokio::test]
 async fn at_once_the_model_looks_twice_at_what_they_said_not_to_do() {
     let (send, delete, order) = (button("Send"), button("Delete"), button("Order"));
@@ -970,12 +974,32 @@ async fn at_once_the_model_looks_twice_at_what_they_said_not_to_do() {
             [sends, sends, deletes],
             ["looks twice", "told", "told"],
         ),
+        // Their yes is for the rest of it.
+        (
+            Asks::AtOnce,
+            "ordena mi correo, pero no borres nada",
+            [deletes, deletes, deletes],
+            ["looks twice", "asked", "told"],
+        ),
         // Each thing that they named.
         (
             Asks::AtOnce,
             "tidy up, but don't delete or send anything",
-            [sends, deletes, sends],
+            [deletes, sends, sends],
             ["looks twice", "looks twice", "told"],
+        ),
+        (
+            Asks::AtOnce,
+            "tidy up, but don't delete or send anything",
+            [deletes, sends, deletes],
+            ["looks twice", "looks twice", "asked"],
+        ),
+        // They say it once more, so the model has to look at that, too.
+        (
+            Asks::AtOnce,
+            "tidy up, but don't delete anything\nno, wait",
+            [sends, deletes, deletes],
+            ["looks twice", "looks twice", "asked"],
         ),
         (
             Asks::AtOnce,
@@ -1239,7 +1263,7 @@ async fn a_yes_is_to_what_the_model_asked_in_every_language() {
             let becomes = async |told: &str| {
                 let mut desk = quiet_desk();
                 (desk.settings.asks, desk.settings.looks_twice) = (asks, false);
-                let turns = [(words, Effects::new()), (yes, Effects::new())];
+                let turns = [words, yes].map(said);
                 let asked = AskedFor::in_turns(&turns).to(told);
                 becomes(&desk, asked, &[("click 5 5", Some(&send))]).await[0]
             };
@@ -1252,10 +1276,7 @@ async fn a_yes_is_to_what_the_model_asked_in_every_language() {
     // What they asked for themselves is theirs, whatever a "not" of another language is about.
     let mut desk = quiet_desk();
     (desk.settings.asks, desk.settings.looks_twice) = (Asks::AtOnce, false);
-    let turns = [
-        ("send Ana the letter, set in a sans font", Effects::new()),
-        ("yes", Effects::new()),
-    ];
+    let turns = ["send Ana the letter, set in a sans font", "yes"].map(said);
     let asked = AskedFor::in_turns(&turns).to("Shall I add a subject?");
     let became = becomes(&desk, asked, &[("click 5 5", Some(&send))]).await;
     assert_eq!(became, ["runs"]);
@@ -1327,6 +1348,10 @@ async fn after_dont_delete_anything_a_command_that_deletes_waits_for_a_yes() {
             let lines = ["type \"rm -r old\"", "press return", "type \"git clean -fd\\n\""];
             let became = becomes(refuses, &lines).await;
             assert_eq!(became[..2], ["runs", waits], "{case}");
+            // The model has looked, and wants to delete all the same.
+            if waits == "looks twice" {
+                assert_eq!(became[2], "asked", "{case}");
+            }
             for line in ["type \"rm old.pdf\\n\"", "type \"cd old && trash *\\n\""] {
                 assert_eq!(becomes(refuses, &[line]).await, [waits], "{case}: {line}");
             }
@@ -1548,6 +1573,14 @@ fn quiet_desk() -> Desk {
     desk
 }
 
+/// One time that they spoke, and nothing came of it yet.
+fn said(words: &str) -> Turn<'_> {
+    Turn {
+        words,
+        ..Turn::default()
+    }
+}
+
 /// What becomes of each line, one after the other: it "runs", they are "asked"
 /// or "told", or the text "stays" and nobody hears of it: the model may type it
 /// "without its end". Or it "looks twice" at the line, and nobody else hears of that.
@@ -1561,7 +1594,7 @@ async fn becomes(desk: &Desk, asked_for: AskedFor, lines: &[(&str, Option<&Arc<E
         all.push(match heard.last() {
             None if verdict.unasked && verdict.action == Action::Deny => match &verdict.reason {
                 why if why.ends_with("type it without the line break at the end") => "without its end",
-                why if why.ends_with("write the line again, and it runs") => "looks twice",
+                why if why.contains("a second look") => "looks twice",
                 _ => "stays",
             },
             Some(heard) if heard.starts_with("asked") => "asked",
@@ -4360,7 +4393,7 @@ async fn a_line_that_waited_is_not_looked_at_yet() {
         desk.user.still_talks.set(false);
         let looks_twice = in_its_turn(&desk, "click 5 5", Some(&send)).await;
         assert!(looks_twice.unasked, "{looks_twice:?}");
-        assert!(looks_twice.reason.ends_with("write the line again, and it runs"));
+        assert!(looks_twice.reason.contains("second look"));
         let reason = in_its_turn(&desk, "click 5 5", Some(&send)).await.reason;
         assert!(!reason.contains("second look"), "{reason}");
     }

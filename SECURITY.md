@@ -87,8 +87,9 @@ What counts, above all:
   many as you chose in the settings, and then it happens, unless you say anything but a
   yes or thanks. With "At once" in its place it just happens, and so it does once you
   say "yes to all": also messages to many people, and what you had said not to do, if
-  Claude Code still wants it after a second look. With any other model, what you had
-  said not to do waits for your yes there too. That is read in English and in Spanish;
+  Claude Code still wants it after a second look. Only what deletes, after you had said
+  not to, waits for your yes then. With any other model, all that you had said not to
+  do waits for it there too. That is read in English and in Spanish;
   in another language whatever sends or deletes waits then, once there is a "not" in
   your request. After "don't delete anything" a command in a terminal that deletes
   counts too, and after "don't send it yet" a Return behind a text, where nobody can
