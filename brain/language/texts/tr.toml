@@ -489,7 +489,7 @@ asks = "Ses, ekran ya da metin olmadan anonim kullanım verileri gönder"
 # en: Done
 done = "Bitti"
 # en: Thank you. Change it in **Settings**.
-thanks = "Teşekkürler. Bunu **Ayarlar** bölümünde değiştirebilirsiniz."
+thanks = "Teşekkürler. Bunu **Ayarlar**’da değiştirin."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.

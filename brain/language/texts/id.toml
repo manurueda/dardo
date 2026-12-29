@@ -481,7 +481,7 @@ asks = "Kirim data penggunaan anonim, tanpa suara, layar, atau teks"
 # en: Done
 done = "Selesai"
 # en: Thank you. Change it in **Settings**.
-thanks = "Terima kasih. Anda bisa mengubahnya di **Pengaturan**."
+thanks = "Terima kasih. Bisa diubah di **Pengaturan**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.

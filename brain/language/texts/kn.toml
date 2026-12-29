@@ -490,7 +490,7 @@ asks = "ಅನಾಮಧೇಯ ಬಳಕೆಯ ಡೇಟಾ ಕಳುಹಿಸಿ
 # en: Done
 done = "ಆಯಿತು"
 # en: Thank you. Change it in **Settings**.
-thanks = "ಧನ್ಯವಾದಗಳು. ಇದನ್ನು **ಸೆಟ್ಟಿಂಗ್‌ಗಳು** ಪುಟದಲ್ಲಿ ಬದಲಾಯಿಸಬಹುದು."
+thanks = "ಧನ್ಯವಾದಗಳು. ಇದನ್ನು **ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ** ಬದಲಾಯಿಸಿ."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -2161,7 +2161,7 @@ new.small_ones.does = "ಚಿಕ್ಕ AI ಟೈಪ್ ಮಾಡುವ ಒಂದ
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "ನೀವು ಏನೂ ಬದಲಾಯಿಸದಿದ್ದರೆ, ಮೊದಲಿನಂತೆ Claude ಯೋಚಿಸುತ್ತದೆ"
 # en: After your “yes”, it puts commands that delete into a script
-better.writes_scripts = "ನೀವು “yes” ಎಂದ ಮೇಲೆ ಅಳಿಸುವ ಕಮಾಂಡ್‌ಗಳನ್ನೂ ಸ್ಕ್ರಿಪ್ಟ್‌ನಲ್ಲಿ ಬರೆಯುತ್ತದೆ"
+better.writes_scripts = "“yes” ಎಂದ ಮೇಲೆ ಅಳಿಸುವ ಕಮಾಂಡ್‌ಗಳನ್ನು ಸ್ಕ್ರಿಪ್ಟ್‌ಗೆ ಹಾಕುತ್ತದೆ"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "“don’t delete anything” ಎಂದರೆ, ಅಳಿಸುವ ಕಮಾಂಡ್‌ಗಳೂ ಕಾಯುತ್ತವೆ"
 

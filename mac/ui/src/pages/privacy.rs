@@ -80,6 +80,7 @@ mod tests {
 
     const KEEP: &str = "Keep what I ask, what came of it and small pictures, for 14 days";
     const RECORD: &str = "Record my voice, for 7 days";
+    const WHO: &str = "Dardo sends the words it hears and pictures of your screen to Anthropic.";
 
     fn shown() -> Page {
         page(&ready(), &Own::default())
@@ -88,8 +89,7 @@ mod tests {
     #[test]
     fn nothing_is_kept_until_they_want_it() {
         let (page, usual, mut own) = (shown(), Settings::default(), Own::default());
-        let who = "Dardo sends the words it hears and pictures of your screen to Anthropic.";
-        assert_eq!(page.words(), [KEEP, RECORD, "What is sent", who]);
+        assert_eq!(page.words(), [KEEP, RECORD, "What is sent", WHO]);
         assert!(!page.is_on(KEEP) && !page.is_on(RECORD));
         page.turn(KEEP, true, &mut own);
         page.turn(RECORD, true, &mut own);
@@ -126,8 +126,8 @@ mod tests {
     fn whether_it_may_tell_how_it_is_used_is_a_switch() {
         for is_on in [false, true] {
             let (page, mut own) = (page(&with_usage(is_on), &Own::default()), Own::default());
-            assert_eq!(page.words(), [KEEP, RECORD, "What is sent", USAGE, WAS_SENT]);
-            assert_eq!(page.0[3].gap, Gap::Wide, "on a plate of its own");
+            assert_eq!(page.words(), [KEEP, RECORD, "What is sent", WHO, USAGE, WAS_SENT]);
+            assert_eq!(page.0[4].gap, Gap::Wide, "on a plate of its own");
             assert_eq!(page.is_on(USAGE), is_on);
             page.turn(USAGE, !is_on, &mut own);
             assert!(matches!(own.wishes()[..], [Wish::Usage(on)] if on != is_on));
@@ -140,8 +140,8 @@ mod tests {
         let sent = vec![Sent { arrived, ..example() }].into();
         let view = View { sent, ..ready() };
         let page = page(&view, &Own::default());
-        assert_eq!(page.words(), [KEEP, RECORD, "What is sent", WAS_SENT]);
-        assert_eq!(page.0[3].gap, Gap::Wide);
+        assert_eq!(page.words(), [KEEP, RECORD, "What is sent", WHO, WAS_SENT]);
+        assert_eq!(page.0[4].gap, Gap::Wide);
     }
 
     #[test]

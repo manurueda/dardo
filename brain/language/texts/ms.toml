@@ -480,7 +480,7 @@ asks = "Hantar data penggunaan awanama, tanpa suara, skrin atau teks"
 # en: Done
 done = "Selesai"
 # en: Thank you. Change it in **Settings**.
-thanks = "Terima kasih. Anda boleh mengubahnya dalam **Seting**."
+thanks = "Terima kasih. Boleh diubah dalam **Seting**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.

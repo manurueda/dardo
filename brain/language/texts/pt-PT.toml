@@ -2177,7 +2177,7 @@ new.small_ones.does = "Uma IA pequena serve para um passo escrito, não para a v
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "Se não mudar nada, o Claude pensa pelo Dardo como até aqui"
 # en: After your “yes”, it puts commands that delete into a script
-better.writes_scripts = "Depois do seu “sim”, escreve num script comandos que apagam"
+better.writes_scripts = "Após o seu “sim”, põe num script comandos que apagam"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "“Don’t delete anything” vale também para apagar num terminal"
 

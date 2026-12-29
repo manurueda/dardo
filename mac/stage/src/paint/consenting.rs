@@ -174,11 +174,9 @@ mod tests {
 
     #[test]
     fn the_thanks_are_whole_in_every_language() {
-        for language in Written::all() {
-            let says = language.texts().usage.thanks;
-            let lines = Lines::one(thanks(says, Look::default()), WIDE);
-            assert!(lines.is_whole, "{}: {says}", language.code());
-        }
+        let is_cut = |says| !Lines::one(thanks(says, Look::default()), WIDE).is_whole;
+        let all = Written::all().map(|language| (language.code(), language.texts().usage.thanks));
+        assert_eq!(all.filter(|(_, says)| is_cut(says)).collect::<Vec<_>>(), []);
     }
 
     #[test]
