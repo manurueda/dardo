@@ -427,9 +427,10 @@ impl Runner {
     }
 
     /// A page that takes its time looks as if nobody had pressed its button.
+    /// What is only written there presses nothing again.
     async fn pays_once(&self, cmd: &Command, checked: Verdict) -> Result<Verdict, Refusal> {
-        let hands = &self.parts.hands;
-        match checked.target.as_deref() {
+        let Parts { gate, hands, .. } = &self.parts;
+        match checked.target.as_deref().filter(|_| !gate.is_only_words(cmd, &checked)) {
             Some(on) if hands.may_be_paid_by(on, checked.may_pay()).await => Err(refusal::may_be_paid(&cmd.written)),
             _ => Ok(checked),
         }

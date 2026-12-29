@@ -12,6 +12,8 @@ use dardo_text::tongue::Tongue;
 use futures_util::FutureExt;
 use futures_util::future::{LocalBoxFuture, ready};
 
+use crate::signs::is_about_money;
+use crate::yes_or_no::lets_a_payment_go;
 use crate::{
     Ask, AskedFor, Asks, Confirm, Effects, Gate, Landing, Matter, May, Question, Reply, Settings, Verdict,
     asks_for_a_person, is_an_answer, is_another_try, is_yes_or_no, takes_off, what_of_the_others,
@@ -43,6 +45,12 @@ pub fn warm() {
         takes_off(said, "Ana");
     }
     AskedFor::in_words("write, to Ana: hello").sends_to(&["Ana".to_owned()]);
+    // A verb whose accent says that it is over, and money that is only spoken of.
+    AskedFor::in_words("j'ai payé\nwho pays it?\nopen the mail");
+    // A price on what is pressed, and a yes to a program that wants to pay.
+    is_about_money("Next");
+    lets_a_payment_go("yes, go on with it");
+    AskedFor::in_words("buy it").tells_somebody();
     // What costs is looked at more closely, and also whom a button lets in when nothing else is against it.
     judge("pay Ana 20 and order me some cookies", "hello", ["Message", "Order"]);
     judge("ask me first\nlook for the tickets", "hello", ["Search", "Next"]);
@@ -141,6 +149,7 @@ mod tests {
         warm();
         let built = BUILT.get();
         for asked in [
+            "ya lo envié, ¿quién lo paga?\nabre el correo",
             "escribe llego tarde y envíalo",
             "abre el correo",
             "pregúntame antes, no lo envíes",

@@ -1,6 +1,10 @@
 //! The safety gate of one task: which lines run, which ask the user first and
 //! which never run.
 
+mod agreed;
+mod money;
+
+use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -31,11 +35,9 @@ use crate::rules::Rules;
 use crate::said_no::{NOBODY_ANSWERED, NOT_CONFIRMED, STOPPED};
 use crate::shop::is_the_same_shop;
 use crate::still::is_still;
-use crate::typed_line::is_a_sentence;
 use crate::unseen::{Stands, is_unseen, may_go_out};
 use crate::verdict::{Action, Verdict};
 use crate::words::names_a_password;
-use crate::yes_or_no::says_to_pay;
 use crate::{fast_path, floor, own, person, question, risk, stays};
 
 /// Why what they dictated is not sent, for the model.
@@ -282,6 +284,8 @@ pub struct Gate {
     settings: Settings,
     keyboard: Rc<Keyboard>,
     rules: Rules,
+    /// Where a text stands that they have just said yes to.
+    agreed: RefCell<Option<agreed::Place>>,
 }
 
 impl Gate {
@@ -307,6 +311,7 @@ impl Gate {
             settings,
             keyboard,
             rules,
+            agreed: RefCell::default(),
         }
     }
 
@@ -412,6 +417,7 @@ impl Gate {
     /// to the user when it must be, and remembered when the line runs. While they
     /// still talk nobody is asked: what cannot be taken back [waits](Verdict::waits).
     pub async fn finalize(&self, cmd: &Command, verdict: Verdict) -> Verdict {
+        let verdict = self.behind_a_yes(cmd, self.paying_or_not(cmd, verdict).await);
         let mut then = Then {
             sum: verdict.sum.clone(),
             moved: verdict.moved,
@@ -420,6 +426,8 @@ impl Gate {
         let verdict = self.as_it_stands(cmd, verdict).await;
         let (mut verdict, asked_for) = self.in_order(cmd, verdict);
         verdict.was_in_doubt = self.is_in_doubt();
+        // What it does is known by now. Behind this it asks only whether they had said all, or have said no since.
+        let does = (verdict.action == Action::Allow).then(|| verdict.does.clone().unwrap_or_default());
         // What a line holds down comes up whatever happens: that gets the same answer at any time.
         if !self.has_finished() && !verdict.lets_go {
             if let Some(why) = self.waits(cmd, &verdict) {
@@ -460,12 +468,17 @@ impl Gate {
                 verdict.needs_yes = true;
             }
         }
+        // Their yes is to whatever it may do. What they are asked is about what is known.
+        let settled = verdict.does.clone();
+        if verdict.action == Action::Confirm && does.is_some() {
+            verdict.does = does;
+        }
         if !verdict.unasked {
             self.user.decided(cmd, &verdict);
         }
         let asks = verdict.action == Action::Confirm && self.settings.live;
         if asks {
-            let was_refused = self.user.asked_for().refuses(verdict.does.as_ref());
+            let was_refused = self.asked_of(&verdict).refuses(settled.as_ref());
             let (question, reply) = loop {
                 let question = self.to_ask(cmd, &verdict, &then).await;
                 let reply = self.user.ask(question.clone()).await;
@@ -504,12 +517,15 @@ impl Gate {
                 }
             };
             verdict.let_go = action == Action::Allow;
+            if verdict.let_go && !question.by_itself {
+                self.agree_to(cmd, verdict.target.as_deref());
+            }
             if verdict.let_go {
                 // Their yes settles it. What they say behind that can put it in doubt once more.
                 verdict.was_in_doubt = self.is_in_doubt();
             }
             if verdict.let_go && was_refused {
-                self.settles(verdict.does.as_ref());
+                self.settles(settled.as_ref());
             }
             let is_a_yes = verdict.let_go && !question.by_itself;
             let is_about_sending = verdict.does_send() && !verdict.pays && self.user.asked_for().wants_it_sent();
@@ -660,7 +676,8 @@ impl Gate {
     /// or cannot be taken back. Whether it goes out then or they are asked: each piece would bring a question of its own.
     fn waits_for_the_rest(&self, cmd: &Command, verdict: &Verdict) -> Option<Why> {
         let is_known = self.user.looked_for_a_word() == Looked::Never;
-        if is_known || verdict.action == Action::Deny || verdict.is_early || verdict.lets_go || verdict.own {
+        let is_said = verdict.is_early || verdict.lets_go || verdict.has_its_yes;
+        if is_known || verdict.action == Action::Deny || is_said || verdict.own {
             return None;
         }
         let why = self.waits(cmd, verdict)?;
@@ -668,7 +685,9 @@ impl Gate {
         // Nobody can say what it presses, and it may be what sends the text.
         let has_no_name = on.is_none_or(|on| on.name().is_empty());
         let is_blind = uses_a_button(cmd) && has_no_name && self.keyboard.has_a_draft();
-        let is_heavy = why != Why::Unknown || verdict.does.as_ref().is_some_and(|does| !does.is_empty());
+        // "Pay for the tickets and… no, wait." Nobody sees a price where it presses, and it may pay all the same.
+        let may_pay = verdict.pays_nothing && self.user.asked_for().may_cost();
+        let is_heavy = may_pay || why != Why::Unknown || verdict.does.as_ref().is_some_and(|does| !does.is_empty());
         let is_final = is_heavy || is_blind || cmd.typed().is_some();
         (is_final && !on.is_some_and(is_search)).then_some(why)
     }
@@ -775,7 +794,7 @@ impl Gate {
     fn in_order(&self, cmd: &Command, assessed: Verdict) -> (Verdict, bool) {
         let held = self.down(&BTreeSet::new());
         let verdict = self.checked_again(cmd, assessed, &held);
-        let asked = self.user.asked_for();
+        let asked = self.asked_of(&verdict);
         let has_their_yes = asked.has_their_yes(verdict.does.as_ref());
         if verdict.action != Action::Deny && !has_their_yes && self.stays(cmd, &verdict, &held, &asked) {
             let why = if cmd.typed().is_some() { TYPE_IT } else { LEAVE_IT };
@@ -818,6 +837,9 @@ impl Gate {
             // In the other ways that one asks by itself.
             if can_send && !self.is_theirs_alone(on) && self.looks_twice(&asked, does) {
                 return (self.for_a_second_look(verdict), false);
+            }
+            if self.is_agreed(&verdict) {
+                return (verdict.let_through(" (they said yes to its text)"), true);
             }
             let is_asked_for = |does: &Effects| match does.contains(&Effect::Itself) {
                 true => on.is_some_and(|on| asked.changes(on)),
@@ -904,8 +926,7 @@ impl Gate {
         sends && !is_command && !asks && self.keyboard.keeps_draft(cmd, on, held, asked.text())
     }
 
-    /// Whether money may go out by this line. What tells the program in a terminal something, as Claude Code, pays
-    /// nothing, whatever it speaks of. A command may, and so may the answer to a program that asks for one.
+    /// Whether money may go out by this line. See `gate/money.rs` for what pays nothing.
     fn costs(
         &self,
         cmd: &Command,
@@ -915,11 +936,8 @@ impl Gate {
         held: &Held,
     ) -> bool {
         let only_sends = does.is_some_and(|does| does.iter().eq([&Effect::Sends]));
-        let is_told = |line: String| is_a_sentence(&line) && !says_to_pay(&line);
-        let tells_a_program =
-            || self.is_command(on) == Some(true) && self.keyboard.run_by(cmd, held).is_some_and(is_told);
         let is_free = || on.is_some_and(|on| Meant::of(on, cmd, asked).pays_nothing);
-        asked.costs(does, on) && !(only_sends && (tells_a_program() || is_free()))
+        asked.costs(does, on) && !(only_sends && is_free()) && !self.only_tells(cmd, on, held)
     }
 
     /// They want to be asked before anything goes out, or it is none of the messages that
@@ -1042,7 +1060,7 @@ impl Gate {
 
     /// `listed`: what the window in front shows, when somebody has looked there.
     fn question(&self, cmd: &Command, verdict: &Verdict, listed: &[Element], then: &Then) -> Ask {
-        let (does, on, asked) = (verdict.does.as_ref(), verdict.target.as_deref(), self.user.asked_for());
+        let (does, on, asked) = (verdict.does.as_ref(), verdict.target.as_deref(), self.asked_of(verdict));
         let (held, app) = (self.down(&BTreeSet::new()), self.user.app());
         let behind = self.user.behind(cmd);
         let costs = self.costs(cmd, &asked, does, on, &held);

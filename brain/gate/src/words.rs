@@ -17,7 +17,9 @@ use regex::{Captures, Regex};
 
 use crate::effect::{Effect, Effects};
 use crate::linear::{AFTER, BEFORE, EXACT, IGNORE_CASE, any_word, begins_with, build, compile};
+use crate::past::as_order;
 use crate::reading::{in_any_reading, normalize};
+use crate::told::without_told_elsewhere;
 use crate::word_tables as tables;
 
 static RISKY: LazyLock<Vec<(Effect, Regex)>> = LazyLock::new(|| {
@@ -73,7 +75,7 @@ const MINUS: [char; 4] = ['-', '−', '–', '－'];
 const TRIANGLES: [char; 2] = ['▲', '△'];
 
 /// Any of the words in `whole` on their own, or any in `anywhere`.
-fn any_of(whole: &[&str], anywhere: &[&str], flags: Flags) -> Regex {
+pub(crate) fn any_of(whole: &[&str], anywhere: &[&str], flags: Flags) -> Regex {
     let (whole, anywhere) = (whole.join("|"), anywhere.join("|"));
     compile(&format!("{BEFORE}(?:{whole}){AFTER}|{anywhere}"), flags)
 }
@@ -183,8 +185,9 @@ pub(crate) fn orders(name: &str) -> Option<String> {
 /// What a request wants that says in another language than English and Spanish that it is for
 /// something that costs. Of the rest only a message is told, which costs nothing.
 pub(crate) fn pays_elsewhere(request: &str) -> Effects {
-    let text = as_read(request);
-    match has(&PAYS_ELSEWHERE, &text) {
+    let text = without_told_elsewhere(request).unwrap_or_else(|| as_read(request));
+    let is_order = in_any_reading(&text, &as_order(&text), |t| PAYS_ELSEWHERE.is_match(t));
+    match is_order {
         true => effects(&text)
             .into_iter()
             .filter(|effect| *effect == Effect::Sends)

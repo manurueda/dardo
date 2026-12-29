@@ -15,6 +15,7 @@ use std::sync::LazyLock;
 
 use dardo_lines::{Element, itself};
 use dardo_text::tongue::Tongue;
+use dardo_text::unicode::without_marks;
 use regex::Regex;
 
 use crate::asks_first::{Questions, asks_nothing, questions};
@@ -23,8 +24,10 @@ use crate::early::waits_for_their_word;
 use crate::effect::{Effect, Effects};
 use crate::fields::{is_mail, is_search};
 use crate::misread::speaks_of_what_is_kept;
+use crate::past::as_order;
 use crate::rows;
 use crate::spoken::{any_name_of, begins, pattern, plain, whole, word};
+use crate::told::{does_it, does_it_elsewhere, tells_in_words, without_told, without_told_elsewhere};
 use crate::word_tables as tables;
 use crate::words::{is_for_a_message, names_cookies, pays_elsewhere};
 use crate::yes_or_no::{agrees, approves, approves_with_thanks, lets_go, says_no};
@@ -136,6 +139,8 @@ struct Wants {
     stopped: Effects,
     /// The money itself has to go out: "send Marta 20 euros".
     gives: bool,
+    /// They only spoke of money, and "do it" would make it an order. See `told.rs`.
+    speaks_of_money: bool,
     /// What they want to be another way in Dardo itself, in their words.
     itself: Vec<String>,
     questions: Questions,
@@ -494,6 +499,32 @@ impl AskedFor {
         self.may_cost() || self.wants.refused.contains(&Effect::Pays)
     }
 
+    /// Somebody is to hear or to read something. They say so with more than a bare "yes".
+    pub(crate) fn tells_somebody(&self) -> bool {
+        let tells = |line: &str| {
+            let asked = AskedFor::in_words(line);
+            // "Send Ana 20 euros" tells nobody anything.
+            asked.sends() && !asked.gives_money() || tells_in_words(line)
+        };
+        self.heard.lines().any(|line| !approves(line) && tells(line))
+    }
+
+    /// The money itself has to go out: "send Marta 20 euros".
+    pub(crate) fn gives_money(&self) -> bool {
+        self.wants.gives || self.unsure.gives
+    }
+
+    /// The same without anything that they said of money, for a line that pays nothing.
+    pub(crate) fn without_money(mut self) -> AskedFor {
+        for wants in [&mut self.wants, &mut self.unsure] {
+            wants.gives = false;
+            for effects in [&mut wants.effects, &mut wants.refused, &mut wants.stopped] {
+                effects.remove(&Effect::Pays);
+            }
+        }
+        self
+    }
+
     fn wants_any(&self, effect: Effect) -> bool {
         [&self.wants, &self.unsure]
             .iter()
@@ -521,7 +552,7 @@ impl AskedFor {
     /// nobody knows what it does, `on` when nobody knows what it acts on.
     pub(crate) fn costs(&self, does: Option<&Effects>, on: Option<&Element>) -> bool {
         // "Pay the bill and send Ana the receipt": the receipt costs nothing.
-        let sends_more = self.wants_any(Effect::Sends) && !self.wants.gives && !self.unsure.gives;
+        let sends_more = self.wants_any(Effect::Sends) && !self.gives_money();
         let is_a_message = |on: &Element| is_mail(on) || on.names().into_iter().any(is_for_a_message);
         let is_free = |on: &Element| is_search(on) || sends_more && is_a_message(on);
         let may_pay = |does: &Effects| does.contains(&Effect::Sends) && !on.is_some_and(is_free);
@@ -839,6 +870,7 @@ impl Wants {
         self.itself.extend(more.itself);
         self.by_return |= more.by_return;
         self.gives |= more.gives;
+        self.speaks_of_money |= more.speaks_of_money;
     }
 
     /// What they said next. A "no" in it is for all of it: "answer her, but
@@ -846,7 +878,7 @@ impl Wants {
     fn follow(&mut self, said: &str) {
         // What stands in an amount or in an hour ends no clause.
         static DECIMAL: LazyLock<Regex> = LazyLock::new(|| pattern(r"(\d)[.,:](\d)"));
-        let line = &plain(said);
+        let line = &as_order(said);
         let line = &*DECIMAL.replace_all(line, "$1$2");
         let mut both = Both::default();
         let (is_no, mut nothing) = (says_no(said), false);
@@ -857,18 +889,29 @@ impl Wants {
         let text = Text::read(line);
         // What they dictate asks for nothing.
         let is_in_itself = IN_ITSELF.is_match(line) && !matches!(text, Text::Stays(_));
+        let mut speaks_of_money = self.speaks_of_money || without_told_elsewhere(said).is_some();
+        // "Yes" to "where can I buy it": they want what they spoke of after all.
+        if self.speaks_of_money && lets_go(said) || speaks_of_money && does_it_elsewhere(said) {
+            both.wanted.effects.insert(Effect::Pays);
+        }
         for clause in CLAUSE.split(line) {
             let clause = clause.trim();
             if let Some(change) = CHANGES.find(clause).filter(|_| is_in_itself) {
-                both.side(clause, change.start()).itself.push(clause.to_owned());
+                both.side(clause, change.start()).itself.push(without_marks(clause));
             }
             nothing |= NOTHING_DONE.is_match(clause);
             if NOTHING_SENT.is_match(clause) || THEMSELVES.is_match(clause) {
                 both.unwanted.effects.insert(Effect::Sends);
             }
             let clause = NOTHING_OF_IT.replace_all(clause, "$buys ");
+            let told = without_told(&clause);
+            speaks_of_money |= told.is_some();
+            let clause = told.map_or(clause, Cow::Owned);
             let clause = as_sent(&clause);
             let clause = clause.trim();
+            if let Some(at) = does_it(clause).filter(|_| speaks_of_money) {
+                both.side(clause, at).effects.insert(Effect::Pays);
+            }
             if refuses_to_pay(clause) {
                 both.unwanted.effects.insert(Effect::Pays);
             }
@@ -882,6 +925,7 @@ impl Wants {
             }
             both.read(clause);
         }
+        self.speaks_of_money = speaks_of_money;
         let Both { wanted, mut unwanted } = both;
         if ONLY_WRITTEN.is_match(line) && !WRITTEN_GOES_OUT.is_match(line) {
             unwanted.effects.insert(Effect::Sends);
@@ -1009,7 +1053,7 @@ fn offers(told: &str) -> Effects {
         let read = |(effect, words): &(Effect, &str)| (*effect, word(&[words]));
         tables::OFFERS.iter().map(read).collect()
     });
-    let told = plain(told);
+    let told = as_order(told);
     let asks = |words: &Regex| {
         QUESTION
             .find_iter(&told)

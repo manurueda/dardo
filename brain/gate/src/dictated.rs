@@ -7,6 +7,7 @@
 
 use std::sync::LazyLock;
 
+use dardo_text::unicode::without_marks;
 use regex::{Captures, Regex};
 
 use crate::effect::Effect;
@@ -53,9 +54,9 @@ impl Text {
     /// they said to find the place. `None`: what was copied.
     pub(crate) fn is_in(&self, typed: Option<&str>) -> bool {
         let Text::Stays(beside) = self else { return false };
-        let typed = plain(typed.unwrap_or_default());
+        let (beside, typed) = (without_marks(beside), plain(typed.unwrap_or_default()));
         let mut typed = words(&typed).peekable();
-        typed.peek().is_none() || !typed.all(|word| words(beside).any(|said| said == word))
+        typed.peek().is_none() || !typed.all(|word| words(&beside).any(|said| said == word))
     }
 }
 

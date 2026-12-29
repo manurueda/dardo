@@ -575,6 +575,31 @@ async fn the_model_looks_once_before_anybody_pays_twice() {
     assert_eq!(world.hands.paid.borrow()[..], ["click 10 10"]);
 }
 
+/// Something was paid by a Return in this terminal. What they dictate there next presses nothing again. The same command
+/// does, and so does a yes while they want to pay.
+#[tokio::test(start_paused = true)]
+async fn what_is_only_written_is_no_second_payment() {
+    for (words, text, is_another) in [
+        ("did I pay the invoice?", "Did I pay the invoice?", false),
+        ("tell it to look at the invoice", "Look at the invoice.", false),
+        ("pay the invoice", "stripe payouts create --amount 20", true),
+        ("pay the invoice", "Yes, go on with it.", true),
+    ] {
+        let world = World::new(settings());
+        world.user.asked_for.replace(AskedFor::in_words(words));
+        let terminal = Element {
+            app: "com.mitchellh.ghostty".into(),
+            ..element("AXTextArea", "Terminal content area")
+        };
+        world.hands.keys.replace(Some(Arc::new(terminal)));
+        world.hands.may_be_paid.set(true);
+        let log = on(&world, &[&format!("type \"{text}\""), "press return"]).await;
+        assert!(log[0].contains("(ok"), "{log:?}");
+        assert_eq!(log[1].contains("you have pressed this already"), is_another, "{log:?}");
+        assert_eq!(log[1].contains("(ok"), !is_another, "{log:?}");
+    }
+}
+
 #[tokio::test(start_paused = true)]
 async fn the_model_hears_how_to_type_after_all_and_may_write_it_again() {
     let world = World::new(settings());
