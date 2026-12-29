@@ -49,8 +49,8 @@ async fn words_for_a_terminal_ask_before_they_go_and_not_before_they_are_written
         // Its own end sends it.
         let whole = ("type \"mira los tests\\n\"", Some(&claude));
         assert_eq!(comes(why, sends, true, &[whole]).await, ["asked"], "{what}");
-        // No other field is asked for: somebody may read each letter of it.
-        let elsewhere = ("type \"mira los tests\"", Some(&note));
-        assert_eq!(comes(why, sends, true, &[elsewhere]).await, ["asked"], "{what}");
     }
+    // Half of it stands in no other field without their yes.
+    let elsewhere = ("type \"mira los tests\"", Some(&note));
+    assert_eq!(comes(UNSURE[0], true, true, &[elsewhere]).await, ["asked"]);
 }

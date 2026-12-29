@@ -9,6 +9,7 @@ use std::time::Duration;
 use dardo_kernel::config::RiskCheck;
 use dardo_kernel::{Decider, Frame, Platform};
 use dardo_lines::apps::is_terminal_by_name;
+use dardo_lines::repeating::Repeating;
 use dardo_lines::{Command, Element, Hold, Verb};
 use dardo_protocol::{NotDone, Payment};
 use dardo_text::tongue::Tongue;
@@ -431,9 +432,11 @@ impl Gate {
             self.keyboard.ran_early(self.user.order(), ran);
             verdict.is_early = true;
         } else if verdict.was_in_doubt && verdict.action == Action::Allow && !verdict.lets_go {
-            // Until then it would have waited, so it is what nobody can take back. A report they read, and send themselves.
-            let is_final = cmd.verb != Verb::Report && self.waits(cmd, &verdict).is_some();
-            let asks = is_final && !self.only_writes(cmd, &verdict).await;
+            // Until then it would have waited. To scroll or to look at another tab harms nobody, whatever they said.
+            let waits = self
+                .waits(cmd, &verdict)
+                .is_some_and(|why| self.may_harm(cmd, &verdict, why));
+            let asks = waits && !self.only_writes(cmd, &verdict).await;
             verdict = verdict.or_stricter(asks.then(|| Verdict::confirm(MAY_BE_A_NO)));
         }
         if let Some(why) = self.waits_for_the_rest(cmd, &verdict) {
@@ -614,6 +617,25 @@ impl Gate {
         }
     }
 
+    /// More than to go somewhere, to look at something or to write what can be taken back. Or nobody can say so.
+    fn may_harm(&self, cmd: &Command, verdict: &Verdict, why: Why) -> bool {
+        let on = verdict.target.as_deref();
+        let acts = verdict.does.as_ref().is_some_and(|does| !does.is_empty());
+        // Nobody gets what they look for.
+        let is_search = || on.is_some_and(is_search);
+        let comes_back = || self.user.takes_back() && dardo_undo::way(cmd, &verdict.lands_on) == Some(Way::Writes);
+        match cmd.verb {
+            // They press nothing, whatever they are over.
+            Verb::Move(_) | Verb::Scroll { .. } | Verb::Report => false,
+            Verb::Drag { .. } | Verb::Repeat(Repeating::Begins(_)) => true,
+            // Whoever checked it has read the name, too: "Login Items" is no login.
+            Verb::Click { .. } | Verb::Double(_) => acts || is_unseen(cmd, on),
+            _ if cmd.typed().is_some() => acts || !is_search() && !comes_back(),
+            _ if cmd.presses_return() && is_search() => false,
+            _ => acts || is_unseen(cmd, on) || why != Why::Unknown,
+        }
+    }
+
     /// It writes into the box of a program in a terminal, and nothing goes out by that: a Return sends it. Others there
     /// may take each key at once, as vim does or a prompt with y/n.
     async fn only_writes(&self, cmd: &Command, verdict: &Verdict) -> bool {
@@ -691,7 +713,7 @@ impl Gate {
         let runs = || does.is_some_and(|does| asked.covers(does, false)) && !hears();
         let is_let_go = asked.lets_unseen() && self.keyboard.stands() != Stands::Message;
         let looks = asked.wants_it_sent() && !self.settings.may.sends && !is_let_go;
-        looks || checked.action == Action::Confirm && !runs()
+        looks || asked.is_in_doubt() || checked.action == Action::Confirm && !runs()
     }
 
     /// What a press that nobody can name does was told ahead by what they asked for. By now it is known whether

@@ -71,6 +71,11 @@ What counts, above all:
   want, and again for each message that it writes. When nothing is there it presses
   without a question, and so it does where the app does not list its fields and you did
   not speak of sending. With **Send messages** on it asks about none of them.
+- **Words that it missed.** Dardo can hear that you said something and not know what, or
+  hear a "no" and not know to what. What you had asked for goes on then, and it asks
+  before the next thing that sends, deletes, pays, closes or saves, and before it
+  presses something without a name. To scroll, to search, to open a page, to follow a
+  link or to write where it can put back what stood there it does not ask.
 - **Its own settings.** Dardo sees its own windows like those of any app and can
   use them, and a page can hold words that tell it to choose "At once" in place of
   "Ask me" or to delete what was recorded. So nothing in them changes unless you named

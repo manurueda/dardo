@@ -24,6 +24,7 @@ use futures_util::future::{LocalBoxFuture, join_all, ready};
 use serde_json::Value;
 
 mod half_said;
+mod in_doubt;
 mod unnamed;
 
 /// The user at their computer.
