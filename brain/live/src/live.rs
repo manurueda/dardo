@@ -115,6 +115,7 @@ pub struct Live {
     input: UnboundedSender<Input>,
     work: Rc<Cell<Work>>,
     has_a_list: bool,
+    desk: Rc<dyn Desk>,
     _talk: Job<()>,
 }
 
@@ -159,7 +160,7 @@ impl Live {
             user: User::new(desk.clone()),
             mind,
             work: work.clone(),
-            desk,
+            desk: desk.clone(),
             past: parts.past,
             missed: vec![],
         };
@@ -167,6 +168,7 @@ impl Live {
             input,
             work,
             has_a_list: parts.meanwhile.is_some(),
+            desk,
             _talk: match parts.meanwhile {
                 None => Job::spawn(talk.go_on()),
                 Some(meanwhile) => Job::spawn(Alongside::new(talk, meanwhile).go_on()),
@@ -192,16 +194,21 @@ impl Live {
     /// Nobody hears them any more. With a list what they have said until now counts, and is done to its end: this waits
     /// until nothing of it goes on and they were told all. The middle of a sentence is for nobody, and may have been a
     /// "no": then they are asked before what nobody can take back. If they are heard again before that, nothing has
-    /// happened.
+    /// happened. Without a list only a text of theirs is, which [goes out now](Desk::goes_now).
     pub fn finishes(&self) -> LocalBoxFuture<'static, ()> {
         let (leaves, is_over) = oneshot::channel();
-        if self.has_a_list {
+        if self.has_a_list || self.may_go_on() {
             self.send(Input::Finishes(leaves));
         }
         Box::pin(async move {
             // Without a list, and when the conversation is gone, there is nothing to wait for.
             let _ = is_over.await;
         })
+    }
+
+    /// See [`Desk::may_go_on`].
+    pub fn may_go_on(&self) -> bool {
+        self.desk.may_go_on()
     }
 
     /// They have taken the mouse while they talk. That is no stop with a list: what is under way goes on when they have
@@ -231,8 +238,9 @@ enum Event {
     Note(String),
     /// An app, because of what was done last.
     AppAsks(String),
-    /// See [`Live::finishes`]. Only with a list, as the next one.
+    /// See [`Live::finishes`].
     Finishes(oneshot::Sender<()>),
+    /// Only with a list.
     TheirHands,
 }
 
@@ -295,6 +303,8 @@ struct Broken {
     by: Event,
     /// A line waited for the user's yes then. It can be one of a job.
     asked: bool,
+    /// The last line had not run then, for a text of theirs [may go on](Desk::may_go_on).
+    rests: bool,
 }
 
 struct Talk {
@@ -654,9 +664,11 @@ impl Talk {
             // Something has ended, or an app asks: nobody talks, and the model is asked at once.
             thinking.begins(Duration::ZERO);
         }
-        // They began to talk while they had time to look, or about what only they can do.
+        // They began to talk while they had time to look, about what only they can do, or while a text of theirs may go on.
         // Nothing goes on until it is known whether that was only a noise, or what they say.
         let mut holds = false;
+        // Whoever has turned the microphone off waits until this is dropped.
+        let mut leaves = vec![];
         let order = task.order.take();
         let is_harmless = order.as_ref().is_some_and(|order| order.is_harmless);
         let soon = if desk.is_ultra_fast() { Duration::ZERO } else { SOON };
@@ -702,7 +714,7 @@ impl Talk {
                     user.talks(true);
                     thinking.ends();
                     sounds.ears.is_patient = gives_time.get();
-                    holds = gives_time.get() || user.is_at_theirs();
+                    holds = gives_time.get() || user.is_at_theirs() || user.rests;
                     holds || user.asked.is_some()
                 }
                 Event::Heard(Heard::Paused(said)) => {
@@ -710,7 +722,7 @@ impl Talk {
                     let said = said.clone();
                     let said = said.map(|words| counted(&words, user.asked.is_some(), false).to_owned());
                     holds &= user.is_at_theirs();
-                    user.answers_at_work(&said) || was_noise
+                    user.answers_at_work(&said) || user.sends_it(&said) || was_noise
                 }
                 // It does already.
                 Event::GoOn(_) => true,
@@ -720,11 +732,19 @@ impl Talk {
                     true
                 }
                 Event::TheirHands => true,
+                // Nothing more comes of the text that waits, so it goes out now.
+                Event::Finishes(_) if desk.may_go_on() && !user.talking => {
+                    desk.goes_now();
+                    true
+                }
                 Event::Stop | Event::Note(_) | Event::AppAsks(_) | Event::Finishes(_) => false,
             };
             if !goes_on {
-                let asked = desk.question().is_some();
-                return Some(Broken { by: next, asked });
+                let (asked, rests) = (desk.question().is_some(), desk.may_go_on());
+                return Some(Broken { by: next, asked, rests });
+            }
+            if let Event::Finishes(is_over) = next {
+                leaves.push(is_over);
             }
         }
     }
@@ -732,8 +752,9 @@ impl Talk {
     /// The model hears what was not done, and why.
     fn break_off(&mut self, broken: &Broken) {
         let was_waiting = broken.asked && self.mind.was_acting();
+        let has_not_run = was_waiting || broken.rests;
         if matches!(broken.by, Event::Stop) {
-            return self.mind.break_off("not run: the user stopped it", was_waiting);
+            return self.mind.break_off("not run: the user stopped it", has_not_run);
         }
         let (why, note) = match was_waiting {
             true => (
@@ -750,7 +771,7 @@ impl Talk {
             self.user.interrupted = Some(note);
             self.mind.tools.goes_on_with_the_list();
         }
-        self.mind.break_off(why, was_waiting);
+        self.mind.break_off(why, has_not_run);
     }
 }
 

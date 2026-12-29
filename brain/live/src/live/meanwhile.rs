@@ -474,7 +474,8 @@ impl Alongside {
                 };
                 let left = match event {
                     Event::Heard(heard @ (Heard::Sentence(_) | Heard::Stands(_))) => {
-                        let then = heeds.hears(heard, heeds.is_theirs || user.asked.is_some());
+                        let waits = heeds.is_theirs || user.asked.is_some() || user.rests;
+                        let then = heeds.hears(heard, waits);
                         heeds.follows(then, is_out)
                     }
                     event if is_free => Some(Left::Free(event)),
@@ -498,7 +499,8 @@ impl Alongside {
                         let is_for_the_hand = if user.is_about_the_steps(&sure) {
                             Some(Are::Steps)
                         } else {
-                            (user.answers_at_work(&sure) || was_noise).then_some(Are::Nothing)
+                            let is_for_a_line = user.answers_at_work(&sure) || user.sends_it(&sure);
+                            (is_for_a_line || was_noise).then_some(Are::Nothing)
                         };
                         // Before anything has come of the question, the line that waits is one of a job. Words that
                         // nobody understood are no answer, and it goes on waiting.
@@ -539,6 +541,9 @@ impl Alongside {
                         let is_cut_off = heeds.nobody_hears_them(&mut sounds.ears, user, goes_on);
                         // Nobody will know what they wanted to say of what it holds for them.
                         holds &= !is_cut_off;
+                        if desk.may_go_on() && !is_cut_off {
+                            desk.goes_now();
+                        }
                         // What has gone out ends in the middle of a sentence, and that is for nobody.
                         (is_cut_off && is_out).then_some(Left::CutOff)
                     }

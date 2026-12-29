@@ -22,6 +22,7 @@ mod refusal;
 mod remembered;
 mod repeating;
 mod reported;
+mod rest;
 mod screen;
 mod sent;
 mod shortcuts;

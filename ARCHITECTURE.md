@@ -175,6 +175,7 @@ Counted from the last sound of what the user says:
 | 200 ms | An order runs that needs no model and does no harm if they go on: "scroll down", "louder", "open Notes" (`SOON` in `live.rs`) |
 | 500 ms | They have finished (`vad.rs`). Any other order without a model runs, and from now on the lines of Claude |
 | 900 ms | Claude's first line: it takes 0.75 s to know what to do |
+| 3.5 s | A text that they dictated goes out, to somebody or to a program in a terminal. It is written by then (`may_go_on` in `gate.rs`) |
 
 What the program does itself is small beside that: a line is checked in a
 microsecond and a click takes 2 ms. After it the next line waits for the app: a
@@ -186,6 +187,9 @@ others. All numbers are in [BENCHMARKS.md](BENCHMARKS.md).
   it writes is done or shown until then. When they go on, it is thrown away.
 - "Open the" is no end: such words wait 2 s instead of 500 ms. After 20 s in one
   go, what was said until then counts.
+- Many go on with a message behind a whole sentence. So it goes out only when they
+  have said nothing more for 3 s, or as soon as they say "send it". One on a card
+  or on a list of messages waits for that and not for this.
 - The brain knows only by the sound that time goes by. When none comes any more,
   because the microphone is gone or muted, the app sends silence, and what they
   said has an end.

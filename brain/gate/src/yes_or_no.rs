@@ -6,6 +6,7 @@ use dardo_text::courtesies::{COURTESIES, HESITATIONS, MURMURS, OPENINGS};
 use regex::{Match, Regex};
 
 use crate::asked_for::is_no;
+use crate::dictated;
 use crate::linear::build;
 use crate::rows::{self, Rows};
 use crate::spoken::{plain, whole, without_signs, word};
@@ -88,6 +89,25 @@ pub fn agrees_to_send(words: &str) -> bool {
         Answer::of(words, [&tables::THANKS, &tables::ALL_OF_THEM], &rows::GOES)
     });
     AGREES.is(words) || rows::says_to_send(words)
+}
+
+/// What is written goes out now, as all that they said or behind the text: "envíalo", "vale, mándaselo", "… and press
+/// enter". Whoever says so has said it all.
+pub fn says_to_send_it(words: &str) -> bool {
+    static SENDS: LazyLock<Answer> = LazyLock::new(|| {
+        let others = tables::YES
+            .iter()
+            .chain([&tables::GOES_ON, &tables::THANKS, &tables::WITH_PAYS]);
+        // "Que lo mande" is no order, so neither of the two may stand before it.
+        Answer::with(tables::BEFORE_PAYS, tables::SENDS_IT, others, &rows::SENDS)
+    });
+    let last = words
+        .rsplit(|c| ".,;:!?¡¿…。，、！？،؛؟।".contains(c))
+        .find(|part| !part.trim().is_empty());
+    let last = last.unwrap_or_default();
+    let line = plain(last);
+    let clause = dictated::ENDS.split(&line).last().unwrap_or_default();
+    [words, last, clause].into_iter().any(|said| SENDS.is(said)) && !words.trim_end().ends_with(['?', '？', '؟'])
 }
 
 /// All that they said is that they have done what only they could do: "ya está", "vale,
@@ -543,6 +563,67 @@ mod tests {
         // Alone these ask for something, and they are no yes to whatever waits.
         for words in ["Envoie-le.", "Schick sie ab.", "Wyślij je.", "送って。"] {
             assert!(!agrees(words) && !approves(words) && !says_to_pay(words), "{words}");
+        }
+    }
+
+    #[test]
+    fn a_text_goes_out_when_the_last_they_say_is_that() {
+        for words in [
+            "Envíalo.",
+            "Vale, envíalo.",
+            "Sí, mándaselo, gracias.",
+            "Ya puedes mandarlo.",
+            "Lo puedes enviar.",
+            "Envía.",
+            "Send it, please.",
+            "OK, send it now.",
+            "Send.",
+            "Pulsa intro.",
+            "Dale a enviar.",
+            "Press enter.",
+            "Hit send.",
+            "Oui, envoie-les.",
+            // Behind the text.
+            "Escribe a Ana que llego tarde y envíalo.",
+            "Escribe a Ana que llego tarde. Envíalo.",
+            "Pregúntale a Ana si viene. ¿Vienes mañana? Envíalo.",
+            "Escribe hola y luego dale al intro.",
+            "Escribe hola y pulsa la tecla intro",
+            "Escribe hola y haz clic en enviar.",
+            "Tell Ana that I'm late, and send it.",
+            "Type hello, then press the return key.",
+            "Schreib Ana, dass ich komme. Schick sie ab.",
+        ] {
+            assert!(says_to_send_it(words), "{words}");
+        }
+        for words in [
+            "",
+            "Sí.",
+            "Vale, gracias.",
+            "Continúa.",
+            // That is the text itself, or its rest is still to come.
+            "Dile que lo envíe.",
+            "Dile que lo mire y que lo mande.",
+            "Y que lo mande.",
+            "Dile a Ana que Theo lo mira y lo manda.",
+            "Tell him to send it.",
+            "Escribe a Ana que llego tarde.",
+            "Arregla el fallo y continúa.",
+            "Look at the page and search for the price.",
+            // To somebody, later, not at all, or they ask.
+            "Envíalo a Theo.",
+            "Envíalo mañana.",
+            "Mándame el informe.",
+            "Send me the report.",
+            "Send it to Theo.",
+            "No lo envíes.",
+            "Escribe a Ana que llego tarde, pero no lo envíes.",
+            "Don't send it.",
+            "¿Lo envías?",
+            "¿Puedes enviarlo?",
+            "Non, ne les envoie pas.",
+        ] {
+            assert!(!says_to_send_it(words), "{words}");
         }
     }
 

@@ -30,7 +30,7 @@ use crate::several::says_not_elsewhere;
 use crate::spoken::{any_name_of, begins, pattern, plain, whole, word};
 use crate::word_tables as tables;
 use crate::words::{effects, is_for_a_message, names_cookies, pays_elsewhere};
-use crate::yes_or_no::{agrees, approves, approves_with_thanks, lets_go, says_no};
+use crate::yes_or_no::{agrees, approves, approves_with_thanks, lets_go, says_no, says_to_send_it};
 
 static REQUESTS: LazyLock<Vec<(Effect, Regex)>> = LazyLock::new(|| {
     let read = |(effect, words): &(Effect, &[&str])| (*effect, word(words));
@@ -122,6 +122,8 @@ pub struct AskedFor {
     is_in_doubt: bool,
     /// See [`AskedFor::looked_at`].
     before_a_look: Option<Box<AskedFor>>,
+    /// The model asked whether to send it, and "yes" is the last that they said.
+    agreed_to_send: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -195,6 +197,8 @@ impl AskedFor {
     /// "Shall I add a title?" leaves "don't send it yet" as it was. "Vale, gracias" to "Está
     /// escrito" leaves all of it so: nobody had asked them anything.
     pub fn to(mut self, told: &str) -> AskedFor {
+        let offers_to_send = || (&offers(told) | &offers_elsewhere(told)).contains(&Effect::Sends);
+        self.agreed_to_send = self.heard.lines().last().is_some_and(approves) && offers_to_send();
         if !told.is_empty()
             && !asks_them(told)
             && let Some(before) = self.before_thanks.take()
@@ -628,6 +632,12 @@ impl AskedFor {
 
     pub(crate) fn is_direct(&self) -> bool {
         self.is_direct
+    }
+
+    /// The last that they said is that it goes out, so nothing more of it comes.
+    pub(crate) fn lets_it_go(&self) -> bool {
+        let says_so = || self.heard.lines().last().is_some_and(says_to_send_it);
+        self.is_theirs && (self.agreed_to_send || says_so())
     }
 
     /// All that they said not to do, or not yet.

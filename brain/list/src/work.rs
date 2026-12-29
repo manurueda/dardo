@@ -1,5 +1,7 @@
 //! What a hand and the list have to say to each other.
 
+use std::time::Duration;
+
 use dardo_gate::Looked;
 use dardo_kernel::Sentence;
 use dardo_lines::LineId;
@@ -46,8 +48,13 @@ pub trait Work {
         Looked::Never
     }
 
-    /// Ends when they have been silent for so long that nothing more comes. False: they talk again before that.
-    fn stay_silent(&self) -> LocalBoxFuture<'_, bool> {
+    /// How long ago they finished saying it. `None`: they never said it, but typed it.
+    fn said_ago(&self, _: Id) -> Option<Duration> {
+        None
+    }
+
+    /// Ends when they have been silent for this `time`. False: they talk again before that.
+    fn stay_silent(&self, _time: Duration) -> LocalBoxFuture<'_, bool> {
         Box::pin(ready(true))
     }
 

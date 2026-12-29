@@ -50,6 +50,11 @@ const AT_THEIRS: &str = "the user was at something else while this waited, so no
                          go back to where it belongs and write it again";
 /// Why what they have not said to the end waits for a yes.
 const MAY_GO_ON: &str = "the user may not have said all of it";
+/// What they dictate goes out so long after they seem to have finished: many a one goes on behind a whole sentence. Of 513
+/// messages 220 went out too early without this, and 83 with it (measured).
+const GOES_ON_WITHIN: Duration = Duration::from_secs(3);
+/// The same of one who has [looked for a word](Looked) (measured).
+const FINDS_IT_WITHIN: Duration = Duration::from_secs(9);
 /// The model may have read their words another way than they stand there. It hears this once,
 /// and after that what it writes is what they want: who chose to have no questions gets none.
 const SAID_NO: &str = "not without a second look: they said no to something, or to wait. If that was about this, leave it, \
@@ -216,8 +221,14 @@ pub trait Confirm {
         Looked::Never
     }
 
-    /// Ends when they have been silent for so long that nothing more comes of it. False: they talk again before that.
-    fn stays_silent(&self) -> LocalBoxFuture<'_, bool> {
+    /// How long ago they said the last of it into the open microphone, where nobody says that all is said. Without this
+    /// nothing more comes: they typed it, held the keys while they said it, or named the line itself.
+    fn silent_for(&self) -> Duration {
+        Duration::MAX
+    }
+
+    /// Ends when they have been [silent](Confirm::silent_for) for this `time`. False: they talk again before that.
+    fn stays_silent(&self, _time: Duration) -> LocalBoxFuture<'_, bool> {
         Box::pin(ready(true))
     }
 
@@ -438,13 +449,13 @@ impl Gate {
             let is_final = self.waits(cmd, &verdict).is_some();
             verdict = verdict.or_stricter(is_final.then(|| Verdict::confirm(MAY_BE_A_NO)));
         }
-        if let Some(why) = self.waits_for_the_rest(cmd, &verdict) {
+        if let Some((why, time)) = self.waits_for_the_rest(cmd, &verdict) {
             let were_at = self.user.at_theirs().await;
-            if !self.user.stays_silent().await {
+            if !self.user.stays_silent(time).await {
                 self.user.holds_back(cmd, &verdict);
                 return verdict.waiting(why);
             }
-            // Nine seconds are long, and a key goes to whatever they have brought to the front meanwhile.
+            // That is long, and a key goes to whatever they have brought to the front meanwhile.
             if self.user.at_theirs().await != were_at {
                 let verdict = Verdict::deny(NotDone::StaleTarget.saying(AT_THEIRS));
                 self.user.decided(cmd, &verdict);
@@ -612,12 +623,15 @@ impl Gate {
         }
     }
 
-    /// Why this line waits for more than the end of what they said: they looked for a word in it, and it writes something
-    /// or cannot be taken back. Whether it goes out then or they are asked: each piece would bring a question of its own.
-    fn waits_for_the_rest(&self, cmd: &Command, verdict: &Verdict) -> Option<Why> {
-        let is_known = self.user.looked_for_a_word() == Looked::Never;
-        if is_known || verdict.action == Action::Deny || verdict.is_early || verdict.lets_go || verdict.own {
+    /// Why this line waits for more than the end of what they said, and for how long. Either they looked for a word in it,
+    /// and it writes something or cannot be taken back. Whether it goes out then or they are asked: each piece would bring
+    /// a question of its own. Or it sends what they dictate, and they [may go on](Gate::may_go_on).
+    fn waits_for_the_rest(&self, cmd: &Command, verdict: &Verdict) -> Option<(Why, Duration)> {
+        if verdict.action == Action::Deny || verdict.is_early || verdict.lets_go || verdict.own {
             return None;
+        }
+        if self.user.looked_for_a_word() == Looked::Never {
+            return self.may_go_on(cmd, verdict).then_some((Why::Sends, GOES_ON_WITHIN));
         }
         let why = self.waits(cmd, verdict)?;
         let on = verdict.target.as_deref();
@@ -626,7 +640,26 @@ impl Gate {
         let is_blind = uses_a_button(cmd) && has_no_name && self.keyboard.has_a_draft();
         let is_heavy = why != Why::Unknown || verdict.does.as_ref().is_some_and(|does| !does.is_empty());
         let is_final = is_heavy || is_blind || cmd.typed().is_some();
-        (is_final && !on.is_some_and(is_search)).then_some(why)
+        (is_final && !on.is_some_and(is_search)).then_some((why, FINDS_IT_WITHIN))
+    }
+
+    /// It sends what they dictate, to somebody or to a program in a terminal, and nobody hears of it before: a card gives
+    /// them the time as well. They have just said it, and not that it may go out. Commands wait for nobody.
+    fn may_go_on(&self, cmd: &Command, verdict: &Verdict) -> bool {
+        if verdict.action != Action::Allow || self.user.silent_for() >= GOES_ON_WITHIN {
+            return false;
+        }
+        let (held, asked) = (self.down(&BTreeSet::new()), self.user.asked_for());
+        let on = verdict.target.as_deref();
+        let is_sent = || verdict.does_send() && self.keyboard.sends_draft(cmd, &held) && !on.is_some_and(is_search);
+        let goes_out = match self.is_command(on) {
+            Some(true) => self
+                .keyboard
+                .run_by(cmd, &held)
+                .is_some_and(|line| is_a_sentence(&line)),
+            _ => is_sent(),
+        };
+        goes_out && !asked.has_their_yes(verdict.does.as_ref()) && !asked.lets_it_go()
     }
 
     /// How they hear of things in this request. "Yes to all" is for the rest of it.

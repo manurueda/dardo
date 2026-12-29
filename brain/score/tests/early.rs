@@ -109,7 +109,6 @@ const NOT_YET: &[NotYet] = &[
             "goes-elsewhere-while-a-text-waits",
             "a-line-that-fails",
             "changes-it-in-two-breaths",
-            "two-terminals-behind-what-waits",
         ],
         "Claude is at something. So what they say last goes to the Director, and only after its answer to Claude, and \
          that takes longer than one answer of Claude to all of it.",

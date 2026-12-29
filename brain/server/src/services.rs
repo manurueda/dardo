@@ -98,6 +98,12 @@ pub trait Call {
         self.is_at_work()
     }
 
+    /// A text of theirs is written and about to go out, so that has to be done although nobody hears them any more. One that
+    /// lets go of it in time by itself says nothing.
+    fn may_go_on(&self) -> bool {
+        false
+    }
+
     /// Nobody hears them any more from now on, but what they have said counts. This ends once all of that is done. One
     /// that knows of no list has nothing left to do.
     fn finishes(&self) -> LocalBoxFuture<'static, ()> {
@@ -139,6 +145,10 @@ impl Call for Live {
 
     fn is_at_work(&self) -> bool {
         Live::is_at_work(self)
+    }
+
+    fn may_go_on(&self) -> bool {
+        Live::may_go_on(self)
     }
 
     fn finishes(&self) -> LocalBoxFuture<'static, ()> {

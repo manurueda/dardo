@@ -1288,6 +1288,15 @@ pub(crate) const SENDS_THEM: &[&str] = &[
     "send(?: (?:it|them|those|these|that|this))?",
     "(?:puedes )?(?:envi|mand)(?:a|ar|ad|e|es){them}",
 ];
+/// What is written goes out now: "send it", "envíalo", "dale a enviar". Not so "que lo envíe", which is the text itself.
+pub(crate) const SENDS_IT: &[&str] = &[
+    "(?:send|submit)(?: (?:it|them|this|that|those|these))?",
+    "(?:press|hit|push|tap|click) (?:on )?(?:the )?(?:send|enter|return)(?: (?:key|button))?",
+    "(?:envia|manda)(?:(?:se|nos|os)?l[oae]s?)?|(?:envi|mand)(?:ad|e|en)(?:se|nos|os)?l[oae]s?",
+    "puedes (?:envi|mand)ar(?:se|nos|os)?l[oae]s?|l[oae]s? puedes (?:enviar|mandar)",
+    "(?:pulsa|pulsar|presiona|presionar|aprieta|apretar|toca|dale|darle|dar|haz cli[ck]k? en)(?: a la| al| a| la| el)?\
+     (?: tecla| boton)?(?: de)? (?:enviar|envio|mandar|enter|intro|return)",
+];
 /// Words that change nothing of it.
 pub(crate) const ALL_OF_THEM: &str = "all(?: of (?:it|them|those|these))?|(?:to )?(?:everyone|everybody)|\
      to (?:all|each)(?: of them)?|messages|l[oa]s|(?:a )?(?:tod[oa]s|cada un[oa])(?: ell[oa]s)?|todo|(?:l[oa]s )?mensajes";

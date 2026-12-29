@@ -4,6 +4,7 @@ use std::cell::{Cell, RefCell};
 use std::future::pending;
 use std::rc::Rc;
 use std::sync::Arc;
+use std::time::Duration;
 
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
@@ -542,8 +543,12 @@ impl Confirm for RunHands {
         })
     }
 
-    fn stays_silent(&self) -> LocalBoxFuture<'_, bool> {
-        self.asked.stay_silent()
+    fn silent_for(&self) -> Duration {
+        self.asked.silent_for()
+    }
+
+    fn stays_silent(&self, time: Duration) -> LocalBoxFuture<'_, bool> {
+        self.asked.stay_silent(time)
     }
 
     fn order(&self) -> u32 {

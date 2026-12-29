@@ -58,8 +58,11 @@ struct User {
     /// Whether they looked for a word, and whether they go on when a line waits for that.
     looked: Cell<Looked>,
     goes_on: Cell<bool>,
-    /// So often a line waited for that.
+    /// So long ago they said it. `None`: they typed it.
+    said: Cell<Option<Duration>>,
+    /// So often a line waited for the rest of it, and the last time for how long.
     waited: Cell<usize>,
+    waited_for: Cell<Duration>,
 }
 
 impl Confirm for User {
@@ -120,8 +123,13 @@ impl Confirm for User {
         self.looked.get()
     }
 
-    fn stays_silent(&self) -> LocalBoxFuture<'_, bool> {
+    fn silent_for(&self) -> Duration {
+        self.said.get().unwrap_or(Duration::MAX)
+    }
+
+    fn stays_silent(&self, time: Duration) -> LocalBoxFuture<'_, bool> {
         self.waited.set(self.waited.get() + 1);
+        self.waited_for.set(time);
         self.still_talks.set(self.goes_on.get());
         Box::pin(ready(!self.goes_on.get()))
     }
@@ -4153,6 +4161,137 @@ async fn once_they_looked_for_a_word_what_goes_out_waits_until_nothing_more_come
                 }
             }
         }
+    }
+}
+
+/// "Tell Ana that I am late." And two seconds later: "And that she can begin." Many who dictate go on like that, so what
+/// goes out by itself waits for a moment, and nobody is asked. What sends no text of theirs waits for nobody, and neither
+/// does what they have said to send.
+#[tokio::test]
+async fn what_they_dictate_waits_a_moment_before_it_goes_out() {
+    let text_in = |app: &str| {
+        Arc::new(Element {
+            app: app.into(),
+            ..element("AXTextArea", "Message")
+        })
+    };
+    let (note, shell) = (text_in("com.apple.MobileSMS"), text_in("com.apple.Terminal"));
+    let (find, send) = (search(), button("Send"));
+    let late = "dile a Ana que llego tarde";
+    for (words, typed, text, on, waits) in [
+        (late, "Llego tarde.", "press return", &note, true),
+        (late, "Llego tarde.", "click 40 40", &send, true),
+        (late, "Llego tarde.\\n", "", &note, true),
+        (
+            "dile a Claude que mire la página",
+            "Mira la página otra vez.",
+            "press return",
+            &shell,
+            true,
+        ),
+        // They have said that it goes out.
+        (
+            "dile a Ana que llego tarde y envíalo",
+            "Llego tarde.",
+            "press return",
+            &note,
+            false,
+        ),
+        (
+            "dile a Ana que llego tarde\nenvíalo",
+            "Llego tarde.",
+            "press return",
+            &note,
+            false,
+        ),
+        (
+            "write Ana that I am late, and send it",
+            "I am late.",
+            "click 40 40",
+            &send,
+            false,
+        ),
+        (
+            "dile que mire la página, dale a intro",
+            "Mira la página otra vez.",
+            "press return",
+            &shell,
+            false,
+        ),
+        // What they say of that goes for this message alone.
+        (
+            "dile que lo envíe",
+            "Envíalo hoy, por favor.",
+            "press return",
+            &note,
+            true,
+        ),
+        // Orders.
+        ("ejecuta los tests", "cargo test", "press return", &shell, false),
+        ("sí", "y", "press return", &shell, false),
+        ("busca billetes", "billetes", "press return", &find, false),
+    ] {
+        for way in [Asks::First, Asks::Announces, Asks::AtOnce, Asks::Never] {
+            for (said, goes_on) in [(None, false), (Some(0), false), (Some(2), true), (Some(3), false)] {
+                let mut desk = desk();
+                desk.settings.asks = way;
+                desk.user.yes.set(true);
+                desk.user.asked_for.replace(AskedFor::in_words(words));
+                desk.user.goes_on.set(goes_on);
+                desk.user.said.set(said.map(Duration::from_secs));
+                let types = format!("type \"{typed}\"");
+                let field = if Arc::ptr_eq(on, &send) { &note } else { on };
+                let wrote = in_its_turn(&desk, &types, Some(field)).await;
+                let verdict = if text.is_empty() {
+                    wrote
+                } else {
+                    in_its_turn(&desk, text, Some(on)).await
+                };
+                let heard = desk.heard();
+                let is_told = heard
+                    .iter()
+                    .any(|it| it.starts_with("asked: ") || it.starts_with("announced: "));
+                let is_soon = said.is_some_and(|ago| ago < 3);
+                let what = format!("{words}: {typed} {text}, {way:?}, {said:?} s ago: {heard:?}");
+                // Whoever is told of it has the time to go on.
+                let waits = waits && is_soon && !is_told;
+                assert_eq!(desk.user.waited.get(), usize::from(waits), "{what}");
+                assert_eq!(
+                    why_it_waits(&verdict),
+                    (waits && goes_on).then_some(Why::Sends),
+                    "{what}"
+                );
+                if waits {
+                    assert_eq!(desk.user.waited_for.get(), Duration::from_secs(3), "{what}");
+                }
+            }
+        }
+    }
+}
+
+/// The model has asked them whether it may go, and they said yes to that. Or they said yes to the whole list.
+#[tokio::test]
+async fn a_yes_to_send_it_waits_for_nobody() {
+    let note = Arc::new(Element {
+        app: "com.apple.MobileSMS".into(),
+        ..element("AXTextArea", "Message")
+    });
+    let said = "dile a Ana que llego tarde\nsí";
+    for (asked_for, waits) in [
+        (AskedFor::in_words(said).to("¿Se lo envío a Ana?"), 0),
+        (AskedFor::in_words(said).to("¿Añado un saludo?"), 1),
+        (
+            AskedFor::in_words("dile a Ana y a Theo que llego tarde").with_a_list(true),
+            0,
+        ),
+    ] {
+        let mut desk = desk();
+        desk.settings.asks = Asks::AtOnce;
+        desk.user.said.set(Some(Duration::ZERO));
+        desk.user.asked_for.replace(asked_for);
+        in_its_turn(&desk, "type \"Llego tarde.\"", Some(&note)).await;
+        let sent = in_its_turn(&desk, "press return", Some(&note)).await;
+        assert_eq!((sent.action, desk.user.waited.get()), (Action::Allow, waits));
     }
 }
 

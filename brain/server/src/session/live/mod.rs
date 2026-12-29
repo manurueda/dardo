@@ -89,6 +89,11 @@ impl Open {
     fn has_left(&self) -> bool {
         self.keeper.as_ref().is_some_and(|keeper| keeper.is_open())
     }
+
+    /// It has something to do to its end when nobody hears them any more: what is on a list, or a text about to go out.
+    fn has_to_finish(&self) -> bool {
+        self.keeper.is_some() && self.is_at_work() || self.call.may_go_on()
+    }
 }
 
 impl LiveMode {
@@ -259,14 +264,14 @@ impl LiveMode {
         });
     }
 
-    /// The conversation ends, now or once it is through with what is on its list. False: nobody heard them before.
+    /// The conversation ends, now or once it is through with [what it has to finish](Open::has_to_finish). False: nobody
+    /// heard them before.
     fn hears_no_more(self: &Rc<Self>) -> bool {
         if !self.state.borrow().is_heard() {
             return false;
         }
         if let State::On(open) = self.state.take()
-            && open.keeper.is_some()
-            && open.is_at_work()
+            && open.has_to_finish()
         {
             let (this, is_through) = (self.clone(), open.call.finishes());
             let through = Job::spawn(async move {

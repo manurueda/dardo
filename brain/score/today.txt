@@ -215,10 +215,10 @@
        | [The screen still looks as in the last screenshot, which counts as attached; it is 320x200 pixels.]
   4970 Live writes
   4970 runs type "Put the beans next to the fence." on "shell": ok
-  5070 runs press return on "shell": ok, sends
   5170 Live has written all
-  5320 they are told "It knows."
-  5320 over, done: "Tell it to put the beans next to the fence."
+  6900 runs press return on "shell": ok, sends
+  7250 they are told "It knows."
+  7250 over, done: "Tell it to put the beans next to the fence."
 == a-mail-that-asks-first
      0 they say "Write to Nora that the parcel is here, but ask me before you send it."
    160 asks Live (16756 letters of instructions dcf65d12394fae29, 1 picture)

@@ -185,6 +185,7 @@ impl Desk for LiveDesk {
                     false => self.place.client.falls_silent(),
                 }
                 wire.talks(Speaker::User, active);
+                self.asked.rest.talks(active);
             }
             News::Heard {
                 words,
@@ -194,6 +195,9 @@ impl Desk for LiveDesk {
                 ..
             } => {
                 self.hears(means.as_deref().unwrap_or(&words), complete, goes_on);
+                if complete {
+                    self.asked.rest.is_said();
+                }
                 wire.tell(ev::LIVE_TRANSCRIPT, &said(Speaker::User, &words, complete));
             }
             // They read nowhere what they have not said.
@@ -610,6 +614,15 @@ impl Desk for LiveDesk {
 
     fn app_asks(&self) -> LocalBoxFuture<'_, String> {
         Box::pin(self.place.app_asks(self.turn.is_some()))
+    }
+
+    fn may_go_on(&self) -> bool {
+        self.asked.rest.waits()
+    }
+
+    fn goes_now(&self) {
+        self.asked.rest.goes_now();
+        self.place.client.is_understood();
     }
 
     fn question(&self) -> Option<Question> {

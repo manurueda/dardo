@@ -8,6 +8,7 @@ mod open;
 use std::cell::{Cell, RefCell};
 use std::mem::take;
 use std::rc::Rc;
+use std::time::Duration;
 
 use dardo_gate::{
     AskedFor, Asks, Effect, Effects, Looked, Reply, approves, asks_first, is_a_bare_no, is_another_try, is_still,
@@ -18,7 +19,7 @@ use dardo_lines::{Element, LineId};
 use dardo_list::{Did, Id, Work};
 use dardo_live::{Since, names_it};
 use dardo_text::text::{len, suffix};
-use futures_util::future::{LocalBoxFuture, ready};
+use futures_util::future::LocalBoxFuture;
 use tokio::time::Instant;
 
 pub use self::open::{Open, Payments, Pressing};
@@ -26,6 +27,7 @@ use super::agreed::Agreed;
 use super::paying::Paying;
 use super::remembered::{offers_to_keep, says_to_keep_it, wants_it_kept};
 use super::repeating::OneYes;
+use super::rest::Rest;
 
 /// Of what the user said, in characters. They see the end of it.
 pub const MAX_WORDS: usize = 400;
@@ -258,6 +260,8 @@ pub struct Asked {
     paying: RefCell<Option<Rc<Paying>>>,
     /// What its lines are for, on the list of all that they want.
     works: Works,
+    /// A text that they dictate goes out in a moment.
+    pub rest: Rest,
     /// See [`dardo_gate::looks_twice`]. False until a model says that it writes the lines: at one of their own nobody
     /// could look twice.
     looks_twice: Cell<bool>,
@@ -1010,16 +1014,29 @@ impl Asked {
 
     /// Whether they looked for a word while they said that. See [`Asked::stay_silent`].
     pub fn looked_for_a_word(&self) -> Looked {
-        self.works
-            .entry()
-            .map_or(Looked::Never, |(list, id)| list.looked_for_a_word(id))
+        match self.works.entry() {
+            Some((list, id)) if !self.rest.is_let_go() => list.looked_for_a_word(id),
+            _ => Looked::Never,
+        }
     }
 
-    /// Ends when they have been silent for so long that nothing more comes. False: they talk again before that.
-    pub fn stay_silent(&self) -> LocalBoxFuture<'_, bool> {
+    /// How long ago they finished saying what the model works at now. Nobody goes on with what they typed, with what is on
+    /// no list where there is one, with an order that needs no model, or with a text that they have let go.
+    pub fn silent_for(&self) -> Duration {
+        let ago = match self.works.entry() {
+            _ if self.once.is_some() || self.rest.is_let_go() => None,
+            Some((list, id)) => list.said_ago(id),
+            None if self.has_a_list() => None,
+            None => self.rest.silent_for(),
+        };
+        ago.unwrap_or(Duration::MAX)
+    }
+
+    /// Ends when they have been silent for this `time`, or have let it go. False: they talk again before that.
+    pub fn stay_silent(&self, time: Duration) -> LocalBoxFuture<'_, bool> {
         match self.works.entry() {
-            Some((list, _)) => list.stay_silent(),
-            None => Box::pin(ready(true)),
+            Some((list, _)) => Box::pin(self.rest.unless_it_goes(list.stay_silent(time))),
+            None => Box::pin(self.rest.unless_it_goes(self.rest.is_silent(time))),
         }
     }
 
@@ -1842,7 +1859,8 @@ pub(crate) mod tests {
             self.2.get()
         }
 
-        fn stay_silent(&self) -> LocalBoxFuture<'_, bool> {
+        fn stay_silent(&self, time: Duration) -> LocalBoxFuture<'_, bool> {
+            assert_eq!(time, SILENT);
             Box::pin(async {
                 sleep(SILENT).await;
                 true

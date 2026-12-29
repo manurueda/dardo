@@ -244,11 +244,29 @@ async fn what_waits_for_nothing_more_is_held_once_they_talk_again() {
         keeper.talks();
         keeper.finishes();
     };
-    let (is_silent, ()) = join(keeper.stay_silent(), they).await;
+    let nine = seconds(9.0);
+    let (is_silent, ()) = join(keeper.stay_silent(nine), they).await;
     assert!(!is_silent);
     // It counts from their last sound on, and not from the call.
     sleep(seconds(4.0)).await;
-    assert_eq!(ends_at(keeper.stay_silent()).await, 5.0);
+    assert_eq!(ends_at(keeper.stay_silent(nine)).await, 5.0);
+}
+
+/// Whoever sends what they dictate asks this first. What they typed is all of it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn it_knows_how_long_ago_they_finished_saying_it() {
+    let keeper = heard(&["Tell Ana that I am late."]);
+    let id = keeper.goes_whole("Tell Ana that I am late.".into()).id;
+    let typed = keeper.adds(By::Typed, What::Do("Tell Theo".into()));
+    sleep(seconds(2.0)).await;
+    assert_eq!(
+        (keeper.said_ago(id), keeper.said_ago(typed)),
+        (Some(seconds(2.0)), None)
+    );
+    assert_eq!(ends_at(keeper.stay_silent(seconds(3.0))).await, 1.0);
+    keeper.talks();
+    assert_eq!(keeper.said_ago(id), Some(Duration::ZERO), "they go on");
+    assert!(!keeper.stay_silent(seconds(3.0)).await);
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]

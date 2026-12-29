@@ -318,6 +318,14 @@ pub trait Desk {
     /// something that the model has not seen. It is told once.
     fn app_asks(&self) -> LocalBoxFuture<'_, String>;
 
+    /// A text of theirs is written, and goes out in a moment unless they go on with it. A list knows that by itself.
+    fn may_go_on(&self) -> bool {
+        false
+    }
+
+    /// They have said that it goes out now.
+    fn goes_now(&self) {}
+
     /// A line that waits for the user, until they have answered.
     fn question(&self) -> Option<Question>;
 

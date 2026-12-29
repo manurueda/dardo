@@ -177,6 +177,9 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   change: “not to Theo”, “shorter”. You can say that later too, in the middle or after a stop. What is
   still open after half an hour, or after “only to Nora”, Dardo asks about once more, and says who it
   is.
+- **Going on with a message.** What you dictate to somebody, or to Claude in your terminal, is written at
+  once and goes out three seconds after you have finished. Go on before that, and it goes out later and
+  whole. Say “send it”, with the message or behind it, and it goes at once.
 - **Changing your mind.** While it works you can add something, or say “not the milk”, and
   that one is not done. What you add has another colour until its turn comes. A part that
   needs your yes waits for you, until you ask for something else. You can hide the list, and it is

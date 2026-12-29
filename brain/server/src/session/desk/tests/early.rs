@@ -156,6 +156,58 @@ async fn once_they_looked_for_a_word_what_goes_out_waits_until_they_are_silent()
     }
 }
 
+/// "Escribe a Ana que llego tarde." The text is there at once, and goes out when nothing more comes, or when they say so.
+/// They go on? Then nothing went out. Commands, what they typed and what they said to send wait for nobody.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_the_model_sends_for_them_waits_a_moment() {
+    const WRITES: &str = "escribe a Ana que llego tarde";
+    for (words, line, says_so, waits) in [
+        (WRITES, "press return", false, true),
+        (WRITES, "press return", true, true),
+        ("escribe a Ana que llego tarde y envíalo", "press return", false, false),
+        ("escribe a Ana que llego tarde", "press tab", false, false),
+    ] {
+        let talk = Talk::with(&[]).without_a_list();
+        let Talk { world, desk, .. } = &talk;
+        desk.tell(heard(words, false));
+        sleep(Duration::from_millis(500)).await;
+        let (turn, began) = (desk.take_turn().unwrap(), Instant::now());
+        turn.act("type \"llego tarde\"").await.unwrap();
+        assert!(began.elapsed() < Duration::from_millis(100));
+        let they = async {
+            sleep(Duration::from_secs(1)).await;
+            assert_eq!(desk.may_go_on(), waits, "{words}: {line}");
+            assert_eq!(world.app.lines().len(), if waits { 1 } else { 2 });
+            if says_so {
+                desk.goes_now();
+            }
+        };
+        let took = async { (turn.act(line).await.unwrap().ran(), began.elapsed().as_millis() / 100) };
+        let ((ran, took), ()) = join(took, they).await;
+        let is_right = match (waits, says_so) {
+            (true, false) => took == 25,
+            (true, true) => took == 10,
+            _ => took == 0,
+        };
+        assert!(ran && is_right && !desk.may_go_on(), "{words}: {line}, {took}");
+        assert_eq!(talk.asks(), 0);
+    }
+    // They typed it, or go on: whoever runs the conversation drops the line then.
+    let talk = Talk::with(&[]).without_a_list();
+    talk.desk.tell(News::GoesOn(WRITES.into()));
+    let turn = talk.desk.take_turn().unwrap();
+    turn.act("type \"llego tarde\"").await.unwrap();
+    let began = Instant::now();
+    turn.act("press return").await.unwrap();
+    assert!(began.elapsed() < Duration::from_millis(100));
+    talk.desk.tell(heard(WRITES, false));
+    turn.act("type \"llego tarde\"").await.unwrap();
+    assert!(timeout(Duration::from_secs(1), turn.act("press return")).await.is_err());
+    sleep(Duration::from_millis(1)).await;
+    assert!(!talk.desk.may_go_on());
+    assert_eq!(talk.world.app.lines().len(), 3);
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn nothing_is_typed_when_they_go_on_while_the_app_looks_for_the_field() {
     let Talk { world, desk, list } = Talk::with(&["undo"]);
