@@ -21,6 +21,7 @@ use crate::early::{self, Early, Ran, Seen, Way, Why};
 use crate::effect::{Effect, Effects};
 use crate::fields::{are_quiet, is_password, is_search, is_terminal, keep_a_text, takes_text};
 use crate::harmless::is_harmless;
+use crate::hidden::Hidden;
 use crate::keyboard::Keyboard;
 use crate::keys::{Held, MODIFIER_KEYS, reported_name};
 use crate::misread::Meant;
@@ -84,7 +85,7 @@ pub struct Ask {
     pub needs_yes: bool,
     /// It writes what destroys something. A yes to that counts only where they can read all of `summary`.
     pub is_read_whole: bool,
-    /// It types letters in codes, and `summary` has the letters. A card that cuts them off hides them once more.
+    /// It types what nobody can read as it stands, and `summary` has what comes out. A card that cuts that off hides it once more.
     pub hides: bool,
     /// The user wants no questions: whoever shows them this says yes for them
     /// once they had the time to stop it.
@@ -696,7 +697,7 @@ impl Gate {
             .or_stricter(by_rules)
             .or_stricter(by_script)
             .or_stricter(typed)
-            .or_stricter(runs.and_then(|line| self.rules.of_a_run(&line)))
+            .or_stricter(runs.and_then(|line| self.rules.of_a_run(&line, &self.keyboard.left())))
             .or_stricter(answers)
             .or_stricter(withdrawn);
         Verdict { may_run, ..verdict }
@@ -1016,9 +1017,15 @@ impl Gate {
         let by_itself = is_told && !is_kept && !verdict.needs_yes && !waits && !keeps_moving;
         let tongue = asked.tongue();
         let texts = tongue.texts();
-        let is_command =
-            |line: &String| on.is_some_and(is_terminal) || self.rules.text_rules(line, verdict.kept).is_some();
+        let left = self.keyboard.left();
+        let is_command = |line: &String| {
+            let is_told =
+                || self.rules.text_rules(line, verdict.kept).is_some() || Hidden::found(line, Some(&*left)).is_some();
+            on.is_some_and(is_terminal) || is_told()
+        };
         let runs = self.keyboard.run_by(cmd, &held, verdict.kept).filter(is_command);
+        let read = if verdict.kept { cmd.typed() } else { runs.as_deref() };
+        let hidden = read.and_then(|text| Hidden::found(text, (!verdict.kept).then_some(&*left)));
         let line = question::Line {
             cmd,
             on,
@@ -1026,6 +1033,7 @@ impl Gate {
             costs,
             runs: runs.as_deref(),
             is_kept: verdict.kept,
+            reads: hidden.as_ref().and_then(|hidden| hidden.reads.as_deref()),
             held: &held,
             platform: self.settings.platform,
             app: app.as_deref(),
@@ -1041,9 +1049,10 @@ impl Gate {
             Some(pressed) => texts.writing.sentences(&question::may_be_paid(pressed, texts), &words),
             None => words,
         };
-        let words = match hides {
-            true => texts.writing.sentences(asks.was_hidden, &words),
-            false => words,
+        let words = match &hidden {
+            Some(hidden) => texts.writing.sentences(&hidden.before(texts), &words),
+            None if hides => texts.writing.sentences(asks.was_hidden, &words),
+            None => words,
         };
         let words = match &verdict.may_run {
             Some(lines) => texts.writing.sentences(&question::may_run(lines, texts), &words),

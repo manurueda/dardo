@@ -1,14 +1,16 @@
 //! What the lines that ran left behind for the ones after them.
 
-use std::cell::RefCell;
+use std::cell::{Ref, RefCell};
 use std::collections::BTreeSet;
 
 use dardo_lines::{Command, Element, Hold, Verb};
 
 use crate::asked_for::AskedFor;
+use crate::deny::Left;
 use crate::dictated::Text;
 use crate::draft::Draft;
 use crate::early::Ran;
+use crate::fields::is_terminal;
 use crate::keys::Held;
 use crate::rules::Rules;
 use crate::typed_line::TypedLine;
@@ -25,6 +27,8 @@ pub struct Keyboard {
     kept: RefCell<TypedLine>,
     /// What was written there that destroys what it names. Each has had their yes.
     scripts: RefCell<Vec<Script>>,
+    /// What the lines have set and written that a terminal ran.
+    left: RefCell<Left>,
     draft: RefCell<Draft>,
     begun: RefCell<Begun>,
 }
@@ -120,6 +124,11 @@ impl Keyboard {
         self.draft.borrow().goes(cmd, held)
     }
 
+    /// What the lines that a terminal ran have left behind for the next one.
+    pub(crate) fn left(&self) -> Ref<'_, Left> {
+        self.left.borrow()
+    }
+
     /// Something is written, and it has not gone out.
     pub(crate) fn has_a_draft(&self) -> bool {
         self.draft.borrow().waits
@@ -144,6 +153,12 @@ impl Keyboard {
     ) {
         // What goes to the keys goes to one of the two. A click may lead from one to the other.
         let has_the_keys = cmd.typed().is_some() || !cmd.keys().is_empty();
+        if let Some(line) = self
+            .run_by(cmd, held, false)
+            .filter(|_| !is_kept && on.is_none_or(is_terminal))
+        {
+            self.left.borrow_mut().follow(&line);
+        }
         self.line(is_kept).borrow_mut().follow(cmd, held);
         if !has_the_keys {
             self.line(!is_kept).borrow_mut().follow(cmd, held);

@@ -943,6 +943,13 @@ may_run = "This may run {command}."
 # Before the question whether to type or to run a command. Some of its letters were written as numbers, so that nobody could
 # read it, and the question has the letters again: “killall Finder”. A page can have told Dardo to do so.
 was_hidden = "This was hidden in codes."
+# Before the question whether to run a command. What it runs comes from there only then, such as from “get.example.com”, so
+# nobody has read it.
+comes_from = "It comes from {place}, and nobody can see what it does."
+# The same where it comes from a file in codes, or from what only the computer knows, as in “eval "$X"”.
+nobody_sees = "Nobody can see what it does."
+# The same where its name was put together, as “$a$b” is, and the question has the whole name: “killall Finder”.
+in_pieces = "This was hidden in pieces."
 
 # They said something that is neither a yes nor a no. "question" is "yes_or_no", or "to_pay".
 heard = "I heard {heard}. {question}"

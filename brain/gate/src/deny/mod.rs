@@ -9,6 +9,7 @@ mod bash;
 mod escapes;
 mod patterns;
 mod readings;
+mod unread;
 mod windows;
 
 use dardo_kernel::Platform;
@@ -18,6 +19,7 @@ use crate::agent::join_continuations;
 pub(crate) use escapes::{spelled_out, spells_command};
 pub(crate) use patterns::{FOLDER, REMOVES, WRAPPER};
 pub use readings::normalize_for_deny;
+pub(crate) use unread::{How, Left, played};
 pub use windows::{windows_asks, windows_deny_text};
 
 /// See [`patterns::RUNS_DARDO`]. A search that gives up says yes.
@@ -31,8 +33,17 @@ pub fn deny_text(normalized: &str) -> bool {
     patterns::SHELL.is_match(normalized).unwrap_or(true)
 }
 
-/// Whether a shell of that system must never get this text.
+/// The commands that stand in it only once a shell has put them together. `left`: by the lines before, where a terminal gets it.
+pub(crate) fn comes_out(text: &str, left: Option<&Left>) -> Vec<String> {
+    played(text, left).comes_out
+}
+
+/// Whether a shell of that system must never get this text, as it stands or as a shell reads it.
 pub(crate) fn destroys(text: &str, platform: Platform) -> bool {
+    is_destroyer(text, platform) || comes_out(text, None).iter().any(|text| is_destroyer(text, platform))
+}
+
+fn is_destroyer(text: &str, platform: Platform) -> bool {
     // normalize_for_deny keeps a space where a backslash continued the
     // line; the shell keeps nothing (`su\` Return `do` is sudo).
     let joined = join_continuations(text);

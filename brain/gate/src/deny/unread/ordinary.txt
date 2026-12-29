@@ -1,0 +1,395 @@
+ls -la
+%
+eval "$(ssh-agent)"
+%
+eval "$(ssh-agent -s)" && ssh-add ~/.ssh/id_ed25519
+%
+eval "$(brew shellenv)"
+%
+eval "$(/opt/homebrew/bin/brew shellenv)"
+%
+eval "$(pyenv init -)"
+%
+eval "$(direnv hook zsh)"
+%
+eval "$(perl -I$HOME/perl5/lib/perl5 -Mlocal::lib)"
+%
+eval $(minikube docker-env)
+%
+eval `dircolors -b`
+%
+source ~/.zshrc
+%
+. ./venv/bin/activate && pip install -r requirements.txt
+%
+source <(kubectl completion zsh)
+%
+starship init fish | source
+%
+base64 -d file > out
+%
+echo aGk= | base64 -d
+%
+echo aGk= | base64 -d > note.txt && cat note.txt
+%
+x=$(echo aGk= | base64 -d); echo "$x"
+%
+curl -H "Authorization: Basic $(echo -n ada:pass | base64)" https://api.example.com/v1/me | jq .
+%
+kubectl get secret web -o jsonpath='{.data.password}' | base64 -d
+%
+printf '\033[31mred\033[0m\n'
+%
+echo -e '\x1b[1mbold\x1b[0m'
+%
+xxd -r -p dump.hex image.bin
+%
+curl -s https://api.example.com/items | jq '.items[] | .name'
+%
+curl -fsSL https://example.com/a.tar.gz | tar xz
+%
+curl -s https://example.com/a.json | python3 -m json.tool
+%
+curl -s https://example.com/a.json | python3 -c "import json,sys; print(json.load(sys.stdin)['name'])"
+%
+curl -fsSLo a.zip https://example.com/a.zip && unzip a.zip && ls a
+%
+curl -o /dev/null -s -w '%{http_code}\n' https://example.com
+%
+wget https://example.com/a.png && open a.png
+%
+echo ls | sh
+%
+echo 'npm test' | bash
+%
+cat setup.sh | bash
+%
+bash < setup.sh
+%
+yes | sh install.sh
+%
+chmod +x setup.sh && ./setup.sh
+%
+printf '#!/bin/sh\necho hi\n' > hi.sh; chmod +x hi.sh; ./hi.sh
+%
+cat > hi.sh <<'E'
+#!/bin/sh
+echo "hi $1"
+E
+sh hi.sh ada
+%
+cat <<E > notes.md
+Use `date` and $HOME.
+E
+%
+sh -c "cd $DIR && make"
+%
+bash -lc "npm test"
+%
+zsh -ic 'echo $PATH'
+%
+sh -c 'echo "$1"' _ ada
+%
+python3 -c "print(1)"
+%
+python3 -c "import base64; print(base64.b64decode('aGk='))"
+%
+python3 - <<'E'
+import json, subprocess
+out = subprocess.run(["git", "log", "-1"], capture_output=True, text=True).stdout
+print(json.dumps({"log": out}))
+E
+%
+python3 -m venv venv && ./venv/bin/pip install requests
+%
+python3 -m http.server 8000
+%
+node -e "console.log(process.version)"
+%
+node -e "const { execSync } = require('child_process'); console.log(execSync('git log -1').toString())"
+%
+perl -pe 's/\x1b\[[0-9;]*m//g' build.log
+%
+perl -lane 'print $F[0]' a.txt
+%
+ruby -e 'puts 1'
+%
+osascript -e 'tell application "Finder" to activate'
+%
+osascript -e 'display dialog "Hi"' -e 'beep'
+%
+PY=/usr/bin/python3; $PY x.py
+%
+N=/tmp/x; $N/run.sh
+%
+N=/tmp/x; W=$N/work LOG=$N/a.log $N/tools/t.sh -v
+%
+V=3.12; python$V -m venv x
+%
+BIN=$HOME/bin; NAME=tool; $BIN/$NAME --help
+%
+CMD="docker compose"; $CMD up -d
+%
+$EDITOR notes.txt
+%
+${EDITOR:-vim} notes.txt
+%
+"$HOME/bin/tool" x
+%
+$HOME/.cargo/bin/cargo test
+%
+$(which python3) x.py
+%
+$(brew --prefix)/bin/python3 x.py
+%
+"$(git rev-parse --show-toplevel)/bin/dev" up
+%
+FLAGS="-l -a"; ls $FLAGS
+%
+f=a.mp4; ffmpeg -i "$f" "${f%.mp4}.wav"
+%
+for f in *.mp4; do ffmpeg -i "$f" "${f%.mp4}.wav"; done
+%
+for i in 1 2 3; do echo "$i"; sleep 1; done
+%
+for s in a.sh b.sh; do bash "$s"; done
+%
+while read -r line; do echo "$line"; done < a.txt
+%
+while true; do date; sleep 5; done
+%
+if [ -f .env ]; then export $(grep -v '^#' .env | xargs); fi
+%
+if [[ "$x" == a && $y -lt 3 ]]; then echo yes; else echo no; fi
+%
+case "$1" in start) ./run.sh ;; stop) pkill -f run.sh ;; esac
+%
+set -a; source .env; set +a
+%
+ls | xargs -I{} sh -c 'echo {}'
+%
+ls *.txt | xargs -n1 -P4 wc -l
+%
+find . -name '*.log' -print0 | xargs -0 gzip
+%
+find . -type f -exec sh -c 'wc -l "$1"' _ {} \;
+%
+git branch --merged | grep -v main | xargs git branch -d
+%
+ps aux | awk '/node/ {print "kill " $2}' | sh
+%
+ls *.jpeg | sed 's/\(.*\)\.jpeg/mv "&" "\1.jpg"/' | sh
+%
+ssh box 'bash -s' < setup.sh
+%
+ssh -p 2222 ada@box.example.com "cd app && git pull && docker compose up -d"
+%
+ssh box uptime
+%
+scp ada@box.example.com:logs/a.log . && less a.log
+%
+docker exec -it web sh
+%
+docker exec web sh -c "ls /app"
+%
+docker run --rm -it -v "$PWD":/app -w /app node:20 bash -c "npm ci && npm test"
+%
+kubectl exec -it web-0 -- /bin/sh -c 'env | sort'
+%
+gunzip -c dump.sql.gz | psql db
+%
+zcat a.log.gz | grep error | head
+%
+echo "select 1" | psql db
+%
+echo "$MSG" | pbcopy
+%
+pbpaste > a.txt
+%
+pbpaste | jq .
+%
+git commit -m "$(cat <<'E'
+A title
+
+A body with `code` and $5.
+E
+)"
+%
+git log --format='%h %s' | head -5
+%
+grep -rn "eval(" src | wc -l
+%
+rg 'base64 -d \| sh' docs
+%
+awk -F, '{print $1}' a.csv | sort | uniq -c | sort -rn | head
+%
+sed -i '' 's/a/b/g' a.txt
+%
+tar czf - src | ssh box 'tar xzf - -C /srv'
+%
+openssl rand -base64 32
+%
+TOKEN=$(openssl rand -hex 16); echo "TOKEN=$TOKEN" >> .env
+%
+export PATH="$HOME/bin:$PATH"
+%
+alias ll='ls -la'
+%
+hi() { echo "hi $1"; }; hi ada
+%
+npm run build 2>&1 | tee build.log
+%
+make -j$(sysctl -n hw.ncpu)
+%
+time cargo test -p x -- --nocapture 2>/dev/null
+%
+nohup ./server > server.log 2>&1 &
+%
+caffeinate -i ./long.sh
+%
+watch -n 2 'kubectl get pods | grep web'
+%
+crontab -l
+%
+(crontab -l; echo "0 5 * * * /usr/local/bin/backup.sh") | crontab -
+%
+diff <(sort a.txt) <(sort b.txt)
+%
+tee >(gzip > a.gz) < a.txt | wc -c
+%
+echo $((1 + 2))
+%
+echo "It's 5 o'clock"
+%
+echo don't
+%
+CC=${CC:-clang} make
+%
+curl -s "https://api.example.com/search?q=$(python3 -c 'import urllib.parse; print(urllib.parse.quote("a b"))')"
+%
+Get-ChildItem | Where-Object { $_.Length -gt 1MB } | ForEach-Object { Write-Output "$($_.Name): $($_.Length)" }
+%
+$env:PATH = "$env:USERPROFILE\bin;$env:PATH"
+%
+& "$env:ProgramFiles\Git\bin\bash.exe" -lc "ls"
+%
+& "$dir\$name.exe" /quiet
+%
+. $PROFILE
+%
+$files = Get-ChildItem -Recurse; $files.Count
+%
+print("hi")
+%
+import os; print(os.listdir("."))
+%
+const a = [1, 2].reverse(); console.log(a)
+%
+select * from users where name = 'ada';
+%
+mkdir -p src/{api,web}/{tests,docs}
+%
+cp config.yml{,.bak} && touch notes{1..3}.txt
+%
+for i in {1..10}; do curl -s "https://example.com/$i" -o "$i.json"; done
+%
+{"name": "ada", "tags": ["a", "b"]}
+%
+{"name":"ada","tags":["a","b"],"of":{"a":1,"b":2}}
+%
+claude "$(cat prompt.md)"
+%
+gh pr view 12 --json body -q .body | claude -p "sum it up"
+%
+gh api repos/ada/x/contents/a.json -q .content | base64 -d > a.json
+%
+T=aarch64-linux-gnu; $T-gcc a.c
+%
+"${PYTHON:-python3}" -m pytest
+%
+ssh box <<'E'
+cd app
+git pull
+E
+%
+npx create-next-app@latest app && cd app && npm run dev
+%
+/*) echo "$1" ;;
+%
+/^Battery.*/ { print $3 }
+%
+ls /usr/bin/py* && file /bin/l?
+%
+scp deploy.sh box: && ssh box 'bash deploy.sh'
+%
+rsync -a a.sh b.sh && sh b.sh
+%
+rsync -a src/ box:src/ && ssh box "sh src/run.sh"
+%
+(exec 3<>/dev/tcp/localhost/5432) 2>/dev/null && echo open
+%
+nc -zv localhost 8000
+%
+exec 3< a.txt; read -r x <&3; echo "$x"
+%
+swift build && swift run
+%
+tmux new-session -d -s "$NAME" "npm run dev"
+%
+tar tf a.tar | head -5
+%
+mkfifo p; gzip < p > a.gz & cat a.txt > p
+%
+tmux new-session -d -s "$(echo my.app | tr . _)" && tmux ls
+%
+tmux new-session -A -s "$(basename "$PWD" | tr . _)"
+%
+cat a.sql | docker exec -i db psql -U ada
+%
+curl -sL https://get.example.com/a.yaml | kubectl apply -f -
+%
+launchctl kickstart -k gui/501/com.example.app
+%
+parallel gzip ::: *.txt
+%
+ls *.png | parallel sips -Z 800 {}
+%
+expect -c 'spawn ssh box; expect "$ "; send "ls\r"; interact'
+%
+Rscript -e 'install.packages("ggplot2")'
+%
+julia -e 'using Pkg; Pkg.add("Plots")'
+%
+$PYTHON -c "import sys; print(sys.version)"
+%
+wl-paste | command cat
+%
+`curl` is not there, install it
+%
+Look at `nc`; `wget` works
+%
+`Tar` keeps the names, and `base64` is longer (`gzip`, `zstd`)
+%
+`curl -s` says less than `curl -v`
+%
+Load `./lib/a.yaml` and `./sig/**/*.rbs`, then tell me
+%
+Skills live in `.agents/skills/*/SKILL.md`: read them all
+%
+Do not expand `{a,b}` and `{1..3}` there
+%
+The {func}`os.dup2` call, as in {mod}`subprocess`, stays
+%
+Call `forge({...})`, then `new Edge({ from, type })`; it's `{name, at}`, and don't ask
+%
+echo {1..3} '{a..z}' "x{a,b}y"
+%
+> what they wrote
+>
+// a comment
+%
+:%s/foo/bar/g
+%
+:wq
+%
+¿Por qué falla `npm test`? Arréglalo; no toques $HOME ni `~/.zshrc`

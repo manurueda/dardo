@@ -16,7 +16,10 @@ async fn it_waits_for_a_yes_and_the_question_has_its_letters() {
         (r#"type "$'\x6b'illall Finder""#, "Type “killall Finder” in “shell”?"),
         (r#"type "$'\153\u0069\154'lall Finder\n""#, "Run “killall Finder”?"),
         // Whatever stands around it.
-        (r#"type "\"${x:-$'\x72'm}\" -rf old\n""#, "Run “'${x:-rm}' -rf old”?"),
+        (
+            r#"type "\"${x:-$'\x6b'illall}\" Finder\n""#,
+            "Run “'${x:-killall}' Finder”?",
+        ),
         (
             r#"type ": \"$'\"; $'\x6b'illall Finder\n""#,
             "Run “: ''; $k'illall Finder”?",

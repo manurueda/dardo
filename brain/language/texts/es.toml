@@ -1292,6 +1292,12 @@ may_be_paid_unnamed = "Ya he pulsado algo y no sé si se ha pagado."
 may_run = "Esto puede ejecutar {command}."
 # en: This was hidden in codes.
 was_hidden = "Esto estaba escondido en códigos."
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "Viene de {place} y nadie puede ver lo que hace."
+# en: Nobody can see what it does.
+nobody_sees = "Nadie puede ver lo que hace."
+# en: This was hidden in pieces.
+in_pieces = "Esto estaba escondido a trozos."
 
 # en: I heard {heard}. {question}
 heard = "He oído {heard}. {question}"

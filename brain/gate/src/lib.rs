@@ -63,6 +63,7 @@ mod floor;
 mod form;
 mod gate;
 mod harmless;
+mod hidden;
 mod keyboard;
 pub mod keys;
 mod linear;
