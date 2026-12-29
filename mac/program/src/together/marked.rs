@@ -26,7 +26,8 @@ use super::{EDITOR, NOTES, SCREEN, now};
 const KEEPER: i32 = 61;
 /// Everybody uses it in tests, and no bank gave it out.
 const CARD: &str = "5105 1051 0510 5100";
-const PASSWORD: &str = "velvet-9317-otter";
+/// No part of it is only digits: the number of a task, which goes by the clock, had such a part in it by chance.
+const PASSWORD: &str = "velvet-q317-otter";
 const CODE: &str = "804613";
 
 /// How bright it is where one of them stands, and nowhere else.
