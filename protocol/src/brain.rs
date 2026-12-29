@@ -10,6 +10,7 @@ use std::cmp::Ordering;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
+use crate::ends::{AtWork, RepeatSign};
 use crate::{BRAIN_TO_CLIENT, CLIENT_TO_BRAIN, Envelope, Mode, NackScope, ev};
 
 // ------------------------------------------------------------------ client -> brain
@@ -395,6 +396,9 @@ pub struct AxResult {
     /// What `looks` asked for: a JPEG, in base64.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub picture: Option<String>,
+    /// What `at_work` asked for.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub at_work: Option<Vec<AtWork>>,
 }
 
 /// Why a program in a terminal has not read what was sent to it.
@@ -468,6 +472,7 @@ pub enum ClientEvent {
     MemorySet(MemorySet),
     RecordSet(RecordSet),
     RepeatChange(RepeatChange),
+    RepeatSign(RepeatSign),
     DrawEvent(DrawEvent),
 }
 
@@ -508,6 +513,7 @@ impl ClientEvent {
             ev::MEMORY_SET => ClientEvent::MemorySet(d(kind, data)?),
             ev::RECORD_SET => ClientEvent::RecordSet(d(kind, data)?),
             ev::REPEAT_CHANGE => ClientEvent::RepeatChange(d(kind, data)?),
+            ev::REPEAT_SIGN => ClientEvent::RepeatSign(d(kind, data)?),
             ev::DRAW_EVENT => ClientEvent::DrawEvent(d(kind, data)?),
             other if BRAIN_TO_CLIENT.contains(&other) => return Err(format!("{other} goes brain to client")),
             other => return Err(format!("unknown event {other}")),
@@ -537,6 +543,7 @@ impl ClientEvent {
             ClientEvent::MemorySet(_) => ev::MEMORY_SET,
             ClientEvent::RecordSet(_) => ev::RECORD_SET,
             ClientEvent::RepeatChange(_) => ev::REPEAT_CHANGE,
+            ClientEvent::RepeatSign(_) => ev::REPEAT_SIGN,
             ClientEvent::DrawEvent(_) => ev::DRAW_EVENT,
         }
     }
@@ -995,6 +1002,10 @@ pub struct Repeat {
     /// What it saw there last, when that is a number or a word or two: "97 %".
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub seen: Option<String>,
+    /// What it waits for, as the client called it. The client says when that
+    /// is over, so `next` says nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub thing: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
@@ -1006,6 +1017,9 @@ pub enum RepeatKind {
     Does,
     /// It tells them something.
     Tells,
+    /// It waits until something that is at work is over. Its `what` is a whole
+    /// sentence, such as "I tell you when the download is over".
+    Watches,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]

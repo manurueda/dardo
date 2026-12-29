@@ -343,6 +343,7 @@ pub fn repeating(count: usize) -> View {
         until: None,
         app: app.map(String::from),
         seen: None,
+        thing: None,
     };
     let look = Repeat {
         until: Some(RepeatUntil::Is("Ada has written".into())),

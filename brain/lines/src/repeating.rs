@@ -258,6 +258,7 @@ fn name(kind: RepeatKind) -> &'static str {
         RepeatKind::Looks => "look",
         RepeatKind::Does => "do",
         RepeatKind::Tells => "tell",
+        RepeatKind::Watches => "watch",
     }
 }
 

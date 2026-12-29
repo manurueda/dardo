@@ -282,7 +282,7 @@ impl Wish {
         let is = self.is.clone()?;
         let what = match self.kind {
             RepeatKind::Does => is,
-            RepeatKind::Looks | RepeatKind::Tells => self.what.clone(),
+            RepeatKind::Looks | RepeatKind::Tells | RepeatKind::Watches => self.what.clone(),
         };
         Some(Wish {
             what,
@@ -557,7 +557,7 @@ impl Repeats {
         }
         let next = match wish.kind {
             RepeatKind::Tells => now + f64::from(wish.every),
-            RepeatKind::Looks | RepeatKind::Does => now,
+            RepeatKind::Looks | RepeatKind::Does | RepeatKind::Watches => now,
         };
         // They have just asked for it: when the first look does not show the place, they are there to hear it.
         let unseen = IN_VAIN - 1;
@@ -840,6 +840,7 @@ impl Repeats {
             until: one.wish.until(),
             app: one.wish.app.clone(),
             seen: one.seen.clone(),
+            thing: None,
         };
         let mut all: Vec<Shown> = self.all.iter().map(shown).collect();
         all.sort_by(|a, b| {

@@ -5,6 +5,7 @@
 //! What the brain says is below; [`brain`] has what an app says to it.
 
 pub mod brain;
+pub mod ends;
 pub mod media;
 mod not_done;
 
@@ -36,6 +37,8 @@ pub mod ev {
     pub const MEMORY_SET: &str = "memory.set";
     pub const RECORD_SET: &str = "record.set";
     pub const REPEAT_CHANGE: &str = "repeat.change";
+    /// Only from an app with the `ends` capability.
+    pub const REPEAT_SIGN: &str = "repeat.sign";
     /// Only from an app with the `draw` capability.
     pub const DRAW_EVENT: &str = "draw.event";
     // brain -> client
@@ -72,7 +75,7 @@ pub mod ev {
     pub const REPEAT_FOUND: &str = "repeat.found";
 }
 
-pub const CLIENT_TO_BRAIN: [&str; 21] = [
+pub const CLIENT_TO_BRAIN: [&str; 22] = [
     ev::SESSION_CREATE,
     ev::SESSION_UPDATE,
     ev::INPUT_TEXT_APPEND,
@@ -93,6 +96,7 @@ pub const CLIENT_TO_BRAIN: [&str; 21] = [
     ev::MEMORY_SET,
     ev::RECORD_SET,
     ev::REPEAT_CHANGE,
+    ev::REPEAT_SIGN,
     ev::DRAW_EVENT,
 ];
 pub const BRAIN_TO_CLIENT: [&str; 26] = [
@@ -444,6 +448,10 @@ pub struct AxQuery {
     /// client that can `ax.looks`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub looks: Option<String>,
+    /// Only what is at work on the computer and ends by itself, for a client
+    /// that knows `ends`. The words by which the user calls it, or none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub at_work: Option<String>,
 }
 
 /// In pixels of a frame.

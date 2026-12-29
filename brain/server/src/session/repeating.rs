@@ -362,7 +362,7 @@ fn written_worse(all: &Repeats, better: &Wish) -> Option<String> {
 fn is_theirs(every: &Every, said: &Theirs) -> bool {
     let is_in_theirs = |words: &str| speak_of_the_same(words, &format!("{}\n{}", said.all, said.yes_to));
     let does = match every.kind {
-        RepeatKind::Looks => None,
+        RepeatKind::Looks | RepeatKind::Watches => None,
         RepeatKind::Does | RepeatKind::Tells => Some(&every.what),
     };
     does.into_iter().chain(&every.then).all(|words| is_in_theirs(words))
@@ -757,7 +757,7 @@ impl Turns<'_> {
                 _ => self.does(&wish.what, one).await,
             },
             RepeatKind::Does => self.does(&wish.what, one).await,
-            RepeatKind::Looks | RepeatKind::Tells => self.looks(one).await,
+            RepeatKind::Looks | RepeatKind::Tells | RepeatKind::Watches => self.looks(one).await,
         };
         if wish.kind == RepeatKind::Does && came == Turned::Done && wish.is.is_some() && !looks_first {
             came = self.looks(one).await;

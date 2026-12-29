@@ -139,7 +139,7 @@ fn when(one: &Repeat, clock: &Clock) -> When {
 /// What Dardo does there, in a word or two.
 fn does<'a>(one: &'a Repeat, texts: &Texts) -> &'a str {
     one.short.as_deref().unwrap_or(match one.kind {
-        RepeatKind::Looks => texts.looks,
+        RepeatKind::Looks | RepeatKind::Watches => texts.looks,
         RepeatKind::Does => texts.does,
         RepeatKind::Tells => texts.tells,
     })
@@ -148,7 +148,7 @@ fn does<'a>(one: &'a Repeat, texts: &Texts) -> &'a str {
 /// While it does that. What it tells them takes no time.
 fn now(one: &Repeat, texts: &Texts) -> &'static str {
     match one.kind {
-        RepeatKind::Looks => texts.looking,
+        RepeatKind::Looks | RepeatKind::Watches => texts.looking,
         RepeatKind::Does | RepeatKind::Tells => texts.doing,
     }
 }

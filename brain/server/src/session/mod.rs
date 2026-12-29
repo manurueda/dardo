@@ -281,7 +281,7 @@ impl Session {
             ClientEvent::RepeatChange(change) if repeating::changes(place, &change)? => {
                 self.wish(Wish::Stop(End::ByHand));
             }
-            ClientEvent::RepeatChange(_) => {}
+            ClientEvent::RepeatChange(_) | ClientEvent::RepeatSign(_) => {}
             ClientEvent::ClientState(state) => self.learn(state)?,
             // A client bound to one app sends that app's elements and no
             // others.
