@@ -8,7 +8,7 @@ use dardo_kernel::config::Book;
 use dardo_knows::{Wrong, sentences};
 use dardo_language::Written;
 use dardo_ui::testing::host::Key;
-use dardo_ui::testing::{Own, Refused, Shown, Which, Window, Windows, samples};
+use dardo_ui::testing::{Content, Refused, Shown, Which, Window, Windows, samples};
 use objc2::rc::Retained;
 use objc2::runtime::Sel;
 use objc2::{MainThreadMarker, sel};
@@ -17,9 +17,9 @@ use objc2_app_kit::{
 };
 use objc2_foundation::{NSPoint, NSRect, NSSize, NSString};
 
-use super::look;
-use super::pages::{self, DOWN, ESC};
+use super::pages::{self, DOWN, ESC, place};
 use super::stage::Stage;
+use super::{look, mirror};
 
 const MARTA: &str = "Marta, By WhatsApp";
 const NAME: &str = "Name";
@@ -264,6 +264,41 @@ pub fn nothing_of_ours_is_cut_off_on_a_card(mtm: MainThreadMarker) {
         }
     }
     assert!(cut.is_empty(), "{cut:#?}");
+}
+
+/// Who reads from the right finds all of it on the other side.
+pub fn a_card_stands_as_in_a_mirror(mtm: MainThreadMarker) {
+    let windows = Windows::new(Rc::new(|_| {}), Rc::new(|| {}), mtm);
+    let window = &windows.frame(Window::Knows).window;
+    let view = knowing(1);
+    let mut wrong = vec![];
+    for which in [Which::Me, Which::Words, Which::New, Which::Card("Marta".into())] {
+        let mut own = samples::own();
+        own.knows.look_at(Some(which.clone()));
+        let places = |is_from_right: bool| {
+            let content = Shown::Window(Window::Knows).content(&view, &own);
+            let content = Content {
+                is_from_right,
+                ..content
+            };
+            windows.show(content, true);
+            let page = window.contentView().expect("a window has one");
+            page.layoutSubtreeIfNeeded();
+            let parts = mirror::parts(&page);
+            parts.iter().map(|part| place(part)).collect::<Vec<_>>()
+        };
+        let [usual, turned, again] = [false, true, false].map(places);
+        assert_eq!(usual, again, "{which:?}: it is as it was");
+        assert_eq!(usual.len(), turned.len(), "{which:?}");
+        let wide = window.frame().size.width;
+        for ([left, top, width, height], now) in usual.iter().zip(&turned) {
+            let there = [wide - left - width, *top, *width, *height];
+            if there.iter().zip(now).any(|(there, now)| (there - now).abs() > 0.5) {
+                wrong.push(format!("{which:?}: at {now:?} and not at {there:?}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
 /// All that one sees there can be heard.

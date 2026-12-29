@@ -31,9 +31,9 @@ const SEARCH: &str = "Search your history";
 pub const LEFT: &str = "\u{F702}";
 pub const RIGHT: &str = "\u{F703}";
 pub const DOWN: &str = "\u{F701}";
-const UP: &str = "\u{F700}";
+pub const UP: &str = "\u{F700}";
 pub const ESC: &str = "\u{1B}";
-const RETURN: &str = "\r";
+pub const RETURN: &str = "\r";
 
 /// The settings are open, at their first page.
 fn open(view: View, mtm: MainThreadMarker) -> Stage {

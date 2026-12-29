@@ -90,6 +90,7 @@ const TESTS: &[Test] = tests! {
         a_secret_on_a_card_is_for_their_eyes_alone
         a_sentence_is_whole_on_its_card_however_long_it_is
         nothing_of_ours_is_cut_off_on_a_card
+        a_card_stands_as_in_a_mirror
         every_part_of_a_card_has_its_name;
     mirror:
         all_of_a_window_stands_as_in_a_mirror

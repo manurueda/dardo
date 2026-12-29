@@ -74,7 +74,7 @@ fn is_a_part(view: &NSView) -> bool {
     is_one && !view.isHiddenOrHasHiddenAncestor()
 }
 
-fn parts(all: &NSView) -> Vec<Retained<NSView>> {
+pub fn parts(all: &NSView) -> Vec<Retained<NSView>> {
     let mut parts = vec![];
     look::each(all, &mut |view| {
         if is_a_part(view) {
