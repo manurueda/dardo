@@ -1250,7 +1250,7 @@ async fn what_has_ended_is_no_longer_told() {
     );
 }
 
-/// What it is for is in no file but theirs: beside it there is only a day for each name.
+/// What it is for is in no file but theirs: beside it there are only the times of each name.
 #[tokio::test(flavor = "local")]
 async fn a_card_that_nobody_needed_for_long_is_told_once_they_name_it() {
     let mut world = World::new();
@@ -1267,9 +1267,11 @@ async fn a_card_that_nobody_needed_for_long_is_told_once_they_name_it() {
     own.need(|_| vec!["Marta".into()]);
     world.say("say", json!({"text": "Done."})).await;
     assert!(own.told().is_some_and(|told| told.ends_with("\n- Marta: My partner")));
-    let kept: HashMap<String, String> = serde_json::from_str(&fs::read_to_string(&days).unwrap()).unwrap();
-    let kept = ["Marta", "Nora"].map(|name| kept[name].as_str());
-    assert!(kept[0] > "2020-01-01" && kept[1] == "2020-01-01", "{kept:?}");
+    let kept: HashMap<String, HashMap<String, u64>> =
+        serde_json::from_str(&fs::read_to_string(&days).unwrap()).unwrap();
+    let [marta, nora] = ["Marta", "Nora"].map(|name| &kept[name]);
+    assert_eq!((marta["kept"], nora.len()), (nora["kept"], 1), "{kept:?}");
+    assert!(marta["used"] > marta["kept"], "{kept:?}");
     world.wish(Wish::Forget).await;
     assert!(!file.exists() && !days.exists());
 }

@@ -78,7 +78,7 @@ impl Seen {
     fn under(&self, name: &str) -> String {
         let tile = self.cards().tiles.into_iter().find(|tile| tile.name == name);
         match tile.expect("there is one").under {
-            Under::About(words) | Under::Said(words) => words,
+            Under::About(words) | Under::Said(words) | Under::Seen(words, _) => words,
         }
     }
 

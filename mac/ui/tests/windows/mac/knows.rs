@@ -4,25 +4,26 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use dardo_app::{View, Wish};
-use dardo_knows::Wrong;
+use dardo_kernel::config::Book;
+use dardo_knows::{Wrong, sentences};
 use dardo_language::Written;
 use dardo_ui::testing::host::Key;
 use dardo_ui::testing::{Own, Refused, Shown, Which, Window, Windows, samples};
 use objc2::rc::Retained;
 use objc2::runtime::Sel;
 use objc2::{MainThreadMarker, sel};
-use objc2_app_kit::{NSButton, NSEventModifierFlags, NSTextField, NSTextView, NSView};
-use objc2_foundation::NSString;
+use objc2_app_kit::{
+    NSAccessibility, NSButton, NSEventModifierFlags, NSStandardKeyBindingResponding, NSTextField, NSTextView, NSView,
+};
+use objc2_foundation::{NSPoint, NSRect, NSSize, NSString};
 
-use super::app::key;
 use super::look;
+use super::pages::{self, DOWN, ESC};
 use super::stage::Stage;
 
 const MARTA: &str = "Marta, By WhatsApp";
 const NAME: &str = "Name";
 const TEXT: &str = "Who it is, or what it is";
-const DOWN: u16 = 125;
-const ESC: u16 = 53;
 
 fn knowing(asleep: usize) -> View {
     samples::with_cards(
@@ -50,6 +51,14 @@ fn press(stage: &Stage, name: &str) {
     stage.window().layoutIfNeeded();
 }
 
+/// On the keyboard. It is for the window when nothing asks them anything.
+fn hit(stage: &Stage, writes: &str) {
+    let event = pages::key(writes, NSEventModifierFlags(0));
+    assert!(!stage.app.key_down(&event));
+    pages::press(stage, writes);
+    stage.window().layoutIfNeeded();
+}
+
 fn editor(stage: &Stage) -> Option<Retained<NSTextView>> {
     stage.window().firstResponder()?.downcast::<NSTextView>().ok()
 }
@@ -58,7 +67,8 @@ fn write(stage: &Stage, name: &str, text: &str) {
     let field = stage.named::<NSTextField>(name);
     stage.window().makeFirstResponder(Some(&field));
     let editor = editor(stage).expect("it has the keyboard");
-    editor.setAccessibilityValue(Some(&NSString::from_str(text)));
+    // SAFETY: words are what a text has.
+    unsafe { editor.setAccessibilityValue(Some(&NSString::from_str(text))) };
     stage.window().layoutIfNeeded();
 }
 
@@ -79,16 +89,17 @@ fn keeps(stage: &mut Stage) -> bool {
 
 pub fn a_card_opens_from_its_tile_and_esc_leads_back(mtm: MainThreadMarker) {
     let mut stage = open(knowing(0), mtm);
+    let has_tiles = |stage: &Stage| !stage.named::<NSButton>(MARTA).isHiddenOrHasHiddenAncestor();
     press(&stage, MARTA);
     assert_eq!([NAME, TEXT].map(|part| text(&stage, part)), ["Marta", "By WhatsApp"]);
-    assert!(stage.has("Delete Marta?") && !stage.has(MARTA));
+    assert!(stage.has("Delete Marta?") && !has_tiles(&stage));
     write(&stage, TEXT, "By mail");
     assert!(stage.has("Save"));
-    let esc = || stage.app.key_down(&key(ESC, NSEventModifierFlags(0)));
-    assert!(esc());
+    hit(&stage, ESC);
     assert_eq!(text(&stage, TEXT), "By WhatsApp", "what they wrote goes first");
-    assert!(esc());
-    assert!(stage.has(MARTA));
+    assert!(!has_tiles(&stage));
+    hit(&stage, ESC);
+    assert!(has_tiles(&stage));
     assert!(!keeps(&mut stage), "nobody wanted that");
 }
 
@@ -120,7 +131,7 @@ pub fn a_new_card_begins_with_its_name(mtm: MainThreadMarker) {
     let name = stage.named::<NSTextField>(NAME);
     let writer = editor(&stage).expect("the keyboard is there");
     // SAFETY: the editor of a field has the field for its delegate, and that lives as long as the page.
-    let of = unsafe { writer.delegate() }.expect("it writes for somebody");
+    let of = writer.delegate().expect("it writes for somebody");
     assert!(std::ptr::eq(
         Retained::as_ptr(&of).cast::<u8>(),
         Retained::as_ptr(&name).cast::<u8>()
@@ -150,7 +161,7 @@ pub fn those_that_nobody_needed_lie_under_their_heading(mtm: MainThreadMarker) {
     // The arrow goes over the heading.
     let last = stage.named::<NSButton>("Theo, The accountant");
     stage.window().makeFirstResponder(Some(&last));
-    assert!(stage.app.key_down(&key(DOWN, NSEventModifierFlags(0))));
+    hit(&stage, DOWN);
     let next = stage.window().firstResponder().expect("somebody has it");
     assert_eq!(next.downcast_ref::<NSButton>(), Some(&*move_));
 }
@@ -170,43 +181,84 @@ pub fn a_secret_on_a_card_is_for_their_eyes_alone(mtm: MainThreadMarker) {
     assert_eq!(private(), 0);
 }
 
+/// A notice shows only how it begins, and here is all of it.
+pub fn a_sentence_is_whole_on_its_card_however_long_it_is(mtm: MainThreadMarker) {
+    let how = "How you like things done";
+    let mut view = knowing(0);
+    let mut says = |sentence: &str| {
+        Arc::make_mut(&mut view.known).book.sentences = vec![sentence.into()];
+        view.clone()
+    };
+    let stage = open(says("Short answers"), mtm);
+    press(&stage, "About me, Short answers");
+    let one_line = stage.named::<NSTextField>(how).frame().size.height;
+    // As much as can be kept.
+    let longest = "I go by train and not by air. ".repeat(133);
+    let longest = longest.trim_end();
+    assert!((3980..=4000).contains(&longest.len()));
+    let put = sentences(longest, &[]).expect("there is room for it");
+    let mut book = Book::default();
+    put(&mut book);
+    assert_eq!(book.sentences, [longest]);
+    stage.app.hear(says(longest));
+    stage.window().layoutIfNeeded();
+    let field = stage.named::<NSTextField>(how);
+    assert_eq!(field.stringValue().to_string(), longest);
+    let NSSize { width, height } = field.frame().size;
+    // A letter is narrower than that, so nothing less has room for all of them.
+    let lines = longest.len() as f64 * 5.0 / width;
+    assert!(height > lines * one_line, "{height} for {lines} lines");
+    let part = |top: f64| NSRect::new(NSPoint::new(0.0, top), NSSize::new(60.0, one_line));
+    for top in [0.0, height / 2.0, height - one_line] {
+        assert!(look::ink(&field, part(top)) > 0.5, "no words at {top} of {height}");
+    }
+    // One gets there.
+    field.scrollRectToVisible(part(height - one_line));
+    let seen = field.visibleRect();
+    assert!(seen.origin.y + seen.size.height > height - 1.0, "{seen:?} of {height}");
+}
+
 /// What is ours, whatever they do with a card and whichever language it is in.
 pub fn nothing_of_ours_is_cut_off_on_a_card(mtm: MainThreadMarker) {
     let windows = Windows::new(Rc::new(|_| {}), Rc::new(|| {}), mtm);
-    let at = |which: Which, change: fn(&mut Own)| {
-        let mut own = samples::own();
-        own.knows.look_at(Some(which));
-        change(&mut own);
-        own
-    };
     let marta = || Which::Card("Marta".into());
-    let wrong = [
-        Wrong::Missing,
-        Wrong::Secret,
-        Wrong::Taken("Ada".into()),
-        Wrong::Day,
-        Wrong::TooLong,
-        Wrong::TooMany,
-    ];
-    let wrong = wrong.map(|wrong| {
-        let mut own = at(marta(), |_| {});
-        own.knows.wrong = Some(Refused::Card(wrong));
-        own
-    });
-    let asks = at(marta(), |own| own.knows.asks = true);
-    let cases = [Which::Me, Which::Words, Which::New, marta()].map(|which| at(which, |_| {}));
     let mut cut = vec![];
-    for own in cases.iter().chain(&wrong).chain([&asks]) {
-        for language in Written::all() {
-            let view = View {
-                shown_in: Some(language),
-                ..knowing(1)
-            };
-            windows.show(Shown::Window(Window::Knows).content(&view, own), true);
+    for language in Written::all() {
+        let view = View {
+            shown_in: Some(language),
+            ..knowing(1)
+        };
+        let texts = &language.texts().window;
+        let wrong = [
+            (Wrong::Missing, texts.card_lacks.to_owned()),
+            (Wrong::Secret, texts.no_secrets.to_owned()),
+            (Wrong::Taken("Ada".into()), texts.card_taken("Ada")),
+            (Wrong::Day, texts.card_day("2027-01-02")),
+            (Wrong::TooLong, texts.card_long.to_owned()),
+            (Wrong::TooMany, texts.cards_full.to_owned()),
+        ];
+        // What fits the longest of them fits all.
+        let longest = wrong.into_iter().max_by_key(|(_, says)| says.chars().count());
+        let wrong = longest.map(|(wrong, _)| Refused::Card(wrong));
+        for (which, asks, wrong) in [
+            (Which::Me, false, None),
+            (Which::Words, false, None),
+            (Which::New, false, None),
+            (marta(), true, None),
+            (marta(), false, wrong),
+        ] {
+            let mut own = samples::own();
+            own.knows.look_at(Some(which));
+            own.knows.asks = asks;
+            own.knows.wrong = wrong;
+            windows.show(Shown::Window(Window::Knows).content(&view, &own), true);
             let window = &windows.frame(Window::Knows).window;
             super::whole::each_seen(window, &mut |part| {
-                if super::whole::is_cut(window, part) {
-                    cut.push(format!("{} {:?}", language.code(), part.accessibilityLabel()));
+                let name = part.accessibilityLabel().map(|name| name.to_string());
+                // That is an arrow in a ring, without words.
+                let is_back = name.as_deref() == Some(texts.back);
+                if !is_back && super::whole::is_cut(window, part) {
+                    cut.push(format!("{} {name:?}", language.code()));
                 }
             });
         }

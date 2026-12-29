@@ -111,10 +111,22 @@ fn key(said: &str) -> Option<String> {
     (1..=MOST_WORDS).contains(&keys.len()).then(|| keys.concat())
 }
 
-/// Whether they are an order that opens something, alone or before more of it.
+/// Whether they are an order that opens something, alone, with others or before more of it. "Abre los lunes" only says
+/// when a shop does, so what an order opens is written as a name: "Gmail", "example.com".
 pub fn opens_something(words: &str) -> bool {
-    let at_once = recognize(words, &ANYWHERE);
-    matches!(at_once, Some(Intent::Open(_) | Intent::Tab(_))) || first_step(words, &ANYWHERE).is_some()
+    let is_name = |text: &str| {
+        let first = text.split_whitespace().next().unwrap_or_default();
+        first.contains(['.', '/']) || first.contains(char::is_uppercase) || !first.contains(char::is_lowercase)
+    };
+    let goes = |to: Option<Intent>| match to {
+        Some(Intent::Open(name)) => is_name(&name),
+        to => matches!(to, Some(Intent::Tab(_))),
+    };
+    // "Open Gmail, Calendar and Notes".
+    let list = words.replace(" and ", ",").replace(" y ", ",");
+    let mut names = list.split(',');
+    let opens_each = names.next().is_some_and(|first| goes(recognize(first, &ANYWHERE))) && names.all(is_name);
+    opens_each || goes(recognize(words, &ANYWHERE)) || goes(first_step(words, &ANYWHERE))
 }
 
 /// Why they cannot be one, for the user.

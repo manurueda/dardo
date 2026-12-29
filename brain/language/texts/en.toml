@@ -465,23 +465,16 @@ what_is_sent = "What is sent"
 read = "Read"
 read_what_is_sent = "Read what is sent"
 
-# The pages "My words" and "Shortcuts".
-add_a_word = "Add a word"
-add_a_shortcut = "Add a shortcut"
-# How one writes a shortcut there, and how Dardo writes it to change one. {says} is what they will say, in quotes, and
+# How one says what a shortcut means, and how Dardo writes it. {says} is what they will say, in quotes, and
 # {means} the order that it stands for: when I say “mail”, open Gmail. Dardo reads the same sentence, so in every language
 # {means} is the end of it, and the words around {says} fit whatever stands there.
 when_i_say = "When I say {says}, {means}"
-# {says} and {means} in the example that is in the field at first.
+# {says} and {means} in the example.
 like_says = "mail"
 like_means = "open Gmail"
-write_like = "Write it like this: {example}"
 # "One" and the others go to that tab of the terminal. In the fourteen languages that Dardo hears, as one says them.
 numbers = "“One”, “two”, “three” …"
 that_tab = "That tab of the terminal"
-change_it = "Change it"
-# "it" is a word or a shortcut of theirs.
-remove = "Remove {it}"
 
 # The page "History", and one thing that they asked for.
 you_asked_for = "What you asked for"
@@ -531,8 +524,9 @@ keep_card = "Save"
 leave_card = "Leave it as it was"
 # "it" is the name of a card. The buttons are cancel and delete.
 deletes_card = "Delete {it}?"
-# When they named it last in something that they asked for. "date" is as "December 22".
-used_today = "Used today at {time}"
+# When they named it last in something that they asked for. "date" is as "December 22", and "time" as "15:04": yours may
+# need a form for one o'clock, as in [clock.until].
+used_today.other = "Used today at {time}"
 used_yesterday = "Used yesterday"
 used_on = "Used on {date}"
 not_used_since = "Not used since {date}"
@@ -1888,7 +1882,7 @@ from_now_on.does = "does it like that every time"
 
 # Asks for all that they have told it to keep in mind.
 what_it_remembers.says = "What do you remember about me?"
-what_it_remembers.does = "tells you all of it"
+what_it_remembers.does = "shows you all of it"
 what_it_remembers.tried = true
 
 # Takes one of those things away.

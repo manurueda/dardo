@@ -172,7 +172,10 @@ fn items(view: &View) -> Vec<Item> {
             is_asleep: false,
         }
     });
-    [me, words].into_iter().chain(cards).chain(shortcuts).collect()
+    // Without a memory nothing goes in there.
+    let has_me = view.settings.memory || !view.known.book.sentences.is_empty();
+    let fixed = has_me.then_some(me).into_iter().chain([words]);
+    fixed.chain(cards).chain(shortcuts).collect()
 }
 
 fn card_item(card: &Card, view: &View) -> Item {
@@ -344,7 +347,7 @@ fn used(there: &Whole, view: &View, own: &Own) -> Option<String> {
     let clock = &own.clock;
     Some(match clock.day(at) {
         _ if is_asleep => texts.not_used_since(&clock.long_date(at)),
-        Day::Today => texts.used_today(&clock.time(at)),
+        Day::Today => clock.used_today(at),
         Day::Yesterday => texts.used_yesterday.into(),
         Day::Earlier => texts.used_on(&clock.long_date(at)),
     })

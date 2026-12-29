@@ -603,9 +603,7 @@ read = "Preberi"
 read_what_is_sent = "Preberi, kaj se pošilja"
 
 # en: Add a word
-add_a_word = "Dodaj besedo"
 # en: Add a shortcut
-add_a_shortcut = "Dodaj bližnjico"
 # en: When I say {says}, {means}
 when_i_say = "Ko rečem {says}, {means}"
 # en: mail
@@ -613,15 +611,12 @@ like_says = "mail"
 # en: open Gmail
 like_means = "open Gmail"
 # en: Write it like this: {example}
-write_like = "Napišite takole: {example}"
 # en: “One”, “two”, “three” …
 numbers = "»One«, »two«, »three« …"
 # en: That tab of the terminal
 that_tab = "Zavihek terminala s to številko"
 # en: Change it
-change_it = "Spremeni"
 # en: Remove {it}
-remove = "Odstrani {it}"
 
 # en: What you asked for
 you_asked_for = "Vaše zahteve"
@@ -655,6 +650,69 @@ when.none = "{day} {time}"
 when.other = "{day} {time}, v aplikaciji {app}"
 # en: Took
 took = "Trajalo je"
+
+# en: What it knows
+knows = "Kaj ve"
+# en: Search what it knows
+search_knows = "Iskanje po tem, kar ve"
+# en: New
+new_card = "Nova"
+# en: About me
+about_me = "O meni"
+# en: How you like things done
+like_about_me = "Kako želite, da se stvari naredijo"
+# en: Names and words that it hears wrong
+like_my_words = "Imena in besede, ki jih sliši narobe"
+# en: Name
+card_name = "Ime"
+# en: Who it is, or what it is
+card_text = "Kdo je ali kaj je"
+# en: Other names
+card_also = "Druga imena"
+# en: What else you call it
+like_card_also = "Kako temu še rečete"
+# en: Opens
+card_opens = "Odpre"
+# en: An app, a folder or a website
+like_card_opens = "Aplikacijo, mapo ali spletno mesto"
+# en: Until
+card_until = "Do"
+# en: Save
+keep_card = "Shrani"
+# en: Leave it as it was
+leave_card = "Pusti, kot je bilo"
+# en: Delete {it}?
+deletes_card = "Želite izbrisati {it}?"
+# en: Used today at {time}
+used_today.other = "Uporabljena danes ob {time}"
+# en: Used yesterday
+used_yesterday = "Uporabljena včeraj"
+# en: Used on {date}
+used_on = "Nazadnje uporabljena: {date}"
+# en: Not used since {date}
+not_used_since = "Nazadnje uporabljena: {date}"
+# en: Not used for three months
+not_used_lately = "Neuporabljene tri mesece"
+# en: Remember that Marta is my partner
+like_remember = "Remember that Marta is my partner"
+# en: Say it like this, and it is here
+comes_here = "Povejte tako in bo tukaj"
+# en: I know nothing about {what}
+knows_nothing = "Ničesar ne vem: {what}"
+# en: I keep no passwords or card numbers
+no_secrets = "Ne shranjujem gesel ali številk kartic"
+# en: The name is missing, or what it is
+card_lacks = "Manjka ime ali kaj je to"
+# en: There is already one called {name}
+card_taken = "Ena z imenom {name} že obstaja"
+# en: Write a day to come, like {day}
+card_day = "Napišite dan, ki šele pride, na primer {day}"
+# en: That is too long
+card_long = "To je predolgo"
+# en: There is no room for more. Delete one that you do not use
+cards_full = "Ni prostora za več. Izbrišite eno, ki je ne uporabljate"
+# en: My memory is off, so I keep nothing else
+memory_is_off = "Moj spomin je izklopljen, zato ne shranjujem ničesar drugega"
 
 [keys]
 # en: Control twice
@@ -1550,6 +1608,14 @@ also = "tudi"
 opens = "odpre"
 # en: until
 until = "do"
+# en: I couldn't note that. Tell me once more.
+not_kept = "Tega ni bilo mogoče zabeležiti. Povejte mi še enkrat."
+# en: Remember it
+keep = "Zapomni si to"
+# en: Saving
+saving = "Shranjevanje"
+# en: Saved: {what}
+saved = "Shranjeno: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -2235,8 +2301,8 @@ remember.does = "zapomni si to in odslej upošteva"
 # en: does it like that every time
 from_now_on.does = "marti bo vsakič pisal uradno"
 
-# en: tells you all of it
-what_it_remembers.does = "pove vam vse, kar si je zapomnil o vas"
+# en: shows you all of it
+what_it_remembers.does = "pokaže vam vse, kar si je zapomnil o vas"
 
 # en: after you told it
 forget_one.first = "ko to že ve"

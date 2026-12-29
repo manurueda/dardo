@@ -30,9 +30,9 @@ const SEARCH: &str = "Search your history";
 /// As AppKit writes the arrows, and Esc.
 pub const LEFT: &str = "\u{F702}";
 pub const RIGHT: &str = "\u{F703}";
-const DOWN: &str = "\u{F701}";
+pub const DOWN: &str = "\u{F701}";
 const UP: &str = "\u{F700}";
-const ESC: &str = "\u{1B}";
+pub const ESC: &str = "\u{1B}";
 const RETURN: &str = "\r";
 
 /// The settings are open, at their first page.
@@ -88,7 +88,7 @@ pub fn key(writes: &str, held: NSEventModifierFlags) -> Retained<NSEvent> {
 }
 
 /// Whoever has the keyboard hears the key.
-fn press(stage: &Stage, writes: &str) {
+pub fn press(stage: &Stage, writes: &str) {
     let writer = stage.window().firstResponder().expect("somebody has the keyboard");
     writer.keyDown(&key(writes, NSEventModifierFlags(0)));
 }
@@ -108,7 +108,7 @@ pub fn every_part_is_where_the_drawing_has_it(mtm: MainThreadMarker) {
             "{name}"
         );
     }
-    for (name, top) in [("Learn", 50.0), ("Yours", 150.0), ("Settings", 285.0)] {
+    for (name, top) in [("Learn", 50.0), ("Yours", 150.0), ("Settings", 250.0)] {
         assert_eq!(place(&stage.saying(name))[..2], [26.0, top], "{name}");
     }
     // The title, on a line with what is beside it, and the first row that has a sign.

@@ -17,9 +17,9 @@ pub fn page(view: &View, own: &Own) -> Page {
     let texts = &texts(view.shown_in).window;
     let mut hears = when_it_listens(settings, texts);
     hears.push(microphone(settings, own, texts));
+    hears.push(numbers(settings, texts));
     let does = vec![
         behind(settings, texts),
-        numbers(settings, texts),
         text_size(settings, texts),
         language(settings, texts),
     ];
@@ -189,6 +189,7 @@ mod tests {
 
     const WHEN: &str = "When it listens";
     const MICROPHONE: &str = "Microphone";
+    const NUMBERS: &str = "“One”, “two”, “three” …";
     const BEHIND: &str = "Work behind my windows";
     const SIZE: &str = "Text size of answers";
     const LOGIN: &str = "Open at login";
@@ -218,6 +219,8 @@ mod tests {
             [
                 WHEN,
                 MICROPHONE,
+                NUMBERS,
+                "That tab of the terminal",
                 BEHIND,
                 SIZE,
                 LANGUAGE,
@@ -267,6 +270,7 @@ mod tests {
         };
         let usual = Settings::default();
         let page = shown(&own);
+        page.turn(NUMBERS, !usual.numbers, &mut own);
         page.turn(ARROW, !usual.companion, &mut own);
         page.turn(LIST, !usual.list_in_corner, &mut own);
         page.turn(IN_SCREENSHOTS, !usual.in_screenshots, &mut own);
@@ -276,6 +280,7 @@ mod tests {
         page.choose(SIZE, "Large", &mut own);
         page.choose(LANGUAGE, "Español", &mut own);
         let expected = Settings {
+            numbers: !usual.numbers,
             companion: !usual.companion,
             list_in_corner: !usual.list_in_corner,
             in_screenshots: !usual.in_screenshots,
@@ -288,7 +293,7 @@ mod tests {
         };
         assert_eq!(own.changed(&usual), expected);
         let usual = shown(&Own::default());
-        for name in [ARROW, LIST, IN_SCREENSHOTS] {
+        for name in [NUMBERS, ARROW, LIST, IN_SCREENSHOTS] {
             assert!(usual.is_on(name), "{name}: until they do not");
         }
         assert!(!usual.is_on(LIMITS), "not until they want it");

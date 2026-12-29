@@ -585,9 +585,7 @@ read = "Oku"
 read_what_is_sent = "Nelerin gönderildiğini oku"
 
 # en: Add a word
-add_a_word = "Sözcük ekle"
 # en: Add a shortcut
-add_a_shortcut = "Kestirme ekle"
 # en: When I say {says}, {means}
 when_i_say = "{says} dediğimde, {means}"
 # en: mail
@@ -595,15 +593,12 @@ like_says = "mail"
 # en: open Gmail
 like_means = "open Gmail"
 # en: Write it like this: {example}
-write_like = "Şöyle yazın: {example}"
 # en: “One”, “two”, “three” …
 numbers = "“One”, “two”, “three” …"
 # en: That tab of the terminal
 that_tab = "Terminalde o numaralı sekme"
 # en: Change it
-change_it = "Değiştir"
 # en: Remove {it}
-remove = "Kaldır: {it}"
 
 # en: What you asked for
 you_asked_for = "İstedikleriniz"
@@ -637,6 +632,69 @@ when.none = "{day} {time}"
 when.other = "{day} {time}, {app} uygulamasında"
 # en: Took
 took = "Süre"
+
+# en: What it knows
+knows = "Bildikleri"
+# en: Search what it knows
+search_knows = "Bildiklerinde ara"
+# en: New
+new_card = "Yeni"
+# en: About me
+about_me = "Hakkımda"
+# en: How you like things done
+like_about_me = "İşleri nasıl sevdiğiniz"
+# en: Names and words that it hears wrong
+like_my_words = "Yanlış duyduğu adlar ve sözcükler"
+# en: Name
+card_name = "Ad"
+# en: Who it is, or what it is
+card_text = "Kim ya da ne olduğu"
+# en: Other names
+card_also = "Diğer adları"
+# en: What else you call it
+like_card_also = "Ona başka ne dediğiniz"
+# en: Opens
+card_opens = "Açar"
+# en: An app, a folder or a website
+like_card_opens = "Bir uygulama, klasör ya da web sitesi"
+# en: Until
+card_until = "Son gün"
+# en: Save
+keep_card = "Kaydet"
+# en: Leave it as it was
+leave_card = "Olduğu gibi bırak"
+# en: Delete {it}?
+deletes_card = "{it} silinsin mi?"
+# en: Used today at {time}
+used_today.other = "Bugün kullanıldı, saat {time}"
+# en: Used yesterday
+used_yesterday = "Dün kullanıldı"
+# en: Used on {date}
+used_on = "{date} günü kullanıldı"
+# en: Not used since {date}
+not_used_since = "{date} gününden beri kullanılmadı"
+# en: Not used for three months
+not_used_lately = "Üç aydır kullanılmayanlar"
+# en: Remember that Marta is my partner
+like_remember = "Remember that Marta is my partner"
+# en: Say it like this, and it is here
+comes_here = "Böyle söyleyin, burada görünsün"
+# en: I know nothing about {what}
+knows_nothing = "{what} hakkında bir şey bilmiyorum"
+# en: I keep no passwords or card numbers
+no_secrets = "Parola ya da kart numarası saklamam"
+# en: The name is missing, or what it is
+card_lacks = "Ad ya da ne olduğu eksik"
+# en: There is already one called {name}
+card_taken = "{name} adlı bir tane zaten var"
+# en: Write a day to come, like {day}
+card_day = "Henüz gelmemiş bir gün yazın, örneğin {day}"
+# en: That is too long
+card_long = "Bu çok uzun"
+# en: There is no room for more. Delete one that you do not use
+cards_full = "Daha fazlasına yer yok. Kullanmadığınız birini silin"
+# en: My memory is off, so I keep nothing else
+memory_is_off = "Belleğim kapalı, bu yüzden başka bir şey saklamıyorum"
 
 [keys]
 # en: Control twice
@@ -1472,6 +1530,14 @@ also = "diğer adları"
 opens = "açar"
 # en: until
 until = "son gün"
+# en: I couldn't note that. Tell me once more.
+not_kept = "Bunu not edemedim. Bir kez daha söyleyin."
+# en: Remember it
+keep = "Bunu hatırla"
+# en: Saving
+saving = "Kaydediliyor"
+# en: Saved: {what}
+saved = "Kaydedildi: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -2129,8 +2195,8 @@ remember.does = "Safari kullandığınızı hatırlar ve bundan sonra buna göre
 # en: does it like that every time
 from_now_on.does = "bundan sonra Marta’ya hep resmî bir dille yazar"
 
-# en: tells you all of it
-what_it_remembers.does = "hakkınızda hatırladığı her şeyi söyler"
+# en: shows you all of it
+what_it_remembers.does = "hakkınızda hatırladığı her şeyi gösterir"
 
 # en: after you told it
 forget_one.first = "ona bunu söyledikten sonra"

@@ -88,6 +88,7 @@ const TESTS: &[Test] = tests! {
         another_card_does_not_take_what_they_type
         those_that_nobody_needed_lie_under_their_heading
         a_secret_on_a_card_is_for_their_eyes_alone
+        a_sentence_is_whole_on_its_card_however_long_it_is
         nothing_of_ours_is_cut_off_on_a_card
         every_part_of_a_card_has_its_name;
     mirror:

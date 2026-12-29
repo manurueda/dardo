@@ -198,6 +198,7 @@ impl Buttons {
             }
         }));
         let heading = Label::new(Setting::of(Style::Label), 0.0, width, mtm);
+        heading.setHidden(true);
         on.addSubview(&heading);
         Buttons {
             scroll: Scroll::new(&on, mtm),
@@ -223,6 +224,7 @@ impl Buttons {
     pub fn part(&self, late: Option<(usize, &str)>) {
         self.late.set(late.map(|(at, _)| at));
         let heading = late.filter(|_| self.face == Face::Tile);
+        self.heading.setHidden(heading.is_none());
         self.heading.say(heading.map_or("", |(_, heading)| heading));
     }
 

@@ -175,7 +175,7 @@ pub mod tests {
         let tiles = match body(view, own) {
             Body::Plate(plate) => return plate.page,
             Body::Tiles(tiles) => tiles.tiles,
-            Body::Page(_) | Body::Long { .. } => panic!("all of it is on the screen"),
+            Body::Page(_) | Body::Long { .. } | Body::Cards(_) => panic!("all of it is on the screen"),
         };
         let rows = (0..tiles.len()).flat_map(|topic| {
             let own = Own {

@@ -78,6 +78,12 @@ impl Clock {
             .until(day, self.hour_and_minute(then), self.is_twelve_hours)
     }
 
+    /// "Used today at 15:04".
+    pub fn used_today(&self, then: f64) -> String {
+        self.texts()
+            .used_today(self.hour_and_minute(then), self.is_twelve_hours)
+    }
+
     /// How long something was.
     pub fn took(&self, seconds: f64) -> String {
         let Texts { writing, clock, .. } = self.texts();
@@ -306,5 +312,14 @@ mod tests {
             let name = madrid().date_name(date as f64 * DAY);
             assert_eq!(name, format!("{month} {day}"));
         }
+    }
+
+    #[test]
+    fn a_day_in_a_sentence_has_its_year_when_that_is_another_one() {
+        assert_eq!(madrid().this_day().to_string(), "2026-12-22");
+        let (new_year, eve) = (NOW - 355.0 * DAY, NOW - 356.0 * DAY);
+        let read = [madrid(), in_spanish(madrid())].map(|clock| [new_year, eve].map(|day| clock.long_date(day)));
+        assert_eq!(read[0], ["January 1", "December 31, 2025"]);
+        assert_eq!(read[1], ["1 de enero", "31 de diciembre de 2025"]);
     }
 }

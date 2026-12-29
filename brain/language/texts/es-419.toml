@@ -267,9 +267,7 @@ how_it_pays = "Solo lo que le pides, siempre con 3 segundos para decir “cancel
 pictures = "Capturas pequeñas de las apps y páginas que abre. No salen de esta Mac."
 
 # en: Add a word
-add_a_word = "Agrega una palabra"
 # en: Add a shortcut
-add_a_shortcut = "Agrega un atajo"
 # en: “One”, “two”, “three” …
 numbers = "“Uno”, “dos”, “tres”…"
 # en: That tab of the terminal
@@ -279,6 +277,9 @@ that_tab = "Esa pestaña de la terminal"
 you_asked_for = "Lo que pediste"
 # en: Show what it would do
 rehearse = "Mostrar lo que haría"
+
+# en: An app, a folder or a website
+like_card_opens = "Una app, una carpeta o un sitio web"
 
 [keys]
 # en: Press {drawn_keys}
@@ -684,6 +685,9 @@ what_is_on_it.does = "te la muestra entera"
 [learn.remember]
 # en: From now on, write to Marta formally
 from_now_on.says = "Desde ahora, escríbele a Marta de usted"
+
+# en: shows you all of it
+what_it_remembers.does = "te lo muestra todo"
 
 [learn.payments]
 # en: $14.90 / Café Nora

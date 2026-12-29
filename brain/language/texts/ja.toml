@@ -574,9 +574,7 @@ read = "読む"
 read_what_is_sent = "送られる内容を読む"
 
 # en: Add a word
-add_a_word = "単語を追加"
 # en: Add a shortcut
-add_a_shortcut = "ショートカットを追加"
 # en: When I say {says}, {means}
 when_i_say = "{says}と言ったら、{means}"
 # en: mail
@@ -584,15 +582,12 @@ like_says = "メール"
 # en: open Gmail
 like_means = "Gmailを開いて"
 # en: Write it like this: {example}
-write_like = "このように書いてください：{example}"
 # en: “One”, “two”, “three” …
 numbers = "「1」「2」「3」…"
 # en: That tab of the terminal
 that_tab = "ターミナルのその番号のタブ"
 # en: Change it
-change_it = "変更"
 # en: Remove {it}
-remove = "{it}を削除"
 
 # en: What you asked for
 you_asked_for = "頼んだこと"
@@ -626,6 +621,69 @@ when.none = "{day} {time}"
 when.other = "{day} {time}、{app}"
 # en: Took
 took = "かかった時間"
+
+# en: What it knows
+knows = "知っていること"
+# en: Search what it knows
+search_knows = "知っていることを検索"
+# en: New
+new_card = "新規"
+# en: About me
+about_me = "私について"
+# en: How you like things done
+like_about_me = "どうするのが好みか"
+# en: Names and words that it hears wrong
+like_my_words = "聞き間違える名前や単語"
+# en: Name
+card_name = "名前"
+# en: Who it is, or what it is
+card_text = "誰か、または何か"
+# en: Other names
+card_also = "別名"
+# en: What else you call it
+like_card_also = "ほかの呼び方"
+# en: Opens
+card_opens = "開くもの"
+# en: An app, a folder or a website
+like_card_opens = "アプリ、フォルダ、またはWebサイト"
+# en: Until
+card_until = "有効期限"
+# en: Save
+keep_card = "保存"
+# en: Leave it as it was
+leave_card = "元のままにする"
+# en: Delete {it}?
+deletes_card = "{it}を削除しますか？"
+# en: Used today at {time}
+used_today.other = "今日{time}に使用"
+# en: Used yesterday
+used_yesterday = "昨日使用"
+# en: Used on {date}
+used_on = "{date}に使用"
+# en: Not used since {date}
+not_used_since = "{date}から未使用"
+# en: Not used for three months
+not_used_lately = "3か月間未使用"
+# en: Remember that Marta is my partner
+like_remember = "佐藤さんは私の共同経営者だと覚えておいて"
+# en: Say it like this, and it is here
+comes_here = "こう言うと、ここに入ります"
+# en: I know nothing about {what}
+knows_nothing = "{what}については何も知りません"
+# en: I keep no passwords or card numbers
+no_secrets = "パスワードやカード番号は保存しません"
+# en: The name is missing, or what it is
+card_lacks = "名前か、何であるかが抜けています"
+# en: There is already one called {name}
+card_taken = "{name}という名前のものがもうあります"
+# en: Write a day to come, like {day}
+card_day = "まだ来ていない日付を書いてください（例：{day}）"
+# en: That is too long
+card_long = "長すぎます"
+# en: There is no room for more. Delete one that you do not use
+cards_full = "もう入りません。使わないものを1つ削除してください"
+# en: My memory is off, so I keep nothing else
+memory_is_off = "記憶がオフなので、ほかには何も保存しません"
 
 [keys]
 # en: Control twice
@@ -1431,6 +1489,14 @@ also = "別名"
 opens = "開くもの"
 # en: until
 until = "有効期限"
+# en: I couldn't note that. Tell me once more.
+not_kept = "メモできませんでした。もう一度言ってください。"
+# en: Remember it
+keep = "覚えておいて"
+# en: Saving
+saving = "保存中"
+# en: Saved: {what}
+saved = "保存しました：{what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -2207,8 +2273,8 @@ from_now_on.does = "毎回そのとおりにします"
 
 # en: What do you remember about me?
 what_it_remembers.says = "私について何を覚えてる？"
-# en: tells you all of it
-what_it_remembers.does = "全部教えます"
+# en: shows you all of it
+what_it_remembers.does = "全部見せます"
 
 # en: Forget that I use Safari
 forget_one.says = "Safariを使っていることは忘れて"

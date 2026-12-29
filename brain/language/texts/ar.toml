@@ -621,9 +621,7 @@ read = "قراءة"
 read_what_is_sent = "قراءة ما يُرسَل"
 
 # en: Add a word
-add_a_word = "إضافة كلمة"
 # en: Add a shortcut
-add_a_shortcut = "إضافة اختصار"
 # en: When I say {says}, {means}
 when_i_say = "عندما أقول {says}، {means}"
 # en: mail
@@ -631,15 +629,12 @@ like_says = "البريد"
 # en: open Gmail
 like_means = "افتح Gmail"
 # en: Write it like this: {example}
-write_like = "اكتبه هكذا: {example}"
 # en: “One”, “two”, “three” …
 numbers = "«واحد»، «اثنان»، «ثلاثة» …"
 # en: That tab of the terminal
 that_tab = "علامة التبويب ذات هذا الرقم في الوحدة الطرفية"
 # en: Change it
-change_it = "تغييره"
 # en: Remove {it}
-remove = "إزالة {it}"
 
 # en: What you asked for
 you_asked_for = "ما طلبته"
@@ -673,6 +668,69 @@ when.none = "{day} {time}"
 when.other = "{day} {time}، في {app}"
 # en: Took
 took = "استغرق"
+
+# en: What it knows
+knows = "ما يعرفه"
+# en: Search what it knows
+search_knows = "البحث في ما يعرفه"
+# en: New
+new_card = "جديدة"
+# en: About me
+about_me = "عنّي"
+# en: How you like things done
+like_about_me = "كيف تحب الأمور"
+# en: Names and words that it hears wrong
+like_my_words = "أسماء وكلمات يسمعها خطأً"
+# en: Name
+card_name = "الاسم"
+# en: Who it is, or what it is
+card_text = "من هو، أو ما هو"
+# en: Other names
+card_also = "أسماء أخرى"
+# en: What else you call it
+like_card_also = "ماذا تسمّيه أيضًا"
+# en: Opens
+card_opens = "يفتح"
+# en: An app, a folder or a website
+like_card_opens = "تطبيقًا أو مجلدًا أو موقعًا"
+# en: Until
+card_until = "حتى"
+# en: Save
+keep_card = "حفظ"
+# en: Leave it as it was
+leave_card = "اتركه كما كان"
+# en: Delete {it}?
+deletes_card = "حذف {it}؟"
+# en: Used today at {time}
+used_today.other = "استُخدمت اليوم في {time}"
+# en: Used yesterday
+used_yesterday = "استُخدمت أمس"
+# en: Used on {date}
+used_on = "استُخدمت في {date}"
+# en: Not used since {date}
+not_used_since = "لم تُستخدم منذ {date}"
+# en: Not used for three months
+not_used_lately = "لم تُستخدم منذ ثلاثة أشهر"
+# en: Remember that Marta is my partner
+like_remember = "تذكّر أن منى شريكتي"
+# en: Say it like this, and it is here
+comes_here = "قلها هكذا، فتظهر هنا"
+# en: I know nothing about {what}
+knows_nothing = "لا أعرف شيئًا عن {what}"
+# en: I keep no passwords or card numbers
+no_secrets = "لا أحفظ كلمات سر ولا أرقام بطاقات"
+# en: The name is missing, or what it is
+card_lacks = "ينقص الاسم، أو ما هو"
+# en: There is already one called {name}
+card_taken = "توجد بطاقة أخرى باسم {name}"
+# en: Write a day to come, like {day}
+card_day = "اكتب يومًا لم يأتِ بعد، مثل {day}"
+# en: That is too long
+card_long = "هذا طويل جدًا"
+# en: There is no room for more. Delete one that you do not use
+cards_full = "لا مكان لمزيد. احذف واحدة لا تستخدمها"
+# en: My memory is off, so I keep nothing else
+memory_is_off = "ذاكرتي متوقفة، فلا أحفظ شيئًا آخر"
 
 [keys]
 # en: Control twice
@@ -1628,6 +1686,14 @@ also = "أيضًا"
 opens = "يفتح"
 # en: until
 until = "حتى"
+# en: I couldn't note that. Tell me once more.
+not_kept = "لم أستطع تدوين ذلك. قله لي مرة أخرى."
+# en: Remember it
+keep = "تذكّر ذلك"
+# en: Saving
+saving = "جارٍ الحفظ"
+# en: Saved: {what}
+saved = "حُفظ: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -2474,8 +2540,8 @@ from_now_on.does = "يفعل ذلك هكذا في كل مرة"
 
 # en: What do you remember about me?
 what_it_remembers.says = "ماذا تتذكّر عني؟"
-# en: tells you all of it
-what_it_remembers.does = "يخبرك بكل ذلك"
+# en: shows you all of it
+what_it_remembers.does = "يعرض لك كل ذلك"
 
 # en: Forget that I use Safari
 forget_one.says = "انسَ أنني أستخدم سفاري"

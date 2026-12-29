@@ -574,9 +574,7 @@ read = "Xem"
 read_what_is_sent = "Xem những gì được gửi đi"
 
 # en: Add a word
-add_a_word = "Thêm một từ"
 # en: Add a shortcut
-add_a_shortcut = "Thêm lối tắt"
 # en: When I say {says}, {means}
 when_i_say = "Khi tôi nói {says}, {means}"
 # en: mail
@@ -584,15 +582,12 @@ like_says = "thư"
 # en: open Gmail
 like_means = "mở Gmail"
 # en: Write it like this: {example}
-write_like = "Hãy viết như thế này: {example}"
 # en: “One”, “two”, “three” …
 numbers = "“Một”, “hai”, “ba” …"
 # en: That tab of the terminal
 that_tab = "Tab đó của terminal"
 # en: Change it
-change_it = "Thay đổi"
 # en: Remove {it}
-remove = "Xóa {it}"
 
 # en: What you asked for
 you_asked_for = "Những gì bạn đã yêu cầu"
@@ -626,6 +621,69 @@ when.none = "{day} {time}"
 when.other = "{day} {time}, trong {app}"
 # en: Took
 took = "Mất"
+
+# en: What it knows
+knows = "Những gì Dardo biết"
+# en: Search what it knows
+search_knows = "Tìm trong những gì Dardo biết"
+# en: New
+new_card = "Thêm"
+# en: About me
+about_me = "Về tôi"
+# en: How you like things done
+like_about_me = "Bạn thích mọi việc ra sao"
+# en: Names and words that it hears wrong
+like_my_words = "Tên và từ mà Dardo nghe nhầm"
+# en: Name
+card_name = "Tên"
+# en: Who it is, or what it is
+card_text = "Là ai, hoặc là gì"
+# en: Other names
+card_also = "Tên khác"
+# en: What else you call it
+like_card_also = "Bạn còn gọi là gì"
+# en: Opens
+card_opens = "Mở"
+# en: An app, a folder or a website
+like_card_opens = "Ứng dụng, thư mục hoặc trang web"
+# en: Until
+card_until = "Đến hết ngày"
+# en: Save
+keep_card = "Lưu"
+# en: Leave it as it was
+leave_card = "Để như cũ"
+# en: Delete {it}?
+deletes_card = "Xóa {it}?"
+# en: Used today at {time}
+used_today.other = "Đã dùng hôm nay lúc {time}"
+# en: Used yesterday
+used_yesterday = "Đã dùng hôm qua"
+# en: Used on {date}
+used_on = "Đã dùng ngày {date}"
+# en: Not used since {date}
+not_used_since = "Không dùng từ ngày {date}"
+# en: Not used for three months
+not_used_lately = "Không dùng trong ba tháng"
+# en: Remember that Marta is my partner
+like_remember = "Nhớ là Marta là đối tác của tôi"
+# en: Say it like this, and it is here
+comes_here = "Nói như vậy là có ở đây"
+# en: I know nothing about {what}
+knows_nothing = "Tôi không biết gì về {what}"
+# en: I keep no passwords or card numbers
+no_secrets = "Tôi không giữ mật khẩu hay số thẻ"
+# en: The name is missing, or what it is
+card_lacks = "Thiếu tên, hoặc đó là gì"
+# en: There is already one called {name}
+card_taken = "Đã có một mục tên {name}"
+# en: Write a day to come, like {day}
+card_day = "Viết một ngày chưa đến, như {day}"
+# en: That is too long
+card_long = "Dài quá"
+# en: There is no room for more. Delete one that you do not use
+cards_full = "Hết chỗ rồi. Hãy xóa một mục bạn không dùng"
+# en: My memory is off, so I keep nothing else
+memory_is_off = "Trí nhớ của tôi đang tắt, nên tôi không giữ gì thêm"
 
 [keys]
 # en: Control twice
@@ -1431,6 +1489,14 @@ also = "còn gọi là"
 opens = "mở"
 # en: until
 until = "đến hết ngày"
+# en: I couldn't note that. Tell me once more.
+not_kept = "Tôi không ghi lại được. Hãy nói lại một lần nữa."
+# en: Remember it
+keep = "Nhớ điều đó"
+# en: Saving
+saving = "Đang lưu"
+# en: Saved: {what}
+saved = "Đã lưu: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -2207,8 +2273,8 @@ from_now_on.does = "lần nào cũng làm như vậy"
 
 # en: What do you remember about me?
 what_it_remembers.says = "Bạn nhớ những gì về tôi?"
-# en: tells you all of it
-what_it_remembers.does = "kể hết cho bạn"
+# en: shows you all of it
+what_it_remembers.does = "cho bạn xem hết"
 
 # en: Forget that I use Safari
 forget_one.says = "Quên việc tôi dùng Safari đi"

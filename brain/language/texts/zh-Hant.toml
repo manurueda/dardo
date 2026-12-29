@@ -576,9 +576,7 @@ read = "查看"
 read_what_is_sent = "查看會傳送什麼"
 
 # en: Add a word
-add_a_word = "新增詞彙"
 # en: Add a shortcut
-add_a_shortcut = "新增語音捷徑"
 # en: When I say {says}, {means}
 when_i_say = "當我說{says}時，{means}"
 # en: mail
@@ -586,15 +584,12 @@ like_says = "郵件"
 # en: open Gmail
 like_means = "打開 Gmail"
 # en: Write it like this: {example}
-write_like = "請這樣寫：{example}"
 # en: “One”, “two”, “three” …
 numbers = "「一」「二」「三」⋯"
 # en: That tab of the terminal
 that_tab = "終端機裡的那個標籤頁"
 # en: Change it
-change_it = "更改"
 # en: Remove {it}
-remove = "移除 {it}"
 
 # en: What you asked for
 you_asked_for = "你的要求"
@@ -628,6 +623,69 @@ when.none = "{day} {time}"
 when.other = "{day} {time}，在 {app} 裡"
 # en: Took
 took = "花了"
+
+# en: What it knows
+knows = "它知道的事"
+# en: Search what it knows
+search_knows = "搜尋它知道的事"
+# en: New
+new_card = "新增"
+# en: About me
+about_me = "關於我"
+# en: How you like things done
+like_about_me = "你喜歡怎麼做事"
+# en: Names and words that it hears wrong
+like_my_words = "它聽錯的名字和詞"
+# en: Name
+card_name = "名稱"
+# en: Who it is, or what it is
+card_text = "是誰，或是什麼"
+# en: Other names
+card_also = "其他名稱"
+# en: What else you call it
+like_card_also = "你還怎麼叫它"
+# en: Opens
+card_opens = "打開"
+# en: An app, a folder or a website
+like_card_opens = "App、檔案夾或網站"
+# en: Until
+card_until = "有效至"
+# en: Save
+keep_card = "儲存"
+# en: Leave it as it was
+leave_card = "保持原樣"
+# en: Delete {it}?
+deletes_card = "要刪除{it}嗎？"
+# en: Used today at {time}
+used_today.other = "今天 {time} 用過"
+# en: Used yesterday
+used_yesterday = "昨天用過"
+# en: Used on {date}
+used_on = "{date}用過"
+# en: Not used since {date}
+not_used_since = "自{date}起未使用"
+# en: Not used for three months
+not_used_lately = "三個月沒用過"
+# en: Remember that Marta is my partner
+like_remember = "記住小美是我的合夥人"
+# en: Say it like this, and it is here
+comes_here = "這樣說，就會出現在這裡"
+# en: I know nothing about {what}
+knows_nothing = "我對{what}一無所知"
+# en: I keep no passwords or card numbers
+no_secrets = "我不儲存密碼或卡號"
+# en: The name is missing, or what it is
+card_lacks = "缺少名稱，或它是什麼"
+# en: There is already one called {name}
+card_taken = "已經有一個叫{name}的了"
+# en: Write a day to come, like {day}
+card_day = "請寫一個還沒到的日子，例如 {day}"
+# en: That is too long
+card_long = "太長了"
+# en: There is no room for more. Delete one that you do not use
+cards_full = "放不下了。請刪除一個你不用的"
+# en: My memory is off, so I keep nothing else
+memory_is_off = "我的記憶已關閉，所以不再儲存別的"
 
 [keys]
 # en: Control twice
@@ -1433,6 +1491,14 @@ also = "也叫"
 opens = "打開"
 # en: until
 until = "有效至"
+# en: I couldn't note that. Tell me once more.
+not_kept = "我沒能記下來。請再說一次。"
+# en: Remember it
+keep = "記住它"
+# en: Saving
+saving = "正在儲存"
+# en: Saved: {what}
+saved = "已儲存：{what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -2207,8 +2273,8 @@ from_now_on.does = "每次都這樣做"
 
 # en: What do you remember about me?
 what_it_remembers.says = "你記住了我哪些事？"
-# en: tells you all of it
-what_it_remembers.does = "全都告訴你"
+# en: shows you all of it
+what_it_remembers.does = "全都給你看"
 
 # en: Forget that I use Safari
 forget_one.says = "忘掉我用 Safari 這件事"

@@ -586,9 +586,7 @@ read = "Ler"
 read_what_is_sent = "Ler o que é enviado"
 
 # en: Add a word
-add_a_word = "Adicionar uma palavra"
 # en: Add a shortcut
-add_a_shortcut = "Adicionar um atalho"
 # en: When I say {says}, {means}
 when_i_say = "Quando eu disser {says}, {means}"
 # en: mail
@@ -596,15 +594,12 @@ like_says = "e-mail"
 # en: open Gmail
 like_means = "abre o Gmail"
 # en: Write it like this: {example}
-write_like = "Escreva assim: {example}"
 # en: “One”, “two”, “three” …
 numbers = "“Um”, “dois”, “três”…"
 # en: That tab of the terminal
 that_tab = "Essa aba do terminal"
 # en: Change it
-change_it = "Mudar"
 # en: Remove {it}
-remove = "Remover {it}"
 
 # en: What you asked for
 you_asked_for = "O que você pediu"
@@ -638,6 +633,71 @@ when.none = "{day} {time}"
 when.other = "{day} {time}, em {app}"
 # en: Took
 took = "Levou"
+
+# en: What it knows
+knows = "O que ele sabe"
+# en: Search what it knows
+search_knows = "Buscar no que ele sabe"
+# en: New
+new_card = "Nova"
+# en: About me
+about_me = "Sobre mim"
+# en: How you like things done
+like_about_me = "Como você gosta que ele faça as coisas"
+# en: Names and words that it hears wrong
+like_my_words = "Nomes e palavras que ele ouve errado"
+# en: Name
+card_name = "Nome"
+# en: Who it is, or what it is
+card_text = "Quem é, ou o que é"
+# en: Other names
+card_also = "Outros nomes"
+# en: What else you call it
+like_card_also = "Como mais você chama"
+# en: Opens
+card_opens = "Abre"
+# en: An app, a folder or a website
+like_card_opens = "Um app, uma pasta ou um site"
+# en: Until
+card_until = "Até"
+# en: Save
+keep_card = "Salvar"
+# en: Leave it as it was
+leave_card = "Deixar como estava"
+# en: Delete {it}?
+deletes_card = "Apagar {it}?"
+# en: Used today at {time}
+used_today.one = "Usada hoje à {time}"
+# en: Used today at {time}
+used_today.other = "Usada hoje às {time}"
+# en: Used yesterday
+used_yesterday = "Usada ontem"
+# en: Used on {date}
+used_on = "Usada em {date}"
+# en: Not used since {date}
+not_used_since = "Sem uso desde {date}"
+# en: Not used for three months
+not_used_lately = "Sem uso há três meses"
+# en: Remember that Marta is my partner
+like_remember = "Lembra que a Marta é minha sócia"
+# en: Say it like this, and it is here
+comes_here = "Diga assim, e aparece aqui"
+# en: I know nothing about {what}
+knows_nothing = "Não sei nada sobre {what}"
+# en: I keep no passwords or card numbers
+no_secrets = "Não guardo senhas nem números de cartão"
+# en: The name is missing, or what it is
+card_lacks = "Falta o nome, ou o que é"
+# en: There is already one called {name}
+card_taken = "Já existe uma chamada {name}"
+# en: Write a day to come, like {day}
+card_day = "Escreva um dia que ainda vai chegar, como {day}"
+# en: That is too long
+card_long = "É longo demais"
+# en: There is no room for more. Delete one that you do not use
+cards_full = "Não cabem mais. Apague uma que você não usa"
+# en: My memory is off, so I keep nothing else
+memory_is_off = "Minha memória está desligada, então não guardo mais nada"
 
 [keys]
 # en: Control twice
@@ -1491,6 +1551,14 @@ also = "também"
 opens = "abre"
 # en: until
 until = "até"
+# en: I couldn't note that. Tell me once more.
+not_kept = "Não consegui anotar isso. Me diga mais uma vez."
+# en: Remember it
+keep = "Lembra disso"
+# en: Saving
+saving = "Salvando"
+# en: Saved: {what}
+saved = "Salvo: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -2281,8 +2349,8 @@ from_now_on.does = "faz assim todas as vezes"
 
 # en: What do you remember about me?
 what_it_remembers.says = "O que você lembra de mim?"
-# en: tells you all of it
-what_it_remembers.does = "conta tudo"
+# en: shows you all of it
+what_it_remembers.does = "mostra tudo"
 
 # en: Forget that I use Safari
 forget_one.says = "Esquece que eu uso o Safari"

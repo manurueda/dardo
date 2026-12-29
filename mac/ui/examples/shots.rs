@@ -203,6 +203,8 @@ fn main() {
             let windows = Windows::new(act.clone(), Rc::new(|| {}), mtm);
             let frame = windows.turn_to(window);
             windows.show(Shown::Window(window).content(&view, &own), true);
+            // A field that has the keyboard there would lose its light here.
+            frame.window.makeFirstResponder(None);
             let window = OffScreen::instead_of(&frame.window, mtm);
             let page = window.window.contentView().expect("a window has one");
             if let Some(row) = tried(&page, language.texts().learn.try_it) {

@@ -574,9 +574,7 @@ read = "읽기"
 read_what_is_sent = "보내는 내용 읽기"
 
 # en: Add a word
-add_a_word = "단어 추가"
 # en: Add a shortcut
-add_a_shortcut = "단축어 추가"
 # en: When I say {says}, {means}
 when_i_say = "{says} 하고 말하면 {means}"
 # en: mail
@@ -584,15 +582,12 @@ like_says = "메일"
 # en: open Gmail
 like_means = "Gmail 열어 줘"
 # en: Write it like this: {example}
-write_like = "이렇게 적으세요: {example}"
 # en: “One”, “two”, “three” …
 numbers = "“하나”, “둘”, “셋” …"
 # en: That tab of the terminal
 that_tab = "터미널에서 그 번호의 탭"
 # en: Change it
-change_it = "변경"
 # en: Remove {it}
-remove = "{it} 삭제"
 
 # en: What you asked for
 you_asked_for = "부탁한 일"
@@ -626,6 +621,69 @@ when.none = "{day} {time}"
 when.other = "{day} {time}, {app}"
 # en: Took
 took = "걸린 시간"
+
+# en: What it knows
+knows = "알고 있는 것"
+# en: Search what it knows
+search_knows = "알고 있는 것에서 검색"
+# en: New
+new_card = "추가"
+# en: About me
+about_me = "나에 대해"
+# en: How you like things done
+like_about_me = "어떻게 하는 걸 좋아하는지"
+# en: Names and words that it hears wrong
+like_my_words = "잘못 듣는 이름과 단어"
+# en: Name
+card_name = "이름"
+# en: Who it is, or what it is
+card_text = "누구인지, 또는 무엇인지"
+# en: Other names
+card_also = "다른 이름"
+# en: What else you call it
+like_card_also = "또 뭐라고 부르는지"
+# en: Opens
+card_opens = "열기"
+# en: An app, a folder or a website
+like_card_opens = "앱, 폴더 또는 웹사이트"
+# en: Until
+card_until = "유효 기한"
+# en: Save
+keep_card = "저장"
+# en: Leave it as it was
+leave_card = "원래대로 두기"
+# en: Delete {it}?
+deletes_card = "{it} 삭제할까요?"
+# en: Used today at {time}
+used_today.other = "오늘 {time}에 사용"
+# en: Used yesterday
+used_yesterday = "어제 사용"
+# en: Used on {date}
+used_on = "{date}에 사용"
+# en: Not used since {date}
+not_used_since = "{date}부터 사용 안 함"
+# en: Not used for three months
+not_used_lately = "석 달 동안 사용 안 함"
+# en: Remember that Marta is my partner
+like_remember = "유나 씨가 내 동업자라는 걸 기억해 줘"
+# en: Say it like this, and it is here
+comes_here = "이렇게 말하면 여기에 들어와요"
+# en: I know nothing about {what}
+knows_nothing = "{what}에 대해 아는 게 없어요"
+# en: I keep no passwords or card numbers
+no_secrets = "비밀번호나 카드 번호는 저장하지 않아요"
+# en: The name is missing, or what it is
+card_lacks = "이름이나 무엇인지가 빠졌어요"
+# en: There is already one called {name}
+card_taken = "같은 이름이 이미 있어요: {name}"
+# en: Write a day to come, like {day}
+card_day = "아직 오지 않은 날짜를 써 주세요. 예: {day}"
+# en: That is too long
+card_long = "너무 길어요"
+# en: There is no room for more. Delete one that you do not use
+cards_full = "더 들어갈 자리가 없어요. 쓰지 않는 것을 하나 삭제하세요"
+# en: My memory is off, so I keep nothing else
+memory_is_off = "기억이 꺼져 있어서 다른 건 저장하지 않아요"
 
 [keys]
 # en: Control twice
@@ -1431,6 +1489,14 @@ also = "다른 이름"
 opens = "열기"
 # en: until
 until = "유효 기한"
+# en: I couldn't note that. Tell me once more.
+not_kept = "메모하지 못했어요. 한 번 더 말해 주세요."
+# en: Remember it
+keep = "기억해 줘"
+# en: Saving
+saving = "저장 중"
+# en: Saved: {what}
+saved = "저장했어요: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -2207,8 +2273,8 @@ from_now_on.does = "매번 그렇게 해요"
 
 # en: What do you remember about me?
 what_it_remembers.says = "나에 대해 뭘 기억하고 있어?"
-# en: tells you all of it
-what_it_remembers.does = "전부 알려 줘요"
+# en: shows you all of it
+what_it_remembers.does = "전부 보여 줘요"
 
 # en: Forget that I use Safari
 forget_one.says = "내가 Safari 쓴다는 건 잊어 줘"

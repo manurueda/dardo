@@ -574,9 +574,7 @@ read = "อ่าน"
 read_what_is_sent = "อ่านสิ่งที่ส่งออกไป"
 
 # en: Add a word
-add_a_word = "เพิ่มคำ"
 # en: Add a shortcut
-add_a_shortcut = "เพิ่มคำสั่งลัด"
 # en: When I say {says}, {means}
 when_i_say = "เมื่อฉันพูดว่า {says} ให้ {means}"
 # en: mail
@@ -584,15 +582,12 @@ like_says = "mail"
 # en: open Gmail
 like_means = "open Gmail"
 # en: Write it like this: {example}
-write_like = "เขียนแบบนี้: {example}"
 # en: “One”, “two”, “three” …
 numbers = "“One”, “two”, “three” …"
 # en: That tab of the terminal
 that_tab = "แถบหมายเลขนั้นของเทอร์มินัล"
 # en: Change it
-change_it = "เปลี่ยน"
 # en: Remove {it}
-remove = "ลบ {it}"
 
 # en: What you asked for
 you_asked_for = "สิ่งที่คุณขอ"
@@ -626,6 +621,69 @@ when.none = "{day} {time}"
 when.other = "{day} {time} ใน {app}"
 # en: Took
 took = "ใช้เวลา"
+
+# en: What it knows
+knows = "สิ่งที่ Dardo รู้"
+# en: Search what it knows
+search_knows = "ค้นหาในสิ่งที่ Dardo รู้"
+# en: New
+new_card = "เพิ่ม"
+# en: About me
+about_me = "เกี่ยวกับฉัน"
+# en: How you like things done
+like_about_me = "คุณชอบให้ทำสิ่งต่าง ๆ อย่างไร"
+# en: Names and words that it hears wrong
+like_my_words = "ชื่อและคำที่ Dardo ได้ยินผิด"
+# en: Name
+card_name = "ชื่อ"
+# en: Who it is, or what it is
+card_text = "เป็นใคร หรือคืออะไร"
+# en: Other names
+card_also = "ชื่ออื่น"
+# en: What else you call it
+like_card_also = "คุณเรียกว่าอะไรอีก"
+# en: Opens
+card_opens = "เปิด"
+# en: An app, a folder or a website
+like_card_opens = "แอป โฟลเดอร์ หรือเว็บไซต์"
+# en: Until
+card_until = "ถึงวันที่"
+# en: Save
+keep_card = "บันทึก"
+# en: Leave it as it was
+leave_card = "ปล่อยไว้ตามเดิม"
+# en: Delete {it}?
+deletes_card = "ลบ {it} หรือไม่"
+# en: Used today at {time}
+used_today.other = "ใช้วันนี้เวลา {time}"
+# en: Used yesterday
+used_yesterday = "ใช้เมื่อวานนี้"
+# en: Used on {date}
+used_on = "ใช้เมื่อวันที่ {date}"
+# en: Not used since {date}
+not_used_since = "ไม่ได้ใช้ตั้งแต่วันที่ {date}"
+# en: Not used for three months
+not_used_lately = "ไม่ได้ใช้มาสามเดือน"
+# en: Remember that Marta is my partner
+like_remember = "Remember that Marta is my partner"
+# en: Say it like this, and it is here
+comes_here = "พูดแบบนี้ แล้วจะมาอยู่ที่นี่"
+# en: I know nothing about {what}
+knows_nothing = "ไม่รู้อะไรเกี่ยวกับ {what}"
+# en: I keep no passwords or card numbers
+no_secrets = "ไม่เก็บรหัสผ่านหรือหมายเลขบัตร"
+# en: The name is missing, or what it is
+card_lacks = "ยังไม่มีชื่อ หรือไม่ได้บอกว่าคืออะไร"
+# en: There is already one called {name}
+card_taken = "มีรายการชื่อ {name} อยู่แล้ว"
+# en: Write a day to come, like {day}
+card_day = "เขียนวันที่ที่ยังมาไม่ถึง เช่น {day}"
+# en: That is too long
+card_long = "ยาวเกินไป"
+# en: There is no room for more. Delete one that you do not use
+cards_full = "ไม่มีที่ว่างแล้ว ลบรายการที่คุณไม่ได้ใช้"
+# en: My memory is off, so I keep nothing else
+memory_is_off = "ความจำปิดอยู่ จึงไม่เก็บอะไรอีก"
 
 [keys]
 # en: Control twice
@@ -1431,6 +1489,14 @@ also = "ชื่ออื่น"
 opens = "เปิด"
 # en: until
 until = "ถึงวันที่"
+# en: I couldn't note that. Tell me once more.
+not_kept = "จดไว้ไม่ได้ บอกอีกครั้ง"
+# en: Remember it
+keep = "จำไว้"
+# en: Saving
+saving = "กำลังบันทึก"
+# en: Saved: {what}
+saved = "บันทึกแล้ว: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -2074,8 +2140,8 @@ remember.does = "จำไว้ว่าคุณใช้ Safari และท�
 # en: does it like that every time
 from_now_on.does = "เขียนถึง Marta อย่างเป็นทางการทุกครั้ง"
 
-# en: tells you all of it
-what_it_remembers.does = "บอกทุกอย่างที่จำไว้เกี่ยวกับคุณ"
+# en: shows you all of it
+what_it_remembers.does = "แสดงทุกอย่างที่จำไว้เกี่ยวกับคุณ"
 
 # en: after you told it
 forget_one.first = "หลังจากบอกให้จำแล้ว"

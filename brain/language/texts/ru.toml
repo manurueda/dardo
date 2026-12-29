@@ -594,9 +594,7 @@ read = "Читать"
 read_what_is_sent = "Читать, что отправляется"
 
 # en: Add a word
-add_a_word = "Добавить слово"
 # en: Add a shortcut
-add_a_shortcut = "Добавить быструю команду"
 # en: When I say {says}, {means}
 when_i_say = "Когда я скажу {says}, {means}"
 # en: mail
@@ -604,15 +602,12 @@ like_says = "mail"
 # en: open Gmail
 like_means = "open Gmail"
 # en: Write it like this: {example}
-write_like = "Напишите вот так: {example}"
 # en: “One”, “two”, “three” …
 numbers = "«One», «two», «three»…"
 # en: That tab of the terminal
 that_tab = "Вкладка терминала с этим номером"
 # en: Change it
-change_it = "Изменить"
 # en: Remove {it}
-remove = "Удалить: {it}"
 
 # en: What you asked for
 you_asked_for = "О чем вы просили"
@@ -646,6 +641,69 @@ when.none = "{day} в {time}"
 when.other = "{day} в {time}, {app}"
 # en: Took
 took = "Заняло"
+
+# en: What it knows
+knows = "Что он знает"
+# en: Search what it knows
+search_knows = "Поиск в том, что он знает"
+# en: New
+new_card = "Новая"
+# en: About me
+about_me = "Обо мне"
+# en: How you like things done
+like_about_me = "Как вам нравится"
+# en: Names and words that it hears wrong
+like_my_words = "Имена и слова, которые он слышит неверно"
+# en: Name
+card_name = "Название"
+# en: Who it is, or what it is
+card_text = "Кто это или что это"
+# en: Other names
+card_also = "Другие названия"
+# en: What else you call it
+like_card_also = "Как ещё вы это называете"
+# en: Opens
+card_opens = "Открывает"
+# en: An app, a folder or a website
+like_card_opens = "Приложение, папку или сайт"
+# en: Until
+card_until = "До"
+# en: Save
+keep_card = "Сохранить"
+# en: Leave it as it was
+leave_card = "Оставить как было"
+# en: Delete {it}?
+deletes_card = "Удалить {it}?"
+# en: Used today at {time}
+used_today.other = "Использована сегодня в {time}"
+# en: Used yesterday
+used_yesterday = "Использована вчера"
+# en: Used on {date}
+used_on = "Использована {date}"
+# en: Not used since {date}
+not_used_since = "Не используется с {date}"
+# en: Not used for three months
+not_used_lately = "Не используются три месяца"
+# en: Remember that Marta is my partner
+like_remember = "Remember that Marta is my partner"
+# en: Say it like this, and it is here
+comes_here = "Скажите так, и это появится здесь"
+# en: I know nothing about {what}
+knows_nothing = "Ничего не знаю: {what}"
+# en: I keep no passwords or card numbers
+no_secrets = "Я не храню пароли и номера карт"
+# en: The name is missing, or what it is
+card_lacks = "Не хватает названия или того, что это"
+# en: There is already one called {name}
+card_taken = "Уже есть карточка с названием {name}"
+# en: Write a day to come, like {day}
+card_day = "Напишите день, который ещё не наступил, например {day}"
+# en: That is too long
+card_long = "Это слишком длинно"
+# en: There is no room for more. Delete one that you do not use
+cards_full = "Больше не помещается. Удалите ту, которой не пользуетесь"
+# en: My memory is off, so I keep nothing else
+memory_is_off = "Моя память выключена, поэтому больше я ничего не храню"
 
 [keys]
 # en: Control twice
@@ -1511,6 +1569,14 @@ also = "также"
 opens = "открывает"
 # en: until
 until = "до"
+# en: I couldn't note that. Tell me once more.
+not_kept = "Не получилось это записать. Скажите ещё раз."
+# en: Remember it
+keep = "Запомни это"
+# en: Saving
+saving = "Сохраняется"
+# en: Saved: {what}
+saved = "Сохранено: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -2182,8 +2248,8 @@ remember.does = "запоминает, что вы пользуетесь Safari
 # en: does it like that every time
 from_now_on.does = "теперь всегда пишет Marta официальным тоном"
 
-# en: tells you all of it
-what_it_remembers.does = "рассказывает всё, что он о вас помнит"
+# en: shows you all of it
+what_it_remembers.does = "показывает всё, что он о вас помнит"
 
 # en: after you told it
 forget_one.first = "если вы просили это запомнить"

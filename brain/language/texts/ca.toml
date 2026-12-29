@@ -585,9 +585,7 @@ read = "Llegeix"
 read_what_is_sent = "Llegeix què s’envia"
 
 # en: Add a word
-add_a_word = "Afegeix una paraula"
 # en: Add a shortcut
-add_a_shortcut = "Afegeix una drecera"
 # en: When I say {says}, {means}
 when_i_say = "Quan digui {says}, {means}"
 # en: mail
@@ -595,15 +593,12 @@ like_says = "correo"
 # en: open Gmail
 like_means = "abre Gmail"
 # en: Write it like this: {example}
-write_like = "Escriu-la així: {example}"
 # en: “One”, “two”, “three” …
 numbers = "«Uno», «dos», «tres»…"
 # en: That tab of the terminal
 that_tab = "Aquella pestanya del terminal"
 # en: Change it
-change_it = "Substitueix"
 # en: Remove {it}
-remove = "Elimina {it}"
 
 # en: What you asked for
 you_asked_for = "Què has demanat"
@@ -637,6 +632,71 @@ when.none = "{day}, {time}"
 when.other = "{day}, {time}, a l’app {app}"
 # en: Took
 took = "Durada"
+
+# en: What it knows
+knows = "El que sap"
+# en: Search what it knows
+search_knows = "Cerca en el que sap"
+# en: New
+new_card = "Nova"
+# en: About me
+about_me = "Sobre mi"
+# en: How you like things done
+like_about_me = "Com t’agrada que faci les coses"
+# en: Names and words that it hears wrong
+like_my_words = "Noms i paraules que sent malament"
+# en: Name
+card_name = "Nom"
+# en: Who it is, or what it is
+card_text = "Qui és, o què és"
+# en: Other names
+card_also = "Altres noms"
+# en: What else you call it
+like_card_also = "Com més en dius"
+# en: Opens
+card_opens = "Obre"
+# en: An app, a folder or a website
+like_card_opens = "Una app, una carpeta o un web"
+# en: Until
+card_until = "Fins al"
+# en: Save
+keep_card = "Desa"
+# en: Leave it as it was
+leave_card = "Deixa-ho com estava"
+# en: Delete {it}?
+deletes_card = "Vols eliminar {it}?"
+# en: Used today at {time}
+used_today.one = "Usada avui a la {time}"
+# en: Used today at {time}
+used_today.other = "Usada avui a les {time}"
+# en: Used yesterday
+used_yesterday = "Usada ahir"
+# en: Used on {date}
+used_on = "Últim ús: {date}"
+# en: Not used since {date}
+not_used_since = "Últim ús: {date}"
+# en: Not used for three months
+not_used_lately = "Sense usar des de fa tres mesos"
+# en: Remember that Marta is my partner
+like_remember = "Recuerda que Marta es mi socia"
+# en: Say it like this, and it is here
+comes_here = "Digues-ho així, i surt aquí"
+# en: I know nothing about {what}
+knows_nothing = "No sé res de {what}"
+# en: I keep no passwords or card numbers
+no_secrets = "No guardo contrasenyes ni números de targeta"
+# en: The name is missing, or what it is
+card_lacks = "Falta el nom, o què és"
+# en: There is already one called {name}
+card_taken = "Ja n’hi ha una que es diu {name}"
+# en: Write a day to come, like {day}
+card_day = "Escriu un dia que encara ha de venir, com {day}"
+# en: That is too long
+card_long = "És massa llarg"
+# en: There is no room for more. Delete one that you do not use
+cards_full = "No n’hi caben més. Elimina’n una que no facis servir"
+# en: My memory is off, so I keep nothing else
+memory_is_off = "Tinc la memòria apagada, així que no guardo res més"
 
 [keys]
 # en: Control twice
@@ -1490,6 +1550,14 @@ also = "també"
 opens = "obre"
 # en: until
 until = "fins al"
+# en: I couldn't note that. Tell me once more.
+not_kept = "No ho he pogut apuntar. Digues-m’ho un altre cop."
+# en: Remember it
+keep = "Apunta-ho"
+# en: Saving
+saving = "S’està desant"
+# en: Saved: {what}
+saved = "Desat: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -2280,8 +2348,8 @@ from_now_on.does = "ho fa així cada vegada"
 
 # en: What do you remember about me?
 what_it_remembers.says = "¿Qué recuerdas de mí?"
-# en: tells you all of it
-what_it_remembers.does = "t’ho diu tot"
+# en: shows you all of it
+what_it_remembers.does = "t’ho ensenya tot"
 
 # en: Forget that I use Safari
 forget_one.says = "Olvida que uso Safari"

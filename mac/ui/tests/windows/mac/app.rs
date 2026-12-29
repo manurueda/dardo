@@ -395,7 +395,7 @@ pub fn esc_keeps_what_a_window_asks_about(mtm: MainThreadMarker) {
     assert!(press(&stage, ESC));
     assert!(!stage.has("Leave it as it was"));
     let written = stage.named::<NSTextField>(words).stringValue();
-    assert_eq!(written.to_string(), "", "it is as it was");
+    assert_eq!(written.to_string(), "My PIN is 4417", "they can go on with it");
     let changes = |wish: &Wish| matches!(wish, Wish::Forget | Wish::Change(_));
     assert!(!stage.wishes().iter().any(changes));
 }

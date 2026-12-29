@@ -1,7 +1,9 @@
 //! Shortcuts of the user's own: how they ask for one, what is none, and which one
 //! they say.
 
-use dardo_instant::{example, is_taken, is_unfinished, meaning, named, put, sentence, taught, written};
+use dardo_instant::{
+    example, is_taken, is_unfinished, meaning, named, opens_something, put, sentence, taught, written,
+};
 use dardo_kernel::config::SpokenShortcut;
 use dardo_language::writing::as_typed;
 use dardo_language::{ENGLISH, Written};
@@ -537,4 +539,35 @@ fn there_is_one_for_each_word() {
     );
     assert_eq!(named("¡Agenda!", &shortcuts), Some(&shortcuts[0]));
     assert_eq!(named("la agenda", &shortcuts), None);
+}
+
+/// On the page with all that Dardo knows, a new one of these is an order, and what it says of somebody or something is a
+/// card.
+#[test]
+fn what_opens_something_is_told_from_what_says_who_it_is() {
+    for means in [
+        "abre Gmail",
+        "abre example.com",
+        "Open iTerm and Notes",
+        "Open Gmail, Calendar and Notes",
+        "open Notes and write the date",
+        "ve a la pestaña del correo",
+    ] {
+        assert!(opens_something(means), "{means}");
+    }
+    for says in [
+        "",
+        "Mi socia. Por WhatsApp",
+        "My partner",
+        "Write to her on WhatsApp",
+        "La lleva Claude Code, en su pestaña",
+        // A shop.
+        "Abre los lunes",
+        "Abre los lunes, y cierra a las dos",
+        "Abre la puerta y la cierra Ana",
+        "The website",
+        "Ghostty",
+    ] {
+        assert!(!opens_something(says), "{says}");
+    }
 }

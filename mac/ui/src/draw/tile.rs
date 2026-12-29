@@ -121,13 +121,15 @@ fn under(tile: &Tile, theme: Theme) -> (Text, f64) {
 
 #[cfg(test)]
 mod tests {
+    use dardo_app::View;
     use dardo_language::Written;
 
     use super::*;
     use crate::own::Own;
-    use crate::page::{Sign, Tiles};
-    use crate::pages::say;
+    use crate::page::{Cards, Sign, Tiles};
+    use crate::pages::{knows, say};
     use crate::shown::Body;
+    use crate::testing::samples::ready;
 
     /// The names of the user end in dots there, and ours never do.
     #[test]
@@ -142,6 +144,31 @@ mod tests {
                 .iter()
                 .filter(|tile| !is_whole(tile, true) || !is_whole(tile, false));
             cut.extend(no_room.map(|tile| format!("{}: {}", language.code(), tile.heard())));
+        }
+        assert!(cut.is_empty(), "{cut:#?}");
+    }
+
+    /// Of what Dardo knows of somebody who has told it nothing: only our own words.
+    #[test]
+    fn the_first_two_cards_have_room_in_every_language() {
+        let mut cut = vec![];
+        for language in Written::all() {
+            let view = View {
+                shown_in: Some(language),
+                ..ready()
+            };
+            let Body::Cards(Cards { tiles, none, .. }) = knows::body(&view, &Own::default()) else {
+                panic!("{language:?}: they lie on tiles");
+            };
+            assert_eq!(tiles.len(), 2);
+            let no_room = tiles
+                .iter()
+                .filter(|tile| !is_whole(tile, true) || !is_whole(tile, false));
+            cut.extend(no_room.map(|tile| format!("{}: {}", language.code(), tile.heard())));
+            // Each on one line, over all of them.
+            let across = 3.0 * SIZE.width;
+            let lines = none.expect("what one can say").into_iter();
+            cut.extend(lines.filter(|line| name().width(line) > across));
         }
         assert!(cut.is_empty(), "{cut:#?}");
     }

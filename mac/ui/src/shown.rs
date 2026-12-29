@@ -262,7 +262,8 @@ mod tests {
 
     use super::*;
     use crate::own::Todo;
-    use crate::testing::samples::ready;
+    use crate::page::Kind;
+    use crate::testing::samples::{ready, with_cards};
 
     fn listed() -> Vec<Window> {
         LIST.iter().flat_map(|(_, pages)| pages.to_vec()).collect()
@@ -316,12 +317,17 @@ mod tests {
     }
 
     #[test]
-    fn two_pages_have_a_field_to_look_for_something_beside_their_title() {
-        let (view, mut own) = (ready(), Own::default());
+    fn three_pages_have_a_field_to_look_for_something_beside_their_title() {
+        let view = with_cards(&[["Marta", "", "", "My partner"]], 0);
+        let mut own = Own::default();
         for window in listed() {
             let head = looked(window, &view, &own).head;
-            let has_one = matches!(window, Window::Say | Window::History);
-            assert_eq!(head.0[0].controls.len(), usize::from(has_one), "{window:?}");
+            let fields = head.0[0]
+                .controls
+                .iter()
+                .filter(|one| matches!(one.kind, Kind::Field { .. }));
+            let has_one = matches!(window, Window::Say | Window::Knows | Window::History);
+            assert_eq!(fields.count(), usize::from(has_one), "{window:?}");
         }
         let head = looked(Window::Say, &view, &own).head;
         head.write("Search what you can say", "the volume", &mut own);

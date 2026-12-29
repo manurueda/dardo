@@ -585,9 +585,7 @@ read = "વાંચો"
 read_what_is_sent = "શું મોકલાય છે તે વાંચો"
 
 # en: Add a word
-add_a_word = "નવો શબ્દ ઉમેરો"
 # en: Add a shortcut
-add_a_shortcut = "નવો શૉર્ટકટ ઉમેરો"
 # en: When I say {says}, {means}
 when_i_say = "હું {says} બોલું ત્યારે {means}"
 # en: mail
@@ -595,15 +593,12 @@ like_says = "mail"
 # en: open Gmail
 like_means = "open Gmail"
 # en: Write it like this: {example}
-write_like = "આ રીતે લખો: {example}"
 # en: “One”, “two”, “three” …
 numbers = "“One”, “two”, “three” …"
 # en: That tab of the terminal
 that_tab = "ટર્મિનલનું એ ટૅબ"
 # en: Change it
-change_it = "બદલો"
 # en: Remove {it}
-remove = "{it} કાઢી નાખો"
 
 # en: What you asked for
 you_asked_for = "તમે જે કહ્યું"
@@ -637,6 +632,69 @@ when.none = "{day} {time}"
 when.other = "{day} {time}, {app} માં"
 # en: Took
 took = "સમય લાગ્યો"
+
+# en: What it knows
+knows = "તે શું જાણે છે"
+# en: Search what it knows
+search_knows = "તે જે જાણે છે તેમાં શોધો"
+# en: New
+new_card = "નવું"
+# en: About me
+about_me = "મારા વિશે"
+# en: How you like things done
+like_about_me = "તમને કામ કેવી રીતે ગમે છે"
+# en: Names and words that it hears wrong
+like_my_words = "નામ અને શબ્દો જે તે ખોટા સાંભળે છે"
+# en: Name
+card_name = "નામ"
+# en: Who it is, or what it is
+card_text = "કોણ છે, કે શું છે"
+# en: Other names
+card_also = "બીજાં નામ"
+# en: What else you call it
+like_card_also = "તમે તેને બીજું શું કહો છો"
+# en: Opens
+card_opens = "ખોલે છે"
+# en: An app, a folder or a website
+like_card_opens = "કોઈ ઍપ, ફોલ્ડર કે વેબસાઇટ"
+# en: Until
+card_until = "ક્યાં સુધી"
+# en: Save
+keep_card = "સેવ કરો"
+# en: Leave it as it was
+leave_card = "હતું તેમ રહેવા દો"
+# en: Delete {it}?
+deletes_card = "{it} ડિલીટ કરવું છે?"
+# en: Used today at {time}
+used_today.other = "આજે {time} વાગ્યે વપરાયું"
+# en: Used yesterday
+used_yesterday = "ગઈકાલે વપરાયું"
+# en: Used on {date}
+used_on = "{date} ના રોજ વપરાયું"
+# en: Not used since {date}
+not_used_since = "{date} થી વપરાયું નથી"
+# en: Not used for three months
+not_used_lately = "ત્રણ મહિનાથી વપરાયાં નથી"
+# en: Remember that Marta is my partner
+like_remember = "Remember that Marta is my partner"
+# en: Say it like this, and it is here
+comes_here = "આમ કહો, અને તે અહીં આવી જશે"
+# en: I know nothing about {what}
+knows_nothing = "મને {what} વિશે કંઈ ખબર નથી"
+# en: I keep no passwords or card numbers
+no_secrets = "હું પાસવર્ડ કે કાર્ડ નંબર યાદ રાખતો નથી"
+# en: The name is missing, or what it is
+card_lacks = "નામ નથી, કે તે શું છે તે નથી"
+# en: There is already one called {name}
+card_taken = "{name} નામનું એક પહેલેથી છે"
+# en: Write a day to come, like {day}
+card_day = "આવનારો કોઈ દિવસ લખો, જેમ કે {day}"
+# en: That is too long
+card_long = "આ બહુ લાંબું છે"
+# en: There is no room for more. Delete one that you do not use
+cards_full = "વધારે જગ્યા નથી. તમે ન વાપરતા હો તે એક ડિલીટ કરો"
+# en: My memory is off, so I keep nothing else
+memory_is_off = "મારી યાદશક્તિ બંધ છે, તેથી હું બીજું કંઈ યાદ રાખતો નથી"
 
 [keys]
 # en: Control twice
@@ -1472,6 +1530,14 @@ also = "બીજાં નામ"
 opens = "ખોલો"
 # en: until
 until = "ક્યાં સુધી"
+# en: I couldn't note that. Tell me once more.
+not_kept = "હું આ નોંધી શક્યો નહીં. ફરી એકવાર કહો."
+# en: Remember it
+keep = "આ યાદ રાખો"
+# en: Saving
+saving = "સેવ થાય છે"
+# en: Saved: {what}
+saved = "સેવ થયું: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -2129,8 +2195,8 @@ remember.does = "ત્યાર પછી તે એ મુજબ જ ચાલ
 # en: does it like that every time
 from_now_on.does = "હવેથી Marta ને દર વખતે ફૉર્મલ રીતે લખે છે"
 
-# en: tells you all of it
-what_it_remembers.does = "તમારા વિશે તેને જે જે યાદ છે તે બધું કહે છે"
+# en: shows you all of it
+what_it_remembers.does = "તમારા વિશે તેને જે જે યાદ છે તે બધું બતાવે છે"
 
 # en: after you told it
 forget_one.first = "તમે તેને તે વાત કહી હોય તો"

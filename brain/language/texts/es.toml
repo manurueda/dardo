@@ -607,9 +607,7 @@ read = "Leer"
 read_what_is_sent = "Leer qué se envía"
 
 # en: Add a word
-add_a_word = "Añade una palabra"
 # en: Add a shortcut
-add_a_shortcut = "Añade un atajo"
 # en: When I say {says}, {means}
 when_i_say = "Cuando diga {says}, {means}"
 # en: mail
@@ -617,15 +615,12 @@ like_says = "correo"
 # en: open Gmail
 like_means = "abre Gmail"
 # en: Write it like this: {example}
-write_like = "Escríbelo así: {example}"
 # en: “One”, “two”, “three” …
 numbers = "«Uno», «dos», «tres»…"
 # en: That tab of the terminal
 that_tab = "Esa pestaña del terminal"
 # en: Change it
-change_it = "Cambiarlo"
 # en: Remove {it}
-remove = "Quitar {it}"
 
 # en: What you asked for
 you_asked_for = "Lo que has pedido"
@@ -693,7 +688,9 @@ leave_card = "Dejarlo como estaba"
 # en: Delete {it}?
 deletes_card = "¿Borrar {it}?"
 # en: Used today at {time}
-used_today = "Usada hoy a las {time}"
+used_today.one = "Usada hoy a la {time}"
+# en: Used today at {time}
+used_today.other = "Usada hoy a las {time}"
 # en: Used yesterday
 used_yesterday = "Usada ayer"
 # en: Used on {date}
@@ -2499,8 +2496,8 @@ from_now_on.does = "lo hace así cada vez"
 
 # en: What do you remember about me?
 what_it_remembers.says = "¿Qué recuerdas de mí?"
-# en: tells you all of it
-what_it_remembers.does = "te lo cuenta todo"
+# en: shows you all of it
+what_it_remembers.does = "te lo enseña todo"
 
 # en: Forget that I use Safari
 forget_one.says = "Olvida que uso Safari"

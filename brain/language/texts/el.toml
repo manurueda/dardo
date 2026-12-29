@@ -585,9 +585,7 @@ read = "Ανάγνωση"
 read_what_is_sent = "Διαβάστε τι στέλνεται"
 
 # en: Add a word
-add_a_word = "Προσθήκη λέξης"
 # en: Add a shortcut
-add_a_shortcut = "Προσθήκη συντόμευσης"
 # en: When I say {says}, {means}
 when_i_say = "Όταν λέω {says}, {means}"
 # en: mail
@@ -595,15 +593,12 @@ like_says = "μέιλ"
 # en: open Gmail
 like_means = "άνοιξε το Gmail"
 # en: Write it like this: {example}
-write_like = "Γράψτε την έτσι: {example}"
 # en: “One”, “two”, “three” …
 numbers = "«Ένα», «δύο», «τρία» …"
 # en: That tab of the terminal
 that_tab = "Η αντίστοιχη καρτέλα του τερματικού"
 # en: Change it
-change_it = "Αλλαγή"
 # en: Remove {it}
-remove = "Αφαίρεση: {it}"
 
 # en: What you asked for
 you_asked_for = "Τι ζητήσατε"
@@ -637,6 +632,71 @@ when.none = "{day} {time}"
 when.other = "{day} {time}, στην εφαρμογή {app}"
 # en: Took
 took = "Διάρκεια"
+
+# en: What it knows
+knows = "Τι ξέρει"
+# en: Search what it knows
+search_knows = "Αναζήτηση σε όσα ξέρει"
+# en: New
+new_card = "Νέα"
+# en: About me
+about_me = "Για μένα"
+# en: How you like things done
+like_about_me = "Πώς σας αρέσουν τα πράγματα"
+# en: Names and words that it hears wrong
+like_my_words = "Ονόματα και λέξεις που ακούει λάθος"
+# en: Name
+card_name = "Όνομα"
+# en: Who it is, or what it is
+card_text = "Ποιος ή τι είναι"
+# en: Other names
+card_also = "Άλλα ονόματα"
+# en: What else you call it
+like_card_also = "Πώς αλλιώς το λέτε"
+# en: Opens
+card_opens = "Ανοίγει"
+# en: An app, a folder or a website
+like_card_opens = "Εφαρμογή, φάκελο ή ιστότοπο"
+# en: Until
+card_until = "Έως"
+# en: Save
+keep_card = "Αποθήκευση"
+# en: Leave it as it was
+leave_card = "Να μείνει όπως ήταν"
+# en: Delete {it}?
+deletes_card = "Διαγραφή: {it};"
+# en: Used today at {time}
+used_today.one = "Χρησιμοποιήθηκε σήμερα στη {time}"
+# en: Used today at {time}
+used_today.other = "Χρησιμοποιήθηκε σήμερα στις {time}"
+# en: Used yesterday
+used_yesterday = "Χρησιμοποιήθηκε χθες"
+# en: Used on {date}
+used_on = "Χρησιμοποιήθηκε στις {date}"
+# en: Not used since {date}
+not_used_since = "Αχρησιμοποίητη από τις {date}"
+# en: Not used for three months
+not_used_lately = "Αχρησιμοποίητες εδώ και τρεις μήνες"
+# en: Remember that Marta is my partner
+like_remember = "Θυμήσου ότι η Μάρθα είναι συνεργάτιδά μου"
+# en: Say it like this, and it is here
+comes_here = "Πείτε το έτσι και θα είναι εδώ"
+# en: I know nothing about {what}
+knows_nothing = "Δεν ξέρω τίποτα για {what}"
+# en: I keep no passwords or card numbers
+no_secrets = "Δεν κρατάω συνθηματικά ή αριθμούς καρτών"
+# en: The name is missing, or what it is
+card_lacks = "Λείπει το όνομα ή το τι είναι"
+# en: There is already one called {name}
+card_taken = "Υπάρχει ήδη μία με το όνομα {name}"
+# en: Write a day to come, like {day}
+card_day = "Γράψτε μια μέρα που δεν ήρθε ακόμα, όπως {day}"
+# en: That is too long
+card_long = "Είναι πολύ μεγάλο"
+# en: There is no room for more. Delete one that you do not use
+cards_full = "Δεν χωράνε άλλες. Διαγράψτε μία που δεν χρησιμοποιείτε"
+# en: My memory is off, so I keep nothing else
+memory_is_off = "Η μνήμη μου είναι κλειστή, οπότε δεν κρατάω τίποτα άλλο"
 
 [keys]
 # en: Control twice
@@ -1490,6 +1550,14 @@ also = "επίσης"
 opens = "ανοίγει"
 # en: until
 until = "έως"
+# en: I couldn't note that. Tell me once more.
+not_kept = "Δεν μπόρεσα να το σημειώσω. Πείτε το μου άλλη μία φορά."
+# en: Remember it
+keep = "Θυμήσου το"
+# en: Saving
+saving = "Αποθηκεύεται"
+# en: Saved: {what}
+saved = "Αποθηκεύτηκε: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -2280,8 +2348,8 @@ from_now_on.does = "το κάνει έτσι κάθε φορά"
 
 # en: What do you remember about me?
 what_it_remembers.says = "Τι θυμάσαι για μένα;"
-# en: tells you all of it
-what_it_remembers.does = "σας τα λέει όλα"
+# en: shows you all of it
+what_it_remembers.does = "σας τα δείχνει όλα"
 
 # en: Forget that I use Safari
 forget_one.says = "Ξέχνα ότι χρησιμοποιώ Safari"
