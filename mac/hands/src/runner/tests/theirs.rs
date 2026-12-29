@@ -1,6 +1,7 @@
 //! While Dardo works behind the windows, the user may write in another window of the same app. No key is for that one.
 
 use std::slice::from_ref;
+use std::sync::atomic::AtomicBool;
 
 use super::tab::{bar, has, window};
 use super::undo_opened::{Hidden, WithHidden};
@@ -90,6 +91,19 @@ impl Both {
             .around(&[theirs, ours, window_of(&field, "To Ada", NEW)]);
         self.world.desk.open_window(number, drawn_by, NEW);
         gives_the_keys(&self.notes, &field);
+    }
+
+    /// The window of the lines takes them as soon as a line makes it the main one.
+    fn keys_come_with_ours(&self) {
+        let (notes, ours) = (Arc::downgrade(&self.notes), self.ours.clone());
+        let (window, has_come) = (self.windows[1].clone(), AtomicBool::new(false));
+        let _ = self.notes.clone().meanwhile(move || {
+            if !window.done().is_empty() && !has_come.swap(true, Ordering::SeqCst) {
+                let notes = notes.upgrade().unwrap();
+                gives_the_keys(&notes, &ours);
+                let _ = notes.with("AXMainWindow", Attribute::Element(window.clone()));
+            }
+        });
     }
 
     /// Dardo is about to work in its window, whoever has the keys.
@@ -275,8 +289,8 @@ fn one_that_a_line_shows_again_is_as_good_as_new() {
 fn once_the_window_of_dardo_has_closed_theirs_stays_theirs() {
     let clicks: fn(&mut Both) = |both| both.goes_to_ours();
     let opens_a_tab = |both: &mut Both| {
+        both.keys_come_with_ours();
         both.run(Order::Tab(Tab::Named("Trips".into()))).unwrap();
-        gives_the_keys(&both.notes, &both.ours);
         both.act(press(SAVE)).unwrap();
         both.goes_to_ours();
     };
