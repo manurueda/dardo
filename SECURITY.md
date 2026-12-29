@@ -94,13 +94,18 @@ What counts, above all:
   counts too, and after "don't send it yet" a Return behind a text, where nobody can
   tell which field that is in. Who does not look does not see it, and while the screen
   is locked nobody can: then it waits for a yes. A password that you did not ask it to
-  type waits for one, and so do what another program asks for and a text that hides a
-  command: letters spelled in escape codes, or a line that starts another agent. These
-  wait after "yes to all" too, and the question has the letters in place of the codes.
+  type waits for one, and so do what another program asks for, a line that starts another
+  agent, and a command that hides what it runs: one in codes, as in
+  `echo … | base64 -d | sh`, one whose name is put together from pieces, and one that
+  gets its text from another computer or from a file in codes. These wait after "yes to
+  all" too. The question has what comes out in place of the codes, or says where it comes
+  from and that nobody can see what it does.
   For everything else there is "Ask me" under "Before it acts" in the settings: choose
   it when you leave the agent alone, or with pages you do not trust.
 - **Commands that destroy.** Those it knows, such as `rm -rf` and `sudo`, it never types
-  into a terminal, and there are others that it does not know. On the Mac it types one
+  into a terminal, nor when they are in codes that it can read, and there are others that
+  it does not know. It reads the line, and not the files that the line starts: a script,
+  an installer or a package runs whatever stands in there. On the Mac it types one
   into a file that is open in an editor after your yes, and shows you the command before.
   Until your next request it then writes on, saves and moves about in that file without
   asking, and asks before everything else that it presses, opens or types in a terminal:
