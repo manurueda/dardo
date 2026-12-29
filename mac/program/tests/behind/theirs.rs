@@ -10,6 +10,7 @@ use std::time::Duration;
 
 use block2::RcBlock;
 use dardo_system::testing::{Closing, later};
+use dardo_system::{Desk, Mac};
 use objc2::rc::Retained;
 use objc2::{MainThreadMarker, MainThreadOnly};
 use objc2_app_kit::{
@@ -126,7 +127,10 @@ fn follows(main: MainThreadMarker, window: Retained<NSWindow>, before: Option<bo
             None if !now => return follows(main, window, None),
             Some(before) if before == now => {}
             _ if now => say(HAS_THEM),
-            _ => say("neither in front nor with the keys"),
+            _ => {
+                let front = Mac.active().map(|app| app.name).unwrap_or_default();
+                say(&format!("it has the front and the keys no more, but {front:?}"));
+            }
         }
         follows(main, window, Some(now));
     });

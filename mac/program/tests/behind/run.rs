@@ -41,6 +41,8 @@ use crate::theirs::Theirs;
 const PATIENCE: Duration = Duration::from_secs(20);
 /// For one of the things. The model gives up before.
 const TAKES: Duration = Duration::from_secs(45);
+/// For the window of the user to come to the front. A slow Mac takes three seconds.
+const BY_ITSELF: Duration = Duration::from_secs(5);
 /// What was on its way then has come.
 const SETTLES: Duration = Duration::from_millis(700);
 /// Pictures of what went wrong go into the folder that this names: only those of our own apps.
@@ -496,9 +498,11 @@ async fn try_them(hands: Hands, own: OwnWindows, (home, env): (TempDir, Env), th
     chat.opens_and_ends(PATIENCE).expect("the chat opens");
     let theirs = Theirs::open();
     ends_with_us(theirs.pid() as u32);
-    // It is asked again and again: an app that starts in the background may not come to the front by itself.
+    // An app that starts in the background may not come to the front by itself. Only then it is asked, again and
+    // again: on macOS 26 one that was brought there from outside, with no click since, loses it to whatever opens next.
     let start = Instant::now();
-    while !theirs.is_there(Duration::from_millis(500)) {
+    let by_itself = theirs.is_there(BY_ITSELF);
+    while !by_itself && !theirs.is_there(Duration::from_millis(500)) {
         assert!(start.elapsed() < PATIENCE, "our window does not come to the front");
         desk.elements(theirs.pid()).set("AXFrontmost", Attribute::Flag(true));
     }
