@@ -158,7 +158,7 @@ fn risky_target<'a>(cmd: &Command, element: &'a Arc<Element>, asked: &AskedFor) 
 }
 
 /// Whether money may go out by a button although no word on it says so: "Order €3.50",
-/// "Confirm". It takes an amount beside it, or that they asked for something that costs. A
+/// "Confirm". It takes an amount beside it, or that they may want something that costs. A
 /// table that somebody books has neither.
 pub(crate) fn may_pay(element: &Element, asked: &AskedFor) -> bool {
     let names = element.names();
