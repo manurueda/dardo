@@ -97,7 +97,8 @@ impl Both {
     fn keys_come_with_ours(&self) {
         let (notes, ours) = (Arc::downgrade(&self.notes), self.ours.clone());
         let (window, has_come) = (self.windows[1].clone(), AtomicBool::new(false));
-        let _ = self.notes.clone().meanwhile(move || {
+        let main = Attribute::Element(self.windows[0].clone());
+        let _ = self.notes.clone().with("AXMainWindow", main).meanwhile(move || {
             if !window.done().is_empty() && !has_come.swap(true, Ordering::SeqCst) {
                 let notes = notes.upgrade().unwrap();
                 gives_the_keys(&notes, &ours);
@@ -499,19 +500,114 @@ fn the_window_of_a_place_is_known_without_the_app() {
     assert_eq!(both.act(press(SAVE)), REFUSED);
 }
 
-/// They can be in it again before the next line.
+/// They have left the app with their caret in theirs, and nobody sees it move. A look moves nothing.
 #[test]
-fn an_app_that_is_not_in_front_gets_its_keys_wherever_they_are() {
+fn behind_the_others_the_window_of_the_lines_gets_the_keys() {
+    for action in [text("Hi"), press(SAVE), Action::Hold("shift")] {
+        let mut both = both();
+        both.world.desk.bring_forward(CHAT);
+        both.keys_come_with_ours();
+        both.goes_to_ours();
+        assert!(both.windows[1].done().is_empty());
+        assert_eq!(both.act(action.clone()), Ok(()), "{action:?}");
+        both.goes_to_ours();
+        assert_eq!(both.act(action), Ok(()));
+        assert_eq!(both.windows[1].done(), ["AXMain = true"]);
+    }
+}
+
+/// The field gets the caret only in the window that has the keys.
+#[test]
+fn a_click_into_a_field_makes_its_window_the_main_one_before() {
+    let mut both = both();
+    both.world.desk.bring_forward(CHAT);
+    let (notes, window, field) = (Arc::downgrade(&both.notes), both.windows[1].clone(), both.ours.clone());
+    let had_caret = Arc::new(AtomicBool::new(true));
+    let (has, main) = (had_caret.clone(), Attribute::Element(both.windows[0].clone()));
+    let _ = both.notes.clone().with("AXMainWindow", main).meanwhile(move || {
+        if !window.done().is_empty() {
+            has.fetch_and(!field.done().is_empty(), Ordering::SeqCst);
+            let _ = notes
+                .upgrade()
+                .unwrap()
+                .with("AXMainWindow", Attribute::Element(window.clone()));
+        }
+    });
+    both.act(click(INSIDE)).unwrap();
+    assert!(!had_caret.load(Ordering::SeqCst) && !both.ours.done().is_empty());
+}
+
+/// An app can say yes to that and leave them where they are. And in front it takes them away from the user.
+#[test]
+fn where_that_gives_no_keys_nothing_goes_out() {
+    for front in [CHAT, NOTES] {
+        let mut both = both();
+        // It would do as much without a key.
+        let _ = both
+            .theirs
+            .clone()
+            .doing(&["AXConfirm"])
+            .taking(&["AXSelectedText", "AXSelectedTextRange"]);
+        both.world.desk.bring_forward(front);
+        both.goes_to_ours();
+        for action in [
+            text("Hi Ada"),
+            press(&["cmd", "a"]),
+            press(&["delete"]),
+            press(&["return"]),
+        ] {
+            assert_eq!(both.act(action.clone()), REFUSED, "{action:?}");
+        }
+        assert!(both.world.sent.sent().is_empty() && both.theirs.done().is_empty());
+        assert_eq!(both.windows[1].done().is_empty(), front == NOTES);
+    }
+}
+
+#[test]
+fn a_helper_that_nobody_sees_is_not_in_front() {
     let mut both = both();
     both.goes_to_ours();
-    both.world.desk.bring_forward(CHAT);
-    assert_eq!(both.act(press(SAVE)), Ok(()));
-    both.world.desk.bring_forward(NOTES);
-    assert_eq!(both.act(press(SAVE)), REFUSED);
-    // A helper that nobody sees changes nothing.
     both.world.desk.open_app(HELPER, "Mouse", "org.example.mouse");
     both.world.desk.leave_the_dock(HELPER);
     assert_eq!(both.act(press(SAVE)), REFUSED);
+    assert!(both.windows[1].done().is_empty());
+}
+
+/// What the user presses then is for the app in front. Once Dardo closes its window again, the one that they left is
+/// theirs as before.
+#[test]
+fn behind_the_others_a_new_window_is_the_doing_of_the_lines() {
+    let mut both = both();
+    both.world.desk.bring_forward(CHAT);
+    both.keys_come_with_ours();
+    both.goes_to_ours();
+    both.act(press(&["cmd", "n"])).unwrap();
+    both.opens(4, NOTES);
+    both.world.desk.touch();
+    assert_eq!(both.act(text("Hi")), Ok(()));
+    both.act(press(&["cmd", "w"])).unwrap();
+    both.world.desk.close_window(4);
+    gives_the_keys(&both.notes, &both.theirs);
+    both.world.desk.touch();
+    assert_eq!(both.act(press(&["return"])), REFUSED);
+}
+
+/// They were there between two lines, and left again. After a key of Dardo nobody knows who changed the window.
+#[test]
+fn who_was_there_meanwhile_gets_no_key_in_theirs() {
+    let mut both = both();
+    both.world.desk.bring_forward(CHAT);
+    gives_the_keys(&both.notes, &both.ours);
+    both.goes_to_ours();
+    both.act(text("Hi")).unwrap();
+    gives_the_keys(&both.notes, &both.theirs);
+    assert_eq!(both.act(text(" Ada")), Ok(()), "nobody has touched anything");
+    gives_the_keys(&both.notes, &both.ours);
+    both.goes_to_ours();
+    both.act(text("Hi")).unwrap();
+    gives_the_keys(&both.notes, &both.theirs);
+    both.world.desk.touch();
+    assert_eq!(both.act(text(" Ada")), REFUSED);
 }
 
 /// "Write hello here" is for where the user is.
@@ -530,9 +626,10 @@ fn what_is_asked_anew_goes_where_they_are() {
 
 #[test]
 fn who_goes_to_another_window_gets_nothing_of_the_text_under_way() {
-    for leaves in [true, false] {
+    for (leaves, front) in [(true, NOTES), (false, NOTES), (true, CHAT), (false, CHAT)] {
         let mut both = both();
         gives_the_keys(&both.notes, &both.ours);
+        both.world.desk.bring_forward(front);
         let (desk, notes, theirs) = (both.world.desk.clone(), both.notes.clone(), both.theirs.clone());
         both.world.sent.after(1, move || {
             desk.touch();
@@ -614,7 +711,9 @@ fn a_command_is_not_chosen_for_their_window() {
     both.goes_to_ours();
     let choose = || Order::Choose("File > Save".into());
     assert_eq!((both.run(choose()), save.done().len()), (REFUSED, 0));
-    gives_the_keys(&both.notes, &both.ours);
+    // It is done in the main window.
+    both.world.desk.bring_forward(CHAT);
+    both.keys_come_with_ours();
     assert_eq!((both.run(choose()), save.done().len()), (Ok(()), 1));
 }
 

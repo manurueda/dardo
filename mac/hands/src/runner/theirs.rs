@@ -3,7 +3,7 @@
 //! gone to.
 
 use dardo_protocol::NotDone;
-use dardo_system::{Handle, Point, Window};
+use dardo_system::{Attribute, Handle, Point, Window};
 
 use super::Runner;
 use super::behind::{LOWEST, told_of};
@@ -24,8 +24,8 @@ pub(super) struct Since {
     touches: u32,
     /// The numbers of the windows on the screens.
     windows: Vec<u32>,
-    /// The one with the keys, of the app in front: the user is there.
-    keys: Option<Handle>,
+    /// Those with the keys, of the app in front and of the one of the line: the user is there, or was.
+    keys: Vec<Handle>,
 }
 
 /// The window that the lines work in.
@@ -35,27 +35,31 @@ pub(super) struct WorksIn {
     number: Option<u32>,
     /// How often the user had touched the Mac by then.
     touches: u32,
-    /// The windows there were when a line named something in this one. `None`: it had the keys, and some went there.
-    named: Option<Vec<u32>>,
+    /// The windows on the screens when the line began.
+    before: Vec<u32>,
+    /// The line named something in it. If not, it had the keys, and some went there.
+    is_named: bool,
     /// Those that had the keys while a line worked in another one: there the user writes.
     theirs: Vec<Handle>,
 }
 
 impl Runner {
-    pub(super) fn begins(&self) -> Since {
+    /// `app`: that of the line, if somebody knows it by now.
+    pub(super) fn begins(&self, app: Option<i32>) -> Since {
         let touches = self.moves();
-        let front = self.desk.front().map(|app| self.desk.glance(app.pid));
-        let keys = front.and_then(|app| self.with_the_keys(&app));
+        let front = self.desk.front().map(|front| front.pid);
+        let apps = front.into_iter().chain(app.filter(|app| Some(*app) != front));
+        let keys = apps.filter_map(|app| self.with_the_keys(&self.desk.glance(app)));
         Since {
             touches,
-            keys: keys.map(|now| now.window),
-            windows: self.desk.windows().iter().map(|window| window.id).collect(),
+            keys: keys.map(|now| now.window).collect(),
+            windows: self.numbers(),
         }
     }
 
     /// The line is about this element of an app, and the next ones go on in its window.
     pub(super) fn works_in(&mut self, app: i32, element: Handle) {
-        self.names(self.window_of(app, element), self.begins());
+        self.names(self.window_of(app, element), self.begins(Some(app)));
     }
 
     /// The same for what an app has at a place.
@@ -64,7 +68,7 @@ impl Runner {
         let there = app.at(place).and_then(|there| self.window_of(app.pid(), there));
         // Not every app says what is there.
         let there = there.or_else(|| self.window_of(app.pid(), its_window()?));
-        self.names(there, self.begins());
+        self.names(there, self.begins(Some(app.pid())));
     }
 
     /// The same for a line that has brought a window or a tab before the others. With the tabs of macOS that is another
@@ -77,11 +81,11 @@ impl Runner {
     /// A press on a panel or in a menu leaves all as it was.
     fn names(&mut self, there: Option<(Handle, Option<u32>)>, since: Since) {
         let Some((window, number)) = there else { return };
-        let mut theirs = Vec::from_iter(since.keys);
+        let mut theirs = since.keys;
         // The last keys went there, and this line presses a button of what the app asks.
         if let Some(last) = &self.works_in
-            && last.named.is_none()
-            && last.touches == since.touches
+            && !last.is_named
+            && (last.touches == since.touches || !self.is_in_front(last.window.pid()))
         {
             theirs.retain(|keys| !keys.is(&*last.window));
         }
@@ -89,7 +93,8 @@ impl Runner {
             window,
             number,
             touches: since.touches,
-            named: Some(since.windows),
+            before: since.windows,
+            is_named: true,
             theirs,
         });
     }
@@ -108,9 +113,30 @@ impl Runner {
     /// Before keys go out. They wait for the window of the last line, and go to none of the user.
     pub(super) fn wait_for_ours(&mut self, app: i32, ticket: &Ticket) -> Result<(), Refusal> {
         let root = self.desk.elements(app);
+        self.brings_ours(&root, ticket);
         match is_so_within(FORWARD, ticket, || self.may_get_keys(&root)) {
             true => Ok(()),
             false => Err(Refusal::saying(NotDone::NotInBackground, THEIRS).unless_stopped(ticket)),
+        }
+    }
+
+    /// Behind the others an app keeps its keys where the user has left them. There the window that a line named gets
+    /// them.
+    pub(super) fn brings_ours(&self, app: &Handle, ticket: &Ticket) {
+        if let Some(last) = self.works_in.as_ref().filter(|last| last.is_named)
+            && self.are_theirs(app)
+        {
+            self.makes_main(&last.window, ticket);
+        }
+    }
+
+    /// As by a click of a hand, but the app stays behind. In front that would take the keys from the user.
+    pub(super) fn makes_main(&self, window: &Handle, ticket: &Ticket) {
+        let app = self.desk.elements(window.pid());
+        let is_main = || main_of(&app).is_none_or(|main| main.is(&**window));
+        let may = !self.is_in_front(window.pid()) && !is_main() && ticket.holds();
+        if may && window.set("AXMain", Attribute::Flag(true)) {
+            is_so_within(FORWARD, ticket, is_main);
         }
     }
 
@@ -122,17 +148,16 @@ impl Runner {
         };
         let now = self.moves();
         let has_touched = looked.replace(now).unwrap_or(last.touches) != now;
-        has_touched && self.is_in_front(app) && !self.may_get_keys(&self.desk.elements(app))
+        has_touched && !self.may_get_keys(&self.desk.elements(app))
     }
 
     /// Whether the keys of an app are in a window that only the user can have gone to.
     pub(super) fn are_theirs(&self, app: &Handle) -> bool {
-        let may_be = self.works_in.is_some() && self.is_in_front(app.pid());
-        may_be && self.with_the_keys(app).is_some_and(|now| !self.led_to(app.pid(), &now))
+        let is_it = |now: WorksIn| !self.led_to(app.pid(), &now);
+        self.works_in.is_some() && self.with_the_keys(app).is_some_and(is_it)
     }
 
-    /// The window that gets them is the one of the lines from now on. In an app that is not in front any one gets them:
-    /// there the user does not write.
+    /// The window that gets them is the one of the lines from now on.
     fn may_get_keys(&mut self, app: &Handle) -> bool {
         // Not every app says.
         let Some(now) = self.with_the_keys(app) else {
@@ -142,7 +167,7 @@ impl Runner {
         if is_ours {
             self.goes_on_in(now);
         }
-        is_ours || !self.is_in_front(app.pid())
+        is_ours
     }
 
     /// Whether that is the window of the last line, or the lines have led there. Once the user has touched something, it
@@ -152,16 +177,19 @@ impl Runner {
             return true;
         };
         let is_now = |one: &Handle| now.window.is(&**one);
+        let is_untouched = last.touches == self.moves();
+        let has_moved = || {
+            let is_new = now.number.is_some_and(|number| !last.before.contains(&number));
+            is_new || last.number.is_some_and(|number| !now.before.contains(&number))
+        };
         // A line that names something moves the keys only when it opens a window or closes its own. Else they are where
-        // the user has them.
-        let has_moved = |before: &Vec<u32>| {
-            let is_open = |number: u32| self.desk.windows().iter().any(|window| window.id == number);
-            let is_new = now.number.is_some_and(|number| !before.contains(&number));
-            is_new || last.number.is_some_and(|number| !is_open(number))
+        // the user has them. Behind the others nobody but Dardo opens or closes one, whatever they touch.
+        let is_ours = || match self.is_in_front(app) {
+            true => is_untouched && (!last.is_named || has_moved()),
+            false => is_untouched && !last.is_named || has_moved(),
         };
         // Once the window of the lines has closed, the keys go back to where the user was writing before.
-        let is_theirs = last.touches != self.moves() || last.theirs.iter().any(is_now);
-        is_now(&last.window) || !is_theirs && last.named.as_ref().is_none_or(has_moved)
+        is_now(&last.window) || !last.theirs.iter().any(is_now) && is_ours()
     }
 
     fn with_the_keys(&self, app: &Handle) -> Option<WorksIn> {
@@ -172,14 +200,15 @@ impl Runner {
             window,
             number,
             touches,
-            named: None,
+            before: self.numbers(),
+            is_named: false,
             theirs: vec![],
         })
     }
 
     /// The window that an element is in, and its number. `None`: the app does not say, or it is a panel with tools or
     /// colours, where the keys do not stay.
-    fn window_of(&self, app: i32, element: Handle) -> Option<(Handle, Option<u32>)> {
+    pub(super) fn window_of(&self, app: i32, element: Handle) -> Option<(Handle, Option<u32>)> {
         // The element can be a window itself. A sheet and a popover hang on theirs.
         let there = element.element("AXWindow").unwrap_or(element);
         let (window, facts) = there
@@ -194,6 +223,11 @@ impl Runner {
         // One to pick a file in is drawn by another process.
         let seen = to_work_in.copied().or_else(|| windows.iter().find(is_it));
         (!is_panel).then(|| (window, seen.map(|seen| seen.id)))
+    }
+
+    /// Those of the windows on the screens.
+    fn numbers(&self) -> Vec<u32> {
+        self.desk.windows().iter().map(|window| window.id).collect()
     }
 
     /// How often the user did something that can take them to another window.

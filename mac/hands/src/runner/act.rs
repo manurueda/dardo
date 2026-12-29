@@ -146,6 +146,7 @@ impl Runner {
                 Err(refused) => Err(refused.since(at)),
             };
         }
+        self.brings_ours(&root, ticket);
         // With a key held, it is no text for a field.
         let field = self.held.is_empty().then(|| self.field_of(&root)).flatten();
         let secret = self.is_secret(field.as_ref().map(|(_, facts)| facts), process);
@@ -261,6 +262,12 @@ impl Runner {
     }
 
     pub(super) fn focus(&mut self, field: &Handle, ticket: &Ticket) -> bool {
+        // For who drives, the app comes to the front.
+        if self.works_in.is_some()
+            && let Some((window, _)) = self.window_of(field.pid(), field.clone())
+        {
+            self.makes_main(&window, ticket);
+        }
         let is_set = ticket.holds() && field.focus();
         if is_set {
             self.field = Some(field.clone());

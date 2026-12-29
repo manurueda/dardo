@@ -50,7 +50,7 @@ impl Runner {
             // Whoever names it may want to see it.
             self.came_up.is_theirs(&tab.button);
         }
-        let since = (scope.mode == Mode::Background).then(|| self.begins());
+        let since = (scope.mode == Mode::Background).then(|| self.begins(Some(app.pid)));
         let done = self.go_to(app, &goal, scope.mode == Mode::Drive, ticket)?;
         if let Some(since) = since {
             self.works_in_front(app.pid, since);

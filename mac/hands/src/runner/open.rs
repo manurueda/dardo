@@ -68,7 +68,7 @@ impl Runner {
         ticket: &Ticket,
     ) -> Result<(Done, i32), Refusal> {
         let asked = Instant::now();
-        let since = (!is_drive).then(|| self.begins());
+        let since = (!is_drive).then(|| self.begins(None));
         let mut done = Done::since(asked);
         let running = self.desk.apps();
         self.may_come_up(|runner| runner.acts_by_itself(opening), ticket)?;
