@@ -4,14 +4,14 @@
 
 use std::borrow::Cow;
 
-use dardo_lines::keys::has_line_break;
+use dardo_lines::keys::{Key, has_line_break};
 use dardo_protocol::NotDone;
 use dardo_system::{Handle, Process};
 use dardo_text::unicode::is_from_right;
 
 use super::Runner;
 use super::act::NOT_SHOWN;
-use crate::boxes::{box_of, breaks_in, is_of_chrome, leaves_its_caret, takes_letters};
+use crate::boxes::{box_of, breaks_in, is_draft, is_of_chrome, takes_letters};
 use crate::brake::Ticket;
 use crate::chords;
 use crate::echo::{self, app_of};
@@ -26,6 +26,8 @@ pub(super) const OPENS: usize = 3;
 const NO_FIELD: &str = "no field of that page has the keys, so nothing was typed; click into one first";
 const OTHER_FIELD: &str = "something else in that page has the keys, so nothing was typed; click into this field first";
 const MIXED_UP: &str = "the field has mixed up this text";
+const PARAGRAPHS: &str = "this editor takes no text over several paragraphs, so nothing was typed";
+const TYPE_OVER: &str = "this editor does not know what is selected, so nothing was deleted; type the new text over it";
 const MAY_SEND: &str = "a new line may send or run what is typed there, so nothing was typed; type each line by itself, and \
                         press what begins the next one";
 
@@ -77,6 +79,10 @@ impl Runner {
             return self.send(&all, route, None, ticket).map(Some);
         };
         let over = field.text("AXSelectedText").unwrap_or_default();
+        // What stands between two of them is no letter that could be selected.
+        if is_draft(&field) && !had.contains(&over) {
+            return Err(Refusal::saying(NotDone::NotInBackground, PARAGRAPHS));
+        }
         let now = |holds: &str| match facts.is_list() {
             true if has_chosen(text, holds) => Shown::All,
             true => Shown::Other,
@@ -89,7 +95,7 @@ impl Runner {
         // Half of a sign is a letter, too, but the field tells nothing of it. So the arrow goes out unseen, and only
         // where the caret is known to stay. In a box that holds something it would go over the next letter.
         let is_half = text.starts_with(|sign: char| sign.len_utf16() > 1);
-        let knows = !is_half || leaves_its_caret(&field) && echo::letters(&had).next().is_none();
+        let knows = !is_half || is_draft(&field) && echo::letters(&had).next().is_none();
         // A suggestion that the page marks is no field, and the letters go to the box all the same.
         let has_keys = |runner: &Runner| {
             let is_field = |keys: Handle| keys.facts().is_some_and(|facts| takes_letters(&keys, &facts));
@@ -126,6 +132,17 @@ impl Runner {
             // An editor of code draws its text elsewhere, and a page can take the keys to another field.
             None if breaks == Break::Return || !has_keys(self) => Ok(Some(done)),
             None => not_seen(NOT_SHOWN),
+        }
+    }
+
+    /// Behind the windows, too: whether what is selected goes with these keys, if they are there to delete it.
+    pub(super) fn deletes(&self, keys: &[Key], app: Process) -> Result<(), Refusal> {
+        let is_delete = keys.iter().any(|key| matches!(*key, "delete" | "forwarddelete"));
+        let is_selected = |field: &Handle| field.text("AXSelectedText").is_some_and(|text| !text.is_empty());
+        let field = is_delete.then(|| self.with_keys(app.pid)).flatten();
+        match field.is_some_and(|field| is_draft(&field) && is_selected(&field)) {
+            true => Err(Refusal::saying(NotDone::NotInBackground, TYPE_OVER)),
+            false => Ok(()),
         }
     }
 

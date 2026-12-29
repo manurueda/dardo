@@ -202,6 +202,9 @@ impl Runner {
         {
             return Ok(done);
         }
+        if let Action::Press(keys) = action {
+            self.deletes(keys, process)?;
+        }
         let fitted = self.fitted(action, Some(process.pid), ticket)?;
         let events = self.plan(fitted.as_ref().unwrap_or(action));
         chords::check(&events, &self.held, true)?;
