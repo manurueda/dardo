@@ -362,7 +362,8 @@ on, and `remembered.rs` in `brain/server` keeps it:
   and never sees any of this.
 - A model reads it in a message (`kept.rs` in `brain/live`), once and again when it
   has changed. In its instructions, each change would start another process of
-  Claude. Another program that asks for something is told none of it.
+  Claude. For another program that asks for something, the model reads only that there is
+  something and that it is for the user alone.
 
 `Config::remembered` holds it while the app runs, for every session, and
 `app/knowing.rs` in `mac/app` writes it to a file. `None` in there is a user who wants

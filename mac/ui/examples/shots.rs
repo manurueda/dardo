@@ -218,8 +218,12 @@ fn main() {
                 let field = tried(&page, part).expect("there is such a field");
                 window.window.makeFirstResponder(Some(&field));
             }
-            let is_far_down = name == "general-limits";
-            if let Some(row) = tried(&page, language.texts().limits.shows).filter(|_| is_far_down) {
+            let ends = [
+                ("general-limits", language.texts().limits.shows),
+                ("knows-end", "El de al lado de la ría"),
+            ];
+            let end = ends.iter().find(|(picture, _)| *picture == name);
+            if let Some(row) = end.and_then(|(_, last)| tried(&page, last)) {
                 // Down to the end of the page.
                 page.layoutSubtreeIfNeeded();
                 let (at, size) = (row.bounds().origin, row.bounds().size);
@@ -342,6 +346,7 @@ fn main() {
     for (name, view, own) in [
         ("knows", &few, samples::own()),
         ("knows-many", &many, samples::own()),
+        ("knows-end", &many, samples::own()),
         ("knows-none", &ready, samples::own()),
         ("knows-off", &off, samples::own()),
         ("knows-found", &few, finds("whatsapp")),
