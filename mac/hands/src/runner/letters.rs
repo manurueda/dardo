@@ -21,7 +21,7 @@ use crate::plan::{Break, Event, Held, Input, Route, To, plan, typed};
 use crate::view::DEEP;
 
 /// So often as long a field gets to take the keys, one that a shortcut has just opened.
-const OPENS: usize = 3;
+pub(super) const OPENS: usize = 3;
 
 const NO_FIELD: &str = "no field of that page has the keys, so nothing was typed; click into one first";
 const OTHER_FIELD: &str = "something else in that page has the keys, so nothing was typed; click into this field first";
@@ -137,7 +137,7 @@ impl Runner {
     }
 
     /// Whether the keys are with it, with what it is in, or with a part of it.
-    fn is_with(&self, field: &Handle, app: i32) -> bool {
+    pub(super) fn is_with(&self, field: &Handle, app: i32) -> bool {
         let is_in = |inner: &Handle, outer: &Handle| {
             let mut around = inner.clone().outwards().take(DEEP);
             around.any(|(around, _)| around.is(&**outer))

@@ -8,6 +8,7 @@ use dardo_protocol::{Mode, NotDone};
 use dardo_system::{Facts, Handle, Process};
 
 use super::files::is_in_one;
+use super::letters::OPENS;
 use super::ours::is_us;
 use super::send::only_keys;
 use super::{Runner, no_app};
@@ -246,6 +247,10 @@ impl Runner {
         let is_set = ticket.holds() && field.focus();
         if is_set {
             self.field = Some(field.clone());
+        }
+        // Its page says so a moment later, and the next line goes where the page says that the keys are.
+        if is_set && is_of_chrome(field) {
+            let _ = (0..OPENS).any(|_| field::tells(field, ticket, || self.is_with(field, field.pid())));
         }
         is_set
     }
