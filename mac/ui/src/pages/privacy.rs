@@ -4,19 +4,26 @@ use dardo_app::{View, Wish};
 use dardo_language::texts;
 use dardo_language::window::Texts;
 
+use super::with_a_note;
 use crate::own::Own;
 use crate::page::{Page, Row, Sign, button, label, line, sets, switch};
 use crate::shown::Window;
 
 pub fn page(view: &View, _: &Own) -> Page {
-    let texts = &texts(view.shown_in).window;
+    let all = texts(view.shown_in);
+    let texts = &all.window;
     let keeps = switch(view.settings.record, sets(|settings, on| settings.record = on));
     let keeps = line(texts.keep).wrapped().signed(Sign::History).with(keeps);
     let read = button(texts.read, |own| own.open(Window::FirstSteps));
     let sent = line(texts.what_is_sent).signed(Sign::Shield);
+    // Who that is changes with who thinks.
+    let who = view
+        .sharing
+        .as_ref()
+        .map(|sharing| sharing.in_short(&view.settings, all));
     let mut rows = vec![keeps.hinted(texts.pictures)];
     rows.extend(recordings(view, texts));
-    rows.push(sent.with(read.named(texts.read_what_is_sent)));
+    rows.extend(with_a_note(sent.with(read.named(texts.read_what_is_sent)), who));
     Page(rows)
 }
 
@@ -54,7 +61,8 @@ mod tests {
     #[test]
     fn nothing_is_kept_until_they_want_it() {
         let (page, usual, mut own) = (shown(), Settings::default(), Own::default());
-        assert_eq!(page.words(), [KEEP, RECORD, "What is sent"]);
+        let who = "Dardo sends the words it hears and pictures of your screen to Anthropic.";
+        assert_eq!(page.words(), [KEEP, RECORD, "What is sent", who]);
         assert!(!page.is_on(KEEP) && !page.is_on(RECORD));
         page.turn(KEEP, true, &mut own);
         page.turn(RECORD, true, &mut own);

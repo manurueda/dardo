@@ -25,8 +25,6 @@ few = "n % 100 = 3..4"
 # en: Tell your Mac what to do
 title = "Povejte Macu, kaj naj naredi"
 
-# en: Think with Claude Code
-think = "Razmišljanje s Claude Code"
 # en: Hear you
 hear = "Poslušanje vašega glasu"
 # en: Click and type for you
@@ -55,7 +53,7 @@ starting = "Zaganja se"
 # en: Loading, {percent}%
 loading = "Nalaganje, {percent} %"
 # en: Needs you
-needs_you = "Potrebuje vas"
+needs_you = "Na vrsti ste"
 # en: No internet
 offline = "Ni interneta"
 # en: Muted
@@ -78,7 +76,7 @@ live = "Poslušanje"
 # en: Press the keys
 press_the_keys = "Pritisnite tipke"
 # en: Try again
-try_again = "Poskusi znova"
+try_again = "Znova"
 # en: Read
 read = "Preberi"
 # en: Say “open Notes”
@@ -87,8 +85,6 @@ say_something = "Recite »open Notes«"
 records = "Snema vaš glas"
 # en: Settings
 settings = "Nastavitve"
-# en: Open the settings
-open_the_settings = "Odpri nastavitve"
 # en: Quit
 quit = "Zapri Dardo"
 
@@ -106,6 +102,22 @@ tokens_cached = "Od prebranega je {tokens} prišlo iz predpomnilnika."
 tokens_price = "Po cenah API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "Po cenah API. Vaš paket to krije."
+# en: Not working
+not_working = "Ne deluje"
+# en: Signed out of {name}
+signed_out = "Niste vpisani v {name}"
+# en: Claude Code is missing
+no_claude = "Manjka Claude Code"
+# en: Installing Claude Code
+installing = "Namešča Claude Code"
+# en: Some apps are not allowed
+some_apps = "Nedovoljene aplikacije"
+# en: The lid is closed
+lid = "Pokrov je zaprt"
+# en: Open the lid or connect a microphone
+lid_alone = "Odprite pokrov ali priključite mikrofon"
+# en: Change microphone
+change_microphone = "Drug mikrofon"
 
 [light]
 # en: Lit: I hear you
@@ -691,6 +703,18 @@ are_of_macos = "macOS uporablja {keys} za {does}."
 dictates = "Dvakrat Control zažene narekovanje v sistemu macOS. Izberite druge tipke ali pa to izklopite v Nastavitvah sistema > Tipkovnica."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "{keys} uporablja druga aplikacija. Izberite druge tipke."
+# en: These keys are taken
+not_free = "Tipke so zasedene"
+# en: macOS uses {keys}
+macos_has_them = "macOS uporablja {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo že uporablja {keys}"
+# en: Press another key with them
+needs_another = "Skupaj z njimi pritisnite še eno tipko"
+# en: Esc stops everything
+esc_stops = "Esc ustavi vse"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "Dodajte ⌃, ⌥ ali ⌘"
 
 [keys.names]
 # en: Control

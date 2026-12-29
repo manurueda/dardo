@@ -20,6 +20,7 @@ mod look;
 mod make;
 mod marks;
 mod menu;
+mod minds;
 mod mirror;
 mod photo;
 mod phrase;

@@ -10,8 +10,8 @@ use super::plates::edged;
 use super::shapes::{area, blend, capsule, fill, glowing, plate, within};
 use super::symbols::{put, symbol};
 use super::words::Setting;
-use super::{keys, marks, phrase, signs, tile};
-use crate::page::{Mark, Phrase, Sign, Style, ToPress};
+use super::{keys, marks, minds, phrase, row, signs, tile};
+use crate::page::{Badge, How, Mark, Phrase, Sign, Style, ToPress};
 
 pub const HEIGHT: f64 = 28.0;
 /// Of the corners of what lies under a row when it is lit.
@@ -26,6 +26,8 @@ pub const GAP: f64 = 10.0;
 const AROUND: [f64; 2] = [2.0, 5.0];
 /// The sign of a way, and from there to its words.
 const SIGN: f64 = 16.0;
+/// The same before small words.
+const SMALL: f64 = 14.0;
 const NEAR: f64 = 7.0;
 /// Where the tile of a page is in its row, and where the words begin.
 const TILE: [f64; 2] = [8.0, 5.0];
@@ -39,6 +41,9 @@ pub enum Face {
     Plain,
     /// The one thing to do on a page.
     Primary,
+    /// Small words, on nothing until the pointer comes: for what is seldom
+    /// wanted.
+    Small,
     /// Words in a capsule, and a sign that there are others.
     Choice,
     /// The same with keys to press in place of the words. It lies on nothing
@@ -57,6 +62,10 @@ pub enum Face {
     /// All of a row about something that one can say. One sees its button only
     /// while the pointer or the keyboard is there.
     Phrase,
+    /// Who could think, on a key. `is_small`: one of the others of the table, on a tile.
+    Mind {
+        is_small: bool,
+    },
 }
 
 /// What is on it.
@@ -73,10 +82,15 @@ pub struct On {
     pub note: String,
     /// In place of all that.
     pub phrase: Option<Phrase>,
+    /// On the key of who could think: their sign, how that one stands, and whether Tab stops there.
+    pub badge: Option<Badge>,
+    pub how: How,
+    pub stops: bool,
 }
 
 /// Where all that is on a row stands.
 struct Laid {
+    sign: Option<(Sign, NSRect)>,
     /// They have what the others leave.
     words: NSRect,
     mark: Option<(Mark, NSRect)>,
@@ -91,6 +105,11 @@ impl On {
 
     fn lay(&self, room: NSRect) -> Laid {
         let mut words = room;
+        let sign = self.sign.map(|sign| {
+            words.origin.x += row::IN;
+            words.size.width -= row::IN;
+            (sign, area(room.min().x, room.min().y, row::SIGN, room.size.height))
+        });
         let mut take = |width: f64, gap: f64| {
             words.size.width -= width;
             let taken = area(words.max().x, room.origin.y, width, room.size.height);
@@ -104,7 +123,12 @@ impl On {
             None => take(width, GAP),
         };
         let mark = self.mark.map(|mark| (mark, take(marks::SIDE, GAP)));
-        Laid { words, mark, note }
+        Laid {
+            sign,
+            words,
+            mark,
+            note,
+        }
     }
 }
 
@@ -121,12 +145,17 @@ pub struct State {
 
 impl State {
     /// What is under it, unless it rests.
-    fn ground(self) -> Option<Shade> {
+    pub fn ground(self) -> Option<Shade> {
         match self {
             State { is_down: true, .. } => Some(PRESSED[2]),
             State { is_near: true, .. } => Some(PRESSED[1]),
             _ => None,
         }
+    }
+
+    /// What lights up can be read at least as well as before.
+    fn lit(self, ink: Shade) -> Shade {
+        self.ground().map_or(ink, |_| INK.faded(0.8))
     }
 }
 
@@ -138,12 +167,17 @@ impl Face {
             Face::Plain | Face::Choice | Face::Keys | Face::Way | Face::Page(_) => body.weighing(Weight::Medium),
             Face::Primary => body.weighing(Weight::Medium).inked(ON_INK),
             Face::Row | Face::Switch | Face::Phrase => body,
-            Face::Quiet => small(),
+            Face::Quiet | Face::Small | Face::Mind { .. } => small(),
         }
     }
 
     fn setting_of(self, on: &On) -> Setting {
-        self.setting().wrapped(on.row.is_some())
+        let setting = self.setting().wrapped(on.row.is_some());
+        // With a sign it leads somewhere, and is no line of a list.
+        match self == Face::Row && on.sign.is_some() {
+            true => setting.weighing(Weight::Medium),
+            false => setting,
+        }
     }
 
     /// At both sides of what is on it.
@@ -151,9 +185,9 @@ impl Face {
         match self {
             Face::Plain | Face::Primary | Face::Choice => 14.0,
             Face::Row | Face::Quiet | Face::Phrase => 10.0,
-            Face::Page(_) | Face::Way => 8.0,
+            Face::Page(_) | Face::Way | Face::Small => 8.0,
             Face::Keys => 6.0,
-            Face::Switch => 0.0,
+            Face::Switch | Face::Mind { .. } => 0.0,
         }
     }
 
@@ -165,6 +199,7 @@ impl Face {
             Face::Phrase => (5.0, self.pad()),
             // The light around a key, and a little air.
             Face::Keys => (6.0, self.pad()),
+            Face::Small => (0.0, self.pad()),
             _ => (0.0, 0.0),
         };
         NSEdgeInsets {
@@ -185,16 +220,24 @@ impl Face {
         matches!(self, Face::Page(_) | Face::Way)
     }
 
+    /// How large the one before its words is.
+    fn sign(self) -> f64 {
+        if self == Face::Small { SMALL } else { SIGN }
+    }
+
     /// Of the room that it counts with.
     pub fn size(self, on: &On) -> NSSize {
         let beside = match self {
             Face::Switch => return SWITCH,
+            Face::Mind { is_small } => return minds::size(on, is_small),
             // It has all of the line.
             Face::Phrase => return NSSize::new(0.0, phrase::HIGH),
             Face::Choice | Face::Keys => GAP + OTHERS,
             Face::Page(_) => NAMED - self.pad(),
             Face::Way => SIGN + NEAR,
-            _ => 0.0,
+            Face::Row | Face::Quiet => on.sign.map_or(0.0, |_| row::IN),
+
+            _ => on.sign.map_or(0.0, |_| self.sign() + NEAR),
         };
         let setting = self.setting_of(on);
         let inside = match (&on.keys, on.row) {
@@ -219,6 +262,7 @@ impl Face {
             Face::Keys => plate(whole, LIT),
             Face::Page(_) => plate(whole, PAGE),
             Face::Way => capsule(lens(whole)),
+            Face::Mind { is_small } => minds::outline(whole, is_small),
             _ => capsule(whole),
         }
     }
@@ -236,10 +280,22 @@ impl Face {
             whole.size.width - 2.0 * pad,
             whole.size.height,
         );
+        // What is left for the words behind the sign, if there is one.
+        let behind = |ink: Shade| {
+            let Some(sign) = on.sign else { return inside };
+            let at = |left: f64, wide: f64| area(inside.min().x + left, whole.min().y, wide, whole.size.height);
+            let (side, ink) = (self.sign(), if state.is_enabled { ink } else { ink.faded(DISABLED) });
+            signs::draw(sign, at(0.0, side), side, ink);
+            at(side + NEAR, inside.size.width - side - NEAR)
+        };
         match self {
             Face::Plain | Face::Choice => {
                 pill(whole, state.ground().unwrap_or(PRESSED[0]), state.theme);
-                let room = if self == Face::Choice { others(inside) } else { inside };
+                let room = if self == Face::Choice {
+                    others(inside)
+                } else {
+                    behind(setting.ink)
+                };
                 write(&on.words, setting.ink, room);
             }
             Face::Keys => {
@@ -264,15 +320,29 @@ impl Face {
                     _ => 1.0,
                 };
                 fill(&capsule(whole), INK.faded(share));
-                write(&on.words, setting.ink, inside);
+                write(&on.words, setting.ink, behind(setting.ink));
+            }
+            Face::Small => {
+                if let Some(shade) = state.ground() {
+                    fill(&capsule(whole), shade);
+                }
+                let ink = state.lit(PALE);
+                write(&on.words, ink, behind(ink));
             }
             Face::Row | Face::Quiet => {
                 if let Some(shade) = state.ground() {
                     fill(&plate(whole, LIT), shade);
                 }
-                // What lights up can be read at least as well as before.
-                let ink = state.ground().map_or(PALE, |_| INK.faded(0.8));
-                let Laid { words, mark, note } = on.lay(inside);
+                let ink = state.lit(PALE);
+                let Laid {
+                    sign,
+                    words,
+                    mark,
+                    note,
+                } = on.lay(inside);
+                if let Some((sign, place)) = sign {
+                    signs::draw(sign, place, row::SIGN, INK);
+                }
                 small().inked(ink).write(&on.note, note, state.theme);
                 if let Some((mark, place)) = mark {
                     marks::draw(mark, place);
@@ -318,6 +388,7 @@ impl Face {
                 write(&on.words, ink, at(left + SIGN + NEAR, wide));
             }
             Face::Switch => switch(whole, state),
+            Face::Mind { is_small } => minds::draw(on, whole, is_small, state),
             Face::Phrase => {
                 if let Some(phrase) = &on.phrase {
                     phrase::draw(phrase, whole, inside, state);

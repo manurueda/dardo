@@ -12,10 +12,20 @@ use crate::page::Sign;
 /// The square that they are drawn in, and how thick a line is there.
 const SQUARE: f64 = 18.0;
 const LINE: f64 = 1.4;
+const THIN: f64 = 1.15;
 
 /// In the middle of an area, so large.
 pub fn draw(sign: Sign, whole: NSRect, side: f64, ink: Shade) {
-    let draw = || draw_lines(sign, whole, side, ink);
+    draw_with(LINE, sign, whole, side, ink);
+}
+
+/// A large one, whose lines would be too heavy.
+pub fn draw_thin(sign: Sign, whole: NSRect, side: f64, ink: Shade) {
+    draw_with(THIN, sign, whole, side, ink);
+}
+
+fn draw_with(line: f64, sign: Sign, whole: NSRect, side: f64, ink: Shade) {
+    let draw = || draw_lines(line, sign, whole, side, ink);
     match sign {
         // Its lines begin where one begins to read.
         Sign::List => draw(),
@@ -23,10 +33,10 @@ pub fn draw(sign: Sign, whole: NSRect, side: f64, ink: Shade) {
     }
 }
 
-fn draw_lines(sign: Sign, whole: NSRect, side: f64, ink: Shade) {
+fn draw_lines(line: f64, sign: Sign, whole: NSRect, side: f64, ink: Shade) {
     let placed = |written: &str| placed(written, whole, side, SQUARE);
     let lines = placed(lines(sign));
-    lines.setLineWidth(LINE * side / SQUARE);
+    lines.setLineWidth(line * side / SQUARE);
     lines.setLineCapStyle(NSLineCapStyle::Round);
     lines.setLineJoinStyle(NSLineJoinStyle::Round);
     ink.color().setStroke();
@@ -161,6 +171,27 @@ fn lines(sign: Sign) -> &'static str {
         Sign::Record => "O9 9 6.4",
         Sign::Find => "O8 8 5M11.8 11.8L15.2 15.2",
         Sign::Tick => "M3.6 9.6L7.2 13.2L14.4 5.4",
+        Sign::Mac => "R3.2 3.6 11.6 8.2 1.5M1.7 14.4L16.3 14.4",
+        Sign::Server => {
+            "R2.6 2.9 12.8 5.2 1.7R2.6 9.9 12.8 5.2 1.7M5.6 5.5L5.61 5.5M8.4 5.5L8.41 5.5M5.6 12.5L5.61 12.5\
+M8.4 12.5L8.41 12.5"
+        }
+        // Dots and nothing else.
+        Sign::Others => "",
+        Sign::Gear => {
+            "M7.67 3.66L7.86 1.79C8.62 1.67 9.38 1.67 10.14 1.79L10.33 3.66C10.86 3.79 11.36 4.01 11.83 4.29\
+             L13.29 3.09C13.91 3.54 14.46 4.09 14.91 4.71L13.71 6.17C13.99 6.64 14.21 7.14 14.34 7.67\
+             L16.21 7.86C16.33 8.62 16.33 9.38 16.21 10.14L14.34 10.33C14.21 10.86 13.99 11.36 13.71 11.83\
+             L14.91 13.29C14.46 13.91 13.91 14.46 13.29 14.91L11.83 13.71C11.36 13.99 10.86 14.21 10.33 14.34\
+             L10.14 16.21C9.38 16.33 8.62 16.33 7.86 16.21L7.67 14.34C7.14 14.21 6.64 13.99 6.17 13.71\
+             L4.71 14.91C4.09 14.46 3.54 13.91 3.09 13.29L4.29 11.83C4.01 11.36 3.79 10.86 3.66 10.33\
+             L1.79 10.14C1.67 9.38 1.67 8.62 1.79 7.86L3.66 7.67C3.79 7.14 4.01 6.64 4.29 6.17\
+             L3.09 4.71C3.54 4.09 4.09 3.54 4.71 3.09L6.17 4.29C6.64 4.01 7.14 3.79 7.67 3.66ZO9 9 2.3"
+        }
+        Sign::Power => {
+            "M12.69 4.97C14.71 6.55 15.5 9.23 14.67 11.65C13.84 14.07 11.56 15.7 9 15.7\
+             C6.44 15.7 4.16 14.07 3.33 11.65C2.5 9.23 3.29 6.55 5.31 4.97M9 2.3L9 8.4"
+        }
     }
 }
 
@@ -169,6 +200,7 @@ fn dot(sign: Sign) -> Option<&'static str> {
     match sign {
         Sign::Ask => Some("O9 12.5 0.85"),
         Sign::Record => Some("O9 9 2.7"),
+        Sign::Others => Some("O4 9 1.35O9 9 1.35O14 9 1.35"),
         _ => None,
     }
 }
@@ -177,10 +209,16 @@ fn dot(sign: Sign) -> Option<&'static str> {
 mod tests {
     use super::*;
 
+    /// Its lines, if it has any, and then its dots.
+    fn drawn(sign: Sign) -> Vec<&'static str> {
+        let lines = Some(lines(sign)).filter(|_| sign != Sign::Others);
+        lines.into_iter().chain(dot(sign)).collect()
+    }
+
     #[test]
     fn each_is_written_as_it_is_read() {
         for sign in Sign::ALL {
-            for written in [lines(sign)].into_iter().chain(dot(sign)) {
+            for written in drawn(sign) {
                 assert!(!written.is_empty(), "{sign:?}");
                 for (what, numbers) in parts(written) {
                     let many = match what {
@@ -200,7 +238,7 @@ mod tests {
     #[test]
     fn each_has_room_for_its_line_in_the_square() {
         for sign in Sign::ALL {
-            let bounds = path(lines(sign)).bounds();
+            let bounds = path(drawn(sign)[0]).bounds();
             let ends = [
                 bounds.min().x,
                 bounds.min().y,

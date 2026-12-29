@@ -199,6 +199,17 @@ impl Shortcut {
 }
 
 impl Refusal {
+    /// Beside the keys, where `words` have no room.
+    pub fn in_a_line(&self, texts: &Texts) -> String {
+        match self {
+            Refusal::OneAlone => texts.needs_another.into(),
+            Refusal::Esc => texts.esc_stops.into(),
+            Refusal::IsOurs(keys) => texts.dardo_has_them(&keys.shown(&texts.names)),
+            Refusal::WouldType => texts.needs_one_of.into(),
+            Refusal::IsOfMacos(keys, _) => texts.macos_has_them(&keys.shown(&texts.names)),
+        }
+    }
+
     pub fn words(&self, texts: &Texts) -> String {
         match self {
             Refusal::OneAlone => texts.one_alone.into(),
@@ -498,6 +509,10 @@ mod tests {
             let refusal = Shortcut::of(text).refusal(&[Shortcut::open()]);
             refusal.expect(text).words(english())
         };
+        let short = |text: &str| {
+            let refusal = Shortcut::of(text).refusal(&[Shortcut::open()]);
+            refusal.expect(text).in_a_line(english())
+        };
         for (text, _) in TAKEN {
             assert!(why(text).contains(" is used by macOS for "), "{text}");
         }
@@ -505,6 +520,10 @@ mod tests {
         assert!(why("control+escape").contains("Esc twice"));
         assert!(why("k").contains("normal typing") && why("shift+k").contains("normal typing"));
         assert!(why("shift+cmd+space").contains("already a Dardo shortcut"));
+        assert_eq!(short("cmd+space"), "macOS uses ⌘Space");
+        assert_eq!(short("control+escape"), "Esc stops everything");
+        assert_eq!(short("k"), "Add ⌃, ⌥ or ⌘");
+        assert_eq!(short("shift+cmd+space"), "Dardo uses ⇧⌘Space already");
         for fine in ["f13", "option+cmd+k", "control+option+cmd+.", "control+shift+space"] {
             assert_eq!(Shortcut::of(fine).refusal(&[Shortcut::open()]), None);
         }

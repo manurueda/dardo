@@ -204,7 +204,7 @@ impl Trouble {
 
     /// `None`: the other sentence says it, or they look at it.
     fn step(&self, texts: &Texts) -> Option<String> {
-        let (says, page) = (&texts.unready, texts.window.models);
+        let (says, page) = (&texts.unready, texts.window.general);
         let quoted = |words: &str| texts.writing.quoted(words);
         let type_it = |command: String| says.type_it(&quoted(&command));
         let another = |id: &str, choose_in: &Where| match choose_in {
@@ -398,7 +398,7 @@ mod tests {
             (openai.no_key(Where::Here), "OpenAI needs a key."),
             (
                 openai.no_key(SETTINGS),
-                "OpenAI needs a key. Give it one in the settings, under Models.",
+                "OpenAI needs a key. Give it one in the settings, under General.",
             ),
             (
                 openai.no_key(Where::default()),
@@ -419,7 +419,7 @@ mod tests {
             ),
             (
                 model(SETTINGS),
-                "OpenAI has no model “gpt-x”, or not for you. Take another one in the settings, under Models.",
+                "OpenAI has no model “gpt-x”, or not for you. Take another one in the settings, under General.",
             ),
             (
                 blind(Where::Here),
@@ -556,7 +556,7 @@ mod tests {
             ),
             (
                 no_room("groq"),
-                "“m” has too little room for all that Dardo tells it. Take another one in the settings, under Models.",
+                "“m” has too little room for all that Dardo tells it. Take another one in the settings, under General.",
             ),
         ] {
             assert_eq!(trouble.to_string(), says);
@@ -591,7 +591,7 @@ mod tests {
         let spanish = Written::of("es").unwrap().texts();
         assert_eq!(
             of("xai").no_key(SETTINGS).told(spanish),
-            "Grok necesita una clave. Dásela en los ajustes, en Modelos."
+            "Grok necesita una clave. Dásela en los ajustes, en General."
         );
     }
 

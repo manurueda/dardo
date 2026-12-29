@@ -3,7 +3,8 @@
 //! that end in "1x" are as on a display with one pixel for each point, and what
 //! stands before "light" or "dark" is the language.
 //!
-//! `cargo run -p dardo-ui --example shots -- <folder> [en,es]`: in all languages, or in these.
+//! `cargo run -p dardo-ui --example shots -- <folder> [en,es] [general,minds]`: in all languages, or in these. All windows,
+//! or those whose name begins so.
 
 #[cfg(not(target_os = "macos"))]
 fn main() {}
@@ -19,7 +20,7 @@ fn main() {
     use dardo_protocol::Label;
     use dardo_protocol::brain::{RepeatState, Tokens};
     use dardo_ui::testing::host::Display;
-    use dardo_ui::testing::{Act, Draft, OffScreen, Own, Shown, Window, Windows, in_the_menu_bar, samples};
+    use dardo_ui::testing::{Act, Draft, OffScreen, Own, Shown, Window, Windows, choosing, in_the_menu_bar, samples};
     use objc2::MainThreadMarker;
     use objc2::rc::Retained;
     use objc2_app_kit::{NSAccessibility, NSView};
@@ -49,13 +50,18 @@ fn main() {
         let codes = codes.as_deref();
         codes.is_none_or(|codes| codes.split(',').any(|code| code == language.code()))
     };
+    let names = std::env::args().nth(3);
+    let is_wanted = |name: &str| {
+        let names = names.as_deref();
+        names.is_none_or(|names| names.split(',').any(|begins| name.starts_with(begins)))
+    };
     // `lit`: so many rows down is the one under the pointer.
     let shoot_under_the_menu_bar = |name: &str, shown: Shown, view: &View, own: &mut Own, lit: usize| {
+        if !is_wanted(name) {
+            return;
+        }
         for language in Written::all().filter(is_asked) {
-            let view = View {
-                shown_in: Some(language),
-                ..view.clone()
-            };
+            let view = samples::shown_in(language, view);
             own.clock.language = view.shown_in;
             let windows = Windows::new(act.clone(), Rc::new(|| {}), mtm);
             windows.show(shown.content(&view, own), true);
@@ -117,6 +123,7 @@ fn main() {
         ("muted", samples::muted(), 0),
         ("holds", samples::holds(), 0),
         ("on-a-call", samples::on_a_call(), 0),
+        ("lid", samples::shut(), 0),
         ("broken", samples::broken(), 0),
         ("loading", samples::loading(), 0),
         ("no-internet", samples::without_internet(), 0),
@@ -134,7 +141,16 @@ fn main() {
         ("keys-three", with_keys("option+cmd+k"), 0),
         ("keys-most", with_keys("control+option+shift+cmd+space"), 0),
         ("no-claude", samples::without_claude(program, false), 0),
-        ("signed-out", samples::without_claude(sign_in, false), 0),
+        (
+            "no-program",
+            samples::lacking("claude-code", program, false, samples::ready()),
+            0,
+        ),
+        (
+            "signed-out",
+            samples::lacking("chatgpt", sign_in, false, samples::ready()),
+            0,
+        ),
         ("installed", samples::installed(), 0),
         ("allowing", samples::allowing(), 0),
         ("refused", samples::refused(), 0),
@@ -177,8 +193,11 @@ fn main() {
         ("repeats-3", samples::repeating(3)),
         ("repeats-now", is_at_it(samples::repeating(1))),
     ] {
-        let (button, size) = in_the_menu_bar(&view, &own, mtm);
-        save(format!("icon-{name}"), OffScreen::new(&button, size, mtm));
+        let name = format!("icon-{name}");
+        if is_wanted(&name) {
+            let (button, size) = in_the_menu_bar(&view, &own, mtm);
+            save(name, OffScreen::new(&button, size, mtm));
+        }
     }
 
     /// The first row that can be tried.
@@ -190,11 +209,11 @@ fn main() {
         view.subviews().iter().find_map(|view| tried(&view, title))
     }
     let shoot = |name: &str, window: Window, view: &View, mut own: Own| {
+        if !is_wanted(name) {
+            return;
+        }
         for language in Written::all().filter(is_asked) {
-            let view = View {
-                shown_in: Some(language),
-                ..view.clone()
-            };
+            let view = samples::shown_in(language, view);
             own.clock.language = view.shown_in;
             let windows = Windows::new(act.clone(), Rc::new(|| {}), mtm);
             let frame = windows.turn_to(window);
@@ -274,6 +293,11 @@ fn main() {
     ] {
         shoot(name, Window::General, &view, samples::own());
     }
+    // Somebody else is to think, and what is missing for that comes under the keys.
+    for (name, view, own) in choosing::states() {
+        shoot(&format!("minds-{name}"), Window::General, &view, own);
+    }
+
     for (name, view) in [
         ("before-counts-down", ready.clone()),
         ("before-asks", with(|settings| settings.act(Before::Asks))),
@@ -314,19 +338,31 @@ fn main() {
     }
 
     let without_claude = samples::without_claude;
-    for (name, view) in [
-        ("no-claude", without_claude(program, false)),
-        ("claude-comes", without_claude(program, true)),
-        ("claude-offline", samples::offline()),
-        ("signed-out", without_claude(sign_in, false)),
-        ("signs-in", without_claude(sign_in, true)),
-        ("claude-is-here", without_claude(None, false)),
-        ("asks", samples::installed()),
-        ("allowing", samples::allowing()),
-        ("refused", samples::refused()),
-        ("stale", samples::stale()),
-        ("done", samples::ready()),
+    // Nobody thinks yet, and they press a key.
+    let new = without_claude(program, false);
+    let wants = |name: &str| samples::wants(name, &new);
+    let mut installs = wants("Claude Code");
+    samples::general(&new, &installs).press("Install Claude Code", &mut installs);
+    for (name, view, own) in [
+        ("nobody", new.clone(), samples::own()),
+        ("wants-claude", new.clone(), wants("Claude Code")),
+        ("wants-chatgpt", new.clone(), wants("ChatGPT")),
+        ("wants-gemini", new.clone(), wants("Gemini")),
+        ("wants-others", new.clone(), wants("Others")),
+        ("claude-comes", without_claude(program, true), installs),
+        ("claude-offline", samples::offline(), wants("Claude Code")),
+        ("signed-out", without_claude(sign_in, false), wants("Claude Code")),
+        (
+            "signed-out-later",
+            samples::lacking("claude-code", sign_in, false, samples::ready()),
+            samples::own(),
+        ),
+        ("asks", samples::installed(), samples::own()),
+        ("allowing", samples::allowing(), samples::own()),
+        ("refused", samples::refused(), samples::own()),
+        ("stale", samples::stale(), samples::own()),
+        ("done", samples::ready(), samples::own()),
     ] {
-        shoot(&format!("first-{name}"), Window::FirstSteps, &view, samples::own());
+        shoot(&format!("first-{name}"), Window::FirstSteps, &view, own);
     }
 }

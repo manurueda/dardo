@@ -23,8 +23,6 @@ one = "n = 0..1"
 # en: Tell your Mac what to do
 title = "ਆਪਣੇ Mac ਨੂੰ ਦੱਸੋ ਕਿ ਕੀ ਕਰਨਾ ਹੈ"
 
-# en: Think with Claude Code
-think = "Claude Code ਦੀ ਮਦਦ ਨਾਲ ਸੋਚਣਾ"
 # en: Hear you
 hear = "ਤੁਹਾਡੀ ਗੱਲ ਸੁਣਨਾ"
 # en: Click and type for you
@@ -76,7 +74,7 @@ live = "ਸੁਣਨਾ"
 # en: Press the keys
 press_the_keys = "ਬਟਨ ਦਬਾਓ"
 # en: Try again
-try_again = "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ"
+try_again = "ਦੁਬਾਰਾ"
 # en: Read
 read = "ਪੜ੍ਹੋ"
 # en: Say “open Notes”
@@ -85,8 +83,6 @@ say_something = "“open Notes” ਬੋਲੋ"
 records = "ਤੁਹਾਡੀ ਆਵਾਜ਼ ਰਿਕਾਰਡ ਹੋ ਰਹੀ ਹੈ"
 # en: Settings
 settings = "ਸੈਟਿੰਗਾਂ"
-# en: Open the settings
-open_the_settings = "ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ"
 # en: Quit
 quit = "ਬੰਦ ਕਰੋ"
 
@@ -104,6 +100,22 @@ tokens_cached = "ਇਸਨੇ ਜੋ ਪੜ੍ਹਿਆ, ਉਸ ਵਿੱਚੋ�
 tokens_price = "API ਦੀਆਂ ਕੀਮਤਾਂ ਦੇ ਹਿਸਾਬ ਨਾਲ।"
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "API ਦੀਆਂ ਕੀਮਤਾਂ ਦੇ ਹਿਸਾਬ ਨਾਲ। ਇਹ ਤੁਹਾਡੇ ਪਲਾਨ ਵਿੱਚ ਸ਼ਾਮਲ ਹੈ।"
+# en: Not working
+not_working = "ਕੰਮ ਨਹੀਂ ਕਰ ਰਿਹਾ"
+# en: Signed out of {name}
+signed_out = "{name} ਵਿੱਚ ਸਾਈਨ ਇਨ ਨਹੀਂ ਹੈ"
+# en: Claude Code is missing
+no_claude = "Claude Code ਨਹੀਂ ਹੈ"
+# en: Installing Claude Code
+installing = "Claude Code ਇੰਸਟਾਲ ਹੋ ਰਿਹਾ ਹੈ"
+# en: Some apps are not allowed
+some_apps = "ਕੁਝ ਐਪਾਂ ਨੂੰ ਇਜਾਜ਼ਤ ਨਹੀਂ"
+# en: The lid is closed
+lid = "ਢੱਕਣ ਬੰਦ ਹੈ"
+# en: Open the lid or connect a microphone
+lid_alone = "ਢੱਕਣ ਖੋਲ੍ਹੋ ਜਾਂ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਲਗਾਓ"
+# en: Change microphone
+change_microphone = "ਹੋਰ ਮਾਈਕ੍ਰੋਫ਼ੋਨ"
 
 [light]
 # en: Lit: I hear you
@@ -673,6 +685,18 @@ are_of_macos = "macOS {does} ਲਈ {keys} ਵਰਤਦਾ ਹੈ।"
 dictates = "Control ਦੋ ਵਾਰ ਦਬਾਉਣ ’ਤੇ macOS ਆਪਣੀ ਡਿਕਟੇਸ਼ਨ ਸ਼ੁਰੂ ਕਰਦਾ ਹੈ। ਹੋਰ ਬਟਨ ਚੁਣੋ, ਜਾਂ ਉਸਨੂੰ System Settings > Keyboard ਵਿੱਚ ਬੰਦ ਕਰੋ।"
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "ਕੋਈ ਹੋਰ ਐਪ {keys} ਵਰਤ ਰਹੀ ਹੈ। ਹੋਰ ਬਟਨ ਚੁਣੋ।"
+# en: These keys are taken
+not_free = "ਇਹ ਬਟਨ ਵਰਤੋਂ ਵਿੱਚ ਹਨ"
+# en: macOS uses {keys}
+macos_has_them = "macOS {keys} ਵਰਤਦਾ ਹੈ"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo ਪਹਿਲਾਂ ਹੀ {keys} ਵਰਤਦਾ ਹੈ"
+# en: Press another key with them
+needs_another = "ਇਨ੍ਹਾਂ ਨਾਲ ਕੋਈ ਹੋਰ ਬਟਨ ਵੀ ਦਬਾਓ"
+# en: Esc stops everything
+esc_stops = "Esc ਸਭ ਕੁਝ ਰੋਕ ਦਿੰਦਾ ਹੈ"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "⌃, ⌥ ਜਾਂ ⌘ ਵੀ ਜੋੜੋ"
 
 [keys.names]
 # en: Control

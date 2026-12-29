@@ -96,9 +96,9 @@ Dardo versteht 14 Sprachen. „Öffne Notizen“, „scroll runter“ und „dr�
 
 Das Fenster öffnest du im Menü mit **Einstellungen**. Darin steht, was du sagen kannst, vieles davon mit einem Knopf zum Ausprobieren. Auch deine Wörter findest du da, deine Kürzel, was jede neue Version gebracht hat und alles, worum du gebeten hast, Schritt für Schritt.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Das Menü von Dardo: wie es ihm geht, mit den Tasten und dem Schalter für sein Mikrofon, worum er zuletzt gebeten wurde, die Tokens von heute, Settings und Quit" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/de/word-dark.webp"><img src="../../assets/readme/de/word-light.webp" alt="Ein Wort genügt." width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Das Menü von Dardo: wie es ihm geht, mit den Tasten und dem Schalter für sein Mikrofon, was schiefgegangen ist, Settings, wie viel er von Claude und an Tokens verbraucht hat, und Quit" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/de/word-dark.webp"><img src="../../assets/readme/de/word-light.webp" alt="Ein Wort genügt." width="410"></picture>
 
-Klick auf den Pfeil in der Menüleiste. Da steht, worum du zuletzt gebeten hast, was schiefgegangen ist und was Dardo heute verbraucht hat. Der Schalter oben macht sein Mikrofon aus, zweimal Control auch. Was er gerade tut, läuft weiter.
+Klick auf den Pfeil in der Menüleiste. Da steht, wie es ihm geht, was schiefgegangen ist und was er heute verbraucht hat. Der Schalter oben macht sein Mikrofon aus, zweimal Control auch. Was er gerade tut, läuft weiter.
 
 </div>
 </details>

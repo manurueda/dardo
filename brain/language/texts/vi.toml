@@ -20,8 +20,6 @@ halves = ["SA", "CH"]
 # en: Tell your Mac what to do
 title = "Nói cho máy Mac biết cần làm gì"
 
-# en: Think with Claude Code
-think = "Suy nghĩ bằng Claude Code"
 # en: Hear you
 hear = "Nghe bạn nói"
 # en: Click and type for you
@@ -82,8 +80,6 @@ say_something = "Hãy nói “mở Ghi chú”"
 records = "Đang ghi âm giọng bạn"
 # en: Settings
 settings = "Cài đặt"
-# en: Open the settings
-open_the_settings = "Mở cài đặt"
 # en: Quit
 quit = "Thoát"
 
@@ -101,6 +97,22 @@ tokens_cached = "{tokens} trong số đã đọc là từ bộ nhớ đệm."
 tokens_price = "Tính theo giá API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "Tính theo giá API. Gói của bạn đã bao gồm."
+# en: Not working
+not_working = "Không hoạt động"
+# en: Signed out of {name}
+signed_out = "Đã đăng xuất khỏi {name}"
+# en: Claude Code is missing
+no_claude = "Chưa có Claude Code"
+# en: Installing Claude Code
+installing = "Đang cài đặt Claude Code"
+# en: Some apps are not allowed
+some_apps = "Có ứng dụng chưa được phép"
+# en: The lid is closed
+lid = "Nắp máy đang đóng"
+# en: Open the lid or connect a microphone
+lid_alone = "Mở nắp máy hoặc kết nối micrô"
+# en: Change microphone
+change_microphone = "Đổi micrô"
 
 [light]
 # en: Lit: I hear you
@@ -146,7 +158,7 @@ some_apps_only.full = "macOS chỉ cho Dardo dùng những ứng dụng bạn đ
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "Dardo không biết khi nào bạn dùng chuột hoặc bàn phím. Trong Cài đặt hệ thống > Quyền riêng tư & Bảo mật > Giám sát đầu vào, hãy bật Dardo (không phải terminal của bạn). Đã bật rồi? Hãy dùng - để xóa Dardo khỏi đó, rồi thoát Dardo và mở lại."
 # en: Dardo could not stop for you
-cannot_be_stopped = "Dardo sẽ không dừng được khi bạn bảo"
+cannot_be_stopped = "Dardo sẽ không dừng được"
 # en: Your settings file has a mistake
 settings_file = "Tệp cài đặt của bạn có lỗi"
 # en: The model does not start
@@ -662,6 +674,18 @@ are_of_macos = "macOS dùng {keys} để {does}."
 dictates = "Khi nhấn Control hai lần, macOS bật Đọc chính tả của mình. Hãy chọn phím khác, hoặc tắt tính năng đó trong Cài đặt hệ thống > Bàn phím."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Một ứng dụng khác đang dùng {keys}. Hãy chọn phím khác."
+# en: These keys are taken
+not_free = "Phím đã được dùng"
+# en: macOS uses {keys}
+macos_has_them = "macOS dùng {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo đã dùng {keys}"
+# en: Press another key with them
+needs_another = "Nhấn thêm một phím khác cùng lúc"
+# en: Esc stops everything
+esc_stops = "Esc dừng mọi thứ"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "Hãy thêm ⌃, ⌥ hoặc ⌘"
 
 [keys.names]
 # en: Control

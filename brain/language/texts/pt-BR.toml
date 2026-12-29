@@ -24,8 +24,6 @@ one = "n = 0..1"
 # en: Tell your Mac what to do
 title = "Diga ao seu Mac o que fazer"
 
-# en: Think with Claude Code
-think = "Pensar com o Claude Code"
 # en: Hear you
 hear = "Ouvir você"
 # en: Click and type for you
@@ -77,7 +75,7 @@ live = "Ouvir"
 # en: Press the keys
 press_the_keys = "Aperte as teclas"
 # en: Try again
-try_again = "Tentar de novo"
+try_again = "Repetir"
 # en: Read
 read = "Ler"
 # en: Say “open Notes”
@@ -86,8 +84,6 @@ say_something = "Diga “abre o Notas”"
 records = "Gravando a sua voz"
 # en: Settings
 settings = "Ajustes"
-# en: Open the settings
-open_the_settings = "Abrir os ajustes"
 # en: Quit
 quit = "Encerrar"
 
@@ -105,6 +101,22 @@ tokens_cached = "Do que ele leu, {tokens} vieram do cache."
 tokens_price = "Pelos preços da API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "Pelos preços da API. O seu plano cobre isso."
+# en: Not working
+not_working = "Não funciona"
+# en: Signed out of {name}
+signed_out = "Sem sessão no {name}"
+# en: Claude Code is missing
+no_claude = "Falta o Claude Code"
+# en: Installing Claude Code
+installing = "Instalando o Claude Code"
+# en: Some apps are not allowed
+some_apps = "Há apps sem permissão"
+# en: The lid is closed
+lid = "A tampa está fechada"
+# en: Open the lid or connect a microphone
+lid_alone = "Abra a tampa ou conecte um microfone"
+# en: Change microphone
+change_microphone = "Trocar microfone"
 
 [light]
 # en: Lit: I hear you
@@ -152,9 +164,9 @@ some_apps_only.full = "O macOS só deixa o Dardo usar os apps que você escolheu
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "O Dardo não consegue saber quando você usa o mouse ou o teclado. Em Ajustes do Sistema > Privacidade e Segurança > Monitoração de Entrada, ative o Dardo (não o seu terminal). Já está ativado? Remova-o dali com -, depois encerre o Dardo e abra de novo."
 # en: Dardo could not stop for you
-cannot_be_stopped = "O Dardo não pararia se você pedisse"
+cannot_be_stopped = "O Dardo não pararia"
 # en: Your settings file has a mistake
-settings_file = "Há um erro no seu arquivo de ajustes"
+settings_file = "Há um erro nos seus ajustes"
 # en: The model does not start
 model = "O modelo não inicia"
 # en: {who} is not ready
@@ -674,6 +686,18 @@ are_of_macos = "O macOS usa {keys} para {does}."
 dictates = "Com Control duas vezes, o macOS inicia o ditado dele. Escolha outras teclas, ou desative isso em Ajustes do Sistema > Teclado."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Outro app usa {keys}. Escolha outras teclas."
+# en: These keys are taken
+not_free = "Teclas já em uso"
+# en: macOS uses {keys}
+macos_has_them = "O macOS usa {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "O Dardo já usa {keys}"
+# en: Press another key with them
+needs_another = "Aperte outra tecla junto"
+# en: Esc stops everything
+esc_stops = "Esc interrompe tudo"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "Adicione ⌃, ⌥ ou ⌘"
 
 [keys.names]
 # en: Control

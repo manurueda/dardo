@@ -22,9 +22,9 @@ pub enum Wish {
     /// To who gets what, as the view says it.
     Agree(bool),
     Change(Box<dyn FnOnce(&mut Settings) + Send>),
-    /// What is missing of Claude Code: it comes, and then their browser opens
-    /// so that they can sign in.
-    Claude,
+    /// This one is to think, and lacks something: its program comes, and then their browser opens so that they can sign
+    /// in. With all of it there it thinks.
+    Bring(&'static Provider),
     /// Claude Code has it among its tools from then on, and can ask it for
     /// something.
     AddToClaude,
@@ -34,6 +34,8 @@ pub enum Wish {
     SeeModels(Pick),
     /// This one thinks from now on, if it answers.
     Take(Pick),
+    /// They want whom they took no more, and it has not answered yet.
+    Stay,
     /// The key that is saved for this one goes.
     ForgetKey(&'static Provider),
     /// macOS asks for what is missing, one after another.

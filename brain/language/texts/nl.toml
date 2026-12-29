@@ -23,8 +23,6 @@ one = "n = 1"
 # en: Tell your Mac what to do
 title = "Zeg tegen je Mac wat hij moet doen"
 
-# en: Think with Claude Code
-think = "Denken met Claude Code"
 # en: Hear you
 hear = "Horen wat je zegt"
 # en: Click and type for you
@@ -76,7 +74,7 @@ live = "Luisteren"
 # en: Press the keys
 press_the_keys = "Druk op de toetsen"
 # en: Try again
-try_again = "Probeer opnieuw"
+try_again = "Opnieuw"
 # en: Read
 read = "Lees"
 # en: Say “open Notes”
@@ -85,8 +83,6 @@ say_something = "Zeg ‘open Notities’"
 records = "Neemt je stem op"
 # en: Settings
 settings = "Instellingen"
-# en: Open the settings
-open_the_settings = "Open de instellingen"
 # en: Quit
 quit = "Sluit af"
 
@@ -104,6 +100,22 @@ tokens_cached = "{tokens} van de gelezen tokens kwamen uit de cache."
 tokens_price = "Tegen API-prijzen."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "Tegen API-prijzen. Je abonnement dekt het."
+# en: Not working
+not_working = "Werkt niet"
+# en: Signed out of {name}
+signed_out = "Uitgelogd bij {name}"
+# en: Claude Code is missing
+no_claude = "Claude Code ontbreekt"
+# en: Installing Claude Code
+installing = "Installeert Claude Code"
+# en: Some apps are not allowed
+some_apps = "Sommige apps mogen niet"
+# en: The lid is closed
+lid = "De klep is dicht"
+# en: Open the lid or connect a microphone
+lid_alone = "Open de klep of sluit een microfoon aan"
+# en: Change microphone
+change_microphone = "Andere microfoon"
 
 [light]
 # en: Lit: I hear you
@@ -151,13 +163,13 @@ some_apps_only.full = "Van macOS mag Dardo alleen de apps gebruiken die je hebt 
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "Dardo merkt niet wanneer je de muis of het toetsenbord gebruikt. Zet Dardo (niet je terminal) aan in Systeeminstellingen > Privacy en beveiliging > Invoer vastleggen. Staat hij al aan? Haal hem daar weg met -, sluit Dardo daarna af en open hem opnieuw."
 # en: Dardo could not stop for you
-cannot_be_stopped = "Je zou Dardo niet kunnen stoppen"
+cannot_be_stopped = "Je kunt Dardo niet stoppen"
 # en: Your settings file has a mistake
 settings_file = "Fout in je instellingenbestand"
 # en: The model does not start
 model = "Het model start niet"
 # en: {who} is not ready
-not_ready = "{who} is niet klaar voor gebruik"
+not_ready = "{who} is niet klaar"
 # en: Dardo cannot see the screen
 sees_nothing = "Dardo kan het scherm niet zien"
 # en: Dardo stopped
@@ -673,6 +685,18 @@ are_of_macos = "macOS gebruikt {keys} om {does}."
 dictates = "macOS start met twee keer Control zijn eigen dicteerfunctie. Kies andere toetsen, of zet dat uit in Systeeminstellingen > Toetsenbord."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Een andere app gebruikt {keys}. Kies andere toetsen."
+# en: These keys are taken
+not_free = "Deze toetsen zijn bezet"
+# en: macOS uses {keys}
+macos_has_them = "macOS gebruikt {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo gebruikt {keys} al"
+# en: Press another key with them
+needs_another = "Druk er nog een toets bij"
+# en: Esc stops everything
+esc_stops = "Esc stopt alles"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "Druk er ook ⌃, ⌥ of ⌘ bij"
 
 [keys.names]
 # en: Control

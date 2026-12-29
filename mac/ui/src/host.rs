@@ -30,8 +30,8 @@ pub trait Host {
     /// And how it is then.
     fn open_at_login(&self, on: bool) -> Soon<Login>;
     fn copy(&self, text: &str);
-    /// Opens a page of the web in their browser.
-    fn browse(&self, page: &str);
+    /// Opens a page of the web in their browser. Whether it did.
+    fn browse(&self, page: &str) -> bool;
 
     /// Whether macOS itself begins to dictate with Control twice.
     fn dictates(&self) -> bool;

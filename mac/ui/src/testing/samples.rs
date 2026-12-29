@@ -4,18 +4,23 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use dardo_app::{
-    Claude, Download, Fix, Missing, Notice, Problem, Release, Settings, Sharing, Talk, Update, Used, Version, View, Way,
+    Brings, Download, Fix, Missing, Notice, Problem, Release, Settings, Sharing, Taken, Talk, Thinks, Update, Used,
+    Version, View, Way,
 };
 use dardo_data::Lack;
 use dardo_kernel::config::SpokenShortcut;
 use dardo_kernel::{Account, Config};
+use dardo_language::{ENGLISH, Texts, Written, texts};
 use dardo_protocol::brain::{
     By, End, Limit, Order, OrderBegan, OrderLine, Repeat, RepeatKind, RepeatState, RepeatUntil, Tokens,
 };
 use dardo_protocol::{Label, Mode};
+use dardo_providers::{At, Found, Is, NoAddress, NoList, Offer, Offered, Provider, SignIn, Trouble, Where, all, find};
 use dardo_voice::Input;
 
 use crate::own::Own;
+use crate::page::Page;
+use crate::pages::general;
 
 /// Tuesday, 22 December 2026, 15:04 in Greenwich.
 pub const NOW: f64 = 1_797_951_840.0;
@@ -61,6 +66,7 @@ pub fn own() -> Own {
     let input = |id: &str, name: &str| Input {
         id: id.into(),
         name: name.into(),
+        is_shut: false,
     };
     let mut own = Own {
         microphones: vec![
@@ -162,24 +168,41 @@ pub fn installed() -> View {
 
 /// The same, without Claude Code. `None`: it has come.
 pub fn without_claude(missing: Option<Missing>, comes: bool) -> View {
-    let claude = Claude {
-        missing,
-        comes,
-        trouble: None,
-    };
-    View {
-        claude: Some(claude),
-        ..installed()
+    lacking("claude-code", missing, comes, installed())
+}
+
+/// This one is to think, and lacks something. `comes`: it is on its way.
+pub fn lacking(id: &str, missing: Option<Missing>, comes: bool, view: View) -> View {
+    let mut view = with_thinker(id, "", view);
+    let is = Is::Plan(match missing {
+        Some(Missing::Program) => SignIn::NotInstalled,
+        Some(Missing::SignIn) => SignIn::No,
+        None => SignIn::Yes,
+    });
+    for offer in view.offers.iter_mut().filter(|offer| offer.provider.id == id) {
+        offer.is = is.clone();
     }
+    if let (Some(now), Some(missing)) = (&mut view.thinker, missing) {
+        view.problem = Some(Problem {
+            notice: Notice::line("Whoever has to think lacks something."),
+            fix: Fix::Bring(missing),
+        });
+        (now.can, now.missing) = (false, Some(missing));
+        view.talk = Talk::LiveStarts;
+        let brings = comes.then_some(Brings {
+            provider: now.provider,
+            missing,
+            trouble: None,
+        });
+        view.brings = brings.into_iter().collect();
+    }
+    view
 }
 
 /// It did not come.
 pub fn offline() -> View {
-    let mut view = without_claude(Some(Missing::Program), false);
-    let trouble = view.claude.as_mut().map(|claude| &mut claude.trouble);
-    trouble
-        .expect("it is missing")
-        .replace("This Mac does not reach claude.ai.".into());
+    let mut view = without_claude(Some(Missing::Program), true);
+    view.brings[0].trouble = Some("This Mac does not reach claude.ai.".into());
     view
 }
 
@@ -211,6 +234,82 @@ pub fn stale() -> View {
     }
 }
 
+/// Who could think on a Mac with Claude Code and with Codex, where nobody has signed in to that one.
+pub fn offers() -> Vec<Offer> {
+    let is = |provider: &Provider| match provider.at {
+        At::Program(_) if provider.id == "claude-code" => Is::Plan(SignIn::Yes),
+        At::Program(_) => Is::Plan(SignIn::No),
+        At::Own { address, .. } => Is::Server(Found {
+            address: address.into(),
+            models: Err(NoList::Nobody),
+        }),
+        _ => Is::Service {
+            key: None,
+            address: provider.address().map(String::from).ok_or(NoAddress::IsNone),
+        },
+    };
+    let offer = |provider| Offer {
+        provider,
+        is: is(provider),
+    };
+    all().map(offer).collect()
+}
+
+/// The same with a server that is there, with this model.
+pub fn with_server(id: &str, model: &str, view: View) -> View {
+    let mut offers = view.offers;
+    for offer in offers.iter_mut().filter(|offer| offer.provider.id == id) {
+        offer.is = Is::Server(Found {
+            address: offer.provider.address().unwrap_or_default().into(),
+            models: Ok(vec![Offered {
+                id: model.into(),
+                sees: Some(true),
+            }]),
+        });
+    }
+    View { offers, ..view }
+}
+
+/// Somebody else thinks.
+pub fn with_thinker(id: &str, model: &str, view: View) -> View {
+    let provider = find(id).expect("somebody of the table");
+    let thinker = Some(Thinks {
+        provider,
+        model: model.into(),
+        address: String::new(),
+        is_here: provider.is_their_own(),
+        can: true,
+        missing: None,
+    });
+    View { thinker, ..view }
+}
+
+pub fn general(view: &View, own: &Own) -> Page {
+    general::page(view, own)
+}
+
+/// They have pressed the key of this one, and nothing else yet.
+pub fn wants(name: &str, view: &View) -> Own {
+    let mut own = own();
+    let who = texts(view.shown_in).who_thinks.who;
+    general::page(view, &own).choose(who, name, &mut own);
+    own
+}
+
+/// Whom they wanted has answered, and it does not do.
+pub fn refused_by(trouble: Trouble, view: &View, mut own: Own) -> Own {
+    let taken = Taken {
+        nth: 1,
+        provider: find("gemini").expect("somebody of the table"),
+        end: Some(Err(trouble)),
+    };
+    own.hear(&View {
+        taken: Some(taken),
+        ..view.clone()
+    });
+    own
+}
+
 /// Nothing goes on, and nothing did.
 pub fn new() -> View {
     View {
@@ -222,7 +321,8 @@ pub fn new() -> View {
         sharing: Some(sharing()),
         doing: Some(Label::Listening),
         talk: Talk::LiveStarts,
-        ..View::default()
+        offers: offers(),
+        ..with_thinker("claude-code", "claude-opus-5-6", View::default())
     }
 }
 
@@ -395,6 +495,18 @@ pub fn on_a_call() -> View {
     }
 }
 
+/// The lid is closed over the microphone of this Mac.
+pub fn shut() -> View {
+    let lid = ENGLISH.notices.lid;
+    View {
+        doing: Some(Label::Paused),
+        talk: Talk::LiveStarts,
+        live_waits: Some(Notice::new(lid.short, lid.full)),
+        is_shut: true,
+        ..ready()
+    }
+}
+
 /// It cannot hear them before it has what it hears with.
 pub fn loading() -> View {
     View {
@@ -424,13 +536,29 @@ pub fn behind() -> View {
     with(ready(), |settings| settings.mode = Mode::Background)
 }
 
+/// The same in another language, with what the app has put into words.
+pub fn shown_in(language: Written, view: &View) -> View {
+    let mut view = View {
+        shown_in: Some(language),
+        ..view.clone()
+    };
+    if let Some(problem) = view.problem.as_mut().filter(|problem| problem.fix == Fix::Models) {
+        problem.notice = without_a_key(language.texts());
+    }
+    view
+}
+
+/// What the app says of somebody who is to think and has no key.
+fn without_a_key(texts: &Texts) -> Notice {
+    let who = find("openrouter").expect("somebody of the table");
+    let why = who.no_key(Where::Settings("dardo")).told(texts);
+    Notice::new(&texts.notices.not_ready(who.name), why)
+}
+
 pub fn broken() -> View {
     View {
         problem: Some(Problem {
-            notice: Notice::new(
-                "Claude Code is not signed in",
-                "Claude Code is not signed in. Run claude in Terminal once and sign in.",
-            ),
+            notice: without_a_key(ENGLISH),
             fix: Fix::Models,
         }),
         talk: Talk::LiveStarts,

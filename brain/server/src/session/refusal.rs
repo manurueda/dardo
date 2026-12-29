@@ -113,7 +113,7 @@ mod tests {
                 Where::default(),
                 "Type “dardo key openrouter” in a terminal, then start Dardo again.",
             ),
-            (Where::Settings("dardo"), "Give it one in the settings, under Models."),
+            (Where::Settings("dardo"), "Give it one in the settings, under General."),
         ] {
             let config = Config {
                 choose_in,

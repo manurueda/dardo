@@ -114,6 +114,8 @@ pub enum Need {
     Version,
     /// Who pays for the model. They sign in with another account elsewhere.
     Account,
+    /// Who could think, and what each of them lacks.
+    Offers,
 }
 
 /// What is in it, as values.
@@ -213,16 +215,16 @@ impl Shown {
         };
         match window.listed() {
             Some(listed) => Pages::Looked(Looked::of(window, listed, view, own)),
-            None => Pages::FirstSteps(first_steps::page(view)),
+            None => Pages::FirstSteps(first_steps::page(view, own)),
         }
     }
 
     pub fn needs(self) -> &'static [Need] {
         match self {
-            Shown::Box => &[Need::Keyboard, Need::Account],
+            Shown::Box => &[Need::Keyboard, Need::Account, Need::Microphones],
             Shown::Repeats => &[],
-            Shown::Window(Window::FirstSteps) => &[Need::Permissions],
-            Shown::Window(Window::General) => &[Need::Version, Need::Login, Need::Microphones],
+            Shown::Window(Window::FirstSteps) => &[Need::Permissions, Need::Offers],
+            Shown::Window(Window::General) => &[Need::Version, Need::Login, Need::Microphones, Need::Offers],
             // The version is under the list, whatever they look at.
             Shown::Window(_) => &[Need::Version],
         }
@@ -314,8 +316,9 @@ mod tests {
         assert_eq!(who(Need::Permissions), [first_steps]);
         assert_eq!(who(Need::Keyboard), [Shown::Box]);
         assert_eq!(who(Need::Account), [Shown::Box]);
-        assert_eq!(who(Need::Microphones), [general]);
+        assert_eq!(who(Need::Microphones), [Shown::Box, general]);
         assert_eq!(who(Need::Login), [general]);
+        assert_eq!(who(Need::Offers), [first_steps, general]);
         assert_eq!(who(Need::Version), pages, "it stands under the list");
     }
 }

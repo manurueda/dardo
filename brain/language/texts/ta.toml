@@ -23,8 +23,6 @@ one = "n = 1"
 # en: Tell your Mac what to do
 title = "என்ன செய்ய வேண்டும் என்று உங்கள் Mac-இடம் சொல்லுங்கள்"
 
-# en: Think with Claude Code
-think = "யோசிக்க Claude Code"
 # en: Hear you
 hear = "நீங்கள் சொல்வதைக் கேட்க"
 # en: Click and type for you
@@ -76,7 +74,7 @@ live = "நான் பேசுவதைக் கேள்"
 # en: Press the keys
 press_the_keys = "விசை அழுத்துங்கள்"
 # en: Try again
-try_again = "மீண்டும் முயற்சி செய்"
+try_again = "மீண்டும்"
 # en: Read
 read = "படிக்க"
 # en: Say “open Notes”
@@ -85,8 +83,6 @@ say_something = "“open Notes” என்று சொல்லுங்கள
 records = "உங்கள் குரல் பதிவாகிறது"
 # en: Settings
 settings = "அமைப்புகள்"
-# en: Open the settings
-open_the_settings = "அமைப்புகளைத் திற"
 # en: Quit
 quit = "வெளியேறு"
 
@@ -104,6 +100,22 @@ tokens_cached = "படித்ததில் {tokens} தற்காலி�
 tokens_price = "API விலைகளின்படி."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "API விலைகளின்படி. இது உங்கள் பிளானிலேயே அடங்கும்."
+# en: Not working
+not_working = "இயங்கவில்லை"
+# en: Signed out of {name}
+signed_out = "{name}: உள்நுழையவில்லை"
+# en: Claude Code is missing
+no_claude = "Claude Code இல்லை"
+# en: Installing Claude Code
+installing = "Claude Code இன்ஸ்டால் ஆகிறது"
+# en: Some apps are not allowed
+some_apps = "அனுமதி சில ஆப்களுக்கே"
+# en: The lid is closed
+lid = "Mac மூடியுள்ளது"
+# en: Open the lid or connect a microphone
+lid_alone = "Mac-ஐத் திறங்கள் அல்லது மைக் இணையுங்கள்"
+# en: Change microphone
+change_microphone = "வேறு மைக்"
 
 [light]
 # en: Lit: I hear you
@@ -151,9 +163,9 @@ some_apps_only.full = "நீங்கள் தேர்ந்தெடுத�
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "நீங்கள் மவுஸையோ கீபோர்டையோ எப்போது பயன்படுத்துகிறீர்கள் என்பது Dardo-வுக்குத் தெரிவதில்லை. System Settings > Privacy & Security > Input Monitoring என்பதில் Dardo-வை (உங்கள் டெர்மினலை அல்ல) இயக்குங்கள். ஏற்கெனவே இயக்கியுள்ளீர்களா? அங்கே - பட்டனால் அதை நீக்குங்கள். பிறகு Dardo-விலிருந்து வெளியேறி, அதை மீண்டும் திறங்கள்."
 # en: Dardo could not stop for you
-cannot_be_stopped = "சொன்னாலும் Dardo-வால் நிற்க முடியாது"
+cannot_be_stopped = "Dardo-வால் நிற்க முடியாது"
 # en: Your settings file has a mistake
-settings_file = "உங்கள் அமைப்புகள் ஃபைலில் பிழை உள்ளது"
+settings_file = "அமைப்புகள் ஃபைலில் பிழை உள்ளது"
 # en: The model does not start
 model = "AI மாடல் தொடங்கவில்லை"
 # en: {who} is not ready
@@ -673,6 +685,18 @@ are_of_macos = "{does} macOS {keys} பயன்படுத்துகிற�
 dictates = "Control-ஐ இரண்டு முறை அழுத்தினால் macOS தன் சொந்த டிக்டேஷனைத் தொடங்கும். வேறு விசைகளைத் தேர்ந்தெடுங்கள், அல்லது System Settings > Keyboard என்பதில் அதை அணைத்துவிடுங்கள்."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "வேறு ஒரு ஆப் {keys} பயன்படுத்துகிறது. வேறு விசைகளைத் தேர்ந்தெடுங்கள்."
+# en: These keys are taken
+not_free = "விசைகள் பயன்பாட்டில்"
+# en: macOS uses {keys}
+macos_has_them = "macOS பயன்படுத்துகிறது: {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo பயன்படுத்துகிறது: {keys}"
+# en: Press another key with them
+needs_another = "அவற்றுடன் வேறு விசையை அழுத்துங்கள்"
+# en: Esc stops everything
+esc_stops = "Esc எல்லாவற்றையும் நிறுத்தும்"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "⌃, ⌥ அல்லது ⌘ சேருங்கள்"
 
 [keys.names]
 # en: Control

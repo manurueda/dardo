@@ -20,8 +20,6 @@ halves = ["午前", "午後"]
 # en: Tell your Mac what to do
 title = "してほしいことをMacに言ってください"
 
-# en: Think with Claude Code
-think = "Claude Codeで考える"
 # en: Hear you
 hear = "声を聞く"
 # en: Click and type for you
@@ -82,8 +80,6 @@ say_something = "「メモを開いて」と言ってみてください"
 records = "声を録音しています"
 # en: Settings
 settings = "設定"
-# en: Open the settings
-open_the_settings = "設定を開く"
 # en: Quit
 quit = "終了"
 
@@ -101,6 +97,22 @@ tokens_cached = "入力のうち{tokens}はキャッシュから読み込みま�
 tokens_price = "API料金で計算した金額です。"
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "API料金で計算した金額です。あなたのプランに含まれています。"
+# en: Not working
+not_working = "動いていません"
+# en: Signed out of {name}
+signed_out = "{name}へのサインインが必要"
+# en: Claude Code is missing
+no_claude = "Claude Codeがありません"
+# en: Installing Claude Code
+installing = "Claude Codeをインストール中"
+# en: Some apps are not allowed
+some_apps = "一部のアプリは使えません"
+# en: The lid is closed
+lid = "ふたが閉じています"
+# en: Open the lid or connect a microphone
+lid_alone = "ふたを開けるか、マイクをつないでください"
+# en: Change microphone
+change_microphone = "マイクを変更"
 
 [light]
 # en: Lit: I hear you
@@ -146,13 +158,13 @@ some_apps_only.full = "macOSがDardoに許しているのは、あなたが選�
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "マウスやキーボードが使われても、Dardoにはわかりません。「システム設定」>「プライバシーとセキュリティ」>「入力監視」で、（ターミナルではなく）Dardoをオンにしてください。すでにオンのときは、そこで「-」を押してDardoを外してから、Dardoを終了して開き直してください。"
 # en: Dardo could not stop for you
-cannot_be_stopped = "止めたいときにDardoを止められません"
+cannot_be_stopped = "Dardoを止められません"
 # en: Your settings file has a mistake
 settings_file = "設定ファイルに間違いがあります"
 # en: The model does not start
 model = "モデルが起動しません"
 # en: {who} is not ready
-not_ready = "{who}の準備ができていません"
+not_ready = "{who}が使えません"
 # en: Dardo cannot see the screen
 sees_nothing = "Dardoには画面が見えません"
 # en: Dardo stopped
@@ -662,6 +674,18 @@ are_of_macos = "{keys}は、macOSが「{does}」に使っています。"
 dictates = "Controlキーを2回押すと、macOSの音声入力が始まります。ほかのキーを選ぶか、「システム設定」>「キーボード」でそのショートカットをオフにしてください。"
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "{keys}は、別のアプリが使っています。ほかのキーを選んでください。"
+# en: These keys are taken
+not_free = "使用中のキーです"
+# en: macOS uses {keys}
+macos_has_them = "{keys}はmacOSが使っています"
+# en: Dardo uses {keys} already
+dardo_has_them = "{keys}はもうDardoが使っています"
+# en: Press another key with them
+needs_another = "別のキーも一緒に押してください"
+# en: Esc stops everything
+esc_stops = "Escキーですべて止まります"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "⌃、⌥、⌘のどれかを加えてください"
 
 [keys.names]
 # en: Control

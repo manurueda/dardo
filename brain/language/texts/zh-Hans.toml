@@ -22,8 +22,6 @@ halves = ["凌晨", "凌晨", "凌晨", "凌晨", "凌晨", "早上", "早上", 
 # en: Tell your Mac what to do
 title = "想做什么，跟 Mac 说一声"
 
-# en: Think with Claude Code
-think = "用 Claude Code 思考"
 # en: Hear you
 hear = "听你说话"
 # en: Click and type for you
@@ -84,8 +82,6 @@ say_something = "说“打开备忘录”"
 records = "正在录你的声音"
 # en: Settings
 settings = "设置"
-# en: Open the settings
-open_the_settings = "打开设置"
 # en: Quit
 quit = "退出"
 
@@ -103,6 +99,22 @@ tokens_cached = "输入里有 {tokens} 来自缓存。"
 tokens_price = "按 API 价格计算。"
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "按 API 价格计算。你的订阅已经包含了。"
+# en: Not working
+not_working = "无法工作"
+# en: Signed out of {name}
+signed_out = "没有登录 {name}"
+# en: Claude Code is missing
+no_claude = "缺少 Claude Code"
+# en: Installing Claude Code
+installing = "正在安装 Claude Code"
+# en: Some apps are not allowed
+some_apps = "有些应用不允许使用"
+# en: The lid is closed
+lid = "盖子合上了"
+# en: Open the lid or connect a microphone
+lid_alone = "请打开盖子，或者接上麦克风"
+# en: Change microphone
+change_microphone = "换个麦克风"
 
 [light]
 # en: Lit: I hear you
@@ -664,6 +676,18 @@ are_of_macos = "macOS 用 {keys} 来{does}。"
 dictates = "按两下 Control 会启动 macOS 自带的听写。请选别的按键，或者在“系统设置 > 键盘”中把它关掉。"
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "另一个应用在用 {keys}。请选别的按键。"
+# en: These keys are taken
+not_free = "这些按键被占用了"
+# en: macOS uses {keys}
+macos_has_them = "macOS 在用 {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo 已经在用 {keys}"
+# en: Press another key with them
+needs_another = "请同时再按一个键"
+# en: Esc stops everything
+esc_stops = "按 Esc 会停下一切"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "请加上 ⌃、⌥ 或 ⌘"
 
 [keys.names]
 # en: Control

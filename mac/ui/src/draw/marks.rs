@@ -7,7 +7,7 @@ use objc2_foundation::{NSRect, NSSize, NSString};
 
 use super::dart;
 use super::drawn::Drawn;
-use super::look::{AMBER, PALE, lit};
+use super::look::{AMBER, FAILS, PALE, lit};
 use super::make;
 use super::shapes::{area, blend, capsule, glowing};
 use super::symbols::{put, symbol};
@@ -47,7 +47,9 @@ pub fn draw(mark: Mark, whole: NSRect) {
     };
     match mark {
         Mark::Done => sign("checkmark", PALE),
-        Mark::Failed => sign("xmark", AMBER),
+        Mark::Failed => sign("xmark", FAILS),
+        Mark::Refused => sign("xmark", AMBER),
+        Mark::Stopped => sign("xmark", PALE),
         Mark::Dart(light) => dart::draw(whole, DART, light),
         Mark::Runs => {
             let middle = whole.mid();

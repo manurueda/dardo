@@ -26,8 +26,10 @@ use crate::page::{Control, Do, Gap, Ground, Kind, Look, Mark, Row, Service, Sign
 /// Over and under a sentence, so that one of a single line is as high as any
 /// other row.
 const LIFT: f64 = 4.0;
+/// So high is one that asks for something.
+const ROOMY: f64 = 40.0;
 /// Of the sign before the words.
-const SIGN: f64 = 18.0;
+pub const SIGN: f64 = 18.0;
 /// So much farther in the words begin that stand after one, or under those.
 pub const IN: f64 = SIGN + 12.0;
 
@@ -64,11 +66,10 @@ impl RowView {
     pub fn new(row: Row, room: Room, act: &Act, mtm: MainThreadMarker) -> RowView {
         let room = room_of(&row, room);
         let line = line(&row, room, mtm);
-        let further = match row.service {
-            Some(_) => SIGN + GAP,
-            None if Place::of(&row).is_in => IN,
-            None => 0.0,
-        };
+        // On a button it is drawn with the words.
+        let sign = row.sign.filter(|_| row.press.is_none());
+        let is_in = sign.is_some() || row.service.is_some() || row.round.is_some() || row.is_under;
+        let further = if is_in { IN } else { 0.0 };
         let inside = room.width - 2.0 * room.pad - further;
         // Without words a field takes the line, and all others stand at its right edge.
         let widest = (row.controls.iter().position(stretches)).filter(|_| row.words.is_empty());
@@ -79,7 +80,6 @@ impl RowView {
         });
         let controls: Vec<ControlView> = controls.collect();
         let place = place_of(&row);
-        // On a button it is drawn with the words.
         let mark = row.mark.filter(|_| row.press.is_none());
         let mark = mark.map(|mark| marks::make(mark, place == MarkPlace::Begins, mtm));
         let words = said(&row, inside, act, mtm);
@@ -87,13 +87,15 @@ impl RowView {
             keep_private(words.view());
         }
         let note = Label::note(!row.is_cut, inside, mtm);
-        if let Some(sign) = row.sign {
+        if let Some(sign) = sign {
             let sign = signed(sign, mtm);
             line.addArrangedSubview(&sign);
             line.setCustomSpacing_afterView(IN - SIGN, &sign);
         }
         if let Some(service) = row.service {
-            line.addArrangedSubview(&served_by(service, mtm));
+            let sign = served_by(service, mtm);
+            line.addArrangedSubview(&sign);
+            line.setCustomSpacing_afterView(IN - SIGN, &sign);
         }
         let round = (row.round.as_ref()).map(|_| Drawn::upright(NSSize::new(round::SIDE, round::SIDE), mtm));
         if let Some(round) = &round {
@@ -256,6 +258,7 @@ impl RowView {
     /// All that there is to say of a row that is one button.
     fn put_on(&self, button: &Button, row: &Row) {
         let Row {
+            sign,
             words,
             mark,
             heard,
@@ -266,6 +269,7 @@ impl RowView {
         let on = On {
             words: words.clone(),
             row: (!row.is_cut).then_some(room),
+            sign: *sign,
             mark: *mark,
             note: note.clone(),
             ..On::default()
@@ -287,7 +291,7 @@ impl RowView {
             let is_whole = row.press.is_some();
             (
                 (row.ground, row.style, row.gap == Gap::None),
-                (row.wraps, row.is_cut, row.leads),
+                (row.wraps, row.is_cut, row.leads, row.is_roomy),
                 (row.sign, row.service, row.round.is_some(), row.is_under, row.is_private),
                 // Which one it is changes nothing, but for the room of a dart.
                 row.mark.filter(|_| !is_whole).map(|mark| matches!(mark, Mark::Dart(_))),
@@ -311,6 +315,12 @@ impl RowView {
         let controls = controls.filter_map(|control| control.view.clone().downcast::<NSButton>().ok());
         let controls = controls.filter(|control| control.isEnabled());
         words.into_iter().chain(controls).collect()
+    }
+
+    /// They pressed something, and it asks for what they write in it.
+    pub fn is_asked(&self) -> bool {
+        let is = |control: &Control| matches!(control.kind, Kind::Field { is_asked: true, .. });
+        self.row.controls.iter().any(is)
     }
 
     /// What one writes in, if there is such a place in it.
@@ -423,7 +433,7 @@ fn signed(sign: Sign, mtm: MainThreadMarker) -> Retained<Drawn> {
 /// The words beside it do not name the service.
 fn served_by(service: Service, mtm: MainThreadMarker) -> Retained<Drawn> {
     let view = Drawn::upright(NSSize::new(SIGN, SIGN), mtm);
-    view.show(Box::new(move |area| services::draw(service, area)));
+    view.show(Box::new(move |area| services::draw(service, area, INK)));
     view.setAccessibilityElement(true);
     view.setAccessibilityLabel(Some(&NSString::from_str(service.name())));
     hug(&view, 251.0);
@@ -442,7 +452,7 @@ fn line(row: &Row, room: Room, mtm: MainThreadMarker) -> Retained<NSStackView> {
     line.setOrientation(NSUserInterfaceLayoutOrientation::Horizontal);
     line.setSpacing(GAP);
     // What stands beside a sentence is in the middle of it.
-    line.setAlignment(match row.wraps && row.controls.is_empty() {
+    line.setAlignment(match row.wraps && row.controls.is_empty() && !row.is_roomy {
         true => NSLayoutAttribute::Top,
         false => NSLayoutAttribute::CenterY,
     });
@@ -458,8 +468,10 @@ fn line(row: &Row, room: Room, mtm: MainThreadMarker) -> Retained<NSStackView> {
         right: if is_way_on(row) || is_head(row) { 0.0 } else { room.pad },
     });
     let is_phrase = |control: &Control| matches!(control.kind, Kind::Phrase(_));
-    if !row.wraps && !is_small(row) && !row.controls.iter().any(is_phrase) && row.picture.is_none() {
-        let height = line.heightAnchor().constraintGreaterThanOrEqualToConstant(HEIGHT);
+    // What is asked is as high without its button, while it comes.
+    if (!row.wraps || row.is_roomy) && !is_small(row) && !row.controls.iter().any(is_phrase) && row.picture.is_none() {
+        let high = if row.is_roomy { ROOMY } else { HEIGHT };
+        let height = line.heightAnchor().constraintGreaterThanOrEqualToConstant(high);
         height.setActive(true);
     }
     line
@@ -489,8 +501,12 @@ fn face(style: Style) -> Face {
 }
 
 fn pressed(press: Do<()>) -> Kind {
-    let (title, look) = (String::new(), Look::Plain);
-    Kind::Button { title, look, press }
+    Kind::Button {
+        title: String::new(),
+        sign: None,
+        look: Look::Plain,
+        press,
+    }
 }
 
 #[cfg(test)]

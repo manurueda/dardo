@@ -468,6 +468,8 @@ pub struct FakeBrains {
     pub looks_late: RefCell<Option<oneshot::Receiver<()>>>,
     pub speech_models: RefCell<Vec<SpeechModel>>,
     pub download: RefCell<Option<FakeDownload>>,
+    /// To whom they were to sign in, each time.
+    pub sign_ins: RefCell<Vec<&'static str>>,
     pub claude: FakeClaude,
 }
 
@@ -607,7 +609,12 @@ impl Brains for FakeBrains {
         self.claude.want(Missing::Program)
     }
 
-    fn sign_in_to_claude(&self) -> LocalBoxFuture<'static, Result<(), Why>> {
+    fn sign_in(
+        &self,
+        provider: &'static dardo_providers::Provider,
+        _config: Rc<Config>,
+    ) -> LocalBoxFuture<'static, Result<(), Why>> {
+        self.sign_ins.borrow_mut().push(provider.id);
         self.claude.want(Missing::SignIn)
     }
 

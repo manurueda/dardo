@@ -8,7 +8,7 @@ use dardo_stage::TextSize;
 use dardo_text::unicode::lower_without_marks;
 use dardo_voice::login_item::State;
 
-use super::{apart, with_a_note};
+use super::{apart, minds, with_a_note};
 use crate::own::{Login, Own, Todo, Trouble};
 use crate::page::{Page, Row, Sign, bare, button, choice, heading, line, sets, switch, ways};
 
@@ -29,6 +29,7 @@ pub fn page(view: &View, own: &Own) -> Page {
     ];
     shows.extend(limits(view));
     let all = [
+        minds::rows(view, own),
         hears,
         apart(does),
         at_login(&own.login, texts),
@@ -254,6 +255,7 @@ mod tests {
             microphones: vec![Input {
                 id: "2".into(),
                 name: "AirPods".into(),
+                is_shut: false,
             }],
             ..Own::default()
         };

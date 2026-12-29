@@ -11,6 +11,7 @@ use super::drawn::Drawn;
 use super::faces::{Face, HEIGHT};
 use super::look::PALE;
 use super::menu::Menu;
+use super::minds::Minds;
 use super::stepper::Stepper;
 use super::target::Target;
 use super::ways::Ways;
@@ -37,22 +38,30 @@ pub fn make(kind: &Kind, room: Option<f64>, target: &Retained<Target>, mtm: Main
         Kind::Button { look, .. } => button(match look {
             Look::Plain => Face::Plain,
             Look::Primary => Face::Primary,
+            Look::Quiet => Face::Small,
         }),
         Kind::Switch { .. } => button(Face::Switch),
         Kind::Field { finds: true, .. } => {
-            let field = field::make(ProtocolObject::from_ref(&**target), mtm);
+            let field = field::make(false, ProtocolObject::from_ref(&**target), mtm);
             let find = Drawn::new(NSSize::new(FIND, FIND), 0.0, mtm);
             find.show(Box::new(|area| signs::draw(Sign::Find, area, FIND, PALE)));
             // The name of the field says it.
             find.setAccessibilityElement(false);
-            let well = Well::new(Ground::Button, mtm);
-            well.hold(&field, [FOUND, 10.0], HEIGHT);
-            well.begin_with(&find, 10.0);
-            well.widthAnchor().constraintEqualToConstant(SEARCH).setActive(true);
+            // It stands among buttons, or it is what a line is for.
+            let (ground, high, before) = match room {
+                None => (Ground::Button, HEIGHT, 10.0),
+                Some(_) => (Ground::Well, HEIGHT + 2.0, 14.0),
+            };
+            let well = Well::new(ground, mtm);
+            well.hold(&field, [before - 10.0 + FOUND, before], high);
+            well.begin_with(&find, before);
+            if room.is_none() {
+                well.widthAnchor().constraintEqualToConstant(SEARCH).setActive(true);
+            }
             well.into_super()
         }
-        Kind::Field { .. } => {
-            let field = field::make(ProtocolObject::from_ref(&**target), mtm);
+        Kind::Field { is_secret, .. } => {
+            let field = field::make(*is_secret, ProtocolObject::from_ref(&**target), mtm);
             let well = Well::new(Ground::Well, mtm);
             well.hold(&field, [14.0, 14.0], HEIGHT + 2.0);
             if room.is_none() {
@@ -65,6 +74,9 @@ pub fn make(kind: &Kind, room: Option<f64>, target: &Retained<Target>, mtm: Main
             menu.into_super().into_super().into_super().into_super()
         }
         Kind::Ways { ways, .. } => Ways::new(ways.len(), room.unwrap_or(FIELD), target, mtm).into_super(),
+        Kind::Minds { minds, are_small, .. } => {
+            Minds::new(minds.len(), *are_small, room.unwrap_or(FIELD), target, mtm).into_super()
+        }
         Kind::Seconds { seconds, .. } => Stepper::new(*seconds, target, mtm).into_super().into_super(),
         Kind::Dart => dart(NSSize::new(DART, DART + 2.0 * LIFT), mtm).into_super(),
         Kind::Phrase(phrase) => {

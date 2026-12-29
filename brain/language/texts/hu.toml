@@ -23,8 +23,6 @@ one = "n = 1"
 # en: Tell your Mac what to do
 title = "Mondja meg a Macjének, mit tegyen"
 
-# en: Think with Claude Code
-think = "Claude Code-dal dolgozik"
 # en: Hear you
 hear = "Hallja Önt"
 # en: Click and type for you
@@ -76,7 +74,7 @@ live = "Figyelés"
 # en: Press the keys
 press_the_keys = "Nyomja le most"
 # en: Try again
-try_again = "Újrapróbálkozás"
+try_again = "Újra"
 # en: Read
 read = "Elolvasás"
 # en: Say “open Notes”
@@ -85,8 +83,6 @@ say_something = "Mondja: „open Notes” (megnyitja a Jegyzeteket)"
 records = "Rögzíti a hangját"
 # en: Settings
 settings = "Beállítások"
-# en: Open the settings
-open_the_settings = "A beállítások megnyitása"
 # en: Quit
 quit = "Kilépés"
 
@@ -104,6 +100,22 @@ tokens_cached = "Az olvasottakból {tokens} a gyorsítótárból jött."
 tokens_price = "API-árakon."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "API-árakon. Az előfizetése fedezi."
+# en: Not working
+not_working = "Nem működik"
+# en: Signed out of {name}
+signed_out = "Kijelentkezve: {name}"
+# en: Claude Code is missing
+no_claude = "Nincs Claude Code"
+# en: Installing Claude Code
+installing = "Telepíti a Claude Code-ot"
+# en: Some apps are not allowed
+some_apps = "Nem ér el minden appot"
+# en: The lid is closed
+lid = "A fedél le van csukva"
+# en: Open the lid or connect a microphone
+lid_alone = "Nyissa fel, vagy csatlakoztasson mikrofont"
+# en: Change microphone
+change_microphone = "Másik mikrofon"
 
 [light]
 # en: Lit: I hear you
@@ -673,6 +685,18 @@ are_of_macos = "Ezt a macOS használja: {keys} ({does})."
 dictates = "A Control kétszeri megnyomására a macOS a saját diktálását indítja el. Válasszon más billentyűket, vagy kapcsolja ki ezt itt: Rendszerbeállítások > Billentyűzet."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Ezt egy másik app használja: {keys}. Válasszon más billentyűket."
+# en: These keys are taken
+not_free = "Foglalt billentyűk"
+# en: macOS uses {keys}
+macos_has_them = "A macOS használja: {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "A Dardo már használja: {keys}"
+# en: Press another key with them
+needs_another = "Nyomjon meg velük még egy billentyűt"
+# en: Esc stops everything
+esc_stops = "Az Esc mindent leállít"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "Kell hozzá ⌃, ⌥ vagy ⌘"
 
 [keys.names]
 # en: Control

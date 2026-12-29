@@ -9,7 +9,7 @@ use dardo_app::words::how_often;
 use dardo_language::{Around, Written, texts};
 use dardo_stage::keys::Keys;
 
-use super::{Phrase, Sign};
+use super::{Mind, Phrase, Sign};
 use crate::own::Own;
 
 /// In seconds: what one says when one says how often.
@@ -28,6 +28,8 @@ pub struct Control {
 pub enum Kind {
     Button {
         title: String,
+        /// Before the title.
+        sign: Option<Sign>,
         look: Look,
         press: Do<()>,
     },
@@ -41,13 +43,19 @@ pub enum Kind {
         hint: String,
         /// It looks for something, and what it finds is there while they write.
         finds: bool,
+        /// It is for a key: one sees dots.
+        is_secret: bool,
+        /// What they gave last did not do.
+        is_wrong: bool,
+        /// They pressed something, and this is what it asks for: they can write at once.
+        is_asked: bool,
         typed: Do<String>,
         /// Return.
         entered: Do<()>,
     },
     Choice {
         options: Vec<Item>,
-        /// `None`: none of them yet.
+        /// `None`: none of them yet, and one sees the name of it.
         chosen: Option<usize>,
         choose: Do<usize>,
     },
@@ -56,6 +64,13 @@ pub enum Kind {
         ways: Vec<(Sign, String)>,
         chosen: Option<usize>,
         choose: Do<usize>,
+    },
+    /// Who could think, each on a key.
+    Minds {
+        minds: Vec<Mind>,
+        /// The others of the table, which are below those keys.
+        are_small: bool,
+        press: Do<usize>,
     },
     /// One less or one more at a time.
     Seconds {
@@ -109,6 +124,8 @@ pub enum Light {
     Bright,
     /// The user has to do something.
     Waits,
+    /// Something does not work.
+    Failed,
     /// There is no internet.
     Offline,
     Off,
@@ -119,6 +136,8 @@ pub enum Look {
     Plain,
     /// The one thing to do on this page.
     Primary,
+    /// Small and pale, for what is seldom wanted.
+    Quiet,
 }
 
 impl Seconds {
@@ -162,6 +181,46 @@ impl Control {
         self
     }
 
+    /// For a key: nobody reads what they write.
+    pub fn secret(mut self) -> Control {
+        if let Kind::Field { is_secret, .. } = &mut self.kind {
+            *is_secret = true;
+        }
+        self
+    }
+
+    /// `is`: what they gave last did not do.
+    pub fn wrong(mut self, is: bool) -> Control {
+        if let Kind::Field { is_wrong, .. } = &mut self.kind {
+            *is_wrong = is;
+        }
+        self
+    }
+
+    /// What Return does in a field that looks for something.
+    pub fn enters(mut self, does: impl Fn(&mut Own) + 'static) -> Control {
+        if let Kind::Field { entered, .. } = &mut self.kind {
+            *entered = Do::new(move |(), own| does(own));
+        }
+        self
+    }
+
+    /// The keyboard goes there as soon as it comes.
+    pub fn asked(mut self) -> Control {
+        if let Kind::Field { is_asked, .. } = &mut self.kind {
+            *is_asked = true;
+        }
+        self
+    }
+
+    /// Of a button.
+    pub fn signed(mut self, new: Sign) -> Control {
+        if let Kind::Button { sign, .. } = &mut self.kind {
+            *sign = Some(new);
+        }
+        self
+    }
+
     /// When its title says too little without what stands around it.
     pub fn named(self, name: impl Into<String>) -> Control {
         Control {
@@ -177,6 +236,7 @@ pub fn button(title: impl Into<String>, press: impl Fn(&mut Own) + 'static) -> C
         name: title.clone(),
         kind: Kind::Button {
             title,
+            sign: None,
             look: Look::Plain,
             press: Do::new(move |(), own| press(own)),
         },
@@ -202,8 +262,20 @@ pub fn field(
         text: text.into(),
         hint: hint.into(),
         finds: false,
+        is_secret: false,
+        is_wrong: false,
+        is_asked: false,
         typed: Do::new(typed),
         entered: Do::new(move |(), own| entered(own)),
+    })
+}
+
+/// Who could think, each on a key. `are_small`: the others of the table.
+pub fn minds(minds: Vec<Mind>, are_small: bool, press: impl Fn(usize, &mut Own) + 'static) -> Control {
+    unnamed(Kind::Minds {
+        minds,
+        are_small,
+        press: Do::new(press),
     })
 }
 

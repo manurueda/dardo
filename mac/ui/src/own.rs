@@ -6,6 +6,7 @@ use dardo_app::{Modifier, Refusal, Settings, Shortcut, TalkKey, View, Wish};
 use dardo_language::ENGLISH;
 use dardo_voice::{Input, login_item};
 
+use crate::choosing::Choosing;
 use crate::clock::Clock;
 use crate::pages::first_steps;
 use crate::shortcuts::{Key, Keyboard};
@@ -56,6 +57,10 @@ pub struct Own {
     /// What the app knows of the talk keys.
     pub talk_keys: Option<Result<TalkKey, String>>,
 
+    /// Somebody else is to think, and whom they want has not answered yet.
+    pub choosing: Option<Choosing>,
+    /// The page of the web that they asked for last, when no browser opened it.
+    pub unopened: Option<String>,
     /// For whoever holds the windows, in this order.
     pub todo: Vec<Todo>,
 }
@@ -131,6 +136,8 @@ impl Default for Own {
             was_waiting: false,
             was_sought: false,
             talk_keys: None,
+            choosing: None,
+            unopened: None,
             todo: vec![],
         }
     }
@@ -215,7 +222,8 @@ impl Own {
     /// They see something else now, press Esc or say "cancel": what a page waited
     /// for does not come. Whether one waited.
     pub fn turn_away(&mut self) -> bool {
-        let waited = self.is_recording || self.forgets || self.shortcut.is_entered;
+        // Whoever is asked for a word goes on: their key says so when the page is there again.
+        let waited = self.is_recording || self.forgets || self.shortcut.is_entered || self.choosing.take().is_some();
         self.record(false);
         self.forgets = false;
         self.shortcut.is_entered = false;
@@ -225,6 +233,7 @@ impl Own {
     /// What cannot wait for the user to look for it opens by itself, and goes
     /// once it is done.
     pub fn hear(&mut self, view: &View) {
+        self.hear_of_whom_they_want(view);
         let is_needed = first_steps::is_needed(view);
         match (std::mem::replace(&mut self.was_needed, is_needed), is_needed) {
             (false, true) => self.open(Window::FirstSteps),
@@ -232,7 +241,7 @@ impl Own {
             _ => {}
         }
         // From wherever they were, they come back to what is next.
-        let waits = view.claude.as_ref().is_some_and(|claude| claude.comes);
+        let waits = view.brings.iter().any(|one| one.trouble.is_none());
         if std::mem::replace(&mut self.was_waiting, waits) && !waits && is_needed {
             self.open(Window::FirstSteps);
         }
@@ -293,14 +302,7 @@ mod tests {
             assert!(is_back(&comes_of(&without_claude(missing, false))), "it did not work");
         }
         assert!(comes_of(&without_claude(sign_in, true)).is_empty());
-        let nothing_is_next = View {
-            claude: without_claude(None, false).claude,
-            ..ready()
-        };
-        assert!(matches!(
-            comes_of(&nothing_is_next)[..],
-            [Todo::Close(Window::FirstSteps)]
-        ));
+        assert!(matches!(comes_of(&ready())[..], [Todo::Close(Window::FirstSteps)]));
     }
 
     #[test]

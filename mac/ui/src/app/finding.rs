@@ -39,6 +39,7 @@ impl App {
             Need::Login => self.later(self.host.login(), |own, login| own.login = login),
             Need::Version => own.wish(Wish::SeeVersion),
             Need::Account => own.wish(Wish::SeeAccount),
+            Need::Offers => own.wish(Wish::SeeOffers),
         }
     }
 
@@ -52,15 +53,20 @@ impl App {
     }
 
     fn sees_permissions(&self) -> bool {
-        self.shown()
-            .iter()
-            .any(|shown| shown.needs().contains(&Need::Permissions))
+        self.sees(Need::Permissions)
     }
 
-    /// The user may come from the settings of macOS.
+    fn sees(&self, need: Need) -> bool {
+        self.shown().iter().any(|shown| shown.needs().contains(&need))
+    }
+
+    /// The user may come from the settings of macOS, or from where they got what somebody lacks who could think.
     pub fn came_to_the_front(&self) {
         if self.sees_permissions() {
             self.wish(Wish::SeePermissions);
+        }
+        if self.sees(Need::Offers) {
+            self.wish(Wish::SeeOffers);
         }
     }
 }

@@ -296,8 +296,10 @@ async fn it_waits_while_they_sign_in_to_claude() {
     world.brains.providers.replace(vec![claude(Some(Missing::SignIn))]);
     world.updates.is_here.set(true);
     world.start();
-    world.until(|view| view.claude.is_some()).await;
-    world.wish(Wish::Claude).await;
+    world.until(|view| view.problem.is_some()).await;
+    world
+        .wish(Wish::Bring(dardo_providers::find("claude-code").unwrap()))
+        .await;
     pass(&world, 600).await;
     assert_eq!(tick(&world).await, 0, "the page is open in their browser");
     world.brains.providers.replace(vec![claude(None)]);

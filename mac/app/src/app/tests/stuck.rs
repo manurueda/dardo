@@ -78,7 +78,7 @@ async fn beside_the_card_its_arrow_does_not_think() {
     pass(&world, 11).await;
     assert_eq!(world.failure().await, card());
     let view = world.view();
-    assert_eq!((view.status(), view.thinks), (Status::NeedsYou, false));
+    assert_eq!((view.status(), view.thinks), (Status::Broken, false));
     assert_ne!(world.scene().pill, "Thinking");
 }
 

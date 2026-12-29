@@ -13,7 +13,7 @@ use dardo_providers::{Offer, Trouble};
 use dardo_text::tongue::Tongue;
 use dardo_update::Update;
 
-use crate::claude::{Claude, Missing};
+use crate::claude::{Brings, Missing};
 use crate::limits::Used;
 use crate::notice::Notice;
 use crate::ports::{Provider, SpeechModel};
@@ -36,8 +36,8 @@ pub struct View {
     pub sharing: Option<Sharing>,
     /// The user has to say yes to that first.
     pub asks: bool,
-    /// `None`: it was ready from the start, or somebody else thinks.
-    pub claude: Option<Claude>,
+    /// What comes for somebody who is to think, and what did not come.
+    pub brings: Vec<Brings>,
     /// It is among the tools of Claude Code, since they wanted that just now.
     pub added_to_claude: bool,
     /// What the agent is doing. `None`: nobody is there yet.
@@ -50,6 +50,8 @@ pub struct View {
     /// Why nobody hears them although they want it, when `problem` and `asks`
     /// do not say it. It goes on by itself once it can.
     pub live_waits: Option<Notice>,
+    /// The lid of this Mac is closed over its microphone. Any other one hears.
+    pub is_shut: bool,
     /// There is no internet, and what needs it waits until it is back.
     pub is_offline: bool,
     pub rehearsal: Option<Rehearsal>,
@@ -75,6 +77,8 @@ pub struct View {
     pub models: Option<Result<Vec<String>, Trouble>>,
     /// Whom they took last.
     pub taken: Option<Taken>,
+    /// Who thinks for them now. `None`: nobody of the table, or it is not known yet.
+    pub thinker: Option<Thinks>,
     /// Who pays for the model that thinks, with an account of theirs. Only the windows have it: it is in nothing that
     /// is written down or sent.
     pub account: Option<Account>,
@@ -103,6 +107,8 @@ pub struct View {
 pub enum Status {
     /// See [`View::problem`] and [`View::asks`].
     NeedsYou,
+    /// The same, and there is nothing that they left undone.
+    Broken,
     Starting,
     /// Nothing comes of what they say until the internet is back.
     Offline,
@@ -143,13 +149,21 @@ impl View {
             _ if self.thinks && (self.hears() || self.settings.holds_to_talk) => Status::Thinking,
             _ if self.hears() => Status::Listening,
             Some(Label::Thinking) => Status::Thinking,
+            _ if self.is_broken() => Status::Broken,
             _ if self.problem.is_some() || self.asks => Status::NeedsYou,
             None => Status::Starting,
             // Who holds the keys to talk can say at once what to do instead.
+            Some(Label::Listening | Label::Paused) if self.live_waits.is_some() => Status::Starting,
             Some(Label::Paused) if !self.settings.holds_to_talk => Status::Paused,
-            Some(Label::Listening) if self.live_waits.is_some() || self.talk == Talk::LiveStarts => Status::Starting,
+            Some(Label::Listening) if self.talk == Talk::LiveStarts => Status::Starting,
             Some(Label::Listening | Label::Paused) => Status::Ready,
         }
+    }
+
+    /// Something does not work, and it is not for want of their yes.
+    pub fn is_broken(&self) -> bool {
+        let fix = self.problem.as_ref().map(|problem| problem.fix);
+        matches!(fix, Some(Fix::Models | Fix::Again))
     }
 
     /// Whether what they say now is for it.
@@ -167,8 +181,8 @@ pub struct Problem {
 /// What puts a problem right.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Fix {
-    /// To have it brought.
-    Claude(Missing),
+    /// To have that brought.
+    Bring(Missing),
     /// To ask macOS for it.
     Allow(Lack),
     /// To change it in the settings of macOS, which asks nothing more.
@@ -216,9 +230,26 @@ pub enum Rehearsal {
     Failed(String),
 }
 
+/// Who thinks.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Thinks {
+    pub provider: &'static dardo_providers::Provider,
+    pub model: String,
+    /// Where it is, if the user said that. Empty: where the table has it.
+    pub address: String,
+    /// On this Mac: nothing goes anywhere for it.
+    pub is_here: bool,
+    /// Nothing is missing for it, as far as one sees from here.
+    pub can: bool,
+    /// What is, when the app can have it brought.
+    pub missing: Option<Missing>,
+}
+
 /// Somebody who thinks from now on, once they have said a word.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Taken {
+    /// It is their first one, their second one: two may end alike.
+    pub nth: u32,
     pub provider: &'static dardo_providers::Provider,
     /// `None`: they are asked right now, and the one before goes on.
     pub end: Option<Result<(), Trouble>>,
@@ -265,7 +296,10 @@ mod tests {
             }),
             ..ready.clone()
         };
-        assert_eq!(broken.status(), Status::NeedsYou);
+        assert_eq!(broken.status(), Status::Broken, "nothing that they left undone");
+        let mut waits = broken;
+        waits.problem.as_mut().unwrap().fix = Fix::Allow(Lack::Screen);
+        assert_eq!(waits.status(), Status::NeedsYou);
     }
 
     #[test]
@@ -331,6 +365,7 @@ mod tests {
         view.live_waits = Some(Notice::line("The lid is closed"));
         for (label, status) in [
             (Label::Listening, Status::Starting),
+            (Label::Paused, Status::Starting),
             (Label::Thinking, Status::Thinking),
             (Label::Working, Status::Working),
         ] {

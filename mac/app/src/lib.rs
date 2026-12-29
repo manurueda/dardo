@@ -33,7 +33,7 @@ mod wish;
 pub mod words;
 
 pub use app::{first_view, run};
-pub use claude::{Claude, Missing};
+pub use claude::{Brings, Missing};
 pub use dardo_stage::Speed;
 pub use dardo_update::{REPOSITORY, Release, Update, Version};
 pub use limits::Used;
@@ -42,5 +42,5 @@ pub use ports::{Brain, Brains, Diary, Guard, Mac, Places, Ports, Provider, Runni
 pub use settings::{Before, Settings};
 pub use sharing::Sharing;
 pub use shortcut::{Modifier, Refusal, Shortcut, TalkKey};
-pub use view::{Download, Fix, Problem, Rehearsal, Status, Taken, Talk, View, Way};
+pub use view::{Download, Fix, Problem, Rehearsal, Status, Taken, Talk, Thinks, View, Way};
 pub use wish::Wish;

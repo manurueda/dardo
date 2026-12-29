@@ -50,6 +50,7 @@ use dardo_language::{Failed, Texts};
 use dardo_lines::itself::KNOWS;
 use dardo_protocol::NackScope;
 use dardo_protocol::brain::Limits;
+use dardo_providers::Provider;
 use dardo_stage::{Choices, Stage, Touch};
 use dardo_system::Mapping;
 use dardo_text::tongue::Tongue;
@@ -58,7 +59,8 @@ use tokio::sync::mpsc::UnboundedReceiver;
 use tokio::sync::watch;
 use tokio::time::Instant;
 
-use crate::claude::Missing;
+use bringing::NotHere;
+
 use crate::errands::Errands;
 use crate::light::Light;
 use crate::memory::Memory;
@@ -68,7 +70,7 @@ use crate::notice::Notice;
 use crate::open::{self, Open};
 use crate::orders::Orders;
 use crate::others::Others;
-use crate::ports::{Places, Ports, Why};
+use crate::ports::{Places, Ports};
 use crate::report::Evidence;
 use crate::settings::Settings;
 use crate::shortcut::TalkKey;
@@ -140,9 +142,12 @@ struct App {
     wants: Wants,
     /// Why nothing goes on until the user wants something again.
     broken: Option<Broken>,
-    /// Why Claude Code did not come when they wanted it, and what was missing of
-    /// it then.
-    trouble: Option<(Missing, Why)>,
+    /// Why something did not come when they wanted it.
+    not_here: Option<NotHere>,
+    /// This one is to think as soon as all of it is there.
+    wanted: Option<&'static Provider>,
+    /// This one has said a word, and thinks as soon as the settings are read again.
+    took: Option<&'static Provider>,
     /// Why the speech model did not come the last time, in English.
     not_fetched: Option<String>,
     /// They wanted to speak and macOS does not let the app hear them.
@@ -199,6 +204,8 @@ struct App {
     limits: Option<Limits>,
     /// Who was signed in to Claude Code when that was known last.
     payer: Option<Account>,
+    /// So often they have taken somebody else to think.
+    takes: u32,
     /// The brain of this session has said what goes on by itself. What is new after that begins now.
     knows_repeats: bool,
     /// When somebody last did something, or it did something for them.
@@ -237,7 +244,8 @@ enum Errand {
     ForgetKey,
     /// What the record has of the days before.
     Orders,
-    Claude,
+    /// What somebody lacks who is to think, by who that is.
+    Brings(&'static str),
     AddsToClaude,
     Internet,
     /// Until it is sure that there is none.
@@ -352,7 +360,9 @@ impl App {
             asks_what_is_open: None,
             wants: Wants::default(),
             broken: None,
-            trouble: None,
+            not_here: None,
+            wanted: None,
+            took: None,
             not_fetched: None,
             deaf: false,
             some_apps_only,
@@ -380,6 +390,7 @@ impl App {
             noted: Noted::default(),
             limits: None,
             payer: None,
+            takes: 0,
             knows_repeats: false,
             stirred: Instant::now(),
             is_due: false,
@@ -459,11 +470,12 @@ impl App {
             Wish::Again => self.try_again(),
             Wish::Agree(yes) => self.agree(yes),
             Wish::Change(change) => self.change(change),
-            Wish::Claude => self.bring_claude(),
+            Wish::Bring(provider) => self.bring(provider),
             Wish::AddToClaude => self.add_to_claude(),
             Wish::SeeOffers => self.look_at_offers(),
             Wish::SeeModels(pick) => self.look_at_models_of(pick),
             Wish::Take(pick) => self.take(pick),
+            Wish::Stay => self.stay(),
             Wish::ForgetKey(provider) => self.forget_key(provider),
             Wish::Allow => self.allow(),
             Wish::OpenSystemSettings => self.open_system_settings(),

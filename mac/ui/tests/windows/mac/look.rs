@@ -11,13 +11,13 @@ pub fn each(view: &NSView, tell: &mut dyn FnMut(&NSView)) {
     view.subviews().iter().for_each(|view| each(&view, tell));
 }
 
-fn all(view: &NSView) -> Vec<Retained<NSView>> {
+pub fn all(view: &NSView) -> Vec<Retained<NSView>> {
     let mut all = vec![];
     each(view, &mut |view| all.push(view.into()));
     all
 }
 
-fn is_named(view: &NSView, name: &str) -> bool {
+pub fn is_named(view: &NSView, name: &str) -> bool {
     view.accessibilityLabel().is_some_and(|label| label.to_string() == name)
 }
 

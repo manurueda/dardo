@@ -34,13 +34,13 @@ pub const RIGHT: &str = "\u{F703}";
 const DOWN: &str = "\u{F701}";
 const UP: &str = "\u{F700}";
 const ESC: &str = "\u{1B}";
-const RETURN: &str = "\r";
+pub const RETURN: &str = "\r";
 
 /// The settings are open, at their first page.
-fn open(view: View, mtm: MainThreadMarker) -> Stage {
+pub fn open(view: View, mtm: MainThreadMarker) -> Stage {
     let stage = Stage::new(view, mtm);
     stage.hot_key(Key::Open);
-    stage.press("Open the settings");
+    stage.press("Settings");
     stage.window().layoutIfNeeded();
     stage
 }
@@ -89,12 +89,12 @@ pub fn key(writes: &str, held: NSEventModifierFlags) -> Retained<NSEvent> {
 }
 
 /// Whoever has the keyboard hears the key.
-fn press(stage: &Stage, writes: &str) {
+pub fn press(stage: &Stage, writes: &str) {
     let writer = stage.window().firstResponder().expect("somebody has the keyboard");
     writer.keyDown(&key(writes, NSEventModifierFlags(0)));
 }
 
-fn has_the_keyboard<T: DowncastTarget>(stage: &Stage) -> Option<Retained<T>> {
+pub fn has_the_keyboard<T: DowncastTarget>(stage: &Stage) -> Option<Retained<T>> {
     stage.window().firstResponder()?.downcast().ok()
 }
 
@@ -117,7 +117,7 @@ pub fn every_part_is_where_the_drawing_has_it(mtm: MainThreadMarker) {
     let title = place(&stage.saying("General"));
     assert!(near([title[0], middle(title)[1]], [242.0, 47.0]), "{title:?}");
     let first = place(&stage.saying("Microphone"));
-    assert!(near([first[0], middle(first)[1]], [272.0, 178.0]), "{first:?}");
+    assert!(near([first[0], middle(first)[1]], [272.0, 321.0]), "{first:?}");
     let switch = place(&stage.named::<NSButton>("Open at login"));
     assert_eq!(switch[0] + switch[2], 670.0, "{switch:?}");
     let version = place(&stage.named::<NSButton>("1.2.3"));

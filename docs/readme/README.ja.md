@@ -96,9 +96,9 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 パネルの**設定**で開きます。どんなことを言えるかがそこにまとまっていて、多くには、その場で試せるボタンが付いています。覚えさせた単語、ショートカット、新しいバージョンごとの変更点もあり、これまでに頼んだことは、手順を1つずつたどれます。
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Dardoのパネル。今の状態と、ミュートするキーとスイッチ、最後に頼まれたこと、今日使ったトークン、設定、終了" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/word-dark.webp"><img src="../../assets/readme/ja/word-light.webp" alt="ひと言で足ります。" width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Dardoのパネル。今の状態と、ミュートするキーとスイッチ、うまくいかなかったこと、設定、Claudeとトークンの使用量、終了" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/word-dark.webp"><img src="../../assets/readme/ja/word-light.webp" alt="ひと言で足ります。" width="410"></picture>
 
-メニューバーの矢印をクリックしてください。最後に頼んだこと、うまくいかなかったこと、今日使った量が見られます。マイクをミュートするには、上のスイッチを使うか、Controlキーを2回押します。やりかけのことは、そのまま続きます。
+メニューバーの矢印をクリックしてください。今の状態、うまくいかなかったこと、今日使った量が見られます。マイクをミュートするには、上のスイッチを使うか、Controlキーを2回押します。やりかけのことは、そのまま続きます。
 
 </div>
 </details>

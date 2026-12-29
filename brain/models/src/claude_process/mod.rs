@@ -48,6 +48,7 @@ pub use lookup::ClaudeLookup;
 pub(crate) use problem::SIGN_IN_HINT;
 use problem::{Known, broke_off, exit_error, late, turn_error};
 pub use setup::SetupError;
+pub(crate) use setup::signs_in;
 pub use usage::ask_limits;
 
 /// How long one turn may take before it is given up.

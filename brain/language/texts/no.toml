@@ -24,8 +24,6 @@ one = "n = 1"
 # en: Tell your Mac what to do
 title = "Fortell Macen hva den skal gjøre"
 
-# en: Think with Claude Code
-think = "Tenke med Claude Code"
 # en: Hear you
 hear = "Høre deg"
 # en: Click and type for you
@@ -86,8 +84,6 @@ say_something = "Si «open Notes» (åpne Notater)"
 records = "Tar opp stemmen din"
 # en: Settings
 settings = "Innstillinger"
-# en: Open the settings
-open_the_settings = "Åpne innstillingene"
 # en: Quit
 quit = "Avslutt"
 
@@ -105,6 +101,22 @@ tokens_cached = "{tokens} av det som ble lest, kom fra cachen."
 tokens_price = "Til API-priser."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "Til API-priser. Abonnementet ditt dekker det."
+# en: Not working
+not_working = "Virker ikke"
+# en: Signed out of {name}
+signed_out = "Ikke logget på {name}"
+# en: Claude Code is missing
+no_claude = "Claude Code mangler"
+# en: Installing Claude Code
+installing = "Installerer Claude Code"
+# en: Some apps are not allowed
+some_apps = "Ikke alle apper er tillatt"
+# en: The lid is closed
+lid = "Lokket er lukket"
+# en: Open the lid or connect a microphone
+lid_alone = "Åpne lokket eller koble til en mikrofon"
+# en: Change microphone
+change_microphone = "Bytt mikrofon"
 
 [light]
 # en: Lit: I hear you
@@ -152,9 +164,9 @@ some_apps_only.full = "macOS lar Dardo bare bruke appene du har valgt, og det de
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "Dardo merker ikke når du bruker musen eller tastaturet. Slå på Dardo (ikke terminalen din) i Systeminnstillinger > Personvern og sikkerhet > Inndataovervåkning. Er den allerede på? Fjern den der med -, avslutt deretter Dardo, og åpne den igjen."
 # en: Dardo could not stop for you
-cannot_be_stopped = "Du ville ikke kunne stoppe Dardo"
+cannot_be_stopped = "Du kan ikke stoppe Dardo"
 # en: Your settings file has a mistake
-settings_file = "Det er en feil i innstillingsfilen din"
+settings_file = "Feil i innstillingsfilen din"
 # en: The model does not start
 model = "Modellen starter ikke"
 # en: {who} is not ready
@@ -674,6 +686,18 @@ are_of_macos = "macOS bruker {keys} til å {does}."
 dictates = "macOS starter sin egen diktering med Kontroll to ganger. Velg andre taster, eller slå det av i Systeminnstillinger > Tastatur."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "En annen app bruker {keys}. Velg andre taster."
+# en: These keys are taken
+not_free = "Tastene er opptatt"
+# en: macOS uses {keys}
+macos_has_them = "macOS bruker {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo bruker allerede {keys}"
+# en: Press another key with them
+needs_another = "Trykk på en tast til samtidig"
+# en: Esc stops everything
+esc_stops = "Esc stopper alt"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "Ta med ⌃, ⌥ eller ⌘"
 
 [keys.names]
 # en: Control

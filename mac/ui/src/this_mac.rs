@@ -91,8 +91,8 @@ impl Host for ThisMac {
         clipboard.setString_forType(&NSString::from_str(text), unsafe { NSPasteboardTypeString });
     }
 
-    fn browse(&self, page: &str) {
-        dardo_system::browse(page);
+    fn browse(&self, page: &str) -> bool {
+        dardo_system::browse(page)
     }
 
     fn dictates(&self) -> bool {

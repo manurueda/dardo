@@ -154,7 +154,9 @@ async fn opening_the_box_ends_nothing_that_works() {
         world.brains.providers.replace(vec![nobody]);
         let error = json!({"code": "error", "message": "It is gone.", "tried": []});
         world.say("error", error).await;
-        assert_eq!(world.view().problem.unwrap().fix, Fix::Claude(missing));
+        let view = world.view();
+        assert_eq!(view.status(), Status::NeedsYou, "nobody hears them now");
+        assert_eq!(view.problem.unwrap().fix, Fix::Bring(missing));
     }
 }
 

@@ -1,0 +1,862 @@
+//! Who thinks for Dardo, each on a key. Another one thinks at a press, and what is missing for that comes under the keys,
+//! one thing at a time: a sign-in, a key or an address.
+
+use dardo_app::{Thinks, View};
+use dardo_kernel::config::is_loopback_url;
+use dardo_language::{Texts, texts};
+use dardo_providers::{Is, Offer, Pick, Provider, Trouble, all, find, near};
+
+use crate::choosing::{Choosing, Seat, Stage, Whom, brings, lacks, taken};
+use crate::own::{Own, Todo};
+use crate::page::{
+    Badge, Control, How, Mark, Mind, Row, Service, Sign, bare, button, choice, field, line, minds, pale, primary,
+    search,
+};
+
+/// Its own sign, which only says which service that is. The other way to say it: `Badge::Letters("GPT")`.
+const ON_CHATGPT: Badge = Badge::Service(Service::ChatGpt);
+
+const CLAUDE: &str = "claude-code";
+const CHATGPT: &str = "chatgpt";
+const GEMINI: &str = "gemini";
+const OLLAMA: &str = "ollama";
+/// A server of theirs, whatever it is called.
+const SERVER: &str = "openai-compatible";
+/// The others that one sees before one looks for somebody.
+const KNOWN: [&str; 6] = ["xai", "openrouter", "deepseek", "mistral", "alibaba", "moonshot"];
+/// So many are shown of those that have the name.
+const MOST: usize = 12;
+const GET_OLLAMA: &str = "https://ollama.com/download";
+
+impl Seat {
+    pub const ALL: [Seat; 6] = [
+        Seat::Claude,
+        Seat::ChatGpt,
+        Seat::Gemini,
+        Seat::ThisMac,
+        Seat::Server,
+        Seat::Others,
+    ];
+
+    /// `is_here`: a server of theirs that is on this Mac.
+    fn of(provider: &Provider, is_here: bool) -> Seat {
+        match provider.id {
+            CLAUDE => Seat::Claude,
+            CHATGPT => Seat::ChatGpt,
+            GEMINI | "gemini-computer-use" => Seat::Gemini,
+            _ if !provider.is_their_own() => Seat::Others,
+            _ if is_here => Seat::ThisMac,
+            _ => Seat::Server,
+        }
+    }
+
+    fn of_who(now: &Thinks) -> Seat {
+        Seat::of(now.provider, now.is_here)
+    }
+}
+
+/// The keys, and under them what is asked now.
+pub fn rows(view: &View, own: &Own) -> Vec<Row> {
+    let asked = asked(view, own);
+    let mut rows = vec![keys(view, own, asked.as_ref())];
+    if let Some(choosing) = &asked {
+        rows.extend(under(view, own, choosing));
+    }
+    rows
+}
+
+/// For the key that they pressed. Or whoever thought for them cannot any more: then it is as if they had pressed that one.
+fn asked(view: &View, own: &Own) -> Option<Choosing> {
+    if own.choosing.is_some() {
+        return own.choosing.clone();
+    }
+    let has_agreed = view.settings.agreed.is_some();
+    let now = view.thinker.as_ref().filter(|now| has_agreed && !now.can)?;
+    lacks(view, now.provider)?;
+    let seat = Seat::of_who(now);
+    let whom = Whom {
+        pick: as_now(now),
+        lacks: true,
+        asks: true,
+    };
+    let mut choosing = Choosing::of(seat, Some(whom));
+    if goes_on(view).any(|who| who.id == now.provider.id) {
+        choosing.stage = Stage::Comes(taken(view));
+    }
+    Some(choosing)
+}
+
+/// It is asked once more, as it is.
+fn as_now(now: &Thinks) -> Pick {
+    Pick {
+        model: now.model.clone(),
+        address: now.address.clone(),
+        ..Pick::of(now.provider)
+    }
+}
+
+fn keys(view: &View, own: &Own, asked: Option<&Choosing>) -> Row {
+    let says = &texts(view.shown_in).who_thinks;
+    let other = other(view, asked);
+    let key = |seat: Seat| {
+        let (badge, name) = match seat {
+            Seat::Claude => (Badge::Service(Service::Claude), "Claude Code"),
+            Seat::ChatGpt => (ON_CHATGPT, "ChatGPT"),
+            Seat::Gemini => (Badge::Service(Service::Gemini), "Gemini"),
+            Seat::ThisMac => (Badge::Sign(Sign::Mac), says.this_mac),
+            Seat::Server => (Badge::Sign(Sign::Server), says.your_server),
+            Seat::Others => other.map_or((Badge::Sign(Sign::Others), says.others), |other| {
+                (Badge::first_of(other.name), other.name)
+            }),
+        };
+        Mind {
+            badge,
+            name: name.into(),
+            how: how(seat, view, own, asked),
+        }
+    };
+    let whom = Seat::ALL.map(|seat| whom(seat, view));
+    let taken = taken(view);
+    let press = move |place: usize, own: &mut Own| {
+        if let (Some(seat), Some(whom)) = (Seat::ALL.get(place), whom.get(place)) {
+            own.press_key(*seat, whom.clone(), taken);
+        }
+    };
+    bare(minds(Seat::ALL.map(key).into(), false, press).named(says.who))
+}
+
+/// Of the others the one that they want, or else the one that thinks.
+fn other(view: &View, asked: Option<&Choosing>) -> Option<&'static Provider> {
+    let choosing = asked.filter(|choosing| choosing.seat == Seat::Others);
+    let wanted = choosing
+        .and_then(|choosing| choosing.pick.as_ref())
+        .map(|pick| pick.provider);
+    let now = view.thinker.as_ref().filter(|now| Seat::of_who(now) == Seat::Others);
+    wanted.or(now.map(|now| now.provider))
+}
+
+fn how(seat: Seat, view: &View, own: &Own, asked: Option<&Choosing>) -> How {
+    if let Some(choosing) = asked.filter(|choosing| choosing.seat == seat) {
+        let did_not_come = |pick: &Pick| brings(view, pick.provider).is_some_and(|one| one.trouble.is_some());
+        return match choosing.stage {
+            Stage::Comes(_) if choosing.pick.as_ref().is_some_and(did_not_come) => How::Pressed,
+            Stage::Comes(_) | Stage::Tried(_) => How::Tried,
+            Stage::Asks | Stage::Failed(_) => How::Pressed,
+        };
+    }
+    if own.choosing.is_none() && goes_on(view).any(|who| Seat::of(who, who.id != SERVER) == seat) {
+        return How::Tried;
+    }
+    match &view.thinker {
+        Some(now) if now.can && Seat::of_who(now) == seat => How::Lit,
+        _ => How::Rests,
+    }
+}
+
+/// Who is asked for a word, and what comes for somebody. They may have been elsewhere meanwhile.
+fn goes_on(view: &View) -> impl Iterator<Item = &'static Provider> {
+    let asked = view.taken.iter().filter(|taken| taken.end.is_none());
+    let come = view.brings.iter().filter(|one| one.trouble.is_none());
+    asked.map(|taken| taken.provider).chain(come.map(|one| one.provider))
+}
+
+/// Who thinks when that key is pressed. `None`: they look for somebody first.
+fn whom(seat: Seat, view: &View) -> Option<Whom> {
+    let of = |id: &str| find(id).map(Pick::of);
+    let now = view.thinker.as_ref().filter(|now| Seat::of_who(now) == seat);
+    let pick = match (seat, now) {
+        (Seat::Others, _) => None,
+        (_, Some(now)) => Some(as_now(now)),
+        (Seat::Claude, None) => of(CLAUDE),
+        (Seat::ChatGpt, None) => of(CHATGPT),
+        (Seat::Gemini, None) => of(GEMINI),
+        (Seat::ThisMac, None) => here(&view.offers).map(Pick::of),
+        (Seat::Server, None) => of(SERVER),
+    }?;
+    Some(Whom {
+        // Whoever thinks has all of it, whatever was seen before.
+        lacks: !now.is_some_and(|now| now.can) && lacks(view, pick.provider).is_some(),
+        // Nobody else knows where it is, and one changes it here.
+        asks: seat == Seat::Server,
+        pick,
+    })
+}
+
+/// Whichever server on this Mac has a model that sees. The table begins with the best known one, which is also the one to
+/// get.
+fn here(offers: &[Offer]) -> Option<&'static Provider> {
+    let is_ready = |offer: &&Offer| match &offer.is {
+        Is::Server(found) => {
+            let sees = !found.that_see(offer.provider).is_empty();
+            sees && offer.provider.id != SERVER && is_loopback_url(&found.address)
+        }
+        _ => false,
+    };
+    let ready = offers.iter().find(is_ready).map(|offer| offer.provider);
+    ready.or_else(|| find(OLLAMA))
+}
+
+/// The one thing that is asked now.
+fn under(view: &View, own: &Own, choosing: &Choosing) -> Vec<Row> {
+    let all = texts(view.shown_in);
+    let (says, taken) = (&all.who_thinks, taken(view));
+    let Some(pick) = &choosing.pick else {
+        return others(view, &choosing.find);
+    };
+    let trouble = match &choosing.stage {
+        Stage::Tried(_) => return vec![],
+        Stage::Failed(trouble) => Some(trouble.clone()),
+        Stage::Asks | Stage::Comes(_) => lacks(view, pick.provider),
+    };
+    let unopened = own.unopened.as_deref();
+    let is_theirs = view.thinker.as_ref().is_some_and(|now| now.address == pick.address);
+    let on = On {
+        choosing,
+        taken,
+        unopened,
+        is_about_it: is_theirs || matches!(choosing.stage, Stage::Failed(_)),
+    };
+    let Some(trouble) = trouble else {
+        return match choosing.stage {
+            Stage::Comes(_) => vec![],
+            _ => on.address(pick, None, all),
+        };
+    };
+    let brings = brings(view, pick.provider);
+    let why = brings.and_then(|one| one.trouble.as_deref());
+    let is_claude = pick.provider.id == CLAUDE;
+    match &trouble {
+        Trouble::NoProgram(_) if is_claude => {
+            let row = asks(why.unwrap_or(says.needs_claude));
+            // It is on its way, and there is nothing to press.
+            let comes = brings.map(|one| one.trouble.is_none());
+            if comes.unwrap_or(choosing.stage != Stage::Asks) {
+                return vec![row.marked(Mark::Runs, all)];
+            }
+            let install = on.button(true, all.first_steps.install, Own::bring);
+            vec![row.with(install.named(all.first_steps.install_claude))]
+        }
+        Trouble::NoProgram(program) => on.leads(
+            asks(says.needs_codex),
+            program.page,
+            primary(says.get_it, browses(program.page)),
+            all,
+        ),
+        Trouble::NoSignIn(_) => {
+            let plan = says.with_plan(pick.provider.thinker());
+            // It stays while they are in their browser: they may have closed that page.
+            let sign_in = on.button(true, all.first_steps.sign_in, Own::bring);
+            vec![asks(why.unwrap_or(&plan)).with(sign_in)]
+        }
+        Trouble::Away { .. } if pick.provider.id == OLLAMA && is_new(view, pick) => on.leads(
+            asks(says.needs_ollama),
+            GET_OLLAMA,
+            primary(says.get_it, browses(GET_OLLAMA)),
+            all,
+        ),
+        Trouble::NoKey { .. } | Trouble::IsNoKey | Trouble::BadKey { .. } => on.key(pick, &trouble, all),
+        Trouble::NoAddress { .. } | Trouble::BadAddress { .. } => on.address(pick, Some(&trouble), all),
+        // Whatever it is called, it may be somewhere else.
+        Trouble::Away { .. } if choosing.seat == Seat::Server => on.address(pick, Some(&trouble), all),
+        Trouble::WhichModel { models, .. } => {
+            let first = (String::new(), says.choose_one.to_owned());
+            let models = models.iter().map(|model| (model.clone(), model.clone()));
+            let menu = choice(
+                [first].into_iter().chain(models).collect(),
+                &String::new(),
+                on.does(Own::give_model),
+            );
+            vec![asks(says.which_model).with(menu.named(says.which_model))]
+        }
+        // Nothing to give: it says itself what can be done.
+        _ => {
+            let again = on.button(false, all.menu_box.try_again, Own::try_it);
+            vec![line(trouble.told(all)).wrapped().with(again)]
+        }
+    }
+}
+
+/// They want it for the first time, and may not have it at all.
+fn is_new(view: &View, pick: &Pick) -> bool {
+    view.thinker
+        .as_ref()
+        .is_none_or(|now| now.provider.id != pick.provider.id)
+}
+
+fn asks(words: &str) -> Row {
+    line(words).wrapped().roomy()
+}
+
+/// What the controls under the keys do. They may see them without having pressed a key.
+struct On<'a> {
+    choosing: &'a Choosing,
+    /// So many they have taken.
+    taken: u32,
+    /// The page of the web that no browser opened.
+    unopened: Option<&'a str>,
+    /// What is wrong with an address is so of the one in the field, and not of the one before.
+    is_about_it: bool,
+}
+
+/// Nothing says that it is open: they see it.
+fn browses(page: &'static str) -> impl Fn(&mut Own) + 'static {
+    move |own| own.todo.push(Todo::Browse(page.into()))
+}
+
+impl On<'_> {
+    fn does<T: 'static>(&self, does: fn(&mut Own, T, u32)) -> impl Fn(T, &mut Own) + 'static {
+        let (shown, taken) = (self.choosing.clone(), self.taken);
+        move |given, own| {
+            own.choosing.get_or_insert_with(|| shown.clone());
+            does(own, given, taken);
+        }
+    }
+
+    fn button(&self, is_primary: bool, title: &str, does: fn(&mut Own, u32)) -> Control {
+        let (shown, taken) = (self.choosing.clone(), self.taken);
+        let press = move |own: &mut Own| {
+            own.choosing.get_or_insert_with(|| shown.clone());
+            does(own, taken);
+        };
+        if is_primary {
+            primary(title, press)
+        } else {
+            button(title, press)
+        }
+    }
+
+    /// `button` opens this page of the web. When no browser does, they read where it is.
+    fn leads(&self, row: Row, page: &str, button: Control, all: &Texts) -> Vec<Row> {
+        let is_shut = self.unopened == Some(page);
+        let there = page.trim_start_matches("https://");
+        let why = is_shut.then(|| all.who_thinks.no_browser(there));
+        super::with_a_note(row.with(button), why)
+    }
+
+    fn key(&self, pick: &Pick, trouble: &Trouble, all: &Texts) -> Vec<Row> {
+        let (says, taken) = (&all.who_thinks, self.taken);
+        let name = pick.provider.key.map_or(pick.provider.name, |key| key.of);
+        let is_wrong = pick.key.is_empty() && !matches!(trouble, Trouble::NoKey { .. });
+        let hint = if is_wrong {
+            says.wrong_key.to_owned()
+        } else {
+            says.paste_key(name)
+        };
+        let entered = move |own: &mut Own| own.enter(|pick| &pick.key, taken);
+        let field = field(&pick.key, hint, self.does(Own::give_key), entered).secret();
+        let row = bare(field.wrong(is_wrong).asked().named(says.paste_key(name))).roomy();
+        match pick.provider.key.and_then(|key| key.page) {
+            Some(page) => self.leads(row, page, button(says.make_key, browses(page)), all),
+            None => vec![row],
+        }
+    }
+
+    /// `trouble`: `None`, they may change it.
+    fn address(&self, pick: &Pick, trouble: Option<&Trouble>, all: &Texts) -> Vec<Row> {
+        let (says, taken) = (&all.who_thinks, self.taken);
+        // A part of some is only theirs: what one looks like says which.
+        let hint = match trouble {
+            Some(Trouble::NoAddress { such_as, .. }) if pick.provider.id != SERVER => *such_as,
+            _ => says.address,
+        };
+        let why = trouble
+            .filter(|_| self.is_about_it && !pick.address.is_empty())
+            .map(|trouble| match trouble {
+                Trouble::NoAddress { .. } => trouble.told(all),
+                _ => says.no_answer.to_owned(),
+            });
+        let entered = move |own: &mut Own| own.enter(|pick| &pick.address, taken);
+        let field = field(&pick.address, hint, self.does(Own::give_address), entered);
+        let field = field.wrong(why.is_some()).asked().named(says.address);
+        super::with_a_note(bare(field).roomy(), why)
+    }
+}
+
+fn others(view: &View, name: &str) -> Vec<Row> {
+    let says = &texts(view.shown_in).who_thinks;
+    let taken = taken(view);
+    let found = found(name);
+    let tile = |provider: &&'static Provider| Mind {
+        badge: badge(provider),
+        name: provider.name.into(),
+        how: How::Rests,
+    };
+    let tiles: Vec<Mind> = found.iter().map(tile).collect();
+    let whom: Vec<(Seat, Whom)> = found.iter().map(|provider| wanted(provider, view)).collect();
+    let press = move |place: usize, own: &mut Own| {
+        if let Some((seat, whom)) = whom.get(place) {
+            own.choose(*seat, whom.clone(), taken);
+        }
+    };
+    let first = press.clone();
+    let field = search(name, says.find_another, |name, own| own.look_for(name));
+    // Return takes the first one of those that they looked for.
+    let field = if name.trim().is_empty() {
+        field
+    } else {
+        field.enters(move |own| first(0, own))
+    };
+    let under = match tiles.is_empty() {
+        true => pale(says.none_found),
+        false => bare(minds(tiles, true, press).named(says.others)),
+    };
+    vec![bare(field.asked().named(says.find_another)).roomy(), under.close()]
+}
+
+/// One that has a key in the row is on that one.
+fn wanted(provider: &'static Provider, view: &View) -> (Seat, Whom) {
+    let whom = Whom {
+        pick: Pick::of(provider),
+        lacks: lacks(view, provider).is_some(),
+        asks: false,
+    };
+    let seat = if provider.is_their_own() {
+        Seat::Others
+    } else {
+        Seat::of(provider, false)
+    };
+    (seat, whom)
+}
+
+fn badge(provider: &'static Provider) -> Badge {
+    match provider.id {
+        CLAUDE => Badge::Service(Service::Claude),
+        CHATGPT => ON_CHATGPT,
+        GEMINI => Badge::Service(Service::Gemini),
+        _ => Badge::first_of(provider.name),
+    }
+}
+
+/// Those with this in their name, first those that begin with it. Of nothing, the best known ones.
+fn found(name: &str) -> Vec<&'static Provider> {
+    let name = name.trim().to_lowercase();
+    if name.is_empty() {
+        return KNOWN.iter().filter_map(|id| find(id)).collect();
+    }
+    let is_for_them = |provider: &&Provider| provider.id != SERVER && provider.can_talk();
+    let names = |provider: &Provider| {
+        let names = [provider.name, provider.company, provider.id].into_iter();
+        names
+            .chain(provider.also.iter().copied())
+            .map(str::to_lowercase)
+            .collect::<Vec<_>>()
+    };
+    let has = |provider: &&Provider| names(provider).iter().any(|known| known.contains(&name));
+    let mut found: Vec<_> = all().filter(is_for_them).filter(has).collect();
+    found.sort_by_key(|provider| !names(provider).iter().any(|known| known.starts_with(&name)));
+    if found.is_empty() {
+        // A slip of the finger.
+        found = near(&name).into_iter().filter_map(find).filter(is_for_them).collect();
+    }
+    found.truncate(MOST);
+    found
+}
+
+#[cfg(test)]
+mod tests {
+    use dardo_app::{Missing, Taken, Wish};
+
+    use super::*;
+    use crate::page::{Kind, Page};
+    use crate::testing::samples::{lacking, ready, with_server, with_thinker};
+
+    const WHO: &str = "Who thinks";
+
+    /// What they see, and what they do with it.
+    struct They {
+        view: View,
+        own: Own,
+    }
+
+    impl They {
+        fn see(view: View) -> They {
+            They {
+                view,
+                own: Own::default(),
+            }
+        }
+
+        fn page(&self) -> Page {
+            Page(rows(&self.view, &self.own))
+        }
+
+        /// All that is asked under the keys.
+        fn words(&self) -> String {
+            self.page().words().join(" ")
+        }
+
+        fn press(&mut self, name: &str) -> &mut They {
+            self.page().choose(WHO, name, &mut self.own);
+            self
+        }
+
+        fn how(&self, name: &str) -> How {
+            let page = self.page();
+            let Kind::Minds { minds, .. } = &page.0[0].controls[0].kind else {
+                panic!("the first row has them");
+            };
+            minds.iter().find(|mind| mind.name == name).expect("such a key").how
+        }
+
+        /// What the app does for them, in a word.
+        fn does(&mut self) -> Vec<String> {
+            let wishes = self.own.wishes().into_iter().map(|wish| match wish {
+                Wish::Take(Pick {
+                    provider,
+                    model,
+                    address,
+                    key,
+                }) => format!("takes {} {model} {address} {key}", provider.id)
+                    .trim_end()
+                    .into(),
+                Wish::Bring(provider) => format!("brings {}", provider.id),
+                Wish::Stay => "stays".into(),
+                _ => "something else".into(),
+            });
+            wishes.collect()
+        }
+
+        /// Whom they took says this.
+        fn hears(&mut self, nth: u32, end: Option<Result<(), Trouble>>) {
+            let wanted = self.own.choosing.as_ref().and_then(|choosing| choosing.pick.as_ref());
+            let provider = wanted.expect("they want somebody").provider;
+            self.view.taken = Some(Taken { nth, provider, end });
+            self.own.hear(&self.view.clone());
+        }
+    }
+
+    #[test]
+    fn a_press_asks_for_the_one_thing_that_is_missing_and_whoever_thinks_goes_on() {
+        for (name, words, has) in [
+            ("ChatGPT", "With your ChatGPT plan", &["Sign in"][..]),
+            ("Gemini", "", &["Paste your Gemini key", "Create one"]),
+            ("This Mac", "Needs Ollama", &["Get it"]),
+            ("Your server", "", &["Address of your server"]),
+            ("Others", "", &["Find another", "Others"]),
+        ] {
+            let mut they = They::see(ready());
+            assert_eq!((they.page().0.len(), they.how(name)), (1, How::Rests));
+            they.press(name);
+            assert_eq!((they.how("Claude Code"), they.how(name)), (How::Lit, How::Pressed));
+            assert_eq!(they.words(), words);
+            assert!(has.iter().all(|control| they.page().has(control)), "{name}: {has:?}");
+            assert!(they.does().is_empty(), "{name}: nobody is asked yet");
+            // Once more, and it is all as before.
+            they.press(name);
+            assert_eq!((they.page().0.len(), they.how(name)), (1, How::Rests));
+        }
+    }
+
+    #[test]
+    fn with_nothing_missing_a_press_is_enough() {
+        let mut they = They::see(with_server("ollama", "gemma3:4b", ready()));
+        assert_eq!(they.press("This Mac").does(), ["takes ollama"]);
+        assert_eq!((they.how("Claude Code"), they.how("This Mac")), (How::Lit, How::Tried));
+        assert_eq!(they.page().0.len(), 1, "there is nothing to do");
+        they.hears(1, None);
+        assert_eq!(they.how("This Mac"), How::Tried);
+        they.hears(1, Some(Ok(())));
+        assert!(they.own.choosing.is_none());
+        let mut they = They::see(with_thinker("ollama", "gemma3:4b", ready()));
+        assert_eq!((they.how("Claude Code"), they.how("This Mac")), (How::Rests, How::Lit));
+        assert_eq!(
+            they.press("This Mac").does(),
+            ["takes ollama gemma3:4b"],
+            "it is tried again"
+        );
+    }
+
+    #[test]
+    fn a_key_that_they_paste_is_tried_by_itself_and_a_wrong_one_is_asked_for_again() {
+        let mut they = They::see(ready());
+        they.press("Gemini");
+        let field = "Paste your Gemini key";
+        for typed in ["a", "an", "an-"] {
+            they.page().write(field, typed, &mut they.own);
+        }
+        assert!(they.does().is_empty(), "they are still typing");
+        they.page().enter(field, &mut they.own);
+        assert_eq!(they.does(), ["takes gemini   an-"]);
+        they.hears(1, Some(Err(find("gemini").unwrap().bad_key())));
+        assert_eq!(they.how("Gemini"), How::Pressed);
+        let is_wrong = |they: &They| {
+            let page = they.page();
+            let Kind::Field {
+                text,
+                hint,
+                is_wrong,
+                is_secret,
+                ..
+            } = &page.0[1].controls[0].kind
+            else {
+                panic!("a field for the key");
+            };
+            assert!(text.is_empty() && *is_secret);
+            (hint.clone(), *is_wrong)
+        };
+        assert_eq!(is_wrong(&they), ("That key does not work. Paste another".into(), true));
+        they.page().enter(field, &mut they.own);
+        assert!(they.does().is_empty(), "there is nothing in it");
+        they.page().write(field, "an-invented-key", &mut they.own);
+        assert_eq!(they.does(), ["takes gemini   an-invented-key"]);
+        assert_eq!(they.page().0.len(), 1, "nothing is asked while it is tried");
+    }
+
+    #[test]
+    fn a_page_of_the_web_opens_where_one_gets_what_is_missing() {
+        for (name, button, page) in [
+            ("Gemini", "Create one", "https://aistudio.google.com/"),
+            ("This Mac", "Get it", "https://ollama.com/download"),
+        ] {
+            let mut they = They::see(ready());
+            they.press(name).page().press(button, &mut they.own);
+            assert!(
+                matches!(&they.own.todo[..], [Todo::Browse(there)] if there.starts_with(page)),
+                "{name}"
+            );
+        }
+        let mut they = They::see(lacking("chatgpt", Some(Missing::Program), false, ready()));
+        they.view.thinker = ready().thinker;
+        assert_eq!(they.press("ChatGPT").words(), "Needs Codex, from OpenAI");
+        they.page().press("Get it", &mut they.own);
+        assert!(matches!(&they.own.todo[..], [Todo::Browse(_)]));
+        // They have got it, and it is signed in: that one is taken by itself.
+        they.view.offers = lacking("chatgpt", None, false, ready()).offers;
+        they.own.todo.clear();
+        they.own.hear(&they.view.clone());
+        assert_eq!(they.does(), ["takes chatgpt"]);
+    }
+
+    #[test]
+    fn a_page_that_no_browser_opened_is_named_where_they_asked_for_it() {
+        let mut they = They::see(ready());
+        let page = "https://aistudio.google.com/apikey";
+        they.press("Gemini").page().press("Create one", &mut they.own);
+        assert_eq!(they.words(), "", "it does not say that it is open");
+        they.own.unopened = Some(page.into());
+        let words = "Your browser did not open. The page is aistudio.google.com/apikey";
+        assert_eq!(they.words(), words);
+        assert!(they.page().has("Create one") && they.page().has("Paste your Gemini key"));
+        assert_eq!(they.press("This Mac").words(), "Needs Ollama");
+        they.own.unopened = Some(GET_OLLAMA.into());
+        assert_eq!(
+            they.words(),
+            "Needs Ollama Your browser did not open. The page is ollama.com/download"
+        );
+    }
+
+    #[test]
+    fn they_sign_in_and_that_one_thinks() {
+        let mut they = They::see(ready());
+        they.press("ChatGPT").page().press("Sign in", &mut they.own);
+        assert_eq!(they.does(), ["brings chatgpt"]);
+        assert_eq!(they.how("ChatGPT"), How::Tried);
+        they.view.brings = lacking("chatgpt", Some(Missing::SignIn), true, ready()).brings;
+        they.own.hear(&they.view.clone());
+        assert!(they.page().has("Sign in"), "they may have closed that page");
+        // Nobody did.
+        they.view.brings[0].trouble = Some("Nobody signed in.".into());
+        assert_eq!(
+            (they.how("ChatGPT"), they.words()),
+            (How::Pressed, "Nobody signed in.".into())
+        );
+        they.page().press("Sign in", &mut they.own);
+        assert_eq!(they.does(), ["brings chatgpt"]);
+        // They did, and the app takes that one by itself.
+        they.view.brings.clear();
+        they.view.offers = lacking("chatgpt", None, false, ready()).offers;
+        they.hears(1, None);
+        assert!(they.does().is_empty(), "it is taken once");
+        assert_eq!((they.how("ChatGPT"), they.page().0.len()), (How::Tried, 1));
+        they.hears(1, Some(Ok(())));
+        assert!(they.own.choosing.is_none());
+    }
+
+    #[test]
+    fn what_goes_on_while_they_look_elsewhere_is_there_when_they_come_back() {
+        let mut they = They::see(ready());
+        they.view.brings = lacking("chatgpt", Some(Missing::SignIn), true, ready()).brings;
+        assert_eq!((they.how("ChatGPT"), they.page().0.len()), (How::Tried, 1));
+        assert_eq!(they.press("ChatGPT").words(), "With your ChatGPT plan");
+        let mut they = They::see(ready());
+        they.press("Gemini");
+        they.page()
+            .write("Paste your Gemini key", "an-invented-key", &mut they.own);
+        they.hears(1, None);
+        they.own.turn_away();
+        assert_eq!((they.how("Gemini"), they.page().0.len()), (How::Tried, 1));
+        // Whoever has to think comes: there is nothing more to press.
+        let they = They::see(lacking("claude-code", Some(Missing::Program), true, ready()));
+        assert_eq!(
+            (they.how("Claude Code"), they.words()),
+            (How::Tried, "Needs a paid Claude plan".into())
+        );
+        assert!(!they.page().has("Install Claude Code"));
+    }
+
+    #[test]
+    fn they_may_want_another_one_before_that_one_has_answered() {
+        let mut they = They::see(with_server("ollama", "gemma3:4b", ready()));
+        they.press("This Mac");
+        they.hears(1, None);
+        assert_eq!(they.press("Gemini").does(), ["takes ollama", "stays"]);
+        assert_eq!((they.how("This Mac"), they.how("Gemini")), (How::Rests, How::Pressed));
+        // An answer from before is for nobody.
+        they.press("This Mac");
+        they.hears(1, Some(Err(find("gemini").unwrap().bad_key())));
+        assert_eq!(they.how("This Mac"), How::Tried);
+    }
+
+    #[test]
+    fn a_server_of_theirs_needs_its_address_and_then_perhaps_a_model() {
+        let mut they = They::see(ready());
+        let (field, there) = ("Address of your server", "http://ada.example:8080/v1");
+        they.press("Your server").page().write(field, there, &mut they.own);
+        assert_eq!(they.does(), [format!("takes openai-compatible  {there}")]);
+        they.hears(1, Some(Err(find("openai-compatible").unwrap().away(there))));
+        assert_eq!(they.words(), "No answer. Check the address");
+        // What they gave is still there, and right again as soon as they change it.
+        they.page().write(field, "http://ada.example:8081/v1", &mut they.own);
+        assert_eq!((they.words(), they.does()), (String::new(), vec![]));
+        they.page().enter(field, &mut they.own);
+        let models = ["one", "two"].map(String::from).into();
+        they.hears(2, Some(Err(Trouble::WhichModel { of: "x", models })));
+        assert_eq!(they.words(), "Which model?");
+        assert_eq!(
+            they.page().options("Which model?"),
+            (vec!["Choose", "one", "two"], Some("Choose"))
+        );
+        they.does();
+        they.page().choose("Which model?", "Choose", &mut they.own);
+        assert!(they.does().is_empty(), "that is none");
+        they.page().choose("Which model?", "two", &mut they.own);
+        assert_eq!(they.does(), ["takes openai-compatible two http://ada.example:8081/v1"]);
+        // The one that thinks is away, and they see at once which one that is.
+        let mut they = They::see(with_thinker("vllm", "one", ready()));
+        let now = they.view.thinker.as_mut().unwrap();
+        (now.can, now.is_here, now.address) = (false, false, there.into());
+        assert_eq!(they.words(), "No answer. Check the address");
+    }
+
+    #[test]
+    fn whoever_thinks_already_is_asked_for_nothing() {
+        let mut they = They::see(ready());
+        they.press("Gemini");
+        // They gave the key in a terminal.
+        they.view = with_thinker("gemini", "", ready());
+        they.own.hear(&they.view.clone());
+        assert_eq!((they.how("Gemini"), they.page().0.len()), (How::Lit, 1));
+        // A server of theirs may be somewhere else from now on.
+        they.view = with_thinker("vllm", "one", ready());
+        they.view.thinker.as_mut().unwrap().is_here = false;
+        they.press("Your server");
+        they.own.hear(&they.view.clone());
+        assert!(they.page().has("Address of your server"));
+    }
+
+    #[test]
+    fn others_are_found_by_their_name() {
+        let mut they = They::see(ready());
+        they.press("Others");
+        let shown = |they: &They| they.page().find_others().unwrap_or_default();
+        let known = ["Grok", "OpenRouter", "DeepSeek", "Mistral", "Qwen", "Kimi"];
+        assert_eq!(shown(&they), known);
+        for (typed, first) in [
+            ("groq", "Groq"),
+            ("  NVID", "NVIDIA"),
+            ("cerebra", "Cerebras"),
+            ("xai", "Grok"),
+        ] {
+            they.page().write("Find another", typed, &mut they.own);
+            assert_eq!(shown(&they).first().map(String::as_str), Some(first), "{typed}");
+        }
+        they.page().write("Find another", "xyzxyz", &mut they.own);
+        assert_eq!((shown(&they), they.words()), (vec![], "None is called that".into()));
+        they.page().write("Find another", "mistral", &mut they.own);
+        // Return is enough.
+        they.page().enter("Find another", &mut they.own);
+        assert_eq!((they.how("Mistral"), they.does()), (How::Pressed, vec![]));
+        assert!(they.page().has("Paste your Mistral key"));
+        // One that has a key of its own is on that one.
+        they.press("Mistral").press("Others");
+        they.page().write("Find another", "chatgpt", &mut they.own);
+        they.page().enter("Find another", &mut they.own);
+        assert_eq!((they.how("ChatGPT"), they.how("Others")), (How::Pressed, How::Rests));
+    }
+
+    #[test]
+    fn everybody_of_the_table_can_be_wanted_and_says_what_is_missing() {
+        for provider in all().filter(|provider| provider.can_talk() && provider.id != SERVER) {
+            let mut they = They::see(ready());
+            they.press("Others");
+            they.page().write("Find another", provider.name, &mut they.own);
+            let names = they.page().find_others().unwrap_or_default();
+            assert!(
+                names.iter().any(|name| name == provider.name),
+                "{}: {names:?}",
+                provider.id
+            );
+            they.page().choose("Others", provider.name, &mut they.own);
+            let is_taken = !they.does().is_empty();
+            assert!(is_taken || they.page().0.len() > 1, "{} asks for nothing", provider.id);
+            // Whoever lacks a key comes to where that service makes them.
+            if they.page().has("Create one") {
+                they.page().press("Create one", &mut they.own);
+                let page = provider.key.unwrap().page.unwrap();
+                let [Todo::Browse(there)] = &they.own.todo[..] else {
+                    panic!("{} opens nothing", provider.id);
+                };
+                assert!(there == page && page.starts_with("https://"), "{there}");
+            }
+        }
+    }
+
+    #[test]
+    fn whoever_thinks_is_on_the_right_key() {
+        for (id, is_here, key) in [
+            ("claude-code", false, "Claude Code"),
+            ("chatgpt", false, "ChatGPT"),
+            ("gemini", false, "Gemini"),
+            ("mistral", false, "Mistral"),
+            ("lmstudio", true, "This Mac"),
+            ("openai-compatible", true, "This Mac"),
+            ("vllm", false, "Your server"),
+        ] {
+            let mut view = with_thinker(id, "", ready());
+            view.thinker.as_mut().unwrap().is_here = is_here;
+            assert_eq!(They::see(view).how(key), How::Lit, "{id}");
+        }
+    }
+
+    #[test]
+    fn whoever_cannot_think_any_more_is_not_lit_and_says_why_at_once() {
+        let mut they = They::see(lacking("chatgpt", Some(Missing::SignIn), false, ready()));
+        assert_eq!(
+            (they.how("ChatGPT"), they.words()),
+            (How::Pressed, "With your ChatGPT plan".into())
+        );
+        they.page().press("Sign in", &mut they.own);
+        assert_eq!(
+            (they.does(), they.how("ChatGPT")),
+            (vec!["brings chatgpt".to_owned()], How::Tried)
+        );
+        // Somebody new has chosen nobody yet.
+        let mut they = They::see(View {
+            settings: Default::default(),
+            ..lacking("claude-code", Some(Missing::Program), false, ready())
+        });
+        assert_eq!((they.how("Claude Code"), they.page().0.len()), (How::Rests, 1));
+        assert_eq!(they.press("Claude Code").words(), "Needs a paid Claude plan");
+    }
+
+    #[test]
+    fn whatever_else_is_wrong_is_said_with_what_can_be_done() {
+        let mut they = They::see(with_server("ollama", "gemma3:4b", ready()));
+        they.press("This Mac").does();
+        they.hears(1, Some(Err(Trouble::NoMoney { of: "Ollama" })));
+        let why = Trouble::NoMoney { of: "Ollama" }.told(texts(None));
+        assert_eq!(they.words(), why);
+        they.page().press("Try again", &mut they.own);
+        assert_eq!(they.does(), ["takes ollama"]);
+    }
+}

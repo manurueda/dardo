@@ -25,8 +25,6 @@ one = "n = 1"
 # en: Tell your Mac what to do
 title = "Di’ al tuo Mac che cosa fare"
 
-# en: Think with Claude Code
-think = "Pensare con Claude Code"
 # en: Hear you
 hear = "Sentirti"
 # en: Click and type for you
@@ -87,8 +85,6 @@ say_something = "Di’ “apri Note”"
 records = "Sta registrando la tua voce"
 # en: Settings
 settings = "Impostazioni"
-# en: Open the settings
-open_the_settings = "Apri le impostazioni"
 # en: Quit
 quit = "Esci"
 
@@ -106,6 +102,22 @@ tokens_cached = "Di quello che ha letto, {tokens} venivano dalla cache."
 tokens_price = "Ai prezzi dell’API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "Ai prezzi dell’API. È compreso nel tuo abbonamento."
+# en: Not working
+not_working = "Non funziona"
+# en: Signed out of {name}
+signed_out = "Disconnesso da {name}"
+# en: Claude Code is missing
+no_claude = "Manca Claude Code"
+# en: Installing Claude Code
+installing = "Sta installando Claude Code"
+# en: Some apps are not allowed
+some_apps = "Alcune app non consentite"
+# en: The lid is closed
+lid = "Lo schermo è chiuso"
+# en: Open the lid or connect a microphone
+lid_alone = "Apri lo schermo o collega un microfono"
+# en: Change microphone
+change_microphone = "Cambia microfono"
 
 [light]
 # en: Lit: I hear you
@@ -155,7 +167,7 @@ input_monitoring = "Dardo non può sapere quando usi il mouse o la tastiera. In 
 # en: Dardo could not stop for you
 cannot_be_stopped = "Non potresti fermare Dardo"
 # en: Your settings file has a mistake
-settings_file = "Il file delle impostazioni ha un errore"
+settings_file = "Errore nelle impostazioni"
 # en: The model does not start
 model = "Il modello non si avvia"
 # en: {who} is not ready
@@ -675,6 +687,18 @@ are_of_macos = "macOS usa {keys} per {does}."
 dictates = "Con Controllo due volte, macOS avvia la sua dettatura. Scegli altri tasti, o disattiva quella scorciatoia in Impostazioni di Sistema > Tastiera."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Un’altra app usa {keys}. Scegli altri tasti."
+# en: These keys are taken
+not_free = "Tasti già in uso"
+# en: macOS uses {keys}
+macos_has_them = "macOS usa {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo usa già {keys}"
+# en: Press another key with them
+needs_another = "Premi insieme un altro tasto"
+# en: Esc stops everything
+esc_stops = "Esc ferma tutto"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "Aggiungi ⌃, ⌥ o ⌘"
 
 [keys.names]
 # en: Control
