@@ -22,6 +22,7 @@ members = [
   "brain/vault",
   "brain/http",
   "brain/picture",
+  "brain/painting",
   "brain/undo",
   "brain/gate",
   "brain/writer",
@@ -82,6 +83,7 @@ dardo-kernel = { path = "brain/kernel" }
 dardo-vault = { path = "brain/vault" }
 dardo-http = { path = "brain/http" }
 dardo-picture = { path = "brain/picture" }
+dardo-painting = { path = "brain/painting" }
 dardo-planner = { path = "brain/planner" }
 dardo-live = { path = "brain/live" }
 dardo-decide = { path = "brain/decide" }
