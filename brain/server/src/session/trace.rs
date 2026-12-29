@@ -300,6 +300,7 @@ impl Trace {
     pub fn refused(&self, line: &str, why: &str) {
         self.with(|draft, now| {
             draft.names = None;
+            draft.asked.dropped(line, why, now);
             draft.adds(line, Did::did_not_run(line, why, draft.came.until(now)));
         });
     }
@@ -1034,6 +1035,35 @@ mod tests {
         after(1).await;
         let ms = world.order().ms;
         assert_eq!((ms.action, ms.waited), (Some(4000), Some(3500)));
+    }
+
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn a_question_goes_with_the_line_that_is_not_run_after_all() {
+        for (why, answer) in [
+            (
+                "not run: the user was asked about it, and said something else",
+                Answer::Else,
+            ),
+            ("not run: the user said stop", Answer::Gone),
+        ] {
+            let world = World::new();
+            let trace = world.begins("sign in");
+            trace.asks(Asking::of_the_gate("press return", &risky("Shall I?")));
+            after(2900).await;
+            trace.refused("press return", why);
+            trace.refused("press cmd+w", why);
+            drop(trace);
+            after(100).await;
+            let order = Order::from(world.order());
+            let [asked, not_asked] = &order.did[..] else {
+                panic!("{order:?}")
+            };
+            assert_eq!((&*asked.how, not_asked.asked.len()), (why, 0));
+            let [question] = &asked.asked[..] else {
+                panic!("{asked:?}")
+            };
+            assert_eq!((question.answer, question.took_ms), (answer, 2900));
+        }
     }
 
     /// Nothing else says it: the words for that yes stand in quotes, like a name.

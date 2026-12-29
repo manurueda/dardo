@@ -110,6 +110,16 @@ impl Questions {
         });
     }
 
+    /// This line is not run after all. When they were just asked about it, that is over: they said something else
+    /// instead, or it is nobody's question any more.
+    pub fn dropped(&mut self, line: &str, why: &str, now: f64) {
+        let mut asked = self.0.iter().filter(|asked| asked.since.is_some());
+        if asked.any(|asked| asked.is_about(line)) {
+            let instead = why.ends_with("said something else");
+            self.answered(instead.then(|| Reply::Else(String::new())).as_ref(), now);
+        }
+    }
+
     /// `None`: nobody waits for their answer any more. So long somebody did.
     pub fn answered(&mut self, reply: Option<&Reply>, now: f64) -> Option<f64> {
         let asked = self.0.iter_mut().find(|asked| asked.since.is_some())?;
