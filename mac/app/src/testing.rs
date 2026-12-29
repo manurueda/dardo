@@ -18,7 +18,7 @@ use dardo_kernel::job::unless;
 use dardo_language::Texts;
 use dardo_protocol::Mode;
 use dardo_protocol::brain::{ClientEvent, Incoming, encode_brain};
-use dardo_protocol::ends::{AtWork, Sign};
+use dardo_protocol::ends::{Sign, Works};
 use dardo_protocol::media::{self, MediaKind};
 use dardo_providers::{Offer, Pick, Trouble};
 use dardo_system::testing::FakeDesk;
@@ -135,7 +135,7 @@ pub struct FakeMac {
     pub copied: RefCell<String>,
     /// The pages that were opened.
     pub pages: RefCell<Vec<String>>,
-    pub at_work: RefCell<Vec<AtWork>>,
+    pub at_work: RefCell<Works>,
     /// What the user calls it, each time that somebody asked for that.
     pub called: RefCell<Vec<String>>,
     follows: RefCell<Vec<Follow>>,
@@ -355,7 +355,7 @@ impl Mac for FakeMac {
         })
     }
 
-    fn at_work(&self, of: String) -> LocalBoxFuture<'static, Vec<AtWork>> {
+    fn at_work(&self, of: String) -> LocalBoxFuture<'static, Works> {
         self.called.borrow_mut().push(of);
         Box::pin(ready(self.at_work.borrow().clone()))
     }

@@ -4,7 +4,7 @@
 //! of its schema, and the brain-to-client types do the same.
 
 use dardo_protocol::brain::*;
-use dardo_protocol::ends::{AtWork, RepeatSign};
+use dardo_protocol::ends::{AtWork, RepeatSign, Works};
 use dardo_protocol::media::HEADER_BYTES;
 use dardo_protocol::{
     AxQuery, BRAIN_TO_CLIENT, BrainEvent, CAPABILITIES, CLIENT_TO_BRAIN, Commands, ConfirmRequest, ElementRef,
@@ -218,6 +218,7 @@ fn client_payloads_round_trip_with_every_field() {
     check::<MemorySet>(&s, "MemorySet");
     check::<RecordSet>(&s, "RecordSet");
     check::<RepeatChange>(&s, "RepeatChange");
+    check::<Works>(&s, "Works");
     check::<AtWork>(&s, "AtWork");
     check::<RepeatSign>(&s, "RepeatSign");
     check::<DrawEvent>(&s, "DrawEvent");

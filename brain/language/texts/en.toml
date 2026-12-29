@@ -875,6 +875,11 @@ still = "It is stuck: {name}"
 which = "Which one?"
 # What they want to wait for never ends by itself, as a server.
 endless = "This does not end by itself: {name}. What shall I wait for?"
+# An app is so busy that it does not say what is in its windows, such as a terminal with ten tabs. "app" is its name. They
+# asked to be told when something is over, and Dardo cannot even see whether it is at work.
+unknown = "{app} is not answering, so I cannot see what is at work there. Ask me again in a moment."
+# The same while Dardo waits for something in that app. It goes on waiting.
+silent = "{app} is not answering, so I cannot see how it is getting on. I keep trying."
 
 # What Dardo says before it does something, in one plain sentence, as somebody says it who is about to do it. Often it
 # only counts down to it, and this is all that they read. Where it has to wait for their yes, "asked" makes a question

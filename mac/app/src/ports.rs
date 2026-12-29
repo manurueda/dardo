@@ -13,7 +13,7 @@ use dardo_kernel::config::Env;
 use dardo_kernel::connection::Connection;
 use dardo_kernel::{Account, Config};
 use dardo_language::Texts;
-use dardo_protocol::ends::{AtWork, Sign};
+use dardo_protocol::ends::{Sign, Works};
 use dardo_providers::{Offer, Pick, Trouble};
 use dardo_system::Desk;
 use dardo_text::Language;
@@ -150,7 +150,7 @@ pub trait Mac {
 
     /// What is at work on it and ends by itself. `of`: what the user calls it, or
     /// nothing. That takes the apps a moment, too.
-    fn at_work(&self, of: String) -> LocalBoxFuture<'static, Vec<AtWork>>;
+    fn at_work(&self, of: String) -> LocalBoxFuture<'static, Works>;
 
     /// Follows one of them, by the name that `at_work` gave it for that. `tell` hears
     /// on any thread what happens there, and whether another tab hides it by then.

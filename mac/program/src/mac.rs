@@ -15,7 +15,7 @@ use dardo_hands::{
 };
 use dardo_kernel::job::off_thread;
 use dardo_lines::itself::Part;
-use dardo_protocol::ends::{AtWork, Sign};
+use dardo_protocol::ends::{Sign, Works};
 use dardo_system::{Awake, Desk, Internet, OwnWindows, Programs, Window, tidy_after};
 use dardo_ui::Asked;
 use dardo_voice::{Access, Permission};
@@ -124,7 +124,7 @@ impl dardo_app::Mac for Mac {
         off_thread(move || names_open_now(&*desk, None)).boxed_local()
     }
 
-    fn at_work(&self, of: String) -> LocalBoxFuture<'static, Vec<AtWork>> {
+    fn at_work(&self, of: String) -> LocalBoxFuture<'static, Works> {
         let desk = self.desk.clone();
         off_thread(move || tidy_after(|| at_work(&*desk, &Programs, &of))).boxed_local()
     }

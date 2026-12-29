@@ -34,7 +34,7 @@ use dardo_protocol::brain::{
     AxElement, AxFocus, AxResult, InkDraw, LiveActivity, PaymentBegan, PaymentEnded, PaymentSeen, PlanShow,
     SafetyEvent, SafetyOutcome, Speaker, Unread,
 };
-use dardo_protocol::ends::AtWork;
+use dardo_protocol::ends::Works;
 use dardo_protocol::media::{self, MediaKind};
 use dardo_protocol::{AxPlace, AxQuery, BrainEvent, Label, Mode, TaskUpdated, ev};
 use dardo_stage::shows_all;
@@ -82,7 +82,7 @@ pub struct Devices {
     pub looks: Box<dyn Fn(String) -> LocalBoxFuture<'static, Option<Vec<u8>>>>,
     /// What is at work on this Mac and ends by itself. It hears what the user calls it,
     /// or nothing.
-    pub at_work: Box<dyn Fn(String) -> LocalBoxFuture<'static, Vec<AtWork>>>,
+    pub at_work: Box<dyn Fn(String) -> LocalBoxFuture<'static, Works>>,
 }
 
 pub struct Session {
@@ -305,10 +305,12 @@ impl Session {
                 continue;
             }
             if let Some(of) = query.at_work {
-                let mut all = (self.devices.at_work)(of).await;
-                let is_seen = |one: &AtWork| self.worker.only_app.is_none() || one.app == self.worker.only_app;
-                all.retain(is_seen);
-                found.at_work = Some(all);
+                let mut works = (self.devices.at_work)(of).await;
+                if let Some(only) = &self.worker.only_app {
+                    works.all.retain(|one| one.app.as_ref() == Some(only));
+                    works.silent.retain(|app| app == only);
+                }
+                found.at_work = Some(works);
                 self.wire.tell(ev::AX_RESULT, &found);
                 continue;
             }

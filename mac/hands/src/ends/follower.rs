@@ -15,13 +15,11 @@ use dardo_ends::title::{Followed, Tab};
 use dardo_protocol::ends::Sign;
 use dardo_system::{Desk, Exits, Runs, tidy_after};
 
-use crate::tabs::windows_of;
+use crate::tabs::{SAYS_ALL_WITHIN, all_windows_of};
 
 const NAP: Duration = Duration::from_secs(1);
 /// While it seems to be over and that is not certain yet.
 const SHORT_NAP: Duration = Duration::from_millis(200);
-/// An app has so long to say the titles of its tabs.
-const TELLS_WITHIN: Duration = Duration::from_millis(400);
 
 /// Somebody follows a thing for as long as this is held.
 pub struct Follows(Arc<AtomicBool>);
@@ -196,21 +194,22 @@ impl<'a> Follower<'a> {
             },
             What::Tab { app, .. } if !runs.lives(*app) => Seen::Is(Sign::Stopped),
             What::Tab { app, tab } => match tabs_of(self.desk, app.pid) {
-                tabs if tabs.is_empty() => Seen::Nothing,
-                tabs => return tab.sees(&tabs),
+                None => Seen::Unsaid,
+                Some(tabs) if tabs.is_empty() => Seen::Nothing,
+                Some(tabs) => return tab.sees(&tabs),
             },
         };
         (seen, false)
     }
 }
 
-/// Empty: the app does not answer, or has no window.
-fn tabs_of(desk: &dyn Desk, app: i32) -> Vec<Tab> {
-    let windows = windows_of(&desk.glance(app), Instant::now() + TELLS_WITHIN);
+/// `None`: the app did not say them all in time. Empty: it has no window.
+fn tabs_of(desk: &dyn Desk, app: i32) -> Option<Vec<Tab>> {
+    let windows = all_windows_of(&desk.elements(app), Instant::now() + SAYS_ALL_WITHIN)?;
     let tabs = windows.into_iter().flat_map(|window| {
         let own = window.tabs.is_empty().then_some((window.name, None));
         let tabs = window.tabs.into_iter().map(|tab| (tab.name, tab.is_on));
         own.into_iter().chain(tabs)
     });
-    tabs.map(|(title, is_on)| Tab { title, is_on }).collect()
+    Some(tabs.map(|(title, is_on)| Tab { title, is_on }).collect())
 }

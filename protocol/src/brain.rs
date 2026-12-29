@@ -10,7 +10,7 @@ use std::cmp::Ordering;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-use crate::ends::{AtWork, RepeatSign};
+use crate::ends::{RepeatSign, Works};
 use crate::{BRAIN_TO_CLIENT, CLIENT_TO_BRAIN, Envelope, Mode, NackScope, ev};
 
 // ------------------------------------------------------------------ client -> brain
@@ -398,7 +398,7 @@ pub struct AxResult {
     pub picture: Option<String>,
     /// What `at_work` asked for.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub at_work: Option<Vec<AtWork>>,
+    pub at_work: Option<Works>,
 }
 
 /// Why a program in a terminal has not read what was sent to it.

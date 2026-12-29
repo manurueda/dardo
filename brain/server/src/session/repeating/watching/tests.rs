@@ -433,6 +433,71 @@ async fn a_look_waits_until_they_are_back() {
     assert_eq!((found(&world).len(), looks(&world)), (2, 1));
 }
 
+/// A terminal that is busy has not said which tabs it has. That is not "nothing is at work", and no other thing in it is
+/// what they mean.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_a_busy_app_has_not_said_nobody_knows() {
+    let unknown = "Ghostty is not answering, so I cannot see what is at work there. Ask me again in a moment.";
+    let tests = || work(WorkKind::Command, "cargo test (parser)", "Ghostty");
+    let in_safari = format!("{CLAUDE} in \"Safari\"");
+    let of_the_tests = format!("{CLAUDE} of \"cargo test\"");
+    for (all, line, is_told) in [
+        (vec![], BARE, true),
+        (vec![], CLAUDE, true),
+        (vec![], &*in_safari, false),
+        (vec![], DOWNLOAD, false),
+        (vec![tests()], CLAUDE, true),
+        (vec![tests()], &*of_the_tests, false),
+        (vec![film()], DOWNLOAD, false),
+    ] {
+        let world = world([]);
+        let is_there = !all.is_empty() && !is_told;
+        world.app.at_work.replace(all);
+        world.app.silent.replace(vec!["Ghostty".into()]);
+        let wish = wish(&world, line).await;
+        assert_eq!(wish.is_ok(), is_there, "{line}: {wish:?}");
+        assert_eq!(wish.is_err_and(|why| why.contains("nobody knows")), is_told, "{line}");
+        pass(1).await;
+        let said = if is_told { vec![unknown] } else { vec![] };
+        assert_eq!(world.app.values("say", "text"), said, "{line}");
+    }
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_one_of_that_number_is_not_over_because_its_app_is_busy() {
+    let world = world([agent(), work(WorkKind::Command, "cargo test (parser)", "Ghostty")]);
+    wish(&world, CLAUDE).await.unwrap_err();
+    world.app.at_work.replace(vec![]);
+    world.app.silent.replace(vec!["Ghostty".into()]);
+    let why = wish(&world, &format!("{CLAUDE} of \"1\"")).await.unwrap_err();
+    assert!(why.contains("nobody knows"), "{why}");
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_computer_that_does_not_answer_has_not_said_that_nothing_is_at_work() {
+    let world = world([film()]);
+    world.app.tells_in.set(Duration::from_secs(60));
+    let why = wish(&world, DOWNLOAD).await.unwrap_err();
+    assert!(why.contains("nobody knows"), "{why}");
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn an_app_that_does_not_answer_is_named_and_waited_for() {
+    let world = world([agent()]);
+    answers(&world, SHOWN);
+    wish(&world, &format!("{CLAUDE} in \"terminal\"")).await.unwrap();
+    says(&world, "silent").await;
+    pass(3600).await;
+    let silent = "Ghostty is not answering, so I cannot see how it is getting on. I keep trying.";
+    assert_eq!(
+        (found(&world), looks(&world), is_left(&world)),
+        (vec![silent.into()], 0, 1)
+    );
+    says(&world, "rests").await;
+    pass(5).await;
+    assert_eq!((found(&world).len(), is_left(&world)), (2, 0));
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_nobody_can_follow_any_more_is_looked_at() {
     let world = world([agent()]);

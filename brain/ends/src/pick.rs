@@ -67,18 +67,54 @@ fn the_one<'a>(some: &[&'a AtWork]) -> Option<Meant<'a>> {
     }
 }
 
-/// "Chrome" is Google Chrome, and "the terminal" whichever they have.
+/// The first of the apps that have not said all which can have what they mean:
+/// nobody knows whether that is at work. A download its file tells, and no
+/// window.
+pub fn can_be_in<'a>(silent: &'a [String], said: Said<'_>) -> Option<&'a str> {
+    let can = |its: &&String| match (said.kind, said.app) {
+        (Some(WorkKind::Download), _) => false,
+        (_, Some(app)) => is_named(app, its) || are_terminals(app, its),
+        (Some(WorkKind::Command), None) => is_terminal_by_name(its),
+        _ => true,
+    };
+    silent.iter().find(can).map(String::as_str)
+}
+
 fn is_in(one: &AtWork, app: &str) -> bool {
-    one.app.as_deref().is_some_and(|its| {
-        fit(app, its).is_some()
-            || fit(its, app).is_some()
-            || is_terminal_by_name(its) && is_terminal_by_name(app) && one.kind == WorkKind::Command
-    })
+    one.app
+        .as_deref()
+        .is_some_and(|its| is_named(app, its) || are_terminals(app, its) && one.kind == WorkKind::Command)
+}
+
+/// "Chrome" is Google Chrome.
+fn is_named(app: &str, its: &str) -> bool {
+    fit(app, its).is_some() || fit(its, app).is_some()
+}
+
+/// "The terminal" is whichever they have.
+fn are_terminals(app: &str, its: &str) -> bool {
+    is_terminal_by_name(app) && is_terminal_by_name(its)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn of_the_silent_apps_it_is_the_one_that_can_have_it() {
+        let silent = ["Google Chrome", "Ghostty"].map(String::from);
+        let of = |kind, app| {
+            let said = Said { kind, name: None, app };
+            can_be_in(&silent, said)
+        };
+        let command = Some(WorkKind::Command);
+        assert_eq!(of(None, None), Some("Google Chrome"));
+        assert_eq!(of(command, None), Some("Ghostty"));
+        assert_eq!(of(command, Some("terminal")), Some("Ghostty"));
+        assert_eq!(of(None, Some("Chrome")), Some("Google Chrome"));
+        assert_eq!(of(None, Some("Safari")), None, "it has said all");
+        assert_eq!(of(Some(WorkKind::Download), Some("Chrome")), None, "its file tells");
+    }
 
     fn one(kind: WorkKind, name: &str, app: &str) -> AtWork {
         AtWork {

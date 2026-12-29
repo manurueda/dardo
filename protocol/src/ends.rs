@@ -3,6 +3,16 @@
 
 use serde::{Deserialize, Serialize};
 
+/// What is at work, as far as the apps say it.
+#[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq, Eq)]
+pub struct Works {
+    pub all: Vec<AtWork>,
+    /// Apps that did not say in time what they have open, by their names:
+    /// nobody knows what else is at work there.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub silent: Vec<String>,
+}
+
 /// A download, a command in a terminal, an agent in one of its tabs.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
 pub struct AtWork {
@@ -72,6 +82,9 @@ pub enum Sign {
     Moves,
     /// It is there, and does not get on any more: nothing of it has moved for ten minutes, or a download broke off.
     Still,
+    /// Its app has not answered for a minute, so nobody knows. It is asked
+    /// further.
+    Silent,
     /// Nobody can tell anything of it any more.
     Lost,
 }
