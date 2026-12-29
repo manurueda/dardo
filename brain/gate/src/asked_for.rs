@@ -23,6 +23,7 @@ use crate::dictated::{self, THERE, Text};
 use crate::early::waits_for_their_word;
 use crate::effect::{Effect, Effects};
 use crate::fields::{is_mail, is_search};
+use crate::floor;
 use crate::misread::speaks_of_what_is_kept;
 use crate::past::as_order;
 use crate::rows;
@@ -579,8 +580,9 @@ impl AskedFor {
         let is_a_message = |on: &Element| is_mail(on) || on.names().into_iter().any(is_for_a_message);
         let is_free = |on: &Element| is_search(on) || sends_more && is_a_message(on);
         let may_pay = |does: &Effects| does.contains(&Effect::Sends) && !on.is_some_and(is_free);
-        let lets_it_go = |on: &Element| crate::words::agrees(on.name()) && self.may_mean_to_pay();
-        let costs = || self.may_cost() || on.is_some_and(lets_it_go);
+        // Of what they only may want paid it takes a button that lets it go.
+        let is_let_go = |on: &Element| self.may_mean_to_pay() && floor::may_pay(on, self);
+        let costs = || self.may_cost() || on.is_some_and(is_let_go);
         does.is_some_and(|does| does.contains(&Effect::Pays)) || costs() && does.is_none_or(may_pay)
     }
 
