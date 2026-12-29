@@ -161,6 +161,7 @@ impl Tabbed {
 /// A browser with these windows. The one that was made the main one last has the keys, and there the page that is on.
 struct Browser {
     world: World,
+    app: Arc<FakeElement>,
     windows: Vec<Arc<Tabbed>>,
 }
 
@@ -201,8 +202,8 @@ impl Browser {
             let app = me.upgrade().unwrap().with("AXMainWindow", Attribute::Element(window));
             let _ = app.with("AXFocusedUIElement", Attribute::Element(field));
         });
-        world.desk.describe(BROWSER, app);
-        Browser { world, windows }
+        world.desk.describe(BROWSER, app.clone());
+        Browser { world, app, windows }
     }
 
     /// The user writes in one tab, and Dardo has begun to work in the other. This app is in front.
@@ -482,6 +483,14 @@ fn a_tab_of_another_window_comes_on_there_and_the_keys_stay_with_the_user() {
     assert_eq!(browser.tab("Trips"), Ok(()));
     assert!(browser.windows[1].window.done().is_empty() && browser.windows[0].window.done().is_empty());
     assert_eq!(browser.act(return_key()), REFUSED);
+
+    // While it is busy nobody knows whose window is the main one.
+    let mut browser = windows();
+    for name in ["AXMainWindow", "AXFocusedWindow"] {
+        let _ = browser.app.clone().silent_on(name, Unanswered::NoReply);
+    }
+    assert_eq!((browser.tab("Trips"), browser.windows[1].is_on()), (Ok(()), TRIPS));
+    assert!(browser.windows[1].window.done().is_empty());
 
     // It would come out of the Dock before theirs.
     let mut browser = windows();

@@ -237,6 +237,11 @@ impl FakeElement {
         })
     }
 
+    /// Not silent any more.
+    pub fn answering(self: Arc<Self>) -> Arc<Self> {
+        self.change(|state| state.silent.clear())
+    }
+
     /// `AXScrollToVisible` brings it there.
     pub fn coming_to(self: Arc<Self>, area: Rect) -> Arc<Self> {
         self.gliding(&[(0, area)])

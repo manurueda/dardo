@@ -5,7 +5,7 @@
 use std::process;
 
 use dardo_protocol::NotDone;
-use dardo_system::{Attribute, Handle, Point, Window};
+use dardo_system::{Answer, Attribute, Handle, Point, Unanswered, Window};
 
 use super::Runner;
 use super::bar::{Tabs, Turned};
@@ -22,6 +22,8 @@ const THEIRS: &str = "another window of that app has its keys, so nothing was do
                       one by its name, or the user has to click into it";
 const THEIR_TAB: &str = "another tab of that window is on, so nothing was done; go to yours with tab and its name, or \
                          press or type into what is in this one by its name";
+const BUSY: &str = "that app does not answer, and another of its windows may have its keys, so nothing was done; try it \
+                    again in a moment";
 pub(super) const THEIR_PAGE: &str = "the user is at work in that window, and another tab would take its page from them, so \
                           nothing was done";
 
@@ -61,7 +63,7 @@ impl Runner {
         let touches = self.moves();
         let front = self.desk.front().map(|front| front.pid);
         let apps = front.into_iter().chain(app.filter(|app| Some(*app) != front));
-        let keys = apps.filter_map(|app| self.window_with_keys(&self.desk.glance(app)));
+        let keys = apps.filter_map(|app| self.window_with_keys(&self.desk.glance(app)).ok()?);
         Since {
             touches,
             keys: keys.map(|(window, _)| window).collect(),
@@ -200,27 +202,24 @@ impl Runner {
     pub(super) fn wait_for_ours(&mut self, app: i32, ticket: &Ticket) -> Result<(), Refusal> {
         let root = self.desk.elements(app);
         self.brings_ours(&root, ticket);
-        if is_so_within(FORWARD, ticket, || self.may_get_keys(&root)) {
+        let mut why = THEIRS;
+        let is_ours = || self.may_get_keys(&root).map_err(|refused| why = refused).is_ok();
+        if is_so_within(FORWARD, ticket, is_ours) {
             return Ok(());
         }
-        let is_there = |last: &WorksIn| {
-            self.window_with_keys(&root)
-                .is_some_and(|(window, _)| window.is(&*last.window))
-        };
-        let why = if self.works_in.as_ref().is_some_and(is_there) {
-            THEIR_TAB
-        } else {
-            THEIRS
-        };
         Err(Refusal::saying(NotDone::NotInBackground, why).unless_stopped(ticket))
     }
 
     /// Behind the others an app keeps its keys where the user has left them. There the window that a line named gets
     /// them.
     pub(super) fn brings_ours(&self, app: &Handle, ticket: &Ticket) {
-        if let Some(last) = self.works_in.as_ref().filter(|last| last.is_named)
-            && self.are_theirs(app)
-        {
+        let its_own = |last: &&WorksIn| last.is_named && last.window.pid() == app.pid();
+        let Some(last) = self.works_in.as_ref().filter(its_own) else {
+            return;
+        };
+        let now = self.with_the_keys(app);
+        // One that is busy is asked no more.
+        if now.is_ok() && self.led_to(app.pid(), &now).is_err() {
             self.makes_main(&last.window, ticket);
         }
     }
@@ -269,48 +268,54 @@ impl Runner {
         };
         let now = self.moves();
         let has_touched = looked.replace(now).unwrap_or(last.touches) != now;
-        has_touched && !self.is_alone(last) && !self.may_get_keys(&self.desk.elements(app))
+        has_touched && !self.is_alone(last) && self.may_get_keys(&self.desk.elements(app)).is_err()
     }
 
-    /// Whether the keys of an app are in a window that only the user can have gone to.
+    /// Whether the keys of an app can be in a window that only the user has gone to.
     pub(super) fn are_theirs(&self, app: &Handle) -> bool {
         let is_of_the_lines = self
             .works_in
             .as_ref()
             .is_some_and(|last| last.window.pid() == app.pid());
-        is_of_the_lines && self.with_the_keys(app).is_some_and(|now| !self.led_to(app.pid(), &now))
+        is_of_the_lines && self.led_to(app.pid(), &self.with_the_keys(app)).is_err()
     }
 
-    /// The window that gets them is the one of the lines from now on.
-    fn may_get_keys(&mut self, app: &Handle) -> bool {
-        // Not every app says.
-        let Some(now) = self.with_the_keys(app) else {
-            return true;
-        };
-        let is_ours = self.led_to(app.pid(), &now);
-        if is_ours {
+    /// The window that gets them is the one of the lines from now on. The error: why they would not be for it.
+    fn may_get_keys(&mut self, app: &Handle) -> Result<(), &'static str> {
+        let now = self.with_the_keys(app);
+        self.led_to(app.pid(), &now)?;
+        if let Ok(Some(now)) = now {
             self.goes_on_in(now);
         }
-        is_ours
+        Ok(())
     }
 
-    /// Whether that is the window of the last line, with its tab, or the lines have led there. Once the user has been in
-    /// that app, it can be their doing.
-    fn led_to(&self, app: i32, now: &WorksIn) -> bool {
+    /// Whether the keys are in the window of the last line, with its tab, or the lines have led there. Once the user has
+    /// been in that app, it can be their doing. The error: why not.
+    fn led_to(&self, app: i32, now: &Answer<WorksIn>) -> Result<(), &'static str> {
         let Some(last) = self.works_in.as_ref().filter(|last| last.window.pid() == app) else {
-            return true;
+            return Ok(());
+        };
+        let is_alone = self.is_alone(last);
+        let now = match now {
+            Ok(Some(now)) => now,
+            // It has none, or one of its panels has them.
+            Ok(None) => return Ok(()),
+            // They are where the last ones went.
+            Err(_) if is_alone && !last.is_named => return Ok(()),
+            Err(_) => return Err(BUSY),
         };
         let is_now = |one: &Handle| now.window.is(&**one);
-        let is_alone = self.is_alone(last);
         if is_now(&last.window) {
             let was_named = |tab: &Handle| last.named.iter().any(|named| named.is(&**tab));
-            return match now.tabs.turned(&last.tabs) {
+            let is_its_tab = match now.tabs.turned(&last.tabs) {
                 Turned::Not => true,
                 Turned::ToNew => is_alone,
                 // The browser goes back to another one then, and that can be the one where the user writes.
                 Turned::Closed => is_alone && now.tabs.on.as_ref().is_some_and(was_named),
                 Turned::ToOlder => is_alone && !last.is_named,
             };
+            return is_its_tab.then_some(()).ok_or(THEIR_TAB);
         }
         let has_moved = || {
             let is_new = now.number.is_some_and(|number| !last.before.contains(&number));
@@ -319,7 +324,8 @@ impl Runner {
         // A line that names something moves the keys only when it opens a window or closes its own. Else they are where
         // the user has them.
         // Once the window of the lines has closed, the keys go back to where the user was writing before.
-        is_alone && (!last.is_named || has_moved()) && !last.theirs.iter().any(is_now)
+        let is_ours = is_alone && (!last.is_named || has_moved()) && !last.theirs.iter().any(is_now);
+        is_ours.then_some(()).ok_or(THEIRS)
     }
 
     /// The user has done nothing in that app since the last line: they have touched nothing at all, or were in another
@@ -335,16 +341,20 @@ impl Runner {
         (!self.is_in_front(app)).then_some(visits)
     }
 
-    /// The window of an app that has its keys, and the number of that.
-    fn window_with_keys(&self, app: &Handle) -> Option<(Handle, Option<u32>)> {
-        let there = app.focused().or_else(|| app.element("AXFocusedWindow"))?;
-        self.window_of(app.pid(), there)
+    /// The window of an app that has its keys, and the number of that. The error: the app does not say.
+    fn window_with_keys(&self, app: &Handle) -> Answer<(Handle, Option<u32>)> {
+        // One that is made with Electron says it only while it is in front.
+        let there = match said(app, "AXFocusedUIElement")?.or_else(|| app.focused()) {
+            None => said(app, "AXFocusedWindow")?,
+            there => there,
+        };
+        Ok(there.and_then(|there| self.window_of(app.pid(), there)))
     }
 
-    fn with_the_keys(&self, app: &Handle) -> Option<WorksIn> {
+    fn with_the_keys(&self, app: &Handle) -> Answer<WorksIn> {
         let (touches, visits) = (self.moves(), self.visits(app.pid()));
-        let (window, number) = self.window_with_keys(app)?;
-        Some(WorksIn {
+        let there = self.window_with_keys(app)?;
+        Ok(there.map(|(window, number)| WorksIn {
             tabs: self.tabs_of(&window),
             window,
             number,
@@ -354,7 +364,7 @@ impl Runner {
             is_named: false,
             theirs: vec![],
             named: vec![],
-        })
+        }))
     }
 
     /// The window that an element is in, and its number. `None`: the app does not say, or it is a panel with tools or
@@ -388,6 +398,14 @@ impl Runner {
 
     pub(super) fn is_in_front(&self, app: i32) -> bool {
         self.desk.front().is_some_and(|front| front.pid == app)
+    }
+}
+
+/// The error: the app does not say.
+pub(super) fn said(app: &Handle, name: &str) -> Answer<Handle> {
+    match app.ask(&[name]).remove(0) {
+        Err(Unanswered::Failed) => Ok(None),
+        told => Ok(told?.and_then(Attribute::element)),
     }
 }
 

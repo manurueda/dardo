@@ -12,7 +12,7 @@ use dardo_system::{App, Attribute, Handle, Process};
 use super::early::{is_called_a_chat, is_chat};
 use super::open::SHOWS_WITHIN;
 use super::send::LOOK;
-use super::theirs::THEIR_PAGE;
+use super::theirs::{THEIR_PAGE, said};
 use super::undo::One;
 use super::{Runner, no_app};
 use crate::brake::Ticket;
@@ -92,9 +92,14 @@ impl Runner {
         Ok(done)
     }
 
-    /// Whether its app is in front with another window.
+    /// Whether its app is in front with another window. One that is busy may be.
     fn is_beside(&self, app: i32, goal: &Goal) -> bool {
-        self.is_in_front(app) && main_of(&self.desk.glance(app)).is_some_and(|main| !main.is(&**goal.window))
+        let root = self.desk.glance(app);
+        let is_it = |main: Option<Handle>| {
+            main.or_else(|| root.element("AXFocusedWindow"))
+                .is_none_or(|main| main.is(&**goal.window))
+        };
+        self.is_in_front(app) && !said(&root, "AXMainWindow").is_ok_and(is_it)
     }
 
     /// Those that a line may act in, as they were used last.

@@ -2,12 +2,13 @@
 
 use std::slice::from_ref;
 use std::sync::Mutex;
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, AtomicUsize};
 
 use super::tab::{bar, has, window};
 use super::undo_opened::{Hidden, WithHidden};
 use super::*;
 use crate::menus::testing::{app_with, item, menu};
+use crate::runner::send::FORWARD;
 
 /// The window of the user. That of the lines is 1, with [`INSIDE`] in it.
 const THEIRS: u32 = 3;
@@ -374,6 +375,83 @@ fn an_app_that_opens_by_its_name_leaves_the_lines_in_their_window() {
         let (answer, keys) = if front == NOTES { (REFUSED, 0) } else { (Ok(()), 2) };
         assert_eq!((both.act(press(SAVE)), both.world.keys().len()), (answer, keys));
         assert_eq!(both.windows[1].done().len(), usize::from(front == CHAT));
+    }
+}
+
+/// Its app is busy, or hangs.
+fn falls_silent(app: &Arc<FakeElement>) {
+    for name in ["AXFocusedUIElement", "AXFocusedWindow", "AXMainWindow"] {
+        let _ = app.clone().silent_on(name, Unanswered::NoReply);
+    }
+}
+
+/// Nobody knows then which window has the keys. With nobody else in there they are where the last ones went.
+#[test]
+fn an_app_that_does_not_answer_gets_a_key_only_where_the_last_ones_went() {
+    let names: fn(&mut Both) = |both| both.goes_to_ours();
+    let types: fn(&mut Both) = |both| both.act(press(&["left"])).unwrap();
+    for (front, line, is_there, answer) in [
+        (CHAT, types, false, Ok(())),
+        (CHAT, types, true, REFUSED),
+        (CHAT, names, false, REFUSED),
+        (NOTES, types, false, Ok(())),
+        (NOTES, types, true, REFUSED),
+        (NOTES, names, false, REFUSED),
+    ] {
+        let mut both = both();
+        both.world.desk.bring_forward(front);
+        gives_the_keys(&both.notes, &both.ours);
+        line(&mut both);
+        if is_there {
+            both.world.desk.bring_forward(NOTES);
+            both.world.desk.touch();
+            both.world.desk.bring_forward(front);
+        }
+        falls_silent(&both.notes);
+        assert_eq!(both.act(press(&["return"])), answer, "{front} {is_there}");
+    }
+}
+
+/// Each question can take a second then.
+#[test]
+fn an_app_that_hangs_is_asked_no_more() {
+    let mut both = both();
+    both.goes_to_ours();
+    falls_silent(&both.notes);
+    let _ = both.notes.clone().meanwhile(|| thread::sleep(FORWARD));
+    let asked = both.notes.reads();
+    assert_eq!(both.act(press(&["return"])), REFUSED);
+    assert_eq!(both.notes.reads() - asked, 2);
+}
+
+#[test]
+fn a_key_waits_a_moment_for_the_answer() {
+    let mut both = both();
+    gives_the_keys(&both.notes, &both.ours);
+    both.goes_to_ours();
+    falls_silent(&both.notes);
+    let (notes, looks) = (Arc::downgrade(&both.notes), AtomicUsize::new(0));
+    let _ = both.notes.clone().meanwhile(move || {
+        if looks.fetch_add(1, Ordering::SeqCst) == 3 {
+            let _ = notes.upgrade().unwrap().answering();
+        }
+    });
+    assert_eq!(both.act(press(&["return"])), Ok(()));
+}
+
+/// Where the lines have no window it is as good as its word that it has none.
+#[test]
+fn an_app_that_has_no_window_with_the_keys_gets_them() {
+    let silent: fn(&mut Both) = |both| falls_silent(&both.notes);
+    let has_none: fn(&mut Both) = |both| {
+        both.goes_to_ours();
+        both.notes.forget();
+    };
+    for (what, is_so) in [("silent", silent), ("has none", has_none)] {
+        let mut both = both();
+        is_so(&mut both);
+        both.world.desk.touch();
+        assert_eq!(both.act(press(&["return"])), Ok(()), "{what}");
     }
 }
 
