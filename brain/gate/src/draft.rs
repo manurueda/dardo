@@ -94,7 +94,7 @@ impl Draft {
         }
         self.has_the_screen = copies(cmd, held).unwrap_or(self.has_the_screen);
         if sent {
-            (self.waits, self.dictated) = (false, None);
+            (self.waits, self.stands, self.dictated) = (false, Stands::Nothing, None);
         } else if writes && on.is_none_or(takes_answers) {
             let field = Field::of(on);
             self.waits = true;
