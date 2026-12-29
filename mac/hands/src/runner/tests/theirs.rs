@@ -25,13 +25,13 @@ const REFUSED: Result<(), &str> = Err("not_in_background");
 const SAVE: &[Key] = &["cmd", "s"];
 
 /// Notes is in front with two windows, and a field in each. The user writes in theirs.
-struct Both {
-    world: World,
-    notes: Arc<FakeElement>,
+pub(super) struct Both {
+    pub(super) world: World,
+    pub(super) notes: Arc<FakeElement>,
     ours: Arc<FakeElement>,
     theirs: Arc<FakeElement>,
     /// Theirs and ours.
-    windows: [Arc<FakeElement>; 2],
+    pub(super) windows: [Arc<FakeElement>; 2],
 }
 
 /// It takes a text by keys alone.
@@ -57,7 +57,7 @@ fn press(keys: &[Key]) -> Action {
     Action::Press(keys.to_vec())
 }
 
-fn both() -> Both {
+pub(super) fn both() -> Both {
     both_with(field_for_keys())
 }
 
@@ -86,7 +86,7 @@ impl Both {
     }
 
     /// Another window of Notes comes up, and this field in it has the keys.
-    fn opens(&self, number: u32, drawn_by: i32) -> Arc<FakeElement> {
+    pub(super) fn opens(&self, number: u32, drawn_by: i32) -> Arc<FakeElement> {
         let [theirs, ours] = self.windows.clone();
         let field = field_for_keys();
         let _ = self
@@ -131,7 +131,7 @@ impl Both {
     }
 
     /// Dardo is about to work in its window, whoever has the keys.
-    fn goes_to_ours(&mut self) {
+    pub(super) fn goes_to_ours(&mut self) {
         self.act(Action::Move(INSIDE)).unwrap();
         self.world.sent.sent();
     }

@@ -8,12 +8,12 @@ use std::time::{Duration, Instant};
 
 use dardo_protocol::Mode;
 use dardo_system::{Process, tidy_after};
-use dardo_undo::Taken;
+use dardo_undo::{Stays, Taken};
 use tokio::sync::oneshot;
 
 use crate::brake::{Brake, Ticket};
 use crate::order::{Done, Order, Refusal, Scope};
-use crate::runner::{Keeping, Runner, There};
+use crate::runner::{Keeping, Runner, There, ToSee};
 use crate::touched::Touched;
 use crate::unread::Sent;
 
@@ -153,6 +153,25 @@ impl Hands {
             let _ = told.send(runner.finds(&name, &scope));
         });
         found.await.ok()?
+    }
+
+    /// Where the lines have worked behind the windows of the user since somebody asked last. `None`: nowhere, or they
+    /// have it before them.
+    pub async fn to_see(&self) -> Option<ToSee> {
+        let (told, left) = oneshot::channel();
+        self.give(move |runner| {
+            let _ = told.send(runner.to_see());
+        });
+        left.await.ok()?
+    }
+
+    /// They want to see that, and it comes before them. The error is [`Stays::IsGone`] when it has been closed since.
+    /// Whoever stops waiting for it stops it.
+    pub async fn shows_them(&self, it: ToSee) -> Result<(), Stays> {
+        let shown = self
+            .begin(move |runner, ticket| Ok(runner.shows_them(&it, ticket)))
+            .await;
+        shown.unwrap_or(Err(Stays::DidNotWork))
     }
 
     pub fn brake(&self) -> Brake {

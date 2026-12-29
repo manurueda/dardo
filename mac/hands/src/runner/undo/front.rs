@@ -22,7 +22,7 @@ impl OnMac<'_> {
     }
 
     /// That one is in front again.
-    pub(super) fn brings(&mut self, app: Process) -> Result<(), Stays> {
+    pub(in crate::runner) fn brings(&mut self, app: Process) -> Result<(), Stays> {
         let desk = &*self.runner.desk;
         let its = desk.running(app.pid).filter(|_| self.runner.is_running(app));
         let its = its.ok_or(Stays::IsGone)?;
