@@ -63,7 +63,7 @@ pub use takeover::{Stops, Tolerance};
 pub use tap::Takeover;
 pub use touched::Touched;
 pub use twice::Twice;
-pub use unread::Sent;
+pub use unread::{Sent, stays_unsent};
 pub use worker::{Hands, TookBack, Work};
 pub use workspace::{Itself, Opened, Opening, Tell, Workspace};
 

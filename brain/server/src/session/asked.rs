@@ -231,6 +231,9 @@ pub struct Asked {
     /// The line that was announced last, and they let it go. Until something runs,
     /// or they say something.
     let_go: RefCell<Option<String>>,
+    /// They said yes to a press that nobody could name and that may send something: see [`AskedFor::let_go_unseen`].
+    /// That ends when they say something else than a yes.
+    lets_unseen: Cell<bool>,
     /// What the model wrote for their last request, line by line.
     wrote: RefCell<String>,
     /// What its lines have opened, before they spoke last and since.
@@ -328,6 +331,16 @@ impl Asked {
                 said.iter_mut().for_each(|said| said.settled.extend(does));
             }
         }
+    }
+
+    /// They said yes to a press that nobody could name, and that may send something.
+    pub fn lets_unseen_go(&self) {
+        self.lets_unseen.set(true);
+    }
+
+    /// Whether they did, for what they want now.
+    pub fn lets_unseen(&self) -> bool {
+        self.lets_unseen.get()
     }
 
     /// There is a list of messages to several people. From now on none goes out without a yes
@@ -745,6 +758,7 @@ impl Asked {
     pub fn adds(&self, more: &str, asked: AskedFor) {
         self.says_of_the_list(more, &asked);
         self.is_clear();
+        self.lets_unseen.set(false);
         if let Some(cause) = &self.once {
             let mut cause = cause.borrow_mut();
             cause.task = format!("{}\n{more}", cause.task);
@@ -773,6 +787,9 @@ impl Asked {
 
     fn notes(&self, words: &str, complete: bool, goes_on: bool) {
         self.let_go.take();
+        if complete && !approves(words) {
+            self.lets_unseen.set(false);
+        }
         let nothing_came = self.is_new.get();
         if complete && !goes_on {
             self.wrote.take();
@@ -1058,6 +1075,37 @@ pub(crate) mod tests {
     use tokio::time::sleep;
 
     use super::*;
+
+    /// The answer to the next card, or to what the model asks, is no new request.
+    #[test]
+    fn a_yes_to_a_press_without_a_name_is_for_what_they_want_now() {
+        for (words, goes_on, stays) in [
+            ("sí", true, true),
+            ("Vale.", false, true),
+            ("y ahora a Theo", true, false),
+            ("abre el informe", false, false),
+            ("no", true, false),
+        ] {
+            let asked = Asked::default();
+            asked.hear("manda la foto a Ana", true, false);
+            assert!(!asked.lets_unseen());
+            asked.lets_unseen_go();
+            asked.hear(words, false, goes_on);
+            assert!(asked.lets_unseen(), "{words}: they still talk");
+            asked.hear(words, true, goes_on);
+            assert_eq!(asked.lets_unseen(), stays, "{words}");
+        }
+        for (reply, stays) in [(Reply::Yes, true), (Reply::No, false)] {
+            let asked = Asked::default();
+            asked.lets_unseen_go();
+            asked.answered(&reply, Asks::First);
+            assert_eq!(asked.lets_unseen(), stays, "{reply:?}");
+        }
+        let once = Asked::once(Cause::request("manda la foto a Ana".into()));
+        once.lets_unseen_go();
+        once.adds("y a Theo", AskedFor::in_words("y a Theo"));
+        assert!(!once.lets_unseen());
+    }
 
     #[test]
     fn knows_what_was_said_and_what_is_being_said() {

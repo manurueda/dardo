@@ -64,6 +64,18 @@ What counts, above all:
   thing: after "send it to Ana", a step that sends something else runs too. With
   Live on, whoever the microphone hears can ask for something, but not while you
   are on a call on this Mac.
+- **Buttons without a name.** Many have none, and nobody can say what a press on one
+  does. With **Send messages** off, Dardo looks first whether something is there that
+  could go out: a text that it wrote, a message that you have begun or, once you asked
+  it to send something, any text and any open message. Then it asks: once for what you
+  want, and again for each message that it writes. When nothing is there it presses
+  without a question, and so it does where the app does not list its fields and you did
+  not speak of sending. With **Send messages** on it asks about none of them.
+- **Words that it missed.** Dardo can hear that you said something and not know what, or
+  hear a "no" and not know to what. What you had asked for goes on then, and it asks
+  before the next thing that sends, deletes, pays, closes or saves, and before it
+  presses something without a name. To scroll, to search, to open a page, to follow a
+  link or to write where it can put back what stood there it does not ask.
 - **Its own settings.** Dardo sees its own windows like those of any app and can
   use them, and a page can hold words that tell it to choose "At once" in place of
   "Ask me" or to delete what was recorded. So nothing in them changes unless you named

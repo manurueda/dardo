@@ -15,12 +15,14 @@ use crate::effect::Effect;
 use crate::fields::takes_answers;
 use crate::harmless::answers;
 use crate::keys::Held;
+use crate::unseen::Stands;
 use crate::verdict::Verdict;
 use crate::words::sends;
 
 #[derive(Debug, Default)]
 pub(crate) struct Draft {
     pub(crate) waits: bool,
+    pub(crate) stands: Stands,
     /// Where they dictated a text that stays.
     dictated: Option<Field>,
     /// The clipboard has a picture of their screen.
@@ -96,6 +98,7 @@ impl Draft {
         } else if writes && on.is_none_or(takes_answers) {
             let field = Field::of(on);
             self.waits = true;
+            self.stands = self.stands.max(Stands::into(on));
             self.dictated = match text.is_in(cmd.typed()) {
                 true => Some(field),
                 // More of it, or something else.

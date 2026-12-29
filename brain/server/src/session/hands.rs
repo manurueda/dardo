@@ -396,7 +396,8 @@ impl Confirm for RunHands {
             .with_a_payment(self.asked.may_be_paid())
             .with_another_try(self.asked.was_refused())
             .after_a_payment(self.asked.can_be_tried_again())
-            .in_doubt(self.asked.is_in_doubt());
+            .in_doubt(self.asked.is_in_doubt())
+            .let_go_unseen(self.asked.lets_unseen());
         match self.asked.is_on_their_list() {
             Some(is_on_it) => asked
                 .with_a_list(is_on_it)
@@ -504,6 +505,10 @@ impl Confirm for RunHands {
         self.asked.settles(does);
     }
 
+    fn lets_unseen_go(&self) {
+        self.asked.lets_unseen_go();
+    }
+
     fn app(&self) -> Option<String> {
         let works_in = self.client.reported.works_in();
         works_in.or_else(|| self.terms.app(&self.client.reported))
@@ -529,6 +534,10 @@ impl Confirm for RunHands {
 
     fn looked_for_a_word(&self) -> Looked {
         self.asked.looked_for_a_word()
+    }
+
+    fn stays_unsent(&self) -> LocalBoxFuture<'_, bool> {
+        Box::pin(async { self.terms.can("ax.focus") && self.client.stays_unsent(NAMES_WITHIN).await })
     }
 
     fn at_theirs(&self) -> LocalBoxFuture<'_, (String, u32)> {

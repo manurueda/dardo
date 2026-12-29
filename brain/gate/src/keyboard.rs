@@ -11,6 +11,7 @@ use crate::early::Ran;
 use crate::keys::Held;
 use crate::rules::Rules;
 use crate::typed_line::TypedLine;
+use crate::unseen::Stands;
 use crate::verdict::Verdict;
 
 /// The keys and buttons the lines of a session hold down, what they typed
@@ -88,9 +89,15 @@ impl Keyboard {
         self.draft.borrow().shows_the_screen(on)
     }
 
+    /// What of it could go out by a button that nobody can name.
+    pub(crate) fn stands(&self) -> Stands {
+        self.draft.borrow().stands
+    }
+
     /// The line that was to send what is written did not.
     pub(crate) fn keep_draft(&self) {
-        self.draft.borrow_mut().waits = true;
+        let mut draft = self.draft.borrow_mut();
+        (draft.waits, draft.stands) = (true, Stands::Message);
     }
 
     /// The line runs: what it types, into what, whether it sent something as the

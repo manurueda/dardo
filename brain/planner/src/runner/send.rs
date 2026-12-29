@@ -258,7 +258,8 @@ impl Runner {
 
     /// When a line was checked, the ones before it were still to run. In its turn
     /// the app can say where the keys are, or what is there in a window of Dardo,
-    /// and it is checked again. A text that nothing there takes is refused.
+    /// and it is checked again. So is a press that nobody could name, before anybody
+    /// is asked about it. A text that nothing there takes is refused.
     async fn checked_now(
         &self,
         cmd: &Command,
@@ -279,6 +280,12 @@ impl Runner {
             vec![focused]
         } else if checked.own {
             self.there(&planned.places, frame).await
+        } else if self.parts.gate.wants_a_name(cmd, &checked) {
+            let there = self.there(&planned.places, frame).await;
+            if there.iter().all(|on| on.name().is_empty()) {
+                return Ok(checked);
+            }
+            there
         } else {
             return Ok(checked);
         };
