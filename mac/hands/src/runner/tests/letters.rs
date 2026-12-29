@@ -548,6 +548,23 @@ fn a_click_waits_until_the_page_says_that_its_field_has_the_keys() {
     }
 }
 
+/// Behind the windows it stood before what somebody had begun to write there.
+#[test]
+fn a_text_goes_on_with_what_stands_in_the_field_that_was_clicked() {
+    for has_keys in [false, true] {
+        let mut world = world();
+        let field = of_chrome(message_box().holding("Hi Ada,\nhello")).counting("Hi Ada,hello");
+        let [field, app] = world.show_in_page(field.taking(&["AXFocused", "AXSelectedTextRange"]));
+        if has_keys {
+            let _ = app.with("AXFocusedUIElement", Attribute::Element(field.clone()));
+        }
+        world.act(click(INSIDE), &only_notes(Mode::Background)).unwrap();
+        // Whoever had the caret there already put it at the start.
+        let caret = if has_keys { 0 } else { 12 };
+        assert_eq!(crate::field::selected(&(field as Handle)), Some((caret, 0)));
+    }
+}
+
 /// Such an app says nothing of its keys behind the windows. All of a text was lost there after cmd+a, or after the
 /// shortcut that opens a search, and Dardo said that it had typed it.
 #[test]
