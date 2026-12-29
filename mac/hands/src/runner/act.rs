@@ -221,7 +221,10 @@ impl Runner {
                 button: Button::Left,
                 count: 1,
             } => match app.under(*at).and_then(find::target_of) {
-                Some(find::Target::Field(field)) => self.focus(&field, ticket),
+                Some(find::Target::Field(field)) => {
+                    let facts = field.facts();
+                    facts.is_some_and(|facts| self.enter(&field, &facts, app, ticket))
+                }
                 Some(find::Target::Control(control)) => ticket.holds() && control.perform("AXPress"),
                 None => false,
             },

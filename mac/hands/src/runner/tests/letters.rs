@@ -559,7 +559,7 @@ fn a_text_goes_on_with_what_stands_in_the_field_that_was_clicked() {
             let _ = app.with("AXFocusedUIElement", Attribute::Element(field.clone()));
         }
         world.act(click(INSIDE), &only_notes(Mode::Background)).unwrap();
-        // Whoever had the caret there already put it at the start.
+        // Where it has the keys already somebody left the caret there.
         let caret = if has_keys { 0 } else { 12 };
         assert_eq!(crate::field::selected(&(field as Handle)), Some((caret, 0)));
     }
