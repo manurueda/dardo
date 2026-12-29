@@ -1162,6 +1162,38 @@ go_on.one = "Ya he enviado {text} a {who} en {app}. ¿Sigo sin preguntar?"
 go_on.other = "Ya he enviado {count} veces {text} a {who} en {app}. ¿Sigo sin preguntar?"
 # en: a text about {what}
 new_words = "algo sobre {what}"
+# en: To {who}
+card_to = "Para {who}"
+# en: Every {time} without asking, until you stop it.
+card_on = "Cada {time} sin preguntar, hasta que lo pares."
+# en: Every {time} without asking, until {end}.
+card_until.one = "Cada {time} sin preguntar, hasta la {end}."
+# en: Every {time} without asking, until {end}.
+card_until.other = "Cada {time} sin preguntar, hasta las {end}."
+# en: Every {time} without asking, until {what}.
+card_until_so = "Cada {time} sin preguntar, hasta ver {what}."
+# en: Once, without asking.
+card_times.one = "Una vez, sin preguntar."
+# en: {count} times, every {time}, without asking.
+card_times.other = "{count} veces, cada {time}, sin preguntar."
+# en: Without asking, once I see {what}.
+card_once_so = "Sin preguntar, cuando vea {what}."
+# en: Without asking, each time I see {what}.
+card_each_so = "Sin preguntar, cada vez que vea {what}."
+# en: After one message I ask you whether to go on.
+card_asks_again.one = "Tras un mensaje te pregunto si sigo."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "A los {count} mensajes te pregunto si sigo."
+# en: Send it?
+card_asks = "¿Lo envío?"
+# en: I have sent it once.
+card_sent.one = "Ya lo he enviado una vez."
+# en: I have sent it {count} times.
+card_sent.other = "Ya lo he enviado {count} veces."
+# en: Go on without asking?
+card_goes_on = "¿Sigo sin preguntar?"
+# en: A text about {what}
+card_new_words = "Algo sobre {what}"
 
 [asks]
 # en: Close this tab

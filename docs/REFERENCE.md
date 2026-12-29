@@ -151,9 +151,9 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   there it may press a button that has no name, to open a chat, and in some apps one of those sends a
   thumb up. Where the app does not list what is written there, Claude or GPT looks at a picture of it
   first. When it is not sure, or another model looks, nothing is pressed. Your yes is for that one alone,
-  and ends with it. Without it nothing goes out: Dardo only looks and tells you. A message too long for
-  the card that asks gets no such yes: you are asked before each one, as you are before each command in a
-  terminal. So you are when anybody but Claude or GPT thinks, or one of their smallest models, unless the
+  and ends with it. Without it nothing goes out: Dardo only looks and tells you. Two or three sentences
+  get a taller card with all of them. One that is too long for that gets no such yes: you are asked
+  before each one, as you are before each command in a terminal. So you are when anybody but Claude or GPT thinks, or one of their smallest models, unless the
   app itself says whose chat it is, the words stay the same and nothing has to happen first, as in “once
   the tickets are there, tell Marta”. “Now every five” needs no new yes. It asks you each time before it
   deletes, pays, signs in or gives somebody access, and before each message if you said “ask me first”.

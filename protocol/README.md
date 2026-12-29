@@ -40,7 +40,10 @@ begins with the name of the program that wants it, when that is not the user.
 beside it, above all the words on your buttons, is in the same one. A question whose yes
 goes on by itself, as to a message every ten minutes, has to be read whole: before it the
 brain asks with `ax.query` whether all of it `fits` on your card. Say so only when none of
-it is cut off. Without that yes of yours it asks before each message instead. With `theirs` a model
+it is cut off. Without that yes it asks the same of `fits_message`, the question in parts: who gets
+it, in which app, all of the message, and below it how often and until when. Say so when a card of its own
+shows all of that, and the question brings it as `message`. When neither fits it asks before each message
+instead. With `theirs` a model
 wrote the `summary`, and the brain does not know for sure which one it took. Then
 answer `confirm.reply`: a no when they said nothing for `countdown_s` seconds,
 which stand still while they talk.

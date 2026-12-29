@@ -328,6 +328,8 @@ pub struct App {
     pub says_yes: Cell<bool>,
     /// Whether its card shows all of a question. `None`: it does not know what that is.
     pub fits: Cell<Option<bool>>,
+    /// The same of a message in parts, on a card of its own.
+    pub fits_message: Cell<Option<bool>>,
     pub draws: Cell<Draws>,
     /// The number of the picture from which on each line is to be seen.
     pub drawn: RefCell<Vec<(String, u32)>>,
@@ -427,8 +429,13 @@ impl App {
                 let read = unread.is_none().then_some(true);
                 let told = json!({"query_id": data["query_id"], "elements": [], "unread": unread, "read": read});
                 self.place.client.listed(serde_json::from_value(told).unwrap());
-            } else if kind == "ax.query" && data["fits"].is_string() {
-                let told = json!({"query_id": data["query_id"], "elements": [], "fits": self.fits.get()});
+            } else if kind == "ax.query" && (data["fits"].is_string() || data["fits_message"].is_object()) {
+                let fits = if data["fits"].is_string() {
+                    &self.fits
+                } else {
+                    &self.fits_message
+                };
+                let told = json!({"query_id": data["query_id"], "elements": [], "fits": fits.get()});
                 self.place.client.listed(serde_json::from_value(told).unwrap());
             } else if kind == "ax.query" && data["looks"].is_string() {
                 let picture = self.alone.get().map(|level| BASE64_STANDARD.encode(jpeg(level)));
@@ -652,6 +659,7 @@ impl World {
             tells_in: Cell::default(),
             says_yes: Cell::default(),
             fits: Cell::new(Some(true)),
+            fits_message: Cell::default(),
             draws: Cell::default(),
             drawn: RefCell::default(),
             frames: Cell::default(),
