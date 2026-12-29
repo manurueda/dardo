@@ -1,8 +1,10 @@
 //! The safety gate of one task: which lines run, which ask the user first and
 //! which never run.
 
+mod agreed;
 mod money;
 
+use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -265,6 +267,8 @@ pub struct Gate {
     settings: Settings,
     keyboard: Rc<Keyboard>,
     rules: Rules,
+    /// Where a text stands that they have just said yes to.
+    agreed: RefCell<Option<agreed::Place>>,
 }
 
 impl Gate {
@@ -290,6 +294,7 @@ impl Gate {
             settings,
             keyboard,
             rules,
+            agreed: RefCell::default(),
         }
     }
 
@@ -395,7 +400,7 @@ impl Gate {
     /// to the user when it must be, and remembered when the line runs. While they
     /// still talk nobody is asked: what cannot be taken back [waits](Verdict::waits).
     pub async fn finalize(&self, cmd: &Command, verdict: Verdict) -> Verdict {
-        let verdict = self.paying_or_not(cmd, verdict).await;
+        let verdict = self.behind_a_yes(cmd, self.paying_or_not(cmd, verdict).await);
         let mut then = Then {
             sum: verdict.sum.clone(),
             moved: verdict.moved,
@@ -490,6 +495,9 @@ impl Gate {
                 }
             };
             verdict.let_go = action == Action::Allow;
+            if verdict.let_go && !question.by_itself {
+                self.agree_to(cmd, verdict.target.as_deref());
+            }
             if verdict.let_go {
                 // Their yes settles it. What they say behind that can put it in doubt once more.
                 verdict.was_in_doubt = self.is_in_doubt();
@@ -603,7 +611,8 @@ impl Gate {
     /// or cannot be taken back. Whether it goes out then or they are asked: each piece would bring a question of its own.
     fn waits_for_the_rest(&self, cmd: &Command, verdict: &Verdict) -> Option<Why> {
         let is_known = self.user.looked_for_a_word() == Looked::Never;
-        if is_known || verdict.action == Action::Deny || verdict.is_early || verdict.lets_go || verdict.own {
+        let is_said = verdict.is_early || verdict.lets_go || verdict.has_its_yes;
+        if is_known || verdict.action == Action::Deny || is_said || verdict.own {
             return None;
         }
         let why = self.waits(cmd, verdict)?;
@@ -701,6 +710,9 @@ impl Gate {
             // In the other ways that one asks by itself.
             if can_send && !self.is_theirs_alone(on) && self.looks_twice(&asked, does) {
                 return (self.for_a_second_look(verdict), false);
+            }
+            if self.is_agreed(&verdict) {
+                return (verdict.let_through(" (they said yes to its text)"), true);
             }
             let is_asked_for = |does: &Effects| match does.contains(&Effect::Itself) {
                 true => on.is_some_and(|on| asked.changes(on)),

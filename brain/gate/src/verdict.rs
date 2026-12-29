@@ -54,6 +54,8 @@ pub struct Verdict {
     pub does: Option<Effects>,
     /// Of one that asks: it does not go by itself, because it hides what it does.
     pub needs_yes: bool,
+    /// It is the Return behind a text that they said yes to.
+    pub has_its_yes: bool,
     /// No money can go out by it, whatever they said of that.
     pub pays_nothing: bool,
     /// They were asked or told what it does, and it may run.
@@ -142,6 +144,7 @@ impl Verdict {
             own: false,
             does: None,
             needs_yes: false,
+            has_its_yes: false,
             pays_nothing: false,
             let_go: false,
             pays: false,

@@ -240,6 +240,112 @@ async fn what_is_asked_of_siri_pays() {
     }
 }
 
+/// Who dictates with pauses is asked about a text that ends half said. That yes is enough for the Return behind it, and
+/// nobody waits a second time for the rest of the sentence.
+#[tokio::test]
+async fn a_yes_to_a_text_is_one_to_its_return() {
+    for (words, text) in [
+        ("tell Claude that I bought the flight and…", "I bought the flight."),
+        ("dile a Ana que hoy llego tarde y que…", "Hoy llego tarde."),
+    ] {
+        for on in readers() {
+            for asks in WAYS {
+                let desk = yes_man(asks, Looked::Last, AskedFor::in_words(words));
+                asks_for_money(&desk, &[&format!("type \"{text}\""), "press return"], &on).await;
+                let what = format!("{text} in {on:?}, {asks:?}");
+                assert_eq!(desk.asked().len(), 1, "{what}");
+                assert_eq!(desk.user.waited.get(), 1, "{what}");
+            }
+        }
+    }
+    // It ends a "wait", too.
+    let waits = AskedFor::in_words("dile a Ana que hoy llego tarde\nespera");
+    let desk = yes_man(Asks::First, Looked::Last, waits);
+    asks_for_money(&desk, &["type \"Hoy llego tarde.\"", "press return"], &readers()[3]).await;
+    assert_eq!(desk.asked().len(), 1);
+    // Whoever wants to be asked about each message is.
+    let mut desk = yes_man(
+        Asks::AtOnce,
+        Looked::Last,
+        AskedFor::in_words("dile a Ana que llego tarde y que…"),
+    );
+    desk.settings.may.sends = false;
+    asks_for_money(&desk, &["type \"Llego tarde.\"", "press return"], &readers()[3]).await;
+    assert_eq!((desk.asked().len(), desk.user.waited.get()), (2, 1));
+}
+
+/// It is for the next line, in the same place, and only for what sends that text.
+#[tokio::test]
+async fn that_yes_is_for_nothing_else() {
+    let (there, elsewhere) = (terminal(), of("com.apple.MobileSMS", "AXTextField", "iMessage"));
+    let text = "type \"I bought the flight.\"";
+    for (lines, says_yes, questions) in [
+        (vec![(text, &there), ("press return", &there)], true, 1),
+        (vec![(text, &there), ("press return", &elsewhere)], true, 2),
+        (
+            vec![(text, &there), ("press down", &there), ("press return", &there)],
+            true,
+            2,
+        ),
+        (
+            vec![(text, &there), ("press return", &there), ("press return", &there)],
+            true,
+            2,
+        ),
+        (vec![(text, &there), ("press cmd+return", &there)], true, 2),
+        (vec![(text, &there), ("press return", &there)], false, 2),
+        // To write a command is not to run it. What pays asks for a yes to money.
+        (
+            vec![("type \"rm -r build\"", &there), ("press return", &there)],
+            true,
+            2,
+        ),
+        (
+            vec![
+                ("type \"stripe payouts create --amount 20\"", &there),
+                ("press return", &there),
+            ],
+            true,
+            2,
+        ),
+    ] {
+        let desk = yes_man(
+            Asks::AtOnce,
+            Looked::Last,
+            AskedFor::in_words("compra dos billetes y dile a Claude que…"),
+        );
+        desk.user.yes.set(says_yes);
+        let gate = desk.gate();
+        for (line, on) in &lines {
+            let runs = judged(&gate, "", line, Some(on)).await.action == Action::Allow;
+            assert_eq!(runs, says_yes, "{line}");
+        }
+        assert_eq!(desk.asked().len(), questions, "{lines:?}, {says_yes}");
+    }
+}
+
+/// They say no after that yes, or may have.
+#[tokio::test]
+async fn a_no_after_that_yes_counts() {
+    for (words, in_doubt) in [
+        ("dile a Ana que llego tarde\nno, espera", false),
+        ("dile a Ana que llego tarde", true),
+    ] {
+        let desk = yes_man(
+            Asks::First,
+            Looked::Last,
+            AskedFor::in_words("dile a Ana que llego tarde y que…"),
+        );
+        let (gate, on) = (desk.gate(), readers()[3].clone());
+        judged(&gate, "", "type \"Llego tarde.\"", Some(&on)).await;
+        desk.user
+            .asked_for
+            .replace(AskedFor::in_words(words).in_doubt(in_doubt));
+        judged(&gate, "", "press return", Some(&on)).await;
+        assert_eq!(desk.asked().len(), 2, "{words}, {in_doubt}");
+    }
+}
+
 /// They want to buy something, and a line asks for another reason: they had not said all, or may have said no. What it does
 /// is as harmless as before.
 #[tokio::test]
