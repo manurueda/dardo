@@ -432,6 +432,7 @@ struct On {
     types_in_secret: bool,
     touches: u32,
     swipes: u32,
+    visits: HashMap<i32, u32>,
     elements: HashMap<i32, Handle>,
     looks: usize,
 }
@@ -456,6 +457,7 @@ impl Default for FakeDesk {
                 types_in_secret: false,
                 touches: 0,
                 swipes: 0,
+                visits: HashMap::new(),
                 elements: HashMap::new(),
                 looks: 0,
             }),
@@ -527,7 +529,9 @@ impl FakeDesk {
     }
 
     pub fn bring_forward(&self, pid: i32) {
-        self.on().front = Some(pid);
+        let mut on = self.on();
+        on.front = Some(pid);
+        *on.visits.entry(pid).or_default() += 1;
     }
 
     /// What the system says of who gets the keys. By default it does not.
@@ -669,6 +673,10 @@ impl Desk for FakeDesk {
 
     fn swipes(&self) -> u32 {
         self.on().swipes
+    }
+
+    fn visits(&self, pid: i32) -> u32 {
+        self.on().visits.get(&pid).copied().unwrap_or_default()
     }
 
     fn process(&self, pid: i32) -> Option<Process> {

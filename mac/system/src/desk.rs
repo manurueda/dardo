@@ -59,6 +59,11 @@ pub trait Desk: Send + Sync {
     fn swipes(&self) -> u32 {
         0
     }
+    /// How often that app has come to the front since somebody first asked. Whoever left it again has been there.
+    fn visits(&self, _pid: i32) -> u32 {
+        0
+    }
+
     fn process(&self, pid: i32) -> Option<Process>;
     /// The root of an app's elements.
     fn elements(&self, pid: i32) -> Handle;
