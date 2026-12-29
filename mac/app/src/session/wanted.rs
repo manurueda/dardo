@@ -43,6 +43,8 @@ pub enum What {
     Show(Box<On>),
     /// What went wrong, to who makes the app.
     Report,
+    /// What they want to tell who makes the app, in their own words.
+    Tell(String),
     ShowWhatIsNew,
     ShowToDo,
     ShowSteps,
@@ -56,7 +58,10 @@ pub enum What {
 impl What {
     /// The app opens it by itself, and nobody can take it away again.
     fn is_ours(&self) -> bool {
-        matches!(self, What::Report | What::ShowWhatIsNew | What::ShowToDo)
+        matches!(
+            self,
+            What::Report | What::Tell(_) | What::ShowWhatIsNew | What::ShowToDo
+        )
     }
 }
 
@@ -113,6 +118,7 @@ impl Wanted {
             (Verb::Inspect(_), _) => What::Nothing,
             (Verb::Wait(ms), _) => What::Rest(Duration::from_millis(*ms)),
             (Verb::Report, _) => What::Report,
+            (Verb::Tell(words), _) => What::Tell(words.clone()),
             (Verb::Point(..) | Verb::Draw(_) | Verb::Erase(_) | Verb::Clear, element) => {
                 What::Show(Box::new(On { picture, element }))
             }
@@ -390,6 +396,8 @@ mod tests {
         }
         assert!(matches!(what(&line("clear")), What::Show(_)));
         assert!(matches!(what(&line("report")), What::Report));
+        let tells = what(&line("report \"The list stays\""));
+        assert!(matches!(tells, What::Tell(words) if words == "The list stays"));
         assert!(matches!(what(&line("open \"Dardo news\"")), What::ShowWhatIsNew));
         assert!(matches!(what(&line("open \"Dardo list\"")), What::ShowToDo));
         assert!(matches!(what(&line("open \"Dardo steps\"")), What::ShowSteps));
@@ -516,7 +524,12 @@ mod tests {
             };
             read(&line).err()
         };
-        for text in ["report", "open \"Dardo news\"", "open \"Dardo list\""] {
+        for text in [
+            "report",
+            "report \"It is slow\"",
+            "open \"Dardo news\"",
+            "open \"Dardo list\"",
+        ] {
             let why = refused(text, Keeps::Everything, Mode::Background);
             assert_eq!(why.as_deref(), Some("only_after_the_end: unknown"), "{text}");
             assert_eq!(refused(text, Keeps::WhatItCan, Mode::Background), None, "{text}");

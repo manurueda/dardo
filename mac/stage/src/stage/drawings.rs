@@ -145,6 +145,7 @@ impl Stage {
         self.show_board();
         self.change(|scene| {
             scene.bubble = None;
+            scene.letter = None;
             scene.moods.forget();
             scene.clear_plan(now);
             scene.close_to_do();

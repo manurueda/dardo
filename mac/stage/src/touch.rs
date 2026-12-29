@@ -44,12 +44,14 @@ pub enum Touch {
     Copy(String),
     /// Who makes the app gets to know what did not work.
     Report,
+    /// These words go to who makes the app: they have read them.
+    Send(String),
 }
 
 /// What does not go while the pointer is on it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Waits {
-    /// By when it came up.
+    /// By when it came up. So does what they can send.
     Question(Instant),
     /// What the companion says, by when that came up.
     Words(Instant),

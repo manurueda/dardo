@@ -13,6 +13,7 @@ use crate::list::{Kind, List, Part, Step, Talk};
 use crate::mood::{Mood, State};
 use crate::paint::Button;
 use crate::payment::{Came, Paying};
+use crate::question::Asks;
 use crate::scene::Scene;
 use crate::strip::Large;
 
@@ -83,7 +84,7 @@ impl Announcer {
             || state.mood == Mood::Thinking && scene.moods.stops().is_none();
         let mood = Some(state.mood).filter(|_| !is_quiet).or(self.mood);
         let before = std::mem::replace(&mut self.mood, mood);
-        let wants = not_heard(scene).or_else(|| wants(scene));
+        let wants = not_heard(scene).or_else(|| wants(scene, now));
         let told = std::mem::replace(&mut self.told, wants.as_ref().map(|(since, _)| *since));
         let is_urgent = self.told.is_some() && self.told != told;
         let is_new = before.is_some() && before != self.mood;
@@ -399,19 +400,25 @@ fn not_heard(scene: &Scene) -> Option<(Instant, String)> {
     Some((question.stands, says.dardo(&question.unheard)))
 }
 
-/// What it wants to do, and when that came up.
-fn wants(scene: &Scene) -> Option<(Instant, String)> {
+/// What it wants to do, or what they can send, and when that came up.
+fn wants(scene: &Scene, now: Instant) -> Option<(Instant, String)> {
     let says = &texts(scene.choices.shown_in).spoken;
     let paying = scene.paying.as_ref().filter(|paying| paying.asks());
     let asks = scene.question.as_ref().map(|question| {
         let words = paying.map_or_else(|| question.asks.about.clone(), payment);
         (question.wait.since, says.dardo(&words))
     });
-    asks.or_else(|| {
+    let tells = || {
         let notice = scene.notice.as_ref()?;
         let stops = notice.stops.in_words();
         Some((notice.wait.since, says.dardo_and_more(&stops, &notice.about)))
-    })
+    };
+    let sends = || {
+        let letter = scene.letter(now)?;
+        let Asks { about, yes, .. } = &letter.asks;
+        Some((letter.wait.since, says.dardo(&format!("{about}\n{yes}"))))
+    };
+    asks.or_else(tells).or_else(sends)
 }
 
 /// A line of a list, and how far it is.
@@ -431,7 +438,7 @@ fn in_words(state: &State, texts: &Texts) -> String {
 
 /// What the buttons by the companion are for.
 pub(crate) fn buttons(scene: &Scene, now: Instant) -> String {
-    match wants(scene) {
+    match wants(scene, now) {
         Some((_, wants)) => wants,
         None => in_words(&scene.moods.at(now), texts(scene.choices.shown_in)),
     }
@@ -460,7 +467,9 @@ pub(crate) fn name(scene: &Scene, button: Button) -> &'static str {
     let theirs = scene.question.as_ref().map(|question| &question.asks);
     let theirs = theirs.filter(|asks| asks.is_theirs).map(|asks| [asks.no, asks.yes]);
     let words = payment.map(|paying| [paying.words.no, paying.words.yes]).or(theirs);
+    let sends = scene.letter.as_ref().map_or("", |letter| letter.asks.yes);
     match (button, words) {
+        (Button::Send, _) => sends,
         (Button::Yes, Some([_, yes])) => yes,
         (Button::No | Button::Cancel, Some([no, _])) => no,
         (Button::Stop, _) => says.stop,
@@ -483,7 +492,6 @@ mod tests {
     use crate::keys::{Cap, Keys};
     use crate::landing::Landing;
     use crate::payment::tests::{WORDS, coffee};
-    use crate::question::Asks;
     use crate::stage::Stage;
     use crate::testing::{SAY_CANCEL, line, to_do};
     use crate::to_try::{FirstSteps, WhatsNew};
@@ -677,6 +685,18 @@ mod tests {
         assert_eq!(world.said(0), at_once("Dardo: Marca la casilla"));
         let names = [Button::Yes, Button::No].map(|button| name(&world.scene.borrow(), button));
         assert_eq!(names, ["Ya está", "Déjalo"]);
+    }
+
+    /// Whoever cannot see it knows what would go out, and that it is up to them.
+    #[test]
+    fn what_they_can_send_is_said_with_its_button() {
+        let mut world = World::new();
+        world.stage.letter("The arrow is small.", "Send to Dardo", world.at(0));
+        let says = "Dardo: The arrow is small.\nSend to Dardo";
+        assert_eq!((world.said(0), world.said(100)), (at_once(says), None));
+        let scene = world.scene.borrow();
+        assert_eq!(name(&scene, Button::Send), "Send to Dardo");
+        assert_eq!(buttons(&scene, world.at(100)), says);
     }
 
     #[test]

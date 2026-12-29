@@ -154,6 +154,7 @@ impl Capsule {
             Says::Bubble(bubble) => (bubble.up, bubble.since),
             Says::Question(question) => (question.wait.since, question.stands),
             Says::Notice(notice) => (notice.wait.since, notice.wait.since),
+            Says::Letter(letter) => (letter.wait.since, letter.stands),
             Says::Payment(paying, _) => (paying.below_since(now), paying.below_since(now)),
         };
         let same = self.shown.as_ref().filter(|shown| shown.up == up);
@@ -170,6 +171,7 @@ impl Capsule {
             Says::Bubble(bubble) => On::Speech(Speech::new(canvas, bubble, before)),
             Says::Question(question) => On::Question(Asking::new(canvas, question, is_left)),
             Says::Notice(notice) => On::Notice(Telling::new(canvas, notice)),
+            Says::Letter(letter) => On::Question(Asking::to_send(canvas, letter, is_left)),
             Says::Payment(paying, _) => On::Payment(Answers::new(canvas, paying, now)),
         };
         self.zoomed.addSublayer(on.layer());
@@ -201,6 +203,7 @@ impl Capsule {
                 let come = if goes_on { come(bubble) } else { 1.0 };
                 (speech.size(come), bubble.changes(now))
             }
+            (On::Question(asking), Says::Letter(letter)) => (asking.size, letter.wait.over(now)),
             (On::Question(asking), _) => (asking.size, None),
             (On::Notice(telling), _) => (telling.size, None),
             (On::Payment(answers), _) => (answers.size, None),
@@ -222,7 +225,7 @@ impl Capsule {
         }
         match (&mut shown.on, says) {
             (On::Speech(speech), Says::Bubble(bubble)) => speech.show(bubble, come(bubble), now),
-            (On::Question(asking), Says::Question(question)) => asking.show(question, now),
+            (On::Question(asking), Says::Question(question) | Says::Letter(question)) => asking.show(question, now),
             (On::Notice(telling), Says::Notice(notice)) => telling.show(notice, now),
             (On::Payment(answers), Says::Payment(paying, wait)) => answers.show(paying, *wait, now),
             _ => return None,
@@ -373,6 +376,20 @@ mod tests {
         assert_eq!(next, None, "its light runs out by itself");
         let buttons: Vec<_> = world.capsule.buttons().map(|(button, _)| button).collect();
         assert_eq!(buttons, [Button::Cancel]);
+    }
+
+    /// Nobody else takes it away then.
+    #[test]
+    fn what_they_can_send_goes_when_its_time_is_over() {
+        let mut world = World::new(Look::default());
+        world.stage.letter("The arrow", "Send to Dardo", world.at(0));
+        world.show(0);
+        let (size, next) = world.show(1300);
+        assert_eq!((size.h, next), (LINE, Some(10_540)));
+        let buttons: Vec<_> = world.capsule.buttons().map(|(button, _)| button).collect();
+        assert_eq!(buttons, [Button::Send]);
+        world.show(10_540);
+        assert_eq!((world.show(11_000).1, world.capsule.pane()), (None, None));
     }
 
     #[test]

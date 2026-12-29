@@ -385,6 +385,9 @@ impl Windows {
         if let Some(wait) = scene.wait().filter(|_| is_on_pill && is_asked) {
             return Some(Waits::Question(wait.since));
         }
+        if let Some(Says::Letter(letter)) = scene.says(now).filter(|_| is_on_pill) {
+            return Some(Waits::Question(letter.wait.since));
+        }
         let answer = self.answer.area().filter(|(_, area)| area.contains(place));
         if let Some((number, _)) = answer {
             return Some(Waits::Answer(number));

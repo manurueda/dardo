@@ -62,6 +62,8 @@ pub struct LiveParts {
     pub platform: Platform,
     /// The app plays the voice of the model.
     pub speak: bool,
+    /// The app can send those who make it what the user wants them to know.
+    pub tells: bool,
     /// The app of this program asks. Any other one talks only with the models
     /// that the settings allow.
     pub ours: bool,

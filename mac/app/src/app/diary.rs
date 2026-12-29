@@ -154,6 +154,7 @@ impl Noted {
                 (Speaker::Agent, _) => return None,
             },
             Told::Says(text) => self.writes(text),
+            Told::Tells(words) => format!("They can send {} letters", len(words)),
             Told::Shows(_) => {
                 self.has_written = true;
                 "The model shows something".into()

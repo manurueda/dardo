@@ -14,6 +14,7 @@ const SETTLES: Duration = Duration::from_millis(500);
 pub struct Asks {
     /// Whether it may, with the signs that a question has in its language: "Press Send?".
     pub about: String,
+    /// Empty: there is only the other one.
     pub no: &'static str,
     pub yes: &'static str,
     /// Only they can do it, such as to tick a box that asks whether they are a person. That asks

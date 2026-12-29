@@ -328,6 +328,7 @@ mod tests {
             ("type \"hunter2", "type (7 letters)"),
             ("type \"one\\ntwo\"", "type (7 letters)"),
             ("say \"It is on the way\"", "say (16 letters)"),
+            ("report \"The list stays\"", "report (14 letters)"),
             ("done \"Sent to Ada\"", "done (11 letters)"),
             ("task \"buy milk\"", "task (8 letters)"),
             ("untask \"milk\"", "untask (4 letters)"),

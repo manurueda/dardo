@@ -78,7 +78,7 @@ pub struct Bare<'a> {
     pub words: &'a str,
     /// It was put as a question.
     pub asks: bool,
-    is_named: bool,
+    pub is_named: bool,
     /// Something came before it: "okay", "please".
     had_more: bool,
 }

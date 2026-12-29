@@ -16,6 +16,7 @@ const ASKED: Situation = Situation {
     open: &[],
     apps: &[],
     known: &[],
+    tells: true,
 };
 const LIVE: Situation = Situation {
     overheard: true,

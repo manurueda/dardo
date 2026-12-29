@@ -382,8 +382,10 @@ impl Worker {
             What::Nothing => {}
             What::Rest(time) => sleep(time).await,
             // To say what it would do shows nothing of it.
-            What::Report | What::ShowWhatIsNew | What::ShowToDo | What::ShowSteps if wanted.mode == Mode::DryRun => {}
+            What::Report | What::Tell(_) | What::ShowWhatIsNew | What::ShowToDo | What::ShowSteps
+                if wanted.mode == Mode::DryRun => {}
             What::Report => self.tell(Told::Reports),
+            What::Tell(words) => self.tell(Told::Tells(words)),
             What::ShowWhatIsNew => self.tell(Told::ShowsWhatIsNew),
             What::ShowToDo => self.tell(Told::ShowsToDo),
             What::ShowSteps => self.tell(Told::ShowsSteps(true)),

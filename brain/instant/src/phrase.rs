@@ -23,6 +23,7 @@ use crate::path::path;
 use crate::report;
 use crate::scroll::{is_to_read, scroll};
 use crate::tab::{number_alone, numbered, numbered_as_heard, numbered_there, place_to_go_to, tab_to_go_to};
+use crate::tell;
 use crate::to_do;
 use crate::words::{
     as_order, split_first, without_a_bit, without_courtesies, without_courtesies_before, without_first, without_last,
@@ -57,6 +58,8 @@ pub struct Situation<'a> {
     pub apps: &'a [String],
     /// What the user calls by a name, and it says what that opens.
     pub known: &'a [String],
+    /// What they want those who make this program to know can be sent from here.
+    pub tells: bool,
 }
 
 impl Situation<'_> {
@@ -109,6 +112,12 @@ pub fn in_english_or_spanish(text: &str, situation: &Situation) -> Option<Intent
         // It may be the rest of a text that waits.
         let is_a_tab = is_mac && situation.numbers && !last.is_some_and(Last::waits);
         return is_a_tab.then_some(Intent::Tab(Tab::OfTheTerminal(Nth::At(nth))));
+    }
+    // They read it before it goes, so it does no harm where somebody else was meant.
+    if situation.tells
+        && let Some(words) = tell::told(text, situation.overheard)
+    {
+        return Some(Intent::Tell(words));
     }
     // "Okay, pause" is, and so is "okay, send it" unless a text waits for that.
     let is_for_anybody = situation.overheard && bare.is_for_anybody();

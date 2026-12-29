@@ -12,6 +12,7 @@ use dardo_protocol::brain::{Order, OrderBegan, Repeat, Tokens};
 use dardo_providers::{Offer, Trouble};
 use dardo_text::tongue::Tongue;
 use dardo_update::Update;
+use dardo_usage::Sent;
 
 use crate::claude::{Claude, Missing};
 use crate::limits::Used;
@@ -97,6 +98,8 @@ pub struct View {
     pub used: Used,
     /// What goes on by itself for them, the one that is due next first.
     pub repeats: Arc<Vec<Repeat>>,
+    /// What left lately for those who make Dardo, from the oldest, letter for letter.
+    pub sent: Arc<Vec<Sent>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -122,7 +125,7 @@ impl View {
     /// something in it from the first order on.
     pub fn keeps_anything(&self) -> bool {
         let is_in_a_file = self.has_old_tasks || self.settings.record || !self.recorded.is_zero();
-        is_in_a_file || self.knows_them || !self.orders.is_empty()
+        is_in_a_file || self.knows_them || !self.orders.is_empty() || !self.sent.is_empty()
     }
 
     /// All of it in one word, for the icon in the menu bar and for whoever

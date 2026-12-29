@@ -25,6 +25,7 @@ dardo-stage.workspace = true
 dardo-system.workspace = true
 dardo-text.workspace = true
 dardo-update.workspace = true
+dardo-usage.workspace = true
 dardo-voice.workspace = true
 base64.workspace = true
 futures-util.workspace = true
@@ -37,9 +38,11 @@ url.workspace = true
 
 [target.'cfg(unix)'.dev-dependencies]
 dardo-hands = { workspace = true, features = ["testing"] }
+dardo-http = { workspace = true, features = ["testing"] }
 dardo-lines = { workspace = true, features = ["testing"] }
 dardo-stage = { workspace = true, features = ["testing"] }
 dardo-system = { workspace = true, features = ["testing"] }
 dardo-update = { workspace = true, features = ["testing"] }
+dardo-usage = { workspace = true, features = ["testing"] }
 tempfile.workspace = true
 tokio = { workspace = true, features = ["macros", "test-util"] }

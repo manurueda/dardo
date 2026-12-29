@@ -38,8 +38,7 @@ impl Stay {
     }
 
     pub fn to_read(text: &str, since: Instant) -> Stay {
-        let letters = u32::try_from(text.chars().count()).unwrap_or(u32::MAX);
-        Stay::of(FINDS + LETTER.saturating_mul(letters), since)
+        Stay::of(FINDS + reads(text), since)
     }
 
     /// Whether the pointer is on it now.
@@ -63,6 +62,12 @@ impl Stay {
     pub fn over(self, now: Instant) -> Option<Instant> {
         self.until().filter(|until| now >= *until)
     }
+}
+
+/// How long somebody reads that who has found it.
+pub(crate) fn reads(text: &str) -> Duration {
+    let letters = u32::try_from(text.chars().count()).unwrap_or(u32::MAX);
+    LETTER.saturating_mul(letters)
 }
 
 #[cfg(test)]

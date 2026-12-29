@@ -531,6 +531,7 @@ async fn try_them(hands: Hands, own: OwnWindows, (home, env): (TempDir, Env), th
         sound: Rc::<FakeSound>::default(),
         updates: Rc::<FakeUpdates>::default(),
         diary: Rc::new(Diary::new(diary.clone())),
+        letterbox: None,
         places,
         env,
     };

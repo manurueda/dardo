@@ -46,6 +46,7 @@ mod shortcut;
 mod steps;
 mod tab;
 mod taught;
+mod tell;
 mod to_do;
 mod words;
 

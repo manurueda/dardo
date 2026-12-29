@@ -171,7 +171,7 @@ impl Verb {
             },
             Verb::Erase(_) => "erase",
             Verb::Clear => "clear",
-            Verb::Report => "report",
+            Verb::Report | Verb::Tell(_) => "report",
         }
     }
 }
@@ -259,6 +259,7 @@ impl Grammar<'_> {
             "cancel" if rest.is_empty() => Ok(Verb::Cancel { any: false }),
             "cancel" if rest == "any" => Ok(Verb::Cancel { any: true }),
             "report" if rest.is_empty() => Ok(Verb::Report),
+            "report" if is_all_quoted(rest) => with_words(verb, rest),
             "wait" => wait(rest),
             "task" => task(rest),
             // "Every time you click there", "repeat after me".
@@ -465,6 +466,7 @@ fn with_words(verb: &str, rest: &str) -> Read<Verb> {
         "tab" => Verb::Tab(Tab::Named(named(text)?)),
         "choose" => Verb::Choose(chosen(text)?),
         "say" => Verb::Say(text),
+        "report" => Verb::Tell(told(text)?),
         "done" => Verb::Done(text),
         _ => Verb::Note(text),
     })
@@ -482,6 +484,18 @@ fn typed(text: String) -> Result<String, String> {
         0 => Err("type needs text".into()),
         1..=MAX_TYPED => Ok(text),
         _ => Err(format!("type text longer than {MAX_TYPED} chars")),
+    }
+}
+
+/// `"it stays there"`, or the beginning of that. "Report "it" to them" only talks.
+fn is_all_quoted(rest: &str) -> bool {
+    rest.starts_with('"') && (is_quoted(rest) || said(rest).is_err())
+}
+
+fn told(text: String) -> Result<String, String> {
+    match len(&text) <= MAX_TYPED && !text.trim().is_empty() {
+        true => Ok(text),
+        false => Err(format!("report needs what they want to say (1-{MAX_TYPED} chars)")),
     }
 }
 
@@ -614,6 +628,7 @@ mod tests {
             "erase @here",
             "clear",
             "report",
+            "report \"at nine\"",
         ];
         for line in lines {
             let name = line_on(line, &element("AXTextField", "When")).verb.name();

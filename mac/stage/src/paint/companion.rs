@@ -99,7 +99,7 @@ impl Companion {
         let middle = self.middle;
         show_pulse(&self.ripple, body.ripple);
         show_pulse(&self.burst, body.burst.map(|share| (middle, share)));
-        self.show_figure(body.is_shown.then(|| scene.moods.at(now).mood), body, middle, now);
+        self.show_figure(body.is_shown.then(|| scene.mood(now)), body, middle, now);
         let (says, paying) = (scene.says(now), scene.paying(now));
         let (beside, below) = match paying {
             Some(_) => (None, says.as_ref()),

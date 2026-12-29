@@ -122,6 +122,8 @@ pub struct Read {
     pub asks: Option<String>,
     /// What its two buttons say: a no, and a yes.
     pub answers: Option<[&'static str; 2]>,
+    /// What they can send to who makes the app, and what its button says.
+    pub letter: Option<(String, &'static str)>,
     /// What it does by itself after a while, and how to stop that.
     pub notice: Option<(String, String)>,
     /// What the card of a payment shows: "asks", "counts", "pays", "paid", "cancelled",
@@ -186,6 +188,7 @@ impl Scene {
             hint: self.hint.as_ref().map(|hint| hint.text.clone()),
             asks: self.question.as_ref().map(|question| question.asks.about.clone()),
             answers: (self.question.as_ref()).map(|question| [question.asks.no, question.asks.yes]),
+            letter: (self.letter(now)).map(|letter| (letter.asks.about.clone(), letter.asks.yes)),
             notice: (self.notice.as_ref()).map(|notice| (notice.about.clone(), notice.stops.in_words())),
             payment: self.paying(now).map(|paying| match paying.end(now) {
                 Some((Came::Paid, _)) => "paid",

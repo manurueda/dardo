@@ -206,7 +206,7 @@ impl Instant {
     /// where a text goes, how it is sent, or what they named. None at all: it is so
     /// already. The error is for the user.
     pub async fn lines(&self, place: &Workplace) -> Result<Option<Vec<String>>, String> {
-        let is_about_itself = matches!(self.intent, Intent::Clear | Intent::Report);
+        let is_about_itself = matches!(self.intent, Intent::Clear | Intent::Report | Intent::Tell(_));
         if place.terms.mode() == Mode::Guide && !is_about_itself {
             return Err(self.did_not_run(place, NotDone::GuideMode.as_str()));
         }
@@ -492,6 +492,7 @@ fn in_situation<T>(overheard: bool, place: &Workplace, read: impl FnOnce(&Situat
         open: &open,
         apps: &apps,
         known: &known,
+        tells: place.terms.can("tell"),
     })
 }
 

@@ -179,7 +179,7 @@ fn ending(words: &[Word]) -> (usize, Ending) {
 
 /// The speech model ends everything with a full stop. A name, a search or a
 /// command has none, and two sentences do.
-fn without_last_stop(text: &str) -> &str {
+pub(crate) fn without_last_stop(text: &str) -> &str {
     let bare = text.trim_end_matches(['.', '…']);
     // "cd ..", and one more for the end.
     if bare.ends_with(is_space) {

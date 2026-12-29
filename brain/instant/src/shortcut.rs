@@ -33,6 +33,7 @@ pub const ANYWHERE: Situation = Situation {
     open: &[],
     apps: &[],
     known: &[],
+    tells: true,
 };
 
 /// What that stands for, when all of it is one of the shortcuts.

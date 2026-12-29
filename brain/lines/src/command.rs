@@ -86,6 +86,9 @@ pub enum Verb {
     /// What went wrong is written down for who makes this program. The user
     /// reads it and sends it.
     Report,
+    /// Words of the user for who makes this program. They stand in front of them, with a button
+    /// that sends them.
+    Tell(String),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -151,7 +154,9 @@ impl Command {
         match &self.verb {
             Verb::Type(text) | Verb::Use(_, Deed::Type(text)) => text,
             Verb::Open { name, .. } | Verb::Tab(Tab::Named(name)) | Verb::Choose(name) => name,
-            Verb::Say(text) | Verb::Done(text) | Verb::Note(text) | Verb::Task(Task::Add(text)) => text,
+            Verb::Say(text) | Verb::Done(text) | Verb::Note(text) | Verb::Task(Task::Add(text)) | Verb::Tell(text) => {
+                text
+            }
             Verb::Repeat(Repeating::Begins(every)) => &every.what,
             Verb::Draw(drawing) => &drawing.words,
             _ => "",
@@ -201,7 +206,7 @@ impl Command {
     pub fn is_about_the_screen(&self, on_mac: bool) -> bool {
         match &self.verb {
             Verb::Open { .. } | Verb::Tab(_) | Verb::Cancel { .. } => false,
-            Verb::Release(_) | Verb::Erase(_) | Verb::Clear | Verb::Report => false,
+            Verb::Release(_) | Verb::Erase(_) | Verb::Clear | Verb::Report | Verb::Tell(_) => false,
             Verb::Press(keys) => !gets_out(keys, on_mac) && !keys.iter().all(|key| is_media(key)),
             Verb::Draw(drawing) => drawing.shape != Shape::Answer,
             _ => self.effect() != Effect::None,
@@ -250,7 +255,9 @@ impl Command {
             Verb::Type(_) | Verb::Press(_) | Verb::Hold(_) | Verb::Use(..) => Effect::Acts,
             Verb::Open { .. } | Verb::Tab(_) | Verb::Choose(_) | Verb::Cancel { .. } | Verb::Copy(_) => Effect::Acts,
             Verb::Move(_) | Verb::Release(_) => Effect::Prepares,
-            Verb::Point(..) | Verb::Draw(_) | Verb::Erase(_) | Verb::Clear | Verb::Report => Effect::Shows,
+            Verb::Point(..) | Verb::Draw(_) | Verb::Erase(_) | Verb::Clear | Verb::Report | Verb::Tell(_) => {
+                Effect::Shows
+            }
             Verb::Wait(_) | Verb::Inspect(_) => Effect::None,
             Verb::Say(_) | Verb::Done(_) | Verb::Note(_) | Verb::Task(_) | Verb::Repeat(_) => Effect::None,
         }
@@ -331,6 +338,7 @@ impl Display for Verb {
             Verb::Erase(what) => write!(f, "erase {what}"),
             Verb::Clear => write!(f, "clear"),
             Verb::Report => write!(f, "report"),
+            Verb::Tell(words) => write!(f, "report {}", quote(words)),
         }
     }
 }
@@ -406,6 +414,7 @@ mod tests {
             "say \"Close it\"",
             "clear",
             "report",
+            "report \"The list stays\"",
             "release all",
             "wait 100",
         ] {

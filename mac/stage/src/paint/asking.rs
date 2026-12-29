@@ -1,4 +1,5 @@
-//! A question with its two answers, and a light around them that runs out.
+//! A question with its two answers, or what they can send with its button, and a light around
+//! them that runs out.
 
 use std::time::Instant;
 
@@ -25,6 +26,8 @@ use crate::theme::WHITE;
 const WIDEST: f64 = 340.0;
 /// More lines than that end in dots.
 const MOST_LINES: usize = 3;
+/// From one answer to the next.
+const BETWEEN: f64 = 6.0;
 
 /// Whether its card shows all of a question. To what it cuts off nobody can say yes.
 pub fn shows_all(about: &str) -> bool {
@@ -41,47 +44,62 @@ pub(crate) struct Asking {
     /// The words and the answers, which end where the glass does.
     inside: Retained<CALayer>,
     pub size: Size,
-    pub buttons: [Spot; 2],
+    pub buttons: Vec<Spot>,
     fuse: Fuse,
 }
 
 impl Asking {
     pub fn new(canvas: Canvas, question: &Question, is_right: bool) -> Asking {
-        let look = canvas.look;
         let Asks { about, no, yes, .. } = &question.asks;
-        let no = Words::new(no, Style::Strong, look.ink());
-        let yes = Words::new(yes, Style::Strong, look.surface());
-        let set = |text: &str| lines(text, look.ink());
+        let set = |text: &str| lines(text, canvas.look.ink());
         // Without room for both it says what it is about, and to whom.
         let both = (!question.unheard.is_empty()).then(|| set(&format!("{}\n{about}", question.unheard)));
         let about = both.filter(|both| both.is_whole).unwrap_or_else(|| set(about));
+        Asking::with(canvas, &about, &[(Button::No, no), (Button::Yes, yes)], is_right)
+    }
+
+    /// What goes out when they press the one button that it has, letter for letter.
+    pub fn to_send(canvas: Canvas, letter: &Question, is_right: bool) -> Asking {
+        let Asks { about, yes, .. } = &letter.asks;
+        let about = Lines::new(about, Style::Large, canvas.look.ink(), WIDEST, usize::MAX);
+        Asking::with(canvas, &about, &[(Button::Send, yes)], is_right)
+    }
+
+    fn with(canvas: Canvas, about: &Lines, answers: &[(Button, &str)], is_right: bool) -> Asking {
+        let look = canvas.look;
         let mut row = Row::new(SIDE, about.size.h + LINE - about.pitch);
         let text = row.put(about.size);
-        row.skip(SIDE);
-        let on_no = row.put(button::size(&no));
-        row.skip(6.0);
-        let on_yes = row.put(button::size(&yes));
+        row.skip(SIDE - BETWEEN);
+        let answers = answers.iter().map(|&(button, says)| {
+            // What a no is on, and what it says. The other ones stand out.
+            let (under, ink) = match button {
+                Button::No => (look.ink().faded(0.12), look.ink()),
+                _ => (look.ink(), look.surface()),
+            };
+            let says = Words::new(says, Style::Strong, ink);
+            row.skip(BETWEEN);
+            let area = row.put(button::size(&says));
+            (button, says, area, under, ink)
+        });
+        let answers: Vec<_> = answers.collect();
         row.skip((LINE - HIGH) / 2.0);
 
         let size = row.size();
         // The answers come after the question, wherever one begins to read. What it is about can be a few words of a page
         // in another language: then the answers say where that is.
-        let is_from_right = about.are_from_right() || no.stand_right() || yes.stand_right();
+        let is_from_right = about.are_from_right() || answers.iter().any(|(_, says, ..)| says.stand_right());
         let place = |area: Rect| canvas.sharp(side(area, size.w, is_from_right));
-        let [text, on_no, on_yes] = [text, on_no, on_yes].map(place);
         let inside = canvas.group();
         inside.setMasksToBounds(true);
-        inside.addSublayer(&about.paint(canvas, text));
-        inside.addSublayer(&ground(canvas, on_no, look.ink().faded(0.12)));
-        inside.addSublayer(&ground(canvas, on_yes, look.ink()));
-        let buttons = [
-            Spot::new(canvas, Button::No, on_no, HIGH / 2.0, look.ink()),
-            Spot::new(canvas, Button::Yes, on_yes, HIGH / 2.0, look.surface()),
-        ];
-        for (words, spot) in [no, yes].iter().zip(&buttons) {
-            inside.addSublayer(&canvas.line(words, words.line(WIDEST).around(spot.area.center())));
+        inside.addSublayer(&about.paint(canvas, place(text)));
+        let buttons = answers.into_iter().map(|(button, says, area, under, ink)| {
+            let spot = Spot::new(canvas, button, place(area), HIGH / 2.0, ink);
+            inside.addSublayer(&ground(canvas, spot.area, under));
+            inside.addSublayer(&canvas.line(&says, says.line(WIDEST).around(spot.area.center())));
             inside.addSublayer(&spot.veil);
-        }
+            spot
+        });
+        let buttons = buttons.collect();
         let layer = canvas.group();
         let fuse = Fuse::new(canvas, Mood::Asking, is_right);
         layer.addSublayer(&inside);
@@ -113,6 +131,52 @@ mod tests {
     use super::*;
     use crate::theme::Look;
 
+    /// Of a no and of a yes.
+    fn areas(asking: &Asking) -> [Rect; 2] {
+        let areas: Vec<Rect> = asking.buttons.iter().map(|spot| spot.area).collect();
+        areas.try_into().expect("it has two answers")
+    }
+
+    /// There is no dot in it that they did not say, and no other mark.
+    #[test]
+    fn all_there_is_to_send_can_be_read_and_has_one_button() {
+        let canvas = Canvas {
+            look: Look::default(),
+            scale: 1.0,
+            still_at: None,
+        };
+        let pitch = Style::Large.letters().pitch;
+        let at = Instant::now();
+        let says = |words: &str| {
+            let asks = Asks {
+                about: words.to_owned(),
+                no: "",
+                yes: "Send to Dardo",
+                is_theirs: false,
+            };
+            Asking::to_send(canvas, &Question::new(asks, None, at), true)
+        };
+        let short = says("The arrow is too small");
+        let [Spot { button, area, .. }] = &short.buttons[..] else {
+            panic!("it has one button");
+        };
+        assert_eq!(
+            (*button, short.size.h, area.right() + 7.0),
+            (Button::Send, LINE, short.size.w)
+        );
+        let words = Words::new("The arrow is too small", Style::Large, WHITE).line(WIDEST).w;
+        assert!((area.x - (SIDE + words + SIDE)).abs() < 1.0, "{area:?} after {words}");
+        // As many letters as it can have, and a word that is no longer than a line.
+        let long = says(&"The \"list\" of what I have to do ".repeat(13));
+        let lines = (long.size.h - LINE) / pitch + 1.0;
+        assert!(
+            lines.fract() == 0.0 && lines > 8.0 && long.size.w <= short.size.w + WIDEST,
+            "{lines}"
+        );
+        let is_whole = |words: &str| Lines::new(words, Style::Large, WHITE, WIDEST, usize::MAX).is_whole;
+        assert!(is_whole(&"The \"list\" of what I have to do ".repeat(13)));
+    }
+
     #[test]
     fn it_is_read_from_the_side_of_its_answers_also_about_words_of_another_language() {
         let canvas = Canvas {
@@ -128,7 +192,7 @@ mod tests {
             let mut question = Question::new(about, Duration::from_secs(5), Instant::now());
             [question.asks.no, question.asks.yes] = answers.map(Into::into);
             let asking = Asking::new(canvas, &question, true);
-            let [no, yes] = asking.buttons.map(|spot| spot.area);
+            let [no, yes] = areas(&asking);
             let to_the_end = if is_from_right {
                 yes.x
             } else {
@@ -148,7 +212,7 @@ mod tests {
         for about in ["Press Send?", "Move 214 messages from last year to the bin?", "Go?"] {
             let question = Question::new(about, Duration::from_secs(5), Instant::now());
             let asking = Asking::new(canvas, &question, true);
-            let [no, yes] = asking.buttons.map(|spot| spot.area);
+            let [no, yes] = areas(&asking);
             for (says, area) in [("No", no), ("Yes", yes)] {
                 let wide = Words::new(says, Style::Strong, WHITE).line(WIDEST).w;
                 assert!(area.w - wide >= 24.0, "{says} has room at its sides");
@@ -225,7 +289,7 @@ mod tests {
         };
         let question = Question::new("ללחוץ על Send?", Duration::from_secs(5), Instant::now());
         let asking = Asking::new(canvas, &question, true);
-        let [no, yes] = asking.buttons.map(|spot| spot.area);
+        let [no, yes] = areas(&asking);
         assert!(yes.x == 7.0 && yes.right() + 6.0 == no.x, "{yes:?} {no:?}");
         assert!(no.right() + SIDE + SIDE <= asking.size.w);
     }

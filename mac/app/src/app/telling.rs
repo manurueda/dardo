@@ -183,6 +183,7 @@ impl App {
             }
             Told::Copied(picture) => stage.copied(&picture, now()),
             Told::Reports => self.report(),
+            Told::Tells(words) => self.has_to_send(&words),
             Told::ShowsWhatIsNew => self.show_whats_new(),
             Told::ShowsToDo => self.show_to_do(),
             Told::ShowsSteps(open) => self.show_steps(open),
@@ -292,6 +293,7 @@ impl App {
                 self.evidence.is_on_the_card();
                 self.report();
             }
+            Touch::Send(words) => self.send(&words),
             Touch::See(app) => self.see(app),
             Touch::DismissWhatsNew => self.knows_whats_new(),
             Touch::Over(waits) => self.looks_at_the_steps(waits == Some(Waits::Steps)),

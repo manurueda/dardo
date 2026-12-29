@@ -236,6 +236,7 @@ not_all_deleted = "Could not delete all"
 notes_not_deleted = "Dardo cannot delete its notes: {why}."
 diary_not_deleted = "Dardo cannot delete the diary: {why}."
 tasks_not_deleted = "Dardo cannot delete the old list of tasks: {why}."
+sent_not_deleted = "Dardo cannot delete the list of what was sent: {why}."
 
 # The button under what did not work: it writes a report that they can send.
 report_it = "Report this"
@@ -701,6 +702,7 @@ drew = "Drew something on the screen"
 erased = "Erased a drawing"
 cleared = "Cleared the drawings"
 reported = "Wrote a report on GitHub, for you to send"
+wrote_to_us = "Wrote to those who make Dardo, for you to send"
 
 no_command = "Wrote what is no command: {line}"
 
@@ -1181,6 +1183,11 @@ copied_a_picture = "I copied a picture to your clipboard. It replaced what you h
 # They want to report what did not work. "Create" is a button of GitHub, which is in English.
 nothing_failed = "Nothing failed, so I send nothing."
 read_the_report = "It’s public. Read it, then press Create."
+
+# They said what is wrong with Dardo. Their words stand beside the pointer with this button, and nothing leaves the
+# computer until they press it. Then, once it has arrived, the second one.
+send_to_dardo = "Send to Dardo"
+sent_to_dardo = "Sent. Thanks."
 
 # What went wrong, in one line beside the companion. All of it is in the history.
 [went_wrong]

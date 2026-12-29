@@ -77,6 +77,8 @@ pub enum Told {
     Copied(Vec<u8>),
     /// Who makes the app is to know what went wrong.
     Reports,
+    /// They want to tell who makes the app this, and nobody has sent it yet.
+    Tells(String),
     /// They want to know what is new.
     ShowsWhatIsNew,
     /// And what they have to do.

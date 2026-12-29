@@ -278,6 +278,8 @@ notes_not_deleted = "Dardo no ha podido borrar sus notas: {why}."
 diary_not_deleted = "Dardo no ha podido borrar su diario: {why}."
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "Dardo no ha podido borrar la lista de tareas antigua: {why}."
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "Dardo no ha podido borrar la lista de lo enviado: {why}."
 
 # en: Report this
 report_it = "Reporta esto"
@@ -986,6 +988,8 @@ erased = "Borró un dibujo"
 cleared = "Borró los dibujos"
 # en: Wrote a report on GitHub, for you to send
 reported = "Escribió un aviso en GitHub, para que lo envíes tú"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "Escribió a los de Dardo, para que lo envíes tú"
 
 # en: Wrote what is no command: {line}
 no_command = "Escribió algo que no es una orden: {line}"
@@ -1612,6 +1616,11 @@ copied_a_picture = "He copiado una imagen en el portapapeles. Sustituye a lo que
 nothing_failed = "Nada ha fallado, así que no envío nada."
 # en: It’s public. Read it, then press Create.
 read_the_report = "Es público. Léelo y pulsa Create."
+
+# en: Send to Dardo
+send_to_dardo = "Enviar a Dardo"
+# en: Sent. Thanks.
+sent_to_dardo = "Enviado. Gracias."
 
 [went_wrong]
 # en: Took too long, so I stopped

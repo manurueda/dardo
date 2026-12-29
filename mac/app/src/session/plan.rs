@@ -26,10 +26,13 @@ pub struct Plan {
     pub limits: bool,
     /// The model finds its drawings in the pictures.
     pub drawings_seen: bool,
+    /// A sentence of theirs can go to those who make Dardo.
+    pub tells: bool,
 }
 
 impl Plan {
-    pub fn of(settings: &Settings) -> Plan {
+    /// `tells`: whether there is an address for that.
+    pub fn of(settings: &Settings, tells: bool) -> Plan {
         // The settings show no switch to pay or to type passwords then, and money goes
         // nowhere because of one that they do not see.
         let asks = settings.ask_first;
@@ -45,6 +48,7 @@ impl Plan {
             limits: settings.shows_limits,
             // Nothing of Dardo is in the pictures of one app.
             drawings_seen: settings.drawings_seen && settings.only_app.is_none(),
+            tells,
         }
     }
 
@@ -95,6 +99,7 @@ impl Plan {
             "draw",
         ]);
         can.extend(self.drawings_seen.then_some("draw.visible"));
+        can.extend(self.tells.then_some("tell"));
         SessionCreate {
             client: Some("Dardo.app".into()),
             modes,
@@ -132,7 +137,7 @@ mod tests {
             ultra_fast: true,
             ..Settings::default()
         };
-        let greeting = Plan::of(&settings).greeting();
+        let greeting = Plan::of(&settings, false).greeting();
         assert_eq!(
             (greeting.modes, greeting.mode),
             (vec![Mode::DryRun, Mode::Background, Mode::Drive], Mode::Drive)
@@ -161,13 +166,13 @@ mod tests {
                 signs_in: true,
                 ..Settings::default()
             };
-            let greeting = Plan::of(&settings).greeting();
+            let greeting = Plan::of(&settings, false).greeting();
             assert_eq!(
                 (greeting.sends, greeting.pays, greeting.signs_in),
                 (Some(false), Some(alone), Some(alone))
             );
         }
-        let greeting = Plan::of(&Settings::default()).greeting();
+        let greeting = Plan::of(&Settings::default(), false).greeting();
         assert_eq!(
             (greeting.sends, greeting.pays, greeting.signs_in),
             (Some(true), Some(false), Some(false)),
@@ -180,7 +185,7 @@ mod tests {
         let can = |change: &dyn Fn(&mut Settings)| {
             let mut settings = Settings::default();
             change(&mut settings);
-            let can = Plan::of(&settings).greeting().capabilities.unwrap();
+            let can = Plan::of(&settings, false).greeting().capabilities.unwrap();
             can.into_iter()
                 .filter(|name| name.starts_with("draw"))
                 .collect::<Vec<_>>()
@@ -191,8 +196,16 @@ mod tests {
     }
 
     #[test]
+    fn the_brain_hears_whether_there_is_an_address_to_tell_something_to() {
+        for tells in [true, false] {
+            let can = Plan::of(&Settings::default(), tells).greeting().capabilities.unwrap();
+            assert_eq!(can.contains(&"tell".to_owned()), tells);
+        }
+    }
+
+    #[test]
     fn a_rehearsal_is_the_same_without_acting() {
-        let plan = Plan::of(&Settings::default());
+        let plan = Plan::of(&Settings::default(), false);
         let rehearsed = plan.clone().rehearsed();
         assert_eq!(rehearsed.greeting().modes, [Mode::DryRun]);
         assert_eq!(

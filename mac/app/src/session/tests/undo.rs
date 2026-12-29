@@ -110,6 +110,7 @@ fn in_words(told: Told) -> String {
         Told::Ran(line) => format!("ran {line}"),
         Told::Blocked(why) => why,
         Told::Reports => "reports".into(),
+        Told::Tells(words) => format!("tells {words}"),
         Told::ShowsWhatIsNew => "shows what is new".into(),
         Told::ShowsToDo => "shows what there is to do".into(),
         _ => "something else".into(),
@@ -278,6 +279,7 @@ async fn a_line_that_keeps_what_it_can_runs_in_any_case() {
 async fn what_dardo_opens_of_itself_comes_up_only_when_it_may_stay() {
     for (line, heard) in [
         ("report", "reports"),
+        ("report \"It is slow\"", "tells It is slow"),
         ("open \"Dardo news\"", "shows what is new"),
         ("open \"Dardo list\"", "shows what there is to do"),
     ] {
