@@ -9,9 +9,10 @@ use dardo_protocol::NotDone;
 use dardo_system::{Attribute, Facts, Handle};
 use dardo_text::unicode::lower_without_marks;
 
-use crate::boxes::is_of_chrome;
+use crate::boxes::{breaks_in, is_of_chrome};
 use crate::brake::Ticket;
 use crate::order::Refusal;
+use crate::plan::Break;
 use crate::view::{DEEP, PAGE};
 
 /// An app with a web page inside says yes at once and shows it a moment later.
@@ -309,24 +310,25 @@ fn is_bare(text: &str) -> bool {
     !text.is_empty() && matches!(line, "" | "\n" | "\r\n")
 }
 
-/// Selects all of `text`, which the field holds, and says how much that is for the field. A page counts no end of a
-/// paragraph, though its text has one, and does nothing when it is asked for more than it counts.
+/// Whether it is a box of Chrome with lines in it. Its page has a count of its own for them: the end of a paragraph is no
+/// letter there, though its text has one. An editor of code holds more than it shows.
+fn is_box(field: &Handle) -> bool {
+    let has_lines = |facts: Facts| breaks_in(field, &facts) == Some(Break::WithShift);
+    is_of_chrome(field) && field.facts().is_some_and(has_lines)
+}
+
+/// Selects all of `text`, which the field holds, and says how much that is for the field.
 fn select_all(field: &Handle, text: &str, ticket: &Ticket) -> Result<(usize, usize), Refusal> {
-    let length = text.encode_utf16().count();
-    if select(field, (0, length), ticket) {
-        return Ok((0, length));
-    }
-    let counted = length - text.matches('\n').count();
-    let flat = |text: &str| text.split_whitespace().collect::<String>();
-    let is_all = || {
-        field
-            .text("AXSelectedText")
-            .is_some_and(|selected| flat(&selected) == flat(text))
+    let as_its_page_has_it = || {
+        let all = field.select_all()?;
+        let is_there = comes(ticket, || field.text("AXSelectedText").as_ref() == Some(&all));
+        selected(field).filter(|_| is_there)
     };
-    if counted < length && select(field, (0, counted), ticket) && is_all() {
-        return Ok((0, counted));
-    }
-    Err(Refusal::new(NotDone::SelectionUnverified))
+    let by_page = (is_box(field) && ticket.holds()).then(as_its_page_has_it).flatten();
+    let letters = (0, text.encode_utf16().count());
+    by_page
+        .or_else(|| select(field, letters, ticket).then_some(letters))
+        .ok_or_else(|| Refusal::new(NotDone::SelectionUnverified))
 }
 
 /// Whoever goes on with a text does it at its end. An app that gives a field the
@@ -334,8 +336,10 @@ fn select_all(field: &Handle, text: &str, ticket: &Ticket) -> Result<(usize, usi
 /// line it is right: there one writes, and a signature is below.
 pub fn go_to_end(field: &Handle, ticket: &Ticket) {
     let begins = |text: &str| text.starts_with(|letter: char| !matches!(letter, '\n' | '\r'));
+    let is_at_start = || selected(field) == Some((0, 0));
     if let Some(text) = field.value().filter(|text| begins(text))
-        && selected(field) == Some((0, 0))
+        && is_at_start()
+        && !(is_box(field) && ticket.holds() && field.go_to_end() && comes(ticket, || !is_at_start()))
     {
         select(field, (text.encode_utf16().count(), 0), ticket);
     }

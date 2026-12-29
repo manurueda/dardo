@@ -87,6 +87,18 @@ impl Node {
         unsafe { copied(|out| self.element.copy_parameterized_attribute_value(&question, of, out)) }
     }
 
+    /// All that is in it, from place to place of its page.
+    fn all(&self) -> Option<CFRetained<AXTextMarkerRange>> {
+        let all = self.about("AXTextMarkerRangeForUIElement", &self.element).ok()?;
+        all.downcast().ok()
+    }
+
+    fn select(&self, range: &AXTextMarkerRange) -> bool {
+        let name = CFString::from_static_str("AXSelectedTextMarkerRange");
+        // SAFETY: the app refuses a value of a kind it did not expect.
+        self.may_be_told() && is_done(unsafe { self.element.set_attribute_value(&name, range) })
+    }
+
     /// What came for one attribute: its value, or in its place an error or
     /// null, which says that it has none.
     fn answer(&self, value: &CFType) -> Answer<Attribute> {
@@ -301,6 +313,24 @@ impl Element for Node {
             },
             Err(error) => unanswered(error),
         }
+    }
+
+    fn select_all(&self) -> Option<String> {
+        let all = self.all()?;
+        let text = self.about("AXStringForTextMarkerRange", &all).ok()?;
+        let text = text.downcast::<CFString>().ok()?.to_string();
+        self.select(&all).then_some(text)
+    }
+
+    fn go_to_end(&self) -> bool {
+        let end = self.all().map(|all| {
+            // SAFETY: plain calls on a range and a place that we hold.
+            unsafe {
+                let end = all.end_marker();
+                AXTextMarkerRange::new(None, &end, &end)
+            }
+        });
+        end.is_some_and(|end| self.select(&end))
     }
 
     fn search(&self, key: &str, words: Option<&str>, most: usize) -> Answer<Vec<Handle>> {
