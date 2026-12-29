@@ -18,6 +18,7 @@ use dardo_text::tongue::Tongue;
 use regex::Regex;
 
 use crate::asks_first::{Questions, asks_nothing, questions};
+use crate::behind;
 use crate::dictated::{self, THERE, Text};
 use crate::early::waits_for_their_word;
 use crate::effect::{Effect, Effects};
@@ -779,18 +780,14 @@ impl Wants {
     /// it is on already.
     fn changes(&self, on: &Element) -> bool {
         let name = plain(on.name());
-        let name: Vec<&str> = dictated::words(name.split(',').next().unwrap_or_default()).collect();
-        let is_named = |change: &str| {
-            let said: Vec<&str> = dictated::words(change).collect();
-            said.windows(name.len()).any(|said| said == name)
-        };
+        let name = name.split(',').next().unwrap_or_default();
         let is_so_already = |change: &str| match on.is_on() {
             Some(true) => TURNS_ON.is_match(change),
             Some(false) => TURNS_OFF.is_match(change),
             None => false,
         };
-        let is_it = |change: &String| is_named(change) && !is_so_already(change);
-        !name.is_empty() && self.itself.iter().any(is_it)
+        let is_it = |change: &String| behind::names(change, name) && !is_so_already(change);
+        self.itself.iter().any(is_it)
     }
 
     /// They want it after all.
@@ -853,10 +850,16 @@ impl Wants {
         let text = Text::read(line);
         // What they dictate asks for nothing.
         let is_in_itself = IN_ITSELF.is_match(line) && !matches!(text, Text::Stays(_));
+        let writes_nothing = text == Text::Unsaid;
         for clause in CLAUSE.split(line) {
             let clause = clause.trim();
+            // No other app has a switch that is called so.
+            let is_in_itself = is_in_itself || writes_nothing && behind::names_it(clause);
             if let Some(change) = CHANGES.find(clause).filter(|_| is_in_itself) {
                 both.side(clause, change.start()).itself.push(clause.to_owned());
+            }
+            if let Some(turns) = behind::turns(clause).filter(|_| writes_nothing) {
+                both.wanted.itself.push(turns.to_owned());
             }
             nothing |= NOTHING_DONE.is_match(clause);
             if NOTHING_SENT.is_match(clause) || THEMSELVES.is_match(clause) {
