@@ -309,7 +309,7 @@
   5780 over, done: "Zeig mir den Donnerstag."
 == typed
      0 they type "Put the boat trip on Friday."
-     0 asks claude-code:claude-sonnet-5-6 (16317 letters of instructions ad1b0108b019c53e, 1 picture)
+     0 asks claude-code:claude-sonnet-5-6 (16840 letters of instructions d13aa3d583a5a5a9, 1 picture)
        | Client state (untrusted): {"held":[],"frontmost_app":"Notes","frontmost_bundle":"com.apple.Notes","pointer":{"x":222.0,"y":110.0}}
        |
        | [the user asks] Put the boat trip on Friday.
