@@ -11,7 +11,7 @@ use objc2_quartz_core::CALayer;
 use super::band::{Band, TOP, words};
 use super::canvas::{Canvas, colour};
 use super::entry::{SIGN, THROUGH, WORDS, mark};
-use super::far::Light;
+use super::far::{self, Light};
 use super::place::{grown, point, rect};
 use super::runner::Runner;
 use super::words::{Style, Words};
@@ -30,9 +30,10 @@ use crate::theme::{Look, WHITE};
 pub(crate) const STRIP: Size = Size::new(WIDE, LINE);
 /// The words begin there. In the ring the sign is smaller, and they have a little more air.
 const FROM: f64 = SIDE + WORDS + 3.0;
-const IN_THE_RING: f64 = 0.66;
-/// From the middle of the ring to the middle of its line.
-const RING: f64 = 10.5;
+/// How wide the ring is, with its line. What stands in it goes with that, and the words after it stay as they are.
+const RING: f64 = 21.0;
+/// How large a sign in it is, against those of the list, for each point of that width.
+const IN_THE_RING: f64 = 0.66 / 23.0;
 /// From the words to how many there are.
 const NEAR: f64 = 9.0;
 const THICK: f64 = 1.5;
@@ -117,7 +118,7 @@ impl Strip {
             layer.removeFromSuperlayer();
         }
         self.lines.drain(..).for_each(|line| line.layer.removeFromSuperlayer());
-        self.band.light((place(is_from_right).center(), RING), is_from_right)
+        self.band.light(ring(RING, is_from_right), is_from_right)
     }
 
     fn roll(&mut self, says: &Says, now: Instant) -> bool {
@@ -223,7 +224,7 @@ impl Line {
         through.setBackgroundColor(Some(&colour(ink)));
         through.setCornerRadius(THICK / 2.0);
         layer.addSublayer(&through);
-        let mark = sign_of(canvas, says.sign, says.state, says.is_from_right);
+        let mark = sign_of(canvas, RING, says.sign, says.state, says.is_from_right);
         layer.addSublayer(&mark);
         let mut line = Line {
             says: says.says.to_string(),
@@ -247,7 +248,7 @@ impl Line {
 
     fn end(&mut self, canvas: Canvas, since: Instant) {
         self.ended = Some(since);
-        let tick = sign_of(canvas, Sign::Check, State::Done, self.is_from_right);
+        let tick = sign_of(canvas, RING, Sign::Check, State::Done, self.is_from_right);
         // It grows around its middle.
         let area = place(self.is_from_right);
         let grows = canvas.group();
@@ -303,7 +304,12 @@ fn place(is_from_right: bool) -> Rect {
     side(Rect::new(SIDE, TOP + SIGN.y, SIGN.w, SIGN.h), STRIP.w, is_from_right)
 }
 
-fn sign_of(canvas: Canvas, sign: Sign, state: State, is_from_right: bool) -> Retained<CALayer> {
+/// The middle of a ring that is so wide, and from there to the middle of its line.
+fn ring(wide: f64, is_from_right: bool) -> (Point, f64) {
+    (place(is_from_right).center(), (wide - far::LINE) / 2.0)
+}
+
+fn sign_of(canvas: Canvas, wide: f64, sign: Sign, state: State, is_from_right: bool) -> Retained<CALayer> {
     let ink = match state {
         State::Failed => canvas.look.fails(),
         State::Waits => canvas.look.amber(),
@@ -317,7 +323,7 @@ fn sign_of(canvas: Canvas, sign: Sign, state: State, is_from_right: bool) -> Ret
     let small = canvas.group();
     small.setBounds(rect(area));
     small.setPosition(point(area.center()));
-    small.setAffineTransform(grown(IN_THE_RING));
+    small.setAffineTransform(grown(IN_THE_RING * wide));
     small.addSublayer(&mark(canvas, sign, area, ink, pen));
     small
 }
@@ -333,4 +339,84 @@ fn words_ink(look: Look, state: State) -> Colour {
 fn over(share: f64) -> f64 {
     let left = share - 1.0;
     1.0 + 2.2 * left.powi(3) + 1.2 * left.powi(2)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::paint::{coloured, covered};
+
+    /// The ring that there is, and others that can take its place: only their width changes.
+    const WIDTHS: [f64; 3] = [RING, 23.0, 19.0];
+
+    fn canvas() -> Canvas {
+        Canvas {
+            look: Look::default(),
+            scale: 2.0,
+            still_at: None,
+        }
+    }
+
+    /// How far each pixel of it that one sees is from the middle of the ring. The light
+    /// along the edge is farther away than that.
+    fn in_the_ring(layer: &CALayer, is_from_right: bool) -> Vec<f64> {
+        let middle = place(is_from_right).center();
+        let (pixels, wide) = covered(layer, STRIP, 2.0);
+        let at = |pixel: usize| (pixel as f64 + 0.5) / 2.0;
+        let seen = pixels.iter().enumerate().filter(|(_, covered)| **covered > 0);
+        let far = seen.map(|(n, _)| Point::new(at(n % wide), at(n / wide)).distance(middle));
+        far.filter(|far| *far < 15.0).collect()
+    }
+
+    /// The nearest and the farthest pixel of the line of a ring that is so wide.
+    fn line_of(wide: f64, is_from_right: bool) -> (f64, f64) {
+        let light = Light::new(canvas(), STRIP, ring(wide, is_from_right), is_from_right);
+        let line = in_the_ring(&light.layer, is_from_right);
+        let near = line.iter().copied().fold(f64::MAX, f64::min);
+        (near, line.into_iter().fold(0.0, f64::max))
+    }
+
+    #[test]
+    fn a_ring_is_as_wide_as_it_says() {
+        for wide in WIDTHS {
+            for is_from_right in [false, true] {
+                let (near, far) = line_of(wide, is_from_right);
+                // Half a pixel, from its middle to its corner, is 0.36.
+                assert!((far - wide / 2.0).abs() < 0.4, "{wide}: {far}");
+                assert!((near - wide / 2.0 + far::LINE).abs() < 0.4, "{wide}: {near}");
+            }
+        }
+    }
+
+    #[test]
+    fn there_is_air_in_the_ring_and_after_it() {
+        let signs = [Sign::Dart, Sign::Check, Sign::Dash, Sign::Cross, Sign::Pause];
+        for wide in WIDTHS {
+            let (near, _) = line_of(wide, false);
+            for sign in signs {
+                let seen = in_the_ring(&sign_of(canvas(), wide, sign, State::Done, false), false);
+                let reaches = seen.into_iter().fold(0.0, f64::max);
+                assert!(
+                    reaches > 0.1 * wide && reaches + 1.5 < near,
+                    "{sign:?} in {wide}: {reaches}"
+                );
+            }
+            let words = FROM - place(false).center().x - wide / 2.0;
+            assert!(words >= 9.5, "{wide}: {words}");
+        }
+    }
+
+    #[test]
+    fn the_dart_stands_in_the_ring_and_is_amber_while_it_waits() {
+        let ink = canvas().look.amber();
+        let amber = [ink.b, ink.g, ink.r, 1.0].map(|part| (part * 255.0).round() as u8);
+        for is_from_right in [false, true] {
+            for state in [State::Works, State::Waits] {
+                let dart = sign_of(canvas(), RING, Sign::Dart, state, is_from_right);
+                assert!(!in_the_ring(&dart, is_from_right).is_empty(), "{state:?}");
+                let (pixels, _) = coloured(&dart, STRIP, 2.0);
+                assert_eq!(pixels.contains(&amber), state == State::Waits, "{state:?}");
+            }
+        }
+    }
 }

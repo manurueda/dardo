@@ -100,6 +100,11 @@ impl Look {
         brand::UNDER.map(|part| self.pick(part))
     }
 
+    /// Of what Dardo has kept for them, from where one begins to read to the other end.
+    pub fn kept(self) -> [Colour; 4] {
+        brand::KEPT.map(|part| self.pick(part))
+    }
+
     /// What words are on where nothing blurs the screen behind them.
     pub fn surface(self) -> Colour {
         self.pick(brand::SURFACE)

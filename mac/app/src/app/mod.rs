@@ -11,6 +11,7 @@ mod did;
 mod glance;
 mod hearing;
 mod internet;
+mod kept;
 mod left;
 mod lights;
 mod limits;
@@ -24,6 +25,7 @@ mod reporting;
 mod seen;
 mod session;
 mod setup;
+mod signing_in;
 mod steps;
 mod stuck;
 mod talking;
@@ -85,6 +87,7 @@ use glance::Glance;
 use live::{Live, Setback};
 use patience::Patience;
 use session::Broken;
+use signing_in::SignedOut;
 use unseen::Awaited;
 use welcome::Welcome;
 use whats_new::News;
@@ -148,6 +151,8 @@ struct App {
     wanted: Option<&'static Provider>,
     /// This one has said a word, and thinks as soon as the settings are read again.
     took: Option<&'static Provider>,
+    /// A card of theirs says that nobody is signed in to whoever thinks. `None`: they have since.
+    signed_out: Option<SignedOut>,
     /// Why the speech model did not come the last time, in English.
     not_fetched: Option<String>,
     /// They wanted to speak and macOS does not let the app hear them.
@@ -246,6 +251,8 @@ enum Errand {
     Orders,
     /// What somebody lacks who is to think, by who that is.
     Brings(&'static str),
+    /// Until they have signed in there, from the card that says that nobody is.
+    Browser(&'static str),
     AddsToClaude,
     Internet,
     /// Until it is sure that there is none.
@@ -363,6 +370,7 @@ impl App {
             not_here: None,
             wanted: None,
             took: None,
+            signed_out: None,
             not_fetched: None,
             deaf: false,
             some_apps_only,
@@ -632,11 +640,12 @@ impl App {
         }
     }
 
-    /// Whatever goes wrong with a file, the app goes on.
-    fn saved(&mut self, failed: Failed, done: io::Result<()>) {
-        if let Err(why) = done {
-            self.notify(&Notice::failed(failed, &dardo_kernel::private::reason(&why)));
+    /// Whatever goes wrong with a file, the app goes on. Returns whether nothing did.
+    fn saved(&mut self, failed: Failed, done: io::Result<()>) -> bool {
+        if let Err(why) = &done {
+            self.notify(&Notice::failed(failed, &dardo_kernel::private::reason(why)));
         }
+        done.is_ok()
     }
 }
 

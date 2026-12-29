@@ -71,6 +71,7 @@ impl Wire {
             message: message.into(),
             speech_fallback: None,
             tried: None,
+            sign_in: None,
         };
         self.tell(ev::ERROR, &error);
     }

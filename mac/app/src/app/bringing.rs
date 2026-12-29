@@ -39,6 +39,8 @@ impl App {
     fn sign_in(&mut self, provider: &'static Provider) {
         let Some(thinker) = &self.thinker else { return };
         let sign_in = self.ports.brains.sign_in(provider, thinker.config.clone());
+        // One page at a time: a card may have opened the one of before.
+        self.errands.cancel(&Errand::Browser(provider.id));
         self.lets_come(Some(Missing::SignIn), provider, sign_in);
     }
 
@@ -63,6 +65,9 @@ impl App {
                         // They may be somebody else now.
                         if what.is_some() {
                             app.forget_limits();
+                        }
+                        if what == Some(Missing::SignIn) {
+                            app.needs_no_card_for(provider);
                         }
                         app.has_come(what, provider);
                     }
@@ -171,7 +176,8 @@ impl App {
 
     /// Nobody would want an update now.
     pub(super) fn brings_something(&self) -> bool {
-        plans().any(|provider| self.comes(provider))
+        let signs_in = |provider: &Provider| self.errands.is_under_way(&Errand::Browser(provider.id));
+        plans().any(|provider| self.comes(provider) || signs_in(provider))
     }
 
     fn comes(&self, provider: &Provider) -> bool {

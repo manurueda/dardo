@@ -4,7 +4,7 @@ use dardo_data::End;
 use dardo_kernel::redact::redact;
 use dardo_kernel::{Platform, egress};
 use dardo_language::Texts;
-use dardo_live::Failure;
+use dardo_live::{Failure, SignsIn};
 use dardo_planner::Outcome;
 use dardo_text::text::{len, prefix, squash};
 
@@ -41,7 +41,13 @@ impl Planning {
             Some(hint) => with_hint(&problem, hint, texts),
             None => problem,
         };
-        let failure = Failure::because(&message);
+        let failure = Failure {
+            signs_in: match outcome {
+                Outcome::Failed(error) => SignsIn::of(error, texts),
+                _ => None,
+            },
+            ..Failure::because(&message)
+        };
         let failure = match left {
             Some(left) => failure.with(&left, texts),
             None => failure,

@@ -42,6 +42,13 @@ pub const UNDER: [Pair; 4] = [
     [0x4F3FF0, 0x7387FF],
     [0x7E35E0, 0xA976FF],
 ];
+/// Of what Dardo has kept for them, from where one begins to read to the other end. Amber is for what waits.
+pub const KEPT: [Pair; 4] = [
+    [0x0B8A49, 0x2ECC7A],
+    [0x109752, 0x48D88C],
+    [0x16A35C, 0x62E49E],
+    [0x1BB065, 0x7CF0B0],
+];
 /// Of what they asked for while the agent is at something else. No other words
 /// have it, so it says that they wait.
 pub const ADDED: Pair = [0x5D2ED9, 0xBBA7FF];

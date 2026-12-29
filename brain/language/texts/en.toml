@@ -929,6 +929,27 @@ go_on.one = "I have sent {text} to {who} in {app}. Go on without asking?"
 go_on.other = "I have sent {text} to {who} in {app} {count} times. Go on without asking?"
 # In place of the message, where its words are others each time. "what" is what it is about, in quotes: “today's sales”.
 new_words = "a text about {what}"
+# The same question on a card of its own, for a message that the one above would cut off. Who gets it stands over all, then
+# the app and the message as it is. Below that is one of the next texts, with "time", "end" and "what" as above.
+card_to = "To {who}"
+card_on = "Every {time} without asking, until you stop it."
+card_until.other = "Every {time} without asking, until {end}."
+card_until_so = "Every {time} without asking, until {what}."
+card_times.one = "Once, without asking."
+card_times.other = "{count} times, every {time}, without asking."
+card_once_so = "Without asking, once I see {what}."
+card_each_so = "Without asking, each time I see {what}."
+# On a line of its own below that, when more than so many can go out.
+card_asks_again.one = "After one message I ask you whether to go on."
+card_asks_again.other = "After {count} messages I ask you whether to go on."
+# Beside the buttons for yes and no.
+card_asks = "Send it?"
+# Once so many have gone out: this stands below the message in place of all that, and the second one beside the buttons.
+card_sent.one = "I have sent it once."
+card_sent.other = "I have sent it {count} times."
+card_goes_on = "Go on without asking?"
+# In place of the message, where its words are others each time. "what" is as in new_words, and here a sentence begins.
+card_new_words = "A text about {what}"
 
 # What Dardo says before it does something, in one plain sentence, as somebody says it who is about to do it. Often it
 # only counts down to it, and this is all that they read. Where it has to wait for their yes, "asked" makes a question
@@ -1197,6 +1218,10 @@ also = "also"
 opens = "opens"
 # The last day on which that holds, as in "until: 2027-01-02".
 until = "until"
+# On the line that comes down at the top of the screen when Dardo keeps something about the user: first that it does, and a
+# moment later what it is, in their own words or by its name. "Saved: My birthday is 14 March".
+saving = "Saving"
+saved = "Saved: {what}"
 
 # Why Dardo did not end what they asked for.
 [gave_up]
@@ -1380,6 +1405,10 @@ not_kept = "{name} answers, but Dardo could not save your choice. {why}"
 # This one is no reason why not: whoever is about to take one of them reads it before. They pay for each word that is read.
 charges_again = "{name} charges for the whole conversation again at every step."
 
+# On the card of what did not work, over a button that opens their browser for that ("first_steps.sign_in"). "name" is who
+# thinks and "plan" what they pay for: "Claude Code" and "Claude".
+sign_in_there = "Dardo thinks with {name}. Sign in with your {plan} plan."
+
 # Plans that one pays for by the month and that Dardo does not use. "plan" is what it is called, such as "Kimi Code", or
 # several of them.
 [barred]
@@ -1436,6 +1465,8 @@ hide_list = "Hide it (Dardo still does it)"
 erase = "Erase this drawing"
 erase_in_window = "Erase drawings in this window"
 erase_all = "Erase all drawings"
+# Of the button "Sign in" on a card.
+opens_sign_in = "Opens your browser, where you sign in"
 
 # What VoiceOver says of what is only drawn. Nobody sees it.
 [spoken]

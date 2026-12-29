@@ -173,7 +173,7 @@ impl Answer {
             Answer::Unfinished(steps) => says.steps(*steps as u64),
             Answer::Stuck => says.same_thing.into(),
             Answer::Blocked(by) => by.told(says).into(),
-            Answer::Failed(problem) => problem.told(texts),
+            Answer::Failed(problem) => return Some(Failure::of(problem, texts)),
         };
         Some(Failure::because(&why))
     }

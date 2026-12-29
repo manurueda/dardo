@@ -47,7 +47,7 @@ pub(super) async fn pass(world: &World, seconds: u32) {
 
 /// What the app hears every few seconds. The answer is how many times it
 /// wanted the newer version in its place since the last one.
-async fn tick(world: &World) -> usize {
+pub(super) async fn tick(world: &World) -> usize {
     let before = world.updates.installs.get();
     world.updates.tell(Update::Coming(release("1.2.3")));
     settle().await;
@@ -55,7 +55,7 @@ async fn tick(world: &World) -> usize {
 }
 
 /// The same after so many seconds, without another tick.
-async fn after(world: &World, seconds: u32) -> usize {
+pub(super) async fn after(world: &World, seconds: u32) -> usize {
     let before = world.updates.installs.get();
     pass(world, seconds).await;
     world.updates.installs.get() - before

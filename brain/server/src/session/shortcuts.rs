@@ -62,7 +62,7 @@ impl Lesson {
                 // Whoever acts may ask them something, too.
                 return Ordered::Failed(already_means(&before, texts));
             };
-            let question = (change_it(&before, texts), tongue);
+            let question = (change_it(&before, texts).into(), tongue);
             let reply = place
                 .client
                 .asks(None, question, Silence::No, None, Effects::new(), pending());

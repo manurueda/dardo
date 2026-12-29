@@ -3,11 +3,11 @@
 
 use std::f64::consts::TAU;
 
-use dardo_system::Point;
+use dardo_system::{Point, Rect};
 use objc2::rc::Retained;
 use objc2_quartz_core::{CAGradientLayer, CAShapeLayer};
 
-use super::{AREA, GLEAMS};
+use super::GLEAMS;
 use crate::colour::Colour;
 use crate::pace::part;
 use crate::paint::canvas::{Canvas, cut};
@@ -58,10 +58,10 @@ pub(super) struct Echo {
 }
 
 impl Echo {
-    pub fn new(canvas: Canvas, around: &Around, colours: &[Colour]) -> Echo {
-        let layer = canvas.gradient(AREA, colours, GLEAMS, (1.0, 1.0));
+    pub fn new(canvas: Canvas, area: Rect, around: &Around, colours: &[Colour]) -> Echo {
+        let layer = canvas.gradient(area, colours, GLEAMS, (1.0, 1.0));
         let shape = canvas.group();
-        shape.setFrame(rect(AREA));
+        shape.setFrame(rect(area));
         let lines = around.iter().map(|way| {
             let line = canvas.stroke(way.path(), WHITE, 1.0);
             shape.addSublayer(&line);
