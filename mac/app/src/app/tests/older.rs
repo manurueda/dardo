@@ -2,8 +2,10 @@
 //! their files is here in its own words, as it was published. Nothing that they told any of them is lost.
 
 use std::collections::BTreeSet;
+use std::mem;
 
 use dardo_kernel::config::Book;
+use dardo_knows::Page;
 
 use super::*;
 
@@ -675,6 +677,18 @@ impl Journey {
         self.steps
             .extend(perhaps.iter().map(|word| format!("  it lost {word}")));
         self.perhaps.extend(perhaps);
+        // One before 0.4.80 has dropped the list that this version gave it. Whether what was on that is forgotten or
+        // lost since then says no file, and so it comes back.
+        let [list, theirs, given] = &left[..] else {
+            unreachable!()
+        };
+        let is_ours = list.contains(r#""-""#) || Page::read(theirs).book.sentences.iter().any(|one| one == "-");
+        if !is_ours {
+            let gone = mem::take(&mut self.gone_there);
+            let (perhaps, gone): (BTreeSet<_>, BTreeSet<_>) = gone.into_iter().partition(|word| has(given, word));
+            self.perhaps.extend(perhaps);
+            self.gone_there = gone;
+        }
     }
 }
 

@@ -14,7 +14,7 @@ const SECOND: Duration = Duration::from_secs(1);
 
 /// An app that can ask them, with this in their file.
 fn asking(page: &str) -> World {
-    let terms = json!({"mode": "background", "capabilities": ["ax.at", "ax.focus", "offers"]});
+    let terms = json!({"mode": "drive", "capabilities": ["ax.at", "ax.focus", "offers"]});
     let world = World::with(terms, ScriptedModel::new([""; 0]), judged_by_words());
     has_cards(&world, page);
     world
@@ -281,10 +281,10 @@ async fn it_is_asked_where_that_can_be() {
     assert!(why.contains("one thing for each request"), "{why}");
 
     for (terms, asks) in [
-        (json!({"mode": "background"}), false),
-        (json!({"mode": "background", "capabilities": ["offers"]}), true),
+        (json!({"mode": "drive"}), false),
+        (json!({"mode": "drive", "capabilities": ["offers"]}), true),
         (
-            json!({"mode": "background", "capabilities": ["offers"], "ultra_fast": true}),
+            json!({"mode": "drive", "capabilities": ["offers"], "ultra_fast": true}),
             false,
         ),
     ] {
