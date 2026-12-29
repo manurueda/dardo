@@ -26,8 +26,8 @@ pub(super) const OPENS: usize = 3;
 const NO_FIELD: &str = "no field of that page has the keys, so nothing was typed; click into one first";
 const OTHER_FIELD: &str = "something else in that page has the keys, so nothing was typed; click into this field first";
 const MIXED_UP: &str = "the field has mixed up this text";
-const PARAGRAPHS: &str = "this editor mixes up a text when it has several paragraphs, so nothing was typed";
-const TYPE_OVER: &str = "this editor does not know what is selected, so nothing was deleted; type the new text over it";
+const LOST_CARET: &str = "this editor does not know behind the windows where its caret is, so nothing was done; it takes \
+    a text there only while it is empty";
 const MAY_SEND: &str = "a new line may send or run what is typed there, so nothing was typed; type each line by itself, and \
                         press what begins the next one";
 
@@ -78,11 +78,14 @@ impl Runner {
         let Some(had) = is_read.then(|| field.value()).flatten() else {
             return self.send(&all, route, None, ticket).map(Some);
         };
-        let ends = |text: &str| text.matches('\n').count();
-        if is_draft(&field) && field.in_page().is_some_and(|all| ends(&all) < ends(&had)) {
-            return Err(Refusal::saying(NotDone::NotInBackground, PARAGRAPHS));
-        }
         let over = field.text("AXSelectedText").unwrap_or_default();
+        let is_blank = |text: &str| echo::letters(text).next().is_none();
+        let is_empty = is_blank(&had) && had.matches('\n').count() < 2;
+        let is_draft = is_draft(&field);
+        let goes_on = self.draft.take().is_some_and(|draft| draft.is(&*field)) && is_blank(&over);
+        if is_draft && !is_empty && !goes_on {
+            return Err(Refusal::saying(NotDone::NotInBackground, LOST_CARET));
+        }
         let now = |holds: &str| match facts.is_list() {
             true if has_chosen(text, holds) => Shown::All,
             true => Shown::Other,
@@ -95,7 +98,7 @@ impl Runner {
         // Half of a sign is a letter, too, but the field tells nothing of it. So the arrow goes out unseen, and only
         // where the caret is known to stay. In a box that holds something it would go over the next letter.
         let is_half = text.starts_with(|sign: char| sign.len_utf16() > 1);
-        let knows = !is_half || is_draft(&field) && echo::letters(&had).next().is_none();
+        let knows = !is_half || is_draft && is_empty;
         // A suggestion that the page marks is no field, and the letters go to the box all the same.
         let has_keys = |runner: &Runner| {
             let is_field = |keys: Handle| keys.facts().is_some_and(|facts| takes_letters(&keys, &facts));
@@ -125,9 +128,13 @@ impl Runner {
             Err(refused.unless_stopped(ticket).since(done.at))
         };
         let shows_all = breaks != Break::Return;
-        match wait_for(&field, &had, now, shows_all, || has_keys(self), done.at, ticket) {
+        let shown = wait_for(&field, &had, now, shows_all, || has_keys(self), done.at, ticket);
+        if is_draft && matches!(shown, Some((_, Shown::All))) {
+            self.draft = Some(field.clone());
+        }
+        match shown {
             // An editor like that can lose its caret again.
-            Some((_, there)) if stays && there != Shown::All => not_seen(MIXED_UP),
+            Some((_, there)) if (stays || is_draft) && there != Shown::All => not_seen(MIXED_UP),
             Some((at, _)) => Ok(Some(Done { at, ..done })),
             // An editor of code draws its text elsewhere, and a page can take the keys to another field.
             None if breaks == Break::Return || !has_keys(self) => Ok(Some(done)),
@@ -135,13 +142,11 @@ impl Runner {
         }
     }
 
-    /// Behind the windows, too: whether what is selected goes with these keys, if they are there to delete it.
-    pub(super) fn deletes(&self, keys: &[Key], app: Process) -> Result<(), Refusal> {
+    /// Of keys behind the windows: whether they would delete something else than what the page shows.
+    pub(super) fn check_delete(&self, keys: &[Key], app: Process) -> Result<(), Refusal> {
         let is_delete = keys.iter().any(|key| matches!(*key, "delete" | "forwarddelete"));
-        let is_selected = |field: &Handle| field.text("AXSelectedText").is_some_and(|text| !text.is_empty());
-        let field = is_delete.then(|| self.with_keys(app.pid)).flatten();
-        match field.is_some_and(|field| is_draft(&field) && is_selected(&field)) {
-            true => Err(Refusal::saying(NotDone::NotInBackground, TYPE_OVER)),
+        match is_delete && self.with_keys(app.pid).is_some_and(|field| is_draft(&field)) {
+            true => Err(Refusal::saying(NotDone::NotInBackground, LOST_CARET)),
             false => Ok(()),
         }
     }
