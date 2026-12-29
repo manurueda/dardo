@@ -926,6 +926,7 @@ impl Gate {
             platform: self.settings.platform,
             app: app.as_deref(),
             behind: behind.as_deref(),
+            shows_the_screen: self.keyboard.shows_the_screen(on),
             listed,
             texts,
         };

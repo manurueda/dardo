@@ -7,7 +7,7 @@
 //! What they only dictated stays where it is, with all that is written behind
 //! it, until they say something that lets it go.
 
-use dardo_lines::keys::LINE_BREAKS;
+use dardo_lines::keys::{LINE_BREAKS, copies_the_screen};
 use dardo_lines::{Command, Element, Verb};
 
 use crate::dictated::Text;
@@ -23,6 +23,10 @@ pub(crate) struct Draft {
     pub(crate) waits: bool,
     /// Where they dictated a text that stays.
     dictated: Option<Field>,
+    /// The clipboard has a picture of their screen.
+    has_the_screen: bool,
+    /// The app where that was pasted into what waits.
+    shows_it_in: Option<String>,
 }
 
 /// By its app and by what that calls it. Without a name nobody knows it.
@@ -70,12 +74,26 @@ impl Draft {
         (self.waits || cmd.presses_return()) && !breaks_a_line(cmd, held)
     }
 
+    /// Whether a picture of their screen goes out with what is sent there.
+    pub(crate) fn shows_the_screen(&self, on: Option<&Element>) -> bool {
+        let is_there = |app: &String| on.is_none_or(|on| app.is_empty() || on.app == *app);
+        self.shows_it_in.as_ref().is_some_and(is_there)
+    }
+
     /// Follow a line that runs. `sent`: it was to send something, and the user
     /// let it or asked for it.
     pub(crate) fn follow(&mut self, cmd: &Command, on: Option<&Element>, held: &Held, sent: bool, text: &Text) {
+        let writes = writes(cmd, held);
+        if writes && self.has_the_screen && cmd.typed().is_none() {
+            self.shows_it_in = Some(Field::of(on).app);
+        } else if writes && !self.waits {
+            // Something new. Until then what was sent can still be there, and go once more.
+            self.shows_it_in = None;
+        }
+        self.has_the_screen = copies(cmd, held).unwrap_or(self.has_the_screen);
         if sent {
-            *self = Draft::default();
-        } else if writes(cmd, held) && on.is_none_or(takes_answers) {
+            (self.waits, self.dictated) = (false, None);
+        } else if writes && on.is_none_or(takes_answers) {
             let field = Field::of(on);
             self.waits = true;
             self.dictated = match text.is_in(cmd.typed()) {
@@ -102,6 +120,14 @@ fn writes(cmd: &Command, held: &Held) -> bool {
         Verb::Press(keys) => keys.contains(&"v") && (keys.contains(&"cmd") || keys.contains(&"control")),
         _ => held.typed(cmd).is_some(),
     }
+}
+
+/// The line puts something into the clipboard. `Some(true)`: a picture of the screen, or of a part of it.
+fn copies(cmd: &Command, held: &Held) -> Option<bool> {
+    let keys = held.with_line(cmd);
+    let of_the_screen = matches!(cmd.verb, Verb::Copy(_)) || copies_the_screen(cmd.keys());
+    let of_the_app = keys.contains("cmd") && (keys.contains("c") || keys.contains("x"));
+    (of_the_screen || of_the_app).then_some(of_the_screen)
 }
 
 /// Return, or a button that sends or answers.
@@ -141,6 +167,41 @@ mod tests {
             assert_eq!(after(&[written, (then, Some(on), said_yes)]), waits, "{then} on {on:?}");
         }
         assert!(!after(&[("click 5 5", Some(&message), false)]));
+    }
+
+    /// Where they read that it is a picture of their screen.
+    #[test]
+    fn a_picture_of_the_screen_is_known_until_it_is_sent() {
+        let of = |app: &str| Element {
+            app: app.into(),
+            ..element("AXTextArea", "Message")
+        };
+        let (chat, terminal) = (of("com.example.chat"), of("com.example.terminal"));
+        let shows = |lines: &[(&str, bool)]| {
+            let mut draft = Draft::default();
+            for (text, sent) in lines {
+                draft.follow(&line(text), Some(&chat), &Held::default(), *sent, &Text::Unsaid);
+            }
+            [Some(&chat), None, Some(&terminal)].map(|on| draft.shows_the_screen(on))
+        };
+        let (copies, pastes) = (("press cmd+control+shift+3", false), ("press cmd+v", false));
+        let (words, sends) = (("type \"Look\"", false), ("press return", true));
+        for (lines, is_there) in [
+            (&[copies, pastes][..], true),
+            (&[copies, ("press control+v", false), words], true),
+            // A part of it.
+            (&[("copy 0 0 500 400", false), pastes], true),
+            // It is only in the clipboard, or that has something else by now.
+            (&[copies, words], false),
+            (&[copies, ("press cmd+c", false), pastes], false),
+            (&[("press cmd+shift+3", false), pastes], false),
+            // It may be in its field still. What they write next has no picture.
+            (&[copies, pastes, sends], true),
+            (&[copies, pastes, sends, words], false),
+            (&[copies, pastes, sends, pastes], true),
+        ] {
+            assert_eq!(shows(lines), [is_there, is_there, false], "{lines:?}");
+        }
     }
 
     #[test]

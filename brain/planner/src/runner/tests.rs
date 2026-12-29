@@ -248,6 +248,38 @@ async fn a_key_is_judged_by_what_has_the_keys_in_its_turn() {
     }
 }
 
+#[tokio::test(start_paused = true)]
+async fn who_sends_a_picture_of_the_screen_reads_that_it_is_one() {
+    let copy = "press cmd+control+shift+3";
+    let [picture, words] = ["a picture of your screen", "the message"].map(|what| format!("Send {what} to “Ana”?"));
+    for (lines, asked) in [
+        (
+            &[copy, "press cmd+v", "type \"Look at this\"", "press return"][..],
+            &[&picture][..],
+        ),
+        (&["copy 40 40 90 90", "press cmd+v", "press return"], &[&picture]),
+        (&[copy, "type \"Hello\"", "press return"], &[&words]),
+        // The next one has only words.
+        (
+            &[
+                copy,
+                "press cmd+v",
+                "press return",
+                "type \"And this?\"",
+                "press return",
+            ],
+            &[&picture, &words],
+        ),
+    ] {
+        let world = World::new(settings());
+        world.ring.push(screen(2, 0.0, None));
+        let message = element("AXTextArea", "Message to Ana");
+        world.hands.keys.replace(Some(message.into()));
+        on(&world, lines).await;
+        assert_eq!(world.user.asked.borrow().iter().collect::<Vec<_>>(), asked, "{lines:?}");
+    }
+}
+
 /// What has the keys, as its app tells it.
 fn keys(role: &str, takes_text: Option<bool>) -> Option<Arc<Element>> {
     let element = element(role, "Sign in");

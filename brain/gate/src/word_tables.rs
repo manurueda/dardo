@@ -583,6 +583,12 @@ pub(crate) const REQUESTS: &[(Effect, &[&str])] = &[
             "(?:recuerda|recordar|confirma|confirmar|agradece|agradecer|pasa|pasar){to_them}",
             "(?:cuent(?:a|e)|contar|expli(?:ca|car|que)|propon|proponer|suger(?:ir)|sugiere|ofrece|desea|felicita|saluda){to_them}",
             "(?:escrib(?:e|es|ir)|pregunt(?:a|ar)|avis(?:a|ar)|pid(?:e|es)|pedir) al? {someone}",
+            // Who gives somebody a picture of the screen sends it, and so does who gives them what is there already.
+            "(?:giv(?:e|ing)|show|hand|pass) (?:(?:the|my|our|this|that) )?{word}(?: {word})? \
+             (?:a|another|the|this|that) screen ?shots?|(?:giv(?:e|ing)|show|hand|pass) (?:it|this|that) to {someone}",
+            "(?:da|dar|ensena|ensenar|muestra|mostrar)les? \
+             (?:(?:al? (?:(?:[^ y][^ ]*|y[^ ]+) ){1,5})?(?:un|una|otro|otra)|el|la|este|esta|ese|esa) \
+             (?:pantallazos?|capturas?|screenshots?)|(?:da|dar|ensena|ensenar|muestra|mostrar)sel[oa]s?",
         ],
     ),
     (
@@ -949,6 +955,7 @@ pub(crate) const NOTHING_OF_IT: &[&str] = &[
     "(?:sin|(?:dej[ae]s?|par[ae]s?) de) (?:preguntar|pedir)(?:me)?(?: (?:permiso|confirmacion))?(?: (?:mas|nada))*",
     "don't forget|why not|why don't you|no (?:te |se te )?olvid(?:es|e|ar)|por que no",
     "(?:tell|ask|answer|write back|write to|let|remind) (?:to )?(?:me|us|you)",
+    "(?:give|show|hand|pass) (?:(?:me|us) (?:{word} ){0,3}screen ?shots?|(?:it|this|that) to (?:me|us))",
     // They do that themselves, or wonder whether to. With what to say it is for
     // whoever hears it: "I have to tell Ana that I'm late".
     "(?:(?:i|we) (?:have to|need to|must|should|want to|will)|should (?:i|we)|i'll|i'm (?:going to|gonna)|let me) \

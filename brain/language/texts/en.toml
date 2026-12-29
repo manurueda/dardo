@@ -858,6 +858,9 @@ send_money = "Send the money"
 # What is written in a field, which has a name.
 send_written = "Send what is in {field}"
 publish = "Publish it"
+# All of the screen, with whatever is open on it.
+send_screen = "Send a picture of your screen"
+send_screen_to = "Send a picture of your screen to {who}"
 
 # In a terminal.
 run = "Run {command}"

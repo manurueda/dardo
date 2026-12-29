@@ -2588,6 +2588,39 @@ async fn a_message_to_a_program_in_a_terminal_is_no_payment() {
     }
 }
 
+/// "Give it a screenshot" is an order like "tell it": the program in a terminal gets it, and nobody is asked whether "the
+/// command" runs. It goes by their words alone, never by what a line did before.
+#[tokio::test]
+async fn a_picture_of_the_screen_goes_to_the_program_in_a_terminal() {
+    let terminal = Arc::new(Element {
+        app: "com.mitchellh.ghostty".into(),
+        ..element("AXTextArea", "Terminal content area")
+    });
+    let lines = ["press cmd+control+shift+3", "press control+v", "press return"].map(|line| (line, Some(&terminal)));
+    for asks in WAYS {
+        for (asked_for, becomes_of) in [
+            (AskedFor::in_words("dale un pantallazo de esto"), "runs"),
+            (AskedFor::in_words("vale, dáselo"), "runs"),
+            (AskedFor::in_words("give it a screenshot"), "runs"),
+            (AskedFor::in_words("haz un pantallazo"), unasked(asks)),
+        ] {
+            let mut desk = desk();
+            desk.settings.asks = asks;
+            let became = becomes(&desk, asked_for.clone(), &lines).await;
+            assert_eq!(became.last(), Some(&becomes_of), "{asked_for:?}, {asks:?}");
+        }
+        for asked_for in [
+            AskedFor::in_words("dale un pantallazo pero no lo envíes"),
+            AskedFor::by_a_program("Claude Code").in_the_tongue_of("dale un pantallazo"),
+        ] {
+            let mut desk = desk();
+            desk.settings.asks = asks;
+            let became = becomes(&desk, asked_for.clone(), &lines).await;
+            assert_ne!(became.last(), Some(&"runs"), "{asked_for:?}, {asks:?}");
+        }
+    }
+}
+
 /// It had a text to write into a document, and asked whether it may pay, twice: the text spoke of "the paying customer"
 /// and of what nobody wants to pay. In the text of a document, what it says is nothing that the line does.
 #[tokio::test]
