@@ -161,6 +161,20 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   ends the one that you have just heard of, or all of them when it was none, and says which. What it does
   or says by itself is only what you asked for yourself, never what stands on a page, and whatever it
   looks for, you see it begin. It cannot begin at a time of day, such as every morning at nine.
+- **Once it is over.** “Tell me when it is over” waits for what ends by itself on your Mac: a download, a
+  command or a run of tests in a terminal, or the answer of Claude Code, also in a tab behind another one.
+  Point at the one that you mean, or say its name. When several are at work, and you point at none and have
+  none in front, it asks you which one. When nothing is at work, it says so and waits for nothing. The menu
+  bar says “Waiting” until then. What comes of it stays at the
+  top right until you close it: that it is over, that it ended with an error, or that somebody stopped it. You
+  also hear when it has not moved for ten minutes, and it goes on waiting. Say what comes next, as in “when
+  the tests are through, open the report”, and it does that once they went well, and only then. Most of this
+  your Mac says by itself, and no model looks. Where it cannot say how something ended, Claude looks at one
+  picture of it, at the end. Of an agent in a tab behind another one you hear that it has finished or asks you
+  something: its title says no more. What only the screen shows, such as an export in an app, Claude looks at
+  every ten minutes. A server never ends, so it says that and asks what to wait for. While it
+  waits your Mac does not go to sleep by itself, if it is plugged in. On its battery it does, as always, and
+  you hear of it when you are back.
 - **A long request** has a bar at the top right of the screen: the step that it is at, and how many
   there are. The list of all of them hangs from it for a moment at the start. Press the bar to see it
   again, and once more to put it away. “Show me the list” and “close the list” do the same with your
@@ -209,6 +223,9 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   microphone muted and Live off. When you have named an app, it is a picture of the windows of that
   app alone, behind yours or not, and of the whole screen for as long as that app shows none. Nothing
   goes while the screen is as it was. Its icon stands in the menu bar for as long as it goes on.
+- While Dardo waits for something to be over, such as a download or tests in a terminal, nothing goes to
+  Claude. One picture of its app does at the end, when your Mac cannot say how it ended. When several are at
+  work, their names are on your screen for you to choose from, and Claude does not get them.
 - What you told Dardo to remember goes with what you say.
 - Claude Code by itself adds the e-mail address of your account and the date to each
   conversation, and Dardo has no way to leave it out. Dardo itself asks Claude Code whose
@@ -234,6 +251,9 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   The history is in no file, unless you turn on the record below.
 - `diary.txt` in that folder says what happened when something did not work. Of your words it
   has only how many letters they had.
+- What goes on by itself is in `~/.dardo/repeats.json`, which only you can read, so that it still does after
+  a restart. Of something that you wait for to be over, its name and its place on your Mac are there until
+  then.
 - **Delete all**, at the bottom of the history, deletes the history, all that it remembers, your
   notes about apps, the diary, the record with its pictures, what is recorded of your voice, and the
   list of tasks that an older version kept.
