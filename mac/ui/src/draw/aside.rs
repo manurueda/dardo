@@ -11,23 +11,23 @@ use objc2_foundation::NSString;
 use super::button::{Button, has_keyboard};
 use super::faces::{Face, On};
 use super::glass::plate_of;
+use super::plates::ROUND;
 use super::shapes::area;
 use super::target::{Act, Target};
 use super::words::{Label, Setting};
 use crate::page::{Entry, Group, Kind, Look, Style};
 
-/// Around the plate, and how round its corners are.
-const EDGE: f64 = 10.0;
-const ROUND: f64 = 18.0;
+/// Around the plate.
+const EDGE: f64 = 12.0;
 /// From the upper edge of the plate to the first name of a group: the button that closes
 /// the window is over it.
 const TOP: f64 = 38.0;
 const NAME: f64 = 16.0;
 /// From the top of a name to the first page under it, from one page to the next, and what
 /// is free after the last one of a group.
-const NAMED: f64 = 21.0;
+const NAMED: f64 = 22.0;
 const NEXT: f64 = 35.0;
-const AFTER: f64 = 9.0;
+const AFTER: f64 = 8.0;
 /// Of a page.
 const HEIGHT: f64 = 34.0;
 /// From the edge of the plate to a name, and to a page.
@@ -125,7 +125,7 @@ impl Aside {
             down += NAMED;
             for entry in &group.pages {
                 let target = Target::new(pressed(entry), self.act.clone(), self.mtm);
-                let row = Button::new(Face::Page(pages.len()), &target, self.mtm);
+                let row = Button::new(Face::Page, &target, self.mtm);
                 // The agent goes from page to page without a question.
                 row.setAccessibilityIdentifier(Some(&NSString::from_str(ONLY_SHOWS)));
                 row.setFrame(area(EDGE + PAGE, down, wide(PAGE), HEIGHT));

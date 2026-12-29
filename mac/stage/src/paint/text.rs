@@ -126,6 +126,14 @@ impl Text {
         }
     }
 
+    /// Of more lines than these the last one ends in dots.
+    pub fn at_most(self, lines: usize) -> Text {
+        self.room.setMaximumNumberOfLines(lines);
+        self.room.setLineBreakMode(NSLineBreakMode::ByTruncatingTail);
+        self.lines.ensureLayoutForTextContainer(&self.room);
+        self
+    }
+
     /// On one line, however long that is.
     pub fn width(words: &str, how: &Setting) -> f64 {
         let how = Setting { wraps: false, ..*how };
@@ -150,7 +158,10 @@ impl Text {
     /// Whether there was no room for all of it.
     pub fn is_cut(&self) -> bool {
         self.lines.numberOfGlyphs() > 0 && {
-            let gone = self.lines.truncatedGlyphRangeInLineFragmentForGlyphAtIndex(0);
+            let used = self.used();
+            let last = NSPoint::new(used.mid().x, used.max().y - self.pitch / 2.0);
+            let last = self.lines.glyphIndexForPoint_inTextContainer(last, &self.room);
+            let gone = self.lines.truncatedGlyphRangeInLineFragmentForGlyphAtIndex(last);
             gone.location != NSNotFound as usize
         }
     }
@@ -383,6 +394,14 @@ mod tests {
         assert!(!line("", BODY, 120.0).is_cut());
         assert_eq!(line("", BODY, 120.0).size().height, BODY.pitch);
         assert_eq!(line("one\ntwo", BODY, 120.0).size().height, BODY.pitch);
+        let two = lines(words, BODY, 120.0).at_most(2);
+        assert!(
+            two.is_cut() && two.size().height == 2.0 * BODY.pitch,
+            "{:?}",
+            two.size()
+        );
+        assert!(!lines(words, BODY, 160.0).at_most(2).is_cut());
+        assert!(!lines("Friday", BODY, 160.0).at_most(2).is_cut());
     }
 
     #[test]

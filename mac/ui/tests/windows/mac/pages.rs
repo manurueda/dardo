@@ -18,14 +18,14 @@ use super::stage::Stage;
 
 /// The list, from its top to its end, and how far down each page is.
 const LIST: [(Window, &str, f64); 8] = [
-    (Window::Say, "What you can say", 69.0),
-    (Window::News, "What’s new", 104.0),
-    (Window::MyWords, "My words", 169.0),
-    (Window::Shortcuts, "Shortcuts", 204.0),
-    (Window::History, "History", 239.0),
-    (Window::General, "General", 304.0),
-    (Window::BeforeItActs, "Before it acts", 339.0),
-    (Window::Privacy, "Privacy", 374.0),
+    (Window::Say, "What you can say", 72.0),
+    (Window::News, "What’s new", 107.0),
+    (Window::MyWords, "My words", 172.0),
+    (Window::Shortcuts, "Shortcuts", 207.0),
+    (Window::History, "History", 242.0),
+    (Window::General, "General", 307.0),
+    (Window::BeforeItActs, "Before it acts", 342.0),
+    (Window::Privacy, "Privacy", 377.0),
 ];
 const SEARCH: &str = "Search your history";
 /// As AppKit writes the arrows, and Esc.
@@ -101,29 +101,29 @@ fn has_the_keyboard<T: DowncastTarget>(stage: &Stage) -> Option<Retained<T>> {
 pub fn every_part_is_where_the_drawing_has_it(mtm: MainThreadMarker) {
     let stage = open(samples::ready(), mtm);
     let window = stage.window();
-    assert_eq!(window.frame().size, NSSize::new(706.0, 476.0));
+    assert_eq!(window.frame().size, NSSize::new(940.0, 620.0));
     for (_, name, top) in LIST {
         assert_eq!(
             place(&stage.named::<NSButton>(name)),
-            [16.0, top, 184.0, 34.0],
+            [18.0, top, 184.0, 34.0],
             "{name}"
         );
     }
-    for (name, top) in [("Learn", 48.0), ("Yours", 148.0), ("Settings", 283.0)] {
-        assert_eq!(place(&stage.saying(name))[..2], [24.0, top], "{name}");
+    for (name, top) in [("Learn", 50.0), ("Yours", 150.0), ("Settings", 285.0)] {
+        assert_eq!(place(&stage.saying(name))[..2], [26.0, top], "{name}");
     }
     // The title, on a line with what is beside it, and the first row that has a sign.
     let near = |[left, top]: [f64; 2], [x, y]: [f64; 2]| (left - x).abs() <= 1.0 && (top - y).abs() <= 1.0;
     let title = place(&stage.saying("General"));
-    assert!(near([title[0], middle(title)[1]], [242.0, 47.0]), "{title:?}");
+    assert!(near([title[0], middle(title)[1]], [264.0, 46.0]), "{title:?}");
     let first = place(&stage.saying("Microphone"));
-    assert!(near([first[0], middle(first)[1]], [272.0, 178.0]), "{first:?}");
+    assert!(near([first[0], middle(first)[1]], [264.0, 180.0]), "{first:?}");
     let switch = place(&stage.named::<NSButton>("Open at login"));
-    assert_eq!(switch[0] + switch[2], 670.0, "{switch:?}");
+    assert_eq!(switch[0] + switch[2], 912.0, "{switch:?}");
     let version = place(&stage.named::<NSButton>("1.2.3"));
     // What it lies on under the pointer goes farther than its words.
     assert!(
-        near([version[0] + 10.0, middle(version)[1]], [24.0, 446.0]),
+        near([version[0] + 10.0, middle(version)[1]], [26.0, 588.0]),
         "{version:?}"
     );
 
@@ -133,13 +133,13 @@ pub fn every_part_is_where_the_drawing_has_it(mtm: MainThreadMarker) {
     // The light around it is not counted.
     assert_eq!(
         [left + 6.0, top + 6.0, wide - 12.0, high - 12.0],
-        [536.0, 33.0, 150.0, 28.0]
+        [778.0, 32.0, 150.0, 28.0]
     );
     turn(&stage, "Before it acts");
     let way = |name: &str| place(&stage.named::<NSButton>(name));
     let (first, last) = (way("Count down"), way("At once"));
     assert!(
-        near([first[0], last[0] + last[2]], [242.0, 670.0]),
+        near([first[0], last[0] + last[2]], [236.0, 912.0]),
         "{first:?} {last:?}"
     );
 }
@@ -206,6 +206,14 @@ pub fn the_arrows_go_from_page_to_page_and_esc_closes_the_window(mtm: MainThread
     assert_eq!(stage.app.shown(), [Shown::Window(Window::History)]);
     assert_eq!(lit().as_deref(), Some("History"), "the row that had it is gone");
     press(&stage, ESC);
+    stage.window().layoutIfNeeded();
+    stage.named::<NSButton>(last);
+    assert_eq!(
+        stage.app.shown(),
+        [Shown::Window(Window::History)],
+        "to all of them first"
+    );
+    press(&stage, ESC);
     assert_eq!(stage.app.shown(), []);
 }
 
@@ -263,16 +271,16 @@ pub fn the_button_that_closes_it_stays_on_the_plate_of_the_list(mtm: MainThreadM
         let button = window.standardWindowButton(NSWindowButton::CloseButton);
         middle(place(&button.expect("one can close it")))
     };
-    assert_eq!(button(), [30.5; 2]);
+    assert_eq!(button(), [32.5; 2]);
     // Another title, and another height.
     turn(&stage, "Privacy");
-    assert_eq!(button(), [30.5; 2]);
+    assert_eq!(button(), [32.5; 2]);
     let NSRect { origin, size } = window.frame();
-    window.setFrame_display(NSRect::new(origin, NSSize::new(size.width, 600.0)), false);
+    window.setFrame_display(NSRect::new(origin, NSSize::new(size.width, 800.0)), false);
     window.layoutIfNeeded();
-    assert_eq!(button(), [30.5; 2]);
+    assert_eq!(button(), [32.5; 2]);
     assert!(
-        clicked(&window, [30.5; 2]).downcast::<NSButton>().is_ok(),
+        clicked(&window, [32.5; 2]).downcast::<NSButton>().is_ok(),
         "a click closes it"
     );
 }

@@ -29,7 +29,7 @@ const LIFT: f64 = 4.0;
 /// Of the sign before the words.
 const SIGN: f64 = 18.0;
 /// So much farther in the words begin that stand after one, or under those.
-pub const IN: f64 = SIGN + 12.0;
+pub const IN: f64 = SIGN + GAP;
 
 /// The room of a row, and what of it stays free at both ends.
 #[derive(Clone, Copy)]
@@ -376,7 +376,7 @@ fn is_way_on(row: &Row) -> bool {
 
 /// The name of a page and what stands at the other end of it, where the plates end.
 fn is_head(row: &Row) -> bool {
-    row.style == Style::Title && !row.controls.is_empty()
+    row.style == Style::Head && !row.controls.is_empty()
 }
 
 /// From the mark to what stands beside it.
@@ -430,9 +430,14 @@ fn served_by(service: Service, mtm: MainThreadMarker) -> Retained<Drawn> {
     view
 }
 
+fn is_phrase(control: &Control) -> bool {
+    matches!(control.kind, Kind::Phrase(_))
+}
+
 /// A field on the window itself is as wide as the plates.
 fn room_of(row: &Row, room: Room) -> Room {
-    let is_field = row.ground == Ground::Window && row.words.is_empty() && row.controls.iter().any(stretches);
+    let is_wide = |control: &Control| stretches(control) && !is_phrase(control);
+    let is_field = row.ground == Ground::Window && row.words.is_empty() && row.controls.iter().any(is_wide);
     let pad = if is_field { 0.0 } else { room.pad };
     Room { pad, ..room }
 }
@@ -457,7 +462,6 @@ fn line(row: &Row, room: Room, mtm: MainThreadMarker) -> Retained<NSStackView> {
         bottom: lift,
         right: if is_way_on(row) || is_head(row) { 0.0 } else { room.pad },
     });
-    let is_phrase = |control: &Control| matches!(control.kind, Kind::Phrase(_));
     if !row.wraps && !is_small(row) && !row.controls.iter().any(is_phrase) && row.picture.is_none() {
         let height = line.heightAnchor().constraintGreaterThanOrEqualToConstant(HEIGHT);
         height.setActive(true);

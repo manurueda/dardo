@@ -2151,8 +2151,8 @@ press_a_key.does = "O cualquier otra tecla"
 press_a_key.first = "Donde se pueda escribir"
 
 [learn.terminal]
-# en: The terminal and Claude Code
-title = "La terminal y Claude Code"
+# en: Claude Code
+title = "Claude Code"
 
 # en: Three
 third_tab.says = "Tres"

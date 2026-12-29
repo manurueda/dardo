@@ -180,7 +180,7 @@ mod tests {
                 older: true,
                 ..Own::default()
             };
-            let rows = [say::page(&view, &own), news::page(&view, &own)].map(|page| page.0);
+            let rows = [say::tests::page(&view, &own), news::page(&view, &own)].map(|page| page.0);
             for control in rows.iter().flatten().flat_map(|row| &row.controls) {
                 let Kind::Phrase(line) = &control.kind else { continue };
                 for is_near in [false, true] {

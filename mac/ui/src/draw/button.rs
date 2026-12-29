@@ -109,10 +109,12 @@ define_class!(
             unsafe { msg_send![super(self), resignFirstResponder] }
         }
 
-        /// Where a row has a button, only that is pressed.
+        /// Where a row has a button, only that is pressed. The first press of a double one can
+        /// open something else in this place, and the second falls on what is there by then.
         #[unsafe(method(mouseDown:))]
         fn goes_down(&self, event: &NSEvent) {
-            if self.is_on_what_one_presses(event) {
+            let is_new = event.clickCount() < 2 || !matches!(self.ivars().face, Face::Listed | Face::Phrase);
+            if is_new && self.is_on_what_one_presses(event) {
                 // SAFETY: with what it was called with.
                 let () = unsafe { msg_send![super(self), mouseDown: event] };
             }
@@ -149,7 +151,7 @@ impl Button {
         if face == Face::Primary {
             button.setKeyEquivalent(ns_string!("\r"));
         }
-        if face.is_row() || matches!(face, Face::Page(_) | Face::Phrase) {
+        if face.is_row() || matches!(face, Face::Page | Face::Listed | Face::Phrase) {
             // What it lies on then says it.
             button.setFocusRingType(NSFocusRingType::None);
         }
@@ -192,6 +194,12 @@ impl Button {
         self.setAccessibilityEnabled(true);
         // SAFETY: a constant of AppKit.
         self.setAccessibilityRole(Some(unsafe { NSAccessibilityStaticTextRole }));
+    }
+
+    /// It is there no more, and AppKit does not say that the pointer has left it.
+    pub fn is_gone(&self) {
+        self.ivars().is_near.set(false);
+        NSView::setNeedsDisplay(self, true);
     }
 
     /// It is all of a row, as in a menu.
