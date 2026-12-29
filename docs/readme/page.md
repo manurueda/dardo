@@ -145,6 +145,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 {{race.text}}
 
+{{speed.more}}
+
 ## {{bad.title}}
 
 {{bad.text}}

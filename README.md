@@ -147,6 +147,8 @@ From your last word until it says that it is done. On pages of our own: nobody g
 
 [Glide](https://github.com/wrong-nebula/glide) is another open agent for the Mac. Both got the same 14 small orders, three times each. Where Glide needs no model it is quicker: 0.03 seconds for a click, and Dardo takes 0.3. We measured this ourselves, and [BENCHMARKS.md](BENCHMARKS.md) says how.
 
+[More numbers](https://heydardo.com/benchmarks/): how often Dardo is right, and whether a smaller model will do.
+
 ## Its limits
 
 **It makes mistakes, and it makes them with your mouse.** In our own test it did 27 of 30 spoken tasks right.

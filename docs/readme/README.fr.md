@@ -147,6 +147,8 @@ De votre dernier mot jusqu’au moment où il dit que c’est fait. Sur des page
 
 [Glide](https://github.com/wrong-nebula/glide) est un autre agent open source pour le Mac. Les deux ont reçu les mêmes 14 petits ordres, trois fois chacun. Là où Glide n’a pas besoin de modèle, il est plus rapide : 0,03 seconde pour un clic, et Dardo en met 0,3. Nous avons fait ces mesures nous-mêmes, et [BENCHMARKS.md](../../BENCHMARKS.md) (en anglais) dit comment.
 
+[D’autres chiffres](https://heydardo.com/benchmarks/) (en anglais) : combien de fois Dardo réussit, et si un modèle plus petit lui suffit.
+
 ## Ses limites
 
 **Il fait des erreurs, et il les fait avec votre souris.** Dans notre propre test, il a réussi 27 demandes orales sur 30.
