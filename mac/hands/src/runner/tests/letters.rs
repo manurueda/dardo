@@ -175,6 +175,7 @@ fn behind_the_windows_draft_gets_a_text_only_while_it_is_empty() {
         ("tiptap ProseMirror", "boats", "", press(&["delete"]), Ok(())),
     ] {
         let mut world = world();
+        world.desk.bring_forward(CHAT);
         let field = message_box().holding(holds);
         let field = field.with("AXSelectedText", Attribute::Text(selected.into()));
         let field = world.show_with_keys(of_class(of_chrome(field), class));
@@ -197,6 +198,7 @@ fn draft_gets_more_of_a_text_that_was_begun_behind_the_windows() {
         (None, "Hello", Err("not_in_background")),
     ] {
         let mut world = world();
+        world.desk.bring_forward(CHAT);
         let field = of_class(of_chrome(message_box()), DRAFT).taking(&["AXFocused"]);
         let field = world.show_with_keys(field);
         world.makes_in(&field, |typed, _| (typed.into(), typed.len()));
@@ -213,10 +215,63 @@ fn draft_gets_more_of_a_text_that_was_begun_behind_the_windows() {
     }
 }
 
+/// The app in front hears where its caret is and what is selected, and Dardo works there too when it stays behind the
+/// windows. All of this went well in 0.5.8, and was refused.
+#[test]
+fn in_front_draft_gets_a_text_as_any_other_box() {
+    let delete = Action::Press(vec!["delete"]);
+    for (selected, action) in [("", text("Hi")), ("boats", text("Hi")), ("boats", delete)] {
+        // Who has the keys, if macOS says it: this app, or a box of Dardo itself in front of it.
+        for (types, answer) in [
+            (Err(Unanswered::NoReply), Ok(())),
+            (Ok(Some(NOTES)), Ok(())),
+            (Ok(Some(own())), Err("not_in_background")),
+        ] {
+            let mut world = world();
+            world.desk.say_who_types(types.clone());
+            let field = message_box().holding("boats");
+            let field = field.with("AXSelectedText", Attribute::Text(selected.into()));
+            let field = world.show_with_keys(of_class(of_chrome(field), DRAFT));
+            world.makes_in(&field, move |typed, _| match (selected, typed) {
+                ("", _) | (_, "") => (format!("boats{typed}"), 5 + typed.len()),
+                _ => (typed.into(), typed.len()),
+            });
+            let done = world.act(action.clone(), &only_notes(Mode::Background));
+            assert_eq!(
+                done.map(drop),
+                answer,
+                "{action:?} over {selected:?}, {types:?} has the keys"
+            );
+        }
+    }
+}
+
+/// These are what Draft made of tags and names, one after the other, in Chromium 156 to 159 without the focus. Dardo said
+/// that the text is there, and went on to send it.
+#[test]
+fn draft_has_to_show_every_sign_of_a_text() {
+    for (said, makes) in [
+        ("@ada @theo", "@@ada @theo"),
+        ("Great boat trip today! #sea #sun", "#Great boat trip today! #sea #sun"),
+        ("Thanks @ada, @theo!", " @Thanks @ada, @theo!"),
+    ] {
+        let mut world = world();
+        world.desk.bring_forward(CHAT);
+        let field = world.show_with_keys(of_class(of_chrome(message_box()), DRAFT));
+        world.makes_in(&field, move |typed, _| {
+            let shows = if typed == said { makes } else { typed };
+            (shows.into(), shows.len())
+        });
+        let done = world.act(text(said), &only_notes(Mode::Background));
+        assert_eq!(done.map(drop), Err("not_seen"), "{makes}");
+    }
+}
+
 /// Dardo went on with half of a text, and nobody was told.
 #[test]
 fn draft_has_to_show_a_text_as_it_is() {
     let mut world = world();
+    world.desk.bring_forward(CHAT);
     let field = world.show_with_keys(of_class(of_chrome(message_box()), DRAFT));
     world.makes_in(&field, |typed, _| (typed.replacen('d', "", 1), typed.len()));
     let done = world.act(text("Hi Ada"), &only_notes(Mode::Background));
@@ -258,6 +313,7 @@ fn half_of_a_sign_goes_out_alone_only_where_the_caret_is_known_to_stay() {
         ("tiptap ProseMirror", "", &letters("👍 Ana")),
     ] {
         let mut world = world();
+        world.desk.bring_forward(CHAT);
         let field = of_class(of_chrome(message_box().holding(holds)), class);
         let field = world.show_with_keys(field);
         world.writes_in(&field);
