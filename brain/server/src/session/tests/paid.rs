@@ -10,7 +10,10 @@ const UNCLEAR: &str = "unknown: No sé si se ha pagado.";
 const TELLS: &str = "[Dardo note] That pays.";
 
 /// Claude does what they ask for.
-fn with_claude<R: Into<Reply>>(terms: Value, replies: impl IntoIterator<Item = R>) -> (World, Rc<ScriptedModel>) {
+pub(super) fn with_claude<R: Into<Reply>>(
+    terms: Value,
+    replies: impl IntoIterator<Item = R>,
+) -> (World, Rc<ScriptedModel>) {
     let mut all = json!({"mode": "drive", "capabilities": ["payments", "countdown", "cancel", "ax.at", "ax.kept"]});
     all.as_object_mut().unwrap().extend(terms.as_object().unwrap().clone());
     let world = World::with(all, ScriptedModel::new([""; 0]), judged_by_words());
