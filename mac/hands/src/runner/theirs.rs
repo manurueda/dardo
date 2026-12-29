@@ -40,7 +40,7 @@ pub(super) struct WorksIn {
 impl Runner {
     pub(super) fn begins(&self) -> Since {
         Since {
-            touches: self.desk.touches(),
+            touches: self.moves(),
             windows: self.desk.numbers(),
         }
     }
@@ -93,7 +93,7 @@ impl Runner {
         let (To::Process(app), Some(last)) = (keys, &self.works_in) else {
             return false;
         };
-        let now = self.desk.touches();
+        let now = self.moves();
         let has_touched = looked.replace(now).unwrap_or(last.touches) != now;
         has_touched && self.is_in_front(app) && !self.may_get_keys(&self.desk.elements(app))
     }
@@ -131,12 +131,12 @@ impl Runner {
             let is_new = now.number.is_some_and(|number| !before.contains(&number));
             is_new || last.number.is_some_and(|number| !is_open(number))
         };
-        let is_untouched = last.touches == self.desk.touches();
+        let is_untouched = last.touches == self.moves();
         now.window.is(&*last.window) || is_untouched && last.named.as_ref().is_none_or(has_moved)
     }
 
     fn with_the_keys(&self, app: &Handle) -> Option<WorksIn> {
-        let touches = self.desk.touches();
+        let touches = self.moves();
         let there = app.focused().or_else(|| app.element("AXFocusedWindow"))?;
         let (window, number) = self.window_of(app.pid(), there)?;
         Some(WorksIn {
@@ -161,6 +161,11 @@ impl Runner {
         let to_work_in = seen.iter().find(|seen| seen.is_ordinary() && seen.area.h >= LOWEST);
         let is_panel = facts.subrole.ends_with("FloatingWindow") || !seen.is_empty() && to_work_in.is_none();
         (!is_panel).then(|| (window, to_work_in.map(|seen| seen.id)))
+    }
+
+    /// How often the user did something that can take them to another window.
+    fn moves(&self) -> u32 {
+        self.desk.touches().wrapping_add(self.desk.swipes())
     }
 
     fn is_in_front(&self, app: i32) -> bool {

@@ -255,6 +255,23 @@ fn what_opens_for_a_line_has_the_keys_of_the_next() {
     assert_eq!(both.act(text("Hi")), Ok(()));
 }
 
+/// The window of the lines is on no screen then, and no key and no button went with it.
+#[test]
+fn who_swipes_to_a_desktop_with_their_window_gets_no_key() {
+    for is_named in [true, false] {
+        let mut both = both();
+        both.goes_to_ours();
+        if !is_named {
+            gives_the_keys(&both.notes, &both.ours);
+            both.act(text("Hi Ada")).unwrap();
+            gives_the_keys(&both.notes, &both.theirs);
+        }
+        both.world.desk.close_window(1);
+        both.world.desk.swipe();
+        assert_eq!(both.act(press(&["return"])), REFUSED, "named: {is_named}");
+    }
+}
+
 /// Such as cmd+` to the next one.
 #[test]
 fn the_keys_stay_where_those_of_dardo_led_them() {

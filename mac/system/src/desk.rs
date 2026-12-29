@@ -54,6 +54,11 @@ pub trait Desk: Send + Sync {
     /// How often the user pressed a key or a button of the mouse, or turned
     /// its wheel, since the Mac started, in any app. It needs no permission.
     fn touches(&self) -> u32;
+    /// How far the user has swiped to another desktop or a full screen since then, as macOS counts it. No key and no
+    /// button goes with that, so `touches` does not know.
+    fn swipes(&self) -> u32 {
+        0
+    }
     fn process(&self, pid: i32) -> Option<Process>;
     /// The root of an app's elements.
     fn elements(&self, pid: i32) -> Handle;

@@ -154,6 +154,11 @@ impl Desk for Mac {
         events.into_iter().map(how_often).fold(0, u32::wrapping_add)
     }
 
+    fn swipes(&self) -> u32 {
+        // What the Dock hears of them. The headers have no name for it.
+        how_often(CGEventType(30))
+    }
+
     fn process(&self, pid: i32) -> Option<Process> {
         Process::of(pid)
     }
