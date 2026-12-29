@@ -217,6 +217,7 @@ impl Desk for LiveDesk {
             News::HeldBack => self.asked.answered(&Reply::No, self.place.terms.asks()),
             News::Answers { words, complete } => {
                 self.asked.told(&words);
+                self.place.client.offers.tells(&words);
                 self.place.client.talks_on();
                 wire.tell(ev::LIVE_TRANSCRIPT, &said(Speaker::Agent, &words, complete));
             }
@@ -240,6 +241,7 @@ impl Desk for LiveDesk {
             News::Problem(why) => crate::log(&format!("Live: {}", squash(&redact(&why)))),
             News::Says(text) => {
                 self.asked.told(&text);
+                self.place.client.offers.tells(&text);
                 self.spoken.trace().tells(&text);
                 self.place.says(text);
             }

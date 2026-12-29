@@ -6,7 +6,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use dardo_gate::{Question, Reply, agrees, approves, is_neither};
-use dardo_live::Ordered;
+use dardo_live::{Ordered, asks};
 use dardo_protocol::brain::{KnowHow, KnowOffer, KnowOver, KnowReply};
 use dardo_protocol::ev;
 use dardo_speech::{is_cancel, is_stop};
@@ -25,6 +25,8 @@ pub struct Offers {
     /// For when the request under way is done.
     next: RefCell<Option<Offer>>,
     due: Cell<Option<Due>>,
+    /// Something that they were told in this request asks them, and waits for an answer.
+    asks: Cell<bool>,
     /// The last one that the app was given.
     asked: RefCell<Option<Asked>>,
     count: Cell<u64>,
@@ -56,6 +58,7 @@ impl Offers {
             wire,
             next: RefCell::default(),
             due: Cell::default(),
+            asks: Cell::default(),
             asked: RefCell::default(),
             count: Cell::default(),
         }
@@ -73,6 +76,11 @@ impl Offers {
         }
     }
 
+    /// They are told that. Whoever is asked something there answers that, and nothing beside it.
+    pub fn tells(&self, words: &str) {
+        self.asks.set(self.asks.get() || asks(words));
+    }
+
     /// The request is answered.
     pub fn falls_due(&self, due: Due) {
         self.due.set(self.next.borrow().is_some().then_some(due));
@@ -82,6 +90,7 @@ impl Offers {
     pub fn leaves_it(&self) {
         self.next.take();
         self.due.take();
+        self.asks.take();
     }
 
     /// They are asked now, if it only waited for that. `is_free`: nothing else acts or asks, and they do not talk.
@@ -89,9 +98,9 @@ impl Offers {
         if self.due.get() != Some(due) {
             return;
         }
-        let offer = self.next.take();
+        let offer = self.next.take().filter(|_| is_free && !self.asks.get());
         self.leaves_it();
-        let Some(offer) = offer.filter(|_| is_free) else { return };
+        let Some(offer) = offer else { return };
         self.goes(false);
         self.count.set(self.count.get() + 1);
         let id = format!("offer_{}", self.count.get());

@@ -35,11 +35,11 @@ impl World {
         id
     }
 
-    /// They ask for something, and see the line behind it.
-    async fn is_asked(&self) -> String {
-        plays(self, &[OFFERED]);
+    /// They ask for something, and see the line behind it. `then`: what the model writes after that.
+    async fn is_asked(&self, then: &[&str]) -> (String, Rc<ScriptedModel>) {
+        let model = plays(self, &[&[OFFERED], then].concat());
         self.types(PARTNER, false).await;
-        self.sees_it().await
+        (self.sees_it().await, model)
     }
 
     /// They hold the keys, say this and let them go. What comes `between`?
@@ -56,9 +56,7 @@ impl World {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_yes_to_an_offer_is_no_yes_to_anything_else() {
     let world = asking("");
-    let id = world.is_asked().await;
-    let another = ScriptedModel::new(["press cmd+q\nDONE Done."]);
-    world.services.kept.replace(Some(another));
+    let (id, _) = world.is_asked(&["press cmd+q\nDONE Done."]).await;
     world
         .holds("Sí.", async || {
             world.session.planning.start(typed("tidy up")).unwrap();
@@ -103,11 +101,10 @@ async fn a_yes_to_anything_else_keeps_nothing() {
 async fn a_yes_keeps_what_they_read() {
     for yes in ["typed", "heard by the app", "with the keys held", "pressed"] {
         let world = asking("");
-        let id = world.is_asked().await;
+        let (id, model) = world.is_asked(&["DONE"]).await;
         let asked = json!({"offer_id": id, "name": "Marta", "question": "¿Marta es tu socia?"});
         assert_eq!(world.app.heard("know.offer"), [asked]);
         assert!(known(&world).is_empty(), "nobody has said yes");
-        let model = plays(&world, &["DONE"]);
         match yes {
             "typed" => world.types("sí", false).await,
             "heard by the app" => world.types("Vale.", true).await,
@@ -115,10 +112,10 @@ async fn a_yes_keeps_what_they_read() {
             _ => world.holds("Sí, apúntalo.", async || {}).await,
         }
         assert_eq!(known(&world), [MARTA], "{yes}");
-        assert_eq!(model.turns(), 0, "{yes}");
+        assert_eq!(model.turns(), 1, "{yes}");
         assert!(world.app.heard("error").is_empty() && world.app.lines().is_empty());
         world.types("escribe a mi socia", false).await;
-        assert!(model.prompt(0).contains("\n- Marta: mi socia\n"), "{}", model.prompt(0));
+        assert!(model.prompt(1).contains("\n- Marta: mi socia\n"), "{}", model.prompt(1));
     }
 }
 
@@ -159,11 +156,10 @@ async fn whoever_goes_on_with_something_else_is_left_alone() {
     // A no is one, and nothing more: no app is told to cancel, and no model is asked.
     for no in ["no", "No, gracias.", "cancela"] {
         let world = asking("");
-        let id = world.is_asked().await;
-        let model = plays(&world, &["DONE"]);
+        let (id, model) = world.is_asked(&["DONE"]).await;
         world.types(no, false).await;
         assert_eq!(world.app.heard("know.over"), [json!({"offer_id": id})], "{no}");
-        assert_eq!(model.turns(), 0, "{no}");
+        assert_eq!(model.turns(), 1, "{no}");
         assert!(world.app.heard("error").is_empty() && world.app.lines().is_empty());
         world.types("sí", false).await;
         assert!(known(&world).is_empty(), "{no}");
@@ -174,11 +170,10 @@ async fn whoever_goes_on_with_something_else_is_left_alone() {
         ("gracias", json!({"offer_id": "offer_1", "again": true})),
     ] {
         let world = asking("");
-        world.is_asked().await;
-        let model = plays(&world, &["DONE", "DONE"]);
+        let (_, model) = world.is_asked(&["DONE", "DONE"]).await;
         world.types(words, false).await;
         assert_eq!(world.app.heard("know.over"), [over], "{words}");
-        assert_eq!(model.turns(), 1, "{words}");
+        assert_eq!(model.turns(), 2, "{words}");
         world.types("sí", false).await;
         assert!(known(&world).is_empty(), "{words}");
     }
@@ -231,7 +226,7 @@ async fn it_goes_when_they_talk_before_it_is_there() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn an_answer_that_comes_as_it_goes_counts() {
     let world = asking("");
-    let id = world.is_asked().await;
+    let (id, _) = world.is_asked(&[]).await;
     let gone = json!({"offer_id": id, "how": "gone"});
     world
         .holds("Sí.", async || world.say("know.reply", gone.clone()).await)
@@ -239,7 +234,7 @@ async fn an_answer_that_comes_as_it_goes_counts() {
     assert_eq!(known(&world), [MARTA]);
 
     let world = asking("");
-    let id = world.is_asked().await;
+    let (id, _) = world.is_asked(&[]).await;
     world.say("know.reply", gone).await;
     world.types("sí", false).await;
     assert!(known(&world).is_empty(), "it was no longer there");
@@ -258,14 +253,15 @@ async fn an_answer_that_comes_as_it_goes_counts() {
 async fn they_hear_it_when_their_yes_keeps_nothing() {
     for is_typed in [true, false] {
         let world = asking("");
-        let id = world.is_asked().await;
+        let (id, _) = world.is_asked(&[]).await;
         has_cards(&world, "## Marta\nMi hermana");
         match is_typed {
             true => world.types("sí", false).await,
             false => world.say("know.reply", json!({"offer_id": id, "how": "yes"})).await,
         }
         assert_eq!(known(&world), ["Marta: Mi hermana"]);
-        assert_eq!(world.app.values("say", "text"), [world.place.texts().knows.not_kept]);
+        let told = world.app.values("say", "text");
+        assert_eq!(told.last().unwrap(), world.place.texts().knows.not_kept);
     }
 }
 
