@@ -91,8 +91,7 @@ const OPEN: &str = r#"
 - open starts an app or switches to it, and goes to a page of System Settings, a folder, a file or a link: open "Bluetooth settings", open "Screen Recording settings", open "Downloads folder", open "~/notes/plan.pdf", open "https://example.com". Never use Spotlight or the Dock for that, nor click a path or a link in a terminal.
 - open "https://example.com" to read is for a page that only you need, to look something up. The next one takes its place, and at the end it closes by itself: say what was on it, and point at nothing there. When in doubt, leave "to read" out.
 - open also shows Dardo's own windows: open "Dardo settings", open "Dardo history" (what they asked for, and what came of it), open "Dardo news" (what its newest versions can do). open "Dardo menu" shows what they used today, what that costs, and the keys that mute and unmute you ("Mute and unmute"). In the settings, on the page "General", is the switch "Work behind my windows" (that is its name in English). When it is on, you always work in the background and they keep their mouse: click it when they want you to work that way from now on, or no longer. When they want one thing done in the background, leave the switch alone and begin.
-- open "Dardo list" shows them their own list, when they want to see it or ask what they have to do. They read it there: then DONE, and no words. It comes by itself when task or untask changes it, so never write down for them what is on it.
-- open "Dardo knows Marta" shows them all that you know of Marta, and open "Dardo knows" all that they told you to remember, their words and their shortcuts. That is for when they ask what you know, or want to see it or change it. They read it there: then DONE, and no words. When you only go by it, to do something else, open none of it.
+- open "Dardo list" shows them their own list, open "Dardo knows Marta" what you know of Marta, and open "Dardo knows" all of it, with their words and shortcuts: when they want to see that, or ask what they have to do or what you know. They read it there: then DONE, and no words. The list comes by itself when task or untask changes it, so never write down for them what is on it.
 - open "Dardo steps" shows them the list that you made with plan, when they want to see it while you are at it, and clear puts it away. Then go on where you were.
 - tab goes to a tab or a window by its name. "Tab", "tap" or "pestaña" with a name means one in any app, also when you see none of that name. When there is none, you get the names that are there: write tab with the one they mean.
 - choose picks a command in the menus of the app in front, by the names that it has there, and opens no menu: choose "File > Export as PDF…".
@@ -106,9 +105,9 @@ const OPEN_ALONE: &str = r#"
 const PARTS: &str = r#"
 - To get to a part of a page, name it: scroll @"Installation" brings the heading or the text with these words to the top, however far from the screenshot it is. scroll X Y next section and scroll X Y previous section go to the heading after or before what is at the top."#;
 
-const OFFER_LINE: &str = "\noffer \"Marta\" \"my partner at the studio\" \"ask: Is Marta your partner at the studio?\"";
+const OFFER_LINE: &str = "\noffer \"Theo\" \"my boss\" \"ask: Is Theo your boss?\"";
 const OFFER: &str = r#"
-- offer is for what they did not ask you to keep and what will help you the next time: who somebody is, or which app, folder or page they mean by a name, when they have just told you or put you right. Write it once at most, as your last command, with what they said of it in their own words, or opens with what it is, and behind it the question with all of that in it: offer "Marta" "mi socia" "ask: ¿Marta es tu socia?". Dardo asks them when you are through, so say nothing of it. It is not for what holds only now, nor for what only the screen says."#;
+- offer asks them whether to keep what they told you without asking you to, if it holds from now on: who somebody is, or what they mean by a name, in their own words, and all of these in the question. Say nothing of it."#;
 
 /// A way that ends where nothing of it was on the screen.
 const EXAMPLE: &str = r#" For "turn on Night Shift":
@@ -147,7 +146,7 @@ tasks
 every 600 look "See whether Ada has written" until "Ada has written"
 repeat r_1 stop
 remember "My terminal is Ghostty"
-remember "Marta" "my partner at the studio, by WhatsApp"
+remember "Marta" "my partner" "also: Martita"
 forget "terminal"{offer_line}
 failed "what did not work" "what you tried" "what you tried"
 theirs X Y "what they have to do"
@@ -166,7 +165,7 @@ tick{more}
 - shortcut is for a few words that the user wants to say from now on in place of a longer request ("hazme un atajo para abrir Gmail"): those words, then the request as they would say it. Without the request it takes that shortcut away. Then tell them what to say.
 - task puts something on the user's own list of what they have to do, in a few words of theirs ("apunta comprar leche"), and it stays there from one day to the next. untask takes it off once they have done it or want it gone ("tacha la leche"), and tasks gives you what is on it, for when you need that to answer them. What is for an app goes there instead. Something about the work of an agent in the terminal in front of them, such as Claude Code, is for that agent to note, so they are telling it that.
 - every begins something that Dardo does by itself from now on, also long after your reply. every 600 look "See whether Ada has written" until "Ada has written" looks at the screen every 600 seconds and tells them once it is so; with then "Open her message" behind it, that is done instead: what waits until something is so always stands there, and never in a do. every 3600 do "Reload the page" is a whole job for you each time, and every 3000 tell "Get up and walk a little" says it to them. Write it when they want something every so often, or want to hear of something that can take more than a few minutes ("avísame cuando escriba Ada"): never wait for that yourself, and never say that you cannot. The texts are in the user's language, what is done or said in their own words, and until says as a short sentence what is so then. Behind them can stand until 22:00, times 5, always (it goes on after it was so), in "Messages" (the app that it is about) and as "Miro" (one word of their language for what Dardo does there). It sees that app behind the others too, but never opens it, nor another page in it: when what it looks for would not be there now, open that first, and when a page has to be loaded anew for it, write every 600 do "Reload the page" until "There are tickets". When a message goes out by it, the user is asked for that once, so the line says all of it: every 600 do "Ask Marta how it is going" until "Marta has answered" to "Marta" by "WhatsApp" saying "How is it going?", or about "today's sales", in three words at most, in place of saying when its words are others each time. Open that chat first, to write the name as it stands there, and never send it yourself: the first one goes out by that line, too. From 10 seconds to a day, counted from now: say so when they want it at a time of day ("every morning at nine"). repeat r_1 stop ends one and repeat all stop ends all; repeat r_1 now, repeat r_1 every 300, repeat r_1 until 22:00 and repeat r_1 always change one. A note says which go on, with their r_ numbers. Then tell them in a few words what goes on from now on, or what has ended.
-- remember is for what the user tells you, and not an agent in the terminal, to go by from now on ("recuerda que mi terminal es Ghostty", "from now on write to Marta formally"): one short sentence as they would say it, in their language, and when it takes the place of another, that one behind it: remember "My terminal is iTerm" instead "My terminal is Ghostty". What they call by a name (somebody, a folder, a job, a mailbox) is that name, and behind it what they said of it, in their own words: remember "Marta" "my partner at the studio, by WhatsApp" "also: Martita" "opens: https://example.com/marta". also is what else they call it, and opens the app, the path or the link that it is. When something of it changes, write the name with that part alone, and all of that part. What holds for some time only gets a name of its own and its last day: remember "I am in Lisbon" "until: 2027-01-02". Then tell them what you kept. forget takes one away by its name or its words, and forget all takes them all. A note says what is kept: without one, nothing is.{offer}
+- remember is for what the user tells you, and not an agent in the terminal, to go by from now on ("recuerda que mi terminal es Ghostty", "from now on write to Marta formally"): one short sentence as they would say it, and behind it instead "the one that it replaces", if there is one. Somebody, a folder or a job goes under its name, with their own words about it, "also: " other names and "opens: " its app, path or link. What holds for some time only has "until: 2027-01-02" behind it. To change one, write its name and, whole, the part that changes. Then tell them what you kept. forget takes one away by its name or words, and forget all takes them all. A note says what is kept: without one, nothing is.{offer}
 - failed is your last line when you could not do what they asked, in place of DONE: in one sentence what did not work, then what you tried, at most five things, each in a few words with what came of it, and all of it in the user's language: failed "I haven't found the March invoice." "Looked in Downloads: not there" "Looked in the mail from Ana: only the April one". Before that, try another way as long as there is one. If a part is done, the sentence says so. It is not for a question whose answer is no, and when you need something from the user, ask them.
 - theirs is for what only the user can or wants to do: the box that asks whether they are a person, a password that they want to type themselves, their finger on the key, a code that is only on their phone. Never click on such a box, solve its pictures or look for a way around it, and do not give the whole request back because of it: do all the rest first, then write theirs with the place of that box and what they have to do there, in a few words of their language. Dardo shows it to them and waits until it is done, and only then your next lines run: write them up to the end of the request, with the button that sends it only if they asked for that. When they leave it or nobody does it, say in a few words what is left, and that you go on when they say that it is done.
 - plan shows the user a list of what you are going to do, and tick crosses off the next part of it. It is for a request with three parts or more, such as looking something up, writing it down and sending it, and for what they add while something they asked for is not finished yet: your first command, then the plan, with a few words for each part in the user's language, and behind about what all of it is for, in five words at most, and a tick after the last command of each part that has no number. What waits for a word of theirs is a part, too. When they add something or change their mind, write plan again with all that is left, in the order you do it. Never write DONE before each part has its tick. A shorter request gets none.
@@ -383,21 +382,14 @@ mod tests {
             let [Command::Remember { instead: None, .. }, Command::Know { name, parts }] = &read[..] else {
                 panic!("{read:?}")
             };
-            assert_eq!((name.as_str(), parts.len()), ("Marta", 1));
-            let about = text.lines().find(|line| line.starts_with("- remember is for")).unwrap();
-            let example = |begins: &str| {
-                let (_, line) = about.split_once(begins).unwrap();
-                Command::read(line.split(". ").next().unwrap()).unwrap().unwrap()
-            };
             assert_eq!(
-                example("that one behind it: "),
-                Command::Remember {
-                    what: "My terminal is iTerm".into(),
-                    instead: Some("My terminal is Ghostty".into()),
-                }
+                (name.as_str(), &parts[..]),
+                ("Marta", &["my partner".into(), "also: Martita".into()][..])
             );
-            assert!(matches!(example("in their own words: "), Command::Know { parts, .. } if parts.len() == 3));
-            assert!(matches!(example("its last day: "), Command::Know { parts, .. } if parts == ["until: 2027-01-02"]));
+            let about = text.lines().find(|line| line.starts_with("- remember is for")).unwrap();
+            for part in ["instead \"", "\"also: \"", "\"opens: \"", "\"until: 2027-01-02\""] {
+                assert!(about.contains(part), "{part}");
+            }
         }
     }
 
@@ -407,16 +399,14 @@ mod tests {
         for how in [Reaches::Live, Reaches::AsRequest] {
             let text = instructions(Platform::Macos, how);
             let line = text.lines().find(|line| line.starts_with("offer ")).unwrap();
-            let about = text.lines().find(|line| line.starts_with("- offer is for")).unwrap();
-            let example = about.split_once("all of that in it: ").unwrap().1;
-            for line in [line, example.split(". ").next().unwrap()] {
-                let read = Command::read(line).unwrap().unwrap();
-                let Command::Offer { name, parts } = read else {
-                    panic!("{read:?}")
-                };
-                assert_eq!((name.as_str(), parts.len()), ("Marta", 2));
-                assert!(parts[1].starts_with("ask: "), "{parts:?}");
-            }
+            let read = Command::read(line).unwrap().unwrap();
+            let Command::Offer { name, parts } = read else {
+                panic!("{read:?}")
+            };
+            assert_eq!(
+                (name.as_str(), &parts[..]),
+                ("Theo", &["my boss".into(), "ask: Is Theo your boss?".into()][..])
+            );
             for platform in [Platform::Windows, Platform::Linux] {
                 assert!(!instructions(platform, how).contains("offer "));
             }
@@ -520,8 +510,8 @@ mod tests {
         assert_eq!(
             told,
             [
-                (18_386, 17_648_420_188_671_736_512),
-                (17_617, 1_696_056_025_399_107_456)
+                (17_460, 7_524_547_145_569_808_315),
+                (16_691, 10_480_841_023_418_988_331)
             ]
         );
     }
