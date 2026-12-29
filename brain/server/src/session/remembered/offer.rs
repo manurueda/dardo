@@ -72,8 +72,7 @@ pub fn offer(config: &Config, name: &str, parts: &[String], said: &Theirs) -> Re
     let is_theirs = |asks: &str| not_theirs(asks, &format!("{}\n{shown}", theirs(said)), &apps).is_empty();
     let asks = asks.iter().filter_map(|part| after(part, ASKS)).map(squash);
     let mut asks = asks.filter(|asks| is_whole(asks) && is_theirs(asks));
-    let of_it = [&text.replace('\n', ", "), &opens].map(String::as_str);
-    let of_it: Vec<&str> = of_it.into_iter().filter(|part| !part.is_empty()).collect();
+    let of_it: Vec<&str> = text.lines().chain(opens.lines()).collect();
     let written = format!("{name}: {}", of_it.join(", "));
     let question = asks.find(|asks| len(asks) <= LONGEST).unwrap_or(written);
     if len(&question) > LONGEST {

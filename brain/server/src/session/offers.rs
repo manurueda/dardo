@@ -110,8 +110,7 @@ impl Offers {
         }));
     }
 
-    /// The line goes, if it is there. `again`: something else has to be asked first, or was said, so they may be asked
-    /// this another time.
+    /// The line goes, if it is there. `again`: that is no no of theirs, so they may be asked this another time.
     pub fn goes(&self, again: bool) {
         let mut asked = self.asked.borrow_mut();
         let Some(asked) = asked.as_mut().filter(|asked| !asked.is_over) else {
@@ -158,8 +157,8 @@ impl Offers {
     }
 
     /// They have answered it.
-    fn take(&self) -> Option<Offer> {
-        self.goes(false);
+    fn take(&self, keeps: bool) -> Option<Offer> {
+        self.goes(keeps);
         self.asked.take().map(|asked| asked.offer)
     }
 
@@ -216,7 +215,7 @@ impl Answered {
 
     /// It can be gone by then: they may have pressed its button as well.
     pub fn run(self, place: &Workplace, trace: &Trace) -> Ordered {
-        match place.client.offers.take().filter(|_| self.keeps) {
+        match place.client.offers.take(self.keeps).filter(|_| self.keeps) {
             Some(offer) => keep(&offer, place, trace),
             None => Ordered::Nothing,
         }

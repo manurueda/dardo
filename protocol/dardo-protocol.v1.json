@@ -822,7 +822,7 @@
     },
     "KnowOver": {
       "x-events": ["know.over"], "x-direction": "brain-to-client",
-      "description": "The line goes, if it is still there: they answered it aloud, or went on with something else. again: they had no time to answer, because something else has to be asked first. Then they may be asked the same another time, and else not for a long while.",
+      "description": "The line goes, if it is still there: they answered it aloud, or went on with something else. again: that was no no of theirs, such as when they said yes, or when something else has to be asked first. Then they may be asked the same another time, and else not for a long while.",
       "type": "object", "required": ["offer_id"], "additionalProperties": false,
       "properties": {"offer_id": {"type": "string"}, "again": {"type": "boolean"}},
       "examples": [{"offer_id": "offer_1"}, {"offer_id": "offer_1", "again": true}]
