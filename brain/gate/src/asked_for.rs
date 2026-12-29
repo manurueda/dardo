@@ -15,6 +15,7 @@ use std::sync::LazyLock;
 
 use dardo_lines::{Element, itself};
 use dardo_text::tongue::Tongue;
+use dardo_text::unicode::without_marks;
 use regex::Regex;
 
 use crate::asks_first::{Questions, asks_nothing, questions};
@@ -23,6 +24,7 @@ use crate::early::waits_for_their_word;
 use crate::effect::{Effect, Effects};
 use crate::fields::{is_mail, is_search};
 use crate::misread::speaks_of_what_is_kept;
+use crate::past::as_order;
 use crate::rows;
 use crate::spoken::{any_name_of, begins, pattern, plain, whole, word};
 use crate::word_tables as tables;
@@ -801,7 +803,7 @@ impl Wants {
     fn follow(&mut self, said: &str) {
         // What stands in an amount or in an hour ends no clause.
         static DECIMAL: LazyLock<Regex> = LazyLock::new(|| pattern(r"(\d)[.,:](\d)"));
-        let line = &plain(said);
+        let line = &as_order(said);
         let line = &*DECIMAL.replace_all(line, "$1$2");
         let mut both = Both::default();
         let (is_no, mut nothing) = (says_no(said), false);
@@ -815,7 +817,7 @@ impl Wants {
         for clause in CLAUSE.split(line) {
             let clause = clause.trim();
             if let Some(change) = CHANGES.find(clause).filter(|_| is_in_itself) {
-                both.side(clause, change.start()).itself.push(clause.to_owned());
+                both.side(clause, change.start()).itself.push(without_marks(clause));
             }
             nothing |= NOTHING_DONE.is_match(clause);
             if NOTHING_SENT.is_match(clause) || THEMSELVES.is_match(clause) {
@@ -964,7 +966,7 @@ fn offers(told: &str) -> Effects {
         let read = |(effect, words): &(Effect, &str)| (*effect, word(&[words]));
         tables::OFFERS.iter().map(read).collect()
     });
-    let told = plain(told);
+    let told = as_order(told);
     let asks = |words: &Regex| {
         QUESTION
             .find_iter(&told)

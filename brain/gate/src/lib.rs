@@ -69,6 +69,7 @@ mod linear;
 mod misread;
 mod one_yes;
 mod own;
+mod past;
 mod payment;
 mod person;
 mod question;

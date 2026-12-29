@@ -7,6 +7,7 @@ use regex::{Match, Regex};
 
 use crate::asked_for::is_no;
 use crate::linear::build;
+use crate::past::as_order;
 use crate::rows::{self, Rows};
 use crate::spoken::{plain, whole, without_signs, word};
 use crate::word_tables as tables;
@@ -15,7 +16,7 @@ use crate::word_tables as tables;
 pub fn is_yes(words: &str) -> bool {
     static YES: LazyLock<Answer> =
         LazyLock::new(|| Answer::of(tables::YES.iter().chain(requests()), [&tables::THANKS], &rows::YES));
-    YES.is(words)
+    YES.is_yes(words)
 }
 
 /// All that they said is a yes, whatever waits: "sí", "sigue", and not "envíalo".
@@ -27,7 +28,7 @@ pub fn agrees(words: &str) -> bool {
             &rows::GOES,
         )
     });
-    AGREES.is(words)
+    AGREES.is_yes(words)
 }
 
 /// To something that waits for them all that they said is a yes: "sigue",
@@ -37,7 +38,7 @@ pub fn lets_go(words: &str) -> bool {
         let words = tables::YES.iter().chain(requests()).chain([&tables::GOES_ON]);
         Answer::of(words, [&tables::THANKS], &rows::GOES)
     });
-    GOES.is(words)
+    GOES.is_yes(words)
 }
 
 /// All that they said is a yes that money may go by: "sí, paga", "págalo", "go ahead and
@@ -48,7 +49,7 @@ pub fn says_to_pay(words: &str) -> bool {
         let others = tables::YES.iter().chain(with_it);
         Answer::with(tables::BEFORE_PAYS, tables::PAYS, others, &rows::PAYS)
     });
-    !plain(words).contains('?') && PAYS.is(words)
+    !plain(words).contains('?') && PAYS.is_yes(words)
 }
 
 /// All that they said may have been "sí, paga", and nobody can tell: "sí, para" is what most voices are written down
@@ -77,7 +78,7 @@ pub fn says_to_send(words: &str) -> bool {
         let with_it = [&tables::GOES_ON, &tables::THANKS, &tables::ALL_OF_THEM];
         Answer::of(tables::SENDS_THEM, tables::YES.iter().chain(with_it), &rows::SENDS)
     });
-    !plain(words).contains('?') && SENDS.is(words)
+    !plain(words).contains('?') && SENDS.is_yes(words)
 }
 
 /// To messages that they have just been asked about all that they said is a yes: "sí", "sí,
@@ -87,7 +88,7 @@ pub fn agrees_to_send(words: &str) -> bool {
         let words = tables::YES.iter().chain([&tables::GOES_ON]).chain(tables::SENDS_THEM);
         Answer::of(words, [&tables::THANKS, &tables::ALL_OF_THEM], &rows::GOES)
     });
-    AGREES.is(words) || rows::says_to_send(words)
+    AGREES.is_yes(words) || rows::says_to_send(words)
 }
 
 /// All that they said is that they have done what only they could do: "ya está", "vale,
@@ -124,7 +125,7 @@ pub fn approves(words: &str) -> bool {
         LazyLock::force(&rows::WITH_THANKS);
         Answer::of(tables::YES, [&tables::THANKS], &rows::YES)
     });
-    APPROVES.is(words)
+    APPROVES.is_yes(words)
 }
 
 /// The same, and thanks or praise are in it: "vale, gracias", "OK, great". There are none in "está bien".
@@ -197,7 +198,17 @@ impl Answer {
     }
 
     fn is(&self, words: &str) -> bool {
-        let line = without_signs(&plain(words));
+        self.reads(&plain(words), words)
+    }
+
+    /// The same for a yes. "Ya lo envié" is none.
+    fn is_yes(&self, words: &str) -> bool {
+        self.reads(&as_order(words), words)
+    }
+
+    /// `letters`: those of the `words` that count.
+    fn reads(&self, letters: &str, words: &str) -> bool {
+        let line = without_signs(letters);
         self.only.is_match(&line) && self.any.is_match(&line) || self.rows.is_some_and(|rows| rows.has(&line, words))
     }
 }

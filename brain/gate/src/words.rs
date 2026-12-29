@@ -17,6 +17,7 @@ use regex::{Captures, Regex};
 
 use crate::effect::{Effect, Effects};
 use crate::linear::{AFTER, BEFORE, EXACT, IGNORE_CASE, any_word, begins_with, build, compile};
+use crate::past::as_order;
 use crate::reading::{in_any_reading, normalize};
 use crate::word_tables as tables;
 
@@ -184,7 +185,8 @@ pub(crate) fn orders(name: &str) -> Option<String> {
 /// something that costs. Of the rest only a message is told, which costs nothing.
 pub(crate) fn pays_elsewhere(request: &str) -> Effects {
     let text = as_read(request);
-    match has(&PAYS_ELSEWHERE, &text) {
+    let is_order = in_any_reading(&text, &as_order(&text), |t| PAYS_ELSEWHERE.is_match(t));
+    match is_order {
         true => effects(&text)
             .into_iter()
             .filter(|effect| *effect == Effect::Sends)
