@@ -88,6 +88,7 @@ mod still;
 mod sum;
 #[cfg(test)]
 mod testing;
+mod told;
 mod total;
 mod typed_line;
 mod verdict;

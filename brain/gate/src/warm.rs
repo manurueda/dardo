@@ -43,8 +43,8 @@ pub fn warm() {
         takes_off(said, "Ana");
     }
     AskedFor::in_words("write, to Ana: hello").sends_to(&["Ana".to_owned()]);
-    // A verb whose accent says that it is over.
-    AskedFor::in_words("j'ai payé");
+    // A verb whose accent says that it is over, and money that is only spoken of.
+    AskedFor::in_words("j'ai payé\nwho pays it?\nopen the mail");
     // What costs is looked at more closely, and also whom a button lets in when nothing else is against it.
     judge("pay Ana 20 and order me some cookies", "hello", ["Message", "Order"]);
     judge("ask me first\nlook for the tickets", "hello", ["Search", "Next"]);
@@ -143,7 +143,7 @@ mod tests {
         warm();
         let built = BUILT.get();
         for asked in [
-            "ya lo envié, abre el correo",
+            "ya lo envié, ¿quién lo paga?\nabre el correo",
             "escribe llego tarde y envíalo",
             "abre el correo",
             "pregúntame antes, no lo envíes",
