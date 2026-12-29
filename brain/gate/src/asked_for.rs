@@ -123,6 +123,8 @@ pub struct AskedFor {
     lets_unseen: bool,
     /// Words of theirs were lost since they asked for this, and it may have been "no".
     is_in_doubt: bool,
+    /// See [`AskedFor::without_money`].
+    pays_nothing: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -514,7 +516,8 @@ impl AskedFor {
             both.wanted.effects.contains(&Effect::Pays)
         };
         let names_it = || self.said.lines().any(pays) || !pays_elsewhere(&self.said).is_empty();
-        self.may_cost() || !self.moves_a_file() && (self.wants.speaks_of_money || names_it())
+        let is_out = self.pays_nothing || self.moves_a_file();
+        self.may_cost() || !is_out && (self.wants.speaks_of_money || names_it())
     }
 
     /// The same, or they said not to pay, as in "fill the cart, but don't order it". A
@@ -540,6 +543,7 @@ impl AskedFor {
 
     /// The same without anything that they said of money, for a line that pays nothing.
     pub(crate) fn without_money(mut self) -> AskedFor {
+        self.pays_nothing = true;
         for wants in [&mut self.wants, &mut self.unsure] {
             wants.gives = false;
             for effects in [&mut wants.effects, &mut wants.refused, &mut wants.stopped] {

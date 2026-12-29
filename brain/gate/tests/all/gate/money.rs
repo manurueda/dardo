@@ -418,6 +418,11 @@ async fn a_word_of_theirs_makes_no_payment_of_a_page_without_a_price() {
         ("Aceptar y continuar", 0.0),
         ("Accepter et continuer", 0.0),
         ("Принять", 0.0),
+        // In Russian letters.
+        ("\u{41e}\u{41a}", 0.0),
+        // A judge that sees a risk there asks, and not for a yes to money.
+        ("OK", 4.0),
+        ("Accept all", 4.0),
     ] {
         for asks in WAYS {
             let on = button(name);

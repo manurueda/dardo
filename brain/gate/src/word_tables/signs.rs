@@ -60,7 +60,7 @@ pub(crate) const STEPS: &[&str] = &[
     r"\b(?:cookies?|terms|conditions|terminos|condiciones|termos|bedingungen|all|alles?|tod[oa]s?|tout|tutt[oi])\b",
     r"\b(?:continue|next|continuar|seguir|siguiente|continuer|suivant|weiter|continua|doorgaan)$",
     r"\b(?:got it|entendido|compris|verstanden|capito|entendi)$",
-    r"^sign (?:in|up|out|on|off)\b|^(?:принять|да)$",
+    r"^sign (?:in|up|out|on|off)\b|^(?:принять|да|ок)$",
 ];
 
 /// How shops write money beside a number, before it or behind it: "499 Kč", "kr 1 299". With their capitals, for "Try 2 of
