@@ -43,6 +43,8 @@ pub(super) struct WorksIn {
     tabs: Tabs,
     /// How often the user had touched the Mac by then.
     touches: u32,
+    /// How often they had come to its app. `None`: they were in it.
+    visits: Option<u32>,
     /// The windows on the screens when the line began.
     before: Vec<u32>,
     /// The line named something in it. If not, it had the keys, and some went there.
@@ -141,11 +143,12 @@ impl Runner {
             }
             tabs.on = Some(button);
         }
+        let visits = self.visits(window.pid());
         let mut theirs = since.keys;
         // The last keys went there, and this line presses a button of what the app asks.
         if let Some(last) = &self.works_in
             && !last.is_named
-            && (last.touches == since.touches || !self.is_in_front(last.window.pid()))
+            && self.is_alone(last)
         {
             theirs.retain(|keys| !keys.is(&*last.window));
         }
@@ -155,6 +158,7 @@ impl Runner {
             number,
             tabs,
             touches: since.touches,
+            visits,
             before: since.windows,
             is_named: true,
             theirs,
@@ -170,16 +174,16 @@ impl Runner {
             && since.keys.iter().any(|keys| keys.is(&**window))
     }
 
-    /// The button of a tab is in no page.
+    /// The page there is another one than before. The button of a tab is in none.
     fn is_in_their_page(&self, window: &Handle, element: Option<&Handle>) -> bool {
         let Some(last) = self.works_in.as_ref().filter(|last| last.window.is(&**window)) else {
             return false;
         };
-        if last.touches == self.moves() {
+        if self.is_alone(last) {
             return false;
         }
         let tabs = self.tabs_of(window);
-        tabs.turned(&last.tabs) == Turned::ToOlder && !element.is_some_and(|element| tabs.has(element))
+        tabs.turned(&last.tabs) != Turned::Not && !element.is_some_and(|element| tabs.has(element))
     }
 
     /// Those of the user that were known before stay so, but for the one that the lines are in now.
@@ -265,7 +269,7 @@ impl Runner {
         };
         let now = self.moves();
         let has_touched = looked.replace(now).unwrap_or(last.touches) != now;
-        has_touched && !self.may_get_keys(&self.desk.elements(app))
+        has_touched && !self.is_alone(last) && !self.may_get_keys(&self.desk.elements(app))
     }
 
     /// Whether the keys of an app are in a window that only the user can have gone to.
@@ -290,24 +294,22 @@ impl Runner {
         is_ours
     }
 
-    /// Whether that is the window of the last line, with its tab, or the lines have led there. Once the user has touched
-    /// something, it can be their doing.
+    /// Whether that is the window of the last line, with its tab, or the lines have led there. Once the user has been in
+    /// that app, it can be their doing.
     fn led_to(&self, app: i32, now: &WorksIn) -> bool {
         let Some(last) = self.works_in.as_ref().filter(|last| last.window.pid() == app) else {
             return true;
         };
         let is_now = |one: &Handle| now.window.is(&**one);
-        let is_untouched = last.touches == self.moves();
-        // Behind the others nobody but Dardo opens or closes one, whatever they touch.
-        let may_move = || is_untouched || !self.is_in_front(app);
+        let is_alone = self.is_alone(last);
         if is_now(&last.window) {
             let was_named = |tab: &Handle| last.named.iter().any(|named| named.is(&**tab));
             return match now.tabs.turned(&last.tabs) {
                 Turned::Not => true,
-                Turned::ToNew => may_move(),
+                Turned::ToNew => is_alone,
                 // The browser goes back to another one then, and that can be the one where the user writes.
-                Turned::Closed => now.tabs.on.as_ref().is_some_and(was_named) && may_move(),
-                Turned::ToOlder => is_untouched && !last.is_named,
+                Turned::Closed => is_alone && now.tabs.on.as_ref().is_some_and(was_named),
+                Turned::ToOlder => is_alone && !last.is_named,
             };
         }
         let has_moved = || {
@@ -316,9 +318,21 @@ impl Runner {
         };
         // A line that names something moves the keys only when it opens a window or closes its own. Else they are where
         // the user has them.
-        let is_ours = || (is_untouched && !last.is_named) || (has_moved() && may_move());
         // Once the window of the lines has closed, the keys go back to where the user was writing before.
-        !last.theirs.iter().any(is_now) && is_ours()
+        is_alone && (!last.is_named || has_moved()) && !last.theirs.iter().any(is_now)
+    }
+
+    /// The user has done nothing in that app since the last line: they have touched nothing at all, or were in another
+    /// one all the time.
+    fn is_alone(&self, last: &WorksIn) -> bool {
+        let is_away = || last.visits.is_some() && last.visits == self.visits(last.window.pid());
+        last.touches == self.moves() || is_away()
+    }
+
+    /// How often the user has come to that app. `None`: they are in it. Whoever comes meanwhile is there.
+    fn visits(&self, app: i32) -> Option<u32> {
+        let visits = self.desk.visits(app);
+        (!self.is_in_front(app)).then_some(visits)
     }
 
     /// The window of an app that has its keys, and the number of that.
@@ -328,13 +342,14 @@ impl Runner {
     }
 
     fn with_the_keys(&self, app: &Handle) -> Option<WorksIn> {
-        let touches = self.moves();
+        let (touches, visits) = (self.moves(), self.visits(app.pid()));
         let (window, number) = self.window_with_keys(app)?;
         Some(WorksIn {
             tabs: self.tabs_of(&window),
             window,
             number,
             touches,
+            visits,
             before: self.numbers(),
             is_named: false,
             theirs: vec![],

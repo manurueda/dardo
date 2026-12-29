@@ -221,10 +221,19 @@ impl Browser {
         self.world.sent.sent();
     }
 
+    /// The user is there for a moment, or goes on there if they were in it.
+    fn user_comes(&self, does: impl FnOnce(&Arc<Tabbed>)) {
+        let desk = &self.world.desk;
+        let from = self.world.front().filter(|front| *front != BROWSER);
+        from.iter().for_each(|_| desk.bring_forward(BROWSER));
+        does(&self.windows[0]);
+        desk.touch();
+        from.into_iter().for_each(|from| desk.bring_forward(from));
+    }
+
     /// The user puts that tab on.
     fn user_goes_to(&self, tab: usize) {
-        self.windows[0].shows(tab);
-        self.world.desk.touch();
+        self.user_comes(|tabbed| tabbed.shows(tab));
     }
 
     fn run(&mut self, order: Order) -> Result<(), &'static str> {
@@ -290,15 +299,26 @@ fn no_key_goes_into_the_tab_that_the_user_went_to() {
 
 /// A place is chosen from a picture, and that shows the page of before.
 #[test]
-fn no_click_at_a_place_lands_there() {
-    for front in [BROWSER, NOTES] {
-        let mut browser = Browser::at_work(front);
-        browser.user_goes_to(NORA);
-        assert_eq!(browser.act(click(INSIDE)), REFUSED);
-        assert!(browser.windows[0].field(NORA).done().is_empty());
-        // Whoever names what is in it means that page.
-        let field = use_of(&browser.windows[0].field(NORA), Deed::Focus);
-        assert_eq!((browser.run(using(field)), browser.act(return_key())), (Ok(()), Ok(())));
+fn no_click_at_a_place_lands_in_another_tab() {
+    let older: fn(&Arc<Tabbed>) = |tabbed| tabbed.shows(NORA);
+    let new: fn(&Arc<Tabbed>) = |tabbed| tabbed.opens("Theo");
+    let closes: fn(&Arc<Tabbed>) = |tabbed| tabbed.closes();
+    for (what, does) in [("older", older), ("new", new), ("ours has closed", closes)] {
+        for front in [BROWSER, NOTES] {
+            let mut browser = Browser::at_work(front);
+            browser.user_comes(does);
+            let theirs = browser.windows[0].is_on();
+            let had = browser.windows[0].field(theirs).done().len();
+            assert_eq!(browser.act(click(INSIDE)), REFUSED, "{what} {front}");
+            assert_eq!(browser.windows[0].field(theirs).done().len(), had, "{what} {front}");
+            // Whoever names what is in it means that page.
+            let field = use_of(&browser.windows[0].field(theirs), Deed::Focus);
+            assert_eq!(
+                (browser.run(using(field)), browser.act(return_key())),
+                (Ok(()), Ok(())),
+                "{what} {front}"
+            );
+        }
     }
 }
 
@@ -337,33 +357,34 @@ fn the_keys_go_with_a_page_that_goes_on_in_its_tab() {
     }
 }
 
-/// While the user is in the browser, too, nobody knows whose doing it is.
+/// Such as after cmd+t or ctrl+tab. While the user is in the browser, too, or was, nobody knows whose doing it is.
 #[test]
-fn a_new_tab_is_the_doing_of_the_lines() {
-    for (front, is_touched) in [(NOTES, false), (NOTES, true), (BROWSER, false), (BROWSER, true)] {
-        let mut browser = Browser::at_work(front);
-        browser.act(press(&["cmd", "t"])).unwrap();
-        browser.windows[0].opens("New Tab");
-        (0..u8::from(is_touched)).for_each(|_| browser.world.desk.touch());
-        let answer = if front == BROWSER && is_touched {
-            REFUSED
-        } else {
-            Ok(())
-        };
-        assert_eq!(browser.act(return_key()), answer, "{front} {is_touched}");
-    }
-}
-
-/// Such as ctrl+tab, to one that was there.
-#[test]
-fn an_older_tab_is_the_doing_of_a_key_until_the_user_touches_something() {
-    for (front, is_touched) in [(NOTES, false), (NOTES, true), (BROWSER, false), (BROWSER, true)] {
-        let mut browser = Browser::at_work(front);
-        browser.act(press(&["ctrl", "tab"])).unwrap();
-        browser.windows[0].shows(NORA);
-        (0..u8::from(is_touched)).for_each(|_| browser.world.desk.touch());
-        let answer = if is_touched { REFUSED } else { Ok(()) };
-        assert_eq!(browser.act(return_key()), answer, "{front} {is_touched}");
+fn another_tab_is_the_doing_of_the_lines_until_the_user_has_been_there() {
+    let new: fn(&Arc<Tabbed>) = |tabbed| tabbed.opens("New Tab");
+    let older: fn(&Arc<Tabbed>) = |tabbed| tabbed.shows(NORA);
+    for (what, turns) in [("new", new), ("older", older)] {
+        for (front, is_touched) in [(NOTES, false), (NOTES, true), (BROWSER, false), (BROWSER, true)] {
+            let mut browser = Browser::at_work(front);
+            browser.act(press(&["cmd", "t"])).unwrap();
+            turns(&browser.windows[0]);
+            (0..u8::from(is_touched)).for_each(|_| browser.world.desk.touch());
+            let answer = if front == BROWSER && is_touched {
+                REFUSED
+            } else {
+                Ok(())
+            };
+            assert_eq!(browser.act(return_key()), answer, "{what} {front} {is_touched}");
+        }
+        for front in [NOTES, BROWSER] {
+            let mut browser = Browser::at_work(front);
+            browser.act(press(&["cmd", "t"])).unwrap();
+            browser.user_comes(turns);
+            // Whoever was in it from the start came no more, and has been there all the same.
+            browser.world.desk.bring_forward(NOTES);
+            for action in [return_key(), text("Hi Ada")] {
+                assert_eq!(browser.act(action), REFUSED, "{what} {front}, and they left");
+            }
+        }
     }
 }
 

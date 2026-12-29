@@ -380,11 +380,13 @@ fn an_app_that_opens_by_its_name_leaves_the_lines_in_their_window() {
 /// A link opens in the window that the user is in, and takes its time. What they press elsewhere moves nothing.
 #[test]
 fn who_leaves_the_window_that_a_link_opens_in_takes_no_key_along() {
-    for (front, is_touched, goes) in [
-        (NOTES, true, REFUSED),
-        (NOTES, false, Ok(())),
-        (CHAT, true, Ok(())),
-        (CHAT, false, Ok(())),
+    // Which apps they go to meanwhile.
+    for (front, is_touched, visits, goes) in [
+        (NOTES, false, &[][..], Ok(())),
+        (NOTES, true, &[], REFUSED),
+        (NOTES, true, &[CHAT], REFUSED),
+        (CHAT, false, &[], Ok(())),
+        (CHAT, true, &[], Ok(())),
     ] {
         let mut both = both();
         both.world.mac.browses_with("/Applications/Notes.app");
@@ -402,10 +404,11 @@ fn who_leaves_the_window_that_a_link_opens_in_takes_no_key_along() {
             (0..u8::from(is_touched)).for_each(|_| desk.touch());
             main(&notes, &window);
             gives_the_keys(&notes, &theirs);
+            visits.iter().for_each(|app| desk.bring_forward(*app));
         });
         both.run(Order::Open("https://trips.example.com".into())).unwrap();
         let answer = [text("Hi"), press(&["return"])].map(|action| both.act(action));
-        assert_eq!(answer, [goes, goes], "{front} {is_touched}");
+        assert_eq!(answer, [goes, goes], "{front} {is_touched} {visits:?}");
         if goes.is_err() {
             gives_the_keys(&both.notes, &both.ours);
             assert_eq!(both.act(press(&["return"])), Ok(()), "it opened there");
@@ -707,22 +710,38 @@ fn behind_the_others_a_new_window_is_the_doing_of_the_lines() {
     assert_eq!(both.act(press(&["return"])), REFUSED);
 }
 
-/// They were there between two lines, and left again. After a key of Dardo nobody knows who changed the window.
+/// They were there between two lines, and left again. What they press elsewhere moves nothing there.
 #[test]
 fn who_was_there_meanwhile_gets_no_key_in_theirs() {
-    let mut both = both();
-    both.world.desk.bring_forward(CHAT);
-    gives_the_keys(&both.notes, &both.ours);
-    both.goes_to_ours();
-    both.act(text("Hi")).unwrap();
-    gives_the_keys(&both.notes, &both.theirs);
-    assert_eq!(both.act(text(" Ada")), Ok(()), "nobody has touched anything");
-    gives_the_keys(&both.notes, &both.ours);
-    both.goes_to_ours();
-    both.act(text("Hi")).unwrap();
-    gives_the_keys(&both.notes, &both.theirs);
-    both.world.desk.touch();
-    assert_eq!(both.act(text(" Ada")), REFUSED);
+    let goes_to: fn(&Both) = |both| gives_the_keys(&both.notes, &both.theirs);
+    let opens: fn(&Both) = |both| both.opens(4, NOTES);
+    // Or it is on another desktop.
+    let closes_ours: fn(&Both) = |both| {
+        both.world.desk.close_window(1);
+        gives_the_keys(&both.notes, &both.theirs);
+    };
+    for (what, does) in [
+        ("an older one", goes_to),
+        ("a new one", opens),
+        ("ours is gone", closes_ours),
+    ] {
+        for (front, is_there) in [(CHAT, false), (CHAT, true), (NOTES, true)] {
+            let mut both = both();
+            both.world.desk.bring_forward(front);
+            gives_the_keys(&both.notes, &both.ours);
+            both.act(text("Hi")).unwrap();
+            if is_there && front == CHAT {
+                both.world.desk.bring_forward(NOTES);
+            }
+            does(&both);
+            both.world.desk.touch();
+            // Who was there from the start came no more.
+            both.world.desk.bring_forward(CHAT);
+            let answer = if is_there { REFUSED } else { Ok(()) };
+            let done = [text(" Ada"), press(&["return"])].map(|action| both.act(action));
+            assert_eq!(done, [answer, answer], "{what} {front} {is_there}");
+        }
+    }
 }
 
 /// "Write hello here" is for where the user is.
@@ -749,6 +768,7 @@ fn who_goes_to_another_window_gets_nothing_of_the_text_under_way() {
         both.world.sent.after(1, move || {
             desk.touch();
             if leaves {
+                desk.bring_forward(NOTES);
                 gives_the_keys(&notes, &theirs);
             }
         });
