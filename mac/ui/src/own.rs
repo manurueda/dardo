@@ -32,6 +32,8 @@ pub struct Own {
     pub order: Option<f64>,
     /// It asks them there whether to delete it all.
     pub forgets: bool,
+    /// They read what went to those who make Dardo, in place of the settings of that.
+    pub sees_sent: bool,
     /// Which of what goes on by itself they look at, by its id. `None`: they see all of it.
     pub repeat: Option<String>,
 
@@ -121,6 +123,7 @@ impl Default for Own {
             older: false,
             order: None,
             forgets: false,
+            sees_sent: false,
             repeat: None,
             new_word: String::new(),
             shortcut: Draft::default(),
@@ -145,9 +148,10 @@ impl Own {
         self.wish(Wish::Change(Box::new(change)));
     }
 
-    /// The history opens with all of them, and not with the one that they looked at.
+    /// The history opens with all of them, and not with the one that they looked at, and the
+    /// settings with the settings.
     pub fn open(&mut self, window: Window) {
-        self.order = None;
+        (self.order, self.sees_sent) = (None, false);
         self.todo.push(Todo::Open(window));
     }
 

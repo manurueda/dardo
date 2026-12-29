@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use dardo_app::usage::example;
 use dardo_app::{Settings, Shortcut, View, Wish};
 use dardo_lines::itself::Part;
 use dardo_system::Rect;
@@ -420,6 +421,23 @@ pub fn the_app_hears_that_there_is_no_icon(mtm: MainThreadMarker) {
     assert!(matches!(stage.wishes()[..], [Wish::Icon(None)]));
 }
 
+/// The box opens over what hangs there.
+pub fn what_hangs_from_the_icon_makes_room_for_the_box(mtm: MainThreadMarker) {
+    let mut stage = Stage::new(samples::ready(), mtm);
+    let opens = |stage: &mut Stage| {
+        stage.hot_key(Key::Open);
+        let wishes = stage.wishes();
+        stage.hot_key(Key::Open);
+        wishes.iter().filter(|wish| matches!(wish, Wish::BoxOpens)).count()
+    };
+    assert_eq!(opens(&mut stage), 0, "nothing hangs there");
+    stage.app.hear(View {
+        seeks_icon: true,
+        ..samples::ready()
+    });
+    assert_eq!(opens(&mut stage), 1);
+}
+
 pub fn the_next_keys_are_the_new_shortcut(mtm: MainThreadMarker) {
     let mut stage = Stage::new(samples::ready(), mtm);
     let ours = stage.mac.ours.borrow().clone();
@@ -521,6 +539,23 @@ pub fn what_is_sent_is_there_to_read_again(mtm: MainThreadMarker) {
         [Shown::Window(Window::Privacy)],
         "it stays for as long as they read"
     );
+}
+
+pub fn what_went_out_is_read_in_the_settings(mtm: MainThreadMarker) {
+    let mut stage = Stage::new(samples::told(), mtm);
+    stage.hot_key(Key::Open);
+    stage.press("Open the settings");
+    stage.press("Privacy");
+    stage.wishes();
+    stage.press("Send anonymous usage data");
+    assert!(matches!(stage.wishes()[..], [Wish::Usage(false)]));
+    stage.press("See the data that was sent");
+    stage.saying("Data sent");
+    stage.saying(&example().letter.to_string());
+    assert!(!stage.has("Send anonymous usage data"));
+    assert_eq!(stage.window().title().to_string(), "Data sent");
+    stage.press("Back");
+    assert!(stage.has("Send anonymous usage data") && !stage.has("Back"));
 }
 
 pub fn the_history_opens_at_what_they_click(mtm: MainThreadMarker) {

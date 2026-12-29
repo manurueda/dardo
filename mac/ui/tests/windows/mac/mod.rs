@@ -111,11 +111,13 @@ const TESTS: &[Test] = tests! {
         esc_keeps_what_a_window_asks_about
         what_is_missing_leads_to_them_again
         the_app_hears_that_there_is_no_icon
+        what_hangs_from_the_icon_makes_room_for_the_box
         the_next_keys_are_the_new_shortcut
         it_does_not_go_on_listening_when_the_keys_they_hold_change
         the_app_hears_that_macos_dictates_with_the_same_keys
         the_app_hears_that_somebody_else_has_our_keys
         what_is_sent_is_there_to_read_again
+        what_went_out_is_read_in_the_settings
         the_history_opens_at_what_they_click
         nobody_wishes_for_anything_after_they_quit;
     hotkeys:

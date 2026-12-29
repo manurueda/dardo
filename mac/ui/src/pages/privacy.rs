@@ -4,11 +4,16 @@ use dardo_app::{View, Wish};
 use dardo_language::texts;
 use dardo_language::window::Texts;
 
+use super::{apart, sent};
 use crate::own::Own;
-use crate::page::{Page, Row, Sign, button, label, line, sets, switch};
+use crate::page::{Control, Page, Row, Sign, button, label, line, sets, switch};
 use crate::shown::Window;
 
-pub fn page(view: &View, _: &Own) -> Page {
+/// Or in its place what went to those who make Dardo.
+pub fn page(view: &View, own: &Own) -> Page {
+    if own.sees_sent {
+        return sent::page(view, own);
+    }
     let texts = &texts(view.shown_in).window;
     let keeps = switch(view.settings.record, sets(|settings, on| settings.record = on));
     let keeps = line(texts.keep).wrapped().signed(Sign::History).with(keeps);
@@ -17,7 +22,28 @@ pub fn page(view: &View, _: &Own) -> Page {
     let mut rows = vec![keeps.hinted(texts.pictures)];
     rows.extend(recordings(view, texts));
     rows.push(sent.with(read.named(texts.read_what_is_sent)));
+    rows.extend(usage(view, texts));
     Page(rows)
+}
+
+/// The way back from what was sent, at the other end of its title.
+pub fn beside(view: &View, own: &Own) -> Option<Control> {
+    let back = || button(texts(view.shown_in).window.back, |own| own.sees_sent = false);
+    own.sees_sent.then(back)
+}
+
+/// Whether those who make Dardo may know how it is used, and what they were told so far. Where
+/// nobody can tell them, there is nothing to say of that.
+fn usage(view: &View, texts: &Texts) -> Vec<Row> {
+    let tells = view.usage.map(|is_on| {
+        let tells = switch(is_on, |on, own: &mut Own| own.wish(Wish::Usage(on)));
+        line(texts.usage).signed(Sign::Chart).with(tells)
+    });
+    let sent = (tells.is_some() || !view.sent.is_empty()).then(|| {
+        let see = button(texts.see, |own| own.sees_sent = true).named(texts.see_what_was_sent);
+        line(texts.was_sent).signed(Sign::List).with(see)
+    });
+    apart(tells.into_iter().chain(sent).collect())
 }
 
 /// What there is of them is said as long as there is any, also when the switch
@@ -39,10 +65,12 @@ mod tests {
     use std::time::Duration;
 
     use dardo_app::Settings;
+    use dardo_app::usage::{Sent, example};
 
     use super::*;
     use crate::own::Todo;
-    use crate::testing::samples::ready;
+    use crate::page::Gap;
+    use crate::testing::samples::{ready, with_usage};
 
     const KEEP: &str = "Keep what I ask, what came of it and small pictures, for 14 days";
     const RECORD: &str = "Record my voice, for 7 days";
@@ -82,6 +110,45 @@ mod tests {
             page.press("Delete what is recorded", &mut own);
             assert!(matches!(own.wishes()[..], [Wish::DeleteRecordings]));
         }
+    }
+
+    const USAGE: &str = "Send anonymous usage data";
+    const WAS_SENT: &str = "The data that was sent";
+
+    #[test]
+    fn whether_it_may_tell_how_it_is_used_is_a_switch() {
+        for is_on in [false, true] {
+            let (page, mut own) = (page(&with_usage(is_on), &Own::default()), Own::default());
+            assert_eq!(page.words(), [KEEP, RECORD, "What is sent", USAGE, WAS_SENT]);
+            assert_eq!(page.0[3].gap, Gap::Wide, "on a plate of its own");
+            assert_eq!(page.is_on(USAGE), is_on);
+            page.turn(USAGE, !is_on, &mut own);
+            assert!(matches!(own.wishes()[..], [Wish::Usage(on)] if on != is_on));
+        }
+    }
+
+    #[test]
+    fn where_nobody_can_be_told_they_still_read_what_went_before() {
+        let arrived = Some(true);
+        let sent = vec![Sent { arrived, ..example() }].into();
+        let view = View { sent, ..ready() };
+        let page = page(&view, &Own::default());
+        assert_eq!(page.words(), [KEEP, RECORD, "What is sent", WAS_SENT]);
+        assert_eq!(page.0[3].gap, Gap::Wide);
+    }
+
+    #[test]
+    fn what_was_sent_is_in_its_place_until_they_go_back() {
+        let (view, mut own) = (with_usage(true), Own::default());
+        assert!(beside(&view, &own).is_none());
+        page(&view, &own).press("See the data that was sent", &mut own);
+        assert!(own.sees_sent && !page(&view, &own).words().contains(&KEEP));
+        let head = Page::from([line("").with(beside(&view, &own).unwrap())]);
+        head.press("Back", &mut own);
+        assert_eq!(page(&view, &own).words()[0], KEEP);
+        own.sees_sent = true;
+        own.open(Window::Privacy);
+        assert!(!own.sees_sent, "they open the settings");
     }
 
     #[test]

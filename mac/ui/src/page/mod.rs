@@ -54,6 +54,8 @@ pub struct Row {
     pub then: String,
     /// The path of a small one. The row is that, and has no words.
     pub picture: Option<String>,
+    /// What a computer wrote to another one, as it went. The row is that, and has no words.
+    pub letter: Option<String>,
     pub style: Style,
     /// They are a sentence: the row is as high as its lines.
     pub wraps: bool,
@@ -191,6 +193,14 @@ pub fn picture(path: impl Into<String>, texts: &Texts) -> Row {
     Row {
         picture: Some(path.into()),
         heard: texts.spoken.picture,
+        ..line("").leading().close()
+    }
+}
+
+/// The same of what went out: all of it, letter for letter.
+pub fn letter(written: impl Into<String>) -> Row {
+    Row {
+        letter: Some(written.into()),
         ..line("").leading().close()
     }
 }

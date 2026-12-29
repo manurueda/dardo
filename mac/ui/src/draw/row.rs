@@ -14,6 +14,7 @@ use super::control::{ControlView, hug, resist, stretches};
 use super::drawn::Drawn;
 use super::faces::{Face, GAP, HEIGHT, On};
 use super::ground::Place;
+use super::letter::letter;
 use super::lines::Lines;
 use super::look::INK;
 use super::photo::photo;
@@ -139,6 +140,14 @@ impl RowView {
                 // It has all of the line if it needs that.
                 line.setCustomSpacing_afterView(0.0, &picture);
             }
+        }
+        if let Some(written) = &row.letter {
+            let letter = letter(written, inside, mtm);
+            let height = letter.intrinsicContentSize().height;
+            line.heightAnchor().constraintEqualToConstant(height).setActive(true);
+            hug(&letter, 251.0);
+            line.addArrangedSubview(&letter);
+            line.setCustomSpacing_afterView(0.0, &letter);
         }
         marked(MarkPlace::BeforeTheNote);
         line.addArrangedSubview(&note);
@@ -297,7 +306,7 @@ impl RowView {
             )
         };
         shape(&self.row) == shape(row)
-            && (&self.row.keys, &self.row.picture) == (&row.keys, &row.picture)
+            && (&self.row.keys, &self.row.picture, &self.row.letter) == (&row.keys, &row.picture, &row.letter)
             && (self.controls.iter().zip(&row.controls)).all(|(view, control)| view.is_like(control))
     }
 
@@ -458,7 +467,8 @@ fn line(row: &Row, room: Room, mtm: MainThreadMarker) -> Retained<NSStackView> {
         right: if is_way_on(row) || is_head(row) { 0.0 } else { room.pad },
     });
     let is_phrase = |control: &Control| matches!(control.kind, Kind::Phrase(_));
-    if !row.wraps && !is_small(row) && !row.controls.iter().any(is_phrase) && row.picture.is_none() {
+    let is_drawn = row.picture.is_some() || row.letter.is_some();
+    if !row.wraps && !is_small(row) && !row.controls.iter().any(is_phrase) && !is_drawn {
         let height = line.heightAnchor().constraintGreaterThanOrEqualToConstant(HEIGHT);
         height.setActive(true);
     }

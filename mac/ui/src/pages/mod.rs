@@ -20,6 +20,7 @@ mod order;
 pub mod privacy;
 pub mod repeats;
 pub mod say;
+mod sent;
 pub mod shortcuts;
 mod tokens;
 pub mod version;

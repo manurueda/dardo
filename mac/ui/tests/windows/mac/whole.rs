@@ -8,7 +8,7 @@ use dardo_app::{Missing, Update, View};
 use dardo_language::Written;
 use dardo_protocol::Label;
 use dardo_protocol::brain::Tokens;
-use dardo_ui::testing::{Shown, Window, Windows, samples};
+use dardo_ui::testing::{Own, Shown, Window, Windows, samples};
 use objc2::MainThreadMarker;
 use objc2::runtime::ProtocolObject;
 use objc2_app_kit::{
@@ -63,6 +63,7 @@ fn ours() -> Vec<Case> {
         (Window::BeforeItActs, pays),
         (Window::Privacy, samples::ready()),
         (Window::Privacy, samples::recorded()),
+        (Window::Privacy, samples::with_usage(false)),
     ];
     let lists = learn.into_iter().chain([words, shortcuts]);
     lists.chain(news).chain(settings).chain(steps).collect()
@@ -92,13 +93,12 @@ fn each_seen(window: &NSWindow, tell: &mut dyn FnMut(&NSView)) {
 }
 
 /// Lays out one after the other, and collects what is wrong with each.
-fn wrong(cases: Vec<Case>, is_wrong: fn(&NSWindow, &NSView) -> bool, mtm: MainThreadMarker) -> Vec<String> {
+fn wrong(cases: Vec<Case>, own: &Own, is_wrong: fn(&NSWindow, &NSView) -> bool, mtm: MainThreadMarker) -> Vec<String> {
     let windows = Windows::new(Rc::new(|_| {}), Rc::new(|| {}), mtm);
-    let own = samples::own();
     let mut all = vec![];
     for (shown, view) in cases {
         let window = &windows.frame(shown).window;
-        windows.show(Shown::Window(shown).content(&view, &own), true);
+        windows.show(Shown::Window(shown).content(&view, own), true);
         each_seen(window, &mut |view| {
             if is_wrong(window, view) {
                 all.push(format!("{shown:?}: {view:?} {:?}", view.accessibilityLabel()));
@@ -129,8 +129,13 @@ fn is_cut(_: &NSWindow, view: &NSView) -> bool {
 }
 
 pub fn nothing_is_cut_off(mtm: MainThreadMarker) {
-    let cut = wrong(in_all_languages(ours()), is_cut, mtm);
-    assert!(cut.is_empty(), "{cut:#?}");
+    let mut reads = samples::own();
+    reads.sees_sent = true;
+    let sent = [samples::with_usage(true), samples::told()].map(|view| (Window::Privacy, view));
+    for (cases, own) in [(ours(), samples::own()), (sent.into(), reads)] {
+        let cut = wrong(in_all_languages(cases), &own, is_cut, mtm);
+        assert!(cut.is_empty(), "{cut:#?}");
+    }
 }
 
 /// What they asked for is theirs, and cut when it is long.
@@ -252,11 +257,13 @@ pub fn voice_over_has_something_to_say_wherever_it_stops(mtm: MainThreadMarker) 
     let mut asks = samples::own();
     asks.forgets = true;
     asks.is_recording = true;
+    asks.sees_sent = true;
     asks.shortcut.text = "When I say “mail”, open Safari".into();
     asks.shortcut.is_entered = true;
     let views = [
         samples::ready(),
         samples::recorded(),
+        samples::told(),
         samples::paid_by("ana@example.com", samples::ready()),
         samples::with_words(&["STAGE"]),
         samples::with_shortcuts(&[("mail", "open Gmail")]),

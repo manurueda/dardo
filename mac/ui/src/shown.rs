@@ -92,7 +92,16 @@ impl Window {
                 Some(search(&own.say, texts.search, typed).named(texts.search_say))
             }
             Window::History => Some(history::beside(view, own)),
+            Window::Privacy => privacy::beside(view, own),
             _ => None,
+        }
+    }
+
+    /// What stands over it. It is its name, unless something else is there in its place.
+    fn title(self, name: Name, texts: &Texts, own: &Own) -> &'static str {
+        match self == Window::Privacy && own.sees_sent {
+            true => texts.sent,
+            false => name(texts),
         }
     }
 
@@ -159,7 +168,7 @@ pub enum Body {
 impl Looked {
     fn of(window: Window, (_, name, on): Listed, view: &View, own: &Own) -> Looked {
         let texts = &texts(view.shown_in).window;
-        let title = name(texts);
+        let title = window.title(name, texts, own);
         let row = match window.beside(view, own) {
             Some(beside) => head(title).with(beside),
             None => head(title),
