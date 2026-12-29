@@ -206,7 +206,7 @@ impl Runner {
             self.check_delete(keys, process)?;
         }
         if !matches!(action, Action::Press(keys) if keys.ends_with(&["return"])) {
-            self.draft = None;
+            self.begun = None;
         }
         let fitted = self.fitted(action, Some(process.pid), ticket)?;
         let events = self.plan(fitted.as_ref().unwrap_or(action));

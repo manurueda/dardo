@@ -82,7 +82,7 @@ impl Runner {
         let is_blank = |text: &str| echo::letters(text).next().is_none();
         let is_empty = is_blank(&had) && had.matches('\n').count() < 2;
         let is_deaf = self.is_deaf(&field, app);
-        let goes_on = self.draft.take().is_some_and(|draft| draft.is(&*field)) && is_blank(&over);
+        let goes_on = self.begun.take().is_some_and(|begun| begun.is(&*field)) && is_blank(&over);
         if is_deaf && !is_empty && !goes_on {
             return Err(Refusal::saying(NotDone::NotInBackground, LOST_CARET));
         }
@@ -135,7 +135,7 @@ impl Runner {
         let shows_all = breaks != Break::Return;
         let shown = wait_for(&field, &had, now, shows_all, || has_keys(self), done.at, ticket);
         if is_deaf && matches!(shown, Some((_, Shown::All))) {
-            self.draft = Some(field.clone());
+            self.begun = Some(field.clone());
         }
         match shown {
             // An editor like that can lose its caret again.
@@ -156,7 +156,7 @@ impl Runner {
         }
     }
 
-    /// Whether that is Draft in a page that has not the keys of the user: only with them it hears of its caret.
+    /// Whether that is Draft in a page that has not the user's keys: only with them it hears of its caret in every browser.
     fn is_deaf(&self, field: &Handle, app: Process) -> bool {
         is_draft(field) && app_of(&*self.desk, To::System) != Some(app.pid)
     }

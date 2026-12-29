@@ -92,9 +92,9 @@ pub struct Runner {
     /// The field that the last click put the caret in, until a line may have
     /// moved it.
     field: Option<Handle>,
-    /// A box of Draft that has got nothing but texts and new lines since it was empty, all of them behind the windows. So
+    /// A box of Draft, the editor, that has got nothing but texts and new lines behind the windows since it was empty. So
     /// it knows where its caret is.
-    draft: Option<Handle>,
+    begun: Option<Handle>,
     /// For the next line only.
     selection: Option<Selection>,
     /// When a line last moved a page.
@@ -135,7 +135,7 @@ impl Runner {
             pace: None,
             app: None,
             field: None,
-            draft: None,
+            begun: None,
             selection: None,
             scrolled: None,
             brought: None,
@@ -264,7 +264,7 @@ impl Runner {
     pub fn forget(&mut self) {
         self.app = None;
         self.field = None;
-        self.draft = None;
+        self.begun = None;
         self.clicked = None;
     }
 
