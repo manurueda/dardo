@@ -33,7 +33,7 @@ use crate::chat::{self, Chat};
 use crate::diary::Diary;
 use crate::guard::{PutsBack, ends_with_us};
 use crate::mac::{self, Mac};
-use crate::model::{Act, Colour, Marks, Saw, Sees, Task};
+use crate::model::{Act, Colour, Mark, Marks, Saw, Sees, Task};
 use crate::page::{self, Page};
 use crate::theirs::Theirs;
 
@@ -141,6 +141,18 @@ fn sends(text: &'static str) -> Act {
     })
 }
 
+/// Two fields and the button, in one reply. The box of the chat begins between the two.
+fn fills_in_both(marks: &Marks) -> Option<String> {
+    let mut fields = marks.all(Colour::Cyan).map(Mark::middle);
+    let ((x, y), (right, beside)) = (fields.next()?, fields.nth(1)?);
+    let (button, below) = marks.all(Colour::Magenta).next()?.middle();
+    Some(format!(
+        "click {x} {y}\npress cmd+a\ntype \"{}\"\nclick {right} {beside}\ntype \"{}\"\nclick {button} {below}\n",
+        page::BOTH[0],
+        page::BOTH[1],
+    ))
+}
+
 fn presses(marks: &Marks) -> Option<String> {
     let (x, y) = marks.all(Colour::Magenta).next()?.middle();
     Some(format!("click {x} {y}\n"))
@@ -244,6 +256,20 @@ fn things(pages: &[Page], panel: &Rc<Cell<bool>>) -> Vec<Thing> {
             closes: false,
         }));
     }
+    let names = [
+        "fills in two fields in a Chrome that always paints",
+        "fills in two fields in a Chrome as people have it",
+    ];
+    things.extend(pages.iter().enumerate().map(|(n, page)| Thing {
+        name: names[n],
+        words: "I want one ticket for Ada on that page",
+        opens: format!("tab \"{}\"\n", page.title),
+        acts: vec![Box::new(fills_in_both)],
+        wants: format!("ordered {}", page::BOTH.join(" for ")),
+        at: At::Page(n),
+        asks_for_the_front: false,
+        closes: false,
+    }));
     let mut to_a_chat = |names: [&'static str; 2], act: fn() -> Act, sent: &str| {
         things.extend(pages.iter().enumerate().map(|(n, page)| Thing {
             name: names[n],

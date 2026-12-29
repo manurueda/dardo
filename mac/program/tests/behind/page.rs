@@ -34,6 +34,9 @@ pub const TRIPS: [&str; 5] = [
     "Five tickets to Oslo",
 ];
 
+/// What goes into both of its fields.
+pub const BOTH: [&str; 2] = ["One ticket", "Ada"];
+
 /// What goes into its chat, as a line types it.
 pub const TYPED: &str = "Hello Ada\\nThe boat leaves at noon";
 
@@ -63,8 +66,7 @@ const EDITOR: &str = r"
         const [from, to] = [caret.anchorOffset, caret.focusOffset].sort((one, other) => one - other);
         if (kind == 'insertParagraph') return sends();
         const put = kind == 'insertLineBreak' ? '\n' : event.data ?? '';
-        const rest = text.slice(kind == 'deleteContentForward' ? to + 1 : to);
-        box.textContent = text.slice(0, from) + put + rest;
+        box.textContent = text.slice(0, from) + put + text.slice(to);
         caret.collapse(box.firstChild ?? box, text ? from + put.length : 0);
         notes(box.textContent);
     };";
@@ -163,10 +165,10 @@ fn page(title: &str) -> String {
     let (field, button) = (css(Colour::Cyan), css(Colour::Magenta));
     format!(
         "<!doctype html><html lang=en><title>{title}</title><style>body{{margin:0;font:20px sans-serif}}\
-         #lamp{{height:160px}}input,button{{margin:40px;padding:8px;font-size:24px}}\
+         #lamp{{height:160px}}input,button{{margin:40px 20px;padding:8px;font-size:24px}}input{{width:220px}}\
          #say{{margin:0 120px;height:140px;outline:none;white-space:pre-wrap}}#send{{margin-left:760px}}\
          input,#say{{border:18px solid {field}}}button{{border:18px solid {button}}}</style><div id=lamp></div>\
-         <input id=what aria-label=What><button id=order>Order</button>\
+         <input id=what aria-label=What><input id=who aria-label=Who><button id=order>Order</button>\
          <div id=say contenteditable=true role=textbox aria-multiline=true aria-label=Say></div>\
          <button id=send>Send</button><script>\
          let n = 0; const lamps = ['{lamps}'], by = id => document.getElementById(id);\
@@ -174,6 +176,8 @@ fn page(title: &str) -> String {
          fetch('/said/' + encodeURIComponent(what)); }};\
          const notes = what => fetch('/note/' + encodeURIComponent(what));\
          by('what').oninput = () => notes(by('what').value);\
-         by('order').onclick = () => says('ordered ' + by('what').value);{EDITOR} says('open');</script></html>"
+         by('order').onclick = () => {{ const who = by('who').value;\
+         says('ordered ' + by('what').value + (who && ' for ' + who)); by('who').value = ''; }};{EDITOR}\
+         says('open');</script></html>"
     )
 }
