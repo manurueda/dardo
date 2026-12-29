@@ -36,12 +36,16 @@ pub trait Element: Send + Sync + 'static {
     fn at_caret(&self) -> Answer<Handle> {
         Ok(None)
     }
-    /// Of a box in a page of Chrome: selects all that is in it, as the page has it, which counts letters in a way of its
-    /// own. What the box says then that is selected. `None`: nothing was done.
-    fn select_all(&self) -> Option<String> {
+    /// Of a box in a page of Chrome: all the text that its page has in it. What the box says that it holds is another text,
+    /// with an end of a line between two paragraphs, where the page has nothing.
+    fn in_page(&self) -> Option<String> {
         None
     }
-    /// Of such a box: the caret goes behind all that is in it.
+    /// Selects all of that. Whether the app took it.
+    fn select_all(&self) -> bool {
+        false
+    }
+    /// The caret goes behind it.
     fn go_to_end(&self) -> bool {
         false
     }

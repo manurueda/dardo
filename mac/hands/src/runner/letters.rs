@@ -26,7 +26,7 @@ pub(super) const OPENS: usize = 3;
 const NO_FIELD: &str = "no field of that page has the keys, so nothing was typed; click into one first";
 const OTHER_FIELD: &str = "something else in that page has the keys, so nothing was typed; click into this field first";
 const MIXED_UP: &str = "the field has mixed up this text";
-const PARAGRAPHS: &str = "this editor takes no text over several paragraphs, so nothing was typed";
+const PARAGRAPHS: &str = "this editor mixes up a text when it has several paragraphs, so nothing was typed";
 const TYPE_OVER: &str = "this editor does not know what is selected, so nothing was deleted; type the new text over it";
 const MAY_SEND: &str = "a new line may send or run what is typed there, so nothing was typed; type each line by itself, and \
                         press what begins the next one";
@@ -78,11 +78,11 @@ impl Runner {
         let Some(had) = is_read.then(|| field.value()).flatten() else {
             return self.send(&all, route, None, ticket).map(Some);
         };
-        let over = field.text("AXSelectedText").unwrap_or_default();
-        // What stands between two of them is no letter that could be selected.
-        if is_draft(&field) && !had.contains(&over) {
+        let ends = |text: &str| text.matches('\n').count();
+        if is_draft(&field) && field.in_page().is_some_and(|all| ends(&all) < ends(&had)) {
             return Err(Refusal::saying(NotDone::NotInBackground, PARAGRAPHS));
         }
+        let over = field.text("AXSelectedText").unwrap_or_default();
         let now = |holds: &str| match facts.is_list() {
             true if has_chosen(text, holds) => Shown::All,
             true => Shown::Other,

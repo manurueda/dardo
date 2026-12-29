@@ -320,9 +320,10 @@ fn is_box(field: &Handle) -> bool {
 /// Selects all of `text`, which the field holds, and says how much that is for the field.
 fn select_all(field: &Handle, text: &str, ticket: &Ticket) -> Result<(usize, usize), Refusal> {
     let as_its_page_has_it = || {
-        let all = field.select_all()?;
-        let is_there = comes(ticket, || field.text("AXSelectedText").as_ref() == Some(&all));
-        selected(field).filter(|_| is_there)
+        let all = field.in_page()?;
+        let is_there = || field.text("AXSelectedText").as_ref() == Some(&all);
+        let is_done = field.select_all() && comes(ticket, is_there);
+        is_done.then(|| selected(field)).flatten()
     };
     let by_page = (is_box(field) && ticket.holds()).then(as_its_page_has_it).flatten();
     let letters = (0, text.encode_utf16().count());

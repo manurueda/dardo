@@ -74,7 +74,7 @@ pub fn takes_letters(element: &Handle, facts: &Facts) -> bool {
 const DRAFT: &str = "public-DraftEditor-content";
 
 /// Whether that is its editor. Behind the windows it does not hear where the caret is and what is selected: it leaves the
-/// caret before the first letter, and keeps paragraphs that a text went over.
+/// caret before the first letter, and writes a text into the paragraph where it had it last, too.
 pub fn is_draft(element: &Handle) -> bool {
     let classes = element.get("AXDOMClassList").and_then(|classes| classes.text());
     classes.is_some_and(|classes| classes.split(' ').any(|class| class == DRAFT))

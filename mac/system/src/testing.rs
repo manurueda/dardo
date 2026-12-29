@@ -187,12 +187,12 @@ impl FakeElement {
         self.change(|state| state.counts = Some(text.encode_utf16().collect()))
     }
 
-    fn select(&self, range: impl FnOnce(usize) -> (usize, usize)) -> Option<Vec<u16>> {
-        let counts = self.state().counts.clone()?;
-        let (start, length) = range(counts.len());
-        let is_deaf = self.state().deaf.iter().any(|deaf| deaf == "AXSelectedTextMarkerRange");
-        let is_done = is_deaf || self.set("AXSelectedTextRange", Attribute::Range(start, length));
-        is_done.then_some(counts)
+    fn select(&self, range: impl FnOnce(usize) -> (usize, usize)) -> bool {
+        let state = self.state();
+        let range = state.counts.as_ref().map(|counts| range(counts.len()));
+        let is_deaf = state.deaf.iter().any(|deaf| deaf == "AXSelectedTextMarkerRange");
+        drop(state);
+        range.is_some_and(|(start, length)| is_deaf || self.set("AXSelectedTextRange", Attribute::Range(start, length)))
     }
 
     /// Gives whatever is written in it a form of its own.
@@ -319,12 +319,17 @@ impl Element for FakeElement {
         Ok(caret.and_then(Attribute::element))
     }
 
-    fn select_all(&self) -> Option<String> {
-        self.select(|all| (0, all)).map(|all| String::from_utf16_lossy(&all))
+    fn in_page(&self) -> Option<String> {
+        let counts = self.state().counts.clone();
+        counts.map(|counts| String::from_utf16_lossy(&counts))
+    }
+
+    fn select_all(&self) -> bool {
+        self.select(|all| (0, all))
     }
 
     fn go_to_end(&self) -> bool {
-        self.select(|all| (all, 0)).is_some()
+        self.select(|all| (all, 0))
     }
 
     /// What it has under that name is all there is to find: of the wanted

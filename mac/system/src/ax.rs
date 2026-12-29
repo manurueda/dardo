@@ -87,7 +87,7 @@ impl Node {
         unsafe { copied(|out| self.element.copy_parameterized_attribute_value(&question, of, out)) }
     }
 
-    /// All that is in it, from place to place of its page.
+    /// From where to where its page has it.
     fn all(&self) -> Option<CFRetained<AXTextMarkerRange>> {
         let all = self.about("AXTextMarkerRangeForUIElement", &self.element).ok()?;
         all.downcast().ok()
@@ -315,11 +315,13 @@ impl Element for Node {
         }
     }
 
-    fn select_all(&self) -> Option<String> {
-        let all = self.all()?;
-        let text = self.about("AXStringForTextMarkerRange", &all).ok()?;
-        let text = text.downcast::<CFString>().ok()?.to_string();
-        self.select(&all).then_some(text)
+    fn in_page(&self) -> Option<String> {
+        let text = self.about("AXStringForTextMarkerRange", &*self.all()?).ok()?;
+        Some(text.downcast::<CFString>().ok()?.to_string())
+    }
+
+    fn select_all(&self) -> bool {
+        self.all().is_some_and(|all| self.select(&all))
     }
 
     fn go_to_end(&self) -> bool {
