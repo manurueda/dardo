@@ -626,6 +626,32 @@ when.none = "{day} {time}"
 when.other = "{day} {time} ใน {app}"
 # en: Took
 took = "ใช้เวลา"
+# en: Hello, I'm Dardo. I have sent the message to Ada.
+voice_sample = "สวัสดี ฉันคือ Dardo ส่งข้อความถึงนอราแล้ว"
+# en: Speak out loud
+speaks = "พูดออกเสียง"
+# en: Voice
+voice = "เสียง"
+# en: Hear the voice
+hear_voice = "ฟังเสียง"
+# en: More voices in System Settings…
+more_voices = "เสียงอื่นๆ ในการตั้งค่าระบบ…"
+# en: Download the voice of macOS
+fetch_voice = "ดาวน์โหลดเสียงของ macOS"
+# en: Downloading…
+fetches_voice = "กำลังดาวน์โหลด…"
+# en: It did not arrive. Try again
+voice_not_here = "ดาวน์โหลดไม่สำเร็จ ลองอีกครั้ง"
+# en: None in this language
+no_voice = "ไม่มีเสียงในภาษานี้"
+# en: Speed
+speed = "ความเร็ว"
+# en: Slow
+slow = "ช้า"
+# en: Normal
+normal = "ปกติ"
+# en: Fast
+fast = "เร็ว"
 
 [keys]
 # en: Control twice

@@ -637,6 +637,32 @@ when.none = "{day} {time}"
 when.other = "{day} {time}, {app}"
 # en: Took
 took = "పట్టిన సమయం"
+# en: Hello, I'm Dardo. I have sent the message to Ada.
+voice_sample = "నమస్కారం, నేను Dardo. నోరాకు మెసేజ్ పంపించాను."
+# en: Speak out loud
+speaks = "సమాధానాలు చదివి వినిపించాలి"
+# en: Voice
+voice = "వాయిస్"
+# en: Hear the voice
+hear_voice = "వాయిస్ వినండి"
+# en: More voices in System Settings…
+more_voices = "System Settingsలో మరిన్ని వాయిస్‌లు…"
+# en: Download the voice of macOS
+fetch_voice = "macOS వాయిస్‌ను డౌన్‌లోడ్ చేయండి"
+# en: Downloading…
+fetches_voice = "డౌన్‌లోడ్ అవుతోంది…"
+# en: It did not arrive. Try again
+voice_not_here = "డౌన్‌లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి"
+# en: None in this language
+no_voice = "ఈ భాషలో ఏదీ లేదు"
+# en: Speed
+speed = "వేగం"
+# en: Slow
+slow = "నెమ్మదిగా"
+# en: Normal
+normal = "సాధారణంగా"
+# en: Fast
+fast = "వేగంగా"
 
 [keys]
 # en: Control twice

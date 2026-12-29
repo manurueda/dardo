@@ -637,6 +637,32 @@ when.none = "{day}, {time}"
 when.other = "{day}, {time}, a l’app {app}"
 # en: Took
 took = "Durada"
+# en: Hello, I'm Dardo. I have sent the message to Ada.
+voice_sample = "Hola, soc el Dardo. Ja he enviat el missatge a l’Ada."
+# en: Speak out loud
+speaks = "Parla en veu alta"
+# en: Voice
+voice = "Veu"
+# en: Hear the voice
+hear_voice = "Escolta la veu"
+# en: More voices in System Settings…
+more_voices = "Més veus a Configuració del Sistema…"
+# en: Download the voice of macOS
+fetch_voice = "Baixa la veu del macOS"
+# en: Downloading…
+fetches_voice = "S’està baixant…"
+# en: It did not arrive. Try again
+voice_not_here = "No ha arribat. Reintenta"
+# en: None in this language
+no_voice = "Cap en aquest idioma"
+# en: Speed
+speed = "Velocitat"
+# en: Slow
+slow = "Lenta"
+# en: Normal
+normal = "Normal"
+# en: Fast
+fast = "Ràpida"
 
 [keys]
 # en: Control twice

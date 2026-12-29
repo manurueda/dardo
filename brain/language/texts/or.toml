@@ -638,6 +638,32 @@ when.none = "{day} {time}"
 when.other = "{day} {time}, {app} ରେ"
 # en: Took
 took = "ସମୟ ଲାଗିଲା"
+# en: Hello, I'm Dardo. I have sent the message to Ada.
+voice_sample = "ନମସ୍କାର, ମୁଁ Dardo। ନୋରାଙ୍କୁ ମେସେଜ୍ ପଠାଇଦେଇଛି।"
+# en: Speak out loud
+speaks = "ଉତ୍ତର ପଢ଼ି ଶୁଣାନ୍ତୁ"
+# en: Voice
+voice = "ସ୍ୱର"
+# en: Hear the voice
+hear_voice = "ସ୍ୱର ଶୁଣନ୍ତୁ"
+# en: More voices in System Settings…
+more_voices = "System Settings ରେ ଅଧିକ ସ୍ୱର…"
+# en: Download the voice of macOS
+fetch_voice = "macOS ର ସ୍ୱର ଡାଉନଲୋଡ୍ କରନ୍ତୁ"
+# en: Downloading…
+fetches_voice = "ଡାଉନଲୋଡ୍ ହେଉଛି…"
+# en: It did not arrive. Try again
+voice_not_here = "ଡାଉନଲୋଡ୍ ହେଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ"
+# en: None in this language
+no_voice = "ଏହି ଭାଷାରେ କିଛି ନାହିଁ"
+# en: Speed
+speed = "ବେଗ"
+# en: Slow
+slow = "ଧୀର"
+# en: Normal
+normal = "ସାଧାରଣ"
+# en: Fast
+fast = "ଦ୍ରୁତ"
 
 [keys]
 # en: Control twice

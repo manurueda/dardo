@@ -646,6 +646,32 @@ when.none = "{day} в {time}"
 when.other = "{day} в {time}, {app}"
 # en: Took
 took = "Заняло"
+# en: Hello, I'm Dardo. I have sent the message to Ada.
+voice_sample = "Здравствуйте, это Dardo. Сообщение для Ады отправлено."
+# en: Speak out loud
+speaks = "Говорить вслух"
+# en: Voice
+voice = "Голос"
+# en: Hear the voice
+hear_voice = "Послушать голос"
+# en: More voices in System Settings…
+more_voices = "Другие голоса в Системных настройках…"
+# en: Download the voice of macOS
+fetch_voice = "Загрузить голос macOS"
+# en: Downloading…
+fetches_voice = "Загрузка…"
+# en: It did not arrive. Try again
+voice_not_here = "Не загрузился. Повторить"
+# en: None in this language
+no_voice = "На этом языке нет"
+# en: Speed
+speed = "Скорость"
+# en: Slow
+slow = "Медленная"
+# en: Normal
+normal = "Обычная"
+# en: Fast
+fast = "Быстрая"
 
 [keys]
 # en: Control twice

@@ -41,6 +41,8 @@ like_says = "courriel"
 
 # en: Delete the history, its memory and all recordings?
 deletes_all = "Supprimer l’historique, la mémoire de Dardo et tous les enregistrements?"
+# en: More voices in System Settings…
+more_voices = "D’autres voix dans Réglages système…"
 
 [keys]
 # en: macOS starts its own dictation with Control twice. Pick other keys, or turn that off in System Settings > Keyboard.

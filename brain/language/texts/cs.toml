@@ -646,6 +646,32 @@ when.none = "{day} {time}"
 when.other = "{day} {time}, v aplikaci {app}"
 # en: Took
 took = "Trvalo"
+# en: Hello, I'm Dardo. I have sent the message to Ada.
+voice_sample = "Dobrý den, tady Dardo. Zpráva pro Adu už je odeslaná."
+# en: Speak out loud
+speaks = "Mluvit nahlas"
+# en: Voice
+voice = "Hlas"
+# en: Hear the voice
+hear_voice = "Poslechnout si hlas"
+# en: More voices in System Settings…
+more_voices = "Další hlasy v Nastavení systému…"
+# en: Download the voice of macOS
+fetch_voice = "Stáhnout hlas macOS"
+# en: Downloading…
+fetches_voice = "Stahuje se…"
+# en: It did not arrive. Try again
+voice_not_here = "Nedorazil. Zkusit znovu"
+# en: None in this language
+no_voice = "V tomto jazyce žádný"
+# en: Speed
+speed = "Rychlost"
+# en: Slow
+slow = "Pomalá"
+# en: Normal
+normal = "Normální"
+# en: Fast
+fast = "Rychlá"
 
 [keys]
 # en: Control twice

@@ -655,6 +655,32 @@ when.none = "{day} {time}"
 when.other = "{day} {time}, v aplikaciji {app}"
 # en: Took
 took = "Trajalo je"
+# en: Hello, I'm Dardo. I have sent the message to Ada.
+voice_sample = "Pozdravljeni, sem Dardo. Sporočilo za Ado je poslano."
+# en: Speak out loud
+speaks = "Govori na glas"
+# en: Voice
+voice = "Glas"
+# en: Hear the voice
+hear_voice = "Poslušaj glas"
+# en: More voices in System Settings…
+more_voices = "Več glasov v Nastavitvah sistema…"
+# en: Download the voice of macOS
+fetch_voice = "Prenesi glas sistema macOS"
+# en: Downloading…
+fetches_voice = "Prenašanje…"
+# en: It did not arrive. Try again
+voice_not_here = "Ni prispel. Poskusi znova"
+# en: None in this language
+no_voice = "V tem jeziku ni nobenega"
+# en: Speed
+speed = "Hitrost"
+# en: Slow
+slow = "Počasna"
+# en: Normal
+normal = "Običajna"
+# en: Fast
+fast = "Hitra"
 
 [keys]
 # en: Control twice
