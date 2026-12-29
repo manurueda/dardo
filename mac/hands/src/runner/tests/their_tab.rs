@@ -2,6 +2,7 @@
 //! that one.
 
 use std::slice::from_ref;
+use std::sync::atomic::AtomicBool;
 use std::sync::{Mutex, Weak};
 
 use super::again::BROWSER;
@@ -16,6 +17,8 @@ const REFUSED: Result<(), &str> = Err("not_in_background");
 /// The tab that the user writes in, and that of the lines.
 const NORA: usize = 0;
 const TRIPS: usize = 1;
+/// On the button of that one.
+const ON_TRIPS: Point = Point::new(180.0, 110.0);
 
 struct Page {
     name: String,
@@ -34,6 +37,8 @@ struct Tabbed {
     pages: Mutex<(Vec<Page>, usize)>,
     /// It has no bar while there is only one, as Safari.
     hides_its_bar: bool,
+    /// A press on a button puts nothing on.
+    is_deaf: AtomicBool,
 }
 
 impl Tabbed {
@@ -45,6 +50,7 @@ impl Tabbed {
             bar: FakeElement::new("AXTabGroup").of(BROWSER),
             pages: Mutex::default(),
             hides_its_bar,
+            is_deaf: AtomicBool::new(false),
         });
         tabbed.settles_when_asked(&tabbed.window);
         tabbed.settles_when_asked(&tabbed.bar);
@@ -64,7 +70,8 @@ impl Tabbed {
         let (pages, on) = &mut *self.pages.lock().unwrap();
         for (i, page) in pages.iter_mut().enumerate() {
             let pressed = page.button.done().len();
-            if std::mem::replace(&mut page.pressed, pressed) != pressed {
+            let is_new = std::mem::replace(&mut page.pressed, pressed) != pressed;
+            if is_new && !self.is_deaf.load(Ordering::Relaxed) {
                 *on = i;
             }
         }
@@ -86,7 +93,8 @@ impl Tabbed {
             .of(BROWSER)
             .titled(name)
             .doing(&["AXPress"]);
-        let button = button.placed(Rect::new(110.0, 105.0, 50.0, 20.0));
+        let nth = self.pages.lock().unwrap().0.len() as f64;
+        let button = button.placed(Rect::new(110.0 + 60.0 * nth, 105.0, 50.0, 20.0));
         self.settles_when_asked(&button);
         let field = field().of(BROWSER).doing(&["AXConfirm"]);
         let page = FakeElement::new("AXWebArea")
@@ -365,16 +373,18 @@ fn another_tab_is_the_doing_of_the_lines_until_the_user_has_been_there() {
     let older: fn(&Arc<Tabbed>) = |tabbed| tabbed.shows(NORA);
     for (what, turns) in [("new", new), ("older", older)] {
         for (front, is_touched) in [(NOTES, false), (NOTES, true), (BROWSER, false), (BROWSER, true)] {
-            let mut browser = Browser::at_work(front);
-            browser.act(press(&["cmd", "t"])).unwrap();
-            turns(&browser.windows[0]);
-            (0..u8::from(is_touched)).for_each(|_| browser.world.desk.touch());
-            let answer = if front == BROWSER && is_touched {
-                REFUSED
-            } else {
-                Ok(())
-            };
-            assert_eq!(browser.act(return_key()), answer, "{what} {front} {is_touched}");
+            for action in [return_key(), click(INSIDE)] {
+                let mut browser = Browser::at_work(front);
+                browser.act(press(&["cmd", "t"])).unwrap();
+                turns(&browser.windows[0]);
+                (0..u8::from(is_touched)).for_each(|_| browser.world.desk.touch());
+                let answer = if front == BROWSER && is_touched {
+                    REFUSED
+                } else {
+                    Ok(())
+                };
+                assert_eq!(browser.act(action), answer, "{what} {front} {is_touched}");
+            }
         }
         for front in [NOTES, BROWSER] {
             let mut browser = Browser::at_work(front);
@@ -403,6 +413,12 @@ fn once_the_tab_of_dardo_has_closed_the_keys_are_for_none_of_the_user() {
         let answer = if was_there { Ok(()) } else { REFUSED };
         assert_eq!(browser.act(return_key()), answer, "{was_there} {is_touched}");
     }
+    // They close it, and go on in the other one.
+    let mut browser = Browser::at_work(NOTES);
+    browser.tab("Nora").unwrap();
+    browser.tab("Trips").unwrap();
+    browser.user_comes(|tabbed| tabbed.closes());
+    assert_eq!(browser.act(return_key()), REFUSED);
 }
 
 /// A link opens in the window of the user, and its tab can come a moment later than the answer.
@@ -426,13 +442,18 @@ fn the_tab_that_a_link_took_the_place_of_is_theirs() {
     }
 }
 
+/// By its name, or by a click on its button, which is in no page.
 #[test]
 fn behind_the_others_a_line_goes_back_to_its_tab() {
-    let mut browser = Browser::at_work(NOTES);
-    browser.user_goes_to(NORA);
-    assert_eq!((browser.tab("Trips"), browser.windows[0].is_on()), (Ok(()), TRIPS));
-    browser.world.desk.touch();
-    assert_eq!(browser.act(return_key()), Ok(()));
+    type Way = fn(&mut Browser) -> Result<(), &'static str>;
+    let ways: [Way; 2] = [|browser| browser.tab("Trips"), |browser| browser.act(click(ON_TRIPS))];
+    for way in ways {
+        let mut browser = Browser::at_work(NOTES);
+        browser.user_goes_to(NORA);
+        assert_eq!((way(&mut browser), browser.windows[0].is_on()), (Ok(()), TRIPS));
+        browser.world.desk.touch();
+        assert_eq!(browser.act(return_key()), Ok(()));
+    }
 }
 
 /// By its name, or by a press on its button.
@@ -445,7 +466,7 @@ fn nobody_takes_the_page_from_the_user_who_is_at_work_in_it() {
             let button = use_of(&browser.windows[0].button(TRIPS), Deed::Press);
             browser.run(using(button))
         },
-        |browser| browser.act(click(Point::new(120.0, 110.0))),
+        |browser| browser.act(click(ON_TRIPS)),
     ];
     for way in ways {
         let mut browser = Browser::at_work(BROWSER);
@@ -460,14 +481,17 @@ fn nobody_takes_the_page_from_the_user_who_is_at_work_in_it() {
     }
 }
 
-/// The press puts it on a moment later, whatever the user does elsewhere.
+/// The press puts it on a moment later, whatever the user does elsewhere. No key is for the one that is on until then.
 #[test]
 fn a_press_on_the_button_of_a_tab_goes_there() {
-    let mut browser = Browser::at_work(NOTES);
-    let button = use_of(&browser.windows[0].button(NORA), Deed::Press);
-    browser.run(using(button)).unwrap();
-    browser.world.desk.touch();
-    assert_eq!((browser.act(return_key()), browser.windows[0].is_on()), (Ok(()), NORA));
+    for (is_deaf, there) in [(false, (Ok(()), NORA)), (true, (REFUSED, TRIPS))] {
+        let mut browser = Browser::at_work(NOTES);
+        browser.windows[0].is_deaf.store(is_deaf, Ordering::Relaxed);
+        let button = use_of(&browser.windows[0].button(NORA), Deed::Press);
+        browser.run(using(button)).unwrap();
+        browser.world.desk.touch();
+        assert_eq!((browser.act(return_key()), browser.windows[0].is_on()), there);
+    }
 }
 
 /// The main one would take the keys from the window that they write in.
