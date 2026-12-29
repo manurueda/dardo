@@ -397,10 +397,10 @@ impl Element for FakeElement {
     fn at(&self, point: Point) -> Option<Handle> {
         let me: Handle = self.me.upgrade()?;
         let hides = self.state().hides_what_is_in_it;
-        let children = if hides { vec![] } else { me.children() };
-        let deeper = children.into_iter().rev().find_map(|child| child.at(point));
-        let here = me.facts()?.area.is_some_and(|area| area.contains(point));
-        deeper.or(here.then_some(me))
+        let deeper = me.children().into_iter().rev().find_map(|child| child.at(point));
+        // It says so for what hangs out of it as well.
+        let here = hides && deeper.is_some() || me.facts()?.area.is_some_and(|area| area.contains(point));
+        deeper.filter(|_| !hides).or(here.then_some(me))
     }
 
     fn is(&self, other: &dyn Element) -> bool {
