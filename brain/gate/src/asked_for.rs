@@ -23,7 +23,6 @@ use crate::dictated::{self, THERE, Text};
 use crate::early::waits_for_their_word;
 use crate::effect::{Effect, Effects};
 use crate::fields::{is_mail, is_search};
-use crate::floor;
 use crate::misread::speaks_of_what_is_kept;
 use crate::past::as_order;
 use crate::rows;
@@ -123,8 +122,6 @@ pub struct AskedFor {
     lets_unseen: bool,
     /// Words of theirs were lost since they asked for this, and it may have been "no".
     is_in_doubt: bool,
-    /// See [`AskedFor::without_money`].
-    pays_nothing: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -516,8 +513,7 @@ impl AskedFor {
             both.wanted.effects.contains(&Effect::Pays)
         };
         let names_it = || self.said.lines().any(pays) || !pays_elsewhere(&self.said).is_empty();
-        let is_out = self.pays_nothing || self.moves_a_file();
-        self.may_cost() || !is_out && (self.wants.speaks_of_money || names_it())
+        self.may_cost() || !self.moves_a_file() && (self.wants.speaks_of_money || names_it())
     }
 
     /// The same, or they said not to pay, as in "fill the cart, but don't order it". A
@@ -543,7 +539,6 @@ impl AskedFor {
 
     /// The same without anything that they said of money, for a line that pays nothing.
     pub(crate) fn without_money(mut self) -> AskedFor {
-        self.pays_nothing = true;
         for wants in [&mut self.wants, &mut self.unsure] {
             wants.gives = false;
             for effects in [&mut wants.effects, &mut wants.refused, &mut wants.stopped] {
@@ -584,10 +579,7 @@ impl AskedFor {
         let is_a_message = |on: &Element| is_mail(on) || on.names().into_iter().any(is_for_a_message);
         let is_free = |on: &Element| is_search(on) || sends_more && is_a_message(on);
         let may_pay = |does: &Effects| does.contains(&Effect::Sends) && !on.is_some_and(is_free);
-        // Of what they only may want paid it takes a button that lets it go.
-        let is_let_go = |on: &Element| self.may_mean_to_pay() && floor::may_pay(on, self);
-        let costs = || self.may_cost() || on.is_some_and(is_let_go);
-        does.is_some_and(|does| does.contains(&Effect::Pays)) || costs() && does.is_none_or(may_pay)
+        does.is_some_and(|does| does.contains(&Effect::Pays)) || self.may_cost() && does.is_none_or(may_pay)
     }
 
     /// Whether they said this themselves, as the password that it is. It is no sentence, so

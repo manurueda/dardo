@@ -392,7 +392,7 @@ impl Gate {
             ..Verdict::confirm(asks.why).doing(asks.does)
         });
         let verdict = match risk.score {
-            None => Verdict::confirm(format!("no usable risk score: {}", risk.backend)),
+            None => Verdict::confirm(format!("no usable risk score: {}", risk.backend)).or_stricter(asks),
             Some(score) if !below(score, threshold) => {
                 let scored = Verdict::confirm(format!("risk {score:.2} >= {threshold:?}"));
                 // A decider that saw what no word says keeps that to itself.

@@ -234,7 +234,8 @@ impl Verdict {
     }
 
     /// `other` when it is stricter, with what judged this one. When both ask,
-    /// it is about what each of them is about.
+    /// it is about what each of them is about. When nobody knows what one of them
+    /// does, all that stays known is that money may go out by the other.
     pub(crate) fn or_stricter(self, other: Option<Verdict>) -> Verdict {
         match other {
             Some(other) if other.action > self.action => Verdict {
@@ -246,7 +247,10 @@ impl Verdict {
                 ..self
             },
             Some(other) if other.action == self.action => Verdict {
-                does: self.does.zip(other.does).map(|(one, more)| &one | &more),
+                does: match (self.does, other.does) {
+                    (Some(one), Some(more)) => Some(&one | &more),
+                    (one, more) => one.or(more).filter(|does| does.contains(&Effect::Pays)),
+                },
                 needs_yes: self.needs_yes || other.needs_yes,
                 ..self
             },
@@ -361,7 +365,7 @@ mod tests {
 
     #[test]
     fn two_that_ask_are_about_both() {
-        use Effect::{Closes, Sends};
+        use Effect::{Closes, Pays, Sends};
         let sends = || Verdict::confirm("sends").doing([Sends]);
         let both = sends().or_stricter(Some(Verdict::confirm("closes").doing([Closes])));
         assert_eq!(both, Verdict::confirm("sends").doing([Sends, Closes]));
@@ -370,5 +374,8 @@ mod tests {
         // Nothing that anybody says is enough for the other.
         let never = sends().or_stricter(Some(Verdict::confirm("starts another agent")));
         assert_eq!(never, Verdict::confirm("sends"));
+        let (pays, risky) = (|| Verdict::confirm("").doing([Pays]), || Verdict::confirm(""));
+        assert_eq!(pays().or_stricter(Some(risky())), pays());
+        assert_eq!(risky().or_stricter(Some(pays())), pays());
     }
 }
