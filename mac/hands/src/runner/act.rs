@@ -118,7 +118,7 @@ impl Runner {
         }
         let root = self.desk.elements(process.pid);
         if let Some(place) = action.place() {
-            self.works_at(&root, place);
+            self.works_at(&root, place)?;
         } else if matches!(action, Action::Press(_) | Action::Hold(_)) {
             self.wait_for_ours(process.pid, ticket)?;
         }
