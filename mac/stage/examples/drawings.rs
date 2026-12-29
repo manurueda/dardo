@@ -143,6 +143,12 @@ mod pictures {
             self.stage.found("r_1", what, app, false, self.start);
         }
 
+        /// It is through with something in Notes, behind their windows, and has said this.
+        fn done_behind(&mut self, says: Option<&str>) {
+            says.into_iter().for_each(|says| self.stage.say(says, self.start));
+            self.stage.done_behind(says, "Notes", self.start);
+        }
+
         /// They have closed the card of the agent's steps, or folded the list of a long request.
         fn closed(&mut self, parts: &[&str], done: usize) {
             self.stage.label(Label::Working, self.start);
@@ -723,8 +729,9 @@ mod pictures {
         "Pedir cita para el DNI",
     ];
     const BIRTHDAY: &str = "Mi cumpleaños es el 14 de marzo";
-    /// What goes on by itself, as it begins and once it has found something, and what Dardo keeps.
-    const AGAIN: [Story; 16] = [
+    /// What goes on by itself, as it begins and once it has found something, what was done behind their windows, and what
+    /// Dardo keeps.
+    const AGAIN: [Story; 19] = [
         ("again", 1000, &|world| world.begins(WHETHER, Some("Messages"))),
         ("again-no-app", 1000, &|world| {
             world.begins("Every 30 min: get up", None)
@@ -769,6 +776,13 @@ mod pictures {
             world.plan(&LONG_PARTS, 4, TextSize::Standard);
             world.found("Ada has written", Some("Messages"));
         }),
+        ("done-behind", 1000, &|world| world.done_behind(Some("Note created."))),
+        ("done-behind-long", 1000, &|world| {
+            world.done_behind(Some(
+                "The note has milk, eggs and bread, and I left out the tea since you still have some.",
+            ))
+        }),
+        ("done-behind-silent", 1000, &|world| world.done_behind(None)),
     ];
     const WHETHER: &str = "Every 10 min: see whether Ada has written";
     const COPIED: [Story; 2] = [
@@ -1127,8 +1141,10 @@ mod pictures {
         let theirs = |world: &mut World| world.stage.to_do(&list.map(String::from), world.start);
         let signed_out = [("Claude Code", "Claude"), ("ChatGPT", "ChatGPT")];
         let [claude, chatgpt] = signed_out.map(|(name, plan)| texts.unready.sign_in_there(name, plan));
-        let cards: [Story; 10] = [
+        let cards: [Story; 12] = [
             ("found", 1000, &|world| world.found(asks.send_mail, Some("Mail"))),
+            ("done-behind", 1000, &|world| world.done_behind(Some(says.is_open))),
+            ("done-behind-silent", 1000, &|world| world.done_behind(None)),
             ("new", 1000, &|world| {
                 let new = &texts.whats_new;
                 let tries = [

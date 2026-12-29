@@ -24,7 +24,7 @@ use crate::draw::Act;
 use crate::host::Host;
 use crate::own::{Own, Todo};
 use crate::pages::first_steps;
-use crate::pages::how::how;
+use crate::pages::how::{behind, how};
 use crate::pages::limits::beside_the_icon;
 use crate::pages::repeats::beside_the_dart;
 use crate::place::{Display, counted, middle};
@@ -298,7 +298,7 @@ impl App {
             let view = self.view.borrow();
             let used = beside_the_icon(&view, || self.clock());
             let beside = beside_the_dart(&view, || self.clock());
-            icon.show(view.status(), &how(&view), used.as_ref(), beside);
+            icon.show(view.status(), &how(&view), behind(&view), used.as_ref(), beside);
             self.find_ring(icon, !view.repeats.is_empty());
         }
     }

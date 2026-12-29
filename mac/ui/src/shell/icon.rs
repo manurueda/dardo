@@ -13,7 +13,7 @@ use objc2_app_kit::{
 use objc2_foundation::{NSPoint, NSRect, NSSize, NSString};
 
 use super::room::Room;
-use crate::draw::{Act, ICON, RING, Sign, Target, bar_font, icon, is_from_right, with_beside};
+use crate::draw::{Act, Dart, ICON, RING, Sign, Target, bar_font, icon, is_from_right, with_beside};
 use crate::own::Todo;
 use crate::page::{Beside, button};
 use crate::place::Display;
@@ -24,7 +24,7 @@ pub struct Icon {
     _target: Retained<Target>,
     button: Retained<NSStatusBarButton>,
     /// What one sees of it now.
-    shows: RefCell<Option<(Status, Option<Beside>)>>,
+    shows: RefCell<Option<(Dart, Option<Beside>)>>,
     room: Cell<Room>,
 }
 
@@ -49,9 +49,17 @@ impl Icon {
         })
     }
 
-    /// `how`: the same in words, for who does not see it. `used`: what stands at its
-    /// right, and what that means. `beside`: what goes on by itself, at its left.
-    pub fn show(&self, status: Status, how: &str, used: Option<&(String, String)>, beside: Option<Beside>) {
+    /// `how`: the same in words, for who does not see it. `behind`: what it means that it works behind their windows, for
+    /// as long as it does. `used`: what stands at its right, and what that means. `beside`: what goes on by itself, at
+    /// its left.
+    pub fn show(
+        &self,
+        status: Status,
+        how: &str,
+        behind: Option<&str>,
+        used: Option<&(String, String)>,
+        beside: Option<Beside>,
+    ) {
         // Who does not see it has all of it, whatever there is room for.
         let goes_on = beside.as_ref().map(|beside| beside.means.clone());
         let beside = beside.and_then(|beside| self.room.get().fits(beside));
@@ -60,11 +68,11 @@ impl Icon {
             ("", None) => NSSquareStatusItemLength,
             _ => NSVariableStatusItemLength,
         };
-        let now = Some((status, beside));
+        let now = Some((dart(status, behind.is_some()), beside));
         if *self.shows.borrow() != now {
-            if let Some((status, beside)) = &now {
+            if let Some((dart, beside)) = &now {
                 self.button
-                    .setImage(Some(&face(*status, beside.as_ref(), is_from_right(&self.button))));
+                    .setImage(Some(&face(*dart, beside.as_ref(), is_from_right(&self.button))));
             }
             self.shows.replace(now);
         }
@@ -74,7 +82,7 @@ impl Icon {
         if self.item.length() != length {
             self.item.setLength(length);
         }
-        let tip: Vec<&str> = goes_on.as_deref().into_iter().chain(means).collect();
+        let tip: Vec<&str> = behind.into_iter().chain(goes_on.as_deref()).chain(means).collect();
         let tip = (!tip.is_empty()).then(|| tip.join("\n"));
         if self.button.toolTip().map(|tip| tip.to_string()) != tip {
             self.button
@@ -139,10 +147,10 @@ impl Icon {
 }
 
 /// The dart, and what stands beside it.
-fn face(status: Status, beside: Option<&Beside>, is_from_right: bool) -> Retained<NSImage> {
+fn face(dart: Dart, beside: Option<&Beside>, is_from_right: bool) -> Retained<NSImage> {
     match beside {
-        Some(beside) => with_beside(sign(status), beside, is_from_right),
-        None => icon(sign(status)),
+        Some(beside) => with_beside(dart, beside, is_from_right),
+        None => icon(dart),
     }
 }
 
@@ -175,8 +183,8 @@ fn first_ring(beside: NSRect, is_from_right: bool) -> NSRect {
 
 /// All that one sees of it.
 #[cfg(any(test, feature = "testing"))]
-pub fn dress(button: &NSButton, status: Status, beside: Option<&Beside>, number: &str) {
-    button.setImage(Some(&face(status, beside, is_from_right(button))));
+pub fn dress(button: &NSButton, status: Status, is_behind: bool, beside: Option<&Beside>, number: &str) {
+    button.setImage(Some(&face(dart(status, is_behind), beside, is_from_right(button))));
     put_beside(button, number);
 }
 
@@ -202,6 +210,13 @@ fn column(whole: NSRect, picture: NSRect) -> NSRect {
         NSPoint::new(picture.min().x, whole.min().y),
         NSSize::new(picture.size.width, whole.size.height),
     )
+}
+
+fn dart(status: Status, is_behind: bool) -> Dart {
+    Dart {
+        sign: sign(status),
+        is_behind,
+    }
 }
 
 fn sign(status: Status) -> Sign {

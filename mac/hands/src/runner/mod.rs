@@ -31,6 +31,7 @@ mod tab;
 #[cfg(test)]
 mod tests;
 mod theirs;
+mod to_see;
 mod undo;
 
 use std::cell::RefCell;
@@ -44,6 +45,8 @@ use dardo_undo::Taken;
 
 use self::bar::Seen;
 use self::theirs::WorksIn;
+use self::to_see::Left;
+pub use self::to_see::ToSee;
 use self::undo::{Keeper, changes_nothing};
 use crate::brake::{Brake, Ticket};
 use crate::came_up::CameUp;
@@ -96,6 +99,8 @@ pub struct Runner {
     app: Option<There>,
     /// While nothing comes to the front: the window that the last line in each app was about. The latest app is the last.
     works_in: Vec<WorksIn>,
+    /// Where the last line behind the others worked, until somebody asks.
+    left: Option<Left>,
     /// The windows that somebody has looked at for their tabs since then.
     seen: RefCell<Vec<Seen>>,
     /// The field that the last click put the caret in, until a line may have
@@ -144,6 +149,7 @@ impl Runner {
             pace: None,
             app: None,
             works_in: vec![],
+            left: None,
             seen: RefCell::default(),
             field: None,
             begun: None,
@@ -171,7 +177,8 @@ impl Runner {
     /// `sends`: the order is there to send what is written.
     fn begin(&mut self, order: &Order, scope: &Scope, sends: bool, ticket: &Ticket) -> Result<Done, Refusal> {
         let acts = acts(scope.mode) && ticket.holds();
-        match self.keeping.take() {
+        let went = self.app.and_then(|there| there.went);
+        let done = match self.keeping.take() {
             Some(keeping) if acts && keeping.all => self.run_early(keeping, order, scope, sends, ticket),
             Some(keeping) if acts => self.run_kept(keeping, order, scope, sends, ticket),
             _ => {
@@ -182,7 +189,11 @@ impl Runner {
                 }
                 self.does(order, scope, sends, ticket)
             }
+        };
+        if done.is_ok() {
+            self.has_done(order, scope, went);
         }
+        done
     }
 
     fn does(&mut self, order: &Order, scope: &Scope, sends: bool, ticket: &Ticket) -> Result<Done, Refusal> {
@@ -349,6 +360,7 @@ impl Runner {
 
     /// Another session begins, and its lines have the names of others.
     pub fn keeps_nothing(&mut self) {
+        self.left = None;
         self.keeping = None;
         self.keeper = Some(Keeper::default());
     }

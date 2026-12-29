@@ -50,6 +50,7 @@ mod bundle;
 mod shortcuts;
 
 pub use brake::Brake;
+pub use dardo_undo::Stays;
 pub use ends::{Follows, at_work, follow};
 pub use find::unchanged;
 pub use layout::Stroke;
@@ -60,7 +61,7 @@ pub use places::Place;
 pub use plan::{Event, Input, To};
 pub use poster::Poster;
 pub use question::{Question, asked_by};
-pub use runner::{Keeping, Runner};
+pub use runner::{Keeping, Runner, ToSee};
 pub use takeover::{Stops, Tolerance};
 pub use tap::Takeover;
 pub use touched::Touched;

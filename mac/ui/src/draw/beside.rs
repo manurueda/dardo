@@ -9,7 +9,7 @@ use objc2_app_kit::{
 };
 use objc2_foundation::{NSAttributedString, NSMutableAttributedString, NSPoint, NSRange, NSRect, NSSize, NSString};
 
-use super::icon::{self, Sign};
+use super::icon::{self, Dart};
 use super::look::INK;
 use super::round;
 use super::shapes::area;
@@ -40,7 +40,7 @@ pub fn wide(beside: &Beside) -> f64 {
 
 /// All of it with the dart, as one picture. It has colours of its own, so macOS gives it none: it follows the menu bar by
 /// itself.
-pub fn picture(sign: Sign, beside: &Beside, is_from_right: bool) -> Retained<NSImage> {
+pub fn picture(dart: Dart, beside: &Beside, is_from_right: bool) -> Retained<NSImage> {
     let (left, beside) = (wide(beside), beside.clone());
     let size = NSSize::new(left + icon::SIDE, round::SIDE);
     let draw = RcBlock::new(move |_: NSRect| {
@@ -57,7 +57,7 @@ pub fn picture(sign: Sign, beside: &Beside, is_from_right: bool) -> Retained<NSI
             words.drawAtPoint(NSPoint::new(left, (round::SIDE - size.height) / 2.0));
         }
         let at = NSPoint::new(put(left, icon::SIDE), (round::SIDE - icon::SIDE) / 2.0);
-        icon::draw(sign, at);
+        icon::draw(dart, at);
         true.into()
     });
     NSImage::imageWithSize_flipped_drawingHandler(size, true, &draw)

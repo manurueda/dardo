@@ -1604,8 +1604,6 @@ did_nothing = "এটি নিয়ে আমি কিছু করিনি�
 
 # en: It is open.
 is_open = "এটি খুলে গেছে।"
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
-is_open_behind = "এটি খুলে গেছে, কিন্তু আপনার উইন্ডোর পিছনে আছে। দেখতে চাইলে Dardo-র সেটিংসে “{switch}” বন্ধ করুন।"
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "আমি আপনার ক্লিপবোর্ডে একটি ছবি কপি করেছি। আপনি আগে যা কপি করেছিলেন, তার জায়গায় এখন এটি আছে।"

@@ -15,8 +15,8 @@ const BESIDE: Rect = Rect::new(600.0, 100.0, 400.0, 300.0);
 const BELOW: Rect = Rect::new(100.0, 130.0, 400.0, 270.0);
 const REFUSED: Result<(), &str> = Err("not_in_background");
 /// The tab that the user writes in, and that of the lines.
-const NORA: usize = 0;
-const TRIPS: usize = 1;
+pub(super) const NORA: usize = 0;
+pub(super) const TRIPS: usize = 1;
 /// On the button of that one.
 const ON_TRIPS: Point = Point::new(180.0, 110.0);
 
@@ -31,7 +31,7 @@ struct Page {
 
 /// A window with tabs, each with a field in its page. The one that was pressed last is on, and nobody finds the page of
 /// another.
-struct Tabbed {
+pub(super) struct Tabbed {
     window: Arc<FakeElement>,
     bar: Arc<FakeElement>,
     pages: Mutex<(Vec<Page>, usize)>,
@@ -115,7 +115,7 @@ impl Tabbed {
     }
 
     /// The one that is on closes, and the first one is on then.
-    fn closes(&self) {
+    pub(super) fn closes(&self) {
         self.settle();
         let (pages, on) = &mut *self.pages.lock().unwrap();
         pages.remove(*on).button.forget();
@@ -149,7 +149,7 @@ impl Tabbed {
         self.pages.lock().unwrap().0[tab].field.clone()
     }
 
-    fn is_on(&self) -> usize {
+    pub(super) fn is_on(&self) -> usize {
         self.settle();
         self.pages.lock().unwrap().1
     }
@@ -167,10 +167,10 @@ impl Tabbed {
 }
 
 /// A browser with these windows. The one that was made the main one last has the keys, and there the page that is on.
-struct Browser {
-    world: World,
+pub(super) struct Browser {
+    pub(super) world: World,
     app: Arc<FakeElement>,
-    windows: Vec<Arc<Tabbed>>,
+    pub(super) windows: Vec<Arc<Tabbed>>,
 }
 
 impl Browser {
@@ -215,7 +215,7 @@ impl Browser {
     }
 
     /// The user writes in one tab, and Dardo has begun to work in the other. This app is in front.
-    fn at_work(front: i32) -> Browser {
+    pub(super) fn at_work(front: i32) -> Browser {
         let mut browser = Browser::with(vec![Tabbed::with(&["Nora", "Trips"], LIES, false)]);
         let _ = browser.windows[0].field(NORA).holding("Dear Nora");
         browser.windows[0].shows(TRIPS);
@@ -241,7 +241,7 @@ impl Browser {
     }
 
     /// The user puts that tab on.
-    fn user_goes_to(&self, tab: usize) {
+    pub(super) fn user_goes_to(&self, tab: usize) {
         self.user_comes(|tabbed| tabbed.shows(tab));
     }
 

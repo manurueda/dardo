@@ -16,6 +16,7 @@ mod stays;
 mod tab;
 mod their_tab;
 mod theirs;
+mod to_see;
 mod undo;
 mod undo_ends;
 mod undo_opened;

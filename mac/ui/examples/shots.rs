@@ -17,8 +17,8 @@ fn main() {
 
     use dardo_app::{Before, Missing, Settings, Update, View};
     use dardo_language::Written;
-    use dardo_protocol::Label;
     use dardo_protocol::brain::{RepeatState, Tokens};
+    use dardo_protocol::{Label, Mode};
     use dardo_ui::testing::host::Display;
     use dardo_ui::testing::{Act, Draft, OffScreen, Own, Shown, Window, Windows, choosing, in_the_menu_bar, samples};
     use objc2::MainThreadMarker;
@@ -180,6 +180,7 @@ fn main() {
     }
 
     // The piece of the menu bar.
+    let stays_behind = |settings: &mut Settings| settings.mode = Mode::Background;
     let is_at_it = |mut view: View| {
         Arc::make_mut(&mut view.repeats)[0].state = RepeatState::Busy;
         view
@@ -193,6 +194,10 @@ fn main() {
         ("repeats-3", samples::repeating(3)),
         ("repeats-now", is_at_it(samples::repeating(1))),
         ("repeats-wait", samples::waiting()),
+        ("behind", samples::behind()),
+        ("behind-working", samples::with(samples::working(), stays_behind)),
+        ("behind-muted", samples::with(samples::muted(), stays_behind)),
+        ("behind-repeats", samples::with(samples::repeating(1), stays_behind)),
     ] {
         let name = format!("icon-{name}");
         if is_wanted(&name) {

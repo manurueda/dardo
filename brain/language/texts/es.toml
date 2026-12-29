@@ -164,8 +164,8 @@ microphone.short = "Activa el micrófono para Dardo"
 microphone.full = "Dardo no puede oírte. En Ajustes del Sistema > Privacidad y seguridad > Micrófono, activa Dardo."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo solo puede usar las apps elegidas"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "macOS solo deja que Dardo use las apps que elegiste, y lo que escribe puede perderse. Dale todo el Mac en Ajustes del Sistema > Privacidad y seguridad > System & App Protection Override, o activa «Trabajar detrás de mis ventanas» en los ajustes de Dardo para que trabaje en una de esas apps."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS solo deja que Dardo use las apps que elegiste, y lo que escribe puede perderse. Dale todo el Mac en Ajustes del Sistema > Privacidad y seguridad > System & App Protection Override, o activa «Dejarme usar el Mac mientras trabaja» en los ajustes de Dardo para que trabaje en una de esas apps."
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "Dardo no puede saber cuándo usas el ratón o el teclado. En Ajustes del Sistema > Privacidad y seguridad > Monitorización de los dispositivos de entrada, activa Dardo (no tu terminal). ¿Ya está activado? Quítalo de ahí con -, y luego cierra Dardo y ábrelo de nuevo."
 # en: Dardo could not stop for you
@@ -592,8 +592,8 @@ microphone = "Micrófono"
 system_default = "El del sistema"
 # en: One that is not connected
 not_connected = "Uno que no está conectado"
-# en: Work behind my windows
-works_behind = "Trabajar detrás de mis ventanas"
+# en: Let me use my Mac while it works
+works_behind = "Dejarme usar el Mac mientras trabaja"
 # en: Text size of answers
 text_size = "Tamaño de las respuestas"
 # en: Standard
@@ -626,6 +626,8 @@ in_screenshots = "Mostrar Dardo en capturas y grabaciones"
 language = "Idioma"
 # en: As this Mac
 as_this_mac = "El de este Mac"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "Trabaja detrás de tus ventanas y te avisa al acabar."
 
 # en: When it sends, deletes or closes
 when_it_acts = "Cuando envía, borra o cierra"
@@ -1805,8 +1807,6 @@ did_nothing = "No he hecho nada con eso."
 
 # en: It is open.
 is_open = "Está abierto."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
-is_open_behind = "Está abierto, pero detrás de tus ventanas. Para verlo, desactiva «{switch}» en los ajustes de Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "He copiado una imagen en el portapapeles. Sustituye a lo que tenías copiado."
@@ -1842,6 +1842,8 @@ not_heard = "No te he oído bien"
 only_a_script = "Este modelo solo repite un guion"
 # en: That did not work
 did_not_work = "Eso no ha funcionado"
+# en: That has been closed since
+is_closed = "Eso ya se ha cerrado"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -2560,12 +2562,12 @@ remind_me.does = "Hasta que digas «para»"
 # en: With anything you like
 remind_me.first = "Con lo que tú quieras"
 
-# en: Work behind my windows
-behind_my_windows.says = "Trabaja detrás de mis ventanas"
-# en: From now on, the mouse is yours
-behind_my_windows.does = "Desde ahora, el ratón es tuyo"
-# en: When you need your mouse
-behind_my_windows.first = "Cuando necesites el ratón"
+# en: Let me use my Mac while you work
+behind_my_windows.says = "Déjame usar el Mac mientras trabajas"
+# en: From now on
+behind_my_windows.does = "Desde ahora"
+# en: When you need it
+behind_my_windows.first = "Cuando lo necesites"
 
 # en: It closes the pages that it opened to look something up
 closes_its_pages.does = "Cierra las páginas que ha abierto para buscar algo"
@@ -2703,6 +2705,12 @@ new.small_ones.does = "Una IA pequeña es para un paso escrito, no para tu voz"
 new.nothing_changes.does = "Si no cambias nada, piensa Claude, como hasta ahora"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "Tras «no borres nada», también esperan las órdenes que borran"
+# en: New name in General: “Let me use my Mac while it works”
+better.new_name = "Nuevo nombre: «Dejarme usar el Mac mientras trabaja»"
+# en: Its icon shows when it works behind your windows
+better.its_icon = "En su icono se ve cuándo trabaja detrás de tus ventanas"
+# en: When it is done there, “See it” brings it before you
+better.see_it = "Cuando acaba ahí, «Verlo» te lo pone delante"
 
 [news."0.5.8"]
 # en: The menu shows which Claude account pays

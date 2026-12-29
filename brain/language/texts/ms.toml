@@ -1561,8 +1561,6 @@ did_nothing = "Saya tidak melakukan apa-apa tentang itu."
 
 # en: It is open.
 is_open = "Sudah dibuka."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
-is_open_behind = "Sudah dibuka, tetapi di belakang tetingkap anda. Untuk melihatnya, nyahaktifkan “{switch}” dalam seting Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Saya menyalin gambar ke papan klip anda. Gambar itu menggantikan apa yang anda salin sebelum ini."

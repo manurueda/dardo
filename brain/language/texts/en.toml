@@ -189,7 +189,7 @@ accessibility.full = "Dardo cannot read or use other apps, so no screen is sent 
 microphone.short = "Turn on Microphone for Dardo"
 microphone.full = "Dardo cannot hear you. In System Settings > Privacy & Security > Microphone, turn on Dardo."
 some_apps_only.short = "Dardo may use only the apps you chose"
-some_apps_only.full = "macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps."
+some_apps_only.full = "macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps."
 # It stands under "cannot_be_stopped", and alone beside the companion.
 input_monitoring = "Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo."
 # One line each. A reason stands under them.
@@ -502,8 +502,8 @@ while_i_hold = "While I hold the keys"
 microphone = "Microphone"
 system_default = "System default"
 not_connected = "One that is not connected"
-# A switch: Dardo leaves them their mouse.
-works_behind = "Work behind my windows"
+# A switch: Dardo leaves them their mouse. "it" is Dardo. Once it was called "Work behind my windows".
+works_behind = "Let me use my Mac while it works"
 text_size = "Text size of answers"
 standard = "Standard"
 large = "Large"
@@ -522,6 +522,8 @@ arrow = "Show the arrow beside my mouse"
 in_screenshots = "Show Dardo in screenshots and recordings"
 language = "Language"
 as_this_mac = "As this Mac"
+# Under the switch `works_behind`, and only while that is on. "it" is Dardo.
+stays_behind = "It works behind your windows and tells you when it is done."
 
 # The page "Before it acts".
 when_it_acts = "When it sends, deletes or closes"
@@ -1359,10 +1361,8 @@ gone = "Claude Code has your message now."
 # it was clear what they want.
 did_nothing = "I did nothing with that."
 
-# An app opened, and it is behind their windows. "switch" is the name of the one in the settings ("works_behind"), in
-# the language of their windows, which can be another one than this.
+# An app opened, and it is behind their windows. A button beside these words brings it before them ("repeats.see").
 is_open = "It is open."
-is_open_behind = "It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo."
 
 copied_a_picture = "I copied a picture to your clipboard. It replaced what you had copied before."
 
@@ -1387,6 +1387,8 @@ cannot_begin = "I could not begin"
 not_heard = "I could not hear that"
 only_a_script = "This model only replays a script"
 did_not_work = "That did not work"
+# They press “See it” ("repeats.see") beside what is done, and its window or its tab is there no more.
+is_closed = "That has been closed since"
 
 # Why Dardo does nothing at all: the whole of it, under the line for that in [went_wrong].
 [refused]
@@ -1892,9 +1894,10 @@ remind_me.says = "Every 50 minutes, tell me to get up"
 remind_me.does = "Until you say “stop”"
 remind_me.first = "With anything you like"
 
-behind_my_windows.says = "Work behind my windows"
-behind_my_windows.does = "From now on, the mouse is yours"
-behind_my_windows.first = "When you need your mouse"
+# For good, and not for one thing only as `in_the_background`. "it" in the last line is their Mac.
+behind_my_windows.says = "Let me use my Mac while you work"
+behind_my_windows.does = "From now on"
+behind_my_windows.first = "When you need it"
 
 closes_its_pages.does = "It closes the pages that it opened to look something up"
 
@@ -1999,6 +2002,13 @@ new.small_ones.does = "A small AI is for single typed steps, not for your voice"
 new.nothing_changes.does = "If you change nothing, Claude thinks for Dardo as before"
 # In a terminal, such as “rm”. What they had said against it held only for what is deleted in an app.
 better.commands_wait = "After “don’t delete anything”, commands that delete wait too"
+# The switch that was called “Work behind my windows” ("window.works_behind"). “General” is its page in the settings, and
+# may go where there is no room for it.
+better.new_name = "New name in General: “Let me use my Mac while it works”"
+# The icon in the menu bar, for as long as that switch is on.
+better.its_icon = "Its icon shows when it works behind your windows"
+# The button beside what is done there ("repeats.see").
+better.see_it = "When it is done there, “See it” brings it before you"
 
 [news."0.5.8"]
 date = 2026-12-28
@@ -2015,7 +2025,7 @@ better.says_not_heard = "If it didn’t hear your answer, the question says so"
 better.one_yes = "A message that repeats asks for one “yes”, not one each time"
 # Of what they tell Dardo to go by from now on, as in “remember that I use Safari”. It wrote that down in words of its own, or not at all.
 better.remembers = "“Remember that…” is kept in your own words"
-# It was in the menu. In quotes is the name of the switch, `works_behind`, and "General" is the page of the settings, `general` in [window].
+# It was in the menu. In quotes is the name that the switch `works_behind` had until 0.6.0, and "General" is the page of the settings, `general` in [window].
 better.works_behind = "“Work behind my windows” is in Settings, under General"
 # Of that switch: whoever turns it on, or had it on, agrees to more than the pictures of the screen that they know of. Claude
 # gets pictures of the app that Dardo works in, with all that their own windows cover of it, and of no other app behind them.

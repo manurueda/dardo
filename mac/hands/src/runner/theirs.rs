@@ -42,17 +42,18 @@ pub(super) struct Since {
 }
 
 /// The window that the lines work in.
+#[derive(Clone)]
 pub(super) struct WorksIn {
-    window: Handle,
+    pub(super) window: Handle,
     /// Its number on the screens, if somebody knows it.
     number: Option<u32>,
-    tabs: Tabs,
+    pub(super) tabs: Tabs,
     /// How often the user had touched the Mac by then.
     touches: u32,
     /// How often they had come to its app. `None`: they were in it.
     visits: Option<u32>,
     /// The windows on the screens when the line began.
-    before: Vec<u32>,
+    pub(super) before: Vec<u32>,
     /// The line named something in it. If not, it had the keys, and some went there.
     is_named: bool,
     /// Those that had the keys while a line worked in another one: there the user writes.
@@ -366,13 +367,13 @@ impl Runner {
     }
 
     /// The last line in that app, also when others went elsewhere since.
-    fn last_in(&self, app: i32) -> Option<&WorksIn> {
+    pub(super) fn last_in(&self, app: i32) -> Option<&WorksIn> {
         self.works_in.iter().find(|last| last.window.pid() == app)
     }
 
     /// The user has done nothing in that app since the last line: they have touched nothing at all, or were in another
     /// one all the time.
-    fn is_alone(&self, last: &WorksIn) -> bool {
+    pub(super) fn is_alone(&self, last: &WorksIn) -> bool {
         let is_away = || last.visits.is_some() && last.visits == self.visits(last.window.pid());
         last.touches == self.moves() || is_away()
     }

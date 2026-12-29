@@ -2,6 +2,7 @@
 
 use dardo_app::{Status, Talk, View};
 use dardo_language::texts;
+use dardo_protocol::Mode;
 
 pub fn how(view: &View) -> String {
     let shown = texts(view.shown_in);
@@ -22,6 +23,12 @@ pub fn how(view: &View) -> String {
         Status::Paused => texts.paused,
     };
     words.into()
+}
+
+/// What the window before the dart means. `None`: it does not work behind theirs.
+pub fn behind(view: &View) -> Option<&'static str> {
+    let is_on = view.settings.mode == Mode::Background;
+    is_on.then(|| texts(view.shown_in).window.stays_behind)
 }
 
 /// They want to be heard, and nobody hears them yet.
@@ -85,6 +92,20 @@ mod tests {
         assert_eq!(how(&view), "Cargando, 62 %");
         view.talk = Talk::Off;
         assert_eq!(how(&view), "En silencio");
+    }
+
+    #[test]
+    fn the_window_before_the_dart_says_what_it_means() {
+        let mut view = with(Talk::Off);
+        assert_eq!(behind(&view), None);
+        Arc::make_mut(&mut view.settings).mode = Mode::Background;
+        let says = "It works behind your windows and tells you when it is done.";
+        assert_eq!(behind(&view), Some(says));
+        view.shown_in = Written::of("es");
+        assert_eq!(
+            behind(&view),
+            Some("Trabaja detrás de tus ventanas y te avisa al acabar.")
+        );
     }
 
     #[test]

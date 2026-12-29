@@ -297,7 +297,7 @@ Large photos, one on each page. The prices at the end
 In any app, wherever your cursor is.<br>Then say “send it”.
 
 ## mouse.text
-Turn on **Work behind my windows**, and go on with what you were doing.
+Turn on **Let me use my Mac while it works**, and go on with what you were doing.
 
 ## cancel.title
 Three seconds<br>to change your mind.

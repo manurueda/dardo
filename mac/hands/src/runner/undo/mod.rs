@@ -22,7 +22,7 @@ pub use self::before::changes_nothing;
 pub use self::keeper::Keeper;
 use self::page::Address;
 use self::place::At;
-use self::shown::Showing;
+pub(super) use self::shown::Showing;
 use self::text::Words;
 use super::Runner;
 use crate::brake::Ticket;

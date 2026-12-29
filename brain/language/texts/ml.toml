@@ -1604,8 +1604,6 @@ did_nothing = "അതിൽ ഞാൻ ഒന്നും ചെയ്തില�
 
 # en: It is open.
 is_open = "അത് തുറന്നിട്ടുണ്ട്."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
-is_open_behind = "അത് തുറന്നിട്ടുണ്ട്, പക്ഷേ നിങ്ങളുടെ വിൻഡോകൾക്ക് പിന്നിലാണ്. അത് കാണാൻ, Dardo-യുടെ സെറ്റിംഗ്സിൽ “{switch}” ഓഫാക്കൂ."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "ഞാൻ ഒരു ചിത്രം നിങ്ങളുടെ ക്ലിപ്പ്ബോർഡിലേക്ക് കോപ്പി ചെയ്തു. നിങ്ങൾ മുമ്പ് കോപ്പി ചെയ്തത് ഇപ്പോൾ അതിലില്ല."

@@ -69,7 +69,7 @@ impl OnMac<'_> {
     }
 
     /// That app shows this again.
-    pub(super) fn shows_again(&mut self, app: Process, before: &Showing) -> Result<(), Stays> {
+    pub(in crate::runner) fn shows_again(&mut self, app: Process, before: &Showing) -> Result<(), Stays> {
         if !self.runner.is_running(app) {
             return Err(Stays::IsGone);
         }
@@ -83,7 +83,7 @@ impl OnMac<'_> {
 }
 
 impl Showing {
-    fn of(runner: &Runner, app: Process) -> Look<Showing> {
+    pub(in crate::runner) fn of(runner: &Runner, app: Process) -> Look<Showing> {
         if !runner.is_running(app) {
             return Look::Gone;
         }
@@ -101,13 +101,7 @@ impl Showing {
         };
         let (facts, tabs) = (window.facts(), tabs_in(&window, until));
         let of = tabs.len();
-        let on = tabs.into_iter().enumerate().find(|(_, tab)| tab.is_on == Some(true));
-        let tab = on.map(|(nth, Tab { button, name, .. })| TabOn {
-            button: Same(button),
-            name,
-            nth,
-            of,
-        });
+        let tab = TabOn::of(tabs, |tab| tab.is_on == Some(true));
         // A bar that came late is not "no tabs", and of one that does not say which is
         // on nobody knows the way back.
         let is_told = Instant::now() < until && (tab.is_some() || of == 0);
@@ -120,9 +114,44 @@ impl Showing {
             tab,
         })
     }
+
+    /// The same of a window of that app where somebody has worked, whatever lies before it by now. `tab`: the button of
+    /// the one that counts there. `None`: the one that is on. The answer is `None` when the window is gone.
+    pub(in crate::runner) fn there(
+        runner: &Runner,
+        app: Process,
+        window: &Handle,
+        tab: Option<&Handle>,
+    ) -> Option<Showing> {
+        let area = window.facts()?.area;
+        let tabs = tabs_in(window, Instant::now() + TELLS_WITHIN);
+        let its = |one: &Tab| match tab {
+            Some(tab) => one.button.is(&**tab),
+            None => one.is_on == Some(true),
+        };
+        let numbers: Vec<u32> = area.map_or(vec![], |area| numbers_at(runner, app, area).collect());
+        Some(Showing {
+            // Of two in one place nobody can tell which is this one.
+            number: Some(&numbers).filter(|there| there.len() == 1).map(|there| there[0]),
+            window: Same(window.clone()),
+            tab: TabOn::of(tabs, its),
+        })
+    }
 }
 
 impl TabOn {
+    /// The first of a bar that is so.
+    fn of(tabs: Vec<Tab>, is_it: impl Fn(&Tab) -> bool) -> Option<TabOn> {
+        let of = tabs.len();
+        let (nth, tab) = tabs.into_iter().enumerate().find(|(_, tab)| is_it(tab))?;
+        Some(TabOn {
+            button: Same(tab.button),
+            name: tab.name,
+            nth,
+            of,
+        })
+    }
+
     /// The same one among those that its window has now. What has only taken its place
     /// is another.
     fn among<'a>(&self, tabs: &'a [Tab]) -> Option<&'a Tab> {
@@ -134,9 +163,13 @@ impl TabOn {
 
 /// The front one of the app in that place.
 fn number_of(runner: &Runner, app: Process, area: Option<Rect>) -> Option<u32> {
-    let area = area?;
-    let is_it = |window: &Window| window.pid == app.pid && window.is_ordinary() && is_near(window.area, area);
-    Some(runner.desk.windows().into_iter().find(is_it)?.id)
+    numbers_at(runner, app, area?).next()
+}
+
+/// Those of the app in that place, from the front to the back.
+fn numbers_at(runner: &Runner, app: Process, area: Rect) -> impl Iterator<Item = u32> {
+    let is_it = move |window: &Window| window.pid == app.pid && window.is_ordinary() && is_near(window.area, area);
+    runner.desk.windows().into_iter().filter(is_it).map(|window| window.id)
 }
 
 /// The window comes before the others of its app, and the app stays where it is.

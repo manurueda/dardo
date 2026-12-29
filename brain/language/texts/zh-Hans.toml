@@ -1563,8 +1563,6 @@ did_nothing = "这句话我没有处理。"
 
 # en: It is open.
 is_open = "已经打开了。"
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
-is_open_behind = "已经打开了，不过在你的窗口后面。想看到它，就在 Dardo 的设置里关掉“{switch}”。"
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "我往剪贴板里拷贝了一张图片，它替换了你之前拷贝的内容。"

@@ -297,7 +297,7 @@ Fotos grandes, una en cada página. Los precios al final
 En cualquier app, donde tengas el cursor.<br>Después di «envíalo».
 
 ## mouse.text
-Activa **Trabajar detrás de mis ventanas** y sigue con lo que estabas haciendo.
+Activa **Dejarme usar el Mac mientras trabaja** y sigue con lo que estabas haciendo.
 
 ## cancel.title
 Tres segundos<br>para cambiar de idea.

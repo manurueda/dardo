@@ -1561,8 +1561,6 @@ did_nothing = "이 말에는 아무것도 하지 않았어요."
 
 # en: It is open.
 is_open = "열었어요."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
-is_open_behind = "열었는데, 쓰고 있는 창들 뒤에 있어요. 보려면 Dardo 설정에서 “{switch}”를 끄세요."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "이미지를 클립보드에 복사했어요. 전에 복사해 둔 것은 이 이미지로 바뀌었어요."

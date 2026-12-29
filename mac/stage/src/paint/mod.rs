@@ -64,7 +64,7 @@ mod typeset;
 mod underlined;
 mod words;
 
-pub(crate) use again::Again;
+pub(crate) use again::{Again, fits};
 pub use asking::shows_all;
 pub(crate) use bar::Bar;
 #[cfg(any(test, feature = "testing"))]

@@ -287,6 +287,12 @@ then on a place in a picture of that app is pressed nowhere (`unless_blind` in
 most (`turns_to_theirs`): what they order while a job works there, the next task, what
 goes on by itself, and another program.
 
+The hands keep where the last line behind their windows has worked: the window, and the
+tab that was on (`runner/to_see.rs` in `mac/hands`). When an order of the user has come
+to its end, the app asks for that and shows a notice with the last words of the agent
+(`app/behind.rs` in `mac/app`). Its button brings that very window and that tab before
+them, or says that it has been closed since.
+
 ## The names of tabs, windows and apps
 
 A speech model writes the words that it knows, and "in voices" for a tab called

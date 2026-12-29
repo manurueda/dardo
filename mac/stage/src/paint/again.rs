@@ -16,6 +16,7 @@ use crate::geometry::{Size, larger, moved, side};
 use crate::layout::{LINE, Row, WIDE, WIDEST};
 use crate::list::Part;
 use crate::strip::{Piece, State};
+use crate::theme::Look;
 
 /// The middle of the ring, and from there to the middle of its line.
 const RING: Point = Point::new(28.0, LINE / 2.0);
@@ -70,15 +71,7 @@ impl Again {
         let has_app = says.is_found && says.app.is_some();
         let see = has_app.then(|| Words::new(see, Style::Strong, look.surface()));
 
-        // The words have the room that is left before the buttons.
-        let (before, after) = if says.is_found { (BEFORE, END) } else { (0.0, AFTER) };
-        let mut end = Row::new(before, LINE);
-        let away = says.is_found.then(|| end.put(Size::new(HIGH, HIGH)));
-        let on_see = see.as_ref().map(|see| {
-            end.skip(APART);
-            end.put(button::size(see))
-        });
-        end.skip(after);
+        let (end, away, on_see) = buttons(says.is_found, see.as_ref());
         let line = words.line(WIDE - FROM - end.size().w);
         // Its window is on whole points, also when they want it larger.
         let wide = ((FROM + line.w + end.size().w) * zoom).ceil() / zoom;
@@ -134,12 +127,32 @@ impl Again {
     }
 }
 
+/// What stands behind the words, and its buttons in there. The words have the room that is left before it.
+fn buttons(is_found: bool, see: Option<&Words>) -> (Row, Option<Rect>, Option<Rect>) {
+    let (before, after) = if is_found { (BEFORE, END) } else { (0.0, AFTER) };
+    let mut end = Row::new(before, LINE);
+    let away = is_found.then(|| end.put(Size::new(HIGH, HIGH)));
+    let on_see = see.map(|see| {
+        end.skip(APART);
+        end.put(button::size(see))
+    });
+    end.skip(after);
+    (end, away, on_see)
+}
+
+/// Whether one reads all of these words on what it has found, before both buttons. `see`: what the second one says.
+pub(crate) fn fits(found: &str, see: &str) -> bool {
+    let look = Look::default();
+    let see = Words::new(see, Style::Strong, look.surface());
+    let (end, ..) = buttons(true, Some(&see));
+    words(found, look.stressed()).line(f64::MAX).w <= WIDE - FROM - end.size().w
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::again::Moment;
     use crate::choices::TextSize;
-    use crate::theme::Look;
 
     /// No Mac has it. An icon is for the main thread alone, and these tests run on others.
     const BOAT: Option<&str> = Some("The boat of Ada");
@@ -170,6 +183,17 @@ mod tests {
         assert_eq!((short.away, short.see), (None, None), "nothing is to be pressed there");
         let long = begins("Every 10 min: See whether Ada has written about the boat, and what she says of it");
         assert_eq!((long.band.size(), long.is_cut), (Size::new(380.0, 44.0), true));
+    }
+
+    #[test]
+    fn it_is_known_before_whether_its_words_fit() {
+        for see in ["See it", "Ansehen"] {
+            for count in 1..60 {
+                let words = "Ada ".repeat(count);
+                let is_cut = painted(words.trim(), BOAT, true, see, TextSize::Standard).is_cut;
+                assert_eq!(fits(words.trim(), see), !is_cut, "{count} times, {see}");
+            }
+        }
     }
 
     #[test]

@@ -33,6 +33,8 @@ pub enum Touch {
     DismissFound,
     /// The same, and they want to see it in the app of that name.
     See(String),
+    /// What the agent has done behind their windows comes before them, where it did it.
+    SeeDone,
     /// They want to see all the steps of the agent, of which the bar, or what is small in the
     /// corner, says only one. They stay until the user has seen enough.
     OpenPlan,

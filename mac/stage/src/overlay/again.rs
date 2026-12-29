@@ -253,8 +253,8 @@ fn buttons(
     if let Some(area) = painted.away {
         put(area, look.ink(), words.menu.close, Touch::DismissFound);
     }
-    if let Some((area, app)) = painted.see.zip(says.app.as_ref()) {
-        let see = put(area, look.surface(), words.repeats.see, Touch::See(app.clone()));
+    if let Some((area, (touch, app))) = painted.see.zip(says.see()) {
+        let see = put(area, look.surface(), words.repeats.see, touch);
         see.setToolTip(Some(&NSString::from_str(app)));
     }
     sheet

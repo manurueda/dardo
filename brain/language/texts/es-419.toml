@@ -505,8 +505,6 @@ not_gone = "Todavía no ha salido: sigue en el cuadro de texto de Claude Code."
 # en: I have answered, but Claude Code has not reacted yet.
 no_reaction = "Ya contesté, pero Claude Code todavía no reacciona."
 
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
-is_open_behind = "Está abierto, pero detrás de tus ventanas. Para verlo, desactiva “{switch}” en la configuración de Dardo."
 # en: I did nothing with that.
 did_nothing = "No hice nada con eso."
 
@@ -662,11 +660,6 @@ go_on.first = "Después de detenerlo"
 
 # en: You keep the mouse
 in_the_background.does = "Te deja el mouse"
-
-# en: From now on, the mouse is yours
-behind_my_windows.does = "Desde ahora, el mouse es tuyo"
-# en: When you need your mouse
-behind_my_windows.first = "Cuando necesites el mouse"
 
 # en: It closes the pages that it opened to look something up
 closes_its_pages.does = "Cierra las páginas que abrió para buscar algo"

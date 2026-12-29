@@ -10,6 +10,7 @@ use crate::layout::{ARRIVES, arrives};
 use crate::life::share;
 use crate::stay::Stay;
 use crate::theme::Look;
+use crate::touch::Touch;
 
 /// They read what begins, and then it goes on in the menu bar.
 const BEGINS: Duration = Duration::from_millis(2600);
@@ -35,6 +36,8 @@ pub(crate) enum Moment<'a> {
     FoundAndGoesOn,
     /// Why they do not get what they wait for.
     Trouble,
+    /// What they asked for is done, behind their windows. It goes by itself: it was done, and that is all they need to know.
+    Done,
     /// This one does not go on: Dardo has kept something for them. That is what they read first, as "Saving".
     Kept(&'a str),
 }
@@ -44,7 +47,7 @@ impl Moment<'_> {
         match self {
             Moment::Begins => Stay::of(BEGINS, now),
             Moment::Found | Moment::Trouble => Stay::for_good(),
-            Moment::FoundAndGoesOn => Stay::of(FOUND, now),
+            Moment::FoundAndGoesOn | Moment::Done => Stay::of(FOUND, now),
             Moment::Kept(_) => Stay::of(KEEPS + KEPT, now),
         }
     }
@@ -61,6 +64,8 @@ pub(crate) struct Again {
     /// It has found what it looked for, or says what it was to say, or why it cannot. Else it begins.
     pub is_found: bool,
     is_trouble: bool,
+    /// It was done behind their windows.
+    pub is_done: bool,
     /// Dardo has kept that for them. They read this before it.
     pub keeps: Option<String>,
     /// Since when it says that. No two of them say it since the same moment.
@@ -84,6 +89,7 @@ impl Again {
             app: app.map(Into::into),
             is_found: !matches!(moment, Moment::Begins | Moment::Kept(_)),
             is_trouble: moment == Moment::Trouble,
+            is_done: moment == Moment::Done,
             keeps: match moment {
                 Moment::Kept(first) => Some(first.into()),
                 _ => None,
@@ -94,6 +100,17 @@ impl Again {
             put_away: None,
             ring: None,
         }
+    }
+
+    /// What brings before them what it is about, and what that is called. `None`: nobody knows where that is.
+    pub fn see(&self) -> Option<(Touch, &str)> {
+        let app = self.app.as_deref().filter(|_| self.is_found)?;
+        let touch = if self.is_done {
+            Touch::SeeDone
+        } else {
+            Touch::See(app.into())
+        };
+        Some((touch, app))
     }
 
     /// They read `next` instead of this from now on. They close the same words once. What the same one says next takes

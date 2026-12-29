@@ -1648,8 +1648,6 @@ did_nothing = "לא עשיתי עם זה כלום."
 
 # en: It is open.
 is_open = "היישום פתוח."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
-is_open_behind = "היישום פתוח, אבל מאחורי החלונות שלך. כדי לראות אותו יש לכבות את ״{switch}״ בהגדרות של Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "העתקתי תמונה ללוח העריכה שלך. היא החליפה את מה שהעתקת קודם."
