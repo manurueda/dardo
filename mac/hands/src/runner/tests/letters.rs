@@ -228,7 +228,7 @@ fn in_front_draft_gets_a_text_as_any_other_box() {
             (Ok(Some(own())), Err("not_in_background")),
         ] {
             let mut world = world();
-            world.desk.say_who_types(types.clone());
+            world.desk.say_who_types(types);
             let field = message_box().holding("boats");
             let field = field.with("AXSelectedText", Attribute::Text(selected.into()));
             let field = world.show_with_keys(of_class(of_chrome(field), DRAFT));
