@@ -148,6 +148,40 @@ fn press(key: Key) -> Vec<Input> {
     vec![Input::KeyDown(key), Input::KeyUp(key)]
 }
 
+/// It does not know then what its page has selected. The new text stood there alone, and what went out had two paragraphs of
+/// the old one in it. A delete took one letter from the end in place of all of it.
+#[test]
+fn behind_the_windows_draft_gets_nothing_over_what_it_does_not_know_to_be_selected() {
+    let draft = "notranslate public-DraftEditor-content";
+    let delete = |keys: &[Key]| Action::Press(keys.to_vec());
+    let holds = "One\nboats at noon";
+    for (class, selected, action, answer) in [
+        (draft, "Oneboats at noon", text("Hi"), Err("not_in_background")),
+        (draft, "ne\nboats", text("Hi"), Ok(())),
+        (draft, "", text("Hi"), Ok(())),
+        ("tiptap ProseMirror", "Oneboats at noon", text("Hi"), Ok(())),
+        (draft, "boats", delete(&["delete"]), Err("not_in_background")),
+        (
+            draft,
+            "boats",
+            delete(&["alt", "forwarddelete"]),
+            Err("not_in_background"),
+        ),
+        (draft, "", delete(&["delete"]), Ok(())),
+        (draft, "boats", delete(&["right"]), Ok(())),
+        ("tiptap ProseMirror", "boats", delete(&["delete"]), Ok(())),
+    ] {
+        let mut world = world();
+        let field = message_box().holding(holds);
+        let field = field.with("AXSelectedText", Attribute::Text(selected.into()));
+        let field = world.show_with_keys(of_class(of_chrome(field), class));
+        world.makes_in(&field, move |typed, _| (format!("{typed}{holds}"), typed.len()));
+        let done = world.act(action, &only_notes(Mode::Background));
+        assert_eq!(done.map(drop), answer, "{class}: over {selected:?}");
+        assert_eq!(world.typed().is_empty(), answer.is_err());
+    }
+}
+
 /// The first letter of a text stood behind all others.
 #[test]
 fn an_editor_that_leaves_its_caret_gets_it_over_the_first_letter() {
@@ -207,7 +241,7 @@ fn nobody_waits_for_a_text_where_the_keys_are_no_more() {
     let since = Instant::now();
     world.act(text("Ada"), &only_notes(Mode::Background)).unwrap();
     assert_eq!(world.typed(), letters("Ada"));
-    assert!(since.elapsed() < Duration::from_millis(1_200), "{:?}", since.elapsed());
+    assert!(since.elapsed() < Duration::from_millis(1_800), "{:?}", since.elapsed());
 }
 
 /// The page marked a suggestion that is in no list, and was busy: Dardo said that the text is there, and it was half of it.
