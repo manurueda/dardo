@@ -97,9 +97,11 @@ pub(super) static SHELL: LazyLock<Regex> = LazyLock::new(|| {
         r#"(?<!-)\b(?:{INTERPRETER}|{POWERSHELL})(?:\s++-[\w-]++)*+(?:\s++-(?=\s))?
         (?:\s*+(?:<<<|<)\s*+|\s++)["']?{fetched}"#
     );
+    let by_force = removes_by_force();
     let pattern = format!(
         r"rm\s+-[a-z]*r[a-z]*f
         | rm\s+-[a-z]*f[a-z]*r
+        | {by_force}
         | \bsudo\b
         | \bmkfs\b
         | \bdd\s+if=
@@ -113,6 +115,20 @@ pub(super) static SHELL: LazyLock<Regex> = LazyLock::new(|| {
     );
     compile(&pattern, BY_LINE)
 });
+
+/// `rm` that takes whole folders and asks nothing: `-r` and `-f` in any two
+/// words of the command, as GNU takes them. Behind `--` all are names, and
+/// nothing counts behind `#` or another `rm`: "between rm -r and rm -f".
+fn removes_by_force() -> String {
+    let word = r#"(?!--\s|\#|rm\s)(?:"[^"\r\n]*+"|'[^'\r\n]*+'|[^\s;&|()`"'])++"#;
+    let with = |switch: &str| {
+        let switch = format!(r#"(?:{switch})(?![^\s;&|()`"'])"#);
+        format!(r"(?=(?:[ \t]++(?!{switch}){word})*+[ \t]++{switch})")
+    };
+    let folders = with(r"-[dfipvwx]*+r[dfiprvwx]*+|--r(?:ec[a-z]*+|e)?+");
+    let asks_nothing = with(r"-[diprvwx]*+f[dfiprvwx]*+|--f(?:orce?|or?)?+");
+    format!(r"(?<![\w-])rm{folders}{asks_nothing}")
+}
 
 /// A switch of PowerShell that takes a value: `-ExecutionPolicy`, `-ep`.
 const TAKES_VALUE: &str = r"(?:ep|ex\w*+|w\w*+|v\w*+|o\w*+|if|inp\w*+|psc\w*+|config\w*+|custom\w*+|settings\w*+)";

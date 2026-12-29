@@ -91,6 +91,66 @@ mod tests {
         allowed(&["please format the report", "rm -r build", "diskutil list"]);
     }
 
+    /// `rm -rf` with its two switches apart, or behind the names, as GNU takes them.
+    #[test]
+    fn a_folder_goes_by_force_however_that_is_written() {
+        denied(&[
+            "rm -r -f old",
+            "rm -f -r old",
+            "rm -R --force old",
+            "rm --recursive --force old",
+            "rm --rec --forc old",
+            "rm -r old -f",
+            "rm old -rf",
+            "rm -v -r -f old",
+            "rm -v -rf old",
+            "rm -dr old -vf new",
+            "sudo rm -r -f old",
+            "/bin/rm -r -f old",
+            "ls; rm -r -f old",
+            "ls && rm -r -f old",
+            "ls | xargs rm -r -f",
+            "ls | rm -r -f old",
+            "find . -name old -exec rm -r -f {} +",
+            "bash -c 'rm -r -f old'",
+            r#"rm "-r" '-f' old"#,
+            r"\rm -\r -\f old",
+            "rm -r \\\n  -f old",
+            "rm\t-r\told\t-f",
+            r#"rm -r "old & new" 'old (1)' -f"#,
+        ]);
+    }
+
+    /// It takes whole folders or asks nothing, and never both. What else has the other switch: the next command, a name
+    /// or somebody who speaks of it.
+    #[test]
+    fn one_switch_of_the_two_is_what_it_was() {
+        allowed(&[
+            "rm -r old",
+            "rm -f old.txt",
+            "rm --recursive old",
+            "rm --force old.txt",
+            "rm -v -r old new",
+            "rm -f old.txt; grep -r new .",
+            "rm -r old && tar -f new.tar -t",
+            "rm -r old | tee -f",
+            "rm -f old.txt\ngrep -r new .",
+            "rm -r -- -f",
+            "rm -f -- -r",
+            "rm -r old # with -f it asks nothing",
+            r"find . -name '*.log' -exec rm -f {} \; -print",
+            "find . -name '*.log' -exec rm -f {} + -print",
+            "docker run --rm -v old:/old web -r -f new",
+            "docker compose -f old.yml rm -r web",
+            "xargs -r rm -f",
+            r#"ssh ada "rm -r old" -f"#,
+            "npm rm old --registry=https://npm.example.com --force",
+            "the difference between rm -r and rm -f",
+            "rm needs -r, and with -f it asks nothing",
+            "terraform -r -f",
+        ]);
+    }
+
     #[test]
     fn a_shell_never_runs_what_was_fetched() {
         denied(&[
@@ -256,6 +316,10 @@ mod tests {
             ("powershell -noprofile", " "),
             ("$env:", "a"),
             ("${env:", "a"),
+            ("rm", " a"),
+            ("rm -", "r"),
+            ("", "/rm "),
+            ("", "/rm -r \"a' "),
         ];
         let all: Vec<_> = all.chain(more).collect();
         let search = |&(prefix, unit): &(&str, &str)| {
