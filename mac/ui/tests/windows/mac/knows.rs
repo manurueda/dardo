@@ -13,7 +13,8 @@ use objc2::rc::Retained;
 use objc2::runtime::Sel;
 use objc2::{MainThreadMarker, sel};
 use objc2_app_kit::{
-    NSAccessibility, NSButton, NSEventModifierFlags, NSStandardKeyBindingResponding, NSTextField, NSTextView, NSView,
+    NSAccessibility, NSButton, NSEventModifierFlags, NSStandardKeyBindingResponding, NSTextAlignment, NSTextField,
+    NSTextView, NSView,
 };
 use objc2_foundation::{NSPoint, NSRect, NSSize, NSString};
 
@@ -299,6 +300,21 @@ pub fn a_card_stands_as_in_a_mirror(mtm: MainThreadMarker) {
         }
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// AppKit ends the writing when a field gets its side then, and leaves the side as it was.
+pub fn who_reads_from_the_right_begins_a_card_there(mtm: MainThreadMarker) {
+    let stage = open(knowing(0), mtm);
+    for code in ["ar", "he", "en"] {
+        let shown_in = Written::of(code);
+        stage.app.hear(View { shown_in, ..knowing(0) });
+        let texts = &shown_in.expect("there are texts in it").texts().window;
+        press(&stage, texts.new_card);
+        let writer = editor(&stage).expect("the keyboard is there");
+        let is_at_the_right = writer.alignment() == NSTextAlignment::Right;
+        assert_eq!(is_at_the_right, code != "en", "{code}");
+        hit(&stage, ESC);
+    }
 }
 
 /// All that one sees there can be heard.
