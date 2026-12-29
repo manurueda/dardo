@@ -321,15 +321,16 @@ pub fn the_agent_opens_a_window_and_hears_its_number(mtm: MainThreadMarker) {
     let parts = [
         (Part::Settings, Shown::Window(Window::General)),
         (Part::History, Shown::Window(Window::History)),
+        (Part::Knows(Some("Marta".into())), Shown::Window(Window::Knows)),
         (Part::MyWords, Shown::Window(Window::Knows)),
         (Part::Shortcuts, Shown::Window(Window::Knows)),
         (Part::Menu, Shown::Box),
         // Its window is there already.
         (Part::Settings, Shown::Window(Window::General)),
     ];
-    for (part, shown) in parts {
-        let number = stage.ask(part, true);
-        assert!(stage.app.shown().contains(&shown), "{part:?}");
+    for (part, shown) in &parts {
+        let number = stage.ask(part.clone(), true);
+        assert!(stage.app.shown().contains(shown), "{part:?}");
         assert_eq!(number, stage.mac.number(&stage.window()), "{part:?}");
     }
     assert_eq!(stage.mac.front.borrow().len(), parts.len());

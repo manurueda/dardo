@@ -1,10 +1,11 @@
 //! What the agent wants of the windows, as the user asks it to.
 
+use dardo_language::ENGLISH;
 use dardo_lines::itself::Part;
 use objc2_app_kit::NSWindow;
 
 use super::App;
-use crate::pages::knows::Which;
+use crate::pages::knows;
 use crate::shown::Window;
 
 pub enum Asked {
@@ -44,7 +45,7 @@ impl App {
         let window = match part {
             Part::Settings => Window::Settings,
             Part::History => Window::History,
-            Part::MyWords | Part::Shortcuts => Window::Knows,
+            Part::Knows(_) | Part::MyWords | Part::Shortcuts => Window::Knows,
             // It is gone as soon as the user is elsewhere, and they are.
             Part::Menu if !in_front => return None,
             Part::Menu => return self.open_box(),
@@ -54,7 +55,12 @@ impl App {
         // All that a page has, and not the one that they looked at there.
         let mut own = self.own.borrow_mut();
         own.order = None;
-        own.knows.look_at((part == Part::MyWords).then_some(Which::Words));
+        let name = match &part {
+            Part::Knows(name) => name.as_deref(),
+            Part::MyWords => Some(ENGLISH.window.my_words),
+            _ => None,
+        };
+        knows::show(name, &self.view.borrow(), &mut own);
         drop(own);
         Some(self.open(window, in_front))
     }

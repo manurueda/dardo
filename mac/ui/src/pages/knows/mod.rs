@@ -10,8 +10,8 @@ use dardo_app::View;
 use dardo_instant::{named, why_taken};
 use dardo_kernel::config::Card;
 use dardo_kernel::redact::is_never_kept;
-use dardo_knows::{Fields, Wrong};
-use dardo_language::{Date, Texts, texts};
+use dardo_knows::{Fields, Wrong, fits};
+use dardo_language::{Date, ENGLISH, Texts, texts};
 use dardo_text::unicode::lower_without_marks;
 
 use self::keep::Keeper;
@@ -119,6 +119,33 @@ fn holds_a_secret(which: &Which, view: &View) -> bool {
         Some(Whole::Sentences(lines)) => lines.iter().any(|line| is_never_kept(line)),
         _ => false,
     }
+}
+
+/// They ask for all of it, or for what it knows by this name. When nothing is called so, the page
+/// says that.
+pub fn show(name: Option<&str>, view: &View, own: &mut Own) {
+    let which = name.and_then(|name| called(name, view));
+    let is_missing = which.is_none();
+    own.knows.look_at(which);
+    own.knows.search = name.filter(|_| is_missing).unwrap_or_default().into();
+}
+
+/// A card goes by how its name sounds, too.
+fn called(name: &str, view: &View) -> Option<Which> {
+    let card = fits(&view.known.book, name)
+        .first()
+        .map(|card| Which::Card(card.name.clone()));
+    let fold = |text: &str| lower_without_marks(text.trim());
+    let is_it = |title: &str| fold(title) == fold(name);
+    let texts = [ENGLISH, texts(view.shown_in)].map(|texts| &texts.window);
+    let fixed = || match () {
+        () if texts.iter().any(|texts| is_it(texts.about_me)) => Some(Which::Me),
+        () if texts.iter().any(|texts| is_it(texts.my_words)) => Some(Which::Words),
+        () => None,
+    };
+    let order = || view.settings.shortcuts.iter().find(|one| is_it(&one.says));
+    card.or_else(fixed)
+        .or_else(|| order().map(|one| Which::Shortcut(one.says.clone())))
 }
 
 /// Those with what they look for: the two that always are there, then by when they last had them in mind, and at the end the

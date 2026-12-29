@@ -451,6 +451,29 @@ fn they_find_one_by_anything_that_stands_on_it() {
     assert_eq!((seen.names().len(), seen.cards().none), (0, Some(nothing)));
 }
 
+/// "What do you know about Marta?"
+#[test]
+fn what_they_ask_about_opens_by_its_name() {
+    let mut seen = Seen::new();
+    for (name, open) in [
+        ("Marta", Which::Card("Marta".into())),
+        ("martita", Which::Card("Marta".into())),
+        ("the shop", Which::Card("The shop".into())),
+        ("My words", Which::Words),
+        ("about me", Which::Me),
+        ("agenda", Which::Shortcut("agenda".into())),
+    ] {
+        show(Some(name), &seen.view, &mut seen.own);
+        assert_eq!(seen.open(), Some(&open), "{name}");
+        assert_eq!(&*seen.own.knows.search, "", "{name}");
+    }
+    show(Some("Theo"), &seen.view, &mut seen.own);
+    assert_eq!((seen.open(), seen.names().len()), (None, 0));
+    assert_eq!(seen.cards().none.unwrap()[0], "I know nothing about “Theo”");
+    show(None, &seen.view, &mut seen.own);
+    assert_eq!((seen.open(), seen.names().len()), (None, 7));
+}
+
 #[test]
 fn esc_takes_back_one_thing_after_the_other() {
     let mut seen = Seen::new();

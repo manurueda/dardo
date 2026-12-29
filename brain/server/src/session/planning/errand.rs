@@ -465,6 +465,28 @@ mod tests {
         }
     }
 
+    /// Its next picture would show them all of it.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn no_window_shows_another_program_what_dardo_knows() {
+        const OPENS: &str = "open \"Dardo knows Ana\"";
+        for (asked, lines) in [
+            (None, vec![OPENS]),
+            (Some(AskedFor::by_a_program("Claude Code")), vec![]),
+        ] {
+            let is_refused = asked.is_some();
+            let (world, model) = world("drive", [OPENS, "DONE"]);
+            let wanted = Wanted {
+                asked,
+                ..typed("what do you know about Ana?")
+            };
+            ask(&world, wanted).await;
+            assert_eq!(world.app.lines(), lines);
+            assert!(world.app.heard("confirm.request").is_empty(), "nobody is asked");
+            let told = model.prompt(1);
+            assert_eq!(told.contains("is for the user alone"), is_refused, "{told}");
+        }
+    }
+
     /// What the user is asked while a request runs that is these lines, written
     /// by the planner and by the model that is kept running. They say yes.
     async fn questions(asked: &str, lines: &str, can: &[&str], setup: impl Fn(&World)) -> [Vec<String>; 2] {

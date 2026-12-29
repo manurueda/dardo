@@ -5,8 +5,10 @@ use std::collections::HashSet;
 use std::sync::{Arc, LazyLock};
 
 use dardo_language::Written;
+use dardo_lines::itself::{Part, part_of};
 use dardo_lines::keys::is_modifier;
 use dardo_lines::{Command, Deed, Element, Hold, Verb, clean, itself};
+use dardo_protocol::NotDone;
 
 use crate::effect::Effect;
 use crate::fields::{is_plain_line, takes_text};
@@ -30,6 +32,39 @@ static HARMLESS: LazyLock<HashSet<String>> = LazyLock::new(|| {
     };
     Written::all().flat_map(says).map(clean).collect()
 });
+
+/// For another program.
+const FOR_THE_USER: &str = "what they told you to remember is for the user alone, and another program asks: say so";
+/// An arrow goes to the next page, and nobody can say to which one.
+const CLICK_ON_IT: &str = "no arrows there while another program asks: click on the name of the page that you want";
+
+/// Another program is told nothing of what they told Dardo to remember, so no window shows it for
+/// one, either. `None`: the line shows nothing of that.
+pub(crate) fn shows_what_it_knows(cmd: &Command, elements: &[Arc<Element>]) -> Option<Verdict> {
+    static PAGE: LazyLock<HashSet<String>> = LazyLock::new(|| {
+        Written::all()
+            .map(|language| clean(language.texts().window.knows))
+            .collect()
+    });
+    let has_it = |name: &str| matches!(part_of(name), Some(Part::Knows(_) | Part::MyWords | Part::Shortcuts));
+    let opens = matches!(&cmd.verb, Verb::Open { name, .. } if has_it(name));
+    // In the list of the settings.
+    let leads_there = |on: &Arc<Element>| on.is_own() && PAGE.contains(on.name());
+    let is_listed = |on: &Arc<Element>| on.is_own() && on.id == itself::ONLY_SHOWS;
+    let has_arrow = || {
+        let is_arrow = |key: &&str| matches!(*key, "up" | "down" | "left" | "right");
+        cmd.keys().iter().any(is_arrow) && elements.iter().any(is_listed)
+    };
+    let why = match opens || elements.iter().any(leads_there) {
+        true => FOR_THE_USER,
+        false if has_arrow() => CLICK_ON_IT,
+        false => return None,
+    };
+    Some(Verdict {
+        unasked: true,
+        ..Verdict::deny(NotDone::OnlyTheirs.saying(why))
+    })
+}
 
 /// To look at something and to write in a field is free. All else is for what
 /// they asked for in their own words, or it waits for their yes: a page can tell
@@ -218,6 +253,41 @@ mod tests {
             "Cancel my plan",
         ] {
             assert!(needs_yes("AXButton", name), "{name}");
+        }
+    }
+
+    /// "What do you know about Marta?", asked by Claude Code.
+    #[test]
+    fn what_it_knows_is_shown_to_the_user_alone() {
+        let shows = |text: &str, on: &[Arc<Element>]| shows_what_it_knows(&line(text), on);
+        for text in [
+            "open \"Dardo knows Marta\"",
+            "open \"lo que sabe Dardo\"",
+            "open \"Dardo my words\"",
+        ] {
+            let verdict = shows(text, &[]).unwrap();
+            assert!(verdict.action == Action::Deny && verdict.unasked, "{text}");
+            assert_eq!(NotDone::of(&verdict.reason), Some(NotDone::OnlyTheirs));
+        }
+        // In the list of the settings, in the language that they have there.
+        for title in ["What it knows", "Lo que sabe"] {
+            assert!(shows("click 5 5", &[own("AXRadioButton", title)]).is_some(), "{title}");
+        }
+        let listed = Arc::new(Element {
+            id: itself::ONLY_SHOWS.into(),
+            ..(*own("AXRadioButton", "What’s new")).clone()
+        });
+        for arrow in ["press down", "press up", "hold down"] {
+            assert!(shows(arrow, &[listed.clone()]).is_some(), "{arrow}");
+        }
+        for (text, on) in [
+            ("click 5 5", vec![listed]),
+            ("press down", vec![Arc::new(element("AXRow", "Nora"))]),
+            ("open \"Dardo settings\"", vec![]),
+            ("click 5 5", vec![own("AXRadioButton", "General")]),
+            ("click 5 5", vec![Arc::new(element("AXButton", "What it knows"))]),
+        ] {
+            assert_eq!(shows(text, &on), None, "{text}");
         }
     }
 

@@ -90,8 +90,9 @@ const AS_REQUEST_TOLD: &str = r#"- "[the user asks] ...": what they want now. Do
 const OPEN: &str = r#"
 - open starts an app or switches to it, and goes to a page of System Settings, a folder, a file or a link: open "Bluetooth settings", open "Screen Recording settings", open "Downloads folder", open "~/notes/plan.pdf", open "https://example.com". Never use Spotlight or the Dock for that, nor click a path or a link in a terminal.
 - open "https://example.com" to read is for a page that only you need, to look something up. The next one takes its place, and at the end it closes by itself: say what was on it, and point at nothing there. When in doubt, leave "to read" out.
-- open also shows Dardo's own windows: open "Dardo settings", open "Dardo history" (what they asked for, and what came of it), open "Dardo my words", open "Dardo shortcuts", open "Dardo news" (what its newest versions can do). open "Dardo menu" shows what they used today, what that costs, and the keys that mute and unmute you ("Mute and unmute"). In the settings, on the page "General", is the switch "Work behind my windows" (that is its name in English). When it is on, you always work in the background and they keep their mouse: click it when they want you to work that way from now on, or no longer. When they want one thing done in the background, leave the switch alone and begin.
+- open also shows Dardo's own windows: open "Dardo settings", open "Dardo history" (what they asked for, and what came of it), open "Dardo news" (what its newest versions can do). open "Dardo menu" shows what they used today, what that costs, and the keys that mute and unmute you ("Mute and unmute"). In the settings, on the page "General", is the switch "Work behind my windows" (that is its name in English). When it is on, you always work in the background and they keep their mouse: click it when they want you to work that way from now on, or no longer. When they want one thing done in the background, leave the switch alone and begin.
 - open "Dardo list" shows them their own list, when they want to see it or ask what they have to do. They read it there: then DONE, and no words. It comes by itself when task or untask changes it, so never write down for them what is on it.
+- open "Dardo knows Marta" shows them all that you know of Marta, and open "Dardo knows" all that they told you to remember, their words and their shortcuts. That is for when they ask what you know, or want to see it or change it. They read it there: then DONE, and no words. When you only go by it, to do something else, open none of it.
 - open "Dardo steps" shows them the list that you made with plan, when they want to see it while you are at it, and clear puts it away. Then go on where you were.
 - tab goes to a tab or a window by its name. "Tab", "tap" or "pestaña" with a name means one in any app, also when you see none of that name. When there is none, you get the names that are there: write tab with the one they mean.
 - choose picks a command in the menus of the app in front, by the names that it has there, and opens no menu: choose "File > Export as PDF…".
@@ -316,8 +317,8 @@ mod tests {
         let parts = [
             ("Dardo settings", Part::Settings),
             ("Dardo history", Part::History),
-            ("Dardo my words", Part::MyWords),
-            ("Dardo shortcuts", Part::Shortcuts),
+            ("Dardo knows", Part::Knows(None)),
+            ("Dardo knows Marta", Part::Knows(Some("Marta".into()))),
             ("Dardo menu", Part::Menu),
             ("Dardo news", Part::News),
             ("Dardo list", Part::ToDo),
@@ -325,9 +326,9 @@ mod tests {
         ];
         for how in [Reaches::Live, Reaches::AsRequest] {
             let text = instructions(Platform::Macos, how);
-            for (name, part) in parts {
+            for (name, part) in &parts {
                 assert!(text.contains(&format!("open \"{name}\"")), "{name}");
-                assert_eq!(part_of(name), Some(part));
+                assert_eq!(part_of(name).as_ref(), Some(part));
             }
             assert!(text.contains("\nreport\n") && text.contains(" write report alone. "));
             assert!(!instructions(Platform::Windows, how).contains("report"));
@@ -518,7 +519,10 @@ mod tests {
         let told = [Reaches::Live, Reaches::AsRequest].map(|how| sum(instructions(Platform::Macos, how)));
         assert_eq!(
             told,
-            [(18_094, 3_008_135_672_055_755_418), (17_325, 181_699_178_023_924_670)]
+            [
+                (18_386, 17_648_420_188_671_736_512),
+                (17_617, 1_696_056_025_399_107_456)
+            ]
         );
     }
 

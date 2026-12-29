@@ -233,13 +233,18 @@ mod own_windows {
         println!("the history scrolls and searches");
 
         world.open("my words in Dardo", Mode::Drive).await;
-        world.in_front("My words").await;
-        let field = world.finds("Add a word").await;
+        world.in_front("What it knows").await;
+        let field = world.finds("Names and words that it hears wrong").await;
         assert_eq!(world.click(&field, true).await, Ok(()));
         assert_eq!(world.act(Action::Type("Byron".into()), true).await, Ok(()));
         let enter = Action::Press(vec!["return"]);
         assert_eq!(world.act(enter, true).await, Ok(()));
-        world.finds("Remove Byron").await;
+        world
+            .until("the word", |world| {
+                let has_it = world.view.borrow().settings.words == ["Byron"];
+                has_it.then_some(())
+            })
+            .await;
         println!("a word comes to the others");
 
         world.open("the Dardo menu", Mode::Drive).await;

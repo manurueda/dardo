@@ -361,6 +361,13 @@ impl Gate {
         if let Some(verdict) = self.rules.rule_check(cmd, held) {
             return verdict;
         }
+        let is_for_a_program = case.asked.program().is_some();
+        if let Some(verdict) = is_for_a_program
+            .then(|| own::shows_what_it_knows(cmd, case.elements))
+            .flatten()
+        {
+            return verdict;
+        }
         if let Some(verdict) = own::judge(cmd, case.elements, held) {
             return verdict;
         }
