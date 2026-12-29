@@ -117,11 +117,7 @@ impl Runner {
         self.may_come_up(|_| is_chat(app) || is_called_a_chat(goal.name), ticket)?;
         let in_front = takes == Takes::Front;
         let is_behind = takes == Takes::Keys && !self.is_in_front(app.pid) && !goal.is_in_the_dock();
-        if is_behind {
-            self.makes_main(goal.window, ticket);
-        }
-        let main = || main_of(&self.desk.glance(app.pid));
-        let is_main = is_behind && main().is_some_and(|main| main.is(&**goal.window));
+        let is_main = is_behind && self.makes_main(goal.window, ticket);
         let is_taken = goal.show(takes, is_main);
         if is_taken && in_front && !self.is_front(process) && ticket.holds() {
             self.call_forward(app).map_err(|refused| refused.since(asked))?;

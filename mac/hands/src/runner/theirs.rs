@@ -223,17 +223,30 @@ impl Runner {
         }
     }
 
-    /// As by a click of a hand, but the app stays behind. In front that would take the keys from the user.
-    pub(super) fn makes_main(&self, window: &Handle, ticket: &Ticket) {
+    /// As by a click of a hand, but the app stays behind. In front that would take the keys from the user. Whether its app
+    /// says that it is the main one then.
+    pub(super) fn makes_main(&self, window: &Handle, ticket: &Ticket) -> bool {
+        if self.is_in_front(window.pid()) {
+            return false;
+        }
         let app = self.desk.elements(window.pid());
-        let is_main = || main_of(&app).is_none_or(|main| main.is(&**window));
-        if self.is_in_front(window.pid()) || is_main() || !ticket.holds() {
-            return;
+        let is_main = || main_of(&app).map(|main| main.is(&**window));
+        let was_main = is_main();
+        // Nobody knows how it is with one that names none.
+        if was_main != Some(false) {
+            return was_main.is_some();
         }
         let before = self.desk.windows();
-        if window.set("AXMain", Attribute::Flag(true)) && is_so_within(FORWARD, ticket, is_main) {
+        // The app can have taken its time to answer, and they can have come by now.
+        if self.is_in_front(window.pid()) || !ticket.holds() {
+            return false;
+        }
+        let is_so = || is_main() == Some(true);
+        let is_taken = window.set("AXMain", Attribute::Flag(true)) && is_so_within(FORWARD, ticket, is_so);
+        if is_taken {
             self.goes_back_under(&before, window, ticket);
         }
+        is_taken
     }
 
     /// An app brings its main window over those of other apps as well. What the user reads beside the app in front goes
@@ -258,7 +271,8 @@ impl Runner {
             let mut under = now.iter().skip_while(|one| one.id != number);
             under.any(|one| covered.iter().any(|over| over.id == one.id))
         };
-        if covered.is_empty() || !is_so_within(FORWARD, ticket, has_come_up) {
+        // Whoever comes to that app meanwhile wants to see it.
+        if covered.is_empty() || !is_so_within(FORWARD, ticket, has_come_up) || self.is_in_front(window.pid()) {
             return;
         }
         // The one on top last.

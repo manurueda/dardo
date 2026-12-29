@@ -6,9 +6,11 @@ use std::sync::atomic::{AtomicBool, AtomicUsize};
 
 use super::tab::{bar, has, window};
 use super::undo_opened::{Hidden, WithHidden};
+use super::undo_shown::{look, put};
 use super::*;
 use crate::menus::testing::{app_with, item, menu};
 use crate::runner::send::FORWARD;
+use crate::runner::undo::One;
 
 /// The window of the user. That of the lines is 1, with [`INSIDE`] in it.
 const THEIRS: u32 = 3;
@@ -709,6 +711,24 @@ fn behind_the_others_the_window_of_the_lines_gets_the_keys() {
     }
 }
 
+/// Their app can take a second to say which window is the main one.
+#[test]
+fn who_comes_in_while_a_line_asks_keeps_the_keys() {
+    let mut both = both();
+    let desk = both.world.desk.clone();
+    desk.bring_forward(CHAT);
+    let theirs = Attribute::Element(both.windows[0].clone());
+    let notes = Arc::downgrade(&both.notes);
+    let _ = both.notes.clone().with("AXFocusedWindow", theirs).meanwhile(move || {
+        // It has none, so the one with the keys is asked for next.
+        if notes.upgrade().unwrap().was_asked("AXMainWindow") {
+            desk.bring_forward(NOTES);
+        }
+    });
+    let _ = both.run(using(use_of(&both.ours, Deed::Focus)));
+    assert_eq!((both.world.front(), both.windows[1].done()), (Some(NOTES), vec![]));
+}
+
 /// An app brings its main window over those of the other apps as well, but for the one in front. It says that it is the
 /// main one before it has come up.
 #[test]
@@ -718,7 +738,17 @@ fn what_they_read_beside_it_stays_over_the_window_of_dardo() {
         both.act(text("Hi")).unwrap();
     };
     let goes_there: fn(&mut Both) = |both| both.run(Order::Tab(Tab::Named("Trips".into()))).unwrap();
-    for (what, line) in [("a click", clicks), ("its name", goes_there)] {
+    // It was the main one before a line, and is so again.
+    let goes_back: fn(&mut Both) = |both| {
+        let shown = One::Shown(both.world.desk.process(NOTES).unwrap());
+        let notes = both.notes.clone();
+        let main = |window: Handle| drop(notes.clone().with("AXMainWindow", Attribute::Element(window)));
+        main(both.windows[1].clone());
+        let before = look(&mut both.world, &shown);
+        main(both.windows[0].clone());
+        assert!(put(&mut both.world, &shown, &before).is_ok());
+    };
+    for (what, line) in [("a click", clicks), ("its name", goes_there), ("an undo", goes_back)] {
         stays_over_it(what, line, true);
         // It stays where it is, and nothing has to go over it.
         stays_over_it(what, line, false);

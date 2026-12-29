@@ -30,11 +30,11 @@ fn on<T>(world: &mut World, mode: Mode, only_looks: bool, does: impl FnOnce(&mut
     })
 }
 
-fn look(world: &mut World, one: &One) -> Look<State> {
+pub(super) fn look(world: &mut World, one: &One) -> Look<State> {
     on(world, Mode::Drive, false, |mac| mac.look(one))
 }
 
-fn put(world: &mut World, one: &One, before: &Look<State>) -> Result<(), Stays> {
+pub(super) fn put(world: &mut World, one: &One, before: &Look<State>) -> Result<(), Stays> {
     on(world, Mode::Drive, false, |mac| mac.put(one, before))
 }
 
