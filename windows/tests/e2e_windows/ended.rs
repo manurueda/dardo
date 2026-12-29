@@ -25,8 +25,12 @@ struct Console {
     shown: ChildStdout,
 }
 
-/// The program that this one has started.
+/// The Dardo that this one has started. Windows gives a number again once its program has ended: so another one, of long
+/// ago, can name the same number as its parent.
 fn started_by(parent: u32) -> Option<u32> {
+    let is_ours = |one: &PROCESSENTRY32W| {
+        one.th32ParentProcessID == parent && String::from_utf16_lossy(&one.szExeFile).starts_with("dardo-windows.exe\0")
+    };
     let mut one = PROCESSENTRY32W {
         dwSize: size_of::<PROCESSENTRY32W>() as u32,
         ..PROCESSENTRY32W::default()
@@ -35,7 +39,7 @@ fn started_by(parent: u32) -> Option<u32> {
     unsafe {
         let all = Owned::new(CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0).unwrap());
         let mut next = Process32FirstW(*all, &raw mut one);
-        while next.is_ok() && one.th32ParentProcessID != parent {
+        while next.is_ok() && !is_ours(&one) {
             next = Process32NextW(*all, &raw mut one);
         }
         next.is_ok().then_some(one.th32ProcessID)
