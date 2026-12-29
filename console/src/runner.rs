@@ -360,7 +360,8 @@ impl Question {
             terminal.forget();
         }
         if told || self.line != stands.line {
-            terminal.show(&stands.line);
+            // It would take its own bell for somebody who talks.
+            terminal.show(&stands.line, !client.is_open());
         }
         (self.name, self.line) = (stands.name, stands.line);
         if let Some(words) = terminal.typed() {

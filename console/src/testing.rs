@@ -386,6 +386,8 @@ pub struct Script {
     pub told: Vec<String>,
     /// What stood there for a moment.
     pub shown: Vec<String>,
+    /// A bell rang for one of them.
+    pub rang: bool,
 }
 
 impl Script {
@@ -406,6 +408,7 @@ impl Script {
             unseen: vec![],
             told: vec![],
             shown: vec![],
+            rang: false,
         }
     }
 
@@ -480,7 +483,8 @@ impl Terminal for Script {
         self.waits = None;
     }
 
-    fn show(&mut self, now: &str) {
+    fn show(&mut self, now: &str, rings: bool) {
+        self.rang |= rings;
         // It stands there once more when other words came below it.
         if self.shown.last().is_none_or(|last| last != now) {
             self.unread.push_back(now.into());

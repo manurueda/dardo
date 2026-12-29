@@ -50,8 +50,9 @@ pub trait Terminal {
     /// A line that they have ended with Return. It waits for none.
     fn typed(&mut self) -> Option<String>;
     fn tell(&mut self, words: &str);
-    /// What stands now, in one line. The next one is written over it.
-    fn show(&mut self, now: &str);
+    /// What stands now, in one line. The next one is written over it. A new one
+    /// `rings`: they look at another window.
+    fn show(&mut self, now: &str, rings: bool);
 
     /// Waits for the answer. What was typed before the question is none: it can
     /// even be of the agent, that wrote while this window was in front.
@@ -154,9 +155,8 @@ impl Terminal for Console {
         let _ = writeln!(stdout(), "{words}");
     }
 
-    fn show(&mut self, now: &str) {
-        // With a bell for a new one: they look at another window.
-        let bell = if self.shown == 0 { "\x07" } else { "" };
+    fn show(&mut self, now: &str, rings: bool) {
+        let bell = if rings && self.shown == 0 { "\x07" } else { "" };
         let _ = write!(stderr(), "{bell}{}", over(self.shown, now));
         self.shown = now.chars().count();
     }

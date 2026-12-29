@@ -590,6 +590,26 @@ fn what_they_typed_for_a_question_goes_with_it_and_nothing_else() {
     }
 }
 
+/// Windows plays a chime for it, two seconds long. The clock stood still for that as for
+/// somebody who talks, and at times it was a word of theirs: "Oh."
+#[test]
+fn no_bell_rings_beside_a_microphone_that_is_open() {
+    let question = json!({"confirm_id": "c", "summary": "Send it", "countdown_s": 5, "by_itself": true});
+    for is_open in [true, false] {
+        let mut they = talking(Mode::Drive, true).converses();
+        if !is_open {
+            they.world.client.types("mute").unwrap();
+            they.closes();
+        }
+        they.say("confirm.request", question.clone());
+        let mut terminal = Script::new([]).replying([]);
+        Question::default()
+            .heed(&mut they.world.client, &mut terminal, false)
+            .unwrap();
+        assert_eq!((terminal.shown.len(), terminal.rang), (1, !is_open));
+    }
+}
+
 /// They talk on in the window that they were in. Whoever types stays in the terminal.
 #[test]
 fn after_a_spoken_answer_their_window_is_in_front_again() {

@@ -180,6 +180,11 @@ impl Client {
         self.talk.is_some()
     }
 
+    /// The microphone is open, and hears whatever sounds in the room.
+    pub(crate) fn is_open(&self) -> bool {
+        self.talk.as_ref().is_some_and(|talk| talk.closed.is_none())
+    }
+
     /// They typed something for the conversation. What goes on goes on.
     pub fn types(&mut self, text: &str) -> Result<(), String> {
         // The keys that they typed it with are for nothing else.
