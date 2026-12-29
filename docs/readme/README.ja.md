@@ -44,7 +44,25 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## こんなことを頼めます
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/sayone-dark.webp"><img src="../../assets/readme/ja/sayone-light.webp" alt="「メモを開いて」 すぐに開きます。「Martaさんとのランチはいつ？」 カレンダーを見て、答えます。「木曜の2時で大丈夫だとAnaさんに伝えて」 Anaさんのメールを探して、返信します。「電車を探して、カレンダーに入れて、<br>Martaさんに知らせて」 1つずつ順番に片付けて、<br>リストの済んだものに線を引きます。" width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/saytwo-dark.webp"><img src="../../assets/readme/ja/saytwo-light.webp" alt="「Safariを使っていると覚えておいて」 それからは、そのつもりで動きます。「水道代を払って」 支払いのページへ行き、金額を伝えて、<br>「はい、払って」を待ちます。「10分ごとに、Anaさんから<br>連絡が来たか見て」 自分で見に行き、来たらすぐ知らせます。「キャンセル」 止まります。Escを2回押しても同じです。" width="410"></picture></p>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="../../assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="../../assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/card-dark.svg"><img align="right" src="../../assets/readme/card-light.svg" alt="" width="38%"></picture>
+
+「メモを開いて」
+
+「Martaさんとのランチはいつ？」
+
+「木曜の2時で大丈夫だとAnaさんに伝えて」
+
+「電車を探して、カレンダーに入れて、Martaさんに知らせて」
+
+「Safariを使っていると覚えておいて」
+
+「水道代を払って」
+
+「10分ごとに、Anaさんから連絡が来たか見て」
+
+「キャンセル」
+
+<br clear="both">
 
 <details>
 <summary>ほかに頼めることと、Dardoがすること</summary>
@@ -146,6 +164,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/race-dark.webp"><img src="../../assets/readme/ja/race-light.webp" alt="42回の小さな指示のうち、うまくいったのはDardoが42回、Glideが20回" width="640"></picture></p>
 
 [Glide](https://github.com/wrong-nebula/glide)も、Mac用のオープンなエージェントです。同じ14の小さな指示を、どちらにも3回ずつ出しました。モデルが要らないところでは、Glideのほうが速いです。クリックにGlideは0.03秒、Dardoは0.3秒かかります。これは私たち自身が測ったもので、測り方は[BENCHMARKS.md](../../BENCHMARKS.md)（英語）にあります。
+
+[ほかの数字](https://heydardo.com/benchmarks/)（英語）：Dardoがどのくらい正しくこなせるか、もっと小さいモデルでも足りるかを載せています。
 
 ## Dardoの弱いところ
 

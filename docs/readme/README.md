@@ -7,15 +7,16 @@
 | Every word, also those inside the pictures | `texts/en.md`, `texts/es.md` and so on: one file for each language |
 | What stands where on the page | `page.md`, for all languages |
 | How the pictures look | `pictures/`, for all languages |
+| The card beside what one can say | `src/card.rs`, once for all languages |
 | The chart of the stars | The branch `stars`, where GitHub draws it again with every star |
 
 ## Change a text
 
 1. Change it in `texts/en.md`, and in the other languages. Each heading is the name of a text, and what is under it is the text.
-2. `cargo run -p dardo-readme` writes all pages.
+2. `cargo run -p dardo-readme` writes all pages, and the card.
 3. Is the text inside a picture? Then `docs/readme/pictures.sh` draws them again. `docs/readme/pictures.sh es` draws only the Spanish ones. The one that moves is made by `node docs/readme/pictures/film.mjs`, which takes a language too.
 
-A test fails when a page is older than its texts, when a language lacks a text, or when a picture is not there.
+A test fails when a page or the card is older than what it is made of, when a language lacks a text, or when a picture is not there.
 
 No test sees that a text says something else in another language by now. What has changed in English since somebody last worked on the French one:
 
@@ -28,6 +29,15 @@ then `cwebp -q 92 FOLDER/say-en-dark.png -o docs/readme/pictures/window/en-dark.
 
 It has the card that asks before a payment, too, in every language: `cargo run -p dardo-stage --features testing --example payments -- FOLDER
 readme`, then `cwebp -q 90 FOLDER/pay-en-dark.png -o docs/readme/pictures/window/pay-en-dark.webp`, and so on.
+
+## The card beside what one can say
+
+It has no words, because what one can say is text of the page. So one card is enough for all languages: `assets/readme/card-*.svg`, and
+`cardphone-*.svg`, which is high and narrow, each dark and light. It takes 8 to 10 KB to load, where a film of it would take 700.
+
+- It moves by itself, and is still for whoever has motion turned off. The file sees to that, so the page needs no other one for them.
+- For a phone its `<picture>` says `prefers-color-scheme:dark`, without a space. Whoever has set GitHub itself to dark gets the first picture
+  whose condition has that space, and the rest of the condition no longer counts: they would see the card for a phone on a computer.
 
 ## The two recordings with a clock
 
@@ -59,6 +69,7 @@ To see how a change of `src/stars.rs` looks: `docs/readme/stars.sh target/stars`
 | What `page.md` says | What the page has there |
 |---|---|
 | `{{list.text}}` | The text of that name. A text may name others. |
+| `{{line say.long.1}}` | The text of that name on one line, without its `<br>`. |
 | `{{picture NAME WIDTH}}` | The picture, dark or light, as wide as that. A third word names another picture for a phone: `{{picture how 720 howphone}}`. |
 | `{{moving NAME WIDTH}}` | A picture that moves, and the one that stands still for whoever wants nothing to move. |
 | `{{film NAME WIDTH}}` | A recording, the same in dark and light, and its last picture for whoever wants nothing to move. |

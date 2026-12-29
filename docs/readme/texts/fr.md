@@ -71,12 +71,6 @@ Il réfléchit avec l’abonnement Claude ou ChatGPT que vous avez déjà, ou av
 ## say.title
 Ce que vous pouvez lui dire
 
-## sayone.shows
-{{say.now.1}} {{say.now.1.does}}. {{say.find.1}} {{say.find.1.does}}. {{say.write.2}} {{say.write.2.does}}. {{say.long.1}} {{say.long.1.does}}.
-
-## saytwo.shows
-{{say.keep.2}} {{say.keep.2.does}}. {{say.pay.1}} {{say.pay.1.does}}. {{say.again.1}} {{say.again.1.does}}. {{say.stop.1}} {{say.stop.1.does}}.
-
 ## say.you
 Vous dites
 
@@ -591,6 +585,9 @@ Petits ordres réussis
 
 ## race.text
 [Glide](https://github.com/wrong-nebula/glide) est un autre agent open source pour le Mac. Les deux ont reçu les mêmes 14 petits ordres, trois fois chacun. Là où Glide n’a pas besoin de modèle, il est plus rapide : 0,03 seconde pour un clic, et Dardo en met 0,3. Nous avons fait ces mesures nous-mêmes, et [BENCHMARKS.md]({root}BENCHMARKS.md) (en anglais) dit comment.
+
+## speed.more
+[D’autres chiffres](https://heydardo.com/benchmarks/) (en anglais) : combien de fois Dardo réussit, et si un modèle plus petit lui suffit.
 
 ## bad.title
 Ses limites

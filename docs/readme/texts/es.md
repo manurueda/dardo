@@ -71,12 +71,6 @@ Piensa con el plan de Claude o de ChatGPT que ya tienes, o con un modelo tuyo.
 ## say.title
 Qué le puedes decir
 
-## sayone.shows
-{{say.now.1}} {{say.now.1.does}}. {{say.find.1}} {{say.find.1.does}}. {{say.write.2}} {{say.write.2.does}}. {{say.long.1}} {{say.long.1.does}}.
-
-## saytwo.shows
-{{say.keep.2}} {{say.keep.2.does}}. {{say.pay.1}} {{say.pay.1.does}}. {{say.again.1}} {{say.again.1.does}}. {{say.stop.1}} {{say.stop.1.does}}.
-
 ## say.you
 Tú dices
 
@@ -591,6 +585,9 @@ De 42 órdenes pequeñas, a Dardo le salieron bien 42, y a Glide 20
 
 ## race.text
 [Glide](https://github.com/wrong-nebula/glide) es otro agente abierto para el Mac. Los dos recibieron las mismas 14 órdenes pequeñas, tres veces cada una. Donde Glide no necesita un modelo es más rápido: 0,03 segundos por un clic, y Dardo tarda 0,3. Lo hemos medido nosotros, y [BENCHMARKS.md]({root}BENCHMARKS.md) (en inglés) cuenta cómo.
+
+## speed.more
+[Más números](https://heydardo.com/es/pruebas/): cuántas veces acierta Dardo, y si le vale un modelo más pequeño.
 
 ## bad.title
 Sus límites

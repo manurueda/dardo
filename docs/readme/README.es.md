@@ -44,7 +44,25 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## Qué le puedes decir
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/sayone-dark.webp"><img src="../../assets/readme/es/sayone-light.webp" alt="«Abre Notas» La abre al instante. «¿Cuándo como con Marta?» Mira en tu calendario y te lo dice. «Dile a Ana que el jueves a las dos me viene bien» Busca su correo y le contesta. «Busca un tren, ponlo en mi calendario y avisa a Marta» Hace una cosa detrás de otra y las va tachando de una lista." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/saytwo-dark.webp"><img src="../../assets/readme/es/saytwo-light.webp" alt="«Recuerda que uso Safari» Desde entonces lo tiene en cuenta. «Paga la factura del agua» Va allí, te dice lo que cuesta y espera a que digas «sí, confirma el pago». «Cada 10 minutos, mira si ha escrito Ana» Mira él solo, y te avisa cuando ha escrito. «Cancela» Para. Con Esc dos veces, también." width="410"></picture></p>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="../../assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="../../assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/card-dark.svg"><img align="right" src="../../assets/readme/card-light.svg" alt="" width="38%"></picture>
+
+«Abre Notas»
+
+«¿Cuándo como con Marta?»
+
+«Dile a Ana que el jueves a las dos me viene bien»
+
+«Busca un tren, ponlo en mi calendario y avisa a Marta»
+
+«Recuerda que uso Safari»
+
+«Paga la factura del agua»
+
+«Cada 10 minutos, mira si ha escrito Ana»
+
+«Cancela»
+
+<br clear="both">
 
 <details>
 <summary>Más cosas que decirle, y lo que hace Dardo</summary>
@@ -146,6 +164,8 @@ Desde tu última palabra hasta que dice que está hecho. En páginas nuestras: n
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/race-dark.webp"><img src="../../assets/readme/es/race-light.webp" alt="De 42 órdenes pequeñas, a Dardo le salieron bien 42, y a Glide 20" width="640"></picture></p>
 
 [Glide](https://github.com/wrong-nebula/glide) es otro agente abierto para el Mac. Los dos recibieron las mismas 14 órdenes pequeñas, tres veces cada una. Donde Glide no necesita un modelo es más rápido: 0,03 segundos por un clic, y Dardo tarda 0,3. Lo hemos medido nosotros, y [BENCHMARKS.md](../../BENCHMARKS.md) (en inglés) cuenta cómo.
+
+[Más números](https://heydardo.com/es/pruebas/): cuántas veces acierta Dardo, y si le vale un modelo más pequeño.
 
 ## Sus límites
 

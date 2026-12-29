@@ -71,12 +71,6 @@ Mac이 받아 적어요. 목소리는 거기 남아요.
 ## say.title
 이런 걸 부탁할 수 있어요
 
-## sayone.shows
-{{say.now.1}} {{say.now.1.does}}. {{say.find.1}} {{say.find.1.does}}. {{say.write.2}} {{say.write.2.does}}. {{say.long.1}} {{say.long.1.does}}.
-
-## saytwo.shows
-{{say.keep.2}} {{say.keep.2.does}}. {{say.pay.1}} {{say.pay.1.does}}. {{say.again.1}} {{say.again.1.does}}. {{say.stop.1}} {{say.stop.1.does}}.
-
 ## say.you
 이렇게 말하면
 
@@ -591,6 +585,9 @@ Rust로 쓴 44MB짜리 프로그램 하나. 서버도, 계정도, 열린 포트�
 
 ## race.text
 [Glide](https://github.com/wrong-nebula/glide)도 Mac용 오픈 소스 에이전트예요. 둘 다 같은 작은 명령 14개를 세 번씩 받았어요. 모델이 필요 없는 일에서는 Glide가 더 빨라요. 클릭 한 번에 Glide는 0.03초, Dardo는 0.3초가 걸려요. 저희가 직접 잰 거고, 방법은 [BENCHMARKS.md]({root}BENCHMARKS.md)(영어)에 있어요.
+
+## speed.more
+[다른 수치](https://heydardo.com/benchmarks/)(영어): Dardo가 얼마나 자주 제대로 하는지, 더 작은 모델로도 되는지 나와 있어요.
 
 ## bad.title
 아직 부족한 점
