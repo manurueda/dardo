@@ -4,18 +4,23 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use dardo_app::{
-    Claude, Download, Fix, Missing, Notice, Problem, Release, Settings, Sharing, Talk, Update, Used, Version, View, Way,
+    Claude, Download, Fix, Missing, Notice, Problem, Release, Settings, Sharing, Taken, Talk, Thinks, Update, Used,
+    Version, View, Way,
 };
 use dardo_data::Lack;
 use dardo_kernel::config::SpokenShortcut;
 use dardo_kernel::{Account, Config};
+use dardo_language::texts;
 use dardo_protocol::brain::{
     By, End, Limit, Order, OrderBegan, OrderLine, Repeat, RepeatKind, RepeatState, RepeatUntil, Tokens,
 };
 use dardo_protocol::{Label, Mode};
+use dardo_providers::{At, Found, Is, NoAddress, NoList, Offer, Offered, Provider, SignIn, Trouble, all, find};
 use dardo_voice::Input;
 
 use crate::own::Own;
+use crate::page::Page;
+use crate::pages::general;
 
 /// Tuesday, 22 December 2026, 15:04 in Greenwich.
 pub const NOW: f64 = 1_797_951_840.0;
@@ -211,6 +216,81 @@ pub fn stale() -> View {
     }
 }
 
+/// Who could think on a Mac with Claude Code and with Codex, where nobody has signed in to that one.
+pub fn offers() -> Vec<Offer> {
+    let is = |provider: &Provider| match provider.at {
+        At::Program(_) if provider.id == "claude-code" => Is::Plan(SignIn::Yes),
+        At::Program(_) => Is::Plan(SignIn::No),
+        At::Own { address, .. } => Is::Server(Found {
+            address: address.into(),
+            models: Err(NoList::Nobody),
+        }),
+        _ => Is::Service {
+            key: None,
+            address: provider.address().map(String::from).ok_or(NoAddress::IsNone),
+        },
+    };
+    let offer = |provider| Offer {
+        provider,
+        is: is(provider),
+    };
+    all().map(offer).collect()
+}
+
+/// The same with a server that is there, with this model.
+pub fn with_server(id: &str, model: &str, view: View) -> View {
+    let mut offers = view.offers;
+    for offer in offers.iter_mut().filter(|offer| offer.provider.id == id) {
+        offer.is = Is::Server(Found {
+            address: offer.provider.address().unwrap_or_default().into(),
+            models: Ok(vec![Offered {
+                id: model.into(),
+                sees: Some(true),
+            }]),
+        });
+    }
+    View { offers, ..view }
+}
+
+/// Somebody else thinks.
+pub fn with_thinker(id: &str, model: &str, view: View) -> View {
+    let provider = find(id).expect("somebody of the table");
+    let thinker = Some(Thinks {
+        provider,
+        model: model.into(),
+        address: String::new(),
+        is_here: provider.is_their_own(),
+        can: true,
+    });
+    View { thinker, ..view }
+}
+
+pub fn general(view: &View, own: &Own) -> Page {
+    general::page(view, own)
+}
+
+/// They have pressed the key of this one, and nothing else yet.
+pub fn wants(name: &str, view: &View) -> Own {
+    let mut own = own();
+    let who = texts(view.shown_in).who_thinks.who;
+    general::page(view, &own).choose(who, name, &mut own);
+    own
+}
+
+/// Whom they wanted has answered, and it does not do.
+pub fn refused_by(trouble: Trouble, view: &View, mut own: Own) -> Own {
+    let taken = Taken {
+        nth: 1,
+        provider: find("gemini").expect("somebody of the table"),
+        end: Some(Err(trouble)),
+    };
+    own.hear(&View {
+        taken: Some(taken),
+        ..view.clone()
+    });
+    own
+}
+
 /// Nothing goes on, and nothing did.
 pub fn new() -> View {
     View {
@@ -222,7 +302,8 @@ pub fn new() -> View {
         sharing: Some(sharing()),
         doing: Some(Label::Listening),
         talk: Talk::LiveStarts,
-        ..View::default()
+        offers: offers(),
+        ..with_thinker("claude-code", "claude-opus-5-6", View::default())
     }
 }
 

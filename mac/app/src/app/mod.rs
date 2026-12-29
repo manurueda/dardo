@@ -199,6 +199,8 @@ struct App {
     limits: Option<Limits>,
     /// Who was signed in to Claude Code when that was known last.
     payer: Option<Account>,
+    /// So often they have taken somebody else to think.
+    takes: u32,
     /// The brain of this session has said what goes on by itself. What is new after that begins now.
     knows_repeats: bool,
     /// When somebody last did something, or it did something for them.
@@ -380,6 +382,7 @@ impl App {
             noted: Noted::default(),
             limits: None,
             payer: None,
+            takes: 0,
             knows_repeats: false,
             stirred: Instant::now(),
             is_due: false,
@@ -464,6 +467,7 @@ impl App {
             Wish::SeeOffers => self.look_at_offers(),
             Wish::SeeModels(pick) => self.look_at_models_of(pick),
             Wish::Take(pick) => self.take(pick),
+            Wish::Stay => self.stay(),
             Wish::ForgetKey(provider) => self.forget_key(provider),
             Wish::Allow => self.allow(),
             Wish::OpenSystemSettings => self.open_system_settings(),

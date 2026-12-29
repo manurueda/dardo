@@ -123,6 +123,7 @@ impl Sheet {
     /// control shows after the user touched it counts no more.
     pub fn show(&self, page: Page, is_news: bool) {
         let mut old = self.rows.take();
+        let fields: Vec<Retained<NSTextField>> = old.iter().filter_map(RowView::field).collect();
         let rows: Vec<RowView> = page
             .0
             .into_iter()
@@ -155,7 +156,13 @@ impl Sheet {
         }
         self.column.ivars().laid.replace(laid);
         self.column.setNeedsDisplay(true);
+        // Of what they are asked now they can write at once.
+        let asked = rows.iter().filter(|row| row.is_asked()).find_map(RowView::field);
+        let new = asked.filter(|field| !fields.contains(field));
         *self.rows.borrow_mut() = rows;
+        if let (Some(field), Some(window)) = (new, self.scroll.window()) {
+            window.makeFirstResponder(Some(&field));
+        }
     }
 
     fn floor(&self) -> Floor {

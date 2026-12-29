@@ -37,6 +37,17 @@ one = "n = 1"
 # So many letters there is room for, where there is no second line. A "*" stands for any name. A Chinese, Japanese or
 # Korean letter takes the room of two.
 [room]
+"who_thinks.who" = 26
+"who_thinks.choose_one" = 14
+"who_thinks.this_mac" = 16
+"who_thinks.your_server" = 18
+"who_thinks.others" = 12
+"who_thinks.get_it" = 16
+"who_thinks.make_key" = 16
+"who_thinks.paste_key" = 40
+"who_thinks.wrong_key" = 40
+"who_thinks.address" = 40
+"who_thinks.find_another" = 40
 "claude.is_missing" = 40
 "claude.is_signed_out" = 40
 "claude.was_not_told" = 40
@@ -277,6 +288,48 @@ installer_does_not_say = "Its installer does not say why."
 says = "Claude Code says: {said}"
 does_not_say = "Claude Code does not say why."
 
+# Who thinks for Dardo: a row of keys with a sign on each, in the settings and in the first window. The one that thinks is
+# lit, and another one thinks once it is pressed and has said a word.
+[who_thinks]
+# What VoiceOver calls the row.
+who = "Who thinks"
+# Under their keys, so they are short. The first ones have names of their own: Claude Code, ChatGPT, Gemini.
+this_mac = "This Mac"
+your_server = "Your server"
+others = "Others"
+# In the first window, for as long as nobody thinks.
+choose = "Choose who thinks."
+# On a button in the box under the menu bar, beside "Who thinks": it opens the window with the keys. And in the menu of
+# "Which model?" as long as they have taken none.
+choose_one = "Choose"
+
+# What is missing for one of them comes under the keys, one thing at a time. A few words, with a button beside them.
+needs_claude = "Needs a paid Claude plan"
+needs_codex = "Needs Codex, from OpenAI"
+needs_ollama = "Needs Ollama"
+# On the button: it opens the page where one gets that.
+get_it = "Get it"
+# Small under that, or under the field for a key, when no browser opened the page. "page" is its address, to type it there:
+# "ollama.com/download".
+no_browser = "Your browser did not open. The page is {page}"
+# "name" is "Claude" or "ChatGPT". On the button is "Sign in" ("first_steps.sign_in").
+with_plan = "With your {name} plan"
+
+# Or a field to write in, where this stands as long as it is empty. "name" is that of a service, such as "Gemini".
+paste_key = "Paste your {name} key"
+wrong_key = "That key does not work. Paste another"
+# On a button beside it: it opens the page where one makes a key.
+make_key = "Create one"
+address = "Address of your server"
+# Under the field, when nobody answers there.
+no_answer = "No answer. Check the address"
+# Whoever has several models there takes one from a menu beside this.
+which_model = "Which model?"
+
+# In a field to look for somebody else, and under it when nobody has that name.
+find_another = "Find another"
+none_found = "None is called that"
+
 # The card that says why Dardo sees nothing, and what stands beside the companion while it does not look.
 [unseen]
 none_came = "macOS lets Dardo see your screen, but no picture of it has come."
@@ -390,9 +443,6 @@ history = "History"
 
 settings = "Settings"
 general = "General"
-# Who thinks for Dardo: the services, plans and servers whose models it can use.
-# Not yet: it is the title of a page of the settings that is still to come.
-models = "Models"
 before_it_acts = "Before it acts"
 privacy = "Privacy"
 
@@ -1213,8 +1263,7 @@ no_sign_in = "Nobody is signed in to {name}. Type {command} in a terminal and si
 
 # A key is what a service gives to who pays there, so that a program can use it. Two such sentences are what one does then.
 no_key = "{name} needs a key."
-# Behind it, where one gives a key in the settings. "page" is what that page is called ("window.models").
-# Not yet: it comes with that page.
+# Behind it, where one gives a key in the settings. "page" is what that page is called ("window.general").
 give_key = "Give it one in the settings, under {page}."
 # Behind it, or behind one about an address, where one gives it by typing: "dardo key openai".
 type_it = "Type {command} in a terminal, then start Dardo again."
@@ -1254,8 +1303,7 @@ no_room = "{model} has too little room for all that Dardo tells it."
 more_room = "Load it with a context length of 20,000 or more in the program that runs it."
 # Behind one of those, where they type another one in a terminal.
 see_models = "To see which there are, type {command} in a terminal."
-# Behind one of those, where they take another one in the settings.
-# Not yet: it comes with that page of the settings ("window.models").
+# Behind one of those, where they take another one in the settings, on that page.
 take_another = "Take another one in the settings, under {page}."
 all_blind = "{name} has no model that takes pictures, and Dardo has to show it the screen."
 # Behind it.
@@ -1265,8 +1313,7 @@ write_model = "{name} does not say which models you have there. Write the name o
 
 # An address on the internet or in their own network. "example" is how one looks.
 no_address = "{name} needs an address, which looks like {example}."
-# Behind it, where one gives an address in the settings.
-# Not yet: it comes with that page of the settings ("window.models").
+# Behind it, where one gives an address in the settings, on that page.
 give_address = "Write it in the settings, under {page}."
 is_no_address = "That is no address. One looks like {example}."
 has_password = "That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself."

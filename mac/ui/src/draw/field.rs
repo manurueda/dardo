@@ -5,8 +5,8 @@ use objc2::rc::Retained;
 use objc2::runtime::ProtocolObject;
 use objc2::{MainThreadMarker, MainThreadOnly, define_class, msg_send};
 use objc2_app_kit::{
-    NSAccessibility, NSColor, NSFocusRingType, NSMutableParagraphStyle, NSParagraphStyleAttributeName, NSTextAlignment,
-    NSTextField, NSTextFieldDelegate, NSTextView, NSView,
+    NSAccessibility, NSColor, NSFocusRingType, NSMutableParagraphStyle, NSParagraphStyleAttributeName,
+    NSSecureTextField, NSTextAlignment, NSTextField, NSTextFieldDelegate, NSTextView, NSView,
 };
 use objc2_foundation::{
     NSAttributedString, NSMutableAttributedString, NSNotification, NSPoint, NSRange, NSRect, NSSize, NSString,
@@ -47,6 +47,31 @@ define_class!(
             letters_as_they_are();
             // SAFETY: with what it was called with.
             unsafe { msg_send![super(self), drawRect: dirty] }
+        }
+    }
+);
+
+define_class!(
+    /// The same for a key. One sees dots, and macOS lets no other program read what is typed.
+    // SAFETY: it calls the original of all methods it changes.
+    #[unsafe(super(NSSecureTextField))]
+    #[thread_kind = MainThreadOnly]
+    struct Secret;
+
+    impl Secret {
+        #[unsafe(method(becomeFirstResponder))]
+        fn is_written_in(&self) -> bool {
+            // SAFETY: with what it was called with.
+            let is: bool = unsafe { msg_send![super(self), becomeFirstResponder] };
+            light(self, is);
+            is
+        }
+
+        #[unsafe(method(textDidEndEditing:))]
+        fn is_left(&self, news: &NSNotification) {
+            // SAFETY: with what it was called with.
+            let () = unsafe { msg_send![super(self), textDidEndEditing: news] };
+            light(self, false);
         }
     }
 );
@@ -94,9 +119,21 @@ fn light(field: &NSView, is_lit: bool) {
     }
 }
 
-pub fn make(tells: &ProtocolObject<dyn NSTextFieldDelegate>, mtm: MainThreadMarker) -> Retained<NSTextField> {
-    // SAFETY: `init` of an NSTextField.
-    let field: Retained<Field> = unsafe { msg_send![Field::alloc(mtm), init] };
+/// `is_secret`: for a key.
+pub fn make(
+    is_secret: bool,
+    tells: &ProtocolObject<dyn NSTextFieldDelegate>,
+    mtm: MainThreadMarker,
+) -> Retained<NSTextField> {
+    let field = if is_secret {
+        // SAFETY: `init` of an NSTextField.
+        let secret: Retained<Secret> = unsafe { msg_send![Secret::alloc(mtm), init] };
+        secret.into_super().into_super()
+    } else {
+        // SAFETY: as above.
+        let field: Retained<Field> = unsafe { msg_send![Field::alloc(mtm), init] };
+        field.into_super()
+    };
     field.setBezeled(false);
     field.setDrawsBackground(false);
     field.setFocusRingType(NSFocusRingType::None);
@@ -115,7 +152,7 @@ pub fn make(tells: &ProtocolObject<dyn NSTextFieldDelegate>, mtm: MainThreadMark
     // SAFETY: whoever has the field has whom it tells, too.
     unsafe { field.setDelegate(Some(tells)) };
     begin(&field);
-    field.into_super()
+    field
 }
 
 /// What is in it begins where one begins to read. AppKit asks for that by itself: what one

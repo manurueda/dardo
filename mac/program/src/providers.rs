@@ -152,7 +152,7 @@ mod tests {
             ),
         ] {
             let all = providers(&named(provider, live), Err(NoList::Nobody));
-            let what = format!("{name} needs a key. Give it one in the settings, under Models.");
+            let what = format!("{name} needs a key. Give it one in the settings, under General.");
             assert_eq!(problem_of(vendor, &all), Some(what));
             assert_eq!(all.len(), 5, "{all:?}");
         }

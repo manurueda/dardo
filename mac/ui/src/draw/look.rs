@@ -3,7 +3,8 @@
 use std::ptr::NonNull;
 
 use block2::RcBlock;
-use dardo_stage::brand::{self, Pair};
+use dardo_stage::brand::{self, Pair, Tint};
+pub use dardo_stage::brand::{KEY, KEY_EDGE, KEY_SHADE};
 use dardo_stage::lettering::{BODY, Letters, SMALL, TITLE, Weight};
 use dardo_stage::shapes::Ink;
 use objc2::rc::Retained;
@@ -50,6 +51,9 @@ pub const EDGE: Shade = Shade([0x000000; 2], [0.07, 0.30]);
 pub const SHADOW: Shade = Shade([0x000000; 2], [0.16, 0.30]);
 /// What moves in a switch and on a slider.
 pub const KNOB: Shade = Shade([0xFFFFFF; 2], [1.0; 2]);
+/// A key that is lit, and a sign of ours on it: in the dark too.
+pub const WHITE: Shade = both(0xFFFFFF);
+pub const BLACK: Shade = both(0x000000);
 /// The edge of a tile with a sign on it, from its top to its bottom, and its shadow.
 pub const TILE_RIM: [Shade; 2] = [Shade([0xFFFFFF; 2], [0.34; 2]), Shade([0xFFFFFF; 2], [0.06; 2])];
 pub const TILE_SHADOW: Shade = Shade([0x000000; 2], [0.18, 0.35]);
@@ -113,6 +117,23 @@ pub fn light(light: Light) -> [Shade; 5] {
 /// Of a line, a rim and all that is on: it can be on anything.
 pub fn lit() -> [Shade; 4] {
     brand::PEN.map(|colour| Shade([colour; 2], [1.0; 2]))
+}
+
+/// The one of these that is so far along, from 0 to 1.
+pub fn lit_at(share: f64) -> Shade {
+    let along = share.clamp(0.0, 1.0) * (brand::PEN.len() - 1) as f64;
+    let place = (along as usize).min(brand::PEN.len() - 2);
+    let mixed = [16, 8, 0].map(|shift| {
+        let part = |colour: u32| f64::from(colour >> shift & 0xFF);
+        let (from, to) = (part(brand::PEN[place]), part(brand::PEN[place + 1]));
+        ((from + (to - from) * (along - place as f64)).round() as u32) << shift
+    });
+    both(mixed[0] | mixed[1] | mixed[2])
+}
+
+/// One that things over the screen have, too.
+pub fn tint((colours, shares): Tint) -> Shade {
+    Shade(colours, shares)
 }
 
 impl Shade {

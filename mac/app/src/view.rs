@@ -75,6 +75,8 @@ pub struct View {
     pub models: Option<Result<Vec<String>, Trouble>>,
     /// Whom they took last.
     pub taken: Option<Taken>,
+    /// Who thinks for them now. `None`: nobody of the table, or it is not known yet.
+    pub thinker: Option<Thinks>,
     /// Who pays for the model that thinks, with an account of theirs. Only the windows have it: it is in nothing that
     /// is written down or sent.
     pub account: Option<Account>,
@@ -216,9 +218,24 @@ pub enum Rehearsal {
     Failed(String),
 }
 
+/// Who thinks.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Thinks {
+    pub provider: &'static dardo_providers::Provider,
+    pub model: String,
+    /// Where it is, if the user said that. Empty: where the table has it.
+    pub address: String,
+    /// On this Mac: nothing goes anywhere for it.
+    pub is_here: bool,
+    /// Nothing is missing for it, as far as one sees from here.
+    pub can: bool,
+}
+
 /// Somebody who thinks from now on, once they have said a word.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Taken {
+    /// It is their first one, their second one: two may end alike.
+    pub nth: u32,
     pub provider: &'static dardo_providers::Provider,
     /// `None`: they are asked right now, and the one before goes on.
     pub end: Option<Result<(), Trouble>>,

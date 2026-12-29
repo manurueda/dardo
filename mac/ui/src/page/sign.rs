@@ -4,12 +4,18 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Service {
     Claude,
+    /// Whether its key has it is one line, `ON_CHATGPT` in `pages/minds.rs`.
+    #[allow(dead_code)]
+    ChatGpt,
+    Gemini,
 }
 
 impl Service {
     pub fn name(self) -> &'static str {
         match self {
             Service::Claude => "Claude",
+            Service::ChatGpt => "ChatGPT",
+            Service::Gemini => "Gemini",
         }
     }
 }
@@ -47,11 +53,18 @@ pub enum Sign {
 
     Find,
     Tick,
+    // Of who thinks.
+    Mac,
+    Server,
+    Others,
 }
 
 impl Sign {
     #[cfg(test)]
-    pub const ALL: [Sign; 26] = [
+    pub const ALL: [Sign; 29] = [
+        Sign::Mac,
+        Sign::Server,
+        Sign::Others,
         Sign::Spark,
         Sign::Gift,
         Sign::Words,

@@ -411,7 +411,7 @@ mod tests {
             ),
             (
                 "Model m not found",
-                "Claude Code no tiene el modelo «m», o no para ti. Elige otro en los ajustes, en Modelos. El modelo ha \
+                "Claude Code no tiene el modelo «m», o no para ti. Elige otro en los ajustes, en General. El modelo ha \
                  fallado: Claude Code error: Model m not found",
             ),
         ] {

@@ -34,6 +34,8 @@ pub enum Wish {
     SeeModels(Pick),
     /// This one thinks from now on, if it answers.
     Take(Pick),
+    /// They want whom they took no more, and it has not answered yet.
+    Stay,
     /// The key that is saved for this one goes.
     ForgetKey(&'static Provider),
     /// macOS asks for what is missing, one after another.

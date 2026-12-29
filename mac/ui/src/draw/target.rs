@@ -53,7 +53,9 @@ define_class!(
                     let place = menu.and_then(|menu| menu.indexOfSelectedItem().try_into().ok());
                     self.run(choose, place.unwrap_or(usize::MAX));
                 }
-                Kind::Ways { choose, .. } => self.run(choose, button.tag().try_into().unwrap_or(usize::MAX)),
+                Kind::Ways { choose: one, .. } | Kind::Minds { press: one, .. } => {
+                    self.run(one, button.tag().try_into().unwrap_or(usize::MAX));
+                }
                 Kind::Phrase(Phrase {
                     near: Near::Button(_, press),
                     ..

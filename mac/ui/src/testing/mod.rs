@@ -10,7 +10,7 @@ use objc2::rc::Retained;
 use objc2_app_kit::{NSButton, NSColor};
 use objc2_foundation::NSSize;
 
-use crate::page::{Control, Kind, Page, Seconds, ToPress};
+use crate::page::{Control, How, Kind, Page, Seconds, ToPress};
 use crate::pages::limits::beside_the_icon;
 use crate::pages::repeats::beside_the_dart;
 use crate::shell::icon::dress;
@@ -136,11 +136,15 @@ impl Page {
         }
     }
 
-    /// The options, or the ways, and the one that is chosen.
+    /// The options, the ways or who could think, and the one that is chosen.
     pub fn options(&self, name: &str) -> (Vec<&str>, Option<&str>) {
         let (options, chosen): (Vec<&str>, _) = match self.control(name) {
             Kind::Choice { options, chosen, .. } => (options.iter().map(|option| &*option.words).collect(), chosen),
             Kind::Ways { ways, chosen, .. } => (ways.iter().map(|(_, words)| &**words).collect(), chosen),
+            Kind::Minds { minds, .. } => {
+                let lit = minds.iter().position(|mind| mind.how == How::Lit);
+                (minds.iter().map(|mind| &*mind.name).collect(), &lit.clone())
+            }
             _ => panic!("{name:?} is no choice"),
         };
         let chosen = chosen.map(|place| options[place]);
@@ -159,7 +163,9 @@ impl Page {
         let (options, _) = self.options(name);
         let place = options.iter().position(|one| *one == option);
         let place = place.unwrap_or_else(|| panic!("no {option:?} in {options:?}"));
-        if let Kind::Choice { choose, .. } | Kind::Ways { choose, .. } = self.control(name) {
+        if let Kind::Choice { choose, .. } | Kind::Ways { choose, .. } | Kind::Minds { press: choose, .. } =
+            self.control(name)
+        {
             choose.run(place, own);
         }
     }

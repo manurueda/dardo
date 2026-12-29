@@ -7,6 +7,7 @@
 #![cfg(target_os = "macos")]
 
 mod app;
+mod choosing;
 mod clock;
 mod dictation;
 mod draw;

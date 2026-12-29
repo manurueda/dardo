@@ -26,6 +26,8 @@ use crate::page::{Control, Do, Gap, Ground, Kind, Look, Mark, Row, Service, Sign
 /// Over and under a sentence, so that one of a single line is as high as any
 /// other row.
 const LIFT: f64 = 4.0;
+/// So high is one that asks for something.
+const ROOMY: f64 = 40.0;
 /// Of the sign before the words.
 const SIGN: f64 = 18.0;
 /// So much farther in the words begin that stand after one, or under those.
@@ -287,7 +289,7 @@ impl RowView {
             let is_whole = row.press.is_some();
             (
                 (row.ground, row.style, row.gap == Gap::None),
-                (row.wraps, row.is_cut, row.leads),
+                (row.wraps, row.is_cut, row.leads, row.is_roomy),
                 (row.sign, row.service, row.round.is_some(), row.is_under, row.is_private),
                 // Which one it is changes nothing, but for the room of a dart.
                 row.mark.filter(|_| !is_whole).map(|mark| matches!(mark, Mark::Dart(_))),
@@ -311,6 +313,12 @@ impl RowView {
         let controls = controls.filter_map(|control| control.view.clone().downcast::<NSButton>().ok());
         let controls = controls.filter(|control| control.isEnabled());
         words.into_iter().chain(controls).collect()
+    }
+
+    /// They pressed something, and it asks for what they write in it.
+    pub fn is_asked(&self) -> bool {
+        let is = |control: &Control| matches!(control.kind, Kind::Field { is_asked: true, .. });
+        self.row.controls.iter().any(is)
     }
 
     /// What one writes in, if there is such a place in it.
@@ -423,7 +431,7 @@ fn signed(sign: Sign, mtm: MainThreadMarker) -> Retained<Drawn> {
 /// The words beside it do not name the service.
 fn served_by(service: Service, mtm: MainThreadMarker) -> Retained<Drawn> {
     let view = Drawn::upright(NSSize::new(SIGN, SIGN), mtm);
-    view.show(Box::new(move |area| services::draw(service, area)));
+    view.show(Box::new(move |area| services::draw(service, area, INK)));
     view.setAccessibilityElement(true);
     view.setAccessibilityLabel(Some(&NSString::from_str(service.name())));
     hug(&view, 251.0);
@@ -459,7 +467,8 @@ fn line(row: &Row, room: Room, mtm: MainThreadMarker) -> Retained<NSStackView> {
     });
     let is_phrase = |control: &Control| matches!(control.kind, Kind::Phrase(_));
     if !row.wraps && !is_small(row) && !row.controls.iter().any(is_phrase) && row.picture.is_none() {
-        let height = line.heightAnchor().constraintGreaterThanOrEqualToConstant(HEIGHT);
+        let high = if row.is_roomy { ROOMY } else { HEIGHT };
+        let height = line.heightAnchor().constraintGreaterThanOrEqualToConstant(high);
         height.setActive(true);
     }
     line

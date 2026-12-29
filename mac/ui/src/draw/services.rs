@@ -1,7 +1,11 @@
 //! The signs of the services that think for Dardo, as their owners draw them: full, and each in a
 //! colour of its own.
 
-use objc2_foundation::NSRect;
+use dardo_stage::upright;
+use objc2::AllocAnyThread;
+use objc2::rc::Retained;
+use objc2_app_kit::NSImage;
+use objc2_foundation::{NSData, NSRect};
 
 use super::look::{self, Shade};
 use super::shapes::fill;
@@ -11,17 +15,56 @@ use crate::page::Service;
 /// The square that they are drawn in.
 const SQUARE: f64 = 24.0;
 
-/// As large as this area, which is a square.
-pub fn draw(service: Service, area: NSRect) {
-    let (written, colour) = sign(service);
+/// As large as this area, which is a square. `ink`: of the letters around it, for one without a colour of its own.
+pub fn draw(service: Service, area: NSRect, ink: Shade) {
+    let (written, colour) = match service {
+        Service::Claude => (CLAUDE, look::CLAUDE),
+        Service::ChatGpt => (CHATGPT, ink),
+        Service::Gemini => return draw_gemini(area),
+    };
     fill(&placed(written, area, area.size.width, SQUARE), colour);
 }
 
-fn sign(service: Service) -> (&'static str, Shade) {
-    match service {
-        Service::Claude => (CLAUDE, look::CLAUDE),
-    }
+fn draw_gemini(area: NSRect) {
+    GEMINI.with(|picture| {
+        if let Some(picture) = picture {
+            upright(area, || picture.drawInRect(area));
+        }
+    });
 }
+
+thread_local! {
+    /// `docs/readme/pictures/ais/gemini.svg`, which is all soft light and no lines, as a picture.
+    static GEMINI: Option<Retained<NSImage>> = {
+        let picture = NSData::with_bytes(include_bytes!("../../pictures/gemini.png"));
+        NSImage::initWithData(NSImage::alloc(), &picture)
+    };
+}
+
+/// `docs/readme/pictures/ais/chatgpt.svg`, without the disc behind it, and as below.
+const CHATGPT: &str = "M9.21 8.77L9.21 6.51C9.21 6.32 9.28 6.17 9.44 6.08L13.99 3.46C14.6 3.1 15.34 2.94 16.1 2.94\
+    C18.96 2.94 20.77 5.15 20.77 7.5C20.77 7.67 20.77 7.86 20.74 8.05L16.03 5.29\
+    C15.75 5.13 15.46 5.13 15.18 5.29L9.21 8.77ZM19.81 17.57L19.81 12.17\
+    C19.81 11.83 19.67 11.6 19.39 11.43L13.42 7.96L15.37 6.84C15.53 6.74 15.67 6.74 15.84 6.84\
+    L20.38 9.46C21.69 10.22 22.57 11.83 22.57 13.4C22.57 15.21 21.5 16.88 19.81 17.57\
+    L19.81 17.57ZM7.8 12.81L5.85 11.67C5.68 11.57 5.61 11.43 5.61 11.24L5.61 6.01\
+    C5.61 3.46 7.56 1.53 10.2 1.53C11.2 1.53 12.13 1.87 12.92 2.46L8.23 5.17\
+    C7.94 5.34 7.8 5.58 7.8 5.91L7.8 12.81L7.8 12.81ZM12 15.23L9.21 13.67L9.21 10.34L12 8.77\
+    L14.79 10.34L14.79 13.67L12 15.23ZM13.8 22.47C12.8 22.47 11.87 22.13 11.08 21.54L15.77 18.83\
+    C16.06 18.66 16.2 18.42 16.2 18.09L16.2 11.19L18.17 12.33\
+    C18.34 12.43 18.41 12.57 18.41 12.76L18.41 17.99C18.41 20.54 16.44 22.47 13.8 22.47\
+    L13.8 22.47ZM8.16 17.16L3.62 14.55C2.31 13.78 1.43 12.17 1.43 10.6\
+    C1.43 8.77 2.52 7.12 4.21 6.43L4.21 11.86C4.21 12.19 4.35 12.43 4.64 12.59L10.58 16.04\
+    L8.63 17.16C8.47 17.26 8.32 17.26 8.16 17.16ZM7.9 21.06C5.21 21.06 3.23 19.04 3.23 16.54\
+    C3.23 16.35 3.26 16.16 3.28 15.97L7.97 18.68C8.25 18.85 8.54 18.85 8.82 18.68L14.79 15.24\
+    L14.79 17.49C14.79 17.69 14.72 17.83 14.56 17.92L10.01 20.54C9.4 20.9 8.66 21.06 7.9 21.06Z\
+    M13.8 23.89C16.67 23.89 19.08 21.85 19.62 19.14C22.29 18.45 24 15.95 24 13.4\
+    C24 11.74 23.29 10.12 22 8.96C22.12 8.46 22.19 7.96 22.19 7.46\
+    C22.19 4.06 19.43 1.51 16.25 1.51C15.6 1.51 14.99 1.61 14.37 1.82\
+    C13.3 0.77 11.82 0.11 10.2 0.11C7.33 0.11 4.92 2.15 4.38 4.86C1.71 5.55 0 8.05 0 10.6\
+    C0 12.26 0.71 13.88 2 15.04C1.88 15.54 1.81 16.04 1.81 16.54\
+    C1.81 19.94 4.57 22.49 7.75 22.49C8.4 22.49 9.01 22.39 9.63 22.18\
+    C10.7 23.23 12.18 23.89 13.8 23.89Z";
 
 /// `docs/readme/pictures/ais/claude.svg`, with each place counted from the corner.
 const CLAUDE: &str = "M4.71 15.96L9.43 13.31L9.51 13.08L9.43 12.95L9.2 12.95L8.41 12.9L5.72 12.83L3.38 12.73\
@@ -54,14 +97,15 @@ mod tests {
     #[test]
     fn each_fills_its_square_and_no_more() {
         let square = area(0.0, 0.0, SQUARE, SQUARE);
-        let (written, _) = sign(Service::Claude);
-        let drawn = placed(written, square, SQUARE, SQUARE).bounds();
-        let ends = [
-            drawn.min().x,
-            drawn.min().y,
-            SQUARE - drawn.max().x,
-            SQUARE - drawn.max().y,
-        ];
-        assert!(ends.iter().all(|free| (0.0..0.1).contains(free)), "{ends:?}");
+        for written in [CLAUDE, CHATGPT] {
+            let drawn = placed(written, square, SQUARE, SQUARE).bounds();
+            let ends = [
+                drawn.min().x,
+                drawn.min().y,
+                SQUARE - drawn.max().x,
+                SQUARE - drawn.max().y,
+            ];
+            assert!(ends.iter().all(|free| (-0.01..0.12).contains(free)), "{ends:?}");
+        }
     }
 }

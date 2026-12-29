@@ -9,7 +9,7 @@ use objc2_app_kit::{NSLayoutConstraint, NSView};
 use objc2_foundation::{NSEdgeInsets, NSRect};
 
 use super::drawn::around;
-use super::look::{INK, LINE, PRESSED, Theme, WELL, lit};
+use super::look::{INK, LINE, PRESSED, Theme, WELL, WRONG, lit};
 use super::shapes::{capsule, fill, glowing, rim, within};
 
 /// Around the capsule, for its light.
@@ -27,6 +27,8 @@ pub enum Ground {
 pub struct Ivars {
     ground: Ground,
     is_lit: Cell<bool>,
+    /// What was in it last did not do.
+    is_wrong: Cell<bool>,
 }
 
 define_class!(
@@ -42,12 +44,16 @@ define_class!(
             let area = within(self.bounds(), GLOW);
             let shape = capsule(area);
             let is_strong = Theme::of(self).is_strong;
-            let Ivars { ground, is_lit } = self.ivars();
+            let Ivars { ground, is_lit, is_wrong } = self.ivars();
             let (shade, line) = match ground {
                 _ if is_strong => (WELL, Some(INK)),
                 Ground::Well => (WELL, Some(LINE)),
                 Ground::Button => (PRESSED[0], None),
             };
+            if is_wrong.get() {
+                fill(&shape, shade);
+                return rim(area, capsule, &[WRONG, WRONG], 0.0, 1.5);
+            }
             if is_lit.get() {
                 glowing(lit()[1].faded(0.55), GLOW, 0.0, || rim(area, capsule, &lit(), 0.0, 1.5));
                 return fill(&shape, shade);
@@ -67,8 +73,11 @@ define_class!(
 
 impl Well {
     pub fn new(ground: Ground, mtm: MainThreadMarker) -> Retained<Well> {
-        let is_lit = Cell::new(false);
-        let well = Well::alloc(mtm).set_ivars(Ivars { ground, is_lit });
+        let well = Well::alloc(mtm).set_ivars(Ivars {
+            ground,
+            is_lit: Cell::new(false),
+            is_wrong: Cell::new(false),
+        });
         // SAFETY: `init` of an NSView.
         unsafe { msg_send![super(well), init] }
     }
@@ -105,6 +114,12 @@ impl Well {
         let all = self.constraints();
         NSLayoutConstraint::deactivateConstraints(&all);
         NSLayoutConstraint::activateConstraints(&all);
+    }
+
+    pub fn is_wrong(&self, is_wrong: bool) {
+        if self.ivars().is_wrong.replace(is_wrong) != is_wrong {
+            self.setNeedsDisplay(true);
+        }
     }
 
     pub fn light(&self, is_lit: bool) {

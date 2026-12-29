@@ -114,6 +114,8 @@ pub enum Need {
     Version,
     /// Who pays for the model. They sign in with another account elsewhere.
     Account,
+    /// Who could think, and what each of them lacks.
+    Offers,
 }
 
 /// What is in it, as values.
@@ -222,7 +224,7 @@ impl Shown {
             Shown::Box => &[Need::Keyboard, Need::Account],
             Shown::Repeats => &[],
             Shown::Window(Window::FirstSteps) => &[Need::Permissions],
-            Shown::Window(Window::General) => &[Need::Version, Need::Login, Need::Microphones],
+            Shown::Window(Window::General) => &[Need::Version, Need::Login, Need::Microphones, Need::Offers],
             // The version is under the list, whatever they look at.
             Shown::Window(_) => &[Need::Version],
         }

@@ -335,6 +335,51 @@ says = "Claude Code dice: {said}"
 # en: Claude Code does not say why.
 does_not_say = "Claude Code no dice por qué."
 
+[who_thinks]
+# en: Who thinks
+who = "Quién piensa"
+# en: This Mac
+this_mac = "Este Mac"
+# en: Your server
+your_server = "Tu servidor"
+# en: Others
+others = "Otros"
+# en: Choose who thinks.
+choose = "Elige quién piensa."
+# en: Choose
+choose_one = "Elegir"
+
+# en: Needs a paid Claude plan
+needs_claude = "Necesita un plan de pago de Claude"
+# en: Needs Codex, from OpenAI
+needs_codex = "Necesita Codex, de OpenAI"
+# en: Needs Ollama
+needs_ollama = "Necesita Ollama"
+# en: Get it
+get_it = "Conseguirlo"
+# en: Your browser did not open. The page is {page}
+no_browser = "No se ha abierto el navegador. La página es {page}"
+# en: With your {name} plan
+with_plan = "Con tu plan de {name}"
+
+# en: Paste your {name} key
+paste_key = "Pega tu clave de {name}"
+# en: That key does not work. Paste another
+wrong_key = "Esa clave no vale. Pega otra"
+# en: Create one
+make_key = "Crear una"
+# en: Address of your server
+address = "Dirección de tu servidor"
+# en: No answer. Check the address
+no_answer = "No contesta. Mira la dirección"
+# en: Which model?
+which_model = "¿Qué modelo?"
+
+# en: Find another
+find_another = "Buscar otro"
+# en: None is called that
+none_found = "Ninguno se llama así"
+
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
 none_came = "macOS deja que Dardo vea tu pantalla, pero no ha llegado ninguna imagen."
@@ -488,8 +533,6 @@ history = "Historial"
 settings = "Ajustes"
 # en: General
 general = "General"
-# en: Models
-models = "Modelos"
 # en: Before it acts
 before_it_acts = "Antes de actuar"
 # en: Privacy

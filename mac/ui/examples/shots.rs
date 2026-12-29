@@ -3,7 +3,8 @@
 //! that end in "1x" are as on a display with one pixel for each point, and what
 //! stands before "light" or "dark" is the language.
 //!
-//! `cargo run -p dardo-ui --example shots -- <folder> [en,es]`: in all languages, or in these.
+//! `cargo run -p dardo-ui --example shots -- <folder> [en,es] [general,minds]`: in all languages, or in these. All windows,
+//! or those whose name begins so.
 
 #[cfg(not(target_os = "macos"))]
 fn main() {}
@@ -18,6 +19,7 @@ fn main() {
     use dardo_language::Written;
     use dardo_protocol::Label;
     use dardo_protocol::brain::{RepeatState, Tokens};
+    use dardo_providers::Trouble;
     use dardo_ui::testing::host::Display;
     use dardo_ui::testing::{Act, Draft, OffScreen, Own, Shown, Window, Windows, in_the_menu_bar, samples};
     use objc2::MainThreadMarker;
@@ -49,8 +51,16 @@ fn main() {
         let codes = codes.as_deref();
         codes.is_none_or(|codes| codes.split(',').any(|code| code == language.code()))
     };
+    let names = std::env::args().nth(3);
+    let is_wanted = |name: &str| {
+        let names = names.as_deref();
+        names.is_none_or(|names| names.split(',').any(|begins| name.starts_with(begins)))
+    };
     // `lit`: so many rows down is the one under the pointer.
     let shoot_under_the_menu_bar = |name: &str, shown: Shown, view: &View, own: &mut Own, lit: usize| {
+        if !is_wanted(name) {
+            return;
+        }
         for language in Written::all().filter(is_asked) {
             let view = View {
                 shown_in: Some(language),
@@ -177,8 +187,11 @@ fn main() {
         ("repeats-3", samples::repeating(3)),
         ("repeats-now", is_at_it(samples::repeating(1))),
     ] {
-        let (button, size) = in_the_menu_bar(&view, &own, mtm);
-        save(format!("icon-{name}"), OffScreen::new(&button, size, mtm));
+        let name = format!("icon-{name}");
+        if is_wanted(&name) {
+            let (button, size) = in_the_menu_bar(&view, &own, mtm);
+            save(name, OffScreen::new(&button, size, mtm));
+        }
     }
 
     /// The first row that can be tried.
@@ -190,6 +203,9 @@ fn main() {
         view.subviews().iter().find_map(|view| tried(&view, title))
     }
     let shoot = |name: &str, window: Window, view: &View, mut own: Own| {
+        if !is_wanted(name) {
+            return;
+        }
         for language in Written::all().filter(is_asked) {
             let view = View {
                 shown_in: Some(language),
@@ -273,6 +289,56 @@ fn main() {
         ("general-no-answer", samples::with_news(Update::NoAnswer)),
     ] {
         shoot(name, Window::General, &view, samples::own());
+    }
+    // Somebody else is to think, and what is missing for that comes under the keys.
+    let gives = |of: &str, name: &str, words: &str| {
+        let mut own = samples::wants(of, &ready);
+        samples::general(&ready, &own).write(name, words, &mut own);
+        own
+    };
+    let find = |id| dardo_providers::find(id).expect("somebody of the table");
+    let gemini = gives("Gemini", "Paste your Gemini key", "an-invented-key");
+    let server = gives("Your server", "Address of your server", "http://ada.example:8080/v1");
+    let models = ["gemma4:e4b", "llama-4-scout", "qwen3-vl"].map(String::from).into();
+    let away = find("openai-compatible").away("http://ada.example:8080/v1");
+    let which = Trouble::WhichModel {
+        of: "llama.cpp",
+        models,
+    };
+    let bad = find("gemini").bad_key();
+    let mistral = samples::with_thinker("mistral", "mistral-large", ready.clone());
+    let nobody = View {
+        thinker: None,
+        ..ready.clone()
+    };
+    for (name, view, own) in [
+        ("minds-nobody", &nobody, samples::own()),
+        ("minds-other", &mistral, samples::own()),
+        ("minds-sign-in", &ready, samples::wants("ChatGPT", &ready)),
+        ("minds-key", &ready, samples::wants("Gemini", &ready)),
+        (
+            "minds-key-wrong",
+            &ready,
+            samples::refused_by(bad, &ready, gives("Gemini", "Paste your Gemini key", "an-invented-key")),
+        ),
+        ("minds-tried", &ready, gemini),
+        ("minds-ollama", &ready, samples::wants("This Mac", &ready)),
+        ("minds-address", &ready, samples::wants("Your server", &ready)),
+        (
+            "minds-away",
+            &ready,
+            samples::refused_by(
+                away,
+                &ready,
+                gives("Your server", "Address of your server", "http://ada.example:8080/v1"),
+            ),
+        ),
+        ("minds-model", &ready, samples::refused_by(which, &ready, server)),
+        ("minds-others", &ready, samples::wants("Others", &ready)),
+        ("minds-found", &ready, gives("Others", "Find another", "ai")),
+        ("minds-not-found", &ready, gives("Others", "Find another", "xyzxyz")),
+    ] {
+        shoot(name, Window::General, view, own);
     }
     for (name, view) in [
         ("before-counts-down", ready.clone()),

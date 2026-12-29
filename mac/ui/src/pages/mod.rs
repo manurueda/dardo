@@ -13,6 +13,7 @@ pub mod history;
 pub mod how;
 pub mod limits;
 pub mod menu_box;
+pub mod minds;
 mod mute_keys;
 pub mod my_words;
 pub mod news;

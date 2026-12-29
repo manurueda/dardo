@@ -7,11 +7,11 @@ use dardo_stage::track;
 use objc2::rc::Retained;
 use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, Message, define_class, msg_send, sel};
 use objc2_app_kit::{
-    NSAccessibility, NSAccessibilityStaticTextRole, NSAccessibilitySwitchSubrole, NSButton, NSButtonType,
-    NSControlStateValueOff, NSControlStateValueOn, NSEvent, NSFocusRingType, NSTextView, NSTrackingAreaOptions, NSView,
-    NSWindow,
+    NSAccessibility, NSAccessibilityRadioButtonRole, NSAccessibilityStaticTextRole, NSAccessibilitySwitchSubrole,
+    NSButton, NSButtonType, NSControlStateValueOff, NSControlStateValueOn, NSEvent, NSFocusRingType, NSTextView,
+    NSTrackingAreaOptions, NSView, NSWindow,
 };
-use objc2_foundation::{NSEdgeInsets, NSRect, NSSize, ns_string};
+use objc2_foundation::{NSEdgeInsets, NSNumber, NSRect, NSSize, ns_string};
 
 use super::faces::{Face, On, State};
 use super::look::Theme;
@@ -92,7 +92,11 @@ define_class!(
         fn is_on_the_way(&self) -> bool {
             // SAFETY: with what it was called with.
             let can: bool = unsafe { msg_send![super(self), canBecomeKeyView] };
-            can && (!self.ivars().face.is_one_of_several() || self.state() == NSControlStateValueOn)
+            let stops = match self.ivars().face {
+                Face::Mind { .. } => self.ivars().on.borrow().stops,
+                face => !face.is_one_of_several() || self.state() == NSControlStateValueOn,
+            };
+            can && stops
         }
 
         #[unsafe(method(becomeFirstResponder))]
@@ -192,6 +196,21 @@ impl Button {
         self.setAccessibilityEnabled(true);
         // SAFETY: a constant of AppKit.
         self.setAccessibilityRole(Some(unsafe { NSAccessibilityStaticTextRole }));
+    }
+
+    /// Of a few of which one holds. A radio button of AppKit holds as soon as it is pressed, and this one only once
+    /// somebody has answered. So VoiceOver hears from the view, as above, what it is.
+    pub fn is_one_of_a_few(&self, holds: bool) {
+        if let Some(cell) = self.cell() {
+            cell.setAccessibilityElement(false);
+        }
+        self.setAccessibilityElement(true);
+        self.setAccessibilityEnabled(true);
+        // SAFETY: a constant of AppKit, and a number is the value of a radio button.
+        unsafe {
+            self.setAccessibilityRole(Some(NSAccessibilityRadioButtonRole));
+            self.setAccessibilityValue(Some(&NSNumber::new_bool(holds)));
+        }
     }
 
     /// It is all of a row, as in a menu.

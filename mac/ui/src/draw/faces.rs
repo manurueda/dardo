@@ -10,8 +10,8 @@ use super::plates::edged;
 use super::shapes::{area, blend, capsule, fill, glowing, plate, within};
 use super::symbols::{put, symbol};
 use super::words::Setting;
-use super::{keys, marks, phrase, signs, tile};
-use crate::page::{Mark, Phrase, Sign, Style, ToPress};
+use super::{keys, marks, minds, phrase, signs, tile};
+use crate::page::{Badge, How, Mark, Phrase, Sign, Style, ToPress};
 
 pub const HEIGHT: f64 = 28.0;
 /// Of the corners of what lies under a row when it is lit.
@@ -57,6 +57,10 @@ pub enum Face {
     /// All of a row about something that one can say. One sees its button only
     /// while the pointer or the keyboard is there.
     Phrase,
+    /// Who could think, on a key. `is_small`: one of the others of the table, on a tile.
+    Mind {
+        is_small: bool,
+    },
 }
 
 /// What is on it.
@@ -73,6 +77,10 @@ pub struct On {
     pub note: String,
     /// In place of all that.
     pub phrase: Option<Phrase>,
+    /// On the key of who could think: their sign, how that one stands, and whether Tab stops there.
+    pub badge: Option<Badge>,
+    pub how: How,
+    pub stops: bool,
 }
 
 /// Where all that is on a row stands.
@@ -121,7 +129,7 @@ pub struct State {
 
 impl State {
     /// What is under it, unless it rests.
-    fn ground(self) -> Option<Shade> {
+    pub fn ground(self) -> Option<Shade> {
         match self {
             State { is_down: true, .. } => Some(PRESSED[2]),
             State { is_near: true, .. } => Some(PRESSED[1]),
@@ -138,7 +146,7 @@ impl Face {
             Face::Plain | Face::Choice | Face::Keys | Face::Way | Face::Page(_) => body.weighing(Weight::Medium),
             Face::Primary => body.weighing(Weight::Medium).inked(ON_INK),
             Face::Row | Face::Switch | Face::Phrase => body,
-            Face::Quiet => small(),
+            Face::Quiet | Face::Mind { .. } => small(),
         }
     }
 
@@ -153,7 +161,7 @@ impl Face {
             Face::Row | Face::Quiet | Face::Phrase => 10.0,
             Face::Page(_) | Face::Way => 8.0,
             Face::Keys => 6.0,
-            Face::Switch => 0.0,
+            Face::Switch | Face::Mind { .. } => 0.0,
         }
     }
 
@@ -189,6 +197,7 @@ impl Face {
     pub fn size(self, on: &On) -> NSSize {
         let beside = match self {
             Face::Switch => return SWITCH,
+            Face::Mind { is_small } => return minds::size(on, is_small),
             // It has all of the line.
             Face::Phrase => return NSSize::new(0.0, phrase::HIGH),
             Face::Choice | Face::Keys => GAP + OTHERS,
@@ -219,6 +228,7 @@ impl Face {
             Face::Keys => plate(whole, LIT),
             Face::Page(_) => plate(whole, PAGE),
             Face::Way => capsule(lens(whole)),
+            Face::Mind { is_small } => minds::outline(whole, is_small),
             _ => capsule(whole),
         }
     }
@@ -318,6 +328,7 @@ impl Face {
                 write(&on.words, ink, at(left + SIGN + NEAR, wide));
             }
             Face::Switch => switch(whole, state),
+            Face::Mind { is_small } => minds::draw(on, whole, is_small, state),
             Face::Phrase => {
                 if let Some(phrase) = &on.phrase {
                     phrase::draw(phrase, whole, inside, state);

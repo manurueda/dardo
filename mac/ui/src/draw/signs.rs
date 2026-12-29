@@ -12,10 +12,20 @@ use crate::page::Sign;
 /// The square that they are drawn in, and how thick a line is there.
 const SQUARE: f64 = 18.0;
 const LINE: f64 = 1.4;
+const THIN: f64 = 1.15;
 
 /// In the middle of an area, so large.
 pub fn draw(sign: Sign, whole: NSRect, side: f64, ink: Shade) {
-    let draw = || draw_lines(sign, whole, side, ink);
+    draw_with(LINE, sign, whole, side, ink);
+}
+
+/// A large one, whose lines would be too heavy.
+pub fn draw_thin(sign: Sign, whole: NSRect, side: f64, ink: Shade) {
+    draw_with(THIN, sign, whole, side, ink);
+}
+
+fn draw_with(line: f64, sign: Sign, whole: NSRect, side: f64, ink: Shade) {
+    let draw = || draw_lines(line, sign, whole, side, ink);
     match sign {
         // Its lines begin where one begins to read.
         Sign::List => draw(),
@@ -23,10 +33,10 @@ pub fn draw(sign: Sign, whole: NSRect, side: f64, ink: Shade) {
     }
 }
 
-fn draw_lines(sign: Sign, whole: NSRect, side: f64, ink: Shade) {
+fn draw_lines(line: f64, sign: Sign, whole: NSRect, side: f64, ink: Shade) {
     let placed = |written: &str| placed(written, whole, side, SQUARE);
     let lines = placed(lines(sign));
-    lines.setLineWidth(LINE * side / SQUARE);
+    lines.setLineWidth(line * side / SQUARE);
     lines.setLineCapStyle(NSLineCapStyle::Round);
     lines.setLineJoinStyle(NSLineJoinStyle::Round);
     ink.color().setStroke();
@@ -161,6 +171,13 @@ fn lines(sign: Sign) -> &'static str {
         Sign::Record => "O9 9 6.4",
         Sign::Find => "O8 8 5M11.8 11.8L15.2 15.2",
         Sign::Tick => "M3.6 9.6L7.2 13.2L14.4 5.4",
+        Sign::Mac => "R3.2 3.6 11.6 8.2 1.5M1.7 14.4L16.3 14.4",
+        Sign::Server => {
+            "R2.6 2.9 12.8 5.2 1.7R2.6 9.9 12.8 5.2 1.7M5.6 5.5L5.61 5.5M8.4 5.5L8.41 5.5M5.6 12.5L5.61 12.5\
+M8.4 12.5L8.41 12.5"
+        }
+        // Dots and nothing else.
+        Sign::Others => "",
     }
 }
 
@@ -169,6 +186,7 @@ fn dot(sign: Sign) -> Option<&'static str> {
     match sign {
         Sign::Ask => Some("O9 12.5 0.85"),
         Sign::Record => Some("O9 9 2.7"),
+        Sign::Others => Some("O4 9 1.35O9 9 1.35O14 9 1.35"),
         _ => None,
     }
 }
@@ -177,10 +195,16 @@ fn dot(sign: Sign) -> Option<&'static str> {
 mod tests {
     use super::*;
 
+    /// Its lines, if it has any, and then its dots.
+    fn drawn(sign: Sign) -> Vec<&'static str> {
+        let lines = Some(lines(sign)).filter(|_| sign != Sign::Others);
+        lines.into_iter().chain(dot(sign)).collect()
+    }
+
     #[test]
     fn each_is_written_as_it_is_read() {
         for sign in Sign::ALL {
-            for written in [lines(sign)].into_iter().chain(dot(sign)) {
+            for written in drawn(sign) {
                 assert!(!written.is_empty(), "{sign:?}");
                 for (what, numbers) in parts(written) {
                     let many = match what {
@@ -200,7 +224,7 @@ mod tests {
     #[test]
     fn each_has_room_for_its_line_in_the_square() {
         for sign in Sign::ALL {
-            let bounds = path(lines(sign)).bounds();
+            let bounds = path(drawn(sign)[0]).bounds();
             let ends = [
                 bounds.min().x,
                 bounds.min().y,

@@ -14,9 +14,11 @@ use super::faces::On;
 use super::field;
 use super::make::{DART, make};
 use super::menu::Menu;
+use super::minds::Minds;
 use super::stepper::Stepper;
 use super::target::{Act, Target};
 use super::ways::Ways;
+use super::well::Well;
 use crate::page::{Control, Kind, Light, Look};
 
 pub struct ControlView {
@@ -90,11 +92,17 @@ impl ControlView {
                 ..On::default()
             }),
             Kind::Switch { is_on, .. } => self.made::<Button>().turn(*is_on),
-            Kind::Field { text, hint, .. } => {
+            Kind::Field {
+                text, hint, is_wrong, ..
+            } => {
                 if let Some(field) = self.field() {
                     field::show(&field, text, hint);
                 }
+                if let Some(well) = self.view.downcast_ref::<Well>() {
+                    well.is_wrong(*is_wrong);
+                }
             }
+            Kind::Minds { minds, .. } => self.made::<Minds>().show(minds),
             Kind::Choice { options, chosen, .. } => self.made::<Menu>().show(options, *chosen),
             Kind::Ways { ways, chosen, .. } => self.made::<Ways>().show(ways, *chosen),
             Kind::Seconds { seconds, .. } => self.made::<Stepper>().show(*seconds),
@@ -118,7 +126,8 @@ impl ControlView {
 fn shape(kind: &Kind) -> (Discriminant<Kind>, Option<Look>, bool, usize) {
     let (look, finds, many) = match kind {
         Kind::Button { look, .. } => (Some(*look), false, 0),
-        Kind::Field { finds, .. } => (None, *finds, 0),
+        Kind::Field { finds, is_secret, .. } => (None, *finds, usize::from(*is_secret)),
+        Kind::Minds { minds, are_small, .. } => (None, *are_small, minds.len()),
         Kind::Ways { ways, .. } => (None, false, ways.len()),
         _ => (None, false, 0),
     };
@@ -127,7 +136,10 @@ fn shape(kind: &Kind) -> (Discriminant<Kind>, Option<Look>, bool, usize) {
 
 /// Whether it takes a line that has no words.
 pub fn stretches(control: &Control) -> bool {
-    matches!(control.kind, Kind::Field { .. } | Kind::Ways { .. } | Kind::Phrase(_))
+    matches!(
+        control.kind,
+        Kind::Field { .. } | Kind::Ways { .. } | Kind::Minds { .. } | Kind::Phrase(_)
+    )
 }
 
 pub fn hug(view: &NSView, priority: f32) {

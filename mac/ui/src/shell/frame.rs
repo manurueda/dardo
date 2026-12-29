@@ -7,8 +7,9 @@ use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, NSObject, ProtocolObject};
 use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send};
 use objc2_app_kit::{
-    NSAccessibility, NSAccessibilityStandardWindowSubrole, NSBackingStoreType, NSColor, NSTextView, NSToolbar, NSView,
-    NSWindow, NSWindowButton, NSWindowDelegate, NSWindowStyleMask, NSWindowTitleVisibility, NSWindowToolbarStyle,
+    NSAccessibility, NSAccessibilityStandardWindowSubrole, NSBackingStoreType, NSColor, NSSecureTextField, NSTextView,
+    NSToolbar, NSView, NSWindow, NSWindowButton, NSWindowDelegate, NSWindowStyleMask, NSWindowTitleVisibility,
+    NSWindowToolbarStyle,
 };
 use objc2_foundation::{NSNotification, NSObjectProtocol, NSPoint, NSRect, NSSize, NSString};
 
@@ -62,9 +63,13 @@ define_class!(
         }
 
         #[unsafe(method_id(windowWillReturnFieldEditor:toObject:))]
-        fn writes(&self, _: &NSWindow, _: Option<&AnyObject>) -> Option<Retained<AnyObject>> {
-            let editor = self.ivars().editor.get_or_init(|| editor(self.mtm())).clone();
-            Some(editor.into_super().into_super().into_super().into_super().into())
+        fn writes(&self, _: &NSWindow, field: Option<&AnyObject>) -> Option<Retained<AnyObject>> {
+            // One for a key is written in what macOS has for that, which shows it to nobody.
+            let is_secret = field.is_some_and(|field| field.downcast_ref::<NSSecureTextField>().is_some());
+            (!is_secret).then(|| {
+                let editor = self.ivars().editor.get_or_init(|| editor(self.mtm())).clone();
+                editor.into_super().into_super().into_super().into_super().into()
+            })
         }
     }
 );

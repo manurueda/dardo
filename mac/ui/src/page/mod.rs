@@ -3,6 +3,7 @@
 
 mod control;
 mod list;
+mod mind;
 mod phrase;
 mod round;
 mod sign;
@@ -13,6 +14,7 @@ use dardo_stage::keys::Keys;
 use crate::own::Own;
 pub use control::*;
 pub use list::{Entry, Group};
+pub use mind::{Badge, How, Mind};
 pub use phrase::*;
 pub use round::{Beside, Round};
 pub use sign::{Service, Sign};
@@ -70,6 +72,8 @@ pub struct Row {
     pub controls: Vec<Control>,
     /// They stand where words would begin.
     pub leads: bool,
+    /// It asks for something, with more room over it and under it than others have.
+    pub is_roomy: bool,
     /// Its words are for the user alone, and not for the model that sees the screen.
     pub is_private: bool,
 }
@@ -242,6 +246,10 @@ impl Row {
 
     pub fn leading(self) -> Row {
         Row { leads: true, ..self }
+    }
+
+    pub fn roomy(self) -> Row {
+        Row { is_roomy: true, ..self }
     }
 
     pub fn signed(self, sign: Sign) -> Row {

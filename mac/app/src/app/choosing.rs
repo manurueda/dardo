@@ -1,14 +1,36 @@
 //! Who thinks for the user: they look at everybody who could, and take one. The one
 //! before goes on until somebody else has said a word.
 
-use dardo_providers::{Pick, Provider, Trouble};
+use dardo_kernel::config::{is_loopback_url, split_spec};
+use dardo_providers::{Pick, Provider, Trouble, find};
 use futures_util::stream::once;
 
 use super::{App, Errand, then};
 use crate::notice::Notice;
-use crate::view::Taken;
+use crate::view::{Taken, Thinks};
 
 impl App {
+    pub(super) fn who_thinks(&self) -> Option<Thinks> {
+        let thinker = self.thinker.as_ref()?;
+        let (vendor, model) = split_spec(&thinker.config.provider);
+        let provider = find(&vendor)?;
+        let address = thinker.config.address_of(provider).unwrap_or_default();
+        let is_here = is_loopback_url(&address);
+        // Nobody knows it before they have been asked what they need.
+        let is_known = !self.view.providers.is_empty();
+        Some(Thinks {
+            provider,
+            model: model.into(),
+            address: if provider.address() == Some(&address) {
+                String::new()
+            } else {
+                address
+            },
+            is_here,
+            can: is_known && thinker.brain.is_ok() && self.is_not_ready(&thinker.config.provider).is_none(),
+        })
+    }
+
     /// How each of them stands with the user now.
     pub(super) fn look_at_offers(&mut self) {
         let Some(thinker) = &self.thinker else { return };
@@ -34,7 +56,9 @@ impl App {
 
     pub(super) fn take(&mut self, pick: Pick) {
         let Some(thinker) = &self.thinker else { return };
+        self.takes += 1;
         self.view.taken = Some(Taken {
+            nth: self.takes,
             provider: pick.provider,
             end: None,
         });
@@ -44,6 +68,12 @@ impl App {
             then(move |app| app.is_taken(end))
         };
         self.errands.start(Errand::Take, once(news));
+    }
+
+    /// Whoever is still asked for a word need not say it.
+    pub(super) fn stay(&mut self) {
+        self.errands.cancel(&Errand::Take);
+        self.view.taken.take_if(|taken| taken.end.is_none());
     }
 
     fn is_taken(&mut self, end: Result<(), Trouble>) {

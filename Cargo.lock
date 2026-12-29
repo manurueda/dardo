@@ -1131,6 +1131,7 @@ dependencies = [
  "dardo-language",
  "dardo-lines",
  "dardo-protocol",
+ "dardo-providers",
  "dardo-stage",
  "dardo-system",
  "dardo-text",
