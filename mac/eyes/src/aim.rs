@@ -210,7 +210,8 @@ impl<C: Camera> Aim<C> {
             Some(app) => {
                 let windows = windows_of(app.pid, &all);
                 let view = shown.view.follow(app.pid, &windows, &displays, self.longest);
-                (view.without(left_out(app.pid, &all, &*self.desk)), Some(windows))
+                let left_out = left_out(app.pid, &all, &*self.desk);
+                (view.without(or_as_before(left_out, &shown.view, &all)), Some(windows))
             }
             None => {
                 let same = displays.iter().find(|display| display.id == shown.view.display.id);
@@ -317,6 +318,19 @@ fn left_out(pid: i32, windows: &[Window], desk: &dyn Desk) -> BTreeSet<u32> {
         .iter()
         .filter(|window| is_copy(window) || over_the_screen(window));
     all.map(|window| window.id).collect()
+}
+
+/// The same as before when some of it has only gone: no picture has that, and to tell the camera anew holds all of them back.
+/// A menu or a tip can come back with the number that it had.
+fn or_as_before(left_out: BTreeSet<u32>, shown: &View, windows: &[Window]) -> BTreeSet<u32> {
+    let Subject::App { but, .. } = &shown.of else {
+        return left_out;
+    };
+    let is_there = |id: &u32| windows.iter().any(|window| window.id == *id);
+    match left_out.is_subset(but) && !but.difference(&left_out).any(is_there) {
+        true => but.clone(),
+        false => left_out,
+    }
 }
 
 /// Whether a window of Dardo itself is open that this view should not have.

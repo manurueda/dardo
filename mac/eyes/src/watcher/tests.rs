@@ -1058,6 +1058,27 @@ fn a_picture_of_an_app_has_no_window_of_a_second_copy_of_it() {
     assert_eq!(but(&mut stage), [21, 23]);
 }
 
+/// Such as a menu or a tip of the other copy, which comes and goes while the user works there. No picture can have it once it
+/// has gone, so none has to wait for that.
+#[test]
+fn a_window_of_a_second_copy_that_goes_holds_no_picture_back() {
+    const COPY: i32 = 901;
+    let mut stage = Stage::of(Sight::App(APP.to_string()));
+    stage.desk.open_app(COPY, "Mail", "com.example.mail");
+    stage.desk.open_window(21, COPY, ON_FIRST);
+    stage.desk.open_window(22, COPY, ON_FIRST);
+    stage.look(0.0).unwrap();
+    stage.change(0.1, WHITE);
+    assert_eq!(stage.shots().len(), 1);
+    stage.desk.close_window(22);
+    stage.change(0.2, 0);
+    assert_eq!(stage.shots().len(), 1, "it has gone");
+    stage.desk.open_window(22, COPY, ON_FIRST);
+    stage.change(0.3, WHITE);
+    assert_eq!(stage.shots().len(), 1, "it is there again, and still left out");
+    assert_eq!(stage.camera().shown.len(), 1);
+}
+
 /// Such as whose account it is.
 #[test]
 fn what_dardo_shows_to_the_user_alone_is_black() {
