@@ -7,7 +7,8 @@ use dardo_kernel::job::unless;
 use dardo_kernel::model::Space;
 use dardo_kernel::{Conversation, Frame, ModelError, StreamTiming, egress};
 use dardo_live::{
-    Answer, Errand, Past, Reaches, after_the_end, for_space, instructions, instructions_with_cards, with_a_way_to_tell,
+    Answer, Errand, Past, Reaches, after_the_end, for_ears, for_space, instructions, instructions_with_cards,
+    with_a_way_to_tell,
 };
 use dardo_planner::{Briefing, Outcome};
 use dardo_protocol::{Label, Mode};
@@ -27,7 +28,7 @@ use crate::session::workplace::{Cut, cut};
 impl Planning {
     /// Has a model started for what the user asks next.
     pub async fn get_ready(&self) {
-        if let Some(mut model) = self.for_an_errand() {
+        if let Some(mut model) = self.for_an_errand(false) {
             // Whoever asks it gets the problem.
             let _ = model.ready().await;
             self.next.replace(Some(model));
@@ -36,12 +37,16 @@ impl Planning {
 
     /// `None`: the planner has to do it. Only Drive has all of the screen to
     /// act on.
-    pub(super) fn for_an_errand(&self) -> Option<Box<dyn Conversation>> {
+    pub(super) fn for_an_errand(&self, is_of_a_program: bool) -> Option<Box<dyn Conversation>> {
         let place = &self.place;
         if place.terms.mode() != Mode::Drive {
             return None;
         }
-        self.next.take().or_else(|| {
+        let aloud = place.config.aloud.clone();
+        // The user hears nothing of what another program asked for. The one that is ready was told that they do.
+        let is_unheard = is_of_a_program && *aloud.lock();
+        let ready = if is_unheard { None } else { self.next.take() };
+        ready.or_else(|| {
             let told = if place.config.cards {
                 instructions_with_cards
             } else {
@@ -52,7 +57,7 @@ impl Planning {
                 true => with_a_way_to_tell(&text),
                 false => text,
             };
-            let system = move |space| for_space(text.clone(), space);
+            let system = move |space| for_ears(for_space(text.clone(), space), !is_unheard && *aloud.lock());
             place.services.conversation(&place.config.provider, Box::new(system))
         })
     }
@@ -187,6 +192,7 @@ mod tests {
     use dardo_gate::AskedFor;
     use dardo_kernel::ModelError;
     use dardo_kernel::config::{Config, SpokenShortcut};
+    use dardo_kernel::model::System;
     use dardo_kernel::testing::{Reply, ScriptedModel};
     use dardo_language::ENGLISH;
     use dardo_planner::why_unread;
@@ -845,6 +851,31 @@ mod tests {
         planning.get_ready().await;
         ask(&world, typed("tidy up again")).await;
         assert_eq!(model.turns(), 2);
+    }
+
+    /// Also the one that is ready for what comes next. What another program asked for they do not hear.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn a_model_knows_whether_they_hear_what_it_writes() {
+        let (world, _) = world("drive", ["DONE One.", "DONE Two.", "DONE Three."]);
+        // Each that was made so far, by what it is told now.
+        let hears = || -> Vec<bool> {
+            let told = world.services.told.borrow();
+            let is_heard = |system: &System| system(Space::default()).contains("read aloud");
+            told.iter().map(is_heard).collect()
+        };
+        ask(&world, typed("tidy up")).await;
+        let made = hears().len();
+        assert_eq!(hears(), vec![false; made]);
+        *world.place.config.aloud.lock() = true;
+        assert_eq!(hears(), vec![true; made]);
+        let by_a_program = Wanted {
+            asked: Some(AskedFor::by_a_program("Claude Code")),
+            ..typed("tidy up")
+        };
+        ask(&world, by_a_program).await;
+        assert_eq!(hears()[made..], [false], "it has its own");
+        ask(&world, typed("tidy up again")).await;
+        assert_eq!(hears()[made..], [false, true], "theirs was still ready");
     }
 
     /// The start of its program would be the longest part of it.

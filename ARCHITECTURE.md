@@ -213,7 +213,9 @@ others. All numbers are in [BENCHMARKS.md](BENCHMARKS.md).
   it plays, and takes it out. When there seems to be somebody else, Dardo holds its
   breath, and what goes on then is not its own voice. It falls silent and gives what
   they said from the beginning, or nothing where that is not clear. A yes over its
-  voice lets nothing go all the same (`input.over_voice`), and a no counts.
+  voice lets nothing go all the same (`input.over_voice`), and a no counts. The
+  model is told that they hear it, and writes for the ear (`for_ears` in
+  `brain/live`).
 
 ## Who goes first
 

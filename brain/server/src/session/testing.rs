@@ -54,6 +54,8 @@ pub struct FakeServices {
     /// takes to start.
     pub kept: RefCell<Option<Rc<ScriptedModel>>>,
     pub starts_in: Cell<Duration>,
+    /// What each of those that were made is told before all else, whenever somebody asks.
+    pub told: RefCell<Vec<System>>,
     pub decider: Rc<ScriptedDecider>,
     pub speech: Rc<ScriptedRecognizer>,
     pub call: Rc<FakeCall>,
@@ -79,6 +81,7 @@ impl FakeServices {
             model: RefCell::new(model),
             kept: RefCell::default(),
             starts_in: Cell::default(),
+            told: RefCell::default(),
             decider: Rc::default(),
             speech: ScriptedRecognizer::saying([]),
             call: Rc::default(),
@@ -100,8 +103,9 @@ impl Services for FakeServices {
         Ok(self.model.borrow().clone())
     }
 
-    fn conversation(&self, _: &str, _: System) -> Option<Box<dyn Conversation>> {
+    fn conversation(&self, _: &str, system: System) -> Option<Box<dyn Conversation>> {
         let model = self.kept.borrow().clone()?;
+        self.told.borrow_mut().push(system);
         Some(Box::new(Starting {
             model,
             until: Instant::now() + self.starts_in.get(),

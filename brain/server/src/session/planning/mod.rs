@@ -189,9 +189,9 @@ impl Planning {
         if matches!(&wanted.what, What::New { title, .. } if title.trim().is_empty()) {
             return Err("empty task".into());
         }
+        let is_of_a_program = wanted.asked.as_ref().is_some_and(|asked| asked.program().is_some());
         let instant = match &wanted.what {
             What::New { title, .. } if wanted.tried.is_none() && !wanted.goes_on => {
-                let is_of_a_program = wanted.asked.as_ref().is_some_and(|asked| asked.program().is_some());
                 let order = Instant::read(title, wanted.pointer, false, place);
                 let order = order.filter(|order| !(is_of_a_program && order.is_of_a_card));
                 order.or_else(|| Instant::named(title, false, place))
@@ -200,9 +200,9 @@ impl Planning {
         };
         let way = match (instant, wanted.asks) {
             (Some(instant), _) => Way::Instant(instant, place.decider()?),
-            (None, None) => self.by_a_model()?,
+            (None, None) => self.by_a_model(is_of_a_program)?,
             // The planner would do all of it again.
-            (None, asks) => Way::Errand(self.for_an_errand().ok_or("no model for it")?, asks),
+            (None, asks) => Way::Errand(self.for_an_errand(is_of_a_program).ok_or("no model for it")?, asks),
         };
         let task = match wanted.what {
             What::New { title, origin } => {
@@ -303,10 +303,10 @@ impl Planning {
         }
     }
 
-    fn by_a_model(&self) -> Result<Way, Refusal> {
+    fn by_a_model(&self, is_of_a_program: bool) -> Result<Way, Refusal> {
         let config = &self.place.config;
         check_key(&config.provider, config)?;
-        match self.for_an_errand() {
+        match self.for_an_errand(is_of_a_program) {
             Some(model) => Ok(Way::Errand(model, None)),
             None => self.planned(),
         }
@@ -480,7 +480,8 @@ impl Planning {
 
     /// Its words did not say it: a model does it. `None`: there is none.
     async fn hand_on(self: &Rc<Self>, at_work: &AtWork) -> Option<Ending> {
-        match self.by_a_model().ok()? {
+        let is_of_a_program = at_work.asked.cause().asked.program().is_some();
+        match self.by_a_model(is_of_a_program).ok()? {
             Way::Errand(model, asks) => Some(self.run_errand(at_work, model, asks).await),
             Way::Planned(model, minds) => Some(self.carry_out(at_work, &model, minds).await),
             Way::Instant(..) => None,

@@ -185,6 +185,18 @@ async fn it_is_said_in_their_language_with_the_voice_that_they_chose() {
     assert_eq!((reading.voice.as_deref(), reading.rate), (Some(chosen), 0.55));
 }
 
+/// It writes for the ear then, and goes on with what it does.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_brain_that_runs_knows_whether_they_hear_it() {
+    let world = World::ready().await;
+    let started = world.brains.started();
+    for speaks in [false, true, false] {
+        world.change(move |settings| settings.speaks = speaks).await;
+        assert_eq!(*started[0].aloud.lock(), speaks);
+    }
+    assert_eq!((world.brains.started().len(), world.brain().sessions()), (1, 1));
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn they_hear_how_a_voice_sounds_for_as_long_as_they_want() {
     // Also before they want to hear any answer.

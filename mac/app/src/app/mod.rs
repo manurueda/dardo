@@ -564,6 +564,7 @@ impl App {
         }
         *self.mind.tongue.lock() = self.tongue;
         *self.mind.shown.lock() = self.view.shown_in;
+        *self.mind.aloud.lock() = self.view.settings.speaks;
         match &mut self.knows {
             Some(knows) if self.view.settings.memory => {
                 let asleep = knows.asleep(self.mind.needed(), today());

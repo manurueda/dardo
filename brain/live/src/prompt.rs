@@ -86,6 +86,19 @@ pub fn for_space(instructions: String, space: Space) -> String {
     }
 }
 
+/// What a model that is heard is told in place of this.
+const NOT_SPOKEN: &str = "; it is not spoken.";
+const SPOKEN: &str = " and read aloud: write it as one says it, in short sentences, with no list and no address \
+                      unless they ask for one.";
+
+/// The instructions for a model whose words the user hears, or only reads.
+pub fn for_ears(instructions: String, aloud: bool) -> String {
+    match aloud {
+        true => instructions.replace(NOT_SPOKEN, SPOKEN),
+        false => instructions,
+    }
+}
+
 const WATCH_LINE: &str = "\nwatch download";
 const WATCH: &str = r#"
 - watch waits for what ends by itself on this computer ("avísame cuando acabe"): watch download, watch command for all that runs in a terminal, agents too, and watch when they do not say what. It is a whole line: Dardo tells them how it ended. Write it at once, also when you do not see it. Behind it can stand then "Open the film", in "Chrome", and of "cargo test", as they call it."#;
@@ -241,6 +254,23 @@ mod tests {
                 assert!(!on_grid.contains(SIZE) && !on_grid.contains(PIXELS) && on_grid.contains(GRID));
                 assert_eq!(for_space(text.clone(), Space::Pixels), text);
             }
+        }
+    }
+
+    /// Whoever only reads it has the text that everybody has, see below. For who hears it, one sentence is another.
+    #[test]
+    fn a_model_that_is_heard_writes_for_the_ear() {
+        for how in [Reaches::Live, Reaches::AsRequest] {
+            let read = instructions(Platform::Macos, how);
+            assert_eq!(for_ears(read.clone(), false), read);
+            let heard = for_ears(read.clone(), true);
+            let (before, after) = read.split_once(" on screen; it is not spoken. Answer ").unwrap();
+            let theirs = heard
+                .strip_prefix(before)
+                .and_then(|rest| rest.strip_suffix(after))
+                .unwrap();
+            let line = theirs.strip_prefix(" on screen and read aloud: ").unwrap();
+            assert!(line.ends_with(". Answer "), "{line}");
         }
     }
 
