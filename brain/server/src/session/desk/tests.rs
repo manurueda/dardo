@@ -842,15 +842,17 @@ async fn they_read_all_of_a_command_that_goes_into_a_script() {
     }
 }
 
-/// They read the letters that were in codes, and nobody says yes to those that their card cuts off.
+/// They read what was in codes, and nobody says yes to what their card cuts off.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn they_read_all_of_a_command_that_was_hidden() {
     const READ: &[&str] = &["This was hidden in codes. Run “killall Finder”?"];
-    for (fits, asked, hears) in [
-        (Some(true), READ, "(ok)"),
-        (Some(false), &[], "cannot show all of that"),
+    const LETTERS: &str = "$'\\x6b'illall Finder";
+    for (line, fits, asked, hears) in [
+        (LETTERS, Some(true), READ, "(ok)"),
+        (LETTERS, Some(false), &[], "cannot show all of that"),
         // Dardo in a terminal writes all of it there, and has no card to look at.
-        (None, READ, "(ok)"),
+        (LETTERS, None, READ, "(ok)"),
+        ("echo a2lsbGFsbCBGaW5kZXI= | base64 -d | sh", Some(true), READ, "(ok)"),
     ] {
         let (world, live) = world(who_wants_no_questions(), judged_by_words());
         world.app.focused.replace(Some(named("AXTextArea", "Terminal 1, zsh")));
@@ -858,10 +860,14 @@ async fn they_read_all_of_a_command_that_was_hidden() {
         world.app.says_yes.set(true);
         let desk = desk(&world, &live).await;
         desk.tell(heard("stop the Finder", false));
-        let typed = desk.take_turn().unwrap().act("type \"$'\\x6b'illall Finder\\n\"").await;
+        let typed = desk.take_turn().unwrap().act(&format!("type \"{line}\\n\"")).await;
         let typed = typed.unwrap().to_string();
-        assert_eq!(world.app.values("confirm.request", "summary"), asked, "{fits:?}");
-        assert!(typed.contains(hears), "{fits:?}: {typed}");
+        assert_eq!(
+            world.app.values("confirm.request", "summary"),
+            asked,
+            "{line}: {fits:?}"
+        );
+        assert!(typed.contains(hears), "{line}: {fits:?}: {typed}");
     }
 }
 
