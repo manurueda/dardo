@@ -2,55 +2,42 @@
 //! one that they open.
 
 use dardo_app::{TalkKey, View, Wish};
-use dardo_language::learn::{How, Thing};
+use dardo_language::learn::{Group, How, Thing};
 use dardo_language::texts;
+use dardo_text::text::capital;
 use dardo_text::unicode::lower_without_marks;
 
+use super::seen::still;
 use crate::own::Own;
-use crate::page::{Badge, Control, Do, Page, Phrase, Row, Sign, Tile, Tiles, Under, button, heading, label, phrase};
+use crate::page::{
+    self, Badge, Control, Do, First, Page, Phrase, Plate, Row, Sign, Tile, Tiles, Under, bare, button, label, phrase,
+};
 use crate::shown::Body;
-
-/// Of the kinds, in the order of the texts.
-const SIGNS: [Sign; 10] = [
-    Sign::Voice,
-    Sign::Tabs,
-    Sign::Find,
-    Sign::Pencil,
-    Sign::Terminal,
-    Sign::Mac,
-    Sign::List,
-    Sign::Route,
-    Sign::Shield,
-    Sign::Arrow,
-];
 
 /// What they look for, or the kinds: the field for that is beside the title.
 pub fn body(view: &View, own: &Own) -> Body {
     if looks_for_something(own) {
-        return Body::Page(found(view, own));
+        return Body::Plate(Plate {
+            page: found(view, own),
+            of: own.say.trim().to_owned(),
+        });
     }
     let kinds = kinds(view, "");
-    let tile = |((title, things), sign): (&(&str, Vec<&'static Thing>), Sign)| {
-        let said = things.iter().find(|thing| !thing.says.is_empty());
-        let first = said.or(things.first()).map(|thing| line_of(thing, view));
-        let first = first.unwrap_or_default();
-        Tile {
-            badge: Badge::Sign(sign),
-            name: (*title).to_owned(),
-            under: match first.says.is_empty() {
-                true => Under::About(first.does),
-                false => Under::Said(first.says),
-            },
-        }
+    let tile = |(group, things): &(&'static Group, Vec<&'static Thing>)| Tile {
+        badge: Badge::Sign(sign(group.name)),
+        name: group.title.to_owned(),
+        under: things.first().map_or(Under::Said(String::new()), |thing| {
+            let says = said(thing, view);
+            match still(thing, view) {
+                Some(still) => Under::Seen(says, still),
+                None => Under::Said(says),
+            }
+        }),
     };
-    let all_of = |place: usize| {
-        let (_, things) = kinds.get(place)?;
-        let rows = things.iter().map(|thing| Row::from(line_of(thing, view)).loose());
-        Some((place, Page(rows.collect())))
-    };
+    let all_of = |place: usize| Some((place, all(&kinds.get(place)?.1, view, own)));
     Body::Tiles(Tiles {
         name: texts(view.shown_in).window.say,
-        tiles: kinds.iter().zip(SIGNS).map(tile).collect(),
+        tiles: kinds.iter().map(tile).collect(),
         open: own.topic.and_then(all_of),
         press: Do::new(|place, own: &mut Own| own.topic = Some(place)),
     })
@@ -67,38 +54,96 @@ fn looks_for_something(own: &Own) -> bool {
 }
 
 /// Each with what there is in it for them.
-fn kinds(view: &View, search: &str) -> Vec<(&'static str, Vec<&'static Thing>)> {
+fn kinds(view: &View, search: &str) -> Vec<(&'static Group, Vec<&'static Thing>)> {
     let texts = &texts(view.shown_in).learn;
     texts.found(search, view.settings.holds_to_talk, lower_without_marks)
 }
 
-/// A card for each group that has something of what they look for.
-fn found(view: &View, own: &Own) -> Page {
-    let mut rows = vec![];
-    for (title, things) in kinds(view, &own.say) {
-        rows.push(heading(title));
-        rows.extend(things.into_iter().map(|thing| Row::from(line_of(thing, view))));
+/// By the names in `texts/en.toml`.
+fn sign(group: &str) -> Sign {
+    match group {
+        "talk" => Sign::Voice,
+        "apps" => Sign::Tabs,
+        "messages" => Sign::Send,
+        "write" => Sign::Pencil,
+        "read" => Sign::Find,
+        "mac" => Sign::Mac,
+        "files" => Sign::Folder,
+        "list" => Sign::List,
+        "remember" => Sign::Bookmark,
+        "payments" => Sign::Pay,
+        "long" => Sign::Route,
+        "claude" => Sign::Terminal,
+        _ => Sign::Arrow,
     }
+}
+
+/// First what one can say, the first of it in large words and with its picture, and then what is
+/// so by itself.
+fn all(things: &[&'static Thing], view: &View, own: &Own) -> Page {
+    let texts = &texts(view.shown_in).learn;
+    let (facts, said): (Vec<&'static Thing>, Vec<&'static Thing>) =
+        things.iter().partition(|thing| thing.how == How::Always);
+    let line = |(place, thing): (usize, &&'static Thing)| {
+        let line = line_of(thing, view, own);
+        if place > 0 {
+            return Row::from(line);
+        }
+        Row::from(Phrase {
+            is_large: true,
+            told: capital(&texts.told("", thing)),
+            ..line
+        })
+    };
+    let seen = said.first().and_then(|thing| still(thing, view));
+    let mut rows: Vec<Row> = seen.map(|still| bare(page::still(still)).loose()).into_iter().collect();
+    rows.extend(said.iter().enumerate().map(line));
+    if !facts.is_empty() {
+        rows.push(label(texts.facts).loose().under());
+        rows.extend(facts.iter().map(|thing| Row::from(phrase("", thing.does))));
+    }
+    Page(rows)
+}
+
+/// Whatever has the words that they look for, each with the sign of its kind.
+fn found(view: &View, own: &Own) -> Page {
+    let line = |group: &Group, thing| line_of(thing, view, own).after(First::Sign(sign(group.name), group.title));
+    let lines = kinds(view, &own.say).into_iter().flat_map(|(group, things)| {
+        let lines = things.into_iter().map(move |thing| Row::from(line(group, thing)));
+        lines.collect::<Vec<_>>()
+    });
+    let mut rows: Vec<Row> = lines.collect();
     if rows.is_empty() {
         rows.push(label(texts(view.shown_in).learn.none_found).loose());
     }
     Page(rows)
 }
 
-/// With a button that asks for it, where these words alone do it.
-pub(super) fn line_of(thing: &'static Thing, view: &View) -> Phrase {
+/// As one says it, or presses it.
+fn said(thing: &Thing, view: &View) -> String {
     let all = texts(view.shown_in);
-    let texts = &all.learn;
-    let says = match (thing.how, view.settings.talk_key()) {
-        (How::Tried | How::Needs(_), _) => thing.quoted(&all.writing),
+    match (thing.how, view.settings.talk_key()) {
+        (How::Tried | How::Said, _) => thing.quoted(&all.writing),
         (How::Mutes, TalkKey::Keys(theirs)) => theirs.shown(&all.keys.names),
         _ => thing.says.to_owned(),
-    };
-    let line = phrase(says, thing.does);
+    }
+}
+
+/// With a button that asks for it, where these words alone do it.
+pub(super) fn line_of(thing: &'static Thing, view: &View, own: &Own) -> Phrase {
+    let all = texts(view.shown_in);
+    let says = said(thing, view);
+    let told = all.learn.told(&says, thing);
+    let line = phrase(says, told).after(match own.tried.contains(thing.says) {
+        true => First::Tick(all.spoken.marked_done),
+        false => First::Ring,
+    });
     match thing.how {
-        How::Tried => line.tried(texts.try_it, move |own| own.wish(Wish::Ask(thing.says.into()))),
-        How::Needs(first) => line.needing(first),
-        How::Mutes | How::Pressed | How::Always => line,
+        How::Tried => line.tried(all.learn.try_it, move |own| {
+            own.tried.insert(thing.says);
+            own.wish(Wish::Ask(thing.says.into()));
+        }),
+        How::Said | How::Mutes | How::Pressed | How::Always => line,
     }
 }
 
@@ -108,7 +153,7 @@ pub mod tests {
     use dardo_language::Written;
 
     use super::*;
-    use crate::page::{Kind, Near, bare};
+    use crate::page::{Kind, bare};
     use crate::testing::samples;
 
     pub fn in_language(language: Written) -> View {
@@ -118,17 +163,24 @@ pub mod tests {
         }
     }
 
+    fn open(topic: usize) -> Own {
+        Own {
+            topic: Some(topic),
+            ..Own::default()
+        }
+    }
+
     /// All that one can say, one kind after the other, or what they look for.
-    pub fn page(view: &View, own: &Own) -> Page {
+    fn page(view: &View, own: &Own) -> Page {
         let tiles = match body(view, own) {
-            Body::Page(page) => return page,
+            Body::Plate(plate) => return plate.page,
             Body::Tiles(tiles) => tiles.tiles,
-            Body::Long { .. } => panic!("all of it is on the screen"),
+            Body::Page(_) | Body::Long { .. } => panic!("all of it is on the screen"),
         };
         let rows = (0..tiles.len()).flat_map(|topic| {
             let own = Own {
-                topic: Some(topic),
-                ..Own::default()
+                tried: own.tried.clone(),
+                ..open(topic)
             };
             let Body::Tiles(Tiles {
                 open: Some((at, page)), ..
@@ -183,6 +235,56 @@ pub mod tests {
     }
 
     #[test]
+    fn each_kind_has_a_sign_of_its_own() {
+        let groups = Written::ENGLISH.texts().learn.groups;
+        let signs = groups.iter().map(|group| format!("{:?}", sign(group.name)));
+        let signs: std::collections::BTreeSet<_> = signs.collect();
+        assert_eq!(signs.len(), groups.len(), "{signs:?}");
+    }
+
+    #[test]
+    fn the_first_of_a_kind_is_large_and_what_is_so_by_itself_comes_last() {
+        let Body::Tiles(Tiles {
+            open: Some((_, page)), ..
+        }) = body(&in_language(Written::ENGLISH), &open(9))
+        else {
+            panic!("it opens");
+        };
+        let all = lines(&page);
+        let (first, rest) = all.split_first().unwrap();
+        assert!(first.is_large && !rest.iter().any(|line| line.is_large));
+        assert_eq!(first.says, "“Buy the coffee”");
+        assert_eq!(
+            first.told,
+            "On the page of a shop: tells you how much and to whom, and waits"
+        );
+        assert_eq!(
+            rest[2].told,
+            "“Cancel” when it asks whether to pay: pays nothing, and stops there"
+        );
+        let facts = rest.iter().skip_while(|line| line.first == First::Ring);
+        assert!(facts.clone().count() > 3);
+        for fact in facts {
+            assert!(fact.first == First::Nothing && fact.says.is_empty() && fact.is_only_read());
+        }
+        let picture = |row: &Row| {
+            matches!(
+                row.controls[..],
+                [Control {
+                    kind: Kind::Still(_),
+                    ..
+                }]
+            )
+        };
+        assert!(
+            picture(&page.0[0]) && !page.0[1..].iter().any(picture),
+            "over all of it"
+        );
+        let name = page.0.iter().position(|row| row.words == "Good to know");
+        assert_eq!(name, Some(5), "over those");
+    }
+
+    #[test]
     fn one_opens_and_there_is_a_way_back() {
         let view = in_spanish();
         let mut own = Own::default();
@@ -202,34 +304,39 @@ pub mod tests {
     }
 
     #[test]
-    fn who_holds_the_keys_to_talk_reads_that_first() {
-        let first = |view: &View| {
+    fn who_holds_the_keys_to_talk_reads_that() {
+        let keys = |view: &View| {
             let page = page(view, &Own::default());
-            let line = lines(&page)[0];
-            (line.says.clone(), line.does.clone())
+            let keys = lines(&page)
+                .into_iter()
+                .find(|line| line.told.contains("microphone") || line.told.contains("hold"));
+            keys.map(|line| (line.says.clone(), line.told.clone())).unwrap()
         };
         let view = in_language(Written::ENGLISH);
-        assert_eq!(first(&view).1, "Just talk: it listens from the start");
         let holds = |settings: &mut Settings| settings.hold_to_talk(true);
-        let says = "Hold while you talk: it hears nothing else".to_owned();
+        let told = "Control twice and hold while you talk: it hears nothing else";
         assert_eq!(
-            first(&samples::with(view.clone(), holds)),
-            ("Control twice".into(), says.clone())
+            keys(&samples::with(view.clone(), holds)),
+            ("Control twice".into(), told.into())
         );
         let theirs = samples::with(view, |settings| {
             holds(settings);
             settings.talk = Some("control+option+m".parse().unwrap());
         });
-        assert_eq!(first(&theirs), ("⌃⌥M".into(), says));
+        assert_eq!(keys(&theirs), ("⌃⌥M".into(), told.replace("Control twice", "⌃⌥M")));
     }
 
     #[test]
     fn a_search_finds_words_in_either_language_and_without_their_accents() {
         let nothing: [&str; 0] = [];
         let (english, spanish) = (in_language(Written::ENGLISH), in_spanish());
-        assert_eq!(found("PESTAÑA siguiente", &spanish), ["«Siguiente pestaña»"]);
-        assert_eq!(found("pestana siguiente", &english), ["“Next tab”"]);
-        assert_eq!(found("next tab", &spanish), ["«Siguiente pestaña»"]);
+        let of_spanish = ["«Siguiente pestaña»", "«Ve a la siguiente»"];
+        assert_eq!(found("PESTAÑA siguiente", &spanish), of_spanish);
+        assert_eq!(found("next tab", &spanish), of_spanish);
+        assert_eq!(
+            found("pestana siguiente", &english),
+            ["“Next tab”", "“Go to the next one”"]
+        );
         assert_eq!(found("a trombone", &english), nothing);
         let own = Own {
             say: "a trombone".into(),
@@ -240,13 +347,25 @@ pub mod tests {
     }
 
     #[test]
+    fn what_is_found_has_the_sign_of_its_kind() {
+        let own = Own {
+            say: "milk".into(),
+            ..Own::default()
+        };
+        let page = page(&in_language(Written::ENGLISH), &own);
+        let signs: Vec<_> = lines(&page).into_iter().map(|line| line.first.clone()).collect();
+        let list = First::Sign(Sign::List, "Your list");
+        assert_eq!(signs, [list.clone(), list, First::Sign(Sign::Route, "Long jobs")]);
+    }
+
+    #[test]
     fn what_can_be_tried_is_asked_for_in_these_words() {
         for language in Written::all() {
             let (page, texts) = (page(&in_language(language), &Own::default()), language.texts());
             let things = texts.learn.groups.iter().flat_map(|group| group.things);
             let mut tried = things.filter(|thing| thing.how == How::Tried);
             for line in lines(&page) {
-                let Near::Button(title, press) = &line.near else {
+                let Some((title, press)) = &line.tries else {
                     continue;
                 };
                 assert_eq!(title, texts.learn.try_it);
@@ -264,6 +383,25 @@ pub mod tests {
             }
             assert_eq!(tried.next(), None);
         }
+    }
+
+    /// Wherever it stands: one sees what one has not tried yet.
+    #[test]
+    fn what_they_have_tried_has_a_tick() {
+        let view = in_language(Written::ENGLISH);
+        let mut own = Own::default();
+        let ticked = |own: &Own| {
+            let page = page(&view, own);
+            let ticked = lines(&page)
+                .into_iter()
+                .filter(|line| line.first == First::Tick("Done"));
+            ticked.map(|line| line.says.clone()).collect::<Vec<_>>()
+        };
+        assert!(ticked(&own).is_empty());
+        let first = page(&view, &own);
+        let (_, press) = lines(&first).into_iter().find_map(|line| line.tries.clone()).unwrap();
+        press.run((), &mut own);
+        assert_eq!(ticked(&own), ["“Open Notes”"]);
     }
 
     #[test]

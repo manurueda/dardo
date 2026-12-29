@@ -12,6 +12,7 @@ use super::faces::{Face, HEIGHT};
 use super::look::PALE;
 use super::menu::Menu;
 use super::stepper::Stepper;
+use super::still::{self, StillView};
 use super::target::Target;
 use super::ways::Ways;
 use super::well::{Ground, Well};
@@ -74,6 +75,7 @@ pub fn make(kind: &Kind, room: Option<f64>, target: &Retained<Target>, mtm: Main
             }
             made.into_super().into_super().into_super()
         }
+        Kind::Still(_) => StillView::new(still::OPEN, room.unwrap_or(still::OPEN.width), mtm).into_super(),
     }
 }
 

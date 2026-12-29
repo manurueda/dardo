@@ -1829,13 +1829,627 @@ select_all = "全选"
 # en: Close
 close = "关闭"
 
+[learn]
+# en: Try it
+try_it = "试试"
+# en: Nothing has these words
+none_found = "没有包含这些词的内容"
+# en: Good to know
+facts = "小提示"
+
+[learn.talk]
+# en: Talk and stop
+title = "说话和叫停"
+
+# en: Stop
+stop.says = "停"
+# en: while it works
+stop.first = "它干活的时候"
+# en: leaves all that it is doing
+stop.does = "停下它正在做的所有事"
+# en: Stop
+stop.hears = "停"
+
+# en: Control twice
+hold_them.says = "按两下 Control"
+
+# en: Cancel
+cancel.says = "取消"
+# en: in its countdown, or when it asks
+cancel.first = "倒计时期间，或它问你时"
+# en: sends, deletes or pays nothing
+cancel.does = "什么都不发、不删、不付"
+
+# en: Yes
+yes.says = "好的"
+# en: when it asks you
+yes.first = "它问你的时候"
+
+# en: Yes to all
+yes_to_all.says = "全部都可以"
+# en: when it asks too much
+yes_to_all.first = "它问得太多时"
+# en: Delete “April invoice”
+yes_to_all.asks = "删除“四月发票”"
+
+# en: Done
+done.says = "完成了"
+# en: when it shows you what only you can do
+done.first = "它指出只能由你来做的事时"
+
+# en: Stop listening
+stop_listening.says = "别听了"
+# en: when you talk to somebody else
+stop_listening.first = "你跟别人说话的时候"
+# en: turns its microphone off, until you turn it on again
+stop_listening.does = "关掉它的麦克风，直到你重新打开"
+
+# en: Control twice
+control_twice.says = "按两下 Control"
+# en: turns its microphone off, or on again
+control_twice.does = "关掉它的麦克风，或重新打开"
+
+# en: Report this
+report.says = "报告这个问题"
+# en: after something failed
+report.first = "有事没做成的时候"
+# en: writes what went wrong, for you to send
+report.does = "写好哪里出了错，由你发送"
+
+# en: Just talk: it listens from the start
+just_talk.does = "直接说就行：它从一开始就在听"
+
+# en: It can listen only while you hold the keys: see General
+only_the_keys.does = "可以设成只在你按住按键时听你说话：在“通用”里选择"
+
+# en: Touch the mouse or the keyboard, and it stops
+touch.does = "你一碰鼠标或键盘，它就停下"
+
+# en: Before it does what you did not ask for, it waits, so that you can cancel
+waits_first.does = "你没要求的事，它动手前会先等一等，让你能取消"
+
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+not_a_robot.does = "“我不是机器人”由你来勾选，其余的交给 Dardo"
+
+# en: It hears nothing while you are on a call
+on_a_call.does = "你通话的时候，它什么都不听"
+
+# en: It understands 14 languages, and answers in yours
+languages.does = "它听得懂 14 种语言，并用你的语言回答"
+
+[learn.apps]
+# en: Apps and tabs
+title = "应用和标签页"
+
+# en: Open Notes
+open_an_app.says = "打开备忘录"
+# en: goes to it if it is open
+open_an_app.does = "已经开着的话，就切换过去"
+
+# en: Open wikipedia.org
+open_a_page.says = "打开 bilibili.com"
+
+# en: Go to the Budget tab
+go_to_a_tab.says = "切换到预算标签页"
+# en: when you have it open
+go_to_a_tab.first = "这个标签页已经开着时"
+# en: whichever app has it
+go_to_a_tab.does = "不管它在哪个应用里"
+
+# en: Next tab
+next_tab.says = "下一个标签页"
+# en: in an app with tabs
+next_tab.first = "在有标签页的应用里"
+# en: “previous tab” goes back
+next_tab.does = "说“上一个标签页”就往回走"
+
+# en: Go to the next one
+go_to_next.says = "去下一个"
+# en: after going to a tab
+go_to_next.first = "去过一个标签页之后"
+# en: “go to the previous one” goes back
+go_to_next.does = "说“回到上一个”就回去"
+
+# en: New tab
+new_tab.says = "新建标签页"
+# en: in a browser or the terminal
+new_tab.first = "在浏览器或终端里"
+# en: “close this tab” closes it
+new_tab.does = "说“关掉这个标签页”就关掉它"
+
+# en: Close the other tabs
+close_the_others.says = "关掉其他标签页"
+# en: in a browser
+close_the_others.first = "在浏览器里"
+# en: only this one stays
+close_the_others.does = "只留下这一个"
+
+# en: Move this tab to the end
+move_a_tab.says = "把这个标签页移到最后"
+# en: in a browser
+move_a_tab.first = "在浏览器里"
+# en: drags it there, and checks that it has arrived
+move_a_tab.does = "拖过去，再确认已经到位"
+
+# en: Go through my tabs, three seconds each
+go_through_tabs.says = "把我的标签页过一遍，每个停三秒"
+# en: with some open
+go_through_tabs.first = "开着几个标签页时"
+# en: shows you one after another
+go_through_tabs.does = "一个接一个给你看"
+
+# en: Go to the other window
+other_window.says = "切换到另一个窗口"
+# en: with two windows of an app
+other_window.first = "一个应用开着两个窗口时"
+
+# en: Press Save
+press_a_button.says = "点一下保存"
+# en: where there is one
+press_a_button.first = "有这个按钮的地方"
+
+[learn.messages]
+# en: Messages
+title = "消息"
+
+# en: Tell Ana I’m late
+tell_somebody.says = "告诉小雨我要迟到了"
+# en: where you have a chat with Ana
+tell_somebody.first = "你和小雨聊天的地方"
+# en: writes it in her chat, and sends it
+tell_somebody.does = "写进你和小雨的聊天，然后发出去"
+# en: Send “I’m late” to Ana
+tell_somebody.announces = "把“我要迟到了”发给小雨"
+
+# en: Answer Bruno: see you on Thursday
+answer.says = "回复阿杰：周四见"
+# en: with his message in front
+answer.first = "屏幕上是他的消息时"
+
+# en: Write to Ana, but ask me first
+ask_me_first.says = "给小雨发消息，发之前先问我"
+
+# en: Write to each of these people
+write_to_each.says = "给这些人每人写一条消息"
+# en: with three people or more
+write_to_each.first = "有三个人或更多时"
+# en: shows you all the messages, and one yes sends them
+write_to_each.does = "先给你看所有消息，你答应一次就全部发出"
+
+# en: Not to Theo
+not_to.says = "别发给小陈"
+# en: while it writes to several
+not_to.first = "它给几个人写消息的时候"
+# en: the others get theirs
+not_to.does = "其他人照样收到"
+
+# en: With two Anas it asks which one, also at “At once”
+which_ana.does = "有两个李娜时，它会问是哪一个，选了“直接做”也会问"
+
+[learn.write]
+# en: Write
+title = "写东西"
+
+# en: Write a shopping list
+write_for_me.says = "写一份购物清单"
+# en: where you can write
+write_for_me.first = "能打字的地方"
+# en: Milk, bread, coffee, tomatoes
+write_for_me.types = "牛奶、面包、咖啡、西红柿"
+
+# en: Type I’ll be late
+dictate.says = "输入我会晚点到"
+# en: where you can write
+dictate.first = "能打字的地方"
+# en: word for word, up to two minutes
+dictate.does = "一字不差，最长两分钟"
+
+# en: Add that I’ll call you
+add_to_it.says = "加一句我会打给你"
+# en: where you wrote something
+add_to_it.first = "已经写了内容的地方"
+
+# en: Send it
+send_it.says = "发出去"
+# en: after you dictated something
+send_it.first = "你口述完之后"
+
+# en: Undo
+undo.says = "撤销"
+
+# en: Press enter
+press_a_key.says = "按回车"
+
+# en: In a form it knows what a list says, even one that looks empty
+reads_lists.does = "表单里的下拉列表写着什么，它都知道，看着是空的也行"
+
+[learn.read]
+# en: Read and find
+title = "阅读和查找"
+
+# en: What’s on my screen?
+on_my_screen.says = "我屏幕上有什么？"
+# en: tells you in a few words
+on_my_screen.does = "用几句话告诉你"
+# en: A mail from Marta: she asks whether lunch on Thursday is still on.
+on_my_screen.answers = "小美发来一封邮件：她问周四的午饭还算不算数。"
+
+# en: When is lunch with Marta?
+when_is.says = "我和小美什么时候吃午饭？"
+# en: looks it up, and tells you
+when_is.does = "查一下，然后告诉你"
+
+# en: And tomorrow?
+and_tomorrow.says = "那明天呢？"
+# en: after another question
+and_tomorrow.first = "问过别的问题之后"
+# en: it knows what you talked about
+and_tomorrow.does = "它知道你们刚才在聊什么"
+
+# en: Show me where the clock is
+show_me.says = "指给我看时钟在哪儿"
+# en: points at it, and clicks nothing
+show_me.does = "只指出来，什么都不点"
+
+# en: Scroll down
+scroll.says = "往下翻"
+
+# en: Go to the part about prices
+go_to_a_part.says = "翻到讲价格的那一部分"
+# en: on a page with parts
+go_to_a_part.first = "在分成几部分的页面上"
+# en: “next section” goes on
+go_to_a_part.does = "说“下一部分”就接着往下"
+
+# en: Click the first link
+first_link.says = "点一下第一个链接"
+
+# en: Go back
+go_back.says = "返回上一页"
+# en: in a browser
+go_back.first = "在浏览器里"
+# en: “reload” loads the page again
+go_back.does = "说“刷新”就重新加载页面"
+
+# en: Again
+again.says = "再来一次"
+# en: right after it
+again.first = "刚做完的时候"
+# en: repeats the last scroll, volume or brightness
+again.does = "重复刚才的滚动、音量或亮度调节"
+
+[learn.mac]
+# en: Your Mac
+title = "你的 Mac"
+
+# en: Turn on Night Shift
+settings_of_the_mac.says = "开启夜览"
+# en: Night Shift is on.
+settings_of_the_mac.answers = "夜览已开启。"
+
+# en: Turn on Wi-Fi
+turn_on_a_switch.says = "开启 Wi-Fi"
+# en: where there is one
+turn_on_a_switch.first = "有这个开关的地方"
+# en: presses the switch, if it is off
+turn_on_a_switch.does = "开关要是关着，就按一下"
+
+# en: Louder
+louder.says = "大声一点"
+
+# en: Pause the music
+pause_the_music.says = "暂停音乐"
+# en: while it plays
+pause_the_music.first = "正在播放的时候"
+
+# en: More brightness
+brightness.says = "屏幕亮一点"
+# en: on the screen of the Mac itself
+brightness.first = "只限 Mac 自己的屏幕"
+# en: “less brightness” dims it
+brightness.does = "说“屏幕暗一点”就调暗"
+
+[learn.files]
+# en: Files
+title = "文件"
+
+# en: Open the Downloads folder
+open_a_folder.says = "打开下载文件夹"
+
+# en: Tidy Downloads in the background
+in_the_background.says = "在后台整理下载文件夹"
+
+# en: Press Export as PDF
+press_in_a_menu.says = "点一下导出为 PDF"
+# en: in an app that has it
+press_in_a_menu.first = "在有这一项的应用里"
+# en: finds it in the menus, and opens none
+press_in_a_menu.does = "在菜单里找到它，不用打开菜单"
+
+# en: Take a screenshot
+take_a_picture.says = "截个图"
+# en: saves a picture of the screen
+take_a_picture.does = "把屏幕存成一张图片"
+
+# en: Copy the screen
+copy_the_screen.says = "截图到剪贴板"
+
+[learn.list]
+# en: Your list
+title = "你的清单"
+
+# en: Put milk on my list
+put_on_the_list.says = "把牛奶加到我的清单上"
+# en: Call Marta / Book the train / Buy milk
+put_on_the_list.to_do = "给小美打电话 / 订火车票 / 买牛奶"
+
+# en: What’s on my list?
+what_is_on_it.says = "我的清单上有什么？"
+# en: shows you all of it
+what_is_on_it.does = "全部显示给你看"
+
+# en: I have the milk
+take_off_the_list.says = "牛奶买好了"
+
+[learn.remember]
+# en: Remember
+title = "记住"
+
+# en: Remember that I use Safari
+remember.says = "记住我用的是 Safari"
+# en: goes by that from then on
+remember.does = "以后都照这个来"
+# en: I will remember it: you use Safari.
+remember.answers = "我会记住：你用的是 Safari。"
+
+# en: From now on, write to Marta formally
+from_now_on.says = "以后给小美写消息要正式一点"
+# en: does it like that every time
+from_now_on.does = "每次都这样做"
+
+# en: What do you remember about me?
+what_it_remembers.says = "你记住了我哪些事？"
+# en: tells you all of it
+what_it_remembers.does = "全都告诉你"
+
+# en: Forget that I use Safari
+forget_one.says = "忘掉我用 Safari 这件事"
+# en: after you told it
+forget_one.first = "你告诉过它之后"
+# en: forgets just that
+forget_one.does = "只忘掉这一件"
+
+# en: Forget everything
+forget_all.says = "把你记住的全都忘掉"
+# en: to start anew
+forget_all.first = "想重新开始的时候"
+# en: asks you, and then forgets all of it
+forget_all.does = "先问你，再全部忘掉"
+
+# en: Learn Siobhan
+learn_a_name.says = "学会王喆这个名字，两个吉的喆"
+
+# en: When I say mail, open Gmail
+shortcut.says = "当我说邮件时，打开 Gmail"
+
+# en: It keeps only what you tell it yourself
+only_what_you_say.does = "它只记住你亲口告诉它的事"
+
+# en: It never keeps a password, a code, a key or a card
+never_keeps.does = "它从不记住密码、验证码、密钥或银行卡"
+
+# en: It is in a file on your Mac, and goes to Claude with what you ask for
+where_it_is.does = "记住的事存在你 Mac 上的一个文件里，会随你的要求一起发给 Claude"
+
+# en: What it remembers allows nothing: before it pays, it still asks
+allows_nothing.does = "记住的事不等于允许：付款之前，它还是会问"
+
+[learn.payments]
+# en: Payments
+title = "付款"
+
+# en: Buy the coffee
+buy.says = "把这包咖啡买下来"
+# en: on the page of a shop
+buy.first = "在商店的页面上"
+# en: tells you how much and to whom, and waits
+buy.does = "告诉你多少钱、付给谁，然后等你"
+# en: $14.90 / Café Nora
+buy.pays = "¥38 / 诺拉咖啡"
+
+# en: Buy it
+buy_it.says = "买这个"
+# en: at the last button of a shop
+buy_it.first = "到了商店的最后一个按钮时"
+
+# en: Yes, pay
+yes_pay.says = "好的，确认付款"
+# en: when it asks whether to pay
+yes_pay.first = "它问要不要付款的时候"
+# en: only this pays, not a yes alone
+yes_pay.does = "只有这句才付款，光说“好的”不算"
+
+# en: Cancel
+pay_nothing.says = "取消"
+# en: when it asks whether to pay
+pay_nothing.first = "它问要不要付款的时候"
+# en: pays nothing, and stops there
+pay_nothing.does = "什么都不付，就此停下"
+
+# en: “Yes to all” pays nothing: it asks all the same
+not_with_the_rest.does = "“全部都可以”不会付款：它照样会问"
+
+# en: If the price changes while it waits, it asks again
+price_changes.does = "等你回答时，如果价格变了，它会再问一次"
+
+# en: “Paid” shows only when the shop confirms the order
+shows_paid.does = "只有商店确认了订单，才会显示“已付款”"
+
+# en: It never pays a second time by itself: it asks you
+never_pays_again.does = "它绝不会自作主张付第二次款，一定先问你"
+
+# en: To let it pay without asking, turn on Pay in Before it acts
+pays_without_asking.does = "想让它不问就付款，就在“动手之前”里打开“付款”"
+
+# en: Even then you have three seconds to say “cancel”
+can_be_stopped.does = "就算这样，你也有三秒可以说“取消”"
+
+[learn.long]
+# en: Long jobs
+title = "长任务"
+
+# en: Do what this note says
+steps_of_a_note.says = "照这条备忘录上写的做"
+# en: with a note of steps in front
+steps_of_a_note.first = "先打开一条写着步骤的备忘录"
+# en: does its steps one by one, to the end
+steps_of_a_note.does = "一步一步，做到最后"
+# en: Read the note / Book the table / Write to Bruno / Put it in the calendar
+steps_of_a_note.steps = "读备忘录 / 订餐厅 / 给阿杰写消息 / 记到日历里"
+
+# en: Not the milk
+not_that_one.says = "牛奶不用了"
+# en: while it works on a list
+not_that_one.first = "它照着清单做的时候"
+# en: leaves that out, and does the rest
+not_that_one.does = "去掉这一项，其余照做"
+
+# en: Go on
+go_on.says = "继续"
+# en: after you stopped it
+go_on.first = "你叫停它之后"
+# en: takes up its list where it was
+go_on.does = "从清单停下的地方接着做"
+
+# en: Work behind my windows
+behind_my_windows.says = "在我的窗口后面干活"
+# en: when you need your mouse
+behind_my_windows.first = "你要用鼠标的时候"
+
+# en: Ask for three things or more, and a list shows how far it is
+three_things.does = "一次说三件或更多的事，就会有清单显示做到哪儿了"
+
+# en: What you ask for meanwhile waits its turn
+waits_its_turn.does = "它忙的时候你又提的事，会排队等着"
+
+# en: Without internet it waits, and goes on when it is back
+without_internet.does = "没有网络时它会等着，恢复后接着做"
+
+# en: It closes the pages that it opened to look something up
+closes_its_pages.does = "为查东西打开的页面，它会自己关掉"
+
+[learn.claude]
+# en: Claude Code
+title = "Claude Code"
+
+# en: Tell it to run the tests
+tell_it_more.says = "让它跑一遍测试"
+# en: with Claude Code in front
+tell_it_more.first = "Claude Code 在最前面时"
+# en: writes it there, and sends it
+tell_it_more.does = "写进去，然后发送"
+# en: Claude Code has your message now.
+tell_it_more.answers = "Claude Code 已经收到你的消息了。"
+
+# en: Tell it yes
+tell_it_yes.says = "告诉它可以"
+# en: when Claude Code asks you
+tell_it_yes.first = "Claude Code 问你的时候"
+# en: answers its question
+tell_it_yes.does = "替你回答它的问题"
+
+# en: with the terminal open
+tell_me_when_done.first = "终端开着的时候"
+
+# en: with Claude Code in front
+when_it_finishes.first = "Claude Code 在最前面时"
+
+# en: Three
+third_tab.says = "三"
+# en: with the terminal open
+third_tab.first = "终端开着的时候"
+
+# en: Go to the third
+go_to_third.says = "去第三个"
+# en: in the terminal
+go_to_third.first = "在终端里"
+
+# en: Go to the last tab
+last_tab.says = "去最后一个标签页"
+# en: in the terminal or a browser
+last_tab.first = "在终端或浏览器里"
+# en: however many there are
+last_tab.does = "不管一共有几个"
+
+# en: It tells you once Claude Code has your message
+has_your_message.does = "Claude Code 一收到你的消息，它就告诉你"
+
+# en: Claude Code can ask it for things, if you allow it in General
+may_ask.does = "在“通用”里允许后，Claude Code 也可以请它做事"
+
+[learn.dardo]
+# en: Dardo
+title = "Dardo"
+
+# en: What’s new?
+whats_new.says = "有什么新功能？"
+
+# en: Open Dardo’s settings
+settings.says = "打开 Dardo 的设置"
+
+# en: Open Dardo’s history
+history.says = "打开 Dardo 的历史记录"
+# en: your last 200 requests, step by step
+history.does = "你最近的 200 个要求，每一步都在"
+
+# en: How much have you used today?
+tokens.says = "你今天用了多少？"
+
+# en: Hide the arrow beside my mouse
+hide_the_arrow.says = "隐藏我鼠标旁边的箭头"
+
+# en: I want to mute you with Option and Space
+other_keys.says = "我想用 Option 加空格关掉你的麦克风"
+
+# en: Close the cards
+close_the_cards.says = "关掉卡片"
+# en: when there is one
+close_the_cards.first = "屏幕上有卡片的时候"
+# en: clears what Dardo put on the screen
+close_the_cards.does = "清掉 Dardo 放在屏幕上的东西"
+
+# en: Shift, Command and Space
+open_its_menu.says = "Shift、Command 和空格键"
+# en: opens its menu, in any app
+open_its_menu.does = "在任何应用里打开它的菜单"
+
+# en: Point at a card: it stays, and you can copy it
+point_at_a_card.does = "把鼠标移到卡片上：它会留着，还能拷贝"
+
+# en: It is in your screenshots, until you turn that off in General
+in_screenshots.does = "它会出现在你的截屏里，不想要就在“通用”里关掉"
+
+# en: Dardo’s windows in 50 languages: choose yours in General
+its_languages.does = "Dardo 有 50 种语言：在“通用”里选择"
+
+# en: Your Claude usage in the menu bar: turn it on in General
+claude_usage.does = "菜单栏可以显示你的 Claude 用量：在“通用”里打开"
+
+# en: It keeps itself up to date, while you are not using it
+updates.does = "它会在你不用它的时候自动更新"
+
+# en: It can keep your requests for 14 days, on your Mac
+keeps_requests.does = "它可以在你的 Mac 上把你的要求保留 14 天"
+
+# en: It can record your voice, to find out what it misheard
+records.does = "它可以录下你的声音，用来查明哪里听错了"
+
+# en: VoiceOver reads its answers and its buttons
+voice_over.does = "“旁白”会读出它的回答和按钮"
+
 [news]
 # en: Older
 older = "更早的版本"
-# en: New
-is_new = "新增"
-# en: Better
-is_better = "改进"
 
 # en: {number}, today
 today = "{number}，今天"
@@ -1843,265 +2457,3 @@ today = "{number}，今天"
 yesterday = "{number}，昨天"
 # en: {number}, {date}
 dated = "{number}，{date}"
-
-[news."0.6.0"]
-# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
-new.others_think.does = "Dardo 也可以用 ChatGPT、Gemini 等其他 AI 思考"
-# en: How to change it: “Models”, on Dardo’s page at GitHub
-new.how_to_change.does = "更换 AI 的方法：GitHub 上 Dardo 页面的“模型”部分"
-# en: Dardo is tried with Claude: report what fails with yours
-new.tried_with_claude.does = "Dardo 是用 Claude 测试的，用其他 AI 遇到问题请报告"
-# en: Whoever thinks gets your words and screen, not your voice
-new.what_it_gets.does = "AI 会收到你说的话和屏幕截图，但收不到你的声音"
-# en: With an AI on this Mac, your screen stays here too
-new.on_this_mac.does = "用这台 Mac 上的 AI，你的屏幕也会留在这台 Mac 上"
-# en: A small AI is for single typed steps, not for your voice
-new.small_ones.does = "小型 AI 只适合打字让它做单个步骤，不适合语音"
-# en: If you change nothing, Claude thinks for Dardo as before
-new.nothing_changes.does = "什么都不改的话，Dardo 还是像以前一样用 Claude 思考"
-# en: After “don’t delete anything”, commands that delete wait too
-better.commands_wait = "说了“don’t delete anything”以后，删除命令也会等你同意"
-
-[news."0.5.8"]
-# en: The menu shows which Claude account pays
-new.whose_account.does = "菜单里会显示用的是哪个 Claude 账号的订阅"
-# en: Dardo no longer signs you out of Claude Code
-better.signs_nobody_out = "Dardo 不会再让 Claude Code 退出登录"
-# en: A noise is no longer taken for your “yes”
-better.noise_is_no_yes = "杂音不会再被当成你说的“好的”"
-# en: If it didn’t hear your answer, the question says so
-better.says_not_heard = "如果没听到你的回答，提问卡片会告诉你"
-# en: A message that repeats asks for one “yes”, not one each time
-better.one_yes = "重复发送的消息，说一次“好的”就行，不用每次都说"
-# en: “Remember that…” is kept in your own words
-better.remembers = "说“记住……”，会按你的原话保存"
-# en: “Work behind my windows” is in Settings, under General
-better.works_behind = "“在我的窗口后面干活”移到了设置的“通用”里"
-# en: With it on, Claude sees the app behind your windows
-better.sees_behind = "开启后，Claude 能看到 Dardo 在你窗口后面用的应用"
-# en: A report leaves out what Dardo remembers of you
-better.report_leaves_out = "Dardo 记住的关于你的事，不会写进问题报告"
-
-[news."0.5.6"]
-# en: Writing about payments in Google Docs is no longer a payment
-better.only_writes = "在 Google Docs 里书写与付款有关的内容，不再算作付款"
-# en: What repeats waits when your Claude plan is used up
-better.waits_for_plan = "Claude 用量用完时，重复的事会等着"
-# en: What keeps failing stops after half an hour and tells you
-better.gives_up = "每次都失败的事，半小时后停止并告诉你"
-# en: What it has found stays until you have read it
-better.stays_unread = "找到的结果会一直留着，直到你看过"
-
-[news."0.5.5"]
-# en: Show me the list
-new.show_list.says = "给我看清单"
-# en: Shows every step, and goes on working
-new.show_list.does = "显示所有步骤，同时继续工作"
-# en: During a long task
-new.show_list.first = "长任务进行时"
-# en: Rest the pointer on the bar: the list opens, and it waits
-new.rest_on_it.does = "把指针停在横条上：清单打开，Dardo 会等你"
-# en: The bar says who it writes to, not what
-better.to_whom = "横条只显示写给谁，不显示内容"
-
-[news."0.5.4"]
-# en: Every 10 minutes, see if Ana wrote
-new.every_so_often.says = "每10分钟看看安娜有没有发消息"
-# en: Tells you once she has
-new.every_so_often.does = "她一发就告诉你"
-# en: With her chat open
-new.every_so_often.first = "先打开和她的聊天"
-# en: Every 50 minutes, tell me to get up
-new.remind_me.says = "每50分钟叫我起来走走"
-# en: Until you say “stop”
-new.remind_me.does = "直到你说“停”"
-# en: With anything you like
-new.remind_me.first = "什么事都可以"
-# en: A ring in the menu bar shows when it is due: click it
-new.its_ring.does = "菜单栏里的圆环显示还有多久，点一下就能改"
-# en: Your Claude usage is now the number that /usage shows
-better.same_usage = "Claude 用量现在和 /usage 显示的数字一样"
-
-[news."0.5.3"]
-# en: A bar at the top shows the step a long task is at
-better.bar = "屏幕上方的横条显示长任务进行到哪一步"
-# en: Press that bar to see the whole list
-better.opens = "按一下横条，就能看到整个清单"
-
-[news."0.5.2"]
-# en: Saving a card or deleting a user is no longer a payment
-better.no_payment = "保存银行卡或删除用户，不再算作付款"
-# en: If it isn’t sure you said “yes, pay”, it asks again
-better.misheard_yes = "不确定你说了“好的，确认付款”时，它会再问一次"
-# en: A page to sign in no longer holds Dardo up
-better.signs_in = "登录页面不会再让 Dardo 停住"
-# en: Say “save my birthday” and it remembers it
-better.saves_it = "说“保存我的生日”，它就会记住"
-
-[news."0.5.1"]
-# en: “Not to Ana, Theo or Ada” takes all three off the list
-better.takes_off_three = "说“别发给安娜、西奥和艾达”，三个人都会从清单里去掉"
-# en: If it may be paid already, the next try waits for “yes, pay”
-better.may_be_paid_waits = "如果可能已经付过款，它会等你说“好的，确认付款”"
-# en: Claude sees no card number in a tab that comes back, either
-better.card_in_a_tab = "回到某个标签页时，Claude 也看不到银行卡号"
-# en: It doesn’t ask for a password that your browser filled in
-better.browser_filled_it = "浏览器已经填好的密码，不再向你要"
-# en: It hides passwords and cards on pages in 29 more languages
-better.secrets_elsewhere = "又能在 29 种语言的网页上遮住密码和银行卡"
-# en: A question and its buttons are always in one language
-better.one_language = "问题和它的按钮始终是同一种语言"
-
-[news."0.5.0"]
-# en: Dardo’s windows in 50 languages: choose yours in General
-new.languages.does = "Dardo 有 50 种语言：在“通用”里选择"
-# en: “Yes to all” works in all 14 languages that it hears
-better.yes_to_all = "“全部都可以”在 Dardo 听得懂的 14 种语言里都管用"
-
-[news."0.4.89"]
-# en: Claude no longer sees cards or passwords in windows behind
-better.no_secrets_behind = "后面窗口里的银行卡号和密码，Claude 也看不到了"
-# en: Your tick at “I’m not a robot” counts in a window behind, too
-better.robot_behind = "“我不是机器人”在后面的窗口里勾选，也算数"
-
-[news."0.4.88"]
-# en: Done
-new.done.says = "完成了"
-# en: It goes on from there
-new.done.does = "它会从那里接着做"
-# en: When it shows you what only you can do
-new.done.first = "它指出只能由你来做的事时"
-# en: “I’m not a robot”: you tick it, and Dardo does the rest
-better.not_a_robot = "“我不是机器人”由你来勾选，其余的交给 Dardo"
-# en: In the app you use, Claude no longer sees cards or passwords
-better.sees_no_secrets = "你正在用的应用里，Claude 不会再看到银行卡号和密码"
-# en: If a payment fails, the next try waits for your “yes, pay”
-better.next_try_waits = "如果付款失败，它会等你说“好的，确认付款”再重试"
-# en: So does a price that changes again and again
-better.moving_price_waits = "价格变来变去时，它也会等你说“好的，确认付款”"
-
-[news."0.4.87"]
-# en: Your Claude usage in the menu bar: turn it on in General
-new.claude_usage.does = "菜单栏可以显示你的 Claude 用量：在“通用”里打开"
-# en: The arrow shows when Dardo thinks, also between two steps
-better.arrow_thinks = "看箭头就知道 Dardo 在思考，在两步之间也看得出来"
-# en: In a form it knows what a list says, even one that looks empty
-better.reads_lists = "表单里的下拉列表写着什么，它都知道，看着是空的也行"
-
-[news."0.4.86"]
-# en: Buy it
-new.buy_it.says = "买这个"
-# en: A card: how much, and which shop
-new.buy_it.does = "弹出一张卡片：多少钱、哪家店"
-# en: At the last button of a shop
-new.buy_it.first = "到了商店的最后一个按钮时"
-# en: Only “yes, pay” pays: after a “yes” alone the words nod
-better.only_yes_pay = "只有“好的，确认付款”才付款；只说“好的”，那几个字会晃一晃"
-# en: If the price changes while it waits, it asks again
-better.price_changes = "等你回答时，如果价格变了，它会再问一次"
-# en: “Paid” shows only when the shop confirms the order
-better.shows_paid = "只有商店确认了订单，才会显示“已付款”"
-
-[news."0.4.85"]
-# en: Go to the third
-new.go_to_third.says = "去第三个"
-# en: That tab: its number is enough
-new.go_to_third.does = "就到那个标签页，说编号就行"
-# en: In the terminal
-new.go_to_third.first = "在终端里"
-# en: Go to the next one
-new.go_to_next.says = "去下一个"
-# en: “Go to the previous one” goes back
-new.go_to_next.does = "说“回到上一个”就回去"
-# en: After going to a tab
-new.go_to_next.first = "去过一个标签页之后"
-# en: It never pays a second time by itself: it asks you
-better.never_pays_again = "它绝不会自作主张付第二次款，一定先问你"
-# en: A tab by its number: “tab three”, in all 14 languages
-better.tab_by_number = "用编号就能找到标签页：“标签页三”，14 种语言都行"
-# en: After a search it goes on at once
-better.after_a_search = "搜索完，它马上接着做"
-
-[news."0.4.84"]
-# en: With two Anas it asks which one, also at “At once”
-better.which_ana = "有两个李娜时，它会问是哪一个，选了“直接做”也会问"
-
-[news."0.4.83"]
-# en: Yes to all
-new.yes_to_all.says = "全部都可以"
-# en: It asks no more about that request
-new.yes_to_all.does = "关于这个要求，它不会再问你"
-# en: When it asks too much
-new.yes_to_all.first = "它问得太多时"
-# en: “At once” no longer stops to ask at each step
-better.at_once_no = "选了“直接做”，就不再每一步都停下来问"
-# en: “Pay” in what you dictate to Claude is no payment any more
-better.pay_dictate_claude = "你口述给 Claude 的话里有“付款”，不会再当成要付款"
-# en: What you think of Claude’s work gets there with no question
-better.what_you_think = "你对 Claude 工作的看法会直接传给它，不再先问你"
-# en: It fills in Figma’s number fields without a stop at each
-better.fills_figma_s = "填写 Figma 的数字栏时，不再每填一个就停一下"
-
-[news."0.4.82"]
-# en: Do what this note says
-new.this_note_says.says = "照这条备忘录上写的做"
-# en: Step by step, to its end
-new.this_note_says.does = "一步一步，做到最后"
-# en: With a note of steps in front
-new.this_note_says.first = "先打开一条写着步骤的备忘录"
-# en: Write to each of these people
-new.write_each_these.says = "给这些人每人写一条消息"
-# en: One yes for all of them
-new.write_each_these.does = "你答应一次，就全部发出"
-# en: With three people or more
-new.write_each_these.first = "有三个人或更多时"
-# en: After a stop, “go on” takes up its list where it was
-better.after_stop_go = "停下以后，说“继续”，它就从清单停下的地方接着做"
-# en: After six tries that fail it stops, and says at what
-better.after_six_tries = "连试六次都不成，它就停下，并说出卡在哪里"
-# en: Its list has up to 40 steps, and says which it left out
-better.list_up_40 = "它的清单最多有 40 步，还会说明略过了哪些"
-
-[news."0.4.81"]
-# en: Short orders run at once in all 14 languages
-new.short_orders_run.does = "简短的口令，14 种语言都是说完就做"
-# en: “Onglet suivant” and “Nächster Tab” need no Claude
-better.onglet_suivant_nachster = "“Onglet suivant”和“Nächster Tab”不需要 Claude"
-# en: “Ouvre Notes” opens the app as soon as you have said it
-better.ouvre_notes_opens = "说完“Ouvre Notes”，应用马上就打开"
-
-[news."0.4.80"]
-# en: All of Dardo is in one window, with a list
-new.all_dardo_window.does = "Dardo 的一切都在一个窗口里，带一个列表"
-# en: What you can say, and what is new, each on a page
-new.can_say_new.does = "你可以说什么、有什么新功能，各有一页"
-# en: What it shows can be in English or in Spanish
-new.shows_can_english.does = "它的界面可以是英语或西班牙语"
-# en: Your list stays small in the corner
-new.list_stays_small.does = "你的清单缩得小小的，待在屏幕一角"
-# en: “Yes”, “no” and “stop” work in 14 languages
-new.yes_stop_work.does = "“好的”“不要”和“停”，14 种语言都管用"
-# en: Remember that I use Safari
-new.remember_use_safari.says = "记住我用的是 Safari"
-# en: It goes by that from then on
-new.remember_use_safari.does = "以后都照这个来"
-# en: With what it should know
-new.remember_use_safari.first = "说清要它知道什么"
-# en: Turn on Wi-Fi
-new.turn_wi_fi.says = "开启 Wi-Fi"
-# en: Presses the switch, if it is off
-new.turn_wi_fi.does = "开关要是关着，就按一下"
-# en: Where there is one
-new.turn_wi_fi.first = "有这个开关的地方"
-# en: Before it pays it asks, and only “yes, pay” is a yes
-better.before_pays_asks = "付款前它会先问，只有“好的，确认付款”才算答应"
-# en: To send, to pay and to type passwords: a switch for each
-better.send_pay_type = "发送、付款和输入密码，各有一个开关"
-# en: Menus go by their name, too: “press Export”
-better.menus_go_their = "菜单也可以按名字来：“点一下导出”"
-# en: A button is found by the first line of what it says
-better.button_found_first = "按钮上的字，说第一行就能找到它"
-# en: “Open the camera settings” opens that page of Privacy
-better.open_camera_settings = "“打开摄像头设置”会打开“隐私”里的那一页"
-# en: It waits for a slow page before it says “not sent”
-better.waits_slow_page = "页面慢的时候，它会先等一等，再说“没发出去”"

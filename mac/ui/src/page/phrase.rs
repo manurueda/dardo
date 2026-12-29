@@ -1,70 +1,99 @@
-//! A line about something that one can say: the words at the left, and what comes of
-//! them at the right, in a paler ink. While the pointer is there, something else can
-//! stand at the right.
+//! A thing that one can say or press, or that is so by itself: all of it is one sentence. Where one
+//! can try it there is a button for that while the pointer is.
+
+use dardo_language::writing::in_quotes;
 
 use super::{Control, Do, Kind, Row, Sign, bare};
 use crate::own::Own;
 
 #[derive(Clone, PartialEq, Default)]
 pub struct Phrase {
-    /// Before the words, and what one hears of it.
-    pub sign: Option<(Sign, String)>,
-    /// Empty: what it does stands in their place.
+    pub first: First,
+    /// What one says stands over the rest, in large words.
+    pub is_large: bool,
+    /// What one says, in its marks, or the keys that one presses. Empty: nobody has to.
     pub says: String,
-    pub does: String,
-    pub near: Near,
+    /// All of it. With large words: what stands under them.
+    pub told: String,
+    /// The title of a button that does it, and what it does.
+    pub tries: Option<(String, Do<()>)>,
 }
 
-/// What stands at the right while the pointer is there.
-#[derive(Clone, PartialEq, Default)]
-pub enum Near {
-    /// The same as before.
+/// What stands before the words.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub enum First {
     #[default]
-    Same,
-    Words(String),
-    /// Its title, and what it does.
-    Button(String, Do<()>),
+    Nothing,
+    Ring,
+    /// They have tried it, and this is what one hears of that.
+    Tick(&'static str),
+    /// What it is about, and what that is called.
+    Sign(Sign, &'static str),
 }
 
-pub fn phrase(says: impl Into<String>, does: impl Into<String>) -> Phrase {
+/// A sentence that begins with what one says.
+pub fn phrase(says: impl Into<String>, told: impl Into<String>) -> Phrase {
     Phrase {
         says: says.into(),
-        does: does.into(),
+        told: told.into(),
         ..Phrase::default()
     }
 }
 
 impl Phrase {
-    pub fn signed(self, sign: Sign, heard: impl Into<String>) -> Phrase {
-        let sign = Some((sign, heard.into()));
-        Phrase { sign, ..self }
-    }
-
-    /// They read there what it needs.
-    pub fn needing(self, first: impl Into<String>) -> Phrase {
-        let near = Near::Words(first.into());
-        Phrase { near, ..self }
+    pub fn after(self, first: First) -> Phrase {
+        Phrase { first, ..self }
     }
 
     /// There is a button that does it.
     pub fn tried(self, title: impl Into<String>, press: impl Fn(&mut Own) + 'static) -> Phrase {
-        let near = Near::Button(title.into(), Do::new(move |(), own| press(own)));
-        Phrase { near, ..self }
+        let tries = Some((title.into(), Do::new(move |(), own| press(own))));
+        Phrase { tries, ..self }
     }
 
     /// There is nothing to press.
     pub fn is_only_read(&self) -> bool {
-        !matches!(self.near, Near::Button(..))
+        self.tries.is_none()
+    }
+
+    /// The sentence in its parts, and which of them somebody says or presses: that is the same thing
+    /// wherever it stands, so it looks the same.
+    pub fn parts(&self) -> Vec<(&str, bool)> {
+        let words = &self.told;
+        let byte = |letter: usize| words.char_indices().nth(letter).map_or(words.len(), |(at, _)| at);
+        let mut said: Vec<_> = in_quotes(words)
+            .into_iter()
+            .map(|part| byte(part.start)..byte(part.end))
+            .collect();
+        // Keys stand in no marks.
+        if let Some(at) = words
+            .find(&*self.says)
+            .filter(|_| !self.is_large && !self.says.is_empty())
+        {
+            let keys = at..at + self.says.len();
+            if !said.iter().any(|part| part.start < keys.end && keys.start < part.end) {
+                said.insert(0, keys);
+            }
+        }
+        let (mut parts, mut at) = (vec![], 0);
+        for part in said {
+            parts.extend([(&words[at..part.start], false), (&words[part.clone()], true)]);
+            at = part.end;
+        }
+        parts.push((&words[at..], false));
+        parts.retain(|(part, _)| !part.is_empty());
+        parts
     }
 
     /// All of it, for who has no pointer to rest there.
     pub fn heard(&self) -> String {
-        let sign = self.sign.as_ref().map_or("", |(_, heard)| heard);
-        let near = match &self.near {
-            Near::Same => "",
-            Near::Words(words) | Near::Button(words, _) => words,
+        let first = match self.first {
+            First::Nothing | First::Ring => "",
+            First::Tick(heard) | First::Sign(_, heard) => heard,
         };
-        let parts = [sign, &self.says, &self.does, near];
+        let says = if self.is_large { &*self.says } else { "" };
+        let tries = self.tries.as_ref().map_or("", |(title, _)| title);
+        let parts = [first, says, &self.told, tries];
         let parts = parts.into_iter().filter(|part| !part.is_empty());
         parts.collect::<Vec<_>>().join(", ")
     }
@@ -76,6 +105,7 @@ impl From<Phrase> for Row {
             name: phrase.heard(),
             kind: Kind::Phrase(phrase),
         })
+        .loose()
     }
 }
 
@@ -85,14 +115,47 @@ mod tests {
 
     #[test]
     fn one_hears_all_that_one_can_see() {
-        let line = || phrase("“Open Notes”", "Goes to it if it is open");
-        assert_eq!(line().heard(), "“Open Notes”, Goes to it if it is open");
-        let tried = line().signed(Sign::Spark, "New").tried("Try it", |_| {});
+        let line = || phrase("“Open Notes”", "“Open Notes”: goes to it if it is open");
+        assert_eq!(line().heard(), "“Open Notes”: goes to it if it is open");
+        let tried = line().after(First::Tick("Done")).tried("Try it", |_| {});
         assert!(line().is_only_read() && !tried.is_only_read());
-        assert_eq!(phrase("“Undo”", "").needing("In a text").heard(), "“Undo”, In a text");
-        assert_eq!(phrase("", "It listens").heard(), "It listens");
+        let large = Phrase {
+            is_large: true,
+            told: "Goes to it if it is open".into(),
+            ..line()
+        };
+        assert_eq!(large.heard(), "“Open Notes”, Goes to it if it is open");
+        let found = line().after(First::Sign(Sign::Tabs, "Apps"));
+        assert_eq!(found.heard(), "Apps, “Open Notes”: goes to it if it is open");
         let Row { words, controls, .. } = tried.into();
         assert!(words.is_empty());
-        assert_eq!(controls[0].name, "New, “Open Notes”, Goes to it if it is open, Try it");
+        assert_eq!(controls[0].name, "Done, “Open Notes”: goes to it if it is open, Try it");
+    }
+
+    #[test]
+    fn what_one_says_or_presses_is_a_part_of_its_own() {
+        let parts = |says: &str, told: &str| {
+            let phrase = phrase(says, told);
+            let parts = phrase.parts().into_iter();
+            parts
+                .map(|(part, is_said)| (part.to_owned(), is_said))
+                .collect::<Vec<_>>()
+        };
+        let part = |words: &str, is_said| (words.to_owned(), is_said);
+        assert_eq!(
+            parts("“Louder”", "“Louder”: “quieter” works, too"),
+            [
+                part("“Louder”", true),
+                part(": ", false),
+                part("“quieter”", true),
+                part(" works, too", false)
+            ]
+        );
+        assert_eq!(
+            parts("Control twice", "Control twice: turns it off"),
+            [part("Control twice", true), part(": turns it off", false)]
+        );
+        assert_eq!(parts("", "It listens"), [part("It listens", false)]);
+        assert_eq!(parts("«Baja»", "«Baja»"), [part("«Baja»", true)]);
     }
 }

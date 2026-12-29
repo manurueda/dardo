@@ -14,7 +14,7 @@ use objc2_foundation::{NSNotification, NSObjectProtocol};
 
 use super::stepper::Stepper;
 use crate::own::Own;
-use crate::page::{Do, Kind, Near, Phrase};
+use crate::page::{Do, Kind, Phrase};
 
 /// Does something with what the windows know, and looks after what comes of it.
 pub type Act = Rc<dyn Fn(Box<dyn FnOnce(&mut Own)>)>;
@@ -55,11 +55,16 @@ define_class!(
                 }
                 Kind::Ways { choose, .. } => self.run(choose, button.tag().try_into().unwrap_or(usize::MAX)),
                 Kind::Phrase(Phrase {
-                    near: Near::Button(_, press),
+                    tries: Some((_, press)),
                     ..
                 }) => self.run(press, ()),
                 // Its delegate hears of a field, and nobody touches the rest.
-                Kind::Button { .. } | Kind::Seconds { .. } | Kind::Field { .. } | Kind::Dart | Kind::Phrase(_) => {}
+                Kind::Button { .. }
+                | Kind::Seconds { .. }
+                | Kind::Field { .. }
+                | Kind::Dart
+                | Kind::Phrase(_)
+                | Kind::Still(_) => {}
             }
         }
     }

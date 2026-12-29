@@ -226,17 +226,20 @@ fn main() {
     };
     let opens = |topic: usize| Own {
         topic: Some(topic),
+        tried: ["Go to the Budget tab", "Ve a la pestaña de Presupuesto"].into(),
         ..samples::own()
     };
     shoot("say", Window::Say, &ready, samples::own());
+    // The apps, the payments and Dardo itself.
     shoot("say-open", Window::Say, &ready, opens(1));
-    shoot("say-last", Window::Say, &ready, opens(9));
+    shoot("say-payments", Window::Say, &ready, opens(9));
+    shoot("say-last", Window::Say, &ready, opens(12));
     shoot("say-holds", Window::Say, &samples::holds(), samples::own());
     shoot("say-found", Window::Say, &ready, looks_for("tab"));
     shoot("say-none", Window::Say, &ready, looks_for("xyz"));
-    // Two days later the last versions are there.
+    // The day after the last version.
     let mut later = samples::own();
-    later.clock.now += 2.0 * 86_400.0;
+    later.clock.now += 6.0 * 86_400.0;
     shoot("news", Window::News, &ready, later);
 
     let words = samples::with_words(&["Siobhan", "Zaragoza", "Kubernetes", "Ada Byron"]);

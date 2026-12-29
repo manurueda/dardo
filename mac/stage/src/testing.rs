@@ -318,7 +318,8 @@ impl Film {
             };
             companion.layer.setFrame(rect(corner));
             desk.addSublayer(&companion.layer);
-            (companion, pointer, Sheet::new(&desk, size, scale))
+            let sheet = Sheet::new(&desk, size, scale);
+            (companion, pointer, sheet.expect("this Mac has Metal"))
         });
         Film {
             canvas,

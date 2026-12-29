@@ -5,7 +5,7 @@ use dardo_language::texts;
 use dardo_language::window::Texts;
 
 use crate::own::Own;
-use crate::page::{Control, Do, Entry, Group, Kind, Page, Sign, Tiles, head, search};
+use crate::page::{Control, Do, Entry, Group, Kind, Page, Plate, Sign, Tiles, head, search};
 use crate::pages::{
     before_it_acts, first_steps, general, history, menu_box, my_words, news, privacy, repeats, say, shortcuts, version,
 };
@@ -71,7 +71,7 @@ impl Window {
     fn listed(self) -> Option<Listed> {
         let listed: Listed = match self {
             Window::Say => (Sign::Spark, |texts| texts.say, On::More(say::body)),
-            Window::News => (Sign::Gift, |texts| texts.news, On::One(news::page)),
+            Window::News => (Sign::Gift, |texts| texts.news, On::More(news::body)),
             Window::MyWords => (Sign::Words, |texts| texts.my_words, On::One(my_words::page)),
             Window::Shortcuts => (Sign::Shortcuts, |texts| texts.shortcuts, On::One(shortcuts::page)),
             Window::History => (Sign::History, |texts| texts.history, On::More(history::body)),
@@ -168,6 +168,7 @@ pub struct Looked {
 pub enum Body {
     /// One scrolls it when it is long.
     Page(Page),
+    Plate(Plate),
     Tiles(Tiles),
     /// So many rows that only those one sees are made, and what stays in sight under
     /// them.

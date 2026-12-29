@@ -31,6 +31,10 @@ const SIGN: f64 = 18.0;
 /// So much farther in the words begin that stand after one, or under those.
 pub const IN: f64 = SIGN + GAP;
 
+/// The column with when something came, and what is over its words: they stand beside larger ones.
+const DATED: f64 = 192.0;
+const DATED_AIR: f64 = 2.5;
+
 /// The room of a row, and what of it stays free at both ends.
 #[derive(Clone, Copy)]
 pub struct Room {
@@ -49,6 +53,7 @@ pub struct RowView {
     note: Retained<Label>,
     mark: Option<Retained<Drawn>>,
     round: Option<Retained<Drawn>>,
+    dated: Option<Retained<Label>>,
     controls: Vec<ControlView>,
     /// Of one with several controls.
     lines: Option<Lines>,
@@ -69,6 +74,7 @@ impl RowView {
             None if Place::of(&row).is_in => IN,
             None => 0.0,
         };
+        let further = further + if row.dated.is_some() { DATED } else { 0.0 };
         let inside = room.width - 2.0 * room.pad - further;
         // Without words a field takes the line, and all others stand at its right edge.
         let widest = (row.controls.iter().position(stretches)).filter(|_| row.words.is_empty());
@@ -87,6 +93,14 @@ impl RowView {
             keep_private(words.view());
         }
         let note = Label::note(!row.is_cut, inside, mtm);
+        let dated = row.dated.as_ref().map(|_| {
+            let setting = Setting::of(Style::Label).wrapped(true);
+            let when = Label::new(setting, DATED_AIR, DATED - GAP, mtm);
+            when.widthAnchor().constraintEqualToConstant(DATED).setActive(true);
+            line.addArrangedSubview(&when);
+            line.setCustomSpacing_afterView(0.0, &when);
+            when
+        });
         if let Some(sign) = row.sign {
             let sign = signed(sign, mtm);
             line.addArrangedSubview(&sign);
@@ -181,6 +195,7 @@ impl RowView {
             note,
             mark,
             round,
+            dated,
             controls,
             lines,
         };
@@ -212,6 +227,9 @@ impl RowView {
         }
         if let Some(then) = &self.then {
             then.say(&row.then);
+        }
+        if let (Some(dated), Some(when)) = (&self.dated, &row.dated) {
+            dated.say(when);
         }
         let note = match &self.words {
             Said::Words(words) => {
@@ -291,7 +309,7 @@ impl RowView {
                 (row.sign, row.service, row.round.is_some(), row.is_under, row.is_private),
                 // Which one it is changes nothing, but for the room of a dart.
                 row.mark.filter(|_| !is_whole).map(|mark| matches!(mark, Mark::Dart(_))),
-                row.words.is_empty(),
+                (row.words.is_empty(), row.dated.is_some()),
                 is_whole,
                 row.controls.len(),
             )
@@ -430,13 +448,14 @@ fn served_by(service: Service, mtm: MainThreadMarker) -> Retained<Drawn> {
     view
 }
 
-fn is_phrase(control: &Control) -> bool {
-    matches!(control.kind, Kind::Phrase(_))
+/// It begins where the words of a page do, or a little before, and is as high as it needs.
+fn is_all_of_it(control: &Control) -> bool {
+    matches!(control.kind, Kind::Phrase(_) | Kind::Still(_))
 }
 
 /// A field on the window itself is as wide as the plates.
 fn room_of(row: &Row, room: Room) -> Room {
-    let is_wide = |control: &Control| stretches(control) && !is_phrase(control);
+    let is_wide = |control: &Control| stretches(control) && !is_all_of_it(control);
     let is_field = row.ground == Ground::Window && row.words.is_empty() && row.controls.iter().any(is_wide);
     let pad = if is_field { 0.0 } else { room.pad };
     Room { pad, ..room }
@@ -447,7 +466,7 @@ fn line(row: &Row, room: Room, mtm: MainThreadMarker) -> Retained<NSStackView> {
     line.setOrientation(NSUserInterfaceLayoutOrientation::Horizontal);
     line.setSpacing(GAP);
     // What stands beside a sentence is in the middle of it.
-    line.setAlignment(match row.wraps && row.controls.is_empty() {
+    line.setAlignment(match row.wraps && row.controls.is_empty() || row.dated.is_some() {
         true => NSLayoutAttribute::Top,
         false => NSLayoutAttribute::CenterY,
     });
@@ -462,7 +481,7 @@ fn line(row: &Row, room: Room, mtm: MainThreadMarker) -> Retained<NSStackView> {
         bottom: lift,
         right: if is_way_on(row) || is_head(row) { 0.0 } else { room.pad },
     });
-    if !row.wraps && !is_small(row) && !row.controls.iter().any(is_phrase) && row.picture.is_none() {
+    if !row.wraps && !is_small(row) && !row.controls.iter().any(is_all_of_it) && row.picture.is_none() {
         let height = line.heightAnchor().constraintGreaterThanOrEqualToConstant(HEIGHT);
         height.setActive(true);
     }

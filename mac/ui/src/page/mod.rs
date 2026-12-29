@@ -29,6 +29,13 @@ impl<const N: usize> From<[Row; N]> for Page {
     }
 }
 
+/// All of it lies on one plate, so its rows are `loose`.
+pub struct Plate {
+    pub page: Page,
+    /// What they look for there: with another one they see its beginning again.
+    pub of: String,
+}
+
 /// Words at the left and controls at the right edge. Without words, a field
 /// takes the whole line.
 #[derive(Clone, PartialEq, Default)]
@@ -69,6 +76,8 @@ pub struct Row {
     pub tip: String,
     /// The words can be clicked.
     pub press: Option<Do<()>>,
+    /// In a column before all that: when it came. Empty: with the row above it.
+    pub dated: Option<String>,
     pub controls: Vec<Control>,
     /// They stand where words would begin.
     pub leads: bool,
@@ -274,6 +283,11 @@ impl Row {
     pub fn under(self) -> Row {
         let is_under = true;
         Row { is_under, ..self }
+    }
+
+    pub fn dated(self, when: impl Into<String>) -> Row {
+        let dated = Some(when.into());
+        Row { dated, ..self }
     }
 
     pub fn marked(self, mark: Mark, texts: &Texts) -> Row {

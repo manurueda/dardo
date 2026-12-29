@@ -1935,13 +1935,435 @@ select_all = "Selectați tot"
 # en: Close
 close = "Închideți"
 
+[learn]
+# en: Try it
+try_it = "Încercați"
+# en: Nothing has these words
+none_found = "Nimic nu conține aceste cuvinte"
+# en: Good to know
+facts = "Bine de știut"
+
+[learn.talk]
+# en: Talk and stop
+title = "Vorbire și oprire"
+
+# en: while it works
+stop.first = "cât timp lucrează"
+# en: leaves all that it is doing
+stop.does = "oprește tot ce face"
+
+# en: Control twice
+hold_them.says = "Control de două ori"
+
+# en: in its countdown, or when it asks
+cancel.first = "când numără invers sau întreabă"
+# en: sends, deletes or pays nothing
+cancel.does = "nu trimite, nu șterge și nu plătește nimic"
+
+# en: when it asks you
+yes.first = "când vă întreabă"
+
+# en: when it asks too much
+yes_to_all.first = "când întreabă prea mult"
+# en: Delete “April invoice”
+yes_to_all.asks = "Șterg „Factura din aprilie”"
+
+# en: when it shows you what only you can do
+done.first = "când vă arată ceva ce puteți face numai dvs."
+
+# en: when you talk to somebody else
+stop_listening.first = "când vorbiți cu altcineva"
+# en: turns its microphone off, until you turn it on again
+stop_listening.does = "își oprește microfonul, până când îl porniți din nou"
+
+# en: Control twice
+control_twice.says = "Control de două ori"
+# en: turns its microphone off, or on again
+control_twice.does = "îi oprește microfonul sau îl pornește din nou"
+
+# en: after something failed
+report.first = "când ceva nu a funcționat"
+# en: writes what went wrong, for you to send
+report.does = "scrie ce nu a mers, iar dvs. trimiteți"
+
+# en: Just talk: it listens from the start
+just_talk.does = "Vorbiți pur și simplu: vă ascultă de la început"
+
+# en: It can listen only while you hold the keys: see General
+only_the_keys.does = "Poate asculta doar cât țineți tastele apăsate: vedeți în General"
+
+# en: Touch the mouse or the keyboard, and it stops
+touch.does = "Atingeți mausul sau tastatura, și se oprește"
+
+# en: Before it does what you did not ask for, it waits, so that you can cancel
+waits_first.does = "Înainte să facă ceva ce nu ați cerut, așteaptă, ca să puteți anula"
+
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+not_a_robot.does = "„Nu sunt robot”: caseta o bifați dvs., iar restul îl face Dardo"
+
+# en: It hears nothing while you are on a call
+on_a_call.does = "Nu aude nimic cât timp sunteți într-un apel"
+
+# en: It understands 14 languages, and answers in yours
+languages.does = "Înțelege 14 limbi și răspunde în cea în care îi vorbiți"
+
+[learn.apps]
+# en: Apps and tabs
+title = "Aplicații și file"
+
+# en: goes to it if it is open
+open_an_app.does = "deschide Notițe. Dacă aplicația este deja deschisă, trece la ea"
+
+# en: when you have it open
+go_to_a_tab.first = "când o aveți deschisă"
+# en: whichever app has it
+go_to_a_tab.does = "trece la fila „Budget”, indiferent în ce aplicație este"
+
+# en: in an app with tabs
+next_tab.first = "într-o aplicație cu file"
+# en: “previous tab” goes back
+next_tab.does = "trece la fila următoare. „Previous tab” trece la cea dinainte"
+
+# en: after going to a tab
+go_to_next.first = "după ce mergeți la o filă"
+# en: “go to the previous one” goes back
+go_to_next.does = "„go to the previous one” merge înapoi"
+
+# en: in a browser or the terminal
+new_tab.first = "în browser sau în terminal"
+# en: “close this tab” closes it
+new_tab.does = "deschide o filă nouă. „Close this tab” o închide"
+
+# en: in a browser
+close_the_others.first = "în browser"
+# en: only this one stays
+close_the_others.does = "închide celelalte file: rămâne doar aceasta"
+
+# en: in a browser
+move_a_tab.first = "în browser"
+# en: drags it there, and checks that it has arrived
+move_a_tab.does = "trage această filă la capăt și verifică dacă a ajuns"
+
+# en: with some open
+go_through_tabs.first = "cu mai multe file deschise"
+# en: shows you one after another
+go_through_tabs.does = "vă arată filele una după alta, câte trei secunde"
+
+# en: with two windows of an app
+other_window.first = "când o aplicație are două ferestre"
+
+# en: where there is one
+press_a_button.first = "unde există un buton"
+
+[learn.messages]
+# en: Messages
+title = "Mesaje"
+
+# en: where you have a chat with Ana
+tell_somebody.first = "unde aveți un chat cu Ana"
+# en: writes it in her chat, and sends it
+tell_somebody.does = "îi scrie Anei în chat că întârziați și trimite mesajul"
+# en: Send “I’m late” to Ana
+tell_somebody.announces = "Trimit „I’m late” către Ana"
+
+# en: with his message in front
+answer.first = "cu mesajul lui pe ecran"
+
+# en: with three people or more
+write_to_each.first = "de la trei persoane în sus"
+# en: shows you all the messages, and one yes sends them
+write_to_each.does = "vă arată toate mesajele, iar un singur „yes” le trimite"
+
+# en: while it writes to several
+not_to.first = "cât timp scrie mai multor persoane"
+# en: the others get theirs
+not_to.does = "lui Theo nu îi scrie. Ceilalți își primesc mesajele"
+
+# en: With two Anas it asks which one, also at “At once”
+which_ana.does = "Dacă sunt două Ane, întreabă care dintre ele, și la „Imediat”"
+
+[learn.write]
+# en: Write
+title = "Scriere"
+
+# en: where you can write
+write_for_me.first = "unde se poate scrie"
+
+# en: where you can write
+dictate.first = "unde se poate scrie"
+# en: word for word, up to two minutes
+dictate.does = "scrie cuvânt cu cuvânt ce spuneți după „type”, până la două minute"
+
+# en: where you wrote something
+add_to_it.first = "unde ați scris deja ceva"
+
+# en: after you dictated something
+send_it.first = "după ce ați dictat ceva"
+
+# en: In a form it knows what a list says, even one that looks empty
+reads_lists.does = "Într-un formular știe ce spune o listă, chiar dacă pare goală"
+
+[learn.read]
+# en: Read and find
+title = "Citire și căutare"
+
+# en: tells you in a few words
+on_my_screen.does = "vă spune în câteva cuvinte ce este pe ecran"
+
+# en: looks it up, and tells you
+when_is.does = "caută când este prânzul cu Marta și vă spune"
+
+# en: after another question
+and_tomorrow.first = "după altă întrebare"
+# en: it knows what you talked about
+and_tomorrow.does = "știe despre ce vorbeați"
+
+# en: points at it, and clicks nothing
+show_me.does = "vă arată unde este ceasul, fără să facă clic"
+
+# en: on a page with parts
+go_to_a_part.first = "pe o pagină cu mai multe părți"
+# en: “next section” goes on
+go_to_a_part.does = "merge la partea despre prețuri. „Next section” trece la următoarea"
+
+# en: in a browser
+go_back.first = "în browser"
+# en: “reload” loads the page again
+go_back.does = "revine la pagina dinainte. „Reload” reîncarcă pagina"
+
+# en: right after it
+again.first = "imediat după aceea"
+# en: repeats the last scroll, volume or brightness
+again.does = "repetă ultima derulare sau schimbare de volum ori de luminozitate"
+
+[learn.mac]
+# en: Your Mac
+title = "Mac-ul dvs."
+
+# en: where there is one
+turn_on_a_switch.first = "unde există unul"
+# en: presses the switch, if it is off
+turn_on_a_switch.does = "apasă comutatorul, dacă este oprit"
+
+# en: while it plays
+pause_the_music.first = "cât timp cântă"
+
+# en: on the screen of the Mac itself
+brightness.first = "pe ecranul propriu al Mac-ului"
+# en: “less brightness” dims it
+brightness.does = "mărește luminozitatea. „Less brightness” o micșorează"
+
+[learn.files]
+# en: Files
+title = "Fișiere"
+
+# en: in an app that has it
+press_in_a_menu.first = "într-o aplicație care o are"
+# en: finds it in the menus, and opens none
+press_in_a_menu.does = "găsește comanda în meniuri, fără să deschidă vreunul"
+
+# en: saves a picture of the screen
+take_a_picture.does = "salvează o imagine a ecranului"
+
+[learn.list]
+# en: Your list
+title = "Lista dvs."
+
+# en: shows you all of it
+what_is_on_it.does = "vă arată toată lista"
+
+[learn.remember]
+# en: Remember
+title = "Memorie"
+
+# en: goes by that from then on
+remember.does = "ține minte și de atunci ține cont de asta"
+
+# en: does it like that every time
+from_now_on.does = "de acum îi scrie Martei formal, de fiecare dată"
+
+# en: tells you all of it
+what_it_remembers.does = "vă spune tot ce ține minte"
+
+# en: after you told it
+forget_one.first = "după ce i-ați spus"
+# en: forgets just that
+forget_one.does = "uită doar asta"
+
+# en: to start anew
+forget_all.first = "ca să o luați de la capăt"
+# en: asks you, and then forgets all of it
+forget_all.does = "vă cere confirmarea, apoi uită tot"
+
+# en: It keeps only what you tell it yourself
+only_what_you_say.does = "Păstrează doar ce îi spuneți chiar dvs."
+
+# en: It never keeps a password, a code, a key or a card
+never_keeps.does = "Nu păstrează niciodată o parolă, un cod, o cheie sau un card"
+
+# en: It is in a file on your Mac, and goes to Claude with what you ask for
+where_it_is.does = "Este într-un fișier de pe Mac-ul dvs. și ajunge la Claude odată cu ce cereți"
+
+# en: What it remembers allows nothing: before it pays, it still asks
+allows_nothing.does = "Ce ține minte nu îi dă voie la nimic: înainte să plătească, tot întreabă"
+
+[learn.payments]
+# en: Payments
+title = "Plăți"
+
+# en: on the page of a shop
+buy.first = "pe pagina unui magazin"
+# en: tells you how much and to whom, and waits
+buy.does = "vă spune cât și cui plătește, apoi așteaptă"
+# en: $14.90 / Café Nora
+buy.pays = "14,90 lei / Café Nora"
+
+# en: at the last button of a shop
+buy_it.first = "la ultimul buton al unui magazin"
+
+# en: when it asks whether to pay
+yes_pay.first = "când întreabă dacă să plătească"
+# en: only this pays, not a yes alone
+yes_pay.does = "doar așa plătește: un simplu „yes” nu ajunge"
+
+# en: when it asks whether to pay
+pay_nothing.first = "când întreabă dacă să plătească"
+# en: pays nothing, and stops there
+pay_nothing.does = "nu plătește nimic și se oprește acolo"
+
+# en: “Yes to all” pays nothing: it asks all the same
+not_with_the_rest.does = "„Yes to all” nu plătește nimic: pentru plată întreabă oricum"
+
+# en: If the price changes while it waits, it asks again
+price_changes.does = "Dacă prețul se schimbă cât așteaptă, întreabă din nou"
+
+# en: “Paid” shows only when the shop confirms the order
+shows_paid.does = "„Plătit” apare doar când magazinul confirmă comanda"
+
+# en: It never pays a second time by itself: it asks you
+never_pays_again.does = "Nu plătește niciodată a doua oară singur: vă întreabă"
+
+# en: To let it pay without asking, turn on Pay in Before it acts
+pays_without_asking.does = "Ca să plătească fără să întrebe, activați Plătește în Înainte să acționeze"
+
+# en: Even then you have three seconds to say “cancel”
+can_be_stopped.does = "Și atunci aveți trei secunde să spuneți „cancel” (anulează)"
+
+[learn.long]
+# en: Long jobs
+title = "Sarcini lungi"
+
+# en: with a note of steps in front
+steps_of_a_note.first = "cu o notiță cu pași deschisă"
+# en: does its steps one by one, to the end
+steps_of_a_note.does = "face pașii din notiță unul câte unul, până la capăt"
+
+# en: while it works on a list
+not_that_one.first = "cât timp lucrează la o listă"
+# en: leaves that out, and does the rest
+not_that_one.does = "sare peste lapte și face restul"
+
+# en: after you stopped it
+go_on.first = "după ce l-ați oprit"
+# en: takes up its list where it was
+go_on.does = "își reia lista de unde era"
+
+# en: when you need your mouse
+behind_my_windows.first = "când aveți nevoie de maus"
+
+# en: Ask for three things or more, and a list shows how far it is
+three_things.does = "Cereți trei lucruri sau mai multe, și o listă arată cât a făcut"
+
+# en: What you ask for meanwhile waits its turn
+waits_its_turn.does = "Ce cereți între timp își așteaptă rândul"
+
+# en: Without internet it waits, and goes on when it is back
+without_internet.does = "Fără internet așteaptă și continuă când revine"
+
+# en: It closes the pages that it opened to look something up
+closes_its_pages.does = "Închide paginile pe care le-a deschis ca să caute ceva"
+
+[learn.claude]
+# en: Claude Code
+title = "Claude Code"
+
+# en: with Claude Code in front
+tell_it_more.first = "cu Claude Code în prim-plan"
+# en: writes it there, and sends it
+tell_it_more.does = "îi scrie acolo să ruleze testele și trimite"
+
+# en: when Claude Code asks you
+tell_it_yes.first = "când vă întreabă Claude Code"
+# en: answers its question
+tell_it_yes.does = "răspunde cu da la întrebarea lui"
+
+# en: with the terminal open
+tell_me_when_done.first = "cu terminalul deschis"
+
+# en: with Claude Code in front
+when_it_finishes.first = "cu Claude Code în prim-plan"
+
+# en: with the terminal open
+third_tab.first = "cu terminalul deschis"
+
+# en: in the terminal
+go_to_third.first = "în terminal"
+
+# en: in the terminal or a browser
+last_tab.first = "în terminal sau în browser"
+# en: however many there are
+last_tab.does = "trece la ultima filă, oricâte ar fi"
+
+# en: It tells you once Claude Code has your message
+has_your_message.does = "Vă anunță când mesajul dvs. a ajuns la Claude Code"
+
+# en: Claude Code can ask it for things, if you allow it in General
+may_ask.does = "Claude Code îi poate cere lucruri, dacă îi permiteți în General"
+
+[learn.dardo]
+# en: Dardo
+title = "Dardo"
+
+# en: your last 200 requests, step by step
+history.does = "deschide ultimele dvs. 200 de cereri, pas cu pas"
+
+# en: when there is one
+close_the_cards.first = "când este vreun card pe ecran"
+# en: clears what Dardo put on the screen
+close_the_cards.does = "închide ce a pus Dardo pe ecran"
+
+# en: Shift, Command and Space
+open_its_menu.says = "Shift, Comandă și Spațiu"
+# en: opens its menu, in any app
+open_its_menu.does = "îi deschide meniul, în orice aplicație"
+
+# en: Point at a card: it stays, and you can copy it
+point_at_a_card.does = "Puneți cursorul pe un card: rămâne pe ecran și îl puteți copia"
+
+# en: It is in your screenshots, until you turn that off in General
+in_screenshots.does = "Apare în capturile dvs. de ecran, până când dezactivați asta în General"
+
+# en: Dardo’s windows in 50 languages: choose yours in General
+its_languages.does = "Dardo în 50 de limbi: alegeți-o pe a dumneavoastră în General"
+
+# en: Your Claude usage in the menu bar: turn it on in General
+claude_usage.does = "Vedeți în bara de meniu cât folosiți Claude: activați în General"
+
+# en: It keeps itself up to date, while you are not using it
+updates.does = "Se actualizează singur, cât timp nu îl folosiți"
+
+# en: It can keep your requests for 14 days, on your Mac
+keeps_requests.does = "Vă poate păstra cererile 14 zile, pe Mac-ul dvs."
+
+# en: It can record your voice, to find out what it misheard
+records.does = "Vă poate înregistra vocea, ca să aflați ce a auzit greșit"
+
+# en: VoiceOver reads its answers and its buttons
+voice_over.does = "VoiceOver îi citește răspunsurile și butoanele"
+
 [news]
 # en: Older
 older = "Mai vechi"
-# en: New
-is_new = "Nou"
-# en: Better
-is_better = "Îmbunătățit"
 
 # en: {number}, today
 today = "{number}, astăzi"
@@ -1949,265 +2371,3 @@ today = "{number}, astăzi"
 yesterday = "{number}, ieri"
 # en: {number}, {date}
 dated = "{number}, {date}"
-
-[news."0.6.0"]
-# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
-new.others_think.does = "ChatGPT, Gemini și alte AI-uri pot gândi pentru Dardo"
-# en: How to change it: “Models”, on Dardo’s page at GitHub
-new.how_to_change.does = "Cum schimbați: „Models”, pe pagina lui Dardo de pe GitHub"
-# en: Dardo is tried with Claude: report what fails with yours
-new.tried_with_claude.does = "Dardo e testat cu Claude: raportați ce nu merge cu AI-ul dvs."
-# en: Whoever thinks gets your words and screen, not your voice
-new.what_it_gets.does = "AI-ul primește cuvintele și ecranul dvs., nu și vocea"
-# en: With an AI on this Mac, your screen stays here too
-new.on_this_mac.does = "Cu un AI pe acest Mac, și ecranul dvs. rămâne aici"
-# en: A small AI is for single typed steps, not for your voice
-new.small_ones.does = "Un AI mic e bun pentru un singur pas scris, nu pentru voce"
-# en: If you change nothing, Claude thinks for Dardo as before
-new.nothing_changes.does = "Dacă nu schimbați nimic, tot Claude gândește pentru Dardo"
-# en: After “don’t delete anything”, commands that delete wait too
-better.commands_wait = "După „don’t delete anything”, așteaptă și comenzile care șterg"
-
-[news."0.5.8"]
-# en: The menu shows which Claude account pays
-new.whose_account.does = "Meniul lui Dardo arată contul Claude care plătește"
-# en: Dardo no longer signs you out of Claude Code
-better.signs_nobody_out = "Dardo nu vă mai deconectează de la Claude Code"
-# en: A noise is no longer taken for your “yes”
-better.noise_is_no_yes = "Un zgomot nu mai este luat drept „yes”"
-# en: If it didn’t hear your answer, the question says so
-better.says_not_heard = "Dacă Dardo nu v-a auzit răspunsul, întrebarea vă spune asta"
-# en: A message that repeats asks for one “yes”, not one each time
-better.one_yes = "Un mesaj repetat cere un singur „yes”, nu unul de fiecare dată"
-# en: “Remember that…” is kept in your own words
-better.remembers = "„Remember that…” se notează cu cuvintele dumneavoastră"
-# en: “Work behind my windows” is in Settings, under General
-better.works_behind = "„Lucrează în spatele ferestrelor mele” e în Configurări > General"
-# en: With it on, Claude sees the app behind your windows
-better.sees_behind = "Dacă o porniți, Claude vede aplicația din spatele ferestrelor dvs."
-# en: A report leaves out what Dardo remembers of you
-better.report_leaves_out = "Un raport nu mai conține ce știe Dardo despre dumneavoastră"
-
-[news."0.5.6"]
-# en: Writing about payments in Google Docs is no longer a payment
-better.only_writes = "A scrie despre plăți în Google Docs nu mai e o plată"
-# en: What repeats waits when your Claude plan is used up
-better.waits_for_plan = "Ce se repetă așteaptă dacă planul Claude s-a epuizat"
-# en: What keeps failing stops after half an hour and tells you
-better.gives_up = "Ce eșuează mereu se oprește după 30 de minute și vă spune"
-# en: What it has found stays until you have read it
-better.stays_unread = "Ce găsește rămâne până citiți"
-
-[news."0.5.5"]
-# en: Show me the list
-new.show_list.says = "Show me the list"
-# en: Shows every step, and goes on working
-new.show_list.does = "Arată toți pașii și lucrează mai departe"
-# en: During a long task
-new.show_list.first = "În timpul unei sarcini lungi"
-# en: Rest the pointer on the bar: the list opens, and it waits
-new.rest_on_it.does = "Puneți cursorul pe bară: apare lista, iar Dardo așteaptă"
-# en: The bar says who it writes to, not what
-better.to_whom = "Bara spune cui scrie, nu ce"
-
-[news."0.5.4"]
-# en: Every 10 minutes, see if Ana wrote
-new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
-# en: Tells you once she has
-new.every_so_often.does = "Vă spune când a scris"
-# en: With her chat open
-new.every_so_often.first = "Cu chatul ei deschis"
-# en: Every 50 minutes, tell me to get up
-new.remind_me.says = "Every 50 minutes, tell me to get up"
-# en: Until you say “stop”
-new.remind_me.does = "Până spuneți „stop”"
-# en: With anything you like
-new.remind_me.first = "Cu orice doriți"
-# en: A ring in the menu bar shows when it is due: click it
-new.its_ring.does = "Un inel în bara de meniu arată când: dați clic pe el"
-# en: Your Claude usage is now the number that /usage shows
-better.same_usage = "Utilizarea Claude e acum numărul pe care îl arată /usage"
-
-[news."0.5.3"]
-# en: A bar at the top shows the step a long task is at
-better.bar = "O bară de sus arată la ce pas a ajuns o sarcină lungă"
-# en: Press that bar to see the whole list
-better.opens = "Apăsați bara și vedeți toată lista"
-
-[news."0.5.2"]
-# en: Saving a card or deleting a user is no longer a payment
-better.no_payment = "Salvarea unui card sau ștergerea unui cont nu mai e plată"
-# en: If it isn’t sure you said “yes, pay”, it asks again
-better.misheard_yes = "Dacă nu e sigur că ați spus „yes, pay”, întreabă din nou"
-# en: A page to sign in no longer holds Dardo up
-better.signs_in = "O pagină de conectare nu-l mai oprește pe Dardo"
-# en: Say “save my birthday” and it remembers it
-better.saves_it = "Spuneți „save my birthday” și ține minte"
-
-[news."0.5.1"]
-# en: “Not to Ana, Theo or Ada” takes all three off the list
-better.takes_off_three = "„Not to Ana, Theo or Ada” îi scoate pe toți trei de pe listă"
-# en: If it may be paid already, the next try waits for “yes, pay”
-better.may_be_paid_waits = "Dacă poate s-a plătit deja, așteaptă să spuneți „yes, pay”"
-# en: Claude sees no card number in a tab that comes back, either
-better.card_in_a_tab = "Nici la revenirea într-o filă nu vede Claude numărul cardului"
-# en: It doesn’t ask for a password that your browser filled in
-better.browser_filled_it = "Nu cere parola pe care browserul a completat-o deja"
-# en: It hides passwords and cards on pages in 29 more languages
-better.secrets_elsewhere = "Ascunde parole și carduri pe pagini în încă 29 de limbi"
-# en: A question and its buttons are always in one language
-better.one_language = "O întrebare și butoanele ei sunt mereu în aceeași limbă"
-
-[news."0.5.0"]
-# en: Dardo’s windows in 50 languages: choose yours in General
-new.languages.does = "Dardo în 50 de limbi: alegeți-o pe a dumneavoastră în General"
-# en: “Yes to all” works in all 14 languages that it hears
-better.yes_to_all = "„Yes to all” merge în toate cele 14 limbi pe care le aude Dardo"
-
-[news."0.4.89"]
-# en: Claude no longer sees cards or passwords in windows behind
-better.no_secrets_behind = "În ferestrele din spate, Claude nu mai vede carduri sau parole"
-# en: Your tick at “I’m not a robot” counts in a window behind, too
-better.robot_behind = "„Nu sunt robot”: bifa contează și într-o fereastră din spate"
-
-[news."0.4.88"]
-# en: Done
-new.done.says = "Done"
-# en: It goes on from there
-new.done.does = "Continuă de acolo"
-# en: When it shows you what only you can do
-new.done.first = "Când vă arată ceva ce puteți face numai dvs."
-# en: “I’m not a robot”: you tick it, and Dardo does the rest
-better.not_a_robot = "„Nu sunt robot”: caseta o bifați dvs., iar restul îl face Dardo"
-# en: In the app you use, Claude no longer sees cards or passwords
-better.sees_no_secrets = "În aplicația activă, Claude nu mai vede nici carduri, nici parole"
-# en: If a payment fails, the next try waits for your “yes, pay”
-better.next_try_waits = "Dacă o plată eșuează, reîncearcă doar când spuneți „yes, pay”"
-# en: So does a price that changes again and again
-better.moving_price_waits = "Așteaptă „yes, pay” și când prețul se tot schimbă"
-
-[news."0.4.87"]
-# en: Your Claude usage in the menu bar: turn it on in General
-new.claude_usage.does = "Vedeți în bara de meniu cât folosiți Claude: activați în General"
-# en: The arrow shows when Dardo thinks, also between two steps
-better.arrow_thinks = "Săgeata arată când Dardo se gândește, chiar și între doi pași"
-# en: In a form it knows what a list says, even one that looks empty
-better.reads_lists = "Într-un formular știe ce spune o listă, chiar dacă pare goală"
-
-[news."0.4.86"]
-# en: Buy it
-new.buy_it.says = "Buy it"
-# en: A card: how much, and which shop
-new.buy_it.does = "O fereastră mică: cât costă și la ce magazin"
-# en: At the last button of a shop
-new.buy_it.first = "La ultimul buton al unui magazin"
-# en: Only “yes, pay” pays: after a “yes” alone the words nod
-better.only_yes_pay = "Doar „yes, pay” plătește: la un simplu „yes”, cuvintele se mișcă"
-# en: If the price changes while it waits, it asks again
-better.price_changes = "Dacă prețul se schimbă cât așteaptă, întreabă din nou"
-# en: “Paid” shows only when the shop confirms the order
-better.shows_paid = "„Plătit” apare doar când magazinul confirmă comanda"
-
-[news."0.4.85"]
-# en: Go to the third
-new.go_to_third.says = "Go to the third"
-# en: That tab: its number is enough
-new.go_to_third.does = "A treia filă: ajunge numărul ei"
-# en: In the terminal
-new.go_to_third.first = "În terminal"
-# en: Go to the next one
-new.go_to_next.says = "Go to the next one"
-# en: “Go to the previous one” goes back
-new.go_to_next.does = "„Go to the previous one” merge înapoi"
-# en: After going to a tab
-new.go_to_next.first = "După ce mergeți la o filă"
-# en: It never pays a second time by itself: it asks you
-better.never_pays_again = "Nu plătește niciodată a doua oară singur: vă întreabă"
-# en: A tab by its number: “tab three”, in all 14 languages
-better.tab_by_number = "O filă după număr: „tab three”, în toate cele 14 limbi"
-# en: After a search it goes on at once
-better.after_a_search = "După o căutare, continuă imediat"
-
-[news."0.4.84"]
-# en: With two Anas it asks which one, also at “At once”
-better.which_ana = "Dacă sunt două Ane, întreabă care dintre ele, și la „Imediat”"
-
-[news."0.4.83"]
-# en: Yes to all
-new.yes_to_all.says = "Yes to all"
-# en: It asks no more about that request
-new.yes_to_all.does = "Nu mai întreabă nimic la cererea aceea"
-# en: When it asks too much
-new.yes_to_all.first = "Când întreabă prea mult"
-# en: “At once” no longer stops to ask at each step
-better.at_once_no = "„Imediat” nu se mai oprește să întrebe la fiecare pas"
-# en: “Pay” in what you dictate to Claude is no payment any more
-better.pay_dictate_claude = "„Pay” în ce îi dictați lui Claude nu mai este o plată"
-# en: What you think of Claude’s work gets there with no question
-better.what_you_think = "Ce credeți despre munca lui Claude ajunge la el fără întrebări"
-# en: It fills in Figma’s number fields without a stop at each
-better.fills_figma_s = "Completează numerele din Figma fără opriri la fiecare câmp"
-
-[news."0.4.82"]
-# en: Do what this note says
-new.this_note_says.says = "Do what this note says"
-# en: Step by step, to its end
-new.this_note_says.does = "Face ce spune notița, pas cu pas"
-# en: With a note of steps in front
-new.this_note_says.first = "Cu o notiță cu pași deschisă"
-# en: Write to each of these people
-new.write_each_these.says = "Write to each of these people"
-# en: One yes for all of them
-new.write_each_these.does = "Un singur „yes” pentru toți"
-# en: With three people or more
-new.write_each_these.first = "De la trei persoane în sus"
-# en: After a stop, “go on” takes up its list where it was
-better.after_stop_go = "După o oprire, „go on” (continuă) reia lista de unde era"
-# en: After six tries that fail it stops, and says at what
-better.after_six_tries = "După șase încercări nereușite se oprește și spune la ce"
-# en: Its list has up to 40 steps, and says which it left out
-better.list_up_40 = "Lista lui are până la 40 de pași și spune pe care i-a sărit"
-
-[news."0.4.81"]
-# en: Short orders run at once in all 14 languages
-new.short_orders_run.does = "Comenzile scurte pornesc imediat, în toate cele 14 limbi"
-# en: “Onglet suivant” and “Nächster Tab” need no Claude
-better.onglet_suivant_nachster = "„Onglet suivant” și „Nächster Tab” nu au nevoie de Claude"
-# en: “Ouvre Notes” opens the app as soon as you have said it
-better.ouvre_notes_opens = "„Ouvre Notes” deschide aplicația imediat ce o spuneți"
-
-[news."0.4.80"]
-# en: All of Dardo is in one window, with a list
-new.all_dardo_window.does = "Tot Dardo este într-o singură fereastră, cu o listă"
-# en: What you can say, and what is new, each on a page
-new.can_say_new.does = "Ce îi puteți spune și noutățile au fiecare pagina lor"
-# en: What it shows can be in English or in Spanish
-new.shows_can_english.does = "Ce afișează poate fi în engleză sau în spaniolă"
-# en: Your list stays small in the corner
-new.list_stays_small.does = "Lista dvs. rămâne mică, în colț"
-# en: “Yes”, “no” and “stop” work in 14 languages
-new.yes_stop_work.does = "„Yes”, „no” și „stop” funcționează în 14 limbi"
-# en: Remember that I use Safari
-new.remember_use_safari.says = "Remember that I use Safari"
-# en: It goes by that from then on
-new.remember_use_safari.does = "De atunci ține cont de asta"
-# en: With what it should know
-new.remember_use_safari.first = "Spuneți-i ce să țină minte"
-# en: Turn on Wi-Fi
-new.turn_wi_fi.says = "Turn on Wi-Fi"
-# en: Presses the switch, if it is off
-new.turn_wi_fi.does = "Apasă comutatorul, dacă este oprit"
-# en: Where there is one
-new.turn_wi_fi.first = "Unde există unul"
-# en: Before it pays it asks, and only “yes, pay” is a yes
-better.before_pays_asks = "Înainte să plătească întreabă, și doar „yes, pay” este un da"
-# en: To send, to pay and to type passwords: a switch for each
-better.send_pay_type = "Trimitere, plată, parole: câte un comutator pentru fiecare"
-# en: Menus go by their name, too: “press Export”
-better.menus_go_their = "Și meniurile, după nume: „press Export”"
-# en: A button is found by the first line of what it says
-better.button_found_first = "Găsește un buton după primul rând al textului său"
-# en: “Open the camera settings” opens that page of Privacy
-better.open_camera_settings = "„Open the camera settings” deschide pagina din Intimitate"
-# en: It waits for a slow page before it says “not sent”
-better.waits_slow_page = "Așteaptă o pagină lentă înainte să spună „netrimis”"

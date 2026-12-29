@@ -1882,13 +1882,435 @@ select_all = "Vælg alt"
 # en: Close
 close = "Luk"
 
+[learn]
+# en: Try it
+try_it = "Prøv det"
+# en: Nothing has these words
+none_found = "Ikke noget med de ord"
+# en: Good to know
+facts = "Godt at vide"
+
+[learn.talk]
+# en: Talk and stop
+title = "Tal og stop"
+
+# en: while it works
+stop.first = "mens den arbejder"
+# en: leaves all that it is doing
+stop.does = "stopper alt, hvad den er i gang med"
+
+# en: Control twice
+hold_them.says = "Ctrl to gange"
+
+# en: in its countdown, or when it asks
+cancel.first = "når den tæller ned eller spørger"
+# en: sends, deletes or pays nothing
+cancel.does = "annullerer: Intet bliver sendt, slettet eller betalt"
+
+# en: when it asks you
+yes.first = "når den spørger dig"
+
+# en: when it asks too much
+yes_to_all.first = "når den spørger for meget"
+# en: Delete “April invoice”
+yes_to_all.asks = "Slette “Faktura april”"
+
+# en: when it shows you what only you can do
+done.first = "når den viser dig noget, som kun du kan gøre"
+
+# en: when you talk to somebody else
+stop_listening.first = "når du taler med en anden"
+# en: turns its microphone off, until you turn it on again
+stop_listening.does = "slår mikrofonen fra, indtil du slår den til igen"
+
+# en: Control twice
+control_twice.says = "Ctrl to gange"
+# en: turns its microphone off, or on again
+control_twice.does = "slår mikrofonen fra eller til igen"
+
+# en: after something failed
+report.first = "når noget ikke lykkedes"
+# en: writes what went wrong, for you to send
+report.does = "skriver ned, hvad der gik galt, så du kan sende det"
+
+# en: Just talk: it listens from the start
+just_talk.does = "Bare tal: Den lytter fra starten"
+
+# en: It can listen only while you hold the keys: see General
+only_the_keys.does = "Lad den kun lytte, mens du holder tasterne nede: Se “Generelt”"
+
+# en: Touch the mouse or the keyboard, and it stops
+touch.does = "Rør musen eller tastaturet, så stopper den"
+
+# en: Before it does what you did not ask for, it waits, so that you can cancel
+waits_first.does = "Før den gør noget, du ikke har bedt om, venter den, så du kan annullere"
+
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+not_a_robot.does = "“Jeg er ikke en robot”: Du sætter krydset, Dardo klarer resten"
+
+# en: It hears nothing while you are on a call
+on_a_call.does = "Den hører ikke noget, mens du er i et opkald"
+
+# en: It understands 14 languages, and answers in yours
+languages.does = "Den forstår 14 sprog, men ikke dansk. Den svarer på det sprog, du taler til den"
+
+[learn.apps]
+# en: Apps and tabs
+title = "Apps og faner"
+
+# en: goes to it if it is open
+open_an_app.does = "åbner appen Noter, eller går til den, hvis den er åben"
+
+# en: when you have it open
+go_to_a_tab.first = "når fanen er åben"
+# en: whichever app has it
+go_to_a_tab.does = "går til fanen Budget, uanset hvilken app den er i"
+
+# en: in an app with tabs
+next_tab.first = "i en app med faner"
+# en: “previous tab” goes back
+next_tab.does = "går til næste fane. “Previous tab” går tilbage"
+
+# en: after going to a tab
+go_to_next.first = "når du har skiftet fane"
+# en: “go to the previous one” goes back
+go_to_next.does = "“go to the previous one” går tilbage"
+
+# en: in a browser or the terminal
+new_tab.first = "i en browser eller terminalen"
+# en: “close this tab” closes it
+new_tab.does = "åbner en ny fane. “Close this tab” lukker den"
+
+# en: in a browser
+close_the_others.first = "i en browser"
+# en: only this one stays
+close_the_others.does = "lukker de andre faner, så kun denne er åben"
+
+# en: in a browser
+move_a_tab.first = "i en browser"
+# en: drags it there, and checks that it has arrived
+move_a_tab.does = "trækker fanen om bagest og tjekker, at den kom derhen"
+
+# en: with some open
+go_through_tabs.first = "når du har flere åbne"
+# en: shows you one after another
+go_through_tabs.does = "viser dig dine faner én efter én, tre sekunder hver"
+
+# en: with two windows of an app
+other_window.first = "når en app har to vinduer"
+
+# en: where there is one
+press_a_button.first = "der, hvor knappen er"
+
+[learn.messages]
+# en: Messages
+title = "Beskeder"
+
+# en: where you have a chat with Ana
+tell_somebody.first = "der, hvor du chatter med Ana"
+# en: writes it in her chat, and sends it
+tell_somebody.does = "skriver til Ana i jeres chat, at du er forsinket, og sender det"
+# en: Send “I’m late” to Ana
+tell_somebody.announces = "Sende “I’m late” til Ana"
+
+# en: with his message in front
+answer.first = "når hans besked er åben"
+
+# en: with three people or more
+write_to_each.first = "ved tre personer eller flere"
+# en: shows you all the messages, and one yes sends them
+write_to_each.does = "viser dig alle beskederne, og ét ja sender dem"
+
+# en: while it writes to several
+not_to.first = "mens den skriver til flere"
+# en: the others get theirs
+not_to.does = "theo får ingen besked, men de andre får deres"
+
+# en: With two Anas it asks which one, also at “At once”
+which_ana.does = "Hvis to hedder Anna, spørger den hvem, også ved “Straks”"
+
+[learn.write]
+# en: Write
+title = "Skriv"
+
+# en: where you can write
+write_for_me.first = "der, hvor du kan skrive"
+
+# en: where you can write
+dictate.first = "der, hvor du kan skrive"
+# en: word for word, up to two minutes
+dictate.does = "skriver det, du siger efter “type”, ord for ord, i op til to minutter"
+
+# en: where you wrote something
+add_to_it.first = "der, hvor du har skrevet noget"
+
+# en: after you dictated something
+send_it.first = "når du har dikteret noget"
+
+# en: In a form it knows what a list says, even one that looks empty
+reads_lists.does = "I formularer læser den også rullelister, der ser tomme ud"
+
+[learn.read]
+# en: Read and find
+title = "Læs og find"
+
+# en: tells you in a few words
+on_my_screen.does = "fortæller dig med få ord, hvad der er på skærmen"
+
+# en: looks it up, and tells you
+when_is.does = "slår det op og siger, hvornår det er"
+
+# en: after another question
+and_tomorrow.first = "efter et andet spørgsmål"
+# en: it knows what you talked about
+and_tomorrow.does = "spørg bare videre: Den husker, hvad I talte om"
+
+# en: points at it, and clicks nothing
+show_me.does = "peger på uret og klikker ikke på noget"
+
+# en: on a page with parts
+go_to_a_part.first = "på en side med afsnit"
+# en: “next section” goes on
+go_to_a_part.does = "går til afsnittet om priser. “Next section” går til det næste"
+
+# en: in a browser
+go_back.first = "i en browser"
+# en: “reload” loads the page again
+go_back.does = "går en side tilbage. “Reload” indlæser siden igen"
+
+# en: right after it
+again.first = "lige bagefter"
+# en: repeats the last scroll, volume or brightness
+again.does = "gentager det sidste: rulning, lydstyrke eller lysstyrke"
+
+[learn.mac]
+# en: Your Mac
+title = "Din Mac"
+
+# en: where there is one
+turn_on_a_switch.first = "hvor der er en til/fra-knap"
+# en: presses the switch, if it is off
+turn_on_a_switch.does = "slår det til, hvis det er slået fra"
+
+# en: while it plays
+pause_the_music.first = "mens der spiller musik"
+
+# en: on the screen of the Mac itself
+brightness.first = "på din Macs egen skærm"
+# en: “less brightness” dims it
+brightness.does = "gør skærmen lysere. “Less brightness” gør den mørkere"
+
+[learn.files]
+# en: Files
+title = "Filer"
+
+# en: in an app that has it
+press_in_a_menu.first = "i en app, der kan det"
+# en: finds it in the menus, and opens none
+press_in_a_menu.does = "vælger Eksporter som PDF i menuerne uden at åbne nogen af dem"
+
+# en: saves a picture of the screen
+take_a_picture.does = "gemmer et billede af skærmen"
+
+[learn.list]
+# en: Your list
+title = "Din liste"
+
+# en: shows you all of it
+what_is_on_it.does = "viser dig hele listen"
+
+[learn.remember]
+# en: Remember
+title = "Hukommelse"
+
+# en: goes by that from then on
+remember.does = "husker det og holder sig til det fremover"
+
+# en: does it like that every time
+from_now_on.does = "skriver formelt til Marta hver gang"
+
+# en: tells you all of it
+what_it_remembers.does = "fortæller dig alt, hvad den husker om dig"
+
+# en: after you told it
+forget_one.first = "når du har fortalt den det"
+# en: forgets just that
+forget_one.does = "glemmer, at du bruger Safari, og ikke andet"
+
+# en: to start anew
+forget_all.first = "for at begynde forfra"
+# en: asks you, and then forgets all of it
+forget_all.does = "spørger dig først og glemmer så det hele"
+
+# en: It keeps only what you tell it yourself
+only_what_you_say.does = "Den husker kun det, du selv fortæller den"
+
+# en: It never keeps a password, a code, a key or a card
+never_keeps.does = "Den husker aldrig en adgangskode, en kode, en nøgle eller et betalingskort"
+
+# en: It is in a file on your Mac, and goes to Claude with what you ask for
+where_it_is.does = "Det ligger i en fil på din Mac og sendes til Claude sammen med det, du beder om"
+
+# en: What it remembers allows nothing: before it pays, it still asks
+allows_nothing.does = "Det, den husker, giver den ikke lov til noget: Før den betaler, spørger den stadig"
+
+[learn.payments]
+# en: Payments
+title = "Betaling"
+
+# en: on the page of a shop
+buy.first = "på siden i en netbutik"
+# en: tells you how much and to whom, and waits
+buy.does = "fortæller dig, hvor meget det koster, og hvem der får pengene, og venter"
+# en: $14.90 / Café Nora
+buy.pays = "99,95 kr. / Café Nora"
+
+# en: at the last button of a shop
+buy_it.first = "ved den sidste knap i en webshop"
+
+# en: when it asks whether to pay
+yes_pay.first = "når den spørger, om den må betale"
+# en: only this pays, not a yes alone
+yes_pay.does = "kun det betaler: Et “yes” alene er ikke nok"
+
+# en: when it asks whether to pay
+pay_nothing.first = "når den spørger, om den må betale"
+# en: pays nothing, and stops there
+pay_nothing.does = "betaler ikke noget og stopper der"
+
+# en: “Yes to all” pays nothing: it asks all the same
+not_with_the_rest.does = "“Yes to all” betaler ikke noget: Det spørger den stadig om"
+
+# en: If the price changes while it waits, it asks again
+price_changes.does = "Hvis prisen ændrer sig, mens Dardo venter, spørger den igen"
+
+# en: “Paid” shows only when the shop confirms the order
+shows_paid.does = "“Betalt” vises først, når butikken bekræfter bestillingen"
+
+# en: It never pays a second time by itself: it asks you
+never_pays_again.does = "Den betaler aldrig to gange af sig selv: Den spørger dig"
+
+# en: To let it pay without asking, turn on Pay in Before it acts
+pays_without_asking.does = "Skal den betale uden at spørge? Slå Betale til under Før den gør noget"
+
+# en: Even then you have three seconds to say “cancel”
+can_be_stopped.does = "Selv da har du tre sekunder til at sige “cancel” (annuller)"
+
+[learn.long]
+# en: Long jobs
+title = "Lange opgaver"
+
+# en: with a note of steps in front
+steps_of_a_note.first = "hav en note med trin åben"
+# en: does its steps one by one, to the end
+steps_of_a_note.does = "udfører trinene i noten ét efter ét, helt til slut"
+
+# en: while it works on a list
+not_that_one.first = "mens den arbejder på en liste"
+# en: leaves that out, and does the rest
+not_that_one.does = "springer mælken over og gør resten"
+
+# en: after you stopped it
+go_on.first = "når du har stoppet den"
+# en: takes up its list where it was
+go_on.does = "fortsætter sin liste der, hvor den slap"
+
+# en: when you need your mouse
+behind_my_windows.first = "når du har brug for din mus"
+
+# en: Ask for three things or more, and a list shows how far it is
+three_things.does = "Bed om tre ting eller flere, så viser en liste, hvor langt den er"
+
+# en: What you ask for meanwhile waits its turn
+waits_its_turn.does = "Det, du beder om i mellemtiden, venter på sin tur"
+
+# en: Without internet it waits, and goes on when it is back
+without_internet.does = "Uden internet venter den og fortsætter, når det er tilbage"
+
+# en: It closes the pages that it opened to look something up
+closes_its_pages.does = "Den lukker de sider, den har åbnet for at slå noget op"
+
+[learn.claude]
+# en: Claude Code
+title = "Claude Code"
+
+# en: with Claude Code in front
+tell_it_more.first = "når Claude Code er forrest"
+# en: writes it there, and sends it
+tell_it_more.does = "skriver til Claude Code, at det skal køre testene, og sender det"
+
+# en: when Claude Code asks you
+tell_it_yes.first = "når Claude Code spørger dig"
+# en: answers its question
+tell_it_yes.does = "svarer ja på det, Claude Code spørger om"
+
+# en: with the terminal open
+tell_me_when_done.first = "når terminalen er åben"
+
+# en: with Claude Code in front
+when_it_finishes.first = "når Claude Code er forrest"
+
+# en: with the terminal open
+third_tab.first = "når terminalen er åben"
+
+# en: in the terminal
+go_to_third.first = "i terminalen"
+
+# en: in the terminal or a browser
+last_tab.first = "i terminalen eller en browser"
+# en: however many there are
+last_tab.does = "går til den sidste fane, uanset hvor mange der er"
+
+# en: It tells you once Claude Code has your message
+has_your_message.does = "Den siger til, når Claude Code har din besked"
+
+# en: Claude Code can ask it for things, if you allow it in General
+may_ask.does = "Claude Code kan bede den om ting, hvis du tillader det under Generelt"
+
+[learn.dardo]
+# en: Dardo
+title = "Dardo"
+
+# en: your last 200 requests, step by step
+history.does = "viser de sidste 200 ting, du har bedt om, trin for trin"
+
+# en: when there is one
+close_the_cards.first = "når der er et kort på skærmen"
+# en: clears what Dardo put on the screen
+close_the_cards.does = "fjerner det, Dardo har sat på skærmen"
+
+# en: Shift, Command and Space
+open_its_menu.says = "Skift, Kommando og mellemrum"
+# en: opens its menu, in any app
+open_its_menu.does = "åbner dens menu, uanset hvilken app du er i"
+
+# en: Point at a card: it stays, and you can copy it
+point_at_a_card.does = "Peg på et kort: Det bliver stående, og du kan kopiere det"
+
+# en: It is in your screenshots, until you turn that off in General
+in_screenshots.does = "Den er med på dine skærmbilleder, indtil du slår det fra under Generelt"
+
+# en: Dardo’s windows in 50 languages: choose yours in General
+its_languages.does = "Dardo på 50 sprog: Vælg dit i “Generelt”"
+
+# en: Your Claude usage in the menu bar: turn it on in General
+claude_usage.does = "Dit Claude-forbrug i menulinjen: Slå det til i “Generelt”"
+
+# en: It keeps itself up to date, while you are not using it
+updates.does = "Den opdaterer sig selv, mens du ikke bruger den"
+
+# en: It can keep your requests for 14 days, on your Mac
+keeps_requests.does = "Den kan gemme det, du beder om, i 14 dage på din Mac"
+
+# en: It can record your voice, to find out what it misheard
+records.does = "Den kan optage din stemme for at finde ud af, hvad den hørte forkert"
+
+# en: VoiceOver reads its answers and its buttons
+voice_over.does = "VoiceOver læser dens svar og knapper op"
+
 [news]
 # en: Older
 older = "Ældre"
-# en: New
-is_new = "Nyt"
-# en: Better
-is_better = "Bedre"
 
 # en: {number}, today
 today = "{number}, i dag"
@@ -1896,265 +2318,3 @@ today = "{number}, i dag"
 yesterday = "{number}, i går"
 # en: {number}, {date}
 dated = "{number}, {date}"
-
-[news."0.6.0"]
-# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
-new.others_think.does = "Dardo kan tænke med andre AI’er, f.eks. ChatGPT eller Gemini"
-# en: How to change it: “Models”, on Dardo’s page at GitHub
-new.how_to_change.does = "Sådan skifter du: “Models” på Dardos side på GitHub"
-# en: Dardo is tried with Claude: report what fails with yours
-new.tried_with_claude.does = "Dardo testes med Claude: Rapporter problemer med din AI"
-# en: Whoever thinks gets your words and screen, not your voice
-new.what_it_gets.does = "AI’en får dine ord og din skærm, ikke din stemme"
-# en: With an AI on this Mac, your screen stays here too
-new.on_this_mac.does = "Med en AI på denne Mac bliver også din skærm her"
-# en: A small AI is for single typed steps, not for your voice
-new.small_ones.does = "En lille AI er til ét skrevet trin ad gangen, ikke til din stemme"
-# en: If you change nothing, Claude thinks for Dardo as before
-new.nothing_changes.does = "Hvis du ikke ændrer noget, tænker Dardo med Claude som før"
-# en: After “don’t delete anything”, commands that delete wait too
-better.commands_wait = "Efter “don’t delete anything” venter også slettekommandoer"
-
-[news."0.5.8"]
-# en: The menu shows which Claude account pays
-new.whose_account.does = "Menuen viser, hvilken Claude-konto Dardo bruger"
-# en: Dardo no longer signs you out of Claude Code
-better.signs_nobody_out = "Dardo logger dig ikke længere ud af Claude Code"
-# en: A noise is no longer taken for your “yes”
-better.noise_is_no_yes = "Støj tæller ikke længere som dit “yes”"
-# en: If it didn’t hear your answer, the question says so
-better.says_not_heard = "Hvis Dardo ikke hørte dit svar, står det ved spørgsmålet"
-# en: A message that repeats asks for one “yes”, not one each time
-better.one_yes = "En besked, der gentages, kræver kun ét “yes”"
-# en: “Remember that…” is kept in your own words
-better.remembers = "“Remember that…” gemmes med dine egne ord"
-# en: “Work behind my windows” is in Settings, under General
-better.works_behind = "“Arbejd bag mine vinduer” er i Indstillinger under “Generelt”"
-# en: With it on, Claude sees the app behind your windows
-better.sees_behind = "Når det er slået til, ser Claude appen bag dine vinduer"
-# en: A report leaves out what Dardo remembers of you
-better.report_leaves_out = "En problemrapport udelader det, Dardo husker om dig"
-
-[news."0.5.6"]
-# en: Writing about payments in Google Docs is no longer a payment
-better.only_writes = "At skrive om betalinger i Google Docs er ingen betaling"
-# en: What repeats waits when your Claude plan is used up
-better.waits_for_plan = "Er din Claude-kvote brugt, venter det, der gentages"
-# en: What keeps failing stops after half an hour and tells you
-better.gives_up = "Det, der bliver ved at fejle, stopper efter en halv time"
-# en: What it has found stays until you have read it
-better.stays_unread = "Det, den finder, bliver, til du har læst det"
-
-[news."0.5.5"]
-# en: Show me the list
-new.show_list.says = "Show me the list"
-# en: Shows every step, and goes on working
-new.show_list.does = "Viser alle trin og arbejder videre"
-# en: During a long task
-new.show_list.first = "Under en lang opgave"
-# en: Rest the pointer on the bar: the list opens, and it waits
-new.rest_on_it.does = "Hold markøren på bjælken: listen vises, og Dardo venter"
-# en: The bar says who it writes to, not what
-better.to_whom = "Bjælken siger, hvem den skriver til, ikke hvad"
-
-[news."0.5.4"]
-# en: Every 10 minutes, see if Ana wrote
-new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
-# en: Tells you once she has
-new.every_so_often.does = "Siger til, når hun har"
-# en: With her chat open
-new.every_so_often.first = "Med hendes chat åben"
-# en: Every 50 minutes, tell me to get up
-new.remind_me.says = "Every 50 minutes, tell me to get up"
-# en: Until you say “stop”
-new.remind_me.does = "Indtil du siger “stop”"
-# en: With anything you like
-new.remind_me.first = "Med hvad du vil"
-# en: A ring in the menu bar shows when it is due: click it
-new.its_ring.does = "En ring i menulinjen viser hvornår: klik på den"
-# en: Your Claude usage is now the number that /usage shows
-better.same_usage = "Dit Claude-forbrug er nu det tal, som /usage viser"
-
-[news."0.5.3"]
-# en: A bar at the top shows the step a long task is at
-better.bar = "En bjælke øverst viser, hvor langt en lang opgave er"
-# en: Press that bar to see the whole list
-better.opens = "Tryk på bjælken for at se hele listen"
-
-[news."0.5.2"]
-# en: Saving a card or deleting a user is no longer a payment
-better.no_payment = "At gemme et kort eller slette en bruger er ingen betaling"
-# en: If it isn’t sure you said “yes, pay”, it asks again
-better.misheard_yes = "Er den ikke sikker på dit “yes, pay”, spørger den igen"
-# en: A page to sign in no longer holds Dardo up
-better.signs_in = "En login-side stopper ikke længere Dardo"
-# en: Say “save my birthday” and it remembers it
-better.saves_it = "Sig “save my birthday”, så husker den det"
-
-[news."0.5.1"]
-# en: “Not to Ana, Theo or Ada” takes all three off the list
-better.takes_off_three = "“Not to Ana, Theo or Ada” tager alle tre af listen"
-# en: If it may be paid already, the next try waits for “yes, pay”
-better.may_be_paid_waits = "Er der måske allerede betalt, venter den på dit “yes, pay”"
-# en: Claude sees no card number in a tab that comes back, either
-better.card_in_a_tab = "Går du tilbage til en fane, ser Claude ikke kortnummeret"
-# en: It doesn’t ask for a password that your browser filled in
-better.browser_filled_it = "Spørger ikke om en adgangskode, som browseren har udfyldt"
-# en: It hides passwords and cards on pages in 29 more languages
-better.secrets_elsewhere = "Skjuler adgangskoder og kort på sider på yderligere 29 sprog"
-# en: A question and its buttons are always in one language
-better.one_language = "Et spørgsmål og dets knapper er altid på samme sprog"
-
-[news."0.5.0"]
-# en: Dardo’s windows in 50 languages: choose yours in General
-new.languages.does = "Dardo på 50 sprog: Vælg dit i “Generelt”"
-# en: “Yes to all” works in all 14 languages that it hears
-better.yes_to_all = "“Yes to all” virker på alle 14 sprog, som Dardo hører"
-
-[news."0.4.89"]
-# en: Claude no longer sees cards or passwords in windows behind
-better.no_secrets_behind = "Claude ser ikke bankkort og adgangskoder i vinduer bagved"
-# en: Your tick at “I’m not a robot” counts in a window behind, too
-better.robot_behind = "“Jeg er ikke en robot”: Krydset tæller også i et vindue bagved"
-
-[news."0.4.88"]
-# en: Done
-new.done.says = "Done"
-# en: It goes on from there
-new.done.does = "Den fortsætter derfra"
-# en: When it shows you what only you can do
-new.done.first = "Når den viser dig noget, som kun du kan gøre"
-# en: “I’m not a robot”: you tick it, and Dardo does the rest
-better.not_a_robot = "“Jeg er ikke en robot”: Du sætter krydset, Dardo klarer resten"
-# en: In the app you use, Claude no longer sees cards or passwords
-better.sees_no_secrets = "I den aktive app er bankkort og adgangskoder skjult for Claude"
-# en: If a payment fails, the next try waits for your “yes, pay”
-better.next_try_waits = "Mislykkes en betaling, venter næste forsøg på dit “yes, pay”"
-# en: So does a price that changes again and again
-better.moving_price_waits = "Den venter også, hvis prisen ændrer sig igen og igen"
-
-[news."0.4.87"]
-# en: Your Claude usage in the menu bar: turn it on in General
-new.claude_usage.does = "Dit Claude-forbrug i menulinjen: Slå det til i “Generelt”"
-# en: The arrow shows when Dardo thinks, also between two steps
-better.arrow_thinks = "Pilen viser, når Dardo tænker, også mellem to trin"
-# en: In a form it knows what a list says, even one that looks empty
-better.reads_lists = "I formularer læser den også rullelister, der ser tomme ud"
-
-[news."0.4.86"]
-# en: Buy it
-new.buy_it.says = "Buy it"
-# en: A card: how much, and which shop
-new.buy_it.does = "En lille boks på skærmen med beløb og butik"
-# en: At the last button of a shop
-new.buy_it.first = "Ved den sidste knap i en webshop"
-# en: Only “yes, pay” pays: after a “yes” alone the words nod
-better.only_yes_pay = "Kun “yes, pay” betaler: Ved et “yes” alene vipper teksten bare"
-# en: If the price changes while it waits, it asks again
-better.price_changes = "Hvis prisen ændrer sig, mens Dardo venter, spørger den igen"
-# en: “Paid” shows only when the shop confirms the order
-better.shows_paid = "“Betalt” vises først, når butikken bekræfter bestillingen"
-
-[news."0.4.85"]
-# en: Go to the third
-new.go_to_third.says = "Go to the third"
-# en: That tab: its number is enough
-new.go_to_third.does = "Går til den fane: Nummeret er nok"
-# en: In the terminal
-new.go_to_third.first = "I terminalen"
-# en: Go to the next one
-new.go_to_next.says = "Go to the next one"
-# en: “Go to the previous one” goes back
-new.go_to_next.does = "“Go to the previous one” går tilbage"
-# en: After going to a tab
-new.go_to_next.first = "Når du har skiftet fane"
-# en: It never pays a second time by itself: it asks you
-better.never_pays_again = "Den betaler aldrig to gange af sig selv: Den spørger dig"
-# en: A tab by its number: “tab three”, in all 14 languages
-better.tab_by_number = "Sig fanens nummer: “tab three”, på de 14 sprog, Dardo forstår"
-# en: After a search it goes on at once
-better.after_a_search = "Efter en søgning fortsætter den med det samme"
-
-[news."0.4.84"]
-# en: With two Anas it asks which one, also at “At once”
-better.which_ana = "Hvis to hedder Anna, spørger den hvem, også ved “Straks”"
-
-[news."0.4.83"]
-# en: Yes to all
-new.yes_to_all.says = "Yes to all"
-# en: It asks no more about that request
-new.yes_to_all.does = "Den spørger ikke mere om den opgave"
-# en: When it asks too much
-new.yes_to_all.first = "Når den spørger for meget"
-# en: “At once” no longer stops to ask at each step
-better.at_once_no = "“Straks” stopper ikke længere for at spørge ved hvert trin"
-# en: “Pay” in what you dictate to Claude is no payment any more
-better.pay_dictate_claude = "“Pay” i det, du dikterer til Claude, er ikke længere en betaling"
-# en: What you think of Claude’s work gets there with no question
-better.what_you_think = "Din mening om Claudes arbejde når frem, uden at den spørger"
-# en: It fills in Figma’s number fields without a stop at each
-better.fills_figma_s = "Den udfylder talfelter i Figma uden at stoppe ved hvert af dem"
-
-[news."0.4.82"]
-# en: Do what this note says
-new.this_note_says.says = "Do what this note says"
-# en: Step by step, to its end
-new.this_note_says.does = "Alt, hvad der står, trin for trin"
-# en: With a note of steps in front
-new.this_note_says.first = "Hav en note med trin åben"
-# en: Write to each of these people
-new.write_each_these.says = "Write to each of these people"
-# en: One yes for all of them
-new.write_each_these.does = "Ét “yes” for dem alle"
-# en: With three people or more
-new.write_each_these.first = "Ved tre personer eller flere"
-# en: After a stop, “go on” takes up its list where it was
-better.after_stop_go = "Efter et stop fortsætter “go on” listen, hvor den slap"
-# en: After six tries that fail it stops, and says at what
-better.after_six_tries = "Efter seks mislykkede forsøg stopper den og siger, hvor"
-# en: Its list has up to 40 steps, and says which it left out
-better.list_up_40 = "Dens liste har op til 40 trin, og den siger, hvad der mangler"
-
-[news."0.4.81"]
-# en: Short orders run at once in all 14 languages
-new.short_orders_run.does = "Korte kommandoer virker straks på de 14 sprog, den forstår"
-# en: “Onglet suivant” and “Nächster Tab” need no Claude
-better.onglet_suivant_nachster = "“Onglet suivant” og “Nächster Tab” klares uden Claude"
-# en: “Ouvre Notes” opens the app as soon as you have said it
-better.ouvre_notes_opens = "“Ouvre Notes” åbner appen, så snart du har sagt det"
-
-[news."0.4.80"]
-# en: All of Dardo is in one window, with a list
-new.all_dardo_window.does = "Hele Dardo er i ét vindue med en liste"
-# en: What you can say, and what is new, each on a page
-new.can_say_new.does = "Hvad du kan sige, og hvad der er nyt, på hver sin side"
-# en: What it shows can be in English or in Spanish
-new.shows_can_english.does = "Det, den viser, kan være på engelsk eller spansk"
-# en: Your list stays small in the corner
-new.list_stays_small.does = "Din liste bliver i hjørnet i lille format"
-# en: “Yes”, “no” and “stop” work in 14 languages
-new.yes_stop_work.does = "“Yes”, “no” og “stop” virker på 14 sprog"
-# en: Remember that I use Safari
-new.remember_use_safari.says = "Remember that I use Safari"
-# en: It goes by that from then on
-new.remember_use_safari.does = "Det holder den sig til fremover"
-# en: With what it should know
-new.remember_use_safari.first = "Med det, den skal vide"
-# en: Turn on Wi-Fi
-new.turn_wi_fi.says = "Turn on Wi-Fi"
-# en: Presses the switch, if it is off
-new.turn_wi_fi.does = "Slår det til, hvis det er slået fra"
-# en: Where there is one
-new.turn_wi_fi.first = "Hvor der er en til/fra-knap"
-# en: Before it pays it asks, and only “yes, pay” is a yes
-better.before_pays_asks = "Den spørger, før den betaler, og kun “yes, pay” er et ja"
-# en: To send, to pay and to type passwords: a switch for each
-better.send_pay_type = "At sende, betale og skrive adgangskoder: hver sin til/fra-knap"
-# en: Menus go by their name, too: “press Export”
-better.menus_go_their = "Menupunkter kan også vælges ved navn: “press Export”"
-# en: A button is found by the first line of what it says
-better.button_found_first = "Den finder en knap ud fra den første linje, der står på den"
-# en: “Open the camera settings” opens that page of Privacy
-better.open_camera_settings = "“Open the camera settings” åbner Anonymitet > Kamera"
-# en: It waits for a slow page before it says “not sent”
-better.waits_slow_page = "Den venter på en langsom side, før den siger “ikke sendt”"

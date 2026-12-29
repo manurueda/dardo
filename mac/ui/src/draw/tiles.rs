@@ -1,10 +1,10 @@
 //! Several things, each on a tile. The one that they open has a sheet for
 //! itself, and the others are a list beside that.
 
-use std::cell::{Cell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 
 use dardo_lines::itself::ONLY_SHOWS;
-use dardo_stage::Scroll;
+use dardo_stage::{Scroll, Still};
 use objc2::rc::Retained;
 use objc2::{MainThreadMarker, MainThreadOnly, define_class, msg_send};
 use objc2_app_kit::{
@@ -21,18 +21,21 @@ use super::mirror::{right, seen};
 use super::plates::ROUND;
 use super::shapes::area;
 use super::sheet::{Floor, Sheet};
+use super::still::{EDGE, StillView, TILE};
 use super::target::{Act, Target};
 use super::tile::{NAME, SIZE, is_whole};
-use crate::page::{Do, Kind, Look, Tile, Tiles};
+use crate::page::{Do, Kind, Look, Tile, Tiles, Under};
 
 /// Between two tiles, and between two of the list.
 const BETWEEN: f64 = 12.0;
 const LISTED: f64 = 4.0;
 /// So many are in a row.
 const ACROSS: usize = 3;
+/// The first one, when there would be one alone in the last row.
+const WIDE: NSSize = NSSize::new(ACROSS as f64 * (SIZE.width + BETWEEN) - BETWEEN, SIZE.height);
 /// The sheet, beside the list. What is on it keeps this distance to its edges.
 const SHEET: Floor = Floor {
-    width: ACROSS as f64 * (SIZE.width + BETWEEN) - BETWEEN - NAME.width - BETWEEN,
+    width: WIDE.width - NAME.width - BETWEEN,
     top: 12.0,
     bottom: 26.0,
     edge: 0.0,
@@ -45,7 +48,7 @@ define_class!(
     // SAFETY: nothing else of what NSView does is changed.
     #[unsafe(super(NSView))]
     #[thread_kind = MainThreadOnly]
-    struct Ground;
+    pub struct Ground;
 
     impl Ground {
         #[unsafe(method(isFlipped))]
@@ -192,6 +195,9 @@ struct Buttons {
     free: Free,
     face: Face,
     all: RefCell<Vec<(Retained<Button>, Retained<Target>)>>,
+    /// On the first tile, while that is as wide as three.
+    still: OnceCell<Retained<StillView>>,
+    is_wide: Cell<bool>,
     act: Act,
 }
 
@@ -214,12 +220,19 @@ impl Buttons {
             free,
             face,
             all: RefCell::default(),
+            still: OnceCell::new(),
+            is_wide: Cell::new(false),
             act: act.clone(),
         }
     }
 
     fn show(&self, name: &str, tiles: &[Tile], open: Option<usize>, press: &Do<usize>) {
         self.on.setAccessibilityLabel(Some(&NSString::from_str(name)));
+        let still = match tiles.first().map(|tile| &tile.under) {
+            Some(Under::Seen(_, still)) if self.face == Face::Tile && tiles.len() % ACROSS == 1 => Some(still),
+            _ => None,
+        };
+        self.is_wide.set(still.is_some());
         let mut all = self.all.borrow_mut();
         let stay = tiles.len().min(all.len());
         for (gone, _) in all.drain(stay..) {
@@ -259,11 +272,33 @@ impl Buttons {
             button.setFrame(seen(&self.on, self.width, there));
         }
         self.on.setFrameSize(NSSize::new(self.width, end + self.free.bottom));
+        if let Some(still) = still {
+            self.see(still);
+        } else if let Some(view) = self.still.get() {
+            view.setHidden(true);
+        }
+    }
+
+    fn see(&self, still: &Still) {
+        let view = self.still.get_or_init(|| {
+            let view = StillView::new(TILE, TILE.width, self.on.mtm());
+            self.on.addSubview(&view);
+            view
+        });
+        view.setHidden(false);
+        view.show(still);
+        let (tile, NSSize { width, height }) = (self.place(0), TILE);
+        let there = area(tile.max().x - EDGE - width, tile.min().y + EDGE, width, height);
+        view.setFrame(seen(&self.on, self.width, there));
     }
 
     fn place(&self, place: usize) -> NSRect {
         let (row, column, size, between) = match self.face {
-            Face::Tile => (place / ACROSS, place % ACROSS, SIZE, BETWEEN),
+            Face::Tile if self.is_wide.get() && place == 0 => (0, 0, WIDE, BETWEEN),
+            Face::Tile => {
+                let place = if self.is_wide.get() { place + ACROSS - 1 } else { place };
+                (place / ACROSS, place % ACROSS, SIZE, BETWEEN)
+            }
             _ => (place, 0, NAME, LISTED),
         };
         let left = self.free.edge + column as f64 * (size.width + between);
@@ -312,7 +347,7 @@ impl Buttons {
     }
 }
 
-fn ground(mtm: MainThreadMarker) -> Retained<Ground> {
+pub fn ground(mtm: MainThreadMarker) -> Retained<Ground> {
     // SAFETY: `init` of an NSView.
     unsafe { msg_send![Ground::alloc(mtm), init] }
 }

@@ -7,6 +7,7 @@ use std::rc::Rc;
 use dardo_app::Settings;
 use dardo_app::words::how_often;
 use dardo_language::{Around, Written, texts};
+use dardo_stage::Still;
 use dardo_stage::keys::Keys;
 
 use super::{Phrase, Sign};
@@ -66,6 +67,8 @@ pub enum Kind {
     Dart,
     /// All of a line about something that one can say.
     Phrase(Phrase),
+    /// What there is to see of that on the screen.
+    Still(Still),
 }
 
 /// One of a choice.
@@ -290,6 +293,10 @@ pub fn often(every: u32, shown_in: Option<Written>, set: impl Fn(u32, &mut Own) 
 
 pub fn dart() -> Control {
     unnamed(Kind::Dart)
+}
+
+pub fn still(still: Still) -> Control {
+    unnamed(Kind::Still(still))
 }
 
 /// For a control of one setting: what they give it goes there.

@@ -46,6 +46,8 @@ pub enum Sign {
     Record,
 
     Find,
+    // Before what one can try, and once they have.
+    Ring,
     Tick,
 
     // Of what one can say.
@@ -63,7 +65,7 @@ pub enum Sign {
 
 impl Sign {
     #[cfg(test)]
-    pub const ALL: [Sign; 35] = [
+    pub const ALL: [Sign; 36] = [
         Sign::Spark,
         Sign::Gift,
         Sign::Words,
@@ -89,6 +91,7 @@ impl Sign {
         Sign::Press,
         Sign::Record,
         Sign::Find,
+        Sign::Ring,
         Sign::Tick,
         Sign::Voice,
         Sign::Tabs,

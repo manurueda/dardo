@@ -1827,13 +1827,435 @@ select_all = "เลือกทั้งหมด"
 # en: Close
 close = "ปิด"
 
+[learn]
+# en: Try it
+try_it = "ลองดู"
+# en: Nothing has these words
+none_found = "ไม่พบรายการที่มีคำเหล่านี้"
+# en: Good to know
+facts = "เรื่องน่ารู้"
+
+[learn.talk]
+# en: Talk and stop
+title = "พูดและสั่งหยุด"
+
+# en: while it works
+stop.first = "ขณะที่ Dardo ทำงานอยู่"
+# en: leaves all that it is doing
+stop.does = "หยุดทุกอย่างที่กำลังทำอยู่"
+
+# en: Control twice
+hold_them.says = "Control สองครั้ง"
+
+# en: in its countdown, or when it asks
+cancel.first = "ตอนนับถอยหลัง หรือเมื่อ Dardo ถาม"
+# en: sends, deletes or pays nothing
+cancel.does = "ยกเลิก: ไม่ส่ง ไม่ลบ และไม่จ่ายเงิน"
+
+# en: when it asks you
+yes.first = "เมื่อ Dardo ถามคุณ"
+
+# en: when it asks too much
+yes_to_all.first = "เมื่อ Dardo ถามบ่อยเกินไป"
+# en: Delete “April invoice”
+yes_to_all.asks = "จะลบ “ใบแจ้งหนี้เดือนเมษายน”"
+
+# en: when it shows you what only you can do
+done.first = "เมื่อ Dardo ชี้ให้ดูสิ่งที่คุณต้องทำเอง"
+
+# en: when you talk to somebody else
+stop_listening.first = "เมื่อคุณคุยกับคนอื่น"
+# en: turns its microphone off, until you turn it on again
+stop_listening.does = "ปิดไมค์จนกว่าคุณจะเปิดอีกครั้ง"
+
+# en: Control twice
+control_twice.says = "Control สองครั้ง"
+# en: turns its microphone off, or on again
+control_twice.does = "ปิดไมค์ หรือเปิดอีกครั้ง"
+
+# en: after something failed
+report.first = "หลังจากมีอะไรไม่สำเร็จ"
+# en: writes what went wrong, for you to send
+report.does = "เขียนรายงานว่าอะไรผิดพลาด ไว้ให้คุณส่ง"
+
+# en: Just talk: it listens from the start
+just_talk.does = "พูดได้เลย Dardo ฟังอยู่ตั้งแต่แรก"
+
+# en: It can listen only while you hold the keys: see General
+only_the_keys.does = "ฟังเฉพาะตอนที่คุณกดปุ่มค้างไว้ก็ได้ ตั้งได้ที่หน้า “ทั่วไป”"
+
+# en: Touch the mouse or the keyboard, and it stops
+touch.does = "แตะเมาส์หรือแป้นพิมพ์ แล้ว Dardo จะหยุด"
+
+# en: Before it does what you did not ask for, it waits, so that you can cancel
+waits_first.does = "ก่อนทำสิ่งที่คุณไม่ได้ขอ Dardo จะรอ เผื่อคุณอยากยกเลิก"
+
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+not_a_robot.does = "“ฉันไม่ใช่โปรแกรมอัตโนมัติ”: คุณเป็นคนติ๊ก ที่เหลือ Dardo ทำให้"
+
+# en: It hears nothing while you are on a call
+on_a_call.does = "ไม่ได้ยินอะไรเลยขณะที่คุณคุยสายอยู่"
+
+# en: It understands 14 languages, and answers in yours
+languages.does = "เข้าใจ 14 ภาษา (ยังไม่มีภาษาไทย) และตอบเป็นภาษาที่คุณพูด"
+
+[learn.apps]
+# en: Apps and tabs
+title = "แอปและแถบ"
+
+# en: goes to it if it is open
+open_an_app.does = "เปิดแอปโน้ต หรือไปที่แอปนั้นถ้าเปิดอยู่แล้ว"
+
+# en: when you have it open
+go_to_a_tab.first = "เมื่อเปิดแถบนั้นไว้แล้ว"
+# en: whichever app has it
+go_to_a_tab.does = "ไปที่แถบชื่อ Budget ไม่ว่าจะอยู่ในแอปไหน"
+
+# en: in an app with tabs
+next_tab.first = "ในแอปที่มีแถบ"
+# en: “previous tab” goes back
+next_tab.does = "ไปแถบถัดไป พูดว่า “previous tab” (แถบก่อนหน้า) เพื่อย้อนกลับ"
+
+# en: after going to a tab
+go_to_next.first = "หลังจากไปที่แถบหนึ่งแล้ว"
+# en: “go to the previous one” goes back
+go_to_next.does = "“Go to the previous one” คือย้อนกลับ"
+
+# en: in a browser or the terminal
+new_tab.first = "ในเบราว์เซอร์หรือเทอร์มินัล"
+# en: “close this tab” closes it
+new_tab.does = "เปิดแถบใหม่ พูดว่า “close this tab” (ปิดแถบนี้) เพื่อปิด"
+
+# en: in a browser
+close_the_others.first = "ในเบราว์เซอร์"
+# en: only this one stays
+close_the_others.does = "ปิดแถบอื่นทั้งหมด เหลือไว้แค่แถบนี้"
+
+# en: in a browser
+move_a_tab.first = "ในเบราว์เซอร์"
+# en: drags it there, and checks that it has arrived
+move_a_tab.does = "ลากแถบนี้ไปไว้ท้ายสุด แล้วตรวจดูว่าไปถึงแล้ว"
+
+# en: with some open
+go_through_tabs.first = "เมื่อเปิดไว้หลายแถบ"
+# en: shows you one after another
+go_through_tabs.does = "แสดงให้ดูทีละแถบ แถบละสามวินาที"
+
+# en: with two windows of an app
+other_window.first = "เมื่อแอปหนึ่งมีสองหน้าต่าง"
+
+# en: where there is one
+press_a_button.first = "เมื่อมีปุ่มนี้บนหน้าจอ"
+
+[learn.messages]
+# en: Messages
+title = "ข้อความ"
+
+# en: where you have a chat with Ana
+tell_somebody.first = "ในแอปที่มีแชทกับ Ana"
+# en: writes it in her chat, and sends it
+tell_somebody.does = "เขียนในแชทกับ Ana ว่าคุณจะไปสาย แล้วส่งให้"
+# en: Send “I’m late” to Ana
+tell_somebody.announces = "จะส่ง “I’m late” ถึง Ana"
+
+# en: with his message in front
+answer.first = "เมื่อข้อความของเขาอยู่ข้างหน้า"
+
+# en: with three people or more
+write_to_each.first = "เมื่อมีสามคนขึ้นไป"
+# en: shows you all the messages, and one yes sends them
+write_to_each.does = "ให้ดูข้อความทั้งหมดก่อน แล้วส่งเมื่อคุณตอบ “yes” (ใช่) ครั้งเดียว"
+
+# en: while it writes to several
+not_to.first = "ขณะที่กำลังเขียนถึงหลายคน"
+# en: the others get theirs
+not_to.does = "ไม่ส่งให้ Theo แต่คนอื่นๆ ยังได้รับ"
+
+# en: With two Anas it asks which one, also at “At once”
+which_ana.does = "ถ้ามีคนชื่อแอนสองคน จะถามว่าคนไหน แม้เลือก “ทำทันที” ไว้"
+
+[learn.write]
+# en: Write
+title = "เขียน"
+
+# en: where you can write
+write_for_me.first = "ในที่ที่พิมพ์ข้อความได้"
+
+# en: where you can write
+dictate.first = "ในที่ที่พิมพ์ข้อความได้"
+# en: word for word, up to two minutes
+dictate.does = "พิมพ์ “I’ll be late” ให้ตรงทุกคำ พูดได้นานถึงสองนาที"
+
+# en: where you wrote something
+add_to_it.first = "ในที่ที่คุณเขียนอะไรไว้แล้ว"
+
+# en: after you dictated something
+send_it.first = "หลังจากพูดให้พิมพ์ข้อความ"
+
+# en: In a form it knows what a list says, even one that looks empty
+reads_lists.does = "รู้ว่ารายการแบบเลื่อนลงในแบบฟอร์มเลือกอะไรไว้ แม้ดูเหมือนว่างเปล่า"
+
+[learn.read]
+# en: Read and find
+title = "อ่านและค้นหา"
+
+# en: tells you in a few words
+on_my_screen.does = "บอกสั้นๆ ว่ามีอะไรบนหน้าจอ"
+
+# en: looks it up, and tells you
+when_is.does = "หาแล้วบอกว่านัดกินมื้อเที่ยงกับ Marta คือเมื่อไหร่"
+
+# en: after another question
+and_tomorrow.first = "หลังจากถามอย่างอื่น"
+# en: it knows what you talked about
+and_tomorrow.does = "ถามต่อถึงวันพรุ่งนี้ Dardo รู้ว่าคุยเรื่องอะไรอยู่"
+
+# en: points at it, and clicks nothing
+show_me.does = "ชี้ให้ดูว่านาฬิกาอยู่ตรงไหน โดยไม่คลิกอะไร"
+
+# en: on a page with parts
+go_to_a_part.first = "ในหน้าที่แบ่งเป็นส่วนๆ"
+# en: “next section” goes on
+go_to_a_part.does = "ไปที่ส่วนที่พูดถึงราคา พูดว่า “next section” (ส่วนถัดไป) เพื่อไปต่อ"
+
+# en: in a browser
+go_back.first = "ในเบราว์เซอร์"
+# en: “reload” loads the page again
+go_back.does = "กลับไปหน้าก่อนหน้า พูดว่า “reload” (โหลดใหม่) เพื่อโหลดหน้านั้นอีกครั้ง"
+
+# en: right after it
+again.first = "ทันทีหลังจากนั้น"
+# en: repeats the last scroll, volume or brightness
+again.does = "เลื่อน ปรับเสียง หรือปรับความสว่างซ้ำแบบเมื่อกี้"
+
+[learn.mac]
+# en: Your Mac
+title = "Mac ของคุณ"
+
+# en: where there is one
+turn_on_a_switch.first = "ในหน้าจอที่มีสวิตช์นี้"
+# en: presses the switch, if it is off
+turn_on_a_switch.does = "กดสวิตช์เพื่อเปิด Wi-Fi ถ้าปิดอยู่"
+
+# en: while it plays
+pause_the_music.first = "ขณะที่เพลงเล่นอยู่"
+
+# en: on the screen of the Mac itself
+brightness.first = "บนหน้าจอของ Mac เอง"
+# en: “less brightness” dims it
+brightness.does = "เพิ่มความสว่าง พูดว่า “less brightness” (ลดความสว่าง) เพื่อหรี่ลง"
+
+[learn.files]
+# en: Files
+title = "ไฟล์"
+
+# en: in an app that has it
+press_in_a_menu.first = "ในแอปที่มีเมนูนี้"
+# en: finds it in the menus, and opens none
+press_in_a_menu.does = "หา “ส่งออกเป็น PDF” ในเมนูและกดให้ โดยไม่เปิดเมนู"
+
+# en: saves a picture of the screen
+take_a_picture.does = "บันทึกภาพหน้าจอเป็นไฟล์"
+
+[learn.list]
+# en: Your list
+title = "รายการของคุณ"
+
+# en: shows you all of it
+what_is_on_it.does = "แสดงรายการของคุณทั้งหมด"
+
+[learn.remember]
+# en: Remember
+title = "สิ่งที่ให้จำ"
+
+# en: goes by that from then on
+remember.does = "จำไว้ว่าคุณใช้ Safari และทำตามนั้นตั้งแต่นั้นมา"
+
+# en: does it like that every time
+from_now_on.does = "เขียนถึง Marta อย่างเป็นทางการทุกครั้ง"
+
+# en: tells you all of it
+what_it_remembers.does = "บอกทุกอย่างที่จำไว้เกี่ยวกับคุณ"
+
+# en: after you told it
+forget_one.first = "หลังจากบอกให้จำแล้ว"
+# en: forgets just that
+forget_one.does = "ลืมแค่เรื่องที่คุณใช้ Safari"
+
+# en: to start anew
+forget_all.first = "เมื่ออยากเริ่มใหม่ทั้งหมด"
+# en: asks you, and then forgets all of it
+forget_all.does = "ถามคุณก่อน แล้วจึงลืมทุกอย่างที่จำไว้"
+
+# en: It keeps only what you tell it yourself
+only_what_you_say.does = "จำเฉพาะสิ่งที่คุณบอกเองเท่านั้น"
+
+# en: It never keeps a password, a code, a key or a card
+never_keeps.does = "ไม่จำรหัสผ่าน รหัสยืนยัน คีย์ หรือหมายเลขบัตรเด็ดขาด"
+
+# en: It is in a file on your Mac, and goes to Claude with what you ask for
+where_it_is.does = "สิ่งที่จำไว้อยู่ในไฟล์บน Mac ของคุณ และส่งไปให้ Claude พร้อมกับสิ่งที่คุณขอ"
+
+# en: What it remembers allows nothing: before it pays, it still asks
+allows_nothing.does = "สิ่งที่จำไว้ไม่ใช่การอนุญาต ก่อนจ่ายเงินก็ยังถามอยู่ดี"
+
+[learn.payments]
+# en: Payments
+title = "การจ่ายเงิน"
+
+# en: on the page of a shop
+buy.first = "ในหน้าเว็บของร้านค้า"
+# en: tells you how much and to whom, and waits
+buy.does = "ไปซื้อกาแฟให้ บอกว่าต้องจ่ายเท่าไหร่ ให้ใคร แล้วรอคำตอบ"
+# en: $14.90 / Café Nora
+buy.pays = "฿390 / Café Nora"
+
+# en: at the last button of a shop
+buy_it.first = "เมื่อถึงปุ่มสุดท้ายของร้าน"
+
+# en: when it asks whether to pay
+yes_pay.first = "เมื่อ Dardo ถามว่าจะจ่ายไหม"
+# en: only this pays, not a yes alone
+yes_pay.does = "จ่ายเมื่อพูดแบบนี้เท่านั้น แค่ “yes” (ใช่) จะยังไม่จ่าย"
+
+# en: when it asks whether to pay
+pay_nothing.first = "เมื่อ Dardo ถามว่าจะจ่ายไหม"
+# en: pays nothing, and stops there
+pay_nothing.does = "ไม่จ่ายอะไรเลย และหยุดตรงนั้น"
+
+# en: “Yes to all” pays nothing: it asks all the same
+not_with_the_rest.does = "“Yes to all” (ตกลงทุกอย่าง) ไม่รวมการจ่ายเงิน Dardo ยังถามอยู่ดี"
+
+# en: If the price changes while it waits, it asks again
+price_changes.does = "ถ้าราคาเปลี่ยนระหว่างรอคำตอบ จะถามใหม่อีกครั้ง"
+
+# en: “Paid” shows only when the shop confirms the order
+shows_paid.does = "“จ่ายเงินแล้ว” จะขึ้นเมื่อร้านยืนยันคำสั่งซื้อแล้วเท่านั้น"
+
+# en: It never pays a second time by itself: it asks you
+never_pays_again.does = "จะไม่จ่ายเงินซ้ำเองเด็ดขาด แต่จะถามคุณก่อน"
+
+# en: To let it pay without asking, turn on Pay in Before it acts
+pays_without_asking.does = "ถ้าอยากให้จ่ายโดยไม่ถาม ให้เปิด “จ่ายเงิน” ใน “ก่อนลงมือทำ”"
+
+# en: Even then you have three seconds to say “cancel”
+can_be_stopped.does = "ถึงอย่างนั้นก็ยังมีเวลาสามวินาทีให้พูดว่า “cancel” (ยกเลิก)"
+
+[learn.long]
+# en: Long jobs
+title = "งานหลายขั้นตอน"
+
+# en: with a note of steps in front
+steps_of_a_note.first = "เปิดโน้ตที่มีขั้นตอนไว้ข้างหน้า"
+# en: does its steps one by one, to the end
+steps_of_a_note.does = "ทำตามที่โน้ตนี้บอก ทีละขั้นตอนจนจบ"
+
+# en: while it works on a list
+not_that_one.first = "ขณะที่กำลังทำตามรายการ"
+# en: leaves that out, and does the rest
+not_that_one.does = "ข้ามเรื่องนมไป แล้วทำที่เหลือต่อ"
+
+# en: after you stopped it
+go_on.first = "หลังจากคุณสั่งหยุด"
+# en: takes up its list where it was
+go_on.does = "ทำรายการต่อจากจุดเดิม"
+
+# en: when you need your mouse
+behind_my_windows.first = "เมื่อคุณต้องใช้เมาส์"
+
+# en: Ask for three things or more, and a list shows how far it is
+three_things.does = "ขอตั้งแต่สามอย่างขึ้นไป แล้วจะมีรายการบอกว่าทำถึงไหนแล้ว"
+
+# en: What you ask for meanwhile waits its turn
+waits_its_turn.does = "สิ่งที่คุณขอระหว่างนั้นจะรอคิว"
+
+# en: Without internet it waits, and goes on when it is back
+without_internet.does = "ถ้าไม่มีอินเทอร์เน็ต จะรอ แล้วทำต่อเมื่อเชื่อมต่อได้อีกครั้ง"
+
+# en: It closes the pages that it opened to look something up
+closes_its_pages.does = "หน้าเว็บที่ Dardo เปิดเพื่อหาข้อมูล Dardo จะปิดให้เอง"
+
+[learn.claude]
+# en: Claude Code
+title = "Claude Code"
+
+# en: with Claude Code in front
+tell_it_more.first = "เมื่อ Claude Code อยู่ข้างหน้า"
+# en: writes it there, and sends it
+tell_it_more.does = "เขียนบอก Claude Code ให้รันการทดสอบ แล้วส่งให้"
+
+# en: when Claude Code asks you
+tell_it_yes.first = "เมื่อ Claude Code ถามคุณ"
+# en: answers its question
+tell_it_yes.does = "ตอบคำถามของ Claude Code ว่า “yes” (ใช่)"
+
+# en: with the terminal open
+tell_me_when_done.first = "เมื่อเปิดเทอร์มินัลอยู่"
+
+# en: with Claude Code in front
+when_it_finishes.first = "เมื่อ Claude Code อยู่ข้างหน้า"
+
+# en: with the terminal open
+third_tab.first = "เมื่อเปิดเทอร์มินัลอยู่"
+
+# en: in the terminal
+go_to_third.first = "ในเทอร์มินัล"
+
+# en: in the terminal or a browser
+last_tab.first = "ในเทอร์มินัลหรือเบราว์เซอร์"
+# en: however many there are
+last_tab.does = "ไปที่แถบสุดท้าย ไม่ว่าจะมีกี่แถบ"
+
+# en: It tells you once Claude Code has your message
+has_your_message.does = "บอกคุณเมื่อ Claude Code ได้รับข้อความของคุณแล้ว"
+
+# en: Claude Code can ask it for things, if you allow it in General
+may_ask.does = "Claude Code ขอให้ Dardo ทำสิ่งต่างๆ ได้ ถ้าคุณอนุญาตใน “ทั่วไป”"
+
+[learn.dardo]
+# en: Dardo
+title = "Dardo"
+
+# en: your last 200 requests, step by step
+history.does = "สิ่งที่คุณขอ 200 ครั้งล่าสุด ดูได้ทีละขั้นตอน"
+
+# en: when there is one
+close_the_cards.first = "เมื่อมีการ์ดอยู่"
+# en: clears what Dardo put on the screen
+close_the_cards.does = "เอาสิ่งที่ Dardo แสดงไว้ออกจากหน้าจอ"
+
+# en: Shift, Command and Space
+open_its_menu.says = "Shift, Command และ Space"
+# en: opens its menu, in any app
+open_its_menu.does = "เปิดเมนูของ Dardo ได้จากทุกแอป"
+
+# en: Point at a card: it stays, and you can copy it
+point_at_a_card.does = "วางตัวชี้บนการ์ด แล้วการ์ดจะไม่หายไป และคัดลอกได้"
+
+# en: It is in your screenshots, until you turn that off in General
+in_screenshots.does = "Dardo จะติดไปในภาพถ่ายหน้าจอ จนกว่าคุณจะปิดใน “ทั่วไป”"
+
+# en: Dardo’s windows in 50 languages: choose yours in General
+its_languages.does = "Dardo ใน 50 ภาษา เลือกภาษาของคุณได้ที่หน้า “ทั่วไป”"
+
+# en: Your Claude usage in the menu bar: turn it on in General
+claude_usage.does = "ดูการใช้งาน Claude ได้ในแถบเมนู โดยเปิดที่หน้า “ทั่วไป”"
+
+# en: It keeps itself up to date, while you are not using it
+updates.does = "อัปเดตตัวเองขณะที่คุณไม่ได้ใช้งาน"
+
+# en: It can keep your requests for 14 days, on your Mac
+keeps_requests.does = "เก็บสิ่งที่คุณขอไว้ 14 วันบน Mac ของคุณได้"
+
+# en: It can record your voice, to find out what it misheard
+records.does = "บันทึกเสียงของคุณได้ เพื่อหาว่าฟังอะไรผิดไป"
+
+# en: VoiceOver reads its answers and its buttons
+voice_over.does = "VoiceOver อ่านคำตอบและปุ่มของ Dardo ให้ฟัง"
+
 [news]
 # en: Older
 older = "เวอร์ชั่นก่อนหน้า"
-# en: New
-is_new = "ใหม่"
-# en: Better
-is_better = "ดีขึ้น"
 
 # en: {number}, today
 today = "{number}, วันนี้"
@@ -1841,265 +2263,3 @@ today = "{number}, วันนี้"
 yesterday = "{number}, เมื่อวานนี้"
 # en: {number}, {date}
 dated = "{number}, {date}"
-
-[news."0.6.0"]
-# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
-new.others_think.does = "Dardo คิดด้วย AI อื่นได้แล้ว เช่น ChatGPT หรือ Gemini"
-# en: How to change it: “Models”, on Dardo’s page at GitHub
-new.how_to_change.does = "วิธีเปลี่ยน AI: หัวข้อ “Models” ในหน้าของ Dardo บน GitHub"
-# en: Dardo is tried with Claude: report what fails with yours
-new.tried_with_claude.does = "Dardo ทดสอบกับ Claude ถ้าเจอปัญหากับ AI อื่น ช่วยแจ้งเข้ามา"
-# en: Whoever thinks gets your words and screen, not your voice
-new.what_it_gets.does = "AI ได้รับข้อความที่คุณพูดและหน้าจอ แต่ไม่ได้รับเสียงของคุณ"
-# en: With an AI on this Mac, your screen stays here too
-new.on_this_mac.does = "ถ้าใช้ AI ใน Mac เครื่องนี้ หน้าจอของคุณก็ไม่ออกไปจากเครื่อง"
-# en: A small AI is for single typed steps, not for your voice
-new.small_ones.does = "AI ขนาดเล็กเหมาะกับการพิมพ์สั่งทีละขั้น ไม่เหมาะกับการสั่งด้วยเสียง"
-# en: If you change nothing, Claude thinks for Dardo as before
-new.nothing_changes.does = "ถ้าไม่เปลี่ยนอะไร Dardo จะคิดด้วย Claude เหมือนเดิม"
-# en: After “don’t delete anything”, commands that delete wait too
-better.commands_wait = "หลังพูดว่า “don’t delete anything” คำสั่งที่ใช้ลบก็จะรอคุณด้วย"
-
-[news."0.5.8"]
-# en: The menu shows which Claude account pays
-new.whose_account.does = "เมนูบอกว่ากำลังใช้แพ็กเกจของบัญชี Claude ไหน"
-# en: Dardo no longer signs you out of Claude Code
-better.signs_nobody_out = "Dardo ไม่ทำให้คุณต้องลงชื่อเข้า Claude Code ใหม่อีกแล้ว"
-# en: A noise is no longer taken for your “yes”
-better.noise_is_no_yes = "เสียงรบกวนไม่ถูกนับเป็น “yes” ของคุณอีกแล้ว"
-# en: If it didn’t hear your answer, the question says so
-better.says_not_heard = "ถ้าไม่ได้ยินคำตอบของคุณ คำถามจะบอกให้รู้"
-# en: A message that repeats asks for one “yes”, not one each time
-better.one_yes = "ข้อความที่ส่งซ้ำขอ “yes” แค่ครั้งเดียว ไม่ใช่ทุกครั้ง"
-# en: “Remember that…” is kept in your own words
-better.remembers = "“Remember that…” จะเก็บไว้ตามคำที่คุณพูด"
-# en: “Work behind my windows” is in Settings, under General
-better.works_behind = "“ทำงานหลังหน้าต่างของฉัน” อยู่ในการตั้งค่า หน้า “ทั่วไป”"
-# en: With it on, Claude sees the app behind your windows
-better.sees_behind = "Claude จะเห็นแอปหลังหน้าต่างของคุณเมื่อเปิดตัวเลือกนี้"
-# en: A report leaves out what Dardo remembers of you
-better.report_leaves_out = "รายงานปัญหาจะไม่มีสิ่งที่ Dardo จำไว้เกี่ยวกับคุณ"
-
-[news."0.5.6"]
-# en: Writing about payments in Google Docs is no longer a payment
-better.only_writes = "เขียนเรื่องการจ่ายเงินใน Google Docs ไม่นับเป็นการจ่ายเงินแล้ว"
-# en: What repeats waits when your Claude plan is used up
-better.waits_for_plan = "งานที่ทำซ้ำจะรอเมื่อโควตา Claude หมด"
-# en: What keeps failing stops after half an hour and tells you
-better.gives_up = "สิ่งที่ไม่สำเร็จทุกครั้งจะหยุดในครึ่งชั่วโมงและบอกคุณ"
-# en: What it has found stays until you have read it
-better.stays_unread = "สิ่งที่พบจะอยู่จนกว่าคุณจะอ่าน"
-
-[news."0.5.5"]
-# en: Show me the list
-new.show_list.says = "Show me the list"
-# en: Shows every step, and goes on working
-new.show_list.does = "แสดงทุกขั้นตอนและทำงานต่อไป"
-# en: During a long task
-new.show_list.first = "ระหว่างงานยาว"
-# en: Rest the pointer on the bar: the list opens, and it waits
-new.rest_on_it.does = "วางตัวชี้บนแถบ: รายการจะเปิดและ Dardo จะรอ"
-# en: The bar says who it writes to, not what
-better.to_whom = "แถบบอกว่าเขียนถึงใคร ไม่บอกว่าเขียนอะไร"
-
-[news."0.5.4"]
-# en: Every 10 minutes, see if Ana wrote
-new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
-# en: Tells you once she has
-new.every_so_often.does = "บอกคุณทันทีที่เธอเขียน"
-# en: With her chat open
-new.every_so_often.first = "เปิดแชตของเธอไว้"
-# en: Every 50 minutes, tell me to get up
-new.remind_me.says = "Every 50 minutes, tell me to get up"
-# en: Until you say “stop”
-new.remind_me.does = "จนกว่าคุณจะพูด “stop”"
-# en: With anything you like
-new.remind_me.first = "กับอะไรก็ได้"
-# en: A ring in the menu bar shows when it is due: click it
-new.its_ring.does = "วงแหวนในแถบเมนูบอกว่าเมื่อไร: คลิกที่วงแหวนได้"
-# en: Your Claude usage is now the number that /usage shows
-better.same_usage = "การใช้งาน Claude เป็นตัวเลขเดียวกับ /usage แล้ว"
-
-[news."0.5.3"]
-# en: A bar at the top shows the step a long task is at
-better.bar = "แถบด้านบนบอกว่างานยาวอยู่ที่ขั้นตอนไหน"
-# en: Press that bar to see the whole list
-better.opens = "กดแถบนั้นเพื่อดูรายการทั้งหมด"
-
-[news."0.5.2"]
-# en: Saving a card or deleting a user is no longer a payment
-better.no_payment = "บันทึกบัตรหรือลบผู้ใช้ ไม่นับเป็นการจ่ายเงินแล้ว"
-# en: If it isn’t sure you said “yes, pay”, it asks again
-better.misheard_yes = "ถ้าไม่แน่ใจว่าคุณพูด “yes, pay” Dardo จะถามอีกครั้ง"
-# en: A page to sign in no longer holds Dardo up
-better.signs_in = "หน้าลงชื่อเข้าใช้ไม่ทำให้ Dardo หยุดอีกต่อไป"
-# en: Say “save my birthday” and it remembers it
-better.saves_it = "พูดว่า “save my birthday” แล้ว Dardo จะจำไว้"
-
-[news."0.5.1"]
-# en: “Not to Ana, Theo or Ada” takes all three off the list
-better.takes_off_three = "“Not to Ana, Theo or Ada” ตัดทั้งสามคนออกจากรายการ"
-# en: If it may be paid already, the next try waits for “yes, pay”
-better.may_be_paid_waits = "ถ้าอาจจ่ายเงินไปแล้ว Dardo จะรอ “yes, pay” จากคุณ"
-# en: Claude sees no card number in a tab that comes back, either
-better.card_in_a_tab = "กลับมาที่แถบเดิม Claude ก็ไม่เห็นหมายเลขบัตร"
-# en: It doesn’t ask for a password that your browser filled in
-better.browser_filled_it = "ไม่ถามรหัสผ่านที่เบราว์เซอร์กรอกให้แล้ว"
-# en: It hides passwords and cards on pages in 29 more languages
-better.secrets_elsewhere = "ซ่อนรหัสผ่านและบัตรบนหน้าเว็บเพิ่มอีก 29 ภาษา"
-# en: A question and its buttons are always in one language
-better.one_language = "คำถามกับปุ่มของคำถามเป็นภาษาเดียวกันเสมอ"
-
-[news."0.5.0"]
-# en: Dardo’s windows in 50 languages: choose yours in General
-new.languages.does = "Dardo ใน 50 ภาษา เลือกภาษาของคุณได้ที่หน้า “ทั่วไป”"
-# en: “Yes to all” works in all 14 languages that it hears
-better.yes_to_all = "“Yes to all” ใช้ได้ในทั้ง 14 ภาษาที่ Dardo ฟังออก"
-
-[news."0.4.89"]
-# en: Claude no longer sees cards or passwords in windows behind
-better.no_secrets_behind = "Claude ไม่เห็นบัตรธนาคารและรหัสผ่านในหน้าต่างด้านหลังแล้ว"
-# en: Your tick at “I’m not a robot” counts in a window behind, too
-better.robot_behind = "“ฉันไม่ใช่โปรแกรมอัตโนมัติ”: ติ๊กในหน้าต่างด้านหลังก็นับ"
-
-[news."0.4.88"]
-# en: Done
-new.done.says = "Done"
-# en: It goes on from there
-new.done.does = "เมื่อคุณทำแล้ว Dardo จะทำต่อจากตรงนั้น"
-# en: When it shows you what only you can do
-new.done.first = "เมื่อ Dardo ชี้ให้ดูสิ่งที่คุณต้องทำเอง"
-# en: “I’m not a robot”: you tick it, and Dardo does the rest
-better.not_a_robot = "“ฉันไม่ใช่โปรแกรมอัตโนมัติ”: คุณเป็นคนติ๊ก ที่เหลือ Dardo ทำให้"
-# en: In the app you use, Claude no longer sees cards or passwords
-better.sees_no_secrets = "ในแอปที่คุณใช้อยู่ Claude จะไม่เห็นบัตรธนาคารและรหัสผ่านอีก"
-# en: If a payment fails, the next try waits for your “yes, pay”
-better.next_try_waits = "ถ้าจ่ายเงินไม่สำเร็จ Dardo จะรอ “yes, pay” จากคุณก่อนลองใหม่"
-# en: So does a price that changes again and again
-better.moving_price_waits = "ถ้าราคาเปลี่ยนไปเรื่อยๆ ก็รอ “yes, pay” จากคุณเช่นกัน"
-
-[news."0.4.87"]
-# en: Your Claude usage in the menu bar: turn it on in General
-new.claude_usage.does = "ดูการใช้งาน Claude ได้ในแถบเมนู โดยเปิดที่หน้า “ทั่วไป”"
-# en: The arrow shows when Dardo thinks, also between two steps
-better.arrow_thinks = "ลูกศรแสดงให้รู้เมื่อ Dardo กำลังคิด แม้อยู่ระหว่างสองขั้นตอน"
-# en: In a form it knows what a list says, even one that looks empty
-better.reads_lists = "รู้ว่ารายการแบบเลื่อนลงในแบบฟอร์มเลือกอะไรไว้ แม้ดูเหมือนว่างเปล่า"
-
-[news."0.4.86"]
-# en: Buy it
-new.buy_it.says = "Buy it"
-# en: A card: how much, and which shop
-new.buy_it.does = "แสดงการ์ดบอกราคาและชื่อร้านก่อนซื้อ"
-# en: At the last button of a shop
-new.buy_it.first = "เมื่อถึงปุ่มสุดท้ายของร้าน"
-# en: Only “yes, pay” pays: after a “yes” alone the words nod
-better.only_yes_pay = "จ่ายเมื่อพูด “yes, pay” เท่านั้น ถ้าพูดแค่ “yes” คำบนการ์ดจะขยับเฉยๆ"
-# en: If the price changes while it waits, it asks again
-better.price_changes = "ถ้าราคาเปลี่ยนระหว่างรอคำตอบ จะถามใหม่อีกครั้ง"
-# en: “Paid” shows only when the shop confirms the order
-better.shows_paid = "“จ่ายเงินแล้ว” จะขึ้นเมื่อร้านยืนยันคำสั่งซื้อแล้วเท่านั้น"
-
-[news."0.4.85"]
-# en: Go to the third
-new.go_to_third.says = "Go to the third"
-# en: That tab: its number is enough
-new.go_to_third.does = "ไปที่แถบที่สาม บอกแค่หมายเลขก็พอ"
-# en: In the terminal
-new.go_to_third.first = "ในเทอร์มินัล"
-# en: Go to the next one
-new.go_to_next.says = "Go to the next one"
-# en: “Go to the previous one” goes back
-new.go_to_next.does = "“Go to the previous one” คือย้อนกลับ"
-# en: After going to a tab
-new.go_to_next.first = "หลังจากไปที่แถบหนึ่งแล้ว"
-# en: It never pays a second time by itself: it asks you
-better.never_pays_again = "จะไม่จ่ายเงินซ้ำเองเด็ดขาด แต่จะถามคุณก่อน"
-# en: A tab by its number: “tab three”, in all 14 languages
-better.tab_by_number = "เรียกแถบตามหมายเลข: “tab three” (แถบสาม) ในทั้ง 14 ภาษาที่เข้าใจ"
-# en: After a search it goes on at once
-better.after_a_search = "ค้นหาเสร็จแล้วทำต่อทันที"
-
-[news."0.4.84"]
-# en: With two Anas it asks which one, also at “At once”
-better.which_ana = "ถ้ามีคนชื่อแอนสองคน จะถามว่าคนไหน แม้เลือก “ทำทันที” ไว้"
-
-[news."0.4.83"]
-# en: Yes to all
-new.yes_to_all.says = "Yes to all"
-# en: It asks no more about that request
-new.yes_to_all.does = "ตกลงทั้งหมด จะไม่ถามเรื่องนั้นอีก"
-# en: When it asks too much
-new.yes_to_all.first = "เมื่อ Dardo ถามบ่อยเกินไป"
-# en: “At once” no longer stops to ask at each step
-better.at_once_no = "“ทำทันที” ไม่หยุดถามทุกขั้นตอนอีกต่อไป"
-# en: “Pay” in what you dictate to Claude is no payment any more
-better.pay_dictate_claude = "คำว่า “pay” (จ่าย) ที่คุณพูดให้พิมพ์ถึง Claude ไม่ใช่การจ่ายเงินอีกแล้ว"
-# en: What you think of Claude’s work gets there with no question
-better.what_you_think = "ความเห็นของคุณต่องานของ Claude ส่งไปถึงทันทีโดยไม่ถามก่อน"
-# en: It fills in Figma’s number fields without a stop at each
-better.fills_figma_s = "กรอกช่องตัวเลขใน Figma ได้โดยไม่หยุดทุกช่อง"
-
-[news."0.4.82"]
-# en: Do what this note says
-new.this_note_says.says = "Do what this note says"
-# en: Step by step, to its end
-new.this_note_says.does = "ทำตามที่โน้ตนี้บอก ทีละขั้นตอนจนจบ"
-# en: With a note of steps in front
-new.this_note_says.first = "เปิดโน้ตที่มีขั้นตอนไว้ข้างหน้า"
-# en: Write to each of these people
-new.write_each_these.says = "Write to each of these people"
-# en: One yes for all of them
-new.write_each_these.does = "ตอบ “yes” ครั้งเดียว"
-# en: With three people or more
-new.write_each_these.first = "เมื่อมีสามคนขึ้นไป"
-# en: After a stop, “go on” takes up its list where it was
-better.after_stop_go = "หลังจากหยุด พูดว่า “go on” (ทำต่อ) แล้วจะทำรายการต่อจากจุดเดิม"
-# en: After six tries that fail it stops, and says at what
-better.after_six_tries = "ถ้าลองหกครั้งแล้วไม่สำเร็จจะหยุด และบอกว่าติดตรงไหน"
-# en: Its list has up to 40 steps, and says which it left out
-better.list_up_40 = "รายการมีได้ถึง 40 ขั้นตอน และจะบอกว่าข้ามขั้นตอนไหนไป"
-
-[news."0.4.81"]
-# en: Short orders run at once in all 14 languages
-new.short_orders_run.does = "คำสั่งสั้นๆ ทำงานทันทีในทั้ง 14 ภาษาที่ Dardo เข้าใจ"
-# en: “Onglet suivant” and “Nächster Tab” need no Claude
-better.onglet_suivant_nachster = "“Onglet suivant” และ “Nächster Tab” (แถบถัดไป) ไม่ต้องใช้ Claude"
-# en: “Ouvre Notes” opens the app as soon as you have said it
-better.ouvre_notes_opens = "“Ouvre Notes” (เปิดโน้ต) เปิดแอปทันทีที่พูดจบ"
-
-[news."0.4.80"]
-# en: All of Dardo is in one window, with a list
-new.all_dardo_window.does = "ทุกอย่างของ Dardo อยู่ในหน้าต่างเดียว พร้อมรายการ"
-# en: What you can say, and what is new, each on a page
-new.can_say_new.does = "สิ่งที่พูดได้และสิ่งใหม่ๆ มีหน้าของตัวเองแล้ว"
-# en: What it shows can be in English or in Spanish
-new.shows_can_english.does = "เลือกให้ Dardo แสดงเป็นภาษาอังกฤษหรือภาษาสเปนได้"
-# en: Your list stays small in the corner
-new.list_stays_small.does = "รายการของคุณอยู่ที่มุมหน้าจอในขนาดเล็ก"
-# en: “Yes”, “no” and “stop” work in 14 languages
-new.yes_stop_work.does = "“Yes”, “no” และ “stop” (ใช่ ไม่ หยุด) ใช้ได้ใน 14 ภาษาที่ Dardo เข้าใจ"
-# en: Remember that I use Safari
-new.remember_use_safari.says = "Remember that I use Safari"
-# en: It goes by that from then on
-new.remember_use_safari.does = "จากนั้นจะทำตามนั้นเสมอ"
-# en: With what it should know
-new.remember_use_safari.first = "ใส่สิ่งที่อยากให้จำ"
-# en: Turn on Wi-Fi
-new.turn_wi_fi.says = "Turn on Wi-Fi"
-# en: Presses the switch, if it is off
-new.turn_wi_fi.does = "กดสวิตช์เพื่อเปิด Wi-Fi ถ้าปิดอยู่"
-# en: Where there is one
-new.turn_wi_fi.first = "ในหน้าจอที่มีสวิตช์นี้"
-# en: Before it pays it asks, and only “yes, pay” is a yes
-better.before_pays_asks = "ถามก่อนจ่าย และจ่ายเมื่อคุณพูด “yes, pay” เท่านั้น"
-# en: To send, to pay and to type passwords: a switch for each
-better.send_pay_type = "การส่ง การจ่ายเงิน และการพิมพ์รหัสผ่าน มีสวิตช์แยกกัน"
-# en: Menus go by their name, too: “press Export”
-better.menus_go_their = "เมนูก็เรียกตามชื่อได้: “press Export” (กดส่งออก)"
-# en: A button is found by the first line of what it says
-better.button_found_first = "หาปุ่มจากบรรทัดแรกของข้อความบนปุ่ม"
-# en: “Open the camera settings” opens that page of Privacy
-better.open_camera_settings = "“Open the camera settings” เปิดหน้านั้นให้ทันที"
-# en: It waits for a slow page before it says “not sent”
-better.waits_slow_page = "รอหน้าเว็บที่ช้าก่อนจะบอกว่า “ส่งไม่สำเร็จ”"

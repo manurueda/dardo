@@ -11,7 +11,7 @@ use objc2_foundation::{NSPoint, NSRect, NSSize};
 
 use super::one_page::FLOOR;
 use super::{Frame, LongPage, Moved, press};
-use crate::draw::{Act, Arrow, Aside, Before, Floor, Free, Sheet, Tiled, arrow, seen};
+use crate::draw::{Act, Arrow, Aside, Before, Floor, Free, Plated, Sheet, Tiled, arrow, seen};
 use crate::own::{ESC, Todo};
 use crate::page::Do;
 use crate::shown::{Body, Looked, Window};
@@ -45,6 +45,23 @@ const BODY: Floor = Floor {
     between: AROUND,
     ..HEAD
 };
+/// Where a page of which all lies on something begins and ends.
+const FREE: Free = Free {
+    edge: BODY.edge,
+    top: BODY.top,
+    bottom: BODY.bottom,
+};
+
+/// On one plate, which has the room of all the others.
+const PLATE: Floor = Floor {
+    width: BODY.width - 2.0 * AROUND,
+    top: 18.0,
+    bottom: 30.0,
+    edge: 0.0,
+    pad: 16.0,
+    ..BODY
+};
+
 /// Under the list: its words are under the names in that.
 const FOOT: Floor = Floor {
     width: LIST - 2.0 * AROUND,
@@ -64,6 +81,7 @@ struct Parts {
     head: Sheet,
     /// Each at the number of its page, and there since they looked at that.
     bodies: [OnceCell<Sheet>; Window::LISTED],
+    plates: [OnceCell<Plated>; Window::LISTED],
     tiles: [OnceCell<Tiled>; Window::LISTED],
     long: OnceCell<LongPage>,
     /// Which of them is there now.
@@ -134,6 +152,7 @@ impl Whole {
             before: Before::new(act, mtm),
             head: Sheet::new(HEAD, act, mtm),
             bodies: Default::default(),
+            plates: Default::default(),
             tiles: Default::default(),
             long: OnceCell::new(),
             body: RefCell::default(),
@@ -206,13 +225,14 @@ impl Whole {
                     sheet.begin();
                 }
             }
+            Body::Plate(plate) => {
+                let make = || Plated::new(FREE, PLATE, act, mtm);
+                let plated = parts.plates[looked.window as usize].get_or_init(make);
+                let is_new = self.put(plated.view());
+                plated.show(plate, is_news, begins || is_new);
+            }
             Body::Tiles(tiles) => {
-                let free = Free {
-                    edge: BODY.edge,
-                    top: BODY.top,
-                    bottom: BODY.bottom,
-                };
-                let tiled = parts.tiles[looked.window as usize].get_or_init(|| Tiled::new(free, act, mtm));
+                let tiled = parts.tiles[looked.window as usize].get_or_init(|| Tiled::new(FREE, act, mtm));
                 self.put(tiled.view());
                 tiled.show(tiles, is_news);
                 if begins {

@@ -9,7 +9,7 @@ use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_se
 use objc2_app_kit::{NSAccessibility, NSAccessibilityStaticTextRole, NSFont, NSView};
 use objc2_foundation::{NSRect, NSSize, NSString};
 
-use super::look::{self, Shade, Theme};
+use super::look::{self, STRESSED, Shade, Theme};
 use super::mirror::draw_as_read;
 use crate::page::Style;
 
@@ -56,15 +56,30 @@ impl Setting {
 
     /// In a room of that width.
     pub fn text(self, words: &str, width: f64, theme: Theme) -> Text {
-        let how = dardo_stage::Setting {
+        self.set(theme, |how| Text::new(words, how, width))
+    }
+
+    /// The same of a sentence in its parts. What somebody says is stronger there.
+    pub fn told(self, parts: &[(&str, bool)], width: f64, theme: Theme) -> Text {
+        let ways = [self, self.weighing(Weight::Strong).inked(STRESSED)];
+        let ways = ways.map(|way| (way.font(), way.ink.on(theme.is_dark)));
+        let part = |&(words, is_said)| {
+            let (font, ink) = &ways[usize::from(is_said)];
+            (words, &**font, &**ink)
+        };
+        let parts: Vec<_> = parts.iter().map(part).collect();
+        self.set(theme, |how| Text::of_parts(&parts, how, width))
+    }
+
+    fn set(self, theme: Theme, text: impl Fn(&dardo_stage::Setting) -> Text) -> Text {
+        text(&dardo_stage::Setting {
             letters: look::letters(self.style).0,
             font: &self.font(),
             ink: &self.ink.on(theme.is_dark),
             wraps: self.wraps,
             is_dark: theme.is_dark,
             is_strong: theme.is_strong,
-        };
-        Text::new(words, &how, width)
+        })
     }
 
     /// Of the room that they need, up to that width.

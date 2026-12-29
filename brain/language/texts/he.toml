@@ -1938,13 +1938,435 @@ select_all = "בחירת הכול"
 # en: Close
 close = "סגירה"
 
+[learn]
+# en: Try it
+try_it = "לנסות"
+# en: Nothing has these words
+none_found = "אין שום דבר עם המילים האלה"
+# en: Good to know
+facts = "כדאי לדעת"
+
+[learn.talk]
+# en: Talk and stop
+title = "דיבור ועצירה"
+
+# en: while it works
+stop.first = "בזמן שהוא עובד"
+# en: leaves all that it is doing
+stop.does = "מפסיק את כל מה שהוא עושה"
+
+# en: Control twice
+hold_them.says = "פעמיים Control"
+
+# en: in its countdown, or when it asks
+cancel.first = "בספירה לאחור, או כשהוא שואל"
+# en: sends, deletes or pays nothing
+cancel.does = "לא שולח, לא מוחק ולא משלם"
+
+# en: when it asks you
+yes.first = "כשהוא שואל אותך"
+
+# en: when it asks too much
+yes_to_all.first = "כשהוא שואל יותר מדי"
+# en: Delete “April invoice”
+yes_to_all.asks = "מוחק את ״חשבונית אפריל״"
+
+# en: when it shows you what only you can do
+done.first = "כשהוא מראה לך משהו שאפשר לעשות רק בעצמך"
+
+# en: when you talk to somebody else
+stop_listening.first = "בזמן שיחה עם מישהו אחר"
+# en: turns its microphone off, until you turn it on again
+stop_listening.does = "מכבה את המיקרופון שלו, עד שמפעילים אותו שוב"
+
+# en: Control twice
+control_twice.says = "פעמיים Control"
+# en: turns its microphone off, or on again
+control_twice.does = "מכבה את המיקרופון שלו, או מפעיל אותו שוב"
+
+# en: after something failed
+report.first = "אחרי שמשהו נכשל"
+# en: writes what went wrong, for you to send
+report.does = "כותב מה השתבש, ולך נשאר רק לשלוח"
+
+# en: Just talk: it listens from the start
+just_talk.does = "פשוט מדברים: הוא מאזין מההתחלה"
+
+# en: It can listen only while you hold the keys: see General
+only_the_keys.does = "האזנה רק כל עוד המקשים לחוצים: אפשר לבחור בזה ב״כללי״"
+
+# en: Touch the mouse or the keyboard, and it stops
+touch.does = "נגיעה בעכבר או במקלדת, והוא עוצר"
+
+# en: Before it does what you did not ask for, it waits, so that you can cancel
+waits_first.does = "לפני שהוא עושה משהו שלא ביקשת הוא מחכה, כדי שאפשר יהיה לבטל"
+
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+not_a_robot.does = "״אני לא רובוט״: הסימון עליך, ואת כל השאר עושה Dardo"
+
+# en: It hears nothing while you are on a call
+on_a_call.does = "בזמן שיחה שלך הוא לא שומע דבר"
+
+# en: It understands 14 languages, and answers in yours
+languages.does = "הוא מבין 14 שפות, ועונה בשפה שבה מדברים אליו"
+
+[learn.apps]
+# en: Apps and tabs
+title = "יישומים וכרטיסיות"
+
+# en: goes to it if it is open
+open_an_app.does = "פותח את ״פתקים״, או עובר אליו אם הוא כבר פתוח"
+
+# en: when you have it open
+go_to_a_tab.first = "כשהיא פתוחה"
+# en: whichever app has it
+go_to_a_tab.does = "עובר לכרטיסיה ״Budget״, בכל יישום שבו היא נמצאת"
+
+# en: in an app with tabs
+next_tab.first = "ביישום עם כרטיסיות"
+# en: “previous tab” goes back
+next_tab.does = "עובר לכרטיסיה הבאה; ״previous tab״ חוזר לקודמת"
+
+# en: after going to a tab
+go_to_next.first = "אחרי מעבר לכרטיסיה"
+# en: “go to the previous one” goes back
+go_to_next.does = "כדי לחזור: ״Go to the previous one״"
+
+# en: in a browser or the terminal
+new_tab.first = "בדפדפן או במסוף"
+# en: “close this tab” closes it
+new_tab.does = "פותח כרטיסיה חדשה; ״close this tab״ סוגר אותה"
+
+# en: in a browser
+close_the_others.first = "בדפדפן"
+# en: only this one stays
+close_the_others.does = "סוגר את שאר הכרטיסיות, ורק זו נשארת"
+
+# en: in a browser
+move_a_tab.first = "בדפדפן"
+# en: drags it there, and checks that it has arrived
+move_a_tab.does = "גורר את הכרטיסיה הזו לסוף, ובודק שהגיעה"
+
+# en: with some open
+go_through_tabs.first = "כשכמה כרטיסיות פתוחות"
+# en: shows you one after another
+go_through_tabs.does = "מראה לך את הכרטיסיות זו אחר זו, שלוש שניות כל אחת"
+
+# en: with two windows of an app
+other_window.first = "כשליישום יש שני חלונות"
+
+# en: where there is one
+press_a_button.first = "איפה שיש כפתור כזה"
+
+[learn.messages]
+# en: Messages
+title = "הודעות"
+
+# en: where you have a chat with Ana
+tell_somebody.first = "איפה שיש לך צ׳אט עם Ana"
+# en: writes it in her chat, and sends it
+tell_somebody.does = "כותב ל-Ana בצ׳אט שלכם שיש לך איחור, ושולח"
+# en: Send “I’m late” to Ana
+tell_somebody.announces = "שולח ״I’m late״ אל Ana"
+
+# en: with his message in front
+answer.first = "כשההודעה שלו מולך"
+
+# en: with three people or more
+write_to_each.first = "עם שלושה אנשים או יותר"
+# en: shows you all the messages, and one yes sends them
+write_to_each.does = "מראה לך את כל ההודעות, ו״yes״ (כן) אחד שולח אותן"
+
+# en: while it writes to several
+not_to.first = "בזמן שהוא כותב לכמה אנשים"
+# en: the others get theirs
+not_to.does = "לא שולח ל-Theo; האחרים מקבלים את שלהם"
+
+# en: With two Anas it asks which one, also at “At once”
+which_ana.does = "כשיש שני אנשים בשם דניאל, הוא שואל מי מהם, גם ב״מיד״"
+
+[learn.write]
+# en: Write
+title = "כתיבה"
+
+# en: where you can write
+write_for_me.first = "איפה שאפשר לכתוב"
+
+# en: where you can write
+dictate.first = "איפה שאפשר לכתוב"
+# en: word for word, up to two minutes
+dictate.does = "כותב מילה במילה את מה שאומרים אחרי ״type״, עד שתי דקות"
+
+# en: where you wrote something
+add_to_it.first = "איפה שכבר כתבת משהו"
+
+# en: after you dictated something
+send_it.first = "אחרי שהכתבת משהו"
+
+# en: In a form it knows what a list says, even one that looks empty
+reads_lists.does = "בטופס הוא יודע מה נבחר ברשימה נפתחת, גם כשהיא נראית ריקה"
+
+[learn.read]
+# en: Read and find
+title = "קריאה וחיפוש"
+
+# en: tells you in a few words
+on_my_screen.does = "מספר לך בכמה מילים מה מופיע על המסך"
+
+# en: looks it up, and tells you
+when_is.does = "מחפש מתי ארוחת הצהריים עם Marta, ואומר לך"
+
+# en: after another question
+and_tomorrow.first = "אחרי שאלה אחרת"
+# en: it knows what you talked about
+and_tomorrow.does = "שואלים על מחר, והוא זוכר על מה דיברתם"
+
+# en: points at it, and clicks nothing
+show_me.does = "מצביע על השעון, ולא לוחץ על כלום"
+
+# en: on a page with parts
+go_to_a_part.first = "בעמוד שיש בו כמה חלקים"
+# en: “next section” goes on
+go_to_a_part.does = "עובר לחלק על המחירים; ״next section״ ממשיך לחלק הבא"
+
+# en: in a browser
+go_back.first = "בדפדפן"
+# en: “reload” loads the page again
+go_back.does = "חוזר לעמוד הקודם; ״reload״ טוען את העמוד מחדש"
+
+# en: right after it
+again.first = "מיד אחרי זה"
+# en: repeats the last scroll, volume or brightness
+again.does = "חוזר על הגלילה האחרונה, או על השינוי האחרון בעוצמת הקול או בבהירות"
+
+[learn.mac]
+# en: Your Mac
+title = "ה-Mac שלך"
+
+# en: where there is one
+turn_on_a_switch.first = "איפה שיש מתג כזה"
+# en: presses the switch, if it is off
+turn_on_a_switch.does = "להפעיל Wi-Fi: הוא לוחץ על המתג, אם הוא כבוי"
+
+# en: while it plays
+pause_the_music.first = "בזמן שהיא מתנגנת"
+
+# en: on the screen of the Mac itself
+brightness.first = "במסך של ה-Mac עצמו"
+# en: “less brightness” dims it
+brightness.does = "מבהיר את המסך; ״less brightness״ מחשיך אותו"
+
+[learn.files]
+# en: Files
+title = "קבצים"
+
+# en: in an app that has it
+press_in_a_menu.first = "ביישום שיש בו את זה"
+# en: finds it in the menus, and opens none
+press_in_a_menu.does = "מוצא את ״ייצוא כ-PDF״ בתפריטים, בלי לפתוח אף אחד מהם"
+
+# en: saves a picture of the screen
+take_a_picture.does = "שומר תמונה של המסך"
+
+[learn.list]
+# en: Your list
+title = "הרשימה שלך"
+
+# en: shows you all of it
+what_is_on_it.does = "מראה לך את כל הרשימה"
+
+[learn.remember]
+# en: Remember
+title = "זיכרון"
+
+# en: goes by that from then on
+remember.does = "זוכר שהדפדפן שלך הוא Safari, ופועל לפי זה מכאן והלאה"
+
+# en: does it like that every time
+from_now_on.does = "כותב ל-Marta בשפה רשמית בכל פעם"
+
+# en: tells you all of it
+what_it_remembers.does = "מספר לך את כל מה שהוא זוכר עליך"
+
+# en: after you told it
+forget_one.first = "אחרי שסיפרת לו על זה"
+# en: forgets just that
+forget_one.does = "שוכח רק שהדפדפן שלך הוא Safari"
+
+# en: to start anew
+forget_all.first = "כדי להתחיל מחדש"
+# en: asks you, and then forgets all of it
+forget_all.does = "שואל אותך, ואז שוכח הכול"
+
+# en: It keeps only what you tell it yourself
+only_what_you_say.does = "הוא שומר רק את מה שסיפרת לו בעצמך"
+
+# en: It never keeps a password, a code, a key or a card
+never_keeps.does = "הוא אף פעם לא שומר סיסמה, קוד, מפתח או כרטיס"
+
+# en: It is in a file on your Mac, and goes to Claude with what you ask for
+where_it_is.does = "זה נמצא בקובץ ב-Mac שלך, ונשלח אל Claude יחד עם הבקשות שלך"
+
+# en: What it remembers allows nothing: before it pays, it still asks
+allows_nothing.does = "מה שהוא זוכר לא מאשר דבר: לפני תשלום הוא עדיין שואל"
+
+[learn.payments]
+# en: Payments
+title = "תשלומים"
+
+# en: on the page of a shop
+buy.first = "בעמוד של חנות"
+# en: tells you how much and to whom, and waits
+buy.does = "אומר לך כמה עולה הקפה ולמי משלמים, ומחכה"
+# en: $14.90 / Café Nora
+buy.pays = "₪49.90 / Café Nora"
+
+# en: at the last button of a shop
+buy_it.first = "ליד הכפתור האחרון בחנות באינטרנט"
+
+# en: when it asks whether to pay
+yes_pay.first = "כשהוא שואל אם לשלם"
+# en: only this pays, not a yes alone
+yes_pay.does = "רק זה משלם; ״yes״ (כן) לבד לא מספיק"
+
+# en: when it asks whether to pay
+pay_nothing.first = "כשהוא שואל אם לשלם"
+# en: pays nothing, and stops there
+pay_nothing.does = "לא משלם דבר, ועוצר שם"
+
+# en: “Yes to all” pays nothing: it asks all the same
+not_with_the_rest.does = "גם אחרי ״yes to all״ (כן להכול) הוא לא משלם דבר: הוא שואל בכל זאת"
+
+# en: If the price changes while it waits, it asks again
+price_changes.does = "אם המחיר משתנה בזמן ההמתנה, הוא שואל שוב"
+
+# en: “Paid” shows only when the shop confirms the order
+shows_paid.does = "המילה ״שולם״ מופיעה רק כשהחנות מאשרת את ההזמנה"
+
+# en: It never pays a second time by itself: it asks you
+never_pays_again.does = "הוא אף פעם לא משלם פעם שנייה מעצמו: הוא שואל אותך"
+
+# en: To let it pay without asking, turn on Pay in Before it acts
+pays_without_asking.does = "כדי שישלם בלי לשאול, יש להפעיל את ״תשלום״ בעמוד ״לפני ביצוע פעולה״"
+
+# en: Even then you have three seconds to say “cancel”
+can_be_stopped.does = "גם אז יש לך שלוש שניות לומר ״cancel״ (ביטול)"
+
+[learn.long]
+# en: Long jobs
+title = "עבודות ארוכות"
+
+# en: with a note of steps in front
+steps_of_a_note.first = "כשפתק עם שלבים פתוח מולך"
+# en: does its steps one by one, to the end
+steps_of_a_note.does = "מבצע את השלבים שבפתק אחד אחד, עד הסוף"
+
+# en: while it works on a list
+not_that_one.first = "בזמן שהוא עובד על רשימה"
+# en: leaves that out, and does the rest
+not_that_one.does = "מוותר על החלב, ועושה את השאר"
+
+# en: after you stopped it
+go_on.first = "אחרי שעצרת אותו"
+# en: takes up its list where it was
+go_on.does = "חוזר לרשימה שלו מהמקום שבו נעצר"
+
+# en: when you need your mouse
+behind_my_windows.first = "כשהעכבר נחוץ לך"
+
+# en: Ask for three things or more, and a list shows how far it is
+three_things.does = "כשמבקשים שלושה דברים או יותר, רשימה מראה לאן הוא הגיע"
+
+# en: What you ask for meanwhile waits its turn
+waits_its_turn.does = "מה שמבקשים בינתיים מחכה לתורו"
+
+# en: Without internet it waits, and goes on when it is back
+without_internet.does = "בלי אינטרנט הוא מחכה, וממשיך כשהחיבור חוזר"
+
+# en: It closes the pages that it opened to look something up
+closes_its_pages.does = "הוא סוגר את העמודים שפתח כדי לחפש משהו"
+
+[learn.claude]
+# en: Claude Code
+title = "Claude Code"
+
+# en: with Claude Code in front
+tell_it_more.first = "כש-Claude Code מולך"
+# en: writes it there, and sends it
+tell_it_more.does = "כותב ל-Claude Code להריץ את הבדיקות, ושולח"
+
+# en: when Claude Code asks you
+tell_it_yes.first = "כש-Claude Code שואל אותך"
+# en: answers its question
+tell_it_yes.does = "עונה ״כן״ על השאלה של Claude Code"
+
+# en: with the terminal open
+tell_me_when_done.first = "כשהמסוף פתוח"
+
+# en: with Claude Code in front
+when_it_finishes.first = "כש-Claude Code מולך"
+
+# en: with the terminal open
+third_tab.first = "כשהמסוף פתוח"
+
+# en: in the terminal
+go_to_third.first = "במסוף"
+
+# en: in the terminal or a browser
+last_tab.first = "במסוף או בדפדפן"
+# en: however many there are
+last_tab.does = "עובר לכרטיסיה האחרונה, לא משנה כמה יש"
+
+# en: It tells you once Claude Code has your message
+has_your_message.does = "הוא אומר לך כשההודעה שלך מגיעה ל-Claude Code"
+
+# en: Claude Code can ask it for things, if you allow it in General
+may_ask.does = "אם מאשרים זאת בעמוד ״כללי״, Claude Code יכול לבקש ממנו דברים"
+
+[learn.dardo]
+# en: Dardo
+title = "Dardo"
+
+# en: your last 200 requests, step by step
+history.does = "פותח את ההיסטוריה: 200 הבקשות האחרונות שלך, שלב אחר שלב"
+
+# en: when there is one
+close_the_cards.first = "כשיש כרטיס על המסך"
+# en: clears what Dardo put on the screen
+close_the_cards.does = "מנקה את מה ש-Dardo הציג על המסך"
+
+# en: Shift, Command and Space
+open_its_menu.says = "רווח עם Shift ו-Command"
+# en: opens its menu, in any app
+open_its_menu.does = "פותח את התפריט שלו, בכל יישום"
+
+# en: Point at a card: it stays, and you can copy it
+point_at_a_card.does = "הצבעה על כרטיס משאירה אותו, ואז אפשר להעתיק אותו"
+
+# en: It is in your screenshots, until you turn that off in General
+in_screenshots.does = "הוא מופיע בצילומי המסך שלך, עד שמכבים את זה בעמוד ״כללי״"
+
+# en: Dardo’s windows in 50 languages: choose yours in General
+its_languages.does = "50 שפות ב-Dardo: אפשר לבחור את שלך ב״כללי״"
+
+# en: Your Claude usage in the menu bar: turn it on in General
+claude_usage.does = "השימוש שלך ב-Claude בשורת התפריטים: אפשר להפעיל ב״כללי״"
+
+# en: It keeps itself up to date, while you are not using it
+updates.does = "הוא מתעדכן מעצמו, כשלא משתמשים בו"
+
+# en: It can keep your requests for 14 days, on your Mac
+keeps_requests.does = "הוא יכול לשמור את הבקשות שלך למשך 14 יום, ב-Mac שלך"
+
+# en: It can record your voice, to find out what it misheard
+records.does = "הוא יכול להקליט את הקול שלך, כדי לברר מה שמע לא נכון"
+
+# en: VoiceOver reads its answers and its buttons
+voice_over.does = "התשובות והכפתורים שלו מוקראים ב-VoiceOver"
+
 [news]
 # en: Older
 older = "גרסאות קודמות"
-# en: New
-is_new = "חדש"
-# en: Better
-is_better = "משופר"
 
 # en: {number}, today
 today = "{number}, היום"
@@ -1952,265 +2374,3 @@ today = "{number}, היום"
 yesterday = "{number}, אתמול"
 # en: {number}, {date}
 dated = "{number}, {date}"
-
-[news."0.6.0"]
-# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
-new.others_think.does = "גם AI אחר יכול לחשוב בשביל Dardo, כמו ChatGPT או Gemini"
-# en: How to change it: “Models”, on Dardo’s page at GitHub
-new.how_to_change.does = "איך משנים: ״Models״, בעמוד של Dardo ב-GitHub"
-# en: Dardo is tried with Claude: report what fails with yours
-new.tried_with_claude.does = "את Dardo בודקים עם Claude: כדאי לדווח מה לא עובד עם AI אחר"
-# en: Whoever thinks gets your words and screen, not your voice
-new.what_it_gets.does = "ה-AI שחושב מקבל את המילים והמסך שלך, לא את הקול"
-# en: With an AI on this Mac, your screen stays here too
-new.on_this_mac.does = "עם AI שפועל ב-Mac הזה, גם המסך שלך נשאר כאן"
-# en: A small AI is for single typed steps, not for your voice
-new.small_ones.does = "מודל AI קטן מתאים לצעדים בודדים שמקלידים, לא לפקודות קוליות"
-# en: If you change nothing, Claude thinks for Dardo as before
-new.nothing_changes.does = "אם לא משנים כלום, Claude ממשיך לחשוב בשביל Dardo"
-# en: After “don’t delete anything”, commands that delete wait too
-better.commands_wait = "אחרי ״don’t delete anything״, גם פקודות מחיקה מחכות לאישור"
-
-[news."0.5.8"]
-# en: The menu shows which Claude account pays
-new.whose_account.does = "התפריט מראה באיזה חשבון Claude משתמש Dardo"
-# en: Dardo no longer signs you out of Claude Code
-better.signs_nobody_out = "שימוש ב-Dardo כבר לא מנתק אותך מהחשבון ב-Claude Code"
-# en: A noise is no longer taken for your “yes”
-better.noise_is_no_yes = "רעש כבר לא נחשב ל״yes״ (כן) שלך"
-# en: If it didn’t hear your answer, the question says so
-better.says_not_heard = "אם התשובה שלך לא נשמעה, השאלה אומרת את זה"
-# en: A message that repeats asks for one “yes”, not one each time
-better.one_yes = "להודעה חוזרת מספיק ״yes״ (כן) אחד, לא אחד בכל פעם"
-# en: “Remember that…” is kept in your own words
-better.remembers = "מה שאמרת אחרי ״Remember that…״ נשמר במילים שלך"
-# en: “Work behind my windows” is in Settings, under General
-better.works_behind = "״עבודה מאחורי החלונות שלי״ עכשיו בהגדרות, תחת ״כללי״"
-# en: With it on, Claude sees the app behind your windows
-better.sees_behind = "כשזה פועל, Claude רואה את היישום שמאחורי החלונות שלך"
-# en: A report leaves out what Dardo remembers of you
-better.report_leaves_out = "דיווח לא כולל את מה ש-Dardo זוכר עליך"
-
-[news."0.5.6"]
-# en: Writing about payments in Google Docs is no longer a payment
-better.only_writes = "כתיבה על תשלומים ב-Google Docs כבר לא נחשבת לתשלום"
-# en: What repeats waits when your Claude plan is used up
-better.waits_for_plan = "מה שחוזר על עצמו ממתין כשמכסת Claude נגמרת"
-# en: What keeps failing stops after half an hour and tells you
-better.gives_up = "מה שנכשל בכל פעם נעצר אחרי חצי שעה ומודיע"
-# en: What it has found stays until you have read it
-better.stays_unread = "מה שנמצא נשאר עד שקוראים אותו"
-
-[news."0.5.5"]
-# en: Show me the list
-new.show_list.says = "Show me the list"
-# en: Shows every step, and goes on working
-new.show_list.does = "מציג את כל השלבים וממשיך לעבוד"
-# en: During a long task
-new.show_list.first = "באמצע משימה ארוכה"
-# en: Rest the pointer on the bar: the list opens, and it waits
-new.rest_on_it.does = "הניחו את הסמן על הפס: הרשימה נפתחת ו-Dardo מחכה"
-# en: The bar says who it writes to, not what
-better.to_whom = "הפס אומר למי כותבים, לא מה"
-
-[news."0.5.4"]
-# en: Every 10 minutes, see if Ana wrote
-new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
-# en: Tells you once she has
-new.every_so_often.does = "מודיע ברגע שכתבה"
-# en: With her chat open
-new.every_so_often.first = "כשהצ׳אט שלה פתוח"
-# en: Every 50 minutes, tell me to get up
-new.remind_me.says = "Every 50 minutes, tell me to get up"
-# en: Until you say “stop”
-new.remind_me.does = "עד שאומרים ״stop״"
-# en: With anything you like
-new.remind_me.first = "עם כל מה שרוצים"
-# en: A ring in the menu bar shows when it is due: click it
-new.its_ring.does = "טבעת בשורת התפריטים מראה מתי: לוחצים עליה"
-# en: Your Claude usage is now the number that /usage shows
-better.same_usage = "השימוש ב-Claude הוא עכשיו המספר שמציג /usage"
-
-[news."0.5.3"]
-# en: A bar at the top shows the step a long task is at
-better.bar = "פס למעלה מראה באיזה שלב נמצאת משימה ארוכה"
-# en: Press that bar to see the whole list
-better.opens = "לחיצה על הפס מציגה את כל הרשימה"
-
-[news."0.5.2"]
-# en: Saving a card or deleting a user is no longer a payment
-better.no_payment = "שמירת כרטיס או מחיקת משתמש כבר לא נחשבות לתשלום"
-# en: If it isn’t sure you said “yes, pay”, it asks again
-better.misheard_yes = "אם הוא לא בטוח שנאמר ״yes, pay״, הוא שואל שוב"
-# en: A page to sign in no longer holds Dardo up
-better.signs_in = "דף התחברות כבר לא עוצר את Dardo"
-# en: Say “save my birthday” and it remembers it
-better.saves_it = "אומרים ״save my birthday״ והוא זוכר"
-
-[news."0.5.1"]
-# en: “Not to Ana, Theo or Ada” takes all three off the list
-better.takes_off_three = "״Not to Ana, Theo or Ada״ מוריד את שלושתם מהרשימה"
-# en: If it may be paid already, the next try waits for “yes, pay”
-better.may_be_paid_waits = "אם אולי כבר שולם, הוא מחכה ל״yes, pay״ (כן, לשלם) שלך"
-# en: Claude sees no card number in a tab that comes back, either
-better.card_in_a_tab = "גם בחזרה לכרטיסיה, Claude לא רואה מספר כרטיס אשראי"
-# en: It doesn’t ask for a password that your browser filled in
-better.browser_filled_it = "לא מבקש סיסמה שהדפדפן כבר מילא"
-# en: It hides passwords and cards on pages in 29 more languages
-better.secrets_elsewhere = "מסתיר סיסמאות וכרטיסי אשראי בעמודים בעוד 29 שפות"
-# en: A question and its buttons are always in one language
-better.one_language = "שאלה והכפתורים שלה תמיד באותה שפה"
-
-[news."0.5.0"]
-# en: Dardo’s windows in 50 languages: choose yours in General
-new.languages.does = "50 שפות ב-Dardo: אפשר לבחור את שלך ב״כללי״"
-# en: “Yes to all” works in all 14 languages that it hears
-better.yes_to_all = "״Yes to all״ עובד בכל 14 השפות ש-Dardo שומע"
-
-[news."0.4.89"]
-# en: Claude no longer sees cards or passwords in windows behind
-better.no_secrets_behind = "גם בחלונות שמאחור Claude לא רואה כרטיסי אשראי או סיסמאות"
-# en: Your tick at “I’m not a robot” counts in a window behind, too
-better.robot_behind = "״אני לא רובוט״: הסימון שלך נחשב גם בחלון שמאחור"
-
-[news."0.4.88"]
-# en: Done
-new.done.says = "Done"
-# en: It goes on from there
-new.done.does = "עשיתי: הוא ממשיך משם"
-# en: When it shows you what only you can do
-new.done.first = "כשהוא מראה לך משהו שאפשר לעשות רק בעצמך"
-# en: “I’m not a robot”: you tick it, and Dardo does the rest
-better.not_a_robot = "״אני לא רובוט״: הסימון עליך, ואת כל השאר עושה Dardo"
-# en: In the app you use, Claude no longer sees cards or passwords
-better.sees_no_secrets = "ביישום שבחזית, Claude כבר לא רואה כרטיסי אשראי או סיסמאות"
-# en: If a payment fails, the next try waits for your “yes, pay”
-better.next_try_waits = "אם תשלום נכשל, הניסיון הבא מחכה ל״yes, pay״ (כן, לשלם) שלך"
-# en: So does a price that changes again and again
-better.moving_price_waits = "וגם כשהמחיר משתנה שוב ושוב, הוא מחכה לזה"
-
-[news."0.4.87"]
-# en: Your Claude usage in the menu bar: turn it on in General
-new.claude_usage.does = "השימוש שלך ב-Claude בשורת התפריטים: אפשר להפעיל ב״כללי״"
-# en: The arrow shows when Dardo thinks, also between two steps
-better.arrow_thinks = "החץ מראה מתי Dardo חושב, גם בין שלב לשלב"
-# en: In a form it knows what a list says, even one that looks empty
-better.reads_lists = "בטופס הוא יודע מה נבחר ברשימה נפתחת, גם כשהיא נראית ריקה"
-
-[news."0.4.86"]
-# en: Buy it
-new.buy_it.says = "Buy it"
-# en: A card: how much, and which shop
-new.buy_it.does = "לקנות: על המסך מופיע כרטיס עם הסכום ושם החנות"
-# en: At the last button of a shop
-new.buy_it.first = "ליד הכפתור האחרון בחנות באינטרנט"
-# en: Only “yes, pay” pays: after a “yes” alone the words nod
-better.only_yes_pay = "רק ״yes, pay״ (כן, לשלם) משלם: עם ״yes״ לבד, המילים רק זזות"
-# en: If the price changes while it waits, it asks again
-better.price_changes = "אם המחיר משתנה בזמן ההמתנה, הוא שואל שוב"
-# en: “Paid” shows only when the shop confirms the order
-better.shows_paid = "המילה ״שולם״ מופיעה רק כשהחנות מאשרת את ההזמנה"
-
-[news."0.4.85"]
-# en: Go to the third
-new.go_to_third.says = "Go to the third"
-# en: That tab: its number is enough
-new.go_to_third.does = "מעבר לכרטיסיה השלישית: די במספר שלה"
-# en: In the terminal
-new.go_to_third.first = "במסוף"
-# en: Go to the next one
-new.go_to_next.says = "Go to the next one"
-# en: “Go to the previous one” goes back
-new.go_to_next.does = "כדי לחזור: ״Go to the previous one״"
-# en: After going to a tab
-new.go_to_next.first = "אחרי מעבר לכרטיסיה"
-# en: It never pays a second time by itself: it asks you
-better.never_pays_again = "הוא אף פעם לא משלם פעם שנייה מעצמו: הוא שואל אותך"
-# en: A tab by its number: “tab three”, in all 14 languages
-better.tab_by_number = "כרטיסיה לפי המספר שלה: ״tab three״, בכל 14 השפות"
-# en: After a search it goes on at once
-better.after_a_search = "אחרי חיפוש הוא ממשיך מיד"
-
-[news."0.4.84"]
-# en: With two Anas it asks which one, also at “At once”
-better.which_ana = "כשיש שני אנשים בשם דניאל, הוא שואל מי מהם, גם ב״מיד״"
-
-[news."0.4.83"]
-# en: Yes to all
-new.yes_to_all.says = "Yes to all"
-# en: It asks no more about that request
-new.yes_to_all.does = "כן להכול: הוא לא ישאל יותר על הבקשה הזו"
-# en: When it asks too much
-new.yes_to_all.first = "כשהוא שואל יותר מדי"
-# en: “At once” no longer stops to ask at each step
-better.at_once_no = "ב״מיד״ הוא כבר לא עוצר לשאול בכל שלב"
-# en: “Pay” in what you dictate to Claude is no payment any more
-better.pay_dictate_claude = "המילה ״pay״ (לשלם) בהכתבה ל-Claude כבר לא נחשבת לתשלום"
-# en: What you think of Claude’s work gets there with no question
-better.what_you_think = "הדעה שלך על העבודה של Claude מגיעה אליו בלי שאלות"
-# en: It fills in Figma’s number fields without a stop at each
-better.fills_figma_s = "הוא ממלא את שדות המספרים ב-Figma בלי לעצור בכל אחד"
-
-[news."0.4.82"]
-# en: Do what this note says
-new.this_note_says.says = "Do what this note says"
-# en: Step by step, to its end
-new.this_note_says.does = "לבצע את שלבי הפתק עד הסוף"
-# en: With a note of steps in front
-new.this_note_says.first = "כשפתק עם שלבים פתוח מולך"
-# en: Write to each of these people
-new.write_each_these.says = "Write to each of these people"
-# en: One yes for all of them
-new.write_each_these.does = "מספיק ״yes״ (כן) אחד לכולם"
-# en: With three people or more
-new.write_each_these.first = "עם שלושה אנשים או יותר"
-# en: After a stop, “go on” takes up its list where it was
-better.after_stop_go = "אחרי עצירה, ״go on״ (המשך) מחזיר אותו לאותו מקום ברשימה"
-# en: After six tries that fail it stops, and says at what
-better.after_six_tries = "אחרי שישה ניסיונות כושלים הוא עוצר, ואומר במה נתקע"
-# en: Its list has up to 40 steps, and says which it left out
-better.list_up_40 = "ברשימה שלו יש עד 40 שלבים, והוא אומר מה נשאר בחוץ"
-
-[news."0.4.81"]
-# en: Short orders run at once in all 14 languages
-new.short_orders_run.does = "פקודות קצרות מתבצעות מיד בכל 14 השפות"
-# en: “Onglet suivant” and “Nächster Tab” need no Claude
-better.onglet_suivant_nachster = "הפקודות ״Onglet suivant״ ו״Nächster Tab״ לא זקוקות ל-Claude"
-# en: “Ouvre Notes” opens the app as soon as you have said it
-better.ouvre_notes_opens = "הפקודה ״Ouvre Notes״ פותחת את היישום ברגע שאומרים אותה"
-
-[news."0.4.80"]
-# en: All of Dardo is in one window, with a list
-new.all_dardo_window.does = "כל Dardo בחלון אחד, עם רשימה"
-# en: What you can say, and what is new, each on a page
-new.can_say_new.does = "מה אפשר לומר ומה חדש, כל אחד בעמוד משלו"
-# en: What it shows can be in English or in Spanish
-new.shows_can_english.does = "מה שהוא מציג יכול להיות באנגלית או בספרדית"
-# en: Your list stays small in the corner
-new.list_stays_small.does = "הרשימה שלך נשארת קטנה בפינה"
-# en: “Yes”, “no” and “stop” work in 14 languages
-new.yes_stop_work.does = "המילים ״yes״ (כן), ״no״ (לא) ו״stop״ (עצירה) עובדות ב-14 שפות"
-# en: Remember that I use Safari
-new.remember_use_safari.says = "Remember that I use Safari"
-# en: It goes by that from then on
-new.remember_use_safari.does = "לזכור ולפעול לפי זה מעכשיו"
-# en: With what it should know
-new.remember_use_safari.first = "כשיש משהו שכדאי שיזכור"
-# en: Turn on Wi-Fi
-new.turn_wi_fi.says = "Turn on Wi-Fi"
-# en: Presses the switch, if it is off
-new.turn_wi_fi.does = "להפעיל Wi-Fi: הוא לוחץ על המתג, אם הוא כבוי"
-# en: Where there is one
-new.turn_wi_fi.first = "איפה שיש מתג כזה"
-# en: Before it pays it asks, and only “yes, pay” is a yes
-better.before_pays_asks = "לפני תשלום הוא שואל, ורק ״yes, pay״ (כן, לשלם) נחשב לאישור"
-# en: To send, to pay and to type passwords: a switch for each
-better.send_pay_type = "לשליחה, לתשלום ולהקלדת סיסמאות: מתג לכל אחד"
-# en: Menus go by their name, too: “press Export”
-better.menus_go_their = "גם תפריטים עובדים לפי השם: ״press Export״ (לחיצה על ״ייצוא״)"
-# en: A button is found by the first line of what it says
-better.button_found_first = "כפתור נמצא לפי השורה הראשונה של הטקסט שעליו"
-# en: “Open the camera settings” opens that page of Privacy
-better.open_camera_settings = "עמוד המצלמה ב״פרטיות״ נפתח עם ״Open the camera settings״"
-# en: It waits for a slow page before it says “not sent”
-better.waits_slow_page = "הוא מחכה לעמוד איטי לפני שהוא אומר ״לא נשלח״"

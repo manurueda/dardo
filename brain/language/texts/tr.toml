@@ -1882,13 +1882,435 @@ select_all = "Tümünü Seç"
 # en: Close
 close = "Kapat"
 
+[learn]
+# en: Try it
+try_it = "Deneyin"
+# en: Nothing has these words
+none_found = "Bu sözcüklerle hiçbir şey bulunamadı"
+# en: Good to know
+facts = "Bilmekte fayda var"
+
+[learn.talk]
+# en: Talk and stop
+title = "Konuş ve durdur"
+
+# en: while it works
+stop.first = "çalışırken"
+# en: leaves all that it is doing
+stop.does = "yaptığı her şeyi bırakır"
+
+# en: Control twice
+hold_them.says = "İki kez Control"
+
+# en: in its countdown, or when it asks
+cancel.first = "geri sayarken ya da size sorarken"
+# en: sends, deletes or pays nothing
+cancel.does = "hiçbir şey göndermez, silmez, ödemez"
+
+# en: when it asks you
+yes.first = "size bir şey sorduğunda"
+
+# en: when it asks too much
+yes_to_all.first = "çok fazla soru sorduğunda"
+# en: Delete “April invoice”
+yes_to_all.asks = "Şunu sileceğim: “Nisan faturası”"
+
+# en: when it shows you what only you can do
+done.first = "sizin yapmanız gereken bir şeyi gösterdiğinde"
+
+# en: when you talk to somebody else
+stop_listening.first = "başka biriyle konuşurken"
+# en: turns its microphone off, until you turn it on again
+stop_listening.does = "siz yeniden açana kadar mikrofonunu kapatır"
+
+# en: Control twice
+control_twice.says = "İki kez Control"
+# en: turns its microphone off, or on again
+control_twice.does = "mikrofonunu kapatır ya da yeniden açar"
+
+# en: after something failed
+report.first = "bir iş başarısız olduktan sonra"
+# en: writes what went wrong, for you to send
+report.does = "neyin ters gittiğini yazar, siz de gönderirsiniz"
+
+# en: Just talk: it listens from the start
+just_talk.does = "Konuşmanız yeterli: en baştan dinler"
+
+# en: It can listen only while you hold the keys: see General
+only_the_keys.does = "Yalnızca siz tuşları basılı tutarken dinleyebilir: “Genel” sayfası"
+
+# en: Touch the mouse or the keyboard, and it stops
+touch.does = "Fareye ya da klavyeye dokunduğunuzda durur"
+
+# en: Before it does what you did not ask for, it waits, so that you can cancel
+waits_first.does = "Sizin söylemediğiniz bir şeyi yapmadan önce bekler; böylece vazgeçebilirsiniz"
+
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+not_a_robot.does = "“Ben robot değilim”: siz işaretlersiniz, gerisini Dardo yapar"
+
+# en: It hears nothing while you are on a call
+on_a_call.does = "Siz görüşmedeyken hiçbir şey duymaz"
+
+# en: It understands 14 languages, and answers in yours
+languages.does = "14 dil anlar ve konuştuğunuz dilde yanıt verir"
+
+[learn.apps]
+# en: Apps and tabs
+title = "Uygulama ve sekme"
+
+# en: goes to it if it is open
+open_an_app.does = "notlar’ı açar; zaten açıksa ona geçer"
+
+# en: when you have it open
+go_to_a_tab.first = "o sekme açıkken"
+# en: whichever app has it
+go_to_a_tab.does = "“budget” sekmesine geçer, hangi uygulamada olursa olsun"
+
+# en: in an app with tabs
+next_tab.first = "sekmeleri olan bir uygulamada"
+# en: “previous tab” goes back
+next_tab.does = "sonraki sekmeye geçer; “previous tab” öncekine döner"
+
+# en: after going to a tab
+go_to_next.first = "bir sekmeye geçtikten sonra"
+# en: “go to the previous one” goes back
+go_to_next.does = "“go to the previous one” geri götürür"
+
+# en: in a browser or the terminal
+new_tab.first = "tarayıcıda ya da terminalde"
+# en: “close this tab” closes it
+new_tab.does = "yeni sekme açar; “close this tab” bu sekmeyi kapatır"
+
+# en: in a browser
+close_the_others.first = "tarayıcıda"
+# en: only this one stays
+close_the_others.does = "diğer sekmeleri kapatır, yalnızca bu kalır"
+
+# en: in a browser
+move_a_tab.first = "tarayıcıda"
+# en: drags it there, and checks that it has arrived
+move_a_tab.does = "bu sekmeyi en sona sürükler ve oraya vardığını denetler"
+
+# en: with some open
+go_through_tabs.first = "birkaç sekme açıkken"
+# en: shows you one after another
+go_through_tabs.does = "sekmelerinizi üçer saniye, art arda gösterir"
+
+# en: with two windows of an app
+other_window.first = "uygulamanın iki penceresi varken"
+
+# en: where there is one
+press_a_button.first = "böyle bir düğme varsa"
+
+[learn.messages]
+# en: Messages
+title = "Mesajlar"
+
+# en: where you have a chat with Ana
+tell_somebody.first = "Ana ile sohbetinizin olduğu yerde"
+# en: writes it in her chat, and sends it
+tell_somebody.does = "Ana ile sohbetinize geç kaldığınızı yazar ve gönderir"
+# en: Send “I’m late” to Ana
+tell_somebody.announces = "“I’m late” mesajını göndereceğim (alıcı: Ana)"
+
+# en: with his message in front
+answer.first = "mesajı önünüzdeyken"
+
+# en: with three people or more
+write_to_each.first = "üç ya da daha çok kişiyle"
+# en: shows you all the messages, and one yes sends them
+write_to_each.does = "size tüm mesajları gösterir, tek bir “yes” (evet) ile gönderir"
+
+# en: while it writes to several
+not_to.first = "birkaç kişiye yazarken"
+# en: the others get theirs
+not_to.does = "theo’ya göndermez; diğerleri kendi mesajını alır"
+
+# en: With two Anas it asks which one, also at “At once”
+which_ana.does = "İki Ayşe varsa hangisi diye sorar, “Hemen yap” seçiliyken de"
+
+[learn.write]
+# en: Write
+title = "Yazma"
+
+# en: where you can write
+write_for_me.first = "yazı yazabildiğiniz yerde"
+
+# en: where you can write
+dictate.first = "yazı yazabildiğiniz yerde"
+# en: word for word, up to two minutes
+dictate.does = "“type” dedikten sonra söylediklerinizi aynen yazar, iki dakikaya kadar"
+
+# en: where you wrote something
+add_to_it.first = "bir şey yazmış olduğunuz yerde"
+
+# en: after you dictated something
+send_it.first = "bir şey dikte ettikten sonra"
+
+# en: In a form it knows what a list says, even one that looks empty
+reads_lists.does = "Formdaki bir listede neyin seçili olduğunu bilir, boş görünse de"
+
+[learn.read]
+# en: Read and find
+title = "Okuma ve bulma"
+
+# en: tells you in a few words
+on_my_screen.does = "ekranınızda ne olduğunu birkaç sözle anlatır"
+
+# en: looks it up, and tells you
+when_is.does = "Marta ile yemeğinizin ne zaman olduğuna bakar ve söyler"
+
+# en: after another question
+and_tomorrow.first = "başka bir sorudan sonra"
+# en: it knows what you talked about
+and_tomorrow.does = "yarını sorarsınız; ne konuştuğunuzu bilir"
+
+# en: points at it, and clicks nothing
+show_me.does = "saatin nerede olduğunu gösterir, hiçbir yere tıklamaz"
+
+# en: on a page with parts
+go_to_a_part.first = "bölümleri olan bir sayfada"
+# en: “next section” goes on
+go_to_a_part.does = "fiyatlarla ilgili bölüme gider; “next section” sonraki bölüme geçer"
+
+# en: in a browser
+go_back.first = "tarayıcıda"
+# en: “reload” loads the page again
+go_back.does = "önceki sayfaya döner; “reload” sayfayı yeniden yükler"
+
+# en: right after it
+again.first = "hemen ardından"
+# en: repeats the last scroll, volume or brightness
+again.does = "son kaydırmayı, ses ya da parlaklık değişikliğini yineler"
+
+[learn.mac]
+# en: Your Mac
+title = "Mac’iniz"
+
+# en: where there is one
+turn_on_a_switch.first = "böyle bir anahtarın olduğu yerde"
+# en: presses the switch, if it is off
+turn_on_a_switch.does = "Wi-Fi anahtarı kapalıysa ona basar"
+
+# en: while it plays
+pause_the_music.first = "müzik çalarken"
+
+# en: on the screen of the Mac itself
+brightness.first = "mac’in kendi ekranında"
+# en: “less brightness” dims it
+brightness.does = "ekranı aydınlatır; “less brightness” karartır"
+
+[learn.files]
+# en: Files
+title = "Dosyalar"
+
+# en: in an app that has it
+press_in_a_menu.first = "bunun bulunduğu bir uygulamada"
+# en: finds it in the menus, and opens none
+press_in_a_menu.does = "PDF Olarak Dışa Aktar’ı menülerde bulur, hiçbir menü açılmaz"
+
+# en: saves a picture of the screen
+take_a_picture.does = "ekranın resmini dosya olarak kaydeder"
+
+[learn.list]
+# en: Your list
+title = "Listeniz"
+
+# en: shows you all of it
+what_is_on_it.does = "listenizin tamamını gösterir"
+
+[learn.remember]
+# en: Remember
+title = "Hatırlama"
+
+# en: goes by that from then on
+remember.does = "Safari kullandığınızı hatırlar ve bundan sonra buna göre davranır"
+
+# en: does it like that every time
+from_now_on.does = "bundan sonra Marta’ya hep resmî bir dille yazar"
+
+# en: tells you all of it
+what_it_remembers.does = "hakkınızda hatırladığı her şeyi söyler"
+
+# en: after you told it
+forget_one.first = "ona bunu söyledikten sonra"
+# en: forgets just that
+forget_one.does = "yalnızca Safari kullandığınızı unutur"
+
+# en: to start anew
+forget_all.first = "baştan başlamak için"
+# en: asks you, and then forgets all of it
+forget_all.does = "önce size sorar, sonra hatırladığı her şeyi unutur"
+
+# en: It keeps only what you tell it yourself
+only_what_you_say.does = "Yalnızca ona kendiniz söylediğiniz şeyleri saklar"
+
+# en: It never keeps a password, a code, a key or a card
+never_keeps.does = "Parolaları, kodları, anahtarları ve kartları hiçbir zaman saklamaz"
+
+# en: It is in a file on your Mac, and goes to Claude with what you ask for
+where_it_is.does = "Hatırladıkları Mac’inizdeki bir dosyada durur ve istediklerinizle birlikte Claude’a gider"
+
+# en: What it remembers allows nothing: before it pays, it still asks
+allows_nothing.does = "Hatırladıkları izin yerine geçmez: ödemeden önce yine sorar"
+
+[learn.payments]
+# en: Payments
+title = "Ödemeler"
+
+# en: on the page of a shop
+buy.first = "bir mağazanın sayfasında"
+# en: tells you how much and to whom, and waits
+buy.does = "kahve için ne kadar ve kime ödeyeceğini söyler, sonra bekler"
+# en: $14.90 / Café Nora
+buy.pays = "249,90 TL / Café Nora"
+
+# en: at the last button of a shop
+buy_it.first = "bir mağazanın son düğmesinde"
+
+# en: when it asks whether to pay
+yes_pay.first = "ödeyip ödemeyeceğini sorduğunda"
+# en: only this pays, not a yes alone
+yes_pay.does = "yalnızca bununla öder, tek başına “yes” (evet) yetmez"
+
+# en: when it asks whether to pay
+pay_nothing.first = "ödeyip ödemeyeceğini sorduğunda"
+# en: pays nothing, and stops there
+pay_nothing.does = "hiçbir şey ödemez ve orada durur"
+
+# en: “Yes to all” pays nothing: it asks all the same
+not_with_the_rest.does = "“yes to all” (hepsine evet) ile hiçbir şey ödemez: yine sorar"
+
+# en: If the price changes while it waits, it asks again
+price_changes.does = "Beklerken fiyat değişirse yeniden sorar"
+
+# en: “Paid” shows only when the shop confirms the order
+shows_paid.does = "“Ödendi” yalnızca mağaza siparişi onaylayınca görünür"
+
+# en: It never pays a second time by itself: it asks you
+never_pays_again.does = "Kendiliğinden ikinci kez asla ödemez: size sorar"
+
+# en: To let it pay without asking, turn on Pay in Before it acts
+pays_without_asking.does = "Sormadan ödemesi için “Yapmadan önce” sayfasında “Ödeme yap” seçeneğini açın"
+
+# en: Even then you have three seconds to say “cancel”
+can_be_stopped.does = "O zaman bile “cancel” (vazgeç) demek için üç saniyeniz olur"
+
+[learn.long]
+# en: Long jobs
+title = "Uzun işler"
+
+# en: with a note of steps in front
+steps_of_a_note.first = "önünüzde adımlı bir not varken"
+# en: does its steps one by one, to the end
+steps_of_a_note.does = "nottaki adımları tek tek, sonuna kadar yapar"
+
+# en: while it works on a list
+not_that_one.first = "bir listeyle uğraşırken"
+# en: leaves that out, and does the rest
+not_that_one.does = "sütü atlar, gerisini yapar"
+
+# en: after you stopped it
+go_on.first = "siz onu durdurduktan sonra"
+# en: takes up its list where it was
+go_on.does = "listesine kaldığı yerden devam eder"
+
+# en: when you need your mouse
+behind_my_windows.first = "fareniz size gerektiğinde"
+
+# en: Ask for three things or more, and a list shows how far it is
+three_things.does = "Üç ya da daha çok şey isteyin: bir liste nereye geldiğini gösterir"
+
+# en: What you ask for meanwhile waits its turn
+waits_its_turn.does = "Bu arada istedikleriniz sırasını bekler"
+
+# en: Without internet it waits, and goes on when it is back
+without_internet.does = "İnternet yoksa bekler, gelince devam eder"
+
+# en: It closes the pages that it opened to look something up
+closes_its_pages.does = "Bir şeye bakmak için açtığı sayfaları kapatır"
+
+[learn.claude]
+# en: Claude Code
+title = "Claude Code"
+
+# en: with Claude Code in front
+tell_it_more.first = "Claude Code önünüzdeyken"
+# en: writes it there, and sends it
+tell_it_more.does = "Claude Code’a testleri çalıştırmasını yazar ve gönderir"
+
+# en: when Claude Code asks you
+tell_it_yes.first = "Claude Code size sorduğunda"
+# en: answers its question
+tell_it_yes.does = "Claude Code’un sorusuna evet yanıtını verir"
+
+# en: with the terminal open
+tell_me_when_done.first = "terminal açıkken"
+
+# en: with Claude Code in front
+when_it_finishes.first = "Claude Code önünüzdeyken"
+
+# en: with the terminal open
+third_tab.first = "terminal açıkken"
+
+# en: in the terminal
+go_to_third.first = "terminalde"
+
+# en: in the terminal or a browser
+last_tab.first = "terminalde ya da tarayıcıda"
+# en: however many there are
+last_tab.does = "kaç sekme olursa olsun sonuncusuna geçer"
+
+# en: It tells you once Claude Code has your message
+has_your_message.does = "Claude Code mesajınızı alınca size söyler"
+
+# en: Claude Code can ask it for things, if you allow it in General
+may_ask.does = "“Genel” sayfasında izin verirseniz Claude Code ondan bir şeyler isteyebilir"
+
+[learn.dardo]
+# en: Dardo
+title = "Dardo"
+
+# en: your last 200 requests, step by step
+history.does = "geçmişi açar: son 200 isteğiniz, adım adım"
+
+# en: when there is one
+close_the_cards.first = "ekranda kart varken"
+# en: clears what Dardo put on the screen
+close_the_cards.does = "dardo’nun ekrana koyduğu kartları kaldırır"
+
+# en: Shift, Command and Space
+open_its_menu.says = "Shift, Command ve Boşluk"
+# en: opens its menu, in any app
+open_its_menu.does = "her uygulamada menüsünü açar"
+
+# en: Point at a card: it stays, and you can copy it
+point_at_a_card.does = "İmleci bir kartın üzerine getirin: kart kalır ve onu kopyalayabilirsiniz"
+
+# en: It is in your screenshots, until you turn that off in General
+in_screenshots.does = "“Genel” sayfasında kapatana kadar ekran resimlerinizde görünür"
+
+# en: Dardo’s windows in 50 languages: choose yours in General
+its_languages.does = "Dardo 50 dilde: sizinkini “Genel” sayfasında seçin"
+
+# en: Your Claude usage in the menu bar: turn it on in General
+claude_usage.does = "Claude kullanımınız menü çubuğunda: “Genel” sayfasında açın"
+
+# en: It keeps itself up to date, while you are not using it
+updates.does = "Siz kullanmıyorken kendini günceller"
+
+# en: It can keep your requests for 14 days, on your Mac
+keeps_requests.does = "İsteklerinizi 14 gün boyunca Mac’inizde saklayabilir"
+
+# en: It can record your voice, to find out what it misheard
+records.does = "Neyi yanlış duyduğunu bulmak için sesinizi kaydedebilir"
+
+# en: VoiceOver reads its answers and its buttons
+voice_over.does = "VoiceOver, Dardo’nun yanıtlarını ve düğmelerini okur"
+
 [news]
 # en: Older
 older = "Öncekiler"
-# en: New
-is_new = "Yeni"
-# en: Better
-is_better = "Daha iyi"
 
 # en: {number}, today
 today = "{number}, bugün"
@@ -1896,265 +2318,3 @@ today = "{number}, bugün"
 yesterday = "{number}, dün"
 # en: {number}, {date}
 dated = "{number}, {date}"
-
-[news."0.6.0"]
-# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
-new.others_think.does = "ChatGPT, Gemini gibi yapay zekâlar da Dardo için düşünebilir"
-# en: How to change it: “Models”, on Dardo’s page at GitHub
-new.how_to_change.does = "Nasıl değiştirilir: Dardo’nun GitHub sayfasında “Models”"
-# en: Dardo is tried with Claude: report what fails with yours
-new.tried_with_claude.does = "Dardo Claude ile deneniyor: sizinkiyle ne çalışmıyorsa bildirin"
-# en: Whoever thinks gets your words and screen, not your voice
-new.what_it_gets.does = "Düşünen yapay zekâ sözlerinizi ve ekranınızı alır, sesinizi almaz"
-# en: With an AI on this Mac, your screen stays here too
-new.on_this_mac.does = "Yapay zekâ bu Mac’te çalışırsa ekranınız da burada kalır"
-# en: A small AI is for single typed steps, not for your voice
-new.small_ones.does = "Küçük yapay zekâ tek tek yazılan adımlar içindir, ses için değil"
-# en: If you change nothing, Claude thinks for Dardo as before
-new.nothing_changes.does = "Hiçbir şey değiştirmezseniz Dardo yine Claude ile düşünür"
-# en: After “don’t delete anything”, commands that delete wait too
-better.commands_wait = "“Don’t delete anything” deyince silen komutlar da bekler"
-
-[news."0.5.8"]
-# en: The menu shows which Claude account pays
-new.whose_account.does = "Simgenin altında hangi Claude hesabının kullanıldığı yazar"
-# en: Dardo no longer signs you out of Claude Code
-better.signs_nobody_out = "Dardo artık sizi Claude Code oturumundan çıkarmıyor"
-# en: A noise is no longer taken for your “yes”
-better.noise_is_no_yes = "Bir gürültü artık sizin “yes” yanıtınız sayılmıyor"
-# en: If it didn’t hear your answer, the question says so
-better.says_not_heard = "Yanıtınızı duymadıysa bunu soruda belirtir"
-# en: A message that repeats asks for one “yes”, not one each time
-better.one_yes = "Tekrarlanan bir mesaj için tek bir “yes” yeter"
-# en: “Remember that…” is kept in your own words
-better.remembers = "“Remember that…” artık kendi sözlerinizle saklanıyor"
-# en: “Work behind my windows” is in Settings, under General
-better.works_behind = "“Pencerelerimin arkasında çalış” Ayarlar’da, “Genel” sayfasında"
-# en: With it on, Claude sees the app behind your windows
-better.sees_behind = "Açıkken Claude, pencerelerinizin arkasındaki uygulamayı görür"
-# en: A report leaves out what Dardo remembers of you
-better.report_leaves_out = "Hata raporuna Dardo’nun sizinle ilgili hatırladıkları girmez"
-
-[news."0.5.6"]
-# en: Writing about payments in Google Docs is no longer a payment
-better.only_writes = "Google Docs’ta yazılan metin artık ödeme sayılmıyor"
-# en: What repeats waits when your Claude plan is used up
-better.waits_for_plan = "Claude kotanız bitince tekrarlanan işler bekler"
-# en: What keeps failing stops after half an hour and tells you
-better.gives_up = "Hep başarısız olan iş yarım saat sonra durur ve söyler"
-# en: What it has found stays until you have read it
-better.stays_unread = "Bulduğu şey siz okuyana dek kalır"
-
-[news."0.5.5"]
-# en: Show me the list
-new.show_list.says = "Show me the list"
-# en: Shows every step, and goes on working
-new.show_list.does = "Adımları gösterir, çalışmaya devam eder"
-# en: During a long task
-new.show_list.first = "Uzun bir iş sırasında"
-# en: Rest the pointer on the bar: the list opens, and it waits
-new.rest_on_it.does = "İmleci çubuğa getirin: liste açılır, Dardo bekler"
-# en: The bar says who it writes to, not what
-better.to_whom = "Çubuk kime yazdığını söyler, ne yazdığını değil"
-
-[news."0.5.4"]
-# en: Every 10 minutes, see if Ana wrote
-new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
-# en: Tells you once she has
-new.every_so_often.does = "Yazınca haber verir"
-# en: With her chat open
-new.every_so_often.first = "Sohbeti açıkken"
-# en: Every 50 minutes, tell me to get up
-new.remind_me.says = "Every 50 minutes, tell me to get up"
-# en: Until you say “stop”
-new.remind_me.does = "Siz “stop” deyene dek"
-# en: With anything you like
-new.remind_me.first = "İstediğiniz her şeyle"
-# en: A ring in the menu bar shows when it is due: click it
-new.its_ring.does = "Menü çubuğundaki halka ne zaman olacağını gösterir: tıklayın"
-# en: Your Claude usage is now the number that /usage shows
-better.same_usage = "Claude kullanımı artık /usage ile aynı sayı"
-
-[news."0.5.3"]
-# en: A bar at the top shows the step a long task is at
-better.bar = "Üstteki çubuk uzun bir işin hangi adımda olduğunu gösterir"
-# en: Press that bar to see the whole list
-better.opens = "Tüm listeyi görmek için çubuğa basın"
-
-[news."0.5.2"]
-# en: Saving a card or deleting a user is no longer a payment
-better.no_payment = "Kart kaydetmek veya kullanıcı silmek artık ödeme sayılmıyor"
-# en: If it isn’t sure you said “yes, pay”, it asks again
-better.misheard_yes = "“yes, pay” dediğinizden emin değilse yeniden sorar"
-# en: A page to sign in no longer holds Dardo up
-better.signs_in = "Oturum açma sayfası artık Dardo’yu durdurmuyor"
-# en: Say “save my birthday” and it remembers it
-better.saves_it = "“Save my birthday” deyin, aklında tutar"
-
-[news."0.5.1"]
-# en: “Not to Ana, Theo or Ada” takes all three off the list
-better.takes_off_three = "“Not to Ana, Theo or Ada” üçünü de listeden çıkarır"
-# en: If it may be paid already, the next try waits for “yes, pay”
-better.may_be_paid_waits = "Ödeme belki zaten yapıldıysa “yes, pay” demenizi bekler"
-# en: Claude sees no card number in a tab that comes back, either
-better.card_in_a_tab = "Bir sekmeye dönünce de Claude kart numarasını görmez"
-# en: It doesn’t ask for a password that your browser filled in
-better.browser_filled_it = "Tarayıcının doldurduğu parolayı artık sormaz"
-# en: It hides passwords and cards on pages in 29 more languages
-better.secrets_elsewhere = "29 dilde daha sayfalardaki parola ve kartları gizler"
-# en: A question and its buttons are always in one language
-better.one_language = "Bir soru ve düğmeleri her zaman aynı dilde"
-
-[news."0.5.0"]
-# en: Dardo’s windows in 50 languages: choose yours in General
-new.languages.does = "Dardo 50 dilde: sizinkini “Genel” sayfasında seçin"
-# en: “Yes to all” works in all 14 languages that it hears
-better.yes_to_all = "“Yes to all”, Dardo’nun duyduğu 14 dilin hepsinde geçerli"
-
-[news."0.4.89"]
-# en: Claude no longer sees cards or passwords in windows behind
-better.no_secrets_behind = "Claude arkadaki pencerelerde de kart bilgisi ve parola görmez"
-# en: Your tick at “I’m not a robot” counts in a window behind, too
-better.robot_behind = "“Ben robot değilim”: işaretiniz arkadaki pencerede de sayılır"
-
-[news."0.4.88"]
-# en: Done
-new.done.says = "Done"
-# en: It goes on from there
-new.done.does = "Kaldığı yerden devam eder"
-# en: When it shows you what only you can do
-new.done.first = "Sizin yapmanız gereken bir şeyi gösterdiğinde"
-# en: “I’m not a robot”: you tick it, and Dardo does the rest
-better.not_a_robot = "“Ben robot değilim”: siz işaretlersiniz, gerisini Dardo yapar"
-# en: In the app you use, Claude no longer sees cards or passwords
-better.sees_no_secrets = "Kullandığınız uygulamada Claude kart bilgisi ve parola görmez"
-# en: If a payment fails, the next try waits for your “yes, pay”
-better.next_try_waits = "Ödeme geçmezse sonraki deneme “yes, pay” demenizi bekler"
-# en: So does a price that changes again and again
-better.moving_price_waits = "Fiyat tekrar tekrar değişirse de bunu bekler"
-
-[news."0.4.87"]
-# en: Your Claude usage in the menu bar: turn it on in General
-new.claude_usage.does = "Claude kullanımınız menü çubuğunda: “Genel” sayfasında açın"
-# en: The arrow shows when Dardo thinks, also between two steps
-better.arrow_thinks = "Ok, Dardo’nun düşündüğünü gösterir, iki adım arasında da"
-# en: In a form it knows what a list says, even one that looks empty
-better.reads_lists = "Formdaki bir listede neyin seçili olduğunu bilir, boş görünse de"
-
-[news."0.4.86"]
-# en: Buy it
-new.buy_it.says = "Buy it"
-# en: A card: how much, and which shop
-new.buy_it.does = "Küçük bir pencere açılır: ne kadar ve hangi mağaza"
-# en: At the last button of a shop
-new.buy_it.first = "Bir mağazanın son düğmesinde"
-# en: Only “yes, pay” pays: after a “yes” alone the words nod
-better.only_yes_pay = "Yalnızca “yes, pay” ile öder: “yes” deyince sözcükler kıpırdar"
-# en: If the price changes while it waits, it asks again
-better.price_changes = "Beklerken fiyat değişirse yeniden sorar"
-# en: “Paid” shows only when the shop confirms the order
-better.shows_paid = "“Ödendi” yalnızca mağaza siparişi onaylayınca görünür"
-
-[news."0.4.85"]
-# en: Go to the third
-new.go_to_third.says = "Go to the third"
-# en: That tab: its number is enough
-new.go_to_third.does = "Üçüncü sekmeye geçer: numarası yeter"
-# en: In the terminal
-new.go_to_third.first = "Terminalde"
-# en: Go to the next one
-new.go_to_next.says = "Go to the next one"
-# en: “Go to the previous one” goes back
-new.go_to_next.does = "“Go to the previous one” geri götürür"
-# en: After going to a tab
-new.go_to_next.first = "Bir sekmeye geçtikten sonra"
-# en: It never pays a second time by itself: it asks you
-better.never_pays_again = "Kendiliğinden ikinci kez asla ödemez: size sorar"
-# en: A tab by its number: “tab three”, in all 14 languages
-better.tab_by_number = "Numarasıyla sekme: “tab three” (sekme üç), 14 dilin hepsinde"
-# en: After a search it goes on at once
-better.after_a_search = "Aramadan sonra hemen devam eder"
-
-[news."0.4.84"]
-# en: With two Anas it asks which one, also at “At once”
-better.which_ana = "İki Ayşe varsa hangisi diye sorar, “Hemen yap” seçiliyken de"
-
-[news."0.4.83"]
-# en: Yes to all
-new.yes_to_all.says = "Yes to all"
-# en: It asks no more about that request
-new.yes_to_all.does = "O istek için artık sormaz"
-# en: When it asks too much
-new.yes_to_all.first = "Çok fazla soru sorduğunda"
-# en: “At once” no longer stops to ask at each step
-better.at_once_no = "“Hemen yap” seçiliyken artık her adımda durup sormaz"
-# en: “Pay” in what you dictate to Claude is no payment any more
-better.pay_dictate_claude = "Claude’a dikte ettiğiniz metindeki “pay” (öde) artık ödeme değil"
-# en: What you think of Claude’s work gets there with no question
-better.what_you_think = "Claude’un işiyle ilgili görüşünüzü size sormadan ona iletir"
-# en: It fills in Figma’s number fields without a stop at each
-better.fills_figma_s = "Figma’nın sayı alanlarını her birinde durmadan doldurur"
-
-[news."0.4.82"]
-# en: Do what this note says
-new.this_note_says.says = "Do what this note says"
-# en: Step by step, to its end
-new.this_note_says.does = "Nottaki adımları sonuna dek yapar"
-# en: With a note of steps in front
-new.this_note_says.first = "Adımların yazılı olduğu not açıkken"
-# en: Write to each of these people
-new.write_each_these.says = "Write to each of these people"
-# en: One yes for all of them
-new.write_each_these.does = "Bir “yes” (evet) hepsine yeter"
-# en: With three people or more
-new.write_each_these.first = "Üç ya da daha çok kişiyle"
-# en: After a stop, “go on” takes up its list where it was
-better.after_stop_go = "Durunca “go on” (devam et) deyin, kaldığı yerden devam eder"
-# en: After six tries that fail it stops, and says at what
-better.after_six_tries = "Altı başarısız denemeden sonra durur, nerede takıldığını söyler"
-# en: Its list has up to 40 steps, and says which it left out
-better.list_up_40 = "Listesi 40 adıma kadar çıkar; dışarıda kalanları da söyler"
-
-[news."0.4.81"]
-# en: Short orders run at once in all 14 languages
-new.short_orders_run.does = "Kısa komutlar 14 dilin hepsinde hemen yerine getirilir"
-# en: “Onglet suivant” and “Nächster Tab” need no Claude
-better.onglet_suivant_nachster = "“Onglet suivant” ve “Nächster Tab” için Claude gerekmez"
-# en: “Ouvre Notes” opens the app as soon as you have said it
-better.ouvre_notes_opens = "“Ouvre Notes” der demez uygulama açılır"
-
-[news."0.4.80"]
-# en: All of Dardo is in one window, with a list
-new.all_dardo_window.does = "Dardo’nun tamamı tek pencerede, bir listeyle"
-# en: What you can say, and what is new, each on a page
-new.can_say_new.does = "Neler söyleyebileceğiniz ve yenilikler, her biri kendi sayfasında"
-# en: What it shows can be in English or in Spanish
-new.shows_can_english.does = "Gösterdikleri İngilizce ya da İspanyolca olabilir"
-# en: Your list stays small in the corner
-new.list_stays_small.does = "Listeniz köşede küçük kalır"
-# en: “Yes”, “no” and “stop” work in 14 languages
-new.yes_stop_work.does = "“Yes” (evet), “no” (hayır) ve “stop” (dur) 14 dilde çalışır"
-# en: Remember that I use Safari
-new.remember_use_safari.says = "Remember that I use Safari"
-# en: It goes by that from then on
-new.remember_use_safari.does = "Hatırlar ve buna göre davranır"
-# en: With what it should know
-new.remember_use_safari.first = "Hatırlanacak bir şey varsa"
-# en: Turn on Wi-Fi
-new.turn_wi_fi.says = "Turn on Wi-Fi"
-# en: Presses the switch, if it is off
-new.turn_wi_fi.does = "Wi-Fi anahtarı kapalıysa ona basar"
-# en: Where there is one
-new.turn_wi_fi.first = "Böyle bir anahtarın olduğu yerde"
-# en: Before it pays it asks, and only “yes, pay” is a yes
-better.before_pays_asks = "Ödemeden önce sorar, yalnızca “yes, pay” (evet, öde) geçerlidir"
-# en: To send, to pay and to type passwords: a switch for each
-better.send_pay_type = "Göndermek, ödemek ve parola yazmak için birer anahtar"
-# en: Menus go by their name, too: “press Export”
-better.menus_go_their = "Menülere de adlarıyla ulaşılır: “press Export” (Dışa Aktar’a bas)"
-# en: A button is found by the first line of what it says
-better.button_found_first = "Bir düğmeyi, üzerindeki yazının ilk satırından bulur"
-# en: “Open the camera settings” opens that page of Privacy
-better.open_camera_settings = "“Open the camera settings” Gizlilik’teki kamera sayfasını açar"
-# en: It waits for a slow page before it says “not sent”
-better.waits_slow_page = "“Gönderilmedi” demeden önce yavaş açılan bir sayfayı bekler"

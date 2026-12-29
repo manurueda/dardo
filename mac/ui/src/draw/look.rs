@@ -21,8 +21,9 @@ pub struct Shade(Pair, [f64; 2]);
 
 pub const INK: Shade = Shade(brand::INK, [1.0; 2]);
 pub const PALE: Shade = Shade(brand::PALE_INK, [1.0; 2]);
-/// Of what one can say, as on the cards.
+/// Of what one can say, as on the cards, and of the words that do it.
 pub const ANSWER: Shade = Shade(brand::ANSWER, [1.0; 2]);
+pub const STRESSED: Shade = Shade(brand::STRESSED, [1.0; 2]);
 /// Of words on what is filled with ink.
 pub const ON_INK: Shade = Shade(brand::SURFACE, [1.0; 2]);
 pub const AMBER: Shade = Shade(brand::AMBER, [1.0; 2]);

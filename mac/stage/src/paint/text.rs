@@ -76,11 +76,32 @@ impl Text {
             }
         }
         let all = NSRange::new(0, set.length());
+        // SAFETY: the value is what the name asks for, and the range is all of the text.
+        unsafe { set.addAttribute_value_range(NSForegroundColorAttributeName, how.ink, all) };
+        Text::laid(&set, &codes, letters, how, width)
+    }
+
+    /// The same of parts that each have a font and an ink. Nothing in them is code.
+    pub fn of_parts(parts: &[(&str, &NSFont, &NSColor)], how: &Setting, width: f64) -> Text {
+        let set = NSMutableAttributedString::new();
+        for (part, font, ink) in parts {
+            let start = set.length();
+            set.appendAttributedString(&lettering::written(&signs(part), how.letters, font));
+            let part = NSRange::new(start, set.length() - start);
+            // SAFETY: the value is what the name asks for, and the range is in the text.
+            unsafe { set.addAttribute_value_range(NSForegroundColorAttributeName, ink, part) };
+        }
+        Text::laid(&set, &[], how.letters, how, width)
+    }
+
+    /// `codes`: these parts of it lie on a cap.
+    fn laid(set: &NSMutableAttributedString, codes: &[NSRange], letters: Letters, how: &Setting, width: f64) -> Text {
+        let all = NSRange::new(0, set.length());
         let style = NSMutableParagraphStyle::new();
         style.setMinimumLineHeight(letters.pitch);
         style.setMaximumLineHeight(letters.pitch);
         style.setLineBreakStrategy(NSLineBreakStrategy::PushOut | NSLineBreakStrategy::HangulWordPriority);
-        if Typeset::new(&set).is_from_right() {
+        if Typeset::new(set).is_from_right() {
             reads_from_the_right(&style);
         }
         if !how.wraps {
@@ -90,19 +111,15 @@ impl Text {
             style.setAlignment(NSTextAlignment::Left);
             style.setTighteningFactorForTruncation(0.0);
         }
-        // SAFETY: the values are what these names ask for, and the range is
-        // all of the text.
-        unsafe {
-            set.addAttribute_value_range(NSForegroundColorAttributeName, how.ink, all);
-            set.addAttribute_value_range(NSParagraphStyleAttributeName, &style, all);
-        }
-        stand(&set, all, letters.base());
+        // SAFETY: the value is what the name asks for, and the range is all of the text.
+        unsafe { set.addAttribute_value_range(NSParagraphStyleAttributeName, &style, all) };
+        stand(set, all, letters.base());
         for code in codes {
-            put_on_a_cap(&set, code);
+            put_on_a_cap(set, *code);
         }
 
         let text = NSTextStorage::new();
-        text.setAttributedString(&set);
+        text.setAttributedString(set);
         let lines = Capped::new(Look {
             is_dark: how.is_dark,
             is_strong: how.is_strong,

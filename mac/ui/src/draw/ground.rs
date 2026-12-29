@@ -3,7 +3,7 @@
 
 use std::ops::Range;
 
-use crate::page::{Gap, Ground, Row};
+use crate::page::{First, Gap, Ground, Kind, Row};
 
 /// From the edge of a plate to its first row, and to its last one.
 pub const EDGE: f64 = 8.0;
@@ -15,6 +15,17 @@ pub struct Place {
     pub gap: Gap,
     /// Its words begin after a sign.
     pub is_in: bool,
+    pub told: Option<Told>,
+}
+
+/// How a thing that one can say stands on the page.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Told {
+    /// Its words are large, and it is the first one.
+    Large,
+    Marked,
+    /// With nothing before it: it is so by itself.
+    Bare,
 }
 
 /// Of a page.
@@ -37,6 +48,12 @@ impl Place {
             ground: row.ground,
             gap: row.gap,
             is_in: row.sign.is_some() || row.round.is_some() || row.is_under,
+            told: row.controls.iter().find_map(|control| match &control.kind {
+                Kind::Phrase(phrase) if phrase.is_large => Some(Told::Large),
+                Kind::Phrase(phrase) if phrase.first == First::Nothing => Some(Told::Bare),
+                Kind::Phrase(_) => Some(Told::Marked),
+                _ => None,
+            }),
         }
     }
 
@@ -77,16 +94,28 @@ pub fn lay(rows: &[Place], between: f64) -> Laid {
 }
 
 fn apart(above: &Place, below: &Place, between: f64) -> f64 {
-    let gap = match (above.ground, below.ground) {
+    let gap = match (above.told, below.told) {
+        (Some(Told::Large), _) | (_, Some(Told::Large)) => 16.0,
+        // Those that are so by themselves have a name, and are closer.
+        (Some(Told::Bare), Some(Told::Bare)) => 6.0,
+        (None, Some(Told::Bare)) => 8.0,
+        (Some(_), None) => 22.0,
+        (Some(_), Some(_)) if below.gap == Gap::Wide => 18.0,
+        _ => between_grounds(above, below, between),
+    };
+    let plates = [above, below].into_iter().filter(|place| place.is_on_a_plate());
+    gap + EDGE * plates.count() as f64
+}
+
+fn between_grounds(above: &Place, below: &Place, between: f64) -> f64 {
+    match (above.ground, below.ground) {
         (Ground::Head, _) => 6.0,
         (_, Ground::Head) => 18.0,
         _ if below.gap == Gap::None => 2.0,
         (_, Ground::Plate) => between,
         (Ground::Window, Ground::Window) => 10.0,
         (Ground::Plate, Ground::Window) => 18.0,
-    };
-    let plates = [above, below].into_iter().filter(|place| place.is_on_a_plate());
-    gap + EDGE * plates.count() as f64
+    }
 }
 
 #[cfg(test)]
@@ -96,8 +125,12 @@ mod tests {
     const BETWEEN: f64 = 14.0;
 
     const fn place(ground: Ground, gap: Gap) -> Place {
-        let is_in = false;
-        Place { ground, gap, is_in }
+        Place {
+            ground,
+            gap,
+            is_in: false,
+            told: None,
+        }
     }
 
     const TITLE: Place = place(Ground::Window, Gap::Usual);
@@ -133,6 +166,29 @@ mod tests {
         let signed = Place { is_in: true, ..ROW };
         let laid = lay(&[ROW, signed, ROW], BETWEEN);
         assert_eq!(laid.lined, [(0, true), (1, false)]);
+    }
+
+    #[test]
+    fn what_one_can_say_stands_as_it_was_drawn() {
+        let told = |told| Place {
+            told: Some(told),
+            ..TITLE
+        };
+        let version = Place {
+            gap: Gap::Wide,
+            ..told(Told::Marked)
+        };
+        let rows = [
+            TITLE,
+            told(Told::Large),
+            told(Told::Marked),
+            told(Told::Marked),
+            version,
+            TITLE,
+            told(Told::Bare),
+            told(Told::Bare),
+        ];
+        assert_eq!(lay(&rows, BETWEEN).gaps, [16.0, 16.0, 10.0, 18.0, 22.0, 8.0, 6.0]);
     }
 
     /// As it was drawn: from plate to plate 16, and with a name for the next one 18 to

@@ -95,7 +95,7 @@ pub fn is_whole(tile: &Tile, is_tile: bool) -> bool {
 /// And how wide their room is.
 fn under(tile: &Tile, theme: Theme) -> (Text, f64) {
     let (words, ink): (&str, Shade) = match &tile.under {
-        Under::Said(words) => (words, ANSWER),
+        Under::Said(words) | Under::Seen(words, _) => (words, ANSWER),
         Under::About(words) => (words, PALE),
     };
     let setting = Setting::of(Style::Body).inked(ink).wrapped(true);
@@ -121,8 +121,30 @@ fn under(tile: &Tile, theme: Theme) -> (Text, f64) {
 
 #[cfg(test)]
 mod tests {
+    use dardo_language::Written;
+
     use super::*;
-    use crate::page::Sign;
+    use crate::own::Own;
+    use crate::page::{Sign, Tiles};
+    use crate::pages::say;
+    use crate::shown::Body;
+
+    /// The names of the user end in dots there, and ours never do.
+    #[test]
+    fn a_kind_and_what_one_says_have_room_in_every_language() {
+        let mut cut = vec![];
+        for language in Written::all() {
+            let Body::Tiles(Tiles { tiles, .. }) = say::body(&say::tests::in_language(language), &Own::default())
+            else {
+                panic!("{language:?}: nobody looks for anything");
+            };
+            let no_room = tiles
+                .iter()
+                .filter(|tile| !is_whole(tile, true) || !is_whole(tile, false));
+            cut.extend(no_room.map(|tile| format!("{}: {}", language.code(), tile.heard())));
+        }
+        assert!(cut.is_empty(), "{cut:#?}");
+    }
 
     #[test]
     fn what_has_no_room_ends_in_dots_and_no_word_is_broken() {

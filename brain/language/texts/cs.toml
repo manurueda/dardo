@@ -1935,13 +1935,435 @@ select_all = "Vybrat vše"
 # en: Close
 close = "Zavřít"
 
+[learn]
+# en: Try it
+try_it = "Vyzkoušet"
+# en: Nothing has these words
+none_found = "Nic neobsahuje tato slova"
+# en: Good to know
+facts = "Co je dobré vědět"
+
+[learn.talk]
+# en: Talk and stop
+title = "Mluvení a zastavení"
+
+# en: while it works
+stop.first = "když něco dělá"
+# en: leaves all that it is doing
+stop.does = "nechá všeho, co právě dělá"
+
+# en: Control twice
+hold_them.says = "Dvakrát Control"
+
+# en: in its countdown, or when it asks
+cancel.first = "při odpočtu nebo když se ptá"
+# en: sends, deletes or pays nothing
+cancel.does = "nic neodešle, nesmaže ani nezaplatí"
+
+# en: when it asks you
+yes.first = "když se na něco ptá"
+
+# en: when it asks too much
+yes_to_all.first = "když se ptá příliš"
+# en: Delete “April invoice”
+yes_to_all.asks = "Smažu „Faktura za duben“"
+
+# en: when it shows you what only you can do
+done.first = "když vám ukáže, co musíte udělat vy"
+
+# en: when you talk to somebody else
+stop_listening.first = "když mluvíte s někým jiným"
+# en: turns its microphone off, until you turn it on again
+stop_listening.does = "vypne svůj mikrofon, dokud ho zase nezapnete"
+
+# en: Control twice
+control_twice.says = "Dvakrát Control"
+# en: turns its microphone off, or on again
+control_twice.does = "vypne mikrofon Dardo, nebo ho zase zapne"
+
+# en: after something failed
+report.first = "když se něco nepodařilo"
+# en: writes what went wrong, for you to send
+report.does = "popíše, co se nepodařilo, a odeslání nechá na vás"
+
+# en: Just talk: it listens from the start
+just_talk.does = "Prostě mluvte: poslouchá od začátku"
+
+# en: It can listen only while you hold the keys: see General
+only_the_keys.does = "Může poslouchat, jen když držíte klávesy: viz „Obecné“"
+
+# en: Touch the mouse or the keyboard, and it stops
+touch.does = "Dotkněte se myši nebo klávesnice a přestane"
+
+# en: Before it does what you did not ask for, it waits, so that you can cancel
+waits_first.does = "Než udělá něco, o co jste nežádali, počká, abyste to mohli zrušit"
+
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+not_a_robot.does = "„Nejsem robot“: zaškrtnete to vy a Dardo udělá zbytek"
+
+# en: It hears nothing while you are on a call
+on_a_call.does = "Během hovoru nic neslyší"
+
+# en: It understands 14 languages, and answers in yours
+languages.does = "Rozumí 14 jazykům a odpovídá v tom, kterým na něj mluvíte"
+
+[learn.apps]
+# en: Apps and tabs
+title = "Aplikace a panely"
+
+# en: goes to it if it is open
+open_an_app.does = "otevře Poznámky, a když už běží, přejde na ně"
+
+# en: when you have it open
+go_to_a_tab.first = "když ho máte otevřený"
+# en: whichever app has it
+go_to_a_tab.does = "přejde na tento panel, ať je v kterékoli aplikaci"
+
+# en: in an app with tabs
+next_tab.first = "v aplikaci s panely"
+# en: “previous tab” goes back
+next_tab.does = "přejde na další panel, „previous tab“ na předchozí"
+
+# en: after going to a tab
+go_to_next.first = "když jste přešli na nějaký panel"
+# en: “go to the previous one” goes back
+go_to_next.does = "„go to the previous one“ vás vrátí"
+
+# en: in a browser or the terminal
+new_tab.first = "v prohlížeči nebo terminálu"
+# en: “close this tab” closes it
+new_tab.does = "otevře nový panel, „close this tab“ ho zavře"
+
+# en: in a browser
+close_the_others.first = "v prohlížeči"
+# en: only this one stays
+close_the_others.does = "zavře ostatní panely, zůstane jen tento"
+
+# en: in a browser
+move_a_tab.first = "v prohlížeči"
+# en: drags it there, and checks that it has arrived
+move_a_tab.does = "přetáhne panel na konec a zkontroluje, že tam je"
+
+# en: with some open
+go_through_tabs.first = "když jich máte otevřených víc"
+# en: shows you one after another
+go_through_tabs.does = "ukáže vám panely jeden po druhém"
+
+# en: with two windows of an app
+other_window.first = "když má aplikace dvě okna"
+
+# en: where there is one
+press_a_button.first = "tam, kde to tlačítko je"
+
+[learn.messages]
+# en: Messages
+title = "Zprávy"
+
+# en: where you have a chat with Ana
+tell_somebody.first = "tam, kde máte chat s Anou"
+# en: writes it in her chat, and sends it
+tell_somebody.does = "napíše Aně do chatu, že máte zpoždění, a odešle to"
+# en: Send “I’m late” to Ana
+tell_somebody.announces = "Odešlu Aně „I’m late“"
+
+# en: with his message in front
+answer.first = "když máte jeho zprávu před sebou"
+
+# en: with three people or more
+write_to_each.first = "od tří lidí výš"
+# en: shows you all the messages, and one yes sends them
+write_to_each.does = "ukáže vám všechny zprávy a na jedno „yes“ je odešle"
+
+# en: while it writes to several
+not_to.first = "když píše několika lidem"
+# en: the others get theirs
+not_to.does = "theovi nenapíše, ostatní svou zprávu dostanou"
+
+# en: With two Anas it asks which one, also at “At once”
+which_ana.does = "Když jsou dvě Anny, zeptá se, která to má být, i při volbě „Hned“"
+
+[learn.write]
+# en: Write
+title = "Psaní"
+
+# en: where you can write
+write_for_me.first = "tam, kde se dá psát"
+
+# en: where you can write
+dictate.first = "tam, kde se dá psát"
+# en: word for word, up to two minutes
+dictate.does = "píše slovo od slova, co řeknete po „type“, až dvě minuty"
+
+# en: where you wrote something
+add_to_it.first = "tam, kde jste něco napsali"
+
+# en: after you dictated something
+send_it.first = "když jste něco nadiktovali"
+
+# en: In a form it knows what a list says, even one that looks empty
+reads_lists.does = "Ve formuláři ví, co je v seznamu vybráno, i když vypadá prázdně"
+
+[learn.read]
+# en: Read and find
+title = "Čtení a hledání"
+
+# en: tells you in a few words
+on_my_screen.does = "pár slovy řekne, co máte na obrazovce"
+
+# en: looks it up, and tells you
+when_is.does = "zjistí, kdy máte oběd s Martou, a řekne vám to"
+
+# en: after another question
+and_tomorrow.first = "po jiné otázce"
+# en: it knows what you talked about
+and_tomorrow.does = "ví, o čem jste mluvili, a naváže na to"
+
+# en: points at it, and clicks nothing
+show_me.does = "ukáže, kde jsou hodiny, a na nic neklikne"
+
+# en: on a page with parts
+go_to_a_part.first = "na stránce s více částmi"
+# en: “next section” goes on
+go_to_a_part.does = "přejde k části o cenách, „next section“ na další část"
+
+# en: in a browser
+go_back.first = "v prohlížeči"
+# en: “reload” loads the page again
+go_back.does = "vrátí se o stránku zpět. „Reload“ stránku načte znovu"
+
+# en: right after it
+again.first = "hned potom"
+# en: repeats the last scroll, volume or brightness
+again.does = "zopakuje poslední posun, změnu hlasitosti nebo jasu"
+
+[learn.mac]
+# en: Your Mac
+title = "Váš Mac"
+
+# en: where there is one
+turn_on_a_switch.first = "tam, kde nějaký přepínač je"
+# en: presses the switch, if it is off
+turn_on_a_switch.does = "stiskne přepínač, pokud je vypnutý"
+
+# en: while it plays
+pause_the_music.first = "když hraje"
+
+# en: on the screen of the Mac itself
+brightness.first = "na vlastní obrazovce Macu"
+# en: “less brightness” dims it
+brightness.does = "zvýší jas obrazovky, „less brightness“ ho sníží"
+
+[learn.files]
+# en: Files
+title = "Soubory"
+
+# en: in an app that has it
+press_in_a_menu.first = "v aplikaci, která to má"
+# en: finds it in the menus, and opens none
+press_in_a_menu.does = "najde to v nabídkách a žádnou neotevře"
+
+# en: saves a picture of the screen
+take_a_picture.does = "uloží snímek obrazovky"
+
+[learn.list]
+# en: Your list
+title = "Váš seznam"
+
+# en: shows you all of it
+what_is_on_it.does = "ukáže vám celý seznam"
+
+[learn.remember]
+# en: Remember
+title = "Paměť"
+
+# en: goes by that from then on
+remember.does = "zapamatuje si to a od té chvíle se tím řídí"
+
+# en: does it like that every time
+from_now_on.does = "martě bude pokaždé psát formálně"
+
+# en: tells you all of it
+what_it_remembers.does = "řekne vám všechno, co si o vás pamatuje"
+
+# en: after you told it
+forget_one.first = "když už to ví"
+# en: forgets just that
+forget_one.does = "zapomene jen to, že používáte Safari"
+
+# en: to start anew
+forget_all.first = "když chcete začít znovu"
+# en: asks you, and then forgets all of it
+forget_all.does = "zeptá se vás a pak zapomene všechno"
+
+# en: It keeps only what you tell it yourself
+only_what_you_say.does = "Pamatuje si jen to, co mu sami řeknete"
+
+# en: It never keeps a password, a code, a key or a card
+never_keeps.does = "Nikdy si neukládá hesla, kódy, klíče ani karty"
+
+# en: It is in a file on your Mac, and goes to Claude with what you ask for
+where_it_is.does = "Je to v souboru na vašem Macu a Claude to dostává spolu s tím, o co požádáte"
+
+# en: What it remembers allows nothing: before it pays, it still asks
+allows_nothing.does = "To, co si pamatuje, nic nepovoluje: než zaplatí, stejně se zeptá"
+
+[learn.payments]
+# en: Payments
+title = "Platby"
+
+# en: on the page of a shop
+buy.first = "na stránce obchodu"
+# en: tells you how much and to whom, and waits
+buy.does = "řekne vám, kolik a komu, a počká"
+# en: $14.90 / Café Nora
+buy.pays = "349 Kč / Café Nora"
+
+# en: at the last button of a shop
+buy_it.first = "u posledního tlačítka v obchodě"
+
+# en: when it asks whether to pay
+yes_pay.first = "když se ptá, jestli má zaplatit"
+# en: only this pays, not a yes alone
+yes_pay.does = "zaplatí jen po těchto slovech, samotné „yes“ nestačí"
+
+# en: when it asks whether to pay
+pay_nothing.first = "když se ptá, jestli má zaplatit"
+# en: pays nothing, and stops there
+pay_nothing.does = "nic nezaplatí a skončí"
+
+# en: “Yes to all” pays nothing: it asks all the same
+not_with_the_rest.does = "„Yes to all“ nic nezaplatí: na placení se i tak zeptá"
+
+# en: If the price changes while it waits, it asks again
+price_changes.does = "Když se cena změní, zatímco čeká, zeptá se znovu"
+
+# en: “Paid” shows only when the shop confirms the order
+shows_paid.does = "„Zaplaceno“ se ukáže, až když obchod objednávku potvrdí"
+
+# en: It never pays a second time by itself: it asks you
+never_pays_again.does = "Sám od sebe nikdy nezaplatí podruhé: zeptá se vás"
+
+# en: To let it pay without asking, turn on Pay in Before it acts
+pays_without_asking.does = "Aby platil bez ptaní, zapněte „Platí“ na stránce „Než něco udělá“"
+
+# en: Even then you have three seconds to say “cancel”
+can_be_stopped.does = "I pak máte tři sekundy na to, abyste řekli „cancel“ (zrušit)"
+
+[learn.long]
+# en: Long jobs
+title = "Dlouhé úkoly"
+
+# en: with a note of steps in front
+steps_of_a_note.first = "s otevřenou poznámkou s kroky"
+# en: does its steps one by one, to the end
+steps_of_a_note.does = "udělá kroky z poznámky jeden po druhém až do konce"
+
+# en: while it works on a list
+not_that_one.first = "když pracuje na seznamu"
+# en: leaves that out, and does the rest
+not_that_one.does = "mléko vynechá a zbytek udělá"
+
+# en: after you stopped it
+go_on.first = "když jste ho zastavili"
+# en: takes up its list where it was
+go_on.does = "naváže v seznamu tam, kde skončil"
+
+# en: when you need your mouse
+behind_my_windows.first = "když potřebujete myš"
+
+# en: Ask for three things or more, and a list shows how far it is
+three_things.does = "Požádejte o tři věci nebo víc a seznam ukáže, jak daleko je"
+
+# en: What you ask for meanwhile waits its turn
+waits_its_turn.does = "O co požádáte mezitím, to počká, až na to přijde řada"
+
+# en: Without internet it waits, and goes on when it is back
+without_internet.does = "Bez internetu počká, a až se připojení vrátí, pokračuje"
+
+# en: It closes the pages that it opened to look something up
+closes_its_pages.does = "Stránky, které otevřel, aby něco vyhledal, zase zavře"
+
+[learn.claude]
+# en: Claude Code
+title = "Claude Code"
+
+# en: with Claude Code in front
+tell_it_more.first = "s Claude Code v popředí"
+# en: writes it there, and sends it
+tell_it_more.does = "napíše mu, ať spustí testy, a odešle to"
+
+# en: when Claude Code asks you
+tell_it_yes.first = "když se Claude Code na něco ptá"
+# en: answers its question
+tell_it_yes.does = "odpoví „ano“ na jeho otázku"
+
+# en: with the terminal open
+tell_me_when_done.first = "s otevřeným terminálem"
+
+# en: with Claude Code in front
+when_it_finishes.first = "s Claude Code v popředí"
+
+# en: with the terminal open
+third_tab.first = "s otevřeným terminálem"
+
+# en: in the terminal
+go_to_third.first = "v terminálu"
+
+# en: in the terminal or a browser
+last_tab.first = "v terminálu nebo prohlížeči"
+# en: however many there are
+last_tab.does = "přejde na poslední panel, ať jich je kolik chce"
+
+# en: It tells you once Claude Code has your message
+has_your_message.does = "Dá vám vědět, jakmile Claude Code vaši zprávu má"
+
+# en: Claude Code can ask it for things, if you allow it in General
+may_ask.does = "Claude Code ho může o něco žádat, pokud to povolíte na stránce „Obecné“"
+
+[learn.dardo]
+# en: Dardo
+title = "Dardo"
+
+# en: your last 200 requests, step by step
+history.does = "ukáže vašich posledních 200 požadavků, krok po kroku"
+
+# en: when there is one
+close_the_cards.first = "když je tam nějaká kartička"
+# en: clears what Dardo put on the screen
+close_the_cards.does = "zavře to, co Dardo ukázal na obrazovce"
+
+# en: Shift, Command and Space
+open_its_menu.says = "Shift, Command a mezerník"
+# en: opens its menu, in any app
+open_its_menu.does = "otevře jeho nabídku v kterékoli aplikaci"
+
+# en: Point at a card: it stays, and you can copy it
+point_at_a_card.does = "Ukažte na kartičku myší: zůstane a můžete ji zkopírovat"
+
+# en: It is in your screenshots, until you turn that off in General
+in_screenshots.does = "Je vidět na vašich snímcích obrazovky, dokud to na stránce „Obecné“ nevypnete"
+
+# en: Dardo’s windows in 50 languages: choose yours in General
+its_languages.does = "Dardo v 50 jazycích: svůj si vyberte na stránce „Obecné“"
+
+# en: Your Claude usage in the menu bar: turn it on in General
+claude_usage.does = "Využití Claude v řádku nabídek: zapnete na stránce „Obecné“"
+
+# en: It keeps itself up to date, while you are not using it
+updates.does = "Aktualizuje se sám, když ho nepoužíváte"
+
+# en: It can keep your requests for 14 days, on your Mac
+keeps_requests.does = "Může uchovávat vaše požadavky 14 dní na vašem Macu"
+
+# en: It can record your voice, to find out what it misheard
+records.does = "Může nahrávat váš hlas, aby zjistil, co slyšel špatně"
+
+# en: VoiceOver reads its answers and its buttons
+voice_over.does = "VoiceOver čte jeho odpovědi a tlačítka"
+
 [news]
 # en: Older
 older = "Starší"
-# en: New
-is_new = "Nové"
-# en: Better
-is_better = "Lepší"
 
 # en: {number}, today
 today = "{number}, dnes"
@@ -1949,265 +2371,3 @@ today = "{number}, dnes"
 yesterday = "{number}, včera"
 # en: {number}, {date}
 dated = "{number}, {date}"
-
-[news."0.6.0"]
-# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
-new.others_think.does = "Dardo může přemýšlet i s jinou AI, třeba ChatGPT nebo Gemini"
-# en: How to change it: “Models”, on Dardo’s page at GitHub
-new.how_to_change.does = "Jak to změnit: „Models“ na stránce Dardo na GitHubu"
-# en: Dardo is tried with Claude: report what fails with yours
-new.tried_with_claude.does = "Dardo se testuje s Claude: nahlaste, co s vaší AI nefunguje"
-# en: Whoever thinks gets your words and screen, not your voice
-new.what_it_gets.does = "AI, která přemýšlí, dostává vaše slova a obrazovku, ne váš hlas"
-# en: With an AI on this Mac, your screen stays here too
-new.on_this_mac.does = "Když AI běží na tomto Macu, zůstává tu i vaše obrazovka"
-# en: A small AI is for single typed steps, not for your voice
-new.small_ones.does = "Malá AI stačí na jednotlivé kroky, které napíšete, ne na hlas"
-# en: If you change nothing, Claude thinks for Dardo as before
-new.nothing_changes.does = "Když nic nezměníte, Dardo dál přemýšlí s Claude"
-# en: After “don’t delete anything”, commands that delete wait too
-better.commands_wait = "Po „don’t delete anything“ čekají i příkazy, které mažou"
-
-[news."0.5.8"]
-# en: The menu shows which Claude account pays
-new.whose_account.does = "Pod ikonou je vidět, který účet Claude se používá"
-# en: Dardo no longer signs you out of Claude Code
-better.signs_nobody_out = "Dardo vás už neodhlašuje z Claude Code"
-# en: A noise is no longer taken for your “yes”
-better.noise_is_no_yes = "Hluk se už nepočítá jako vaše „yes“"
-# en: If it didn’t hear your answer, the question says so
-better.says_not_heard = "Když vaši odpověď neuslyší, ukáže to u otázky"
-# en: A message that repeats asks for one “yes”, not one each time
-better.one_yes = "U opakované zprávy stačí jedno „yes“, ne pokaždé nové"
-# en: “Remember that…” is kept in your own words
-better.remembers = "Po „Remember that…“ si zapíše přesně vaše slova"
-# en: “Work behind my windows” is in Settings, under General
-better.works_behind = "„Pracovat za mými okny“ je v Nastavení, na stránce „Obecné“"
-# en: With it on, Claude sees the app behind your windows
-better.sees_behind = "Když to zapnete, Claude vidí i aplikaci za vašimi okny"
-# en: A report leaves out what Dardo remembers of you
-better.report_leaves_out = "Hlášení chyby neobsahuje to, co si o vás Dardo pamatuje"
-
-[news."0.5.6"]
-# en: Writing about payments in Google Docs is no longer a payment
-better.only_writes = "Psaní o platbách v Google Docs už není platba"
-# en: What repeats waits when your Claude plan is used up
-better.waits_for_plan = "Když dojde limit Claude, to, co se opakuje, počká"
-# en: What keeps failing stops after half an hour and tells you
-better.gives_up = "Co pokaždé selže, po půlhodině skončí a řekne vám to"
-# en: What it has found stays until you have read it
-better.stays_unread = "Co najde, zůstane, dokud si to nepřečtete"
-
-[news."0.5.5"]
-# en: Show me the list
-new.show_list.says = "Show me the list"
-# en: Shows every step, and goes on working
-new.show_list.does = "Ukáže všechny kroky a pracuje dál"
-# en: During a long task
-new.show_list.first = "Během dlouhého úkolu"
-# en: Rest the pointer on the bar: the list opens, and it waits
-new.rest_on_it.does = "Najeďte na lištu: ukáže se seznam a Dardo počká"
-# en: The bar says who it writes to, not what
-better.to_whom = "Lišta říká, komu píše, ne co"
-
-[news."0.5.4"]
-# en: Every 10 minutes, see if Ana wrote
-new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
-# en: Tells you once she has
-new.every_so_often.does = "Řekne vám, až napíše"
-# en: With her chat open
-new.every_so_often.first = "S otevřeným chatem"
-# en: Every 50 minutes, tell me to get up
-new.remind_me.says = "Every 50 minutes, tell me to get up"
-# en: Until you say “stop”
-new.remind_me.does = "Než řeknete „stop“"
-# en: With anything you like
-new.remind_me.first = "S čímkoli chcete"
-# en: A ring in the menu bar shows when it is due: click it
-new.its_ring.does = "Kroužek v řádku nabídek ukazuje, kdy to bude: klikněte na něj"
-# en: Your Claude usage is now the number that /usage shows
-better.same_usage = "Využití Claude je teď stejné číslo, jaké ukazuje /usage"
-
-[news."0.5.3"]
-# en: A bar at the top shows the step a long task is at
-better.bar = "Lišta nahoře ukazuje, u kterého kroku dlouhý úkol je"
-# en: Press that bar to see the whole list
-better.opens = "Klepnutím na lištu zobrazíte celý seznam"
-
-[news."0.5.2"]
-# en: Saving a card or deleting a user is no longer a payment
-better.no_payment = "Uložení karty nebo smazání uživatele už není platba"
-# en: If it isn’t sure you said “yes, pay”, it asks again
-better.misheard_yes = "Když si není jistý vaším „yes, pay“, zeptá se znovu"
-# en: A page to sign in no longer holds Dardo up
-better.signs_in = "Přihlašovací stránka už Dardo nezastaví"
-# en: Say “save my birthday” and it remembers it
-better.saves_it = "Řekněte „save my birthday“ a zapamatuje si to"
-
-[news."0.5.1"]
-# en: “Not to Ana, Theo or Ada” takes all three off the list
-better.takes_off_three = "„Not to Ana, Theo or Ada“ vyškrtne ze seznamu všechny tři"
-# en: If it may be paid already, the next try waits for “yes, pay”
-better.may_be_paid_waits = "Když už je možná zaplaceno, čeká na vaše „yes, pay“"
-# en: Claude sees no card number in a tab that comes back, either
-better.card_in_a_tab = "Ani po návratu na panel nevidí Claude číslo platební karty"
-# en: It doesn’t ask for a password that your browser filled in
-better.browser_filled_it = "Neptá se na heslo, které už vyplnil prohlížeč"
-# en: It hides passwords and cards on pages in 29 more languages
-better.secrets_elsewhere = "Skrývá hesla a karty na stránkách v dalších 29 jazycích"
-# en: A question and its buttons are always in one language
-better.one_language = "Otázka a její tlačítka jsou vždy ve stejném jazyce"
-
-[news."0.5.0"]
-# en: Dardo’s windows in 50 languages: choose yours in General
-new.languages.does = "Dardo v 50 jazycích: svůj si vyberte na stránce „Obecné“"
-# en: “Yes to all” works in all 14 languages that it hears
-better.yes_to_all = "„Yes to all“ funguje ve všech 14 jazycích, které Dardo slyší"
-
-[news."0.4.89"]
-# en: Claude no longer sees cards or passwords in windows behind
-better.no_secrets_behind = "Ani v oknech vzadu už Claude nevidí platební karty a hesla"
-# en: Your tick at “I’m not a robot” counts in a window behind, too
-better.robot_behind = "„Nejsem robot“: zaškrtnutí platí i v okně vzadu"
-
-[news."0.4.88"]
-# en: Done
-new.done.says = "Done"
-# en: It goes on from there
-new.done.does = "Pokračuje od toho místa"
-# en: When it shows you what only you can do
-new.done.first = "Když vám ukáže, co musíte udělat vy"
-# en: “I’m not a robot”: you tick it, and Dardo does the rest
-better.not_a_robot = "„Nejsem robot“: zaškrtnete to vy a Dardo udělá zbytek"
-# en: In the app you use, Claude no longer sees cards or passwords
-better.sees_no_secrets = "V používané aplikaci už Claude nevidí platební karty ani hesla"
-# en: If a payment fails, the next try waits for your “yes, pay”
-better.next_try_waits = "Když platba selže, další pokus čeká na vaše „yes, pay“"
-# en: So does a price that changes again and again
-better.moving_price_waits = "Čeká i tehdy, když se cena mění znovu a znovu"
-
-[news."0.4.87"]
-# en: Your Claude usage in the menu bar: turn it on in General
-new.claude_usage.does = "Využití Claude v řádku nabídek: zapnete na stránce „Obecné“"
-# en: The arrow shows when Dardo thinks, also between two steps
-better.arrow_thinks = "Šipka ukazuje, kdy Dardo přemýšlí, i mezi dvěma kroky"
-# en: In a form it knows what a list says, even one that looks empty
-better.reads_lists = "Ve formuláři ví, co je v seznamu vybráno, i když vypadá prázdně"
-
-[news."0.4.86"]
-# en: Buy it
-new.buy_it.says = "Buy it"
-# en: A card: how much, and which shop
-new.buy_it.does = "Ukáže okénko: kolik a v jakém obchodě"
-# en: At the last button of a shop
-new.buy_it.first = "U posledního tlačítka v obchodě"
-# en: Only “yes, pay” pays: after a “yes” alone the words nod
-better.only_yes_pay = "Zaplatí jen po „yes, pay“: po pouhém „yes“ se slova jen pohnou"
-# en: If the price changes while it waits, it asks again
-better.price_changes = "Když se cena změní, zatímco čeká, zeptá se znovu"
-# en: “Paid” shows only when the shop confirms the order
-better.shows_paid = "„Zaplaceno“ se ukáže, až když obchod objednávku potvrdí"
-
-[news."0.4.85"]
-# en: Go to the third
-new.go_to_third.says = "Go to the third"
-# en: That tab: its number is enough
-new.go_to_third.does = "Přejde na třetí panel: stačí jeho číslo"
-# en: In the terminal
-new.go_to_third.first = "V terminálu"
-# en: Go to the next one
-new.go_to_next.says = "Go to the next one"
-# en: “Go to the previous one” goes back
-new.go_to_next.does = "„Go to the previous one“ vás vrátí"
-# en: After going to a tab
-new.go_to_next.first = "Když jste přešli na nějaký panel"
-# en: It never pays a second time by itself: it asks you
-better.never_pays_again = "Sám od sebe nikdy nezaplatí podruhé: zeptá se vás"
-# en: A tab by its number: “tab three”, in all 14 languages
-better.tab_by_number = "Panel podle čísla: „tab three“, ve všech 14 jazycích"
-# en: After a search it goes on at once
-better.after_a_search = "Po hledání hned pokračuje"
-
-[news."0.4.84"]
-# en: With two Anas it asks which one, also at “At once”
-better.which_ana = "Když jsou dvě Anny, zeptá se, která to má být, i při volbě „Hned“"
-
-[news."0.4.83"]
-# en: Yes to all
-new.yes_to_all.says = "Yes to all"
-# en: It asks no more about that request
-new.yes_to_all.does = "U toho požadavku se už ptát nebude"
-# en: When it asks too much
-new.yes_to_all.first = "Když se ptá příliš"
-# en: “At once” no longer stops to ask at each step
-better.at_once_no = "Při volbě „Hned“ se už nezastavuje s otázkou u každého kroku"
-# en: “Pay” in what you dictate to Claude is no payment any more
-better.pay_dictate_claude = "„Pay“ v textu, který diktujete pro Claude, už není platba"
-# en: What you think of Claude’s work gets there with no question
-better.what_you_think = "Co si myslíte o tom, co Claude udělal, mu předá bez ptaní"
-# en: It fills in Figma’s number fields without a stop at each
-better.fills_figma_s = "Číselná pole ve Figmě vyplní, aniž by se u každého zastavil"
-
-[news."0.4.82"]
-# en: Do what this note says
-new.this_note_says.says = "Do what this note says"
-# en: Step by step, to its end
-new.this_note_says.does = "Udělá všechny kroky až do konce"
-# en: With a note of steps in front
-new.this_note_says.first = "S otevřenou poznámkou s kroky"
-# en: Write to each of these people
-new.write_each_these.says = "Write to each of these people"
-# en: One yes for all of them
-new.write_each_these.does = "Jedno „yes“ a napíše všem"
-# en: With three people or more
-new.write_each_these.first = "Od tří lidí výš"
-# en: After a stop, “go on” takes up its list where it was
-better.after_stop_go = "„Go on“ po zastavení naváže v seznamu tam, kde skončil"
-# en: After six tries that fail it stops, and says at what
-better.after_six_tries = "Po šesti neúspěšných pokusech přestane a řekne, co nejde"
-# en: Its list has up to 40 steps, and says which it left out
-better.list_up_40 = "Jeho seznam má až 40 kroků a řekne, které vynechal"
-
-[news."0.4.81"]
-# en: Short orders run at once in all 14 languages
-new.short_orders_run.does = "Krátké příkazy se provedou hned ve všech 14 jazycích"
-# en: “Onglet suivant” and “Nächster Tab” need no Claude
-better.onglet_suivant_nachster = "„Onglet suivant“ a „Nächster Tab“ nepotřebují Claude"
-# en: “Ouvre Notes” opens the app as soon as you have said it
-better.ouvre_notes_opens = "„Ouvre Notes“ otevře aplikaci, hned jak to řeknete"
-
-[news."0.4.80"]
-# en: All of Dardo is in one window, with a list
-new.all_dardo_window.does = "Celý Dardo je v jednom okně se seznamem"
-# en: What you can say, and what is new, each on a page
-new.can_say_new.does = "Co můžete říct a co je nového, každé na své stránce"
-# en: What it shows can be in English or in Spanish
-new.shows_can_english.does = "To, co ukazuje, může být anglicky nebo španělsky"
-# en: Your list stays small in the corner
-new.list_stays_small.does = "Váš seznam zůstává v rohu, zmenšený"
-# en: “Yes”, “no” and “stop” work in 14 languages
-new.yes_stop_work.does = "„Yes“, „no“ a „stop“ fungují ve 14 jazycích"
-# en: Remember that I use Safari
-new.remember_use_safari.says = "Remember that I use Safari"
-# en: It goes by that from then on
-new.remember_use_safari.does = "Od té chvíle se tím řídí"
-# en: With what it should know
-new.remember_use_safari.first = "S tím, co má vědět"
-# en: Turn on Wi-Fi
-new.turn_wi_fi.says = "Turn on Wi-Fi"
-# en: Presses the switch, if it is off
-new.turn_wi_fi.does = "Stiskne přepínač, pokud je vypnutý"
-# en: Where there is one
-new.turn_wi_fi.first = "Tam, kde nějaký přepínač je"
-# en: Before it pays it asks, and only “yes, pay” is a yes
-better.before_pays_asks = "Než zaplatí, zeptá se, a souhlas je jen „yes, pay“"
-# en: To send, to pay and to type passwords: a switch for each
-better.send_pay_type = "Odesílání, placení a zadávání hesel: každé má svůj přepínač"
-# en: Menus go by their name, too: “press Export”
-better.menus_go_their = "Příkazy v nabídkách zná také podle názvu: „press Export“"
-# en: A button is found by the first line of what it says
-better.button_found_first = "Tlačítko najde podle prvního řádku jeho textu"
-# en: “Open the camera settings” opens that page of Privacy
-better.open_camera_settings = "„Open the camera settings“ otevře tuto stránku v Soukromí"
-# en: It waits for a slow page before it says “not sent”
-better.waits_slow_page = "Na pomalou stránku počká, než řekne „neodesláno“"
