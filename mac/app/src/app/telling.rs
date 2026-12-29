@@ -8,7 +8,7 @@ use dardo_hands::{Takeover, Twice};
 use dardo_language::Written;
 use dardo_lines::Verb;
 use dardo_protocol::brain::{LiveTranscript, Paid, Speaker, numbered};
-use dardo_protocol::{ErrorEvent, TaskUpdated};
+use dardo_protocol::{ErrorEvent, Label, TaskUpdated};
 use dardo_stage::{Touch, Waits, plain};
 use futures_util::stream::once;
 use tokio::time::Instant;
@@ -37,14 +37,17 @@ impl App {
             open::News::Takeover(takeover) => return self.takes_over(takeover),
         };
         let only = self.open.as_ref().and_then(|open| open.plan.only_app.clone());
+        let goes_at_once = self.goes_at_once(&news);
+        if self.view.settings.ultra_fast && !goes_at_once && matches!(news, Told::Asks { .. }) {
+            self.is_at(Label::Asking, false);
+        }
         let stage = &mut self.show.stage;
         match news {
-            Told::Label { label, thinks } => {
-                self.live.works();
-                (self.view.doing, self.view.thinks) = (Some(label), thinks);
-                stage.label(label, now());
-                stage.thinks(thinks, now());
-            }
+            // The question comes right behind it, and when that goes on at once this light would only flash.
+            Told::Label {
+                label: Label::Asking, ..
+            } if self.view.settings.ultra_fast => {}
+            Told::Label { label, thinks } => self.is_at(label, thinks),
             Told::Task(task) => self.follow_task(task),
             Told::ToDo(plan) => {
                 stage.plan(&plan, now());
@@ -99,13 +102,7 @@ impl App {
             }
             Told::Error(error) => self.failed(error),
             Told::Blocked(note) => self.mention(&Notice::line(&note)),
-            Told::Asks {
-                by_itself: true,
-                pays: None,
-                ..
-            } if self.view.settings.ultra_fast && !self.ports.mac.is_locked() => {
-                self.answers(true);
-            }
+            Told::Asks { .. } if goes_at_once => self.answers(true),
             Told::Asks {
                 about,
                 language,
@@ -314,6 +311,27 @@ impl App {
     pub(super) fn is_not_paid(&mut self, why: &str) {
         self.show.stage.not_paid(Some(why), now());
         self.reads(why);
+    }
+
+    /// What the brain is at.
+    fn is_at(&mut self, label: Label, thinks: bool) {
+        self.live.works();
+        (self.view.doing, self.view.thinks) = (Some(label), thinks);
+        self.show.stage.label(label, now());
+        self.show.stage.thinks(thinks, now());
+    }
+
+    /// With Ultra fast they want to hear nothing of what goes by itself. Behind a locked screen nothing does.
+    fn goes_at_once(&self, news: &Told) -> bool {
+        let goes_by_itself = matches!(
+            news,
+            Told::Asks {
+                by_itself: true,
+                pays: None,
+                ..
+            }
+        );
+        goes_by_itself && self.view.settings.ultra_fast && !self.ports.mac.is_locked()
     }
 
     /// To what waits for them.
