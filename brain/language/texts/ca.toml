@@ -100,6 +100,7 @@ tokens_cached = "Del que ha llegit, {tokens} venien de la memòria cau."
 tokens_price = "A preus de l’API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "A preus de l’API. Ho cobreix la teva subscripció."
+
 # en: Not working
 not_working = "No funciona"
 # en: Signed out of {name}
@@ -178,6 +179,14 @@ stopped = "El Dardo s’ha aturat"
 stopped_because.none = "El Dardo s’ha aturat. Es torna a iniciar tot sol."
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "El Dardo s’ha aturat. {why} Es torna a iniciar tot sol."
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}. Si això no canvia, tanca el Dardo i torna’l a obrir."
+# en: I tried it again for {count} second, and I go on
+tried_for.one = "Ho he tornat a provar durant {count} segon, i continuo"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "Ho he tornat a provar durant {count} segons, i continuo"
 
 # en: I can't hear you: the lid is closed
 lid.short = "No et sento: la tapa està tancada"
@@ -276,6 +285,8 @@ notes_not_deleted = "El Dardo no pot eliminar les seves notes: {why}."
 diary_not_deleted = "El Dardo no pot eliminar el diari: {why}."
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "El Dardo no pot eliminar la llista antiga de tasques: {why}."
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "El Dardo no pot eliminar la llista del que s’ha enviat: {why}."
 
 # en: Report this
 report_it = "Informa d’aquest problema"
@@ -332,6 +343,51 @@ installer_does_not_say = "El seu instal·lador no diu per què."
 says = "El Claude Code diu: {said}"
 # en: Claude Code does not say why.
 does_not_say = "El Claude Code no diu per què."
+
+[who_thinks]
+# en: Who thinks
+who = "Qui pensa"
+# en: This Mac
+this_mac = "Aquest Mac"
+# en: Your server
+your_server = "El teu servidor"
+# en: Others
+others = "Altres"
+# en: Choose who thinks.
+choose = "Tria qui pensa."
+# en: Choose
+choose_one = "Tria"
+
+# en: Needs a paid Claude plan
+needs_claude = "Cal una subscripció de pagament al Claude"
+# en: Needs Codex, from OpenAI
+needs_codex = "Cal el Codex, d’OpenAI"
+# en: Needs Ollama
+needs_ollama = "Cal l’Ollama"
+# en: Get it
+get_it = "Aconsegueix-lo"
+# en: Your browser did not open. The page is {page}
+no_browser = "El navegador no s’ha obert. La pàgina és {page}"
+# en: With your {name} plan
+with_plan = "Amb la teva subscripció al {name}"
+
+# en: Paste your {name} key
+paste_key = "Enganxa la teva clau de {name}"
+# en: That key does not work. Paste another
+wrong_key = "Aquesta clau no va. Enganxa’n una altra"
+# en: Create one
+make_key = "Crea’n una"
+# en: Address of your server
+address = "Adreça del teu servidor"
+# en: No answer. Check the address
+no_answer = "No respon. Comprova l’adreça"
+# en: Which model?
+which_model = "Quin model?"
+
+# en: Find another
+find_another = "Cerca’n un altre"
+# en: None is called that
+none_found = "Cap no es diu així"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -427,6 +483,14 @@ steps_of_a_note = "Obre una nota amb passos, i digues «haz lo que pone esta not
 # en: Press {drawn_keys} to talk
 to_talk = "Prem {drawn_keys} per parlar"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "Envia dades d’ús anònimes, sense veu, pantalla ni text"
+# en: Done
+done = "Fet"
+# en: Thank you. Change it in **Settings**.
+thanks = "Gràcies. Ho canvies a **Configuració**."
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "La teva pantalla i la teva veu es queden en aquest Mac."
@@ -438,6 +502,8 @@ while_live = "Mentre t’escolta, el Dardo envia a {to} {what}."
 when_asked = "Quan li demanes alguna cosa, el Dardo envia a {to} {what}."
 # en: Your voice stays on this Mac.
 voice_stays = "La teva veu es queda en aquest Mac."
+# en: Dardo sends {what} to {to}.
+sends = "El Dardo envia a {to} {what}."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "Més o menys un cop cada hora, el Dardo pregunta a GitHub si hi ha una versió més nova, i només n’accepta una que hagi signat el seu autor."
 
@@ -509,6 +575,12 @@ search_history = "Cerca a l’historial"
 # en: Back
 back = "Enrere"
 
+# en: When it listens
+when_it_listens = "Quan t’escolta"
+# en: All the time
+all_the_time = "Sempre"
+# en: While I hold the keys
+while_i_hold = "Mentre premo les tecles"
 # en: Microphone
 microphone = "Micròfon"
 # en: System default
@@ -595,6 +667,31 @@ what_is_sent = "Què s’envia"
 read = "Llegeix"
 # en: Read what is sent
 read_what_is_sent = "Llegeix què s’envia"
+# en: Send anonymous usage data
+usage = "Envia dades d’ús anònimes"
+# en: The data that was sent
+was_sent = "Les dades que s’han enviat"
+# en: See
+see = "Mostra"
+# en: See the data that was sent
+see_what_was_sent = "Mostra les dades que s’han enviat"
+
+# en: Data sent
+sent = "Dades enviades"
+# en: An example
+for_example = "Un exemple"
+# en: Something you asked for, done
+got_done = "Una cosa que has demanat, feta"
+# en: Something you asked for, not done
+failed = "Una cosa que has demanat, sense fer"
+# en: Something you asked for, stopped
+was_stopped = "Una cosa que has demanat, aturada"
+# en: Something you asked for, with a question
+had_a_question = "Una cosa que has demanat, amb una pregunta"
+# en: Dardo was open
+was_there = "El Dardo ha estat obert"
+# en: What you wrote to Dardo
+from_them = "El que has escrit al Dardo"
 
 # en: Add a word
 add_a_word = "Afegeix una paraula"
@@ -686,6 +783,8 @@ twice = "{key} dues vegades"
 
 # en: Mute and unmute
 mutes = "Silencia i torna a activar el micròfon"
+# en: Hold to talk
+holds = "Mantén premut per parlar"
 # en: Other keys…
 others = "Altres tecles…"
 # en: Press {drawn_keys}
@@ -696,6 +795,12 @@ cancel = "Cancel·la"
 how_with_control = "Prem Control dues vegades per silenciar el micròfon, i dues més per tornar-lo a activar. Per dir una sola cosa amb el micròfon silenciat, mantén la tecla premuda la segona vegada."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Prem {keys} per silenciar el micròfon, i una altra vegada per tornar-lo a activar. Per dir una sola cosa amb el micròfon silenciat, mantén premudes aquestes tecles."
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "Prem Control dues vegades i no el deixis anar mentre parles."
+# en: Press {keys} and hold to talk.
+how_to_hold = "Prem {keys} i no ho deixis anar mentre parles."
+# en: Press {drawn_keys} and hold to talk
+to_hold = "Prem {drawn_keys} i no ho deixis anar mentre parles"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Prem també una altra tecla alhora, com ara Espai o una lletra."
@@ -711,6 +816,7 @@ are_of_macos = "El macOS fa servir {keys} per {does}."
 dictates = "Amb Control dues vegades, el macOS inicia el seu dictat. Tria altres tecles, o desactiva aquesta drecera a Configuració del Sistema > Teclat."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Una altra app fa servir {keys}. Tria altres tecles."
+
 # en: These keys are taken
 not_free = "Tecles ja ocupades"
 # en: macOS uses {keys}
@@ -1006,6 +1112,8 @@ erased = "Ha esborrat un dibuix"
 cleared = "Ha esborrat els dibuixos"
 # en: Wrote a report on GitHub, for you to send
 reported = "Ha escrit un informe a GitHub, perquè l’enviïs tu"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "Ha escrit als que fan el Dardo, perquè ho enviïs tu"
 
 # en: Wrote what is no command: {line}
 no_command = "Ha escrit una cosa que no és cap ordre: {line}"
@@ -1182,6 +1290,71 @@ go_on.one = "Ja he enviat {text} a {who} per {app}. Continuo sense preguntar?"
 go_on.other = "Ja he enviat {count} vegades {text} a {who} per {app}. Continuo sense preguntar?"
 # en: a text about {what}
 new_words = "un text sobre {what}"
+# en: To {who}
+card_to = "Per a {who}"
+# en: Every {time} without asking, until you stop it.
+card_on = "Cada {time} sense preguntar, fins que ho aturis."
+# en: Every {time} without asking, until {end}.
+card_until.one = "Cada {time} sense preguntar, fins a la {end}."
+# en: Every {time} without asking, until {end}.
+card_until.other = "Cada {time} sense preguntar, fins a les {end}."
+# en: Every {time} without asking, until {what}.
+card_until_so = "Cada {time} sense preguntar, fins que vegi {what}."
+# en: Once, without asking.
+card_times.one = "Una vegada, sense preguntar."
+# en: {count} times, every {time}, without asking.
+card_times.other = "{count} vegades, cada {time}, sense preguntar."
+# en: Without asking, once I see {what}.
+card_once_so = "Sense preguntar, quan vegi {what}."
+# en: Without asking, each time I see {what}.
+card_each_so = "Sense preguntar, cada vegada que vegi {what}."
+# en: After one message I ask you whether to go on.
+card_asks_again.one = "Després d’un missatge et pregunto si continuo."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "Després de {count} missatges et pregunto si continuo."
+# en: Send it?
+card_asks = "L’envio?"
+# en: I have sent it once.
+card_sent.one = "Ja l’he enviat una vegada."
+# en: I have sent it {count} times.
+card_sent.other = "Ja l’he enviat {count} vegades."
+# en: Go on without asking?
+card_goes_on = "Continuo sense preguntar?"
+# en: A text about {what}
+card_new_words = "Un text sobre {what}"
+
+# en: Waiting
+watches = "Espero"
+# en: I tell you when the download is done
+waits_download = "T’aviso quan acabi la baixada"
+# en: I tell you when the tests are done
+waits_tests = "T’aviso quan acabin les proves"
+# en: I tell you when {name} is done
+waits = "T’aviso quan acabi {name}"
+# en: {waits}. Then: {then}
+and_then = "{waits}. Després: {then}"
+# en: The download is done
+over_download = "La baixada ha acabat"
+# en: The tests are done
+over_tests = "Les proves han acabat"
+# en: {name} is done
+over = "{name} ha acabat"
+# en: It is over
+is_over = "Ha acabat"
+# en: It ended with an error: {name}
+failed = "Ha acabat amb un error: {name}"
+# en: It was stopped before its end: {name}
+cut_short = "S’ha aturat abans d’acabar: {name}"
+# en: It is over: {name}
+ended = "Ha acabat: {name}"
+# en: It is done, or it asks you something: {name}
+rests = "Ha acabat o et pregunta alguna cosa: {name}"
+# en: It is stuck: {name}
+still = "No avança: {name}"
+# en: Which one?
+which = "Quin?"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "Això no s’acaba sol: {name}. Què espero?"
 
 [asks]
 # en: Close this tab
@@ -1544,6 +1717,10 @@ also = "també"
 opens = "obre"
 # en: until
 until = "fins al"
+# en: Saving
+saving = "S’està desant"
+# en: Saved: {what}
+saved = "Desat: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1635,6 +1812,11 @@ nothing_failed = "No ha fallat res, així que no envio res."
 # en: It’s public. Read it, then press Create.
 read_the_report = "És públic. Llegeix-lo i després prem Create."
 
+# en: Send to Dardo
+send_to_dardo = "Envia-ho al Dardo"
+# en: Sent. Thanks.
+sent_to_dardo = "Enviat. Gràcies."
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "Trigava massa, així que m’he aturat"
@@ -1673,6 +1855,8 @@ no_sign_in = "Ningú no ha iniciat sessió a {name}. Escriu {command} en un term
 
 # en: {name} needs a key.
 no_key = "{name} demana una clau."
+# en: Give it one in the settings, under {page}.
+give_key = "Dona-la a la configuració, a {page}."
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "Escriu {command} en un terminal i després reinicia el Dardo."
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1725,6 +1909,8 @@ no_room = "{model} té massa poc espai per a tot el que li diu el Dardo."
 more_room = "Al programa on funciona, carrega’l amb una longitud de context de 20.000 o més."
 # en: To see which there are, type {command} in a terminal.
 see_models = "Per veure quins models hi ha, escriu {command} en un terminal."
+# en: Take another one in the settings, under {page}.
+take_another = "Tria’n un altre a la configuració, a {page}."
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "{name} no té cap model que accepti imatges, i el Dardo li ha d’ensenyar la pantalla."
 # en: To get one, type {command} in a terminal.
@@ -1736,6 +1922,8 @@ write_model = "{name} no diu quins models hi tens. Escriu el nom d’un d’ells
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "Cal una adreça com ara {example} per a {name}."
+# en: Write it in the settings, under {page}.
+give_address = "Escriu-la a la configuració, a {page}."
 # en: That is no address. One looks like {example}.
 is_no_address = "Això no és una adreça. En cal una com ara {example} perquè funcioni."
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1779,6 +1967,9 @@ not_kept = "{name} respon, però el Dardo no ha pogut desar la teva tria. {why}"
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "{name} torna a cobrar tota la conversa a cada pas."
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "El Dardo pensa amb el {name}. Inicia sessió amb la teva subscripció al {plan}."
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1861,6 +2052,8 @@ erase = "Esborra aquest dibuix"
 erase_in_window = "Esborra els dibuixos d’aquesta finestra"
 # en: Erase all drawings
 erase_all = "Esborra tots els dibuixos"
+# en: Opens your browser, where you sign in
+opens_sign_in = "Obre el navegador perquè iniciïs sessió"
 
 [spoken]
 # en: Dardo: {says}

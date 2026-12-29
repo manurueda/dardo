@@ -97,6 +97,7 @@ tokens_cached = "{tokens} trong số đã đọc là từ bộ nhớ đệm."
 tokens_price = "Tính theo giá API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "Tính theo giá API. Gói của bạn đã bao gồm."
+
 # en: Not working
 not_working = "Không hoạt động"
 # en: Signed out of {name}
@@ -173,6 +174,12 @@ stopped = "Dardo đã dừng"
 stopped_because.none = "Dardo đã dừng. Dardo sẽ tự khởi động lại."
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardo đã dừng. {why} Dardo sẽ tự khởi động lại."
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}. Nếu vẫn như vậy, hãy thoát Dardo rồi mở lại."
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "Tôi đã thử lại trong {count} giây và đang làm tiếp"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Không nghe thấy bạn: nắp máy đang đóng"
@@ -271,6 +278,8 @@ notes_not_deleted = "Dardo không xóa được ghi chú của mình: {why}."
 diary_not_deleted = "Dardo không xóa được nhật ký: {why}."
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "Dardo không xóa được danh sách việc cũ: {why}."
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "Dardo không xóa được danh sách những gì đã gửi: {why}."
 
 # en: Report this
 report_it = "Báo lỗi này"
@@ -327,6 +336,51 @@ installer_does_not_say = "Trình cài đặt không nói lý do."
 says = "Claude Code báo: {said}"
 # en: Claude Code does not say why.
 does_not_say = "Claude Code không nói lý do."
+
+[who_thinks]
+# en: Who thinks
+who = "Ai suy nghĩ"
+# en: This Mac
+this_mac = "Máy Mac này"
+# en: Your server
+your_server = "Máy chủ của bạn"
+# en: Others
+others = "Khác"
+# en: Choose who thinks.
+choose = "Hãy chọn ai suy nghĩ."
+# en: Choose
+choose_one = "Chọn"
+
+# en: Needs a paid Claude plan
+needs_claude = "Cần gói Claude trả phí"
+# en: Needs Codex, from OpenAI
+needs_codex = "Cần có Codex của OpenAI"
+# en: Needs Ollama
+needs_ollama = "Cần có Ollama"
+# en: Get it
+get_it = "Nhận"
+# en: Your browser did not open. The page is {page}
+no_browser = "Trình duyệt không mở được. Trang đó là {page}"
+# en: With your {name} plan
+with_plan = "Dùng gói {name} của bạn"
+
+# en: Paste your {name} key
+paste_key = "Dán khóa API {name} của bạn"
+# en: That key does not work. Paste another
+wrong_key = "Khóa không dùng được. Dán khóa khác"
+# en: Create one
+make_key = "Tạo khóa"
+# en: Address of your server
+address = "Địa chỉ máy chủ của bạn"
+# en: No answer. Check the address
+no_answer = "Không có trả lời. Hãy kiểm tra địa chỉ"
+# en: Which model?
+which_model = "Mô hình nào?"
+
+# en: Find another
+find_another = "Tìm dịch vụ khác"
+# en: None is called that
+none_found = "Không có tên nào như vậy"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -420,6 +474,14 @@ steps_of_a_note = "Mở một ghi chú có các bước, rồi nói “làm theo
 # en: Press {drawn_keys} to talk
 to_talk = "Nhấn {drawn_keys} để nói"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "Gửi dữ liệu sử dụng ẩn danh, không có giọng nói, màn hình hay văn bản"
+# en: Done
+done = "Xong"
+# en: Thank you. Change it in **Settings**.
+thanks = "Cảm ơn bạn. Bạn có thể đổi trong **Cài đặt**."
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "Màn hình và giọng nói của bạn ở lại trên máy Mac này."
@@ -431,6 +493,8 @@ while_live = "Trong lúc nghe bạn nói, Dardo gửi cho {to}: {what}."
 when_asked = "Khi bạn nhờ làm việc gì, Dardo gửi cho {to}: {what}."
 # en: Your voice stays on this Mac.
 voice_stays = "Giọng nói của bạn ở lại trên máy Mac này."
+# en: Dardo sends {what} to {to}.
+sends = "Dardo gửi cho {to}: {what}."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "Khoảng một giờ một lần, Dardo hỏi GitHub xem có phiên bản mới hơn không, và chỉ nhận phiên bản được chính tác giả ký."
 
@@ -502,6 +566,12 @@ search_history = "Tìm trong lịch sử"
 # en: Back
 back = "Quay lại"
 
+# en: When it listens
+when_it_listens = "Khi nào Dardo nghe"
+# en: All the time
+all_the_time = "Luôn luôn"
+# en: While I hold the keys
+while_i_hold = "Khi tôi giữ phím"
 # en: Microphone
 microphone = "Micrô"
 # en: System default
@@ -584,6 +654,31 @@ what_is_sent = "Những gì được gửi đi"
 read = "Xem"
 # en: Read what is sent
 read_what_is_sent = "Xem những gì được gửi đi"
+# en: Send anonymous usage data
+usage = "Gửi dữ liệu sử dụng ẩn danh"
+# en: The data that was sent
+was_sent = "Dữ liệu đã được gửi đi"
+# en: See
+see = "Xem"
+# en: See the data that was sent
+see_what_was_sent = "Xem dữ liệu đã được gửi đi"
+
+# en: Data sent
+sent = "Dữ liệu đã gửi"
+# en: An example
+for_example = "Ví dụ"
+# en: Something you asked for, done
+got_done = "Việc bạn nhờ, đã làm xong"
+# en: Something you asked for, not done
+failed = "Việc bạn nhờ, chưa làm được"
+# en: Something you asked for, stopped
+was_stopped = "Việc bạn nhờ, đã dừng"
+# en: Something you asked for, with a question
+had_a_question = "Việc bạn nhờ, có một câu hỏi"
+# en: Dardo was open
+was_there = "Dardo đã mở"
+# en: What you wrote to Dardo
+from_them = "Những gì bạn viết cho Dardo"
 
 # en: Add a word
 add_a_word = "Thêm một từ"
@@ -675,6 +770,8 @@ twice = "{key} hai lần"
 
 # en: Mute and unmute
 mutes = "Tắt và bật micrô"
+# en: Hold to talk
+holds = "Giữ để nói"
 # en: Other keys…
 others = "Phím khác…"
 # en: Press {drawn_keys}
@@ -685,6 +782,12 @@ cancel = "Hủy"
 how_with_control = "Nhấn Control hai lần để tắt micrô, hai lần nữa để bật lại. Để nói một điều khi micrô đang tắt, hãy giữ phím ở lần nhấn thứ hai."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Nhấn {keys} để tắt micrô, một lần nữa để bật lại. Để nói một điều khi micrô đang tắt, hãy giữ các phím đó."
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "Nhấn Control hai lần và giữ trong lúc nói."
+# en: Press {keys} and hold to talk.
+how_to_hold = "Nhấn {keys} và giữ trong lúc nói."
+# en: Press {drawn_keys} and hold to talk
+to_hold = "Nhấn {drawn_keys} và giữ trong lúc nói"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Hãy nhấn thêm một phím khác cùng lúc, chẳng hạn Dấu cách hoặc một chữ cái."
@@ -700,6 +803,7 @@ are_of_macos = "macOS dùng {keys} để {does}."
 dictates = "Khi nhấn Control hai lần, macOS bật Đọc chính tả của mình. Hãy chọn phím khác, hoặc tắt tính năng đó trong Cài đặt hệ thống > Bàn phím."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Một ứng dụng khác đang dùng {keys}. Hãy chọn phím khác."
+
 # en: These keys are taken
 not_free = "Phím đã được dùng"
 # en: macOS uses {keys}
@@ -993,6 +1097,8 @@ erased = "Đã xóa một hình vẽ"
 cleared = "Đã xóa hết các hình vẽ"
 # en: Wrote a report on GitHub, for you to send
 reported = "Đã viết một báo cáo trên GitHub để bạn gửi"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "Đã viết cho những người làm ra Dardo, để bạn gửi đi"
 
 # en: Wrote what is no command: {line}
 no_command = "Đã viết một dòng không phải là lệnh: {line}"
@@ -1143,6 +1249,63 @@ send_each_so = "Gửi {text} cho {who} trên {app} mỗi khi thấy {what}, khô
 go_on.other = "Đã gửi {text} cho {who} trên {app} {count} lần. Gửi tiếp mà không hỏi lại?"
 # en: a text about {what}
 new_words = "tin nhắn về {what}"
+# en: To {who}
+card_to = "Gửi cho {who}"
+# en: Every {time} without asking, until you stop it.
+card_on = "Mỗi {time}, không hỏi lại, đến khi bạn bảo dừng."
+# en: Every {time} without asking, until {end}.
+card_until.other = "Mỗi {time}, không hỏi lại, đến {end}."
+# en: Every {time} without asking, until {what}.
+card_until_so = "Mỗi {time}, không hỏi lại, đến khi thấy {what}."
+# en: {count} times, every {time}, without asking.
+card_times.other = "{count} lần, cứ {time} một lần, không hỏi lại."
+# en: Without asking, once I see {what}.
+card_once_so = "Không hỏi lại, ngay khi thấy {what}."
+# en: Without asking, each time I see {what}.
+card_each_so = "Không hỏi lại, mỗi khi thấy {what}."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "Sau {count} tin nhắn, tôi sẽ hỏi bạn có gửi tiếp không."
+# en: Send it?
+card_asks = "Gửi nhé?"
+# en: I have sent it {count} times.
+card_sent.other = "Tôi đã gửi {count} lần."
+# en: Go on without asking?
+card_goes_on = "Gửi tiếp mà không hỏi lại?"
+# en: A text about {what}
+card_new_words = "Tin nhắn về {what}"
+
+# en: Waiting
+watches = "Đang chờ"
+# en: I tell you when the download is done
+waits_download = "Tôi sẽ báo khi tải xong"
+# en: I tell you when the tests are done
+waits_tests = "Tôi sẽ báo khi chạy xong các bài kiểm thử"
+# en: I tell you when {name} is done
+waits = "Tôi sẽ báo khi {name} xong"
+# en: {waits}. Then: {then}
+and_then = "{waits}. Sau đó: {then}"
+# en: The download is done
+over_download = "Đã tải xong"
+# en: The tests are done
+over_tests = "Các bài kiểm thử đã chạy xong"
+# en: {name} is done
+over = "{name} đã xong"
+# en: It is over
+is_over = "Đã xong"
+# en: It ended with an error: {name}
+failed = "Kết thúc với lỗi: {name}"
+# en: It was stopped before its end: {name}
+cut_short = "Bị dừng trước khi xong: {name}"
+# en: It is over: {name}
+ended = "Đã kết thúc: {name}"
+# en: It is done, or it asks you something: {name}
+rests = "Đã xong, hoặc đang hỏi bạn một điều: {name}"
+# en: It is stuck: {name}
+still = "Không tiến triển nữa: {name}"
+# en: Which one?
+which = "Việc nào?"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "Việc này không tự kết thúc: {name}. Tôi nên chờ gì?"
 
 [asks]
 # en: Close this tab
@@ -1485,6 +1648,10 @@ also = "còn gọi là"
 opens = "mở"
 # en: until
 until = "đến hết ngày"
+# en: Saving
+saving = "Đang lưu"
+# en: Saved: {what}
+saved = "Đã lưu: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1574,6 +1741,11 @@ nothing_failed = "Không có gì bị lỗi, nên tôi không gửi gì cả."
 # en: It’s public. Read it, then press Create.
 read_the_report = "Nội dung này công khai. Hãy đọc, rồi bấm Create."
 
+# en: Send to Dardo
+send_to_dardo = "Gửi cho Dardo"
+# en: Sent. Thanks.
+sent_to_dardo = "Đã gửi. Cảm ơn bạn."
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "Mất quá lâu nên tôi dừng lại"
@@ -1612,6 +1784,8 @@ no_sign_in = "Chưa có ai đăng nhập vào {name}. Hãy gõ {command} trong t
 
 # en: {name} needs a key.
 no_key = "{name} cần có khóa API."
+# en: Give it one in the settings, under {page}.
+give_key = "Hãy nhập khóa API đó trong cài đặt, ở mục {page}."
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "Hãy gõ {command} trong terminal rồi khởi động lại Dardo."
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1656,6 +1830,8 @@ no_room = "{model} không chứa hết được những gì Dardo cần gửi."
 more_room = "Hãy nạp lại mô hình trong chương trình đang chạy mô hình đó, với độ dài ngữ cảnh (context length) từ 20.000 trở lên."
 # en: To see which there are, type {command} in a terminal.
 see_models = "Để xem có những mô hình nào, hãy gõ {command} trong terminal."
+# en: Take another one in the settings, under {page}.
+take_another = "Hãy chọn mô hình khác trong cài đặt, ở mục {page}."
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "{name} không có mô hình nào nhận hình ảnh, mà Dardo phải cho mô hình xem màn hình."
 # en: To get one, type {command} in a terminal.
@@ -1667,6 +1843,8 @@ write_model = "{name} không cho biết bạn có những mô hình nào ở đ�
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} cần có địa chỉ (ví dụ: {example})."
+# en: Write it in the settings, under {page}.
+give_address = "Hãy nhập địa chỉ trong cài đặt, ở mục {page}."
 # en: That is no address. One looks like {example}.
 is_no_address = "Đó không phải là địa chỉ. Hãy gõ địa chỉ đúng dạng (ví dụ: {example})."
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1708,6 +1886,9 @@ not_kept = "{name} có trả lời, nhưng Dardo không lưu được cài đặ
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "Ở mỗi bước, {name} lại tính tiền cho toàn bộ cuộc trò chuyện."
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "Dardo suy nghĩ bằng {name}. Hãy đăng nhập bằng gói {plan} của bạn."
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1790,6 +1971,8 @@ erase = "Xóa hình vẽ này"
 erase_in_window = "Xóa các hình vẽ trong cửa sổ này"
 # en: Erase all drawings
 erase_all = "Xóa tất cả hình vẽ"
+# en: Opens your browser, where you sign in
+opens_sign_in = "Mở trình duyệt để bạn đăng nhập"
 
 [spoken]
 # en: Dardo: {says}

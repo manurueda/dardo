@@ -102,6 +102,7 @@ tokens_cached = "Di quello che ha letto, {tokens} venivano dalla cache."
 tokens_price = "Ai prezzi dell’API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "Ai prezzi dell’API. È compreso nel tuo abbonamento."
+
 # en: Not working
 not_working = "Non funziona"
 # en: Signed out of {name}
@@ -180,6 +181,14 @@ stopped = "Dardo si è fermato"
 stopped_because.none = "Dardo si è fermato. Si riavvia da solo."
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardo si è fermato. {why} Si riavvia da solo."
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}. Se non cambia, chiudi Dardo e riaprilo."
+# en: I tried it again for {count} second, and I go on
+tried_for.one = "Ho riprovato per {count} secondo, e continuo"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "Ho riprovato per {count} secondi, e continuo"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Non ti sento: lo schermo è chiuso"
@@ -278,6 +287,8 @@ notes_not_deleted = "Dardo non riesce a eliminare i suoi appunti: {why}."
 diary_not_deleted = "Dardo non riesce a eliminare il diario: {why}."
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "Dardo non riesce a eliminare la vecchia lista di attività: {why}."
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "Dardo non riesce a eliminare la lista di ciò che è stato inviato: {why}."
 
 # en: Report this
 report_it = "Segnala il problema"
@@ -334,6 +345,51 @@ installer_does_not_say = "Il suo programma di installazione non dice perché."
 says = "Claude Code dice: {said}"
 # en: Claude Code does not say why.
 does_not_say = "Claude Code non dice perché."
+
+[who_thinks]
+# en: Who thinks
+who = "Chi pensa"
+# en: This Mac
+this_mac = "Questo Mac"
+# en: Your server
+your_server = "Il tuo server"
+# en: Others
+others = "Altri"
+# en: Choose who thinks.
+choose = "Scegli chi pensa."
+# en: Choose
+choose_one = "Scegli"
+
+# en: Needs a paid Claude plan
+needs_claude = "Serve un abbonamento a Claude a pagamento"
+# en: Needs Codex, from OpenAI
+needs_codex = "Serve Codex, di OpenAI"
+# en: Needs Ollama
+needs_ollama = "Serve Ollama"
+# en: Get it
+get_it = "Ottieni"
+# en: Your browser did not open. The page is {page}
+no_browser = "Il browser non si è aperto. La pagina è {page}"
+# en: With your {name} plan
+with_plan = "Con il tuo abbonamento a {name}"
+
+# en: Paste your {name} key
+paste_key = "Incolla la tua chiave di {name}"
+# en: That key does not work. Paste another
+wrong_key = "Chiave non valida. Incollane un’altra"
+# en: Create one
+make_key = "Creane una"
+# en: Address of your server
+address = "Indirizzo del tuo server"
+# en: No answer. Check the address
+no_answer = "Nessuna risposta. Controlla l’indirizzo"
+# en: Which model?
+which_model = "Quale modello?"
+
+# en: Find another
+find_another = "Cercane un altro"
+# en: None is called that
+none_found = "Nessuno si chiama così"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -429,6 +485,14 @@ steps_of_a_note = "Apri una nota con dei passaggi, e di’ “fai quello che dic
 # en: Press {drawn_keys} to talk
 to_talk = "Premi {drawn_keys} per parlare"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "Invia dati di utilizzo anonimi, senza voce, schermo o testo"
+# en: Done
+done = "Fine"
+# en: Thank you. Change it in **Settings**.
+thanks = "Grazie. Puoi cambiarlo nelle **Impostazioni**."
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "Il tuo schermo e la tua voce restano su questo Mac."
@@ -440,6 +504,8 @@ while_live = "Finché ti ascolta, Dardo invia {what}. Chi li riceve: {to}."
 when_asked = "Quando gli chiedi qualcosa, Dardo invia {what}. Chi li riceve: {to}."
 # en: Your voice stays on this Mac.
 voice_stays = "La tua voce resta su questo Mac."
+# en: Dardo sends {what} to {to}.
+sends = "Dardo invia {what}. Chi li riceve: {to}."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "Circa una volta all’ora Dardo chiede a GitHub se c’è una versione più recente, e accetta solo quella firmata dal suo autore."
 
@@ -511,6 +577,12 @@ search_history = "Cerca nella cronologia"
 # en: Back
 back = "Indietro"
 
+# en: When it listens
+when_it_listens = "Quando ti ascolta"
+# en: All the time
+all_the_time = "Sempre"
+# en: While I hold the keys
+while_i_hold = "Mentre tengo premuti i tasti"
 # en: Microphone
 microphone = "Microfono"
 # en: System default
@@ -597,6 +669,31 @@ what_is_sent = "Che cosa viene inviato"
 read = "Leggi"
 # en: Read what is sent
 read_what_is_sent = "Leggi che cosa viene inviato"
+# en: Send anonymous usage data
+usage = "Invia dati di utilizzo anonimi"
+# en: The data that was sent
+was_sent = "I dati inviati"
+# en: See
+see = "Vedi"
+# en: See the data that was sent
+see_what_was_sent = "Vedi i dati inviati"
+
+# en: Data sent
+sent = "Dati inviati"
+# en: An example
+for_example = "Un esempio"
+# en: Something you asked for, done
+got_done = "Qualcosa che hai chiesto, fatto"
+# en: Something you asked for, not done
+failed = "Qualcosa che hai chiesto, non fatto"
+# en: Something you asked for, stopped
+was_stopped = "Qualcosa che hai chiesto, interrotto"
+# en: Something you asked for, with a question
+had_a_question = "Qualcosa che hai chiesto, con una domanda"
+# en: Dardo was open
+was_there = "Dardo era aperto"
+# en: What you wrote to Dardo
+from_them = "Che cosa hai scritto a Dardo"
 
 # en: Add a word
 add_a_word = "Aggiungi una parola"
@@ -688,6 +785,8 @@ twice = "{key} due volte"
 
 # en: Mute and unmute
 mutes = "Spegni e riaccendi il microfono"
+# en: Hold to talk
+holds = "Tieni premuto per parlare"
 # en: Other keys…
 others = "Altri tasti…"
 # en: Press {drawn_keys}
@@ -698,6 +797,12 @@ cancel = "Annulla"
 how_with_control = "Premi Controllo due volte per spegnere il microfono, e altre due per riaccenderlo. Per dire una cosa sola con il microfono spento, tieni premuto il tasto la seconda volta."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Premi {keys} per spegnere il microfono, e di nuovo per riaccenderlo. Per dire una cosa sola con il microfono spento, tieni premuti questi tasti."
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "Premi Controllo due volte e tienilo premuto per parlare."
+# en: Press {keys} and hold to talk.
+how_to_hold = "Premi {keys} e tieni premuto per parlare."
+# en: Press {drawn_keys} and hold to talk
+to_hold = "Premi {drawn_keys} e tieni premuto per parlare"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Premi insieme anche un altro tasto, come Spazio o una lettera."
@@ -713,6 +818,7 @@ are_of_macos = "macOS usa {keys} per {does}."
 dictates = "Con Controllo due volte, macOS avvia la sua dettatura. Scegli altri tasti, o disattiva quella scorciatoia in Impostazioni di Sistema > Tastiera."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Un’altra app usa {keys}. Scegli altri tasti."
+
 # en: These keys are taken
 not_free = "Tasti già in uso"
 # en: macOS uses {keys}
@@ -1008,6 +1114,8 @@ erased = "Ha cancellato un disegno"
 cleared = "Ha cancellato i disegni"
 # en: Wrote a report on GitHub, for you to send
 reported = "Ha scritto una segnalazione su GitHub: sta a te inviarla"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "Ha scritto a chi fa Dardo, inviarlo spetta a te"
 
 # en: Wrote what is no command: {line}
 no_command = "Ha scritto qualcosa che non è un comando: {line}"
@@ -1184,6 +1292,71 @@ go_on.one = "Ho già inviato {text} a {who} su {app}. Continuo senza chiedertelo
 go_on.other = "Ho già inviato {count} volte {text} a {who} su {app}. Continuo senza chiedertelo?"
 # en: a text about {what}
 new_words = "un testo su {what}"
+# en: To {who}
+card_to = "A {who}"
+# en: Every {time} without asking, until you stop it.
+card_on = "Ogni {time} senza chiedertelo, finché non mi fermi."
+# en: Every {time} without asking, until {end}.
+card_until.one = "Ogni {time} senza chiedertelo, fino all’{end}."
+# en: Every {time} without asking, until {end}.
+card_until.other = "Ogni {time} senza chiedertelo, fino alle {end}."
+# en: Every {time} without asking, until {what}.
+card_until_so = "Ogni {time} senza chiedertelo, finché non vedo {what}."
+# en: Once, without asking.
+card_times.one = "Una volta, senza chiedertelo."
+# en: {count} times, every {time}, without asking.
+card_times.other = "{count} volte, ogni {time}, senza chiedertelo."
+# en: Without asking, once I see {what}.
+card_once_so = "Senza chiedertelo, appena vedo {what}."
+# en: Without asking, each time I see {what}.
+card_each_so = "Senza chiedertelo, ogni volta che vedo {what}."
+# en: After one message I ask you whether to go on.
+card_asks_again.one = "Dopo un messaggio ti chiedo se continuare."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "Dopo {count} messaggi ti chiedo se continuare."
+# en: Send it?
+card_asks = "Lo invio?"
+# en: I have sent it once.
+card_sent.one = "L’ho già inviato una volta."
+# en: I have sent it {count} times.
+card_sent.other = "L’ho già inviato {count} volte."
+# en: Go on without asking?
+card_goes_on = "Continuo senza chiedertelo?"
+# en: A text about {what}
+card_new_words = "Un testo su {what}"
+
+# en: Waiting
+watches = "Aspetto"
+# en: I tell you when the download is done
+waits_download = "Ti avviso quando il download è finito"
+# en: I tell you when the tests are done
+waits_tests = "Ti avviso quando i test sono finiti"
+# en: I tell you when {name} is done
+waits = "Ti avviso quando {name} ha finito"
+# en: {waits}. Then: {then}
+and_then = "{waits}. Poi: {then}"
+# en: The download is done
+over_download = "Il download è finito"
+# en: The tests are done
+over_tests = "I test sono finiti"
+# en: {name} is done
+over = "{name} ha finito"
+# en: It is over
+is_over = "È finito"
+# en: It ended with an error: {name}
+failed = "Finito con un errore: {name}"
+# en: It was stopped before its end: {name}
+cut_short = "Interrotto prima della fine: {name}"
+# en: It is over: {name}
+ended = "È finito: {name}"
+# en: It is done, or it asks you something: {name}
+rests = "Ha finito o ti chiede qualcosa: {name}"
+# en: It is stuck: {name}
+still = "Non va avanti: {name}"
+# en: Which one?
+which = "Quale?"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "Questo non finisce da solo: {name}. Che cosa aspetto?"
 
 [asks]
 # en: Close this tab
@@ -1546,6 +1719,10 @@ also = "anche"
 opens = "apre"
 # en: until
 until = "fino al"
+# en: Saving
+saving = "Salvataggio"
+# en: Saved: {what}
+saved = "Salvato: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1637,6 +1814,11 @@ nothing_failed = "Nulla è andato storto, quindi non invio nulla."
 # en: It’s public. Read it, then press Create.
 read_the_report = "È pubblico. Leggilo, poi premi Create."
 
+# en: Send to Dardo
+send_to_dardo = "Invia a Dardo"
+# en: Sent. Thanks.
+sent_to_dardo = "Inviato. Grazie."
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "Troppo tempo, quindi mi sono fermato"
@@ -1675,6 +1857,8 @@ no_sign_in = "Nessuno ha fatto l’accesso a {name}. Scrivi {command} in un term
 
 # en: {name} needs a key.
 no_key = "{name} richiede una chiave."
+# en: Give it one in the settings, under {page}.
+give_key = "Inseriscila nelle impostazioni, in {page}."
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "Scrivi {command} in un terminale, poi riavvia Dardo."
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1727,6 +1911,8 @@ no_room = "{model} ha troppo poco spazio per tutto quello che gli dice Dardo."
 more_room = "Nel programma in cui gira, caricalo con una lunghezza del contesto di 20.000 o più."
 # en: To see which there are, type {command} in a terminal.
 see_models = "Per vedere quali modelli ci sono, scrivi {command} in un terminale."
+# en: Take another one in the settings, under {page}.
+take_another = "Scegline un altro nelle impostazioni, in {page}."
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "{name} non ha nessun modello che accetti immagini, e Dardo deve mostrargli lo schermo."
 # en: To get one, type {command} in a terminal.
@@ -1738,6 +1924,8 @@ write_model = "{name} non dice quali modelli hai lì. Scrivi il nome di uno."
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "Serve un indirizzo come {example} per {name}."
+# en: Write it in the settings, under {page}.
+give_address = "Scrivilo nelle impostazioni, in {page}."
 # en: That is no address. One looks like {example}.
 is_no_address = "Questo non è un indirizzo. Ne serve uno come {example} perché funzioni."
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1781,6 +1969,9 @@ not_kept = "{name} risponde, ma Dardo non è riuscito a salvare la tua scelta. {
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "{name} fa pagare di nuovo tutta la conversazione a ogni passaggio."
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "Dardo pensa con {name}. Accedi con il tuo abbonamento a {plan}."
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1863,6 +2054,8 @@ erase = "Cancella questo disegno"
 erase_in_window = "Cancella i disegni in questa finestra"
 # en: Erase all drawings
 erase_all = "Cancella tutti i disegni"
+# en: Opens your browser, where you sign in
+opens_sign_in = "Apre il browser, dove puoi accedere"
 
 [spoken]
 # en: Dardo: {says}

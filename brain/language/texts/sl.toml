@@ -102,6 +102,7 @@ tokens_cached = "Od prebranega je {tokens} prišlo iz predpomnilnika."
 tokens_price = "Po cenah API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "Po cenah API. Vaš paket to krije."
+
 # en: Not working
 not_working = "Ne deluje"
 # en: Signed out of {name}
@@ -184,6 +185,18 @@ stopped = "Dardo se je ustavil"
 stopped_because.none = "Dardo se je ustavil. Sam se bo znova zagnal."
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardo se je ustavil. {why} Sam se bo znova zagnal."
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}. Če se to ne spremeni, zaprite Dardo in ga znova odprite."
+# en: I tried it again for {count} second, and I go on
+tried_for.one = "Znova sem poskušal {count} sekundo in nadaljujem"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.two = "Znova sem poskušal {count} sekundi in nadaljujem"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.few = "Znova sem poskušal {count} sekunde in nadaljujem"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "Znova sem poskušal {count} sekund in nadaljujem"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Ne slišim vas: pokrov je zaprt"
@@ -282,6 +295,8 @@ notes_not_deleted = "Dardo ne more izbrisati svojih zapiskov: {why}."
 diary_not_deleted = "Dardo ne more izbrisati dnevnika: {why}."
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "Dardo ne more izbrisati starega seznama opravil: {why}."
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "Dardo ne more izbrisati seznama poslanega: {why}."
 
 # en: Report this
 report_it = "Prijavi to"
@@ -338,6 +353,51 @@ installer_does_not_say = "Namestitveni program ne pove, zakaj."
 says = "Claude Code sporoča: {said}"
 # en: Claude Code does not say why.
 does_not_say = "Claude Code ne pove, zakaj."
+
+[who_thinks]
+# en: Who thinks
+who = "Kdo razmišlja"
+# en: This Mac
+this_mac = "Ta Mac"
+# en: Your server
+your_server = "Vaš strežnik"
+# en: Others
+others = "Drugi"
+# en: Choose who thinks.
+choose = "Izberite, kdo naj razmišlja."
+# en: Choose
+choose_one = "Izberi"
+
+# en: Needs a paid Claude plan
+needs_claude = "Potrebuje plačljiv paket Claude"
+# en: Needs Codex, from OpenAI
+needs_codex = "Potrebuje Codex podjetja OpenAI"
+# en: Needs Ollama
+needs_ollama = "Potrebuje program Ollama"
+# en: Get it
+get_it = "Pridobi"
+# en: Your browser did not open. The page is {page}
+no_browser = "Brskalnik se ni odprl. Naslov strani: {page}"
+# en: With your {name} plan
+with_plan = "Z vašim paketom {name}"
+
+# en: Paste your {name} key
+paste_key = "Prilepite svoj ključ za {name}"
+# en: That key does not work. Paste another
+wrong_key = "Ta ključ ne deluje. Prilepite drugega"
+# en: Create one
+make_key = "Ustvari"
+# en: Address of your server
+address = "Naslov vašega strežnika"
+# en: No answer. Check the address
+no_answer = "Ni odgovora. Preverite naslov"
+# en: Which model?
+which_model = "Kateri model?"
+
+# en: Find another
+find_another = "Poišči drugega"
+# en: None is called that
+none_found = "Nobeden nima tega imena"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -437,6 +497,14 @@ steps_of_a_note = "Odprite zapisek s koraki in recite »do what this note says«
 # en: Press {drawn_keys} to talk
 to_talk = "Za govor pritisnite {drawn_keys}"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "Pošiljaj anonimne podatke o uporabi, brez glasu, zaslona in besedila"
+# en: Done
+done = "Končano"
+# en: Thank you. Change it in **Settings**.
+thanks = "Hvala. To spremenite v **Nastavitvah**."
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "Vaš zaslon in vaš glas ostaneta na tem Macu."
@@ -448,6 +516,8 @@ while_live = "Ko Dardo posluša, pošilja {what}. Kdo to dobi: {to}."
 when_asked = "Ko za kaj prosite, Dardo pošlje {what}. Kdo to dobi: {to}."
 # en: Your voice stays on this Mac.
 voice_stays = "Vaš glas ostane na tem Macu."
+# en: Dardo sends {what} to {to}.
+sends = "Dardo pošilja {what}. Kdo to dobi: {to}."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "Približno enkrat na uro Dardo vpraša GitHub, ali obstaja novejša različica, in sprejme le tako, ki jo je podpisal njen avtor."
 
@@ -519,6 +589,12 @@ search_history = "Iskanje po zgodovini"
 # en: Back
 back = "Nazaj"
 
+# en: When it listens
+when_it_listens = "Kdaj vas posluša"
+# en: All the time
+all_the_time = "Ves čas"
+# en: While I hold the keys
+while_i_hold = "Dokler držim tipke"
 # en: Microphone
 microphone = "Mikrofon"
 # en: System default
@@ -613,6 +689,31 @@ what_is_sent = "Kaj se pošilja"
 read = "Preberi"
 # en: Read what is sent
 read_what_is_sent = "Preberi, kaj se pošilja"
+# en: Send anonymous usage data
+usage = "Pošiljaj anonimne podatke o uporabi"
+# en: The data that was sent
+was_sent = "Podatki, ki so bili poslani"
+# en: See
+see = "Pokaži"
+# en: See the data that was sent
+see_what_was_sent = "Pokaži podatke, ki so bili poslani"
+
+# en: Data sent
+sent = "Poslani podatki"
+# en: An example
+for_example = "Primer"
+# en: Something you asked for, done
+got_done = "Vaše naročilo, opravljeno"
+# en: Something you asked for, not done
+failed = "Vaše naročilo, neopravljeno"
+# en: Something you asked for, stopped
+was_stopped = "Vaše naročilo, ustavljeno"
+# en: Something you asked for, with a question
+had_a_question = "Vaše naročilo, z vprašanjem"
+# en: Dardo was open
+was_there = "Dardo je bil odprt"
+# en: What you wrote to Dardo
+from_them = "Vaše sporočilo za Dardo"
 
 # en: Add a word
 add_a_word = "Dodaj besedo"
@@ -704,6 +805,8 @@ twice = "dvakrat {key}"
 
 # en: Mute and unmute
 mutes = "Utišaj ali vklopi poslušanje"
+# en: Hold to talk
+holds = "Pridržite in govorite"
 # en: Other keys…
 others = "Druge tipke …"
 # en: Press {drawn_keys}
@@ -714,6 +817,12 @@ cancel = "Prekliči"
 how_with_control = "Dvakrat pritisnite Control, da Dardo utišate, in spet dvakrat, da vklopite poslušanje. Če želite kljub utišanju povedati eno stvar, tipko drugič pridržite."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Pritisnite {keys}, da Dardo utišate, in še enkrat, da vklopite poslušanje. Če želite kljub utišanju povedati eno stvar, tipke pridržite."
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "Dvakrat pritisnite Control in ga držite, medtem ko govorite."
+# en: Press {keys} and hold to talk.
+how_to_hold = "Pritisnite {keys} in držite, medtem ko govorite."
+# en: Press {drawn_keys} and hold to talk
+to_hold = "Pritisnite {drawn_keys} in držite, medtem ko govorite"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Skupaj z njimi pritisnite še drugo tipko, na primer preslednico ali črko."
@@ -729,6 +838,7 @@ are_of_macos = "macOS uporablja {keys} za {does}."
 dictates = "Dvakrat Control zažene narekovanje v sistemu macOS. Izberite druge tipke ali pa to izklopite v Nastavitvah sistema > Tipkovnica."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "{keys} uporablja druga aplikacija. Izberite druge tipke."
+
 # en: These keys are taken
 not_free = "Tipke so zasedene"
 # en: macOS uses {keys}
@@ -1028,6 +1138,8 @@ erased = "Izbrisal je risbo"
 cleared = "Izbrisal je risbe"
 # en: Wrote a report on GitHub, for you to send
 reported = "Na GitHubu je napisal prijavo težave, ki jo lahko pošljete"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "Napisal je avtorjem Dardo, pošljete pa vi"
 
 # en: Wrote what is no command: {line}
 no_command = "Napisal je nekaj, kar ni ukaz: {line}"
@@ -1202,6 +1314,81 @@ go_on.few = "Že {count}‑krat sem poslal {text} ({app}, za: {who}). Naj nadalj
 go_on.other = "Že {count}‑krat sem poslal {text} ({app}, za: {who}). Naj nadaljujem brez vprašanja?"
 # en: a text about {what}
 new_words = "sporočilo na temo {what}"
+# en: To {who}
+card_to = "Za: {who}"
+# en: Every {time} without asking, until you stop it.
+card_on = "Vsakih {time} brez vprašanja, dokler me ne ustavite."
+# en: Every {time} without asking, until {end}.
+card_until.other = "Vsakih {time} brez vprašanja, do {end}."
+# en: Every {time} without asking, until {what}.
+card_until_so = "Vsakih {time} brez vprašanja, dokler ne vidim {what}."
+# en: Once, without asking.
+card_times.one = "{count}‑krat, vsakih {time}, brez vprašanja."
+# en: {count} times, every {time}, without asking.
+card_times.two = "{count}‑krat, vsakih {time}, brez vprašanja."
+# en: {count} times, every {time}, without asking.
+card_times.few = "{count}‑krat, vsakih {time}, brez vprašanja."
+# en: {count} times, every {time}, without asking.
+card_times.other = "{count}‑krat, vsakih {time}, brez vprašanja."
+# en: Without asking, once I see {what}.
+card_once_so = "Brez vprašanja, ko vidim {what}."
+# en: Without asking, each time I see {what}.
+card_each_so = "Brez vprašanja vsakič, ko vidim {what}."
+# en: After one message I ask you whether to go on.
+card_asks_again.one = "Po {count} sporočilu vas vprašam, ali naj nadaljujem."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.two = "Po {count} sporočilih vas vprašam, ali naj nadaljujem."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.few = "Po {count} sporočilih vas vprašam, ali naj nadaljujem."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "Po {count} sporočilih vas vprašam, ali naj nadaljujem."
+# en: Send it?
+card_asks = "Naj pošljem?"
+# en: I have sent it once.
+card_sent.one = "Poslal sem ga že {count}‑krat."
+# en: I have sent it {count} times.
+card_sent.two = "Poslal sem ga že {count}‑krat."
+# en: I have sent it {count} times.
+card_sent.few = "Poslal sem ga že {count}‑krat."
+# en: I have sent it {count} times.
+card_sent.other = "Poslal sem ga že {count}‑krat."
+# en: Go on without asking?
+card_goes_on = "Naj nadaljujem brez vprašanja?"
+# en: A text about {what}
+card_new_words = "Sporočilo na temo {what}"
+
+# en: Waiting
+watches = "Čakam"
+# en: I tell you when the download is done
+waits_download = "Sporočim, ko bo prenos končan"
+# en: I tell you when the tests are done
+waits_tests = "Sporočim, ko bodo testi končani"
+# en: I tell you when {name} is done
+waits = "Sporočim, ko konča {name}"
+# en: {waits}. Then: {then}
+and_then = "{waits}. Potem: {then}"
+# en: The download is done
+over_download = "Prenos je končan"
+# en: The tests are done
+over_tests = "Testi so končani"
+# en: {name} is done
+over = "{name}: končano"
+# en: It is over
+is_over = "Končano je"
+# en: It ended with an error: {name}
+failed = "Končalo se je z napako: {name}"
+# en: It was stopped before its end: {name}
+cut_short = "Ustavljeno pred koncem: {name}"
+# en: It is over: {name}
+ended = "Končano je: {name}"
+# en: It is done, or it asks you something: {name}
+rests = "Končano je ali pa vas nekaj sprašuje: {name}"
+# en: It is stuck: {name}
+still = "Ne napreduje: {name}"
+# en: Which one?
+which = "Kateri od teh?"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "To se ne konča samo od sebe: {name}. Na kaj naj čakam?"
 
 [asks]
 # en: Close this tab
@@ -1604,6 +1791,10 @@ also = "tudi"
 opens = "odpre"
 # en: until
 until = "do"
+# en: Saving
+saving = "Shranjujem"
+# en: Saved: {what}
+saved = "Shranjeno: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1699,6 +1890,11 @@ nothing_failed = "Nič ni šlo narobe, zato ničesar ne pošljem."
 # en: It’s public. Read it, then press Create.
 read_the_report = "To je javno. Preberite in nato pritisnite Create."
 
+# en: Send to Dardo
+send_to_dardo = "Pošlji avtorjem Dardo"
+# en: Sent. Thanks.
+sent_to_dardo = "Poslano. Hvala."
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "Trajalo je predolgo, zato sem nehal"
@@ -1737,6 +1933,8 @@ no_sign_in = "Nihče ni vpisan v program {name}. Vtipkajte {command} v terminal 
 
 # en: {name} needs a key.
 no_key = "{name} zahteva ključ API."
+# en: Give it one in the settings, under {page}.
+give_key = "Vnesite ga v nastavitvah, na strani {page}."
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "Vtipkajte {command} v terminal, nato pa znova zaženite Dardo."
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1805,6 +2003,8 @@ no_room = "V modelu {model} ni dovolj prostora za vse, kar mu pošilja Dardo."
 more_room = "Naložite ga v programu, v katerem teče, z dolžino konteksta (Context Length) najmanj 20.000."
 # en: To see which there are, type {command} in a terminal.
 see_models = "Če želite videti, kateri modeli so na voljo, vtipkajte {command} v terminal."
+# en: Take another one in the settings, under {page}.
+take_another = "Izberite drugega v nastavitvah, na strani {page}."
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "{name} nima modela, ki bi sprejemal slike, Dardo pa mora modelu kazati zaslon."
 # en: To get one, type {command} in a terminal.
@@ -1816,6 +2016,8 @@ write_model = "{name} ne pove, katere modele imate tam. Vtipkajte ime enega od n
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} zahteva naslov, ki je videti kot {example} ali podobno."
+# en: Write it in the settings, under {page}.
+give_address = "Vnesite ga v nastavitvah, na strani {page}."
 # en: That is no address. One looks like {example}.
 is_no_address = "To ni naslov. Naslov je videti kot {example} ali podobno."
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1863,6 +2065,9 @@ not_kept = "{name} odgovarja, vendar Dardo ni mogel shraniti vaše izbire. {why}
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "{name} ob vsakem koraku znova zaračuna celoten pogovor."
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "Dardo razmišlja s {name}. Vpišite se v račun s svojim paketom {plan}."
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1945,6 +2150,8 @@ erase = "Izbriši to risbo"
 erase_in_window = "Izbriši risbe v tem oknu"
 # en: Erase all drawings
 erase_all = "Izbriši vse risbe"
+# en: Opens your browser, where you sign in
+opens_sign_in = "Odpre brskalnik, kjer se vpišete"
 
 [spoken]
 # en: Dardo: {says}

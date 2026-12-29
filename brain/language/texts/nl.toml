@@ -100,6 +100,7 @@ tokens_cached = "{tokens} van de gelezen tokens kwamen uit de cache."
 tokens_price = "Tegen API-prijzen."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "Tegen API-prijzen. Je abonnement dekt het."
+
 # en: Not working
 not_working = "Werkt niet"
 # en: Signed out of {name}
@@ -178,6 +179,14 @@ stopped = "Dardo is gestopt"
 stopped_because.none = "Dardo is gestopt. Hij start vanzelf opnieuw."
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardo is gestopt. {why} Hij start vanzelf opnieuw."
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}. Verandert dit niet, sluit Dardo dan af en open hem opnieuw."
+# en: I tried it again for {count} second, and I go on
+tried_for.one = "Ik heb het {count} seconde lang opnieuw geprobeerd en ga verder"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "Ik heb het {count} seconden lang opnieuw geprobeerd en ga verder"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Ik hoor je niet: de klep is dicht"
@@ -276,6 +285,8 @@ notes_not_deleted = "Dardo kan zijn notities niet verwijderen: {why}."
 diary_not_deleted = "Dardo kan zijn dagboek niet verwijderen: {why}."
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "Dardo kan de oude takenlijst niet verwijderen: {why}."
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "Dardo kan de lijst van wat is verstuurd niet verwijderen: {why}."
 
 # en: Report this
 report_it = "Meld dit"
@@ -332,6 +343,51 @@ installer_does_not_say = "Het installatieprogramma zegt niet waarom."
 says = "Claude Code meldt: {said}"
 # en: Claude Code does not say why.
 does_not_say = "Claude Code zegt niet waarom."
+
+[who_thinks]
+# en: Who thinks
+who = "Wie denkt"
+# en: This Mac
+this_mac = "Deze Mac"
+# en: Your server
+your_server = "Je server"
+# en: Others
+others = "Anderen"
+# en: Choose who thinks.
+choose = "Kies wie denkt."
+# en: Choose
+choose_one = "Kies"
+
+# en: Needs a paid Claude plan
+needs_claude = "Heeft een betaald Claude-abonnement nodig"
+# en: Needs Codex, from OpenAI
+needs_codex = "Heeft Codex van OpenAI nodig"
+# en: Needs Ollama
+needs_ollama = "Heeft Ollama nodig"
+# en: Get it
+get_it = "Ophalen"
+# en: Your browser did not open. The page is {page}
+no_browser = "Je browser is niet geopend. De pagina is {page}"
+# en: With your {name} plan
+with_plan = "Met je {name}-abonnement"
+
+# en: Paste your {name} key
+paste_key = "Plak je sleutel van {name}"
+# en: That key does not work. Paste another
+wrong_key = "Die sleutel werkt niet. Plak een andere"
+# en: Create one
+make_key = "Maak er een"
+# en: Address of your server
+address = "Adres van je server"
+# en: No answer. Check the address
+no_answer = "Geen antwoord. Controleer het adres"
+# en: Which model?
+which_model = "Welk model?"
+
+# en: Find another
+find_another = "Zoek een andere"
+# en: None is called that
+none_found = "Niemand heet zo"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -427,6 +483,14 @@ steps_of_a_note = "Open een notitie met stappen en zeg ‘doe wat er in deze not
 # en: Press {drawn_keys} to talk
 to_talk = "Druk op {drawn_keys} om te praten"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "Anonieme gebruiksgegevens versturen, zonder stem, scherm of tekst"
+# en: Done
+done = "Klaar"
+# en: Thank you. Change it in **Settings**.
+thanks = "Bedankt. Je wijzigt het bij **Instellingen**."
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "Je scherm en je stem blijven op deze Mac."
@@ -438,6 +502,8 @@ while_live = "Zolang Dardo luistert, stuurt hij {what} naar {to}."
 when_asked = "Als je Dardo iets vraagt, stuurt hij {what} naar {to}."
 # en: Your voice stays on this Mac.
 voice_stays = "Je stem blijft op deze Mac."
+# en: Dardo sends {what} to {to}.
+sends = "Dardo stuurt {what} naar {to}."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "Ongeveer elk uur vraagt Dardo aan GitHub of er een nieuwere versie is, en hij neemt alleen een versie die door zijn maker is ondertekend."
 
@@ -509,6 +575,12 @@ search_history = "Zoek in je geschiedenis"
 # en: Back
 back = "Terug"
 
+# en: When it listens
+when_it_listens = "Wanneer hij luistert"
+# en: All the time
+all_the_time = "Altijd"
+# en: While I hold the keys
+while_i_hold = "Zolang ik de toetsen indruk"
 # en: Microphone
 microphone = "Microfoon"
 # en: System default
@@ -595,6 +667,31 @@ what_is_sent = "Wat er wordt verstuurd"
 read = "Lees"
 # en: Read what is sent
 read_what_is_sent = "Lees wat er wordt verstuurd"
+# en: Send anonymous usage data
+usage = "Anonieme gebruiksgegevens versturen"
+# en: The data that was sent
+was_sent = "De verstuurde gegevens"
+# en: See
+see = "Bekijken"
+# en: See the data that was sent
+see_what_was_sent = "De verstuurde gegevens bekijken"
+
+# en: Data sent
+sent = "Verstuurde gegevens"
+# en: An example
+for_example = "Een voorbeeld"
+# en: Something you asked for, done
+got_done = "Iets wat je vroeg, gedaan"
+# en: Something you asked for, not done
+failed = "Iets wat je vroeg, niet gedaan"
+# en: Something you asked for, stopped
+was_stopped = "Iets wat je vroeg, gestopt"
+# en: Something you asked for, with a question
+had_a_question = "Iets wat je vroeg, met een vraag"
+# en: Dardo was open
+was_there = "Dardo was open"
+# en: What you wrote to Dardo
+from_them = "Wat je aan Dardo schreef"
 
 # en: Add a word
 add_a_word = "Voeg een woord toe"
@@ -686,6 +783,8 @@ twice = "Twee keer {key}"
 
 # en: Mute and unmute
 mutes = "Microfoon uit en aan"
+# en: Hold to talk
+holds = "Houd ingedrukt om te praten"
 # en: Other keys…
 others = "Andere toetsen…"
 # en: Press {drawn_keys}
@@ -696,6 +795,12 @@ cancel = "Annuleer"
 how_with_control = "Druk twee keer op Control om de microfoon uit te zetten, en nog twee keer om hem weer aan te zetten. Staat hij uit en wil je één ding zeggen, houd de toets dan de tweede keer ingedrukt."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Druk op {keys} om de microfoon uit te zetten, en nog een keer om hem weer aan te zetten. Staat hij uit en wil je één ding zeggen, houd de toetsen dan ingedrukt."
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "Druk twee keer op Control en houd vast om te praten."
+# en: Press {keys} and hold to talk.
+how_to_hold = "Druk op {keys} en houd vast om te praten."
+# en: Press {drawn_keys} and hold to talk
+to_hold = "Druk op {drawn_keys} en houd vast om te praten"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Druk er nog een andere toets bij, zoals de spatiebalk of een letter."
@@ -711,6 +816,7 @@ are_of_macos = "macOS gebruikt {keys} om {does}."
 dictates = "macOS start met twee keer Control zijn eigen dicteerfunctie. Kies andere toetsen, of zet dat uit in Systeeminstellingen > Toetsenbord."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Een andere app gebruikt {keys}. Kies andere toetsen."
+
 # en: These keys are taken
 not_free = "Deze toetsen zijn bezet"
 # en: macOS uses {keys}
@@ -1006,6 +1112,8 @@ erased = "Een tekening gewist"
 cleared = "De tekeningen gewist"
 # en: Wrote a report on GitHub, for you to send
 reported = "Een melding op GitHub klaargezet om te versturen"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "Aan de makers van Dardo geschreven, versturen doe jij"
 
 # en: Wrote what is no command: {line}
 no_command = "Iets geschreven dat geen opdracht is: {line}"
@@ -1164,6 +1272,69 @@ go_on.one = "{text} naar {who} in {app} gestuurd. Doorgaan zonder te vragen?"
 go_on.other = "{text} {count} keer naar {who} in {app} gestuurd. Doorgaan zonder te vragen?"
 # en: a text about {what}
 new_words = "Bericht over {what}"
+# en: To {who}
+card_to = "Aan {who}"
+# en: Every {time} without asking, until you stop it.
+card_on = "Elke {time} zonder te vragen, tot je het stopt."
+# en: Every {time} without asking, until {end}.
+card_until.other = "Elke {time} zonder te vragen, tot {end}."
+# en: Every {time} without asking, until {what}.
+card_until_so = "Elke {time} zonder te vragen, tot ik zie: {what}."
+# en: Once, without asking.
+card_times.one = "Eén keer, zonder te vragen."
+# en: {count} times, every {time}, without asking.
+card_times.other = "{count} keer, elke {time}, zonder te vragen."
+# en: Without asking, once I see {what}.
+card_once_so = "Zonder te vragen, zodra ik zie: {what}."
+# en: Without asking, each time I see {what}.
+card_each_so = "Zonder te vragen, telkens als ik zie: {what}."
+# en: After one message I ask you whether to go on.
+card_asks_again.one = "Na één bericht vraag ik of ik door moet gaan."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "Na {count} berichten vraag ik of ik door moet gaan."
+# en: Send it?
+card_asks = "Versturen?"
+# en: I have sent it once.
+card_sent.one = "Ik heb het één keer verstuurd."
+# en: I have sent it {count} times.
+card_sent.other = "Ik heb het {count} keer verstuurd."
+# en: Go on without asking?
+card_goes_on = "Doorgaan zonder te vragen?"
+# en: A text about {what}
+card_new_words = "Een bericht over {what}"
+
+# en: Waiting
+watches = "Ik wacht"
+# en: I tell you when the download is done
+waits_download = "Ik meld het als de download klaar is"
+# en: I tell you when the tests are done
+waits_tests = "Ik meld het als de tests klaar zijn"
+# en: I tell you when {name} is done
+waits = "Ik meld het als {name} klaar is"
+# en: {waits}. Then: {then}
+and_then = "{waits}. Daarna: {then}"
+# en: The download is done
+over_download = "De download is klaar"
+# en: The tests are done
+over_tests = "De tests zijn klaar"
+# en: {name} is done
+over = "{name} is klaar"
+# en: It is over
+is_over = "Het is klaar"
+# en: It ended with an error: {name}
+failed = "Met een fout geëindigd: {name}"
+# en: It was stopped before its end: {name}
+cut_short = "Voor het einde gestopt: {name}"
+# en: It is over: {name}
+ended = "Het is klaar: {name}"
+# en: It is done, or it asks you something: {name}
+rests = "Het is klaar of vraagt je iets: {name}"
+# en: It is stuck: {name}
+still = "Het gaat niet verder: {name}"
+# en: Which one?
+which = "Welke?"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "Dit stopt niet vanzelf: {name}. Waar moet ik op wachten?"
 
 [asks]
 # en: Close this tab
@@ -1526,6 +1697,10 @@ also = "ook"
 opens = "opent"
 # en: until
 until = "tot"
+# en: Saving
+saving = "Wordt bewaard"
+# en: Saved: {what}
+saved = "Bewaard: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1617,6 +1792,11 @@ nothing_failed = "Er is niets misgegaan, dus ik verstuur niets."
 # en: It’s public. Read it, then press Create.
 read_the_report = "De melding is openbaar. Lees die door en druk dan op Create."
 
+# en: Send to Dardo
+send_to_dardo = "Naar Dardo sturen"
+# en: Sent. Thanks.
+sent_to_dardo = "Verstuurd. Bedankt."
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "Duurde te lang, dus ik ben gestopt"
@@ -1655,6 +1835,8 @@ no_sign_in = "Er is niemand ingelogd bij {name}. Typ {command} in de terminal en
 
 # en: {name} needs a key.
 no_key = "Voor {name} heb je een API-sleutel nodig."
+# en: Give it one in the settings, under {page}.
+give_key = "Vul hem in bij de instellingen, onder {page}."
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "Typ {command} in de terminal en start Dardo daarna opnieuw."
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1707,6 +1889,8 @@ no_room = "{model} heeft te weinig ruimte voor alles wat Dardo vertelt."
 more_room = "Laad het model daar waar het draait, met een contextlengte van minstens 20.000."
 # en: To see which there are, type {command} in a terminal.
 see_models = "Typ {command} in de terminal om te zien welke modellen er zijn."
+# en: Take another one in the settings, under {page}.
+take_another = "Kies een ander model in de instellingen, onder {page}."
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "{name} heeft geen model dat afbeeldingen kan zien, terwijl Dardo het scherm moet laten zien."
 # en: To get one, type {command} in a terminal.
@@ -1718,6 +1902,8 @@ write_model = "{name} zegt niet welke modellen je daar hebt. Typ zelf de naam va
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "Voor {name} heb je een adres zoals {example} nodig."
+# en: Write it in the settings, under {page}.
+give_address = "Vul het in bij de instellingen, onder {page}."
 # en: That is no address. One looks like {example}.
 is_no_address = "Dat is geen adres. Een adres ziet er bijvoorbeeld als {example} uit."
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1761,6 +1947,9 @@ not_kept = "{name} antwoordt, maar Dardo kon de instelling niet bewaren. {why}"
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "{name} brengt bij elke stap het hele gesprek opnieuw in rekening."
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "Dardo denkt met {name}. Log in met je {plan}-abonnement."
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1843,6 +2032,8 @@ erase = "Wis deze tekening"
 erase_in_window = "Wis de tekeningen in dit venster"
 # en: Erase all drawings
 erase_all = "Wis alle tekeningen"
+# en: Opens your browser, where you sign in
+opens_sign_in = "Opent je browser, waar je inlogt"
 
 [spoken]
 # en: Dardo: {says}

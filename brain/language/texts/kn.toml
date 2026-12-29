@@ -101,6 +101,7 @@ tokens_cached = "ಅದು ಓದಿದ್ದರಲ್ಲಿ {tokens} cache ನ�
 tokens_price = "API ದರಗಳ ಪ್ರಕಾರ."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "API ದರಗಳ ಪ್ರಕಾರ. ಇದು ನಿಮ್ಮ ಪ್ಲಾನ್‌ನಲ್ಲೇ ಸೇರಿದೆ."
+
 # en: Not working
 not_working = "ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ"
 # en: Signed out of {name}
@@ -179,6 +180,14 @@ stopped = "Dardo ನಿಂತುಹೋಗಿದೆ"
 stopped_because.none = "Dardo ನಿಂತುಹೋಗಿದೆ. ಅದು ತಾನಾಗಿಯೇ ಮತ್ತೆ ಶುರುವಾಗುತ್ತದೆ."
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardo ನಿಂತುಹೋಗಿದೆ. {why} ಅದು ತಾನಾಗಿಯೇ ಮತ್ತೆ ಶುರುವಾಗುತ್ತದೆ."
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}. ಇದು ಬದಲಾಗದಿದ್ದರೆ, Dardo ಅನ್ನು ಕ್ವಿಟ್ ಮಾಡಿ ಮತ್ತೆ ತೆರೆಯಿರಿ."
+# en: I tried it again for {count} second, and I go on
+tried_for.one = "{count} ಸೆಕೆಂಡು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿದೆ, ಈಗ ಮುಂದುವರಿಯುತ್ತೇನೆ"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "{count} ಸೆಕೆಂಡು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿದೆ, ಈಗ ಮುಂದುವರಿಯುತ್ತೇನೆ"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Mac ಮುಚ್ಚಿದೆ: ನನಗೆ ಕೇಳಿಸುತ್ತಿಲ್ಲ"
@@ -277,6 +286,8 @@ notes_not_deleted = "ತನ್ನ ನೋಟ್ಸ್ ಅಳಿಸಲು Dardo �
 diary_not_deleted = "ತನ್ನ ಡೈರಿಯನ್ನು ಅಳಿಸಲು Dardo ಗೆ ಆಗಲಿಲ್ಲ: {why}."
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "ಕೆಲಸಗಳ ಹಳೆಯ ಪಟ್ಟಿಯನ್ನು ಅಳಿಸಲು Dardo ಗೆ ಆಗಲಿಲ್ಲ: {why}."
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "ಕಳುಹಿಸಿದ ಡೇಟಾದ ಪಟ್ಟಿಯನ್ನು ಅಳಿಸಲು Dardo ಗೆ ಆಗಲಿಲ್ಲ: {why}."
 
 # en: Report this
 report_it = "ಇದನ್ನು ರಿಪೋರ್ಟ್ ಮಾಡಿ"
@@ -333,6 +344,51 @@ installer_does_not_say = "ಏಕೆ ಎಂದು ಅದರ ಇನ್‌ಸ್ಟ
 says = "Claude Code ಹೇಳುವುದು: {said}"
 # en: Claude Code does not say why.
 does_not_say = "ಏಕೆ ಎಂದು Claude Code ಹೇಳುತ್ತಿಲ್ಲ."
+
+[who_thinks]
+# en: Who thinks
+who = "ಯೋಚಿಸುವುದು ಯಾರು"
+# en: This Mac
+this_mac = "ಈ Mac"
+# en: Your server
+your_server = "ನಿಮ್ಮ ಸರ್ವರ್"
+# en: Others
+others = "ಇತರೆ"
+# en: Choose who thinks.
+choose = "ಯಾರು ಯೋಚಿಸಬೇಕು ಎಂದು ಆರಿಸಿ."
+# en: Choose
+choose_one = "ಆರಿಸಿ"
+
+# en: Needs a paid Claude plan
+needs_claude = "ಪೇಯ್ಡ್ Claude ಪ್ಲಾನ್ ಬೇಕು"
+# en: Needs Codex, from OpenAI
+needs_codex = "OpenAI ನ Codex ಬೇಕು"
+# en: Needs Ollama
+needs_ollama = "Ollama ಬೇಕು"
+# en: Get it
+get_it = "ಪಡೆಯಿರಿ"
+# en: Your browser did not open. The page is {page}
+no_browser = "ನಿಮ್ಮ ಬ್ರೌಸರ್ ತೆರೆಯಲಿಲ್ಲ. ಪುಟ ಇದು: {page}"
+# en: With your {name} plan
+with_plan = "ನಿಮ್ಮ {name} ಪ್ಲಾನ್‌ನೊಂದಿಗೆ"
+
+# en: Paste your {name} key
+paste_key = "ನಿಮ್ಮ {name} ಕೀ ಪೇಸ್ಟ್ ಮಾಡಿ"
+# en: That key does not work. Paste another
+wrong_key = "ಆ ಕೀ ಸರಿಯಿಲ್ಲ. ಬೇರೆಯದನ್ನು ಪೇಸ್ಟ್ ಮಾಡಿ"
+# en: Create one
+make_key = "ಕೀ ರಚಿಸಿ"
+# en: Address of your server
+address = "ನಿಮ್ಮ ಸರ್ವರ್‌ನ ವಿಳಾಸ"
+# en: No answer. Check the address
+no_answer = "ಉತ್ತರವಿಲ್ಲ. ವಿಳಾಸ ಪರಿಶೀಲಿಸಿ"
+# en: Which model?
+which_model = "ಯಾವ AI ಮಾಡೆಲ್?"
+
+# en: Find another
+find_another = "ಬೇರೆಯದನ್ನು ಹುಡುಕಿ"
+# en: None is called that
+none_found = "ಆ ಹೆಸರಿನಲ್ಲಿ ಏನೂ ಇಲ್ಲ"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -428,6 +484,14 @@ steps_of_a_note = "ಹಂತಗಳಿರುವ ಒಂದು ನೋಟ್ ತೆ�
 # en: Press {drawn_keys} to talk
 to_talk = "ಮಾತನಾಡಲು {drawn_keys} ಒತ್ತಿ"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "ಅನಾಮಧೇಯ ಬಳಕೆಯ ಡೇಟಾ ಕಳುಹಿಸಿ, ಧ್ವನಿ, ಸ್ಕ್ರೀನ್, ಟೆಕ್ಸ್ಟ್ ಇಲ್ಲದೆ"
+# en: Done
+done = "ಆಯಿತು"
+# en: Thank you. Change it in **Settings**.
+thanks = "ಧನ್ಯವಾದಗಳು. ಇದನ್ನು **ಸೆಟ್ಟಿಂಗ್‌ಗಳು** ಪುಟದಲ್ಲಿ ಬದಲಾಯಿಸಬಹುದು."
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "ನಿಮ್ಮ ಸ್ಕ್ರೀನ್ ಮತ್ತು ನಿಮ್ಮ ಧ್ವನಿ ಈ Mac ನಲ್ಲೇ ಇರುತ್ತವೆ."
@@ -439,6 +503,8 @@ while_live = "ಕೇಳಿಸಿಕೊಳ್ಳುತ್ತಿರುವಾಗ, {
 when_asked = "ನೀವು ಏನನ್ನಾದರೂ ಕೇಳಿದಾಗ, {what} Dardo ಕಳುಹಿಸುತ್ತದೆ. ಅವುಗಳನ್ನು ಪಡೆಯುವುದು: {to}."
 # en: Your voice stays on this Mac.
 voice_stays = "ನಿಮ್ಮ ಧ್ವನಿ ಈ Mac ನಲ್ಲೇ ಇರುತ್ತದೆ."
+# en: Dardo sends {what} to {to}.
+sends = "{what} Dardo ಕಳುಹಿಸುತ್ತದೆ. ಅವುಗಳನ್ನು ಪಡೆಯುವುದು: {to}."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "ಹೊಸ ಆವೃತ್ತಿ ಇದೆಯೇ ಎಂದು Dardo ಸುಮಾರು ಗಂಟೆಗೊಮ್ಮೆ GitHub ಅನ್ನು ಕೇಳುತ್ತದೆ. ಅದನ್ನು ರಚಿಸಿದವರು ಸಹಿ ಮಾಡಿದ ಆವೃತ್ತಿಯನ್ನು ಮಾತ್ರ ತೆಗೆದುಕೊಳ್ಳುತ್ತದೆ."
 
@@ -510,14 +576,20 @@ search_history = "ನಿಮ್ಮ ಇತಿಹಾಸದಲ್ಲಿ ಹುಡು
 # en: Back
 back = "ಹಿಂದೆ"
 
+# en: When it listens
+when_it_listens = "Dardo ಯಾವಾಗ ಕೇಳಬೇಕು"
+# en: All the time
+all_the_time = "ಯಾವಾಗಲೂ"
+# en: While I hold the keys
+while_i_hold = "ನಾನು ಕೀಗಳನ್ನು ಒತ್ತಿ ಹಿಡಿದಿರುವವರೆಗೆ"
 # en: Microphone
 microphone = "ಮೈಕ್"
 # en: System default
 system_default = "ಸಿಸ್ಟಂ ಡೀಫಾಲ್ಟ್"
 # en: One that is not connected
 not_connected = "ಕನೆಕ್ಟ್ ಆಗಿರದ ಮೈಕ್"
-# en: Work behind my windows
-works_behind = "ನನ್ನ ವಿಂಡೋಗಳ ಹಿಂದೆ ಕೆಲಸ ಮಾಡಿ"
+# en: Let me use my Mac while it works
+works_behind = "ಅದು ಕೆಲಸ ಮಾಡುವಾಗ ನನಗೆ Mac ಬಳಸಲು ಬಿಡಿ"
 # en: Text size of answers
 text_size = "ಉತ್ತರಗಳ ಅಕ್ಷರದ ಗಾತ್ರ"
 # en: Standard
@@ -550,6 +622,8 @@ in_screenshots = "ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಮತ್ತು ರೆ
 language = "ಭಾಷೆ"
 # en: As this Mac
 as_this_mac = "ಈ Mac ನಲ್ಲಿ ಇರುವಂತೆ"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "ಅದು ನಿಮ್ಮ ವಿಂಡೋಗಳ ಹಿಂದೆ ಕೆಲಸ ಮಾಡಿ, ಮುಗಿದಾಗ ನಿಮಗೆ ತಿಳಿಸುತ್ತದೆ."
 
 # en: When it sends, deletes or closes
 when_it_acts = "ಕಳುಹಿಸುವಾಗ, ಅಳಿಸುವಾಗ, ಮುಚ್ಚುವಾಗ"
@@ -596,6 +670,31 @@ what_is_sent = "Dardo ಏನನ್ನು ಕಳುಹಿಸುತ್ತದೆ"
 read = "ಓದಿ"
 # en: Read what is sent
 read_what_is_sent = "Dardo ಏನನ್ನು ಕಳುಹಿಸುತ್ತದೆ ಎಂದು ಓದಿ"
+# en: Send anonymous usage data
+usage = "ಅನಾಮಧೇಯ ಬಳಕೆಯ ಡೇಟಾ ಕಳುಹಿಸಿ"
+# en: The data that was sent
+was_sent = "ಕಳುಹಿಸಿದ ಡೇಟಾ"
+# en: See
+see = "ನೋಡಿ"
+# en: See the data that was sent
+see_what_was_sent = "ಕಳುಹಿಸಿದ ಡೇಟಾ ನೋಡಿ"
+
+# en: Data sent
+sent = "ಕಳುಹಿಸಿದ ಡೇಟಾ"
+# en: An example
+for_example = "ಒಂದು ಉದಾಹರಣೆ"
+# en: Something you asked for, done
+got_done = "ನೀವು ಕೇಳಿದ ಕೆಲಸ, ಆಯಿತು"
+# en: Something you asked for, not done
+failed = "ನೀವು ಕೇಳಿದ ಕೆಲಸ, ಆಗಲಿಲ್ಲ"
+# en: Something you asked for, stopped
+was_stopped = "ನೀವು ಕೇಳಿದ ಕೆಲಸ, ನಿಲ್ಲಿಸಲಾಯಿತು"
+# en: Something you asked for, with a question
+had_a_question = "ನೀವು ಕೇಳಿದ ಕೆಲಸ, ಒಂದು ಪ್ರಶ್ನೆಯೊಂದಿಗೆ"
+# en: Dardo was open
+was_there = "Dardo ತೆರೆದಿತ್ತು"
+# en: What you wrote to Dardo
+from_them = "ನೀವು Dardo ಗೆ ಬರೆದದ್ದು"
 
 # en: Add a word
 add_a_word = "ಒಂದು ಪದ ಸೇರಿಸಿ"
@@ -687,6 +786,8 @@ twice = "{key} ಎರಡು ಬಾರಿ"
 
 # en: Mute and unmute
 mutes = "ಮ್ಯೂಟ್ ಮತ್ತು ಅನ್‌ಮ್ಯೂಟ್"
+# en: Hold to talk
+holds = "ಮಾತನಾಡಲು ಒತ್ತಿ ಹಿಡಿಯಿರಿ"
 # en: Other keys…
 others = "ಬೇರೆ ಕೀಗಳು…"
 # en: Press {drawn_keys}
@@ -697,6 +798,12 @@ cancel = "ರದ್ದು ಮಾಡಿ"
 how_with_control = "ಮ್ಯೂಟ್ ಮಾಡಲು Control ಅನ್ನು ಎರಡು ಬಾರಿ ಒತ್ತಿ, ಅನ್‌ಮ್ಯೂಟ್ ಮಾಡಲು ಮತ್ತೆ ಎರಡು ಬಾರಿ ಒತ್ತಿ. ಮ್ಯೂಟ್ ಆಗಿರುವಾಗ ಒಂದೇ ಒಂದು ಮಾತು ಹೇಳಲು, ಎರಡನೇ ಬಾರಿ ಒತ್ತಿದಾಗ ಅದನ್ನು ಬಿಡದೆ ಹಿಡಿದುಕೊಳ್ಳಿ."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "ಮ್ಯೂಟ್ ಮಾಡಲು {keys} ಒತ್ತಿ, ಅನ್‌ಮ್ಯೂಟ್ ಮಾಡಲು ಮತ್ತೊಮ್ಮೆ ಒತ್ತಿ. ಮ್ಯೂಟ್ ಆಗಿರುವಾಗ ಒಂದೇ ಒಂದು ಮಾತು ಹೇಳಲು, ಅವುಗಳನ್ನು ಒತ್ತಿ ಹಿಡಿದುಕೊಳ್ಳಿ."
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "ಮಾತನಾಡಲು Control ಅನ್ನು ಎರಡು ಬಾರಿ ಒತ್ತಿ, ಎರಡನೇ ಬಾರಿ ಬಿಡದೆ ಹಿಡಿದುಕೊಳ್ಳಿ."
+# en: Press {keys} and hold to talk.
+how_to_hold = "ಮಾತನಾಡಲು {keys} ಒತ್ತಿ ಹಿಡಿದುಕೊಳ್ಳಿ."
+# en: Press {drawn_keys} and hold to talk
+to_hold = "ಮಾತನಾಡಲು {drawn_keys} ಒತ್ತಿ ಹಿಡಿದುಕೊಳ್ಳಿ"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "ಅವುಗಳ ಜೊತೆಗೆ Space ಅಥವಾ ಒಂದು ಅಕ್ಷರದಂತಹ ಇನ್ನೊಂದು ಕೀಯನ್ನೂ ಒತ್ತಿ."
@@ -712,6 +819,7 @@ are_of_macos = "{does} macOS {keys} ಬಳಸುತ್ತದೆ."
 dictates = "Control ಅನ್ನು ಎರಡು ಬಾರಿ ಒತ್ತಿದರೆ macOS ತನ್ನದೇ ಡಿಕ್ಟೇಶನ್ ಶುರು ಮಾಡುತ್ತದೆ. ಬೇರೆ ಕೀಗಳನ್ನು ಆರಿಸಿ, ಅಥವಾ System Settings > Keyboard ನಲ್ಲಿ ಅದನ್ನು ಆಫ್ ಮಾಡಿ."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "ಬೇರೊಂದು ಆ್ಯಪ್ {keys} ಬಳಸುತ್ತಿದೆ. ಬೇರೆ ಕೀಗಳನ್ನು ಆರಿಸಿ."
+
 # en: These keys are taken
 not_free = "ಈ ಕೀಗಳು ಬಳಕೆಯಲ್ಲಿವೆ"
 # en: macOS uses {keys}
@@ -1007,6 +1115,8 @@ erased = "ಬಿಡಿಸಿದ ಚಿತ್ರಗಳಲ್ಲಿ ಒಂದನ�
 cleared = "ಬಿಡಿಸಿದ ಎಲ್ಲಾ ಚಿತ್ರಗಳನ್ನು ಅಳಿಸಿತು"
 # en: Wrote a report on GitHub, for you to send
 reported = "GitHub ನಲ್ಲಿ ಒಂದು ರಿಪೋರ್ಟ್ ಬರೆಯಿತು, ಅದನ್ನು ಕಳುಹಿಸಬೇಕಾದವರು ನೀವು"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "Dardo ರಚಿಸುವವರಿಗೆ ಬರೆಯಿತು, ಅದನ್ನು ಕಳುಹಿಸಬೇಕಾದವರು ನೀವು"
 
 # en: Wrote what is no command: {line}
 no_command = "ಕಮಾಂಡ್ ಅಲ್ಲದ್ದನ್ನು ಬರೆಯಿತು: {line}"
@@ -1165,6 +1275,69 @@ go_on.one = "{text} {who} ಗೆ {app} ನಲ್ಲಿ ಕಳುಹಿಸಿದ�
 go_on.other = "{text} {who} ಗೆ {app} ನಲ್ಲಿ {count} ಬಾರಿ ಕಳುಹಿಸಿದ್ದೇನೆ. ಕೇಳದೆ ಮುಂದುವರಿಸಲೇ?"
 # en: a text about {what}
 new_words = "{what} ಕುರಿತ ಮೆಸೇಜ್"
+# en: To {who}
+card_to = "{who} ಗೆ"
+# en: Every {time} without asking, until you stop it.
+card_on = "ಪ್ರತಿ {time}, ನೀವು ನಿಲ್ಲಿಸುವವರೆಗೆ, ಕೇಳದೆ."
+# en: Every {time} without asking, until {end}.
+card_until.other = "ಪ್ರತಿ {time}, {end} ರವರೆಗೆ, ಕೇಳದೆ."
+# en: Every {time} without asking, until {what}.
+card_until_so = "ಪ್ರತಿ {time}, {what} ಎಂದು ತಿಳಿಯುವವರೆಗೆ, ಕೇಳದೆ."
+# en: Once, without asking.
+card_times.one = "ಒಮ್ಮೆ, ಕೇಳದೆ."
+# en: {count} times, every {time}, without asking.
+card_times.other = "ಪ್ರತಿ {time}, ಒಟ್ಟು {count} ಬಾರಿ, ಕೇಳದೆ."
+# en: Without asking, once I see {what}.
+card_once_so = "{what} ಎಂದು ತಿಳಿದ ತಕ್ಷಣ, ಕೇಳದೆ."
+# en: Without asking, each time I see {what}.
+card_each_so = "{what} ಎಂದು ತಿಳಿದಾಗಲೆಲ್ಲಾ, ಕೇಳದೆ."
+# en: After one message I ask you whether to go on.
+card_asks_again.one = "{count} ಮೆಸೇಜ್ ನಂತರ, ಮುಂದುವರಿಸಲೇ ಎಂದು ಕೇಳುತ್ತೇನೆ."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "{count} ಮೆಸೇಜ್‌ಗಳ ನಂತರ, ಮುಂದುವರಿಸಲೇ ಎಂದು ಕೇಳುತ್ತೇನೆ."
+# en: Send it?
+card_asks = "ಕಳುಹಿಸಲೇ?"
+# en: I have sent it once.
+card_sent.one = "ಇದನ್ನು ಒಮ್ಮೆ ಕಳುಹಿಸಿದ್ದೇನೆ."
+# en: I have sent it {count} times.
+card_sent.other = "ಇದನ್ನು {count} ಬಾರಿ ಕಳುಹಿಸಿದ್ದೇನೆ."
+# en: Go on without asking?
+card_goes_on = "ಕೇಳದೆ ಮುಂದುವರಿಸಲೇ?"
+# en: A text about {what}
+card_new_words = "{what} ಕುರಿತ ಮೆಸೇಜ್"
+
+# en: Waiting
+watches = "ಕಾಯುತ್ತೇನೆ"
+# en: I tell you when the download is done
+waits_download = "ಡೌನ್‌ಲೋಡ್ ಮುಗಿದಾಗ ತಿಳಿಸುತ್ತೇನೆ"
+# en: I tell you when the tests are done
+waits_tests = "ಟೆಸ್ಟ್‌ಗಳು ಮುಗಿದಾಗ ತಿಳಿಸುತ್ತೇನೆ"
+# en: I tell you when {name} is done
+waits = "{name} ಕೆಲಸ ಮುಗಿಸಿದಾಗ ತಿಳಿಸುತ್ತೇನೆ"
+# en: {waits}. Then: {then}
+and_then = "{waits}. ನಂತರ: {then}"
+# en: The download is done
+over_download = "ಡೌನ್‌ಲೋಡ್ ಮುಗಿಯಿತು"
+# en: The tests are done
+over_tests = "ಟೆಸ್ಟ್‌ಗಳು ಮುಗಿದವು"
+# en: {name} is done
+over = "{name} ಕೆಲಸ ಮುಗಿಸಿತು"
+# en: It is over
+is_over = "ಅದು ಮುಗಿಯಿತು"
+# en: It ended with an error: {name}
+failed = "ತೊಂದರೆಯಾಗಿ ಮುಗಿಯಿತು: {name}"
+# en: It was stopped before its end: {name}
+cut_short = "ಮುಗಿಯುವ ಮೊದಲೇ ನಿಲ್ಲಿಸಲಾಯಿತು: {name}"
+# en: It is over: {name}
+ended = "ಅದು ನಿಂತುಹೋಯಿತು: {name}"
+# en: It is done, or it asks you something: {name}
+rests = "ಕೆಲಸ ಮುಗಿದಿದೆ, ಅಥವಾ ನಿಮ್ಮನ್ನು ಏನೋ ಕೇಳುತ್ತಿದೆ: {name}"
+# en: It is stuck: {name}
+still = "ಅದು ಮುಂದೆ ಸಾಗುತ್ತಿಲ್ಲ: {name}"
+# en: Which one?
+which = "ಯಾವುದು?"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "ಇದು ತಾನಾಗಿಯೇ ಮುಗಿಯುವುದಿಲ್ಲ: {name}. ನಾನು ಯಾವುದಕ್ಕಾಗಿ ಕಾಯಬೇಕು?"
 
 [asks]
 # en: Close this tab
@@ -1527,6 +1700,10 @@ also = "ಬೇರೆ ಹೆಸರು"
 opens = "ತೆರೆಯುವುದು"
 # en: until
 until = "ಕೊನೆಯ ದಿನ"
+# en: Saving
+saving = "ಸೇವ್ ಆಗುತ್ತಿದೆ"
+# en: Saved: {what}
+saved = "ಸೇವ್ ಆಯಿತು: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1618,6 +1795,11 @@ nothing_failed = "ಯಾವ ತೊಂದರೆಯೂ ಆಗಿಲ್ಲ, ಹಾ�
 # en: It’s public. Read it, then press Create.
 read_the_report = "ಇದನ್ನು ಎಲ್ಲರೂ ನೋಡಬಹುದು. ಓದಿದ ಮೇಲೆ, Create ಒತ್ತಿ."
 
+# en: Send to Dardo
+send_to_dardo = "Dardo ಗೆ ಕಳುಹಿಸಿ"
+# en: Sent. Thanks.
+sent_to_dardo = "ಕಳುಹಿಸಲಾಗಿದೆ. ಧನ್ಯವಾದಗಳು."
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "ತುಂಬಾ ತಡವಾಯಿತು, ಹಾಗಾಗಿ ನಿಲ್ಲಿಸಿದ್ದೇನೆ"
@@ -1639,6 +1821,8 @@ not_heard = "ಅದು ನನಗೆ ಕೇಳಿಸಲಿಲ್ಲ"
 only_a_script = "ಈ ಮಾಡೆಲ್ ಸ್ಕ್ರಿಪ್ಟ್ ಮಾತ್ರ ನಡೆಸುತ್ತದೆ"
 # en: That did not work
 did_not_work = "ಅದು ಆಗಲಿಲ್ಲ"
+# en: That has been closed since
+is_closed = "ಅಷ್ಟರಲ್ಲಿ ಅದನ್ನು ಮುಚ್ಚಲಾಗಿದೆ"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1656,6 +1840,8 @@ no_sign_in = "{name} ಗೆ ಯಾರೂ ಸೈನ್ ಇನ್ ಮಾಡಿಲ�
 
 # en: {name} needs a key.
 no_key = "{name} ಬಳಸಲು API ಕೀ ಬೇಕು."
+# en: Give it one in the settings, under {page}.
+give_key = "ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ “{page}” ಪುಟದಲ್ಲಿ ಅದನ್ನು ಕೊಡಿ."
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "ಟರ್ಮಿನಲ್‌ನಲ್ಲಿ {command} ಎಂದು ಟೈಪ್ ಮಾಡಿ, ನಂತರ Dardo ಮತ್ತೆ ಶುರು ಮಾಡಿ."
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1708,6 +1894,8 @@ no_room = "Dardo ಹೇಳಬೇಕಾದದ್ದೆಲ್ಲ {model} ಎಂಬ
 more_room = "AI ಮಾಡೆಲ್ ನಡೆಸುವ ಪ್ರೋಗ್ರಾಂನಲ್ಲಿ context length ಅನ್ನು 20,000 ಅಥವಾ ಅದಕ್ಕಿಂತ ಹೆಚ್ಚು ಮಾಡಿ, ಮಾಡೆಲ್ ಅನ್ನು ಮತ್ತೆ ಲೋಡ್ ಮಾಡಿ."
 # en: To see which there are, type {command} in a terminal.
 see_models = "ಯಾವ ಯಾವ AI ಮಾಡೆಲ್‌ಗಳಿವೆ ಎಂದು ನೋಡಲು, ಟರ್ಮಿನಲ್‌ನಲ್ಲಿ {command} ಎಂದು ಟೈಪ್ ಮಾಡಿ."
+# en: Take another one in the settings, under {page}.
+take_another = "ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ “{page}” ಪುಟದಲ್ಲಿ ಬೇರೆಯದನ್ನು ಆರಿಸಿ."
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "{name} ನಲ್ಲಿ ಚಿತ್ರಗಳನ್ನು ಸ್ವೀಕರಿಸುವ AI ಮಾಡೆಲ್ ಇಲ್ಲ, ಆದರೆ Dardo ಮಾಡೆಲ್‌ಗೆ ಸ್ಕ್ರೀನ್ ತೋರಿಸಬೇಕು."
 # en: To get one, type {command} in a terminal.
@@ -1719,6 +1907,8 @@ write_model = "{name} ನಲ್ಲಿ ನಿಮಗೆ ಯಾವ ಯಾವ AI ಮ
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} ಬಳಸಲು ಒಂದು ವಿಳಾಸ ಬೇಕು (ಉದಾಹರಣೆ: {example})."
+# en: Write it in the settings, under {page}.
+give_address = "ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ “{page}” ಪುಟದಲ್ಲಿ ಅದನ್ನು ಬರೆಯಿರಿ."
 # en: That is no address. One looks like {example}.
 is_no_address = "ಇದು ವಿಳಾಸ ಅಲ್ಲ. ಸರಿಯಾದ ವಿಳಾಸ ಟೈಪ್ ಮಾಡಿ (ಉದಾಹರಣೆ: {example})."
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1762,6 +1952,9 @@ not_kept = "{name} ಉತ್ತರ ಕೊಡುತ್ತಿದೆ, ಆದರೆ 
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "ಪ್ರತಿ ಹಂತದಲ್ಲೂ, ಇಡೀ ಸಂಭಾಷಣೆಗೆ {name} ಮತ್ತೆ ಹಣ ತೆಗೆದುಕೊಳ್ಳುತ್ತದೆ."
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "Dardo ಯೋಚಿಸುವುದು {name} ಮೂಲಕ. ನಿಮ್ಮ {plan} ಪ್ಲಾನ್‌ನೊಂದಿಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ."
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1844,6 +2037,8 @@ erase = "ಬಿಡಿಸಿದ ಈ ಚಿತ್ರವನ್ನು ಅಳಿಸ�
 erase_in_window = "ಈ ವಿಂಡೋದಲ್ಲಿ ಬಿಡಿಸಿದ ಚಿತ್ರಗಳನ್ನು ಅಳಿಸಿ"
 # en: Erase all drawings
 erase_all = "ಬಿಡಿಸಿದ ಎಲ್ಲಾ ಚಿತ್ರಗಳನ್ನು ಅಳಿಸಿ"
+# en: Opens your browser, where you sign in
+opens_sign_in = "ನೀವು ಸೈನ್ ಇನ್ ಮಾಡಲು ನಿಮ್ಮ ಬ್ರೌಸರ್ ತೆರೆಯುತ್ತದೆ"
 
 [spoken]
 # en: Dardo: {says}

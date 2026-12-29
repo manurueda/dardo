@@ -101,6 +101,7 @@ tokens_cached = "Din ce a citit, {tokens} au venit din memoria cache."
 tokens_price = "La prețurile API-ului."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "La prețurile API-ului. Abonamentul dvs. acoperă costul."
+
 # en: Not working
 not_working = "Nu funcționează"
 # en: Signed out of {name}
@@ -181,6 +182,16 @@ stopped = "Dardo s-a oprit"
 stopped_because.none = "Dardo s-a oprit. Repornește singur."
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardo s-a oprit. {why} Repornește singur."
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}. Dacă nu se schimbă, închideți Dardo și deschideți-l din nou."
+# en: I tried it again for {count} second, and I go on
+tried_for.one = "Am reîncercat timp de {count} secundă și continui"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.few = "Am reîncercat timp de {count} secunde și continui"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "Am reîncercat timp de {count} de secunde și continui"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Nu vă aud: capacul este închis"
@@ -279,6 +290,8 @@ notes_not_deleted = "Dardo nu își poate șterge însemnările: {why}."
 diary_not_deleted = "Dardo nu poate șterge jurnalul: {why}."
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "Dardo nu poate șterge vechea listă de sarcini: {why}."
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "Dardo nu poate șterge lista cu ce s-a trimis: {why}."
 
 # en: Report this
 report_it = "Raportați problema"
@@ -335,6 +348,51 @@ installer_does_not_say = "Programul lui de instalare nu spune de ce."
 says = "Claude Code spune: {said}"
 # en: Claude Code does not say why.
 does_not_say = "Claude Code nu spune de ce."
+
+[who_thinks]
+# en: Who thinks
+who = "Cine gândește"
+# en: This Mac
+this_mac = "Acest Mac"
+# en: Your server
+your_server = "Serverul dvs."
+# en: Others
+others = "Alții"
+# en: Choose who thinks.
+choose = "Alegeți cine gândește."
+# en: Choose
+choose_one = "Alegeți"
+
+# en: Needs a paid Claude plan
+needs_claude = "Necesită un abonament Claude plătit"
+# en: Needs Codex, from OpenAI
+needs_codex = "Necesită Codex, de la OpenAI"
+# en: Needs Ollama
+needs_ollama = "Necesită Ollama"
+# en: Get it
+get_it = "Obțineți"
+# en: Your browser did not open. The page is {page}
+no_browser = "Browserul nu s-a deschis. Pagina este {page}"
+# en: With your {name} plan
+with_plan = "Cu abonamentul dvs. {name}"
+
+# en: Paste your {name} key
+paste_key = "Lipiți cheia dvs. {name}"
+# en: That key does not work. Paste another
+wrong_key = "Cheia nu funcționează. Lipiți alta"
+# en: Create one
+make_key = "Creați una"
+# en: Address of your server
+address = "Adresa serverului dvs."
+# en: No answer. Check the address
+no_answer = "Niciun răspuns. Verificați adresa"
+# en: Which model?
+which_model = "Ce model?"
+
+# en: Find another
+find_another = "Căutați altul"
+# en: None is called that
+none_found = "Niciunul nu se numește așa"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -432,6 +490,14 @@ steps_of_a_note = "Deschideți o notiță cu pași și spuneți „do what this 
 # en: Press {drawn_keys} to talk
 to_talk = "Apăsați {drawn_keys} ca să vorbiți"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "Trimiteți date anonime de utilizare, fără voce, ecran sau text"
+# en: Done
+done = "Gata"
+# en: Thank you. Change it in **Settings**.
+thanks = "Vă mulțumim. Se schimbă în **Configurări**."
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "Ecranul și vocea dvs. rămân pe acest Mac."
@@ -443,6 +509,8 @@ while_live = "Cât timp vă ascultă, Dardo trimite către {to} {what}."
 when_asked = "Când îi cereți ceva, Dardo trimite către {to} {what}."
 # en: Your voice stays on this Mac.
 voice_stays = "Vocea dvs. rămâne pe acest Mac."
+# en: Dardo sends {what} to {to}.
+sends = "Dardo trimite către {to} {what}."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "Cam o dată pe oră, Dardo întreabă GitHub dacă există o versiune mai nouă și acceptă doar una semnată de autorul lui."
 
@@ -514,6 +582,12 @@ search_history = "Căutați în istoric"
 # en: Back
 back = "Înapoi"
 
+# en: When it listens
+when_it_listens = "Când vă ascultă"
+# en: All the time
+all_the_time = "Tot timpul"
+# en: While I hold the keys
+while_i_hold = "Cât țin tastele apăsate"
 # en: Microphone
 microphone = "Microfon"
 # en: System default
@@ -604,6 +678,31 @@ what_is_sent = "Ce se trimite"
 read = "Citiți"
 # en: Read what is sent
 read_what_is_sent = "Citiți ce se trimite"
+# en: Send anonymous usage data
+usage = "Trimiteți date anonime de utilizare"
+# en: The data that was sent
+was_sent = "Datele care s-au trimis"
+# en: See
+see = "Vedeți"
+# en: See the data that was sent
+see_what_was_sent = "Vedeți datele care s-au trimis"
+
+# en: Data sent
+sent = "Date trimise"
+# en: An example
+for_example = "Un exemplu"
+# en: Something you asked for, done
+got_done = "Ceva ce ați cerut, făcut"
+# en: Something you asked for, not done
+failed = "Ceva ce ați cerut, nefăcut"
+# en: Something you asked for, stopped
+was_stopped = "Ceva ce ați cerut, oprit"
+# en: Something you asked for, with a question
+had_a_question = "Ceva ce ați cerut, cu o întrebare"
+# en: Dardo was open
+was_there = "Dardo a fost deschis"
+# en: What you wrote to Dardo
+from_them = "Ce ați scris către Dardo"
 
 # en: Add a word
 add_a_word = "Adăugați un cuvânt"
@@ -695,6 +794,8 @@ twice = "{key} de două ori"
 
 # en: Mute and unmute
 mutes = "Opriți și porniți microfonul"
+# en: Hold to talk
+holds = "Țineți apăsat ca să vorbiți"
 # en: Other keys…
 others = "Alte taste…"
 # en: Press {drawn_keys}
@@ -705,6 +806,12 @@ cancel = "Anulați"
 how_with_control = "Apăsați Control de două ori ca să opriți microfonul, și încă de două ori ca să-l porniți. Ca să spuneți un singur lucru cu microfonul oprit, țineți tasta apăsată a doua oară."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Apăsați {keys} ca să opriți microfonul, și încă o dată ca să-l porniți. Ca să spuneți un singur lucru cu microfonul oprit, țineți aceste taste apăsate."
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "Apăsați Control de două ori și țineți apăsat cât vorbiți."
+# en: Press {keys} and hold to talk.
+how_to_hold = "Apăsați {keys} și țineți apăsat cât vorbiți."
+# en: Press {drawn_keys} and hold to talk
+to_hold = "Apăsați {drawn_keys} și țineți apăsat cât vorbiți"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Apăsați odată cu ele și altă tastă, cum ar fi Spațiu sau o literă."
@@ -720,6 +827,7 @@ are_of_macos = "macOS folosește {keys} pentru {does}."
 dictates = "Cu Control de două ori, macOS își pornește propria dictare. Alegeți alte taste sau dezactivați această scurtătură în Configurări sistem > Tastatură."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Altă aplicație folosește {keys}. Alegeți alte taste."
+
 # en: These keys are taken
 not_free = "Taste deja folosite"
 # en: macOS uses {keys}
@@ -1017,6 +1125,8 @@ erased = "A șters un desen"
 cleared = "A șters desenele"
 # en: Wrote a report on GitHub, for you to send
 reported = "A scris un raport pe GitHub, pe care îl trimiteți dvs."
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "A scris celor care fac Dardo, rămâne să trimiteți dvs."
 
 # en: Wrote what is no command: {line}
 no_command = "A scris ceva ce nu este o comandă: {line}"
@@ -1183,6 +1293,75 @@ go_on.few = "Am trimis deja de {count} ori {text} către {who} pe {app}. Continu
 go_on.other = "Am trimis deja de {count} de ori {text} către {who} pe {app}. Continui fără să vă mai întreb?"
 # en: a text about {what}
 new_words = "un text despre {what}"
+# en: To {who}
+card_to = "Către {who}"
+# en: Every {time} without asking, until you stop it.
+card_on = "La fiecare {time} fără să vă mai întreb, până mă opriți."
+# en: Every {time} without asking, until {end}.
+card_until.other = "La fiecare {time} fără să vă mai întreb, până la {end}."
+# en: Every {time} without asking, until {what}.
+card_until_so = "La fiecare {time} fără să vă mai întreb, până văd {what}."
+# en: Once, without asking.
+card_times.one = "O singură dată, fără să vă mai întreb."
+# en: {count} times, every {time}, without asking.
+card_times.few = "De {count} ori, la fiecare {time}, fără să vă mai întreb."
+# en: {count} times, every {time}, without asking.
+card_times.other = "De {count} de ori, la fiecare {time}, fără să vă mai întreb."
+# en: Without asking, once I see {what}.
+card_once_so = "Fără să vă mai întreb, imediat ce văd {what}."
+# en: Without asking, each time I see {what}.
+card_each_so = "Fără să vă mai întreb, de fiecare dată când văd {what}."
+# en: After one message I ask you whether to go on.
+card_asks_again.one = "După un mesaj vă întreb dacă să continui."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.few = "După {count} mesaje vă întreb dacă să continui."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "După {count} de mesaje vă întreb dacă să continui."
+# en: Send it?
+card_asks = "Îl trimit?"
+# en: I have sent it once.
+card_sent.one = "L-am trimis deja o dată."
+# en: I have sent it {count} times.
+card_sent.few = "L-am trimis deja de {count} ori."
+# en: I have sent it {count} times.
+card_sent.other = "L-am trimis deja de {count} de ori."
+# en: Go on without asking?
+card_goes_on = "Continui fără să vă mai întreb?"
+# en: A text about {what}
+card_new_words = "Un text despre {what}"
+
+# en: Waiting
+watches = "Aștept"
+# en: I tell you when the download is done
+waits_download = "Vă anunț când se termină descărcarea"
+# en: I tell you when the tests are done
+waits_tests = "Vă anunț când se termină testele"
+# en: I tell you when {name} is done
+waits = "Vă anunț când termină {name}"
+# en: {waits}. Then: {then}
+and_then = "{waits}. Apoi: {then}"
+# en: The download is done
+over_download = "Descărcarea s-a terminat"
+# en: The tests are done
+over_tests = "Testele s-au terminat"
+# en: {name} is done
+over = "{name} a terminat"
+# en: It is over
+is_over = "S-a terminat"
+# en: It ended with an error: {name}
+failed = "S-a terminat cu o eroare: {name}"
+# en: It was stopped before its end: {name}
+cut_short = "S-a oprit înainte de final: {name}"
+# en: It is over: {name}
+ended = "S-a terminat: {name}"
+# en: It is done, or it asks you something: {name}
+rests = "S-a terminat sau vă întreabă ceva: {name}"
+# en: It is stuck: {name}
+still = "Nu mai înaintează: {name}"
+# en: Which one?
+which = "Care?"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "Asta nu se termină de la sine: {name}. Ce să aștept?"
 
 [asks]
 # en: Close this tab
@@ -1565,6 +1744,10 @@ also = "alte nume"
 opens = "deschide"
 # en: until
 until = "până la"
+# en: Saving
+saving = "Se salvează"
+# en: Saved: {what}
+saved = "Salvat: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1658,6 +1841,11 @@ nothing_failed = "Nu a fost nicio problemă, așa că nu trimit nimic."
 # en: It’s public. Read it, then press Create.
 read_the_report = "Este public. Citiți-l, apoi apăsați Create."
 
+# en: Send to Dardo
+send_to_dardo = "Trimiteți către Dardo"
+# en: Sent. Thanks.
+sent_to_dardo = "Trimis. Mulțumim."
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "A durat prea mult, așa că m-am oprit"
@@ -1696,6 +1884,8 @@ no_sign_in = "Nu s-a conectat nimeni la {name}. Scrieți {command} într-un term
 
 # en: {name} needs a key.
 no_key = "{name} necesită o cheie."
+# en: Give it one in the settings, under {page}.
+give_key = "Dați-o în configurări, la {page}."
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "Scrieți {command} într-un terminal, apoi reporniți Dardo."
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1756,6 +1946,8 @@ no_room = "{model} are prea puțin loc pentru tot ce îi spune Dardo."
 more_room = "În programul în care rulează, încărcați-l cu o lungime a contextului de 20.000 sau mai mult."
 # en: To see which there are, type {command} in a terminal.
 see_models = "Ca să vedeți ce modele există, scrieți {command} într-un terminal."
+# en: Take another one in the settings, under {page}.
+take_another = "Alegeți altul în configurări, la {page}."
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "{name} nu are niciun model care să accepte imagini, iar Dardo trebuie să îi arate ecranul."
 # en: To get one, type {command} in a terminal.
@@ -1767,6 +1959,8 @@ write_model = "{name} nu spune ce modele aveți acolo. Scrieți numele unuia din
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "Este nevoie de o adresă precum {example} pentru {name}."
+# en: Write it in the settings, under {page}.
+give_address = "Scrieți-o în configurări, la {page}."
 # en: That is no address. One looks like {example}.
 is_no_address = "Aceasta nu este o adresă. Este nevoie de una precum {example} ca să funcționeze."
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1812,6 +2006,9 @@ not_kept = "{name} răspunde, dar Dardo nu v-a putut salva alegerea. {why}"
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "{name} taxează din nou toată conversația la fiecare pas."
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "Dardo gândește cu {name}. Conectați-vă cu abonamentul dvs. {plan}."
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1894,6 +2091,8 @@ erase = "Ștergeți acest desen"
 erase_in_window = "Ștergeți desenele din această fereastră"
 # en: Erase all drawings
 erase_all = "Ștergeți toate desenele"
+# en: Opens your browser, where you sign in
+opens_sign_in = "Deschide browserul, unde vă conectați"
 
 [spoken]
 # en: Dardo: {says}

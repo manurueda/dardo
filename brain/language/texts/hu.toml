@@ -100,6 +100,7 @@ tokens_cached = "Az olvasottakból {tokens} a gyorsítótárból jött."
 tokens_price = "API-árakon."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "API-árakon. Az előfizetése fedezi."
+
 # en: Not working
 not_working = "Nem működik"
 # en: Signed out of {name}
@@ -178,6 +179,14 @@ stopped = "A Dardo leállt"
 stopped_because.none = "A Dardo leállt. Magától újraindul."
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "A Dardo leállt. {why} Magától újraindul."
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}. Ha ez nem változik, lépjen ki a Dardóból, és nyissa meg újra."
+# en: I tried it again for {count} second, and I go on
+tried_for.one = "{count} másodpercig próbáltam újra, és folytatom"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "{count} másodpercig próbáltam újra, és folytatom"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Nem hallom Önt: a fedél le van csukva"
@@ -276,6 +285,8 @@ notes_not_deleted = "A Dardo nem tudta törölni a saját jegyzeteit: {why}."
 diary_not_deleted = "A Dardo nem tudta törölni a naplót: {why}."
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "A Dardo nem tudta törölni a régi feladatlistát: {why}."
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "A Dardo nem tudja törölni az elküldött adatok listáját: {why}."
 
 # en: Report this
 report_it = "Hiba jelentése"
@@ -332,6 +343,51 @@ installer_does_not_say = "A telepítő nem írja meg, miért."
 says = "A Claude Code ezt írja: {said}"
 # en: Claude Code does not say why.
 does_not_say = "A Claude Code nem írja meg, miért."
+
+[who_thinks]
+# en: Who thinks
+who = "Ki gondolkodik"
+# en: This Mac
+this_mac = "Ez a Mac"
+# en: Your server
+your_server = "Saját szerver"
+# en: Others
+others = "Mások"
+# en: Choose who thinks.
+choose = "Válassza ki, hogy ki gondolkodjon."
+# en: Choose
+choose_one = "Választás"
+
+# en: Needs a paid Claude plan
+needs_claude = "Fizetős Claude-előfizetés kell hozzá"
+# en: Needs Codex, from OpenAI
+needs_codex = "Az OpenAI Codex programja kell hozzá"
+# en: Needs Ollama
+needs_ollama = "Az Ollama kell hozzá"
+# en: Get it
+get_it = "Beszerzés"
+# en: Your browser did not open. The page is {page}
+no_browser = "A böngésző nem nyílt meg. Az oldal: {page}"
+# en: With your {name} plan
+with_plan = "A {name}-előfizetésével"
+
+# en: Paste your {name} key
+paste_key = "Illessze be a kulcsát: {name}"
+# en: That key does not work. Paste another
+wrong_key = "Ez a kulcs nem jó. Illesszen be másikat"
+# en: Create one
+make_key = "Létrehozás"
+# en: Address of your server
+address = "A szervere címe"
+# en: No answer. Check the address
+no_answer = "Nincs válasz. Ellenőrizze a címet"
+# en: Which model?
+which_model = "Melyik modell legyen?"
+
+# en: Find another
+find_another = "Másik keresése"
+# en: None is called that
+none_found = "Ilyen nevű nincs"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -427,6 +483,14 @@ steps_of_a_note = "Nyisson meg egy lépéseket leíró jegyzetet, és mondja: �
 # en: Press {drawn_keys} to talk
 to_talk = "Ha beszélni szeretne, nyomja meg: {drawn_keys}"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "Névtelen használati adatok küldése, hang, képernyő és szöveg nélkül"
+# en: Done
+done = "Kész"
+# en: Thank you. Change it in **Settings**.
+thanks = "Köszönjük. A **Beállítások** között módosíthatja."
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "Az Ön képernyője és hangja ezen a Macen marad."
@@ -438,6 +502,8 @@ while_live = "Amíg a Dardo figyel, ezeket küldi el: {what}. Címzett: {to}."
 when_asked = "Amikor Ön kér valamit, a Dardo ezeket küldi el: {what}. Címzett: {to}."
 # en: Your voice stays on this Mac.
 voice_stays = "Az Ön hangja ezen a Macen marad."
+# en: Dardo sends {what} to {to}.
+sends = "A Dardo ezeket küldi el: {what}. Címzett: {to}."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "A Dardo körülbelül óránként megkérdezi a GitHubot, van-e újabb verzió, és csak olyat fogad el, amelyet a szerzője aláírt."
 
@@ -509,6 +575,12 @@ search_history = "Keresés az előzményekben"
 # en: Back
 back = "Vissza"
 
+# en: When it listens
+when_it_listens = "Mikor figyeljen"
+# en: All the time
+all_the_time = "Mindig"
+# en: While I hold the keys
+while_i_hold = "Amíg nyomva tartom a billentyűket"
 # en: Microphone
 microphone = "Mikrofon"
 # en: System default
@@ -595,6 +667,31 @@ what_is_sent = "Amit a Dardo elküld"
 read = "Elolvasás"
 # en: Read what is sent
 read_what_is_sent = "Elolvasás: amit a Dardo elküld"
+# en: Send anonymous usage data
+usage = "Névtelen használati adatok küldése"
+# en: The data that was sent
+was_sent = "Az elküldött adatok"
+# en: See
+see = "Megnézem"
+# en: See the data that was sent
+see_what_was_sent = "Az elküldött adatok megtekintése"
+
+# en: Data sent
+sent = "Elküldött adatok"
+# en: An example
+for_example = "Egy példa"
+# en: Something you asked for, done
+got_done = "Egy kérése, elvégezve"
+# en: Something you asked for, not done
+failed = "Egy kérése, nem sikerült"
+# en: Something you asked for, stopped
+was_stopped = "Egy kérése, leállítva"
+# en: Something you asked for, with a question
+had_a_question = "Egy kérése, kérdéssel"
+# en: Dardo was open
+was_there = "A Dardo nyitva volt"
+# en: What you wrote to Dardo
+from_them = "Amit a Dardónak írt"
 
 # en: Add a word
 add_a_word = "Szó hozzáadása"
@@ -686,6 +783,8 @@ twice = "{key} kétszer"
 
 # en: Mute and unmute
 mutes = "A mikrofon némítása és feloldása"
+# en: Hold to talk
+holds = "A beszédhez tartsa nyomva"
 # en: Other keys…
 others = "Más billentyűk…"
 # en: Press {drawn_keys}
@@ -696,6 +795,12 @@ cancel = "Mégsem"
 how_with_control = "A mikrofon némításához nyomja meg kétszer a Controlt, a feloldáshoz megint kétszer. Ha némítás közben mondana valamit, másodszorra tartsa lenyomva."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "A mikrofon némításához nyomja meg: {keys}, a feloldáshoz pedig még egyszer. Ha némítás közben mondana valamit, tartsa lenyomva ezeket."
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "Nyomja meg kétszer a Control billentyűt, és tartsa nyomva, amíg beszél."
+# en: Press {keys} and hold to talk.
+how_to_hold = "Nyomja meg ezt: {keys}, és tartsa nyomva, amíg beszél."
+# en: Press {drawn_keys} and hold to talk
+to_hold = "Nyomja meg, és tartsa nyomva, amíg beszél: {drawn_keys}"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Nyomjon meg velük együtt még egy billentyűt, például a Szóközt vagy egy betűt."
@@ -711,6 +816,7 @@ are_of_macos = "Ezt a macOS használja: {keys} ({does})."
 dictates = "A Control kétszeri megnyomására a macOS a saját diktálását indítja el. Válasszon más billentyűket, vagy kapcsolja ki ezt itt: Rendszerbeállítások > Billentyűzet."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Ezt egy másik app használja: {keys}. Válasszon más billentyűket."
+
 # en: These keys are taken
 not_free = "Foglalt billentyűk"
 # en: macOS uses {keys}
@@ -1006,6 +1112,8 @@ erased = "Letörölt egy rajzot"
 cleared = "Letörölte a rajzokat"
 # en: Wrote a report on GitHub, for you to send
 reported = "Hibajelentést írt a GitHubon, Ön küldheti el"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "Írt a Dardo készítőinek, Önnek kell elküldenie"
 
 # en: Wrote what is no command: {line}
 no_command = "Ez nem parancs: {line}"
@@ -1164,6 +1272,69 @@ go_on.one = "{text} ide: {who} ({app}). Elküldtem. Folytassam rákérdezés né
 go_on.other = "{text} ide: {who} ({app}). Elküldtem {count} alkalommal. Folytassam rákérdezés nélkül?"
 # en: a text about {what}
 new_words = "Üzenet erről: {what}"
+# en: To {who}
+card_to = "Címzett: {who}"
+# en: Every {time} without asking, until you stop it.
+card_on = "{time} időközzel, rákérdezés nélkül, amíg Ön le nem állítja."
+# en: Every {time} without asking, until {end}.
+card_until.other = "{time} időközzel, rákérdezés nélkül, {end}-ig."
+# en: Every {time} without asking, until {what}.
+card_until_so = "{time} időközzel, rákérdezés nélkül, amíg nem látom: {what}."
+# en: Once, without asking.
+card_times.one = "Egyszer, rákérdezés nélkül."
+# en: {count} times, every {time}, without asking.
+card_times.other = "{count} alkalommal, {time} időközzel, rákérdezés nélkül."
+# en: Without asking, once I see {what}.
+card_once_so = "Rákérdezés nélkül, amint ezt látom: {what}."
+# en: Without asking, each time I see {what}.
+card_each_so = "Rákérdezés nélkül mindig, ha ezt látom: {what}."
+# en: After one message I ask you whether to go on.
+card_asks_again.one = "Egy üzenet után megkérdezem, hogy folytassam-e."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "{count} üzenet után megkérdezem, hogy folytassam-e."
+# en: Send it?
+card_asks = "Elküldjem?"
+# en: I have sent it once.
+card_sent.one = "Egyszer már elküldtem."
+# en: I have sent it {count} times.
+card_sent.other = "Már {count} alkalommal elküldtem."
+# en: Go on without asking?
+card_goes_on = "Folytassam rákérdezés nélkül?"
+# en: A text about {what}
+card_new_words = "Üzenet erről: {what}"
+
+# en: Waiting
+watches = "Várok"
+# en: I tell you when the download is done
+waits_download = "Szólok, ha kész a letöltés"
+# en: I tell you when the tests are done
+waits_tests = "Szólok, ha készek a tesztek"
+# en: I tell you when {name} is done
+waits = "Szólok, ha kész: {name}"
+# en: {waits}. Then: {then}
+and_then = "{waits}. Utána: {then}"
+# en: The download is done
+over_download = "A letöltés kész"
+# en: The tests are done
+over_tests = "A tesztek készek"
+# en: {name} is done
+over = "Kész: {name}"
+# en: It is over
+is_over = "Kész"
+# en: It ended with an error: {name}
+failed = "Hibával ért véget: {name}"
+# en: It was stopped before its end: {name}
+cut_short = "A vége előtt leállították: {name}"
+# en: It is over: {name}
+ended = "Véget ért: {name}"
+# en: It is done, or it asks you something: {name}
+rests = "Kész, vagy kérdez valamit Öntől: {name}"
+# en: It is stuck: {name}
+still = "Nem halad tovább: {name}"
+# en: Which one?
+which = "Melyik legyen?"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "Ez nem ér véget magától: {name}. Mire várjak?"
 
 [asks]
 # en: Close this tab
@@ -1526,6 +1697,10 @@ also = "más néven"
 opens = "megnyitja"
 # en: until
 until = "eddig"
+# en: Saving
+saving = "Mentés"
+# en: Saved: {what}
+saved = "Mentve: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1617,6 +1792,11 @@ nothing_failed = "Nem volt hiba, ezért nem küldök semmit."
 # en: It’s public. Read it, then press Create.
 read_the_report = "Mindenki láthatja. Olvassa el, aztán nyomja meg: Create."
 
+# en: Send to Dardo
+send_to_dardo = "Küldés a Dardónak"
+# en: Sent. Thanks.
+sent_to_dardo = "Elküldve. Köszönjük."
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "Túl sokáig tartott, abbahagytam"
@@ -1655,6 +1835,8 @@ no_sign_in = "Senki sem jelentkezett be ide: {name}. A bejelentkezéshez ezt ír
 
 # en: {name} needs a key.
 no_key = "{name}: ehhez API-kulcs kell."
+# en: Give it one in the settings, under {page}.
+give_key = "Adja meg a beállításokban, itt: {page}."
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "Indítsa újra a Dardót, miután ezt beírta a terminálba: {command}"
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1707,6 +1889,8 @@ no_room = "{model}: nincs benne elég hely mindannak, amit a Dardo mond neki."
 more_room = "Töltse be a modellt ott, ahol fut, legalább 20 000-es kontextushosszal."
 # en: To see which there are, type {command} in a terminal.
 see_models = "Ha látni szeretné, milyen modellek vannak, ezt írja be a terminálba: {command}"
+# en: Take another one in the settings, under {page}.
+take_another = "Válasszon másikat a beállításokban, itt: {page}."
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "{name}: egyik modell sem lát képeket, pedig a Dardónak meg kell mutatnia a képernyőt."
 # en: To get one, type {command} in a terminal.
@@ -1718,6 +1902,8 @@ write_model = "{name} nem mondja meg, milyen modelljei vannak ott. Írja be egy 
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name}: ehhez egy cím kell, például {example} vagy hasonló."
+# en: Write it in the settings, under {page}.
+give_address = "Írja be a beállításokban, itt: {page}."
 # en: That is no address. One looks like {example}.
 is_no_address = "Ez nem cím. Egy cím például {example} vagy hasonló."
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1761,6 +1947,9 @@ not_kept = "{name} válaszol, de a Dardo nem tudta menteni a beállítást. {why
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "{name} minden lépésnél újra felszámítja az egész beszélgetést."
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "A Dardo a {name} segítségével gondolkodik. Jelentkezzen be a {plan}-előfizetésével."
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1843,6 +2032,8 @@ erase = "A rajz letörlése"
 erase_in_window = "Az ablakban lévő rajzok letörlése"
 # en: Erase all drawings
 erase_all = "Az összes rajz letörlése"
+# en: Opens your browser, where you sign in
+opens_sign_in = "Megnyitja a böngészőt, ahol bejelentkezhet"
 
 [spoken]
 # en: Dardo: {says}

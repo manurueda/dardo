@@ -106,6 +106,7 @@ tokens_cached = "جاء {tokens} مما قرأه من الذاكرة المؤق�
 tokens_price = "بأسعار API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "بأسعار API. اشتراكك يغطّيها."
+
 # en: Not working
 not_working = "لا يعمل"
 # en: Signed out of {name}
@@ -192,6 +193,22 @@ stopped = "توقّف Dardo"
 stopped_because.none = "توقّف Dardo. سيعود إلى العمل تلقائيًا."
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "توقّف Dardo. {why} سيعود إلى العمل تلقائيًا."
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}. إذا لم يتغيّر ذلك، فأغلق Dardo وافتحه من جديد."
+# en: I tried it again for {count} seconds, and I go on
+tried_for.zero = "حاولتُ من جديد لمدة {count} ثانية، وسأتابع"
+# en: I tried it again for {count} second, and I go on
+tried_for.one = "حاولتُ من جديد لمدة ثانية واحدة، وسأتابع"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.two = "حاولتُ من جديد لمدة ثانيتين، وسأتابع"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.few = "حاولتُ من جديد لمدة {count} ثوانٍ، وسأتابع"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.many = "حاولتُ من جديد لمدة {count} ثانية، وسأتابع"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "حاولتُ من جديد لمدة {count} ثانية، وسأتابع"
 
 # en: I can't hear you: the lid is closed
 lid.short = "لا أسمعك: الغطاء مغلق"
@@ -290,6 +307,8 @@ notes_not_deleted = "لا يستطيع Dardo حذف ملاحظاته: {why}."
 diary_not_deleted = "لا يستطيع Dardo حذف يومياته: {why}."
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "لا يستطيع Dardo حذف قائمة المهام القديمة: {why}."
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "لا يستطيع Dardo حذف قائمة ما أُرسل: {why}."
 
 # en: Report this
 report_it = "الإبلاغ عن هذا"
@@ -346,6 +365,51 @@ installer_does_not_say = "لا يذكر برنامج تثبيته السبب."
 says = "يقول Claude Code: {said}"
 # en: Claude Code does not say why.
 does_not_say = "لا يذكر Claude Code السبب."
+
+[who_thinks]
+# en: Who thinks
+who = "من يفكّر"
+# en: This Mac
+this_mac = "هذا الـ Mac"
+# en: Your server
+your_server = "خادمك"
+# en: Others
+others = "خدمات أخرى"
+# en: Choose who thinks.
+choose = "اختر من يفكّر."
+# en: Choose
+choose_one = "اختيار"
+
+# en: Needs a paid Claude plan
+needs_claude = "يتطلب اشتراكًا مدفوعًا في Claude"
+# en: Needs Codex, from OpenAI
+needs_codex = "يتطلب Codex من OpenAI"
+# en: Needs Ollama
+needs_ollama = "يتطلب Ollama"
+# en: Get it
+get_it = "الحصول عليه"
+# en: Your browser did not open. The page is {page}
+no_browser = "لم يُفتح المتصفح. عنوان الصفحة هو {page}"
+# en: With your {name} plan
+with_plan = "باشتراكك في {name}"
+
+# en: Paste your {name} key
+paste_key = "الصق مفتاح {name} الخاص بك"
+# en: That key does not work. Paste another
+wrong_key = "المفتاح لا يعمل. الصق مفتاحًا آخر"
+# en: Create one
+make_key = "إنشاء مفتاح"
+# en: Address of your server
+address = "عنوان خادمك"
+# en: No answer. Check the address
+no_answer = "لا رد. تحقّق من العنوان"
+# en: Which model?
+which_model = "أي نموذج؟"
+
+# en: Find another
+find_another = "البحث عن خدمة أخرى"
+# en: None is called that
+none_found = "لا توجد خدمة بهذا الاسم"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -449,6 +513,14 @@ steps_of_a_note = "افتح ملاحظة فيها خطوات، وقل «نفّذ
 # en: Press {drawn_keys} to talk
 to_talk = "اضغط على {drawn_keys} للتحدث"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "إرسال بيانات استخدام مجهولة المصدر، دون صوت أو شاشة أو نص"
+# en: Done
+done = "تم"
+# en: Thank you. Change it in **Settings**.
+thanks = "شكرًا لك. يمكنك تغيير ذلك في **الإعدادات**."
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "شاشتك وصوتك يبقيان على هذا الـ Mac."
@@ -460,6 +532,8 @@ while_live = "ما دام الاستماع مشغّلًا، يرسل Dardo إل�
 when_asked = "مع كل طلب منك، يرسل Dardo إلى {to} {what}."
 # en: Your voice stays on this Mac.
 voice_stays = "يبقى صوتك على هذا الـ Mac."
+# en: Dardo sends {what} to {to}.
+sends = "يرسل Dardo إلى {to} {what}."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "مرة كل ساعة تقريبًا، يسأل Dardo موقع GitHub عن إصدار أحدث، ولا يقبل إلا إصدارًا موقّعًا من مطوّره."
 
@@ -531,6 +605,12 @@ search_history = "البحث في سجلك"
 # en: Back
 back = "رجوع"
 
+# en: When it listens
+when_it_listens = "متى يستمع إليك"
+# en: All the time
+all_the_time = "طوال الوقت"
+# en: While I hold the keys
+while_i_hold = "أثناء ضغطي على المفاتيح"
 # en: Microphone
 microphone = "الميكروفون"
 # en: System default
@@ -631,6 +711,31 @@ what_is_sent = "ما الذي يُرسَل"
 read = "قراءة"
 # en: Read what is sent
 read_what_is_sent = "قراءة ما يُرسَل"
+# en: Send anonymous usage data
+usage = "إرسال بيانات استخدام مجهولة المصدر"
+# en: The data that was sent
+was_sent = "البيانات التي أُرسلت"
+# en: See
+see = "عرض"
+# en: See the data that was sent
+see_what_was_sent = "عرض البيانات التي أُرسلت"
+
+# en: Data sent
+sent = "البيانات المُرسلة"
+# en: An example
+for_example = "مثال"
+# en: Something you asked for, done
+got_done = "شيء طلبته، تم تنفيذه"
+# en: Something you asked for, not done
+failed = "شيء طلبته، لم يتم تنفيذه"
+# en: Something you asked for, stopped
+was_stopped = "شيء طلبته، تم إيقافه"
+# en: Something you asked for, with a question
+had_a_question = "شيء طلبته، مع سؤال"
+# en: Dardo was open
+was_there = "كان Dardo مفتوحًا"
+# en: What you wrote to Dardo
+from_them = "ما كتبته إلى Dardo"
 
 # en: Add a word
 add_a_word = "إضافة كلمة"
@@ -722,6 +827,8 @@ twice = "ضغطتان على {key}"
 
 # en: Mute and unmute
 mutes = "إيقاف الاستماع وتشغيله"
+# en: Hold to talk
+holds = "أبقِ المفاتيح مضغوطة أثناء الكلام"
 # en: Other keys…
 others = "مفاتيح أخرى…"
 # en: Press {drawn_keys}
@@ -732,6 +839,12 @@ cancel = "إلغاء"
 how_with_control = "اضغط على Control مرتين لإيقاف الاستماع، ومرتين مجددًا لتشغيله. ولقول شيء واحد والاستماع متوقف، أبقِ المفتاح مضغوطًا في المرة الثانية."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "اضغط على {keys} لإيقاف الاستماع، ومرة أخرى لتشغيله. ولقول شيء واحد والاستماع متوقف، أبقِ المفاتيح مضغوطة."
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "اضغط على Control مرتين وأبقِه مضغوطًا أثناء الكلام."
+# en: Press {keys} and hold to talk.
+how_to_hold = "اضغط على {keys} وأبقِ المفاتيح مضغوطة أثناء الكلام."
+# en: Press {drawn_keys} and hold to talk
+to_hold = "اضغط على {drawn_keys} وأبقِ المفاتيح مضغوطة أثناء الكلام"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "اضغط معها على مفتاح آخر، مثل المسافة أو حرف."
@@ -747,6 +860,7 @@ are_of_macos = "يستخدم macOS المفاتيح {keys} من أجل {does}."
 dictates = "يفتح macOS الإملاء الخاص به عند الضغط على Control مرتين. اختر مفاتيح أخرى، أو أوقف ذلك في إعدادات النظام > لوحة المفاتيح."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "يستخدم تطبيق آخر {keys}. اختر مفاتيح أخرى."
+
 # en: These keys are taken
 not_free = "المفاتيح مستخدمة"
 # en: macOS uses {keys}
@@ -1050,6 +1164,8 @@ erased = "محا رسمًا"
 cleared = "محا الرسوم"
 # en: Wrote a report on GitHub, for you to send
 reported = "كتب بلاغًا على GitHub، وإرساله متروك لك"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "كتب إلى صانعي Dardo، والإرسال بيدك"
 
 # en: Wrote what is no command: {line}
 no_command = "كتب ما ليس أمرًا: {line}"
@@ -1240,6 +1356,93 @@ go_on.many = "أرسلتُ {text} إلى {who} عبر {app} {count} مرة. هل
 go_on.other = "أرسلتُ {text} إلى {who} عبر {app} {count} مرة. هل أستمر دون أن أسألك؟"
 # en: a text about {what}
 new_words = "رسالة عن {what}"
+# en: To {who}
+card_to = "إلى {who}"
+# en: Every {time} without asking, until you stop it.
+card_on = "كل {time} دون أن أسألك، إلى أن توقفني."
+# en: Every {time} without asking, until {end}.
+card_until.other = "كل {time} دون أن أسألك، حتى الساعة {end}."
+# en: Every {time} without asking, until {what}.
+card_until_so = "كل {time} دون أن أسألك، إلى أن أرى {what}."
+# en: {count} times, every {time}, without asking.
+card_times.zero = "دون أن أسألك، {count} مرة، واحدة كل {time}."
+# en: Once, without asking.
+card_times.one = "مرة واحدة، دون أن أسألك."
+# en: {count} times, every {time}, without asking.
+card_times.two = "مرتين، بينهما {time}، دون أن أسألك."
+# en: {count} times, every {time}, without asking.
+card_times.few = "دون أن أسألك، {count} مرات، واحدة كل {time}."
+# en: {count} times, every {time}, without asking.
+card_times.many = "دون أن أسألك، {count} مرة، واحدة كل {time}."
+# en: {count} times, every {time}, without asking.
+card_times.other = "دون أن أسألك، {count} مرة، واحدة كل {time}."
+# en: Without asking, once I see {what}.
+card_once_so = "دون أن أسألك، حالما أرى {what}."
+# en: Without asking, each time I see {what}.
+card_each_so = "دون أن أسألك، كلما رأيتُ {what}."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.zero = "بعد {count} رسالة أسألك هل أستمر."
+# en: After one message I ask you whether to go on.
+card_asks_again.one = "بعد رسالة واحدة أسألك هل أستمر."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.two = "بعد رسالتين أسألك هل أستمر."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.few = "بعد {count} رسائل أسألك هل أستمر."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.many = "بعد {count} رسالة أسألك هل أستمر."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "بعد {count} رسالة أسألك هل أستمر."
+# en: Send it?
+card_asks = "هل أرسلها؟"
+# en: I have sent it {count} times.
+card_sent.zero = "أرسلتُها {count} مرة."
+# en: I have sent it once.
+card_sent.one = "أرسلتُها مرة واحدة."
+# en: I have sent it {count} times.
+card_sent.two = "أرسلتُها مرتين."
+# en: I have sent it {count} times.
+card_sent.few = "أرسلتُها {count} مرات."
+# en: I have sent it {count} times.
+card_sent.many = "أرسلتُها {count} مرة."
+# en: I have sent it {count} times.
+card_sent.other = "أرسلتُها {count} مرة."
+# en: Go on without asking?
+card_goes_on = "هل أستمر دون أن أسألك؟"
+# en: A text about {what}
+card_new_words = "رسالة عن {what}"
+
+# en: Waiting
+watches = "أنتظر"
+# en: I tell you when the download is done
+waits_download = "أخبرك عندما ينتهي التنزيل"
+# en: I tell you when the tests are done
+waits_tests = "أخبرك عندما تنتهي الاختبارات"
+# en: I tell you when {name} is done
+waits = "أخبرك عندما ينتهي {name}"
+# en: {waits}. Then: {then}
+and_then = "{waits}. ثم: {then}"
+# en: The download is done
+over_download = "انتهى التنزيل"
+# en: The tests are done
+over_tests = "انتهت الاختبارات"
+# en: {name} is done
+over = "انتهى {name}"
+# en: It is over
+is_over = "انتهى الأمر"
+# en: It ended with an error: {name}
+failed = "انتهى بخطأ: {name}"
+# en: It was stopped before its end: {name}
+cut_short = "توقّف قبل أن يكتمل: {name}"
+# en: It is over: {name}
+ended = "انتهى: {name}"
+# en: It is done, or it asks you something: {name}
+rests = "انتهى، أو لديه سؤال لك: {name}"
+# en: It is stuck: {name}
+still = "لا يتقدّم: {name}"
+# en: Which one?
+which = "أيّ واحد؟"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "هذا لا ينتهي من تلقاء نفسه: {name}. ماذا أنتظر؟"
 
 [asks]
 # en: Close this tab
@@ -1682,6 +1885,10 @@ also = "أيضًا"
 opens = "يفتح"
 # en: until
 until = "حتى"
+# en: Saving
+saving = "جارٍ الحفظ"
+# en: Saved: {what}
+saved = "تم الحفظ: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1781,6 +1988,11 @@ nothing_failed = "لم يفشل شيء، لذلك لا أرسل شيئًا."
 # en: It’s public. Read it, then press Create.
 read_the_report = "هذا البلاغ علني. اقرأه، ثم اضغط على Create."
 
+# en: Send to Dardo
+send_to_dardo = "إرسال إلى Dardo"
+# en: Sent. Thanks.
+sent_to_dardo = "أُرسلت. شكرًا لك."
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "طال الأمر كثيرًا، لذلك توقّفتُ"
@@ -1819,6 +2031,8 @@ no_sign_in = "لم يسجّل أحد الدخول إلى {name}. اكتب {comma
 
 # en: {name} needs a key.
 no_key = "تحتاج خدمة {name} إلى مفتاح API."
+# en: Give it one in the settings, under {page}.
+give_key = "أدخل المفتاح في الإعدادات، في صفحة {page}."
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "اكتب {command} في الوحدة الطرفية، ثم أعد تشغيل Dardo."
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1903,6 +2117,8 @@ no_room = "سعة النموذج {model} لا تكفي لكل ما يقوله ل
 more_room = "في البرنامج الذي يعمل فيه النموذج، حمّله بطول سياق (context length) قدره 20,000 أو أكثر."
 # en: To see which there are, type {command} in a terminal.
 see_models = "لمعرفة النماذج المتوفرة، اكتب {command} في الوحدة الطرفية."
+# en: Take another one in the settings, under {page}.
+take_another = "اختر نموذجًا آخر في الإعدادات، في صفحة {page}."
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "لا يوجد لدى {name} نموذج يقبل الصور، بينما يحتاج Dardo إلى أن يعرض عليه الشاشة."
 # en: To get one, type {command} in a terminal.
@@ -1914,6 +2130,8 @@ write_model = "لا تذكر خدمة {name} النماذج المتاحة لك 
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "تحتاج خدمة {name} إلى عنوان، والمثال {example} يوضّح شكله."
+# en: Write it in the settings, under {page}.
+give_address = "اكتب العنوان في الإعدادات، في صفحة {page}."
 # en: That is no address. One looks like {example}.
 is_no_address = "هذا ليس عنوانًا. المثال {example} يوضّح شكل العنوان."
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1965,6 +2183,9 @@ not_kept = "يصل الرد من {name}، لكن تعذّر على Dardo حفظ 
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "تحتسب خدمة {name} ثمن المحادثة كلها من جديد مع كل خطوة."
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "يفكّر Dardo باستخدام {name}. سجّل الدخول باشتراكك في {plan}."
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -2047,6 +2268,8 @@ erase = "محو هذا الرسم"
 erase_in_window = "محو الرسوم في هذه النافذة"
 # en: Erase all drawings
 erase_all = "محو كل الرسوم"
+# en: Opens your browser, where you sign in
+opens_sign_in = "يفتح المتصفح لتسجّل الدخول"
 
 [spoken]
 # en: Dardo: {says}

@@ -99,6 +99,7 @@ tokens_cached = "输入里有 {tokens} 来自缓存。"
 tokens_price = "按 API 价格计算。"
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "按 API 价格计算。你的订阅已经包含了。"
+
 # en: Not working
 not_working = "无法工作"
 # en: Signed out of {name}
@@ -702,6 +703,7 @@ are_of_macos = "macOS 用 {keys} 来{does}。"
 dictates = "按两下 Control 会启动 macOS 自带的听写。请选别的按键，或者在“系统设置 > 键盘”中把它关掉。"
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "另一个应用在用 {keys}。请选别的按键。"
+
 # en: These keys are taken
 not_free = "这些按键被占用了"
 # en: macOS uses {keys}

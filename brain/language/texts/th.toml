@@ -97,6 +97,7 @@ tokens_cached = "ในส่วนที่อ่าน {tokens} มาจา�
 tokens_price = "คิดตามราคา API"
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "คิดตามราคา API แต่รวมอยู่ในแพ็กเกจของคุณแล้ว"
+
 # en: Not working
 not_working = "ไม่ทำงาน"
 # en: Signed out of {name}
@@ -173,6 +174,12 @@ stopped = "Dardo หยุดทำงาน"
 stopped_because.none = "Dardo หยุดทำงาน และจะเริ่มใหม่เอง"
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardo หยุดทำงาน {why} Dardo จะเริ่มใหม่เอง"
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what} ถ้ายังเป็นแบบนี้อยู่ ให้ปิด Dardo แล้วเปิดใหม่"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "ลองใหม่อยู่ {count} วินาที แล้วทำต่อ"
 
 # en: I can't hear you: the lid is closed
 lid.short = "ไม่ได้ยินเสียงคุณ เพราะปิดฝาอยู่"
@@ -271,6 +278,8 @@ notes_not_deleted = "Dardo ลบโน้ตของตัวเองไม�
 diary_not_deleted = "Dardo ลบบันทึกประจำวันไม่ได้: {why}"
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "Dardo ลบรายการงานเก่าไม่ได้: {why}"
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "Dardo ลบรายการสิ่งที่ส่งออกไปไม่ได้: {why}"
 
 # en: Report this
 report_it = "แจ้งปัญหานี้"
@@ -327,6 +336,51 @@ installer_does_not_say = "ตัวติดตั้งไม่ได้บอ
 says = "Claude Code แจ้งว่า: {said}"
 # en: Claude Code does not say why.
 does_not_say = "Claude Code ไม่ได้บอกสาเหตุ"
+
+[who_thinks]
+# en: Who thinks
+who = "ใครเป็นผู้คิด"
+# en: This Mac
+this_mac = "Mac เครื่องนี้"
+# en: Your server
+your_server = "เซิร์ฟเวอร์ของคุณ"
+# en: Others
+others = "อื่นๆ"
+# en: Choose who thinks.
+choose = "เลือกว่าใครเป็นผู้คิด"
+# en: Choose
+choose_one = "เลือก"
+
+# en: Needs a paid Claude plan
+needs_claude = "ต้องมีแพ็กเกจ Claude แบบเสียเงิน"
+# en: Needs Codex, from OpenAI
+needs_codex = "ต้องมี Codex จาก OpenAI"
+# en: Needs Ollama
+needs_ollama = "ต้องมี Ollama"
+# en: Get it
+get_it = "รับ"
+# en: Your browser did not open. The page is {page}
+no_browser = "เบราว์เซอร์ไม่เปิด หน้านั้นอยู่ที่ {page}"
+# en: With your {name} plan
+with_plan = "ใช้แพ็กเกจ {name} ของคุณ"
+
+# en: Paste your {name} key
+paste_key = "วางคีย์ {name} ของคุณ"
+# en: That key does not work. Paste another
+wrong_key = "คีย์นี้ใช้ไม่ได้ ให้วางคีย์อื่น"
+# en: Create one
+make_key = "สร้างคีย์"
+# en: Address of your server
+address = "ที่อยู่เซิร์ฟเวอร์ของคุณ"
+# en: No answer. Check the address
+no_answer = "ไม่มีคำตอบ ตรวจสอบที่อยู่อีกครั้ง"
+# en: Which model?
+which_model = "โมเดลไหน"
+
+# en: Find another
+find_another = "ค้นหาบริการอื่น"
+# en: None is called that
+none_found = "ไม่มีชื่อนี้"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -420,6 +474,14 @@ steps_of_a_note = "เปิดโน้ตที่มีขั้นตอน 
 # en: Press {drawn_keys} to talk
 to_talk = "กด {drawn_keys} เพื่อพูด"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "ส่งข้อมูลการใช้งานแบบไม่ระบุชื่อ โดยไม่มีเสียง หน้าจอ หรือข้อความ"
+# en: Done
+done = "เสร็จ"
+# en: Thank you. Change it in **Settings**.
+thanks = "ขอบคุณ เปลี่ยนได้ใน**การตั้งค่า**"
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "หน้าจอและเสียงของคุณไม่ออกไปจาก Mac เครื่องนี้"
@@ -431,6 +493,8 @@ while_live = "ขณะที่เปิดการฟังอยู่ Dardo
 when_asked = "เมื่อคุณขออะไร Dardo จะส่ง{what}ไปให้ {to}"
 # en: Your voice stays on this Mac.
 voice_stays = "เสียงของคุณไม่ออกไปจาก Mac เครื่องนี้"
+# en: Dardo sends {what} to {to}.
+sends = "Dardo ส่ง{what}ไปให้ {to}"
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "ประมาณชั่วโมงละครั้ง Dardo จะถาม GitHub ว่ามีเวอร์ชั่นใหม่กว่าหรือไม่ และรับเฉพาะเวอร์ชั่นที่ผู้สร้างเซ็นรับรองไว้"
 
@@ -502,6 +566,12 @@ search_history = "ค้นหาในประวัติ"
 # en: Back
 back = "ย้อนกลับ"
 
+# en: When it listens
+when_it_listens = "Dardo ฟังเมื่อไร"
+# en: All the time
+all_the_time = "ตลอดเวลา"
+# en: While I hold the keys
+while_i_hold = "ขณะที่ฉันกดปุ่มค้างไว้"
 # en: Microphone
 microphone = "ไมโครโฟน"
 # en: System default
@@ -584,6 +654,31 @@ what_is_sent = "สิ่งที่ส่งออกไป"
 read = "อ่าน"
 # en: Read what is sent
 read_what_is_sent = "อ่านสิ่งที่ส่งออกไป"
+# en: Send anonymous usage data
+usage = "ส่งข้อมูลการใช้งานแบบไม่ระบุชื่อ"
+# en: The data that was sent
+was_sent = "ข้อมูลที่ส่งออกไปแล้ว"
+# en: See
+see = "ดู"
+# en: See the data that was sent
+see_what_was_sent = "ดูข้อมูลที่ส่งออกไปแล้ว"
+
+# en: Data sent
+sent = "ข้อมูลที่ส่ง"
+# en: An example
+for_example = "ตัวอย่าง"
+# en: Something you asked for, done
+got_done = "สิ่งที่คุณขอ ทำเสร็จแล้ว"
+# en: Something you asked for, not done
+failed = "สิ่งที่คุณขอ ทำไม่สำเร็จ"
+# en: Something you asked for, stopped
+was_stopped = "สิ่งที่คุณขอ ถูกหยุด"
+# en: Something you asked for, with a question
+had_a_question = "สิ่งที่คุณขอ มีคำถาม"
+# en: Dardo was open
+was_there = "Dardo เปิดอยู่"
+# en: What you wrote to Dardo
+from_them = "สิ่งที่คุณเขียนถึง Dardo"
 
 # en: Add a word
 add_a_word = "เพิ่มคำ"
@@ -675,6 +770,8 @@ twice = "{key} สองครั้ง"
 
 # en: Mute and unmute
 mutes = "ปิดและเปิดไมค์"
+# en: Hold to talk
+holds = "กดค้างไว้เพื่อพูด"
 # en: Other keys…
 others = "ปุ่มอื่น…"
 # en: Press {drawn_keys}
@@ -685,6 +782,12 @@ cancel = "ยกเลิก"
 how_with_control = "กดปุ่ม Control สองครั้งเพื่อปิดไมค์ และอีกสองครั้งเพื่อเปิด ถ้าจะพูดแค่เรื่องเดียวขณะปิดไมค์อยู่ ให้กดครั้งที่สองค้างไว้แล้วพูด"
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "กด {keys} เพื่อปิดไมค์ และกดอีกครั้งเพื่อเปิด ถ้าจะพูดแค่เรื่องเดียวขณะปิดไมค์อยู่ ให้กดค้างไว้แล้วพูด"
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "กด Control สองครั้ง แล้วกดค้างไว้ขณะพูด"
+# en: Press {keys} and hold to talk.
+how_to_hold = "กด {keys} แล้วกดค้างไว้ขณะพูด"
+# en: Press {drawn_keys} and hold to talk
+to_hold = "กด {drawn_keys} แล้วกดค้างไว้ขณะพูด"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "กดปุ่มอื่นพร้อมกันด้วย เช่น Space bar หรือตัวอักษร"
@@ -700,6 +803,7 @@ are_of_macos = "macOS ใช้ {keys} สำหรับ “{does}”"
 dictates = "macOS เริ่มการป้อนตามคำบอกเมื่อกดปุ่ม Control สองครั้ง ให้เลือกปุ่มอื่น หรือปิดปุ่มลัดนั้นในการตั้งค่าระบบ > แป้นพิมพ์"
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "แอปอื่นใช้ {keys} อยู่ ให้เลือกปุ่มอื่น"
+
 # en: These keys are taken
 not_free = "ปุ่มเหล่านี้ถูกใช้แล้ว"
 # en: macOS uses {keys}
@@ -993,6 +1097,8 @@ erased = "ลบสิ่งที่วาดไว้หนึ่งอย่�
 cleared = "ลบสิ่งที่วาดไว้ทั้งหมด"
 # en: Wrote a report on GitHub, for you to send
 reported = "เขียนรายงานปัญหาบน GitHub ไว้ให้คุณส่ง"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "เขียนถึงผู้สร้าง Dardo แล้ว รอให้คุณส่ง"
 
 # en: Wrote what is no command: {line}
 no_command = "เขียนสิ่งที่ไม่ใช่คำสั่ง: {line}"
@@ -1143,6 +1249,63 @@ send_each_so = "ส่ง {text} ถึง {who} ใน {app} ทุกครั
 go_on.other = "ส่ง {text} ถึง {who} ใน {app} ไปแล้ว {count} ครั้ง ทำต่อโดยไม่ถามอีก ได้ไหม"
 # en: a text about {what}
 new_words = "ข้อความเกี่ยวกับ {what}"
+# en: To {who}
+card_to = "ถึง {who}"
+# en: Every {time} without asking, until you stop it.
+card_on = "ทุก {time} โดยไม่ถามอีก จนกว่าคุณจะสั่งหยุด"
+# en: Every {time} without asking, until {end}.
+card_until.other = "ทุก {time} โดยไม่ถามอีก จนถึง {end}"
+# en: Every {time} without asking, until {what}.
+card_until_so = "ทุก {time} โดยไม่ถามอีก จนกว่าจะเห็นว่า {what}"
+# en: {count} times, every {time}, without asking.
+card_times.other = "ทุก {time} รวม {count} ครั้ง โดยไม่ถามอีก"
+# en: Without asking, once I see {what}.
+card_once_so = "เมื่อเห็นว่า {what} โดยไม่ถามอีก"
+# en: Without asking, each time I see {what}.
+card_each_so = "ทุกครั้งที่เห็นว่า {what} โดยไม่ถามอีก"
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "ส่งครบ {count} ข้อความแล้วจะถามว่าให้ทำต่อหรือไม่"
+# en: Send it?
+card_asks = "ส่งเลยไหม"
+# en: I have sent it {count} times.
+card_sent.other = "ส่งไปแล้ว {count} ครั้ง"
+# en: Go on without asking?
+card_goes_on = "ทำต่อโดยไม่ถามอีก ได้ไหม"
+# en: A text about {what}
+card_new_words = "ข้อความเกี่ยวกับ {what}"
+
+# en: Waiting
+watches = "กำลังรอ"
+# en: I tell you when the download is done
+waits_download = "จะบอกเมื่อดาวน์โหลดเสร็จ"
+# en: I tell you when the tests are done
+waits_tests = "จะบอกเมื่อทดสอบเสร็จ"
+# en: I tell you when {name} is done
+waits = "จะบอกเมื่อ {name} ทำเสร็จ"
+# en: {waits}. Then: {then}
+and_then = "{waits} จากนั้น: {then}"
+# en: The download is done
+over_download = "ดาวน์โหลดเสร็จแล้ว"
+# en: The tests are done
+over_tests = "ทดสอบเสร็จแล้ว"
+# en: {name} is done
+over = "{name} ทำเสร็จแล้ว"
+# en: It is over
+is_over = "เสร็จแล้ว"
+# en: It ended with an error: {name}
+failed = "จบลงโดยมีข้อผิดพลาด: {name}"
+# en: It was stopped before its end: {name}
+cut_short = "ถูกหยุดก่อนเสร็จ: {name}"
+# en: It is over: {name}
+ended = "เสร็จแล้ว: {name}"
+# en: It is done, or it asks you something: {name}
+rests = "เสร็จแล้ว หรือมีคำถามถึงคุณ: {name}"
+# en: It is stuck: {name}
+still = "ไม่คืบหน้า: {name}"
+# en: Which one?
+which = "อันไหน"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "สิ่งนี้ไม่จบเอง: {name} ให้รออะไร"
 
 [asks]
 # en: Close this tab
@@ -1485,6 +1648,10 @@ also = "ชื่ออื่น"
 opens = "เปิด"
 # en: until
 until = "ถึงวันที่"
+# en: Saving
+saving = "กำลังบันทึก"
+# en: Saved: {what}
+saved = "บันทึกแล้ว: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1574,6 +1741,11 @@ nothing_failed = "ไม่มีอะไรผิดพลาด จึงไ�
 # en: It’s public. Read it, then press Create.
 read_the_report = "ใครๆ ก็เห็นได้ อ่านก่อน แล้วกด “Create”"
 
+# en: Send to Dardo
+send_to_dardo = "ส่งถึง Dardo"
+# en: Sent. Thanks.
+sent_to_dardo = "ส่งแล้ว ขอบคุณ"
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "ใช้เวลานานเกินไป จึงหยุด"
@@ -1612,6 +1784,8 @@ no_sign_in = "ยังไม่มีใครลงชื่อเข้า {n
 
 # en: {name} needs a key.
 no_key = "{name} ต้องใช้คีย์ API"
+# en: Give it one in the settings, under {page}.
+give_key = "ใส่คีย์ได้ในการตั้งค่า ที่หน้า {page}"
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "พิมพ์ {command} ในเทอร์มินัล แล้วเริ่ม Dardo ใหม่"
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1656,6 +1830,8 @@ no_room = "{model} รับข้อมูลที่ Dardo ต้องส่
 more_room = "โหลดโมเดลใหม่ในโปรแกรมที่ใช้รันโมเดล โดยตั้ง context length เป็น 20,000 ขึ้นไป"
 # en: To see which there are, type {command} in a terminal.
 see_models = "ถ้าอยากดูว่ามีโมเดลอะไรบ้าง ให้พิมพ์ {command} ในเทอร์มินัล"
+# en: Take another one in the settings, under {page}.
+take_another = "เลือกโมเดลอื่นได้ในการตั้งค่า ที่หน้า {page}"
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "{name} ไม่มีโมเดลที่รับภาพได้ แต่ Dardo ต้องให้โมเดลดูหน้าจอ"
 # en: To get one, type {command} in a terminal.
@@ -1667,6 +1843,8 @@ write_model = "{name} ไม่ได้บอกว่าคุณมีโม�
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "ต้องใส่ที่อยู่สำหรับ {name} (เช่น {example})"
+# en: Write it in the settings, under {page}.
+give_address = "ใส่ที่อยู่ได้ในการตั้งค่า ที่หน้า {page}"
 # en: That is no address. One looks like {example}.
 is_no_address = "นี่ไม่ใช่ที่อยู่ ให้พิมพ์ที่อยู่ที่ถูกต้อง (เช่น {example})"
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1708,6 +1886,9 @@ not_kept = "{name} ตอบกลับมาแล้ว แต่ Dardo บ�
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "{name} คิดเงินค่าบทสนทนาทั้งหมดใหม่ทุกขั้นตอน"
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "Dardo คิดด้วย {name} ให้ลงชื่อเข้าด้วยบัญชีที่มีแพ็กเกจ {plan}"
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1790,6 +1971,8 @@ erase = "ลบรูปวาดนี้"
 erase_in_window = "ลบรูปวาดในหน้าต่างนี้"
 # en: Erase all drawings
 erase_all = "ลบรูปวาดทั้งหมด"
+# en: Opens your browser, where you sign in
+opens_sign_in = "เปิดเบราว์เซอร์ให้คุณลงชื่อเข้า"
 
 [spoken]
 # en: Dardo: {says}

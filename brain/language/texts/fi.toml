@@ -100,6 +100,7 @@ tokens_cached = "Luetusta {tokens} tuli välimuistista."
 tokens_price = "API-hinnoin."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "API-hinnoin. Tilauksesi kattaa sen."
+
 # en: Not working
 not_working = "Ei toimi"
 # en: Signed out of {name}
@@ -178,6 +179,14 @@ stopped = "Dardo pysähtyi"
 stopped_because.none = "Dardo pysähtyi. Se käynnistyy itsestään uudelleen."
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardo pysähtyi. {why} Se käynnistyy itsestään uudelleen."
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}. Jos tilanne ei muutu, lopeta Dardo ja avaa se uudelleen."
+# en: I tried it again for {count} second, and I go on
+tried_for.one = "Yritin uudelleen {count} sekunnin ajan ja jatkan"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "Yritin uudelleen {count} sekunnin ajan ja jatkan"
 
 # en: I can't hear you: the lid is closed
 lid.short = "En kuule sinua: kansi on kiinni"
@@ -276,6 +285,8 @@ notes_not_deleted = "Dardo ei voi poistaa omia muistiinpanojaan: {why}."
 diary_not_deleted = "Dardo ei voi poistaa päiväkirjaa: {why}."
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "Dardo ei voi poistaa vanhaa tehtävälistaa: {why}."
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "Dardo ei voi poistaa luetteloa lähetetyistä tiedoista: {why}."
 
 # en: Report this
 report_it = "Ilmoita tästä"
@@ -332,6 +343,51 @@ installer_does_not_say = "Asennusohjelma ei kerro syytä."
 says = "Claude Code sanoo: {said}"
 # en: Claude Code does not say why.
 does_not_say = "Claude Code ei kerro syytä."
+
+[who_thinks]
+# en: Who thinks
+who = "Kuka ajattelee"
+# en: This Mac
+this_mac = "Tämä Mac"
+# en: Your server
+your_server = "Oma palvelin"
+# en: Others
+others = "Muut"
+# en: Choose who thinks.
+choose = "Valitse, kuka ajattelee."
+# en: Choose
+choose_one = "Valitse"
+
+# en: Needs a paid Claude plan
+needs_claude = "Vaatii maksullisen Claude-tilauksen"
+# en: Needs Codex, from OpenAI
+needs_codex = "Vaatii OpenAI:n Codexin"
+# en: Needs Ollama
+needs_ollama = "Vaatii Ollaman"
+# en: Get it
+get_it = "Hanki"
+# en: Your browser did not open. The page is {page}
+no_browser = "Selain ei avautunut. Sivu on {page}"
+# en: With your {name} plan
+with_plan = "{name}-tilauksellasi"
+
+# en: Paste your {name} key
+paste_key = "Liitä avaimesi ({name})"
+# en: That key does not work. Paste another
+wrong_key = "Avain ei toimi. Liitä toinen"
+# en: Create one
+make_key = "Luo avain"
+# en: Address of your server
+address = "Palvelimesi osoite"
+# en: No answer. Check the address
+no_answer = "Ei vastausta. Tarkista osoite"
+# en: Which model?
+which_model = "Mikä malli?"
+
+# en: Find another
+find_another = "Etsi toinen"
+# en: None is called that
+none_found = "Sen nimistä ei ole"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -427,6 +483,14 @@ steps_of_a_note = "Avaa muistiinpano, jossa on vaiheita, ja sano ”do what this
 # en: Press {drawn_keys} to talk
 to_talk = "Kun haluat puhua, paina {drawn_keys}"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "Lähetä nimettömiä käyttötietoja ilman ääntä, näyttöä tai tekstiä"
+# en: Done
+done = "Valmis"
+# en: Thank you. Change it in **Settings**.
+thanks = "Kiitos. Voit muuttaa tätä **Asetuksissa**."
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "Näyttösi ja äänesi pysyvät tässä Macissa."
@@ -438,6 +502,8 @@ while_live = "Kun Dardo kuuntelee, se lähettää nämä: {what}. Kenelle: {to}.
 when_asked = "Kun pyydät jotakin, Dardo lähettää nämä: {what}. Kenelle: {to}."
 # en: Your voice stays on this Mac.
 voice_stays = "Äänesi pysyy tässä Macissa."
+# en: Dardo sends {what} to {to}.
+sends = "Dardo lähettää nämä: {what}. Kenelle: {to}."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "Noin kerran tunnissa Dardo kysyy GitHubista uudempaa versiota, ja se ottaa vain sellaisen, jonka sen tekijä on allekirjoittanut."
 
@@ -509,6 +575,12 @@ search_history = "Etsi historiasta"
 # en: Back
 back = "Takaisin"
 
+# en: When it listens
+when_it_listens = "Milloin se kuuntelee"
+# en: All the time
+all_the_time = "Koko ajan"
+# en: While I hold the keys
+while_i_hold = "Kun painan näppäimiä"
 # en: Microphone
 microphone = "Mikrofoni"
 # en: System default
@@ -595,6 +667,31 @@ what_is_sent = "Mitä lähetetään"
 read = "Lue"
 # en: Read what is sent
 read_what_is_sent = "Lue, mitä lähetetään"
+# en: Send anonymous usage data
+usage = "Lähetä nimettömiä käyttötietoja"
+# en: The data that was sent
+was_sent = "Tiedot, jotka on lähetetty"
+# en: See
+see = "Näytä"
+# en: See the data that was sent
+see_what_was_sent = "Näytä tiedot, jotka on lähetetty"
+
+# en: Data sent
+sent = "Lähetetyt tiedot"
+# en: An example
+for_example = "Esimerkki"
+# en: Something you asked for, done
+got_done = "Pyyntösi, tehty"
+# en: Something you asked for, not done
+failed = "Pyyntösi, jäi tekemättä"
+# en: Something you asked for, stopped
+was_stopped = "Pyyntösi, pysäytetty"
+# en: Something you asked for, with a question
+had_a_question = "Pyyntösi, jossa oli kysymys"
+# en: Dardo was open
+was_there = "Dardo oli auki"
+# en: What you wrote to Dardo
+from_them = "Mitä kirjoitit Dardolle"
 
 # en: Add a word
 add_a_word = "Lisää sana"
@@ -686,6 +783,8 @@ twice = "{key} kahdesti"
 
 # en: Mute and unmute
 mutes = "Mykistä mikrofoni ja poista mykistys"
+# en: Hold to talk
+holds = "Pidä painettuna ja puhu"
 # en: Other keys…
 others = "Muut näppäimet…"
 # en: Press {drawn_keys}
@@ -696,6 +795,12 @@ cancel = "Kumoa"
 how_with_control = "Mykistä mikrofoni painamalla ctrl-näppäintä kahdesti ja poista mykistys samalla tavalla. Jos haluat sanoa jotakin mykistyksen aikana, pidä näppäin toisella painalluksella painettuna."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Mykistä mikrofoni painamalla {keys} ja poista mykistys samalla tavalla. Jos haluat sanoa jotakin mykistyksen aikana, pidä näppäimet painettuina."
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "Paina ctrl-näppäintä kahdesti ja pidä se painettuna, kun puhut."
+# en: Press {keys} and hold to talk.
+how_to_hold = "Paina {keys} ja pidä painettuna, kun puhut."
+# en: Press {drawn_keys} and hold to talk
+to_hold = "Paina {drawn_keys} ja pidä painettuna, kun puhut"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Paina niiden kanssa vielä yhtä näppäintä, esimerkiksi välilyöntiä tai kirjainta."
@@ -711,6 +816,7 @@ are_of_macos = "{keys} on macOS:n käytössä: {does}."
 dictates = "macOS aloittaa oman sanelunsa, kun ctrl-näppäintä painetaan kahdesti. Valitse muut näppäimet tai laita sanelu pois päältä täällä: Järjestelmäasetukset > Näppäimistö."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Toinen appi käyttää jo näitä: {keys}. Valitse muut näppäimet."
+
 # en: These keys are taken
 not_free = "Näppäimet on varattu"
 # en: macOS uses {keys}
@@ -1006,6 +1112,8 @@ erased = "Pyyhki yhden piirroksen"
 cleared = "Pyyhki kaikki piirrokset"
 # en: Wrote a report on GitHub, for you to send
 reported = "Kirjoitti ilmoituksen GitHubiin, sinä lähetät sen"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "Kirjoitti Dardon tekijöille, sinä lähetät sen"
 
 # en: Wrote what is no command: {line}
 no_command = "Tämä ei ole komento: {line}"
@@ -1164,6 +1272,69 @@ go_on.one = "Lähetin {text} saajalle {who} ({app}). Jatkanko kysymättä?"
 go_on.other = "Lähetin {text} saajalle {who} ({app}) {count} kertaa. Jatkanko kysymättä?"
 # en: a text about {what}
 new_words = "viestin aiheesta {what}"
+# en: To {who}
+card_to = "Saaja: {who}"
+# en: Every {time} without asking, until you stop it.
+card_on = "{time} välein kysymättä, kunnes pysäytät sen."
+# en: Every {time} without asking, until {end}.
+card_until.other = "{time} välein kysymättä klo {end} asti."
+# en: Every {time} without asking, until {what}.
+card_until_so = "{time} välein kysymättä, kunnes {what}."
+# en: Once, without asking.
+card_times.one = "Kerran, kysymättä."
+# en: {count} times, every {time}, without asking.
+card_times.other = "{count} kertaa {time} välein, kysymättä."
+# en: Without asking, once I see {what}.
+card_once_so = "Kysymättä, heti kun {what}."
+# en: Without asking, each time I see {what}.
+card_each_so = "Kysymättä, aina kun {what}."
+# en: After one message I ask you whether to go on.
+card_asks_again.one = "Yhden viestin jälkeen kysyn, jatkanko."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "{count} viestin jälkeen kysyn, jatkanko."
+# en: Send it?
+card_asks = "Lähetänkö sen?"
+# en: I have sent it once.
+card_sent.one = "Olen lähettänyt sen kerran."
+# en: I have sent it {count} times.
+card_sent.other = "Olen lähettänyt sen {count} kertaa."
+# en: Go on without asking?
+card_goes_on = "Jatkanko kysymättä?"
+# en: A text about {what}
+card_new_words = "Viesti aiheesta {what}"
+
+# en: Waiting
+watches = "Odotan"
+# en: I tell you when the download is done
+waits_download = "Kerron, kun lataus on valmis"
+# en: I tell you when the tests are done
+waits_tests = "Kerron, kun testit ovat valmiit"
+# en: I tell you when {name} is done
+waits = "Kerron, kun {name} on valmis"
+# en: {waits}. Then: {then}
+and_then = "{waits}. Sitten: {then}"
+# en: The download is done
+over_download = "Lataus on valmis"
+# en: The tests are done
+over_tests = "Testit ovat valmiit"
+# en: {name} is done
+over = "{name} on valmis"
+# en: It is over
+is_over = "Se on valmis"
+# en: It ended with an error: {name}
+failed = "Päättyi virheeseen: {name}"
+# en: It was stopped before its end: {name}
+cut_short = "Pysäytettiin ennen loppua: {name}"
+# en: It is over: {name}
+ended = "Se on valmis: {name}"
+# en: It is done, or it asks you something: {name}
+rests = "Se on valmis tai kysyy sinulta jotakin: {name}"
+# en: It is stuck: {name}
+still = "Se ei etene: {name}"
+# en: Which one?
+which = "Mikä niistä?"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "Tämä ei lopu itsestään: {name}. Mitä odotan?"
 
 [asks]
 # en: Close this tab
@@ -1526,6 +1697,10 @@ also = "myös"
 opens = "avaa"
 # en: until
 until = "päättyy"
+# en: Saving
+saving = "Tallennetaan"
+# en: Saved: {what}
+saved = "Tallennettu: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1617,6 +1792,11 @@ nothing_failed = "Mikään ei epäonnistunut, joten en lähetä mitään."
 # en: It’s public. Read it, then press Create.
 read_the_report = "Ilmoitus on julkinen. Lue se ja paina sitten Create."
 
+# en: Send to Dardo
+send_to_dardo = "Lähetä Dardolle"
+# en: Sent. Thanks.
+sent_to_dardo = "Lähetetty. Kiitos."
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "Se kesti liian kauan, joten lopetin"
@@ -1655,6 +1835,8 @@ no_sign_in = "Ohjelmaan {name} ei ole kirjauduttu sisään. Kirjoita {command} p
 
 # en: {name} needs a key.
 no_key = "{name} vaatii API-avaimen."
+# en: Give it one in the settings, under {page}.
+give_key = "Anna se asetuksissa, kohdassa {page}."
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "Kirjoita {command} päätteeseen ja käynnistä sitten Dardo uudelleen."
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1707,6 +1889,8 @@ no_room = "Malliin {model} ei mahdu kaikki se, mitä Dardo sille kertoo."
 more_room = "Käynnistä malli uudelleen ohjelmassa, jossa se toimii, ja anna kontekstin pituudeksi vähintään 20 000."
 # en: To see which there are, type {command} in a terminal.
 see_models = "Kirjoita {command} päätteeseen, niin näet, mitä malleja on tarjolla."
+# en: Take another one in the settings, under {page}.
+take_another = "Valitse toinen asetuksissa, kohdassa {page}."
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "Palvelussa {name} ei ole yhtään mallia, joka ymmärtää kuvia, mutta Dardon täytyy lähettää mallille kuvia näytöstäsi."
 # en: To get one, type {command} in a terminal.
@@ -1718,6 +1902,8 @@ write_model = "{name} ei kerro, mitä malleja sinulla on siellä. Kirjoita itse 
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} vaatii osoitteen, esimerkiksi {example} tai vastaavan."
+# en: Write it in the settings, under {page}.
+give_address = "Kirjoita se asetuksiin, kohtaan {page}."
 # en: That is no address. One looks like {example}.
 is_no_address = "Tuo ei ole osoite. Osoite on esimerkiksi {example} tai vastaava."
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1761,6 +1947,9 @@ not_kept = "{name} vastaa, mutta Dardo ei voinut tallentaa asetusta. {why}"
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "{name} veloittaa koko keskustelusta uudelleen joka vaiheessa."
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "Dardon puolesta ajattelee {name}. Kirjaudu sisään {plan}-tilauksellasi."
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1843,6 +2032,8 @@ erase = "Pyyhi tämä piirros"
 erase_in_window = "Pyyhi tämän ikkunan piirrokset"
 # en: Erase all drawings
 erase_all = "Pyyhi kaikki piirrokset"
+# en: Opens your browser, where you sign in
+opens_sign_in = "Avaa selaimesi, jossa kirjaudut sisään"
 
 [spoken]
 # en: Dardo: {says}

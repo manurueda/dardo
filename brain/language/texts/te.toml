@@ -100,6 +100,7 @@ tokens_cached = "అది చదివినవాటిలో {tokens} కా�
 tokens_price = "API ధరల ప్రకారం."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "API ధరల ప్రకారం. ఇది మీ ప్లాన్‌లోనే కవర్ అవుతుంది."
+
 # en: Not working
 not_working = "పని చేయడం లేదు"
 # en: Signed out of {name}
@@ -178,6 +179,14 @@ stopped = "Dardo ఆగిపోయింది"
 stopped_because.none = "Dardo ఆగిపోయింది. అదే మళ్లీ స్టార్ట్ అవుతుంది."
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardo ఆగిపోయింది. {why} అదే మళ్లీ స్టార్ట్ అవుతుంది."
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}. ఇది మారకపోతే, Dardoను క్విట్ చేసి మళ్లీ తెరవండి."
+# en: I tried it again for {count} second, and I go on
+tried_for.one = "{count} సెకను పాటు మళ్లీ ప్రయత్నించాను, ఇప్పుడు కొనసాగిస్తున్నాను"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "{count} సెకన్ల పాటు మళ్లీ ప్రయత్నించాను, ఇప్పుడు కొనసాగిస్తున్నాను"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Mac మూసి ఉంది: నాకు వినిపించడం లేదు"
@@ -276,6 +285,8 @@ notes_not_deleted = "Dardo తన నోట్స్‌ను తొలగిం
 diary_not_deleted = "Dardo తన డైరీని తొలగించలేకపోయింది: {why}."
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "పనుల పాత లిస్ట్‌ను Dardo తొలగించలేకపోయింది: {why}."
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "పంపిన డేటా జాబితాను Dardo తొలగించలేకపోయింది: {why}."
 
 # en: Report this
 report_it = "దీన్ని రిపోర్ట్ చేయండి"
@@ -332,6 +343,51 @@ installer_does_not_say = "ఎందుకో దాని ఇన్‌స్ట�
 says = "Claude Code చెప్పింది: {said}"
 # en: Claude Code does not say why.
 does_not_say = "ఎందుకో Claude Code చెప్పడం లేదు."
+
+[who_thinks]
+# en: Who thinks
+who = "ఆలోచించేది ఎవరు"
+# en: This Mac
+this_mac = "ఈ Mac"
+# en: Your server
+your_server = "మీ సర్వర్"
+# en: Others
+others = "మిగతావి"
+# en: Choose who thinks.
+choose = "ఎవరు ఆలోచించాలో ఎంచుకోండి."
+# en: Choose
+choose_one = "ఎంచుకోండి"
+
+# en: Needs a paid Claude plan
+needs_claude = "పెయిడ్ Claude ప్లాన్ కావాలి"
+# en: Needs Codex, from OpenAI
+needs_codex = "OpenAI వారి Codex కావాలి"
+# en: Needs Ollama
+needs_ollama = "Ollama కావాలి"
+# en: Get it
+get_it = "పొందండి"
+# en: Your browser did not open. The page is {page}
+no_browser = "మీ బ్రౌజర్ తెరుచుకోలేదు. పేజీ ఇది: {page}"
+# en: With your {name} plan
+with_plan = "మీ {name} ప్లాన్‌తో"
+
+# en: Paste your {name} key
+paste_key = "మీ {name} కీని పేస్ట్ చేయండి"
+# en: That key does not work. Paste another
+wrong_key = "ఆ కీ పనిచేయదు. మరొకటి పేస్ట్ చేయండి"
+# en: Create one
+make_key = "కీ సృష్టించండి"
+# en: Address of your server
+address = "మీ సర్వర్ అడ్రస్"
+# en: No answer. Check the address
+no_answer = "జవాబు లేదు. అడ్రస్ సరిచూడండి"
+# en: Which model?
+which_model = "ఏ AI మోడల్?"
+
+# en: Find another
+find_another = "మరొకటి వెతకండి"
+# en: None is called that
+none_found = "ఆ పేరుతో ఏదీ లేదు"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -427,6 +483,14 @@ steps_of_a_note = "స్టెప్‌లు ఉన్న ఒక నోట్�
 # en: Press {drawn_keys} to talk
 to_talk = "మాట్లాడటానికి {drawn_keys} నొక్కండి"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "అనామక వినియోగ డేటాను పంపాలి, వాయిస్, స్క్రీన్, టెక్స్ట్ లేకుండా"
+# en: Done
+done = "పూర్తయింది"
+# en: Thank you. Change it in **Settings**.
+thanks = "ధన్యవాదాలు. దీన్ని **సెట్టింగ్‌లు**లో మార్చవచ్చు."
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "మీ స్క్రీన్, మీ వాయిస్ ఈ Macలోనే ఉంటాయి."
@@ -438,6 +502,8 @@ while_live = "వింటున్నప్పుడు, {what} Dardo పంప
 when_asked = "మీరు ఏదైనా అడిగినప్పుడు, {what} Dardo పంపుతుంది. వాటిని అందుకునేది: {to}."
 # en: Your voice stays on this Mac.
 voice_stays = "మీ వాయిస్ ఈ Macలోనే ఉంటుంది."
+# en: Dardo sends {what} to {to}.
+sends = "{what} Dardo పంపుతుంది. వాటిని అందుకునేది: {to}."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "కొత్త వెర్షన్ ఉందా అని Dardo సుమారు గంటకు ఒకసారి GitHubను అడుగుతుంది. దాన్ని తయారు చేసిన వ్యక్తి సంతకం చేసిన వెర్షన్‌ను మాత్రమే తీసుకుంటుంది."
 
@@ -509,14 +575,20 @@ search_history = "మీ హిస్టరీలో వెతకండి"
 # en: Back
 back = "వెనుకకు"
 
+# en: When it listens
+when_it_listens = "Dardo ఎప్పుడు వినాలి"
+# en: All the time
+all_the_time = "ఎల్లప్పుడూ"
+# en: While I hold the keys
+while_i_hold = "నేను కీలను నొక్కి పట్టుకున్నంతసేపు"
 # en: Microphone
 microphone = "మైక్"
 # en: System default
 system_default = "సిస్టమ్ డిఫాల్ట్"
 # en: One that is not connected
 not_connected = "కనెక్ట్ కాని మైక్"
-# en: Work behind my windows
-works_behind = "నా విండోల వెనుక పని చేయాలి"
+# en: Let me use my Mac while it works
+works_behind = "పని చేసేటప్పుడు నన్ను Mac వాడుకోనివ్వాలి"
 # en: Text size of answers
 text_size = "జవాబుల టెక్స్ట్ సైజ్"
 # en: Standard
@@ -549,6 +621,8 @@ in_screenshots = "స్క్రీన్‌షాట్‌లు, రికా
 language = "భాష"
 # en: As this Mac
 as_this_mac = "ఈ Macలో ఉన్నట్టే"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "అది మీ విండోల వెనుక పని చేసి, పూర్తయ్యాక మీకు చెబుతుంది."
 
 # en: When it sends, deletes or closes
 when_it_acts = "పంపేటప్పుడు, తొలగించేటప్పుడు, మూసేటప్పుడు"
@@ -595,6 +669,31 @@ what_is_sent = "Dardo ఏం పంపుతుంది"
 read = "చదవండి"
 # en: Read what is sent
 read_what_is_sent = "Dardo ఏం పంపుతుందో చదవండి"
+# en: Send anonymous usage data
+usage = "అనామక వినియోగ డేటాను పంపాలి"
+# en: The data that was sent
+was_sent = "పంపిన డేటా"
+# en: See
+see = "చూడండి"
+# en: See the data that was sent
+see_what_was_sent = "పంపిన డేటాను చూడండి"
+
+# en: Data sent
+sent = "పంపిన డేటా"
+# en: An example
+for_example = "ఒక ఉదాహరణ"
+# en: Something you asked for, done
+got_done = "మీరు అడిగిన పని, పూర్తయింది"
+# en: Something you asked for, not done
+failed = "మీరు అడిగిన పని, జరగలేదు"
+# en: Something you asked for, stopped
+was_stopped = "మీరు అడిగిన పని, ఆపేశారు"
+# en: Something you asked for, with a question
+had_a_question = "మీరు అడిగిన పని, ఒక ప్రశ్నతో"
+# en: Dardo was open
+was_there = "Dardo తెరిచి ఉంది"
+# en: What you wrote to Dardo
+from_them = "మీరు Dardoకు రాసింది"
 
 # en: Add a word
 add_a_word = "ఒక పదాన్ని జోడించండి"
@@ -686,6 +785,8 @@ twice = "{key} రెండుసార్లు"
 
 # en: Mute and unmute
 mutes = "మ్యూట్, అన్‌మ్యూట్"
+# en: Hold to talk
+holds = "మాట్లాడటానికి నొక్కి పట్టుకోండి"
 # en: Other keys…
 others = "వేరే కీలు…"
 # en: Press {drawn_keys}
@@ -696,6 +797,12 @@ cancel = "రద్దు చేయండి"
 how_with_control = "మ్యూట్ చేయడానికి Controlను రెండుసార్లు నొక్కండి, అన్‌మ్యూట్ చేయడానికి మళ్లీ రెండుసార్లు నొక్కండి. మ్యూట్‌లో ఉన్నప్పుడు ఒక్క మాట చెప్పాలంటే, రెండోసారి నొక్కినప్పుడు దాన్ని వదలకుండా పట్టుకోండి."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "మ్యూట్ చేయడానికి {keys} నొక్కండి, అన్‌మ్యూట్ చేయడానికి మళ్లీ ఒకసారి నొక్కండి. మ్యూట్‌లో ఉన్నప్పుడు ఒక్క మాట చెప్పాలంటే, వాటిని నొక్కి పట్టుకోండి."
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "మాట్లాడటానికి Controlను రెండుసార్లు నొక్కి, రెండోసారి వదలకుండా పట్టుకోండి."
+# en: Press {keys} and hold to talk.
+how_to_hold = "మాట్లాడటానికి {keys} నొక్కి పట్టుకోండి."
+# en: Press {drawn_keys} and hold to talk
+to_hold = "మాట్లాడటానికి {drawn_keys} నొక్కి పట్టుకోండి"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "వాటితో పాటు Space లేదా ఏదైనా అక్షరం లాంటి మరో కీని కూడా నొక్కండి."
@@ -711,6 +818,7 @@ are_of_macos = "{does} macOS {keys} ఉపయోగిస్తుంది."
 dictates = "Controlను రెండుసార్లు నొక్కితే macOS తన సొంత డిక్టేషన్‌ను మొదలుపెడుతుంది. వేరే కీలను ఎంచుకోండి, లేదా System Settings > Keyboardలో దాన్ని ఆఫ్ చేయండి."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "మరో యాప్ {keys} ఉపయోగిస్తోంది. వేరే కీలను ఎంచుకోండి."
+
 # en: These keys are taken
 not_free = "ఈ కీలు వాడుకలో ఉన్నాయి"
 # en: macOS uses {keys}
@@ -1006,6 +1114,8 @@ erased = "గీసినవాటిలో ఒకటి చెరిపేస�
 cleared = "గీసినవన్నీ చెరిపేసింది"
 # en: Wrote a report on GitHub, for you to send
 reported = "GitHubలో ఒక రిపోర్ట్ రాసింది, దాన్ని పంపాల్సింది మీరే"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "Dardoను తయారుచేసేవారికి రాసింది, దాన్ని పంపాల్సింది మీరే"
 
 # en: Wrote what is no command: {line}
 no_command = "కమాండ్ కానిదాన్ని రాసింది: {line}"
@@ -1164,6 +1274,69 @@ go_on.one = "{text} {who}కి {app}లో పంపాను. అడగకు�
 go_on.other = "{text} {who}కి {app}లో {count} సార్లు పంపాను. అడగకుండా కొనసాగించాలా?"
 # en: a text about {what}
 new_words = "{what} గురించిన మెసేజ్"
+# en: To {who}
+card_to = "{who}కి"
+# en: Every {time} without asking, until you stop it.
+card_on = "ప్రతి {time}, మీరు ఆపే వరకు, అడగకుండా."
+# en: Every {time} without asking, until {end}.
+card_until.other = "ప్రతి {time}, {end} వరకు, అడగకుండా."
+# en: Every {time} without asking, until {what}.
+card_until_so = "ప్రతి {time}, {what} అని తెలిసే వరకు, అడగకుండా."
+# en: Once, without asking.
+card_times.one = "ఒకసారి, అడగకుండా."
+# en: {count} times, every {time}, without asking.
+card_times.other = "ప్రతి {time}, మొత్తం {count} సార్లు, అడగకుండా."
+# en: Without asking, once I see {what}.
+card_once_so = "{what} అని తెలియగానే, అడగకుండా."
+# en: Without asking, each time I see {what}.
+card_each_so = "{what} అని తెలిసిన ప్రతిసారీ, అడగకుండా."
+# en: After one message I ask you whether to go on.
+card_asks_again.one = "{count} మెసేజ్ తర్వాత, కొనసాగించాలా అని అడుగుతాను."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "{count} మెసేజ్‌ల తర్వాత, కొనసాగించాలా అని అడుగుతాను."
+# en: Send it?
+card_asks = "పంపాలా?"
+# en: I have sent it once.
+card_sent.one = "దీన్ని ఒకసారి పంపాను."
+# en: I have sent it {count} times.
+card_sent.other = "దీన్ని {count} సార్లు పంపాను."
+# en: Go on without asking?
+card_goes_on = "అడగకుండా కొనసాగించాలా?"
+# en: A text about {what}
+card_new_words = "{what} గురించిన మెసేజ్"
+
+# en: Waiting
+watches = "ఎదురుచూస్తాను"
+# en: I tell you when the download is done
+waits_download = "డౌన్‌లోడ్ పూర్తవగానే చెబుతాను"
+# en: I tell you when the tests are done
+waits_tests = "టెస్ట్‌లు పూర్తవగానే చెబుతాను"
+# en: I tell you when {name} is done
+waits = "{name} పని పూర్తవగానే చెబుతాను"
+# en: {waits}. Then: {then}
+and_then = "{waits}. ఆ తర్వాత: {then}"
+# en: The download is done
+over_download = "డౌన్‌లోడ్ పూర్తయింది"
+# en: The tests are done
+over_tests = "టెస్ట్‌లు పూర్తయ్యాయి"
+# en: {name} is done
+over = "{name} పని పూర్తయింది"
+# en: It is over
+is_over = "అది పూర్తయింది"
+# en: It ended with an error: {name}
+failed = "ఎర్రర్‌తో ముగిసింది: {name}"
+# en: It was stopped before its end: {name}
+cut_short = "పూర్తి కాకముందే ఆపేశారు: {name}"
+# en: It is over: {name}
+ended = "అది ఆగిపోయింది: {name}"
+# en: It is done, or it asks you something: {name}
+rests = "పని పూర్తయింది, లేదా మిమ్మల్ని ఏదో అడుగుతోంది: {name}"
+# en: It is stuck: {name}
+still = "అది ముందుకు కదలడం లేదు: {name}"
+# en: Which one?
+which = "ఏది?"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "ఇది దానంతట అదే ముగియదు: {name}. నేను దేనికోసం ఎదురుచూడాలి?"
 
 [asks]
 # en: Close this tab
@@ -1526,6 +1699,10 @@ also = "ఇతర పేర్లు"
 opens = "తెరిచేది"
 # en: until
 until = "చివరి రోజు"
+# en: Saving
+saving = "సేవ్ అవుతోంది"
+# en: Saved: {what}
+saved = "సేవ్ అయింది: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1617,6 +1794,11 @@ nothing_failed = "ఏ సమస్యా రాలేదు, కాబట్ట�
 # en: It’s public. Read it, then press Create.
 read_the_report = "దీన్ని అందరూ చూడగలరు. చదివిన తర్వాత, Create నొక్కండి."
 
+# en: Send to Dardo
+send_to_dardo = "Dardoకు పంపండి"
+# en: Sent. Thanks.
+sent_to_dardo = "పంపించాను. ధన్యవాదాలు."
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "చాలా సమయం పట్టడంతో ఆపేశాను"
@@ -1638,6 +1820,8 @@ not_heard = "అది నాకు వినిపించలేదు"
 only_a_script = "ఈ మోడల్ స్క్రిప్ట్‌ను మాత్రమే నడుపుతుంది"
 # en: That did not work
 did_not_work = "అది కుదరలేదు"
+# en: That has been closed since
+is_closed = "ఈలోగా దాన్ని మూసివేశారు"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1655,6 +1839,8 @@ no_sign_in = "{name}లో ఎవరూ సైన్ ఇన్ చేయలే�
 
 # en: {name} needs a key.
 no_key = "{name} వాడటానికి API కీ కావాలి."
+# en: Give it one in the settings, under {page}.
+give_key = "సెట్టింగ్‌లలో “{page}” పేజీలో దాన్ని ఇవ్వండి."
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "టెర్మినల్‌లో {command} అని టైప్ చేసి, తర్వాత Dardoను మళ్లీ స్టార్ట్ చేయండి."
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1707,6 +1893,8 @@ no_room = "Dardo చెప్పాల్సినదంతా {model} అనే
 more_room = "AI మోడల్‌ను నడిపే ప్రోగ్రామ్‌లో context lengthను 20,000 లేదా అంతకంటే ఎక్కువగా సెట్ చేసి, మోడల్‌ను మళ్లీ లోడ్ చేయండి."
 # en: To see which there are, type {command} in a terminal.
 see_models = "ఏయే AI మోడల్‌లు ఉన్నాయో చూడటానికి, టెర్మినల్‌లో {command} అని టైప్ చేయండి."
+# en: Take another one in the settings, under {page}.
+take_another = "సెట్టింగ్‌లలో “{page}” పేజీలో మరొకటి ఎంచుకోండి."
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "{name}లో ఇమేజ్‌లను తీసుకునే AI మోడల్ లేదు, కానీ Dardo మోడల్‌కు స్క్రీన్‌ను చూపించాలి."
 # en: To get one, type {command} in a terminal.
@@ -1718,6 +1906,8 @@ write_model = "{name}లో మీకు ఏయే AI మోడల్‌లు �
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} వాడటానికి ఒక అడ్రస్ కావాలి (ఉదాహరణ: {example})."
+# en: Write it in the settings, under {page}.
+give_address = "సెట్టింగ్‌లలో “{page}” పేజీలో దాన్ని రాయండి."
 # en: That is no address. One looks like {example}.
 is_no_address = "ఇది అడ్రస్ కాదు. సరైన అడ్రస్‌ను టైప్ చేయండి (ఉదాహరణ: {example})."
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1761,6 +1951,9 @@ not_kept = "{name} జవాబు ఇస్తోంది, కానీ Dardo 
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "ప్రతి స్టెప్‌లో, మొత్తం సంభాషణకు {name} మళ్లీ డబ్బు తీసుకుంటుంది."
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "Dardo ఆలోచించేది {name}తో. మీ {plan} ప్లాన్‌తో సైన్ ఇన్ చేయండి."
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1843,6 +2036,8 @@ erase = "ఈ డ్రాయింగ్‌ను చెరిపేయండి
 erase_in_window = "ఈ విండోలోని డ్రాయింగ్‌లను చెరిపేయండి"
 # en: Erase all drawings
 erase_all = "అన్ని డ్రాయింగ్‌లను చెరిపేయండి"
+# en: Opens your browser, where you sign in
+opens_sign_in = "మీరు సైన్ ఇన్ చేయడానికి మీ బ్రౌజర్‌ను తెరుస్తుంది"
 
 [spoken]
 # en: Dardo: {says}

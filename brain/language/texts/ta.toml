@@ -100,6 +100,7 @@ tokens_cached = "படித்ததில் {tokens} தற்காலி�
 tokens_price = "API விலைகளின்படி."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "API விலைகளின்படி. இது உங்கள் பிளானிலேயே அடங்கும்."
+
 # en: Not working
 not_working = "இயங்கவில்லை"
 # en: Signed out of {name}
@@ -178,6 +179,14 @@ stopped = "Dardo நின்றுவிட்டது"
 stopped_because.none = "Dardo நின்றுவிட்டது. அது தானாகவே மீண்டும் தொடங்கும்."
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardo நின்றுவிட்டது. {why} அது தானாகவே மீண்டும் தொடங்கும்."
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}. இது மாறவில்லை என்றால், Dardo-வை மூடிவிட்டு மீண்டும் திறங்கள்."
+# en: I tried it again for {count} second, and I go on
+tried_for.one = "{count} வினாடி மீண்டும் முயன்றேன், இப்போது தொடர்கிறேன்"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "{count} வினாடிகள் மீண்டும் முயன்றேன், இப்போது தொடர்கிறேன்"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Mac மூடியுள்ளது: எனக்குக் கேட்கவில்லை"
@@ -276,6 +285,8 @@ notes_not_deleted = "Dardo-வால் தன் குறிப்புகள
 diary_not_deleted = "Dardo-வால் தன் டைரியை நீக்க முடியவில்லை: {why}."
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "Dardo-வால் பழைய வேலைப் பட்டியலை நீக்க முடியவில்லை: {why}."
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "அனுப்பிய தரவின் பட்டியலை Dardo-வால் நீக்க முடியவில்லை: {why}."
 
 # en: Report this
 report_it = "இதை ரிப்போர்ட் செய்"
@@ -332,6 +343,51 @@ installer_does_not_say = "ஏன் என்று அதன் இன்ஸ்
 says = "Claude Code சொல்வது: {said}"
 # en: Claude Code does not say why.
 does_not_say = "ஏன் என்று Claude Code சொல்லவில்லை."
+
+[who_thinks]
+# en: Who thinks
+who = "யோசிப்பது யார்"
+# en: This Mac
+this_mac = "இந்த Mac"
+# en: Your server
+your_server = "உங்கள் சர்வர்"
+# en: Others
+others = "மற்றவை"
+# en: Choose who thinks.
+choose = "யார் யோசிக்க வேண்டும் என்று தேர்ந்தெடுங்கள்."
+# en: Choose
+choose_one = "தேர்ந்தெடு"
+
+# en: Needs a paid Claude plan
+needs_claude = "கட்டணம் செலுத்தும் Claude பிளான் தேவை"
+# en: Needs Codex, from OpenAI
+needs_codex = "OpenAI-இன் Codex தேவை"
+# en: Needs Ollama
+needs_ollama = "Ollama தேவை"
+# en: Get it
+get_it = "பெறு"
+# en: Your browser did not open. The page is {page}
+no_browser = "உங்கள் பிரவுசர் திறக்கவில்லை. பக்கம்: {page}"
+# en: With your {name} plan
+with_plan = "உங்கள் {name} பிளானுடன்"
+
+# en: Paste your {name} key
+paste_key = "உங்கள் {name} கீயைப் பேஸ்ட் செய்"
+# en: That key does not work. Paste another
+wrong_key = "அந்த கீ சரியில்லை. வேறொன்றை இடுங்கள்"
+# en: Create one
+make_key = "கீ உருவாக்கு"
+# en: Address of your server
+address = "உங்கள் சர்வரின் முகவரி"
+# en: No answer. Check the address
+no_answer = "பதில் இல்லை. முகவரியைச் சரிபாருங்கள்"
+# en: Which model?
+which_model = "எந்த AI மாடல்?"
+
+# en: Find another
+find_another = "வேறொன்றைத் தேடு"
+# en: None is called that
+none_found = "அந்தப் பெயரில் எதுவும் இல்லை"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -427,6 +483,14 @@ steps_of_a_note = "படிகள் உள்ள ஒரு குறிப்�
 # en: Press {drawn_keys} to talk
 to_talk = "பேச {drawn_keys} அழுத்துங்கள்"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "அநாமதேயப் பயன்பாட்டுத் தரவை அனுப்பு, குரல், திரை, டெக்ஸ்ட் இல்லாமல்"
+# en: Done
+done = "முடிந்தது"
+# en: Thank you. Change it in **Settings**.
+thanks = "நன்றி. இதை **அமைப்புகள்** பகுதியில் மாற்றலாம்."
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "உங்கள் திரையும் குரலும் இந்த Mac-இலேயே இருக்கும்."
@@ -438,6 +502,8 @@ while_live = "கேட்டுக்கொண்டிருக்கும்
 when_asked = "நீங்கள் ஏதாவது கேட்கும்போது, {what} ஆகியவற்றை Dardo அனுப்புகிறது. பெறுவது: {to}."
 # en: Your voice stays on this Mac.
 voice_stays = "உங்கள் குரல் இந்த Mac-இலேயே இருக்கும்."
+# en: Dardo sends {what} to {to}.
+sends = "{what} ஆகியவற்றை Dardo அனுப்புகிறது. பெறுவது: {to}."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "புதிய பதிப்பு உள்ளதா என்று Dardo சுமார் ஒரு மணி நேரத்துக்கு ஒரு முறை GitHub-இடம் கேட்கிறது. அதை உருவாக்கியவர் கையொப்பமிட்ட பதிப்பை மட்டுமே எடுத்துக்கொள்கிறது."
 
@@ -509,14 +575,20 @@ search_history = "உங்கள் வரலாற்றில் தேடு
 # en: Back
 back = "பின்செல்"
 
+# en: When it listens
+when_it_listens = "Dardo எப்போது கேட்கும்"
+# en: All the time
+all_the_time = "எப்போதும்"
+# en: While I hold the keys
+while_i_hold = "நான் விசைகளைப் பிடித்திருக்கும் வரை"
 # en: Microphone
 microphone = "மைக்"
 # en: System default
 system_default = "சிஸ்டம் டீஃபால்ட்"
 # en: One that is not connected
 not_connected = "இணைக்கப்படாத ஒன்று"
-# en: Work behind my windows
-works_behind = "விண்டோக்களின் பின்னால் வேலை செய்"
+# en: Let me use my Mac while it works
+works_behind = "வேலை செய்யும்போது என்னை Mac-ஐப் பயன்படுத்த விடு"
 # en: Text size of answers
 text_size = "பதில்களின் எழுத்து அளவு"
 # en: Standard
@@ -549,6 +621,8 @@ in_screenshots = "ஸ்கிரீன்ஷாட், திரைப் ப�
 language = "மொழி"
 # en: As this Mac
 as_this_mac = "இந்த Mac-இல் உள்ளபடி"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "அது உங்கள் விண்டோக்களின் பின்னால் வேலை செய்து, முடிந்ததும் உங்களிடம் சொல்லும்."
 
 # en: When it sends, deletes or closes
 when_it_acts = "அனுப்பும்போது, நீக்கும்போது, மூடும்போது"
@@ -595,6 +669,31 @@ what_is_sent = "Dardo என்ன அனுப்புகிறது"
 read = "படிக்க"
 # en: Read what is sent
 read_what_is_sent = "Dardo என்ன அனுப்புகிறது என்பதைப் படிக்க"
+# en: Send anonymous usage data
+usage = "அநாமதேயப் பயன்பாட்டுத் தரவை அனுப்பு"
+# en: The data that was sent
+was_sent = "அனுப்பிய தரவு"
+# en: See
+see = "பார்க்க"
+# en: See the data that was sent
+see_what_was_sent = "அனுப்பிய தரவைப் பார்க்க"
+
+# en: Data sent
+sent = "அனுப்பியவை"
+# en: An example
+for_example = "ஓர் எடுத்துக்காட்டு"
+# en: Something you asked for, done
+got_done = "நீங்கள் கேட்ட ஒன்று, முடிந்தது"
+# en: Something you asked for, not done
+failed = "நீங்கள் கேட்ட ஒன்று, நடக்கவில்லை"
+# en: Something you asked for, stopped
+was_stopped = "நீங்கள் கேட்ட ஒன்று, நிறுத்தப்பட்டது"
+# en: Something you asked for, with a question
+had_a_question = "நீங்கள் கேட்ட ஒன்று, ஒரு கேள்வியுடன்"
+# en: Dardo was open
+was_there = "Dardo திறந்திருந்தது"
+# en: What you wrote to Dardo
+from_them = "நீங்கள் Dardo-வுக்கு எழுதியது"
 
 # en: Add a word
 add_a_word = "ஒரு வார்த்தையைச் சேர்"
@@ -686,6 +785,8 @@ twice = "{key} இரண்டு முறை"
 
 # en: Mute and unmute
 mutes = "மியூட் மற்றும் அன்மியூட்"
+# en: Hold to talk
+holds = "பேச அழுத்திப் பிடி"
 # en: Other keys…
 others = "வேறு விசைகள்…"
 # en: Press {drawn_keys}
@@ -696,6 +797,12 @@ cancel = "ரத்து செய்"
 how_with_control = "மியூட் செய்ய Control-ஐ இரண்டு முறை அழுத்துங்கள், அன்மியூட் செய்ய மீண்டும் இரண்டு முறை அழுத்துங்கள். மியூட்டில் இருக்கும்போது ஒன்றை மட்டும் சொல்ல, இரண்டாவது முறை அழுத்தியதும் விடாமல் பிடித்திருங்கள்."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "மியூட் செய்ய {keys} அழுத்துங்கள், அன்மியூட் செய்ய மீண்டும் ஒரு முறை அழுத்துங்கள். மியூட்டில் இருக்கும்போது ஒன்றை மட்டும் சொல்ல, அவற்றை அழுத்திப் பிடித்திருங்கள்."
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "பேச, Control-ஐ இரண்டு முறை அழுத்தி, இரண்டாவது முறை விடாமல் பிடித்திருங்கள்."
+# en: Press {keys} and hold to talk.
+how_to_hold = "பேச, {keys} அழுத்திப் பிடித்திருங்கள்."
+# en: Press {drawn_keys} and hold to talk
+to_hold = "பேச, {drawn_keys} அழுத்திப் பிடித்திருங்கள்"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "அவற்றுடன் Space அல்லது ஒரு எழுத்து போன்ற வேறு ஒரு விசையையும் அழுத்துங்கள்."
@@ -711,6 +818,7 @@ are_of_macos = "{does} macOS {keys} பயன்படுத்துகிற�
 dictates = "Control-ஐ இரண்டு முறை அழுத்தினால் macOS தன் சொந்த டிக்டேஷனைத் தொடங்கும். வேறு விசைகளைத் தேர்ந்தெடுங்கள், அல்லது System Settings > Keyboard என்பதில் அதை அணைத்துவிடுங்கள்."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "வேறு ஒரு ஆப் {keys} பயன்படுத்துகிறது. வேறு விசைகளைத் தேர்ந்தெடுங்கள்."
+
 # en: These keys are taken
 not_free = "விசைகள் பயன்பாட்டில்"
 # en: macOS uses {keys}
@@ -1006,6 +1114,8 @@ erased = "வரைந்ததில் ஒன்றை அழித்தத�
 cleared = "வரைந்த எல்லாவற்றையும் அழித்தது"
 # en: Wrote a report on GitHub, for you to send
 reported = "GitHub-இல் ஒரு ரிப்போர்ட் எழுதியது, அதை அனுப்புவது நீங்கள்தான்"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "Dardo-வை உருவாக்குபவர்களுக்கு எழுதியது, அதை அனுப்புவது நீங்கள்தான்"
 
 # en: Wrote what is no command: {line}
 no_command = "கட்டளை அல்லாத ஒன்றை எழுதியது: {line}"
@@ -1164,6 +1274,69 @@ go_on.one = "{text} {who}-க்கு {app}-இல் அனுப்பிவ�
 go_on.other = "{text} {who}-க்கு {app}-இல் {count} முறை அனுப்பிவிட்டேன். கேட்காமல் தொடரவா?"
 # en: a text about {what}
 new_words = "{what} பற்றிய மெசேஜ்"
+# en: To {who}
+card_to = "{who}-க்கு"
+# en: Every {time} without asking, until you stop it.
+card_on = "ஒவ்வொரு {time}, நீங்கள் நிறுத்தும் வரை கேட்காமல்."
+# en: Every {time} without asking, until {end}.
+card_until.other = "ஒவ்வொரு {time}, {end} வரை கேட்காமல்."
+# en: Every {time} without asking, until {what}.
+card_until_so = "ஒவ்வொரு {time}, {what} எனத் தெரியும் வரை கேட்காமல்."
+# en: Once, without asking.
+card_times.one = "ஒருமுறை, கேட்காமல்."
+# en: {count} times, every {time}, without asking.
+card_times.other = "ஒவ்வொரு {time}, மொத்தம் {count} முறை, கேட்காமல்."
+# en: Without asking, once I see {what}.
+card_once_so = "{what} எனத் தெரிந்ததும், கேட்காமல்."
+# en: Without asking, each time I see {what}.
+card_each_so = "{what} எனத் தெரியும்போதெல்லாம், கேட்காமல்."
+# en: After one message I ask you whether to go on.
+card_asks_again.one = "{count} மெசேஜுக்குப் பிறகு, தொடரவா என்று கேட்பேன்."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "{count} மெசேஜ்களுக்குப் பிறகு, தொடரவா என்று கேட்பேன்."
+# en: Send it?
+card_asks = "அனுப்பவா?"
+# en: I have sent it once.
+card_sent.one = "இதை ஒருமுறை அனுப்பிவிட்டேன்."
+# en: I have sent it {count} times.
+card_sent.other = "இதை {count} முறை அனுப்பிவிட்டேன்."
+# en: Go on without asking?
+card_goes_on = "கேட்காமல் தொடரவா?"
+# en: A text about {what}
+card_new_words = "{what} பற்றிய மெசேஜ்"
+
+# en: Waiting
+watches = "காத்திருக்கிறேன்"
+# en: I tell you when the download is done
+waits_download = "டவுன்லோட் முடிந்ததும் சொல்கிறேன்"
+# en: I tell you when the tests are done
+waits_tests = "டெஸ்ட்கள் முடிந்ததும் சொல்கிறேன்"
+# en: I tell you when {name} is done
+waits = "{name} முடித்ததும் சொல்கிறேன்"
+# en: {waits}. Then: {then}
+and_then = "{waits}. பிறகு: {then}"
+# en: The download is done
+over_download = "டவுன்லோட் முடிந்தது"
+# en: The tests are done
+over_tests = "டெஸ்ட்கள் முடிந்தன"
+# en: {name} is done
+over = "{name} முடித்துவிட்டது"
+# en: It is over
+is_over = "அது முடிந்தது"
+# en: It ended with an error: {name}
+failed = "பிழையுடன் முடிந்தது: {name}"
+# en: It was stopped before its end: {name}
+cut_short = "முடியும் முன்பே நிறுத்தப்பட்டது: {name}"
+# en: It is over: {name}
+ended = "அது நின்றுவிட்டது: {name}"
+# en: It is done, or it asks you something: {name}
+rests = "முடிந்துவிட்டது, அல்லது உங்களிடம் ஏதோ கேட்கிறது: {name}"
+# en: It is stuck: {name}
+still = "அது நகரவில்லை: {name}"
+# en: Which one?
+which = "எது?"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "இது தானாக முடியாது: {name}. நான் எது முடியக் காத்திருக்க வேண்டும்?"
 
 [asks]
 # en: Close this tab
@@ -1526,6 +1699,10 @@ also = "வேறு பெயர்"
 opens = "திறப்பது"
 # en: until
 until = "கடைசி நாள்"
+# en: Saving
+saving = "சேமிக்கிறது"
+# en: Saved: {what}
+saved = "சேமிக்கப்பட்டது: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1617,6 +1794,11 @@ nothing_failed = "எதுவும் தவறாக நடக்கவில
 # en: It’s public. Read it, then press Create.
 read_the_report = "இதை எல்லோரும் பார்க்க முடியும். படித்துவிட்டு, Create பட்டனை அழுத்துங்கள்."
 
+# en: Send to Dardo
+send_to_dardo = "Dardo-வுக்கு அனுப்பு"
+# en: Sent. Thanks.
+sent_to_dardo = "அனுப்பப்பட்டது. நன்றி."
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "அதிக நேரம் ஆனதால் நிறுத்திவிட்டேன்"
@@ -1638,6 +1820,8 @@ not_heard = "அது எனக்குக் கேட்கவில்ல�
 only_a_script = "இந்த மாடல் ஸ்கிரிப்டை மட்டுமே இயக்கும்"
 # en: That did not work
 did_not_work = "அது சரியாக நடக்கவில்லை"
+# en: That has been closed since
+is_closed = "அது இதற்குள் மூடப்பட்டுவிட்டது"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1655,6 +1839,8 @@ no_sign_in = "{name}-இல் யாரும் உள்நுழையவி
 
 # en: {name} needs a key.
 no_key = "{name} பயன்படுத்த API கீ தேவை."
+# en: Give it one in the settings, under {page}.
+give_key = "அமைப்புகளில் “{page}” பக்கத்தில் அதைக் கொடுங்கள்."
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "டெர்மினலில் {command} என்று டைப் செய்து, பிறகு Dardo-வை மீண்டும் தொடங்குங்கள்."
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1707,6 +1893,8 @@ no_room = "Dardo சொல்ல வேண்டியது அனைத்த�
 more_room = "AI மாடலை இயக்கும் புரோகிராமில், context length-ஐ 20,000 அல்லது அதற்கு மேல் வைத்து, மாடலை மீண்டும் லோட் செய்யுங்கள்."
 # en: To see which there are, type {command} in a terminal.
 see_models = "எந்தெந்த AI மாடல்கள் உள்ளன என்று பார்க்க, டெர்மினலில் {command} என்று டைப் செய்யுங்கள்."
+# en: Take another one in the settings, under {page}.
+take_another = "அமைப்புகளில் “{page}” பக்கத்தில் வேறொன்றைத் தேர்ந்தெடுங்கள்."
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "{name}-இல் படங்களை ஏற்கும் AI மாடல் இல்லை, ஆனால் Dardo மாடலுக்குத் திரையைக் காட்ட வேண்டும்."
 # en: To get one, type {command} in a terminal.
@@ -1718,6 +1906,8 @@ write_model = "உங்களுக்கு அங்கே எந்தெந
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} பயன்படுத்த ஒரு முகவரி தேவை (எடுத்துக்காட்டு: {example})."
+# en: Write it in the settings, under {page}.
+give_address = "அமைப்புகளில் “{page}” பக்கத்தில் அதை எழுதுங்கள்."
 # en: That is no address. One looks like {example}.
 is_no_address = "இது முகவரி அல்ல. சரியான முகவரியை டைப் செய்யுங்கள் (எடுத்துக்காட்டு: {example})."
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1761,6 +1951,9 @@ not_kept = "{name} பதில் தருகிறது, ஆனால் இ
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "ஒவ்வொரு படியிலும், முழு உரையாடலுக்கும் {name} மீண்டும் கட்டணம் வசூலிக்கிறது."
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "Dardo, {name} மூலம் யோசிக்கிறது. உங்கள் {plan} பிளானுடன் உள்நுழையுங்கள்."
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1843,6 +2036,8 @@ erase = "இந்த வரைதலை அழி"
 erase_in_window = "இந்த விண்டோவில் உள்ள வரைதல்களை அழி"
 # en: Erase all drawings
 erase_all = "எல்லா வரைதல்களையும் அழி"
+# en: Opens your browser, where you sign in
+opens_sign_in = "நீங்கள் உள்நுழைய உங்கள் பிரவுசரைத் திறக்கும்"
 
 [spoken]
 # en: Dardo: {says}

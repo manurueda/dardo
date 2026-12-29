@@ -101,6 +101,7 @@ tokens_cached = "{tokens} av det som ble lest, kom fra cachen."
 tokens_price = "Til API-priser."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "Til API-priser. Abonnementet ditt dekker det."
+
 # en: Not working
 not_working = "Virker ikke"
 # en: Signed out of {name}
@@ -179,6 +180,14 @@ stopped = "Dardo har stoppet"
 stopped_because.none = "Dardo har stoppet. Den starter igjen av seg selv."
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardo har stoppet. {why} Den starter igjen av seg selv."
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}. Hvis dette ikke endrer seg, avslutter du Dardo og åpner den igjen."
+# en: I tried it again for {count} second, and I go on
+tried_for.one = "Jeg prøvde igjen i {count} sekund og fortsetter"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "Jeg prøvde igjen i {count} sekunder og fortsetter"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Jeg kan ikke høre deg: Lokket er lukket"
@@ -277,6 +286,8 @@ notes_not_deleted = "Dardo kan ikke slette notatene sine: {why}."
 diary_not_deleted = "Dardo kan ikke slette dagboken sin: {why}."
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "Dardo kan ikke slette den gamle oppgavelisten: {why}."
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "Dardo kan ikke slette listen over det som er sendt: {why}."
 
 # en: Report this
 report_it = "Rapporter dette"
@@ -333,6 +344,51 @@ installer_does_not_say = "Installasjonsprogrammet sier ikke hvorfor."
 says = "Claude Code sier: {said}"
 # en: Claude Code does not say why.
 does_not_say = "Claude Code sier ikke hvorfor."
+
+[who_thinks]
+# en: Who thinks
+who = "Hvem som tenker"
+# en: This Mac
+this_mac = "Denne Macen"
+# en: Your server
+your_server = "Serveren din"
+# en: Others
+others = "Andre"
+# en: Choose who thinks.
+choose = "Velg hvem som skal tenke."
+# en: Choose
+choose_one = "Velg"
+
+# en: Needs a paid Claude plan
+needs_claude = "Krever et betalt Claude-abonnement"
+# en: Needs Codex, from OpenAI
+needs_codex = "Krever Codex fra OpenAI"
+# en: Needs Ollama
+needs_ollama = "Krever Ollama"
+# en: Get it
+get_it = "Hent"
+# en: Your browser did not open. The page is {page}
+no_browser = "Nettleseren åpnet seg ikke. Siden er {page}"
+# en: With your {name} plan
+with_plan = "Med {name}-abonnementet ditt"
+
+# en: Paste your {name} key
+paste_key = "Lim inn nøkkelen din for {name}"
+# en: That key does not work. Paste another
+wrong_key = "Nøkkelen virker ikke. Lim inn en annen"
+# en: Create one
+make_key = "Lag en"
+# en: Address of your server
+address = "Adressen til serveren din"
+# en: No answer. Check the address
+no_answer = "Ikke noe svar. Sjekk adressen"
+# en: Which model?
+which_model = "Hvilken modell?"
+
+# en: Find another
+find_another = "Søk etter en annen"
+# en: None is called that
+none_found = "Ingen heter det"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -428,6 +484,14 @@ steps_of_a_note = "Åpne et notat med trinn, og si «do what this note says» (g
 # en: Press {drawn_keys} to talk
 to_talk = "Trykk på {drawn_keys} for å snakke"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "Send anonyme bruksdata uten stemme, skjerm eller tekst"
+# en: Done
+done = "Ferdig"
+# en: Thank you. Change it in **Settings**.
+thanks = "Takk. Du endrer det i **Innstillinger**."
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "Skjermen din og stemmen din blir på denne Macen."
@@ -439,6 +503,8 @@ while_live = "Så lenge Dardo lytter, sender den dette til {to}: {what}."
 when_asked = "Når du ber Dardo om noe, sender den dette til {to}: {what}."
 # en: Your voice stays on this Mac.
 voice_stays = "Stemmen din blir på denne Macen."
+# en: Dardo sends {what} to {to}.
+sends = "Dardo sender dette til {to}: {what}."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "Omtrent én gang i timen spør Dardo GitHub om det finnes en nyere versjon, og den tar bare imot en som utvikleren har signert."
 
@@ -510,6 +576,12 @@ search_history = "Søk i historikken"
 # en: Back
 back = "Tilbake"
 
+# en: When it listens
+when_it_listens = "Når den lytter"
+# en: All the time
+all_the_time = "Hele tiden"
+# en: While I hold the keys
+while_i_hold = "Mens jeg holder tastene nede"
 # en: Microphone
 microphone = "Mikrofon"
 # en: System default
@@ -596,6 +668,31 @@ what_is_sent = "Hva som sendes"
 read = "Les"
 # en: Read what is sent
 read_what_is_sent = "Les hva som sendes"
+# en: Send anonymous usage data
+usage = "Send anonyme bruksdata"
+# en: The data that was sent
+was_sent = "Dataene som er sendt"
+# en: See
+see = "Vis"
+# en: See the data that was sent
+see_what_was_sent = "Vis dataene som er sendt"
+
+# en: Data sent
+sent = "Sendte data"
+# en: An example
+for_example = "Et eksempel"
+# en: Something you asked for, done
+got_done = "Noe du ba om, gjort"
+# en: Something you asked for, not done
+failed = "Noe du ba om, ikke gjort"
+# en: Something you asked for, stopped
+was_stopped = "Noe du ba om, stoppet"
+# en: Something you asked for, with a question
+had_a_question = "Noe du ba om, med et spørsmål"
+# en: Dardo was open
+was_there = "Dardo var åpen"
+# en: What you wrote to Dardo
+from_them = "Det du skrev til Dardo"
 
 # en: Add a word
 add_a_word = "Legg til et ord"
@@ -687,6 +784,8 @@ twice = "{key} to ganger"
 
 # en: Mute and unmute
 mutes = "Slå mikrofonen av og på"
+# en: Hold to talk
+holds = "Hold nede for å snakke"
 # en: Other keys…
 others = "Andre taster…"
 # en: Press {drawn_keys}
@@ -697,6 +796,12 @@ cancel = "Avbryt"
 how_with_control = "Trykk på Kontroll to ganger for å slå av mikrofonen, og to ganger til for å slå den på igjen. Vil du bare si én ting mens den er av, holder du tasten nede andre gang."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Trykk på {keys} for å slå av mikrofonen, og én gang til for å slå den på igjen. Vil du bare si én ting mens den er av, holder du tastene nede."
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "Trykk på Kontroll to ganger og hold nede mens du snakker."
+# en: Press {keys} and hold to talk.
+how_to_hold = "Trykk på {keys} og hold nede mens du snakker."
+# en: Press {drawn_keys} and hold to talk
+to_hold = "Trykk på {drawn_keys} og hold nede mens du snakker"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Trykk på en tast til samtidig, for eksempel mellomrom eller en bokstav."
@@ -712,6 +817,7 @@ are_of_macos = "macOS bruker {keys} til å {does}."
 dictates = "macOS starter sin egen diktering med Kontroll to ganger. Velg andre taster, eller slå det av i Systeminnstillinger > Tastatur."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "En annen app bruker {keys}. Velg andre taster."
+
 # en: These keys are taken
 not_free = "Tastene er opptatt"
 # en: macOS uses {keys}
@@ -1007,6 +1113,8 @@ erased = "Visket ut en tegning"
 cleared = "Visket ut tegningene"
 # en: Wrote a report on GitHub, for you to send
 reported = "Skrev en rapport på GitHub som du kan sende"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "Skrev til dem som lager Dardo, du sender det"
 
 # en: Wrote what is no command: {line}
 no_command = "Skrev noe som ikke er en kommando: {line}"
@@ -1165,6 +1273,69 @@ go_on.one = "Jeg har sendt {text} til {who} i {app}. Fortsette uten å spørre?"
 go_on.other = "Jeg har sendt {text} til {who} i {app} {count} ganger. Fortsette uten å spørre?"
 # en: a text about {what}
 new_words = "en melding om {what}"
+# en: To {who}
+card_to = "Til {who}"
+# en: Every {time} without asking, until you stop it.
+card_on = "Med {time} imellom uten å spørre, til du stopper det."
+# en: Every {time} without asking, until {end}.
+card_until.other = "Med {time} imellom uten å spørre, til kl. {end}."
+# en: Every {time} without asking, until {what}.
+card_until_so = "Med {time} imellom uten å spørre, inntil {what}."
+# en: Once, without asking.
+card_times.one = "Én gang, uten å spørre."
+# en: {count} times, every {time}, without asking.
+card_times.other = "{count} ganger med {time} imellom, uten å spørre."
+# en: Without asking, once I see {what}.
+card_once_so = "Uten å spørre, så snart jeg ser {what}."
+# en: Without asking, each time I see {what}.
+card_each_so = "Uten å spørre, hver gang jeg ser {what}."
+# en: After one message I ask you whether to go on.
+card_asks_again.one = "Etter én melding spør jeg om jeg skal fortsette."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "Etter {count} meldinger spør jeg om jeg skal fortsette."
+# en: Send it?
+card_asks = "Sende den?"
+# en: I have sent it once.
+card_sent.one = "Jeg har sendt den én gang."
+# en: I have sent it {count} times.
+card_sent.other = "Jeg har sendt den {count} ganger."
+# en: Go on without asking?
+card_goes_on = "Fortsette uten å spørre?"
+# en: A text about {what}
+card_new_words = "En melding om {what}"
+
+# en: Waiting
+watches = "Venter"
+# en: I tell you when the download is done
+waits_download = "Sier fra når nedlastingen er ferdig"
+# en: I tell you when the tests are done
+waits_tests = "Sier fra når testene er ferdige"
+# en: I tell you when {name} is done
+waits = "Sier fra når {name} er ferdig"
+# en: {waits}. Then: {then}
+and_then = "{waits}. Deretter: {then}"
+# en: The download is done
+over_download = "Nedlastingen er ferdig"
+# en: The tests are done
+over_tests = "Testene er ferdige"
+# en: {name} is done
+over = "{name} er ferdig"
+# en: It is over
+is_over = "Det er ferdig"
+# en: It ended with an error: {name}
+failed = "Endte med en feil: {name}"
+# en: It was stopped before its end: {name}
+cut_short = "Ble stoppet før slutten: {name}"
+# en: It is over: {name}
+ended = "Det er ferdig: {name}"
+# en: It is done, or it asks you something: {name}
+rests = "Det er ferdig eller spør deg om noe: {name}"
+# en: It is stuck: {name}
+still = "Det går ikke fremover: {name}"
+# en: Which one?
+which = "Hvilken?"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "Dette slutter ikke av seg selv: {name}. Hva skal jeg vente på?"
 
 [asks]
 # en: Close this tab
@@ -1527,6 +1698,10 @@ also = "også"
 opens = "åpner"
 # en: until
 until = "til"
+# en: Saving
+saving = "Lagrer"
+# en: Saved: {what}
+saved = "Lagret: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1618,6 +1793,11 @@ nothing_failed = "Ingenting gikk galt, så jeg sender ingenting."
 # en: It’s public. Read it, then press Create.
 read_the_report = "Rapporten er offentlig. Les den, og trykk så på Create."
 
+# en: Send to Dardo
+send_to_dardo = "Send til Dardo"
+# en: Sent. Thanks.
+sent_to_dardo = "Sendt. Takk."
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "Det tok for lang tid, så jeg stoppet"
@@ -1656,6 +1836,8 @@ no_sign_in = "Ingen er logget på {name}. Skriv {command} i terminalen, og logg 
 
 # en: {name} needs a key.
 no_key = "{name} krever en API-nøkkel."
+# en: Give it one in the settings, under {page}.
+give_key = "Skriv den inn i innstillingene, under {page}."
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "Skriv {command} i terminalen, og start så Dardo på nytt."
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1708,6 +1890,8 @@ no_room = "{model} har for liten plass til alt Dardo forteller den."
 more_room = "Last inn modellen der den kjører, med en kontekstlengde på minst 20 000."
 # en: To see which there are, type {command} in a terminal.
 see_models = "Skriv {command} i terminalen for å se hvilke modeller som finnes."
+# en: Take another one in the settings, under {page}.
+take_another = "Velg en annen i innstillingene, under {page}."
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "{name} har ingen modell som kan se bilder, men Dardo må vise modellen skjermen."
 # en: To get one, type {command} in a terminal.
@@ -1719,6 +1903,8 @@ write_model = "{name} sier ikke hvilke modeller du har der. Skriv selv navnet p�
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} krever en adresse som {example} eller lignende."
+# en: Write it in the settings, under {page}.
+give_address = "Skriv den inn i innstillingene, under {page}."
 # en: That is no address. One looks like {example}.
 is_no_address = "Det er ikke en adresse. En adresse ser ut som {example} eller lignende."
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1762,6 +1948,9 @@ not_kept = "{name} svarer, men Dardo kunne ikke lagre innstillingen. {why}"
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "{name} tar betalt for hele samtalen på nytt for hvert steg."
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "Dardo tenker med {name}. Logg på med {plan}-abonnementet ditt."
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1844,6 +2033,8 @@ erase = "Visk ut denne tegningen"
 erase_in_window = "Visk ut tegningene i dette vinduet"
 # en: Erase all drawings
 erase_all = "Visk ut alle tegninger"
+# en: Opens your browser, where you sign in
+opens_sign_in = "Åpner nettleseren, der du logger på"
 
 [spoken]
 # en: Dardo: {says}

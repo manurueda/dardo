@@ -100,6 +100,7 @@ tokens_cached = "വായിച്ചതിൽ {tokens} വന്നത് cach
 tokens_price = "API നിരക്കുകൾ അനുസരിച്ച്."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "API നിരക്കുകൾ അനുസരിച്ച്. ഇത് നിങ്ങളുടെ പ്ലാനിൽ ഉൾപ്പെടുന്നു."
+
 # en: Not working
 not_working = "പ്രവർത്തനം നിന്നു"
 # en: Signed out of {name}
@@ -178,6 +179,14 @@ stopped = "Dardo നിന്നുപോയി"
 stopped_because.none = "Dardo നിന്നുപോയി. അത് തനിയെ റീസ്റ്റാർട്ട് ആകും."
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardo നിന്നുപോയി. {why} അത് തനിയെ റീസ്റ്റാർട്ട് ആകും."
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}. ഇത് മാറുന്നില്ലെങ്കിൽ, Dardo ക്വിറ്റ് ചെയ്ത് വീണ്ടും തുറക്കൂ."
+# en: I tried it again for {count} second, and I go on
+tried_for.one = "{count} സെക്കൻഡ് വീണ്ടും ശ്രമിച്ചു, ഇനി തുടരുന്നു"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "{count} സെക്കൻഡ് വീണ്ടും ശ്രമിച്ചു, ഇനി തുടരുന്നു"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Mac അടച്ചിരിക്കുന്നു: കേൾക്കാനാകുന്നില്ല"
@@ -276,6 +285,8 @@ notes_not_deleted = "Dardo-യ്ക്ക് അതിന്റെ നോട്
 diary_not_deleted = "Dardo-യ്ക്ക് ഡയറി ഡിലീറ്റ് ചെയ്യാനാകുന്നില്ല: {why}."
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "Dardo-യ്ക്ക് ജോലികളുടെ പഴയ ലിസ്റ്റ് ഡിലീറ്റ് ചെയ്യാനാകുന്നില്ല: {why}."
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "Dardo-യ്ക്ക് അയച്ച ഡാറ്റയുടെ ലിസ്റ്റ് ഡിലീറ്റ് ചെയ്യാനാകുന്നില്ല: {why}."
 
 # en: Report this
 report_it = "ഇത് റിപ്പോർട്ട് ചെയ്യുക"
@@ -332,6 +343,51 @@ installer_does_not_say = "എന്തുകൊണ്ടെന്ന് അത�
 says = "Claude Code പറയുന്നത്: {said}"
 # en: Claude Code does not say why.
 does_not_say = "എന്തുകൊണ്ടെന്ന് Claude Code പറയുന്നില്ല."
+
+[who_thinks]
+# en: Who thinks
+who = "ചിന്തിക്കുന്നത് ആര്"
+# en: This Mac
+this_mac = "ഈ Mac"
+# en: Your server
+your_server = "നിങ്ങളുടെ സെർവർ"
+# en: Others
+others = "മറ്റുള്ളവ"
+# en: Choose who thinks.
+choose = "ആര് ചിന്തിക്കണമെന്ന് തിരഞ്ഞെടുക്കൂ."
+# en: Choose
+choose_one = "തിരഞ്ഞെടുക്കൂ"
+
+# en: Needs a paid Claude plan
+needs_claude = "പെയ്ഡ് Claude പ്ലാൻ വേണം"
+# en: Needs Codex, from OpenAI
+needs_codex = "OpenAI-യുടെ Codex വേണം"
+# en: Needs Ollama
+needs_ollama = "Ollama വേണം"
+# en: Get it
+get_it = "നേടുക"
+# en: Your browser did not open. The page is {page}
+no_browser = "നിങ്ങളുടെ ബ്രൗസർ തുറന്നില്ല. പേജ് ഇതാണ്: {page}"
+# en: With your {name} plan
+with_plan = "നിങ്ങളുടെ {name} പ്ലാൻ ഉപയോഗിച്ച്"
+
+# en: Paste your {name} key
+paste_key = "നിങ്ങളുടെ {name} കീ പേസ്റ്റ് ചെയ്യൂ"
+# en: That key does not work. Paste another
+wrong_key = "ആ കീ ശരിയല്ല. മറ്റൊന്ന് പേസ്റ്റ് ചെയ്യൂ"
+# en: Create one
+make_key = "കീ ഉണ്ടാക്കുക"
+# en: Address of your server
+address = "നിങ്ങളുടെ സെർവറിന്റെ വിലാസം"
+# en: No answer. Check the address
+no_answer = "മറുപടിയില്ല. വിലാസം പരിശോധിക്കൂ"
+# en: Which model?
+which_model = "ഏത് AI മോഡൽ?"
+
+# en: Find another
+find_another = "മറ്റൊന്ന് തിരയുക"
+# en: None is called that
+none_found = "ആ പേരിൽ ഒന്നുമില്ല"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -427,6 +483,14 @@ steps_of_a_note = "സ്റ്റെപ്പുകളുള്ള ഒരു �
 # en: Press {drawn_keys} to talk
 to_talk = "സംസാരിക്കാൻ {drawn_keys} അമർത്തൂ"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "അജ്ഞാത ഉപയോഗ ഡാറ്റ അയയ്ക്കുക, ശബ്ദവും സ്ക്രീനും ടെക്സ്റ്റും ഇല്ലാതെ"
+# en: Done
+done = "കഴിഞ്ഞു"
+# en: Thank you. Change it in **Settings**.
+thanks = "നന്ദി. ഇത് **സെറ്റിംഗ്സ്** പേജിൽ മാറ്റാം."
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "നിങ്ങളുടെ സ്ക്രീനും ശബ്ദവും ഈ Mac-ൽ തന്നെ തുടരും."
@@ -438,6 +502,8 @@ while_live = "കേട്ടുകൊണ്ടിരിക്കുമ്പോ
 when_asked = "നിങ്ങൾ എന്തെങ്കിലും ആവശ്യപ്പെടുമ്പോൾ, {what} Dardo അയയ്ക്കുന്നു. സ്വീകരിക്കുന്നത്: {to}."
 # en: Your voice stays on this Mac.
 voice_stays = "നിങ്ങളുടെ ശബ്ദം ഈ Mac-ൽ തന്നെ തുടരും."
+# en: Dardo sends {what} to {to}.
+sends = "{what} Dardo അയയ്ക്കുന്നു. സ്വീകരിക്കുന്നത്: {to}."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "ഏകദേശം മണിക്കൂറിൽ ഒരിക്കൽ, പുതിയ വേർഷൻ ഉണ്ടോ എന്ന് Dardo GitHub-നോട് ചോദിക്കും. അതിന്റെ നിർമ്മാതാവ് ഒപ്പിട്ട വേർഷൻ മാത്രമേ സ്വീകരിക്കൂ."
 
@@ -509,14 +575,20 @@ search_history = "നിങ്ങളുടെ ഹിസ്റ്ററിയി�
 # en: Back
 back = "മടങ്ങുക"
 
+# en: When it listens
+when_it_listens = "Dardo എപ്പോൾ കേൾക്കണം"
+# en: All the time
+all_the_time = "എപ്പോഴും"
+# en: While I hold the keys
+while_i_hold = "ഞാൻ കീകൾ അമർത്തിപ്പിടിക്കുവോളം"
 # en: Microphone
 microphone = "മൈക്ക്"
 # en: System default
 system_default = "സിസ്റ്റം ഡിഫോൾട്ട്"
 # en: One that is not connected
 not_connected = "കണക്റ്റ് ചെയ്യാത്ത ഒന്ന്"
-# en: Work behind my windows
-works_behind = "വിൻഡോകൾക്ക് പിന്നിൽ ജോലി ചെയ്യുക"
+# en: Let me use my Mac while it works
+works_behind = "ജോലി ചെയ്യുമ്പോൾ എന്നെ Mac ഉപയോഗിക്കാൻ വിടുക"
 # en: Text size of answers
 text_size = "മറുപടികളുടെ ടെക്സ്റ്റ് വലുപ്പം"
 # en: Standard
@@ -549,6 +621,8 @@ in_screenshots = "സ്ക്രീൻഷോട്ടിലും റെക്�
 language = "ഭാഷ"
 # en: As this Mac
 as_this_mac = "ഈ Mac-ലേത് പോലെ"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "അത് നിങ്ങളുടെ വിൻഡോകൾക്ക് പിന്നിൽ ജോലി ചെയ്യും, കഴിയുമ്പോൾ അറിയിക്കും."
 
 # en: When it sends, deletes or closes
 when_it_acts = "അയയ്ക്കുമ്പോൾ, ഡിലീറ്റ് ചെയ്യുമ്പോൾ, അടയ്ക്കുമ്പോൾ"
@@ -595,6 +669,31 @@ what_is_sent = "Dardo എന്താണ് അയയ്ക്കുന്നത
 read = "വായിക്കുക"
 # en: Read what is sent
 read_what_is_sent = "Dardo എന്താണ് അയയ്ക്കുന്നതെന്ന് വായിക്കുക"
+# en: Send anonymous usage data
+usage = "അജ്ഞാത ഉപയോഗ ഡാറ്റ അയയ്ക്കുക"
+# en: The data that was sent
+was_sent = "അയച്ച ഡാറ്റ"
+# en: See
+see = "കാണുക"
+# en: See the data that was sent
+see_what_was_sent = "അയച്ച ഡാറ്റ കാണുക"
+
+# en: Data sent
+sent = "അയച്ച ഡാറ്റ"
+# en: An example
+for_example = "ഒരു ഉദാഹരണം"
+# en: Something you asked for, done
+got_done = "നിങ്ങൾ ആവശ്യപ്പെട്ട കാര്യം, ചെയ്തു"
+# en: Something you asked for, not done
+failed = "നിങ്ങൾ ആവശ്യപ്പെട്ട കാര്യം, നടന്നില്ല"
+# en: Something you asked for, stopped
+was_stopped = "നിങ്ങൾ ആവശ്യപ്പെട്ട കാര്യം, നിർത്തി"
+# en: Something you asked for, with a question
+had_a_question = "നിങ്ങൾ ആവശ്യപ്പെട്ട കാര്യം, ഒരു ചോദ്യത്തോടെ"
+# en: Dardo was open
+was_there = "Dardo തുറന്നിരുന്നു"
+# en: What you wrote to Dardo
+from_them = "നിങ്ങൾ Dardo-യ്ക്ക് എഴുതിയത്"
 
 # en: Add a word
 add_a_word = "ഒരു വാക്ക് ചേർക്കുക"
@@ -686,6 +785,8 @@ twice = "{key} രണ്ടുതവണ"
 
 # en: Mute and unmute
 mutes = "മ്യൂട്ടും അൺമ്യൂട്ടും"
+# en: Hold to talk
+holds = "സംസാരിക്കാൻ അമർത്തിപ്പിടിക്കുക"
 # en: Other keys…
 others = "മറ്റ് കീകൾ…"
 # en: Press {drawn_keys}
@@ -696,6 +797,12 @@ cancel = "റദ്ദാക്കുക"
 how_with_control = "മ്യൂട്ട് ചെയ്യാൻ Control രണ്ടുതവണ അമർത്തൂ, അൺമ്യൂട്ട് ചെയ്യാൻ വീണ്ടും രണ്ടുതവണ. മ്യൂട്ടിലായിരിക്കുമ്പോൾ ഒരു കാര്യം മാത്രം പറയാൻ, രണ്ടാമത്തെ തവണ അത് അമർത്തിപ്പിടിക്കൂ."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "മ്യൂട്ട് ചെയ്യാൻ {keys} അമർത്തൂ, അൺമ്യൂട്ട് ചെയ്യാൻ ഒരിക്കൽ കൂടി. മ്യൂട്ടിലായിരിക്കുമ്പോൾ ഒരു കാര്യം മാത്രം പറയാൻ, അവ അമർത്തിപ്പിടിക്കൂ."
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "സംസാരിക്കാൻ Control രണ്ടുതവണ അമർത്തൂ, രണ്ടാമത്തെ തവണ അമർത്തിപ്പിടിക്കൂ."
+# en: Press {keys} and hold to talk.
+how_to_hold = "സംസാരിക്കാൻ {keys} അമർത്തിപ്പിടിക്കൂ."
+# en: Press {drawn_keys} and hold to talk
+to_hold = "സംസാരിക്കാൻ {drawn_keys} അമർത്തിപ്പിടിക്കൂ"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "അവയ്ക്കൊപ്പം മറ്റൊരു കീ കൂടി അമർത്തൂ, ഉദാഹരണത്തിന് Space അല്ലെങ്കിൽ ഒരു അക്ഷരം."
@@ -711,6 +818,7 @@ are_of_macos = "{does} macOS {keys} ഉപയോഗിക്കുന്നു."
 dictates = "Control രണ്ടുതവണ അമർത്തിയാൽ macOS-ന്റെ സ്വന്തം ഡിക്റ്റേഷൻ തുടങ്ങും. മറ്റ് കീകൾ തിരഞ്ഞെടുക്കൂ, അല്ലെങ്കിൽ System Settings > Keyboard എന്നതിൽ അത് ഓഫാക്കൂ."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "മറ്റൊരു ആപ്പ് {keys} ഉപയോഗിക്കുന്നു. വേറെ കീകൾ തിരഞ്ഞെടുക്കൂ."
+
 # en: These keys are taken
 not_free = "കീകൾ ഉപയോഗത്തിലാണ്"
 # en: macOS uses {keys}
@@ -1006,6 +1114,8 @@ erased = "വരച്ചതിൽ ഒന്ന് മായ്ച്ചു"
 cleared = "വരച്ചതെല്ലാം മായ്ച്ചു"
 # en: Wrote a report on GitHub, for you to send
 reported = "GitHub-ൽ ഒരു റിപ്പോർട്ട് എഴുതി, അത് അയയ്ക്കേണ്ടത് നിങ്ങളാണ്"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "Dardo നിർമ്മിക്കുന്നവർക്ക് എഴുതി, അത് അയയ്ക്കേണ്ടത് നിങ്ങളാണ്"
 
 # en: Wrote what is no command: {line}
 no_command = "കമാൻഡ് അല്ലാത്ത ഒന്ന് എഴുതി: {line}"
@@ -1164,6 +1274,69 @@ go_on.one = "{text} {app}-ലെ {who} ചാറ്റിൽ അയച്ചു.
 go_on.other = "{text} {app}-ലെ {who} ചാറ്റിൽ {count} തവണ അയച്ചു. ചോദിക്കാതെ തുടരട്ടെ?"
 # en: a text about {what}
 new_words = "{what} സംബന്ധിച്ച മെസേജ്"
+# en: To {who}
+card_to = "സ്വീകരിക്കുന്നത്: {who}"
+# en: Every {time} without asking, until you stop it.
+card_on = "{time} ഇടവിട്ട്, നിങ്ങൾ നിർത്തുംവരെ, ചോദിക്കാതെ."
+# en: Every {time} without asking, until {end}.
+card_until.other = "{time} ഇടവിട്ട്, {end} വരെ, ചോദിക്കാതെ."
+# en: Every {time} without asking, until {what}.
+card_until_so = "{time} ഇടവിട്ട്, {what} എന്ന് കാണുംവരെ, ചോദിക്കാതെ."
+# en: Once, without asking.
+card_times.one = "ഒരു തവണ, ചോദിക്കാതെ."
+# en: {count} times, every {time}, without asking.
+card_times.other = "{time} ഇടവിട്ട്, ആകെ {count} തവണ, ചോദിക്കാതെ."
+# en: Without asking, once I see {what}.
+card_once_so = "{what} എന്ന് കണ്ടാലുടൻ, ചോദിക്കാതെ."
+# en: Without asking, each time I see {what}.
+card_each_so = "{what} എന്ന് കാണുമ്പോഴെല്ലാം, ചോദിക്കാതെ."
+# en: After one message I ask you whether to go on.
+card_asks_again.one = "{count} മെസേജിന് ശേഷം, തുടരട്ടെ എന്ന് ചോദിക്കും."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "{count} മെസേജുകൾക്ക് ശേഷം, തുടരട്ടെ എന്ന് ചോദിക്കും."
+# en: Send it?
+card_asks = "അയയ്ക്കട്ടെ?"
+# en: I have sent it once.
+card_sent.one = "ഇത് ഒരു തവണ അയച്ചു."
+# en: I have sent it {count} times.
+card_sent.other = "ഇത് {count} തവണ അയച്ചു."
+# en: Go on without asking?
+card_goes_on = "ചോദിക്കാതെ തുടരട്ടെ?"
+# en: A text about {what}
+card_new_words = "{what} സംബന്ധിച്ച മെസേജ്"
+
+# en: Waiting
+watches = "കാത്തിരിക്കാം"
+# en: I tell you when the download is done
+waits_download = "ഡൗൺലോഡ് കഴിയുമ്പോൾ അറിയിക്കാം"
+# en: I tell you when the tests are done
+waits_tests = "ടെസ്റ്റുകൾ കഴിയുമ്പോൾ അറിയിക്കാം"
+# en: I tell you when {name} is done
+waits = "{name} ജോലി തീർക്കുമ്പോൾ അറിയിക്കാം"
+# en: {waits}. Then: {then}
+and_then = "{waits}. പിന്നെ: {then}"
+# en: The download is done
+over_download = "ഡൗൺലോഡ് കഴിഞ്ഞു"
+# en: The tests are done
+over_tests = "ടെസ്റ്റുകൾ കഴിഞ്ഞു"
+# en: {name} is done
+over = "{name} ജോലി തീർത്തു"
+# en: It is over
+is_over = "അത് കഴിഞ്ഞു"
+# en: It ended with an error: {name}
+failed = "കുഴപ്പം വന്ന് അവസാനിച്ചു: {name}"
+# en: It was stopped before its end: {name}
+cut_short = "തീരുംമുമ്പ് നിർത്തി: {name}"
+# en: It is over: {name}
+ended = "അത് അവസാനിച്ചു: {name}"
+# en: It is done, or it asks you something: {name}
+rests = "ജോലി തീർന്നു, അല്ലെങ്കിൽ നിങ്ങളോട് എന്തോ ചോദിക്കുന്നു: {name}"
+# en: It is stuck: {name}
+still = "അത് മുന്നോട്ട് നീങ്ങുന്നില്ല: {name}"
+# en: Which one?
+which = "ഏതാണ്?"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "ഇത് തനിയെ അവസാനിക്കില്ല: {name}. ഏത് കഴിയാനാണ് ഞാൻ കാത്തിരിക്കേണ്ടത്?"
 
 [asks]
 # en: Close this tab
@@ -1526,6 +1699,10 @@ also = "മറ്റ് പേരുകൾ"
 opens = "തുറക്കുന്നത്"
 # en: until
 until = "അവസാന ദിവസം"
+# en: Saving
+saving = "സേവ് ചെയ്യുന്നു"
+# en: Saved: {what}
+saved = "സേവ് ചെയ്തു: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1617,6 +1794,11 @@ nothing_failed = "ഒന്നും തെറ്റിയിട്ടില്�
 # en: It’s public. Read it, then press Create.
 read_the_report = "ഇത് എല്ലാവർക്കും കാണാം. വായിച്ചുനോക്കിയ ശേഷം Create അമർത്തൂ."
 
+# en: Send to Dardo
+send_to_dardo = "Dardo-യ്ക്ക് അയയ്ക്കുക"
+# en: Sent. Thanks.
+sent_to_dardo = "അയച്ചു. നന്ദി."
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "ഒരുപാട് സമയമെടുത്തു, അതിനാൽ നിർത്തി"
@@ -1638,6 +1820,8 @@ not_heard = "എനിക്കത് കേൾക്കാനായില്ല
 only_a_script = "ഈ മോഡൽ സ്ക്രിപ്റ്റ് മാത്രമേ ചെയ്യൂ"
 # en: That did not work
 did_not_work = "അത് നടന്നില്ല"
+# en: That has been closed since
+is_closed = "അത് ഇതിനിടെ അടച്ചു"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1655,6 +1839,8 @@ no_sign_in = "{name} ഉപയോഗിക്കാൻ ആരും സൈൻ �
 
 # en: {name} needs a key.
 no_key = "{name} ഉപയോഗിക്കാൻ API കീ വേണം."
+# en: Give it one in the settings, under {page}.
+give_key = "സെറ്റിംഗ്സിലെ “{page}” പേജിൽ അത് നൽകൂ."
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "ടെർമിനലിൽ {command} എന്ന് ടൈപ്പ് ചെയ്ത ശേഷം Dardo വീണ്ടും സ്റ്റാർട്ട് ചെയ്യൂ."
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1707,6 +1893,8 @@ no_room = "Dardo പറയേണ്ടതെല്ലാം {model} എന്ന
 more_room = "AI മോഡൽ പ്രവർത്തിപ്പിക്കുന്ന പ്രോഗ്രാമിൽ context length 20,000 അല്ലെങ്കിൽ അതിൽ കൂടുതൽ ആക്കി, മോഡൽ വീണ്ടും ലോഡ് ചെയ്യൂ."
 # en: To see which there are, type {command} in a terminal.
 see_models = "ഏതൊക്കെ AI മോഡലുകൾ ഉണ്ടെന്ന് കാണാൻ, ടെർമിനലിൽ {command} എന്ന് ടൈപ്പ് ചെയ്യൂ."
+# en: Take another one in the settings, under {page}.
+take_another = "സെറ്റിംഗ്സിലെ “{page}” പേജിൽ മറ്റൊന്ന് തിരഞ്ഞെടുക്കൂ."
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "{name} നൽകുന്ന ഒരു AI മോഡലും ചിത്രങ്ങൾ സ്വീകരിക്കില്ല, പക്ഷേ Dardo-യ്ക്ക് മോഡലിനെ സ്ക്രീൻ കാണിക്കണം."
 # en: To get one, type {command} in a terminal.
@@ -1718,6 +1906,8 @@ write_model = "നിങ്ങൾക്ക് അവിടെ ഏതൊക്ക
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} ഉപയോഗിക്കാൻ ഒരു വിലാസം വേണം (ഉദാഹരണം: {example})."
+# en: Write it in the settings, under {page}.
+give_address = "സെറ്റിംഗ്സിലെ “{page}” പേജിൽ അത് എഴുതൂ."
 # en: That is no address. One looks like {example}.
 is_no_address = "ഇത് വിലാസമല്ല. ശരിയായ വിലാസം ടൈപ്പ് ചെയ്യൂ (ഉദാഹരണം: {example})."
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1761,6 +1951,9 @@ not_kept = "{name} മറുപടി തരുന്നുണ്ട്, പക�
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "ഓരോ സ്റ്റെപ്പിലും മുഴുവൻ സംഭാഷണത്തിനും {name} വീണ്ടും പണം ഈടാക്കും."
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "Dardo ചിന്തിക്കുന്നത് {name} ഉപയോഗിച്ചാണ്. നിങ്ങളുടെ {plan} പ്ലാൻ ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യൂ."
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1843,6 +2036,8 @@ erase = "ഇവിടെ വരച്ചത് മായ്ക്കുക"
 erase_in_window = "ഈ വിൻഡോയിൽ വരച്ചതെല്ലാം മായ്ക്കുക"
 # en: Erase all drawings
 erase_all = "വരച്ചതെല്ലാം മായ്ക്കുക"
+# en: Opens your browser, where you sign in
+opens_sign_in = "സൈൻ ഇൻ ചെയ്യാനായി നിങ്ങളുടെ ബ്രൗസർ തുറക്കും"
 
 [spoken]
 # en: Dardo: {says}

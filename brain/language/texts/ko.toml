@@ -97,6 +97,7 @@ tokens_cached = "입력 중 캐시에서 읽은 양: {tokens}."
 tokens_price = "API 요금으로 계산한 금액이에요."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "API 요금으로 계산한 금액이에요. 내 요금제에 포함되어 있어요."
+
 # en: Not working
 not_working = "작동하지 않아요"
 # en: Signed out of {name}
@@ -700,6 +701,7 @@ are_of_macos = "{keys} 키는 macOS에서 “{does}”에 쓰여요."
 dictates = "Control 키를 두 번 누르면 macOS의 받아쓰기가 시작돼요. 다른 키를 고르거나, 시스템 설정 > 키보드에서 그 단축키를 끄세요."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "{keys} 키는 다른 앱이 쓰고 있어요. 다른 키를 고르세요."
+
 # en: These keys are taken
 not_free = "이미 쓰이는 키예요"
 # en: macOS uses {keys}

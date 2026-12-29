@@ -104,6 +104,7 @@ tokens_cached = "מתוך מה שקרא, {tokens} הגיעו מהמטמון."
 tokens_price = "לפי מחירי API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "לפי מחירי API. המינוי שלך מכסה את זה."
+
 # en: Not working
 not_working = "לא פועל"
 # en: Signed out of {name}
@@ -184,6 +185,16 @@ stopped = "הפעולה של Dardo נעצרה"
 stopped_because.none = "הפעולה של Dardo נעצרה. הוא יתחיל שוב מעצמו."
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "הפעולה של Dardo נעצרה. {why} הוא יתחיל שוב מעצמו."
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}. אם זה לא משתנה, יש לצאת מ-Dardo ולפתוח אותו מחדש."
+# en: I tried it again for {count} second, and I go on
+tried_for.one = "ניסיתי שוב במשך שנייה אחת, ואני ממשיך"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.two = "ניסיתי שוב במשך שתי שניות, ואני ממשיך"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "ניסיתי שוב במשך {count} שניות, ואני ממשיך"
 
 # en: I can't hear you: the lid is closed
 lid.short = "אני לא שומע אותך: המכסה סגור"
@@ -282,6 +293,8 @@ notes_not_deleted = "ל-Dardo אין אפשרות למחוק את ההערות �
 diary_not_deleted = "ל-Dardo אין אפשרות למחוק את היומן שלו: {why}."
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "ל-Dardo אין אפשרות למחוק את רשימת המשימות הישנה: {why}."
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "ל-Dardo אין אפשרות למחוק את רשימת מה שנשלח: {why}."
 
 # en: Report this
 report_it = "דיווח על זה"
@@ -338,6 +351,51 @@ installer_does_not_say = "תוכנת ההתקנה לא אומרת למה."
 says = "הודעה מ-Claude Code: {said}"
 # en: Claude Code does not say why.
 does_not_say = "לא הגיע הסבר מ-Claude Code."
+
+[who_thinks]
+# en: Who thinks
+who = "מי חושב"
+# en: This Mac
+this_mac = "ה-Mac הזה"
+# en: Your server
+your_server = "השרת שלך"
+# en: Others
+others = "אחרים"
+# en: Choose who thinks.
+choose = "יש לבחור מי חושב."
+# en: Choose
+choose_one = "בחירה"
+
+# en: Needs a paid Claude plan
+needs_claude = "דרוש מינוי Claude בתשלום"
+# en: Needs Codex, from OpenAI
+needs_codex = "דרוש Codex של OpenAI"
+# en: Needs Ollama
+needs_ollama = "דרוש Ollama"
+# en: Get it
+get_it = "איך משיגים"
+# en: Your browser did not open. The page is {page}
+no_browser = "הדפדפן לא נפתח. כתובת הדף היא {page}"
+# en: With your {name} plan
+with_plan = "עם מינוי {name} שלך"
+
+# en: Paste your {name} key
+paste_key = "כאן מדביקים את מפתח {name}"
+# en: That key does not work. Paste another
+wrong_key = "המפתח לא עובד. אפשר להדביק אחר"
+# en: Create one
+make_key = "יצירת מפתח"
+# en: Address of your server
+address = "כתובת השרת שלך"
+# en: No answer. Check the address
+no_answer = "אין תשובה. כדאי לבדוק את הכתובת"
+# en: Which model?
+which_model = "איזה מודל?"
+
+# en: Find another
+find_another = "חיפוש שירות אחר"
+# en: None is called that
+none_found = "אין שירות בשם הזה"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -435,6 +493,14 @@ steps_of_a_note = "אפשר לפתוח פתק עם שלבים ולומר ״do wh
 # en: Press {drawn_keys} to talk
 to_talk = "כדי לדבר יש ללחוץ על {drawn_keys}"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "שליחת נתוני שימוש אנונימיים, בלי קול, מסך או טקסט"
+# en: Done
+done = "סיום"
+# en: Thank you. Change it in **Settings**.
+thanks = "תודה. אפשר לשנות את זה ב**הגדרות**."
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "המסך והקול שלך נשארים ב-Mac הזה."
@@ -446,6 +512,8 @@ while_live = "כל עוד ההאזנה פועלת, Dardo שולח אל {to} {wha
 when_asked = "עם כל בקשה שלך, Dardo שולח אל {to} {what}."
 # en: Your voice stays on this Mac.
 voice_stays = "הקול שלך נשאר ב-Mac הזה."
+# en: Dardo sends {what} to {to}.
+sends = "מה ש-Dardo שולח אל {to}: {what}."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "בערך פעם בשעה, Dardo שואל את GitHub אם יש גרסה חדשה יותר, ומקבל רק גרסה שחתומה בידי מי שפיתח אותו."
 
@@ -517,6 +585,12 @@ search_history = "חיפוש בהיסטוריה שלך"
 # en: Back
 back = "אחורה"
 
+# en: When it listens
+when_it_listens = "מתי Dardo מקשיב"
+# en: All the time
+all_the_time = "כל הזמן"
+# en: While I hold the keys
+while_i_hold = "כל עוד המקשים לחוצים"
 # en: Microphone
 microphone = "מיקרופון"
 # en: System default
@@ -607,6 +681,31 @@ what_is_sent = "מה נשלח"
 read = "קריאה"
 # en: Read what is sent
 read_what_is_sent = "לקרוא מה נשלח"
+# en: Send anonymous usage data
+usage = "שליחת נתוני שימוש אנונימיים"
+# en: The data that was sent
+was_sent = "הנתונים שנשלחו"
+# en: See
+see = "הצגה"
+# en: See the data that was sent
+see_what_was_sent = "הצגת הנתונים שנשלחו"
+
+# en: Data sent
+sent = "נתונים שנשלחו"
+# en: An example
+for_example = "דוגמה"
+# en: Something you asked for, done
+got_done = "בקשה שלך, בוצעה"
+# en: Something you asked for, not done
+failed = "בקשה שלך, לא בוצעה"
+# en: Something you asked for, stopped
+was_stopped = "בקשה שלך, נעצרה"
+# en: Something you asked for, with a question
+had_a_question = "בקשה שלך, עם שאלה"
+# en: Dardo was open
+was_there = "האפליקציה Dardo הייתה פתוחה"
+# en: What you wrote to Dardo
+from_them = "מה שכתבת ל-Dardo"
 
 # en: Add a word
 add_a_word = "הוספת מילה"
@@ -698,6 +797,8 @@ twice = "פעמיים {key}"
 
 # en: Mute and unmute
 mutes = "כיבוי והפעלה של ההאזנה"
+# en: Hold to talk
+holds = "להחזיק כדי לדבר"
 # en: Other keys…
 others = "מקשים אחרים…"
 # en: Press {drawn_keys}
@@ -708,6 +809,12 @@ cancel = "ביטול"
 how_with_control = "שתי לחיצות על Control מכבות את ההאזנה, ועוד שתיים מפעילות אותה. כדי לומר דבר אחד כשההאזנה כבויה, יש להחזיק את המקש לחוץ בלחיצה השנייה."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "לחיצה על {keys} מכבה את ההאזנה, ועוד לחיצה מפעילה אותה. כדי לומר דבר אחד כשההאזנה כבויה, יש להחזיק את המקשים לחוצים."
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "יש ללחוץ פעמיים על Control ולהחזיק בזמן הדיבור."
+# en: Press {keys} and hold to talk.
+how_to_hold = "יש ללחוץ על {keys} ולהחזיק בזמן הדיבור."
+# en: Press {drawn_keys} and hold to talk
+to_hold = "יש ללחוץ על {drawn_keys} ולהחזיק בזמן הדיבור"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "יש ללחוץ איתם על מקש נוסף, למשל רווח או אות."
@@ -723,6 +830,7 @@ are_of_macos = "הצירוף {keys} משמש ב-macOS עבור {does}."
 dictates = "מערכת macOS מתחילה הכתבה משלה בשתי לחיצות על Control. יש לבחור מקשים אחרים, או לכבות את זה בהגדרות המערכת > מקלדת."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "יישום אחר משתמש ב-{keys}. יש לבחור מקשים אחרים."
+
 # en: These keys are taken
 not_free = "המקשים תפוסים"
 # en: macOS uses {keys}
@@ -1020,6 +1128,8 @@ erased = "מחיקת ציור"
 cleared = "מחיקת הציורים"
 # en: Wrote a report on GitHub, for you to send
 reported = "כתיבת דיווח ב-GitHub, לשליחה על ידך"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "כתיבה ליוצרים של Dardo, והשליחה בידיים שלך"
 
 # en: Wrote what is no command: {line}
 no_command = "נכתב משהו שאינו פקודה: {line}"
@@ -1186,6 +1296,75 @@ go_on.two = "שלחתי {text} אל {who} ב-{app} פעמיים. להמשיך ב
 go_on.other = "שלחתי {text} אל {who} ב-{app} {count} פעמים. להמשיך בלי לשאול?"
 # en: a text about {what}
 new_words = "הודעה על {what}"
+# en: To {who}
+card_to = "אל {who}"
+# en: Every {time} without asking, until you stop it.
+card_on = "כל {time} בלי לשאול, עד שעוצרים את זה."
+# en: Every {time} without asking, until {end}.
+card_until.other = "כל {time} בלי לשאול, עד {end}."
+# en: Every {time} without asking, until {what}.
+card_until_so = "כל {time} בלי לשאול, עד שאראה {what}."
+# en: Once, without asking.
+card_times.one = "פעם אחת, בלי לשאול."
+# en: {count} times, every {time}, without asking.
+card_times.two = "פעמיים, בהפרש של {time}, בלי לשאול."
+# en: {count} times, every {time}, without asking.
+card_times.other = "בלי לשאול, {count} פעמים, פעם ב-{time}."
+# en: Without asking, once I see {what}.
+card_once_so = "בלי לשאול, ברגע שאראה {what}."
+# en: Without asking, each time I see {what}.
+card_each_so = "בלי לשאול, בכל פעם שאראה {what}."
+# en: After one message I ask you whether to go on.
+card_asks_again.one = "אחרי הודעה אחת אשאל אותך אם להמשיך."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.two = "אחרי שתי הודעות אשאל אותך אם להמשיך."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "אחרי {count} הודעות אשאל אותך אם להמשיך."
+# en: Send it?
+card_asks = "לשלוח?"
+# en: I have sent it once.
+card_sent.one = "שלחתי את זה פעם אחת."
+# en: I have sent it {count} times.
+card_sent.two = "שלחתי את זה פעמיים."
+# en: I have sent it {count} times.
+card_sent.other = "שלחתי את זה {count} פעמים."
+# en: Go on without asking?
+card_goes_on = "להמשיך בלי לשאול?"
+# en: A text about {what}
+card_new_words = "הודעה על {what}"
+
+# en: Waiting
+watches = "המתנה"
+# en: I tell you when the download is done
+waits_download = "אודיע כשההורדה תסתיים"
+# en: I tell you when the tests are done
+waits_tests = "אודיע כשהבדיקות יסתיימו"
+# en: I tell you when {name} is done
+waits = "אודיע כש-{name} יסיים"
+# en: {waits}. Then: {then}
+and_then = "{waits}. ואז: {then}"
+# en: The download is done
+over_download = "ההורדה הסתיימה"
+# en: The tests are done
+over_tests = "הבדיקות הסתיימו"
+# en: {name} is done
+over = "העבודה של {name} הסתיימה"
+# en: It is over
+is_over = "זה הסתיים"
+# en: It ended with an error: {name}
+failed = "הסתיים בשגיאה: {name}"
+# en: It was stopped before its end: {name}
+cut_short = "נעצר לפני הסוף: {name}"
+# en: It is over: {name}
+ended = "הסתיים: {name}"
+# en: It is done, or it asks you something: {name}
+rests = "הסתיים, או שיש שאלה אליך: {name}"
+# en: It is stuck: {name}
+still = "אין התקדמות: {name}"
+# en: Which one?
+which = "איזה מהם?"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "זה לא מסתיים מעצמו: {name}. לאיזה סימן לחכות?"
 
 [asks]
 # en: Close this tab
@@ -1568,6 +1747,10 @@ also = "גם"
 opens = "פותח"
 # en: until
 until = "עד"
+# en: Saving
+saving = "בשמירה"
+# en: Saved: {what}
+saved = "נשמר: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1661,6 +1844,11 @@ nothing_failed = "שום דבר לא נכשל, ולכן אני לא שולח כ�
 # en: It’s public. Read it, then press Create.
 read_the_report = "הדיווח גלוי לכולם. יש לקרוא אותו, ואז ללחוץ על Create."
 
+# en: Send to Dardo
+send_to_dardo = "שליחה אל Dardo"
+# en: Sent. Thanks.
+sent_to_dardo = "נשלח. תודה."
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "זה לקח יותר מדי זמן, ולכן עצרתי"
@@ -1699,6 +1887,8 @@ no_sign_in = "אף אחד לא מחובר ל-{name}. יש להקליד {command}
 
 # en: {name} needs a key.
 no_key = "ל-{name} דרוש מפתח API."
+# en: Give it one in the settings, under {page}.
+give_key = "אפשר להזין אותו בהגדרות, בעמוד {page}."
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "יש להקליד {command} במסוף, ואז להפעיל מחדש את Dardo."
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1759,6 +1949,8 @@ no_room = "במודל {model} אין מספיק מקום לכל מה ש-Dardo א
 more_room = "בתוכנה שמריצה את המודל יש לטעון אותו עם אורך הקשר (context length) של 20,000 או יותר."
 # en: To see which there are, type {command} in a terminal.
 see_models = "כדי לראות אילו מודלים קיימים, יש להקליד {command} במסוף."
+# en: Take another one in the settings, under {page}.
+take_another = "אפשר לבחור מודל אחר בהגדרות, בעמוד {page}."
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "אין ב-{name} מודל שמקבל תמונות, ו-Dardo צריך להראות לו את המסך."
 # en: To get one, type {command} in a terminal.
@@ -1770,6 +1962,8 @@ write_model = "השירות {name} לא מפרט אילו מודלים זמינ�
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "ל-{name} דרושה כתובת, והדוגמה {example} מראה איך היא נראית."
+# en: Write it in the settings, under {page}.
+give_address = "אפשר להזין אותה בהגדרות, בעמוד {page}."
 # en: That is no address. One looks like {example}.
 is_no_address = "זאת לא כתובת. הדוגמה {example} מראה איך כתובת נראית."
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1815,6 +2009,9 @@ not_kept = "יש תשובה מ-{name}, אבל ל-Dardo לא הייתה אפשר�
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "בכל צעד יש ב-{name} חיוב מחדש על כל השיחה."
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "כדי לחשוב, Dardo משתמש ב-{name}. יש להתחבר עם מינוי {plan} שלך."
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1897,6 +2094,8 @@ erase = "מחיקת הציור הזה"
 erase_in_window = "מחיקת הציורים בחלון הזה"
 # en: Erase all drawings
 erase_all = "מחיקת כל הציורים"
+# en: Opens your browser, where you sign in
+opens_sign_in = "פותח את הדפדפן, ושם מתחברים"
 
 [spoken]
 # en: Dardo: {says}

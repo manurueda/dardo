@@ -101,6 +101,7 @@ tokens_cached = "Z toho, co přečetl, bylo {tokens} z mezipaměti."
 tokens_price = "Podle cen API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "Podle cen API. Váš tarif to pokrývá."
+
 # en: Not working
 not_working = "Nefunguje"
 # en: Signed out of {name}
@@ -181,6 +182,16 @@ stopped = "Dardo se zastavil"
 stopped_because.none = "Dardo se zastavil. Znovu se spustí sám."
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardo se zastavil. {why} Znovu se spustí sám."
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}. Pokud se to nezmění, ukončete Dardo a znovu ho otevřete."
+# en: I tried it again for {count} second, and I go on
+tried_for.one = "Zkoušel jsem to znovu {count} sekundu a pokračuji"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.few = "Zkoušel jsem to znovu {count} sekundy a pokračuji"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "Zkoušel jsem to znovu {count} sekund a pokračuji"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Neslyším vás: víko je zavřené"
@@ -279,6 +290,8 @@ notes_not_deleted = "Dardo nemůže smazat své poznámky: {why}."
 diary_not_deleted = "Dardo nemůže smazat deník: {why}."
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "Dardo nemůže smazat starý seznam úkolů: {why}."
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "Dardo nemůže smazat seznam toho, co se odeslalo: {why}."
 
 # en: Report this
 report_it = "Nahlásit to"
@@ -335,6 +348,51 @@ installer_does_not_say = "Instalátor neříká proč."
 says = "Claude Code hlásí: {said}"
 # en: Claude Code does not say why.
 does_not_say = "Claude Code neříká proč."
+
+[who_thinks]
+# en: Who thinks
+who = "Kdo přemýšlí"
+# en: This Mac
+this_mac = "Tento Mac"
+# en: Your server
+your_server = "Váš server"
+# en: Others
+others = "Jiné"
+# en: Choose who thinks.
+choose = "Vyberte, kdo má přemýšlet."
+# en: Choose
+choose_one = "Vybrat"
+
+# en: Needs a paid Claude plan
+needs_claude = "Vyžaduje placený tarif Claude"
+# en: Needs Codex, from OpenAI
+needs_codex = "Vyžaduje Codex od OpenAI"
+# en: Needs Ollama
+needs_ollama = "Vyžaduje program Ollama"
+# en: Get it
+get_it = "Získat"
+# en: Your browser did not open. The page is {page}
+no_browser = "Prohlížeč se neotevřel. Adresa stránky: {page}"
+# en: With your {name} plan
+with_plan = "S vaším tarifem {name}"
+
+# en: Paste your {name} key
+paste_key = "Vložte svůj klíč pro {name}"
+# en: That key does not work. Paste another
+wrong_key = "Tento klíč nefunguje. Vložte jiný"
+# en: Create one
+make_key = "Vytvořit"
+# en: Address of your server
+address = "Adresa vašeho serveru"
+# en: No answer. Check the address
+no_answer = "Bez odpovědi. Zkontrolujte adresu"
+# en: Which model?
+which_model = "Který model?"
+
+# en: Find another
+find_another = "Najít jiný"
+# en: None is called that
+none_found = "Nic se tak nejmenuje"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -432,6 +490,14 @@ steps_of_a_note = "Otevřete poznámku s kroky a řekněte „do what this not
 # en: Press {drawn_keys} to talk
 to_talk = "Stiskněte {drawn_keys} a mluvte"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "Odesílat anonymní údaje o používání, bez hlasu, obrazovky a textu"
+# en: Done
+done = "Hotovo"
+# en: Thank you. Change it in **Settings**.
+thanks = "Děkujeme. Změníte to v **Nastavení**."
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "Vaše obrazovka a váš hlas zůstávají na tomto Macu."
@@ -443,6 +509,8 @@ while_live = "Když Dardo poslouchá, posílá {what}. Dostává to {to}."
 when_asked = "Když o něco požádáte, Dardo posílá {what}. Dostává to {to}."
 # en: Your voice stays on this Mac.
 voice_stays = "Váš hlas zůstává na tomto Macu."
+# en: Dardo sends {what} to {to}.
+sends = "Dardo posílá {what}. Dostává to {to}."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "Přibližně jednou za hodinu se Dardo ptá GitHubu na novější verzi a přijme jen takovou, kterou podepsal její autor."
 
@@ -514,6 +582,12 @@ search_history = "Hledat v historii"
 # en: Back
 back = "Zpět"
 
+# en: When it listens
+when_it_listens = "Kdy vás poslouchá"
+# en: All the time
+all_the_time = "Pořád"
+# en: While I hold the keys
+while_i_hold = "Když držím klávesy"
 # en: Microphone
 microphone = "Mikrofon"
 # en: System default
@@ -604,6 +678,31 @@ what_is_sent = "Co se odesílá"
 read = "Přečíst"
 # en: Read what is sent
 read_what_is_sent = "Přečíst, co se odesílá"
+# en: Send anonymous usage data
+usage = "Odesílat anonymní údaje o používání"
+# en: The data that was sent
+was_sent = "Údaje, které se odeslaly"
+# en: See
+see = "Zobrazit"
+# en: See the data that was sent
+see_what_was_sent = "Zobrazit údaje, které se odeslaly"
+
+# en: Data sent
+sent = "Odeslané údaje"
+# en: An example
+for_example = "Příklad"
+# en: Something you asked for, done
+got_done = "Váš požadavek, splněný"
+# en: Something you asked for, not done
+failed = "Váš požadavek, nesplněný"
+# en: Something you asked for, stopped
+was_stopped = "Váš požadavek, zastavený"
+# en: Something you asked for, with a question
+had_a_question = "Váš požadavek, s otázkou"
+# en: Dardo was open
+was_there = "Dardo byl otevřený"
+# en: What you wrote to Dardo
+from_them = "Vaše zpráva pro Dardo"
 
 # en: Add a word
 add_a_word = "Přidat slovo"
@@ -695,6 +794,8 @@ twice = "dvakrát {key}"
 
 # en: Mute and unmute
 mutes = "Ztlumit nebo zapnout poslouchání"
+# en: Hold to talk
+holds = "Podržte a mluvte"
 # en: Other keys…
 others = "Jiné klávesy…"
 # en: Press {drawn_keys}
@@ -705,6 +806,12 @@ cancel = "Zrušit"
 how_with_control = "Dardo ztlumíte dvojím stisknutím Control a dalším dvojím zapnete poslouchání. Chcete-li při ztlumení říct jednu věc, podruhé klávesu podržte."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Dardo ztlumíte stisknutím {keys} a dalším stisknutím zapnete poslouchání. Chcete-li při ztlumení říct jednu věc, klávesy podržte."
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "Stiskněte dvakrát Control a při mluvení ho držte."
+# en: Press {keys} and hold to talk.
+how_to_hold = "Stiskněte {keys} a při mluvení držte."
+# en: Press {drawn_keys} and hold to talk
+to_hold = "Stiskněte {drawn_keys} a při mluvení držte"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Stiskněte s nimi ještě jinou klávesu, třeba mezerník nebo písmeno."
@@ -720,6 +827,7 @@ are_of_macos = "macOS používá {keys} pro {does}."
 dictates = "Dvakrát Control spouští diktování macOS. Vyberte jiné klávesy, nebo to vypněte v Nastavení systému > Klávesnice."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "{keys} používá jiná aplikace. Vyberte jiné klávesy."
+
 # en: These keys are taken
 not_free = "Klávesy jsou obsazené"
 # en: macOS uses {keys}
@@ -1017,6 +1125,8 @@ erased = "Smazal kresbu"
 cleared = "Smazal kresby"
 # en: Wrote a report on GitHub, for you to send
 reported = "Napsal na GitHubu hlášení, které můžete odeslat"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "Napsal autorům Dardo, odeslání je na vás"
 
 # en: Wrote what is no command: {line}
 no_command = "Napsal něco, co není příkaz: {line}"
@@ -1183,6 +1293,75 @@ go_on.few = "Už jsem {count}krát poslal {text} ({app}, komu: {who}). Posílat 
 go_on.other = "Už jsem {count}krát poslal {text} ({app}, komu: {who}). Posílat dál bez ptaní?"
 # en: a text about {what}
 new_words = "zprávu na téma {what}"
+# en: To {who}
+card_to = "Komu: {who}"
+# en: Every {time} without asking, until you stop it.
+card_on = "Co {time} bez ptaní, dokud to nezastavíte."
+# en: Every {time} without asking, until {end}.
+card_until.other = "Co {time} bez ptaní, do {end}."
+# en: Every {time} without asking, until {what}.
+card_until_so = "Co {time} bez ptaní, dokud neuvidím {what}."
+# en: Once, without asking.
+card_times.one = "Jednou, bez ptaní."
+# en: {count} times, every {time}, without asking.
+card_times.few = "{count}krát, co {time}, bez ptaní."
+# en: {count} times, every {time}, without asking.
+card_times.other = "{count}krát, co {time}, bez ptaní."
+# en: Without asking, once I see {what}.
+card_once_so = "Bez ptaní, až uvidím {what}."
+# en: Without asking, each time I see {what}.
+card_each_so = "Bez ptaní vždy, když uvidím {what}."
+# en: After one message I ask you whether to go on.
+card_asks_again.one = "Po jedné zprávě se zeptám, jestli mám pokračovat."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.few = "Po {count} zprávách se zeptám, jestli mám pokračovat."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "Po {count} zprávách se zeptám, jestli mám pokračovat."
+# en: Send it?
+card_asks = "Poslat?"
+# en: I have sent it once.
+card_sent.one = "Už jsem to jednou poslal."
+# en: I have sent it {count} times.
+card_sent.few = "Už jsem to {count}krát poslal."
+# en: I have sent it {count} times.
+card_sent.other = "Už jsem to {count}krát poslal."
+# en: Go on without asking?
+card_goes_on = "Posílat dál bez ptaní?"
+# en: A text about {what}
+card_new_words = "Zpráva na téma {what}"
+
+# en: Waiting
+watches = "Čekám"
+# en: I tell you when the download is done
+waits_download = "Dám vědět, až skončí stahování"
+# en: I tell you when the tests are done
+waits_tests = "Dám vědět, až skončí testy"
+# en: I tell you when {name} is done
+waits = "Dám vědět, až skončí {name}"
+# en: {waits}. Then: {then}
+and_then = "{waits}. Potom: {then}"
+# en: The download is done
+over_download = "Stahování skončilo"
+# en: The tests are done
+over_tests = "Testy skončily"
+# en: {name} is done
+over = "{name}: hotovo"
+# en: It is over
+is_over = "Je hotovo"
+# en: It ended with an error: {name}
+failed = "Skončilo chybou: {name}"
+# en: It was stopped before its end: {name}
+cut_short = "Zastaveno před koncem: {name}"
+# en: It is over: {name}
+ended = "Je hotovo: {name}"
+# en: It is done, or it asks you something: {name}
+rests = "Je hotovo, nebo se vás na něco ptá: {name}"
+# en: It is stuck: {name}
+still = "Nepokračuje to: {name}"
+# en: Which one?
+which = "Které z nich?"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "Tohle samo neskončí: {name}. Na co mám čekat?"
 
 [asks]
 # en: Close this tab
@@ -1565,6 +1744,10 @@ also = "také"
 opens = "otevírá"
 # en: until
 until = "do"
+# en: Saving
+saving = "Ukládám"
+# en: Saved: {what}
+saved = "Uloženo: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1658,6 +1841,11 @@ nothing_failed = "Nic neselhalo, takže nic neposílám."
 # en: It’s public. Read it, then press Create.
 read_the_report = "Je to veřejné. Přečtěte si to a pak stiskněte Create."
 
+# en: Send to Dardo
+send_to_dardo = "Poslat autorům Dardo"
+# en: Sent. Thanks.
+sent_to_dardo = "Odesláno. Děkujeme."
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "Trvalo to moc dlouho, přestal jsem"
@@ -1696,6 +1884,8 @@ no_sign_in = "V programu {name} není nikdo přihlášený. Napište {command} 
 
 # en: {name} needs a key.
 no_key = "{name} vyžaduje klíč API."
+# en: Give it one in the settings, under {page}.
+give_key = "Zadejte ho v nastavení, na stránce {page}."
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "Napište {command} v terminálu a potom Dardo znovu spusťte."
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1756,6 +1946,8 @@ no_room = "Do modelu {model} se nevejde všechno, co mu Dardo posílá."
 more_room = "Načtěte ho v programu, ve kterém běží, s délkou kontextu (Context Length) alespoň 20 000."
 # en: To see which there are, type {command} in a terminal.
 see_models = "Chcete-li vidět, jaké modely jsou k dispozici, napište {command} v terminálu."
+# en: Take another one in the settings, under {page}.
+take_another = "Vyberte jiný v nastavení, na stránce {page}."
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "{name} nemá žádný model, který by přijímal obrázky, ale Dardo musí modelu ukazovat obrazovku."
 # en: To get one, type {command} in a terminal.
@@ -1767,6 +1959,8 @@ write_model = "{name} neuvádí, jaké modely tam máte. Napište název jednoho
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} vyžaduje adresu, která vypadá jako {example} nebo podobně."
+# en: Write it in the settings, under {page}.
+give_address = "Zadejte ji v nastavení, na stránce {page}."
 # en: That is no address. One looks like {example}.
 is_no_address = "To není adresa. Adresa vypadá jako {example} nebo podobně."
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1812,6 +2006,9 @@ not_kept = "{name} odpovídá, ale Dardo nemohl vaši volbu uložit. {why}"
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "{name} při každém kroku znovu účtuje celou konverzaci."
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "Dardo přemýšlí s {name}. Přihlaste se k účtu se svým tarifem {plan}."
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1894,6 +2091,8 @@ erase = "Smazat tuto kresbu"
 erase_in_window = "Smazat kresby v tomto okně"
 # en: Erase all drawings
 erase_all = "Smazat všechny kresby"
+# en: Opens your browser, where you sign in
+opens_sign_in = "Otevře prohlížeč, kde se přihlásíte"
 
 [spoken]
 # en: Dardo: {says}

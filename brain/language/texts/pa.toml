@@ -100,6 +100,7 @@ tokens_cached = "ਇਸਨੇ ਜੋ ਪੜ੍ਹਿਆ, ਉਸ ਵਿੱਚੋ�
 tokens_price = "API ਦੀਆਂ ਕੀਮਤਾਂ ਦੇ ਹਿਸਾਬ ਨਾਲ।"
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "API ਦੀਆਂ ਕੀਮਤਾਂ ਦੇ ਹਿਸਾਬ ਨਾਲ। ਇਹ ਤੁਹਾਡੇ ਪਲਾਨ ਵਿੱਚ ਸ਼ਾਮਲ ਹੈ।"
+
 # en: Not working
 not_working = "ਕੰਮ ਨਹੀਂ ਕਰ ਰਿਹਾ"
 # en: Signed out of {name}
@@ -178,6 +179,14 @@ stopped = "Dardo ਬੰਦ ਹੋ ਗਿਆ"
 stopped_because.none = "Dardo ਬੰਦ ਹੋ ਗਿਆ। ਇਹ ਆਪਣੇ ਆਪ ਦੁਬਾਰਾ ਚਾਲੂ ਹੋ ਜਾਵੇਗਾ।"
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardo ਬੰਦ ਹੋ ਗਿਆ। {why} ਇਹ ਆਪਣੇ ਆਪ ਦੁਬਾਰਾ ਚਾਲੂ ਹੋ ਜਾਵੇਗਾ।"
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}। ਜੇ ਇਹ ਨਾ ਬਦਲੇ, ਤਾਂ Dardo ਨੂੰ ਬੰਦ ਕਰਕੇ ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ।"
+# en: I tried it again for {count} second, and I go on
+tried_for.one = "ਮੈਂ {count} ਸਕਿੰਟ ਤੱਕ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕੀਤੀ, ਅਤੇ ਹੁਣ ਅੱਗੇ ਵਧ ਰਿਹਾ ਹਾਂ"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "ਮੈਂ {count} ਸਕਿੰਟਾਂ ਤੱਕ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕੀਤੀ, ਅਤੇ ਹੁਣ ਅੱਗੇ ਵਧ ਰਿਹਾ ਹਾਂ"
 
 # en: I can't hear you: the lid is closed
 lid.short = "ਤੁਹਾਡੀ ਆਵਾਜ਼ ਨਹੀਂ ਆ ਰਹੀ: ਢੱਕਣ ਬੰਦ ਹੈ"
@@ -276,6 +285,8 @@ notes_not_deleted = "Dardo ਆਪਣੇ ਨੋਟ ਮਿਟਾ ਨਹੀਂ ਸ�
 diary_not_deleted = "Dardo ਡਾਇਰੀ ਮਿਟਾ ਨਹੀਂ ਸਕਿਆ: {why}।"
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "Dardo ਕੰਮਾਂ ਦੀ ਪੁਰਾਣੀ ਲਿਸਟ ਮਿਟਾ ਨਹੀਂ ਸਕਿਆ: {why}।"
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "Dardo ਭੇਜੇ ਗਏ ਡਾਟਾ ਦੀ ਸੂਚੀ ਮਿਟਾ ਨਹੀਂ ਸਕਿਆ: {why}।"
 
 # en: Report this
 report_it = "ਇਸਦੀ ਰਿਪੋਰਟ ਕਰੋ"
@@ -332,6 +343,51 @@ installer_does_not_say = "ਉਸਦਾ ਇੰਸਟਾਲਰ ਕਾਰਨ ਨਹ
 says = "Claude Code ਕਹਿੰਦਾ ਹੈ: {said}"
 # en: Claude Code does not say why.
 does_not_say = "Claude Code ਕਾਰਨ ਨਹੀਂ ਦੱਸ ਰਿਹਾ।"
+
+[who_thinks]
+# en: Who thinks
+who = "ਕੌਣ ਸੋਚਦਾ ਹੈ"
+# en: This Mac
+this_mac = "ਇਹ Mac"
+# en: Your server
+your_server = "ਤੁਹਾਡਾ ਸਰਵਰ"
+# en: Others
+others = "ਹੋਰ"
+# en: Choose who thinks.
+choose = "ਚੁਣੋ ਕਿ ਕੌਣ ਸੋਚੇ।"
+# en: Choose
+choose_one = "ਚੁਣੋ"
+
+# en: Needs a paid Claude plan
+needs_claude = "Claude ਦਾ ਪੇਡ ਪਲਾਨ ਚਾਹੀਦਾ ਹੈ"
+# en: Needs Codex, from OpenAI
+needs_codex = "OpenAI ਦਾ Codex ਚਾਹੀਦਾ ਹੈ"
+# en: Needs Ollama
+needs_ollama = "Ollama ਚਾਹੀਦਾ ਹੈ"
+# en: Get it
+get_it = "ਪ੍ਰਾਪਤ ਕਰੋ"
+# en: Your browser did not open. The page is {page}
+no_browser = "ਤੁਹਾਡਾ ਬ੍ਰਾਊਜ਼ਰ ਨਹੀਂ ਖੁੱਲ੍ਹਿਆ। ਪੇਜ ਇਹ ਹੈ: {page}"
+# en: With your {name} plan
+with_plan = "ਆਪਣੇ {name} ਪਲਾਨ ਨਾਲ"
+
+# en: Paste your {name} key
+paste_key = "ਆਪਣੀ {name} key ਪੇਸਟ ਕਰੋ"
+# en: That key does not work. Paste another
+wrong_key = "ਇਹ key ਨਹੀਂ ਚੱਲਦੀ। ਕੋਈ ਹੋਰ ਪੇਸਟ ਕਰੋ"
+# en: Create one
+make_key = "ਨਵੀਂ ਬਣਾਓ"
+# en: Address of your server
+address = "ਤੁਹਾਡੇ ਸਰਵਰ ਦਾ ਪਤਾ"
+# en: No answer. Check the address
+no_answer = "ਕੋਈ ਜਵਾਬ ਨਹੀਂ। ਪਤਾ ਜਾਂਚੋ"
+# en: Which model?
+which_model = "ਕਿਹੜਾ ਮਾਡਲ?"
+
+# en: Find another
+find_another = "ਕੋਈ ਹੋਰ ਲੱਭੋ"
+# en: None is called that
+none_found = "ਇਸ ਨਾਂ ਦਾ ਕੁਝ ਨਹੀਂ ਹੈ"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -427,6 +483,14 @@ steps_of_a_note = "ਨੋਟ ਵਿੱਚ ਲਿਖੇ ਸਟੈੱਪ ਕਰਵ
 # en: Press {drawn_keys} to talk
 to_talk = "ਗੱਲ ਕਰਨ ਲਈ {drawn_keys} ਦਬਾਓ"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "ਵਰਤੋਂ ਦਾ ਗੁਮਨਾਮ ਡਾਟਾ ਭੇਜੋ, ਆਵਾਜ਼, ਸਕ੍ਰੀਨ ਜਾਂ ਟੈਕਸਟ ਤੋਂ ਬਿਨਾਂ"
+# en: Done
+done = "ਹੋ ਗਿਆ"
+# en: Thank you. Change it in **Settings**.
+thanks = "ਧੰਨਵਾਦ। ਇਸਨੂੰ **ਸੈਟਿੰਗਾਂ** ਵਿੱਚ ਬਦਲ ਸਕਦੇ ਹੋ।"
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "ਤੁਹਾਡੀ ਸਕ੍ਰੀਨ ਅਤੇ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਇਸੇ Mac ’ਤੇ ਰਹਿੰਦੀਆਂ ਹਨ।"
@@ -438,6 +502,8 @@ while_live = "ਸੁਣਦੇ ਸਮੇਂ Dardo {to} ਨੂੰ ਇਹ ਚੀਜ
 when_asked = "ਜਦੋਂ ਤੁਸੀਂ ਕੁਝ ਕਰਨ ਲਈ ਕਹਿੰਦੇ ਹੋ, ਤਾਂ Dardo {to} ਨੂੰ ਇਹ ਚੀਜ਼ਾਂ ਭੇਜਦਾ ਹੈ: {what}।"
 # en: Your voice stays on this Mac.
 voice_stays = "ਤੁਹਾਡੀ ਆਵਾਜ਼ ਇਸੇ Mac ’ਤੇ ਰਹਿੰਦੀ ਹੈ।"
+# en: Dardo sends {what} to {to}.
+sends = "Dardo {to} ਨੂੰ ਇਹ ਚੀਜ਼ਾਂ ਭੇਜਦਾ ਹੈ: {what}।"
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "ਲਗਭਗ ਹਰ ਘੰਟੇ Dardo GitHub ਤੋਂ ਪੁੱਛਦਾ ਹੈ ਕਿ ਨਵਾਂ ਵਰਜਨ ਆਇਆ ਹੈ ਜਾਂ ਨਹੀਂ, ਅਤੇ ਸਿਰਫ਼ ਉਹੀ ਵਰਜਨ ਲੈਂਦਾ ਹੈ ਜਿਸ ’ਤੇ Dardo ਬਣਾਉਣ ਵਾਲੇ ਦੇ ਦਸਤਖਤ ਹੋਣ।"
 
@@ -509,14 +575,20 @@ search_history = "ਆਪਣੀ ਹਿਸਟਰੀ ਵਿੱਚ ਖੋਜੋ"
 # en: Back
 back = "ਪਿੱਛੇ ਜਾਓ"
 
+# en: When it listens
+when_it_listens = "Dardo ਕਦੋਂ ਸੁਣੇ"
+# en: All the time
+all_the_time = "ਹਰ ਵੇਲੇ"
+# en: While I hold the keys
+while_i_hold = "ਜਦੋਂ ਤੱਕ ਮੈਂ ਬਟਨ ਦਬਾ ਕੇ ਰੱਖਾਂ"
 # en: Microphone
 microphone = "ਮਾਈਕ੍ਰੋਫ਼ੋਨ"
 # en: System default
 system_default = "ਸਿਸਟਮ ਡਿਫ਼ਾਲਟ"
 # en: One that is not connected
 not_connected = "ਜੋ ਹੁਣ ਕਨੈਕਟ ਨਹੀਂ ਹੈ"
-# en: Work behind my windows
-works_behind = "ਮੇਰੀਆਂ ਵਿੰਡੋਆਂ ਦੇ ਪਿੱਛੇ ਕੰਮ ਕਰੋ"
+# en: Let me use my Mac while it works
+works_behind = "ਇਸਦੇ ਕੰਮ ਕਰਦਿਆਂ ਮੈਨੂੰ Mac ਵਰਤਣ ਦਿਓ"
 # en: Text size of answers
 text_size = "ਜਵਾਬਾਂ ਦੀ ਲਿਖਤ ਦਾ ਆਕਾਰ"
 # en: Standard
@@ -549,6 +621,8 @@ in_screenshots = "ਸਕ੍ਰੀਨਸ਼ਾਟ ਅਤੇ ਰਿਕਾਰਡਿ
 language = "ਭਾਸ਼ਾ"
 # en: As this Mac
 as_this_mac = "ਇਸ Mac ਦੀ ਭਾਸ਼ਾ"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "ਇਹ ਤੁਹਾਡੀਆਂ ਵਿੰਡੋਆਂ ਦੇ ਪਿੱਛੇ ਕੰਮ ਕਰਦਾ ਹੈ, ਅਤੇ ਪੂਰਾ ਹੋਣ ’ਤੇ ਤੁਹਾਨੂੰ ਦੱਸਦਾ ਹੈ।"
 
 # en: When it sends, deletes or closes
 when_it_acts = "ਜਦੋਂ ਇਹ ਕੁਝ ਭੇਜੇ, ਮਿਟਾਏ ਜਾਂ ਬੰਦ ਕਰੇ"
@@ -595,6 +669,31 @@ what_is_sent = "ਕੀ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ"
 read = "ਪੜ੍ਹੋ"
 # en: Read what is sent
 read_what_is_sent = "ਪੜ੍ਹੋ ਕਿ ਕੀ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ"
+# en: Send anonymous usage data
+usage = "ਵਰਤੋਂ ਦਾ ਗੁਮਨਾਮ ਡਾਟਾ ਭੇਜੋ"
+# en: The data that was sent
+was_sent = "ਜੋ ਡਾਟਾ ਭੇਜਿਆ ਗਿਆ"
+# en: See
+see = "ਦੇਖੋ"
+# en: See the data that was sent
+see_what_was_sent = "ਜੋ ਡਾਟਾ ਭੇਜਿਆ ਗਿਆ, ਉਹ ਦੇਖੋ"
+
+# en: Data sent
+sent = "ਭੇਜਿਆ ਗਿਆ ਡਾਟਾ"
+# en: An example
+for_example = "ਇੱਕ ਉਦਾਹਰਨ"
+# en: Something you asked for, done
+got_done = "ਤੁਹਾਡਾ ਕਿਹਾ ਕੰਮ, ਹੋ ਗਿਆ"
+# en: Something you asked for, not done
+failed = "ਤੁਹਾਡਾ ਕਿਹਾ ਕੰਮ, ਨਹੀਂ ਹੋਇਆ"
+# en: Something you asked for, stopped
+was_stopped = "ਤੁਹਾਡਾ ਕਿਹਾ ਕੰਮ, ਰੋਕਿਆ ਗਿਆ"
+# en: Something you asked for, with a question
+had_a_question = "ਤੁਹਾਡਾ ਕਿਹਾ ਕੰਮ, ਇੱਕ ਸਵਾਲ ਨਾਲ"
+# en: Dardo was open
+was_there = "Dardo ਖੁੱਲ੍ਹਾ ਸੀ"
+# en: What you wrote to Dardo
+from_them = "ਤੁਸੀਂ Dardo ਨੂੰ ਜੋ ਲਿਖਿਆ"
 
 # en: Add a word
 add_a_word = "ਕੋਈ ਸ਼ਬਦ ਜੋੜੋ"
@@ -686,6 +785,8 @@ twice = "{key} ਦੋ ਵਾਰ"
 
 # en: Mute and unmute
 mutes = "ਮਿਊਟ ਅਤੇ ਅਨਮਿਊਟ ਕਰੋ"
+# en: Hold to talk
+holds = "ਬੋਲਣ ਲਈ ਦਬਾ ਕੇ ਰੱਖੋ"
 # en: Other keys…
 others = "ਹੋਰ ਬਟਨ…"
 # en: Press {drawn_keys}
@@ -696,6 +797,12 @@ cancel = "ਰੱਦ ਕਰੋ"
 how_with_control = "ਮਿਊਟ ਕਰਨ ਲਈ Control ਦੋ ਵਾਰ ਦਬਾਓ, ਅਤੇ ਅਨਮਿਊਟ ਕਰਨ ਲਈ ਫਿਰ ਦੋ ਵਾਰ। ਮਿਊਟ ਹੁੰਦਿਆਂ ਸਿਰਫ਼ ਇੱਕ ਗੱਲ ਕਹਿਣੀ ਹੋਵੇ, ਤਾਂ ਦੂਜੀ ਵਾਰ ਉਸਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ।"
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "ਮਿਊਟ ਕਰਨ ਲਈ {keys} ਦਬਾਓ, ਅਤੇ ਅਨਮਿਊਟ ਕਰਨ ਲਈ ਇੱਕ ਵਾਰ ਫਿਰ। ਮਿਊਟ ਹੁੰਦਿਆਂ ਸਿਰਫ਼ ਇੱਕ ਗੱਲ ਕਹਿਣੀ ਹੋਵੇ, ਤਾਂ ਉਨ੍ਹਾਂ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ।"
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "ਬੋਲਣ ਲਈ Control ਦੋ ਵਾਰ ਦਬਾਓ ਅਤੇ ਦਬਾ ਕੇ ਰੱਖੋ।"
+# en: Press {keys} and hold to talk.
+how_to_hold = "ਬੋਲਣ ਲਈ {keys} ਦਬਾਓ ਅਤੇ ਦਬਾ ਕੇ ਰੱਖੋ।"
+# en: Press {drawn_keys} and hold to talk
+to_hold = "ਬੋਲਣ ਲਈ {drawn_keys} ਦਬਾਓ ਅਤੇ ਦਬਾ ਕੇ ਰੱਖੋ"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "ਇਨ੍ਹਾਂ ਨਾਲ ਕੋਈ ਹੋਰ ਬਟਨ ਵੀ ਦਬਾਓ, ਜਿਵੇਂ Space ਜਾਂ ਕੋਈ ਅੱਖਰ।"
@@ -711,6 +818,7 @@ are_of_macos = "macOS {does} ਲਈ {keys} ਵਰਤਦਾ ਹੈ।"
 dictates = "Control ਦੋ ਵਾਰ ਦਬਾਉਣ ’ਤੇ macOS ਆਪਣੀ ਡਿਕਟੇਸ਼ਨ ਸ਼ੁਰੂ ਕਰਦਾ ਹੈ। ਹੋਰ ਬਟਨ ਚੁਣੋ, ਜਾਂ ਉਸਨੂੰ System Settings > Keyboard ਵਿੱਚ ਬੰਦ ਕਰੋ।"
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "ਕੋਈ ਹੋਰ ਐਪ {keys} ਵਰਤ ਰਹੀ ਹੈ। ਹੋਰ ਬਟਨ ਚੁਣੋ।"
+
 # en: These keys are taken
 not_free = "ਇਹ ਬਟਨ ਵਰਤੋਂ ਵਿੱਚ ਹਨ"
 # en: macOS uses {keys}
@@ -1006,6 +1114,8 @@ erased = "ਇੱਕ ਡਰਾਇੰਗ ਮਿਟਾਈ"
 cleared = "ਸਾਰੀਆਂ ਡਰਾਇੰਗਾਂ ਮਿਟਾਈਆਂ"
 # en: Wrote a report on GitHub, for you to send
 reported = "GitHub ’ਤੇ ਰਿਪੋਰਟ ਲਿਖੀ, ਜੋ ਤੁਸੀਂ ਭੇਜਣੀ ਹੈ"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "Dardo ਬਣਾਉਣ ਵਾਲਿਆਂ ਨੂੰ ਲਿਖਿਆ, ਜੋ ਤੁਸੀਂ ਭੇਜਣਾ ਹੈ"
 
 # en: Wrote what is no command: {line}
 no_command = "ਅਜਿਹਾ ਕੁਝ ਲਿਖਿਆ, ਜੋ ਕਮਾਂਡ ਨਹੀਂ ਹੈ: {line}"
@@ -1164,6 +1274,69 @@ go_on.one = "{who} ਨੂੰ {app} ’ਤੇ {text} ਭੇਜ ਦਿੱਤਾ �
 go_on.other = "{who} ਨੂੰ {app} ’ਤੇ {text} {count} ਵਾਰ ਭੇਜ ਚੁੱਕਾ ਹਾਂ। ਬਿਨਾਂ ਪੁੱਛੇ ਭੇਜਦਾ ਰਹਾਂ?"
 # en: a text about {what}
 new_words = "{what} ਬਾਰੇ ਮੈਸੇਜ"
+# en: To {who}
+card_to = "{who} ਨੂੰ"
+# en: Every {time} without asking, until you stop it.
+card_on = "ਬਿਨਾਂ ਪੁੱਛੇ ਹਰ {time} ਬਾਅਦ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਨਾ ਰੋਕੋ।"
+# en: Every {time} without asking, until {end}.
+card_until.other = "ਬਿਨਾਂ ਪੁੱਛੇ ਹਰ {time} ਬਾਅਦ, {end} ਵਜੇ ਤੱਕ।"
+# en: Every {time} without asking, until {what}.
+card_until_so = "ਬਿਨਾਂ ਪੁੱਛੇ ਹਰ {time} ਬਾਅਦ, ਜਦੋਂ ਤੱਕ {what} ਨਾ ਦਿਸੇ।"
+# en: Once, without asking.
+card_times.one = "ਬਿਨਾਂ ਪੁੱਛੇ, ਇੱਕ ਵਾਰ।"
+# en: {count} times, every {time}, without asking.
+card_times.other = "ਬਿਨਾਂ ਪੁੱਛੇ ਕੁੱਲ {count} ਵਾਰ, ਹਰ {time} ਬਾਅਦ ਇੱਕ ਵਾਰ।"
+# en: Without asking, once I see {what}.
+card_once_so = "ਬਿਨਾਂ ਪੁੱਛੇ, ਜਿਵੇਂ ਹੀ {what} ਦਿਸੇ।"
+# en: Without asking, each time I see {what}.
+card_each_so = "ਬਿਨਾਂ ਪੁੱਛੇ, ਹਰ ਵਾਰ ਜਦੋਂ {what} ਦਿਸੇ।"
+# en: After one message I ask you whether to go on.
+card_asks_again.one = "{count} ਮੈਸੇਜ ਤੋਂ ਬਾਅਦ ਪੁੱਛਾਂਗਾ ਕਿ ਅੱਗੇ ਭੇਜਾਂ ਜਾਂ ਨਹੀਂ।"
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "{count} ਮੈਸੇਜਾਂ ਤੋਂ ਬਾਅਦ ਪੁੱਛਾਂਗਾ ਕਿ ਅੱਗੇ ਭੇਜਾਂ ਜਾਂ ਨਹੀਂ।"
+# en: Send it?
+card_asks = "ਭੇਜ ਦਿਆਂ?"
+# en: I have sent it once.
+card_sent.one = "ਮੈਂ ਇਹ ਇੱਕ ਵਾਰ ਭੇਜ ਚੁੱਕਾ ਹਾਂ।"
+# en: I have sent it {count} times.
+card_sent.other = "ਮੈਂ ਇਹ {count} ਵਾਰ ਭੇਜ ਚੁੱਕਾ ਹਾਂ।"
+# en: Go on without asking?
+card_goes_on = "ਬਿਨਾਂ ਪੁੱਛੇ ਭੇਜਦਾ ਰਹਾਂ?"
+# en: A text about {what}
+card_new_words = "{what} ਬਾਰੇ ਮੈਸੇਜ"
+
+# en: Waiting
+watches = "ਉਡੀਕ"
+# en: I tell you when the download is done
+waits_download = "ਡਾਊਨਲੋਡ ਪੂਰਾ ਹੋਣ ’ਤੇ ਦੱਸਾਂਗਾ"
+# en: I tell you when the tests are done
+waits_tests = "ਟੈਸਟ ਪੂਰੇ ਹੋਣ ’ਤੇ ਦੱਸਾਂਗਾ"
+# en: I tell you when {name} is done
+waits = "{name} ਦਾ ਕੰਮ ਪੂਰਾ ਹੋਣ ’ਤੇ ਦੱਸਾਂਗਾ"
+# en: {waits}. Then: {then}
+and_then = "{waits}। ਫਿਰ: {then}"
+# en: The download is done
+over_download = "ਡਾਊਨਲੋਡ ਪੂਰਾ ਹੋ ਗਿਆ"
+# en: The tests are done
+over_tests = "ਟੈਸਟ ਪੂਰੇ ਹੋ ਗਏ"
+# en: {name} is done
+over = "{name} ਦਾ ਕੰਮ ਪੂਰਾ ਹੋ ਗਿਆ"
+# en: It is over
+is_over = "ਇਹ ਪੂਰਾ ਹੋ ਗਿਆ"
+# en: It ended with an error: {name}
+failed = "ਗੜਬੜ ਹੋਣ ਕਰਕੇ ਬੰਦ ਹੋ ਗਿਆ: {name}"
+# en: It was stopped before its end: {name}
+cut_short = "ਪੂਰਾ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ ਰੋਕਿਆ ਗਿਆ: {name}"
+# en: It is over: {name}
+ended = "ਇਹ ਬੰਦ ਹੋ ਗਿਆ: {name}"
+# en: It is done, or it asks you something: {name}
+rests = "ਕੰਮ ਪੂਰਾ ਹੋ ਗਿਆ, ਜਾਂ ਤੁਹਾਨੂੰ ਕੁਝ ਪੁੱਛ ਰਿਹਾ ਹੈ: {name}"
+# en: It is stuck: {name}
+still = "ਇਹ ਅਟਕ ਗਿਆ ਹੈ: {name}"
+# en: Which one?
+which = "ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕਿਹੜਾ?"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "ਇਹ ਆਪਣੇ ਆਪ ਪੂਰਾ ਨਹੀਂ ਹੁੰਦਾ: {name}। ਮੈਂ ਕਿਸ ਦੀ ਉਡੀਕ ਕਰਾਂ?"
 
 [asks]
 # en: Close this tab
@@ -1526,6 +1699,10 @@ also = "ਹੋਰ ਨਾਂ"
 opens = "ਖੋਲ੍ਹੋ"
 # en: until
 until = "ਕਦੋਂ ਤੱਕ"
+# en: Saving
+saving = "ਸੇਵ ਹੋ ਰਿਹਾ ਹੈ"
+# en: Saved: {what}
+saved = "ਸੇਵ ਹੋ ਗਿਆ: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1617,6 +1794,11 @@ nothing_failed = "ਕੋਈ ਗੜਬੜ ਨਹੀਂ ਹੋਈ, ਇਸ ਲਈ �
 # en: It’s public. Read it, then press Create.
 read_the_report = "ਇਹ ਸਾਰਿਆਂ ਨੂੰ ਦਿਸੇਗਾ। ਪਹਿਲਾਂ ਪੜ੍ਹੋ, ਫਿਰ Create ਦਬਾਓ।"
 
+# en: Send to Dardo
+send_to_dardo = "Dardo ਨੂੰ ਭੇਜੋ"
+# en: Sent. Thanks.
+sent_to_dardo = "ਭੇਜ ਦਿੱਤਾ। ਧੰਨਵਾਦ।"
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "ਬਹੁਤ ਸਮਾਂ ਲੱਗ ਰਿਹਾ ਸੀ, ਇਸ ਲਈ ਰੁਕ ਗਿਆ"
@@ -1638,6 +1820,8 @@ not_heard = "ਮੈਂ ਉਹ ਗੱਲ ਸੁਣ ਨਹੀਂ ਸਕਿਆ"
 only_a_script = "ਇਹ ਮਾਡਲ ਬੱਸ ਇੱਕ ਸਕ੍ਰਿਪਟ ਚਲਾਉਂਦਾ ਹੈ"
 # en: That did not work
 did_not_work = "ਇਹ ਕੰਮ ਨਹੀਂ ਹੋ ਸਕਿਆ"
+# en: That has been closed since
+is_closed = "ਇੰਨੇ ਵਿੱਚ ਉਹ ਬੰਦ ਹੋ ਗਿਆ ਹੈ"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1655,6 +1839,8 @@ no_sign_in = "ਕਿਸੇ ਨੇ {name} ਵਿੱਚ ਸਾਈਨ ਇਨ ਨਹ
 
 # en: {name} needs a key.
 no_key = "{name} ਲਈ API key ਚਾਹੀਦੀ ਹੈ।"
+# en: Give it one in the settings, under {page}.
+give_key = "ਇਸਨੂੰ ਸੈਟਿੰਗਾਂ ਦੇ “{page}” ਪੇਜ ’ਤੇ ਪਾਓ।"
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "ਟਰਮੀਨਲ ਵਿੱਚ {command} ਟਾਈਪ ਕਰੋ, ਫਿਰ Dardo ਰੀਸਟਾਰਟ ਕਰੋ।"
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1707,6 +1893,8 @@ no_room = "{model} ਮਾਡਲ ਵਿੱਚ ਇੰਨੀ ਥਾਂ ਨਹੀਂ
 more_room = "ਜਿਸ ਪ੍ਰੋਗਰਾਮ ਵਿੱਚ ਮਾਡਲ ਚੱਲਦਾ ਹੈ, ਉੱਥੇ ਉਸਨੂੰ 20,000 ਜਾਂ ਇਸ ਤੋਂ ਵੱਧ context length ਨਾਲ ਲੋਡ ਕਰੋ।"
 # en: To see which there are, type {command} in a terminal.
 see_models = "ਕਿਹੜੇ ਮਾਡਲ ਮੌਜੂਦ ਹਨ, ਇਹ ਦੇਖਣ ਲਈ ਟਰਮੀਨਲ ਵਿੱਚ {command} ਟਾਈਪ ਕਰੋ।"
+# en: Take another one in the settings, under {page}.
+take_another = "ਸੈਟਿੰਗਾਂ ਦੇ “{page}” ਪੇਜ ’ਤੇ ਕੋਈ ਹੋਰ ਚੁਣੋ।"
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "{name} ਵਿੱਚ ਅਜਿਹਾ ਕੋਈ ਮਾਡਲ ਨਹੀਂ ਹੈ ਜੋ ਤਸਵੀਰਾਂ ਦੇਖ ਸਕੇ, ਜਦਕਿ Dardo ਨੇ ਉਸਨੂੰ ਸਕ੍ਰੀਨ ਦਿਖਾਉਣੀ ਹੁੰਦੀ ਹੈ।"
 # en: To get one, type {command} in a terminal.
@@ -1718,6 +1906,8 @@ write_model = "{name} ਤੋਂ ਪਤਾ ਨਹੀਂ ਲੱਗਦਾ ਕਿ �
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} ਲਈ ਇੱਕ ਪਤਾ ਚਾਹੀਦਾ ਹੈ, ਜੋ {example} ਵਰਗਾ ਹੁੰਦਾ ਹੈ।"
+# en: Write it in the settings, under {page}.
+give_address = "ਇਸਨੂੰ ਸੈਟਿੰਗਾਂ ਦੇ “{page}” ਪੇਜ ’ਤੇ ਲਿਖੋ।"
 # en: That is no address. One looks like {example}.
 is_no_address = "ਇਹ ਸਹੀ ਪਤਾ ਨਹੀਂ ਹੈ। ਪਤਾ {example} ਵਰਗਾ ਹੁੰਦਾ ਹੈ।"
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1761,6 +1951,9 @@ not_kept = "{name} ਤੋਂ ਜਵਾਬ ਆ ਰਿਹਾ ਹੈ, ਪਰ Dardo 
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "{name} ਵਿੱਚ ਹਰ ਸਟੈੱਪ ’ਤੇ ਪੂਰੀ ਗੱਲਬਾਤ ਦੇ ਪੈਸੇ ਦੁਬਾਰਾ ਲੱਗਦੇ ਹਨ।"
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "Dardo ਸੋਚਣ ਲਈ {name} ਦੀ ਮਦਦ ਲੈਂਦਾ ਹੈ। ਆਪਣੇ {plan} ਪਲਾਨ ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ।"
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1843,6 +2036,8 @@ erase = "ਇਹ ਡਰਾਇੰਗ ਮਿਟਾਓ"
 erase_in_window = "ਇਸ ਵਿੰਡੋ ਦੀਆਂ ਡਰਾਇੰਗਾਂ ਮਿਟਾਓ"
 # en: Erase all drawings
 erase_all = "ਸਾਰੀਆਂ ਡਰਾਇੰਗਾਂ ਮਿਟਾਓ"
+# en: Opens your browser, where you sign in
+opens_sign_in = "ਤੁਹਾਡਾ ਬ੍ਰਾਊਜ਼ਰ ਖੋਲ੍ਹਦਾ ਹੈ, ਜਿੱਥੇ ਤੁਸੀਂ ਸਾਈਨ ਇਨ ਕਰਦੇ ਹੋ"
 
 [spoken]
 # en: Dardo: {says}

@@ -106,6 +106,7 @@ tokens_cached = "{tokens} de lo que leyó estaban en la caché."
 tokens_price = "A precios de API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "A precios de API. Tu plan lo cubre."
+
 # en: Not working
 not_working = "No funciona"
 # en: Signed out of {name}
@@ -823,6 +824,7 @@ are_of_macos = "macOS usa {keys} para {does}."
 dictates = "Con Control dos veces, macOS abre su propio dictado. Elige otras teclas, o quítalo en Ajustes del Sistema > Teclado."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Otra app usa {keys}. Elige otras teclas."
+
 # en: These keys are taken
 not_free = "Estas teclas ya se usan"
 # en: macOS uses {keys}

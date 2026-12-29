@@ -100,6 +100,7 @@ tokens_cached = "Okuduklarının {tokens} kadarı önbellekten geldi."
 tokens_price = "API fiyatlarıyla."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "API fiyatlarıyla. Aboneliğiniz bunu kapsıyor."
+
 # en: Not working
 not_working = "Çalışmıyor"
 # en: Signed out of {name}
@@ -178,6 +179,14 @@ stopped = "Dardo durdu"
 stopped_because.none = "Dardo durdu. Kendiliğinden yeniden başlar."
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardo durdu. {why} Kendiliğinden yeniden başlar."
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}. Bu değişmezse Dardo’dan çıkın ve yeniden açın."
+# en: I tried it again for {count} second, and I go on
+tried_for.one = "{count} saniye boyunca yeniden denedim ve devam ediyorum"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "{count} saniye boyunca yeniden denedim ve devam ediyorum"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Sizi duyamıyorum: kapak kapalı"
@@ -276,6 +285,8 @@ notes_not_deleted = "Dardo kendi notlarını silemiyor: {why}."
 diary_not_deleted = "Dardo kendi günlüğünü silemiyor: {why}."
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "Dardo eski görev listesini silemiyor: {why}."
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "Dardo gönderilenlerin listesini silemiyor: {why}."
 
 # en: Report this
 report_it = "Bunu bildir"
@@ -332,6 +343,51 @@ installer_does_not_say = "Yükleyici nedenini söylemiyor."
 says = "Claude Code şunu diyor: {said}"
 # en: Claude Code does not say why.
 does_not_say = "Claude Code nedenini söylemiyor."
+
+[who_thinks]
+# en: Who thinks
+who = "Kim düşünüyor"
+# en: This Mac
+this_mac = "Bu Mac"
+# en: Your server
+your_server = "Sunucunuz"
+# en: Others
+others = "Diğerleri"
+# en: Choose who thinks.
+choose = "Kimin düşüneceğini seçin."
+# en: Choose
+choose_one = "Seç"
+
+# en: Needs a paid Claude plan
+needs_claude = "Ücretli bir Claude aboneliği gerekiyor"
+# en: Needs Codex, from OpenAI
+needs_codex = "OpenAI’nin Codex’i gerekiyor"
+# en: Needs Ollama
+needs_ollama = "Ollama gerekiyor"
+# en: Get it
+get_it = "Al"
+# en: Your browser did not open. The page is {page}
+no_browser = "Tarayıcınız açılmadı. Sayfa: {page}"
+# en: With your {name} plan
+with_plan = "{name} aboneliğinizle"
+
+# en: Paste your {name} key
+paste_key = "{name} anahtarınızı yapıştırın"
+# en: That key does not work. Paste another
+wrong_key = "Anahtar geçersiz. Başkasını yapıştırın"
+# en: Create one
+make_key = "Oluştur"
+# en: Address of your server
+address = "Sunucunuzun adresi"
+# en: No answer. Check the address
+no_answer = "Yanıt yok. Adresi kontrol edin"
+# en: Which model?
+which_model = "Hangi model?"
+
+# en: Find another
+find_another = "Başkasını bul"
+# en: None is called that
+none_found = "Bu adda biri yok"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -427,6 +483,14 @@ steps_of_a_note = "Adımların yazılı olduğu bir not açın ve “do what thi
 # en: Press {drawn_keys} to talk
 to_talk = "Konuşmak için şuna basın: {drawn_keys}"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "Ses, ekran ya da metin olmadan anonim kullanım verileri gönder"
+# en: Done
+done = "Bitti"
+# en: Thank you. Change it in **Settings**.
+thanks = "Teşekkürler. Bunu **Ayarlar** bölümünde değiştirebilirsiniz."
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "Ekranınız ve sesiniz bu Mac’te kalır."
@@ -438,6 +502,8 @@ while_live = "Dinleme açıkken {to}, Dardo’dan şunları alır: {what}."
 when_asked = "Siz bir şey istediğinizde {to}, Dardo’dan şunları alır: {what}."
 # en: Your voice stays on this Mac.
 voice_stays = "Sesiniz bu Mac’te kalır."
+# en: Dardo sends {what} to {to}.
+sends = "{to}, Dardo’dan şunları alır: {what}."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "Dardo yaklaşık saatte bir GitHub’a daha yeni bir sürüm olup olmadığını sorar ve yalnızca geliştiricisinin imzaladığı sürümü alır."
 
@@ -509,6 +575,12 @@ search_history = "Geçmişinizde ara"
 # en: Back
 back = "Geri"
 
+# en: When it listens
+when_it_listens = "Sizi ne zaman dinler"
+# en: All the time
+all_the_time = "Her zaman"
+# en: While I hold the keys
+while_i_hold = "Ben tuşları basılı tutarken"
 # en: Microphone
 microphone = "Mikrofon"
 # en: System default
@@ -595,6 +667,31 @@ what_is_sent = "Neler gönderiliyor"
 read = "Oku"
 # en: Read what is sent
 read_what_is_sent = "Nelerin gönderildiğini oku"
+# en: Send anonymous usage data
+usage = "Anonim kullanım verileri gönder"
+# en: The data that was sent
+was_sent = "Gönderilen veriler"
+# en: See
+see = "Gör"
+# en: See the data that was sent
+see_what_was_sent = "Gönderilen verileri gör"
+
+# en: Data sent
+sent = "Gönderilen veriler"
+# en: An example
+for_example = "Bir örnek"
+# en: Something you asked for, done
+got_done = "İstediğiniz bir şey, yapıldı"
+# en: Something you asked for, not done
+failed = "İstediğiniz bir şey, yapılamadı"
+# en: Something you asked for, stopped
+was_stopped = "İstediğiniz bir şey, durduruldu"
+# en: Something you asked for, with a question
+had_a_question = "İstediğiniz bir şey, bir soruyla"
+# en: Dardo was open
+was_there = "Dardo açıktı"
+# en: What you wrote to Dardo
+from_them = "Dardo’ya yazdıklarınız"
 
 # en: Add a word
 add_a_word = "Sözcük ekle"
@@ -686,6 +783,8 @@ twice = "İki kez {key}"
 
 # en: Mute and unmute
 mutes = "Dinlemeyi kapat ve aç"
+# en: Hold to talk
+holds = "Konuşmak için basılı tutun"
 # en: Other keys…
 others = "Başka tuşlar…"
 # en: Press {drawn_keys}
@@ -696,6 +795,12 @@ cancel = "Vazgeç"
 how_with_control = "Dinlemeyi kapatmak için Control tuşuna iki kez basın, açmak için yine iki kez. Dinleme kapalıyken tek bir şey söylemek için ikinci basışta basılı tutun."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Dinlemeyi kapatmak için {keys} tuşlarına basın, açmak için bir kez daha. Dinleme kapalıyken tek bir şey söylemek için bu tuşları basılı tutun."
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "Control tuşuna iki kez basın ve konuşurken basılı tutun."
+# en: Press {keys} and hold to talk.
+how_to_hold = "{keys} tuşlarına basın ve konuşurken basılı tutun."
+# en: Press {drawn_keys} and hold to talk
+to_hold = "Şuna basın ve konuşurken basılı tutun: {drawn_keys}"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Bunlarla birlikte başka bir tuşa da basın, örneğin Boşluk tuşuna ya da bir harfe."
@@ -711,6 +816,7 @@ are_of_macos = "macOS, {keys} tuşlarını {does} için kullanır."
 dictates = "macOS, Control tuşuna iki kez basılınca kendi Dikte özelliğini başlatır. Başka tuşlar seçin ya da bunu Sistem Ayarları > Klavye bölümünde kapatın."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Başka bir uygulama {keys} tuşlarını kullanıyor. Başka tuşlar seçin."
+
 # en: These keys are taken
 not_free = "Bu tuşlar kullanılıyor"
 # en: macOS uses {keys}
@@ -1006,6 +1112,8 @@ erased = "Bir çizimi sildi"
 cleared = "Çizimleri sildi"
 # en: Wrote a report on GitHub, for you to send
 reported = "GitHub’da, sizin göndermeniz için bir rapor yazdı"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "Dardo’yu yapanlara yazdı, göndermek size kaldı"
 
 # en: Wrote what is no command: {line}
 no_command = "Komut olmayan bir şey yazdı: {line}"
@@ -1164,6 +1272,69 @@ go_on.one = "{text} gönderildi ({app}, alıcı: {who}). Sormadan devam edeyim m
 go_on.other = "{text} {count} kez gönderildi ({app}, alıcı: {who}). Sormadan devam edeyim mi?"
 # en: a text about {what}
 new_words = "{what} hakkında bir mesaj"
+# en: To {who}
+card_to = "Alıcı: {who}"
+# en: Every {time} without asking, until you stop it.
+card_on = "Siz durdurana kadar sormadan, {time} arayla."
+# en: Every {time} without asking, until {end}.
+card_until.other = "Saat {end} olana kadar sormadan, {time} arayla."
+# en: Every {time} without asking, until {what}.
+card_until_so = "{what} görülene kadar sormadan, {time} arayla."
+# en: Once, without asking.
+card_times.one = "Bir kez, sormadan."
+# en: {count} times, every {time}, without asking.
+card_times.other = "{count} kez, {time} arayla, sormadan."
+# en: Without asking, once I see {what}.
+card_once_so = "{what} görülünce, sormadan."
+# en: Without asking, each time I see {what}.
+card_each_so = "{what} her görüldüğünde, sormadan."
+# en: After one message I ask you whether to go on.
+card_asks_again.one = "Bir mesajdan sonra devam edeyim mi diye sorarım."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "{count} mesajdan sonra devam edeyim mi diye sorarım."
+# en: Send it?
+card_asks = "Göndereyim mi?"
+# en: I have sent it once.
+card_sent.one = "Bir kez gönderdim."
+# en: I have sent it {count} times.
+card_sent.other = "{count} kez gönderdim."
+# en: Go on without asking?
+card_goes_on = "Sormadan devam edeyim mi?"
+# en: A text about {what}
+card_new_words = "{what} hakkında bir mesaj"
+
+# en: Waiting
+watches = "bekliyorum"
+# en: I tell you when the download is done
+waits_download = "İndirme bitince size söylerim"
+# en: I tell you when the tests are done
+waits_tests = "Testler bitince size söylerim"
+# en: I tell you when {name} is done
+waits = "{name} bitirince size söylerim"
+# en: {waits}. Then: {then}
+and_then = "{waits}. Sonra: {then}"
+# en: The download is done
+over_download = "İndirme bitti"
+# en: The tests are done
+over_tests = "Testler bitti"
+# en: {name} is done
+over = "{name} bitirdi"
+# en: It is over
+is_over = "Bitti"
+# en: It ended with an error: {name}
+failed = "Bir hatayla bitti: {name}"
+# en: It was stopped before its end: {name}
+cut_short = "Bitmeden durduruldu: {name}"
+# en: It is over: {name}
+ended = "Bitti: {name}"
+# en: It is done, or it asks you something: {name}
+rests = "Bitti ya da size bir şey soruyor: {name}"
+# en: It is stuck: {name}
+still = "İlerlemiyor: {name}"
+# en: Which one?
+which = "Hangisi?"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "Bu kendiliğinden bitmez: {name}. Neyi bekleyeyim?"
 
 [asks]
 # en: Close this tab
@@ -1526,6 +1697,10 @@ also = "diğer adları"
 opens = "açar"
 # en: until
 until = "son gün"
+# en: Saving
+saving = "Kaydediliyor"
+# en: Saved: {what}
+saved = "Kaydedildi: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1617,6 +1792,11 @@ nothing_failed = "Başarısız olan bir şey yok, bu yüzden bir şey göndermiy
 # en: It’s public. Read it, then press Create.
 read_the_report = "Rapor herkese açık. Okuyun, sonra Create düğmesine basın."
 
+# en: Send to Dardo
+send_to_dardo = "Dardo’ya gönder"
+# en: Sent. Thanks.
+sent_to_dardo = "Gönderildi. Teşekkürler."
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "Çok uzun sürdü, bu yüzden durdum"
@@ -1655,6 +1835,8 @@ no_sign_in = "{name} programına kimse giriş yapmamış. Terminale {command} ya
 
 # en: {name} needs a key.
 no_key = "{name} için bir API anahtarı gerekiyor."
+# en: Give it one in the settings, under {page}.
+give_key = "Ayarlarda, {page} sayfasında girin."
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "Terminale {command} yazın, sonra Dardo’yu yeniden başlatın."
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1707,6 +1889,8 @@ no_room = "{model} modelinde Dardo’nun ona ilettiği her şey için yeterli ye
 more_room = "Modeli, çalıştığı programda en az 20.000 bağlam uzunluğuyla (Context Length) yükleyin."
 # en: To see which there are, type {command} in a terminal.
 see_models = "Hangi modellerin bulunduğunu görmek için terminale {command} yazın."
+# en: Take another one in the settings, under {page}.
+take_another = "Ayarlarda, {page} sayfasında başka birini seçin."
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "{name} üzerinde görüntü kabul eden bir model yok; oysa Dardo modele ekranı göstermek zorunda."
 # en: To get one, type {command} in a terminal.
@@ -1718,6 +1902,8 @@ write_model = "{name} orada hangi modelleriniz olduğunu söylemiyor. Birinin ad
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} için {example} gibi bir adres gerekiyor."
+# en: Write it in the settings, under {page}.
+give_address = "Ayarlarda, {page} sayfasında yazın."
 # en: That is no address. One looks like {example}.
 is_no_address = "Bu bir adres değil. Bir adres {example} gibi görünür."
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1761,6 +1947,9 @@ not_kept = "{name} yanıt veriyor, ama Dardo seçiminizi kaydedemedi. {why}"
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "{name} her adımda konuşmanın tamamı için yeniden ücret alıyor."
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "Dardo, {name} ile düşünür. {plan} aboneliğinizle giriş yapın."
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1843,6 +2032,8 @@ erase = "Bu çizimi sil"
 erase_in_window = "Bu penceredeki çizimleri sil"
 # en: Erase all drawings
 erase_all = "Tüm çizimleri sil"
+# en: Opens your browser, where you sign in
+opens_sign_in = "Giriş yapmanız için tarayıcınızı açar"
 
 [spoken]
 # en: Dardo: {says}

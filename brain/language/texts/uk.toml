@@ -101,6 +101,7 @@ tokens_cached = "Із прочитаного {tokens} взято з кешу."
 tokens_price = "За цінами API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "За цінами API. Ваша підписка це покриває."
+
 # en: Not working
 not_working = "Не працює"
 # en: Signed out of {name}
@@ -181,6 +182,16 @@ stopped = "Dardo зупинився"
 stopped_because.none = "Dardo зупинився. Він знову запуститься сам."
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardo зупинився. {why} Він знову запуститься сам."
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}. Якщо це не зміниться, закрийте Dardo й відкрийте знову."
+# en: I tried it again for {count} second, and I go on
+tried_for.one = "Я пробував ще раз {count} секунду й продовжую"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.few = "Я пробував ще раз {count} секунди й продовжую"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "Я пробував ще раз {count} секунд і продовжую"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Не чую вас: кришку закрито"
@@ -279,6 +290,8 @@ notes_not_deleted = "Dardo не вдалося видалити свої нот�
 diary_not_deleted = "Dardo не вдалося видалити щоденник: {why}."
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "Dardo не вдалося видалити старий список завдань: {why}."
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "Dardo не вдалося видалити список надісланого: {why}."
 
 # en: Report this
 report_it = "Повідомити про це"
@@ -335,6 +348,51 @@ installer_does_not_say = "Інсталятор не повідомляє чом�
 says = "Claude Code повідомляє: {said}"
 # en: Claude Code does not say why.
 does_not_say = "Claude Code не повідомляє чому."
+
+[who_thinks]
+# en: Who thinks
+who = "Хто думає"
+# en: This Mac
+this_mac = "Цей Mac"
+# en: Your server
+your_server = "Ваш сервер"
+# en: Others
+others = "Інші"
+# en: Choose who thinks.
+choose = "Виберіть, хто думатиме."
+# en: Choose
+choose_one = "Вибрати"
+
+# en: Needs a paid Claude plan
+needs_claude = "Потрібна платна підписка Claude"
+# en: Needs Codex, from OpenAI
+needs_codex = "Потрібен Codex від OpenAI"
+# en: Needs Ollama
+needs_ollama = "Потрібна програма Ollama"
+# en: Get it
+get_it = "Отримати"
+# en: Your browser did not open. The page is {page}
+no_browser = "Браузер не відкрився. Адреса сторінки: {page}"
+# en: With your {name} plan
+with_plan = "З вашою підпискою {name}"
+
+# en: Paste your {name} key
+paste_key = "Вставте свій ключ {name}"
+# en: That key does not work. Paste another
+wrong_key = "Цей ключ не працює. Вставте інший"
+# en: Create one
+make_key = "Створити"
+# en: Address of your server
+address = "Адреса вашого сервера"
+# en: No answer. Check the address
+no_answer = "Немає відповіді. Перевірте адресу"
+# en: Which model?
+which_model = "Яка модель?"
+
+# en: Find another
+find_another = "Знайти інший"
+# en: None is called that
+none_found = "Нічого з такою назвою"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -432,6 +490,14 @@ steps_of_a_note = "Відкрийте нотатку з кроками й ска
 # en: Press {drawn_keys} to talk
 to_talk = "Щоб говорити, натисніть {drawn_keys}"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "Надсилати анонімні дані про використання, без голосу, екрана й тексту"
+# en: Done
+done = "Готово"
+# en: Thank you. Change it in **Settings**.
+thanks = "Дякуємо. Це змінюється в **Параметрах**."
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "Ваш екран і ваш голос лишаються на цьому Mac."
@@ -443,6 +509,8 @@ while_live = "Поки Dardo вас слухає, він надсилає {what}
 when_asked = "Коли ви про щось просите, Dardo надсилає {what}. Кому: {to}."
 # en: Your voice stays on this Mac.
 voice_stays = "Ваш голос лишається на цьому Mac."
+# en: Dardo sends {what} to {to}.
+sends = "Dardo надсилає {what}. Кому: {to}."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "Приблизно раз на годину Dardo запитує в GitHub, чи є новіша версія, і бере лише ту, яку підписав її автор."
 
@@ -514,6 +582,12 @@ search_history = "Пошук в історії"
 # en: Back
 back = "Назад"
 
+# en: When it listens
+when_it_listens = "Коли Dardo вас слухає"
+# en: All the time
+all_the_time = "Увесь час"
+# en: While I hold the keys
+while_i_hold = "Поки я тримаю клавіші"
 # en: Microphone
 microphone = "Мікрофон"
 # en: System default
@@ -604,6 +678,31 @@ what_is_sent = "Що надсилається"
 read = "Читати"
 # en: Read what is sent
 read_what_is_sent = "Читати, що надсилається"
+# en: Send anonymous usage data
+usage = "Надсилати анонімні дані про використання"
+# en: The data that was sent
+was_sent = "Дані, які було надіслано"
+# en: See
+see = "Показати"
+# en: See the data that was sent
+see_what_was_sent = "Показати дані, які було надіслано"
+
+# en: Data sent
+sent = "Надіслані дані"
+# en: An example
+for_example = "Приклад"
+# en: Something you asked for, done
+got_done = "Ваше прохання, виконано"
+# en: Something you asked for, not done
+failed = "Ваше прохання, не виконано"
+# en: Something you asked for, stopped
+was_stopped = "Ваше прохання, зупинено"
+# en: Something you asked for, with a question
+had_a_question = "Ваше прохання, із запитанням"
+# en: Dardo was open
+was_there = "Dardo був відкритий"
+# en: What you wrote to Dardo
+from_them = "Що ви написали в Dardo"
 
 # en: Add a word
 add_a_word = "Додати слово"
@@ -695,6 +794,8 @@ twice = "{key} двічі"
 
 # en: Mute and unmute
 mutes = "Вимкнути й увімкнути мікрофон"
+# en: Hold to talk
+holds = "Утримуйте, щоб говорити"
 # en: Other keys…
 others = "Інші клавіші…"
 # en: Press {drawn_keys}
@@ -705,6 +806,12 @@ cancel = "Скасувати"
 how_with_control = "Натисніть Control двічі, щоб вимкнути мікрофон, і ще двічі, щоб увімкнути. Щоб сказати щось одне, поки він вимкнений, під час другого натискання не відпускайте клавішу."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Натисніть {keys}, щоб вимкнути мікрофон, і ще раз, щоб увімкнути. Щоб сказати щось одне, поки він вимкнений, утримуйте ці клавіші."
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "Натисніть Control двічі й утримуйте, поки говорите."
+# en: Press {keys} and hold to talk.
+how_to_hold = "Натисніть {keys} і утримуйте, поки говорите."
+# en: Press {drawn_keys} and hold to talk
+to_hold = "Натиснути {drawn_keys} і утримувати, поки говорите"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Натисніть разом із ними ще одну клавішу, наприклад Пробіл або літеру."
@@ -720,6 +827,7 @@ are_of_macos = "macOS використовує {keys}, щоб {does}."
 dictates = "Коли Control натискають двічі, macOS вмикає своє диктування. Виберіть інші клавіші або вимкніть це тут: Системні параметри > Клавіатура."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Інша програма вже використовує {keys}. Виберіть інші клавіші."
+
 # en: These keys are taken
 not_free = "Ці клавіші зайняті"
 # en: macOS uses {keys}
@@ -1017,6 +1125,8 @@ erased = "Малюнок стерто"
 cleared = "Усі малюнки стерто"
 # en: Wrote a report on GitHub, for you to send
 reported = "Підготовлено звіт на GitHub, надішлете його ви"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "Написано авторам Dardo, надіслати маєте ви"
 
 # en: Wrote what is no command: {line}
 no_command = "Це не команда: {line}"
@@ -1183,6 +1293,75 @@ go_on.few = "Я вже {count} рази надіслав {text} ({app}, кому
 go_on.other = "Я вже {count} разів надіслав {text} ({app}, кому: {who}). Продовжувати, не питаючи?"
 # en: a text about {what}
 new_words = "текст на тему {what}"
+# en: To {who}
+card_to = "Кому: {who}"
+# en: Every {time} without asking, until you stop it.
+card_on = "Кожні {time}, не питаючи, доки не зупините."
+# en: Every {time} without asking, until {end}.
+card_until.other = "Кожні {time}, не питаючи, до {end}."
+# en: Every {time} without asking, until {what}.
+card_until_so = "Кожні {time}, не питаючи, доки не побачу {what}."
+# en: Once, without asking.
+card_times.one = "{count} раз, кожні {time}, не питаючи."
+# en: {count} times, every {time}, without asking.
+card_times.few = "{count} рази, кожні {time}, не питаючи."
+# en: {count} times, every {time}, without asking.
+card_times.other = "{count} разів, кожні {time}, не питаючи."
+# en: Without asking, once I see {what}.
+card_once_so = "Не питаючи, щойно побачу {what}."
+# en: Without asking, each time I see {what}.
+card_each_so = "Не питаючи, щоразу, коли побачу {what}."
+# en: After one message I ask you whether to go on.
+card_asks_again.one = "Після {count} повідомлення спитаю, чи продовжувати."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.few = "Після {count} повідомлень спитаю, чи продовжувати."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "Після {count} повідомлень спитаю, чи продовжувати."
+# en: Send it?
+card_asks = "Надіслати?"
+# en: I have sent it once.
+card_sent.one = "Я вже надіслав це {count} раз."
+# en: I have sent it {count} times.
+card_sent.few = "Я вже надіслав це {count} рази."
+# en: I have sent it {count} times.
+card_sent.other = "Я вже надіслав це {count} разів."
+# en: Go on without asking?
+card_goes_on = "Продовжувати, не питаючи?"
+# en: A text about {what}
+card_new_words = "Текст на тему {what}"
+
+# en: Waiting
+watches = "Чекаю"
+# en: I tell you when the download is done
+waits_download = "Повідомлю, коли завантаження завершиться"
+# en: I tell you when the tests are done
+waits_tests = "Повідомлю, коли завершаться тести"
+# en: I tell you when {name} is done
+waits = "Повідомлю, коли {name} закінчить"
+# en: {waits}. Then: {then}
+and_then = "{waits}. Потім: {then}"
+# en: The download is done
+over_download = "Завантаження завершено"
+# en: The tests are done
+over_tests = "Тести завершено"
+# en: {name} is done
+over = "{name}: готово"
+# en: It is over
+is_over = "Завершено"
+# en: It ended with an error: {name}
+failed = "Завершилося помилкою: {name}"
+# en: It was stopped before its end: {name}
+cut_short = "Зупинено до завершення: {name}"
+# en: It is over: {name}
+ended = "Завершено: {name}"
+# en: It is done, or it asks you something: {name}
+rests = "Завершено або є запитання до вас: {name}"
+# en: It is stuck: {name}
+still = "Далі не просувається: {name}"
+# en: Which one?
+which = "Що саме?"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "Це не завершиться саме: {name}. На що мені чекати?"
 
 [asks]
 # en: Close this tab
@@ -1565,6 +1744,10 @@ also = "також"
 opens = "відкриває"
 # en: until
 until = "до"
+# en: Saving
+saving = "Зберігаю"
+# en: Saved: {what}
+saved = "Збережено: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1658,6 +1841,11 @@ nothing_failed = "Помилок не було, тому я нічого не н
 # en: It’s public. Read it, then press Create.
 read_the_report = "Звіт побачать усі. Прочитайте його й натисніть Create."
 
+# en: Send to Dardo
+send_to_dardo = "Надіслати авторам Dardo"
+# en: Sent. Thanks.
+sent_to_dardo = "Надіслано. Дякуємо."
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "Надто довго, тому я зупинився"
@@ -1696,6 +1884,8 @@ no_sign_in = "Ніхто не ввійшов у програму {name}. Вве�
 
 # en: {name} needs a key.
 no_key = "{name} потребує ключа API."
+# en: Give it one in the settings, under {page}.
+give_key = "Введіть його в параметрах, на сторінці {page}."
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "Введіть {command} у терміналі, а потім знову запустіть Dardo."
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1756,6 +1946,8 @@ no_room = "У моделі {model} замало місця для всього, 
 more_room = "Завантажте її в програмі, де вона працює, з довжиною контексту (Context Length) щонайменше 20 000."
 # en: To see which there are, type {command} in a terminal.
 see_models = "Щоб побачити, які моделі доступні, введіть {command} у терміналі."
+# en: Take another one in the settings, under {page}.
+take_another = "Виберіть іншу в параметрах, на сторінці {page}."
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "{name} не має моделі, яка приймає зображення, а Dardo мусить показувати моделі екран."
 # en: To get one, type {command} in a terminal.
@@ -1767,6 +1959,8 @@ write_model = "{name} не повідомляє, які моделі у вас �
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} потребує адреси, яка має вигляд {example} або подібний."
+# en: Write it in the settings, under {page}.
+give_address = "Введіть її в параметрах, на сторінці {page}."
 # en: That is no address. One looks like {example}.
 is_no_address = "Це не адреса. Адреса має вигляд {example} або подібний."
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1812,6 +2006,9 @@ not_kept = "{name} відповідає, але Dardo не вдалося збе
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "{name} на кожному кроці знову бере плату за всю розмову."
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "Dardo думає за допомогою {name}. Увійдіть в обліковий запис із підпискою {plan}."
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1894,6 +2091,8 @@ erase = "Стерти цей малюнок"
 erase_in_window = "Стерти малюнки в цьому вікні"
 # en: Erase all drawings
 erase_all = "Стерти всі малюнки"
+# en: Opens your browser, where you sign in
+opens_sign_in = "Відкриває браузер, де ви ввійдете"
 
 [spoken]
 # en: Dardo: {says}

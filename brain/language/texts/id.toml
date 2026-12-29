@@ -98,6 +98,7 @@ tokens_cached = "{tokens} dari yang dibaca berasal dari cache."
 tokens_price = "Menurut harga API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "Menurut harga API. Sudah termasuk dalam paket Anda."
+
 # en: Not working
 not_working = "Tidak berfungsi"
 # en: Signed out of {name}
@@ -174,6 +175,12 @@ stopped = "Dardo berhenti"
 stopped_because.none = "Dardo berhenti. Dardo akan mulai lagi dengan sendirinya."
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardo berhenti. {why} Dardo akan mulai lagi dengan sendirinya."
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}. Jika ini tidak berubah, keluar dari Dardo dan buka lagi."
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "Saya sudah mencoba lagi selama {count} detik, dan sekarang saya lanjutkan"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Saya tidak mendengar Anda: Mac tertutup"
@@ -272,6 +279,8 @@ notes_not_deleted = "Dardo tidak bisa menghapus catatannya: {why}."
 diary_not_deleted = "Dardo tidak bisa menghapus lognya: {why}."
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "Dardo tidak bisa menghapus daftar tugas yang lama: {why}."
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "Dardo tidak bisa menghapus daftar data yang terkirim: {why}."
 
 # en: Report this
 report_it = "Laporkan ini"
@@ -328,6 +337,51 @@ installer_does_not_say = "Penginstalnya tidak menyebutkan alasannya."
 says = "Pesan dari Claude Code: {said}"
 # en: Claude Code does not say why.
 does_not_say = "Claude Code tidak menyebutkan alasannya."
+
+[who_thinks]
+# en: Who thinks
+who = "Siapa yang berpikir"
+# en: This Mac
+this_mac = "Mac ini"
+# en: Your server
+your_server = "Server Anda"
+# en: Others
+others = "Lainnya"
+# en: Choose who thinks.
+choose = "Pilih siapa yang berpikir."
+# en: Choose
+choose_one = "Pilih"
+
+# en: Needs a paid Claude plan
+needs_claude = "Perlu paket Claude berbayar"
+# en: Needs Codex, from OpenAI
+needs_codex = "Perlu Codex dari OpenAI"
+# en: Needs Ollama
+needs_ollama = "Perlu Ollama"
+# en: Get it
+get_it = "Dapatkan"
+# en: Your browser did not open. The page is {page}
+no_browser = "Browser Anda tidak terbuka. Halamannya {page}"
+# en: With your {name} plan
+with_plan = "Dengan paket {name} Anda"
+
+# en: Paste your {name} key
+paste_key = "Tempel kunci {name} Anda"
+# en: That key does not work. Paste another
+wrong_key = "Kunci tidak berfungsi. Tempel yang lain"
+# en: Create one
+make_key = "Buat kunci"
+# en: Address of your server
+address = "Alamat server Anda"
+# en: No answer. Check the address
+no_answer = "Tidak ada jawaban. Periksa alamatnya"
+# en: Which model?
+which_model = "Model yang mana?"
+
+# en: Find another
+find_another = "Cari yang lain"
+# en: None is called that
+none_found = "Tidak ada yang bernama itu"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -421,6 +475,14 @@ steps_of_a_note = "Buka catatan berisi langkah-langkah, lalu katakan “do what 
 # en: Press {drawn_keys} to talk
 to_talk = "Tekan {drawn_keys} untuk bicara"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "Kirim data penggunaan anonim, tanpa suara, layar, atau teks"
+# en: Done
+done = "Selesai"
+# en: Thank you. Change it in **Settings**.
+thanks = "Terima kasih. Anda bisa mengubahnya di **Pengaturan**."
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "Layar dan suara Anda tetap di Mac ini."
@@ -432,6 +494,8 @@ while_live = "Selama mendengarkan Anda, Dardo mengirim ke {to}: {what}."
 when_asked = "Saat Anda meminta sesuatu, Dardo mengirim ke {to}: {what}."
 # en: Your voice stays on this Mac.
 voice_stays = "Suara Anda tetap di Mac ini."
+# en: Dardo sends {what} to {to}.
+sends = "Dardo mengirim ke {to}: {what}."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "Kira-kira sejam sekali, Dardo menanyakan versi baru ke GitHub, dan hanya mengambil versi yang ditandatangani pembuatnya."
 
@@ -503,6 +567,12 @@ search_history = "Cari di riwayat Anda"
 # en: Back
 back = "Kembali"
 
+# en: When it listens
+when_it_listens = "Kapan Dardo mendengarkan"
+# en: All the time
+all_the_time = "Setiap saat"
+# en: While I hold the keys
+while_i_hold = "Selama saya menahan tombol"
 # en: Microphone
 microphone = "Mikrofon"
 # en: System default
@@ -585,6 +655,31 @@ what_is_sent = "Apa yang dikirim"
 read = "Baca"
 # en: Read what is sent
 read_what_is_sent = "Baca apa yang dikirim"
+# en: Send anonymous usage data
+usage = "Kirim data penggunaan anonim"
+# en: The data that was sent
+was_sent = "Data yang sudah dikirim"
+# en: See
+see = "Lihat"
+# en: See the data that was sent
+see_what_was_sent = "Lihat data yang sudah dikirim"
+
+# en: Data sent
+sent = "Data terkirim"
+# en: An example
+for_example = "Contoh"
+# en: Something you asked for, done
+got_done = "Permintaan Anda, sudah dikerjakan"
+# en: Something you asked for, not done
+failed = "Permintaan Anda, tidak berhasil"
+# en: Something you asked for, stopped
+was_stopped = "Permintaan Anda, dihentikan"
+# en: Something you asked for, with a question
+had_a_question = "Permintaan Anda, dengan sebuah pertanyaan"
+# en: Dardo was open
+was_there = "Dardo sedang terbuka"
+# en: What you wrote to Dardo
+from_them = "Yang Anda tulis kepada Dardo"
 
 # en: Add a word
 add_a_word = "Tambah kata"
@@ -676,6 +771,8 @@ twice = "{key} dua kali"
 
 # en: Mute and unmute
 mutes = "Matikan dan nyalakan mikrofon"
+# en: Hold to talk
+holds = "Tahan untuk bicara"
 # en: Other keys…
 others = "Tombol lain…"
 # en: Press {drawn_keys}
@@ -686,6 +783,12 @@ cancel = "Batalkan"
 how_with_control = "Tekan Control dua kali untuk mematikan mikrofon, dan dua kali lagi untuk menyalakannya. Untuk mengatakan satu hal saat mikrofon mati, tahan tombol itu pada tekanan kedua."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Tekan {keys} untuk mematikan mikrofon, dan sekali lagi untuk menyalakannya. Untuk mengatakan satu hal saat mikrofon mati, tahan tombol-tombol itu."
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "Tekan Control dua kali dan tahan selama Anda bicara."
+# en: Press {keys} and hold to talk.
+how_to_hold = "Tekan {keys} dan tahan selama Anda bicara."
+# en: Press {drawn_keys} and hold to talk
+to_hold = "Tekan {drawn_keys} dan tahan selama Anda bicara"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Tekan juga tombol lain bersamaan, misalnya Spasi atau satu huruf."
@@ -701,6 +804,7 @@ are_of_macos = "macOS memakai {keys} untuk {does}."
 dictates = "macOS memulai Dikte bawaannya dengan Control dua kali. Pilih tombol lain, atau matikan fitur itu di Pengaturan Sistem > Papan Ketik."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "App lain memakai {keys}. Pilih tombol lain."
+
 # en: These keys are taken
 not_free = "Tombol ini sudah dipakai"
 # en: macOS uses {keys}
@@ -994,6 +1098,8 @@ erased = "Menghapus satu coretan di layar"
 cleared = "Menghapus semua coretan di layar"
 # en: Wrote a report on GitHub, for you to send
 reported = "Menulis laporan di GitHub untuk Anda kirim"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "Menulis kepada pembuat Dardo, Anda yang mengirimnya"
 
 # en: Wrote what is no command: {line}
 no_command = "Menulis sesuatu yang bukan perintah: {line}"
@@ -1144,6 +1250,63 @@ send_each_so = "Kirim {text} ke {who} di {app} setiap kali {what}, tanpa bertany
 go_on.other = "Saya sudah mengirim {text} ke {who} di {app} {count} kali. Lanjutkan tanpa bertanya?"
 # en: a text about {what}
 new_words = "pesan tentang {what}"
+# en: To {who}
+card_to = "Ke {who}"
+# en: Every {time} without asking, until you stop it.
+card_on = "Setiap {time} tanpa bertanya, sampai Anda hentikan."
+# en: Every {time} without asking, until {end}.
+card_until.other = "Setiap {time} tanpa bertanya, sampai pukul {end}."
+# en: Every {time} without asking, until {what}.
+card_until_so = "Setiap {time} tanpa bertanya, sampai {what}."
+# en: {count} times, every {time}, without asking.
+card_times.other = "{count} kali, setiap {time}, tanpa bertanya."
+# en: Without asking, once I see {what}.
+card_once_so = "Tanpa bertanya, begitu {what}."
+# en: Without asking, each time I see {what}.
+card_each_so = "Tanpa bertanya, setiap kali {what}."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "Setelah {count} pesan, saya bertanya apakah perlu dilanjutkan."
+# en: Send it?
+card_asks = "Kirim?"
+# en: I have sent it {count} times.
+card_sent.other = "Saya sudah mengirimnya {count} kali."
+# en: Go on without asking?
+card_goes_on = "Lanjutkan tanpa bertanya?"
+# en: A text about {what}
+card_new_words = "Pesan tentang {what}"
+
+# en: Waiting
+watches = "Menunggu"
+# en: I tell you when the download is done
+waits_download = "Saya beri tahu saat unduhan selesai"
+# en: I tell you when the tests are done
+waits_tests = "Saya beri tahu saat pengujian selesai"
+# en: I tell you when {name} is done
+waits = "Saya beri tahu saat {name} selesai"
+# en: {waits}. Then: {then}
+and_then = "{waits}. Lalu: {then}"
+# en: The download is done
+over_download = "Unduhan selesai"
+# en: The tests are done
+over_tests = "Pengujian selesai"
+# en: {name} is done
+over = "{name} selesai"
+# en: It is over
+is_over = "Sudah selesai"
+# en: It ended with an error: {name}
+failed = "Berakhir dengan kesalahan: {name}"
+# en: It was stopped before its end: {name}
+cut_short = "Dihentikan sebelum selesai: {name}"
+# en: It is over: {name}
+ended = "Sudah selesai: {name}"
+# en: It is done, or it asks you something: {name}
+rests = "Sudah selesai, atau menanyakan sesuatu kepada Anda: {name}"
+# en: It is stuck: {name}
+still = "Tidak ada kemajuan: {name}"
+# en: Which one?
+which = "Yang mana?"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "Ini tidak selesai dengan sendirinya: {name}. Apa yang harus saya tunggu?"
 
 [asks]
 # en: Close this tab
@@ -1486,6 +1649,10 @@ also = "nama lain"
 opens = "membuka"
 # en: until
 until = "sampai"
+# en: Saving
+saving = "Menyimpan"
+# en: Saved: {what}
+saved = "Disimpan: {what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1575,6 +1742,11 @@ nothing_failed = "Tidak ada yang gagal, jadi saya tidak mengirim apa pun."
 # en: It’s public. Read it, then press Create.
 read_the_report = "Laporan ini terbuka untuk umum. Baca dulu, lalu tekan Create."
 
+# en: Send to Dardo
+send_to_dardo = "Kirim ke Dardo"
+# en: Sent. Thanks.
+sent_to_dardo = "Terkirim. Terima kasih."
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "Terlalu lama, jadi saya berhenti"
@@ -1613,6 +1785,8 @@ no_sign_in = "Belum ada yang masuk ke {name}. Ketik {command} di terminal, lalu 
 
 # en: {name} needs a key.
 no_key = "{name} memerlukan kunci API."
+# en: Give it one in the settings, under {page}.
+give_key = "Masukkan kuncinya di pengaturan, di bagian {page}."
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "Ketik {command} di terminal, lalu mulai ulang Dardo."
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1657,6 +1831,8 @@ no_room = "{model} tidak bisa menampung semua yang perlu disampaikan Dardo."
 more_room = "Muat ulang model itu di program yang menjalankannya, dengan context length 20.000 atau lebih."
 # en: To see which there are, type {command} in a terminal.
 see_models = "Untuk melihat model apa saja yang ada, ketik {command} di terminal."
+# en: Take another one in the settings, under {page}.
+take_another = "Pilih yang lain di pengaturan, di bagian {page}."
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "{name} tidak punya model yang bisa menerima gambar, padahal Dardo harus menunjukkan layar kepada model."
 # en: To get one, type {command} in a terminal.
@@ -1668,6 +1844,8 @@ write_model = "{name} tidak memberi tahu model apa saja yang Anda punya di sana.
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} memerlukan alamat (contoh: {example})."
+# en: Write it in the settings, under {page}.
+give_address = "Tulis alamatnya di pengaturan, di bagian {page}."
 # en: That is no address. One looks like {example}.
 is_no_address = "Itu bukan alamat. Tulis alamat yang benar (contoh: {example})."
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1709,6 +1887,9 @@ not_kept = "{name} menjawab, tetapi Dardo tidak bisa menyimpan pengaturan ini. {
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "Di setiap langkah, {name} menagih lagi untuk seluruh percakapan."
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "Dardo berpikir dengan {name}. Masuk dengan paket {plan} Anda."
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1791,6 +1972,8 @@ erase = "Hapus coretan ini"
 erase_in_window = "Hapus coretan di jendela ini"
 # en: Erase all drawings
 erase_all = "Hapus semua coretan"
+# en: Opens your browser, where you sign in
+opens_sign_in = "Membuka browser Anda, tempat Anda masuk"
 
 [spoken]
 # en: Dardo: {says}
