@@ -148,36 +148,40 @@ fn press(key: Key) -> Vec<Input> {
     vec![Input::KeyDown(key), Input::KeyUp(key)]
 }
 
-/// It does not know then what its page has selected. The new text stood there alone, and what went out had two paragraphs of
-/// the old one in it. A delete took one letter from the end in place of all of it.
+/// It does not hear then where the caret is and what is selected. A text went into two of its paragraphs at once, and a
+/// delete took one letter from the end in place of all that was selected. The page showed nothing of it, and it went out.
 #[test]
-fn behind_the_windows_draft_gets_nothing_over_what_it_does_not_know_to_be_selected() {
+fn behind_the_windows_draft_gets_nothing_that_it_would_mix_up() {
     let draft = "notranslate public-DraftEditor-content";
-    let delete = |keys: &[Key]| Action::Press(keys.to_vec());
+    let press = |keys: &[Key]| Action::Press(keys.to_vec());
     let holds = "One\nboats at noon";
-    for (class, selected, action, answer) in [
-        (draft, "Oneboats at noon", text("Hi"), Err("not_in_background")),
-        (draft, "ne\nboats", text("Hi"), Ok(())),
-        (draft, "", text("Hi"), Ok(())),
-        ("tiptap ProseMirror", "Oneboats at noon", text("Hi"), Ok(())),
-        (draft, "boats", delete(&["delete"]), Err("not_in_background")),
+    let two = "Oneboats at noon";
+    for (class, has, selected, action, answer) in [
+        (draft, two, two, text("Hi"), Err("not_in_background")),
+        (draft, two, "", text("Hi"), Err("not_in_background")),
+        // Shift and Return begin a line in the same one.
+        (draft, holds, holds, text("Hi"), Ok(())),
+        (draft, holds, "", text("Hi"), Ok(())),
+        ("tiptap ProseMirror", two, two, text("Hi"), Ok(())),
+        (draft, holds, "boats", press(&["delete"]), Err("not_in_background")),
         (
             draft,
+            holds,
             "boats",
-            delete(&["alt", "forwarddelete"]),
+            press(&["alt", "forwarddelete"]),
             Err("not_in_background"),
         ),
-        (draft, "", delete(&["delete"]), Ok(())),
-        (draft, "boats", delete(&["right"]), Ok(())),
-        ("tiptap ProseMirror", "boats", delete(&["delete"]), Ok(())),
+        (draft, holds, "", press(&["delete"]), Ok(())),
+        (draft, holds, "boats", press(&["right"]), Ok(())),
+        ("tiptap ProseMirror", two, "boats", press(&["delete"]), Ok(())),
     ] {
         let mut world = world();
-        let field = message_box().holding(holds);
+        let field = message_box().holding(holds).counting(has);
         let field = field.with("AXSelectedText", Attribute::Text(selected.into()));
         let field = world.show_with_keys(of_class(of_chrome(field), class));
         world.makes_in(&field, move |typed, _| (format!("{typed}{holds}"), typed.len()));
         let done = world.act(action, &only_notes(Mode::Background));
-        assert_eq!(done.map(drop), answer, "{class}: over {selected:?}");
+        assert_eq!(done.map(drop), answer, "{class}: over {selected:?} of {has:?}");
         assert_eq!(world.typed().is_empty(), answer.is_err());
     }
 }
