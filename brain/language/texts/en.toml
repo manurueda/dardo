@@ -504,6 +504,8 @@ when.none = "{day} {time}"
 when.other = "{day} {time}, in {app}"
 # How long it took stands beside it.
 took = "Took"
+# What one hears to know how a voice sounds.
+voice_sample = "Hello, I'm Dardo. I have sent the message to Ada."
 
 # The keys: how each is called, and why they cannot have some of them.
 [keys]

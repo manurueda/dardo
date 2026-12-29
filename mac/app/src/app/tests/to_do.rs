@@ -87,8 +87,7 @@ async fn they_can_ask_for_it() {
 
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn who_has_nothing_on_it_is_told_so_and_who_listens_hears_it() {
-    let world = World::ready().await;
-    world.change(|settings| settings.speaks = true).await;
+    let world = World::aloud().await;
     let heard = || world.sound.read.borrow().last().cloned();
     for (asks, told) in [
         ("What do I have to do?", "Nothing is on your list"),

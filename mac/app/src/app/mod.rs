@@ -3,6 +3,7 @@
 
 mod account;
 mod allowing;
+mod aloud;
 mod asking;
 mod bringing;
 mod choosing;
@@ -180,6 +181,8 @@ struct App {
     begun: Option<f64>,
     /// The brain says that the model thinks about what they said in the conversation.
     model_thinks: bool,
+    /// What it said last, to be said aloud if nothing is done after it.
+    answer: Option<String>,
     /// Which they are, or why they do not work.
     talk_keys: Result<TalkKey, String>,
     /// Whether anybody hears them take over, and the keys that macOS tells no window of.
@@ -289,6 +292,8 @@ enum Errand {
     Sees,
     /// Where the pointer is, after they have looked at the steps.
     Glance,
+    /// Until the sample of the voice is over.
+    Sample,
 }
 
 /// What comes of an errand.
@@ -372,6 +377,7 @@ impl App {
             is_unheard: false,
             begun: None,
             model_thinks: false,
+            answer: None,
             talk_keys: Ok(TalkKey::ControlTwice),
             is_guarded: true,
             escaped: [false; 2],
@@ -476,6 +482,7 @@ impl App {
             Wish::Repeat(change) => self.change_repeat(&change),
             Wish::Ring(ring) => self.show.stage.goes_on_at(ring),
             Wish::Icon(icon) => self.found_home(icon),
+            Wish::Sample(on) => self.sample(on),
         }
     }
 
@@ -525,6 +532,7 @@ impl App {
             self.give_up(&problem.notice);
         }
         self.follow_others();
+        self.follow_aloud();
         self.follow_voice();
         self.record_voice();
         // What they say may be a no to what is about to happen.
@@ -572,7 +580,7 @@ impl App {
         self.said.clear();
         (self.is_unheard, self.begun) = (false, None);
         self.errands.cancel(&Errand::Words);
-        self.ports.sound.hush();
+        self.hush();
         if self.rehearses() {
             self.view.rehearsal = Some(Rehearsal::Failed(self.shown().orders.ended.by_hand.into()));
         }
@@ -650,7 +658,7 @@ fn choices(view: &View) -> Choices {
         follows_pointer: settings.follows_pointer,
         speed: settings.speed,
         text_size: settings.text_size,
-        speaks: settings.speaks,
+        speaks: settings.speaks && !settings.is_muted(),
         drawings_seen: settings.drawings_seen,
         in_screenshots: settings.in_screenshots,
         list_in_corner: settings.list_in_corner,

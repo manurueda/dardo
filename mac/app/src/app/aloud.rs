@@ -1,0 +1,108 @@
+//! What Dardo says aloud, in a voice of the Mac, to whoever turned that on: its
+//! answers and its questions, and nothing of what it writes on the way.
+
+use std::time::Duration;
+
+use dardo_lines::drawing::Shape;
+use dardo_lines::{Command, Effect, Verb};
+use dardo_voice::Reading;
+
+use super::{App, Errand};
+use crate::to_say::to_say;
+
+/// How often it is looked whether the sample is over.
+const LOOKS: Duration = Duration::from_millis(200);
+
+impl App {
+    /// They want to hear it, and it disturbs nobody.
+    fn may_speak(&self) -> bool {
+        let settings = &self.view.settings;
+        settings.speaks && !settings.is_muted() && !self.others.are_there() && !self.ports.mac.is_locked()
+    }
+
+    /// The answer to what they asked for, unless it does something after it.
+    pub(super) fn may_answer(&mut self, text: String) {
+        if self.is_at_work() && !self.show.stage.waits() {
+            self.answer = Some(text);
+        } else {
+            self.reads(&text);
+        }
+    }
+
+    /// What it said before it did something was on the way, and is no answer: a line
+    /// that types is told as [`Told::Types`](crate::session::Told). A long answer stands
+    /// on a card, and is a line of its own.
+    pub(super) fn goes_on(&mut self, line: &Command) {
+        match (&line.verb, line.effect()) {
+            (Verb::Draw(card), _) if card.shape == Shape::Answer => self.answer = Some(card.words.clone()),
+            (_, Effect::Acts | Effect::Prepares) => self.answer = None,
+            _ => {}
+        }
+    }
+
+    /// What they asked for is over.
+    pub(super) fn gives_answer(&mut self) {
+        if let Some(answer) = self.answer.take() {
+            self.reads(&answer);
+        }
+    }
+
+    /// To who wants to hear it.
+    pub(super) fn reads(&mut self, text: &str) {
+        self.answer = None;
+        if self.view.is_sample {
+            self.sample(false);
+        }
+        if self.may_speak()
+            && let Some(text) = to_say(text, self.tongue)
+        {
+            self.ports.sound.read(self.reading(text));
+        }
+    }
+
+    /// In the voice that they chose, and in the language that they speak.
+    fn reading(&self, text: String) -> Reading {
+        let settings = &self.view.settings;
+        Reading {
+            text,
+            language: self.tongue.texts().writing.code.into(),
+            voice: settings.voice.clone(),
+            rate: settings.rate,
+        }
+    }
+
+    /// They say something, or write it. A voice takes a moment to load, so it
+    /// does that before there is an answer.
+    pub(super) fn listens_to_them(&mut self) {
+        self.hush();
+        if self.may_speak() {
+            self.ports.sound.read(self.reading(String::new()));
+        }
+    }
+
+    /// Not another word, nor what it was about to say.
+    pub(super) fn hush(&mut self) {
+        self.answer = None;
+        self.ports.sound.hush();
+    }
+
+    /// How the voice that they chose sounds. They press for it, so they hear it
+    /// also in the middle of a call.
+    pub(super) fn sample(&mut self, on: bool) {
+        self.ports.sound.hush();
+        self.view.is_sample = on;
+        if on {
+            let texts = self.tongue.texts();
+            self.ports.sound.read(self.reading(texts.window.voice_sample.into()));
+        }
+    }
+
+    /// Silent as soon as a call begins, or they do not want to hear it.
+    pub(super) fn follow_aloud(&mut self) {
+        if !self.view.is_sample && self.ports.sound.speaks() && !self.may_speak() {
+            self.ports.sound.hush();
+        }
+        let looks = |app: &mut App| app.view.is_sample &= app.ports.sound.speaks();
+        self.look_while(self.view.is_sample, Errand::Sample, LOOKS, looks);
+    }
+}

@@ -32,7 +32,7 @@ impl App {
             };
         }
         // Not another word of Dardo while they speak.
-        self.ports.sound.hush();
+        self.listens_to_them();
         self.show.stage.user_begins();
         self.glance.is_over();
         if self.works_unheard() {
@@ -200,7 +200,13 @@ impl App {
                 self.greet();
                 self.pass_on(&samples, level);
             }
-            News::Over { .. } => self.ports.sound.hush(),
+            News::Over { is_heard } => {
+                self.hush();
+                if !is_heard {
+                    // It knows that it was somebody, and not what they said.
+                    self.show.stage.say(self.shown().notices.listening, now());
+                }
+            }
             News::Silent if self.begins_live() => {
                 // One that Live tries only is lost in a moment.
             }

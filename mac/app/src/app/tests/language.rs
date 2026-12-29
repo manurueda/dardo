@@ -160,8 +160,7 @@ async fn what_comes_of_a_payment_is_in_the_language_of_its_card() {
 #[tokio::test(flavor = "local")]
 async fn who_loses_the_brain_while_it_pays_reads_that_in_the_language_of_each() {
     for said in ["Abre las notas de la reunión", "Open the notes of the meeting"] {
-        let world = World::ready().await;
-        world.change(|settings| settings.speaks = true).await;
+        let world = World::aloud().await;
         let question =
             json!({"confirm_id": "q1", "summary": "41,20 €", "language": "es", "countdown_s": 60.0, "pays": true});
         world.say("confirm.request", question).await;

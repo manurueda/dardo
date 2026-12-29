@@ -60,7 +60,7 @@ async fn they_are_told_in_their_language_and_aloud_if_they_want_that() {
     let mut world = World::new();
     world.mac.languages.replace(vec!["es-ES".into()]);
     world.mac.asks.set(false);
-    world.settings.speaks = true;
+    (world.settings.speaks, world.settings.holds_to_talk) = (true, true);
     world.start();
     world.until(|view| view.doing.is_some()).await;
     world.mac.see(Seen::Lost {

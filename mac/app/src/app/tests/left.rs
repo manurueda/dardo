@@ -21,8 +21,7 @@ fn seen(world: &World) -> Option<String> {
 
 #[tokio::test(flavor = "local")]
 async fn they_see_what_it_heard_and_left_and_it_goes_by_itself() {
-    let world = World::ready().await;
-    world.change(|settings| settings.speaks = true).await;
+    let world = World::aloud().await;
     is_over(&world, SAID, "silent").await;
     assert_eq!(seen(&world).as_deref(), Some(LEFT));
     assert!(world.sound.read.borrow().is_empty(), "nobody says it aloud");

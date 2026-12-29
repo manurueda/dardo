@@ -97,6 +97,8 @@ pub struct View {
     pub used: Used,
     /// What goes on by itself for them, the one that is due next first.
     pub repeats: Arc<Vec<Repeat>>,
+    /// They hear how the voice sounds that reads aloud.
+    pub is_sample: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

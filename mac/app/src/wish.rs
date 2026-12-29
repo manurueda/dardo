@@ -60,4 +60,7 @@ pub enum Wish {
     /// Where its icon is, to [`View::seeks_icon`](crate::View::seeks_icon).
     /// `None`: the menu bar has no room for it.
     Icon(Option<Point>),
+    /// They want to hear how the voice sounds that reads aloud, or have heard
+    /// enough.
+    Sample(bool),
 }

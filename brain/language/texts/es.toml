@@ -659,6 +659,8 @@ when.none = "{day} {time}"
 when.other = "{day} {time}, en {app}"
 # en: Took
 took = "Tardó"
+# en: Hello, I'm Dardo. I have sent the message to Ada.
+voice_sample = "Hola, soy Dardo. Ya he mandado el mensaje a Ana."
 
 [keys]
 # en: Control twice

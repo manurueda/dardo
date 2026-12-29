@@ -52,11 +52,11 @@ impl Session {
         self.wire.tell(ev::INPUT_AUDIO_END, &InputAudioEnd { pointer });
     }
 
-    /// `speaks`: the model answers with its voice.
-    pub fn start_live(&self, speaks: bool) {
+    /// The model answers in writing: whoever wants to hear it hears the voice that they chose.
+    pub fn start_live(&self) {
         let live = LiveStart {
             provider: None,
-            speak: Some(speaks),
+            speak: Some(false),
         };
         self.wire.tell(ev::LIVE_START, &live);
     }

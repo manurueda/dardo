@@ -129,8 +129,7 @@ async fn they_see_what_it_found_in_its_app_or_read_why_not() {
 
 #[tokio::test(flavor = "local")]
 async fn what_it_found_is_shown_and_said_in_live_too() {
-    let world = World::ready().await;
-    world.change(|settings| settings.speaks = true).await;
+    let world = World::aloud().await;
     world.say("repeat.found", found("Ada has written")).await;
     let read = world.scene();
     assert_eq!((read.found, read.bubble), (about("Ada has written", "Messages"), None));
