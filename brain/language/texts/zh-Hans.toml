@@ -1221,6 +1221,10 @@ nothing_paid = "我没有付款：付款的内容已经不在屏幕上了。"
 may_be_paid = "我已经点击过{it}，但没法确定付款有没有成功。"
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "我已经点击过一个地方，但没法确定付款有没有成功。"
+# en: This may run {command}.
+may_run = "这可能会运行{command}。"
+# en: This was hidden in codes.
+was_hidden = "这段内容原本藏在编码里。"
 
 # en: I heard {heard}. {question}
 heard = "我听到的是{heard}。{question}"
@@ -1859,6 +1863,8 @@ new.on_this_mac.does = "用这台 Mac 上的 AI，你的屏幕也会留在这台
 new.small_ones.does = "小型 AI 只适合打字让它做单个步骤，不适合语音"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "什么都不改的话，Dardo 还是像以前一样用 Claude 思考"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "你说“好的”以后，删除命令也会写进脚本"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "说了“don’t delete anything”以后，删除命令也会等你同意"
 

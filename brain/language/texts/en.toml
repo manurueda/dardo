@@ -1808,6 +1808,8 @@ new.on_this_mac.does = "With an AI on this Mac, your screen stays here too"
 # One that fits on a Mac, with four billion parameters. Of five orders that were spoken it came to the end of none.
 new.small_ones.does = "A small AI is for single typed steps, not for your voice"
 new.nothing_changes.does = "If you change nothing, Claude thinks for Dardo as before"
+# Commands such as “rm”, in a file that is open in an editor. Dardo refused to write them there, as if a terminal ran them.
+better.writes_scripts = "After your “yes”, it puts commands that delete into a script"
 # In a terminal, such as “rm”. What they had said against it held only for what is deleted in an app.
 better.commands_wait = "After “don’t delete anything”, commands that delete wait too"
 

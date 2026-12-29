@@ -1240,6 +1240,10 @@ nothing_paid = "मी कोणतेही पेमेंट केले न
 may_be_paid = "मी {it} आधीच दाबले आहे, आणि पेमेंट झाले की नाही ते मला कळत नाही."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "मी आधीच काहीतरी दाबले आहे, आणि पेमेंट झाले की नाही ते मला कळत नाही."
+# en: This may run {command}.
+may_run = "यामुळे {command} चालू शकते."
+# en: This was hidden in codes.
+was_hidden = "हे कोडमध्ये लपवलेले होते."
 
 # en: I heard {heard}. {question}
 heard = "मला {heard} ऐकू आले. {question}"
@@ -1912,6 +1916,8 @@ new.on_this_mac.does = "AI याच Mac वर असेल, तर तुम�
 new.small_ones.does = "छोटा AI टाइप केलेल्या एकेका पायरीसाठी आहे, तुमच्या आवाजासाठी नाही"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "काहीच बदलले नाही, तर पूर्वीसारखा Claude च Dardo साठी विचार करतो"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "तुमच्या “yes” नंतर हटवणाऱ्या कमांडही स्क्रिप्टमध्ये लिहितो"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "“don’t delete anything” म्हटल्यावर हटवणाऱ्या कमांडही तुमची वाट पाहतात"
 

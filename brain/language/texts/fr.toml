@@ -1240,6 +1240,10 @@ nothing_paid = "Je n’ai rien payé : le paiement n’est plus à l’écran.
 may_be_paid = "J’ai déjà appuyé sur {it}, et je ne sais pas si c’est payé."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "J’ai déjà appuyé sur quelque chose, et je ne sais pas si c’est payé."
+# en: This may run {command}.
+may_run = "Cela peut exécuter {command}."
+# en: This was hidden in codes.
+was_hidden = "C’était caché dans des codes."
 
 # en: I heard {heard}. {question}
 heard = "J’ai entendu {heard}. {question}"
@@ -1912,6 +1916,8 @@ new.on_this_mac.does = "Avec une IA sur ce Mac, votre écran n’en sort pas non
 new.small_ones.does = "Une petite IA suffit pour une seule étape tapée, pas pour la voix"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "Si vous ne changez rien, Claude réfléchit comme avant"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "Après votre « oui », il écrit aussi des scripts qui suppriment"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "« Don’t delete anything » vaut aussi dans un terminal"
 

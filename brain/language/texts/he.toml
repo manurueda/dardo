@@ -1262,6 +1262,10 @@ nothing_paid = "לא שילמתי דבר: התשלום כבר לא מופיע ע
 may_be_paid = "כבר לחצתי על {it}, ואני לא יודע אם התשלום בוצע."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "כבר לחצתי על משהו, ואני לא יודע אם התשלום בוצע."
+# en: This may run {command}.
+may_run = "זה עלול להריץ את {command}."
+# en: This was hidden in codes.
+was_hidden = "זה היה מוסתר בקודים."
 
 # en: I heard {heard}. {question}
 heard = "שמעתי {heard}. {question}"
@@ -1968,6 +1972,8 @@ new.on_this_mac.does = "עם AI שפועל ב-Mac הזה, גם המסך שלך �
 new.small_ones.does = "מודל AI קטן מתאים לצעדים בודדים שמקלידים, לא לפקודות קוליות"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "אם לא משנים כלום, Claude ממשיך לחשוב בשביל Dardo"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "אחרי ״yes״ (כן) שלך, גם פקודות מחיקה נכתבות בסקריפט"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "אחרי ״don’t delete anything״, גם פקודות מחיקה מחכות לאישור"
 

@@ -1240,6 +1240,10 @@ nothing_paid = "నేను ఏమీ చెల్లించలేదు: ఆ
 may_be_paid = "నేను ఇప్పటికే {it} నొక్కాను, కానీ డబ్బు చెల్లింపు జరిగిందో లేదో తెలియడం లేదు."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "నేను ఇప్పటికే ఒకదాన్ని నొక్కాను, కానీ డబ్బు చెల్లింపు జరిగిందో లేదో తెలియడం లేదు."
+# en: This may run {command}.
+may_run = "ఇది {command} కమాండ్‌ను రన్ చేయవచ్చు."
+# en: This was hidden in codes.
+was_hidden = "ఇది కోడ్‌లలో దాచి ఉంది."
 
 # en: I heard {heard}. {question}
 heard = "{heard} అని నాకు వినిపించింది. {question}"
@@ -1912,6 +1916,8 @@ new.on_this_mac.does = "ఈ Macలోని AI అయితే, మీ స్క
 new.small_ones.does = "చిన్న AI టైప్ చేసే ఒక్కో స్టెప్‌కు మాత్రమే, వాయిస్‌కు కాదు"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "మీరు ఏమీ మార్చకపోతే, ఎప్పటిలాగే Claude ఆలోచిస్తుంది"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "మీరు “yes” అన్నాక, తొలగించే కమాండ్‌లనూ స్క్రిప్ట్‌లో రాస్తుంది"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "“don’t delete anything” అన్నాక, తొలగించే కమాండ్‌లూ ఆగుతాయి"
 

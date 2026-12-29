@@ -1240,6 +1240,10 @@ nothing_paid = "ഞാൻ പണമൊന്നും അടച്ചിട്�
 may_be_paid = "ഞാൻ ഇതിനകം {it} അമർത്തിയിട്ടുണ്ട്, പക്ഷേ പേയ്‌മെന്റ് നടന്നോ ഇല്ലയോ എന്ന് അറിയാനാകുന്നില്ല."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "ഞാൻ ഇതിനകം എന്തോ ഒന്ന് അമർത്തിയിട്ടുണ്ട്, പക്ഷേ പേയ്‌മെന്റ് നടന്നോ ഇല്ലയോ എന്ന് അറിയാനാകുന്നില്ല."
+# en: This may run {command}.
+may_run = "ഇത് {command} എന്ന കമാൻഡ് റൺ ചെയ്തേക്കാം."
+# en: This was hidden in codes.
+was_hidden = "ഇത് കോഡുകളിൽ ഒളിപ്പിച്ചിരുന്നു."
 
 # en: I heard {heard}. {question}
 heard = "{heard} എന്നാണ് ഞാൻ കേട്ടത്. {question}"
@@ -1912,6 +1916,8 @@ new.on_this_mac.does = "ഈ Mac-ലെ AI ആണെങ്കിൽ സ്ക്�
 new.small_ones.does = "ചെറിയ AI ടൈപ്പ് ചെയ്യുന്ന ഓരോ സ്റ്റെപ്പിന് മാത്രം, ശബ്ദത്തിനല്ല"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "ഒന്നും മാറ്റിയില്ലെങ്കിൽ, മുമ്പത്തെപ്പോലെ Claude ചിന്തിക്കും"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "“yes” പറഞ്ഞാൽ ഡിലീറ്റ് കമാൻഡും സ്ക്രിപ്റ്റിൽ എഴുതും"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "“don’t delete anything” കേട്ടാൽ ഡിലീറ്റ് കമാൻഡും കാത്തിരിക്കും"
 

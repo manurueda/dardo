@@ -1219,6 +1219,10 @@ nothing_paid = "Tôi chưa thanh toán gì: phần thanh toán không còn trên
 may_be_paid = "Tôi đã bấm {it} rồi, nhưng không biết đã thanh toán được hay chưa."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Tôi đã bấm vào một chỗ rồi, nhưng không biết đã thanh toán được hay chưa."
+# en: This may run {command}.
+may_run = "Việc này có thể chạy {command}."
+# en: This was hidden in codes.
+was_hidden = "Nội dung này đã bị giấu trong các mã."
 
 # en: I heard {heard}. {question}
 heard = "Tôi nghe thấy {heard}. {question}"
@@ -1857,6 +1861,8 @@ new.on_this_mac.does = "Với AI trên máy Mac này, màn hình của bạn cũ
 new.small_ones.does = "AI nhỏ chỉ hợp với từng bước bạn gõ, không hợp với giọng nói"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "Nếu không đổi gì, Dardo vẫn suy nghĩ bằng Claude như trước"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "Khi bạn nói “có”, lệnh xóa cũng được viết vào tập lệnh"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "Sau câu “don’t delete anything”, các lệnh xóa cũng chờ bạn"
 

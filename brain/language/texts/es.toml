@@ -2492,6 +2492,8 @@ new.on_this_mac.does = "Con una IA en este Mac, tu pantalla tampoco sale de aqu�
 new.small_ones.does = "Una IA pequeña es para un paso escrito, no para tu voz"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "Si no cambias nada, piensa Claude, como hasta ahora"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "Tras tu «sí», escribe en un script órdenes que borran"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "Tras «no borres nada», también esperan las órdenes que borran"
 

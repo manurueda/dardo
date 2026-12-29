@@ -1240,6 +1240,10 @@ nothing_paid = "நான் எதுவும் செலுத்தவி�
 may_be_paid = "{it} என்பதை ஏற்கனவே அழுத்திவிட்டேன், ஆனால் பணம் செலுத்தப்பட்டதா இல்லையா என்று எனக்குத் தெரியவில்லை."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "ஏற்கனவே ஒன்றை அழுத்திவிட்டேன், ஆனால் பணம் செலுத்தப்பட்டதா இல்லையா என்று எனக்குத் தெரியவில்லை."
+# en: This may run {command}.
+may_run = "இது {command} கட்டளையை இயக்கக்கூடும்."
+# en: This was hidden in codes.
+was_hidden = "இது குறியீடுகளில் மறைக்கப்பட்டிருந்தது."
 
 # en: I heard {heard}. {question}
 heard = "{heard} என்று எனக்குக் கேட்டது. {question}"
@@ -1912,6 +1916,8 @@ new.on_this_mac.does = "இந்த Mac-இல் உள்ள AI என்ற�
 new.small_ones.does = "சிறிய AI, டைப் செய்யும் ஒரு படிக்கு ஏற்றது, குரலுக்கு அல்ல"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "எதையும் மாற்றாவிட்டால், முன்பு போலவே Claude யோசிக்கும்"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "“yes” என்றால், நீக்கும் கட்டளையையும் ஸ்கிரிப்டில் எழுதும்"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "“don’t delete anything” என்றால் நீக்கும் கட்டளையும் காத்திருக்கும்"
 

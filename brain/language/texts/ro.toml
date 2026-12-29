@@ -1259,6 +1259,10 @@ nothing_paid = "Nu am plătit nimic: plata nu mai este pe ecran."
 may_be_paid = "Am apăsat deja {it} și nu știu dacă plata s-a făcut."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Am apăsat deja ceva și nu știu dacă plata s-a făcut."
+# en: This may run {command}.
+may_run = "Asta poate executa {command}."
+# en: This was hidden in codes.
+was_hidden = "Asta era ascuns în coduri."
 
 # en: I heard {heard}. {question}
 heard = "Am auzit {heard}. {question}"
@@ -1965,6 +1969,8 @@ new.on_this_mac.does = "Cu un AI pe acest Mac, și ecranul dvs. rămâne aici"
 new.small_ones.does = "Un AI mic e bun pentru un singur pas scris, nu pentru voce"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "Dacă nu schimbați nimic, tot Claude gândește pentru Dardo"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "După „yes”, scrie într-un script și comenzi care șterg"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "După „don’t delete anything”, așteaptă și comenzile care șterg"
 

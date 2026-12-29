@@ -1260,6 +1260,10 @@ nothing_paid = "Non ho pagato nulla: il pagamento non è più sullo schermo."
 may_be_paid = "Ho già premuto {it}, e non so se il pagamento è andato a buon fine."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Ho già premuto qualcosa, e non so se il pagamento è andato a buon fine."
+# en: This may run {command}.
+may_run = "Questo potrebbe eseguire {command}."
+# en: This was hidden in codes.
+was_hidden = "Questo era nascosto in codici."
 
 # en: I heard {heard}. {question}
 heard = "Ho sentito {heard}. {question}"
@@ -1932,6 +1936,8 @@ new.on_this_mac.does = "Con un’IA su questo Mac, anche il tuo schermo resta qu
 new.small_ones.does = "Un’IA piccola basta per un passaggio scritto, non per la voce"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "Se non cambi nulla, Claude pensa per Dardo come prima"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "Dopo il tuo “sì”, scrive in uno script comandi che eliminano"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "“Don’t delete anything” vale anche per i comandi che eliminano"
 

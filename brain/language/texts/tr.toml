@@ -1240,6 +1240,10 @@ nothing_paid = "Hiçbir ödeme yapmadım: ödeme artık ekranda değil."
 may_be_paid = "Şuna zaten bastım: {it}. Ödenip ödenmediğini bilmiyorum."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Bir şeye zaten bastım. Ödenip ödenmediğini bilmiyorum."
+# en: This may run {command}.
+may_run = "Bu şunu çalıştırabilir: {command}."
+# en: This was hidden in codes.
+was_hidden = "Bu, kodların içine gizlenmişti."
 
 # en: I heard {heard}. {question}
 heard = "Şunu duydum: {heard}. {question}"
@@ -1912,6 +1916,8 @@ new.on_this_mac.does = "Yapay zekâ bu Mac’te çalışırsa ekranınız da bur
 new.small_ones.does = "Küçük yapay zekâ tek tek yazılan adımlar içindir, ses için değil"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "Hiçbir şey değiştirmezseniz Dardo yine Claude ile düşünür"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "“Yes” derseniz silen komutları da bir betiğe yazar"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "“Don’t delete anything” deyince silen komutlar da bekler"
 

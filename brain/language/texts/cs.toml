@@ -1259,6 +1259,10 @@ nothing_paid = "Nic jsem nezaplatil: platba už na obrazovce není."
 may_be_paid = "Už jsem stiskl {it} a nevím, jestli je zaplaceno."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Už jsem něco stiskl a nevím, jestli je zaplaceno."
+# en: This may run {command}.
+may_run = "Tohle může spustit {command}."
+# en: This was hidden in codes.
+was_hidden = "Tohle bylo skryté v kódech."
 
 # en: I heard {heard}. {question}
 heard = "Slyšel jsem {heard}. {question}"
@@ -1965,6 +1969,8 @@ new.on_this_mac.does = "Když AI běží na tomto Macu, zůstává tu i vaše o
 new.small_ones.does = "Malá AI stačí na jednotlivé kroky, které napíšete, ne na hlas"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "Když nic nezměníte, Dardo dál přemýšlí s Claude"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "Po vašem „yes“ zapíše do skriptu i příkazy, které mažou"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "Po „don’t delete anything“ čekají i příkazy, které mažou"
 

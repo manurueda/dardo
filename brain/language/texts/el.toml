@@ -1258,6 +1258,10 @@ nothing_paid = "Δεν πλήρωσα τίποτα: η πληρωμή δεν φ�
 may_be_paid = "Πάτησα ήδη το {it} και δεν ξέρω αν έγινε η πληρωμή."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Πάτησα ήδη κάτι και δεν ξέρω αν έγινε η πληρωμή."
+# en: This may run {command}.
+may_run = "Αυτό μπορεί να εκτελέσει το {command}."
+# en: This was hidden in codes.
+was_hidden = "Αυτό ήταν κρυμμένο σε κωδικούς."
 
 # en: I heard {heard}. {question}
 heard = "Άκουσα {heard}. {question}"
@@ -1930,6 +1934,8 @@ new.on_this_mac.does = "Με μια ΤΝ σε αυτό το Mac, και η οθ�
 new.small_ones.does = "Μια μικρή ΤΝ είναι για ένα γραπτό βήμα τη φορά, όχι για φωνή"
 # en: If you change nothing, Claude thinks for Dardo as before
 new.nothing_changes.does = "Αν δεν αλλάξετε τίποτα, σκέφτεται με το Claude όπως πριν"
+# en: After your “yes”, it puts commands that delete into a script
+better.writes_scripts = "Μετά το «ναι» σας, γράφει σε script και εντολές διαγραφής"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "Με «don’t delete anything» περιμένουν και εντολές διαγραφής"
 
