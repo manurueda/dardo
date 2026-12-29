@@ -653,11 +653,6 @@ go_on.first = "Después de detenerlo"
 # en: You keep the mouse
 in_the_background.does = "Te deja el mouse"
 
-# en: From now on, the mouse is yours
-behind_my_windows.does = "Desde ahora, el mouse es tuyo"
-# en: When you need your mouse
-behind_my_windows.first = "Cuando necesites el mouse"
-
 # en: It closes the pages that it opened to look something up
 closes_its_pages.does = "Cierra las páginas que abrió para buscar algo"
 

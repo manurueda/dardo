@@ -84,20 +84,20 @@ mod tests {
         Written::of(code).unwrap().texts()
     }
 
-    /// Their settings said "Work behind my windows", and they were told to look for something else.
+    /// Their settings said "Let me use my Mac while it works", and they were told to look for something else.
     #[test]
     fn the_switch_has_the_name_that_they_see() {
         for (speaks, windows, told) in [
             (
                 "es",
                 "en",
-                "Está abierto, pero detrás de tus ventanas. Para verlo, desactiva «Work behind my windows» en los \
+                "Está abierto, pero detrás de tus ventanas. Para verlo, desactiva «Let me use my Mac while it works» en los \
                  ajustes de Dardo.",
             ),
             (
                 "es",
                 "es",
-                "Está abierto, pero detrás de tus ventanas. Para verlo, desactiva «Trabajar detrás de mis ventanas» en \
+                "Está abierto, pero detrás de tus ventanas. Para verlo, desactiva «Dejarme usar el Mac mientras trabaja» en \
                  los ajustes de Dardo.",
             ),
             (

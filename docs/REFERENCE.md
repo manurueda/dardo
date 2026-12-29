@@ -19,7 +19,7 @@ What the [README](../README.md) has no room for. How to install Dardo is there, 
 | say one thing while it is muted | Control twice, and keep it down the second time while you talk |
 | have it listen only while you hold the keys | Choose **While I hold the keys**, under **When it listens** in **General**. The microphone is closed until you press Control twice and keep it down, also on a call and after a restart, and what you said counts as soon as you let go |
 | stop whatever it does | Esc twice, or say “stop” |
-| go on with your own mouse and keyboard meanwhile | Turn on **Work behind my windows**, under **General** in the settings. A few apps ignore clicks while they are behind, and many ignore a drag |
+| go on with your own mouse and keyboard meanwhile | Turn on **Let me use my Mac while it works**, under **General** in the settings, or say “work behind my windows”. A few apps ignore clicks while they are behind, and many ignore a drag |
 | be asked before it sends, deletes or closes | Choose **Ask me** in place of **Count down**, under **Before it acts**, or say “ask me first” |
 | have more than three seconds to cancel | **Seconds to cancel**, at the same place, goes from 1 to 10 |
 | have no countdown and no questions | Choose **At once** there. Then there is no time to say no, except to money, and only [a few things](#whatever-you-choose) still ask |
@@ -194,12 +194,12 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
 - With several displays, the pictures are of the one that your pointer is on. When Dardo brings up an app
   or a window that lies on another one, or types in one there, they go there, and stay until you move the
   pointer.
-- With **Work behind my windows** on, Claude gets pictures of the app that Dardo works in, with all that its
-  windows show, also where yours lie over them, or when they are on another display than your pointer. That
-  begins once Dardo has opened that app or done something in it, and ends with what you asked for: then the
-  pictures are of your screen again. What your windows cover of any other app is in none of them. While that
-  app shows no window on the desktop where you are, as when one of yours fills the screen, the pictures are of
-  your screen, Claude hears that the app is not on it, and it presses nothing in what is yours.
+- With **Let me use my Mac while it works** on, Claude gets pictures of the app that Dardo works in, with all
+  that its windows show, also where yours lie over them, or when they are on another display than your pointer.
+  That begins once Dardo has opened that app or done something in it, and ends with what you asked for: then
+  the pictures are of your screen again. What your windows cover of any other app is in none of them. While
+  that app shows no window on the desktop where you are, as when one of yours fills the screen, the pictures
+  are of your screen, Claude hears that the app is not on it, and it presses nothing in what is yours.
 - A picture of the screen can go to Claude as soon as you begin to talk, before your words are
   there, because Claude takes longer to read it than to read them. That is so after an order that
   was about the screen, while the screen keeps still. Mute the microphone, turn Live off, or let it

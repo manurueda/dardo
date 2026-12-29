@@ -683,20 +683,20 @@ mod tests {
             (
                 "Go to Safari.",
                 None,
-                "turn “Work behind my windows” off",
+                "turn “Let me use my Mac while it works” off",
                 "It is open.",
             ),
             (
                 "Vete a Safari.",
                 None,
-                "desactiva «Trabajar detrás de mis ventanas»",
+                "desactiva «Dejarme usar el Mac mientras trabaja»",
                 "Está abierto.",
             ),
             // The switch is in their settings, and those are in English.
             (
                 "Vete a Safari.",
                 Some(Written::ENGLISH),
-                "desactiva «Work behind my windows»",
+                "desactiva «Let me use my Mac while it works»",
                 "Está abierto.",
             ),
         ] {

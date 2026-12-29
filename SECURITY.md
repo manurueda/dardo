@@ -47,11 +47,11 @@ What counts, above all:
   other, and so does a number in the text of a page. Share one app instead of the
   screen when that matters. While no app says which field has the keyboard, Return
   runs without a question, and it may send what is there.
-- **What lies behind your windows.** With "Work behind my windows" on, a model gets
-  pictures of the app that Dardo works in, with all that its windows show, also where
-  yours lie over them: from the first line that goes there until what you asked for is
-  through. What has to be black is black in them, too. What your windows cover of any
-  other app is in none of them.
+- **What lies behind your windows.** With "Let me use my Mac while it works" on, a
+  model gets pictures of the app that Dardo works in, with all that its windows show,
+  also where yours lie over them: from the first line that goes there until what you
+  asked for is through. What has to be black is black in them, too. What your windows
+  cover of any other app is in none of them.
 - **Which apps keep passwords.** On a Mac, Dardo knows them by a list (`closed.rs` in
   `brain/lines`): it opens them and does not look into them, and no line copies, cuts
   or drags out of them. One that is not in the list looks like any other app, and on

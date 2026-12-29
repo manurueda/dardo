@@ -17,11 +17,8 @@ pub fn page(view: &View, own: &Own) -> Page {
     let texts = &texts(view.shown_in).window;
     let mut hears = when_it_listens(settings, texts);
     hears.push(microphone(settings, own, texts));
-    let does = vec![
-        behind(settings, texts),
-        text_size(settings, texts),
-        language(settings, texts),
-    ];
+    let mut does = behind(settings, texts);
+    does.extend([text_size(settings, texts), language(settings, texts)]);
     let mut shows = vec![
         arrow(settings, texts),
         list_in_corner(view),
@@ -62,10 +59,12 @@ fn microphone(settings: &Settings, own: &Own, texts: &Texts) -> Row {
     line(texts.microphone).signed(Sign::Microphone).with(choice)
 }
 
-/// On, they keep their mouse: Dardo works behind their windows.
-fn behind(settings: &Settings, texts: &Texts) -> Row {
-    let is_behind = switch(settings.mode == Mode::Background, sets(stay_behind));
-    line(texts.works_behind).signed(Sign::Behind).with(is_behind)
+/// On, they keep their mouse: Dardo works behind their windows. What that means stands below it only then.
+fn behind(settings: &Settings, texts: &Texts) -> Vec<Row> {
+    let is_on = settings.mode == Mode::Background;
+    let is_behind = switch(is_on, sets(stay_behind));
+    let how = is_on.then(|| texts.stays_behind.to_owned());
+    with_a_note(line(texts.works_behind).signed(Sign::Behind).with(is_behind), how)
 }
 
 /// Otherwise it uses their mouse and keyboard, and they have just said so.
@@ -181,7 +180,8 @@ mod tests {
 
     const WHEN: &str = "When it listens";
     const MICROPHONE: &str = "Microphone";
-    const BEHIND: &str = "Work behind my windows";
+    const BEHIND: &str = "Let me use my Mac while it works";
+    const HOW: &str = "It works behind your windows and tells you when it is done.";
     const SIZE: &str = "Text size of answers";
     const LOGIN: &str = "Open at login";
     const PROGRAMS: &str = "Let other programs use Dardo";
@@ -304,6 +304,19 @@ mod tests {
     }
 
     #[test]
+    fn what_that_means_stands_below_it_while_it_is_on() {
+        let page = |mode| {
+            let settings = Settings {
+                mode,
+                ..Settings::default()
+            };
+            page(&with(settings), &Own::default())
+        };
+        assert!(!page(Mode::Drive).words().contains(&HOW));
+        assert_eq!(note(&page(Mode::Background), BEHIND), HOW);
+    }
+
+    #[test]
     fn it_says_why_there_is_no_number() {
         let words = |used| {
             let view = View { used, ..used_up(94) };
@@ -404,9 +417,9 @@ mod tests {
         );
     }
 
-    /// What is said under it.
-    fn note(page: &Page) -> &str {
-        let place = page.0.iter().position(|row| row.words == LOGIN).unwrap();
+    /// What is said under the row with this name.
+    fn note<'a>(page: &'a Page, name: &str) -> &'a str {
+        let place = page.0.iter().position(|row| row.words == name).unwrap();
         let below = &page.0[place + 1];
         assert!(below.is_under, "{}", below.words);
         &below.words
@@ -430,7 +443,7 @@ mod tests {
         let waits = with(State::NeedsApproval);
         assert!(waits.is_on(LOGIN));
         assert_eq!(
-            note(&waits),
+            note(&waits, LOGIN),
             "Approve it in System Settings > General > Login Items & Extensions"
         );
         assert!(!with(State::Unavailable).has(LOGIN));
@@ -450,7 +463,7 @@ mod tests {
                 login: Login { state, trouble },
                 ..Own::default()
             });
-            assert_eq!((page.is_on(LOGIN), note(&page)), (!wanted, says));
+            assert_eq!((page.is_on(LOGIN), note(&page, LOGIN)), (!wanted, says));
         }
     }
 }
