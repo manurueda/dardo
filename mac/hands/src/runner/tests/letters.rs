@@ -169,6 +169,16 @@ fn an_editor_that_leaves_its_caret_gets_it_over_the_first_letter() {
     }
 }
 
+/// An arrow would go over the next letter there.
+#[test]
+fn half_of_a_sign_goes_with_the_other_half_when_something_is_written_already() {
+    let mut world = world();
+    let field = message_box().holding("Ana");
+    world.show_with_keys(of_chrome(field));
+    drop(world.act(text("👍 "), &only_notes(Mode::Background)));
+    assert_eq!(world.typed(), letters("👍 "));
+}
+
 /// It lost its caret once more at the first tag of a text, and Dardo sent what came of that.
 #[test]
 fn an_editor_that_leaves_its_caret_has_to_show_the_text_as_it_is() {

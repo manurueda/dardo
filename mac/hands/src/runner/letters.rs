@@ -14,7 +14,7 @@ use super::act::NOT_SHOWN;
 use crate::boxes::{box_of, breaks_in, is_of_chrome, takes_letters};
 use crate::brake::Ticket;
 use crate::chords;
-use crate::echo::app_of;
+use crate::echo::{self, app_of};
 use crate::field::{Shown, comes, has_chosen, is_in_page, selected, shown, stays_before, tells, wait_for};
 use crate::order::{Action, Done, Refusal};
 use crate::plan::{Break, Event, Held, Input, Route, To, plan, typed};
@@ -88,15 +88,18 @@ impl Runner {
         };
         // In a field of another kind it goes along with the letters.
         let caret = (breaks == Break::WithShift).then(|| selected(&field)).flatten();
-        // Half of a sign is a letter, too.
         let is_letter = |event: &Event| matches!(event.input, Input::Letter(_));
         let first = all.iter().take_while(|event| !is_letter(event)).count().max(1);
+        // Half of a sign is a letter, too. The field tells nothing of it, nor where the caret is then: in an empty one
+        // the arrow is right wherever it is.
+        let is_half = text.starts_with(|sign: char| sign.len_utf16() > 1);
+        let knows = !is_half || echo::letters(&had).next().is_none();
         let mut stays = false;
         let done = match caret {
-            Some((start, _)) if first < all.len() => {
+            Some((start, _)) if knows && first < all.len() => {
                 let (first, rest) = all.split_at(first);
                 self.send(first, route, None, ticket)?;
-                stays = stays_before(&field, &had, start, ticket);
+                stays = is_half || stays_before(&field, &had, start, ticket);
                 if stays {
                     let over = match text.starts_with(is_from_right) {
                         true => "left",
