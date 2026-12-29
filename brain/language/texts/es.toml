@@ -1796,6 +1796,9 @@ not_kept = "{name} contesta, pero Dardo no ha podido guardar tu elección. {why}
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "{name} cobra la conversación entera otra vez en cada paso."
 
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "Dardo piensa con {name}. Inicia sesión con tu plan de {plan}."
+
 [barred]
 # en: {company} does not let other programs use {plan}.
 no_others = "{company} no deja que otros programas usen {plan}."
@@ -1877,6 +1880,8 @@ erase = "Borrar este dibujo"
 erase_in_window = "Borrar los dibujos de esta ventana"
 # en: Erase all drawings
 erase_all = "Borrar todos los dibujos"
+# en: Opens your browser, where you sign in
+opens_sign_in = "Abre tu navegador para que inicies sesión"
 
 [spoken]
 # en: Dardo: {says}

@@ -415,6 +415,9 @@ pub struct ErrorEvent {
     /// when nobody knows.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tried: Option<Vec<String>>,
+    /// Nobody is signed in to this plan, whose model thinks. Only for a client that can `sign_in`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sign_in: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]

@@ -42,17 +42,19 @@ pub enum Part {
     ToDo,
     /// What Dardo is doing, step by step.
     Steps,
+    /// The page of whoever thinks, where the user signs in. Only a card that says so has it.
+    SignIn,
 }
 
 impl Part {
     /// It is no window: it lies over all of them, and no picture has it.
     pub fn is_no_window(self) -> bool {
-        matches!(self, Part::News | Part::ToDo | Part::Steps)
+        matches!(self, Part::News | Part::ToDo | Part::Steps | Part::SignIn)
     }
 }
 
 /// The word for each in English and in Spanish, in small letters without accents.
-const PARTS: [(&[&str], Part); 8] = [
+const PARTS: [(&[&str], Part); 9] = [
     (&SETTINGS, Part::Settings),
     (&["history", "historial"], Part::History),
     // "My" says whose they are.
@@ -62,6 +64,8 @@ const PARTS: [(&[&str], Part); 8] = [
     (&["news", "novedades"], Part::News),
     (&["list", "lista"], Part::ToDo),
     (&["steps", "pasos"], Part::Steps),
+    // Nobody but a card says it so.
+    (&["sign"], Part::SignIn),
 ];
 
 /// The words of its windows. In what is none, nothing can be changed.
@@ -225,6 +229,7 @@ mod tests {
                 Part::ToDo,
             ),
             (&["Dardo steps", "Dardo's steps", "los pasos de Dardo"], Part::Steps),
+            (&["Dardo sign in"], Part::SignIn),
         ] {
             for name in names {
                 assert_eq!(part_of(name), Some(part), "{name}");

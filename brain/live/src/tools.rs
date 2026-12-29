@@ -1541,10 +1541,7 @@ mod tests {
     async fn a_list_that_is_over_goes_away() {
         let world = World::new();
         let tools = world.tools(unbounded_channel().0);
-        let nothing_worked = Failure {
-            what: "No.".into(),
-            tried: vec![],
-        };
+        let nothing_worked = Failure::because("No.");
         for end in [&|| tools.end_plan(), &|| tools.give_up(&nothing_worked)] as [&dyn Fn(); 2] {
             list(&tools, &["find it", "copy it"]);
             tick(&tools);

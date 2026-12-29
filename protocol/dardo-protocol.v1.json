@@ -23,7 +23,7 @@
   },
   "x-modes": ["dry-run", "background", "drive", "guide"],
   "x-default-mode": "dry-run",
-  "x-capabilities": ["ax.query", "ax.elements", "ax.at", "ax.focus", "ax.app", "ax.kept", "ax.looks", "ax.menus", "cancel", "countdown", "draw", "draw.visible", "orders", "payments", "repeats", "tokens", "undo"],
+  "x-capabilities": ["ax.query", "ax.elements", "ax.at", "ax.focus", "ax.app", "ax.kept", "ax.looks", "ax.menus", "cancel", "countdown", "draw", "draw.visible", "orders", "payments", "repeats", "sign_in", "tokens", "undo"],
   "x-draw": {
     "description": "Drawing on the user's screen: shapes, ink and the written answer card, sent as ordinary computer.commands lines that never post input, in every mode, Guide included. The brain sends the lines below only to clients whose session.create capabilities include draw; without it only point and the four simple lines (circle X Y R, arrow X1 Y1 X2 Y2, highlight X Y W H, clear) go out. draw.visible: the client lets its drawing layer into the frames it sends, so the model sees its own marks. Coordinates are frame pixels; #N is an element of the named table (WireCommand.element) and the drawing follows that element. The Mac app implements all of it. The programs for Windows and Linux do not draw: they do not announce draw, and only acknowledge point and the four simple lines.",
     "lines": [
@@ -612,9 +612,11 @@
       "properties": {
         "code": {"type": "string"}, "message": {"type": "string"}, "speech_fallback": {"type": "boolean"},
         "tried": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 120}, "maxItems": 5,
-                  "description": "Something that the user asked for did not work, and the agent goes on with it no longer. message says what, and this what was tried for it, each with what came of it. Empty when nobody knows. A client shows it until the user has read it. Absent: nothing that they asked for ends with this error."}
+                  "description": "Something that the user asked for did not work, and the agent goes on with it no longer. message says what, and this what was tried for it, each with what came of it. Empty when nobody knows. A client shows it until the user has read it. Absent: nothing that they asked for ends with this error."},
+        "sign_in": {"type": "string", "minLength": 1,
+                    "description": "Nobody is signed in to the plan whose model thinks: this one, by its id (claude-code, chatgpt). message says so in a sentence to stand over a button that opens the browser for that. Only for a client whose capabilities include sign_in; the others get a message with what to type in a terminal."}
       },
-      "examples": [{"code": "dry_run_only", "message": "a scripted model plans in dry-run only"}, {"code": "audio", "message": "No key for OpenAI speech.", "speech_fallback": true}, {"code": "failed", "message": "I could not copy the links of Audio.", "tried": ["Open the collection: it is not available", "Load it again: the same"]}, {"code": "timeout", "message": "Task exceeded its time limit", "tried": []}]
+      "examples": [{"code": "dry_run_only", "message": "a scripted model plans in dry-run only"}, {"code": "audio", "message": "No key for OpenAI speech.", "speech_fallback": true}, {"code": "failed", "message": "I could not copy the links of Audio.", "tried": ["Open the collection: it is not available", "Load it again: the same"]}, {"code": "timeout", "message": "Task exceeded its time limit", "tried": []}, {"code": "error", "message": "Dardo thinks with Claude Code. Sign in with your Claude plan.", "tried": [], "sign_in": "claude-code"}]
     },
     "LiveState": {
       "x-events": ["live.state"], "x-direction": "brain-to-client",

@@ -5,10 +5,7 @@ use crate::failure::Failure;
 use crate::plan::plan;
 
 fn failed(what: &str) -> Failure {
-    Failure {
-        what: what.into(),
-        tried: vec![],
-    }
+    Failure::because(what)
 }
 
 /// The replies, how the entry ends while they talk, and what they are told once they have finished.

@@ -90,6 +90,12 @@ When something that the user asked for did not work, the `error` that ends it ha
 a list, `tried`: what the agent did for it, each with what came of it. Show its
 `message` and that list until the user has read them.
 
+An app that can sign the user in to Claude Code or ChatGPT says `sign_in` in its
+`capabilities`. When nobody is signed in to the one that thinks, that `error` has
+its id in `sign_in`, and `message` is what stands over a button that opens the
+browser for it. When the user says that instead of pressing it, the line
+`open "Dardo sign in"` comes: do the same.
+
 An app that can count down says `countdown` in its `capabilities`. When neither it
 nor the settings of the brain want `confirmations`, most requests then come with
 `by_itself`: show what is about to happen and how to stop it, wait a few seconds,

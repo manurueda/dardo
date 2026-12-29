@@ -43,6 +43,7 @@ mod report;
 mod said;
 mod scroll;
 mod shortcut;
+mod sign_in;
 mod steps;
 mod tab;
 mod taught;

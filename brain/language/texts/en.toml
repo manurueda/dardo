@@ -1320,6 +1320,10 @@ not_kept = "{name} answers, but Dardo could not save your choice. {why}"
 # This one is no reason why not: whoever is about to take one of them reads it before. They pay for each word that is read.
 charges_again = "{name} charges for the whole conversation again at every step."
 
+# On the card of what did not work, over a button that opens their browser for that ("first_steps.sign_in"). "name" is who
+# thinks and "plan" what they pay for: "Claude Code" and "Claude".
+sign_in_there = "Dardo thinks with {name}. Sign in with your {plan} plan."
+
 # Plans that one pays for by the month and that Dardo does not use. "plan" is what it is called, such as "Kimi Code", or
 # several of them.
 [barred]
@@ -1376,6 +1380,8 @@ hide_list = "Hide it (Dardo still does it)"
 erase = "Erase this drawing"
 erase_in_window = "Erase drawings in this window"
 erase_all = "Erase all drawings"
+# Of the button "Sign in" on a card.
+opens_sign_in = "Opens your browser, where you sign in"
 
 # What VoiceOver says of what is only drawn. Nobody sees it.
 [spoken]
