@@ -41,9 +41,13 @@ impl Runner {
     ) -> Result<Option<Done>, Refusal> {
         let text = &*text.replace("\r\n", "\n");
         let clicked = self.clicked_in(app.pid);
-        let mut known = self.with_keys(app.pid).into_iter().chain(clicked.clone());
+        let with_keys = self.with_keys(app.pid);
+        // While nothing has them, Chrome names all that is in its window.
+        let is_nothing = |all: &Handle| is_of_chrome(all) && all.facts().is_some_and(|facts| !facts.takes_text());
+        let is_nowhere = with_keys.as_ref().is_some_and(is_nothing);
+        let mut known = with_keys.into_iter().chain(clicked.clone());
         let is_of_it = known.any(|element| is_of_chrome(&element) && is_in_page(&element));
-        if !is_of_it && !self.desk.elements(app.pid).is_electron() {
+        if !is_of_it && !is_nowhere && !self.desk.elements(app.pid).is_electron() {
             return Ok(None);
         }
         let is_it = |element: &Handle| clicked.as_ref().is_none_or(|clicked| clicked.is(&**element));
