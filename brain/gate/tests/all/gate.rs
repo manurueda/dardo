@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use dardo_gate::early::Why;
 use dardo_gate::{
-    Action, Ask, AskedFor, Asks, Confirm, Effect, Effects, Gate, Keyboard, Landing, Looked, May, Reply, Settings,
+    Action, Ask, AskedFor, Asks, Confirm, Effect, Effects, Gate, Keyboard, Landing, Looked, May, Reply, Settings, Turn,
     Verdict, looks_twice, who_said_no,
 };
 use dardo_kernel::config::RiskCheck;
@@ -58,8 +58,11 @@ struct User {
     /// Whether they looked for a word, and whether they go on when a line waits for that.
     looked: Cell<Looked>,
     goes_on: Cell<bool>,
-    /// So often a line waited for that.
+    /// So long ago they said it. `None`: they typed it.
+    said: Cell<Option<Duration>>,
+    /// So often a line waited for the rest of it, and the last time for how long.
     waited: Cell<usize>,
+    waited_for: Cell<Duration>,
 }
 
 impl Confirm for User {
@@ -93,6 +96,10 @@ impl Confirm for User {
         self.asked_for.borrow_mut().settles(does);
     }
 
+    fn looked_at(&self, does: &Effects, for_good: &Effects) {
+        self.asked_for.borrow_mut().is_looked_at(does, for_good);
+    }
+
     fn app(&self) -> Option<String> {
         self.app.map(str::to_owned)
     }
@@ -120,8 +127,13 @@ impl Confirm for User {
         self.looked.get()
     }
 
-    fn stays_silent(&self) -> LocalBoxFuture<'_, bool> {
+    fn silent_for(&self) -> Duration {
+        self.said.get().unwrap_or(Duration::MAX)
+    }
+
+    fn stays_silent(&self, time: Duration) -> LocalBoxFuture<'_, bool> {
         self.waited.set(self.waited.get() + 1);
+        self.waited_for.set(time);
         self.still_talks.set(self.goes_on.get());
         Box::pin(ready(!self.goes_on.get()))
     }
@@ -949,8 +961,8 @@ async fn what_they_said_not_to_do_waits_for_a_yes() {
 }
 
 /// Who wants no questions gets none about a "no" either, which can have been to something
-/// else: the model has read it as well, and looks twice. Money waits all the same, and so does
-/// what they want to be asked about.
+/// else: the model has read it as well, and looks twice. When it still wants to send or to delete what
+/// they said not to, they are asked. Money waits all the same, and so does what they want to be asked about.
 #[tokio::test]
 async fn at_once_the_model_looks_twice_at_what_they_said_not_to_do() {
     let (send, delete, order) = (button("Send"), button("Delete"), button("Order"));
@@ -960,14 +972,40 @@ async fn at_once_the_model_looks_twice_at_what_they_said_not_to_do() {
             Asks::AtOnce,
             "write to Ana, but don't send it yet",
             [sends, sends, deletes],
-            ["looks twice", "told", "told"],
+            ["looks twice", "asked", "told"],
+        ),
+        // Their yes is for the rest of it.
+        (
+            Asks::AtOnce,
+            "escribe a Ana, pero no se lo envíes",
+            [sends, sends, sends],
+            ["looks twice", "asked", "told"],
+        ),
+        (
+            Asks::AtOnce,
+            "ordena mi correo, pero no borres nada",
+            [deletes, deletes, deletes],
+            ["looks twice", "asked", "told"],
         ),
         // Each thing that they named.
         (
             Asks::AtOnce,
             "tidy up, but don't delete or send anything",
-            [sends, deletes, sends],
-            ["looks twice", "looks twice", "told"],
+            [deletes, sends, sends],
+            ["looks twice", "looks twice", "asked"],
+        ),
+        (
+            Asks::AtOnce,
+            "tidy up, but don't delete or send anything",
+            [deletes, sends, deletes],
+            ["looks twice", "looks twice", "asked"],
+        ),
+        // They say it once more, so the model has to look at that, too.
+        (
+            Asks::AtOnce,
+            "tidy up, but don't delete anything\nno, wait",
+            [sends, deletes, deletes],
+            ["looks twice", "looks twice", "asked"],
         ),
         (
             Asks::AtOnce,
@@ -1231,7 +1269,7 @@ async fn a_yes_is_to_what_the_model_asked_in_every_language() {
             let becomes = async |told: &str| {
                 let mut desk = quiet_desk();
                 (desk.settings.asks, desk.settings.looks_twice) = (asks, false);
-                let turns = [(words, Effects::new()), (yes, Effects::new())];
+                let turns = [words, yes].map(said);
                 let asked = AskedFor::in_turns(&turns).to(told);
                 becomes(&desk, asked, &[("click 5 5", Some(&send))]).await[0]
             };
@@ -1244,10 +1282,7 @@ async fn a_yes_is_to_what_the_model_asked_in_every_language() {
     // What they asked for themselves is theirs, whatever a "not" of another language is about.
     let mut desk = quiet_desk();
     (desk.settings.asks, desk.settings.looks_twice) = (Asks::AtOnce, false);
-    let turns = [
-        ("send Ana the letter, set in a sans font", Effects::new()),
-        ("yes", Effects::new()),
-    ];
+    let turns = ["send Ana the letter, set in a sans font", "yes"].map(said);
     let asked = AskedFor::in_turns(&turns).to("Shall I add a subject?");
     let became = becomes(&desk, asked, &[("click 5 5", Some(&send))]).await;
     assert_eq!(became, ["runs"]);
@@ -1319,6 +1354,10 @@ async fn after_dont_delete_anything_a_command_that_deletes_waits_for_a_yes() {
             let lines = ["type \"rm -r old\"", "press return", "type \"git clean -fd\\n\""];
             let became = becomes(refuses, &lines).await;
             assert_eq!(became[..2], ["runs", waits], "{case}");
+            // The model has looked, and wants to delete all the same.
+            if waits == "looks twice" {
+                assert_eq!(became[2], "asked", "{case}");
+            }
             for line in ["type \"rm old.pdf\\n\"", "type \"cd old && trash *\\n\""] {
                 assert_eq!(becomes(refuses, &[line]).await, [waits], "{case}: {line}");
             }
@@ -1409,7 +1448,40 @@ async fn in_a_window_for_writing_only_what_sends_it_is_a_question() {
     let lines = [&photos, &post, &post].map(|on| ("click 5 5", Some(on)));
     let words = "make a new post with this photo, but don't post it";
     let became = becomes(&desk, AskedFor::in_words(words), &lines).await;
-    assert_eq!(became, ["runs", "looks twice", "told"]);
+    assert_eq!(became, ["runs", "looks twice", "asked"]);
+}
+
+/// "Fix the page, and don't publish it yet." That is for whoever reads it in the terminal, so they are asked nothing when
+/// it goes there. They are when it goes to somebody.
+#[tokio::test]
+async fn a_no_in_what_they_dictate_to_a_program_is_for_that_one() {
+    let shell = Arc::new(Element {
+        app: "com.apple.Terminal".into(),
+        ..element("AXTextArea", "shell")
+    });
+    let note = Arc::new(Element {
+        app: "com.apple.MobileSMS".into(),
+        ..element("AXTextArea", "Message")
+    });
+    for (words, text) in [
+        (
+            "dile que arregle la página y que no la publique todavía",
+            "Arregla la página y no la publiques todavía.",
+        ),
+        (
+            "tell it to fix the page, but don't publish it yet",
+            "Fix the page, but don't publish it yet.",
+        ),
+    ] {
+        for (on, last) in [(&shell, "told"), (&note, "asked")] {
+            let mut desk = quiet_desk();
+            desk.settings.asks = Asks::AtOnce;
+            let types = format!("type \"{text}\"");
+            let lines = [&*types, "press return", "press return"].map(|line| (line, Some(on)));
+            let became = becomes(&desk, AskedFor::in_words(words), &lines).await;
+            assert_eq!(became, ["runs", "looks twice", last], "{words}: {}", on.app);
+        }
+    }
 }
 
 /// "Sí a todo" and "don't ask me again" are for the rest of what they asked for. Of money they
@@ -1540,6 +1612,14 @@ fn quiet_desk() -> Desk {
     desk
 }
 
+/// One time that they spoke, and nothing came of it yet.
+fn said(words: &str) -> Turn<'_> {
+    Turn {
+        words,
+        ..Turn::default()
+    }
+}
+
 /// What becomes of each line, one after the other: it "runs", they are "asked"
 /// or "told", or the text "stays" and nobody hears of it: the model may type it
 /// "without its end". Or it "looks twice" at the line, and nobody else hears of that.
@@ -1553,7 +1633,7 @@ async fn becomes(desk: &Desk, asked_for: AskedFor, lines: &[(&str, Option<&Arc<E
         all.push(match heard.last() {
             None if verdict.unasked && verdict.action == Action::Deny => match &verdict.reason {
                 why if why.ends_with("type it without the line break at the end") => "without its end",
-                why if why.ends_with("write the line again, and it runs") => "looks twice",
+                why if why.contains("a second look") => "looks twice",
                 _ => "stays",
             },
             Some(heard) if heard.starts_with("asked") => "asked",
@@ -4156,6 +4236,137 @@ async fn once_they_looked_for_a_word_what_goes_out_waits_until_nothing_more_come
     }
 }
 
+/// "Tell Ana that I am late." And two seconds later: "And that she can begin." Many who dictate go on like that, so what
+/// goes out by itself waits for a moment, and nobody is asked. What sends no text of theirs waits for nobody, and neither
+/// does what they have said to send.
+#[tokio::test]
+async fn what_they_dictate_waits_a_moment_before_it_goes_out() {
+    let text_in = |app: &str| {
+        Arc::new(Element {
+            app: app.into(),
+            ..element("AXTextArea", "Message")
+        })
+    };
+    let (note, shell) = (text_in("com.apple.MobileSMS"), text_in("com.apple.Terminal"));
+    let (find, send) = (search(), button("Send"));
+    let late = "dile a Ana que llego tarde";
+    for (words, typed, text, on, waits) in [
+        (late, "Llego tarde.", "press return", &note, true),
+        (late, "Llego tarde.", "click 40 40", &send, true),
+        (late, "Llego tarde.\\n", "", &note, true),
+        (
+            "dile a Claude que mire la página",
+            "Mira la página otra vez.",
+            "press return",
+            &shell,
+            true,
+        ),
+        // They have said that it goes out.
+        (
+            "dile a Ana que llego tarde y envíalo",
+            "Llego tarde.",
+            "press return",
+            &note,
+            false,
+        ),
+        (
+            "dile a Ana que llego tarde\nenvíalo",
+            "Llego tarde.",
+            "press return",
+            &note,
+            false,
+        ),
+        (
+            "write Ana that I am late, and send it",
+            "I am late.",
+            "click 40 40",
+            &send,
+            false,
+        ),
+        (
+            "dile que mire la página, dale a intro",
+            "Mira la página otra vez.",
+            "press return",
+            &shell,
+            false,
+        ),
+        // What they say of that goes for this message alone.
+        (
+            "dile que lo envíe",
+            "Envíalo hoy, por favor.",
+            "press return",
+            &note,
+            true,
+        ),
+        // Orders.
+        ("ejecuta los tests", "cargo test", "press return", &shell, false),
+        ("sí", "y", "press return", &shell, false),
+        ("busca billetes", "billetes", "press return", &find, false),
+    ] {
+        for way in [Asks::First, Asks::Announces, Asks::AtOnce, Asks::Never] {
+            for (said, goes_on) in [(None, false), (Some(0), false), (Some(2), true), (Some(3), false)] {
+                let mut desk = desk();
+                desk.settings.asks = way;
+                desk.user.yes.set(true);
+                desk.user.asked_for.replace(AskedFor::in_words(words));
+                desk.user.goes_on.set(goes_on);
+                desk.user.said.set(said.map(Duration::from_secs));
+                let types = format!("type \"{typed}\"");
+                let field = if Arc::ptr_eq(on, &send) { &note } else { on };
+                let wrote = in_its_turn(&desk, &types, Some(field)).await;
+                let verdict = if text.is_empty() {
+                    wrote
+                } else {
+                    in_its_turn(&desk, text, Some(on)).await
+                };
+                let heard = desk.heard();
+                let is_told = heard
+                    .iter()
+                    .any(|it| it.starts_with("asked: ") || it.starts_with("announced: "));
+                let is_soon = said.is_some_and(|ago| ago < 3);
+                let what = format!("{words}: {typed} {text}, {way:?}, {said:?} s ago: {heard:?}");
+                // Whoever is told of it has the time to go on.
+                let waits = waits && is_soon && !is_told;
+                assert_eq!(desk.user.waited.get(), usize::from(waits), "{what}");
+                assert_eq!(
+                    why_it_waits(&verdict),
+                    (waits && goes_on).then_some(Why::Sends),
+                    "{what}"
+                );
+                if waits {
+                    assert_eq!(desk.user.waited_for.get(), Duration::from_secs(3), "{what}");
+                }
+            }
+        }
+    }
+}
+
+/// The model has asked them whether it may go, and they said yes to that. Or they said yes to the whole list.
+#[tokio::test]
+async fn a_yes_to_send_it_waits_for_nobody() {
+    let note = Arc::new(Element {
+        app: "com.apple.MobileSMS".into(),
+        ..element("AXTextArea", "Message")
+    });
+    let said = "dile a Ana que llego tarde\nsí";
+    for (asked_for, waits) in [
+        (AskedFor::in_words(said).to("¿Se lo envío a Ana?"), 0),
+        (AskedFor::in_words(said).to("¿Añado un saludo?"), 1),
+        (
+            AskedFor::in_words("dile a Ana y a Theo que llego tarde").with_a_list(true),
+            0,
+        ),
+    ] {
+        let mut desk = desk();
+        desk.settings.asks = Asks::AtOnce;
+        desk.user.said.set(Some(Duration::ZERO));
+        desk.user.asked_for.replace(asked_for);
+        in_its_turn(&desk, "type \"Llego tarde.\"", Some(&note)).await;
+        let sent = in_its_turn(&desk, "press return", Some(&note)).await;
+        assert_eq!((sent.action, desk.user.waited.get()), (Action::Allow, waits));
+    }
+}
+
 /// A click that nobody can name can be the one that sends what is written. With nothing written it is a click.
 #[tokio::test]
 async fn once_they_looked_for_a_word_a_click_without_a_name_waits_beside_a_text() {
@@ -4221,7 +4432,7 @@ async fn a_line_that_waited_is_not_looked_at_yet() {
         desk.user.still_talks.set(false);
         let looks_twice = in_its_turn(&desk, "click 5 5", Some(&send)).await;
         assert!(looks_twice.unasked, "{looks_twice:?}");
-        assert!(looks_twice.reason.ends_with("write the line again, and it runs"));
+        assert!(looks_twice.reason.contains("second look"));
         let reason = in_its_turn(&desk, "click 5 5", Some(&send)).await.reason;
         assert!(!reason.contains("second look"), "{reason}");
     }

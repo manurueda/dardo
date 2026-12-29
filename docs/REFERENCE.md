@@ -194,6 +194,9 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   change: “not to Theo”, “shorter”. You can say that later too, in the middle or after a stop. What is
   still open after half an hour, or after “only to Nora”, Dardo asks about once more, and says who it
   is.
+- **Going on with a message.** What you dictate to somebody, or to Claude in your terminal, is written at
+  once and goes out three seconds after you have finished. Go on before that, and it goes out later and
+  whole. Say “send it”, with the message or behind it, and it goes at once.
 - **Changing your mind.** While it works you can add something, or say “not the milk”, and
   that one is not done. What you add has another colour until its turn comes. A part that
   needs your yes waits for you, until you ask for something else. You can hide the list, and it is
@@ -347,7 +350,9 @@ Under **Before it acts** they say what it does without asking you:
 - Two more wait, unless you chose **At once**: messages to three people or more whom you have not all
   named yourself (one yes is for all of them, and whoever is not on that list gets nothing by it), and
   what you said not to do. With **At once** Claude Code looks a second time at what you said not to do,
-  and then does it or leaves it. It does not ask you.
+  and then does it or leaves it. It does not ask you, unless that sends or deletes something after you said
+  not to: if Claude still wants it then, it waits for your yes. What you dictate to a program in a terminal
+  goes there without that: a “don’t publish it” in it is for whoever reads it.
 - Only Claude Code gets that second look. When another model thinks, what you said not to do waits for
   your yes with **At once** too. One yes to a message is enough for the others of that request, and is
   none to what deletes.

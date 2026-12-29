@@ -32,12 +32,13 @@ pub struct Open {
 }
 
 impl Open {
-    /// They ask for something, with these words. An answer asks for nothing.
-    pub(super) fn hears(&mut self, words: &str) {
+    /// They ask for something, with these words. An answer asks for nothing. `began_early`: it has begun already, and that
+    /// was the answer.
+    pub(super) fn hears(&mut self, words: &str, began_early: Option<bool>) {
         if is_yes_or_no(words) {
             return;
         }
-        let has_acted = self.begins();
+        let has_acted = began_early.unwrap_or_else(|| self.begins());
         if !refers_back(words) && !is_for_the_rest(words) {
             if has_acted {
                 self.before.clear();
@@ -57,7 +58,7 @@ impl Open {
     }
 
     /// A request of its own. The answer is whether something was done since the one before.
-    fn begins(&mut self) -> bool {
+    pub(super) fn begins(&mut self) -> bool {
         let has_acted = self.acted == self.requests;
         self.requests += 1;
         self.request = self.requests;

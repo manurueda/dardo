@@ -2,9 +2,10 @@
 //! only what is for the hand itself breaks that off.
 //!
 //! What they say goes one of two ways. All their words are one question to the model, exactly as without a list, as long
-//! as nothing has begun: [`Next::Whole`]. From then on the Director makes entries of their sentences, and the hand does
-//! those one after another: [`Next::Works`]. Which way it is says the [`Keeper`](dardo_list::Keeper), and for whom the
-//! words are says [`Meant`](crate::meant::Meant). Here is only who waits for whom.
+//! as nothing has begun: [`Next::Whole`]. That is asked already when they go on behind a sentence that is over. Once
+//! something has begun the Director makes entries of their sentences, and the hand does those one after another:
+//! [`Next::Works`]. Which way it is says the [`Keeper`](dardo_list::Keeper), and for whom the words are says
+//! [`Meant`](crate::meant::Meant). Here is only who waits for whom.
 
 mod heeds;
 
@@ -76,6 +77,8 @@ enum Left {
     Came(Whole),
     /// They go on, and all their words had gone out as if they had finished.
     TheyGoOn,
+    /// The same behind a sentence that went early, now that more is known of what they say: see [`Heeds::was_too_early`].
+    TooEarly(Event),
     /// All their words go to the model, and they may go on.
     Asks,
     /// They have finished, and that is what it means.
@@ -272,12 +275,13 @@ impl Alongside {
 
     /// Nothing has come of the last question, so it is a part of what they say next. False: there is none like that.
     fn takes_back(&mut self) -> bool {
-        let Some(Trial { id, request }) = self.heeds.trial.take() else {
+        let Some(Trial { id, request, before }) = self.heeds.trial.take() else {
             return false;
         };
         self.operator.takes_back(&mut self.talk.mind);
         self.heeds.keeper.not_yet(id);
-        self.talk.user.unanswered = request;
+        let went_early = take(&mut self.heeds.went_early);
+        self.talk.user.unanswered = if went_early { before } else { request };
         true
     }
 
@@ -288,7 +292,7 @@ impl Alongside {
         // "… and then open the mail. No, stop."
         talk.user.stops |= end == End::Stops;
         let work = if was_busy { Work::IsUnderWay } else { talk.work() };
-        let was_asked = talk.user.asked.is_some();
+        let was_asked = talk.user.held_a_line();
         talk.user.finishes();
         match end {
             End::Asks => return self.asks(true),
@@ -324,10 +328,10 @@ impl Alongside {
             }
             Left::Free(Event::Stop) => THEY_PRESSED,
             Left::Stops | Left::Ends(End::Stops) => THEY_STOPPED,
-            Left::Rests | Left::Free(_) | Left::TheyGoOn | Left::Asks => IT_WAITED,
+            Left::Rests | Left::Free(_) | Left::TheyGoOn | Left::TooEarly(_) | Left::Asks => IT_WAITED,
             Left::Ends(_) | Left::CutOff | Left::Listens { .. } => IT_WAITED,
         };
-        let is_all_theirs = is_stop || matches!(left, Left::Asks | Left::Ends(_));
+        let is_all_theirs = is_stop || matches!(left, Left::Asks | Left::TooEarly(_) | Left::Ends(_));
         if !is_all_theirs || !self.takes_back() {
             // With nothing in hand this does nothing.
             self.operator.breaks_off(&mut self.talk.mind, why);
@@ -473,19 +477,32 @@ impl Alongside {
                     Came::Worked(whole) => break Left::Came(whole),
                 };
                 let left = match event {
+                    Event::Heard(heard) if heeds.was_too_early(&heard) => Some(Left::TooEarly(Event::Heard(heard))),
                     Event::Heard(heard @ (Heard::Sentence(_) | Heard::Stands(_))) => {
-                        let then = heeds.hears(heard, heeds.is_theirs || user.asked.is_some());
+                        let waits = heeds.is_theirs || user.held_a_line();
+                        let then = heeds.hears(heard, waits);
                         heeds.follows(then, is_out)
                     }
                     event if is_free => Some(Left::Free(event)),
-                    Event::Heard(Heard::Talking) if is_out => Some(Left::TheyGoOn),
+                    Event::Heard(Heard::Talking) if is_out && !heeds.ends_a_sentence(user, &words) => {
+                        Some(Left::TheyGoOn)
+                    }
                     Event::Heard(Heard::Talking) => {
+                        if is_out {
+                            // They go on behind a sentence that is over. It is on trial, as if they had finished, and what nobody can
+                            // take back waits until they have.
+                            let _ = given.set(heeds.goes_early(&words));
+                            user.goes_early();
+                        }
                         user.talks(true);
                         thinking.ends();
                         heeds.they_talk();
                         *leaves = None;
                         sounds.ears.is_patient = gives_time.get();
-                        heeds.is_theirs = user.asked.is_some() || gives_time.get() && heeds.is_about_that();
+                        // With that sentence they have said something else than an answer.
+                        let is_answer = !heeds.went_early;
+                        heeds.is_theirs =
+                            is_answer && (user.asked.is_some() || gives_time.get() && heeds.is_about_that());
                         holds = gives_time.get() || user.is_at_theirs();
                         None
                     }
@@ -498,7 +515,8 @@ impl Alongside {
                         let is_for_the_hand = if user.is_about_the_steps(&sure) {
                             Some(Are::Steps)
                         } else {
-                            (user.answers_at_work(&sure) || was_noise).then_some(Are::Nothing)
+                            let is_for_a_line = user.answers_at_work(&sure) || user.sends_it(&sure);
+                            (is_for_a_line || was_noise).then_some(Are::Nothing)
                         };
                         // Before anything has come of the question, the line that waits is one of a job. Words that
                         // nobody understood are no answer, and it goes on waiting.
@@ -539,6 +557,9 @@ impl Alongside {
                         let is_cut_off = heeds.nobody_hears_them(&mut sounds.ears, user, goes_on);
                         // Nobody will know what they wanted to say of what it holds for them.
                         holds &= !is_cut_off;
+                        if desk.may_go_on() && !is_cut_off {
+                            desk.goes_now();
+                        }
                         // What has gone out ends in the middle of a sentence, and that is for nobody.
                         (is_cut_off && is_out).then_some(Left::CutOff)
                     }
@@ -557,12 +578,10 @@ impl Alongside {
         let is_out = is_whole && !given.initialized();
         if is_whole && !is_out {
             // It has the words of the question before it as well, when nothing had come of that one.
-            self.talk.user.unanswered = None;
-        }
-        if let Some(trial) = &mut self.heeds.trial
-            && is_whole
-        {
-            trial.request = request;
+            let before = self.talk.user.unanswered.take();
+            if let Some(trial) = &mut self.heeds.trial {
+                (trial.request, trial.before) = (request, before);
+            }
         }
         self.has_let_go(left, is_out).await
     }
@@ -579,7 +598,7 @@ impl Alongside {
         self.tells_the_hand(&left, is_out, is_for_the_hand);
         match left {
             Left::Rests => Next::Rests,
-            Left::Free(event) => self.reacts(event).await,
+            Left::Free(event) | Left::TooEarly(event) => self.reacts(event).await,
             Left::Came(whole) => {
                 self.talk.user.unanswered = None;
                 match whole {

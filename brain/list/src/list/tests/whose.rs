@@ -171,6 +171,24 @@ fn what_the_director_cannot_place_is_read_in_the_end_by_whoever_does_all_of_it()
     }
 }
 
+/// "One moment" is nothing to do, and with this one they had asked for something.
+#[test]
+fn a_sentence_of_which_no_line_was_taken_is_known_as_that() {
+    for (line, is_refused) in [(Line::Undo(9), true), (Line::Wait, false)] {
+        let mut list = at_work();
+        says(&mut list, "Find the train.");
+        answers(&mut list, [line]);
+        assert_eq!(
+            (&*list.nobodys_words(), list.has_refused_words()),
+            ("Find the train.", is_refused)
+        );
+        // Whoever gets what they say next gets it, too.
+        says(&mut list, "The one to the coast.");
+        answers(&mut list, [Line::Now(2, step("find the train to the coast"))]);
+        assert!(!list.has_refused_words());
+    }
+}
+
 /// The Director takes back what is done, and it can as well be about what somebody is at now.
 #[test]
 fn a_no_to_what_is_done_reaches_whoever_is_at_the_next() {

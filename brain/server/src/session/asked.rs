@@ -9,9 +9,10 @@ use std::cell::{Cell, RefCell};
 use std::mem::take;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Duration;
 
 use dardo_gate::{
-    AskedFor, Asks, Effect, Effects, Looked, Reply, approves, asks_first, is_a_bare_no, is_another_try, is_still,
+    AskedFor, Asks, Effect, Effects, Looked, Reply, Turn, approves, asks_first, is_a_bare_no, is_another_try, is_still,
     is_worth, is_yes_or_no, looks_twice, pays_for, reader, refers_back, says_how_it_pays,
 };
 use dardo_kernel::noted::{NoNotes, Noted, Notes, Who};
@@ -19,7 +20,7 @@ use dardo_lines::{Element, LineId};
 use dardo_list::{Did, Id, Work};
 use dardo_live::{Since, names_it};
 use dardo_text::text::{len, suffix};
-use futures_util::future::{LocalBoxFuture, ready};
+use futures_util::future::LocalBoxFuture;
 use tokio::time::Instant;
 
 pub use self::open::{Open, Payments, Pressing};
@@ -27,6 +28,7 @@ use super::agreed::Agreed;
 use super::paying::Paying;
 use super::remembered::{offers_to_keep, says_to_keep_it, wants_it_kept};
 use super::repeating::OneYes;
+use super::rest::Rest;
 
 /// Of what the user said, in characters. They see the end of it.
 pub const MAX_WORDS: usize = 400;
@@ -123,8 +125,9 @@ struct Said {
     to: String,
     /// What they had said against, and it is in the way no longer: see [`AskedFor::settles`].
     settled: Effects,
-    /// The same, but only because the model looked twice.
+    /// The same, but only because the model looked twice. What of it is done for good waits for them even so.
     looked_at: Effects,
+    for_good: Effects,
 }
 
 /// What was pressed to pay.
@@ -249,6 +252,8 @@ pub struct Asked {
     is_new: Cell<bool>,
     /// See [`AskedFor::of_request`]. `None`: they have asked for nothing yet.
     request: Cell<Option<u64>>,
+    /// It began while they still talked, so their end begins no other one. True: something had been done for the one before.
+    began_early: Cell<Option<bool>>,
     /// Who gets the messages that are written where the model is, as far as
     /// anybody knows.
     reader: RefCell<Option<String>>,
@@ -267,6 +272,8 @@ pub struct Asked {
     paying: RefCell<Option<Rc<Paying>>>,
     /// What its lines are for, on the list of all that they want.
     works: Works,
+    /// A text that they dictate goes out in a moment.
+    pub rest: Rest,
     /// See [`dardo_gate::looks_twice`]. False until a model says that it writes the lines: at one of their own nobody
     /// could look twice.
     looks_twice: Cell<bool>,
@@ -330,24 +337,25 @@ impl Asked {
 
     /// They said yes to what does this: see [`AskedFor::settles`].
     pub fn settles(&self, does: &Effects) {
-        self.lets(does, |said| &mut said.settled);
+        self.lets(does, |said| said.settled.extend(does), |asked| asked.settles(does));
     }
 
-    /// The model looks twice at what does this.
-    pub fn looked_at(&self, does: &Effects) {
-        self.lets(does, |said| &mut said.looked_at);
+    /// The model looks twice at what does this: see [`AskedFor::is_looked_at`].
+    pub fn looked_at(&self, does: &Effects, for_good: &Effects) {
+        let notes = |said: &mut Said| {
+            said.looked_at.extend(does);
+            said.for_good.extend(for_good);
+        };
+        self.lets(does, notes, |asked| asked.is_looked_at(does, for_good));
     }
 
-    fn lets(&self, does: &Effects, by: impl Fn(&mut Said) -> &mut Effects) {
+    fn lets(&self, does: &Effects, notes: impl Fn(&mut Said), once: impl Fn(&mut AskedFor)) {
         if *does == Effects::from([Effect::Sends]) {
             self.agreed.borrow_mut().iter_mut().for_each(Agreed::is_looked_at);
         }
         match &self.once {
-            Some(cause) => cause.borrow_mut().asked.settles(does),
-            None => {
-                let mut said = self.said.borrow_mut();
-                said.iter_mut().for_each(|said| by(said).extend(does));
-            }
+            Some(cause) => once(&mut cause.borrow_mut().asked),
+            None => self.said.borrow_mut().iter_mut().for_each(notes),
         }
     }
 
@@ -584,7 +592,7 @@ impl Asked {
         let is_theirs = self.once.as_ref().is_none_or(is_theirs);
         let mut open = self.open.borrow_mut();
         match is_theirs {
-            true => open.hears(words),
+            true => open.hears(words, None),
             false => open.is_for_another(),
         }
     }
@@ -799,11 +807,13 @@ impl Asked {
     }
 
     pub fn hear(&self, words: &str, complete: bool, goes_on: bool) {
+        let mut began_early = None;
         if complete {
+            began_early = self.began_early.take();
             if !goes_on && !is_yes_or_no(words) {
                 // They want something else now.
                 self.agreed.take();
-                self.open.borrow_mut().hears(words);
+                self.open.borrow_mut().hears(words, began_early);
             }
             let is_to_the_next = self.asks_of_the_next.take() && is_a_bare_no(words);
             if !(is_to_the_next && self.refuses_the_next(words)) {
@@ -812,20 +822,49 @@ impl Asked {
             self.is_clear();
         }
         self.notes(words, complete, goes_on);
+        if complete && !goes_on && began_early.is_none() {
+            self.begins_anew(words);
+        }
+    }
+
+    /// Lines run for what they said until now, and they go on. So this is the new request, and their end adds to it.
+    pub fn begins_early(&self) {
+        let words = self
+            .said
+            .borrow()
+            .last()
+            .map(|said| said.words.clone())
+            .unwrap_or_default();
+        if is_yes_or_no(&words) {
+            return;
+        }
+        self.agreed.take();
+        self.began_early.set(Some(self.open.borrow_mut().begins()));
+        self.begins_anew(&words);
+    }
+
+    /// They begin to talk.
+    pub fn talks(&self) {
+        self.began_early.take();
+    }
+
+    /// They want something else: what the model wrote and opened was for what they wanted before.
+    fn begins_anew(&self, words: &str) {
+        if self.said.borrow().last().is_some_and(|said| !said.goes_on) {
+            self.request.set(Some(next_number()));
+        }
+        self.wrote.take();
+        self.is_new.set(true);
+        // A yes is to a question about what is there already.
+        if !approves(words) {
+            let [_, since] = self.opened.take();
+            self.opened.replace([since, vec![]]);
+        }
     }
 
     fn notes(&self, words: &str, complete: bool, goes_on: bool) {
         self.let_go.take();
         let nothing_came = self.is_new.get();
-        if complete && !goes_on {
-            self.wrote.take();
-            self.is_new.set(true);
-            // A yes is to a question about what is there already.
-            if !approves(words) {
-                let [_, since] = self.opened.take();
-                self.opened.replace([since, vec![]]);
-            }
-        }
         let mut said = self.said.borrow_mut();
         said.pop_if(|last| !last.complete);
         if goes_on && self.is_new.get() && approves(words) {
@@ -837,9 +876,6 @@ impl Asked {
         let says_no_more = |last: &Said| wants_it_kept(&last.words) && AskedFor::in_words("").allows(&last.words);
         let is_it = nothing_came && said.last().is_some_and(says_no_more);
         let goes_on = goes_on || is_it || refers_back(words);
-        if complete && !goes_on {
-            self.request.set(Some(next_number()));
-        }
         said.push(Said {
             words: words.into(),
             complete,
@@ -847,6 +883,7 @@ impl Asked {
             to: self.told.borrow().clone(),
             settled: Effects::new(),
             looked_at: Effects::new(),
+            for_good: Effects::new(),
         });
         let too_old = said.iter().rev().scan(0, |length, said| {
             *length += len(&said.words);
@@ -903,13 +940,13 @@ impl Asked {
             return cause.borrow().clone();
         }
         let said = self.said.borrow();
-        let asked = asked_for(&said, |said| &said.settled | &said.looked_at);
+        let asked = asked_for(&said, true);
         let is_looked_at = request(&said).iter().any(|said| !said.looked_at.is_empty());
         Cause {
             task: end(&lines(&said)).trim().into(),
             is_theirs: true,
             asked: match is_looked_at {
-                true => asked.looked_at(asked_for(&said, |said| said.settled.clone())),
+                true => asked.looked_at(asked_for(&said, false)),
                 false => asked,
             },
             ..Cause::default()
@@ -917,10 +954,15 @@ impl Asked {
     }
 }
 
-/// What they want by their last request. What is `settled` of it is in the way no longer.
-fn asked_for(said: &[Said], settled: impl Fn(&Said) -> Effects) -> AskedFor {
+/// What they want by their last request, with what the model `looked` at a second time or without that.
+fn asked_for(said: &[Said], looked: bool) -> AskedFor {
     let told = said.last().map_or("", |said| &said.to);
-    let turns = request(said).iter().map(|said| (&*said.words, settled(said)));
+    let turns = request(said).iter().map(|said| Turn {
+        words: &said.words,
+        settled: said.settled.clone(),
+        looked_at: if looked { said.looked_at.clone() } else { Effects::new() },
+        for_good: said.for_good.clone(),
+    });
     AskedFor::in_turns(&turns.collect::<Vec<_>>())
         .to(told)
         .in_the_tongue_of(&lines(said))
@@ -1026,16 +1068,29 @@ impl Asked {
 
     /// Whether they looked for a word while they said that. See [`Asked::stay_silent`].
     pub fn looked_for_a_word(&self) -> Looked {
-        self.works
-            .entry()
-            .map_or(Looked::Never, |(list, id)| list.looked_for_a_word(id))
+        match self.works.entry() {
+            Some((list, id)) if !self.rest.is_let_go() => list.looked_for_a_word(id),
+            _ => Looked::Never,
+        }
     }
 
-    /// Ends when they have been silent for so long that nothing more comes. False: they talk again before that.
-    pub fn stay_silent(&self) -> LocalBoxFuture<'_, bool> {
+    /// How long ago they finished saying what the model works at now. Nobody goes on with what they typed, with what is on
+    /// no list where there is one, with an order that needs no model, or with a text that they have let go.
+    pub fn silent_for(&self) -> Duration {
+        let ago = match self.works.entry() {
+            _ if self.once.is_some() || self.rest.is_let_go() => None,
+            Some((list, id)) => list.said_ago(id),
+            None if self.has_a_list() => None,
+            None => self.rest.silent_for(),
+        };
+        ago.unwrap_or(Duration::MAX)
+    }
+
+    /// Ends when they have been silent for this `time`, or have let it go. False: they talk again before that.
+    pub fn stay_silent(&self, time: Duration) -> LocalBoxFuture<'_, bool> {
         match self.works.entry() {
-            Some((list, _)) => list.stay_silent(),
-            None => Box::pin(ready(true)),
+            Some((list, _)) => Box::pin(self.rest.unless_it_goes(list.stay_silent(time))),
+            None => Box::pin(self.rest.unless_it_goes(self.rest.is_silent(time))),
         }
     }
 
@@ -1311,6 +1366,31 @@ pub(crate) mod tests {
         }
         // They are at that chat, and send what is written there.
         assert!(Asked::once(Cause::request("send it".into())).knows("Bob"));
+    }
+
+    /// Lines of a sentence run while they say the next one. So that was the new request, and their end is none.
+    #[test]
+    fn a_request_that_began_early_begins_once() {
+        for (began_early, who, knows) in [
+            (true, "Ana", false),
+            (true, "Nora", true),
+            (false, "Ana", false),
+            (false, "Nora", false),
+        ] {
+            let asked = Asked::default();
+            asked.hear("tell my neighbour", true, false);
+            asked.writes("tab \"Ana\"");
+            asked.hear("tell the one from the bakery", false, false);
+            if began_early {
+                asked.begins_early();
+            }
+            asked.writes("tab \"Nora\"");
+            asked.hear("tell the one from the bakery that I am late", true, false);
+            assert_eq!(asked.knows(who), knows, "{who}, early: {began_early}");
+            // The next one is a new one again.
+            asked.hear("tell my mum", true, false);
+            assert!(!asked.knows("Theo") && asked.wrote.borrow().is_empty());
+        }
     }
 
     /// "Pay" is there for each of the bills in a list. What was pressed is known until they
@@ -1769,6 +1849,28 @@ pub(crate) mod tests {
         assert_eq!(all.len(), 4);
     }
 
+    /// What runs while they still talk is for the request that their end belongs to.
+    #[test]
+    fn a_request_that_began_early_has_one_number() {
+        let number = |asked: &Asked| asked.asked_for().request();
+        for (first, says_more) in [("write the script", false), ("Recuerda una cosa.", true)] {
+            let asked = Asked::default();
+            asked.hear(first, true, false);
+            let before = number(&asked);
+            asked.talks();
+            asked.hear("Mi despacho es el 312.", false, false);
+            assert_eq!(number(&asked), before, "nothing has begun");
+            asked.begins_early();
+            let early = number(&asked);
+            assert_eq!(early == before, says_more, "{first}");
+            asked.hear("Mi despacho es el 312. Y abre Notas.", true, false);
+            assert_eq!(number(&asked), early, "{first}");
+            asked.talks();
+            asked.hear("Ahora el tiempo", true, false);
+            assert_ne!(number(&asked), early, "{first}");
+        }
+    }
+
     #[test]
     fn what_they_want_remembered_they_may_say_next() {
         for (first, says_no_more) in [
@@ -1884,7 +1986,8 @@ pub(crate) mod tests {
             self.2.get()
         }
 
-        fn stay_silent(&self) -> LocalBoxFuture<'_, bool> {
+        fn stay_silent(&self, time: Duration) -> LocalBoxFuture<'_, bool> {
+            assert_eq!(time, SILENT);
             Box::pin(async {
                 sleep(SILENT).await;
                 true

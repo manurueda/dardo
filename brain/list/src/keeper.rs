@@ -32,10 +32,6 @@ use crate::quest::{Quest, Scouts};
 use crate::shown::{Shown, Standing};
 use crate::work::{Did, Ended, Given, Turn, Work};
 
-/// He who has looked for a word goes on within this time, or he has finished (measured). It is counted from the moment
-/// in which anybody else would have.
-const NOTHING_MORE: Duration = Duration::from_secs(9);
-
 /// The list of one session, for all who write on it and all who work from it.
 pub struct Keeper {
     list: RefCell<List>,
@@ -196,12 +192,22 @@ impl Keeper {
         given
     }
 
+    pub fn goes_early(&self, words: String) -> Given {
+        let (given, events) = self.list.borrow_mut().goes_early(words, Instant::now());
+        self.tell(&events);
+        given
+    }
+
     pub fn may_go_whole(&self) -> bool {
         self.list.borrow().may_go_whole()
     }
 
     pub fn nobodys_words(&self) -> String {
         self.list.borrow().nobodys_words()
+    }
+
+    pub fn has_refused_words(&self) -> bool {
+        self.list.borrow().has_refused_words()
     }
 
     /// Waits until they have finished, and what is left waits for their go.
@@ -424,12 +430,18 @@ impl Work for Keeper {
         self.list.borrow().looked_for_a_word(id)
     }
 
-    fn stay_silent(&self) -> LocalBoxFuture<'_, bool> {
-        Box::pin(async {
+    fn said_ago(&self, id: Id) -> Option<Duration> {
+        let list = self.list.borrow();
+        let is_said = list.get(id).is_some_and(|entry| entry.by == By::Voice);
+        is_said.then(|| self.silent.get().map_or(Duration::ZERO, |since| since.elapsed()))
+    }
+
+    fn stay_silent(&self, time: Duration) -> LocalBoxFuture<'_, bool> {
+        Box::pin(async move {
             let Some(since) = self.silent.get() else {
                 return false;
             };
-            unless(self.voice(), sleep_until(since + NOTHING_MORE)).await.is_ok()
+            unless(self.voice(), sleep_until(since + time)).await.is_ok()
         })
     }
 

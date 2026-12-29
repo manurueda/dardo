@@ -216,6 +216,7 @@ impl List {
         self.last_ended = self.last_ended.or(trial.before.last_ended);
         self.nobodys = trial.before.nobodys;
         // They had not finished after all.
+        self.went_early = false;
         (self.is_told, self.was_told) = (false, trial.before.had_finished);
         self.round = trial.round;
         self.answered = self.answered.min(trial.round);

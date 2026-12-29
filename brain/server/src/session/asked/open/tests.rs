@@ -276,6 +276,27 @@ fn only_what_was_done_since_they_asked_last_ends_it() {
     assert!(conversation.can_be_tried_again());
 }
 
+/// Nothing was done between "pay the bill" and this, also when its first sentence is done while they say the second.
+#[test]
+fn what_is_done_while_they_still_talk_is_for_what_they_want_now() {
+    for began_early in [false, true] {
+        let payments = Payments::default();
+        let first = asks(&payments, "pay the bill");
+        presses(&first, &["Pay"]);
+        payments.left_by(&first);
+        let conversation = asks(&payments, "what does it say?");
+        conversation.talks();
+        if began_early {
+            conversation.hear("Open the calendar.", false, false);
+            payments.begin(&conversation, || conversation.begins_early());
+            conversation.acts();
+        }
+        let words = "Open the calendar. And then try it.";
+        payments.begin(&conversation, || conversation.hear(words, true, false));
+        assert!(conversation.was_pressed(), "early: {began_early}");
+    }
+}
+
 /// "Try again" says itself what it is about, whatever they have asked for since.
 #[test]
 fn a_button_that_tries_again_is_about_the_payment_before() {

@@ -14,7 +14,7 @@ use futures_util::future::{LocalBoxFuture, ready};
 
 use crate::{
     Ask, AskedFor, Asks, Confirm, Effects, Gate, Landing, Matter, May, Question, Reply, Settings, Verdict,
-    asks_for_a_person, is_an_answer, is_another_try, is_yes_or_no, takes_off, what_of_the_others,
+    asks_for_a_person, is_an_answer, is_another_try, is_yes_or_no, says_to_send_it, takes_off, what_of_the_others,
 };
 
 /// Judges a text, a Return, a button and an answer that nobody wrote or gave, so
@@ -47,6 +47,7 @@ pub fn warm() {
     judge("pay Ana 20 and order me some cookies", "hello", ["Message", "Order"]);
     judge("ask me first\nlook for the tickets", "hello", ["Search", "Next"]);
     is_another_try("Order");
+    says_to_send_it("write that I am late, and send it");
     asks_for_a_person(&Element {
         role: "AXCheckBox".to_owned(),
         title: "Order".to_owned(),

@@ -30,7 +30,7 @@ use crate::several::says_not_elsewhere;
 use crate::spoken::{any_name_of, begins, pattern, plain, whole, word};
 use crate::word_tables as tables;
 use crate::words::{effects, is_for_a_message, names_cookies, pays_elsewhere};
-use crate::yes_or_no::{agrees, approves, approves_with_thanks, lets_go, says_no};
+use crate::yes_or_no::{agrees, approves, approves_with_thanks, lets_go, says_no, says_to_send_it};
 
 static REQUESTS: LazyLock<Vec<(Effect, Regex)>> = LazyLock::new(|| {
     let read = |(effect, words): &(Effect, &[&str])| (*effect, word(words));
@@ -75,6 +75,17 @@ static IN_ITSELF: LazyLock<Regex> = LazyLock::new(|| {
 });
 static ONLY_WRITTEN: LazyLock<Regex> = LazyLock::new(|| word(&[tables::ONLY_WRITTEN]));
 static WRITTEN_GOES_OUT: LazyLock<Regex> = LazyLock::new(|| word(&[tables::WRITTEN_GOES_OUT]));
+
+/// One time that they spoke.
+#[derive(Debug, Clone, Default)]
+pub struct Turn<'a> {
+    pub words: &'a str,
+    /// What of it [settled](AskedFor::settles) since.
+    pub settled: Effects,
+    /// What the model [looked twice](AskedFor::is_looked_at) at since, and what of it waits for them all the same.
+    pub looked_at: Effects,
+    pub for_good: Effects,
+}
 
 /// What the lines of a task may do without a question.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -124,6 +135,8 @@ pub struct AskedFor {
     before_a_look: Option<Box<AskedFor>>,
     /// See [`AskedFor::of_request`].
     request: Option<u64>,
+    /// The model asked whether to send it, and "yes" is the last that they said.
+    agreed_to_send: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -133,6 +146,8 @@ struct Wants {
     by_return: bool,
     /// They said not to do that, or not yet.
     refused: Effects,
+    /// What of that nobody can take back, and the model has looked at it twice since.
+    looked_at: Effects,
     /// The same, until they said yes to whatever it was.
     lifted: Effects,
     /// Whatever waited when they said "no" or "wait" and named nothing.
@@ -153,20 +168,31 @@ impl AskedFor {
     /// In the user's own words, the last ones last, each time they spoke on a
     /// line of its own.
     pub fn in_words(words: &str) -> AskedFor {
-        AskedFor::in_turns(&[(words, Effects::new())])
+        AskedFor::in_turns(&[Turn {
+            words,
+            ..Turn::default()
+        }])
     }
 
-    /// The same, and with the words of each time that they spoke whatever [settled](Self::settles)
-    /// since.
-    pub fn in_turns(turns: &[(&str, Effects)]) -> AskedFor {
+    /// The same, and with what became of it since each time that they spoke.
+    pub fn in_turns(turns: &[Turn]) -> AskedFor {
         let mut wants = Wants::default();
-        for (words, settled) in turns {
+        for Turn {
+            words,
+            settled,
+            looked_at,
+            for_good,
+        } in turns
+        {
             words.lines().for_each(|line| wants.follow(line));
+            if !looked_at.is_empty() {
+                wants.is_looked_at(looked_at, for_good);
+            }
             if !settled.is_empty() {
                 wants.settles(settled);
             }
         }
-        let words: Vec<&str> = turns.iter().map(|(words, _)| *words).collect();
+        let words: Vec<&str> = turns.iter().map(|turn| turn.words).collect();
         let words = &*words.join("\n");
         let said = plain(words);
         let mut before_thanks = None;
@@ -197,6 +223,8 @@ impl AskedFor {
     /// "Shall I add a title?" leaves "don't send it yet" as it was. "Vale, gracias" to "Está
     /// escrito" leaves all of it so: nobody had asked them anything.
     pub fn to(mut self, told: &str) -> AskedFor {
+        let offers_to_send = || (&offers(told) | &offers_elsewhere(told)).contains(&Effect::Sends);
+        self.agreed_to_send = self.heard.lines().last().is_some_and(approves) && offers_to_send();
         if !told.is_empty()
             && !asks_them(told)
             && let Some(before) = self.before_thanks.take()
@@ -651,6 +679,12 @@ impl AskedFor {
         self.is_direct
     }
 
+    /// The last that they said is that it goes out, so nothing more of it comes.
+    pub(crate) fn lets_it_go(&self) -> bool {
+        let says_so = || self.heard.lines().last().is_some_and(says_to_send_it);
+        self.is_theirs && (self.agreed_to_send || says_so())
+    }
+
     /// All that they said not to do, or not yet.
     pub(crate) fn refused(&self) -> Effects {
         self.wants.all_refused()
@@ -689,7 +723,8 @@ impl AskedFor {
             return Some(Objection::AsksFirst);
         }
         if is_in(&wants.refused) {
-            return Some(Objection::SaidNot);
+            let is_new = is_in(&(&wants.refused - &wants.looked_at));
+            return Some(if is_new { Objection::SaidNot } else { Objection::ForGood });
         }
         if is_in(&wants.stopped) {
             return Some(Objection::Waits);
@@ -703,12 +738,26 @@ impl AskedFor {
             .is_some_and(|objection| !matches!(objection, Objection::AsksFirst | Objection::InDoubt))
     }
 
-    /// They said yes to something that does this, or whoever wrote it looks at it a second
-    /// time: what they had said against that is in its way no longer, and a "wait" that named
-    /// nothing is over. Only what they said of money stays.
+    /// They said yes to something that does this: what they had said against that is in its way no
+    /// longer, and a "wait" that named nothing is over. Only what they said of money stays.
     pub fn settles(&mut self, does: &Effects) {
         self.is_held_back &= !self.is_for_a_list(Some(does));
         self.wants.settles(does);
+    }
+
+    /// Whoever wrote it looks at it a second time. That is as good as their yes, but for what is done `for_good`: they are
+    /// asked about that when the model writes it all the same.
+    pub fn is_looked_at(&mut self, does: &Effects, for_good: &Effects) {
+        self.is_held_back &= !self.is_for_a_list(Some(does));
+        self.wants.is_looked_at(does, for_good);
+    }
+
+    /// What of this they said not to do, and nobody can take back: what is sent and what is deleted. `None`: nobody knows
+    /// what the line does.
+    pub(crate) fn refused_for_good(&self, does: Option<&Effects>) -> Effects {
+        let is_it =
+            |effect: &Effect| self.wants.refused.contains(effect) && does.is_none_or(|does| does.contains(effect));
+        [Effect::Sends, Effect::Deletes].into_iter().filter(is_it).collect()
     }
 
     /// Some of it is settled only because a model [looked twice](crate::looks_twice) at it. `before`: all of it without
@@ -737,6 +786,8 @@ pub(crate) enum Objection {
     NoMoney,
     /// "Don't send it yet": they named it.
     SaidNot,
+    /// "Don't delete anything", "don't send it", and the model has looked at that and still wants to.
+    ForGood,
     /// "No, wait": that was to whatever went on then.
     Waits,
     AsksFirst,
@@ -747,9 +798,9 @@ pub(crate) enum Objection {
 impl Objection {
     pub(crate) fn why(self) -> &'static str {
         match self {
-            Objection::NoMoney | Objection::SaidNot | Objection::Waits => "the user said not to",
             Objection::AsksFirst => "the user wants to be asked first",
             Objection::InDoubt => MAY_BE_A_NO,
+            _ => "the user said not to",
         }
     }
 }
@@ -827,6 +878,14 @@ impl Wants {
 
     fn all_refused(&self) -> Effects {
         &self.refused | &self.stopped
+    }
+
+    /// See [`AskedFor::is_looked_at`].
+    fn is_looked_at(&mut self, does: &Effects, for_good: &Effects) {
+        let stays = &self.refused & for_good;
+        self.settles(does);
+        self.refused.extend(&stays);
+        self.looked_at.extend(stays);
     }
 
     /// See [`AskedFor::settles`].
@@ -937,6 +996,7 @@ impl Wants {
         }
         self.effects.retain(|effect| !unwanted.effects.contains(effect));
         self.by_return &= !unwanted.by_return;
+        self.looked_at.retain(|effect| !unwanted.effects.contains(effect));
         self.refused.extend(unwanted.effects);
         // The "not" of "frag nicht mehr" holds nothing back.
         if !asks_nothing(said) && says_not_elsewhere(&normalize(said)) {

@@ -27,9 +27,6 @@ pub(crate) enum Text {
 impl Text {
     /// What they say of it in one line. `line`: see `plain`.
     pub(crate) fn read(line: &str) -> Text {
-        static ENDS: LazyLock<Regex> = LazyLock::new(|| {
-            pattern(r"[.,;:!?¡¿()…]+|(?:^| )(?:(?:pero|but|sino|mejor|y|e|and|luego|despues|then)(?: |$))+")
-        });
         let parts = ENDS.split(line).map(str::trim).filter(|part| !part.is_empty());
         let parts: Vec<&str> = parts.collect();
         let Some(at) = parts.iter().position(|part| WRITES.is_match(part)) else {
@@ -63,6 +60,10 @@ pub(crate) fn words(text: &str) -> impl Iterator<Item = &str> {
     text.split(|c: char| !c.is_alphanumeric())
         .filter(|word| !word.is_empty())
 }
+
+/// What ends a part of a line.
+pub(crate) static ENDS: LazyLock<Regex> =
+    LazyLock::new(|| pattern(r"[.,;:!?¡¿()…]+|(?:^| )(?:(?:pero|but|sino|mejor|y|e|and|luego|despues|then)(?: |$))+"));
 
 /// An order to write, up to what is written.
 pub(crate) static WRITES: LazyLock<Regex> = LazyLock::new(|| begins(tables::BEFORE_A_TEXT, &tables::WRITES));

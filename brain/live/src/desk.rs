@@ -176,6 +176,10 @@ pub trait Desk {
     /// until now.
     fn begins(&self);
 
+    /// Lines of that run from now on, and they go on talking: their end begins nothing new any more. Without a list
+    /// nothing runs before they have finished.
+    fn begins_early(&self) {}
+
     /// What accessibility lists now, in frame pixels. `None`: the app cannot
     /// say.
     fn elements(&self) -> LocalBoxFuture<'_, Option<Vec<Element>>>;
@@ -317,6 +321,14 @@ pub trait Desk {
     /// What an app asks because of the last line here, as soon as there is
     /// something that the model has not seen. It is told once.
     fn app_asks(&self) -> LocalBoxFuture<'_, String>;
+
+    /// A text of theirs is written, and goes out in a moment unless they go on with it. A list knows that by itself.
+    fn may_go_on(&self) -> bool {
+        false
+    }
+
+    /// They have said that it goes out now.
+    fn goes_now(&self) {}
 
     /// A line that waits for the user, until they have answered.
     fn question(&self) -> Option<Question>;

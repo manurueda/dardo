@@ -3,6 +3,7 @@
 
 mod as_ever;
 mod at_work;
+mod each_sentence;
 mod goes_on;
 mod last_words;
 mod lost;

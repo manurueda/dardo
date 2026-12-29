@@ -4,7 +4,7 @@
 use std::mem::{replace, take};
 use std::rc::Rc;
 
-use dardo_gate::{Matter, Question, asks_first, is_an_answer, to_pay};
+use dardo_gate::{Matter, Question, agrees_to_send, asks_first, is_an_answer, says_to_send_it, to_pay};
 use dardo_kernel::{SpeechError, one_text};
 use dardo_speech::{is_cancel, is_mute, is_stop, may_be_for_dardo};
 use dardo_text::answers::ToSay;
@@ -40,13 +40,17 @@ pub struct User {
     /// They began to talk while the model was at work: what it is told then.
     pub interrupted: Option<&'static str>,
     /// What they said is about what was under way, or was asked.
-    goes_on: bool,
+    pub goes_on: bool,
     /// All that they said is an order to stop.
     pub stops: bool,
     /// The line that waited for them when they began to talk.
     pub asked: Option<Question>,
     /// What they said, or only a noise, is for that line and not for the model.
     answer: Option<String>,
+    /// A text of theirs was about to go out when they began to talk, unless they [go on](Desk::may_go_on) with it.
+    pub may_go_on: bool,
+    /// What they said is only that it goes out now.
+    sends: Option<String>,
     /// What they said is only about the steps that they see: neither that line nor the model hears of it.
     about_the_steps: Option<String>,
 }
@@ -66,6 +70,8 @@ impl User {
             stops: false,
             asked: None,
             answer: None,
+            may_go_on: false,
+            sends: None,
             about_the_steps: None,
         }
     }
@@ -77,6 +83,7 @@ impl User {
             let asked = self.desk.question().or_else(|| self.desk.just_done());
             (self.said, self.means, self.asked) = (Ok(String::new()), None, asked);
             (self.stops, self.about_the_steps) = (false, None);
+            (self.may_go_on, self.sends) = (self.desk.may_go_on(), None);
             if !goes_on {
                 self.desk.begins();
             }
@@ -88,6 +95,11 @@ impl User {
     /// can be more to it than that it is done: "ya está, pero no lo envíes".
     pub fn is_at_theirs(&self) -> bool {
         self.asked.as_ref().is_some_and(|line| line.matter == Matter::Theirs)
+    }
+
+    /// A line waited when they began to talk: for their word, or to see whether they go on. A "cancel" is for that one.
+    pub fn held_a_line(&self) -> bool {
+        self.asked.is_some() || self.may_go_on
     }
 
     /// It is for the model, and answers no question about a line. `goes_on`: it is
@@ -102,10 +114,21 @@ impl User {
         self.show_words(false);
     }
 
+    /// They go on, and a hand has what they said until now.
+    pub fn goes_early(&self) {
+        if !self.goes_on {
+            self.desk.begins_early();
+        }
+    }
+
     pub fn finishes(&mut self) {
         (self.talking, self.interrupted) = (false, None);
         self.desk.tell(News::Talking(false));
         let (asked, answer) = (self.asked.take(), self.answer.take());
+        if let Some(words) = self.sends.take() {
+            self.desk.goes_now();
+            return self.desk.tell(News::Answered(words));
+        }
         if let Some(words) = answer {
             // As it was when they said that: a yes that it cannot be sure of makes it ask
             // again by itself.
@@ -150,6 +173,7 @@ impl User {
         (self.talking, self.interrupted) = (false, None);
         (self.said, self.means, self.stops) = (Ok(words), None, false);
         (self.asked, self.answer, self.about_the_steps) = (None, None, None);
+        self.sends = None;
         self.desk.tell(News::Talking(false));
         self.show_words(true);
         self.is_no_yes(NOT_UNDERSTOOD);
@@ -252,6 +276,15 @@ impl User {
             line.stays_or_goes(words) || still_waits && line.leaves_it(words) && !stops
         };
         self.answers(said, is_answer)
+    }
+
+    /// Whether all that they say is that the text goes out that [waited](User::may_go_on) when they began: "envíalo", or a yes.
+    /// The work goes on, and so does the text once they have finished.
+    pub fn sends_it(&mut self, said: &Result<String, SpeechError>) -> bool {
+        let says_so = |words: &&String| says_to_send_it(words) || agrees_to_send(words);
+        let words = said.as_ref().ok().filter(|_| self.may_go_on);
+        self.sends = words.filter(says_so).cloned();
+        self.sends.is_some()
     }
 
     /// Whether all that they say while the model is at work is about the steps of that, which they see. The work goes on,

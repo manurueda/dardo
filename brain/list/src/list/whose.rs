@@ -109,6 +109,11 @@ impl List {
         self.words_from(&self.with_their_beginning(self.nobodys.clone()))
     }
 
+    /// They asked for something there, and no line about it could be taken. So it is no thinking aloud.
+    pub fn has_refused_words(&self) -> bool {
+        self.nobodys.iter().any(|number| self.refused_about.contains(number))
+    }
+
     /// It can be the beginning of what they say soon after it, also when nothing was left to do in between.
     pub(super) fn nobodys_before(&self, next: &Sentence) -> Vec<u64> {
         let last = self.heard.iter().rfind(|it| self.nobodys.contains(&it.number));

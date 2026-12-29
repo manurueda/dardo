@@ -193,7 +193,7 @@ impl Talk {
                     self.tell(Input::Sound(samples));
                 }
                 Err(Some(Order::Stop)) => self.calls.stop(),
-                Err(None) => return,
+                Err(None) => return self.leaves().await,
                 Ok(Err(event)) => self.react(event).await,
                 Ok(Ok(Err(()))) => match &*take(&mut self.heard) {
                     "" => self.answer_a_line(NOT_UNDERSTOOD),
@@ -215,6 +215,14 @@ impl Talk {
     fn tell(&self, input: Input) {
         // When nobody takes it, the conversation is about to end.
         let _ = self.service.send(input);
+    }
+
+    /// Nobody hears them any more. A text of theirs that was about to go out does so first.
+    async fn leaves(&mut self) {
+        if self.desk.may_go_on() {
+            self.desk.goes_now();
+            let _ = timeout(GOODBYE, self.calls.next()).await;
+        }
     }
 
     async fn react(&mut self, event: Event) {
@@ -412,7 +420,8 @@ impl Talk {
     /// The user begins to talk. What the service does not end by itself then
     /// ends here.
     fn give_way(&mut self) {
-        if self.facts.duplex {
+        // Nobody else drops a text that they may be going on with.
+        if self.facts.duplex || self.desk.may_go_on() {
             self.stopped = false;
             self.ends(|calls| calls.break_off(BARGED_IN));
         }
@@ -1316,6 +1325,30 @@ mod tests {
             scene.live.stop();
         })
         .await;
+    }
+
+    /// They go on behind a whole sentence, so the text that waited for that stays where it is. Whoever turns the microphone
+    /// off has said it all.
+    #[tokio::test(start_paused = true)]
+    async fn a_text_goes_out_when_nothing_more_of_it_comes() {
+        for (service, goes_on) in [(facts(), true), (duplex(), true), (facts(), false)] {
+            Scene::play(service, false, async |scene| {
+                scene.world.desk.rests.set(Duration::from_secs(3));
+                let lines = json!({"lines": ["type \"I am late\"", "press enter"]});
+                scene.calls("c1", "act", lines).await;
+                let typed = vec!["type \"I am late\"".to_owned()];
+                assert_eq!(*scene.world.desk.lines.borrow(), typed);
+                if goes_on {
+                    scene.says([Event::Talking(true)]).await;
+                    assert_eq!(scene.results().iter().map(error).collect::<Vec<_>>(), [BARGED_IN]);
+                }
+                let Scene { world, live, .. } = scene;
+                drop(live);
+                sleep(Duration::from_secs(5)).await;
+                assert_eq!(world.desk.lines.borrow().len(), if goes_on { 1 } else { 2 });
+            })
+            .await;
+        }
     }
 
     #[tokio::test(start_paused = true)]

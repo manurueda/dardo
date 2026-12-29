@@ -30,7 +30,7 @@ use crate::{Listed, Live, Meanwhile, Parts, Past};
 
 const CONVERSATIONS: u64 = 12;
 /// With a list there is more that can happen at the same moment.
-const WITH_A_LIST: u64 = 48;
+const WITH_A_LIST: u64 = 96;
 const SENTENCES: usize = 10;
 
 /// It falls the same way each time.
@@ -59,10 +59,19 @@ fn sentence(n: usize, ms: usize) -> Vec<i16> {
     vec![LOUD + n as i16; 24 * ms]
 }
 
-/// `between`: what the speech model writes between two sentences.
+/// What the speech model makes of these sentences.
+type Writes = fn(&[String]) -> String;
+
+/// Each of them can be over when they pause behind it, so it begins as soon as they go on. One word alone is mostly how
+/// something begins, and waits for more.
+fn whole_ones(words: &[String]) -> String {
+    let all: Vec<String> = words.iter().map(|word| format!("Write {word} for me.")).collect();
+    all.join(" ")
+}
+
 struct Hears {
     dice: Dice,
-    between: &'static str,
+    writes: Writes,
 }
 
 impl Recognizer for Hears {
@@ -76,7 +85,7 @@ impl Recognizer for Hears {
         let words: Vec<String> = said.iter().map(i16::to_string).collect();
         Box::pin(async move {
             self.dice.wait(600).await;
-            Ok(words.join(self.between))
+            Ok((self.writes)(&words))
         })
     }
 }
@@ -261,6 +270,11 @@ async fn converse(seed: u64, has_a_list: bool) {
         began: Instant::now(),
         all: Rc::default(),
     };
+    let writes: Writes = match (has_a_list, seed % 3) {
+        (false, _) => |words| words.join(" "),
+        (true, 0) => |words| words.join(". "),
+        (true, _) => whole_ones,
+    };
     let meanwhile = has_a_list.then(|| a_list(&dice, &trace));
     let list = meanwhile.as_ref().map(|it| it.list.keeper.clone());
     let parts = Parts {
@@ -268,7 +282,7 @@ async fn converse(seed: u64, has_a_list: bool) {
         online: world.online.clone(),
         speech: Rc::new(Hears {
             dice: dice.clone(),
-            between: if has_a_list { ". " } else { " " },
+            writes,
         }),
         phrases: Phrases::default(),
         silence: Duration::from_millis(500),

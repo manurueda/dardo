@@ -52,10 +52,19 @@ const AT_THEIRS: &str = "the user was at something else while this waited, so no
                          go back to where it belongs and write it again";
 /// Why what they have not said to the end waits for a yes.
 const MAY_GO_ON: &str = "the user may not have said all of it";
+/// What they dictate goes out so long after they seem to have finished: many a one goes on behind a whole sentence. Of 513
+/// messages 220 went out too early without this, and 92 with it (measured).
+const GOES_ON_WITHIN: Duration = Duration::from_secs(3);
+/// The same of one who has [looked for a word](Looked) (measured).
+const FINDS_IT_WITHIN: Duration = Duration::from_secs(9);
 /// The model may have read their words another way than they stand there. It hears this once,
 /// and after that what it writes is what they want: who chose to have no questions gets none.
 const SAID_NO: &str = "not without a second look: they said no to something, or to wait. If that was about this, leave it, \
                        and ask nothing. If this is what they want now, write the line again, and it runs";
+/// The same of what nobody can take back. Then they are asked.
+const FOR_GOOD: &str = "not without a second look: they said not to do that, and nobody can take it back. If that was \
+                        about this, leave it, and ask nothing. If this is what they want now, write the line again, and \
+                        Dardo asks them";
 /// It waited for their yes to pay, and it was not the first one.
 const GONE_ON: &str = "it is no longer there, and you had pressed something to pay before it: look at the page whether \
                        that was paid";
@@ -188,15 +197,14 @@ pub trait Confirm {
         Box::pin(ready(None))
     }
 
-    /// They said yes to what does this, or whoever writes the lines looks twice at it: what they
-    /// had said against it by then is in its way no longer. See [`AskedFor::settles`].
+    /// They said yes to what does this: what they had said against it by then is in its way no
+    /// longer. See [`AskedFor::settles`].
     fn settles(&self, does: &Effects);
 
-    /// The same by such a look. That is no word of theirs, and nobody else has looked. Without this
-    /// it counts like a yes.
-    fn looked_at(&self, does: &Effects) {
-        self.settles(does);
-    }
+    /// Whoever writes the lines looks twice at what does this. That is no word of theirs, and nobody
+    /// else has looked. What of it is `for_good` waits for them after that. See [`AskedFor::is_looked_at`].
+    /// Without this no line gets past that look.
+    fn looked_at(&self, _does: &Effects, _for_good: &Effects) {}
 
     /// The app that the lines go to, by the name it shows. `None`: nobody knows.
     fn app(&self) -> Option<String> {
@@ -220,8 +228,14 @@ pub trait Confirm {
         Looked::Never
     }
 
-    /// Ends when they have been silent for so long that nothing more comes of it. False: they talk again before that.
-    fn stays_silent(&self) -> LocalBoxFuture<'_, bool> {
+    /// How long ago they said the last of it into the open microphone, where nobody says that all is said. Without this
+    /// nothing more comes: they typed it, held the keys while they said it, or named the line itself.
+    fn silent_for(&self) -> Duration {
+        Duration::MAX
+    }
+
+    /// Ends when they have been [silent](Confirm::silent_for) for this `time`. False: they talk again before that.
+    fn stays_silent(&self, _time: Duration) -> LocalBoxFuture<'_, bool> {
         Box::pin(ready(true))
     }
 
@@ -271,7 +285,7 @@ pub struct Settings {
     pub threshold: f64,
     pub timeout: Duration,
     /// Where nothing waits for the user, whoever writes the lines looks twice at what they said not
-    /// to do: see [`looks_twice`]. False: that waits for their yes all the same.
+    /// to do: see [`looks_twice`]. What deletes waits for their yes after that. False: all of it does, without a look.
     pub looks_twice: bool,
 }
 
@@ -443,13 +457,13 @@ impl Gate {
             let is_final = self.waits(cmd, &verdict).is_some();
             verdict = verdict.or_stricter(is_final.then(|| Verdict::confirm(MAY_BE_A_NO)));
         }
-        if let Some(why) = self.waits_for_the_rest(cmd, &verdict) {
+        if let Some((why, time)) = self.waits_for_the_rest(cmd, &verdict) {
             let were_at = self.user.at_theirs().await;
-            if !self.user.stays_silent().await {
+            if !self.user.stays_silent(time).await {
                 self.user.holds_back(cmd, &verdict);
                 return verdict.waiting(why);
             }
-            // Nine seconds are long, and a key goes to whatever they have brought to the front meanwhile.
+            // That is long, and a key goes to whatever they have brought to the front meanwhile.
             if self.user.at_theirs().await != were_at {
                 let verdict = Verdict::deny(NotDone::StaleTarget.saying(AT_THEIRS));
                 self.user.decided(cmd, &verdict);
@@ -622,12 +636,15 @@ impl Gate {
         }
     }
 
-    /// Why this line waits for more than the end of what they said: they looked for a word in it, and it writes something
-    /// or cannot be taken back. Whether it goes out then or they are asked: each piece would bring a question of its own.
-    fn waits_for_the_rest(&self, cmd: &Command, verdict: &Verdict) -> Option<Why> {
-        let is_known = self.user.looked_for_a_word() == Looked::Never;
-        if is_known || verdict.action == Action::Deny || verdict.is_early || verdict.lets_go || verdict.own {
+    /// Why this line waits for more than the end of what they said, and for how long. Either they looked for a word in it,
+    /// and it writes something or cannot be taken back. Whether it goes out then or they are asked: each piece would bring
+    /// a question of its own. Or it sends what they dictate, and they [may go on](Gate::may_go_on).
+    fn waits_for_the_rest(&self, cmd: &Command, verdict: &Verdict) -> Option<(Why, Duration)> {
+        if verdict.action == Action::Deny || verdict.is_early || verdict.lets_go || verdict.own {
             return None;
+        }
+        if self.user.looked_for_a_word() == Looked::Never {
+            return self.may_go_on(cmd, verdict).then_some((Why::Sends, GOES_ON_WITHIN));
         }
         let why = self.waits(cmd, verdict)?;
         let on = verdict.target.as_deref();
@@ -636,7 +653,26 @@ impl Gate {
         let is_blind = uses_a_button(cmd) && has_no_name && self.keyboard.has_a_draft();
         let is_heavy = why != Why::Unknown || verdict.does.as_ref().is_some_and(|does| !does.is_empty());
         let is_final = is_heavy || is_blind || cmd.typed().is_some();
-        (is_final && !on.is_some_and(is_search)).then_some(why)
+        (is_final && !on.is_some_and(is_search)).then_some((why, FINDS_IT_WITHIN))
+    }
+
+    /// It sends what they dictate, to somebody or to a program in a terminal, and nobody hears of it before: a card gives
+    /// them the time as well. They have just said it, and not that it may go out. Commands wait for nobody.
+    fn may_go_on(&self, cmd: &Command, verdict: &Verdict) -> bool {
+        if verdict.action != Action::Allow || self.user.silent_for() >= GOES_ON_WITHIN {
+            return false;
+        }
+        let (held, asked) = (self.down(&BTreeSet::new()), self.user.asked_for());
+        let on = verdict.target.as_deref();
+        let is_sent = || verdict.does_send() && self.keyboard.sends_draft(cmd, &held) && !on.is_some_and(is_search);
+        let goes_out = match self.is_command(on) {
+            Some(true) => self
+                .keyboard
+                .run_by(cmd, &held, false)
+                .is_some_and(|line| is_a_sentence(&line)),
+            _ => is_sent(),
+        };
+        goes_out && !asked.has_their_yes(verdict.does.as_ref()) && !asked.lets_it_go()
     }
 
     /// Into a text that they keep it writes what destroys something once somebody runs it.
@@ -728,7 +764,8 @@ impl Gate {
                     || self.costs(cmd, &asked, does, on, &held)
                     || self.asks_to_send(cmd, &asked, does, on, &held);
                 if !waits && self.is_for_the_model(objection, &asked) {
-                    return (self.for_a_second_look(verdict), false);
+                    let for_good = self.for_good(cmd, &asked, does, on, &held);
+                    return (self.for_a_second_look(verdict, &for_good), false);
                 }
                 let reason = format!("{} ({})", verdict.reason, objection.why());
                 return (Verdict { reason, ..verdict }, false);
@@ -739,7 +776,7 @@ impl Gate {
             }
             // In the other ways that one asks by itself.
             if can_send && !self.is_theirs_alone(on) && self.looks_twice(&asked, does) {
-                return (self.for_a_second_look(verdict), false);
+                return (self.for_a_second_look(verdict, &Effects::new()), false);
             }
             // iTerm calls its field "shell". What a field is called says nothing of what is written there.
             let names_it = |on: &Element| asked.is_direct() || on.is_own() || !takes_text(on);
@@ -778,7 +815,7 @@ impl Gate {
     fn is_for_the_model(&self, objection: Objection, asked: &AskedFor) -> bool {
         let way = self.way(asked);
         let is_told = match objection {
-            Objection::NoMoney | Objection::AsksFirst | Objection::InDoubt => false,
+            Objection::NoMoney | Objection::ForGood | Objection::AsksFirst | Objection::InDoubt => false,
             Objection::SaidNot => way == Asks::AtOnce,
             Objection::Waits => way.only_tells(),
         };
@@ -791,13 +828,36 @@ impl Gate {
         asked.may_refuse(does) && !self.settings.looks_twice && self.way(asked) == Asks::AtOnce
     }
 
-    /// The model reads why it did not run. When it writes the line again after that, it does.
-    fn for_a_second_look(&self, verdict: Verdict) -> Verdict {
+    /// The model reads why it did not run. When it writes the line again after that, it does, or they are asked: about
+    /// what it does [for good](Gate::for_good).
+    fn for_a_second_look(&self, verdict: Verdict, for_good: &Effects) -> Verdict {
         // One that waits for their end comes again after it, and by then the model has read nothing yet.
         if self.has_finished() {
-            self.user.looked_at(&all_of(verdict.does.as_ref()));
+            self.user.looked_at(&all_of(verdict.does.as_ref()), for_good);
         }
-        verdict.unasked(SAID_NO)
+        verdict.unasked(if for_good.is_empty() { SAID_NO } else { FOR_GOOD })
+    }
+
+    /// What this line does that they said not to do, and nobody can take back. "Don't publish it" in what they dictate to a
+    /// program in a terminal is for whoever reads it there.
+    fn for_good(
+        &self,
+        cmd: &Command,
+        asked: &AskedFor,
+        does: Option<&Effects>,
+        on: Option<&Element>,
+        held: &Held,
+    ) -> Effects {
+        let mut for_good = asked.refused_for_good(does);
+        let is_told = || {
+            self.keyboard
+                .run_by(cmd, held, false)
+                .is_some_and(|line| is_a_sentence(&line))
+        };
+        if self.is_command(on) == Some(true) && is_told() {
+            for_good.remove(&Effect::Sends);
+        }
+        for_good
     }
 
     /// A word of theirs holds this message of their list back, and nobody asks them about it: so

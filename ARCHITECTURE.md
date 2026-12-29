@@ -104,9 +104,13 @@ may run, and checks what came of it.
    Where they want no questions, by "At once" or by "yes to all", the model
    looks twice at that, too, and nobody asks them line by line (`Objection` in
    `brain/gate`): only money, Dardo itself and what a rule holds back still
-   wait. Such a second look is for Claude Code alone (`looks_twice` there), as
-   it says who it is itself: another model may just write the line again, so
-   there all that they said no to waits for a yes. When a field says that its
+   wait. What is sent or deleted nobody can take back, so after "don't delete
+   anything" or "don't send it yet" they are asked when the model still wants to
+   after that look (`ForGood`), but not about a sentence for a program in a
+   terminal: "don't publish it" is for whoever reads it there. Such a second look
+   is for Claude Code alone (`looks_twice` there), as it says who it is itself:
+   another model may just write the line again, so there all that they said no to
+   waits for a yes. When a field says that its
    message is for somebody whom nobody named, and Claude has not seen that their
    chat is open, nothing is written there: it looks first.
    Messages to three people or more are a list, which the user sees and says yes
@@ -175,6 +179,7 @@ Counted from the last sound of what the user says:
 | 200 ms | An order runs that needs no model and does no harm if they go on: "scroll down", "louder", "open Notes" (`SOON` in `live.rs`) |
 | 500 ms | They have finished (`vad.rs`). Any other order without a model runs, and from now on the lines of Claude |
 | 900 ms | Claude's first line: it takes 0.75 s to know what to do |
+| 3.5 s | A text that they dictated goes out, to somebody or to a program in a terminal. It is written by then (`may_go_on` in `gate.rs`) |
 
 What the program does itself is small beside that: a line is checked in a
 microsecond and a click takes 2 ms. After it the next line waits for the app: a
@@ -184,8 +189,17 @@ others. All numbers are in [BENCHMARKS.md](BENCHMARKS.md).
 
 - Claude is asked before anybody knows whether the user has finished. Nothing that
   it writes is done or shown until then. When they go on, it is thrown away.
+- With `works_while_talking = true` in the settings file, which is on trial, a
+  sentence that is over is not thrown away when they go on. What opens, goes to a tab,
+  scrolls or makes it quieter begins at once, and the sentences behind it are added to
+  that, change it or take it back (`goes_early` in `heeds.rs`). All else waits until
+  they have finished: a click, what is sent, paid, deleted or closed, and what they
+  are told.
 - "Open the" is no end: such words wait 2 s instead of 500 ms. After 20 s in one
   go, what was said until then counts.
+- Many go on with a message behind a whole sentence. So it goes out only when they
+  have said nothing more for 3 s, or as soon as they say "send it". One on a card
+  or on a list of messages waits for that and not for this.
 - The brain knows only by the sound that time goes by. When none comes any more,
   because the microphone is gone or muted, the app sends silence, and what they
   said has an end.

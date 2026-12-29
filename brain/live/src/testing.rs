@@ -260,6 +260,10 @@ pub struct FakeDesk {
     /// So often they made a sound to it, and there were no words in that.
     pub heard_nothing: Cell<usize>,
     acting: Rc<Cell<bool>>,
+    /// `press enter` sends what they dictate, and waits for so long in case they go on with it. Then it does now.
+    pub rests: Cell<Duration>,
+    is_resting: Cell<bool>,
+    goes_now: Notify,
     /// Once there is one: `press enter` waits as in a session, for their yes when the list is in doubt about it, and until
     /// nothing more comes when they looked for a word.
     pub list: RefCell<Option<Rc<dyn Work>>>,
@@ -309,7 +313,7 @@ impl FakeDesk {
             if list.looked_for_a_word(id) == Looked::Never {
                 return None;
             }
-            if !list.stay_silent().await {
+            if !list.stay_silent(Duration::from_secs(9)).await {
                 return Some(How::Denied(NotDone::OnlyAfterTheEnd.saying("sends")));
             }
             if list.looked_for_a_word(id) != Looked::Last {
@@ -332,6 +336,15 @@ impl FakeDesk {
             }
             Some(_) => Some(How::Denied("sends (not confirmed)".into())),
             None => Some(How::Denied("sends (nobody answered)".into())),
+        }
+    }
+
+    /// As in a session without a list. Whoever hears that they go on drops this.
+    async fn may_still_go_on(&self, line: &str) {
+        if line == "press enter" && !self.rests.get().is_zero() {
+            self.is_resting.set(true);
+            let _rests = Rests(&self.is_resting);
+            let _ = timeout(self.rests.get(), self.goes_now.notified()).await;
         }
     }
 
@@ -478,7 +491,7 @@ impl Desk for FakeDesk {
     }
 
     fn is_unfinished(&self, words: &str) -> bool {
-        words.ends_with(" the")
+        words.trim_end_matches('.').ends_with(" the")
     }
 
     fn take_turn(&self) -> Option<Box<dyn ActingTurn>> {
@@ -656,6 +669,14 @@ impl Desk for FakeDesk {
         Box::pin(wait_until(&self.came_up, || self.app_asks.take()))
     }
 
+    fn may_go_on(&self) -> bool {
+        self.is_resting.get()
+    }
+
+    fn goes_now(&self) {
+        self.goes_now.notify_waiters();
+    }
+
     fn question(&self) -> Option<Question> {
         self.asks.borrow().clone()
     }
@@ -709,6 +730,7 @@ impl ActingTurn for FakeTurn {
                     may_have_sent: false,
                 });
             }
+            self.desk.may_still_go_on(line).await;
             self.desk.lines.borrow_mut().push(line.into());
             sleep(self.desk.takes.get()).await;
             let asks = Asks(&self.desk);
@@ -760,6 +782,15 @@ impl ActingTurn for FakeTurn {
                 Err(_) => Reply::Nothing,
             }
         })
+    }
+}
+
+/// A line that waits until this is dropped.
+struct Rests<'a>(&'a Cell<bool>);
+
+impl Drop for Rests<'_> {
+    fn drop(&mut self) {
+        self.0.set(false);
     }
 }
 

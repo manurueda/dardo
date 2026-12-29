@@ -12,6 +12,8 @@ pub struct OnTrial {
     pub before: Vec<Entry>,
     /// Somebody has changed that since.
     pub is_changed: bool,
+    /// They go on behind it, and have not finished.
+    pub is_early: bool,
 }
 
 impl Life {
@@ -33,7 +35,7 @@ impl Life {
     }
 
     /// All that is new, or else that it goes on. Nothing has come of the answer before, so that goes away first.
-    pub fn goes_whole(&mut self) -> Holds {
+    pub fn goes_whole(&mut self, have_finished: bool) -> Holds {
         if let Some(id) = self.on_trial.as_ref().map(|trial| trial.id) {
             self.not_yet(id)?;
         }
@@ -41,17 +43,23 @@ impl Life {
         let new = self.list.heard().iter().filter(|sentence| sentence.number > round);
         let from: Vec<u64> = new.clone().map(|sentence| sentence.number).collect();
         let words = if from.is_empty() { "Go on.".into() } else { joined(new) };
-        self.notes(format!("goes whole: {words}"));
+        self.notes(format!("goes whole: {words}, have finished: {have_finished}"));
         // One that they were not told yet they do not answer.
         let unseen: Vec<Id> = self.list.untold.iter().map(|(id, _)| *id).collect();
-        let given = self.list.goes_whole(words, self.now).0;
-        self.have_finished();
+        let (given, _) = match have_finished {
+            true => self.list.goes_whole(words, self.now),
+            false => self.list.goes_early(words, self.now),
+        };
+        if have_finished {
+            self.have_finished();
+        }
         self.takes(0, given.id, false);
         self.on_trial = Some(OnTrial {
             id: given.id,
             round,
             before: before.clone(),
             is_changed: false,
+            is_early: !have_finished,
         });
 
         // What had asked them goes on with the answer, and knows what it is about.

@@ -379,7 +379,15 @@ impl Operator {
             return Ok(false);
         };
         self.told.did(given.id, step);
-        let new = self.told.hears(&given.said);
+        // What they said after that is told with what is to be done for it. Else the model does it as well when they answer
+        // this one, and the list still has it.
+        let is_of_it = |it: &Sentence| given.from.contains(&it.number);
+        let until = given
+            .said
+            .iter()
+            .rposition(is_of_it)
+            .map_or(given.said.len(), |at| at + 1);
+        let new = self.told.hears(&given.said[..until]);
         self.tells(mind, &new);
         let came = self.beside(mind.runs(order)).await?;
         let Some(how) = of_order(&came, false) else {
