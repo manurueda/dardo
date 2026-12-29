@@ -210,6 +210,8 @@ fn says_what_is_wrong(language: Written) -> Vec<(View, Own)> {
             notice: Notice::new(&short, ""),
             fix,
         }),
+        // Whoever is heard sees that it listens, whatever else went wrong.
+        talk: Talk::Off,
         ..samples::ready()
     });
     let waits = [
@@ -386,6 +388,9 @@ fn unsaid(view: &NSView) -> Option<&'static str> {
     let has_name = view.accessibilityLabel().is_some_and(|name| !name.is_empty());
     let value = part.accessibilityValue();
     let words = value.as_ref().and_then(|value| value.downcast_ref::<NSString>());
+    // As long as nothing is chosen, its name is all that one sees.
+    let has_none = |menu: &NSPopUpButton| menu.indexOfSelectedItem() < 0;
+    let is_only_a_name = view.downcast_ref::<NSPopUpButton>().is_some_and(has_none);
     match role.as_deref() {
         None | Some("" | "AXUnknown") => Some("what it is"),
         Some("AXStaticText") => words.is_none_or(|words| words.is_empty()).then_some("any words"),
@@ -393,6 +398,7 @@ fn unsaid(view: &NSView) -> Option<&'static str> {
         // is: there is one where somebody uses a mouse.
         Some("AXScrollArea" | "AXScrollBar") => None,
         _ if !has_name => Some("its name"),
+        _ if is_only_a_name => None,
         Some("AXCheckBox" | "AXPopUpButton" | "AXTextField" | "AXIncrementor" | "AXRadioButton") if value.is_none() => {
             Some("its value")
         }
