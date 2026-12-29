@@ -173,12 +173,12 @@ pub fn a_window_shows_what_is_new_only_while_it_is_open(mtm: MainThreadMarker) {
     let stage = Stage::new(samples::ready(), mtm);
     stage.hot_key(Key::Open);
     stage.app.hear(samples::broken());
-    assert!(stage.has("Try again"));
+    assert!(stage.has("Choose"));
     stage.hot_key(Key::Open);
     stage.app.hear(samples::ready());
-    assert!(stage.has("Try again"), "nobody sees it");
+    assert!(stage.has("Choose"), "nobody sees it");
     stage.hot_key(Key::Open);
-    assert!(!stage.has("Try again"));
+    assert!(!stage.has("Choose"));
 }
 
 /// Where a view is, from the top of the display, and a little around it.
@@ -252,7 +252,10 @@ pub fn the_settings_find_out_what_they_show(mtm: MainThreadMarker) {
     stage.hot_key(Key::Open);
     stage.press("Open the settings");
     assert_eq!(stage.app.shown(), [Shown::Window(Window::General)]);
-    assert!(matches!(stage.wishes()[..], [Wish::SeeAccount, Wish::SeeVersion]));
+    assert!(matches!(
+        stage.wishes()[..],
+        [Wish::SeeAccount, Wish::SeeVersion, Wish::SeeOffers]
+    ));
     let microphone = stage.named::<NSPopUpButton>("Microphone");
     let names = microphone.itemTitles();
     assert!(names.iter().any(|name| name.to_string() == "Studio Display Microphone"));
@@ -280,7 +283,8 @@ pub fn permissions_are_looked_at_for_as_long_as_they_show(mtm: MainThreadMarker)
     assert_eq!(stage.app.shown(), [Shown::Window(Window::FirstSteps)]);
     stage.wishes();
     stage.app.came_to_the_front();
-    assert!(matches!(stage.wishes()[..], [Wish::SeePermissions]));
+    // They may come from where they got what somebody lacks who could think.
+    assert!(matches!(stage.wishes()[..], [Wish::SeePermissions, Wish::SeeOffers]));
     stage.wait(1.1);
     assert!(matches!(stage.wishes()[..], [Wish::SeePermissions]));
     stage.close();

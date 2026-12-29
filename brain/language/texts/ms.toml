@@ -20,8 +20,6 @@ halves = ["PG", "PTG"]
 # en: Tell your Mac what to do
 title = "Beritahu Mac anda apa yang perlu dilakukan"
 
-# en: Think with Claude Code
-think = "Berfikir dengan Claude Code"
 # en: Hear you
 hear = "Mendengar anda"
 # en: Click and type for you

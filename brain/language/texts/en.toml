@@ -73,7 +73,6 @@ one = "n = 1"
 title = "Tell your Mac what to do"
 
 # What there is to do, a line for each.
-think = "Think with Claude Code"
 hear = "Hear you"
 act = "Click and type for you"
 see = "See your screen"

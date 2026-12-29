@@ -24,8 +24,6 @@ few = "n = 0 or n % 100 = 1..19"
 # en: Tell your Mac what to do
 title = "Spuneți-i Mac-ului ce să facă"
 
-# en: Think with Claude Code
-think = "Să gândească cu Claude Code"
 # en: Hear you
 hear = "Să vă audă"
 # en: Click and type for you

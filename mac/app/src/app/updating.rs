@@ -152,12 +152,13 @@ impl App {
 
     fn waits(&self) -> bool {
         // They would have to begin once more with these.
-        let mut errands = [Errand::Download, Errand::Words, Errand::Claude, Errand::Permissions].iter();
+        let mut errands = [Errand::Download, Errand::Words, Errand::Take, Errand::Permissions].iter();
         self.is_at_work()
             || self.wants_anything()
             || self.live.is_in_talk()
             // What they said may wait for it.
             || !self.mind.online.is()
+            || self.brings_something()
             || errands.any(|errand| self.errands.is_under_way(errand))
     }
 

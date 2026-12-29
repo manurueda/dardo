@@ -24,8 +24,6 @@ one = "n = 1"
 # en: Tell your Mac what to do
 title = "Fortell Macen hva den skal gjøre"
 
-# en: Think with Claude Code
-think = "Tenke med Claude Code"
 # en: Hear you
 hear = "Høre deg"
 # en: Click and type for you

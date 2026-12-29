@@ -29,8 +29,6 @@ many = "n % 100 = 11..99"
 # en: Tell your Mac what to do
 title = "اطلب من Mac ما تريد"
 
-# en: Think with Claude Code
-think = "التفكير باستخدام Claude Code"
 # en: Hear you
 hear = "سماع صوتك"
 # en: Click and type for you

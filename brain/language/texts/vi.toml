@@ -20,8 +20,6 @@ halves = ["SA", "CH"]
 # en: Tell your Mac what to do
 title = "Nói cho máy Mac biết cần làm gì"
 
-# en: Think with Claude Code
-think = "Suy nghĩ bằng Claude Code"
 # en: Hear you
 hear = "Nghe bạn nói"
 # en: Click and type for you

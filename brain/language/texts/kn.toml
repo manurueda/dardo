@@ -24,8 +24,6 @@ one = "n = 0..1"
 # en: Tell your Mac what to do
 title = "ಏನು ಮಾಡಬೇಕೆಂದು ನಿಮ್ಮ Mac ಗೆ ಹೇಳಿ"
 
-# en: Think with Claude Code
-think = "ಯೋಚಿಸಲು Claude Code"
 # en: Hear you
 hear = "ನೀವು ಹೇಳುವುದನ್ನು ಕೇಳಲು"
 # en: Click and type for you

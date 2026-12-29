@@ -48,8 +48,9 @@ pub struct Mac {
     pub taken: Vec<Shortcut>,
     /// It begins to dictate with Control twice.
     pub dictates: bool,
-    /// Those of the web that opened.
+    /// Those of the web that they asked for. Without a browser none opens.
     pub pages: RefCell<Vec<String>>,
+    pub has_browser: Cell<bool>,
     /// The programs of its System Settings.
     pub settings: Vec<PathBuf>,
     pub has_quit: Cell<bool>,
@@ -75,6 +76,7 @@ impl Default for Mac {
             taken: vec![],
             dictates: false,
             pages: RefCell::default(),
+            has_browser: Cell::new(true),
             settings: vec![],
             has_quit: Cell::new(false),
             comes_back: Cell::new(false),
@@ -117,8 +119,9 @@ impl Host for Mac {
 
     fn copy(&self, _: &str) {}
 
-    fn browse(&self, page: &str) {
+    fn browse(&self, page: &str) -> bool {
         self.pages.borrow_mut().push(page.into());
+        self.has_browser.get()
     }
 
     fn dictates(&self) -> bool {

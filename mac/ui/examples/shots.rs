@@ -19,9 +19,8 @@ fn main() {
     use dardo_language::Written;
     use dardo_protocol::Label;
     use dardo_protocol::brain::{RepeatState, Tokens};
-    use dardo_providers::Trouble;
     use dardo_ui::testing::host::Display;
-    use dardo_ui::testing::{Act, Draft, OffScreen, Own, Shown, Window, Windows, in_the_menu_bar, samples};
+    use dardo_ui::testing::{Act, Draft, OffScreen, Own, Shown, Window, Windows, choosing, in_the_menu_bar, samples};
     use objc2::MainThreadMarker;
     use objc2::rc::Retained;
     use objc2_app_kit::{NSAccessibility, NSView};
@@ -144,7 +143,16 @@ fn main() {
         ("keys-three", with_keys("option+cmd+k"), 0),
         ("keys-most", with_keys("control+option+shift+cmd+space"), 0),
         ("no-claude", samples::without_claude(program, false), 0),
-        ("signed-out", samples::without_claude(sign_in, false), 0),
+        (
+            "no-program",
+            samples::lacking("claude-code", program, false, samples::ready()),
+            0,
+        ),
+        (
+            "signed-out",
+            samples::lacking("chatgpt", sign_in, false, samples::ready()),
+            0,
+        ),
         ("installed", samples::installed(), 0),
         ("allowing", samples::allowing(), 0),
         ("refused", samples::refused(), 0),
@@ -291,55 +299,10 @@ fn main() {
         shoot(name, Window::General, &view, samples::own());
     }
     // Somebody else is to think, and what is missing for that comes under the keys.
-    let gives = |of: &str, name: &str, words: &str| {
-        let mut own = samples::wants(of, &ready);
-        samples::general(&ready, &own).write(name, words, &mut own);
-        own
-    };
-    let find = |id| dardo_providers::find(id).expect("somebody of the table");
-    let gemini = gives("Gemini", "Paste your Gemini key", "an-invented-key");
-    let server = gives("Your server", "Address of your server", "http://ada.example:8080/v1");
-    let models = ["gemma4:e4b", "llama-4-scout", "qwen3-vl"].map(String::from).into();
-    let away = find("openai-compatible").away("http://ada.example:8080/v1");
-    let which = Trouble::WhichModel {
-        of: "llama.cpp",
-        models,
-    };
-    let bad = find("gemini").bad_key();
-    let mistral = samples::with_thinker("mistral", "mistral-large", ready.clone());
-    let nobody = View {
-        thinker: None,
-        ..ready.clone()
-    };
-    for (name, view, own) in [
-        ("minds-nobody", &nobody, samples::own()),
-        ("minds-other", &mistral, samples::own()),
-        ("minds-sign-in", &ready, samples::wants("ChatGPT", &ready)),
-        ("minds-key", &ready, samples::wants("Gemini", &ready)),
-        (
-            "minds-key-wrong",
-            &ready,
-            samples::refused_by(bad, &ready, gives("Gemini", "Paste your Gemini key", "an-invented-key")),
-        ),
-        ("minds-tried", &ready, gemini),
-        ("minds-ollama", &ready, samples::wants("This Mac", &ready)),
-        ("minds-address", &ready, samples::wants("Your server", &ready)),
-        (
-            "minds-away",
-            &ready,
-            samples::refused_by(
-                away,
-                &ready,
-                gives("Your server", "Address of your server", "http://ada.example:8080/v1"),
-            ),
-        ),
-        ("minds-model", &ready, samples::refused_by(which, &ready, server)),
-        ("minds-others", &ready, samples::wants("Others", &ready)),
-        ("minds-found", &ready, gives("Others", "Find another", "ai")),
-        ("minds-not-found", &ready, gives("Others", "Find another", "xyzxyz")),
-    ] {
-        shoot(name, Window::General, view, own);
+    for (name, view, own) in choosing::states() {
+        shoot(&format!("minds-{name}"), Window::General, &view, own);
     }
+
     for (name, view) in [
         ("before-counts-down", ready.clone()),
         ("before-asks", with(|settings| settings.act(Before::Asks))),
@@ -380,19 +343,31 @@ fn main() {
     }
 
     let without_claude = samples::without_claude;
-    for (name, view) in [
-        ("no-claude", without_claude(program, false)),
-        ("claude-comes", without_claude(program, true)),
-        ("claude-offline", samples::offline()),
-        ("signed-out", without_claude(sign_in, false)),
-        ("signs-in", without_claude(sign_in, true)),
-        ("claude-is-here", without_claude(None, false)),
-        ("asks", samples::installed()),
-        ("allowing", samples::allowing()),
-        ("refused", samples::refused()),
-        ("stale", samples::stale()),
-        ("done", samples::ready()),
+    // Nobody thinks yet, and they press a key.
+    let new = without_claude(program, false);
+    let wants = |name: &str| samples::wants(name, &new);
+    let mut installs = wants("Claude Code");
+    samples::general(&new, &installs).press("Install Claude Code", &mut installs);
+    for (name, view, own) in [
+        ("nobody", new.clone(), samples::own()),
+        ("wants-claude", new.clone(), wants("Claude Code")),
+        ("wants-chatgpt", new.clone(), wants("ChatGPT")),
+        ("wants-gemini", new.clone(), wants("Gemini")),
+        ("wants-others", new.clone(), wants("Others")),
+        ("claude-comes", without_claude(program, true), installs),
+        ("claude-offline", samples::offline(), wants("Claude Code")),
+        ("signed-out", without_claude(sign_in, false), wants("Claude Code")),
+        (
+            "signed-out-later",
+            samples::lacking("claude-code", sign_in, false, samples::ready()),
+            samples::own(),
+        ),
+        ("asks", samples::installed(), samples::own()),
+        ("allowing", samples::allowing(), samples::own()),
+        ("refused", samples::refused(), samples::own()),
+        ("stale", samples::stale(), samples::own()),
+        ("done", samples::ready(), samples::own()),
     ] {
-        shoot(&format!("first-{name}"), Window::FirstSteps, &view, samples::own());
+        shoot(&format!("first-{name}"), Window::FirstSteps, &view, own);
     }
 }

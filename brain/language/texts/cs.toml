@@ -24,8 +24,6 @@ few = "n = 2..4"
 # en: Tell your Mac what to do
 title = "Řekněte Macu, co má udělat"
 
-# en: Think with Claude Code
-think = "Přemýšlet s Claude Code"
 # en: Hear you
 hear = "Slyšet vás"
 # en: Click and type for you

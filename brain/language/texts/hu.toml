@@ -23,8 +23,6 @@ one = "n = 1"
 # en: Tell your Mac what to do
 title = "Mondja meg a Macjének, mit tegyen"
 
-# en: Think with Claude Code
-think = "Claude Code-dal dolgozik"
 # en: Hear you
 hear = "Hallja Önt"
 # en: Click and type for you

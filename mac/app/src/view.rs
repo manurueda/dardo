@@ -13,7 +13,7 @@ use dardo_providers::{Offer, Trouble};
 use dardo_text::tongue::Tongue;
 use dardo_update::Update;
 
-use crate::claude::{Claude, Missing};
+use crate::claude::{Brings, Missing};
 use crate::limits::Used;
 use crate::notice::Notice;
 use crate::ports::{Provider, SpeechModel};
@@ -36,8 +36,8 @@ pub struct View {
     pub sharing: Option<Sharing>,
     /// The user has to say yes to that first.
     pub asks: bool,
-    /// `None`: it was ready from the start, or somebody else thinks.
-    pub claude: Option<Claude>,
+    /// What comes for somebody who is to think, and what did not come.
+    pub brings: Vec<Brings>,
     /// It is among the tools of Claude Code, since they wanted that just now.
     pub added_to_claude: bool,
     /// What the agent is doing. `None`: nobody is there yet.
@@ -169,8 +169,8 @@ pub struct Problem {
 /// What puts a problem right.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Fix {
-    /// To have it brought.
-    Claude(Missing),
+    /// To have that brought.
+    Bring(Missing),
     /// To ask macOS for it.
     Allow(Lack),
     /// To change it in the settings of macOS, which asks nothing more.
@@ -229,6 +229,8 @@ pub struct Thinks {
     pub is_here: bool,
     /// Nothing is missing for it, as far as one sees from here.
     pub can: bool,
+    /// What is, when the app can have it brought.
+    pub missing: Option<Missing>,
 }
 
 /// Somebody who thinks from now on, once they have said a word.

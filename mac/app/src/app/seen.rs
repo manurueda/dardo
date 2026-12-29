@@ -27,11 +27,11 @@ impl App {
         let problem = self.problem(shown);
         let is_live = self.view.settings.live;
         let (sharing, asks) = (self.sharing(is_live), self.asks(is_live));
-        let (talk, live_waits, claude) = (self.talks(), self.live_waits(shown), self.claude());
+        let (talk, live_waits, brings) = (self.talks(), self.live_waits(shown), self.brings());
         let (account, thinker) = (self.account().cloned(), self.who_thinks());
         let view = &mut self.view;
         (view.problem, view.sharing, view.asks) = (problem, sharing, asks);
-        (view.talk, view.live_waits, view.claude) = (talk, live_waits, claude);
+        (view.talk, view.live_waits, view.brings) = (talk, live_waits, brings);
         (view.orders, view.goes_on) = (self.orders.all(), self.orders.goes_on());
         (view.tongue, view.account, view.thinker) = (self.tongue, account, thinker);
         self.seen.send_if_modified(|seen| {

@@ -19,10 +19,10 @@ use crate::choice::Choice;
 use crate::ports::{Brain, Brains};
 use crate::settings::Settings;
 
-/// Where the user gives Dardo a key or an address, and takes another model. Once the
-/// settings have a page for that, it is there: `Where::Settings`. `app`: this one.
+/// Where the user gives Dardo a key or an address, and takes another model: in General. `app`: this one,
+/// for what has no place there.
 fn choose_in(app: &Path) -> Where {
-    Where::Terminal(typed_path(&app.join("Contents/MacOS/Dardo")))
+    Where::Settings(typed_path(&app.join("Contents/MacOS/Dardo")))
 }
 
 pub struct Mind {

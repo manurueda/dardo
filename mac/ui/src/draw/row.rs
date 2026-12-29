@@ -450,7 +450,7 @@ fn line(row: &Row, room: Room, mtm: MainThreadMarker) -> Retained<NSStackView> {
     line.setOrientation(NSUserInterfaceLayoutOrientation::Horizontal);
     line.setSpacing(GAP);
     // What stands beside a sentence is in the middle of it.
-    line.setAlignment(match row.wraps && row.controls.is_empty() {
+    line.setAlignment(match row.wraps && row.controls.is_empty() && !row.is_roomy {
         true => NSLayoutAttribute::Top,
         false => NSLayoutAttribute::CenterY,
     });
@@ -466,7 +466,8 @@ fn line(row: &Row, room: Room, mtm: MainThreadMarker) -> Retained<NSStackView> {
         right: if is_way_on(row) || is_head(row) { 0.0 } else { room.pad },
     });
     let is_phrase = |control: &Control| matches!(control.kind, Kind::Phrase(_));
-    if !row.wraps && !is_small(row) && !row.controls.iter().any(is_phrase) && row.picture.is_none() {
+    // What is asked is as high without its button, while it comes.
+    if (!row.wraps || row.is_roomy) && !is_small(row) && !row.controls.iter().any(is_phrase) && row.picture.is_none() {
         let high = if row.is_roomy { ROOMY } else { HEIGHT };
         let height = line.heightAnchor().constraintGreaterThanOrEqualToConstant(high);
         height.setActive(true);

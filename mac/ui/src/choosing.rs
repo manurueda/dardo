@@ -1,7 +1,7 @@
 //! The user wants somebody else to think: whose key they pressed, what they gave for that so far, and what came of it.
 //! Whoever thinks goes on until the other one has said a word.
 
-use dardo_app::{View, Wish};
+use dardo_app::{Brings, Thinks, View, Wish};
 use dardo_providers::{Pick, Provider, Trouble, Where};
 
 use crate::own::Own;
@@ -20,6 +20,7 @@ pub enum Seat {
     Others,
 }
 
+#[derive(Clone)]
 pub struct Choosing {
     pub seat: Seat,
     /// Whom they want, with what they gave. `None`: they look for somebody among the others.
@@ -31,11 +32,14 @@ pub struct Choosing {
     lacked: bool,
 }
 
+/// `u32`: so many they had taken before.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Stage {
     /// Something is missing first.
     Asks,
-    /// Whom they want is asked for a word. They had taken so many before.
+    /// It comes, or they sign in in their browser. Then the app takes that one by itself.
+    Comes(u32),
+    /// Whom they want is asked for a word.
     Tried(u32),
     Failed(Trouble),
 }
@@ -56,6 +60,11 @@ pub fn lacks(view: &View, provider: &Provider) -> Option<Trouble> {
     offer.trouble(Where::Here)
 }
 
+/// What is on its way for them, or did not come.
+pub fn brings<'a>(view: &'a View, provider: &Provider) -> Option<&'a Brings> {
+    view.brings.iter().find(|one| one.provider.id == provider.id)
+}
+
 /// So many they have taken.
 pub fn taken(view: &View) -> u32 {
     view.taken.as_ref().map_or(0, |taken| taken.nth)
@@ -69,43 +78,45 @@ fn is_about_the_key(trouble: &Trouble) -> bool {
     )
 }
 
+impl Choosing {
+    /// They want this one. `None`: they look for somebody.
+    pub fn of(seat: Seat, whom: Option<Whom>) -> Choosing {
+        Choosing {
+            seat,
+            lacked: whom.as_ref().is_some_and(|whom| whom.lacks),
+            pick: whom.map(|whom| whom.pick),
+            find: String::new(),
+            stage: Stage::Asks,
+        }
+    }
+
+    /// Somebody is asked for them, or something is on its way.
+    fn is_busy(&self) -> bool {
+        matches!(self.stage, Stage::Comes(_) | Stage::Tried(_))
+    }
+}
+
 impl Own {
     /// `whom`: `None`, they look for somebody. Once more on the same key, and it is all as before. `taken`: so many they
     /// have taken.
     pub fn press_key(&mut self, seat: Seat, whom: Option<Whom>, taken: u32) {
+        self.unopened = None;
         let before = self.choosing.take();
-        if let Some(Choosing {
-            stage: Stage::Tried(_), ..
-        }) = &before
-        {
+        if before.as_ref().is_some_and(Choosing::is_busy) {
             self.wish(Wish::Stay);
         }
-        if before.is_some_and(|before| before.seat == seat) {
-            return;
-        }
-        match whom {
-            Some(whom) => self.choose(seat, whom, taken),
-            None => {
-                self.choosing = Some(Choosing {
-                    seat,
-                    pick: None,
-                    find: String::new(),
-                    stage: Stage::Asks,
-                    lacked: false,
-                });
+        if before.is_none_or(|before| before.seat != seat) {
+            match whom {
+                Some(whom) => self.choose(seat, whom, taken),
+                None => self.choosing = Some(Choosing::of(seat, None)),
             }
         }
     }
 
     pub fn choose(&mut self, seat: Seat, whom: Whom, taken: u32) {
-        self.choosing = Some(Choosing {
-            seat,
-            pick: Some(whom.pick),
-            find: String::new(),
-            stage: Stage::Asks,
-            lacked: whom.lacks,
-        });
-        if !whom.lacks && !whom.asks {
+        let is_ready = !whom.lacks && !whom.asks;
+        self.choosing = Some(Choosing::of(seat, Some(whom)));
+        if is_ready {
             self.try_it(taken);
         }
     }
@@ -116,6 +127,15 @@ impl Own {
         let Some(pick) = choosing.pick.clone() else { return };
         choosing.stage = Stage::Tried(taken);
         self.wish(Wish::Take(pick));
+    }
+
+    /// What it lacks is for the app to bring.
+    pub fn bring(&mut self, taken: u32) {
+        let Some(choosing) = &mut self.choosing else { return };
+        let Some(pick) = &choosing.pick else { return };
+        let provider = pick.provider;
+        choosing.stage = Stage::Comes(taken);
+        self.wish(Wish::Bring(provider));
     }
 
     pub fn look_for(&mut self, name: String) {
@@ -130,18 +150,18 @@ impl Own {
     }
 
     pub fn give_address(&mut self, address: String, taken: u32) {
-        let give = |pick: &mut Pick| std::mem::replace(&mut pick.address, address.clone());
-        self.give(&address, give, taken);
         // Another one is not wrong yet.
         if let Some(choosing) = &mut self.choosing
             && matches!(choosing.stage, Stage::Failed(_))
         {
             choosing.stage = Stage::Asks;
         }
+        let give = |pick: &mut Pick| std::mem::replace(&mut pick.address, address.clone());
+        self.give(&address, give, taken);
     }
 
     pub fn give_model(&mut self, model: String, taken: u32) {
-        if let Some(pick) = self.wanted() {
+        if let Some(pick) = self.wanted().filter(|_| !model.is_empty()) {
             pick.model = model;
             self.try_it(taken);
         }
@@ -171,18 +191,32 @@ impl Own {
     pub(crate) fn hear_of_whom_they_want(&mut self, view: &View) {
         let Some(choosing) = &mut self.choosing else { return };
         let Some(pick) = &mut choosing.pick else { return };
+        // They gave it in another way, as in a terminal, and that one thinks already.
+        let is_it = |now: &Thinks| {
+            now.can && now.provider.id == pick.provider.id && now.address == pick.address && pick.key.is_empty()
+        };
+        let is_asked = choosing.lacked && matches!(choosing.stage, Stage::Asks);
+        if is_asked && view.thinker.as_ref().is_some_and(is_it) {
+            self.choosing = None;
+            return;
+        }
         let lacks = lacks(view, pick.provider).is_some();
         let has_come = std::mem::replace(&mut choosing.lacked, lacks) && !lacks;
-        let Stage::Tried(before) = choosing.stage else {
-            // They have brought what was missing.
-            if has_come {
-                self.try_it(taken(view));
+        let taken = view.taken.as_ref();
+        let end = match choosing.stage {
+            Stage::Comes(before) | Stage::Tried(before) => taken.filter(|taken| taken.nth > before),
+            Stage::Asks | Stage::Failed(_) => None,
+        };
+        let Some(end) = end else {
+            // They have brought by themselves what was missing.
+            let is_asked = matches!(choosing.stage, Stage::Tried(_));
+            if has_come && !is_asked && brings(view, pick.provider).is_none() {
+                self.try_it(taken.map_or(0, |taken| taken.nth));
             }
             return;
         };
-        let end = view.taken.as_ref().filter(|taken| taken.nth > before);
-        match end.and_then(|taken| taken.end.as_ref()) {
-            None => {}
+        match &end.end {
+            None => choosing.stage = Stage::Tried(end.nth - 1),
             Some(Ok(())) => self.choosing = None,
             Some(Err(trouble)) => {
                 if is_about_the_key(trouble) {

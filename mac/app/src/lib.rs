@@ -33,7 +33,7 @@ mod wish;
 pub mod words;
 
 pub use app::{first_view, run};
-pub use claude::{Claude, Missing};
+pub use claude::{Brings, Missing};
 pub use dardo_stage::Speed;
 pub use dardo_update::{REPOSITORY, Release, Update, Version};
 pub use limits::Used;

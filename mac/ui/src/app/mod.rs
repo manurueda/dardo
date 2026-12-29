@@ -157,7 +157,10 @@ impl App {
                 self.open(window, true);
             }
             Todo::Copy(text) => self.host.copy(&text),
-            Todo::Browse(page) => self.host.browse(&page),
+            Todo::Browse(page) => {
+                let is_open = self.host.browse(&page);
+                self.own.borrow_mut().unopened = (!is_open).then_some(page);
+            }
             Todo::OpenAtLogin(on) => self.later(self.host.open_at_login(on), |own, login| own.login = login),
             Todo::Close(window) => self.windows.frame(window).close(),
             Todo::Icon => {

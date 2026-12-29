@@ -143,6 +143,7 @@ impl App {
             Ok(thinker) => {
                 self.tongue = self.knows_tongue(&thinker.config).then(self.tongue);
                 self.thinker = Some(thinker);
+                self.agree_to_whom_they_took();
                 self.take_back_what_it_knows();
                 self.let_programs_ask();
                 self.look_at_models();
@@ -189,7 +190,7 @@ impl App {
     pub(super) fn needs_them(&self, texts: &Texts) -> Option<Problem> {
         let lacks = [Lack::Screen, Lack::Accessibility];
         let lack = lacks.into_iter().find(|lack| self.view.lacks.contains(lack));
-        self.without_claude(texts)
+        self.lacks_something(texts)
             .or_else(|| lack.map(|lack| missing(lack, texts)))
     }
 

@@ -23,8 +23,6 @@ one = "n = 0..1"
 # en: Tell your Mac what to do
 title = "Dites à votre Mac ce qu’il doit faire"
 
-# en: Think with Claude Code
-think = "Réfléchir avec Claude Code"
 # en: Hear you
 hear = "Vous entendre"
 # en: Click and type for you

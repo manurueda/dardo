@@ -22,8 +22,6 @@ halves = ["凌晨", "凌晨", "凌晨", "凌晨", "凌晨", "早上", "早上", 
 # en: Tell your Mac what to do
 title = "想做什么，跟 Mac 说一声"
 
-# en: Think with Claude Code
-think = "用 Claude Code 思考"
 # en: Hear you
 hear = "听你说话"
 # en: Click and type for you

@@ -1,11 +1,15 @@
-//! The one page before the first task: what it does, who gets what, and what
-//! macOS has to allow for that.
+//! The one page before the first task: what it does, who thinks for that, who gets what, and what
+//! macOS has to allow.
 
-use dardo_app::{Claude, Missing, View, Way, Wish};
+use std::borrow::Cow;
+
+use dardo_app::{Missing, View, Way, Wish};
 use dardo_data::Lack;
-use dardo_language::first_steps::Texts;
-use dardo_language::texts;
+use dardo_language::first_steps;
+use dardo_language::{Texts, texts};
+use dardo_providers::Provider;
 
+use super::minds;
 use crate::own::{Own, Todo};
 use crate::page::{Mark, Page, Row, bare, dart, line, primary, sentence, title};
 
@@ -17,7 +21,10 @@ const NEEDS: [Lack; 3] = [Lack::Microphone, Lack::Accessibility, Lack::Screen];
 pub enum Step {
     /// It goes on by itself, or they have macOS in front of them.
     Wait,
-    Bring(Missing),
+    /// Nobody thinks for them yet. They press a key of the row.
+    Choose,
+    /// Whoever thought for them lacks this now.
+    Bring(&'static Provider, Missing),
     /// They read who gets what, and agree to it. macOS asks them for the rest.
     Agree,
     Allow,
@@ -29,11 +36,12 @@ pub enum Step {
 
 impl Step {
     /// On its button, beside what it is for.
-    pub fn title(self, texts: &Texts) -> &'static str {
+    pub fn title(self, texts: &first_steps::Texts) -> &'static str {
         match self {
-            Step::Wait => "",
-            Step::Bring(Missing::Program) => texts.install,
-            Step::Bring(Missing::SignIn) => texts.sign_in,
+            // The row is what they press.
+            Step::Wait | Step::Choose => "",
+            Step::Bring(_, Missing::Program) => texts.install,
+            Step::Bring(_, Missing::SignIn) => texts.sign_in,
             Step::Agree | Step::Allow | Step::OpenSettings => texts.allow,
             Step::Restart => texts.restart,
         }
@@ -41,8 +49,9 @@ impl Step {
 
     pub fn go(self, own: &mut Own) {
         match self {
-            Step::Wait => {}
-            Step::Bring(_) => own.wish(Wish::Claude),
+            // The row is on the page.
+            Step::Wait | Step::Choose => {}
+            Step::Bring(provider, _) => own.wish(Wish::Bring(provider)),
             Step::Agree | Step::Allow => {
                 own.wish(Wish::Agree(true));
                 own.wish(Wish::Allow);
@@ -60,36 +69,50 @@ pub fn is_needed(view: &View) -> bool {
 }
 
 /// The one thing to do now, and what for. `None`: all of it is done.
-pub fn next(view: &View) -> Option<(&'static str, Step)> {
-    let texts = &texts(view.shown_in).first_steps;
-    if let Some(Claude {
-        missing: Some(missing),
-        comes,
-        ..
-    }) = view.claude
-    {
-        // Also while they sign in: they may have closed that page.
-        let comes = comes && missing == Missing::Program;
-        let step = if comes { Step::Wait } else { Step::Bring(missing) };
-        return Some((texts.think, step));
+pub fn next(view: &View) -> Option<(Cow<'static, str>, Step)> {
+    if let Some(thinks) = nobody_thinks(view) {
+        return Some(thinks);
     }
+    let texts = &texts(view.shown_in).first_steps;
     if let Some((lack, way)) = view.asked {
         let step = match way {
             Way::Asks => Step::Wait,
             Way::Settings => Step::OpenSettings,
             Way::Restart => Step::Restart,
         };
-        return Some((what_for(lack, texts), step));
+        return Some((what_for(lack, texts).into(), step));
     }
     view.sharing.as_ref()?;
     if view.asks {
-        return Some((texts.what_is_sent, Step::Agree));
+        return Some((texts.what_is_sent.into(), Step::Agree));
     }
     let lack = NEEDS.into_iter().find(|lack| view.lacks.contains(lack))?;
-    Some((what_for(lack, texts), Step::Allow))
+    Some((what_for(lack, texts).into(), Step::Allow))
 }
 
-fn what_for(lack: Lack, texts: &Texts) -> &'static str {
+/// Somebody new chooses one. Whoever had somebody hears what that one lacks, if it can be brought.
+fn nobody_thinks(view: &View) -> Option<(Cow<'static, str>, Step)> {
+    let says = &texts(view.shown_in).who_thinks;
+    let now = view.thinker.as_ref().filter(|now| !now.can)?;
+    if view.settings.agreed.is_none() {
+        return Some((says.who.into(), Step::Choose));
+    }
+    let missing = now.missing?;
+    let mut comes = view.brings.iter().filter(|one| one.trouble.is_none());
+    let comes = comes.any(|one| one.provider.id == now.provider.id);
+    // Also while they sign in: they may have closed that page.
+    let step = match missing {
+        Missing::Program if comes => Step::Wait,
+        _ => Step::Bring(now.provider, missing),
+    };
+    let what_for = match missing {
+        Missing::Program => says.needs_claude.into(),
+        Missing::SignIn => says.with_plan(now.provider.thinker()).into(),
+    };
+    Some((what_for, step))
+}
+
+fn what_for(lack: Lack, texts: &first_steps::Texts) -> &'static str {
     match lack {
         Lack::Microphone => texts.hear,
         Lack::Accessibility => texts.act,
@@ -97,32 +120,31 @@ fn what_for(lack: Lack, texts: &Texts) -> &'static str {
     }
 }
 
-pub fn page(view: &View) -> Page {
+pub fn page(view: &View, own: &Own) -> Page {
     let all = texts(view.shown_in);
-    let texts = &all.first_steps;
-    let head = [bare(dart()).leading().loose(), title(texts.title)];
-    let claude = view.claude.as_ref();
-    let sharing = view.sharing.as_ref();
-    let sent = || Some(sharing?.sentence(&view.settings, all));
-    let text = claude.and_then(|claude| claude.sentence(&all.claude)).or_else(sent);
+    let head = [bare(dart()).leading().loose(), title(all.first_steps.title)];
+    let text = match nobody_thinks(view) {
+        Some(_) => Some(all.who_thinks.choose.to_owned()),
+        None => view
+            .sharing
+            .as_ref()
+            .map(|sharing| sharing.sentence(&view.settings, all)),
+    };
     let text = text.map(|text| sentence(text).loose().close());
+    let keys = minds::rows(view, own);
     let needs = NEEDS.map(|lack| need(view, lack, all));
-    let needs = claude.map(|claude| thinks(claude, all)).into_iter().chain(needs);
-    let way_on = way_on(view, texts);
-    Page(head.into_iter().chain(text).chain(needs).chain(way_on).collect())
+    let way_on = way_on(view, all);
+    Page(
+        head.into_iter()
+            .chain(text)
+            .chain(keys)
+            .chain(needs)
+            .chain(way_on)
+            .collect(),
+    )
 }
 
-fn thinks(claude: &Claude, all: &dardo_language::Texts) -> Row {
-    let row = line(all.first_steps.think);
-    match claude {
-        Claude { missing: None, .. } => row.marked(Mark::Done, all),
-        Claude { comes: true, .. } => row.marked(Mark::Runs, all),
-        Claude { trouble: Some(_), .. } => row.marked(Mark::Failed, all),
-        _ => row,
-    }
-}
-
-fn need(view: &View, lack: Lack, all: &dardo_language::Texts) -> Row {
+fn need(view: &View, lack: Lack, all: &Texts) -> Row {
     let row = line(what_for(lack, &all.first_steps));
     if !view.lacks.contains(&lack) {
         return row.marked(Mark::Done, all);
@@ -134,15 +156,18 @@ fn need(view: &View, lack: Lack, all: &dardo_language::Texts) -> Row {
     }
 }
 
-fn way_on(view: &View, texts: &Texts) -> Option<Row> {
+fn way_on(view: &View, all: &Texts) -> Option<Row> {
+    // What there is to press for that is in the row, and under it.
+    if nobody_thinks(view).is_some() {
+        return None;
+    }
     let (_, step) = next(view)?;
     let title = match step {
         // The window stays as high as it is.
         Step::Wait => return Some(line("").loose()),
         // It stands alone, and there is room to say it all.
-        Step::Bring(Missing::Program) => texts.install_claude,
-        Step::OpenSettings => texts.open_system_settings,
-        _ => step.title(texts),
+        Step::OpenSettings => all.first_steps.open_system_settings,
+        _ => step.title(&all.first_steps),
     };
     Some(bare(primary(title, move |own| step.go(own))).loose())
 }
@@ -152,7 +177,12 @@ mod tests {
     use dardo_language::Written;
 
     use super::*;
-    use crate::testing::samples::{installed, offline, ready, without_claude};
+    use crate::testing::samples::{self, installed, lacking, ready, without_claude};
+
+    /// Somebody who has pressed nothing.
+    fn page(view: &View) -> Page {
+        super::page(view, &Own::default())
+    }
 
     fn asked(lack: Lack, way: Way) -> View {
         View {
@@ -170,7 +200,7 @@ mod tests {
         })
     }
 
-    /// The dart is one of them.
+    /// The dart is one of them, and so is the row of who could think.
     fn controls(view: &View) -> usize {
         page(view).0.iter().map(|row| row.controls.len()).sum()
     }
@@ -190,7 +220,8 @@ mod tests {
                 "See your screen",
             ]
         );
-        assert_eq!((marks(&installed()), controls(&installed())), ([None; 3], 2));
+        assert_eq!((marks(&installed()), controls(&installed())), ([None; 3], 3));
+        assert_eq!(page.options("Who thinks").1, Some("Claude Code"));
         page.press("Allow", &mut own);
         assert!(matches!(own.wishes()[..], [Wish::Agree(true), Wish::Allow]));
     }
@@ -215,7 +246,7 @@ mod tests {
         );
         assert!(first.has("Permitir"));
         let without = page(&view(without_claude(Some(Missing::Program), false)));
-        assert!(without.has("Instalar Claude Code"));
+        assert_eq!(without.words()[..2], ["Dile a tu Mac qué hacer", "Elige quién piensa."]);
     }
 
     #[test]
@@ -223,14 +254,14 @@ mod tests {
         let mut view = asked(Lack::Accessibility, Way::Asks);
         view.lacks.remove(&Lack::Microphone);
         assert_eq!(marks(&view), [Some(Mark::Done), Some(Mark::Runs), None]);
-        assert_eq!(controls(&view), 1);
+        assert_eq!(controls(&view), 2);
     }
 
     #[test]
     fn a_no_can_be_changed_in_the_settings_of_macos() {
         let mut own = Own::default();
         let view = asked(Lack::Microphone, Way::Settings);
-        assert_eq!((marks(&view), controls(&view)), ([Some(Mark::Failed), None, None], 2));
+        assert_eq!((marks(&view), controls(&view)), ([Some(Mark::Failed), None, None], 3));
         page(&view).press("Open System Settings", &mut own);
         assert!(matches!(own.wishes()[..], [Wish::OpenSystemSettings]));
     }
@@ -246,48 +277,65 @@ mod tests {
     }
 
     #[test]
-    fn whoever_has_no_claude_code_gets_it_first() {
+    fn whoever_is_new_and_has_nobody_chooses_one() {
         let (program, sign_in) = (Some(Missing::Program), Some(Missing::SignIn));
-        let failed = Some(Mark::Failed);
-        for (view, mark, button) in [
-            (without_claude(program, false), None, "Install Claude Code"),
-            (without_claude(program, true), Some(Mark::Runs), ""),
-            (offline(), failed, "Install Claude Code"),
-            (without_claude(sign_in, false), None, "Sign in"),
-            (without_claude(sign_in, true), Some(Mark::Runs), "Sign in"),
-        ] {
+        for missing in [program, sign_in] {
+            let view = without_claude(missing, false);
             let page = page(&view);
-            let claude = view.claude.as_ref().unwrap();
-            let text = claude.sentence(&texts(None).claude).unwrap();
-            assert_eq!(page.words()[1..3], [&*text, "Think with Claude Code"]);
-            assert_eq!((page.0[3].mark, marks(&view)), (mark, [None; 3]), "{text}");
-            assert_eq!(controls(&view), if button.is_empty() { 1 } else { 2 }, "{text}");
-            if !button.is_empty() {
-                let mut own = Own::default();
-                page.press(button, &mut own);
-                assert!(matches!(own.wishes()[..], [Wish::Claude]));
-            }
+            assert_eq!(page.words()[1..3], ["Choose who thinks.", "Hear you"]);
+            assert_eq!(page.options("Who thinks").1, None);
+            assert_eq!((marks(&view), controls(&view)), ([None; 3], 2));
+            assert_eq!(next(&view), Some(("Who thinks".into(), Step::Choose)));
         }
     }
 
     #[test]
-    fn then_it_goes_on_with_what_goes_where() {
+    fn what_that_one_lacks_comes_under_its_key() {
+        let view = without_claude(Some(Missing::Program), false);
+        let mut own = Own::default();
+        page(&view).choose("Who thinks", "Claude Code", &mut own);
+        let asks = super::page(&view, &own);
+        assert_eq!(asks.words()[1..3], ["Choose who thinks.", "Needs a paid Claude plan"]);
+        asks.press("Install Claude Code", &mut own);
+        assert!(matches!(own.wishes()[..], [Wish::Bring(who)] if who.id == "claude-code"));
+        // It has come, and the page goes on with what goes where.
         let view = without_claude(None, false);
-        let rows = page(&view).0;
-        assert_eq!(
-            (&*rows[3].words, rows[3].mark),
-            ("Think with Claude Code", Some(Mark::Done))
-        );
-        assert_eq!(rows[2].words, page(&installed()).0[2].words);
-        assert!(page(&view).has("Allow"));
+        own.choosing = None;
+        let page = super::page(&view, &own);
+        assert_eq!(page.words()[1], page_of(&installed()).words()[1]);
+        assert_eq!(page.options("Who thinks").1, Some("Claude Code"));
+        assert!(page.has("Allow"));
+    }
+
+    fn page_of(view: &View) -> Page {
+        page(view)
     }
 
     #[test]
-    fn whoever_is_signed_out_later_finds_it_here() {
-        let claude = without_claude(Some(Missing::SignIn), false).claude;
-        let view = View { claude, ..ready() };
-        assert!(is_needed(&view) && page(&view).has("Sign in"));
-        assert_eq!(marks(&view), [Some(Mark::Done); 3]);
+    fn whoever_is_signed_out_later_finds_that_here_at_once() {
+        for (id, plan) in [
+            ("claude-code", "With your Claude plan"),
+            ("chatgpt", "With your ChatGPT plan"),
+        ] {
+            let view = lacking(id, Some(Missing::SignIn), false, ready());
+            let page = page(&view);
+            assert!(is_needed(&view) && page.words()[1..3] == ["Choose who thinks.", plan]);
+            assert_eq!(marks(&view), [Some(Mark::Done); 3]);
+            let mut own = Own::default();
+            page.press("Sign in", &mut own);
+            assert!(matches!(own.wishes()[..], [Wish::Bring(who)] if who.id == id));
+            assert_eq!(next(&view).unwrap().0, plan);
+        }
+        let comes = lacking("claude-code", Some(Missing::Program), true, ready());
+        assert_eq!(next(&comes).unwrap().1, Step::Wait);
+    }
+
+    #[test]
+    fn whoever_lacks_a_key_hears_it_where_the_problems_are() {
+        let mut view = samples::with_thinker("gemini", "", ready());
+        view.thinker.as_mut().unwrap().can = false;
+        assert!(!is_needed(&view), "the box says it, and opens the settings");
+        assert!(page(&view).has("Paste your Gemini key"));
     }
 
     #[test]
@@ -296,12 +344,12 @@ mod tests {
             sharing: None,
             ..installed()
         };
-        assert!(!is_needed(&view) && controls(&view) == 1);
+        assert!(!is_needed(&view) && controls(&view) == 2);
     }
 
     #[test]
     fn afterwards_it_is_only_there_to_read() {
-        assert!(!is_needed(&ready()) && controls(&ready()) == 1);
+        assert!(!is_needed(&ready()) && controls(&ready()) == 2);
         assert_eq!(marks(&ready()), [Some(Mark::Done); 3]);
         // Somebody new would get it.
         let asks = View { asks: true, ..ready() };

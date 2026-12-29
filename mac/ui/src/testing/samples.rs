@@ -4,7 +4,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use dardo_app::{
-    Claude, Download, Fix, Missing, Notice, Problem, Release, Settings, Sharing, Taken, Talk, Thinks, Update, Used,
+    Brings, Download, Fix, Missing, Notice, Problem, Release, Settings, Sharing, Taken, Talk, Thinks, Update, Used,
     Version, View, Way,
 };
 use dardo_data::Lack;
@@ -167,24 +167,41 @@ pub fn installed() -> View {
 
 /// The same, without Claude Code. `None`: it has come.
 pub fn without_claude(missing: Option<Missing>, comes: bool) -> View {
-    let claude = Claude {
-        missing,
-        comes,
-        trouble: None,
-    };
-    View {
-        claude: Some(claude),
-        ..installed()
+    lacking("claude-code", missing, comes, installed())
+}
+
+/// This one is to think, and lacks something. `comes`: it is on its way.
+pub fn lacking(id: &str, missing: Option<Missing>, comes: bool, view: View) -> View {
+    let mut view = with_thinker(id, "", view);
+    let is = Is::Plan(match missing {
+        Some(Missing::Program) => SignIn::NotInstalled,
+        Some(Missing::SignIn) => SignIn::No,
+        None => SignIn::Yes,
+    });
+    for offer in view.offers.iter_mut().filter(|offer| offer.provider.id == id) {
+        offer.is = is.clone();
     }
+    if let (Some(now), Some(missing)) = (&mut view.thinker, missing) {
+        view.problem = Some(Problem {
+            notice: Notice::line("Whoever has to think lacks something."),
+            fix: Fix::Bring(missing),
+        });
+        (now.can, now.missing) = (false, Some(missing));
+        view.talk = Talk::LiveStarts;
+        let brings = comes.then_some(Brings {
+            provider: now.provider,
+            missing,
+            trouble: None,
+        });
+        view.brings = brings.into_iter().collect();
+    }
+    view
 }
 
 /// It did not come.
 pub fn offline() -> View {
-    let mut view = without_claude(Some(Missing::Program), false);
-    let trouble = view.claude.as_mut().map(|claude| &mut claude.trouble);
-    trouble
-        .expect("it is missing")
-        .replace("This Mac does not reach claude.ai.".into());
+    let mut view = without_claude(Some(Missing::Program), true);
+    view.brings[0].trouble = Some("This Mac does not reach claude.ai.".into());
     view
 }
 
@@ -261,6 +278,7 @@ pub fn with_thinker(id: &str, model: &str, view: View) -> View {
         address: String::new(),
         is_here: provider.is_their_own(),
         can: true,
+        missing: None,
     });
     View { thinker, ..view }
 }

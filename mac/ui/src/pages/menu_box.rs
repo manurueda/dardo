@@ -72,7 +72,7 @@ fn light(view: &View) -> Light {
 /// on by itself.
 fn what_is_wrong(view: &View, texts: &Texts) -> Vec<Row> {
     if let Some((what_for, step)) = first_steps::next(view) {
-        return vec![missing(what_for, step, texts)];
+        return vec![missing(&what_for, step, texts)];
     }
     if let Some(problem) = &view.problem {
         let button = match problem.fix {
@@ -80,6 +80,8 @@ fn what_is_wrong(view: &View, texts: &Texts) -> Vec<Row> {
                 let open = texts.first_steps.open_system_settings;
                 primary(open, |own| own.wish(Wish::OpenSystemSettings))
             }
+            // The row is there, with what that one lacks.
+            Fix::Models => primary(texts.who_thinks.choose_one, |own| own.open(Window::General)),
             _ => primary(texts.menu_box.try_again, |own| own.wish(Wish::Again)),
         };
         return vec![sentence(&problem.notice.full), bare(button).close()];
@@ -98,6 +100,8 @@ fn missing(what_for: &str, step: Step, texts: &Texts) -> Row {
         Step::Wait => return row.marked(Mark::Runs, texts),
         // They agree only to what they can read, and that is there.
         Step::Agree => primary(texts.menu_box.read, |own| own.open(Window::FirstSteps)),
+        // So is the row of who could think.
+        Step::Choose => primary(texts.who_thinks.choose_one, |own| own.open(Window::FirstSteps)),
         _ => primary(step.title(&texts.first_steps), move |own| step.go(own)),
     };
     let name = format!("{}, {what_for}", way_on.name);
@@ -157,7 +161,7 @@ mod tests {
     use super::*;
     use crate::page::{Gap, Ground, Service};
     use crate::testing::samples::{
-        self, NOW, allowing, blind, holds, installed, new, on_a_call, order, own, ready, refused, stale,
+        self, NOW, allowing, blind, holds, installed, lacking, new, on_a_call, order, own, ready, refused, stale,
         without_claude, without_internet, working,
     };
 
@@ -204,7 +208,7 @@ mod tests {
     fn wrong(view: &View) -> Vec<Row> {
         let usual = View {
             problem: None,
-            claude: None,
+            thinker: ready().thinker,
             lacks: [].into(),
             asks: false,
             asked: None,
@@ -454,23 +458,32 @@ mod tests {
         let agreed = |view: View| View { asks: false, ..view };
         let (program, sign_in) = (Some(Missing::Program), Some(Missing::SignIn));
         type Does = fn(&Todo) -> bool;
-        let claude: Does = |todo| matches!(todo, Todo::Wish(Wish::Claude));
+        let claude: Does = |todo| matches!(todo, Todo::Wish(Wish::Bring(who)) if who.id == "claude-code");
+        let chatgpt: Does = |todo| matches!(todo, Todo::Wish(Wish::Bring(who)) if who.id == "chatgpt");
         let allows: Does = |todo| matches!(todo, Todo::Wish(Wish::Agree(true) | Wish::Allow));
         let settings: Does = |todo| matches!(todo, Todo::Wish(Wish::OpenSystemSettings));
         let restarts: Does = |todo| matches!(todo, Todo::Restart);
         let reads: Does = |todo| matches!(todo, Todo::Open(Window::FirstSteps));
+        let lacks = |id: &str, missing, comes| lacking(id, missing, comes, ready());
         for (view, what_for, button, does) in [
+            (without_claude(program, false), "Who thinks", "Choose", reads),
             (
-                without_claude(program, false),
-                "Think with Claude Code",
+                lacks("claude-code", program, false),
+                "Needs a paid Claude plan",
                 "Install",
                 claude,
             ),
             (
-                without_claude(sign_in, true),
-                "Think with Claude Code",
+                lacks("claude-code", sign_in, true),
+                "With your Claude plan",
                 "Sign in",
                 claude,
+            ),
+            (
+                lacks("chatgpt", sign_in, false),
+                "With your ChatGPT plan",
+                "Sign in",
+                chatgpt,
             ),
             (installed(), "What is sent", "Read", reads),
             (agreed(installed()), "Hear you", "Allow", allows),
@@ -493,10 +506,10 @@ mod tests {
 
     #[test]
     fn while_macos_asks_or_claude_code_comes_there_is_nothing_to_press() {
-        let comes = without_claude(Some(Missing::Program), true);
+        let comes = lacking("claude-code", Some(Missing::Program), true, ready());
         assert!(matches!(allowing().asked, Some((Lack::Accessibility, Way::Asks))));
         for (view, what_for) in [
-            (comes, "Think with Claude Code"),
+            (comes, "Needs a paid Claude plan"),
             (allowing(), "Click and type for you"),
         ] {
             let [row] = &wrong(&view)[..] else {
@@ -510,12 +523,16 @@ mod tests {
     #[test]
     fn a_problem_comes_with_what_puts_it_right() {
         let mut own = own();
-        for fix in [Fix::Again, Fix::Models] {
-            let page = shown(&broken(fix));
-            assert_eq!(page.words()[1], "It does not work, and this is why.");
-            page.press("Try again", &mut own);
-            assert!(matches!(own.wishes()[..], [Wish::Again]));
-        }
+        let page = shown(&broken(Fix::Again));
+        assert_eq!(page.words()[1], "It does not work, and this is why.");
+        page.press("Try again", &mut own);
+        assert!(matches!(own.wishes()[..], [Wish::Again]));
+        // What that one lacks is asked for there, and there are others.
+        shown(&broken(Fix::Models)).press("Choose", &mut own);
+        assert!(matches!(
+            std::mem::take(&mut own.todo)[..],
+            [Todo::Open(Window::General)]
+        ));
         shown(&broken(Fix::OpenSettings)).press("Open System Settings", &mut own);
         assert!(matches!(own.wishes()[..], [Wish::OpenSystemSettings]));
     }

@@ -215,7 +215,7 @@ impl Shown {
         };
         match window.listed() {
             Some(listed) => Pages::Looked(Looked::of(window, listed, view, own)),
-            None => Pages::FirstSteps(first_steps::page(view)),
+            None => Pages::FirstSteps(first_steps::page(view, own)),
         }
     }
 
@@ -223,7 +223,7 @@ impl Shown {
         match self {
             Shown::Box => &[Need::Keyboard, Need::Account],
             Shown::Repeats => &[],
-            Shown::Window(Window::FirstSteps) => &[Need::Permissions],
+            Shown::Window(Window::FirstSteps) => &[Need::Permissions, Need::Offers],
             Shown::Window(Window::General) => &[Need::Version, Need::Login, Need::Microphones, Need::Offers],
             // The version is under the list, whatever they look at.
             Shown::Window(_) => &[Need::Version],
@@ -318,6 +318,7 @@ mod tests {
         assert_eq!(who(Need::Account), [Shown::Box]);
         assert_eq!(who(Need::Microphones), [general]);
         assert_eq!(who(Need::Login), [general]);
+        assert_eq!(who(Need::Offers), [first_steps, general]);
         assert_eq!(who(Need::Version), pages, "it stands under the list");
     }
 }

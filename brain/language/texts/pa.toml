@@ -23,8 +23,6 @@ one = "n = 0..1"
 # en: Tell your Mac what to do
 title = "ਆਪਣੇ Mac ਨੂੰ ਦੱਸੋ ਕਿ ਕੀ ਕਰਨਾ ਹੈ"
 
-# en: Think with Claude Code
-think = "Claude Code ਦੀ ਮਦਦ ਨਾਲ ਸੋਚਣਾ"
 # en: Hear you
 hear = "ਤੁਹਾਡੀ ਗੱਲ ਸੁਣਨਾ"
 # en: Click and type for you

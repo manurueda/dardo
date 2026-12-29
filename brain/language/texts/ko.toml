@@ -20,8 +20,6 @@ halves = ["오전", "오후"]
 # en: Tell your Mac what to do
 title = "Mac에게 할 일을 말해 보세요"
 
-# en: Think with Claude Code
-think = "Claude Code로 생각하기"
 # en: Hear you
 hear = "말 듣기"
 # en: Click and type for you

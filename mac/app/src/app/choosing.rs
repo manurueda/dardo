@@ -2,6 +2,7 @@
 //! before goes on until somebody else has said a word.
 
 use dardo_kernel::config::{is_loopback_url, split_spec};
+use dardo_kernel::recipient::recipients;
 use dardo_providers::{Pick, Provider, Trouble, find};
 use futures_util::stream::once;
 
@@ -16,9 +17,9 @@ impl App {
         let provider = find(&vendor)?;
         let address = thinker.config.address_of(provider).unwrap_or_default();
         let is_here = is_loopback_url(&address);
-        // Nobody knows it before they have been asked what they need.
+        // Nobody knows it before they have been asked what they lack.
         let is_known = !self.view.providers.is_empty();
-        Some(Thinks {
+        is_known.then(|| Thinks {
             provider,
             model: model.into(),
             address: if provider.address() == Some(&address) {
@@ -27,7 +28,8 @@ impl App {
                 address
             },
             is_here,
-            can: is_known && thinker.brain.is_ok() && self.is_not_ready(&thinker.config.provider).is_none(),
+            can: thinker.brain.is_ok() && self.is_not_ready(&thinker.config.provider).is_none(),
+            missing: self.missing_of(provider),
         })
     }
 
@@ -55,7 +57,9 @@ impl App {
     }
 
     pub(super) fn take(&mut self, pick: Pick) {
+        let is_the_same = self.thinks_already(&pick);
         let Some(thinker) = &self.thinker else { return };
+        self.wanted = None;
         self.takes += 1;
         self.view.taken = Some(Taken {
             nth: self.takes,
@@ -65,27 +69,69 @@ impl App {
         let take = self.ports.brains.take(pick, thinker.config.clone());
         let news = async move {
             let end = take.await;
-            then(move |app| app.is_taken(end))
+            then(move |app| app.is_taken(end, is_the_same))
         };
         self.errands.start(Errand::Take, once(news));
+    }
+
+    /// They have pressed the key of whoever thinks, to see whether that one still can.
+    fn thinks_already(&self, pick: &Pick) -> bool {
+        let is_it = |now: &Thinks| {
+            now.can && now.provider.id == pick.provider.id && now.model == pick.model && now.address == pick.address
+        };
+        pick.key.is_empty() && self.view.problem.is_none() && self.who_thinks().as_ref().is_some_and(is_it)
     }
 
     /// Whoever is still asked for a word need not say it.
     pub(super) fn stay(&mut self) {
         self.errands.cancel(&Errand::Take);
+        self.wanted = None;
         self.view.taken.take_if(|taken| taken.end.is_none());
     }
 
-    fn is_taken(&mut self, end: Result<(), Trouble>) {
-        if end.is_ok() {
+    /// `is_the_same`: that one thought before, and nothing that goes on ends for a word.
+    fn is_taken(&mut self, end: Result<(), Trouble>, is_the_same: bool) {
+        if end.is_ok() && !is_the_same {
             // Their settings file says from now on who it is, and what an older version
             // of the app wrote down would count before that.
             self.change(|settings| settings.model = None);
+            self.took = self.view.taken.as_ref().map(|taken| taken.provider);
+            self.knows_that_they_can();
             self.mind.again();
         }
         if let Some(taken) = &mut self.view.taken {
             taken.end = Some(end);
         }
+    }
+
+    /// They have said a word: whatever they lacked when the app looked last is here.
+    fn knows_that_they_can(&mut self) {
+        let Some(took) = self.took else { return };
+        let mut known = self.view.providers.iter_mut();
+        if let Some(one) = known.find(|one| one.vendor == took.id) {
+            (one.problem, one.missing) = (None, None);
+        }
+    }
+
+    /// They have just pressed the key of this one: whoever had agreed to somebody before agrees to them, too. Somebody new
+    /// reads first what is sent.
+    pub(super) fn agree_to_whom_they_took(&mut self) {
+        let Some(thinker) = &self.thinker else { return };
+        let (model, config) = (&*thinker.config.provider, &thinker.config);
+        let thinks = find(&split_spec(model).0);
+        if self
+            .took
+            .take_if(|took| thinks.is_some_and(|now| now.id == took.id))
+            .is_none()
+        {
+            return;
+        }
+        let to = recipients([model], config);
+        self.change(|settings| {
+            if let Some(agreed) = &mut settings.agreed {
+                agreed.extend(to);
+            }
+        });
     }
 
     pub(super) fn forget_key(&mut self, provider: &'static Provider) {

@@ -41,11 +41,10 @@ fn how_often(event: CGEventType) -> u32 {
 }
 
 /// Opens an address where the user opens such ones: a page in their browser, or
-/// a pane of System Settings.
-pub fn browse(address: &str) {
-    if let Some(address) = NSURL::URLWithString(&NSString::from_str(address)) {
-        NSWorkspace::sharedWorkspace().openURL(&address);
-    }
+/// a pane of System Settings. Whether macOS did.
+pub fn browse(address: &str) -> bool {
+    let address = NSURL::URLWithString(&NSString::from_str(address));
+    address.is_some_and(|address| NSWorkspace::sharedWorkspace().openURL(&address))
 }
 
 /// Whether the screen is locked: nobody sees what is on it.

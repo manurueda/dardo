@@ -22,17 +22,16 @@ pub fn all(facts: &Facts) -> Vec<Provider> {
     } = facts;
     let plan = |vendor, plan: &Plan| Provider {
         account: plan.account.clone(),
-        ..one(vendor, Is::Plan(plan.sign_in), config)
-    };
-    let claude = Provider {
-        missing: match accounts.claude.sign_in {
-            SignIn::NotInstalled => Some(Missing::Program),
+        missing: match plan.sign_in {
+            // The other one has no installer that is for everybody.
+            SignIn::NotInstalled if vendor == "claude-code" => Some(Missing::Program),
             SignIn::No => Some(Missing::SignIn),
             // Whoever gave no clear answer may be signed in.
-            SignIn::Yes | SignIn::WithApiKey | SignIn::Unknown | SignIn::NoAnswer => None,
+            _ => None,
         },
-        ..plan("claude-code", &accounts.claude)
+        ..one(vendor, Is::Plan(plan.sign_in), config)
     };
+    let claude = plan("claude-code", &accounts.claude);
     let chatgpt = plan("chatgpt", &accounts.chatgpt);
     let ollama = one("ollama", Is::Server((*ollama).clone()), config);
     let mut all = vec![claude, chatgpt, ollama, called("fake", "Demo", Some(Trouble::Scripted))];
@@ -98,11 +97,15 @@ mod tests {
     }
 
     fn with_claude(claude: Plan, config: &Config, ollama: Result<&[&str], NoList>) -> Vec<Provider> {
+        with_plans([claude, plan(SignIn::No)], config, ollama)
+    }
+
+    fn with_plans([claude, chatgpt]: [Plan; 2], config: &Config, ollama: Result<&[&str], NoList>) -> Vec<Provider> {
         all(&Facts {
             config,
             accounts: &Report {
                 programs: Default::default(),
-                chatgpt: plan(SignIn::No),
+                chatgpt,
                 claude,
             },
             ollama: &found(ollama),
@@ -162,19 +165,23 @@ mod tests {
     }
 
     #[test]
-    fn of_claude_code_the_app_can_bring_what_is_surely_missing() {
-        for (sign_in, missing) in [
-            (SignIn::NotInstalled, Some(Missing::Program)),
-            (SignIn::No, Some(Missing::SignIn)),
-            (SignIn::NoAnswer, None),
-            (SignIn::Unknown, None),
+    fn of_the_plans_the_app_can_bring_what_is_surely_missing() {
+        for (sign_in, of_claude, of_chatgpt) in [
+            (SignIn::NotInstalled, Some(Missing::Program), None),
+            (SignIn::No, Some(Missing::SignIn), Some(Missing::SignIn)),
+            (SignIn::NoAnswer, None, None),
+            (SignIn::Unknown, None, None),
+            (SignIn::Yes, None, None),
         ] {
-            let all = with_claude(plan(sign_in), &Config::default(), Err(NoList::Nobody));
+            let plans = [sign_in; 2].map(plan);
+            let all = with_plans(plans, &Config::default(), Err(NoList::Nobody));
             let found: Vec<_> = all
                 .iter()
                 .filter_map(|one| Some((&*one.vendor, one.missing?)))
                 .collect();
-            assert_eq!(found, Vec::from_iter(missing.map(|missing| ("claude-code", missing))));
+            let missing = [("claude-code", of_claude), ("chatgpt", of_chatgpt)];
+            let missing = missing.into_iter().filter_map(|(who, what)| Some((who, what?)));
+            assert_eq!(found, Vec::from_iter(missing));
         }
     }
 

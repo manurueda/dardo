@@ -3,6 +3,7 @@ mod corners;
 mod hotkeys;
 mod list;
 mod look;
+mod minds;
 mod mirror;
 mod pages;
 mod run;
@@ -80,6 +81,14 @@ const TESTS: &[Test] = tests! {
         the_button_that_closes_it_stays_on_the_plate_of_the_list
         it_gets_higher_and_no_wider
         a_page_begins_at_its_top_and_a_long_one_stays_where_it_was;
+    minds:
+        who_thinks_is_heard_as_one_of_a_few
+        the_light_goes_to_whoever_thinks_now
+        the_arrows_go_from_key_to_key_and_choose_none
+        a_key_that_they_paste_is_tried_and_nobody_reads_it
+        a_page_that_no_browser_opens_is_named_there
+        a_model_is_taken_from_a_menu
+        each_state_fits_in_every_language_and_is_heard;
     mirror:
         all_of_a_window_stands_as_in_a_mirror
         the_language_says_from_where_one_reads_and_the_window_stays

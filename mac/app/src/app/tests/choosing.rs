@@ -3,6 +3,7 @@
 use dardo_providers::{Is, Offer, Pick, SignIn, find};
 
 use super::*;
+use crate::claude::Missing;
 
 fn pick(id: &str) -> Pick {
     Pick {
@@ -68,9 +69,109 @@ async fn whoever_does_not_changes_nothing() {
 }
 
 #[tokio::test(flavor = "local")]
+async fn whoever_thinks_already_only_says_that_they_still_can() {
+    let world = World::ready().await;
+    let now = world.view().thinker.unwrap();
+    let same = Pick {
+        model: now.model,
+        address: now.address,
+        ..Pick::of(now.provider)
+    };
+    world.wish(Wish::Take(same.clone())).await;
+    world.answers(Ok(())).await;
+    assert_eq!(world.end(), Some(Ok(())));
+    let goes_on = (world.brains.started().len(), world.brain().sessions());
+    assert_eq!(goes_on, (1, 1), "nothing ends for that");
+    // With another key it is as if it were another one.
+    let key = "k-typed".into();
+    world.wish(Wish::Take(Pick { key, ..same })).await;
+    world.answers(Ok(())).await;
+    assert_eq!(world.brains.started().len(), 2);
+}
+
+#[tokio::test(flavor = "local")]
 async fn a_key_that_they_forget_is_used_no_more() {
     let world = World::ready().await;
     world.wish(Wish::ForgetKey(find("openai").unwrap())).await;
     assert_eq!(*world.brains.forgotten.borrow(), ["openai"]);
     assert_eq!(world.brains.started().len(), 2, "the settings are read once more");
+}
+
+impl World {
+    /// They have pressed a key, and that one has answered.
+    async fn takes(&self, id: &str, model: &str) {
+        self.wish(Wish::Take(pick(id))).await;
+        self.set(&format!("provider = '{id}:{model}'"));
+        self.answers(Ok(())).await;
+    }
+
+    fn agreed(&self) -> Option<Vec<String>> {
+        let agreed = self.view().settings.agreed.clone();
+        agreed.map(|agreed| agreed.into_iter().collect())
+    }
+}
+
+#[tokio::test(flavor = "local")]
+async fn who_thinks_is_known_with_what_is_missing() {
+    let world = World::ready().await;
+    let now = world.view().thinker.unwrap();
+    assert_eq!((now.provider.id, now.can, now.is_here), ("claude-code", true, false));
+    world.takes("openai", "gpt-6-luna").await;
+    let now = world.view().thinker.unwrap();
+    assert_eq!((now.provider.id, &*now.model), ("openai", "gpt-6-luna"));
+}
+
+#[tokio::test(flavor = "local")]
+async fn whoever_had_agreed_to_somebody_agrees_to_whom_they_take() {
+    let world = World::ready().await;
+    let groq = "Groq".to_owned();
+    assert!(!world.agreed().unwrap().contains(&groq));
+    world.takes("groq", "reads").await;
+    assert!(world.agreed().unwrap().contains(&groq));
+    let view = world.view();
+    assert_eq!((view.asks, view.sharing.unwrap().to()), (false, &[groq][..]));
+}
+
+#[tokio::test(flavor = "local")]
+async fn somebody_new_reads_first_what_is_sent_to_whom_they_take() {
+    let mut world = World::live();
+    world.settings.agreed = None;
+    world.start();
+    world.until(|view| view.thinker.is_some()).await;
+    world.takes("openai", "gpt-6-luna").await;
+    assert_eq!((world.agreed(), world.view().asks), (None, true));
+}
+
+#[tokio::test(flavor = "local")]
+async fn whoever_they_leave_is_asked_no_more() {
+    let world = World::ready().await;
+    world.wish(Wish::Take(pick("openai"))).await;
+    world.wish(Wish::Stay).await;
+    assert_eq!(world.view().taken, None);
+    world.wish(Wish::Take(pick("groq"))).await;
+    assert_eq!(world.view().taken.unwrap().nth, 2, "two may end alike");
+    world.answers(Ok(())).await;
+    world.wish(Wish::Stay).await;
+    assert_eq!(world.end(), Some(Ok(())), "that one has said its word");
+}
+
+#[tokio::test(flavor = "local")]
+async fn whoever_has_just_answered_lacks_nothing_any_more() {
+    let mut world = World::live();
+    let chatgpt = Provider {
+        missing: Some(Missing::SignIn),
+        ..provider("chatgpt", Some(signed_out("Codex")))
+    };
+    let known = vec![provider("claude-code", None), chatgpt];
+    world.brains.providers.replace(known);
+    world.start();
+    world.until(|view| view.thinker.is_some()).await;
+    // They have signed in in a terminal since, and it takes a while to look at everybody.
+    let (_looks, late) = tokio::sync::oneshot::channel();
+    world.brains.looks_late.replace(Some(late));
+    world.takes("chatgpt", "gpt-6-luna").await;
+    let view = world.view();
+    let now = view.thinker.unwrap();
+    assert_eq!((now.provider.id, now.can, now.missing), ("chatgpt", true, None));
+    assert_eq!(view.problem, None);
 }

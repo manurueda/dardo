@@ -81,7 +81,7 @@ fn in_all_languages(cases: Vec<Case>) -> Vec<Case> {
 }
 
 /// Lays it out, and tells of all that one can see in it.
-fn each_seen(window: &NSWindow, tell: &mut dyn FnMut(&NSView)) {
+pub fn each_seen(window: &NSWindow, tell: &mut dyn FnMut(&NSView)) {
     let page = window.contentView().expect("a window has one");
     page.layoutSubtreeIfNeeded();
     look::each(&page, &mut |view| {
@@ -108,7 +108,7 @@ fn wrong(cases: Vec<Case>, is_wrong: fn(&NSWindow, &NSView) -> bool, mtm: MainTh
     all
 }
 
-fn is_cut(_: &NSWindow, view: &NSView) -> bool {
+pub fn is_cut(_: &NSWindow, view: &NSView) -> bool {
     // Words that are cut can be read whole under the pointer. A row says more
     // of itself there.
     if view.toolTip().is_some() && view.downcast_ref::<NSStackView>().is_none() {
@@ -218,7 +218,7 @@ pub fn nothing_of_ours_is_cut_off_where_something_repeats(mtm: MainThreadMarker)
 }
 
 /// What VoiceOver does not say of it, if it stops there.
-fn unsaid(view: &NSView) -> Option<&'static str> {
+pub fn unsaid(view: &NSView) -> Option<&'static str> {
     // What one writes in lies over the field, and only the field is found.
     if view.downcast_ref::<NSTextView>().is_some() {
         return None;

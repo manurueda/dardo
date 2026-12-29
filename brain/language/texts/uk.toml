@@ -24,8 +24,6 @@ few = "n % 10 = 2..4 and n % 100 != 12..14"
 # en: Tell your Mac what to do
 title = "Скажіть своєму Mac, що робити"
 
-# en: Think with Claude Code
-think = "Думати з Claude Code"
 # en: Hear you
 hear = "Чути вас"
 # en: Click and type for you

@@ -21,8 +21,6 @@ halves = ["AM", "PM"]
 # en: Tell your Mac what to do
 title = "Beri tahu Mac Anda apa yang harus dilakukan"
 
-# en: Think with Claude Code
-think = "Berpikir dengan Claude Code"
 # en: Hear you
 hear = "Mendengar Anda"
 # en: Click and type for you

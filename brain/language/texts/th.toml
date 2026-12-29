@@ -20,8 +20,6 @@ halves = ["AM", "PM"]
 # en: Tell your Mac what to do
 title = "บอก Mac ว่าอยากให้ทำอะไร"
 
-# en: Think with Claude Code
-think = "คิดด้วย Claude Code"
 # en: Hear you
 hear = "ฟังเสียงคุณ"
 # en: Click and type for you

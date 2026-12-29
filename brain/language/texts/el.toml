@@ -23,8 +23,6 @@ one = "n = 1"
 # en: Tell your Mac what to do
 title = "Πείτε στο Mac σας τι να κάνει"
 
-# en: Think with Claude Code
-think = "Σκέφτεται με Claude Code"
 # en: Hear you
 hear = "Σας ακούει"
 # en: Click and type for you

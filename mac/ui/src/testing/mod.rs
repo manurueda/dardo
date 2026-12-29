@@ -1,6 +1,7 @@
 //! What a user does with a page, without a window, and the windows without
 //! the user's screen.
 
+pub mod choosing;
 mod picture;
 pub mod samples;
 
@@ -149,6 +150,17 @@ impl Page {
         };
         let chosen = chosen.map(|place| options[place]);
         (options, chosen)
+    }
+
+    /// Those of the table who are on small keys.
+    pub fn find_others(&self) -> Option<Vec<String>> {
+        let mut kinds = self.0.iter().flat_map(|row| &row.controls).map(|control| &control.kind);
+        kinds.find_map(|kind| match kind {
+            Kind::Minds {
+                minds, are_small: true, ..
+            } => Some(minds.iter().map(|mind| mind.name.clone()).collect()),
+            _ => None,
+        })
     }
 
     /// What each option shows in place of its words.

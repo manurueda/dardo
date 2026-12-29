@@ -23,8 +23,6 @@ one = "n = 1"
 # en: Tell your Mac what to do
 title = "എന്താണ് ചെയ്യേണ്ടതെന്ന് നിങ്ങളുടെ Mac-നോട് പറയൂ"
 
-# en: Think with Claude Code
-think = "ചിന്തിക്കാൻ Claude Code"
 # en: Hear you
 hear = "നിങ്ങളെ കേൾക്കാൻ"
 # en: Click and type for you

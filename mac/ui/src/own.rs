@@ -59,6 +59,8 @@ pub struct Own {
 
     /// Somebody else is to think, and whom they want has not answered yet.
     pub choosing: Option<Choosing>,
+    /// The page of the web that they asked for last, when no browser opened it.
+    pub unopened: Option<String>,
     /// For whoever holds the windows, in this order.
     pub todo: Vec<Todo>,
 }
@@ -135,6 +137,7 @@ impl Default for Own {
             was_sought: false,
             talk_keys: None,
             choosing: None,
+            unopened: None,
             todo: vec![],
         }
     }
@@ -238,7 +241,7 @@ impl Own {
             _ => {}
         }
         // From wherever they were, they come back to what is next.
-        let waits = view.claude.as_ref().is_some_and(|claude| claude.comes);
+        let waits = view.brings.iter().any(|one| one.trouble.is_none());
         if std::mem::replace(&mut self.was_waiting, waits) && !waits && is_needed {
             self.open(Window::FirstSteps);
         }
@@ -299,14 +302,7 @@ mod tests {
             assert!(is_back(&comes_of(&without_claude(missing, false))), "it did not work");
         }
         assert!(comes_of(&without_claude(sign_in, true)).is_empty());
-        let nothing_is_next = View {
-            claude: without_claude(None, false).claude,
-            ..ready()
-        };
-        assert!(matches!(
-            comes_of(&nothing_is_next)[..],
-            [Todo::Close(Window::FirstSteps)]
-        ));
+        assert!(matches!(comes_of(&ready())[..], [Todo::Close(Window::FirstSteps)]));
     }
 
     #[test]

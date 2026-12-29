@@ -20,8 +20,6 @@ halves = ["午前", "午後"]
 # en: Tell your Mac what to do
 title = "してほしいことをMacに言ってください"
 
-# en: Think with Claude Code
-think = "Claude Codeで考える"
 # en: Hear you
 hear = "声を聞く"
 # en: Click and type for you
