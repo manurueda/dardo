@@ -10,6 +10,7 @@ mod internet;
 mod kept;
 mod language;
 mod left;
+mod letters;
 mod lights;
 mod limits;
 mod looking;
@@ -26,6 +27,7 @@ mod stuck;
 mod to_do;
 mod unseen;
 mod updating;
+mod usage;
 mod waits;
 mod welcome;
 mod whats_new;
@@ -52,6 +54,7 @@ use dardo_system::testing::FakeElement;
 use dardo_system::{Attribute, Mapping, Point, Rect};
 use dardo_text::Language;
 use dardo_update::testing::FakeUpdates;
+use dardo_usage::Letterbox;
 use dardo_voice::{Access, Heard, Lost, Permission};
 use serde_json::{Value, json};
 use tempfile::TempDir;
@@ -59,6 +62,7 @@ use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
 use tokio::sync::oneshot;
 use tokio::time::{pause, sleep, timeout};
 
+use super::letters::sent_file;
 use super::*;
 use crate::ports::{Provider, SpeechModel};
 use crate::shortcut::Shortcut;
@@ -78,6 +82,8 @@ struct World {
     sound: Rc<FakeSound>,
     updates: Rc<FakeUpdates>,
     diary: Rc<FakeDiary>,
+    /// Before the app starts. `None`: nobody named an address.
+    letterbox: Option<Rc<dyn Letterbox>>,
     /// Before the app starts: what the user chose the last time.
     settings: Settings,
     env: Env,
@@ -108,6 +114,7 @@ impl World {
             sound: Rc::default(),
             updates: Rc::default(),
             diary: Rc::default(),
+            letterbox: None,
             settings: Settings {
                 welcomed: true,
                 known_lights: [Light::Hears, Light::Thinks, Light::Muted, Light::Offline].into(),
@@ -187,6 +194,7 @@ impl World {
             sound: self.sound.clone(),
             updates: self.updates.clone(),
             diary: self.diary.clone(),
+            letterbox: self.letterbox.clone(),
             places,
             env: self.env.clone(),
         };

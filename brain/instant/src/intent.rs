@@ -39,6 +39,8 @@ pub enum Intent {
     Clear,
     /// What the agent could not do goes to who makes it.
     Report,
+    /// So do these words of theirs, once they have read them.
+    Tell(String),
     /// What an app asks in front of the user goes away. `any`: also when there is
     /// something to write in it. No words mean only this: they stop everything
     /// first.
@@ -56,7 +58,7 @@ impl Intent {
             Intent::Press(keys) => {
                 !combo(keys, false).is_some_and(|keys| keys.iter().all(|key| is_media(key)) || is_screenshot(&keys))
             }
-            Intent::Clear | Intent::Report | Intent::Cancel { .. } => false,
+            Intent::Clear | Intent::Report | Intent::Tell(_) | Intent::Cancel { .. } => false,
             _ => true,
         }
     }
@@ -109,6 +111,7 @@ impl Intent {
             | Intent::Button(_)
             | Intent::Switch(..)
             | Intent::Report
+            | Intent::Tell(_)
             | Intent::Cancel { .. } => false,
         }
     }
@@ -146,6 +149,7 @@ impl Intent {
             Intent::RightClick => format!("click {} right", at_pointer()?),
             Intent::Clear => "clear".into(),
             Intent::Report => "report".into(),
+            Intent::Tell(words) => Verb::Tell(words.clone()).to_string(),
             Intent::Cancel { any } => Verb::Cancel { any: *any }.to_string(),
         };
         Ok(vec![line])

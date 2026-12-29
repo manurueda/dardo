@@ -52,6 +52,11 @@ impl Wait {
         Some(self.lasts?.saturating_sub(self.ran(now)))
     }
 
+    /// When it is over, if nobody holds it until then. `None`: somebody holds it, or it has no end.
+    pub fn over(&self, now: Instant) -> Option<Instant> {
+        self.left(now).filter(|_| !self.is_held()).map(|left| now + left)
+    }
+
     /// Until everybody is heard who began to talk before it ran out.
     pub fn left_to_talk(&self, now: Instant) -> Option<Duration> {
         Some((self.lasts? + HEARD_WITHIN).saturating_sub(self.ran(now)))

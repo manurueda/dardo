@@ -251,7 +251,10 @@ impl App {
             .delete_record()
             .map_err(|why| notices.record_not_deleted.full(&why));
         let tasks = self.delete_old_tasks().map_err(|why| notices.tasks_not_deleted(&why));
-        if let Err(why) = notes.and(diary).and(record).and(tasks).and(knows) {
+        let sent = self
+            .forget_sent()
+            .map_err(|why| notices.sent_not_deleted(&reason(&why)));
+        if let Err(why) = notes.and(diary).and(record).and(tasks).and(knows).and(sent) {
             self.notify(&Notice::new(notices.not_all_deleted, why));
         }
         self.look_at_what_it_knows();

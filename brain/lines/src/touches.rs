@@ -254,6 +254,7 @@ mod tests {
                     "erase @a",
                     "clear",
                     "report",
+                    "report \"The list stays\"",
                 ],
                 vec![],
                 vec![],

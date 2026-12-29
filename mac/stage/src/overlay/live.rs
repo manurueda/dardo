@@ -20,7 +20,7 @@ use super::watching::PointerWatch;
 use super::windows::{Hears, Windows};
 use crate::geometry::place_of;
 use crate::life::earliest;
-use crate::paint::{Button, at_once};
+use crate::paint::at_once;
 use crate::press::{Press, Target, menu};
 use crate::scene::Scene;
 use crate::small::Sight;
@@ -95,7 +95,7 @@ impl Live {
             let (pressed, clicked) = (me.clone(), me.clone());
             let hears = Hears {
                 touch: touch.clone(),
-                press: Rc::new(move |button| pressed.upgrade().is_some_and(|live| live.press(button))),
+                press: Rc::new(move |on| pressed.upgrade().is_some_and(|live| live.press(on))),
                 click: Rc::new(move |click, event, view| {
                     if let Some(live) = clicked.upgrade() {
                         live.click(click, event, view);
@@ -275,9 +275,9 @@ impl Live {
         }
     }
 
-    /// With VoiceOver. `false`: that does not count now.
-    fn press(&self, button: Button) -> bool {
-        let (on, now) = (Target::Pill(Some(button)), Instant::now());
+    /// With VoiceOver, or a button in a window of its own. `false`: that does not count now.
+    fn press(&self, on: Target) -> bool {
+        let now = Instant::now();
         let scene = self.scenes.borrow().clone();
         let posting = (self.is_posting)();
         let press = Press::new(on, &scene, posting, now);

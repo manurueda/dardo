@@ -25,6 +25,7 @@ dardo-stage.workspace = true
 dardo-system.workspace = true
 dardo-ui.workspace = true
 dardo-update.workspace = true
+dardo-usage.workspace = true
 dardo-voice.workspace = true
 futures-util.workspace = true
 objc2.workspace = true
@@ -42,6 +43,7 @@ dardo-picture.workspace = true
 dardo-stage = { workspace = true, features = ["testing"] }
 dardo-system = { workspace = true, features = ["testing"] }
 dardo-update = { workspace = true, features = ["testing"] }
+dardo-usage = { workspace = true, features = ["testing"] }
 objc2-core-graphics.workspace = true
 serde_json.workspace = true
 tempfile.workspace = true

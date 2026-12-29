@@ -113,6 +113,12 @@ fn a_line_acts() {
         ("cancel", "cancel"),
         ("cancel any", "cancel any"),
         ("report", "report"),
+        ("report \"The list stays\"", "report \"The list stays\""),
+        ("report “La flecha «no» se ve”", "report \"La flecha «no» se ve\""),
+        (
+            "report \"it says \\\"no\\\" twice\"",
+            "report \"it says \\\"no\\\" twice\"",
+        ),
         ("copy 10 20 300 200", "copy 10 20 300 200"),
         ("wait 0", "wait 0"),
         ("inspect -8 -4 20 14", "inspect -8 -4 20 14"),
@@ -122,6 +128,21 @@ fn a_line_acts() {
         ("task add \"Buy milk\"", "task add \"Buy milk\""),
         ("task activate \"2\"", "task activate 2"),
         ("task done 2", "task done 2"),
+    ]);
+}
+
+#[test]
+fn what_they_want_to_tell_us_is_all_of_the_line() {
+    let long = format!("report \"{}\"", "a".repeat(2_001));
+    check(&[
+        ("report", "report"),
+        ("report it to them", "prose"),
+        ("Report \"it stays\" to them.", "prose"),
+        ("report the bug \"it stays\"", "prose"),
+        ("report \"The list", "no: unterminated quoted string"),
+        ("report \"\"", "no: report needs what they want to say (1-2000 chars)"),
+        ("report \"  \"", "no: report needs what they want to say (1-2000 chars)"),
+        (&long, "no: report needs what they want to say (1-2000 chars)"),
     ]);
 }
 

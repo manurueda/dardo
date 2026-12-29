@@ -206,6 +206,8 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   wrong. That is for four words or more.
 - **“Report this”** opens an issue on GitHub about what did not work, already written. You
   read it there, and send it yourself or not.
+- **What is wrong with it.** “Tell Dardo that the arrow is too small” puts that sentence beside your
+  pointer, with one button. It goes to those who make Dardo when you press it, and not before.
 
 ## Privacy, in detail
 
@@ -261,8 +263,8 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   a restart. Of something that you wait for to be over, its name and its place on your Mac are there until
   then.
 - **Delete all**, at the bottom of the history, deletes the history, all that it remembers, your
-  notes about apps, the diary, the record with its pictures, what is recorded of your voice, and the
-  list of tasks that an older version kept.
+  notes about apps, the diary, the record with its pictures, what is recorded of your voice, the list
+  of what was sent to those who make Dardo, and the list of tasks that an older version kept.
 
 ### Two switches that are off until you turn them on
 
@@ -282,6 +284,37 @@ They are under **Privacy** in the settings. What they keep never leaves your Mac
   were understood and the name of the microphone. Whoever talks near you is in it, too. While it
   records you, the panel says so. Each phrase goes after 7 days, and its sound before that when all
   of them take more than 1 GB. **Delete what is recorded**, under the switch, takes them at once.
+
+### What those who make Dardo get
+
+Nothing, unless you want it. Two things can go to them, and each only by you:
+
+- **Anonymous usage data**, once you have said yes. Dardo asks you once, on a small card at its arrow in
+  the menu bar, some time after something that you asked for went well. The check on it is empty. If you
+  do nothing with it, that is a no, and Dardo does not ask again. **Send anonymous usage data**, under
+  **Privacy** in the settings, turns it on and off whenever you like. Then they get on which days Dardo was
+  open, and of each thing that you asked for:
+  - whether it was done, failed, was stopped or ended in a question, in how many steps, how long it took
+    and how long until the first of them
+  - which check of Dardo stopped it, by the name that this has in the code
+  - the language you spoke, and whether your plan, a key, your own server or another service thinks
+  - the versions of Dardo and of your system
+  - a random number, made from nothing of your Mac or of you: there is a new one on the first day of each
+    month and each time that you turn this on, and turning it off throws it away. It shows how many people
+    use Dardo and whether they come back, and nobody can be followed for longer than a month
+- **A sentence of yours**, each time that you want to tell them something: “tell Dardo that the arrow is
+  too small”. It stands beside your pointer as it was understood, and goes out when you press **Send to
+  Dardo**: letter for letter, with nothing else but a random number of its own. Say it again and it is
+  another one. Say anything else, press Esc or leave it alone, and it is gone.
+
+No word that you said to Dardo otherwise, no text, sound or picture, and no name of an app, a page, a file
+or a person is in the first of the two. [All that can be in them](../brain/usage/all-that-is-sent.txt) is
+one short list, and a test holds the code to it. **The data that was sent**, under the switch, shows you the
+last 20 as they went, or an example when there is none yet. Whoever has set `DO_NOT_TRACK` is never asked.
+
+Where they go is said when a Dardo is built, and stands nowhere in the code. One that was built without it,
+as yours is when you build it yourself, asks you for none of this and has neither the card, the switch nor
+the button.
 
 ### What cannot be known
 

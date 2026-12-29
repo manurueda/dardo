@@ -12,6 +12,7 @@ use crate::again::Again;
 use crate::board::Mark;
 use crate::bubble::{Bubble, Voice};
 use crate::choices::Choices;
+use crate::consent::Consent;
 use crate::copied::Copied;
 use crate::life::Life;
 use crate::list::List;
@@ -40,6 +41,8 @@ pub struct Scene {
     pub(crate) question: Option<Question>,
     /// Never together with a question.
     pub(crate) notice: Option<Notice>,
+    /// What they say is wrong, for who makes the app. The last one, also when its time is over.
+    pub(crate) letter: Option<Question>,
     /// The payment that either of them is about, and then what came of it. The last one, also
     /// when nobody sees it any more.
     pub(crate) paying: Option<Paying>,
@@ -60,6 +63,8 @@ pub struct Scene {
     pub(crate) whats_new: Option<ToTry>,
     /// The same.
     pub(crate) copied: Option<Copied>,
+    /// Whether they were asked for their data, and what they have done with that so far.
+    pub(crate) consent: Option<Consent>,
     /// What goes on by itself and has begun, or has found something that they have not put away. The newest is the last.
     pub(crate) again: Vec<Again>,
     pub(crate) trip: Option<Trip>,
@@ -76,6 +81,8 @@ pub(crate) enum Says<'a> {
     Question(&'a Question),
     /// It does that after a while.
     Notice(&'a Notice),
+    /// Do they send that?
+    Letter(&'a Question),
     /// What there is to say to a payment. All else of it is on its card.
     Payment(&'a Paying, Option<&'a Wait>),
     /// Words, also a few about what went wrong.
@@ -98,6 +105,9 @@ impl Scene {
         if let Some(paying) = paying.filter(|paying| paying.says(now).is_some()) {
             return Some(Says::Payment(paying, None));
         }
+        if let Some(letter) = self.letter(now) {
+            return Some(Says::Letter(letter));
+        }
         if let Some(bubble) = self.speech(now) {
             return Some(Says::Bubble(Cow::Borrowed(bubble)));
         }
@@ -106,6 +116,20 @@ impl Scene {
             return Some(Says::Bubble(Cow::Owned(words)));
         }
         self.hint.as_ref().map(|hint| Says::Bubble(Cow::Borrowed(hint)))
+    }
+
+    /// Nobody has pressed it, and its time is not over.
+    pub(crate) fn letter(&self, now: Instant) -> Option<&Question> {
+        let waits = |letter: &&Question| letter.wait.left(now).is_some_and(|left| !left.is_zero());
+        self.letter.as_ref().filter(waits)
+    }
+
+    /// What its light tells. It waits for them while they have something to send.
+    pub(crate) fn mood(&self, now: Instant) -> Mood {
+        match self.letter(now) {
+            Some(_) => Mood::Asking,
+            None => self.moods.at(now).mood,
+        }
     }
 
     /// The payment whose card is there.
@@ -167,6 +191,25 @@ impl Scene {
         self.whats_new.as_ref()?.list(now)
     }
 
+    /// The one thing about their data that they are asked. It is in the way of nothing: it goes
+    /// while there is something else.
+    pub(crate) fn consent(&self, now: Instant) -> Option<&Consent> {
+        let consent = self.consent.as_ref().filter(|consent| consent.is_up(now));
+        consent.filter(|_| !self.is_in_use(now))
+    }
+
+    /// Whether there is something to read or to answer. What is small in the corner is neither.
+    pub(crate) fn is_in_use(&self, now: Instant) -> bool {
+        let lists = [self.list(now), self.news(now), self.to_do(now)];
+        self.says(now).is_some()
+            || self.paying(now).is_some()
+            || self.large(now).is_some()
+            || lists.iter().any(Option::is_some)
+            || self.again(now).is_some()
+            || self.copied.as_ref().is_some_and(|copied| !copied.life.is_gone(now))
+            || self.marks.iter().any(|mark| !mark.life.is_gone(now))
+    }
+
     /// Where the agent acts, or is about to. What it did there last does not count once it
     /// rests, or has ended.
     pub(crate) fn acts_at(&self, now: Instant) -> Option<Point> {
@@ -212,6 +255,9 @@ impl Scene {
             let is_on = on == Some(Waits::Question(question.wait.since));
             question.point(is_on, now);
         }
+        if let Some(letter) = &mut self.letter {
+            letter.point(on == Some(Waits::Question(letter.wait.since)), now);
+        }
         let words = match on {
             Some(Waits::Words(up)) => Some(up),
             _ => None,
@@ -239,6 +285,9 @@ impl Scene {
         if let Some(to_do) = &mut self.to_do {
             to_do.point(on == Some(Waits::ToDo), now);
         }
+        if let Some(consent) = &mut self.consent {
+            consent.point(on == Some(Waits::Consent), now);
+        }
         for again in &mut self.again {
             again.point(on == Some(Waits::Found(again.since)), now);
         }
@@ -248,6 +297,7 @@ impl Scene {
     /// has left off.
     pub(crate) fn hush(&mut self) {
         self.bubble.take_if(|bubble| bubble.is_to_read());
+        self.letter = None;
         self.moods.forget();
         if let Some(plan) = &mut self.plan {
             plan.user_begins();
@@ -361,7 +411,8 @@ impl Scene {
     /// pointer that is about to answer it, and a notice stands still to be read.
     /// The card of a payment lies where it does until that has gone.
     pub(crate) fn follows_pointer(&self, mood: Mood, now: Instant) -> bool {
-        let is_busy = self.wants() || self.paying(now).is_some() || matches!(mood, Mood::Working | Mood::Asking);
+        let waits = self.wants() || self.paying(now).is_some() || self.letter(now).is_some();
+        let is_busy = waits || matches!(mood, Mood::Working | Mood::Asking);
         self.choices.follows_pointer && !is_busy
     }
 }

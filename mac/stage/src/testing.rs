@@ -13,12 +13,13 @@ use dardo_system::Point;
 use {
     crate::again::Again,
     crate::board::Mark,
+    crate::consent::Consent,
     crate::geometry::{Size, moved},
-    crate::layout::{arrives, corner, is_free, middle, places, room, room_under, strip, under, unfolded},
+    crate::layout::{TIP, arrives, corner, hung, is_free, middle, places, room, room_under, strip, under, unfolded},
     crate::motion::Motion,
     crate::overlay::{Card, Checklist, Single},
     crate::paint::{
-        self, Around, Canvas, Companion, Drawings, ICON, Rings, STRIP, Strip, at_once, picture, point, rect,
+        self, Around, Canvas, Companion, Consenting, Drawings, ICON, Rings, STRIP, Strip, at_once, picture, point, rect,
     },
     crate::strip::Large,
     crate::taken::Taken,
@@ -122,6 +123,8 @@ pub struct Read {
     pub asks: Option<String>,
     /// What its two buttons say: a no, and a yes.
     pub answers: Option<[&'static str; 2]>,
+    /// What they can send to who makes the app, and what its button says.
+    pub letter: Option<(String, &'static str)>,
     /// What it does by itself after a while, and how to stop that.
     pub notice: Option<(String, String)>,
     /// What the card of a payment shows: "asks", "counts", "pays", "paid", "cancelled",
@@ -148,6 +151,10 @@ pub struct Read {
     pub talk: Option<String>,
     /// The picture of the screen that went into the clipboard.
     pub copied: Option<Vec<u8>>,
+    /// What it asks about their data, or its thanks, and whether that is ticked.
+    pub consent: Option<(&'static str, bool)>,
+    /// Where that hangs from.
+    pub hangs: Option<Point>,
     /// What goes on by itself from now on and the app that it is about, for as long as they see that.
     pub begins: Option<(String, Option<String>)>,
     /// What Dardo has kept for the user, while they see that.
@@ -190,6 +197,7 @@ impl Scene {
             hint: self.hint.as_ref().map(|hint| hint.text.clone()),
             asks: self.question.as_ref().map(|question| question.asks.about.clone()),
             answers: (self.question.as_ref()).map(|question| [question.asks.no, question.asks.yes]),
+            letter: (self.letter(now)).map(|letter| (letter.asks.about.clone(), letter.asks.yes)),
             notice: (self.notice.as_ref()).map(|notice| (notice.about.clone(), notice.stops.in_words())),
             payment: self.paying(now).map(|paying| match paying.end(now) {
                 Some((Came::Paid, _)) => "paid",
@@ -226,6 +234,8 @@ impl Scene {
             copied: (self.copied.as_ref())
                 .filter(|copied| !copied.life.is_gone(now))
                 .map(|copied| copied.picture.to_vec()),
+            consent: self.consent(now).map(|consent| (consent.says, consent.is_on)),
+            hangs: self.consent(now).and_then(|consent| consent.hangs),
             begins: (self.again(now).filter(|again| !again.is_found && again.keeps.is_none()))
                 .map(|begins| (begins.words, begins.app)),
             kept: (self.again(now).filter(|again| again.keeps.is_some())).map(|kept| kept.words),
@@ -456,6 +466,9 @@ impl Shot {
             let small = small.filter(|_| copied.is_none()).into_iter().flatten();
             let lists = [steps, list, to_do, news].into_iter().flatten();
             let lists = lists.flat_map(|(_, list)| list);
+            if let Some(consent) = scene.consent(now) {
+                desk.addSublayer(&self.consent(canvas, consent));
+            }
             // The bar is over what hangs from it, and what goes on by itself is under all of them.
             let lists = lists.chain(bar.map(|(_, bar)| bar));
             let lists = again.map(|(_, again)| again).into_iter().chain(lists);
@@ -470,6 +483,21 @@ impl Shot {
             }
             picture(&desk, canvas.scale)
         })
+    }
+
+    /// What it asks about their data, where it hangs.
+    fn consent(&self, canvas: Canvas, consent: &Consent) -> Retained<CALayer> {
+        let zoom = canvas.zoom();
+        let card = Consenting::new(canvas.zoomed(), consent.says, consent.button);
+        card.tick(consent.is_on);
+        let (area, tip) = hung(card.size.times(zoom), TIP.times(zoom), consent.hangs, self.area);
+        let layer = card.layer(tip.map(|tip| tip / zoom));
+        layer.setAnchorPoint(point(Point::new(0.0, 0.0)));
+        layer.setPosition(point(Point::new(area.x, area.y)));
+        layer.setAffineTransform(paint::grown(zoom));
+        let on = canvas.over(self.area);
+        on.addSublayer(&layer);
+        on
     }
 
     /// The answer, whose window is never shown: its number, and where it is.

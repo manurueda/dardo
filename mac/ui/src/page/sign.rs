@@ -50,6 +50,7 @@ pub enum Sign {
     /// One of the keyboard.
     Press,
     Record,
+    Chart,
 
     Find,
     Tick,
@@ -63,7 +64,7 @@ pub enum Sign {
 
 impl Sign {
     #[cfg(test)]
-    pub const ALL: [Sign; 31] = [
+    pub const ALL: [Sign; 32] = [
         Sign::Mac,
         Sign::Server,
         Sign::Others,
@@ -91,6 +92,7 @@ impl Sign {
         Sign::Key,
         Sign::Press,
         Sign::Record,
+        Sign::Chart,
         Sign::Find,
         Sign::Tick,
         Sign::Gear,

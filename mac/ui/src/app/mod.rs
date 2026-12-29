@@ -1,6 +1,7 @@
 //! What the windows know and do. All that the app says comes in here, and all
 //! that the user does.
 
+mod arrow;
 mod asked;
 mod finding;
 mod keys;
@@ -26,7 +27,7 @@ use crate::pages::first_steps;
 use crate::pages::how::how;
 use crate::pages::limits::beside_the_icon;
 use crate::pages::repeats::beside_the_dart;
-use crate::place::{Display, below, counted, middle};
+use crate::place::{Display, counted, middle};
 use crate::shell::{Icon, menu};
 use crate::shortcuts::Key;
 use crate::shown::{Shown, Window};
@@ -55,6 +56,10 @@ pub struct App {
     time: RefCell<Option<(f64, Retained<NSTimer>)>>,
     /// The middle of its ring, where the app thinks that it is.
     ring: Cell<Option<Point>>,
+    /// There while the app wants to know where the icon is.
+    looks_for_icon: RefCell<Option<Retained<NSTimer>>>,
+    /// What it was told of that. `None`: nothing yet.
+    icon_is_at: Cell<Option<Option<Point>>>,
     act: Act,
     icon: Option<Icon>,
     windows: Windows,
@@ -89,6 +94,8 @@ impl App {
                 each_second: RefCell::default(),
                 time: RefCell::default(),
                 ring: Cell::default(),
+                looks_for_icon: RefCell::default(),
+                icon_is_at: Cell::default(),
                 icon: host.status_item().and_then(|item| Icon::new(item, &act, mtm)),
                 windows: Windows::new(act.clone(), moved, mtm),
                 act,
@@ -113,6 +120,7 @@ impl App {
             self.windows.under_the_menu_bar(Shown::Repeats).close();
         }
         self.keep_time();
+        self.follow_icon();
         self.follow(true);
     }
 
@@ -163,11 +171,7 @@ impl App {
             }
             Todo::OpenAtLogin(on) => self.later(self.host.open_at_login(on), |own, login| own.login = login),
             Todo::Close(window) => self.windows.frame(window).close(),
-            Todo::Icon => {
-                let displays = self.host.displays();
-                let place = self.icon.as_ref().and_then(|icon| icon.place(&displays));
-                self.wish(Wish::Icon(place.and_then(|(icon, _)| below(icon, &displays))));
-            }
+            Todo::Icon => self.tell_icon(),
             Todo::Restart => {
                 self.host.come_back();
                 self.host.quit();
@@ -240,6 +244,7 @@ impl App {
             Some((icon, display)) => (Some(icon), display),
             None => (None, *under_the_pointer),
         };
+        self.takes_its_place();
         // It has all it shows, and its size, before anybody sees it.
         self.draw(shown, true);
         let window = self.windows.under_the_menu_bar(shown).open(under, display);

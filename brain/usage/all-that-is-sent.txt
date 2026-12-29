@@ -1,0 +1,34 @@
+All that a Dardo can ever send to the people who make it: "day" and "request" only after the user
+said yes to that, "sentence" each time they press the button that sends it. The random number is
+made from nothing of the computer or of its user: there is a new one on the first day of each month
+and at each yes, and a no throws it away. Each sentence gets one of its own. A test holds this list
+to the code (src/everything.rs).
+
+day
+  distinct_id: (a random number)
+  properties.$geoip_disable: true
+  properties.$process_person_profile: false
+  properties.system: linux | macos | windows
+  properties.system_version: (the numbers of a version)
+  properties.version: (the numbers of a version)
+
+request
+  distinct_id: (a random number)
+  properties.$geoip_disable: true
+  properties.$process_person_profile: false
+  properties.ended: asked | done | failed | stopped
+  properties.first_action_s: (a number)
+  properties.language: ar | de | el | en | es | fr | it | ja | ko | nl | pl | pt | unknown | vi | zh
+  properties.line: asking | asks_first | ax_focus_failed | background_focus | bad_command | compacting | copy_failed | draw_limit | draw_secure_field | element_disabled | guide_mode | interrupted | mode_unavailable | no_command | no_echo | no_frame_mapping | no_such_text | no_tab | no_target_app | not_closed | not_in_background | not_moved | not_seen | nothing_to_cancel | off_target_app | off_target_element | off_target_window | only_after_the_end | only_theirs | open_failed | open_invalid_url | open_not_found | open_scheme_refused | open_timeout | replacement_unverified | selection_unverified | stale_target | still_there | tab_failed | target_changed | target_not_front
+  properties.model: key | other | own | plan
+  properties.steps: (a number)
+  properties.system: linux | macos | windows
+  properties.system_version: (the numbers of a version)
+  properties.took_s: (a number)
+  properties.version: (the numbers of a version)
+
+sentence
+  distinct_id: (a random number)
+  properties.$geoip_disable: true
+  properties.$process_person_profile: false
+  properties.words: (what they read in the pill, letter for letter)

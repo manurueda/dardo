@@ -16,6 +16,9 @@ pub(crate) enum Target {
     Pill(Option<Button>),
     /// By its number.
     Drawing(u64),
+    /// On the card that asks for their data: its check, and its button.
+    Check,
+    Done,
 }
 
 /// From the button of the mouse going down until it comes up.
@@ -33,10 +36,12 @@ impl Press {
         let button = match on {
             Target::Pill(button) => button?,
             Target::Drawing(number) => return Some(Press::plain(Touch::Dismiss(number))),
+            Target::Check | Target::Done => return Press::on_consent(on, scene, posting, now),
         };
         let question = scene.question.as_ref();
         let does = match button {
             Button::Stop => return Some(Press::plain(Touch::Stop)),
+            Button::Send => return Press::sends(scene, posting, now),
             Button::No | Button::Cancel => Touch::No,
             Button::Yes => Touch::Yes,
         };
@@ -45,6 +50,26 @@ impl Press {
             does,
             asked: scene.wait().map(|wait| wait.since),
         })
+    }
+
+    /// The words that they have read, and nothing else.
+    fn sends(scene: &Scene, posting: bool, now: Instant) -> Option<Press> {
+        let letter = scene.letter(now).filter(|letter| !posting && letter.takes_yes(now))?;
+        Some(Press {
+            does: Touch::Send(letter.asks.about.clone()),
+            asked: Some(letter.wait.since),
+        })
+    }
+
+    /// Only they can say yes to that, and nothing that was meant for something else is an answer.
+    fn on_consent(on: Target, scene: &Scene, posting: bool, now: Instant) -> Option<Press> {
+        let consent = scene
+            .consent(now)
+            .filter(|consent| !posting && consent.takes_press(now))?;
+        Some(Press::plain(match on {
+            Target::Check => Touch::Tick(!consent.is_on),
+            _ => Touch::Agree(consent.is_on),
+        }))
     }
 
     fn plain(does: Touch) -> Press {
@@ -85,6 +110,7 @@ mod tests {
     const YES: Target = Target::Pill(Some(Button::Yes));
     const NO: Target = Target::Pill(Some(Button::No));
     const CANCEL: Target = Target::Pill(Some(Button::Cancel));
+    const SEND: Target = Target::Pill(Some(Button::Send));
 
     struct World {
         stage: Stage,
@@ -166,6 +192,23 @@ mod tests {
         let scene = world.scene.borrow();
         let press = Press::new(YES, &scene, false, world.at(1000)).unwrap();
         assert_eq!(press.end(Some(YES), &scene, true, world.at(1100)), None);
+    }
+
+    /// They read it first, and Dardo cannot send it for them.
+    #[test]
+    fn only_they_send_and_only_what_they_have_read() {
+        let mut world = World::new();
+        let sent = |words: &str| Some(Touch::Send(words.into()));
+        world.stage.letter("The arrow is small", "Send to Dardo", world.start);
+        assert_eq!(world.press(SEND, 499, 499, false), None);
+        assert_eq!(world.press(SEND, 1000, 1100, true), None, "Dardo presses something now");
+        assert_eq!(world.press(SEND, 1000, 1100, false), sent("The arrow is small"));
+        let press = Press::new(SEND, &world.scene.borrow(), false, world.at(2000)).unwrap();
+        world.stage.letter("The list stays", "Send to Dardo", world.at(2100));
+        let end = |press: Press, ms: u64| press.end(Some(SEND), &world.scene.borrow(), false, world.at(ms));
+        assert_eq!(end(press, 3000), None, "that is another one");
+        assert_eq!(world.press(SEND, 3000, 3100, false), sent("The list stays"));
+        assert_eq!(world.press(SEND, 60_000, 60_100, false), None, "it is gone");
     }
 
     #[test]

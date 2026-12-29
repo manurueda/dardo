@@ -36,6 +36,8 @@ pub use app::{first_view, run};
 pub use claude::{Brings, Missing};
 pub use dardo_stage::Speed;
 pub use dardo_update::{REPOSITORY, Release, Update, Version};
+/// What those who make Dardo are told, for whoever shows it.
+pub use dardo_usage as usage;
 pub use limits::Used;
 pub use notice::Notice;
 pub use ports::{Brain, Brains, Diary, Guard, Mac, Places, Ports, Provider, Running, Sound, SpeechModel, Why};

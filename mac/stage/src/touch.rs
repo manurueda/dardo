@@ -46,12 +46,18 @@ pub enum Touch {
     Report,
     /// Their browser opens, where they sign in to whoever thinks.
     SignIn,
+    /// These words go to who makes the app: they have read them.
+    Send(String),
+    /// They ticked that their data may go there, or took the tick back. It is no answer yet.
+    Tick(bool),
+    /// And this is their answer.
+    Agree(bool),
 }
 
 /// What does not go while the pointer is on it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Waits {
-    /// By when it came up.
+    /// By when it came up. So does what they can send.
     Question(Instant),
     /// What the companion says, by when that came up.
     Words(Instant),
@@ -65,6 +71,8 @@ pub enum Waits {
     News,
     /// The one of what they have to do.
     ToDo,
+    /// The one that asks for their data.
+    Consent,
     /// What it has found by itself, by when that came up.
     Found(Instant),
 }

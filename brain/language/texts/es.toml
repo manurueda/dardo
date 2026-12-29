@@ -290,6 +290,8 @@ notes_not_deleted = "Dardo no ha podido borrar sus notas: {why}."
 diary_not_deleted = "Dardo no ha podido borrar su diario: {why}."
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "Dardo no ha podido borrar la lista de tareas antigua: {why}."
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "Dardo no ha podido borrar la lista de lo enviado: {why}."
 
 # en: Report this
 report_it = "Reporta esto"
@@ -486,6 +488,14 @@ steps_of_a_note = "Abre una nota con pasos y di «haz lo que pone esta nota»"
 # en: Press {drawn_keys} to talk
 to_talk = "Pulsa {drawn_keys} para hablar"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "Enviar datos de uso anónimos, sin voz, pantalla ni texto"
+# en: Done
+done = "Listo"
+# en: Thank you. Change it in **Settings**.
+thanks = "Gracias. Lo cambias en **Ajustes**."
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "Tu pantalla y tu voz se quedan en este Mac."
@@ -662,6 +672,31 @@ what_is_sent = "Qué se envía"
 read = "Leer"
 # en: Read what is sent
 read_what_is_sent = "Leer qué se envía"
+# en: Send anonymous usage data
+usage = "Enviar datos de uso anónimos"
+# en: The data that was sent
+was_sent = "Los datos que se han enviado"
+# en: See
+see = "Ver"
+# en: See the data that was sent
+see_what_was_sent = "Ver los datos que se han enviado"
+
+# en: Data sent
+sent = "Datos enviados"
+# en: An example
+for_example = "Un ejemplo"
+# en: Something you asked for, done
+got_done = "Algo que pediste, hecho"
+# en: Something you asked for, not done
+failed = "Algo que pediste, sin hacer"
+# en: Something you asked for, stopped
+was_stopped = "Algo que pediste, parado"
+# en: Something you asked for, with a question
+had_a_question = "Algo que pediste, con una pregunta"
+# en: Dardo was open
+was_there = "Dardo ha estado abierto"
+# en: What you wrote to Dardo
+from_them = "Lo que escribiste a Dardo"
 
 # en: Add a word
 add_a_word = "Añade una palabra"
@@ -1055,6 +1090,8 @@ erased = "Borró un dibujo"
 cleared = "Borró los dibujos"
 # en: Wrote a report on GitHub, for you to send
 reported = "Escribió un aviso en GitHub, para que lo envíes tú"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "Escribió a los de Dardo, para que lo envíes tú"
 
 # en: Wrote what is no command: {line}
 no_command = "Escribió algo que no es una orden: {line}"
@@ -1752,6 +1789,11 @@ copied_a_picture = "He copiado una imagen en el portapapeles. Sustituye a lo que
 nothing_failed = "Nada ha fallado, así que no envío nada."
 # en: It’s public. Read it, then press Create.
 read_the_report = "Es público. Léelo y pulsa Create."
+
+# en: Send to Dardo
+send_to_dardo = "Enviar a Dardo"
+# en: Sent. Thanks.
+sent_to_dardo = "Enviado. Gracias."
 
 [went_wrong]
 # en: Took too long, so I stopped

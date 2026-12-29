@@ -315,6 +315,19 @@ fn main() {
         samples::own(),
     );
 
+    let reads = || Own {
+        sees_sent: true,
+        ..samples::own()
+    };
+    for (name, view, own) in [
+        ("privacy-usage", samples::with_usage(false), samples::own()),
+        ("privacy-usage-on", samples::told(), samples::own()),
+        ("sent-example", samples::with_usage(false), reads()),
+        ("sent", samples::told(), reads()),
+    ] {
+        shoot(name, Window::Privacy, &view, own);
+    }
+
     // As if the last one had opened the settings, of which there is a picture by now.
     let mut opened = samples::busy(200);
     let settings = folder.join("general-en-light.png");

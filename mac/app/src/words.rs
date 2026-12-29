@@ -183,7 +183,8 @@ pub fn did(OrderLine { line, wrote, on, .. }: &OrderLine, reads: Option<Written>
         "circle" | "ellipse" => did.circled(on),
         "label" | "text" | "card" => did.wrote.into(),
         "erase" => did.erased.into(),
-        "report" => did.reported.into(),
+        "report" if rest.is_empty() => did.reported.into(),
+        "report" => did.wrote_to_us.into(),
         "clear" => did.cleared.into(),
         verb if drawing::draws(verb) => did.drew.into(),
         _ => did.no_command(line),
@@ -338,6 +339,11 @@ mod tests {
             ("erase", None, "Erased a drawing"),
             ("clear", None, "Cleared the drawings"),
             ("report", None, "Wrote a report on GitHub, for you to send"),
+            (
+                "report (10 letters)",
+                None,
+                "Wrote to those who make Dardo, for you to send",
+            ),
         ] {
             assert_eq!(did(&line(written, on, "ok"), ENGLISH), told, "{written}");
         }

@@ -10,6 +10,7 @@ use super::again::OnAgain;
 use super::answer::OnAnswer;
 use super::catcher::{Catcher, Clicked};
 use super::companion::OnCompanion;
+use super::consent::OnConsent;
 use super::copied::OnCopied;
 use super::cover::Cover;
 use super::list::{ACTS, OnList, Site};
@@ -50,6 +51,8 @@ pub(super) struct Windows {
     news: OnList,
     answer: OnAnswer,
     copied: Option<OnCopied>,
+    /// Whether their data may go to who makes the app. It is there when nothing else is.
+    consent: OnConsent,
     /// What is small in the corner while its card is not there.
     small: OnSmall,
     /// Each display, as the Mac has it now.
@@ -102,6 +105,7 @@ impl Windows {
             news: OnList::default(),
             answer: OnAnswer::default(),
             copied: None,
+            consent: OnConsent::default(),
             small: OnSmall::default(),
             around: Vec::new(),
             catcher: Catcher::new(hears.click.clone()),
@@ -140,6 +144,7 @@ impl Windows {
         self.news.clear();
         self.answer.clear();
         self.copied = None;
+        self.consent.clear();
         self.small.clear();
         self.catcher.lie(&self.setting, None);
     }
@@ -204,12 +209,27 @@ impl Windows {
         let answer = self.answer.show(scene, setting, touch, below, now);
         let lists = earliest([news, strip, steps, list, to_do, again]);
         let copied = self.show_copied(scene, body.pose.tip, now);
+        let near = (body.pose.tip, &*self.around);
+        let consent = self
+            .consent
+            .show(scene.consent(now), &self.setting, near, &self.hears.press, now);
         let drawings = self.show_drawings(scene, now);
         if let Some(new) = self.announcer.read(scene, now) {
             announce(self.setting.marker, &new);
         }
         let says = self.announcer.changes(scene, now);
-        earliest([body.changes, companion, lists, answer, copied, rings, drawings, says])
+        let changes = [
+            body.changes,
+            companion,
+            lists,
+            answer,
+            copied,
+            consent,
+            rings,
+            drawings,
+            says,
+        ];
+        earliest(changes)
     }
 
     /// What is small in the corner, on the display where the user is. `pointer`: where
@@ -277,6 +297,7 @@ impl Windows {
         let lists = [&self.steps, &self.list, &self.to_do, &self.news];
         self.strip.is_at(place)
             || self.again.is_at(place)
+            || self.consent.is_at(place)
             || lists.iter().any(|list| list.is_at(place))
             || self.answer.area().is_some_and(|(_, area)| area.contains(place))
     }
@@ -360,6 +381,7 @@ impl Windows {
         self.to_do.catch(pointer);
         self.again.catch(pointer);
         self.news.catch(pointer);
+        self.consent.catch(pointer);
         let is_on_pill = matches!(on, Some((Target::Pill(_), _)));
         let over = pointer.and_then(|place| self.waits(scene, place, is_on_pill, now));
         if self.over != over {
@@ -385,6 +407,9 @@ impl Windows {
         if let Some(wait) = scene.wait().filter(|_| is_on_pill && is_asked) {
             return Some(Waits::Question(wait.since));
         }
+        if let Some(Says::Letter(letter)) = scene.says(now).filter(|_| is_on_pill) {
+            return Some(Waits::Question(letter.wait.since));
+        }
         let answer = self.answer.area().filter(|(_, area)| area.contains(place));
         if let Some((number, _)) = answer {
             return Some(Waits::Answer(number));
@@ -403,6 +428,9 @@ impl Windows {
         }
         if self.news.is_held(place) {
             return Some(Waits::News);
+        }
+        if self.consent.is_at(place) {
+            return Some(Waits::Consent);
         }
         self.companion.as_ref().filter(|shown| shown.says_at(place))?;
         to_read(scene, now).map(Waits::Words)
@@ -434,12 +462,14 @@ impl Windows {
     /// all that the bar, what goes on by itself and what is small in the corner have to
     /// know.
     pub fn minds_pointer(&self) -> bool {
-        self.strip.area().is_some() || self.again.minds_pointer() || self.small.home().is_some()
+        let is_near = self.strip.area().is_some() || self.small.home().is_some();
+        is_near || self.again.minds_pointer() || self.consent.minds_pointer()
     }
 
     /// Whether the pointer has come to one of them now, or left it.
     pub fn feels_pointer(&self, pointer: Point) -> bool {
-        self.strip.feels(pointer) || self.again.feels(pointer) || self.small.feels(pointer, &self.setting.displays)
+        let is_felt = self.strip.feels(pointer) || self.again.feels(pointer) || self.consent.feels(pointer);
+        is_felt || self.small.feels(pointer, &self.setting.displays)
     }
 
     /// Whether each step of the pointer matters.

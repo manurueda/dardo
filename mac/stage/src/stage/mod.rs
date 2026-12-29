@@ -1,6 +1,8 @@
 //! What happens becomes what there is to show.
 
+mod consent;
 mod drawings;
+mod letter;
 mod paying;
 
 use std::collections::BTreeSet;
@@ -32,6 +34,8 @@ use crate::to_try::{FirstSteps, ToTry, WhatsNew};
 use crate::touch::{Touch, Waits};
 use crate::wait::Wait;
 
+pub use consent::Asked;
+
 /// The drawing around what only they can do has this name, and goes with its card.
 const AROUND_THEIRS: &str = "theirs";
 
@@ -55,6 +59,7 @@ impl Stage {
             moods: Moods::new(now),
             question: None,
             notice: None,
+            letter: None,
             paying: None,
             bubble: None,
             hint: None,
@@ -65,6 +70,7 @@ impl Stage {
             first_steps: None,
             whats_new: None,
             copied: None,
+            consent: None,
             again: vec![],
             trip: None,
             voice: 0.0,
@@ -427,6 +433,7 @@ impl Stage {
     pub fn is_read(&self, now: Instant) -> bool {
         let scene = self.scene.borrow();
         scene.card(now).is_some()
+            || scene.letter(now).is_some()
             || scene.speech(now).is_some_and(Bubble::is_to_read)
             || (scene.again.iter()).any(|again| again.is_found && !again.is_gone(now))
     }
@@ -471,7 +478,11 @@ impl Stage {
     /// talks: they may be saying no.
     pub fn hold(&mut self, talks: bool, now: Instant) {
         self.scene.send_if_modified(|scene| {
-            let was_held = scene.wait().is_some_and(Wait::is_held);
+            let holds = |scene: &Scene| {
+                let letter = scene.letter.as_ref().map(|letter| &letter.wait);
+                [scene.wait(), letter].map(|wait| wait.is_some_and(Wait::is_held))
+            };
+            let was_held = holds(scene);
             let mut is_held = talks;
             if let Some(paying) = &mut scene.paying {
                 paying.talk(talks, now);
@@ -480,10 +491,10 @@ impl Stage {
             if let Some(notice) = &mut scene.notice {
                 notice.wait.hold(is_held, now);
             }
-            if let Some(question) = &mut scene.question {
+            for question in [&mut scene.question, &mut scene.letter].into_iter().flatten() {
                 question.talk(talks, now);
             }
-            scene.wait().is_some_and(Wait::is_held) != was_held
+            holds(scene) != was_held
         });
     }
 
@@ -649,6 +660,14 @@ impl Stage {
                 self.answered(*touch == Touch::Yes, now);
                 None
             }
+            Touch::Send(_) => {
+                self.change(|scene| scene.letter = None);
+                None
+            }
+            Touch::Tick(is_on) => {
+                self.change(|scene| scene.consent.iter_mut().for_each(|consent| consent.tick(*is_on, now)));
+                None
+            }
             Touch::Over(on) => {
                 let answer = match on {
                     Some(Waits::Answer(number)) => Some(*number),
@@ -658,7 +677,7 @@ impl Stage {
                 self.change(|scene| scene.point(*on, now));
                 None
             }
-            Touch::Stop | Touch::Copy(_) | Touch::Report | Touch::SignIn => None,
+            Touch::Stop | Touch::Copy(_) | Touch::Report | Touch::SignIn | Touch::Agree(_) => None,
         };
         self.show_board();
         event
@@ -1203,11 +1222,14 @@ mod tests {
             Some(Says::Bubble(bubble)) => Some(bubble.text.clone()),
             Some(Says::Question(question)) => Some(question.asks.about.clone()),
             Some(Says::Notice(notice)) => Some(notice.about.clone()),
+            Some(Says::Letter(letter)) => Some(letter.asks.about.clone()),
             Some(Says::Payment(..)) | None => None,
         };
         assert_eq!(words(&world).as_deref(), Some("No connection"));
         world.stage.say("I cannot reach the brain. Is it on?", world.start);
         assert_eq!(words(&world).as_deref(), Some("I cannot reach the brain. Is it on?"));
+        world.stage.letter("The list stays", "Send to Dardo", world.start);
+        assert_eq!(words(&world).as_deref(), Some("The list stays"));
         world.stage.ask("Press Send", Duration::from_secs(3), world.start);
         assert_eq!(words(&world).as_deref(), Some("Press Send"));
         world.notice(0);

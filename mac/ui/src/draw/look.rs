@@ -26,6 +26,8 @@ pub const PALE: Shade = Shade(brand::PALE_INK, [1.0; 2]);
 pub const ON_INK: Shade = Shade(brand::SURFACE, [1.0; 2]);
 pub const AMBER: Shade = Shade(brand::AMBER, [1.0; 2]);
 pub const FAILS: Shade = Shade(brand::FAILS, [1.0; 2]);
+/// What is said of something, beside what that is called.
+pub const ANSWER: Shade = Shade(brand::ANSWER, [1.0; 2]);
 /// Something to press, with the pointer over it, and while it is pressed.
 pub const PRESSED: [Shade; 3] = [
     Shade(brand::INK, [0.07, 0.10]),

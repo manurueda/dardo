@@ -169,6 +169,26 @@ pub(crate) fn places(size: Size, display: Rect, list: Option<Rect>) -> impl Iter
     places.map(move |place| size.at(place.x.round(), place.y.round()))
 }
 
+/// The tip of what hangs from something over it: how wide where it leaves its sheet, and how high.
+pub(crate) const TIP: Size = Size::new(28.0, 9.0);
+
+/// Where a sheet hangs from the lower edge of something, as far as the display has room for it, and
+/// how far from its left end its tip is. Without a place to hang from it has none, and is in the
+/// middle under the menus. `tip`: its size, as large as the rest is.
+pub(crate) fn hung(size: Size, tip: Size, from: Option<Point>, display: Rect) -> (Rect, Option<f64>) {
+    let room = room(display);
+    let middle = from.map_or(display.center().x, |from| from.x);
+    let last = (room.right() - size.w).max(room.x);
+    let x = (middle - size.w / 2.0).clamp(room.x, last).round();
+    let Some(from) = from else {
+        return (size.at(x, room.y.round()), None);
+    };
+    // Its corners are round, and no tip goes there.
+    let end = (CARD * tip.h / TIP.h + tip.w / 2.0).min(size.w / 2.0);
+    let along = (from.x - x).clamp(end, size.w - end);
+    (size.at(x, (from.y + tip.h).round()), Some(along))
+}
+
 /// The strip at the top of a display is where a card would be.
 pub(crate) fn strip(size: Size, display: Rect) -> Rect {
     let [first, ..] = corners(size, room(display));
@@ -354,6 +374,41 @@ mod tests {
 
     const DISPLAY: Rect = Rect::new(0.0, 0.0, 1512.0, 982.0);
     const WORDS: Size = Size::new(60.0, 22.0);
+
+    #[test]
+    fn a_sheet_hangs_from_the_arrow_and_stays_on_the_display() {
+        let size = Size::new(342.0, 67.0);
+        let hung = |x: f64| hung(size, TIP, Some(Point::new(x, 33.0)), DISPLAY);
+        assert_eq!(
+            hung(1000.0),
+            (Rect::new(829.0, 42.0, 342.0, 67.0), Some(171.0)),
+            "in its middle"
+        );
+        // Near the edge the sheet moves, and its tip does not.
+        assert_eq!(hung(1400.0), (Rect::new(1154.0, 42.0, 342.0, 67.0), Some(246.0)));
+        assert_eq!(hung(60.0), (Rect::new(16.0, 42.0, 342.0, 67.0), Some(44.0)));
+        // There is none in a round corner.
+        assert_eq!(hung(1500.0).1, Some(342.0 - 38.0));
+    }
+
+    #[test]
+    fn a_sheet_without_an_arrow_is_in_the_middle_under_the_menus() {
+        let left = Rect::new(-1920.0, 100.0, 1920.0, 1080.0);
+        let size = Size::new(342.0, 67.0);
+        assert_eq!(
+            hung(size, TIP, None, left),
+            (Rect::new(-1131.0, 140.0, 342.0, 67.0), None)
+        );
+        // One that is too large for its display begins where that does.
+        let (area, tip) = hung(
+            size.times(2.0),
+            TIP.times(2.0),
+            Some(Point::new(300.0, 24.0)),
+            Rect::new(0.0, 0.0, 640.0, 400.0),
+        );
+        assert_eq!((area.x, area.y), (16.0, 42.0));
+        assert!(tip.is_some_and(|tip| (76.0..=608.0).contains(&tip)));
+    }
 
     #[test]
     fn the_strip_has_the_corner_and_the_list_hangs_from_it() {

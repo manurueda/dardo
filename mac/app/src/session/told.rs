@@ -81,6 +81,8 @@ pub enum Told {
     Reports,
     /// They say what is on the button of the card: nobody is signed in to whoever thinks.
     SignsIn,
+    /// They want to tell who makes the app this, and nobody has sent it yet.
+    Tells(String),
     /// They want to know what is new.
     ShowsWhatIsNew,
     /// And what they have to do.

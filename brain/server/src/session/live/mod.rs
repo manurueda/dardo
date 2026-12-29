@@ -133,6 +133,7 @@ impl LiveMode {
                 finder: this.finder(&spec),
                 platform: place.terms.platform,
                 speak,
+                tells: place.terms.can("tell"),
                 ours: place.terms.ours,
                 past: this.planning.memory.past.clone(),
                 list: this.list_for(&spec),

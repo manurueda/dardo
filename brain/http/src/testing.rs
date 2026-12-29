@@ -105,6 +105,11 @@ impl Received {
             .map(|(_, v)| v.as_str())
     }
 
+    /// Of its headers, as they came.
+    pub fn names(&self) -> impl Iterator<Item = &str> {
+        self.headers.iter().map(|(name, _)| name.as_str())
+    }
+
     pub fn json(&self) -> Value {
         serde_json::from_slice(&self.body).unwrap_or(Value::Null)
     }

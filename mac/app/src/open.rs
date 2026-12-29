@@ -282,11 +282,12 @@ mod tests {
     use crate::testing::{FakeBrain, FakeMac, LEFT, RIGHT, settle, soon};
 
     fn plan(mode: Mode) -> Plan {
-        Plan::of(&Settings {
+        let settings = Settings {
             mode,
             drive: true,
             ..Settings::default()
-        })
+        };
+        Plan::of(&settings, false)
     }
 
     fn open(plan: Plan, mac: &Rc<FakeMac>) -> (Open, Rc<FakeBrain>) {

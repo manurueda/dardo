@@ -7,13 +7,14 @@ use crate::wait::Wait;
 
 /// No yes counts before that: a click or a key already on its way cannot
 /// answer a question that just came up.
-const SETTLES: Duration = Duration::from_millis(500);
+pub(crate) const SETTLES: Duration = Duration::from_millis(500);
 
 /// What the agent asks, and what the two buttons say.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Asks {
     /// Whether it may, with the signs that a question has in its language: "Press Send?".
     pub about: String,
+    /// Empty: there is only the other one.
     pub no: &'static str,
     pub yes: &'static str,
     /// Only they can do it, such as to tick a box that asks whether they are a person. That asks

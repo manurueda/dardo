@@ -6,11 +6,13 @@ use std::rc::Rc;
 use dardo::{Installed, runtime, vault};
 use dardo_app::{Places, Ports, View, Wish};
 use dardo_hands::Hands;
+use dardo_http::Http;
 use dardo_kernel::Config;
 use dardo_kernel::config::Env;
 use dardo_stage::{Stage, Touch};
 use dardo_system::OwnWindows;
 use dardo_update::{Updater, Version};
+use dardo_usage::{Letterbox, Place};
 use tokio::sync::mpsc::UnboundedReceiver;
 use tokio::sync::watch;
 
@@ -45,6 +47,7 @@ impl Engine {
                 sound: Rc::new(Sound::default()),
                 updates: Rc::new(updates),
                 diary: Rc::new(Diary::new(self.places.folder.join("diary.txt"))),
+                letterbox: letterbox(),
                 places: self.places,
                 env,
             };
@@ -52,6 +55,13 @@ impl Engine {
         })?;
         Ok(())
     }
+}
+
+/// No address stands in the code. `None`: whoever built this named none, and nothing leaves it.
+fn letterbox() -> Option<Rc<dyn Letterbox>> {
+    let [url, key] = [option_env!("DARDO_TELL_URL"), option_env!("DARDO_TELL_KEY")];
+    let place = Place::of(Http::new(), url?, key?)?;
+    Some(Rc::new(place))
 }
 
 /// A key that is there for other programs would be used without the user

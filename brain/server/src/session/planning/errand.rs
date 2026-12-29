@@ -6,7 +6,9 @@ use std::rc::{Rc, Weak};
 use dardo_kernel::job::unless;
 use dardo_kernel::model::Space;
 use dardo_kernel::{Conversation, Frame, ModelError, StreamTiming, egress};
-use dardo_live::{Answer, Errand, Past, Reaches, after_the_end, for_space, instructions, instructions_with_cards};
+use dardo_live::{
+    Answer, Errand, Past, Reaches, after_the_end, for_space, instructions, instructions_with_cards, with_a_way_to_tell,
+};
 use dardo_planner::{Briefing, Outcome};
 use dardo_protocol::{Label, Mode};
 use futures_util::StreamExt;
@@ -46,6 +48,10 @@ impl Planning {
                 instructions
             };
             let text = told(place.terms.platform, Reaches::AsRequest);
+            let text = match place.terms.can("tell") {
+                true => with_a_way_to_tell(&text),
+                false => text,
+            };
             let system = move |space| for_space(text.clone(), space);
             place.services.conversation(&place.config.provider, Box::new(system))
         })

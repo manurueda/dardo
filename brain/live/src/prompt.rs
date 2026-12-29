@@ -57,6 +57,11 @@ fn written(platform: Platform, how: Reaches, (card, remember): (&str, &str)) -> 
     for_computer(&text, platform)
 }
 
+/// The same where what the user wants those who make this program to know can be sent from.
+pub fn with_a_way_to_tell(instructions: &str) -> String {
+    instructions.replace(REPORTED, &format!("{REPORTED}{TELL}"))
+}
+
 /// A text with the user's `COMPUTER` and its `COMMAND` key by their names.
 pub fn for_computer(text: &str, platform: Platform) -> String {
     let (computer, command) = match platform {
@@ -113,6 +118,11 @@ const OPEN: &str = r#"
 - Sound, music and brightness, from any app: press volumeup (it also ends mute; volumeup+volumeup is two steps), volumedown, mute, playpause, nexttrack, previoustrack, brightnessup or brightnessdown.
 - When the user wants a screenshot, press cmd+shift+3: that saves it for them and shows it. The pictures that you get are not it.
 - report is for what you did wrong yourself: when the user wants that reported and names nobody else who should get it, write report alone. It opens a page with all of it written, which they read and send."#;
+
+/// The end of what they are told of `report`.
+const REPORTED: &str = "It opens a page with all of it written, which they read and send.";
+const TELL: &str = r#"
+- report "The arrow is too small" is for what the user wants the makers of Dardo to know: their own words, in their language, without who they are for. Dardo shows them with a button that sends them, and only the user presses it. When they have not said yet what it is, ask them."#;
 
 const OPEN_ALONE: &str = r#"
 - open starts an app or switches to it, and goes to a page of the system's settings, a folder or a link: open "Bluetooth settings", open "Downloads folder", open "https://example.com"."#;
@@ -202,8 +212,8 @@ If a command fails, fix it or go another way, and when there is none left, end w
 #[cfg(test)]
 mod tests {
     use dardo_language::ENGLISH;
-    use dardo_lines::Grammar;
     use dardo_lines::itself::{Part, part_of};
+    use dardo_lines::{Grammar, Verb};
 
     use super::*;
     use crate::command::Command;
@@ -347,6 +357,23 @@ mod tests {
             }
             assert!(text.contains("\nreport\n") && text.contains(" write report alone. "));
             assert!(!instructions(Platform::Windows, how).contains("report"));
+        }
+    }
+
+    #[test]
+    fn it_knows_how_to_tell_its_makers_only_where_that_can_be_sent() {
+        for how in [Reaches::Live, Reaches::AsRequest] {
+            let text = instructions(Platform::Macos, how);
+            let tells = with_a_way_to_tell(&text);
+            let (_, about) = tells.split_once("\n- report \"").unwrap();
+            let (words, _) = about.split_once("\" is for what ").unwrap();
+            let line = format!("report \"{words}\"");
+            let read = Grammar::default().read(&line).unwrap().unwrap();
+            assert_eq!(read.verb, Verb::Tell(words.into()));
+            assert!(matches!(Command::read(&line), Some(Ok(Command::Act(_)))), "{line}");
+            assert!(!text.contains(words) && tells.replace(TELL, "") == text);
+            let windows = instructions(Platform::Windows, how);
+            assert_eq!(with_a_way_to_tell(&windows), windows);
         }
     }
 

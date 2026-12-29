@@ -521,6 +521,7 @@ dependencies = [
  "dardo-data",
  "dardo-eyes",
  "dardo-hands",
+ "dardo-http",
  "dardo-instant",
  "dardo-kernel",
  "dardo-knows",
@@ -532,6 +533,7 @@ dependencies = [
  "dardo-system",
  "dardo-text",
  "dardo-update",
+ "dardo-usage",
  "dardo-voice",
  "futures-util",
  "serde",
@@ -854,6 +856,7 @@ dependencies = [
  "dardo-system",
  "dardo-ui",
  "dardo-update",
+ "dardo-usage",
  "dardo-voice",
  "futures-util",
  "objc2",
@@ -1187,6 +1190,22 @@ dependencies = [
  "tempfile",
  "tokio",
  "url",
+]
+
+[[package]]
+name = "dardo-usage"
+version = "0.0.0"
+dependencies = [
+ "dardo-http",
+ "dardo-kernel",
+ "dardo-protocol",
+ "dardo-providers",
+ "dardo-text",
+ "futures-util",
+ "getrandom 0.4.4",
+ "serde",
+ "serde_json",
+ "tokio",
 ]
 
 [[package]]

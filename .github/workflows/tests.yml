@@ -142,8 +142,8 @@ jobs:
           - system: Linux
             part: brain
             crates: >-
-              -p dardo-live -p dardo-realtime -p dardo-repeat -p dardo-speech -p dardo-planner -p dardo-decide -p dardo-instant
-              -p dardo-models -p dardo-data -p dardo-server -p dardo -p dardo-score
+              -p dardo-live -p dardo-realtime -p dardo-repeat -p dardo-usage -p dardo-speech -p dardo-planner -p dardo-decide
+              -p dardo-instant -p dardo-models -p dardo-data -p dardo-server -p dardo -p dardo-score
           # What people get there has no engine for speech models in it, so its
           # brain is tried without one too.
           - system: Linux

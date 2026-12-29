@@ -77,6 +77,7 @@ impl App {
             sound: sound.clone(),
             updates: updates.clone(),
             diary: Rc::new(Diary::new(diary(&home))),
+            letterbox: None,
             places: Places {
                 app: PathBuf::from("/Applications/Dardo.app"),
                 folder: home.path().join("app"),

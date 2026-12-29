@@ -32,6 +32,7 @@ impl There {
             open: &self.open,
             apps: &self.apps,
             known: &self.known,
+            tells: true,
             ..LIVE
         }
     }

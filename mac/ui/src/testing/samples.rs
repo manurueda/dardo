@@ -3,6 +3,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use dardo_app::usage::{Sent, example};
 use dardo_app::{
     Brings, Download, Fix, Missing, Notice, Problem, Release, Settings, Sharing, Taken, Talk, Thinks, Update, Used,
     Version, View, Way,
@@ -390,6 +391,31 @@ pub fn with_shortcuts(shortcuts: &[(&str, &str)]) -> View {
         means: means.into(),
     });
     with(ready(), |settings| settings.shortcuts = shortcuts.collect())
+}
+
+/// Those who make Dardo can be told how it is used, and may know it or not.
+pub fn with_usage(is_on: bool) -> View {
+    View {
+        usage: Some(is_on),
+        ..ready()
+    }
+}
+
+/// They said yes, and all of that went out but one.
+pub fn told() -> View {
+    let sent = |ago: u64, arrived| {
+        let at = NOW as u64 - ago;
+        Sent {
+            at,
+            arrived,
+            ..example()
+        }
+    };
+    let all = vec![sent(90_000, Some(true)), sent(120, Some(false)), sent(60, Some(true))];
+    View {
+        sent: all.into(),
+        ..with_usage(true)
+    }
 }
 
 /// Somebody who wants to know what the speech model makes of what they say.

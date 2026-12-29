@@ -271,6 +271,7 @@ not_all_deleted = "Could not delete all"
 notes_not_deleted = "Dardo cannot delete its notes: {why}."
 diary_not_deleted = "Dardo cannot delete the diary: {why}."
 tasks_not_deleted = "Dardo cannot delete the old list of tasks: {why}."
+sent_not_deleted = "Dardo cannot delete the list of what was sent: {why}."
 
 # The button under what did not work: it writes a report that they can send.
 report_it = "Report this"
@@ -425,6 +426,14 @@ steps_of_a_note = "Open a note with steps, and say “do what this note says”"
 # Under them, where Dardo does not hear them.
 to_talk = "Press {drawn_keys} to talk"
 
+# A card under its arrow in the menu bar, once: whether those who make Dardo may know how it is used. The first one
+# stands beside an empty check, the second one is its only button, and after a yes the third one is in their place.
+# What stands between ** in it is stressed.
+[usage]
+asks = "Send anonymous usage data, without voice, screen or text"
+done = "Done"
+thanks = "Thank you. Change it in **Settings**."
+
 # Who gets what Dardo sees and hears. They agree to these words, so they say all of it.
 [sharing]
 nobody = "Your screen and your voice stay on this Mac."
@@ -540,6 +549,23 @@ delete_recorded = "Delete what is recorded"
 what_is_sent = "What is sent"
 read = "Read"
 read_what_is_sent = "Read what is sent"
+# A switch: those who make Dardo may know how it is used.
+usage = "Send anonymous usage data"
+was_sent = "The data that was sent"
+# A button beside that, and what VoiceOver calls it.
+see = "See"
+see_what_was_sent = "See the data that was sent"
+
+# The page "Data sent": all that went to those who make Dardo lately, as it went. This is what each one is about.
+sent = "Data sent"
+# Over one that went to nobody, until there is another.
+for_example = "An example"
+got_done = "Something you asked for, done"
+failed = "Something you asked for, not done"
+was_stopped = "Something you asked for, stopped"
+had_a_question = "Something you asked for, with a question"
+was_there = "Dardo was open"
+from_them = "What you wrote to Dardo"
 
 # The pages "My words" and "Shortcuts".
 add_a_word = "Add a word"
@@ -785,6 +811,7 @@ drew = "Drew something on the screen"
 erased = "Erased a drawing"
 cleared = "Cleared the drawings"
 reported = "Wrote a report on GitHub, for you to send"
+wrote_to_us = "Wrote to those who make Dardo, for you to send"
 
 no_command = "Wrote what is no command: {line}"
 
@@ -1324,6 +1351,11 @@ copied_a_picture = "I copied a picture to your clipboard. It replaced what you h
 # They want to report what did not work. "Create" is a button of GitHub, which is in English.
 nothing_failed = "Nothing failed, so I send nothing."
 read_the_report = "It’s public. Read it, then press Create."
+
+# They said what is wrong with Dardo. Their words stand beside the pointer with this button, and nothing leaves the
+# computer until they press it. Then, once it has arrived, the second one.
+send_to_dardo = "Send to Dardo"
+sent_to_dardo = "Sent. Thanks."
 
 # What went wrong, in one line beside the companion. All of it is in the history.
 [went_wrong]

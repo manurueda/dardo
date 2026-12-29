@@ -48,7 +48,7 @@ impl Event {
     pub(super) fn is_life(&self) -> bool {
         match self {
             // The menu bar has moved, and nobody did it for this.
-            Event::Wish(Some(Wish::Ring(_))) => false,
+            Event::Wish(Some(Wish::Ring(_) | Wish::Icon(_))) => false,
             Event::Wish(_) | Event::Session(open::News::Takeover(_)) | Event::Show(show::News::Touch(_)) => true,
             Event::Session(open::News::Told(news)) => match news {
                 Told::Sees(_) | Told::Live(_) | Told::Talks(_) | Told::Ended => false,
@@ -137,6 +137,10 @@ impl App {
     /// Nobody would notice that the app is gone for a moment. That Live is on
     /// is no reason to wait: it goes on by itself.
     fn is_quiet(&self) -> bool {
+        if self.sees_consent() {
+            // They would have to begin to read once more.
+            return false;
+        }
         if self.unseen.is_some() || self.stuck.is_some() {
             // The card that says so stays, and a newer version may put that right.
             return !self.waits() && self.stirred.elapsed() >= LEFT_OPEN;

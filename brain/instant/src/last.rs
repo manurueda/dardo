@@ -99,7 +99,7 @@ impl Last {
             Verb::Press(keys) => media(keys).unwrap_or(Act::Else),
             Verb::Type(text) if !has_line_break(text) => Act::Writes,
             Verb::Draw(_) | Verb::Point(..) => Act::Shows,
-            Verb::Clear | Verb::Report => Act::Else,
+            Verb::Clear | Verb::Report | Verb::Tell(_) => Act::Else,
             _ if line.acts() && line.point().is_some() => Act::Points,
             _ if line.acts() => Act::Else,
             _ => return None,

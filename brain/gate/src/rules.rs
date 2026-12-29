@@ -222,7 +222,7 @@ impl Rules {
             // Nothing is done by it, but for a text that is lost: only the user
             // says so.
             Verb::Cancel { .. } => false,
-            Verb::Point(..) | Verb::Draw(_) | Verb::Erase(_) | Verb::Clear | Verb::Report => false,
+            Verb::Point(..) | Verb::Draw(_) | Verb::Erase(_) | Verb::Clear | Verb::Report | Verb::Tell(_) => false,
             Verb::Wait(_) | Verb::Inspect(_) => false,
             // Each of its turns is judged by itself.
             Verb::Say(_) | Verb::Done(_) | Verb::Note(_) | Verb::Task(_) | Verb::Repeat(_) => false,

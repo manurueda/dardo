@@ -22,7 +22,9 @@ use dardo_kernel::noted::NoNotes;
 use dardo_kernel::redact::redact;
 use dardo_kernel::speech::Samples;
 use dardo_kernel::{Config, Conversation, Recognizer};
-use dardo_live::{Listed, Live, Meanwhile, Parts, Reaches, for_space, instructions, instructions_with_cards};
+use dardo_live::{
+    Listed, Live, Meanwhile, Parts, Reaches, for_space, instructions, instructions_with_cards, with_a_way_to_tell,
+};
 use dardo_models::counted::{Count, Counted};
 use dardo_realtime::{self as realtime, Realtime};
 use dardo_server::{Call, LiveParts};
@@ -50,7 +52,12 @@ pub async fn call(
     } else {
         instructions
     };
-    let system = move |space| words.after(for_space(told(platform, Reaches::Live), space));
+    let text = told(platform, Reaches::Live);
+    let text = match parts.tells {
+        true => with_a_way_to_tell(&text),
+        false => text,
+    };
+    let system = move |space| words.after(for_space(text.clone(), space));
     let Some(model) = conversation(spec, Box::new(system), config, http, outside, count) else {
         let why = outside.model(spec, config, http).err();
         return Err(why.map_or_else(|| format!("nobody can talk with {spec}"), |why| why.to_string()));

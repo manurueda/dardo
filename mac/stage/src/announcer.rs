@@ -8,11 +8,13 @@ use dardo_protocol::{Payment, ToSend};
 
 use crate::again::Again;
 use crate::answer::plain;
+use crate::consent::Consent;
 use crate::life::earliest;
 use crate::list::{Kind, List, Part, Step, Talk};
 use crate::mood::{Mood, State};
 use crate::paint::Button;
 use crate::payment::{Came, Goes, Paying};
+use crate::question::Asks;
 use crate::scene::Scene;
 use crate::strip::Large;
 
@@ -40,6 +42,8 @@ pub(crate) struct Announcer {
     paid: Option<Instant>,
     /// Of what goes on by itself, by when that came up, it said this one.
     again: Option<Instant>,
+    /// The same of what it asks about their data, and of the thanks.
+    asked: Option<Instant>,
     said: Option<Instant>,
 }
 
@@ -83,7 +87,7 @@ impl Announcer {
             || state.mood == Mood::Thinking && scene.moods.stops().is_none();
         let mood = Some(state.mood).filter(|_| !is_quiet).or(self.mood);
         let before = std::mem::replace(&mut self.mood, mood);
-        let wants = not_heard(scene).or_else(|| wants(scene));
+        let wants = not_heard(scene).or_else(|| wants(scene, now));
         let told = std::mem::replace(&mut self.told, wants.as_ref().map(|(since, _)| *since));
         let is_urgent = self.told.is_some() && self.told != told;
         let is_new = before.is_some() && before != self.mood;
@@ -122,8 +126,14 @@ impl Announcer {
                         self.listed[place] = Some(listed);
                         words
                     }
-                    (None, None, None) if is_new && unsaid.is_none() => in_words(&state, texts),
-                    (None, None, None) => return None,
+                    (None, None, None) => match self.unasked(scene, now) {
+                        Some(consent) => {
+                            self.asked = Some(consent.since);
+                            texts.spoken.dardo(&plain(consent.says))
+                        }
+                        None if is_new && unsaid.is_none() => in_words(&state, texts),
+                        None => return None,
+                    },
                 },
             },
         };
@@ -141,7 +151,8 @@ impl Announcer {
         let offline = self.untold(scene).map(|_| self.calm(now));
         let again = self.unheard(scene).map(|_| self.calm(now));
         let list = self.unlisted(scene, now).map(|_| self.calm(now));
-        earliest([answer, offline, again, list])
+        let consent = self.unasked(scene, now).map(|_| self.calm(now));
+        earliest([answer, offline, again, list, consent])
     }
 
     /// From then on it can say what can wait.
@@ -177,6 +188,11 @@ impl Announcer {
     /// by now: it may have waited for an answer.
     fn unheard<'a>(&self, scene: &'a Scene) -> Option<&'a Again> {
         scene.again.iter().find(|again| self.again < Some(again.since))
+    }
+
+    /// What it asks about their data, or its thanks, when that has not been said.
+    fn unasked<'a>(&self, scene: &'a Scene, now: Instant) -> Option<&'a Consent> {
+        scene.consent(now).filter(|consent| self.asked != Some(consent.since))
     }
 
     /// The first list with something that has not been said, and where it is. Of a long
@@ -403,19 +419,25 @@ fn not_heard(scene: &Scene) -> Option<(Instant, String)> {
     Some((question.stands, says.dardo(&question.unheard)))
 }
 
-/// What it wants to do, and when that came up.
-fn wants(scene: &Scene) -> Option<(Instant, String)> {
+/// What it wants to do, or what they can send, and when that came up.
+fn wants(scene: &Scene, now: Instant) -> Option<(Instant, String)> {
     let says = &texts(scene.choices.shown_in).spoken;
     let paying = scene.paying.as_ref().filter(|paying| paying.asks());
     let asks = scene.question.as_ref().map(|question| {
         let words = paying.map_or_else(|| question.asks.about.clone(), on_its_card);
         (question.wait.since, says.dardo(&words))
     });
-    asks.or_else(|| {
+    let tells = || {
         let notice = scene.notice.as_ref()?;
         let stops = notice.stops.in_words();
         Some((notice.wait.since, says.dardo_and_more(&stops, &notice.about)))
-    })
+    };
+    let sends = || {
+        let letter = scene.letter(now)?;
+        let Asks { about, yes, .. } = &letter.asks;
+        Some((letter.wait.since, says.dardo(&format!("{about}\n{yes}"))))
+    };
+    asks.or_else(tells).or_else(sends)
 }
 
 /// A line of a list, and how far it is.
@@ -435,7 +457,7 @@ fn in_words(state: &State, texts: &Texts) -> String {
 
 /// What the buttons by the companion are for.
 pub(crate) fn buttons(scene: &Scene, now: Instant) -> String {
-    match wants(scene) {
+    match wants(scene, now) {
         Some((_, wants)) => wants,
         None => in_words(&scene.moods.at(now), texts(scene.choices.shown_in)),
     }
@@ -485,7 +507,9 @@ pub(crate) fn name(scene: &Scene, button: Button) -> &'static str {
     let theirs = scene.question.as_ref().map(|question| &question.asks);
     let theirs = theirs.filter(|asks| asks.is_theirs).map(|asks| [asks.no, asks.yes]);
     let words = payment.map(|paying| [paying.words.no, paying.words.yes]).or(theirs);
+    let sends = scene.letter.as_ref().map_or("", |letter| letter.asks.yes);
     match (button, words) {
+        (Button::Send, _) => sends,
         (Button::Yes, Some([_, yes])) => yes,
         (Button::No | Button::Cancel, Some([no, _])) => no,
         (Button::Stop, _) => says.stop,
@@ -508,7 +532,6 @@ mod tests {
     use crate::keys::{Cap, Keys};
     use crate::landing::Landing;
     use crate::payment::tests::{SEND_WORDS, WORDS, coffee, moving};
-    use crate::question::Asks;
     use crate::stage::Stage;
     use crate::testing::{SAY_CANCEL, line, to_do};
     use crate::to_try::{FirstSteps, WhatsNew};
@@ -565,6 +588,32 @@ mod tests {
 
     fn at_once(words: &str) -> Option<(String, bool)> {
         Some((words.to_owned(), true))
+    }
+
+    #[test]
+    fn what_it_asks_about_their_data_is_said_once_and_can_wait() {
+        let mut world = World::new();
+        let asks = |world: &mut World, ms: u64| {
+            world
+                .stage
+                .ask_consent("Send how it is used", "Done", None, world.at(ms))
+        };
+        world.stage.label(Label::Working, world.at(0));
+        assert_eq!(world.said(0), calmly("Dardo: Working"));
+        asks(&mut world, 100);
+        assert_eq!(world.said(100), None);
+        assert_eq!(world.next(100), Some(world.at(1500)), "after a pause");
+        assert_eq!(world.said(1500), calmly("Dardo: Send how it is used"));
+        world.stage.touched(&Touch::Tick(true), world.at(3000));
+        world.stage.rest_consent();
+        asks(&mut world, 60_000);
+        assert_eq!(
+            (world.said(61_000), world.next(61_000)),
+            (None, None),
+            "it is the same one"
+        );
+        world.stage.end_consent(Some("Thank you."), world.at(62_000));
+        assert_eq!(world.said(62_000), calmly("Dardo: Thank you."));
     }
 
     #[test]
@@ -720,6 +769,18 @@ mod tests {
         assert_eq!(world.said(0), at_once("Dardo: Marca la casilla"));
         let names = [Button::Yes, Button::No].map(|button| name(&world.scene.borrow(), button));
         assert_eq!(names, ["Ya está", "Déjalo"]);
+    }
+
+    /// Whoever cannot see it knows what would go out, and that it is up to them.
+    #[test]
+    fn what_they_can_send_is_said_with_its_button() {
+        let mut world = World::new();
+        world.stage.letter("The arrow is small.", "Send to Dardo", world.at(0));
+        let says = "Dardo: The arrow is small.\nSend to Dardo";
+        assert_eq!((world.said(0), world.said(100)), (at_once(says), None));
+        let scene = world.scene.borrow();
+        assert_eq!(name(&scene, Button::Send), "Send to Dardo");
+        assert_eq!(buttons(&scene, world.at(100)), says);
     }
 
     #[test]

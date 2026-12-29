@@ -47,6 +47,7 @@ mod sign_in;
 mod steps;
 mod tab;
 mod taught;
+mod tell;
 mod to_do;
 mod words;
 

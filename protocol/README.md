@@ -273,6 +273,12 @@ it open when the user has done something in it, when it is the last tab of its
 window, and when it is not certain that it is that very tab. To any other app it is
 an `open` like all others.
 
+An app that can send those who make it what the user wants them to know says `tell` in
+its `capabilities`. The line `report "The arrow is too small"` then has the user's words
+in it: the app shows them, with one button that sends them, and nothing leaves before
+the user has pressed it. `report` alone is about something that went wrong. To an app
+that does not say `tell` only that comes.
+
 An app that can put back what a line has changed says `undo` in its `capabilities`.
 Before it does a line with `keeps`, it keeps how things are: in memory only, for ten
 minutes at most, and never what a field for a password, a card or a code holds. With

@@ -117,7 +117,7 @@ impl World {
             }),
             at_work: Box::new(|_| panic!("nobody asks for that here")),
         };
-        let (session, told) = Session::open(Plan::of(settings), app.told, devices);
+        let (session, told) = Session::open(Plan::of(settings, false), app.told, devices);
         let session = Rc::new(session);
         let (eyes, seen) = unbounded_channel();
         let work = Job::spawn({
@@ -169,7 +169,7 @@ impl World {
     fn wants(&self, mode: Mode) {
         self.session.change(&Plan {
             mode,
-            ..Plan::of(&Settings::default())
+            ..Plan::of(&Settings::default(), false)
         });
     }
 

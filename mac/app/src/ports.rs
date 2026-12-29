@@ -18,6 +18,7 @@ use dardo_providers::{Offer, Pick, Trouble};
 use dardo_system::Desk;
 use dardo_text::Language;
 use dardo_update::Updates;
+use dardo_usage::Letterbox;
 use dardo_voice::{Access, Heard, Permission, Whom};
 use futures_util::future::LocalBoxFuture;
 use tokio::sync::mpsc::UnboundedReceiver;
@@ -30,6 +31,9 @@ pub struct Ports {
     pub sound: Rc<dyn Sound>,
     pub updates: Rc<dyn Updates>,
     pub diary: Rc<dyn Diary>,
+    /// To those who make Dardo. `None`: whoever built it named no address. Then nobody is asked
+    /// anything, and nothing can be sent.
+    pub letterbox: Option<Rc<dyn Letterbox>>,
     pub places: Places,
     /// Of this program, without the keys in it.
     pub env: Env,

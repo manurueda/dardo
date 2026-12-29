@@ -79,9 +79,13 @@ pub enum Way {
 /// take it, and all of them have to agree. `None`: nobody can promise it.
 pub fn way(cmd: &Command, on: &[Arc<Element>]) -> Option<Way> {
     match &cmd.verb {
-        Verb::Say(_) | Verb::Done(_) | Verb::Note(_) | Verb::Report | Verb::Wait(_) | Verb::Inspect(_) => {
-            Some(Way::Looks)
-        }
+        Verb::Say(_)
+        | Verb::Done(_)
+        | Verb::Note(_)
+        | Verb::Report
+        | Verb::Tell(_)
+        | Verb::Wait(_)
+        | Verb::Inspect(_) => Some(Way::Looks),
         Verb::Move(_) | Verb::Point(..) | Verb::Draw(_) | Verb::Erase(_) | Verb::Clear => Some(Way::Looks),
         Verb::Open { to_read: true, .. } => Some(Way::Looks),
         Verb::Open { name, .. } => (link_error(name).is_none() && part_of(name).is_none()).then_some(Way::Opens),

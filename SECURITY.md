@@ -194,6 +194,24 @@ What counts, above all:
   you can. Dardo sends nothing of it anywhere, and while it records you, its menu
   says so. Each phrase goes after 7 days, and "Delete" takes all of them at once. A
   backup of your Mac, such as Time Machine, can hold them for longer.
+- **What we learn of you.** Nothing, until you say so. After your yes to "Send anonymous
+  usage data" we get on which days Dardo was open, and of each thing that you asked for
+  how it ended, how long it took and in how many steps, which check of ours stopped it,
+  in what language you spoke, and whether your plan, a key, your own server or another
+  service thinks. With it go the versions of Dardo and of your system, and a random
+  number, made from nothing of your Mac or of you: there is a new one on the first day of
+  each month and each time that you turn this on, and turning it off throws it away. It
+  shows how many people use Dardo and whether they come back, and nobody can be followed
+  for longer than a month. No word of yours, no name, no app, no page and no file can be
+  in any of it: it is made only of numbers and of words that stand in our code, and has
+  no place for a text. When you tell Dardo what
+  is wrong with it, that sentence stands beside your pointer, and it goes out only when
+  you press **Send to Dardo**: letter for letter as you read it there, so also with a
+  name that you said in it, and with nothing beside it. All that can go out stands in
+  `brain/usage/all-that-is-sent.txt`, and a test fails when the code can send anything
+  else. The last 20 are under "Privacy" in the settings, as they went. The code names
+  no address to send this to: whoever builds a Dardo has to give it one. Without one it
+  asks for nothing of this, and has nothing to press.
 - **Your keys.** What `dardo key` asks you for goes into the Keychain of macOS, the
   Credential Manager of Windows or the keyring of a Linux desktop, and into no file of
   Dardo. It is read when that service is to think for you, and goes only to the address

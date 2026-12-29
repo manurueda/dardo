@@ -45,7 +45,7 @@ impl App {
     /// The session there should be. `None`: there can be none now.
     pub(super) fn plan(&self) -> Option<Plan> {
         let can = self.thinker.is_some() && !self.is_blocked() && self.agreed(false);
-        let plan = Plan::of(&self.view.settings);
+        let plan = Plan::of(&self.view.settings, self.ports.letterbox.is_some());
         can.then(|| if self.rehearses() { plan.rehearsed() } else { plan })
     }
 

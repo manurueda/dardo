@@ -12,4 +12,5 @@ mod recorded;
 mod shortcuts;
 mod spoken;
 mod tabs;
+mod telling;
 mod unfinished;

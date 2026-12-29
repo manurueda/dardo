@@ -86,6 +86,7 @@ impl App {
             }
             Told::Order(order) => {
                 self.evidence.ends(&order);
+                self.tells_order(&order);
                 self.begun.take_if(|at| *at == order.at);
                 self.forget_what_it_hides(&order.said);
                 if let Some(did) = press(&order) {
@@ -191,6 +192,7 @@ impl App {
             Told::Copied(picture) => stage.copied(&picture, now()),
             Told::Reports => self.report(),
             Told::SignsIn => self.sign_in_from_the_card(),
+            Told::Tells(words) => self.has_to_send(&words),
             Told::ShowsWhatIsNew => self.show_whats_new(),
             Told::ShowsToDo => self.show_to_do(),
             Told::ShowsSteps(open) => self.show_steps(open),
@@ -236,6 +238,10 @@ impl App {
                 // The first of two ends what goes on, before the second comes.
                 self.escaped = [self.escaped[1], self.is_at_work()];
                 self.glance.escapes(Instant::now());
+                if self.show.stage.takes_answer(now()) {
+                    // If it was for something else, a no costs them nothing.
+                    self.answers_usage(false, None);
+                }
                 self.ports.sound.hush();
                 self.show.clear();
                 // It may have been for something else.
@@ -300,6 +306,11 @@ impl App {
                 self.report();
             }
             Touch::SignIn => self.sign_in_from_the_card(),
+            Touch::Send(words) => self.send(&words),
+            Touch::Agree(yes) => {
+                let thanks = yes.then_some(self.shown().usage.thanks);
+                self.answers_usage(yes, thanks);
+            }
             Touch::See(app) => self.see(app),
             Touch::DismissWhatsNew => self.knows_whats_new(),
             Touch::Over(waits) => self.looks_at_the_steps(waits == Some(Waits::Steps)),
@@ -307,7 +318,7 @@ impl App {
             // The next look at the list sees it.
             Touch::DismissFirstSteps => {}
             Touch::Dismiss(_) | Touch::DismissWindow(_) | Touch::Clear => {}
-            Touch::DismissToDo | Touch::DismissFound | Touch::OpenToDo | Touch::HideSmall => {}
+            Touch::DismissToDo | Touch::DismissFound | Touch::OpenToDo | Touch::HideSmall | Touch::Tick(_) => {}
         }
     }
 

@@ -12,6 +12,7 @@ use dardo_protocol::brain::{Order, OrderBegan, Repeat, Tokens};
 use dardo_providers::{Offer, Trouble};
 use dardo_text::tongue::Tongue;
 use dardo_update::Update;
+use dardo_usage::Sent;
 
 use crate::claude::{Brings, Missing};
 use crate::limits::Used;
@@ -64,8 +65,9 @@ pub struct View {
     pub lacks: BTreeSet<Lack>,
     /// What they are asked for now, one after another, and how it can come.
     pub asked: Option<(Lack, Way)>,
-    /// It wants to show them its icon in the menu bar, and only the windows
-    /// know where that is: they answer with [`Wish::Icon`](crate::Wish::Icon).
+    /// It wants to show them its icon in the menu bar, or something beside it, and only the
+    /// windows know where that is. They answer with [`Wish::Icon`](crate::Wish::Icon), and again
+    /// when it moves.
     pub seeks_icon: bool,
     /// Empty until somebody asked them what they need.
     pub providers: Vec<Provider>,
@@ -101,6 +103,10 @@ pub struct View {
     pub used: Used,
     /// What goes on by itself for them, the one that is due next first.
     pub repeats: Arc<Vec<Repeat>>,
+    /// What left lately for those who make Dardo, from the oldest, letter for letter.
+    pub sent: Arc<Vec<Sent>>,
+    /// They may know how it is used. `None`: from here nobody can tell them.
+    pub usage: Option<bool>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -128,7 +134,7 @@ impl View {
     /// something in it from the first order on.
     pub fn keeps_anything(&self) -> bool {
         let is_in_a_file = self.has_old_tasks || self.settings.record || !self.recorded.is_zero();
-        is_in_a_file || self.knows_them || !self.orders.is_empty()
+        is_in_a_file || self.knows_them || !self.orders.is_empty() || !self.sent.is_empty()
     }
 
     /// All of it in one word, for the icon in the menu bar and for whoever
