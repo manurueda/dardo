@@ -389,6 +389,55 @@ fn no_slow_field_of_another_app_is_asked_to_show_itself() {
     }
 }
 
+/// The page had not said yet that the first field lost them, so the text went into that one, or took the place of all it
+/// held.
+#[test]
+fn a_click_waits_until_the_page_says_that_its_field_has_the_keys() {
+    let behind = only_notes(Mode::Background);
+    let says = |element: Arc<FakeElement>, is_so| element.with("AXFocused", Attribute::Flag(is_so)).of(NOTES);
+    for (is_electron, selects) in [(false, false), (false, true), (true, false), (true, true)] {
+        let mut world = world();
+        let field = |holds| {
+            let field = of_chrome(of_a_page("AXTextField").holding(holds)).deaf_to(&["AXFocused"]);
+            field
+                .with("AXSelectedTextRange", Attribute::Range(0, 0))
+                .taking(&["AXValue", "AXSelectedTextRange"])
+        };
+        let first = says(field("Theo"), true).placed(Rect::new(140.0, 200.0, 100.0, 20.0));
+        let clicked = says(field(""), false);
+        let fields = Attribute::Elements(vec![first.clone(), clicked.clone()]);
+        let page = says(of_chrome(FakeElement::new("AXWebArea")), false).with("AXUIElementsForSearchPredicate", fields);
+        let page = page.around(&[first.clone(), clicked.clone()]);
+        let window = FakeElement::new("AXWindow").of(NOTES).around(&[page]);
+        let all = Rect::new(0.0, 0.0, 1440.0, 900.0);
+        let app = FakeElement::new("AXApplication").of(NOTES).placed(all);
+        let app = app.around(std::slice::from_ref(&window));
+        let app = match is_electron {
+            true => app
+                .with("AXManualAccessibility", Attribute::Flag(false))
+                .with("AXFocusedWindow", Attribute::Element(window)),
+            false => app.with("AXFocusedUIElement", Attribute::Element(first.clone())),
+        };
+        world.desk.describe(NOTES, app.clone());
+        let (had, has) = (first.clone(), clicked.clone());
+        let tells = thread::spawn(move || {
+            thread::sleep(Duration::from_millis(100));
+            let (_, has) = (says(had, false), says(has, true));
+            if !is_electron {
+                drop(app.with("AXFocusedUIElement", Attribute::Element(has)));
+            }
+        });
+        world.act(click(INSIDE), &behind).unwrap();
+        if selects {
+            world.act(Action::Press(vec!["cmd", "a"]), &behind).unwrap();
+        }
+        world.act(text("Ada"), &behind).unwrap();
+        tells.join().unwrap();
+        let held = [first, clicked].map(|field| (field as Handle).value().unwrap());
+        assert_eq!(held, ["Theo", "Ada"], "Electron: {is_electron}, all of it: {selects}");
+    }
+}
+
 /// Such an app says nothing of its keys behind the windows. All of a text was lost there after cmd+a, or after the
 /// shortcut that opens a search, and Dardo said that it had typed it.
 #[test]
