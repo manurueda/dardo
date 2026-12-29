@@ -222,7 +222,7 @@ mod tests {
         };
         let runs = || speaker.get(&RUNS);
         assert_eq!(runs(), Some(0));
-        let (microphone, mut heard) = Microphone::open(None);
+        let (microphone, mut heard) = Microphone::open(None, std::sync::Arc::default());
         println!("{:?}", heard.blocking_recv());
         assert_eq!(runs(), Some(1));
         drop(microphone);

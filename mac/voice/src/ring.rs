@@ -45,7 +45,7 @@ impl Ring {
         count
     }
 
-    /// Samples that nobody has read yet. For the thread that writes.
+    /// Samples that nobody has read yet. For either thread.
     pub fn waiting(&self) -> usize {
         self.written.load(Ordering::Relaxed) - self.read.load(Ordering::Acquire)
     }

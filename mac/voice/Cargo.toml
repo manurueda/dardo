@@ -8,6 +8,7 @@ publish.workspace = true
 
 [target.'cfg(unix)'.dependencies]
 dardo-protocol.workspace = true
+realfft.workspace = true
 tokio.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]

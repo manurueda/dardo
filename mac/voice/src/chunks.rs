@@ -2,13 +2,14 @@
 //! at a time.
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use dardo_protocol::media::RATE;
 
 use crate::resample::Resampler;
 
 /// 40 ms.
-const CHUNK: usize = 960;
+pub const CHUNK: usize = 960;
 
 /// One channel of 16 bits, shared: handing it on is free.
 pub type Samples = Arc<[i16]>;
@@ -31,6 +32,11 @@ impl Chunks {
         if let Some((_, resampler)) = &mut self.resampler {
             resampler.feed(sound, &mut self.waiting);
         }
+    }
+
+    /// For how long the last of it has been here. A busy computer lets it wait.
+    pub fn waits(&self) -> Duration {
+        Duration::from_secs(1) * self.waiting.len() as u32 / RATE
     }
 
     /// Nothing more comes: what is left, and its end is shorter than a chunk.

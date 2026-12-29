@@ -200,6 +200,7 @@ impl App {
                 self.greet();
                 self.pass_on(&samples, level);
             }
+            News::Over { .. } => self.ports.sound.hush(),
             News::Silent if self.begins_live() => {
                 // One that Live tries only is lost in a moment.
             }

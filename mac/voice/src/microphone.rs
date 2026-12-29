@@ -13,8 +13,10 @@ use std::time::{Duration, Instant};
 
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
-use crate::chunks::{Chunks, Samples, level};
+use crate::chunks::{CHUNK, Chunks, Samples, level};
+use crate::ear::{Ear, Goes};
 use crate::link::Link;
+use crate::mouth::Mouth;
 use crate::ring::Ring;
 
 /// Devices come and go in steps: for so long, no microphone at all is only a
@@ -31,8 +33,11 @@ pub enum Heard {
     /// was said to a headset before that is lost.
     Hears,
     /// 40 ms at [`RATE`](dardo_protocol::media::RATE), one channel, and how loud: 0 to 1. The
-    /// last one is shorter.
+    /// last one is shorter. The voice of Dardo itself is never in it.
     Sound { samples: Samples, level: f64 },
+    /// They speak while Dardo does, which has fallen silent and does not go on. What they said comes next, if it
+    /// `is_heard`: otherwise it was too short, or nobody can tell it from its own voice.
+    Over { is_heard: bool },
     /// It is the one of the Mac itself, and the lid is closed. The next sound
     /// comes when it is open again, or from another device.
     Shut,
@@ -139,7 +144,13 @@ impl Bell {
     }
 }
 
-fn listen<I: Inputs>(inputs: I, input: Option<&str>, patience: Duration) -> (Microphone, UnboundedReceiver<Heard>) {
+/// `mouth`: what Dardo says meanwhile, which this never hears.
+fn listen<I: Inputs>(
+    inputs: I,
+    input: Option<&str>,
+    patience: Duration,
+    mouth: Arc<Mouth>,
+) -> (Microphone, UnboundedReceiver<Heard>) {
     let (told, heard) = unbounded_channel();
     let signals = Arc::new(Signals::default());
     let (input, tell, heed) = (input.map(String::from), told.clone(), signals.clone());
@@ -154,6 +165,8 @@ fn listen<I: Inputs>(inputs: I, input: Option<&str>, patience: Duration) -> (Mic
             bell,
             told: tell,
             chunks: Chunks::default(),
+            ear: Ear::new(mouth.clone()),
+            mouth,
             is_shut: false,
             hears: false,
             link: Link::default(),
@@ -179,6 +192,8 @@ struct Listener<I> {
     bell: Bell,
     told: UnboundedSender<Heard>,
     chunks: Chunks,
+    ear: Ear,
+    mouth: Arc<Mouth>,
     is_shut: bool,
     /// They were told so.
     hears: bool,
@@ -191,6 +206,8 @@ impl<I: Inputs> Listener<I> {
         for samples in std::mem::take(&mut self.chunks).finish() {
             self.tell(samples);
         }
+        let last = self.ear.ends();
+        self.gives(&last);
         if let Err(why) = end {
             let _ = self.told.send(Heard::Lost(why));
         }
@@ -282,6 +299,7 @@ impl<I: Inputs> Listener<I> {
     /// This one is open, and what was known of the last one is over.
     fn begin(&mut self, line: &Line<I::Device>, link: Link) {
         (self.is_shut, self.hears, self.link) = (false, false, link);
+        self.ear = Ear::new(self.mouth.clone());
         let _ = self.told.send(Heard::Opened(line.name.clone()));
         // One with a wire has no link that has to come up.
         if !self.inputs.is_wireless(&line.device) {
@@ -295,9 +313,32 @@ impl<I: Inputs> Listener<I> {
         }
     }
 
-    fn tell(&self, samples: Samples) {
+    fn tell(&mut self, samples: Samples) {
         let level = level(&samples);
+        let now = Instant::now();
+        let heard_at = now.checked_sub(self.chunks.waits()).unwrap_or(now);
+        let (samples, level) = match self.ear.turn(samples, heard_at) {
+            Goes::On(samples) => (samples, level),
+            Goes::Nothing(noise) => (noise, 0.0),
+            Goes::After(sound) => return self.gives(&sound),
+            Goes::Over(sound) => {
+                let _ = self.told.send(Heard::Over {
+                    is_heard: !sound.is_empty(),
+                });
+                return self.gives(&sound);
+            }
+        };
         let _ = self.told.send(Heard::Sound { samples, level });
+    }
+
+    /// Some of it at once, of which nothing was told yet.
+    fn gives(&self, sound: &[i16]) {
+        for samples in sound.chunks(CHUNK) {
+            let _ = self.told.send(Heard::Sound {
+                samples: samples.into(),
+                level: level(samples),
+            });
+        }
     }
 }
 
@@ -308,8 +349,13 @@ mod tests {
     use std::sync::{Mutex, PoisonError};
 
     use super::*;
+    use crate::ear::testing::voice;
 
     type There = Result<(&'static str, u32), Lost>;
+
+    fn listen(inputs: Fake, input: Option<&str>, patience: Duration) -> (Microphone, UnboundedReceiver<Heard>) {
+        super::listen(inputs, input, patience, Arc::default())
+    }
 
     /// Microphones that hear what a test says.
     #[derive(Clone)]
@@ -422,7 +468,7 @@ mod tests {
         let mut lengths = Vec::new();
         while let Some(heard) = heard.blocking_recv() {
             match heard {
-                Heard::Opened(_) | Heard::Hears | Heard::Shut => {}
+                Heard::Opened(_) | Heard::Hears | Heard::Shut | Heard::Over { .. } => {}
                 Heard::Sound { samples, .. } => lengths.push(samples.len()),
                 Heard::Lost(why) => return (lengths, Some(why)),
             }
@@ -434,6 +480,47 @@ mod tests {
     fn says_it_is(name: &str, heard: &mut UnboundedReceiver<Heard>) -> bool {
         heard.blocking_recv() == Some(Heard::Opened(name.into()))
             && (name == "headset" || heard.blocking_recv() == Some(Heard::Hears))
+    }
+
+    /// The loudspeaker beside it, and later somebody who answers. The ear has more tests of its own.
+    #[test]
+    fn it_never_tells_what_dardo_says_itself() {
+        let (own, theirs) = (voice(120.0, 2.0, 11), voice(190.0, 1.0, 42));
+        let mouth = Arc::new(Mouth::with_room(own.len()));
+        mouth.opens();
+        mouth.next.write(own.iter().copied());
+        let (fake, events) = Fake::new(Ok(("desk", 24_000)));
+        let (microphone, mut heard) = super::listen(fake, None, PATIENCE, mouth.clone());
+        let test = opened(&events);
+        let mut levels = Vec::new();
+        let answer = [vec![0.0; own.len() + 24_000], theirs].concat();
+        // The last samples wait for the next ones.
+        test.ring.write([0.0; 100]);
+        for theirs in answer.chunks(CHUNK) {
+            let mut sound = [0.0; CHUNK];
+            mouth.say(&mut sound, Instant::now());
+            test.ring
+                .write(sound.iter().zip(theirs).map(|(own, theirs)| 0.3 * own + theirs));
+            test.bell.ring();
+            // It tells something of each piece, and the two go on side by side.
+            loop {
+                match heard.blocking_recv().expect("it is open") {
+                    Heard::Sound { level, .. } => break levels.push(level),
+                    heard => assert!(!matches!(heard, Heard::Over { .. }), "nobody spoke over it"),
+                }
+            }
+        }
+        drop(microphone);
+        while let Some(heard) = heard.blocking_recv() {
+            if let Heard::Sound { level, .. } = heard {
+                levels.push(level);
+            }
+        }
+        let first = levels.iter().position(|level| *level > 0.05).expect("they are heard");
+        assert!(
+            (74..80).contains(&first),
+            "the first of theirs is 75, and this is {first}: {levels:?}"
+        );
     }
 
     #[test]

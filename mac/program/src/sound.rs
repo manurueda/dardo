@@ -1,9 +1,10 @@
 //! What the app hears and says on this Mac.
 
 use std::cell::{OnceCell, RefCell};
+use std::sync::Arc;
 
 use dardo_app::Running;
-use dardo_voice::{Heard, Microphone, Others, Player, Reader, Whom};
+use dardo_voice::{Heard, Microphone, Mouth, Others, Player, Reader, Whom};
 use futures_util::FutureExt;
 use futures_util::future::LocalBoxFuture;
 use tokio::sync::mpsc::UnboundedReceiver;
@@ -11,6 +12,8 @@ use tokio::sync::mpsc::UnboundedReceiver;
 /// Nobody hears the voice of a model before there is one to play.
 #[derive(Default)]
 pub struct Sound {
+    /// All that it says. The microphone never takes that for somebody.
+    mouth: Arc<Mouth>,
     player: OnceCell<Player>,
     reader: RefCell<Option<Aloud>>,
 }
@@ -21,9 +24,15 @@ struct Aloud {
     reader: Reader,
 }
 
+impl Sound {
+    fn player(&self) -> &Player {
+        self.player.get_or_init(|| Player::new(self.mouth.clone()))
+    }
+}
+
 impl dardo_app::Sound for Sound {
     fn listen(&self, input: Option<&str>) -> (Running, UnboundedReceiver<Heard>) {
-        let (microphone, heard) = Microphone::open(input);
+        let (microphone, heard) = Microphone::open(input, self.mouth.clone());
         (Box::new(microphone), heard)
     }
 
@@ -33,7 +42,7 @@ impl dardo_app::Sound for Sound {
     }
 
     fn play(&self, samples: &[i16]) {
-        self.player.get_or_init(Player::new).play(samples);
+        self.player().play(samples);
     }
 
     fn read(&self, text: &str, voice: Option<&str>, rate: f64) {
@@ -44,17 +53,17 @@ impl dardo_app::Sound for Sound {
         let aloud = reader.get_or_insert_with(|| Aloud {
             voice: voice.map(str::to_owned),
             rate,
-            reader: Reader::new(voice, rate),
+            reader: Reader::new(voice, rate, self.player().clone()),
         });
         aloud.reader.say(text);
     }
 
     fn hush(&self) {
-        if let Some(player) = self.player.get() {
-            player.flush();
-        }
         if let Some(aloud) = &*self.reader.borrow() {
             aloud.reader.stop();
+        }
+        if let Some(player) = self.player.get() {
+            player.flush();
         }
     }
 

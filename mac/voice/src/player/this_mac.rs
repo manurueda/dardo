@@ -4,22 +4,21 @@ use std::sync::Arc;
 use std::sync::mpsc::{Sender, channel};
 use std::thread;
 
-use super::{Order, Playing, ROOM};
-use crate::ring::Ring;
+use super::{Order, Playing};
+use crate::mouth::Mouth;
 use crate::speaker::Speaker;
 
-/// Nothing runs while nothing plays. Dropped, it is silent at once.
+/// Nothing runs while nothing plays. When the last of them is dropped, it is silent at once.
+#[derive(Clone)]
 pub struct Player {
     orders: Sender<Order>,
 }
 
 impl Player {
-    pub fn new() -> Player {
+    /// What it plays, `mouth` says.
+    pub fn new(mouth: Arc<Mouth>) -> Player {
         let (orders, todo) = channel();
-        let work = move || {
-            let ring = Arc::new(Ring::new(ROOM));
-            Playing::new(Speaker::new(ring.clone()), ring).work(&todo);
-        };
+        let work = move || Playing::new(Speaker::new(mouth.clone()), mouth).work(&todo);
         // Without a thread there is no voice, and everything else works.
         let _ = thread::Builder::new().name("voice".into()).spawn(work);
         Player { orders }
@@ -33,11 +32,5 @@ impl Player {
     /// The user speaks: what was not played yet is not heard any more.
     pub fn flush(&self) {
         let _ = self.orders.send(Order::Flush);
-    }
-}
-
-impl Default for Player {
-    fn default() -> Player {
-        Player::new()
     }
 }
