@@ -26,6 +26,7 @@ mod fuse;
 mod glass;
 #[cfg(any(test, feature = "testing"))]
 mod icon;
+mod kept;
 mod keyed;
 mod lines;
 #[cfg(any(test, feature = "testing"))]

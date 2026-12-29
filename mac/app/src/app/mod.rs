@@ -11,6 +11,7 @@ mod did;
 mod glance;
 mod hearing;
 mod internet;
+mod kept;
 mod left;
 mod lights;
 mod limits;
@@ -627,11 +628,12 @@ impl App {
         }
     }
 
-    /// Whatever goes wrong with a file, the app goes on.
-    fn saved(&mut self, failed: Failed, done: io::Result<()>) {
-        if let Err(why) = done {
-            self.notify(&Notice::failed(failed, &dardo_kernel::private::reason(&why)));
+    /// Whatever goes wrong with a file, the app goes on. Returns whether nothing did.
+    fn saved(&mut self, failed: Failed, done: io::Result<()>) -> bool {
+        if let Err(why) = &done {
+            self.notify(&Notice::failed(failed, &dardo_kernel::private::reason(why)));
         }
+        done.is_ok()
     }
 }
 

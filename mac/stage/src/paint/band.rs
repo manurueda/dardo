@@ -20,9 +20,11 @@ pub(super) const TOP: f64 = (LINE - BODY.pitch) / 2.0;
 
 pub(crate) struct Band {
     pub layer: Retained<CALayer>,
-    /// Its shadow and its edge, which never change.
-    #[cfg(any(test, feature = "testing"))]
-    pub around: Retained<CALayer>,
+    /// Its shadow and its edge.
+    pub around: Around,
+    /// All that lies on the glass, and the glass.
+    on: Retained<CALayer>,
+    glass: Glass,
     /// For what lies on it and ends where it does. The places of that are those of the usual size.
     pub held: Retained<CALayer>,
     canvas: Canvas,
@@ -33,35 +35,48 @@ pub(crate) struct Band {
 impl Band {
     /// `usual`: how large it is before it grows with what they read.
     pub fn new(canvas: Canvas, usual: Size) -> Band {
-        let zoom = canvas.zoom();
-        let size = usual.times(zoom);
-        let (whole, round) = (rect(size.at(0.0, 0.0)), size.h / 2.0);
         let layer = canvas.group();
-        layer.setBounds(whole);
         let around = Around::new(canvas);
-        around.fit(size, round);
-        let around = around.layer;
-        layer.addSublayer(&around);
+        layer.addSublayer(&around.layer);
         let on = canvas.group();
-        on.setFrame(whole);
-        on.setCornerRadius(round);
         on.setMasksToBounds(true);
         layer.addSublayer(&on);
         let glass = Glass::alone(canvas, canvas.look.glass());
-        glass.fit(size, round);
         on.addSublayer(&glass.layer);
         let held = canvas.group();
-        held.setAffineTransform(grown(zoom));
+        held.setAffineTransform(grown(canvas.zoom()));
         on.addSublayer(&held);
-        Band {
+        let band = Band {
             layer,
-            #[cfg(any(test, feature = "testing"))]
             around,
+            on,
+            glass,
             held,
             canvas,
             usual,
             area: Rect::default(),
+        };
+        band.lay();
+        band
+    }
+
+    /// As large as that from now on, before it grows with what they read. What lies on it stays where one begins to read:
+    /// at its left end.
+    pub(super) fn fit(&mut self, usual: Size) {
+        if self.usual != usual {
+            self.usual = usual;
+            self.lay();
         }
+    }
+
+    fn lay(&self) {
+        let size = self.size();
+        let (whole, round) = (rect(size.at(0.0, 0.0)), size.h / 2.0);
+        self.layer.setBounds(whole);
+        self.around.fit(size, round);
+        self.on.setFrame(whole);
+        self.on.setCornerRadius(round);
+        self.glass.fit(size, round);
     }
 
     /// As large as they want it.

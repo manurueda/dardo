@@ -1,5 +1,5 @@
 //! What goes on by itself, at the two moments when there is something to see of it: it begins, and it has found what it
-//! looked for. Each is a capsule, where the bar of a long request stands.
+//! looked for. Each is a capsule, where the bar of a long request stands. What Dardo keeps for the user is said there too.
 
 use std::time::{Duration, Instant};
 
@@ -15,6 +15,9 @@ use crate::theme::Look;
 const BEGINS: Duration = Duration::from_millis(2600);
 /// What it finds again and again waits for them so long, and for as long as the pointer is on it.
 const FOUND: Duration = Duration::from_secs(20);
+/// For so long they see that Dardo keeps something, and then for so long what it is.
+pub(crate) const KEEPS: Duration = Duration::from_millis(1300);
+const KEPT: Duration = Duration::from_millis(3200);
 /// On its way out.
 const GOES: Duration = Duration::from_millis(400);
 /// So high is its ring in the menu bar, and by then the capsule is no higher.
@@ -24,7 +27,7 @@ const SEEN: f64 = 0.35;
 
 /// Which of those moments it is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Moment {
+pub(crate) enum Moment<'a> {
     Begins,
     /// It has found what it looked for, or says what it was to say, and is over. They may be away for hours.
     Found,
@@ -32,14 +35,17 @@ pub(crate) enum Moment {
     FoundAndGoesOn,
     /// Why they do not get what they wait for.
     Trouble,
+    /// This one does not go on: Dardo has kept something for them. That is what they read first, as "Saving".
+    Kept(&'a str),
 }
 
-impl Moment {
+impl Moment<'_> {
     fn stay(self, now: Instant) -> Stay {
         match self {
             Moment::Begins => Stay::of(BEGINS, now),
             Moment::Found | Moment::Trouble => Stay::for_good(),
             Moment::FoundAndGoesOn => Stay::of(FOUND, now),
+            Moment::Kept(_) => Stay::of(KEEPS + KEPT, now),
         }
     }
 }
@@ -55,6 +61,8 @@ pub(crate) struct Again {
     /// It has found what it looked for, or says what it was to say, or why it cannot. Else it begins.
     pub is_found: bool,
     is_trouble: bool,
+    /// Dardo has kept that for them. They read this before it.
+    pub keeps: Option<String>,
     /// Since when it says that. No two of them say it since the same moment.
     pub since: Instant,
     /// Since when the capsule is there. The next one takes its place, and nothing comes down again.
@@ -68,14 +76,18 @@ pub(crate) struct Again {
 
 impl Again {
     /// `before`: the last one, which may be there still.
-    pub fn new(words: String, app: Option<&str>, moment: Moment, before: Option<&Again>, now: Instant) -> Again {
+    pub fn new(words: String, app: Option<&str>, moment: Moment<'_>, before: Option<&Again>, now: Instant) -> Again {
         let there = before.filter(|before| before.goes(now) == 0.0);
         Again {
             of: String::new(),
             words,
             app: app.map(Into::into),
-            is_found: moment != Moment::Begins,
+            is_found: !matches!(moment, Moment::Begins | Moment::Kept(_)),
             is_trouble: moment == Moment::Trouble,
+            keeps: match moment {
+                Moment::Kept(first) => Some(first.into()),
+                _ => None,
+            },
             since: now,
             came: there.map_or(now, |there| there.came),
             stay: moment.stay(now),
@@ -127,11 +139,12 @@ impl Again {
         if look.is_still {
             return (place, 1.0 - goes);
         }
-        // What it has found leaves as the bar does, and what begins has somewhere to go.
-        let leaves = if self.is_found { goes } else { 0.0 };
+        // What begins has somewhere to go. The others leave as the bar does.
+        let goes_up = self.is_found || self.keeps.is_some();
+        let leaves = if goes_up { goes } else { 0.0 };
         let (seen, up) = arrives(self.came, leaves, size, now);
         let there = moved(place, 0.0, -up);
-        if self.is_found {
+        if goes_up {
             return (there, seen);
         }
         let Some(ring) = self.ring.filter(|ring| goes > 0.0 && display.contains(*ring)) else {
@@ -210,6 +223,25 @@ mod tests {
         assert!(nearly.center().distance(IN_THE_MENU_BAR) < 4.0, "{nearly:?}");
         assert!((nearly.h - 22.0).abs() < 0.5 && opacity < 0.01, "{nearly:?} {opacity}");
         assert!(!begins.is_gone(start + ms(2999)) && begins.is_gone(start + ms(3000)));
+    }
+
+    #[test]
+    fn what_dardo_has_kept_goes_up_by_itself() {
+        let start = Instant::now();
+        let mut kept = Again {
+            ring: Some(IN_THE_MENU_BAR),
+            ..Again::new("Saved: I walk".into(), None, Moment::Kept("Saving"), None, start)
+        };
+        assert_eq!((kept.keeps.as_deref(), kept.is_found), (Some("Saving"), false));
+        kept.point(true, start + ms(1000));
+        assert_eq!(seen(&kept, start + ms(4500)), (PLACE, 1.0));
+        let (at, opacity) = seen(&kept, start + ms(4800));
+        assert!(
+            at.y < PLACE.y && (at.x, at.w, at.h) == (PLACE.x, PLACE.w, PLACE.h),
+            "{at:?}"
+        );
+        assert!(opacity < 1.0 && !kept.is_gone(start + ms(4899)));
+        assert!(kept.is_gone(start + ms(4900)), "nobody presses anything there");
     }
 
     #[test]

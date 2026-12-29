@@ -814,6 +814,12 @@ mod tests {
             .stage
             .begins("r_4", "Every 10 min: Get up", None, world.at(60_000));
         assert_eq!(world.said(60_000), calmly("Every 10 min: Get up"));
+        world.stage.kept("Saving", "Saved: I walk", world.at(70_000));
+        assert_eq!(
+            world.said(70_000),
+            calmly("Saved: I walk"),
+            "without what comes before it"
+        );
     }
 
     #[test]

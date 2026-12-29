@@ -1134,6 +1134,10 @@ also = "also"
 opens = "opens"
 # The last day on which that holds, as in "until: 2027-01-02".
 until = "until"
+# On the line that comes down at the top of the screen when Dardo keeps something about the user: first that it does, and a
+# moment later what it is, in their own words or by its name. "Saved: My birthday is 14 March".
+saving = "Saving"
+saved = "Saved: {what}"
 
 # Why Dardo did not end what they asked for.
 [gave_up]
