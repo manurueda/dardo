@@ -2492,6 +2492,12 @@ new.small_ones.does = "Una IA pequeña es para un paso escrito, no para tu voz"
 new.nothing_changes.does = "Si no cambias nada, piensa Claude, como hasta ahora"
 # en: After “don’t delete anything”, commands that delete wait too
 better.commands_wait = "Tras «no borres nada», también esperan las órdenes que borran"
+# en: New name in General: “Let me use my Mac while it works”
+better.new_name = "Nuevo nombre: «Dejarme usar el Mac mientras trabaja»"
+# en: Its icon shows when it works behind your windows
+better.its_icon = "En su icono se ve cuándo trabaja detrás de tus ventanas"
+# en: When it is done there, “See it” brings it before you
+better.see_it = "Cuando acaba ahí, «Verlo» te lo pone delante"
 
 [news."0.5.8"]
 # en: The menu shows which Claude account pays

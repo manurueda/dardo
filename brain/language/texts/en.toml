@@ -1806,6 +1806,13 @@ new.small_ones.does = "A small AI is for single typed steps, not for your voice"
 new.nothing_changes.does = "If you change nothing, Claude thinks for Dardo as before"
 # In a terminal, such as “rm”. What they had said against it held only for what is deleted in an app.
 better.commands_wait = "After “don’t delete anything”, commands that delete wait too"
+# The switch that was called “Work behind my windows” ("window.works_behind"). “General” is its page in the settings, and
+# may go where there is no room for it.
+better.new_name = "New name in General: “Let me use my Mac while it works”"
+# The icon in the menu bar, for as long as that switch is on.
+better.its_icon = "Its icon shows when it works behind your windows"
+# The button beside what is done there ("repeats.see").
+better.see_it = "When it is done there, “See it” brings it before you"
 
 [news."0.5.8"]
 date = 2026-12-28
