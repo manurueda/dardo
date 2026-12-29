@@ -1595,8 +1595,6 @@ did_nothing = "Nic jsem s tím neudělal."
 
 # en: It is open.
 is_open = "Je to otevřené."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
-is_open_behind = "Je to otevřené, ale za vašimi okny. Chcete-li to vidět, vypněte v nastavení Dardo „{switch}“."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Zkopíroval jsem do vaší schránky obrázek. Nahradil to, co v ní bylo předtím."

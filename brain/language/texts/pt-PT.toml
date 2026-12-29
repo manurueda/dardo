@@ -1573,8 +1573,6 @@ did_nothing = "Não fiz nada com isso."
 
 # en: It is open.
 is_open = "Está aberta."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
-is_open_behind = "Está aberta, mas atrás das suas janelas. Para a ver, desligue “{switch}” nas definições do Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Copiei uma imagem para o clipboard. Substituiu o que tinha copiado antes."

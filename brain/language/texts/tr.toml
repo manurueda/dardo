@@ -1554,8 +1554,6 @@ did_nothing = "Bununla ilgili bir şey yapmadım."
 
 # en: It is open.
 is_open = "Uygulama açık."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
-is_open_behind = "Uygulama açık ama pencerelerinizin arkasında. Görmek için Dardo’nun ayarlarında “{switch}” seçeneğini kapatın."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Panonuza bir görüntü kopyaladım. Daha önce kopyaladığınız şeyin yerini aldı."

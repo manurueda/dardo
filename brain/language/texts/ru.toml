@@ -1595,8 +1595,6 @@ did_nothing = "Я ничего с этим не сделал."
 
 # en: It is open.
 is_open = "Открыто."
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
-is_open_behind = "Открыто, но позади ваших окон. Чтобы увидеть, выключите «{switch}» в настройках Dardo."
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "Я скопировал изображение в ваш буфер обмена. Оно заменило то, что вы скопировали раньше."

@@ -1554,8 +1554,6 @@ did_nothing = "ਮੈਂ ਉਸ ਬਾਰੇ ਕੁਝ ਨਹੀਂ ਕੀਤਾ
 
 # en: It is open.
 is_open = "ਇਹ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ।"
-# en: It is open, but behind your windows. To see it, turn “{switch}” off in the settings of Dardo.
-is_open_behind = "ਇਹ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ, ਪਰ ਤੁਹਾਡੀਆਂ ਵਿੰਡੋਆਂ ਦੇ ਪਿੱਛੇ ਹੈ। ਇਸਨੂੰ ਦੇਖਣ ਲਈ Dardo ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ “{switch}” ਬੰਦ ਕਰੋ।"
 
 # en: I copied a picture to your clipboard. It replaced what you had copied before.
 copied_a_picture = "ਮੈਂ ਤੁਹਾਡੇ ਕਲਿੱਪਬੋਰਡ ਵਿੱਚ ਇੱਕ ਤਸਵੀਰ ਕਾਪੀ ਕੀਤੀ ਹੈ। ਤੁਸੀਂ ਪਹਿਲਾਂ ਜੋ ਕਾਪੀ ਕੀਤਾ ਸੀ, ਉਸਦੀ ਥਾਂ ਹੁਣ ਇਹ ਤਸਵੀਰ ਹੈ।"

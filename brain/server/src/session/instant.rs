@@ -16,7 +16,7 @@ use dardo_lines::called::fit;
 use dardo_lines::paths::is_path;
 use dardo_lines::{Element, Tab, Verb, quote};
 use dardo_live::{Ordered, is_named, is_still, one_command, one_named, one_switch};
-use dardo_planner::{Ended, How, WHY_BEHIND, lists_names, told_behind, told_unread, why_unread};
+use dardo_planner::{Ended, How, WHY_BEHIND, lists_names, told_unread, why_unread};
 use dardo_protocol::brain::{Point, Unread};
 use dardo_protocol::{AxPlace, Mode, NotDone};
 use tokio::time::timeout;
@@ -392,7 +392,7 @@ impl Instant {
         if lines.iter().any(|line| line.how == How::StayedBehind) {
             return Ordered::Waits {
                 why: WHY_BEHIND,
-                told: told_behind(texts, place.windows(), place.knows_behind.replace(true)),
+                told: texts.meanwhile.is_open,
             };
         }
         Ordered::Done(told())
@@ -563,7 +563,7 @@ mod tests {
     use dardo_instant::Last;
     use dardo_kernel::Config;
     use dardo_kernel::testing::ScriptedModel;
-    use dardo_language::{ENGLISH, Written};
+    use dardo_language::ENGLISH;
     use dardo_lines::testing::line;
     use dardo_protocol::Origin;
     use dardo_text::tongue::Tongue;
@@ -676,40 +676,17 @@ mod tests {
         assert_eq!(last_note(&world), "instant: open \"Safari\" (ok)");
     }
 
-    /// They saw the same windows as before, and thought that it cannot do it.
+    /// They see the same windows as before, and beside these words a button that shows it.
     #[tokio::test(flavor = "local", start_paused = true)]
-    async fn who_goes_to_an_app_in_background_hears_why_they_do_not_see_it() {
-        for (words, shown, why, after) in [
-            (
-                "Go to Safari.",
-                None,
-                "turn “Let me use my Mac while it works” off",
-                "It is open.",
-            ),
-            (
-                "Vete a Safari.",
-                None,
-                "desactiva «Dejarme usar el Mac mientras trabaja»",
-                "Está abierto.",
-            ),
-            // The switch is in their settings, and those are in English.
-            (
-                "Vete a Safari.",
-                Some(Written::ENGLISH),
-                "desactiva «Let me use my Mac while it works»",
-                "Está abierto.",
-            ),
-        ] {
+    async fn who_goes_to_an_app_in_background_hears_that_it_is_open() {
+        for (words, told) in [("Go to Safari.", "It is open."), ("Vete a Safari.", "Está abierto.")] {
             let world = world(json!({"mode": "background", "platform": "macos"}));
-            *world.place.config.shown.lock() = shown;
             world.place.config.apps.set(vec!["Safari".into()]);
             world.app.stays_behind.set(true);
             say(&world, words).await;
             assert_eq!(world.app.lines(), ["open \"Safari\""]);
-            assert!(world.app.values("say", "text")[0].contains(why));
-            // Once is enough.
             say(&world, words).await;
-            assert_eq!(world.app.values("say", "text")[1..], [after]);
+            assert_eq!(world.app.values("say", "text"), [told, told]);
             assert!(world.app.heard("error").is_empty());
             // It was in front already.
             world.app.stays_behind.set(false);
