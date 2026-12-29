@@ -267,6 +267,45 @@ fn draft_has_to_show_every_sign_of_a_text() {
     }
 }
 
+/// They ask for a text and go to another window while it is written. From then on Draft hears nothing of its caret, and
+/// Dardo said that the text is there.
+#[test]
+fn draft_can_lose_the_keys_while_a_text_is_written() {
+    let mut world = world();
+    let field = world.show_with_keys(of_class(of_chrome(message_box()), DRAFT));
+    let desk = Arc::clone(&world.desk);
+    world.makes_in(&field, move |typed, _| {
+        if typed.len() > 4 {
+            desk.bring_forward(CHAT);
+        }
+        let shows = if typed == "@ada @theo" { "@@ada @theo" } else { typed };
+        (shows.into(), shows.len())
+    });
+    let done = world.act(text("@ada @theo"), &only_notes(Mode::Background));
+    assert_eq!(done.map(drop), Err("not_seen"));
+}
+
+/// A page that is busy has the last sign later than the last letter. Dardo said that the text is mixed up.
+#[test]
+fn draft_gets_its_time_for_the_last_sign_of_a_text() {
+    let mut world = world();
+    world.desk.bring_forward(CHAT);
+    let field = world.show_with_keys(of_class(of_chrome(message_box()), DRAFT));
+    let since = OnceLock::new();
+    world.makes_in(&field, move |typed, _| {
+        let is_early =
+            |since: &OnceLock<Instant>| since.get_or_init(Instant::now).elapsed() < Duration::from_millis(500);
+        let shows = if typed == "Hi Ada!" && is_early(&since) {
+            "Hi Ada"
+        } else {
+            typed
+        };
+        (shows.into(), shows.len())
+    });
+    let done = world.act(text("Hi Ada!"), &only_notes(Mode::Background));
+    assert_eq!(done.map(drop), Ok(()));
+}
+
 /// Dardo went on with half of a text, and nobody was told.
 #[test]
 fn draft_has_to_show_a_text_as_it_is() {
