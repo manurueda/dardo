@@ -73,7 +73,7 @@ impl Screen {
 }
 
 /// Where a window of [`open_window`] is.
-const THERE: [f64; 2] = [700.0, 530.0];
+pub const THERE: [f64; 2] = [700.0, 530.0];
 
 /// In front of all others, until the test ends. For a while it looks at no message, as an
 /// app that saves a file.

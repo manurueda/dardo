@@ -6,12 +6,15 @@ use dardo_console::plan::{Held, PlannedEvent};
 /// Windows 11 drops and repeats characters that come faster, although
 /// `SendInput` takes every one of them: one user measured 30 good runs of 30
 /// with this pause, 14 of 30 with 8 characters per call, 3 of 10 with all of
-/// them in one call, and 2 of 3 with 6 ms. The brain refuses longer lines than
-/// Drive mode can type before it stops waiting for the result.
+/// them in one call, and 2 of 3 with 6 ms. Where that Notepad is slow it is not
+/// enough, and the pause begins once the last one shows (`Desktop::field`). The
+/// brain refuses longer lines than Drive mode can type before it stops waiting
+/// for the result.
 pub const TYPE_GAP_MS: u64 = 15;
 
-/// So many milliseconds a line waits in all for the user to let go of Ctrl. The
-/// longest one types for 15 s, and the brain waits 30 s for the result.
+/// So many milliseconds a line waits in all: for the user to let go of Ctrl, and
+/// for letters that are late to show. The longest one types for 15 s, and the
+/// brain waits 30 s for the result.
 pub const WAITS_MS: u64 = 10_000;
 
 /// Drive mode types one character per SendInput call, with [`TYPE_GAP_MS`]

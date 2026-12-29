@@ -15,14 +15,17 @@ use dardo_console::testing::{Computer, Script};
 use dardo_picture::Picture;
 use dardo_protocol::Mode;
 use dardo_windows::keys::{EXTRA_INFO, MODIFIER_VKS};
+use dardo_windows::win::probe;
 use dardo_windows::{WINDOWS, win};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetAsyncKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY,
     KEYEVENTF_KEYUP, SendInput, VIRTUAL_KEY, VK_ESCAPE, VK_LCONTROL, VK_RCONTROL,
 };
+use windows::Win32::UI::WindowsAndMessaging::GetWindowTextW;
 
+use crate::alone::{Screen, THERE};
 use crate::home;
-use crate::opened::{Fixture, NAME, Notepad, wait_for};
+use crate::opened::{Fixture, NAME, Notepad, open_late_notepad, wait_for};
 use crate::started::console;
 
 /// What is in the password field of the window.
@@ -274,6 +277,35 @@ fn the_whole_program_writes_into_notepad_and_clicks_a_button() {
     let pressed = fixture.said.recv_timeout(Duration::from_secs(5));
     assert_eq!(pressed.as_deref(), Ok("pressed name="), "{heard:?}");
     assert!(nothing_is_down());
+}
+
+/// Of "Windows", dictated on a slow computer, "sssssss" stood there.
+#[test]
+fn a_text_comes_whole_into_a_notepad_that_is_late() {
+    if !enabled() {
+        return;
+    }
+    const TYPED: &str = "hello from Windows\nA café for two 🙂";
+    const TEXT: &str = "hello from Windows\nTo do: A café for two 🙂";
+    let mut screen = Screen::open();
+    let notepad = probe::hwnd(open_late_notepad());
+    let written = || {
+        let mut held = [0; 200];
+        // SAFETY: a plain query on a window that stays until the tests end.
+        let length = unsafe { GetWindowTextW(notepad, &mut held) };
+        String::from_utf16_lossy(&held[..length as usize]).replace("\r\n", "\n")
+    };
+    screen.click(THERE);
+    screen.post(&[PlannedEvent::Unicode { text: TYPED.into() }]);
+    // And after a key that waits there still.
+    screen.post(&[
+        PlannedEvent::KeyDown { key: "home" },
+        PlannedEvent::KeyUp { key: "home" },
+        PlannedEvent::Unicode { text: "To do: ".into() },
+    ]);
+    let length = |text: &str| text.encode_utf16().count();
+    wait_for("text", || (length(&written()) >= length(TEXT)).then_some(()));
+    assert_eq!(written(), TEXT);
 }
 
 /// Nobody knows that this app sends nothing, so they read of the text first. The console

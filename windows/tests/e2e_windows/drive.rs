@@ -161,6 +161,9 @@ impl Desktop for Seat {
         records.len()
     }
     fn sleep(&self, _: u64) {}
+    fn now(&self) -> u64 {
+        0
+    }
 }
 
 thread_local! {

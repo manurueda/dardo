@@ -42,6 +42,14 @@ pub trait Desktop {
     fn user_input(&self) -> u64;
     /// Returns how many of them Windows took.
     fn send(&self, records: &[Record]) -> usize;
+    /// The field that has the keys, if it mixes up letters that wait there together, and loses some.
+    fn field(&self) -> Option<Field> {
+        None
+    }
+    /// Puts a letter there without a key.
+    fn hands_over(&self, _letter: u16) {}
+    /// In milliseconds, from any moment on.
+    fn now(&self) -> u64;
     fn sleep(&self, ms: u64);
 }
 
@@ -74,7 +82,7 @@ impl<D: Desktop> Hands<D> {
         let desktop = &self.desktop;
         let goes_on = RefCell::new(goes_on);
         let user_input = || desktop.user_input();
-        // All that it waits for Ctrl is of this one line.
+        // All that it waits is of this one line.
         let (at_start, left) = (user_input(), Cell::new(WAITS_MS));
         let wait = || {
             let Some(rest) = left.get().checked_sub(TYPE_GAP_MS) else {
@@ -115,7 +123,7 @@ impl<D: Desktop> Hands<D> {
             desktop.screen(),
             &|c| desktop.key_for(c, layout),
             &mut self.held,
-            &mut |records| desktop.send(records),
+            &mut |records| one_by_one(desktop, records, &left),
             &mut |ms| desktop.sleep(ms),
             &mut |ms, held| {
                 desktop.sleep(ms);
@@ -177,6 +185,64 @@ impl<D: Desktop> Input for Hands<D> {
     }
 }
 
+/// What stands in a field, as far as a letter changes it.
+#[derive(Debug, Clone, Copy)]
+pub struct Field {
+    pub window: isize,
+    pub length: usize,
+    /// Where what is selected begins and ends. Nothing is: twice where the caret is.
+    pub selected: [usize; 2],
+}
+
+impl Field {
+    /// A letter makes the text longer, or it takes the place of what was selected or of the next one. A shortcut that is
+    /// late, as Home or Control+A, does nothing of that.
+    fn has_more_than(self, before: Field) -> bool {
+        let is_other = (self.window, self.length) != (before.window, before.length);
+        let ([begins, ends], [caret, end]) = (before.selected, self.selected);
+        is_other || caret == end && (begins < ends || caret == ends + 1)
+    }
+}
+
+/// A letter that does not show by then was lost. The slowest one took 0.45 s, in a Notepad that had just been opened.
+const SHOWS_WITHIN_MS: u64 = 2_000;
+
+/// Sends the next letter once the last one shows, and hands over what was lost. `left`: so long the line may still wait,
+/// and no more at all where nothing shows, for nothing can be typed there. Returns how many records Windows took.
+fn one_by_one(desktop: &impl Desktop, records: &[Record], left: &Cell<u64>) -> usize {
+    let shows = |before| desktop.field().is_none_or(|now| now.has_more_than(before));
+    let mut sent = 0;
+    for some in records.chunk_by(|_, next| !next.begins_a_letter()) {
+        let waits = some[0].begins_a_letter() && left.get() >= SHOWS_WITHIN_MS;
+        let before = if waits { desktop.field() } else { None };
+        let took = desktop.send(some);
+        sent += took;
+        if took < some.len() {
+            break;
+        }
+        let Some(before) = before else {
+            continue;
+        };
+        let since = desktop.now();
+        let waited = || desktop.now() - since;
+        while !shows(before) && waited() < SHOWS_WITHIN_MS {
+            desktop.sleep(1);
+        }
+        left.set(left.get().saturating_sub(waited()));
+        if waited() < SHOWS_WITHIN_MS || shows(before) {
+            continue;
+        }
+        if let Record::Key { vk, scan, .. } = some[0] {
+            // A line break and a tab have the numbers of their keys.
+            desktop.hands_over(if vk == 0 { scan } else { vk });
+        }
+        if !shows(before) {
+            left.set(0);
+        }
+    }
+    sent
+}
+
 #[cfg(test)]
 mod tests {
     use std::cell::RefCell;
@@ -186,7 +252,7 @@ mod tests {
     use dardo_console::plan::Button;
 
     use super::*;
-    use crate::keys::KEYEVENTF_KEYUP;
+    use crate::keys::{KEYEVENTF_KEYUP, VK_RETURN};
 
     const LEFT_CTRL: u16 = 0xA2;
     const RIGHT_CTRL: u16 = 0xA3;
@@ -213,8 +279,42 @@ mod tests {
         /// When the user moves the pointer.
         moves: Option<u64>,
         typed: RefCell<Vec<(u64, u16)>>,
+        /// What has the keys is as the Notepad of Windows 11.
+        late: Option<Late>,
         /// How much was done with the mouse.
         clicked: Cell<usize>,
+    }
+
+    /// A field that looks at its keys only every so many milliseconds, up to the first one that is no letter. The letters
+    /// that it takes together are all the last one.
+    #[derive(Default)]
+    struct Late {
+        every: u64,
+        /// The numbers of the key and of the letter.
+        waits: RefCell<Vec<(u16, u16)>>,
+        /// These never come to it from the keyboard.
+        loses: &'static str,
+    }
+
+    impl Late {
+        fn takes(&self) -> Vec<u16> {
+            let mut waits = self.waits.borrow_mut();
+            let until = waits
+                .iter()
+                .position(|(key, _)| *key != 0)
+                .map_or(waits.len(), |at| at + 1);
+            let taken: Vec<(u16, u16)> = waits.drain(..until).collect();
+            let last = taken.iter().rfind(|(key, _)| *key == 0).map(|(_, letter)| *letter);
+            let types = |key| match key {
+                0 => last,
+                VK_RETURN => Some(key),
+                _ => None,
+            };
+            let letters = taken.iter().filter_map(|(key, _)| types(*key));
+            letters
+                .filter(|letter| self.loses.encode_utf16().all(|lost| lost != *letter))
+                .collect()
+        }
     }
 
     impl Desktop for Pc {
@@ -249,6 +349,9 @@ mod tests {
         fn key_for(&self, _: char, _: isize) -> Option<i16> {
             None
         }
+        fn now(&self) -> u64 {
+            self.now.get()
+        }
         fn user_input(&self) -> u64 {
             let counted = self.counts.filter(|(from, _)| self.is_past(Some(*from)));
             counted.map_or(0, |(_, count)| count)
@@ -256,17 +359,39 @@ mod tests {
         fn send(&self, records: &[Record]) -> usize {
             for record in records {
                 match *record {
-                    Record::Key { scan, flags, .. } if flags & KEYEVENTF_KEYUP == 0 => {
-                        self.typed.borrow_mut().push((self.now.get(), scan));
-                    }
+                    Record::Key { vk, scan, flags } if flags & KEYEVENTF_KEYUP == 0 => match &self.late {
+                        Some(late) => late.waits.borrow_mut().push((vk, scan)),
+                        None => self.typed.borrow_mut().push((self.now.get(), scan)),
+                    },
                     Record::Mouse { .. } => self.clicked.set(self.clicked.get() + 1),
                     _ => {}
                 }
             }
             records.len()
         }
+        fn field(&self) -> Option<Field> {
+            let length = self.typed.borrow().len();
+            self.late.as_ref().map(|_| Field {
+                window: 1,
+                length,
+                selected: [length; 2],
+            })
+        }
+        fn hands_over(&self, letter: u16) {
+            if self.late.as_ref().is_some_and(|late| late.every < u64::MAX) {
+                self.typed.borrow_mut().push((self.now.get(), letter));
+            }
+        }
         fn sleep(&self, ms: u64) {
-            self.now.set(self.now.get() + ms);
+            let now = self.now.get() + ms;
+            if let Some(late) = &self.late
+                && now / late.every > self.now.get() / late.every
+            {
+                self.typed
+                    .borrow_mut()
+                    .extend(late.takes().iter().map(|letter| (now, *letter)));
+            }
+            self.now.set(now);
         }
     }
 
@@ -290,6 +415,63 @@ mod tests {
     /// The agent types [`LINE`] there.
     fn types(pc: Pc) -> (Pc, Result<(), String>) {
         does(&[PlannedEvent::Unicode { text: LINE.into() }], pc)
+    }
+
+    /// As the Notepad of Windows 11 where that is slow.
+    #[test]
+    fn a_text_comes_whole_into_a_field_that_looks_at_its_keys_now_and_then() {
+        const TEXT: &str = "Sí\rno 🙂";
+        let types = |every, loses| {
+            let events = [
+                PlannedEvent::KeyDown { key: "home" },
+                PlannedEvent::KeyUp { key: "home" },
+                PlannedEvent::Unicode { text: TEXT.into() },
+            ];
+            let late = Late {
+                every,
+                loses,
+                ..Late::default()
+            };
+            let pc = Pc {
+                late: Some(late),
+                ..Pc::default()
+            };
+            let (pc, end) = does(&events, pc);
+            assert_eq!(end, Ok(()));
+            pc
+        };
+        assert_eq!(types(60, "").text(), TEXT);
+        assert_eq!(types(60, "\rn").text(), TEXT, "what was lost is handed over");
+        let pc = types(u64::MAX, "");
+        assert_eq!(pc.text(), "", "nothing can be typed there");
+        assert!(
+            pc.now.get() < SHOWS_WITHIN_MS + 200,
+            "it waits once, and not for each letter"
+        );
+        let pc = types(SHOWS_WITHIN_MS - 100, "");
+        assert!(pc.now.get() < WAITS_MS + 200, "the brain does not wait for ever");
+    }
+
+    #[test]
+    fn a_letter_is_told_from_a_shortcut_that_is_late() {
+        let field = |length, selected| Field {
+            window: 1,
+            length,
+            selected,
+        };
+        for (before, letter) in [
+            (field(5, [5, 5]), field(6, [6, 6])),
+            (field(5, [0, 5]), field(1, [1, 1])),
+            (field(1, [0, 1]), field(1, [1, 1])),
+            // They pressed Insert, and it takes the place of the next one.
+            (field(5, [2, 2]), field(5, [3, 3])),
+        ] {
+            assert!(letter.has_more_than(before), "{before:?}, {letter:?}");
+            assert!(!before.has_more_than(before), "{before:?}");
+        }
+        for shortcut in [field(5, [0, 0]), field(5, [0, 5]), field(5, [0, 3])] {
+            assert!(!shortcut.has_more_than(field(5, [3, 3])), "{shortcut:?}");
+        }
     }
 
     /// They say stop, and somebody has to hear that before the text is over.
