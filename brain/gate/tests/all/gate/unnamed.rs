@@ -106,16 +106,23 @@ async fn a_yes_to_a_text_is_none_to_send_what_they_said_not_to_send() {
     let field = Arc::new(element("AXTextArea", "Message to Ana"));
     let mut unasked = vec![];
     for asks in [Asks::First, Asks::Announces, Asks::Never] {
-        for words in [
-            "write to Ana that I am late, but do not send it",
-            "escribe a Ana que llego tarde, pero no lo envíes",
+        for (words, writes) in [
+            (
+                "write to Ana that I am late, but do not send it",
+                "type \"llego tarde\"",
+            ),
+            (
+                "escribe a Ana que llego tarde, pero no lo envíes",
+                "type \"llego tarde\"",
+            ),
+            ("paste it there for Ana, but do not send it", "press cmd+v"),
         ] {
             for risk in [0.0, 4.0] {
                 let desk = careful_desk(asks, Some(chat("llego tarde")));
                 desk.user.asked_for.replace(AskedFor::in_words(words));
                 let gate = desk.gate();
                 desk.decider.score.set(4.0);
-                judged(&gate, "", "type \"llego tarde\"", Some(&field)).await;
+                judged(&gate, "", writes, Some(&field)).await;
                 desk.decider.score.set(risk);
                 judged(&gate, "", "click 5 5", None).await;
                 if desk.asked().len() != 2 {

@@ -21,7 +21,7 @@ use dardo_text::tongue::Tongue;
 use futures_util::future::{LocalBoxFuture, ready};
 
 use crate::asked_for::{AskedFor, MAY_BE_A_NO, Objection};
-use crate::draft::may_send;
+use crate::draft::{may_send, writes};
 use crate::early::{self, Early, Ran, Seen, Way, Why};
 use crate::effect::{Effect, Effects};
 use crate::fields::{are_quiet, is_password, is_search, is_terminal};
@@ -470,7 +470,7 @@ impl Gate {
         }
         // Their yes is to whatever it may do, and one to a text is none to send it. What they are asked is about what is
         // known.
-        let is_a_text = cmd.typed().is_some() && !cmd.presses_return();
+        let is_a_text = writes(cmd, &self.down(&BTreeSet::new())) && !cmd.presses_return();
         let settled = match verdict.does.clone() {
             None if is_a_text => Some(&Effect::all() - &[Effect::Sends].into()),
             does => does,

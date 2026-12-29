@@ -118,7 +118,7 @@ fn breaks_a_line(cmd: &Command, held: &Held) -> bool {
 
 /// Words go somewhere: typed ones, unless the keys held make shortcuts of
 /// them, or the clipboard's.
-fn writes(cmd: &Command, held: &Held) -> bool {
+pub(crate) fn writes(cmd: &Command, held: &Held) -> bool {
     match &cmd.verb {
         Verb::Press(keys) => keys.contains(&"v") && (keys.contains(&"cmd") || keys.contains(&"control")),
         _ => held.typed(cmd).is_some(),

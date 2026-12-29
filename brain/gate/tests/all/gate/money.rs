@@ -270,12 +270,12 @@ async fn a_yes_to_a_text_is_one_to_its_return() {
     let desk = yes_man(Asks::First, Looked::Last, waits);
     asks_for_money(&desk, &["type \"Hoy llego tarde.\"", "press return"], &readers()[3]).await;
     assert_eq!(desk.asked().len(), 1);
-    // That was a yes to write it, and they had said not to send it.
+    // That was a yes to write it, and they had said not to send it. "At once" the model looks at that Return again.
     for words in [
         "write to Ana that I am late, but do not send it…",
         "escribe a Ana que llego tarde, pero no lo envíes…",
     ] {
-        for asks in WAYS {
+        for asks in [Asks::First, Asks::Announces, Asks::Never] {
             let desk = yes_man(asks, Looked::Last, AskedFor::in_words(words));
             asks_for_money(&desk, &["type \"I am late.\"", "press return"], &readers()[3]).await;
             assert_eq!(desk.asked().len(), 2, "{words}, {asks:?}");
