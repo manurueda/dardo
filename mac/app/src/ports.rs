@@ -17,7 +17,7 @@ use dardo_providers::{Offer, Pick, Trouble};
 use dardo_system::Desk;
 use dardo_text::Language;
 use dardo_update::Updates;
-use dardo_voice::{Access, Heard, Permission, Whom};
+use dardo_voice::{Access, Heard, Permission, Reading, Whom};
 use futures_util::future::LocalBoxFuture;
 use tokio::sync::mpsc::UnboundedReceiver;
 
@@ -200,8 +200,12 @@ pub trait Sound {
     /// The voice of a model, at 24 kHz.
     fn play(&self, samples: &[i16]);
 
-    /// Reads it aloud, in a voice of this Mac.
-    fn read(&self, text: &str, voice: Option<&str>, rate: f64);
+    /// Reads it aloud after what it is reading now, in a voice of this Mac that
+    /// speaks its language. Without one it is silent.
+    fn read(&self, reading: Reading);
+
+    /// It says something, or is about to.
+    fn speaks(&self) -> bool;
 
     /// Not another word.
     fn hush(&self);

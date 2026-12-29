@@ -10,6 +10,7 @@ use dardo_lines::Verb;
 use dardo_protocol::brain::{LiveTranscript, Paid, Speaker, numbered};
 use dardo_protocol::{ErrorEvent, TaskUpdated};
 use dardo_stage::{Touch, Waits, plain};
+use dardo_voice::Reading;
 use futures_util::stream::once;
 use tokio::time::Instant;
 
@@ -472,7 +473,12 @@ impl App {
 
     pub(super) fn read_aloud(&self, text: &str) {
         let settings = &self.view.settings;
-        self.ports.sound.read(text, settings.voice.as_deref(), settings.rate);
+        self.ports.sound.read(Reading {
+            text: text.into(),
+            language: self.tongue.texts().writing.code.into(),
+            voice: settings.voice.clone(),
+            rate: settings.rate,
+        });
     }
 }
 

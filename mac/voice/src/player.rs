@@ -5,7 +5,9 @@
 mod this_mac;
 
 use std::collections::VecDeque;
+use std::mem;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
@@ -44,16 +46,22 @@ struct Playing<O> {
     is_on: bool,
     /// Since when there is nothing to play.
     quiet: Option<Instant>,
+    /// So many pieces were given to the player and are not over, and it has
+    /// taken so many of them.
+    busy: Arc<AtomicUsize>,
+    taken: usize,
 }
 
 impl<O: Output> Playing<O> {
-    fn new(output: O, mouth: Arc<Mouth>) -> Playing<O> {
+    fn new(output: O, mouth: Arc<Mouth>, busy: Arc<AtomicUsize>) -> Playing<O> {
         Playing {
             output,
             mouth,
             waiting: VecDeque::new(),
             is_on: false,
             quiet: None,
+            busy,
+            taken: 0,
         }
     }
 
@@ -65,14 +73,27 @@ impl<O: Output> Playing<O> {
                 None => orders.recv().map_err(RecvTimeoutError::from),
             };
             match order {
-                Ok(Order::Play(sound)) => self.waiting.extend(sound),
+                Ok(Order::Play(sound)) => self.take(sound),
                 Ok(Order::Flush) => self.flush(),
                 Err(RecvTimeoutError::Timeout) => {}
                 Err(RecvTimeoutError::Disconnected) => break,
             }
             wait = self.turn(Instant::now());
+            self.count();
         }
         self.stop();
+    }
+
+    fn take(&mut self, sound: impl IntoIterator<Item = i16>) {
+        self.waiting.extend(sound);
+        self.taken += 1;
+    }
+
+    /// Those that it has taken are over once nothing is left of any.
+    fn count(&mut self) {
+        if self.waiting.is_empty() && !self.mouth.has_more() {
+            self.busy.fetch_sub(mem::take(&mut self.taken), Ordering::AcqRel);
+        }
     }
 
     fn flush(&mut self) {
@@ -162,12 +183,19 @@ mod tests {
 
     impl Playing<Fake> {
         fn with(fake: Fake) -> Playing<Fake> {
-            Playing::new(fake, Arc::default())
+            Playing::new(fake, Arc::default(), Arc::default())
         }
 
         fn play(&mut self, sound: impl IntoIterator<Item = i16>, now: Instant) -> Option<Duration> {
-            self.waiting.extend(sound);
+            self.busy.fetch_add(1, Ordering::AcqRel);
+            self.take(sound);
             self.turn(now)
+        }
+
+        /// So many pieces are not over.
+        fn left(&mut self) -> usize {
+            self.count();
+            self.busy.load(Ordering::Acquire)
         }
 
         /// What the speaker takes in that time.
@@ -236,6 +264,23 @@ mod tests {
         voice.flush();
         voice.flush();
         assert_eq!(voice.done(), ["stop"], "once is enough");
+    }
+
+    #[test]
+    fn it_is_busy_until_the_last_piece_was_heard_or_forgotten() {
+        let now = Instant::now();
+        let mut voice = Playing::with(Fake::default());
+        voice.play([1; 2_400], now);
+        voice.play([1; 2_400], now);
+        voice.heard(Duration::from_millis(150));
+        assert_eq!(voice.left(), 2);
+        voice.heard(Duration::from_millis(50));
+        assert_eq!(voice.left(), 0);
+        voice.play([1; 2_400], now);
+        // One more that it has not seen yet.
+        voice.busy.fetch_add(1, Ordering::AcqRel);
+        voice.flush();
+        assert_eq!(voice.left(), 1);
     }
 
     #[test]
