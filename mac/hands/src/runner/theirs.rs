@@ -152,16 +152,16 @@ impl Runner {
             return true;
         };
         let is_now = |one: &Handle| now.window.is(&**one);
-        // A line that names something moves the keys only when it opens a window or closes its own, and then not to one
-        // where the user was writing before. Else they are where the user has them.
+        // A line that names something moves the keys only when it opens a window or closes its own. Else they are where
+        // the user has them.
         let has_moved = |before: &Vec<u32>| {
             let is_open = |number: u32| self.desk.windows().iter().any(|window| window.id == number);
             let is_new = now.number.is_some_and(|number| !before.contains(&number));
-            let is_closed = last.number.is_some_and(|number| !is_open(number));
-            is_new || is_closed && !last.theirs.iter().any(is_now)
+            is_new || last.number.is_some_and(|number| !is_open(number))
         };
-        let is_untouched = last.touches == self.moves();
-        is_now(&last.window) || is_untouched && last.named.as_ref().is_none_or(has_moved)
+        // Once the window of the lines has closed, the keys go back to where the user was writing before.
+        let is_theirs = last.touches != self.moves() || last.theirs.iter().any(is_now);
+        is_now(&last.window) || !is_theirs && last.named.as_ref().is_none_or(has_moved)
     }
 
     fn with_the_keys(&self, app: &Handle) -> Option<WorksIn> {

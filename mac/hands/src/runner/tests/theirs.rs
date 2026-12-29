@@ -294,13 +294,23 @@ fn once_the_window_of_dardo_has_closed_theirs_stays_theirs() {
         both.act(press(SAVE)).unwrap();
         both.goes_to_ours();
     };
+    let closes_it_by_a_key = |both: &mut Both| {
+        both.keys_come_with_ours();
+        both.run(Order::Tab(Tab::Named("Trips".into()))).unwrap();
+        both.act(press(&["cmd", "w"])).unwrap();
+    };
     let is_asked = |both: &mut Both| {
         both.goes_to_ours();
         both.opens(4, NOTES);
         both.act(click(IN_NEW)).unwrap();
         both.world.desk.close_window(4);
     };
-    for (way, works) in [("click", clicks), ("tab", opens_a_tab), ("question", is_asked)] {
+    for (way, works) in [
+        ("click", clicks),
+        ("tab", opens_a_tab),
+        ("cmd+w", closes_it_by_a_key),
+        ("question", is_asked),
+    ] {
         let mut both = both();
         works(&mut both);
         both.world.desk.close_window(1);
