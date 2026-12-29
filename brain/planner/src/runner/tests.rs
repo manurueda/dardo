@@ -1000,6 +1000,38 @@ async fn what_they_let_go_is_no_other_button_of_a_window_that_has_moved() {
     assert_eq!(world.user.asked.borrow().len(), 1);
 }
 
+/// Nobody could name it when it was planned, for its page had not opened yet. By its turn it may have a name, and what it
+/// is called decides whether they are asked.
+#[tokio::test(start_paused = true)]
+async fn a_place_without_a_name_is_looked_at_again_before_anybody_is_asked() {
+    let (link, send) = (element("AXLink", "Theatre"), element("AXButton", "Send"));
+    let nobody_knows = "Press something that may send?";
+    for (sends, words, by_then, looks, asked) in [
+        (false, "send Ana the photo", None, 2, &[nobody_knows][..]),
+        (
+            false,
+            "send Ana the photo",
+            Some(element("AXButton", "")),
+            2,
+            &[nobody_knows],
+        ),
+        (false, "send Ana the photo", Some(link.clone()), 2, &[]),
+        (false, "send Ana the photo", Some(send), 2, &["Send it?"]),
+        // Nobody would be asked, so nobody looks.
+        (true, "send Ana the photo", Some(link.clone()), 1, &[]),
+        (false, "open the photo", Some(link), 1, &[]),
+    ] {
+        let mut world = World::new(settings());
+        world.may.sends = sends;
+        world.user.asked_for.replace(AskedFor::in_words(words));
+        let what = format!("{words}, {sends}, {by_then:?}");
+        world.hands.comes_there.replace(by_then.map(Arc::new));
+        assert_eq!(on(&world, &["click 10 10"]).await, ["click 10 10 (ok)"], "{what}");
+        assert_eq!(*world.user.asked.borrow(), asked, "{what}");
+        assert_eq!(world.hands.asked_there.get(), looks, "{what}");
+    }
+}
+
 /// They think for an hour, and something else may be there by then.
 #[tokio::test(start_paused = true)]
 async fn what_they_pay_with_is_looked_at_again_before_it_is_pressed() {

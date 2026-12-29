@@ -662,6 +662,21 @@ impl Gate {
             .or_stricter(withdrawn)
     }
 
+    /// They would hear of a press, or somebody would look at their window for it, only because nobody could say what it
+    /// presses when it was checked. The lines before it have run since then, and what they brought may have a name.
+    pub fn wants_a_name(&self, cmd: &Command, checked: &Verdict) -> bool {
+        let (does, on, asked) = (checked.does.as_ref(), checked.target.as_deref(), self.user.asked_for());
+        if checked.action == Action::Deny || !uses_a_button(cmd) || !is_unseen(cmd, on) {
+            return false;
+        }
+        let held = self.down(&BTreeSet::new());
+        let hears = || self.costs(cmd, &asked, does, on, &held) || self.asks_to_send(cmd, &asked, does, on, &held);
+        let runs = || does.is_some_and(|does| asked.covers(does, false)) && !hears();
+        let is_let_go = asked.lets_unseen() && self.keyboard.stands() != Stands::Message;
+        let looks = asked.wants_it_sent() && !self.settings.may.sends && !is_let_go;
+        looks || checked.action == Action::Confirm && !runs()
+    }
+
     /// What a press that nobody can name does was told ahead by what they asked for. By now it is known whether
     /// something is there to go out: then it may send that, and else it sends nothing. A yes gives leave for either,
     /// and is no reason to think of the one.
