@@ -242,10 +242,14 @@ pub(crate) const AGREES: &[&str] = &[
     "confirm(?:s|ing)?|accept|agree|approve|authori[sz]e|sign|finish|done|ok|okay|yes",
     "confirmar?|confirmo|aceptar?|acepto|aprobar|autorizar|firmar|finalizar|realizar|terminar|hecho|hacer|sí",
     // French, German, Portuguese, Russian
-    "confirmer|valider|accepter|signer|autoriser|oui|bestätigen|akzeptieren|freigeben|ja|aprovar|assinar|concluir|sim",
-    "подтвердить|принять|подписать|да",
+    "confirmer|valider|accepter|signer|approuver|autoriser|oui",
+    "bestätigen|akzeptieren|unterschreiben|genehmigen|freigeben|ja|aprovar|assinar|concluir|sim",
+    "подтвердить|принять|подписать|одобрить|авторизовать|да",
+    // Italian, Dutch, Polish, Greek, Vietnamese: what signs. The rest goes by its whole name.
+    "approva|autorizza|goedkeuren|ondertekenen|zatwierdź|podpisz|έγκριση|υπογραφή|phê duyệt|ký",
     // Arabic, Hindi, Chinese, Japanese, Korean
     "تأكيد|تاكيد|موافق|पुष्टि करें|确认|確認|確定|同意|確定する|확인|동의",
+    "توقيع|اعتماد|हस्ताक्षर करें|स्वीकृत करें|批准|授权|授權|签署|簽署|承認する|署名する|승인|서명",
 ];
 
 /// A button that lets somebody or something do more than before: "Allow", "Authorize Acme", "Grant access". Whole words.

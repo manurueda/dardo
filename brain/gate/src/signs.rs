@@ -10,7 +10,7 @@ use regex::Regex;
 use crate::linear::{IGNORE_CASE, build};
 use crate::misread::has_money;
 use crate::word_tables::{CURRENCIES, CURRENCY_SIGNS, signs as tables};
-use crate::words::{any_of, as_read, confirms, has, orders};
+use crate::words::{agrees_to_more, any_of, as_read, has, orders};
 
 /// An app tells no more characters than this of a text in a window.
 const CUT: usize = 120;
@@ -42,7 +42,7 @@ fn has_a_price(text: &str) -> bool {
 
 /// It says so itself, or the dialog that it is in does.
 pub(crate) fn asks_for_money(on: &Element) -> bool {
-    on.names().into_iter().any(is_for_money) || is_about_money(&dialog_of(on))
+    on.names().into_iter().any(is_for_money) || is_for_money(&dialog_of(on))
 }
 
 /// The same, or what is in it or around it does: the words of a page have no name, and are what they hold. "Confirm" is
@@ -52,7 +52,7 @@ pub(crate) fn shows_money(on: &Element) -> bool {
     let around = [&on.value, &on.ancestor, &on.first_text, &on.layer];
     let is_one = |text: &String| is_for_money(text) || text.chars().count() >= CUT;
     let is_untold = on.hidden.is_some() || dialog_of(on).ends_with('…');
-    asks_for_money(on) || around.into_iter().any(is_one) || confirms(on.name()) || is_untold
+    asks_for_money(on) || around.into_iter().any(is_one) || agrees_to_more(on.name()) || is_untold
 }
 
 fn is_for_money(name: &str) -> bool {

@@ -162,6 +162,17 @@ pub(crate) fn confirms(name: &str) -> bool {
     by_whole_name(name) == Does::Confirms
 }
 
+/// It agrees to more than a step: "Confirm", "Sign", "Yes, confirm pickup". "OK", "Accept all" and "Agree and continue"
+/// stand on every page.
+pub(crate) fn agrees_to_more(name: &str) -> bool {
+    static YES: LazyLock<Regex> = LazyLock::new(|| build(&format!(r"^(?:{})\b\W+", tables::signs::YES)));
+    static STEPS: LazyLock<Regex> = LazyLock::new(|| build(&tables::signs::STEPS.join("|")));
+    let text = as_read(name);
+    let what = YES.replace(&text, "");
+    let is_step = |words: String| does(&words) == Does::Agrees || STEPS.is_match(&words);
+    agrees(&what) && !only_words(&what).is_none_or(is_step)
+}
+
 /// What a button does whose name is just that, its shortcut and an amount.
 fn by_whole_name(name: &str) -> Does {
     only_words(name).map_or(Does::Nothing, |name| does(&name))

@@ -105,7 +105,6 @@ fn presses(cmd: &Command) -> bool {
 /// languages than the words of a sentence.
 fn risky_target<'a>(cmd: &Command, element: &'a Arc<Element>, asked: &AskedFor) -> Option<Asks<'a>> {
     let names = element.names();
-    let is_beside_it = has_an_amount(&element.dialog) || names.iter().any(|name| has_an_amount(name));
     let Meant {
         on,
         pays_nothing,
@@ -141,7 +140,7 @@ fn risky_target<'a>(cmd: &Command, element: &'a Arc<Element>, asked: &AskedFor) 
     let has_said_it = [Effect::Deletes, Effect::Leaves]
         .iter()
         .any(|does| by_dialog.contains(does));
-    let may_pay = || !pays_nothing && (is_beside_it || asked.speaks_of_paying()) && may_pay(element, asked);
+    let may_pay = || !pays_nothing && may_pay(element, asked);
     if is_the_next_try || !has_said_it && may_pay() {
         by_name.insert(Effect::Pays);
     }
@@ -163,7 +162,7 @@ fn risky_target<'a>(cmd: &Command, element: &'a Arc<Element>, asked: &AskedFor) 
 /// table that somebody books has neither.
 fn may_pay(element: &Element, asked: &AskedFor) -> bool {
     let names = element.names();
-    let costs = asked.may_cost();
+    let costs = || asked.may_mean_to_pay();
     let is_on_it = names.iter().any(|name| has_an_amount(name));
     let is_beside_it = is_on_it || has_an_amount(&element.dialog);
     let kind = element.kind();
@@ -176,12 +175,12 @@ fn may_pay(element: &Element, asked: &AskedFor) -> bool {
         // "Rent a nice bike, $5" is a link to a page. "Order" is one, too, without a price.
         let has_its_price = is_on_it && (is_button || more <= 2) || is_beside_it && more == 0;
         // A row "Rent, $800" is of a bank.
-        let is_pressed = is_button || kind == "link" || costs;
-        has_its_price && is_pressed || asked.speaks_of_paying() && is_button && more <= 1
+        let is_pressed = is_button || kind == "link";
+        has_its_price && (is_pressed || costs()) || is_button && more <= 1 && (asked.speaks_of_paying() || costs())
     };
     let is_the_last_word = is_beside_it || !is_about_cookies(element, asked);
     let pays = |name: &str| {
-        let may_agree = agrees(name) && (has_an_amount(name) || costs && is_the_last_word);
+        let may_agree = agrees(name) && (has_an_amount(name) || is_the_last_word && costs());
         may_agree || confirms(name) && is_beside_it || orders_it(name)
     };
     names.iter().copied().any(pays)

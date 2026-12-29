@@ -93,8 +93,9 @@ impl Gate {
         let Some(on) = checked.target.as_deref() else {
             return false;
         };
-        let costs =
-            checked.action == Action::Confirm && asked.may_cost() && asked.costs(checked.does.as_ref(), Some(on));
+        let costs = checked.action == Action::Confirm
+            && asked.may_mean_to_pay()
+            && asked.costs(checked.does.as_ref(), Some(on));
         // There it is the words that do it, whatever stands around them.
         let runs_words = self.is_command(Some(on)) == Some(true) || takes_requests(on);
         let line = self.keyboard.run_by(cmd, held);

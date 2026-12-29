@@ -517,7 +517,8 @@ impl Gate {
                 }
             };
             verdict.let_go = action == Action::Allow;
-            if verdict.let_go && !question.by_itself {
+            // A yes to write it is none to send it.
+            if verdict.let_go && !question.by_itself && !self.user.asked_for().said_not_to_send() {
                 self.agree_to(cmd, verdict.target.as_deref());
             }
             if verdict.let_go {
@@ -743,7 +744,7 @@ impl Gate {
         let hears = || self.costs(cmd, &asked, does, on, &held) || self.asks_to_send(cmd, &asked, does, on, &held);
         let runs = || does.is_some_and(|does| asked.covers(does, false)) && !hears();
         let is_let_go = asked.lets_unseen() && self.keyboard.stands() != Stands::Message;
-        let looks = asked.wants_it_sent() && !self.settings.may.sends && !is_let_go;
+        let looks = asked.speaks_of_sending() && !self.settings.may.sends && !is_let_go;
         looks || asked.is_in_doubt() || checked.action == Action::Confirm && !runs()
     }
 
@@ -753,7 +754,7 @@ impl Gate {
     async fn as_it_stands(&self, cmd: &Command, verdict: Verdict) -> Verdict {
         let asked = self.user.asked_for();
         let is_in_its_turn = verdict.action != Action::Deny && !verdict.lets_go && self.has_finished();
-        if !is_in_its_turn || !asked.wants_it_sent() || !is_unseen(cmd, verdict.target.as_deref()) {
+        if !is_in_its_turn || !asked.speaks_of_sending() || !is_unseen(cmd, verdict.target.as_deref()) {
             return verdict;
         }
         match self.may_go_out(cmd, &asked).await {

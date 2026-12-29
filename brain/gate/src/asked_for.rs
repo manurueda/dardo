@@ -450,6 +450,16 @@ impl AskedFor {
         self.effects().is_some_and(|wants| wants.contains(&Effect::Sends))
     }
 
+    /// They named it: "write to Ana, but don't send it". A "wait" alone does not.
+    pub(crate) fn said_not_to_send(&self) -> bool {
+        self.wants.refused.contains(&Effect::Sends)
+    }
+
+    /// Whether something goes out matters to them, whichever way.
+    pub(crate) fn speaks_of_sending(&self) -> bool {
+        self.wants_it_sent() || self.said_not_to_send()
+    }
+
     /// What they want without what only a yes lets go: of a line that nobody can name it is all that it may do.
     pub(crate) fn named(&self) -> Option<Effects> {
         self.is_theirs.then(|| self.wants.named())
@@ -491,6 +501,19 @@ impl AskedFor {
     /// The request is for something that costs, whoever wrote it. That is no yes to it.
     pub fn may_cost(&self) -> bool {
         self.wants_any(Effect::Pays)
+    }
+
+    /// The same, or they spoke of paying and nobody can tell whether they want it: "I forgot to pay the rent, can you
+    /// see to it?", or "compré" from a speech model that puts accents where it likes. Never for words that are written.
+    pub(crate) fn may_mean_to_pay(&self) -> bool {
+        let pays = |line: &str| {
+            let mut both = Both::default();
+            let line = NOTHING_OF_IT.replace_all(line, "$buys ");
+            CLAUSE.split(&line).for_each(|clause| both.read(clause.trim()));
+            both.wanted.effects.contains(&Effect::Pays)
+        };
+        let names_it = || self.said.lines().any(pays) || !pays_elsewhere(&self.said).is_empty();
+        self.may_cost() || !self.moves_a_file() && (self.wants.speaks_of_money || names_it())
     }
 
     /// The same, or they said not to pay, as in "fill the cart, but don't order it". A
@@ -556,7 +579,9 @@ impl AskedFor {
         let is_a_message = |on: &Element| is_mail(on) || on.names().into_iter().any(is_for_a_message);
         let is_free = |on: &Element| is_search(on) || sends_more && is_a_message(on);
         let may_pay = |does: &Effects| does.contains(&Effect::Sends) && !on.is_some_and(is_free);
-        does.is_some_and(|does| does.contains(&Effect::Pays)) || self.may_cost() && does.is_none_or(may_pay)
+        let lets_it_go = |on: &Element| crate::words::agrees(on.name()) && self.may_mean_to_pay();
+        let costs = || self.may_cost() || on.is_some_and(lets_it_go);
+        does.is_some_and(|does| does.contains(&Effect::Pays)) || costs() && does.is_none_or(may_pay)
     }
 
     /// Whether they said this themselves, as the password that it is. It is no sentence, so

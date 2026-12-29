@@ -52,10 +52,10 @@ pub(crate) fn says_what_has_the_keys(on: &Element) -> bool {
 /// has begun to write: every page has a field.
 pub(crate) fn may_go_out(listed: &[Element], is_wanted: bool) -> bool {
     let is_there = |field: &Element| {
-        let (is_begun, is_message) = (is_begun(slice::from_ref(field)), is_for_somebody(field));
+        let is_begun = is_begun(slice::from_ref(field));
         match is_wanted {
-            true => is_begun || is_message,
-            false => is_begun && is_message,
+            true => is_begun || Stands::into(Some(field)) == Stands::Message,
+            false => is_begun && is_for_somebody(field),
         }
     };
     let mut fields = listed.iter().filter(|on| takes_a_message(on) && !is_terminal(on));
