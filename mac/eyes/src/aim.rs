@@ -182,7 +182,7 @@ impl<C: Camera> Aim<C> {
                 let windows = windows_of(app.pid, &all);
                 let display = display_of(&windows, &displays).or(main)?;
                 let view = View::of_app(app.pid, &windows, display, self.longest)?;
-                Some((view.without(over_the_screen(app.pid, &all)), Some((app, process))))
+                Some((view.without(left_out(app.pid, &all, &*self.desk)), Some((app, process))))
             }
         }
     }
@@ -210,7 +210,7 @@ impl<C: Camera> Aim<C> {
             Some(app) => {
                 let windows = windows_of(app.pid, &all);
                 let view = shown.view.follow(app.pid, &windows, &displays, self.longest);
-                (view.without(over_the_screen(app.pid, &all)), Some(windows))
+                (view.without(left_out(app.pid, &all, &*self.desk)), Some(windows))
             }
             None => {
                 let same = displays.iter().find(|display| display.id == shown.view.display.id);
@@ -294,12 +294,29 @@ fn shown_of_us(own: &OwnWindows, windows: &[Window]) -> BTreeSet<u32> {
     drawings.chain(like_any_other.map(|window| window.id)).collect()
 }
 
-/// What a picture of that app alone does not have: when it is Dardo itself, all
-/// that it shows over the screen.
-fn over_the_screen(pid: i32, windows: &[Window]) -> BTreeSet<u32> {
-    let its_own = windows.iter().filter(|window| window.pid == pid);
-    let over = its_own.filter(|window| window.is_overlay() || window.is_our_tip());
-    over.map(|window| window.id).collect()
+/// What a picture of that app alone does not have, though the camera takes it for the same app: the windows of a second
+/// copy of it, and when it is Dardo itself, all that it shows over the screen. A window of another app would come into the
+/// picture if it stood here, so the same name is not enough.
+fn left_out(pid: i32, windows: &[Window], desk: &dyn Desk) -> BTreeSet<u32> {
+    let its_own = windows.iter().find(|window| window.pid == pid);
+    let name = its_own.map(|window| &window.owner);
+    let is_namesake = |window: &Window| window.pid != pid && name == Some(&window.owner);
+    // All apps are asked for only when there is one.
+    let apps = if windows.iter().any(is_namesake) {
+        desk.apps()
+    } else {
+        vec![]
+    };
+    let bundle = |pid| {
+        let app = apps.iter().find(|app| app.pid == pid);
+        app.and_then(|app| app.bundle.as_ref())
+    };
+    let is_copy = |window: &Window| is_namesake(window) && bundle(pid).is_some() && bundle(window.pid) == bundle(pid);
+    let over_the_screen = |window: &Window| window.pid == pid && (window.is_overlay() || window.is_our_tip());
+    let all = windows
+        .iter()
+        .filter(|window| is_copy(window) || over_the_screen(window));
+    all.map(|window| window.id).collect()
 }
 
 /// Whether a window of Dardo itself is open that this view should not have.
