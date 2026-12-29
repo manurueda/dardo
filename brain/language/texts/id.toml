@@ -100,6 +100,22 @@ tokens_cached = "{tokens} dari yang dibaca berasal dari cache."
 tokens_price = "Menurut harga API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "Menurut harga API. Sudah termasuk dalam paket Anda."
+# en: Not working
+not_working = "Tidak berfungsi"
+# en: Signed out of {name}
+signed_out = "Belum masuk ke {name}"
+# en: Claude Code is missing
+no_claude = "Claude Code belum ada"
+# en: Installing Claude Code
+installing = "Menginstal Claude Code"
+# en: Some apps are not allowed
+some_apps = "Ada app tanpa izin"
+# en: The lid is closed
+lid = "Mac tertutup"
+# en: Open the lid or connect a microphone
+lid_alone = "Buka Mac atau sambungkan mikrofon"
+# en: Change microphone
+change_microphone = "Ganti mikrofon"
 
 [light]
 # en: Lit: I hear you
@@ -661,6 +677,18 @@ are_of_macos = "macOS memakai {keys} untuk {does}."
 dictates = "macOS memulai Dikte bawaannya dengan Control dua kali. Pilih tombol lain, atau matikan fitur itu di Pengaturan Sistem > Papan Ketik."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "App lain memakai {keys}. Pilih tombol lain."
+# en: These keys are taken
+not_free = "Tombol ini sudah dipakai"
+# en: macOS uses {keys}
+macos_has_them = "macOS memakai {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo sudah memakai {keys}"
+# en: Press another key with them
+needs_another = "Tekan juga tombol lain"
+# en: Esc stops everything
+esc_stops = "Esc menghentikan semuanya"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "Tambahkan ⌃, ⌥, atau ⌘"
 
 [keys.names]
 # en: Control

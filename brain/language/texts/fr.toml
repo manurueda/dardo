@@ -102,6 +102,22 @@ tokens_cached = "Sur ce qu’il a lu, {tokens} venaient du cache."
 tokens_price = "Aux prix de l’API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "Aux prix de l’API. C’est compris dans votre abonnement."
+# en: Not working
+not_working = "En panne"
+# en: Signed out of {name}
+signed_out = "Déconnecté de {name}"
+# en: Claude Code is missing
+no_claude = "Il manque Claude Code"
+# en: Installing Claude Code
+installing = "Installation de Claude Code"
+# en: Some apps are not allowed
+some_apps = "Apps non autorisées"
+# en: The lid is closed
+lid = "Couvercle fermé"
+# en: Open the lid or connect a microphone
+lid_alone = "Ouvrez le couvercle ou connectez un micro"
+# en: Change microphone
+change_microphone = "Changer de micro"
 
 [light]
 # en: Lit: I hear you
@@ -671,6 +687,18 @@ are_of_macos = "macOS utilise {keys} pour {does}."
 dictates = "Avec Contrôle deux fois, macOS lance sa propre dictée. Choisissez d’autres touches, ou désactivez ce raccourci dans Réglages Système > Clavier."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Une autre app utilise {keys}. Choisissez d’autres touches."
+# en: These keys are taken
+not_free = "Ces touches sont prises"
+# en: macOS uses {keys}
+macos_has_them = "macOS utilise {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo utilise déjà {keys}"
+# en: Press another key with them
+needs_another = "Appuyez aussi sur une autre touche"
+# en: Esc stops everything
+esc_stops = "Esc arrête tout"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "Ajoutez ⌃, ⌥ ou ⌘"
 
 [keys.names]
 # en: Control

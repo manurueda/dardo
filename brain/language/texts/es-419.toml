@@ -294,6 +294,12 @@ stops = "Esc sirve para detenerlo: Esc dos veces siempre detiene todo."
 would_type = "Agrega ⌃, ⌥ o ⌘ para que no se active mientras escribes."
 # en: macOS starts its own dictation with Control twice. Pick other keys, or turn that off in System Settings > Keyboard.
 dictates = "Con Control dos veces, macOS abre su propio dictado. Elige otras teclas, o desactívalo en Configuración del Sistema > Teclado."
+# en: Press another key with them
+needs_another = "Presiona otra tecla con ellas"
+# en: Esc stops everything
+esc_stops = "Esc detiene todo"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "Agrega ⌃, ⌥ o ⌘"
 
 [keys.names]
 # en: Page Up

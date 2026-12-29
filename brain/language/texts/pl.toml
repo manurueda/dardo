@@ -103,6 +103,22 @@ tokens_cached = "{tokens} z tego, co przeczytał, pochodzi z pamięci podręcz
 tokens_price = "Według cen API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "Według cen API. Twój plan to obejmuje."
+# en: Not working
+not_working = "Nie działa"
+# en: Signed out of {name}
+signed_out = "Wylogowano z {name}"
+# en: Claude Code is missing
+no_claude = "Brakuje Claude Code"
+# en: Installing Claude Code
+installing = "Instaluje Claude Code"
+# en: Some apps are not allowed
+some_apps = "Niedozwolone aplikacje"
+# en: The lid is closed
+lid = "Pokrywa zamknięta"
+# en: Open the lid or connect a microphone
+lid_alone = "Otwórz pokrywę lub podłącz mikrofon"
+# en: Change microphone
+change_microphone = "Zmień mikrofon"
 
 [light]
 # en: Lit: I hear you
@@ -680,6 +696,18 @@ are_of_macos = "macOS używa {keys} do {does}."
 dictates = "Dwa razy Control włącza dyktowanie macOS. Wybierz inne klawisze albo wyłącz to w: Ustawienia systemowe > Klawiatura."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Inna aplikacja używa {keys}. Wybierz inne klawisze."
+# en: These keys are taken
+not_free = "Te klawisze są zajęte"
+# en: macOS uses {keys}
+macos_has_them = "macOS używa {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo już używa {keys}"
+# en: Press another key with them
+needs_another = "Naciśnij z nimi jeszcze inny klawisz"
+# en: Esc stops everything
+esc_stops = "Esc zatrzymuje wszystko"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "Dodaj ⌃, ⌥ lub ⌘"
 
 [keys.names]
 # en: Control

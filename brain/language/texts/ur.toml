@@ -105,6 +105,22 @@ tokens_cached = "جو پڑھے، ان میں سے {tokens} کیش میموری �
 tokens_price = "قیمت API کے نرخ پر ہے۔"
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "قیمت API کے نرخ پر ہے۔ یہ آپ کے پلان میں شامل ہے۔"
+# en: Not working
+not_working = "کام نہیں کر رہا"
+# en: Signed out of {name}
+signed_out = "ابھی {name} میں سائن ان نہیں"
+# en: Claude Code is missing
+no_claude = "یہاں Claude Code نہیں ہے"
+# en: Installing Claude Code
+installing = "اب Claude Code انسٹال ہو رہا ہے"
+# en: Some apps are not allowed
+some_apps = "کچھ ایپس کی اجازت نہیں"
+# en: The lid is closed
+lid = "ڈھکن بند ہے"
+# en: Open the lid or connect a microphone
+lid_alone = "ڈھکن کھولیں یا مائیکروفون لگائیں"
+# en: Change microphone
+change_microphone = "دوسرا مائیکروفون"
 
 [light]
 # en: Lit: I hear you
@@ -674,6 +690,18 @@ are_of_macos = "یہ بٹن ({keys}) macOS میں {does} کے لیے ہیں۔"
 dictates = "دو بار Control دبانے سے macOS اپنی ڈکٹیشن شروع کر دیتا ہے۔ دوسرے بٹن چنیں، یا اسے System Settings > Keyboard میں بند کریں۔"
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "کوئی اور ایپ {keys} استعمال کرتی ہے۔ دوسرے بٹن چنیں۔"
+# en: These keys are taken
+not_free = "یہ بٹن استعمال میں ہیں"
+# en: macOS uses {keys}
+macos_has_them = "یہ بٹن ({keys}) macOS کے ہیں"
+# en: Dardo uses {keys} already
+dardo_has_them = "یہ بٹن ({keys}) پہلے ہی Dardo کے ہیں"
+# en: Press another key with them
+needs_another = "ان کے ساتھ کوئی اور بٹن بھی دبائیں"
+# en: Esc stops everything
+esc_stops = "بٹن Esc سب کچھ روک دیتا ہے"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "ساتھ میں ⌃، ⌥ یا ⌘ شامل کریں"
 
 [keys.names]
 # en: Control

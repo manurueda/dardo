@@ -102,6 +102,22 @@ tokens_cached = "படித்ததில் {tokens} தற்காலி�
 tokens_price = "API விலைகளின்படி."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "API விலைகளின்படி. இது உங்கள் பிளானிலேயே அடங்கும்."
+# en: Not working
+not_working = "இயங்கவில்லை"
+# en: Signed out of {name}
+signed_out = "{name}: உள்நுழையவில்லை"
+# en: Claude Code is missing
+no_claude = "Claude Code இல்லை"
+# en: Installing Claude Code
+installing = "Claude Code இன்ஸ்டால் ஆகிறது"
+# en: Some apps are not allowed
+some_apps = "அனுமதி சில ஆப்களுக்கே"
+# en: The lid is closed
+lid = "Mac மூடியுள்ளது"
+# en: Open the lid or connect a microphone
+lid_alone = "Mac-ஐத் திறங்கள் அல்லது மைக் இணையுங்கள்"
+# en: Change microphone
+change_microphone = "வேறு மைக்"
 
 [light]
 # en: Lit: I hear you
@@ -671,6 +687,18 @@ are_of_macos = "{does} macOS {keys} பயன்படுத்துகிற�
 dictates = "Control-ஐ இரண்டு முறை அழுத்தினால் macOS தன் சொந்த டிக்டேஷனைத் தொடங்கும். வேறு விசைகளைத் தேர்ந்தெடுங்கள், அல்லது System Settings > Keyboard என்பதில் அதை அணைத்துவிடுங்கள்."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "வேறு ஒரு ஆப் {keys} பயன்படுத்துகிறது. வேறு விசைகளைத் தேர்ந்தெடுங்கள்."
+# en: These keys are taken
+not_free = "விசைகள் பயன்பாட்டில்"
+# en: macOS uses {keys}
+macos_has_them = "macOS பயன்படுத்துகிறது: {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo பயன்படுத்துகிறது: {keys}"
+# en: Press another key with them
+needs_another = "அவற்றுடன் வேறு விசையை அழுத்துங்கள்"
+# en: Esc stops everything
+esc_stops = "Esc எல்லாவற்றையும் நிறுத்தும்"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "⌃, ⌥ அல்லது ⌘ சேருங்கள்"
 
 [keys.names]
 # en: Control

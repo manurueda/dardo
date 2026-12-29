@@ -102,6 +102,22 @@ tokens_cached = "Del que ha llegit, {tokens} venien de la memòria cau."
 tokens_price = "A preus de l’API."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "A preus de l’API. Ho cobreix la teva subscripció."
+# en: Not working
+not_working = "No funciona"
+# en: Signed out of {name}
+signed_out = "Sense sessió a {name}"
+# en: Claude Code is missing
+no_claude = "Falta el Claude Code"
+# en: Installing Claude Code
+installing = "S’està instal·lant el Claude Code"
+# en: Some apps are not allowed
+some_apps = "Hi ha apps sense permís"
+# en: The lid is closed
+lid = "La tapa està tancada"
+# en: Open the lid or connect a microphone
+lid_alone = "Obre la tapa o connecta un micròfon"
+# en: Change microphone
+change_microphone = "Un altre micròfon"
 
 [light]
 # en: Lit: I hear you
@@ -671,6 +687,18 @@ are_of_macos = "El macOS fa servir {keys} per {does}."
 dictates = "Amb Control dues vegades, el macOS inicia el seu dictat. Tria altres tecles, o desactiva aquesta drecera a Configuració del Sistema > Teclat."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Una altra app fa servir {keys}. Tria altres tecles."
+# en: These keys are taken
+not_free = "Tecles ja ocupades"
+# en: macOS uses {keys}
+macos_has_them = "El macOS fa servir {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "El Dardo ja fa servir {keys}"
+# en: Press another key with them
+needs_another = "Prem també una altra tecla"
+# en: Esc stops everything
+esc_stops = "Esc ho atura tot"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "Afegeix-hi ⌃, ⌥ o ⌘"
 
 [keys.names]
 # en: Control

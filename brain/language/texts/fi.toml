@@ -102,6 +102,22 @@ tokens_cached = "Luetusta {tokens} tuli välimuistista."
 tokens_price = "API-hinnoin."
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "API-hinnoin. Tilauksesi kattaa sen."
+# en: Not working
+not_working = "Ei toimi"
+# en: Signed out of {name}
+signed_out = "Kirjauduttu ulos: {name}"
+# en: Claude Code is missing
+no_claude = "Claude Code puuttuu"
+# en: Installing Claude Code
+installing = "Asentaa Claude Codea"
+# en: Some apps are not allowed
+some_apps = "Osa apeista on estetty"
+# en: The lid is closed
+lid = "Kansi on kiinni"
+# en: Open the lid or connect a microphone
+lid_alone = "Avaa kansi tai liitä mikrofoni"
+# en: Change microphone
+change_microphone = "Vaihda mikrofoni"
 
 [light]
 # en: Lit: I hear you
@@ -671,6 +687,18 @@ are_of_macos = "{keys} on macOS:n käytössä: {does}."
 dictates = "macOS aloittaa oman sanelunsa, kun ctrl-näppäintä painetaan kahdesti. Valitse muut näppäimet tai laita sanelu pois päältä täällä: Järjestelmäasetukset > Näppäimistö."
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "Toinen appi käyttää jo näitä: {keys}. Valitse muut näppäimet."
+# en: These keys are taken
+not_free = "Näppäimet on varattu"
+# en: macOS uses {keys}
+macos_has_them = "macOS käyttää: {keys}"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo käyttää jo: {keys}"
+# en: Press another key with them
+needs_another = "Paina lisäksi toista näppäintä"
+# en: Esc stops everything
+esc_stops = "Esc pysäyttää kaiken"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "Lisää ⌃, ⌥ tai ⌘"
 
 [keys.names]
 # en: Control

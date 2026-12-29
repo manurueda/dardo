@@ -99,6 +99,22 @@ tokens_cached = "入力のうち{tokens}はキャッシュから読み込みま�
 tokens_price = "API料金で計算した金額です。"
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "API料金で計算した金額です。あなたのプランに含まれています。"
+# en: Not working
+not_working = "動いていません"
+# en: Signed out of {name}
+signed_out = "{name}へのサインインが必要"
+# en: Claude Code is missing
+no_claude = "Claude Codeがありません"
+# en: Installing Claude Code
+installing = "Claude Codeをインストール中"
+# en: Some apps are not allowed
+some_apps = "一部のアプリは使えません"
+# en: The lid is closed
+lid = "ふたが閉じています"
+# en: Open the lid or connect a microphone
+lid_alone = "ふたを開けるか、マイクをつないでください"
+# en: Change microphone
+change_microphone = "マイクを変更"
 
 [light]
 # en: Lit: I hear you
@@ -660,6 +676,18 @@ are_of_macos = "{keys}は、macOSが「{does}」に使っています。"
 dictates = "Controlキーを2回押すと、macOSの音声入力が始まります。ほかのキーを選ぶか、「システム設定」>「キーボード」でそのショートカットをオフにしてください。"
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "{keys}は、別のアプリが使っています。ほかのキーを選んでください。"
+# en: These keys are taken
+not_free = "使用中のキーです"
+# en: macOS uses {keys}
+macos_has_them = "{keys}はmacOSが使っています"
+# en: Dardo uses {keys} already
+dardo_has_them = "{keys}はもうDardoが使っています"
+# en: Press another key with them
+needs_another = "別のキーも一緒に押してください"
+# en: Esc stops everything
+esc_stops = "Escキーですべて止まります"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "⌃、⌥、⌘のどれかを加えてください"
 
 [keys.names]
 # en: Control

@@ -102,6 +102,22 @@ tokens_cached = "এটি যা পড়েছে, তার মধ্যে 
 tokens_price = "API-র দাম অনুযায়ী।"
 # en: At API prices. Your plan covers it.
 tokens_price_on_a_plan = "API-র দাম অনুযায়ী। এটি আপনার প্ল্যানের মধ্যেই পড়ে।"
+# en: Not working
+not_working = "কাজ করছে না"
+# en: Signed out of {name}
+signed_out = "{name}-এ সাইন ইন করা নেই"
+# en: Claude Code is missing
+no_claude = "Claude Code নেই"
+# en: Installing Claude Code
+installing = "Claude Code ইনস্টল হচ্ছে"
+# en: Some apps are not allowed
+some_apps = "কিছু অ্যাপের অনুমতি নেই"
+# en: The lid is closed
+lid = "ঢাকনা বন্ধ আছে"
+# en: Open the lid or connect a microphone
+lid_alone = "ঢাকনা খুলুন বা মাইক্রোফোন কানেক্ট করুন"
+# en: Change microphone
+change_microphone = "অন্য মাইক্রোফোন"
 
 [light]
 # en: Lit: I hear you
@@ -671,6 +687,18 @@ are_of_macos = "{does} জন্য macOS {keys} ব্যবহার করে
 dictates = "Control দুবার চাপলে macOS নিজের ডিক্টেশন চালু করে। অন্য বোতাম বেছে নিন, অথবা System Settings > Keyboard-এ সেটি বন্ধ করুন।"
 # en: Another app uses {keys}. Pick other keys.
 are_taken = "অন্য একটি অ্যাপ {keys} ব্যবহার করে। অন্য বোতাম বেছে নিন।"
+# en: These keys are taken
+not_free = "বোতামগুলো আগেই নেওয়া"
+# en: macOS uses {keys}
+macos_has_them = "macOS {keys} ব্যবহার করে"
+# en: Dardo uses {keys} already
+dardo_has_them = "Dardo আগেই {keys} ব্যবহার করে"
+# en: Press another key with them
+needs_another = "এগুলোর সঙ্গে আরেকটি বোতাম চাপুন"
+# en: Esc stops everything
+esc_stops = "Esc সবকিছু থামিয়ে দেয়"
+# en: Add ⌃, ⌥ or ⌘
+needs_one_of = "⌃, ⌥ বা ⌘ যোগ করুন"
 
 [keys.names]
 # en: Control
