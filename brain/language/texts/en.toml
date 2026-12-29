@@ -846,6 +846,36 @@ go_on.other = "I have sent {text} to {who} in {app} {count} times. Go on without
 # In place of the message, where its words are others each time. "what" is what it is about, in quotes: “today's sales”.
 new_words = "a text about {what}"
 
+# It waits until something on the computer is over, such as a download, a run of tests or the answer of Claude Code in a
+# terminal, and nobody can tell how long that takes: in a word, where the others have "Looking".
+watches = "Waiting"
+# What they read of it while it waits, also in the list of what goes on. "name" is an AI ("Claude"), or as below.
+waits_download = "I tell you when the download is done"
+waits_tests = "I tell you when the tests are done"
+waits = "I tell you when {name} is done"
+# The same when something is to be done then. "waits" is one of these three, and "then" what follows, in their own words,
+# as they would tell somebody to do it: “Open the film”.
+and_then = "{waits}. Then: {then}"
+# And once it is over and went well. "name" is an AI ("Claude").
+over_download = "The download is done"
+over_tests = "The tests are done"
+over = "{name} is done"
+# The same of what has no such name. Nobody reads it but an AI, who looks whether it is so.
+is_over = "It is over"
+# How that ended, where it did not go as they wanted or nobody can say more. "name" is the name of a file ("film.mp4"),
+# of a command ("cargo test") or of a tab ("Fix the tests").
+failed = "It ended with an error: {name}"
+cut_short = "It was stopped before its end: {name}"
+ended = "It is over: {name}"
+# An AI in a terminal works no more. It has finished, or it has a question, and from outside both look the same.
+rests = "It is done, or it asks you something: {name}"
+# It is not over, and does not get on: nothing of it has moved for ten minutes, or a download broke off. Dardo waits on.
+still = "It is stuck: {name}"
+# Several things go on, and Dardo cannot tell which one they mean. Under this stands a list of them with numbers.
+which = "Which one?"
+# What they want to wait for never ends by itself, as a server.
+endless = "This does not end by itself: {name}. What shall I wait for?"
+
 # What Dardo says before it does something, in one plain sentence, as somebody says it who is about to do it. Often it
 # only counts down to it, and this is all that they read. Where it has to wait for their yes, "asked" makes a question
 # of it.

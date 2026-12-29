@@ -1017,6 +1017,7 @@ version = "0.0.0"
 dependencies = [
  "base64",
  "dardo-data",
+ "dardo-ends",
  "dardo-gate",
  "dardo-instant",
  "dardo-kernel",

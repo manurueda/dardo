@@ -19,6 +19,7 @@ use dardo_live::{Finder, Listed};
 use dardo_picture::Picture;
 use dardo_planner::{AppNotes, Ids, Journal};
 use dardo_protocol::brain::{FrameMeta, Unread};
+use dardo_protocol::ends::AtWork;
 use dardo_protocol::media::decode;
 use futures_util::FutureExt;
 use futures_util::future::{LocalBoxFuture, ready};
@@ -324,6 +325,8 @@ pub struct App {
     pub stays_behind: Cell<bool>,
     /// The gray of an app that it is to show by itself. `None`: that has no window.
     pub alone: Cell<Option<u8>>,
+    /// What is at work on the computer and ends by itself.
+    pub at_work: RefCell<Vec<AtWork>>,
     /// The user says yes to every question, as soon as they see it.
     pub says_yes: Cell<bool>,
     /// Whether its card shows all of a question. `None`: it does not know what that is.
@@ -426,6 +429,9 @@ impl App {
                 let unread = self.unread.get();
                 let read = unread.is_none().then_some(true);
                 let told = json!({"query_id": data["query_id"], "elements": [], "unread": unread, "read": read});
+                self.place.client.listed(serde_json::from_value(told).unwrap());
+            } else if kind == "ax.query" && data["at_work"].is_string() {
+                let told = json!({"query_id": data["query_id"], "elements": [], "at_work": *self.at_work.borrow()});
                 self.place.client.listed(serde_json::from_value(told).unwrap());
             } else if kind == "ax.query" && data["fits"].is_string() {
                 let told = json!({"query_id": data["query_id"], "elements": [], "fits": self.fits.get()});
@@ -650,6 +656,7 @@ impl World {
             clicked: RefCell::default(),
             apps: RefCell::default(),
             tells_in: Cell::default(),
+            at_work: RefCell::default(),
             says_yes: Cell::default(),
             fits: Cell::new(Some(true)),
             draws: Cell::default(),

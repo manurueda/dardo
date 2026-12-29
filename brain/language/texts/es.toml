@@ -1163,6 +1163,39 @@ go_on.other = "Ya he enviado {count} veces {text} a {who} en {app}. ¿Sigo sin p
 # en: a text about {what}
 new_words = "algo sobre {what}"
 
+# en: Waiting
+watches = "Esperando"
+# en: I tell you when the download is done
+waits_download = "Te aviso cuando acabe la descarga"
+# en: I tell you when the tests are done
+waits_tests = "Te aviso cuando acaben las pruebas"
+# en: I tell you when {name} is done
+waits = "Te aviso cuando acabe {name}"
+# en: {waits}. Then: {then}
+and_then = "{waits}. Después: {then}"
+# en: The download is done
+over_download = "La descarga ha terminado"
+# en: The tests are done
+over_tests = "Las pruebas han terminado"
+# en: {name} is done
+over = "{name} ha terminado"
+# en: It is over
+is_over = "Ha terminado"
+# en: It ended with an error: {name}
+failed = "Ha acabado con un error: {name}"
+# en: It was stopped before its end: {name}
+cut_short = "Se ha parado antes de acabar: {name}"
+# en: It is over: {name}
+ended = "Ha acabado: {name}"
+# en: It is done, or it asks you something: {name}
+rests = "Ha terminado o te pregunta algo: {name}"
+# en: It is stuck: {name}
+still = "Se ha quedado parado: {name}"
+# en: Which one?
+which = "¿Cuál?"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "Esto no acaba solo: {name}. ¿A qué espero?"
+
 [asks]
 # en: Close this tab
 close_tab = "Cierro esta pestaña"

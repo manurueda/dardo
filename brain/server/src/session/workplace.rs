@@ -32,6 +32,7 @@ use super::client::Client;
 use super::floor::{Floor, Stop, Turn};
 use super::hands::RunHands;
 use super::refusal::Refusal;
+use super::repeating::Which;
 use super::reported::name;
 use super::screen::Screen;
 use super::steps::Shown;
@@ -67,6 +68,7 @@ pub struct Workplace {
     pub traces: Rc<Traces>,
     /// What was pressed to pay here and may be paid already, whoever pressed it.
     pub payments: Rc<Payments>,
+    pub which: Which,
     pub steps: Shown,
     /// The user was told why nothing comes to the front in Background.
     pub knows_behind: Cell<bool>,
@@ -102,6 +104,7 @@ impl Workplace {
                 reacts_within,
             ),
             payments: Rc::default(),
+            which: Which::default(),
             steps: Shown::default(),
             screen,
             board: Board::new(shared.ids.clone(), wire),

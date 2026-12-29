@@ -7,6 +7,7 @@ use dardo_protocol::brain::RepeatUntil;
 use dardo_repeat::{Wish, says_the_same};
 
 use super::on_the_clock;
+use super::watching::is_so;
 
 /// What they say yes to comes first, and when it ends comes last. It has to stand on its card as a whole: see
 /// [`Client::fits`](crate::session::client::Client::fits).
@@ -15,7 +16,7 @@ pub fn question(texts: &Texts, wish: &Wish, message: &Message) -> String {
     let Message { to, app, words } = message;
     let text = what_goes_out(texts, words);
     let time = texts.clock.how_often(wish.every);
-    let sees = wish.is.as_deref().map(|is| writing.quoted(is));
+    let sees = wish.is.as_ref().map(|_| writing.quoted(&is_so(texts, wish)));
     match (sees, wish.until()) {
         (Some(sees), _) if wish.then.is_some() && wish.always => says.send_each_so(app, &text, &sees, to),
         (Some(sees), _) if wish.then.is_some() => says.send_once_so(app, &text, &sees, to),
