@@ -2274,11 +2274,12 @@ fn a_page_that_turns_back_for_a_moment_is_not_missing() {
     assert_eq!(world.open("Sound settings", &everywhere(Mode::Drive)).map(drop), Ok(()));
 }
 
-/// The page turns once somebody has looked so often that it does not show.
-fn turns_after(desk: &FakeDesk, looks: usize, turned: Sender<Instant>) {
+/// The page turns once somebody has looked so often after that moment.
+fn turns_after(desk: &FakeDesk, moment: Instant, looks: u8, turned: Sender<Instant>) {
     desk.after_a_look(move |desk| {
         if looks > 0 {
-            return turns_after(desk, looks - 1, turned);
+            let looks = looks - u8::from(Instant::now() > moment);
+            return turns_after(desk, moment, looks, turned);
         }
         settings_at(desk, "Sound");
         turned.send(Instant::now()).unwrap();
@@ -2291,11 +2292,9 @@ fn a_page_that_takes_its_time_is_not_missing() {
     let mut world = world();
     world.settings_open();
     settings_at(&world.desk, "Bluetooth");
-    // It rests between two looks, so that many take longer than an app may take to show a window.
-    let looks = (0..).take_while(|n| *n * LOOK < SHOWS_WITHIN).count() + 10;
     let (turned, turns) = channel();
-    turns_after(&world.desk, looks, turned);
     let start = Instant::now();
+    turns_after(&world.desk, start + SHOWS_WITHIN + 20 * LOOK, 2, turned);
     let done = world.open("Sound settings", &everywhere(Mode::Drive)).unwrap();
     // What the next picture shows is the page, and not the one before.
     assert!(done.at > start + SHOWS_WITHIN && done.at < turns.recv().unwrap());
