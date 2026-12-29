@@ -185,7 +185,7 @@ pub const HOSTS: &[Provider] = &[
             "fireworks",
             "Fireworks",
             &["FIREWORKS_API_KEY"],
-            "https://docs.fireworks.ai/getting-started/quickstart",
+            "https://app.fireworks.ai/settings/users/api-keys",
         ),
         thinking: LOW,
         keeps: KEEPS_BY_NAME,
