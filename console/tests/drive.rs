@@ -584,7 +584,8 @@ fn with_the_keys_down_a_yes_takes_a_voice_too() {
 #[test]
 fn whoever_can_talk_reads_an_answer_once() {
     let mut nth = 0;
-    let told = talks("", &["DONE It is four."; 4], move |room, line| {
+    // The model puts stars around what matters most.
+    let told = talks("", &["DONE It is **four**."; 4], move |room, line| {
         nth += usize::from(line == "It is four.");
         match line {
             LISTENS => Some("what is two and two"),

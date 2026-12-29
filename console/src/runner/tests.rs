@@ -218,7 +218,7 @@ fn a_word_is_what_they_said_that_it_stands_for() {
     let computer = Computer::new(&["done \"All set\""]);
     let mut user = Script::new(["When I say briefing, read me the news", "briefing"]);
     assert_eq!(computer.run(&SYSTEM, &["--fake"], &mut user), Ok(()));
-    let told = ["Got it. Say **“briefing”** any time.", "Done", "Thinking…", "All set"];
+    let told = ["Got it. Say “briefing” any time.", "Done", "Thinking…", "All set"];
     assert!(user.told.ends_with(&told.map(String::from)), "{:?}", user.told);
 }
 

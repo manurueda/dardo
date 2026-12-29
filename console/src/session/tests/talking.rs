@@ -1340,6 +1340,24 @@ fn they_read_what_was_understood_and_what_came_of_it() {
     assert_eq!(ends(&mut they, "voice", "done"), ["Done"]);
 }
 
+/// The model puts stars around what matters most. The card of a Mac has it bold, and a terminal has only the words.
+#[test]
+fn of_an_answer_they_read_the_words_and_no_stars() {
+    let mut they = talking(Mode::Drive, true).converses();
+    for (text, reads) in [
+        ("**Yes**, it is paid.", "Yes, it is paid."),
+        ("- **10:00** Lunch\n- **11:00** Mail", "- 10:00 Lunch\n- 11:00 Mail"),
+        ("Type ls **/*.rs, or 2 ** 3 ** 2.", "Type ls **/*.rs, or 2 ** 3 ** 2."),
+    ] {
+        // Who hears them itself tells it in another way.
+        let transcript = json!({"role": "agent", "text": text, "final": true});
+        for (kind, data) in [(ev::SAY, json!({ "text": text })), (ev::LIVE_TRANSCRIPT, transcript)] {
+            they.say(kind, data);
+            assert_eq!(they.world.client.words(), [reads]);
+        }
+    }
+}
+
 /// Nobody could stop it any more.
 #[test]
 fn a_session_that_does_not_see_their_keys_any_more_ends() {

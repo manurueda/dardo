@@ -34,6 +34,7 @@ use self::talking::Talk;
 use crate::backend::Backends;
 use crate::link::{Link, Over};
 use crate::privacy::{CaptureScope, TargetBinding};
+use crate::runner::without_stars;
 use crate::safety::{Decision, InputArbiter, UserEvent, UserEventKind};
 use crate::voice::listening::News;
 
@@ -274,7 +275,7 @@ impl Client {
                     _ => self.leave_the_question(),
                 }
             }
-            BrainEvent::Say(say) => self.words.push(say.text.clone()),
+            BrainEvent::Say(say) => self.words.push(without_stars(&say.text)),
             BrainEvent::PlanUpdated(plan) if plan.is_asked_about() => self.words.extend_from_slice(&plan.steps),
             BrainEvent::ConfirmRequest(question) => self.asks(question),
             BrainEvent::AxQuery(query) => self.list(query)?,

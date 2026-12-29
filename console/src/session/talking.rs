@@ -20,7 +20,7 @@ use dardo_speech::is_mute;
 use tokio::sync::mpsc::error::TryRecvError;
 
 use super::{Client, UNSEEN};
-use crate::runner::THINKS;
+use crate::runner::{THINKS, without_stars};
 use crate::safety::InputArbiter;
 use crate::voice::Way;
 use crate::voice::ears::Ears;
@@ -522,7 +522,7 @@ impl Client {
                 }
                 Speaker::Agent => {
                     talk.is_told = true;
-                    self.words.push(text.clone());
+                    self.words.push(without_stars(text));
                 }
             },
             BrainEvent::Say(_) => talk.is_told = true,

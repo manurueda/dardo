@@ -380,8 +380,26 @@ pub fn without_keys(typed: &str) -> String {
     words.trim().into()
 }
 
+/// The model puts stars around what matters most. They show nothing in a terminal, so it has only the words.
+pub(crate) fn without_stars(text: &str) -> String {
+    let is_part = |sign: char| sign.is_ascii_alphanumeric();
+    let mut words = String::new();
+    let mut rest = text;
+    while let Some((before, after)) = rest.split_once("**") {
+        let bold = after.split_once("**").filter(|(bold, after)| {
+            let is_around = !before.ends_with(is_part) && !after.starts_with(is_part);
+            is_around && !bold.is_empty() && bold.trim() == *bold
+        });
+        // Else they stand for themselves, as in `ls **/*.rs`.
+        let (bold, after) = bold.unwrap_or(("**", after));
+        words.extend([before, bold]);
+        rest = after;
+    }
+    words + rest
+}
+
 fn last_note(notes: Option<Vec<String>>) -> Option<String> {
-    notes?.pop()
+    notes?.pop().map(|note| without_stars(&note))
 }
 
 /// With all that was tried, each on a line. `note`: tells also what the agent
