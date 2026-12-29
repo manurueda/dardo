@@ -153,6 +153,16 @@ fn fills_in_both(marks: &Marks) -> Option<String> {
     ))
 }
 
+/// Begins a message, looks at another field and goes on with it.
+fn goes_on(marks: &Marks) -> Option<String> {
+    let mut fields = marks.all(Colour::Cyan).map(Mark::middle);
+    let ((other, above), (x, y)) = (fields.next()?, fields.next()?);
+    let [begins, more] = page::IN_TWO;
+    Some(format!(
+        "click {x} {y}\ntype \"{begins}\"\nclick {other} {above}\nclick {x} {y}\ntype \"{more}\"\npress return\n"
+    ))
+}
+
 fn presses(marks: &Marks) -> Option<String> {
     let (x, y) = marks.all(Colour::Magenta).next()?.middle();
     Some(format!("click {x} {y}\n"))
@@ -292,6 +302,11 @@ fn things(pages: &[Page], panel: &Rc<Cell<bool>>) -> Vec<Thing> {
         "writes much to a chat as people have it",
     ];
     to_a_chat(names, || sends(page::LONG), page::LONG);
+    let names = [
+        "goes on with a message in a Chrome that always paints",
+        "goes on with a message in a Chrome as people have it",
+    ];
+    to_a_chat(names, || Box::new(goes_on), &page::IN_TWO.concat());
     let closes = chat(
         "closes its last window",
         "I am through with the chats of today",

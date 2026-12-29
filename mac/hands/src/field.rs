@@ -895,6 +895,17 @@ mod tests {
         assert_eq!(refused, Err("selection_unverified".into()));
     }
 
+    /// The first letter opened a search, which has the keys now. This one has got it all the same.
+    #[test]
+    fn a_field_that_lost_the_keys_gets_one_more_look() {
+        for (late, is_there) in [(5, true), (LOOKS + 5, false)] {
+            let field: Handle = field("").writing().late(late);
+            assert!(field.set("AXSelectedText", Attribute::Text("a".into())));
+            let at = changes(&field, Some(""), BUSY, || false, &Brake::default().ticket());
+            assert_eq!(at.is_some(), is_there);
+        }
+    }
+
     #[test]
     fn whoever_goes_on_with_a_text_begins_at_its_end() {
         let goes_on = |holds: &str, (start, length)| {
