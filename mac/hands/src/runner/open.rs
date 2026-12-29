@@ -98,10 +98,11 @@ impl Runner {
             Shows::NotYet if has_to_show && ticket.holds() => {
                 return Err(Refusal::saying(NotDone::OpenTimeout, NOTHING_YET).since(asked));
             }
+            // One that was there is not missing: on its way there, the window may turn back for a moment.
+            Shows::NotYet if ticket.holds() && page.is_some_and(|page| self.shows_another(opened.pid, page)) => {
+                return Err(Refusal::new(NotDone::OpenNotFound).since(asked));
+            }
             Shows::NotYet | Shows::AtOnce => {}
-        }
-        if ticket.holds() && page.is_some_and(|page| self.shows_another(opened.pid, page)) {
-            return Err(Refusal::new(NotDone::OpenNotFound).since(asked));
         }
         done.stayed_behind = !is_drive && app.is_none_or(|app| !self.is_front(app));
         match opening {

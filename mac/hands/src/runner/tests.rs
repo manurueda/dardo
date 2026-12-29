@@ -2256,6 +2256,24 @@ fn a_page_of_the_settings_has_opened_when_the_window_shows_it() {
     }
 }
 
+/// One that somebody has seen once.
+#[test]
+fn a_page_that_turns_back_for_a_moment_is_not_missing() {
+    let mut world = world();
+    world.settings_open();
+    settings_at(&world.desk, "Bluetooth");
+    let window = FakeElement::new("AXWindow")
+        .titled("Sound")
+        .taking(&["AXTitle"])
+        .late(1);
+    window.set("AXTitle", Attribute::Text("Bluetooth".into()));
+    let app = FakeElement::new("AXApplication").of(SETTINGS);
+    world
+        .desk
+        .describe(SETTINGS, app.with("AXWindows", Attribute::Elements(vec![window])));
+    assert_eq!(world.open("Sound settings", &everywhere(Mode::Drive)).map(drop), Ok(()));
+}
+
 /// The page turns once somebody has looked so often that it does not show.
 fn turns_after(desk: &FakeDesk, looks: usize, turned: Sender<Instant>) {
     desk.after_a_look(move |desk| {
