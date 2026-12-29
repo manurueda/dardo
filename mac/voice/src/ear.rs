@@ -40,8 +40,9 @@ const VOICE: i64 = ms(1_500);
 const ENOUGH: i64 = ms(500);
 /// The guess of how late it is stands out so much among all others when it is right.
 const SURE: f32 = 11.0;
-/// How often somebody is looked for.
+/// How often somebody is looked for, and how late its own voice is.
 const OFTEN: i64 = ms(80);
+const AGAIN: i64 = ms(500);
 /// They may have been speaking for so long when that is seen. All before was its own voice alone, and how that sounds
 /// here is known from no fewer moments than these.
 const NEW: i64 = ms(260);
@@ -134,6 +135,7 @@ pub struct Ear {
     /// itself.
     late: Option<i64>,
     was: Option<(i64, i64)>,
+    sought: i64,
     /// What is louder than this is no noise.
     quiet: f32,
     /// How loud its own voice is in the microphone, and how much of it stays.
@@ -167,6 +169,7 @@ impl Ear {
             end: 0,
             late: None,
             was: None,
+            sought: 0,
             quiet: FAINTEST,
             loud: UNHEARD,
             stays: STAYS,
@@ -338,9 +341,12 @@ impl Ear {
     /// Looks for its own voice in what is heard. Whether it is only now known how late that is.
     fn recognizes(&mut self) -> bool {
         let from = self.begin.max(self.now - VOICE);
-        if self.now - from < ENOUGH || self.is_quiet_since(from) {
+        // Once that is known it hardly changes.
+        let is_fresh = self.late.is_some() && self.held.is_none() && self.now - self.sought < AGAIN;
+        if is_fresh || self.now - from < ENOUGH || self.is_quiet_since(from) {
             return false;
         }
+        self.sought = self.now;
         let most = REACH as i64;
         let (own, heard) = (self.own_in(from - most, self.now), self.heard_in(from, self.now));
         let (late, sure) = self.echo.lateness(&own, &heard, most as usize);
@@ -379,7 +385,7 @@ impl Ear {
             levels,
             known,
             loud,
-        } = self.apart(from, late, alone);
+        } = self.apart(from, late, SPEECH, alone);
         self.loud = loud;
         let stay = |these: Range<usize>| {
             these
@@ -441,7 +447,7 @@ impl Ear {
             Some(late) => {
                 let moments = |from: i64| (self.since - from).max(0) as usize / HOP;
                 let is_enough = moments(from.max(self.begin + late)) >= FEWEST;
-                let apart = self.apart(from, late, if is_enough { moments(from) } else { usize::MAX });
+                let apart = self.apart(from, late, ALL, if is_enough { moments(from) } else { usize::MAX });
                 sound = self.echo.sound(&apart.others, sound.len());
                 (apart.levels, apart.known)
             }
@@ -497,10 +503,10 @@ impl Ear {
     }
 
     /// Tells what was heard since `from` apart. Its own voice was `alone` in the first moments.
-    fn apart(&self, from: i64, late: i64, alone: usize) -> Apart {
+    fn apart(&self, from: i64, late: i64, tones: Range<usize>, alone: usize) -> Apart {
         let moved = (late - EARLY as i64).max(0);
         let own = self.own_in(from - moved - LEAD as i64, self.now - moved);
-        let (others, known) = self.echo.others(&own, &self.heard_in(from, self.now), ALL, alone);
+        let (others, known) = self.echo.others(&own, &self.heard_in(from, self.now), tones, alone);
         let mut known = fading(groups(&known));
         let loud = highest(&known);
         known.iter_mut().for_each(|level| *level = level.max(loud - AUDIBLE));

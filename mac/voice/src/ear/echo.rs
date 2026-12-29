@@ -9,6 +9,8 @@ use dardo_protocol::media::RATE;
 use realfft::num_complex::{Complex32, Complex64};
 use realfft::{ComplexToReal, RealFftPlanner, RealToComplex};
 
+use crate::resample::{LANES, weigh};
+
 /// Sound is looked at in pieces of 32 ms, a new one every 8.
 pub const PIECE: usize = 768;
 pub const HOP: usize = 192;
@@ -190,51 +192,68 @@ impl Echo {
 }
 
 /// One tone: what is left of `heard` without the best mixture of the last moments of `own`, which the first `alone` of
-/// them say.
+/// them say. Nearly all that the ear costs is here, so it goes along the moments, many of them side by side.
 fn unexplained(own: &[Complex32], heard: &[Complex32], alone: usize) -> Vec<Complex32> {
-    let (re, im): (Vec<f32>, Vec<f32>) = own.iter().map(|cell| (cell.re, cell.im)).unzip();
-    let moments = || re.windows(TAPS).zip(im.windows(TAPS)).zip(heard);
-    let mut rest = heard.to_vec();
+    // With some silence after them, for the last ones that are taken side by side.
+    let parts = |cells: &[Complex32]| -> (Vec<f32>, Vec<f32>) {
+        let silence = [Complex32::ZERO; LANES];
+        cells.iter().chain(&silence).map(|cell| (cell.re, cell.im)).unzip()
+    };
+    let (own_re, own_im) = parts(own);
+    let (heard_re, heard_im) = parts(heard);
+    let (mut rest_re, mut rest_im) = (heard_re.clone(), heard_im.clone());
     let mut weights = vec![1.0; alone];
+    let (mut re, mut im) = (Vec::new(), Vec::new());
     for _ in 0..ROUNDS {
-        let (mut both_re, mut both_im) = ([[0.0; TAPS]; TAPS], [[0.0; TAPS]; TAPS]);
-        let (mut with_re, mut with_im) = ([0.0; TAPS], [0.0; TAPS]);
-        for (((re, im), heard), weight) in moments().zip(&weights) {
-            for tap in 0..TAPS {
-                let (a, b) = (weight * re[tap], weight * im[tap]);
-                for (((both_re, both_im), re), im) in both_re[tap].iter_mut().zip(&mut both_im[tap]).zip(re).zip(im) {
-                    *both_re += a * re + b * im;
-                    *both_im += a * im - b * re;
-                }
-                with_re[tap] += a * heard.re + b * heard.im;
-                with_im[tap] += a * heard.im - b * heard.re;
+        weights.resize(alone.next_multiple_of(LANES), 0.0);
+        let (mut both, mut with) = ([[Complex64::ZERO; TAPS]; TAPS], [Complex64::ZERO; TAPS]);
+        for (tap, with) in with.iter_mut().enumerate() {
+            let weigh = |row: &mut Vec<f32>, part: &[f32]| {
+                row.clear();
+                row.extend(part.iter().zip(&weights).map(|(part, weight)| part * weight));
+            };
+            weigh(&mut re, &own_re[tap..]);
+            weigh(&mut im, &own_im[tap..]);
+            for other in tap..TAPS {
+                both[tap][other] = alike([&re, &im], [&own_re[other..], &own_im[other..]]);
+                both[other][tap] = both[tap][other].conj();
             }
+            *with = alike([&re, &im], [&heard_re, &heard_im]);
         }
-        let number = |re: f32, im: f32| Complex64::new(f64::from(re), f64::from(im));
-        let mut both: [[_; TAPS]; TAPS] =
-            std::array::from_fn(|row| std::array::from_fn(|column| number(both_re[row][column], both_im[row][column])));
         let loud = (0..TAPS).map(|tap| both[tap][tap].re).sum::<f64>() / TAPS as f64;
         for (tap, row) in both.iter_mut().enumerate() {
             row[tap] += 1e-6 + 1e-3 * loud;
         }
-        let mix = solve(both, std::array::from_fn(|tap| number(with_re[tap], with_im[tap])));
-        let mix = mix.map(|part| (part.re as f32, part.im as f32));
-        for (((re, im), heard), rest) in moments().zip(&mut rest) {
-            let (mut sum_re, mut sum_im) = (0.0, 0.0);
-            for (((a, b), re), im) in mix.iter().zip(re).zip(im) {
-                sum_re += a * re - b * im;
-                sum_im += a * im + b * re;
+        rest_re.copy_from_slice(&heard_re);
+        rest_im.copy_from_slice(&heard_im);
+        for (tap, part) in solve(both, with).into_iter().enumerate() {
+            let (a, b) = (part.re as f32, part.im as f32);
+            let rest = rest_re.iter_mut().zip(&mut rest_im);
+            for (((rest_re, rest_im), re), im) in rest.zip(&own_re[tap..]).zip(&own_im[tap..]) {
+                *rest_re -= a * re - b * im;
+                *rest_im -= a * im + b * re;
             }
-            *rest = heard - Complex32::new(sum_re, sum_im);
         }
-        let mean = rest[..alone].iter().map(Complex32::norm_sqr).sum::<f32>() / alone as f32;
-        for (weight, rest) in weights.iter_mut().zip(&rest) {
-            *weight = 1.0 / (rest.norm_sqr() + 0.1 * mean + f32::MIN_POSITIVE);
+        weights.clear();
+        weights.extend(rest_re[..alone].iter().zip(&rest_im).map(|(re, im)| re * re + im * im));
+        let mean = weights.iter().sum::<f32>() / alone as f32;
+        for weight in &mut weights {
+            *weight = 1.0 / (*weight + 0.1 * mean + f32::MIN_POSITIVE);
         }
-        let all = weights.iter().sum::<f32>() / weights.len() as f32;
+        let all = weights.iter().sum::<f32>() / alone as f32;
         weights.iter_mut().for_each(|weight| *weight /= all);
     }
-    rest
+    let rest = rest_re.into_iter().zip(rest_im);
+    rest.take(heard.len()).map(|(re, im)| Complex32::new(re, im)).collect()
+}
+
+/// How alike two rows are, the first of them mirrored: as many cells of the other count as it has itself.
+fn alike([re, im]: [&[f32]; 2], [other_re, other_im]: [&[f32]; 2]) -> Complex64 {
+    let (both_re, both_im) = (
+        weigh(re, other_re) + weigh(im, other_im),
+        weigh(re, other_im) - weigh(im, other_re),
+    );
+    Complex64::new(both_re.into(), both_im.into())
 }
 
 /// `x` where `a * x = b`. `a` is the same mirrored and conjugated, and positive: no row has to change places.

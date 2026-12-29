@@ -10,7 +10,7 @@ const REACH: f64 = 24.0;
 const KEPT: f64 = 0.92;
 
 /// The processor adds this many side by side.
-const LANES: usize = 8;
+pub const LANES: usize = 8;
 
 pub struct Resampler {
     /// So many new samples for so many old ones.
@@ -81,7 +81,7 @@ fn sinc(x: f64) -> f64 {
     if x == 0.0 { 1.0 } else { (PI * x).sin() / (PI * x) }
 }
 
-fn weigh(sound: &[f32], weights: &[f32]) -> f32 {
+pub fn weigh(sound: &[f32], weights: &[f32]) -> f32 {
     let mut sums = [0.0; LANES];
     for (sound, weights) in sound.chunks_exact(LANES).zip(weights.chunks_exact(LANES)) {
         for ((sum, sound), weight) in sums.iter_mut().zip(sound).zip(weights) {
