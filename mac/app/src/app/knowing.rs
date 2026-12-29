@@ -3,6 +3,8 @@
 
 use std::collections::BTreeSet;
 use std::io;
+use std::sync::Arc;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use dardo_data::today;
 use dardo_kernel::config::{Book, Card};
@@ -12,6 +14,7 @@ use super::did::Did;
 use super::{App, knows_file, memory_file};
 use crate::memory::Memory;
 use crate::mind::Learned;
+use crate::view::Known;
 
 impl App {
     /// What the brain has learned of them since this was called last is kept. The answer: all that it may know now, and
@@ -28,8 +31,21 @@ impl App {
             self.change(|settings| (settings.words, settings.shortcuts, settings.to_do) = (words, shortcuts, to_do));
             self.keep(remembered);
         }
-        let knows = self.knows.as_mut().filter(|_| self.view.settings.memory)?;
-        let asleep = knows.asleep(self.mind.needed(), today());
+        let used = self.mind.needed();
+        let Some(knows) = self.knows.as_mut().filter(|_| self.view.settings.memory) else {
+            self.view.known = Arc::default();
+            return None;
+        };
+        let asleep = knows.asleep(&used, seconds());
+        let seen = &self.view.known;
+        let known = Known {
+            book: knows.book().clone(),
+            last: knows.last(),
+            asleep: asleep.clone(),
+        };
+        if **seen != known {
+            self.view.known = Arc::new(known);
+        }
         let known = given(knows.book(), today());
         // Their own file has all of it, so nobody has to hear why the other one cannot be written.
         let _ = self.tell_older(&asleep);
@@ -123,19 +139,48 @@ impl App {
             return;
         };
         let done = knows.learn(&given, &all, today(), texts);
-        if done.is_err() {
-            self.memory.stands_in(new_lines(&given, &all));
-            let _ = self.memory.save(&memory_file(&self.ports.places));
-        }
-        if self.saved(texts.notices.memory_not_saved, done) {
+        if self.has_learned(&given, &all, done) {
             self.show_what_is_kept(&given, &all);
         }
+    }
+
+    /// They changed it themselves, on the page where all of it stands. They see it there, so nothing says that it is kept.
+    pub(super) fn change_what_it_knows(&mut self, change: impl FnOnce(&mut Book)) {
+        // What they told the brain a moment ago is there first, and once: it is not to come back after this. And so is what
+        // they wrote by hand.
+        let known = self.learns_of_them();
+        self.mind.choose(&self.view.settings, known);
+        self.look_in_their_file();
+        let texts = self.shown();
+        let Some(knows) = &mut self.knows else {
+            return;
+        };
+        let before = knows.book().clone();
+        let done = knows.change(change, today(), texts);
+        let after = knows.book().clone();
+        self.has_learned(&before, &after, done);
+    }
+
+    /// `after` is known now, and until now it was `before`. Whether it is in their file, as `done` says.
+    fn has_learned(&mut self, before: &Book, after: &Book, done: io::Result<()>) -> bool {
+        if done.is_err() {
+            self.memory.stands_in(new_lines(before, after));
+            let _ = self.memory.save(&memory_file(&self.ports.places));
+        }
+        let is_there = self.saved(self.shown().notices.memory_not_saved, done);
         let count = |book: &Book| book.sentences.len() + book.cards.len();
-        if count(&all) > count(&given) {
+        if count(after) > count(before) {
             self.did(Did::ToldItMore);
         }
         self.look_at_what_it_knows();
+        is_there
     }
+}
+
+/// Since 1970.
+fn seconds() -> u64 {
+    let now = SystemTime::now().duration_since(UNIX_EPOCH);
+    now.unwrap_or_default().as_secs()
 }
 
 /// What `after` has more, or in other words.

@@ -114,7 +114,7 @@ impl Page {
 }
 
 /// "## Marta". Three of these signs begin nothing.
-fn name_of_a_card(line: &str) -> Option<String> {
+pub(crate) fn name_of_a_card(line: &str) -> Option<String> {
     let name = line.strip_prefix("##").filter(|name| !name.starts_with('#'))?;
     Some(squash(name)).filter(|name| !name.is_empty())
 }
@@ -149,9 +149,9 @@ pub(crate) fn part_of(line: &str) -> Option<(Part, &str)> {
     Some((*part, rest.trim()))
 }
 
-/// With a comma between them, as each language writes it.
-pub(crate) fn names_in(text: &str) -> impl Iterator<Item = String> {
-    text.split([',', '，', '、', '،'])
+/// With a comma between them, as each language writes it, or each on a line.
+pub fn names_in(text: &str) -> impl Iterator<Item = String> {
+    text.split([',', '，', '、', '،', '\n'])
         .map(squash)
         .filter(|name| !name.is_empty())
 }

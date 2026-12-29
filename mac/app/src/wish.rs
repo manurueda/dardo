@@ -1,5 +1,6 @@
 //! What the user wants, from the windows of the app.
 
+use dardo_kernel::config::Book;
 use dardo_protocol::brain::RepeatChange;
 use dardo_providers::{Pick, Provider};
 use dardo_system::Point;
@@ -22,6 +23,8 @@ pub enum Wish {
     /// To who gets what, as the view says it.
     Agree(bool),
     Change(Box<dyn FnOnce(&mut Settings) + Send>),
+    /// Of what they told it to remember, on the page where all of that stands.
+    Know(Box<dyn FnOnce(&mut Book) + Send>),
     /// What is missing of Claude Code: it comes, and then their browser opens
     /// so that they can sign in.
     Claude,

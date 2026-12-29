@@ -475,6 +475,7 @@ impl App {
             Wish::Again => self.try_again(),
             Wish::Agree(yes) => self.agree(yes),
             Wish::Change(change) => self.change(change),
+            Wish::Know(change) => self.change_what_it_knows(change),
             Wish::Claude => self.bring_claude(),
             Wish::AddToClaude => self.add_to_claude(),
             Wish::SeeOffers => self.look_at_offers(),

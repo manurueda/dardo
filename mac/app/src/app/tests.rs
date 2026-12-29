@@ -2,6 +2,7 @@
 
 mod account;
 mod bringing;
+mod by_hand;
 mod choosing;
 mod diary;
 mod hearing;

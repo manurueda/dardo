@@ -52,7 +52,7 @@ pub fn joined(mut there: Book, before: &Book, after: &Book, today: Date) -> Book
 }
 
 /// Each part that is another one than before.
-fn take_over(there: &mut Card, before: &Card, after: &Card) {
+pub(crate) fn take_over(there: &mut Card, before: &Card, after: &Card) {
     if before.also != after.also {
         there.also.clone_from(&after.also);
     }

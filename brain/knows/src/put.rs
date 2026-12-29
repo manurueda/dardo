@@ -15,7 +15,7 @@ const MOST_NAMES: usize = 8;
 const LONGEST_ADDRESS: usize = 300;
 const LONGEST_CARD: usize = 400;
 /// What ends a line, for one program or another: in their file each would begin a line of its own.
-const ENDS_OF_A_LINE: [char; 7] = ['\n', '\r', '\u{b}', '\u{c}', '\u{85}', '\u{2028}', '\u{2029}'];
+pub(crate) const ENDS_OF_A_LINE: [char; 7] = ['\n', '\r', '\u{b}', '\u{c}', '\u{85}', '\u{2028}', '\u{2029}'];
 
 /// What a model says of one name. `None`: it says nothing of that. What is empty is to be taken away.
 pub struct New {
@@ -91,7 +91,7 @@ impl New {
             ..Card::default()
         };
         let after = self.over(before.as_ref().unwrap_or(&none));
-        fits(book, at, &after)?;
+        fits(book, at, &after).map_err(|unfit| unfit.told())?;
         Ok(Change { at, before, after })
     }
 
@@ -113,7 +113,7 @@ impl New {
 }
 
 /// A line that is no beginning of a card, no list and no title.
-fn without_signs(line: &str) -> &str {
+pub(crate) fn without_signs(line: &str) -> &str {
     let mut line = line.trim();
     loop {
         let name = line.trim_start_matches('#');
@@ -130,7 +130,7 @@ fn without_signs(line: &str) -> &str {
     }
 }
 
-fn a_name(name: &str) -> Result<String, String> {
+pub(crate) fn a_name(name: &str) -> Result<String, String> {
     let name = squash(without_signs(&squash(name)));
     if name.is_empty() {
         return Err("a name is missing: write what they call it".into());
@@ -197,21 +197,56 @@ fn what_goes(before: &Card, after: &Card) -> Card {
     }
 }
 
+/// Why a card cannot stand there.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum Unfit<'a> {
+    /// Nothing is said of it.
+    Bare,
+    /// It has too many of them.
+    Names,
+    /// So many letters.
+    Long(usize),
+    Taken {
+        name: &'a str,
+        by: &'a Card,
+    },
+    /// All of them together are too long.
+    Full,
+}
+
+impl Unfit<'_> {
+    /// For the model.
+    fn told(&self) -> String {
+        match self {
+            Unfit::Bare => "nothing is said of it: write what they said it is".into(),
+            Unfit::Names => format!("that is too many names for one: {MOST_NAMES} besides the first at most"),
+            Unfit::Long(length) => format!(
+                "that is too long, {length} letters of {LONGEST_CARD}: say it in fewer words, or ask them what may go"
+            ),
+            Unfit::Taken { name, by } => format!(
+                "\"{name}\" is another one already: {}. Ask them which one they mean, or give this one a longer name",
+                by.told()
+            ),
+            Unfit::Full => {
+                "there is no room for more names: ask them which one may go, and forget that one first".into()
+            }
+        }
+    }
+}
+
 /// Whether this card can stand at that place.
-fn fits(book: &Book, at: usize, card: &Card) -> Result<(), String> {
+pub(crate) fn fits<'a>(book: &'a Book, at: usize, card: &'a Card) -> Result<(), Unfit<'a>> {
     if is_only_a_name(card) {
-        return Err("nothing is said of it: write what they said it is".into());
+        return Err(Unfit::Bare);
     }
     if card.also.len() > MOST_NAMES {
-        return Err(format!(
-            "that is too many names for one: {MOST_NAMES} besides the first at most"
-        ));
+        return Err(Unfit::Names);
     }
     let length = len(&card.told());
-    if length > LONGEST_CARD {
-        return Err(format!(
-            "that is too long, {length} letters of {LONGEST_CARD}: say it in fewer words, or ask them what may go"
-        ));
+    // They can have written more by hand. What gets shorter always fits.
+    let before = book.cards.get(at).map_or(0, |card| len(&card.told()));
+    if length > LONGEST_CARD && length > before {
+        return Err(Unfit::Long(length));
     }
     let others = || {
         (0..)
@@ -220,18 +255,13 @@ fn fits(book: &Book, at: usize, card: &Card) -> Result<(), String> {
             .map(|(_, card)| card)
     };
     for name in [&card.name].into_iter().chain(&card.also) {
-        if let Some(other) = others().find(|other| is_called(other, name)) {
-            return Err(format!(
-                "\"{name}\" is another one already: {}. Ask them which one they mean, or give this one a longer name",
-                other.told()
-            ));
+        if let Some(by) = others().find(|other| is_called(other, name)) {
+            return Err(Unfit::Taken { name, by });
         }
     }
-    // They can have written more by hand. What gets shorter always fits.
-    let before = book.cards.get(at).map_or(0, |card| len(&card.told()));
     let all: usize = others().map(|other| len(&other.told())).sum();
     match all + length > MOST_OF_CARDS && length > before {
-        true => Err("there is no room for more names: ask them which one may go, and forget that one first".into()),
+        true => Err(Unfit::Full),
         false => Ok(()),
     }
 }

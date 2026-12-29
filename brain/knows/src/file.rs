@@ -1,7 +1,7 @@
 //! The file where it lies on this computer. They can write in it at any moment, so what stands there is what counts, and
 //! nothing is ever written over what could not be read.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 use std::{fs, io, mem};
@@ -13,7 +13,7 @@ use dardo_language::{Date, Texts};
 use crate::ends::tidy;
 use crate::given::given;
 use crate::join::joined;
-use crate::needed::Needed;
+use crate::needed::{Last, Needed};
 use crate::offered::OFFERED;
 use crate::older::Older;
 use crate::page::Page;
@@ -99,8 +99,23 @@ impl Knows {
         let _ = self.look();
         let was = self.page.book.clone();
         self.page.book = joined(mem::take(&mut self.page.book), before, after, today);
+        self.write(&was, today, texts)
+    }
+
+    /// They change it themselves, where all of it stands: what is there now, whatever a brain was given.
+    pub fn change(&mut self, change: impl FnOnce(&mut Book), today: Date, texts: &Texts) -> io::Result<()> {
+        let _ = self.look();
+        let was = self.page.book.clone();
+        change(&mut self.page.book);
+        match self.page.book == was && !self.is_unsaved {
+            true => Ok(()),
+            false => self.write(&was, today, texts),
+        }
+    }
+
+    fn write(&mut self, was: &Book, today: Date, texts: &Texts) -> io::Result<()> {
         tidy(&mut self.page.book, today);
-        self.changes(&was);
+        self.changes(was);
         // There was no file, and there is nothing to write into one.
         if self.seen == Seen::Read(None) && self.page.book == Book::default() {
             return Ok(());
@@ -115,18 +130,25 @@ impl Knows {
         Ok(())
     }
 
-    /// Their words needed the cards with these names, and today is as good as now. The answer: those that nobody needed for
-    /// long.
-    pub fn asleep(&mut self, mut now: BTreeSet<String>, today: Date) -> BTreeSet<String> {
+    /// They named these cards, and `now` is as good as then, in seconds since 1970. The answer: those that nobody needed
+    /// for long.
+    pub fn asleep(&mut self, used: &BTreeSet<String>, now: u64) -> BTreeSet<String> {
         let path = self.path.with_extension("json");
         let read = || Needed::read(&fs::read_to_string(&path).unwrap_or_default());
         let needed = self.needed.get_or_insert_with(read);
-        now.append(&mut self.changed);
-        if needed.count(&self.page.book, &now, today) {
+        if needed.count(&self.page.book, used, &mem::take(&mut self.changed), now) {
             // Without it a card sleeps later, and nobody has to hear of that.
             let _ = private::replace(&path, needed.write().as_bytes());
         }
-        needed.asleep(today)
+        needed.asleep(now)
+    }
+
+    /// When each card was needed last, by its name. Nobody knows it before the first look at who sleeps.
+    pub fn last(&self) -> BTreeMap<String, Last> {
+        self.needed
+            .as_ref()
+            .map(|needed| needed.all().clone())
+            .unwrap_or_default()
     }
 
     /// They want all of it forgotten, and so also what no brain was given.
@@ -314,39 +336,65 @@ mod tests {
     #[test]
     fn a_card_sleeps_until_somebody_needs_it_or_changes_it() {
         let folder = Folder::new("- I walk\n## Marta\nMy partner\n## Nora\nMy sister\n## Theo\nHer son");
-        let days = folder.path().with_extension("json");
-        let none = BTreeSet::new;
+        let times = folder.path().with_extension("json");
         let names = |names: &[&str]| -> BTreeSet<String> { names.iter().map(|name| (*name).into()).collect() };
-        assert_eq!(folder.knows().asleep(none(), today()), none());
-        let spring = "2027-04-01".parse().unwrap();
+        let none = names(&[]);
+        let (now, spring) = (1_798_540_830, 1_798_540_830 + 95 * 86_400);
+        assert_eq!(folder.knows().asleep(&none, now), none);
         // The app has started again.
         let mut knows = folder.knows();
-        assert_eq!(knows.asleep(names(&["Marta"]), spring), names(&["Nora", "Theo"]));
+        assert_eq!(knows.last(), BTreeMap::new());
+        assert_eq!(knows.asleep(&names(&["Marta"]), spring), names(&["Nora", "Theo"]));
         folder.write("- I walk\n## Marta\nMy partner\n## Nora\nMy sister, in May\n## Theo\nHer son");
         knows.look().unwrap();
         assert_eq!(
-            knows.asleep(none(), spring),
+            knows.asleep(&none, spring),
             names(&["Theo"]),
             "they wrote there by hand"
         );
-        let written = fs::read_to_string(&days).unwrap();
-        assert_eq!(
-            written,
-            "{\n  \"Marta\": \"2027-04-01\",\n  \"Nora\": \"2027-04-01\",\n  \"Theo\": \"2026-12-28\"\n}\n"
-        );
-        // Not once more on the same day.
-        fs::remove_file(&days).unwrap();
-        assert_eq!(knows.asleep(names(&["Marta"]), spring), names(&["Theo"]));
-        assert!(!days.exists());
+        let last = |kept, used| Last { kept, used };
+        let all = [
+            ("Marta".into(), last(now, Some(spring))),
+            ("Nora".into(), last(spring, None)),
+            ("Theo".into(), last(now, None)),
+        ];
+        assert_eq!(knows.last(), BTreeMap::from(all));
+        // Nothing is written where nothing is new.
+        fs::remove_file(&times).unwrap();
+        assert_eq!(knows.asleep(&none, spring), names(&["Theo"]));
+        assert!(!times.exists());
         // A brain has something new of him, and Nora has gone.
         let before = knows.book().clone();
         let after = book("- I walk\n## Marta\nMy partner\n## Theo\nHer son, at school");
-        knows.learn(&before, &after, spring, ENGLISH).unwrap();
-        assert_eq!(knows.asleep(none(), spring), none());
-        assert!(!fs::read_to_string(&days).unwrap().contains("Nora"));
+        knows.learn(&before, &after, today(), ENGLISH).unwrap();
+        assert_eq!(knows.asleep(&none, spring), none);
+        assert!(!fs::read_to_string(&times).unwrap().contains("Nora"));
         Knows::delete(&folder.path()).unwrap();
-        assert!(!days.exists() && !folder.path().exists());
+        assert!(!times.exists() && !folder.path().exists());
         assert!(Knows::delete(&folder.path()).is_ok(), "there is nothing to delete");
+    }
+
+    /// On the page where all of it stands. What they wrote into the file a moment ago is there, and what nobody could write
+    /// is written with the next change.
+    #[test]
+    fn what_they_change_on_the_page_is_done_to_what_stands_there_now() {
+        let folder = Folder::new("# Mine\n- I walk\n## Marta\nMy partner\n");
+        let mut knows = folder.knows();
+        folder.write("# Mine\n- I walk\n## Marta\nMy partner\n## Nora\nMy sister\n");
+        let forgets = |book: &mut Book| book.cards.retain(|card| card.name != "Marta");
+        knows.change(forgets, today(), ENGLISH).unwrap();
+        assert_eq!(folder.text(), "# Mine\n\n- I walk\n\n## Nora\nMy sister\n");
+        let was = stamp(&folder.path()).unwrap();
+        knows.change(|_| {}, today(), ENGLISH).unwrap();
+        assert_eq!(stamp(&folder.path()).unwrap(), was, "nothing is another one");
+        // They have no file yet.
+        let empty = Folder(tempfile::tempdir().unwrap());
+        let mut knows = Knows::new(empty.path());
+        knows.change(|_| {}, today(), ENGLISH).unwrap();
+        assert!(!empty.path().exists());
+        let adds = |book: &mut Book| book.sentences.push("I walk".into());
+        knows.change(adds, today(), ENGLISH).unwrap();
+        assert_eq!(told(&empty.knows().page.book), ["I walk"]);
     }
 
     #[test]
