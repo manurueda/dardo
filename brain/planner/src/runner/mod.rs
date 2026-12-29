@@ -175,8 +175,14 @@ impl Runner {
                 if has_a_place(&cmd) {
                     // A line before it may have opened a dialog: the gate names
                     // what a click lands on from the newest table.
-                    self.look(&self.parts.ring.newest().unwrap_or_else(|| frame.clone()))
-                        .await;
+                    let newest = self.parts.ring.newest().unwrap_or_else(|| frame.clone());
+                    match cmd.verb {
+                        // A picture that is being painted never holds still, so
+                        // its table would come late for every stroke. The app is
+                        // asked about each of its places anyway.
+                        Verb::Trace(_) => drop(self.table.replace(self.parts.elements.read_for(&newest))),
+                        _ => self.look(&newest).await,
+                    }
                 }
                 let marks = Marks::at(self.parts.clock.now(), frame.t);
                 self.run(self.plan(cmd, &frame, marks), &frame).await;
