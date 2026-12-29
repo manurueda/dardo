@@ -296,6 +296,7 @@ gone by then, Dardo pays nothing and says so. When it costs something else, it a
 
 Speaking of money is no payment. What you bought, what something costs, and words for a chat, a mail, a
 note or an agent in your terminal go their usual way. That agent has to ask you itself before it pays.
+A button that agrees to something beside a price waits for “yes, pay” all the same.
 
 ### Three switches
 

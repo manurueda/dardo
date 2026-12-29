@@ -69,8 +69,10 @@ What counts, above all:
   could go out: a text that it wrote, a message that you have begun or, once you asked
   it to send something, any text and any open message. Then it asks: once for what you
   want, and again for each message that it writes. When nothing is there it presses
-  without a question, and so it does where the app does not list its fields and you did
-  not speak of sending. With **Send messages** on it asks about none of them.
+  without a question, and so it does where the app tells nothing of its window and you
+  did not speak of sending. An app that lists its buttons and not its box for a message
+  looks as if nothing were there. With **Send messages** on it asks about none of them,
+  unless you said not to send what it wrote.
 - **Words that it missed.** Dardo can hear that you said something and not know what, or
   hear a "no" and not know to what. What you had asked for goes on then, and it asks
   before the next thing that sends, deletes, pays, closes or saves, and before it
@@ -110,16 +112,18 @@ What counts, above all:
   compare the picture. With **Pay** turned on in the settings, what you asked it to pay
   happens after three seconds, or as many as you chose, unless you say anything but a
   yes. With "Ask me" that switch does not count. Dardo knows that something costs money
-  by the words of the button and of the question around it. When you asked it to buy or
-  to pay, a price, a basket or a card in sight in that window is enough, and so is a
-  window, or a long text in it, that it cannot read to the end. A button that hides that
-  it pays looks like any other when you never spoke of buying, or when its window shows
-  nothing of that kind: a price that you would have to scroll to is not in sight. What it
-  costs is read from the button and its question, and not from the rest of the page: look
-  at the total yourself. What it writes for you in a chat, a mail or a note, or to a
-  program in a terminal, pays nothing by itself and waits for no yes to money: an agent
-  that reads it there and can pay has to ask you. A command that pays still waits for your
-  yes, and so does a yes that Dardo would give to a program that wants to pay.
+  by the words of the button and of the question around it. When you spoke of buying or
+  paying, a price, a basket or a card in sight in that window is enough, and so is a
+  button that says what it agrees to, such as "Confirm pickup" or "Sign", and a window,
+  or a long text in it, that it cannot read to the end. A button that hides that it pays
+  looks like any other when you never spoke of buying, or when it says only "OK",
+  "Accept" or "Continue" and its window shows nothing of that kind: a price that you would
+  have to scroll to is not in sight. What it costs is read from the button and its
+  question, and not from the rest of the page: look at the total yourself. What it writes
+  for you in a chat, a mail or a note, or to a program in a terminal, pays nothing by
+  itself and waits for no yes to money: an agent that reads it there and can pay has to
+  ask you. A command that pays still waits for your yes, and so does a yes that Dardo
+  would give to a program that wants to pay.
 - **One yes for what repeats.** "Every 10 minutes ask Marta how it is going" asks you
   once, and then sends while nobody looks. It asks that only where all of the question
   stands on its card. With a message that is too long for it, and with each command in a
