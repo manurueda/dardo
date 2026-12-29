@@ -21,8 +21,10 @@ const LOOK: Duration = Duration::from_millis(10);
 /// A page that is seen has told of a letter by then.
 const SILENT: usize = 6;
 
-/// So often as long it gets to begin with one: it may be busy with something else.
+/// So often as long it gets to begin with one, and to go on: it may be busy with something else.
 const BUSY: usize = 5;
+/// Of a long text that an editor takes its time over, so many letters come in one such time.
+const LETTERS: usize = 40;
 
 /// The longest that anybody waits for a page to take a text.
 const PATIENCE: Duration = Duration::from_secs(10);
@@ -110,24 +112,47 @@ pub fn is_in_page(field: &Handle) -> bool {
     field.clone().outwards().take(DEEP).any(|(_, facts)| facts.role == PAGE)
 }
 
-/// Whether the text went into what the field had, over what was selected. More
+/// How much of a text a field shows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Shown {
+    All,
+    /// Its beginning, where it goes. So many letters are not there yet.
+    Part(usize),
+    /// Something else than that.
+    Other,
+}
+
+/// What came of a text that goes into what the field `had`, over what was selected. More
 /// may come right after it, as in an address that is completed.
-pub fn has_taken(had: &str, selected: &str, text: &str, has: &str) -> bool {
-    let [had, selected, text, has] = [had, selected, text, has].map(by_letters(text));
-    // Some say what they are for while they are empty.
-    if has == text {
-        return true;
-    }
-    let [had, selected, text, has] = [&had, &selected, &text, &has].map(|text| text.as_bytes());
+pub fn shown(had: &str, selected: &str, text: &str, has: &str) -> Shown {
+    let all = [had, selected, text, has].map(by_letters(text));
+    let [had, selected, text, has] = all.each_ref().map(|text| text.as_bytes());
     let same = had.iter().zip(has).take_while(|(one, other)| one == other).count();
     let same_end = had.iter().rev().zip(has.iter().rev());
     let same_end = same_end.take_while(|(one, other)| one == other).count();
-    (0..=same).any(|start| {
-        let after = had.len().checked_sub(start + selected.len());
-        after.is_some_and(|after| after <= same_end && start + text.len() + after <= has.len())
-            && had[start..].starts_with(selected)
-            && has[start..].starts_with(text)
-    })
+    let has_taken = |text: &[u8]| {
+        (0..=same).any(|start| {
+            let after = had.len().checked_sub(start + selected.len());
+            after.is_some_and(|after| after <= same_end && start + text.len() + after <= has.len())
+                && had[start..].starts_with(selected)
+                && has[start..].starts_with(text)
+        })
+    };
+    // Some say what they are for while they are empty.
+    if has == text || has_taken(text) {
+        return Shown::All;
+    }
+    let part = (has.len() + selected.len()).checked_sub(had.len());
+    let is_part = |part: &usize| text.get(..*part).is_some_and(has_taken);
+    match part.filter(is_part) {
+        Some(part) => Shown::Part(text.len() - part),
+        None if text.starts_with(has) => Shown::Part(text.len() - has.len()),
+        None => Shown::Other,
+    }
+}
+
+pub fn has_taken(had: &str, selected: &str, text: &str, has: &str) -> bool {
+    shown(had, selected, text, has) == Shown::All
 }
 
 /// How to compare what has this text in it. Fields break lines their own way,
@@ -300,56 +325,58 @@ pub fn selected(field: &Handle) -> Option<(usize, usize)> {
 /// Whether the field holds something else since a letter was typed, and the caret is still before that, at `start`. Behind
 /// the windows a page does not know that it has the keys, and an editor can leave the caret so. `had`: what it held.
 pub fn stays_before(field: &Handle, had: &str, start: usize, ticket: &Ticket) -> bool {
-    begins(field, had, ticket).is_some() && !comes(ticket, || selected(field) != Some((start, 0)))
+    let has_begun = changes(field, Some(had), BUSY, ticket).is_some();
+    has_begun && !comes(ticket, || selected(field) != Some((start, 0)))
 }
 
 /// Until the text that was typed since `at` is there, as far as the field says so. A page takes one letter after another,
 /// and a picture of it that comes too early shows half of the text. `shows_all`: whether it draws its text itself, so that
-/// a page that is only busy gets its time. The last moment before the last of it came. `None`: nothing of it came.
+/// a page that is only busy gets its time. The last moment before the last of it came, and what is there then. `None`:
+/// nothing of it came.
 pub fn wait_for(
     field: &Handle,
     had: &str,
-    is_there: impl Fn(&str) -> bool,
+    shown: impl Fn(&str) -> Shown,
     shows_all: bool,
     mut at: Instant,
     ticket: &Ticket,
-) -> Option<Instant> {
+) -> Option<(Instant, Shown)> {
     let since = Instant::now();
     let mut holds = field.value();
     let mut has_begun = holds.as_deref() != Some(had);
     // It goes on for as long as something new comes.
-    while !holds.as_deref().is_some_and(&is_there) && since.elapsed() < PATIENCE {
-        let is_busy = shows_all && !has_begun;
-        let next = match is_busy {
-            true => begins(field, had, ticket),
-            false => changes(field, holds.as_deref(), ticket),
+    loop {
+        let there = holds.as_deref().map_or(Shown::Other, &shown);
+        if there == Shown::All || since.elapsed() >= PATIENCE {
+            return Some((at, there));
+        }
+        let times = match there {
+            _ if !shows_all => 1,
+            _ if !has_begun => BUSY,
+            // Again as it was: the field has made something else of the text.
+            _ if holds.as_deref() == Some(had) => 1,
+            Shown::Part(left) => BUSY + left / LETTERS,
+            _ => 1,
         };
-        let Some(before) = next else {
-            // A field can make something else of the text, and be empty again.
-            return has_begun.then_some(at);
+        let Some(before) = changes(field, holds.as_deref(), times, ticket) else {
+            return has_begun.then_some((at, there));
         };
         (at, holds, has_begun) = (before, field.value(), true);
     }
-    Some(at)
 }
 
-/// The last moment before it holds something else for the first time.
-fn begins(field: &Handle, had: &str, ticket: &Ticket) -> Option<Instant> {
-    (0..BUSY).find_map(|_| changes(field, Some(had), ticket))
-}
-
-/// The last moment before it holds something else, if that comes soon.
-fn changes(field: &Handle, had: Option<&str>, ticket: &Ticket) -> Option<Instant> {
+/// The last moment before it holds something else, if that comes soon. It gets so many `times` for that.
+fn changes(field: &Handle, had: Option<&str>, times: usize, ticket: &Ticket) -> Option<Instant> {
     let mut at = Instant::now();
-    let is_new = tells(field, ticket, || {
+    let mut is_new = || {
         let before = Instant::now();
         let is_new = field.value().as_deref() != had;
         if !is_new {
             at = before;
         }
         is_new
-    });
-    is_new.then_some(at)
+    };
+    (0..times).any(|_| tells(field, ticket, &mut is_new)).then_some(at)
 }
 
 fn print(text: &str) -> u64 {
@@ -500,6 +527,27 @@ mod tests {
             ("one", "two", "one three"),
         ] {
             assert!(!has_taken(had, "", text, has), "{text:?} in {has:?}");
+        }
+    }
+
+    #[test]
+    fn a_field_shows_a_part_of_a_text_while_its_beginning_stands_where_it_goes() {
+        for (had, selected, text, has, left) in [
+            ("", "", "Hello Ada", "Hello", 3),
+            ("", "", "Hello Ada", "", 8),
+            ("", "", "¿Sí?", "¿", 2),
+            ("Dear , bye", "", "Ada", "Dear A, bye", 2),
+            ("one two", "two", "three", "one th", 3),
+            ("Write a message", "", "Hi Ada", "Hi", 3),
+        ] {
+            assert_eq!(
+                shown(had, selected, text, has),
+                Shown::Part(left),
+                "{text:?} in {has:?}"
+            );
+        }
+        for (had, text, has) in [("", "Ana", "naA"), ("", "Hello", "Help"), ("one", "two", "onewt")] {
+            assert_eq!(shown(had, "", text, has), Shown::Other, "{text:?} in {has:?}");
         }
     }
 

@@ -286,6 +286,23 @@ fn an_editor_that_leaves_its_caret_may_be_in_a_page_that_is_busy() {
     assert_eq!(world.typed(), [letters("A"), press("right"), letters("na")].concat());
 }
 
+/// Nobody sees the page, so it said nothing while it was still at the rest of the text.
+#[test]
+fn a_page_that_is_busy_gets_its_time_to_go_on_with_a_text() {
+    for stays in [false, true] {
+        let mut world = world();
+        let field = world.show_with_keys(of_chrome(message_box()));
+        let since = OnceLock::new();
+        world.makes_in(&field, move |typed, _| match typed.len() {
+            1 if stays => (typed.into(), 0),
+            6 if since.get_or_init(Instant::now).elapsed() < Duration::from_millis(700) => ("Hi".into(), 2),
+            all => (typed.into(), all),
+        });
+        world.act(text("Hi Ada"), &only_notes(Mode::Background)).unwrap();
+        assert_eq!((field as Handle).value().as_deref(), Some("Hi Ada"), "stays: {stays}");
+    }
+}
+
 /// Chrome says then that the suggestion has the keys.
 #[test]
 fn a_box_gets_its_letters_while_the_page_marks_a_suggestion_for_it() {

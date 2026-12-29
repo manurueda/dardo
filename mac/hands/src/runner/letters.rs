@@ -15,7 +15,7 @@ use crate::boxes::{box_of, breaks_in, is_of_chrome, takes_letters};
 use crate::brake::Ticket;
 use crate::chords;
 use crate::echo::app_of;
-use crate::field::{comes, has_chosen, has_taken, is_in_page, selected, stays_before, tells, wait_for};
+use crate::field::{Shown, comes, has_chosen, is_in_page, selected, shown, stays_before, tells, wait_for};
 use crate::order::{Action, Done, Refusal};
 use crate::plan::{Break, Event, Held, Input, Route, To, plan, typed};
 use crate::view::DEEP;
@@ -81,9 +81,10 @@ impl Runner {
             return self.send(&all, route, None, ticket).map(Some);
         };
         let over = field.text("AXSelectedText").unwrap_or_default();
-        let is_right = |holds: &str| match facts.is_list() {
-            true => has_chosen(text, holds),
-            false => has_taken(&had, &over, text, holds),
+        let now = |holds: &str| match facts.is_list() {
+            true if has_chosen(text, holds) => Shown::All,
+            true => Shown::Other,
+            false => shown(&had, &over, text, holds),
         };
         // In a field of another kind it goes along with the letters.
         let caret = (breaks == Break::WithShift).then(|| selected(&field)).flatten();
@@ -114,10 +115,10 @@ impl Runner {
             Err(refused.unless_stopped(ticket).since(done.at))
         };
         let shows_all = breaks != Break::Return;
-        match wait_for(&field, &had, is_right, shows_all, done.at, ticket) {
+        match wait_for(&field, &had, now, shows_all, done.at, ticket) {
             // An editor like that can lose its caret again.
-            Some(_) if stays && !field.value().is_some_and(|holds| is_right(&holds)) => not_seen(MIXED_UP),
-            Some(at) => Ok(Some(Done { at, ..done })),
+            Some((_, there)) if stays && there != Shown::All => not_seen(MIXED_UP),
+            Some((at, _)) => Ok(Some(Done { at, ..done })),
             // An editor of code draws its text elsewhere, and a page can take the keys to another field.
             None if breaks == Break::Return || !self.is_with(&field, app.pid) => Ok(Some(done)),
             None => not_seen(NOT_SHOWN),
