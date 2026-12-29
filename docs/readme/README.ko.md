@@ -44,7 +44,25 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## 이런 걸 부탁할 수 있어요
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/sayone-dark.webp"><img src="../../assets/readme/ko/sayone-light.webp" alt="“메모 열어 줘” 바로 열어요. “Marta랑 점심 약속 언제야?” 캘린더를 보고 알려 줘요. “Ana한테 목요일 2시 괜찮다고 해 줘” Ana의 메일을 찾아 답장해요. “기차편 찾아서 캘린더에 넣고<br>Marta한테 알려 줘” 하나씩 차례대로 하고, 끝난 건 목록에서 줄을 그어요." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/saytwo-dark.webp"><img src="../../assets/readme/ko/saytwo-light.webp" alt="“내가 Safari를 쓴다는 걸 기억해 줘” 그때부터는 거기에 맞춰요. “수도 요금 내 줘” 납부 페이지로 가서 얼마인지 알려 주고,<br>“네, 결제해 주세요”를 기다려요. “10분마다 Ana한테서 연락 왔는지 봐 줘” 알아서 보고, 오면 바로 알려 줘요. “취소해 주세요” 멈춰요. Esc를 두 번 눌러도 돼요." width="410"></picture></p>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="../../assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="../../assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/card-dark.svg"><img align="right" src="../../assets/readme/card-light.svg" alt="" width="38%"></picture>
+
+“메모 열어 줘”
+
+“Marta랑 점심 약속 언제야?”
+
+“Ana한테 목요일 2시 괜찮다고 해 줘”
+
+“기차편 찾아서 캘린더에 넣고 Marta한테 알려 줘”
+
+“내가 Safari를 쓴다는 걸 기억해 줘”
+
+“수도 요금 내 줘”
+
+“10분마다 Ana한테서 연락 왔는지 봐 줘”
+
+“취소해 주세요”
+
+<br clear="both">
 
 <details>
 <summary>더 시킬 수 있는 일과 Dardo가 하는 일</summary>

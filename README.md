@@ -44,7 +44,25 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## What you can say
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/sayone-dark.webp"><img src="assets/readme/en/sayone-light.webp" alt="“Open Notes” Opens it at once. “When is lunch with Marta?” Looks in your calendar and tells you. “Tell Ana that Thursday at two works” Finds her mail and answers it. “Find a train, put it in my calendar and tell Marta” Does one after the other, and crosses them off a list." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/saytwo-dark.webp"><img src="assets/readme/en/saytwo-light.webp" alt="“Remember that I use Safari” Goes by that from then on. “Pay the water bill” Goes there, tells you what it costs, and waits for your “yes, pay”. “Every 10 minutes, see whether Ana has written” Looks by itself, and tells you once she has. “Cancel” Stops. So does Esc, pressed twice." width="410"></picture></p>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/card-dark.svg"><img align="right" src="assets/readme/card-light.svg" alt="" width="38%"></picture>
+
+“Open Notes”
+
+“When is lunch with Marta?”
+
+“Tell Ana that Thursday at two works”
+
+“Find a train, put it in my calendar and tell Marta”
+
+“Remember that I use Safari”
+
+“Pay the water bill”
+
+“Every 10 minutes, see whether Ana has written”
+
+“Cancel”
+
+<br clear="both">
 
 <details>
 <summary>More to say, and what Dardo does</summary>

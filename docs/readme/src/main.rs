@@ -1,10 +1,12 @@
 //! Puts the README together: one page, and a file of texts for each language.
 //!
-//! `cargo run -p dardo-readme` writes `README.md`, and `README.LANGUAGE.md` beside
-//! the texts. `cargo run -p dardo-readme -- words es` says the words of one language
-//! as the pictures read them, and `cargo run -p dardo-readme -- stars FOLDER` draws
-//! the chart of the stars that `FOLDER/stars.txt` has, beside it.
+//! `cargo run -p dardo-readme` writes `README.md`, `README.LANGUAGE.md` beside the
+//! texts, and the card that stands beside what one can say. `cargo run -p dardo-readme
+//! -- words es` says the words of one language as the pictures read them, and `cargo
+//! run -p dardo-readme -- stars FOLDER` draws the chart of the stars that
+//! `FOLDER/stars.txt` has, beside it.
 
+mod card;
 mod page;
 mod stars;
 mod texts;
@@ -64,8 +66,8 @@ fn stars(folder: &Path) -> Result<(), String> {
 }
 
 fn write() -> Result<(), String> {
-    for (place, page) in pages()? {
-        fs::write(root().join(&place), page).map_err(|why: io::Error| format!("{place}: {why}"))?;
+    for (place, file) in pages()?.into_iter().chain(card::files()) {
+        fs::write(root().join(&place), file).map_err(|why: io::Error| format!("{place}: {why}"))?;
     }
     Ok(())
 }
@@ -88,10 +90,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_pages_are_as_the_texts_say() {
-        for (place, page) in pages().unwrap() {
+    fn the_pages_and_the_card_are_as_they_are_written_here() {
+        for (place, file) in pages().unwrap().into_iter().chain(card::files()) {
             let written = fs::read_to_string(root().join(&place)).unwrap_or_default();
-            assert!(written == page, "{place} is old: cargo run -p dardo-readme");
+            assert!(written == file, "{place} is old: cargo run -p dardo-readme");
         }
     }
 

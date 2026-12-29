@@ -44,7 +44,25 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## 你可以说什么
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/sayone-dark.webp"><img src="../../assets/readme/zh/sayone-light.webp" alt="“打开备忘录” 马上打开。“我和 Marta 什么时候吃午饭？” 翻一下你的日历，告诉你。“告诉 Ana，周四两点可以” 找到她的邮件，回复她。“找一趟火车，加进日历，再告诉 Marta” 一件接一件地做，做完一件就从清单上划掉。" width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/saytwo-dark.webp"><img src="../../assets/readme/zh/saytwo-light.webp" alt="“记住我用的是 Safari” 以后都照这个来。“把水费交了” 打开缴费页面，告诉你多少钱，等你说“好的，确认付款”。“每 10 分钟看看 Ana 有没有来信” 自己去看，她一来信就告诉你。“取消” 停下。按两下 Esc 也行。" width="410"></picture></p>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="../../assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="../../assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/card-dark.svg"><img align="right" src="../../assets/readme/card-light.svg" alt="" width="38%"></picture>
+
+“打开备忘录”
+
+“我和 Marta 什么时候吃午饭？”
+
+“告诉 Ana，周四两点可以”
+
+“找一趟火车，加进日历，再告诉 Marta”
+
+“记住我用的是 Safari”
+
+“把水费交了”
+
+“每 10 分钟看看 Ana 有没有来信”
+
+“取消”
+
+<br clear="both">
 
 <details>
 <summary>还能说什么，Dardo 会做什么</summary>

@@ -71,12 +71,6 @@ Ele pensa com o plano do Claude ou do ChatGPT que você já tem, ou com um model
 ## say.title
 O que você pode dizer
 
-## sayone.shows
-{{say.now.1}} {{say.now.1.does}}. {{say.find.1}} {{say.find.1.does}}. {{say.write.2}} {{say.write.2.does}}. {{say.long.1}} {{say.long.1.does}}.
-
-## saytwo.shows
-{{say.keep.2}} {{say.keep.2.does}}. {{say.pay.1}} {{say.pay.1.does}}. {{say.again.1}} {{say.again.1.does}}. {{say.stop.1}} {{say.stop.1.does}}.
-
 ## say.you
 Você diz
 

@@ -152,10 +152,3 @@ u, em { font-style: normal; text-decoration: none; }
 .phone .seen { transform: scale(.82); } .phone .done { transform: scale(.88); }
 .phone h4 { margin-top: 0; font-size: 29px; line-height: 36px; } .phone p { font-size: 21.500px; line-height: 28px; text-wrap: pretty; }
 .how.phone em { display: none; }
-
-/* what one can say, in large letters */
-.said { width: 720px; padding: 0 14px; margin-bottom: 40px; display: flex; flex-direction: column; color: var(--title); font-family: var(--letters); letter-spacing: calc(-.02em * var(--close)); }
-.said > div { flex: none; display: flex; align-items: center; gap: 30px; padding: 22px 0; }
-.said .tile { width: 80px; height: 80px; border-radius: 23px; }
-.said h4 { font-size: 39px; line-height: 47px; font-weight: 640; text-wrap: balance; }
-.said p { font-size: 27px; line-height: 36px; margin-top: 5px; color: var(--pale); text-wrap: balance; }
