@@ -18,6 +18,7 @@ mod capsule;
 mod companion;
 mod consenting;
 mod copied;
+mod desk;
 mod drawings;
 mod drawn;
 mod entry;
@@ -35,6 +36,7 @@ mod lines;
 mod logo;
 mod looping;
 mod mirror;
+mod offering;
 mod outline;
 mod page;
 mod parts;
@@ -45,7 +47,6 @@ mod pixels;
 mod place;
 #[cfg(any(test, feature = "testing"))]
 mod played;
-#[cfg(feature = "testing")]
 mod rendered;
 mod ribbon;
 mod rings;
@@ -99,7 +100,6 @@ pub(crate) use place::grown;
 pub(crate) use place::{laid, point, rect};
 #[cfg(any(test, feature = "testing"))]
 pub(crate) use played::Played;
-#[cfg(feature = "testing")]
 pub(crate) use rendered::Sheet;
 pub(crate) use rings::Rings;
 pub(crate) use row::row;

@@ -251,6 +251,8 @@ impl App {
             Told::Limits(limits) => self.limits = Some(limits),
             Told::Repeats(all) => self.repeats(all),
             Told::Found(found) => self.found(&found),
+            Told::Offers(offer) => self.offers(offer),
+            Told::OfferIsOver(over) => self.offer_is_over(&over),
             Told::Ended => self.lost_brain().await,
         }
     }
@@ -267,6 +269,7 @@ impl App {
                 }
                 self.hush();
                 self.show.clear();
+                self.leaves_offer();
                 // It may have been for something else.
                 self.news.take_if(|news| news.is_shown());
                 if self.show.stage.waits() {
@@ -336,6 +339,7 @@ impl App {
             }
             Touch::See(app) => self.see(app),
             Touch::SeeDone => self.see_what_was_done(),
+            Touch::Offer(how) => self.offer_becomes(how),
             Touch::DismissWhatsNew => self.knows_whats_new(),
             Touch::Over(waits) => self.looks_at_the_steps(waits == Some(Waits::Steps)),
             Touch::OpenPlan | Touch::DismissPlan => self.glance.presses(Instant::now()),

@@ -1,6 +1,7 @@
 mod app;
 mod corners;
 mod hotkeys;
+mod knows;
 mod list;
 mod look;
 mod minds;
@@ -11,6 +12,7 @@ mod seconds;
 mod sheet;
 mod speed;
 mod stage;
+mod tiles;
 mod whole;
 
 use std::env;
@@ -91,6 +93,18 @@ const TESTS: &[Test] = tests! {
         a_page_that_no_browser_opens_is_named_there
         a_model_is_taken_from_a_menu
         each_state_fits_in_every_language_and_is_heard;
+    knows:
+        a_card_opens_from_its_tile_and_esc_leads_back
+        return_keeps_a_card_and_with_shift_it_is_another_line
+        a_new_card_begins_with_its_name
+        another_card_does_not_take_what_they_type
+        those_that_nobody_needed_lie_under_their_heading
+        a_secret_on_a_card_is_for_their_eyes_alone
+        a_sentence_is_whole_on_its_card_however_long_it_is
+        nothing_of_ours_is_cut_off_on_a_card
+        a_card_stands_as_in_a_mirror
+        who_reads_from_the_right_begins_a_card_there
+        every_part_of_a_card_has_its_name;
     mirror:
         all_of_a_window_stands_as_in_a_mirror
         the_language_says_from_where_one_reads_and_the_window_stays
@@ -99,7 +113,14 @@ const TESTS: &[Test] = tests! {
         a_hint_and_what_one_writes_begin_at_the_right
         the_arrow_to_the_left_goes_on;
     corners:
-        the_line_around_the_box_follows_its_corners;
+        the_line_around_the_box_follows_its_corners
+        the_line_around_the_settings_follows_their_corners;
+    tiles:
+        the_arrows_go_from_tile_to_tile_and_then_from_kind_to_kind
+        one_hears_only_what_is_there
+        what_one_opens_is_there_before_one_sees_it
+        who_turns_back_in_the_middle_gets_there_too
+        nothing_takes_a_way_for_who_wants_less_to_move;
     app:
         the_shortcut_opens_the_box_under_the_menu_bar_and_closes_it
         the_box_grows_downwards_for_what_is_wrong

@@ -1,6 +1,6 @@
 //! A control of a row: its view, and what that shows now.
 
-use std::mem::{Discriminant, discriminant};
+use std::mem::{self, Discriminant, discriminant};
 
 use objc2::rc::Retained;
 use objc2::{DowncastTarget, MainThreadMarker};
@@ -16,13 +16,17 @@ use super::make::{DART, make};
 use super::menu::Menu;
 use super::minds::Minds;
 use super::stepper::Stepper;
+use super::still::StillView;
 use super::target::{Act, Target};
 use super::ways::Ways;
 use super::well::Well;
-use crate::page::{Control, Kind, Light, Look};
+use super::writes;
+use crate::page::{Control, Kind, Light, Look, Style};
 
 pub struct ControlView {
     control: Control,
+    /// What there is of the line, where that tells how high it is.
+    room: Option<f64>,
     pub view: Retained<NSView>,
     target: Retained<Target>,
 }
@@ -32,7 +36,12 @@ impl ControlView {
     pub fn new(control: Control, room: Option<f64>, act: &Act, mtm: MainThreadMarker) -> ControlView {
         let target = Target::new(control.kind.clone(), act.clone(), mtm);
         let view = make(&control.kind, room, &target, mtm);
-        let made = ControlView { control, view, target };
+        let made = ControlView {
+            control,
+            room,
+            view,
+            target,
+        };
         made.name();
         made.set(&made.control);
         made
@@ -60,12 +69,15 @@ impl ControlView {
             self.set(&control);
         }
         self.target.does(control.kind.clone());
-        self.control = control;
+        let was = mem::replace(&mut self.control, control);
+        if was.name != self.control.name {
+            self.name();
+        }
     }
 
     /// What one writes in.
     pub fn field(&self) -> Option<Retained<NSTextField>> {
-        if !matches!(self.control.kind, Kind::Field { .. }) {
+        if !matches!(self.control.kind, Kind::Field { .. } | Kind::Writes { .. }) {
             return None;
         }
         let inside = self.view.subviews();
@@ -81,7 +93,14 @@ impl ControlView {
 
     /// It can have the same view.
     pub fn is_like(&self, control: &Control) -> bool {
-        self.control.name == control.name && shape(&self.control.kind) == shape(&control.kind)
+        let is_same = match (&self.control.kind, &control.kind) {
+            // That they have tried it makes no other one of it.
+            (Kind::Phrase(one), Kind::Phrase(other)) => {
+                (one.is_large, &one.says, &one.told) == (other.is_large, &other.says, &other.told)
+            }
+            _ => self.control.name == control.name,
+        };
+        is_same && shape(&self.control.kind) == shape(&control.kind)
     }
 
     /// Only what is not so already: setting it again can take the user's place.
@@ -104,6 +123,11 @@ impl ControlView {
                 }
             }
             Kind::Minds { minds, .. } => self.made::<Minds>().show(minds),
+            Kind::Writes { text, hint, style, .. } => {
+                if let Some(field) = self.field() {
+                    writes::show(&field, text, hint, *style);
+                }
+            }
             Kind::Choice { options, chosen, .. } => self.made::<Menu>().show(options, *chosen, &control.name),
             Kind::Ways { ways, chosen, .. } => self.made::<Ways>().show(ways, *chosen),
             Kind::Seconds { seconds, .. } => self.made::<Stepper>().show(*seconds),
@@ -112,8 +136,10 @@ impl ControlView {
                 .show(Box::new(|area| dart::draw(area, DART, Light::Usual))),
             Kind::Phrase(phrase) => self.made::<Button>().show(On {
                 phrase: Some(phrase.clone()),
+                row: self.room,
                 ..On::default()
             }),
+            Kind::Still(still) => self.made::<StillView>().show(still),
         }
     }
 
@@ -130,6 +156,8 @@ fn shape(kind: &Kind) -> (Discriminant<Kind>, Option<Look>, bool, usize) {
         Kind::Field { finds, is_secret, .. } => (None, *finds, usize::from(*is_secret)),
         Kind::Minds { minds, are_small, .. } => (None, *are_small, minds.len()),
         Kind::Ways { ways, .. } => (None, false, ways.len()),
+        Kind::Phrase(phrase) => (None, phrase.is_only_read(), 0),
+        Kind::Writes { style, lines, .. } => (None, *style == Style::Head, *lines as usize),
         _ => (None, false, 0),
     };
     (discriminant(kind), look, finds, many)
@@ -139,7 +167,12 @@ fn shape(kind: &Kind) -> (Discriminant<Kind>, Option<Look>, bool, usize) {
 pub fn stretches(control: &Control) -> bool {
     matches!(
         control.kind,
-        Kind::Field { .. } | Kind::Ways { .. } | Kind::Minds { .. } | Kind::Phrase(_)
+        Kind::Field { .. }
+            | Kind::Writes { .. }
+            | Kind::Ways { .. }
+            | Kind::Minds { .. }
+            | Kind::Phrase(_)
+            | Kind::Still(_)
     )
 }
 

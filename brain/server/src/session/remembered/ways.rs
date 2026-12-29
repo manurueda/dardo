@@ -273,16 +273,21 @@ const BESIDE: &str = "ah before change either make oh okay oops please put said 
 
 /// Any of what stands in this cell of all the languages, without marks.
 fn any(cell: fn(&Ways) -> &'static str) -> Pattern {
+    one_of(&ALL.each_ref().map(|ways| (ways.is_apart, cell(ways))))
+}
+
+/// The same of a table of its own: see [`Ways::is_apart`].
+pub fn one_of(rows: &[(bool, &str)]) -> Pattern {
     let of = |is_apart: bool| {
-        let rows = ALL.iter().filter(|ways| ways.is_apart == is_apart);
-        rows.map(cell).collect::<Vec<_>>().join("|")
+        let rows = rows.iter().filter(|row| row.0 == is_apart);
+        rows.map(|row| row.1).collect::<Vec<_>>().join("|")
     };
     let all = format!(" (?:{}) |{}", of(true), of(false));
     let all = all.replace("{any}", "[^ ]*").replace("{some}", "((?:[^ ]+ ){1,4})");
     Pattern::plain(&lower_without_marks(&all))
 }
 
-fn is_in(ways: &Pattern, said: &str) -> bool {
+pub fn is_in(ways: &Pattern, said: &str) -> bool {
     ways.is_in(&format!(" {} ", bare(said).join(" ")))
 }
 

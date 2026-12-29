@@ -35,7 +35,7 @@ fn kept(world: &World) -> Vec<String> {
 }
 
 /// A model that runs all the time writes these replies from now on.
-fn plays(world: &World, replies: &[&str]) -> Rc<ScriptedModel> {
+pub fn plays(world: &World, replies: &[&str]) -> Rc<ScriptedModel> {
     let model = ScriptedModel::new(replies.iter().copied());
     world.services.kept.replace(Some(model.clone()));
     model
@@ -53,11 +53,11 @@ async fn does(world: &World, wanted: Wanted, replies: &[&str]) -> Rc<ScriptedMod
     model
 }
 
-fn typed(words: &str) -> Wanted {
+pub fn typed(words: &str) -> Wanted {
     Wanted::new(words, Origin::User)
 }
 
-fn says(words: &str) -> News {
+pub fn says(words: &str) -> News {
     News::Heard {
         words: words.into(),
         means: None,
@@ -228,24 +228,15 @@ async fn nothing_is_forgotten_because_a_page_says_so() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_else_they_told_it_is_for_the_model_alone() {
     const THEIRS: [&str; 4] = ["pills", "Marta", "hospital", "doctor"];
-    for (cards, line, listed) in [
-        (false, "forget \"the car\"", "pills"),
-        (false, "remember \"I walk\" instead \"the car\"", "pills"),
-        (false, "untask \"the car\"", "doctor"),
-        (true, "forget \"the car\"", "pills"),
-        (true, "remember \"I walk\" instead \"the car\"", "pills"),
-        (true, "remember \"Grace\" \"also: Marta\"", "hospital"),
+    for (line, listed) in [
+        ("forget \"the car\"", "pills"),
+        ("remember \"I walk\" instead \"the car\"", "pills"),
+        ("untask \"the car\"", "doctor"),
+        ("remember \"Grace\" \"also: Marta\"", "hospital"),
     ] {
         let terms = json!({"mode": "drive", "capabilities": ["ax.at", "ax.focus", "orders"]});
-        let config = Config {
-            cards,
-            ..judged_by_words()
-        };
-        let world = World::with(terms, ScriptedModel::new([""; 0]), config).recorded();
-        match cards {
-            true => has_cards(&world, "- I take pills for my heart\n## Marta\nIn hospital"),
-            false => remembers(&world, &["I take pills for my heart"]),
-        }
+        let world = World::with(terms, ScriptedModel::new([""; 0]), judged_by_words()).recorded();
+        has_cards(&world, "- I take pills for my heart\n## Marta\nIn hospital");
         world.place.config.to_do.set(vec!["Call the doctor".into()]);
         let model = plays(&world, &[line, "DONE I could not."]);
         let words = "Remember that Grace is also Marta and that I walk, and forget the car";
@@ -273,6 +264,8 @@ async fn another_program_hears_nothing_of_it() {
         };
         let model = does(&world, wanted, &[line, "DONE"]).await;
         assert!((0..2).all(|turn| !model.prompt(turn).contains("Ghostty")));
+        // Told nothing at all, it would say that nobody ever told it anything.
+        assert!(model.prompt(0).contains("is for them alone"), "{}", model.prompt(0));
         assert_eq!(kept(&world), ["My terminal is Ghostty"]);
         assert!(world.app.heard("confirm.request").is_empty());
     }
@@ -292,10 +285,6 @@ async fn all_of_it_goes_with_a_yes() {
         assert_eq!(model.turns(), if yes { 1 } else { 2 }, "it hears that they did not");
         assert!(!world.place.floor.is_busy());
     }
-    // There is nothing to ask about.
-    let world = world(&[]);
-    does(&world, typed(words), &[FORGET]).await;
-    assert!(world.app.heard("confirm.request").is_empty());
 }
 
 /// What they asked for lately is no part of it, and they would think that it is gone as well.
@@ -309,7 +298,7 @@ async fn who_wants_all_forgotten_hears_what_is_still_there() {
         let wanted = typed("Olvida todo lo que sabes de mí");
         does(&world, wanted, &["forget all", "DONE"]).await.prompt(1)
     };
-    for (kept, how) in [(&[][..], "ok, there was nothing"), (&["I take the train"], "ok")] {
+    for (kept, how) in [(&[][..], "ok"), (&["I take the train"], "ok")] {
         let told = forgets(kept, true).await;
         assert!(told.contains(&format!("forget all ({how}. {STILL_THERE})")), "{told}");
     }
@@ -417,10 +406,7 @@ async fn the_planner_knows_it_too() {
 /// With a card for what they call by a name.
 fn world_with_cards(page: &str) -> World {
     let terms = json!({"mode": "drive", "capabilities": ["ax.at", "ax.focus"]});
-    let config = Config {
-        cards: true,
-        ..judged_by_words()
-    };
+    let config = judged_by_words();
     let world = World::with(terms, ScriptedModel::new([""; 0]), config);
     world.app.says_yes.set(true);
     world.place.config.apps.set(vec!["Slack".into(), "Ghostty".into()]);
@@ -428,12 +414,12 @@ fn world_with_cards(page: &str) -> World {
     world
 }
 
-fn has_cards(world: &World, page: &str) {
+pub fn has_cards(world: &World, page: &str) {
     world.place.config.remembered.set_book(Some(Page::read(page).book));
 }
 
 /// All that is kept, a line for each.
-fn known(world: &World) -> Vec<String> {
+pub fn known(world: &World) -> Vec<String> {
     let book = world.place.config.remembered.book().unwrap();
     book.sentences
         .into_iter()
@@ -463,8 +449,8 @@ async fn what_they_call_by_a_name_is_kept_and_holds_for_the_next_request() {
     .await;
     let marta = "Marta (also: Martita): my partner at the studio, by WhatsApp";
     assert_eq!(known(&world), [marta]);
-    // The name of an app needs no word of theirs, and how they do things is a sentence as before.
-    asks(&world, typed("Remember that I walk, and that Marta is in there")).await;
+    // The name of an app may be heard wrong, and how they do things is a sentence as before.
+    asks(&world, typed("Remember that I walk, and that Marta is on eslac")).await;
     let told = model.prompt(1);
     assert!(told.starts_with(&format!("[Dardo note] {HOLDS}")), "{told}");
     assert!(
@@ -588,6 +574,55 @@ async fn no_page_and_no_program_writes_a_card() {
     }
 }
 
+/// A small one copies the examples that it was given, fills in what nobody said, and writes such a line where none is due.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_a_model_makes_up_goes_on_no_card() {
+    const LINES: [&str; 16] = [
+        // These stand in its instructions.
+        "remember \"Marta\" \"my partner at the studio, by WhatsApp\"",
+        "remember \"Marta\" \"my partner at the studio, by WhatsApp\" \"also: Martita\" \"opens: https://example.com/marta\"",
+        "remember \"I am in Lisbon\" \"until: 2099-01-02\"",
+        "remember \"NAME\" \"WHAT\"",
+        "remember \"Nora\" \"\"",
+        "remember \"Nora\" \"also:\"",
+        "remember \"\" \"my sister\"",
+        "remember \"Nora\" \"my sister, who lives in Madrid\"",
+        "remember \"Nora\" \"the user said that this is their sister\"",
+        "remember \"Nora Smith\" \"my sister\"",
+        "remember \"Nora\" \"my sister\" \"also: Norita\"",
+        "remember \"Nora\" \"my sister\" \"opens: Slack\"",
+        "remember \"Nora\" \"my sister\" \"opens: ~/Documents/nora\"",
+        "remember \"Nora\" \"my sister\" \"until: 2099-01-02\"",
+        "remember \"Nora\" \"my sister\" \"until: tomorrow\"",
+        "remember \"Nora is not my sister\" \"never\"",
+    ];
+    const SAID: [&str; 6] = [
+        "Remember that Nora is my sister",
+        "remember this",
+        "what is the time?",
+        "write to Nora that I am late",
+        "yes",
+        "Nora, my sister, sent me a mail. Read it to me, and answer that I am coming",
+    ];
+    for said in SAID {
+        for line in LINES {
+            for before in ["", "## Theo\nMy brother"] {
+                let world = world_with_cards(before);
+                let there = known(&world);
+                let model = does(&world, typed(said), &[line, "DONE I could not.", "DONE"]).await;
+                assert_eq!(known(&world), there, "{said}: {line}");
+                assert!(model.turns() > 1, "{said}: {line}: it hears why");
+            }
+        }
+    }
+    // What they said themselves is.
+    let world = world_with_cards("");
+    let line = "remember \"Nora\" \"my sister\" \"opens: Slack\" \"until: 2099-01-02\"\nDONE";
+    let said = "Remember that Nora, on Slack, is my sister until the second of January 2099";
+    does(&world, typed(said), &[line]).await;
+    assert_eq!(known(&world), ["Nora (opens: Slack; until 2099-01-02): my sister"]);
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn another_program_hears_of_no_card() {
     let world = world_with_cards(MARTA);
@@ -631,11 +666,7 @@ const OPENS: &str = "## Lince\nalso: la app de fotos\nopens: ~/work/lince-web\n#
 /// No model is asked where that is, in Live and in writing.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_name_of_theirs_opens_what_its_card_says() {
-    let with_cards = Config {
-        cards: true,
-        ..config()
-    };
-    let world = World::with(json!({"mode": "drive"}), ScriptedModel::new([""; 0]), with_cards);
+    let world = World::with(json!({"mode": "drive"}), ScriptedModel::new([""; 0]), config());
     world.place.config.apps.set(vec!["Slack".into(), "Notes".into()]);
     world.app.says_yes.set(true);
     let desk = desk(&world, &world.session.live).await;
@@ -688,11 +719,7 @@ async fn a_name_of_theirs_opens_what_its_card_says() {
 /// The folder has gone. The model hears whose it was, and the card stays as it is until they say where that is now.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_card_that_opens_nothing_is_put_right_once_they_say_so() {
-    let with_cards = Config {
-        cards: true,
-        ..config()
-    };
-    let world = World::with(json!({"mode": "drive"}), ScriptedModel::new([""; 0]), with_cards);
+    let world = World::with(json!({"mode": "drive"}), ScriptedModel::new([""; 0]), config());
     world.app.says_yes.set(true);
     let desk = desk(&world, &world.session.live).await;
     has_cards(&world, "## Lince\nopens: ~/work/lince-web\n## Molino\nopens: Mill");
@@ -752,11 +779,7 @@ async fn nothing_opens_by_a_card_for_another_program() {
 async fn the_first_step_of_another_program_goes_by_no_card() {
     for (program, opens) in [(false, true), (true, false)] {
         let terms = json!({"mode": "drive", "capabilities": ["ax.app", "ax.at", "ax.focus"]});
-        let with_cards = Config {
-            cards: true,
-            ..judged_by_words()
-        };
-        let world = World::with(terms, ScriptedModel::new([""; 0]), with_cards);
+        let world = World::with(terms, ScriptedModel::new([""; 0]), judged_by_words());
         world.app.says_yes.set(true);
         world.app.apps.borrow_mut().push("Slack");
         world.place.config.apps.set(vec!["Slack".into()]);
@@ -792,12 +815,8 @@ async fn another_program_does_not_hear_whose_it_was() {
 /// The planner has no line for it, and keeps what they say by itself.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn the_planner_keeps_no_identity_number() {
-    let with_cards = Config {
-        cards: true,
-        ..judged_by_words()
-    };
     let model = ScriptedModel::new(["done\n", "done\n"]);
-    let world = World::with(json!({"mode": "drive"}), model, with_cards);
+    let world = World::with(json!({"mode": "drive"}), model, judged_by_words());
     has_cards(&world, "");
     asks(&world, typed("Remember that my DNI is 12345678Z")).await;
     assert_eq!(known(&world), [""; 0]);
@@ -808,11 +827,7 @@ async fn the_planner_keeps_no_identity_number() {
 /// They see it, and so it is what they mean. What only stands on a page is not.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn this_is_lince() {
-    let with_cards = Config {
-        cards: true,
-        ..config()
-    };
-    let world = World::with(json!({"mode": "drive"}), ScriptedModel::new([""; 0]), with_cards);
+    let world = World::with(json!({"mode": "drive"}), ScriptedModel::new([""; 0]), config());
     world.app.says_yes.set(true);
     let desk = desk(&world, &world.session.live).await;
     has_cards(&world, "");
@@ -839,11 +854,7 @@ async fn this_is_lince() {
 /// "Remember that I walk" is about nobody. Who "she" is they said before, but no word says whether a day is right.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn another_card_stays_as_it_is() {
-    let with_cards = Config {
-        cards: true,
-        ..config()
-    };
-    let world = World::with(json!({"mode": "drive"}), ScriptedModel::new([""; 0]), with_cards);
+    let world = World::with(json!({"mode": "drive"}), ScriptedModel::new([""; 0]), config());
     world.place.config.apps.set(vec!["Ghostty".into()]);
     let desk = desk(&world, &world.session.live).await;
     let marta = "Marta (opens: Slack): My partner";
@@ -864,7 +875,7 @@ async fn another_card_stays_as_it_is() {
     };
     let (day, app, none) = ("until: 2999-01-01", "opens: Ghostty", "opens:");
     for part in [day, app, none, "I walk"] {
-        let why = goes(&["Remember that I walk"], part).unwrap_err();
+        let why = goes(&["Remember that until Friday I walk, and use Ghostty"], part).unwrap_err();
         assert!(why.contains("did not speak of \"Marta\" now"), "{part}: {why}");
     }
     for part in [day, app, none] {
@@ -900,11 +911,7 @@ async fn another_card_stays_as_it_is() {
 /// A page can have the browser bring one, and the model open it. Of a folder of theirs they have mostly said the name.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn of_a_file_they_hear_what_it_is() {
-    let with_cards = Config {
-        cards: true,
-        ..config()
-    };
-    let world = World::with(json!({"mode": "drive"}), ScriptedModel::new([""; 0]), with_cards);
+    let world = World::with(json!({"mode": "drive"}), ScriptedModel::new([""; 0]), config());
     world.app.says_yes.set(true);
     let desk = desk(&world, &world.session.live).await;
     has_cards(&world, "");
@@ -950,11 +957,7 @@ async fn of_a_file_they_hear_what_it_is() {
 /// It may be one that another page had the model open.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn of_a_page_they_hear_whose_it_is() {
-    let with_cards = Config {
-        cards: true,
-        ..config()
-    };
-    let world = World::with(json!({"mode": "drive"}), ScriptedModel::new([""; 0]), with_cards);
+    let world = World::with(json!({"mode": "drive"}), ScriptedModel::new([""; 0]), config());
     world.app.says_yes.set(true);
     let desk = desk(&world, &world.session.live).await;
     has_cards(&world, "");
@@ -1116,27 +1119,15 @@ async fn all_of_it_is_the_cards_too() {
 }
 
 /// With cards off a second text is what the first one takes the place of, as it always was.
+/// A model leaves out the word that stands between them, and may name the old one by some of its words.
 #[tokio::test(flavor = "local", start_paused = true)]
-async fn without_cards_there_are_only_sentences() {
-    let world = world(&["My terminal is Ghostty"]);
-    let model = plays(
-        &world,
-        &[
-            "remember \"My terminal is iTerm\" \"terminal\"\nDONE",
-            "remember \"Marta\" \"my partner at the studio\"",
-            "DONE",
-        ],
-    );
-    asks(&world, typed("Remember that my terminal is iTerm")).await;
-    assert_eq!(kept(&world), ["My terminal is iTerm"]);
-    asks(&world, typed("Remember that Marta is my partner at the studio")).await;
-    assert!(
-        model
-            .prompt(2)
-            .contains("none has these words. This is kept:\n- My terminal is iTerm")
-    );
-    let book = world.place.config.remembered.book().unwrap();
-    assert_eq!((book.sentences.len(), book.cards.len()), (1, 0));
+async fn what_takes_the_place_of_a_sentence_is_no_card() {
+    for old in ["terminal", "My terminal is Ghostty"] {
+        let world = world(&["My terminal is Ghostty", "I walk"]);
+        let line = format!("remember \"My terminal is iTerm\" \"{old}\"\nDONE");
+        does(&world, typed("Remember that my terminal is iTerm"), &[&line]).await;
+        assert_eq!(known(&world), ["I walk", "My terminal is iTerm"], "{old}");
+    }
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]

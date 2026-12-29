@@ -1,11 +1,13 @@
 //! What there is to see in the windows of the app.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 use std::time::Duration;
 
 use dardo_data::Lack;
 use dardo_kernel::Account;
+use dardo_kernel::config::Book;
+use dardo_knows::Last;
 use dardo_language::Written;
 use dardo_protocol::Label;
 use dardo_protocol::brain::{Order, OrderBegan, Repeat, Tokens};
@@ -89,6 +91,8 @@ pub struct View {
     /// The model knows something about the user: what they asked for or said
     /// they prefer, or how they want it in one of their apps.
     pub knows_them: bool,
+    /// All that they told it to remember. Nothing, for whoever wants no memory.
+    pub known: Arc<Known>,
     /// How much of what they said is kept as sound.
     pub recorded: Duration,
     /// An older version of the app kept a list of tasks, and it is still there.
@@ -109,6 +113,16 @@ pub struct View {
     pub usage: Option<bool>,
     /// They hear how the voice sounds that reads aloud.
     pub is_sample: bool,
+}
+
+/// For the page where they see it, and change it.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Known {
+    pub book: Book,
+    /// When each card was needed last, by its name.
+    pub last: BTreeMap<String, Last>,
+    /// Those that nobody needed for long. No model is told of them, until somebody names them.
+    pub asleep: BTreeSet<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

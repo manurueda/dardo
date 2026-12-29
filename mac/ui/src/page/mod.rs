@@ -1,23 +1,27 @@
 //! What a window shows, as a value: rows of words and controls. Two pages are
 //! equal when they look the same.
 
+mod cards;
 mod control;
 mod list;
 mod mind;
 mod phrase;
 mod round;
 mod sign;
+mod tiles;
 
 use dardo_language::Texts;
 use dardo_stage::keys::Keys;
 
 use crate::own::Own;
+pub use cards::Cards;
 pub use control::*;
 pub use list::{Entry, Group};
 pub use mind::{Badge, How, Mind};
 pub use phrase::*;
 pub use round::{Beside, Round};
 pub use sign::{Service, Sign};
+pub use tiles::{Front, Tile, Tiles, Under};
 
 /// From top to bottom.
 #[derive(Clone, PartialEq, Default)]
@@ -27,6 +31,13 @@ impl<const N: usize> From<[Row; N]> for Page {
     fn from(rows: [Row; N]) -> Page {
         Page(rows.into())
     }
+}
+
+/// All of it lies on one plate, so its rows are `loose`.
+pub struct Plate {
+    pub page: Page,
+    /// What they look for there: with another one they see its beginning again.
+    pub of: String,
 }
 
 /// Words at the left and controls at the right edge. Without words, a field
@@ -71,11 +82,17 @@ pub struct Row {
     pub tip: String,
     /// The words can be clicked.
     pub press: Option<Do<()>>,
+    /// In a column before all that: when it came. Empty: with the row above it.
+    pub dated: Option<String>,
     pub controls: Vec<Control>,
     /// They stand where words would begin.
     pub leads: bool,
     /// It asks for something, with more room over it and under it than others have.
     pub is_roomy: bool,
+    /// Its words are the name of what one writes behind them, and stand in a column.
+    pub is_part: bool,
+    /// It is what can be done with the plate over it: its controls end where that does.
+    pub is_foot: bool,
     /// Its words are for the user alone, and not for the model that sees the screen.
     pub is_private: bool,
 }
@@ -102,10 +119,13 @@ pub enum Ground {
     Head,
 }
 
-/// How words look. There are three sizes of them.
+/// How words look. No window has more than three sizes of them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Style {
+    /// What a window is about that has only one page.
     Title,
+    /// The name of a page, where the window has several.
+    Head,
     #[default]
     Body,
     /// As large as the rest, where there is nothing yet.
@@ -185,9 +205,15 @@ pub fn heading(words: impl Into<String>) -> Row {
 /// Of a page, on the one line that it has. A control stands at the other end of it.
 pub fn head(words: impl Into<String>) -> Row {
     Row {
-        style: Style::Title,
+        style: Style::Head,
         ..line(words).loose().cut()
     }
+}
+
+/// One of several fields below each other.
+pub fn part(name: impl Into<String>, control: Control) -> Row {
+    let name = pale(name).cut();
+    Row { is_part: true, ..name }.with(control)
 }
 
 /// Controls with no words before them.
@@ -258,6 +284,11 @@ impl Row {
         Row { ground, ..self }
     }
 
+    pub fn at_the_foot(self) -> Row {
+        let is_foot = true;
+        Row { is_foot, ..self }.loose()
+    }
+
     pub fn leading(self) -> Row {
         Row { leads: true, ..self }
     }
@@ -291,6 +322,11 @@ impl Row {
     pub fn under(self) -> Row {
         let is_under = true;
         Row { is_under, ..self }
+    }
+
+    pub fn dated(self, when: impl Into<String>) -> Row {
+        let dated = Some(when.into());
+        Row { dated, ..self }
     }
 
     pub fn marked(self, mark: Mark, texts: &Texts) -> Row {

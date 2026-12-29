@@ -704,26 +704,16 @@ was_there = "Dardo je bio otvoren"
 # en: What you wrote to Dardo
 from_them = "Vaša poruka za Dardo"
 
-# en: Add a word
-add_a_word = "Dodaj riječ"
-# en: Add a shortcut
-add_a_shortcut = "Dodaj prečac"
 # en: When I say {says}, {means}
 when_i_say = "Kad kažem {says}, {means}"
 # en: mail
 like_says = "mail"
 # en: open Gmail
 like_means = "open Gmail"
-# en: Write it like this: {example}
-write_like = "Napišite ovako: {example}"
 # en: “One”, “two”, “three” …
 numbers = "„One”, „two”, „three”…"
 # en: That tab of the terminal
 that_tab = "Kartica terminala s tim brojem"
-# en: Change it
-change_it = "Promijeni"
-# en: Remove {it}
-remove = "Ukloni {it}"
 
 # en: What you asked for
 you_asked_for = "Vaši zahtjevi"
@@ -783,6 +773,69 @@ slow = "Spora"
 normal = "Normalna"
 # en: Fast
 fast = "Brza"
+
+# en: What it knows
+knows = "Što zna"
+# en: Search what it knows
+search_knows = "Traži u onome što zna"
+# en: New
+new_card = "Nova"
+# en: About me
+about_me = "O meni"
+# en: How you like things done
+like_about_me = "Kako volite da nešto bude"
+# en: Names and words that it hears wrong
+like_my_words = "Imena i riječi koje krivo čuje"
+# en: Name
+card_name = "Ime"
+# en: Who it is, or what it is
+card_text = "Tko je ili što je"
+# en: Other names
+card_also = "Druga imena"
+# en: What else you call it
+like_card_also = "Kako to još zovete"
+# en: Opens
+card_opens = "Otvara"
+# en: An app, a folder or a website
+like_card_opens = "Aplikaciju, mapu ili web-stranicu"
+# en: Until
+card_until = "Do"
+# en: Save
+keep_card = "Spremi"
+# en: Leave it as it was
+leave_card = "Ostavi kako je bilo"
+# en: Delete {it}?
+deletes_card = "Obrisati {it}?"
+# en: Used today at {time}
+used_today.other = "Korištena danas u {time}"
+# en: Used yesterday
+used_yesterday = "Korištena jučer"
+# en: Used on {date}
+used_on = "Korištena {date}"
+# en: Not used since {date}
+not_used_since = "Nekorištena od {date}"
+# en: Not used for three months
+not_used_lately = "Nekorištene tri mjeseca"
+# en: Remember that Marta is my partner
+like_remember = "Remember that Marta is my partner"
+# en: Say it like this, and it is here
+comes_here = "Recite to ovako i bit će ovdje"
+# en: I know nothing about {what}
+knows_nothing = "Ne znam ništa: {what}"
+# en: I keep no passwords or card numbers
+no_secrets = "Ne spremam lozinke ni brojeve kartica"
+# en: The name is missing, or what it is
+card_lacks = "Nedostaje ime ili što je to"
+# en: There is already one called {name}
+card_taken = "Već postoji jedna s imenom {name}"
+# en: Write a day to come, like {day}
+card_day = "Upišite dan koji tek dolazi, na primjer {day}"
+# en: That is too long
+card_long = "To je predugo"
+# en: There is no room for more. Delete one that you do not use
+cards_full = "Nema mjesta za više. Obrišite neku koju ne koristite"
+# en: My memory is off, so I keep nothing else
+memory_is_off = "Pamćenje mi je isključeno pa ne spremam ništa drugo"
 
 [keys]
 # en: Control twice
@@ -1744,8 +1797,12 @@ also = "također"
 opens = "otvara"
 # en: until
 until = "do"
+# en: I couldn't note that. Tell me once more.
+not_kept = "Nije mi uspjelo to zabilježiti. Recite mi još jednom."
+# en: Remember it
+keep = "Zapamti to"
 # en: Saving
-saving = "Spremam"
+saving = "Spremanje"
 # en: Saved: {what}
 saved = "Spremljeno: {what}"
 
@@ -2186,13 +2243,435 @@ select_all = "Odaberi sve"
 # en: Close
 close = "Zatvori"
 
+[learn]
+# en: Try it
+try_it = "Isprobaj"
+# en: Nothing has these words
+none_found = "Ništa ne sadrži te riječi"
+# en: Good to know
+facts = "Dobro je znati"
+
+[learn.talk]
+# en: Talk and stop
+title = "Govor i stop"
+
+# en: while it works
+stop.first = "dok nešto radi"
+# en: leaves all that it is doing
+stop.does = "prekida sve što radi"
+
+# en: Control twice
+hold_them.says = "Dvaput Control"
+
+# en: in its countdown, or when it asks
+cancel.first = "tijekom odbrojavanja ili kad pita"
+# en: sends, deletes or pays nothing
+cancel.does = "ništa ne šalje, ne briše i ne plaća"
+
+# en: when it asks you
+yes.first = "kad vas nešto pita"
+
+# en: when it asks too much
+yes_to_all.first = "kad previše pita"
+# en: Delete “April invoice”
+yes_to_all.asks = "Brišem „Račun za travanj”"
+
+# en: when it shows you what only you can do
+done.first = "kad vam pokaže što trebate napraviti vi"
+
+# en: when you talk to somebody else
+stop_listening.first = "kad razgovarate s nekim drugim"
+# en: turns its microphone off, until you turn it on again
+stop_listening.does = "isključuje svoj mikrofon dok ga opet ne uključite"
+
+# en: Control twice
+control_twice.says = "Dvaput Control"
+# en: turns its microphone off, or on again
+control_twice.does = "isključuje mikrofon aplikacije Dardo ili ga opet uključuje"
+
+# en: after something failed
+report.first = "kad nešto nije uspjelo"
+# en: writes what went wrong, for you to send
+report.does = "opisuje što je pošlo po zlu, a slanje prepušta vama"
+
+# en: Just talk: it listens from the start
+just_talk.does = "Samo govorite: sluša od početka"
+
+# en: It can listen only while you hold the keys: see General
+only_the_keys.does = "Može slušati samo dok držite tipke: odaberite u „Općenito”"
+
+# en: Touch the mouse or the keyboard, and it stops
+touch.does = "Dotaknite miš ili tipkovnicu i stat će"
+
+# en: Before it does what you did not ask for, it waits, so that you can cancel
+waits_first.does = "Prije nego što napravi nešto što niste tražili, pričeka da možete odustati"
+
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+not_a_robot.does = "„Nisam robot”: to označite vi, a ostalo radi Dardo"
+
+# en: It hears nothing while you are on a call
+on_a_call.does = "Dok ste na pozivu, ništa ne čuje"
+
+# en: It understands 14 languages, and answers in yours
+languages.does = "Razumije 14 jezika i odgovara na onom na kojem mu se obraćate"
+
+[learn.apps]
+# en: Apps and tabs
+title = "Aplikacije, kartice"
+
+# en: goes to it if it is open
+open_an_app.does = "otvara Bilješke ili prelazi na njih ako su već otvorene"
+
+# en: when you have it open
+go_to_a_tab.first = "kad je otvorena"
+# en: whichever app has it
+go_to_a_tab.does = "prelazi na tu karticu u kojoj god aplikaciji bila"
+
+# en: in an app with tabs
+next_tab.first = "u aplikaciji s karticama"
+# en: “previous tab” goes back
+next_tab.does = "prelazi na sljedeću karticu, „previous tab” na prethodnu"
+
+# en: after going to a tab
+go_to_next.first = "nakon prelaska na neku karticu"
+# en: “go to the previous one” goes back
+go_to_next.does = "„go to the previous one” vas vraća"
+
+# en: in a browser or the terminal
+new_tab.first = "u pregledniku ili terminalu"
+# en: “close this tab” closes it
+new_tab.does = "otvara novu karticu, „close this tab” je zatvara"
+
+# en: in a browser
+close_the_others.first = "u pregledniku"
+# en: only this one stays
+close_the_others.does = "zatvara ostale kartice, ostaje samo ova"
+
+# en: in a browser
+move_a_tab.first = "u pregledniku"
+# en: drags it there, and checks that it has arrived
+move_a_tab.does = "povlači karticu na kraj i provjerava je li ondje"
+
+# en: with some open
+go_through_tabs.first = "kad ih je otvoreno više"
+# en: shows you one after another
+go_through_tabs.does = "pokazuje vam kartice jednu za drugom"
+
+# en: with two windows of an app
+other_window.first = "kad aplikacija ima dva prozora"
+
+# en: where there is one
+press_a_button.first = "gdje taj gumb postoji"
+
+[learn.messages]
+# en: Messages
+title = "Poruke"
+
+# en: where you have a chat with Ana
+tell_somebody.first = "gdje imate razgovor s Anom"
+# en: writes it in her chat, and sends it
+tell_somebody.does = "piše Ani u razgovor da kasnite i šalje to"
+# en: Send “I’m late” to Ana
+tell_somebody.announces = "Šaljem Ani „I’m late”"
+
+# en: with his message in front
+answer.first = "kad je njegova poruka pred vama"
+
+# en: with three people or more
+write_to_each.first = "od tri osobe naviše"
+# en: shows you all the messages, and one yes sends them
+write_to_each.does = "pokazuje vam sve poruke i šalje ih nakon jednog „yes”"
+
+# en: while it writes to several
+not_to.first = "dok piše nekolicini ljudi"
+# en: the others get theirs
+not_to.does = "theu ne piše, ostali dobivaju svoju poruku"
+
+# en: With two Anas it asks which one, also at “At once”
+which_ana.does = "Ako su dvije Ane, pita na koju mislite, i uz odabir „Odmah”"
+
+[learn.write]
+# en: Write
+title = "Pisanje"
+
+# en: where you can write
+write_for_me.first = "gdje se može pisati"
+
+# en: where you can write
+dictate.first = "gdje se može pisati"
+# en: word for word, up to two minutes
+dictate.does = "piše riječ po riječ ono što kažete nakon „type”, do dvije minute"
+
+# en: where you wrote something
+add_to_it.first = "gdje ste nešto napisali"
+
+# en: after you dictated something
+send_it.first = "kad ste nešto izdiktirali"
+
+# en: In a form it knows what a list says, even one that looks empty
+reads_lists.does = "U obrascu zna što je odabrano na popisu, i kad izgleda prazan"
+
+[learn.read]
+# en: Read and find
+title = "Čitanje i traženje"
+
+# en: tells you in a few words
+on_my_screen.does = "u nekoliko riječi kaže što vam je na zaslonu"
+
+# en: looks it up, and tells you
+when_is.does = "provjerava kad imate ručak s Martom i kaže vam"
+
+# en: after another question
+and_tomorrow.first = "nakon drugog pitanja"
+# en: it knows what you talked about
+and_tomorrow.does = "zna o čemu ste razgovarali i nastavlja na to"
+
+# en: points at it, and clicks nothing
+show_me.does = "pokazuje gdje je sat i ništa ne klika"
+
+# en: on a page with parts
+go_to_a_part.first = "na stranici s više dijelova"
+# en: “next section” goes on
+go_to_a_part.does = "ide na dio o cijenama, „next section” na sljedeći dio"
+
+# en: in a browser
+go_back.first = "u pregledniku"
+# en: “reload” loads the page again
+go_back.does = "vraća se na prethodnu stranicu. „Reload” ponovno učitava stranicu"
+
+# en: right after it
+again.first = "odmah nakon toga"
+# en: repeats the last scroll, volume or brightness
+again.does = "ponavlja zadnji pomak, promjenu glasnoće ili svjetline"
+
+[learn.mac]
+# en: Your Mac
+title = "Vaš Mac"
+
+# en: where there is one
+turn_on_a_switch.first = "ondje gdje ga ima"
+# en: presses the switch, if it is off
+turn_on_a_switch.does = "pritisne prekidač ako je isključen"
+
+# en: while it plays
+pause_the_music.first = "dok svira"
+
+# en: on the screen of the Mac itself
+brightness.first = "na zaslonu samog Maca"
+# en: “less brightness” dims it
+brightness.does = "povećava svjetlinu zaslona, „less brightness” je smanjuje"
+
+[learn.files]
+# en: Files
+title = "Datoteke"
+
+# en: in an app that has it
+press_in_a_menu.first = "u aplikaciji koja to ima"
+# en: finds it in the menus, and opens none
+press_in_a_menu.does = "pronalazi to u izbornicima i nijedan ne otvara"
+
+# en: saves a picture of the screen
+take_a_picture.does = "sprema sliku zaslona"
+
+[learn.list]
+# en: Your list
+title = "Vaš popis"
+
+# en: shows you all of it
+what_is_on_it.does = "pokazuje vam cijeli popis"
+
+[learn.remember]
+# en: Remember
+title = "Pamćenje"
+
+# en: goes by that from then on
+remember.does = "pamti to i od tada uzima u obzir"
+
+# en: does it like that every time
+from_now_on.does = "marti će uvijek pisati službeno"
+
+# en: shows you all of it
+what_it_remembers.does = "pokazuje vam sve što pamti o vama"
+
+# en: after you told it
+forget_one.first = "kad to već zna"
+# en: forgets just that
+forget_one.does = "zaboravlja samo to da koristite Safari"
+
+# en: to start anew
+forget_all.first = "kad želite početi ispočetka"
+# en: asks you, and then forgets all of it
+forget_all.does = "najprije vas pita, a zatim zaboravlja sve"
+
+# en: It keeps only what you tell it yourself
+only_what_you_say.does = "Pamti samo ono što mu sami kažete"
+
+# en: It never keeps a password, a code, a key or a card
+never_keeps.does = "Nikad ne sprema lozinke, kodove, ključeve ni kartice"
+
+# en: It is in a file on your Mac, and goes to Claude with what you ask for
+where_it_is.does = "To je u datoteci na vašem Macu, a Claude to dobiva zajedno s vašim zahtjevima"
+
+# en: What it remembers allows nothing: before it pays, it still asks
+allows_nothing.does = "Ono što pamti ništa ne dopušta: prije plaćanja svejedno pita"
+
+[learn.payments]
+# en: Payments
+title = "Plaćanja"
+
+# en: on the page of a shop
+buy.first = "na stranici trgovine"
+# en: tells you how much and to whom, and waits
+buy.does = "kaže vam koliko i kome, i čeka"
+# en: $14.90 / Café Nora
+buy.pays = "14,90 € / Café Nora"
+
+# en: at the last button of a shop
+buy_it.first = "kod posljednjeg gumba u trgovini"
+
+# en: when it asks whether to pay
+yes_pay.first = "kad pita treba li platiti"
+# en: only this pays, not a yes alone
+yes_pay.does = "plaća samo na te riječi, sam „yes” nije dovoljan"
+
+# en: when it asks whether to pay
+pay_nothing.first = "kad pita treba li platiti"
+# en: pays nothing, and stops there
+pay_nothing.does = "ništa ne plaća i tu staje"
+
+# en: “Yes to all” pays nothing: it asks all the same
+not_with_the_rest.does = "„Yes to all” ništa ne plaća: za plaćanje svejedno pita"
+
+# en: If the price changes while it waits, it asks again
+price_changes.does = "Ako se cijena promijeni dok čeka, pita ponovno"
+
+# en: “Paid” shows only when the shop confirms the order
+shows_paid.does = "„Plaćeno” se pojavi tek kad trgovina potvrdi narudžbu"
+
+# en: It never pays a second time by itself: it asks you
+never_pays_again.does = "Sam od sebe nikad ne plaća drugi put: pita vas"
+
+# en: To let it pay without asking, turn on Pay in Before it acts
+pays_without_asking.does = "Da plaća bez pitanja, uključite „Plaća” na stranici „Prije nego djeluje”"
+
+# en: Even then you have three seconds to say “cancel”
+can_be_stopped.does = "I tada imate tri sekunde da kažete „cancel” (odustani)"
+
+[learn.long]
+# en: Long jobs
+title = "Dugi zadaci"
+
+# en: with a note of steps in front
+steps_of_a_note.first = "s otvorenom bilješkom s koracima"
+# en: does its steps one by one, to the end
+steps_of_a_note.does = "radi korake iz bilješke jedan po jedan, do kraja"
+
+# en: while it works on a list
+not_that_one.first = "dok radi po popisu"
+# en: leaves that out, and does the rest
+not_that_one.does = "mlijeko preskače, a ostalo radi"
+
+# en: after you stopped it
+go_on.first = "nakon što ste ga zaustavili"
+# en: takes up its list where it was
+go_on.does = "nastavlja popis gdje je stao"
+
+# en: when you need your mouse
+behind_my_windows.first = "kad vam treba miš"
+
+# en: Ask for three things or more, and a list shows how far it is
+three_things.does = "Zatražite tri stvari ili više, a popis pokazuje dokle je stigao"
+
+# en: What you ask for meanwhile waits its turn
+waits_its_turn.does = "Ono što zatražite u međuvremenu čeka svoj red"
+
+# en: Without internet it waits, and goes on when it is back
+without_internet.does = "Bez interneta čeka, a kad se vrati, nastavlja"
+
+# en: It closes the pages that it opened to look something up
+closes_its_pages.does = "Zatvara stranice koje je otvorio da bi nešto potražio"
+
+[learn.claude]
+# en: Claude Code
+title = "Claude Code"
+
+# en: with Claude Code in front
+tell_it_more.first = "s Claude Code u prvom planu"
+# en: writes it there, and sends it
+tell_it_more.does = "piše mu da pokrene testove i šalje to"
+
+# en: when Claude Code asks you
+tell_it_yes.first = "kad vas Claude Code nešto pita"
+# en: answers its question
+tell_it_yes.does = "na njegovo pitanje odgovara „da”"
+
+# en: with the terminal open
+tell_me_when_done.first = "s otvorenim terminalom"
+
+# en: with Claude Code in front
+when_it_finishes.first = "s Claude Code u prvom planu"
+
+# en: with the terminal open
+third_tab.first = "s otvorenim terminalom"
+
+# en: in the terminal
+go_to_third.first = "u terminalu"
+
+# en: in the terminal or a browser
+last_tab.first = "u terminalu ili pregledniku"
+# en: however many there are
+last_tab.does = "prelazi na zadnju karticu, koliko god ih bilo"
+
+# en: It tells you once Claude Code has your message
+has_your_message.does = "Javlja vam čim Claude Code dobije vašu poruku"
+
+# en: Claude Code can ask it for things, if you allow it in General
+may_ask.does = "Claude Code ga može nešto zamoliti ako to dozvolite na stranici „Općenito”"
+
+[learn.dardo]
+# en: Dardo
+title = "Dardo"
+
+# en: your last 200 requests, step by step
+history.does = "pokazuje vaših zadnjih 200 zahtjeva, korak po korak"
+
+# en: when there is one
+close_the_cards.first = "kad postoji neki oblačić"
+# en: clears what Dardo put on the screen
+close_the_cards.does = "zatvara ono što je Dardo pokazao na zaslonu"
+
+# en: Shift, Command and Space
+open_its_menu.says = "Shift, Command i razmaknica"
+# en: opens its menu, in any app
+open_its_menu.does = "otvara njegov izbornik u bilo kojoj aplikaciji"
+
+# en: Point at a card: it stays, and you can copy it
+point_at_a_card.does = "Pokažite mišem na oblačić: ostaje i možete ga kopirati"
+
+# en: It is in your screenshots, until you turn that off in General
+in_screenshots.does = "Vidi se na slikama vašeg zaslona dok to ne isključite na stranici „Općenito”"
+
+# en: Dardo’s windows in 50 languages: choose yours in General
+its_languages.does = "Dardo na 50 jezika: svoj odaberite u „Općenito”"
+
+# en: Your Claude usage in the menu bar: turn it on in General
+claude_usage.does = "Korištenje Claudea u traci s izbornicima: uključite u „Općenito”"
+
+# en: It keeps itself up to date, while you are not using it
+updates.does = "Sam se ažurira dok ga ne koristite"
+
+# en: It can keep your requests for 14 days, on your Mac
+keeps_requests.does = "Može čuvati vaše zahtjeve 14 dana, na vašem Macu"
+
+# en: It can record your voice, to find out what it misheard
+records.does = "Može snimati vaš glas da otkrije što je krivo čuo"
+
+# en: VoiceOver reads its answers and its buttons
+voice_over.does = "VoiceOver čita njegove odgovore i gumbe"
+
 [news]
 # en: Older
 older = "Starije"
-# en: New
-is_new = "Novo"
-# en: Better
-is_better = "Bolje"
 
 # en: {number}, today
 today = "{number}, danas"
@@ -2200,267 +2679,3 @@ today = "{number}, danas"
 yesterday = "{number}, jučer"
 # en: {number}, {date}
 dated = "{number}, {date}"
-
-[news."0.6.0"]
-# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
-new.others_think.does = "Dardo može razmišljati i uz drugi AI, npr. ChatGPT ili Gemini"
-# en: How to change it: “Models”, on Dardo’s page at GitHub
-new.how_to_change.does = "Kako to promijeniti: „Models” na stranici Dardo na GitHubu"
-# en: Dardo is tried with Claude: report what fails with yours
-new.tried_with_claude.does = "Testira se s Claudeom: prijavite što ne radi s vašim AI-jem"
-# en: Whoever thinks gets your words and screen, not your voice
-new.what_it_gets.does = "AI koji razmišlja dobiva vaše riječi i zaslon, ali ne i vaš glas"
-# en: With an AI on this Mac, your screen stays here too
-new.on_this_mac.does = "Ako AI radi na ovom Macu, i vaš zaslon ostaje ovdje"
-# en: A small AI is for single typed steps, not for your voice
-new.small_ones.does = "Mali AI je za pojedinačne korake koje upišete, ne za glas"
-# en: If you change nothing, Claude thinks for Dardo as before
-new.nothing_changes.does = "Ako ništa ne promijenite, Dardo i dalje razmišlja uz Claude"
-# en: After your “yes”, it puts commands that delete into a script
-better.writes_scripts = "Nakon vašeg „yes” u skriptu upisuje i naredbe koje brišu"
-# en: After “don’t delete anything”, commands that delete wait too
-better.commands_wait = "Nakon „don’t delete anything” čekaju i naredbe koje brišu"
-
-[news."0.5.8"]
-# en: The menu shows which Claude account pays
-new.whose_account.does = "Ispod ikone vidite koji Claude račun Dardo koristi"
-# en: Dardo no longer signs you out of Claude Code
-better.signs_nobody_out = "Dardo vas više ne odjavljuje iz aplikacije Claude Code"
-# en: A noise is no longer taken for your “yes”
-better.noise_is_no_yes = "Buka se više ne računa kao vaš „yes”"
-# en: If it didn’t hear your answer, the question says so
-better.says_not_heard = "Ako ne čuje vaš odgovor, to piše uz pitanje"
-# en: A message that repeats asks for one “yes”, not one each time
-better.one_yes = "Za poruku koja se ponavlja dovoljan je jedan „yes”"
-# en: “Remember that…” is kept in your own words
-better.remembers = "Nakon „Remember that…” zapisuje točno vaše riječi"
-# en: “Work behind my windows” is in Settings, under General
-better.works_behind = "„Rad iza mojih prozora” je u Postavkama, u „Općenito”"
-# en: With it on, Claude sees the app behind your windows
-better.sees_behind = "Kad to uključite, Claude vidi i aplikaciju iza vaših prozora"
-# en: A report leaves out what Dardo remembers of you
-better.report_leaves_out = "U prijavi problema nema onoga što Dardo pamti o vama"
-
-[news."0.5.6"]
-# en: Writing about payments in Google Docs is no longer a payment
-better.only_writes = "Pisanje o plaćanjima u Google Docsu više nije plaćanje"
-# en: What repeats waits when your Claude plan is used up
-better.waits_for_plan = "Ono što se ponavlja čeka kad potrošite Claude plan"
-# en: What keeps failing stops after half an hour and tells you
-better.gives_up = "Što svaki put ne uspije, staje nakon pola sata i javi"
-# en: What it has found stays until you have read it
-better.stays_unread = "Što pronađe, ostaje dok ne pročitate"
-
-[news."0.5.5"]
-# en: Show me the list
-new.show_list.says = "Show me the list"
-# en: Shows every step, and goes on working
-new.show_list.does = "Pokazuje sve korake i radi dalje"
-# en: During a long task
-new.show_list.first = "Tijekom dugog zadatka"
-# en: Rest the pointer on the bar: the list opens, and it waits
-new.rest_on_it.does = "Pokazivač na traku: otvara se popis, a Dardo čeka"
-# en: The bar says who it writes to, not what
-better.to_whom = "Traka kaže kome piše, a ne što"
-
-[news."0.5.4"]
-# en: Every 10 minutes, see if Ana wrote
-new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
-# en: Tells you once she has
-new.every_so_often.does = "Javi vam kad napiše"
-# en: With her chat open
-new.every_so_often.first = "S otvorenim chatom"
-# en: Every 50 minutes, tell me to get up
-new.remind_me.says = "Every 50 minutes, tell me to get up"
-# en: Until you say “stop”
-new.remind_me.does = "Dok ne kažete „stop”"
-# en: With anything you like
-new.remind_me.first = "S čime god želite"
-# en: A ring in the menu bar shows when it is due: click it
-new.its_ring.does = "Prsten u traci s izbornicima pokazuje kada: kliknite ga"
-# en: Your Claude usage is now the number that /usage shows
-better.same_usage = "Korištenje Claudea sada je broj koji prikazuje /usage"
-
-[news."0.5.3"]
-# en: A bar at the top shows the step a long task is at
-better.bar = "Traka na vrhu pokazuje na kojem je koraku dug zadatak"
-# en: Press that bar to see the whole list
-better.opens = "Pritisnite traku da vidite cijeli popis"
-
-[news."0.5.2"]
-# en: Saving a card or deleting a user is no longer a payment
-better.no_payment = "Spremanje kartice ili brisanje korisnika više nije plaćanje"
-# en: If it isn’t sure you said “yes, pay”, it asks again
-better.misheard_yes = "Ako nije siguran u vaš „yes, pay”, pita ponovno"
-# en: A page to sign in no longer holds Dardo up
-better.signs_in = "Stranica za prijavu više ne zaustavlja Dardo"
-# en: Say “save my birthday” and it remembers it
-better.saves_it = "Recite „save my birthday” i zapamtit će"
-
-[news."0.5.1"]
-# en: “Not to Ana, Theo or Ada” takes all three off the list
-better.takes_off_three = "„Not to Ana, Theo or Ada” skida sve troje s popisa"
-# en: If it may be paid already, the next try waits for “yes, pay”
-better.may_be_paid_waits = "Ako je možda već plaćeno, čeka vaš „yes, pay”"
-# en: Claude sees no card number in a tab that comes back, either
-better.card_in_a_tab = "Pri povratku na karticu Claude ne vidi broj bankovne kartice"
-# en: It doesn’t ask for a password that your browser filled in
-better.browser_filled_it = "Ne traži lozinku koju je preglednik već upisao"
-# en: It hides passwords and cards on pages in 29 more languages
-better.secrets_elsewhere = "Na stranicama na još 29 jezika skriva lozinke i kartice"
-# en: A question and its buttons are always in one language
-better.one_language = "Pitanje i njegovi gumbi uvijek su na istom jeziku"
-
-[news."0.5.0"]
-# en: Dardo’s windows in 50 languages: choose yours in General
-new.languages.does = "Dardo na 50 jezika: svoj odaberite u „Općenito”"
-# en: “Yes to all” works in all 14 languages that it hears
-better.yes_to_all = "„Yes to all” radi na svih 14 jezika koje Dardo čuje"
-
-[news."0.4.89"]
-# en: Claude no longer sees cards or passwords in windows behind
-better.no_secrets_behind = "Claude ni u prozorima iza ne vidi lozinke i podatke kartica"
-# en: Your tick at “I’m not a robot” counts in a window behind, too
-better.robot_behind = "„Nisam robot”: vaša oznaka vrijedi i u prozoru iza"
-
-[news."0.4.88"]
-# en: Done
-new.done.says = "Done"
-# en: It goes on from there
-new.done.does = "Nastavlja odande"
-# en: When it shows you what only you can do
-new.done.first = "Kad vam pokaže što trebate napraviti vi"
-# en: “I’m not a robot”: you tick it, and Dardo does the rest
-better.not_a_robot = "„Nisam robot”: to označite vi, a ostalo radi Dardo"
-# en: In the app you use, Claude no longer sees cards or passwords
-better.sees_no_secrets = "U aktivnoj aplikaciji Claude više ne vidi lozinke i podatke kartica"
-# en: If a payment fails, the next try waits for your “yes, pay”
-better.next_try_waits = "Ako plaćanje ne uspije, idući pokušaj čeka vaš „yes, pay”"
-# en: So does a price that changes again and again
-better.moving_price_waits = "Čeka i kad se cijena stalno iznova mijenja"
-
-[news."0.4.87"]
-# en: Your Claude usage in the menu bar: turn it on in General
-new.claude_usage.does = "Korištenje Claudea u traci s izbornicima: uključite u „Općenito”"
-# en: The arrow shows when Dardo thinks, also between two steps
-better.arrow_thinks = "Strelica pokazuje kad Dardo razmišlja, i između dva koraka"
-# en: In a form it knows what a list says, even one that looks empty
-better.reads_lists = "U obrascu zna što je odabrano na popisu, i kad izgleda prazan"
-
-[news."0.4.86"]
-# en: Buy it
-new.buy_it.says = "Buy it"
-# en: A card: how much, and which shop
-new.buy_it.does = "Pokazuje oblačić: koliko i u kojoj trgovini"
-# en: At the last button of a shop
-new.buy_it.first = "Kod posljednjeg gumba u trgovini"
-# en: Only “yes, pay” pays: after a “yes” alone the words nod
-better.only_yes_pay = "Plaća samo na „yes, pay”: na sam „yes” riječi se tek pomaknu"
-# en: If the price changes while it waits, it asks again
-better.price_changes = "Ako se cijena promijeni dok čeka, pita ponovno"
-# en: “Paid” shows only when the shop confirms the order
-better.shows_paid = "„Plaćeno” se pojavi tek kad trgovina potvrdi narudžbu"
-
-[news."0.4.85"]
-# en: Go to the third
-new.go_to_third.says = "Go to the third"
-# en: That tab: its number is enough
-new.go_to_third.does = "Prelazi na treću karticu: dovoljan je broj"
-# en: In the terminal
-new.go_to_third.first = "U terminalu"
-# en: Go to the next one
-new.go_to_next.says = "Go to the next one"
-# en: “Go to the previous one” goes back
-new.go_to_next.does = "„Go to the previous one” vas vraća"
-# en: After going to a tab
-new.go_to_next.first = "Nakon prelaska na neku karticu"
-# en: It never pays a second time by itself: it asks you
-better.never_pays_again = "Sam od sebe nikad ne plaća drugi put: pita vas"
-# en: A tab by its number: “tab three”, in all 14 languages
-better.tab_by_number = "Kartica po broju: „tab three”, na svih 14 jezika"
-# en: After a search it goes on at once
-better.after_a_search = "Nakon pretraživanja odmah nastavlja"
-
-[news."0.4.84"]
-# en: With two Anas it asks which one, also at “At once”
-better.which_ana = "Ako su dvije Ane, pita na koju mislite, i uz odabir „Odmah”"
-
-[news."0.4.83"]
-# en: Yes to all
-new.yes_to_all.says = "Yes to all"
-# en: It asks no more about that request
-new.yes_to_all.does = "Za taj zahtjev više ne pita"
-# en: When it asks too much
-new.yes_to_all.first = "Kad previše pita"
-# en: “At once” no longer stops to ask at each step
-better.at_once_no = "Uz odabir „Odmah” više ne staje da pita kod svakog koraka"
-# en: “Pay” in what you dictate to Claude is no payment any more
-better.pay_dictate_claude = "„Pay” u tekstu koji diktirate za Claude više nije plaćanje"
-# en: What you think of Claude’s work gets there with no question
-better.what_you_think = "Što mislite o tome što je Claude napravio, kaže mu bez pitanja"
-# en: It fills in Figma’s number fields without a stop at each
-better.fills_figma_s = "Brojčana polja u Figmi ispunjava bez zastajkivanja kod svakog"
-
-[news."0.4.82"]
-# en: Do what this note says
-new.this_note_says.says = "Do what this note says"
-# en: Step by step, to its end
-new.this_note_says.does = "Napravi sve korake do kraja"
-# en: With a note of steps in front
-new.this_note_says.first = "S otvorenom bilješkom s koracima"
-# en: Write to each of these people
-new.write_each_these.says = "Write to each of these people"
-# en: One yes for all of them
-new.write_each_these.does = "Jedan „yes” i piše svima"
-# en: With three people or more
-new.write_each_these.first = "Od tri osobe naviše"
-# en: After a stop, “go on” takes up its list where it was
-better.after_stop_go = "Nakon zaustavljanja „go on” nastavlja popis gdje je stao"
-# en: After six tries that fail it stops, and says at what
-better.after_six_tries = "Nakon šest neuspjelih pokušaja stane i kaže što ne ide"
-# en: Its list has up to 40 steps, and says which it left out
-better.list_up_40 = "Njegov popis ima do 40 koraka i kaže koje je preskočio"
-
-[news."0.4.81"]
-# en: Short orders run at once in all 14 languages
-new.short_orders_run.does = "Kratke naredbe izvršavaju se odmah na svih 14 jezika"
-# en: “Onglet suivant” and “Nächster Tab” need no Claude
-better.onglet_suivant_nachster = "„Onglet suivant” i „Nächster Tab” ne trebaju Claude"
-# en: “Ouvre Notes” opens the app as soon as you have said it
-better.ouvre_notes_opens = "„Ouvre Notes” otvara aplikaciju čim to kažete"
-
-[news."0.4.80"]
-# en: All of Dardo is in one window, with a list
-new.all_dardo_window.does = "Cijeli Dardo je u jednom prozoru, s popisom"
-# en: What you can say, and what is new, each on a page
-new.can_say_new.does = "Što možete reći i što je novo, svako na svojoj stranici"
-# en: What it shows can be in English or in Spanish
-new.shows_can_english.does = "Ono što prikazuje može biti na engleskom ili španjolskom"
-# en: Your list stays small in the corner
-new.list_stays_small.does = "Vaš popis ostaje u kutu, smanjen"
-# en: “Yes”, “no” and “stop” work in 14 languages
-new.yes_stop_work.does = "„Yes”, „no” i „stop” rade na 14 jezika"
-# en: Remember that I use Safari
-new.remember_use_safari.says = "Remember that I use Safari"
-# en: It goes by that from then on
-new.remember_use_safari.does = "Od tada to uzima u obzir"
-# en: With what it should know
-new.remember_use_safari.first = "Recite mu što da zapamti"
-# en: Turn on Wi-Fi
-new.turn_wi_fi.says = "Turn on Wi-Fi"
-# en: Presses the switch, if it is off
-new.turn_wi_fi.does = "Pritisne prekidač ako je isključen"
-# en: Where there is one
-new.turn_wi_fi.first = "Ondje gdje ga ima"
-# en: Before it pays it asks, and only “yes, pay” is a yes
-better.before_pays_asks = "Prije plaćanja pita, a pristanak je samo „yes, pay”"
-# en: To send, to pay and to type passwords: a switch for each
-better.send_pay_type = "Slanje, plaćanje i upis lozinki: svako ima svoj prekidač"
-# en: Menus go by their name, too: “press Export”
-better.menus_go_their = "I naredbe u izbornicima zna po imenu: „press Export”"
-# en: A button is found by the first line of what it says
-better.button_found_first = "Gumb pronalazi po prvom retku njegova teksta"
-# en: “Open the camera settings” opens that page of Privacy
-better.open_camera_settings = "„Open the camera settings” otvara tu stranicu u Privatnosti"
-# en: It waits for a slow page before it says “not sent”
-better.waits_slow_page = "Pričeka sporu stranicu prije nego što kaže „nije poslano”"

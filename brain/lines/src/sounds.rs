@@ -1,6 +1,8 @@
 //! How a name sounds. An ear writes one that it does not know as it would be written in Spanish: "Iquer" is Iker, and
 //! "linse" is Lince. It does no harm to English, where both sides change alike.
 
+use std::mem;
+
 use crate::called;
 
 /// They stand before a name or within it, and not everybody says them each time.
@@ -22,6 +24,32 @@ pub fn of_a_name(name: &str) -> Vec<String> {
         true => all(name),
         false => words.iter().map(|word| sound(word)).collect(),
     }
+}
+
+/// Whether an ear that does not know one of these words may have written the other: "gosti" is Ghostty, and "eslac" is
+/// Slack. Without case and marks.
+pub fn are_alike(one: &str, other: &str) -> bool {
+    let [one, other] = [one, other].map(|word| sound(word).chars().collect::<Vec<char>>());
+    let may_slip = match one.len().min(other.len()) {
+        0..4 => 0,
+        4 | 5 => 1,
+        _ => 2,
+    };
+    slips(&one, &other) <= may_slip
+}
+
+/// So many sounds are too much, are missing or are others.
+fn slips(one: &[char], other: &[char]) -> usize {
+    let mut row: Vec<usize> = (0..=other.len()).collect();
+    for (at, sound) in one.iter().enumerate() {
+        let mut before = mem::replace(&mut row[0], at + 1);
+        for (to, is) in other.iter().enumerate() {
+            let another = before + usize::from(sound != is);
+            before = row[to + 1];
+            row[to + 1] = another.min(before + 1).min(row[to] + 1);
+        }
+    }
+    row[other.len()]
 }
 
 fn sound(word: &str) -> String {
@@ -84,5 +112,32 @@ mod tests {
         }
         assert_eq!(of_a_name("東京"), ["東京"]);
         assert!(of_a_name(" ¿? ").is_empty());
+    }
+
+    #[test]
+    fn an_app_is_heard_as_something_like_it() {
+        for (a, b) in [
+            ("gosti", "ghostty"),
+            ("eslac", "slack"),
+            ("ark", "arc"),
+            ("aiterm", "iterm"),
+            ("exel", "excel"),
+            ("guasap", "whatsapp"),
+            ("espotify", "spotify"),
+            ("notas", "notes"),
+        ] {
+            assert!(are_alike(a, b) && are_alike(b, a), "{a}, {b}");
+        }
+        for (a, b) in [
+            ("arco", "arc"),
+            ("mal", "mail"),
+            ("zoom", "zed"),
+            ("studio", "slack"),
+            ("nora", "notes"),
+            ("notion", "notes"),
+            ("", "arc"),
+        ] {
+            assert!(!are_alike(a, b) && !are_alike(b, a), "{a}, {b}");
+        }
     }
 }

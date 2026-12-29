@@ -31,6 +31,7 @@ use super::board::Board;
 use super::client::Client;
 use super::floor::{Floor, Stop, Turn};
 use super::hands::RunHands;
+use super::offers::Due;
 use super::refusal::Refusal;
 use super::repeating::Which;
 use super::reported::name;
@@ -106,7 +107,10 @@ impl Workplace {
             steps: Shown::default(),
             screen,
             board: Board::new(shared.ids.clone(), wire),
-            floor: Rc::new(Floor::new(move || resting.rest(Label::Listening))),
+            floor: Rc::new(Floor::new(move || {
+                resting.rest(Label::Listening);
+                resting.offers.comes(Due::AtRest, resting.is_at_rest());
+            })),
             forecast: Rc::new(RefCell::new(Forecast::new(terms.platform))),
             worked: Cell::default(),
             forgets: Cell::default(),
@@ -404,6 +408,8 @@ impl Workplace {
     pub async fn halt(&self, why: &'static str, was_at_work: bool) {
         self.screen.hold.stopped(self.clock.now());
         self.client.app_questions.end();
+        self.client.offers.goes(false);
+        self.client.offers.leaves_it();
         let stops = self.floor.is_busy() || was_at_work;
         self.floor.clear(why).await;
         self.client.rest(if stops { Label::Paused } else { Label::Listening });

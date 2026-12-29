@@ -755,6 +755,7 @@ dependencies = [
  "dardo-language",
  "dardo-lines",
  "dardo-text",
+ "serde",
  "serde_json",
  "tempfile",
 ]
@@ -1143,6 +1144,7 @@ dependencies = [
  "dardo-data",
  "dardo-instant",
  "dardo-kernel",
+ "dardo-knows",
  "dardo-language",
  "dardo-lines",
  "dardo-protocol",

@@ -5,15 +5,18 @@ use std::cell::Cell;
 
 use objc2::rc::Retained;
 use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send};
-use objc2_app_kit::{NSLayoutConstraint, NSView};
+use objc2_app_kit::{NSEvent, NSLayoutConstraint, NSView};
 use objc2_foundation::{NSEdgeInsets, NSRect};
 
+use super::button::watch;
 use super::drawn::around;
-use super::look::{FAILS, INK, LINE, PRESSED, Theme, WELL, lit};
-use super::shapes::{capsule, fill, glowing, rim, within};
+use super::look::{FAILS, INK, LINE, PRESSED, TOUCHED, Theme, WELL, lit};
+use super::shapes::{capsule, fill, glowing, plate, rim, within};
 
 /// Around the capsule, for its light.
 const GLOW: f64 = 6.0;
+/// Of the corners of what lies under words.
+const ROUND: f64 = 10.0;
 
 /// What one writes on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -22,6 +25,8 @@ pub enum Ground {
     Well,
     /// As a button, among which it stands.
     Button,
+    /// Words that stand there like any others: nothing, until the pointer or the keyboard is there.
+    Words,
 }
 
 pub struct Ivars {
@@ -29,6 +34,7 @@ pub struct Ivars {
     is_lit: Cell<bool>,
     /// What was in it last did not do.
     is_wrong: Cell<bool>,
+    is_near: Cell<bool>,
 }
 
 define_class!(
@@ -42,26 +48,46 @@ define_class!(
         #[unsafe(method(drawRect:))]
         fn draw(&self, _: NSRect) {
             let area = within(self.bounds(), GLOW);
-            let shape = capsule(area);
+            let Ivars {
+                ground,
+                is_lit,
+                is_wrong,
+                is_near,
+            } = self.ivars();
+            let shape = |area: NSRect| match ground {
+                Ground::Words => plate(area, ROUND),
+                Ground::Well | Ground::Button => capsule(area),
+            };
             let is_strong = Theme::of(self).is_strong;
-            let Ivars { ground, is_lit, is_wrong } = self.ivars();
             let (shade, line) = match ground {
                 _ if is_strong => (WELL, Some(INK)),
                 Ground::Well => (WELL, Some(LINE)),
                 Ground::Button => (PRESSED[0], None),
+                Ground::Words if is_near.get() || is_lit.get() => (TOUCHED, None),
+                Ground::Words => return,
             };
             if is_wrong.get() {
-                fill(&shape, shade);
-                return rim(area, capsule, &[FAILS, FAILS], 0.0, 1.5);
+                fill(&shape(area), shade);
+                return rim(area, shape, &[FAILS, FAILS], 0.0, 1.5);
             }
             if is_lit.get() {
-                glowing(lit()[1].faded(0.55), GLOW, 0.0, || rim(area, capsule, &lit(), 0.0, 1.5));
-                return fill(&shape, shade);
+                glowing(lit()[1].faded(0.55), GLOW, 0.0, || rim(area, shape, &lit(), 0.0, 1.5));
+                return fill(&shape(area), shade);
             }
-            fill(&shape, shade);
+            fill(&shape(area), shade);
             if let Some(line) = line {
-                rim(area, capsule, &[line, line], 0.0, 1.0);
+                rim(area, shape, &[line, line], 0.0, 1.0);
             }
+        }
+
+        #[unsafe(method(mouseEntered:))]
+        fn comes_near(&self, _: &NSEvent) {
+            self.is_near(true);
+        }
+
+        #[unsafe(method(mouseExited:))]
+        fn goes_away(&self, _: &NSEvent) {
+            self.is_near(false);
         }
 
         #[unsafe(method(alignmentRectInsets))]
@@ -77,9 +103,36 @@ impl Well {
             ground,
             is_lit: Cell::new(false),
             is_wrong: Cell::new(false),
+            is_near: Cell::new(false),
         });
         // SAFETY: `init` of an NSView.
-        unsafe { msg_send![super(well), init] }
+        let well: Retained<Well> = unsafe { msg_send![super(well), init] };
+        if ground == Ground::Words {
+            watch(&well);
+        }
+        well
+    }
+
+    fn is_near(&self, is_near: bool) {
+        self.ivars().is_near.set(is_near);
+        self.setNeedsDisplay(true);
+    }
+
+    /// It is as high as these are, and holds them so far from its sides, from its top and from its bottom.
+    pub fn hold_words(&self, view: &NSView, [side, above]: [f64; 2]) {
+        self.addSubview(view);
+        view.setTranslatesAutoresizingMaskIntoConstraints(false);
+        let begins = view.leadingAnchor();
+        let ends = view.trailingAnchor();
+        let constraints = [
+            begins.constraintEqualToAnchor_constant(&self.leadingAnchor(), side),
+            ends.constraintEqualToAnchor_constant(&self.trailingAnchor(), -side),
+            view.topAnchor()
+                .constraintEqualToAnchor_constant(&self.topAnchor(), above),
+            view.bottomAnchor()
+                .constraintEqualToAnchor_constant(&self.bottomAnchor(), -above),
+        ];
+        constraints.iter().for_each(|constraint| constraint.setActive(true));
     }
 
     /// It holds this, so far from its ends and in the middle of its height.

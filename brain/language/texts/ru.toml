@@ -704,26 +704,16 @@ was_there = "Dardo был открыт"
 # en: What you wrote to Dardo
 from_them = "Что вы написали в Dardo"
 
-# en: Add a word
-add_a_word = "Добавить слово"
-# en: Add a shortcut
-add_a_shortcut = "Добавить быструю команду"
 # en: When I say {says}, {means}
 when_i_say = "Когда я скажу {says}, {means}"
 # en: mail
 like_says = "mail"
 # en: open Gmail
 like_means = "open Gmail"
-# en: Write it like this: {example}
-write_like = "Напишите вот так: {example}"
 # en: “One”, “two”, “three” …
 numbers = "«One», «two», «three»…"
 # en: That tab of the terminal
 that_tab = "Вкладка терминала с этим номером"
-# en: Change it
-change_it = "Изменить"
-# en: Remove {it}
-remove = "Удалить: {it}"
 
 # en: What you asked for
 you_asked_for = "О чем вы просили"
@@ -783,6 +773,69 @@ slow = "Медленная"
 normal = "Обычная"
 # en: Fast
 fast = "Быстрая"
+
+# en: What it knows
+knows = "Что он знает"
+# en: Search what it knows
+search_knows = "Поиск в том, что он знает"
+# en: New
+new_card = "Новая"
+# en: About me
+about_me = "Обо мне"
+# en: How you like things done
+like_about_me = "Как вам нравится"
+# en: Names and words that it hears wrong
+like_my_words = "Имена и слова, которые он слышит неверно"
+# en: Name
+card_name = "Название"
+# en: Who it is, or what it is
+card_text = "Кто это или что это"
+# en: Other names
+card_also = "Другие названия"
+# en: What else you call it
+like_card_also = "Как ещё вы это называете"
+# en: Opens
+card_opens = "Открывает"
+# en: An app, a folder or a website
+like_card_opens = "Приложение, папку или сайт"
+# en: Until
+card_until = "До"
+# en: Save
+keep_card = "Сохранить"
+# en: Leave it as it was
+leave_card = "Оставить как было"
+# en: Delete {it}?
+deletes_card = "Удалить {it}?"
+# en: Used today at {time}
+used_today.other = "Использована сегодня в {time}"
+# en: Used yesterday
+used_yesterday = "Использована вчера"
+# en: Used on {date}
+used_on = "Использована {date}"
+# en: Not used since {date}
+not_used_since = "Не используется с {date}"
+# en: Not used for three months
+not_used_lately = "Не используются три месяца"
+# en: Remember that Marta is my partner
+like_remember = "Remember that Marta is my partner"
+# en: Say it like this, and it is here
+comes_here = "Скажите так, и это появится здесь"
+# en: I know nothing about {what}
+knows_nothing = "Ничего не знаю: {what}"
+# en: I keep no passwords or card numbers
+no_secrets = "Я не храню пароли и номера карт"
+# en: The name is missing, or what it is
+card_lacks = "Не хватает названия или того, что это"
+# en: There is already one called {name}
+card_taken = "Уже есть карточка с названием {name}"
+# en: Write a day to come, like {day}
+card_day = "Напишите день, который ещё не наступил, например {day}"
+# en: That is too long
+card_long = "Это слишком длинно"
+# en: There is no room for more. Delete one that you do not use
+cards_full = "Больше не помещается. Удалите ту, которой не пользуетесь"
+# en: My memory is off, so I keep nothing else
+memory_is_off = "Моя память выключена, поэтому больше я ничего не храню"
 
 [keys]
 # en: Control twice
@@ -1744,8 +1797,12 @@ also = "также"
 opens = "открывает"
 # en: until
 until = "до"
+# en: I couldn't note that. Tell me once more.
+not_kept = "Не получилось это записать. Скажите ещё раз."
+# en: Remember it
+keep = "Запомни это"
 # en: Saving
-saving = "Сохраняю"
+saving = "Сохраняется"
 # en: Saved: {what}
 saved = "Сохранено: {what}"
 
@@ -2186,13 +2243,435 @@ select_all = "Выбрать все"
 # en: Close
 close = "Закрыть"
 
+[learn]
+# en: Try it
+try_it = "Попробовать"
+# en: Nothing has these words
+none_found = "С такими словами ничего нет"
+# en: Good to know
+facts = "Полезно знать"
+
+[learn.talk]
+# en: Talk and stop
+title = "Разговор и стоп"
+
+# en: while it works
+stop.first = "пока он работает"
+# en: leaves all that it is doing
+stop.does = "прекращает всё, что делает"
+
+# en: Control twice
+hold_them.says = "Control дважды"
+
+# en: in its countdown, or when it asks
+cancel.first = "во время отсчета или вопроса"
+# en: sends, deletes or pays nothing
+cancel.does = "ничего не отправляет, не удаляет и не оплачивает"
+
+# en: when it asks you
+yes.first = "когда он вас спрашивает"
+
+# en: when it asks too much
+yes_to_all.first = "когда вопросов слишком много"
+# en: Delete “April invoice”
+yes_to_all.asks = "Удаляю «Счет за апрель»"
+
+# en: when it shows you what only you can do
+done.first = "когда показывает, что нужно сделать именно вам"
+
+# en: when you talk to somebody else
+stop_listening.first = "когда вы говорите с кем-то другим"
+# en: turns its microphone off, until you turn it on again
+stop_listening.does = "выключает микрофон, пока вы его снова не включите"
+
+# en: Control twice
+control_twice.says = "Control дважды"
+# en: turns its microphone off, or on again
+control_twice.does = "выключает микрофон или включает его снова"
+
+# en: after something failed
+report.first = "когда что-то не получилось"
+# en: writes what went wrong, for you to send
+report.does = "описывает, что пошло не так, а отправляете вы"
+
+# en: Just talk: it listens from the start
+just_talk.does = "Просто говорите: он слушает с самого начала"
+
+# en: It can listen only while you hold the keys: see General
+only_the_keys.does = "Слушает, лишь пока зажаты клавиши: опция в «Основных»"
+
+# en: Touch the mouse or the keyboard, and it stops
+touch.does = "Коснитесь мыши или клавиатуры, и он остановится"
+
+# en: Before it does what you did not ask for, it waits, so that you can cancel
+waits_first.does = "Прежде чем сделать то, о чем вы не просили, он ждет, чтобы вы могли отменить"
+
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+not_a_robot.does = "«Я не робот»: галочку ставите вы, остальное делает Dardo"
+
+# en: It hears nothing while you are on a call
+on_a_call.does = "Во время звонка он ничего не слышит"
+
+# en: It understands 14 languages, and answers in yours
+languages.does = "Понимает 14 языков, но не русский: говорите и получайте ответы по-английски"
+
+[learn.apps]
+# en: Apps and tabs
+title = "Приложения"
+
+# en: goes to it if it is open
+open_an_app.does = "открывает Заметки, а если они уже открыты, переходит к ним"
+
+# en: when you have it open
+go_to_a_tab.first = "когда она у вас открыта"
+# en: whichever app has it
+go_to_a_tab.does = "переходит на вкладку Budget, в каком бы приложении она ни была"
+
+# en: in an app with tabs
+next_tab.first = "в приложении с вкладками"
+# en: “previous tab” goes back
+next_tab.does = "переходит на следующую вкладку. «Previous tab» возвращает назад"
+
+# en: after going to a tab
+go_to_next.first = "после перехода на вкладку"
+# en: “go to the previous one” goes back
+go_to_next.does = "«go to the previous one» ведет назад"
+
+# en: in a browser or the terminal
+new_tab.first = "в браузере или терминале"
+# en: “close this tab” closes it
+new_tab.does = "открывает новую вкладку. «Close this tab» ее закрывает"
+
+# en: in a browser
+close_the_others.first = "в браузере"
+# en: only this one stays
+close_the_others.does = "закрывает остальные вкладки, остается только эта"
+
+# en: in a browser
+move_a_tab.first = "в браузере"
+# en: drags it there, and checks that it has arrived
+move_a_tab.does = "перетаскивает эту вкладку в конец и проверяет, что она там"
+
+# en: with some open
+go_through_tabs.first = "когда открыто несколько"
+# en: shows you one after another
+go_through_tabs.does = "показывает их одну за другой, по три секунды"
+
+# en: with two windows of an app
+other_window.first = "когда у приложения два окна"
+
+# en: where there is one
+press_a_button.first = "там, где есть такая кнопка"
+
+[learn.messages]
+# en: Messages
+title = "Сообщения"
+
+# en: where you have a chat with Ana
+tell_somebody.first = "там, где у вас есть чат с Ana"
+# en: writes it in her chat, and sends it
+tell_somebody.does = "пишет Ana в чате, что вы опаздываете, и отправляет"
+# en: Send “I’m late” to Ana
+tell_somebody.announces = "Отправляю «I’m late» в чат «Ana»"
+
+# en: with his message in front
+answer.first = "когда его сообщение перед вами"
+
+# en: with three people or more
+write_to_each.first = "троим людям или больше"
+# en: shows you all the messages, and one yes sends them
+write_to_each.does = "показывает все сообщения, одно «yes» отправляет их"
+
+# en: while it writes to several
+not_to.first = "пока он пишет нескольким людям"
+# en: the others get theirs
+not_to.does = "theo сообщения не получит, остальные получат"
+
+# en: With two Anas it asks which one, also at “At once”
+which_ana.does = "Если Анны две, спросит, какая, даже при выборе «Сразу»"
+
+[learn.write]
+# en: Write
+title = "Ввод текста"
+
+# en: where you can write
+write_for_me.first = "там, где можно писать"
+
+# en: where you can write
+dictate.first = "там, где можно писать"
+# en: word for word, up to two minutes
+dictate.does = "печатает то, что вы говорите, слово в слово, до двух минут"
+
+# en: where you wrote something
+add_to_it.first = "там, где вы уже что-то написали"
+
+# en: after you dictated something
+send_it.first = "после диктовки"
+
+# en: In a form it knows what a list says, even one that looks empty
+reads_lists.does = "В форме знает, что выбрано в списке, даже пустом на вид"
+
+[learn.read]
+# en: Read and find
+title = "Чтение и поиск"
+
+# en: tells you in a few words
+on_my_screen.does = "коротко рассказывает, что у вас на экране"
+
+# en: looks it up, and tells you
+when_is.does = "находит, когда у вас обед с Marta, и говорит вам"
+
+# en: after another question
+and_tomorrow.first = "после другого вопроса"
+# en: it knows what you talked about
+and_tomorrow.does = "помнит, о чем шла речь, и отвечает про завтра"
+
+# en: points at it, and clicks nothing
+show_me.does = "показывает, где часы, и ничего не нажимает"
+
+# en: on a page with parts
+go_to_a_part.first = "на странице с разделами"
+# en: “next section” goes on
+go_to_a_part.does = "переходит к разделу о ценах. «Next section» ведет к следующему"
+
+# en: in a browser
+go_back.first = "в браузере"
+# en: “reload” loads the page again
+go_back.does = "возвращает на прошлую страницу. «Reload» загружает страницу заново"
+
+# en: right after it
+again.first = "сразу после этого"
+# en: repeats the last scroll, volume or brightness
+again.does = "повторяет последнее: прокрутку, громкость или яркость"
+
+[learn.mac]
+# en: Your Mac
+title = "Ваш Mac"
+
+# en: where there is one
+turn_on_a_switch.first = "там, где есть переключатель"
+# en: presses the switch, if it is off
+turn_on_a_switch.does = "включит Wi-Fi, если он выключен"
+
+# en: while it plays
+pause_the_music.first = "пока она играет"
+
+# en: on the screen of the Mac itself
+brightness.first = "на экране самого Mac"
+# en: “less brightness” dims it
+brightness.does = "делает экран ярче. «Less brightness» делает его темнее"
+
+[learn.files]
+# en: Files
+title = "Файлы"
+
+# en: in an app that has it
+press_in_a_menu.first = "в приложении, где он есть"
+# en: finds it in the menus, and opens none
+press_in_a_menu.does = "сам находит этот пункт в меню и нажимает его, не открывая меню"
+
+# en: saves a picture of the screen
+take_a_picture.does = "сохраняет снимок экрана в файл"
+
+[learn.list]
+# en: Your list
+title = "Ваш список"
+
+# en: shows you all of it
+what_is_on_it.does = "показывает весь ваш список"
+
+[learn.remember]
+# en: Remember
+title = "Память"
+
+# en: goes by that from then on
+remember.does = "запоминает, что вы пользуетесь Safari, и дальше это учитывает"
+
+# en: does it like that every time
+from_now_on.does = "теперь всегда пишет Marta официальным тоном"
+
+# en: shows you all of it
+what_it_remembers.does = "показывает всё, что он о вас помнит"
+
+# en: after you told it
+forget_one.first = "если вы просили это запомнить"
+# en: forgets just that
+forget_one.does = "забывает, что вы пользуетесь Safari, и только это"
+
+# en: to start anew
+forget_all.first = "чтобы начать с чистого листа"
+# en: asks you, and then forgets all of it
+forget_all.does = "спрашивает вас и после этого забывает всё"
+
+# en: It keeps only what you tell it yourself
+only_what_you_say.does = "Запоминает только то, что вы говорите ему сами"
+
+# en: It never keeps a password, a code, a key or a card
+never_keeps.does = "Никогда не хранит пароли, коды, ключи и данные карт"
+
+# en: It is in a file on your Mac, and goes to Claude with what you ask for
+where_it_is.does = "Это хранится в файле на вашем Mac и уходит в Claude вместе с вашими запросами"
+
+# en: What it remembers allows nothing: before it pays, it still asks
+allows_nothing.does = "То, что он помнит, ничего не разрешает: перед оплатой он все равно спросит"
+
+[learn.payments]
+# en: Payments
+title = "Платежи"
+
+# en: on the page of a shop
+buy.first = "на странице магазина"
+# en: tells you how much and to whom, and waits
+buy.does = "говорит, сколько и кому заплатить, и ждет"
+# en: $14.90 / Café Nora
+buy.pays = "14,90 $ / Café Nora"
+
+# en: at the last button of a shop
+buy_it.first = "перед последней кнопкой в магазине"
+
+# en: when it asks whether to pay
+yes_pay.first = "когда спрашивает, платить ли"
+# en: only this pays, not a yes alone
+yes_pay.does = "платит только после этих слов, одного «yes» мало"
+
+# en: when it asks whether to pay
+pay_nothing.first = "когда спрашивает, платить ли"
+# en: pays nothing, and stops there
+pay_nothing.does = "ничего не платит и на этом останавливается"
+
+# en: “Yes to all” pays nothing: it asks all the same
+not_with_the_rest.does = "«Yes to all» не разрешает платить: об оплате он все равно спросит"
+
+# en: If the price changes while it waits, it asks again
+price_changes.does = "Если цена изменится, пока он ждет, спросит снова"
+
+# en: “Paid” shows only when the shop confirms the order
+shows_paid.does = "Пишет «Оплачено», лишь когда магазин подтвердил заказ"
+
+# en: It never pays a second time by itself: it asks you
+never_pays_again.does = "Сам никогда не платит второй раз: спрашивает вас"
+
+# en: To let it pay without asking, turn on Pay in Before it acts
+pays_without_asking.does = "Чтобы он платил без вопросов, включите «Платить» на странице «Перед действием»"
+
+# en: Even then you have three seconds to say “cancel”
+can_be_stopped.does = "Даже тогда у вас есть три секунды, чтобы сказать «cancel»"
+
+[learn.long]
+# en: Long jobs
+title = "Долгие задачи"
+
+# en: with a note of steps in front
+steps_of_a_note.first = "когда открыта заметка с шагами"
+# en: does its steps one by one, to the end
+steps_of_a_note.does = "выполняет шаги из заметки один за другим, до конца"
+
+# en: while it works on a list
+not_that_one.first = "пока он идет по списку"
+# en: leaves that out, and does the rest
+not_that_one.does = "пропускает молоко и делает остальное"
+
+# en: after you stopped it
+go_on.first = "если вы его остановили"
+# en: takes up its list where it was
+go_on.does = "продолжает список с того места, где остановился"
+
+# en: when you need your mouse
+behind_my_windows.first = "когда мышь нужна вам"
+
+# en: Ask for three things or more, and a list shows how far it is
+three_things.does = "Попросите о трех делах или больше, и список покажет, как идет работа"
+
+# en: What you ask for meanwhile waits its turn
+waits_its_turn.does = "Новые просьбы ждут своей очереди, пока он работает"
+
+# en: Without internet it waits, and goes on when it is back
+without_internet.does = "Без интернета он ждет и продолжает, когда связь вернется"
+
+# en: It closes the pages that it opened to look something up
+closes_its_pages.does = "Закрывает страницы, которые открывал, чтобы что-то найти"
+
+[learn.claude]
+# en: Claude Code
+title = "Claude Code"
+
+# en: with Claude Code in front
+tell_it_more.first = "когда Claude Code перед вами"
+# en: writes it there, and sends it
+tell_it_more.does = "пишет в Claude Code, чтобы тот запустил тесты, и отправляет"
+
+# en: when Claude Code asks you
+tell_it_yes.first = "когда Claude Code спрашивает"
+# en: answers its question
+tell_it_yes.does = "отвечает «yes» на вопрос Claude Code"
+
+# en: with the terminal open
+tell_me_when_done.first = "когда терминал открыт"
+
+# en: with Claude Code in front
+when_it_finishes.first = "когда Claude Code перед вами"
+
+# en: with the terminal open
+third_tab.first = "когда терминал открыт"
+
+# en: in the terminal
+go_to_third.first = "в терминале"
+
+# en: in the terminal or a browser
+last_tab.first = "в терминале или браузере"
+# en: however many there are
+last_tab.does = "переходит на последнюю вкладку, сколько бы их ни было"
+
+# en: It tells you once Claude Code has your message
+has_your_message.does = "Сообщает, когда Claude Code получил ваше сообщение"
+
+# en: Claude Code can ask it for things, if you allow it in General
+may_ask.does = "Claude Code может давать ему задания, если вы разрешите это на странице «Основные»"
+
+[learn.dardo]
+# en: Dardo
+title = "Dardo"
+
+# en: your last 200 requests, step by step
+history.does = "показывает ваши последние 200 запросов, шаг за шагом"
+
+# en: when there is one
+close_the_cards.first = "когда на экране есть карточка"
+# en: clears what Dardo put on the screen
+close_the_cards.does = "убирает с экрана всё, что показал Dardo"
+
+# en: Shift, Command and Space
+open_its_menu.says = "Shift, Command и Пробел"
+# en: opens its menu, in any app
+open_its_menu.does = "открывает меню Dardo в любом приложении"
+
+# en: Point at a card: it stays, and you can copy it
+point_at_a_card.does = "Наведите указатель на карточку: она останется, и ее можно скопировать"
+
+# en: It is in your screenshots, until you turn that off in General
+in_screenshots.does = "Он виден на ваших снимках экрана, пока вы не отключите это на странице «Основные»"
+
+# en: Dardo’s windows in 50 languages: choose yours in General
+its_languages.does = "Dardo на 50 языках: выберите свой в «Основных»"
+
+# en: Your Claude usage in the menu bar: turn it on in General
+claude_usage.does = "Использование Claude в строке меню: опция в «Основных»"
+
+# en: It keeps itself up to date, while you are not using it
+updates.does = "Обновляется сам, пока вы им не пользуетесь"
+
+# en: It can keep your requests for 14 days, on your Mac
+keeps_requests.does = "Может хранить ваши запросы 14 дней, на вашем Mac"
+
+# en: It can record your voice, to find out what it misheard
+records.does = "Может записывать ваш голос, чтобы выяснить, что он расслышал неправильно"
+
+# en: VoiceOver reads its answers and its buttons
+voice_over.does = "VoiceOver читает его ответы и кнопки"
+
 [news]
 # en: Older
 older = "Более ранние"
-# en: New
-is_new = "Новое"
-# en: Better
-is_better = "Улучшено"
 
 # en: {number}, today
 today = "{number}, сегодня"
@@ -2200,267 +2679,3 @@ today = "{number}, сегодня"
 yesterday = "{number}, вчера"
 # en: {number}, {date}
 dated = "{number}, {date}"
-
-[news."0.6.0"]
-# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
-new.others_think.does = "За Dardo может думать и ChatGPT, Gemini или другой ИИ"
-# en: How to change it: “Models”, on Dardo’s page at GitHub
-new.how_to_change.does = "Как это изменить: «Models» на странице Dardo на GitHub"
-# en: Dardo is tried with Claude: report what fails with yours
-new.tried_with_claude.does = "Dardo проверен с Claude: сообщите о сбоях с вашим ИИ"
-# en: Whoever thinks gets your words and screen, not your voice
-new.what_it_gets.does = "ИИ получает ваши слова и экран, но не ваш голос"
-# en: With an AI on this Mac, your screen stays here too
-new.on_this_mac.does = "Если ИИ на этом Mac, ваш экран тоже остается здесь"
-# en: A small AI is for single typed steps, not for your voice
-new.small_ones.does = "Маленькому ИИ пишите по одному шагу, а не говорите"
-# en: If you change nothing, Claude thinks for Dardo as before
-new.nothing_changes.does = "Если ничего не менять, за Dardo и дальше думает Claude"
-# en: After your “yes”, it puts commands that delete into a script
-better.writes_scripts = "После вашего «yes» пишет в скрипт и команды удаления"
-# en: After “don’t delete anything”, commands that delete wait too
-better.commands_wait = "После «don’t delete anything» ждут и команды удаления"
-
-[news."0.5.8"]
-# en: The menu shows which Claude account pays
-new.whose_account.does = "Под значком видно, какой аккаунт Claude используется"
-# en: Dardo no longer signs you out of Claude Code
-better.signs_nobody_out = "Dardo больше не заставляет заново входить в Claude Code"
-# en: A noise is no longer taken for your “yes”
-better.noise_is_no_yes = "Шум больше не считается вашим «yes»"
-# en: If it didn’t hear your answer, the question says so
-better.says_not_heard = "Если он не расслышал ответ, это видно рядом с вопросом"
-# en: A message that repeats asks for one “yes”, not one each time
-better.one_yes = "Для повторяющегося сообщения хватит одного «yes»"
-# en: “Remember that…” is kept in your own words
-better.remembers = "После «Remember that…» записывает именно ваши слова"
-# en: “Work behind my windows” is in Settings, under General
-better.works_behind = "«Работать позади моих окон»: Настройки, «Основные»"
-# en: With it on, Claude sees the app behind your windows
-better.sees_behind = "Если включить, Claude видит и приложение позади окон"
-# en: A report leaves out what Dardo remembers of you
-better.report_leaves_out = "В отчете об ошибке нет того, что Dardo помнит о вас"
-
-[news."0.5.6"]
-# en: Writing about payments in Google Docs is no longer a payment
-better.only_writes = "Текст в Google Docs больше не считается платежом"
-# en: What repeats waits when your Claude plan is used up
-better.waits_for_plan = "Повторы подождут, если лимит Claude исчерпан"
-# en: What keeps failing stops after half an hour and tells you
-better.gives_up = "Что всё время не выходит, остановится через полчаса"
-# en: What it has found stays until you have read it
-better.stays_unread = "Найденное остаётся, пока вы не прочтёте"
-
-[news."0.5.5"]
-# en: Show me the list
-new.show_list.says = "Show me the list"
-# en: Shows every step, and goes on working
-new.show_list.does = "Покажет все шаги и продолжит работу"
-# en: During a long task
-new.show_list.first = "Во время долгой задачи"
-# en: Rest the pointer on the bar: the list opens, and it waits
-new.rest_on_it.does = "Указатель на полосу: откроется список, Dardo подождёт"
-# en: The bar says who it writes to, not what
-better.to_whom = "Полоса говорит, кому он пишет, а не что"
-
-[news."0.5.4"]
-# en: Every 10 minutes, see if Ana wrote
-new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
-# en: Tells you once she has
-new.every_so_often.does = "И сообщит вам"
-# en: With her chat open
-new.every_so_often.first = "С открытым чатом"
-# en: Every 50 minutes, tell me to get up
-new.remind_me.says = "Every 50 minutes, tell me to get up"
-# en: Until you say “stop”
-new.remind_me.does = "До слова «stop»"
-# en: With anything you like
-new.remind_me.first = "С чем угодно"
-# en: A ring in the menu bar shows when it is due: click it
-new.its_ring.does = "Кольцо в строке меню показывает, когда: нажмите на него"
-# en: Your Claude usage is now the number that /usage shows
-better.same_usage = "Использование Claude теперь совпадает с числом в /usage"
-
-[news."0.5.3"]
-# en: A bar at the top shows the step a long task is at
-better.bar = "Полоса сверху показывает, на каком шаге долгая задача"
-# en: Press that bar to see the whole list
-better.opens = "Нажмите на неё, и появится весь список"
-
-[news."0.5.2"]
-# en: Saving a card or deleting a user is no longer a payment
-better.no_payment = "Сохранение карты больше не считается платежом"
-# en: If it isn’t sure you said “yes, pay”, it asks again
-better.misheard_yes = "Если он не уверен в вашем «yes, pay», спросит еще раз"
-# en: A page to sign in no longer holds Dardo up
-better.signs_in = "Страница входа больше не останавливает Dardo"
-# en: Say “save my birthday” and it remembers it
-better.saves_it = "Скажите «save my birthday», и он запомнит"
-
-[news."0.5.1"]
-# en: “Not to Ana, Theo or Ada” takes all three off the list
-better.takes_off_three = "«Not to Ana, Theo or Ada» убирает из списка всех троих"
-# en: If it may be paid already, the next try waits for “yes, pay”
-better.may_be_paid_waits = "Если, возможно, уже оплачено, ждет «yes, pay»"
-# en: Claude sees no card number in a tab that comes back, either
-better.card_in_a_tab = "И после возврата на вкладку Claude не видит номера карты"
-# en: It doesn’t ask for a password that your browser filled in
-better.browser_filled_it = "Не спрашивает пароль, который уже подставил браузер"
-# en: It hides passwords and cards on pages in 29 more languages
-better.secrets_elsewhere = "Скрывает пароли и карты на страницах еще на 29 языках"
-# en: A question and its buttons are always in one language
-better.one_language = "Вопрос и его кнопки всегда на одном языке"
-
-[news."0.5.0"]
-# en: Dardo’s windows in 50 languages: choose yours in General
-new.languages.does = "Dardo на 50 языках: выберите свой в «Основных»"
-# en: “Yes to all” works in all 14 languages that it hears
-better.yes_to_all = "«Yes to all» работает на 14 языках, которые слышит Dardo"
-
-[news."0.4.89"]
-# en: Claude no longer sees cards or passwords in windows behind
-better.no_secrets_behind = "Claude и в окнах позади не видит паролей и данных карт"
-# en: Your tick at “I’m not a robot” counts in a window behind, too
-better.robot_behind = "«Я не робот»: ваша галочка засчитывается и в окне позади"
-
-[news."0.4.88"]
-# en: Done
-new.done.says = "Done"
-# en: It goes on from there
-new.done.does = "Продолжает с того же места"
-# en: When it shows you what only you can do
-new.done.first = "Когда показывает, что нужно сделать именно вам"
-# en: “I’m not a robot”: you tick it, and Dardo does the rest
-better.not_a_robot = "«Я не робот»: галочку ставите вы, остальное делает Dardo"
-# en: In the app you use, Claude no longer sees cards or passwords
-better.sees_no_secrets = "В активном окне Claude не видит паролей и данных карт"
-# en: If a payment fails, the next try waits for your “yes, pay”
-better.next_try_waits = "После неудачного платежа новая попытка ждет «yes, pay»"
-# en: So does a price that changes again and again
-better.moving_price_waits = "Ждет и тогда, когда цена меняется снова и снова"
-
-[news."0.4.87"]
-# en: Your Claude usage in the menu bar: turn it on in General
-new.claude_usage.does = "Использование Claude в строке меню: опция в «Основных»"
-# en: The arrow shows when Dardo thinks, also between two steps
-better.arrow_thinks = "Стрелка показывает, когда Dardo думает, и между шагами"
-# en: In a form it knows what a list says, even one that looks empty
-better.reads_lists = "В форме знает, что выбрано в списке, даже пустом на вид"
-
-[news."0.4.86"]
-# en: Buy it
-new.buy_it.says = "Buy it"
-# en: A card: how much, and which shop
-new.buy_it.does = "Покажет окошко: сколько и в каком магазине"
-# en: At the last button of a shop
-new.buy_it.first = "Перед последней кнопкой в магазине"
-# en: Only “yes, pay” pays: after a “yes” alone the words nod
-better.only_yes_pay = "Платит только на «yes, pay»: на «yes» слова лишь качнутся"
-# en: If the price changes while it waits, it asks again
-better.price_changes = "Если цена изменится, пока он ждет, спросит снова"
-# en: “Paid” shows only when the shop confirms the order
-better.shows_paid = "Пишет «Оплачено», лишь когда магазин подтвердил заказ"
-
-[news."0.4.85"]
-# en: Go to the third
-new.go_to_third.says = "Go to the third"
-# en: That tab: its number is enough
-new.go_to_third.does = "Третья вкладка: достаточно номера"
-# en: In the terminal
-new.go_to_third.first = "В терминале"
-# en: Go to the next one
-new.go_to_next.says = "Go to the next one"
-# en: “Go to the previous one” goes back
-new.go_to_next.does = "«Go to the previous one» ведет назад"
-# en: After going to a tab
-new.go_to_next.first = "После перехода на вкладку"
-# en: It never pays a second time by itself: it asks you
-better.never_pays_again = "Сам никогда не платит второй раз: спрашивает вас"
-# en: A tab by its number: “tab three”, in all 14 languages
-better.tab_by_number = "Вкладка по номеру: «tab three», на всех 14 языках"
-# en: After a search it goes on at once
-better.after_a_search = "После поиска сразу продолжает"
-
-[news."0.4.84"]
-# en: With two Anas it asks which one, also at “At once”
-better.which_ana = "Если Анны две, спросит, какая, даже при выборе «Сразу»"
-
-[news."0.4.83"]
-# en: Yes to all
-new.yes_to_all.says = "Yes to all"
-# en: It asks no more about that request
-new.yes_to_all.does = "По этому запросу больше не спрашивает"
-# en: When it asks too much
-new.yes_to_all.first = "Когда вопросов слишком много"
-# en: “At once” no longer stops to ask at each step
-better.at_once_no = "При «Сразу» больше не спрашивает на каждом шаге"
-# en: “Pay” in what you dictate to Claude is no payment any more
-better.pay_dictate_claude = "«Pay» в том, что вы диктуете для Claude, уже не платеж"
-# en: What you think of Claude’s work gets there with no question
-better.what_you_think = "Ваше мнение о работе Claude передает ему без вопросов"
-# en: It fills in Figma’s number fields without a stop at each
-better.fills_figma_s = "Заполняет числовые поля Figma без остановки на каждом"
-
-[news."0.4.82"]
-# en: Do what this note says
-new.this_note_says.says = "Do what this note says"
-# en: Step by step, to its end
-new.this_note_says.does = "Выполнит все шаги заметки"
-# en: With a note of steps in front
-new.this_note_says.first = "Когда открыта заметка с шагами"
-# en: Write to each of these people
-new.write_each_these.says = "Write to each of these people"
-# en: One yes for all of them
-new.write_each_these.does = "Одно «yes» на всех"
-# en: With three people or more
-new.write_each_these.first = "Троим людям или больше"
-# en: After a stop, “go on” takes up its list where it was
-better.after_stop_go = "«Go on» продолжает прерванный список с того же места"
-# en: After six tries that fail it stops, and says at what
-better.after_six_tries = "После шести неудач останавливается и говорит, на чем"
-# en: Its list has up to 40 steps, and says which it left out
-better.list_up_40 = "В его списке до 40 шагов, и он скажет, что пропустил"
-
-[news."0.4.81"]
-# en: Short orders run at once in all 14 languages
-new.short_orders_run.does = "Короткие просьбы выполняются сразу на всех 14 языках"
-# en: “Onglet suivant” and “Nächster Tab” need no Claude
-better.onglet_suivant_nachster = "Для «Onglet suivant» и «Nächster Tab» Claude не нужен"
-# en: “Ouvre Notes” opens the app as soon as you have said it
-better.ouvre_notes_opens = "«Ouvre Notes» открывает приложение, едва вы это сказали"
-
-[news."0.4.80"]
-# en: All of Dardo is in one window, with a list
-new.all_dardo_window.does = "Весь Dardo в одном окне, со списком страниц"
-# en: What you can say, and what is new, each on a page
-new.can_say_new.does = "Что можно сказать и что нового: у каждого своя страница"
-# en: What it shows can be in English or in Spanish
-new.shows_can_english.does = "Тексты Dardo могут быть на английском или испанском"
-# en: Your list stays small in the corner
-new.list_stays_small.does = "Ваш список остается маленьким в углу экрана"
-# en: “Yes”, “no” and “stop” work in 14 languages
-new.yes_stop_work.does = "«Yes», «no» и «stop» работают на 14 языках"
-# en: Remember that I use Safari
-new.remember_use_safari.says = "Remember that I use Safari"
-# en: It goes by that from then on
-new.remember_use_safari.does = "Дальше он это учитывает"
-# en: With what it should know
-new.remember_use_safari.first = "Скажите, что ему запомнить"
-# en: Turn on Wi-Fi
-new.turn_wi_fi.says = "Turn on Wi-Fi"
-# en: Presses the switch, if it is off
-new.turn_wi_fi.does = "Включит Wi-Fi, если он выключен"
-# en: Where there is one
-new.turn_wi_fi.first = "Там, где есть переключатель"
-# en: Before it pays it asks, and only “yes, pay” is a yes
-better.before_pays_asks = "Перед оплатой спрашивает и принимает только «yes, pay»"
-# en: To send, to pay and to type passwords: a switch for each
-better.send_pay_type = "Отправка, оплата, пароли: каждому свой переключатель"
-# en: Menus go by their name, too: “press Export”
-better.menus_go_their = "Пункты меню тоже нажимает по названию: «press Export»"
-# en: A button is found by the first line of what it says
-better.button_found_first = "Кнопку находит по первой строке ее текста"
-# en: “Open the camera settings” opens that page of Privacy
-better.open_camera_settings = "«Open the camera settings» открывает настройки камеры"
-# en: It waits for a slow page before it says “not sent”
-better.waits_slow_page = "Не говорит «не отправлено», пока страница загружается"

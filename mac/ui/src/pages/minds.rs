@@ -103,7 +103,7 @@ fn keys(view: &View, own: &Own, asked: Option<&Choosing>) -> Row {
             Seat::Claude => (Badge::Service(Service::Claude), "Claude Code"),
             Seat::ChatGpt => (ON_CHATGPT, "ChatGPT"),
             Seat::Gemini => (Badge::Service(Service::Gemini), "Gemini"),
-            Seat::ThisMac => (Badge::Sign(Sign::Mac), says.this_mac),
+            Seat::ThisMac => (Badge::Sign(Sign::Laptop), says.this_mac),
             Seat::Server => (Badge::Sign(Sign::Server), says.your_server),
             Seat::Others => other.map_or((Badge::Sign(Sign::Others), says.others), |other| {
                 (Badge::first_of(other.name), other.name)

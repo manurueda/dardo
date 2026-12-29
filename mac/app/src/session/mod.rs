@@ -687,6 +687,8 @@ impl Session {
             BrainEvent::LimitsNow(limits) => Told::Limits(limits),
             BrainEvent::RepeatsNow(now) => Told::Repeats(now.all),
             BrainEvent::RepeatFound(found) => Told::Found(found),
+            BrainEvent::KnowOffer(offer) => Told::Offers(offer),
+            BrainEvent::KnowOver(over) => Told::OfferIsOver(over),
         });
     }
 

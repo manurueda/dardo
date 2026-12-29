@@ -20,6 +20,7 @@ mod calls;
 mod known;
 mod language;
 mod looks;
+mod offers;
 mod paid;
 mod pays;
 mod record;

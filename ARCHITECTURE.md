@@ -369,7 +369,8 @@ on, and `remembered.rs` in `brain/server` keeps it:
   small ones, such as "the", and the names of the apps on this Mac, which are often
   heard wrong. Any other word came from a page, a mail or another program, and a
   number, an address, a name and a "never" have to be just as they said them. A secret
-  (`holds_a_secret` in `brain/kernel`) is not kept at all.
+  and the number of an identity document (`is_never_kept` in `brain/kernel`) are not
+  kept at all.
 - Where a model has other words all the same, what they said is kept instead: "my shoe
   size is forty two" for its "My shoe size is 42". Its sentence only shows which stretch
   of theirs it is about (`stretch.rs`). Where that stretch has no such end, says the
@@ -389,25 +390,23 @@ on, and `remembered.rs` in `brain/server` keeps it:
   and never sees any of this.
 - A model reads it in a message (`kept.rs` in `brain/live`), once and again when it
   has changed. In its instructions, each change would start another process of
-  Claude. Another program that asks for something is told none of it.
+  Claude. For another program that asks for something, the model reads only that there is
+  something and that it is for the user alone.
 
 `Config::remembered` holds it while the app runs, for every session, and
-`memory.rs` in `mac/app` writes it to a file. `None` in there is a user who wants no
-memory, or a program without one. What an app before 0.4.80 noted by itself stands
-apart in that file. A model reads it with the last tasks, as text that nobody vouches
-for, and goes by none of it.
+`app/knowing.rs` in `mac/app` writes it to a file. `None` in there is a user who wants
+no memory, or a program without one.
 
 ### What they call by a name
 
-With `cards = true` in the settings file it also keeps who Marta is, or which folder a
-job is in. That is on trial, and no window shows it yet. A model writes
+It also keeps who Marta is, or which folder a job is in. A model writes
 `remember "Marta" "my partner at the studio" "also: Martita" "opens: Slack"`, and
 `by_name.rs` in `brain/server` lets it in by the rules above. Three are stricter there: a
 card is never kept unasked, one that is there changes only when they speak of it, and
 "delete the mail from Marta" has nobody forgotten. What it opens is an app of this Mac, or
 in their words.
 
-The sentences and the cards then stand in one file, `knows.md`, where `memory.json` is.
+The sentences and the cards stand in one file, `knows.md`, where `memory.json` is.
 `brain/knows` says what it looks like, and the app looks at it each time they begin to
 want something (`look_in_their_file`):
 
@@ -419,7 +418,7 @@ want something (`look_in_their_file`):
   from there by itself.
 - A card that nobody needed for 90 days sleeps (`needed.rs`): no model is told of it until
   they name it (`fits.rs`, which goes by how a name sounds: "linse" is Lince). When each was
-  needed last is in `knows.json` beside the file, a day behind each name and nothing else.
+  needed last, and when it came or changed, is in `knows.json` beside the file, and nothing else.
 - "Open Lince" and "go to Lince" need no model when its card says what it opens
   (`opens.rs`). An app with that very name comes first, and so does what is open under it. The
   gate asks as it would without a card, and another program hears nothing of it.
@@ -434,9 +433,40 @@ want something (`look_in_their_file`):
   is none for them: no window and no page may promise that a secret stays in that file.
 - No model is told more than 4,000 letters of cards. The ones after that stay in the file,
   and by voice no more go in.
+- Dardo asks once whether to keep something, when all that they asked for is done and nothing
+  else asks (`offers.rs` in `brain/server`): what they have said, in their words. What they
+  turned down is in `knows.offers.json` for 90 days, so that nobody asks again.
+- The page is `pages/knows` in `mac/ui`. Nothing on it is kept, changed or thrown away before
+  they press a button or Return, and what they have written stays while they look at another card
+  (`state.rs`). What reads like a secret is refused there, too, with why.
+- `open "Dardo knows Marta"` shows them her card (`itself.rs` in `brain/lines`). For another
+  program nothing opens there, or the next picture would show it (`own.rs` in `brain/gate`).
 - A page that fools the model could have it write in that file. So a line that names a
   file or a folder of Dardo waits for their yes, like a click in one of its windows
   (`names_a_file` in `brain/lines`).
+
+### Another version of Dardo
+
+Who goes back to an older one finds there what they told this one, and the other way
+round:
+
+- An older version has the sentences in `memory.json` and has never heard of cards. So all
+  of it stands there too, a card on one line (`older.rs` in `brain/knows`). It keeps 40 and
+  gets 32 at most, or it would drop the oldest ones when they tell it something.
+- `in_knows` in there says that all of it is in `knows.md` as well. An older one leaves
+  that out when it writes. Then what stands there is compared with `knows.older.md`, which
+  has what this version wrote there last: what is new comes in, and what is not there any
+  more was forgotten.
+- That holds only while the list has the line `-`, the first that this version writes. One
+  before 0.4.80 drops the list, and what is missing then was forgotten by nobody.
+- Whatever is in doubt stays. `memory.old.json` is a copy of the first one that this version
+  found, without what they asked for lately, and `memory.unreadable.json` is one that nobody
+  could read. What they have forgotten later goes from the copy too, and "Forget all" and
+  "Delete all" take all of these files.
+- What an app before 0.4.80 noted by itself stands apart in `memory.json`. A model reads it
+  with the last tasks, as text that nobody vouches for, and goes by none of it.
+- `app/tests/older.rs` in `mac/app` goes through many orders of versions, with what those
+  versions do to the file.
 
 ## The history, What's new and the reports
 
@@ -496,7 +526,7 @@ A crate uses only those below it.
 | `mac/` | One job |
 |---|---|
 | `program` | The app for the menu bar, and the only place that knows all the others |
-| `ui` | The menu, the settings, the history, the first steps, the shortcuts |
+| `ui` | The menu, the settings, what it knows, the history, the first steps, the keys |
 | `app` | The session with the brain and the state of the app, without windows |
 | `stage` | The companion, its question, its lists, what it copied of the screen, and what the agent draws over that |
 | `eyes` | Pictures that may leave the Mac, and the elements in them |

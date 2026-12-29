@@ -23,7 +23,7 @@
   },
   "x-modes": ["dry-run", "background", "drive", "guide"],
   "x-default-mode": "dry-run",
-  "x-capabilities": ["ax.query", "ax.elements", "ax.at", "ax.focus", "ax.app", "ax.kept", "ax.looks", "ax.menus", "cancel", "countdown", "draw", "draw.visible", "ends", "orders", "payments", "repeats", "sign_in", "tell", "tokens", "undo"],
+  "x-capabilities": ["ax.query", "ax.elements", "ax.at", "ax.focus", "ax.app", "ax.kept", "ax.looks", "ax.menus", "cancel", "countdown", "draw", "draw.visible", "ends", "offers", "orders", "payments", "repeats", "sign_in", "tell", "tokens", "undo"],
   "x-draw": {
     "description": "Drawing on the user's screen: shapes, ink and the written answer card, sent as ordinary computer.commands lines that never post input, in every mode, Guide included. The brain sends the lines below only to clients whose session.create capabilities include draw; without it only point and the four simple lines (circle X Y R, arrow X1 Y1 X2 Y2, highlight X Y W H, clear) go out. draw.visible: the client lets its drawing layer into the frames it sends, so the model sees its own marks. Coordinates are frame pixels; #N is an element of the named table (WireCommand.element) and the drawing follows that element. The Mac app implements all of it. The programs for Windows and Linux do not draw: they do not announce draw, and only acknowledge point and the four simple lines.",
     "lines": [
@@ -68,12 +68,12 @@
           "session.create", "session.update", "input.text.append", "input.audio.end", "input.go_on", "input.over_voice",
           "computer.command.results", "computer.input.nack",
           "task.activate", "task.dismiss", "task.finish", "confirm.reply", "client.state", "media.frame.meta",
-          "live.start", "live.stop", "ax.result", "ax.elements", "memory.set", "record.set", "repeat.change", "repeat.sign", "draw.event",
+          "live.start", "live.stop", "ax.result", "ax.elements", "memory.set", "record.set", "repeat.change", "repeat.sign", "know.reply", "draw.event",
           "session.created", "computer.label.updated", "computer.commands", "computer.safety.started",
           "computer.safety.finished", "confirm.request", "ink.draw", "say", "task.updated", "plan.updated", "plan.show", "clock.report",
           "error", "live.state", "live.transcript", "live.activity", "ax.query", "tokens.today", "limits.now",
           "order.began", "order.ended", "payment.began", "payment.seen", "payment.ended",
-          "repeats.now", "repeat.found"
+          "repeats.now", "repeat.found", "know.offer", "know.over"
         ]},
         "id": {"type": "string", "minLength": 1, "maxLength": 128},
         "session": {"type": ["string", "null"], "maxLength": 128},
@@ -99,6 +99,7 @@
         {"if": {"properties": {"type": {"const": "record.set"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/RecordSet"}}}},
         {"if": {"properties": {"type": {"const": "repeat.change"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/RepeatChange"}}}},
         {"if": {"properties": {"type": {"const": "repeat.sign"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/RepeatSign"}}}},
+        {"if": {"properties": {"type": {"const": "know.reply"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/KnowReply"}}}},
         {"if": {"properties": {"type": {"const": "draw.event"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/DrawEvent"}}}},
         {"if": {"properties": {"type": {"const": "session.created"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/SessionCreated"}}}},
         {"if": {"properties": {"type": {"const": "computer.label.updated"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/LabelUpdated"}}}},
@@ -124,7 +125,9 @@
         {"if": {"properties": {"type": {"const": "payment.seen"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/PaymentSeen"}}}},
         {"if": {"properties": {"type": {"const": "payment.ended"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/PaymentEnded"}}}},
         {"if": {"properties": {"type": {"const": "repeats.now"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/RepeatsNow"}}}},
-        {"if": {"properties": {"type": {"const": "repeat.found"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/RepeatFound"}}}}
+        {"if": {"properties": {"type": {"const": "repeat.found"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/RepeatFound"}}}},
+        {"if": {"properties": {"type": {"const": "know.offer"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/KnowOffer"}}}},
+        {"if": {"properties": {"type": {"const": "know.over"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/KnowOver"}}}}
       ]
     },
     "BrainEnvelope": {
@@ -861,6 +864,27 @@
         "behind": {"type": "boolean", "description": "Only with over and rests, and true: a tab in front of it hides it, so a picture of its app would show something else. The brain tells the user then without a look."}
       },
       "examples": [{"id": "r_2", "sign": "well"}, {"id": "r_3", "sign": "rests"}, {"id": "r_3", "sign": "rests", "behind": true}]
+    },
+    "KnowOffer": {
+      "x-events": ["know.offer"], "x-direction": "brain-to-client",
+      "description": "Only sent to clients whose session.create capabilities include offers: something of the user's that they may want kept. Ask them once, in a line with one button that goes by itself after a few seconds. name: what they call it. question: what the line says, in their language. Show it when nothing else asks them something, and say so with know.reply.",
+      "type": "object", "required": ["offer_id", "name", "question"], "additionalProperties": false,
+      "properties": {"offer_id": {"type": "string"}, "name": {"type": "string"}, "question": {"type": "string"}},
+      "examples": [{"offer_id": "offer_1", "name": "Marta", "question": "Is Marta your partner at the studio?"}]
+    },
+    "KnowOver": {
+      "x-events": ["know.over"], "x-direction": "brain-to-client",
+      "description": "The line goes, if it is still there: they answered it aloud, or went on with something else. again: that was no no of theirs, such as when they said yes, or when something else has to be asked first. Then they may be asked the same another time, and else not for a long while.",
+      "type": "object", "required": ["offer_id"], "additionalProperties": false,
+      "properties": {"offer_id": {"type": "string"}, "again": {"type": "boolean"}},
+      "examples": [{"offer_id": "offer_1"}, {"offer_id": "offer_1", "again": true}]
+    },
+    "KnowReply": {
+      "x-events": ["know.reply"], "x-direction": "client-to-brain",
+      "description": "What became of a know.offer. shown: they see it from now on, so what they begin to say can be to that. yes: they pressed its button, and never a line of the agent. gone: it went without an answer, or they were not asked at all.",
+      "type": "object", "required": ["offer_id", "how"], "additionalProperties": false,
+      "properties": {"offer_id": {"type": "string"}, "how": {"enum": ["shown", "yes", "gone"]}},
+      "examples": [{"offer_id": "offer_1", "how": "shown"}, {"offer_id": "offer_1", "how": "yes"}, {"offer_id": "offer_1", "how": "gone"}]
     }
   }
 }

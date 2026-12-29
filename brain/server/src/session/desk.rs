@@ -10,7 +10,6 @@ use dardo_kernel::Model;
 use dardo_kernel::job::unless;
 use dardo_kernel::redact::redact;
 use dardo_lines::apps::{asks_for_macos, is_terminal_by_name};
-use dardo_lines::called::plain;
 use dardo_lines::repeating::Repeating;
 use dardo_lines::{Element, Point};
 use dardo_list::Id;
@@ -34,6 +33,7 @@ use super::client::LISTS_WITHIN;
 use super::floor::Turn;
 use super::instant::{Instant, first_step, tab_alone};
 use super::live::LiveMode;
+use super::offers::{Answered, Due};
 use super::paying::NOTHING_TO_PAY;
 use super::planning::{Planning, Wanted};
 use super::refusal::BUSY;
@@ -63,6 +63,9 @@ const THEY_ASK: &str = "they want to be asked first, and Dardo asks them before 
 /// What it is told when another program asks for a change in what is the user's own.
 const ONLY_THEY: &str = "another program asks for this, and only the user changes their words, shortcuts and list, \
                          and what you remember for them";
+
+/// An app that shows nobody such a line.
+const NOBODY_ASKS: &str = "this app cannot ask them: leave offer out";
 
 pub struct LiveDesk {
     pub place: Rc<Workplace>,
@@ -221,6 +224,7 @@ impl Desk for LiveDesk {
             News::HeldBack => self.asked.answered(&Reply::No, self.place.terms.asks()),
             News::Answers { words, complete } => {
                 self.asked.told(&words);
+                self.place.client.offers.tells(&words);
                 self.place.client.talks_on();
                 wire.tell(ev::LIVE_TRANSCRIPT, &said(Speaker::Agent, &words, complete));
             }
@@ -229,6 +233,8 @@ impl Desk for LiveDesk {
                 self.asked.is_over();
                 self.place.client.is_through();
                 wire.tell(ev::LIVE_TRANSCRIPT, &said(Speaker::Agent, "", true));
+                let is_free = !self.place.floor.is_busy() && self.place.client.is_at_rest();
+                self.place.client.offers.comes(Due::Through, is_free);
             }
             News::Voice(sound) => wire.play(&sound),
             News::Hush => {
@@ -242,6 +248,7 @@ impl Desk for LiveDesk {
             News::Problem(why) => crate::log(&format!("Live: {}", squash(&redact(&why)))),
             News::Says(text) => {
                 self.asked.told(&text);
+                self.place.client.offers.tells(&text);
                 self.spoken.trace().tells(&text);
                 self.place.says(text);
             }
@@ -283,6 +290,14 @@ impl Desk for LiveDesk {
     }
 
     fn note(&self, note: Note<'_>) {
+        let offers = &self.place.client.offers;
+        match note {
+            // A task lets go of the mouse after that, and a conversation can have more to do.
+            Note::Answered(Answer::Given(_)) if self.turn.is_some() => offers.falls_due(Due::AtRest),
+            Note::Answered(Answer::Given(_)) => offers.falls_due(Due::Through),
+            Note::Answered(_) => offers.leaves_it(),
+            _ => {}
+        }
         match note {
             Note::Asks(shown) => {
                 let client = &self.place.client;
@@ -329,6 +344,14 @@ impl Desk for LiveDesk {
     }
 
     fn order(&self, words: &str) -> Option<Order> {
+        if let Some(answered) = Answered::read(words, true, &self.place).filter(|_| self.are_theirs()) {
+            let (place, spoken) = (self.place.clone(), self.spoken.clone());
+            return Some(Order {
+                is_harmless: false,
+                acts: false,
+                run: Box::pin(async move { answered.run(&place, &spoken.trace()) }),
+            });
+        }
         if let Some(steps) = StepsOrder::read(words, &self.place) {
             let (place, spoken) = (self.place.clone(), self.spoken.clone());
             return Some(Order {
@@ -481,17 +504,29 @@ impl Desk for LiveDesk {
         self.is_for_them()?;
         let config = &self.place.config;
         let said = self.asked.in_their_words().unwrap_or_default();
-        // Models also write the one that goes behind the new one, with nothing between them. Without cards that is all
-        // that it can mean.
-        let is_kept = |one: &String| {
-            let kept = config.remembered.list().unwrap_or_default();
-            kept.iter().any(|sentence| plain(sentence) == plain(one))
-        };
         match parts {
-            [instead, ..] if !config.cards => remembered::keep(config, name, Some(instead), &said),
-            [instead] if is_kept(instead) => remembered::keep(config, name, Some(instead), &said),
+            // Models also write the one that goes behind the new one, with nothing between them.
+            [old] if remembered::goes_for(name, old, config) => remembered::keep(config, name, Some(old), &said),
+            _ if self.place.terms.can("offers") => {
+                remembered::know(config, name, parts, &said).map_err(remembered::is_to_be_offered)
+            }
             _ => remembered::know(config, name, parts, &said),
         }
+    }
+
+    fn offer(&self, name: &str, parts: &[String]) -> Result<(), String> {
+        self.is_for_them()?;
+        let terms = &self.place.terms;
+        if !terms.can("offers") {
+            return Err(NOBODY_ASKS.into());
+        }
+        // Whoever wants no questions gets none, and the model has nothing to do about it.
+        if terms.is_ultra_fast() {
+            return Ok(());
+        }
+        let said = self.asked.in_their_words().unwrap_or_default();
+        let offer = remembered::offer(&self.place.config, name, parts, &said)?;
+        self.place.client.offers.wants(offer)
     }
 
     fn forget<'a>(&'a self, what: Option<&'a str>) -> LocalBoxFuture<'a, Result<String, String>> {

@@ -1,6 +1,6 @@
 //! What goes on by itself, in a window of its own. What begins goes up to its ring in the menu bar, and clicks fall
-//! through it. What it has found has two buttons: the clicks of the user end there, and those of the agent are for what
-//! lies under it.
+//! through it. What it has found has two buttons, and what Dardo has kept is one: the clicks of the user end there, and
+//! those of the agent are for what lies under it.
 
 use std::rc::Rc;
 use std::time::{Duration, Instant};
@@ -40,7 +40,9 @@ pub(super) struct OnAgain {
 struct Shown {
     /// Which one it is.
     since: Instant,
-    is_found: bool,
+    /// Its window is no larger than what it says, and comes and goes with it.
+    goes_up: bool,
+    takes_clicks: bool,
     painted: Again,
     /// What is painted on it says its places as on the display.
     over: Retained<CALayer>,
@@ -96,6 +98,7 @@ impl OnAgain {
         shown.cover.lay([shown.painted.band.pane()]);
 
         shown.is_there = !site.is_needed(shown.standing.area(), home, now);
+        shown.takes_clicks = says.takes_clicks(setting.look, now);
         shown.presence.be_for(setting.look, shown.is_there, now);
         shown.cover.window.fade(shown.presence.opacity(now));
         shown.cover.window.show();
@@ -130,7 +133,7 @@ impl OnAgain {
 
     /// Whether it matters to it where the pointer is.
     pub fn minds_pointer(&self) -> bool {
-        self.shown.as_ref().is_some_and(|shown| shown.is_found)
+        self.shown.as_ref().is_some_and(|shown| shown.goes_up)
     }
 
     /// Whether the pointer has come to it now, or left it.
@@ -158,21 +161,24 @@ impl Shown {
         let mut standing = Standing::nowhere();
         let area = standing.stand(home.area, lists, || best(painted.size(), home.area, lists));
         // What begins goes as far as the menu bar.
-        let room = if says.is_found { from_above(area) } else { home.area };
+        let room = if says.goes_up() { from_above(area) } else { home.area };
         let over = canvas.over(room);
         over.addSublayer(&painted.band.layer);
         // Every list lies over it: it comes out from under that.
         let cover = Cover::part(setting, Level::Drawings, home, room, &over);
-        if says.is_found {
-            cover
-                .view
-                .addSubview(&buttons(setting, home, says, &painted, site.touch));
+        if says.goes_up() {
+            let buttons = match says.keeps {
+                Some(_) => all_of_it(setting, home, says, &painted, site.touch),
+                None => buttons(setting, home, says, &painted, site.touch),
+            };
+            cover.view.addSubview(&buttons);
             cover.window.tell_more();
         }
         let is_there = !site.is_needed(area, home, now);
         Shown {
             since: says.since,
-            is_found: says.is_found,
+            goes_up: says.goes_up(),
+            takes_clicks: false,
             painted,
             over,
             cover,
@@ -180,7 +186,7 @@ impl Shown {
             before: None,
             is_there,
             presence: Presence::at_once(is_there),
-            rests: (before.filter(|before| before.is_found)).map_or(site.pointer, |before| before.rests),
+            rests: (before.filter(|before| before.goes_up)).map_or(site.pointer, |before| before.rests),
             feels: Feels::default(),
         }
     }
@@ -200,7 +206,7 @@ impl Shown {
         let left = (from - area.y) * (1.0 - ease_out(way));
         // Its window is on whole points.
         let there = moved(area, 0.0, left.round());
-        if self.is_found {
+        if self.goes_up {
             self.cover.window.place(from_above(there));
             cover(&self.over, self.cover.window.area());
         }
@@ -208,7 +214,7 @@ impl Shown {
     }
 
     fn feels_at(&self, pointer: Point) -> Feels {
-        let is_at = self.is_found && self.is_there && self.standing.area().contains(pointer);
+        let is_at = self.takes_clicks && self.is_there && self.standing.area().contains(pointer);
         Feels {
             is_at,
             is_held: is_at && self.rests != pointer,
@@ -218,6 +224,31 @@ impl Shown {
 
 fn best(size: Size, display: Rect, lists: &Taken) -> Option<Rect> {
     lists.best(places(size, display, lists.list))
+}
+
+/// What Dardo has kept is one button, and looks like none. In its window that is where it stands.
+fn all_of_it(
+    setting: &Setting,
+    home: Display,
+    says: &Says,
+    painted: &Again,
+    tell: &Rc<dyn Fn(Touch)>,
+) -> Retained<Sheet> {
+    let size = painted.size();
+    let sheet = Sheet::new(setting.marker, size);
+    // AppKit counts from the bottom.
+    sheet.setFrame(rect(size.at(ROOM, ROOM)));
+    hear_moves(&sheet);
+    let (tell, touch) = (tell.clone(), says.app.clone().map(Touch::See));
+    let press = move |_: &Button| touch.iter().for_each(|touch| tell(touch.clone()));
+    let button = Button::unseen(setting.marker, setting.canvas(home), size, &says.words, press);
+    button.setFrame(rect(size.at(0.0, 0.0)));
+    if !painted.is_cut {
+        // They have read all of it.
+        button.setToolTip(None);
+    }
+    sheet.addSubview(&button);
+    sheet
 }
 
 /// Over all of what it has found, for the pointer and for who cannot see it. In its window that is where it stands.

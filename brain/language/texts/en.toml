@@ -80,6 +80,7 @@ one = "n = 1"
 "keys.needs_another" = 40
 "keys.esc_stops" = 40
 "keys.needs_one_of" = 40
+"learn.*.title" = 20
 
 # The page with what there is to do before the first task. The box under the icon has a line of it too, for as long as
 # something is missing.
@@ -569,23 +570,16 @@ had_a_question = "Something you asked for, with a question"
 was_there = "Dardo was open"
 from_them = "What you wrote to Dardo"
 
-# The pages "My words" and "Shortcuts".
-add_a_word = "Add a word"
-add_a_shortcut = "Add a shortcut"
-# How one writes a shortcut there, and how Dardo writes it to change one. {says} is what they will say, in quotes, and
+# How one says what a shortcut means, and how Dardo writes it. {says} is what they will say, in quotes, and
 # {means} the order that it stands for: when I say “mail”, open Gmail. Dardo reads the same sentence, so in every language
 # {means} is the end of it, and the words around {says} fit whatever stands there.
 when_i_say = "When I say {says}, {means}"
-# {says} and {means} in the example that is in the field at first.
+# {says} and {means} in the example.
 like_says = "mail"
 like_means = "open Gmail"
-write_like = "Write it like this: {example}"
 # "One" and the others go to that tab of the terminal. In the fourteen languages that Dardo hears, as one says them.
 numbers = "“One”, “two”, “three” …"
 that_tab = "That tab of the terminal"
-change_it = "Change it"
-# "it" is a word or a shortcut of theirs.
-remove = "Remove {it}"
 
 # The page "History", and one thing that they asked for.
 you_asked_for = "What you asked for"
@@ -626,6 +620,57 @@ speed = "Speed"
 slow = "Slow"
 normal = "Normal"
 fast = "Fast"
+
+# The page with all that they told Dardo to remember: how they like things, and a card for each person, folder, page or
+# thing that they call by a name. Here somebody speaks of Dardo as "it", as in the names of the other pages.
+knows = "What it knows"
+search_knows = "Search what it knows"
+# A button at the right of the title: a new card.
+new_card = "New"
+# The first card: how they like things, a sentence in each line. The other one is what stands there while it is empty.
+about_me = "About me"
+like_about_me = "How you like things done"
+# On the card "My words", while it is empty.
+like_my_words = "Names and words that it hears wrong"
+# The fields of a card, and what stands in each while it is empty.
+card_name = "Name"
+card_text = "Who it is, or what it is"
+card_also = "Other names"
+like_card_also = "What else you call it"
+# The app, the folder or the page that it is.
+card_opens = "Opens"
+like_card_opens = "An app, a folder or a website"
+# The last day on which that holds.
+card_until = "Until"
+# Two buttons, while they write on a card, and when something is wrong with what they wrote.
+keep_card = "Save"
+leave_card = "Leave it as it was"
+# "it" is the name of a card. The buttons are cancel and delete.
+deletes_card = "Delete {it}?"
+# When they named it last in something that they asked for. "date" is as "December 22", and "time" as "15:04": yours may
+# need a form for one o'clock, as in [clock.until].
+used_today.other = "Used today at {time}"
+used_yesterday = "Used yesterday"
+used_on = "Used on {date}"
+not_used_since = "Not used since {date}"
+# Over the cards that nobody has needed for that long.
+not_used_lately = "Not used for three months"
+# While there is no card: what one can say, in quotes, and under it what comes of that.
+like_remember = "Remember that Marta is my partner"
+comes_here = "Say it like this, and it is here"
+# They look for something, "what", in quotes. Dardo speaks.
+knows_nothing = "I know nothing about {what}"
+# What is wrong with what they wrote on a card. Dardo speaks.
+no_secrets = "I keep no passwords or card numbers"
+card_lacks = "The name is missing, or what it is"
+# "name" is what it is called, or one of its other names.
+card_taken = "There is already one called {name}"
+# "day" is as 2027-01-02.
+card_day = "Write a day to come, like {day}"
+card_long = "That is too long"
+cards_full = "There is no room for more. Delete one that you do not use"
+# In place of the cards, for whoever has turned its memory off in the file with the settings.
+memory_is_off = "My memory is off, so I keep nothing else"
 
 # The keys: how each is called, and why they cannot have some of them.
 [keys]
@@ -1307,6 +1352,10 @@ also = "also"
 opens = "opens"
 # The last day on which that holds, as in "until: 2027-01-02".
 until = "until"
+# They had just said yes to having something kept, and it could not be.
+not_kept = "I couldn't note that. Tell me once more."
+# The only button beside "Is Marta your partner?", which comes when they have said that in passing: it is to be kept.
+keep = "Remember it"
 # On the line that comes down at the top of the screen when Dardo keeps something about the user: first that it does, and a
 # moment later what it is, in their own words or by its name. "Saved: My birthday is 14 March".
 saving = "Saving"
@@ -1625,348 +1674,618 @@ paste = "Paste"
 select_all = "Select All"
 close = "Close"
 
-# What one can say to Dardo, for whoever wants to know all that it can do. In each thing, "says" is what one says for it, "does"
-# is what comes of it, and "first" is what it takes before that. Nobody has to say what has no "says".
+# What one can say to Dardo, for whoever wants to know all that it can do: a table for each kind of it, in the order in which
+# one needs them. Each thing is one sentence: “says” first: does. "says" is what one says for it, "first" where or when it
+# helps, or what else one can say like that, and "does" what comes of it. So "first" and "does" begin with a small letter,
+# unless the word has a capital wherever it stands. The note over a thing is the order that it stands for: Dardo has to
+# understand the words, so write what somebody really says there for that. What has no "says" is a sentence by itself, and
+# nobody has to say it. What a small picture shows of it has a name of its own, such as "answers". The first thing of each
+# kind stands on a tile with the name of the kind, so it is short.
 [learn]
 # On a button: it does what the line says.
 try_it = "Try it"
 # In place of all things, when none has the words that they look for.
 none_found = "Nothing has these words"
+# Over what is so by itself: nobody has to say it.
+facts = "Good to know"
 
+# How that one sentence is put together: with both, with one of them, and without what is said, which stands over it then.
+[learn.sentence]
+all = "{says} {first}: {does}"
+first = "{says} {first}"
+does = "{says}: {does}"
+alone = "{first}: {does}"
+
+# How one talks to Dardo, and how one stops it.
 [learn.talk]
-title = "Talk to it"
+title = "Talk and stop"
+
+# Stops everything at once. One word, as one says it to somebody.
+stop.says = "Stop"
+stop.first = "while it works"
+stop.does = "leaves all that it is doing"
+# What they said, as Dardo writes it down.
+stop.hears = "Stop"
+
+# For who is heard only while they hold the keys.
+hold_them.says = "Control twice"
+hold_them.first = "and hold while you talk"
+hold_them.does = "it hears nothing else"
+hold_them.mutes = true
+hold_them.holds = true
+
+# Stops what is about to happen, and is a no to a question. The word is the one that Dardo tells them while it counts down.
+cancel.says = "Cancel"
+cancel.first = "in its countdown, or when it asks"
+cancel.does = "sends, deletes or pays nothing"
+
+# A yes to a question of Dardo, as it stands on the button. What is in quotation marks is another yes.
+yes.says = "Yes"
+yes.first = "when it asks you"
+yes.does = "does it. “Go on” works, too"
+
+# A yes to this question and to all others of the same request. What is in quotation marks does the same.
+yes_to_all.says = "Yes to all"
+yes_to_all.first = "when it asks too much"
+yes_to_all.does = "asks no more for that request"
+# What Dardo is about to do, as it says that. It makes a question of it by itself.
+yes_to_all.asks = "Delete “April invoice”"
+
+# They have ticked a box, or typed a password themselves, and Dardo goes on. The word is the one on its button: `done` in
+# [theirs].
+done.says = "Done"
+done.first = "when it shows you what only you can do"
+done.does = "goes on from there"
+
+# Turns its microphone off.
+stop_listening.says = "Stop listening"
+stop_listening.first = "when you talk to somebody else"
+stop_listening.does = "turns its microphone off, until you turn it on again"
+stop_listening.holds = false
+
+# The key Control, pressed two times.
+control_twice.says = "Control twice"
+control_twice.does = "turns its microphone off, or on again"
+control_twice.mutes = true
+control_twice.holds = false
+
+# Opens a report about what went wrong, already written.
+report.says = "Report this"
+report.first = "after something failed"
+report.does = "writes what went wrong, for you to send"
 
 just_talk.does = "Just talk: it listens from the start"
 just_talk.holds = false
 
-# For who is heard only while they hold the keys.
-hold_them.says = "Control twice"
-hold_them.does = "Hold while you talk: it hears nothing else"
-hold_them.mutes = true
-hold_them.holds = true
-
-on_my_screen.says = "What’s on my screen?"
-on_my_screen.does = "Tells you in a few words"
-on_my_screen.tried = true
-
-and_tomorrow.says = "And tomorrow?"
-and_tomorrow.does = "It knows what you talked about"
-and_tomorrow.first = "After another question"
-
-control_twice.says = "Control twice"
-control_twice.does = "Turns its microphone off, or on again"
-control_twice.mutes = true
-control_twice.holds = false
-
 one_thing.does = "Hold the keys that mute it to say just one thing"
 one_thing.holds = false
-
-stop_listening.says = "Stop listening"
-stop_listening.does = "Mutes it, and ends what it is doing"
-stop_listening.first = "Said out loud"
-stop_listening.holds = false
-
-stop.says = "Stop"
-stop.does = "Ends everything, as Esc twice does"
-stop.first = "While it works"
-
-on_a_call.does = "It hears nothing while you are on a call"
-on_a_call.holds = false
 
 only_the_keys.does = "It can listen only while you hold the keys: see General"
 only_the_keys.holds = false
 
+touch.does = "Touch the mouse or the keyboard, and it stops"
+
+waits_first.does = "Before it does what you did not ask for, it waits, so that you can cancel"
+
+# In quotes, the words that stand beside such a box on a page.
+not_a_robot.does = "“I’m not a robot”: you tick it, and Dardo does the rest"
+
+on_a_call.does = "It hears nothing while you are on a call"
+on_a_call.holds = false
+
 languages.does = "It understands 14 languages, and answers in yours"
 
+# Going somewhere: to an app, a page, a tab, a window.
 [learn.apps]
 title = "Apps and tabs"
 
+# Opens the app Notes of the Mac, by the name that it has there.
 open_an_app.says = "Open Notes"
-open_an_app.does = "Goes to it if it is open"
+open_an_app.does = "goes to it if it is open"
 open_an_app.tried = true
+open_an_app.done = true
 
-open_a_folder.says = "Open the Downloads folder"
-open_a_folder.does = "Or any other folder"
-open_a_folder.tried = true
-
+# Opens a page of the web, by its address.
 open_a_page.says = "Open wikipedia.org"
-open_a_page.does = "In its tab, if it is open already"
+open_a_page.does = "goes to its tab, if it is open already"
 open_a_page.tried = true
 
+# Goes to the tab that is called so. Budget is the name of a file of theirs.
 go_to_a_tab.says = "Go to the Budget tab"
-go_to_a_tab.does = "Whichever app has it"
-go_to_a_tab.first = "When you have it open"
+go_to_a_tab.first = "when you have it open"
+go_to_a_tab.does = "whichever app has it"
 
+# One tab further. What is in quotation marks goes one back.
 next_tab.says = "Next tab"
-next_tab.does = "“Previous tab” goes back"
-next_tab.first = "In an app with tabs"
+next_tab.first = "in an app with tabs"
+next_tab.does = "“previous tab” goes back"
 
+# They have just gone to a tab, and "the next one" is the tab after that. What is in quotation marks goes one back.
+go_to_next.says = "Go to the next one"
+go_to_next.first = "after going to a tab"
+go_to_next.does = "“go to the previous one” goes back"
+
+# Opens an empty tab. What is in quotation marks closes the one in front.
 new_tab.says = "New tab"
-new_tab.does = "“Close this tab” closes it"
-new_tab.first = "In a browser or the terminal"
+new_tab.first = "in a browser or the terminal"
+new_tab.does = "“close this tab” closes it"
 
+# Closes all tabs but the one in front.
 close_the_others.says = "Close the other tabs"
-close_the_others.does = "Only this one stays"
-close_the_others.first = "In a browser"
+close_the_others.first = "in a browser"
+close_the_others.does = "only this one stays"
 
+# Moves the tab in front behind all others.
 move_a_tab.says = "Move this tab to the end"
-move_a_tab.does = "Drags it, and looks if it is there"
-move_a_tab.first = "In a browser"
+move_a_tab.first = "in a browser"
+move_a_tab.does = "drags it there, and checks that it has arrived"
 
+# Shows one tab after another.
+go_through_tabs.says = "Go through my tabs, three seconds each"
+go_through_tabs.first = "with some open"
+go_through_tabs.does = "shows you one after another"
+
+# Goes to the other window of the app in front.
 other_window.says = "Go to the other window"
-other_window.does = "Of the same app"
-other_window.first = "With two windows of an app"
+other_window.first = "with two windows of an app"
+other_window.does = "switches between them"
 
-[learn.page]
-title = "On a page"
+# Presses the button that is called so. Save is what the button says in the apps of this language.
+press_a_button.says = "Press Save"
+press_a_button.first = "where there is one"
+press_a_button.does = "works for any button or menu, by its name"
 
+# Writing to people.
+[learn.messages]
+title = "Messages"
+
+# Writes to Ana in the chat with her, and sends it. Ana is anybody that they write to.
+tell_somebody.says = "Tell Ana I’m late"
+tell_somebody.first = "where you have a chat with Ana"
+tell_somebody.does = "writes it in her chat, and sends it"
+# What Dardo is about to do, as it says that: see send_message_to in [asks].
+tell_somebody.announces = "Send “I’m late” to Ana"
+
+# Answers a message that is on the screen, with these words.
+answer.says = "Answer Bruno: see you on Thursday"
+answer.first = "with his message in front"
+answer.does = "writes it like that, in that chat"
+
+# Writes to Ana, and waits for a yes before it sends that.
+ask_me_first.says = "Write to Ana, but ask me first"
+ask_me_first.does = "waits for your yes, and works with anything you ask for"
+
+# A message for each of several people, such as those in a note.
+write_to_each.says = "Write to each of these people"
+write_to_each.first = "with three people or more"
+write_to_each.does = "shows you all the messages, and one yes sends them"
+
+# Leaves one person out, before the messages go or meanwhile. Theo is one of them.
+not_to.says = "Not to Theo"
+not_to.first = "while it writes to several"
+not_to.does = "the others get theirs"
+
+# Two people of the same name. “At once” is `at_once` in [window], one of the ways to work that they choose from.
+which_ana.does = "With two Anas it asks which one, also at “At once”"
+
+# Writing where one is.
+[learn.write]
+title = "Write"
+
+# Dardo thinks of the text, and writes it where one is.
+write_for_me.says = "Write a shopping list"
+write_for_me.first = "where you can write"
+write_for_me.does = "writes the text for you"
+# What Dardo writes.
+write_for_me.types = "Milk, bread, coffee, tomatoes"
+
+# Writes exactly the words after the first one.
+dictate.says = "Type I’ll be late"
+dictate.first = "where you can write"
+dictate.does = "word for word, up to two minutes"
+
+# Writes more after what is there. I’ll call you are the words to add.
+add_to_it.says = "Add that I’ll call you"
+add_to_it.first = "where you wrote something"
+add_to_it.does = "puts it after that"
+
+# Sends what they have dictated.
+send_it.says = "Send it"
+send_it.first = "after you dictated something"
+send_it.does = "sends it at once"
+
+# Undoes the last change. What is in quotation marks copies what is selected, and pastes it.
+undo.says = "Undo"
+undo.does = "“copy this” and “paste” work, too"
+
+# Presses the key Return.
+press_a_key.says = "Press enter"
+press_a_key.first = "or any other key"
+
+# A list that drops down in a form, as the one of the countries.
+reads_lists.does = "In a form it knows what a list says, even one that looks empty"
+
+# Asking, reading a page, finding something on it.
+[learn.read]
+title = "Read and find"
+
+# Tells what is on the screen.
+on_my_screen.says = "What’s on my screen?"
+on_my_screen.does = "tells you in a few words"
+on_my_screen.tried = true
+# What Dardo answers. Marta is a friend.
+on_my_screen.answers = "A mail from Marta: she asks whether lunch on Thursday is still on."
+
+# Looks something up for them. Marta is a friend.
+when_is.says = "When is lunch with Marta?"
+when_is.first = "if it is in your calendar"
+when_is.does = "looks it up, and tells you"
+
+# Asks on, as one does in a talk.
+and_tomorrow.says = "And tomorrow?"
+and_tomorrow.first = "after another question"
+and_tomorrow.does = "it knows what you talked about"
+
+# Points at something on the screen.
+show_me.says = "Show me where the clock is"
+show_me.does = "points at it, and clicks nothing"
+show_me.tried = true
+
+# Goes down on a page. What is in quotation marks goes on a little, and to the very top.
 scroll.says = "Scroll down"
-scroll.does = "“A bit more”, or “back to the top”"
+scroll.does = "“a bit more” and “back to the top” work, too"
 scroll.tried = true
 
+# Goes to the part of a long page that has this name. What is in quotation marks goes to the next one.
 go_to_a_part.says = "Go to the part about prices"
-go_to_a_part.does = "“Next section” goes on"
-go_to_a_part.first = "On a page with parts"
+go_to_a_part.first = "on a page with parts"
+go_to_a_part.does = "“next section” goes on"
 
-go_back.says = "Go back"
-go_back.does = "“Reload” loads the page again"
-go_back.first = "In a browser"
-
+# Clicks the first link of the page.
 first_link.says = "Click the first link"
-first_link.does = "Or any button, by its name"
-first_link.first = "Where there is one"
+first_link.first = "or any other, by its name"
 
+# To the page before, in a browser. What is in quotation marks loads the page again.
+go_back.says = "Go back"
+go_back.first = "in a browser"
+go_back.does = "“reload” loads the page again"
+
+# Does the last thing once more.
 again.says = "Again"
-again.does = "Repeats the last scroll, volume or brightness"
-again.first = "Right after it"
+again.first = "right after it"
+again.does = "repeats the last scroll, volume or brightness"
 
-[learn.texts]
-# Ana is anybody that they write to.
-title = "Messages and texts"
+# "Cards" are those that one pays with, and codes those that somebody is sent. They are black in what Claude gets to see.
+sees_no_secrets.does = "In the app in front, Claude sees no passwords, cards or codes"
 
-tell_somebody.says = "Tell Ana I’m late"
-tell_somebody.first = "Where you have a chat with Ana"
+# The Mac itself: its settings, its sound, its screen.
+[learn.mac]
+title = "Your Mac"
 
-dictate.says = "Type I’ll be late"
-dictate.does = "Word for word, up to two minutes"
-dictate.first = "Where you can write"
+# Turns on a setting of the Mac. Night Shift is called as the Mac calls it in this language.
+settings_of_the_mac.says = "Turn on Night Shift"
+settings_of_the_mac.first = "or any other setting of your Mac"
+settings_of_the_mac.tried = true
+# What Dardo says then.
+settings_of_the_mac.answers = "Night Shift is on."
 
-send_it.says = "Send it"
-send_it.does = "Sends what you dictated, at once"
-send_it.first = "After you dictated something"
+# Presses a switch that is on the screen, if it is off. Wi-Fi is what stands beside it.
+turn_on_a_switch.says = "Turn on Wi-Fi"
+turn_on_a_switch.first = "where there is one"
+turn_on_a_switch.does = "presses the switch, if it is off"
 
-add_to_it.says = "Add that I’ll call you"
-add_to_it.does = "Goes after what you wrote"
-add_to_it.first = "Where you wrote something"
+# Turns the sound up. What is in quotation marks turns it down, and off.
+louder.says = "Louder"
+louder.does = "“quieter” and “mute the sound” work, too"
+louder.tried = true
 
-write_for_me.says = "Write a shopping list"
-write_for_me.does = "Writes the text for you"
-write_for_me.first = "Where you can write"
+# Stops the music. What is in quotation marks goes to another song.
+pause_the_music.says = "Pause the music"
+pause_the_music.first = "while it plays"
+pause_the_music.does = "“next song” and “previous song” work, too"
 
-undo.says = "Undo"
-undo.does = "“Copy this” and “paste”, too"
-undo.first = "Where you can write"
+# Makes the screen lighter. What is in quotation marks makes it darker.
+brightness.says = "More brightness"
+brightness.first = "on the screen of the Mac itself"
+brightness.does = "“less brightness” dims it"
 
-press_a_key.says = "Press enter"
-press_a_key.does = "Or any other key"
-press_a_key.first = "Where you can write"
+# Folders, files, pictures of the screen.
+[learn.files]
+title = "Files"
 
-[learn.terminal]
-title = "The terminal and Claude Code"
+# Opens the folder Downloads, by the name that it has on the Mac.
+open_a_folder.says = "Open the Downloads folder"
+open_a_folder.first = "or any other folder"
+open_a_folder.tried = true
+open_a_folder.done = true
 
-third_tab.says = "Three"
-third_tab.does = "The third tab"
-third_tab.first = "With the terminal open"
+# Puts the files there in order, while they go on with something else.
+in_the_background.says = "Tidy Downloads in the background"
+in_the_background.does = "works on it, and you keep the mouse"
 
-last_tab.says = "Go to the last tab"
-last_tab.first = "In the terminal or a browser"
+# Chooses what a menu of an app has under this name.
+press_in_a_menu.says = "Press Export as PDF"
+press_in_a_menu.first = "in an app that has it"
+press_in_a_menu.does = "finds it in the menus, and opens none"
 
-tell_it_yes.says = "Tell it yes"
-tell_it_yes.does = "Answers its question"
-tell_it_yes.first = "When Claude Code asks you"
+# Makes a picture of the whole screen, as a file.
+take_a_picture.says = "Take a screenshot"
+take_a_picture.does = "saves a picture of the screen"
+take_a_picture.tried = true
 
+# Puts a picture of the whole screen into the clipboard.
+copy_the_screen.says = "Copy the screen"
+copy_the_screen.does = "copies a picture of it, ready to paste"
+copy_the_screen.tried = true
+
+# What they have to do.
+[learn.list]
+title = "Your list"
+
+# Writes down something to do. Buying milk is that here.
+put_on_the_list.says = "Put milk on my list"
+put_on_the_list.does = "puts it among what you have to do"
+put_on_the_list.tried = true
+# Their list: three things to do, with / between them. The last one is what they have just asked for.
+put_on_the_list.to_do = "Call Marta / Book the train / Buy milk"
+
+# Shows the whole list.
+what_is_on_it.says = "What’s on my list?"
+what_is_on_it.does = "shows you all of it"
+what_is_on_it.tried = true
+
+# That is done, and goes off the list.
+take_off_the_list.says = "I have the milk"
+take_off_the_list.first = "if it is on your list"
+take_off_the_list.does = "takes it off"
+
+in_the_corner.does = "The first thing on your list stays small in the corner, and a click opens it"
+
+# What Dardo should know from now on.
+[learn.remember]
+title = "Remember"
+
+# Tells Dardo something to keep in mind from now on. Safari is their browser.
+remember.says = "Remember that I use Safari"
+remember.first = "or anything it should know"
+remember.does = "goes by that from then on"
+# What Dardo says then.
+remember.answers = "I will remember it: you use Safari."
+
+# How it should do something from now on. Marta is somebody that they write to.
+from_now_on.says = "From now on, write to Marta formally"
+from_now_on.does = "does it like that every time"
+
+# Asks for all that they have told it to keep in mind.
+what_it_remembers.says = "What do you remember about me?"
+what_it_remembers.does = "shows you all of it"
+what_it_remembers.tried = true
+
+# Takes one of those things away.
+forget_one.says = "Forget that I use Safari"
+forget_one.first = "after you told it"
+forget_one.does = "forgets just that"
+
+# Takes all of them away.
+forget_all.says = "Forget everything"
+forget_all.first = "to start anew"
+forget_all.does = "asks you, and then forgets all of it"
+
+# Teaches it a name, so that it hears and writes it right.
+learn_a_name.says = "Learn Siobhan"
+learn_a_name.first = "or any name that you use"
+learn_a_name.does = "hears it, and spells it right"
+
+# Makes a word of theirs stand for a longer order.
+shortcut.says = "When I say mail, open Gmail"
+shortcut.does = "after that, just say “mail”"
+
+only_what_you_say.does = "It keeps only what you tell it yourself"
+
+never_keeps.does = "It never keeps a password, a code, a key or a card"
+
+where_it_is.does = "It is in a file on your Mac, and goes to Claude with what you ask for"
+
+allows_nothing.does = "What it remembers allows nothing: before it pays, it still asks"
+
+# Buying and paying.
+[learn.payments]
+title = "Payments"
+
+# Buys what is on the page of a shop. Dardo goes as far as the button that pays, and asks.
+buy.says = "Buy the coffee"
+buy.first = "on the page of a shop"
+buy.does = "tells you how much and to whom, and waits"
+# An amount and who gets it, with / between them.
+buy.pays = "$14.90 / Café Nora"
+
+# Presses the last button of a shop, once they have said yes to what it costs. "Card" is one that Dardo shows on the screen.
+buy_it.says = "Buy it"
+buy_it.first = "at the last button of a shop"
+buy_it.does = "a card shows how much it is, and in which shop"
+
+# The only answer that pays, in the words of [answers].
+yes_pay.says = "Yes, pay"
+yes_pay.first = "when it asks whether to pay"
+yes_pay.does = "only this pays, not a yes alone"
+
+# The answer that pays nothing.
+pay_nothing.says = "Cancel"
+pay_nothing.first = "when it asks whether to pay"
+pay_nothing.does = "pays nothing, and stops there"
+
+not_with_the_rest.does = "“Yes to all” pays nothing: it asks all the same"
+
+price_changes.does = "If the price changes while it waits, it asks again"
+
+# In quotes, the word that stands on Dardo’s card then: `paid` in [payment].
+shows_paid.does = "“Paid” shows only when the shop confirms the order"
+
+never_pays_again.does = "It never pays a second time by itself: it asks you"
+
+pays_without_asking.does = "To let it pay without asking, turn on Pay in Before it acts"
+
+can_be_stopped.does = "Even then you have three seconds to say “cancel”"
+
+# Work of many steps.
+[learn.long]
+title = "Long jobs"
+
+# Reads the steps that are written in the note in front, and does them.
+steps_of_a_note.says = "Do what this note says"
+steps_of_a_note.first = "with a note of steps in front"
+steps_of_a_note.does = "does its steps one by one, to the end"
+# Four parts of a long job, with / between them.
+steps_of_a_note.steps = "Read the note / Book the table / Write to Bruno / Put it in the calendar"
+
+# Leaves out one part of what they have asked for. The milk is that here.
+not_that_one.says = "Not the milk"
+not_that_one.first = "while it works on a list"
+not_that_one.does = "leaves that out, and does the rest"
+
+# Goes on after a stop.
+go_on.says = "Go on"
+go_on.first = "after you stopped it"
+go_on.does = "takes up its list where it was"
+
+# For good: it works behind their windows, without taking the mouse. "it" in the two lines under this is their Mac.
+behind_my_windows.says = "Let me use my Mac while you work"
+behind_my_windows.first = "when you need it"
+behind_my_windows.does = "from now on, it is yours"
+
+# It looks by itself, and tells them once. Ana is anybody who writes to them, and Dardo sees there whether she did.
+every_so_often.says = "Every 10 minutes, see if Ana wrote"
+every_so_often.first = "with her chat open"
+every_so_often.does = "tells you once she has"
+
+# Nothing is done here: it only says so, each time. What is in quotes is what they say to end it.
+remind_me.says = "Every 50 minutes, tell me to get up"
+remind_me.first = "or anything you like"
+remind_me.does = "until you say “stop”"
+
+# The list of the steps of a long request, under the bar at the top right. The work goes on meanwhile.
+show_list.says = "Show me the list"
+show_list.first = "during a long job"
+show_list.does = "shows every step, and goes on working"
+
+three_things.does = "Ask for three things or more, and a list shows how far it is"
+
+# That bar at the top right, with the step it is at. It stops while they look, and goes on by itself once they take the pointer away.
+rest_on_it.does = "Rest the pointer on its bar: the list opens, and it waits"
+
+# For what it looks at every so often. It fills until the next time.
+its_ring.does = "A ring in the menu bar shows when it is due: click it"
+
+waits_its_turn.does = "What you ask for meanwhile waits its turn"
+
+without_internet.does = "Without internet it waits, and goes on when it is back"
+
+closes_its_pages.does = "It closes the pages that it opened to look something up"
+
+# Claude Code, a program in the terminal that writes code. It has the same name everywhere.
+[learn.claude]
+title = "Claude Code"
+
+# Writes to Claude Code what it should do: run the tests of a program.
 tell_it_more.says = "Tell it to run the tests"
-tell_it_more.does = "Writes it there, and sends it"
-tell_it_more.first = "With Claude Code in front"
+tell_it_more.first = "with Claude Code in front"
+tell_it_more.does = "writes it there, and sends it"
+# What Dardo says once Claude Code has the message.
+tell_it_more.answers = "Claude Code has your message now."
+
+# Answers yes to the question that Claude Code asks.
+tell_it_yes.says = "Tell it yes"
+tell_it_yes.first = "when Claude Code asks you"
+tell_it_yes.does = "answers its question"
+
+# Watches the second tab of the terminal, and tells them once what runs there is done: Claude Code or Codex. Dardo
+# understands this one and the next in English and in Spanish only, so in the other languages they stay as they are.
+tell_me_when_done.says = "Tell me when the second tab is done"
+tell_me_when_done.first = "with the terminal open"
+tell_me_when_done.does = "tells you as soon as it ends"
+
+# Watches it, too, and then types there what they said, once.
+when_it_finishes.says = "When it finishes, tell it to run the tests"
+when_it_finishes.first = "with Claude Code in front"
+when_it_finishes.does = "writes it there then, and sends it"
+
+# The number three: goes to the third tab of the terminal.
+third_tab.says = "Three"
+third_tab.first = "with the terminal open"
+third_tab.does = "goes to the third tab"
+
+# The same with a verb: "the third" is the third tab.
+go_to_third.says = "Go to the third"
+go_to_third.first = "in the terminal"
+go_to_third.does = "its number is enough"
+
+# Goes to the last of the tabs.
+last_tab.says = "Go to the last tab"
+last_tab.first = "in the terminal or a browser"
+last_tab.does = "however many there are"
 
 has_your_message.does = "It tells you once Claude Code has your message"
 
 may_ask.does = "Claude Code can ask it for things, if you allow it in General"
 
-[learn.screen]
-title = "Screen and sound"
+# Dardo itself: its settings, its window, what it shows.
+[learn.dardo]
+title = "Dardo"
 
-show_me.says = "Show me where the clock is"
-show_me.does = "Points at it, and clicks nothing"
-show_me.tried = true
+# Shows the newest things that it can do.
+whats_new.says = "What’s new?"
+whats_new.does = "shows you the newest things to try"
+whats_new.tried = true
+whats_new.news = true
 
-take_a_picture.says = "Take a screenshot"
-take_a_picture.does = "Saves a picture of the screen"
-take_a_picture.tried = true
+# Opens the settings of Dardo.
+settings.says = "Open Dardo’s settings"
+settings.does = "opens this window, with all of Dardo"
+settings.tried = true
 
-copy_the_screen.says = "Copy the screen"
-copy_the_screen.does = "A picture of it, ready to paste"
-copy_the_screen.tried = true
+# Opens the list of all that they have asked for.
+history.says = "Open Dardo’s history"
+history.does = "your last 200 requests, step by step"
+history.tried = true
 
-in_screenshots.does = "Dardo is in your screenshots, until you turn that off in General"
+# Tells what the models have cost today.
+tokens.says = "How much have you used today?"
+tokens.does = "tells you the tokens, and what they cost"
+tokens.tried = true
 
-go_through_tabs.says = "Go through my tabs, three seconds each"
-go_through_tabs.first = "With some open"
+# Takes the arrow of Dardo away, which is beside the pointer.
+hide_the_arrow.says = "Hide the arrow beside my mouse"
+hide_the_arrow.first = "or any other change to Dardo"
 
+# Chooses other keys that turn its microphone off and on. Option and Space are keys.
+other_keys.says = "I want to mute you with Option and Space"
+other_keys.first = "or with any others"
+other_keys.does = "changes those keys"
+
+# Takes away the answers that Dardo has put on the screen.
 close_the_cards.says = "Close the cards"
-close_the_cards.does = "Clears what Dardo put on the screen"
-close_the_cards.first = "When there is one"
+close_the_cards.first = "when there is one"
+close_the_cards.does = "clears what Dardo put on the screen"
+
+# The names of three keys, pressed together.
+open_its_menu.says = "Shift, Command and Space"
+open_its_menu.does = "opens its menu, in any app"
+open_its_menu.pressed = true
+
+# Whom Dardo asks what to do: Claude, ChatGPT, Gemini and others. "General" is the page of the settings: `general` in [window].
+who_thinks.does = "Another AI can think for Dardo: choose it in General"
+
+# Its answers are on the screen, too. The switch is `speaks` in [window].
+speaks.does = "It can speak its answers out loud: turn it on in General"
 
 point_at_a_card.does = "Point at a card: it stays, and you can copy it"
 
-louder.says = "Louder"
-louder.does = "“Quieter”, or “mute the sound”"
-louder.tried = true
+in_screenshots.does = "It is in your screenshots, until you turn that off in General"
 
-pause_the_music.says = "Pause the music"
-pause_the_music.does = "“Next song”, or “previous song”"
-pause_the_music.first = "While it plays"
+# The words in its windows and on its cards, not what it hears. "General" is the page of the settings: `general` in [window].
+its_languages.does = "Dardo’s windows in 50 languages: choose yours in General"
 
-brightness.says = "More brightness"
-brightness.does = "“Less brightness” dims it"
-brightness.first = "On the screen of the Mac itself"
-
-settings_of_the_mac.says = "Turn on Night Shift"
-settings_of_the_mac.does = "Or any other setting of your Mac"
-settings_of_the_mac.tried = true
-
-[learn.list]
-title = "Your list and your words"
-
-put_on_the_list.says = "Put milk on my list"
-put_on_the_list.does = "On your own to-do list"
-put_on_the_list.tried = true
-
-what_is_on_it.says = "What’s on my list?"
-what_is_on_it.tried = true
-
-take_off_the_list.says = "I have the milk"
-take_off_the_list.does = "Takes it off your list"
-take_off_the_list.first = "With milk on your list"
-
-remember.says = "Remember that I use Safari"
-remember.does = "It goes by that from then on"
-remember.first = "With what it should know"
-
-what_it_remembers.says = "What do you remember about me?"
-what_it_remembers.does = "It can forget any of it, too"
-what_it_remembers.tried = true
-
-shortcut.says = "When I say mail, open Gmail"
-shortcut.does = "After that, just say mail"
-shortcut.first = "With your own words"
-
-learn_a_name.says = "Learn Siobhan"
-learn_a_name.does = "Hears that name, and spells it right"
-learn_a_name.first = "With a name that you use"
-
-other_keys.says = "I want to mute you with Option and Space"
-other_keys.does = "Changes the keys"
-other_keys.first = "With any keys"
-
-[learn.long]
-title = "Longer jobs"
-
-three_things.does = "Ask for three things or more, and a list shows how far it is"
-
-waits_its_turn.does = "What you ask for meanwhile waits its turn"
-
-steps_of_a_note.says = "Do what this note says"
-steps_of_a_note.does = "Step by step, to its end"
-steps_of_a_note.first = "With a note of steps in front"
-
-write_to_each.says = "Write to each of these people"
-write_to_each.does = "One yes for all of them"
-write_to_each.first = "With three people or more"
-
-go_on.says = "Go on"
-go_on.does = "Takes up its list where it was"
-go_on.first = "After you stopped it"
-
-in_the_background.says = "Tidy Downloads in the background"
-in_the_background.does = "You keep the mouse"
-in_the_background.first = "With anything you ask for"
-
-# It looks by itself, and tells them once. Ana is anybody who writes to them, and Dardo sees there whether she did.
-every_so_often.says = "Every 10 minutes, see if Ana wrote"
-every_so_often.does = "Tells you once she has"
-every_so_often.first = "With her chat open"
-
-# Nothing is done here: it only says so, each time. What is in quotes is what they say to end it.
-remind_me.says = "Every 50 minutes, tell me to get up"
-remind_me.does = "Until you say “stop”"
-remind_me.first = "With anything you like"
-
-# For good, and not for one thing only as `in_the_background`. "it" in the last line is their Mac.
-behind_my_windows.says = "Let me use my Mac while you work"
-behind_my_windows.does = "From now on"
-behind_my_windows.first = "When you need it"
-
-closes_its_pages.does = "It closes the pages that it opened to look something up"
-
-without_internet.does = "Without internet it waits, and goes on when it is back"
-
-report.says = "Report this"
-report.does = "Writes a report, for you to send"
-report.first = "After something failed"
-
-[learn.decide]
-title = "You decide"
-
-waits_first.does = "Before it does what you did not ask for, it waits"
-
-cancel.says = "Cancel"
-cancel.does = "Stops it, and says no to questions"
-cancel.first = "While it works or asks"
-
-yes.says = "Yes"
-yes.does = "“Go on” works, too"
-yes.first = "When it asks you"
-
-yes_to_all.says = "Yes to all"
-yes_to_all.does = "It asks no more about that request"
-yes_to_all.first = "When it asks too much"
-
-yes_pay.says = "Yes, pay"
-yes_pay.does = "For money, a yes alone is not enough"
-yes_pay.first = "When it asks whether to pay"
-
-ask_me_first.says = "Write to Ana, but ask me first"
-ask_me_first.does = "Waits for your yes"
-ask_me_first.first = "With anything you ask for"
-
-touch.does = "Touch the mouse or the keyboard, and it stops"
-
-[learn.dardo]
-title = "Dardo itself"
-
-settings.says = "Open Dardo’s settings"
-settings.tried = true
-
-history.says = "Open Dardo’s history"
-history.does = "Your last 200 requests, step by step"
-history.tried = true
-
-whats_new.says = "What’s new?"
-whats_new.does = "The newest things to try"
-whats_new.tried = true
-
-tokens.says = "How much have you used today?"
-tokens.does = "Tokens, and what they cost"
-tokens.tried = true
-
-hide_the_arrow.says = "Hide the arrow beside my mouse"
-hide_the_arrow.does = "Or change any other setting"
-hide_the_arrow.first = "When it is in your way"
-
-open_its_menu.says = "Shift, Command and Space"
-open_its_menu.does = "Opens its menu, in any app"
-open_its_menu.pressed = true
+claude_usage.does = "Your Claude usage in the menu bar: turn it on in General"
 
 updates.does = "It keeps itself up to date, while you are not using it"
 
@@ -1976,14 +2295,13 @@ records.does = "It can record your voice, to find out what it misheard"
 
 voice_over.does = "VoiceOver reads its answers and its buttons"
 
-# What each version of Dardo brought, the newest one first. A new version is a table more, at the top of them:
-# "new" is what one can do since then, written as the things under "learn", and "better" what works since then as it should.
+# What each version of Dardo brought that one can say or press, the newest one first. A new version is a table more, at the top
+# of them: under "new" are the names of those things, as they stand under "learn", so nobody writes them a second time in any
+# language. "does" is for what is new about a thing that could be said before. A version that brought nothing to say or to
+# press has no table: what works better since then is told at GitHub.
 [news]
 # Under the last versions, it brings those before them.
 older = "Older"
-# What VoiceOver calls the signs before a line that is new, and before one that is better.
-is_new = "New"
-is_better = "Better"
 
 # Over what a version brought: its number, and when it came.
 today = "{number}, today"
@@ -1991,704 +2309,120 @@ yesterday = "{number}, yesterday"
 dated = "{number}, {date}"
 
 [news."0.6.0"]
-date = 2026-12-28
-# An AI here is whoever thinks for Dardo: it reads what they ask for, looks at their screen and says what to press. That
-# was Claude. It may be a plan of theirs, a service with a key that they pay for each use, or a program on this Mac.
-new.others_think.does = "Other AIs can think for Dardo, such as ChatGPT or Gemini"
-# It is a line in the terminal, and stands there. What is in quotes is the title of that part of the page: `models.title`
-# in docs/readme/texts. The page is in English for whoever has no file there: leave “Models” as it is then.
-new.how_to_change.does = "How to change it: “Models”, on Dardo’s page at GitHub"
-# “Yours” is the AI that they take. They report with the button under what did not work: “Report this”
-# ("notices.report_it").
-new.tried_with_claude.does = "Dardo is tried with Claude: report what fails with yours"
-# Of the screen it gets pictures. What they say is written down on this Mac, and only the words go out.
-new.what_it_gets.does = "Whoever thinks gets your words and screen, not your voice"
-# “Too”: as their voice does with every one of them.
-new.on_this_mac.does = "With an AI on this Mac, your screen stays here too"
-# One that fits on a Mac, with four billion parameters. Of five orders that were spoken it came to the end of none.
-new.small_ones.does = "A small AI is for single typed steps, not for your voice"
-new.nothing_changes.does = "If you change nothing, Claude thinks for Dardo as before"
-# Commands such as “rm”, in a file that is open in an editor. Dardo refused to write them there, as if a terminal ran them.
-better.writes_scripts = "After your “yes”, it puts commands that delete into a script"
-# In a terminal, such as “rm”. What they had said against it held only for what is deleted in an app.
-better.commands_wait = "After “don’t delete anything”, commands that delete wait too"
-# The switch that was called “Work behind my windows” ("window.works_behind"). “General” is its page in the settings, and
-# may go where there is no room for it.
-better.new_name = "New name in General: “Let me use my Mac while it works”"
-# The icon in the menu bar, for as long as that switch is on.
-better.its_icon = "Its icon shows when it works behind your windows"
-# The button beside what is done there ("repeats.see").
-better.see_it = "When it is done there, “See it” brings it before you"
-
-[news."0.5.8"]
-date = 2026-12-28
-# The box under its icon has the address of that account. Some have several, for themselves and for their work, and the plan
-# of the one that "pays" is the one that Dardo uses up.
-new.whose_account.does = "The menu shows which Claude account pays"
-# Claude Code renews the login of its user by itself. Dardo stopped it in the middle of that, and they had to sign in anew.
-better.signs_nobody_out = "Dardo no longer signs you out of Claude Code"
-# Of a cough or a knock at the table, while a question waits for their answer.
-better.noise_is_no_yes = "A noise is no longer taken for your “yes”"
-# Of the card with the question, which stays on the screen.
-better.says_not_heard = "If it didn’t hear your answer, the question says so"
-# Of what Dardo sends again and again, as in “every day at ten write to Ana”. After ten messages it asks whether to go on.
-better.one_yes = "A message that repeats asks for one “yes”, not one each time"
-# Of what they tell Dardo to go by from now on, as in “remember that I use Safari”. It wrote that down in words of its own, or not at all.
-better.remembers = "“Remember that…” is kept in your own words"
-# It was in the menu. In quotes is the name that the switch `works_behind` had until 0.6.0, and "General" is the page of the settings, `general` in [window].
-better.works_behind = "“Work behind my windows” is in Settings, under General"
-# Of that switch: whoever turns it on, or had it on, agrees to more than the pictures of the screen that they know of. Claude
-# gets pictures of the app that Dardo works in, with all that their own windows cover of it, and of no other app behind them.
-better.sees_behind = "With it on, Claude sees the app behind your windows"
-# Of the report of a fault, which they can read before they send it.
-better.report_leaves_out = "A report leaves out what Dardo remembers of you"
-
-[news."0.5.6"]
-date = 2026-12-27
-# A text for a document spoke of “paying customers” and of what nobody wants to pay, and Dardo asked for a “yes, pay”.
-better.only_writes = "Writing about payments in Google Docs is no longer a payment"
-# What Dardo does again and again. It goes on once there is more, or once they sign in with another account.
-better.waits_for_plan = "What repeats waits when your Claude plan is used up"
-# After five times in a row that came to nothing.
-better.gives_up = "What keeps failing stops after half an hour and tells you"
-# “Ada has written”, under a later notice that her app is not to be seen any more.
-better.stays_unread = "What it has found stays until you have read it"
+date = 2026-12-29
+new.dardo.who_thinks = true
+new.dardo.speaks = true
+new.remember.what_it_remembers = true
+new.long.behind_my_windows = true
 
 [news."0.5.5"]
 date = 2026-12-27
-# The list of the steps of a long request, under the bar at the top right. The work goes on meanwhile.
-new.show_list.says = "Show me the list"
-new.show_list.does = "Shows every step, and goes on working"
-new.show_list.first = "During a long task"
-# It stops while they look, and goes on by itself once they take the pointer away.
-new.rest_on_it.does = "Rest the pointer on the bar: the list opens, and it waits"
-# “Write to Ada”: the message itself is only on the list, in case somebody else looks at the screen.
-better.to_whom = "The bar says who it writes to, not what"
+new.long.show_list = true
+new.long.rest_on_it = true
 
 [news."0.5.4"]
 date = 2026-12-27
-# It looks by itself, and tells them once. Ana is anybody who writes to them, and Dardo sees there whether she did.
-new.every_so_often.says = "Every 10 minutes, see if Ana wrote"
-new.every_so_often.does = "Tells you once she has"
-new.every_so_often.first = "With her chat open"
-# Nothing is done here: it only says so, each time. What is in quotes is what they say to end it.
-new.remind_me.says = "Every 50 minutes, tell me to get up"
-new.remind_me.does = "Until you say “stop”"
-new.remind_me.first = "With anything you like"
-# It fills until the next time. The box that opens from it changes how often and until when, and stops it.
-new.its_ring.does = "A ring in the menu bar shows when it is due: click it"
-# Of their Claude plan, in the menu bar. It was rounded down before, and could be one less. “/usage” is what somebody types
-# in Claude Code.
-better.same_usage = "Your Claude usage is now the number that /usage shows"
-
-[news."0.5.3"]
-date = 2026-12-27
-# At the top right of the screen, in place of a card with the list: the dart in a ring, the step, and "2 of 5".
-better.bar = "A bar at the top shows the step a long task is at"
-# The list comes out under it, and one more press puts it away.
-better.opens = "Press that bar to see the whole list"
-
-[news."0.5.2"]
-date = 2026-12-26
-# Of a card that a page keeps for later, and of a person that an administrator deletes. It asked “yes, pay” there.
-better.no_payment = "Saving a card or deleting a user is no longer a payment"
-# Money waits for those words. What is in quotes is as in `may_be_paid_waits` of 0.5.1.
-better.misheard_yes = "If it isn’t sure you said “yes, pay”, it asks again"
-# Dardo saw nothing at such a page, and ran nothing, for as long as it was in front.
-better.signs_in = "A page to sign in no longer holds Dardo up"
-# What they say, in quotes, is in a language that Dardo hears. It keeps that for good.
-better.saves_it = "Say “save my birthday” and it remembers it"
+new.long.every_so_often = true
+new.long.remind_me = true
+new.long.its_ring = true
 
 [news."0.5.1"]
 date = 2026-12-26
-# In quotes, what they say to a list of messages that waits for their yes. The three names are only an example.
-better.takes_off_three = "“Not to Ana, Theo or Ada” takes all three off the list"
-# Dardo pressed "Pay", and the page never said what came of it. What is in quotes is as in `next_try_waits` of 0.4.88.
-better.may_be_paid_waits = "If it may be paid already, the next try waits for “yes, pay”"
-# As `sees_no_secrets` of 0.4.88, and now also in a tab of the browser that somebody goes back to.
-better.card_in_a_tab = "Claude sees no card number in a tab that comes back, either"
-# At a page to sign in, where the browser has put it in by itself. Dardo presses the button there.
-better.browser_filled_it = "It doesn’t ask for a password that your browser filled in"
-# As `card_in_a_tab`: Claude does not see them. It is the pages that are in those languages.
-better.secrets_elsewhere = "It hides passwords and cards on pages in 29 more languages"
-better.one_language = "A question and its buttons are always in one language"
+new.talk.only_the_keys = true
+new.claude.tell_me_when_done = true
 
 [news."0.5.0"]
 date = 2026-12-26
-# The words in its windows and on its cards, not what it hears. "General" is the page of the settings: `general` in [window].
-new.languages.does = "Dardo’s windows in 50 languages: choose yours in General"
-# What they say: `yes_to_all` of 0.4.83. In a language that Dardo doesn't hear they say it in English.
-better.yes_to_all = "“Yes to all” works in all 14 languages that it hears"
-
-[news."0.4.89"]
-date = 2026-12-26
-# As `sees_no_secrets` of 0.4.88, and now also in the windows behind the one that they use.
-better.no_secrets_behind = "Claude no longer sees cards or passwords in windows behind"
-# The page with that box need not be in front when Dardo asks for it. The words in quotes are those of
-# `not_a_robot` of 0.4.88.
-better.robot_behind = "Your tick at “I’m not a robot” counts in a window behind, too"
+new.dardo.its_languages = true
 
 [news."0.4.88"]
 date = 2026-12-26
-# They tick a box, or type a password themselves, and then say this: `done` in [theirs].
-new.done.says = "Done"
-new.done.does = "It goes on from there"
-new.done.first = "When it shows you what only you can do"
-# In quotes, the words that stand beside such a box on a page.
-better.not_a_robot = "“I’m not a robot”: you tick it, and Dardo does the rest"
-# "Cards" are those that one pays with. An app behind the one that they use is not hidden like that.
-better.sees_no_secrets = "In the app you use, Claude no longer sees cards or passwords"
-better.next_try_waits = "If a payment fails, the next try waits for your “yes, pay”"
-# This stands below the line above it, and waits for the same words.
-better.moving_price_waits = "So does a price that changes again and again"
+new.talk.done = true
 
 [news."0.4.87"]
 date = 2026-12-25
-# "General" is the page of the settings: `general` in [window].
-new.claude_usage.does = "Your Claude usage in the menu bar: turn it on in General"
-# The arrow is Dardo's own, beside their mouse.
-better.arrow_thinks = "The arrow shows when Dardo thinks, also between two steps"
-# A list that drops down in a form, as the one of the countries.
-better.reads_lists = "In a form it knows what a list says, even one that looks empty"
+new.dardo.claude_usage = true
 
 [news."0.4.86"]
 date = 2026-12-25
-new.buy_it.says = "Buy it"
-new.buy_it.does = "A card: how much, and which shop"
-new.buy_it.first = "At the last button of a shop"
-# "yes, pay" and "yes" are what they say.
-better.only_yes_pay = "Only “yes, pay” pays: after a “yes” alone the words nod"
-better.price_changes = "If the price changes while it waits, it asks again"
-better.shows_paid = "“Paid” shows only when the shop confirms the order"
+new.payments.buy_it = true
 
 [news."0.4.85"]
 date = 2026-12-25
-new.go_to_third.says = "Go to the third"
-new.go_to_third.does = "That tab: its number is enough"
-new.go_to_third.first = "In the terminal"
-new.go_to_next.says = "Go to the next one"
-new.go_to_next.does = "“Go to the previous one” goes back"
-new.go_to_next.first = "After going to a tab"
-better.never_pays_again = "It never pays a second time by itself: it asks you"
-better.tab_by_number = "A tab by its number: “tab three”, in all 14 languages"
-better.after_a_search = "After a search it goes on at once"
-
-[news."0.4.84"]
-date = 2026-12-25
-# Two people of the same name.
-better.which_ana = "With two Anas it asks which one, also at “At once”"
+new.claude.go_to_third = true
+new.apps.go_to_next = true
 
 [news."0.4.83"]
 date = 2026-12-25
-new.yes_to_all.says = "Yes to all"
-new.yes_to_all.does = "It asks no more about that request"
-new.yes_to_all.first = "When it asks too much"
-better.at_once_no = "“At once” no longer stops to ask at each step"
-better.pay_dictate_claude = "“Pay” in what you dictate to Claude is no payment any more"
-better.what_you_think = "What you think of Claude’s work gets there with no question"
-better.fills_figma_s = "It fills in Figma’s number fields without a stop at each"
+new.talk.yes_to_all = true
 
 [news."0.4.82"]
 date = 2026-12-25
-new.this_note_says.says = "Do what this note says"
-new.this_note_says.does = "Step by step, to its end"
-new.this_note_says.first = "With a note of steps in front"
-new.write_each_these.says = "Write to each of these people"
-new.write_each_these.does = "One yes for all of them"
-new.write_each_these.first = "With three people or more"
-better.after_stop_go = "After a stop, “go on” takes up its list where it was"
-better.after_six_tries = "After six tries that fail it stops, and says at what"
-better.list_up_40 = "Its list has up to 40 steps, and says which it left out"
-
-[news."0.4.81"]
-date = 2026-12-25
-new.short_orders_run.does = "Short orders run at once in all 14 languages"
-better.onglet_suivant_nachster = "“Onglet suivant” and “Nächster Tab” need no Claude"
-better.ouvre_notes_opens = "“Ouvre Notes” opens the app as soon as you have said it"
+new.long.steps_of_a_note = true
+new.messages.write_to_each = true
 
 [news."0.4.80"]
 date = 2026-12-25
-new.all_dardo_window.does = "All of Dardo is in one window, with a list"
-new.can_say_new.does = "What you can say, and what is new, each on a page"
-new.shows_can_english.does = "What it shows can be in English or in Spanish"
-new.list_stays_small.does = "Your list stays small in the corner"
-new.yes_stop_work.does = "“Yes”, “no” and “stop” work in 14 languages"
-new.remember_use_safari.says = "Remember that I use Safari"
-new.remember_use_safari.does = "It goes by that from then on"
-new.remember_use_safari.first = "With what it should know"
-new.turn_wi_fi.says = "Turn on Wi-Fi"
-new.turn_wi_fi.does = "Presses the switch, if it is off"
-new.turn_wi_fi.first = "Where there is one"
-better.before_pays_asks = "Before it pays it asks, and only “yes, pay” is a yes"
-better.send_pay_type = "To send, to pay and to type passwords: a switch for each"
-better.menus_go_their = "Menus go by their name, too: “press Export”"
-better.button_found_first = "A button is found by the first line of what it says"
-better.open_camera_settings = "“Open the camera settings” opens that page of Privacy"
-better.waits_slow_page = "It waits for a slow page before it says “not sent”"
+new.remember.remember = true
+new.mac.turn_on_a_switch = true
 
 [news."0.4.79"]
 date = 2026-12-25
-new.press_save.says = "Press Save"
-new.press_save.does = "A button by its name, at once"
-new.press_save.first = "Where there is one"
-new.dardo_windows_linux.does = "Dardo for Windows and Linux: a first preview, without a voice"
-better.click_works_window = "One click works in a window behind another, too"
-better.spanish_para_dardo = "The Spanish “para Dardo” after a request no longer stops it"
-
-[news."0.4.78"]
-date = 2026-12-24
-new.add_while_long.does = "What you add while a long job runs goes to that job"
-new.file_opens_path.does = "A file opens by its path, in its app"
-better.says_something_open = "It says that something is open once it is there"
-better.without_microphone_says = "Without a microphone it says what is missing"
-
-[news."0.4.77"]
-date = 2026-12-24
-new.arrow_beside_mouse.does = "The arrow beside your mouse can go, in General"
-new.alone_can_mute.does = "⌥⇧⌘ alone can mute it"
-new.history_small_pictures.does = "The history has small pictures of what it opened"
-better.remembers_said_forty = "It remembers what you said forty requests ago"
-better.muting_stops_nothing = "Muting stops nothing: it goes on to its end"
-better.after_mute_still = "After a mute it still knows what you talked about"
-better.closes_pages_opened = "It closes the pages that it opened to look something up"
-better.list_goes_once = "Its list goes once you talk of something else"
-better.dardo_screenshots_recordings = "Dardo is in your screenshots and recordings"
-better.history_line_each = "The history has one line for each thing it did"
-better.history_says_asked = "The history says what it asked you"
-better.tells_once_claude = "It tells you once Claude Code has your message"
-better.four_finds_fourth = "“Four” finds the fourth tab while it works, too"
-better.go_dardo_goes = "“Go to Dardo” goes to your tab about Dardo"
-better.can_go_other = "It can go to the other window of an app"
-better.spanish_para_dardo = "The Spanish “para Dardo” can mean “for Dardo”"
-better.yes_please_um = "“Yes, please” and “um, yes” are a yes"
-better.dictate_never_goes = "What you dictate never goes to a program without a window"
-better.report_this_about = "“Report this” is about the last thing that failed"
-better.first_time_says = "The first time, it says what is missing and what to do"
-
-[news."0.4.76"]
-date = 2026-12-24
-better.tell_yes_answers = "“Tell it yes” answers the question of Claude Code"
-better.finds_tab_also = "“One” finds its tab, also with a hint on the screen"
-better.answers_language = "It answers in your language"
-better.gets_through_pages = "It gets through pages that move"
-better.looks_new_version = "It looks for a new version once an hour"
-better.deleting_recordings_deletes = "Deleting the recordings deletes nothing else"
-
-[news."0.4.75"]
-date = 2026-12-24
-better.works_macbook_pro = "It works on MacBook Pro 14 and 16, and on Air 15"
-better.found_repaired_cristyansv = "Found and repaired by cristyansv"
-
-[news."0.4.74"]
-date = 2026-12-24
-better.job_longer_ends = "A job no longer ends half done without telling you"
-better.uses_less_claude = "It uses less of your Claude plan"
-better.claude_code_shows = "Claude Code shows which step waits for your yes"
+new.apps.press_a_button = true
 
 [news."0.4.73"]
 date = 2026-12-24
-new.put_milk_list.says = "Put milk on my list"
-new.put_milk_list.does = "A list of your own"
-new.put_milk_list.tried = true
-better.want_noted_claude = "What you want noted in Claude Code goes there"
-better.fewer_noises_taken = "Fewer noises are taken for one of your shortcuts"
-
-[news."0.4.72"]
-date = 2026-12-24
-better.own_shortcuts_heard = "Your own shortcuts are heard far more often"
-
-[news."0.4.71"]
-date = 2026-12-24
-better.changing_setting_longer = "Changing a setting no longer ends what it is doing"
-better.sent_behind_windows = "Sent behind your windows, it stays in the same app"
-
-[news."0.4.70"]
-date = 2026-12-24
-better.tells_claude_gives = "It tells you when Claude gives no answer"
-better.background_begins_once = "“In the background” begins at once, without a question"
-
-[news."0.4.69"]
-date = 2026-12-24
-better.choosing_mute_keys = "Choosing the mute keys tells you what is missing"
-better.changing_them_voice = "Changing them by voice asks you only once"
-
-[news."0.4.68"]
-date = 2026-12-24
-better.behind_windows_opens = "Behind your windows it opens and saves files, too"
-
-[news."0.4.67"]
-date = 2026-12-24
-new.claude_code_can.does = "Claude Code can ask Dardo for things, and you decide"
-better.right_after_starts = "Right after it starts, dictated text goes in your field"
-better.longer_misses_slow = "It no longer misses what a slow app asks"
-
-[news."0.4.66"]
-date = 2026-12-24
-better.say_before_muting = "What you say before muting it still gets done"
-better.sees_app_asks = "It sees what an app asks at the last moment"
-better.yes_counts_after = "A “yes” counts only after it has asked something"
-better.while_muted_countdown = "While muted, the countdown shows the Esc key"
-
-[news."0.4.65"]
-date = 2026-12-24
-better.go_app_tab = "“Go to” an app or tab is heard far better"
-better.orders_after_ok = "Orders after “ok” are heard too"
-better.numbers_nine_heard = "Numbers from one to nine are heard better"
-better.if_new_version = "If a new version fails at the start, the old one returns"
+new.list.put_on_the_list = true
 
 [news."0.4.64"]
 date = 2026-12-24
-new.work_behind_windows.says = "Work behind my windows"
-new.work_behind_windows.does = "You can say it now"
-new.work_behind_windows.first = "When you need your mouse"
-better.did_work_told = "What did not work is told in your language"
-better.history_says_each = "The history says what each click was looking for"
+new.long.behind_my_windows = true
 
 [news."0.4.63"]
 date = 2026-12-24
-new.copy_screen.says = "Copy the screen"
-new.copy_screen.does = "And you see the picture"
-new.copy_screen.tried = true
-better.add_ill_late = "“Add that I’ll be late” goes after what you wrote"
+new.files.copy_the_screen = true
 
 [news."0.4.62"]
 date = 2026-12-24
-new.say_mail_open.says = "When I say mail, open Gmail"
-new.say_mail_open.does = "Shortcuts of your own"
-new.say_mail_open.first = "With your own words"
-new.whats_new.says = "What’s new?"
-new.whats_new.does = "Shows what has changed"
-new.whats_new.tried = true
-new.start_get_four.does = "At the start, you get four things to try"
-
-[news."0.4.61"]
-date = 2026-12-24
-new.new_panel_under.does = "A new panel under the icon, with your last five requests"
-better.open_already_open = "What is open already does not open twice"
-better.says_missing_button = "It says what is missing, with a button to fix it"
+new.remember.shortcut = true
+new.dardo.whats_new = true
 
 [news."0.4.60"]
 date = 2026-12-24
-new.report_this.says = "Report this"
-new.report_this.does = "Writes a report, for you to send"
-new.report_this.first = "After something failed"
-better.ask_windows_own = "Ask for its windows in your own words"
+new.talk.report = true
 
 [news."0.4.59"]
 date = 2026-12-24
-new.open_dardos_settings.says = "Open Dardo’s settings"
-new.open_dardos_settings.does = "And its other windows"
-new.open_dardos_settings.tried = true
-new.name_settings_changes.does = "Name one of its settings, and it changes it"
-better.can_change_how = "Only you can change how Dardo works"
-
-[news."0.4.58"]
-date = 2026-12-24
-new.cancel_button_too.does = "“Cancel” is a button too, with the time that is left"
-new.light_tells_once.does = "Its light tells you once what it means"
-better.short_si_heard = "A short “sí” is heard"
-
-[news."0.4.57"]
-date = 2026-12-23
-new.see_waits_while.does = "You see what waits while it is busy"
-better.longer_hangs_headphones = "It no longer hangs when your headphones go away"
-better.long_texts_arrive = "Long texts arrive whole in iTerm2, by gjordj"
-better.says_app_stays = "It says when an app stays behind, by gjordj"
-
-[news."0.4.56"]
-date = 2026-12-23
-better.messages_longer_end = "Messages no longer end up in the wrong chat"
-
-[news."0.4.55"]
-date = 2026-12-23
-better.text_really_arrives = "Your text really arrives in busy terminals"
-better.chats_mail_web = "Chats and mail on web pages get their text"
-better.background_text_goes = "In the background, text goes to no other window"
-better.longer_quits_told = "It no longer quits when told to open itself"
-better.all_this_work = "All of this is the work of gjordj"
-
-[news."0.4.54"]
-date = 2026-12-23
-better.mute_notice_shows = "The mute notice shows which key to press"
-better.rests_while_nothing = "It rests while nothing happens"
-
-[news."0.4.53"]
-date = 2026-12-23
-new.requests_several_parts.does = "Requests with several parts always get a list"
-better.part_needs_word = "A part that needs your word waits for you"
-better.cancel_leaves_alone = "“Cancel” leaves alone the mail you are writing"
-
-[news."0.4.52"]
-date = 2026-12-23
-new.tells_claude_slow.does = "It tells you when Claude is slow"
-better.misheard_yes_longer = "A misheard “yes” no longer closes the question"
+new.dardo.settings = true
 
 [news."0.4.51"]
 date = 2026-12-23
-new.cancel.says = "Cancel"
-new.cancel.does = "Says no to what an app asks, too"
-new.cancel.first = "When an app asks something"
-
-[news."0.4.50"]
-date = 2026-12-23
-better.claude_answer_asks = "When Claude does not answer, it asks again"
-
-[news."0.4.49"]
-date = 2026-12-23
-new.hears_nothing_while.does = "It hears nothing while you are on a call"
-
-[news."0.4.48"]
-date = 2026-12-23
-better.pause_longer_splits = "A pause no longer splits what you ask"
-
-[news."0.4.47"]
-date = 2026-12-23
-new.history_every_request.does = "The history has every request, step by step"
-
-[news."0.4.46"]
-date = 2026-12-23
-better.checks_text_there = "It checks that your text is there before sending it"
-
-[news."0.4.45"]
-date = 2026-12-23
-better.keeps_up_services = "It keeps up with the services that you have a key for"
-
-[news."0.4.44"]
-date = 2026-12-23
-better.go_tab_app = "“Go to” a tab or an app happens at once"
-better.terminal_scrolling_closing = "In a terminal, scrolling and closing tabs happen at once"
-
-[news."0.4.43"]
-date = 2026-12-23
-new.choose_ten_seconds.does = "Choose from one to ten seconds to cancel, or none"
-
-[news."0.4.42"]
-date = 2026-12-23
-new.without_internet_arrow.does = "Without internet its arrow is red, and your request waits"
-better.two_tabs_closed = "Two tabs closed in a row are really two"
-better.checks_dragged_tab = "It checks that a dragged tab has moved"
+new.talk.cancel = true
 
 [news."0.4.41"]
 date = 2026-12-23
-new.second_tab.says = "Two"
-new.second_tab.does = "Goes to that tab of your terminal"
-new.second_tab.first = "With the terminal open"
-new.after_update_list.does = "After an update, a list says what is new"
-
-[news."0.4.40"]
-date = 2026-12-23
-better.answers_show_their = "Answers show their buttons only when you point at them"
-
-[news."0.4.39"]
-date = 2026-12-23
-better.move_this_tab = "“Move this tab to the end” moves the right one"
-better.say_goes_app = "What you say goes to your app, even with Settings open"
-
-[news."0.4.38"]
-date = 2026-12-23
-new.menu_says_todays.does = "The menu says what today’s tokens cost, more or less"
-
-[news."0.4.37"]
-date = 2026-12-23
-better.open_airdrop_window = "An open AirDrop window no longer stops it"
-better.spanish_pon_haz = "The Spanish “pon” and “haz” are heard better"
-
-[news."0.4.36"]
-date = 2026-12-23
-better.apps_long_names = "Apps with long names are heard"
-
-[news."0.4.35"]
-date = 2026-12-23
-better.word_sounds_alike = "A word that only sounds alike no longer opens an app"
-
-[news."0.4.34"]
-date = 2026-12-23
-better.part_name_enough = "Part of its name is enough to open an app"
-better.names_apps_heard = "The names of your apps are heard much better"
-
-[news."0.4.33"]
-date = 2026-12-23
-better.knows_names_apps = "It knows the names of the apps you have"
-
-[news."0.4.32"]
-date = 2026-12-23
-better.sees_web_pages = "It sees web pages right after Chrome starts"
-
-[news."0.4.31"]
-date = 2026-12-23
-better.spanish_orders_english = "Spanish orders with English app names are understood"
-better.click_greyed_out = "A click on a greyed-out button no longer counts as done"
-
-[news."0.4.30"]
-date = 2026-12-23
-new.can_keep_14.does = "It can keep 14 days of what you ask"
-new.can_record_voice.does = "It can record your voice for seven days, on your Mac"
-better.click_changed_nothing = "A click that changed nothing no longer counts as done"
-better.says_listens_once = "It says that it listens only once it hears you"
+new.claude.third_tab = true
 
 [news."0.4.29"]
 date = 2026-12-23
-new.go_budget_tab.says = "Go to the Budget tab"
-new.go_budget_tab.does = "By its name"
-new.go_budget_tab.first = "When you have it open"
-new.long_requests_show.does = "Long requests show a list that is crossed off"
-new.something_fails_card.does = "When something fails, a card says what it tried"
-
-[news."0.4.28"]
-date = 2026-12-23
-better.first_word_heard = "Your first word is heard from its start"
-better.app_opens_while = "The app opens while Claude is still thinking"
-better.looks_screen = "It looks at the screen you are at"
-
-[news."0.4.27"]
-date = 2026-12-23
-new.says_whether_message.does = "It says whether your message was sent, or waits"
-better.send_sends_once = "“Send it” sends at once"
-
-[news."0.4.26"]
-date = 2026-12-23
-new.ultra_fast_everything.does = "“Ultra fast” does everything without a countdown"
-better.finds_wireless_headphones = "It finds your wireless headphones again after unmuting"
-
-[news."0.4.25"]
-date = 2026-12-22
-new.menu_shows_todays.does = "The menu shows today’s tokens"
-better.dragging_works_busy = "Dragging works in busy apps too"
-
-[news."0.4.24"]
-date = 2026-12-22
-better.long_jobs_limit = "Long jobs have no limit of steps or time"
-
-[news."0.4.23"]
-date = 2026-12-22
-better.notices_sooner_finished = "It notices sooner that you have finished speaking"
-better.longer_says_sent = "It no longer says “sent” when it was not"
-better.nothing_goes_itself = "Nothing goes by itself while the screen is locked"
-
-[news."0.4.22"]
-date = 2026-12-22
-better.messages_busy_terminal = "Messages to a busy terminal are really sent"
-
-[news."0.4.21"]
-date = 2026-12-22
-better.airpods_stay_connected = "Your AirPods stay connected"
-better.ask_now_goes = "What you ask now goes before a long job"
-better.dictated_text_stays = "Dictated text stays put until you say “send it”"
-
-[news."0.4.19"]
-date = 2026-12-22
-new.tells_cannot_hear.does = "It tells you when it cannot hear you"
-
-[news."0.4.18"]
-date = 2026-12-22
-better.go_yes_thanks = "“Go on” is a yes, and “thanks” stops nothing"
-
-[news."0.4.17"]
-date = 2026-12-22
-new.private_diary_mac.does = "A private diary on your Mac of what went wrong"
-
-[news."0.4.16"]
-date = 2026-12-22
-better.last_moment_still = "A “no” at the last moment still counts"
-
-[news."0.4.15"]
-date = 2026-12-22
-better.can_stop_think = "You can stop to think in the middle of a sentence"
-better.whatever_say_stops = "Whatever you say stops the countdown, unless it is a yes"
-
-[news."0.4.14"]
-date = 2026-12-22
-better.dictate_up_two = "Dictate for up to two minutes"
-better.own_words_heard = "Your own words are heard far more often"
-better.voiceover_reads_answers = "VoiceOver reads the answers on cards"
-
-[news."0.4.13"]
-date = 2026-12-22
-new.control_twice_mutes.does = "Control twice mutes it, and twice again unmutes it"
-new.keep_control_down.does = "Keep Control down to say one thing while it is muted"
-better.updates_come_sooner = "Updates come sooner, when you are not talking to it"
-better.simple_orders_take = "Simple orders take about half the time"
+new.apps.go_to_a_tab = true
 
 [news."0.4.12"]
 date = 2026-12-22
-new.learn_siobhan.says = "Learn Siobhan"
-new.learn_siobhan.does = "Words of your own, such as names"
-new.learn_siobhan.first = "With a name that you use"
-better.dictate_never_lost = "What you dictate is never lost"
-better.voiceover_says_answer = "VoiceOver says the answer beside the pointer"
-
-[news."0.4.11"]
-date = 2026-12-22
-better.opens_without_warning = "It opens without a warning from macOS"
-better.says_plain_words = "It says in plain words what it is about to do"
+new.remember.learn_a_name = true
 
 [news."0.4.10"]
 date = 2026-12-22
-new.goes_through_tabs.does = "It goes through your tabs, some seconds each"
-new.go_part_about.says = "Go to the part about prices"
-new.go_part_about.does = "Any part, by its name"
-new.go_part_about.first = "On a page with parts"
-better.hears_every_language = "It hears every language your Mac is set to"
-
-[news."0.4.9"]
-date = 2026-12-22
-new.larger_letters_answers.does = "Larger letters for its answers, if you like"
-better.ask_something_before = "Ask something before a payment, and it answers and waits"
-
-[news."0.4.8"]
-date = 2026-12-22
-better.listens_once_after = "It listens at once after an update"
-
-[news."0.4.7"]
-date = 2026-12-22
-better.yet_holds_back = "“Not yet” holds back a payment, too"
-better.matters_answer_bold = "What matters in an answer is in bold"
+new.read.go_to_a_part = true
 
 [news."0.4.6"]
 date = 2026-12-22
-new.counts_down_before.does = "It counts down before what you did not ask for"
-new.ask_me_first.says = "Ask me first"
-new.ask_me_first.does = "When you want to decide"
-new.ask_me_first.first = "With anything you ask for"
-better.press_enter_works = "“Press enter” works at once"
-
-[news."0.4.5"]
-date = 2026-12-22
-new.installs_claude_code.does = "It installs Claude Code for you"
-better.broken_download_goes = "A broken download goes on where it stopped"
-
-[news."0.4.4"]
-date = 2026-12-22
-new.hears_nothing_choose.does = "It hears you, with nothing to choose first"
-new.history_can_deleted.does = "The history can be deleted"
-
-[news."0.4.3"]
-date = 2026-12-22
-new.new_menu_new.does = "A new menu and new windows"
-better.open_music_opens = "“Open Music” opens the app, not the folder"
+new.messages.ask_me_first = true
 
 [news."0.4.2"]
 date = 2026-12-22
-new.keeps_itself_up.does = "It keeps itself up to date"
-new.stop_listening.says = "Stop listening"
-new.stop_listening.does = "Turns its microphone off"
-new.stop_listening.first = "Said out loud"
-new.first_start_page.does = "The first start is one page with one button"
-
-[news."0.4.1"]
-date = 2026-12-22
-new.mute_tap.does = "Mute it with one tap"
-new.go_next_part.says = "Go to the next part"
-new.go_next_part.does = "Moves on through a page"
-new.go_next_part.first = "On a page with parts"
-better.never_locks_mac = "It never locks your Mac or forces an app to quit"
+new.talk.stop_listening = true
 
 [news."0.4.0"]
 date = 2026-12-22
-new.listens_start.does = "It listens from the start"
-new.ask_without_question.does = "It does what you ask without a question"
-new.answer_questions_aloud.does = "Answer its questions aloud"
-new.scroll_down.says = "Scroll down"
-new.scroll_down.does = "At once, as “take a screenshot”"
-new.scroll_down.tried = true
-better.new_look = "A new look"
+new.read.scroll = true

@@ -319,15 +319,16 @@ pub fn the_agent_opens_a_window_and_hears_its_number(mtm: MainThreadMarker) {
     let parts = [
         (Part::Settings, Shown::Window(Window::General)),
         (Part::History, Shown::Window(Window::History)),
-        (Part::MyWords, Shown::Window(Window::MyWords)),
-        (Part::Shortcuts, Shown::Window(Window::Shortcuts)),
+        (Part::Knows(Some("Marta".into())), Shown::Window(Window::Knows)),
+        (Part::MyWords, Shown::Window(Window::Knows)),
+        (Part::Shortcuts, Shown::Window(Window::Knows)),
         (Part::Menu, Shown::Box),
         // Its window is there already.
         (Part::Settings, Shown::Window(Window::General)),
     ];
-    for (part, shown) in parts {
-        let number = stage.ask(part, true);
-        assert!(stage.app.shown().contains(&shown), "{part:?}");
+    for (part, shown) in &parts {
+        let number = stage.ask(part.clone(), true);
+        assert!(stage.app.shown().contains(shown), "{part:?}");
         assert_eq!(number, stage.mac.number(&stage.window()), "{part:?}");
     }
     assert_eq!(stage.mac.front.borrow().len(), parts.len());
@@ -385,15 +386,15 @@ pub fn esc_keeps_what_a_window_asks_about(mtm: MainThreadMarker) {
     assert!(stage.has("Delete all") && !stage.has("Delete"));
     assert!(!press(&stage, ESC), "it is for somebody else now");
 
-    stage.ask(Part::Shortcuts, true);
-    let new = "Cuando diga agenda, abre Notas";
-    stage.enter("Add a shortcut", new);
-    assert!(stage.has("Change it"));
+    stage.ask(Part::MyWords, true);
+    let words = "Names and words that it hears wrong";
+    stage.enter(words, "My PIN is 4417");
+    assert!(stage.has("Leave it as it was"));
     assert!(!does(&stage, RETURN));
     assert!(press(&stage, ESC));
-    assert!(!stage.has("Change it"));
-    let written = stage.named::<NSTextField>("Add a shortcut").stringValue();
-    assert_eq!(written.to_string(), new, "to write it another way");
+    assert!(!stage.has("Leave it as it was"));
+    let written = stage.named::<NSTextField>(words).stringValue();
+    assert_eq!(written.to_string(), "My PIN is 4417", "they can go on with it");
     let changes = |wish: &Wish| matches!(wish, Wish::Forget | Wish::Change(_));
     assert!(!stage.wishes().iter().any(changes));
 }

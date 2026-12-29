@@ -6,10 +6,11 @@ use std::sync::Arc;
 
 use dardo_app::{Fix, Missing, Notice, Problem, Settings, Talk, Update, View};
 use dardo_data::Lack;
+use dardo_knows::Wrong;
 use dardo_language::Written;
 use dardo_protocol::Label;
 use dardo_protocol::brain::Tokens;
-use dardo_ui::testing::{Own, Shown, Window, Windows, samples};
+use dardo_ui::testing::{Own, Refused, Shown, Which, Window, Windows, samples};
 use objc2::MainThreadMarker;
 use objc2::rc::Retained;
 use objc2::runtime::ProtocolObject;
@@ -24,11 +25,10 @@ use super::stage::Mac;
 type Case = (Window, View);
 
 /// Of the window with the list, and the one with the first steps.
-const ALL: [Window; 9] = [
+const ALL: [Window; 8] = [
     Window::Say,
     Window::News,
-    Window::MyWords,
-    Window::Shortcuts,
+    Window::Knows,
     Window::History,
     Window::General,
     Window::BeforeItActs,
@@ -47,10 +47,8 @@ fn ours() -> Vec<Case> {
     ];
     let steps = steps.map(|view| (Window::FirstSteps, view));
     let learn = [Window::Say, Window::News].map(|window| (window, samples::ready()));
-    let words = samples::with_words(&["STAGE", "Supabase"]);
-    let words = (Window::MyWords, words);
     let shortcuts = samples::with_shortcuts(&[("agenda", "abre Calendar"), ("mail", "open Gmail")]);
-    let shortcuts = (Window::Shortcuts, shortcuts);
+    let knows = [samples::ready(), shortcuts].map(|view| (Window::Knows, view));
     let news = [
         Update::UpToDate,
         Update::Coming(samples::release()),
@@ -69,7 +67,7 @@ fn ours() -> Vec<Case> {
         (Window::Privacy, samples::recorded()),
         (Window::Privacy, samples::with_usage(false)),
     ];
-    let lists = learn.into_iter().chain([words, shortcuts]);
+    let lists = learn.into_iter().chain(knows);
     lists.chain(news).chain(settings).chain(steps).collect()
 }
 
@@ -433,8 +431,10 @@ pub fn voice_over_has_something_to_say_wherever_it_stops(mtm: MainThreadMarker) 
     asks.forgets = true;
     asks.is_recording = true;
     asks.sees_sent = true;
-    asks.shortcut.text = "When I say “mail”, open Safari".into();
-    asks.shortcut.is_entered = true;
+    asks.knows.look_at(Some(Which::New));
+    asks.knows.wrong = Some(Refused::Card(Wrong::Missing));
+    // One of what one can say.
+    asks.topic = Some(4);
     let views = [
         samples::ready(),
         samples::recorded(),

@@ -130,6 +130,8 @@ pub struct Read {
     /// What the card of a payment shows: "asks", "counts", "pays", "paid", "cancelled",
     /// "failed", or "goes" when nobody can tell. `None`: there is no card.
     pub payment: Option<&'static str>,
+    /// Whether to keep what they said, and what its button says.
+    pub offer: Option<(String, &'static str)>,
     /// How long the question or the notice waits still.
     pub left: Option<Duration>,
     /// There is a sign that there is no internet.
@@ -157,8 +159,9 @@ pub struct Read {
     pub hangs: Option<Point>,
     /// What goes on by itself from now on and the app that it is about, for as long as they see that.
     pub begins: Option<(String, Option<String>)>,
-    /// What Dardo has kept for the user, while they see that.
+    /// What Dardo has kept for the user, while they see that, and what a press on it opens.
     pub kept: Option<String>,
+    pub kept_opens: Option<String>,
     /// What it has found by itself, and the app where they can see it.
     pub found: Option<(String, Option<String>)>,
     /// Where the ring of what goes on by itself is, while either of the two is there.
@@ -208,6 +211,7 @@ impl Scene {
                 None if paying.stops.is_some() => "counts",
                 None => "asks",
             }),
+            offer: self.offered(now).map(|offer| (offer.question.clone(), offer.yes)),
             left: self.wait().and_then(|wait| wait.left(now)),
             is_offline: self.offline().is_some(),
             plan: (self.large(now).map(|large| large.list))
@@ -239,6 +243,7 @@ impl Scene {
             begins: (self.again(now).filter(|again| !again.is_found && again.keeps.is_none()))
                 .map(|begins| (begins.words, begins.app)),
             kept: (self.again(now).filter(|again| again.keeps.is_some())).map(|kept| kept.words),
+            kept_opens: (self.again(now).filter(|again| again.keeps.is_some())).and_then(|kept| kept.app),
             found: (self.again(now).filter(|again| again.is_found)).map(|found| (found.words, found.app)),
             goes_on_at: self.again(now).and_then(|again| again.ring),
             drawings: self.marks.iter().filter(|mark| !mark.life.is_gone(now)).count(),
@@ -325,7 +330,8 @@ impl Film {
             };
             companion.layer.setFrame(rect(corner));
             desk.addSublayer(&companion.layer);
-            (companion, pointer, Sheet::new(&desk, size, scale))
+            let sheet = Sheet::new(&desk, size, scale);
+            (companion, pointer, sheet.expect("this Mac has Metal"))
         });
         Film {
             canvas,

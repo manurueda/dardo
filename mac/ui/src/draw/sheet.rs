@@ -4,7 +4,7 @@ use std::cell::RefCell;
 
 use dardo_stage::Scroll;
 use objc2::rc::Retained;
-use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send};
+use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, Message, define_class, msg_send};
 use objc2_app_kit::{NSButton, NSLayoutAttribute, NSStackView, NSTextField, NSUserInterfaceLayoutOrientation, NSView};
 use objc2_foundation::{NSEdgeInsets, NSPoint, NSRect};
 
@@ -15,6 +15,7 @@ use super::mirror::draw_as_read;
 use super::plates::{ROUND, draw_line, draw_plate};
 use super::row::{IN, Room, RowView};
 use super::shapes::area;
+use super::still::StillView;
 use super::target::Act;
 use crate::page::{Page, Row};
 
@@ -218,6 +219,18 @@ impl Sheet {
     /// The first place to write in.
     pub fn field(&self) -> Option<Retained<NSTextField>> {
         self.rows.borrow().iter().find_map(RowView::field)
+    }
+
+    /// The first picture of something that one can say.
+    pub fn still(&self) -> Option<Retained<StillView>> {
+        self.rows.borrow().iter().find_map(RowView::still)
+    }
+
+    /// All of its rows but those with a picture.
+    pub fn words(&self) -> Vec<Retained<NSView>> {
+        let rows = self.rows.borrow();
+        let words = rows.iter().filter(|row| row.still().is_none());
+        words.map(|row| row.view().retain()).collect()
     }
 
     /// What is above everything else is seen again.

@@ -62,6 +62,6 @@ pub use not_done::{did_not_run, in_words};
 pub use phrase::{Situation, is_dictation, recognize, tab_alone};
 pub use pointer::pixel_at;
 pub use press::by_name;
-pub use shortcut::{already_means, is_taken, meaning, named, put, why_taken};
+pub use shortcut::{already_means, is_taken, meaning, named, opens_something, put, why_taken};
 pub use steps::{Steps, steps};
 pub use taught::{example, sentence, shortcut, taught, written};

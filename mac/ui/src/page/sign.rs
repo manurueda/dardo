@@ -51,22 +51,40 @@ pub enum Sign {
     Press,
     Record,
     Chart,
-    Voice,
+    Aloud,
 
     Find,
+    // Before what one can try, and once they have.
+    Ring,
     Tick,
+
     // Of who thinks.
-    Mac,
+    Laptop,
     Server,
     Others,
     Gear,
     Power,
+
+    // Of what one can say.
+    Voice,
+    Tabs,
+    Pencil,
+    Mac,
+    Folder,
+    Bookmark,
+    Route,
+    Terminal,
+    /// Whoever uses it.
+    Me,
+
+    /// The way back.
+    Back,
 }
 
 impl Sign {
     #[cfg(test)]
-    pub const ALL: [Sign; 33] = [
-        Sign::Mac,
+    pub const ALL: [Sign; 44] = [
+        Sign::Laptop,
         Sign::Server,
         Sign::Others,
         Sign::Spark,
@@ -94,10 +112,21 @@ impl Sign {
         Sign::Press,
         Sign::Record,
         Sign::Chart,
-        Sign::Voice,
+        Sign::Aloud,
         Sign::Find,
+        Sign::Ring,
         Sign::Tick,
         Sign::Gear,
         Sign::Power,
+        Sign::Voice,
+        Sign::Tabs,
+        Sign::Pencil,
+        Sign::Mac,
+        Sign::Folder,
+        Sign::Bookmark,
+        Sign::Route,
+        Sign::Terminal,
+        Sign::Me,
+        Sign::Back,
     ];
 }

@@ -14,7 +14,10 @@ use objc2_app_kit::{
 use objc2_foundation::{NSNotification, NSObjectProtocol, NSPoint, NSRect, NSSize, NSString};
 
 use super::Moved;
-use crate::draw::{Glass, editor, is_from_right, pane};
+use crate::draw::{editor, is_from_right, pane};
+
+/// Its corners, as those of the card that says what is new.
+const ROUND: f64 = 28.0;
 
 pub struct Ivars {
     is_open: Cell<bool>,
@@ -50,6 +53,8 @@ define_class!(
             let window = news.object().and_then(|window| window.downcast::<NSWindow>().ok());
             if let Some(window) = window {
                 self.place_the_button(&window);
+                // It has the shape of what is in the window.
+                window.invalidateShadow();
             }
         }
 
@@ -175,7 +180,7 @@ impl Frame {
         window.setMovableByWindowBackground(true);
         window.setOpaque(false);
         window.setBackgroundColor(Some(&NSColor::clearColor()));
-        window.setContentView(Some(&pane(Glass::Window, content, mtm)));
+        window.setContentView(Some(&pane(ROUND, content, mtm)));
         asks_nothing(&window);
         window.center();
         let watcher = Watcher::new(false, moved, mtm);

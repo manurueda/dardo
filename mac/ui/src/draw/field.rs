@@ -107,7 +107,7 @@ pub fn editor(mtm: MainThreadMarker) -> Retained<NSTextView> {
     editor.into_super()
 }
 
-fn light(field: &NSView, is_lit: bool) {
+pub fn light(field: &NSView, is_lit: bool) {
     // SAFETY: nobody takes them away while this looks at them.
     let mut around = unsafe { field.superview() };
     while let Some(view) = around {
@@ -171,7 +171,7 @@ fn side(field: &NSTextField) -> NSTextAlignment {
     }
 }
 
-fn at_its_side(hint: &NSAttributedString, field: &NSTextField) -> Retained<NSAttributedString> {
+pub fn at_its_side(hint: &NSAttributedString, field: &NSTextField) -> Retained<NSAttributedString> {
     let style = NSMutableParagraphStyle::new();
     style.setAlignment(side(field));
     let all = NSMutableAttributedString::new();
@@ -189,7 +189,7 @@ pub fn show(field: &NSTextField, text: &str, hint: &str) {
             goes_on(field);
         }
     }
-    field.setPlaceholderAttributedString(Some(&at_its_side(&drawn(hint), field)));
+    field.setPlaceholderAttributedString(Some(&at_its_side(&drawn(hint, setting()), field)));
     field.setAccessibilityPlaceholderValue(Some(&NSString::from_str(&spoken(hint))));
 }
 
@@ -205,13 +205,13 @@ fn goes_on(field: &NSTextField) {
 /// AppKit puts it where the first letter will be, and knows no caps for keys:
 /// it is a picture that stands on the line, as high as a line of the letters
 /// that come.
-fn drawn(hint: &str) -> Retained<NSAttributedString> {
-    let font = setting().font();
+pub fn drawn(hint: &str, setting: Setting) -> Retained<NSAttributedString> {
+    let font = setting.font();
     let [up, down] = [font.ascender(), -font.descender()];
-    let size = NSSize::new(setting().width(hint), up + down);
+    let size = NSSize::new(setting.width(hint), up + down);
     let hint = hint.to_owned();
     pictured(size, down, move |area| {
-        let text = setting().inked(PALE).text(&hint, f64::from(u16::MAX), Theme::now());
+        let text = setting.inked(PALE).text(&hint, f64::from(u16::MAX), Theme::now());
         text.paint(NSPoint::new(area.origin.x, area.origin.y + up - text.base()));
     })
 }

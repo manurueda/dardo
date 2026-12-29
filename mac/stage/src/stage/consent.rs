@@ -70,6 +70,7 @@ impl Stage {
 mod tests {
     use std::time::Duration;
 
+    use dardo_protocol::brain::KnowHow;
     use tokio::sync::watch::Receiver;
 
     use super::*;
@@ -133,6 +134,17 @@ mod tests {
         assert_eq!(world.reads(1000), Some((SAYS, true)));
         assert_eq!(world.presses(Target::Done, false, 1000), Some(Touch::Agree(true)));
         assert_eq!(world.presses(Target::Check, false, 1000), Some(Touch::Tick(false)));
+    }
+
+    /// Else it would go away while they read it.
+    #[test]
+    fn whether_to_keep_something_is_asked_after_it() {
+        let mut world = World::new();
+        world.stage.offer("Is Marta your partner?", "Remember it");
+        assert_eq!(world.stage.offer_goes_on(world.at(1000)), None);
+        assert_eq!(world.reads(1000), Some((SAYS, false)));
+        world.stage.end_consent(None, world.at(2000));
+        assert_eq!(world.stage.offer_goes_on(world.at(2000)), Some(KnowHow::Shown));
     }
 
     #[test]

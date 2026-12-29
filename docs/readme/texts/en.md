@@ -710,7 +710,7 @@ Questions
 
 **Which languages does it understand?** Fourteen: English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Greek, Arabic, Vietnamese, Chinese, Japanese and Korean. Short orders, “yes”, “no” and “stop” need no Claude in any of them. I speak English and Spanish to it all day. The other twelve have only heard [the voices of a computer]({root}BENCHMARKS.md#short-orders-in-other-languages), so tell me how it does with yours. Its windows are in {windows} languages: as your Mac is, or as you choose in the settings.
 
-**Does it remember me?** What you tell it to: “remember that my terminal is Ghostty”. “What do you remember about me?” tells you all of it, and “forget everything” takes it away. It is in a file on your Mac, and Claude reads it with what you say. It allows nothing: paying still waits for you.
+**Does it remember me?** What you tell it to: “remember that my terminal is Ghostty”. “What do you remember about me?” shows you all of it, and “forget everything” takes it away. It is in a file on your Mac, and Claude reads it with what you say. It allows nothing: paying still waits for you.
 
 **Why does a second arrow follow my pointer?** That is Dardo. Its light shows whether it hears you. To hide it until it has something to say, turn off **Show the arrow beside my mouse** in the settings.
 

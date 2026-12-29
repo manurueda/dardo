@@ -314,7 +314,7 @@ Quatorze: português, inglês, espanhol, francês, alemão, italiano, holandês,
 <details>
 <summary><b>Ele se lembra de mim?</b></summary>
 
-Do que você pedir: “lembra que o meu terminal é o Ghostty”. Com “o que você lembra de mim?” ele conta tudo, e “esquece tudo” apaga. Fica em um arquivo no seu Mac, e o Claude o lê junto com o que você diz. Isso não autoriza nada: para pagar, ele continua esperando você.
+Do que você pedir: “lembra que o meu terminal é o Ghostty”. Com “o que você lembra de mim?” ele mostra tudo, e “esquece tudo” apaga. Fica em um arquivo no seu Mac, e o Claude o lê junto com o que você diz. Isso não autoriza nada: para pagar, ele continua esperando você.
 
 </details>
 <details>

@@ -16,11 +16,15 @@ fn main() {
     use std::sync::Arc;
 
     use dardo_app::{Before, Missing, Settings, Update, View};
-    use dardo_language::Written;
+    use dardo_kernel::config::SpokenShortcut;
+    use dardo_knows::{Fields, Wrong};
+    use dardo_language::{Written, texts};
     use dardo_protocol::brain::{RepeatState, Tokens};
     use dardo_protocol::{Label, Mode};
     use dardo_ui::testing::host::Display;
-    use dardo_ui::testing::{Act, Draft, OffScreen, Own, Shown, Window, Windows, choosing, in_the_menu_bar, samples};
+    use dardo_ui::testing::{
+        Act, OffScreen, Own, Refused, Shown, Which, Whole, Window, Windows, choosing, in_the_menu_bar, samples,
+    };
     use objc2::MainThreadMarker;
     use objc2::rc::Retained;
     use objc2_app_kit::{NSAccessibility, NSView};
@@ -224,14 +228,27 @@ fn main() {
             let windows = Windows::new(act.clone(), Rc::new(|| {}), mtm);
             let frame = windows.turn_to(window);
             windows.show(Shown::Window(window).content(&view, &own), true);
+            // A field that has the keyboard there would lose its light here.
+            frame.window.makeFirstResponder(None);
             let window = OffScreen::instead_of(&frame.window, mtm);
             let page = window.window.contentView().expect("a window has one");
             if let Some(row) = tried(&page, language.texts().learn.try_it) {
                 // It looks as it does under the pointer.
                 window.window.makeFirstResponder(Some(&row));
             }
-            let is_far_down = name == "general-limits";
-            if let Some(row) = tried(&page, language.texts().limits.shows).filter(|_| is_far_down) {
+            let texts = &language.texts().window;
+            let writes = [("knows-writes", texts.card_text), ("knows-new", texts.card_name)];
+            for (_, part) in writes.iter().filter(|(picture, _)| *picture == name) {
+                // The keyboard is there.
+                let field = tried(&page, part).expect("there is such a field");
+                window.window.makeFirstResponder(Some(&field));
+            }
+            let ends = [
+                ("general-limits", language.texts().limits.shows),
+                ("knows-end", "El de al lado de la ría"),
+            ];
+            let end = ends.iter().find(|(picture, _)| *picture == name);
+            if let Some(row) = end.and_then(|(_, last)| tried(&page, last)) {
                 // Down to the end of the page.
                 page.layoutSubtreeIfNeeded();
                 let (at, size) = (row.bounds().origin, row.bounds().size);
@@ -249,41 +266,129 @@ fn main() {
         say: say.into(),
         ..samples::own()
     };
+    let opens = |topic: usize| Own {
+        topic: Some(topic),
+        tried: ["Go to the Budget tab", "Ve a la pestaña de Presupuesto"].into(),
+        ..samples::own()
+    };
     shoot("say", Window::Say, &ready, samples::own());
+    // The apps, the payments and Dardo itself.
+    shoot("say-open", Window::Say, &ready, opens(1));
+    shoot("say-payments", Window::Say, &ready, opens(9));
+    shoot("say-last", Window::Say, &ready, opens(12));
     shoot("say-holds", Window::Say, &samples::holds(), samples::own());
     shoot("say-found", Window::Say, &ready, looks_for("tab"));
     shoot("say-none", Window::Say, &ready, looks_for("xyz"));
-    // Two days later the last versions are there.
+    // The day after the last version.
     let mut later = samples::own();
-    later.clock.now += 2.0 * 86_400.0;
+    later.clock.now += 6.0 * 86_400.0;
     shoot("news", Window::News, &ready, later);
 
-    let words = samples::with_words(&["Siobhan", "Zaragoza", "Kubernetes", "Ada Byron"]);
-    shoot("my-words", Window::MyWords, &words, samples::own());
-    shoot("my-words-none", Window::MyWords, &ready, samples::own());
-
-    let shortcuts = samples::with_shortcuts(&[
-        ("guarda", "pulsa ⌘S"),
-        ("mi dirección", "escribe «Calle Mayor 1, Madrid»"),
-        ("agenda", "abre Calendar"),
-        ("buenos días", "abre Gmail, Calendar y Notas"),
-    ]);
-    let writes = |text: &str| Own {
-        shortcut: Draft {
-            text: text.into(),
-            of: None,
-            is_entered: true,
-        },
-        ..samples::own()
+    let cards = [
+        [
+            "Nóminas",
+            "los sueldos",
+            "https://drive.example/nominas",
+            "La hoja de cada mes",
+        ],
+        ["Marta", "Martita, mi socia", "", "Mi socia. Por WhatsApp, de tú"],
+        [
+            "Web del taller",
+            "la web",
+            "~/obras/taller",
+            "La lleva Claude Code, en su pestaña",
+        ],
+        ["Theo", "la gestoría", "", "El gestor. Por correo, de usted"],
+        ["Nora", "mi hermana", "", "Mi hermana. Por WhatsApp"],
+        [
+            "Avisar de un fallo",
+            "reporta esto",
+            "",
+            "A Claude Code, en la pestaña del taller",
+        ],
+        ["Ada", "la diseñadora", "", "Diseña la web. Por Slack y en inglés"],
+        [
+            "Tarjeta azul",
+            "la azul, la del trabajo",
+            "",
+            "La del estudio. Acaba en 4417",
+        ],
+        ["Mi dirección", "mi casa", "", "Calle del Olmo 14, 28000 Madrid"],
+        ["Grace", "", "", "La abogada. Por correo"],
+        ["La terminal", "", "Ghostty", ""],
+        ["El piso de Lisboa", "", "", "Hasta el 2 de septiembre"],
+        ["La mudanza", "", "", "La empresa de los camiones"],
+        ["El curso", "", "", "Los jueves a las siete"],
+        ["El hotel de Bilbao", "", "", "El de al lado de la ría"],
+    ];
+    let knowing = |asleep: usize| {
+        let mut view = samples::with_cards(&cards[..11 + asleep], asleep);
+        let known = Arc::make_mut(&mut view.known);
+        known.book.sentences = vec!["Viajo en tren".into(), "Quiero respuestas cortas".into()];
+        samples::with(view, |settings| {
+            settings.words = ["Siobhan", "Kubernetes", "Zaragoza"].map(String::from).into();
+            settings.shortcuts = vec![SpokenShortcut {
+                says: "buenos días".into(),
+                means: "abre Gmail, Calendar y Notas".into(),
+            }];
+        })
+    };
+    let (few, many) = (knowing(0), knowing(4));
+    let looks_at = |which: Which| {
+        let mut own = samples::own();
+        own.knows.look_at(Some(which));
+        own
+    };
+    let finds = |what: &str| {
+        let mut own = samples::own();
+        own.knows.search = what.into();
+        own
+    };
+    let writes = |which: Which, write: fn(&mut Fields)| {
+        let mut own = looks_at(which.clone());
+        let there = Whole::of(&which, &few).expect("it is there");
+        let fields = there.fields(texts(None));
+        own.knows.write(&which, (&there, &fields), write);
+        own
+    };
+    let marta = || Which::Card("Marta".into());
+    let mut asks = looks_at(marta());
+    asks.knows.asks = true;
+    let secret = |fields: &mut Fields| fields.text = "Su contraseña es nube-7431".into();
+    let mut wrong = writes(marta(), secret);
+    wrong.knows.wrong = Some(Refused::Card(Wrong::Secret));
+    let long = |fields: &mut Fields| {
+        fields.text = "Mi socia desde 2019. Por WhatsApp y de tú, y si es por el trabajo del estudio, por correo\n\
+            Los viernes no trabaja"
+            .into();
+    };
+    let new = |fields: &mut Fields| fields.name = "Presupuesto".into();
+    let off = samples::with(few.clone(), |settings| settings.memory = false);
+    let off = View {
+        known: Arc::default(),
+        ..off
     };
     for (name, view, own) in [
-        ("shortcuts", &shortcuts, samples::own()),
-        ("shortcuts-none", &ready, samples::own()),
-        ("shortcuts-there", &shortcuts, writes("Cuando diga agenda, abre Notas")),
-        ("shortcuts-taken", &shortcuts, writes("Cuando diga para, cierra Safari")),
-        ("shortcuts-unclear", &shortcuts, writes("correo")),
+        ("knows", &few, samples::own()),
+        ("knows-many", &many, samples::own()),
+        ("knows-end", &many, samples::own()),
+        ("knows-none", &ready, samples::own()),
+        ("knows-off", &off, samples::own()),
+        ("knows-found", &few, finds("whatsapp")),
+        ("knows-nothing", &few, finds("Lola")),
+        ("knows-marta", &few, looks_at(marta())),
+        ("knows-folder", &many, looks_at(Which::Card("Web del taller".into()))),
+        ("knows-asleep", &many, looks_at(Which::Card("La mudanza".into()))),
+        ("knows-order", &few, looks_at(Which::Shortcut("buenos días".into()))),
+        ("knows-me", &few, looks_at(Which::Me)),
+        ("knows-words", &few, looks_at(Which::Words)),
+        ("knows-writes", &few, writes(marta(), long)),
+        ("knows-asks", &few, asks),
+        ("knows-wrong", &few, wrong),
+        ("knows-new", &few, looks_at(Which::New)),
+        ("knows-new-writes", &few, writes(Which::New, new)),
     ] {
-        shoot(name, Window::Shortcuts, view, own);
+        shoot(name, Window::Knows, view, own);
     }
 
     for (name, view) in [

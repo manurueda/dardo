@@ -3,8 +3,10 @@
 use std::time::Instant;
 
 use dardo_language::on_screen::Texts;
+use dardo_protocol::brain::KnowHow;
 
 use crate::board::Mark;
+use crate::offer::Offer;
 use crate::paint::Button;
 use crate::scene::Scene;
 use crate::touch::Touch;
@@ -44,11 +46,18 @@ impl Press {
             Button::Send => return Press::sends(scene, posting, now),
             Button::No | Button::Cancel => Touch::No,
             Button::Yes => Touch::Yes,
+            Button::Keep => Touch::Offer(KnowHow::Yes),
         };
-        let counts = does == Touch::No || question.is_some_and(|question| !posting && question.takes_yes(now));
+        let offer = scene.offer.as_ref().filter(|_| button == Button::Keep);
+        let takes_yes = || match offer {
+            Some(offer) => offer.takes_yes(now),
+            None => question.is_some_and(|question| question.takes_yes(now)),
+        };
+        let counts = does == Touch::No || !posting && takes_yes();
+        let asked = offer.and_then(Offer::since);
         counts.then(|| Press {
             does,
-            asked: scene.wait().map(|wait| wait.since),
+            asked: asked.or_else(|| Some(scene.wait()?.since)),
         })
     }
 
@@ -169,6 +178,27 @@ mod tests {
         assert_eq!(world.press(NO, 0, 0, false), Some(Touch::No), "a no always counts");
         world.stage.touched(&Touch::Yes, world.at(1000));
         assert_eq!(world.press(YES, 1100, 1200, false), None, "nobody asks any more");
+    }
+
+    /// Nothing that Dardo presses keeps anything: a page could have it do that.
+    #[test]
+    fn only_the_user_says_yes_to_keep_something() {
+        const KEEP: Target = Target::Pill(Some(Button::Keep));
+        let mut world = World::new();
+        assert_eq!(world.press(KEEP, 0, 0, false), None, "nobody asks");
+        world.stage.offer("Is Marta your partner?", "Remember it");
+        world.stage.offer_goes_on(world.at(1000));
+        assert_eq!(world.press(KEEP, 1499, 1700, false), None, "it was on its way before");
+        assert_eq!(world.press(KEEP, 1500, 1600, true), None);
+        let yes = Some(Touch::Offer(KnowHow::Yes));
+        assert_eq!(world.press(KEEP, 1500, 1600, false), yes);
+        assert_eq!(world.press(YES, 1500, 1600, false), None, "that is for a question");
+        // One is gone and another there by the time that they let go.
+        let press = Press::new(KEEP, &world.scene.borrow(), false, world.at(1600)).unwrap();
+        world.stage.offer("Is Nora your sister?", "Remember it");
+        world.stage.offer_goes_on(world.at(1700));
+        let ends = press.end(Some(KEEP), &world.scene.borrow(), false, world.at(2300));
+        assert_eq!(ends, None);
     }
 
     #[test]

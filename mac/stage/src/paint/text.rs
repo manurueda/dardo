@@ -76,12 +76,36 @@ impl Text {
             }
         }
         let all = NSRange::new(0, set.length());
+        // SAFETY: the value is what the name asks for, and the range is all of the text.
+        unsafe { set.addAttribute_value_range(NSForegroundColorAttributeName, how.ink, all) };
+        Text::laid(&set, &codes, letters, how, width)
+    }
+
+    /// The same of parts that each have a font and an ink. Nothing in them is code.
+    pub fn of_parts(parts: &[(&str, &NSFont, &NSColor)], how: &Setting, width: f64) -> Text {
+        let set = NSMutableAttributedString::new();
+        for (part, font, ink) in parts {
+            let start = set.length();
+            set.appendAttributedString(&lettering::written(&signs(part), how.letters, font));
+            let part = NSRange::new(start, set.length() - start);
+            // SAFETY: the value is what the name asks for, and the range is in the text.
+            unsafe { set.addAttribute_value_range(NSForegroundColorAttributeName, ink, part) };
+        }
+        Text::laid(&set, &[], how.letters, how, width)
+    }
+
+    /// `codes`: these parts of it lie on a cap.
+    fn laid(set: &NSMutableAttributedString, codes: &[NSRange], letters: Letters, how: &Setting, width: f64) -> Text {
+        let all = NSRange::new(0, set.length());
         let style = NSMutableParagraphStyle::new();
         style.setMinimumLineHeight(letters.pitch);
         style.setMaximumLineHeight(letters.pitch);
         style.setLineBreakStrategy(NSLineBreakStrategy::PushOut | NSLineBreakStrategy::HangulWordPriority);
-        if Typeset::new(&set).is_from_right() {
+        if Typeset::new(set).is_from_right() {
             reads_from_the_right(&style);
+        } else if Pixels::here().are_mirrored() {
+            // Each of its lines begins at that side there, and not only the longest one.
+            style.setAlignment(NSTextAlignment::Right);
         }
         if !how.wraps {
             style.setLineBreakMode(NSLineBreakMode::ByTruncatingTail);
@@ -90,19 +114,15 @@ impl Text {
             style.setAlignment(NSTextAlignment::Left);
             style.setTighteningFactorForTruncation(0.0);
         }
-        // SAFETY: the values are what these names ask for, and the range is
-        // all of the text.
-        unsafe {
-            set.addAttribute_value_range(NSForegroundColorAttributeName, how.ink, all);
-            set.addAttribute_value_range(NSParagraphStyleAttributeName, &style, all);
-        }
-        stand(&set, all, letters.base());
+        // SAFETY: the value is what the name asks for, and the range is all of the text.
+        unsafe { set.addAttribute_value_range(NSParagraphStyleAttributeName, &style, all) };
+        stand(set, all, letters.base());
         for code in codes {
-            put_on_a_cap(&set, code);
+            put_on_a_cap(set, *code);
         }
 
         let text = NSTextStorage::new();
-        text.setAttributedString(&set);
+        text.setAttributedString(set);
         let lines = Capped::new(Look {
             is_dark: how.is_dark,
             is_strong: how.is_strong,
@@ -124,6 +144,14 @@ impl Text {
             pitch: letters.pitch,
             base: letters.base(),
         }
+    }
+
+    /// Of more lines than these the last one ends in dots.
+    pub fn at_most(self, lines: usize) -> Text {
+        self.room.setMaximumNumberOfLines(lines);
+        self.room.setLineBreakMode(NSLineBreakMode::ByTruncatingTail);
+        self.lines.ensureLayoutForTextContainer(&self.room);
+        self
     }
 
     /// On one line, however long that is.
@@ -150,7 +178,10 @@ impl Text {
     /// Whether there was no room for all of it.
     pub fn is_cut(&self) -> bool {
         self.lines.numberOfGlyphs() > 0 && {
-            let gone = self.lines.truncatedGlyphRangeInLineFragmentForGlyphAtIndex(0);
+            let used = self.used();
+            let last = NSPoint::new(used.mid().x, used.max().y - self.pitch / 2.0);
+            let last = self.lines.glyphIndexForPoint_inTextContainer(last, &self.room);
+            let gone = self.lines.truncatedGlyphRangeInLineFragmentForGlyphAtIndex(last);
             gone.location != NSNotFound as usize
         }
     }
@@ -383,6 +414,14 @@ mod tests {
         assert!(!line("", BODY, 120.0).is_cut());
         assert_eq!(line("", BODY, 120.0).size().height, BODY.pitch);
         assert_eq!(line("one\ntwo", BODY, 120.0).size().height, BODY.pitch);
+        let two = lines(words, BODY, 120.0).at_most(2);
+        assert!(
+            two.is_cut() && two.size().height == 2.0 * BODY.pitch,
+            "{:?}",
+            two.size()
+        );
+        assert!(!lines(words, BODY, 160.0).at_most(2).is_cut());
+        assert!(!lines("Friday", BODY, 160.0).at_most(2).is_cut());
     }
 
     #[test]
@@ -434,6 +473,30 @@ mod tests {
             sheet,
             || f.paint_in(place)
         ))));
+    }
+
+    #[test]
+    fn in_a_mirror_every_line_begins_at_the_other_side() {
+        let sheet = room(0.0, 0.0, 400.0, 100.0);
+        let paints = || lines("Calle del Olmo\n28000", BODY, 300.0).paint(NSPoint::new(20.0, 10.0));
+        let size = Size::new(400.0, 100.0);
+        let usual = picture::painted(size, 2.0, paints);
+        let mirrored = picture::painted(size, 2.0, || mirrored(sheet, paints));
+        let second = ((10.0 + BODY.pitch) * 2.0) as usize;
+        let ends = |painted: &[Vec<u8>], side: usize| {
+            [&painted[..second], &painted[second..]]
+                .map(|line| ink((0..800).map(|x| line.iter().any(|row| row[x] > 90)), 2.0)[side])
+        };
+        let [first, second] = ends(&usual, 0);
+        assert!(
+            (first - 20.0).abs() <= 3.0 && (second - 20.0).abs() <= 3.0,
+            "{first} {second}"
+        );
+        let [first, second] = ends(&mirrored, 1);
+        assert!(
+            (first - 380.0).abs() <= 3.0 && (second - 380.0).abs() <= 3.0,
+            "{first} {second}"
+        );
     }
 
     #[test]

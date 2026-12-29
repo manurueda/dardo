@@ -98,7 +98,7 @@ impl Intent {
         match self {
             // "What's new" was the start of "what's new in Paris", and what is no
             // window comes up over what they look at.
-            Intent::Open(name) => !part_of(name).is_some_and(Part::is_no_window),
+            Intent::Open(name) => !part_of(name).as_ref().is_some_and(Part::is_no_window),
             Intent::Tab(_) | Intent::Scroll(_) => true,
             // What they had in the clipboard would be gone.
             Intent::Press(keys) if combo(keys, false).is_some_and(|keys| copies_the_screen(&keys)) => false,

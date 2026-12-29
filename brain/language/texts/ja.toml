@@ -586,26 +586,16 @@ read = "読む"
 # en: Read what is sent
 read_what_is_sent = "送られる内容を読む"
 
-# en: Add a word
-add_a_word = "単語を追加"
-# en: Add a shortcut
-add_a_shortcut = "ショートカットを追加"
 # en: When I say {says}, {means}
 when_i_say = "{says}と言ったら、{means}"
 # en: mail
 like_says = "メール"
 # en: open Gmail
 like_means = "Gmailを開いて"
-# en: Write it like this: {example}
-write_like = "このように書いてください：{example}"
 # en: “One”, “two”, “three” …
 numbers = "「1」「2」「3」…"
 # en: That tab of the terminal
 that_tab = "ターミナルのその番号のタブ"
-# en: Change it
-change_it = "変更"
-# en: Remove {it}
-remove = "{it}を削除"
 
 # en: What you asked for
 you_asked_for = "頼んだこと"
@@ -665,6 +655,69 @@ slow = "ゆっくり"
 normal = "ふつう"
 # en: Fast
 fast = "速い"
+
+# en: What it knows
+knows = "知っていること"
+# en: Search what it knows
+search_knows = "知っていることを検索"
+# en: New
+new_card = "新規"
+# en: About me
+about_me = "私について"
+# en: How you like things done
+like_about_me = "どうするのが好みか"
+# en: Names and words that it hears wrong
+like_my_words = "聞き間違える名前や単語"
+# en: Name
+card_name = "名前"
+# en: Who it is, or what it is
+card_text = "誰か、または何か"
+# en: Other names
+card_also = "別名"
+# en: What else you call it
+like_card_also = "ほかの呼び方"
+# en: Opens
+card_opens = "開くもの"
+# en: An app, a folder or a website
+like_card_opens = "アプリ、フォルダ、またはWebサイト"
+# en: Until
+card_until = "有効期限"
+# en: Save
+keep_card = "保存"
+# en: Leave it as it was
+leave_card = "元のままにする"
+# en: Delete {it}?
+deletes_card = "{it}を削除しますか？"
+# en: Used today at {time}
+used_today.other = "今日{time}に使用"
+# en: Used yesterday
+used_yesterday = "昨日使用"
+# en: Used on {date}
+used_on = "{date}に使用"
+# en: Not used since {date}
+not_used_since = "{date}から未使用"
+# en: Not used for three months
+not_used_lately = "3か月間未使用"
+# en: Remember that Marta is my partner
+like_remember = "佐藤さんは私の共同経営者だと覚えておいて"
+# en: Say it like this, and it is here
+comes_here = "こう言うと、ここに入ります"
+# en: I know nothing about {what}
+knows_nothing = "{what}については何も知りません"
+# en: I keep no passwords or card numbers
+no_secrets = "パスワードやカード番号は保存しません"
+# en: The name is missing, or what it is
+card_lacks = "名前か、何であるかが抜けています"
+# en: There is already one called {name}
+card_taken = "{name}という名前のものがもうあります"
+# en: Write a day to come, like {day}
+card_day = "まだ来ていない日付を書いてください（例：{day}）"
+# en: That is too long
+card_long = "長すぎます"
+# en: There is no room for more. Delete one that you do not use
+cards_full = "もう入りません。使わないものを1つ削除してください"
+# en: My memory is off, so I keep nothing else
+memory_is_off = "記憶がオフなので、ほかには何も保存しません"
 
 [keys]
 # en: Control twice
@@ -1487,6 +1540,14 @@ also = "別名"
 opens = "開くもの"
 # en: until
 until = "有効期限"
+# en: I couldn't note that. Tell me once more.
+not_kept = "メモできませんでした。もう一度言ってください。"
+# en: Remember it
+keep = "覚えておいて"
+# en: Saving
+saving = "保存中"
+# en: Saved: {what}
+saved = "保存しました：{what}"
 
 [gave_up]
 # en: I did the same three times and got nowhere, so I stopped.
@@ -1881,13 +1942,627 @@ select_all = "すべてを選択"
 # en: Close
 close = "閉じる"
 
+[learn]
+# en: Try it
+try_it = "試す"
+# en: Nothing has these words
+none_found = "この言葉を含むものはありません"
+# en: Good to know
+facts = "知っておくと便利"
+
+[learn.talk]
+# en: Talk and stop
+title = "話す、止める"
+
+# en: Stop
+stop.says = "止めて"
+# en: while it works
+stop.first = "作業中に"
+# en: leaves all that it is doing
+stop.does = "していることを全部やめます"
+# en: Stop
+stop.hears = "止めて"
+
+# en: Control twice
+hold_them.says = "Controlを2回"
+
+# en: Cancel
+cancel.says = "キャンセル"
+# en: in its countdown, or when it asks
+cancel.first = "カウントダウン中か、確認されたとき"
+# en: sends, deletes or pays nothing
+cancel.does = "送信も、削除も、支払いもしません"
+
+# en: Yes
+yes.says = "はい"
+# en: when it asks you
+yes.first = "確認されたとき"
+
+# en: Yes to all
+yes_to_all.says = "全部OK"
+# en: when it asks too much
+yes_to_all.first = "何度もたずねられるときに"
+# en: Delete “April invoice”
+yes_to_all.asks = "「4月の請求書」を削除します"
+
+# en: Done
+done.says = "できました"
+# en: when it shows you what only you can do
+done.first = "あなたにしかできない操作を示されたときに"
+
+# en: Stop listening
+stop_listening.says = "マイクを切って"
+# en: when you talk to somebody else
+stop_listening.first = "ほかの人と話すとき"
+# en: turns its microphone off, until you turn it on again
+stop_listening.does = "あなたがオンに戻すまで、マイクを切ります"
+
+# en: Control twice
+control_twice.says = "Controlを2回"
+# en: turns its microphone off, or on again
+control_twice.does = "マイクのオフとオンを切り替えます"
+
+# en: Report this
+report.says = "これを報告して"
+# en: after something failed
+report.first = "うまくいかなかったあとに"
+# en: writes what went wrong, for you to send
+report.does = "何がうまくいかなかったかを書きます。送るのはあなたです"
+
+# en: Just talk: it listens from the start
+just_talk.does = "そのまま話しかけてください。最初から聞いています"
+
+# en: It can listen only while you hold the keys: see General
+only_the_keys.does = "キーを押している間だけ聞く設定も、「一般」で選べます"
+
+# en: Touch the mouse or the keyboard, and it stops
+touch.does = "マウスかキーボードに触れると止まります"
+
+# en: Before it does what you did not ask for, it waits, so that you can cancel
+waits_first.does = "頼まれていないことをする前は、キャンセルできるように待ちます"
+
+# en: “I’m not a robot”: you tick it, and Dardo does the rest
+not_a_robot.does = "「私はロボットではありません」はあなたが、残りはDardoが"
+
+# en: It hears nothing while you are on a call
+on_a_call.does = "通話中は何も聞きません"
+
+# en: It understands 14 languages, and answers in yours
+languages.does = "14の言語が分かり、あなたの言語で答えます"
+
+[learn.apps]
+# en: Apps and tabs
+title = "アプリとタブ"
+
+# en: Open Notes
+open_an_app.says = "メモを開いて"
+# en: goes to it if it is open
+open_an_app.does = "もう開いていれば、そこへ移動します"
+
+# en: Open wikipedia.org
+open_a_page.says = "wikipedia.orgを開いて"
+
+# en: Go to the Budget tab
+go_to_a_tab.says = "予算のタブに移動して"
+# en: when you have it open
+go_to_a_tab.first = "そのタブが開いているとき"
+# en: whichever app has it
+go_to_a_tab.does = "どのアプリにあっても移動します"
+
+# en: Next tab
+next_tab.says = "次のタブ"
+# en: in an app with tabs
+next_tab.first = "タブのあるアプリで"
+# en: “previous tab” goes back
+next_tab.does = "「前のタブ」で戻ります"
+
+# en: Go to the next one
+go_to_next.says = "次に行って"
+# en: after going to a tab
+go_to_next.first = "タブに移ったあとで"
+# en: “go to the previous one” goes back
+go_to_next.does = "「前のに戻って」で前のタブに戻ります"
+
+# en: New tab
+new_tab.says = "新しいタブを開いて"
+# en: in a browser or the terminal
+new_tab.first = "ブラウザかターミナルで"
+# en: “close this tab” closes it
+new_tab.does = "「このタブを閉じて」で閉じます"
+
+# en: Close the other tabs
+close_the_others.says = "ほかのタブを閉じて"
+# en: in a browser
+close_the_others.first = "ブラウザで"
+# en: only this one stays
+close_the_others.does = "今のタブだけが残ります"
+
+# en: Move this tab to the end
+move_a_tab.says = "このタブを一番右に移動して"
+# en: in a browser
+move_a_tab.first = "ブラウザで"
+# en: drags it there, and checks that it has arrived
+move_a_tab.does = "ドラッグで移し、移ったことを確かめます"
+
+# en: Go through my tabs, three seconds each
+go_through_tabs.says = "タブを3秒ずつ順番に見せて"
+# en: with some open
+go_through_tabs.first = "タブをいくつか開いているとき"
+# en: shows you one after another
+go_through_tabs.does = "1つずつ順に表示します"
+
+# en: Go to the other window
+other_window.says = "もう1つのウインドウに切り替えて"
+# en: with two windows of an app
+other_window.first = "1つのアプリに2つあるとき"
+
+# en: Press Save
+press_a_button.says = "保存を押して"
+# en: where there is one
+press_a_button.first = "「保存」ボタンのある画面で"
+
+[learn.messages]
+# en: Messages
+title = "メッセージ"
+
+# en: Tell Ana I’m late
+tell_somebody.says = "美咲に遅れると伝えて"
+# en: where you have a chat with Ana
+tell_somebody.first = "美咲とのチャットがあるアプリで"
+# en: writes it in her chat, and sends it
+tell_somebody.does = "美咲とのチャットに書いて、送信します"
+# en: Send “I’m late” to Ana
+tell_somebody.announces = "美咲に「遅れるね」を送信します"
+
+# en: Answer Bruno: see you on Thursday
+answer.says = "健太に、木曜に会おうと返信して"
+# en: with his message in front
+answer.first = "健太のメッセージを前に出して"
+
+# en: Write to Ana, but ask me first
+ask_me_first.says = "美咲にメッセージを書いて、送る前に確認して"
+
+# en: Write to each of these people
+write_to_each.says = "この人たち全員にメッセージを書いて"
+# en: with three people or more
+write_to_each.first = "3人以上のとき"
+# en: shows you all the messages, and one yes sends them
+write_to_each.does = "メッセージを全部見せて、「はい」1回でまとめて送信します"
+
+# en: Not to Theo
+not_to.says = "翔太には送らないで"
+# en: while it writes to several
+not_to.first = "何人かに書いているとき"
+# en: the others get theirs
+not_to.does = "ほかの人には送ります"
+
+# en: With two Anas it asks which one, also at “At once”
+which_ana.does = "鈴木さんが2人なら「すぐに実行」でもどちらなのかたずねます"
+
+[learn.write]
+# en: Write
+title = "書く"
+
+# en: Write a shopping list
+write_for_me.says = "買い物リストを書いて"
+# en: where you can write
+write_for_me.first = "文字を入力できる場所で"
+# en: Milk, bread, coffee, tomatoes
+write_for_me.types = "牛乳、パン、コーヒー、トマト"
+
+# en: Type I’ll be late
+dictate.says = "遅れますと入力して"
+# en: where you can write
+dictate.first = "文字を入力できる場所で"
+# en: word for word, up to two minutes
+dictate.does = "言ったとおりに入力します。2分まで話せます"
+
+# en: Add that I’ll call you
+add_to_it.says = "電話しますと付け加えて"
+# en: where you wrote something
+add_to_it.first = "何か書いた場所で"
+
+# en: Send it
+send_it.says = "これを送って"
+# en: after you dictated something
+send_it.first = "声で入力したあとに"
+
+# en: Undo
+undo.says = "元に戻して"
+
+# en: Press enter
+press_a_key.says = "エンターを押して"
+
+# en: In a form it knows what a list says, even one that looks empty
+reads_lists.does = "フォームの選択リストは、空に見えても中身を読み取ります"
+
+[learn.read]
+# en: Read and find
+title = "読む、探す"
+
+# en: What’s on my screen?
+on_my_screen.says = "画面に何が出てる？"
+# en: tells you in a few words
+on_my_screen.does = "短い言葉で教えます"
+# en: A mail from Marta: she asks whether lunch on Thursday is still on.
+on_my_screen.answers = "佐藤さんからのメールです。木曜のランチは予定どおりか、とたずねています。"
+
+# en: When is lunch with Marta?
+when_is.says = "佐藤さんとのランチはいつ？"
+# en: looks it up, and tells you
+when_is.does = "調べて答えます"
+
+# en: And tomorrow?
+and_tomorrow.says = "明日は？"
+# en: after another question
+and_tomorrow.first = "別の質問のあとに"
+# en: it knows what you talked about
+and_tomorrow.does = "何の話をしていたか、分かっています"
+
+# en: Show me where the clock is
+show_me.says = "時計の場所を教えて"
+# en: points at it, and clicks nothing
+show_me.does = "その場所を指すだけで、クリックはしません"
+
+# en: Scroll down
+scroll.says = "下にスクロールして"
+
+# en: Go to the part about prices
+go_to_a_part.says = "料金のところに行って"
+# en: on a page with parts
+go_to_a_part.first = "見出しのあるページで"
+# en: “next section” goes on
+go_to_a_part.does = "「次のセクション」で先へ進みます"
+
+# en: Click the first link
+first_link.says = "最初のリンクをクリックして"
+
+# en: Go back
+go_back.says = "前のページに戻って"
+# en: in a browser
+go_back.first = "ブラウザで"
+# en: “reload” loads the page again
+go_back.does = "「再読み込みして」でページを読み込み直します"
+
+# en: Again
+again.says = "もう一度"
+# en: right after it
+again.first = "その操作のすぐあとに"
+# en: repeats the last scroll, volume or brightness
+again.does = "直前のスクロール、音量、明るさの操作をくり返します"
+
+[learn.mac]
+# en: Your Mac
+title = "あなたのMac"
+
+# en: Turn on Night Shift
+settings_of_the_mac.says = "Night Shiftをオンにして"
+# en: Night Shift is on.
+settings_of_the_mac.answers = "Night Shiftをオンにしました。"
+
+# en: Turn on Wi-Fi
+turn_on_a_switch.says = "Wi-Fiをオンにして"
+# en: where there is one
+turn_on_a_switch.first = "スイッチのある画面で"
+# en: presses the switch, if it is off
+turn_on_a_switch.does = "オフなら、スイッチを押します"
+
+# en: Louder
+louder.says = "音量を上げて"
+
+# en: Pause the music
+pause_the_music.says = "音楽を止めて"
+# en: while it plays
+pause_the_music.first = "音楽が流れているとき"
+
+# en: More brightness
+brightness.says = "画面を明るくして"
+# en: on the screen of the Mac itself
+brightness.first = "Mac本体の画面で"
+# en: “less brightness” dims it
+brightness.does = "「画面を暗くして」で暗くなります"
+
+[learn.files]
+# en: Files
+title = "ファイル"
+
+# en: Open the Downloads folder
+open_a_folder.says = "ダウンロードフォルダを開いて"
+
+# en: Tidy Downloads in the background
+in_the_background.says = "ダウンロードフォルダを裏で整理して"
+
+# en: Press Export as PDF
+press_in_a_menu.says = "PDFとして書き出すを押して"
+# en: in an app that has it
+press_in_a_menu.first = "その項目があるアプリで"
+# en: finds it in the menus, and opens none
+press_in_a_menu.does = "メニューを開かずに、見つけて実行します"
+
+# en: Take a screenshot
+take_a_picture.says = "スクリーンショットを撮って"
+# en: saves a picture of the screen
+take_a_picture.does = "画面の画像を保存します"
+
+# en: Copy the screen
+copy_the_screen.says = "画面をコピーして"
+
+[learn.list]
+# en: Your list
+title = "自分のリスト"
+
+# en: Put milk on my list
+put_on_the_list.says = "牛乳をリストに追加して"
+# en: Call Marta / Book the train / Buy milk
+put_on_the_list.to_do = "佐藤さんに電話する / 新幹線を予約する / 牛乳を買う"
+
+# en: What’s on my list?
+what_is_on_it.says = "私のリストを見せて"
+# en: shows you all of it
+what_is_on_it.does = "全部見せます"
+
+# en: I have the milk
+take_off_the_list.says = "牛乳は買ったよ"
+
+[learn.remember]
+# en: Remember
+title = "覚えておくこと"
+
+# en: Remember that I use Safari
+remember.says = "Safariを使っていると覚えておいて"
+# en: goes by that from then on
+remember.does = "それからは、そのつもりで動きます"
+# en: I will remember it: you use Safari.
+remember.answers = "覚えておきます：Safariを使っています。"
+
+# en: From now on, write to Marta formally
+from_now_on.says = "これからは佐藤さんに敬語で書いて"
+# en: does it like that every time
+from_now_on.does = "毎回そのとおりにします"
+
+# en: What do you remember about me?
+what_it_remembers.says = "私について何を覚えてる？"
+# en: shows you all of it
+what_it_remembers.does = "全部見せます"
+
+# en: Forget that I use Safari
+forget_one.says = "Safariを使っていることは忘れて"
+# en: after you told it
+forget_one.first = "覚えさせたあとに"
+# en: forgets just that
+forget_one.does = "それだけを忘れます"
+
+# en: Forget everything
+forget_all.says = "全部忘れて"
+# en: to start anew
+forget_all.first = "最初からやり直したいとき"
+# en: asks you, and then forgets all of it
+forget_all.does = "確認してから、すべて忘れます"
+
+# en: Learn Siobhan
+learn_a_name.says = "五十嵐という名前を覚えて"
+
+# en: When I say mail, open Gmail
+shortcut.says = "メールと言ったら、Gmailを開いて"
+
+# en: It keeps only what you tell it yourself
+only_what_you_say.does = "覚えるのは、あなたが自分で伝えたことだけです"
+
+# en: It never keeps a password, a code, a key or a card
+never_keeps.does = "パスワード、認証コード、キー、カード番号は決して覚えません"
+
+# en: It is in a file on your Mac, and goes to Claude with what you ask for
+where_it_is.does = "覚えたことはMacの中のファイルにあり、頼みごとと一緒にClaudeに送られます"
+
+# en: What it remembers allows nothing: before it pays, it still asks
+allows_nothing.does = "覚えたことは、許可にはなりません。支払う前には、それでも確認します"
+
+[learn.payments]
+# en: Payments
+title = "支払い"
+
+# en: Buy the coffee
+buy.says = "このコーヒーを買って"
+# en: on the page of a shop
+buy.first = "お店のページで"
+# en: tells you how much and to whom, and waits
+buy.does = "金額と支払い先を伝えて、返事を待ちます"
+# en: $14.90 / Café Nora
+buy.pays = "1,490円 / ノラ珈琲店"
+
+# en: Buy it
+buy_it.says = "これを買って"
+# en: at the last button of a shop
+buy_it.first = "注文の最後のボタンがある画面で"
+
+# en: Yes, pay
+yes_pay.says = "はい、払って"
+# en: when it asks whether to pay
+yes_pay.first = "支払うか確認されたとき"
+# en: only this pays, not a yes alone
+yes_pay.does = "この返事のときだけ支払います。「はい」だけでは支払いません"
+
+# en: Cancel
+pay_nothing.says = "キャンセル"
+# en: when it asks whether to pay
+pay_nothing.first = "支払うか確認されたとき"
+# en: pays nothing, and stops there
+pay_nothing.does = "何も支払わず、そこで止まります"
+
+# en: “Yes to all” pays nothing: it asks all the same
+not_with_the_rest.does = "「全部OK」では何も支払いません。支払いは別に確認します"
+
+# en: If the price changes while it waits, it asks again
+price_changes.does = "待っている間に金額が変わったら、もう一度たずねます"
+
+# en: “Paid” shows only when the shop confirms the order
+shows_paid.does = "「支払い済み」は、店が注文を受け付けたときだけ出ます"
+
+# en: It never pays a second time by itself: it asks you
+never_pays_again.does = "勝手に2回払うことはありません。必ずたずねます"
+
+# en: To let it pay without asking, turn on Pay in Before it acts
+pays_without_asking.does = "確認なしで支払わせるには、「実行する前に」で「支払う」をオンにします"
+
+# en: Even then you have three seconds to say “cancel”
+can_be_stopped.does = "その場合も3秒あるので、その間に「キャンセル」と言えます"
+
+[learn.long]
+# en: Long jobs
+title = "長い作業"
+
+# en: Do what this note says
+steps_of_a_note.says = "このメモのとおりにやって"
+# en: with a note of steps in front
+steps_of_a_note.first = "メモを開いて"
+# en: does its steps one by one, to the end
+steps_of_a_note.does = "手順を1つずつ、最後まで進めます"
+# en: Read the note / Book the table / Write to Bruno / Put it in the calendar
+steps_of_a_note.steps = "メモを読む / 席を予約する / 健太に連絡する / カレンダーに入れる"
+
+# en: Not the milk
+not_that_one.says = "牛乳はなしで"
+# en: while it works on a list
+not_that_one.first = "リストの作業中に"
+# en: leaves that out, and does the rest
+not_that_one.does = "それだけ飛ばして、残りをやります"
+
+# en: Go on
+go_on.says = "続けて"
+# en: after you stopped it
+go_on.first = "止めたあとに"
+# en: takes up its list where it was
+go_on.does = "リストの続きから始めます"
+
+# en: Work behind my windows
+behind_my_windows.says = "ウインドウの裏で作業して"
+# en: when you need your mouse
+behind_my_windows.first = "マウスを使いたいとき"
+
+# en: Ask for three things or more, and a list shows how far it is
+three_things.does = "3つ以上頼むと、どこまで進んだかをリストで見せます"
+
+# en: What you ask for meanwhile waits its turn
+waits_its_turn.does = "作業中に頼んだことは、順番を待ちます"
+
+# en: Without internet it waits, and goes on when it is back
+without_internet.does = "インターネットが切れると待ち、つながると続けます"
+
+# en: It closes the pages that it opened to look something up
+closes_its_pages.does = "調べるために開いたページは、自分で閉じます"
+
+[learn.claude]
+# en: Claude Code
+title = "Claude Code"
+
+# en: Tell it to run the tests
+tell_it_more.says = "テストを実行するように伝えて"
+# en: with Claude Code in front
+tell_it_more.first = "Claude Codeを前に出して"
+# en: writes it there, and sends it
+tell_it_more.does = "Claude Codeに書いて、送信します"
+# en: Claude Code has your message now.
+tell_it_more.answers = "Claude Codeにメッセージが届きました。"
+
+# en: Tell it yes
+tell_it_yes.says = "はいと答えて"
+# en: when Claude Code asks you
+tell_it_yes.first = "Claude Codeが質問したとき"
+# en: answers its question
+tell_it_yes.does = "Claude Codeの質問に答えます"
+
+# en: with the terminal open
+tell_me_when_done.first = "ターミナルを開いているとき"
+
+# en: with Claude Code in front
+when_it_finishes.first = "Claude Codeを前に出して"
+
+# en: Three
+third_tab.says = "三"
+# en: with the terminal open
+third_tab.first = "ターミナルを開いているとき"
+
+# en: Go to the third
+go_to_third.says = "3番に行って"
+# en: in the terminal
+go_to_third.first = "ターミナルで"
+
+# en: Go to the last tab
+last_tab.says = "最後のタブを見せて"
+# en: in the terminal or a browser
+last_tab.first = "ターミナルかブラウザで"
+# en: however many there are
+last_tab.does = "タブがいくつあっても移動します"
+
+# en: It tells you once Claude Code has your message
+has_your_message.does = "Claude Codeにメッセージが届いたら、お知らせします"
+
+# en: Claude Code can ask it for things, if you allow it in General
+may_ask.does = "「一般」で許可すると、Claude CodeがDardoに頼みごとをできます"
+
+[learn.dardo]
+# en: Dardo
+title = "Dardo"
+
+# en: What’s new?
+whats_new.says = "新機能は？"
+
+# en: Open Dardo’s settings
+settings.says = "Dardoの設定を開いて"
+
+# en: Open Dardo’s history
+history.says = "Dardoの履歴を開いて"
+# en: your last 200 requests, step by step
+history.does = "最近頼んだ200件を、手順ごとに見られます"
+
+# en: How much have you used today?
+tokens.says = "今日はどれくらい使った？"
+
+# en: Hide the arrow beside my mouse
+hide_the_arrow.says = "マウスの横の矢印を消して"
+
+# en: I want to mute you with Option and Space
+other_keys.says = "Optionとスペースでミュートできるようにして"
+
+# en: Close the cards
+close_the_cards.says = "カードを閉じて"
+# en: when there is one
+close_the_cards.first = "カードが出ているとき"
+# en: clears what Dardo put on the screen
+close_the_cards.does = "Dardoが画面に出したものを片づけます"
+
+# en: Shift, Command and Space
+open_its_menu.says = "Shift、Command、スペース"
+# en: opens its menu, in any app
+open_its_menu.does = "どのアプリからでも、Dardoのメニューを開きます"
+
+# en: Point at a card: it stays, and you can copy it
+point_at_a_card.does = "カードにポインタを合わせると、消えずに残り、コピーできます"
+
+# en: It is in your screenshots, until you turn that off in General
+in_screenshots.does = "Dardoはスクリーンショットに写ります。「一般」でオフにできます"
+
+# en: Dardo’s windows in 50 languages: choose yours in General
+its_languages.does = "Dardoの表示は50言語。「一般」で選べます"
+
+# en: Your Claude usage in the menu bar: turn it on in General
+claude_usage.does = "Claudeの使用量をメニューバーに出せます。「一般」でオンに"
+
+# en: It keeps itself up to date, while you are not using it
+updates.does = "使っていない間に、自動で最新版になります"
+
+# en: It can keep your requests for 14 days, on your Mac
+keeps_requests.does = "頼んだことを、このMacに14日間残せます"
+
+# en: It can record your voice, to find out what it misheard
+records.does = "何を聞き間違えたか調べるために、声を録音できます"
+
+# en: VoiceOver reads its answers and its buttons
+voice_over.does = "VoiceOverが、答えとボタンを読み上げます"
+
 [news]
 # en: Older
 older = "以前のバージョン"
-# en: New
-is_new = "新機能"
-# en: Better
-is_better = "改善"
 
 # en: {number}, today
 today = "{number}、今日"
@@ -1895,267 +2570,3 @@ today = "{number}、今日"
 yesterday = "{number}、昨日"
 # en: {number}, {date}
 dated = "{number}、{date}"
-
-[news."0.6.0"]
-# en: Other AIs can think for Dardo, such as ChatGPT or Gemini
-new.others_think.does = "ChatGPTやGeminiなど、Claude以外のAIでもDardoを使えます"
-# en: How to change it: “Models”, on Dardo’s page at GitHub
-new.how_to_change.does = "AIの変え方：GitHubのDardoのページの「モデル」"
-# en: Dardo is tried with Claude: report what fails with yours
-new.tried_with_claude.does = "Claudeで試しています。ほかのAIの問題は報告してください"
-# en: Whoever thinks gets your words and screen, not your voice
-new.what_it_gets.does = "AIに送られるのは言葉と画面で、声は送られません"
-# en: With an AI on this Mac, your screen stays here too
-new.on_this_mac.does = "このMacで動くAIなら、画面もこのMacから出ません"
-# en: A small AI is for single typed steps, not for your voice
-new.small_ones.does = "小さなAIは文字で1ステップずつ頼むとき用。声には不向きです"
-# en: If you change nothing, Claude thinks for Dardo as before
-new.nothing_changes.does = "何も変えなければ、これまでどおりClaudeを使います"
-# en: After your “yes”, it puts commands that delete into a script
-better.writes_scripts = "「はい」と言えば、削除コマンドもスクリプトに書きます"
-# en: After “don’t delete anything”, commands that delete wait too
-better.commands_wait = "「don’t delete anything」の後は削除コマンドも返事を待ちます"
-
-[news."0.5.8"]
-# en: The menu shows which Claude account pays
-new.whose_account.does = "どのClaudeアカウントのプランを使うか、メニューに出ます"
-# en: Dardo no longer signs you out of Claude Code
-better.signs_nobody_out = "Claude Codeから勝手にサインアウトされなくなりました"
-# en: A noise is no longer taken for your “yes”
-better.noise_is_no_yes = "物音を「はい」と聞き間違えなくなりました"
-# en: If it didn’t hear your answer, the question says so
-better.says_not_heard = "返事を聞き取れなかったときは、質問にそう表示します"
-# en: A message that repeats asks for one “yes”, not one each time
-better.one_yes = "繰り返し送るメッセージは、一度の「はい」だけで済みます"
-# en: “Remember that…” is kept in your own words
-better.remembers = "「…と覚えておいて」と言うと、言ったとおりに覚えます"
-# en: “Work behind my windows” is in Settings, under General
-better.works_behind = "「ウインドウの裏で作業する」は設定の「一般」に移りました"
-# en: With it on, Claude sees the app behind your windows
-better.sees_behind = "オンの間、ウインドウの裏で使うアプリがClaudeに見えます"
-# en: A report leaves out what Dardo remembers of you
-better.report_leaves_out = "報告には、Dardoが覚えているあなたのことは入りません"
-
-[news."0.5.6"]
-# en: Writing about payments in Google Docs is no longer a payment
-better.only_writes = "Google Docs に支払いのことを書いても支払い扱いしません"
-# en: What repeats waits when your Claude plan is used up
-better.waits_for_plan = "Claudeのプランを使い切ったら、繰り返しは待ちます"
-# en: What keeps failing stops after half an hour and tells you
-better.gives_up = "毎回失敗するものは30分で止めて知らせます"
-# en: What it has found stays until you have read it
-better.stays_unread = "見つけたことは、読むまで残ります"
-
-[news."0.5.5"]
-# en: Show me the list
-new.show_list.says = "リストを見せて"
-# en: Shows every step, and goes on working
-new.show_list.does = "作業を続けたまま全部の段階を出します"
-# en: During a long task
-new.show_list.first = "長い作業の途中で"
-# en: Rest the pointer on the bar: the list opens, and it waits
-new.rest_on_it.does = "バーにポインタを置くと、リストが出てDardoは待ちます"
-# en: The bar says who it writes to, not what
-better.to_whom = "バーには宛先だけが出て、内容は出ません"
-
-[news."0.5.4"]
-# en: Every 10 minutes, see if Ana wrote
-new.every_so_often.says = "10分ごとにアナから返事が来たか見て"
-# en: Tells you once she has
-new.every_so_often.does = "来たら知らせます"
-# en: With her chat open
-new.every_so_often.first = "チャットを開いて"
-# en: Every 50 minutes, tell me to get up
-new.remind_me.says = "50分ごとに立つように言って"
-# en: Until you say “stop”
-new.remind_me.does = "「止めて」と言うまで"
-# en: With anything you like
-new.remind_me.first = "内容は自由に"
-# en: A ring in the menu bar shows when it is due: click it
-new.its_ring.does = "メニューバーの輪が次の時間を示します。クリックで変更"
-# en: Your Claude usage is now the number that /usage shows
-better.same_usage = "Claudeの使用量が、/usageと同じ数字になりました"
-
-[news."0.5.3"]
-# en: A bar at the top shows the step a long task is at
-better.bar = "長い作業が今どの段階か、上のバーでわかります"
-# en: Press that bar to see the whole list
-better.opens = "バーを押すと、リスト全体が出ます"
-
-[news."0.5.2"]
-# en: Saving a card or deleting a user is no longer a payment
-better.no_payment = "カードの保存やユーザーの削除は、支払いに数えません"
-# en: If it isn’t sure you said “yes, pay”, it asks again
-better.misheard_yes = "「はい、払って」か確かでないときは、もう一度尋ねます"
-# en: A page to sign in no longer holds Dardo up
-better.signs_in = "ログインページでDardoが止まらなくなりました"
-# en: Say “save my birthday” and it remembers it
-better.saves_it = "「誕生日を保存して」と言えば、覚えています"
-
-[news."0.5.1"]
-# en: “Not to Ana, Theo or Ada” takes all three off the list
-better.takes_off_three = "「アナ、テオ、エイダには送らないで」で3人とも外れます"
-# en: If it may be paid already, the next try waits for “yes, pay”
-better.may_be_paid_waits = "支払い済みかもしれないときは、「はい、払って」を待ちます"
-# en: Claude sees no card number in a tab that comes back, either
-better.card_in_a_tab = "タブに戻ったときも、カード番号はClaudeに見えません"
-# en: It doesn’t ask for a password that your browser filled in
-better.browser_filled_it = "ブラウザが入力済みのパスワードは、もう尋ねません"
-# en: It hides passwords and cards on pages in 29 more languages
-better.secrets_elsewhere = "さらに29の言語のページで、パスワードとカードを隠します"
-# en: A question and its buttons are always in one language
-better.one_language = "質問とそのボタンは、いつも同じ言語で出ます"
-
-[news."0.5.0"]
-# en: Dardo’s windows in 50 languages: choose yours in General
-new.languages.does = "Dardoの表示は50言語。「一般」で選べます"
-# en: “Yes to all” works in all 14 languages that it hears
-better.yes_to_all = "「全部OK」は、Dardoが聞き取れる14言語すべてで使えます"
-
-[news."0.4.89"]
-# en: Claude no longer sees cards or passwords in windows behind
-better.no_secrets_behind = "裏のウインドウのカードやパスワードもClaudeに見えません"
-# en: Your tick at “I’m not a robot” counts in a window behind, too
-better.robot_behind = "「私はロボットではありません」は裏のウインドウでも有効"
-
-[news."0.4.88"]
-# en: Done
-new.done.says = "できました"
-# en: It goes on from there
-new.done.does = "Dardoがそこから続けます"
-# en: When it shows you what only you can do
-new.done.first = "あなたにしかできない操作を示されたときに"
-# en: “I’m not a robot”: you tick it, and Dardo does the rest
-better.not_a_robot = "「私はロボットではありません」はあなたが、残りはDardoが"
-# en: In the app you use, Claude no longer sees cards or passwords
-better.sees_no_secrets = "使用中アプリのカード番号やパスワードはClaudeに見えません"
-# en: If a payment fails, the next try waits for your “yes, pay”
-better.next_try_waits = "支払いに失敗したら、「はい、払って」を待ってやり直します"
-# en: So does a price that changes again and again
-better.moving_price_waits = "金額が何度も変わるときも、「はい、払って」を待ちます"
-
-[news."0.4.87"]
-# en: Your Claude usage in the menu bar: turn it on in General
-new.claude_usage.does = "Claudeの使用量をメニューバーに出せます。「一般」でオンに"
-# en: The arrow shows when Dardo thinks, also between two steps
-better.arrow_thinks = "Dardoが考えている間は矢印でわかります。手順と手順の間でも"
-# en: In a form it knows what a list says, even one that looks empty
-better.reads_lists = "フォームの選択リストは、空に見えても中身を読み取ります"
-
-[news."0.4.86"]
-# en: Buy it
-new.buy_it.says = "これを買って"
-# en: A card: how much, and which shop
-new.buy_it.does = "金額と店がわかるカードが画面に出ます"
-# en: At the last button of a shop
-new.buy_it.first = "注文の最後のボタンがある画面で"
-# en: Only “yes, pay” pays: after a “yes” alone the words nod
-better.only_yes_pay = "払うのは「はい、払って」だけ。「はい」では言葉が揺れます"
-# en: If the price changes while it waits, it asks again
-better.price_changes = "待っている間に金額が変わったら、もう一度たずねます"
-# en: “Paid” shows only when the shop confirms the order
-better.shows_paid = "「支払い済み」は、店が注文を受け付けたときだけ出ます"
-
-[news."0.4.85"]
-# en: Go to the third
-new.go_to_third.says = "3番に行って"
-# en: That tab: its number is enough
-new.go_to_third.does = "番号だけで、そのタブに移ります"
-# en: In the terminal
-new.go_to_third.first = "ターミナルで"
-# en: Go to the next one
-new.go_to_next.says = "次に行って"
-# en: “Go to the previous one” goes back
-new.go_to_next.does = "「前のに戻って」で前のタブに戻ります"
-# en: After going to a tab
-new.go_to_next.first = "タブに移ったあとで"
-# en: It never pays a second time by itself: it asks you
-better.never_pays_again = "勝手に2回払うことはありません。必ずたずねます"
-# en: A tab by its number: “tab three”, in all 14 languages
-better.tab_by_number = "タブを番号で選べます：「タブ3」。14の言語すべてで"
-# en: After a search it goes on at once
-better.after_a_search = "検索のあと、待たずにすぐ続けます"
-
-[news."0.4.84"]
-# en: With two Anas it asks which one, also at “At once”
-better.which_ana = "鈴木さんが2人なら「すぐに実行」でもどちらなのかたずねます"
-
-[news."0.4.83"]
-# en: Yes to all
-new.yes_to_all.says = "全部OK"
-# en: It asks no more about that request
-new.yes_to_all.does = "その指示では、もうたずねません"
-# en: When it asks too much
-new.yes_to_all.first = "何度もたずねられるときに"
-# en: “At once” no longer stops to ask at each step
-better.at_once_no = "「すぐに実行」では、手順ごとにたずねなくなりました"
-# en: “Pay” in what you dictate to Claude is no payment any more
-better.pay_dictate_claude = "Claudeに音声入力した「払って」は、もう支払いになりません"
-# en: What you think of Claude’s work gets there with no question
-better.what_you_think = "Claudeの仕事への感想は、確認なしでそのまま届きます"
-# en: It fills in Figma’s number fields without a stop at each
-better.fills_figma_s = "Figmaの数値欄を、いちいち止まらずに入力します"
-
-[news."0.4.82"]
-# en: Do what this note says
-new.this_note_says.says = "このメモに書いてあるとおりにやって"
-# en: Step by step, to its end
-new.this_note_says.does = "順番に最後まで"
-# en: With a note of steps in front
-new.this_note_says.first = "メモを開いて"
-# en: Write to each of these people
-new.write_each_these.says = "この人たち全員にメッセージを書いて"
-# en: One yes for all of them
-new.write_each_these.does = "「はい」は1回"
-# en: With three people or more
-new.write_each_these.first = "3人以上のとき"
-# en: After a stop, “go on” takes up its list where it was
-better.after_stop_go = "止めたあとに「続けて」と言えば、リストの続きから始めます"
-# en: After six tries that fail it stops, and says at what
-better.after_six_tries = "6回やってだめなら止まり、どこでつまずいたかを伝えます"
-# en: Its list has up to 40 steps, and says which it left out
-better.list_up_40 = "リストは40手順まで。飛ばした手順も伝えます"
-
-[news."0.4.81"]
-# en: Short orders run at once in all 14 languages
-new.short_orders_run.does = "短い指示は、14の言語すべてですぐに動きます"
-# en: “Onglet suivant” and “Nächster Tab” need no Claude
-better.onglet_suivant_nachster = "「次のタブ」も「Onglet suivant」も、Claudeなしで動きます"
-# en: “Ouvre Notes” opens the app as soon as you have said it
-better.ouvre_notes_opens = "「メモを開いて」と言い終えると、すぐにアプリが開きます"
-
-[news."0.4.80"]
-# en: All of Dardo is in one window, with a list
-new.all_dardo_window.does = "Dardoのすべてが、リスト付きの1つのウインドウに入りました"
-# en: What you can say, and what is new, each on a page
-new.can_say_new.does = "言えることと新機能に、それぞれページができました"
-# en: What it shows can be in English or in Spanish
-new.shows_can_english.does = "画面の言葉を、英語かスペイン語にできます"
-# en: Your list stays small in the corner
-new.list_stays_small.does = "自分のリストが画面の隅に小さく残ります"
-# en: “Yes”, “no” and “stop” work in 14 languages
-new.yes_stop_work.does = "「はい」「いいえ」「止めて」が14の言語で通じます"
-# en: Remember that I use Safari
-new.remember_use_safari.says = "Safariを使っていると覚えておいて"
-# en: It goes by that from then on
-new.remember_use_safari.does = "以後そうします"
-# en: With what it should know
-new.remember_use_safari.first = "内容は自由に"
-# en: Turn on Wi-Fi
-new.turn_wi_fi.says = "Wi-Fiをオンにして"
-# en: Presses the switch, if it is off
-new.turn_wi_fi.does = "オフなら、スイッチを押します"
-# en: Where there is one
-new.turn_wi_fi.first = "スイッチのある画面で"
-# en: Before it pays it asks, and only “yes, pay” is a yes
-better.before_pays_asks = "支払う前に確認し、「はい、払って」のときだけ払います"
-# en: To send, to pay and to type passwords: a switch for each
-better.send_pay_type = "送信、支払い、パスワード入力に、1つずつスイッチがあります"
-# en: Menus go by their name, too: “press Export”
-better.menus_go_their = "メニューも名前で選べます：「書き出すを押して」"
-# en: A button is found by the first line of what it says
-better.button_found_first = "ボタンは、書いてある文字の1行目で見つけます"
-# en: “Open the camera settings” opens that page of Privacy
-better.open_camera_settings = "「カメラの設定を開いて」で、そのページがすぐ開きます"
-# en: It waits for a slow page before it says “not sent”
-better.waits_slow_page = "「送れませんでした」と言う前に、遅いページを待ちます"

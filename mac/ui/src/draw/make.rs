@@ -13,11 +13,17 @@ use super::look::PALE;
 use super::menu::Menu;
 use super::minds::Minds;
 use super::stepper::Stepper;
+use super::still::{self, StillView};
 use super::target::Target;
 use super::ways::Ways;
 use super::well::{Ground, Well};
-use super::{field, signs};
+use super::{field, signs, writes};
 use crate::page::{Kind, Look, Sign};
+
+/// Around words that one can change: at their sides, and over and under them.
+const AROUND: [f64; 2] = [8.0, 4.0];
+/// So far they go out of the line that all words of a page begin at.
+pub const OUT: f64 = AROUND[0];
 
 /// The dart where the user meets it.
 pub const DART: f64 = 56.0;
@@ -70,6 +76,13 @@ pub fn make(kind: &Kind, room: Option<f64>, target: &Retained<Target>, mtm: Main
             }
             well.into_super()
         }
+        Kind::Writes { style, lines, .. } => {
+            let width = room.unwrap_or(FIELD) - 2.0 * AROUND[0];
+            let words = writes::make((*style, *lines), width, ProtocolObject::from_ref(&**target), mtm);
+            let well = Well::new(Ground::Words, mtm);
+            well.hold_words(&words, AROUND);
+            well.into_super()
+        }
         Kind::Choice { .. } => {
             let menu = Menu::new(target, mtm);
             menu.into_super().into_super().into_super().into_super()
@@ -87,6 +100,7 @@ pub fn make(kind: &Kind, room: Option<f64>, target: &Retained<Target>, mtm: Main
             }
             made.into_super().into_super().into_super()
         }
+        Kind::Still(_) => StillView::new(still::OPEN, room.unwrap_or(still::OPEN.width), mtm).into_super(),
     }
 }
 

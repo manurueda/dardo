@@ -126,7 +126,7 @@ impl Workspace for MacWorkspace {
                 let settings = file(Path::new(places::SETTINGS)).ok_or_else(failed)?;
                 with(link(&page.link()).ok_or_else(failed)?, &settings);
             }
-            Opening::Place(Place::Itself(part)) => return Ok(self.open_itself(*part, front)),
+            Opening::Place(Place::Itself(part)) => return Ok(self.open_itself(part.clone(), front)),
             Opening::Link { url, with: app } => {
                 let url = link(url).ok_or_else(|| Refusal::new(NotDone::OpenInvalidUrl))?;
                 match app {

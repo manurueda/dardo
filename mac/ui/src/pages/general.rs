@@ -17,6 +17,7 @@ pub fn page(view: &View, own: &Own) -> Page {
     let texts = &texts(view.shown_in).window;
     let mut hears = when_it_listens(settings, texts);
     hears.push(microphone(settings, own, texts));
+    hears.push(numbers(settings, texts));
     hears.extend(aloud::rows(view, own, texts));
     let mut does = behind(settings, texts);
     does.extend([text_size(settings, texts), language(settings, texts)]);
@@ -67,6 +68,13 @@ fn behind(settings: &Settings, texts: &Texts) -> Vec<Row> {
     let is_behind = switch(is_on, sets(stay_behind));
     let how = is_on.then(|| texts.stays_behind.to_owned());
     with_a_note(line(texts.works_behind).signed(Sign::Behind).with(is_behind), how)
+}
+
+/// Nobody has to teach it these.
+fn numbers(settings: &Settings, texts: &Texts) -> Row {
+    let are_heard = switch(settings.numbers, sets(|settings, on| settings.numbers = on));
+    let row = line(texts.numbers).noted(texts.that_tab).signed(Sign::Tabs);
+    row.with(are_heard)
 }
 
 /// Otherwise it uses their mouse and keyboard, and they have just said so.
@@ -183,6 +191,7 @@ mod tests {
     const WHEN: &str = "When it listens";
     const MICROPHONE: &str = "Microphone";
     const ALOUD: &str = "Speak out loud";
+    const NUMBERS: &str = "“One”, “two”, “three” …";
     const BEHIND: &str = "Let me use my Mac while it works";
     const HOW: &str = "It works behind your windows and tells you when it is done.";
     const SIZE: &str = "Text size of answers";
@@ -213,6 +222,8 @@ mod tests {
             [
                 WHEN,
                 MICROPHONE,
+                NUMBERS,
+                "That tab of the terminal",
                 ALOUD,
                 BEHIND,
                 SIZE,
@@ -264,6 +275,7 @@ mod tests {
         };
         let usual = Settings::default();
         let page = shown(&own);
+        page.turn(NUMBERS, !usual.numbers, &mut own);
         page.turn(ARROW, !usual.companion, &mut own);
         page.turn(LIST, !usual.list_in_corner, &mut own);
         page.turn(IN_SCREENSHOTS, !usual.in_screenshots, &mut own);
@@ -273,6 +285,7 @@ mod tests {
         page.choose(SIZE, "Large", &mut own);
         page.choose(LANGUAGE, "Español", &mut own);
         let expected = Settings {
+            numbers: !usual.numbers,
             companion: !usual.companion,
             list_in_corner: !usual.list_in_corner,
             in_screenshots: !usual.in_screenshots,
@@ -285,7 +298,7 @@ mod tests {
         };
         assert_eq!(own.changed(&usual), expected);
         let usual = shown(&Own::default());
-        for name in [ARROW, LIST, IN_SCREENSHOTS] {
+        for name in [NUMBERS, ARROW, LIST, IN_SCREENSHOTS] {
             assert!(usual.is_on(name), "{name}: until they do not");
         }
         assert!(!usual.is_on(LIMITS), "not until they want it");

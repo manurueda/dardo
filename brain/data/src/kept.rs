@@ -20,8 +20,8 @@ const NAMING: [&str; 16] = [
     "stop", "tab", "tasks", "wait",
 ];
 /// Besides those of [`dardo_lines`], in a conversation.
-const SPOKEN: [&str; 7] = [
-    "delegate", "forget", "learn", "remember", "shortcut", "unlearn", "untask",
+const SPOKEN: [&str; 8] = [
+    "delegate", "forget", "learn", "offer", "remember", "shortcut", "unlearn", "untask",
 ];
 /// Those of them that show the model what else is on that list of theirs, when they did nothing.
 const LISTING: [&str; 3] = ["forget", "remember", "untask"];

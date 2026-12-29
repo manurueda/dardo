@@ -19,13 +19,12 @@ use super::pages::{LEFT, RIGHT, key, middle, place};
 use super::sheet;
 use super::stage::{Mac, rect};
 
-const ALL: [Shown; 11] = [
+const ALL: [Shown; 10] = [
     Shown::Box,
     Shown::Repeats,
     Shown::Window(Window::Say),
     Shown::Window(Window::News),
-    Shown::Window(Window::MyWords),
-    Shown::Window(Window::Shortcuts),
+    Shown::Window(Window::Knows),
     Shown::Window(Window::History),
     Shown::Window(Window::General),
     Shown::Window(Window::BeforeItActs),
@@ -45,13 +44,13 @@ fn window(windows: &Windows, shown: Shown) -> &NSWindow {
 }
 
 /// Always in the same words.
-fn show(windows: &Windows, shown: Shown, is_from_right: bool) {
+fn show(windows: &Windows, shown: Shown, own: &Own, is_from_right: bool) {
     let view = match shown {
         Shown::Repeats => samples::repeating(1),
         Shown::Box => samples::paid_by("ana@example.com", samples::ready()),
         _ => samples::ready(),
     };
-    let content = shown.content(&view, &samples::own());
+    let content = shown.content(&view, own);
     windows.show(
         Content {
             is_from_right,
@@ -75,7 +74,7 @@ fn is_a_part(view: &NSView) -> bool {
     is_one && !view.isHiddenOrHasHiddenAncestor()
 }
 
-fn parts(all: &NSView) -> Vec<Retained<NSView>> {
+pub fn parts(all: &NSView) -> Vec<Retained<NSView>> {
     let mut parts = vec![];
     look::each(all, &mut |view| {
         if is_a_part(view) {
@@ -89,9 +88,13 @@ pub fn all_of_a_window_stands_as_in_a_mirror(mtm: MainThreadMarker) {
     let windows = windows(mtm);
     windows.menu_box.open(None, Mac::default().display);
     let mut wrong = vec![];
-    for shown in ALL {
+    // One of what one can say is open, too: that page has another shape then.
+    let mut opened = samples::own();
+    opened.topic = Some(4);
+    let all = ALL.map(|shown| (shown, samples::own()));
+    for (shown, own) in all.into_iter().chain([(Shown::Window(Window::Say), opened)]) {
         let places = |is_from_right: bool| {
-            show(&windows, shown, is_from_right);
+            show(&windows, shown, &own, is_from_right);
             let window = window(&windows, shown);
             let parts = parts(&window.contentView().expect("a window has one"));
             let places: Vec<_> = parts.iter().map(|part| place(part)).collect();
@@ -137,12 +140,12 @@ pub fn the_language_says_from_where_one_reads_and_the_window_stays(mtm: MainThre
             middle(place(&closes.expect("one can close it")))[0],
         ]
     };
-    let usual = [16.0, 30.5];
+    let usual = [18.0, 32.5];
     for (code, there) in [
         ("en", usual),
-        ("ar", [506.0, 675.5]),
+        ("ar", [738.0, 907.5]),
         ("es", usual),
-        ("he", [506.0, 675.5]),
+        ("he", [738.0, 907.5]),
         ("en", usual),
     ] {
         assert_eq!(list(code), there, "{code}");
@@ -153,7 +156,7 @@ pub fn the_box_opens_with_its_dart_under_the_one_in_the_menu_bar(mtm: MainThread
     let windows = windows(mtm);
     let icon = rect(1000.0, 1056.0, 30.0, 24.0);
     for (is_from_right, left) in [(false, 1015.0 - 45.0), (true, 1015.0 - 335.0)] {
-        show(&windows, Shown::Box, is_from_right);
+        show(&windows, Shown::Box, &samples::own(), is_from_right);
         let window = windows.menu_box.open(Some(icon), Mac::default().display);
         assert_eq!(window.frame().min().x, left, "{is_from_right}");
         windows.menu_box.close();
@@ -183,7 +186,7 @@ fn page() -> Page {
         label("Tokens today").noted("4k in"),
         line("Typed").noted("0.3 s").marked(Mark::Failed, ENGLISH),
         line("Hear me").signed(Sign::Microphone),
-        Row::from(phrase("“Undo”", "Takes it back").signed(Sign::Spark, "New")),
+        Row::from(phrase("“Undo”", "“Undo”: takes it back").after(First::Ring)),
         bare(button("Delete all", |_| {})),
     ])
 }

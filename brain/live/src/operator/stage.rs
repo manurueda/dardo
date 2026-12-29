@@ -217,6 +217,10 @@ impl Desk for Session {
     fn know(&self, name: &str, parts: &[String]) -> Result<String, String> {
         self.desk.know(name, parts)
     }
+
+    fn offer(&self, name: &str, parts: &[String]) -> Result<(), String> {
+        self.desk.offer(name, parts)
+    }
     fn forget<'a>(&'a self, what: Option<&'a str>) -> LocalBoxFuture<'a, Result<String, String>> {
         self.desk.forget(what)
     }

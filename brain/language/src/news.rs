@@ -1,7 +1,8 @@
-//! What each version of Dardo brought.
+//! What each version of Dardo brought: what one can say or press since then.
 //!
-//! A new version of Dardo is one table more in `texts/en.toml`, above the others: with its
-//! number, its day, what is new and what is better, each line in few words of the user.
+//! A new version is one table more in `texts/en.toml`, above the others: with its number, its
+//! day and the names of what is new. That stands under `learn`, as all that one can do. One that
+//! brought nothing to say or to press has no table.
 
 use std::fmt;
 use std::str::FromStr;
@@ -14,10 +15,7 @@ pub use crate::written::news::Texts;
 pub struct Version {
     pub number: &'static str,
     pub date: Date,
-    /// What one can do since then.
     pub new: &'static [Thing],
-    /// What works since then as it should.
-    pub better: &'static [&'static str],
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -201,27 +199,7 @@ mod tests {
             assert!(newer.date >= older.date, "{} before {}", newer.number, older.number);
         }
         for version in versions {
-            assert!(
-                !version.new.is_empty() || !version.better.is_empty(),
-                "{}",
-                version.number
-            );
-        }
-    }
-
-    /// As in [`crate::learn`]: a row has room for so many letters after its sign.
-    #[test]
-    fn what_is_better_fits_into_its_row() {
-        let two = ["en", "es"].map(|code| Written::of(code).unwrap().texts());
-        for version in two.into_iter().flat_map(|texts| texts.news.versions) {
-            for line in version.better {
-                let long = line.chars().count();
-                assert!(
-                    (1..=62).contains(&long),
-                    "{}: {long} letters in {line:?}",
-                    version.number
-                );
-            }
+            assert!(!version.new.is_empty(), "{}", version.number);
         }
     }
 }

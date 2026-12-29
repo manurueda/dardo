@@ -28,14 +28,17 @@ pub fn body(view: &View, own: &Own) -> Body {
     }
 }
 
-/// At the other end of its title: what they look for, or the way back to all of them.
-pub fn beside(view: &View, own: &Own) -> Control {
+/// At the other end of its title: what they look for among all of them.
+pub fn beside(view: &View, own: &Own) -> Option<Control> {
     let texts = &texts(view.shown_in).window;
-    if chosen(view, own).is_some() {
-        return button(texts.back, |own| own.order = None);
-    }
     let typed = |text, own: &mut Own| own.search = text;
-    search(&own.search, texts.search, typed).named(texts.search_history)
+    let field = || search(&own.search, texts.search, typed).named(texts.search_history);
+    chosen(view, own).is_none().then(field)
+}
+
+/// From the one that they have clicked to all of them.
+pub fn back(view: &View, own: &Own) -> Option<Control> {
+    chosen(view, own).map(|_| button(texts(view.shown_in).window.back, |own| own.order = None))
 }
 
 fn chosen<'a>(view: &'a View, own: &Own) -> Option<&'a Order> {
@@ -132,12 +135,14 @@ mod tests {
     fn seen(view: &View, own: &Own) -> Option<String> {
         match body(view, own) {
             Body::Page(page) => Some(page.words()[0].to_owned()),
-            Body::Long { .. } => None,
+            _ => None,
         }
     }
 
+    /// What stands at both ends of its title.
     fn beside(view: &View, own: &Own) -> Page {
-        Page::from([bare(super::beside(view, own))])
+        let both = [back(view, own), super::beside(view, own)];
+        Page(both.into_iter().flatten().map(bare).collect())
     }
 
     #[test]

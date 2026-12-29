@@ -7,14 +7,14 @@ use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, NSObject, Sel};
 use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send, sel};
 use objc2_app_kit::{
-    NSButton, NSControl, NSControlStateValueOn, NSControlTextEditingDelegate, NSPopUpButton, NSTextFieldDelegate,
-    NSTextView,
+    NSApplication, NSButton, NSControl, NSControlStateValueOn, NSControlTextEditingDelegate, NSEventModifierFlags,
+    NSPopUpButton, NSStandardKeyBindingResponding, NSTextFieldDelegate, NSTextView,
 };
 use objc2_foundation::{NSNotification, NSObjectProtocol};
 
 use super::stepper::Stepper;
 use crate::own::Own;
-use crate::page::{Do, Kind, Near, Phrase};
+use crate::page::{Do, Kind, Lines, Phrase};
 
 /// Does something with what the windows know, and looks after what comes of it.
 pub type Act = Rc<dyn Fn(Box<dyn FnOnce(&mut Own)>)>;
@@ -57,11 +57,17 @@ define_class!(
                     self.run(one, button.tag().try_into().unwrap_or(usize::MAX));
                 }
                 Kind::Phrase(Phrase {
-                    near: Near::Button(_, press),
+                    tries: Some((_, press)),
                     ..
                 }) => self.run(press, ()),
                 // Its delegate hears of a field, and nobody touches the rest.
-                Kind::Button { .. } | Kind::Seconds { .. } | Kind::Field { .. } | Kind::Dart | Kind::Phrase(_) => {}
+                Kind::Button { .. }
+                | Kind::Seconds { .. }
+                | Kind::Field { .. }
+                | Kind::Writes { .. }
+                | Kind::Dart
+                | Kind::Phrase(_)
+                | Kind::Still(_) => {}
             }
         }
     }
@@ -70,23 +76,42 @@ define_class!(
         #[unsafe(method(controlTextDidChange:))]
         fn changed(&self, news: &NSNotification) {
             let field = news.object().and_then(|field| field.downcast::<NSControl>().ok());
-            if let (Kind::Field { typed, .. }, Some(field)) = (self.kind(), field) {
+            if let (Kind::Field { typed, .. } | Kind::Writes { typed, .. }, Some(field)) = (self.kind(), field) {
                 self.run(typed, field.stringValue().to_string());
             }
         }
 
         #[unsafe(method(control:textView:doCommandBySelector:))]
-        fn does_command(&self, _: &NSControl, _: &NSTextView, command: Sel) -> bool {
+        fn does_command(&self, _: &NSControl, words: &NSTextView, command: Sel) -> bool {
             let is_return = command == sel!(insertNewline:);
-            if let (true, Kind::Field { entered, .. }) = (is_return, self.kind()) {
-                self.run(entered, ());
+            match self.kind() {
+                // macOS has another command for Return with Shift.
+                Kind::Writes { lines, entered, .. } if is_return || command == sel!(insertLineBreak:) => {
+                    match lines == Lines::Each || lines == Lines::Several && is_with_shift(self.mtm()) {
+                        // SAFETY: nobody else has to be told.
+                        true => unsafe { words.insertNewlineIgnoringFieldEditor(None) },
+                        false => self.run(entered, ()),
+                    }
+                    true
+                }
+                Kind::Field { entered, .. } if is_return => {
+                    self.run(entered, ());
+                    true
+                }
+                _ => is_return,
             }
-            is_return
         }
     }
 
     unsafe impl NSTextFieldDelegate for Target {}
 );
+
+/// The key that they press now, or with Option: either begins another line.
+fn is_with_shift(mtm: MainThreadMarker) -> bool {
+    let event = NSApplication::sharedApplication(mtm).currentEvent();
+    let with = NSEventModifierFlags::Shift | NSEventModifierFlags::Option;
+    event.is_some_and(|event| event.modifierFlags().intersects(with))
+}
 
 impl Target {
     pub fn new(kind: Kind, act: Act, mtm: MainThreadMarker) -> Retained<Target> {

@@ -16,6 +16,7 @@ mod limits;
 mod list;
 mod live;
 mod memory;
+mod offers;
 mod paying;
 mod planning;
 mod refusal;
@@ -56,7 +57,7 @@ use dardo_kernel::egress::hears_here;
 use dardo_kernel::speech::Samples;
 use dardo_kernel::{Config, SessionClock};
 use dardo_language::ENGLISH;
-use dardo_live::voiced;
+use dardo_live::{Ordered, voiced};
 use dardo_planner::{Ids, unseen};
 use dardo_protocol::brain::{
     ClientEvent, ClientState, Incoming, InputTextAppend, LiveStart, SessionCreate, Speaker, TaskId,
@@ -72,6 +73,7 @@ use self::board::Ending;
 use self::instant::Instant;
 use self::jobs::Jobs;
 use self::live::LiveMode;
+use self::offers::Answered;
 use self::planning::{Planning, Wanted};
 use self::refusal::Refusal;
 use self::shortcuts::Lesson;
@@ -284,6 +286,7 @@ impl Session {
             }
             ClientEvent::RepeatChange(_) => {}
             ClientEvent::RepeatSign(sign) => repeating::hears(place, &sign)?,
+            ClientEvent::KnowReply(reply) => offers::replied(&reply, place),
             ClientEvent::ClientState(state) => self.learn(state)?,
             // A client bound to one app sends that app's elements and no
             // others.
@@ -466,6 +469,9 @@ impl Session {
             trace: trace.clone(),
             ..wanted
         };
+        // What they are asked is of the request before. They may only have said thanks, so that is no answer to it.
+        self.place.client.offers.goes(true);
+        self.place.client.offers.leaves_it();
         trace.unless_begun(self.planning.begin(wanted).await)
     }
 
@@ -492,6 +498,23 @@ impl Session {
     /// what was there when they began.
     async fn goes_to_the_work(&self, words: &str, about: &About, by: By, came: &Came) -> bool {
         let seen = about.question.as_ref();
+        // Nobody knows when they began to type, nor when they began to say what the app heard by itself.
+        let is_heard = by == By::Voice && about.ended.is_some();
+        if let Some(answered) = Answered::read(words, is_heard, &self.place) {
+            // A no is worth no place in what they asked for.
+            let trace = match answered.keeps {
+                true => self.place.orders(words, by, came.clone()),
+                false => Trace::default(),
+            };
+            match answered.run(&self.place, &trace) {
+                Ordered::Failed(why) => {
+                    trace.fails(&why);
+                    self.place.says(why);
+                }
+                _ => trace.ends(End::Done),
+            }
+            return true;
+        }
         if !is_stop(words) {
             let client = &self.place.client;
             client.overhears(words);

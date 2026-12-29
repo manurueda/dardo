@@ -17,7 +17,6 @@ mod glass;
 mod list;
 mod live;
 mod panel;
-#[cfg(any(test, feature = "testing"))]
 mod pictured;
 mod plate;
 mod single;
@@ -37,7 +36,6 @@ use tokio::sync::mpsc::UnboundedSender;
 use tokio::sync::watch;
 
 pub(crate) use card::Card;
-#[cfg(any(test, feature = "testing"))]
 pub(crate) use checklist::Checklist;
 use live::{Ground, Live, on};
 #[cfg(any(test, feature = "testing"))]

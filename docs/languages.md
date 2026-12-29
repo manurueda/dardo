@@ -26,6 +26,33 @@ is the English text that it was made from. What it is for stands over the same n
 - `[macos]` is what macOS itself says, in a small window of its own, when Dardo asks for the microphone or the
   screen. The shorter, the better.
 
+## What one can say
+
+Under `[learn]` are the things that one can say to Dardo, by their kinds, in the order in which one needs them.
+Each is one sentence. It begins with `says`, what one says for it, and goes on with `first`, where or when it
+helps, and with `does`, what comes of it:
+
+```toml
+# It asks whether to pay, and this is the answer that pays.
+yes_pay.says = "Yes, pay"
+yes_pay.first = "when it asks whether to pay"
+yes_pay.does = "only this pays, not a yes alone"
+```
+
+One reads “Yes, pay” when it asks whether to pay: only this pays, not a yes alone. How a language puts the three
+together stands under `[learn.sentence]`. So `first` and `does` begin small, unless with a name. A thing without
+`says` is so by itself, nobody has to ask for it, and its sentence begins with the other two.
+
+The note over it is the order that it stands for. In a language that Dardo understands, `says` is what somebody
+really says there for that order, and not the English sentence word by word. Many of them Dardo knows without a
+model, and a test of `dardo-instant` holds that it knows them as they stand there.
+
+The names of the kinds are short, a word or two: they stand on a tile and in a narrow list, and one test holds that
+they have room there.
+
+A thing that is new in a version stands once more under `[news]`, by its name alone, so nobody writes it twice:
+`new.remember.remember = true`. A version that brings nothing to say or to press has no news.
+
 ## To add a language
 
 1. Make a file with its head, as at the top of `es.toml`: what it is called, how it quotes, how it writes a

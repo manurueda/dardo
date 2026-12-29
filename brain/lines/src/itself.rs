@@ -4,7 +4,7 @@
 use std::sync::LazyLock;
 
 use dardo_language::{Texts, Written};
-use dardo_text::pattern::{Pattern, group};
+use dardo_text::pattern::{IGNORE_CASE, Pattern, group};
 use dardo_text::text::{len, strip};
 use dardo_text::unicode::{casefold, lower_without_marks};
 
@@ -27,10 +27,12 @@ pub const ONLY_SHOWS: &str = "only-shows";
 /// as it has changed.
 pub const KNOWS: &str = "knows.md";
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Part {
     Settings,
     History,
+    /// What they told it to remember: all of it, or what it knows by this name.
+    Knows(Option<String>),
     MyWords,
     /// Those that the user says.
     Shortcuts,
@@ -48,15 +50,16 @@ pub enum Part {
 
 impl Part {
     /// It is no window: it lies over all of them, and no picture has it.
-    pub fn is_no_window(self) -> bool {
+    pub fn is_no_window(&self) -> bool {
         matches!(self, Part::News | Part::ToDo | Part::Steps | Part::SignIn)
     }
 }
 
 /// The word for each in English and in Spanish, in small letters without accents.
-const PARTS: [(&[&str], Part); 9] = [
+static PARTS: [(&[&str], Part); 10] = [
     (&SETTINGS, Part::Settings),
     (&["history", "historial"], Part::History),
+    (&["memory", "memoria"], Part::Knows(None)),
     // "My" says whose they are.
     (&["words", "palabras"], Part::MyWords),
     (&["shortcuts", "atajos"], Part::Shortcuts),
@@ -79,9 +82,34 @@ pub fn part_of(name: &str) -> Option<Part> {
     // "Dardo's settings".
     let is_dardo = |name: &str| name.strip_suffix(" s").unwrap_or(name) == NAME;
     let is_called = |words: &[&str]| named(name, words).is_some_and(|name| is_dardo(&name));
-    let part = PARTS.iter().find(|(words, _)| is_called(words)).map(|(_, part)| *part);
+    let part = PARTS
+        .iter()
+        .find(|(words, _)| is_called(words))
+        .map(|(_, part)| part.clone());
     part.or_else(|| is_dardo(&lower_without_marks(strip(name))).then_some(Part::Settings))
+        .or_else(|| known(name))
         .or_else(|| by_its_title(name))
+}
+
+/// "What Dardo knows", and "lo que sabe Dardo de Marta" with her name as it is written. What it
+/// knows about "me" is all of it.
+fn known(name: &str) -> Option<Part> {
+    static KNOWN: LazyLock<Pattern> = LazyLock::new(|| {
+        let dardo = format!("(?:{NAME} (?:knows|sabe)|sabe {NAME})");
+        let of = "(?: (?:about|of|de|del|sobre))?";
+        Pattern::new(
+            &format!(r"(?:(?:what|lo que|qu[eé]) )?{dardo}(?:{of} (?:me|m[ií]|([^ ].*)))?"),
+            IGNORE_CASE,
+        )
+    });
+    let found = KNOWN.whole(strip(name))?;
+    let card = Some(group(&found, 1)).filter(|card| !card.is_empty());
+    Some(Part::Knows(card.map(str::to_owned)))
+}
+
+/// What `open` takes for the card of that name.
+pub fn knows_about(card: &str) -> String {
+    format!("Dardo knows about {card}")
 }
 
 /// In the other languages a window is called as its title is: "die Einstellungen von Dardo", "Dardoの設定".
@@ -117,11 +145,12 @@ fn by_its_title(name: &str) -> Option<Part> {
     })
 }
 
-fn titles(texts: &Texts) -> [(&'static str, Part); 6] {
+fn titles(texts: &Texts) -> [(&'static str, Part); 7] {
     let window = &texts.window;
     [
         (window.settings, Part::Settings),
         (window.history, Part::History),
+        (window.knows, Part::Knows(None)),
         (window.my_words, Part::MyWords),
         (window.shortcuts, Part::Shortcuts),
         (window.news, Part::News),
@@ -206,6 +235,19 @@ mod tests {
             ),
             (
                 &[
+                    "Dardo knows",
+                    "what Dardo knows",
+                    "what Dardo knows about me",
+                    "Dardo's memory",
+                    "lo que sabe Dardo",
+                    "lo que Dardo sabe",
+                    "lo que sabe Dardo de mí",
+                    "la memoria de Dardo",
+                ],
+                Part::Knows(None),
+            ),
+            (
+                &[
                     "My words in Dardo",
                     "Dardo my words",
                     "Dardo's words",
@@ -232,8 +274,24 @@ mod tests {
             (&["Dardo sign in"], Part::SignIn),
         ] {
             for name in names {
-                assert_eq!(part_of(name), Some(part), "{name}");
+                assert_eq!(part_of(name).as_ref(), Some(&part), "{name}");
             }
+        }
+    }
+
+    /// Also one that begins as if somebody asked about it.
+    #[test]
+    fn a_card_is_opened_by_its_name() {
+        for card in [
+            "Marta Soler",
+            "About me",
+            "Sobre verde",
+            "De la Fuente",
+            "3,5 kg",
+            "\u{5de0}",
+        ] {
+            let part = Part::Knows(Some(card.into()));
+            assert_eq!(part_of(&knows_about(card)), Some(part), "{card}");
         }
     }
 
@@ -280,14 +338,31 @@ mod tests {
                 ],
                 Part::History,
             ),
+            (&["Dardo: Was er weiß", "Dardo 知っていること"], Part::Knows(None)),
             (&["les raccourcis de Dardo", "die Kürzel von Dardo"], Part::Shortcuts),
             (&["le mie parole di Dardo", "Dardo 的我的词汇"], Part::MyWords),
             (&["les nouveautés de Dardo", "Dardoの新機能"], Part::News),
             (&["ma liste dans Dardo", "Dardoの自分のリスト"], Part::ToDo),
         ] {
             for name in names {
-                assert_eq!(part_of(name), Some(part), "{name}");
+                assert_eq!(part_of(name).as_ref(), Some(&part), "{name}");
             }
+        }
+    }
+
+    #[test]
+    fn what_it_knows_of_somebody_opens_by_the_name() {
+        for (name, card) in [
+            ("Dardo knows Marta", "Marta"),
+            ("what Dardo knows about Marta", "Marta"),
+            ("Dardo knows my words", "my words"),
+            ("Dardo knows C++", "C++"),
+            ("lo que sabe Dardo de Marta Núñez", "Marta Núñez"),
+            ("Qué sabe Dardo sobre la factura", "la factura"),
+            ("Dardo sabe Lince", "Lince"),
+            ("lo que sabe Dardo de mi hermana", "mi hermana"),
+        ] {
+            assert_eq!(part_of(name), Some(Part::Knows(Some(card.into()))), "{name}");
         }
     }
 
@@ -317,6 +392,9 @@ mod tests {
             "設定",
             "the Dardo folder",
             "Ana's settings",
+            "memory",
+            "she knows Marta",
+            "what Dardo Pro knows",
             "https://dardo.example/settings",
         ] {
             assert_eq!(part_of(name), None, "{name}");

@@ -22,10 +22,7 @@ use dardo_kernel::noted::NoNotes;
 use dardo_kernel::redact::redact;
 use dardo_kernel::speech::Samples;
 use dardo_kernel::{Config, Conversation, Recognizer};
-use dardo_live::{
-    Listed, Live, Meanwhile, Parts, Reaches, for_ears, for_space, instructions, instructions_with_cards,
-    with_a_way_to_tell,
-};
+use dardo_live::{Listed, Live, Meanwhile, Parts, Reaches, for_ears, for_space, instructions, with_a_way_to_tell};
 use dardo_models::counted::{Count, Counted};
 use dardo_realtime::{self as realtime, Realtime};
 use dardo_server::{Call, LiveParts};
@@ -48,12 +45,7 @@ pub async fn call(
         return Ok(Box::new(with_service(spec, parts, config, http).await?));
     }
     let (words, aloud, platform) = (config.words.clone(), config.aloud.clone(), parts.platform);
-    let told = if config.cards {
-        instructions_with_cards
-    } else {
-        instructions
-    };
-    let text = told(platform, Reaches::Live);
+    let text = instructions(platform, Reaches::Live);
     let text = match parts.tells {
         true => with_a_way_to_tell(&text),
         false => text,

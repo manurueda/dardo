@@ -9,15 +9,15 @@ use dardo_system::Rect;
 use objc2::encode::{Encode, Encoding, RefEncode};
 use objc2::rc::Retained;
 use objc2::runtime::AnyObject;
-use objc2::{AnyThread, class, msg_send};
-use objc2_app_kit::NSBitmapImageRep;
-use objc2_core_foundation::CGPoint;
-use objc2_core_graphics::{CGBitmapContextGetBytesPerRow, CGBitmapContextGetData, CGColorSpace, kCGColorSpaceSRGB};
-use objc2_foundation::{NSData, NSDictionary, NSString};
+use objc2::{class, msg_send};
+use objc2_core_foundation::{CFRetained, CGPoint};
+use objc2_core_graphics::{
+    CGBitmapContextGetBytesPerRow, CGBitmapContextGetData, CGColorSpace, CGContext, kCGColorSpaceSRGB,
+};
+use objc2_foundation::{NSDictionary, NSString};
 use objc2_quartz_core::{CACurrentMediaTime, CALayer, CAMediaTiming, CATransaction};
 
 use super::bitmap::bitmap;
-use super::picture::png;
 use super::place::{grown, rect};
 use crate::geometry::Size;
 
@@ -54,8 +54,10 @@ unsafe impl Encode for Region {
 
 /// A sheet that is painted again and again, on a clock of its own.
 pub(crate) struct Sheet {
+    #[cfg(feature = "testing")]
     root: Retained<CALayer>,
     /// The lowest of all.
+    #[cfg(feature = "testing")]
     under: Retained<CALayer>,
     renderer: Retained<AnyObject>,
     queue: Retained<AnyObject>,
@@ -65,8 +67,8 @@ pub(crate) struct Sheet {
 }
 
 impl Sheet {
-    /// `layer` lies on it, from its lower left corner.
-    pub fn new(layer: &CALayer, size: Size, scale: f64) -> Sheet {
+    /// `layer` lies on it, from its lower left corner. `None`: this Mac has no Metal.
+    pub fn new(layer: &CALayer, size: Size, scale: f64) -> Option<Sheet> {
         let [wide, high] = [size.w, size.h].map(|points| (points * scale).round() as usize);
         let root = CALayer::layer();
         root.setAnchorPoint(CGPoint::new(0.0, 0.0));
@@ -81,7 +83,7 @@ impl Sheet {
         // SAFETY: these are the documented calls of Metal and of a renderer of Core Animation,
         // with what they take. The texture and the queue live as long as this does.
         unsafe {
-            let device = Retained::from_raw(MTLCreateSystemDefaultDevice()).expect("this Mac has no Metal");
+            let device = Retained::from_raw(MTLCreateSystemDefaultDevice())?;
             let queue: Retained<AnyObject> = msg_send![&*device, newCommandQueue];
             let about: Retained<AnyObject> = msg_send![
                 class!(MTLTextureDescriptor),
@@ -103,35 +105,22 @@ impl Sheet {
                 msg_send![class!(CARenderer), rendererWithMTLTexture: &*texture, options: &*how];
             let _: () = msg_send![&*renderer, setLayer: &*root];
             let _: () = msg_send![&*renderer, setBounds: rect(Rect::new(0.0, 0.0, wide as f64, high as f64))];
-            Sheet {
+            Some(Sheet {
+                #[cfg(feature = "testing")]
                 root,
+                #[cfg(feature = "testing")]
                 under,
                 renderer,
                 queue,
                 texture,
                 size,
                 scale,
-            }
+            })
         }
     }
 
-    /// A picture file under all of it.
-    pub fn lies_on(&self, file: &[u8]) {
-        let read = NSBitmapImageRep::initWithData(NSBitmapImageRep::alloc(), &NSData::with_bytes(file));
-        let image = read.and_then(|read| read.CGImage()).expect("this is no picture");
-        let image: &AnyObject = (*image).as_ref();
-        // SAFETY: an image can be the contents of a layer.
-        unsafe { self.under.setContents(Some(image)) };
-    }
-
-    /// So many seconds have passed: what moves by itself begins from there.
-    pub fn passed(&self, seconds: f64) {
-        self.root.setTimeOffset(seconds);
-        CATransaction::flush();
-    }
-
-    /// The bytes of a PNG.
-    pub fn picture(&self) -> Vec<u8> {
+    /// What is on it by now. Not while a view draws: only what is flushed gets there.
+    pub fn painted(&self) -> CFRetained<CGContext> {
         CATransaction::flush();
         let [wide, high] = [self.size.w, self.size.h].map(|points| (points * self.scale).round() as usize);
         let all = rect(Rect::new(0.0, 0.0, wide as f64, high as f64));
@@ -164,8 +153,34 @@ impl Sheet {
                     mipmapLevel: 0_usize
                 ];
             }
-            png(&context)
+            context
         }
+    }
+}
+
+#[cfg(feature = "testing")]
+impl Sheet {
+    /// A picture file under all of it.
+    pub fn lies_on(&self, file: &[u8]) {
+        use objc2::AnyThread;
+        use objc2_app_kit::NSBitmapImageRep;
+        use objc2_foundation::NSData;
+        let read = NSBitmapImageRep::initWithData(NSBitmapImageRep::alloc(), &NSData::with_bytes(file));
+        let image = read.and_then(|read| read.CGImage()).expect("this is no picture");
+        let image: &AnyObject = (*image).as_ref();
+        // SAFETY: an image can be the contents of a layer.
+        unsafe { self.under.setContents(Some(image)) };
+    }
+
+    /// So many seconds have passed: what moves by itself begins from there.
+    pub fn passed(&self, seconds: f64) {
+        self.root.setTimeOffset(seconds);
+        CATransaction::flush();
+    }
+
+    /// The bytes of a PNG.
+    pub fn picture(&self) -> Vec<u8> {
+        super::picture::png(&self.painted())
     }
 }
 

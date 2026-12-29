@@ -268,6 +268,9 @@ pub trait Desk {
     /// The user calls something by this name: what else they call it, what it opens, how it is. What is not named of it
     /// stays as it was. Both answers are for the model.
     fn know(&self, name: &str, parts: &[String]) -> Result<String, String>;
+    /// The same, and they did not ask for it. They are asked once this request is done, and only a yes to that keeps it.
+    /// The error is for the model.
+    fn offer(&self, name: &str, parts: &[String]) -> Result<(), String>;
 
     /// They want that no longer which has these words. `None`: nothing of it, once
     /// they have said yes to that.

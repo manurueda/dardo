@@ -5,9 +5,9 @@ use dardo_language::texts;
 use dardo_language::window::Texts;
 
 use crate::own::Own;
-use crate::page::{Control, Do, Entry, Group, Page, Sign, head, search};
+use crate::page::{Cards, Control, Do, Entry, Group, Kind, Page, Plate, Row, Sign, Tiles, head, search};
 use crate::pages::{
-    before_it_acts, first_steps, general, history, menu_box, my_words, news, privacy, repeats, say, shortcuts, version,
+    before_it_acts, first_steps, general, history, knows, menu_box, news, privacy, repeats, say, version,
 };
 
 /// A page that the user looks at.
@@ -26,8 +26,7 @@ pub enum Window {
     // by its number.
     Say,
     News,
-    MyWords,
-    Shortcuts,
+    Knows,
     History,
     General,
     BeforeItActs,
@@ -53,10 +52,7 @@ enum On {
 /// The list of the pages: those that belong together, under a name.
 const LIST: [(Name, &[Window]); 3] = [
     (|texts| texts.learn, &[Window::Say, Window::News]),
-    (
-        |texts| texts.yours,
-        &[Window::MyWords, Window::Shortcuts, Window::History],
-    ),
+    (|texts| texts.yours, &[Window::Knows, Window::History]),
     (
         |texts| texts.settings,
         &[Window::General, Window::BeforeItActs, Window::Privacy],
@@ -70,10 +66,9 @@ impl Window {
     /// Another page is another line here, and its place in `LIST`.
     fn listed(self) -> Option<Listed> {
         let listed: Listed = match self {
-            Window::Say => (Sign::Spark, |texts| texts.say, On::One(say::page)),
-            Window::News => (Sign::Gift, |texts| texts.news, On::One(news::page)),
-            Window::MyWords => (Sign::Words, |texts| texts.my_words, On::One(my_words::page)),
-            Window::Shortcuts => (Sign::Shortcuts, |texts| texts.shortcuts, On::One(shortcuts::page)),
+            Window::Say => (Sign::Spark, |texts| texts.say, On::More(say::body)),
+            Window::News => (Sign::Gift, |texts| texts.news, On::More(news::body)),
+            Window::Knows => (Sign::Words, |texts| texts.knows, On::More(knows::body)),
             Window::History => (Sign::History, |texts| texts.history, On::More(history::body)),
             Window::General => (Sign::Microphone, |texts| texts.general, On::One(general::page)),
             Window::BeforeItActs => (Sign::Timer, |texts| texts.before_it_acts, On::One(before_it_acts::page)),
@@ -84,15 +79,36 @@ impl Window {
     }
 
     /// At the other end of its title.
-    fn beside(self, view: &View, own: &Own) -> Option<Control> {
+    fn beside(self, view: &View, own: &Own) -> Vec<Control> {
         let texts = &texts(view.shown_in).window;
         match self {
             Window::Say => {
                 let typed = |text, own: &mut Own| own.say = text;
-                Some(search(&own.say, texts.search, typed).named(texts.search_say))
+                vec![search(&own.say, texts.search, typed).named(texts.search_say)]
             }
-            Window::History => Some(history::beside(view, own)),
-            Window::Privacy => privacy::beside(view, own),
+            Window::Knows => knows::beside(view, own),
+            Window::History => history::beside(view, own).into_iter().collect(),
+            _ => vec![],
+        }
+    }
+
+    /// Before its title: from what they have opened there to all of it.
+    fn back(self, view: &View, own: &Own) -> Option<Control> {
+        match self {
+            Window::Say => say::back(view, own),
+            Window::Knows => knows::back(view, own),
+            Window::History => history::back(view, own),
+            Window::Privacy => privacy::back(view, own),
+            _ => None,
+        }
+    }
+
+    /// What they look for there goes, if there is anything.
+    fn clears(self, own: &Own) -> Option<Do<()>> {
+        match self {
+            Window::Say if !own.say.is_empty() => Some(Do::new(|(), own| own.say.clear())),
+            Window::Knows => knows::leave(own),
+            Window::History if !own.search.is_empty() => Some(Do::new(|(), own| own.search.clear())),
             _ => None,
         }
     }
@@ -139,7 +155,7 @@ pub enum Pages {
     Box(Page),
     Repeats(Page),
     FirstSteps(Page),
-    Looked(Looked),
+    Looked(Box<Looked>),
 }
 
 /// The window with the list, and the page of it that they look at.
@@ -152,12 +168,19 @@ pub struct Looked {
     pub foot: Page,
     /// The title, and what stands at its other end.
     pub head: Page,
+    /// The button before the title, while something of the page is open.
+    pub back: Option<Control>,
+    /// What Esc does. `None`: it closes the window.
+    pub leave: Option<Do<()>>,
     pub body: Body,
 }
 
 pub enum Body {
     /// One scrolls it when it is long.
     Page(Page),
+    Plate(Plate),
+    Tiles(Tiles),
+    Cards(Cards),
     /// So many rows that only those one sees are made, and what stays in sight under
     /// them.
     Long {
@@ -172,16 +195,20 @@ impl Looked {
     fn of(window: Window, (_, name, on): Listed, view: &View, own: &Own) -> Looked {
         let texts = &texts(view.shown_in).window;
         let title = window.title(name, texts, own);
-        let row = match window.beside(view, own) {
-            Some(beside) => head(title).with(beside),
-            None => head(title),
-        };
+        let row = window.beside(view, own).into_iter().fold(head(title), Row::with);
+        let back = window.back(view, own);
+        let goes_back = back.as_ref().and_then(|back| match &back.kind {
+            Kind::Button { press, .. } => Some(press.clone()),
+            _ => None,
+        });
         Looked {
             window,
             title,
             list: (texts.pages, groups(texts, window)),
             foot: version::foot(view),
             head: Page::from([row]),
+            back,
+            leave: window.clears(own).or(goes_back),
             body: match on {
                 On::One(page) => Body::Page(page(view, own)),
                 On::More(body) => body(view, own),
@@ -224,7 +251,7 @@ impl Shown {
             Shown::Window(window) => window,
         };
         match window.listed() {
-            Some(listed) => Pages::Looked(Looked::of(window, listed, view, own)),
+            Some(listed) => Pages::Looked(Box::new(Looked::of(window, listed, view, own))),
             None => Pages::FirstSteps(first_steps::page(view, own)),
         }
     }
@@ -253,7 +280,8 @@ mod tests {
 
     use super::*;
     use crate::own::Todo;
-    use crate::testing::samples::ready;
+    use crate::page::Kind;
+    use crate::testing::samples::{ready, with_cards};
 
     fn listed() -> Vec<Window> {
         LIST.iter().flat_map(|(_, pages)| pages.to_vec()).collect()
@@ -261,7 +289,7 @@ mod tests {
 
     fn looked(window: Window, view: &View, own: &Own) -> Looked {
         match Shown::Window(window).pages(view, own) {
-            Pages::Looked(looked) => looked,
+            Pages::Looked(looked) => *looked,
             _ => panic!("{window:?} is in the list"),
         }
     }
@@ -307,12 +335,17 @@ mod tests {
     }
 
     #[test]
-    fn two_pages_have_a_field_to_look_for_something_beside_their_title() {
-        let (view, mut own) = (ready(), Own::default());
+    fn three_pages_have_a_field_to_look_for_something_beside_their_title() {
+        let view = with_cards(&[["Marta", "", "", "My partner"]], 0);
+        let mut own = Own::default();
         for window in listed() {
             let head = looked(window, &view, &own).head;
-            let has_one = matches!(window, Window::Say | Window::History);
-            assert_eq!(head.0[0].controls.len(), usize::from(has_one), "{window:?}");
+            let fields = head.0[0]
+                .controls
+                .iter()
+                .filter(|one| matches!(one.kind, Kind::Field { .. }));
+            let has_one = matches!(window, Window::Say | Window::Knows | Window::History);
+            assert_eq!(fields.count(), usize::from(has_one), "{window:?}");
         }
         let head = looked(Window::Say, &view, &own).head;
         head.write("Search what you can say", "the volume", &mut own);

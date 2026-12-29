@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 
 use dardo_language::texts;
 use dardo_protocol::Label;
-use dardo_protocol::brain::{DrawEvent, PlanUpdated, StepState};
+use dardo_protocol::brain::{DrawEvent, KnowHow, PlanUpdated, StepState};
 use dardo_system::Point;
 use tokio::sync::watch;
 
@@ -25,6 +25,7 @@ use crate::keys::Keys;
 use crate::list::Part;
 use crate::mood::{Mood, Moods};
 use crate::notice::{Notice, Stops};
+use crate::offer::Offer;
 #[cfg(target_os = "macos")]
 use crate::paint::fits;
 use crate::payment::Paying;
@@ -69,6 +70,7 @@ impl Stage {
             paying: None,
             bubble: None,
             hint: None,
+            offer: None,
             plan: None,
             closed_plans: BTreeSet::new(),
             to_do: None,
@@ -276,9 +278,9 @@ impl Stage {
     }
 
     /// Dardo has kept this for the user: "Saved: My birthday is 14 March". They see `first` for a moment before, as
-    /// "Saving", and all of it goes by itself.
-    pub fn kept(&mut self, first: &str, what: &str, now: Instant) {
-        self.again("", what, None, Moment::Kept(first), now);
+    /// "Saving", and all of it goes by itself. A press on it opens `opens`, a window of Dardo by its name.
+    pub fn kept(&mut self, first: &str, what: &str, opens: &str, now: Instant) {
+        self.again("", what, Some(opens), Moment::Kept(first), now);
     }
 
     fn again(&mut self, id: &str, what: &str, app: Option<&str>, moment: Moment<'_>, now: Instant) {
@@ -515,8 +517,43 @@ impl Stage {
             for question in [&mut scene.question, &mut scene.letter].into_iter().flatten() {
                 question.talk(talks, now);
             }
+            if let Some(offer) = &mut scene.offer {
+                offer.talk(talks, now);
+            }
             holds(scene) != was_held
         });
+    }
+
+    /// Whether to keep what they said: "Is Marta your partner?". It comes once nothing else is beside
+    /// the companion, and goes by itself. `yes`: what its button says.
+    pub fn offer(&mut self, question: &str, yes: &'static str) {
+        let offer = Offer::new(question, yes);
+        self.change(|scene| scene.offer = Some(offer));
+    }
+
+    /// Until something may become of it, in [`Stage::offer_goes_on`]. `None`: there is none, or its
+    /// time stands still.
+    pub fn offer_left(&self, now: Instant) -> Option<Duration> {
+        let scene = self.scene.borrow();
+        let offer = scene.offer.as_ref()?;
+        offer.left(scene.has_room_for_offer(now), now)
+    }
+
+    /// It comes now, or its time is over. `None`: neither.
+    pub fn offer_goes_on(&mut self, now: Instant) -> Option<KnowHow> {
+        let is_time = self.offer_left(now)?.is_zero();
+        let is_there = self.scene.borrow().offer.as_ref()?.since().is_some();
+        self.change(|scene| match &mut scene.offer {
+            Some(offer) if is_time && !is_there => offer.comes(now),
+            offer if is_time => *offer = None,
+            _ => {}
+        });
+        is_time.then_some(if is_there { KnowHow::Gone } else { KnowHow::Shown })
+    }
+
+    /// Nobody asks them that any more.
+    pub fn leave_offer(&mut self) {
+        self.change(|scene| scene.offer = None);
     }
 
     /// Nobody heard what they said to the question, and its card says why: nothing else shows
@@ -689,6 +726,10 @@ impl Stage {
                 self.change(|scene| scene.consent.iter_mut().for_each(|consent| consent.tick(*is_on, now)));
                 None
             }
+            Touch::Offer(_) => {
+                self.leave_offer();
+                None
+            }
             Touch::Over(on) => {
                 let answer = match on {
                     Some(Waits::Answer(number)) => Some(*number),
@@ -803,6 +844,61 @@ mod tests {
         assert_eq!(seen(&world, 93_400), (None, None));
     }
 
+    /// The app looks as often as the stage wants it to, and hears what becomes of the line.
+    #[test]
+    fn they_are_asked_whether_to_keep_something_once_they_have_read_the_rest() {
+        let mut world = World::new();
+        let offer = |world: &World, ms: u64| world.scene().read(world.at(ms)).offer;
+        let ms = |ms: u64| Some(Duration::from_millis(ms));
+        assert_eq!(world.stage.offer_left(world.start), None);
+        world.stage.say("Done.", world.start);
+        world.stage.offer("Is Marta your partner?", "Remember it");
+        assert_eq!(world.stage.offer_left(world.at(1000)), ms(250));
+        assert_eq!(world.stage.offer_goes_on(world.at(1250)), None, "they still read that");
+        assert_eq!(offer(&world, 1250), None);
+        // Whoever has to do something reads that all the time.
+        world.stage.hint(Some("Turn on Dardo"), world.start);
+        assert_eq!(world.stage.offer_left(world.at(5000)), ms(0));
+        assert_eq!(world.stage.offer_goes_on(world.at(5000)), Some(KnowHow::Shown));
+        let there = Some(("Is Marta your partner?".to_owned(), "Remember it"));
+        assert_eq!(offer(&world, 5000), there);
+        assert_eq!(world.stage.offer_left(world.at(6000)), ms(7000));
+        assert_eq!(world.stage.offer_goes_on(world.at(6000)), None);
+        // What they say stands in its place while it is heard, and may be their yes.
+        world.stage.hold(true, world.at(12_000));
+        world.stage.transcript("mm-hmm", world.at(12_500));
+        assert_eq!(offer(&world, 12_500), None);
+        assert_eq!(world.stage.offer_left(world.at(40_000)), None);
+        world.stage.hold(false, world.at(40_000));
+        assert_eq!(offer(&world, 40_000), there);
+        assert_eq!(world.stage.offer_left(world.at(40_000)), ms(1000));
+        assert_eq!(world.stage.offer_goes_on(world.at(41_000)), Some(KnowHow::Gone));
+        assert_eq!(
+            (offer(&world, 41_000), world.stage.offer_left(world.at(41_000))),
+            (None, None)
+        );
+    }
+
+    #[test]
+    fn whoever_answers_the_line_or_is_asked_something_else_sees_it_no_more() {
+        let mut world = World::new();
+        let offer = |world: &World, ms: u64| world.scene().read(world.at(ms)).offer.is_some();
+        world.stage.offer("Is Marta your partner?", "Remember it");
+        assert_eq!(world.stage.offer_goes_on(world.start), Some(KnowHow::Shown));
+        world.stage.touched(&Touch::Offer(KnowHow::Yes), world.at(1000));
+        assert!(!offer(&world, 1000));
+        world.stage.offer("Is Marta your partner?", "Remember it");
+        world.stage.ask("Press Send?", Duration::from_secs(5), world.at(2000));
+        assert_eq!(world.stage.offer_goes_on(world.at(2000)), None, "one thing at a time");
+        world.stage.answered(false, world.at(3000));
+        assert_eq!(world.stage.offer_goes_on(world.at(3000)), Some(KnowHow::Shown));
+        world.stage.ask("Press Send?", Duration::from_secs(5), world.at(4000));
+        assert!(!offer(&world, 4000));
+        world.stage.leave_offer();
+        world.stage.answered(false, world.at(5000));
+        assert!(!offer(&world, 5000));
+    }
+
     #[test]
     fn what_it_has_found_goes_when_they_close_it_or_want_to_see_it() {
         let ways: [fn(&mut World); 3] = [
@@ -896,6 +992,7 @@ mod tests {
 
     #[test]
     fn what_dardo_has_kept_is_there_for_a_moment_and_covers_nothing_for_good() {
+        const ALL: &str = "Dardo knows";
         let mut world = World::new();
         let seen = |world: &World, ms: u64| {
             let read = world.scene().read(world.at(ms));
@@ -903,13 +1000,13 @@ mod tests {
         };
         let [walks, runs, ada] = ["Saved: I walk", "Saved: I run", "Ada has written"].map(|says| Some(says.to_owned()));
         world.stage.found("r_1", "Ada has written", None, false, world.start);
-        world.stage.kept("Saving", "Saved: I walk", world.at(1000));
+        world.stage.kept("Saving", "Saved: I walk", ALL, world.at(1000));
         assert_eq!(seen(&world, 5899), [walks, None]);
         assert_eq!(seen(&world, 5900), [None, ada.clone()]);
         world.stage.touched(&Touch::DismissFound, world.at(6000));
-        world.stage.kept("Saving", "Saved: I walk", world.at(7000));
+        world.stage.kept("Saving", "Saved: I walk", ALL, world.at(7000));
         assert!(!world.stage.is_read(world.at(7500)), "nobody has to wait for that");
-        world.stage.kept("Saving", "Saved: I run", world.at(8000));
+        world.stage.kept("Saving", "Saved: I run", ALL, world.at(8000));
         assert_eq!(seen(&world, 8000), [runs, None], "the next one takes its place");
         assert_eq!(seen(&world, 12_900), [None, None], "and nothing comes after it");
     }
@@ -1305,7 +1402,7 @@ mod tests {
             Some(Says::Question(question)) => Some(question.asks.about.clone()),
             Some(Says::Notice(notice)) => Some(notice.about.clone()),
             Some(Says::Letter(letter)) => Some(letter.asks.about.clone()),
-            Some(Says::Payment(..)) | None => None,
+            Some(Says::Payment(..) | Says::Offer(_)) | None => None,
         };
         assert_eq!(words(&world).as_deref(), Some("No connection"));
         world.stage.say("I cannot reach the brain. Is it on?", world.start);

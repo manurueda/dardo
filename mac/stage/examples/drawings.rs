@@ -136,7 +136,8 @@ mod pictures {
         /// Dardo has kept it for them.
         fn kept(&mut self, what: &str) {
             let texts = &spanish().texts().knows;
-            self.stage.kept(texts.saving, &texts.saved(what), self.start);
+            self.stage
+                .kept(texts.saving, &texts.saved(what), "Dardo knows", self.start);
         }
 
         fn found(&mut self, what: &str, app: Option<&str>) {
@@ -231,7 +232,7 @@ mod pictures {
     type Story<'a> = (&'a str, u64, Tell<'a>);
     type Tell<'a> = &'a dyn Fn(&mut World);
 
-    const COMPANION: [Story; 33] = [
+    const COMPANION: [Story; 35] = [
         ("idle", 0, &|_| {}),
         ("ready", 0, &|world| world.ready()),
         // They have just let go.
@@ -316,6 +317,15 @@ mod pictures {
                 is_theirs: true,
             };
             world.stage.ask(asks, Duration::from_secs(180), world.start);
+        }),
+        ("offer", 1000, &|world| {
+            world.stage.offer("¿Marta es tu socia?", "Apúntalo");
+            world.stage.offer_goes_on(world.start);
+        }),
+        ("offer-long", 1000, &|world| {
+            let question = "¿Marta lleva las cuentas del estudio y contesta por WhatsApp?";
+            world.stage.offer(question, "Apúntalo");
+            world.stage.offer_goes_on(world.start);
         }),
         ("notice", 1000, &|world| {
             world.stage.label(Label::Working, world.start);
@@ -755,6 +765,7 @@ mod pictures {
             world.stage.kept(
                 "\u{62d}\u{641}\u{638}",
                 "\u{62a}\u{645} \u{627}\u{644}\u{62d}\u{641}\u{638}: Ada",
+                "Dardo knows",
                 world.start,
             );
         }),

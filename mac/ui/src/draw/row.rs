@@ -17,13 +17,17 @@ use super::ground::Place;
 use super::letter::letter;
 use super::lines::Lines;
 use super::look::INK;
+use super::make::OUT;
 use super::photo::photo;
 use super::private::keep_private;
+use super::still::StillView;
 use super::target::{Act, Target};
 use super::words::{Label, Setting};
 use super::{keys, marks, round, services, signs};
 use crate::page::{Control, Do, Gap, Ground, Kind, Look, Mark, Row, Service, Sign, Style};
 
+/// The names of what one writes stand in a column that is so wide.
+const COLUMN: f64 = 118.0;
 /// Over and under a sentence, so that one of a single line is as high as any
 /// other row.
 const LIFT: f64 = 4.0;
@@ -32,7 +36,11 @@ const ROOMY: f64 = 40.0;
 /// Of the sign before the words.
 pub const SIGN: f64 = 18.0;
 /// So much farther in the words begin that stand after one, or under those.
-pub const IN: f64 = SIGN + 12.0;
+pub const IN: f64 = SIGN + GAP;
+
+/// The column with when something came, and what is over its words: they stand beside larger ones.
+const DATED: f64 = 192.0;
+const DATED_AIR: f64 = 2.5;
 
 /// The room of a row, and what of it stays free at both ends.
 #[derive(Clone, Copy)]
@@ -52,6 +60,7 @@ pub struct RowView {
     note: Retained<Label>,
     mark: Option<Retained<Drawn>>,
     round: Option<Retained<Drawn>>,
+    dated: Option<Retained<Label>>,
     controls: Vec<ControlView>,
     /// Of one with several controls.
     lines: Option<Lines>,
@@ -71,10 +80,13 @@ impl RowView {
         let sign = row.sign.filter(|_| row.press.is_none());
         let is_in = sign.is_some() || row.service.is_some() || row.round.is_some() || row.is_under;
         let further = if is_in { IN } else { 0.0 };
+        let further = further + if row.dated.is_some() { DATED } else { 0.0 };
         let inside = room.width - 2.0 * room.pad - further;
         // Without words a field takes the line, and all others stand at its right edge.
-        let widest = (row.controls.iter().position(stretches)).filter(|_| row.words.is_empty());
-        let alone = widest.filter(|_| row.controls.len() == 1).map(|_| inside);
+        let widest = (row.controls.iter().position(stretches)).filter(|_| row.words.is_empty() || row.is_part);
+        let after_a_name = if row.is_part { OUT - COLUMN } else { 0.0 };
+        let alone = widest.filter(|_| row.controls.len() == 1);
+        let alone = alone.map(|_| inside + after_a_name);
         let controls = row.controls.iter().enumerate().map(|(place, control)| {
             let room = (widest == Some(place)).then_some(inside - HEIGHT - GAP);
             ControlView::new(control.clone(), alone.or(room), act, mtm)
@@ -88,6 +100,14 @@ impl RowView {
             keep_private(words.view());
         }
         let note = Label::note(!row.is_cut, inside, mtm);
+        let dated = row.dated.as_ref().map(|_| {
+            let setting = Setting::of(Style::Label).wrapped(true);
+            let when = Label::new(setting, DATED_AIR, DATED - GAP, mtm);
+            when.widthAnchor().constraintEqualToConstant(DATED).setActive(true);
+            line.addArrangedSubview(&when);
+            line.setCustomSpacing_afterView(0.0, &when);
+            when
+        });
         if let Some(sign) = sign {
             let sign = signed(sign, mtm);
             line.addArrangedSubview(&sign);
@@ -114,6 +134,12 @@ impl RowView {
             hug(words.view(), 1.0);
             resist(words.view(), 250.0);
             line.addArrangedSubview(words.view());
+        }
+        if row.is_part {
+            line.addArrangedSubview(words.view());
+            line.setCustomSpacing_afterView(0.0, words.view());
+            let column = words.view().widthAnchor().constraintEqualToConstant(COLUMN);
+            column.setActive(true);
         }
         let then = row.keys.as_ref().map(|(keys, heard)| {
             // What is after them has the room that is left, and is cut first.
@@ -192,6 +218,7 @@ impl RowView {
             note,
             mark,
             round,
+            dated,
             controls,
             lines,
         };
@@ -223,6 +250,9 @@ impl RowView {
         }
         if let Some(then) = &self.then {
             then.say(&row.then);
+        }
+        if let (Some(dated), Some(when)) = (&self.dated, &row.dated) {
+            dated.say(when);
         }
         let note = match &self.words {
             Said::Words(words) => {
@@ -300,11 +330,11 @@ impl RowView {
             let is_whole = row.press.is_some();
             (
                 (row.ground, row.style, row.gap == Gap::None),
-                (row.wraps, row.is_cut, row.leads, row.is_roomy),
+                (row.wraps, row.is_cut, row.leads, row.is_roomy, row.is_part, row.is_foot),
                 (row.sign, row.service, row.round.is_some(), row.is_under, row.is_private),
                 // Which one it is changes nothing, but for the room of a dart.
                 row.mark.filter(|_| !is_whole).map(|mark| matches!(mark, Mark::Dart(_))),
-                row.words.is_empty(),
+                (row.words.is_empty(), row.dated.is_some()),
                 is_whole,
                 row.controls.len(),
             )
@@ -335,6 +365,11 @@ impl RowView {
     /// What one writes in, if there is such a place in it.
     pub fn field(&self) -> Option<Retained<NSTextField>> {
         self.controls.iter().find_map(ControlView::field)
+    }
+
+    pub fn still(&self) -> Option<Retained<StillView>> {
+        let mut views = self.controls.iter().map(|control| control.view.clone());
+        views.find_map(|view| view.downcast().ok())
     }
 
     pub fn place(&self) -> Place {
@@ -395,7 +430,7 @@ fn is_way_on(row: &Row) -> bool {
 
 /// The name of a page and what stands at the other end of it, where the plates end.
 fn is_head(row: &Row) -> bool {
-    row.style == Style::Title && !row.controls.is_empty()
+    row.style == Style::Head && !row.controls.is_empty()
 }
 
 /// From the mark to what stands beside it.
@@ -449,10 +484,22 @@ fn served_by(service: Service, mtm: MainThreadMarker) -> Retained<Drawn> {
     view
 }
 
+/// It begins where the words of a page do, or a little before, and is as high as it needs.
+fn is_all_of_it(control: &Control) -> bool {
+    matches!(control.kind, Kind::Phrase(_) | Kind::Still(_))
+}
+
 /// A field on the window itself is as wide as the plates.
 fn room_of(row: &Row, room: Room) -> Room {
-    let is_field = row.ground == Ground::Window && row.words.is_empty() && row.controls.iter().any(stretches);
-    let pad = if is_field { 0.0 } else { room.pad };
+    let is_wide = |control: &Control| stretches(control) && !is_all_of_it(control);
+    let is_field = row.ground == Ground::Window && row.words.is_empty() && row.controls.iter().any(is_wide);
+    let writes = |control: &Control| matches!(control.kind, Kind::Writes { .. });
+    let pad = match row.words.is_empty() && row.controls.iter().any(writes) {
+        // The words in it begin where all others do.
+        true => room.pad - OUT,
+        false if is_field => 0.0,
+        false => room.pad,
+    };
     Room { pad, ..room }
 }
 
@@ -461,10 +508,12 @@ fn line(row: &Row, room: Room, mtm: MainThreadMarker) -> Retained<NSStackView> {
     line.setOrientation(NSUserInterfaceLayoutOrientation::Horizontal);
     line.setSpacing(GAP);
     // What stands beside a sentence is in the middle of it.
-    line.setAlignment(match row.wraps && row.controls.is_empty() && !row.is_roomy {
-        true => NSLayoutAttribute::Top,
-        false => NSLayoutAttribute::CenterY,
-    });
+    line.setAlignment(
+        match row.wraps && row.controls.is_empty() && !row.is_roomy || row.dated.is_some() {
+            true => NSLayoutAttribute::Top,
+            false => NSLayoutAttribute::CenterY,
+        },
+    );
     let lift = if row.wraps && row.style == Style::Body {
         LIFT
     } else {
@@ -474,12 +523,15 @@ fn line(row: &Row, room: Room, mtm: MainThreadMarker) -> Retained<NSStackView> {
         top: lift,
         left: room.pad + if row.is_under { IN } else { 0.0 },
         bottom: lift,
-        right: if is_way_on(row) || is_head(row) { 0.0 } else { room.pad },
+        right: match is_way_on(row) || is_head(row) || row.is_foot {
+            true => 0.0,
+            false if row.is_part => room.pad - OUT,
+            false => room.pad,
+        },
     });
-    let is_phrase = |control: &Control| matches!(control.kind, Kind::Phrase(_));
     let is_drawn = row.picture.is_some() || row.letter.is_some();
     // What is asked is as high without its button, while it comes.
-    if (!row.wraps || row.is_roomy) && !is_small(row) && !row.controls.iter().any(is_phrase) && !is_drawn {
+    if (!row.wraps || row.is_roomy) && !is_small(row) && !row.controls.iter().any(is_all_of_it) && !is_drawn {
         let high = if row.is_roomy { ROOMY } else { HEIGHT };
         let height = line.heightAnchor().constraintGreaterThanOrEqualToConstant(high);
         height.setActive(true);

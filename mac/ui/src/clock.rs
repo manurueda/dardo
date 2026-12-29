@@ -1,7 +1,7 @@
 //! Times in words, for whoever looks at them now.
 
 use dardo_app::words::how_often;
-use dardo_language::{Texts, Written, texts};
+use dardo_language::{Date, Texts, Written, texts};
 
 const DAY: f64 = 86_400.0;
 
@@ -49,8 +49,19 @@ impl Clock {
 
     /// For whoever reads it on another day.
     pub fn date_name(&self, then: f64) -> String {
-        let (day, month) = day_and_month(self.date(then));
-        self.texts().writing.short_date(day, month)
+        let Date { day, month, .. } = date_of(self.date(then));
+        self.texts().writing.short_date(day.into(), usize::from(month) - 1)
+    }
+
+    /// In a sentence: "December 22", and with its year when that is another one.
+    pub fn long_date(&self, then: f64) -> String {
+        let Date { year, month, day } = date_of(self.date(then));
+        let year = (year != self.this_day().year).then_some(year);
+        self.texts().writing.date(day, month, year)
+    }
+
+    pub fn this_day(&self) -> Date {
+        date_of(self.today())
     }
 
     pub fn time(&self, then: f64) -> String {
@@ -65,6 +76,12 @@ impl Clock {
         let day = (date != self.today()).then(|| (date + 3).rem_euclid(7) as usize);
         self.texts()
             .until(day, self.hour_and_minute(then), self.is_twelve_hours)
+    }
+
+    /// "Used today at 15:04".
+    pub fn used_today(&self, then: f64) -> String {
+        self.texts()
+            .used_today(self.hour_and_minute(then), self.is_twelve_hours)
     }
 
     /// How long something was.
@@ -131,16 +148,21 @@ impl Clock {
     }
 }
 
-/// The month from 0. Counted in years that begin in March, so the leap day is the
-/// last one.
-fn day_and_month(date: i64) -> (i64, usize) {
+/// `days`: since 1970. Counted in years that begin in March, so the leap day is the last one.
+fn date_of(days: i64) -> Date {
     const FOUR_CENTURIES: i64 = 146_097;
-    let day = (date + 719_468).rem_euclid(FOUR_CENTURIES);
+    let since = days + 719_468;
+    let (centuries, day) = (since.div_euclid(FOUR_CENTURIES), since.rem_euclid(FOUR_CENTURIES));
     let year = (day - day / 1460 + day / 36_524 - day / (FOUR_CENTURIES - 1)) / 365;
     let day = day - (365 * year + year / 4 - year / 100);
     let month = (5 * day + 2) / 153;
     let day = day - (153 * month + 2) / 5 + 1;
-    (day, (month as usize + 2) % 12)
+    let is_in_the_next = month >= 10;
+    Date {
+        year: 400 * centuries + year + i64::from(is_in_the_next),
+        month: if is_in_the_next { month - 9 } else { month + 3 } as u8,
+        day: day as u8,
+    }
 }
 
 #[cfg(test)]
@@ -290,5 +312,14 @@ mod tests {
             let name = madrid().date_name(date as f64 * DAY);
             assert_eq!(name, format!("{month} {day}"));
         }
+    }
+
+    #[test]
+    fn a_day_in_a_sentence_has_its_year_when_that_is_another_one() {
+        assert_eq!(madrid().this_day().to_string(), "2026-12-22");
+        let (new_year, eve) = (NOW - 355.0 * DAY, NOW - 356.0 * DAY);
+        let read = [madrid(), in_spanish(madrid())].map(|clock| [new_year, eve].map(|day| clock.long_date(day)));
+        assert_eq!(read[0], ["January 1", "December 31, 2025"]);
+        assert_eq!(read[1], ["1 de enero", "31 de diciembre de 2025"]);
     }
 }

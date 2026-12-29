@@ -6,10 +6,7 @@ use std::rc::{Rc, Weak};
 use dardo_kernel::job::unless;
 use dardo_kernel::model::Space;
 use dardo_kernel::{Conversation, Frame, ModelError, StreamTiming, egress};
-use dardo_live::{
-    Answer, Errand, Past, Reaches, after_the_end, for_ears, for_space, instructions, instructions_with_cards,
-    with_a_way_to_tell,
-};
+use dardo_live::{Answer, Errand, Past, Reaches, after_the_end, for_ears, for_space, instructions, with_a_way_to_tell};
 use dardo_planner::{Briefing, Outcome};
 use dardo_protocol::{Label, Mode};
 use futures_util::StreamExt;
@@ -47,12 +44,7 @@ impl Planning {
         let is_unheard = is_of_a_program && *aloud.lock();
         let ready = if is_unheard { None } else { self.next.take() };
         ready.or_else(|| {
-            let told = if place.config.cards {
-                instructions_with_cards
-            } else {
-                instructions
-            };
-            let text = told(place.terms.platform, Reaches::AsRequest);
+            let text = instructions(place.terms.platform, Reaches::AsRequest);
             let text = match place.terms.can("tell") {
                 true => with_a_way_to_tell(&text),
                 false => text,
@@ -479,6 +471,28 @@ mod tests {
             let told = model.prompt(1);
             assert_eq!(told.contains("only the user changes"), is_refused, "{told}");
             assert_eq!(told.contains("Call Ana"), !is_refused, "{told}");
+        }
+    }
+
+    /// Its next picture would show them all of it.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn no_window_shows_another_program_what_dardo_knows() {
+        const OPENS: &str = "open \"Dardo knows Ana\"";
+        for (asked, lines) in [
+            (None, vec![OPENS]),
+            (Some(AskedFor::by_a_program("Claude Code")), vec![]),
+        ] {
+            let is_refused = asked.is_some();
+            let (world, model) = world("drive", [OPENS, "DONE"]);
+            let wanted = Wanted {
+                asked,
+                ..typed("what do you know about Ana?")
+            };
+            ask(&world, wanted).await;
+            assert_eq!(world.app.lines(), lines);
+            assert!(world.app.heard("confirm.request").is_empty(), "nobody is asked");
+            let told = model.prompt(1);
+            assert_eq!(told.contains("is for the user alone"), is_refused, "{told}");
         }
     }
 

@@ -17,6 +17,8 @@ pub(crate) enum Button {
     Cancel,
     /// What they say is wrong goes to who makes the app.
     Send,
+    /// What they are asked to have kept.
+    Keep,
 }
 
 /// A button on the glass.

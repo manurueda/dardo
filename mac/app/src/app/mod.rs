@@ -14,11 +14,13 @@ mod glance;
 mod hearing;
 mod internet;
 mod kept;
+mod knowing;
 mod left;
 mod letters;
 mod lights;
 mod limits;
 mod live;
+mod offering;
 mod patience;
 mod pause;
 mod programs;
@@ -48,11 +50,11 @@ use std::io;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use dardo_data::{AppCheck, Lack, Recordings, today};
+use dardo_data::{AppCheck, Lack, Recordings};
 use dardo_eyes::Hold;
 use dardo_kernel::Account;
 use dardo_kernel::job::Job;
-use dardo_knows::{Knows, given};
+use dardo_knows::Knows;
 use dardo_language::{Failed, Texts};
 use dardo_lines::itself::KNOWS;
 use dardo_protocol::NackScope;
@@ -73,7 +75,7 @@ use crate::errands::Errands;
 use crate::light::Light;
 use crate::memory::Memory;
 use crate::microphone::{self, Microphone};
-use crate::mind::{Learned, Mind, Thinker};
+use crate::mind::{Mind, Thinker};
 use crate::notice::Notice;
 use crate::open::{self, Open};
 use crate::orders::Orders;
@@ -92,6 +94,7 @@ use behind::Behind;
 use diary::Noted;
 use glance::Glance;
 use live::{Live, Setback};
+use offering::Line;
 use patience::Patience;
 use session::Broken;
 use signing_in::SignedOut;
@@ -145,6 +148,8 @@ struct App {
     memory: Memory,
     /// With what they told it to remember, once they keep cards and want a memory.
     knows: Option<Knows>,
+    /// Whether to keep what they said: they are asked, or soon will be.
+    offer: Option<Line>,
     /// Of what they said or wrote last: it answers them in it. What it shows by
     /// itself is in the language of the windows, see [`App::shown`].
     tongue: Tongue,
@@ -370,7 +375,7 @@ impl App {
         let some_apps_only = checked.is_some_and(|(check, _)| check.some_apps_only);
         let memory = Memory::load(&memory_file(&ports.places));
         let mut tongue = Tongue::reading(view.settings.shown_in.as_deref(), &ports.mac.languages());
-        tongue.hears(&memory.kept().join(" "));
+        tongue.hears(&memory.not_in_knows().unwrap_or_default().join(" "));
         tongue.hears(&known(&ports.places, &view.settings));
         tongue.hears(&memory.context());
         let (welcomed, known) = (view.settings.welcomed, view.settings.known_news);
@@ -385,6 +390,7 @@ impl App {
             pictured: None,
             memory,
             knows: None,
+            offer: None,
             recordings: Recordings::in_folder(ports.places.folder.join("voice")),
             usage,
             asking: Asking::default(),
@@ -477,6 +483,8 @@ impl App {
             }
         }
         self.leave().await;
+        // Whoever quits has perhaps just told it something.
+        self.learns_of_them();
         self.ports.updates.settled();
         self.end_diary();
     }
@@ -518,6 +526,7 @@ impl App {
             Wish::Again => self.try_again(),
             Wish::Agree(yes) => self.agree(yes),
             Wish::Change(change) => self.change(change),
+            Wish::Know(change) => self.change_what_it_knows(change),
             Wish::Bring(provider) => self.bring(provider),
             Wish::AddToClaude => self.add_to_claude(),
             Wish::SeeOffers => self.look_at_offers(),
@@ -548,34 +557,15 @@ impl App {
     /// Makes what there is what the user wants.
     async fn settle(&mut self) {
         // Whoever has a session looks when they want something, and what they typed waits for this.
-        if self.open.is_none() || self.wants.request.is_some() {
+        if self.open.is_none() || self.wants.request.is_some() || self.knows.is_none() {
             self.look_in_their_file();
         }
-        self.follow_a_clean_slate();
-        if let Some(Learned {
-            words,
-            shortcuts,
-            to_do,
-            remembered,
-        }) = self.mind.learned()
-        {
-            self.change(|settings| (settings.words, settings.shortcuts, settings.to_do) = (words, shortcuts, to_do));
-            self.keep(remembered);
-        }
+        let known = self.learns_of_them();
         *self.mind.tongue.lock() = self.tongue;
         *self.mind.shown.lock() = self.view.shown_in;
         *self.mind.aloud.lock() = self.view.settings.speaks;
-        match &mut self.knows {
-            Some(knows) if self.view.settings.memory => {
-                let asleep = knows.asleep(self.mind.needed(), today());
-                let known = given(knows.book(), today());
-                self.mind.choose_with_cards(&self.view.settings, known, asleep);
-            }
-            _ => {
-                let remembered = self.view.settings.memory.then(|| self.memory.kept());
-                self.mind.choose(&self.view.settings, remembered);
-            }
-        }
+        self.mind.choose(&self.view.settings, known);
+
         let plan = self.plan();
         let goes_on = self.open.as_mut().zip(plan.as_ref());
         if !goes_on.is_some_and(|(open, plan)| open.follow(plan)) {
@@ -737,7 +727,7 @@ fn tasks_file(places: &Places) -> PathBuf {
     places.folder.join("tasks.json")
 }
 
-/// With what they told it to remember, once they keep cards.
+/// With what they told it to remember.
 fn knows_file(places: &Places) -> PathBuf {
     places.folder.join(KNOWS)
 }

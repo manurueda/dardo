@@ -710,7 +710,7 @@ Fragen
 
 **Welche Sprachen versteht er?** Vierzehn: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Portugiesisch, Niederländisch, Polnisch, Griechisch, Arabisch, Vietnamesisch, Chinesisch, Japanisch und Koreanisch. Kurze Aufträge, „ja“, „nein“ und „stopp“ brauchen in keiner davon Claude. Ich rede den ganzen Tag Englisch und Spanisch mit ihm. In den anderen zwölf hat er bisher nur [Computerstimmen]({root}BENCHMARKS.md#short-orders-in-other-languages) gehört (die Seite dazu ist auf Englisch), also erzähl mir, wie er mit deiner zurechtkommt. Seine Fenster gibt es in {windows} Sprachen: in der von deinem Mac oder in der, die du in den Einstellungen wählst.
 
-**Merkt er sich etwas über mich?** Was du ihm aufträgst: „Merk dir, dass mein Terminal Ghostty ist“. Auf „Was hast du dir über mich gemerkt?“ sagt er dir alles, und „vergiss alles“ löscht es wieder. Es steht in einer Datei auf deinem Mac, und Claude liest sie zusammen mit dem, was du sagst. Erlaubt ist damit nichts: Mit dem Bezahlen wartet er weiter auf dich.
+**Merkt er sich etwas über mich?** Was du ihm aufträgst: „Merk dir, dass mein Terminal Ghostty ist“. Auf „Was hast du dir über mich gemerkt?“ zeigt er dir alles, und „vergiss alles“ löscht es wieder. Es steht in einer Datei auf deinem Mac, und Claude liest sie zusammen mit dem, was du sagst. Erlaubt ist damit nichts: Mit dem Bezahlen wartet er weiter auf dich.
 
 **Warum läuft meinem Mauszeiger ein zweiter Pfeil hinterher?** Das ist Dardo. Sein Licht zeigt, ob er dich hört. Wenn er sich verstecken soll, bis er etwas zu sagen hat, schalte in den Einstellungen **Den Pfeil neben meiner Maus zeigen** aus.
 

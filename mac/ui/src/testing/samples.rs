@@ -5,12 +5,13 @@ use std::time::Duration;
 
 use dardo_app::usage::{Sent, example};
 use dardo_app::{
-    Brings, Download, Fix, Missing, Notice, Problem, Release, Settings, Sharing, Taken, Talk, Thinks, Update, Used,
-    Version, View, Way,
+    Brings, Download, Fix, Known, Missing, Notice, Problem, Release, Settings, Sharing, Taken, Talk, Thinks, Update,
+    Used, Version, View, Way,
 };
 use dardo_data::Lack;
-use dardo_kernel::config::SpokenShortcut;
+use dardo_kernel::config::{Book, Card, SpokenShortcut};
 use dardo_kernel::{Account, Config};
+use dardo_knows::Last;
 use dardo_language::{ENGLISH, Texts, Written, texts};
 use dardo_protocol::brain::{
     By, End, Limit, Order, OrderBegan, OrderLine, Repeat, RepeatKind, RepeatState, RepeatUntil, Tokens,
@@ -437,6 +438,47 @@ pub fn told() -> View {
         sent: all.into(),
         ..with_usage(true)
     }
+}
+
+/// What they call by a name: each with its other names, what it opens and how it is. They named the first one a minute ago
+/// and each of the others some hours before that, and the last ones, so many, nobody has needed for long.
+pub fn with_cards(cards: &[[&str; 4]], asleep: usize) -> View {
+    let cards = cards.iter().map(|&[name, also, opens, text]| Card {
+        name: name.into(),
+        also: also
+            .split(", ")
+            .filter(|name| !name.is_empty())
+            .map(String::from)
+            .collect(),
+        opens: (!opens.is_empty()).then(|| opens.into()),
+        until: None,
+        text: text.into(),
+    });
+    let cards: Vec<Card> = cards.collect();
+    let awake = cards.len() - asleep;
+    let last = cards.iter().enumerate().map(|(place, card)| {
+        let days = if place < awake {
+            place as f64 * 0.21
+        } else {
+            100.0 + place as f64
+        };
+        let at = (NOW - 60.0 - days * 86_400.0) as u64;
+        let last = Last {
+            kept: at - 86_400,
+            used: Some(at),
+        };
+        (card.name.clone(), last)
+    });
+    let known = Known {
+        last: last.collect(),
+        asleep: cards[awake..].iter().map(|card| card.name.clone()).collect(),
+        book: Book {
+            sentences: vec![],
+            cards,
+        },
+    };
+    let known = Arc::new(known);
+    View { known, ..ready() }
 }
 
 /// Somebody who wants to know what the speech model makes of what they say.

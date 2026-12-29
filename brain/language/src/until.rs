@@ -43,6 +43,14 @@ impl Texts {
             None => until.today(hour, &time),
         }
     }
+
+    /// "Used today at 15:04", of a card that they have. `hour`: from 0 to 23.
+    pub fn used_today(&self, [hour, minute]: [u32; 2], is_twelve_hours: bool) -> String {
+        let time = self.writing.time(hour, minute, is_twelve_hours);
+        // As above: "a la 1:00" and "a las 13:00".
+        let hour = self.writing.hour(hour, is_twelve_hours).into();
+        self.window.used_today(hour, &time)
+    }
 }
 
 #[cfg(test)]
@@ -74,6 +82,9 @@ mod tests {
             (Some(6), [13, 30], true, "hasta el domingo a la 1:30 p. m."),
         ] {
             assert_eq!(texts.until(day, time, is_twelve_hours), says);
+        }
+        for (time, says) in [([1, 5], "Usada hoy a la 1:05"), ([13, 5], "Usada hoy a las 13:05")] {
+            assert_eq!(texts.used_today(time, false), says);
         }
         assert_eq!(crate::ENGLISH.until(Some(2), [0, 5], true), "until Wednesday 12:05 AM");
     }

@@ -125,7 +125,9 @@ impl App {
         if self.show.stage.is_paying() {
             self.is_not_paid(self.payment_tongue.texts().payment.paid_or_not);
         }
+        self.offer = None;
         let stage = &mut self.show.stage;
+        stage.leave_offer();
         stage.answered(false, now());
         stage.cancel_preview(now());
         stage.label(Label::Listening, now());
@@ -144,7 +146,6 @@ impl App {
                 self.tongue = self.knows_tongue(&thinker.config).then(self.tongue);
                 self.thinker = Some(thinker);
                 self.agree_to_whom_they_took();
-                self.take_back_what_it_knows();
                 self.let_programs_ask();
                 self.look_at_models();
                 // They have them in front of them, and one has another address or key.

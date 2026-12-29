@@ -49,6 +49,8 @@ pub enum News {
 
 enum Next {
     Touch(Touch),
+    /// Something may become of the line that asks whether to keep something.
+    Offer,
     Landed(Landed),
     Followed(Seen),
 }
@@ -127,9 +129,11 @@ impl Show {
             }
             let too_late = self.stage.question_left(now()).map(sleep);
             let in_silence = self.stage.in_silence();
+            let offer = self.stage.offer_left(now()).map(sleep);
             let next = first_of([
                 next_of(self.touches.recv()).map(Next::Touch).boxed_local(),
                 there(too_late).map(move |()| Next::Touch(in_silence)).boxed_local(),
+                there(offer).map(|()| Next::Offer).boxed_local(),
                 next_of(self.landings.next()).map(Next::Landed).boxed_local(),
                 there(self.following.as_mut()).map(Next::Followed).boxed_local(),
             ])
@@ -138,6 +142,11 @@ impl Show {
                 Next::Touch(touch) => {
                     self.events.extend(self.stage.touched(&touch, now()));
                     return News::Touch(touch);
+                }
+                Next::Offer => {
+                    if let Some(how) = self.stage.offer_goes_on(now()) {
+                        return News::Touch(Touch::Offer(how));
+                    }
                 }
                 Next::Landed(Landed { landing, done }) => {
                     // The user stopped it meanwhile.

@@ -7,9 +7,10 @@ use std::rc::Rc;
 use dardo_app::Settings;
 use dardo_app::words::how_often;
 use dardo_language::{Around, Written, texts};
+use dardo_stage::Still;
 use dardo_stage::keys::Keys;
 
-use super::{Mind, Phrase, Sign};
+use super::{Mind, Phrase, Sign, Style};
 use crate::own::Own;
 
 /// In seconds: what one says when one says how often.
@@ -58,6 +59,16 @@ pub enum Kind {
         /// Return.
         entered: Do<()>,
     },
+    /// Words that one can change where they stand: they look like words until one does.
+    Writes {
+        text: String,
+        /// There while it is empty.
+        hint: String,
+        style: Style,
+        lines: Lines,
+        typed: Do<String>,
+        entered: Do<()>,
+    },
     Choice {
         options: Vec<Item>,
         /// `None`: none of them yet, and one sees the name of it.
@@ -86,6 +97,18 @@ pub enum Kind {
     Dart,
     /// All of a line about something that one can say.
     Phrase(Phrase),
+    /// What there is to see of that on the screen.
+    Still(Still),
+}
+
+/// How many lines such words can have, and what Return does in them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Lines {
+    One,
+    /// Return is for whoever is through with them. With Shift it begins another line.
+    Several,
+    /// Return begins another line: each says something of its own.
+    Each,
 }
 
 /// One of a choice.
@@ -289,6 +312,24 @@ pub fn minds(minds: Vec<Mind>, are_small: bool, press: impl Fn(usize, &mut Own) 
     })
 }
 
+/// The same, for words that stand there like any others.
+pub fn writes(
+    text: &str,
+    hint: impl Into<String>,
+    (style, lines): (Style, Lines),
+    typed: impl Fn(String, &mut Own) + 'static,
+    entered: impl Fn(&mut Own) + 'static,
+) -> Control {
+    unnamed(Kind::Writes {
+        text: text.into(),
+        hint: hint.into(),
+        style,
+        lines,
+        typed: Do::new(typed),
+        entered: Do::new(move |(), own| entered(own)),
+    })
+}
+
 /// A field to look for something. Nobody has to press Return in it.
 pub fn search(text: &str, hint: impl Into<String>, typed: impl Fn(String, &mut Own) + 'static) -> Control {
     let mut control = field(text, hint, typed, |_| {});
@@ -372,6 +413,10 @@ pub fn often(every: u32, shown_in: Option<Written>, set: impl Fn(u32, &mut Own) 
 
 pub fn dart() -> Control {
     unnamed(Kind::Dart)
+}
+
+pub fn still(still: Still) -> Control {
+    unnamed(Kind::Still(still))
 }
 
 /// For a control of one setting: what they give it goes there.

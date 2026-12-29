@@ -1,6 +1,7 @@
 //! What they told Dardo to remember: they see it once it is in their file, and only then.
 
 use dardo_kernel::config::Book;
+use dardo_lines::itself::{Part, part_of};
 
 use super::*;
 
@@ -31,10 +32,7 @@ async fn they_see_what_it_has_kept_and_it_goes_by_itself() {
 
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_card_is_kept_by_its_name() {
-    let mut world = World::with_cards();
-    world.start();
-    world.until(|view| view.doing.is_some()).await;
-    settle().await;
+    let mut world = World::ready().await;
     let kept = world
         .keeps(|book| {
             book.sentences.push("I walk".into());
@@ -52,22 +50,51 @@ async fn a_card_is_kept_by_its_name() {
     assert_eq!((world.knows(), world.scene().kept), (vec!["I run".into()], None));
 }
 
+/// One thing opens where it stands, and more than one all that it knows.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_press_on_it_opens_what_it_has_kept() {
+    let mut world = World::ready().await;
+    let kept: [(fn(&mut Book), _); 3] = [
+        (|book| book.sentences.push("I walk".into()), Some("About me")),
+        (|book| book.cards.push(marta()), Some("Marta")),
+        (
+            |book| {
+                book.sentences.push("I run".into());
+                book.cards[0].text = "My sister".into();
+            },
+            None,
+        ),
+    ];
+    for (change, card) in kept {
+        world.keeps(change).await;
+        let opens = world.scene().kept_opens.unwrap();
+        let part = Part::Knows(card.map(Into::into));
+        assert_eq!(part_of(&opens), Some(part), "{opens}");
+    }
+}
+
 /// Its file cannot be written, so what it says is why.
 #[tokio::test(flavor = "local")]
 async fn what_is_not_in_their_file_is_not_said_to_be() {
-    for has_cards in [false, true] {
-        let mut world = if has_cards { World::with_cards() } else { World::new() };
-        world.start();
-        world.until(|view| view.doing.is_some()).await;
-        settle().await;
-        let place = match has_cards {
-            true => knows_file(&world.places()),
-            false => memory_file(&world.places()),
-        };
-        let _ = fs::remove_file(&place);
-        fs::create_dir_all(place.join("in the way")).unwrap();
-        let kept = world.keeps(|book| book.sentences.push("I walk".into())).await;
-        assert_eq!(kept, None, "{has_cards}");
-        assert_eq!(world.scene().pill, "Could not save what it remembers", "{has_cards}");
-    }
+    let mut world = World::ready().await;
+    fs::create_dir_all(knows_file(&world.places()).join("in the way")).unwrap();
+    let kept = world.keeps(|book| book.sentences.push("I walk".into())).await;
+    assert_eq!(kept, None);
+    assert_eq!(world.scene().pill, "Could not save what it remembers");
+}
+
+/// The file is read again before each thing that they ask for, and the next brain is given the same.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_it_has_kept_is_said_once() {
+    let mut world = World::ready().await;
+    let kept = world.keeps(|book| book.cards.push(marta())).await;
+    assert_eq!(kept.as_deref(), Some("Saved: Marta"));
+    sleep(Duration::from_secs(3)).await;
+    world.wish(Wish::Ask("open Notes".into())).await;
+    world.another_session().await;
+    world.say("say", json!({"text": "Done."})).await;
+    assert!(world.scene().kept.is_some());
+    sleep(Duration::from_secs(2)).await;
+    assert_eq!(world.scene().kept, None, "it goes when the first one does");
+    assert_eq!(world.knows(), ["Marta: My partner"]);
 }

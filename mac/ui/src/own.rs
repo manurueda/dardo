@@ -9,6 +9,7 @@ use dardo_voice::{Input, Voice, login_item};
 use crate::choosing::Choosing;
 use crate::clock::Clock;
 use crate::pages::first_steps;
+use crate::pages::knows::Knows;
 use crate::shortcuts::{Key, Keyboard};
 use crate::shown::Window;
 
@@ -31,6 +32,10 @@ pub struct Own {
     pub search: String,
     /// And among all that they can say.
     pub say: String,
+    /// Which kind of that they look at. `None`: they see all of them, on tiles.
+    pub topic: Option<usize>,
+    /// What they have tried there, by its words.
+    pub tried: BTreeSet<&'static str>,
     /// They see what the versions before the last ones brought, too.
     pub older: bool,
     /// Which of what they asked for they look at there, by when they said it. `None`:
@@ -43,10 +48,8 @@ pub struct Own {
     /// Which of what goes on by itself they look at, by its id. `None`: they see all of it.
     pub repeat: Option<String>,
 
-    /// What they write to have it among their words.
-    pub new_word: String,
-    /// The shortcut that they write.
-    pub shortcut: Draft,
+    /// What they look at and write among all that they told it to remember.
+    pub knows: Knows,
 
     /// The next keys they press are the ones to talk.
     pub is_recording: bool,
@@ -70,17 +73,6 @@ pub struct Own {
     pub unopened: Option<String>,
     /// For whoever holds the windows, in this order.
     pub todo: Vec<Todo>,
-}
-
-/// A shortcut that says a word for something longer, as the sentence that asks
-/// for it.
-#[derive(Default)]
-pub struct Draft {
-    pub text: String,
-    /// What they say for the one that this is to be in place of.
-    pub of: Option<String>,
-    /// They pressed Return. Until they go on they see what is wrong with it.
-    pub is_entered: bool,
 }
 
 /// Whether the app opens when the user logs in.
@@ -135,13 +127,14 @@ impl Default for Own {
             not_come: None,
             search: String::new(),
             say: String::new(),
+            topic: None,
+            tried: BTreeSet::new(),
             older: false,
             order: None,
             forgets: false,
             sees_sent: false,
             repeat: None,
-            new_word: String::new(),
-            shortcut: Draft::default(),
+            knows: Knows::default(),
             is_recording: false,
             refusal: None,
             held: None,
@@ -165,10 +158,11 @@ impl Own {
         self.wish(Wish::Change(Box::new(change)));
     }
 
-    /// The history opens with all of them, and not with the one that they looked at, and the
-    /// settings with the settings.
+    /// A page opens with all that it has, and not with the one that they looked at.
     pub fn open(&mut self, window: Window) {
         (self.order, self.sees_sent) = (None, false);
+        self.topic = None;
+        self.knows.look_at(None);
         self.todo.push(Todo::Open(window));
     }
 
@@ -248,17 +242,17 @@ impl Own {
     /// for does not come. Whether one waited.
     pub fn turn_away(&mut self) -> bool {
         // Whoever is asked for a word goes on: their key says so when the page is there again.
-        let waited = self.is_recording || self.forgets || self.shortcut.is_entered || self.choosing.take().is_some();
+        let waited = self.is_recording || self.forgets || self.choosing.take().is_some();
         self.record(false);
         self.forgets = false;
-        self.shortcut.is_entered = false;
-        waited
+        self.knows.turn_away() || waited
     }
 
     /// What cannot wait for the user to look for it opens by itself, and goes
     /// once it is done.
     pub fn hear(&mut self, view: &View) {
         self.hear_of_whom_they_want(view);
+        self.knows.hear(view);
         let is_needed = first_steps::is_needed(view);
         match (std::mem::replace(&mut self.was_needed, is_needed), is_needed) {
             (false, true) => self.open(Window::FirstSteps),

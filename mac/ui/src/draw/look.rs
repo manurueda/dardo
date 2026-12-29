@@ -5,7 +5,7 @@ use std::ptr::NonNull;
 use block2::RcBlock;
 use dardo_stage::brand::{self, Pair, Tint};
 pub use dardo_stage::brand::{KEY, KEY_EDGE, KEY_SHADE};
-use dardo_stage::lettering::{BODY, Letters, SMALL, TITLE, Weight};
+use dardo_stage::lettering::{BODY, HEADING, Letters, SMALL, TITLE, Weight};
 use dardo_stage::shapes::Ink;
 use objc2::rc::Retained;
 use objc2_app_kit::{
@@ -22,12 +22,13 @@ pub struct Shade(Pair, [f64; 2]);
 
 pub const INK: Shade = Shade(brand::INK, [1.0; 2]);
 pub const PALE: Shade = Shade(brand::PALE_INK, [1.0; 2]);
+/// Of what one can say, as on the cards, of the words that do it, and of what is said of something, beside its name.
+pub const ANSWER: Shade = Shade(brand::ANSWER, [1.0; 2]);
+pub const STRESSED: Shade = Shade(brand::STRESSED, [1.0; 2]);
 /// Of words on what is filled with ink.
 pub const ON_INK: Shade = Shade(brand::SURFACE, [1.0; 2]);
 pub const AMBER: Shade = Shade(brand::AMBER, [1.0; 2]);
 pub const FAILS: Shade = Shade(brand::FAILS, [1.0; 2]);
-/// What is said of something, beside what that is called.
-pub const ANSWER: Shade = Shade(brand::ANSWER, [1.0; 2]);
 /// Something to press, with the pointer over it, and while it is pressed.
 pub const PRESSED: [Shade; 3] = [
     Shade(brand::INK, [0.07, 0.10]),
@@ -36,47 +37,37 @@ pub const PRESSED: [Shade; 3] = [
 ];
 /// So much ink is left of what cannot be pressed now.
 pub const DISABLED: f64 = 0.4;
-/// What words and controls lie on together.
-pub const PLATE: Shade = Shade([0xFFFFFF; 2], [0.66, 0.06]);
+/// What words and controls lie on together, from its top to its bottom, and the
+/// light on its edge.
+pub const PLATE: [Shade; 2] = [white([0.62, 0.085]), white([0.38, 0.04])];
+pub const PLATE_RIM: [Shade; 3] = [white([1.0, 0.20]), white([0.60, 0.05]), white([0.85, 0.10])];
 /// Where one writes, and where something slides.
 pub const WELL: Shade = Shade([brand::INK[0], 0x000000], [0.06, 0.26]);
 /// What is chosen of several, side by side.
 pub const LENS: Shade = Shade([0xFFFFFF; 2], [1.0, 0.19]);
-/// Under the page that they look at, in the list of them.
-pub const CHOSEN: Shade = Shade(brand::INK, [0.10, 0.16]);
+/// Under the one that they look at, in a list, and under the one with the
+/// pointer over it.
+pub const CHOSEN: Shade = Shade(brand::INK, [0.09, 0.15]);
+pub const TOUCHED: Shade = Shade(brand::INK, [0.05, 0.07]);
 /// From one row to the next.
 pub const LINE: Shade = Shade(brand::INK, [0.10, 0.12]);
-/// The light on the upper edge of glass, and on its lower one.
-pub const RIM: [Shade; 2] = [Shade([0xFFFFFF; 2], [0.95, 0.20]), Shade([0xFFFFFF; 2], [0.55, 0.06])];
+/// The light on the edge of glass, from its top to its bottom, as on the cards.
+pub const RIM: [Shade; 3] = [white([0.95, 0.36]), white([0.35, 0.08]), white([0.70, 0.18])];
 /// Around that, against what is as light.
-pub const EDGE: Shade = Shade([0x000000; 2], [0.07, 0.30]);
+pub const EDGE: Shade = Shade([0x000000; 2], [0.14, 0.45]);
 pub const SHADOW: Shade = Shade([0x000000; 2], [0.16, 0.30]);
 /// What moves in a switch and on a slider.
 pub const KNOB: Shade = Shade([0xFFFFFF; 2], [1.0; 2]);
 /// A key that is lit, and a sign of ours on it: in the dark too.
 pub const WHITE: Shade = both(0xFFFFFF);
 pub const BLACK: Shade = both(0x000000);
-/// The edge of a tile with a sign on it, from its top to its bottom, and its shadow.
-pub const TILE_RIM: [Shade; 2] = [Shade([0xFFFFFF; 2], [0.34; 2]), Shade([0xFFFFFF; 2], [0.06; 2])];
-pub const TILE_SHADOW: Shade = Shade([0x000000; 2], [0.18, 0.35]);
-/// The tiles of the list, from the first one down: the light of the dart goes on from
-/// each to the next. Each from its own top to its bottom.
-pub const DOWN: [[Shade; 2]; 8] = [
-    [both(0x2FB4F2), both(0x1689DC)],
-    [both(0x3A9DF8), both(0x1F74E6)],
-    [both(0x4B8BFF), both(0x2C63F2)],
-    [both(0x5B7BFF), both(0x3A54F0)],
-    [both(0x6F6DFF), both(0x4C45EE)],
-    [both(0x8264FF), both(0x5F3BEC)],
-    [both(0x9A60F6), both(0x7437DC)],
-    [both(0xBC60DE), both(0x953ABE)],
-];
 /// The sign of Claude.
 pub const CLAUDE: Shade = both(0xD97757);
-/// Over the blurred screen, from the top of a window to its bottom.
+/// Over the blurred screen, from the top of a window to its bottom, as on the
+/// cards.
 pub const GLASS: [Shade; 2] = [
-    Shade([0xF7F8FD, 0x20222C], [0.80, 0.80]),
-    Shade([0xECEEF8, 0x0E0F16], [0.80, 0.84]),
+    Shade([0xFFFFFF, 0x262834], [0.80, 0.74]),
+    Shade([0xF3F4FC, 0x0D0E14], [0.68, 0.74]),
 ];
 /// The same for who wants nothing to shine through.
 pub const SOLID: Shade = Shade([0xF0F1F8, 0x17181F], [1.0; 2]);
@@ -86,9 +77,15 @@ const fn both(colour: u32) -> Shade {
     Shade([colour; 2], [1.0; 2])
 }
 
+/// So much light on light, and on dark.
+const fn white(share: [f64; 2]) -> Shade {
+    Shade([0xFFFFFF; 2], share)
+}
+
 pub fn letters(style: Style) -> (Letters, Weight) {
     match style {
         Style::Title => (TITLE, Weight::Strong),
+        Style::Head => (HEADING, Weight::Strong),
         Style::Body | Style::Pale => (BODY, Weight::Regular),
         Style::Label => (SMALL, Weight::Regular),
     }
@@ -96,7 +93,7 @@ pub fn letters(style: Style) -> (Letters, Weight) {
 
 pub fn ink(style: Style) -> Shade {
     match style {
-        Style::Title | Style::Body => INK,
+        Style::Title | Style::Head | Style::Body => INK,
         Style::Pale | Style::Label => PALE,
     }
 }
@@ -252,26 +249,28 @@ mod tests {
         assert!((contrast(plain(0x000000), plain(0xFFFFFF)) - 21.0).abs() < 0.01);
         let [top, bottom] = brand::KEY.map(|(colour, share)| Shade(colour, share));
         for look in [0, 1] {
-            for screen in [0x000000, 0x808080, 0xFFFFFF] {
-                for glass in GLASS {
-                    let window = over(glass, look, plain(screen));
-                    let plate = over(PLATE, look, window);
+            // As macOS shows it: that of the cards has been measured.
+            for glass in brand::GLASS[look] {
+                let window = plain(glass);
+                for plate in PLATE {
+                    let plate = over(plate, look, window);
                     for (what, words, ground, least) in [
                         ("words on the window", INK, window, 4.5),
+                        ("small ones on the window", PALE, window, 4.5),
                         ("words on a plate", INK, plate, 4.5),
-                        // macOS makes what is behind the glass darker, or
-                        // lighter, before our colour comes over it.
-                        ("small ones on a plate", PALE, plate, 3.0),
+                        ("small ones on a plate", PALE, plate, 3.5),
+                        ("what one can say", ANSWER, plate, 4.5),
                         ("the sign on a key", INK, over(top, look, plate), 3.0),
                         ("the name on a key", INK, over(bottom, look, plate), 4.0),
                         ("words on a button", INK, over(PRESSED[0], look, plate), 4.5),
                         ("words in a well", INK, over(WELL, look, plate), 4.5),
                         ("words in a lens", INK, over(LENS, look, over(WELL, look, plate)), 4.5),
-                        ("the page they look at", INK, over(CHOSEN, look, plate), 4.0),
+                        ("the page they look at", INK, over(CHOSEN, look, plate), 4.5),
+                        ("the one under the pointer", INK, over(TOUCHED, look, plate), 4.5),
                         ("words on the first button", ON_INK, over(INK, look, plate), 4.5),
                     ] {
                         let contrast = contrast(over(words, look, ground), ground);
-                        assert!(contrast >= least, "{what}, {look}, over {screen:06X}: {contrast:.2}");
+                        assert!(contrast >= least, "{what}, {look}, over {glass:06X}: {contrast:.2}");
                     }
                 }
             }

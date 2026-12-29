@@ -27,8 +27,8 @@ pub fn draw_thin(sign: Sign, whole: NSRect, side: f64, ink: Shade) {
 fn draw_with(line: f64, sign: Sign, whole: NSRect, side: f64, ink: Shade) {
     let draw = || draw_lines(line, sign, whole, side, ink);
     match sign {
-        // Its lines begin where one begins to read.
-        Sign::List => draw(),
+        // Its lines begin where one begins to read, and the way back goes there.
+        Sign::List | Sign::Back => draw(),
         _ => upright(whole, draw),
     }
 }
@@ -170,13 +170,32 @@ fn lines(sign: Sign) -> &'static str {
         Sign::Press => "R2.8 2.8 12.4 12.4 2.8M6.2 10.4L9 7.6L11.8 10.4",
         Sign::Record => "O9 9 6.4",
         Sign::Chart => "M3.6 14.6L3.6 10.4M9 14.6L9 3.4M14.4 14.6L14.4 7.4",
-        Sign::Voice => {
+        Sign::Aloud => {
             "M2.6 7L2.6 11L5.2 11L8.8 14.2L8.8 3.8L5.2 7L2.6 7ZM11.6 6.6C12.9 8 12.9 10 11.6 11.4\
              M13.7 4.5C16.2 7.1 16.2 10.9 13.7 13.5"
         }
         Sign::Find => "O8 8 5M11.8 11.8L15.2 15.2",
-        Sign::Tick => "M3.6 9.6L7.2 13.2L14.4 5.4",
-        Sign::Mac => "R3.2 3.6 11.6 8.2 1.5M1.7 14.4L16.3 14.4",
+        Sign::Ring => "O9 9 6.25",
+        Sign::Tick => "M4.8 9.4L7.7 12.2L13.3 6",
+        Sign::Voice => "M2.6 7.6L2.6 10.4M5.8 5.2L5.8 12.8M9 2.6L9 15.4M12.2 5.2L12.2 12.8M15.4 7.6L15.4 10.4",
+        Sign::Tabs => "R2.2 3.2 13.6 11.6 2.2M2.2 7L15.8 7M8 3.2L8 7",
+        Sign::Pencil => "M11.8 3.4L14.6 6.2L6.2 14.6L2.8 15.2L3.4 11.8ZM10 5.2L12.8 8",
+        Sign::Mac => "R2 2.9 14 9.6 1.9M9 12.5L9 15.2M6 15.2L12 15.2",
+        Sign::Folder => {
+            "M2.4 5.2C2.4 4.2 3.2 3.4 4.2 3.4L6.9 3.4L8.7 5.4L13.8 5.4C14.8 5.4 15.6 6.2 15.6 7.2L15.6 12.8\
+             C15.6 13.8 14.8 14.6 13.8 14.6L4.2 14.6C3.2 14.6 2.4 13.8 2.4 12.8L2.4 5.2Z"
+        }
+        Sign::Bookmark => {
+            "M4.6 4.3C4.6 3.3 5.4 2.5 6.4 2.5L11.6 2.5C12.6 2.5 13.4 3.3 13.4 4.3L13.4 15.3L9 12.1L4.6 15.3L4.6 4.3Z"
+        }
+        Sign::Route => {
+            "O4.4 13.6 1.8M6.2 13.6L11.4 13.6C12.9 13.6 14 12.6 14 11.3C14 10 12.9 9 11.4 9L6.6 9\
+             C5.1 9 4 8 4 6.7C4 5.4 5.1 4.4 6.6 4.4L11.8 4.4O13.6 4.4 1.8"
+        }
+        Sign::Terminal => "R2 3 14 12 2.3M5.2 6.9L7.4 9L5.2 11.1M9.4 11.2L12.8 11.2",
+        Sign::Me => "O9 6 3.1M3.2 15.2C3.2 12.3 5.7 10.9 9 10.9C12.3 10.9 14.8 12.3 14.8 15.2",
+        Sign::Back => "M10.6 4.6L6.2 9L10.6 13.4",
+        Sign::Laptop => "R3.2 3.6 11.6 8.2 1.5M1.7 14.4L16.3 14.4",
         Sign::Server => {
             "R2.6 2.9 12.8 5.2 1.7R2.6 9.9 12.8 5.2 1.7M5.6 5.5L5.61 5.5M8.4 5.5L8.41 5.5M5.6 12.5L5.61 12.5\
 M8.4 12.5L8.41 12.5"

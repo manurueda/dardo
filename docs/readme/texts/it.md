@@ -710,7 +710,7 @@ Domande
 
 **Quali lingue capisce?** Quattordici: italiano, inglese, spagnolo, francese, tedesco, portoghese, olandese, polacco, greco, arabo, vietnamita, cinese, giapponese e coreano. I comandi brevi, «sì», «no» e «stop» non hanno bisogno di Claude in nessuna. Io gli parlo in inglese e in spagnolo tutto il giorno. Nelle altre dodici, italiano compreso, ha sentito solo [le voci di un computer]({root}BENCHMARKS.md#short-orders-in-other-languages) (pagina in inglese), quindi dimmi come se la cava con la tua. Le sue finestre sono in {windows} lingue: in quella del tuo Mac, o in quella che scegli nelle impostazioni.
 
-**Si ricorda di me?** Di quello che gli dici di ricordare: «ricordati che il mio terminale è Ghostty». «Che cosa ricordi di me?» ti dice tutto, e «dimentica tutto» lo cancella. Sta in un file sul tuo Mac, e Claude lo legge insieme a quello che dici. Non autorizza niente: per pagare aspetta sempre te.
+**Si ricorda di me?** Di quello che gli dici di ricordare: «ricordati che il mio terminale è Ghostty». «Che cosa ricordi di me?» ti mostra tutto, e «dimentica tutto» lo cancella. Sta in un file sul tuo Mac, e Claude lo legge insieme a quello che dici. Non autorizza niente: per pagare aspetta sempre te.
 
 **Perché una seconda freccia segue il mio puntatore?** È Dardo. La sua luce mostra se ti sente. Per nasconderla finché non ha qualcosa da dire, disattiva **Mostra la freccia accanto al mio mouse** nelle impostazioni.
 

@@ -80,7 +80,7 @@ impl Windows {
             Pages::Box(page) => self.menu_box.show(page, is_news),
             Pages::Repeats(page) => self.repeats().show(page, is_news),
             Pages::FirstSteps(page) => self.first_steps().show(page, is_news),
-            Pages::Looked(looked) => self.pages().show(looked, is_news),
+            Pages::Looked(looked) => self.pages().show(*looked, is_news),
         }
         turn(&all, is_from_right);
     }

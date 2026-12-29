@@ -10,15 +10,22 @@ use dardo_knows::{Change, New, fits};
 use dardo_lines::called::plain;
 use dardo_lines::links::is_link;
 
-use super::own_words::{self, not_theirs, share_a_word, speak_of_the_same};
+use super::ends::says_when_it_ends;
+use super::own_words::{self, is_heard, not_theirs, share_a_word, speak_of_the_same};
 use super::ways::wants_it_kept;
 use super::{NEVER_KEPT, NO_MEMORY, NOT_THEIRS, is_to_go, offered};
 use crate::session::asked::Theirs;
 
 const NOT_ASKED: &str = "the user did not ask to remember that: ask them whether to";
+/// The same, for an app that asks them itself.
+const OFFER_IT: &str = "the user did not ask to remember that. If it helps the next time, too, write it as offer, as your \
+                        last command: Dardo asks them itself";
 
 const NOT_MEANT: &str = "it stays as it was. If that is to change, ask them whether to remember it, with that name and \
                          all of it in the question";
+
+const NO_END: &str = "the user did not say that it holds for some time only: write it without \"until: …\", or ask them \
+                      whether to remember it until then, with that day in the question";
 
 /// `parts`: what else they call it, what it opens, until when, how it is. What is not named stays as it was. Both answers
 /// are for the model.
@@ -38,6 +45,9 @@ pub fn know(config: &Config, name: &str, parts: &[String], said: &Theirs) -> Res
             let is_enough = seen.and_then(goes_by).map(is_enough).unwrap_or_default();
             return Err(format!("the user did not say {strange:?}. {NOT_THEIRS}{is_enough}"));
         }
+        if ends(&change) && !says_when_it_ends(&theirs(said)) {
+            return Err(NO_END.into());
+        }
         let is_asked = wants_it_kept(&said.now) || !offered(said).is_empty();
         let is_no_longer_so = || change.before.as_ref().is_some_and(|card| is_to_go(&card.text, said));
         if !is_asked && !is_no_longer_so() {
@@ -50,6 +60,22 @@ pub fn know(config: &Config, name: &str, parts: &[String], said: &Theirs) -> Res
         Ok(change.done_to(book))
     };
     config.remembered.change_book(change).ok_or(NO_MEMORY)?
+}
+
+/// Whoever wrote it unasked need not ask them in words of its own.
+pub fn is_to_be_offered(why: String) -> String {
+    if why == NOT_ASKED { OFFER_IT.into() } else { why }
+}
+
+/// It gets a last day, or another one. No model is told of it after that.
+fn ends(change: &Change) -> bool {
+    let before = change.before.as_ref().and_then(|card| card.until);
+    change.after.until.is_some_and(|last| before != Some(last))
+}
+
+/// Of late, and what they were asked and said yes to.
+pub(super) fn theirs(said: &Theirs) -> String {
+    format!("{}\n{}", said.all, offered(said).join("\n"))
 }
 
 /// Whether they speak of this card. "Remember that she is on leave" is about one that they named before, and then only
@@ -68,14 +94,18 @@ fn is_meant(card: &Card, book: &Book, after: &Card, said: &Theirs) -> bool {
 }
 
 /// What of it is not theirs: they did not say it, nor what they said yes to, and it was not on that card before.
-fn strange(words: &str, change: &Change, apps: &[String], said: &Theirs) -> Vec<String> {
+pub(super) fn strange(words: &str, change: &Change, apps: &[String], said: &Theirs) -> Vec<String> {
     let before = change.before.as_ref();
     let told = before.map(|card| card.told()).unwrap_or_default();
-    let theirs = format!("{}\n{told}\n{}", said.all, offered(said).join("\n"));
+    let theirs = format!("{}\n{told}", theirs(said));
     let mut strange = not_theirs(words, &theirs, apps);
-    // No page can bring an app, and what was opened for them is what they see. But a page can have the model open another
-    // one of its own, or a file that it has just brought here, so they have to have named it, or to hear what it is.
-    let is_an_app = |what: &str| apps.iter().any(|app| plain(app) == plain(what));
+    // What was opened for them is what they see. But a page can have the model open another one of its own, or a file that
+    // it has just brought here, so they have to have named it, or to hear what it is. No page can bring an app.
+    let is_opened = |what: &str| said.opened.iter().any(|one| plain(one) == plain(what));
+    let is_an_app = |what: &str| {
+        let is_one = apps.iter().any(|app| plain(app) == plain(what));
+        is_one && (is_opened(what) || is_heard(what, &theirs))
+    };
     let is_known = |what: &str| match goes_by(what) {
         Some(site) if is_link(what) => names(&theirs, site),
         Some(name) => speak_of_the_same(&own_words::words(name).join(" "), &theirs),
@@ -90,7 +120,7 @@ fn strange(words: &str, change: &Change, apps: &[String], said: &Theirs) -> Vec<
 }
 
 /// `studio.example` for a page there, and `lince-web` for the folder with that path.
-fn goes_by(what: &str) -> Option<&str> {
+pub(super) fn goes_by(what: &str) -> Option<&str> {
     match is_link(what) {
         true => site_of(what),
         false => what.trim_end_matches('/').rsplit('/').next(),

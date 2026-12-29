@@ -145,7 +145,23 @@ impl Languages {
             mistakes.into_iter().flatten().collect::<Vec<_>>()
         };
         let all = self.all().iter().flat_map(of);
-        self.mistakes.iter().cloned().chain(all).collect()
+        self.mistakes.iter().cloned().chain(all).chain(self.news()).collect()
+    }
+
+    /// What a version brought that nobody finds under `learn`.
+    fn news(&self) -> Vec<Mistake> {
+        let english = self.english();
+        let is_there = |group: &str, thing: &str| {
+            let is_it = |said: &Said| matches!(&said.place[..], [topic, one, other, _, ..] if topic == "learn" && one == group && other == thing);
+            english.file.said().any(is_it)
+        };
+        let nowhere = english.file.said().filter(|said| match &said.place[..] {
+            [topic, _, new, group, thing, ..] if topic == "news" && new == "new" => !is_there(group, thing),
+            _ => false,
+        });
+        nowhere
+            .map(|said| mistake(english, said, "under learn there is nothing of this name"))
+            .collect()
     }
 
     /// Those that English has not, or that the language has no use for.
@@ -414,6 +430,23 @@ until.other = \"until {time}\"
             let mistakes = Languages::of(&[("en", &english)]).unwrap().check();
             let mistakes: Vec<_> = mistakes.iter().map(Mistake::to_string).collect();
             assert!(mistakes.contains(&format!("en.toml:27: window.{told}")), "{mistakes:?}");
+        }
+    }
+
+    #[test]
+    fn what_a_version_brought_has_to_stand_under_learn() {
+        let told = |names: &str| -> Vec<String> {
+            let learn = "[learn.talk]\ntitle = \"Talk\"\nstop.says = \"Stop\"";
+            let english = format!("{ENGLISH}\n{learn}\n\n[news.\"0.4.8\"]\ndate = 2026-12-05\n{names}\n");
+            let mistakes = Languages::of(&[("en", &english)]).unwrap().check();
+            mistakes.into_iter().map(|mistake| mistake.what).collect()
+        };
+        for names in ["new.talk.stop = true", "new.talk.stop.does = \"At once now\""] {
+            assert_eq!(told(names), [""; 0], "{names}");
+        }
+        for name in ["new.talk.halt", "new.walk.stop", "new.look.does"] {
+            let nowhere = format!("news.\"0.4.8\".{name}: under learn there is nothing of this name");
+            assert_eq!(told(&format!("{name} = true")), [nowhere]);
         }
     }
 

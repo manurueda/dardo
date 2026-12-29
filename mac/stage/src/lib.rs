@@ -48,6 +48,7 @@ pub mod logo;
 mod mood;
 mod motion;
 mod notice;
+mod offer;
 #[cfg(target_os = "macos")]
 mod overlay;
 mod pace;
@@ -73,6 +74,8 @@ mod small;
 mod stage;
 mod standing;
 mod stay;
+#[cfg(target_os = "macos")]
+mod still;
 mod stress;
 mod strip;
 mod taken;
@@ -105,6 +108,8 @@ pub use question::Asks;
 pub use reading::Scroll;
 pub use scene::Scene;
 pub use stage::{Asked, Stage};
+#[cfg(target_os = "macos")]
+pub use still::{Act, Shown, Still};
 pub use to_try::{FirstSteps, WhatsNew};
 pub use touch::{Touch, Waits};
 

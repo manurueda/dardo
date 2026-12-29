@@ -221,6 +221,7 @@ fn client_payloads_round_trip_with_every_field() {
     check::<Works>(&s, "Works");
     check::<AtWork>(&s, "AtWork");
     check::<RepeatSign>(&s, "RepeatSign");
+    check::<KnowReply>(&s, "KnowReply");
     check::<DrawEvent>(&s, "DrawEvent");
 }
 
@@ -259,6 +260,8 @@ fn brain_payloads_round_trip_with_every_field() {
     check::<PaymentEnded>(&s, "PaymentEnded");
     check::<RepeatsNow>(&s, "RepeatsNow");
     check::<RepeatFound>(&s, "RepeatFound");
+    check::<KnowOffer>(&s, "KnowOffer");
+    check::<KnowOver>(&s, "KnowOver");
 }
 
 #[test]

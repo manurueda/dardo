@@ -89,6 +89,20 @@ impl<'a> Kind<'a> {
     }
 }
 
+/// What there is to see of a thing that one can say: a text of one of these names, or a sign.
+const SEEN: [&str; 10] = [
+    "hears",
+    "answers",
+    "types",
+    "announces",
+    "asks",
+    "pays",
+    "to_do",
+    "steps",
+    "done",
+    "news",
+];
+
 /// In the head, for one that is read from the right, and for one that writes a noun with a
 /// capital wherever it stands.
 const FROM_RIGHT: &str = "is_from_right";
@@ -237,7 +251,13 @@ fn value(all: &Languages, language: &Language, english: &Table, out: &mut String
         writing(all, language)
     );
     for (topic, table) in english.tables() {
-        let fields = Values { all, language, topic }.fields(table);
+        let values = Values {
+            all,
+            language,
+            english,
+            topic,
+        };
+        let fields = values.fields(table);
         *out += &format!("    {topic}: {topic}::Texts {{\n{fields}    }},\n");
     }
     *out += "};\n\n";
@@ -246,6 +266,7 @@ fn value(all: &Languages, language: &Language, english: &Table, out: &mut String
 struct Values<'a> {
     all: &'a Languages,
     language: &'a Language,
+    english: &'a Table<'a>,
     topic: &'a str,
 }
 
@@ -280,51 +301,68 @@ impl Values<'_> {
 
     /// A group of what one can say, or a version.
     fn listed(&self, name: &str, table: &Table) -> String {
-        let things = |table: &Table| table.tables().map(|(_, thing)| self.thing(thing)).collect::<String>();
         if let Some(Node::Sign(date)) = table.find("date") {
             let date: Vec<_> = date.split('-').map(|number| number.trim_start_matches('0')).collect();
             let new = match table.find("new") {
-                Some(Node::Table(new)) => things(new),
-                _ => String::new(),
-            };
-            let better: String = match table.find("better") {
-                Some(Node::Table(better)) => better
-                    .0
-                    .iter()
-                    .map(|(_, node)| self.plain(Some(node)) + ",\n")
-                    .collect(),
+                Some(Node::Table(new)) => self.brought(new),
                 _ => String::new(),
             };
             return format!(
-                "crate::news::Version {{ number: {name:?}, date: crate::news::on({}), new: &[\n{new}], better: \
-                 &[\n{better}] }},\n",
+                "crate::news::Version {{ number: {name:?}, date: crate::news::on({}), new: &[\n{new}] }},\n",
                 date.join(", ")
             );
         }
         let title = self.plain(table.find("title"));
-        format!(
-            "crate::learn::Group {{ title: {title}, things: &[\n{}] }},\n",
-            things(table)
-        )
+        let things: String = table.tables().map(|(_, thing)| self.thing(thing)).collect();
+        format!("crate::learn::Group {{ name: {name:?}, title: {title}, things: &[\n{things}] }},\n")
+    }
+
+    /// What a version brought, by the names that it has under `learn`: so each stands there once, in every
+    /// language.
+    fn brought(&self, named: &Table) -> String {
+        let Some(Node::Table(learn)) = self.english.find("learn") else {
+            return String::new();
+        };
+        let groups = named.tables().filter_map(|(name, named)| match learn.find(name) {
+            Some(Node::Table(group)) => Some((group, named)),
+            _ => None,
+        });
+        let things = groups.flat_map(|(group, named)| {
+            named
+                .names()
+                .into_iter()
+                .filter_map(move |name| match group.find(name)? {
+                    Node::Table(thing) => Some(self.thing(thing)),
+                    _ => None,
+                })
+        });
+        things.collect()
     }
 
     fn thing(&self, thing: &Table) -> String {
-        let how = match thing.find("first") {
-            Some(first) => format!("Needs({})", self.plain(Some(first))),
-            None if thing.find("tried").is_some() => "Tried".into(),
-            None if thing.find("mutes").is_some() => "Mutes".into(),
-            None if thing.find("pressed").is_some() => "Pressed".into(),
-            None => "Always".into(),
-        };
+        let mut ways = [
+            ("tried", "Tried"),
+            ("mutes", "Mutes"),
+            ("pressed", "Pressed"),
+            ("says", "Said"),
+        ]
+        .into_iter();
+        let how = ways.find(|(name, _)| thing.find(name).is_some());
+        let how = how.map_or("Always", |(_, how)| how);
         let holds = match thing.find("holds") {
             Some(Node::Sign(holds)) => format!("Some({holds})"),
             _ => "None".into(),
         };
         let is_borrowed = matches!(thing.find("says"), Some(Node::Text(says)) if self.is_borrowed(says));
-        let [says, does] = ["says", "does"].map(|name| self.plain(thing.find(name)));
+        let [says, first, does] = ["says", "first", "does"].map(|name| self.plain(thing.find(name)));
+        let seen = SEEN.into_iter().find_map(|name| match thing.find(name)? {
+            Node::Text(text) => Some(format!("{}({})", type_name(name), self.text(text))),
+            _ => Some(type_name(name)),
+        });
+        let seen = seen.map_or("None".to_owned(), |seen| format!("Some(crate::learn::Seen::{seen})"));
         format!(
-            "crate::learn::Thing {{ says: {says}, does: {does}, how: crate::learn::How::{how}, holds: {holds}, \
-             is_borrowed: {is_borrowed} }},\n"
+            "crate::learn::Thing {{ says: {says}, first: {first}, does: {does}, how: crate::learn::How::{how}, holds: \
+             {holds}, is_borrowed: {is_borrowed}, seen: {seen} }},\n"
         )
     }
 
@@ -561,10 +599,18 @@ milk.says = \"Put milk on my list\"
 milk.tried = true
 hold.does = \"Hold while you talk\"
 hold.holds = true
+milk.to_do = \"Call Ana / Buy milk\"
+notes.says = \"Open Notes\"
+notes.first = \"on a Mac\"
+notes.done = true
 
 [news.\"0.4.8\"]
 date = 2026-12-05
-better.look = \"A new look\"
+new.talk.notes = true
+
+[news.\"0.4.7\"]
+date = 2026-12-04
+new.talk.milk = true
 ";
     const POLISH: &str = "\
 [language]
@@ -609,16 +655,36 @@ steps.few = \"{count} kroki\"
             "const FORM_EN: fn(u64) -> usize = |n| if matches!(n, 1..=1) { 0 } else { 1 };",
             "to_talk: [\"Press \", \" to talk\"],",
             "say: [\"Say \", \" or \", \"\"],",
-            "crate::learn::Thing { says: \"Put milk on my list\", does: \"\", how: crate::learn::How::Tried, \
-             holds: None, is_borrowed: false },",
-            "crate::learn::Thing { says: \"\", does: \"Hold while you talk\", how: crate::learn::How::Always, \
-             holds: Some(true), is_borrowed: false },",
+            "crate::learn::Thing { says: \"Put milk on my list\", first: \"\", does: \"\", how: \
+             crate::learn::How::Tried, holds: None, is_borrowed: false, seen: Some(crate::learn::Seen::ToDo(\"Call Ana / Buy milk\")) },",
+            "crate::learn::Thing { says: \"\", first: \"\", does: \"Hold while you talk\", how: \
+             crate::learn::How::Always, holds: Some(true), is_borrowed: false, seen: None },",
+            "crate::learn::Thing { says: \"Open Notes\", first: \"on a Mac\", does: \"\", how: \
+             crate::learn::How::Said, holds: None, is_borrowed: false, seen: Some(crate::learn::Seen::Done) },",
             "crate::news::Version { number: \"0.4.8\", date: crate::news::on(2026, 12, 5), new: &[",
-            "\"A new look\",",
             "pub static WRITTEN: [&Texts; 1] = [&EN];",
         ] {
             assert!(rust.lines().any(|there| there == line), "{line}\n\nis not in\n\n{rust}");
         }
+    }
+
+    #[test]
+    fn what_a_version_brought_is_what_one_can_say() {
+        let rust = written(&[("es", "[learn.talk]\nnotes.says = \"Abre Notas\"\n")]);
+        let (_, spanish) = rust.split_once("static ES: Texts").unwrap();
+        let (_, news) = spanish.split_once("versions: &[").unwrap();
+        let things: Vec<_> = news
+            .lines()
+            .filter(|line| line.starts_with("crate::learn::Thing"))
+            .collect();
+        let [notes, milk] = things[..] else {
+            panic!("one in each version: {things:?}");
+        };
+        assert!(
+            notes.contains("says: \"Abre Notas\""),
+            "as it stands under learn: {notes}"
+        );
+        assert!(milk.contains("says: \"Put milk on my list\""), "{milk}");
     }
 
     #[test]
@@ -647,7 +713,7 @@ steps.few = \"{count} kroki\"
         for (czech, is_borrowed) in [(lacks_it, true), (has_it.as_str(), false)] {
             let rust = written(&[("cs", czech)]);
             let (_, czech) = rust.split_once("static CS: Texts").unwrap();
-            let line = format!("how: crate::learn::How::Tried, holds: None, is_borrowed: {is_borrowed} }}");
+            let line = format!("how: crate::learn::How::Tried, holds: None, is_borrowed: {is_borrowed}, seen: ");
             assert!(czech.contains(&line), "{line}\n\nis not in\n\n{czech}");
         }
     }

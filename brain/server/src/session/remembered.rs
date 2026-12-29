@@ -2,6 +2,8 @@
 //! nothing is kept that they did not say themselves, nor what they want only now.
 
 mod by_name;
+mod ends;
+mod offer;
 mod own_words;
 mod stretch;
 mod ways;
@@ -13,7 +15,7 @@ use dardo_gate::words::imperative;
 use dardo_kernel::Config;
 use dardo_kernel::config::{Book, Card, Remembered};
 use dardo_kernel::job::unless;
-use dardo_kernel::redact::{holds_a_secret, is_never_kept};
+use dardo_kernel::redact::is_never_kept;
 use dardo_knows::{Gone, Opens, fits, listed, opens};
 use dardo_lines::all_said;
 use dardo_lines::called::plain;
@@ -24,7 +26,8 @@ use dardo_text::pattern::Pattern;
 use dardo_text::text::{len, squash};
 use dardo_text::unicode::lower_without_marks;
 
-pub use self::by_name::know;
+pub use self::by_name::{is_to_be_offered, know};
+pub use self::offer::{Offer, offer, take};
 pub use self::own_words::speak_of_the_same;
 use self::own_words::{has, is_said_whole, not_theirs, share_a_word, words};
 use self::stretch::as_they_said;
@@ -42,8 +45,6 @@ const MOST: usize = 40;
 /// The rest is for the model.
 const NO_MEMORY: &str = "nothing can be kept here: the user has turned that off in the settings file, or this \
                          program has no memory";
-const A_SECRET: &str = "a password, a code, a key or the number of a card is never kept: tell them so";
-/// Where what they call by a name is kept, too.
 const NEVER_KEPT: &str = "a password, a code, a key, and the number of a card or of an identity document are never \
                           kept: tell them so. Its last four digits are enough to know one by";
 const NOT_THEIRS: &str = "Only what they said themselves is kept, and nothing that stands on the screen or in a \
@@ -59,6 +60,9 @@ const NO_ROOM: &str = "there is no room for more: ask them what may go";
 /// Behind words of theirs. Who says a thing again was perhaps heard wrong, and now once more.
 const THERE_ALREADY: &str = ". That was there already. If they mean something else, ask them whether to remember that \
                              instead, with all of it in the question";
+/// In place of all of it, when another program asks.
+const FOR_THEM_ALONE: &str = "What the user told you to remember is for them alone, and another program asks now. Go by \
+                              none of it, and when that program wants to know something of it, say so.";
 /// Who wants all of it forgotten means that, too, and only they can delete it.
 const IN_THE_HISTORY: &str = "What they asked for lately is still in the history: open \"Dardo's history\" shows it, \
                               and a button under it deletes all of it. Tell them.";
@@ -115,15 +119,10 @@ const FOR_NOW: &str = "never ?mind|\
 /// are for the model.
 pub fn keep(config: &Config, what: &str, instead: Option<&str>, said: &Theirs) -> Result<String, String> {
     let what = sentence(what)?;
-    if config.cards && is_never_kept(&what) {
-        return Err(NEVER_KEPT.into());
-    }
     let offered = offered(said);
     let is_asked = wants_it_kept(&said.now) || !offered.is_empty();
     let lasts = says_it_lasts(&said.now) && says_it_lasts(&what);
     let apps = config.apps.list();
-    // Where a name can stand before what they said of it, a word says which one goes.
-    let between = if config.cards { " instead" } else { "" };
     let change = |book: &mut Book| {
         let all = &book.sentences;
         let gone = match instead.filter(|_| !all.is_empty()) {
@@ -142,7 +141,7 @@ pub fn keep(config: &Config, what: &str, instead: Option<&str>, said: &Theirs) -
             None
         } else {
             // Of one sentence that says both the older half would go, and they would not hear of it.
-            own(&what, said, config.cards).filter(|own| not_theirs(&what, own, &apps) == strange)
+            own(&what, said).filter(|own| not_theirs(&what, own, &apps) == strange)
         };
         if !strange.is_empty() && own.is_none() {
             return Err(format!("the user did not say {strange:?}. {NOT_THEIRS}"));
@@ -156,16 +155,23 @@ pub fn keep(config: &Config, what: &str, instead: Option<&str>, said: &Theirs) -
             return Err(format!("{before:?} {STAYS}. Write the new one without it"));
         }
         let more = if is_there(what) { THERE_ALREADY } else { "" };
-        let kept = put(&mut book.sentences, what, gone, between)?;
+        let kept = put(&mut book.sentences, what, gone)?;
         Ok(own.map_or(kept, |own| format!("{IN_THEIR_WORDS}{own:?}{more}")))
     };
     config.remembered.change_book(change).ok_or(NO_MEMORY)?
 }
 
+/// Whether the words `old` are of a sentence that says what this new one does, or are all of one.
+pub fn goes_for(new: &str, old: &str, config: &Config) -> bool {
+    let all = config.remembered.list().unwrap_or_default();
+    let is_it = |one: &String| plain(one) == plain(old) || are_about_the_same(one, new);
+    the_one(old, &all).is_ok_and(|at| is_it(&all[at]))
+}
+
 /// Where a model has other words than they, theirs are kept.
-fn own(what: &str, said: &Theirs, cards: bool) -> Option<String> {
+fn own(what: &str, said: &Theirs) -> Option<String> {
     let own = as_they_said(what, &said.now).or_else(|| as_they_said(what, &said.all))?;
-    sentence(own).ok().filter(|own| !(cards && is_never_kept(own)))
+    sentence(own).ok()
 }
 
 /// "No, perdona, mi jefa es Nora": what they have just had kept is wrong, and they say now what is new in it.
@@ -227,8 +233,8 @@ fn sentence(what: &str) -> Result<String, String> {
     if len(what) > LONGEST {
         return Err("that is too long to be remembered: write it in one short sentence".into());
     }
-    if holds_a_secret(what) {
-        return Err(A_SECRET.into());
+    if is_never_kept(what) {
+        return Err(NEVER_KEPT.into());
     }
     Ok(what.into())
 }
@@ -247,13 +253,13 @@ fn is_to_go(one: &str, said: &Theirs) -> bool {
     is_wanted || wants_it_gone(&said.now) && is_about_it()
 }
 
-/// `gone`: which one it takes the place of. `between`: how a model writes that.
-fn put(all: &mut Vec<String>, what: &str, gone: Option<usize>, between: &str) -> Result<String, String> {
+/// `gone`: which one it takes the place of.
+fn put(all: &mut Vec<String>, what: &str, gone: Option<usize>) -> Result<String, String> {
     let is_said_again = |one: &str| plain(one) == plain(what);
     let is_another = |one: &str| !is_said_again(one) && are_about_the_same(one, what);
     if let Some(before) = all.iter().find(|one| gone.is_none() && is_another(one)) {
         return Err(format!(
-            "they told you before: {before:?}. If that holds no more, write: remember {what:?}{between} {before:?}. If both \
+            "they told you before: {before:?}. If that holds no more, write: remember {what:?} instead {before:?}. If both \
              hold, write one sentence that says both, with that one behind it"
         ));
     }
@@ -293,10 +299,8 @@ pub fn forget(own: &Remembered, words: &str, said: &Theirs) -> Result<String, St
 /// them. Both answers are for the model.
 pub async fn forget_all(place: &Workplace, turn: &Turn) -> Result<String, String> {
     let own = &place.config.remembered;
-    // With cards, there may be more in their file than a brain is given.
-    if own.book().ok_or(NO_MEMORY)? == Book::default() && !place.config.cards {
-        return Ok(format!("ok, there was nothing. {IN_THE_HISTORY}"));
-    }
+    // They are asked also when it knows nothing: there may be more in their file than a brain is given.
+    own.book().ok_or(NO_MEMORY)?;
     let question = place.texts().asks.forget_all.to_owned();
     let reply = place.client.confirm(None, question, false);
     if !unless(turn.stopped(), reply).await.is_ok_and(|reply| reply.is_a_yes()) {
@@ -307,12 +311,12 @@ pub async fn forget_all(place: &Workplace, turn: &Turn) -> Result<String, String
 }
 
 /// For a model that works for them. Another program that `asked` would hear from it how
-/// the user lives, so that one is told nothing.
+/// the user lives, so that one is told that there is something, and nothing of it.
 pub fn told(config: &Config, asked: &AskedFor, said: Option<&Theirs>) -> Option<String> {
     if asked.program().is_some() {
-        return None;
+        return config.remembered.told().map(|_| FOR_THEM_ALONE.into());
     }
-    if let Some(said) = said.filter(|_| config.cards) {
+    if let Some(said) = said {
         let names = |cards: Vec<&Card>| cards.into_iter().map(|card| card.name.clone()).collect();
         config.remembered.need(|book| names(fits(book, &said.now)));
     }
@@ -321,7 +325,7 @@ pub fn told(config: &Config, asked: &AskedFor, said: Option<&Theirs>) -> Option<
 
 /// What the card says that is called so: "open Lince". An app with that very name comes first.
 pub fn on_a_card(name: &str, config: &Config) -> Opens {
-    let Some(book) = config.remembered.book().filter(|_| config.cards) else {
+    let Some(book) = config.remembered.book() else {
         return Opens::Nothing;
     };
     let is_whole = |one: &String| plain(one) == plain(name);
@@ -338,11 +342,10 @@ pub fn on_a_card(name: &str, config: &Config) -> Opens {
 
 /// How the card gets right again that says to open what this line has not found. For a model that works for them.
 pub fn mends(config: &Config, asked: &AskedFor, ended: &Ended) -> Option<String> {
-    let is_theirs = config.cards && asked.program().is_none();
     let How::Failed(why) = &ended.how else {
         return None;
     };
-    if !is_theirs || NotDone::of(why) != Some(NotDone::OpenNotFound) {
+    if asked.program().is_some() || NotDone::of(why) != Some(NotDone::OpenNotFound) {
         return None;
     }
     let what = all_said(&ended.line).into_iter().next()?;
@@ -351,7 +354,7 @@ pub fn mends(config: &Config, asked: &AskedFor, ended: &Ended) -> Option<String>
 
 /// All that they can say to open what stands on a card.
 pub fn openable(config: &Config) -> Vec<String> {
-    let book = config.remembered.book().filter(|_| config.cards);
+    let book = config.remembered.book();
     book.map(|book| dardo_knows::openable(&book)).unwrap_or_default()
 }
 
@@ -393,7 +396,7 @@ pub fn overhears(own: &Remembered, request: &str) {
     let _ = own.change(|all| {
         // Nobody is there who could write it in another way.
         let before = all.iter().position(|one| are_about_the_same(one, &what));
-        put(all, &what, before, "")
+        put(all, &what, before)
     });
 }
 
@@ -839,9 +842,9 @@ mod tests {
     fn a_secret_and_a_text_are_never_kept() {
         let long = "my train is late and ".repeat(9);
         for (what, why) in [
-            ("My password is hunter2", A_SECRET),
-            ("El código de la puerta es 4711", A_SECRET),
-            ("My card is 4111 1111 1111 1111", A_SECRET),
+            ("My password is hunter2", NEVER_KEPT),
+            ("El código de la puerta es 4711", NEVER_KEPT),
+            ("My card is 4111 1111 1111 1111", NEVER_KEPT),
             (
                 &long,
                 "that is too long to be remembered: write it in one short sentence",
@@ -867,7 +870,7 @@ mod tests {
         let keeps = |what: &str, instead: Option<&str>| keep(&config, what, instead, &Theirs::request(what));
         let why = keeps("mi terminal es iTerm", None).unwrap_err();
         assert!(
-            why.contains(": remember \"mi terminal es iTerm\" \"Mi terminal es Ghostty\". If both hold, "),
+            why.contains(": remember \"mi terminal es iTerm\" instead \"Mi terminal es Ghostty\". If both hold, "),
             "{why}"
         );
         assert_eq!(keeps("Mi terminal es iTerm", Some("Ghostty")), Ok("ok".into()));
@@ -1030,11 +1033,12 @@ mod tests {
     }
 
     #[test]
-    fn another_program_is_told_nothing() {
-        let config = keeps(&["I walk"]);
-        let told = |asked: AskedFor| told(&config, &asked, None);
-        assert!(told(AskedFor::in_words("take me home")).is_some_and(|told| told.ends_with("\n- I walk")));
-        assert_eq!(told(AskedFor::by_a_program("Claude Code")), None);
+    fn another_program_is_told_only_that_there_is_something() {
+        let told = |all: &[&str], asked: AskedFor| told(&keeps(all), &asked, None);
+        let program = || AskedFor::by_a_program("Claude Code");
+        assert!(told(&["I walk"], AskedFor::in_words("take me home")).is_some_and(|told| told.ends_with("\n- I walk")));
+        assert_eq!(told(&["I walk"], program()).as_deref(), Some(FOR_THEM_ALONE));
+        assert_eq!(told(&[], program()), None);
     }
 
     #[test]

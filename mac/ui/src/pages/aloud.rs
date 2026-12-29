@@ -19,7 +19,7 @@ const FAST: f64 = 0.55;
 pub fn rows(view: &View, own: &Own, texts: &Texts) -> Vec<Row> {
     let is_on = view.settings.speaks;
     let speaks = switch(is_on, sets(|settings, on| settings.speaks = on));
-    let mut rows = vec![line(texts.speaks).signed(Sign::Voice).with(speaks)];
+    let mut rows = vec![line(texts.speaks).signed(Sign::Aloud).with(speaks)];
     if is_on {
         rows.extend(voice(view, own, texts));
     }

@@ -4,21 +4,20 @@ use objc2::rc::Retained;
 use objc2_app_kit::NSBezierPath;
 use objc2_foundation::NSRect;
 
-use super::look::{EDGE, INK, LINE, PLATE, RIM};
-use super::shapes::{area, fill, plate, rim, within};
+use super::look::{INK, LINE, PLATE, PLATE_RIM};
+use super::shapes::{area, blend, fill, plate, rim};
 
-/// Of the corners of one that rows lie on.
+/// Of its corners.
 pub const ROUND: f64 = 16.0;
 
 /// `is_strong`: Increase Contrast.
 pub fn draw_plate(whole: NSRect, round: f64, is_strong: bool) {
     let shape = |area: NSRect| plate(area, round);
-    fill(&shape(whole), PLATE);
+    blend(&shape(whole), &PLATE, 90.0);
     if is_strong {
         return edged(whole, shape);
     }
-    rim(within(whole, -0.5), shape, &[EDGE, EDGE], 0.0, 0.5);
-    rim(whole, shape, &RIM, 90.0, 0.5);
+    rim(whole, shape, &PLATE_RIM, 90.0, 1.0);
 }
 
 /// Whatever has an edge has this one with Increase Contrast.

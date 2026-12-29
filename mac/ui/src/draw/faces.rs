@@ -6,13 +6,13 @@ use objc2::rc::Retained;
 use objc2_app_kit::NSBezierPath;
 use objc2_foundation::{NSEdgeInsets, NSRect, NSSize};
 
-use super::look::{CHOSEN, DISABLED, INK, KNOB, LENS, ON_INK, PALE, PRESSED, SHADOW, Shade, Theme, lit};
-use super::plates::edged;
+use super::look::{CHOSEN, DISABLED, INK, KNOB, LENS, ON_INK, PALE, PRESSED, SHADOW, Shade, TOUCHED, Theme, lit};
+use super::plates::{ROUND, edged};
 use super::shapes::{area, blend, capsule, fill, glowing, plate, within};
 use super::symbols::{put, symbol};
 use super::words::Setting;
 use super::{keys, marks, minds, phrase, row, signs, tile};
-use crate::page::{Badge, How, Mark, Phrase, Sign, Style, ToPress};
+use crate::page::{Badge, How, Mark, Phrase, Sign, Style, Tile, ToPress};
 
 pub const HEIGHT: f64 = 28.0;
 /// Of the corners of what lies under a row when it is lit.
@@ -30,11 +30,13 @@ const SIGN: f64 = 16.0;
 /// The same before small words.
 const SMALL: f64 = 14.0;
 const NEAR: f64 = 7.0;
-/// Where the tile of a page is in its row, and where the words begin.
-const TILE: [f64; 2] = [8.0, 5.0];
-const NAMED: f64 = 40.0;
-/// Of the corners of what lies under it.
-const PAGE: f64 = 12.0;
+/// Where the sign of a page is in its row, how large, and where the words begin.
+const PAGE: [f64; 2] = [11.0, 18.0];
+const NAMED: f64 = 39.0;
+/// The arrow of the way back.
+const BACK: f64 = 17.0;
+/// Of the corners of what lies under one of a list.
+pub const LISTED: f64 = 10.0;
 /// To hear something, and to stop it, in a square of so many points.
 const PLAY: &str = "M2 1.6L2 10.4C2 11.03 2.69 11.41 3.22 11.08L10.32 6.68C10.83 6.37 10.83 5.63 10.32 5.32\
                     L3.22 0.92C2.69 0.59 2 0.97 2 1.6Z";
@@ -63,8 +65,15 @@ pub enum Face {
     Row,
     /// The same in small words, for what is seldom wanted.
     Quiet,
-    /// A page in the list of them, at this place in it.
-    Page(usize),
+    /// A page in the list of them.
+    Page,
+    /// One of a page's own, in the list beside the one that is open.
+    Listed,
+    /// The same on a tile, while none is open.
+    Tile,
+    /// Back from there: an arrow in a ring. The name of the page after it is not drawn, and
+    /// goes back too.
+    Back,
     /// One of a few side by side. The one that holds lies in a lens.
     Way,
     /// All of a row about something that one can say. One sees its button only
@@ -94,6 +103,7 @@ pub struct On {
     pub badge: Option<Badge>,
     pub how: How,
     pub stops: bool,
+    pub tile: Option<Tile>,
 }
 
 /// Where all that is on a row stands.
@@ -172,9 +182,10 @@ impl Face {
         let body = Setting::of(Style::Body);
         match self {
             // Of a page only the chosen one is as heavy as that.
-            Face::Plain | Face::Choice | Face::Keys | Face::Way | Face::Page(_) => body.weighing(Weight::Medium),
+            Face::Plain | Face::Choice | Face::Keys | Face::Way | Face::Page => body.weighing(Weight::Medium),
             Face::Primary => body.weighing(Weight::Medium).inked(ON_INK),
-            Face::Row | Face::Switch | Face::Play | Face::Phrase => body,
+            // Of the last three each has its own.
+            Face::Row | Face::Switch | Face::Play | Face::Phrase | Face::Listed | Face::Tile | Face::Back => body,
             Face::Quiet | Face::Small | Face::Mind { .. } => small(),
         }
     }
@@ -192,10 +203,11 @@ impl Face {
     fn pad(self) -> f64 {
         match self {
             Face::Plain | Face::Primary | Face::Choice => 14.0,
-            Face::Row | Face::Quiet | Face::Phrase => 10.0,
-            Face::Page(_) | Face::Way | Face::Small => 8.0,
+            Face::Row | Face::Quiet => 10.0,
+            Face::Phrase => phrase::PAD,
+            Face::Page | Face::Way | Face::Small => 8.0,
             Face::Keys => 6.0,
-            Face::Switch | Face::Play | Face::Mind { .. } => 0.0,
+            Face::Switch | Face::Play | Face::Listed | Face::Tile | Face::Back | Face::Mind { .. } => 0.0,
         }
     }
 
@@ -204,7 +216,7 @@ impl Face {
     pub fn over(self) -> NSEdgeInsets {
         let (high, wide) = match self {
             Face::Row | Face::Quiet => (4.0, self.pad()),
-            Face::Phrase => (5.0, self.pad()),
+            Face::Phrase => (phrase::OVER, self.pad()),
             // The light around a key, and a little air.
             Face::Keys => (6.0, self.pad()),
             Face::Small => (0.0, self.pad()),
@@ -225,7 +237,7 @@ impl Face {
 
     /// Pressing one is choosing it in place of another.
     pub fn is_one_of_several(self) -> bool {
-        matches!(self, Face::Page(_) | Face::Way)
+        matches!(self, Face::Page | Face::Listed | Face::Way)
     }
 
     /// How large the one before its words is.
@@ -240,9 +252,13 @@ impl Face {
             Face::Mind { is_small } => return minds::size(on, is_small),
             Face::Play => return NSSize::new(HEIGHT, HEIGHT),
             // It has all of the line.
-            Face::Phrase => return NSSize::new(0.0, phrase::HIGH),
+            Face::Phrase => {
+                let high = |phrase: &Phrase| phrase::height(phrase, on.row.unwrap_or_default());
+                return NSSize::new(0.0, on.phrase.as_ref().map_or(0.0, high));
+            }
+            Face::Listed | Face::Tile => return tile::size(self == Face::Tile),
             Face::Choice | Face::Keys => GAP + OTHERS,
-            Face::Page(_) => NAMED - self.pad(),
+            Face::Page => NAMED - self.pad(),
             Face::Way => SIGN + NEAR,
             Face::Row | Face::Quiet => on.sign.map_or(0.0, |_| row::IN),
 
@@ -269,10 +285,25 @@ impl Face {
     pub fn outline(self, whole: NSRect) -> Retained<NSBezierPath> {
         match self {
             Face::Keys => plate(whole, LIT),
-            Face::Page(_) => plate(whole, PAGE),
+            Face::Page | Face::Listed => plate(whole, LISTED),
+            Face::Tile => plate(whole, ROUND),
+            Face::Back => capsule(ring(whole)),
             Face::Way => capsule(lens(whole)),
             Face::Mind { is_small } => minds::outline(whole, is_small),
             _ => capsule(whole),
+        }
+    }
+
+    /// Under one of a list: the one that they look at, or have the pointer over.
+    fn light(self, whole: NSRect, state: State) {
+        let shade = match state {
+            State { is_on: true, .. } | State { is_down: true, .. } => CHOSEN,
+            State { is_near: true, .. } => TOUCHED,
+            _ => return,
+        };
+        fill(&self.outline(whole), shade);
+        if state.is_on && state.theme.is_strong {
+            edged(whole, |area| self.outline(area));
         }
     }
 
@@ -359,25 +390,43 @@ impl Face {
                 let ink = if self == Face::Quiet { ink } else { setting.ink };
                 write(&on.words, ink, words);
             }
-            Face::Page(place) => {
-                let (shade, weight) = match state {
-                    State { is_on: true, .. } => (Some(CHOSEN), Weight::Medium),
-                    State { is_down: true, .. } => (Some(CHOSEN), Weight::Regular),
-                    State { is_near: true, .. } => (Some(PRESSED[0]), Weight::Regular),
-                    _ => (None, Weight::Regular),
+            Face::Page => {
+                self.light(whole, state);
+                let (ink, weight) = match state.is_on {
+                    true => (INK, Weight::Medium),
+                    false => (PALE, Weight::Regular),
                 };
-                if let Some(shade) = shade {
-                    fill(&self.outline(whole), shade);
-                }
-                if state.is_on && state.theme.is_strong {
-                    edged(whole, |area| self.outline(area));
-                }
+                let [left, side] = PAGE;
                 if let Some(sign) = on.sign {
-                    tile::draw(sign, place, whole, TILE);
+                    let place = area(whole.origin.x + left, whole.origin.y, side, whole.size.height);
+                    signs::draw(sign, place, side, ink);
                 }
                 let left = whole.origin.x + NAMED;
                 let room = area(left, whole.origin.y, inside.max().x - left, whole.size.height);
                 setting.weighing(weight).write(&on.words, room, state.theme);
+            }
+            Face::Listed => {
+                // What is under the open one goes from one to the next: that is a view of its own.
+                if !state.is_on {
+                    self.light(whole, state);
+                }
+                if let Some(tile) = &on.tile {
+                    tile::draw_name(tile, whole, state);
+                }
+            }
+            Face::Back => {
+                let shade = match state {
+                    State { is_down: true, .. } => PRESSED[1],
+                    State { is_near: true, .. } => CHOSEN,
+                    _ => PRESSED[0],
+                };
+                pill(ring(whole), shade, state.theme);
+                signs::draw(Sign::Back, ring(whole), BACK, INK);
+            }
+            Face::Tile => {
+                if let Some(tile) = &on.tile {
+                    tile::draw(tile, whole, state);
+                }
             }
             Face::Way => {
                 if state.is_on {
@@ -405,7 +454,7 @@ impl Face {
             }
             Face::Phrase => {
                 if let Some(phrase) = &on.phrase {
-                    phrase::draw(phrase, whole, inside, state);
+                    phrase::draw(phrase, whole, state);
                 }
             }
         }
@@ -429,6 +478,12 @@ fn lens(whole: NSRect) -> NSRect {
         size.width - 2.0 * wide,
         size.height - 2.0 * high,
     )
+}
+
+/// At the beginning of its room.
+fn ring(whole: NSRect) -> NSRect {
+    let NSRect { origin, size } = whole;
+    area(origin.x, origin.y, size.height, size.height)
 }
 
 /// The sign that there are others, and what is left of the room before it.

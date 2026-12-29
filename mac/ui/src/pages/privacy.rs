@@ -32,8 +32,8 @@ pub fn page(view: &View, own: &Own) -> Page {
     Page(rows)
 }
 
-/// The way back from what was sent, at the other end of its title.
-pub fn beside(view: &View, own: &Own) -> Option<Control> {
+/// From what was sent to the settings.
+pub fn back(view: &View, own: &Own) -> Option<Control> {
     let back = || button(texts(view.shown_in).window.back, |own| own.sees_sent = false);
     own.sees_sent.then(back)
 }
@@ -147,10 +147,10 @@ mod tests {
     #[test]
     fn what_was_sent_is_in_its_place_until_they_go_back() {
         let (view, mut own) = (with_usage(true), Own::default());
-        assert!(beside(&view, &own).is_none());
+        assert!(back(&view, &own).is_none());
         page(&view, &own).press("See the data that was sent", &mut own);
         assert!(own.sees_sent && !page(&view, &own).words().contains(&KEEP));
-        let head = Page::from([line("").with(beside(&view, &own).unwrap())]);
+        let head = Page::from([line("").with(back(&view, &own).unwrap())]);
         head.press("Back", &mut own);
         assert_eq!(page(&view, &own).words()[0], KEEP);
         own.sees_sent = true;
