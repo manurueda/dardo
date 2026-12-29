@@ -358,6 +358,8 @@ while_live = "While Live is on, Dardo sends {what} to {to}."
 when_asked = "When you ask for something, Dardo sends {what} to {to}."
 # A sentence after one of those.
 voice_stays = "Your voice stays on this Mac."
+# Who gets what, in the settings: "Dardo sends the words it hears and pictures of your screen to Anthropic."
+sends = "Dardo sends {what} to {to}."
 updates = "About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed."
 
 # What is sent. These stand in a list in the sentences above, in the form that they need there.

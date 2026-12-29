@@ -7,7 +7,7 @@ use dardo_kernel::Config;
 use dardo_kernel::egress::{gets_words, speech_is_local};
 use dardo_kernel::recipient::recipients;
 use dardo_language::Texts;
-use dardo_language::sharing::Sent;
+use dardo_language::sharing::{Gets, Sent};
 
 use crate::settings::Settings;
 
@@ -15,6 +15,8 @@ use crate::settings::Settings;
 pub struct Sharing {
     /// Companies, and servers that are not on this Mac.
     to: Vec<String>,
+    /// And what each of them gets.
+    gets: Vec<Gets>,
     /// What the user says becomes text here.
     voice_stays: bool,
     /// All the time, and not only when the user asks for something.
@@ -30,19 +32,33 @@ impl Sharing {
     pub fn of(config: &Config, live: bool) -> Sharing {
         let mut asked = vec![&config.provider, &config.decider, &config.stt];
         let mut voice_stays = speech_is_local(&config.stt);
+        // Who writes down what they say hears them, and who thinks sees the screen.
+        let (mut hear, mut see) = (vec![&config.stt], vec![&config.provider]);
         if live {
             asked.push(&config.live_provider);
+            see.push(&config.live_provider);
             if !gets_words(&config.live_provider) {
                 voice_stays = false;
+                hear.push(&config.live_provider);
                 // It finds the places that the live model talks about.
-                asked.extend(Some(&config.grounder).filter(|finder| config.missing_key(finder).is_none()));
+                let finder = Some(&config.grounder).filter(|finder| config.missing_key(finder).is_none());
+                asked.extend(finder);
+                see.extend(finder);
             }
         }
+        let who = |specs: Vec<&String>| recipients(specs.into_iter().map(String::as_str), config);
+        let (hear, see) = (who(hear), who(see));
         let asked = asked.into_iter().map(String::as_str);
         let others = asked.clone().filter(|spec| !spec.starts_with("claude-code:"));
         let is_on_their_plan = recipients(others, config).is_empty();
         let to = recipients(asked, config);
+        let gets = to.iter().map(|who| Gets {
+            who: who.clone(),
+            voice: hear.contains(who),
+            pictures: see.contains(who),
+        });
         Sharing {
+            gets: gets.collect(),
             to,
             voice_stays,
             live,
@@ -78,6 +94,11 @@ impl Sharing {
             true => texts.writing.sentences(&of_the_user, texts.sharing.updates),
             false => of_the_user,
         }
+    }
+
+    /// Who gets what, for whoever changes who thinks.
+    pub fn in_short(&self, settings: &Settings, texts: &Texts) -> String {
+        texts.sent_in_short(&self.gets, settings.only_app.as_deref())
     }
 
     fn of_the_user(&self, settings: &Settings, texts: &Texts) -> String {
@@ -226,6 +247,7 @@ mod tests {
         };
         let live = Sharing {
             to: vec!["Anthropic".into(), "OpenAI".into()],
+            gets: vec![],
             voice_stays: false,
             live: true,
             is_on_their_plan: false,
@@ -235,6 +257,78 @@ mod tests {
             live.sentence(&private, ENGLISH),
             "While Live is on, Dardo sends the windows of Notes, the text in them and your voice to Anthropic and \
              OpenAI."
+        );
+    }
+
+    #[test]
+    fn one_sentence_says_who_gets_it_whoever_thinks() {
+        let settings = Settings::default();
+        let with = |provider: &str, change: fn(&mut Config)| {
+            let mut config = Config {
+                provider: provider.into(),
+                live_provider: provider.into(),
+                ..claude()
+            };
+            change(&mut config);
+            Sharing::of(&config, true).in_short(&settings, ENGLISH)
+        };
+        for (provider, to) in [
+            ("claude-code:claude-opus-5-6", "Anthropic"),
+            ("chatgpt:gpt-6-luna", "OpenAI"),
+            ("gemini:gemini-3.1-flash-lite", "Google"),
+            ("mistral:mistral-large", "Mistral"),
+            ("openrouter:google/gemini-3.1-flash-lite", "OpenRouter (Google model)"),
+        ] {
+            let says = format!("Dardo sends the words it hears and pictures of your screen to {to}.");
+            assert_eq!(with(provider, |_| {}), says);
+        }
+        assert_eq!(
+            with("ollama:qwen3-vl:4b", |_| {}),
+            "Your screen and your voice stay on this Mac."
+        );
+        let elsewhere: fn(&mut Config) =
+            |config| config.base_urls = [("ollama".into(), "http://gpu-box.lan:11434".into())].into();
+        assert_eq!(
+            with("ollama:qwen3-vl:4b", elsewhere),
+            "Dardo sends the words it hears and pictures of your screen to the Ollama server at gpu-box.lan."
+        );
+        // Somebody else may write down what they say, and gets no picture.
+        let hears: fn(&mut Config) = |config| config.stt = "openai:gpt-4o-mini-transcribe".into();
+        for (provider, says) in [
+            (
+                "gemini:gemini-3.1-flash-lite",
+                "Dardo sends the words it hears and pictures of your screen to Google. Dardo sends your voice to OpenAI.",
+            ),
+            (
+                "openai:gpt-6-luna",
+                "Dardo sends your voice and pictures of your screen to OpenAI.",
+            ),
+            ("ollama:qwen3-vl:4b", "Dardo sends your voice to OpenAI."),
+        ] {
+            assert_eq!(with(provider, hears), says);
+        }
+        let talks: fn(&mut Config) = |config| config.live_provider = "gemini-live:gemini-live-1".into();
+        assert_eq!(
+            with("claude-code:claude-opus-5-6", talks),
+            "Dardo sends the words it hears and pictures of your screen to Anthropic. Dardo sends your voice and \
+             pictures of your screen to Google."
+        );
+        let gemini = Config {
+            provider: "gemini:gemini-3.1-flash-lite".into(),
+            ..claude()
+        };
+        let spanish = Written::of("es").unwrap().texts();
+        assert_eq!(
+            Sharing::of(&gemini, false).in_short(&settings, spanish),
+            "Dardo envía a Google las palabras que oye e imágenes de tu pantalla."
+        );
+        let one_app = Settings {
+            only_app: Some("Notes".into()),
+            ..Settings::default()
+        };
+        assert_eq!(
+            Sharing::of(&claude(), true).in_short(&one_app, ENGLISH),
+            "Dardo sends the words it hears and the windows of Notes to Anthropic."
         );
     }
 

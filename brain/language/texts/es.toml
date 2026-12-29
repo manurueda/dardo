@@ -440,6 +440,8 @@ while_live = "Mientras te escucha, Dardo envía a {to} {what}."
 when_asked = "Cuando le pides algo, Dardo envía a {to} {what}."
 # en: Your voice stays on this Mac.
 voice_stays = "Tu voz se queda en este Mac."
+# en: Dardo sends {what} to {to}.
+sends = "Dardo envía a {to} {what}."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "Más o menos cada hora, Dardo pregunta a GitHub si hay una versión nueva, y solo acepta una firmada por su autor."
 

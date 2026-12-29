@@ -17,6 +17,17 @@ pub struct Sent<'a> {
     pub to: &'a [String],
 }
 
+/// Somebody who gets what they say.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Gets {
+    /// "Anthropic".
+    pub who: String,
+    /// As they said it, and not only the words of it.
+    pub voice: bool,
+    /// With pictures of the screen.
+    pub pictures: bool,
+}
+
 impl crate::Texts {
     /// What nearly everybody reads, before anything else of the app. So it has only
     /// what goes there, and in few words. `has_memory` as in [`Sent`].
@@ -26,6 +37,26 @@ impl crate::Texts {
         let what = [Some(texts.words), remembered, Some(texts.pictures)];
         let what: Vec<String> = what.into_iter().flatten().map(String::from).collect();
         texts.claude_alone(&self.writing.and(&what))
+    }
+
+    /// Only who gets what, in a short sentence for all who get the same. `only_app` as in [`Sent`].
+    pub fn sent_in_short(&self, all: &[Gets], only_app: Option<&str>) -> String {
+        let texts = &self.sharing;
+        let sees = only_app.map_or_else(|| texts.pictures.to_owned(), |app| texts.windows(app));
+        // Whoever thinks comes first.
+        let kinds = [(false, true), (true, true), (true, false), (false, false)];
+        let sentences = kinds.into_iter().filter_map(|(voice, pictures)| {
+            let same = all.iter().filter(|one| (one.voice, one.pictures) == (voice, pictures));
+            let to: Vec<_> = same.map(|one| one.who.clone()).collect();
+            let hears = if voice { texts.voice } else { texts.words };
+            let what: Vec<_> = [hears.to_owned()]
+                .into_iter()
+                .chain(pictures.then(|| sees.clone()))
+                .collect();
+            (!to.is_empty()).then(|| texts.sends(&self.writing.and(&to), &self.writing.and(&what)))
+        });
+        let all = sentences.reduce(|before, next| self.writing.sentences(&before, &next));
+        all.unwrap_or_else(|| texts.nobody.into())
     }
 
     pub fn sent(&self, sent: &Sent) -> String {
