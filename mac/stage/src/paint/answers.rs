@@ -81,9 +81,11 @@ impl Answers {
     fn either(canvas: Canvas, paying: &Paying) -> Answers {
         let ink = canvas.look.ink();
         let words = &paying.words;
-        let is_from_right = is_from_right(&words.say.concat());
+        // "Send it?", and the two answers as they are.
+        let to_say = paying.message().map_or(words.say, |message| [&message.asks, "", ""]);
+        let is_from_right = is_from_right(&to_say.concat());
         let say = |text: &str| Words::new(text.trim(), Style::Said, ink).read(is_from_right);
-        let [before, between, after] = words.say.map(say);
+        let [before, between, after] = to_say.map(say);
         let said = [words.yes, words.no];
         let [yes, no] = said.map(|word| {
             let line = Words::new(word, Style::Said, ink).line(WIDEST);
@@ -322,7 +324,7 @@ mod tests {
 
     use super::*;
     use crate::payment::PayWords;
-    use crate::payment::tests::{WORDS, coffee};
+    use crate::payment::tests::{SEND_WORDS, WORDS, coffee, moving};
     use crate::testing::SAY_CANCEL;
     use crate::theme::Look;
 
@@ -374,6 +376,38 @@ mod tests {
             assert!((answers.size.w - no.area.right() - SIDE).abs() < 0.6);
             assert!(answers.size.w < 460.0, "{:?}", answers.size);
         }
+    }
+
+    /// "Send it?", and then the two answers of any question.
+    #[test]
+    fn a_message_has_its_question_beside_the_answers() {
+        let now = Instant::now();
+        let asks = |asks: &str| {
+            let message = dardo_protocol::ToSend {
+                asks: asks.into(),
+                ..moving()
+            };
+            let paying = Paying::new((message, String::new()), SEND_WORDS, None, None, now);
+            Answers::new(canvas(), &paying, now)
+        };
+        let [short, long] = ["Send it?", "Go on without asking?"].map(asks);
+        for answers in [&short, &long] {
+            let [yes, no] = &answers.buttons[..] else {
+                panic!("two answers");
+            };
+            assert_eq!((yes.button, no.button), (Button::Yes, Button::No));
+            assert!(
+                (no.area.x - yes.area.right() - APART).abs() < 0.6,
+                "no word is between them"
+            );
+            assert!((answers.size.w - no.area.right() - SIDE).abs() < 0.6);
+        }
+        assert!(short.buttons[0].area.x > SIDE + 40.0 && long.size.w > short.size.w + 40.0);
+        let hebrew = asks("\u{5dc}\u{5e9}\u{5dc}\u{5d5}\u{5d7}?");
+        assert!(
+            hebrew.buttons[0].area.x > hebrew.buttons[1].area.right(),
+            "it is read from the right"
+        );
     }
 
     #[test]

@@ -1,5 +1,5 @@
 //! The card on which Dardo asks for a payment: who gets how much and what for, and what came of
-//! it. It is a thing: it leans to the pointer, lifts while Dardo pays, and turns over once the
+//! it. The one for a message that goes out again and again is the same thing, as high as that needs. It is a thing: it leans to the pointer, lifts while Dardo pays, and turns over once the
 //! page says that it has the order. What there is to say to it hangs below.
 
 mod arrow;
@@ -8,6 +8,7 @@ mod burns;
 mod echo;
 mod front;
 mod inks;
+mod message;
 mod pose;
 mod written;
 
@@ -19,7 +20,7 @@ use objc2_quartz_core::{CALayer, CATransformLayer};
 
 use self::back::Back;
 use self::burns::Burns;
-use self::front::Front;
+use self::front::{Front, below_a_sum};
 use self::pose::{Pose, lifted, pose, seen_from_afar, still, turned, turned_over};
 use super::canvas::{Canvas, shade};
 use super::capsule::Capsule;
@@ -32,14 +33,38 @@ use crate::geometry::{Size, moved};
 use crate::layout::{self, ROUND};
 use crate::life::earliest;
 use crate::pace::{COMES, mix, part};
-use crate::payment::Paying;
+use crate::payment::{Goes, Paying};
 use crate::scene::Says;
 use crate::theme::{BLACK, Glow};
+
+pub use self::message::shows_message;
 
 pub(crate) const SIZE: Size = Size::new(340.0, 214.0);
 const AREA: Rect = Rect::new(0.0, 0.0, SIZE.w, SIZE.h);
 /// The middle of its arrow, and of the tick on its other side.
 const ARROW: Point = Point::new(252.0, 100.0);
+
+/// How large a card is, and where the middle of its arrow is.
+#[derive(Debug, Clone, Copy)]
+struct Sheet {
+    size: Size,
+    arrow: Point,
+}
+
+impl Sheet {
+    fn of(paying: &Paying) -> Sheet {
+        let pays = Sheet {
+            size: SIZE,
+            arrow: ARROW,
+        };
+        paying.message().map_or(pays, message::sheet)
+    }
+
+    fn area(self) -> Rect {
+        self.size.at(0.0, 0.0)
+    }
+}
+
 /// Its light comes from there: a share of the width, at its upper edge.
 const GLEAMS: (f64, f64) = (110.0 / SIZE.w, 0.0);
 /// From its middle to either side: it is as thick as two of these.
@@ -76,7 +101,8 @@ struct Card {
     body: Retained<CALayer>,
     turns: Retained<CATransformLayer>,
     front: Front,
-    back: Back,
+    /// Only money is ever paid.
+    back: Option<Back>,
     burns: Burns,
     /// To where the pointer is, when that was, and whether it is on its way there.
     leans: ((f64, f64), Option<Instant>),
@@ -125,8 +151,9 @@ impl PayCard {
             // It stays where it came up, also when the companion flies on.
             let area = there.map(|card| card.area);
             let zoom = self.canvas.zoom();
-            let area = area.unwrap_or_else(|| layout::pay_card(SIZE.times(zoom), middle, self.display, zoom));
-            let new = Card::new(self.canvas, paying, self.canvas.sharp(area));
+            let sheet = Sheet::of(paying);
+            let area = area.unwrap_or_else(|| layout::pay_card(sheet.size.times(zoom), middle, self.display, zoom));
+            let new = Card::new(self.canvas, paying, sheet, self.canvas.sharp(area));
             self.layer.addSublayer(&new.layer);
             if let Some(old) = self.card.replace(new) {
                 old.layer.removeFromSuperlayer();
@@ -186,27 +213,31 @@ impl PayCard {
 }
 
 impl Card {
-    fn new(canvas: Canvas, paying: &Paying, area: Rect) -> Card {
+    fn new(canvas: Canvas, paying: &Paying, sheet: Sheet, area: Rect) -> Card {
         let canvas = canvas.zoomed();
-        let about = (&paying.payment, &*paying.in_short());
-        let front = Front::new(
-            canvas,
-            about,
-            paying.stops.is_some(),
-            &echo::around(&arrow::places(), ARROW),
-        );
-        let back = Back::new(canvas, &paying.payment, paying.words.paid);
+        let (written, back) = match &paying.goes {
+            Goes::Money(payment) => {
+                let (words, ends) = written::front(canvas, payment, &paying.in_short());
+                let back = Back::new(canvas, payment, paying.words.paid);
+                ((words, below_a_sum(ends)), Some(back))
+            }
+            Goes::Message(message) => ((message::written(canvas, message), Some(message::below(sheet))), None),
+        };
+        let around = echo::around(&arrow::places(sheet.arrow), sheet.arrow);
+        let front = Front::new(canvas, sheet, written, paying.stops.is_some(), &around);
         let burns = Burns::new(canvas);
 
+        let own = sheet.area();
         let turns = CATransformLayer::layer();
-        turns.setFrame(rect(AREA));
+        turns.setFrame(rect(own));
         for place in [-2.0, -1.0, 0.0, 1.0, 2.0] {
-            let plate = inks::plate(canvas);
+            let plate = inks::plate(canvas, own);
             plate.setCornerRadius(ROUND);
             plate.setTransform(lifted(place));
             turns.addSublayer(&plate);
         }
-        for (side, place) in [(&back.layer, turned_over(THICK)), (&front.layer, lifted(THICK))] {
+        let behind = back.as_ref().map(|back| (&back.layer, turned_over(THICK)));
+        for (side, place) in behind.into_iter().chain([(&front.layer, lifted(THICK))]) {
             side.setTransform(place);
             side.setDoubleSided(false);
             turns.addSublayer(side);
@@ -216,17 +247,17 @@ impl Card {
         turns.addSublayer(&burns.layer);
 
         let body = canvas.group();
-        body.setBounds(rect(AREA));
+        body.setBounds(rect(own));
         body.setSublayerTransform(seen_from_afar());
         body.addSublayer(&turns);
         let shadow = canvas.group();
-        shadow.setBounds(rect(AREA));
+        shadow.setBounds(rect(own));
         let cast = match canvas.look.is_dark {
             true => BLACK.faded(0.62),
             false => Colour::hex(0x262C60).faded(0.34),
         };
         shade(&shadow, Glow::new(cast, 20.0, 16.0));
-        shadow.setShadowPath(Some(Outline::new().rounded(AREA, ROUND).path()));
+        shadow.setShadowPath(Some(Outline::new().rounded(own, ROUND).path()));
         let layer = canvas.group();
         layer.addSublayer(&shadow);
         layer.addSublayer(&body);
@@ -255,11 +286,13 @@ impl Card {
         };
         self.lie(&pose, canvas.zoom(), is_still);
         self.front.show(&beat, &pose, is_still);
-        // Nobody sees the one behind.
-        let is_paid = beat.paid.is_some();
-        self.back.layer.setHidden(!is_paid);
-        if is_paid {
-            self.back.show(&beat, is_still);
+        if let Some(back) = &self.back {
+            // Nobody sees the one behind.
+            let is_paid = beat.paid.is_some();
+            back.layer.setHidden(!is_paid);
+            if is_paid {
+                back.show(&beat, is_still);
+            }
         }
         let wait = match says {
             Some(Says::Payment(paying, Some(wait))) if paying.stops.is_some() && beat.off.is_none() => Some(*wait),
@@ -277,9 +310,9 @@ impl Card {
         let mut turned = turned(pose.tips, pose.turns);
         turned.m43 = -THICK;
         self.turns.setTransform(turned);
-        if is_still {
-            self.back.layer.setTransform(lifted(THICK + 0.2));
-            self.back.layer.setOpacity(pose.back as f32);
+        if let Some(back) = self.back.as_ref().filter(|_| is_still) {
+            back.layer.setTransform(lifted(THICK + 0.2));
+            back.layer.setOpacity(pose.back as f32);
         }
         self.shadow
             .setPosition(point(middle.moved(0.0, pose.shadow.down * zoom)));
@@ -323,7 +356,7 @@ mod tests {
     use std::time::Duration;
 
     use super::*;
-    use crate::payment::tests::{WORDS, coffee};
+    use crate::payment::tests::{SEND_WORDS, WORDS, coffee, moving};
     use crate::theme::Look;
 
     fn canvas(is_still: bool) -> Canvas {
@@ -372,6 +405,30 @@ mod tests {
             }
             assert_eq!(show(700.0, 44_000), None, "it is there");
         }
+    }
+
+    /// Its parts are where the card is, however high that is.
+    #[test]
+    fn the_card_of_a_message_is_as_high_as_it_needs() {
+        let start = Instant::now();
+        let mut card = PayCard::new(canvas(false), Rect::new(0.0, 0.0, 1200.0, 800.0));
+        let mut high = |text: &str, up: u64| {
+            let message = dardo_protocol::ToSend {
+                text: text.into(),
+                ..moving()
+            };
+            let now = start + Duration::from_secs(up);
+            let paying = Paying::new((message, "Send it?".into()), SEND_WORDS, None, None, now);
+            card.show(Some(&paying), None, Point::new(300.0, 300.0), Point::default(), now);
+            let shown = card.card.as_ref().unwrap();
+            let (area, own) = (shown.area, shown.front.layer.frame().size);
+            assert_eq!((area.w, area.h), (own.width, own.height));
+            assert_eq!(shown.body.bounds().size.height, area.h);
+            assert!(shown.back.is_none(), "nobody pays anything");
+            area.h
+        };
+        let [short, long] = [high("Hello", 0), high(&moving().text, 60)];
+        assert!(short >= 180.0 && long > short + 40.0, "{short} {long}");
     }
 
     #[test]

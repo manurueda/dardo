@@ -1,8 +1,9 @@
-//! A payment that Dardo is about to make, and what came of it. It has a card of its own.
+//! A payment that Dardo is about to make, and what came of it. It has a card of its own, and so has a message that goes
+//! out again and again by one yes.
 
 use std::time::{Duration, Instant};
 
-use dardo_protocol::Payment;
+use dardo_protocol::{Payment, ToSend};
 
 use crate::life::earliest;
 use crate::notice::Stops;
@@ -49,7 +50,7 @@ const NODS: Duration = Duration::from_millis(1200);
 /// everything else are: which yes counts is nothing that this knows.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Paying {
-    pub payment: Payment,
+    pub goes: Goes,
     /// "Pay 18.40 € to Tostado?".
     pub about: String,
     pub words: PayWords,
@@ -69,6 +70,26 @@ pub(crate) struct Paying {
     /// When Dardo saw the page after that.
     seen: Option<Instant>,
     end: Option<End>,
+}
+
+/// What goes out by their yes.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) enum Goes {
+    Money(Payment),
+    /// Again and again, and nothing more is told of it.
+    Message(ToSend),
+}
+
+impl From<Payment> for Goes {
+    fn from(payment: Payment) -> Goes {
+        Goes::Money(payment)
+    }
+}
+
+impl From<ToSend> for Goes {
+    fn from(message: ToSend) -> Goes {
+        Goes::Message(message)
+    }
 }
 
 /// What came of it, and from when on one sees that.
@@ -115,16 +136,17 @@ pub(crate) struct Beat {
 impl Paying {
     /// `before`: what is there. The same payment asked once more is still on that card.
     pub fn new(
-        (payment, about): (Payment, String),
+        (goes, about): (impl Into<Goes>, String),
         words: PayWords,
         stops: Option<Stops>,
         before: Option<&Paying>,
         now: Instant,
     ) -> Paying {
-        let same = before.filter(|before| before.asks() && before.payment == payment);
+        let goes = goes.into();
+        let same = before.filter(|before| before.asks() && before.goes == goes);
         Paying {
             up: same.map_or(now, |same| same.up),
-            payment,
+            goes,
             about,
             words,
             stops,
@@ -136,6 +158,13 @@ impl Paying {
             yes: None,
             seen: None,
             end: None,
+        }
+    }
+
+    pub fn message(&self) -> Option<&ToSend> {
+        match &self.goes {
+            Goes::Message(message) => Some(message),
+            Goes::Money(_) => None,
         }
     }
 
@@ -184,6 +213,10 @@ impl Paying {
             self.yes = self.yes.or(Some(now));
             self.end = None;
         }
+        // They see that they were heard, and that is all: it goes out when its time comes.
+        if self.message().is_some() {
+            self.leaves(now + YES);
+        }
     }
 
     /// Dardo sees the page since it pressed the shop's button.
@@ -220,9 +253,9 @@ impl Paying {
         self.ends(Came::Unknown, now, |since| Stay::of(Duration::ZERO, since));
     }
 
-    /// They said something, and it will be told whether that was a yes.
+    /// They said something, and of money it will be told whether that was a yes.
     pub fn was_heard(&mut self, now: Instant) {
-        self.leaves(now + TOLD);
+        self.leaves(if self.message().is_some() { now } else { now + TOLD });
     }
 
     fn ends(&mut self, came: Came, since: Instant, stays: impl FnOnce(Instant) -> Stay) {
@@ -398,6 +431,28 @@ pub(crate) mod tests {
         cancelled: "Canceled",
     };
 
+    /// Two sentences to somebody whom nobody knows.
+    pub fn moving() -> ToSend {
+        ToSend {
+            to: "To Marta".into(),
+            app: "WhatsApp".into(),
+            text: "How is the move going? Tell me when the van gets there and I will come over.".into(),
+            how: vec![
+                "Every 10 min without asking, until “Marta has answered”.".into(),
+                "After 10 messages I ask you whether to go on.".into(),
+            ],
+            asks: "Send it?".into(),
+        }
+    }
+
+    pub const SEND_WORDS: PayWords = PayWords {
+        say: [""; 3],
+        no: "No",
+        yes: "Yes",
+        paid: "",
+        cancelled: "Canceled",
+    };
+
     fn paying(start: Instant) -> Paying {
         Paying::new((coffee(), "Pay 18,40 € to Tostado?".into()), WORDS, None, None, start)
     }
@@ -543,6 +598,41 @@ pub(crate) mod tests {
         assert!(!paying.is_gone(at(60_000)), "the pointer is on it");
         paying.point(false, at(60_000));
         assert!(paying.is_gone(at(63_320)));
+    }
+
+    /// It goes out when its time comes, so there is nothing to wait for on its card.
+    #[test]
+    fn a_message_goes_with_their_answer_and_is_never_paid() {
+        let start = Instant::now();
+        let at = |ms: u64| start + Duration::from_millis(ms);
+        let asks = || Paying::new((moving(), "Send it?".into()), SEND_WORDS, None, None, start);
+        let mut yes = asks();
+        yes.pays(at(1000));
+        assert_eq!(
+            (yes.beat(at(1500)).yes, yes.is_asked(at(1699))),
+            (Some(0.5), true),
+            "they see that they were heard"
+        );
+        assert!(!yes.is_asked(at(1700)) && !yes.is_gone(at(2019)) && yes.is_gone(at(2020)));
+        assert!(yes.is_over(at(2020)) && !yes.is_paying(), "nothing more comes of it");
+        assert_eq!((yes.says(at(1800)), yes.beat(at(1800)).paid), (None, None));
+        let mut no = asks();
+        no.cancelled(at(1000));
+        assert_eq!(no.says(at(1650)), Some(("Canceled", at(1650))));
+        // Whoever heard them says no more of it.
+        let mut aloud = asks();
+        aloud.was_heard(at(1000));
+        assert!(!aloud.is_asked(at(1000)) && aloud.is_gone(at(1320)));
+        let again = |message| Paying::new((message, String::new()), SEND_WORDS, None, Some(&asks()), at(4000)).up;
+        let other = ToSend {
+            text: "Hello".into(),
+            ..moving()
+        };
+        assert_eq!(
+            (again(moving()), again(other)),
+            (start, at(4000)),
+            "the same one stays where it is"
+        );
     }
 
     #[test]

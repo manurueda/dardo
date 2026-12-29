@@ -23,7 +23,7 @@ use crate::notice::Notice;
 use crate::open;
 use crate::session::{Sees, Told};
 use crate::show::{self, now};
-use crate::tongue::{asks, pay_words, stops, theirs};
+use crate::tongue::{asks, pay_words, send_words, stops, theirs};
 use crate::view::Rehearsal;
 use crate::words;
 
@@ -136,6 +136,7 @@ impl App {
                 language,
                 by_itself,
                 pays,
+                message,
                 is_theirs,
                 within,
             } => {
@@ -147,12 +148,15 @@ impl App {
                     false => about,
                 };
                 let words = if is_theirs { theirs } else { asks };
-                match pays {
-                    Some(payment) => {
+                match (pays, message) {
+                    (Some(payment), _) => {
                         self.payment_tongue = tongue;
                         stage.ask_to_pay(payment, about, pay_words(tongue), now());
                     }
-                    None => stage.ask(words(tongue, about), within, now()),
+                    (None, Some(message)) => {
+                        stage.ask_to_send((*message, about), send_words(tongue), within, now());
+                    }
+                    (None, None) => stage.ask(words(tongue, about), within, now()),
                 }
             }
             Told::SaysTooLittle => stage.nods(now()),

@@ -1208,6 +1208,33 @@ async fn the_brain_hears_whether_the_card_shows_all_of_a_question() {
     }
 }
 
+/// What the small card cuts off has a card of its own, as long as that shows all of it. A yes to it waits as long as the
+/// brain does.
+#[tokio::test(flavor = "local")]
+async fn a_longer_message_is_asked_about_in_parts() {
+    let mut world = World::new(|_| {});
+    let message = |times| {
+        json!({
+            "to": "To Ada", "app": "Chat", "text": "How is the move going? ".repeat(times), "asks": "Send it?",
+            "how": ["Every 10 min without asking, until you stop it."],
+        })
+    };
+    for (times, fits) in [(3, cfg!(target_os = "macos")), (40, false)] {
+        world.says(
+            ev::AX_QUERY,
+            json!({"query_id": "ax_1", "fits_message": message(times)}),
+        );
+        let found = world.found().await;
+        assert_eq!((&*found.query_id, found.fits), ("ax_1", Some(fits)), "{times}");
+    }
+    let mut asked = json!({"confirm_id": "ask_1", "summary": "Send it to Ada every 10 min?", "countdown_s": 1800.0});
+    asked["message"] = message(3);
+    world.says(ev::CONFIRM_REQUEST, asked);
+    let (shown, within) = told!(world, Told::Asks { message, within, .. } => (message, within));
+    assert_eq!(serde_json::to_value(shown).unwrap(), message(3));
+    assert_eq!(within, Some(Duration::from_secs(1800)));
+}
+
 #[tokio::test(flavor = "local")]
 async fn the_brain_learns_what_has_the_keys_when_no_picture_leaves_either() {
     let mut world = World::new(|_| {});

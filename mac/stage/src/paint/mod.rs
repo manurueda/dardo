@@ -85,6 +85,7 @@ pub(crate) use outline::Outline;
 pub(crate) use outline::holds;
 pub(crate) use page::{Inks, begins, page};
 pub(crate) use parts::sign;
+pub use pay_card::shows_message;
 #[cfg(test)]
 pub(crate) use picture::{coloured, covered, painted};
 #[cfg(any(test, feature = "testing"))]

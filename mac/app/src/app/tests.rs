@@ -12,6 +12,7 @@ mod left;
 mod lights;
 mod limits;
 mod looking;
+mod messages;
 mod muting;
 mod orders;
 mod programs;

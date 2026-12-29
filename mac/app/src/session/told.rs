@@ -9,7 +9,7 @@ use dardo_protocol::brain::{
     InkShape, Limits, LiveActivity, LiveState, LiveTranscript, Order, OrderBegan, Paid, PlanUpdated, Repeat,
     RepeatFound, Tokens,
 };
-use dardo_protocol::{ErrorEvent, Label, Payment, TaskUpdated};
+use dardo_protocol::{ErrorEvent, Label, Payment, TaskUpdated, ToSend};
 use dardo_system::{Facts, Handle, Mapping, Point, Rect};
 use tokio::sync::oneshot;
 
@@ -49,6 +49,8 @@ pub enum Told {
         language: Option<String>,
         by_itself: bool,
         pays: Option<Payment>,
+        /// `about` in parts, for a card of its own: the small one cuts it off.
+        message: Option<Box<ToSend>>,
         is_theirs: bool,
         within: Option<Duration>,
     },
