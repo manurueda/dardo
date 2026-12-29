@@ -23,8 +23,8 @@ pub struct Keyboard {
     typed: RefCell<TypedLine>,
     /// The same in a text that they keep, such as a script in an editor: that is on no line of a terminal.
     kept: RefCell<TypedLine>,
-    /// What was written there last that destroys what it names.
-    script: RefCell<Option<Script>>,
+    /// What was written there that destroys what it names. Each has had their yes.
+    scripts: RefCell<Vec<Script>>,
     draft: RefCell<Draft>,
     begun: RefCell<Begun>,
 }
@@ -78,17 +78,20 @@ impl Keyboard {
 
     /// Commands that destroy are in a text that they keep, for whoever asked for this. `lines`: those commands.
     pub(crate) fn writes_script(&self, asked: AskedFor, lines: String) {
-        let before = self.script(&asked);
-        let lines = before.map_or(lines.clone(), |before| format!("{before} … {lines}"));
-        *self.script.borrow_mut() = Some(Script { asked, lines });
+        self.scripts.borrow_mut().push(Script { asked, lines });
     }
 
-    /// Those that were written for this same request, whatever they have said to it since.
+    /// All that were written for this same request. A job can be at work on it while another one writes some, too.
     pub(crate) fn script(&self, asked: &AskedFor) -> Option<String> {
-        let is_the_same = |then: &AskedFor| then.program() == asked.program() && asked.said().starts_with(then.said());
-        let script = self.script.borrow();
-        let script = script.as_ref().filter(|script| is_the_same(&script.asked));
-        script.map(|script| script.lines.clone())
+        let scripts = self.scripts.borrow();
+        let written = scripts.iter().filter(|script| asked.is_still(&script.asked));
+        let lines: Vec<&str> = written.map(|script| &*script.lines).collect();
+        (!lines.is_empty()).then(|| lines.join(" … "))
+    }
+
+    /// Whether there are some, so that nothing may begin that could run them without a yes.
+    pub fn has_script(&self, asked: &AskedFor) -> bool {
+        self.script(asked).is_some()
     }
 
     /// The whole line typed so far, when `cmd` runs it.
@@ -218,22 +221,55 @@ mod tests {
     #[test]
     fn a_script_is_of_the_request_that_it_was_written_for() {
         let keyboard = Keyboard::default();
-        let script = |said: &str| keyboard.script(&AskedFor::in_words(said));
-        assert_eq!(script("write it"), None);
-        keyboard.writes_script(AskedFor::in_words("write it"), "rm -rf old".into());
+        for (said, lines) in [
+            ("write it", "rm -rf old"),
+            ("write another", "rm -rf other"),
+            ("write it\nand one more", "rm -rf new"),
+        ] {
+            keyboard.writes_script(AskedFor::in_words(said), lines.into());
+        }
         for (said, lines) in [
             ("write it", Some("rm -rf old")),
             ("write it\nand run it", Some("rm -rf old")),
+            ("write it\nand one more", Some("rm -rf old … rm -rf new")),
+            ("write another", Some("rm -rf other")),
             ("run my script", None),
         ] {
-            assert_eq!(script(said).as_deref(), lines, "{said}");
+            assert_eq!(keyboard.script(&AskedFor::in_words(said)).as_deref(), lines, "{said}");
         }
-        keyboard.writes_script(AskedFor::in_words("write it\nand another"), "rm -rf new".into());
-        assert_eq!(
-            script("write it\nand another").as_deref(),
-            Some("rm -rf old … rm -rf new")
-        );
-        keyboard.writes_script(AskedFor::in_words("write the next one"), "rm -rf next".into());
-        assert_eq!(script("write the next one").as_deref(), Some("rm -rf next"));
+    }
+
+    /// Their words can be the line, or those of a program. The server forgets the first ones of a long request, and nobody
+    /// has said any to a job that goes by itself.
+    #[test]
+    fn a_request_is_known_by_its_number_where_it_has_no_words() {
+        let is_still = |then: &AskedFor, now: &AskedFor| {
+            let keyboard = Keyboard::default();
+            keyboard.writes_script(then.clone(), "rm -rf old".into());
+            keyboard.has_script(now)
+        };
+        let they = AskedFor::in_words;
+        let program = |said: &str| AskedFor::by_a_program("Claude Code").in_its_words(said);
+        for (then, now, is_the_same) in [
+            (AskedFor::this_text(), AskedFor::this_line(), false),
+            (AskedFor::this_text(), they("open Notes"), false),
+            (program("write it"), program("write it"), true),
+            (program("write it"), program("open Notes"), false),
+            (program("write it"), they("write it"), false),
+        ] {
+            assert_eq!(is_still(&then, &now), is_the_same, "{then:?} {now:?}");
+        }
+        for (then, now) in [
+            (they("write it"), they("and a line below it")),
+            (AskedFor::by_itself(), AskedFor::by_itself()),
+            (they("write it"), AskedFor::by_itself().looked_at(AskedFor::by_itself())),
+        ] {
+            let then = then.of_request(Some(3));
+            for (request, is_the_same) in [(Some(3), true), (Some(4), false), (None, false)] {
+                let now = now.clone().of_request(request);
+                assert_eq!(is_still(&then, &now), is_the_same, "{request:?} {now:?}");
+                assert_eq!(is_still(&then, &now.before_a_look()), is_the_same, "{request:?}");
+            }
+        }
     }
 }

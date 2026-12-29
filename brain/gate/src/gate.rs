@@ -660,7 +660,7 @@ impl Gate {
     /// that destroys something.
     fn way(&self, asked: &AskedFor) -> Asks {
         match self.settings.asks {
-            _ if self.keyboard.script(asked).is_some() => Asks::First,
+            _ if self.keyboard.has_script(asked) => Asks::First,
             asks if !asked.asks_nothing() => asks,
             Asks::First => Asks::Never,
             Asks::Announces => Asks::AtOnce,

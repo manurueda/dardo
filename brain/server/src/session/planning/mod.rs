@@ -439,7 +439,7 @@ impl Planning {
             Ok(Err(why)) => return self.gave_up(task, instant::CODE, why),
             Err(_) => return Ending::Stopped,
         };
-        let by_another = (!place.board.is_by_user(task)).then(|| at_work.asked.cause().asked);
+        let by_another = (!place.board.is_by_user(task)).then(|| at_work.asked.asked_for());
         let this_line = Asked::once(instant.cause(by_another));
         this_line.takes_up(&at_work.asked.leaves_open());
         let run = match place.run(at_work.turn.clone(), this_line.clone(), Space::Pixels, decider) {

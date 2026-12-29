@@ -14,6 +14,8 @@ use dardo_instant::did_not_run;
 use dardo_kernel::Config;
 use dardo_kernel::testing::{Reply, ScriptedModel};
 use dardo_language::ENGLISH;
+use dardo_lines::Verb;
+use dardo_lines::testing::line;
 use dardo_live::{Delegated, Failure, LOOK_AT_IT, News, Note, Ordered, Plan, Step, Works};
 use dardo_protocol::Origin;
 use dardo_text::text::len;
@@ -27,6 +29,7 @@ use crate::session::board::Ending;
 use crate::session::live::testing::{config, desk, desk_of_nobody, world};
 use crate::session::planning::Wanted;
 use crate::session::refusal::BUSY;
+use crate::session::repeating::MAY_RUN_IT;
 use crate::session::reported::name;
 use crate::session::testing::{World, named};
 
@@ -837,6 +840,48 @@ async fn they_read_all_of_a_command_that_goes_into_a_script() {
         assert_eq!(world.app.lines().len(), asked.len(), "{fits:?}: {typed}");
         assert!(typed.contains(hears), "{typed}");
     }
+}
+
+/// Whoever asks for something long and then says more of it is still at that request, though its first words are forgotten.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_may_run_their_script_waits_until_they_ask_for_something_else() {
+    let (world, live) = world(who_wants_no_questions(), judged_by_words());
+    let mut script = named("AXTextArea", "clean_up.sh");
+    script["app"] = json!("com.microsoft.VSCode");
+    world.app.focused.replace(Some(script));
+    world.app.fits.set(Some(true));
+    world.app.says_yes.set(true);
+    let desk = desk(&world, &live).await;
+    let act = async |line: &str| desk.take_turn().unwrap().act(line).await.unwrap().to_string();
+    let every_hour = async || {
+        let Verb::Repeat(line) = line("every 3600 do \"run it\"").verb else {
+            panic!("it is no such line")
+        };
+        desk.repeat(line).await
+    };
+    let asked = |world: &World| world.app.values("confirm.request", "summary").len();
+
+    // Whatever they say next, these words are forgotten.
+    let long = "a lot ".repeat(MAX_WORDS / 6);
+    let long = format!("write the script that cleans up {long} and run it every hour");
+    desk.tell(heard(&long, false));
+    assert!(act("type \"rm -rf old\\n\"").await.contains("(ok)"));
+    assert_eq!(asked(&world), 1);
+    act("click 10 10").await;
+    let questions = world.app.values("confirm.request", "summary");
+    assert_eq!(
+        questions[1..],
+        ["This may run “rm -rf old”. Press something without a name?"]
+    );
+    assert_eq!(every_hour().await, Err(MAY_RUN_IT.into()));
+    desk.tell(heard("and write below it who has made it", true));
+    act("click 10 10").await;
+    assert_eq!(asked(&world), 3, "it is the same request");
+
+    desk.tell(heard("run it every hour", false));
+    act("click 10 10").await;
+    assert_eq!(asked(&world), 3, "it is another one");
+    every_hour().await.unwrap();
 }
 
 /// They open the chats themselves, and say no name.

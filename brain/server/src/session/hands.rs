@@ -390,7 +390,7 @@ impl Hands for RunHands {
 
 impl Confirm for RunHands {
     fn asked_for(&self) -> AskedFor {
-        let asked = self.asked.cause().asked.told_in(self.client.tongue.for_a_question());
+        let asked = self.asked.asked_for().told_in(self.client.tongue.for_a_question());
         let asked = asked
             .with_a_payment(self.asked.may_be_paid())
             .with_another_try(self.asked.was_refused())
