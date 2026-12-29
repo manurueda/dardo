@@ -1158,6 +1158,9 @@ copied_a_picture = "I copied a picture to your clipboard. It replaced what you h
 nothing_failed = "Nothing failed, so I send nothing."
 read_the_report = "It’s public. Read it, then press Create."
 
+# They asked for a picture in a paint program, and it has no colors or no bucket.
+no_colors = "I can't fill it with color here, so I leave it in lines."
+
 # What went wrong, in one line beside the companion. All of it is in the history.
 [went_wrong]
 too_slow = "Took too long, so I stopped"

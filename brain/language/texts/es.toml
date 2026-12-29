@@ -1586,6 +1586,9 @@ nothing_failed = "Nada ha fallado, así que no envío nada."
 # en: It’s public. Read it, then press Create.
 read_the_report = "Es público. Léelo y pulsa Create."
 
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Aquí no puedo rellenarlo de color, así que lo dejo en líneas."
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "Tardaba demasiado, así que lo dejo"

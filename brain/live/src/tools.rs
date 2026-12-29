@@ -14,8 +14,9 @@ use dardo_kernel::model::Space;
 use dardo_kernel::{Frame, Job};
 use dardo_language::Texts;
 use dardo_lines::repeating::Repeating;
-use dardo_lines::{Grammar, Scale, quote};
+use dardo_lines::{Element, Grammar, Scale, quote};
 use dardo_list::{self as list, Id};
+use dardo_painting::Painting;
 use dardo_planner::{Ended, How, Typed, why_unread};
 use dardo_text::text::prefix;
 use futures_util::FutureExt;
@@ -29,6 +30,7 @@ use crate::failure::Failure;
 use crate::history::{LIST_LASTS, Past};
 use crate::in_hand::InHand;
 use crate::matching::{names_it, share_most};
+use crate::picture;
 use crate::plan::{self, BrokenOff, End, Plan, Step};
 use crate::targets::{Targets, has_to_look};
 use crate::theirs::{Became, shows};
@@ -159,6 +161,8 @@ pub struct Tools {
     /// What the hand that works with these has of the list of all that they want. `None`: it works from no list, so they
     /// have finished whenever anything runs.
     in_hand: RefCell<Option<Rc<InHand>>>,
+    /// What is painted so far for the request.
+    painting: RefCell<Option<Painting>>,
 }
 
 impl Drop for Tools {
@@ -196,6 +200,7 @@ impl Tools {
             model: RefCell::default(),
             was_warned: Cell::default(),
             in_hand: RefCell::default(),
+            painting: RefCell::default(),
         }
     }
 
@@ -374,6 +379,7 @@ impl Tools {
             self.over.take();
         }
         if !asked.is_empty() {
+            self.painting.take();
             self.asks.replace(prefix(asked, MAX_ASKED).to_owned());
             self.shows_that_it_waits(false);
         }
@@ -1212,6 +1218,35 @@ impl Tools {
         self.desk.is_ultra_fast()
     }
 
+    /// They want a picture, and the pointer can draw one here.
+    pub fn is_to_draw(&self, asked: &str) -> bool {
+        self.desk.draws() && picture::is_asked_for(asked)
+    }
+
+    /// What is painted for the request from now on.
+    pub fn paints(&self, painting: Painting) {
+        self.painting.replace(Some(painting));
+    }
+
+    /// Whoever takes it gives it back.
+    pub fn takes_the_painting(&self) -> Option<Painting> {
+        self.painting.take()
+    }
+
+    /// The screenshot that the model has in front of it.
+    pub fn shown(&self) -> Option<Rc<Frame>> {
+        self.targets.shown()
+    }
+
+    /// What accessibility lists now. `None`: the app cannot say.
+    pub async fn elements(&self) -> Option<Vec<Element>> {
+        self.desk.elements().await
+    }
+
+    pub fn says_that_there_are_no_colors(&self) {
+        self.say(self.desk.tongue().texts().meanwhile.no_colors);
+    }
+
     pub fn works(&self) -> Works {
         self.desk.works()
     }
@@ -1288,6 +1323,12 @@ impl Turn<'_> {
     /// One line. It may name what it is about, as `click @"Send"`. An error:
     /// it could not even begin.
     pub async fn act(&self, line: &str) -> Result<Ended, String> {
+        let placed = self.places(line).await?;
+        self.goes(&placed).await
+    }
+
+    /// The line with pixels for all that it names.
+    pub async fn places(&self, line: &str) -> Result<String, String> {
         let line = line.trim();
         if has_to_look(line) {
             self.tools.note(Note::Names(line));
@@ -1296,9 +1337,13 @@ impl Turn<'_> {
             Some(why) => Err(why.into()),
             None => self.tools.targets.put_in(line).await,
         };
-        let placed = placed.inspect_err(|why| self.tools.note(Note::Refused { line, why }))?;
+        placed.inspect_err(|why| self.tools.note(Note::Refused { line, why }))
+    }
+
+    /// One that has pixels for each of its places.
+    pub async fn goes(&self, placed: &str) -> Result<Ended, String> {
         self.tools.has_acted.set(true);
-        let mut ended = self.turn.act(&placed).await?;
+        let mut ended = self.turn.act(placed).await?;
         if let Some(Ok(cmd)) = Grammar::default().read(&ended.line) {
             self.tools.typed.set(self.tools.typed.get().and(&cmd, &ended));
         }

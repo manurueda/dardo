@@ -171,6 +171,10 @@ impl Desk for LiveDesk {
         self.place.works_where()
     }
 
+    fn draws(&self) -> bool {
+        self.place.terms.moves_a_pen()
+    }
+
     fn tongue(&self) -> Tongue {
         self.place.tongue()
     }

@@ -809,6 +809,7 @@ dependencies = [
  "dardo-language",
  "dardo-lines",
  "dardo-list",
+ "dardo-painting",
  "dardo-picture",
  "dardo-planner",
  "dardo-protocol",

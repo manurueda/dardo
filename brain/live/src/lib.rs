@@ -20,6 +20,7 @@ mod meant;
 mod mind;
 mod named;
 mod operator;
+mod picture;
 mod plan;
 mod pointing;
 mod prompt;

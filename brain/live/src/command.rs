@@ -1,5 +1,7 @@
 //! What the model writes to have something done: one command on each line.
 
+mod painter;
+
 use std::cell::Cell;
 use std::fmt::Display;
 use std::future::pending;
@@ -9,6 +11,7 @@ use std::time::Duration;
 use dardo_gate::early::Why;
 use dardo_kernel::job::unless;
 use dardo_lines::drawing::only_draws;
+use dardo_lines::outline::Outline;
 use dardo_lines::repeating::Repeating;
 use dardo_lines::{
     self as lines, Button, Grammar, Point, Scale, Verb, all_said, around_instead, is_verb, said, verb_of,
@@ -50,6 +53,10 @@ pub enum Command {
     /// On the screen, in the words of [`dardo_lines`]. `@"Send"` in it is
     /// the place of what is called so.
     Act(String),
+    /// A shape of a picture in the paint program in front, by the `d` of an SVG path, and its color.
+    Draw { path: String, fill: Option<String> },
+    /// Those colors.
+    Pour,
     /// Until the screen has done what the last command makes it do, and for so
     /// long at most.
     Wait(Duration),
@@ -127,6 +134,8 @@ impl Command {
             Err(why) => Err(why.to_owned()),
         };
         Some(match &*verb_of(line)? {
+            "draw" => return shape(rest).map(Ok),
+            "pour" if rest.is_empty() => Ok(Command::Pour),
             "delegate" => words(Command::Delegate),
             "task" => words(|what| Command::Task { what, on: true }),
             "untask" => words(|what| Command::Task { what, on: false }),
@@ -186,6 +195,7 @@ impl Command {
     pub fn acts(&self) -> bool {
         match self {
             Command::Act(line) => !only_draws(line),
+            Command::Draw { .. } | Command::Pour => true,
             command => command.is_theirs(),
         }
     }
@@ -230,7 +240,13 @@ impl Command {
             | Command::Messages(_)
             | Command::Paid { .. }
             | Command::Stop => true,
-            Command::Act(_) | Command::Wait(_) | Command::Show(_) | Command::Plan { .. } | Command::Ends(..) => false,
+            Command::Act(_)
+            | Command::Draw { .. }
+            | Command::Pour
+            | Command::Wait(_)
+            | Command::Show(_)
+            | Command::Plan { .. }
+            | Command::Ends(..) => false,
         }
     }
 
@@ -240,9 +256,27 @@ impl Command {
         match self {
             Command::Act(line) => ends(line, scale),
             Command::Theirs { at: Some(at), .. } => ends(&place(at), scale),
+            Command::Draw { path, .. } => Outline::read(path, scale)
+                .map(|outline| outline.ends().flat_map(|(start, end)| [start, end]).collect())
+                .unwrap_or_default(),
             _ => vec![],
         }
     }
+}
+
+/// `"M540 430C560 400 620 400 640 430Z" fill=yellow`. `None`: this is no such line.
+fn shape(rest: &str) -> Option<Command> {
+    static LINE: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r#"^["'](\s*[mM][^"']*)["']?\s*(?:fill\s*[=:]?\s*(.*))?$"#).expect("the pattern is valid")
+    });
+    let line = LINE.captures(rest)?;
+    let fill = line
+        .get(2)
+        .map(|fill| fill.as_str().trim_matches(['"', '\'', ' ', '.', ',']).to_owned());
+    Some(Command::Draw {
+        path: line[1].to_owned(),
+        fill: fill.filter(|fill| !fill.is_empty() && !fill.eq_ignore_ascii_case("none")),
+    })
 }
 
 /// `214 498 "Tick the box"`. `None`: this is no such line.
@@ -430,6 +464,10 @@ pub struct Doer<'a> {
     gives_time: &'a Cell<bool>,
     /// The last command on the screen.
     pub acted: Option<Act>,
+    /// The last stroke of a picture.
+    drew: Option<Act>,
+    /// Something was done after it, as a click on a bucket.
+    took_a_tool: bool,
     /// From the first command on the screen: nothing else acts between two of
     /// them.
     turn: Option<Turn<'a>>,
@@ -443,6 +481,8 @@ impl<'a> Doer<'a> {
             eyes,
             gives_time,
             acted: None,
+            drew: None,
+            took_a_tool: false,
             turn: None,
         }
     }
@@ -511,6 +551,7 @@ impl<'a> Doer<'a> {
         }
         let how = match command {
             Command::Act(line) => return self.act(line).await,
+            Command::Draw { .. } | Command::Pour => return self.paints(line, command).await,
             Command::Wait(limit) => {
                 let now = self.eyes.at(Instant::now());
                 let since = self.acted.map_or(now, |act| act.posted);
@@ -646,20 +687,33 @@ impl<'a> Doer<'a> {
         }
     }
 
-    async fn act(&mut self, line: &str) -> Outcome {
+    fn act(&mut self, line: &str) -> impl Future<Output = Outcome> {
+        self.took_a_tool = true;
+        self.act_as(line, None)
+    }
+
+    /// `instead`: what runs for that line, in pixels, when nobody but Dardo can work it out.
+    async fn act_as(&mut self, line: &str, instead: Option<&str>) -> Outcome {
         if let Err(why) = self.takes_the_turn() {
             return self.refused(line, why);
         }
         // It may be what the command before this one brings: something else
         // of that name could be there until then, and a menu still moves.
-        if has_to_look(line) {
+        if instead.is_none() && has_to_look(line) {
             self.looks().await;
         }
         let turn = self.turn.as_ref().expect("it was taken");
         let is_in_a_terminal = self.tools.is_in_a_terminal();
         let had_finished = self.tools.they_have_finished();
         let was_paying = self.tools.is_paying();
-        let ended = turn.act(line).await;
+        let placed = match instead {
+            Some(placed) => Ok(placed.to_owned()),
+            None => turn.places(line).await,
+        };
+        let ended = match placed {
+            Ok(placed) => turn.goes(&placed).await,
+            Err(why) => Err(why),
+        };
         let waits = ended.as_ref().ok().and_then(|ended| after_the_end(&ended.how));
         // They had finished all the time, so there is nothing to wait for.
         if let Some(why) = waits.filter(|_| !(had_finished && self.tools.they_have_finished())) {
@@ -683,8 +737,8 @@ impl<'a> Doer<'a> {
         let mut outcome = match ended {
             Ok(ended) => {
                 // One that counts on a grid would take pixels for its own numbers.
-                let told = match self.tools.scale() {
-                    Scale::Grid(..) => line,
+                let told = match (instead, self.tools.scale()) {
+                    (Some(_), _) | (_, Scale::Grid(..)) => line,
                     _ => &ended.line,
                 };
                 Outcome {
@@ -734,6 +788,10 @@ mod tests {
     fn a_command_is_in_small_letters_and_words_are_not() {
         let learn = |word: &str, on| Command::Learn { word: word.into(), on };
         let ends = |which: Option<&str>, end| Command::Ends(which.map(str::to_owned), end);
+        let draw = |path: &str, fill: Option<&str>| Command::Draw {
+            path: path.into(),
+            fill: fill.map(str::to_owned),
+        };
         let theirs = |at: Option<&str>, what: &str| Command::Theirs {
             at: at.map(str::to_owned),
             what: what.into(),
@@ -743,6 +801,14 @@ mod tests {
             steps: steps.iter().map(|&step| step.into()).collect(),
         };
         for (line, command) in [
+            (
+                "draw \"M1 2C3 4 5 6 7 8Z\" fill=light blue",
+                draw("M1 2C3 4 5 6 7 8Z", Some("light blue")),
+            ),
+            ("draw 'M1 2L3 4Z' fill='#fc0'", draw("M1 2L3 4Z", Some("#fc0"))),
+            ("draw \"M1 2L3 4\" fill=none", draw("M1 2L3 4", None)),
+            ("- `draw \"M1 2L3 4\"`", draw("M1 2L3 4", None)),
+            ("pour", Command::Pour),
             ("click 640 212", Command::Act("click 640 212".into())),
             ("- `click 640 212`", Command::Act("click 640 212`".into())),
             ("2. press enter", Command::Act("press enter".into())),
@@ -902,6 +968,9 @@ mod tests {
             "failed to open it",
             "show me the way",
             "theirs is the blue one",
+            "draw \"Hello\" on the canvas",
+            "draw a line",
+            "pour the milk",
             "theirs 7 boxes",
             "paid the invoice",
             "not paid yet",
@@ -942,6 +1011,12 @@ mod tests {
             ("click @\"Apply\"", &[]),
             ("circle 1 2 3", &[]),
             ("theirs 214 498 \"Tick 1 2\"", &[(214, 498)]),
+            (
+                "draw \"M1 2L9 9M30 40C1 1 2 2 50 60\" fill=red",
+                &[(1, 2), (9, 9), (30, 40), (50, 60)],
+            ),
+            ("draw \"M1 banana\"", &[]),
+            ("pour", &[]),
             ("theirs @\"I'm not a robot\" \"Tick it\"", &[]),
             ("theirs \"Say yes on your phone\"", &[]),
             ("tasks", &[]),

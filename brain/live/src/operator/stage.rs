@@ -183,6 +183,9 @@ impl Desk for Session {
     fn works(&self) -> Works {
         Desk::works(&*self.desk)
     }
+    fn draws(&self) -> bool {
+        Desk::draws(&*self.desk)
+    }
     fn tongue(&self) -> Tongue {
         Desk::tongue(&*self.desk)
     }
