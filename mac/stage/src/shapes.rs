@@ -147,6 +147,21 @@ pub fn cast(area: NSRect, shape: impl Fn(NSRect) -> Retained<NSBezierPath>, ink:
     });
 }
 
+/// What is in an area, with an edge as soft as this.
+pub fn blurred(area: NSRect, shape: impl Fn(NSRect) -> Retained<NSBezierPath>, ink: impl Ink, blur: f64) {
+    let room = within(area, -2.0 * blur);
+    // As above: only its shadow is in the picture.
+    let mut aside = area;
+    aside.origin.x -= room.size.width;
+    upright(room, || {
+        kept(|| {
+            NSBezierPath::bezierPathWithRect(room).addClip();
+            let to = NSSize::new(room.size.width, 0.0);
+            shadowed(ink, blur, to, || fill(&shape(aside), BLACK));
+        });
+    });
+}
+
 fn shadowed(ink: impl Ink, blur: f64, to: NSSize, draw: impl FnOnce()) {
     kept(|| {
         let shadow = NSShadow::new();
