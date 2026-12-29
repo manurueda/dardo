@@ -29,7 +29,7 @@ fn written(platform: Platform, how: Reaches, (card, remember): (&str, &str)) -> 
     // windows of its own.
     let (open_line, open, parts, example) = match platform {
         Platform::Macos => (
-            "\nopen \"Safari\"\ntab \"Audio\"\nchoose \"File > Save\"\nreport",
+            "\nopen \"Safari\"\ntab \"Audio\"\nchoose \"File > Save\"\nreport \"what went wrong\" \"what they had asked for\"",
             OPEN,
             PARTS,
             EXAMPLE,
@@ -87,7 +87,7 @@ const OPEN: &str = r#"
 - choose picks a command in the menus of the app in front, by the names that it has there, and opens no menu: choose "File > Export as PDF…".
 - Sound, music and brightness, from any app: press volumeup (it also ends mute; volumeup+volumeup is two steps), volumedown, mute, playpause, nexttrack, previoustrack, brightnessup or brightnessdown.
 - When the user wants a screenshot, press cmd+shift+3: that saves it for them and shows it. The pictures that you get are not it.
-- report is for what you did wrong yourself: when the user wants that reported and names nobody else who should get it, write report alone. It opens a page with all of it written, which they read and send."#;
+- report is for what Dardo did wrong: when the user wants that reported and names nobody else who should get it, write report "It asked before each click, though none of them changed anything" "Fill in a table with the names from a list": what went wrong, in a sentence or two, then what they had asked for. Both are public: in English and in words of your own, without a name, a number or anything that was written or stood there. For an earlier request than their last one, put the first words of that one behind, as you got them. When you cannot tell what went wrong, ask them that first. It opens a page with all of it written, which they read and send."#;
 
 const OPEN_ALONE: &str = r#"
 - open starts an app or switches to it, and goes to a page of the system's settings, a folder or a link: open "Bluetooth settings", open "Downloads folder", open "https://example.com"."#;
@@ -177,8 +177,8 @@ If a command fails, fix it or go another way, and when there is none left, end w
 #[cfg(test)]
 mod tests {
     use dardo_language::ENGLISH;
-    use dardo_lines::Grammar;
     use dardo_lines::itself::{Part, part_of};
+    use dardo_lines::{Grammar, Verb};
 
     use super::*;
     use crate::command::Command;
@@ -307,7 +307,18 @@ mod tests {
                 assert!(text.contains(&format!("open \"{name}\"")), "{name}");
                 assert_eq!(part_of(name), Some(part));
             }
-            assert!(text.contains("\nreport\n") && text.contains(" write report alone. "));
+            assert!(text.contains("\nreport \"what went wrong\" \"what they had asked for\"\n"));
+            let example = text
+                .split(" write report ")
+                .nth(1)
+                .and_then(|rest| rest.split(": what").next());
+            let line = format!("report {}", example.unwrap());
+            let read = Grammar::default().read(&line).unwrap().unwrap();
+            assert!(
+                matches!(&read.verb, Verb::Report(fault) if !fault.wanted.is_empty()),
+                "{read}"
+            );
+            assert_eq!(read.to_string(), line);
             assert!(!instructions(Platform::Windows, how).contains("report"));
         }
     }
@@ -507,7 +518,7 @@ mod tests {
                 "Spotlight",
                 "Dardo settings",
                 "Dardo menu",
-                "\nreport\n",
+                "\nreport",
                 "Night Shift",
                 " to read",
             ] {

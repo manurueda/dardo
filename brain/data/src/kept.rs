@@ -224,6 +224,8 @@ fn read(line: &str) -> Line {
     match verb.as_str() {
         // There is nothing in it to be counted.
         "every" | "messages" | "report" | "theirs" if rest.is_empty() => Line::Names(verb),
+        // What went wrong and what they had asked for: that is in the page which they read.
+        "report" if QUOTED.split(&rest).len() > 2 => Line::Names(verb),
         "point" => Line::Draws(verb),
         _ if drawing::draws(&verb) => Line::Draws(verb),
         "press" | "hold" | "release" => keys(verb, &rest),
@@ -328,6 +330,7 @@ mod tests {
             ("theirs \"Sign in as Ada\"", "theirs (14 letters)"),
             ("theirs", "theirs"),
             ("report", "report"),
+            ("report \"It asked twice\" \"Close the tab\"", "report"),
             ("messages \"Nora: her post\" \"Theo: his photo\"", "messages 2"),
             ("tick", "tick"),
             ("tick 7", "tick 7"),

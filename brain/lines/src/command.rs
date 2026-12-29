@@ -85,7 +85,19 @@ pub enum Verb {
     Clear,
     /// What went wrong is written down for who makes this program. The user
     /// reads it and sends it.
-    Report,
+    Report(Fault),
+}
+
+/// Something that this program did wrong, as a model tells whoever mends it. All of it is empty when it says only that
+/// there is something.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Fault {
+    /// In a sentence or two.
+    pub what: String,
+    /// What the user had asked for.
+    pub wanted: String,
+    /// How they had begun to say that. Empty: it is what was done last.
+    pub said: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -201,7 +213,7 @@ impl Command {
     pub fn is_about_the_screen(&self, on_mac: bool) -> bool {
         match &self.verb {
             Verb::Open { .. } | Verb::Tab(_) | Verb::Cancel { .. } => false,
-            Verb::Release(_) | Verb::Erase(_) | Verb::Clear | Verb::Report => false,
+            Verb::Release(_) | Verb::Erase(_) | Verb::Clear | Verb::Report(_) => false,
             Verb::Press(keys) => !gets_out(keys, on_mac) && !keys.iter().all(|key| is_media(key)),
             Verb::Draw(drawing) => drawing.shape != Shape::Answer,
             _ => self.effect() != Effect::None,
@@ -250,7 +262,7 @@ impl Command {
             Verb::Type(_) | Verb::Press(_) | Verb::Hold(_) | Verb::Use(..) => Effect::Acts,
             Verb::Open { .. } | Verb::Tab(_) | Verb::Choose(_) | Verb::Cancel { .. } | Verb::Copy(_) => Effect::Acts,
             Verb::Move(_) | Verb::Release(_) => Effect::Prepares,
-            Verb::Point(..) | Verb::Draw(_) | Verb::Erase(_) | Verb::Clear | Verb::Report => Effect::Shows,
+            Verb::Point(..) | Verb::Draw(_) | Verb::Erase(_) | Verb::Clear | Verb::Report(_) => Effect::Shows,
             Verb::Wait(_) | Verb::Inspect(_) => Effect::None,
             Verb::Say(_) | Verb::Done(_) | Verb::Note(_) | Verb::Task(_) | Verb::Repeat(_) => Effect::None,
         }
@@ -330,8 +342,18 @@ impl Display for Verb {
             Verb::Draw(drawing) => drawing.fmt(f),
             Verb::Erase(what) => write!(f, "erase {what}"),
             Verb::Clear => write!(f, "clear"),
-            Verb::Report => write!(f, "report"),
+            Verb::Report(fault) => fault.fmt(f),
         }
+    }
+}
+
+/// The whole line.
+impl Display for Fault {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        f.write_str("report")?;
+        let texts = [&self.what, &self.wanted, &self.said];
+        let mut texts = texts.into_iter().filter(|text| !text.is_empty());
+        texts.try_for_each(|text| write!(f, " {}", quote(text)))
     }
 }
 
@@ -406,6 +428,8 @@ mod tests {
             "say \"Close it\"",
             "clear",
             "report",
+            r#"report "It clicked \"Send\" twice" "Send a message""#,
+            r#"report "It clicked \"Send\" twice" "Send a message" "mándale""#,
             "release all",
             "wait 100",
         ] {

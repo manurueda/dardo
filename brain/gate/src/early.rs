@@ -141,7 +141,7 @@ pub fn of_line(cmd: &Command, seen: &Seen) -> Early {
         Verb::Type(_) | Verb::Use(_, Deed::Type(_)) => None,
         Verb::Use(_, Deed::Focus | Deed::Press) => presses::puts_the_caret(seen.on).then_some(Way::GoesTo),
         Verb::Click { .. } | Verb::Double(_) | Verb::Drag { .. } | Verb::Hold(_) | Verb::Release(_) => None,
-        Verb::Choose(_) | Verb::Cancel { .. } | Verb::Copy(_) | Verb::Report => None,
+        Verb::Choose(_) | Verb::Cancel { .. } | Verb::Copy(_) | Verb::Report(_) => None,
         // It goes on without them, and "every five minutes" may still become "every hour".
         Verb::Repeat(_) => None,
     };
