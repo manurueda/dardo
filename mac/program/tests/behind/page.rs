@@ -34,6 +34,43 @@ pub const TRIPS: [&str; 5] = [
     "Five tickets to Oslo",
 ];
 
+/// What goes into both of its fields.
+pub const BOTH: [&str; 2] = ["One ticket", "Ada"];
+
+/// What goes into its chat, as a line types it.
+pub const TYPED: &str = "Hello Ada\\nThe boat leaves at noon";
+
+/// And as the page tells of it.
+pub const SENT: &str = "Hello Ada then The boat leaves at noon";
+
+/// The page still takes it when the next line runs.
+pub const LONG: &str = "The boat leaves at noon from the old harbour and it takes an hour to the island. We walk up to \
+    the lighthouse and eat there. Bring good shoes and a warm coat because the wind is strong on the way back. The last \
+    boat leaves at six and it does not wait for anybody. Grace has the tickets and Theo brings the bread. If it rains \
+    we meet in the museum by the bridge and go another day.";
+
+/// A chat has an editor of its own, which writes what it hears and takes its time over each letter. Return sends, and
+/// with shift it begins a new line. The first letter leaves the caret where it was, as in some that do not know that they
+/// have the keys.
+const EDITOR: &str = r"
+    const box = by('say');
+    const sends = () => {
+        says('sent ' + box.textContent.replace('\n', ' then '));
+        box.textContent = '';
+    };
+    by('send').onclick = sends;
+    box.onbeforeinput = event => {
+        event.preventDefault();
+        for (const start = performance.now(); performance.now() - start < 3;);
+        const caret = getSelection(), text = box.textContent, kind = event.inputType;
+        const [from, to] = [caret.anchorOffset, caret.focusOffset].sort((one, other) => one - other);
+        if (kind == 'insertParagraph') return sends();
+        const put = kind == 'insertLineBreak' ? '\n' : event.data ?? '';
+        box.textContent = text.slice(0, from) + put + text.slice(to);
+        caret.collapse(box.firstChild ?? box, text ? from + put.length : 0);
+        notes(box.textContent);
+    };";
+
 pub struct Page {
     pub title: &'static str,
     chrome: Closing,
@@ -128,13 +165,19 @@ fn page(title: &str) -> String {
     let (field, button) = (css(Colour::Cyan), css(Colour::Magenta));
     format!(
         "<!doctype html><html lang=en><title>{title}</title><style>body{{margin:0;font:20px sans-serif}}\
-         #lamp{{height:160px}}input,button{{margin:40px;padding:8px;font-size:24px}}\
-         input{{border:18px solid {field}}}button{{border:18px solid {button}}}</style><div id=lamp></div>\
-         <input id=what aria-label=What><button id=order>Order</button><script>\
+         #lamp{{height:160px}}input,button{{margin:40px 20px;padding:8px;font-size:24px}}input{{width:220px}}\
+         #say{{margin:0 120px;height:140px;outline:none;white-space:pre-wrap}}#send{{margin-left:760px}}\
+         input,#say{{border:18px solid {field}}}button{{border:18px solid {button}}}</style><div id=lamp></div>\
+         <input id=what aria-label=What><input id=who aria-label=Who><button id=order>Order</button>\
+         <div id=say contenteditable=true role=textbox aria-multiline=true aria-label=Say></div>\
+         <button id=send>Send</button><script>\
          let n = 0; const lamps = ['{lamps}'], by = id => document.getElementById(id);\
          const says = what => {{ n += 1; by('lamp').style.background = lamps[n % 3];\
          fetch('/said/' + encodeURIComponent(what)); }};\
-         by('what').oninput = () => fetch('/note/' + encodeURIComponent(by('what').value));\
-         by('order').onclick = () => says('ordered ' + by('what').value); says('open');</script></html>"
+         const notes = what => fetch('/note/' + encodeURIComponent(what));\
+         by('what').oninput = () => notes(by('what').value);\
+         by('order').onclick = () => {{ const who = by('who').value;\
+         says('ordered ' + by('what').value + (who && ' for ' + who)); by('who').value = ''; }};{EDITOR}\
+         says('open');</script></html>"
     )
 }

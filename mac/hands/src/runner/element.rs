@@ -30,10 +30,10 @@ impl Runner {
         if !now.enabled && it.deed != Deed::Focus {
             return Err(Refusal::new(NotDone::ElementDisabled));
         }
-        let at = Instant::now();
+        let mut at = Instant::now();
         if scope.mode != Mode::DryRun {
             let used = self.use_in(process, it, &now, scope, selection, ticket);
-            used.map_err(|refused| refused.since(at))?;
+            at = used.map_err(|refused| refused.since(at))?.unwrap_or(at);
         }
         Ok(Done {
             secret: matches!(it.deed, Deed::Type(_)) && self.is_secret(Some(&now), process),
@@ -41,6 +41,7 @@ impl Runner {
         })
     }
 
+    /// Since when it can be seen, if that is not from the start.
     fn use_in(
         &mut self,
         process: Process,
@@ -49,12 +50,12 @@ impl Runner {
         scope: &Scope,
         selection: Option<Selection>,
         ticket: &Ticket,
-    ) -> Result<(), Refusal> {
+    ) -> Result<Option<Instant>, Refusal> {
         let root = self.desk.elements(process.pid);
         let mut is_selected = false;
         if let (Some(selection), Deed::Type(text)) = (selection, &it.deed) {
             if selection.replace(&root, Some(&it.element), text, ticket)? {
-                return Ok(());
+                return Ok(None);
             }
             // The keys go over it. A click would take that away.
             is_selected = true;
@@ -72,12 +73,12 @@ impl Runner {
         if !is_done {
             self.click_on(it, now, scope, ticket)?;
         }
-        let Deed::Type(text) = &it.deed else { return Ok(()) };
+        let Deed::Type(text) = &it.deed else { return Ok(None) };
         // After a click the caret can still be in another field. The keys come
         // after the click.
         let has_caret = || is_done || root.focused().is_some_and(|field| field.is(&*it.element));
-        if may_ask && !is_selected && has_caret() && self.insert(process, &it.element, now, text, ticket) {
-            return Ok(());
+        if may_ask && !is_selected && has_caret() && self.give(process, &it.element, now, text, scope.mode, ticket)? {
+            return Ok(None);
         }
         if scope.mode == Mode::Drive && !self.is_front(process) {
             if is_done && !is_selected {
@@ -90,11 +91,13 @@ impl Runner {
         let text = Action::Type(text.clone());
         if scope.mode == Mode::Background {
             self.is_in_reach(&it.element, &root, ticket)?;
-            return self.send_behind(&text, process, ticket).map(drop);
+            self.gets_letters(&it.element, process, ticket)?;
+            return self.send_behind(&text, process, ticket).map(|done| Some(done.at));
         }
         let events = self.plan(&text);
         chords::check(&events, &self.held, true)?;
-        self.send(&events, only_keys(process), Some(process), ticket).map(drop)
+        self.send(&events, only_keys(process), Some(process), ticket)?;
+        Ok(None)
     }
 
     /// Whether it has the keys now. The caret is where somebody would go on.

@@ -51,6 +51,11 @@ impl FakePoster {
         std::mem::take(&mut self.out().events)
     }
 
+    /// The same, and it stays there.
+    pub fn so_far(&self) -> Vec<Input> {
+        self.out().events.iter().map(|(input, _)| input.clone()).collect()
+    }
+
     pub fn after(&self, events: usize, then: impl FnMut() + Send + 'static) {
         self.out().then = Some((events, Box::new(then)));
     }

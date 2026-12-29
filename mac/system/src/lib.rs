@@ -6,6 +6,7 @@
 //! on a Linux, too.
 #![cfg(unix)]
 
+mod behind;
 mod desk;
 mod element;
 mod own;
@@ -34,6 +35,7 @@ mod others;
 #[cfg(target_os = "macos")]
 mod ours;
 
+pub use behind::AROUND_A_PAGE;
 pub use desk::{App, Desk, MENU_BAR, MENU_BOX, OVERLAY, Window};
 pub use element::{Answer, Attribute, Element, Facts, Handle, Unanswered};
 pub use own::OwnWindows;

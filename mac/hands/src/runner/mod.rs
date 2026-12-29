@@ -15,6 +15,7 @@ mod draft;
 mod early;
 mod element;
 mod files;
+mod letters;
 mod menu;
 mod moves;
 mod open;

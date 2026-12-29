@@ -1,5 +1,5 @@
 //! Dardo works behind the window of the user, in apps and pages of our own: it opens an app, types, presses a button,
-//! sends a message, picks from a menu, drags, opens a second window, saves a file, and fills in a page in a Chrome with a
+//! sends a message, picks from a menu, drags, opens a second window, saves a file, and fills in a page and writes to a chat in a Chrome with a
 //! profile of its own. For each it says whether it was done, whether the pictures that the model gets show it, and
 //! whether the front, the pointer and the keys stayed with the user.
 //!
