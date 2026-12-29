@@ -29,7 +29,7 @@ fn written(platform: Platform, how: Reaches, (card, remember): (&str, &str)) -> 
     // windows of its own.
     let (open_line, open, parts, example) = match platform {
         Platform::Macos => (
-            "\nopen \"Safari\"\ntab \"Audio\"\nchoose \"File > Save\"\nreport \"what went wrong\" \"what they had asked for\"",
+            "\nopen \"Safari\"\ntab \"Audio\"\nchoose \"File > Save\"\nreport \"what went wrong\" \"what they had asked for\" \"how they had begun\"",
             OPEN,
             PARTS,
             EXAMPLE,
@@ -87,7 +87,7 @@ const OPEN: &str = r#"
 - choose picks a command in the menus of the app in front, by the names that it has there, and opens no menu: choose "File > Export as PDF…".
 - Sound, music and brightness, from any app: press volumeup (it also ends mute; volumeup+volumeup is two steps), volumedown, mute, playpause, nexttrack, previoustrack, brightnessup or brightnessdown.
 - When the user wants a screenshot, press cmd+shift+3: that saves it for them and shows it. The pictures that you get are not it.
-- report is for what Dardo did wrong: when the user wants that reported and names nobody else who should get it, write report "It asked before each click, though none of them changed anything" "Fill in a table with the names from a list": what went wrong, in a sentence or two, then what they had asked for. Both are public: in English and in words of your own, without a name, a number or anything that was written or stood there. For an earlier request than their last one, put the first words of that one behind, as you got them. When you cannot tell what went wrong, ask them that first. It opens a page with all of it written, which they read and send."#;
+- report is for what Dardo did wrong: when the user wants that reported and names nobody else who should get it, write report "It asked before each click, though none of them changed anything" "Fill in a table with the names from a list" "vale, coge la lista": what went wrong, in a sentence or two; what they had asked for; and the first words with which they had asked for that, as you got them. Everybody can read the first two: in English and in words of your own, without a name, a number or anything that was written or stood there. When you cannot tell what went wrong, ask them that first. It opens a page with all of it written, which they read and send."#;
 
 const OPEN_ALONE: &str = r#"
 - open starts an app or switches to it, and goes to a page of the system's settings, a folder or a link: open "Bluetooth settings", open "Downloads folder", open "https://example.com"."#;
@@ -307,7 +307,7 @@ mod tests {
                 assert!(text.contains(&format!("open \"{name}\"")), "{name}");
                 assert_eq!(part_of(name), Some(part));
             }
-            assert!(text.contains("\nreport \"what went wrong\" \"what they had asked for\"\n"));
+            assert!(text.contains("\nreport \"what went wrong\" \"what they had asked for\" \"how they had begun\"\n"));
             let example = text
                 .split(" write report ")
                 .nth(1)
@@ -315,7 +315,7 @@ mod tests {
             let line = format!("report {}", example.unwrap());
             let read = Grammar::default().read(&line).unwrap().unwrap();
             assert!(
-                matches!(&read.verb, Verb::Report(fault) if !fault.wanted.is_empty()),
+                matches!(&read.verb, Verb::Report(fault) if !fault.said.is_empty()),
                 "{read}"
             );
             assert_eq!(read.to_string(), line);
@@ -494,7 +494,7 @@ mod tests {
         let told = [Reaches::Live, Reaches::AsRequest].map(|how| sum(instructions(Platform::Macos, how)));
         assert_eq!(
             told,
-            [(16_765, 15_922_015_865_467_285_033), (15_996, 312_204_113_683_283_149)]
+            [(17_288, 816_401_729_541_854_772), (16_519, 13_039_582_714_205_948_698)]
         );
     }
 
