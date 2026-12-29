@@ -129,6 +129,29 @@ async fn in_a_file_they_read_it_too_and_it_runs_with_another_yes() {
     }
 }
 
+/// No piece of it says what the line has become, and nothing runs it here that would ask about the whole.
+#[tokio::test]
+async fn in_a_file_it_is_written_in_one_text_or_not_at_all() {
+    for pieces in [
+        ["$", r"'\\x6b'illall Finder\n"],
+        [r"$'\\x6", "b'illall Finder"],
+        [r"$'\\x6b'", r"illall Finder\n"],
+    ] {
+        let lines = pieces.map(|text| format!(r#"type "{text}""#));
+        for asks in WAYS {
+            let file = script();
+            let lines = lines.each_ref().map(|line| (&**line, Some(&file)));
+            let read = answered(asks, &asked_for("write it\nyes to all"), Reply::Yes, &lines).await;
+            assert_eq!(read[1], "refused", "{pieces:?}: {asks:?}");
+        }
+    }
+    // The next line of the file is one of its own.
+    let file = script();
+    let lines = [HIDDEN, r#"type "ls\n""#].map(|line| (line, Some(&file)));
+    let read = answered(WAYS[2], &asked_for("write it\nyes to all"), Reply::Yes, &lines).await;
+    assert_ne!(read[1], "refused");
+}
+
 /// The other lines that never go by themselves.
 #[tokio::test]
 async fn a_second_dardo_and_a_line_too_long_to_check_wait_after_yes_to_all() {

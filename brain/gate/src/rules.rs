@@ -25,6 +25,7 @@ use crate::verdict::{Action, Verdict};
 use crate::words::button_does;
 
 pub const DANGEROUS: &str = "dangerous shell text";
+pub(crate) const CODES: &str = "types text spelled in escape codes";
 /// For the model.
 const BEHIND_A_TAB: &str = "a Tab in it may leave this file: type what is before it, press tab, then type the rest";
 pub const TOO_MUCH: &str =
@@ -86,7 +87,6 @@ impl Rules {
     /// Escape codes that spell a letter ($'\x73'udo) may hide a command from the readings above, whatever the quoting
     /// around them. The question has the letters. Where it has no room for all of them they would be hidden once more.
     fn hides(&self, text: &str) -> Option<Verdict> {
-        const CODES: &str = "types text spelled in escape codes";
         spells_command(text).then(|| match has_room(text, self.platform) {
             true => Verdict::confirm(CODES).needing_yes(),
             false => Verdict::deny(format!("{CODES}, and {TOO_MUCH}, with the letters themselves")),
