@@ -193,7 +193,11 @@ each, and said once that it had sent what it had only typed. So ask one of that 
 and look whether it is done. The rest of what stands here was checked in December 2026 against the code of Dardo
 and the pages of the makers.
 
-Type this in a terminal. On a Mac `dardo` is `/Applications/Dardo.app/Contents/MacOS/Dardo`:
+On a Mac, start the model as the table below says, and press **This Mac** at the top of **General** in the settings
+of Dardo. For one on another computer press **Your server** and paste its address. That one thinks as soon as it has
+answered.
+
+Or type this in a terminal, where `dardo` is `/Applications/Dardo.app/Contents/MacOS/Dardo` on a Mac:
 
 ```sh
 dardo use ollama:qwen3-vl:4b-instruct
@@ -210,7 +214,7 @@ same.
 | [LM Studio](https://lmstudio.ai/docs/developer/core/server) | **Start server** under **Developer**, or `lms server start` | `lmstudio:qwen/qwen3-vl-4b` |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) | `llama-server -hf Qwen/Qwen3-VL-4B-Instruct-GGUF --alias qwen3-vl-4b -c 20480` | `llama-cpp:qwen3-vl-4b` |
 | [vLLM](https://docs.vllm.ai/en/latest/features/multimodal_inputs.html) | `vllm serve Qwen/Qwen3-VL-4B-Instruct --max-model-len 20480` | `vllm:Qwen/Qwen3-VL-4B-Instruct` |
-| [OpenRouter](https://openrouter.ai/models?input_modalities=image), over the internet | `dardo key openrouter` asks for your key | `openrouter:` and the name that it has there |
+| [OpenRouter](https://openrouter.ai/models?input_modalities=image), over the internet | `dardo key openrouter` asks for your key. In the app it is behind **Others** | `openrouter:` and the name that it has there |
 
 - **A key** is saved in the Keychain of your Mac, in the Credential Manager of Windows or in the keyring of your
   Linux desktop, and in no file of Dardo.

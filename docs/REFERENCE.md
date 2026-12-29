@@ -371,6 +371,8 @@ dardo tried      # what you asked for and looks as if it had not worked
 dardo help
 ```
 
+In the app you choose who thinks by its key, at the top of **General**, and need no new start.
+
 Whoever you take does all that Claude does, and gets what Claude would get: your words, once they are
 text, and pictures of your screen. Your voice stays on your Mac. With a key you pay for each thing that
 Dardo hears and does not know by itself, and nobody has measured yet how well each model does.

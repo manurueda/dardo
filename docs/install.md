@@ -29,8 +29,9 @@ Windows or Dardo itself asks: never answer one for them.
 4. **See that it has something to think with.** Whichever AI you are, Dardo needs
    [one of its own](#what-it-thinks-with).
 5. **Open it.** `open /Applications/Dardo.app`
-6. **Tell the user what is theirs to do.** On the first page they click **Allow**,
-   and say yes each time macOS asks: Microphone, Accessibility, and Screen &
+6. **Tell the user what is theirs to do.** On the first page they press who should
+   think, unless Claude Code is lit there already. Then they click **Allow**, and say
+   yes each time macOS asks: Microphone, Accessibility, and Screen &
    System Audio Recording. Since macOS 27.3 Accessibility is called System & App
    Protection Override, and there they choose **Override System Protections**. When
    macOS offers **Quit & Reopen**, they take it. Never try to give these permissions
@@ -113,11 +114,12 @@ they can sign in, in their browser: never do it for them, and never ask them for
   how to get it.
 - **A model on this computer** that sees pictures, in Ollama: `ollama list` names those that are there.
 - **A server of their own, or a service that they have a key for,** such as OpenAI. `dardo models`, which you
-  run as you run `dardo doctor`, names them all. The user types the key by themselves, after `dardo key openai`:
-  nothing shows while they do. With a key they pay for what they use.
+  run as you run `dardo doctor`, names them all. The user gives the key by themselves: on a Mac on the first page of
+  Dardo or at the top of **General** in its settings, and elsewhere after `dardo key openai`, where nothing shows while
+  they type. With a key they pay for what they use.
 
-On Windows and Linux Dardo asks the user who it should be. On a Mac it takes Claude until they choose somebody
-else. One line does that, here for ChatGPT:
+Dardo asks the user who it should be: on a Mac on its first page, where Claude Code is lit already if it is there,
+and on Windows and Linux when it starts for the first time. One line does it, too, here for ChatGPT on a Mac:
 
 ```sh
 /Applications/Dardo.app/Contents/MacOS/Dardo use chatgpt
