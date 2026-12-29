@@ -66,12 +66,16 @@ impl OnMac<'_> {
         let had_them = self.runner.field.clone();
         let root = self.runner.desk.glance(app.pid);
         let has_them = || root.focused().is_some_and(|now| now.is(&**element));
-        if self.runner.focus(element, self.ticket) && is_so_within(FORWARD, self.ticket, has_them) {
-            return Ok(());
+        if !self.runner.focus(element, self.ticket) || !is_so_within(FORWARD, self.ticket, has_them) {
+            // Else the next text would go into it all the same.
+            self.runner.field = had_them;
+            return Err(self.stays(Stays::DidNotWork));
         }
-        // Else the next text would go into it all the same.
-        self.runner.field = had_them;
-        Err(self.stays(Stays::DidNotWork))
+        // Nor is any for the one that the user writes in.
+        if self.runner.are_theirs(&root) {
+            self.runner.field = None;
+        }
+        Ok(())
     }
 }
 

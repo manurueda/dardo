@@ -12,6 +12,7 @@ use dardo_system::{App, Attribute, Handle, Process};
 use super::early::{is_called_a_chat, is_chat};
 use super::open::SHOWS_WITHIN;
 use super::send::LOOK;
+use super::theirs::{THEIR_PAGE, said};
 use super::undo::One;
 use super::{Runner, no_app};
 use crate::brake::Ticket;
@@ -20,12 +21,24 @@ use crate::order::{Done, Refusal, Scope};
 use crate::tabs::{Tab, tabs_in};
 
 const NOT_THERE: &str = "it did not come to the front; look where it is and press it there";
+const IN_THE_DOCK: &str = "that window would come out of the Dock before the one that the user is in, so nothing was \
+                           done";
 
 /// The most names a model gets to choose from.
 pub(super) const NAMES: usize = 40;
 
 /// The most letters of each.
 const LETTERS: usize = 60;
+
+/// What a tab or a window takes from the user when a line goes there.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Takes {
+    /// It comes to the front.
+    Front,
+    /// The keys of its app, which stays where it is.
+    Keys,
+    Nothing,
+}
 
 impl Runner {
     pub(super) fn tab(&mut self, wanted: &Wanted, scope: &Scope, ticket: &Ticket) -> Result<Done, Refusal> {
@@ -50,7 +63,43 @@ impl Runner {
             // Whoever names it may want to see it.
             self.came_up.is_theirs(&tab.button);
         }
-        self.go_to(app, &goal, scope.mode == Mode::Drive, ticket)
+        match scope.mode {
+            Mode::Drive => self.go_to(app, &goal, Takes::Front, ticket),
+            _ => self.go_behind(app, &goal, ticket),
+        }
+    }
+
+    /// The user goes on in the window that they are in, also when that is one of the same app.
+    fn go_behind(&mut self, app: &App, goal: &Goal, ticket: &Ticket) -> Result<Done, Refusal> {
+        let since = self.begins(Some(app.pid));
+        let is_beside = self.is_beside(app.pid, goal);
+        let refused = |why| Err(Refusal::saying(NotDone::NotInBackground, why));
+        if goal.tab.is_some_and(|tab| tab.is_on != Some(true)) && self.is_at_work_in(goal.window, &since) {
+            return refused(THEIR_PAGE);
+        }
+        if is_beside && goal.is_in_the_dock() {
+            return refused(IN_THE_DOCK);
+        }
+        let takes = if is_beside { Takes::Nothing } else { Takes::Keys };
+        let done = self.go_to(app, goal, takes, ticket)?;
+        // With the tabs of macOS that is another window than before.
+        let main = if is_beside {
+            None
+        } else {
+            main_of(&self.desk.glance(app.pid))
+        };
+        self.works_in_tab(main.unwrap_or_else(|| goal.window.clone()), since);
+        Ok(done)
+    }
+
+    /// Whether its app is in front with another window. One that is busy may be.
+    fn is_beside(&self, app: i32, goal: &Goal) -> bool {
+        let root = self.desk.glance(app);
+        let is_it = |main: Option<Handle>| {
+            main.or_else(|| root.element("AXFocusedWindow"))
+                .is_none_or(|main| main.is(&**goal.window))
+        };
+        self.is_in_front(app) && !said(&root, "AXMainWindow").is_ok_and(is_it)
     }
 
     /// Those that a line may act in, as they were used last.
@@ -60,17 +109,20 @@ impl Runner {
         Ok(apps_by_use(&*self.desk, only.map(|app| app.pid)))
     }
 
-    pub(super) fn go_to(&mut self, app: &App, goal: &Goal, in_front: bool, ticket: &Ticket) -> Result<Done, Refusal> {
+    pub(super) fn go_to(&mut self, app: &App, goal: &Goal, takes: Takes, ticket: &Ticket) -> Result<Done, Refusal> {
         let asked = Instant::now();
         let mut done = Done::since(asked);
         let process = self.desk.process(app.pid).ok_or_else(no_app)?;
         self.keep(One::Shown(process), ticket)?;
         self.may_come_up(|_| is_chat(app) || is_called_a_chat(goal.name), ticket)?;
-        let is_taken = goal.show(in_front);
+        let in_front = takes == Takes::Front;
+        let is_behind = takes == Takes::Keys && !self.is_in_front(app.pid) && !goal.is_in_the_dock();
+        let is_main = is_behind && self.makes_main(goal.window, ticket);
+        let is_taken = goal.show(takes, is_main);
         if is_taken && in_front && !self.is_front(process) && ticket.holds() {
             self.call_forward(app).map_err(|refused| refused.since(asked))?;
         }
-        let is_there = is_taken && self.comes_up(goal, process, in_front, ticket, &mut done.at);
+        let is_there = is_taken && self.comes_up(goal, process, takes, ticket, &mut done.at);
         if !ticket.holds() || !is_there {
             let refused = Refusal::saying(NotDone::TabFailed, NOT_THERE).unless_stopped(ticket);
             return Err(refused.since(asked));
@@ -86,11 +138,11 @@ impl Runner {
 
     /// Whether it shows in time. `not_yet` is then the last moment when it did
     /// not, so that no older picture is taken for it.
-    fn comes_up(&self, goal: &Goal, app: Process, in_front: bool, ticket: &Ticket, not_yet: &mut Instant) -> bool {
+    fn comes_up(&self, goal: &Goal, app: Process, takes: Takes, ticket: &Ticket, not_yet: &mut Instant) -> bool {
         let (elements, until) = (self.desk.glance(app.pid), Instant::now() + SHOWS_WITHIN);
         loop {
             let now = Instant::now();
-            if (!in_front || self.is_front(app)) && goal.is_shown(&elements, until) {
+            if (takes != Takes::Front || self.is_front(app)) && goal.is_shown(&elements, takes, until) {
                 return true;
             }
             if now >= until || !ticket.rest(LOOK) {
@@ -102,24 +154,36 @@ impl Runner {
 }
 
 impl Goal<'_> {
+    fn is_in_the_dock(&self) -> bool {
+        matches!(self.window.get("AXMinimized"), Some(Attribute::Flag(true)))
+    }
+
     /// Whether the app took it. The window comes first: when each tab is a
     /// window of its own, that one is of the tab that was on, and would bring it
-    /// back.
-    fn show(&self, in_front: bool) -> bool {
-        if let Some(Attribute::Flag(true)) = self.window.get("AXMinimized") {
-            self.window.set("AXMinimized", Attribute::Flag(false));
+    /// back. `is_main`: it is before the others of its app. Once more would bring
+    /// it over what the user reads beside it.
+    fn show(&self, takes: Takes, is_main: bool) -> bool {
+        if takes != Takes::Nothing {
+            if self.is_in_the_dock() {
+                self.window.set("AXMinimized", Attribute::Flag(false));
+            }
+            if !is_main {
+                self.window.set("AXMain", Attribute::Flag(true));
+            }
         }
-        self.window.set("AXMain", Attribute::Flag(true));
-        if in_front {
+        if takes == Takes::Front {
             self.window.perform("AXRaise");
         }
         let tab = self.tab.filter(|tab| tab.is_on != Some(true));
         tab.is_none_or(|tab| tab.button.perform("AXPress"))
     }
 
-    /// The main window of its app is that one, or has that tab on.
-    fn is_shown(&self, app: &Handle, until: Instant) -> bool {
-        let main = app.element("AXMainWindow").or_else(|| app.element("AXFocusedWindow"));
+    /// The main window of its app is that one, or has that tab on. Beside the one of the user it is no main window.
+    fn is_shown(&self, app: &Handle, takes: Takes, until: Instant) -> bool {
+        let main = match takes {
+            Takes::Nothing => Some(self.window.clone()),
+            _ => main_of(app),
+        };
         let Some(main) = main else { return false };
         let Some(tab) = self.tab else {
             return main.is(&**self.window);
@@ -132,6 +196,11 @@ impl Goal<'_> {
         let mut tabs = tabs_in(&main, until).into_iter().enumerate();
         tabs.any(|(place, now)| now.is_on != Some(false) && is_it(place, &now))
     }
+}
+
+/// The window that an app shows before its others. The keys can still be in one of them.
+pub(super) fn main_of(app: &Handle) -> Option<Handle> {
+    app.element("AXMainWindow").or_else(|| app.element("AXFocusedWindow"))
 }
 
 /// Of those that fit equally well it is the one that was used last.

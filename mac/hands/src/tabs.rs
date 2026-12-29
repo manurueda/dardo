@@ -122,16 +122,25 @@ impl Tab {
         let mut read = button.read(&["AXTitle", "AXDescription", "AXValue"]).into_iter();
         let mut next = || read.next().flatten();
         let (title, label) = (next().and_then(Attribute::text), next().and_then(Attribute::text));
-        let is_on = match next() {
-            Some(Attribute::Flag(on)) => Some(on),
-            Some(Attribute::Number(on)) => Some(on != 0.0),
-            _ => None,
-        };
+        let is_on = says_on(next());
         Tab {
             name: name(title).or_else(|| name(label)).unwrap_or_default(),
             button,
             is_on,
         }
+    }
+}
+
+/// Whether the tab with that button is on. `None`: its app does not say.
+pub fn is_on(button: &Handle) -> Option<bool> {
+    says_on(button.get("AXValue"))
+}
+
+fn says_on(value: Option<Attribute>) -> Option<bool> {
+    match value? {
+        Attribute::Flag(on) => Some(on),
+        Attribute::Number(on) => Some(on != 0.0),
+        _ => None,
     }
 }
 

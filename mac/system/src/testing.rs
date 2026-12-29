@@ -237,6 +237,11 @@ impl FakeElement {
         })
     }
 
+    /// Not silent any more.
+    pub fn answering(self: Arc<Self>) -> Arc<Self> {
+        self.change(|state| state.silent.clear())
+    }
+
     /// `AXScrollToVisible` brings it there.
     pub fn coming_to(self: Arc<Self>, area: Rect) -> Arc<Self> {
         self.gliding(&[(0, area)])
@@ -397,10 +402,10 @@ impl Element for FakeElement {
     fn at(&self, point: Point) -> Option<Handle> {
         let me: Handle = self.me.upgrade()?;
         let hides = self.state().hides_what_is_in_it;
-        let children = if hides { vec![] } else { me.children() };
-        let deeper = children.into_iter().rev().find_map(|child| child.at(point));
-        let here = me.facts()?.area.is_some_and(|area| area.contains(point));
-        deeper.or(here.then_some(me))
+        let deeper = me.children().into_iter().rev().find_map(|child| child.at(point));
+        // It says so for what hangs out of it as well.
+        let here = hides && deeper.is_some() || me.facts()?.area.is_some_and(|area| area.contains(point));
+        deeper.filter(|_| !hides).or(here.then_some(me))
     }
 
     fn is(&self, other: &dyn Element) -> bool {
@@ -431,6 +436,8 @@ struct On {
     typing: Answer<i32>,
     types_in_secret: bool,
     touches: u32,
+    swipes: u32,
+    visits: HashMap<i32, u32>,
     elements: HashMap<i32, Handle>,
     looks: usize,
 }
@@ -454,6 +461,8 @@ impl Default for FakeDesk {
                 typing: Err(Unanswered::NoReply),
                 types_in_secret: false,
                 touches: 0,
+                swipes: 0,
+                visits: HashMap::new(),
                 elements: HashMap::new(),
                 looks: 0,
             }),
@@ -525,7 +534,9 @@ impl FakeDesk {
     }
 
     pub fn bring_forward(&self, pid: i32) {
-        self.on().front = Some(pid);
+        let mut on = self.on();
+        on.front = Some(pid);
+        *on.visits.entry(pid).or_default() += 1;
     }
 
     /// What the system says of who gets the keys. By default it does not.
@@ -536,6 +547,11 @@ impl FakeDesk {
     /// A password field has the keys, or no longer.
     pub fn type_in_secret(&self, secret: bool) {
         self.on().types_in_secret = secret;
+    }
+
+    /// The user goes to another desktop with three fingers.
+    pub fn swipe(&self) {
+        self.on().swipes += 1;
     }
 
     /// The user presses a key or a button, wherever that is.
@@ -658,6 +674,14 @@ impl Desk for FakeDesk {
 
     fn touches(&self) -> u32 {
         self.on().touches
+    }
+
+    fn swipes(&self) -> u32 {
+        self.on().swipes
+    }
+
+    fn visits(&self, pid: i32) -> u32 {
+        self.on().visits.get(&pid).copied().unwrap_or_default()
     }
 
     fn process(&self, pid: i32) -> Option<Process> {

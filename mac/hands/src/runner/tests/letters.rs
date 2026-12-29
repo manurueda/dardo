@@ -139,11 +139,28 @@ fn whatever_is_no_page_of_chrome_gets_a_text_as_ever() {
         assert_eq!(world.typed(), pieces(said));
     }
     // It is Chrome's, and no page.
+    let address = of_chrome(FakeElement::new("AXTextField").of(NOTES));
     let app = FakeElement::new("AXApplication").of(NOTES);
-    let bar = Attribute::Element(of_chrome(canvas()));
-    world.desk.describe(NOTES, app.with("AXFocusedUIElement", bar));
+    world
+        .desk
+        .describe(NOTES, app.with("AXFocusedUIElement", Attribute::Element(address)));
     world.act(text(said), &behind).unwrap();
     assert_eq!(world.typed(), pieces(said));
+}
+
+/// Once another tab is on, nothing in the page has them. Chrome then names all that is in its window.
+#[test]
+fn a_window_of_chrome_gets_no_text_while_nothing_in_it_has_the_keys() {
+    let mut world = world();
+    let [field, app] = world.show_in_page(of_chrome(message_box()));
+    let all = of_chrome(FakeElement::new("AXGroup").of(NOTES));
+    let _ = app.clone().with("AXFocusedUIElement", Attribute::Element(all));
+    let done = world.act(text("Hi Ada"), &only_notes(Mode::Background));
+    assert_eq!((done.map(drop), world.typed()), (Err("not_in_background"), vec![]));
+    let _ = app.with("AXFocusedUIElement", Attribute::Element(field.clone()));
+    world.writes_in(&field);
+    world.act(text("Hi Ada"), &only_notes(Mode::Background)).unwrap();
+    assert_eq!(world.typed(), letters("Hi Ada"));
 }
 
 fn press(key: Key) -> Vec<Input> {
@@ -861,6 +878,36 @@ fn a_page_of_chrome_without_a_field_for_it_gets_no_letter() {
         };
         assert_eq!((done.map(drop), world.typed()), (answer, wanted), "{what}");
     }
+}
+
+/// Somebody writes a mail in one window of their browser, while Dardo works in another one behind it. The browser has one
+/// place for the keys, and that is theirs.
+#[test]
+fn nothing_goes_into_the_window_of_the_browser_that_the_user_writes_in() {
+    let mut world = world();
+    let box_in = |window: &str| {
+        let window = FakeElement::new("AXWindow").of(NOTES).titled(window);
+        let field = of_chrome(message_box()).taking(&["AXFocused"]);
+        field.with("AXWindow", Attribute::Element(window))
+    };
+    let theirs = box_in("Nora's letter").of(NOTES).holding("Dear Nora");
+    let [field, app] = world.show_in_page(box_in("Ada's trips"));
+    let _ = app.with("AXFocusedUIElement", Attribute::Element(theirs));
+    let behind = only_notes(Mode::Background);
+    for first in [Some(click(INSIDE)), None] {
+        if let Some(first) = first.clone() {
+            world.act(first, &behind).unwrap();
+        }
+        let done = world.act(text("Hi Ada"), &behind);
+        assert_eq!(
+            (done.map(drop), world.typed()),
+            (Err("not_in_background"), vec![]),
+            "{first:?}"
+        );
+    }
+    let named = using(use_of(&field, Deed::Type("Hi Ada".into())));
+    let done = code(world.run(named, &behind));
+    assert_eq!((done.map(drop), world.typed()), (Err("not_in_background"), vec![]));
 }
 
 #[test]

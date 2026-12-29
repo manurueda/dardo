@@ -20,6 +20,8 @@ const OTHER_WINDOW: &str =
     "another window of that app has its keys, so nothing was typed; the user has to click into this one";
 
 const LEFT_FRONT: &str = "the shared app left the front while typing; stopped and released held keys";
+const LEFT_WINDOW: &str =
+    "the user went to another window or tab of that app while typing, so only a part of it is there";
 
 /// How long the app may take to come forward after a click, or before one.
 pub(super) const FORWARD: Duration = Duration::from_millis(500);
@@ -63,6 +65,7 @@ impl Runner {
         }
         let since = |refused: Refusal| refused.since(at);
         let mut unread = false;
+        let mut looked = None;
         // A shortcut goes out as a whole, or not at all.
         let first_key = events.iter().position(|event| matches!(event.input, Input::KeyDown(_)));
         for (n, event) in events.iter().enumerate() {
@@ -75,6 +78,9 @@ impl Runner {
                     self.sent = Some(sent);
                     unread = true;
                 }
+            }
+            if event.input.is_typed() && self.went_to_theirs(route.keys, &mut looked) {
+                return Err(since(Refusal::saying(NotDone::NotSeen, LEFT_WINDOW)));
             }
             self.send_one(event, route, front, ticket).map_err(since)?;
             self.echo.note(&event.input, terminal.is_some());
@@ -149,7 +155,7 @@ impl Runner {
 }
 
 /// Whether it becomes so in time. Nobody waits any more after a stop.
-pub(super) fn is_so_within(time: Duration, ticket: &Ticket, is_so: impl Fn() -> bool) -> bool {
+pub(super) fn is_so_within(time: Duration, ticket: &Ticket, mut is_so: impl FnMut() -> bool) -> bool {
     let until = Instant::now() + time;
     while !is_so() {
         if Instant::now() >= until || !ticket.rest(LOOK) {

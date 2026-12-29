@@ -590,8 +590,11 @@ fn who_stops_it_finds_the_tab_from_before() {
 fn only_who_drives_looks_for_the_page_of_a_link() {
     for mode in [Mode::Background, Mode::DryRun] {
         let (mut world, web) = browsing();
+        let asked = Arc::new(AtomicUsize::new(0));
+        let (window, before) = (web.window.clone(), asked.clone());
+        world.mac.then(move || before.store(window.reads(), Ordering::SeqCst));
         let done = world.open(INBOX, &everywhere(mode)).unwrap();
-        assert_eq!((done.was_open, web.window.reads()), (false, 0), "{mode:?}");
+        assert_eq!((done.was_open, asked.load(Ordering::SeqCst)), (false, 0), "{mode:?}");
         assert_eq!(world.links().len(), usize::from(mode == Mode::Background));
     }
     // A mail to somebody has no page.

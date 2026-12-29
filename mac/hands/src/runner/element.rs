@@ -52,6 +52,9 @@ impl Runner {
         ticket: &Ticket,
     ) -> Result<Option<Instant>, Refusal> {
         let root = self.desk.elements(process.pid);
+        if scope.mode == Mode::Background {
+            self.works_in(process.pid, it.element.clone())?;
+        }
         let mut is_selected = false;
         if let (Some(selection), Deed::Type(text)) = (selection, &it.deed) {
             if selection.replace(&root, Some(&it.element), text, ticket)? {
@@ -91,6 +94,7 @@ impl Runner {
         let text = Action::Type(text.clone());
         if scope.mode == Mode::Background {
             self.is_in_reach(&it.element, &root, ticket)?;
+            self.wait_for_ours(process.pid, ticket)?;
             self.gets_letters(&it.element, process, ticket)?;
             return self.send_behind(&text, process, ticket).map(|done| Some(done.at));
         }

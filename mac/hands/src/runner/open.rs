@@ -68,10 +68,14 @@ impl Runner {
         ticket: &Ticket,
     ) -> Result<(Done, i32), Refusal> {
         let asked = Instant::now();
+        let mut since = (!is_drive).then(|| self.begins(None));
         let mut done = Done::since(asked);
         let running = self.desk.apps();
         self.may_come_up(|runner| runner.acts_by_itself(opening), ticket)?;
-        self.keep_before(opening, ticket)?;
+        let may_open = self.keep_before(opening, ticket)?;
+        if let (Some(since), Opening::Link { .. }) = (&mut since, opening) {
+            self.looks_at_tabs(since, &may_open);
+        }
         let opened = answer(&self.workspace.open(opening, is_drive)?, ticket)?;
         let app = self.desk.process(opened.pid);
         self.opens_in(app);
@@ -106,7 +110,15 @@ impl Runner {
             // A folder is shown, and nobody types into it.
             Opening::Place(Place::Folder(_)) => {}
             // It stays behind, so nothing else says where the next keys go.
-            _ if !is_drive => app.into_iter().for_each(|app| self.went_to(app)),
+            _ if !is_drive => {
+                if let Some((app, since)) = app.zip(since) {
+                    self.went_to(app);
+                    let is_by_name = matches!(opening, Opening::Place(Place::App(_) | Place::Itself(_)));
+                    if !is_by_name || !self.goes_on_there(app.pid, &since) {
+                        self.works_in_front(app.pid, since);
+                    }
+                }
+            }
             _ => {}
         }
         Ok((done, opened.pid))

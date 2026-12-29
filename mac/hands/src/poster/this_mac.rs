@@ -150,13 +150,9 @@ impl Quartz {
     /// The window of an app that takes a click at that place, or would if no
     /// other app covered it. None of them is there: its front one.
     fn window(&self, pid: i32, at: Point) -> Option<Window> {
-        let (hit, windows) = (self.desk.hit(at), self.desk.windows());
-        // Clicks go through the ones that lie over it.
-        let first = windows.iter().position(|window| Some(window.id) == hit).unwrap_or(0);
-        let its_own = |window: &&Window| window.pid == pid;
-        let mut below = windows[first..].iter().filter(its_own);
-        let front = || windows.iter().filter(its_own).find(|window| window.layer == 0);
-        below.find(|window| window.area.contains(at)).or_else(front).cloned()
+        let its_front = |window: &Window| window.pid == pid && window.layer == 0;
+        let front = || self.desk.windows().into_iter().find(its_front);
+        self.desk.clicked_in(pid, at).or_else(front)
     }
 
     fn key(&self, code: u16, down: bool) -> Option<Made> {
