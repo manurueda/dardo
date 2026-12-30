@@ -1567,6 +1567,10 @@ nothing_paid = "Je n’ai rien payé : le paiement n’est plus à l’écran.
 may_be_paid = "J’ai déjà appuyé sur {it}, et je ne sais pas si c’est payé."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "J’ai déjà appuyé sur quelque chose, et je ne sais pas si c’est payé."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "J’ai déjà appuyé sur {it}, et il semble que ce soit payé."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "J’ai déjà appuyé sur quelque chose, et il semble que ce soit payé."
 # en: This may run {command}.
 may_run = "Cela peut exécuter {command}."
 # en: This was hidden in codes.

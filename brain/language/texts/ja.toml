@@ -1538,6 +1538,10 @@ nothing_paid = "何も支払っていません。支払いの画面がもう出�
 may_be_paid = "{it}はすでに押しましたが、支払いが済んだかどうかわかりません。"
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "すでに何かを押しましたが、支払いが済んだかどうかわかりません。"
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "{it}はすでに押しました。支払いは済んでいるようです。"
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "すでに何かを押しました。支払いは済んでいるようです。"
 # en: This may run {command}.
 may_run = "これで{command}が実行されるかもしれません。"
 # en: This was hidden in codes.

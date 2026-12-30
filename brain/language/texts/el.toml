@@ -1605,6 +1605,10 @@ nothing_paid = "Δεν πλήρωσα τίποτα: η πληρωμή δεν φ�
 may_be_paid = "Πάτησα ήδη το {it} και δεν ξέρω αν έγινε η πληρωμή."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Πάτησα ήδη κάτι και δεν ξέρω αν έγινε η πληρωμή."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Πάτησα ήδη το {it} και φαίνεται ότι έγινε η πληρωμή."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Πάτησα ήδη κάτι και φαίνεται ότι έγινε η πληρωμή."
 # en: This may run {command}.
 may_run = "Αυτό μπορεί να εκτελέσει το {command}."
 # en: This was hidden in codes.

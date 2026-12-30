@@ -1594,6 +1594,10 @@ nothing_paid = "Nič som nezaplatil: platba už na obrazovke nie je."
 may_be_paid = "Už som stlačil {it} a neviem, či je zaplatené."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Už som niečo stlačil a neviem, či je zaplatené."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Už som stlačil {it} a zdá sa, že je zaplatené."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Už som niečo stlačil a zdá sa, že je zaplatené."
 # en: This may run {command}.
 may_run = "Toto môže spustiť {command}."
 # en: This was hidden in codes.

@@ -59,6 +59,7 @@ pub mod deny;
 mod dictated;
 mod dont;
 mod draft;
+mod earlier;
 pub mod early;
 mod effect;
 mod everyday;
@@ -116,6 +117,7 @@ pub use asked_for::{AskedFor, Turn, has_a_no, is_for_the_rest, names_what_not, r
 pub use asks_first::asks_first;
 pub use button::may_answer;
 pub use dont::{Unwanted, by_nots};
+pub use earlier::{Came, Earlier, Wanted};
 pub use effect::{Effect, Effects};
 pub use fields::{
     PASSWORD_ROLE, gets_to_nobody, hides, is_for_anybody, is_password, is_place, is_search, is_the_same_text,
@@ -138,4 +140,5 @@ pub use total::is_worth;
 pub use typed_line::leaves_field_at;
 pub use verdict::{Action, Verdict};
 pub use warm::warm;
+pub use word_for_word::is_the_same_order;
 pub use yes_or_no::{agrees, agrees_to_send, approves, is_neither, lets_go, says_escape, says_to_pay, says_to_send_it};

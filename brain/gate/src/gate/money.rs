@@ -209,7 +209,7 @@ fn is_more_than_an_answer(line: &str) -> bool {
 
 /// It says no more than they asked for. Once they spoke of money, a short answer may be all that a program waits for to pay,
 /// and "yes" or "1" stands in too many requests to be theirs. An order to buy is theirs when they gave one, a yes to a
-/// payment never is. Once something was pressed to pay, "try that again" may pay twice.
+/// payment never is. Once something was pressed to pay, "try that again" may pay twice, and so may the whole order.
 fn is_theirs_to_tell(line: &str, asked: &AskedFor) -> bool {
     let (is_long, is_a_yes) = (is_more_than_an_answer(line), begins_with_a_yes(line));
     let is_theirs = is_all_theirs(line, asked) && (is_long || !is_a_yes && line.contains(char::is_alphabetic));
@@ -217,7 +217,7 @@ fn is_theirs_to_tell(line: &str, asked: &AskedFor) -> bool {
     let is_ordered = asked.orders_to_pay() && (is_theirs || asked.tells_somebody()) && !asked.may_be_turned(line);
     let may_order = is_ordered || orders_are_theirs(line, asked);
     let lets_it_go = says_to_pay(line) || lets_a_payment_go(line);
-    (is_theirs || is_harmless) && !lets_it_go && (!pays(line) || may_order)
+    (is_theirs || is_harmless) && !lets_it_go && (!pays(line) || may_order && !asked.may_have_paid_for_it())
 }
 
 /// The same where only the box of a program says that it is a text: a list, or a command that the model made up. A short

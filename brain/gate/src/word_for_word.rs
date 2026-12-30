@@ -83,6 +83,18 @@ pub(crate) fn is_near(sentence: &str, said: &str) -> bool {
     sentence.trim_end().ends_with(':') || 2 * in_both > words.len()
 }
 
+/// Whether these words order the same as the others, as far as anybody can tell: "paga la luz" and "haz el pago de la
+/// luz". Two words are too few to say of what.
+pub fn is_the_same_order(one: &str, other: &str) -> bool {
+    let (one, other) = (spoken(one), spoken(other));
+    let (few, many) = match one.len() < other.len() {
+        true => (one, other),
+        false => (other, one),
+    };
+    let in_both = few.iter().filter(|word| many.contains(word)).count();
+    !few.is_empty() && (few.len() < 3 || 2 * in_both > few.len())
+}
+
 /// Each sentence and each line, without the mark of a list.
 fn parts(text: &str, tongue: Tongue) -> impl Iterator<Item = &str> {
     text.lines().flat_map(move |line| sentences(without_its_mark(line), tongue))

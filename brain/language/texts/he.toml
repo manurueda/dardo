@@ -1597,6 +1597,10 @@ nothing_paid = "לא שילמתי דבר: התשלום כבר לא מופיע ע
 may_be_paid = "כבר לחצתי על {it}, ואני לא יודע אם התשלום בוצע."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "כבר לחצתי על משהו, ואני לא יודע אם התשלום בוצע."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "כבר לחצתי על {it}, ונראה שהתשלום בוצע."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "כבר לחצתי על משהו, ונראה שהתשלום בוצע."
 # en: This may run {command}.
 may_run = "זה עלול להריץ את {command}."
 # en: This was hidden in codes.

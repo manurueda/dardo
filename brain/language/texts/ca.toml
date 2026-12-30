@@ -1605,6 +1605,10 @@ nothing_paid = "No he pagat res: el pagament ja no és a la pantalla."
 may_be_paid = "Ja he premut {it}, i no sé si s’ha pagat."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Ja he premut alguna cosa, i no sé si s’ha pagat."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Ja he premut {it}, i sembla que s’ha pagat."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Ja he premut alguna cosa, i sembla que s’ha pagat."
 # en: This may run {command}.
 may_run = "Això pot executar {command}."
 # en: This was hidden in codes.

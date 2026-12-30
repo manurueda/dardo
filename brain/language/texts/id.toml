@@ -1539,6 +1539,10 @@ nothing_paid = "Saya tidak membayar apa pun: pembayarannya sudah tidak ada di la
 may_be_paid = "Saya sudah menekan {it}, tetapi tidak bisa memastikan apakah pembayarannya berhasil."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Saya sudah menekan sesuatu, tetapi tidak bisa memastikan apakah pembayarannya berhasil."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Saya sudah menekan {it}, dan tampaknya pembayarannya berhasil."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Saya sudah menekan sesuatu, dan tampaknya pembayarannya berhasil."
 # en: This may run {command}.
 may_run = "Ini mungkin menjalankan {command}."
 # en: This was hidden in codes.

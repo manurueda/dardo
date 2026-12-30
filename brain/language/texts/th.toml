@@ -1538,6 +1538,10 @@ nothing_paid = "ไม่ได้จ่ายเงิน เพราะหน
 may_be_paid = "Dardo กด {it} ไปแล้ว แต่บอกไม่ได้ว่าจ่ายเงินสำเร็จหรือไม่"
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Dardo กดบางอย่างไปแล้ว แต่บอกไม่ได้ว่าจ่ายเงินสำเร็จหรือไม่"
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Dardo กด {it} ไปแล้ว และดูเหมือนว่าจ่ายเงินแล้ว"
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Dardo กดบางอย่างไปแล้ว และดูเหมือนว่าจ่ายเงินแล้ว"
 # en: This may run {command}.
 may_run = "สิ่งนี้อาจเรียกใช้ {command}"
 # en: This was hidden in codes.

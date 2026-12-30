@@ -1568,6 +1568,10 @@ nothing_paid = "ನಾನು ಏನನ್ನೂ ಪಾವತಿಸಿಲ್ಲ: 
 may_be_paid = "ನಾನು ಈಗಾಗಲೇ {it} ಒತ್ತಿದ್ದೇನೆ, ಆದರೆ ಹಣ ಪಾವತಿಯಾಗಿದೆಯೋ ಇಲ್ಲವೋ ಗೊತ್ತಾಗುತ್ತಿಲ್ಲ."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "ನಾನು ಈಗಾಗಲೇ ಒಂದನ್ನು ಒತ್ತಿದ್ದೇನೆ, ಆದರೆ ಹಣ ಪಾವತಿಯಾಗಿದೆಯೋ ಇಲ್ಲವೋ ಗೊತ್ತಾಗುತ್ತಿಲ್ಲ."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "ನಾನು ಈಗಾಗಲೇ {it} ಒತ್ತಿದ್ದೇನೆ, ಪಾವತಿ ಆಗಿರುವಂತೆ ತೋರುತ್ತದೆ."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "ನಾನು ಈಗಾಗಲೇ ಒಂದನ್ನು ಒತ್ತಿದ್ದೇನೆ, ಪಾವತಿ ಆಗಿರುವಂತೆ ತೋರುತ್ತದೆ."
 # en: This may run {command}.
 may_run = "ಇದು {command} ಕಮಾಂಡ್ ರನ್ ಮಾಡಬಹುದು."
 # en: This was hidden in codes.

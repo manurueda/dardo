@@ -24,6 +24,7 @@ use futures_util::future::{LocalBoxFuture, ready};
 use crate::asked_for::{AskedFor, MAY_BE_A_NO, Objection};
 use crate::deny::spells_command;
 use crate::draft::{may_send, writes};
+use crate::earlier::Came;
 use crate::early::{self, Early, Ran, Seen, Way, Why};
 use crate::effect::{Effect, Effects};
 use crate::fields::{are_quiet, is_password, is_search, is_terminal, keep_a_text, takes_text};
@@ -121,6 +122,9 @@ pub struct Ask {
     /// What the page says of that money. `None` beside `pays`: the line is a text for whoever reads it, as an order to a program
     /// in a terminal. It takes the same yes, and nobody can look later whether it is paid.
     pub payment: Option<Payment>,
+    /// What came of the payment before it that this one can be once more, for something else that they wanted or paid as
+    /// far as anybody knows. See [`AskedFor::with_earlier`].
+    pub again: Option<Came>,
     /// Nothing when nobody knows it. A command that they read there can do anything.
     pub does: Effects,
     /// What it would press, if anybody knows. Money that waits has no other end than their
@@ -589,7 +593,9 @@ impl Gate {
                 (Reply::Nothing, _) => (Action::Deny, NOBODY_ANSWERED),
                 (Reply::Unasked(why), _) => return verdict.unasked(&why),
                 // The page has gone on, and nobody can say that they paid nothing.
-                (Reply::Gone, _) if self.user.asked_for().may_be_paid() => return verdict.unasked(GONE_ON),
+                (Reply::Gone, _) if question.again.is_some() || self.user.asked_for().may_be_paid() => {
+                return verdict.unasked(GONE_ON);
+            }
                 (Reply::Gone, _) => {
                     verdict.gone = true;
                     (Action::Deny, " (it is no longer there)")
@@ -1284,9 +1290,11 @@ impl Gate {
         let behind = self.user.behind(cmd);
         let costs = self.costs(cmd, &asked, verdict, &held);
         let way = self.way(&asked);
+        let paid = on.filter(|_| costs).map(|on| paid_by(on, listed)).unwrap_or_default();
+        let earlier = asked.paid_before(on, &paid).filter(|_| costs);
         let is_told = match costs {
-            // Whatever they chose for the rest.
-            true => self.settings.may.pays && asked.pays(),
+            // Whatever they chose for the rest. And nothing pays twice by itself.
+            true => self.settings.may.pays && asked.pays() && earlier.is_none() && !presses_twice(cmd),
             false => way.only_tells(),
         };
         let signs_in = self.settings.may.signs_in && way == Asks::AtOnce;
@@ -1333,8 +1341,12 @@ impl Gate {
             Some(no) => asks.heard(&texts.writing.quoted(&no.said), &words),
             None => words,
         };
-        let words = match asked.pressed().filter(|_| costs) {
-            Some(pressed) => texts.writing.sentences(&question::may_be_paid(pressed, texts), &words),
+        let before = match asked.pressed().filter(|_| costs) {
+            Some(pressed) => Some(question::may_be_paid(pressed, texts)),
+            None => earlier.and_then(|earlier| question::paid_before(earlier, texts)),
+        };
+        let words = match before {
+            Some(before) => texts.writing.sentences(&before, &words),
             None => words,
         };
         let words = match &hidden {
@@ -1352,11 +1364,8 @@ impl Gate {
         };
         let pays = texts.writing.quoted(tongue.to_say().pays);
         let pays_again = costs.then(|| says(asks.pay_again(&pays, &words)));
-        let payment = || {
-            let paid = on.map(|on| paid_by(on, listed)).unwrap_or_default();
-            let what = question::beside_the_sum(paid.amount.as_deref(), then.sum.as_deref(), asked.program(), texts);
-            Payment { what, ..paid }
-        };
+        let again = earlier.map(|earlier| earlier.came);
+        let what = question::beside_the_sum(paid.amount.as_deref(), then.sum.as_deref(), asked.program(), texts);
         let waits_for_money = costs && !by_itself;
         Ask {
             summary: says(if waits_for_money {
@@ -1372,7 +1381,8 @@ impl Gate {
             by_itself,
             pays: pays_again,
             told_in: tongue,
-            payment: costs.then(payment),
+            payment: costs.then_some(Payment { what, ..paid }),
+            again,
             does: does.filter(|_| runs.is_none()).cloned().unwrap_or_default(),
             on: verdict.target.clone(),
         }
@@ -1398,6 +1408,11 @@ fn all_of(does: Option<&Effects>) -> Effects {
 /// What the line types where a password goes.
 fn password<'a>(cmd: &'a Command, on: Option<&Element>) -> Option<&'a str> {
     cmd.typed().filter(|_| on.is_some_and(is_password))
+}
+
+/// The second click can pay once more.
+fn presses_twice(cmd: &Command) -> bool {
+    matches!(cmd.verb, Verb::Double(_) | Verb::Click { times: 2.., .. })
 }
 
 /// One of the mouse. What is under it also fires where that is let go.

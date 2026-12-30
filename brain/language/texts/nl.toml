@@ -1567,6 +1567,10 @@ nothing_paid = "Ik heb niets betaald: de betaling staat niet meer op het scherm.
 may_be_paid = "Ik heb al op {it} gedrukt en ik weet niet of er is betaald."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Ik heb al op iets gedrukt en ik weet niet of er is betaald."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Ik heb al op {it} gedrukt en het lijkt erop dat er betaald is."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Ik heb al op iets gedrukt en het lijkt erop dat er betaald is."
 # en: This may run {command}.
 may_run = "Dit voert misschien {command} uit."
 # en: This was hidden in codes.

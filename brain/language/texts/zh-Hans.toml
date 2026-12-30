@@ -1540,6 +1540,10 @@ nothing_paid = "我没有付款：付款的内容已经不在屏幕上了。"
 may_be_paid = "我已经点击过{it}，但没法确定付款有没有成功。"
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "我已经点击过一个地方，但没法确定付款有没有成功。"
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "我已经点击过{it}，看起来已经付款成功。"
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "我已经点击过一个地方，看起来已经付款成功。"
 # en: This may run {command}.
 may_run = "这可能会运行{command}。"
 # en: This was hidden in codes.

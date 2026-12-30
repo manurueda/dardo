@@ -29,6 +29,7 @@ mod in_doubt;
 mod money;
 mod own_ai;
 mod own_texts;
+mod paid_again;
 mod unnamed;
 
 /// The user at their computer.

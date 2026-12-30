@@ -1567,6 +1567,10 @@ nothing_paid = "En maksanut mitään: maksu ei ole enää näytöllä."
 may_be_paid = "Olen jo painanut kohdetta {it}, enkä tiedä, menikö maksu läpi."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Olen jo painanut jotakin, enkä tiedä, menikö maksu läpi."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Olen jo painanut kohdetta {it}, ja maksu näyttää menneen läpi."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Olen jo painanut jotakin, ja maksu näyttää menneen läpi."
 # en: This may run {command}.
 may_run = "Tämä voi suorittaa komennon {command}."
 # en: This was hidden in codes.

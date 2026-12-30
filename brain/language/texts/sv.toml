@@ -1567,6 +1567,10 @@ nothing_paid = "Jag har inte betalat något: betalningen finns inte kvar på sk�
 may_be_paid = "Jag har redan tryckt på {it} och vet inte om det är betalt."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Jag har redan tryckt på något och vet inte om det är betalt."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Jag har redan tryckt på {it} och det verkar vara betalt."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Jag har redan tryckt på något och det verkar vara betalt."
 # en: This may run {command}.
 may_run = "Det här kan köra {command}."
 # en: This was hidden in codes.

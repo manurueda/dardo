@@ -1567,6 +1567,10 @@ nothing_paid = "Nem fizettem ki semmit: a fizetés már nincs a képernyőn."
 may_be_paid = "Ezt már megnyomtam: {it}, és nem tudom, hogy megtörtént-e a fizetés."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Valamit már megnyomtam, és nem tudom, hogy megtörtént-e a fizetés."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Ezt már megnyomtam: {it}, és úgy tűnik, hogy a fizetés megtörtént."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Valamit már megnyomtam, és úgy tűnik, hogy a fizetés megtörtént."
 # en: This may run {command}.
 may_run = "Ez lefuttathatja ezt: {command}."
 # en: This was hidden in codes.

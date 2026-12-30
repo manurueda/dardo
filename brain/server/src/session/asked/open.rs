@@ -7,10 +7,16 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::mem::swap;
 use std::rc::Rc;
+use std::time::Duration;
 
-use dardo_gate::{Effects, is_for_the_rest, is_yes_or_no, refers_back};
+use dardo_gate::{
+    Earlier, Effects, Wanted, is_another_try, is_for_the_rest, is_the_same_order, is_yes_or_no, refers_back,
+};
 
 use super::{Asked, Pressed};
+
+/// The same order after that is for something else.
+const LATE: Duration = Duration::from_secs(60 * 60);
 
 /// As whoever carries out a request knows it.
 #[derive(Clone, Default)]
@@ -19,6 +25,8 @@ pub struct Open {
     pub(super) pressed: Vec<Pressed>,
     /// The same, for what they wanted before that.
     pub(super) before: Vec<Pressed>,
+    /// What is in neither of them: it is paid, or they have wanted more than one thing since.
+    pub(super) late: Vec<Pressed>,
     /// How many were pressed, with all that is over.
     pub(super) count: usize,
     /// The numbers of those that are over: paid, or not pressed after all. Another copy can still have one.
@@ -27,6 +35,9 @@ pub struct Open {
     requests: usize,
     /// Which of them this copy is for. One that has none yet goes on with that of the first copy that it takes up.
     pub(super) request: usize,
+    /// That one in their words, and what these say of the one before it.
+    pub(super) words: String,
+    refers: Option<Wanted>,
     /// How many there were when something was done in an app, the last time.
     acted: usize,
     /// What was done for each that nobody can take back, by the number that
@@ -42,9 +53,16 @@ impl Open {
             return;
         }
         let has_acted = began_early.unwrap_or_else(|| self.begins());
-        if !refers_back(words) && !is_for_the_rest(words) {
+        self.words = words.into();
+        // "Paga las que faltan" is for the others, and "reinténtalo" for the same.
+        let goes_on = refers_back(words) || is_for_the_rest(words);
+        self.refers = goes_on.then(|| match is_another_try(words) {
+            true => Wanted::Again,
+            false => Wanted::More,
+        });
+        if !goes_on {
             if has_acted {
-                self.before.clear();
+                self.late.append(&mut self.before);
             }
             self.before.append(&mut self.pressed);
         } else if !has_acted {
@@ -65,6 +83,8 @@ impl Open {
         let has_acted = self.acted == self.requests;
         self.requests += 1;
         self.request = self.requests;
+        self.words.clear();
+        self.refers = None;
         has_acted
     }
 
@@ -79,11 +99,35 @@ impl Open {
         self.acted = self.requests;
     }
 
+    /// What was pressed of late, but for what is still open of this request. See [`AskedFor::with_earlier`].
+    ///
+    /// [`AskedFor::with_earlier`]: dardo_gate::AskedFor::with_earlier
+    pub(super) fn earlier(&self) -> Vec<Earlier> {
+        let wanted = |it: &Pressed| match self.refers {
+            _ if it.request == self.request => Wanted::More,
+            Some(wanted) => wanted,
+            None if is_the_same_order(&it.words, &self.words) => Wanted::Again,
+            None => Wanted::Else,
+        };
+        let of_late = self.before.iter().chain(&self.late).filter(|it| it.at.elapsed() < LATE);
+        let mut of_late: Vec<&Pressed> = of_late.collect();
+        of_late.sort_by_key(|it| it.nth);
+        let earlier = of_late.into_iter().map(|it| Earlier {
+            button: it.button.clone().filter(|_| !it.is_a_text),
+            payment: it.payment.clone(),
+            came: it.came(),
+            wanted: wanted(it),
+        });
+        earlier.collect()
+    }
+
     /// What is known there is known here, too. Of a payment that both have, that copy is the newer one. But what the page
     /// said of it stays said, and the model here has heard what it has heard: the one there is another.
     pub(super) fn takes_up(&mut self, open: &Open) {
         if self.request == 0 {
             self.request = open.request;
+            self.words.clone_from(&open.words);
+            self.refers = open.refers;
         }
         self.over.extend(&open.over);
         for (request, done) in &open.done {
@@ -112,6 +156,14 @@ impl Open {
         let now = &self.pressed;
         self.before
             .retain(|it| !again.contains(&it.nth) && now.iter().all(|own| own.nth != it.nth));
+        for newer in &open.late {
+            match self.late.iter_mut().find(|it| it.nth == newer.nth) {
+                Some(known) => known.is_paid |= newer.is_paid,
+                None => self.late.push(newer.clone()),
+            }
+        }
+        // Of the others it is known by now that they were not pressed.
+        self.late.retain(|it| it.is_paid || !self.over.contains(&it.nth));
         self.count = self.count.max(open.count);
         self.requests = self.requests.max(open.requests);
         self.acted = self.acted.max(open.acted);
