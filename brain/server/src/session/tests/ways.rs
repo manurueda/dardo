@@ -67,6 +67,17 @@ async fn the_model_says_how_they_can_go_on() {
     assert_eq!(world.app.heard("task.updated").last().unwrap()["origin"], "model");
 }
 
+/// Their own "scroll down" is done at once. This one a model wrote, and a model reads why.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn no_button_is_an_order_that_goes_at_once() {
+    let ways = "\"or: Further down: Scroll down\"";
+    let (world, model) = gives_up("find the invoice of March", ways, &["DONE It is there."]).await;
+    world.presses(0).await;
+    assert!(world.app.lines().is_empty(), "{:?}", world.app.lines());
+    let told = model.prompt(1);
+    assert!(told.contains("Under it they pressed \"Further down\"."), "{told}");
+}
+
 /// A program that says nothing of them is asked once more, in the user's words.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn the_same_once_more_is_in_their_own_words() {
