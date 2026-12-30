@@ -6,7 +6,7 @@ use dardo_gate::AskedFor;
 use dardo_protocol::Origin;
 use dardo_protocol::brain::Point;
 
-use crate::session::asked::Open;
+use crate::session::asked::{Cause, Open};
 use crate::session::repeating::OneYes;
 use crate::session::trace::Trace;
 

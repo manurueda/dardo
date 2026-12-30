@@ -27,6 +27,7 @@ mod record;
 mod remembered;
 mod signed_out;
 mod told;
+mod ways;
 
 const ACTIVE: &str = "active";
 const STOPPED: &str = "stopped";

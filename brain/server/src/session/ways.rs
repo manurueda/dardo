@@ -217,3 +217,76 @@ fn sounds_like(button: &str, words: &str) -> bool {
     };
     plain(button) == plain(words)
 }
+
+#[cfg(test)]
+mod tests {
+    use dardo_gate::AskedFor;
+    use dardo_language::Written;
+    use dardo_text::text::len;
+    use serde_json::json;
+
+    use super::*;
+    use crate::session::testing::World;
+
+    fn asked(words: &str) -> Rc<Asked> {
+        Asked::once(Cause::request(words.into()))
+    }
+
+    fn in_another(words: &str) -> Vec<Way> {
+        let another = Way::Written {
+            says: "Another file".into(),
+            order: format!("{words}, in another file"),
+            icon: String::new(),
+        };
+        vec![Way::Again, another]
+    }
+
+    #[tokio::test(flavor = "local")]
+    async fn each_card_has_its_own_buttons() {
+        let world = World::planning(json!({}), [""; 0]).0;
+        let ways = &world.place.client.ways;
+        let fails = |words: &str| ways.offers(in_another(words), "It is gone.", &asked(words), &world.place);
+        let [letter, bill, photo] = ["find the letter", "find the bill", "find the photo"];
+        let there = |order: &str| ways.pressed(order).is_some_and(|way| way.order() == order);
+        for words in [letter, bill] {
+            let icons: Vec<_> = fails(words).into_iter().map(|button| button.icon).collect();
+            assert_eq!(icons, [Some("again".into()), None]);
+        }
+        assert!(there(letter) && there(bill) && there("find the letter, in another file"));
+        assert_eq!(ways.said("repeat!").unwrap().order(), bill, "the last one, when two have the same words");
+        fails(photo);
+        assert!(!there(letter) && there(bill) && there(photo));
+        ways.are_gone();
+        assert!(ways.said("Repeat").is_none() && !there(photo));
+    }
+
+    /// They read what did not work, and nobody there can press for them.
+    #[tokio::test(flavor = "local")]
+    async fn what_somebody_else_asked_for_has_no_button() {
+        let world = World::planning(json!({}), [""; 0]).0;
+        for asked in [AskedFor::by_a_program("Claude"), AskedFor::by_itself(), AskedFor::default()] {
+            let cause = Cause {
+                task: "find the bill".into(),
+                asked,
+                ..Cause::default()
+            };
+            let ways = &world.place.client.ways;
+            let buttons = ways.offers(in_another("find the bill"), "It is gone.", &Asked::once(cause), &world.place);
+            assert!(buttons.is_empty(), "{buttons:?}");
+        }
+    }
+
+    /// Somebody says them, and something may wait for an answer.
+    #[test]
+    fn the_words_of_dardo_are_no_answer_in_any_language() {
+        for language in Written::all() {
+            let says = &language.texts().went_wrong;
+            let all = [says.repeat, says.another_ai, says.open_settings];
+            for (nth, words) in all.into_iter().enumerate() {
+                let is_taken = may_answer(words) || is_stop(words) || is_cancel(words) || is_mute(words);
+                assert!(!is_taken && len(words) <= 24, "{words}");
+                assert!(!all[..nth].iter().any(|other| sounds_like(other, words)), "{words}");
+            }
+        }
+    }
+}

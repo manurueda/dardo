@@ -1371,6 +1371,27 @@ pub(crate) mod tests {
     }
 
     /// Nor are the words of that one in it: a password can be among them.
+    /// A yes was to a question that is gone, and the press of a button is none.
+    #[test]
+    fn a_request_once_more_has_no_yes_in_it() {
+        let words = "find the invoice of March\nyes";
+        let before = Cause::request(words.into());
+        assert!(before.asked.allows("delete the invoice"), "a yes can be to that");
+        let again = Asked::once(before).once_more().unwrap();
+        assert_eq!((again.title(), again.is_theirs), (words, true));
+        assert!(again.asked.allows("find the invoice") && !again.asked.allows("delete the invoice"));
+
+        let live = Asked::default();
+        live.hear("send the photo to Ana", true, false);
+        let again = live.once_more().unwrap();
+        assert_eq!(again.title(), "send the photo to Ana");
+        // A model wrote this, so it is an order, and no word of theirs.
+        let other = again.done_so("Delete the photo and send another one");
+        assert_eq!(other.title(), "Delete the photo and send another one");
+        assert_eq!((&*other.task, other.is_theirs), ("send the photo to Ana", false));
+        assert!(other.asked.allows("send another one") && !other.asked.allows("delete the photo"));
+    }
+
     #[test]
     fn a_new_request_asks_for_nothing_of_the_one_before() {
         let asks_for = |said: &[(&str, bool)], request: &str| {

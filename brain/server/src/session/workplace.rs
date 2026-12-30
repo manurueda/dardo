@@ -472,6 +472,7 @@ impl Workplace {
             max_time: config.most_time(),
             reaction: seconds(config.app_response_timeout_s),
             blind: false,
+            request: None,
         }
     }
 }

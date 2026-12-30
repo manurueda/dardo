@@ -4,6 +4,7 @@
 mod early;
 mod messages;
 mod unnamed;
+mod ways;
 
 use std::future::pending;
 use std::mem::take;
@@ -51,7 +52,7 @@ async fn the_app_shows_the_conversation() {
     desk.tell(News::Failed(Failure {
         what: "It is gone.".into(),
         tried: vec!["Look for it".into()],
-        signs_in: None,
+        ..Failure::default()
     }));
     desk.tell(News::Through);
     desk.tell(News::Found((100, 50)));
