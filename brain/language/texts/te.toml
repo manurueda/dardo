@@ -1914,6 +1914,8 @@ read_the_report = "దీన్ని అందరూ చూడగలరు. చ
 send_to_dardo = "Dardoకు పంపండి"
 # en: Sent. Thanks.
 sent_to_dardo = "పంపించాను. ధన్యవాదాలు."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "ఇక్కడ దీనికి రంగు నింపడం కుదరడం లేదు, కాబట్టి గీతలుగానే వదిలేస్తున్నాను."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2396,6 +2398,11 @@ other_window.first = "ఒక యాప్‌కు రెండు విండ�
 
 # en: where there is one
 press_a_button.first = "ఆ బటన్ ఉన్న చోట"
+
+# en: with a paint program open
+draw_a_picture.first = "బొమ్మలు గీసే యాప్ తెరిచి ఉన్నప్పుడు"
+# en: draws it there with the pointer
+draw_a_picture.does = "అక్కడ పాయింటర్‌తో జిరాఫీని గీస్తుంది"
 
 [learn.messages]
 # en: Messages

@@ -1914,6 +1914,8 @@ read_the_report = "Rapporten er offentlig. Læs den, og tryk så på Create."
 send_to_dardo = "Send til Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Sendt. Tak."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Jeg kan ikke fylde det med farve her, så jeg lader det være i streger."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2396,6 +2398,11 @@ other_window.first = "når en app har to vinduer"
 
 # en: where there is one
 press_a_button.first = "der, hvor knappen er"
+
+# en: with a paint program open
+draw_a_picture.first = "med et tegneprogram åbent"
+# en: draws it there with the pointer
+draw_a_picture.does = "tegner en giraf der med markøren"
 
 [learn.messages]
 # en: Messages

@@ -7,7 +7,7 @@ use dardo_kernel::clock::seconds;
 use dardo_kernel::job::off_thread;
 use dardo_kernel::{Frame, FrameRing, Look, SessionClock};
 use dardo_lines::{self as lines, Point};
-use dardo_picture::{Area, Gray, VISIBLY};
+use dardo_picture::{Area, Gray, Picture, VISIBLY};
 use dardo_planner::{FrameHold, Posted};
 use tokio::time::{Instant, sleep, timeout};
 
@@ -76,6 +76,29 @@ pub struct Eyes {
 impl Eyes {
     pub fn new(ring: Rc<FrameRing>, hold: Rc<FrameHold>, clock: SessionClock) -> Eyes {
         Eyes { ring, hold, clock }
+    }
+
+    /// The newest screenshot with its colors. `None`: there is none, or nobody can read it.
+    pub async fn picture(&self) -> Option<Colors> {
+        Colors::of(self.look()?).await
+    }
+
+    /// The first one that shows what `act` did, when it `is_so`, and after so long the newest.
+    pub async fn picture_after(&self, act: Act, within: Duration, is_so: impl Fn(&Picture) -> bool) -> Option<Colors> {
+        let Posted { at, client_at } = act.posted;
+        loop {
+            let seen = self.changes();
+            if let Some(frame) = self.look().filter(|frame| frame.shows_after(at, client_at))
+                && let Some(colors) = Colors::of(frame).await.filter(|colors| is_so(&colors.picture))
+            {
+                return Some(colors);
+            }
+            let left = self.left(act.posted, within);
+            if left.is_zero() {
+                return self.picture().await;
+            }
+            self.wait_change(seen, left).await;
+        }
     }
 
     /// Something was done at that moment. The app did not say when it was.
@@ -323,6 +346,25 @@ impl Eyes {
             _ => true,
         })
         .await
+    }
+}
+
+/// A screenshot, to read the colors in it.
+pub struct Colors {
+    frame: Rc<Frame>,
+    pub picture: Picture,
+}
+
+impl Colors {
+    async fn of(frame: Rc<Frame>) -> Option<Colors> {
+        let jpeg = frame.jpeg.clone();
+        let picture = off_thread(move || Picture::from_jpeg(&jpeg).ok()).await?;
+        Some(Colors { frame, picture })
+    }
+
+    /// Whether the other one is the same screenshot.
+    pub fn is(&self, frame: &Rc<Frame>) -> bool {
+        Rc::ptr_eq(&self.frame, frame)
     }
 }
 

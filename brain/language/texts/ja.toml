@@ -1863,6 +1863,8 @@ read_the_report = "公開されます。読んでから「Create」を押して�
 send_to_dardo = "Dardoに送る"
 # en: Sent. Thanks.
 sent_to_dardo = "送りました。ありがとうございます。"
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "ここでは色を塗れないので、線だけにしておきます。"
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2387,6 +2389,13 @@ press_a_button.says = "保存を押して"
 press_a_button.first = "「保存」ボタンのある画面で"
 # en: works for any button or menu, by its name
 press_a_button.does = "ボタンでもメニューでも、名前を言えば押します"
+
+# en: Draw me a giraffe
+draw_a_picture.says = "キリンの絵を描いて"
+# en: with a paint program open
+draw_a_picture.first = "お絵かきアプリを開いているとき"
+# en: draws it there with the pointer
+draw_a_picture.does = "そこにポインタで描きます"
 
 [learn.messages]
 # en: Messages

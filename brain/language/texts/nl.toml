@@ -1914,6 +1914,8 @@ read_the_report = "De melding is openbaar. Lees die door en druk dan op Create."
 send_to_dardo = "Naar Dardo sturen"
 # en: Sent. Thanks.
 sent_to_dardo = "Verstuurd. Bedankt."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Ik kan het hier niet inkleuren, dus het blijft bij lijnen."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2450,6 +2452,13 @@ press_a_button.says = "Druk op Bewaar"
 press_a_button.first = "waar zo’n knop is"
 # en: works for any button or menu, by its name
 press_a_button.does = "werkt bij elke knop en elk menu, als je de naam noemt"
+
+# en: Draw me a giraffe
+draw_a_picture.says = "Teken een giraf voor me"
+# en: with a paint program open
+draw_a_picture.first = "met een tekenprogramma open"
+# en: draws it there with the pointer
+draw_a_picture.does = "tekent hem daar met de aanwijzer"
 
 [learn.messages]
 # en: Messages

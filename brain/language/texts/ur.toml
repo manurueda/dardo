@@ -1917,6 +1917,8 @@ read_the_report = "یہ رپورٹ سب دیکھ سکتے ہیں۔ اسے پڑھ
 send_to_dardo = "یہ Dardo کو بھیجیں"
 # en: Sent. Thanks.
 sent_to_dardo = "بھیج دیا۔ شکریہ۔"
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "یہاں اس میں رنگ نہیں بھرا جا سکتا، اس لیے یہ لکیروں میں ہی رہے گا۔"
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2399,6 +2401,11 @@ other_window.first = "جب ایپ کی دو ونڈوز ہوں"
 
 # en: where there is one
 press_a_button.first = "جہاں ایسا بٹن ہو"
+
+# en: with a paint program open
+draw_a_picture.first = "جب ڈرائنگ کی کوئی ایپ کھلی ہو"
+# en: draws it there with the pointer
+draw_a_picture.does = "وہاں پوائنٹر سے زرافہ بناتا ہے"
 
 [learn.messages]
 # en: Messages

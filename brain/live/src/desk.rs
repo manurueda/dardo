@@ -223,6 +223,9 @@ pub trait Desk {
     /// See [`Works`].
     fn works(&self) -> Works;
 
+    /// Whether the pointer can draw in the program in front, along a path and as fast as a hand.
+    fn draws(&self) -> bool;
+
     /// What they are told things in now: their words change it, and so does what they
     /// choose.
     fn tongue(&self) -> Tongue;

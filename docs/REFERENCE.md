@@ -121,6 +121,13 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   through my tabs, three seconds each” shows you one after another.
 - **Trying something out.** **Show what it would do**, in the history, goes through a request again
   and touches nothing.
+- **A picture.** “Draw me a giraffe”, with a paint program in front of you. Dardo takes the brush of that
+  program, draws one line after another as a hand does, and then its bucket, which gives each shape the
+  nearest color of the palette. Where it finds no bucket or no colors, as on many whiteboards, it draws
+  the lines alone and tells you. It draws only when you ask for a picture, and only on a canvas. The first
+  line is a short one: if that does not show, there is no canvas, and nothing else is drawn. Take your
+  mouse, press a key or say “stop”, and it stops in the middle of a line. It draws on a Mac only, and not
+  while it works behind your windows.
 - **Names.** “Learn Supabase” teaches it a word, and **My words** has them all: your products,
   people, places. It hears them better then. If it got one wrong, say so, and that one is gone.
   It knows the names of your apps and of your open tabs and windows by itself. **My words** is under

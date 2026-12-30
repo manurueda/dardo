@@ -1,0 +1,15 @@
+[package]
+name = "dardo-painting"
+description = "A picture in a paint program: what a pen draws of it, where a bucket is poured and with which color"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+dardo-lines.workspace = true
+dardo-picture.workspace = true
+dardo-text.workspace = true
+
+[dev-dependencies]
+dardo-lines = { workspace = true, features = ["testing"] }

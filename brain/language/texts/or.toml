@@ -1915,6 +1915,8 @@ read_the_report = "ଏହା ସମସ୍ତଙ୍କୁ ଦେଖାଯିବ�
 send_to_dardo = "Dardo କୁ ପଠାନ୍ତୁ"
 # en: Sent. Thanks.
 sent_to_dardo = "ପଠାଗଲା। ଧନ୍ୟବାଦ।"
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "ଏଠାରେ ଏଥିରେ ରଙ୍ଗ ଭରାଯାଇପାରୁନାହିଁ, ତେଣୁ ଏହା ରେଖାରେ ହିଁ ରହିବ।"
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2397,6 +2399,11 @@ other_window.first = "ଆପର ଦୁଇଟି ୱିଣ୍ଡୋ ଖୋଲା 
 
 # en: where there is one
 press_a_button.first = "ଯେଉଁଠି ସେହି ବଟନ୍ ଥାଏ"
+
+# en: with a paint program open
+draw_a_picture.first = "ଚିତ୍ର ଆଙ୍କିବା ଆପ୍ ଖୋଲା ଥିଲେ"
+# en: draws it there with the pointer
+draw_a_picture.does = "ସେଠାରେ ପଏଣ୍ଟରରେ ଜିରାଫ ଆଙ୍କେ"
 
 [learn.messages]
 # en: Messages

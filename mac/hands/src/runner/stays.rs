@@ -71,6 +71,10 @@ impl Runner {
                 ..
             }) => self.is_one_at(*at, scope),
             Order::Act(Action::Drag { from, .. }) => self.is_one_at(*from, scope),
+            // A dot is a click.
+            Order::Act(Action::Trace(strokes)) => strokes
+                .iter()
+                .any(|places| places.len() > 1 && self.is_one_at(places[0], scope)),
             Order::Act(Action::HoldMouse(_)) => self.is_one_at(self.pointer(), scope),
             Order::Use(it) if it.deed == Deed::Press && it.as_it_was.role == "AXMenuItem" => {
                 self.is_kept(&it.as_it_was.title, None, it.element.pid())

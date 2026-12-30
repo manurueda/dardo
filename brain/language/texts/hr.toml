@@ -1963,6 +1963,8 @@ read_the_report = "Javno je. Pročitajte, a zatim pritisnite Create."
 send_to_dardo = "Pošalji autorima Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Poslano. Hvala."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Ovdje to ne mogu ispuniti bojom, pa ostavljam samo linije."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2457,6 +2459,11 @@ other_window.first = "kad aplikacija ima dva prozora"
 
 # en: where there is one
 press_a_button.first = "gdje taj gumb postoji"
+
+# en: with a paint program open
+draw_a_picture.first = "kad je otvoren program za crtanje"
+# en: draws it there with the pointer
+draw_a_picture.does = "ondje pokazivačem nacrta žirafu"
 
 [learn.messages]
 # en: Messages
