@@ -1351,7 +1351,7 @@ async fn after_dont_delete_anything_a_command_that_deletes_waits_for_a_yes() {
             };
             let case = format!("{asks:?}, looks twice: {looks_twice}");
             // One yes is enough. What waits before the text of the first line is written is that alone.
-            let lines = ["type \"rm -r old\"", "press return", "type \"git clean -fd\\n\""];
+            let lines = ["type \"rm -r old\"", "press return", "press return"];
             let became = becomes(refuses, &lines).await;
             assert_eq!(became[..2], ["runs", waits], "{case}");
             // The model has looked, and wants to delete all the same.
