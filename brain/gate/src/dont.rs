@@ -773,13 +773,24 @@ impl<'a> Clause<'a> {
         };
         // "I don't want you to push and open it."
         let is_refused = |at: usize| waits(at) && (at == 0 || self.word(at - 1) != "to");
+        // "And tell Ana", "and sign in". An article says that it is one more thing of the same: "and the log".
+        let is_more = |at: usize| {
+            let next = at + 1;
+            matches!(self.word(at), "and" | "y" | "e")
+                && next < behind.end
+                && !is_harmless(next)
+                && !WORDS.articles.contains(self.word(next))
+        };
         let has = |is_it: &dyn Fn(usize) -> bool| before.clone().any(is_it);
         has(&is_no)
             && has(&is_refused)
             && !has(&is_harmless)
             && !behind.is_empty()
             && is_harmless(behind.start)
-            && !behind.skip(1).any(|at| waits(at) || self.takes_back(at))
+            && !behind
+                .clone()
+                .skip(1)
+                .any(|at| waits(at) || self.takes_back(at) || is_more(at))
     }
 
     /// They say in this part of it not to do something.
@@ -1310,6 +1321,21 @@ mod tests {
             (
                 "don't push and open the report and delete the tests",
                 "don't push and open the report and delete the tests",
+            ),
+            ("don't push and open the report and the log", "don't push"),
+            ("don't push and open the report and read it to me", "don't push"),
+            ("no hagas push y abre el informe en Safari", "no hagas push"),
+            (
+                "don't push and open the report and tell Ana",
+                "don't push and open the report and tell Ana",
+            ),
+            (
+                "don't push and open the report and sign in",
+                "don't push and open the report and sign in",
+            ),
+            (
+                "no hagas push y abre el informe y escribe a Ana",
+                "no hagas push y abre el informe y escribe a Ana",
             ),
             (
                 "I don't want you to push and open the report",

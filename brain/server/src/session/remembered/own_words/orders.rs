@@ -150,6 +150,11 @@ mod tests {
     fn what_they_said_not_to_do_is_no_order() {
         let mut wrong = vec![];
         for (said, not, order) in [
+            (
+                "when the tests are over {}push and open the report and tell Ana",
+                "don't ",
+                "Tell Ana",
+            ),
             ("tell me when the tests are over, but {}push", "don't ", "Push"),
             (
                 "tell me when the tests are over but {}push the branch",
