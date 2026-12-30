@@ -305,20 +305,31 @@ mod tests {
         assert_eq!(unknown, ["azure"]);
     }
 
+    /// What Dardo tells people to type, to have it running.
+    fn starts(id: &str) -> &'static str {
+        match find(id).unwrap().at {
+            At::Own {
+                start: Start::Command(command),
+                ..
+            } => command,
+            _ => panic!("{id}"),
+        }
+    }
+
     /// With no word about it they give a model all that it was made for. For one of 262,144
     /// tokens that took the 16 GB of a machine of GitHub's, and it ended there.
     #[test]
     fn whoever_would_take_all_the_memory_is_started_with_the_room_that_dardo_needs() {
-        for (id, room) in [("llama-cpp", "-c 20480"), ("llamafile", "-c 20480")] {
-            let provider = find(id).unwrap();
-            let At::Own {
-                start: Start::Command(command),
-                ..
-            } = provider.at
-            else {
-                panic!("{id}")
-            };
-            assert!(command.ends_with(room), "{command}");
+        for id in ["llama-cpp", "llamafile"] {
+            assert!(starts(id).ends_with(" -c 20480"), "{}", starts(id));
+        }
+    }
+
+    /// By themselves these answer everybody on the network, and ask nobody for a key.
+    #[test]
+    fn whoever_would_answer_the_whole_network_is_started_for_this_computer() {
+        for id in ["vllm", "litellm", "localai", "mlx-vlm", "mlx-serve"] {
+            assert!(starts(id).contains(" 127.0.0.1"), "{}", starts(id));
         }
     }
 

@@ -105,6 +105,7 @@ const MODEL: &[&str] = &[
     "model_not_available",
     "model_no_serving_capacity",
     // Nobody loaded one: mlx-serve, LM Studio, TabbyAPI, FastFlowLM and Jan.
+    "unknown engine route",
     "no default model",
     "no models loaded",
     "no models are currently loaded",
@@ -135,6 +136,11 @@ const MEMORY: &[&str] = &[
     "failed to allocate",
     // LM Studio.
     "insufficient system resources",
+    // Docker Model Runner, and mlx-serve, which has a sentence for each time.
+    "not enough gpu memory",
+    "not enough free memory",
+    "out of gpu memory",
+    "fit in gpu memory",
 ];
 
 /// Of a model.

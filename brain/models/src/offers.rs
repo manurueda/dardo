@@ -224,9 +224,19 @@ fn is_elsewhere(provider: &Provider, model: &Value) -> bool {
     provider.id == "jan" && model["owned_by"] == "remote"
 }
 
-/// KoboldCpp without a model lists one of this name.
+/// KoboldCpp without a model lists one of this name, and Jan one of its own, which only
+/// sorts what people attach.
 fn is_none(provider: &Provider, model: &Value) -> bool {
-    provider.id == "koboldcpp" && model["id"] == "inactive"
+    let name = model["id"].as_str().unwrap_or_default();
+    matches!(
+        (provider.id, name),
+        ("koboldcpp", "inactive") | ("jan", "sentence-transformer-mini")
+    )
+}
+
+/// mlx-serve says of whatever it has not loaded yet that it only reads.
+fn is_unsure(provider: &Provider, model: &Value) -> bool {
+    provider.id == "mlx-serve" && model["loaded"] == false
 }
 
 /// Whether anybody answers for it to a question of Dardo's. OpenCode says of each model by which
@@ -250,6 +260,7 @@ fn offered(provider: &Provider, words: &Words, model: &Value, twin: Option<&Valu
     // What one of them says counts, and a yes before a no.
     let sees = |model: &&Value| sees(model).or_else(|| its_words_tell(words, model));
     let sees = said.iter().filter_map(sees).max();
+    let sees = sees.filter(|sees| *sees || !is_unsure(provider, model));
     let names = match loaded_as(model) {
         names if names.is_empty() => id_of(model).into_iter().collect(),
         names => names,
@@ -974,6 +985,22 @@ mod tests {
                     {"id": "stays", "owned_by": "llama.cpp"},
                     {"id": "gpt-6-luna", "owned_by": "remote"}]}"#,
                 &[("stays", None)],
+            ),
+            // Of its own, for what people attach.
+            (
+                "jan",
+                r#"{"data": [{"id": "theirs", "owned_by": "llama.cpp"},
+                    {"id": "sentence-transformer-mini", "owned_by": "llama.cpp"}]}"#,
+                &[("theirs", None)],
+            ),
+            // It knows only of what it has loaded whether that sees.
+            (
+                "mlx-serve",
+                r#"{"data": [{"id": "sees", "loaded": true, "input_modalities": ["text", "image"]},
+                    {"id": "reads", "loaded": true, "input_modalities": ["text"]},
+                    {"id": "waits", "loaded": false, "input_modalities": ["text"]},
+                    {"id": "waits and sees", "loaded": false, "input_modalities": ["text", "image"]}]}"#,
+                &[("sees", yes), ("reads", no), ("waits", None), ("waits and sees", yes)],
             ),
             // Without a model.
             (
