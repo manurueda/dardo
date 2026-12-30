@@ -114,7 +114,7 @@ fn under(tile: &Tile, theme: Theme) -> (Text, f64) {
         Under::About(words) => (words, PALE),
     };
     let setting = Setting::of(Style::Body).inked(ink).wrapped(true);
-    let set = |width: f64| setting.text(words, width, theme).at_most(LINES);
+    let set = |width: f64| setting.tried(words, width, theme).at_most(LINES);
     let mut wide = room(SIZE.width);
     let all = set(wide);
     if all.is_cut() || all.size().height <= setting.pitch() {
