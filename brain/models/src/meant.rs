@@ -195,9 +195,10 @@ const ROOM: &[&str] = &[
     "maximum input length",
     "maximum allowed input length",
     "prompt exceeds max length",
-    // OpenCode, and Together of what Hugging Face's program runs.
+    // OpenCode, Amazon's Nova, and Together of what Hugging Face's program runs.
     "configured input limit",
     "context limit",
+    "input tokens exceed",
     "`max_new_tokens` must be",
     // LiteRT-LM, behind whatever else it says of it.
     "contextlimitreached",
@@ -1011,7 +1012,8 @@ mod tests {
             (400, "Prompt exceeds max length (1261)", Meant::Room),
             (413, "Request is too large (3006)", Meant::Room),
             (400, "The model is not a VLM (Vision Language Model).", Meant::Pictures),
-            // OpenCode, and Together of what Hugging Face's program runs.
+            // OpenCode, Amazon's Nova, and Together of what Hugging Face's program runs.
+            (400, "Number of input tokens exceeds maximum length.", Meant::Room),
             (400, "Too large for the model's configured input limit.", Meant::Room),
             (
                 400,
