@@ -129,18 +129,19 @@ async fn answer(
         request = request.header(name, value);
     }
     let answer = http.send(request).await;
-    let answer = answer.map_err(|why| instead(&why, url, key.is_some()))?;
+    let is_here = provider.is_their_own() && is_loopback_url(url);
+let answer = answer.map_err(|why| instead(&why, is_here, key.is_some()))?;
     Ok(json_body(answer).await.unwrap_or_default())
 }
 
-/// `url`: what was asked for.
-fn instead(why: &HttpError, url: &str, was_sent: bool) -> NoList {
+/// `is_here`: a server of the user's was asked for, on this computer.
+fn instead(why: &HttpError, is_here: bool, was_sent: bool) -> NoList {
     let said = why.to_string();
     let is_the_key = |code| Meant::of(Some(code), without_server(&said)) == Some(Meant::Key);
     match (why.code(), why.problem) {
         // On a Mac the system itself listens at port 5000, for AirPlay, and refuses everything
         // without a word. A server of models that wants a key says so.
-        (Some(403), _) if why.says_nothing() && is_loopback_url(url) => NoList::Nobody,
+        (Some(403), _) if why.says_nothing() && is_here => NoList::Nobody,
         (Some(code), _) if is_the_key(code) => NoList::Key { was_sent, said },
         (Some(code), _) => NoList::Status(code),
         (None, Problem::Unusable) => NoList::Other,
@@ -585,6 +586,7 @@ mod tests {
             (401, r#"{"error": {"message": "Unauthorized"}}"#, true),
             (400, r#"{"error": "Incorrect API key provided"}"#, true),
             (403, r#"{"error": "Country not supported"}"#, false),
+            (403, "", true),
             (404, "", false),
         ] {
             for keys in [&[("XAI_API_KEY", "k")][..], &[]] {

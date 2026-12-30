@@ -45,6 +45,16 @@ const MONEY: &[&str] = &[
     "spending limit",
     // Grok, of a team that never paid.
     "any credits",
+    // What they allow themselves: a budget, or what one key may use.
+    "budget_exceeded",
+    "budget has been exceeded",
+    "key_usage_limit_exceeded",
+    "project_usage_limit_exceeded",
+    // Gateways made from New API, as OrcaRouter is.
+    "insufficient_user_quota",
+    "pre_consume_token_quota_failed",
+    // OVHcloud, of a project without a means of payment.
+    "resource tag 'discovery' is forbidden",
 ];
 const MODEL: &[&str] = &[
     "model_not_found",
@@ -59,6 +69,8 @@ const MODEL: &[&str] = &[
     "not a valid model",
     "deploymentnotfound",
     "no endpoints found",
+    // Hetzner. Of a key it says "unauthorized" and no more.
+    "inference error: unauthorized",
 ];
 /// Of a model.
 const IS_NOT_THERE: &[&str] = &[
@@ -145,6 +157,9 @@ impl Meant {
         match code? {
             401 => Some(Meant::Key),
             402 => Some(Meant::Money),
+            // STACKIT says nothing of a key that it does not know, and the door of Regolo no more
+            // than this.
+            403 if said.is_empty() || said.contains("request forbidden\n") => Some(Meant::Key),
             // Any other is about a country, or comes from a network in between.
             403 if names(&["key", "permission", "auth", "token"]) => Some(Meant::Key),
             404 if is_about_a_model => Some(Meant::Model),
@@ -330,6 +345,43 @@ mod tests {
             (400, "prompt is too long: 215000 tokens > 200000 maximum", Meant::Room),
             (404, "404 page not found", Meant::Address),
             (405, "Method Not Allowed", Meant::Address),
+            // STACKIT has no word for a key that it does not know, and the door of Regolo only these.
+            (403, "", Meant::Key),
+            (
+                403,
+                "<html><body><h1>403</h1>\nRequest forbidden\n</body></html>\n\n",
+                Meant::Key,
+            ),
+            // Hetzner says the first of a model that it does not have, and the second of a key.
+            (401, "inference error: Unauthorized - unauthorized", Meant::Model),
+            (401, "unauthorized", Meant::Key),
+            // A good key, and what it may spend is spent: LLM Gateway, OrcaRouter, and LiteLLM,
+            // which Regolo and Mammouth run.
+            (
+                401,
+                "Unauthorized: LLMGateway API key reached its usage limit. (api_key_usage_limit_exceeded)",
+                Meant::Money,
+            ),
+            (
+                401,
+                "Unauthorized: LLMGateway project reached its usage limit. (project_usage_limit_exceeded)",
+                Meant::Money,
+            ),
+            (
+                403,
+                "Member has reached their total spend budget. (member_budget_exceeded)",
+                Meant::Money,
+            ),
+            (
+                403,
+                "token quota is not enough (pre_consume_token_quota_failed)",
+                Meant::Money,
+            ),
+            (
+                429,
+                "Budget has been exceeded! Current cost: 5.1, Max budget: 5.0 (429)",
+                Meant::Money,
+            ),
             (529, "Overloaded (overloaded_error)", Meant::Busy),
             (502, "<html>Bad Gateway</html>", Meant::Busy),
         ] {
@@ -345,6 +397,8 @@ mod tests {
             ("overloaded_error", Some(Meant::Busy)),
             ("insufficient_quota", Some(Meant::Money)),
             (r#"{"reason":"max_prompt_tokens"}"#, Some(Meant::Room)),
+            // OVHcloud, of a project without a means of payment.
+            ("Resource tag 'discovery' is forbidden", Some(Meant::Money)),
             ("went wrong", None),
             ("", None),
         ] {
@@ -359,6 +413,9 @@ mod tests {
             (400, "Image format is not supported: image/webp"),
             (400, "Unknown parameter: 'temperature' with this model"),
             (403, "Country, region, or territory not supported"),
+            // A network in between, and what a model may think.
+            (403, "Request forbidden by administrative rules."),
+            (400, "thinking.budget_tokens: Input should be at least 1024"),
             (413, "Payload Too Large"),
         ] {
             assert_eq!(Meant::of(Some(code), said), None, "{code} {said}");
