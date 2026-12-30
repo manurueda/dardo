@@ -188,7 +188,8 @@ fn here(offers: &[Offer]) -> Option<&'static Provider> {
     let is_ready = |offer: &&Offer| match &offer.is {
         Is::Server(found) => {
             let sees = !found.that_see(offer.provider).is_empty();
-            sees && offer.provider.id != SERVER && is_loopback_url(&found.address)
+            let stays = offer.provider.id != SERVER && !offer.provider.passes_on;
+            sees && stays && is_loopback_url(&found.address)
         }
         _ => false,
     };
@@ -891,5 +892,13 @@ mod tests {
             they.page().press("Try again", &mut they.own);
             assert_eq!(they.does(), [format!("takes vllm  {address}")]);
         }
+    }
+
+    /// LiteLLM hands on what it gets to whom its owner says, such as OpenAI, with their key: nothing of it stays here.
+    #[test]
+    fn whoever_presses_this_mac_gets_nobody_who_passes_it_on() {
+        let mut they = They::see(with_server("litellm", "gpt-6-luna", ready()));
+        assert!(they.press("This Mac").does().is_empty(), "it takes LiteLLM");
+        assert_eq!(they.words(), "Needs Ollama");
     }
 }
