@@ -1,5 +1,7 @@
 //! The buttons under what did not work, in the open conversation.
 
+use std::rc::Rc;
+
 use dardo_live::{Desk, Way};
 
 use super::*;
