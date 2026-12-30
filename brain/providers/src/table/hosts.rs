@@ -479,6 +479,8 @@ pub const HOSTS: &[Provider] = &[
         ),
         thinking: NONE,
         start: Some("gemma4:31b"),
+        // That of the program, open to everybody: it says what each can.
+        list: Some("/api/tags"),
         by_plan: true,
         ..ROW
     },

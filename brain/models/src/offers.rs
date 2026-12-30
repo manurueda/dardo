@@ -281,7 +281,7 @@ impl<'a> Words<'a> {
         let may_be_anybody = provider.id == "openai-compatible" && !is_loopback_url(address);
         let see = models.iter().filter(|model| may_be_anybody && says_that_it_sees(model));
         Words {
-            are_known: provider.is_their_own() && !may_be_anybody,
+            are_known: (provider.is_their_own() || is_ollama(provider)) && !may_be_anybody,
             of_those_that_see: see.collect(),
             have_features: models.iter().any(|model| model["features"]["image_input"] == true),
             have_chats: models.iter().any(|model| model["type"] == "chat"),
@@ -301,6 +301,11 @@ impl<'a> Words<'a> {
     }
 }
 
+/// On this computer, or in their cloud, which has the list of the program.
+fn is_ollama(provider: &Provider) -> bool {
+    matches!(provider.id, "ollama" | "ollama-cloud")
+}
+
 /// Whether one can hold a conversation with it. A server of the user's may list others, too,
 /// which embed, judge or hear.
 fn talks(provider: &Provider, words: &Words, model: &Value) -> bool {
@@ -313,9 +318,9 @@ fn talks(provider: &Provider, words: &Words, model: &Value) -> bool {
     let writes_nothing = is_a(model, "decision");
     // oMLX and Xinference have a type for each, and these two write.
     let is_else = model["model_type"].is_string() && !is_a(model, "vlm") && !is_a(model, "llm");
-    match (provider.speaks, model["capabilities"].as_array()) {
+    match model["capabilities"].as_array() {
         // The others have another word for it, such as `chat`.
-        (Speaks::Ollama, Some(can)) => can.iter().any(|word| word == "completion"),
+        Some(can) if is_ollama(provider) => can.iter().any(|word| word == "completion"),
         _ => !words.say_what_it_is() || !writes_nothing && !is_else,
     }
 }
