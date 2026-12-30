@@ -214,3 +214,52 @@ async fn they_hear_how_a_voice_sounds_for_as_long_as_they_want() {
     pass(&world, 250).await;
     assert_eq!(sounds(), (false, false), "it was over by itself");
 }
+
+/// Both would talk at once. And what the app keeps to itself, as on a call, nobody would say.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn with_voiceover_that_says_all_of_it_and_the_app_nothing() {
+    let world = World::aloud().await;
+    let is_ours = || world.scene().is_read_aloud;
+    assert!(is_ours());
+    world.mac.voice_over.set(true);
+    answers_with(&world, "It is Tuesday.").await;
+    asks(&world, "q1").await;
+    assert_eq!((said(&world), is_ours()), (vec![], false));
+    world.touch(Touch::No).await;
+    world.sound.others_are(&["Zoom"]);
+    pass(&world, 600).await;
+    answers_with(&world, "It is Wednesday.").await;
+    assert_eq!(
+        (said(&world), is_ours()),
+        (vec![], false),
+        "it says that on a call, too"
+    );
+    world.sound.others_are(&[]);
+    pass(&world, 1100).await;
+    world.mac.voice_over.set(false);
+    answers_with(&world, "It is Thursday.").await;
+    assert_eq!((said(&world), is_ours()), (vec!["It is Thursday.".into()], true));
+}
+
+/// Nothing else happens then.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn whoever_turns_voiceover_on_in_the_middle_hears_one_of_them() {
+    for how in ["it answers", "it asks", "it has asked"] {
+        let world = World::aloud().await;
+        match how {
+            "it answers" => answers_with(&world, "It is Tuesday.").await,
+            _ => asks(&world, "q1").await,
+        }
+        assert!(world.sound.speaks.get(), "{how}");
+        world.sound.speaks.set(how != "it has asked");
+        pass(&world, 1000).await;
+        assert!(world.scene().is_read_aloud, "{how}");
+        world.mac.voice_over.set(true);
+        pass(&world, 300).await;
+        assert_eq!(
+            (world.sound.speaks.get(), world.scene().is_read_aloud),
+            (false, false),
+            "{how}"
+        );
+    }
+}

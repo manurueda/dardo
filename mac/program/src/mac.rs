@@ -145,6 +145,10 @@ impl dardo_app::Mac for Mac {
         dardo_system::is_locked()
     }
 
+    fn has_voice_over(&self) -> bool {
+        dardo_system::has_voice_over()
+    }
+
     fn asks(&self) -> bool {
         self.desk.windows().iter().any(Window::is_a_question_of_macos)
     }

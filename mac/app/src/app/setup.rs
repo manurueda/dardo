@@ -70,7 +70,7 @@ impl App {
     }
 
     pub(super) fn show_as_chosen(&mut self) {
-        self.show.stage.choose(choices(&self.view));
+        self.show.stage.choose(choices(&self.view, self.has_voice_over));
         self.show.stage.mute(!self.view.settings.live);
         self.show.stage.hold_to_talk(self.view.settings.holds_to_talk);
     }

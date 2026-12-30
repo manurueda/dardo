@@ -61,7 +61,7 @@ pub use icon::icon_of;
 #[cfg(target_os = "macos")]
 pub use internet::Internet;
 #[cfg(target_os = "macos")]
-pub use mac::{Mac, browse, clicks, is_locked, root_of};
+pub use mac::{Mac, browse, clicks, has_voice_over, is_locked, root_of};
 #[cfg(target_os = "macos")]
 pub use main_thread::{ask_on_main, spawn_on_main};
 #[cfg(target_os = "macos")]

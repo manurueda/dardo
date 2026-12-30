@@ -209,6 +209,8 @@ struct App {
     model_thinks: bool,
     /// What it said last, to be said aloud if nothing is done after it.
     answer: Option<String>,
+    /// Whether VoiceOver read the screen to them when it was looked last.
+    has_voice_over: bool,
     behind: Behind,
     /// Which they are, or why they do not work.
     talk_keys: Result<TalkKey, String>,
@@ -339,8 +341,8 @@ enum Errand {
     Waits,
     /// Whether the Mac is plugged in, while they wait.
     Awake,
-    /// Until the sample of the voice is over.
-    Sample,
+    /// Until it has said what it says aloud, or they have answered.
+    Aloud,
 }
 
 /// What comes of an errand.
@@ -432,6 +434,7 @@ impl App {
             is_unheard: false,
             begun: None,
             model_thinks: false,
+            has_voice_over: false,
             answer: None,
             behind: Behind::default(),
             talk_keys: Ok(TalkKey::ControlTwice),
@@ -709,14 +712,14 @@ fn some_apps_only(texts: &Texts) -> Problem {
     }
 }
 
-fn choices(view: &View) -> Choices {
+fn choices(view: &View, has_voice_over: bool) -> Choices {
     let settings = &view.settings;
     Choices {
         companion: settings.companion,
         follows_pointer: settings.follows_pointer,
         speed: settings.speed,
         text_size: settings.text_size,
-        speaks: settings.speaks && !settings.is_muted(),
+        speaks: settings.speaks && !settings.is_muted() && !has_voice_over,
         drawings_seen: settings.drawings_seen,
         in_screenshots: settings.in_screenshots,
         list_in_corner: settings.list_in_corner,
