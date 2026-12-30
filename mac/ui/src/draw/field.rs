@@ -137,18 +137,18 @@ pub fn make(
     field.setBezeled(false);
     field.setDrawsBackground(false);
     field.setFocusRingType(NSFocusRingType::None);
-    // AppKit's own mode for a single line lifts it out of the middle.
+    let font = setting().font();
+    let high = font.ascender() - font.descender();
+    field.heightAnchor().constraintEqualToConstant(high).setActive(true);
+    field.setTextColor(Some(&INK.color()));
+    field.setFont(Some(&font));
     if let Some(cell) = field.cell() {
         cell.setWraps(false);
         cell.setScrollable(true);
+        // AppKit's own mode for a single line lifts it out of the middle. But on macOS 26 every other one takes a line for higher
+        // than its letters: they stand too low, and what is under the line is cut off.
+        cell.setUsesSingleLineMode(cell.cellSize().height > high + 1.0);
     }
-    let font = setting().font();
-    let line = field
-        .heightAnchor()
-        .constraintEqualToConstant(font.ascender() - font.descender());
-    line.setActive(true);
-    field.setTextColor(Some(&INK.color()));
-    field.setFont(Some(&font));
     // SAFETY: whoever has the field has whom it tells, too.
     unsafe { field.setDelegate(Some(tells)) };
     begin(&field);

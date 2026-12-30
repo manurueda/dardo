@@ -305,7 +305,7 @@ pub fn it_gets_higher_and_no_wider(mtm: MainThreadMarker) {
         [under[1] + 200.0, version[1] + 200.0]
     );
     assert_eq!(lower(first), page[1], "and the list begins where it did");
-    assert_eq!(window.contentMinSize(), size);
+    assert_eq!(window.contentMinSize(), NSSize::new(size.width, 476.0));
     assert_eq!(window.contentMaxSize().width, size.width);
 }
 
@@ -329,4 +329,22 @@ pub fn a_page_begins_at_its_top_and_a_long_one_stays_where_it_was(mtm: MainThrea
     assert_eq!(top("Card 0"), begins);
     turn(&stage, "History");
     assert_eq!(list().visibleRect(), there, "they find again what they looked at");
+}
+
+/// Over the pages there is a bar of macOS, which is empty. Before macOS 26 it took every click for itself.
+pub fn what_stands_over_a_page_gets_its_click(mtm: MainThreadMarker) {
+    let stage = open(samples::ready(), mtm);
+    let window = stage.window();
+    let gets_it = |name: &str| {
+        let button = stage.named::<NSButton>(name);
+        let there = clicked(&window, middle(place(&button)));
+        assert!(there.isDescendantOf(&button), "macOS has nothing over \"{name}\": {there:?}");
+    };
+    turn(&stage, "What it knows");
+    gets_it("New");
+    turn(&stage, "New");
+    gets_it("Back");
+    turn(&stage, "What you can say");
+    turn(&stage, "Payments");
+    gets_it("Back");
 }

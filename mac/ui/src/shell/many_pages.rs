@@ -16,8 +16,10 @@ use crate::own::{ESC, Todo};
 use crate::page::Do;
 use crate::shown::{Body, Looked, Window};
 
-/// It opens like this, and gets no smaller.
+/// It opens like this. Where a display has less room macOS makes it lower, and never less than the second: under the Dock
+/// nobody gets to what is at its end.
 const SIZE: NSSize = NSSize::new(940.0, 620.0);
+const LEAST: NSSize = NSSize::new(940.0, 476.0);
 /// From both sides to the middle of the button that closes it, on the plate of the list.
 const BUTTON: f64 = 32.5;
 /// The list, with what is free around its plate.
@@ -333,7 +335,7 @@ impl ManyPages {
     pub fn new(act: &Act, moved: Moved, mtm: MainThreadMarker) -> ManyPages {
         let whole = Whole::new(act, mtm);
         let frame = Frame::new("", &whole, moved, mtm);
-        frame.grows_from(SIZE);
+        frame.grows_from(LEAST);
         frame.put_the_button(BUTTON);
         ManyPages { frame, whole }
     }
