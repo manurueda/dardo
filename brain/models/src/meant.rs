@@ -64,6 +64,15 @@ const MONEY: &[&str] = &[
     "pre_consume_token_quota_failed",
     // OVHcloud, of a project without a means of payment.
     "resource tag 'discovery' is forbidden",
+    // Vercel, Google, Fireworks, Novita, SiliconFlow, OpenCode and Venice, most of them with the
+    // number of a wrong key.
+    "valid credit card",
+    "billing to be enabled",
+    "not on a paid plan",
+    "not enough balance",
+    "balance is insufficient",
+    "no payment method",
+    "subscription is inactive",
 ];
 const MODEL: &[&str] = &[
     "model_not_found",
@@ -86,6 +95,9 @@ const MODEL: &[&str] = &[
     "not a valid model",
     "deploymentnotfound",
     "no endpoints found",
+    // Bedrock, and Requesty of what a team may use.
+    "model identifier is invalid",
+    "provider blocked by policy",
     // Nobody loaded one: mlx-serve, LM Studio, TabbyAPI, FastFlowLM and Jan.
     "no default model",
     "no models loaded",
@@ -123,6 +135,16 @@ const IS_NOT_THERE: &[&str] = &[
     "n't have access",
     "is not supported when",
     "is not installed",
+    // Bedrock, OpenRouter, Groq, Hugging Face, OpenCode, Venice, Cloudflare and Ollama.
+    "not available for this account",
+    "not available in your region",
+    "decommissioned",
+    "blocked at the project level",
+    "not supported by any provider",
+    "is not supported for format",
+    "only available to pro users",
+    "requires a workers paid plan",
+    "requires a subscription",
 ];
 const ROOM: &[&str] = &[
     "context length",
@@ -141,6 +163,8 @@ const ROOM: &[&str] = &[
     "maximum prompt length",
     "max_prompt_tokens",
     "input token count",
+    // Groq, of one that is larger than all that a minute holds.
+    "request too large for model",
 ];
 const KEY: &[&str] = &[
     "incorrect api key",
@@ -152,6 +176,8 @@ const KEY: &[&str] = &[
     "authentication_error",
     "unauthenticated",
     "unauthorized",
+    // NanoGPT, which then hears no more for a while.
+    "api key was rejected",
 ];
 const LIMIT: &[&str] = &[
     "rate limit",
@@ -161,6 +187,11 @@ const LIMIT: &[&str] = &[
     "quota_exceeded",
     "resource_exhausted",
     "too many requests",
+    // OpenRouter and Vercel, of a budget: money is there, and more of it brings nothing.
+    "in-flight requests",
+    "key limit exceeded",
+    "budget limit exceeded",
+    "budget exceeded",
 ];
 const BUSY: &[&str] = &[
     "overloaded",
@@ -179,6 +210,10 @@ const BUSY: &[&str] = &[
     "capacity exhausted",
     "not enough capacity",
     "temporarily unavailable",
+    // OpenRouter, Chutes and Cloudflare.
+    "rate-limited upstream",
+    "maximum capacity",
+    "capacity temporarily exceeded",
 ];
 /// Words that mean something else elsewhere: Alibaba writes OpenAI's for no money
 /// beside these when too much came at once, and Interfaze beside a wrong key.
@@ -265,10 +300,11 @@ impl Meant {
             403 if said.is_empty() || said.contains("request forbidden\n") => Some(Meant::Key),
             // Any other is about a country, or comes from a network in between.
             403 if names(&["key", "permission", "auth", "token"]) => Some(Meant::Key),
-            404 if is_about_a_model => Some(Meant::Model),
+            404 | 410 if is_about_a_model => Some(Meant::Model),
             404 | 405 => Some(Meant::Address),
             429 => Some(Meant::Limit),
-            500..=599 => Some(Meant::Busy),
+            // The model behind it was not done in time.
+            408 | 500..=599 => Some(Meant::Busy),
             _ => None,
         }
     }
