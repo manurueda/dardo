@@ -44,10 +44,8 @@ const MONEY: &[&str] = &[
     "billing_not_configured",
     "exceeded_current_quota",
     "arrearage",
-    // ByteDance and Alibaba: a debt, and what they gave to try them.
+    // ByteDance and Alibaba, of a debt.
     "overdue",
-    "free trial quota",
-    "free tier of the model",
     // Sarvam, of a seat with a budget of its own.
     "budget_exhausted",
     "spend limit",
@@ -128,6 +126,11 @@ const NOT_ON: &[&str] = &[
     "make sure you are eligible for using the model",
     // It has a service for each model that the user switched on, and none before that.
     "model does not match the service",
+    // What they give to try a model is used up, and the rest waits until the user lets it be paid
+    // on the same page. ByteDance also stops at a limit that stands there.
+    "free trial quota",
+    "free tier of the model",
+    "set inference limit",
 ];
 /// Of the computer that a model runs on, and not of what fits into one question.
 const MEMORY: &[&str] = &[
@@ -266,13 +269,11 @@ const BUSY: &[&str] = &[
 ];
 /// Words that mean something else elsewhere: Alibaba and SambaNova write OpenAI's for no
 /// money beside these when too much came at once, and Interfaze beside a wrong key. What
-/// Alibaba gave to try a model does not come back, and Tencent's goes on once the user lets it
-/// be paid.
+/// Alibaba gave to try one that nobody can pay for does not come back.
 const FIRST: &[(&str, Meant)] = &[
     ("free allocated quota", Meant::Money),
     ("allocated quota exceeded", Meant::Limit),
     ("error-code#token-limit", Meant::Limit),
-    ("postpaid billing is not enabled", Meant::NotOn),
     ("rate limit exceeded", Meant::Limit),
     ("api key provided is not valid", Meant::Key),
 ];
