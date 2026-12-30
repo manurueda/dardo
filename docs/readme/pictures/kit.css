@@ -35,8 +35,9 @@ u, em { font-style: normal; text-decoration: none; }
 /* a window of another app */
 .window { position: absolute; border-radius: 20px; overflow: hidden; background: var(--bg); color: var(--ink); box-shadow: 0 0 0 1px var(--edge), 0 28px 70px rgb(0 0 0 / .42); }
 .light .window { box-shadow: 0 0 0 1px var(--edge), 0 24px 60px rgb(20 24 60 / .26); }
-/* Dardo's own, as large as the title above leaves room for */
-.itself { position: absolute; left: 90px; top: 236px; width: 780px; border-radius: 31px; box-shadow: 0 0 0 1px var(--rim), 0 28px 70px rgb(0 0 0 / .42); }
+/* Dardo's own, as large as the title above leaves room for: the edge cuts it off between two rows of its tiles */
+[data-picture=window] h2 { height: 280px; }
+.itself { position: absolute; left: 90px; top: 280px; width: 780px; border-radius: 31px; box-shadow: 0 0 0 1px var(--rim), 0 28px 70px rgb(0 0 0 / .42); }
 .light .itself { box-shadow: 0 0 0 1px var(--rim), 0 24px 60px rgb(20 24 60 / .26); }
 .bar { height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 20px; background: var(--bar); font-size: 20px; font-weight: 600; }
 .bar i { width: 17px; height: 17px; border-radius: 50%; flex: none; }
