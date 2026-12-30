@@ -246,11 +246,13 @@ What counts, above all:
   asks for nothing of this, and has nothing to press.
 - **Your keys.** What `dardo key` asks you for goes into the Keychain of macOS, the
   Credential Manager of Windows or the keyring of a Linux desktop, and into no file of
-  Dardo. It is read when that service is to think for you, and goes only to the address
-  that your settings had for it when you saved it. If they name another one later, also
-  by somebody else's hand, it stays where it is. Then Dardo names that address, and asks
-  you again before your screen goes there and before you type a key for it. A program that
-  runs as you can ask for your keys there, too: macOS asks you first, the other two do not.
+  Dardo. A key that you paste into the app, at its first start or later in its settings,
+  goes there as well, once that service has answered with it. It is read when that service
+  is to think for you, and goes only to the address that your settings had for it when you
+  saved it. If they name another one later, also by somebody else's hand, it stays where
+  it is. Then Dardo names that address, and asks you again before your screen goes there
+  and before you type a key for it. A program that runs as you can ask for your keys there,
+  too: macOS asks you first, the other two do not.
   A key in a variable of your environment goes to whatever address the settings name, and
   can be read by every program that you start after that. Claude Code and Codex get none
   of them.
