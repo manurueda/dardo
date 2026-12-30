@@ -8,8 +8,9 @@
 mod identity;
 
 use std::borrow::Cow;
-use std::collections::BTreeSet;
-use std::sync::{LazyLock, RwLock};
+use std::collections::{BTreeSet, HashMap};
+use std::hash::{BuildHasher, RandomState};
+use std::sync::{LazyLock, Mutex, PoisonError, RwLock};
 
 use dardo_text::card::{has_a_card, without_cards, without_numbers};
 use dardo_text::pattern::{IGNORE_CASE, Pattern, group};
@@ -239,9 +240,26 @@ pub fn holds_a_secret(text: &str) -> bool {
 }
 
 /// Whether nobody may keep this for the user, not even in a file of theirs: a secret, or the number of a paper that says
-/// who somebody is.
+/// who somebody is. To look takes a millisecond, and the app asks it about all that it knows after each thing that
+/// happens. So it remembers what it said, under a number for each text and never with the text.
 pub fn is_never_kept(text: &str) -> bool {
-    holds_a_secret(text) || holds_an_identity(text)
+    static SAID: LazyLock<(RandomState, Mutex<HashMap<u64, bool>>)> = LazyLock::new(Default::default);
+    /// More than their file can hold.
+    const MOST: usize = 10_000;
+    let said = || SAID.1.lock().unwrap_or_else(PoisonError::into_inner);
+    // With one more key to scrub, a text can hold one that it did not hold before.
+    let keys = SECRETS.read().unwrap_or_else(PoisonError::into_inner).len();
+    let number = SAID.0.hash_one((keys, text));
+    let before = said().get(&number).copied();
+    before.unwrap_or_else(|| {
+        let is_never = holds_a_secret(text) || holds_an_identity(text);
+        let mut said = said();
+        if said.len() >= MOST {
+            said.clear();
+        }
+        said.insert(number, is_never);
+        is_never
+    })
 }
 
 /// Whether there is a number beside a word for a code.
@@ -487,6 +505,8 @@ fn looks_base64(run: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use std::time::{Duration, Instant};
+
     use super::*;
 
     #[test]
@@ -908,6 +928,28 @@ mod tests {
         ] {
             assert!(!holds_a_secret(text), "{text}");
         }
+    }
+
+    /// The app asks it about all that it knows after each thing that happens, and so does the page with each letter that
+    /// they type into its search.
+    #[test]
+    fn nobody_waits_for_what_was_asked_before() {
+        let cards: Vec<_> = (0..100)
+            .map(|at| format!("I write to Marta and Theo about garden {at} in the mornings, by mail and not by phone"))
+            .collect();
+        let kept = || cards.iter().filter(|card| !is_never_kept(card)).count();
+        assert_eq!(kept(), 100);
+        let since = Instant::now();
+        for _ in 0..100 {
+            assert_eq!(kept(), 100);
+        }
+        // To look at each of these 10,000 once more would take ten seconds and longer.
+        assert!(since.elapsed() < Duration::from_secs(5), "{:?}", since.elapsed());
+
+        let (key, card) = ("lanternorchard", "The door of the studio opens with lanternorchard");
+        assert!(!is_never_kept(card), "nobody knows that it is one");
+        remember([key.into()]);
+        assert!(is_never_kept(card), "whatever was said before");
     }
 
     /// Each start of the brain in the app tells it the same ones again.
