@@ -18,6 +18,8 @@ pub enum Meant {
     Limit,
     /// They have no such model, or not for this user.
     Model,
+    /// They have it, and the user has to switch it on there first.
+    NotOn,
     /// The model takes no pictures.
     Pictures,
     /// The model has no room for all that it was told.
@@ -95,6 +97,14 @@ const MODEL: &[&str] = &[
     // Merge, of what an account or a key may use.
     "model_not_allowed",
     "vendor_access_required",
+];
+/// ByteDance, of a model, and Alibaba, of all that it has.
+const NOT_ON: &[&str] = &[
+    "has not activated the model",
+    "modelnotopen",
+    "servicenotopen",
+    "product is not activated",
+    "make sure you are eligible for using the model",
 ];
 /// Of the computer that a model runs on, and not of what fits into one question.
 const MEMORY: &[&str] = &[
@@ -229,6 +239,9 @@ impl Meant {
         }
         // Kimi and Perplexity: the key is good, and it may not use that one.
         let is_not_for_it = code == Some(403) && said.contains("not allow");
+        if names(NOT_ON) {
+            return Some(Meant::NotOn);
+        }
         if names(MODEL) || is_about_a_model && (names(IS_NOT_THERE) || is_not_for_it) {
             return Some(Meant::Model);
         }
@@ -287,6 +300,11 @@ impl Meant {
                 id,
                 model,
                 choose_in,
+            },
+            Meant::NotOn => Trouble::NotOn {
+                of,
+                model,
+                page: provider.switch_on,
             },
             Meant::Pictures => Trouble::Blind { id, model, choose_in },
             Meant::Room => Trouble::NoRoom { id, model, choose_in },
@@ -578,7 +596,7 @@ mod tests {
             (
                 403,
                 "Access to model denied. Please make sure you are eligible for using the model.",
-                Meant::Model,
+                Meant::NotOn,
             ),
             (403, "Model access denied.", Meant::Model),
             (400, "your current token plan not support model (2061)", Meant::Model),

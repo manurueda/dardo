@@ -178,6 +178,7 @@ pub const MAKERS: &[Provider] = &[
         ),
         thinking: NOT_ENABLED,
         start: Some("qwen3.8-flash"),
+        switch_on: Some("https://modelstudio.console.alibabacloud.com/model/market"),
         ..ROW
     },
     // platform.kimi.ai/docs/api/chat.md: any temperature but 1 is an error.
@@ -300,6 +301,7 @@ pub const MAKERS: &[Provider] = &[
         ),
         thinking: DISABLED,
         start: Some("seed-2-0-mini-260428"),
+        switch_on: Some("https://ai.byteplus.com/ark/region:ap-southeast-1/openManagement"),
         ..ROW
     },
     // docs.volcengine.com/docs/zh/ark/model-list.md. The same in China, and by its terms
@@ -319,6 +321,7 @@ pub const MAKERS: &[Provider] = &[
         ),
         thinking: DISABLED,
         start: Some("doubao-seed-2-0-mini-260428"),
+        switch_on: Some("https://ark.volcengine.com/region:cn-beijing/openManagement"),
         ..ROW
     },
     // tencentcloud.com/document/product/1300/82345. One first switches the model on in

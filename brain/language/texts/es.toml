@@ -1986,6 +1986,10 @@ later = "Vuelve a intentarlo más tarde, o elige otro modelo."
 no_model = "{name} no tiene el modelo {model}, o no para ti."
 # en: {name} has no model {model}, or has not loaded it.
 not_loaded = "{name} no tiene el modelo {model}, o no lo ha cargado."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "Antes de usar {model} hay que activarlo en {name}."
+# en: Switch it on here: {page}
+switch_on = "Actívalo aquí: {page}"
 # en: {model} takes no pictures, and Dardo has to show it the screen.
 blind = "{model} no admite imágenes, y Dardo tiene que enseñarle la pantalla."
 # en: {model} has too little room for all that Dardo tells it.

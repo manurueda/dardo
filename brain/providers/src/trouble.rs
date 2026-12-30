@@ -51,6 +51,12 @@ pub enum Trouble {
         model: String,
         choose_in: Where,
     },
+    /// They have it, and the user has to switch it on there first. `page`: where.
+    NotOn {
+        of: &'static str,
+        model: String,
+        page: Option<&'static str>,
+    },
     /// It needs more memory than is free where the user runs it.
     NoMemory { of: &'static str, model: String },
     /// None that is there does. `get`: what brings one, in a terminal.
@@ -191,6 +197,7 @@ impl Trouble {
             Trouble::NoModel { of, model, .. } => says.no_model(&quoted(model), of),
             Trouble::Blind { model, .. } => says.blind(&quoted(model)),
             Trouble::NoRoom { model, .. } => says.no_room(&quoted(model)),
+            Trouble::NotOn { of, model, .. } => says.not_on(&quoted(model), of),
             Trouble::NoMemory { of, model } => says.no_memory(&quoted(model), of),
             Trouble::AllBlind { of, .. } => says.all_blind(of),
             Trouble::WhichModel { of, models } if models.is_empty() => says.write_model(of),
@@ -246,6 +253,7 @@ impl Trouble {
             Trouble::NoModel { id, choose_in, .. }
             | Trouble::Blind { id, choose_in, .. }
             | Trouble::NoRoom { id, choose_in, .. } => another(id, choose_in),
+            Trouble::NotOn { page, .. } => page.map(|page| says.switch_on(page)),
             Trouble::NoMemory { .. } => Some(says.free_memory.into()),
             Trouble::AllBlind { get: Some(command), .. } => Some(says.get_one(&quoted(command))),
             Trouble::AllBlind { of, .. } if all().any(|one| one.name == *of && one.is_their_own()) => {
@@ -600,6 +608,7 @@ mod tests {
     }
 
     /// Nothing there is for one user and not for another, and it is the user who loads what is missing.
+    /// Others have what is asked for, and the user has to switch it on.
     #[test]
     fn a_server_of_the_users_lacks_what_they_can_bring() {
         let no_model = |id: &str| Trouble::NoModel {
@@ -620,6 +629,15 @@ mod tests {
             (
                 no_model("groq"),
                 "Groq has no model “m”, or not for you. Take another one in the settings, under General.",
+            ),
+            (
+                Trouble::NotOn {
+                    of: of("byteplus").name,
+                    model: "m".into(),
+                    page: of("byteplus").switch_on,
+                },
+                "“m” has to be switched on at BytePlus before it answers you. Switch it on here: \
+                 https://ai.byteplus.com/ark/region:ap-southeast-1/openManagement",
             ),
             (
                 all_blind("lmstudio"),

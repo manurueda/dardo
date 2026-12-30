@@ -1509,6 +1509,10 @@ later = "Try again later, or take another model."
 no_model = "{name} has no model {model}, or not for you."
 # The same, where "name" is a program on a computer of theirs.
 not_loaded = "{name} has no model {model}, or has not loaded it."
+# They have it, and it is off until the user switches it on in their account there.
+not_on = "{model} has to be switched on at {name} before it answers you."
+# Behind it.
+switch_on = "Switch it on here: {page}"
 blind = "{model} takes no pictures, and Dardo has to show it the screen."
 no_room = "{model} has too little room for all that Dardo tells it."
 # Behind it, when it runs on a computer of theirs. "Context length" is what such programs call that room.
