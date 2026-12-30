@@ -21,4 +21,7 @@ pub enum Takeover {
     Control(Twice),
     /// The modifiers alone that they talk with. These stop nothing either.
     Modifiers(Twice),
+    /// Control, down once and for a moment. [`Twice::Lost`]: they said nothing with it. This stops
+    /// nothing either.
+    Held(Twice),
 }

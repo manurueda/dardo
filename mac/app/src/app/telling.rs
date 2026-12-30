@@ -295,6 +295,8 @@ impl App {
                     self.switch_with_esc();
                 }
             }
+            // Nobody asks for it yet.
+            Takeover::Held(_) => {}
             // Who chose other keys means nothing by it.
             Takeover::Control(_) if self.view.settings.talk.is_some() => {}
             Takeover::Control(keys) | Takeover::Modifiers(keys) => match keys {
