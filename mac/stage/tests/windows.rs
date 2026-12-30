@@ -1067,6 +1067,17 @@ mod windows {
             };
             assert_eq!(world.own.drawings(), seen);
         }
+        // While somebody takes one of what is under them, what comes up is not in it.
+        world.own.step_aside(true);
+        world.stage.choose(Choices {
+            text_size: TextSize::Large,
+            ..Choices::default()
+        });
+        world.frame(AWAY, 300);
+        for level in [DRAWINGS, LIST, ANSWER, COMPANION] {
+            let sharing = world.window_at(level).sharingType();
+            assert_eq!(sharing, NSWindowSharingType::None, "at {level}");
+        }
     }
 
     /// It asks accessibility of the ordinary windows of Dardo, and a press

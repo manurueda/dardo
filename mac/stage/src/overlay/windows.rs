@@ -90,7 +90,6 @@ impl Windows {
                 own,
                 look: Look::default(),
                 shown_in: Choices::default().shown_in,
-                in_screenshots: Choices::default().in_screenshots,
                 displays: Rc::default(),
                 is_unseen,
             },
@@ -163,8 +162,10 @@ impl Windows {
             ..self.setting.look
         };
         let there = &mut self.setting;
-        if (there.look, there.in_screenshots, there.shown_in) != (look, in_screenshots, shown_in) {
-            (there.in_screenshots, there.shown_in) = (in_screenshots, shown_in);
+        let is_for_others = there.own.are_for_others();
+        if (there.look, is_for_others, there.shown_in) != (look, in_screenshots, shown_in) {
+            there.own.show_to_others(in_screenshots);
+            there.shown_in = shown_in;
             self.wear(look);
         }
         let body = self.motion.step(scene, pointer, self.setting.look.is_still, now);

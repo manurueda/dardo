@@ -33,8 +33,8 @@ impl Process {
         Some(OsStr::from_bytes(path).into())
     }
 
-    /// Whether that program file runs now, whoever runs it.
-    pub fn runs(program: impl AsRef<Path>) -> bool {
+    /// The process ids of that program file, whoever runs it.
+    pub fn all_of(program: impl AsRef<Path>) -> Vec<i32> {
         // SAFETY: with no room for them it only says how many there are.
         let many = unsafe { libc::proc_listallpids(ptr::null_mut(), 0) };
         // Some more may have begun by then.
@@ -43,9 +43,8 @@ impl Process {
         // SAFETY: `pids` is as long as `size` says.
         let many = unsafe { libc::proc_listallpids(pids.as_mut_ptr().cast(), size) };
         pids.truncate(usize::try_from(many).unwrap_or(0));
-        let is_it = |pid| Process::program(pid).is_some_and(|file| file == program.as_ref());
-        // The last that began come first.
-        pids.into_iter().any(is_it)
+        pids.retain(|pid| Process::program(*pid).is_some_and(|file| file == program.as_ref()));
+        pids
     }
 
     pub fn is_running(self) -> bool {
@@ -73,8 +72,8 @@ mod tests {
         let process = Process::of(child.id() as i32).unwrap();
         assert!(process.started >= me.started);
         assert_eq!(Process::program(process.pid), Some("/bin/sleep".into()));
-        assert!(Process::runs("/bin/sleep"));
-        assert!(!Process::runs("/usr/bin/no such program"));
+        assert!(Process::all_of("/bin/sleep").contains(&process.pid));
+        assert!(Process::all_of("/usr/bin/no such program").is_empty());
         child.kill().unwrap();
         child.wait().unwrap();
         assert!(!process.is_running());

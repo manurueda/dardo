@@ -9,9 +9,11 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::{Duration, Instant};
 
 use dardo_lines::itself::Part;
 use dardo_lines::keys::Key;
+use dardo_system::OwnWindows;
 
 use crate::order::Refusal;
 use crate::places::Place;
@@ -140,7 +142,13 @@ struct Inside {
     copied: Vec<Vec<u8>>,
     /// How many times something went into the clipboard.
     clipboard: isize,
-    takes_a_picture: bool,
+    /// What takes a picture of the screen, or films it.
+    take_the_screen: Vec<i32>,
+    has_the_bar: bool,
+    /// Since when what Dardo shows is in no picture of the screen.
+    aside: Option<Instant>,
+    /// And how long it was, each time.
+    was_aside: Vec<Duration>,
 }
 
 impl FakeWorkspace {
@@ -214,12 +222,49 @@ impl FakeWorkspace {
 
     /// macOS begins to take a picture of the screen, or has it.
     pub fn takes(&self, is_one: bool) {
-        self.inside().takes_a_picture = is_one;
+        self.runs(701, is_one);
+    }
+
+    /// Somebody films the screen. macOS does that with the same program.
+    pub fn is_filmed(&self) {
+        self.runs(700, true);
+    }
+
+    fn runs(&self, program: i32, is_there: bool) {
+        let programs = &mut self.inside().take_the_screen;
+        programs.retain(|one| *one != program);
+        programs.extend(is_there.then_some(program));
     }
 
     /// Something else is in the clipboard now.
     pub fn copies(&self) {
         self.inside().clipboard += 1;
+    }
+
+    /// The bar where macOS asks what of the screen to take.
+    pub fn shows_the_bar(&self, is_there: bool) {
+        self.inside().has_the_bar = is_there;
+    }
+
+    /// What Dardo shows is in no picture of the screen now.
+    pub fn is_aside(&self) -> bool {
+        self.inside().aside.is_some()
+    }
+
+    /// How long it was, each time since somebody asked last.
+    pub fn was_aside(&self) -> Vec<Duration> {
+        std::mem::take(&mut self.inside().was_aside)
+    }
+}
+
+/// In the pictures of others again, once this is dropped.
+struct Back(FakeWorkspace);
+
+impl Drop for Back {
+    fn drop(&mut self) {
+        let mut inside = self.0.inside();
+        let since = inside.aside.take();
+        inside.was_aside.extend(since.map(|since| since.elapsed()));
     }
 }
 
@@ -301,7 +346,16 @@ impl Workspace for FakeWorkspace {
         self.inside().clipboard
     }
 
-    fn takes_a_picture(&self) -> bool {
-        self.inside().takes_a_picture
+    fn take_the_screen(&self) -> Vec<i32> {
+        self.inside().take_the_screen.clone()
+    }
+
+    fn has_the_bar(&self) -> bool {
+        self.inside().has_the_bar
+    }
+
+    fn steps_aside(&self, _: &OwnWindows) -> Box<dyn Any> {
+        self.inside().aside = Some(Instant::now());
+        Box::new(Back(self.clone()))
     }
 }
