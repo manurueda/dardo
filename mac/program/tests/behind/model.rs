@@ -15,6 +15,9 @@ const LOOKS: u32 = 12;
 /// What it has to hear once no window of the app is left.
 const GONE: &str = "shows no window on this desktop any more";
 
+/// So many characters of what it was told say why it is stuck.
+const HEARD: usize = 400;
+
 /// Six that no screen mixes up, whatever its profile makes of them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Colour {
@@ -186,6 +189,8 @@ pub struct Saw {
     pub alone: bool,
     /// The last one, when it was of an app of ours alone.
     pub last: Option<Vec<u8>>,
+    /// What it wrote each time, the app that the picture showed alone, and the end of what it was told.
+    pub talk: Vec<String>,
 }
 
 #[derive(Default)]
@@ -205,6 +210,17 @@ impl Sees {
     }
 
     fn reply(&self, told: &str, frame: Option<&Frame>) -> String {
+        let writes = self.writes(told, frame);
+        if let Some((_, saw)) = &mut *self.now.borrow_mut() {
+            let shows = frame.and_then(|frame| frame.details().as_ref()?.app.clone());
+            let end = told.char_indices().rev().take(HEARD).last().map_or(0, |(at, _)| at);
+            saw.talk
+                .push(format!("{writes:?} after {:?}, shown {shows:?}", &told[end..]));
+        }
+        writes
+    }
+
+    fn writes(&self, told: &str, frame: Option<&Frame>) -> String {
         let done = |words: &str| match self.talks.get() {
             true => format!("DONE {words}\n"),
             false => format!("done \"{words}\"\n"),

@@ -444,6 +444,8 @@ impl World {
         let took = start.elapsed();
         if !is_over {
             self.wishes.send(Wish::Stop).unwrap();
+            // What it did until then says why.
+            let _ = timeout(PATIENCE, self.view.wait_for(|view| view.orders.len() > orders)).await;
         }
         sleep(SETTLES).await;
         let saw = self.sees.end();
@@ -460,11 +462,14 @@ impl World {
         came.why.extend(came.lost.iter().map(|what| format!("lost: {what}")));
         came.why
             .push(format!("the app: {:?}", events.get(before..).unwrap_or_default()));
-        if let Some(order) = self.view.borrow().orders.first().filter(|_| is_over) {
+        let view = self.view.borrow().clone();
+        if let Some(order) = view.orders.first().filter(|_| view.orders.len() > orders) {
             let lines = order.did.iter().map(|did| format!("line: {} -> {}", did.line, did.how));
             came.why.extend(lines);
             came.why.push(format!("ended: {:?} {:?}", order.ended, order.why));
         }
+        came.why
+            .extend(came.saw.talk.iter().map(|said| format!("model: {said}")));
         let since = |all: String, from: usize| all.get(from..).map(String::from).unwrap_or_default();
         came.why.push(since(self.chat.log(), noted.0));
         if let At::Page(n) = thing.at {
