@@ -117,6 +117,7 @@
   "not_found": [
     "which way Qwen4 points: its makers do not say it yet, and who measured it hit 20 of 20 on the grid and 9 of 12 in pixels",
     "in its list, which model sees",
+    "whether it takes `stream_options`: its page has the usage in the last piece always",
     "how much of a question was kept",
     "what it says of a conversation that is too long",
     "what it says of a picture for a model that takes none",

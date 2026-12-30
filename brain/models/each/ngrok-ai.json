@@ -99,6 +99,7 @@
   ],
   "not_found": [
     "the type and the code that come with a number other than ERR_NGROK_27201: its page has the number, the words and the status",
+    "whether it takes `stream_options`: its pages do not name it",
     "a sample of its stream: its pages say that it is OpenAI's, and that is what stands here",
     "what it says of a conversation that is too long",
     "what it says of a picture for a model that takes none",
