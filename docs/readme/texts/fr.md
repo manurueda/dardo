@@ -408,7 +408,7 @@ vont à votre IA
 Et aussi : comment annuler, comment il montre, son menu et vos propres raccourcis
 
 ## panel.shows
-Son menu : son état, avec les touches et l’interrupteur qui coupent son micro, ce qui n’a pas marché, ce qui est consommé de Claude et quand cela se renouvelle, ce qui a été lu et écrit aujourd’hui, See options (voir les options) et Quit (quitter)
+Son menu : son état, avec les touches et l’interrupteur qui coupent son micro, ce qui est consommé de Claude et quand cela se renouvelle, ce qui a été lu et écrit aujourd’hui, See options (voir les options) et Quit (quitter)
 
 ## panel.text
 Cliquez sur la flèche dans la barre des menus. Vous voyez son état, ce qui n’a pas marché et ce qu’il a consommé aujourd’hui. L’interrupteur du haut coupe son micro, et la touche Contrôle aussi, si vous appuyez deux fois. Ce qu’il est en train de faire continue.

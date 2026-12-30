@@ -408,7 +408,7 @@ go to your AI
 More: how you cancel, how it points, its menu and your own shortcuts
 
 ## panel.shows
-Its menu: how it is, with the keys and the switch that mute it, what did not work, how much of Claude is used and when that renews, what was read and written today, See options, and Quit
+Its menu: how it is, with the keys and the switch that mute it, how much of Claude is used and when that renews, what was read and written today, See options, and Quit
 
 ## panel.text
 Click the arrow in the menu bar. You see how it is, what went wrong, and what it has used today. The switch at the top mutes it, and so does Control twice. What it is doing goes on.

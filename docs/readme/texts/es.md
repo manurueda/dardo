@@ -408,7 +408,7 @@ van a tu IA
 Más: cómo cancelas, cómo señala, su menú y tus propios atajos
 
 ## panel.shows
-Su menú: cómo está, con las teclas y el interruptor que lo silencian, lo que ha salido mal, cuánto va gastado de Claude y cuándo se renueva, lo que se ha leído y escrito hoy, ver opciones y salir
+Su menú: cómo está, con las teclas y el interruptor que lo silencian, cuánto va gastado de Claude y cuándo se renueva, lo que se ha leído y escrito hoy, ver opciones y salir
 
 ## panel.text
 Haz clic en la flecha de la barra de menús. Ves cómo está, qué ha salido mal y cuánto ha gastado hoy. El interruptor de arriba lo silencia, y Control dos veces también. Lo que está haciendo sigue.

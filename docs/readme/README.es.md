@@ -114,7 +114,7 @@ Entiende 14 idiomas. «Abre Notas», «baja» y «pulsa Guardar» van al instant
 
 Se abre con **Ver opciones**, en el menú. Ahí está lo que puedes decirle, y muchas frases tienen un botón para probarlas. También está lo que sabe de ti, lo que trajo cada versión y todo lo que le has pedido, paso a paso.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Su menú: cómo está, con las teclas y el interruptor que lo silencian, lo que ha salido mal, cuánto va gastado de Claude y cuándo se renueva, lo que se ha leído y escrito hoy, ver opciones y salir" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/word-dark.webp"><img src="../../assets/readme/es/word-light.webp" alt="Basta una palabra." width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Su menú: cómo está, con las teclas y el interruptor que lo silencian, cuánto va gastado de Claude y cuándo se renueva, lo que se ha leído y escrito hoy, ver opciones y salir" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/word-dark.webp"><img src="../../assets/readme/es/word-light.webp" alt="Basta una palabra." width="410"></picture>
 
 Haz clic en la flecha de la barra de menús. Ves cómo está, qué ha salido mal y cuánto ha gastado hoy. El interruptor de arriba lo silencia, y Control dos veces también. Lo que está haciendo sigue.
 

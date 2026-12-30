@@ -114,7 +114,7 @@ Capisce 14 lingue. «Apri Note», «scorri giù» e «premi Salva» funzionano s
 
 Questa finestra si apre con **Vedi opzioni**, nel menu. Ci trovi quello che puoi dirgli, spesso con un pulsante per provare. Ci sono anche quello che sa di te, le novità di ogni versione e tutto quello che hai chiesto, passo per passo.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Il suo menu: come sta, con i tasti e l’interruttore che gli spengono il microfono, che cosa è andato storto, quanto è stato usato di Claude e quando si rinnova, che cosa è stato letto e scritto oggi, See options (vedi opzioni) e Quit (esci)" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/word-dark.webp"><img src="../../assets/readme/it/word-light.webp" alt="Basta una parola." width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Il suo menu: come sta, con i tasti e l’interruttore che gli spengono il microfono, quanto è stato usato di Claude e quando si rinnova, che cosa è stato letto e scritto oggi, See options (vedi opzioni) e Quit (esci)" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/word-dark.webp"><img src="../../assets/readme/it/word-light.webp" alt="Basta una parola." width="410"></picture>
 
 Clicca sulla freccia nella barra dei menu. Vedi come sta, che cosa è andato storto e quanto ha consumato oggi. L’interruttore in alto gli spegne il microfono, e Ctrl premuto due volte fa lo stesso. Quello che sta facendo va avanti.
 
