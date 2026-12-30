@@ -293,11 +293,7 @@ mod tests {
                 Some(vllm.no_address(NoAddress::IsOpen, Where::Here)),
             ),
             // It reads its model from the disk.
-            (
-                "vllm",
-                Err(NoList::Status(503)),
-                Some(Trouble::Busy { of: "vLLM" }),
-            ),
+            ("vllm", Err(NoList::Status(503)), Some(Trouble::Busy { of: "vLLM" })),
             // Somebody is there, and has no list.
             ("vllm", Err(NoList::Status(404)), None),
             ("vllm", Ok(&[][..]), blind("vLLM", Some("vllm serve <model>".into()))),

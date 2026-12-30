@@ -702,8 +702,14 @@ mod tests {
             // Fireworks, Venice and DeepInfra.
             (r#"{"supports_chat": true, "supports_image_input": true}"#, Some(true)),
             (r#"{"supports_chat": true, "supports_image_input": false}"#, Some(false)),
-            (r#"{"model_spec": {"capabilities": {"supportsVision": true}}}"#, Some(true)),
-            (r#"{"model_spec": {"capabilities": {"supportsVision": false}}}"#, Some(false)),
+            (
+                r#"{"model_spec": {"capabilities": {"supportsVision": true}}}"#,
+                Some(true),
+            ),
+            (
+                r#"{"model_spec": {"capabilities": {"supportsVision": false}}}"#,
+                Some(false),
+            ),
             (r#"{"metadata": {"tags": ["chat", "vlm", "vision"]}}"#, Some(true)),
             (r#"{"metadata": {"tags": ["chat", "reasoning"]}}"#, Some(false)),
             (r#"{"metadata": null}"#, None),
