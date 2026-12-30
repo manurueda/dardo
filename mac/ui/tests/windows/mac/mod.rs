@@ -149,7 +149,8 @@ const TESTS: &[Test] = tests! {
         the_box_grows_downwards_for_what_is_wrong
         the_arrows_and_return_do_what_they_do_in_a_menu
         the_blue_key_opens_the_settings
-        return_is_for_the_blue_key_under_the_pointer
+        return_and_space_are_for_the_blue_key_under_the_pointer
+        space_is_for_the_row_that_is_lit
         the_box_closes_with_esc_and_when_they_go_elsewhere
         the_click_that_closes_the_box_does_not_open_it_again
         the_app_behind_gets_the_keyboard_after_the_last_of_ours
