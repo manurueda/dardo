@@ -4,6 +4,7 @@
 
 use std::iter::once;
 
+use dardo_gate::by_nots;
 use dardo_gate::early::{Early, of_words, verbs_in};
 use dardo_text::unicode::lower_without_marks;
 
@@ -11,13 +12,16 @@ use super::{Word, has_no_spaces, is_word_for_word, read};
 
 /// Each word of `order` that says something is in `said`, in another form perhaps. Behind a verb where they only pointed,
 /// "open it" and "ábrela", one may say what that is: "Open the film".
+///
+/// What they said not to do has the same words, and is no order: "open the report, but don't send it".
 pub fn is_ordered(order: &str, said: &str) -> bool {
-    let (theirs, run) = (read(said), lower_without_marks(said));
     let mut words = read(order);
     words.retain(Word::says_something);
+    let said = &*wanted(said, &words);
+    let (theirs, run) = (read(said), lower_without_marks(said));
     let mut pointed = false;
     let mut is_theirs = |word: &Word| {
-        let letters: Vec<char> = word.keys.concat().chars().collect();
+        let letters = letters(word);
         if letters.len() > 1 && has_no_spaces(&word.low) {
             return letters
                 .windows(2)
@@ -30,6 +34,44 @@ pub fn is_ordered(order: &str, said: &str) -> bool {
         !found.is_empty() || says_what
     };
     is_word_for_word(order, said) || !words.is_empty() && words.iter().all(&mut is_theirs)
+}
+
+/// What they `said` without what they do not want. When that is what an `order` of these words does, nothing that they
+/// had said before it counts either: "push it when the tests are over", "no, don't push".
+fn wanted(said: &str, order: &[Word]) -> String {
+    let parts = by_nots(said);
+    if parts.iter().all(|(_, is_refused)| !is_refused) {
+        return said.into();
+    }
+    let is_deed = |(at, word): &(usize, &Word)| *at == 0 || matches!(of_words("", &word.low), Early::Waits(_));
+    let deeds: Vec<&Word> = order.iter().enumerate().filter(is_deed).map(|(_, word)| word).collect();
+    let mut wanted = vec![];
+    for (part, is_refused) in parts {
+        if !is_refused {
+            wanted.push(part);
+            continue;
+        }
+        let (theirs, run) = (read(part), lower_without_marks(part));
+        let is_in_it = |deed: &&Word| match has_no_spaces(&deed.low) {
+            true => letters(deed).windows(2).any(|two| run.contains(&two.iter().collect::<String>())),
+            false => theirs.iter().any(|word| are_one(deed, word) || begin_alike(deed, word)),
+        };
+        if deeds.iter().any(is_in_it) {
+            wanted.clear();
+        }
+    }
+    wanted.join("\n")
+}
+
+/// Behind a "not" the same verb can end in another way: "abre", but "no la abras".
+fn begin_alike(word: &Word, said: &Word) -> bool {
+    let (word, said) = (letters(word), letters(said));
+    let alike = word.iter().zip(&said).take_while(|(one, other)| one == other).count();
+    alike >= 3 && alike + 2 >= word.len().min(said.len())
+}
+
+fn letters(word: &Word) -> Vec<char> {
+    word.keys.concat().chars().collect()
 }
 
 /// The same word, or the same verb: "abre" and "ábrela", "lee" and "léemelo", "abre" and "abrir".
@@ -98,6 +140,71 @@ mod tests {
             ("下载完成后打开影片", "打开影片"),
         ] {
             assert!(is_ordered(order, said), "{said}: {order}");
+        }
+    }
+
+    /// `{}`: the "not". Without it each of them is an order.
+    #[test]
+    fn what_they_said_not_to_do_is_no_order() {
+        let mut wrong = vec![];
+        for (said, not, order) in [
+            ("tell me when the tests are over, but {}push", "don't ", "Push"),
+            ("tell me when the tests are over but {}push the branch", "do not ", "Push the branch"),
+            ("when the tests are over open the report and {}send it", "don't ", "Open the report and send it"),
+            ("when it is over open the film, and {}delete the download", "never ", "Delete the download"),
+            ("when it is over {}open, send or delete the report", "don't ", "Delete the report"),
+            ("when it is over {}send the report, or delete it", "don't ", "Delete the report"),
+            ("when it is over read the log {}a push", "without ", "Push"),
+            ("when it is over {}delete the report", "forget to ", "Delete the report"),
+            ("avísame cuando acaben los tests, pero {}hagas push", "no ", "Push"),
+            ("cuando acaben los tests abre el informe y {}hagas push", "no ", "Abre el informe y push"),
+            ("cuando acabe la descarga, abre la peli {}borrar la descarga", "sin ", "Borra la descarga"),
+            ("sag mir, wenn die Tests durch sind, aber lösche den Bericht{}", " nicht", "Lösche den Bericht"),
+            ("quand c'est fini, ouvre le film, mais {}supprime le rapport", "ne ", "Supprime le rapport"),
+            ("quando ha finito, apri il film, ma {}cancellare il rapporto", "non ", "Cancellare il rapporto"),
+            ("quando acabar, abre o filme, mas {}apague o relatório", "não ", "Apague o relatório"),
+            ("als het klaar is, open de film, maar verwijder het rapport{}", " niet", "Verwijder het rapport"),
+            ("kiedy skończy, otwórz film, ale {}usuwaj raport", "nie ", "Usuwaj raport"),
+            ("όταν τελειώσει, άνοιξε την ταινία, αλλά {}διαγράψεις την αναφορά", "μην ", "Διαγράψεις την αναφορά"),
+            ("عندما ينتهي، افتح الفيلم، لكن {}تحذف التقرير", "لا ", "تحذف التقرير"),
+            ("khi xong, mở phim, nhưng {}xóa báo cáo", "đừng ", "Xóa báo cáo"),
+            ("结束后打开影片，但是{}删除报告", "不要", "删除报告"),
+            ("終わったら映画を開いて、でもレポートを削除し{}で", "ない", "レポートを削除"),
+            ("끝나면 영화를 열어, 그리고 보고서를 삭제{}", "하지 마", "보고서를 삭제"),
+            // The last that they say of it counts.
+            ("when the tests are over push the branch\n{}push it yet", "no, don't ", "Push the branch"),
+            ("cuando acabe, abre la peli. Ahora {}la abras", "no ", "Abre la peli"),
+            ("cuando acabe, borra la descarga\nmejor {}la borres todavía", "no ", "Borra la descarga"),
+            ("quando acabar, apaga o relatório. Afinal {}apagues", "não ", "Apaga o relatório"),
+            ("结束后删除报告\n{}删除报告", "不要", "删除报告"),
+        ] {
+            let is_one = ["", not].map(|not| is_ordered(order, &said.replace("{}", not)));
+            if is_one != [true, false] {
+                wrong.push((said, not, order, is_one));
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:#?}");
+    }
+
+    /// The rest of what they said is one.
+    #[test]
+    fn a_not_of_something_else_leaves_an_order() {
+        for (said, order) in [
+            ("when it is over open the film but don't delete the download", "Open the film"),
+            ("when it is over, don't delete the download, open the film", "Open the film"),
+            ("when it is over, open it without asking me", "Open the film"),
+            ("if the tests do not pass, open the log", "Open the log"),
+            ("don't forget to open the film when it is over", "Open the film"),
+            ("when it is over do everything but push, and open the log", "Open the log"),
+            ("cuando acabe, abre la peli y no la borres", "Abre la peli"),
+            ("no olvides abrir la peli cuando acabe", "Abre la peli"),
+            ("wenn der Download fertig ist, öffne ihn, aber lösche ihn nicht", "Öffne den Download"),
+            ("n'oublie pas d'ouvrir le film quand c'est fini", "Ouvrir le film"),
+            ("quando acabar, abre o filme no Finder", "Abre o filme no Finder"),
+            ("don't push\nwhen the tests are over, push the branch", "Push the branch"),
+            ("when it is over open the report, but don't send the report", "Open the report"),
+        ] {
+            assert!(is_ordered(order, said), "{said}: {order}\n{:?}", by_nots(said));
         }
     }
 

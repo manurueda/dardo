@@ -120,6 +120,8 @@ pub struct AskedFor {
     said: String,
     /// The same as they said it, and what they said while it was done.
     heard: String,
+    /// Of that only what they said for it: see [`AskedFor::words`].
+    for_it: String,
     /// They saw a list of messages and said yes to all of it. Whether the one that goes
     /// out next is on it. `None`: there is no such list.
     is_on_their_list: Option<bool>,
@@ -237,6 +239,7 @@ impl AskedFor {
             is_theirs: true,
             said,
             heard: words.into(),
+            for_it: words.into(),
             ..AskedFor::default()
         }
         .in_the_tongue_of(words)
@@ -367,6 +370,7 @@ impl AskedFor {
         self.unsure.extend(Wants::elsewhere(words));
         self.said = format!("{}\n{said}", self.said);
         self.heard = format!("{}\n{words}", self.heard);
+        self.for_it = format!("{}\n{words}", self.for_it);
         self.wants.questions = self.wants.questions.then(questions(words));
         words.lines().for_each(|line| self.tongue.hears(line));
     }
@@ -374,15 +378,15 @@ impl AskedFor {
     /// They said this while it was done, and not to whoever does it: that can
     /// take back what they asked for, and is no request for more.
     pub fn overhears(&mut self, words: &str) {
-        let (before, unsure, said) = (self.wants.clone(), self.unsure.clone(), self.said.len());
+        let (before, unsure) = (self.wants.clone(), self.unsure.clone());
+        let (said, for_it) = (self.said.len(), self.for_it.len());
         self.hears(words);
         self.said.truncate(said);
+        self.for_it.truncate(for_it);
         self.unsure = unsure;
-        self.wants.effects.retain(|effect| before.effects.contains(effect));
+        self.wants.keeps_only(&before);
         self.wants.may_cost &= before.may_cost;
         self.wants.by_yes.extend(before.by_yes);
-        self.wants.itself.retain(|change| before.itself.contains(change));
-        self.wants.by_return &= before.by_return;
         self.wants.text = before.text;
         self.wants.donts = before.donts;
         self.wants.donts.hear(words, false);
@@ -401,6 +405,7 @@ impl AskedFor {
             tongue,
             said,
             heard,
+            for_it,
             ..
         } = more;
         self.unsure.extend(unsure);
@@ -408,6 +413,7 @@ impl AskedFor {
         self.tongue = self.tongue.then(tongue);
         self.said = format!("{}\n{said}", self.said);
         self.heard = format!("{}\n{heard}", self.heard);
+        self.for_it = format!("{}\n{for_it}", self.for_it);
         let wants = &mut self.wants;
         wants.refused.append(&mut more.refused);
         wants.stopped.append(&mut more.stopped);
@@ -515,7 +521,7 @@ impl AskedFor {
         if !self.is_theirs || self.program.is_some() || self.is_by_itself {
             return None;
         }
-        let mut said = self.heard.lines();
+        let mut said = self.for_it.lines();
         // "Send it" can be all that they want. Behind something else it is an answer.
         let first = said.next().filter(|words| !approves(words)).map(String::from);
         let since = said.map(|words| besides_a_yes(words).unwrap_or_else(|| words.into()));
@@ -524,12 +530,28 @@ impl AskedFor {
             .chain(since)
             .filter(|words| !words.is_empty())
             .collect();
-        Some(AskedFor::in_words(&words.join("\n")).told_in(self.tongue))
+        let mut again = AskedFor::in_words(&words.join("\n"));
+        // What they said meanwhile takes back what it did, and gives nothing.
+        let mut for_it = self.for_it.lines().peekable();
+        for words in self.heard.lines() {
+            if for_it.next_if_eq(&words).is_none() {
+                again.overhears(words);
+            }
+        }
+        again.wants.keeps_only(&self.wants);
+        Some(again.told_in(self.tongue))
+    }
+
+    /// Something was done for it that nobody can take back, and they press a button to have it once more: so it goes as
+    /// after "ask me first", until what they say `since` ends that.
+    pub fn asks_again(mut self, since: &str) -> AskedFor {
+        self.wants.questions = Questions::First.then(questions(since));
+        self
     }
 
     /// All that they said for it, each time on a line of its own.
     pub fn words(&self) -> &str {
-        &self.heard
+        &self.for_it
     }
 
     /// All that they said for it, in small letters without accents. Of what another program wants it is
@@ -1010,6 +1032,13 @@ impl Wants {
         };
         let is_it = |change: &String| behind::names(change, name) && !is_so_already(change);
         self.itself.iter().any(is_it)
+    }
+
+    /// No more than `before` wants.
+    fn keeps_only(&mut self, before: &Wants) {
+        self.effects.retain(|effect| before.effects.contains(effect));
+        self.itself.retain(|change| before.itself.contains(change));
+        self.by_return &= before.by_return;
     }
 
     /// They want it after all.

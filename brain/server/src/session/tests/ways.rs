@@ -126,6 +126,31 @@ async fn a_press_brings_no_leave_but_that_of_their_own_words() {
     }
 }
 
+/// The first part of it is done, and then the second one does not work. So it is behind the button of a press, too.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_went_out_does_not_go_again_by_a_button() {
+    let failed = "failed \"No encuentro la factura.\" \"Buscar: nada\" \"or again\"";
+    let (first, last) = (format!("{CLICKS}{failed}"), format!("{CLICKS}DONE Hecho."));
+    for (asked, button, already) in [
+        ("envía la foto a Ana y busca la factura", "Enviar", "Something went out for it already"),
+        ("borra la foto de Ana y busca la factura", "Eliminar", "Something was deleted for it already"),
+    ] {
+        let (world, model) = paid::with_claude(json!({"sends": true}), [&*first, failed, &*last]);
+        shows(&world, button);
+        world.types(asked, false).await;
+        let once = world.app.lines();
+        assert_eq!((world.waits(), once.len()), (None, 1), "{asked}: they had asked for it");
+        for nth in [1, 2] {
+            world.presses(0).await;
+            let told = model.prompt(nth);
+            assert!(told.contains(already), "{told}");
+        }
+        let waits_for_them = world.waits().is_some_and(|(_, by_itself)| !by_itself);
+        assert!(waits_for_them, "{asked}: {:?}", world.waits());
+        assert_eq!(world.app.lines(), once, "{asked}");
+    }
+}
+
 /// Neither a press nor its words pay, whatever stands on it: only their "yes, pay" does.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn nobody_pays_with_a_button() {
@@ -142,6 +167,35 @@ async fn nobody_pays_with_a_button() {
         // The words of the button are no answer to it either.
         world.types("Otra tarjeta", true).await;
         assert!(world.app.lines().is_empty(), "{:?}", world.app.lines());
+    }
+}
+
+/// It is paid, as far as anybody knows, and then something else of the same order does not work.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_is_paid_is_not_paid_again_by_a_button() {
+    let failed = "failed \"No encuentro el recibo.\" \"Buscar: nada\" \"or again\"";
+    for (pays, came, already) in [
+        (false, "paid\n", "It is paid already"),
+        (true, "paid\n", "It is paid already"),
+        (true, "", "Something was pressed to pay for it already"),
+    ] {
+        let then = format!("{came}{failed}");
+        // Of a payment that is open the model hears first that it may be paid. Then it writes the line again.
+        let replies = [CLICKS, &*then, CLICKS, CLICKS, "DONE Pagado."];
+        let (world, model) = paid::with_claude(json!({"pays": pays}), replies);
+        shows(&world, "Pagar 41,20 €");
+        world.types("paga la factura y busca el recibo", false).await;
+        super::pays::clicks_yes(&world).await;
+        sleep(Duration::from_secs(20)).await;
+        let once = world.app.lines();
+        assert_eq!(once.len(), 1, "{pays}: {once:?}");
+        world.presses(0).await;
+        let told = model.prompt(2);
+        assert!(told.contains(already), "{pays}: {told}");
+        // Nobody counts down to it, whatever the settings say.
+        sleep(Duration::from_secs(60)).await;
+        assert!(matches!(world.waits(), Some((_, false))), "{pays}, {already}: {:?}", world.waits());
+        assert_eq!(world.app.lines(), once, "{pays}, {already}");
     }
 }
 
@@ -244,4 +298,25 @@ async fn only_the_app_has_a_button_for_its_settings() {
     world.types("busca la factura de marzo", false).await;
     sleep(Duration::from_secs(600)).await;
     assert_eq!(world.app.heard("error")[0].get("ways"), None);
+}
+
+/// "Don't" holds behind a button as well, pressed, typed or said.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_said_not_to_do_waits_behind_a_button() {
+    for says in [None, Some(false), Some(true)] {
+        let failed = "failed \"Nothing to test.\" \"Look: nothing\" \"or again\"";
+        let can = json!({"capabilities": ["payments", "countdown", "cancel", "ax.focus", "ax.at", "ax.kept"]});
+        let (world, _) = paid::with_claude(can, [failed, "type \"git push\\n\"\nDONE Pushed."]);
+        let mut terminal = named("AXTextArea", "Terminal content area");
+        terminal["app"] = json!("com.mitchellh.ghostty");
+        world.app.there.replace(Some(terminal.clone()));
+        world.app.focused.replace(Some(terminal));
+        world.types("run the tests, but don't push", false).await;
+        match says {
+            None => world.presses(0).await,
+            Some(spoken) => world.types("Repeat", spoken).await,
+        }
+        assert!(matches!(world.waits(), Some((_, false))), "{says:?}: {:?}", world.waits());
+        assert!(world.app.lines().is_empty(), "{says:?}: {:?}", world.app.lines());
+    }
 }

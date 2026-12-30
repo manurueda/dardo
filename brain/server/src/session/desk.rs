@@ -155,6 +155,9 @@ impl LiveDesk {
             true => self.place.payments.begin(&self.asked, hears),
             false => hears(),
         }
+        if complete && let Some(way) = &way {
+            self.asked.is_said_of(way.request());
+        }
         if complete {
             // The conversation may keep it to itself.
             self.planning.overhears(wants);

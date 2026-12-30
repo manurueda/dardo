@@ -69,6 +69,11 @@ impl Offered {
         }
     }
 
+    /// The number of the request that did not work.
+    pub fn request(&self) -> Option<u64> {
+        self.failed.as_ref()?.cause.asked.request()
+    }
+
     /// What the gate hears of it when they say it.
     pub fn in_their_words(&self) -> &str {
         self.failed

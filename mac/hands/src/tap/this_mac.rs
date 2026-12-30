@@ -179,6 +179,8 @@ struct Ears {
     ago: Cell<fn(CGEventType) -> f64>,
     /// The modifiers that are down now, whoever heard of it.
     down: Cell<fn() -> u64>,
+    /// Those that were down when it last heard of them.
+    known: Cell<u64>,
     /// Whether macOS lets nobody hear the keys now.
     are_kept: Cell<fn() -> bool>,
     /// How many it has counted so far.
@@ -213,6 +215,7 @@ impl Ears {
                 let all = CGEventSourceStateID::CombinedSessionState;
                 CGEventSource::flags_state(all).0 & MODIFIERS
             }),
+            known: Cell::default(),
             are_kept: Cell::new(|| Mac.types_in_secret()),
             count: Cell::new(|| {
                 let hands = CGEventSourceStateID::HIDSystemState;
@@ -299,8 +302,9 @@ impl Ears {
             if let Some(port) = self.port.get() {
                 CGEvent::tap_enable(port, true);
             }
-            // What they let go of meanwhile nobody has told, and the microphone would stay open.
-            return self.tell_of_keys(Touch::Modifiers(self.down.get()()), at);
+            // What they let go of meanwhile nobody has told, and the microphone would stay open. What went down
+            // meanwhile opens none: it can be Dardo that holds it, for a click with Control.
+            return self.tell_of_keys(Touch::Modifiers(self.down.get()() & self.known.get()), at);
         }
         let mut heard = self.heard.get();
         for (_, last) in KEPT.iter().zip(&mut heard).filter(|(kept, _)| **kept == kind) {
@@ -341,6 +345,9 @@ impl Ears {
 
     /// Of all that they talk with.
     fn tell_of_keys(&self, touch: Touch, at: f64) {
+        if let Touch::Modifiers(down) = touch {
+            self.known.set(down);
+        }
         let control = self.control.borrow_mut().observe(touch, at).map(Takeover::Control);
         let held = self.held(touch, at).map(Takeover::Held);
         let modifiers = self.modifiers(touch).iter().copied().map(Takeover::Modifiers);
@@ -817,6 +824,19 @@ mod tests {
         assert_eq!(comes(&mut takeovers, 6), None, "they still hold it");
         is_off(|| 0);
         assert_eq!(takeovers.try_recv(), Ok(Takeover::Held(Twice::Up)));
+        ears.close();
+    }
+
+    /// Dardo can hold it for a click of its own, and nobody has heard who it was.
+    #[test]
+    fn what_goes_down_while_the_tap_is_off_opens_no_microphone() {
+        let (ears, mut takeovers) = that_wait();
+        ears.down.set(|| CGEventFlags::MaskControl.0);
+        ears.hear(CGEventType::TapDisabledByTimeout, &key(59));
+        assert_eq!(comes(&mut takeovers, 6), None);
+        // From now on it is heard again.
+        hold(&ears, CGEventFlags::MaskControl);
+        assert_eq!(comes(&mut takeovers, 100), Some(Takeover::Held(Twice::Down)));
         ears.close();
     }
 

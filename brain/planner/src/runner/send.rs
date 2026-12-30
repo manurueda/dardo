@@ -205,6 +205,7 @@ impl Runner {
                 sends: verdict.sends,
                 is_a_message: verdict.is_a_message(),
                 pays: verdict.pays,
+                for_good: verdict.for_good(),
                 own: verdict.own,
                 on: verdict.target.as_deref(),
             };

@@ -312,6 +312,7 @@ impl Hands for RunHands {
         if pays {
             self.asked.presses_to_pay(line.on);
         }
+        let for_good = self.asked.does(&line.for_good);
         let on = line.on;
         let one_yes = self.asked.one_yes();
         one_yes.iter().for_each(|one_yes| one_yes.runs());
@@ -342,6 +343,9 @@ impl Hands for RunHands {
                 not_done,
                 Some(NotDone::StaleTarget | NotDone::ElementDisabled | NotDone::OnlyAfterTheEnd)
             );
+            if was_not_pressed {
+                self.asked.did_not(&for_good);
+            }
             if pays && was_not_pressed {
                 self.asked.was_not_pressed();
                 paying.iter().for_each(|paying| paying.is_not_pressed());
@@ -704,6 +708,7 @@ mod tests {
                 sends: false,
                 is_a_message: false,
                 pays: false,
+                for_good: Effects::new(),
                 own: false,
                 on: None,
             };
@@ -760,6 +765,7 @@ mod tests {
                 sends: false,
                 is_a_message: false,
                 pays: false,
+                for_good: Effects::new(),
                 own,
                 on: None,
             };
@@ -1148,6 +1154,7 @@ mod tests {
             sends: false,
             is_a_message: false,
             pays: false,
+            for_good: Effects::new(),
             own: false,
             on: None,
         };

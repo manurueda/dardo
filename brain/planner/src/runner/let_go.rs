@@ -3,7 +3,7 @@
 use std::rc::Rc;
 use std::time::Duration;
 
-use dardo_gate::{Action, Verdict};
+use dardo_gate::{Action, Effects, Verdict};
 use dardo_kernel::Frame;
 use dardo_lines::{Command, Hold, Verb};
 use tokio::time::timeout;
@@ -55,6 +55,7 @@ impl Runner {
             sends: false,
             is_a_message: false,
             pays: false,
+            for_good: Effects::new(),
             own: false,
             on: None,
         };

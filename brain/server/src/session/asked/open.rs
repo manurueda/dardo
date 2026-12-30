@@ -4,11 +4,11 @@
 //! because only whoever has the floor presses anything.
 
 use std::cell::RefCell;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::mem::swap;
 use std::rc::Rc;
 
-use dardo_gate::{is_for_the_rest, is_yes_or_no, refers_back};
+use dardo_gate::{Effects, is_for_the_rest, is_yes_or_no, refers_back};
 
 use super::{Asked, Pressed};
 
@@ -29,6 +29,9 @@ pub struct Open {
     pub(super) request: usize,
     /// How many there were when something was done in an app, the last time.
     acted: usize,
+    /// What was done for each that nobody can take back, by the number that
+    /// [`AskedFor::of_request`](dardo_gate::AskedFor::of_request) has.
+    pub(super) done: BTreeMap<Option<u64>, Effects>,
 }
 
 impl Open {
@@ -83,6 +86,9 @@ impl Open {
             self.request = open.request;
         }
         self.over.extend(&open.over);
+        for (request, done) in &open.done {
+            self.done.entry(*request).or_default().extend(done);
+        }
         for (own, others) in [(&mut self.pressed, &open.pressed), (&mut self.before, &open.before)] {
             for newer in others {
                 let known = own.iter().position(|it| it.nth == newer.nth);

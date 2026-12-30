@@ -15,7 +15,7 @@ use std::panic::AssertUnwindSafe;
 use std::rc::{Rc, Weak};
 
 use dardo_data::{By, End};
-use dardo_gate::{AskedFor, is_an_answer, names_what_not};
+use dardo_gate::{AskedFor, Effect, Effects, is_an_answer, names_what_not};
 use dardo_kernel::job::unless;
 use dardo_kernel::model::Space;
 use dardo_kernel::{Conversation, Decider, egress};
@@ -45,6 +45,22 @@ const MAX_DRAWING_NEWS: usize = 4;
 /// What the model of a task hears when it was at work before.
 const AGAIN: &str = "This was stopped in the middle, for something else that the user asked for.";
 pub const NOT_TWICE: &str = "Part of it may be done: look, and do nothing twice.";
+
+/// What the model has to know of a press when this was `done` before, so that it is not done twice. `is_open`: nobody
+/// knows what came of the payment.
+fn already(done: &Effects, is_open: bool) -> String {
+    let paid = match is_open {
+        true => " Something was pressed to pay for it already: look what came of that, before you pay anything.",
+        false => " It is paid already: pay nothing for it again.",
+    };
+    let says = [
+        (Effect::Pays, paid),
+        (Effect::Sends, " Something went out for it already: look what, before you send anything."),
+        (Effect::Deletes, " Something was deleted for it already: look what, before you delete anything."),
+    ];
+    let of_this = says.into_iter().filter(|(effect, _)| done.contains(effect));
+    of_this.map(|(_, says)| says).collect()
+}
 
 /// A task at work. It goes on when this is dropped.
 pub struct Started {
@@ -223,7 +239,7 @@ impl Planning {
         if let Some(line) = wanted.tried {
             self.tried.replace(Some((task, line)));
         }
-        self.hint.replace(wanted.hint.map(|hint| (task, hint)));
+        let is_pressed = wanted.cause.is_some();
         let cause = match (wanted.cause, wanted.asked, place.board.is_by_user(task)) {
             (Some(cause), ..) => cause,
             (None, Some(asked), _) => Cause {
@@ -247,6 +263,9 @@ impl Planning {
             // What is left of one that made room is handed over as a job of its own, and nobody says of which one.
             self.leaves_to(&asked, |it| it == task || !is_new);
         });
+        let done = if is_pressed { asked.is_pressed() } else { Effects::new() };
+        self.hint
+            .replace(wanted.hint.map(|hint| (task, hint + &already(&done, asked.was_pressed()))));
         self.aside.borrow_mut().retain(|it, _| *it != task && is_new);
         self.asked.replace(Rc::downgrade(&asked));
         let turn = Rc::new(turn);
