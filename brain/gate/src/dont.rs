@@ -12,6 +12,7 @@ use regex::Regex;
 
 use crate::asked_for::questions_in;
 use crate::deny::normalize_for_deny;
+use crate::early::{Early, of_words};
 use crate::everyday::takes_names;
 use crate::linear::build;
 use crate::question::short;
@@ -145,6 +146,14 @@ const NOT_KOREAN: &str = "하지|지마|지말고|말고|마세요";
 const ONLY_AHEAD: &str = "without|except|sin|excepto|salvo";
 /// With a "not" these make an order, too.
 const FORGETS_HERE: &str = "forget|hesitate|olvida|olvidar|olvidarte|olvide|olvideis|olviden|olvides|dudeis|dudes";
+/// "Don't push": behind the others the next verb can be one of theirs as well, as in "everything but push and open it".
+const ORDERS_NOT: &str = "don't|dont|no|tampoco";
+/// What harms nobody, as an order of English or Spanish says it. Behind a "no" that would be "abras".
+const HARMLESS: &str = "find|look|open|play|read|search|show|\
+                        abre|abrela|abrelo|avisame|busca|buscala|buscalo|cuentame|dime|ensena|ensename|ensenamelo|\
+                        lee|leela|leelo|leeme|leemelo|mira|mirala|miralo|muestra|muestrame|muestramelo";
+/// What people call a request to merge something.
+const REQUEST: &str = "pr|prs|mr|mrs|request|requests";
 /// Behind "don't send it," these go on with it.
 const OR: &str = "or|nor|ni|o|u|oder|noch|ou|of|lub|czy|ani";
 /// Where they say one of these, "no Finder" is "in the Finder".
@@ -639,10 +648,43 @@ impl<'a> Clause<'a> {
         };
         // Else a word has no place of its own.
         let has_spaces = !self.said.contains(|c| is_han_or_kana(c) || is_hangul(c));
-        let starts = once(0).chain((1..all).filter(|at| has_spaces && begins(at)));
-        let starts: Vec<usize> = starts.collect();
+        let mut starts = vec![0];
+        for at in (1..all).filter(|_| has_spaces) {
+            let end = (at + 1..all).find(&begins).unwrap_or(all);
+            let is_and = WORDS.ends.contains(self.word(at));
+            if begins(&at) || is_and && self.is_let_go(starts[starts.len() - 1]..at, at + 1..end) {
+                starts.push(at);
+            }
+        }
         let ends = starts.iter().skip(1).copied().chain(once(all));
         starts.iter().zip(ends).map(|(from, to)| *from..to).collect()
+    }
+
+    /// "Don't push and open the report": what harms nobody is an order of its own `behind` one that does. "Don't open it
+    /// and read it" is about both, and so is whatever nobody can tell.
+    fn is_let_go(&self, before: Range<usize>, behind: Range<usize>) -> bool {
+        let waits = |at: usize| {
+            let word = self.word(at);
+            is_a_verb(word) || is_one(REQUEST, word) || matches!(of_words("", word), Early::Waits(_))
+        };
+        // "Tell Ana" is a message.
+        let is_harmless = |at: usize| match self.word(at) {
+            "tell" => self.words.get(at + 1).is_some_and(|(_, who)| who == "me"),
+            word => is_one(HARMLESS, word),
+        };
+        let is_no = |at: usize| match self.word(at) {
+            "not" => at > 0 && self.word(at - 1) == "do",
+            word => is_one(ORDERS_NOT, word),
+        };
+        // "I don't want you to push and open it."
+        let is_refused = |at: usize| waits(at) && (at == 0 || self.word(at - 1) != "to");
+        let has = |is_it: &dyn Fn(usize) -> bool| before.clone().any(is_it);
+        has(&is_no)
+            && has(&is_refused)
+            && !has(&is_harmless)
+            && !behind.is_empty()
+            && is_harmless(behind.start)
+            && !behind.skip(1).any(|at| waits(at) || self.takes_back(at))
     }
 
     /// They say in this part of it not to do something.
@@ -1096,6 +1138,50 @@ mod tests {
             ),
         ] {
             assert_eq!(no(words, "git push").as_deref(), Some(said));
+        }
+    }
+
+    /// What harms nobody is an order of its own behind the "and". Of all else nobody can tell, and the "not" goes on.
+    #[test]
+    fn a_not_ends_where_they_want_something_harmless() {
+        for (said, not) in [
+            ("don't push and open the report", "don't push"),
+            ("do not delete it and read me the log", "do not delete it"),
+            ("no hagas push y abre el informe", "no hagas push"),
+            ("no lo borres y enséñame el log", "no lo borres"),
+            ("no lo borres y ábrelo", "no lo borres"),
+            ("don't push and tell me when it is over", "don't push"),
+            (
+                "don't push and open the report but don't send it",
+                "don't push|but don't send it",
+            ),
+            ("don't push, and open the report", "don't push"),
+            ("don't push and commit", "don't push and commit"),
+            ("don't push and tell Ana", "don't push and tell Ana"),
+            ("never push and open the report", "never push and open the report"),
+            ("don't open it and read it", "don't open it and read it"),
+            ("don't push and open a PR", "don't push and open a PR"),
+            ("no hagas push y abras el informe", "no hagas push y abras el informe"),
+            (
+                "don't push and open the report and delete the tests",
+                "don't push and open the report and delete the tests",
+            ),
+            (
+                "I don't want you to push and open the report",
+                "I don't want you to push and open the report",
+            ),
+            (
+                "everything but push and open the report",
+                "but push and open the report",
+            ),
+            (
+                "nicht pushen und öffne den Bericht",
+                "nicht pushen und öffne den Bericht",
+            ),
+        ] {
+            let parts = by_nots(said).into_iter().filter(|(_, is_refused)| *is_refused);
+            let refused: Vec<&str> = parts.map(|(part, _)| part.trim()).collect();
+            assert_eq!(refused.join("|"), not, "{said}");
         }
     }
 }

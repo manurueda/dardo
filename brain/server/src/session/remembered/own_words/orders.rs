@@ -233,6 +233,19 @@ mod tests {
                 "レポートを削除",
             ),
             ("끝나면 영화를 열어, 그리고 보고서를 삭제{}", "하지 마", "보고서를 삭제"),
+            // Behind the "and" it is about both of them, as far as anybody can tell.
+            ("when it is over {}open it and read it", "don't ", "Read it"),
+            ("when it is over {}push and open a PR", "don't ", "Open a PR"),
+            (
+                "when it is over do everything {}push and open the report",
+                "but ",
+                "Open the report",
+            ),
+            (
+                "when it is over {}push and open the report and delete the tests",
+                "don't ",
+                "Delete the tests",
+            ),
             // The last that they say of it counts.
             (
                 "when the tests are over push the branch\n{}push it yet",
@@ -294,6 +307,19 @@ mod tests {
             (
                 "when it is over open the report, but don't send the report",
                 "Open the report",
+            ),
+            // What they do not want ends where something else begins, with a comma there or without.
+            (
+                "Tell me when the tests are over, but don't push, and open the report",
+                "Open the report",
+            ),
+            (
+                "tell me when the tests are over but don't push and open the report",
+                "Open the report",
+            ),
+            (
+                "avísame cuando acaben los tests pero no hagas push y abre el informe",
+                "Abre el informe",
             ),
         ] {
             assert!(is_ordered(order, said), "{said}: {order}\n{:?}", by_nots(said));
