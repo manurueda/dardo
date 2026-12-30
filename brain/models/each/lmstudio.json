@@ -57,6 +57,12 @@
     },
     {
       "of": "live 30 December",
+      "status": 400,
+      "body": { "error": { "message": "The provided messages contain images, but qwen/qwen3-vl-4b does not support image inputs.", "type": "invalid_request_error", "param": "messages", "code": "invalid_value" } },
+      "trouble": "Blind"
+    },
+    {
+      "of": "live 30 December",
       "status": 200,
       "body": ["event: error", { "error": { "message": "Engine protocol predict request returned 400: {\"error\":{\"code\":400,\"message\":\"request (4592 tokens) exceeds the available context size (4096 tokens), try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":4592,\"n_ctx\":4096}}" }, "message": "Engine protocol predict request returned 400: {\"error\":{\"code\":400,\"message\":\"request (4592 tokens) exceeds the available context size (4096 tokens), try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":4592,\"n_ctx\":4096}}" }],
       "trouble": "NoRoom"

@@ -128,7 +128,7 @@ mod tests {
     use std::collections::{BTreeSet, HashMap, HashSet};
 
     use super::*;
-    use crate::{BARRED, Program};
+    use crate::{BARRED, Program, Start};
 
     #[test]
     fn nobody_is_there_twice() {
@@ -303,6 +303,23 @@ mod tests {
             .map(|provider| provider.id)
             .collect();
         assert_eq!(unknown, ["azure"]);
+    }
+
+    /// With no word about it they give a model all that it was made for. For one of 262,144
+    /// tokens that took the 16 GB of a machine of GitHub's, and it ended there.
+    #[test]
+    fn whoever_would_take_all_the_memory_is_started_with_the_room_that_dardo_needs() {
+        for (id, room) in [("llama-cpp", "-c 20480"), ("llamafile", "-c 20480")] {
+            let provider = find(id).unwrap();
+            let At::Own {
+                start: Start::Command(command),
+                ..
+            } = provider.at
+            else {
+                panic!("{id}")
+            };
+            assert!(command.ends_with(room), "{command}");
+        }
     }
 
     fn is_one_object(fields: &str) -> bool {
