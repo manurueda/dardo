@@ -81,18 +81,26 @@ pub(crate) fn removes(line: &str) -> bool {
 
 fn in_text(text: &str) -> bool {
     static DELETING: LazyLock<Regex> = LazyLock::new(|| {
-        let wrapper: String = WRAPPER.split_whitespace().collect();
-        // `xargs -n 1 rm`, `then rm`, `A=b rm`.
-        let before = format!(
-            r"(?:(?:{FOLDER}{wrapper}|parallel|then|do|else|if|while|until|[!{{]|\w+=\S*|-\S+|[\d.]+[smhd]?|[{{}}%]+) )*"
-        );
         let deletes = DELETES.iter().map(|(programs, behind)| match *behind {
             "" => format!(r"(?:{programs})(?:\.exe)?(?: |$)"),
             behind => format!(r"(?:{programs})(?:\.exe)?(?: -[cgn] \S+| -\S+)* (?:{behind})(?: |$)"),
         });
         let any = deletes.collect::<Vec<_>>().join("|");
-        build(&format!("(?i)^{before}(?:{EMPTIES}|{FOLDER}(?:{any}))"))
+        build(&format!("(?i)^{}(?:{EMPTIES}|{FOLDER}(?:{any}))", before()))
     });
+    commands(text).iter().any(|command| DELETING.is_match(command))
+}
+
+/// What may stand before the program of a command: `xargs -n 1 rm`, `then rm`, `A=b rm`. A pattern.
+pub(crate) fn before() -> String {
+    let wrapper: String = WRAPPER.split_whitespace().collect();
+    format!(
+        r"(?:(?:{FOLDER}{wrapper}|parallel|then|do|else|if|while|until|[!{{]|\w+=\S*|-\S+|[\d.]+[smhd]?|[{{}}%]+) )*"
+    )
+}
+
+/// Each command that a shell runs of this `text`, also inside another one, with one space between its words.
+pub(crate) fn commands(text: &str) -> Vec<String> {
     /// What ends a command, or begins one inside another.
     static BETWEEN: LazyLock<Regex> = LazyLock::new(|| build(r"[;&|()`\r\n]+|\s-(?:exec|ok)(?:dir)?\s"));
     /// A line of its own inside this one: `sh -c "…"`, `eval "…"`, `ssh host "…"` and `$(…)`.
@@ -105,10 +113,16 @@ fn in_text(text: &str) -> bool {
         BETWEEN.replace_all(&quoted[0], " ").into_owned()
     });
     let words = |command: &str| command.split_whitespace().collect::<Vec<_>>().join(" ");
-    let mut inside = INSIDE
+    let inside = INSIDE
         .captures_iter(text)
         .filter_map(|line| line.iter().skip(1).flatten().next());
-    BETWEEN.split(&runs).any(|command| DELETING.is_match(&words(command))) || inside.any(|line| in_text(line.as_str()))
+    let mut all: Vec<String> = BETWEEN
+        .split(&runs)
+        .map(words)
+        .filter(|command| !command.is_empty())
+        .collect();
+    all.extend(inside.flat_map(|line| commands(line.as_str())));
+    all
 }
 
 #[cfg(test)]

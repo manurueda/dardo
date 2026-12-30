@@ -13,9 +13,11 @@ use tokio::time::timeout;
 
 use crate::asked_for::AskedFor;
 use crate::effect::{Effect, Effects};
-use crate::fields::{is_text_input, only_helps_to_write, takes_requests};
+use crate::everyday::is_everyday;
+use crate::fields::{is_terminal, is_text_input, only_helps_to_write, takes_requests};
 use crate::keys::{is_delete_key, is_focus_key};
 use crate::misread::Meant;
+use crate::removes::removes;
 use crate::unseen::says_what_has_the_keys;
 use crate::words::{effects, mild_level};
 
@@ -115,6 +117,11 @@ impl Case<'_> {
         // "Everyone can reply" has a word for it in its name.
         if is_told && self.on().is_some_and(only_helps_to_write) {
             does.remove(&Effect::Sends);
+        }
+        // `git commit -m "Delete the old files"`
+        let line = self.cmd.typed().filter(|_| self.on().is_some_and(is_terminal));
+        if line.is_some_and(|line| is_everyday(line) && !removes(line)) {
+            does.remove(&Effect::Deletes);
         }
         if let Some(meant) = meant.filter(|_| is_told) {
             if meant.pays_nothing {

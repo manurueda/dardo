@@ -133,6 +133,96 @@ async fn what_is_written_for_somebody_to_read_pays_nothing() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+/// `git checkout` is no shop, whether they said that word, spoke of something else or nobody is there.
+#[tokio::test]
+async fn a_command_of_every_day_pays_nothing() {
+    let mut wrong = BTreeSet::new();
+    let of_words = [
+        "checkout main",
+        "haz checkout de la rama de pagos",
+        "run the payment tests",
+        "look at the page",
+    ];
+    let asked = of_words.map(|words| (words, AskedFor::in_words(words)));
+    let alone = AskedFor::by_itself().in_the_tongue_of("look at the page");
+    for (who, asked_for) in asked.into_iter().chain([("nobody", alone)]) {
+        for command in [
+            "git checkout main",
+            "git commit -m 'Pay the invoice on time'",
+            "cargo test buy",
+            "cd ~/code/payments && npm test -- checkout",
+            "claude 'fix the checkout'",
+        ] {
+            for asks in WAYS {
+                for lines in [
+                    vec![format!("type \"{command}\""), "press return".into()],
+                    vec![format!("type \"{command}\\n\"")],
+                ] {
+                    let desk = yes_man(asks, Looked::Never, asked_for.clone());
+                    let lines: Vec<&str> = lines.iter().map(String::as_str).collect();
+                    let asked = asks_by(&gate_at(&desk, None), &desk, &lines, &terminal()).await;
+                    if asked.contains(&true) {
+                        wrong.insert(format!("{who}: {command}"));
+                    }
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// They want nothing deleted. A message may say so all the same, and what deletes still waits.
+#[tokio::test]
+async fn a_message_of_git_deletes_nothing() {
+    for (command, waits) in [
+        ("git switch main", false),
+        ("git commit -am 'Delete the old files'", false),
+        ("rm old.rs", true),
+        ("git commit -am 'Delete the old files' && rm old.rs", true),
+    ] {
+        let mut desk = desk();
+        desk.settings.asks = Asks::AtOnce;
+        let line = format!("type \"{command}\\n\"");
+        let asked_for = AskedFor::in_words("run it, but don't delete anything");
+        let became = becomes(&desk, asked_for, &[(&line, Some(&terminal()))]).await;
+        assert_eq!(became != ["runs"], waits, "{command}: {became:?}");
+    }
+}
+
+/// "Don't publish it yet" is about what goes out. What only looks, builds or tests stays here.
+#[tokio::test]
+async fn a_command_that_nobody_hears_of_is_not_what_they_forbade() {
+    let mut wrong = BTreeSet::new();
+    for words in [
+        "don't send it yet",
+        "fix it, but don't publish it yet",
+        "arréglalo, pero no lo subas todavía",
+        "write to Ana, but don't send it",
+    ] {
+        for (command, waits) in [
+            ("cargo test", false),
+            ("npm run build", false),
+            ("git status && git diff", false),
+            ("gh pr checkout 12", false),
+            ("git push", true),
+            ("git commit -m 'Test it'", true),
+            ("cargo test && git push", true),
+            ("gh pr create", true),
+            ("npm publish", true),
+            ("./send.sh", true),
+        ] {
+            let mut desk = desk();
+            desk.settings.asks = Asks::Never;
+            let line = format!("type \"{command}\\n\"");
+            let became = becomes(&desk, AskedFor::in_words(words), &[(&line, Some(&terminal()))]).await;
+            if (became != ["runs"]) != waits {
+                wrong.insert(format!("{words}: {command}: {became:?}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
 /// A command pays by itself, and a yes to a program that wants to pay is theirs to give. A form and a field that says what
 /// it is for do what is written.
 #[tokio::test]

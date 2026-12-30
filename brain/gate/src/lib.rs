@@ -58,6 +58,7 @@ mod dictated;
 mod draft;
 pub mod early;
 mod effect;
+mod everyday;
 mod fast_path;
 mod fields;
 mod floor;
