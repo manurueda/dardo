@@ -263,6 +263,7 @@ fn writes(provider: &Provider, model: &Value) -> bool {
         &model["output_modalities"],
         &model["architecture"]["output_modalities"],
         &model["modalities"]["output"],
+        &model["modalities"]["output_modalities"],
     ];
     let mut lists = lists.into_iter().filter_map(Value::as_array);
     if let Some(kinds) = lists.find(|kinds| !kinds.is_empty()) {
@@ -322,6 +323,8 @@ fn sees(model: &Value) -> Option<bool> {
         &model["input_modalities"],
         &model["architecture"]["input_modalities"],
         &model["modalities"]["input"],
+        // ByteDance.
+        &model["modalities"]["input_modalities"],
     ];
     let flag = flags.into_iter().find_map(Value::as_bool);
     let reads = || lists.into_iter().find_map(Value::as_array);
@@ -576,6 +579,8 @@ mod tests {
         for (said, sees) in [
             (r#"{"capabilities": {"vision": true}}"#, Some(true)),
             (r#"{"supports_image_in": false}"#, Some(false)),
+            (r#"{"supports_image": true}"#, Some(true)),
+            (r#"{"modalities": {"input_modalities": ["text"]}}"#, Some(false)),
             (
                 r#"{"architecture": {"input_modalities": ["text", "image"]}}"#,
                 Some(true),
