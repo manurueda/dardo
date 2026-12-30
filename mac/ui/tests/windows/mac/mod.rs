@@ -52,7 +52,7 @@ const TESTS: &[Test] = tests! {
         every_note_ends_at_the_edge
         every_control_has_a_name_to_be_spoken
         a_line_with_nothing_to_press_is_a_text_for_who_hears_it
-        the_sign_of_a_service_stands_where_words_begin
+        what_was_used_stands_as_it_was_drawn
         words_for_the_user_alone_are_marked_for_as_long_as_they_are_there;
     seconds:
         a_click_on_a_sign_takes_a_second_away_or_adds_one
@@ -72,6 +72,7 @@ const TESTS: &[Test] = tests! {
         nothing_of_ours_is_cut_off_in_the_box
         what_is_wrong_is_one_line_of_the_box
         voice_over_names_the_settings_and_how_to_quit
+what_was_used_is_heard_in_sentences
         nothing_of_ours_is_cut_off_where_something_repeats
         voice_over_has_something_to_say_wherever_it_stops
         none_of_them_calls_itself_a_question
@@ -136,6 +137,7 @@ const TESTS: &[Test] = tests! {
         the_shortcut_opens_the_box_under_the_menu_bar_and_closes_it
         the_box_grows_downwards_for_what_is_wrong
         the_arrows_and_return_do_what_they_do_in_a_menu
+the_blue_key_opens_the_settings
         the_box_closes_with_esc_and_when_they_go_elsewhere
         the_click_that_closes_the_box_does_not_open_it_again
         the_app_behind_gets_the_keyboard_after_the_last_of_ours

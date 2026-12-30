@@ -111,13 +111,11 @@ read = "വായിക്കുക"
 say_something = "“open Notes” എന്ന് പറയൂ"
 # en: Recording your voice
 records = "നിങ്ങളുടെ ശബ്ദം റെക്കോർഡ് ചെയ്യുന്നു"
-# en: Settings
-settings = "സെറ്റിംഗ്സ്"
+# en: See options
+see_options = "ഓപ്ഷനുകൾ കാണുക"
 # en: Quit
 quit = "ക്വിറ്റ്"
 
-# en: Tokens today
-tokens = "ടോക്കൺ"
 # en: {read} in, {written} out
 tokens_used = "ഇന്ന് {read} വായിച്ചു, {written} എഴുതി"
 # en: {read} in, {written} out, about {cost}
@@ -161,8 +159,8 @@ muted = "മങ്ങിയ ലൈറ്റ്: ഞാൻ മ്യൂട്ട�
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "{percent}% ഉപയോഗിച്ചു, {until}"
+# en: Renews
+renews = "റീസെറ്റ്"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Claude ഉപയോഗം: ഈ ആഴ്ചത്തെ പരിധിയുടെ {percent}%, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1288,6 +1286,24 @@ friday.other = "വെള്ളി {time}-ന് റീസെറ്റ്"
 saturday.other = "ശനി {time}-ന് റീസെറ്റ്"
 # en: until Sunday {time}
 sunday.other = "ഞായർ {time}-ന് റീസെറ്റ്"
+
+[clock.at]
+# en: At {time}
+today.other = "{time}-ന്"
+# en: Monday at {time}
+monday.other = "തിങ്കൾ {time}-ന്"
+# en: Tuesday at {time}
+tuesday.other = "ചൊവ്വ {time}-ന്"
+# en: Wednesday at {time}
+wednesday.other = "ബുധൻ {time}-ന്"
+# en: Thursday at {time}
+thursday.other = "വ്യാഴം {time}-ന്"
+# en: Friday at {time}
+friday.other = "വെള്ളി {time}-ന്"
+# en: Saturday at {time}
+saturday.other = "ശനി {time}-ന്"
+# en: Sunday at {time}
+sunday.other = "ഞായർ {time}-ന്"
 
 [repeats]
 # en: Looking

@@ -112,13 +112,11 @@ read = "Читати"
 say_something = "Скажіть «open Notes» (відкрити Нотатки)"
 # en: Recording your voice
 records = "Запис голосу"
-# en: Settings
-settings = "Параметри"
+# en: See options
+see_options = "Переглянути опції"
 # en: Quit
 quit = "Завершити"
 
-# en: Tokens today
-tokens = "Токени сьогодні"
 # en: {read} in, {written} out
 tokens_used = "Читання {read}, запис {written}"
 # en: {read} in, {written} out, about {cost}
@@ -162,8 +160,8 @@ muted = "Не світиться: мікрофон вимкнено. Щоб го
 [limits]
 # en: {percent}%
 percent = "{percent} %"
-# en: {percent}% used, {until}
-used = "Використано {percent} %, {until}"
+# en: Renews
+renews = "Оновиться"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Використання Claude: {percent} % ліміту на цей тиждень, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1305,6 +1303,24 @@ friday.other = "до {time} пʼятниці"
 saturday.other = "до {time} суботи"
 # en: until Sunday {time}
 sunday.other = "до {time} неділі"
+
+[clock.at]
+# en: At {time}
+today.other = "О {time}"
+# en: Monday at {time}
+monday.other = "У понеділок о {time}"
+# en: Tuesday at {time}
+tuesday.other = "У вівторок о {time}"
+# en: Wednesday at {time}
+wednesday.other = "У середу о {time}"
+# en: Thursday at {time}
+thursday.other = "У четвер о {time}"
+# en: Friday at {time}
+friday.other = "У пʼятницю о {time}"
+# en: Saturday at {time}
+saturday.other = "У суботу о {time}"
+# en: Sunday at {time}
+sunday.other = "У неділю о {time}"
 
 [repeats]
 # en: Looking

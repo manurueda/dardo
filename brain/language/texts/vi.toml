@@ -108,13 +108,11 @@ read = "Xem"
 say_something = "Hãy nói “mở Ghi chú”"
 # en: Recording your voice
 records = "Đang ghi âm giọng bạn"
-# en: Settings
-settings = "Cài đặt"
+# en: See options
+see_options = "Xem tùy chọn"
 # en: Quit
 quit = "Thoát"
 
-# en: Tokens today
-tokens = "Token hôm nay"
 # en: {read} in, {written} out
 tokens_used = "{read} vào, {written} ra"
 # en: {read} in, {written} out, about {cost}
@@ -158,8 +156,8 @@ muted = "Đèn mờ: micrô của tôi đang tắt. Nhấn {drawn_keys} để n�
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "Đã dùng {percent}%, {until}"
+# en: Renews
+renews = "Đặt lại"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Mức dùng Claude: {percent}% hạn mức tuần này, {until}"
 # en: Claude usage: {percent}% of these {count} hours, {until}
@@ -1269,6 +1267,24 @@ friday.other = "sẽ đặt lại lúc {time} thứ Sáu"
 saturday.other = "sẽ đặt lại lúc {time} thứ Bảy"
 # en: until Sunday {time}
 sunday.other = "sẽ đặt lại lúc {time} Chủ nhật"
+
+[clock.at]
+# en: At {time}
+today.other = "Lúc {time}"
+# en: Monday at {time}
+monday.other = "Thứ Hai lúc {time}"
+# en: Tuesday at {time}
+tuesday.other = "Thứ Ba lúc {time}"
+# en: Wednesday at {time}
+wednesday.other = "Thứ Tư lúc {time}"
+# en: Thursday at {time}
+thursday.other = "Thứ Năm lúc {time}"
+# en: Friday at {time}
+friday.other = "Thứ Sáu lúc {time}"
+# en: Saturday at {time}
+saturday.other = "Thứ Bảy lúc {time}"
+# en: Sunday at {time}
+sunday.other = "Chủ nhật lúc {time}"
 
 [repeats]
 # en: Looking

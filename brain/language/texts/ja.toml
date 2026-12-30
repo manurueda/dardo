@@ -108,13 +108,11 @@ read = "読む"
 say_something = "「メモを開いて」と言ってみてください"
 # en: Recording your voice
 records = "声を録音しています"
-# en: Settings
-settings = "設定"
+# en: See options
+see_options = "オプションを見る"
 # en: Quit
 quit = "終了"
 
-# en: Tokens today
-tokens = "今日のトークン"
 # en: {read} in, {written} out
 tokens_used = "入力{read}、出力{written}"
 # en: {read} in, {written} out, about {cost}
@@ -158,8 +156,8 @@ muted = "暗いとき：ミュート中です。話すには{drawn_keys}を押�
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "{percent}%使用、{until}"
+# en: Renews
+renews = "リセット"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Claudeの使用量：今週分の{percent}%、{until}"
 # en: Claude usage: {percent}% of these {count} hours, {until}
@@ -1269,6 +1267,24 @@ friday.other = "金曜日の{time}にリセット"
 saturday.other = "土曜日の{time}にリセット"
 # en: until Sunday {time}
 sunday.other = "日曜日の{time}にリセット"
+
+[clock.at]
+# en: At {time}
+today.other = "{time}"
+# en: Monday at {time}
+monday.other = "月曜日 {time}"
+# en: Tuesday at {time}
+tuesday.other = "火曜日 {time}"
+# en: Wednesday at {time}
+wednesday.other = "水曜日 {time}"
+# en: Thursday at {time}
+thursday.other = "木曜日 {time}"
+# en: Friday at {time}
+friday.other = "金曜日 {time}"
+# en: Saturday at {time}
+saturday.other = "土曜日 {time}"
+# en: Sunday at {time}
+sunday.other = "日曜日 {time}"
 
 [repeats]
 # en: Looking

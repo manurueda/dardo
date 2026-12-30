@@ -27,11 +27,7 @@ loading = "Cargando, {percent}%"
 press_the_keys = "Presiona las teclas"
 # en: Say “open Notes”
 say_something = "Di “abre Notas”"
-# en: Settings
-settings = "Configuración"
 
-# en: Tokens today
-tokens = "Tokens hoy"
 # en: ${number}
 tokens_cost = "US${number}"
 
@@ -44,8 +40,6 @@ muted = "Apagada: no te oigo. Presiona {drawn_keys} para hablar."
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "{percent}% usado, {until}"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Uso de Claude: {percent}% de esta semana, {until}"
 # en: Claude usage: {percent}% of this hour, {until}

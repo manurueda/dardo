@@ -55,7 +55,7 @@ pub fn the_line_around_the_settings_follows_their_corners(mtm: MainThreadMarker)
             let there = NSPoint::new(mac.display.frame.mid().x, 100.0);
             let stage = Stage::on(mac, samples::ready(), mtm);
             stage.hot_key(Key::Open);
-            stage.press("Settings");
+            stage.press("See options");
             let window = stage.window();
             // macOS lets a window with a title grow as it opens, and it is smaller until then.
             window.setAnimationBehavior(NSWindowAnimationBehavior::None);

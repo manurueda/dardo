@@ -13,9 +13,9 @@ use crate::draw::{Act, private_in, turn};
 use crate::shell::{Frame, ManyPages, MenuBox, Moved, OnePage};
 use crate::shown::{Content, Pages, Shown, Window};
 
-/// To the middle of the dart, and of a ring, in the first row of a box.
-const DART: f64 = 45.0;
-const RING: f64 = 47.0;
+/// To the middle of the dart, and of a ring, in the first row of a box. And what is free under its last row.
+const DART: [f64; 2] = [45.0, 13.0];
+const RING: [f64; 2] = [47.0, 18.0];
 /// How wide the first steps are.
 const FIRST_STEPS: f64 = 548.0;
 

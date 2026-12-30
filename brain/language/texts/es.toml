@@ -117,13 +117,11 @@ read = "Leer"
 say_something = "Di «abre Notas»"
 # en: Recording your voice
 records = "Grabando tu voz"
-# en: Settings
-settings = "Ajustes"
+# en: See options
+see_options = "Ver opciones"
 # en: Quit
 quit = "Salir"
 
-# en: Tokens today
-tokens = "Tokens de hoy"
 # en: {read} in, {written} out
 tokens_used = "{read} leídos, {written} escritos"
 # en: {read} in, {written} out, about {cost}
@@ -167,8 +165,8 @@ muted = "Apagada: no te oigo. Pulsa {drawn_keys} para hablar."
 [limits]
 # en: {percent}%
 percent = "{percent} %"
-# en: {percent}% used, {until}
-used = "{percent} % usado, {until}"
+# en: Renews
+renews = "Se renueva"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Uso de Claude: {percent} % de esta semana, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1312,6 +1310,40 @@ saturday.other = "hasta el sábado a las {time}"
 sunday.one = "hasta el domingo a la {time}"
 # en: until Sunday {time}
 sunday.other = "hasta el domingo a las {time}"
+
+[clock.at]
+# en: At {time}
+today.one = "A la {time}"
+# en: At {time}
+today.other = "A las {time}"
+# en: Monday at {time}
+monday.one = "El lunes a la {time}"
+# en: Monday at {time}
+monday.other = "El lunes a las {time}"
+# en: Tuesday at {time}
+tuesday.one = "El martes a la {time}"
+# en: Tuesday at {time}
+tuesday.other = "El martes a las {time}"
+# en: Wednesday at {time}
+wednesday.one = "El miércoles a la {time}"
+# en: Wednesday at {time}
+wednesday.other = "El miércoles a las {time}"
+# en: Thursday at {time}
+thursday.one = "El jueves a la {time}"
+# en: Thursday at {time}
+thursday.other = "El jueves a las {time}"
+# en: Friday at {time}
+friday.one = "El viernes a la {time}"
+# en: Friday at {time}
+friday.other = "El viernes a las {time}"
+# en: Saturday at {time}
+saturday.one = "El sábado a la {time}"
+# en: Saturday at {time}
+saturday.other = "El sábado a las {time}"
+# en: Sunday at {time}
+sunday.one = "El domingo a la {time}"
+# en: Sunday at {time}
+sunday.other = "El domingo a las {time}"
 
 [repeats]
 # en: Looking

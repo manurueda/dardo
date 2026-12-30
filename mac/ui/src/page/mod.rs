@@ -11,6 +11,7 @@ mod phrase;
 mod place;
 mod round;
 mod sign;
+mod tally;
 mod tiles;
 
 use dardo_language::Texts;
@@ -29,6 +30,7 @@ pub use phrase::*;
 pub use place::{Place, Scene};
 pub use round::{Beside, Round};
 pub use sign::{Service, Sign};
+pub use tally::{Count, Plan, Tally, tally};
 pub use tiles::{Front, Tile, Tiles, Under};
 
 /// From top to bottom.
@@ -57,9 +59,7 @@ pub struct Row {
     pub ground: Ground,
     /// Before the words, for what they are about.
     pub sign: Option<Sign>,
-    /// In place of a sign: the service that it is about, with its own. The line above the row
-    /// begins there, and not with the words.
-    pub service: Option<Service>,
+
     /// In place of a sign: the app that it is about, and how long until its time comes.
     pub round: Option<Round>,
     /// It is about the row above it, and its words stand under those of that one,
@@ -103,8 +103,6 @@ pub struct Row {
     pub is_part: bool,
     /// It is what can be done with the plate over it: its controls end where that does.
     pub is_foot: bool,
-    /// Its words are for the user alone, and not for the model that sees the screen.
-    pub is_private: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -316,16 +314,6 @@ impl Row {
             sign: Some(sign),
             ..self
         }
-    }
-
-    pub fn served_by(self, service: Service) -> Row {
-        let service = Some(service);
-        Row { service, ..self }
-    }
-
-    pub fn private(self) -> Row {
-        let is_private = true;
-        Row { is_private, ..self }
     }
 
     pub fn in_a_ring(self, round: Round) -> Row {

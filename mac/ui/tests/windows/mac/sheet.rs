@@ -462,41 +462,78 @@ pub fn a_line_with_nothing_to_press_is_a_text_for_who_hears_it(mtm: MainThreadMa
     assert_eq!(shown.own.borrow().search, "Notes");
 }
 
-/// With the air of the other rows, and in its own colour.
-pub fn the_sign_of_a_service_stands_where_words_begin(mtm: MainThreadMarker) {
-    let page = Page::from([line("Tokens today"), line("ana@example.com").served_by(Service::Claude)]);
-    let shown = Shown::new(page, mtm);
-    let sign = shown.named::<NSView>("Claude");
+/// So much of a plan, until Monday.
+pub fn used(percent: u32) -> Row {
+    tally(Tally {
+        service: Some(Service::Claude),
+        of: "ana@example.com".into(),
+        is_private: true,
+        counts: vec![Count {
+            number: format!("{percent}%"),
+            of: "",
+        }],
+        plan: Some(Plan {
+            percent,
+            renews: "Renews",
+            at: "Monday at 07:00".into(),
+        }),
+        heard: format!("Claude usage: {percent}% of this week"),
+        more: String::new(),
+    })
+}
+
+/// The sign and nine points after it whose plan it is, in the middle of the first line. Under that is the bar.
+pub fn what_was_used_stands_as_it_was_drawn(mtm: MainThreadMarker) {
+    let shown = Shown::new(Page::from([line("Listening"), used(17)]), mtm);
     let place = |view: &NSView| view.convertRect_toView(view.bounds(), None);
-    let [tokens, words] =
-        ["Tokens today", "ana@example.com"].map(|words| place(&look::saying(shown.sheet.view(), words)));
+    let sheet = shown.sheet.view();
+    let of = |words| place(&look::saying(sheet, words));
+    let [usual, who, all] = [
+        of("Listening"),
+        of("ana@example.com"),
+        of("Claude usage: 17% of this week"),
+    ];
+    let sign = shown.named::<NSView>("Claude");
     let at = place(&sign);
+    assert_eq!((at.min().x, at.size.width, at.size.height), (usual.min().x, 18.0, 18.0));
     assert_eq!(
-        (at.min().x, at.size.width, at.size.height),
-        (tokens.min().x, 18.0, 18.0)
+        (who.min().x, who.mid().y, who.size.height),
+        (at.max().x + 9.0, at.mid().y, 30.0)
     );
-    assert_eq!(words.min().x, at.max().x + 10.0);
-    assert_eq!((at.mid().y, words.size.height), (words.mid().y, tokens.size.height));
     assert_eq!(
         sign.accessibilityRole().map(|role| role.to_string()).as_deref(),
         Some("AXImage")
     );
     let [red, green, blue] = look::colour(&sign, [0.5, 0.5]).map(|part| (part * 255.0).round());
     assert!(red > green + 60.0 && green > blue + 15.0, "{red} {green} {blue}");
-    // Words of more than one line are set for what the sign leaves.
-    let long = "What it does without asking me, on this Mac and on all the others";
-    let page = Page::from([line(long).noted("Your key").served_by(Service::Claude)]);
-    let shown = Shown::new(page, mtm);
-    let words = look::saying(shown.sheet.view(), long);
-    let [needs, has] = [words.intrinsicContentSize(), words.frame().size];
-    assert!(needs.width <= has.width + 0.5, "{needs:?} {has:?}");
+    let wide = FLOOR.width - 2.0 * (FLOOR.edge + FLOOR.pad);
+    assert_eq!((all.min().x, all.size.width, all.size.height), (at.min().x, wide, 73.0));
+    assert_eq!(all.max().y - who.max().y, 1.0, "over the first line");
+    // One percent is still seen, and a hundred fills it.
+    for (percent, until) in [(1, 5.0), (17, 0.17 * wide), (50, 0.5 * wide), (100, wide)] {
+        let shown = Shown::new(Page::from([used(percent)]), mtm);
+        let bar = look::saying(shown.sheet.view(), &format!("Claude usage: {percent}% of this week"));
+        let is_blue = |from_left: f64| {
+            let [red, _, blue] = look::colour(&bar, [from_left / wide, 36.5 / 73.0]);
+            blue > red + 0.4
+        };
+        assert!(is_blue(2.0) && is_blue(until - 2.0), "{percent}");
+        assert!(percent == 100 || !is_blue(until + 2.0), "{percent}");
+    }
 }
 
 /// Such as an address that has no room for all of itself.
 pub fn words_for_the_user_alone_are_marked_for_as_long_as_they_are_there(mtm: MainThreadMarker) {
     let who = "ana.fernandez.design.and.research@studio.example.com";
-    let row = || line(who).cut().served_by(Service::Claude);
-    let shown = Shown::new(Page::from([row().private()]), mtm);
+    let row = |is_private: bool| {
+        tally(Tally {
+            service: Some(Service::Claude),
+            of: who.into(),
+            is_private,
+            ..Tally::default()
+        })
+    };
+    let shown = Shown::new(Page::from([row(true)]), mtm);
     let marked = || {
         let mut marked = vec![];
         look::each(shown.sheet.view(), &mut |view| {
@@ -516,6 +553,6 @@ pub fn words_for_the_user_alone_are_marked_for_as_long_as_they_are_there(mtm: Ma
         Some(who),
         "it is cut"
     );
-    shown.sheet.show(Page::from([row()]), true);
+    shown.sheet.show(Page::from([row(false)]), true);
     assert_eq!(marked(), [""; 0]);
 }

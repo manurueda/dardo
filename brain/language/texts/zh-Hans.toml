@@ -110,13 +110,11 @@ read = "查看"
 say_something = "说“打开备忘录”"
 # en: Recording your voice
 records = "正在录你的声音"
-# en: Settings
-settings = "设置"
+# en: See options
+see_options = "查看选项"
 # en: Quit
 quit = "退出"
 
-# en: Tokens today
-tokens = "今天的 token"
 # en: {read} in, {written} out
 tokens_used = "输入 {read}，输出 {written}"
 # en: {read} in, {written} out, about {cost}
@@ -160,8 +158,8 @@ muted = "暗着：我的麦克风关着。按 {drawn_keys} 就能说话。"
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "已用 {percent}%，{until}"
+# en: Renews
+renews = "重新计算"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Claude 用量：本周额度已用 {percent}%，{until}"
 # en: Claude usage: {percent}% of these {count} hours, {until}
@@ -1271,6 +1269,24 @@ friday.other = "周五 {time} 重新计算"
 saturday.other = "周六 {time} 重新计算"
 # en: until Sunday {time}
 sunday.other = "周日 {time} 重新计算"
+
+[clock.at]
+# en: At {time}
+today.other = "{time}"
+# en: Monday at {time}
+monday.other = "周一 {time}"
+# en: Tuesday at {time}
+tuesday.other = "周二 {time}"
+# en: Wednesday at {time}
+wednesday.other = "周三 {time}"
+# en: Thursday at {time}
+thursday.other = "周四 {time}"
+# en: Friday at {time}
+friday.other = "周五 {time}"
+# en: Saturday at {time}
+saturday.other = "周六 {time}"
+# en: Sunday at {time}
+sunday.other = "周日 {time}"
 
 [repeats]
 # en: Looking

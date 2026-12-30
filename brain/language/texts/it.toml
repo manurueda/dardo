@@ -113,13 +113,11 @@ read = "Leggi"
 say_something = "Di’ “apri Note”"
 # en: Recording your voice
 records = "Sta registrando la tua voce"
-# en: Settings
-settings = "Impostazioni"
+# en: See options
+see_options = "Vedi opzioni"
 # en: Quit
 quit = "Esci"
 
-# en: Tokens today
-tokens = "Token di oggi"
 # en: {read} in, {written} out
 tokens_used = "{read} letti, {written} scritti"
 # en: {read} in, {written} out, about {cost}
@@ -163,8 +161,8 @@ muted = "Spenta: ho il microfono spento. Premi {drawn_keys} per parlare."
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "{percent}% usato, {until}"
+# en: Renews
+renews = "Si rinnova"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Utilizzo di Claude: {percent}% per questa settimana, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1308,6 +1306,40 @@ saturday.other = "fino a sabato alle {time}"
 sunday.one = "fino a domenica all’{time}"
 # en: until Sunday {time}
 sunday.other = "fino a domenica alle {time}"
+
+[clock.at]
+# en: At {time}
+today.one = "All’{time}"
+# en: At {time}
+today.other = "Alle {time}"
+# en: Monday at {time}
+monday.one = "Lunedì all’{time}"
+# en: Monday at {time}
+monday.other = "Lunedì alle {time}"
+# en: Tuesday at {time}
+tuesday.one = "Martedì all’{time}"
+# en: Tuesday at {time}
+tuesday.other = "Martedì alle {time}"
+# en: Wednesday at {time}
+wednesday.one = "Mercoledì all’{time}"
+# en: Wednesday at {time}
+wednesday.other = "Mercoledì alle {time}"
+# en: Thursday at {time}
+thursday.one = "Giovedì all’{time}"
+# en: Thursday at {time}
+thursday.other = "Giovedì alle {time}"
+# en: Friday at {time}
+friday.one = "Venerdì all’{time}"
+# en: Friday at {time}
+friday.other = "Venerdì alle {time}"
+# en: Saturday at {time}
+saturday.one = "Sabato all’{time}"
+# en: Saturday at {time}
+saturday.other = "Sabato alle {time}"
+# en: Sunday at {time}
+sunday.one = "Domenica all’{time}"
+# en: Sunday at {time}
+sunday.other = "Domenica alle {time}"
 
 [repeats]
 # en: Looking

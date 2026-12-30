@@ -111,13 +111,11 @@ read = "Llegeix"
 say_something = "Digues «abre Notas»"
 # en: Recording your voice
 records = "Et grava la veu"
-# en: Settings
-settings = "Configuració"
+# en: See options
+see_options = "Mostra les opcions"
 # en: Quit
 quit = "Surt"
 
-# en: Tokens today
-tokens = "Tokens d’avui"
 # en: {read} in, {written} out
 tokens_used = "{read} llegits, {written} escrits"
 # en: {read} in, {written} out, about {cost}
@@ -161,8 +159,8 @@ muted = "Apagada: tinc el micròfon silenciat. Prem {drawn_keys} per parlar."
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "{percent}% utilitzat, {until}"
+# en: Renews
+renews = "Es renova"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Ús del Claude: {percent}% d’aquesta setmana, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1306,6 +1304,40 @@ saturday.other = "fins dissabte a les {time}"
 sunday.one = "fins diumenge a la {time}"
 # en: until Sunday {time}
 sunday.other = "fins diumenge a les {time}"
+
+[clock.at]
+# en: At {time}
+today.one = "A la {time}"
+# en: At {time}
+today.other = "A les {time}"
+# en: Monday at {time}
+monday.one = "Dilluns a la {time}"
+# en: Monday at {time}
+monday.other = "Dilluns a les {time}"
+# en: Tuesday at {time}
+tuesday.one = "Dimarts a la {time}"
+# en: Tuesday at {time}
+tuesday.other = "Dimarts a les {time}"
+# en: Wednesday at {time}
+wednesday.one = "Dimecres a la {time}"
+# en: Wednesday at {time}
+wednesday.other = "Dimecres a les {time}"
+# en: Thursday at {time}
+thursday.one = "Dijous a la {time}"
+# en: Thursday at {time}
+thursday.other = "Dijous a les {time}"
+# en: Friday at {time}
+friday.one = "Divendres a la {time}"
+# en: Friday at {time}
+friday.other = "Divendres a les {time}"
+# en: Saturday at {time}
+saturday.one = "Dissabte a la {time}"
+# en: Saturday at {time}
+saturday.other = "Dissabte a les {time}"
+# en: Sunday at {time}
+sunday.one = "Diumenge a la {time}"
+# en: Sunday at {time}
+sunday.other = "Diumenge a les {time}"
 
 [repeats]
 # en: Looking

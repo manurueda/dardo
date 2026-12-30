@@ -111,13 +111,11 @@ read = "Lire"
 say_something = "Dites « ouvre Notes »"
 # en: Recording your voice
 records = "Enregistre votre voix"
-# en: Settings
-settings = "Réglages"
+# en: See options
+see_options = "Voir les options"
 # en: Quit
 quit = "Quitter"
 
-# en: Tokens today
-tokens = "Tokens du jour"
 # en: {read} in, {written} out
 tokens_used = "{read} lus, {written} écrits"
 # en: {read} in, {written} out, about {cost}
@@ -161,8 +159,8 @@ muted = "Éteinte : mon micro est coupé. Appuyez sur {drawn_keys} pour parler
 [limits]
 # en: {percent}%
 percent = "{percent} %"
-# en: {percent}% used, {until}
-used = "utilisé à {percent} %, {until}"
+# en: Renews
+renews = "Se renouvelle"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Usage de Claude : {percent} % pour cette semaine, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1288,6 +1286,24 @@ friday.other = "jusqu’à vendredi à {time}"
 saturday.other = "jusqu’à samedi à {time}"
 # en: until Sunday {time}
 sunday.other = "jusqu’à dimanche à {time}"
+
+[clock.at]
+# en: At {time}
+today.other = "À {time}"
+# en: Monday at {time}
+monday.other = "Lundi à {time}"
+# en: Tuesday at {time}
+tuesday.other = "Mardi à {time}"
+# en: Wednesday at {time}
+wednesday.other = "Mercredi à {time}"
+# en: Thursday at {time}
+thursday.other = "Jeudi à {time}"
+# en: Friday at {time}
+friday.other = "Vendredi à {time}"
+# en: Saturday at {time}
+saturday.other = "Samedi à {time}"
+# en: Sunday at {time}
+sunday.other = "Dimanche à {time}"
 
 [repeats]
 # en: Looking

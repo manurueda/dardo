@@ -11,7 +11,7 @@ use objc2::rc::Retained;
 use objc2_app_kit::{NSButton, NSColor};
 use objc2_foundation::NSSize;
 
-use crate::page::{Control, How, Kind, Page, Seconds, ToPress};
+use crate::page::{Control, How, Kind, Page, Seconds, Tally, ToPress};
 use crate::pages::how::behind;
 use crate::pages::limits::beside_the_icon;
 use crate::pages::repeats::beside_the_dart;
@@ -56,10 +56,23 @@ pub mod host {
     pub use crate::this_mac::ThisMac;
 }
 
+/// What there is to read in it, first its line and then what is under that.
+fn used(tally: &Tally) -> Vec<&str> {
+    let counts = tally.counts.iter().flat_map(|count| [&*count.number, count.of]);
+    let plan = tally.plan.iter().flat_map(|plan| [plan.renews, &*plan.at]);
+    [&*tally.of].into_iter().chain(counts).chain(plan).collect()
+}
+
 impl Page {
     /// All there is to read, in its order.
     pub fn words(&self) -> Vec<&str> {
-        let texts = self.0.iter().flat_map(|row| [&*row.words, &*row.then, &*row.note]);
+        let texts = self.0.iter().flat_map(|row| {
+            let used = row.controls.iter().filter_map(|control| match &control.kind {
+                Kind::Tally(tally) => Some(used(tally)),
+                _ => None,
+            });
+            [&*row.words, &*row.then, &*row.note].into_iter().chain(used.flatten())
+        });
         texts.filter(|text| !text.is_empty()).collect()
     }
 

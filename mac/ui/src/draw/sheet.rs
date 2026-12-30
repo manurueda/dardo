@@ -10,6 +10,7 @@ use objc2_foundation::{NSEdgeInsets, NSPoint, NSRect};
 
 use super::button::has_keyboard;
 use super::ground::{EDGE, Laid, lay};
+use super::invite;
 use super::lesson::LessonView;
 use super::look::Theme;
 use super::mirror::draw_as_read;
@@ -64,6 +65,9 @@ define_class!(
                 let height = last.max().y - first.min().y + 2.0 * EDGE;
                 let plate = area(first.min().x, first.min().y - EDGE, first.size.width, height);
                 draw_plate(plate, ROUND, is_strong);
+            }
+            if let Some(place) = laid.lit {
+                invite::glow(frame(place));
             }
             draw_as_read(self, || {
                 for (place, is_in) in &laid.lined {

@@ -106,17 +106,22 @@ fn main() {
         tokens: Some((used, samples::NOW)),
         ..samples::ready()
     };
-    let listening = View {
-        tokens: samples::recorded().tokens,
-        ..samples::ready()
-    };
-    // Under how much of their plan is used, and under the tokens.
-    let both = View {
-        tokens: samples::recorded().tokens,
-        ..samples::used_up(17)
-    };
+    let listening = samples::worked(samples::ready());
+    // How much of their plan is used, and over the tokens.
+    let both = samples::worked(samples::used_up(17));
     let paid = |view: View| samples::paid_by("ana@example.com", view);
     let long = samples::paid_by("ana.fernandez.design@mail.studio.example.com", both.clone());
+    // As it was drawn with something wrong, and where nobody knows what it would cost.
+    let wrong = samples::worked(View {
+        used: both.used,
+        ..samples::broken()
+    });
+    let (tokens, at) = both.tokens.expect("they worked");
+    let no_price = View {
+        tokens: Some((Tokens { unpriced: 1, ..tokens }, at)),
+        ..both.clone()
+    };
+    let of_both_ends = |percent: u32| paid(samples::worked(samples::used_up(percent)));
     let nothing_yet = View {
         orders: Arc::default(),
         ..samples::ready()
@@ -127,7 +132,7 @@ fn main() {
     };
     let (program, sign_in) = (Some(Missing::Program), Some(Missing::SignIn));
     for (name, view, lit) in [
-        ("listening", listening, 0),
+        ("listening", listening.clone(), 0),
         ("nothing-yet", nothing_yet, 0),
         ("muted", samples::muted(), 0),
         ("holds", samples::holds(), 0),
@@ -138,10 +143,16 @@ fn main() {
         ("no-internet", samples::without_internet(), 0),
         ("used-most", used, 0),
         ("limits", samples::used_up(94), 0),
-        ("account", paid(both), 0),
+        ("account", paid(both.clone()), 0),
         ("account-long", long, 0),
         ("account-no-tokens", paid(samples::used_up(17)), 0),
         ("account-alone", paid(samples::ready()), 0),
+        ("account-no-limit", paid(listening), 0),
+        ("account-no-price", paid(no_price), 0),
+        ("account-wrong", paid(wrong), 0),
+        ("account-one-percent", of_both_ends(1), 0),
+        ("account-hundred-percent", of_both_ends(100), 0),
+        ("account-key-lit", paid(both.clone()), 2),
         ("working", samples::working(), 3),
         ("asks", asks.clone(), 0),
         ("starting", View::default(), 0),

@@ -111,13 +111,11 @@ read = "చదవండి"
 say_something = "“open Notes” అని చెప్పండి"
 # en: Recording your voice
 records = "వాయిస్ రికార్డ్ అవుతోంది"
-# en: Settings
-settings = "సెట్టింగ్‌లు"
+# en: See options
+see_options = "ఆప్షన్‌లు చూడండి"
 # en: Quit
 quit = "క్విట్"
 
-# en: Tokens today
-tokens = "నేటి టోకెన్‌లు"
 # en: {read} in, {written} out
 tokens_used = "{read} చదివి, {written} రాసింది"
 # en: {read} in, {written} out, about {cost}
@@ -161,8 +159,8 @@ muted = "లైట్ డిమ్‌గా ఉంది: నేను మ్య
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "{percent}% వాడారు, {until}"
+# en: Renews
+renews = "రీసెట్"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Claude వాడకం: ఈ వారం లిమిట్‌లో {percent}%, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1288,6 +1286,24 @@ friday.other = "శుక్రవారం {time}కు రీసెట్"
 saturday.other = "శనివారం {time}కు రీసెట్"
 # en: until Sunday {time}
 sunday.other = "ఆదివారం {time}కు రీసెట్"
+
+[clock.at]
+# en: At {time}
+today.other = "{time}కు"
+# en: Monday at {time}
+monday.other = "సోమవారం {time}కు"
+# en: Tuesday at {time}
+tuesday.other = "మంగళవారం {time}కు"
+# en: Wednesday at {time}
+wednesday.other = "బుధవారం {time}కు"
+# en: Thursday at {time}
+thursday.other = "గురువారం {time}కు"
+# en: Friday at {time}
+friday.other = "శుక్రవారం {time}కు"
+# en: Saturday at {time}
+saturday.other = "శనివారం {time}కు"
+# en: Sunday at {time}
+sunday.other = "ఆదివారం {time}కు"
 
 [repeats]
 # en: Looking

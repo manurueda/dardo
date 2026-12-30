@@ -10,7 +10,7 @@ use dardo_language::{Around, Written, texts};
 use dardo_stage::Still;
 use dardo_stage::keys::Keys;
 
-use super::{Lesson, Mind, Phrase, Place, Sign, Style};
+use super::{Lesson, Mind, Phrase, Place, Sign, Style, Tally};
 use crate::own::Own;
 
 /// In seconds: what one says when one says how often.
@@ -106,6 +106,8 @@ pub enum Kind {
     },
     /// How the key to talk goes, in a drawing that moves and follows that key.
     Lesson(Lesson),
+    /// All of a line about what was used.
+    Tally(Tally),
 }
 
 /// How many lines such words can have, and what Return does in them.
@@ -173,6 +175,8 @@ pub enum Look {
     Primary,
     /// Small and pale, for what is seldom wanted.
     Quiet,
+    /// A blue key as wide as the plates: whoever looks finds more behind it.
+    Invites,
 }
 
 impl Seconds {
@@ -443,7 +447,7 @@ pub fn sets<T: Send + 'static>(set: fn(&mut Settings, T)) -> impl Fn(T, &mut Own
     move |given, own: &mut Own| own.change(move |settings| set(settings, given))
 }
 
-fn unnamed(kind: Kind) -> Control {
+pub(super) fn unnamed(kind: Kind) -> Control {
     Control {
         name: String::new(),
         kind,

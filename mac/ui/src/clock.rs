@@ -71,11 +71,27 @@ impl Clock {
 
     /// "until Monday 07:00". Of today it is only the hour.
     pub fn until(&self, then: f64) -> String {
+        self.texts().until(
+            self.day_of_the_week(then),
+            self.hour_and_minute(then),
+            self.is_twelve_hours,
+        )
+    }
+
+    /// "Monday at 07:00", where it stands alone. Of today it is only the hour.
+    pub fn at(&self, then: f64) -> String {
+        self.texts().at(
+            self.day_of_the_week(then),
+            self.hour_and_minute(then),
+            self.is_twelve_hours,
+        )
+    }
+
+    /// From 0, which is Monday. `None`: today.
+    fn day_of_the_week(&self, then: f64) -> Option<usize> {
         let date = self.date(then);
         // The first day of 1970 was a Thursday.
-        let day = (date != self.today()).then(|| (date + 3).rem_euclid(7) as usize);
-        self.texts()
-            .until(day, self.hour_and_minute(then), self.is_twelve_hours)
+        (date != self.today()).then(|| (date + 3).rem_euclid(7) as usize)
     }
 
     /// "Used today at 15:04".

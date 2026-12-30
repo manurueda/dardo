@@ -111,13 +111,11 @@ read = "Ανάγνωση"
 say_something = "Πείτε «άνοιξε τις Σημειώσεις»"
 # en: Recording your voice
 records = "Ηχογραφεί τη φωνή σας"
-# en: Settings
-settings = "Ρυθμίσεις"
+# en: See options
+see_options = "Προβολή επιλογών"
 # en: Quit
 quit = "Τερματισμός"
 
-# en: Tokens today
-tokens = "Tokens σήμερα"
 # en: {read} in, {written} out
 tokens_used = "Διάβασε {read}, έγραψε {written}"
 # en: {read} in, {written} out, about {cost}
@@ -161,8 +159,8 @@ muted = "Αχνό: δεν ακούω. Πατήστε {drawn_keys} για να μ
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "Χρήση {percent}%, {until}"
+# en: Renews
+renews = "Ανανεώνεται"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Χρήση του Claude: {percent}% του ορίου για αυτή την εβδομάδα, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1306,6 +1304,40 @@ saturday.other = "έως το Σάββατο στις {time}"
 sunday.one = "έως την Κυριακή στη {time}"
 # en: until Sunday {time}
 sunday.other = "έως την Κυριακή στις {time}"
+
+[clock.at]
+# en: At {time}
+today.one = "Στη {time}"
+# en: At {time}
+today.other = "Στις {time}"
+# en: Monday at {time}
+monday.one = "Δευτέρα στη {time}"
+# en: Monday at {time}
+monday.other = "Δευτέρα στις {time}"
+# en: Tuesday at {time}
+tuesday.one = "Τρίτη στη {time}"
+# en: Tuesday at {time}
+tuesday.other = "Τρίτη στις {time}"
+# en: Wednesday at {time}
+wednesday.one = "Τετάρτη στη {time}"
+# en: Wednesday at {time}
+wednesday.other = "Τετάρτη στις {time}"
+# en: Thursday at {time}
+thursday.one = "Πέμπτη στη {time}"
+# en: Thursday at {time}
+thursday.other = "Πέμπτη στις {time}"
+# en: Friday at {time}
+friday.one = "Παρασκευή στη {time}"
+# en: Friday at {time}
+friday.other = "Παρασκευή στις {time}"
+# en: Saturday at {time}
+saturday.one = "Σάββατο στη {time}"
+# en: Saturday at {time}
+saturday.other = "Σάββατο στις {time}"
+# en: Sunday at {time}
+sunday.one = "Κυριακή στη {time}"
+# en: Sunday at {time}
+sunday.other = "Κυριακή στις {time}"
 
 [repeats]
 # en: Looking

@@ -113,13 +113,11 @@ read = "Preberi"
 say_something = "Recite »open Notes«"
 # en: Recording your voice
 records = "Snema vaš glas"
-# en: Settings
-settings = "Nastavitve"
+# en: See options
+see_options = "Poglej možnosti"
 # en: Quit
 quit = "Zapri Dardo"
 
-# en: Tokens today
-tokens = "Žetoni danes"
 # en: {read} in, {written} out
 tokens_used = "Branje {read}, pisanje {written}"
 # en: {read} in, {written} out, about {cost}
@@ -163,8 +161,8 @@ muted = "Komaj sveti: utišan sem. Za govor pritisnite {drawn_keys}."
 [limits]
 # en: {percent}%
 percent = "{percent} %"
-# en: {percent}% used, {until}
-used = "Porabljeno {percent} %, {until}"
+# en: Renews
+renews = "Obnovi se"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Poraba Claude: {percent} % omejitve za ta teden, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1322,6 +1320,24 @@ friday.other = "do petka do {time}"
 saturday.other = "do sobote do {time}"
 # en: until Sunday {time}
 sunday.other = "do nedelje do {time}"
+
+[clock.at]
+# en: At {time}
+today.other = "Ob {time}"
+# en: Monday at {time}
+monday.other = "V ponedeljek ob {time}"
+# en: Tuesday at {time}
+tuesday.other = "V torek ob {time}"
+# en: Wednesday at {time}
+wednesday.other = "V sredo ob {time}"
+# en: Thursday at {time}
+thursday.other = "V četrtek ob {time}"
+# en: Friday at {time}
+friday.other = "V petek ob {time}"
+# en: Saturday at {time}
+saturday.other = "V soboto ob {time}"
+# en: Sunday at {time}
+sunday.other = "V nedeljo ob {time}"
 
 [repeats]
 # en: Looking

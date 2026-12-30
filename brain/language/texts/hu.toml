@@ -111,13 +111,11 @@ read = "Elolvasás"
 say_something = "Mondja: „open Notes” (megnyitja a Jegyzeteket)"
 # en: Recording your voice
 records = "Rögzíti a hangját"
-# en: Settings
-settings = "Beállítások"
+# en: See options
+see_options = "Opciók megtekintése"
 # en: Quit
 quit = "Kilépés"
 
-# en: Tokens today
-tokens = "Mai tokenek"
 # en: {read} in, {written} out
 tokens_used = "{read} olvasva, {written} írva"
 # en: {read} in, {written} out, about {cost}
@@ -161,8 +159,8 @@ muted = "Halvány: a mikrofon némítva van. Ha beszélni szeretne, nyomja meg: 
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "{percent}% felhasználva, {until}"
+# en: Renews
+renews = "Megújul"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Claude-használat (heti keret): {percent}%, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1288,6 +1286,24 @@ friday.other = "péntek {time}-ig"
 saturday.other = "szombat {time}-ig"
 # en: until Sunday {time}
 sunday.other = "vasárnap {time}-ig"
+
+[clock.at]
+# en: At {time}
+today.other = "{time}-kor"
+# en: Monday at {time}
+monday.other = "Hétfőn {time}-kor"
+# en: Tuesday at {time}
+tuesday.other = "Kedden {time}-kor"
+# en: Wednesday at {time}
+wednesday.other = "Szerdán {time}-kor"
+# en: Thursday at {time}
+thursday.other = "Csütörtökön {time}-kor"
+# en: Friday at {time}
+friday.other = "Pénteken {time}-kor"
+# en: Saturday at {time}
+saturday.other = "Szombaton {time}-kor"
+# en: Sunday at {time}
+sunday.other = "Vasárnap {time}-kor"
 
 [repeats]
 # en: Looking

@@ -111,13 +111,11 @@ read = "Lees"
 say_something = "Zeg ‘open Notities’"
 # en: Recording your voice
 records = "Neemt je stem op"
-# en: Settings
-settings = "Instellingen"
+# en: See options
+see_options = "Bekijk opties"
 # en: Quit
 quit = "Sluit af"
 
-# en: Tokens today
-tokens = "Tokens vandaag"
 # en: {read} in, {written} out
 tokens_used = "{read} in, {written} uit"
 # en: {read} in, {written} out, about {cost}
@@ -161,8 +159,8 @@ muted = "Licht gedimd: mijn microfoon staat uit. Druk op {drawn_keys} om te prat
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "{percent}% gebruikt, {until}"
+# en: Renews
+renews = "Wordt vernieuwd"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Claude-gebruik: {percent}% van de weeklimiet, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1288,6 +1286,24 @@ friday.other = "tot vrijdag {time}"
 saturday.other = "tot zaterdag {time}"
 # en: until Sunday {time}
 sunday.other = "tot zondag {time}"
+
+[clock.at]
+# en: At {time}
+today.other = "Om {time}"
+# en: Monday at {time}
+monday.other = "Maandag om {time}"
+# en: Tuesday at {time}
+tuesday.other = "Dinsdag om {time}"
+# en: Wednesday at {time}
+wednesday.other = "Woensdag om {time}"
+# en: Thursday at {time}
+thursday.other = "Donderdag om {time}"
+# en: Friday at {time}
+friday.other = "Vrijdag om {time}"
+# en: Saturday at {time}
+saturday.other = "Zaterdag om {time}"
+# en: Sunday at {time}
+sunday.other = "Zondag om {time}"
 
 [repeats]
 # en: Looking

@@ -115,13 +115,11 @@ read = "קריאה"
 say_something = "אפשר לומר ״open Notes״ (פתיחת ״פתקים״)"
 # en: Recording your voice
 records = "הקול שלך מוקלט"
-# en: Settings
-settings = "הגדרות"
+# en: See options
+see_options = "הצגת אפשרויות"
 # en: Quit
 quit = "סיום"
 
-# en: Tokens today
-tokens = "טוקנים היום"
 # en: {read} in, {written} out
 tokens_used = "קריאה {read}, כתיבה {written}"
 # en: {read} in, {written} out, about {cost}
@@ -165,8 +163,8 @@ muted = "עמום: אני לא מאזין. כדי לדבר יש ללחוץ על 
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "נוצלו {percent}%, {until}"
+# en: Renews
+renews = "מתחדש"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "שימוש ב-Claude: {percent}% מהמכסה של השבוע, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1308,6 +1306,24 @@ friday.other = "עד יום שישי ב-{time}"
 saturday.other = "עד יום שבת ב-{time}"
 # en: until Sunday {time}
 sunday.other = "עד יום ראשון ב-{time}"
+
+[clock.at]
+# en: At {time}
+today.other = "ב-{time}"
+# en: Monday at {time}
+monday.other = "יום שני ב-{time}"
+# en: Tuesday at {time}
+tuesday.other = "יום שלישי ב-{time}"
+# en: Wednesday at {time}
+wednesday.other = "יום רביעי ב-{time}"
+# en: Thursday at {time}
+thursday.other = "יום חמישי ב-{time}"
+# en: Friday at {time}
+friday.other = "יום שישי ב-{time}"
+# en: Saturday at {time}
+saturday.other = "יום שבת ב-{time}"
+# en: Sunday at {time}
+sunday.other = "יום ראשון ב-{time}"
 
 [repeats]
 # en: Looking

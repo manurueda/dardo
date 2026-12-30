@@ -10,6 +10,7 @@ use super::field;
 use super::menu::Menu;
 use super::minds::Minds;
 use super::places::Places;
+use super::tally::TallyView;
 use super::ways::Ways;
 use super::well::Well;
 
@@ -40,6 +41,8 @@ pub fn turn(view: &NSView, is_from_right: bool) {
             minds.place();
         } else if let Some(places) = view.downcast_ref::<Places>() {
             places.place();
+        } else if let Some(tally) = view.downcast_ref::<TallyView>() {
+            tally.place();
         } else if let Some(menu) = view.downcast_ref::<Menu>() {
             menu.fill_again();
         } else if let Some(field) = view.downcast_ref::<NSTextField>() {

@@ -85,7 +85,7 @@ pub fn the_arrows_and_return_do_what_they_do_in_a_menu(mtm: MainThreadMarker) {
     for (code, name) in [
         (UP, "Quit Dardo"),
         (DOWN, "Quit Dardo"),
-        (UP, "Settings"),
+        (UP, "See options"),
         (UP, "Live"),
         (UP, "Mute and unmute"),
         (UP, "Mute and unmute"),
@@ -100,6 +100,38 @@ pub fn the_arrows_and_return_do_what_they_do_in_a_menu(mtm: MainThreadMarker) {
     stage.hot_key(Key::Open);
     stage.hot_key(Key::Open);
     assert_eq!(lit(&stage), None, "it begins again");
+}
+
+/// It is as wide as the plates, and every place of it is pressed: by the pointer, by Return and by VoiceOver.
+pub fn the_blue_key_opens_the_settings(mtm: MainThreadMarker) {
+    let return_does = |stage: &Stage| {
+        for code in [UP, UP, RETURN] {
+            assert!(stage.app.key_down(&key(code, NSEventModifierFlags(0))));
+        }
+    };
+    let voice_over_does = |stage: &Stage| {
+        let cell = stage.named::<NSButton>("See options").cell().expect("a button has one");
+        assert!(cell.accessibilityPerformPress());
+    };
+    let ways: [&dyn Fn(&Stage); 3] = [&|stage| stage.press("See options"), &return_does, &voice_over_does];
+    for open in ways {
+        let stage = Stage::new(
+            samples::paid_by("ana@example.com", samples::worked(samples::used_up(17))),
+            mtm,
+        );
+        stage.hot_key(Key::Open);
+        let blue = stage.named::<NSButton>("See options");
+        let NSSize { width, height } = blue.bounds().size;
+        assert_eq!((width, height), (340.0, 49.0));
+        let all = stage.window().contentView().expect("a window has one");
+        for (across, down) in [(0.5, 0.5), (0.02, 0.5), (0.98, 0.5), (0.5, 0.05), (0.5, 0.97)] {
+            let there = blue.convertPoint_toView(NSPoint::new(across * width, down * height), None);
+            let gets_it = all.hitTest(there).and_then(|view| view.downcast::<NSButton>().ok());
+            assert!(gets_it.is_some_and(|view| view == blue), "{across} {down}");
+        }
+        open(&stage);
+        assert_eq!(stage.app.shown(), [Shown::Window(Window::General)]);
+    }
 }
 
 pub fn the_box_closes_with_esc_and_when_they_go_elsewhere(mtm: MainThreadMarker) {
@@ -139,7 +171,7 @@ pub fn the_app_behind_gets_the_keyboard_after_the_last_of_ours(mtm: MainThreadMa
         stage.mac.left.get()
     };
     stage.hot_key(Key::Open);
-    stage.press("Settings");
+    stage.press("See options");
     assert_eq!(left(), 0, "the settings open as the box closes");
     stage.press("Privacy");
     stage.press("Read what is sent");
@@ -227,7 +259,7 @@ pub fn others_see_all_of_them_until_the_user_turns_that_off(mtm: MainThreadMarke
     let stage = Stage::new(samples::ready(), mtm);
     stage.hot_key(Key::Open);
     let menu_box = stage.window();
-    stage.press("Settings");
+    stage.press("See options");
     let settings = stage.window();
     let sharing = || [&menu_box, &settings].map(|window| window.sharingType());
     assert_eq!(sharing(), [NSWindowSharingType::ReadOnly; 2]);
@@ -244,7 +276,7 @@ pub fn others_see_all_of_them_until_the_user_turns_that_off(mtm: MainThreadMarke
 pub fn the_settings_find_out_what_they_show(mtm: MainThreadMarker) {
     let mut stage = Stage::new(samples::ready(), mtm);
     stage.hot_key(Key::Open);
-    stage.press("Settings");
+    stage.press("See options");
     assert_eq!(stage.app.shown(), [Shown::Window(Window::General)]);
     assert!(matches!(
         stage.wishes()[..],
@@ -260,7 +292,7 @@ pub fn the_settings_find_out_what_they_show(mtm: MainThreadMarker) {
 pub fn what_takes_a_moment_comes_later(mtm: MainThreadMarker) {
     let stage = Stage::new(samples::ready(), mtm);
     stage.hot_key(Key::Open);
-    stage.press("Settings");
+    stage.press("See options");
     let opens = stage.named::<NSButton>("Open at login");
     assert_eq!(opens.state(), NSControlStateValueOff);
     stage.wait_until(|| opens.state() == NSControlStateValueOn);
@@ -522,7 +554,7 @@ pub fn the_app_hears_that_somebody_else_has_our_keys(mtm: MainThreadMarker) {
 pub fn what_is_sent_is_there_to_read_again(mtm: MainThreadMarker) {
     let stage = Stage::new(samples::ready(), mtm);
     stage.hot_key(Key::Open);
-    stage.press("Settings");
+    stage.press("See options");
     stage.press("Privacy");
     stage.press("Read what is sent");
     assert_eq!(
@@ -542,7 +574,7 @@ pub fn what_is_sent_is_there_to_read_again(mtm: MainThreadMarker) {
 pub fn what_went_out_is_read_in_the_settings(mtm: MainThreadMarker) {
     let mut stage = Stage::new(samples::told(), mtm);
     stage.hot_key(Key::Open);
-    stage.press("Settings");
+    stage.press("See options");
     stage.press("Privacy");
     stage.wishes();
     stage.press("Send anonymous usage data");

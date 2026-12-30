@@ -66,6 +66,8 @@ one = "n = 1"
 "notices.cannot_update" = 40
 "went_wrong.*" = 40
 "hearing.*" = 40
+"menu_box.see_options" = 24
+"limits.renews" = 16
 "menu_box.not_working" = 18
 "menu_box.signed_out" = 26
 "menu_box.no_claude" = 24
@@ -167,11 +169,11 @@ read = "Read"
 # Where they have asked for nothing yet. What is in quotes is for them to say.
 say_something = "Say “open Notes”"
 records = "Recording your voice"
-settings = "Settings"
+# On a large blue button that opens the settings. It invites them to look at what else there is, and is short.
+see_options = "See options"
 quit = "Quit"
 
 # How much the models have read and written today: "1.2M", "34k". "cost" is such as "$0.99".
-tokens = "Tokens today"
 tokens_used = "{read} in, {written} out"
 tokens_used_and_cost = "{read} in, {written} out, about {cost}"
 # The same "cost", in dollars of the United States.
@@ -203,10 +205,11 @@ muted = "Dim: I'm muted. Press {drawn_keys} to talk."
 # How much is used of what their plan with Claude lets them use in a week, or in some hours. "until" is one of
 # [clock.until]: "until Monday 7:00 AM".
 [limits]
-# Beside the icon in the menu bar, where there is very little room.
+# Beside the icon in the menu bar, where there is very little room, and in the box.
 percent = "{percent}%"
-# In the box, at the right of the word "Claude".
-used = "{percent}% used, {until}"
+# In the box, under that: their plan with Claude begins anew then. When that is stands at the end of the line, as
+# [clock.at] says it.
+renews = "Renews"
 # All of it, under the pointer.
 of_the_week = "Claude usage: {percent}% of this week, {until}"
 of_hours.one = "Claude usage: {percent}% of this hour, {until}"
@@ -990,6 +993,18 @@ thursday.other = "until Thursday {time}"
 friday.other = "until Friday {time}"
 saturday.other = "until Saturday {time}"
 sunday.other = "until Sunday {time}"
+
+# The same alone at the end of a line, after "Renews": "Monday at 7:00 AM". It begins with a capital where your language
+# begins a line with one.
+[clock.at]
+today.other = "At {time}"
+monday.other = "Monday at {time}"
+tuesday.other = "Tuesday at {time}"
+wednesday.other = "Wednesday at {time}"
+thursday.other = "Thursday at {time}"
+friday.other = "Friday at {time}"
+saturday.other = "Saturday at {time}"
+sunday.other = "Sunday at {time}"
 
 # What Dardo does again and again by itself, because they asked for it: "every 30 seconds look at my screen, and tell me when it
 # is at 99 %". While that goes on it stands beside the dart in the menu bar, and in the glass that opens from there.

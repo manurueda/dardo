@@ -111,13 +111,11 @@ read = "Lue"
 say_something = "Sano ”open Notes” (avaa Muistiinpanot)"
 # en: Recording your voice
 records = "Tallentaa ääntäsi"
-# en: Settings
-settings = "Asetukset"
+# en: See options
+see_options = "Näytä valinnat"
 # en: Quit
 quit = "Lopeta"
 
-# en: Tokens today
-tokens = "Tokenit tänään"
 # en: {read} in, {written} out
 tokens_used = "{read} luettu, {written} kirjoitettu"
 # en: {read} in, {written} out, about {cost}
@@ -161,8 +159,8 @@ muted = "Himmeä: mikrofoni on mykistetty. Kun haluat puhua, paina {drawn_keys}.
 [limits]
 # en: {percent}%
 percent = "{percent} %"
-# en: {percent}% used, {until}
-used = "{percent} % käytetty, {until}"
+# en: Renews
+renews = "Uusiutuu"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Claude-käyttö: {percent} % viikkorajasta, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1288,6 +1286,24 @@ friday.other = "perjantaihin klo {time} asti"
 saturday.other = "lauantaihin klo {time} asti"
 # en: until Sunday {time}
 sunday.other = "sunnuntaihin klo {time} asti"
+
+[clock.at]
+# en: At {time}
+today.other = "Klo {time}"
+# en: Monday at {time}
+monday.other = "Maanantaina klo {time}"
+# en: Tuesday at {time}
+tuesday.other = "Tiistaina klo {time}"
+# en: Wednesday at {time}
+wednesday.other = "Keskiviikkona klo {time}"
+# en: Thursday at {time}
+thursday.other = "Torstaina klo {time}"
+# en: Friday at {time}
+friday.other = "Perjantaina klo {time}"
+# en: Saturday at {time}
+saturday.other = "Lauantaina klo {time}"
+# en: Sunday at {time}
+sunday.other = "Sunnuntaina klo {time}"
 
 [repeats]
 # en: Looking

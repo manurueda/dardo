@@ -11,7 +11,7 @@ use super::plates::{ROUND, edged};
 use super::shapes::{area, blend, capsule, fill, glowing, plate, within};
 use super::symbols::{put, symbol};
 use super::words::Setting;
-use super::{before, keys, marks, minds, phrase, places, row, signs, tile};
+use super::{before, invite, keys, marks, minds, phrase, places, row, signs, tile};
 use crate::page::{Badge, How, Mark, Phrase, Place, Sign, Style, Tile, ToPress};
 
 pub const HEIGHT: f64 = 28.0;
@@ -52,6 +52,8 @@ pub enum Face {
     /// Small words, on nothing until the pointer comes: for what is seldom
     /// wanted.
     Small,
+    /// On a blue key that is as wide as the plates.
+    Invites,
     /// Words in a capsule, and a sign that there are others.
     Choice,
     /// The same with keys to press in place of the words. It lies on nothing
@@ -187,8 +189,9 @@ impl Face {
             // Of a page only the chosen one is as heavy as that.
             Face::Plain | Face::Choice | Face::Keys | Face::Way | Face::Page => body.weighing(Weight::Medium),
             Face::Primary => body.weighing(Weight::Medium).inked(ON_INK),
-            // Of the last four each has its own.
-            Face::Row
+            // Of the last four each has its own, and so has the blue one.
+            Face::Invites
+            | Face::Row
             | Face::Switch
             | Face::Play
             | Face::Phrase
@@ -217,7 +220,14 @@ impl Face {
             Face::Phrase => phrase::PAD,
             Face::Page | Face::Way | Face::Small => 8.0,
             Face::Keys => 6.0,
-            Face::Switch | Face::Play | Face::Listed | Face::Tile | Face::Back | Face::Place | Face::Mind { .. } => 0.0,
+            Face::Invites
+            | Face::Switch
+            | Face::Play
+            | Face::Listed
+            | Face::Tile
+            | Face::Back
+            | Face::Place
+            | Face::Mind { .. } => 0.0,
         }
     }
 
@@ -261,6 +271,7 @@ impl Face {
             Face::Switch => return SWITCH,
             Face::Mind { is_small } => return minds::size(on, is_small),
             Face::Play => return NSSize::new(HEIGHT, HEIGHT),
+            Face::Invites => return invite::size(on),
             // It has all of the line.
             Face::Phrase => {
                 let high = |phrase: &Phrase| phrase::height(phrase, on.row.unwrap_or_default());
@@ -301,6 +312,7 @@ impl Face {
             Face::Page | Face::Listed => plate(whole, LISTED),
             Face::Tile => plate(whole, ROUND),
             Face::Place => places::outline(whole),
+            Face::Invites => invite::outline(whole),
             Face::Back => capsule(ring(whole)),
             Face::Way => capsule(lens(whole)),
             Face::Mind { is_small } => minds::outline(whole, is_small),
@@ -376,6 +388,7 @@ impl Face {
                 fill(&capsule(whole), INK.faded(share));
                 write(&on.words, setting.ink, behind(setting.ink));
             }
+            Face::Invites => invite::draw(whole, on, state),
             Face::Small => {
                 if let Some(shade) = state.ground() {
                     fill(&capsule(whole), shade);

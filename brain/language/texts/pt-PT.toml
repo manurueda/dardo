@@ -112,13 +112,11 @@ read = "Ler"
 say_something = "Diga “abre as Notas”"
 # en: Recording your voice
 records = "A gravar a sua voz"
-# en: Settings
-settings = "Definições"
+# en: See options
+see_options = "Ver opções"
 # en: Quit
 quit = "Sair"
 
-# en: Tokens today
-tokens = "Tokens hoje"
 # en: {read} in, {written} out
 tokens_used = "{read} lidos, {written} escritos"
 # en: {read} in, {written} out, about {cost}
@@ -162,8 +160,8 @@ muted = "Apagada: tenho o microfone desligado. Carregue em {drawn_keys} para fal
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "{percent}% utilizado, {until}"
+# en: Renews
+renews = "Renova-se"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Utilização do Claude: {percent}% desta semana, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1307,6 +1305,40 @@ saturday.other = "até sábado às {time}"
 sunday.one = "até domingo à {time}"
 # en: until Sunday {time}
 sunday.other = "até domingo às {time}"
+
+[clock.at]
+# en: At {time}
+today.one = "À {time}"
+# en: At {time}
+today.other = "Às {time}"
+# en: Monday at {time}
+monday.one = "Segunda-feira à {time}"
+# en: Monday at {time}
+monday.other = "Segunda-feira às {time}"
+# en: Tuesday at {time}
+tuesday.one = "Terça-feira à {time}"
+# en: Tuesday at {time}
+tuesday.other = "Terça-feira às {time}"
+# en: Wednesday at {time}
+wednesday.one = "Quarta-feira à {time}"
+# en: Wednesday at {time}
+wednesday.other = "Quarta-feira às {time}"
+# en: Thursday at {time}
+thursday.one = "Quinta-feira à {time}"
+# en: Thursday at {time}
+thursday.other = "Quinta-feira às {time}"
+# en: Friday at {time}
+friday.one = "Sexta-feira à {time}"
+# en: Friday at {time}
+friday.other = "Sexta-feira às {time}"
+# en: Saturday at {time}
+saturday.one = "Sábado à {time}"
+# en: Saturday at {time}
+saturday.other = "Sábado às {time}"
+# en: Sunday at {time}
+sunday.one = "Domingo à {time}"
+# en: Sunday at {time}
+sunday.other = "Domingo às {time}"
 
 [repeats]
 # en: Looking

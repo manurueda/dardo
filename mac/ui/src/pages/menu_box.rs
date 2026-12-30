@@ -8,14 +8,13 @@ use dardo_protocol::brain::End;
 use super::account::paid_by;
 use super::first_steps::{self, Step};
 use super::how::how;
-use super::limits::used_now;
 use super::mute_keys::{self, keys, trouble};
 use super::order::{line_of, line_of_open};
 use super::tokens::used_today;
 use super::{apart, history};
 use crate::clock::Day;
 use crate::own::{Own, Todo};
-use crate::page::{Light, Look, Mark, Page, Row, Sign, button, choice, label, line, pale, primary, sets, switch};
+use crate::page::{Light, Look, Mark, Page, Row, Sign, bare, button, choice, label, line, pale, primary, sets, switch};
 use crate::shown::Window;
 
 pub fn page(view: &View, own: &Own) -> Page {
@@ -26,14 +25,13 @@ pub fn page(view: &View, own: &Own) -> Page {
 
         last => last,
     };
-    let used = used_now(view, own).into_iter().chain(used_today(view, own));
-    let used = used.chain(paid_by(view));
+    let used = paid_by(view, own).into_iter().chain(used_today(view, own));
     let all = [
         vec![head(view, own, wrong.as_ref(), texts)],
         wrong.into_iter().collect(),
         apart(last.into_iter().collect()),
-        apart(vec![settings(texts)]),
         apart(used.collect()),
+        vec![settings(texts)],
         foot(view, texts),
     ];
     Page(all.into_iter().flatten().collect())
@@ -172,9 +170,10 @@ fn first_words(view: &View, texts: &Texts) -> Option<Row> {
     is_new.then(|| pale(texts.menu_box.say_something))
 }
 
+/// It invites them to look: a line like the ones over it is not seen.
 fn settings(texts: &Texts) -> Row {
-    let row = line(texts.menu_box.settings).signed(Sign::Gear);
-    row.opens(|own| own.open(Window::Settings))
+    let see = button(texts.menu_box.see_options, |own| own.open(Window::Settings));
+    bare(see.signed(Sign::Gear).looks(Look::Invites)).loose()
 }
 
 /// Nobody has to look in the settings whether they are recorded: it is their
@@ -200,13 +199,13 @@ mod tests {
     use dardo_data::Lack;
     use dardo_language::Written;
     use dardo_protocol::Label;
-    use dardo_protocol::brain::{Order, OrderBegan, Tokens};
+    use dardo_protocol::brain::{Order, OrderBegan};
 
     use super::*;
-    use crate::page::{Gap, Ground, Service};
+    use crate::page::{Gap, Ground, Kind, Service, Tally};
     use crate::testing::samples::{
         self, NOW, allowing, blind, holds, installed, lacking, new, on_a_call, order, own, ready, refused, stale,
-        without_claude, without_internet, working,
+        without_claude, without_internet, worked, working,
     };
 
     fn doing(label: Label) -> View {
@@ -248,79 +247,103 @@ mod tests {
         page(view, &own())
     }
 
-    /// What stands between how it is and the settings.
+    fn tally_of(row: &Row) -> Option<&Tally> {
+        row.controls.iter().find_map(|control| match &control.kind {
+            Kind::Tally(tally) => Some(tally),
+            _ => None,
+        })
+    }
+
+    /// What stands between how it is and what was used, or the key to the settings.
     fn wrong(view: &View) -> Vec<Row> {
         let rows = shown(view).0.into_iter().skip(1);
-        rows.take_while(|row| row.words != "Settings").collect()
+        let is_the_key = |row: &Row| row.controls.iter().any(|control| control.name == "See options");
+        rows.take_while(|row| tally_of(row).is_none() && !is_the_key(row))
+            .collect()
     }
 
     #[test]
     fn there_is_only_this() {
-        let with = |tokens| View { tokens, ..ready() };
-        let page = shown(&with(None));
-        assert_eq!(page.words(), ["Listening", "Settings", "v1.2.3"]);
-        for name in ["Mute and unmute", "Live", "Quit Dardo"] {
+        let page = shown(&ready());
+        assert_eq!(page.words(), ["Listening", "v1.2.3"]);
+        for name in ["Mute and unmute", "Live", "See options", "Quit Dardo"] {
             assert!(page.has(name), "{name}");
         }
-        let used = Tokens {
-            input: 1_234_000,
-            cached: 1_100_000,
-            output: 34_000,
-            microdollars: 986_000,
-            unpriced: 0,
-        };
-        let used = shown(&with(Some((used, NOW))));
-        let tokens = ["Tokens today", "1.2M in, 34k out, about $0.99"];
-        assert_eq!(used.words()[1..], [&["Settings"], &tokens[..], &["v1.2.3"]].concat());
     }
 
-    /// Under all that says what was used, or alone on its plate.
+    /// Of what nobody knows there is nothing, and no hole.
     #[test]
-    fn whose_account_pays_has_the_last_line_of_the_plate() {
+    fn what_was_used_is_on_one_plate() {
         let who = "ana.fernandez.design@studio.example.com";
-        let tokens = samples::recorded().tokens;
-        let limits = samples::used_up(17);
-        let both = View {
-            tokens,
-            ..limits.clone()
-        };
-        for (view, over) in [
-            (both, vec!["Claude", "Tokens today"]),
-            (View { tokens, ..ready() }, vec!["Tokens today"]),
-            (limits, vec!["Claude"]),
+        let of = samples::paid_by;
+        let limit = || samples::used_up(17);
+        let plan = ["17%", "Renews", "Monday at 07:00"];
+        let today = ["Today", "1.2M", "IN", "34k", "OUT", "$0.99"];
+        for (view, says) in [
+            (of(who, worked(limit())), vec![&[who][..], &plan, &today]),
+            (worked(limit()), vec![&["Claude"], &plan, &today]),
+            (of(who, worked(ready())), vec![&[who], &today]),
+            (worked(ready()), vec![&today]),
+            (of(who, limit()), vec![&[who], &plan]),
+            (limit(), vec![&["Claude"], &plan]),
+            (of(who, ready()), vec![&[who]]),
             (ready(), vec![]),
         ] {
-            let without = shown(&view).0.len();
-            let rows = shown(&samples::paid_by(who, view)).0;
-            assert_eq!(rows.len(), without + 1);
-            let end = rows.iter().position(|row| row.words == who).expect("whose it is");
-            let first = end - over.len();
-            assert_eq!(rows[first..end].iter().map(|row| &*row.words).collect::<Vec<_>>(), over);
-            let gaps: Vec<_> = rows[first..=end].iter().map(|row| row.gap).collect();
-            assert!(gaps[0] == Gap::Wide && gaps[1..].iter().all(|gap| *gap == Gap::Usual));
-            assert_eq!(rows[end + 1].ground, Ground::Window, "the plate ends there");
-            // Its sign, all of it that fits, and nothing else to read, to press or to hear.
-            let only = Row {
-                service: Some(Service::Claude),
-                words: who.into(),
-                gap: rows[end].gap,
-                is_cut: true,
-                is_private: true,
-                ..Row::default()
-            };
-            assert!(rows[end] == only);
+            let page = shown(&view);
+            let says = says.concat();
+            let words = page.words();
+            assert_eq!(words[1..words.len() - 1], says);
+            let plate: Vec<&Row> = page.0.iter().filter(|row| tally_of(row).is_some()).collect();
+            assert_eq!(plate.is_empty(), says.is_empty());
+            let gaps: Vec<Gap> = plate.iter().map(|row| row.gap).collect();
+            let as_one = [Gap::Wide, Gap::Usual];
+            assert_eq!(gaps, as_one[..gaps.len()], "{says:?}");
+            // Under it is the key, and under that how one ends it.
+            let after = &page.0[1 + plate.len()..];
+            assert_eq!(after.len(), 2, "{says:?}");
+            assert!(after.iter().all(|row| row.ground == Ground::Window));
+            assert_eq!(after[0].controls[0].name, "See options");
         }
     }
 
+    /// What there is no room for is under the pointer, and is what one hears.
     #[test]
-    fn nobody_is_there_until_it_is_known_who_pays() {
-        let is_there = |view: &View| shown(view).0.iter().any(|row| row.service.is_some() || row.is_private);
-        assert!(!is_there(&samples::recorded()));
-        assert!(
-            !is_there(&samples::paid_by("", samples::recorded())),
-            "a key has no address"
+    fn whoever_waits_or_hears_it_has_all_of_it_in_words() {
+        let page = shown(&samples::paid_by("ana@example.com", worked(samples::used_up(17))));
+        let all: Vec<(&Row, &Tally)> = page.0.iter().filter_map(|row| Some((row, tally_of(row)?))).collect();
+        let [(plan, of_the_plan), (today, of_today)] = all[..] else {
+            panic!("two lines")
+        };
+        let usage = "Claude usage: 17% of this week, until Monday 07:00";
+        assert_eq!(
+            (&*plan.tip, &*of_the_plan.heard, &*of_the_plan.more),
+            (usage, usage, "")
         );
-        assert!(is_there(&samples::paid_by("ana@example.com", samples::recorded())));
+        let (used, more) = (
+            "1.2M in, 34k out, about $0.99",
+            "1.1M of what it read came from the cache.\nAt API prices. Your plan covers it.",
+        );
+        assert_eq!((&*of_today.heard, &*of_today.more), (used, more));
+        assert_eq!(today.tip, format!("{used}\n{more}"));
+    }
+
+    /// Nothing else is for the user alone, and the name of the service is for everybody.
+    #[test]
+    fn only_the_address_is_private() {
+        let private = |view: &View| {
+            let page = shown(view);
+            let all = page.0.iter().filter_map(tally_of).filter(|tally| tally.is_private);
+            all.map(|tally| (tally.service, tally.of.clone())).collect::<Vec<_>>()
+        };
+        let both = samples::recorded();
+        assert_eq!(private(&both), []);
+        assert_eq!(private(&samples::used_up(17)), []);
+        assert_eq!(private(&samples::paid_by("", both.clone())), [], "a key has no address");
+        let ana = "ana@example.com";
+        assert_eq!(
+            private(&samples::paid_by(ana, both)),
+            [(Some(Service::Claude), ana.to_owned())]
+        );
     }
 
     #[test]
@@ -331,10 +354,24 @@ mod tests {
         let view = |view: View| View { shown_in, ..view };
         let page_of = |view: &View| page(view, &own);
         let new = page_of(&view(new()));
-        assert_eq!(new.words(), ["Arrancando", "Di «abre Notas»", "Ajustes", "v1.2.3"]);
-        for name in ["Silenciar y volver a oír", "Escuchar", "Salir de Dardo"] {
+        assert_eq!(new.words(), ["Arrancando", "Di «abre Notas»", "v1.2.3"]);
+        for name in ["Silenciar y volver a oír", "Escuchar", "Ver opciones", "Salir de Dardo"] {
             assert!(new.has(name), "{name}");
         }
+        let used = page_of(&view(worked(samples::used_until(17, samples::THURSDAY))));
+        let says = [
+            "Claude",
+            "17 %",
+            "Se renueva",
+            "El jueves a las 9:30",
+            "Hoy",
+            "1,2M",
+            "IN",
+            "34k",
+            "OUT",
+            "0,99 $",
+        ];
+        assert_eq!(used.words()[1..11], says);
         let asks = page_of(&view(installed()));
         assert!(asks.has("Leer, Qué se envía"), "{:?}", asks.words());
         let blind = page_of(&view(blind()));
@@ -438,7 +475,7 @@ mod tests {
         assert_eq!((waits.words()[0], &*tip(&own)), ("Press the keys", ""));
         own.pressed("cmd+space".parse().unwrap(), &Settings::default());
         for view in [ready(), broken(Fix::Again)] {
-            assert_eq!(page(&view, &own).words()[1..3], ["macOS uses ⌘Space", "Settings"]);
+            assert_eq!(page(&view, &own).words()[1..3], ["macOS uses ⌘Space", "v1.2.3"]);
         }
 
         waits.press("Cancel", &mut own);
@@ -450,7 +487,7 @@ mod tests {
     #[test]
     fn it_leads_to_the_settings_and_to_the_end() {
         let mut own = own();
-        shown(&ready()).open("Settings", &mut own);
+        shown(&ready()).press("See options", &mut own);
         shown(&ready()).press("Quit Dardo", &mut own);
         assert!(matches!(own.todo[..], [Todo::Open(Window::Settings), Todo::Quit]));
     }
@@ -458,7 +495,7 @@ mod tests {
     /// The words of the row that opens the history, with what is beside them.
     fn told(view: &View) -> Option<(String, String, Option<Mark>)> {
         let mut rows = shown(view).0.into_iter();
-        let row = rows.find(|row| row.press.is_some() && row.sign.is_none())?;
+        let row = rows.find(|row| row.press.is_some())?;
         Some((row.words, row.note, row.mark))
     }
 
@@ -640,11 +677,7 @@ mod tests {
         own.keyboard.dictates = true;
         let problem = broken(Fix::Again).problem;
         let all = page(&View { problem, ..waits }, &own);
-        assert_eq!(
-            all.words()[1..3],
-            ["It does not work", "Settings"],
-            "one thing at a time"
-        );
+        assert_eq!(all.words()[1..3], ["It does not work", "v1.2.3"], "one thing at a time");
     }
 
     #[test]

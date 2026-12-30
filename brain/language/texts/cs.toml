@@ -112,13 +112,11 @@ read = "Přečíst"
 say_something = "Řekněte „open Notes“"
 # en: Recording your voice
 records = "Nahrává váš hlas"
-# en: Settings
-settings = "Nastavení"
+# en: See options
+see_options = "Zobrazit možnosti"
 # en: Quit
 quit = "Ukončit"
 
-# en: Tokens today
-tokens = "Tokeny dnes"
 # en: {read} in, {written} out
 tokens_used = "Čtení {read}, psaní {written}"
 # en: {read} in, {written} out, about {cost}
@@ -162,8 +160,8 @@ muted = "Sotva svítí: jsem ztlumený. Stiskněte {drawn_keys} a mluvte."
 [limits]
 # en: {percent}%
 percent = "{percent} %"
-# en: {percent}% used, {until}
-used = "Využito {percent} %, {until}"
+# en: Renews
+renews = "Obnoví se"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Využití Claude: {percent} % limitu na tento týden, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1305,6 +1303,24 @@ friday.other = "do pátku {time}"
 saturday.other = "do soboty {time}"
 # en: until Sunday {time}
 sunday.other = "do neděle {time}"
+
+[clock.at]
+# en: At {time}
+today.other = "V {time}"
+# en: Monday at {time}
+monday.other = "V pondělí v {time}"
+# en: Tuesday at {time}
+tuesday.other = "V úterý v {time}"
+# en: Wednesday at {time}
+wednesday.other = "Ve středu v {time}"
+# en: Thursday at {time}
+thursday.other = "Ve čtvrtek v {time}"
+# en: Friday at {time}
+friday.other = "V pátek v {time}"
+# en: Saturday at {time}
+saturday.other = "V sobotu v {time}"
+# en: Sunday at {time}
+sunday.other = "V neděli v {time}"
 
 [repeats]
 # en: Looking

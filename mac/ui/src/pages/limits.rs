@@ -7,7 +7,7 @@ use dardo_protocol::brain::Limit;
 
 use crate::clock::Clock;
 use crate::own::Own;
-use crate::page::{Row, line};
+use crate::page::{Count, Plan, Tally};
 
 /// Of the week.
 const WEEK: u32 = 7 * 24;
@@ -21,12 +21,25 @@ pub fn beside_the_icon(view: &View, clock: impl FnOnce() -> Clock) -> Option<(St
     Some((percent, in_words(&limit, texts, &clock())))
 }
 
-/// In the panel. All of the words have no room there: the pointer has them.
-pub fn used_now(view: &View, own: &Own) -> Option<Row> {
+/// In the panel, of whoever's plan it is. The words have no room there: they are for the pointer, and for who hears it.
+pub fn used_now(view: &View, own: &Own) -> Option<Tally> {
     let Used::So(limit) = view.used else { return None };
     let texts = &texts(view.shown_in).limits;
-    let used = texts.used(&limit.percent.to_string(), &own.clock.until(limit.until));
-    Some(line("Claude").noted(used).hinted(in_words(&limit, texts, &own.clock)))
+    let percent = Count {
+        number: texts.percent(&limit.percent.to_string()),
+        of: "",
+    };
+    let plan = Plan {
+        percent: limit.percent,
+        renews: texts.renews,
+        at: own.clock.at(limit.until),
+    };
+    Some(Tally {
+        counts: vec![percent],
+        plan: Some(plan),
+        heard: in_words(&limit, texts, &own.clock),
+        ..Tally::default()
+    })
 }
 
 /// "Claude usage: 94% of this week, until Monday 07:00".
@@ -43,17 +56,34 @@ mod tests {
     use dardo_language::Written;
 
     use super::*;
-    use crate::testing::samples::{NOW, own, ready, used_up};
+    use crate::testing::samples::{NOW, THURSDAY, own, ready, used_until, used_up};
 
     /// Beside the icon and for the pointer there, and in the panel and for the pointer
     /// there.
-    fn shown(view: &View) -> [String; 4] {
+    fn shown(view: &View) -> [String; 5] {
         let mut own = own();
         own.clock.language = view.shown_in;
         let (beside, words) = beside_the_icon(view, || own.clock).unwrap();
-        let row = used_now(view, &own).unwrap();
-        assert_eq!(row.words, "Claude");
-        [beside, words, row.note, row.tip]
+        let Tally {
+            counts, plan, heard, ..
+        } = used_now(view, &own).unwrap();
+        let [Count { number, of: "" }] = &counts[..] else {
+            panic!("only how much: {counts:?}")
+        };
+        let Plan { percent, renews, at } = plan.unwrap();
+        assert_eq!(
+            view.used,
+            Used::So(Limit {
+                percent,
+                ..limit_of(view)
+            })
+        );
+        [beside, words, number.clone(), format!("{renews}, {at}"), heard]
+    }
+
+    fn limit_of(view: &View) -> Limit {
+        let Used::So(limit) = view.used else { panic!("no limit") };
+        limit
     }
 
     #[test]
@@ -62,7 +92,7 @@ mod tests {
         let words = "Claude usage: 94% of this week, until Monday 07:00";
         assert_eq!(
             shown(&used_up(94)),
-            ["94%", words, "94% used, until Monday 07:00", words]
+            ["94%", words, "94%", "Renews, Monday at 07:00", words]
         );
         let limit = Limit {
             hours: 5,
@@ -74,18 +104,20 @@ mod tests {
             ..ready()
         };
         let words = "Claude usage: 61% of these 5 hours, until 17:04";
-        assert_eq!(shown(&hours), ["61%", words, "61% used, until 17:04", words]);
+        assert_eq!(shown(&hours), ["61%", words, "61%", "Renews, At 17:04", words]);
     }
 
     #[test]
     fn it_is_in_the_language_of_the_windows() {
         let view = View {
             shown_in: Written::of("es"),
-            ..used_up(94)
+            ..used_until(94, THURSDAY)
         };
-        let words = "Uso de Claude: 94 % de esta semana, hasta el lunes a las 7:00";
-        let used = "94 % usado, hasta el lunes a las 7:00";
-        assert_eq!(shown(&view), ["94 %", words, used, words]);
+        let words = "Uso de Claude: 94 % de esta semana, hasta el jueves a las 9:30";
+        assert_eq!(
+            shown(&view),
+            ["94 %", words, "94 %", "Se renueva, El jueves a las 9:30", words]
+        );
     }
 
     #[test]
