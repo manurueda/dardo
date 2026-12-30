@@ -667,6 +667,18 @@ mod tests {
         assert!(user.has().0.contains(&nobody), "{:?}", user.has().0);
     }
 
+    /// Another minute helps nobody there: what does stands in its words. LocalAI lacks the program that runs a model.
+    #[tokio::test]
+    async fn a_problem_of_their_own_server_is_said_in_its_words() {
+        let body =
+            r#"{"error":{"code":500,"message":"failed to load model: backend not found: llama-cpp","type":""}}"#;
+        let server = StubServer::start([Answer::status(500, body)]);
+        let (said, file) = used("localai:m", Some(&server.url("/v1")), &[]).await;
+        let says = "LocalAI did not answer as it should: HTTP 500 from 127.0.0.1: failed to load model: backend not \
+                    found: llama-cpp (500). Nothing has changed.";
+        assert_eq!((said.unwrap_err().to_string().as_str(), file.as_str()), (says, ""));
+    }
+
     /// They read what can be done about it, in the words of whoever says why nobody can think.
     #[tokio::test]
     async fn whoever_does_not_answer_yet_is_taken_and_not_called_ready() {
@@ -674,15 +686,10 @@ mod tests {
         let not_there = "vLLM has no model “m”, or has not loaded it. To see which there are, type “dardo models vllm” \
                          in a terminal.";
         for (status, body, says) in [
-            // llama.cpp reads its model, and LocalAI lacks the program that would.
+            // llama.cpp reads its model.
             (
                 503,
                 r#"{"error":{"message":"Loading model","type":"unavailable_error","code":503}}"#,
-                busy,
-            ),
-            (
-                500,
-                r#"{"error":{"code":500,"message":"backend not found: llama-cpp","type":""}}"#,
                 busy,
             ),
             (
