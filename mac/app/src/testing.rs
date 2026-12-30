@@ -14,7 +14,7 @@ use dardo_hands::{Hands, Runner, Scope, Stops, Stroke, Takeover, Tolerance, name
 use dardo_kernel::Config;
 use dardo_kernel::config::Env;
 use dardo_kernel::connection::{Connection, Message};
-use dardo_kernel::job::unless;
+use dardo_kernel::job::{Job, unless};
 use dardo_language::Texts;
 use dardo_protocol::Mode;
 use dardo_protocol::brain::{ClientEvent, Incoming, encode_brain};
@@ -78,6 +78,16 @@ async fn hands_come_through() {
         own: false,
     };
     hands.finds(String::new(), nowhere).await;
+    drop(goes_on);
+    let _ = clock.await;
+}
+
+/// It comes to its end, and soon. The thread of its hands may be the last to let go, and the clock of a test, which runs
+/// ahead when nobody else has anything to do, knows nothing of that one.
+pub async fn ends(app: Job<()>) {
+    let (goes_on, stands) = mpsc::channel::<()>();
+    let clock = spawn_blocking(move || stands.recv_timeout(Duration::from_secs(8)));
+    soon(app).await;
     drop(goes_on);
     let _ = clock.await;
 }

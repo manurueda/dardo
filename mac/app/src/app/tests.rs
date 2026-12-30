@@ -72,7 +72,7 @@ use super::letters::sent_file;
 use super::*;
 use crate::ports::{Provider, SpeechModel};
 use crate::shortcut::Shortcut;
-use crate::testing::{FakeBrain, FakeBrains, FakeDiary, FakeMac, FakeSound, LEFT, RIGHT, home, settle};
+use crate::testing::{FakeBrain, FakeBrains, FakeDiary, FakeMac, FakeSound, LEFT, RIGHT, ends, home, settle};
 use crate::view::{Status, Talk, Way};
 
 const CLAUDE: &str = "claude-code:claude-opus-5-6";
@@ -614,7 +614,7 @@ async fn it_ends_when_the_user_quits() {
     let mut world = World::ready().await;
     let Running { wishes, app, .. } = world.running.take().unwrap();
     drop(wishes);
-    timeout(Duration::from_secs(8), app).await.expect("in time");
+    ends(app).await;
     assert!(world.mac.looks_at().is_none());
 }
 

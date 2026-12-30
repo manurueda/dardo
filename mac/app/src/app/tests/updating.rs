@@ -223,7 +223,7 @@ async fn a_newer_version_begins_when_nobody_would_notice() {
     assert_eq!(after(&world, QUIET - 1).await, 0);
     assert_eq!(after(&world, 1).await, 1, "it waits for nobody to tell it so");
     let app = world.running.take().unwrap().app;
-    timeout(Duration::from_secs(8), app).await.expect("it makes room");
+    ends(app).await;
     assert!(world.mac.looks_at().is_none());
 }
 
@@ -378,7 +378,7 @@ async fn it_comes_back_as_it_was() {
     pass(&world, QUIET).await;
     assert_eq!(tick(&world).await, 1);
     let app = world.running.take().unwrap().app;
-    timeout(Duration::from_secs(8), app).await.expect("it makes room");
+    ends(app).await;
 
     world.settings = Settings::load(&settings_file(&world.places()));
     world.start();
@@ -447,6 +447,6 @@ async fn a_version_has_settled_after_a_minute_or_when_it_ends_as_it_should() {
     assert_eq!(settles(), 1);
     let Running { wishes, app, .. } = world.running.take().unwrap();
     drop(wishes);
-    timeout(Duration::from_secs(8), app).await.expect("in time");
+    ends(app).await;
     assert_eq!(settles(), 2, "they quit");
 }
