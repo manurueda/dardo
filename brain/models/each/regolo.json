@@ -5,7 +5,7 @@
     "https://docs.regolo.ai/models/features/vision/",
     "https://docs.regolo.ai/models/features/reasoning/",
     "https://github.com/regolo-ai/opencode-configs",
-    "https://api-docs.deepseek.com/guides/vision",
+    "https://github.com/NVIDIA/NOCA/pull/82",
     "https://github.com/BerriAI/litellm",
     "live 30 December"
   ],
@@ -92,6 +92,7 @@
     }
   ],
   "not_found": [
+    "which way DeepSeek points: its makers do not say it. Dardo saw it hit on the grid and often miss in pixels, and the agent of NVIDIA asks it for pixels and did well",
     "how much was used: its pages name no `stream_options`",
     "a sample of its stream: it runs LiteLLM (its answers without a key are LiteLLM's), whose form stands here",
     "in its list, which model sees: only its own program for OpenCode says it",
