@@ -17,6 +17,8 @@ use super::stage::{Stage, rect};
 const WHEN: &str = "When it listens";
 const ALWAYS: &str = "Always listening";
 const HELD: &str = "Hold Control to talk";
+/// So far it goes out of a card.
+const LIGHT: f64 = 18.0;
 
 /// The settings are open, at that page.
 fn voice(view: View, mtm: MainThreadMarker) -> Stage {
@@ -79,6 +81,10 @@ pub fn the_arrows_go_from_card_to_card_and_choose(mtm: MainThreadMarker) {
         assert!(lit == stage.named::<NSButton>(card) && only(&stage, card), "{card}");
         assert_eq!(view.settings.holds_to_talk, card == HELD);
     }
+    // The ring of the keyboard is blue as well: it goes around the one of the card.
+    let (card, ring) = (first.bounds(), first.focusRingMaskBounds());
+    assert!(ring.origin.x < card.origin.x - 2.5 && ring.max().x > card.max().x + 2.5);
+    assert!(ring.origin.y < card.origin.y - 2.5 && ring.max().y > card.max().y + 2.5);
 }
 
 pub fn who_hears_them_hears_one_choice_of_two(mtm: MainThreadMarker) {
@@ -143,7 +149,6 @@ pub fn the_ring_stands_as_one_reads(mtm: MainThreadMarker) {
         stage.window().layoutIfNeeded();
         let texts = shown_in.expect("there are texts in it").texts();
         let all = stage.named::<NSView>(texts.window.when_it_listens);
-        assert_eq!(all.visibleRect(), all.bounds(), "{code}: there is room for the light");
         let control = texts.keys.names.control;
         let [always, held] = [
             texts.first_steps.hears_always.into(),
@@ -152,6 +157,13 @@ pub fn the_ring_stands_as_one_reads(mtm: MainThreadMarker) {
         .map(|card: String| stage.named::<NSButton>(&card));
         assert_eq!(place(&always), [first, 80.0, 308.0, 242.0], "{code}");
         assert_eq!(place(&held), [then, 80.0, 308.0, 242.0], "{code}");
+        let seen = all.visibleRect();
+        for card in [&always, &held].map(|card| card.frame()) {
+            let (min, max) = (card.min(), card.max());
+            let across = min.x - LIGHT >= seen.min().x && max.x + LIGHT <= seen.max().x;
+            let down = min.y - LIGHT >= seen.min().y && max.y + LIGHT <= seen.max().y;
+            assert!(across && down, "{code}: there is room for the light");
+        }
         let (NSRect { origin, size }, whole) = (always.frame(), all.bounds().size);
         let red = |x: f64| {
             let there = [x / whole.width, (origin.y + size.height / 2.0) / whole.height];

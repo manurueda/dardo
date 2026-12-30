@@ -369,7 +369,8 @@ mod tests {
             for keys in [
                 "control+option+space",
                 "control+option+shift+cmd+space",
-                "control+option+shift+cmd+brightnessdown",
+                "control+option+shift+cmd+pagedown",
+                "control+option+shift+cmd+forwarddelete",
             ] {
                 for listen in cards(&with_keys(keys), language) {
                     let (style, lines) = laid(&listen);
