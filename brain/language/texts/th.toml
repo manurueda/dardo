@@ -154,8 +154,8 @@ microphone.short = "เปิดใช้ “ไมโครโฟน” ให�
 microphone.full = "Dardo ไม่ได้ยินเสียงคุณ ในการตั้งค่าระบบ > ความเป็นส่วนตัวและความปลอดภัย > ไมโครโฟน ให้เปิดสวิตช์ของ Dardo"
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo ใช้ได้เฉพาะแอปที่คุณเลือก"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "macOS ให้ Dardo ใช้ได้เฉพาะแอปที่คุณเลือก และสิ่งที่ Dardo พิมพ์อาจหายไป ให้อนุญาตทั้ง Mac ในการตั้งค่าระบบ > ความเป็นส่วนตัวและความปลอดภัย > System & App Protection Override หรือเปิดใช้ “ทำงานหลังหน้าต่างของฉัน” ในการตั้งค่าของ Dardo เพื่อให้ Dardo ทำงานในแอปใดแอปหนึ่งที่เลือกไว้"
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS ให้ Dardo ใช้ได้เฉพาะแอปที่คุณเลือก และสิ่งที่ Dardo พิมพ์อาจหายไป ให้อนุญาตทั้ง Mac ในการตั้งค่าระบบ > ความเป็นส่วนตัวและความปลอดภัย > System & App Protection Override หรือเปิดใช้ “ให้ฉันใช้ Mac ได้ขณะที่ Dardo ทำงาน” ในการตั้งค่าของ Dardo เพื่อให้ Dardo ทำงานในแอปใดแอปหนึ่งที่เลือกไว้"
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "Dardo ไม่รู้ว่าคุณใช้เมาส์หรือแป้นพิมพ์เมื่อไร ในการตั้งค่าระบบ > ความเป็นส่วนตัวและความปลอดภัย > การตรวจสอบสัญญาณเข้า ให้เปิดสวิตช์ของ Dardo (ไม่ใช่ของเทอร์มินัล) ถ้าสวิตช์เปิดอยู่แล้ว ให้กด - เพื่อเอา Dardo ออกจากรายการนั้น จากนั้นออกจาก Dardo แล้วเปิดอีกครั้ง"
 # en: Dardo could not stop for you
@@ -578,8 +578,8 @@ microphone = "ไมโครโฟน"
 system_default = "ค่าเริ่มต้นระบบ"
 # en: One that is not connected
 not_connected = "ไมโครโฟนที่ไม่ได้เชื่อมต่อ"
-# en: Work behind my windows
-works_behind = "ทำงานหลังหน้าต่างของฉัน"
+# en: Let me use my Mac while it works
+works_behind = "ให้ฉันใช้ Mac ได้ขณะที่ Dardo ทำงาน"
 # en: Text size of answers
 text_size = "ขนาดข้อความของคำตอบ"
 # en: Standard
@@ -612,6 +612,8 @@ in_screenshots = "แสดง Dardo ในภาพถ่ายหน้าจ�
 language = "ภาษา"
 # en: As this Mac
 as_this_mac = "เหมือน Mac เครื่องนี้"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "Dardo ทำงานหลังหน้าต่างของคุณ และบอกคุณเมื่อเสร็จ"
 
 # en: When it sends, deletes or closes
 when_it_acts = "เมื่อจะส่ง ลบ หรือปิด"
@@ -1359,6 +1361,10 @@ still = "ไม่คืบหน้า: {name}"
 which = "อันไหน"
 # en: This does not end by itself: {name}. What shall I wait for?
 endless = "สิ่งนี้ไม่จบเอง: {name} ให้รออะไร"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "{app} ไม่ตอบสนอง จึงมองไม่เห็นว่ามีอะไรทำงานอยู่ในนั้น ลองขอใหม่ในอีกสักครู่"
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "{app} ไม่ตอบสนอง จึงมองไม่เห็นว่าคืบหน้าไปถึงไหน จะลองต่อไปเรื่อยๆ"
 
 [asks]
 # en: Close this tab
@@ -1414,6 +1420,10 @@ send_money = "จะโอนเงิน"
 send_written = "จะส่งสิ่งที่เขียนในช่อง {field}"
 # en: Publish it
 publish = "จะเผยแพร่สิ่งนี้"
+# en: Send a picture of your screen
+send_screen = "จะส่งภาพหน้าจอของคุณ"
+# en: Send a picture of your screen to {who}
+send_screen_to = "จะส่งภาพหน้าจอของคุณถึง {who}"
 
 # en: Run {command}
 run = "จะเรียกใช้ {command}"
@@ -1489,6 +1499,12 @@ may_be_paid_unnamed = "Dardo กดบางอย่างไปแล้ว �
 may_run = "สิ่งนี้อาจเรียกใช้ {command}"
 # en: This was hidden in codes.
 was_hidden = "ข้อความนี้ถูกซ่อนไว้ในรหัส"
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "สิ่งนี้มาจาก {place} และไม่มีใครดูได้ว่ามันทำอะไร"
+# en: Nobody can see what it does.
+nobody_sees = "ไม่มีใครดูได้ว่าคำสั่งนี้ทำอะไร"
+# en: This was hidden in pieces.
+in_pieces = "ข้อความนี้ถูกซ่อนไว้เป็นชิ้นๆ"
 
 # en: I heard {heard}. {question}
 heard = "ได้ยินว่า {heard} {question}"
@@ -1824,6 +1840,8 @@ not_heard = "ได้ยินไม่ชัด"
 only_a_script = "โมเดลนี้แค่เล่นตามสคริปต์"
 # en: That did not work
 did_not_work = "ไม่สำเร็จ"
+# en: That has been closed since
+is_closed = "ตอนนี้ปิดไปแล้ว"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -2127,6 +2145,16 @@ none_found = "ไม่พบรายการที่มีคำเหล่
 # en: Good to know
 facts = "เรื่องน่ารู้"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says} {first}: {does}"
+# en: {says} {first}
+first = "{says} {first}"
+# en: {says}: {does}
+does = "{says}: {does}"
+# en: {first}: {does}
+alone = "{first}: {does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "พูดและสั่งหยุด"
@@ -2369,6 +2397,11 @@ from_now_on.does = "เขียนถึง Marta อย่างเป็น�
 # en: shows you all of it
 what_it_remembers.does = "แสดงทุกอย่างที่จำไว้เกี่ยวกับคุณ"
 
+# en: once you have told it who she is
+about_somebody.first = "หลังจากบอก Dardo แล้วว่าเธอเป็นใคร"
+# en: opens what it keeps about her
+about_somebody.does = "เปิดทุกอย่างที่จำไว้เกี่ยวกับเธอ"
+
 # en: after you told it
 forget_one.first = "หลังจากบอกให้จำแล้ว"
 # en: forgets just that
@@ -2452,8 +2485,15 @@ go_on.first = "หลังจากคุณสั่งหยุด"
 # en: takes up its list where it was
 go_on.does = "ทำรายการต่อจากจุดเดิม"
 
-# en: when you need your mouse
-behind_my_windows.first = "เมื่อคุณต้องใช้เมาส์"
+# en: when you need it
+behind_my_windows.first = "เมื่อคุณต้องใช้ Mac"
+# en: from now on, it is yours
+behind_my_windows.does = "จากนี้ไปจะทำงานหลังหน้าต่างของคุณ และคุณใช้ Mac ได้"
+
+# en: or the tests in the terminal
+when_it_is_over.first = "สำหรับการดาวน์โหลดหรือการทดสอบในเทอร์มินัล"
+# en: waits, and tells you how it went
+when_it_is_over.does = "รอจนเสร็จ แล้วบอกคุณว่าผลเป็นอย่างไร"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "ขอตั้งแต่สามอย่างขึ้นไป แล้วจะมีรายการบอกว่าทำถึงไหนแล้ว"
@@ -2520,6 +2560,12 @@ close_the_cards.does = "เอาสิ่งที่ Dardo แสดงไว�
 open_its_menu.says = "Shift, Command และ Space"
 # en: opens its menu, in any app
 open_its_menu.does = "เปิดเมนูของ Dardo ได้จากทุกแอป"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "AI ตัวอื่นคิดแทน Dardo ก็ได้ เลือกได้ที่หน้า “ทั่วไป”"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "Dardo พูดคำตอบออกเสียงได้ เปิดใช้ได้ที่หน้า “ทั่วไป”"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "วางตัวชี้บนการ์ด แล้วการ์ดจะไม่หายไป และคัดลอกได้"

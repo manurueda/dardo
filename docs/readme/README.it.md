@@ -40,7 +40,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 <p align="center"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/it/howphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/it/howphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/how-dark.webp"><img src="../../assets/readme/it/how-light.webp" alt="Tu lo dici, lui guarda, lui lo fa" width="720"></picture></p>
 
-<p align="center">Pensa con l’abbonamento a Claude o a ChatGPT che hai già, o con un modello tuo.</p>
+<p align="center">Pensa con l’abbonamento a Claude o a ChatGPT che hai già, con una chiave API o con un modello tuo.</p>
 
 ## Che cosa puoi dirgli
 
@@ -79,8 +79,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <tr><td>«Mostrami dov’è l’orologio»</td><td>Te lo indica, senza cliccare su nulla</td></tr>
 <tr><td rowspan="2">📋 <b>Lavori lunghi</b></td><td>«Trova un treno, mettilo nel mio calendario e avvisa Marta»</td><td>Fa le cose una dopo l’altra, e le spunta da una lista</td></tr>
 <tr><td>«Fai quello che dice questa pagina»</td><td>Legge prima tutti i passi, e spunta ognuno quando ha visto che ha funzionato</td></tr>
-<tr><td rowspan="2">⏳ <b>Ripetere</b></td><td>«Ogni 10 minuti guarda se Ana ha scritto»</td><td>Guarda da solo, e ti avvisa appena ha scritto</td></tr>
-<tr><td>«Ogni ora dimmi di alzarmi»</td><td>Te lo dice in alto sullo schermo, finché non gli dici di smettere</td></tr>
+<tr><td rowspan="2">⏳ <b>Aspettare</b></td><td>«Ogni 10 minuti guarda se Ana ha scritto»</td><td>Guarda da solo, e ti avvisa appena ha scritto</td></tr>
+<tr><td>«Avvisami quando il download è finito»</td><td>Aspetta, e ti dice com’è andata</td></tr>
 <tr><td rowspan="2">📌 <b>Ricordare</b></td><td>«Metti il latte nella mia lista»</td><td>Lo annota. La tua lista resta in piccolo in un angolo dello schermo</td></tr>
 <tr><td>«Ricordati che uso Safari»</td><td>Da lì in poi ne tiene conto</td></tr>
 <tr><td>💳 <b>Pagare</b></td><td>«Paga la bolletta dell’acqua»</td><td>Ci va, ti dice quanto costa e aspetta il tuo «sì, paga»</td></tr>
@@ -104,17 +104,17 @@ Capisce 14 lingue. «Apri Note», «scorri giù» e «premi Salva» funzionano s
 </p>
 
 <details>
-<summary>Altro: come annullare, come ti indica le cose, il suo pannello e le tue scorciatoie</summary>
+<summary>Altro: come annullare, come ti indica le cose, il suo menu e le tue scorciatoie</summary>
 <br>
 <div align="center">
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/cancel-dark.webp"><img src="../../assets/readme/it/cancel-light.webp" alt="Tre secondi per cambiare idea." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/where-dark.webp"><img src="../../assets/readme/it/where-light.webp" alt="Non lo trovi? Te lo indica." width="410"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/window-dark.webp"><img src="../../assets/readme/it/window-light.webp" alt="La sua finestra, aperta su quello che puoi dirgli: a sinistra un elenco di pagine, a destra le frasi, con quello che fa ognuna e un pulsante per provarla" width="830"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/window-dark.webp"><img src="../../assets/readme/it/window-light.webp" alt="La sua finestra, aperta su quello che puoi dirgli: a sinistra un elenco di pagine, a destra dei riquadri con quello che puoi dirgli, ognuno con un esempio" width="830"></picture>
 
-Questa finestra si apre con **Impostazioni**, nel pannello. Ci trovi quello che puoi dirgli, spesso con un pulsante per provare. Ci sono anche le tue parole, le tue scorciatoie, le novità di ogni versione e tutto quello che hai chiesto, passo per passo.
+Questa finestra si apre con **Impostazioni**, nel menu. Ci trovi quello che puoi dirgli, spesso con un pulsante per provare. Ci sono anche quello che sa di te, le novità di ogni versione e tutto quello che hai chiesto, passo per passo.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Il suo pannello: come sta, con i tasti e l’interruttore che gli spengono il microfono, che cosa è andato storto, Settings (impostazioni), quanto ha consumato di Claude e in token, e Quit (esci)" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/word-dark.webp"><img src="../../assets/readme/it/word-light.webp" alt="Basta una parola." width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Il suo menu: come sta, con i tasti e l’interruttore che gli spengono il microfono, che cosa è andato storto, Settings (impostazioni), quanto ha consumato di Claude e in token, e Quit (esci)" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/word-dark.webp"><img src="../../assets/readme/it/word-light.webp" alt="Basta una parola." width="410"></picture>
 
 Clicca sulla freccia nella barra dei menu. Vedi come sta, che cosa è andato storto e quanto ha consumato oggi. L’interruttore in alto gli spegne il microfono, e Ctrl premuto due volte fa lo stesso. Quello che sta facendo va avanti.
 
@@ -171,7 +171,7 @@ Dalla tua ultima parola fino a quando dice che è fatto. Su pagine nostre: nessu
 
 **Fa errori, e li fa con il tuo mouse.** Nella nostra prova gli sono riuscite 27 richieste a voce su 30.
 
-**Gli serve un abbonamento a pagamento a Claude.** Quello che chiedi pesa sui limiti di quell’abbonamento. Funzionano anche [altri modelli](#models), con meno di quello che hai visto qui sopra.
+**È fatto per Claude.** Tutto quello che hai visto qui sopra è stato fatto con Claude, e quello che chiedi pesa sui limiti del tuo abbonamento. Al suo posto può pensare [un altro modello](#models), ma finora gli altri sono stati provati solo con un server simulato. Uno piccolo, su un computer senza scheda grafica, non ha portato a termine nessuna delle cinque richieste a voce della prova.
 
 **Puoi soltanto parlargli.** Non c’è un posto dove scrivere. Su Windows e Linux è il contrario.
 
@@ -179,10 +179,10 @@ Dalla tua ultima parola fino a quando dice che è fatto. Su pagine nostre: nessu
 
 ## Come si installa
 
-Ti servono un Mac con chip Apple, macOS 14 o versioni successive e un abbonamento a pagamento a Claude: Pro o superiore.
+Ti servono un Mac con chip Apple, macOS 14 o versioni successive e un abbonamento a pagamento a Claude: Pro o superiore. Se non ce l’hai, può pensare [un altro modello](#models).
 
 1. [Scarica Dardo](https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip) e trascinalo in Applicazioni.
-2. Aprilo e clicca su **Consenti**. macOS ti chiede se Dardo può sentirti, cliccare e scrivere al posto tuo, e vedere il tuo schermo.
+2. Aprilo, scegli chi pensa e clicca su **Consenti**. macOS ti chiede se Dardo può sentirti, cliccare e scrivere al posto tuo, e vedere il tuo schermo.
 3. Aspetta che arrivino le sue orecchie, un modello vocale da 481 MB. Poi di’ «apri Note».
 4. Impara dov’è il freno: premi Esc due volte. Qualunque cosa stia facendo, Dardo si ferma in meno di 50 millisecondi.
 
@@ -217,9 +217,9 @@ They are in [docs/install.md](https://raw.githubusercontent.com/manurueda/dardo/
 <summary>Come si rimuove</summary>
 
 1. Se nelle sue impostazioni hai attivato **Apri al login**, disattivalo.
-2. Clicca su **Esci** nel pannello, e trascina Dardo da Applicazioni nel Cestino.
+2. Clicca su **Esci** nel menu, e trascina Dardo da Applicazioni nel Cestino.
 3. macOS ha ancora il suo nome in Impostazioni di Sistema > Privacy e sicurezza, nelle liste per il microfono, per cliccare e scrivere, e per lo schermo. Toglilo da lì, o disattivalo.
-4. Con la riga qui sotto, elimina quello che ha conservato. Nella prima cartella ci sono le sue impostazioni, la sua memoria e il modello vocale, nella seconda il registro, se ne tenevi uno, e nella terza quello che hai scritto in `config.toml`.
+4. Con la riga qui sotto, elimina quello che ha conservato. Nella prima cartella ci sono le sue impostazioni, la sua memoria e il modello vocale, nella seconda il registro, se ne tenevi uno, e nella terza quello che hai scritto in `config.toml`. Se gli hai dato una chiave, elimina anche quello che si chiama Dardo in **Accesso Portachiavi**.
 
 ```sh
 rm -rf ~/Library/Application\ Support/Dardo ~/.dardo ~/.config/dardo
@@ -233,12 +233,14 @@ Se hai aggiunto Dardo a Claude Code, `claude mcp remove dardo --scope user` lo t
 
 ## Modelli
 
-A pensare è Claude Code con Sonnet 5.6, e a scrivere quello che dici, sul tuo Mac, è Cohere Transcribe Nano. Tutto Dardo ce l’hai solo con Claude. Con un altro modello tieni premuto un tasto mentre parli, e una richiesta lunga non ha una lista sullo schermo.
+A pensare è Claude Code con Sonnet 5.6, e a scrivere quello che dici, sul tuo Mac, è Cohere Transcribe Nano. Può pensare anche un altro modello, se vede le immagini: con il tuo abbonamento a ChatGPT, con una chiave o sul tuo computer. Dardo è fatto e provato con Claude. Degli altri [si sa poco](../../docs/models.md) (in inglese), quindi dimmi come va con il tuo.
 
 <details>
 <summary>Come usare un altro modello</summary>
 
-Crea il file `~/.config/dardo/config.toml`:
+Apri **Impostazioni** e scegli chi pensa, in alto in **Generali**. Quello che manca compare sotto, per esempio una chiave o un indirizzo.
+
+Oppure scrivi questo in un terminale, qui per OpenAI, e riavvia Dardo:
 
 ```sh
 alias dardo=/Applications/Dardo.app/Contents/MacOS/Dardo
@@ -246,16 +248,16 @@ dardo key openai
 dardo use openai
 ```
 
-`provider` pensa. `live_provider` deve essere su `off` con ogni modello che non sia Claude. `stt` scrive quello che dici, in 25 lingue.
+La seconda riga ti chiede la chiave e la salva nel portachiavi, senza mostrarla. La terza dice chi pensa d’ora in poi. `dardo models` elenca tutti quelli che possono farlo, e che cosa serve a ognuno.
 
 | Hai | `dardo use` | Serve |
 |---|---|---|
 | Un abbonamento a Claude | `claude-code` | [Claude Code](https://code.claude.com), che l’app ti procura |
 | Un abbonamento a ChatGPT | `chatgpt` | [Codex CLI](https://github.com/openai/codex), con l’accesso già fatto |
-| Un modello tuo | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | Un modello che veda le immagini |
-| Una chiave API | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | `dardo serve`, il cervello senza l’app. L’app non accetta chiavi |
+| Un modello tuo | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | Un modello che veda le immagini, con una lunghezza di contesto di 20.000 o più. Con Ollama se ne occupa Dardo |
+| Una chiave API | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | La chiave, che ti chiede Dardo |
 
-Nell’app, ascoltare di continuo si chiama **Live**. Con `off`, premi Ctrl due volte e tienilo premuto mentre parli.
+Con una chiave paghi per ogni cosa che sente e non sa fare da solo. Scegli **Mentre tengo premuti i tasti** in **Generali**, e sente solo quello che dici mentre tieni premuto Ctrl: premilo due volte, e la seconda volta non lasciarlo.
 
 Con un abbonamento, Dardo avvia `claude` o `codex` come faresti tu, e non legge mai le tue credenziali. Controlla che le condizioni del tuo abbonamento lo permettano.
 
@@ -290,9 +292,9 @@ Di Skydive no: ne è [un’alternativa](#compare). Da Freefall ha preso quello c
 
 </details>
 <details>
-<summary><b>Mi costa qualcosa oltre all’abbonamento a Claude?</b></summary>
+<summary><b>Mi costa qualcosa oltre al mio abbonamento?</b></summary>
 
-No. Non c’è nemmeno un account da creare.
+No. Non c’è nemmeno un account da creare. Con una chiave paghi quello che consumi al servizio che te l’ha data.
 
 </details>
 <details>
@@ -316,7 +318,13 @@ Nell’app no. In Claude Code sì: attiva **Permetti ad altri programmi di usare
 <details>
 <summary><b>Devo tenere premuto un tasto mentre parlo?</b></summary>
 
-Con Claude no: ascolta finché non gli spegni il microfono.
+No: ascolta finché non gli spegni il microfono. Se preferisci, scegli **Mentre tengo premuti i tasti** nelle impostazioni.
+
+</details>
+<details>
+<summary><b>Può parlarmi?</b></summary>
+
+Sì, se attivi **Parla ad alta voce** nelle impostazioni. Ti legge le sue risposte e le sue domande, e tace appena parli tu.
 
 </details>
 <details>
@@ -334,7 +342,7 @@ Quattordici: italiano, inglese, spagnolo, francese, tedesco, portoghese, olandes
 <details>
 <summary><b>Si ricorda di me?</b></summary>
 
-Di quello che gli dici di ricordare: «ricordati che il mio terminale è Ghostty». «Che cosa ricordi di me?» ti mostra tutto, e «dimentica tutto» lo cancella. Sta in un file sul tuo Mac, e Claude lo legge insieme a quello che dici. Non autorizza niente: per pagare aspetta sempre te.
+Di quello che gli dici di ricordare: «ricordati che il mio terminale è Ghostty». Se qualcosa sembra valere anche per dopo, ti chiede una volta se deve ricordarlo. «Che cosa ricordi di me?» apre tutto, per cambiarlo o cancellarlo. Sta in un file sul tuo Mac, e la tua IA lo legge insieme a quello che dici. Non autorizza niente: per pagare aspetta sempre te.
 
 </details>
 <details>
@@ -356,8 +364,8 @@ C’è una prima versione di prova per tutti e due, in un terminale: tu scrivi, 
 
 Dardo parla con questi tre, e con nessun altro:
 
-- **Claude**, attraverso il tuo Claude Code: le tue parole, quando sono già testo, e immagini del tuo schermo. Ti chiede il permesso prima che parta la prima immagine.
-- **GitHub**, una volta all’ora e quando apri il pannello di Dardo: per sapere se c’è una versione più nuova.
+- **Claude**, attraverso il tuo Claude Code: le tue parole, quando sono già testo, e immagini del tuo schermo. Ti chiede il permesso prima che parta la prima immagine. Se scegli un altro modello, tutto questo lo riceve chi lo fa funzionare, e non Claude.
+- **GitHub**, una volta all’ora e quando apri il menu di Dardo: per sapere se c’è una versione più nuova.
 - **Hugging Face**, una volta: per il modello vocale.
 
 La tua voce resta sul tuo Mac. Non ci sono statistiche. Nell’app in primo piano, i campi per password, carte e codici sono neri nelle immagini, e non vengono mai letti. [La guida di riferimento](../../docs/REFERENCE.md#privacy-in-detail) (in inglese) dice tutto.

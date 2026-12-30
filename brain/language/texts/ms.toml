@@ -154,8 +154,8 @@ microphone.short = "Aktifkan Mikrofon untuk Dardo"
 microphone.full = "Dardo tidak dapat mendengar anda. Dalam Seting Sistem > Privasi & Keselamatan > Mikrofon, aktifkan Dardo."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo hanya boleh guna app pilihan anda"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "macOS hanya membenarkan Dardo menggunakan app yang anda pilih, dan apa yang ditaip oleh Dardo mungkin hilang. Benarkan Dardo menggunakan seluruh Mac dalam Seting Sistem > Privasi & Keselamatan > System & App Protection Override, atau aktifkan “Bekerja di belakang tetingkap saya” dalam seting Dardo supaya Dardo bekerja dalam salah satu app itu."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS hanya membenarkan Dardo menggunakan app yang anda pilih, dan apa yang ditaip oleh Dardo mungkin hilang. Benarkan Dardo menggunakan seluruh Mac dalam Seting Sistem > Privasi & Keselamatan > System & App Protection Override, atau aktifkan “Biarkan saya menggunakan Mac semasa Dardo bekerja” dalam seting Dardo supaya Dardo bekerja dalam salah satu app itu."
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "Dardo tidak dapat mengetahui bila anda menggunakan tetikus atau papan kekunci. Dalam Seting Sistem > Privasi & Keselamatan > Pemantauan Input, aktifkan Dardo (bukan terminal anda). Sudah aktif? Keluarkan Dardo dari situ dengan -, kemudian keluar daripada Dardo dan buka semula."
 # en: Dardo could not stop for you
@@ -578,8 +578,8 @@ microphone = "Mikrofon"
 system_default = "Lalai sistem"
 # en: One that is not connected
 not_connected = "Mikrofon yang tidak disambung"
-# en: Work behind my windows
-works_behind = "Bekerja di belakang tetingkap saya"
+# en: Let me use my Mac while it works
+works_behind = "Biarkan saya menggunakan Mac semasa Dardo bekerja"
 # en: Text size of answers
 text_size = "Saiz teks jawapan"
 # en: Standard
@@ -612,6 +612,8 @@ in_screenshots = "Tunjukkan Dardo dalam gambar dan rakaman skrin"
 language = "Bahasa"
 # en: As this Mac
 as_this_mac = "Ikut Mac ini"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "Dardo bekerja di belakang tetingkap anda dan memberitahu anda apabila selesai."
 
 # en: When it sends, deletes or closes
 when_it_acts = "Apabila menghantar, memadam atau menutup"
@@ -1359,6 +1361,10 @@ still = "Tiada kemajuan: {name}"
 which = "Yang mana?"
 # en: This does not end by itself: {name}. What shall I wait for?
 endless = "Ini tidak tamat dengan sendirinya: {name}. Apa yang perlu saya tunggu?"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "{app} tidak memberi respons, jadi saya tidak dapat melihat apa yang sedang berjalan di situ. Tunggu sebentar, kemudian minta sekali lagi."
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "{app} tidak memberi respons, jadi saya tidak dapat melihat perkembangannya. Saya terus mencuba."
 
 [asks]
 # en: Close this tab
@@ -1414,6 +1420,10 @@ send_money = "Hantar wang itu"
 send_written = "Hantar kandungan {field}"
 # en: Publish it
 publish = "Terbitkan"
+# en: Send a picture of your screen
+send_screen = "Hantar gambar skrin anda"
+# en: Send a picture of your screen to {who}
+send_screen_to = "Hantar gambar skrin anda kepada {who}"
 
 # en: Run {command}
 run = "Jalankan {command}"
@@ -1489,6 +1499,12 @@ may_be_paid_unnamed = "Saya sudah menekan sesuatu, tetapi tidak dapat memastikan
 may_run = "Ini mungkin menjalankan {command}."
 # en: This was hidden in codes.
 was_hidden = "Ini tadinya disembunyikan dalam kod."
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "Ini datang dari {place}, dan tiada sesiapa dapat melihat apa yang dilakukannya."
+# en: Nobody can see what it does.
+nobody_sees = "Tiada sesiapa dapat melihat apa yang dilakukan oleh arahan ini."
+# en: This was hidden in pieces.
+in_pieces = "Ini tadinya disembunyikan dalam bahagian yang terpisah."
 
 # en: I heard {heard}. {question}
 heard = "Saya dengar {heard}. {question}"
@@ -1824,6 +1840,8 @@ not_heard = "Saya tidak dapat mendengarnya"
 only_a_script = "Model ini hanya mengulang skrip"
 # en: That did not work
 did_not_work = "Itu tidak berjaya"
+# en: That has been closed since
+is_closed = "Itu sudah ditutup"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -2127,6 +2145,16 @@ none_found = "Tiada yang mengandungi perkataan ini"
 # en: Good to know
 facts = "Untuk pengetahuan anda"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says} {first}: {does}"
+# en: {says} {first}
+first = "{says} {first}"
+# en: {says}: {does}
+does = "{says}: {does}"
+# en: {first}: {does}
+alone = "{first}: {does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "Cakap dan hentikan"
@@ -2369,6 +2397,11 @@ from_now_on.does = "sentiasa menulis kepada Marta dengan bahasa formal"
 # en: shows you all of it
 what_it_remembers.does = "menunjukkan semua yang Dardo ingat tentang anda"
 
+# en: once you have told it who she is
+about_somebody.first = "selepas anda memberitahu Dardo siapa dia"
+# en: opens what it keeps about her
+about_somebody.does = "membuka semua yang Dardo ingat tentang dia"
+
 # en: after you told it
 forget_one.first = "selepas anda memberitahu Dardo"
 # en: forgets just that
@@ -2452,8 +2485,15 @@ go_on.first = "selepas anda menghentikannya"
 # en: takes up its list where it was
 go_on.does = "menyambung senarainya dari tempat terakhir"
 
-# en: when you need your mouse
-behind_my_windows.first = "apabila anda memerlukan tetikus"
+# en: when you need it
+behind_my_windows.first = "apabila anda memerlukan Mac"
+# en: from now on, it is yours
+behind_my_windows.does = "mulai saat itu Dardo bekerja di belakang tetingkap anda, dan anda boleh menggunakan Mac"
+
+# en: or the tests in the terminal
+when_it_is_over.first = "untuk muat turun atau ujian dalam terminal"
+# en: waits, and tells you how it went
+when_it_is_over.does = "menunggu sehingga selesai, kemudian memberitahu anda hasilnya"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "Minta tiga perkara atau lebih, dan satu senarai menunjukkan sudah sampai mana"
@@ -2520,6 +2560,12 @@ close_the_cards.does = "membuang apa yang Dardo letak di skrin"
 open_its_menu.says = "Shift, Command dan Space"
 # en: opens its menu, in any app
 open_its_menu.does = "membuka menu Dardo, dalam mana-mana app"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "AI lain boleh berfikir untuk Dardo: pilih di “Umum”"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "Dardo boleh membacakan jawapannya: aktifkan di “Umum”"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Tuding pada kad: kad itu kekal, dan boleh disalin"

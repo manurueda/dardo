@@ -159,8 +159,8 @@ microphone.short = "Dardo için Mikrofon’a izin verin"
 microphone.full = "Dardo sizi duyamıyor. Sistem Ayarları > Gizlilik ve Güvenlik > Mikrofon bölümünde Dardo’yu etkinleştirin."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo yalnızca seçtiğiniz uygulamalarda"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "macOS, Dardo’nun yalnızca seçtiğiniz uygulamaları kullanmasına izin veriyor ve Dardo’nun yazdıkları kaybolabilir. Sistem Ayarları > Gizlilik ve Güvenlik > System & App Protection Override bölümünde ona tüm Mac için izin verin ya da o uygulamalardan birinde çalışması için Dardo’nun ayarlarında “Pencerelerimin arkasında çalış” seçeneğini açın."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS, Dardo’nun yalnızca seçtiğiniz uygulamaları kullanmasına izin veriyor ve Dardo’nun yazdıkları kaybolabilir. Sistem Ayarları > Gizlilik ve Güvenlik > System & App Protection Override bölümünde ona tüm Mac için izin verin ya da o uygulamalardan birinde çalışması için Dardo’nun ayarlarında “Dardo çalışırken Mac’imi kullanmama izin ver” seçeneğini açın."
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "Dardo, fareyi ya da klavyeyi ne zaman kullandığınızı anlayamıyor. Sistem Ayarları > Gizlilik ve Güvenlik > Giriş İzleme bölümünde Dardo’yu etkinleştirin (terminalinizi değil). Zaten etkin mi? Oradan - düğmesiyle silin, sonra Dardo’dan çıkıp onu yeniden açın."
 # en: Dardo could not stop for you
@@ -587,8 +587,8 @@ microphone = "Mikrofon"
 system_default = "Sistem saptanmışı"
 # en: One that is not connected
 not_connected = "Bağlı olmayan bir mikrofon"
-# en: Work behind my windows
-works_behind = "Pencerelerimin arkasında çalış"
+# en: Let me use my Mac while it works
+works_behind = "Dardo çalışırken Mac’imi kullanmama izin ver"
 # en: Text size of answers
 text_size = "Yanıtların metin puntosu"
 # en: Standard
@@ -621,6 +621,8 @@ in_screenshots = "Dardo’yu ekran resimlerinde ve kayıtlarda göster"
 language = "Dil"
 # en: As this Mac
 as_this_mac = "Bu Mac’teki gibi"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "Pencerelerinizin arkasında çalışır ve bitince size söyler."
 
 # en: When it sends, deletes or closes
 when_it_acts = "Bir şey gönderirken, silerken ya da kapatırken"
@@ -1388,6 +1390,10 @@ still = "İlerlemiyor: {name}"
 which = "Hangisi?"
 # en: This does not end by itself: {name}. What shall I wait for?
 endless = "Bu kendiliğinden bitmez: {name}. Neyi bekleyeyim?"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "{app} yanıt vermiyor, bu yüzden orada neyin çalıştığını göremiyorum. Birazdan benden yeniden isteyin."
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "{app} yanıt vermiyor, bu yüzden işin nasıl gittiğini göremiyorum. Denemeye devam ediyorum."
 
 [asks]
 # en: Close this tab
@@ -1443,6 +1449,10 @@ send_money = "Parayı göndereceğim"
 send_written = "{field} alanında yazanı göndereceğim"
 # en: Publish it
 publish = "Bunu yayımlayacağım"
+# en: Send a picture of your screen
+send_screen = "Ekranınızın görüntüsünü göndereceğim"
+# en: Send a picture of your screen to {who}
+send_screen_to = "Ekranınızın görüntüsünü göndereceğim (alıcı: {who})"
 
 # en: Run {command}
 run = "Şunu çalıştıracağım: {command}"
@@ -1518,6 +1528,12 @@ may_be_paid_unnamed = "Bir şeye zaten bastım. Ödenip ödenmediğini bilmiyoru
 may_run = "Bu şunu çalıştırabilir: {command}."
 # en: This was hidden in codes.
 was_hidden = "Bu, kodların içine gizlenmişti."
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "Bu, {place} adresinden geliyor ve ne yaptığını kimse göremez."
+# en: Nobody can see what it does.
+nobody_sees = "Bu komutun ne yaptığını kimse göremez."
+# en: This was hidden in pieces.
+in_pieces = "Bu, parçalara bölünerek gizlenmişti."
 
 # en: I heard {heard}. {question}
 heard = "Şunu duydum: {heard}. {question}"
@@ -1875,6 +1891,8 @@ not_heard = "Bunu duyamadım"
 only_a_script = "Bu model yalnızca hazır metni yineler"
 # en: That did not work
 did_not_work = "Bu olmadı"
+# en: That has been closed since
+is_closed = "Artık açık değil"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -2190,6 +2208,16 @@ none_found = "Bu sözcüklerle hiçbir şey bulunamadı"
 # en: Good to know
 facts = "Bilmekte fayda var"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says} {first}: {does}"
+# en: {says} {first}
+first = "{says} {first}"
+# en: {says}: {does}
+does = "{says}: {does}"
+# en: {first}: {does}
+alone = "{first}: {does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "Konuş ve durdur"
@@ -2432,6 +2460,11 @@ from_now_on.does = "bundan sonra Marta’ya hep resmî bir dille yazar"
 # en: shows you all of it
 what_it_remembers.does = "hakkınızda hatırladığı her şeyi gösterir"
 
+# en: once you have told it who she is
+about_somebody.first = "Dardo’ya onun kim olduğunu söyledikten sonra"
+# en: opens what it keeps about her
+about_somebody.does = "onun hakkında hatırladıklarını açar"
+
 # en: after you told it
 forget_one.first = "ona bunu söyledikten sonra"
 # en: forgets just that
@@ -2515,8 +2548,15 @@ go_on.first = "siz onu durdurduktan sonra"
 # en: takes up its list where it was
 go_on.does = "listesine kaldığı yerden devam eder"
 
-# en: when you need your mouse
-behind_my_windows.first = "fareniz size gerektiğinde"
+# en: when you need it
+behind_my_windows.first = "Mac’iniz size gerektiğinde"
+# en: from now on, it is yours
+behind_my_windows.does = "bundan böyle pencerelerinizin arkasında çalışır, siz de Mac’inizi kullanırsınız"
+
+# en: or the tests in the terminal
+when_it_is_over.first = "bir indirme ya da terminaldeki testler için"
+# en: waits, and tells you how it went
+when_it_is_over.does = "bitene kadar bekler ve nasıl sonuçlandığını size söyler"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "Üç ya da daha çok şey isteyin: bir liste nereye geldiğini gösterir"
@@ -2583,6 +2623,12 @@ close_the_cards.does = "dardo’nun ekrana koyduğu kartları kaldırır"
 open_its_menu.says = "Shift, Command ve Boşluk"
 # en: opens its menu, in any app
 open_its_menu.does = "her uygulamada menüsünü açar"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "Dardo’nun yerine başka bir yapay zekâ düşünebilir: “Genel” sayfasında seçin"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "Yanıtlarını sesli söyleyebilir: “Genel” sayfasında açın"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "İmleci bir kartın üzerine getirin: kart kalır ve onu kopyalayabilirsiniz"

@@ -40,7 +40,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 <p align="center"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/ko/howphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/ko/howphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/how-dark.webp"><img src="../../assets/readme/ko/how-light.webp" alt="말하면, 화면을 보고, 해 줘요" width="720"></picture></p>
 
-<p align="center">생각은 이미 쓰고 있는 Claude나 ChatGPT 요금제로 해요. 직접 마련한 모델을 써도 돼요.</p>
+<p align="center">생각은 이미 쓰고 있는 Claude나 ChatGPT 요금제로 해요. API 키나 직접 마련한 모델을 써도 돼요.</p>
 
 ## 이런 걸 부탁할 수 있어요
 
@@ -79,8 +79,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <tr><td>“시계가 어디 있는지 보여 줘”</td><td>그곳을 가리켜요. 클릭은 하지 않아요</td></tr>
 <tr><td rowspan="2">📋 <b>긴 작업</b></td><td>“기차편 찾아서 캘린더에 넣고<br>Marta한테 알려 줘”</td><td>하나씩 차례대로 하고, 끝난 건 목록에서 줄을 그어요</td></tr>
 <tr><td>“이 페이지에 적힌 대로 해 줘”</td><td>먼저 단계를 모두 읽고,<br>제대로 된 걸 확인할 때마다 목록에서 줄을 그어요</td></tr>
-<tr><td rowspan="2">⏳ <b>반복</b></td><td>“10분마다 Ana한테서 연락 왔는지 봐 줘”</td><td>알아서 보고, 오면 바로 알려 줘요</td></tr>
-<tr><td>“한 시간마다 일어나라고 말해 줘”</td><td>그만하라고 할 때까지 화면 위쪽에서 알려 줘요</td></tr>
+<tr><td rowspan="2">⏳ <b>기다리기</b></td><td>“10분마다 Ana한테서 연락 왔는지 봐 줘”</td><td>알아서 보고, 오면 바로 알려 줘요</td></tr>
+<tr><td>“다운로드 끝나면 알려 줘”</td><td>기다렸다가 어떻게 됐는지 알려 줘요</td></tr>
 <tr><td rowspan="2">📌 <b>기억</b></td><td>“목록에 우유 적어 줘”</td><td>적어 둬요. 목록은 화면 구석에 작게 떠 있어요</td></tr>
 <tr><td>“내가 Safari를 쓴다는 걸 기억해 줘”</td><td>그때부터는 거기에 맞춰요</td></tr>
 <tr><td>💳 <b>결제</b></td><td>“수도 요금 내 줘”</td><td>납부 페이지로 가서 얼마인지 알려 주고,<br>“네, 결제해 주세요”를 기다려요</td></tr>
@@ -104,17 +104,17 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 </p>
 
 <details>
-<summary>더 보기: 취소하는 법, 가리키는 법, 패널, 나만의 단축어</summary>
+<summary>더 보기: 취소하는 법, 가리키는 법, 메뉴, 나만의 단축어</summary>
 <br>
 <div align="center">
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/cancel-dark.webp"><img src="../../assets/readme/ko/cancel-light.webp" alt="마음 바꿀 시간, 3초 드려요." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/where-dark.webp"><img src="../../assets/readme/ko/where-light.webp" alt="못 찾겠어요? Dardo가 가리켜요." width="410"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/window-dark.webp"><img src="../../assets/readme/ko/window-light.webp" alt="Dardo의 창. 할 수 있는 말을 모은 페이지가 열려 있어요. 왼쪽에는 페이지 목록, 오른쪽에는 할 수 있는 말이 있고, 말마다 무슨 일을 하는지와 해 보는 버튼이 있어요" width="830"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/window-dark.webp"><img src="../../assets/readme/ko/window-light.webp" alt="Dardo의 창. 할 수 있는 말을 모은 페이지가 열려 있어요. 왼쪽에는 페이지 목록, 오른쪽에는 할 수 있는 말이 타일로 놓여 있고, 타일마다 예가 하나씩 있어요" width="830"></picture>
 
-패널의 **설정**을 누르면 열려요. 할 수 있는 말이 거기 다 있고, 바로 해 볼 수 있게 버튼이 달린 것도 많아요. 가르쳐 준 단어와 단축어, 새 버전마다 달라진 점도 거기 있고, 지금까지 부탁한 일은 한 단계씩 되짚어 볼 수 있어요.
+메뉴의 **설정**을 누르면 열려요. 할 수 있는 말이 거기 다 있고, 바로 해 볼 수 있게 버튼이 달린 것도 많아요. Dardo가 여러분에 대해 아는 것과 새 버전마다 달라진 점도 거기 있고, 지금까지 부탁한 일은 한 단계씩 되짚어 볼 수 있어요.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Dardo의 패널. 지금 상태, 음소거하는 키와 스위치, 잘 안 된 일, 설정, Claude와 토큰 사용량, 종료" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/word-dark.webp"><img src="../../assets/readme/ko/word-light.webp" alt="한마디면 돼요." width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Dardo의 메뉴. 지금 상태, 음소거하는 키와 스위치, 잘 안 된 일, 설정, Claude와 토큰 사용량, 종료" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/word-dark.webp"><img src="../../assets/readme/ko/word-light.webp" alt="한마디면 돼요." width="410"></picture>
 
 메뉴 막대의 화살표를 클릭하세요. 지금 상태, 잘 안 된 일, 오늘 쓴 양이 보여요. 위쪽 스위치로 마이크를 음소거할 수 있고, Control 키를 두 번 눌러도 돼요. 하던 일은 계속해요.
 
@@ -138,7 +138,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <tr><td>마우스는 계속 내 거예요</td><td align="center"><img src="../../assets/readme/ours.svg" alt="네" width="20"></td><td align="center">일부</td><td align="center"><img src="../../assets/readme/yes.svg" alt="네" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="네" width="20"></td><td align="center"><img src="../../assets/readme/no.svg" alt="아니요" width="20"></td></tr>
 <tr><td>오픈 소스</td><td align="center"><img src="../../assets/readme/ours.svg" alt="네" width="20"></td><td align="center"><img src="../../assets/readme/no.svg" alt="아니요" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="네" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="네" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="네" width="20"></td></tr>
 <tr><td>유럽에서 쓸 수 있어요</td><td align="center"><img src="../../assets/readme/ours.svg" alt="네" width="20"></td><td align="center">일부</td><td align="center"><img src="../../assets/readme/yes.svg" alt="네" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="네" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="네" width="20"></td></tr>
-<tr><td>글로도 시킬 수 있어요</td><td align="center"><img src="../../assets/readme/no.svg" alt="아니요" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="네" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="네" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="네" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="네" width="20"></td></tr>
+<tr><td>글로 시킬 수 있어요</td><td align="center"><img src="../../assets/readme/no.svg" alt="아니요" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="네" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="네" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="네" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="네" width="20"></td></tr>
 <tr><td>Windows에서 쓸 수 있어요</td><td align="center">일부</td><td align="center"><img src="../../assets/readme/yes.svg" alt="네" width="20"></td><td align="center">일부</td><td align="center"><img src="../../assets/readme/yes.svg" alt="네" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="네" width="20"></td></tr>
 <tr><td>게임과 영상</td><td align="center"><img src="../../assets/readme/no.svg" alt="아니요" width="20"></td><td align="center"><img src="../../assets/readme/yes.svg" alt="네" width="20"></td><td align="center">일부</td><td align="center">일부</td><td align="center">일부</td></tr>
 </table>
@@ -171,7 +171,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 **실수를 해요. 그것도 여러분의 마우스로요.** 저희 테스트에서는 말로 시킨 일 30개 중 27개를 제대로 했어요.
 
-**Claude 유료 요금제가 필요해요.** 부탁한 일은 그 요금제의 사용 한도에 들어가요. [다른 모델](#models)로도 돌아가지만, 위에서 본 것 중에 안 되는 게 생겨요.
+**Claude에 맞춰 만들었어요.** 위에서 본 것은 모두 Claude로 한 거예요. 부탁한 일은 여러분 요금제의 사용 한도에 들어가요. [다른 모델](#models)에게 생각을 맡길 수도 있지만, 지금까지는 모두 진짜가 아닌 테스트용 서버로만 시험해 봤어요. 그래픽 카드가 없는 컴퓨터에서 작은 모델 하나를 돌려 봤더니, 말로 시킨 일 다섯 개 중 하나도 끝내지 못했어요.
 
 **말로만 시킬 수 있어요.** 글을 쓸 자리는 없어요. Windows와 Linux에서는 그 반대예요.
 
@@ -179,10 +179,10 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## 설치
 
-Apple Silicon이 들어 있는 Mac, macOS 14 이상, 그리고 Claude 유료 요금제(Pro 이상)가 필요해요.
+Apple Silicon이 들어 있는 Mac, macOS 14 이상, 그리고 Claude 유료 요금제(Pro 이상)가 필요해요. 요금제가 없으면 [다른 모델](#models)에게 생각을 맡길 수 있어요.
 
 1. [Dardo를 다운로드](https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip)해서 응용 프로그램 폴더로 드래그하세요.
-2. 열고 **허용**을 클릭하세요. 말을 들어도 되는지, 대신 클릭하고 입력해도 되는지, 화면을 봐도 되는지 macOS가 물어봐요.
+2. 열고, 누가 생각할지 고른 다음 **허용**을 클릭하세요. 말을 들어도 되는지, 대신 클릭하고 입력해도 되는지, 화면을 봐도 되는지 macOS가 물어봐요.
 3. 귀가 도착할 때까지 기다리세요. 481MB짜리 음성 모델이에요. 그다음 “메모 열어 줘”라고 말하세요.
 4. 브레이크를 익혀 두세요. Esc를 두 번 누르면, Dardo가 뭘 하고 있든 50밀리초도 안 돼서 멈춰요.
 
@@ -217,9 +217,9 @@ They are in [docs/install.md](https://raw.githubusercontent.com/manurueda/dardo/
 <summary>제거하기</summary>
 
 1. 설정에서 **로그인할 때 열기**를 켰다면 끄세요.
-2. 패널에서 **종료**를 클릭하고, 응용 프로그램 폴더의 Dardo를 휴지통으로 드래그하세요.
+2. 메뉴에서 **종료**를 클릭하고, 응용 프로그램 폴더의 Dardo를 휴지통으로 드래그하세요.
 3. macOS에는 아직 Dardo의 이름이 남아 있어요. 시스템 설정 > 개인정보 보호 및 보안에서 마이크 목록, 클릭과 입력 목록, 화면 목록을 열고, 거기서 빼거나 끄세요.
-4. Dardo가 저장해 둔 것은 아래 한 줄로 지우세요. 첫 번째 폴더에는 설정과 기억과 음성 모델이, 두 번째에는 기록이(남기도록 해 두었다면), 세 번째에는 `config.toml`에 쓴 내용이 들어 있어요.
+4. Dardo가 저장해 둔 것은 아래 한 줄로 지우세요. 첫 번째 폴더에는 설정과 기억과 음성 모델이, 두 번째에는 기록이(남기도록 해 두었다면), 세 번째에는 `config.toml`에 쓴 내용이 들어 있어요. API 키를 넣어 뒀다면 **키체인 접근**에서 이름이 Dardo인 항목도 삭제하세요.
 
 ```sh
 rm -rf ~/Library/Application\ Support/Dardo ~/.dardo ~/.config/dardo
@@ -233,12 +233,14 @@ Claude Code에 Dardo를 추가했다면 `claude mcp remove dardo --scope user`�
 
 ## 모델
 
-생각은 Claude Code의 Sonnet 5.6이 하고, 말은 Cohere Transcribe Nano가 Mac 안에서 받아 적어요. Dardo의 모든 걸 쓰려면 Claude여야 해요. 다른 모델을 쓰면 말하는 동안 키를 누르고 있어야 하고, 긴 부탁을 해도 화면에 목록이 뜨지 않아요.
+생각은 Claude Code의 Sonnet 5.6이 하고, 말은 Cohere Transcribe Nano가 Mac 안에서 받아 적어요. 이미지를 볼 수 있는 모델이라면 다른 모델도 생각을 맡을 수 있어요. ChatGPT 요금제로도, API 키로도, 여러분의 컴퓨터 안에서도 돼요. Dardo는 Claude에 맞춰 만들고 Claude로 시험해요. 다른 모델에 대해서는 [아직 알려진 게 거의 없으니](../../docs/models.md)(영어), 여러분의 모델로는 어떤지 알려 주세요.
 
 <details>
 <summary>다른 모델을 쓰려면</summary>
 
-`~/.config/dardo/config.toml` 파일을 만드세요.
+**설정**을 열고, **일반** 맨 위에서 누가 생각할지 골라 누르세요. API 키나 주소처럼 빠진 게 있으면 그 아래에 나와요.
+
+아니면 터미널에 이렇게 입력하고(OpenAI를 쓰는 예예요), Dardo를 다시 시작하세요.
 
 ```sh
 alias dardo=/Applications/Dardo.app/Contents/MacOS/Dardo
@@ -246,16 +248,16 @@ dardo key openai
 dardo use openai
 ```
 
-`provider`는 생각을 해요. `live_provider`는 Claude가 아닌 모델이면 꼭 off여야 해요. `stt`는 말을 글로 옮겨요. 여기 적힌 `parakeet:ultra`는 유럽의 25개 언어를 알지만 한국어는 몰라요. 한국어로 말한다면 `stt` 줄은 쓰지 마세요. 그러면 원래대로 Cohere Transcribe Nano가 받아 적어요.
+둘째 줄은 API 키를 물어보고, 화면에 보여 주지 않은 채 키체인에 저장해요. 셋째 줄은 이제부터 누가 생각할지 정해요. `dardo models`를 입력하면 생각을 맡길 수 있는 AI가 모두 나오고, 저마다 무엇이 필요한지도 나와요.
 
 | 가진 것 | `dardo use` | 필요한 것 |
 |---|---|---|
 | Claude 요금제 | `claude-code` | [Claude Code](https://code.claude.com). 앱이 받아 와요 |
 | ChatGPT 요금제 | `chatgpt` | [Codex CLI](https://github.com/openai/codex). 로그인해 두세요 |
-| 직접 마련한 모델 | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | 이미지를 볼 수 있는 모델 |
-| API 키 | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | `dardo serve`. 앱 없이 두뇌만 있는 거예요. 앱은 키를 받지 않아요 |
+| 직접 마련한 모델 | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | 이미지를 볼 수 있고 컨텍스트 길이가 20,000 이상인 모델. Ollama라면 길이는 Dardo가 맞춰요 |
+| API 키 | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | API 키. Dardo가 물어봐요 |
 
-계속 듣고 있는 걸 앱에서는 **Live**라고 불러요. `off`일 때는 Control 키를 두 번 누르되, 두 번째에는 말이 끝날 때까지 누르고 계세요.
+API 키를 쓰면, Dardo가 스스로 아는 말을 빼고는 듣는 말마다 요금이 나와요. **일반**에서 **키를 누르고 있는 동안**을 고르면, Control 키를 누른 채로 하는 말만 들어요. Control 키를 두 번 누르되, 두 번째에는 말이 끝날 때까지 누르고 계세요.
 
 요금제를 쓰면 Dardo는 `claude`나 `codex`를 손으로 실행할 때와 똑같이 실행하고, 어떻게 로그인했는지는 절대 읽지 않아요. 요금제 약관에서 허용하는지는 직접 확인하세요.
 
@@ -290,9 +292,9 @@ Skydive는 아니에요. Skydive를 [대신할 수 있는 것](#compare)이에�
 
 </details>
 <details>
-<summary><b>Claude 요금제 말고 돈이 더 드나요?</b></summary>
+<summary><b>요금제 말고 돈이 더 드나요?</b></summary>
 
-아니요. 만들어야 할 계정도 없어요.
+아니요. 만들어야 할 계정도 없어요. API 키를 쓰면, 쓴 만큼 그 서비스에 내요.
 
 </details>
 <details>
@@ -316,7 +318,13 @@ Dardo는 말로 시키려고 만들었고, 브라우저와 터미널에서도 �
 <details>
 <summary><b>말하는 동안 키를 누르고 있어야 하나요?</b></summary>
 
-Claude라면 아니에요. 음소거할 때까지 듣고 있어요.
+아니요. 음소거할 때까지 듣고 있어요. 누르고 있을 때만 듣게 하고 싶다면, 설정에서 **키를 누르고 있는 동안**을 고르세요.
+
+</details>
+<details>
+<summary><b>소리 내어 대답해 주기도 하나요?</b></summary>
+
+네. 설정에서 **소리 내어 말하기**를 켜면 대답과 질문을 읽어 줘요. 여러분이 말을 시작하면 바로 조용해져요.
 
 </details>
 <details>
@@ -334,7 +342,7 @@ Claude라면 아니에요. 음소거할 때까지 듣고 있어요.
 <details>
 <summary><b>저를 기억하나요?</b></summary>
 
-기억해 달라고 한 건 기억해요. “내 터미널은 Ghostty라고 기억해 줘”처럼요. “나에 대해 뭘 기억해?”라고 하면 전부 보여 주고, “다 잊어 줘”라고 하면 지워요. 기억은 Mac에 있는 파일 하나에 들어 있고, Claude는 여러분이 하는 말과 함께 그걸 읽어요. 그렇다고 무언가를 허락하는 건 아니에요. 결제는 여전히 여러분의 대답을 기다려요.
+기억해 달라고 한 건 기억해요. “내 터미널은 Ghostty라고 기억해 줘”처럼요. 앞으로도 계속 그럴 것 같은 말을 들으면, 기억할지 한 번 물어봐요. “나에 대해 뭘 기억해?”라고 하면 전부 열리고, 거기서 고치거나 지울 수 있어요. 기억은 Mac에 있는 파일 하나에 들어 있고, 여러분의 AI가 여러분이 하는 말과 함께 그걸 읽어요. 그렇다고 무언가를 허락하는 건 아니에요. 결제는 여전히 여러분의 대답을 기다려요.
 
 </details>
 <details>
@@ -356,8 +364,8 @@ Claude라면 아니에요. 음소거할 때까지 듣고 있어요.
 
 Dardo가 연락하는 곳은 이 셋뿐이에요.
 
-- **Claude**: 여러분의 Claude Code를 통해서, 글로 바뀐 말과 화면 이미지를 보내요. 첫 이미지를 보내기 전에 먼저 물어봐요.
-- **GitHub**: 한 시간에 한 번, 그리고 패널을 열 때. 새 버전이 있는지 봐요.
+- **Claude**: 여러분의 Claude Code를 통해서, 글로 바뀐 말과 화면 이미지를 보내요. 첫 이미지를 보내기 전에 먼저 물어봐요. 다른 모델을 고르면, Claude 대신 그 모델을 운영하는 쪽이 이걸 받아요.
+- **GitHub**: 한 시간에 한 번, 그리고 메뉴를 열 때. 새 버전이 있는지 봐요.
 - **Hugging Face**: 딱 한 번. 음성 모델을 받아 와요.
 
 목소리는 Mac에 남아요. 통계는 모으지 않아요. 맨 앞에 있는 앱의 비밀번호, 카드 정보, 인증 코드 칸은 이미지에서 검게 가려지고, 읽지도 않아요. 전부 [자세한 설명](../../docs/REFERENCE.md#privacy-in-detail)(영어)에 있어요.

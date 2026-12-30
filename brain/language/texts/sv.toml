@@ -159,8 +159,8 @@ microphone.short = "Slå på Mikrofon för Dardo"
 microphone.full = "Dardo kan inte höra dig. Slå på Dardo i Systeminställningar > Integritet och säkerhet > Mikrofon."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo får bara använda valda appar"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "macOS låter Dardo bara använda de appar du har valt, och det den skriver kan gå förlorat. Ge den tillgång till hela Macen i Systeminställningar > Integritet och säkerhet > System & App Protection Override. Eller slå på ”Arbeta bakom mina fönster” i Dardos inställningar, så arbetar den i en av de apparna."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS låter Dardo bara använda de appar du har valt, och det den skriver kan gå förlorat. Ge den tillgång till hela Macen i Systeminställningar > Integritet och säkerhet > System & App Protection Override. Eller slå på ”Låt mig använda min Mac medan Dardo arbetar” i Dardos inställningar, så arbetar den i en av de apparna."
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "Dardo märker inte när du använder musen eller tangentbordet. Slå på Dardo (inte din terminal) i Systeminställningar > Integritet och säkerhet > Övervakning av inmatning. Är den redan på? Ta bort den där med -, avsluta sedan Dardo och öppna den igen."
 # en: Dardo could not stop for you
@@ -587,8 +587,8 @@ microphone = "Mikrofon"
 system_default = "Systemförval"
 # en: One that is not connected
 not_connected = "En som inte är ansluten"
-# en: Work behind my windows
-works_behind = "Arbeta bakom mina fönster"
+# en: Let me use my Mac while it works
+works_behind = "Låt mig använda min Mac medan Dardo arbetar"
 # en: Text size of answers
 text_size = "Textstorlek i svar"
 # en: Standard
@@ -621,6 +621,8 @@ in_screenshots = "Visa Dardo i skärmavbilder och inspelningar"
 language = "Språk"
 # en: As this Mac
 as_this_mac = "Som den här Macen"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "Den arbetar bakom dina fönster och säger till när den är klar."
 
 # en: When it sends, deletes or closes
 when_it_acts = "När den skickar, raderar eller stänger något"
@@ -1388,6 +1390,10 @@ still = "Det går inte framåt: {name}"
 which = "Vilken?"
 # en: This does not end by itself: {name}. What shall I wait for?
 endless = "Det här slutar inte av sig självt: {name}. Vad ska jag vänta på?"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "{app} svarar inte, så jag kan inte se vad som pågår där. Fråga mig igen om en stund."
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "{app} svarar inte, så jag kan inte se hur det går. Jag fortsätter att försöka."
 
 [asks]
 # en: Close this tab
@@ -1443,6 +1449,10 @@ send_money = "Skicka pengarna"
 send_written = "Skicka det som står i {field}"
 # en: Publish it
 publish = "Publicera det"
+# en: Send a picture of your screen
+send_screen = "Skicka en bild av din skärm"
+# en: Send a picture of your screen to {who}
+send_screen_to = "Skicka en bild av din skärm till {who}"
 
 # en: Run {command}
 run = "Köra {command}"
@@ -1518,6 +1528,12 @@ may_be_paid_unnamed = "Jag har redan tryckt på något och vet inte om det är b
 may_run = "Det här kan köra {command}."
 # en: This was hidden in codes.
 was_hidden = "Det här var gömt i koder."
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "Det här kommer från {place}, och ingen kan se vad det gör."
+# en: Nobody can see what it does.
+nobody_sees = "Ingen kan se vad det här gör."
+# en: This was hidden in pieces.
+in_pieces = "Det här var gömt i småbitar."
 
 # en: I heard {heard}. {question}
 heard = "Jag hörde {heard}. {question}"
@@ -1875,6 +1891,8 @@ not_heard = "Det kunde jag inte höra"
 only_a_script = "Modellen spelar bara upp ett skript"
 # en: That did not work
 did_not_work = "Det gick inte"
+# en: That has been closed since
+is_closed = "Det har stängts under tiden"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -2190,6 +2208,16 @@ none_found = "Inget med de orden"
 # en: Good to know
 facts = "Bra att veta"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says} {first}: {does}"
+# en: {says} {first}
+first = "{says} {first}"
+# en: {says}: {does}
+does = "{says}: {does}"
+# en: {first}: {does}
+alone = "{first}: {does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "Prata och stoppa"
@@ -2432,6 +2460,11 @@ from_now_on.does = "skriver formellt till Marta varje gång"
 # en: shows you all of it
 what_it_remembers.does = "visar dig allt den kommer ihåg om dig"
 
+# en: once you have told it who she is
+about_somebody.first = "när du har berättat för den vem hon är"
+# en: opens what it keeps about her
+about_somebody.does = "öppnar det den vet om henne"
+
 # en: after you told it
 forget_one.first = "när du har berättat det för den"
 # en: forgets just that
@@ -2515,8 +2548,15 @@ go_on.first = "när du har stoppat den"
 # en: takes up its list where it was
 go_on.does = "fortsätter med sin lista där den var"
 
-# en: when you need your mouse
-behind_my_windows.first = "när du behöver din mus"
+# en: when you need it
+behind_my_windows.first = "när du behöver din Mac"
+# en: from now on, it is yours
+behind_my_windows.does = "från och med nu arbetar Dardo bakom dina fönster"
+
+# en: or the tests in the terminal
+when_it_is_over.first = "eller testerna i terminalen"
+# en: waits, and tells you how it went
+when_it_is_over.does = "väntar på hämtningen och berättar hur det gick"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "Be om tre saker eller fler, så visar en lista hur långt den har kommit"
@@ -2583,6 +2623,12 @@ close_the_cards.does = "tar bort det som Dardo har lagt på skärmen"
 open_its_menu.says = "Skift, Kommando och mellanslag"
 # en: opens its menu, in any app
 open_its_menu.does = "öppnar dess meny, vilken app du än är i"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "En annan AI kan tänka åt Dardo: välj den under Allmänt"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "Den kan läsa upp sina svar: slå på det under Allmänt"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Peka på ett kort: det ligger kvar, och du kan kopiera det"

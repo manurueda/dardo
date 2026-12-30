@@ -154,8 +154,8 @@ microphone.short = "“마이크”에서 Dardo를 켜 주세요"
 microphone.full = "Dardo가 말을 들을 수 없어요. 시스템 설정 > 개인정보 보호 및 보안 > 마이크에서 Dardo를 켜세요."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo는 직접 고른 앱만 쓸 수 있어요"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "macOS가 Dardo에게 허용한 건 직접 고른 앱뿐이고, Dardo가 입력한 글자가 사라질 수도 있어요. 시스템 설정 > 개인정보 보호 및 보안 > System & App Protection Override에서 Mac 전체를 허용하거나, Dardo 설정에서 “내 창 뒤에서 일하기”를 켜서 고른 앱 중 하나에서 일하게 하세요."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS가 Dardo에게 허용한 건 직접 고른 앱뿐이고, Dardo가 입력한 글자가 사라질 수도 있어요. 시스템 설정 > 개인정보 보호 및 보안 > System & App Protection Override에서 Mac 전체를 허용하거나, Dardo 설정에서 “Dardo가 일하는 동안 Mac 계속 쓰기”를 켜서 고른 앱 중 하나에서 일하게 하세요."
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "마우스나 키보드를 언제 쓰는지 Dardo가 알 수 없어요. 시스템 설정 > 개인정보 보호 및 보안 > 입력 모니터링에서 (터미널이 아니라) Dardo를 켜세요. 이미 켜져 있나요? 그러면 거기서 - 버튼으로 Dardo를 제거한 다음, Dardo를 종료했다가 다시 여세요."
 # en: Dardo could not stop for you
@@ -174,6 +174,12 @@ stopped = "Dardo가 멈췄어요"
 stopped_because.none = "Dardo가 멈췄어요. 자동으로 다시 시작돼요."
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardo가 멈췄어요. {why} 자동으로 다시 시작돼요."
+# en: {what}: {why}
+because = "{what}: {why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}. 계속 그대로면 Dardo를 종료했다가 다시 여세요."
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "{count}초 동안 다시 시도했어요. 계속해 볼게요"
 
 # en: I can't hear you: the lid is closed
 lid.short = "덮개가 닫혀서 말이 안 들려요"
@@ -272,6 +278,8 @@ notes_not_deleted = "Dardo가 자기 메모를 삭제할 수 없어요: {why}."
 diary_not_deleted = "Dardo가 일지를 삭제할 수 없어요: {why}."
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "Dardo가 예전 작업 목록을 삭제할 수 없어요: {why}."
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "보낸 데이터의 목록을 Dardo가 삭제할 수 없어요: {why}."
 
 # en: Report this
 report_it = "문제 신고"
@@ -328,6 +336,51 @@ installer_does_not_say = "설치 프로그램이 이유를 알려 주지 않아�
 says = "Claude Code의 메시지: {said}"
 # en: Claude Code does not say why.
 does_not_say = "Claude Code가 이유를 알려 주지 않아요."
+
+[who_thinks]
+# en: Who thinks
+who = "누가 생각할지"
+# en: This Mac
+this_mac = "이 Mac"
+# en: Your server
+your_server = "내 서버"
+# en: Others
+others = "다른 AI"
+# en: Choose who thinks.
+choose = "누가 생각할지 고르세요."
+# en: Choose
+choose_one = "고르기"
+
+# en: Needs a paid Claude plan
+needs_claude = "Claude 유료 요금제가 필요해요"
+# en: Needs Codex, from OpenAI
+needs_codex = "OpenAI의 Codex가 필요해요"
+# en: Needs Ollama
+needs_ollama = "Ollama가 필요해요"
+# en: Get it
+get_it = "받기"
+# en: Your browser did not open. The page is {page}
+no_browser = "브라우저가 열리지 않았어요. 페이지 주소: {page}"
+# en: With your {name} plan
+with_plan = "내 {name} 요금제로"
+
+# en: Paste your {name} key
+paste_key = "{name} API 키 붙여넣기"
+# en: That key does not work. Paste another
+wrong_key = "이 키는 안 돼요. 다른 키를 넣으세요"
+# en: Create one
+make_key = "키 만들기"
+# en: Address of your server
+address = "내 서버 주소"
+# en: No answer. Check the address
+no_answer = "응답이 없어요. 주소를 확인하세요"
+# en: Which model?
+which_model = "어떤 모델을 쓸까요?"
+
+# en: Find another
+find_another = "다른 AI 찾기"
+# en: None is called that
+none_found = "그런 이름은 없어요"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -421,6 +474,14 @@ steps_of_a_note = "할 일이 차례로 적힌 메모를 열고 “이 메모에
 # en: Press {drawn_keys} to talk
 to_talk = "말하려면 {drawn_keys} 누르세요"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "익명 사용 데이터 보내기(목소리, 화면, 글은 제외)"
+# en: Done
+done = "완료"
+# en: Thank you. Change it in **Settings**.
+thanks = "고마워요. **설정**에서 바꿀 수 있어요."
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "화면도 목소리도 이 Mac을 벗어나지 않아요."
@@ -432,6 +493,8 @@ while_live = "듣기가 켜져 있는 동안 Dardo가 {to}에 보내는 것: {wh
 when_asked = "무언가를 부탁하면 Dardo가 {to}에 보내는 것: {what}."
 # en: Your voice stays on this Mac.
 voice_stays = "목소리는 이 Mac을 벗어나지 않아요."
+# en: Dardo sends {what} to {to}.
+sends = "Dardo가 {to}에 보내는 것: {what}."
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "Dardo는 한 시간에 한 번쯤 GitHub에 새 버전이 있는지 묻고, 만든 사람이 서명한 것만 받아요."
 
@@ -503,14 +566,20 @@ search_history = "기록 검색"
 # en: Back
 back = "뒤로"
 
+# en: When it listens
+when_it_listens = "언제 들을지"
+# en: All the time
+all_the_time = "항상"
+# en: While I hold the keys
+while_i_hold = "키를 누르고 있는 동안"
 # en: Microphone
 microphone = "마이크"
 # en: System default
 system_default = "시스템 기본"
 # en: One that is not connected
 not_connected = "연결되지 않은 마이크"
-# en: Work behind my windows
-works_behind = "내 창 뒤에서 일하기"
+# en: Let me use my Mac while it works
+works_behind = "Dardo가 일하는 동안 Mac 계속 쓰기"
 # en: Text size of answers
 text_size = "대답 글자 크기"
 # en: Standard
@@ -543,6 +612,8 @@ in_screenshots = "스크린샷과 화면 기록에 Dardo 표시"
 language = "언어"
 # en: As this Mac
 as_this_mac = "이 Mac과 같게"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "내 창 뒤에서 일하고, 다 되면 알려 줘요."
 
 # en: When it sends, deletes or closes
 when_it_acts = "보내거나 지우거나 닫을 때"
@@ -585,6 +656,31 @@ what_is_sent = "보내는 내용"
 read = "읽기"
 # en: Read what is sent
 read_what_is_sent = "보내는 내용 읽기"
+# en: Send anonymous usage data
+usage = "익명 사용 데이터 보내기"
+# en: The data that was sent
+was_sent = "보낸 데이터"
+# en: See
+see = "보기"
+# en: See the data that was sent
+see_what_was_sent = "보낸 데이터 보기"
+
+# en: Data sent
+sent = "보낸 데이터"
+# en: An example
+for_example = "예시"
+# en: Something you asked for, done
+got_done = "부탁한 일: 완료"
+# en: Something you asked for, not done
+failed = "부탁한 일: 실패"
+# en: Something you asked for, stopped
+was_stopped = "부탁한 일: 중단"
+# en: Something you asked for, with a question
+had_a_question = "부탁한 일: 질문으로 끝남"
+# en: Dardo was open
+was_there = "Dardo가 열려 있었어요"
+# en: What you wrote to Dardo
+from_them = "Dardo에게 쓴 글"
 
 # en: When I say {says}, {means}
 when_i_say = "{says} 하고 말하면 {means}"
@@ -729,6 +825,8 @@ twice = "{key} 두 번"
 
 # en: Mute and unmute
 mutes = "음소거와 해제"
+# en: Hold to talk
+holds = "누른 채로 말하기"
 # en: Other keys…
 others = "다른 키…"
 # en: Press {drawn_keys}
@@ -739,6 +837,12 @@ cancel = "취소"
 how_with_control = "Control 키를 두 번 누르면 음소거되고, 다시 두 번 누르면 해제돼요. 음소거한 채로 한 가지만 부탁하려면 두 번째에 키를 누른 채로 말하세요."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "{keys} 키를 누르면 음소거되고, 한 번 더 누르면 해제돼요. 음소거한 채로 한 가지만 부탁하려면 키를 누른 채로 말하세요."
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "Control 키를 두 번 누르고, 두 번째에 누른 채로 말하세요."
+# en: Press {keys} and hold to talk.
+how_to_hold = "{keys} 키를 누른 채로 말하세요."
+# en: Press {drawn_keys} and hold to talk
+to_hold = "{drawn_keys} 누른 채로 말하세요"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "스페이스 바나 글자 같은 다른 키를 함께 누르세요."
@@ -1048,6 +1152,8 @@ erased = "그림 하나를 지웠어요"
 cleared = "그림을 모두 지웠어요"
 # en: Wrote a report on GitHub, for you to send
 reported = "GitHub에 신고 글을 써 두었어요. 보내는 건 직접 하세요"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "Dardo를 만드는 사람들에게 보낼 글을 써 두었어요. 보내는 건 직접 하세요"
 
 # en: Wrote what is no command: {line}
 no_command = "명령이 아닌 것을 썼어요: {line}"
@@ -1198,6 +1304,67 @@ send_each_so = "{text} 메시지를 {who}에게 {app}에서, {what} 상태가 �
 go_on.other = "{text} 메시지를 {who}에게 {app}에서 {count}번 보냈어요. 묻지 않고 계속 보낼까요?"
 # en: a text about {what}
 new_words = "{what}에 대한"
+# en: To {who}
+card_to = "받는 사람: {who}"
+# en: Every {time} without asking, until you stop it.
+card_on = "직접 멈출 때까지 {time}마다, 묻지 않고 보내요."
+# en: Every {time} without asking, until {end}.
+card_until.other = "{end}까지 {time}마다, 묻지 않고 보내요."
+# en: Every {time} without asking, until {what}.
+card_until_so = "{what} 상태가 될 때까지 {time}마다, 묻지 않고 보내요."
+# en: {count} times, every {time}, without asking.
+card_times.other = "{time}마다 총 {count}번, 묻지 않고 보내요."
+# en: Without asking, once I see {what}.
+card_once_so = "{what} 상태가 되면, 묻지 않고 한 번 보내요."
+# en: Without asking, each time I see {what}.
+card_each_so = "{what} 상태가 될 때마다, 묻지 않고 보내요."
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "메시지 {count}개를 보내고 나면, 계속할지 물어볼게요."
+# en: Send it?
+card_asks = "보낼까요?"
+# en: I have sent it {count} times.
+card_sent.other = "{count}번 보냈어요."
+# en: Go on without asking?
+card_goes_on = "묻지 않고 계속 보낼까요?"
+# en: A text about {what}
+card_new_words = "{what}에 대한 메시지"
+
+# en: Waiting
+watches = "대기"
+# en: I tell you when the download is done
+waits_download = "다운로드가 끝나면 알려 드릴게요"
+# en: I tell you when the tests are done
+waits_tests = "테스트가 끝나면 알려 드릴게요"
+# en: I tell you when {name} is done
+waits = "{name} 작업이 끝나면 알려 드릴게요"
+# en: {waits}. Then: {then}
+and_then = "{waits}. 그다음: {then}"
+# en: The download is done
+over_download = "다운로드가 끝났어요"
+# en: The tests are done
+over_tests = "테스트가 끝났어요"
+# en: {name} is done
+over = "{name} 작업이 끝났어요"
+# en: It is over
+is_over = "끝났어요"
+# en: It ended with an error: {name}
+failed = "오류가 나서 끝났어요: {name}"
+# en: It was stopped before its end: {name}
+cut_short = "끝나기 전에 중단됐어요: {name}"
+# en: It is over: {name}
+ended = "끝났어요: {name}"
+# en: It is done, or it asks you something: {name}
+rests = "끝났거나, 뭔가 묻고 있어요: {name}"
+# en: It is stuck: {name}
+still = "더 나아가지 못하고 있어요: {name}"
+# en: Which one?
+which = "어느 것인가요?"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "이건 저절로 끝나지 않아요: {name}. 무엇을 기다릴까요?"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "{app} 앱이 응답하지 않아서, 거기서 무엇이 진행 중인지 볼 수 없어요. 잠시 뒤에 다시 부탁해 주세요."
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "{app} 앱이 응답하지 않아서, 어디까지 됐는지 볼 수 없어요. 계속 확인해 볼게요."
 
 [asks]
 # en: Close this tab
@@ -1253,6 +1420,10 @@ send_money = "송금할게요"
 send_written = "{field}에 적힌 내용을 보낼게요"
 # en: Publish it
 publish = "이걸 게시할게요"
+# en: Send a picture of your screen
+send_screen = "화면 전체 이미지를 보낼게요"
+# en: Send a picture of your screen to {who}
+send_screen_to = "{who}에게 화면 전체 이미지를 보낼게요"
 
 # en: Run {command}
 run = "{command} 실행할게요"
@@ -1328,6 +1499,12 @@ may_be_paid_unnamed = "이미 무언가를 눌렀는데, 결제가 됐는지 알
 may_run = "이렇게 하면 {command} 명령이 실행될 수 있어요."
 # en: This was hidden in codes.
 was_hidden = "이 내용은 코드로 숨겨져 있었어요."
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "실행할 내용은 {place}에서 오고, 무엇을 하는지 아무도 알 수 없어요."
+# en: Nobody can see what it does.
+nobody_sees = "무엇을 하는지 아무도 알 수 없어요."
+# en: This was hidden in pieces.
+in_pieces = "이 내용은 여러 조각으로 나뉘어 숨겨져 있었어요."
 
 # en: I heard {heard}. {question}
 heard = "{heard}, 이렇게 들었어요. {question}"
@@ -1637,6 +1814,11 @@ nothing_failed = "잘못된 것이 없어서 아무것도 보내지 않아요."
 # en: It’s public. Read it, then press Create.
 read_the_report = "누구나 볼 수 있는 글이에요. 읽어 본 다음 “Create” 버튼을 누르세요."
 
+# en: Send to Dardo
+send_to_dardo = "Dardo에 보내기"
+# en: Sent. Thanks.
+sent_to_dardo = "보냈어요. 고마워요."
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "너무 오래 걸려서 그만뒀어요"
@@ -1658,6 +1840,8 @@ not_heard = "알아듣지 못했어요"
 only_a_script = "이 모델은 대본만 재생해요"
 # en: That did not work
 did_not_work = "잘 안 됐어요"
+# en: That has been closed since
+is_closed = "그건 그사이에 닫혔어요"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1675,6 +1859,8 @@ no_sign_in = "{name}에 로그인되어 있지 않아요. 터미널에 {command}
 
 # en: {name} needs a key.
 no_key = "{name}에는 API 키가 필요해요."
+# en: Give it one in the settings, under {page}.
+give_key = "설정의 “{page}”에서 API 키를 입력하세요."
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "터미널에 {command} 명령을 입력한 다음 Dardo를 다시 시작하세요."
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1719,6 +1905,8 @@ no_room = "Dardo가 전하는 내용이 {model} 모델에 다 들어가지 않�
 more_room = "모델을 실행하는 프로그램에서 컨텍스트 길이를 20,000 이상으로 정하고 모델을 다시 불러오세요."
 # en: To see which there are, type {command} in a terminal.
 see_models = "어떤 모델이 있는지 보려면 터미널에 {command} 명령을 입력하세요."
+# en: Take another one in the settings, under {page}.
+take_another = "설정의 “{page}”에서 다른 모델을 고르세요."
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "{name}에는 이미지를 받는 모델이 없는데, Dardo는 모델에게 화면을 보여 줘야 해요."
 # en: To get one, type {command} in a terminal.
@@ -1730,6 +1918,8 @@ write_model = "{name}에서는 쓸 수 있는 모델의 목록을 알려 주지 
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name}에는 주소가 필요해요(예: {example})."
+# en: Write it in the settings, under {page}.
+give_address = "설정의 “{page}”에서 주소를 입력하세요."
 # en: That is no address. One looks like {example}.
 is_no_address = "이건 주소가 아니에요. 올바른 주소를 입력하세요(예: {example})."
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1771,6 +1961,9 @@ not_kept = "{name}에서 대답은 오는데, Dardo가 이 설정을 저장하�
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "{name}에서는 단계마다 대화 전체의 요금이 다시 나와요."
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "Dardo는 생각할 때 {name} 프로그램을 써요. {plan} 요금제 계정으로 로그인하세요."
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1853,6 +2046,8 @@ erase = "이 그림 지우기"
 erase_in_window = "이 창의 그림 지우기"
 # en: Erase all drawings
 erase_all = "모든 그림 지우기"
+# en: Opens your browser, where you sign in
+opens_sign_in = "브라우저를 열어요. 로그인은 거기서 하세요"
 
 [spoken]
 # en: Dardo: {says}
@@ -1950,6 +2145,16 @@ none_found = "이 말이 들어 있는 것이 없어요"
 # en: Good to know
 facts = "알아 두면 좋은 점"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says}({first}): {does}"
+# en: {says} {first}
+first = "{says}({first})"
+# en: {says}: {does}
+does = "{says}: {does}"
+# en: {first}: {does}
+alone = "{first}, {does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "말하기와 멈추기"
@@ -1965,6 +2170,10 @@ stop.hears = "멈춰"
 
 # en: Control twice
 hold_them.says = "Control 두 번"
+# en: and hold while you talk
+hold_them.first = "말하는 동안 누른 채로"
+# en: it hears nothing else
+hold_them.does = "그 밖의 말은 듣지 않아요"
 
 # en: Cancel
 cancel.says = "취소해 주세요"
@@ -1977,11 +2186,15 @@ cancel.does = "보내지도, 삭제하지도, 결제하지도 않아요"
 yes.says = "네"
 # en: when it asks you
 yes.first = "Dardo가 물어볼 때"
+# en: does it. “Go on” works, too
+yes.does = "그대로 해요. “계속해 줘”도 돼요"
 
 # en: Yes to all
 yes_to_all.says = "전부 다 해도 돼"
 # en: when it asks too much
 yes_to_all.first = "너무 많이 물어볼 때"
+# en: asks no more for that request
+yes_to_all.does = "그 부탁에 대해서는 더 묻지 않아요"
 # en: Delete “April invoice”
 yes_to_all.asks = "“4월 청구서”를 삭제할게요"
 
@@ -1989,6 +2202,8 @@ yes_to_all.asks = "“4월 청구서”를 삭제할게요"
 done.says = "다 했어요"
 # en: when it shows you what only you can do
 done.first = "본인만 할 수 있는 일을 보여 줄 때"
+# en: goes on from there
+done.does = "거기서부터 이어서 해요"
 
 # en: Stop listening
 stop_listening.says = "마이크 꺼 줘"
@@ -2011,6 +2226,9 @@ report.does = "무엇이 잘못됐는지 신고 글을 써 둬요. 보내는 건
 
 # en: Just talk: it listens from the start
 just_talk.does = "그냥 말하세요. 처음부터 듣고 있어요"
+
+# en: Hold the keys that mute it to say just one thing
+one_thing.does = "음소거 키를 누른 채로 말하면 한 가지만 부탁할 수 있어요"
 
 # en: It can listen only while you hold the keys: see General
 only_the_keys.does = "키를 누르고 있는 동안만 듣게 할 수 있어요. “일반”에서 골라 보세요"
@@ -2041,6 +2259,8 @@ open_an_app.does = "이미 열려 있으면 그리로 가요"
 
 # en: Open wikipedia.org
 open_a_page.says = "wikipedia.org 열어 줘"
+# en: goes to its tab, if it is open already
+open_a_page.does = "이미 열려 있으면 그 탭으로 가요"
 
 # en: Go to the Budget tab
 go_to_a_tab.says = "예산 탭으로 가 줘"
@@ -2095,11 +2315,15 @@ go_through_tabs.does = "하나씩 넘기며 보여 줘요"
 other_window.says = "다른 창으로 가 줘"
 # en: with two windows of an app
 other_window.first = "한 앱에 창이 두 개일 때"
+# en: switches between them
+other_window.does = "두 창 사이를 오가요"
 
 # en: Press Save
 press_a_button.says = "저장 눌러 줘"
 # en: where there is one
 press_a_button.first = "저장 버튼이 있을 때"
+# en: works for any button or menu, by its name
+press_a_button.does = "버튼이든 메뉴든 이름을 말하면 눌러요"
 
 [learn.messages]
 # en: Messages
@@ -2118,9 +2342,13 @@ tell_somebody.announces = "민지에게 “늦을 것 같아”를 보낼게요"
 answer.says = "준호한테 목요일에 만나자고 답장해 줘"
 # en: with his message in front
 answer.first = "준호의 메시지가 앞에 있을 때"
+# en: writes it like that, in that chat
+answer.does = "그 채팅에 그렇게 써요"
 
 # en: Write to Ana, but ask me first
 ask_me_first.says = "민지한테 메시지 쓰고, 보내기 전에 물어봐 줘"
+# en: waits for your yes, and works with anything you ask for
+ask_me_first.does = "“네”라고 할 때까지 기다려요. 무슨 부탁에든 쓸 수 있어요"
 
 # en: Write to each of these people
 write_to_each.says = "이 사람들 모두에게 메시지 써 줘"
@@ -2147,6 +2375,8 @@ title = "쓰기"
 write_for_me.says = "장보기 목록 써 줘"
 # en: where you can write
 write_for_me.first = "글을 쓸 수 있는 곳에서"
+# en: writes the text for you
+write_for_me.does = "글을 대신 써 줘요"
 # en: Milk, bread, coffee, tomatoes
 write_for_me.types = "우유, 빵, 커피, 토마토"
 
@@ -2161,17 +2391,25 @@ dictate.does = "말한 그대로 입력해요. 2분까지 말할 수 있어요"
 add_to_it.says = "전화할게요라고 덧붙여 줘"
 # en: where you wrote something
 add_to_it.first = "뭔가 써 둔 곳에서"
+# en: puts it after that
+add_to_it.does = "그 뒤에 이어서 써요"
 
 # en: Send it
 send_it.says = "이거 보내 줘"
 # en: after you dictated something
 send_it.first = "말로 글을 입력한 뒤에"
+# en: sends it at once
+send_it.does = "바로 보내요"
 
 # en: Undo
 undo.says = "되돌려 줘"
+# en: “copy this” and “paste” work, too
+undo.does = "“복사해 줘”, “붙여넣어 줘”도 돼요"
 
 # en: Press enter
 press_a_key.says = "엔터 눌러 줘"
+# en: or any other key
+press_a_key.first = "다른 키도 돼요"
 
 # en: In a form it knows what a list says, even one that looks empty
 reads_lists.does = "양식의 선택 목록이 비어 보여도, 뭐라고 되어 있는지 알아요"
@@ -2189,6 +2427,8 @@ on_my_screen.answers = "유나 씨가 보낸 메일이에요. 목요일 점심 �
 
 # en: When is lunch with Marta?
 when_is.says = "유나 씨랑 점심 언제야?"
+# en: if it is in your calendar
+when_is.first = "캘린더에 있으면"
 # en: looks it up, and tells you
 when_is.does = "찾아보고 알려 줘요"
 
@@ -2206,6 +2446,8 @@ show_me.does = "그 자리를 가리키기만 하고, 클릭하지는 않아요"
 
 # en: Scroll down
 scroll.says = "아래로 스크롤해 줘"
+# en: “a bit more” and “back to the top” work, too
+scroll.does = "“조금 더 내려 줘”, “맨 위로 가 줘”도 돼요"
 
 # en: Go to the part about prices
 go_to_a_part.says = "가격 부분으로 가 줘"
@@ -2216,6 +2458,8 @@ go_to_a_part.does = "“다음 항목”이라고 하면 그다음으로 가요"
 
 # en: Click the first link
 first_link.says = "첫 번째 링크 클릭해 줘"
+# en: or any other, by its name
+first_link.first = "다른 링크도 이름을 말하면 돼요"
 
 # en: Go back
 go_back.says = "뒤로 가 줘"
@@ -2231,12 +2475,17 @@ again.first = "그 직후에"
 # en: repeats the last scroll, volume or brightness
 again.does = "방금 한 스크롤, 음량, 밝기 조절을 한 번 더 해요"
 
+# en: In the app in front, the AI sees no passwords, cards or codes
+sees_no_secrets.does = "앞에 있는 앱의 비밀번호, 카드 번호, 인증번호는 AI에게 보이지 않아요"
+
 [learn.mac]
 # en: Your Mac
 title = "내 Mac"
 
 # en: Turn on Night Shift
 settings_of_the_mac.says = "Night Shift 켜 줘"
+# en: or any other setting of your Mac
+settings_of_the_mac.first = "Mac의 다른 설정도 돼요"
 # en: Night Shift is on.
 settings_of_the_mac.answers = "Night Shift를 켰어요."
 
@@ -2249,11 +2498,15 @@ turn_on_a_switch.does = "꺼져 있으면 스위치를 눌러요"
 
 # en: Louder
 louder.says = "소리 크게 해 줘"
+# en: “quieter” and “mute the sound” work, too
+louder.does = "“소리 작게 해 줘”, “소리 꺼 줘”도 돼요"
 
 # en: Pause the music
 pause_the_music.says = "음악 멈춰 줘"
 # en: while it plays
 pause_the_music.first = "음악이 나오고 있을 때"
+# en: “next song” and “previous song” work, too
+pause_the_music.does = "“다음 곡”, “이전 곡”도 돼요"
 
 # en: More brightness
 brightness.says = "화면 밝게 해 줘"
@@ -2268,9 +2521,13 @@ title = "파일"
 
 # en: Open the Downloads folder
 open_a_folder.says = "다운로드 폴더 열어 줘"
+# en: or any other folder
+open_a_folder.first = "다른 폴더도 돼요"
 
 # en: Tidy Downloads in the background
 in_the_background.says = "뒤에서 다운로드 폴더 정리해 줘"
+# en: works on it, and you keep the mouse
+in_the_background.does = "일하는 동안에도 마우스는 내가 쓸 수 있어요"
 
 # en: Press Export as PDF
 press_in_a_menu.says = "PDF로 내보내기 눌러 줘"
@@ -2286,6 +2543,8 @@ take_a_picture.does = "화면을 이미지로 저장해요"
 
 # en: Copy the screen
 copy_the_screen.says = "화면 복사해 줘"
+# en: copies a picture of it, ready to paste
+copy_the_screen.does = "화면 이미지를 복사해요. 바로 붙여넣을 수 있어요"
 
 [learn.list]
 # en: Your list
@@ -2293,6 +2552,8 @@ title = "내 목록"
 
 # en: Put milk on my list
 put_on_the_list.says = "내 목록에 우유 추가해 줘"
+# en: puts it among what you have to do
+put_on_the_list.does = "내 할 일에 넣어 둬요"
 # en: Call Marta / Book the train / Buy milk
 put_on_the_list.to_do = "유나 씨에게 전화하기 / 기차 예매하기 / 우유 사기"
 
@@ -2303,6 +2564,13 @@ what_is_on_it.does = "전부 보여 줘요"
 
 # en: I have the milk
 take_off_the_list.says = "우유 샀어"
+# en: if it is on your list
+take_off_the_list.first = "내 목록에 있을 때"
+# en: takes it off
+take_off_the_list.does = "거기서 빼요"
+
+# en: The first thing on your list stays small in the corner, and a click opens it
+in_the_corner.does = "내 목록의 첫 번째 일이 화면 구석에 작게 남아 있고, 클릭하면 열려요"
 
 [learn.remember]
 # en: Remember
@@ -2310,6 +2578,8 @@ title = "기억하기"
 
 # en: Remember that I use Safari
 remember.says = "내가 Safari 쓴다는 걸 기억해 줘"
+# en: or anything it should know
+remember.first = "알아 두었으면 하는 것은 뭐든지"
 # en: goes by that from then on
 remember.does = "그때부터는 거기에 맞춰요"
 # en: I will remember it: you use Safari.
@@ -2324,6 +2594,13 @@ from_now_on.does = "매번 그렇게 해요"
 what_it_remembers.says = "나에 대해 뭘 기억하고 있어?"
 # en: shows you all of it
 what_it_remembers.does = "전부 보여 줘요"
+
+# en: What do you know about Marta?
+about_somebody.says = "유나 씨에 대해 뭘 알고 있어?"
+# en: once you have told it who she is
+about_somebody.first = "누구인지 알려 준 뒤에"
+# en: opens what it keeps about her
+about_somebody.does = "유나 씨에 대해 기억하는 것을 열어요"
 
 # en: Forget that I use Safari
 forget_one.says = "내가 Safari 쓴다는 건 잊어 줘"
@@ -2341,9 +2618,15 @@ forget_all.does = "먼저 물어보고, 전부 잊어요"
 
 # en: Learn Siobhan
 learn_a_name.says = "혜윤이라는 이름 외워 줘"
+# en: or any name that you use
+learn_a_name.first = "자주 쓰는 이름은 뭐든지"
+# en: hears it, and spells it right
+learn_a_name.does = "잘 알아듣고 맞게 써요"
 
 # en: When I say mail, open Gmail
 shortcut.says = "메일 하고 말하면 Gmail 열어 줘"
+# en: after that, just say “mail”
+shortcut.does = "그다음부터는 “메일”이라고만 하면 돼요"
 
 # en: It keeps only what you tell it yourself
 only_what_you_say.does = "내가 직접 말해 준 것만 기억해요"
@@ -2351,8 +2634,8 @@ only_what_you_say.does = "내가 직접 말해 준 것만 기억해요"
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "비밀번호, 인증번호, 키, 카드 번호는 절대 기억하지 않아요"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "기억한 것은 이 Mac의 파일에 있어요. 무언가를 부탁하면 함께 Claude에 보내요"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "기억한 것은 이 Mac의 파일에 있어요. 무언가를 부탁하면 함께 AI에 보내요"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "기억했다고 해서 허락한 것은 아니에요. 결제하기 전에는 그래도 물어봐요"
@@ -2374,6 +2657,8 @@ buy.pays = "14,900원 / 카페 노라"
 buy_it.says = "이거 사 줘"
 # en: at the last button of a shop
 buy_it.first = "주문의 마지막 버튼이 있는 화면에서"
+# en: a card shows how much it is, and in which shop
+buy_it.does = "얼마인지, 어느 가게인지 카드로 보여 줘요"
 
 # en: Yes, pay
 yes_pay.says = "네, 결제해 주세요"
@@ -2388,6 +2673,9 @@ pay_nothing.says = "취소해 주세요"
 pay_nothing.first = "결제할지 물어볼 때"
 # en: pays nothing, and stops there
 pay_nothing.does = "아무것도 결제하지 않고, 거기서 멈춰요"
+
+# en: “Yes to all” pays nothing: it asks all the same
+not_with_the_rest.does = "“전부 다 해도 돼”로는 결제하지 않아요. 결제는 그래도 물어봐요"
 
 # en: If the price changes while it waits, it asks again
 price_changes.does = "기다리는 동안 금액이 바뀌면 다시 물어봐요"
@@ -2431,13 +2719,49 @@ go_on.first = "멈추게 한 뒤에"
 # en: takes up its list where it was
 go_on.does = "목록을 하던 데서부터 이어서 해요"
 
-# en: Work behind my windows
-behind_my_windows.says = "내 창 뒤에서 일해 줘"
-# en: when you need your mouse
-behind_my_windows.first = "마우스를 써야 할 때"
+# en: Let me use my Mac while you work
+behind_my_windows.says = "일하는 동안 내가 Mac 쓰게 해 줘"
+# en: when you need it
+behind_my_windows.first = "Mac을 직접 써야 할 때"
+# en: from now on, it is yours
+behind_my_windows.does = "이제부터는 마음대로 쓸 수 있어요"
+
+# en: Tell me when the download is over
+when_it_is_over.says = "다운로드 끝나면 알려 줘"
+# en: or the tests in the terminal
+when_it_is_over.first = "터미널의 테스트도"
+# en: waits, and tells you how it went
+when_it_is_over.does = "기다렸다가 어떻게 됐는지 알려 줘요"
+
+# en: Every 10 minutes, see if Ana wrote
+every_so_often.says = "10분마다 민지한테서 연락 왔는지 봐 줘"
+# en: with her chat open
+every_so_often.first = "민지와의 채팅을 열어 두고"
+# en: tells you once she has
+every_so_often.does = "연락이 오면 알려 줘요"
+
+# en: Every 50 minutes, tell me to get up
+remind_me.says = "50분마다 일어나라고 말해 줘"
+# en: or anything you like
+remind_me.first = "듣고 싶은 말은 뭐든지"
+# en: until you say “stop”
+remind_me.does = "“멈춰”라고 할 때까지 계속해요"
+
+# en: Show me the list
+show_list.says = "작업 목록 보여 줘"
+# en: during a long job
+show_list.first = "긴 작업을 하는 동안"
+# en: shows every step, and goes on working
+show_list.does = "모든 단계를 보여 주면서, 일도 계속해요"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "세 가지 이상 부탁하면, 어디까지 했는지 목록으로 보여 줘요"
+
+# en: Rest the pointer on its bar: the list opens, and it waits
+rest_on_it.does = "Dardo의 막대에 포인터를 올리면 목록이 열리고, 그동안 Dardo가 기다려요"
+
+# en: A ring in the menu bar shows when it is due: click it
+its_ring.does = "다음이 언제인지 메뉴 막대의 고리로 알 수 있어요. 클릭해 보세요"
 
 # en: What you ask for meanwhile waits its turn
 waits_its_turn.does = "그동안 부탁한 일은 차례를 기다려요"
@@ -2470,19 +2794,27 @@ tell_it_yes.does = "Claude Code의 질문에 답해요"
 
 # en: with the terminal open
 tell_me_when_done.first = "터미널이 열려 있을 때"
+# en: tells you as soon as it ends
+tell_me_when_done.does = "끝나면 바로 알려 줘요"
 
 # en: with Claude Code in front
 when_it_finishes.first = "Claude Code가 앞에 있을 때"
+# en: writes it there then, and sends it
+when_it_finishes.does = "끝나면 거기에 써서 보내요"
 
 # en: Three
 third_tab.says = "셋"
 # en: with the terminal open
 third_tab.first = "터미널이 열려 있을 때"
+# en: goes to the third tab
+third_tab.does = "세 번째 탭으로 가요"
 
 # en: Go to the third
 go_to_third.says = "3번으로 가 줘"
 # en: in the terminal
 go_to_third.first = "터미널에서"
+# en: its number is enough
+go_to_third.does = "번호만 말하면 돼요"
 
 # en: Go to the last tab
 last_tab.says = "마지막 탭 보여 줘"
@@ -2503,9 +2835,13 @@ title = "Dardo"
 
 # en: What’s new?
 whats_new.says = "새 기능 보여 줘"
+# en: shows you the newest things to try
+whats_new.does = "새로 해 볼 수 있는 것을 보여 줘요"
 
 # en: Open Dardo’s settings
 settings.says = "Dardo의 설정 열어 줘"
+# en: opens this window, with all of Dardo
+settings.does = "이 창을 열어요. Dardo의 모든 것이 여기 있어요"
 
 # en: Open Dardo’s history
 history.says = "Dardo의 기록 열어 줘"
@@ -2514,12 +2850,20 @@ history.does = "최근에 부탁한 200가지를 단계별로 볼 수 있어요"
 
 # en: How much have you used today?
 tokens.says = "오늘 얼마나 썼어?"
+# en: tells you the tokens, and what they cost
+tokens.does = "쓴 토큰 수와 그 비용을 알려 줘요"
 
 # en: Hide the arrow beside my mouse
 hide_the_arrow.says = "마우스 옆 화살표 숨겨 줘"
+# en: or any other change to Dardo
+hide_the_arrow.first = "Dardo의 다른 설정도 돼요"
 
 # en: I want to mute you with Option and Space
 other_keys.says = "Option과 스페이스로 음소거하고 싶어"
+# en: or with any others
+other_keys.first = "다른 키로도"
+# en: changes those keys
+other_keys.does = "음소거 키를 바꿔요"
 
 # en: Close the cards
 close_the_cards.says = "카드 닫아 줘"
@@ -2532,6 +2876,12 @@ close_the_cards.does = "Dardo가 화면에 띄운 것을 치워요"
 open_its_menu.says = "Shift, Command, 스페이스"
 # en: opens its menu, in any app
 open_its_menu.does = "어느 앱에서나 Dardo의 메뉴를 열어요"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "다른 AI에게 생각을 맡길 수 있어요. “일반”에서 골라 보세요"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "대답을 소리 내어 말할 수 있어요. “일반”에서 켜세요"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "카드에 포인터를 올리면 사라지지 않고, 복사할 수 있어요"

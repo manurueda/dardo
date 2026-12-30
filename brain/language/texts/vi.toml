@@ -154,8 +154,8 @@ microphone.short = "Hãy bật Micrô cho Dardo"
 microphone.full = "Dardo không nghe thấy bạn. Trong Cài đặt hệ thống > Quyền riêng tư & Bảo mật > Micrô, hãy bật Dardo."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo chỉ được dùng ứng dụng bạn chọn"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "macOS chỉ cho Dardo dùng những ứng dụng bạn đã chọn, và những gì Dardo gõ có thể bị mất. Hãy cho phép Dardo dùng toàn bộ máy Mac trong Cài đặt hệ thống > Quyền riêng tư & Bảo mật > System & App Protection Override, hoặc bật “Làm việc phía sau các cửa sổ của tôi” trong phần cài đặt của Dardo để Dardo làm việc trong một trong các ứng dụng đó."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS chỉ cho Dardo dùng những ứng dụng bạn đã chọn, và những gì Dardo gõ có thể bị mất. Hãy cho phép Dardo dùng toàn bộ máy Mac trong Cài đặt hệ thống > Quyền riêng tư & Bảo mật > System & App Protection Override, hoặc bật “Cho tôi dùng máy Mac khi Dardo làm việc” trong phần cài đặt của Dardo để Dardo làm việc trong một trong các ứng dụng đó."
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "Dardo không biết khi nào bạn dùng chuột hoặc bàn phím. Trong Cài đặt hệ thống > Quyền riêng tư & Bảo mật > Giám sát đầu vào, hãy bật Dardo (không phải terminal của bạn). Đã bật rồi? Hãy dùng - để xóa Dardo khỏi đó, rồi thoát Dardo và mở lại."
 # en: Dardo could not stop for you
@@ -578,8 +578,8 @@ microphone = "Micrô"
 system_default = "Mặc định hệ thống"
 # en: One that is not connected
 not_connected = "Micrô không được kết nối"
-# en: Work behind my windows
-works_behind = "Làm việc phía sau các cửa sổ của tôi"
+# en: Let me use my Mac while it works
+works_behind = "Cho tôi dùng máy Mac khi Dardo làm việc"
 # en: Text size of answers
 text_size = "Cỡ chữ của câu trả lời"
 # en: Standard
@@ -612,6 +612,8 @@ in_screenshots = "Hiện Dardo trong ảnh chụp và bản ghi màn hình"
 language = "Ngôn ngữ"
 # en: As this Mac
 as_this_mac = "Theo máy Mac này"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "Dardo làm việc phía sau các cửa sổ của bạn và báo cho bạn khi xong."
 
 # en: When it sends, deletes or closes
 when_it_acts = "Khi gửi, xóa hoặc đóng"
@@ -1359,6 +1361,10 @@ still = "Không tiến triển nữa: {name}"
 which = "Việc nào?"
 # en: This does not end by itself: {name}. What shall I wait for?
 endless = "Việc này không tự kết thúc: {name}. Tôi nên chờ gì?"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "{app} không phản hồi, nên tôi không thấy được có gì đang chạy ở đó. Lát nữa bạn hãy yêu cầu lại."
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "{app} không phản hồi, nên tôi không thấy được việc đang tiến triển ra sao. Tôi vẫn tiếp tục thử."
 
 [asks]
 # en: Close this tab
@@ -1414,6 +1420,10 @@ send_money = "Chuyển tiền"
 send_written = "Gửi nội dung trong {field}"
 # en: Publish it
 publish = "Đăng lên"
+# en: Send a picture of your screen
+send_screen = "Gửi ảnh màn hình của bạn"
+# en: Send a picture of your screen to {who}
+send_screen_to = "Gửi ảnh màn hình của bạn cho {who}"
 
 # en: Run {command}
 run = "Chạy {command}"
@@ -1489,6 +1499,12 @@ may_be_paid_unnamed = "Tôi đã bấm vào một chỗ rồi, nhưng không bi�
 may_run = "Việc này có thể chạy {command}."
 # en: This was hidden in codes.
 was_hidden = "Nội dung này đã bị giấu trong các mã."
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "Nội dung này lấy từ {place}, và không ai thấy được nó sẽ làm gì."
+# en: Nobody can see what it does.
+nobody_sees = "Lệnh này sẽ làm gì thì không ai thấy được."
+# en: This was hidden in pieces.
+in_pieces = "Nội dung này đã bị giấu thành từng mảnh."
 
 # en: I heard {heard}. {question}
 heard = "Tôi nghe thấy {heard}. {question}"
@@ -1824,6 +1840,8 @@ not_heard = "Tôi nghe không rõ"
 only_a_script = "Mô hình này chỉ chạy lại kịch bản"
 # en: That did not work
 did_not_work = "Không làm được"
+# en: That has been closed since
+is_closed = "Cái đó đã đóng rồi"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -2127,6 +2145,16 @@ none_found = "Không có mục nào chứa những từ này"
 # en: Good to know
 facts = "Nên biết"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says} {first}: {does}"
+# en: {says} {first}
+first = "{says} {first}"
+# en: {says}: {does}
+does = "{says}: {does}"
+# en: {first}: {does}
+alone = "{first}: {does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "Nói và dừng"
@@ -2142,6 +2170,10 @@ stop.hears = "Dừng"
 
 # en: Control twice
 hold_them.says = "Nhấn Control hai lần"
+# en: and hold while you talk
+hold_them.first = "và giữ trong khi nói"
+# en: it hears nothing else
+hold_them.does = "Dardo không nghe gì khác"
 
 # en: Cancel
 cancel.says = "Hủy đi"
@@ -2154,11 +2186,15 @@ cancel.does = "không gửi, không xóa, không trả tiền gì cả"
 yes.says = "Có"
 # en: when it asks you
 yes.first = "khi Dardo hỏi bạn"
+# en: does it. “Go on” works, too
+yes.does = "làm việc đó. Nói “tiếp tục” cũng được"
 
 # en: Yes to all
 yes_to_all.says = "Đồng ý hết"
 # en: when it asks too much
 yes_to_all.first = "khi Dardo hỏi quá nhiều"
+# en: asks no more for that request
+yes_to_all.does = "không hỏi thêm trong yêu cầu đó"
 # en: Delete “April invoice”
 yes_to_all.asks = "Xóa “Hóa đơn tháng 4”"
 
@@ -2166,6 +2202,8 @@ yes_to_all.asks = "Xóa “Hóa đơn tháng 4”"
 done.says = "Xong rồi"
 # en: when it shows you what only you can do
 done.first = "khi Dardo chỉ ra việc bạn phải tự làm"
+# en: goes on from there
+done.does = "làm tiếp từ đó"
 
 # en: Stop listening
 stop_listening.says = "Đừng nghe nữa"
@@ -2188,6 +2226,9 @@ report.does = "viết sẵn điều gì đã trục trặc, để bạn gửi đ
 
 # en: Just talk: it listens from the start
 just_talk.does = "Cứ nói thôi: Dardo nghe ngay từ đầu"
+
+# en: Hold the keys that mute it to say just one thing
+one_thing.does = "Giữ các phím dùng để tắt micrô khi bạn chỉ muốn nói một điều"
 
 # en: It can listen only while you hold the keys: see General
 only_the_keys.does = "Có thể để Dardo chỉ nghe khi bạn giữ phím: xem Cài đặt chung"
@@ -2218,6 +2259,8 @@ open_an_app.does = "nếu đang mở rồi thì chuyển sang đó"
 
 # en: Open wikipedia.org
 open_a_page.says = "Mở wikipedia.org"
+# en: goes to its tab, if it is open already
+open_a_page.does = "nếu trang đang mở rồi thì chuyển sang tab đó"
 
 # en: Go to the Budget tab
 go_to_a_tab.says = "Chuyển sang tab Ngân sách"
@@ -2272,11 +2315,15 @@ go_through_tabs.does = "cho bạn xem lần lượt từng tab"
 other_window.says = "Chuyển sang cửa sổ kia"
 # en: with two windows of an app
 other_window.first = "khi một ứng dụng có hai cửa sổ"
+# en: switches between them
+other_window.does = "chuyển qua lại giữa hai cửa sổ đó"
 
 # en: Press Save
 press_a_button.says = "Bấm Lưu"
 # en: where there is one
 press_a_button.first = "ở nơi có nút đó"
+# en: works for any button or menu, by its name
+press_a_button.does = "nút hay menu nào cũng được, chỉ cần nói tên"
 
 [learn.messages]
 # en: Messages
@@ -2295,9 +2342,13 @@ tell_somebody.announces = "Gửi “Tôi đến muộn” cho Lan"
 answer.says = "Trả lời Khoa: hẹn gặp thứ Năm"
 # en: with his message in front
 answer.first = "khi đang mở tin nhắn của Khoa"
+# en: writes it like that, in that chat
+answer.does = "viết đúng như vậy, trong cuộc trò chuyện đó"
 
 # en: Write to Ana, but ask me first
 ask_me_first.says = "Nhắn cho Lan, nhưng hỏi tôi trước"
+# en: waits for your yes, and works with anything you ask for
+ask_me_first.does = "chờ bạn đồng ý, và dùng được với mọi yêu cầu"
 
 # en: Write to each of these people
 write_to_each.says = "Viết cho từng người trong số này"
@@ -2324,6 +2375,8 @@ title = "Viết"
 write_for_me.says = "Viết danh sách đi chợ"
 # en: where you can write
 write_for_me.first = "ở nơi gõ được chữ"
+# en: writes the text for you
+write_for_me.does = "viết nội dung giúp bạn"
 # en: Milk, bread, coffee, tomatoes
 write_for_me.types = "Sữa, bánh mì, cà phê, cà chua"
 
@@ -2338,17 +2391,25 @@ dictate.does = "đúng từng chữ, dài nhất là hai phút"
 add_to_it.says = "Viết thêm là tôi sẽ gọi cho bạn"
 # en: where you wrote something
 add_to_it.first = "ở nơi bạn đã viết gì đó"
+# en: puts it after that
+add_to_it.does = "viết tiếp vào phía sau"
 
 # en: Send it
 send_it.says = "Gửi đi"
 # en: after you dictated something
 send_it.first = "sau khi bạn đọc cho Dardo gõ"
+# en: sends it at once
+send_it.does = "gửi ngay"
 
 # en: Undo
 undo.says = "Hoàn tác"
+# en: “copy this” and “paste” work, too
+undo.does = "nói “sao chép cái này” hay “dán” cũng được"
 
 # en: Press enter
 press_a_key.says = "Nhấn Enter"
+# en: or any other key
+press_a_key.first = "hoặc bất kỳ phím nào khác"
 
 # en: In a form it knows what a list says, even one that looks empty
 reads_lists.does = "Dardo đọc được danh sách trong biểu mẫu, dù trông như trống"
@@ -2366,6 +2427,8 @@ on_my_screen.answers = "Một email của Hà: Hà hỏi trưa thứ Năm có c�
 
 # en: When is lunch with Marta?
 when_is.says = "Khi nào tôi ăn trưa với Hà?"
+# en: if it is in your calendar
+when_is.first = "nếu có trong lịch của bạn"
 # en: looks it up, and tells you
 when_is.does = "tra xem rồi cho bạn biết"
 
@@ -2383,6 +2446,8 @@ show_me.does = "chỉ vào đó, không bấm gì cả"
 
 # en: Scroll down
 scroll.says = "Cuộn xuống"
+# en: “a bit more” and “back to the top” work, too
+scroll.does = "nói “cuộn xuống một chút” hay “lên đầu trang” cũng được"
 
 # en: Go to the part about prices
 go_to_a_part.says = "Đến phần nói về giá"
@@ -2393,6 +2458,8 @@ go_to_a_part.does = "nói “phần tiếp theo” để đi tiếp"
 
 # en: Click the first link
 first_link.says = "Bấm vào liên kết đầu tiên"
+# en: or any other, by its name
+first_link.first = "hoặc liên kết khác, gọi theo tên"
 
 # en: Go back
 go_back.says = "Quay lại trang trước"
@@ -2408,12 +2475,17 @@ again.first = "ngay sau đó"
 # en: repeats the last scroll, volume or brightness
 again.does = "lặp lại lần cuộn, chỉnh âm lượng hay độ sáng vừa rồi"
 
+# en: In the app in front, the AI sees no passwords, cards or codes
+sees_no_secrets.does = "Trong ứng dụng ở phía trước, AI không thấy mật khẩu, thẻ ngân hàng hay mã xác nhận"
+
 [learn.mac]
 # en: Your Mac
 title = "Máy Mac của bạn"
 
 # en: Turn on Night Shift
 settings_of_the_mac.says = "Bật Night Shift"
+# en: or any other setting of your Mac
+settings_of_the_mac.first = "hoặc bất kỳ cài đặt nào khác của máy Mac"
 # en: Night Shift is on.
 settings_of_the_mac.answers = "Đã bật Night Shift."
 
@@ -2426,11 +2498,15 @@ turn_on_a_switch.does = "bấm công tắc, nếu đang tắt"
 
 # en: Louder
 louder.says = "Tăng âm lượng"
+# en: “quieter” and “mute the sound” work, too
+louder.does = "nói “giảm âm lượng” hay “tắt tiếng” cũng được"
 
 # en: Pause the music
 pause_the_music.says = "Tạm dừng nhạc"
 # en: while it plays
 pause_the_music.first = "khi nhạc đang phát"
+# en: “next song” and “previous song” work, too
+pause_the_music.does = "nói “bài tiếp theo” hay “bài trước” cũng được"
 
 # en: More brightness
 brightness.says = "Tăng độ sáng"
@@ -2445,9 +2521,13 @@ title = "Tệp"
 
 # en: Open the Downloads folder
 open_a_folder.says = "Mở thư mục Tải về"
+# en: or any other folder
+open_a_folder.first = "hoặc bất kỳ thư mục nào khác"
 
 # en: Tidy Downloads in the background
 in_the_background.says = "Dọn thư mục Tải về trong nền"
+# en: works on it, and you keep the mouse
+in_the_background.does = "làm việc đó mà vẫn để chuột cho bạn dùng"
 
 # en: Press Export as PDF
 press_in_a_menu.says = "Bấm Xuất dưới dạng PDF"
@@ -2463,6 +2543,8 @@ take_a_picture.does = "lưu lại một ảnh của màn hình"
 
 # en: Copy the screen
 copy_the_screen.says = "Sao chép màn hình"
+# en: copies a picture of it, ready to paste
+copy_the_screen.does = "sao chép ảnh màn hình, sẵn sàng để dán"
 
 [learn.list]
 # en: Your list
@@ -2470,6 +2552,8 @@ title = "Danh sách của bạn"
 
 # en: Put milk on my list
 put_on_the_list.says = "Thêm sữa vào danh sách của tôi"
+# en: puts it among what you have to do
+put_on_the_list.does = "thêm vào những việc bạn cần làm"
 # en: Call Marta / Book the train / Buy milk
 put_on_the_list.to_do = "Gọi cho Hà / Đặt vé tàu / Mua sữa"
 
@@ -2480,6 +2564,13 @@ what_is_on_it.does = "cho bạn xem toàn bộ"
 
 # en: I have the milk
 take_off_the_list.says = "Tôi mua sữa rồi"
+# en: if it is on your list
+take_off_the_list.first = "nếu có trong danh sách của bạn"
+# en: takes it off
+take_off_the_list.does = "bỏ mục đó khỏi danh sách"
+
+# en: The first thing on your list stays small in the corner, and a click opens it
+in_the_corner.does = "Việc đầu tiên trong danh sách luôn hiện nhỏ ở góc màn hình, bấm vào là mở danh sách"
 
 [learn.remember]
 # en: Remember
@@ -2487,6 +2578,8 @@ title = "Ghi nhớ"
 
 # en: Remember that I use Safari
 remember.says = "Nhớ là tôi dùng Safari"
+# en: or anything it should know
+remember.first = "hoặc bất cứ điều gì Dardo nên biết"
 # en: goes by that from then on
 remember.does = "từ đó cứ làm đúng như vậy"
 # en: I will remember it: you use Safari.
@@ -2501,6 +2594,13 @@ from_now_on.does = "lần nào cũng làm như vậy"
 what_it_remembers.says = "Bạn nhớ những gì về tôi?"
 # en: shows you all of it
 what_it_remembers.does = "cho bạn xem hết"
+
+# en: What do you know about Marta?
+about_somebody.says = "Bạn biết gì về Hà?"
+# en: once you have told it who she is
+about_somebody.first = "khi bạn đã cho Dardo biết Hà là ai"
+# en: opens what it keeps about her
+about_somebody.does = "mở những gì Dardo nhớ về Hà"
 
 # en: Forget that I use Safari
 forget_one.says = "Quên việc tôi dùng Safari đi"
@@ -2518,9 +2618,15 @@ forget_all.does = "hỏi bạn trước, rồi quên tất cả"
 
 # en: Learn Siobhan
 learn_a_name.says = "Học tên Thy, viết y dài"
+# en: or any name that you use
+learn_a_name.first = "hoặc bất kỳ tên nào bạn dùng"
+# en: hears it, and spells it right
+learn_a_name.does = "nghe ra tên đó và viết đúng"
 
 # en: When I say mail, open Gmail
 shortcut.says = "Khi tôi nói thư, mở Gmail"
+# en: after that, just say “mail”
+shortcut.does = "sau đó chỉ cần nói “thư”"
 
 # en: It keeps only what you tell it yourself
 only_what_you_say.does = "Dardo chỉ nhớ những gì chính bạn bảo nhớ"
@@ -2528,8 +2634,8 @@ only_what_you_say.does = "Dardo chỉ nhớ những gì chính bạn bảo nhớ
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "Dardo không bao giờ nhớ mật khẩu, mã xác nhận, khóa hay thẻ ngân hàng"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "Mọi điều được nhớ nằm trong một tệp trên máy Mac của bạn, và gửi đến Claude cùng yêu cầu của bạn"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "Mọi điều được nhớ nằm trong một tệp trên máy Mac của bạn, và được gửi cho AI cùng với yêu cầu của bạn"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "Nhớ không có nghĩa là được phép: trước khi thanh toán, Dardo vẫn hỏi"
@@ -2551,6 +2657,8 @@ buy.pays = "65.000 ₫ / Cà phê Nora"
 buy_it.says = "Mua món này"
 # en: at the last button of a shop
 buy_it.first = "khi đến nút cuối cùng của cửa hàng"
+# en: a card shows how much it is, and in which shop
+buy_it.does = "màn hình hiện một thẻ ghi số tiền và tên cửa hàng"
 
 # en: Yes, pay
 yes_pay.says = "Có, thanh toán đi"
@@ -2611,13 +2719,49 @@ go_on.first = "sau khi bạn bảo Dardo dừng"
 # en: takes up its list where it was
 go_on.does = "làm tiếp danh sách từ chỗ cũ"
 
-# en: Work behind my windows
-behind_my_windows.says = "Làm việc phía sau các cửa sổ của tôi"
-# en: when you need your mouse
-behind_my_windows.first = "khi bạn cần dùng chuột"
+# en: Let me use my Mac while you work
+behind_my_windows.says = "Để tôi dùng máy Mac trong khi bạn làm việc"
+# en: when you need it
+behind_my_windows.first = "khi bạn cần dùng máy"
+# en: from now on, it is yours
+behind_my_windows.does = "từ giờ, máy là của bạn"
+
+# en: Tell me when the download is over
+when_it_is_over.says = "Báo cho tôi khi tải xong"
+# en: or the tests in the terminal
+when_it_is_over.first = "hoặc khi chạy xong test trong terminal"
+# en: waits, and tells you how it went
+when_it_is_over.does = "chờ, rồi cho bạn biết kết quả ra sao"
+
+# en: Every 10 minutes, see if Ana wrote
+every_so_often.says = "Cứ 10 phút xem Lan đã nhắn chưa"
+# en: with her chat open
+every_so_often.first = "khi đang mở cuộc trò chuyện với Lan"
+# en: tells you once she has
+every_so_often.does = "báo cho bạn khi Lan đã nhắn"
+
+# en: Every 50 minutes, tell me to get up
+remind_me.says = "Cứ 50 phút lại nhắc tôi đứng dậy"
+# en: or anything you like
+remind_me.first = "hoặc bất cứ điều gì bạn muốn"
+# en: until you say “stop”
+remind_me.does = "cho đến khi bạn nói “dừng”"
+
+# en: Show me the list
+show_list.says = "Cho tôi xem danh sách"
+# en: during a long job
+show_list.first = "trong lúc làm một việc nhiều bước"
+# en: shows every step, and goes on working
+show_list.does = "hiện mọi bước mà vẫn làm tiếp"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "Yêu cầu ba việc trở lên thì có danh sách cho thấy đã làm đến đâu"
+
+# en: Rest the pointer on its bar: the list opens, and it waits
+rest_on_it.does = "Để con trỏ trên thanh của Dardo: danh sách mở ra, và Dardo chờ"
+
+# en: A ring in the menu bar shows when it is due: click it
+its_ring.does = "Vòng tròn trên thanh menu cho biết khi nào đến lần tới: hãy bấm vào đó"
 
 # en: What you ask for meanwhile waits its turn
 waits_its_turn.does = "Việc bạn yêu cầu thêm trong lúc đó sẽ chờ đến lượt"
@@ -2650,19 +2794,27 @@ tell_it_yes.does = "trả lời câu hỏi của Claude Code"
 
 # en: with the terminal open
 tell_me_when_done.first = "khi terminal đang mở"
+# en: tells you as soon as it ends
+tell_me_when_done.does = "báo cho bạn ngay khi tab thứ hai chạy xong"
 
 # en: with Claude Code in front
 when_it_finishes.first = "khi Claude Code ở phía trước"
+# en: writes it there then, and sends it
+when_it_finishes.does = "chờ Claude Code làm xong, rồi viết vào đó câu bảo chạy test và gửi đi"
 
 # en: Three
 third_tab.says = "Ba"
 # en: with the terminal open
 third_tab.first = "khi terminal đang mở"
+# en: goes to the third tab
+third_tab.does = "chuyển sang tab thứ ba"
 
 # en: Go to the third
 go_to_third.says = "Chuyển sang số ba"
 # en: in the terminal
 go_to_third.first = "trong terminal"
+# en: its number is enough
+go_to_third.does = "chỉ cần số của tab"
 
 # en: Go to the last tab
 last_tab.says = "Đến tab cuối cùng"
@@ -2683,9 +2835,13 @@ title = "Dardo"
 
 # en: What’s new?
 whats_new.says = "Có gì mới?"
+# en: shows you the newest things to try
+whats_new.does = "cho bạn xem những điều mới nhất để thử"
 
 # en: Open Dardo’s settings
 settings.says = "Mở cài đặt của Dardo"
+# en: opens this window, with all of Dardo
+settings.does = "mở cửa sổ này, nơi có mọi thứ của Dardo"
 
 # en: Open Dardo’s history
 history.says = "Mở lịch sử của Dardo"
@@ -2694,12 +2850,20 @@ history.does = "200 yêu cầu gần nhất của bạn, từng bước một"
 
 # en: How much have you used today?
 tokens.says = "Hôm nay bạn dùng hết bao nhiêu?"
+# en: tells you the tokens, and what they cost
+tokens.does = "cho biết số token và chi phí"
 
 # en: Hide the arrow beside my mouse
 hide_the_arrow.says = "Ẩn mũi tên bên cạnh chuột của tôi"
+# en: or any other change to Dardo
+hide_the_arrow.first = "hoặc bất kỳ thay đổi nào khác cho Dardo"
 
 # en: I want to mute you with Option and Space
 other_keys.says = "Tôi muốn tắt micrô bằng Option và Dấu cách"
+# en: or with any others
+other_keys.first = "hoặc bằng các phím khác"
+# en: changes those keys
+other_keys.does = "đổi các phím đó"
 
 # en: Close the cards
 close_the_cards.says = "Đóng các thẻ của Dardo"
@@ -2712,6 +2876,12 @@ close_the_cards.does = "dọn những gì Dardo đặt trên màn hình"
 open_its_menu.says = "Shift, Command và Dấu cách"
 # en: opens its menu, in any app
 open_its_menu.does = "mở menu của Dardo, trong ứng dụng nào cũng được"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "AI khác có thể suy nghĩ thay Dardo: chọn trong Cài đặt chung"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "Dardo có thể nói câu trả lời thành tiếng: bật trong Cài đặt chung"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Trỏ vào một thẻ: thẻ ở yên đó, và bạn sao chép được"

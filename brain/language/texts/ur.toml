@@ -162,8 +162,8 @@ microphone.short = "آن کریں: Dardo کے لیے Microphone"
 microphone.full = "آپ کی آواز Dardo نہیں سن سکتا۔ System Settings > Privacy & Security > Microphone میں Dardo کو آن کریں۔"
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "صرف آپ کی چنی ہوئی ایپس کی اجازت ہے"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "فی الحال macOS نے Dardo کو صرف آپ کی چنی ہوئی ایپس استعمال کرنے کی اجازت دی ہے، اور جو وہ ٹائپ کرے وہ ضائع ہو سکتا ہے۔ اسے پورے Mac کی اجازت System Settings > Privacy & Security > System & App Protection Override میں دیں، یا ان میں سے کسی ایک ایپ میں کام کرنے کے لیے Dardo کی سیٹنگز میں ”میری ونڈوز کے پیچھے کام کرے“ آن کریں۔"
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "فی الحال macOS نے Dardo کو صرف آپ کی چنی ہوئی ایپس استعمال کرنے کی اجازت دی ہے، اور جو وہ ٹائپ کرے وہ ضائع ہو سکتا ہے۔ اسے پورے Mac کی اجازت System Settings > Privacy & Security > System & App Protection Override میں دیں، یا ان میں سے کسی ایک ایپ میں کام کرنے کے لیے Dardo کی سیٹنگز میں ”اس کے کام کرتے وقت مجھے Mac استعمال کرنے دیں“ آن کریں۔"
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "آپ ماؤس یا کی بورڈ کب استعمال کرتے ہیں، Dardo کو معلوم نہیں ہوتا۔ System Settings > Privacy & Security > Input Monitoring میں Dardo کو آن کریں (اپنے ٹرمینل کو نہیں)۔ پہلے سے آن ہے؟ وہاں - کے بٹن سے اسے ہٹائیں، پھر Dardo بند کر کے دوبارہ کھولیں۔"
 # en: Dardo could not stop for you
@@ -590,8 +590,8 @@ microphone = "مائیکروفون"
 system_default = "سسٹم کا ڈیفالٹ"
 # en: One that is not connected
 not_connected = "ایک مائیکروفون جو لگا ہوا نہیں"
-# en: Work behind my windows
-works_behind = "میری ونڈوز کے پیچھے کام کرے"
+# en: Let me use my Mac while it works
+works_behind = "اس کے کام کرتے وقت مجھے Mac استعمال کرنے دیں"
 # en: Text size of answers
 text_size = "جوابات کے متن کا سائز"
 # en: Standard
@@ -624,6 +624,8 @@ in_screenshots = "اسکرین شاٹس اور ریکارڈنگز میں Dardo �
 language = "زبان"
 # en: As this Mac
 as_this_mac = "جو اس Mac کی ہے"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "یہ آپ کی ونڈوز کے پیچھے کام کرتا ہے، اور کام مکمل ہونے پر آپ کو بتاتا ہے۔"
 
 # en: When it sends, deletes or closes
 when_it_acts = "کچھ بھیجنے، حذف کرنے یا بند کرنے پر"
@@ -1391,6 +1393,10 @@ still = "آگے نہیں بڑھ رہا: {name}"
 which = "ان میں سے کون سا؟"
 # en: This does not end by itself: {name}. What shall I wait for?
 endless = "یہ خود ختم نہیں ہوتا: {name}۔ میں کس چیز کا انتظار کروں؟"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "ایپ {app} جواب نہیں دے رہی، اس لیے مجھے نظر نہیں آ رہا کہ وہاں کیا چل رہا ہے۔ تھوڑی دیر بعد مجھ سے پھر کہیں۔"
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "ایپ {app} جواب نہیں دے رہی، اس لیے مجھے نظر نہیں آ رہا کہ کام کہاں تک پہنچا۔ میں کوشش کرتا رہوں گا۔"
 
 [asks]
 # en: Close this tab
@@ -1446,6 +1452,10 @@ send_money = "رقم بھیج دوں گا"
 send_written = "خانے {field} میں جو لکھا ہے، وہ بھیج دوں گا"
 # en: Publish it
 publish = "اسے شائع کر دوں گا"
+# en: Send a picture of your screen
+send_screen = "آپ کی اسکرین کی تصویر بھیج دوں گا"
+# en: Send a picture of your screen to {who}
+send_screen_to = "آپ کی اسکرین کی تصویر {who} کو بھیج دوں گا"
 
 # en: Run {command}
 run = "یہ چلاؤں گا: {command}"
@@ -1521,6 +1531,12 @@ may_be_paid_unnamed = "میں پہلے ہی کچھ دبا چکا ہوں، اور
 may_run = "اس سے یہ چل سکتا ہے: {command}۔"
 # en: This was hidden in codes.
 was_hidden = "یہ کوڈز میں چھپا ہوا تھا۔"
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "یہ {place} سے آتا ہے، اور کوئی نہیں دیکھ سکتا کہ یہ کیا کرتا ہے۔"
+# en: Nobody can see what it does.
+nobody_sees = "کوئی نہیں دیکھ سکتا کہ یہ کمانڈ کیا کرتی ہے۔"
+# en: This was hidden in pieces.
+in_pieces = "یہ ٹکڑوں میں چھپا ہوا تھا۔"
 
 # en: I heard {heard}. {question}
 heard = "میں نے سنا: {heard}۔ {question}"
@@ -1878,6 +1894,8 @@ not_heard = "میں یہ نہ سن سکا"
 only_a_script = "یہ ماڈل صرف تیار متن دہراتا ہے"
 # en: That did not work
 did_not_work = "یہ نہیں ہو سکا"
+# en: That has been closed since
+is_closed = "وہ اس دوران بند ہو چکا ہے"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -2193,6 +2211,16 @@ none_found = "ان الفاظ والا کچھ نہیں ملا"
 # en: Good to know
 facts = "جاننے کی باتیں"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says} {first}: {does}"
+# en: {says} {first}
+first = "{says} {first}"
+# en: {says}: {does}
+does = "{says}: {does}"
+# en: {first}: {does}
+alone = "{first}: {does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "بات کرنا اور روکنا"
@@ -2435,6 +2463,11 @@ from_now_on.does = "ہر بار Marta کو رسمی انداز میں لکھتا
 # en: shows you all of it
 what_it_remembers.does = "آپ کے بارے میں جو کچھ اسے یاد ہے، سب دکھاتا ہے"
 
+# en: once you have told it who she is
+about_somebody.first = "جب آپ اسے بتا چکے ہوں کہ وہ کون ہے"
+# en: opens what it keeps about her
+about_somebody.does = "اس کے بارے میں جو کچھ اسے یاد ہے، وہ کھولتا ہے"
+
 # en: after you told it
 forget_one.first = "یہ بات اسے بتانے کے بعد"
 # en: forgets just that
@@ -2518,8 +2551,15 @@ go_on.first = "آپ کے روکنے کے بعد"
 # en: takes up its list where it was
 go_on.does = "اپنی فہرست وہیں سے پکڑتا ہے جہاں چھوڑی تھی"
 
-# en: when you need your mouse
-behind_my_windows.first = "جب آپ کو ماؤس چاہیے ہو"
+# en: when you need it
+behind_my_windows.first = "جب آپ کو اپنا Mac چاہیے ہو"
+# en: from now on, it is yours
+behind_my_windows.does = "اب سے یہ آپ کی ونڈوز کے پیچھے کام کرتا ہے، اور آپ Mac استعمال کر سکتے ہیں"
+
+# en: or the tests in the terminal
+when_it_is_over.first = "ڈاؤن لوڈ یا ٹرمینل کے ٹیسٹ کے لیے"
+# en: waits, and tells you how it went
+when_it_is_over.does = "کام مکمل ہونے تک انتظار کرتا ہے، اور بتاتا ہے کہ نتیجہ کیا رہا"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "تین یا زیادہ کام کہیں، تو ایک فہرست دکھاتی ہے کہ یہ کہاں تک پہنچا"
@@ -2586,6 +2626,12 @@ close_the_cards.does = "جو کچھ Dardo نے اسکرین پر دکھایا ت
 open_its_menu.says = "بٹن Shift، Command اور Space"
 # en: opens its menu, in any app
 open_its_menu.does = "کسی بھی ایپ میں اس کا مینیو کھولتا ہے"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "سوچنے کے لیے Dardo کوئی اور AI بھی استعمال کر سکتا ہے: اسے ”عمومی“ میں چنیں"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "یہ اپنے جواب بول کر سنا سکتا ہے: اسے ”عمومی“ میں آن کریں"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "پوائنٹر کسی کارڈ پر لائیں: وہ ٹھہر جاتا ہے، اور اسے کاپی کیا جا سکتا ہے"

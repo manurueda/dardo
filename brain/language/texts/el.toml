@@ -159,8 +159,8 @@ microphone.short = "Επιτρέψτε στο Dardo το Μικρόφωνο"
 microphone.full = "Το Dardo δεν μπορεί να σας ακούσει. Στις Ρυθμίσεις συστήματος > Απόρρητο και ασφάλεια > Μικρόφωνο, ενεργοποιήστε το Dardo."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Επιτρέψατε μόνο ορισμένες εφαρμογές"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "Το macOS αφήνει το Dardo να χρησιμοποιεί μόνο τις εφαρμογές που επιλέξατε, και όσα πληκτρολογεί μπορεί να χαθούν. Επιτρέψτε του όλο το Mac στις Ρυθμίσεις συστήματος > Απόρρητο και ασφάλεια > System & App Protection Override, ή ενεργοποιήστε το «Δουλεύει πίσω από τα παράθυρά μου» στις ρυθμίσεις του Dardo, για να δουλεύει σε μία από αυτές τις εφαρμογές."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "Το macOS αφήνει το Dardo να χρησιμοποιεί μόνο τις εφαρμογές που επιλέξατε, και όσα πληκτρολογεί μπορεί να χαθούν. Επιτρέψτε του όλο το Mac στις Ρυθμίσεις συστήματος > Απόρρητο και ασφάλεια > System & App Protection Override, ή ενεργοποιήστε το «Να χρησιμοποιώ το Mac μου όσο δουλεύει το Dardo» στις ρυθμίσεις του Dardo, για να δουλεύει σε μία από αυτές τις εφαρμογές."
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "Το Dardo δεν μπορεί να καταλάβει πότε χρησιμοποιείτε το ποντίκι ή το πληκτρολόγιο. Στις Ρυθμίσεις συστήματος > Απόρρητο και ασφάλεια > Παρακολούθηση εισόδου, ενεργοποιήστε το Dardo (όχι το τερματικό σας). Είναι ήδη ενεργό; Αφαιρέστε το από εκεί με το -, μετά τερματίστε το Dardo και ανοίξτε το ξανά."
 # en: Dardo could not stop for you
@@ -587,8 +587,8 @@ microphone = "Μικρόφωνο"
 system_default = "Προεπιλογή συστήματος"
 # en: One that is not connected
 not_connected = "Ένα που δεν είναι συνδεδεμένο"
-# en: Work behind my windows
-works_behind = "Δουλεύει πίσω από τα παράθυρά μου"
+# en: Let me use my Mac while it works
+works_behind = "Να χρησιμοποιώ το Mac μου όσο δουλεύει το Dardo"
 # en: Text size of answers
 text_size = "Μέγεθος κειμένου στις απαντήσεις"
 # en: Standard
@@ -621,6 +621,8 @@ in_screenshots = "Εμφάνιση του Dardo σε στιγμιότυπα κα
 language = "Γλώσσα"
 # en: As this Mac
 as_this_mac = "Όπως αυτό το Mac"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "Δουλεύει πίσω από τα παράθυρά σας και σας το λέει όταν τελειώσει."
 
 # en: When it sends, deletes or closes
 when_it_acts = "Όταν στέλνει, διαγράφει ή κλείνει κάτι"
@@ -1410,6 +1412,10 @@ still = "Δεν προχωράει: {name}"
 which = "Ποιο από αυτά;"
 # en: This does not end by itself: {name}. What shall I wait for?
 endless = "Αυτό δεν τελειώνει μόνο του: {name}. Τι να περιμένω;"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "Η εφαρμογή {app} δεν απαντά, οπότε δεν βλέπω τι γίνεται εκεί. Ρωτήστε με ξανά σε λίγο."
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "Το {app} δεν απαντά, οπότε δεν βλέπω πώς πάει. Συνεχίζω να προσπαθώ."
 
 [asks]
 # en: Close this tab
@@ -1465,6 +1471,10 @@ send_money = "Στέλνω τα χρήματα"
 send_written = "Στέλνω ό,τι γράφει στο {field}"
 # en: Publish it
 publish = "Το δημοσιεύω"
+# en: Send a picture of your screen
+send_screen = "Στέλνω μια εικόνα της οθόνης σας"
+# en: Send a picture of your screen to {who}
+send_screen_to = "Στέλνω μια εικόνα της οθόνης σας προς {who}"
 
 # en: Run {command}
 run = "Εκτελώ το {command}"
@@ -1540,6 +1550,12 @@ may_be_paid_unnamed = "Πάτησα ήδη κάτι και δεν ξέρω αν 
 may_run = "Αυτό μπορεί να εκτελέσει το {command}."
 # en: This was hidden in codes.
 was_hidden = "Αυτό ήταν κρυμμένο σε κωδικούς."
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "Αυτό έρχεται από το {place}, και κανείς δεν μπορεί να δει τι κάνει."
+# en: Nobody can see what it does.
+nobody_sees = "Κανείς δεν μπορεί να δει τι κάνει αυτό."
+# en: This was hidden in pieces.
+in_pieces = "Αυτό ήταν κρυμμένο σε κομμάτια."
 
 # en: I heard {heard}. {question}
 heard = "Άκουσα {heard}. {question}"
@@ -1897,6 +1913,8 @@ not_heard = "Δεν μπόρεσα να το ακούσω"
 only_a_script = "Το μοντέλο αναπαράγει μόνο ένα σενάριο"
 # en: That did not work
 did_not_work = "Αυτό δεν πέτυχε"
+# en: That has been closed since
+is_closed = "Αυτό έχει κλείσει στο μεταξύ"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -2212,6 +2230,16 @@ none_found = "Δεν βρέθηκε τίποτα με αυτές τις λέξε
 # en: Good to know
 facts = "Καλό είναι να ξέρετε"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says} {first}: {does}"
+# en: {says} {first}
+first = "{says} {first}"
+# en: {says}: {does}
+does = "{says}: {does}"
+# en: {first}: {does}
+alone = "{first}: {does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "Ομιλία και διακοπή"
@@ -2227,6 +2255,10 @@ stop.hears = "Σταμάτα"
 
 # en: Control twice
 hold_them.says = "Control δύο φορές"
+# en: and hold while you talk
+hold_them.first = "και κρατήστε το πατημένο όσο μιλάτε"
+# en: it hears nothing else
+hold_them.does = "δεν ακούει τίποτα άλλο"
 
 # en: Cancel
 cancel.says = "Ακύρωση"
@@ -2239,11 +2271,15 @@ cancel.does = "δεν στέλνει, δεν διαγράφει και δεν π
 yes.says = "Ναι"
 # en: when it asks you
 yes.first = "όταν σας ρωτά"
+# en: does it. “Go on” works, too
+yes.does = "το κάνει. Λειτουργεί και το «συνέχισε»"
 
 # en: Yes to all
 yes_to_all.says = "Ναι σε όλα"
 # en: when it asks too much
 yes_to_all.first = "όταν ρωτά συνέχεια"
+# en: asks no more for that request
+yes_to_all.does = "δεν ξαναρωτά για αυτό που ζητήσατε"
 # en: Delete “April invoice”
 yes_to_all.asks = "Διαγράφω το «Τιμολόγιο Απριλίου»"
 
@@ -2251,6 +2287,8 @@ yes_to_all.asks = "Διαγράφω το «Τιμολόγιο Απριλίου»
 done.says = "Έτοιμο"
 # en: when it shows you what only you can do
 done.first = "όταν σας δείχνει κάτι που πρέπει να κάνετε εσείς"
+# en: goes on from there
+done.does = "συνεχίζει από εκεί"
 
 # en: Stop listening
 stop_listening.says = "Σταμάτα να ακούς"
@@ -2273,6 +2311,9 @@ report.does = "γράφει τι πήγε στραβά, για να το στε�
 
 # en: Just talk: it listens from the start
 just_talk.does = "Απλώς μιλήστε: ακούει από την πρώτη στιγμή"
+
+# en: Hold the keys that mute it to say just one thing
+one_thing.does = "Κρατήστε πατημένα τα πλήκτρα σίγασης, για να πείτε ένα μόνο πράγμα"
 
 # en: It can listen only while you hold the keys: see General
 only_the_keys.does = "Ακούει μόνο όσο κρατάτε τα πλήκτρα: επιλογή στα «Γενικά»"
@@ -2303,6 +2344,8 @@ open_an_app.does = "αν είναι ήδη ανοιχτή, πηγαίνει εκ
 
 # en: Open wikipedia.org
 open_a_page.says = "Άνοιξε το wikipedia.org"
+# en: goes to its tab, if it is open already
+open_a_page.does = "αν η σελίδα είναι ήδη ανοιχτή, πηγαίνει στην καρτέλα της"
 
 # en: Go to the Budget tab
 go_to_a_tab.says = "Πήγαινε στην καρτέλα Προϋπολογισμός"
@@ -2357,11 +2400,15 @@ go_through_tabs.does = "σας τις δείχνει τη μία μετά την
 other_window.says = "Πήγαινε στο άλλο παράθυρο"
 # en: with two windows of an app
 other_window.first = "με δύο παράθυρα μιας εφαρμογής"
+# en: switches between them
+other_window.does = "πηγαίνει από το ένα στο άλλο"
 
 # en: Press Save
 press_a_button.says = "Πάτα Αποθήκευση"
 # en: where there is one
 press_a_button.first = "όπου υπάρχει τέτοιο κουμπί"
+# en: works for any button or menu, by its name
+press_a_button.does = "λειτουργεί για κάθε κουμπί ή μενού, με το όνομά του"
 
 [learn.messages]
 # en: Messages
@@ -2380,9 +2427,13 @@ tell_somebody.announces = "Στέλνω «Θα αργήσω» στην Άννα"
 answer.says = "Απάντησε στον Νίκο: τα λέμε την Πέμπτη"
 # en: with his message in front
 answer.first = "με το μήνυμά του μπροστά σας"
+# en: writes it like that, in that chat
+answer.does = "το γράφει έτσι ακριβώς στη συνομιλία σας"
 
 # en: Write to Ana, but ask me first
 ask_me_first.says = "Γράψε στην Άννα, αλλά ρώτα με πρώτα"
+# en: waits for your yes, and works with anything you ask for
+ask_me_first.does = "περιμένει το «ναι» σας, και αυτό ισχύει για ό,τι κι αν ζητήσετε"
 
 # en: Write to each of these people
 write_to_each.says = "Γράψε στον καθένα από αυτούς"
@@ -2409,6 +2460,8 @@ title = "Γράψιμο"
 write_for_me.says = "Γράψε μια λίστα για τα ψώνια"
 # en: where you can write
 write_for_me.first = "όπου μπορείτε να γράψετε"
+# en: writes the text for you
+write_for_me.does = "γράφει το κείμενο για εσάς"
 # en: Milk, bread, coffee, tomatoes
 write_for_me.types = "Γάλα, ψωμί, καφές, ντομάτες"
 
@@ -2423,17 +2476,25 @@ dictate.does = "λέξη προς λέξη, έως δύο λεπτά"
 add_to_it.says = "Πρόσθεσε ότι θα σε πάρω τηλέφωνο"
 # en: where you wrote something
 add_to_it.first = "όπου έχετε γράψει κάτι"
+# en: puts it after that
+add_to_it.does = "το προσθέτει στο τέλος"
 
 # en: Send it
 send_it.says = "Στείλε το τώρα"
 # en: after you dictated something
 send_it.first = "αφού υπαγορεύσετε κάτι"
+# en: sends it at once
+send_it.does = "το στέλνει αμέσως"
 
 # en: Undo
 undo.says = "Αναίρεσέ το"
+# en: “copy this” and “paste” work, too
+undo.does = "λειτουργούν και τα «αντίγραψέ το» και «επικόλλησέ το»"
 
 # en: Press enter
 press_a_key.says = "Πάτα enter"
+# en: or any other key
+press_a_key.first = "ή οποιοδήποτε άλλο πλήκτρο"
 
 # en: In a form it knows what a list says, even one that looks empty
 reads_lists.does = "Σε φόρμες ξέρει τι έχει επιλεγεί σε λίστα, κι ας μοιάζει άδεια"
@@ -2451,6 +2512,8 @@ on_my_screen.answers = "Ένα email από τη Μάρθα: ρωτά αν ισ�
 
 # en: When is lunch with Marta?
 when_is.says = "Πότε είναι το γεύμα με τη Μάρθα;"
+# en: if it is in your calendar
+when_is.first = "αν είναι στο ημερολόγιό σας"
 # en: looks it up, and tells you
 when_is.does = "το ψάχνει, και σας το λέει"
 
@@ -2468,6 +2531,8 @@ show_me.does = "το δείχνει, και δεν κάνει κλικ πουθ�
 
 # en: Scroll down
 scroll.says = "Κύλησε προς τα κάτω"
+# en: “a bit more” and “back to the top” work, too
+scroll.does = "λειτουργούν και τα «λίγο ακόμα» και «πήγαινε στην αρχή»"
 
 # en: Go to the part about prices
 go_to_a_part.says = "Πήγαινε εκεί που λέει για τις τιμές"
@@ -2478,6 +2543,8 @@ go_to_a_part.does = "το «επόμενη ενότητα» πάει παρακ�
 
 # en: Click the first link
 first_link.says = "Πάτα τον πρώτο σύνδεσμο"
+# en: or any other, by its name
+first_link.first = "ή οποιονδήποτε άλλον, με το όνομά του"
 
 # en: Go back
 go_back.says = "Πήγαινε πίσω"
@@ -2493,12 +2560,17 @@ again.first = "αμέσως μετά"
 # en: repeats the last scroll, volume or brightness
 again.does = "επαναλαμβάνει την τελευταία κύλιση, ένταση ή φωτεινότητα"
 
+# en: In the app in front, the AI sees no passwords, cards or codes
+sees_no_secrets.does = "Στην εφαρμογή μπροστά σας, η τεχνητή νοημοσύνη δεν βλέπει συνθηματικά, κάρτες ή κωδικούς"
+
 [learn.mac]
 # en: Your Mac
 title = "Το Mac σας"
 
 # en: Turn on Night Shift
 settings_of_the_mac.says = "Ενεργοποίησε το Night Shift"
+# en: or any other setting of your Mac
+settings_of_the_mac.first = "ή οποιαδήποτε άλλη ρύθμιση του Mac σας"
 # en: Night Shift is on.
 settings_of_the_mac.answers = "Το Night Shift είναι ενεργό."
 
@@ -2511,11 +2583,15 @@ turn_on_a_switch.does = "μόνο αν είναι κλειστό"
 
 # en: Louder
 louder.says = "Δυνάμωσε τον ήχο"
+# en: “quieter” and “mute the sound” work, too
+louder.does = "λειτουργούν και τα «χαμήλωσε» και «κλείσε τον ήχο»"
 
 # en: Pause the music
 pause_the_music.says = "Σταμάτα τη μουσική"
 # en: while it plays
 pause_the_music.first = "όσο παίζει"
+# en: “next song” and “previous song” work, too
+pause_the_music.does = "λειτουργούν και τα «επόμενο τραγούδι» και «προηγούμενο τραγούδι»"
 
 # en: More brightness
 brightness.says = "Ανέβασε τη φωτεινότητα"
@@ -2530,9 +2606,13 @@ title = "Αρχεία"
 
 # en: Open the Downloads folder
 open_a_folder.says = "Άνοιξε τον φάκελο Λήψεις"
+# en: or any other folder
+open_a_folder.first = "ή οποιονδήποτε άλλον φάκελο"
 
 # en: Tidy Downloads in the background
 in_the_background.says = "Τακτοποίησε τις Λήψεις στο παρασκήνιο"
+# en: works on it, and you keep the mouse
+in_the_background.does = "δουλεύει εκεί, και το ποντίκι μένει δικό σας"
 
 # en: Press Export as PDF
 press_in_a_menu.says = "Πάτα Εξαγωγή ως PDF"
@@ -2548,6 +2628,8 @@ take_a_picture.does = "αποθηκεύει μια εικόνα της οθόν�
 
 # en: Copy the screen
 copy_the_screen.says = "Αντίγραψε την οθόνη"
+# en: copies a picture of it, ready to paste
+copy_the_screen.does = "αντιγράφει μια εικόνα της, έτοιμη για επικόλληση"
 
 [learn.list]
 # en: Your list
@@ -2555,6 +2637,8 @@ title = "Η λίστα σας"
 
 # en: Put milk on my list
 put_on_the_list.says = "Βάλε γάλα στη λίστα μου"
+# en: puts it among what you have to do
+put_on_the_list.does = "το γράφει σε όσα έχετε να κάνετε"
 # en: Call Marta / Book the train / Buy milk
 put_on_the_list.to_do = "Να πάρω τηλέφωνο τη Μάρθα / Να κλείσω εισιτήριο για το τρένο / Να πάρω γάλα"
 
@@ -2565,6 +2649,13 @@ what_is_on_it.does = "σας τη δείχνει ολόκληρη"
 
 # en: I have the milk
 take_off_the_list.says = "Το γάλα το πήρα"
+# en: if it is on your list
+take_off_the_list.first = "αν είναι στη λίστα σας"
+# en: takes it off
+take_off_the_list.does = "το βγάζει από τη λίστα"
+
+# en: The first thing on your list stays small in the corner, and a click opens it
+in_the_corner.does = "Το πρώτο της λίστας σας μένει μικρό στη γωνία, και με ένα κλικ ανοίγει η λίστα"
 
 [learn.remember]
 # en: Remember
@@ -2572,6 +2663,8 @@ title = "Τι θυμάται"
 
 # en: Remember that I use Safari
 remember.says = "Θυμήσου ότι χρησιμοποιώ Safari"
+# en: or anything it should know
+remember.first = "ή οτιδήποτε άλλο πρέπει να ξέρει"
 # en: goes by that from then on
 remember.does = "το λαμβάνει υπόψη από εκεί και πέρα"
 # en: I will remember it: you use Safari.
@@ -2586,6 +2679,13 @@ from_now_on.does = "το κάνει έτσι κάθε φορά"
 what_it_remembers.says = "Τι θυμάσαι για μένα;"
 # en: shows you all of it
 what_it_remembers.does = "σας τα δείχνει όλα"
+
+# en: What do you know about Marta?
+about_somebody.says = "Τι ξέρεις για τη Μάρθα;"
+# en: once you have told it who she is
+about_somebody.first = "αφού του έχετε πει ποια είναι"
+# en: opens what it keeps about her
+about_somebody.does = "ανοίγει όσα ξέρει για εκείνη"
 
 # en: Forget that I use Safari
 forget_one.says = "Ξέχνα ότι χρησιμοποιώ Safari"
@@ -2603,9 +2703,15 @@ forget_all.does = "σας ρωτά, και μετά τα ξεχνά όλα"
 
 # en: Learn Siobhan
 learn_a_name.says = "Μάθε το όνομα Φερενίκη"
+# en: or any name that you use
+learn_a_name.first = "ή όποιο όνομα χρησιμοποιείτε"
+# en: hears it, and spells it right
+learn_a_name.does = "το ακούει και το γράφει σωστά"
 
 # en: When I say mail, open Gmail
 shortcut.says = "Όταν λέω μέιλ, άνοιξε το Gmail"
+# en: after that, just say “mail”
+shortcut.does = "από εκεί και πέρα αρκεί το «μέιλ»"
 
 # en: It keeps only what you tell it yourself
 only_what_you_say.does = "Κρατά μόνο όσα του λέτε εσείς"
@@ -2613,8 +2719,8 @@ only_what_you_say.does = "Κρατά μόνο όσα του λέτε εσείς"
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "Δεν κρατά ποτέ συνθηματικό, κωδικό, κλειδί ή κάρτα"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "Βρίσκεται σε ένα αρχείο στο Mac σας, και πηγαίνει στο Claude μαζί με όσα ζητάτε"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "Βρίσκεται σε ένα αρχείο στο Mac σας, και πηγαίνει στην τεχνητή νοημοσύνη μαζί με όσα ζητάτε"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "Όσα θυμάται δεν του επιτρέπουν τίποτα: πριν πληρώσει, ρωτά και πάλι"
@@ -2636,6 +2742,8 @@ buy.pays = "14,90 € / Καφέ Νόρα"
 buy_it.says = "Αγόρασέ το"
 # en: at the last button of a shop
 buy_it.first = "στο τελευταίο κουμπί ενός καταστήματος"
+# en: a card shows how much it is, and in which shop
+buy_it.does = "μια κάρτα δείχνει πόσο κοστίζει και σε ποιο κατάστημα"
 
 # en: Yes, pay
 yes_pay.says = "Ναι, πλήρωσέ το"
@@ -2696,13 +2804,49 @@ go_on.first = "αφού το σταματήσατε"
 # en: takes up its list where it was
 go_on.does = "πιάνει ξανά τη λίστα του από εκεί που την άφησε"
 
-# en: Work behind my windows
-behind_my_windows.says = "Δούλευε πίσω από τα παράθυρά μου"
-# en: when you need your mouse
-behind_my_windows.first = "όταν χρειάζεστε το ποντίκι σας"
+# en: Let me use my Mac while you work
+behind_my_windows.says = "Άσε με να χρησιμοποιώ το Mac μου όσο δουλεύεις"
+# en: when you need it
+behind_my_windows.first = "όταν χρειάζεστε το Mac σας"
+# en: from now on, it is yours
+behind_my_windows.does = "από εκεί και πέρα είναι δικό σας"
+
+# en: Tell me when the download is over
+when_it_is_over.says = "Πες μου όταν τελειώσει η λήψη"
+# en: or the tests in the terminal
+when_it_is_over.first = "ή τα τεστ στο τερματικό"
+# en: waits, and tells you how it went
+when_it_is_over.does = "περιμένει, και σας λέει πώς πήγε"
+
+# en: Every 10 minutes, see if Ana wrote
+every_so_often.says = "Κοίτα κάθε 10 λεπτά αν έγραψε η Άννα"
+# en: with her chat open
+every_so_often.first = "με τη συνομιλία σας ανοιχτή"
+# en: tells you once she has
+every_so_often.does = "σας το λέει μόλις γράψει"
+
+# en: Every 50 minutes, tell me to get up
+remind_me.says = "Να μου λες κάθε 50 λεπτά να σηκωθώ"
+# en: or anything you like
+remind_me.first = "ή ό,τι άλλο θέλετε"
+# en: until you say “stop”
+remind_me.does = "μέχρι να πείτε «σταμάτα»"
+
+# en: Show me the list
+show_list.says = "Δείξε μου τη λίστα"
+# en: during a long job
+show_list.first = "σε μια μεγάλη δουλειά"
+# en: shows every step, and goes on working
+show_list.does = "δείχνει όλα τα βήματα, και συνεχίζει να δουλεύει"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "Ζητήστε τρία πράγματα ή περισσότερα, και μια λίστα δείχνει πόσο έχει προχωρήσει"
+
+# en: Rest the pointer on its bar: the list opens, and it waits
+rest_on_it.does = "Βάλτε τον δείκτη στην μπάρα του: η λίστα ανοίγει, και το Dardo περιμένει"
+
+# en: A ring in the menu bar shows when it is due: click it
+its_ring.does = "Ένας δακτύλιος στη γραμμή μενού δείχνει πότε έρχεται η ώρα: κάντε κλικ πάνω του"
 
 # en: What you ask for meanwhile waits its turn
 waits_its_turn.does = "Ό,τι ζητάτε στο μεταξύ περιμένει τη σειρά του"
@@ -2735,19 +2879,27 @@ tell_it_yes.does = "απαντά στην ερώτησή του"
 
 # en: with the terminal open
 tell_me_when_done.first = "με το τερματικό ανοιχτό"
+# en: tells you as soon as it ends
+tell_me_when_done.does = "σας το λέει μόλις τελειώσει η δεύτερη καρτέλα"
 
 # en: with Claude Code in front
 when_it_finishes.first = "με το Claude Code μπροστά σας"
+# en: writes it there then, and sends it
+when_it_finishes.does = "τότε το γράφει εκεί, και το στέλνει"
 
 # en: Three
 third_tab.says = "Τρία"
 # en: with the terminal open
 third_tab.first = "με το τερματικό ανοιχτό"
+# en: goes to the third tab
+third_tab.does = "πηγαίνει στην τρίτη καρτέλα"
 
 # en: Go to the third
 go_to_third.says = "Πήγαινε στην τρίτη"
 # en: in the terminal
 go_to_third.first = "στο τερματικό"
+# en: its number is enough
+go_to_third.does = "αρκεί ο αριθμός της"
 
 # en: Go to the last tab
 last_tab.says = "Πήγαινε στην τελευταία καρτέλα"
@@ -2768,9 +2920,13 @@ title = "Dardo"
 
 # en: What’s new?
 whats_new.says = "Τι νέο υπάρχει;"
+# en: shows you the newest things to try
+whats_new.does = "σας δείχνει τα πιο νέα που μπορείτε να δοκιμάσετε"
 
 # en: Open Dardo’s settings
 settings.says = "Άνοιξε τις ρυθμίσεις του Dardo"
+# en: opens this window, with all of Dardo
+settings.does = "ανοίγει αυτό το παράθυρο, με όλα για το Dardo"
 
 # en: Open Dardo’s history
 history.says = "Άνοιξε το ιστορικό του Dardo"
@@ -2779,12 +2935,20 @@ history.does = "τα τελευταία 200 που ζητήσατε, βήμα β
 
 # en: How much have you used today?
 tokens.says = "Πόσα έχεις ξοδέψει σήμερα;"
+# en: tells you the tokens, and what they cost
+tokens.does = "σας λέει πόσα token, και πόσο κοστίζουν"
 
 # en: Hide the arrow beside my mouse
 hide_the_arrow.says = "Κρύψε το βέλος δίπλα στο ποντίκι μου"
+# en: or any other change to Dardo
+hide_the_arrow.first = "ή οποιαδήποτε άλλη αλλαγή στο Dardo"
 
 # en: I want to mute you with Option and Space
 other_keys.says = "Θέλω να σταματάς να ακούς με Option και Διάστημα"
+# en: or with any others
+other_keys.first = "ή με όποια άλλα θέλετε"
+# en: changes those keys
+other_keys.does = "αλλάζει αυτά τα πλήκτρα"
 
 # en: Close the cards
 close_the_cards.says = "Κλείσε τις κάρτες"
@@ -2797,6 +2961,12 @@ close_the_cards.does = "σβήνει όσα έβαλε το Dardo στην οθ�
 open_its_menu.says = "Shift, Command και Διάστημα"
 # en: opens its menu, in any app
 open_its_menu.does = "ανοίγει το μενού του, σε κάθε εφαρμογή"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "Μια άλλη τεχνητή νοημοσύνη μπορεί να σκέφτεται για το Dardo: διαλέξτε την στα «Γενικά»"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "Μπορεί να σας διαβάζει δυνατά τις απαντήσεις του: ενεργοποιήστε το στα «Γενικά»"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Βάλτε τον δείκτη σε μια κάρτα: μένει εκεί, και μπορείτε να την αντιγράψετε"

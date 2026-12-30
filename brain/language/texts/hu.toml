@@ -159,8 +159,8 @@ microphone.short = "Engedély kell: Mikrofon"
 microphone.full = "A Dardo nem hallja Önt. Kapcsolja be a Dardót itt: Rendszerbeállítások > Adatvédelem és biztonság > Mikrofon."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "A Dardo csak a választott appokat éri el"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "A macOS csak azokat az appokat engedi használni a Dardónak, amelyeket Ön kiválasztott, és amit a Dardo gépel, elveszhet. Engedélyezze neki az egész Macet itt: Rendszerbeállítások > Adatvédelem és biztonság > System & App Protection Override. Vagy kapcsolja be a Dardo beállításaiban ezt: „Munka az ablakaim mögött”, hogy ezek egyikében dolgozzon."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "A macOS csak azokat az appokat engedi használni a Dardónak, amelyeket Ön kiválasztott, és amit a Dardo gépel, elveszhet. Engedélyezze neki az egész Macet itt: Rendszerbeállítások > Adatvédelem és biztonság > System & App Protection Override. Vagy kapcsolja be a Dardo beállításaiban ezt: „Használhatom a Macemet, amíg a Dardo dolgozik”, hogy ezek egyikében dolgozzon."
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "A Dardo nem veszi észre, amikor az egeret vagy a billentyűzetet használja. Kapcsolja be a Dardót (ne a terminált) itt: Rendszerbeállítások > Adatvédelem és biztonság > Bemenet figyelése. Már be van kapcsolva? Távolítsa el ott a - gombbal, utána lépjen ki a Dardóból, és nyissa meg újra."
 # en: Dardo could not stop for you
@@ -587,8 +587,8 @@ microphone = "Mikrofon"
 system_default = "A rendszer szerinti"
 # en: One that is not connected
 not_connected = "Most nincs csatlakoztatva"
-# en: Work behind my windows
-works_behind = "Munka az ablakaim mögött"
+# en: Let me use my Mac while it works
+works_behind = "Használhatom a Macemet, amíg a Dardo dolgozik"
 # en: Text size of answers
 text_size = "A válaszok szövegmérete"
 # en: Standard
@@ -621,6 +621,8 @@ in_screenshots = "A Dardo látszik a képernyőfotókon és felvételeken"
 language = "Nyelv"
 # en: As this Mac
 as_this_mac = "Mint ezen a Macen"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "Az Ön ablakai mögött dolgozik, és szól, ha elkészült."
 
 # en: When it sends, deletes or closes
 when_it_acts = "Ha küld, töröl vagy bezár"
@@ -1388,6 +1390,10 @@ still = "Nem halad tovább: {name}"
 which = "Melyik legyen?"
 # en: This does not end by itself: {name}. What shall I wait for?
 endless = "Ez nem ér véget magától: {name}. Mire várjak?"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "Nem kapok választ ({app}), ezért nem látom, mi zajlik ott. Kérdezzen meg újra egy kicsit később."
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "Nem kapok választ ({app}), ezért nem látom, hol tart. Tovább próbálkozom."
 
 [asks]
 # en: Close this tab
@@ -1443,6 +1449,10 @@ send_money = "Elküldöm a pénzt"
 send_written = "Elküldöm, ami ebben a mezőben van: {field}"
 # en: Publish it
 publish = "Közzéteszem"
+# en: Send a picture of your screen
+send_screen = "Elküldök egy képet az Ön képernyőjéről"
+# en: Send a picture of your screen to {who}
+send_screen_to = "Elküldök egy képet az Ön képernyőjéről ide: {who}"
 
 # en: Run {command}
 run = "Lefuttatom ezt: {command}"
@@ -1518,6 +1528,12 @@ may_be_paid_unnamed = "Valamit már megnyomtam, és nem tudom, hogy megtörtént
 may_run = "Ez lefuttathatja ezt: {command}."
 # en: This was hidden in codes.
 was_hidden = "Ez kódokba volt rejtve."
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "Ez innen jön: {place}, és senki sem láthatja, mit csinál."
+# en: Nobody can see what it does.
+nobody_sees = "Senki sem láthatja, mit csinál ez."
+# en: This was hidden in pieces.
+in_pieces = "Ez darabokra szedve volt elrejtve."
 
 # en: I heard {heard}. {question}
 heard = "Ezt hallottam: {heard}. {question}"
@@ -1875,6 +1891,8 @@ not_heard = "Ezt nem hallottam jól"
 only_a_script = "Ez a modell csak szkriptet játszik le"
 # en: That did not work
 did_not_work = "Ez nem sikerült"
+# en: That has been closed since
+is_closed = "Ez időközben bezárult"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -2190,6 +2208,16 @@ none_found = "Nincs találat ezekre a szavakra"
 # en: Good to know
 facts = "Jó tudni"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says}, {first}: {does}"
+# en: {says} {first}
+first = "{says}, {first}"
+# en: {says}: {does}
+does = "{says}: {does}"
+# en: {first}: {does}
+alone = "{first}: {does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "Beszéd és leállítás"
@@ -2432,6 +2460,11 @@ from_now_on.does = "ezentúl mindig hivatalos hangnemben ír Martának"
 # en: shows you all of it
 what_it_remembers.does = "megmutat mindent, amit Önről megjegyzett"
 
+# en: once you have told it who she is
+about_somebody.first = "miután Ön elmondta neki, hogy ki ő"
+# en: opens what it keeps about her
+about_somebody.does = "megnyitja, amit róla tud"
+
 # en: after you told it
 forget_one.first = "ha korábban ezt mondta neki"
 # en: forgets just that
@@ -2515,8 +2548,15 @@ go_on.first = "miután Ön leállította"
 # en: takes up its list where it was
 go_on.does = "onnan folytatja a listát, ahol abbahagyta"
 
-# en: when you need your mouse
-behind_my_windows.first = "ha szüksége van az egérre"
+# en: when you need it
+behind_my_windows.first = "ha szüksége van a Macre"
+# en: from now on, it is yours
+behind_my_windows.does = "onnantól a Dardo az ablakai mögött dolgozik"
+
+# en: or the tests in the terminal
+when_it_is_over.first = "vagy a tesztek a terminálban"
+# en: waits, and tells you how it went
+when_it_is_over.does = "megvárja a letöltést, és elmondja, hogyan sikerült"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "Kérjen három vagy több dolgot, és egy lista mutatja, hol tart"
@@ -2583,6 +2623,12 @@ close_the_cards.does = "eltünteti, amit a Dardo a képernyőre tett"
 open_its_menu.says = "Shift, Command és Szóköz"
 # en: opens its menu, in any app
 open_its_menu.does = "bármelyik appban megnyitja a Dardo menüjét"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "Más mesterséges intelligencia is gondolkodhat a Dardo helyett: válassza ki az Általános oldalon"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "Fel is tudja olvasni a válaszait: kapcsolja be az Általános oldalon"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Vigye a mutatót egy kártyára: ott marad, és másolható"
