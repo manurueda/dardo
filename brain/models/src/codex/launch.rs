@@ -22,7 +22,7 @@ const LIMIT: Duration = Duration::from_secs(15);
 const NO_AGENTS: [&str; 2] = ["-c", "agents.enabled=false"];
 /// Turned off when this version has them: Codex does not start with a
 /// `--disable` it does not know.
-const FEATURES: [&str; 24] = [
+const FEATURES: [&str; 25] = [
     SHELL,
     "unified_exec",
     "apps",
@@ -47,6 +47,9 @@ const FEATURES: [&str; 24] = [
     "standalone_web_search",
     "skill_mcp_dependency_install",
     "request_permissions_tool",
+    // No tool: whoever has no connection waits with it until our own limit, and hears
+    // nothing before that. Without it Codex says so after a few tries.
+    "unbounded_connection_retries",
 ];
 /// A Codex that cannot turn this off is not run.
 const SHELL: &str = "shell_tool";
@@ -151,12 +154,12 @@ mod tests {
         let launch = launch.unwrap();
         // "fast_mode" is no tool, and the plugin's server is gone with the plugins.
         let expected = "app-server -c agents.enabled=false --disable shell_tool --disable plugins \
-                        --disable web_search_request -c web_search=\"disabled\" -c mcp_servers.demo-server.enabled=false \
-                        -c mcp_servers.already_off.enabled=false";
+                        --disable web_search_request --disable unbounded_connection_retries -c web_search=\"disabled\" \
+                        -c mcp_servers.demo-server.enabled=false -c mcp_servers.already_off.enabled=false";
         assert_eq!(launch.args.join(" "), expected);
         assert_eq!(launch.servers_off, ["demo-server", "already_off"]);
         let list = "-c agents.enabled=false --disable shell_tool --disable plugins --disable web_search_request \
-                    mcp list --json";
+                    --disable unbounded_connection_retries mcp list --json";
         assert_eq!(stub.seen("runs"), ["-c agents.enabled=false features list", list]);
     }
 
