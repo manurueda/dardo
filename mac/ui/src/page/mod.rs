@@ -5,6 +5,7 @@ mod cards;
 mod control;
 mod lesson;
 mod list;
+mod logo;
 mod mind;
 mod phrase;
 mod place;
@@ -20,6 +21,9 @@ pub use cards::Cards;
 pub use control::*;
 pub use lesson::Lesson;
 pub use list::{Entry, Group};
+pub use logo::Logo;
+#[cfg(test)]
+pub use logo::all as logos;
 pub use mind::{Badge, How, Mind};
 pub use phrase::*;
 pub use place::{Place, Scene};

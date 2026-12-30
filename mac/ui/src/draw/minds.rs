@@ -407,6 +407,7 @@ pub fn draw(on: &On, whole: NSRect, is_small: bool, state: State) {
         Some(Badge::Service(service)) => {
             services::draw(service, within(on_it, (size.side - size.sign) / 2.0), ink);
         }
+        Some(Badge::Logo(logo)) => services::draw_logo(logo, within(on_it, (size.side - size.sign) / 2.0), ink),
         Some(Badge::Sign(sign)) => signs::draw_thin(sign, on_it, size.ours, ink),
         Some(Badge::Letters(letters)) => draw_letters(letters, on_it, size.letter, ink, theme),
         None => {}

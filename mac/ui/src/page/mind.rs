@@ -1,6 +1,6 @@
 //! Somebody who could think for Dardo, as a key that one presses.
 
-use super::{Service, Sign};
+use super::{Logo, Service, Sign};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Mind {
@@ -14,6 +14,8 @@ pub struct Mind {
 pub enum Badge {
     /// Their own sign.
     Service(Service),
+    /// The same of all others that we have one of.
+    Logo(Logo),
     /// One of ours, for what has none.
     Sign(Sign),
     /// A few letters of the name, for whoever does not lend their sign.

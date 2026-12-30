@@ -10,7 +10,7 @@ use objc2_foundation::{NSData, NSRect};
 use super::look::{self, Shade};
 use super::shapes::fill;
 use super::signs::placed;
-use crate::page::Service;
+use crate::page::{Logo, Service};
 
 /// The square that they are drawn in.
 const SQUARE: f64 = 24.0;
@@ -23,6 +23,12 @@ pub fn draw(service: Service, area: NSRect, ink: Shade) {
         Service::Gemini => return draw_gemini(area),
     };
     fill(&placed(written, area, area.size.width, SQUARE), colour);
+}
+
+/// The same for one of the others.
+pub fn draw_logo(logo: Logo, area: NSRect, ink: Shade) {
+    let colour = logo.colour.map_or(ink, look::both);
+    fill(&placed(logo.lines, area, area.size.width, SQUARE), colour);
 }
 
 fn draw_gemini(area: NSRect) {
@@ -93,6 +99,7 @@ const CLAUDE: &str = "M4.71 15.96L9.43 13.31L9.51 13.08L9.43 12.95L9.2 12.95L8.4
 mod tests {
     use super::super::shapes::area;
     use super::*;
+    use crate::page::logos;
 
     #[test]
     fn each_fills_its_square_and_no_more() {
@@ -106,6 +113,24 @@ mod tests {
                 SQUARE - drawn.max().y,
             ];
             assert!(ends.iter().all(|free| (-0.01..0.12).contains(free)), "{ends:?}");
+        }
+    }
+
+    /// None is cut, and none is smaller than the others: it goes from one edge to the other, at least one way.
+    #[test]
+    fn each_of_the_others_is_as_large_as_its_square() {
+        let square = area(0.0, 0.0, SQUARE, SQUARE);
+        for (id, logo) in logos() {
+            let drawn = placed(logo.lines, square, SQUARE, SQUARE).bounds();
+            let ends = [
+                drawn.min().x,
+                drawn.min().y,
+                SQUARE - drawn.max().x,
+                SQUARE - drawn.max().y,
+            ];
+            assert!(ends.iter().all(|free| *free > -0.02), "{id}: {ends:?}");
+            let most = drawn.size.width.max(drawn.size.height);
+            assert!(most > SQUARE - 0.05, "{id}: {most}");
         }
     }
 }

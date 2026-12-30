@@ -9,7 +9,7 @@ use dardo_providers::{Is, Offer, Pick, Provider, Trouble, all, find, near};
 use crate::choosing::{Choosing, Seat, Stage, Whom, brings, lacks, taken};
 use crate::own::{Own, Todo};
 use crate::page::{
-    Badge, Control, How, Mark, Mind, Row, Service, Sign, bare, button, choice, field, line, minds, pale, primary,
+    Badge, Control, How, Logo, Mark, Mind, Row, Service, Sign, bare, button, choice, field, line, minds, pale, primary,
     search,
 };
 
@@ -106,7 +106,7 @@ fn keys(view: &View, own: &Own, asked: Option<&Choosing>) -> Row {
             Seat::ThisMac => (Badge::Sign(Sign::Laptop), says.this_mac),
             Seat::Server => (Badge::Sign(Sign::Server), says.your_server),
             Seat::Others => other.map_or((Badge::Sign(Sign::Others), says.others), |other| {
-                (Badge::first_of(other.name), other.name)
+                (badge(other), other.name)
             }),
         };
         Mind {
@@ -422,9 +422,9 @@ fn wanted(provider: &'static Provider, view: &View) -> (Seat, Whom) {
 fn badge(provider: &'static Provider) -> Badge {
     match provider.id {
         CLAUDE => Badge::Service(Service::Claude),
-        CHATGPT => ON_CHATGPT,
-        GEMINI => Badge::Service(Service::Gemini),
-        _ => Badge::first_of(provider.name),
+        CHATGPT | "openai" => ON_CHATGPT,
+        GEMINI | "gemini-computer-use" => Badge::Service(Service::Gemini),
+        id => Logo::of(id).map_or_else(|| Badge::first_of(provider.name), Badge::Logo),
     }
 }
 
@@ -783,6 +783,13 @@ mod tests {
         they.page().write("Find another", "chatgpt", &mut they.own);
         they.page().enter("Find another", &mut they.own);
         assert_eq!((they.how("ChatGPT"), they.how("Others")), (How::Pressed, How::Rests));
+    }
+
+    #[test]
+    fn who_has_a_sign_shows_it_and_the_others_their_letter() {
+        let of = |id: &str| badge(find(id).unwrap());
+        assert!(KNOWN.iter().all(|id| matches!(of(id), Badge::Logo(_))));
+        assert_eq!((of("openai"), of("groq")), (ON_CHATGPT, Badge::Letters("G")));
     }
 
     #[test]
