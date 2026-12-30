@@ -209,6 +209,8 @@ fn takes_no_pictures(said: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use dardo_providers::find;
+
     use super::*;
 
     /// In their words, or in such words.
@@ -372,6 +374,60 @@ mod tests {
             assert_eq!(Meant::of(Some(code), said), Some(meant), "{code} {said}");
         }
         assert_eq!(Meant::of(Some(400), "tool 'move' not found"), None);
+    }
+
+    /// Another try helps nobody then: a program has to go, or a smaller model to come.
+    #[test]
+    fn a_computer_without_the_memory_for_a_model_is_no_busy_one() {
+        let told = |id: &str, code, said| {
+            let meant = Meant::of(Some(code), said).expect(said);
+            meant.trouble(find(id).unwrap(), "m", Where::Here).to_string()
+        };
+        for (id, code, said) in [
+            (
+                "omlx",
+                507,
+                "Model 'm' (1.74GB) does not fit under the dynamic memory ceiling (1.47GB). Close other apps to \
+                 free RAM",
+            ),
+            (
+                "omlx",
+                400,
+                "oMLX prefill memory guard rejected this prompt: Prefill would require ~1.19 GB peak but the \
+                 prefill limit is 1.14 GB",
+            ),
+            (
+                "lmstudio",
+                400,
+                "Model loading was stopped due to insufficient system resources. Under the current settings, this \
+                 model requires approximately 117.52 GB of memory",
+            ),
+            (
+                "exo",
+                400,
+                "Insufficient memory to create instance. Required: 5.1GB, Available: 3.9GB",
+            ),
+            (
+                "strata",
+                400,
+                "not enough GPU/system memory to grow the context cache for this request; start a shorter \
+                 conversation or lower --ctx",
+            ),
+            (
+                "ollama",
+                500,
+                "llama-server process has terminated: error loading model: failed to allocate buffer",
+            ),
+        ] {
+            let name = find(id).unwrap().name;
+            let says = format!(
+                "“m” needs more memory than {name} has free. Close other programs, or take a smaller model."
+            );
+            assert_eq!(told(id, code, said), says);
+        }
+        // The user can do nothing about the memory of a company.
+        let busy = "Groq is busy, or has a problem of its own. Try again in a minute.";
+        assert_eq!(told("groq", 500, "CUDA out of memory"), busy);
     }
 
     /// An error in the middle of a reply has none.
