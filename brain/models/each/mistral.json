@@ -1,0 +1,151 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.mistral.ai/openapi.yaml",
+    "https://docs.mistral.ai/models/mistral-large-4-0",
+    "https://docs.mistral.ai/inference/conversations/reasoning",
+    "https://docs.mistral.ai/inference/conversations/vision",
+    "https://docs.mistral.ai/resources/error-glossary",
+    "https://docs.mistral.ai/admin/billing-usage/limits",
+    "https://docs.mistral.ai/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview"
+  ],
+  "address": "https://api.mistral.ai/v1",
+  "model": "mistral-large-4-0",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "mistral-large-4-0",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "max_tokens": 6144,
+      "reasoning_effort": "low",
+      "prompt_cache_key": "dardo",
+      "stream": true
+    },
+    "never": ["stream_options", "max_completion_tokens", "store"],
+    "picture": "/messages/1/content/0/image_url"
+  },
+  "answers": [
+    { "id": "r1", "object": "chat.completion.chunk", "created": 1, "model": "mistral-large-4-0", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null, "logprobs": null }] },
+    { "id": "r1", "object": "chat.completion.chunk", "created": 1, "model": "mistral-large-4-0", "choices": [{ "index": 0, "delta": { "content": [{ "type": "thinking", "thinking": [{ "type": "text", "text": "It is on the left." }], "closed": false }] }, "finish_reason": null, "logprobs": null }] },
+    { "id": "r1", "object": "chat.completion.chunk", "created": 1, "model": "mistral-large-4-0", "choices": [{ "index": 0, "delta": { "content": [{ "type": "thinking", "thinking": [], "closed": true }, { "type": "text", "text": "click" }] }, "finish_reason": null, "logprobs": null }] },
+    { "id": "r1", "object": "chat.completion.chunk", "created": 1, "model": "mistral-large-4-0", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null, "logprobs": null }] },
+    { "id": "r1", "object": "chat.completion.chunk", "created": 1, "model": "mistral-large-4-0", "choices": [{ "index": 0, "delta": { "content": "" }, "finish_reason": "stop", "logprobs": null }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 } } },
+    "[DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": {
+    "/messages/2": { "role": "assistant", "content": "click 412 233" },
+    "/messages/3/role": "user"
+  },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "mistral-large-4-0", "object": "model", "created": 1, "owned_by": "mistralai", "capabilities": { "completion_chat": true, "function_calling": true, "reasoning": true, "completion_fim": false, "fine_tuning": false, "vision": true, "ocr": false, "classification": false, "moderation": false, "audio": false, "audio_transcription": false }, "name": "mistral-large-4-0", "max_context_length": 1048576, "aliases": ["mistral-large-4"], "deprecation": null, "type": "base" },
+        { "id": "mistral-5-flash", "object": "model", "created": 1, "owned_by": "mistralai", "capabilities": { "completion_chat": true, "function_calling": true, "reasoning": true, "vision": true }, "name": "mistral-5-0-flash", "max_context_length": 1048576, "aliases": ["mistral-5-0-flash"], "deprecation": null, "type": "base" },
+        { "id": "mistral-ocr-latest", "object": "model", "created": 1, "owned_by": "mistralai", "capabilities": { "completion_chat": false, "vision": true, "ocr": true }, "name": "mistral-ocr-2512", "aliases": [], "deprecation": null, "type": "base" },
+        { "id": "voxtral-mini-transcribe-3-1", "object": "model", "created": 1, "owned_by": "mistralai", "capabilities": { "completion_chat": false, "vision": false, "audio_transcription": true }, "name": "voxtral-mini-transcribe-3-1", "aliases": [], "deprecation": null, "type": "base" },
+        { "id": "mistral-embed", "object": "model", "created": 1, "owned_by": "mistralai", "capabilities": { "completion_chat": false, "vision": false, "embedding": true }, "name": "mistral-embed", "aliases": [], "deprecation": null, "type": "base" }
+      ]
+    },
+    "offers": ["mistral-large-4-0", "mistral-5-flash"],
+    "leaves_out": ["mistral-ocr-latest", "voxtral-mini-transcribe-3-1", "mistral-embed"]
+  },
+  "refuses": [
+    { "of": "live 30 December", "status": 401, "body": { "detail": "Invalid API Key" }, "trouble": "BadKey" },
+    { "of": "live 30 December", "status": 401, "body": { "detail": "Invalid API Key" }, "asked": "list", "trouble": "BadKey" },
+    { "of": "live 30 December", "status": 401, "body": { "detail": "Missing or unsupported credentials" }, "asked": "list without a key", "trouble": "NoKey" },
+    {
+      "of": "https://docs.mistral.ai/resources/error-glossary",
+      "status": 402,
+      "body": { "object": "error", "message": "Out of credits. Top up your balance to restore access.", "type": "billing_wallet_depleted", "param": null, "code": "2308", "raw_status_code": 402 },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.mistral.ai/resources/error-glossary",
+      "status": 402,
+      "body": { "object": "error", "message": "You need a subscription to access this API.", "type": "billing_no_api_budget_configured", "param": null, "code": "2314", "raw_status_code": 402 },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.mistral.ai/resources/error-glossary",
+      "status": 402,
+      "body": { "object": "error", "message": "API key spending limit of 10 EUR reached.", "type": "billing_spend_limit_api_key", "param": null, "code": "2313", "raw_status_code": 402 },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.mistral.ai/resources/error-glossary",
+      "status": 403,
+      "body": { "object": "error", "message": "Organization is inactive.", "type": "billing_organization_inactive", "param": null, "code": "2305", "raw_status_code": 403 },
+      "trouble": null,
+      "told": "The model failed: HTTP 403"
+    },
+    {
+      "of": "https://docs.mistral.ai/resources/error-glossary",
+      "status": 429,
+      "headers": { "retry-after": "20" },
+      "body": { "object": "error", "message": "Rate limit exceeded", "type": "rate_limited", "param": null, "code": "1300", "raw_status_code": 429 },
+      "trouble": "NoMore",
+      "wait": 20
+    },
+    {
+      "of": "https://docs.mistral.ai/resources/error-glossary",
+      "status": 429,
+      "body": { "object": "error", "message": "Not enough capacity available for this request, please retry later.", "type": "backend_out_of_capacity", "param": null, "code": "3505", "raw_status_code": 429 },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://docs.mistral.ai/resources/error-glossary",
+      "status": 503,
+      "body": { "object": "error", "message": "Service unavailable.", "type": "internal_server_error", "param": null, "code": "1000", "raw_status_code": 503 },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://docs.mistral.ai/resources/error-glossary",
+      "status": 400,
+      "body": { "object": "error", "message": "Invalid model: mistral-large-4-0", "type": "invalid_model", "param": null, "code": "1500", "raw_status_code": 400 },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.mistral.ai/resources/error-glossary",
+      "status": 400,
+      "body": { "object": "error", "message": "Prompt 1200 > 1000 maximum context length", "type": "invalid_request_prompt_too_long", "param": null, "code": "3059", "raw_status_code": 400 },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/adrione/hermes-mistral-vibe/pull/1",
+      "status": 400,
+      "body": { "object": "error", "message": "Image input is not enabled for this model", "type": "invalid_request_invalid_args", "param": null, "code": "3051", "raw_status_code": 400 },
+      "trouble": "Blind"
+    },
+    {
+      "of": "https://github.com/buldezir/lemmary/pull/200",
+      "status": 400,
+      "body": { "object": "error", "message": "temperature is controlled by reasoning_effort for this model; omit it or use 1.0.", "type": "invalid_request_invalid_args", "param": null, "code": "3051" },
+      "again": { "has": { "reasoning_effort": "low", "max_tokens": 6144, "prompt_cache_key": "dardo" }, "never": ["temperature"] }
+    },
+    {
+      "of": "https://docs.mistral.ai/resources/error-glossary",
+      "status": 422,
+      "body": { "detail": [{ "type": "enum", "loc": ["body", "reasoning_effort"], "msg": "Input should be another one", "input": "low" }] },
+      "again": { "has": { "max_tokens": 6144, "stream": true }, "never": ["reasoning_effort"] }
+    },
+    {
+      "of": "https://docs.mistral.ai/openapi.yaml",
+      "status": 200,
+      "body": [{ "id": "r1", "object": "chat.completion.chunk", "created": 1, "model": "mistral-large-4-0", "choices": [{ "index": 0, "delta": { "content": "" }, "finish_reason": "error" }] }],
+      "trouble": "BrokeOff"
+    }
+  ],
+  "not_found": [
+    "whether it points in pixels or on a grid: their page of vision speaks of no coordinates",
+    "how large a picture mistral-large-4-0 sees: their table of the largest ones ends with the models before it"
+  ]
+}
