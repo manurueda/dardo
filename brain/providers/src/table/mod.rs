@@ -325,6 +325,13 @@ mod tests {
         }
     }
 
+    /// Few computers with Linux have Docker Desktop, and `docker desktop` is no command without it.
+    #[test]
+    fn docker_is_started_as_it_can_be_on_this_computer() {
+        let has_desktop = cfg!(not(target_os = "linux"));
+        assert_eq!(starts("docker").starts_with("docker desktop "), has_desktop);
+    }
+
     /// By themselves these answer everybody on the network, and ask nobody for a key.
     #[test]
     fn whoever_would_answer_the_whole_network_is_started_for_this_computer() {
