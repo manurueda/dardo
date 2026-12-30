@@ -92,7 +92,7 @@ pub const MAKERS: &[Provider] = &[
         start: Some("gemini-4-neon"),
         ..ROW
     },
-    // docs.grok.com/developers/quickstart, docs.grok.com/docs/guides/reasoning
+    // docs.grok.com/developers/quickstart, and what else it says: brain/models/each/xai.json
     Provider {
         id: "xai",
         also: &["grok", "x-ai"],
@@ -102,13 +102,16 @@ pub const MAKERS: &[Provider] = &[
         key: key(
             "xai",
             "xAI",
-            &["XAI_API_KEY"],
+            &["XAI_API_KEY", "GROK_API_KEY"],
             "https://console.x.ai/team/default/api-keys",
         ),
         speaks: Speaks::Responses,
         thinking: GROK,
         keeps: KEEPS_BY_NAME,
         start: Some("grok-4.7"),
+        // The usual one also has those that make pictures, films and voices, and does
+        // not say which they are.
+        list: Some("/v1/language-models"),
         ..ROW
     },
     // docs.mistral.ai/api/endpoint/chat: a field that it does not know is an

@@ -14,7 +14,7 @@ use futures_util::{Stream, StreamExt, TryStreamExt};
 use serde::Serialize;
 use serde_json::Value;
 
-use crate::meant::Meant;
+use crate::meant::{Meant, is_against_their_rules};
 use crate::thoughts::{Thoughts, WasAThought};
 
 /// So much of an error in the middle of a reply is shown.
@@ -223,8 +223,14 @@ impl Endpoint {
             Cause::Other => (None, None),
             Cause::Network | Cause::TimedOut | Cause::Refused | Cause::SignedOut => return e,
         };
-        match Meant::of(code, without_server(&e.to_string())) {
+        let said = e.to_string();
+        if is_against_their_rules(without_server(&said)) {
+            return ModelError::refused(Some(&said));
+        }
+        match Meant::of(code, without_server(&said)) {
             Some(meant) => e.means(self.trouble(meant, wait)),
+            // Such as a country that they do not serve. The key would be known by now.
+            None if code == Some(403) => ModelError::other(said),
             None => e,
         }
     }

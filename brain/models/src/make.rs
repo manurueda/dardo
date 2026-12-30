@@ -42,6 +42,13 @@ pub fn make(spec: &str, config: &Config, http: &Http) -> Result<Rc<dyn Model>, C
     if vendor == FAKE {
         return Ok(Rc::new(Fake::new(model, &config.env)?));
     }
+    let (provider, model) = row(spec)?;
+    made(provider, model, config, http)
+}
+
+/// Whose model a spec names, and which.
+fn row(spec: &str) -> Result<(&'static Provider, &str), ConfigError> {
+    let (vendor, model) = split_spec(spec);
     let provider = find(&vendor).ok_or_else(|| unknown(&vendor))?;
     // Only a program knows which one it takes by itself.
     if model.is_empty() && !provider.is_a_plan() {
@@ -49,6 +56,16 @@ pub fn make(spec: &str, config: &Config, http: &Http) -> Result<Rc<dyn Model>, C
         let why = format!("provider spec {} needs a model, e.g. {vendor}:{such_as}", quoted(spec));
         return Err(ConfigError::new(why));
     }
+    Ok((provider, model))
+}
+
+/// [`make`] for a row of the table, or for one that a test changed.
+pub(crate) fn made(
+    provider: &Provider,
+    model: &str,
+    config: &Config,
+    http: &Http,
+) -> Result<Rc<dyn Model>, ConfigError> {
     let access = || config.access(provider);
     let manners = || Manners::new(provider, model, ways(provider, config));
     Ok(match provider.speaks {
@@ -73,8 +90,21 @@ pub fn make(spec: &str, config: &Config, http: &Http) -> Result<Rc<dyn Model>, C
 /// A conversation with the model of a spec. `None`: this one is asked anew each time,
 /// or nobody can make it, and then [`make`] says why.
 pub fn conversation(spec: &str, config: &Config, http: &Http, system: System) -> Option<Box<dyn Conversation>> {
-    let (vendor, model) = split_spec(spec);
-    let provider = find(&vendor).filter(|provider| provider.can_talk())?;
+    let (provider, model) = row(spec).ok()?;
+    talk_with(provider, model, config, http, system)
+}
+
+/// [`conversation`] for a row of the table, or for one that a test changed.
+pub(crate) fn talk_with(
+    provider: &Provider,
+    model: &str,
+    config: &Config,
+    http: &Http,
+    system: System,
+) -> Option<Box<dyn Conversation>> {
+    if !provider.can_talk() {
+        return None;
+    }
     Some(match provider.speaks {
         Speaks::ClaudeCode => {
             let claude = ClaudeCode::of(config);
@@ -93,7 +123,7 @@ pub fn conversation(spec: &str, config: &Config, http: &Http, system: System) ->
                 // The usual one is only for the planner, which writes a step at a time.
                 limit: config.named.contains("max_tokens").then_some(config.max_tokens),
             };
-            let model = make(spec, config, http).ok()?;
+            let model = made(provider, model, config, http).ok()?;
             let space = config.coordinate_space.or(model.space());
             Box::new(Talk::new(model, space, terms, system))
         }
