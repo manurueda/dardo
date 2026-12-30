@@ -243,6 +243,29 @@ async fn what_comes_right_behind_the_start_is_for_live_too() {
     assert_eq!(*world.services.call.heard.borrow(), [200, 300, 400]);
 }
 
+/// They hold the key and talk, and the brain has not come to the end of Live yet, which would lose it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_comes_right_behind_a_stop_is_said_with_the_keys_held() {
+    let config = Config {
+        live_provider: "claude-code:m".into(),
+        ..Config::default()
+    };
+    let world = World::with(json!({}), ScriptedModel::new(["done\n"]), config);
+    world.services.speech.texts.borrow_mut().push_back(Ok("tidy up".into()));
+    world.say("live.start", json!({})).await;
+    let tells = |kind: &str| {
+        world
+            .session
+            .read(&json!({"type": kind, "ts": 1.0, "data": {}}).to_string());
+    };
+    tells("live.stop");
+    world.session.take(&voice());
+    tells("input.audio.end");
+    sleep(Duration::from_secs(1)).await;
+    assert!(world.services.call.heard.borrow().is_empty());
+    assert_eq!(world.app.heard("task.updated")[0]["origin"], "user");
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_the_user_says_is_a_task_a_stop_or_nothing() {
     let world = busy(json!({}));

@@ -114,6 +114,8 @@ pub struct Session {
     wishes: UnboundedSender<Wish>,
     /// The last start of Live still waits its turn.
     early: RefCell<Option<Early>>,
+    /// So many stops of it still do. What the microphone hears by then is said with the talk keys held.
+    stops: Cell<u32>,
     /// Of other programs.
     jobs: Jobs,
 }
@@ -189,6 +191,7 @@ impl Session {
             rests: Cell::default(),
             wishes,
             early: RefCell::default(),
+            stops: Cell::default(),
             jobs: Jobs::default(),
         };
         Ok((session, inbox))
@@ -261,7 +264,7 @@ impl Session {
         let samples = samples.iter().map(|sample| i16::from_le_bytes(*sample)).collect();
         match &*self.early.borrow() {
             Some(early) => early.borrow_mut().push(samples),
-            None if self.live.hear(&samples) => {}
+            None if self.stops.get() == 0 && self.live.hear(&samples) => {}
             None => self.talk.hear(&samples),
         }
         Ok(())
@@ -318,6 +321,7 @@ impl Session {
             ClientEvent::LiveStop => {
                 self.talk.forget();
                 self.early.take();
+                self.stops.set(self.stops.get() + 1);
                 self.wish(Wish::StopLive);
             }
         }
@@ -394,7 +398,10 @@ impl Session {
                 }
                 self.early.borrow_mut().take_if(|last| Rc::ptr_eq(last, &early));
             }
-            Wish::StopLive => self.live.stop(),
+            Wish::StopLive => {
+                self.stops.set(self.stops.get() - 1);
+                self.live.stop();
+            }
         }
         Ok(())
     }
