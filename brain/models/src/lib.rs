@@ -9,6 +9,8 @@ pub mod claude_process;
 mod codex;
 mod computer_use;
 pub mod counted;
+#[cfg(test)]
+mod each;
 mod endpoint;
 mod fake;
 pub mod first_model;

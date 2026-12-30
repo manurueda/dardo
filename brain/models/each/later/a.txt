@@ -1,0 +1,8 @@
+openai
+anthropic
+gemini
+gemini-computer-use
+mistral
+deepseek
+chatgpt
+claude-code

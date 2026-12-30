@@ -1,0 +1,224 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.grok.com/developers/quickstart",
+    "https://docs.grok.com/developers/models",
+    "https://docs.grok.com/developers/model-capabilities/text/streaming",
+    "https://docs.grok.com/developers/model-capabilities/text/reasoning",
+    "https://docs.grok.com/developers/model-capabilities/images/understanding",
+    "https://docs.grok.com/developers/debugging",
+    "https://github.com/xai-org/xai-sdk-ts/blob/main/spec/openapi.json"
+  ],
+  "address": "https://api.grok.com/v1",
+  "model": "grok-4.7",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/responses",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "grok-4.7",
+      "input": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "input_text", "text": "What do you see?" }, { "type": "input_image" }] }
+      ],
+      "reasoning": { "effort": "low" },
+      "stream": true,
+      "store": false
+    },
+    "never": ["max_tokens", "messages", "temperature", "stream_options"],
+    "picture": "/input/1/content/1/image_url"
+  },
+  "answers": [
+    "event: response.created",
+    { "sequence_number": 0, "type": "response.created", "response": { "id": "r1", "model": "grok-4.7", "object": "response", "status": "in_progress", "output": [], "temperature": 0.7, "top_p": 0.95, "store": false, "usage": null } },
+    "event: response.in_progress",
+    { "sequence_number": 1, "type": "response.in_progress", "response": { "id": "r1", "model": "grok-4.7", "object": "response", "status": "in_progress", "output": [], "usage": null } },
+    "event: response.output_item.added",
+    { "sequence_number": 2, "type": "response.output_item.added", "item": { "id": "rs_r1", "summary": [], "type": "reasoning", "status": "in_progress" }, "output_index": 0 },
+    "event: response.reasoning_summary_part.added",
+    { "sequence_number": 3, "type": "response.reasoning_summary_part.added", "item_id": "rs_r1", "output_index": 0, "summary_index": 0, "part": { "text": "", "type": "summary_text" } },
+    "event: response.reasoning_summary_text.delta",
+    { "sequence_number": 4, "type": "response.reasoning_summary_text.delta", "delta": "Ada wants a note, so ", "item_id": "rs_r1", "output_index": 0, "summary_index": 0 },
+    "event: response.reasoning_summary_text.delta",
+    { "sequence_number": 5, "type": "response.reasoning_summary_text.delta", "delta": "click 9 9 is wrong.", "item_id": "rs_r1", "output_index": 0, "summary_index": 0 },
+    "event: response.reasoning_summary_text.done",
+    { "sequence_number": 6, "type": "response.reasoning_summary_text.done", "text": "Ada wants a note, so click 9 9 is wrong.", "item_id": "rs_r1", "output_index": 0, "summary_index": 0 },
+    "event: response.output_item.done",
+    { "sequence_number": 7, "type": "response.output_item.done", "item": { "id": "rs_r1", "summary": [{ "text": "Ada wants a note, so click 9 9 is wrong.", "type": "summary_text" }], "type": "reasoning", "status": "completed" }, "output_index": 0 },
+    "event: response.output_item.added",
+    { "sequence_number": 8, "type": "response.output_item.added", "item": { "id": "msg_r1", "content": [], "role": "assistant", "type": "message", "status": "in_progress" }, "output_index": 1 },
+    "event: response.content_part.added",
+    { "sequence_number": 9, "type": "response.content_part.added", "item_id": "msg_r1", "output_index": 1, "content_index": 0, "part": { "type": "output_text", "text": "", "logprobs": [], "annotations": [] } },
+    "event: response.output_text.delta",
+    { "sequence_number": 10, "type": "response.output_text.delta", "delta": "click", "item_id": "msg_r1", "output_index": 1, "content_index": 0, "logprobs": [] },
+    "event: response.output_text.delta",
+    { "sequence_number": 11, "type": "response.output_text.delta", "delta": " 412 233", "item_id": "msg_r1", "output_index": 1, "content_index": 0, "logprobs": [] },
+    "event: response.output_text.done",
+    { "sequence_number": 12, "type": "response.output_text.done", "text": "click 412 233", "item_id": "msg_r1", "output_index": 1, "content_index": 0, "logprobs": [] },
+    "event: response.content_part.done",
+    { "sequence_number": 13, "type": "response.content_part.done", "item_id": "msg_r1", "output_index": 1, "content_index": 0, "part": { "type": "output_text", "text": "click 412 233", "logprobs": [], "annotations": [] } },
+    "event: response.output_item.done",
+    { "sequence_number": 14, "type": "response.output_item.done", "item": { "id": "msg_r1", "content": [{ "type": "output_text", "text": "click 412 233", "logprobs": [], "annotations": [] }], "role": "assistant", "type": "message", "status": "completed" }, "output_index": 1 },
+    "event: response.completed",
+    { "sequence_number": 15, "type": "response.completed", "response": { "id": "r1", "status": "completed", "usage": { "input_tokens": 1200, "input_tokens_details": { "cached_tokens": 800 }, "output_tokens": 40, "output_tokens_details": { "reasoning_tokens": 28 }, "total_tokens": 1240, "cost_in_usd_ticks": 1000 } } }
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": {
+    "/input/2": { "role": "assistant", "content": "click 412 233" },
+    "/input/3/role": "user"
+  },
+  "list": {
+    "path": "/v1/language-models",
+    "body": {
+      "models": [
+        { "id": "grok-4.7", "object": "model", "owned_by": "xai", "input_modalities": ["text", "image"], "output_modalities": ["text"], "aliases": ["grok-4.7-latest"] },
+        { "id": "grok-4.3", "object": "model", "owned_by": "xai", "input_modalities": ["text", "image"], "output_modalities": ["text"], "aliases": ["grok-4.3-latest"] },
+        { "id": "grok-that-only-reads", "object": "model", "owned_by": "xai", "input_modalities": ["text"], "output_modalities": ["text"], "aliases": [] }
+      ]
+    },
+    "offers": ["grok-4.7", "grok-4.3"],
+    "leaves_out": ["grok-that-only-reads"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 400,
+      "body": { "code": "invalid-argument", "error": "Incorrect API key provided. You can obtain an API key from https://console.x.ai." },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 400,
+      "body": { "code": "invalid-argument", "error": "Incorrect API key provided. You can obtain an API key from https://console.x.ai." },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "code": "unauthenticated:no-credentials", "error": "No credentials presented." },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://github.com/onnxscibroccoli/broccoli-core/issues/24",
+      "status": 403,
+      "body": { "code": "permission-denied", "error": "Your newly created team doesn't have any credits or licenses yet. You can purchase those on https://console.x.ai/team/ours." },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/onnxscibroccoli/broccoli-core/issues/24",
+      "status": 403,
+      "body": { "code": "permission-denied", "error": "Your newly created team doesn't have any credits or licenses yet. You can purchase those on https://console.x.ai/team/ours." },
+      "asked": "list",
+      "trouble": null,
+      "told": ""
+    },
+    {
+      "of": "https://github.com/picassio/pi-phone/pull/52",
+      "status": 429,
+      "body": { "code": "resource-exhausted", "error": "Your team has either used all available credits or reached its monthly spending limit." },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.grok.com/developers/rate-limits",
+      "status": 429,
+      "headers": { "retry-after": "20" },
+      "body": { "code": "slow_down", "error": "Your use of this model grows too fast." },
+      "trouble": "NoMore",
+      "wait": 20
+    },
+    {
+      "of": "https://github.com/nettee/beacon/issues/274",
+      "status": 429,
+      "body": { "code": "resource-exhausted", "error": "Too many requests for team ours and model grok-4.7. Your team's rate limit is — Requests per Minute (actual/limit): 0/0." },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://docs.grok.com/developers/rate-limits",
+      "status": 429,
+      "body": { "code": "resource-exhausted", "error": "The service is temporarily at capacity." },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-sampling-types/src/provider_error.rs",
+      "status": 503,
+      "body": { "code": "The service is currently unavailable", "error": "Service temporarily unavailable." },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://docs.grok.com/developers/advanced-api-usage/regions",
+      "status": 404,
+      "body": { "code": "not-found", "error": "The model grok-4.7 does not exist or your team ours does not have access to it." },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/Wei-Shaw/sub2api/issues/3766",
+      "status": 400,
+      "body": { "code": "invalid-argument", "error": "Invalid request content: Image inputs are not supported by this model." },
+      "trouble": "Blind"
+    },
+    {
+      "of": "https://github.com/cline/cline/issues/3120",
+      "status": 400,
+      "body": { "code": "invalid-argument", "error": "This model's maximum prompt length is 1000 but the request contains 1200 tokens." },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/xai-org/grok-build/blob/main/crates/common/xai-grok-compaction/src/code_compaction/failure.rs",
+      "status": 413,
+      "body": { "code": "payload_too_large", "error": "Chat history exceeds the limit" },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/xai-org/xai-sdk-ts/issues/35",
+      "status": 400,
+      "body": { "code": "invalid-argument", "error": "Model grok-4.7 does not support parameter reasoningEffort." },
+      "again": { "has": { "model": "grok-4.7", "stream": true }, "never": ["reasoning"] }
+    },
+    {
+      "of": "https://github.com/gul-labs/any-llm/issues/65",
+      "status": 403,
+      "body": { "code": "permission-denied", "error": "Content violates usage guidelines. Failed check: SAFETY_CHECK_TYPE_CYBER" },
+      "trouble": null,
+      "told": "gave no answer to that"
+    },
+    {
+      "of": "https://github.com/xai-org/xai-sdk-ts/blob/main/spec/openapi.json",
+      "status": 200,
+      "body": [{ "type": "response.incomplete", "response": { "id": "r1", "status": "incomplete", "incomplete_details": { "reason": "content_filter" } } }],
+      "trouble": null,
+      "told": "gave no answer to that"
+    },
+    {
+      "of": "https://github.com/xai-org/xai-sdk-ts/blob/main/spec/openapi.json",
+      "status": 200,
+      "body": [{ "type": "response.incomplete", "response": { "id": "r1", "status": "incomplete", "incomplete_details": { "reason": "max_prompt_tokens" } } }],
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/router-for-me/CLIProxyAPI/pull/4306",
+      "status": 200,
+      "body": [{ "code": "Some resource has been exhausted", "error": "The service is temporarily at capacity. Please retry your request shortly." }],
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/xai-org/xai-sdk-ts/blob/main/src/errors.ts",
+      "status": 200,
+      "body": [{ "type": "error", "code": "529", "message": "Overloaded", "param": null }],
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/xai-org/xai-sdk-ts/blob/main/src/stream.ts",
+      "status": 200,
+      "body": [{ "type": "response.failed", "response": { "id": "r1", "status": "failed", "error": { "code": "server_error", "message": "The model did not finish." } } }],
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "whether its models point in pixels or on a grid of 1000: no page, kit or example of theirs says it",
+    "how large a picture without a `detail` stays: their examples ask for `high`, and their specification of /v1/responses has no such field",
+    "the words of a team without the right to a model, and those of a key that was taken back"
+  ]
+}
