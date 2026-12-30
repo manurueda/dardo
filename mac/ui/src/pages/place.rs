@@ -217,16 +217,18 @@ mod tests {
 
     #[test]
     fn what_they_say_opens_the_window_that_comes() {
-        for (code, says, opens) in [("en", "“Open Notes”", "Notes"), ("es", "«Abre Notas»", "Notas")] {
+        let english = ["shift", "control", "option", "command"];
+        let spanish = ["mayúsculas", "control", "opción", "comando"];
+        for (code, says, opens, caps) in [
+            ("en", "“Open Notes”", "Notes", english),
+            ("es", "«Abre Notas»", "Notas", spanish),
+        ] {
             let page = key(Written::of(code).unwrap().texts());
             let Kind::Lesson(lesson) = &page.0[1].controls[0].kind else {
                 panic!("there is a drawing");
             };
             assert_eq!((&*lesson.says, &*lesson.opens[0]), (says, opens));
-            assert_eq!(
-                lesson.caps.each_ref().map(|cap| &*cap.name),
-                ["shift", "control", "option", "command"]
-            );
+            assert_eq!(lesson.caps.each_ref().map(|cap| &*cap.name), caps);
         }
     }
 }

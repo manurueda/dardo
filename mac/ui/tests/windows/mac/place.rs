@@ -108,6 +108,9 @@ pub fn esc_goes_back_to_the_question(mtm: MainThreadMarker) {
     assert!(!esc() && !stage.has(HOME), "they have agreed");
 }
 
+/// Whatever this Mac has for Reduce Motion.
+const MOVES: bool = false;
+
 /// So many seconds go by, without anybody waiting for them.
 fn pass(lesson: &LessonView, seconds: f64) {
     for _ in 0..(60.0 * seconds) as usize {
@@ -120,6 +123,7 @@ pub fn the_drawing_follows_their_own_key(mtm: MainThreadMarker) {
     stage.press(PEOPLE);
     stage.wishes();
     let lesson = stage.named::<LessonView>(KEY);
+    lesson.begin(MOVES);
     let holds = |held: NSEventModifierFlags| {
         let is_ours = stage.app.key_down(&event(NSEventType::FlagsChanged, CONTROL, held));
         assert!(!is_ours, "AppKit wants to know it too");
@@ -181,9 +185,8 @@ pub fn the_cards_change_places_and_the_keyboard_does_not(mtm: MainThreadMarker) 
         let lesson = look::first::<LessonView>(&show(code, At::Key));
         assert_eq!(place(&lesson), [20.0, 96.0, 508.0, 297.0]);
         let blue = |across: f64| look::colour(&lesson, [across / 508.0, 130.0 / 297.0])[2];
-        lesson.pass(1.0);
-        // By itself, and not before.
-        pass(&lesson, 2.0);
+        lesson.begin(MOVES);
+        pass(&lesson, 3.0);
         assert!(blue(125.0) > 0.8 && blue(508.0 - 125.0) < 0.6, "{code}");
     }
 }

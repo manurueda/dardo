@@ -34,6 +34,8 @@ const COLUMN: f64 = 118.0;
 const LIFT: f64 = 4.0;
 /// So high is one that asks for something.
 const ROOMY: f64 = 40.0;
+/// A question is so much nearer to the top of its window than to what one chooses.
+const NEARER: f64 = 5.0;
 /// Of the sign before the words.
 pub const SIGN: f64 = 18.0;
 /// So much farther in the words begin that stand after one, or under those.
@@ -527,18 +529,18 @@ fn line(row: &Row, room: Room, mtm: MainThreadMarker) -> Retained<NSStackView> {
             false => NSLayoutAttribute::CenterY,
         },
     );
-    let lift = if row.wraps && row.style == Style::Body {
-        LIFT
-    } else {
-        0.0
+    let [over, under] = match row.style {
+        Style::Body if row.wraps => [LIFT; 2],
+        Style::Title if row.is_roomy => [0.0, NEARER],
+        _ => [0.0; 2],
     };
     line.setEdgeInsets(NSEdgeInsets {
-        top: lift,
+        top: over,
         left: match row.splits {
             true => 0.0,
             false => room.pad + if row.is_under { IN } else { 0.0 },
         },
-        bottom: lift,
+        bottom: under,
         right: match is_way_on(row) || is_head(row) || row.is_foot {
             true => 0.0,
             false if row.is_part => room.pad - OUT,

@@ -89,7 +89,8 @@ fn draw_dark() {
     };
     let [from, to] = ENDS;
     dark([from, 0.0, to - from, SCENE.height], [0.0, 1.0], 0.0);
-    dark([to, 0.0, SCENE.width - to, SCENE.height], [1.0; 2], 0.0);
+    // From a little before: two edges on one pixel let through what is under them.
+    dark([to - 1.0, 0.0, SCENE.width - to + 1.0, SCENE.height], [1.0; 2], 0.0);
     dark([0.0, 0.0, to, UP], [GONE, 0.0], 90.0);
 }
 

@@ -146,10 +146,15 @@ impl LessonView {
         let is_cut = lesson.steps.iter().any(|step| stepped().width(step) > WIDE);
         let steps = NSString::from_str(&lesson.steps.join(", "));
         self.setToolTip(is_cut.then_some(&*steps));
-        let says = letter_by_letter(&lesson.says);
-        self.ivars().clock.replace(Clock::new(says.len(), is_still()));
-        self.ivars().says.replace(says);
+        self.ivars().says.replace(letter_by_letter(&lesson.says));
         self.ivars().lesson.replace(Some(lesson.clone()));
+        self.begin(is_still());
+    }
+
+    /// `stands`: with Reduce Motion.
+    pub fn begin(&self, stands: bool) {
+        let letters = self.ivars().says.borrow().len();
+        self.ivars().clock.replace(Clock::new(letters, stands));
         self.setNeedsDisplay(true);
         self.turns();
     }
