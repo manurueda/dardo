@@ -185,7 +185,8 @@ pub const OWN: &[Provider] = &[
         thinking: NONE,
         ..SERVER
     },
-    // github.com/LostRuins/koboldcpp/wiki. It sees only with `--mmproj`.
+    // github.com/LostRuins/koboldcpp/wiki. It sees only with `--mmproj`, and hands the
+    // template's own fields on only with `--jinja`.
     Provider {
         id: "koboldcpp",
         also: &["kobold-cpp", "kobold"],
@@ -194,7 +195,7 @@ pub const OWN: &[Provider] = &[
             address: "http://localhost:5001/v1",
             start: Start::InItsWindow,
         },
-        thinking: TEMPLATE_IF_HEEDED,
+        thinking: NONE_IF_HEEDED,
         ..SERVER
     },
     // unsloth.ai/docs/basics/api.md. It always asks for a key.
