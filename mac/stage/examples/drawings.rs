@@ -1404,7 +1404,7 @@ mod pictures {
                 pointer: READ,
                 companion: false,
                 shown_in: Written::of(code),
-                ..told(&[])
+                ..Scenes::told(&[])
             };
             scenes.paint(Path::new(&folder), story)?;
         }
