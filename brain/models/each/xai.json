@@ -211,7 +211,7 @@
     }
   ],
   "not_found": [
-    "whether its models point in pixels or on a grid of 1000: no page, kit or example of theirs says it",
+    "whether its models point in pixels or on a grid of 1000: no page, kit or example of theirs says it. Appium takes grok-4.1-fast for one with pixels (github.com/appium/appium-mcp, packages/appium-mcp/src/tests/benchmark_model/benchmark_model.ts), and Dardo asks for pixels",
     "how large a picture without a `detail` stays: their examples ask for `high`, and their specification of /v1/responses has no such field",
     "the words of a team without the right to a model, and those of a key that was taken back"
   ]
