@@ -12,7 +12,7 @@ use dardo_kernel::recipient::recipients;
 use dardo_language::ENGLISH;
 use dardo_models::choose::{Chosen, Unclear, choose};
 use dardo_models::offers::look;
-use dardo_models::take::{check_address, is_no_use, with_typed};
+use dardo_models::take::{check_address, is_no_use, why_no_word, with_typed};
 use dardo_providers::{NoList, Pick, Provider, Trouble, Where, find, key_in};
 
 use crate::access::{Access, access_to};
@@ -76,7 +76,8 @@ async fn chosen(
     {
         person.tell(ASKS_IT);
     }
-    if let Some(trouble) = is_no_use(&chosen.spec, &config, &http).await {
+    let no_word = why_no_word(&chosen.spec, &config, &http).await;
+    if let Some(trouble) = no_word.as_ref().filter(|trouble| is_no_use(trouble)) {
         return Err(Failure::Usage(format!("{trouble} {NOTHING_CHANGED}")));
     }
     // The key first: whoever reads the settings after that has it.
@@ -87,7 +88,7 @@ async fn chosen(
 
     let config = args.settings.clone().load(env)?;
     let access = access_to(&chosen.spec, &config, &http).await;
-    Ok(Some(said(&chosen, &config, &access)))
+    Ok(Some(said(&chosen, &config, &access, no_word.as_ref())))
 }
 
 /// Whoever they named, at the address that they typed. If the key that is saved was given
@@ -242,11 +243,13 @@ fn no_key_there(provider: &Provider, config: &Config) -> String {
     )
 }
 
-fn said(chosen: &Chosen, config: &Config, access: &Access) -> Vec<String> {
+/// `no_word`: why they gave none, if they were asked for one.
+fn said(chosen: &Chosen, config: &Config, access: &Access, no_word: Option<&Trouble>) -> Vec<String> {
     let spec = &chosen.spec;
-    let state = match &access.problem {
-        Some(problem) => format!("It {problem}"),
-        None => format!("It is ready: {}.", access.state),
+    let state = match (&access.problem, no_word) {
+        (Some(problem), _) => format!("It {problem}"),
+        (None, Some(trouble)) => trouble.to_string(),
+        (None, None) => format!("It is ready: {}.", access.state),
     };
     let mut lines = vec![thinks_now(spec), who_gets_it(spec, config), state];
     lines.extend(but(spec));

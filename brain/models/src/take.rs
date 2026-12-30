@@ -77,17 +77,19 @@ async fn answers(of: &'static str, model: &dyn Model, choose_in: Where) -> Resul
     }
 }
 
-/// Why a server of the user's is no use as it is: it answers, and with nothing that Dardo could go by. One that is
-/// not there or has too much to do may be right later. `None`: it is, or it is no server of theirs.
-pub async fn is_no_use(spec: &str, config: &Config, http: &Http) -> Option<Trouble> {
+/// Why a server of the user's gives no word as Dardo needs it. `None`: it does, or it is no server of theirs.
+pub async fn why_no_word(spec: &str, config: &Config, http: &Http) -> Option<Trouble> {
     let provider = find(&split_spec(spec).0).filter(|provider| provider.is_their_own())?;
     let model = make(spec, config, http).ok()?;
-    let why = answers(provider.name, &*model, config.choose_in).await.err()?;
-    let has_answered = matches!(
+    answers(provider.name, &*model, config.choose_in).await.err()
+}
+
+/// It answers, and with nothing that Dardo could go by. One that is not there or has too much to do may be right later.
+pub fn is_no_use(why: &Trouble) -> bool {
+    matches!(
         why,
         Trouble::Odd { .. } | Trouble::Blind { .. } | Trouble::NoRoom { .. } | Trouble::NoWords { .. }
-    );
-    has_answered.then_some(why)
+    )
 }
 
 /// The one that is saved for them. An error is why it does not go.
