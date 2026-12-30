@@ -398,6 +398,8 @@ mod tests {
             (writes_nothing, "PROHIBITED_CONTENT", Ending::Refused),
             (writes_nothing, "SPII", Ending::Refused),
             (writes_nothing, "IMAGE_SAFETY", Ending::Refused),
+            // Vertex, where a company has rules of its own.
+            (writes, "MODEL_ARMOR", Ending::Refused),
             (is_stopped, "OTHER", Ending::Refused),
             (writes, "MALFORMED_FUNCTION_CALL", Ending::BrokeOff),
             (writes, "UNEXPECTED_TOOL_CALL", Ending::BrokeOff),
