@@ -34,22 +34,30 @@ mod settings {
 
     impl Drop for Settings {
         fn drop(&mut self) {
-            // The list of the desk changes only while the main thread waits for
-            // events, and here it never does.
-            let running = NSRunningApplication::runningApplicationsWithBundleIdentifier(ns_string!(SETTINGS));
-            for app in running {
-                let settings = Process::of(app.processIdentifier());
-                app.terminate();
-                // They hear of it only while whoever asks is still there. A
-                // Mac with a lot to do needs its time for it.
-                let start = Instant::now();
-                while settings.is_some_and(Process::is_running) {
-                    if start.elapsed() > Duration::from_secs(60) {
-                        println!("System Settings are still open");
-                        break;
-                    }
-                    thread::sleep(Duration::from_millis(50));
+            quit();
+        }
+    }
+
+    fn quit() {
+        // The list of the desk changes only while the main thread waits for
+        // events, and here it never does.
+        let running = NSRunningApplication::runningApplicationsWithBundleIdentifier(ns_string!(SETTINGS));
+        for app in running {
+            let settings = Process::of(app.processIdentifier());
+            app.terminate();
+            // They hear of it only while whoever asks is still there. A Mac with a lot to do needs its time for it, and
+            // with an error over their window they do not quit at all.
+            let start = Instant::now();
+            let mut is_forced = false;
+            while settings.is_some_and(Process::is_running) {
+                if start.elapsed() > Duration::from_secs(60) {
+                    println!("System Settings are still open");
+                    break;
                 }
+                if !is_forced && start.elapsed() > Duration::from_secs(8) {
+                    is_forced = app.forceTerminate();
+                }
+                thread::sleep(Duration::from_millis(50));
             }
         }
     }
@@ -101,7 +109,7 @@ mod settings {
         // The first one starts the app. The names in between are those of the
         // sidebar, of a page inside of another one, and in another language, and
         // then those inside of the one for privacy.
-        let mut left = vec![
+        let pages = [
             "Bluetooth settings",
             "Battery",
             "About settings",
@@ -114,19 +122,20 @@ mod settings {
             "Ajustes de Localización",
             "Ajustes de Privacidad y seguridad > Accesibilidad",
         ];
-        // A Mac with a lot to do may need longer for one than the app waits. It is asked for again after the others, and
-        // never while it is there already.
-        for _ in 0..3 {
-            left.retain(|page| open(page).is_err());
-            match left.first() {
-                None => break,
-                Some(&"Battery") => {}
-                Some(_) => left.insert(0, "Battery"),
-            }
+        // Each page is a program of its own. A Mac with a lot to do may need longer for one than the app waits, and on
+        // those of GitHub one crashes now and then: the settings say so over their window, and no link does anything
+        // until somebody has read that. Then they begin anew.
+        for page in pages {
+            let is_there = (0..3).any(|_| {
+                let is_there = open(page).is_ok();
+                if !is_there {
+                    quit();
+                }
+                is_there
+            });
+            assert!(is_there, "the window does not say that it shows {page}");
         }
-        assert!(left.is_empty(), "the window does not say that it shows {left:?}");
-        // This one crashes on the Macs of GitHub, some days before its name is there: the settings say so over their
-        // window, and no link does anything until somebody has read that. Then it has to say that it is not there.
+        // This one crashes there nearly each time, some days before its name is there. Then it has to say that it is not.
         let last = open("Login Items settings").err();
         assert!(last.as_ref().is_none_or(|why| why == "open_not_found"), "{last:?}");
         assert_eq!(desk.front(), in_front, "they stayed behind");
