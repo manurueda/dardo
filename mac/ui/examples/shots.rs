@@ -11,6 +11,7 @@ fn main() {}
 
 #[cfg(target_os = "macos")]
 fn main() {
+    use std::cell::RefCell;
     use std::path::PathBuf;
     use std::rc::Rc;
     use std::sync::Arc;
@@ -33,12 +34,16 @@ fn main() {
     let folder = PathBuf::from(std::env::args().nth(1).expect("the folder for the pictures"));
     let mtm = MainThreadMarker::new().expect("a program begins on its main thread");
     let act: Act = Rc::new(|_| {});
+    let empty = RefCell::new(vec![]);
     let save = |name: String, window: OffScreen| {
         for (dark, light) in [(false, "light"), (true, "dark")] {
             for (pixels, at) in [(2.0, ""), (1.0, "-1x")] {
                 window.is_dark(dark);
                 window.has_pixels(pixels);
-                window.save(&folder.join(format!("{name}-{light}{at}.png")));
+                let file = format!("{name}-{light}{at}.png");
+                if !window.save(&folder.join(&file)) {
+                    empty.borrow_mut().push(file);
+                }
             }
         }
     };
@@ -500,4 +505,6 @@ fn main() {
     ] {
         shoot(&format!("first-{name}"), Window::FirstSteps, &view, own);
     }
+    let empty = empty.borrow();
+    assert!(empty.is_empty(), "there is nothing to see in {empty:#?}");
 }
