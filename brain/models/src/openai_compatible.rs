@@ -92,6 +92,11 @@ impl OpenAiCompatible {
                 if !event["error"].is_null() {
                     Err(self.refused(&event["error"]))?;
                 }
+                // MiniMax says it here, with a number of its own, and that of HTTP is 200.
+                let inner = &event["base_resp"];
+                if inner["status_code"].as_i64().is_some_and(|code| code != 0) {
+                    Err(self.refused(&inner["status_msg"]))?;
+                }
                 let choices = event["choices"].as_array().map_or(&[][..], Vec::as_slice);
                 for choice in choices {
                     let text = self.endpoint.said(&mut thoughts, &written(&choice["delta"]["content"]), timing)?;
@@ -145,11 +150,10 @@ impl OpenAiCompatible {
     /// An error in the middle of the reply. Some have no words, only a number, which
     /// is the one that HTTP would have.
     fn refused(&self, error: &Value) -> ModelError {
-        let message = error.as_str().or(error["message"].as_str());
-        let said = message
-            .filter(|said| !said.is_empty())
-            .map_or_else(|| told(error), shown);
-        let cause = match error["code"].as_u64() {
+        let said = error.as_str().map_or_else(|| told(error), shown);
+        // LiteLLM writes the number as a word, and Merge by a name of its own.
+        let number = |code: &Value| code.as_u64().or_else(|| code.as_str()?.parse().ok());
+        let cause = match number(&error["code"]).or_else(|| number(&error["status_code"])) {
             Some(code @ 400..=599) => Cause::Status {
                 code: code as u16,
                 retry_after: None,
@@ -179,7 +183,9 @@ impl Model for OpenAiCompatible {
 /// `COMPLETE`), and any other word is an end.
 fn ending(word: &str) -> Ending {
     match &*word.to_lowercase() {
-        "length" | "max_tokens" | "model_length" | "max_output_tokens" => Ending::TooLong,
+        "length" | "max_tokens" | "model_length" | "max_output_tokens" | "model_context_window_exceeded" => {
+            Ending::TooLong
+        }
         "content_filter" | "sensitive" | "safety" | "recitation" => Ending::Refused,
         "error" | "network_error" | "insufficient_system_resource" | "abort" => Ending::BrokeOff,
         _ => Ending::Whole,
@@ -188,11 +194,10 @@ fn ending(word: &str) -> Ending {
 
 fn count_all(usage: &Value, timing: &StreamTiming) {
     count(&timing.input_tokens, usage, &["prompt_tokens"]);
-    count(
-        &timing.cached_tokens,
-        &usage["prompt_tokens_details"],
-        &["cached_tokens"],
-    );
+    // StepFun says it beside the others.
+    for of in [usage, &usage["prompt_tokens_details"]] {
+        count(&timing.cached_tokens, of, &["cached_tokens"]);
+    }
     count(&timing.output_tokens, usage, &["completion_tokens"]);
 }
 
@@ -300,14 +305,34 @@ impl<'a> ChatMessage<'a> {
     }
 }
 
-/// Models that point on the grid whoever serves them, as their makers say:
+/// Models that point on the grid whoever serves them. Their makers say so of
 /// Gemini, Gemma 4, Qwen3-VL, Qwen3.5 to 3.8, Holo3 and 4, which are made from
-/// those, and Meta's Muse. DeepSeek's lands on the target there, and often misses
-/// when it is asked for pixels; no two write its name alike. Qwen2.5-VL uses pixels.
+/// those, Meta's Muse, ByteDance's Seed, a GLM with a V, MiniMax-M3 and Liquid's
+/// LFM. Whoever tried it says so of Qwen4, Step 3.7, Hy4, `MiMo` and Ling. DeepSeek's
+/// lands on the target there, and often misses when it is asked for pixels; no two
+/// write its name alike. Pixels, as their makers ask them: Qwen2.5-VL, Kimi,
+/// GLM-5.3 and MiniMax-M3.1.
 pub fn space_of(model: &str) -> Space {
     static ON_GRID: LazyLock<Regex> = LazyLock::new(|| {
-        let families = r"qwen3-vl|qwen-?3\.[5-8]|gemma-?4|holo-?[34](\.\d+)?|muse-[a-z]+";
-        Regex::new(&format!(r"gemini|deepseek|(^|/)({families})($|[:-][^/]*$)")).expect("a constant")
+        let families = [
+            r"qwen3-?vl",
+            r"qwen-?3[.-]?[5-8]",
+            r"qwen-?4",
+            r"gemma-?4",
+            r"holo-?[34](\.\d+)?",
+            r"muse-[a-z]+",
+            r"seed",
+            r"glm-?(4[.-][156]|5)v",
+            r"lfm-?(2\.5|3)-(vl|omni)",
+            r"step-?3[.-]7",
+            r"hy-?4",
+            r"mimo-v2[.-][56]",
+            r"ling-?3[.-][02]",
+        ]
+        .join("|");
+        // In front may stand a folder, the maker, or the maker and `_`.
+        let whole = format!(r"(^|[^a-z0-9])(({families})($|[:-][^/\\]*$)|minimax-m3($|:|-[a-z]))");
+        Regex::new(&format!("gemini|deepseek|{whole}")).expect("a constant")
     });
     if ON_GRID.is_match(&model.to_lowercase()) {
         Space::Norm1000
@@ -450,6 +475,7 @@ mod tests {
             ("click 640 4", "max_tokens", Ending::TooLong),
             ("click 640 4", "model_length", Ending::TooLong),
             ("click 640 4", "MAX_OUTPUT_TOKENS", Ending::TooLong),
+            ("click 640 4", "model_context_window_exceeded", Ending::TooLong),
             ("", "content_filter", Ending::Refused),
             ("", "sensitive", Ending::Refused),
             ("", "safety", Ending::Refused),
@@ -542,6 +568,23 @@ mod tests {
                 Some(Trouble::NoMoney { of }),
             ),
             (json!({"message": "went wrong", "code": 1500}), None, None),
+            // LiteLLM and Merge write the number as a word, and Merge by a name of its own.
+            (
+                json!({"message": "went wrong", "code": "500"}),
+                Some(1.0),
+                Some(Trouble::Busy { of }),
+            ),
+            (
+                json!({"message": "went wrong", "status_code": "503"}),
+                Some(1.0),
+                Some(Trouble::Busy { of }),
+            ),
+            // The word says it where there is no number.
+            (
+                json!({"message": "went wrong", "type": "server_error", "code": "rate_limit_exceeded"}),
+                None,
+                Some(Trouble::NoMore { of, wait: None }),
+            ),
         ] {
             let server = StubServer::start([events(&[json!({"error": error})])]);
             let e = reply_to(&*at(&server), "go", &[], &StreamTiming::start())
@@ -847,13 +890,23 @@ mod tests {
                     qwen/qwen3.7-plus Qwen/Qwen3.8-27B ahmadwaqar/holo-3.1:4b-q4 Hcompany/Holo3.1-4B holo3 \
                     Hcompany/Holo4-27B gemma4:e4b google/gemma-4-26b-a4b-it google/gemini-3.1-flash-lite \
                     qwen-3.8-27b @cf/qwen/qwen3.8-27b holo4-35b-a3b meta/muse-ember-1.1 muse-glimmer:12b \
-                    deepseek/deepseek-v4.1-flash-1214 deepseek41-flash-20261214 deepseekv4.1-flash-1214";
+                    deepseek/deepseek-v4.1-flash-1214 deepseek41-flash-20261214 deepseekv4.1-flash-1214 \
+                    seed-2-0-mini-260428 dola-seed-2-1-turbo-260628 doubao-seed-2-0-mini-260428 \
+                    bytedance-seed/seed-2.0-mini qwen-3-8-27b qwen38-27b qwen.qwen3-vl-235b-a22b \
+                    glm-4.6v-flash zai-org/GLM-4.5V glm-5v-turbo MiniMax-M3 minimax/minimax-m3 \
+                    /home/ada/models/Qwen3VL-4B-Instruct-Q4_K_M.gguf qwen3vl-it:4b \
+                    C:\\models\\Qwen3VL-4B-Instruct-Q4_K_M.gguf google_gemma-4-E4B-it-Q4_K_M.gguf \
+                    Qwen_Qwen3-VL-4B-Instruct-Q4_K_M.gguf Qwen/Qwen4-35B-A3B qwen4-max step-3.7-flash \
+                    stepfun/step-3.7-flash tencent/hy4-flash xiaomi/mimo-v2.6-flash inclusionai/ling-3.2-flash \
+                    LiquidAI/LFM2.5-VL-3B lfm3-vl-2b";
         for model in grid.split_whitespace() {
             assert_eq!(space_of(model), Space::Norm1000, "{model}");
         }
-        for model in "qwen2.5vl:7b qwen3:4b qwen3.50-fake qwen4 holo1.5:7b holonet gemma3:4b openai/gpt-5 qwen3.5/other"
-            .split_whitespace()
-        {
+        let pixels = "qwen2.5vl:7b qwen3:4b qwen3.50-fake qwen40 holo1.5:7b holonet gemma3:4b openai/gpt-5 \
+                      qwen3.5/other C:\\qwen3.5\\other.gguf qwen3-8b qwen3-80b seedream-5-0-260128 \
+                      bytedance-seed/ui-tars-1.5-7b kimi-k3.2-flash glm-5.3-flash glm-4.5-air \
+                      MiniMax-M3.1-Flash minimax-m3-1-flash";
+        for model in pixels.split_whitespace() {
             assert_eq!(space_of(model), Space::Pixels, "{model}");
         }
     }

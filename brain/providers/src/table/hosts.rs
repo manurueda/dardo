@@ -569,7 +569,6 @@ pub const HOSTS: &[Provider] = &[
             "https://cloud.digitalocean.com/model-studio/manage-keys",
         ),
         thinking: NONE,
-        speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
         start: Some("nemotron-3.5-super-vl"),
         ..ROW
     },
@@ -687,7 +686,6 @@ pub const HOSTS: &[Provider] = &[
         at: At::Web("https://inference.tinfoil.sh/v1"),
         key: key("tinfoil", "Tinfoil", &["TINFOIL_API_KEY"], "https://tinfoil.sh"),
         thinking: NONE,
-        speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
         start: Some("gemma4-31b"),
         ..ROW
     },
@@ -709,7 +707,8 @@ pub const HOSTS: &[Provider] = &[
         start: Some("zai-org/GLM-5.3-Flash"),
         ..ROW
     },
-    // docs.near.ai/api-reference/chat/create-chat-completion.md
+    // docs.near.ai/cloud/reasoning-models.md: this one hardly thinks at `low`, and told not to,
+    // it thinks aloud. Its cheapest that sees has room for 16,384 tokens, and Dardo needs more.
     Provider {
         id: "near-ai",
         also: &["nearai"],
@@ -717,12 +716,12 @@ pub const HOSTS: &[Provider] = &[
         company: "NEAR AI",
         at: At::Web("https://cloud-api.near.ai/v1"),
         key: key("near-ai", "NEAR AI", &["NEARAI_API_KEY"], "https://cloud.near.ai"),
-        thinking: PERHAPS,
+        thinking: LOW,
         speaks: Speaks::Chat(Chat {
             longest: "max_completion_tokens",
             ..CHAT
         }),
-        start: Some("Qwen/Qwen3-VL-30B-A3B-Instruct"),
+        start: Some("z-ai/glm-5.3-flash"),
         ..ROW
     },
     // api.pinference.ai/api/v1/models: this one does not think unless asked. The key needs
@@ -862,8 +861,8 @@ pub const HOSTS: &[Provider] = &[
         by_plan: true,
         ..ROW
     },
-    // info.mammouth.ai/docs/api-quick-start. Only info.mammouth.ai/docs/openclaw says
-    // which models take pictures here: three, and this is the cheapest.
+    // info.mammouth.ai/docs/api-quick-start: the one that it recommends. Only
+    // info.mammouth.ai/docs/openclaw says that pictures go through, of three older models.
     Provider {
         id: "mammouth",
         name: "Mammouth",
@@ -876,8 +875,8 @@ pub const HOSTS: &[Provider] = &[
             &["MAMMOUTH_API_KEY"],
             "https://mammouth.ai/app/account/settings/api",
         ),
-        thinking: PERHAPS,
-        start: Some("kimi-k2.5"),
+        thinking: NONE,
+        start: Some("gpt-6-luna"),
         by_plan: true,
         ..ROW
     },
@@ -1017,9 +1016,9 @@ pub const HOSTS: &[Provider] = &[
         start: Some("gpt-6-luna"),
         ..ROW
     },
-    // docs.merge.dev/merge-gateway/capabilities/multimodal/images: the cheaper of the
-    // two in its samples. Whether openai/gpt-6-luna is there, its own pages do not
-    // agree.
+    // docs.merge.dev/merge-gateway/capabilities/multimodal/images and .../reasoning, where
+    // this one can be told not to think. Its list gives 50 models to whoever does not ask for
+    // more (docs.merge.dev/merge-gateway/api-overview).
     Provider {
         id: "merge-gateway",
         also: &["merge"],
@@ -1034,7 +1033,8 @@ pub const HOSTS: &[Provider] = &[
             "https://gateway.merge.dev/api-keys",
         ),
         thinking: NONE,
-        start: Some("openai/gpt-5.1"),
+        start: Some("openai/gpt-6-luna"),
+        list: Some("/v1/models?limit=500"),
         ..ROW
     },
     // docs.orq.ai/ai-gateway/features/multimodal.md. It keeps what is sent for 14 or 30

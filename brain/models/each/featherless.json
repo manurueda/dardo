@@ -1,0 +1,76 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://featherless.ai/docs/vision",
+    "https://featherless.ai/docs/completions",
+    "https://featherless.ai/docs/api-reference-error-codes",
+    "live 30 December"
+  ],
+  "address": "https://api.featherless.ai/v1",
+  "model": "google/gemma-4-26B-A4B-it",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "google/gemma-4-26B-A4B-it",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 4096,
+      "chat_template_kwargs": { "enable_thinking": false }
+    },
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "cached_tokens": 800, "prompt_tokens_details": { "cached_tokens": 800 }, "cost": 0.0001 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "data": [
+        { "id": "google/gemma-4-26B-A4B-it", "is_gated": false, "created": 1798600000, "model_class": "ours", "owned_by": "Feather", "context_length": 32768, "max_completion_tokens": 32768, "features": { "tool_use": true, "image_input": true } },
+        { "id": "ours/reads", "is_gated": false, "created": 1798600000, "model_class": "ours", "owned_by": "Feather", "context_length": 32768, "max_completion_tokens": 32768, "features": { "tool_use": true } },
+        { "id": "ours/unknown", "is_gated": false, "created": 1798600000, "model_class": "ours", "owned_by": "Feather", "context_length": 32768, "max_completion_tokens": 32768, "features": null }
+      ]
+    },
+    "offers": ["google/gemma-4-26B-A4B-it", "ours/unknown"],
+    "leaves_out": ["ours/reads"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "You must be signed in to access this resource", "type": "invalid_request_error", "param": null, "code": "unauthorized" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "You must be signed in to access this resource", "type": "invalid_request_error", "param": null, "code": "unauthorized" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://featherless.ai/docs/api-reference-error-codes",
+      "status": 429,
+      "body": { "error": { "message": "No room for one more.", "type": "rate_limit_error", "param": null, "code": "capacity_exhausted", "retry_after": 2 } },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "a sample of the thoughts of a model that thinks",
+    "what it says of a model that it does not have, and of credit that is used up",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none",
+    "an error in the middle of a stream"
+  ]
+}

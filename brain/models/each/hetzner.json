@@ -1,0 +1,100 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.hetzner.com/ai/inference-api/api-usage/compatibility/",
+    "https://docs.hetzner.com/ai/inference-api/api-usage/text-generation",
+    "https://docs.hetzner.com/ai/inference-api/api-usage/limits/",
+    "https://docs.hetzner.com/ai/inference-api/models/models-and-licences/",
+    "https://docs.hetzner.com/ai/inference-api/troubleshooting/error-codes/",
+    "https://github.com/Mars-CRM-Agent/OpenSkydive"
+  ],
+  "address": "https://inference.hetzner.com/v1",
+  "model": "Qwen/Qwen4-35B-A3B",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "Qwen/Qwen4-35B-A3B",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 4096,
+      "stream_options": { "include_usage": true },
+      "reasoning_effort": "none"
+    },
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen4-35B-A3B", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }], "usage": { "prompt_tokens": 1200, "total_tokens": 1200, "completion_tokens": 0 } },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen4-35B-A3B", "choices": [{ "index": 0, "delta": { "reasoning": "Ada wants a note, so " }, "finish_reason": null }], "usage": { "prompt_tokens": 1200, "total_tokens": 1201, "completion_tokens": 1 } },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen4-35B-A3B", "choices": [{ "index": 0, "delta": { "reasoning": "click 9 9 is wrong." }, "finish_reason": null }], "usage": { "prompt_tokens": 1200, "total_tokens": 1202, "completion_tokens": 2 } },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen4-35B-A3B", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }], "usage": { "prompt_tokens": 1200, "total_tokens": 1203, "completion_tokens": 3 } },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen4-35B-A3B", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }], "usage": { "prompt_tokens": 1200, "total_tokens": 1204, "completion_tokens": 4 } },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen4-35B-A3B", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "completion_tokens_details": { "reasoning_tokens": 28 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "Qwen/Qwen4-35B-A3B", "object": "model", "max_model_len": 1048576 },
+        { "id": "BAAI/bge-m3", "object": "model", "max_model_len": 8192 }
+      ]
+    },
+    "offers": ["Qwen/Qwen4-35B-A3B"],
+    "leaves_out": ["BAAI/bge-m3"]
+  },
+  "refuses": [
+    { "of": "live 30 December", "status": 401, "body": "unauthorized", "trouble": "BadKey" },
+    { "of": "live 30 December", "status": 401, "body": "unauthorized", "asked": "list", "trouble": "BadKey" },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": "unauthorized",
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://docs.hetzner.com/ai/inference-api/troubleshooting/error-codes/",
+      "status": 401,
+      "body": "inference error: Unauthorized - unauthorized",
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.hetzner.com/ai/inference-api/api-usage/limits/",
+      "status": 429,
+      "headers": { "retry-after": "20" },
+      "body": { "error": { "message": "ResourceExhausted - rate limit exceeded" } },
+      "trouble": "NoMore",
+      "wait": 20
+    },
+    {
+      "of": "https://docs.hetzner.com/ai/inference-api/api-usage/limits/",
+      "status": 429,
+      "headers": { "retry-after": "172800" },
+      "body": { "error": { "message": "ResourceExhausted - token limit exceeded" } },
+      "trouble": "NoMore",
+      "wait": 172800
+    },
+    {
+      "of": "https://docs.hetzner.com/ai/inference-api/troubleshooting/error-codes/",
+      "status": 413,
+      "body": "LLM request body exceeded the buffer limit",
+      "trouble": null,
+      "told": "The model failed: HTTP 413"
+    }
+  ],
+  "not_found": [
+    "which way Qwen4 points: its makers do not say it yet, and who measured it hit 20 of 20 on the grid and 9 of 12 in pixels",
+    "the fields of its list, but for `max_model_len`",
+    "what it says of a picture for GLM-5.3, which takes none",
+    "an error in the middle of a stream"
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.orq.ai/ai-gateway/supported-models.md",
+    "https://docs.orq.ai/ai-gateway/features/streaming.md",
+    "https://docs.orq.ai/ai-gateway/features/reasoning.md",
+    "https://docs.orq.ai/ai-gateway/features/rate-limits.md",
+    "https://docs.orq.ai/reference/errors.md",
+    "live 30 December"
+  ],
+  "address": "https://my.orq.ai/v3/router",
+  "model": "openai/gpt-6-luna",
+  "points": "pixels",
+  "asks": {
+    "path": "/v3/router/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "openai/gpt-6-luna",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 4096,
+      "stream_options": { "include_usage": true },
+      "reasoning_effort": "none"
+    },
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "openai/gpt-6-luna", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "openai/gpt-6-luna", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "openai/gpt-6-luna", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "openai/gpt-6-luna", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "openai/gpt-6-luna", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 28 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Authorization token is invalid. Your API key may be invalid, expired, or revoked.", "type": "authentication_error", "param": null, "code": "invalid_api_key" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Authorization token is invalid. Your API key may be invalid, expired, or revoked.", "type": "authentication_error", "param": null, "code": "invalid_api_key" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Authorization header is required. Include \"Authorization: Bearer <token>\" in your request.", "type": "authentication_error", "param": null, "code": "invalid_api_key" } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://docs.orq.ai/reference/errors.md",
+      "status": 402,
+      "body": { "code": "quota_exceeded", "message": "The workspace has used what it may." },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://docs.orq.ai/ai-gateway/features/rate-limits.md",
+      "status": 429,
+      "headers": { "retry-after": "20" },
+      "body": { "error": { "message": "Too many in this minute.", "type": "rate_limit_error", "param": null, "code": "requests_per_minute_exceeded", "scope_kind": "key", "scope_target_id": "k1", "dimension": "requests" } },
+      "trouble": "NoMore",
+      "wait": 20
+    },
+    {
+      "of": "https://docs.orq.ai/ai-gateway/features/rate-limits.md",
+      "status": 429,
+      "body": { "error": { "message": "The money of this key is spent.", "type": "rate_limit_error", "param": null, "code": "cost_budget_exceeded", "scope_kind": "key", "scope_target_id": "k1", "dimension": "cost" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.orq.ai/ai-gateway/features/rate-limits.md",
+      "status": 429,
+      "body": { "error": { "message": "The tokens of this key are used up.", "type": "rate_limit_error", "param": null, "code": "token_budget_exceeded", "scope_kind": "key", "scope_target_id": "k1", "dimension": "tokens" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.orq.ai/reference/errors.md",
+      "status": 503,
+      "body": { "code": "provider_overloaded", "message": "The one behind it has too much to do." },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "the fields of its list, which wants a key",
+    "what it says of a model that it does not have",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none",
+    "an error in the middle of a stream"
+  ]
+}

@@ -94,15 +94,18 @@ pub const BARRED: &[Barred] = &[
         instead: "alibaba",
         page: "https://www.alibabacloud.com/help/en/model-studio/token-plan-permissions-and-usage",
     },
-    // Cursor became Grok Build on 30 November 2026 and has the same plans. Its terms
-    // answer 403 to a program, so nobody has read them.
+    // Cursor became Grok Build on 30 November 2026 and has the same plans. Scripts and
+    // other tools may start its program, with whoever is signed in there, and the plan is
+    // for what Grok's own programs do. Its terms answer 403 to a program, so nobody has
+    // read whether that holds for one such as Dardo. The API is paid for by itself:
+    // docs.grok.com/developers/faq/accounts
     Barred {
         ids: &["grok-build", "supergrok", "cursor"],
         plans: &["SuperGrok", "X Premium", "Cursor"],
         company: "xAI",
-        why: WhyNot::OnlyNamed,
+        why: WhyNot::Unclear,
         instead: "xai",
-        page: "https://docs.grok.com/x-subscription/usage-limits",
+        page: "https://docs.grok.com/build/cli/headless-scripting",
     },
     // Editors for programming, and not what automates.
     Barred {

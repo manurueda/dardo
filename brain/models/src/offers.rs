@@ -6,7 +6,7 @@ use std::time::Duration;
 use dardo_http::{Http, HttpError, Problem, json_body};
 use dardo_kernel::Config;
 use dardo_kernel::config::is_loopback_url;
-use dardo_providers::{Found, NoList, Offered, Provider, Speaks, bare_model, find};
+use dardo_providers::{At, Found, NoList, Offered, Provider, Speaks, bare_model, find};
 use serde_json::Value;
 use tokio::time::Instant;
 
@@ -17,6 +17,40 @@ use crate::meant::Meant;
 /// One on this computer answers at once, unless it is loading a model.
 const HERE: Duration = Duration::from_secs(2);
 const ELSEWHERE: Duration = Duration::from_secs(10);
+
+/// Each stands in the name of a model that hears, speaks, draws, sorts or only does one
+/// thing, and with which nobody can talk in writing. Whole words: "Inkling" is no Kling.
+const WRITES_NOTHING: &[&str] = &[
+    "antigravity",
+    "asr",
+    "audio",
+    "babbage",
+    "banana",
+    "bge",
+    "clef",
+    "computer use",
+    "dall",
+    "davinci",
+    "decision",
+    "diffusion",
+    "embed",
+    "embedding",
+    "embeddings",
+    "gemini omni",
+    "image",
+    "jev",
+    "live",
+    "lyria",
+    "moderation",
+    "realtime",
+    "rerank",
+    "reranker",
+    "safeguard",
+    "sora",
+    "transcribe",
+    "tts",
+    "whisper",
+];
 
 pub async fn look_at_ollama(config: &Config, http: &Http) -> Found {
     look(find("ollama").expect("it is in the table"), config, http).await
@@ -101,18 +135,19 @@ async fn answer(
         request = request.header(name, value);
     }
     let answer = http.send(request).await;
-    let answer = answer.map_err(|why| instead(&why, url, key.is_some()))?;
+    let is_here = provider.is_their_own() && is_loopback_url(url);
+    let answer = answer.map_err(|why| instead(&why, is_here, key.is_some()))?;
     Ok(json_body(answer).await.unwrap_or_default())
 }
 
-/// `url`: what was asked for.
-fn instead(why: &HttpError, url: &str, was_sent: bool) -> NoList {
+/// `is_here`: a server of the user's was asked for, on this computer.
+fn instead(why: &HttpError, is_here: bool, was_sent: bool) -> NoList {
     let said = why.to_string();
     let is_the_key = |code| Meant::of(Some(code), without_server(&said)) == Some(Meant::Key);
     match (why.code(), why.problem) {
         // On a Mac the system itself listens at port 5000, for AirPlay, and refuses everything
         // without a word. A server of models that wants a key says so.
-        (Some(403), _) if why.says_nothing() && is_loopback_url(url) => NoList::Nobody,
+        (Some(403), _) if why.says_nothing() && is_here => NoList::Nobody,
         (Some(code), _) if is_the_key(code) => NoList::Key { was_sent, said },
         (Some(code), _) => NoList::Status(code),
         (None, Problem::Unusable) => NoList::Other,
@@ -186,7 +221,8 @@ fn offered(provider: &Provider, words: &Words, model: &Value, twin: Option<&Valu
 }
 
 fn id_of(model: &Value) -> Option<&str> {
-    let names = [&model["id"], &model["name"], &model["key"]];
+    // The last one is Merge's.
+    let names = [&model["id"], &model["name"], &model["key"], &model["model"]];
     names.into_iter().find_map(Value::as_str).map(bare_model)
 }
 
@@ -197,6 +233,10 @@ fn id_of(model: &Value) -> Option<&str> {
 struct Words<'a> {
     are_known: bool,
     of_those_that_see: Vec<&'a Value>,
+    /// Featherless names only what each can, among it `image_input`.
+    have_features: bool,
+    /// One of its models has the type `chat`.
+    have_chats: bool,
 }
 
 impl<'a> Words<'a> {
@@ -206,6 +246,8 @@ impl<'a> Words<'a> {
         Words {
             are_known: provider.is_their_own() && !may_be_anybody,
             of_those_that_see: see.collect(),
+            have_features: models.iter().any(|model| model["features"]["image_input"] == true),
+            have_chats: models.iter().any(|model| model["type"] == "chat"),
         }
     }
 
@@ -225,9 +267,13 @@ impl<'a> Words<'a> {
 /// Whether one can hold a conversation with it. A server of the user's may list others, too,
 /// which embed, judge or hear.
 fn talks(provider: &Provider, words: &Words, model: &Value) -> bool {
-    let writes_nothing = ["embedding", "embeddings", "decision"]
-        .iter()
-        .any(|kind| is_a(model, kind));
+    let embeds = is_a(model, "embedding") || is_a(model, "embeddings");
+    // Tinfoil and OpenCode have a type for what hears, judges or draws, too.
+    let is_no_chat = words.have_chats && model["type"].is_string() && !is_a(model, "chat");
+    if embeds || is_no_chat || !writes(provider, model) {
+        return false;
+    }
+    let writes_nothing = is_a(model, "decision");
     // oMLX and Xinference have a type for each, and these two write.
     let is_else = model["model_type"].is_string() && !is_a(model, "vlm") && !is_a(model, "llm");
     match (provider.speaks, model["capabilities"].as_array()) {
@@ -235,6 +281,29 @@ fn talks(provider: &Provider, words: &Words, model: &Value) -> bool {
         (Speaks::Ollama, Some(can)) => can.iter().any(|word| word == "completion"),
         _ => !words.say_what_it_is() || !writes_nothing && !is_else,
     }
+}
+
+/// Whether text comes out of it. Where a service does not say what does, its name tells:
+/// `text-embedding-3-small`. A model on a computer of theirs may have any name.
+fn writes(provider: &Provider, model: &Value) -> bool {
+    if let Some(kinds) = kinds(model, "output") {
+        return kinds.contains(&"text");
+    }
+    // AI/ML API has a row for each way to ask the same model, as `openai/chat-completions`.
+    if let Some((_, way)) = model["type"].as_str().and_then(|it| it.split_once('/')) {
+        return way == "chat-completions";
+    }
+    // Google says how each can be asked. A voice and a painter can be asked so, too.
+    let ways = model["supportedGenerationMethods"].as_array();
+    if ways.is_some_and(|ways| !ways.iter().any(|way| way == "generateContent")) {
+        return false;
+    }
+    if !matches!(provider.at, At::Web(_) | At::With(_)) {
+        return true;
+    }
+    let name = format!(" {} ", id_of(model).unwrap_or_default().to_lowercase());
+    let words = name.replace(|c: char| !c.is_alphanumeric(), " ");
+    !WRITES_NOTHING.iter().any(|kind| words.contains(&format!(" {kind} ")))
 }
 
 /// By a word for each thing that it can, or for what it is. A yes counts before a no: a `vlm`
@@ -245,7 +314,8 @@ fn its_words_tell(words: &Words, model: &Value) -> Option<bool> {
     }
     let lacks_the_word = list_of(model).is_some_and(|can| words.say_all_that_it_can(can));
     let only_reads = is_a(model, "llm") && words.say_what_it_is();
-    (lacks_the_word || only_reads).then_some(false)
+    let lacks_the_feature = words.have_features && model["features"].is_object();
+    (lacks_the_word || lacks_the_feature || only_reads).then_some(false)
 }
 
 fn says_that_it_sees(model: &Value) -> bool {
@@ -273,17 +343,40 @@ fn sees(model: &Value) -> Option<bool> {
         &model["capabilities"]["vision"],
         &model["capabilities"]["image_input"]["supported"],
         &model["supports_image_in"],
+        &model["supports_image"],
         &model["supports_vision"],
         &model["vision"],
-    ];
-    let lists = [
-        &model["input_modalities"],
-        &model["architecture"]["input_modalities"],
-        &model["modalities"]["input"],
+        &model["features"]["image_input"],
+        &model["multimodal"],
     ];
     let flag = flags.into_iter().find_map(Value::as_bool);
-    let reads = || lists.into_iter().find_map(Value::as_array);
-    flag.or_else(|| Some(reads()?.iter().any(|kind| kind == "image")))
+    // A format of one, such as `image/png`, is one, too.
+    let is_picture = |kind: &&str| kind.split('/').next() == Some("image");
+    flag.or_else(|| Some(kinds(model, "input")?.iter().any(is_picture)))
+}
+
+/// What goes into a model (`input`), or comes out of it (`output`), as far as the list says it.
+fn kinds<'a>(model: &'a Value, way: &str) -> Option<Vec<&'a str>> {
+    let name = &*format!("{way}_modalities");
+    let lists = [
+        &model[name],
+        &model["architecture"][name],
+        &model["capabilities"][name],
+        &model["modalities"][way],
+        // ByteDance.
+        &model["modalities"][name],
+    ];
+    // Merge says it of each that runs the model, and hands on to one that can.
+    let runners = model["vendors"].as_object().into_iter().flatten();
+    let of_runners = runners.filter_map(|(_, runner)| runner["capabilities"][way].as_array());
+    let said: Vec<_> = match lists.into_iter().find_map(Value::as_array) {
+        Some(list) => vec![list],
+        None => of_runners.collect(),
+    };
+    // Vultr has more to say of each, and its name in `type`.
+    let word = |kind: &'a Value| kind.as_str().or_else(|| kind["type"].as_str());
+    let kinds: Vec<_> = said.into_iter().flatten().filter_map(word).collect();
+    (!kinds.is_empty()).then_some(kinds)
 }
 
 #[cfg(test)]
@@ -308,7 +401,7 @@ mod tests {
         vars: &[(&str, &str)],
     ) -> (Found, StubServer) {
         let server = StubServer::start(answers);
-        let name = format!("DARDO_{}_BASE_URL", vendor.to_uppercase());
+        let name = format!("DARDO_{}_BASE_URL", vendor.to_uppercase().replace('-', "_"));
         let at = server.url("/v1");
         let config = Config {
             env: env(&[vars, &[(&name, &at)]].concat()),
@@ -509,6 +602,9 @@ mod tests {
         let asked = &server.requests()[0];
         assert_eq!(asked.path, "/v1/models?pageSize=1000");
         assert_eq!(asked.header("x-goog-api-key"), Some("k-g"));
+        // It gives 50 a page to whoever says nothing.
+        let (_, merge) = found("merge-gateway", answer(MODELS), &keys).await;
+        assert_eq!(merge.requests()[0].path, "/v1/models?limit=500");
     }
 
     #[tokio::test]
@@ -517,6 +613,7 @@ mod tests {
             (401, r#"{"error": {"message": "Unauthorized"}}"#, true),
             (400, r#"{"error": "Incorrect API key provided"}"#, true),
             (403, r#"{"error": "Country not supported"}"#, false),
+            (403, "", true),
             (404, "", false),
         ] {
             for keys in [&[("XAI_API_KEY", "k")][..], &[]] {
@@ -535,14 +632,147 @@ mod tests {
         for (said, sees) in [
             (r#"{"capabilities": {"vision": true}}"#, Some(true)),
             (r#"{"supports_image_in": false}"#, Some(false)),
+            (r#"{"supports_image": true}"#, Some(true)),
+            (r#"{"modalities": {"input_modalities": ["text"]}}"#, Some(false)),
             (
                 r#"{"architecture": {"input_modalities": ["text", "image"]}}"#,
                 Some(true),
             ),
             (r#"{"input_modalities": ["text"]}"#, Some(false)),
             (r#"{"object": "model"}"#, None),
+            // Vultr has more to say of each kind, OpenCode names each format.
+            (
+                r#"{"input_modalities": [{"type": "text"}, {"type": "image", "formats": []}]}"#,
+                Some(true),
+            ),
+            (r#"{"input_modalities": [{"type": "text"}]}"#, Some(false)),
+            (r#"{"modalities": {"input": ["text", "image/png"]}}"#, Some(true)),
+            (r#"{"modalities": {"input": ["text", "audio/wav"]}}"#, Some(false)),
+            // Eden AI.
+            (
+                r#"{"capabilities": {"input_modalities": ["text", "image"]}}"#,
+                Some(true),
+            ),
+            (r#"{"capabilities": {"input_modalities": ["text"]}}"#, Some(false)),
+            // Featherless names only what a model can, and Tinfoil this in any case.
+            (r#"{"features": {"tool_use": true, "image_input": true}}"#, Some(true)),
+            (r#"{"features": {"tool_use": true}}"#, None),
+            (r#"{"features": null}"#, None),
+            (r#"{"features": ["tools"]}"#, None),
+            (r#"{"type": "chat", "multimodal": true}"#, Some(true)),
+            (r#"{"type": "chat", "multimodal": false}"#, Some(false)),
+            // Merge says it of each that runs the model: one that sees is enough.
+            (
+                r#"{"vendors": {"a": {"capabilities": {"input": ["text"]}},
+                    "b": {"capabilities": {"input": ["text", "image"]}}}}"#,
+                Some(true),
+            ),
+            (
+                r#"{"vendors": {"a": {"capabilities": {"input": ["text"]}}}}"#,
+                Some(false),
+            ),
+            (r#"{"vendors": {}}"#, None),
+            // Nothing goes into no model: this one says nothing of it.
+            (r#"{"input_modalities": []}"#, None),
         ] {
             assert_eq!(super::sees(&serde_json::from_str(said).unwrap()), sees, "{said}");
+        }
+    }
+
+    /// Featherless names only what each can. Where nobody has the word, nobody knows.
+    #[test]
+    fn a_word_that_others_have_and_one_lacks_is_a_no() {
+        let list = |sees: &str| {
+            let said = format!(
+                r#"{{"data": [
+{{"id": "first", "features": {{"tool_use": true{sees}}}}},
+{{"id": "second", "features": {{"tool_use": true}}}},
+{{"id": "third", "features": null}}
+]}}"#
+            );
+            listed(find("featherless").unwrap(), "", &serde_json::from_str(&said).unwrap())
+        };
+        let expected = |first, second| {
+            Ok(vec![
+                model("first", first),
+                model("second", second),
+                model("third", None),
+            ])
+        };
+        assert_eq!(list(r#", "image_input": true"#), expected(Some(true), Some(false)));
+        assert_eq!(list(""), expected(None, None));
+    }
+
+    /// Whoever takes one that draws or speaks gets no line from it. A list that says nothing of it
+    /// is believed as it is.
+    #[test]
+    fn what_writes_no_text_is_not_offered() {
+        let (yes, no) = (Some(true), Some(false));
+        for (id, said, expected) in [
+            (
+                "vultr",
+                r#"{"data": [
+                    {"id": "sees", "input_modalities": [{"type": "text"}, {"type": "image"}],
+                        "output_modalities": [{"type": "text", "streaming": true}]},
+                    {"id": "reads", "input_modalities": [{"type": "text"}],
+                        "output_modalities": [{"type": "text"}]},
+                    {"id": "speaks", "input_modalities": [{"type": "text"}],
+                        "output_modalities": [{"type": "speech"}]},
+                    {"id": "draws", "input_modalities": [{"type": "text"}, {"type": "image"}],
+                        "output_modalities": [{"type": "image"}]}
+                ]}"#,
+                &[("sees", yes), ("reads", no)][..],
+            ),
+            (
+                "llmgateway",
+                r#"{"data": [
+                    {"id": "sees", "architecture": {"input_modalities": ["text", "image"],
+                        "output_modalities": ["text"]}},
+                    {"id": "draws", "architecture": {"input_modalities": ["text", "image"],
+                        "output_modalities": ["image"]}},
+                    {"id": "both", "architecture": {"input_modalities": ["text", "image"],
+                        "output_modalities": ["text", "image"]}}
+                ]}"#,
+                &[("sees", yes), ("both", yes)],
+            ),
+            // Without an `id`, and with what it is called.
+            (
+                "merge-gateway",
+                r#"{"object": "list", "data": [
+                    {"model": "ada/sees", "provider": "ada", "display_name": "Ada Sees",
+                        "vendors": {"ada": {"capabilities": {"input": ["text", "image"],
+                            "output": ["text", "tool_use"]}}}},
+                    {"model": "ada/draws", "provider": "ada", "display_name": "Ada Draws",
+                        "vendors": {"ada": {"capabilities": {"input": ["text"],
+                            "output": ["image"]}}}}
+                ], "has_more": false}"#,
+                &[("ada/sees", yes)],
+            ),
+            // A row for each way to ask the same model, and Dardo has one of them.
+            (
+                "aimlapi",
+                r#"{"data": [
+                    {"id": "ada/chats", "type": "openai/responses/submit"},
+                    {"id": "ada/chats", "type": "openai/chat-completions"},
+                    {"id": "ada/chats", "type": "anthropic/messages"},
+                    {"id": "ada/films", "type": "internal/video-generations/submit"}
+                ]}"#,
+                &[("ada/chats", None)],
+            ),
+            // Beside a chat, another type is none.
+            (
+                "tinfoil",
+                r#"{"data": [
+                    {"id": "sees", "type": "chat", "multimodal": true},
+                    {"id": "reads", "type": "chat", "multimodal": false},
+                    {"id": "uploads", "type": "document", "multimodal": true}
+                ]}"#,
+                &[("sees", yes), ("reads", no)],
+            ),
+        ] {
+            let found = listed(find(id).unwrap(), "", &serde_json::from_str(said).unwrap());
+            let expected = expected.iter().map(|(id, sees)| model(id, *sees)).collect();
+            assert_eq!(found, Ok(expected), "{id}");
         }
     }
 
@@ -644,10 +874,22 @@ mod tests {
                 &[],
             ),
             // On the web such a list says other things.
+            ("groq", OF_THE_WEB, &[("sees", yes), ("unknown", None)]),
+            // Nobody says there what comes out of them.
             (
-                "groq",
-                OF_THE_WEB,
-                &[("sees", yes), ("unknown", None), ("embeds", None)],
+                "openai",
+                r#"{"data": [
+                    {"id": "gpt-6-luna"},
+                    {"id": "gpt-image-2.6-flare"},
+                    {"id": "text-embedding-3-small"}]}"#,
+                &[("gpt-6-luna", None)],
+            ),
+            (
+                "vultr",
+                r#"{"data": [
+                    {"id": "sees", "input_modalities": [{"type": "image"}], "output_modalities": [{"type": "text"}]},
+                    {"id": "sings", "input_modalities": [{"type": "text"}], "output_modalities": [{"type": "audio"}]}]}"#,
+                &[("sees", yes)],
             ),
         ] {
             let found = listed(find(id).unwrap(), "", &serde_json::from_str(said).unwrap());
@@ -672,11 +914,7 @@ mod tests {
             {"id": "judges", "model_type": "reranker"}]}"#;
         let nobody_sees = r#"{"data": [{"id": "a", "type": "llm"}, {"id": "b", "model_type": "chat"}]}"#;
         for (address, said, expected) in [
-            (
-                web,
-                OF_THE_WEB,
-                &[("sees", yes), ("unknown", None), ("embeds", None)][..],
-            ),
+            (web, OF_THE_WEB, &[("sees", yes), ("unknown", None)][..]),
             (here, OF_THE_WEB, &[("sees", yes)]),
             (web, words, &[("sees", yes), ("reads", no), ("unknown", None)]),
             (here, words, &[]),

@@ -1,0 +1,51 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.stackit.cloud/products/data-and-ai/ai-model-serving/how-tos/use-the-models/",
+    "https://docs.stackit.cloud/products/data-and-ai/ai-model-serving/basics/available-shared-models/",
+    "https://docs.stackit.cloud/products/data-and-ai/ai-model-serving/how-tos/rate-limits-on-shared-models-_stackit-ai-model-serving/",
+    "https://docs.stackit.cloud/products/data-and-ai/ai-model-serving/faq/",
+    "live 30 December"
+  ],
+  "address": "https://api.openai-compat.model-serving.eu01.onstackit.cloud/v1",
+  "model": "google/gemma-4-31B-it",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "google/gemma-4-31B-it",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_completion_tokens": 6144,
+      "temperature": 0.2
+    },
+    "never": ["max_tokens"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "google/gemma-4-31B-it", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "google/gemma-4-31B-it", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "google/gemma-4-31B-it", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "google/gemma-4-31B-it", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "refuses": [
+    { "of": "live 30 December", "status": 403, "body": "", "trouble": "BadKey" },
+    { "of": "live 30 December", "status": 403, "body": "", "asked": "list", "trouble": "BadKey" }
+  ],
+  "not_found": [
+    "the fields of its list, which wants a key",
+    "a sample of its stream: its pages say that it is OpenAI's, and that is what stands here",
+    "how much was used: its pages name no `stream_options`",
+    "the words of its 404 for a model that it does not have and of its 429: its pages have the numbers",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none",
+    "an error in the middle of a stream"
+  ]
+}

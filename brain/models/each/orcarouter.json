@@ -1,0 +1,122 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.orcarouter.ai/native-formats/openai-compat.md",
+    "https://docs.orcarouter.ai/api-reference/chat/create-a-chat-completion.md",
+    "https://docs.orcarouter.ai/advanced/streaming.md",
+    "https://docs.orcarouter.ai/operations/errors.md",
+    "https://docs.orcarouter.ai/operations/rate-limits.md",
+    "live 30 December"
+  ],
+  "address": "https://api.orcarouter.ai/v1",
+  "model": "openai/gpt-6-luna",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "openai/gpt-6-luna",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 6144,
+      "stream_options": { "include_usage": true },
+      "reasoning_effort": "low"
+    },
+    "never": ["temperature"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "openai/gpt-6-luna", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "openai/gpt-6-luna", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so " }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "openai/gpt-6-luna", "choices": [{ "index": 0, "delta": { "reasoning_content": "click 9 9 is wrong." }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "openai/gpt-6-luna", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "openai/gpt-6-luna", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "openai/gpt-6-luna", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "openai/gpt-6-luna", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 28 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "openai/gpt-6-luna", "object": "model", "created": 1626777600, "owned_by": "ours", "supported_endpoint_types": ["openai"], "endpoint_capabilities": ["chat_completions"], "name": "openai/gpt-6-luna", "context_length": 1050000, "max_completion_tokens": 128000, "architecture": { "modality": "text+image+file->text", "input_modalities": ["text", "image", "file"], "output_modalities": ["text"] } },
+        { "id": "ours/reads", "object": "model", "created": 1626777600, "owned_by": "ours", "supported_endpoint_types": ["openai"], "endpoint_capabilities": ["chat_completions"], "name": "ours/reads", "context_length": 1050000, "max_completion_tokens": 128000, "architecture": { "modality": "text->text", "input_modalities": ["text"], "output_modalities": ["text"] } },
+        { "id": "ours/draws", "object": "model", "created": 1626777600, "owned_by": "ours", "supported_endpoint_types": ["openai"], "endpoint_capabilities": ["image_generation"], "name": "ours/draws", "context_length": 1050000, "max_completion_tokens": 128000, "architecture": { "modality": "text->image", "input_modalities": ["text"], "output_modalities": ["image"] } }
+      ]
+    },
+    "offers": ["openai/gpt-6-luna"],
+    "leaves_out": ["ours/reads", "ours/draws"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "code": "", "message": "Invalid API key (request id: r1)", "type": "orcarouter_api_error" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "code": "", "message": "Invalid API key (request id: r1)", "type": "orcarouter_api_error" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://docs.orcarouter.ai/operations/errors.md",
+      "status": 402,
+      "body": { "error": { "code": "insufficient_user_quota", "message": "The credits are used up (request id: r1)", "type": "orcarouter_api_error" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.orcarouter.ai/operations/errors.md",
+      "status": 403,
+      "body": { "error": { "code": "pre_consume_token_quota_failed", "message": "token quota is not enough (request id: r1)", "type": "orcarouter_api_error" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.orcarouter.ai/operations/errors.md",
+      "status": 403,
+      "body": { "error": { "code": "budget_exceeded", "message": "monthly budget reached for this member (request id: r1)", "type": "orcarouter_api_error", "metadata": { "scope": "member" } } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.orcarouter.ai/operations/errors.md",
+      "status": 403,
+      "body": { "error": { "code": "", "message": "This token has no access to model openai/gpt-6-luna (request id: r1)", "type": "orcarouter_api_error" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.orcarouter.ai/operations/errors.md",
+      "status": 503,
+      "body": { "error": { "code": "model_not_found", "message": "It is not there for this account (request id: r1)", "type": "orcarouter_api_error" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.orcarouter.ai/operations/errors.md",
+      "status": 429,
+      "headers": { "retry-after": "20" },
+      "body": { "error": { "code": "", "message": "Too many requests (request id: r1)", "type": "orcarouter_api_error" } },
+      "trouble": "NoMore",
+      "wait": 20
+    },
+    {
+      "of": "https://docs.orcarouter.ai/operations/errors.md",
+      "status": 200,
+      "body": [{ "error": { "code": "", "message": "The one behind it broke off (request id: r1)", "type": "upstream_error" } }, "data: [DONE]"],
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "the words of a 403 for a limit of a cycle (`access_denied`): the same code stands for an address that the key does not take",
+    "where its models write their thoughts",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none"
+  ]
+}

@@ -42,11 +42,28 @@ const MONEY: &[&str] = &[
     "billing_not_configured",
     "exceeded_current_quota",
     "arrearage",
+    // ByteDance and Alibaba: a debt, and what they gave to try them.
+    "overdue",
+    "free trial quota",
+    "free allocated quota",
+    "free tier of the model",
+    // Sarvam, of a seat with a budget of its own.
+    "budget_exhausted",
     "spend limit",
     "spend_limit",
     "spending limit",
     // Grok, of a team that never paid.
     "any credits",
+    // What they allow themselves: a budget, or what one key may use.
+    "budget_exceeded",
+    "budget has been exceeded",
+    "key_usage_limit_exceeded",
+    "project_usage_limit_exceeded",
+    // Gateways made from New API, as OrcaRouter is.
+    "insufficient_user_quota",
+    "pre_consume_token_quota_failed",
+    // OVHcloud, of a project without a means of payment.
+    "resource tag 'discovery' is forbidden",
 ];
 const MODEL: &[&str] = &[
     "model_not_found",
@@ -58,6 +75,12 @@ const MODEL: &[&str] = &[
     "invalid model",
     "invalid_model",
     "no such model",
+    // They have it, and not for this user: Alibaba, MiniMax, Perplexity and Z.ai.
+    "access to model denied",
+    "model access denied",
+    "plan not support model",
+    "requires usage tier",
+    "not yet include access",
     "not a valid model",
     "deploymentnotfound",
     "no endpoints found",
@@ -67,6 +90,11 @@ const MODEL: &[&str] = &[
     "no models are currently loaded",
     "no model is loaded",
     "no running model",
+    // Hetzner. Of a key it says "unauthorized" and no more.
+    "inference error: unauthorized",
+    // Merge, of what an account or a key may use.
+    "model_not_allowed",
+    "vendor_access_required",
 ];
 /// Of the computer that a model runs on, and not of what fits into one question.
 const MEMORY: &[&str] = &[
@@ -88,6 +116,8 @@ const IS_NOT_THERE: &[&str] = &[
     "does not exist",
     "is not found",
     "not have access",
+    "no access to",
+    "not support this model",
     "n't have access",
     "is not supported when",
     "is not installed",
@@ -98,7 +128,14 @@ const ROOM: &[&str] = &[
     "context size",
     "context_size",
     "context window",
+    "context_window",
     "prompt is too long",
+    // Z.ai, Kimi, Alibaba and ByteDance.
+    "prompt too long",
+    "token length too long",
+    "model token limit",
+    "range of input length",
+    "exceed max message tokens",
     "maximum prompt length",
     "max_prompt_tokens",
     "input token count",
@@ -130,10 +167,37 @@ const BUSY: &[&str] = &[
     "internal error",
     // LiteLLM, of whoever runs the model.
     "apiconnectionerror",
+    // Grok, Reka, MiniMax and ByteDance.
+    "at capacity",
+    "at_capacity",
+    "under high load",
+    "server overload",
+    // Featherless and Lyceum.
+    "capacity_exhausted",
+    "capacity exhausted",
+    "temporarily unavailable",
+];
+/// Words that mean something else elsewhere: Alibaba writes OpenAI's for no money
+/// beside these when too much came at once, and Interfaze beside a wrong key.
+const FIRST: &[(&str, Meant)] = &[
+    ("allocated quota exceeded", Meant::Limit),
+    ("api key provided is not valid", Meant::Key),
 ];
 
 /// They read what stands in a question, and on the screen, before a model does.
-const RULES: &[&str] = &["usage guidelines", "usage policy", "usage policies"];
+const RULES: &[&str] = &[
+    "usage guidelines",
+    "usage policy",
+    "usage policies",
+    "content policy",
+    "content_policy",
+    // Kimi, Alibaba, Z.ai, ByteDance and MiniMax. Never "sensitive" alone: names of models are.
+    "high risk",
+    "inappropriate content",
+    "sensitive content",
+    "sensitive information",
+    "new_sensitive",
+];
 
 /// Whether they do not answer to that. Another question may be all right.
 pub fn is_against_their_rules(said: &str) -> bool {
@@ -151,6 +215,9 @@ impl Meant {
         if takes_no_pictures(&said) {
             return Some(Meant::Pictures);
         }
+        if let Some((_, meant)) = FIRST.iter().find(|(words, _)| said.contains(words)) {
+            return Some(*meant);
+        }
         if names(MEMORY) {
             return Some(Meant::Memory);
         }
@@ -160,25 +227,37 @@ impl Meant {
         if names(MONEY) {
             return Some(Meant::Money);
         }
-        if names(MODEL) || is_about_a_model && names(IS_NOT_THERE) {
+        // Kimi and Perplexity: the key is good, and it may not use that one.
+        let is_not_for_it = code == Some(403) && said.contains("not allow");
+        if names(MODEL) || is_about_a_model && (names(IS_NOT_THERE) || is_not_for_it) {
             return Some(Meant::Model);
+        }
+        // ngrok.ai, of the key that the user left there for a maker. Its own is good.
+        if said.contains("upstream provider rejected the api key") {
+            return None;
         }
         if names(KEY) {
             return Some(Meant::Key);
         }
-        // Theirs is used up, and not what this user may have of it.
-        if said.contains("at capacity") {
+        // Theirs is used up, and not what this user may have of it. Some say it with the
+        // word for a limit.
+        if names(BUSY) {
             return Some(Meant::Busy);
         }
         if names(LIMIT) {
             return Some(Meant::Limit);
         }
-        if names(BUSY) {
-            return Some(Meant::Busy);
-        }
-        match code? {
+        let Some(code) = code else {
+            // Who passes questions on has a word for the one behind it that broke off. Beside a
+            // number it says nothing: that one may have refused.
+            return said.contains("upstream_error").then_some(Meant::Busy);
+        };
+        match code {
             401 => Some(Meant::Key),
             402 => Some(Meant::Money),
+            // STACKIT says nothing of a key that it does not know, and the door of Regolo no more
+            // than this.
+            403 if said.is_empty() || said.contains("request forbidden\n") => Some(Meant::Key),
             // Any other is about a country, or comes from a network in between.
             403 if names(&["key", "permission", "auth", "token"]) => Some(Meant::Key),
             404 if is_about_a_model => Some(Meant::Model),
@@ -226,14 +305,21 @@ fn takes_no_pictures(said: &str) -> bool {
         "not support",
         "n't support",
         "that support",
+        "only supported by certain models",
+        "modality is not enabled",
         "not a multimodal",
         "is missing data",
         "cannot read images",
         "at most 0 ",
         "unknown variant",
     ];
-    // The last is Osaurus.
-    about_pictures && names(&none) || names(&["content must be a string", "no local vision runtime"])
+    // Alibaba's says nothing of a picture. The last is Osaurus.
+    let of_a_part = [
+        "content must be a string",
+        "unexpected item type in content",
+        "no local vision runtime",
+    ];
+    about_pictures && names(&none) || names(&of_a_part)
 }
 
 #[cfg(test)]
@@ -260,6 +346,16 @@ mod tests {
                 400,
                 "API key not valid. Please pass a valid API key. (INVALID_ARGUMENT)",
                 Meant::Key,
+            ),
+            (
+                400,
+                "Invalid content type. image_url is only supported by certain models.",
+                Meant::Pictures,
+            ),
+            (
+                400,
+                "Image input modality is not enabled for this model",
+                Meant::Pictures,
             ),
             (401, r#"{"detail":"Unauthorized"}"#, Meant::Key),
             (403, "This API key has insufficient permissions", Meant::Key),
@@ -369,8 +465,151 @@ mod tests {
             (400, "prompt is too long: 215000 tokens > 200000 maximum", Meant::Room),
             (404, "404 page not found", Meant::Address),
             (405, "Method Not Allowed", Meant::Address),
+            // Merge, of a key that is good.
+            (403, "Not for this key. (model_not_allowed)", Meant::Model),
+            (403, "Not for this account. (vendor_access_required)", Meant::Model),
+            (400, "Too much for it. (context_window_exceeded)", Meant::Room),
+            // Theirs is used up: Featherless and Lyceum.
+            (429, "No room for one more. (capacity_exhausted)", Meant::Busy),
+            (429, "inference capacity exhausted", Meant::Busy),
+            (429, "inference service temporarily rate limited", Meant::Limit),
+            // STACKIT has no word for a key that it does not know, and the door of Regolo only these.
+            (403, "", Meant::Key),
+            (
+                403,
+                "<html><body><h1>403</h1>\nRequest forbidden\n</body></html>\n\n",
+                Meant::Key,
+            ),
+            // Hetzner says the first of a model that it does not have, and the second of a key.
+            (401, "inference error: Unauthorized - unauthorized", Meant::Model),
+            (401, "unauthorized", Meant::Key),
+            // A good key, and what it may spend is spent: LLM Gateway, OrcaRouter, and LiteLLM,
+            // which Regolo and Mammouth run.
+            (
+                401,
+                "Unauthorized: LLMGateway API key reached its usage limit. (api_key_usage_limit_exceeded)",
+                Meant::Money,
+            ),
+            (
+                401,
+                "Unauthorized: LLMGateway project reached its usage limit. (project_usage_limit_exceeded)",
+                Meant::Money,
+            ),
+            (
+                403,
+                "Member has reached their total spend budget. (member_budget_exceeded)",
+                Meant::Money,
+            ),
+            (
+                403,
+                "token quota is not enough (pre_consume_token_quota_failed)",
+                Meant::Money,
+            ),
+            (
+                429,
+                "Budget has been exceeded! Current cost: 5.1, Max budget: 5.0 (429)",
+                Meant::Money,
+            ),
             (529, "Overloaded (overloaded_error)", Meant::Busy),
             (502, "<html>Bad Gateway</html>", Meant::Busy),
+            // Kimi, whose word behind it is no help, Z.ai, Alibaba and ByteDance.
+            (
+                400,
+                "Your request exceeded model token limit: 1000 (invalid_authentication_error)",
+                Meant::Room,
+            ),
+            (400, "Input token length too long", Meant::Room),
+            (400, "Prompt too long (1261)", Meant::Room),
+            (400, "Range of input length should be [1, 1000]", Meant::Room),
+            (
+                400,
+                "Total tokens of image and text exceed max message tokens. (OutofContextError)",
+                Meant::Room,
+            ),
+            // ByteDance, Alibaba, and Sarvam of a seat with a budget of its own.
+            (
+                403,
+                "The request failed because your account has an overdue balance. (AccountOverdueError)",
+                Meant::Money,
+            ),
+            (
+                429,
+                "Your account [1] has exhausted its free trial quota for the [m] model. (QuotaExceeded)",
+                Meant::Money,
+            ),
+            (
+                403,
+                "The free tier of the model has been exhausted. (AllocationQuota.FreeTierOnly)",
+                Meant::Money,
+            ),
+            (
+                429,
+                "No more for this seat. (seat_budget_exhausted_error)",
+                Meant::Money,
+            ),
+            // Alibaba and Interfaze have another meaning for that word.
+            (
+                429,
+                "Allocated quota exceeded, please increase your quota limit. (insufficient_quota)",
+                Meant::Limit,
+            ),
+            (
+                401,
+                "The API key provided is not valid (insufficient_quota)",
+                Meant::Key,
+            ),
+            // The key is good, and that model is not for it: Kimi, Perplexity, Alibaba, MiniMax, Z.ai and OrcaRouter.
+            (
+                403,
+                "model \"m\" is not allowed by the model access policy bound to this API key",
+                Meant::Model,
+            ),
+            (
+                403,
+                "This API key is not allowed to access non-ZDR models.",
+                Meant::Model,
+            ),
+            (
+                403,
+                "Your organization's API access settings do not allow the model `m`.",
+                Meant::Model,
+            ),
+            (402, "The model 'm' requires usage tier 2 or higher.", Meant::Model),
+            (
+                403,
+                "Access to model denied. Please make sure you are eligible for using the model.",
+                Meant::Model,
+            ),
+            (403, "Model access denied.", Meant::Model),
+            (400, "your current token plan not support model (2061)", Meant::Model),
+            (
+                429,
+                "Your current subscription plan does not yet include access to glm-5.4 (1311)",
+                Meant::Model,
+            ),
+            (403, "This token has no access to model m", Meant::Model),
+            // All that they have is in use, and not all that this user may have.
+            (
+                429,
+                "upstream model is overloaded, please try again later (rate_limit_error)",
+                Meant::Busy,
+            ),
+            (
+                429,
+                "The service is currently unable to handle additional requests due to server overload. (ServerOverloaded)",
+                Meant::Busy,
+            ),
+            (429, "The model is full right now. (model_at_capacity)", Meant::Busy),
+            (
+                429,
+                "The server cluster is currently under high load (2064)",
+                Meant::Busy,
+            ),
+            (
+                400,
+                "The error info is [Unexpected item type in content]",
+                Meant::Pictures,
+            ),
         ] {
             assert_eq!(Meant::of(Some(code), said), Some(meant), "{code} {said}");
         }
@@ -464,12 +703,31 @@ mod tests {
         assert_eq!(told("groq", 500, "CUDA out of memory"), busy);
     }
 
+    /// MiniMax, Z.ai, Alibaba, Kimi, ByteDance and `CompactifAI`.
+    #[test]
+    fn what_stands_on_the_screen_may_be_against_their_rules() {
+        for said in [
+            "input new_sensitive (1026)",
+            "The input or the output is unsafe or sensitive content. (1301)",
+            "It may contain inappropriate content. (data_inspection_failed)",
+            "It was considered high risk (content_filter)",
+            "The input image may contain sensitive information.",
+            "Not allowed there. (content_policy_violation)",
+        ] {
+            assert!(is_against_their_rules(said), "{said}");
+        }
+        assert!(!is_against_their_rules("The name of a model is case-sensitive."));
+    }
+
     /// An error in the middle of a reply has none.
     #[test]
     fn without_a_number_only_the_words_count() {
         for (said, meant) in [
             ("rate_limit_error", Some(Meant::Limit)),
             ("overloaded_error", Some(Meant::Busy)),
+            // Lyceum, LLM Gateway and OrcaRouter.
+            ("inference service temporarily unavailable", Some(Meant::Busy)),
+            ("the one behind it broke off (upstream_error)", Some(Meant::Busy)),
             ("insufficient_quota", Some(Meant::Money)),
             (r#"{"reason":"max_prompt_tokens"}"#, Some(Meant::Room)),
             // Osaurus, and LiteLLM when nobody answers behind it.
@@ -485,6 +743,8 @@ mod tests {
                 "litellm.APIConnectionError: APIConnectionError: OpenAIException - Connection error.",
                 Some(Meant::Busy),
             ),
+            // OVHcloud, of a project without a means of payment.
+            ("Resource tag 'discovery' is forbidden", Some(Meant::Money)),
             ("went wrong", None),
             ("", None),
         ] {
@@ -499,6 +759,16 @@ mod tests {
             (400, "Image format is not supported: image/webp"),
             (400, "Unknown parameter: 'temperature' with this model"),
             (403, "Country, region, or territory not supported"),
+            // The key of ngrok.ai is good, and the one that the user left there for a maker is not.
+            (
+                401,
+                "[ERR_NGROK_27211] Upstream provider rejected the API key. (authentication_error)",
+            ),
+            // The word of who passes it on says nothing of what the one behind it said.
+            (400, "Unsupported value: temperature (upstream_error)"),
+            // A network in between, and what a model may think.
+            (403, "Request forbidden by administrative rules."),
+            (400, "thinking.budget_tokens: Input should be at least 1024"),
             (413, "Payload Too Large"),
         ] {
             assert_eq!(Meant::of(Some(code), said), None, "{code} {said}");

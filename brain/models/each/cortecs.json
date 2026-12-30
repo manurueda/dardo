@@ -1,0 +1,68 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.cortecs.ai/openapi/chat-completions-api.yml",
+    "https://docs.cortecs.ai/api/chat-completions",
+    "https://docs.cortecs.ai/routing/reasoning",
+    "live 30 December"
+  ],
+  "address": "https://api.cortecs.ai/v1",
+  "model": "gpt-6-luna",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "gpt-6-luna",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 4096,
+      "stream_options": { "include_usage": true },
+      "reasoning_effort": "none"
+    },
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "provider": "ours", "model": "gpt-6-luna", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "logprobs": null, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "provider": "ours", "model": "gpt-6-luna", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so " }, "logprobs": null, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "provider": "ours", "model": "gpt-6-luna", "choices": [{ "index": 0, "delta": { "reasoning_content": "click 9 9 is wrong." }, "logprobs": null, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "provider": "ours", "model": "gpt-6-luna", "choices": [{ "index": 0, "delta": { "content": "click" }, "logprobs": null, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "provider": "ours", "model": "gpt-6-luna", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "logprobs": null, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "provider": "ours", "model": "gpt-6-luna", "choices": [{ "index": 0, "delta": {}, "logprobs": null, "finish_reason": "stop" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "cost": 0.1 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "gpt-6-luna", "object": "model", "created": 1798600000, "owned_by": "ours", "providers": ["ours"], "context_size": 1050000, "max_output_tokens": 128000, "tags": ["Instruct"], "input_modalities": ["text", "image", "file"], "output_modalities": ["text"], "supported_features": ["json_mode", "tools"] },
+        { "id": "ours-reads", "object": "model", "created": 1798600000, "owned_by": "ours", "providers": ["ours"], "context_size": 1050000, "max_output_tokens": 128000, "tags": ["Instruct"], "input_modalities": ["text"], "output_modalities": ["text"], "supported_features": ["json_mode", "tools"] },
+        { "id": "ours-embeds", "object": "model", "created": 1798600000, "owned_by": "ours", "providers": ["ours"], "context_size": 1050000, "max_output_tokens": 128000, "tags": ["Instruct"], "input_modalities": ["text"], "output_modalities": ["embedding"], "supported_features": ["json_mode", "tools"] }
+      ]
+    },
+    "offers": ["gpt-6-luna"],
+    "leaves_out": ["ours-reads", "ours-embeds"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Unauthorized", "type": "auth_error", "param": null, "code": "401" } },
+      "trouble": "BadKey"
+    }
+  ],
+  "not_found": [
+    "a page on its errors: there is none",
+    "what it says without credit, of too many at once and of a model that it does not have",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none",
+    "an error in the middle of a stream"
+  ]
+}

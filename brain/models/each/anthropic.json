@@ -1,0 +1,185 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://platform.claude.com/docs/en/about-claude/models/overview",
+    "https://platform.claude.com/docs/en/api/messages/create",
+    "https://platform.claude.com/docs/en/api/versioning",
+    "https://platform.claude.com/docs/en/api/migration-2026-10-21",
+    "https://platform.claude.com/docs/en/api/errors",
+    "https://platform.claude.com/docs/en/api/models-list",
+    "https://platform.claude.com/docs/en/build-with-claude/streaming",
+    "https://platform.claude.com/docs/en/build-with-claude/thinking/turn-off",
+    "https://platform.claude.com/docs/en/build-with-claude/vision-coordinates"
+  ],
+  "address": "https://api.anthropic.com/v1",
+  "model": "claude-haiku-5-5",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/messages",
+    "headers": { "x-api-key": "KEY", "anthropic-version": "2026-10-21", "content-type": "application/json" },
+    "has": {
+      "model": "claude-haiku-5-5",
+      "max_tokens": 4096,
+      "stream": true,
+      "thinking": { "type": "disabled" },
+      "cache_control": { "type": "ephemeral" },
+      "messages": [
+        { "role": "user", "content": [{ "type": "image", "source": { "type": "base64" } }, { "type": "text", "text": "What do you see?" }] }
+      ]
+    },
+    "never": ["temperature", "top_p", "top_k", "stream_options", "output_config"],
+    "picture": "/messages/0/content/0/source/data"
+  },
+  "answers": [
+    "event: message_start",
+    { "type": "message_start", "message": { "id": "msg_1", "type": "message", "role": "assistant", "model": "claude-haiku-5-5", "content": [], "stop_reason": null, "stop_sequence": null, "stop_details": null, "usage": { "input_tokens": 200, "cache_creation_input_tokens": 200, "cache_read_input_tokens": 800, "cache_creation": { "ephemeral_5m_input_tokens": 200, "ephemeral_1h_input_tokens": 0 }, "output_tokens": 1, "service_tier": "standard", "inference_geo": "global" } } },
+    "event: content_block_start",
+    { "type": "content_block_start", "index": 0, "content_block": { "type": "text", "text": "" } },
+    "event: ping",
+    { "type": "ping" },
+    "event: content_block_delta",
+    { "type": "content_block_delta", "index": 0, "delta": { "type": "text_delta", "text": "click" } },
+    "event: content_block_delta",
+    { "type": "content_block_delta", "index": 0, "delta": { "type": "text_delta", "text": " 412 233" } },
+    "event: content_block_stop",
+    { "type": "content_block_stop", "index": 0 },
+    "event: message_delta",
+    { "type": "message_delta", "delta": { "stop_reason": "end_turn", "stop_sequence": null, "stop_details": null }, "usage": { "output_tokens": 12 } },
+    "event: message_stop",
+    { "type": "message_stop" }
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 12 },
+  "goes_on": {
+    "/messages/1/role": "assistant",
+    "/messages/1/content/0/text": "click 412 233",
+    "/messages/2/role": "user"
+  },
+  "list": {
+    "path": "/v1/models?limit=1000",
+    "body": {
+      "data": [
+        { "type": "model", "id": "claude-opus-5-6", "display_name": "Claude Opus 5.6", "created_at": "2026-12-01T00:00:00Z", "lifecycle": "active", "max_input_tokens": 1000000, "capabilities": { "image_input": { "supported": true } } },
+        { "type": "model", "id": "claude-sonnet-5-6", "display_name": "Claude Sonnet 5.6", "created_at": "2026-12-01T00:00:00Z", "lifecycle": "active", "max_input_tokens": 1000000, "capabilities": { "image_input": { "supported": true } } },
+        { "type": "model", "id": "claude-haiku-5-5", "display_name": "Claude Haiku 5.5", "created_at": "2026-11-01T00:00:00Z", "lifecycle": "active", "max_input_tokens": 1000000, "capabilities": { "image_input": { "supported": true } } }
+      ],
+      "first_id": "claude-opus-5-6",
+      "last_id": "claude-haiku-5-5",
+      "has_more": false
+    },
+    "offers": ["claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"],
+    "leaves_out": []
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "type": "error", "error": { "type": "authentication_error", "message": "invalid x-api-key" }, "request_id": "req_1" },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "type": "error", "error": { "type": "authentication_error", "message": "invalid x-api-key" }, "request_id": "req_1" },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "type": "error", "error": { "type": "authentication_error", "message": "x-api-key header is required" }, "request_id": "req_1" },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://github.com/Nine-Minds/alga-psa/pull/5217",
+      "status": 400,
+      "body": { "type": "error", "error": { "type": "invalid_request_error", "message": "Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits." }, "request_id": "req_1" },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://platform.claude.com/docs/en/api/errors",
+      "status": 402,
+      "body": { "type": "error", "error": { "type": "billing_error", "message": "Your payment did not go through." }, "request_id": "req_1" },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://platform.claude.com/docs/en/api/errors",
+      "status": 429,
+      "body": { "type": "error", "error": { "type": "rate_limit_error", "message": "You have reached your API usage limits: come back later.", "details": { "error_code": "enforced_spend_limit_reached" } }, "request_id": "req_1" },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/joeldotmd/nido/pull/247",
+      "status": 400,
+      "body": { "type": "error", "error": { "type": "invalid_request_error", "message": "You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC." }, "request_id": "req_1" },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/radikkhaziev/triathlon-agent/issues/121",
+      "status": 429,
+      "headers": { "retry-after": "20" },
+      "body": { "type": "error", "error": { "type": "rate_limit_error", "message": "This request would exceed your organization's rate limit of 1 input tokens per minute (org: ours, model: claude-haiku-5-5)." }, "request_id": "req_1" },
+      "trouble": "NoMore",
+      "wait": 20
+    },
+    {
+      "of": "https://platform.claude.com/docs/en/api/errors",
+      "status": 529,
+      "body": { "type": "error", "error": { "type": "overloaded_error", "message": "Overloaded" }, "request_id": "req_1" },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://platform.claude.com/docs/en/api/errors",
+      "status": 500,
+      "body": { "type": "error", "error": { "type": "api_error", "message": "Internal server error" }, "request_id": "req_1" },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/SolidAxisGroup/luubu-guide/issues/86",
+      "status": 404,
+      "body": { "type": "error", "error": { "type": "not_found_error", "message": "model: claude-haiku-5-5 was not found." }, "request_id": "req_1" },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/dofastted/vm2api/pull/5495",
+      "status": 400,
+      "body": { "type": "error", "error": { "type": "invalid_request_error", "message": "prompt is too long: 1200 tokens > 1000 maximum" }, "request_id": "req_1" },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://platform.claude.com/docs/en/api/messages/create",
+      "status": 400,
+      "body": { "type": "error", "error": { "type": "invalid_request_error", "message": "This organization has been disabled.", "details": { "error_code": "organization_on_hold" } }, "request_id": "req_1" },
+      "trouble": null,
+      "told": "The model failed: HTTP 400"
+    },
+    {
+      "of": "https://github.com/coddy-project/coddy-agent/issues/977",
+      "status": 400,
+      "body": { "type": "error", "error": { "type": "invalid_request_error", "message": "\"thinking.type.disabled\" is not supported for this model. Use \"thinking.type.adaptive\" and to minimize thinking, set \"output_config.effort\" to \"low\"." }, "request_id": "req_1" },
+      "again": { "has": { "model": "claude-haiku-5-5", "stream": true, "max_tokens": 6144, "output_config": { "effort": "low" }, "cache_control": { "type": "ephemeral" } }, "never": ["thinking"] }
+    },
+    {
+      "of": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+      "status": 200,
+      "body": ["event: error", { "type": "error", "error": { "type": "overloaded_error", "message": "Overloaded" } }],
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+      "status": 200,
+      "body": [
+        "event: message_delta",
+        { "type": "message_delta", "delta": { "stop_reason": "refusal", "stop_sequence": null, "stop_details": { "type": "refusal", "category": "cyber", "explanation": "I will not do that." } }, "usage": { "output_tokens": 0 } },
+        "event: message_stop",
+        { "type": "message_stop" }
+      ],
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    }
+  ],
+  "not_found": [
+    "the words for a country where Anthropic is not to be had: no answer of the API with them was found published this year"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.opper.ai/v3-api-reference/compatibility/chat-completions.md",
+    "https://docs.opper.ai/build/gateway/streaming.md",
+    "https://docs.opper.ai/control-plane/rules/spend.md",
+    "live 30 December"
+  ],
+  "address": "https://api.opper.ai/v3/compat",
+  "model": "azure:global/gpt-6-luna",
+  "points": "pixels",
+  "asks": {
+    "path": "/v3/compat/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "azure:global/gpt-6-luna",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 4096,
+      "stream_options": { "include_usage": true },
+      "reasoning_effort": "none"
+    },
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "azure:global/gpt-6-luna", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "azure:global/gpt-6-luna", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "azure:global/gpt-6-luna", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "azure:global/gpt-6-luna", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "azure:global/gpt-6-luna", "choices": [], "usage": { "completion_tokens": 40, "completion_tokens_details": { "reasoning_tokens": 28 }, "prompt_tokens": 1200, "prompt_tokens_details": { "cache_creation_1h_tokens": 0, "cache_creation_tokens": 0, "cached_tokens": 800 }, "total_tokens": 1240 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v3/compat/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "azure:global/gpt-6-luna", "object": "model", "created": 1704067200, "owned_by": "ours", "context_length": 1050000, "architecture": { "modality": "text+image+file->text", "input_modalities": ["text", "image", "file"], "output_modalities": ["text"] }, "opper": { "display_name": "azure:global/gpt-6-luna", "kind": "model", "type": "llm" } },
+        { "id": "ours/reads", "object": "model", "created": 1704067200, "owned_by": "ours", "context_length": 1050000, "architecture": { "modality": "text->text", "input_modalities": ["text"], "output_modalities": ["text"] }, "opper": { "display_name": "ours/reads", "kind": "model", "type": "llm" } },
+        { "id": "ours/draws", "object": "model", "created": 1704067200, "owned_by": "ours", "context_length": 1050000, "architecture": { "modality": "text+image->image", "input_modalities": ["text", "image"], "output_modalities": ["image"] }, "opper": { "display_name": "ours/draws", "kind": "model", "type": "image" } }
+      ]
+    },
+    "offers": ["azure:global/gpt-6-luna"],
+    "leaves_out": ["ours/reads", "ours/draws"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "docs_url": "https://docs.opper.ai/quickstart", "error": "invalid bearer token. The key was not recognised; check it, or mint a new one.", "mcp_url": "https://api.opper.ai/mcp", "signup_url": "https://opper.ai/sign-up/free" },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "docs_url": "https://docs.opper.ai/quickstart", "error": "invalid bearer token. The key was not recognised; check it, or mint a new one.", "mcp_url": "https://api.opper.ai/mcp", "signup_url": "https://opper.ai/sign-up/free" },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://docs.opper.ai/control-plane/rules/spend.md",
+      "status": 402,
+      "body": { "error": "organization_budget_exceeded", "limit_usd": 50, "message": "That is all for this month.", "org_uuid": "o1", "period": "month" },
+      "trouble": "NoMoney"
+    }
+  ],
+  "not_found": [
+    "the words of its 429, and of a model that it does not have: its specification has the form of an error (`code`, `message`, `details`)",
+    "the form of an error in the middle of a stream: its page has only that the stream ends with one",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none"
+  ]
+}

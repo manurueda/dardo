@@ -540,7 +540,7 @@ mod tests {
             (
                 "xai:m",
                 MemoryVault::missing(),
-                "key missing (XAI_API_KEY)",
+                "key missing (XAI_API_KEY | GROK_API_KEY)",
                 nobody_knows,
             ),
         ] {
