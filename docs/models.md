@@ -178,8 +178,10 @@ DONE The list is there.
 ```
 
 **How it points.** Some models count the pixels of the picture, others use a grid from 0 to 1000. Dardo knows
-these by their names as models with the grid: Gemini, DeepSeek, Qwen3-VL, Qwen 3.5 to 3.8, Gemma 4, Holo 3
-and Holo 4. It asks all others for pixels. If yours clicks beside everything, tell Dardo in `~/.config/dardo/config.toml`:
+these by their names as models with the grid: Gemini, DeepSeek, Qwen3-VL, Qwen 3.5 to 4, Gemma 4, Holo 3 and 4,
+Nemotron 3.5 Super VL, MiniMax-M3, Meta's Muse, ByteDance's Seed, the GLMs with a V, Step 3.7, Hy4, MiMo, Ling
+and Liquid's LFM. It asks all others for pixels. If yours clicks beside everything, tell Dardo in
+`~/.config/dardo/config.toml`:
 
 ```toml
 coordinate_space = "norm1000"
@@ -243,7 +245,7 @@ in Dardo, but for the five jobs with `qwen3-vl:4b-instruct`.
 
 - **GLM.** Not every one reads pictures. [GLM-4.6V-Flash](https://huggingface.co/zai-org/GLM-4.6V-Flash) does,
   with 9 billion parameters, and [GLM-5.3-Flash](https://huggingface.co/zai-org/GLM-5.3-Flash), with 320 billion.
-  Dardo does not know how they point: try them with the line for the grid and without it.
+  Dardo asks the first for the grid and the second for pixels, as their makers do.
 - **DeepSeek.** V4.1 Flash reads pictures, but it is [511 GB](https://ollama.com/library/deepseek-v4.1-flash)
   large. With a key it runs [at DeepSeek itself](https://api-docs.deepseek.com/guides/vision/):
   `deepseek:deepseek-flash`.

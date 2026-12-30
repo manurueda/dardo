@@ -3,17 +3,19 @@
   "pages": [
     "https://github.com/scaleway/docs-content/blob/main/pages/generative-apis/troubleshooting/fixing-common-issues.mdx",
     "https://github.com/scaleway/docs-content/blob/main/pages/generative-apis/api-cli/understanding-errors.mdx",
+    "https://github.com/scaleway/docs-content/blob/main/pages/generative-apis/model-capabilities/supported-models.mdx",
     "https://github.com/scaleway/docs-content/blob/main/pages/generative-apis/model-capabilities/query-reasoning-models.mdx",
+    "https://github.com/NVIDIA/NOCA/pull/82",
     "live 30 December"
   ],
   "address": "https://api.scaleway.ai/v1",
-  "model": "mistral-small-3.2-24b-instruct-2506",
-  "points": "pixels",
+  "model": "deepseek-v4.1-flash-1214",
+  "points": "grid",
   "asks": {
     "path": "/v1/chat/completions",
     "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
     "has": {
-      "model": "mistral-small-3.2-24b-instruct-2506",
+      "model": "deepseek-v4.1-flash-1214",
       "messages": [
         { "role": "system", "content": "SYS" },
         { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
@@ -27,13 +29,13 @@
     "picture": "/messages/1/content/0/image_url/url"
   },
   "answers": [
-    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "mistral-small-3.2-24b-instruct-2506", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
-    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "mistral-small-3.2-24b-instruct-2506", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so " }, "finish_reason": null }] },
-    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "mistral-small-3.2-24b-instruct-2506", "choices": [{ "index": 0, "delta": { "reasoning_content": "click 9 9 is wrong." }, "finish_reason": null }] },
-    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "mistral-small-3.2-24b-instruct-2506", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
-    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "mistral-small-3.2-24b-instruct-2506", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
-    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "mistral-small-3.2-24b-instruct-2506", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
-    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "mistral-small-3.2-24b-instruct-2506", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240 } },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "deepseek-v4.1-flash-1214", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "deepseek-v4.1-flash-1214", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so " }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "deepseek-v4.1-flash-1214", "choices": [{ "index": 0, "delta": { "reasoning_content": "click 9 9 is wrong." }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "deepseek-v4.1-flash-1214", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "deepseek-v4.1-flash-1214", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "deepseek-v4.1-flash-1214", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "deepseek-v4.1-flash-1214", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240 } },
     "data: [DONE]"
   ],
   "says": "click 412 233",
@@ -80,9 +82,9 @@
     }
   ],
   "not_found": [
+    "which way DeepSeek points: its makers do not say it. Dardo saw it hit on the grid and often miss in pixels, and the agent of NVIDIA asks it for pixels and did well",
     "the fields of its list, which wants a key",
     "a sample of its stream: its pages show it only through OpenAI's own library",
-    "which way Mistral Small points",
     "the words of a 422 for a model that it does not have, and of a 423 for one that a limit of the project has shut: its pages have the numbers",
     "what it says of a picture for a model that takes none",
     "an error in the middle of a stream"

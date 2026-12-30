@@ -1,4 +1,2 @@
-mistral
-deepseek
 chatgpt
 claude-code

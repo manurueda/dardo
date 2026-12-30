@@ -187,7 +187,7 @@ fn ending(word: &str) -> Ending {
             Ending::TooLong
         }
         "content_filter" | "sensitive" | "safety" | "recitation" => Ending::Refused,
-        "error" | "network_error" | "insufficient_system_resource" | "abort" => Ending::BrokeOff,
+        "error" | "network_error" | "insufficient_system_resource" | "abort" | "aborted" => Ending::BrokeOff,
         _ => Ending::Whole,
     }
 }

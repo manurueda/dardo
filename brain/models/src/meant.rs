@@ -84,6 +84,8 @@ const MODEL: &[&str] = &[
     "requires usage tier",
     "not yet include access",
     "(1220)",
+    // DeepSeek, and then it names those that there are.
+    "supported api model names",
     "not a valid model",
     "deploymentnotfound",
     "no endpoints found",
@@ -186,9 +188,10 @@ const BUSY: &[&str] = &[
     "at_capacity",
     "under high load",
     "server overload",
-    // Featherless and Lyceum.
+    // Featherless, Lyceum and Mistral.
     "capacity_exhausted",
     "capacity exhausted",
+    "not enough capacity",
     "temporarily unavailable",
     // Alibaba and Sarvam, of all who ask at once.
     "system capacity",
@@ -218,6 +221,8 @@ const RULES: &[&str] = &[
     "sensitivecontentdetected",
     // StepFun, with the number 451.
     "censorship_blocked",
+    // DeepSeek.
+    "content exists risk",
 ];
 
 /// Whether they do not answer to that. Another question may be all right.
@@ -335,7 +340,7 @@ fn takes_no_pictures(said: &str) -> bool {
         "n't support",
         "that support",
         "only supported by certain models",
-        "modality is not enabled",
+        "not enabled for this model",
         "not a multimodal",
         "is missing data",
         "cannot read images",
