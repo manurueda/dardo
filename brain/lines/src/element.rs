@@ -246,7 +246,7 @@ fn seen_of(words: &str) -> String {
 
 /// As it is or not at all, since a shorter or a cleaner one is another address. An address has no blank in it, and
 /// nothing that cannot be seen.
-fn address(told: Option<String>) -> String {
+pub(crate) fn address(told: Option<String>) -> String {
     let is_seen = |c: char| c != ' ' && is_printable_char(c);
     let is_one = |told: &String| len(told) <= MAX_ADDRESS && told.chars().all(is_seen);
     told.filter(is_one).unwrap_or_default()
