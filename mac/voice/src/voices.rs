@@ -83,6 +83,12 @@ pub fn choose(all: &[Voice], chosen: Option<&str>, language: &str) -> Option<Voi
     (at < these.len()).then(|| these.swap_remove(at))
 }
 
+/// Whether these have all that it needs to read that. They may have fetched some since somebody looked.
+pub fn suffice(all: &[Voice], chosen: Option<&str>, language: &str) -> bool {
+    let has_chosen = chosen.is_none_or(|chosen| all.iter().any(|voice| voice.id == chosen));
+    has_chosen && choose(all, chosen, language).is_some()
+}
+
 fn fitting<'a>(all: impl Iterator<Item = &'a Voice>, language: &str) -> Vec<Voice> {
     let mut these: Vec<(u8, &Voice)> = all.filter_map(|voice| Some((fits(language, voice)?, voice))).collect();
     these.sort_by_key(|&(fit, voice)| (Reverse((fit, voice.kind)), &voice.name));
@@ -258,6 +264,22 @@ mod tests {
         ] {
             assert_eq!(reads(chosen, language), read, "{chosen}, {language}");
         }
+    }
+
+    /// They fetch one, and want to hear it at once.
+    #[test]
+    fn those_of_a_moment_ago_do_not_suffice_for_one_fetched_since() {
+        let (before, best) = (all(), voice("voice.premium", "es-ES", "Mónica"));
+        let after = [&before[..], std::slice::from_ref(&best)].concat();
+        assert!(suffice(&before, None, "es"));
+        assert!(!suffice(&before, Some(&best.id), "es"), "another one would speak");
+        assert!(suffice(&after, Some(&best.id), "es"));
+        assert!(!suffice(&before, None, "sv"), "nobody speaks it but a small one");
+        assert!(suffice(
+            &[&before[..], &[voice("voice.compact", "sv-SE", "Alva")]].concat(),
+            None,
+            "sv"
+        ));
     }
 
     #[test]
