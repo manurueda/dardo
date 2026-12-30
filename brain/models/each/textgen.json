@@ -1,0 +1,76 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "live 30 December: TextGen 4.9 of its makers, the one without a window, on Linux, with Qwen3-VL-4B-Instruct and Qwen3-0.6B",
+    "https://github.com/oobabooga/textgen/blob/v4.9/docs/12%20-%20OpenAI%20API.md",
+    "https://github.com/oobabooga/textgen/blob/v4.9/modules/api/script.py"
+  ],
+  "address": "http://127.0.0.1:5000/v1",
+  "model": "/home/ada/textgen/user_data/models/Qwen3VL-4B-Instruct-Q4_K_M.gguf",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "/home/ada/textgen/user_data/models/Qwen3VL-4B-Instruct-Q4_K_M.gguf",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "enable_thinking": false,
+      "stream_options": { "include_usage": true }
+    },
+    "never": [],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1798622912186858496", "object": "chat.completion.chunk", "created": 1798617600, "model": "/home/ada/textgen/user_data/models/Qwen3VL-4B-Instruct-Q4_K_M.gguf", "system_fingerprint": null, "choices": [{ "index": 0, "finish_reason": null, "delta": { "role": "assistant", "refusal": null, "content": "" }, "logprobs": null }], "usage": null },
+    ": ping - 2026-12-30 09:28:47.186792",
+    { "id": "chatcmpl-1798622912186858496", "object": "chat.completion.chunk", "created": 1798617600, "model": "/home/ada/textgen/user_data/models/Qwen3VL-4B-Instruct-Q4_K_M.gguf", "system_fingerprint": null, "choices": [{ "index": 0, "finish_reason": null, "delta": { "content": "click 412" }, "logprobs": null }], "usage": null },
+    { "id": "chatcmpl-1798622912186858496", "object": "chat.completion.chunk", "created": 1798617600, "model": "/home/ada/textgen/user_data/models/Qwen3VL-4B-Instruct-Q4_K_M.gguf", "system_fingerprint": null, "choices": [{ "index": 0, "finish_reason": null, "delta": { "content": " 233" }, "logprobs": null }], "usage": null },
+    { "id": "chatcmpl-1798622912186858496", "object": "chat.completion.chunk", "created": 1798617600, "model": "/home/ada/textgen/user_data/models/Qwen3VL-4B-Instruct-Q4_K_M.gguf", "system_fingerprint": null, "choices": [{ "index": 0, "finish_reason": "stop", "delta": {}, "logprobs": null }], "usage": null },
+    { "id": "chatcmpl-1798622912186858496", "object": "chat.completion.chunk", "created": 1798617600, "model": "/home/ada/textgen/user_data/models/Qwen3VL-4B-Instruct-Q4_K_M.gguf", "system_fingerprint": null, "choices": [], "usage": { "prompt_tokens": 4811, "completion_tokens": 9, "total_tokens": 4820 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 4811, "wrote": 9 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list", "data": [
+        { "id": "/home/ada/textgen/user_data/models/Qwen3VL-4B-Instruct-Q4_K_M.gguf", "object": "model", "created": 0, "owned_by": "user" }
+      ]
+    },
+    "offers": ["/home/ada/textgen/user_data/models/Qwen3VL-4B-Instruct-Q4_K_M.gguf"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "detail": "Unauthorized" },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "detail": "Unauthorized" },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://github.com/oobabooga/textgen/blob/v4.9/modules/api/script.py",
+      "status": 401,
+      "body": { "detail": "Unauthorized" },
+      "trouble": "BadKey"
+    }
+  ],
+  "not_found": [
+    "what it says without a model, and of too little room: nothing. It answers 200 and closes the connection",
+    "what it says of a picture that its model cannot see: nothing. It leaves the picture out, and answers",
+    "how much of a question it kept",
+    "its list says of no model whether it sees, and it answers whatever the model is called"
+  ]
+}
