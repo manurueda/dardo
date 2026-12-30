@@ -100,6 +100,13 @@
       "trouble": "NoModel"
     },
     {
+      "of": "https://github.com/tensorpass/aiconnect/issues/1201",
+      "status": 403,
+      "body": { "error": { "code": 403, "message": "Your chosen model requires moderation and your input was flagged" } },
+      "trouble": null,
+      "told": "The model gave no answer to that"
+    },
+    {
       "of": "https://github.com/shogo-labs/shogo-ai/issues/2567",
       "status": 400,
       "body": { "error": { "message": "anthropic/claude-haiku-5.5 is not a valid model ID", "code": 400 } },

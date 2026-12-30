@@ -81,10 +81,46 @@
       "status": 429,
       "body": { "type": "FreeUsageLimitError", "message": "Free usage limit reached. Free models work in OpenCode (https://opencode.ai); subscribe to OpenCode Go to keep going..." },
       "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/anomalyco/opencode/blob/HEAD/packages/core/test/session-error.test.ts",
+      "status": 402,
+      "body": { "type": "error", "error": { "type": "CreditLimitExceeded", "message": "Credit limit exceeded." } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/anomalyco/opencode/blob/HEAD/packages/core/test/session-error.test.ts",
+      "status": 429,
+      "body": { "error": { "type": "BudgetLimitError", "message": "A budget policy for this model has been reached." }, "metadata": { "coverage": "models", "resetsAt": "2027-01-01T00:00:00.000Z" } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/anomalyco/opencode/blob/HEAD/packages/core/test/session-error.test.ts",
+      "status": 429,
+      "headers": { "retry-after": "45" },
+      "body": { "error": { "type": "server_error", "message": "Upstream request failed: Rate limit exceeded." } },
+      "trouble": "NoMore",
+      "wait": 45
+    },
+    {
+      "of": "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/provider-error.test.ts",
+      "status": 400,
+      "body": { "error": { "type": "server_error", "message": "Upstream request failed: [content_filter] The response was filtered" } },
+      "trouble": null,
+      "told": "The model gave no answer to that"
+    },
+    {
+      "of": "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/provider-error.test.ts",
+      "status": 400,
+      "body": { "error": { "message": "This text request is too large for the model's configured input limit." } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/provider-error.test.ts",
+      "status": 400,
+      "body": { "error": { "type": "server_error", "message": "Upstream request failed: [400003] Input tokens exceed the model context limit." } },
+      "trouble": "NoRoom"
     }
   ],
-  "not_found": [
-    "the words when the balance is at zero (402) or a budget is used up (429): their pages have only the numbers",
-    "what it says of a conversation that is too long, of a picture that a model does not take and of an error in the middle of a reply"
-  ]
+  "not_found": ["what it says of a picture that a model does not take and of an error in the middle of a reply"]
 }

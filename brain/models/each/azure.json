@@ -86,6 +86,13 @@
       "trouble": "NoModel"
     },
     {
+      "of": "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/provider-error.test.ts",
+      "status": 400,
+      "body": { "error": { "message": "The response was filtered", "type": null, "param": "prompt", "code": "content_filter", "status": 400, "innererror": { "code": "ResponsibleAIPolicyViolation" } } },
+      "trouble": null,
+      "told": "The model gave no answer to that"
+    },
+    {
       "of": "https://github.com/rerun-build/rerun/pull/2992",
       "status": 404,
       "body": { "detail": "Not Found" },

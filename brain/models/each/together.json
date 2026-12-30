@@ -78,6 +78,12 @@
       "trouble": "NoRoom"
     },
     {
+      "of": "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/provider-error.test.ts",
+      "status": 400,
+      "body": { "error": { "message": "Input validation error: `inputs` tokens + `max_new_tokens` must be <= 262144. Given: 300000 `inputs` tokens and 6144 `max_new_tokens`", "type": "invalid_request_error", "param": "max_tokens", "code": null } },
+      "trouble": "NoRoom"
+    },
+    {
       "of": "https://docs.together.ai/docs/error-codes",
       "status": 429,
       "headers": { "retry-after": "2" },

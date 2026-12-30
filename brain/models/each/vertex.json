@@ -49,6 +49,13 @@
       "trouble": "NoMoney"
     },
     {
+      "of": "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/provider-error.test.ts",
+      "status": 403,
+      "body": { "error": { "code": 403, "message": "Request rejected in accordance with our terms of use and policies.", "status": "PERMISSION_DENIED" } },
+      "trouble": null,
+      "told": "The model gave no answer to that"
+    },
+    {
       "of": "https://github.com/yetone/magpie/issues/9252",
       "status": 404,
       "body": { "error": { "code": 404, "message": "Publisher model projects/ours/locations/global/publishers/google/models/gemini-3-flash-preview was not found or your project does not have access to it.", "status": "NOT_FOUND" } },

@@ -58,11 +58,17 @@
       "status": 403,
       "body": { "code": 403, "reason": "NOT_ENOUGH_BALANCE", "message": "not enough balance", "metadata": {} },
       "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/provider-error.test.ts",
+      "status": 400,
+      "body": { "code": 400, "message": "The input is longer than the model's context length", "metadata": {} },
+      "trouble": "NoRoom"
     }
   ],
   "not_found": [
     "the words of a model that is not there, and of too much in a minute: their page of errors has only those for pictures",
     "whether an invented key can be told from a good one by the list: it is open to everybody",
-    "what it says of a conversation that is too long, of a picture that a model does not take and of an error in the middle of a reply"
+    "what it says of a picture that a model does not take and of an error in the middle of a reply"
   ]
 }
