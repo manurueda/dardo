@@ -2461,9 +2461,9 @@ from_now_on.does = "இனி ஒவ்வொரு முறையும் Mar
 what_it_remembers.does = "உங்களைப் பற்றி நினைவில் உள்ள எல்லாவற்றையும் காட்டும்"
 
 # en: once you have told it who she is
-about_somebody.first = "அவர் யார் என்று முன்பே சொல்லியிருந்தால்"
+about_somebody.first = "அவர் யார் என்று சொல்லியிருந்தால்"
 # en: opens what it keeps about her
-about_somebody.does = "அவரைப் பற்றி நினைவில் உள்ள எல்லாவற்றையும் திறக்கும்"
+about_somebody.does = "அவரைப் பற்றி நினைவில் உள்ளதைத் திறக்கும்"
 
 # en: after you told it
 forget_one.first = "அதை முன்பே சொல்லியிருந்தால்"
@@ -2551,7 +2551,7 @@ go_on.does = "நிறுத்திய இடத்திலிருந்�
 # en: when you need it
 behind_my_windows.first = "உங்களுக்கு Mac தேவைப்பட்டால்"
 # en: from now on, it is yours
-behind_my_windows.does = "இனி உங்கள் விண்டோக்களின் பின்னால் வேலை செய்யும், நீங்கள் Mac-ஐப் பயன்படுத்தலாம்"
+behind_my_windows.does = "இனி உங்கள் விண்டோக்களின் பின்னால் வேலை செய்யும்"
 
 # en: or the tests in the terminal
 when_it_is_over.first = "டவுன்லோடுக்கும் டெர்மினல் டெஸ்ட்களுக்கும்"

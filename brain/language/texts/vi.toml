@@ -2800,7 +2800,7 @@ tell_me_when_done.does = "báo cho bạn ngay khi tab thứ hai chạy xong"
 # en: with Claude Code in front
 when_it_finishes.first = "khi Claude Code ở phía trước"
 # en: writes it there then, and sends it
-when_it_finishes.does = "chờ Claude Code làm xong, rồi viết vào đó câu bảo chạy test và gửi đi"
+when_it_finishes.does = "khi xong, viết câu đó vào rồi gửi đi"
 
 # en: Three
 third_tab.says = "Ba"
