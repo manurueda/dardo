@@ -59,9 +59,11 @@
     "path": "/openai/deployments?api-version=2022-12-01",
     "body": { "object": "list", "data": [
       { "scale_settings": { "scale_type": "standard" }, "model": "gpt-6-luna", "owner": "organization-owner", "id": "gpt-6-luna", "status": "succeeded", "object": "deployment" },
-      { "scale_settings": { "scale_type": "standard" }, "model": "gpt-6.2-sol", "owner": "organization-owner", "id": "screen-of-nora", "status": "succeeded", "object": "deployment" }
+      { "scale_settings": { "scale_type": "standard" }, "model": "gpt-6.2-sol", "owner": "organization-owner", "id": "screen-of-nora", "status": "succeeded", "object": "deployment" },
+      { "scale_settings": { "scale_type": "standard" }, "model": "text-embedding-3-small", "owner": "organization-owner", "id": "search-of-nora", "status": "succeeded", "object": "deployment" }
     ] },
-    "offers": ["gpt-6-luna", "screen-of-nora"]
+    "offers": ["gpt-6-luna", "screen-of-nora"],
+    "leaves_out": ["search-of-nora"]
   },
   "refuses": [
     {

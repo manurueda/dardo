@@ -588,6 +588,22 @@ mod tests {
         }
     }
 
+    /// The usual list of Azure has all that Microsoft sells, and only what the user put there
+    /// answers. No list is better than that one.
+    #[tokio::test]
+    async fn what_azure_sells_is_not_what_the_user_has() {
+        let theirs = r#"{"data": [{"id": "ours", "model": "gpt-6-luna", "object": "deployment"}]}"#;
+        for (answer, models) in [
+            (Answer::ok(theirs), Ok(vec![model("ours", None)])),
+            (Answer::status(404, ""), Err(NoList::Status(404))),
+        ] {
+            let keys = [("AZURE_OPENAI_API_KEY", "k")];
+            let (found, server) = found("azure", [answer, Answer::ok(MODELS)], &keys).await;
+            assert_eq!(found.models, models);
+            assert_eq!(asked(&server), ["/deployments?api-version=2022-12-01"]);
+        }
+    }
+
     /// In the way of each: the header of the key, and the page of all of them.
     #[tokio::test]
     async fn a_service_is_asked_as_it_wants_to_be() {
@@ -634,6 +650,12 @@ mod tests {
     #[test]
     fn whether_a_model_sees_is_written_in_many_ways() {
         for (said, sees) in [
+            // Venice and DeepInfra.
+            (r#"{"model_spec": {"capabilities": {"supportsVision": true}}}"#, Some(true)),
+            (r#"{"model_spec": {"capabilities": {"supportsVision": false}}}"#, Some(false)),
+            (r#"{"metadata": {"tags": ["chat", "vlm", "vision"]}}"#, Some(true)),
+            (r#"{"metadata": {"tags": ["chat", "reasoning"]}}"#, Some(false)),
+            (r#"{"metadata": null}"#, None),
             (r#"{"capabilities": {"vision": true}}"#, Some(true)),
             (r#"{"supports_image_in": false}"#, Some(false)),
             (r#"{"supports_image": true}"#, Some(true)),
@@ -713,6 +735,31 @@ mod tests {
     fn what_writes_no_text_is_not_offered() {
         let (yes, no) = (Some(true), Some(false));
         for (id, said, expected) in [
+            // It says of each how it can be asked. What is free there is for its own program.
+            (
+                "opencode",
+                r#"{"data": [
+                    {"id": "chats", "api": {"chat-completions": {}}, "cost": {"text": {"input": {"price": 0.1}}}},
+                    {"id": "claude", "api": {"messages": {}}, "cost": {"text": {"input": {"price": 0.1}}}},
+                    {"id": "free", "api": {"chat-completions": {}}, "cost": {"text": {"input": {"price": 0}}}}]}"#,
+                &[("chats", None)][..],
+            ),
+            // The user named it there, and `model` says what it is.
+            (
+                "azure",
+                r#"{"data": [
+                    {"id": "ours", "model": "gpt-6-luna", "object": "deployment"},
+                    {"id": "finds", "model": "text-embedding-3-small", "object": "deployment"}]}"#,
+                &[("ours", None)],
+            ),
+            // It stands in the list while nobody runs it.
+            (
+                "nanogpt",
+                r#"{"data": [
+                    {"id": "sees", "capabilities": {"vision": true}},
+                    {"id": "paused", "capabilities": {"vision": true}, "available": false}]}"#,
+                &[("sees", yes)],
+            ),
             (
                 "vultr",
                 r#"{"data": [

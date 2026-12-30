@@ -8,7 +8,7 @@
   ],
   "address": "https://api.nano-gpt.com/api/v1",
   "model": "meta/muse-ember-1.1",
-  "points": "pixels",
+  "points": "grid",
   "asks": {
     "path": "/api/v1/chat/completions",
     "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },

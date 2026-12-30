@@ -9,7 +9,7 @@
   ],
   "address": "https://opencode.ai/inference/openai/v1",
   "model": "qwen3.8-omni-flash",
-  "points": "pixels",
+  "points": "grid",
   "asks": {
     "path": "/inference/openai/v1/chat/completions",
     "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
