@@ -137,6 +137,18 @@ const MINE: &str = "subo|publico|despliego|fusiono|mezclo|aplico|instalo|tiro|tu
 /// These only show something.
 const SHOWS: &str = "diff|get|help|info|list|log|logs|open|search|show|status|version|view";
 
+/// More of them where the verb can be any, in English and in Spanish.
+const NOTHING: &str = "nothing|none|neither|nobody|ninguno|nadie";
+/// The same in Korean, at the end of the verb.
+const NOT_KOREAN: &str = "하지|지마|지말고|말고|마세요";
+/// Before one of these nothing is taken back: "open it without asking me". Those of [`WITHOUT`] are, too.
+const ONLY_AHEAD: &str = "without|except|sin|excepto|salvo";
+/// With a "not" these make an order, too.
+const FORGETS_HERE: &str = "forget|hesitate|olvida|olvidar|olvidarte|olvide|olvideis|olviden|olvides|dudeis|dudes";
+/// Behind "don't send it," these go on with it.
+const OR: &str = "or|nor|ni|o|u|oder|noch|ou|of|lub|czy|ani";
+/// Where they say one of these, "no Finder" is "in the Finder".
+const PORTUGUESE: &str = "ao|aos|depois|isso|nao|quando|uma|voce";
 /// So many words can be from a "not" to its verb, that one with them.
 const NEAR: usize = 5;
 /// So much of what they said stands in a question.
@@ -425,6 +437,27 @@ fn without_options(command: &str) -> Vec<&str> {
     words
 }
 
+/// What they `said` in parts, and whether they say there not to do something: "open it", and "but don't send it". In
+/// half of the languages the "not" can stand behind its verb. So where nobody can tell how far one goes, it goes
+/// further.
+pub fn by_nots(said: &str) -> Vec<(&str, bool)> {
+    let mut clauses = Clause::all(said);
+    let mut words = clauses.iter().flat_map(|clause| &clause.words);
+    if words.any(|(_, word)| is_one(PORTUGUESE, word)) {
+        let words = clauses.iter_mut().flat_map(|clause| &mut clause.words);
+        words.filter(|(_, word)| word == "no").for_each(|(_, word)| *word = "em".into());
+    }
+    let (mut parts, mut is_refused) = (vec![], false);
+    for clause in &clauses {
+        let goes_on = is_refused && clause.words.first().is_some_and(|(_, word)| is_one(OR, word));
+        for part in clause.parts() {
+            is_refused = goes_on || clause.refuses(part.clone());
+            parts.push((clause.text(part), is_refused));
+        }
+    }
+    parts
+}
+
 /// What a clause says of a command.
 enum Says {
     Do,
@@ -590,6 +623,55 @@ impl<'a> Clause<'a> {
     fn is_beside(&self, at: usize, own: &Own) -> bool {
         let word = self.word(at);
         WORDS.beside.contains(word) || word.ends_with("ly") || own.beside.iter().any(|beside| beside == word)
+    }
+
+    /// A "not" of one of these says nothing of another one: "open it | but don't send it", "read it | without a sound".
+    fn parts(&self) -> Vec<Range<usize>> {
+        let all = self.words.len();
+        let is_no = |at: usize| at < all && self.takes_back(at);
+        let begins = |at: &usize| {
+            let (word, next) = (self.word(*at), at + 1);
+            let is_before_a_not = || is_no(next) || next < all && self.word(next) == "do" && is_no(next + 1);
+            let is_ahead = is_one(ONLY_AHEAD, word) || is_one(WITHOUT, word);
+            is_ahead || WORDS.but.contains(word) || WORDS.ends.contains(word) && is_before_a_not()
+        };
+        // Else a word has no place of its own.
+        let has_spaces = !self.said.contains(|c| is_han_or_kana(c) || is_hangul(c));
+        let starts = once(0).chain((1..all).filter(|at| has_spaces && begins(at)));
+        let starts: Vec<usize> = starts.collect();
+        let ends = starts.iter().skip(1).copied().chain(once(all));
+        starts.iter().zip(ends).map(|(from, to)| *from..to).collect()
+    }
+
+    /// They say in this part of it not to do something.
+    fn refuses(&self, part: Range<usize>) -> bool {
+        let has_a_not = |mut places: Range<usize>| places.any(|at| self.takes_back(at));
+        let forgets = |at: &usize| WORDS.forgets.contains(self.word(*at)) || is_one(FORGETS_HERE, self.word(*at));
+        let Some(at) = part.clone().find(forgets) else {
+            return has_a_not(part);
+        };
+        // "Don't forget to push" is an order, and "forget the push" is none. Behind it: "vergiss nicht zu pushen".
+        let is_an_order = has_a_not(part.start..(at + 2).min(part.end));
+        !is_an_order || has_a_not((at + 2).min(part.end)..part.end)
+    }
+
+    /// This word says not to do what stands beside it.
+    fn takes_back(&self, at: usize) -> bool {
+        let word = self.word(at);
+        match word {
+            // "Everything but the tests". Else something new begins with it.
+            "but" => at > 0 && is_one("all|anything|everybody|everyone|everything|nothing", self.word(at - 1)),
+            word if word.contains(is_hangul) => {
+                word == "마" || is_a_not(word) || NOT_KOREAN.split('|').any(|end| word.ends_with(end))
+            }
+            word => is_a_not(word) || is_one(NOTHING, word),
+        }
+    }
+
+    /// As they said it.
+    fn text(&self, part: Range<usize>) -> &'a str {
+        let place = |at: usize| self.words.get(at).map_or(self.said.len(), |(place, _)| *place);
+        &self.said[place(part.start)..place(part.end)]
     }
 }
 

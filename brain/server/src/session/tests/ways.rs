@@ -299,3 +299,24 @@ async fn only_the_app_has_a_button_for_its_settings() {
     sleep(Duration::from_secs(600)).await;
     assert_eq!(world.app.heard("error")[0].get("ways"), None);
 }
+
+/// "Don't" holds behind a button as well, pressed, typed or said.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_said_not_to_do_waits_behind_a_button() {
+    for says in [None, Some(false), Some(true)] {
+        let failed = "failed \"Nothing to test.\" \"Look: nothing\" \"or again\"";
+        let can = json!({"capabilities": ["payments", "countdown", "cancel", "ax.focus", "ax.at", "ax.kept"]});
+        let (world, _) = paid::with_claude(can, [failed, "type \"git push\\n\"\nDONE Pushed."]);
+        let mut terminal = named("AXTextArea", "Terminal content area");
+        terminal["app"] = json!("com.mitchellh.ghostty");
+        world.app.there.replace(Some(terminal.clone()));
+        world.app.focused.replace(Some(terminal));
+        world.types("run the tests, but don't push", false).await;
+        match says {
+            None => world.presses(0).await,
+            Some(spoken) => world.types("Repeat", spoken).await,
+        }
+        assert!(matches!(world.waits(), Some((_, false))), "{says:?}: {:?}", world.waits());
+        assert!(world.app.lines().is_empty(), "{says:?}: {:?}", world.app.lines());
+    }
+}

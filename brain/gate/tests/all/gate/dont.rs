@@ -137,3 +137,19 @@ async fn it_is_over_once_they_want_it_after_all() {
     let became = becomes(&desk, asked_for, &lines[1..3]).await;
     assert_eq!(became, ["asked", "runs"]);
 }
+
+/// A job that goes by itself has no "don't" of theirs in it, and nobody is there.
+#[tokio::test]
+async fn a_command_that_goes_out_waits_where_nobody_is() {
+    let shell = shell();
+    for (_, _, command) in COMMANDS {
+        for asks in WAYS {
+            let mut desk = desk();
+            desk.settings.asks = asks;
+            desk.user.yes.set(true);
+            let line = format!("type \"{command}\\n\"");
+            let became = becomes(&desk, AskedFor::by_itself(), &[(&line, Some(&shell))]).await;
+            assert_eq!(became, ["asked"], "{command}: {asks:?}");
+        }
+    }
+}

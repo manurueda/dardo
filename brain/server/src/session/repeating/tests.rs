@@ -1697,3 +1697,19 @@ async fn it_outlives_a_model_that_is_away_for_a_while() {
     }
     assert!(ended.iter().all(|one| one.2.is_empty()), "{ended:?}");
 }
+
+/// A model writes behind it what they had forbidden, and nobody is there when it would run.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_said_not_to_do_does_not_follow() {
+    for (said, begins) in [
+        ("tell me when the tests are over, but don't push", false),
+        ("tell me when the tests are over, and push", true),
+    ] {
+        let asked = json!({"mode": "drive", "capabilities": ["ax.at", "ax.focus", "countdown", "repeats"]});
+        let world = World::with(asked, ScriptedModel::new([""; 0]), judged_by_words());
+        answers(&world, SHOWN);
+        let line = "every 60 look \"See whether the tests are over\" until \"The tests are over\" then \"Push\"";
+        let began = at_once(&world, line, &Theirs::request(said));
+        assert_eq!(began.is_ok(), begins, "{said}: {began:?}");
+    }
+}

@@ -114,7 +114,7 @@ mod yes_or_no;
 pub use asked_for::{AskedFor, Turn, has_a_no, is_for_the_rest, names_what_not, refers_back, says_yes_to};
 pub use asks_first::asks_first;
 pub use button::may_answer;
-pub use dont::Unwanted;
+pub use dont::{Unwanted, by_nots};
 pub use effect::{Effect, Effects};
 pub use fields::{
     PASSWORD_ROLE, gets_to_nobody, hides, is_for_anybody, is_password, is_place, is_search, is_the_same_text,
