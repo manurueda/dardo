@@ -103,6 +103,10 @@ async fn list(provider: &Provider, address: &str, key: Option<&str>, http: &Http
     };
     let root = address.strip_suffix("/v1");
     let better = ask(format!("{}{path}", root.unwrap_or(address))).await;
+    // Azure: the usual one has all that is for sale there, and not what the user has.
+    if matches!(provider.at, At::Theirs(_)) {
+        return better;
+    }
     // Whoever speaks Chat Completions is asked everything where the usual list is, and the
     // better one may be somewhere else.
     let talks_there = matches!(provider.speaks, Speaks::Chat(_));
@@ -314,10 +318,12 @@ fn writes(provider: &Provider, model: &Value) -> bool {
     if ways.is_some_and(|ways| !ways.iter().any(|way| way == "generateContent")) {
         return false;
     }
-    if !matches!(provider.at, At::Web(_) | At::With(_)) {
+    if !matches!(provider.at, At::Web(_) | At::Theirs(_) | At::With(_)) {
         return true;
     }
-    let name = format!(" {} ", id_of(model).unwrap_or_default().to_lowercase());
+    // At Azure the user names it, and `model` says what it is.
+    let is = model["model"].as_str().unwrap_or_default();
+    let name = format!(" {} {is} ", id_of(model).unwrap_or_default()).to_lowercase();
     let words = name.replace(|c: char| !c.is_alphanumeric(), " ");
     !WRITES_NOTHING.iter().any(|kind| words.contains(&format!(" {kind} ")))
 }

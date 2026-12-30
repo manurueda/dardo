@@ -110,6 +110,8 @@ pub const HOSTS: &[Provider] = &[
         ),
         speaks: Speaks::Responses,
         thinking: OPENAI,
+        // What the user has there. The usual one has all that is for sale.
+        list: Some("/deployments?api-version=2022-12-01"),
         ..ROW
     },
     // docs.cloud.google.com/vertex-ai/generative-ai/docs/start/express-mode/overview
