@@ -1,6 +1,7 @@
 //! The buttons under what did not work. A press is the order that failed once more, and a yes to nothing.
 
 use dardo_kernel::ModelError;
+use dardo_live::Way;
 use dardo_providers::{Trouble, Where};
 
 use super::pays::shows;
@@ -363,5 +364,43 @@ async fn what_they_said_not_to_do_waits_behind_a_button() {
             world.waits()
         );
         assert!(world.app.lines().is_empty(), "{says:?}: {:?}", world.app.lines());
+    }
+}
+
+/// A model wrote the same under two requests. "Don't push" was said for the one, and the other is done as they chose.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_same_button_on_two_cards_is_for_the_request_above_it() {
+    let at_once = json!({
+        "confirmations": false, "ultra_fast": true, "capabilities": ["countdown", "ax.focus", "ax.at", "ax.kept"],
+    });
+    for (nth, waits) in [(0, true), (1, false)] {
+        let (world, model) = paid::with_claude(at_once.clone(), ["type \"git push\\n\"\nDONE Pushed."; 3]);
+        let mut terminal = named("AXTextArea", "Terminal content area");
+        terminal["app"] = json!("com.mitchellh.ghostty");
+        world.app.there.replace(Some(terminal.clone()));
+        world.app.focused.replace(Some(terminal));
+        // The app counts down what does not wait for them.
+        world.app.says_yes.set(!waits);
+        let requests = ["fix the title, but don't push", "fix the footer"];
+        let orders = requests.map(|request| {
+            let another = Way::Written {
+                says: "Scroll down".into(),
+                order: "Scroll down".into(),
+                icon: String::new(),
+            };
+            let (place, asked) = (&world.place, Asked::once(Cause::request(request.into())));
+            let buttons = place.client.ways.offers(vec![another], "It is gone.", &asked, place);
+            buttons[0].order.clone()
+        });
+        let press = json!({"text": orders[nth], "replay": true});
+        world.say("input.text.append", press).await;
+        sleep(Duration::from_secs(1)).await;
+        let told = model.prompt(0);
+        assert!(
+            told.contains(requests[nth]) && !told.contains(requests[1 - nth]),
+            "{told}"
+        );
+        assert_eq!(world.waits().is_some_and(|(_, by_itself)| !by_itself), waits, "{told}");
+        assert_eq!(world.app.lines().is_empty(), waits, "{:?}", world.app.lines());
     }
 }

@@ -81,7 +81,7 @@ impl Open {
 
     /// What is known there is known here, too. Of a payment that both have, that copy is the newer one. But what the page
     /// said of it stays said, and the model here has heard what it has heard: the one there is another.
-    pub(in crate::session) fn takes_up(&mut self, open: &Open) {
+    pub(super) fn takes_up(&mut self, open: &Open) {
         if self.request == 0 {
             self.request = open.request;
         }
