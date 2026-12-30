@@ -248,6 +248,19 @@ async fn whoever_takes_another_in_the_middle_of_a_job_reads_that_it_was_stopped(
     assert_eq!(bubble.as_deref(), Some("Stopped: find a train, next tab"));
 }
 
+/// The next session knows nothing of it either. They read what that was, and can say it once more.
+#[tokio::test(flavor = "local")]
+async fn whoever_changes_what_takes_another_session_reads_what_that_stopped() {
+    let world = World::ready().await;
+    world.another_session().await;
+    assert_eq!(world.scene().bubble, None, "nothing was under way");
+    let began = json!({"at": 10.0, "said": "find a train"});
+    world.say("order.began", began).await;
+    world.another_session().await;
+    let bubble = world.scene().bubble;
+    assert_eq!(bubble.as_deref(), Some("Stopped: find a train"));
+}
+
 #[tokio::test(flavor = "local")]
 async fn whoever_takes_another_while_it_pays_reads_of_their_money() {
     let world = World::ready().await;

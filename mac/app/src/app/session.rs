@@ -140,7 +140,7 @@ impl App {
     }
 
     /// Somebody else thinks from now on, and nobody goes on with what they had asked for. They read what that was.
-    async fn break_off(&mut self) {
+    pub(super) async fn break_off(&mut self) {
         let asks = |order| words::asks(order, self.view.shown_in);
         let asked: Vec<String> = self.orders.under_way().iter().map(asks).collect();
         // Then it says what became of their money, and nothing else.
