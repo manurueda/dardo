@@ -114,7 +114,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 点菜单里的**查看选项**就能打开它。你可以说的话都在里面，很多句旁边还有按钮，点一下就能试。它对你的了解、每个新版本带来了什么，还有你让它做过的每一件事，一步一步，也都在里面。
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="它的菜单：现在的状态，旁边是关掉麦克风的按键和开关；哪里出了错；Claude 用了多少、什么时候重新计算；今天读了多少、写了多少；查看选项；退出" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/word-dark.webp"><img src="../../assets/readme/zh/word-light.webp" alt="一个词就够了" width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="它的菜单：现在的状态，旁边是关掉麦克风的按键和开关；Claude 用了多少、什么时候重新计算；今天读了多少、写了多少；查看选项；退出" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/word-dark.webp"><img src="../../assets/readme/zh/word-light.webp" alt="一个词就够了" width="410"></picture>
 
 点菜单栏里的箭头，就能看到它现在的状态、哪里出了错、今天用了多少。顶上的开关可以关掉它的麦克风，按两下 Control 也行。它正在做的事不受影响。
 
