@@ -138,6 +138,17 @@ fn a_file_that_a_browser_writes_is_a_download() {
     assert_eq!(mac.all(), [film]);
 }
 
+/// As Chrome calls it from its first byte to its last.
+const UNNAMED: &str = "/Downloads/Unconfirmed 640340.crdownload";
+
+fn unnamed() -> Thing {
+    Thing::Download {
+        by: FakeRuns::born(CHROME),
+        file: 7,
+        path: UNNAMED.into(),
+    }
+}
+
 /// It belongs to no app: the first program of all began it.
 #[test]
 fn the_files_of_safari_come_with_a_program_of_its_own() {
@@ -352,6 +363,33 @@ fn a_download_with_its_own_name_is_whole() {
     mac.runs.put("/Downloads/film.mp4", At::There { file: 7, size: 20 });
     assert_eq!(follower.looks(2.0), Some((Sign::Well, false)));
     assert!(follower.follow.is_through());
+}
+
+/// Chrome looks at it for a moment once all of it is there, and then gives it its name.
+#[test]
+fn a_download_gets_its_name_at_its_end() {
+    let mac = mac();
+    mac.runs.write(CHROME, 7, UNNAMED, 10);
+    let mut follower = mac.follower(unnamed());
+    assert_eq!(follower.looks(0.0), None);
+    mac.runs.close(CHROME, 7);
+    mac.runs.put(UNNAMED, At::There { file: 7, size: 20 });
+    assert_eq!(follower.looks(1.0), None);
+    mac.runs.put(UNNAMED, At::Gone);
+    mac.runs.put("/Downloads/film.mp4", At::There { file: 7, size: 20 });
+    assert_eq!(follower.looks(1.2), Some((Sign::Well, false)));
+}
+
+/// Chrome deletes what they call off.
+#[test]
+fn a_download_that_is_deleted_without_a_name_was_called_off() {
+    let mac = mac();
+    mac.runs.write(CHROME, 7, UNNAMED, 10);
+    let mut follower = mac.follower(unnamed());
+    assert_eq!(follower.looks(0.0), None);
+    mac.runs.close(CHROME, 7);
+    assert_eq!(follower.looks(1.0), None);
+    assert_eq!(follower.looks(4.0), Some((Sign::Stopped, false)));
 }
 
 #[test]

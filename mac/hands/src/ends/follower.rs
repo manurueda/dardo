@@ -176,7 +176,7 @@ impl<'a> Follower<'a> {
         let seen = match &mut self.what {
             What::File { by, file } => {
                 let open = if runs.lives(*by) { runs.writes(by.pid) } else { vec![] };
-                file.sees(&open, |path| runs.at(path))
+                file.sees(&open, |path| runs.at(path), |file, folder| runs.lies(file, folder))
             }
             What::Line(command, _) => {
                 let table = runs.table();

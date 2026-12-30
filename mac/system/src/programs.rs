@@ -1,15 +1,15 @@
 //! What this Mac says of its programs.
 
 use std::collections::HashMap;
-use std::ffi::{CStr, c_char, c_int, c_void};
-use std::io::ErrorKind;
+use std::ffi::{CStr, CString, c_char, c_int, c_void};
+use std::io::{Error, ErrorKind};
 use std::mem::{offset_of, size_of};
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::os::unix::fs::MetadataExt;
 use std::time::Duration;
 use std::{fs, mem, ptr};
 
-use dardo_ends::file::{At, Open};
+use dardo_ends::file::{At, Lies, Open};
 use dardo_ends::follow::Exit;
 use dardo_ends::table::{Row, Table, Terminal};
 use dardo_ends::thing::Born;
@@ -67,6 +67,27 @@ impl Runs for Programs {
             Err(why) if why.kind() == ErrorKind::NotFound => At::Gone,
             Err(_) => At::Unknown,
         }
+    }
+
+    fn lies(&self, file: u64, folder: &str) -> Lies {
+        let Some(disk) = disk_of(folder) else {
+            return Lies::Unknown;
+        };
+        let mut path = [0_u8; libc::PATH_MAX as usize];
+        // SAFETY: `path` has the room that it says, and `disk` is what macOS
+        // calls that disk.
+        let long = unsafe { fsgetpath(path.as_mut_ptr().cast(), path.len(), &raw const disk.f_fsid, file) };
+        if long <= 0 {
+            return match Error::last_os_error().kind() {
+                ErrorKind::NotFound => Lies::Nowhere,
+                // Not every kind of disk can say it.
+                _ => Lies::Unknown,
+            };
+        }
+        let path = CStr::from_bytes_until_nul(&path)
+            .ok()
+            .and_then(|path| path.to_str().ok());
+        path.map_or(Lies::Unknown, |path| Lies::At(path.to_owned()))
     }
 
     fn exits(&self) -> Box<dyn Exits> {
@@ -222,6 +243,21 @@ fn written(pid: i32, number: i32) -> Option<Open> {
         path: text(&told.file.vip_path)?,
         size: u64::try_from(stat.vst_size).unwrap_or(0),
     })
+}
+
+/// `None`: there is no such folder.
+fn disk_of(folder: &str) -> Option<libc::statfs> {
+    let folder = CString::new(folder).ok()?;
+    // SAFETY: a struct of numbers and letters, for which all zeros is a value.
+    let mut disk: libc::statfs = unsafe { mem::zeroed() };
+    // SAFETY: `folder` ends with a zero, and `disk` is what that asks for.
+    let failed = unsafe { libc::statfs(folder.as_ptr(), &raw mut disk) };
+    (failed == 0).then_some(disk)
+}
+
+unsafe extern "C" {
+    /// In `sys/fsgetpath.h`: where the file of that number lies.
+    fn fsgetpath(path: *mut c_char, room: libc::size_t, disk: *const libc::fsid_t, file: u64) -> libc::ssize_t;
 }
 
 /// `None`: there is none.
@@ -391,6 +427,29 @@ mod tests {
         assert_eq!(written(), []);
         assert_eq!(Programs.at(&path("film.mp4")), At::There { file: file_now, size });
         assert_eq!(Programs.at(&path("film.mp4.part")), At::Gone);
+    }
+
+    #[test]
+    fn a_file_is_found_by_its_number_until_it_is_deleted() {
+        let folder = tempfile::tempdir().unwrap();
+        let folder = folder.path().canonicalize().unwrap();
+        let path = |name: &str| folder.join(name).to_str().unwrap().to_owned();
+        let [first, then, last] = ["Unconfirmed 640340.crdownload", "film.mp4", "below/The film.mp4"].map(path);
+        fs::create_dir(path("below")).unwrap();
+        fs::write(&first, "all of it").unwrap();
+        let file = fs::metadata(&first).unwrap().ino();
+        let lies = || Programs.lies(file, folder.to_str().unwrap());
+        assert_eq!(lies(), Lies::At(first.clone()));
+        fs::rename(&first, &then).unwrap();
+        assert_eq!(lies(), Lies::At(then.clone()));
+        fs::rename(&then, &last).unwrap();
+        assert_eq!(lies(), Lies::At(last.clone()));
+        // Another one of that name is another one.
+        fs::write(&first, "all of it").unwrap();
+        assert_eq!(lies(), Lies::At(last.clone()));
+        fs::remove_file(&last).unwrap();
+        assert_eq!(lies(), Lies::Nowhere);
+        assert_eq!(Programs.lies(file, &path("no folder")), Lies::Unknown);
     }
 
     #[test]
