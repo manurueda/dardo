@@ -15,6 +15,7 @@ use tokio::time::timeout;
 use crate::accounts;
 use crate::choose::{Chosen, choose_from, moves};
 use crate::make::make;
+use crate::meant::Meant;
 use crate::offers::look;
 use crate::ping::ping;
 
@@ -86,9 +87,21 @@ async fn answers(provider: &Provider, model: &dyn Model, choose_in: Where) -> Re
 
 /// Why a server of the user's gives no word as Dardo needs it. `None`: it does, or it is no server of theirs.
 pub async fn why_no_word(spec: &str, config: &Config, http: &Http) -> Option<Trouble> {
-    let provider = find(&split_spec(spec).0).filter(|provider| provider.is_their_own())?;
+    let (id, name) = split_spec(spec);
+    let provider = find(&id).filter(|provider| provider.is_their_own())?;
     let model = make(spec, config, http).ok()?;
-    answers(provider, &*model, config.choose_in).await.err()
+    let why = answers(provider, &*model, config.choose_in).await.err()?;
+    // Not everybody says that it has no model: TextGen only hangs up.
+    let has_none = matches!(why, Trouble::Odd { .. })
+        && look(provider, config, http)
+            .await
+            .models
+            .is_ok_and(|models| models.is_empty());
+    Some(if has_none {
+        Meant::Model.trouble(provider, name, config.choose_in)
+    } else {
+        why
+    })
 }
 
 /// It answers, and with nothing that Dardo could go by. One that is not there or has too much to do may be right later.
