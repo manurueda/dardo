@@ -50,6 +50,8 @@ pub struct Laid {
     pub ends: [f64; 2],
     /// The row with a light under it.
     pub lit: Option<usize>,
+    /// The row of what was used with another one under it: the line between those is a whole point.
+    pub counted: Option<usize>,
 }
 
 impl Place {
@@ -118,6 +120,7 @@ pub fn lay(rows: &[Place], between: f64) -> Laid {
     };
     laid.ends = [beyond(rows.first()), beyond(rows.last())];
     laid.lit = rows.iter().position(|row| row.invites);
+    laid.counted = rows.windows(2).position(|two| two.iter().all(|row| row.is_tally));
     laid
 }
 
@@ -267,6 +270,7 @@ mod tests {
             [14.0 + EDGE, 10.0 + 2.0 * EDGE, 2.0 * EDGE, 14.0 + EDGE, 6.0]
         );
         assert_eq!((laid.plates, laid.lit), (vec![1..2, 2..4], Some(4)));
+        assert_eq!((laid.lined, laid.counted), (vec![(2, false)], Some(2)));
         let laid = lay(&[TITLE, invites, TITLE], BETWEEN);
         assert_eq!((laid.gaps, laid.lit), (vec![14.0, 6.0], Some(1)), "nothing was used");
         let records = Place { is_low: true, ..TITLE };

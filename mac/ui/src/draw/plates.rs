@@ -25,9 +25,9 @@ pub fn edged(whole: NSRect, shape: impl Fn(NSRect) -> Retained<NSBezierPath>) {
     rim(whole, shape, &[INK, INK], 0.0, 1.0);
 }
 
-/// `at`: how far down it is.
-pub fn draw_line(from: f64, to: f64, at: f64, is_strong: bool) {
-    let line = area(from, at - 0.25, to - from, 0.5);
+/// `at`: how far down it begins. `high`: how much of that it takes.
+pub fn draw_line(from: f64, to: f64, [at, high]: [f64; 2], is_strong: bool) {
+    let line = area(from, at, to - from, high);
     let shade = if is_strong { INK } else { LINE };
     fill(&NSBezierPath::bezierPathWithRect(line), shade);
 }
