@@ -115,6 +115,8 @@ pub struct Ear {
     mouth: Arc<Mouth>,
     /// So much of it was read.
     place: usize,
+    /// So often it had moved by then.
+    moved: usize,
     echo: Echo,
     room: Room,
     state: State,
@@ -154,6 +156,7 @@ pub struct Ear {
 impl Ear {
     pub fn new(mouth: Arc<Mouth>) -> Ear {
         Ear {
+            moved: mouth.moved(),
             mouth,
             place: 0,
             echo: Echo::new(),
@@ -198,6 +201,10 @@ impl Ear {
         self.heard
             .extend(samples.iter().map(|sample| f32::from(*sample) / 32_768.0));
         let speaks = self.follow(length, now);
+        let moved = self.mouth.moved();
+        if std::mem::replace(&mut self.moved, moved) != moved {
+            self.moves();
+        }
         match self.state {
             State::Speaks => return self.speaks(length),
             // In every other state too: as soon as it speaks, nothing is given.
@@ -272,11 +279,26 @@ impl Ear {
         self.quiet = FAINTEST
             .max(part(&before, 0.3) + ABOVE_ROOM)
             .max(loudest + ABOVE_BEFORE);
+        self.learns();
+        self.state = State::Speaks;
+    }
+
+    /// Its voice comes out of something else in the middle. Whoever speaks now may be itself, as when it begins.
+    fn moves(&mut self) {
+        self.was = None;
+        if matches!(self.state, State::Speaks) {
+            self.breathes();
+            self.begin = self.now;
+            self.learns();
+        }
+    }
+
+    /// Nobody knows yet how its voice sounds in the microphone.
+    fn learns(&mut self) {
         (self.late, self.held, self.looked) = (None, None, 0);
         (self.loud, self.stays, self.doubt) = (UNHEARD, STAYS, 0.0);
         self.guesses.clear();
         self.least = 0.0;
-        self.state = State::Speaks;
     }
 
     /// From then on nothing of its voice is in the air, if it says nothing more.
