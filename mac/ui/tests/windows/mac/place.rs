@@ -35,8 +35,6 @@ fn is_done(stage: &mut Stage, view: View) -> View {
         _ => view,
     });
     stage.app.hear(view.clone());
-    // The windows say so when that makes others the keys to talk.
-    stage.wishes();
     view
 }
 
