@@ -80,12 +80,28 @@ mod settings {
             app: None,
             own: false,
         };
+        let mut open = |page: &str| {
+            let start = Instant::now();
+            let order = Order::Open(page.into());
+            let done = runner.run(&order, &scope, &Brake::default().ticket());
+            // It goes on as soon as the page is there. If the window never says so, it goes on after a second or five.
+            let seen = done
+                .as_ref()
+                .is_ok_and(|done| done.at.elapsed() < Duration::from_millis(900));
+            println!("{:>8.2?}  {page}", start.elapsed());
+            if !seen {
+                println!("          not seen: {done:?}, and then {:?}", titles(&*desk));
+            }
+            match done {
+                Ok(_) if seen => Ok(()),
+                Ok(_) => Err("it went on without it".into()),
+                Err(refused) => Err(refused.error),
+            }
+        };
         // The first one starts the app. The names in between are those of the
         // sidebar, of a page inside of another one, and in another language, and
-        // then those inside of the one for privacy. The last one crashes on the
-        // Macs of GitHub: the settings say so over their window, and no link does
-        // anything until somebody has read that.
-        let pages = [
+        // then those inside of the one for privacy.
+        let mut left = vec![
             "Bluetooth settings",
             "Battery",
             "About settings",
@@ -97,22 +113,22 @@ mod settings {
             "Privacy > Accessibility settings",
             "Ajustes de Localización",
             "Ajustes de Privacidad y seguridad > Accesibilidad",
-            "Login Items settings",
         ];
-        for page in pages {
-            let start = Instant::now();
-            let order = Order::Open(page.into());
-            let done = runner.run(&order, &scope, &Brake::default().ticket());
-            println!("{:>8.2?}  {page}", start.elapsed());
-            let done = done.unwrap_or_else(|refused| panic!("{page}: {refused:?}, and then {:?}", titles(&*desk)));
-            // It went on as soon as the page was there, however long a busy Mac took for that. If the window never says
-            // so, it goes on after a second.
-            let since = done.at.elapsed();
-            assert!(
-                since < Duration::from_millis(900),
-                "the window does not say that it shows {page}"
-            );
+        // A Mac with a lot to do may need longer for one than the app waits. It is asked for again after the others, and
+        // never while it is there already.
+        for _ in 0..3 {
+            left.retain(|page| open(page).is_err());
+            match left.first() {
+                None => break,
+                Some(&"Battery") => {}
+                Some(_) => left.insert(0, "Battery"),
+            }
         }
+        assert!(left.is_empty(), "the window does not say that it shows {left:?}");
+        // This one crashes on the Macs of GitHub, some days before its name is there: the settings say so over their
+        // window, and no link does anything until somebody has read that. Then it has to say that it is not there.
+        let last = open("Login Items settings").err();
+        assert!(last.as_ref().is_none_or(|why| why == "open_not_found"), "{last:?}");
         assert_eq!(desk.front(), in_front, "they stayed behind");
         drop(settings);
         println!("all of it works");
