@@ -149,7 +149,9 @@ async fn what_they_type_is_done_behind_the_window_that_they_see() {
         let (world, button) = over_a_chat(settings, replies).await;
         world.asks(holds, NOTE).await;
         world.ends(1).await;
-        assert_eq!(world.orders(), [(NOTE.into(), End::Done)], "{steps} {holds}");
+        // Step by step somebody else looks at the end, and nobody is here for that.
+        let ended = if steps { End::Failed } else { End::Done };
+        assert_eq!(world.orders(), [(NOTE.into(), ended)], "{steps} {holds}");
         assert_eq!(button.done(), ["AXPress"], "{steps} {holds}");
         assert!(world.is_as_they_had_it(), "{steps} {holds}");
         assert!(world.model.prompt(1).contains(ALONE), "{}", world.model.prompt(1));
