@@ -223,15 +223,16 @@ pub const HOSTS: &[Provider] = &[
         start: Some("moonshotai/Kimi-K3"),
         ..ROW
     },
-    // docs.api.nvidia.com/nim/reference: a field that it does not know is an error.
+    // docs.api.nvidia.com/nim/reference: a field that it does not know is an error. It calls its
+    // own Nemotron "early-access", so that is not the first.
     Provider {
         id: "nvidia",
         name: "NVIDIA",
         company: "NVIDIA",
         at: At::Web("https://integrate.api.nvidia.com/v1"),
         key: key("nvidia", "NVIDIA", &["NVIDIA_API_KEY"], "https://build.nvidia.com"),
-        thinking: NONE,
-        start: Some("nvidia/nemotron-3.5-super-vl-120b-a12b"),
+        thinking: TEMPLATE,
+        start: Some("qwen/qwen4-35b-a3b"),
         ..ROW
     },
     // developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility. With the
@@ -524,15 +525,15 @@ pub const HOSTS: &[Provider] = &[
         ..ROW
     },
     // docs.berget.ai/models/capabilities, and berget.ai/terms: only for companies and the
-    // self-employed. Its pages name no variable.
+    // self-employed. Its pages name no variable. Its DeepSeek is a preview; GLM cannot be off.
     Provider {
         id: "berget",
         name: "Berget AI",
         company: "Berget AI",
         at: At::Web("https://api.berget.ai/v1"),
         key: key("berget", "Berget AI", &["BERGET_API_KEY"], "https://console.berget.ai"),
-        thinking: NONE,
-        start: Some("google/gemma-4-31B-it"),
+        thinking: LOW,
+        start: Some("zai-org/GLM-5.3-Flash"),
         ..ROW
     },
     // docs.regolo.ai/models/features/reasoning: some of its models heed an effort of none.
@@ -588,7 +589,7 @@ pub const HOSTS: &[Provider] = &[
         ..ROW
     },
     // docs.crusoe.ai/serverless-inference.md, and for the pictures
-    // www.crusoe.ai/models/gemma-4-31b-it. How to think less is not said.
+    // www.crusoe.ai/models/deepseek-v4-1-flash. How to think less is said by models.dev alone.
     Provider {
         id: "crusoe",
         name: "Crusoe",
@@ -600,8 +601,8 @@ pub const HOSTS: &[Provider] = &[
             &["CRUSOE_API_KEY"],
             "https://console.crusoecloud.com/security/inference-api-keys",
         ),
-        thinking: PERHAPS,
-        start: Some("google/gemma-4-31b-it"),
+        thinking: NONE,
+        start: Some("deepseek-ai/DeepSeek-V4.1-Flash-1214"),
         ..ROW
     },
     // docs.coreweave.com/products/inference/serverless/multimodal.md. It was W&B Inference
@@ -702,7 +703,7 @@ pub const HOSTS: &[Provider] = &[
         at: At::Web("https://inference.tinfoil.sh/v1"),
         key: key("tinfoil", "Tinfoil", &["TINFOIL_API_KEY"], "https://tinfoil.sh"),
         thinking: NONE,
-        start: Some("gemma4-31b"),
+        start: Some("deepseek-v4-1-flash"),
         ..ROW
     },
     // friendli.ai/docs/examples/models/zai-glm-5-3-flash/overview.md: it cannot be off,

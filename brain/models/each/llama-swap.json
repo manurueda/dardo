@@ -81,7 +81,7 @@
       "of": "live 30 December",
       "status": 500,
       "body": { "src": "llama-swap", "error": { "message": "unspecific error: upstream command exited prematurely", "type": "server_error", "param": null, "code": "internal_error" } },
-      "trouble": "Odd"
+      "trouble": "Busy"
     },
     {
       "of": "live 30 December",
