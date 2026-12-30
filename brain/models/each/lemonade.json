@@ -43,7 +43,8 @@
         { "checkpoint": "Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M", "components": [], "context_length": 20480, "created": 1234567890, "downloaded": true, "id": "Qwen3-VL-4B-Instruct-GGUF", "labels": ["chat", "vision", "tool-calling"], "max_context_window": 262144, "object": "model", "owned_by": "lemonade", "recipe": "llamacpp", "suggested": true }
       ]
     },
-    "offers": ["Qwen3-0.6B-GGUF", "Qwen3-VL-4B-Instruct-GGUF"]
+    "offers": ["Qwen3-VL-4B-Instruct-GGUF"],
+    "leaves_out": ["Qwen3-0.6B-GGUF"]
   },
   "refuses": [
     {
