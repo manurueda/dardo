@@ -683,7 +683,7 @@ Une clé d’API
 La clé, que Dardo vous demande
 
 ## models.live
-Avec une clé, vous payez pour chaque chose qu’il entend et ne sait pas faire tout seul. Choisissez **Tant que je tiens les touches** dans **Général**, et il n’entend que ce que vous dites en tenant Contrôle.
+Avec une clé, vous payez pour chaque chose qu’il entend et ne sait pas faire tout seul. Choisissez **Tant que je maintiens les touches** dans **Général**, et il n’entend que ce que vous dites en tenant Contrôle.
 
 Avec un abonnement, Dardo lance `claude` ou `codex` comme vous le feriez, et ne lit jamais vos identifiants. Vérifiez que les conditions de votre abonnement le permettent.
 
@@ -703,7 +703,7 @@ Questions
 
 **Puis-je lui écrire ?** Pas dans l’app. Dans Claude Code, oui : activez **Laisser d’autres programmes utiliser Dardo** dans les réglages, puis écrivez « demande à Dardo d’ouvrir le budget et de me dire le total ».
 
-**Dois-je maintenir une touche enfoncée pendant que je parle ?** Non : il écoute jusqu’à ce que vous coupiez son micro. Si vous préférez, choisissez **Tant que je tiens les touches** dans les réglages.
+**Dois-je maintenir une touche enfoncée pendant que je parle ?** Non : il écoute jusqu’à ce que vous coupiez son micro. Si vous préférez, choisissez **Tant que je maintiens les touches** dans les réglages.
 
 **Peut-il me parler ?** Oui, si vous activez **Parler à voix haute** dans les réglages. Il vous lit ses réponses et ses questions, et se tait dès que vous parlez.
 

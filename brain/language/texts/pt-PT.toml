@@ -581,7 +581,7 @@ when_it_listens = "Quando o ouve a si"
 # en: All the time
 all_the_time = "Sempre"
 # en: While I hold the keys
-while_i_hold = "Enquanto não largo as teclas"
+while_i_hold = "Com as teclas premidas"
 # en: Microphone
 microphone = "Microfone"
 # en: System default
@@ -842,7 +842,7 @@ twice = "{key} duas vezes"
 # en: Mute and unmute
 mutes = "Desligar e ligar o microfone"
 # en: Hold to talk
-holds = "Não largue para falar"
+holds = "Manter premido para falar"
 # en: Other keys…
 others = "Outras teclas…"
 # en: Press {drawn_keys}

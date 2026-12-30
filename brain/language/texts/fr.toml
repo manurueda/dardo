@@ -180,7 +180,7 @@ stopped_because.none = "Dardo s’est arrêté. Il redémarre tout seul."
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardo s’est arrêté. {why} Il redémarre tout seul."
 # en: {what}: {why}
-because = "{what} : {why}"
+because = "{what} : {why}"
 # en: {what}. If this does not change, quit Dardo and open it again.
 open_it_again = "{what}. Si cela ne change pas, quittez Dardo et ouvrez-le à nouveau."
 # en: I tried it again for {count} second, and I go on
@@ -286,7 +286,7 @@ diary_not_deleted = "Dardo ne peut pas supprimer le journal : {why}."
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "Dardo ne peut pas supprimer l’ancienne liste de tâches : {why}."
 # en: Dardo cannot delete the list of what was sent: {why}.
-sent_not_deleted = "Dardo ne peut pas supprimer la liste de ce qui a été envoyé : {why}."
+sent_not_deleted = "Dardo ne peut pas supprimer la liste de ce qui a été envoyé : {why}."
 
 # en: Report this
 report_it = "Signaler ce problème"
@@ -382,7 +382,7 @@ address = "Adresse de votre serveur"
 # en: No answer. Check the address
 no_answer = "Pas de réponse. Vérifiez l’adresse"
 # en: Which model?
-which_model = "Quel modèle ?"
+which_model = "Quel modèle ?"
 
 # en: Find another
 find_another = "En chercher un autre"
@@ -427,7 +427,7 @@ needs_accessibility = "Activez Accessibilité pour partager l’écran"
 # en: Something asks for a password, so Dardo does not look at the screen. Close it to go on, or say “escape”.
 something_asks = "Un mot de passe est demandé : Dardo ne regarde donc pas l’écran. Fermez cette demande pour continuer, ou dites « appuie sur Échap »."
 # en: The app in front is busy, and Dardo waits: a field in it is for nobody to see.
-app_is_busy = "L’app au premier plan est occupée, et Dardo attend : elle contient un champ que personne ne doit voir."
+app_is_busy = "L’app au premier plan est occupée, et Dardo attend : elle contient un champ que personne ne doit voir."
 # en: Screen paused: a password field is focused
 in_a_password_field = "Écran en pause : vous êtes dans un champ de mot de passe"
 # en: Dardo can't check this page for password fields. Click into the page to continue.
@@ -580,7 +580,7 @@ when_it_listens = "Quand il vous écoute"
 # en: All the time
 all_the_time = "Tout le temps"
 # en: While I hold the keys
-while_i_hold = "Tant que je tiens les touches"
+while_i_hold = "Tant que je maintiens les touches"
 # en: Microphone
 microphone = "Micro"
 # en: System default
@@ -1200,13 +1200,13 @@ several.one = "{count} terminée"
 # en: {count} done
 several.other = "{count} terminées"
 # en: Finished: {done} of {all} done
-over = "Fini : {done} sur {all} faites"
+over = "Fini : {done} sur {all} faites"
 # en: Waits for your yes
 waits = "Attend votre oui"
 # en: Waits for your answer
 asks = "Attend votre réponse"
 # en: Stopped: say “go on”
-stopped = "Arrêté : dites « continue »"
+stopped = "Arrêté : dites « continue »"
 
 # en: Show the list
 open = "Afficher la liste"
@@ -1296,15 +1296,15 @@ in_vain = "Arrêté, car ça échoue à chaque fois : {what}"
 # en: Time is up, and it has not happened: {what}
 not_so = "Le temps est écoulé et ce n’est pas arrivé : {what}"
 # en: Time is up, and I could not check it: {what}
-could_not_check = "Le temps est écoulé et je n’ai pas pu vérifier : {what}"
+could_not_check = "Le temps est écoulé et je n’ai pas pu vérifier : {what}"
 # en: Not to be seen on the screen: {what}
-not_there = "Ça ne se voit pas à l’écran : {what}"
+not_there = "Ça ne se voit pas à l’écran : {what}"
 # en: It waited for your yes: {what}
-no_yes = "Attendait votre oui : {what}"
+no_yes = "Attendait votre oui : {what}"
 # en: Waiting: your {who} plan is used up
-used_up = "En attente : votre quota {who} épuisé"
+used_up = "En attente : votre quota {who} épuisé"
 # en: Stopped: {what}
-stopped = "Arrêté : {what}"
+stopped = "Arrêté : {what}"
 # en: Send {text} to {who} in {app} every {time} without asking, until you stop it?
 send_on = "J’envoie {text} à {who} via {app} toutes les {time} sans redemander, jusqu’à votre « stop » ?"
 # en: Send {text} to {who} in {app} every {time} without asking, until {end}?
@@ -1346,13 +1346,13 @@ card_asks_again.one = "Après un message, je vous demande si je continue."
 # en: After {count} messages I ask you whether to go on.
 card_asks_again.other = "Après {count} messages, je vous demande si je continue."
 # en: Send it?
-card_asks = "Je l’envoie ?"
+card_asks = "Je l’envoie ?"
 # en: I have sent it once.
 card_sent.one = "Je l’ai déjà envoyé une fois."
 # en: I have sent it {count} times.
 card_sent.other = "Je l’ai déjà envoyé {count} fois."
 # en: Go on without asking?
-card_goes_on = "Je continue sans redemander ?"
+card_goes_on = "Je continue sans redemander ?"
 # en: A text about {what}
 card_new_words = "Un texte sur {what}"
 
@@ -1365,7 +1365,7 @@ waits_tests = "Je vous préviens quand les tests sont terminés"
 # en: I tell you when {name} is done
 waits = "Je vous préviens quand {name} a terminé"
 # en: {waits}. Then: {then}
-and_then = "{waits}. Ensuite : {then}"
+and_then = "{waits}. Ensuite : {then}"
 # en: The download is done
 over_download = "Le téléchargement est terminé"
 # en: The tests are done
@@ -1375,19 +1375,19 @@ over = "{name} a terminé"
 # en: It is over
 is_over = "C’est terminé"
 # en: It ended with an error: {name}
-failed = "Terminé avec une erreur : {name}"
+failed = "Terminé avec une erreur : {name}"
 # en: It was stopped before its end: {name}
-cut_short = "Arrêté avant la fin : {name}"
+cut_short = "Arrêté avant la fin : {name}"
 # en: It is over: {name}
-ended = "C’est terminé : {name}"
+ended = "C’est terminé : {name}"
 # en: It is done, or it asks you something: {name}
-rests = "C’est terminé, ou on vous pose une question : {name}"
+rests = "C’est terminé, ou on vous pose une question : {name}"
 # en: It is stuck: {name}
-still = "Cela n’avance plus : {name}"
+still = "Cela n’avance plus : {name}"
 # en: Which one?
-which = "Lequel ?"
+which = "Lequel ?"
 # en: This does not end by itself: {name}. What shall I wait for?
-endless = "Cela ne se termine pas tout seul : {name}. Qu’est-ce que j’attends ?"
+endless = "Cela ne se termine pas tout seul : {name}. Qu’est-ce que j’attends ?"
 # en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
 unknown = "{app} ne répond pas, donc je ne vois pas ce qui s’y passe. Redemandez-le-moi dans un instant."
 # en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
