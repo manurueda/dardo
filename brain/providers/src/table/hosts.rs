@@ -370,7 +370,7 @@ pub const HOSTS: &[Provider] = &[
             "requesty",
             "Requesty",
             &["REQUESTY_API_KEY"],
-            "https://app.requesty.ai/api-keys",
+            "https://app.requesty.ai/",
         ),
         thinking: NONE_IF_HEEDED,
         keeps: asked(r#"{"requesty": {"auto_cache": true}}"#, ""),

@@ -2392,7 +2392,9 @@ dated = "{number}, {date}"
 [news."0.6.0"]
 date = 2026-12-30
 new.dardo.who_thinks = true
+new.talk.only_the_keys = true
 new.long.when_it_is_over = true
+new.claude.tell_me_when_done = true
 new.remember.about_somebody = true
 new.dardo.speaks = true
 new.long.behind_my_windows = true
@@ -2407,11 +2409,6 @@ date = 2026-12-27
 new.long.every_so_often = true
 new.long.remind_me = true
 new.long.its_ring = true
-
-[news."0.5.1"]
-date = 2026-12-26
-new.talk.only_the_keys = true
-new.claude.tell_me_when_done = true
 
 [news."0.5.0"]
 date = 2026-12-26

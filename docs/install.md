@@ -29,9 +29,9 @@ Windows or Dardo itself asks: never answer one for them.
 4. **See that it has something to think with.** Whichever AI you are, Dardo needs
    [one of its own](#what-it-thinks-with).
 5. **Open it.** `open /Applications/Dardo.app`
-6. **Tell the user what is theirs to do.** On the first page they press who should
-   think, unless Claude Code is lit there already. Then they click **Allow**, and say
-   yes each time macOS asks: Microphone, Accessibility, and Screen &
+6. **Tell the user what is theirs to do.** On the first page they say where they use
+   it. Then they press who should think, unless Claude Code is lit there already,
+   click **Allow**, and say yes each time macOS asks: Microphone, Accessibility, and Screen &
    System Audio Recording. Since macOS 27.3 Accessibility is called System & App
    Protection Override, and there they choose **Override System Protections**. When
    macOS offers **Quit & Reopen**, they take it. Never try to give these permissions
