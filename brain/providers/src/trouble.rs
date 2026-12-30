@@ -51,6 +51,8 @@ pub enum Trouble {
         model: String,
         choose_in: Where,
     },
+    /// It needs more memory than is free where the user runs it.
+    NoMemory { of: &'static str, model: String },
     /// None that is there does. `get`: what brings one, in a terminal.
     AllBlind { of: &'static str, get: Option<String> },
     /// Only the user knows which one they want. `models`: those that there are, if anybody
@@ -186,6 +188,7 @@ impl Trouble {
             Trouble::NoModel { of, model, .. } => says.no_model(&quoted(model), of),
             Trouble::Blind { model, .. } => says.blind(&quoted(model)),
             Trouble::NoRoom { model, .. } => says.no_room(&quoted(model)),
+            Trouble::NoMemory { of, model } => says.no_memory(&quoted(model), of),
             Trouble::AllBlind { of, .. } => says.all_blind(of),
             Trouble::WhichModel { of, models } if models.is_empty() => says.write_model(of),
             Trouble::WhichModel { of, .. } => says.which_model(of),
@@ -240,6 +243,7 @@ impl Trouble {
             Trouble::NoModel { id, choose_in, .. }
             | Trouble::Blind { id, choose_in, .. }
             | Trouble::NoRoom { id, choose_in, .. } => another(id, choose_in),
+            Trouble::NoMemory { .. } => Some(says.free_memory.into()),
             Trouble::AllBlind { get, .. } => get.as_ref().map(|command| says.get_one(&quoted(command))),
             Trouble::NoAddress { id, choose_in, .. } => match choose_in {
                 Where::Terminal(dardo) => Some(type_it(format!("{dardo} use {id}:MODEL --at ADDRESS"))),

@@ -408,6 +408,7 @@ fn may_do_later(trouble: &Trouble) -> bool {
             | Trouble::NoMore { .. }
             | Trouble::Busy { .. }
             | Trouble::BrokeOff { .. }
+            | Trouble::NoMemory { .. }
             | Trouble::NotKept { .. }
     )
 }
@@ -421,6 +422,7 @@ fn about(trouble: &Trouble, provider: &Provider) -> Option<Part> {
         Trouble::NoModel { .. }
         | Trouble::Blind { .. }
         | Trouble::NoRoom { .. }
+        | Trouble::NoMemory { .. }
         | Trouble::AllBlind { .. }
         | Trouble::WhichModel { .. }
         | Trouble::NoMoney { .. }

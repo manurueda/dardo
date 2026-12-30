@@ -1511,6 +1511,9 @@ blind = "{model} takes no pictures, and Dardo has to show it the screen."
 no_room = "{model} has too little room for all that Dardo tells it."
 # Behind it, when it runs on a computer of theirs. "Context length" is what such programs call that room.
 more_room = "Load it with a context length of 20,000 or more in the program that runs it."
+no_memory = "{model} needs more memory than {name} has free."
+# Behind it. "name" is a program on a computer of theirs.
+free_memory = "Close other programs, or take a smaller model."
 # Behind one of those, where they type another one in a terminal.
 see_models = "To see which there are, type {command} in a terminal."
 # Behind one of those, where they take another one in the settings, on that page.

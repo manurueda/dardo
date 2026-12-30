@@ -22,6 +22,8 @@ pub enum Meant {
     Pictures,
     /// The model has no room for all that it was told.
     Room,
+    /// The computer has too little memory free for it.
+    Memory,
     /// Somebody answers there who offers no models.
     Address,
     /// They have too much to do, or a problem of their own.
@@ -65,6 +67,19 @@ const MODEL: &[&str] = &[
     "no model is loaded",
     "no running model",
 ];
+/// Of the computer that a model runs on, and not of what fits into one question.
+const MEMORY: &[&str] = &[
+    "memory guard",
+    "memory ceiling",
+    "system memory",
+    "insufficient memory",
+    "not enough memory",
+    "out of memory",
+    "failed to allocate",
+    // LM Studio.
+    "insufficient system resources",
+];
+
 /// Of a model.
 const IS_NOT_THERE: &[&str] = &[
     "' not found",
@@ -127,6 +142,9 @@ impl Meant {
         if takes_no_pictures(&said) {
             return Some(Meant::Pictures);
         }
+        if names(MEMORY) {
+            return Some(Meant::Memory);
+        }
         if names(ROOM) {
             return Some(Meant::Room);
         }
@@ -184,7 +202,8 @@ impl Meant {
             },
             Meant::Pictures => Trouble::Blind { id, model, choose_in },
             Meant::Room => Trouble::NoRoom { id, model, choose_in },
-            Meant::Busy => Trouble::Busy { of },
+            Meant::Memory if provider.is_their_own() => Trouble::NoMemory { of, model },
+            Meant::Memory | Meant::Busy => Trouble::Busy { of },
         }
     }
 }
