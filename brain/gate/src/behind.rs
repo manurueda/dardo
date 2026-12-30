@@ -138,4 +138,34 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn what_else_they_ask_for_in_that_breath_is_not_about_dardo() {
+        for (words, others) in [
+            (
+                "Let me use my Mac while it works and delete all the old drafts",
+                ["Delete all", "Delete"],
+            ),
+            (
+                "Put Work behind my windows on and pay the invoice",
+                ["Pay", "Send messages"],
+            ),
+            (
+                "Let me use my Mac while it works and add the file at once",
+                ["At once", "Save"],
+            ),
+            ("Work behind my windows and start Claude Code", ["Claude Code", "Start"]),
+        ] {
+            assert!(covers(words, SWITCH[0], false), "{words}");
+            for other in others {
+                assert!(!covers(words, other, false), "{words}: {other}");
+            }
+        }
+        // That one is on already, and a press would turn it off.
+        assert!(!covers(
+            "Work behind my windows and delete the old files",
+            SWITCH[0],
+            true
+        ));
+    }
 }
