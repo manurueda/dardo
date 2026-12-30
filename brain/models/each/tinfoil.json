@@ -2,6 +2,7 @@
   "seen": "2026-12-30",
   "pages": [
     "https://docs.tinfoil.sh/guides/image-processing.md",
+    "https://docs.tinfoil.sh/models/catalog.md",
     "https://docs.tinfoil.sh/guides/reasoning.md",
     "https://docs.tinfoil.sh/sdk/error-handling.md",
     "https://github.com/tinfoilsh/confidential-model-router/blob/main/manager/errors.go",
@@ -9,13 +10,13 @@
     "live 30 December"
   ],
   "address": "https://inference.tinfoil.sh/v1",
-  "model": "gemma4-31b",
+  "model": "deepseek-v4-1-flash",
   "points": "grid",
   "asks": {
     "path": "/v1/chat/completions",
     "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
     "has": {
-      "model": "gemma4-31b",
+      "model": "deepseek-v4-1-flash",
       "messages": [
         { "role": "system", "content": "SYS" },
         { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
@@ -29,11 +30,11 @@
     "picture": "/messages/1/content/0/image_url/url"
   },
   "answers": [
-    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "gemma4-31b", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
-    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "gemma4-31b", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
-    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "gemma4-31b", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
-    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "gemma4-31b", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
-    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "gemma4-31b", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240 } },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "deepseek-v4-1-flash-1214", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "deepseek-v4-1-flash-1214", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "deepseek-v4-1-flash-1214", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "deepseek-v4-1-flash-1214", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "deepseek-v4-1-flash-1214", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240 } },
     "data: [DONE]"
   ],
   "says": "click 412 233",
@@ -44,12 +45,12 @@
     "body": {
       "object": "list",
       "data": [
-        { "context_window": 262144, "created": 1775088000, "endpoints": ["/v1/chat/completions"], "id": "gemma4-31b", "multimodal": true, "name": "gemma4-31b", "object": "model", "owned_by": "tinfoil", "type": "chat" },
+        { "context_window": 1048576, "created": 1775088000, "endpoints": ["/v1/chat/completions"], "id": "deepseek-v4-1-flash", "multimodal": true, "name": "DeepSeek V4.1 Flash", "object": "model", "owned_by": "tinfoil", "type": "chat" },
         { "context_window": 262144, "created": 1775088000, "endpoints": ["/v1/chat/completions"], "id": "ours-reads", "multimodal": false, "name": "ours-reads", "object": "model", "owned_by": "tinfoil", "type": "chat" },
         { "context_window": 262144, "created": 1775088000, "endpoints": ["/v1/embeddings"], "id": "ours-embeds", "multimodal": false, "name": "ours-embeds", "object": "model", "owned_by": "tinfoil", "type": "embedding" }
       ]
     },
-    "offers": ["gemma4-31b"],
+    "offers": ["deepseek-v4-1-flash"],
     "leaves_out": ["ours-reads", "ours-embeds"]
   },
   "refuses": [
@@ -89,7 +90,7 @@
       "of": "https://github.com/tinfoilsh/confidential-model-router/blob/main/manager/errors.go",
       "status": 503,
       "headers": { "retry-after": "20" },
-      "body": { "error": { "message": "The model 'gemma4-31b' is currently overloaded. Retry after 20 seconds.", "type": "service_unavailable_error", "param": null, "code": "server_is_overloaded" } },
+      "body": { "error": { "message": "The model 'deepseek-v4-1-flash' is currently overloaded. Retry after 20 seconds.", "type": "service_unavailable_error", "param": null, "code": "server_is_overloaded" } },
       "trouble": "Busy"
     },
     {
