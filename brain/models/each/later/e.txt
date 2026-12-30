@@ -1,5 +1,4 @@
 vllm
 unsloth
-lemonade
 magnitude
 textgen
