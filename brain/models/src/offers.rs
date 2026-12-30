@@ -136,7 +136,7 @@ async fn answer(
     }
     let answer = http.send(request).await;
     let is_here = provider.is_their_own() && is_loopback_url(url);
-let answer = answer.map_err(|why| instead(&why, is_here, key.is_some()))?;
+    let answer = answer.map_err(|why| instead(&why, is_here, key.is_some()))?;
     Ok(json_body(answer).await.unwrap_or_default())
 }
 
