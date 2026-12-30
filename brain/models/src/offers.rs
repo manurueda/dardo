@@ -18,20 +18,26 @@ use crate::meant::Meant;
 const HERE: Duration = Duration::from_secs(2);
 const ELSEWHERE: Duration = Duration::from_secs(10);
 
-/// Each is a word in the name of a model that hears, speaks, draws or sorts, and with
-/// which nobody can talk in writing.
+/// Each stands in the name of a model that hears, speaks, draws, sorts or only does one
+/// thing, and with which nobody can talk in writing. Whole words: "Inkling" is no Kling.
 const WRITES_NOTHING: &[&str] = &[
+    "antigravity",
     "asr",
     "audio",
     "babbage",
+    "banana",
+    "computer use",
     "dall",
     "davinci",
+    "decision",
     "diffusion",
     "embed",
     "embedding",
     "embeddings",
+    "gemini omni",
     "image",
     "live",
+    "lyria",
     "moderation",
     "realtime",
     "reranker",
@@ -268,9 +274,17 @@ fn writes(provider: &Provider, model: &Value) -> bool {
     if let Some(kinds) = lists.find(|kinds| !kinds.is_empty()) {
         return has_kind(kinds, "text");
     }
-    let name = id_of(model).unwrap_or_default().to_lowercase();
-    let mut words = name.split(|c: char| !c.is_alphanumeric());
-    !matches!(provider.at, At::Web(_)) || !words.any(|word| WRITES_NOTHING.contains(&word))
+    // Google says how each can be asked. A voice and a painter can be asked so, too.
+    let ways = model["supportedGenerationMethods"].as_array();
+    if ways.is_some_and(|ways| !has_kind(ways, "generateContent")) {
+        return false;
+    }
+    if !matches!(provider.at, At::Web(_) | At::With(_)) {
+        return true;
+    }
+    let name = format!(" {} ", id_of(model).unwrap_or_default().to_lowercase());
+    let words = name.replace(|c: char| !c.is_alphanumeric(), " ");
+    !WRITES_NOTHING.iter().any(|kind| words.contains(&format!(" {kind} ")))
 }
 
 /// Vultr has an object for each: `{"type": "image", …}`.
