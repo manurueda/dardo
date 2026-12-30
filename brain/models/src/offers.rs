@@ -672,7 +672,9 @@ mod tests {
     #[test]
     fn whether_a_model_sees_is_written_in_many_ways() {
         for (said, sees) in [
-            // Venice and DeepInfra.
+            // Fireworks, Venice and DeepInfra.
+            (r#"{"supports_chat": true, "supports_image_input": true}"#, Some(true)),
+            (r#"{"supports_chat": true, "supports_image_input": false}"#, Some(false)),
             (r#"{"model_spec": {"capabilities": {"supportsVision": true}}}"#, Some(true)),
             (r#"{"model_spec": {"capabilities": {"supportsVision": false}}}"#, Some(false)),
             (r#"{"metadata": {"tags": ["chat", "vlm", "vision"]}}"#, Some(true)),
