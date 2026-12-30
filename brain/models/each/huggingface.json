@@ -3,7 +3,8 @@
   "pages": [
     "https://github.com/huggingface/hub-docs/blob/main/docs/inference-providers/tasks/chat-completion.md",
     "https://github.com/huggingface/hub-docs/blob/main/docs/inference-providers/pricing.md",
-    "https://router.huggingface.co/v1/models"
+    "https://router.huggingface.co/v1/models",
+    "https://github.com/pydantic/pydantic-ai/blob/HEAD/tests/models/cassettes/test_huggingface/test_hf_model_reasoning_field_thinking_part_iter.yaml"
   ],
   "address": "https://router.huggingface.co/v1",
   "model": "moonshotai/Kimi-K3",
