@@ -8,7 +8,7 @@ use dardo_lines::outline::{Mark, Outline, Spot, Stroke, distance, pixel};
 use dardo_lines::{Area, Point};
 use dardo_picture::Picture;
 
-use crate::{color_at, has_changed, looks_like, middle};
+use crate::{POINTER, color_at, has_changed, looks_like, middle, spot};
 
 /// So far the pointer goes in it, in pixels. Browsers and apps take something along from three points on.
 /// A click would leave nothing in a program that draws only while the pointer moves.
@@ -16,8 +16,6 @@ const TOUCH: f64 = 1.0;
 /// So far around the dot nothing is drawn, however wide a brush is. A caret is higher, and so are the pin
 /// of a map, an event and words that are chosen.
 const AROUND: [f64; 4] = [9.0, 14.0, 18.0, 22.0];
-/// What is this near may have changed with it, as the shape of a brush under the pointer.
-const NEAR: f64 = 28.0;
 /// All but this share of the edge of the canvas is as it was.
 const WRONG: usize = 4;
 /// The edge is looked at so far from it, inside and outside, and every so many pixels.
@@ -77,7 +75,7 @@ impl Trial {
     /// Places along the edge of the canvas that are far from the dot.
     fn edge(&self) -> Vec<Point> {
         let Area { x, y, w, h } = self.canvas;
-        let is_far = |at: &Point| distance(self.touch.from, spot(*at)) >= NEAR;
+        let is_far = |at: &Point| distance(self.touch.from, spot(*at)) >= POINTER;
         let [left, right, top, bottom] = [x, x + w - 1, y, y + h - 1];
         let along = |from: i64, to: i64| (from..=to).step_by(EVERY);
         let rows = [top - EDGE, top + EDGE, bottom - EDGE, bottom + EDGE];
@@ -108,10 +106,6 @@ fn ring((x, y): Spot, far: f64) -> impl Iterator<Item = Point> {
 fn is_on(picture: &Picture, (x, y): Point) -> bool {
     let is_in = |at: i64, size: usize| usize::try_from(at).is_ok_and(|at| at < size);
     is_in(x, picture.width) && is_in(y, picture.height)
-}
-
-fn spot((x, y): Point) -> Spot {
-    (x as f64, y as f64)
 }
 
 #[cfg(test)]

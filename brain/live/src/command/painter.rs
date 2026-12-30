@@ -17,7 +17,7 @@ use tokio::time::sleep;
 
 use super::{Command, Doer, Outcome};
 use crate::desk::Note;
-use crate::eyes::Colors;
+use crate::eyes::{Act, Colors};
 use crate::matching::BUTTON;
 
 /// A bucket has filled a shape by then, and a picture shows it.
@@ -32,6 +32,8 @@ const UNDO: &str = "press cmd+z";
 /// A line is in the picture by then, if it was drawn.
 const SHOWS_WITHIN: Duration = Duration::from_millis(1200);
 
+/// And one of a program that is slow.
+const SHOWS_IN_THE_END: Duration = Duration::from_secs(3);
 /// So often a picture may begin where nothing is drawn, for one thing that they ask for.
 const TRIES: usize = 2;
 
@@ -45,7 +47,7 @@ const NOT_SEEN: &str = "not run: you have no screenshot to draw in";
 const ONLY_A_PLACE: &str = "a shape needs more than one place";
 const NOTHING_DRAWN: &str = "not run: write a draw line for each shape first";
 const NOT_THERE: &str = "not run: what you drew is not on the screen as you wrote it. Look whether the brush was taken, \
-                         and whether the canvas has moved";
+                         and whether the canvas has moved or something came over it";
 const NO_COLORS: &str = "there is nothing to color with, so the picture has no colors. They have been told";
 const NO_BUCKET: &str =
     "nothing was filled: click what fills an area first, and end with DONE if there is no such tool";
@@ -126,6 +128,17 @@ impl Doer<'_> {
         let Some(drawn) = drawn else {
             return Outcome::quiet();
         };
+        // Between two lines a window can come over the canvas, or a page is scrolled. And some programs put
+        // the brush away after one.
+        if let Some(act) = self.drew
+            && !self.sees(act, |now| before.takes(&drawn, now)).await
+        {
+            if before.has_just_begun() {
+                self.tools.takes_no_line();
+            }
+            self.tools.paints(before);
+            return self.refused(line, NOT_THERE);
+        }
         // The first line of a picture shows whether that is a canvas.
         let outcome = match canvas.filter(|_| before.is_empty()) {
             Some(canvas) => self.tries(line, &drawn, canvas).await,
@@ -175,12 +188,21 @@ impl Doer<'_> {
         self.act_as(line, Some(&along(drawn))).await
     }
 
+    /// Whether the screen is so by now, or in time after `act`.
+    async fn sees(&self, act: Act, is_so: impl Fn(&Picture) -> bool) -> bool {
+        if self.eyes.picture().await.is_some_and(|now| is_so(&now.picture)) {
+            return true;
+        }
+        let now = self.eyes.picture_after(act, SHOWS_IN_THE_END, &is_so).await;
+        now.is_some_and(|now| is_so(&now.picture))
+    }
+
     /// What is painted so far, if it is still there, or an empty canvas.
     async fn painting_of(&self, size: (usize, usize)) -> Painting {
         let Some(painting) = self.tools.takes_the_painting() else {
             return self.canvas(size).await;
         };
-        // Between two strokes of a reply nobody looks.
+        // Between two lines of a reply that is seen when it is known where the next one goes.
         if self.drew.is_some() {
             return painting;
         }

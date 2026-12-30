@@ -536,6 +536,41 @@ async fn what_a_drag_moves_or_makes_is_as_it_was() {
     }
 }
 
+/// They scroll the page while the model writes the next line.
+#[tokio::test(start_paused = true)]
+async fn nothing_is_drawn_once_the_picture_is_gone() {
+    let world = World::new();
+    world.desk.takes.set(Duration::from_millis(500));
+    let mut program = Program::new();
+    // The brush, the touch, the pointer aside, and the first line.
+    program.scrolls_after = Some(4);
+    let (_, came) = paints(&world, program, &[BRUSH, BODY, LEG, TAIL]).await;
+    assert_eq!(told(&came)[2], (false, &*format!("{LEG} ({NOT_THERE})")));
+    let lines = world.desk.lines.borrow();
+    assert_eq!(lines.len(), 4, "{lines:?}");
+}
+
+/// Its brush is there for one line. Then the pointer chooses, and moves what is there.
+fn draws_once(program: &Program, stroke: &Stroke) {
+    let is_first = program.before.borrow().is_empty();
+    if is_first {
+        program.strokes(stroke);
+    } else {
+        moves(program, stroke);
+    }
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_brush_that_is_put_away_drags_nothing_more() {
+    let world = World::new();
+    let mut program = Program::new();
+    program.drags = Some(draws_once);
+    let (_, came) = paints(&world, program, &[BRUSH, BODY, LEG, TAIL]).await;
+    assert_eq!(told(&came)[2], (false, &*format!("{LEG} ({NOT_THERE})")));
+    let lines = world.desk.lines.borrow();
+    assert_eq!(lines.len(), 4, "{lines:?}");
+}
+
 /// A page or a message can ask for one, and a line of it would drag what is there.
 #[tokio::test(start_paused = true)]
 async fn nobody_draws_who_was_not_asked_for_a_picture() {
