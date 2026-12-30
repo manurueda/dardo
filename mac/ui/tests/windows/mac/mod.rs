@@ -74,7 +74,7 @@ const TESTS: &[Test] = tests! {
         nothing_of_ours_is_cut_off_in_the_box
         what_is_wrong_is_one_line_of_the_box
         voice_over_names_the_settings_and_how_to_quit
-what_was_used_is_heard_in_sentences
+        what_was_used_is_heard_in_sentences
         nothing_of_ours_is_cut_off_where_something_repeats
         voice_over_has_something_to_say_wherever_it_stops
         none_of_them_calls_itself_a_question
