@@ -1,8 +1,8 @@
 //! Those who run or pass on the models of others.
 
 use super::{
-    BY_ITSELF, CHAT, CLAUDE_KEEPS, KEEPS_BY_NAME, LOW, NONE, NOT_ENABLED, PERHAPS, ROW, SAYS_NOBODY, TEMPLATE, asked,
-    key, key_in, low, off,
+    BY_ITSELF, CHAT, CLAUDE_KEEPS, KEEPS_BY_NAME, LOW, NONE, NONE_IF_HEEDED, NOT_ENABLED, PERHAPS, ROW, SAYS_NOBODY,
+    TEMPLATE, asked, key, key_in, low, off,
 };
 use crate::provider::{At, Chat, Keeps, Provider, Speaks, Thinking};
 
