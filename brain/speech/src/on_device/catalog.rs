@@ -74,7 +74,11 @@ const fn file(name: &'static str, bytes: u64, sha256: &'static str) -> ModelFile
 }
 
 /// None in a Dardo without the engine that runs them.
-pub static MODELS: &[SpeechModel] = if cfg!(feature = "engine") { ALL } else { &[] };
+pub static MODELS: &[SpeechModel] = if cfg!(any(feature = "engine", feature = "testing")) {
+    ALL
+} else {
+    &[]
+};
 
 /// For somebody who has none.
 pub const HOW_TO_GET_ONE: &str = if cfg!(feature = "engine") {

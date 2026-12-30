@@ -154,7 +154,12 @@ pub fn whole(text: &str) -> Regex {
 
 /// Small letters without accents.
 pub fn plain(words: &str) -> String {
-    without_marks(&normalize(words)).replace('’', "'")
+    without_marks(&marked(words))
+}
+
+/// The same with their accents.
+pub fn marked(words: &str) -> String {
+    normalize(words).replace('’', "'")
 }
 
 /// Any of the words of a name that tell them from others: "Theo" or "Lind", and only "Cena" of

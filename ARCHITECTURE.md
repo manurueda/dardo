@@ -481,13 +481,17 @@ round:
   new one goes to the end of `ALL`, and the first of them is then counted in
   `OLDER`: the settings know only how many somebody has seen. It waits until
   nothing goes on and they make a pause, and ticks what they try (`Did`).
-- **"Report this"** makes an issue for GitHub of the last failure that they were
-  told (`report.rs` in `mac/app`), with the size of the screen and of its last
-  picture, and without names in quotes, addresses, anything that was written or
-  anything that they told Dardo to keep. It opens in their browser, and they send it
-  themselves. When nothing failed, there is none. The card of what did not work has a
-  button for it. Why Dardo cannot begin at all, though everything is there and allowed,
-  is on that card after ten seconds (`app/stuck.rs`).
+- **"Report this"** makes an issue for GitHub (`report.rs` in `mac/app`). A model writes
+  `report` with what went wrong, what they had asked for and the words with which that
+  began, by which `report/job.rs` finds the whole job in the history: orders that went on
+  from one another are one. The button on the card of a failure asks no model, and that
+  page begins with what the card said. `report/setup.rs` says with what they work.
+  Everything of it goes through `report/sieve.rs`, which knows a name by its quotes, by its
+  capital or because it stands where their things are. The page opens in their browser, and
+  they send it themselves. It has to fit into the address that GitHub takes, so what went
+  well is summed up first. When nothing failed and nothing was done, there is none. Why Dardo
+  cannot begin at all, though everything is there and allowed, is on that card after ten
+  seconds (`app/stuck.rs`).
 
 ## Crates
 

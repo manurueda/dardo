@@ -32,7 +32,7 @@ pub(crate) fn may_run_it(cmd: &Command, place: Place) -> bool {
     match &cmd.verb {
         // It looks, says or draws something, or goes to where something is.
         Verb::Move(_) | Verb::Scroll { .. } | Verb::Use(_, Deed::Focus) | Verb::Tab(_) | Verb::Copy(_) => false,
-        Verb::Wait(_) | Verb::Inspect(_) | Verb::Say(_) | Verb::Done(_) | Verb::Note(_) | Verb::Report => false,
+        Verb::Wait(_) | Verb::Inspect(_) | Verb::Say(_) | Verb::Done(_) | Verb::Note(_) | Verb::Report(_) => false,
         Verb::Point(..) | Verb::Draw(_) | Verb::Erase(_) | Verb::Clear | Verb::Cancel { .. } => false,
         // What comes of these is judged line by line.
         Verb::Task(_) | Verb::Repeat(_) => false,

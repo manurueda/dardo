@@ -71,12 +71,6 @@ It thinks with the Claude or ChatGPT plan you already have, or with a model of y
 ## say.title
 What you can say
 
-## sayone.shows
-{{say.now.1}} {{say.now.1.does}}. {{say.find.1}} {{say.find.1.does}}. {{say.write.2}} {{say.write.2.does}}. {{say.long.1}} {{say.long.1.does}}.
-
-## saytwo.shows
-{{say.keep.2}} {{say.keep.2.does}}. {{say.pay.1}} {{say.pay.1.does}}. {{say.again.1}} {{say.again.1.does}}. {{say.stop.1}} {{say.stop.1.does}}.
-
 ## say.you
 You say
 
@@ -591,6 +585,9 @@ Small orders that came out right
 
 ## race.text
 [Glide](https://github.com/wrong-nebula/glide) is another open agent for the Mac. Both got the same 14 small orders, three times each. Where Glide needs no model it is quicker: 0.03 seconds for a click, and Dardo takes 0.3. We measured this ourselves, and [BENCHMARKS.md]({root}BENCHMARKS.md) says how.
+
+## speed.more
+[More numbers](https://heydardo.com/benchmarks/): how often Dardo is right, and whether a smaller model will do.
 
 ## bad.title
 Its limits

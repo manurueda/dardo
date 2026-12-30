@@ -7,9 +7,10 @@ use dardo_protocol::NotDone;
 use dardo_protocol::brain::Unread;
 use dardo_system::{Desk, Handle};
 
+use crate::echo::terminal;
 use crate::keys::flags_of;
 use crate::order::Refusal;
-use crate::plan::{Event, Input};
+use crate::plan::{Event, Input, To};
 
 /// Over the box and under it.
 const LINE: char = '─';
@@ -133,6 +134,15 @@ pub fn boxed(shown: &str) -> Option<&str> {
     let (_, written) = above.trim_end_matches(LINE).rsplit_once(LINE)?;
     let text = written.strip_prefix(PROMPT)?;
     Some(if text.starts_with(EMPTY) { "" } else { text })
+}
+
+/// Whether what is typed now stays unsent until a Return: the program in this terminal shows its box, and asks nothing.
+/// Whatever else is there may take each key at once, as vim does or "Overwrite? (y/n)". A shell does not, but a text in
+/// vim can look like its prompt.
+pub fn stays_unsent(desk: &dyn Desk, app: i32) -> bool {
+    let field = terminal(desk, To::Process(app)).and_then(|it| desk.elements(it.app).focused());
+    let shown = field.and_then(|field| shown(&field));
+    shown.is_some_and(|shown| boxed(&shown).is_some() && asked(&shown).is_none())
 }
 
 /// The question that stands in place of its box, with the mark at what is chosen in it.
@@ -283,6 +293,11 @@ mod tests {
 ────────────────────────────────────────
  Esc to cancel";
     const SHELL: &str = "$ git status";
+    const VIM: &str = "
+Let me say hello
+~
+~
+hello.txt                    1,1  All";
 
     fn press(modifier: Option<&'static str>, key: &'static str) -> Vec<Event> {
         let event = |key| Event {
@@ -322,6 +337,25 @@ mod tests {
             field.set("AXValue", Attribute::Text(after.into()));
             [at_once, sent.now()]
         }))
+    }
+
+    #[test]
+    fn only_in_the_box_of_a_program_a_text_stays_unsent() {
+        let is_there = |shown: &str, bundle: &str| {
+            let (desk, field) = (FakeDesk::new(), FakeElement::new("AXTextArea").holding(shown).writing());
+            let root = FakeElement::new("AXApplication").of(TERMINAL);
+            desk.open_app(TERMINAL, "An app", bundle);
+            desk.describe(TERMINAL, root.with("AXFocusedUIElement", Attribute::Element(field)));
+            stays_unsent(&desk, TERMINAL)
+        };
+        for shown in [AT_REST, READ, WAITS, ONE_MORE, RUNS] {
+            assert!(is_there(shown, "com.apple.Terminal"), "{shown}");
+            // A page can show the same.
+            assert!(!is_there(shown, "com.apple.Safari"), "{shown}");
+        }
+        for shown in [ASKS, ASKS_WHILE_IT_WAITS, SHELL, VIM, "Overwrite hello.txt? (y/n) ", ""] {
+            assert!(!is_there(shown, "com.apple.Terminal"), "{shown}");
+        }
     }
 
     #[test]

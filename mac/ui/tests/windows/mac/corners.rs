@@ -1,7 +1,8 @@
 //! What macOS draws around a window, in the shape of what it finds in it: a
 //! shadow, and a line on its edge.
 
-use std::mem;
+use std::time::{Duration, Instant};
+use std::{mem, thread};
 
 use dardo_system::is_locked;
 use dardo_ui::testing::host::*;
@@ -132,10 +133,25 @@ pub fn beside_the_displays(mtm: MainThreadMarker) -> Mac {
     }
 }
 
+/// How long macOS may take to draw what has changed.
+const PATIENCE: Duration = Duration::from_secs(5);
+
 /// From outside of each corner into the window: how much there is in each pixel.
 fn ways_in(window: &NSWindow) -> [Vec<f64>; 4] {
-    // Then the next picture has all that has changed.
+    // Then the next picture has all that has changed. On a slow Mac it is a later one.
     CATransaction::flush();
+    let start = Instant::now();
+    loop {
+        match ways_in_its_picture(window) {
+            Ok(ways) => return ways,
+            Err(why) if start.elapsed() >= PATIENCE => panic!("{why}"),
+            Err(_) => thread::sleep(Duration::from_millis(20)),
+        }
+    }
+}
+
+/// `Err`: the picture does not have the box as it is now.
+fn ways_in_its_picture(window: &NSWindow) -> Result<[Vec<f64>; 4], String> {
     // SAFETY: a constant of CoreGraphics. With it the picture is as large as
     // the window with what is around it.
     #[expect(deprecated, reason = "ScreenCaptureKit finds no window beside the displays")]
@@ -152,19 +168,20 @@ fn ways_in(window: &NSWindow) -> [Vec<f64>; 4] {
     let across: Vec<isize> = (0..wide).filter(|x| ink(*x, high / 2) > 0.98).collect();
     let down: Vec<isize> = (0..high).filter(|y| ink(wide / 2, *y) > 0.98).collect();
     let ([left, .., right], [top, .., bottom]) = (&across[..], &down[..]) else {
-        panic!("the window is not in its picture");
+        return Err(format!("the window is not in its picture of {wide} by {high}"));
     };
     let height = window.frame().size.height * window.backingScaleFactor();
-    let there = (bottom - top) as f64;
-    assert!(
-        (there - height).abs() < 3.0,
-        "it is as large as it was: {there} of {height}"
-    );
-    [
+    if ((bottom - top) as f64 - height).abs() >= 3.0 {
+        return Err(format!(
+            "it is {} high in its picture, and {height} it should be",
+            bottom - top
+        ));
+    }
+    Ok([
         (left, 1, top, 1),
         (right, -1, top, 1),
         (left, 1, bottom, -1),
         (right, -1, bottom, -1),
     ]
-    .map(|(x, right, y, down)| (-6..24).map(|step| ink(x + step * right, y + step * down)).collect())
+    .map(|(x, right, y, down)| (-6..24).map(|step| ink(x + step * right, y + step * down)).collect()))
 }

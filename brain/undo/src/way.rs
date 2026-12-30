@@ -82,7 +82,7 @@ pub fn way(cmd: &Command, on: &[Arc<Element>]) -> Option<Way> {
         Verb::Say(_)
         | Verb::Done(_)
         | Verb::Note(_)
-        | Verb::Report
+        | Verb::Report(_)
         | Verb::Tell(_)
         | Verb::Wait(_)
         | Verb::Inspect(_) => Some(Way::Looks),

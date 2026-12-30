@@ -56,11 +56,10 @@ pub fn asked_by(who: &str, order: Order) -> Order {
 pub fn did(line: &str, on: Option<&str>, how: &str, after_ms: i64) -> OrderLine {
     OrderLine {
         line: line.into(),
-        wrote: None,
         on: on.map(String::from),
         how: how.into(),
         after_ms,
-        seen: None,
+        ..OrderLine::default()
     }
 }
 

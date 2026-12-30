@@ -6,8 +6,9 @@
 //! WIDTH}}` is a recording, the same in both looks, and stands still on its last picture
 //! for them. `{{sign NAME}}` is a small one that looks the same everywhere. `{{folded
 //! NAME}}` is a text of questions and answers, where each question unfolds its answer.
-//! `{{languages}}` are the links to the other languages. In a text, `{root}` is the way to
-//! the root, and `{windows}` in how many languages the windows of Dardo are.
+//! `{{line NAME}}` is a text without its ends of lines, and `{{languages}}` are the links
+//! to the other languages. In a text, `{root}` is the way to the root, and `{windows}` in
+//! how many languages the windows of Dardo are.
 
 use dardo_language::Written;
 
@@ -42,6 +43,7 @@ fn fill_once(page: &str, language: &str, texts: &Texts, all: &[(&str, Texts)], r
             ["film", name, width] => film(name, width, language, texts)?,
             ["sign", name] => sign(name, texts)?,
             ["folded", key] => folded(texts.get(key)?)?,
+            ["line", key] => line(language, texts.get(key)?),
             [key] => texts.get(key)?.to_owned(),
             _ => return Err(format!("what is {what}?")),
         };
@@ -133,6 +135,11 @@ fn sign(name: &str, texts: &Texts) -> Result<String, String> {
     ))
 }
 
+/// A text without the ends of its lines, which only a table needs. Japanese and Chinese have no spaces.
+fn line(language: &str, text: &str) -> String {
+    text.replace("<br>", if ["ja", "zh"].contains(&language) { "" } else { " " })
+}
+
 /// Each part of the text begins with its question, between two stars.
 fn folded(text: &str) -> Result<String, String> {
     let part = |part: &str| -> Result<String, String> {
@@ -188,6 +195,13 @@ mod tests {
             filled("{{both.shows}}", 0).unwrap(),
             "**Why?** So.\n\n**Is it?** It is."
         );
+    }
+
+    #[test]
+    fn a_text_stands_on_one_line() {
+        assert_eq!(filled("{{pay.title}}", 0).unwrap(), "It never<br>pays");
+        assert_eq!(filled("{{line pay.title}}", 0).unwrap(), "It never pays");
+        assert_eq!(line("ja", "はい、<br>払って"), "はい、払って");
     }
 
     #[test]

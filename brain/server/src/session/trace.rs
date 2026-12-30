@@ -7,6 +7,7 @@ mod came;
 mod draft;
 mod noted;
 mod picture;
+mod questions;
 mod told;
 
 use std::cell::{Cell, RefCell};
@@ -14,10 +15,11 @@ use std::rc::{Rc, Weak};
 use std::time::{Duration, SystemTime};
 
 use dardo_data::{By, Did, End, Record};
+use dardo_gate::Reply;
 use dardo_kernel::clock::seconds;
 use dardo_kernel::noted::{NoNotes, Notes};
 use dardo_kernel::{FrameRing, Look, SessionClock};
-use dardo_lines::{Command, Verb};
+use dardo_lines::{Command, Element, Verb};
 use dardo_planner::{Ended, FrameHold, How, Journal, Posted};
 use serde_json::Value;
 use tokio::sync::watch;
@@ -28,6 +30,8 @@ pub use self::came::{Came, LETTERS, Part, REQUEST, Talk, WORDS};
 use self::draft::Draft;
 use self::noted::{Note, OfOrder};
 use self::picture::Out;
+pub use self::questions::Asking;
+use self::questions::Questions;
 use self::told::Told;
 use super::asker::{Asker, Heard};
 use super::refusal::Refusal;
@@ -124,6 +128,9 @@ impl Traces {
             did: vec![],
             written: vec![],
             names: None,
+            asked: Questions::default(),
+            to: None,
+            kind: None,
             last: None,
             ended: None,
             why: None,
@@ -233,27 +240,18 @@ impl Trace {
         self.with(|draft, _| draft.tells(words));
     }
 
-    /// The user has to answer this first.
-    pub fn asks(&self, question: &str) {
-        self.with(|draft, _| {
-            if let Some(asker) = &draft.asker {
-                asker.asks(question);
-            }
-        });
+    /// The user has to answer this first, or to do it.
+    pub fn asks(&self, asking: Asking) {
+        self.with(|draft, now| draft.asks(asking, now));
     }
 
-    /// Only the user can do that, and it waits for them.
-    pub fn leaves(&self, what: &str) {
-        self.with(|draft, _| {
-            if let Some(asker) = &draft.asker {
-                asker.leaves(what);
+    /// They did. `None`: nobody waits for that any more.
+    pub fn answered(&self, reply: Option<&Reply>) {
+        self.with(|draft, now| {
+            if let Some(took) = draft.asked.answered(reply, now) {
+                draft.came.waited(took);
             }
         });
-    }
-
-    /// The user was asked about a line, for so many seconds.
-    pub fn waited(&self, time: f64) {
-        self.with(|draft, _| draft.came.waited(time));
     }
 
     /// Something of it goes where a password belongs.
@@ -269,6 +267,16 @@ impl Trace {
     /// The next line, before it has pixels in place of these words.
     pub fn names(&self, line: &str) {
         self.with(|draft, _| draft.names = Some(line.into()));
+    }
+
+    /// The next line is for this app.
+    pub fn is_for(&self, app: Option<String>) {
+        self.with(|draft, _| (draft.to, draft.kind) = (app, None));
+    }
+
+    /// And it acts on such a thing.
+    pub fn is_on(&self, thing: Option<&Element>) {
+        self.with(|draft, _| draft.kind = thing.map(Element::kind));
     }
 
     /// A line that does something in an app is on its way now.
@@ -292,6 +300,7 @@ impl Trace {
     pub fn refused(&self, line: &str, why: &str) {
         self.with(|draft, now| {
             draft.names = None;
+            draft.asked.dropped(line, why, now);
             draft.adds(line, Did::did_not_run(line, why, draft.came.until(now)));
         });
     }
@@ -387,7 +396,7 @@ impl Drop for Worker {
     fn drop(&mut self) {
         let clock = self.traces.clock;
         let mut draft = self.draft.borrow_mut();
-        draft.came.ms.end = draft.came.until(clock.now());
+        draft.is_over(clock.now());
         draft.was_told(&self.notes.take(), clock);
     }
 }
@@ -437,15 +446,19 @@ impl Journal for Traced {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeSet;
     use std::fs;
     use std::iter::from_fn;
 
     use dardo_data::{Entry, MAX_SAID, Times};
+    use dardo_gate::{Ask, Effect, Effects};
     use dardo_kernel::Frame;
     use dardo_kernel::connection::Message;
     use dardo_lines::Grammar;
+    use dardo_lines::testing::element;
     use dardo_picture::Picture;
-    use dardo_protocol::brain::{FrameMeta, Order, OrderBegan, OrderLine};
+    use dardo_protocol::brain::{Answer, Asks, FrameMeta, Order, OrderBegan, OrderLine, Question};
+    use dardo_text::tongue::Tongue;
     use tempfile::TempDir;
     use tokio::sync::mpsc::{UnboundedReceiver, unbounded_channel};
     use tokio::time::sleep;
@@ -510,6 +523,13 @@ mod tests {
             Traced::new(Rc::new(()), trace.clone(), true).ended(&cmd, &ended);
         }
 
+        /// They are asked about that line, and say yes after so long.
+        async fn asks(&self, trace: &Trace, line: &str, ms: u64) {
+            trace.asks(Asking::of_the_gate(line, &risky("Shall I?")));
+            after(ms).await;
+            trace.answered(Some(&Reply::Yes));
+        }
+
         fn shows(&self, changed: bool) {
             let mut frame = Frame::new([0], 100, 100, self.traces.clock.now());
             frame.changed = changed;
@@ -570,6 +590,22 @@ mod tests {
         }
     }
 
+    /// What the gate asks when it cannot tell what a line does.
+    fn risky(summary: &str) -> Ask {
+        Ask {
+            summary: summary.into(),
+            reason: "risk 0.75 >= 0.6".into(),
+            held: BTreeSet::new(),
+            needs_yes: false,
+            by_itself: false,
+            pays: None,
+            told_in: Tongue::ENGLISH,
+            payment: None,
+            does: Effects::new(),
+            on: None,
+        }
+    }
+
     const REACTS: Duration = Duration::from_millis(1500);
     const OPENS: &str = "open \"Notes\"";
 
@@ -586,6 +622,24 @@ mod tests {
 
     fn after(ms: u64) -> impl Future<Output = ()> {
         sleep(Duration::from_millis(ms))
+    }
+
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn a_line_says_on_what_kind_of_thing_it_was_and_in_which_other_app() {
+        let world = World::new();
+        let trace = world.begins("tell Nora about the note");
+        for app in [Some("Notes"), Some("Mail"), None] {
+            trace.is_for(app.map(String::from));
+            trace.is_on(app.map(|_| element("AXTextArea", "Message")).as_ref());
+            world.runs(&trace, "press tab");
+        }
+        drop(trace);
+        after(3000).await;
+        let order = Order::from(world.order());
+        let where_it_was = |did: &OrderLine| (did.app.clone(), did.kind.clone());
+        let [notes, area] = ["Notes", "textarea"].map(|name| Some(name.to_owned()));
+        let were: Vec<_> = order.did.iter().map(where_it_was).collect();
+        assert_eq!(were, [(notes, area.clone()), (None, area), (None, None)]);
     }
 
     #[tokio::test(flavor = "local", start_paused = true)]
@@ -972,16 +1026,221 @@ mod tests {
     async fn only_the_wait_before_the_first_action_counts() {
         let world = World::new();
         let trace = world.begins("send it");
-        after(4000).await;
-        trace.waited(3.5);
+        after(500).await;
+        world.asks(&trace, "press return", 3500).await;
         world.runs(&trace, "press return");
-        trace.waited(20.0);
+        world.asks(&trace, "press tab", 20_000).await;
         drop(trace);
         after(50).await;
         world.shows(true);
         after(1).await;
         let ms = world.order().ms;
         assert_eq!((ms.action, ms.waited), (Some(4000), Some(3500)));
+    }
+
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn a_question_goes_with_the_line_that_is_not_run_after_all() {
+        for (why, answer) in [
+            (
+                "not run: the user was asked about it, and said something else",
+                Answer::Else,
+            ),
+            ("not run: the user said stop", Answer::Gone),
+        ] {
+            let world = World::new();
+            let trace = world.begins("sign in");
+            trace.asks(Asking::of_the_gate("press return", &risky("Shall I?")));
+            after(2900).await;
+            trace.refused("press return", why);
+            trace.refused("press cmd+w", why);
+            drop(trace);
+            after(100).await;
+            let order = Order::from(world.order());
+            let [asked, not_asked] = &order.did[..] else {
+                panic!("{order:?}")
+            };
+            assert_eq!((&*asked.how, not_asked.asked.len()), (why, 0));
+            let [question] = &asked.asked[..] else {
+                panic!("{asked:?}")
+            };
+            assert_eq!((question.answer, question.took_ms), (answer, 2900));
+        }
+    }
+
+    /// Nothing else says it: the words for that yes stand in quotes, like a name.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn a_question_that_waits_for_money_says_that_it_pays() {
+        let world = World::new();
+        let trace = world.begins("ask them whether we have the tickets");
+        let pays = Ask {
+            pays: Some("To pay, say “yes, pay”. Shall I?".into()),
+            ..risky("Shall I? Say “yes, pay”")
+        };
+        trace.asks(Asking::of_the_gate("press return", &pays));
+        after(85_100).await;
+        trace.answered(Some(&Reply::Yes));
+        world.runs(&trace, "press return");
+        drop(trace);
+        after(5000).await;
+        let expected = Question {
+            how: Asks::First,
+            rule: "risk 0.75 >= 0.6".into(),
+            does: vec!["pays".into()],
+            says: "Shall I? Say \"…\"".into(),
+            answer: Answer::Yes,
+            took_ms: 85_100,
+        };
+        assert_eq!(Order::from(world.order()).did[0].asked, [expected]);
+    }
+
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn a_line_has_what_they_were_asked_about_it_and_what_they_said() {
+        let world = World::new();
+        let trace = world.begins("tidy up");
+        let told = Ask {
+            by_itself: true,
+            does: [Effect::Closes].into(),
+            reason: "closes \"Report 12\"".into(),
+            ..risky("I close “Report 12”")
+        };
+        let replies = [
+            (risky("Shall I press “Send”?"), 20_700, Reply::Yes),
+            (told, 4000, Reply::YesToAll("yes to all".into())),
+            (risky("Shall I?"), 900, Reply::No),
+            (risky("Shall I?"), 1200, Reply::Else("wait".into())),
+            (risky("Shall I?"), 60_000, Reply::Nothing),
+            (risky("Shall I?"), 300, Reply::Gone),
+        ];
+        for (n, (ask, ms, reply)) in replies.into_iter().enumerate() {
+            let line = format!("click 10 {n}");
+            trace.asks(Asking::of_the_gate(&line, &ask));
+            // What it says meanwhile is another line.
+            trace.did_itself("tick 1");
+            after(ms).await;
+            trace.answered(Some(&reply));
+            world.runs(&trace, &line);
+        }
+        world.runs(&trace, "press tab");
+        trace.ends(End::Done);
+        drop(trace);
+        after(5000).await;
+        let order = Order::from(world.order());
+        let all: Vec<_> = order.did.iter().filter(|did| did.line != "tick 1").collect();
+        let told = |did: &OrderLine| {
+            let [asked] = &did.asked[..] else { panic!("{did:?}") };
+            (asked.how, asked.answer, asked.took_ms)
+        };
+        assert_eq!(
+            all[..6].iter().map(|did| told(did)).collect::<Vec<_>>(),
+            [
+                (Asks::First, Answer::Yes, 20_700),
+                (Asks::Tells, Answer::YesToAll, 4000),
+                (Asks::First, Answer::No, 900),
+                (Asks::First, Answer::Else, 1200),
+                (Asks::First, Answer::Nothing, 60_000),
+                (Asks::First, Answer::Gone, 300),
+            ]
+        );
+        let first = Question {
+            how: Asks::First,
+            rule: "risk 0.75 >= 0.6".into(),
+            does: vec![],
+            says: "Shall I press \"…\"?".into(),
+            answer: Answer::Yes,
+            took_ms: 20_700,
+        };
+        assert_eq!(all[0].asked, [first]);
+        assert_eq!(
+            (&*all[1].asked[0].rule, &all[1].asked[0].does[..]),
+            ("closes \"Report 12\"", &["closes".to_owned()][..])
+        );
+        assert!(
+            order
+                .did
+                .iter()
+                .filter(|did| did.line == "tick 1")
+                .all(|did| did.asked.is_empty())
+        );
+        assert!(all[6].asked.is_empty(), "nobody asked about that one");
+    }
+
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn a_question_that_hung_until_they_stopped_it_stays_with_its_line() {
+        let world = World::new();
+        let trace = world.begins("tidy up");
+        world.runs(&trace, "press tab");
+        trace.asks(Asking::of_the_gate("click 10 10", &risky("Shall I?")));
+        after(9000).await;
+        trace.ends(End::ByEsc);
+        drop(trace);
+        after(5000).await;
+        let order = Order::from(world.order());
+        let [_, hung] = &order.did[..] else { panic!("{order:?}") };
+        assert_eq!(
+            (&*hung.line, &*hung.how, hung.after_ms),
+            ("click 10 10", "error: interrupted", 9000)
+        );
+        assert_eq!((hung.asked[0].answer, hung.asked[0].took_ms), (Answer::Gone, 9000));
+        assert_eq!((order.ended, order.took_ms), (End::ByEsc, 9000));
+    }
+
+    /// The model writes `messages` in its own way, and what only they can do has words for them in it.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn what_no_line_of_the_gate_asks_goes_with_the_next_of_its_kind() {
+        let world = World::new();
+        let trace = world.begins("tell Ada and Theo that I am late");
+        trace.asks(Asking::messages(
+            "messages \"…\" \"…\"",
+            "2 messages are left, to Ada and Theo. Shall I?",
+        ));
+        after(3000).await;
+        trace.answered(Some(&Reply::No));
+        trace.refused("messages \"Ada: late\" \"Theo: late\"", "they did not say yes to that");
+        trace.asks(Asking::theirs("Sign in as Ada"));
+        after(2000).await;
+        trace.answered(None);
+        trace.ends(End::ByHand);
+        drop(trace);
+        after(1).await;
+        let order = Order::from(world.order());
+        let told = |did: &OrderLine| {
+            let asked = &did.asked[0];
+            (
+                did.line.clone(),
+                asked.how,
+                asked.answer,
+                asked.rule.clone(),
+                asked.says.clone(),
+            )
+        };
+        let expected = |line: &str, how, answer, rule: &str| (line.into(), how, answer, rule.into(), String::new());
+        assert_eq!(
+            order.did.iter().map(told).collect::<Vec<_>>(),
+            [
+                expected(
+                    "messages 2",
+                    Asks::First,
+                    Answer::No,
+                    "one yes to more than one message"
+                ),
+                expected("theirs", Asks::Leaves, Answer::Gone, "only they can do it"),
+            ]
+        );
+        assert!(!serde_json::to_string(&order.did).unwrap().contains("Ada"));
+    }
+
+    /// What they went on from before anything was done is in the next one, in the words of both.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn a_question_adds_no_line_to_what_they_went_on_from() {
+        let world = World::new();
+        let trace = world.begins("tidy up");
+        trace.asks(Asking::of_the_gate("click 10 10", &risky("Shall I?")));
+        after(700).await;
+        assert!(trace.did_nothing());
+        trace.ends(End::WentOn);
+        drop(trace);
+        after(1).await;
+        assert_eq!(world.order().did, []);
     }
 
     #[tokio::test(flavor = "local", start_paused = true)]

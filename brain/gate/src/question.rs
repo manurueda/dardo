@@ -101,6 +101,8 @@ pub(crate) struct Line<'a> {
     pub on: Option<&'a Element>,
     /// What it may do, if anybody knows.
     pub does: Option<&'a Effects>,
+    /// Of that, what made it a question.
+    pub about: &'a Effects,
     /// Money may go out by it.
     pub costs: bool,
     /// The command that it runs, if it is one.
@@ -116,6 +118,8 @@ pub(crate) struct Line<'a> {
     pub app: Option<&'a str>,
     /// The same, when they do not see that it goes there.
     pub behind: Option<&'a str>,
+    /// What waits there has a picture of their screen in it.
+    pub shows_the_screen: bool,
     /// What the window in front shows, once somebody has asked for that.
     pub listed: &'a [Element],
     /// What they are told it in.
@@ -142,6 +146,16 @@ impl Line<'_> {
                 _ => self.types(text),
             };
         }
+        let line = self.runs.filter(|line| !clean(line).is_empty());
+        // By the keys or a button. A command behind it they have to read before it runs.
+        let only_sends = self.does.is_some_and(|does| does.iter().eq([&Effect::Sends]));
+        let is_no_command = line.is_none() || self.on.is_some_and(|on| !is_terminal(on));
+        if self.shows_the_screen && only_sends && is_no_command {
+            return match self.on.and_then(reader) {
+                Some(who) => asks.send_screen_to(&self.name(who)),
+                None => asks.send_screen.into(),
+            };
+        }
         if let Some(words) = self.shortcut() {
             return words;
         }
@@ -149,7 +163,7 @@ impl Line<'_> {
         if self.may(Effect::Itself) && self.on.is_some_and(Element::is_own) {
             return asks.in_dardo(&self.changes_itself());
         }
-        if let Some(line) = self.runs.filter(|line| !clean(line).is_empty()) {
+        if let Some(line) = line {
             // What names a file of it is a text like any other in a field that is no terminal.
             let is_ours = self.may(Effect::Itself) && names_a_file(line);
             let is_a_text = |on: &&Element| is_ours && is_written_in(on) && !is_terminal(on);
@@ -372,14 +386,15 @@ impl Line<'_> {
         Some(self.texts.asks.pay_to(amount.as_deref()?, &who))
     }
 
-    /// Nobody knows what is there, only what they asked for.
+    /// Nobody knows what is there, only why they are asked.
     fn unnamed(&self) -> String {
         let asks = &self.texts.asks;
+        let is_about = |effect| self.about.contains(&effect);
         let does = match () {
-            () if self.may(Effect::Pays) => asks.may_pay,
-            () if self.may(Effect::Deletes) => asks.may_delete,
-            () if self.may(Effect::Sends) && self.cmd.presses_return() => asks.send_it,
-            () if self.may(Effect::Sends) => asks.may_send,
+            () if is_about(Effect::Pays) => asks.may_pay,
+            () if is_about(Effect::Deletes) => asks.may_delete,
+            () if is_about(Effect::Sends) && self.cmd.presses_return() => asks.send_it,
+            () if is_about(Effect::Sends) => asks.may_send,
             () if self.cmd.presses_return() => asks.confirm,
             () => asks.press_unnamed,
         };
@@ -552,6 +567,7 @@ mod tests {
             cmd,
             on,
             does: Some(does),
+            about: does,
             costs: false,
             runs: None,
             is_kept: false,
@@ -560,6 +576,7 @@ mod tests {
             platform: Platform::Macos,
             app: None,
             behind: None,
+            shows_the_screen: false,
             listed: &[],
             texts: Tongue::default().texts(),
         }
@@ -1037,6 +1054,45 @@ mod tests {
         }
         let (cmd, held) = (line("press return"), Held::default());
         assert_eq!(said(on(&cmd, None, &sends, &held)), ["Send it", "Lo envío"]);
+    }
+
+    /// All that is open is in it: whoever only reads "the message" says yes to something else.
+    #[test]
+    fn a_picture_of_the_screen_is_told_as_one() {
+        let (ana, send) = (element("AXTextArea", "Message to Ana"), element("AXButton", "Send"));
+        let terminal = element("AXTextArea", "Terminal 1, zsh");
+        let sends = Effects::from([Effect::Sends]);
+        let pays = Effects::from([Effect::Pays, Effect::Sends]);
+        let to_ana = [
+            "Send a picture of your screen to “Ana”",
+            "Envío una captura de tu pantalla a «Ana»",
+        ];
+        let to_somebody = ["Send a picture of your screen", "Envío una captura de tu pantalla"];
+        for (text, field, does, runs, words) in [
+            ("press return", Some(&ana), &sends, None, to_ana),
+            ("press cmd+return", Some(&ana), &sends, None, to_ana),
+            ("press return", Some(&ana), &sends, Some("Look at this"), to_ana),
+            ("click 5 5", Some(&send), &sends, None, to_somebody),
+            ("press return", None, &sends, None, to_somebody),
+            ("press return", Some(&terminal), &sends, None, to_somebody),
+            // What runs is the graver thing, and so is what costs.
+            (
+                "press return",
+                Some(&terminal),
+                &sends,
+                Some("make clean"),
+                ["Run “make clean”", "Ejecuto «make clean»"],
+            ),
+            ("click 5 5", Some(&send), &pays, None, ["Send it", "Lo envío"]),
+        ] {
+            let (cmd, held) = (line(text), Held::default());
+            let line = Line {
+                shows_the_screen: true,
+                runs,
+                ..on(&cmd, field, does, &held)
+            };
+            assert_eq!(said(line), words, "{text} on {field:?}");
+        }
     }
 
     #[test]

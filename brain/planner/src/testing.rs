@@ -93,6 +93,8 @@ pub struct FakeHands {
     /// What a click anywhere would press, and how often it was asked.
     pub there: RefCell<Option<Arc<Element>>>,
     pub asked_there: Cell<usize>,
+    /// What it would press by the second time that somebody asks.
+    pub comes_there: RefCell<Option<Arc<Element>>>,
     /// The one command in its menus.
     pub command: RefCell<Option<Arc<Element>>>,
     /// What has the keys, and how often it was asked.
@@ -154,7 +156,11 @@ impl Hands for FakeHands {
 
     fn under(&self, _: Point, _: &Frame) -> LocalBoxFuture<'static, Option<Arc<Element>>> {
         self.asked_there.update(|asked| asked + 1);
-        Box::pin(ready(self.there.borrow().clone()))
+        let there = self.there.borrow().clone();
+        if let Some(comes) = self.comes_there.take() {
+            self.there.replace(Some(comes));
+        }
+        Box::pin(ready(there))
     }
 
     fn command(&self, way: String) -> LocalBoxFuture<'static, Option<Arc<Element>>> {
@@ -306,6 +312,7 @@ impl Confirm for FakeUser {
 pub struct World {
     pub settings: Settings,
     pub asks: Asks,
+    pub may: May,
     pub hands: Rc<FakeHands>,
     pub user: Rc<FakeUser>,
     pub decider: Rc<ScriptedDecider>,
@@ -325,6 +332,7 @@ impl World {
         World {
             settings,
             asks: Asks::First,
+            may: May::default(),
             hands: Rc::new(FakeHands {
                 report: RefCell::default(),
                 fails: RefCell::default(),
@@ -334,6 +342,7 @@ impl World {
                 chosen: Cell::default(),
                 there: RefCell::default(),
                 asked_there: Cell::default(),
+                comes_there: RefCell::default(),
                 command: RefCell::default(),
                 keys: RefCell::default(),
                 asked_keys: Cell::default(),
@@ -369,7 +378,7 @@ impl World {
             platform: self.settings.platform,
             live: !self.settings.dry_run(),
             asks: self.asks,
-            may: May::default(),
+            may: self.may,
             risk_check: RiskCheck::Mutating,
             fast_path: true,
             threshold: 0.6,

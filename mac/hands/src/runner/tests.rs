@@ -27,6 +27,7 @@ mod undo_text;
 use std::collections::VecDeque;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::mpsc::{Sender, channel};
 use std::thread;
 use std::time::Duration;
 
@@ -2254,6 +2255,50 @@ fn a_page_of_the_settings_has_opened_when_the_window_shows_it() {
         assert!(world.open("Sound settings", &everywhere(mode)).is_ok());
         assert!(start.elapsed() < SHOWS_WITHIN);
     }
+}
+
+/// One that somebody has seen once.
+#[test]
+fn a_page_that_turns_back_for_a_moment_is_not_missing() {
+    let mut world = world();
+    world.settings_open();
+    settings_at(&world.desk, "Bluetooth");
+    let window = FakeElement::new("AXWindow")
+        .titled("Sound")
+        .taking(&["AXTitle"])
+        .late(1);
+    window.set("AXTitle", Attribute::Text("Bluetooth".into()));
+    let app = FakeElement::new("AXApplication").of(SETTINGS);
+    world
+        .desk
+        .describe(SETTINGS, app.with("AXWindows", Attribute::Elements(vec![window])));
+    assert_eq!(world.open("Sound settings", &everywhere(Mode::Drive)).map(drop), Ok(()));
+}
+
+/// The page turns once somebody has looked so often after that moment.
+fn turns_after(desk: &FakeDesk, moment: Instant, looks: u8, turned: Sender<Instant>) {
+    desk.after_a_look(move |desk| {
+        if looks > 0 {
+            let looks = looks - u8::from(Instant::now() > moment);
+            return turns_after(desk, moment, looks, turned);
+        }
+        settings_at(desk, "Sound");
+        turned.send(Instant::now()).unwrap();
+    });
+}
+
+/// The first of those for privacy takes a second on a Mac with nothing else to do.
+#[test]
+fn a_page_that_takes_its_time_is_not_missing() {
+    let mut world = world();
+    world.settings_open();
+    settings_at(&world.desk, "Bluetooth");
+    let (turned, turns) = channel();
+    let start = Instant::now();
+    turns_after(&world.desk, start + SHOWS_WITHIN + 20 * LOOK, 2, turned);
+    let done = world.open("Sound settings", &everywhere(Mode::Drive)).unwrap();
+    // What the next picture shows is the page, and not the one before.
+    assert!(done.at > start + SHOWS_WITHIN && done.at < turns.recv().unwrap());
 }
 
 #[test]

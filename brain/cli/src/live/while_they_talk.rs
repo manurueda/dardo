@@ -115,7 +115,7 @@ async fn what_sends_or_pays_waits_for_their_last_word_and_for_their_yes() {
         });
         let told = told.await;
         let waited = told.at(&format!(
-            r#""how":"not run: it waits until they have finished","line":"{line}""#
+            r#""how":"not run: it waits until they have finished","kind":"button","line":"{line}""#
         ));
         let (finished, answered) = (told.finish("And open the calculator."), told.finish(yes));
         let asked = told.at(&format!(r#""does":["{does}"]"#));

@@ -42,6 +42,8 @@ use crate::theirs::Theirs;
 const PATIENCE: Duration = Duration::from_secs(20);
 /// For one of the things. The model gives up before.
 const TAKES: Duration = Duration::from_secs(45);
+/// For the window of the user to come to the front. A slow Mac takes three seconds.
+const BY_ITSELF: Duration = Duration::from_secs(5);
 /// What was on its way then has come.
 const SETTLES: Duration = Duration::from_millis(700);
 /// Pictures of what went wrong go into the folder that this names: only those of our own apps.
@@ -391,12 +393,18 @@ impl World {
         }
     }
 
-    /// The front, the pointer and the keys, and what came to the window that they write in.
+    /// The front, the pointer and the keys, what came to the window that they write in, and what came over it.
     fn lost(&self) -> Vec<String> {
         let mut lost = self.theirs.told();
         let front = self.desk.active();
         if front.as_ref().map(|app| app.pid) != Some(self.theirs.pid()) {
             lost.push(format!("in front is {:?}", front.map(|app| app.name)));
+        }
+        // It can have the front and the keys, and nobody sees it.
+        let windows = self.desk.windows();
+        let mut over = windows.iter().take_while(|window| window.pid != self.theirs.pid());
+        if let Some(window) = over.find(|window| window.is_ordinary()) {
+            lost.push(format!("over it lies a window of {:?}", window.owner));
         }
         if self.desk.pointer() != self.before.0 {
             lost.push(format!("the pointer is at {:?}", self.desk.pointer()));
@@ -498,9 +506,11 @@ async fn try_them(hands: Hands, own: OwnWindows, (home, env): (TempDir, Env), th
     chat.opens_and_ends(PATIENCE).expect("the chat opens");
     let theirs = Theirs::open();
     ends_with_us(theirs.pid() as u32);
-    // It is asked again and again: an app that starts in the background may not come to the front by itself.
+    // An app that starts in the background may not come to the front by itself. Only then it is asked, again and
+    // again: on macOS 26 one that was brought there from outside, with no click since, loses it to whatever opens next.
     let start = Instant::now();
-    while !theirs.is_there(Duration::from_millis(500)) {
+    let by_itself = theirs.is_there(BY_ITSELF);
+    while !by_itself && !theirs.is_there(Duration::from_millis(500)) {
         assert!(start.elapsed() < PATIENCE, "our window does not come to the front");
         desk.elements(theirs.pid()).set("AXFrontmost", Attribute::Flag(true));
     }

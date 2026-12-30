@@ -159,10 +159,12 @@ async fn no_word_of_it_all_is_in_the_diary() {
     world.touches.send(Touch::Yes).unwrap();
     world.ends(1).await;
     let diary = fs::read_to_string(diary(&world.home)).unwrap().to_lowercase();
+    // The kind is a word of Dardo's own, and not the one on the button.
+    let asks = "asks before it goes on (deletes, risk 1.00 >= 0.6)";
     let happened = [
         "version 1.2.3 starts",
         "thinks",
-        "asks before it goes on",
+        asks,
         "it may go on",
         "works",
         "error: unverified",
@@ -170,6 +172,8 @@ async fn no_word_of_it_all_is_in_the_diary() {
     for told in happened {
         assert!(diary.contains(told), "{told}: {diary}");
     }
+
+    let diary = diary.replace(asks, "");
     let said = "aubergine your bassoon arrives tomorrow delete cinnamon buy dulcimer strings online editor";
     for word in said.split(' ') {
         assert!(!diary.contains(word), "{word}: {diary}");

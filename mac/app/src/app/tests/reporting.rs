@@ -46,8 +46,11 @@ async fn the_button_on_the_card_opens_the_report_and_takes_the_card_away() {
     };
     assert_eq!(title, "It is gone.");
     let lines: Vec<&str> = text.lines().collect();
-    assert_eq!(lines[..2], ["What I tried", "1. Look in Downloads: no"]);
-    assert!(lines.contains(&"Dardo 1.2.3"), "{lines:?}");
+    assert_eq!(
+        lines[..3],
+        ["What it tried, in its words:", "1. Look in Downloads: no", ""]
+    );
+    assert!(lines[3].starts_with("Dardo 1.2.3, macOS "), "{lines:?}");
     assert_eq!((world.scene().failed, says(&world).as_deref()), (None, Some(READ_IT)));
 }
 
@@ -126,19 +129,19 @@ async fn what_is_for_them_alone_is_in_no_report() {
 #[tokio::test(flavor = "local")]
 async fn a_report_says_how_large_the_screen_is_and_whether_a_picture_ever_came() {
     let world = World::ready().await;
-    let last_line = async || {
+    let of_the_screen = async || {
         fails(&world).await;
         world.touch(Touch::Report).await;
         let (_, text) = reports(&world).pop().expect("a page");
-        text.lines().last().map(String::from)
+        text.lines().find(|line| line.starts_with("Screen")).map(String::from)
     };
     let none = "Screen 400 x 200 at 2x, one of 2, no picture yet";
-    assert_eq!(last_line().await.as_deref(), Some(none));
+    assert_eq!(of_the_screen().await.as_deref(), Some(none));
     world.see().await;
     let one = "Screen 400 x 200 at 2x, one of 2, picture 200 x 100";
-    assert_eq!(last_line().await.as_deref(), Some(one));
+    assert_eq!(of_the_screen().await.as_deref(), Some(one));
     world.another_session().await;
-    assert_eq!(last_line().await.as_deref(), Some(one), "it came before");
+    assert_eq!(of_the_screen().await.as_deref(), Some(one), "it came before");
 }
 
 #[tokio::test(flavor = "local")]
@@ -151,9 +154,40 @@ async fn they_can_ask_for_it_when_there_is_no_card() {
     let [(title, text)] = &reports(&world)[..] else {
         panic!("one page")
     };
-    assert_eq!(title, "It did not do what I asked");
-    assert!(text.starts_with("What it did\n1. "), "{text}");
+    assert_eq!(title, "Dragged: nothing changed");
+    assert!(text.contains("\n\nWhat it did, in 0.9 s:\n1. Dragged"), "{text}");
     assert!(!text.contains("move this"), "nobody is told what they asked for");
+}
+
+/// They say what went wrong, and the model tells it with what they had asked for.
+#[tokio::test(flavor = "local")]
+async fn what_they_say_went_wrong_stands_first() {
+    let world = World::ready().await;
+    for (at, said, line) in [
+        (20.0, "Reply to Grace.", "click 1 2"),
+        (60.0, "Now the music.", "press playpause"),
+    ] {
+        let mut order = over(at, said, "done");
+        order["did"] = json!([{"line": line, "how": "ok", "after_ms": 400, "kind": "button"}]);
+        world.say("order.ended", order).await;
+    }
+    let line = r#"report "It clicked Forward and not Reply." "Reply to a message" "reply to""#;
+    assert!(world.line(line).await);
+    let [(title, text)] = &reports(&world)[..] else {
+        panic!("one page")
+    };
+    assert_eq!(title, "It clicked Forward and not Reply.");
+    let lines: Vec<&str> = text.lines().collect();
+    assert_eq!(
+        lines[..4],
+        [
+            "I had asked, by voice: Reply to a message",
+            "",
+            "What it did, in 0.9 s:",
+            "1. Clicked a button"
+        ]
+    );
+    assert_eq!(says(&world).as_deref(), Some(READ_IT));
 }
 
 #[tokio::test(flavor = "local")]
@@ -271,7 +305,7 @@ async fn what_they_told_dardo_to_keep_is_not_in_it() {
         panic!("one page")
     };
     assert_eq!(title, "\"…\". \"…\".");
-    for theirs in ["doctor", "Marta", "hospital", "clinic"] {
+    for theirs in ["doctor", "Marta", "hospital", "clinic", "March"] {
         assert!(!text.contains(theirs), "{theirs}: {text}");
     }
 }

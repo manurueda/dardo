@@ -1,7 +1,7 @@
 //! What somebody says while the microphone is open, as a speech model writes
 //! it: some of it is an order, and much of it is not.
 
-use dardo_instant::{Intent, Last, Situation, recognize};
+use dardo_instant::{Intent, Last, Situation, by_name, recognize};
 use dardo_kernel::{Frame, Platform};
 use dardo_lines::itself::{Part, part_of};
 use dardo_lines::testing::line as command;
@@ -392,6 +392,50 @@ fn a_screenshot_is_one_that_the_user_keeps() {
             "Copia lo que hay en el portapapeles.",
         ],
     );
+}
+
+/// Whoever is to get it does not look on their desktop.
+#[test]
+fn a_screenshot_to_give_to_somebody_is_for_the_model() {
+    let said = [
+        "Dale un pantallazo.",
+        "Bueno, dale una captura de esto.",
+        "Dale otra captura de pantalla.",
+        "Pásale un pantallazo de esto.",
+        "Envíale una captura.",
+        "Mándale un screenshot.",
+        "Enséñale un pantallazo.",
+        "Sácale una captura.",
+        "Hazle un pantallazo.",
+        "Hazle una captura de pantalla, por favor.",
+        "Hazle un screenshot de esto.",
+        "Haz un pantallazo y dáselo.",
+        "Haz una captura para Ana.",
+        "Dáselo.",
+        "Pásaselo.",
+        "Give it a screenshot.",
+        "Give them a screenshot, please.",
+        "Show it a screenshot.",
+        "Send her a screenshot.",
+        "Pass it a screenshot of this.",
+        "Get him a screenshot.",
+        "Take a screenshot for Ana.",
+        "Take a screenshot and give it to them.",
+        "Give it to them.",
+        "Donne-lui une capture d’écran.",
+        "Fais-lui une capture d’écran.",
+        "Gib ihm einen Screenshot.",
+        "Mach ihm einen Screenshot.",
+        "Dagli uno screenshot.",
+        "Fagli uno screenshot.",
+        "Manda um print.",
+    ];
+    for overheard in [true, false] {
+        assert_for_the_model(Situation { overheard, ..LIVE }, &said);
+        for text in said {
+            assert_eq!(by_name(text, overheard), None, "{text:?}");
+        }
+    }
 }
 
 #[test]

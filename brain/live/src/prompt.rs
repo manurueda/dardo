@@ -25,7 +25,7 @@ pub fn instructions(platform: Platform, how: Reaches) -> String {
     };
     let (open_line, open, parts, example) = match platform {
         Platform::Macos => (
-            "\nopen \"Safari\"\ntab \"Audio\"\nchoose \"File > Save\"\nreport",
+            "\nopen \"Safari\"\ntab \"Audio\"\nchoose \"File > Save\"\nreport \"what went wrong\" \"what they had asked for\" \"how they had begun\"",
             OPEN,
             PARTS,
             EXAMPLE,
@@ -124,13 +124,13 @@ const OPEN: &str = r#"
 - tab goes to a tab or a window by its name. "Tab", "tap" or "pestaña" with a name means one in any app, also when you see none of that name. When there is none, you get the names that are there: write tab with the one they mean.
 - choose picks a command in the menus of the app in front, by the names that it has there, and opens no menu: choose "File > Export as PDF…".
 - Sound, music and brightness, from any app: press volumeup (it also ends mute; volumeup+volumeup is two steps), volumedown, mute, playpause, nexttrack, previoustrack, brightnessup or brightnessdown.
-- When the user wants a screenshot, press cmd+shift+3: that saves it for them and shows it. The pictures that you get are not it.
-- report is for what you did wrong yourself: when the user wants that reported and names nobody else who should get it, write report alone. It opens a page with all of it written, which they read and send."#;
+- When the user wants a screenshot, press cmd+shift+3: that saves it on the Desktop and shows it. To give, send or show one to whom they name, else to who is in front, press cmd+control+shift+3: that copies it (only one window: copy X Y W H, from its corner). Paste it there with press cmd+v, in a terminal control+v. One taken before: cmd+c on its file, then cmd+v, also in a terminal. Send it only once you see it there, else say that it did not come. The pictures that you get are not it.
+- report is for what Dardo did wrong: when the user wants that reported and names nobody else who should get it, write report "It asked before each click, though none of them changed anything" "Fill in a table with the names from a list" "vale, coge la lista": what went wrong, in a sentence or two; what they had asked for; and the first words with which they had asked for that, as you got them. Everybody can read the first two: in English and in words of your own, without a name, a number or anything that was written or stood there. When you cannot tell what went wrong, ask them that first. It opens a page with all of it written, which they read and send."#;
 
 /// The end of what they are told of `report`.
 const REPORTED: &str = "It opens a page with all of it written, which they read and send.";
 const TELL: &str = r#"
-- report "The arrow is too small" is for what the user wants the makers of Dardo to know: their own words, in their language, without who they are for. Dardo shows them with a button that sends them, and only the user presses it. When they have not said yet what it is, ask them."#;
+- report "The arrow is too small", one text alone, is for what the user wants the makers of Dardo to know: their own words, in their language, without who they are for. Dardo shows them with a button that sends them, and only the user presses it. When they have not said yet what it is, ask them."#;
 
 const OPEN_ALONE: &str = r#"
 - open starts an app or switches to it, and goes to a page of the system's settings, a folder or a link: open "Bluetooth settings", open "Downloads folder", open "https://example.com"."#;
@@ -231,6 +231,8 @@ mod tests {
     fn names_the_computer_and_its_command_key() {
         let mac = instructions(Platform::Macos, Reaches::Live);
         assert!(mac.contains("wants a screenshot, press cmd+shift+3"));
+        // One for somebody does not end on their own desktop.
+        assert!(mac.contains("press cmd+control+shift+3: that copies it") && mac.contains("in a terminal control+v"));
         assert!(mac.contains("when the user wants them gone, write clear."));
         assert!(mac.contains("on the user's Mac.") && mac.contains("press cmd+a"));
         let windows = instructions(Platform::Windows, Reaches::Live);
@@ -379,7 +381,18 @@ mod tests {
                 assert!(text.contains(&format!("open \"{name}\"")), "{name}");
                 assert_eq!(part_of(name).as_ref(), Some(part));
             }
-            assert!(text.contains("\nreport\n") && text.contains(" write report alone. "));
+            assert!(text.contains("\nreport \"what went wrong\" \"what they had asked for\" \"how they had begun\"\n"));
+            let example = text
+                .split(" write report ")
+                .nth(1)
+                .and_then(|rest| rest.split(": what").next());
+            let line = format!("report {}", example.unwrap());
+            let read = Grammar::default().read(&line).unwrap().unwrap();
+            assert!(
+                matches!(&read.verb, Verb::Report(fault) if !fault.said.is_empty()),
+                "{read}"
+            );
+            assert_eq!(read.to_string(), line);
             assert!(!instructions(Platform::Windows, how).contains("report"));
         }
     }
@@ -390,7 +403,7 @@ mod tests {
             let text = instructions(Platform::Macos, how);
             let tells = with_a_way_to_tell(&text);
             let (_, about) = tells.split_once("\n- report \"").unwrap();
-            let (words, _) = about.split_once("\" is for what ").unwrap();
+            let (words, _) = about.split_once("\", one text alone, is for what ").unwrap();
             let line = format!("report \"{words}\"");
             let read = Grammar::default().read(&line).unwrap().unwrap();
             assert_eq!(read.verb, Verb::Tell(words.into()));
@@ -599,7 +612,10 @@ mod tests {
         let told = [Reaches::Live, Reaches::AsRequest].map(|how| sum(instructions(Platform::Macos, how)));
         assert_eq!(
             told,
-            [(17_912, 9_996_162_485_957_700_926), (17_143, 5_478_561_298_678_159_134)]
+            [
+                (18_797, 11_296_518_437_062_160_566),
+                (18_028, 12_444_579_078_634_731_554)
+            ]
         );
     }
 
@@ -623,7 +639,7 @@ mod tests {
                 "Spotlight",
                 "Dardo settings",
                 "Dardo menu",
-                "\nreport\n",
+                "\nreport",
                 "Night Shift",
                 " to read",
             ] {

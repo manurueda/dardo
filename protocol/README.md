@@ -138,6 +138,11 @@ An app that can tell what is under a point or what has the keyboard says so in
 click, a Return or a text, and judges the line by what it hears. It waits up to 1.5 s
 for what is under a point: a click on what has no name may go out without a question.
 It types nothing where the app says that no text would take it (`takes_text`).
+Before the first half of a sentence that the user may not have finished it asks also
+whether what is typed there stays `unsent`: a program in a terminal shows its box, and
+only a Return sends what is in it. Then the user is asked before that Return, and not
+before the words. Say so only where you see such a box: another program may take each
+key at once.
 With `leads` it asks also where a link at that point leads (`link`) and which page
 that is on (`page`), to find out whether a press on it only shows a page. Only a
 rule in its code reads these two, and no model and no log ever gets them, since an
@@ -191,8 +196,10 @@ An app that shows what its user asked for says `orders` in its `capabilities`.
 It hears of each thing they ask for in its session when it begins, in
 `order.began`: their words, and since when. It hears of the same `at` again when
 the words change, and in `order.ended` once it is over: their words, what was done
-for it line by line, how it ended and why. A text that was typed is only counted,
-and so are words that may have a password in them. Two kinds of them are not worth
+for it line by line, how it ended and why. A line that the user was asked about has
+the question too, in `asked`: by which rule, what they said and after how long. A line
+for another app than the one of the order says which in `app`. A text
+that was typed is only counted, and so are words that may have a password in them. Two kinds of them are not worth
 a place on the screen once they are over: what was said to somebody else
 (`silent`), and what they said more of before anything was done for it (`went on`,
 with an empty `did`), because the next one has the words of both. What another

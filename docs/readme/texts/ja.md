@@ -71,12 +71,6 @@ Mac内で文字にします。声は外に出ません。
 ## say.title
 こんなことを頼めます
 
-## sayone.shows
-{{say.now.1}} {{say.now.1.does}}。{{say.find.1}} {{say.find.1.does}}。{{say.write.2}} {{say.write.2.does}}。{{say.long.1}} {{say.long.1.does}}。
-
-## saytwo.shows
-{{say.keep.2}} {{say.keep.2.does}}。{{say.pay.1}} {{say.pay.1.does}}。{{say.again.1}} {{say.again.1.does}}。{{say.stop.1}} {{say.stop.1.does}}。
-
 ## say.you
 こう言うと
 
@@ -591,6 +585,9 @@ Rustで書いた44MBのプログラム1つ。サーバーなし、アカウン�
 
 ## race.text
 [Glide](https://github.com/wrong-nebula/glide)も、Mac用のオープンなエージェントです。同じ14の小さな指示を、どちらにも3回ずつ出しました。モデルが要らないところでは、Glideのほうが速いです。クリックにGlideは0.03秒、Dardoは0.3秒かかります。これは私たち自身が測ったもので、測り方は[BENCHMARKS.md]({root}BENCHMARKS.md)（英語）にあります。
+
+## speed.more
+[ほかの数字](https://heydardo.com/benchmarks/)（英語）：Dardoがどのくらい正しくこなせるか、もっと小さいモデルでも足りるかを載せています。
 
 ## bad.title
 Dardoの弱いところ

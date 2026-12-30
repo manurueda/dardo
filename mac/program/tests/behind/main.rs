@@ -1,13 +1,14 @@
 //! Dardo works behind the window of the user, in apps and pages of our own: it opens an app, types, presses a button,
 //! sends a message, picks from a menu, drags, opens a second window, saves a file, and fills in a page and writes to a chat in a Chrome with a
 //! profile of its own. For each it says whether it was done, whether the pictures that the model gets show it, and
-//! whether the front, the pointer and the keys stayed with the user.
+//! whether the front, the pointer and the keys stayed with the user, and their window over the others.
 //!
 //! All of it is what the program runs, but for the model: that one knows nothing but its pictures, and finds what it
 //! needs by the colours in them.
 //!
 //! `DARDO_MAC=1 cargo test -p dardo-mac --test behind`, and with `DARDO_ONLY="a page,last window"` only what has one of
-//! these in its name.
+//! these in its name. What is done in the chat needs `opens an app` before it: a chat that opens says so too, and then
+//! the line has done more than it was asked.
 //!
 //! It needs the permissions of the app, for the terminal that runs it. A window of its own covers the screen and has the
 //! keys meanwhile, and as soon as somebody touches the mouse or the keyboard all of it closes.

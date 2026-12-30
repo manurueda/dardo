@@ -425,6 +425,8 @@ pub struct FakeDesk {
     on: Mutex<On>,
 }
 
+type Happens = Box<dyn FnOnce(&FakeDesk) + Send>;
+
 struct On {
     displays: Vec<Display>,
     pointer: Point,
@@ -442,6 +444,7 @@ struct On {
     visits: HashMap<i32, u32>,
     elements: HashMap<i32, Handle>,
     looks: usize,
+    then: Option<Happens>,
 }
 
 impl Default for FakeDesk {
@@ -467,6 +470,7 @@ impl Default for FakeDesk {
                 visits: HashMap::new(),
                 elements: HashMap::new(),
                 looks: 0,
+                then: None,
             }),
         }
     }
@@ -622,6 +626,11 @@ impl FakeDesk {
     pub fn looks(&self) -> usize {
         self.on().looks
     }
+
+    /// Happens when somebody has looked at the windows the next time: only a second look sees it.
+    pub fn after_a_look(&self, happens: impl FnOnce(&FakeDesk) + Send + 'static) {
+        self.on().then = Some(Box::new(happens));
+    }
 }
 
 impl Desk for FakeDesk {
@@ -636,7 +645,12 @@ impl Desk for FakeDesk {
     fn windows(&self) -> Vec<Window> {
         let mut on = self.on();
         on.looks += 1;
-        on.windows.clone()
+        let (windows, then) = (on.windows.clone(), on.then.take());
+        drop(on);
+        if let Some(happens) = then {
+            happens(self);
+        }
+        windows
     }
 
     fn hit(&self, at: Point) -> Option<u32> {

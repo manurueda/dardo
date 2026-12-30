@@ -303,6 +303,8 @@ pub struct App {
     pub stays_unsent: Cell<bool>,
     /// What became of a text that a line sent to a program in a terminal.
     pub unread: Cell<Option<Unread>>,
+    /// Such a program shows its box, and a text stays there until a Return.
+    pub has_a_box: Cell<bool>,
     /// How long a line takes, and then the screen to show what it did.
     pub takes: Cell<Duration>,
     pub draws_in: Cell<Duration>,
@@ -483,7 +485,10 @@ impl App {
                 };
                 if let Some(elements) = elements {
                     let is_cut = (data[self.cuts.get()] == true).then_some(true);
-                    let told = json!({"query_id": data["query_id"], "elements": elements, "truncated": is_cut});
+                    let unsent = (data["unsent"] == true && self.has_a_box.get()).then_some(true);
+                    let told = json!({
+                        "query_id": data["query_id"], "elements": elements, "truncated": is_cut, "unsent": unsent,
+                    });
                     self.place.client.listed(serde_json::from_value(told).unwrap());
                 }
             }
@@ -660,6 +665,7 @@ impl World {
             stays_behind: Cell::default(),
             alone: Cell::default(),
             unread: Cell::default(),
+            has_a_box: Cell::default(),
             takes: Cell::new(Duration::from_millis(5)),
             draws_in: Cell::default(),
             there: RefCell::default(),

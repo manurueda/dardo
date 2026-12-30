@@ -548,6 +548,31 @@ async fn the_brain_can_ask_whether_a_program_has_read_what_was_sent() {
     }
 }
 
+/// It hears of what has the keys as ever, and of the rest only when it asks and there is a box.
+#[tokio::test(flavor = "local")]
+async fn the_brain_can_ask_whether_a_text_stays_unsent() {
+    let mut world = World::new(|_| {});
+    let field = FakeElement::new("AXTextArea").of(TERMINAL).writing();
+    let app = FakeElement::new("AXApplication").of(TERMINAL);
+    let app = app.with("AXFocusedUIElement", Attribute::Element(field.clone()));
+    world.desk.open_app(TERMINAL, "Terminal", "com.apple.Terminal");
+    world.desk.open_window(2, TERMINAL, SCREEN);
+    world.desk.describe(TERMINAL, app);
+    world.seen().await;
+    let line = "─".repeat(40);
+    let boxed = format!("⏺ 1\n{line}\n❯ hi\n{line}\n  ⏸ manual");
+    for (shown, asks, unsent) in [
+        (&*boxed, true, Some(true)),
+        (&*boxed, false, None),
+        ("Overwrite it? (y/n)", true, None),
+    ] {
+        field.set("AXValue", Attribute::Text(shown.into()));
+        world.says(ev::AX_QUERY, json!({"query_id": "ax_1", "focus": true, "unsent": asks}));
+        let found = world.found().await;
+        assert_eq!((found.unsent, found.elements.len()), (unsent, 1), "{shown}");
+    }
+}
+
 #[tokio::test(flavor = "local")]
 async fn when_the_user_takes_over_everything_lets_go_until_the_brain_has_stopped() {
     let mut world = World::new(|_| {});

@@ -13,10 +13,10 @@ use tokio::time::timeout;
 
 use crate::asked_for::AskedFor;
 use crate::effect::{Effect, Effects};
-use crate::fields::{is_place, is_text_input, only_helps_to_write, takes_requests};
+use crate::fields::{is_text_input, only_helps_to_write, takes_requests};
 use crate::keys::{is_delete_key, is_focus_key};
 use crate::misread::Meant;
-use crate::one_yes::says_what_it_is;
+use crate::unseen::says_what_has_the_keys;
 use crate::words::{effects, mild_level};
 
 const LEVELS: u32 = 5;
@@ -84,6 +84,7 @@ pub(crate) async fn judge(case: &Case<'_>, decider: Option<&dyn Decider>, limit:
             }
         }
     };
+    let does = if does.is_empty() { case.let_go() } else { does };
     Risk { score, backend, does }
 }
 
@@ -101,14 +102,14 @@ impl Case<'_> {
         let (action, text) = self.words(meant.as_ref().map(|meant| &meant.on));
         let is_told = self.is_told();
         let judged = if is_told { &action } else { &text };
-        let mut does = match self.asked.effects() {
+        let mut does = match self.asked.named() {
             // It may be any of what they asked for. What they only spoke of,
             // such as "the payment of March", is nothing it does.
-            Some(asked) if !is_told => &effects(&action) | asked,
+            Some(asked) if !is_told => &effects(&action) | &asked,
             _ => effects(judged),
         };
-        // Whatever the words of the wish are.
-        if self.is_blind_return() {
+        // Whatever the words of the wish are. And a yes that names nothing goes for this one, too: it is the key that sends.
+        if self.is_unwatched() || self.is_blind_return() && self.asked.wants_it_sent() {
             does.insert(Effect::Sends);
         }
         // "Everyone can reply" has a word for it in its name.
@@ -130,14 +131,22 @@ impl Case<'_> {
         (does, level)
     }
 
-    /// A Return that comes by itself, with nobody there, and no app says what gets it. A window or a page does not, unless
-    /// it says whether it takes text.
+    /// A decider can find a line risky that no word says anything of. A yes lets that go, whatever it is.
+    fn let_go(&self) -> Effects {
+        match self.is_told() {
+            true => Effects::new(),
+            false => self.asked.let_go(),
+        }
+    }
+
+    /// It comes by itself, with nobody there.
+    fn is_unwatched(&self) -> bool {
+        self.asked.is_by_itself() && self.is_blind_return()
+    }
+
+    /// A Return, and no app says what gets it.
     fn is_blind_return(&self) -> bool {
-        let is_told = |on: &Arc<Element>| match is_place(on) {
-            true => on.takes_text.is_some(),
-            false => says_what_it_is(on),
-        };
-        self.asked.is_by_itself() && self.cmd.presses_return() && !self.elements.iter().any(is_told)
+        self.cmd.presses_return() && !self.elements.iter().any(|on| says_what_has_the_keys(on))
     }
 
     /// The line says what it does: to this element, with this app, by this

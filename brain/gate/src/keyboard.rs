@@ -14,6 +14,7 @@ use crate::fields::is_terminal;
 use crate::keys::Held;
 use crate::rules::Rules;
 use crate::typed_line::TypedLine;
+use crate::unseen::Stands;
 use crate::verdict::Verdict;
 
 /// The keys and buttons the lines of a session hold down, what they typed
@@ -134,9 +135,27 @@ impl Keyboard {
         self.draft.borrow().waits
     }
 
+    /// What the lines typed in this app and nobody sent. `None`: something else stands there, too, or nothing.
+    pub(crate) fn message(&self, app: &str) -> Option<String> {
+        let draft = self.draft.borrow();
+        let words = draft.words.as_ref().filter(|(there, _)| draft.waits && there == app);
+        words.map(|(_, words)| words.clone())
+    }
+
+    /// Whether a picture of their screen goes out with what is sent there.
+    pub(crate) fn shows_the_screen(&self, on: Option<&Element>) -> bool {
+        self.draft.borrow().shows_the_screen(on)
+    }
+
+    /// What of it could go out by a button that nobody can name.
+    pub(crate) fn stands(&self) -> Stands {
+        self.draft.borrow().stands
+    }
+
     /// The line that was to send what is written did not.
     pub(crate) fn keep_draft(&self) {
-        self.draft.borrow_mut().waits = true;
+        let mut draft = self.draft.borrow_mut();
+        (draft.waits, draft.stands) = (true, Stands::Message);
     }
 
     /// The line runs: what it types, into what, whether it sent something as the

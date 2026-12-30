@@ -247,6 +247,59 @@ async fn a_key_is_judged_by_what_has_the_keys_in_its_turn() {
     }
 }
 
+#[tokio::test(start_paused = true)]
+async fn who_sends_a_picture_of_the_screen_reads_that_it_is_one() {
+    let copy = "press cmd+control+shift+3";
+    let [picture, words] = ["a picture of your screen", "the message"].map(|what| format!("Send {what} to “Ana”?"));
+    for (lines, asked) in [
+        (
+            &[copy, "press cmd+v", "type \"Look at this\"", "press return"][..],
+            &[&picture][..],
+        ),
+        (&["copy 40 40 90 90", "press cmd+v", "press return"], &[&picture]),
+        (&[copy, "type \"Hello\"", "press return"], &[&words]),
+        // The next one has only words.
+        (
+            &[
+                copy,
+                "press cmd+v",
+                "press return",
+                "type \"And this?\"",
+                "press return",
+            ],
+            &[&picture, &words],
+        ),
+    ] {
+        let world = World::new(settings());
+        world.ring.push(screen(2, 0.0, None));
+        let message = element("AXTextArea", "Message to Ana");
+        world.hands.keys.replace(Some(message.into()));
+        on(&world, lines).await;
+        assert_eq!(world.user.asked.borrow().iter().collect::<Vec<_>>(), asked, "{lines:?}");
+    }
+}
+
+/// A Return behind it would send the words alone, and a look would say that nothing came.
+#[tokio::test(start_paused = true)]
+async fn a_picture_that_is_pasted_has_the_time_to_arrive() {
+    let copy = "press cmd+control+shift+3";
+    for (lines, is_waited_for) in [
+        (&[copy, "press cmd+v", "press return"][..], true),
+        (&["copy 40 40 90 90", "press cmd+v", "press return"], true),
+        // A text is there at once.
+        (&["press cmd+c", "press cmd+v", "press return"], false),
+        (&[copy, "type \"Hello\"", "press return"], false),
+    ] {
+        let world = World::new(settings());
+        world.ring.push(screen(2, 0.0, None));
+        let start = Instant::now();
+        let log = on(&world, lines).await;
+        assert_eq!(log.len(), 3, "{log:?}");
+        let has_waited = start.elapsed() >= Duration::from_millis(1500);
+        assert_eq!(has_waited, is_waited_for, "{lines:?} took {:?}", start.elapsed());
+    }
+}
+
 /// What has the keys, as its app tells it.
 fn keys(role: &str, takes_text: Option<bool>) -> Option<Arc<Element>> {
     let element = element(role, "Sign in");
@@ -519,6 +572,31 @@ async fn the_model_looks_once_before_anybody_pays_twice() {
         })
         .await;
     assert_eq!(world.hands.paid.borrow()[..], ["click 10 10"]);
+}
+
+/// Something was paid by a Return in this terminal. What they dictate there next presses nothing again. The same command
+/// does, and so does a yes while they want to pay.
+#[tokio::test(start_paused = true)]
+async fn what_is_only_written_is_no_second_payment() {
+    for (words, text, is_another) in [
+        ("did I pay the invoice?", "Did I pay the invoice?", false),
+        ("tell it to look at the invoice", "Look at the invoice.", false),
+        ("pay the invoice", "stripe payouts create --amount 20", true),
+        ("pay the invoice", "Yes, go on with it.", true),
+    ] {
+        let world = World::new(settings());
+        world.user.asked_for.replace(AskedFor::in_words(words));
+        let terminal = Element {
+            app: "com.mitchellh.ghostty".into(),
+            ..element("AXTextArea", "Terminal content area")
+        };
+        world.hands.keys.replace(Some(Arc::new(terminal)));
+        world.hands.may_be_paid.set(true);
+        let log = on(&world, &[&format!("type \"{text}\""), "press return"]).await;
+        assert!(log[0].contains("(ok"), "{log:?}");
+        assert_eq!(log[1].contains("you have pressed this already"), is_another, "{log:?}");
+        assert_eq!(log[1].contains("(ok"), !is_another, "{log:?}");
+    }
 }
 
 #[tokio::test(start_paused = true)]
@@ -1010,6 +1088,44 @@ async fn what_they_let_go_is_no_other_button_of_a_window_that_has_moved() {
     let (log, ()) = join(on(&world, &["click 420 320"]), moves).await;
     assert_eq!(log, ["click 420 320 (error: stale_target)"]);
     assert_eq!(world.user.asked.borrow().len(), 1);
+}
+
+/// Nobody could name it when it was planned, for its page had not opened yet. By its turn it may have a name, and what it
+/// is called decides whether they are asked.
+#[tokio::test(start_paused = true)]
+async fn a_place_without_a_name_is_looked_at_again_before_anybody_is_asked() {
+    let (link, send) = (element("AXLink", "Theatre"), element("AXButton", "Send"));
+    let nobody_knows = "Press something that may send?";
+    for (sends, words, by_then, looks, asked) in [
+        (false, "send Ana the photo", None, 2, &[nobody_knows][..]),
+        (
+            false,
+            "send Ana the photo",
+            Some(element("AXButton", "")),
+            2,
+            &[nobody_knows],
+        ),
+        (false, "send Ana the photo", Some(link.clone()), 2, &[]),
+        (false, "send Ana the photo", Some(send), 2, &["Send it?"]),
+        // Nobody would be asked, so nobody looks.
+        (true, "send Ana the photo", Some(link.clone()), 1, &[]),
+        (false, "open the photo", Some(link), 1, &[]),
+    ] {
+        let mut world = World::new(settings());
+        world.may.sends = sends;
+        world.user.asked_for.replace(AskedFor::in_words(words));
+        let what = format!("{words}, {sends}, {by_then:?}");
+        // The model reads what it was.
+        let name = by_then.as_ref().filter(|_| looks > 1).map_or("", |there| &there.title);
+        let ran = match name {
+            "" => "click 10 10 (ok)".into(),
+            name => format!("click 10 10 on \"{name}\" (ok)"),
+        };
+        world.hands.comes_there.replace(by_then.map(Arc::new));
+        assert_eq!(on(&world, &["click 10 10"]).await, [ran], "{what}");
+        assert_eq!(*world.user.asked.borrow(), asked, "{what}");
+        assert_eq!(world.hands.asked_there.get(), looks, "{what}");
+    }
 }
 
 /// They think for an hour, and something else may be there by then.

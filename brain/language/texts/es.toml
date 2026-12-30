@@ -1477,6 +1477,10 @@ send_money = "Envío el dinero"
 send_written = "Envío lo escrito en {field}"
 # en: Publish it
 publish = "Lo publico"
+# en: Send a picture of your screen
+send_screen = "Envío una captura de tu pantalla"
+# en: Send a picture of your screen to {who}
+send_screen_to = "Envío una captura de tu pantalla a {who}"
 
 # en: Run {command}
 run = "Ejecuto {command}"

@@ -6,7 +6,7 @@ use std::fmt;
 use dardo_kernel::Look;
 use dardo_lines::verb_of;
 use dardo_planner::line_on;
-use dardo_protocol::brain::{By, End, Order, OrderBegan, OrderLine};
+use dardo_protocol::brain::{By, End, Order, OrderBegan, OrderLine, Question};
 use serde::{Deserialize, Serialize};
 
 use crate::{Early, Moment, kept};
@@ -83,6 +83,12 @@ pub struct Did {
     /// What it acted on, as its app calls it.
     #[serde(skip_serializing_if = "Option::is_none")]
     on: Option<String>,
+    /// See [`OrderLine::kind`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    kind: Option<String>,
+    /// See [`OrderLine::app`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    app: Option<String>,
     how: String,
     /// When that was known, in milliseconds after [`Entry::at`].
     ms: i64,
@@ -92,6 +98,9 @@ pub struct Did {
     /// How the screen took it, each time that somebody waited for that.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     looks: Vec<Look>,
+    /// See [`OrderLine::asked`].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    asked: Vec<Question>,
 }
 
 impl Entry {
@@ -143,10 +152,13 @@ impl From<Entry> for Order {
             line: did.line,
             wrote: did.wrote,
             on: did.on,
+            kind: did.kind,
+            app: did.app,
             how: did.how,
             // What was done while they still talked was there at once, for them.
             after_ms: did.ms.max(0),
             seen: did.seen,
+            asked: did.asked,
         };
         // They may have said more of it since the app heard that it began.
         let began = entry.early.as_ref().map_or(0, |early| early.began);
@@ -171,10 +183,13 @@ impl Did {
             line: kept::line(line),
             wrote: None,
             on: on.map(kept::on),
+            kind: None,
+            app: None,
             how: OrderLine::OK.into(),
             ms,
             seen: None,
             looks: vec![],
+            asked: vec![],
         }
     }
 
@@ -183,10 +198,13 @@ impl Did {
             line: kept::line(line),
             wrote: None,
             on: None,
+            kind: None,
+            app: None,
             how: kept::how(line, why),
             ms,
             seen: None,
             looks: vec![],
+            asked: vec![],
         }
     }
 
@@ -203,6 +221,27 @@ impl Did {
             wrote: line.map(kept::line),
             ..self
         }
+    }
+
+    /// `kind`: of what it acted on, or was to.
+    pub fn on_a(self, kind: Option<&str>) -> Did {
+        Did {
+            kind: kind.map(kept::on),
+            ..self
+        }
+    }
+
+    /// `app`: the one it was for, when that is not the app of the order.
+    pub fn in_app(self, app: Option<&str>) -> Did {
+        Did {
+            app: app.map(kept::on),
+            ..self
+        }
+    }
+
+    /// The user was asked this about it.
+    pub fn asked(self, asked: Vec<Question>) -> Did {
+        Did { asked, ..self }
     }
 
     /// Nothing on the screen changed after it.
@@ -263,7 +302,10 @@ impl fmt::Display for Did {
 
 #[cfg(test)]
 mod tests {
+    use dardo_protocol::brain::{Answer, Asks};
+
     use super::*;
+    use crate::question;
 
     const LINE: &str = concat!(
         r#"{"at":"2026-12-23T00:41:07.123+01:00","said":"tell Ada that I am late","by":"voice","app":"Mail","#,
@@ -328,6 +370,42 @@ mod tests {
             ("open the budget", Some("Claude Code"))
         );
         assert_eq!(Order::from(entry).who, began.who);
+    }
+
+    #[test]
+    fn a_line_has_what_they_were_asked_about_it() {
+        let asked = Question {
+            answer: Answer::Yes,
+            took_ms: 20_700,
+            ..question(
+                "click 325 191",
+                Asks::First,
+                "risk 0.75 >= 0.6",
+                vec!["deletes".into()],
+                "¿Pulso eso?",
+            )
+        };
+        let click = Did::ran("click 325 191", None, 22_400)
+            .on_a(Some("button"))
+            .in_app(Some("Notes"));
+        let click = click.asked(vec![asked.clone()]);
+        let kept = serde_json::to_string(&click).unwrap();
+        let expected = concat!(
+            r#"{"line":"click 325 191","kind":"button","app":"Notes","how":"ok","ms":22400,"asked":[{"how":"first","rule":"risk 0.75 >= 0.6","#,
+            r#""does":["deletes"],"says":"¿Pulso eso?","answer":"yes","took_ms":20700}]}"#
+        );
+        assert_eq!(kept, expected);
+        assert_eq!(serde_json::from_str::<Did>(&kept).unwrap(), click);
+        let order = Order::from(Entry {
+            did: vec![click],
+            ..entry()
+        });
+        let line = &order.did[0];
+        assert_eq!(
+            (line.kind.as_deref(), line.app.as_deref(), &line.asked[..]),
+            (Some("button"), Some("Notes"), &[asked][..]),
+            "the app hears of it"
+        );
     }
 
     #[test]
@@ -404,11 +482,9 @@ mod tests {
         });
         let line = |line: &str, how: &str, after_ms: i64| OrderLine {
             line: line.into(),
-            wrote: None,
-            on: None,
             how: how.into(),
             after_ms,
-            seen: None,
+            ..OrderLine::default()
         };
         let click = OrderLine {
             wrote: Some("click @\"Reply\"".into()),

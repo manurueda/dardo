@@ -115,7 +115,7 @@ impl App {
             Came::Unreadable => shown.cannot_be_read,
         };
         let what = texts.writing.sentences(why, shown.still_works);
-        self.show_failure(what.clone(), tried);
+        self.show_failure(what.clone(), tried, false);
         (self.awaited, self.unseen) = (None, Some(what));
     }
 

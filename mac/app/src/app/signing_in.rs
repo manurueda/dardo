@@ -23,7 +23,7 @@ impl App {
     }
 
     fn shows_to_sign_in(&mut self, card: SignedOut, tried: Vec<String>) {
-        self.evidence().fails(&card.says, &tried);
+        self.evidence().fails(&card.says, &tried, false);
         self.reads(&card.says);
         self.show.signed_out(card.says.clone(), tried);
         self.signed_out = Some(card);

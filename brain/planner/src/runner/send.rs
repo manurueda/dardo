@@ -33,6 +33,9 @@ use crate::unread::why_unread;
 /// longer.
 const FIELD_COMES_WITHIN: f64 = 1.0;
 const LOOKS_EVERY: Duration = Duration::from_millis(50);
+/// How long a picture may take to be where it was pasted. Claude Code starts a program of macOS twice for it, and on a
+/// busy Mac one start took half a second. Whoever looks before says that nothing came, or sends the words without it.
+const A_PICTURE_COMES_WITHIN: Duration = Duration::from_millis(1500);
 /// How long an app may take to say that a field has the keys which the click before the text has opened, in seconds.
 /// The drawing programs in a browser have such fields. A look of the model takes four times as long and more.
 const TELLS_OF_IT_WITHIN: f64 = 0.3;
@@ -207,6 +210,10 @@ impl Runner {
             };
             match hands.run(line).await {
                 Ok(ran) => {
+                    let is_a_picture = gate.pastes_a_picture(cmd, verdict.target.as_deref());
+                    if is_a_picture && !self.parts.settings.dry_run() {
+                        sleep(A_PICTURE_COMES_WITHIN).await;
+                    }
                     if self.is_greyed_out(cmd, &verdict, frame).await {
                         return Err(Miss::DidNothing(greyed_out(&verdict)));
                     }
@@ -256,7 +263,8 @@ impl Runner {
 
     /// When a line was checked, the ones before it were still to run. In its turn
     /// the app can say where the keys are, or what is there in a window of Dardo,
-    /// and it is checked again. A text that nothing there takes is refused.
+    /// and it is checked again. So is a press that nobody could name, before anybody
+    /// is asked about it. A text that nothing there takes is refused.
     async fn checked_now(
         &self,
         cmd: &Command,
@@ -277,6 +285,12 @@ impl Runner {
             vec![focused]
         } else if checked.own {
             self.there(&planned.places, frame).await
+        } else if self.parts.gate.wants_a_name(cmd, &checked) {
+            let there = self.there(&planned.places, frame).await;
+            if there.iter().all(|on| on.name().is_empty()) {
+                return Ok(checked);
+            }
+            there
         } else {
             return Ok(checked);
         };
@@ -418,9 +432,10 @@ impl Runner {
     }
 
     /// A page that takes its time looks as if nobody had pressed its button.
+    /// What is only written there presses nothing again.
     async fn pays_once(&self, cmd: &Command, checked: Verdict) -> Result<Verdict, Refusal> {
-        let hands = &self.parts.hands;
-        match checked.target.as_deref() {
+        let Parts { gate, hands, .. } = &self.parts;
+        match checked.target.as_deref().filter(|_| !gate.is_only_words(cmd, &checked)) {
             Some(on) if hands.may_be_paid_by(on, checked.may_pay()).await => Err(refusal::may_be_paid(&cmd.written)),
             _ => Ok(checked),
         }

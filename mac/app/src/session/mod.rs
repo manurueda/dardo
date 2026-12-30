@@ -25,7 +25,7 @@ use std::time::{Duration, Instant};
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
 use dardo_eyes::{Lost, Scope, Seen, clicked, typing};
-use dardo_hands::{Hands, MenuCommand, Stops, command, commands};
+use dardo_hands::{Hands, MenuCommand, Stops, command, commands, stays_unsent};
 use dardo_kernel::connection::Message;
 use dardo_kernel::job::{off_thread, unless, wait_until};
 use dardo_kernel::wire::Wire;
@@ -54,6 +54,7 @@ pub use self::screen::Shows;
 pub use self::told::On;
 pub use self::told::{Sees, Showing, Told};
 use self::worker::Worker;
+use crate::report::without_names;
 
 /// How often the brain hears about the Mac.
 const REPORTS: Duration = Duration::from_millis(500);
@@ -103,6 +104,8 @@ pub struct Session {
     task: RefCell<Option<Value>>,
     /// What the user has to say yes or no to.
     question: RefCell<Option<String>>,
+    /// The rule for which it asks about the last line that somebody has to answer for, and the name of that line.
+    rule: RefCell<Option<(String, String)>>,
     /// That is no yes or no, but something that only they can do.
     is_theirs: Cell<bool>,
     /// When the last one of those was over.
@@ -146,6 +149,7 @@ impl Session {
             they_look: Cell::default(),
             task: RefCell::default(),
             question: RefCell::default(),
+            rule: RefCell::default(),
             is_theirs: Cell::default(),
             theirs_ended: Cell::default(),
             payment: RefCell::default(),
@@ -329,7 +333,12 @@ impl Session {
             }
             match (query.unread, query.focus, query.at, query.opens) {
                 (Some(true), ..) => (found.unread, found.read) = self.unread().await.unwrap_or_default(),
-                (_, Some(true), ..) => found.elements.extend(self.focused().await.map(Typing::element)),
+                (_, Some(true), ..) => {
+                    found.elements.extend(self.focused().await.map(Typing::element));
+                    if query.unsent == Some(true) {
+                        found.unsent = self.unsent().await;
+                    }
+                }
                 (_, _, Some(at), _) => {
                     let leads = query.leads == Some(true);
                     found.elements.extend(self.under(at, leads).await);
@@ -460,6 +469,18 @@ impl Session {
         off_thread(move || Typing::find(&desk, scope)).await
     }
 
+    /// Whether what is typed now stays unsent, in the box of a program in a terminal. `None`: nobody can say.
+    async fn unsent(&self) -> Option<bool> {
+        let desk = self.devices.desk.clone();
+        let scope = self.scope()?;
+        off_thread(move || {
+            typing(&desk, scope)
+                .filter(|app| stays_unsent(&*desk, *app))
+                .map(|_| true)
+        })
+        .await
+    }
+
     /// What became of the text that a line sent last to a program in a terminal,
     /// and whether it is sure to have been read.
     async fn unread(&self) -> Option<(Option<Unread>, Option<bool>)> {
@@ -584,6 +605,12 @@ impl Session {
                 } else {
                     let within = Duration::try_from_secs_f64(request.countdown_s).unwrap_or_default();
                     let has_no_end = is_theirs || pays.is_some() && !by_itself;
+                    let rule = self
+                        .rule
+                        .take()
+                        .filter(|(line, _)| request.cmd_id.as_ref() == Some(line));
+                    let does = request.does.unwrap_or_default();
+                    let why: Vec<String> = does.into_iter().chain(rule.map(|(_, rule)| rule)).collect();
                     Told::Asks {
                         about: request.summary,
                         language: request.language,
@@ -592,6 +619,7 @@ impl Session {
                         is_theirs,
                         pays,
                         message: request.message.map(Box::new),
+                        why: (!why.is_empty()).then(|| why.join(", ")),
                     }
                 }
             }
@@ -629,6 +657,11 @@ impl Session {
             BrainEvent::SafetyFinished(check) => match check.outcome {
                 Some(SafetyOutcome::Block) => Told::GivesUp(check.reason),
                 _ if check.withdrawn == Some(true) => Told::GivesUp(None),
+                Some(SafetyOutcome::Confirm) => {
+                    let rule = without_names(&check.reason.unwrap_or_default());
+                    self.rule.replace(Some((check.cmd_id, rule)));
+                    return;
+                }
                 _ => return,
             },
             BrainEvent::InkDraw(ink) => {

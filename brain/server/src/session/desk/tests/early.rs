@@ -257,6 +257,30 @@ async fn what_waits_goes_to_no_other_window() {
     }
 }
 
+/// They see the words in the box of a program in a terminal, and then they are asked whether they may go.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_stays_in_a_box_is_written_before_they_are_asked() {
+    for has_a_box in [true, false] {
+        let talk = Talk::with(&["undo"]);
+        let Talk { world, desk, list } = &talk;
+        let mut terminal = named("AXTextArea", "shell");
+        terminal["app"] = "com.apple.Terminal".into();
+        world.app.focused.replace(Some(terminal));
+        world.app.has_a_box.set(has_a_box);
+        world.place.client.did(Last::wrote(world.place.clock.now()));
+        desk.tell(heard(WRITES_AND_SENDS, false));
+        sleep(Duration::from_millis(1)).await;
+        desk.works_for(Some(TYPED));
+        list.2.set(Looked::Last);
+        let sent = desk.order(WRITES_AND_SENDS).unwrap().run.await;
+        assert!(matches!(sent, Ordered::Done(_)), "{sent:?}");
+        assert_eq!(world.app.lines(), ["type \"llego tarde\"", "press return"]);
+        let [asked, ran] = ["confirm.request", "computer.commands"].map(|kind| world.app.heard(kind));
+        let about = |at: usize| asked[0]["cmd_id"] == ran[at]["cmds"][0]["cmd_id"];
+        assert_eq!((asked.len(), about(0), about(1)), (1, !has_a_box, has_a_box));
+    }
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn nothing_is_typed_when_they_go_on_while_the_app_looks_for_the_field() {
     let Talk { world, desk, list } = Talk::with(&["undo"]);

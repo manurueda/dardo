@@ -25,7 +25,9 @@ const GLANCE: Duration = Duration::from_millis(600);
 const CLOSE: u64 = 16;
 
 /// The words after these are for an app or for the user: an @ there is an @.
-const TEXT_VERBS: [&str; 9] = ["type", "say", "done", "note", "task", "open", "tab", "choose", "answer"];
+const TEXT_VERBS: [&str; 10] = [
+    "type", "say", "done", "note", "task", "open", "tab", "choose", "answer", "report",
+];
 
 /// Text in quotes, which stays as it is, or a target.
 static QUOTES_AND_TARGETS: LazyLock<Regex> = LazyLock::new(|| {

@@ -232,7 +232,7 @@ impl<T: Fn() -> Option<Rc<Turn>>> Asks<'_, T> {
             }
             Ok(format!("{begun}, and Dardo asks them before each message of it"))
         };
-        if asks_first || AskedFor::in_words(deed(&wish)).may_cost() || is_a_terminal(place, app).await {
+        if asks_first || AskedFor::in_words(deed(&wish)).orders_to_pay() || is_a_terminal(place, app).await {
             return asks_each(wish, message, true);
         }
         // The same line once more, or with another number of theirs in it: that is no message more.
@@ -339,7 +339,7 @@ impl<T: Fn() -> Option<Rc<Turn>>> Asks<'_, T> {
         };
         let turn = (self.turn)().ok_or(BUSY)?;
         let again = asks.summary.clone();
-        let is_yes = agreed::says_yes(place, &turn, asks, again).await;
+        let is_yes = agreed::says_yes(place, &turn, "every", asks, again).await;
         Ok(Some(is_yes.ok_or(SOMETHING_ELSE)?))
     }
 }
@@ -932,7 +932,7 @@ impl Turns<'_> {
         let noes = place.client.noes();
         repeats.change(|all| all.acts(Some(&one.id)));
         let again = asks.summary.clone();
-        let is_yes = agreed::says_yes(place, &turn, asks, again).await;
+        let is_yes = agreed::says_yes(place, &turn, "every", asks, again).await;
         repeats.change(|all| all.acts(None));
         match is_yes {
             Some(true) => repeats.change(|all| all.agrees(&one.id, message.clone())),

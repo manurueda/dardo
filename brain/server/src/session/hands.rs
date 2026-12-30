@@ -27,7 +27,7 @@ use super::paying::Paying;
 use super::repeating::{Answer, TAKES_ITS_TIME};
 use super::reported::name;
 use super::terms::{Terms, is_app_name};
-use super::trace::Trace;
+use super::trace::{Asking, Trace};
 use super::workplace::acts_on_an_app;
 
 /// How long an app may take to move the keys after a click, a Tab or a
@@ -143,8 +143,9 @@ impl RunHands {
         })
     }
 
-    /// What it types where a password, a card or a code belongs stays out of the record.
-    fn hides_what_it_types(&self, cmd: &Command, verdict: &Verdict) {
+    /// What the line is on. What it types where a password, a card or a code belongs stays out of the record.
+    fn notes(&self, cmd: &Command, verdict: &Verdict) {
+        self.trace.is_on(verdict.target.as_deref());
         let writes = cmd.typed().is_some() || !cmd.keys().is_empty();
         match verdict.target.as_deref().filter(|_| writes) {
             Some(target) if is_password(target) => self.trace.hides_words(),
@@ -274,6 +275,7 @@ impl Hands for RunHands {
         let (target, frame_seq) = (acts.then(|| place(cmd)).flatten(), frame.seq as u32);
         self.line.set(id);
         self.written.replace(cmd.to_string());
+        self.trace.is_for(if acts { self.app() } else { None });
         self.previewed.set(target.is_some());
         self.at.set(target.map(|(x, y)| AxPlace { x, y, frame_seq }));
         if let Some(one_yes) = self.asked.one_yes() {
@@ -396,7 +398,8 @@ impl Confirm for RunHands {
             .with_a_payment(self.asked.may_be_paid())
             .with_another_try(self.asked.was_refused())
             .after_a_payment(self.asked.can_be_tried_again())
-            .in_doubt(self.asked.is_in_doubt());
+            .in_doubt(self.asked.is_in_doubt())
+            .let_go_unseen(self.asked.lets_unseen());
         match self.asked.is_on_their_list() {
             Some(is_on_it) => asked
                 .with_a_list(is_on_it)
@@ -411,7 +414,7 @@ impl Confirm for RunHands {
     }
 
     fn decided(&self, cmd: &Command, verdict: &Verdict) {
-        self.hides_what_it_types(cmd, verdict);
+        self.notes(cmd, verdict);
         let sends = cmd.presses_return() || verdict.is_a_message();
         self.is_a_message.set(sends && verdict.sends_to_somebody());
         let finished = SafetyEvent {
@@ -463,8 +466,8 @@ impl Confirm for RunHands {
             let reply = match self.asked.has_let_go(&line) && goes_twice {
                 true => Reply::Yes,
                 false => {
-                    let (since, id) = (self.clock.now(), self.line.get());
-                    self.trace.asks(&ask.summary);
+                    let id = self.line.get();
+                    self.trace.asks(Asking::of_the_gate(&self.written.borrow(), &ask));
                     let gone = self.leaves(ask.on);
                     let words = Wording {
                         summary: ask.summary,
@@ -482,7 +485,7 @@ impl Confirm for RunHands {
                     let reply = self.client.asks(Some(id), says, silence, money, does, gone);
                     let reply = reply.await;
                     self.asked.asks_of_the_next(false);
-                    self.trace.waited(self.clock.now() - since);
+                    self.trace.answered(Some(&reply));
                     reply
                 }
             };
@@ -506,8 +509,13 @@ impl Confirm for RunHands {
     }
 
     fn in_front(&self) -> LocalBoxFuture<'_, Option<Vec<Element>>> {
+        // All that some apps tell is the bar of their window, and its buttons have no name.
+        let tells = |on: &Element| on.kind() != "button" || !on.title.is_empty() || !on.label.is_empty();
         match self.terms.can("ax.query") {
-            true => Box::pin(self.client.in_front(TELLS_WITHIN)),
+            true => Box::pin(async move {
+                let listed = self.client.in_front(TELLS_WITHIN).await;
+                listed.filter(|listed| listed.iter().any(tells))
+            }),
             false => Box::pin(ready(None)),
         }
     }
@@ -518,6 +526,10 @@ impl Confirm for RunHands {
 
     fn looked_at(&self, does: &Effects, for_good: &Effects) {
         self.asked.looked_at(does, for_good);
+    }
+
+    fn lets_unseen_go(&self) {
+        self.asked.lets_unseen_go();
     }
 
     fn app(&self) -> Option<String> {
@@ -547,6 +559,10 @@ impl Confirm for RunHands {
         self.asked.looked_for_a_word()
     }
 
+    fn stays_unsent(&self) -> LocalBoxFuture<'_, bool> {
+        Box::pin(async { self.terms.can("ax.focus") && self.client.stays_unsent(NAMES_WITHIN).await })
+    }
+
     fn at_theirs(&self) -> LocalBoxFuture<'_, (String, u32)> {
         Box::pin(async {
             let app = self.keys().await.map_or_else(String::new, |on| on.app.clone());
@@ -573,7 +589,7 @@ impl Confirm for RunHands {
     }
 
     fn holds_back(&self, cmd: &Command, verdict: &Verdict) {
-        self.hides_what_it_types(cmd, verdict);
+        self.notes(cmd, verdict);
     }
 }
 

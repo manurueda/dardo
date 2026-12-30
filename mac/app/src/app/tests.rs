@@ -3258,18 +3258,26 @@ async fn announce(world: &World, id: &str) {
 async fn ultra_fast_nobody_counts_down() {
     let world = World::ready().await;
     world.change(|settings| settings.ultra_fast = true).await;
+    world.label("Working").await;
+    // The brain says so before each of them, and no light may flash for what goes on at once.
+    world.label("Waiting for you").await;
+    let is_at = || (world.scene().pill, world.view().status());
+    assert_eq!(is_at(), ("Working".into(), Status::Working));
     announce(&world, "q1").await;
     assert_eq!(
         (answers(&world), world.scene().notice),
         (vec![("q1".into(), true)], None)
     );
+    assert_eq!(is_at(), ("Working".into(), Status::Working));
     // What waits for a yes still does.
+    world.label("Waiting for you").await;
     let question = json!({"confirm_id": "q2", "summary": "Pay $41.20?", "countdown_s": 60.0});
     world.say("confirm.request", question).await;
     assert_eq!(
         (answers(&world), world.scene().asks.as_deref()),
         (vec![], Some("Pay $41.20?"))
     );
+    assert_eq!(is_at(), ("Pay $41.20?".into(), Status::Asking));
 }
 
 /// Nobody else can do it, whatever they chose for the rest: they tick it, say so, or leave it.

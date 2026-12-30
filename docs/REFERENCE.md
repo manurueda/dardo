@@ -216,8 +216,8 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
 - **When it leaves something.** What sounds as if you said it to somebody else in the room, Dardo
   leaves. Under your words you then read “I did nothing with that.”, so you see when it heard one
   wrong. That is for four words or more.
-- **“Report this”** opens an issue on GitHub about what did not work, already written. You
-  read it there, and send it yourself or not.
+- **“Report this”** opens an issue on GitHub about what did not work, already written. Say
+  what went wrong, and that stands first. You read it there, and send it yourself or not.
 - **What is wrong with it.** “Tell Dardo that the arrow is too small” puts that sentence beside your
   pointer, with one button. It goes to those who make Dardo when you press it, and not before.
 
@@ -284,8 +284,9 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
 They are under **Privacy** in the settings. What they keep never leaves your Mac.
 
 - **Keep what I ask, what came of it and small pictures, for 14 days.** `record.jsonl` in `~/.dardo`
-  then has a line for each order: your words, the app in front, what was done, what came of it and
-  how long that took. `dardo tried` finds in it what did not work. The folder `pictures` beside it
+  then has a line for each order: your words, the app in front, what was done, what you were asked
+  about it and said to that, what came of it and how long that took. `dardo tried` finds in it what
+  did not work. The folder `pictures` beside it
   has small pictures of the screen, for the history: one for each app, page or tab that Dardo went
   to, and at most six for an order. When Dardo typed something, or you spoke of a password, a key or a
   code, the line has only the number of letters, and there is no picture. The number of a card and
@@ -350,10 +351,17 @@ any other, and so does a number that stands in the text of a page.
 
 ### “Report this”
 
-“Report this” opens a page of GitHub that everybody can read once you send it. It says what was
-tried and what came of it, the app, its version and that of your macOS. What you asked for and what
-was typed is not in it. Names in quotes, addresses, what you told Dardo to remember and what is on
-your list are left out. Dardo says in its own words what went wrong, and some of that can stand there:
+“Report this” opens a page of GitHub that everybody can read once you send it. Say what went wrong
+with it: “report this, you clicked the wrong button”. The page begins with that, and with what you had
+asked for, in a sentence or two that the model writes in English. Then come the steps of the whole job,
+with the app, the kind of thing and what came of each. Where Dardo asked you something, the rule is there
+that made it ask, with what you said and after how long. The last lines say with what: the versions of
+Dardo and macOS, your screen, your language, who thinks and how Dardo works for you.
+
+Your words are not in it as you said them, and no text that was typed. Names in quotes, names with a
+capital, numbers, addresses, the titles of tabs and windows, the words you added in the settings, what
+you told Dardo to remember and what is on your list are left out. The names of apps stay. A name in
+small letters can still stand in what the model wrote, and so can one in a language without capitals:
 read it before you send it.
 
 ## What waits for your yes
@@ -367,12 +375,20 @@ on waiting. Take your time to find your card: this question does not end by itse
 gone by then, Dardo pays nothing and says so. When it costs something else, it asks again. It says
 “Paid” only once the page shows that the shop has the order.
 
+Speaking of money is no payment. What you bought, what something costs, and words for a chat, a mail, a
+note or an agent in your terminal go their usual way. That agent has to ask you itself before it pays.
+A button that agrees to something, orders it or signs it waits for “yes, pay” all the same, and so does
+any other beside a price. Once you ask Dardo to buy or to pay something, whatever may be the payment
+waits for it, with a price in sight or without one.
+
 ### Three switches
 
 Under **Before it acts** they say what it does without asking you:
 
 - **Send messages** is on. Turn it off, and it asks each time before it sends something, also when you
-  told it to. What goes out again and again asks once, when it begins, with this on or off.
+  told it to. A button without a name may send, too: it asks about the first one when something is there
+  that could go out, such as a text that is not sent yet, and again once it has written another message.
+  What goes out again and again asks once, when it begins, with this on or off.
 - **Pay** is off. Turn it on, and what you asked it to pay or buy needs no yes. You always have three
   seconds to say “cancel”, or more if you chose more. Money you never spoke of still waits for “yes, pay”,
   and so does a second payment when Dardo can't tell whether the first one went through.

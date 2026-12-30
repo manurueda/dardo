@@ -54,6 +54,20 @@ mod settings {
         }
     }
 
+    /// What they call their windows for a second, each name once in a row: a page may turn back.
+    fn titles(desk: &dyn Desk) -> Vec<String> {
+        let mut all = vec![];
+        for _ in 0..100 {
+            for settings in &NSRunningApplication::runningApplicationsWithBundleIdentifier(ns_string!(SETTINGS)) {
+                let windows = desk.elements(settings.processIdentifier()).windows();
+                all.extend(windows.iter().filter_map(|window| window.text("AXTitle")));
+            }
+            all.dedup();
+            thread::sleep(Duration::from_millis(10));
+        }
+        all
+    }
+
     pub fn try_all() {
         let desk: Arc<dyn Desk> = Arc::new(Mac);
         assert_eq!(desk.app(SETTINGS), None, "somebody uses them");
@@ -67,14 +81,15 @@ mod settings {
             own: false,
         };
         // The first one starts the app. The names in between are those of the
-        // sidebar, of a page inside of another one, and in another language. The
-        // last ones are inside of the one for privacy.
+        // sidebar, of a page inside of another one, and in another language, and
+        // then those inside of the one for privacy. The last one crashes on the
+        // Macs of GitHub: the settings say so over their window, and no link does
+        // anything until somebody has read that.
         let pages = [
             "Bluetooth settings",
             "Battery",
             "About settings",
             "Ajustes de Pantallas",
-            "Login Items settings",
             "Screen Recording settings",
             "Ajustes de Cámara",
             "Full Disk Access settings",
@@ -82,17 +97,21 @@ mod settings {
             "Privacy > Accessibility settings",
             "Ajustes de Localización",
             "Ajustes de Privacidad y seguridad > Accesibilidad",
+            "Login Items settings",
         ];
-        let mut patience = Duration::from_secs(5);
         for page in pages {
             let start = Instant::now();
             let order = Order::Open(page.into());
             let done = runner.run(&order, &scope, &Brake::default().ticket());
-            let took = start.elapsed();
-            println!("{took:>8.2?}  {page}");
-            done.unwrap_or_else(|refused| panic!("{page}: {refused:?}"));
-            assert!(took < patience, "the window does not say that it shows {page}");
-            patience = Duration::from_secs(1);
+            println!("{:>8.2?}  {page}", start.elapsed());
+            let done = done.unwrap_or_else(|refused| panic!("{page}: {refused:?}, and then {:?}", titles(&*desk)));
+            // It went on as soon as the page was there, however long a busy Mac took for that. If the window never says
+            // so, it goes on after a second.
+            let since = done.at.elapsed();
+            assert!(
+                since < Duration::from_millis(900),
+                "the window does not say that it shows {page}"
+            );
         }
         assert_eq!(desk.front(), in_front, "they stayed behind");
         drop(settings);

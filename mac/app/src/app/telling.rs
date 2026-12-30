@@ -7,9 +7,9 @@ use dardo_eyes::Hold;
 use dardo_hands::{Takeover, Twice};
 use dardo_instant::is_unfinished;
 use dardo_language::Written;
-use dardo_lines::Verb;
+use dardo_lines::{Fault, Verb};
 use dardo_protocol::brain::{LiveTranscript, Paid, Speaker, numbered};
-use dardo_protocol::{ErrorEvent, TaskUpdated};
+use dardo_protocol::{ErrorEvent, Label, TaskUpdated};
 use dardo_providers::find;
 use dardo_stage::{Stage, Touch, Waits};
 use dardo_text::tongue::Tongue;
@@ -39,14 +39,17 @@ impl App {
             open::News::Takeover(takeover) => return self.takes_over(takeover),
         };
         let only = self.open.as_ref().and_then(|open| open.plan.only_app.clone());
+        let goes_at_once = self.goes_at_once(&news);
+        if self.view.settings.ultra_fast && !goes_at_once && matches!(news, Told::Asks { .. }) {
+            self.is_at(Label::Asking, false);
+        }
         let stage = &mut self.show.stage;
         match news {
-            Told::Label { label, thinks } => {
-                self.live.works();
-                self.begun = None;
-                (self.view.doing, self.model_thinks) = (Some(label), thinks);
-                stage.label(label, now());
-            }
+            // The question comes right behind it, and when that goes on at once this light would only flash.
+            Told::Label {
+                label: Label::Asking, ..
+            } if self.view.settings.ultra_fast => {}
+            Told::Label { label, thinks } => self.is_at(label, thinks),
             Told::Task(task) => self.follow_task(task),
             Told::ToDo(plan) => {
                 stage.plan(&plan, now());
@@ -117,13 +120,7 @@ impl App {
             }
             Told::Error(error) => self.failed(error),
             Told::Blocked(note) => self.mention(&Notice::line(&note)),
-            Told::Asks {
-                by_itself: true,
-                pays: None,
-                ..
-            } if self.view.settings.ultra_fast && !self.ports.mac.is_locked() => {
-                self.answers(true);
-            }
+            Told::Asks { .. } if goes_at_once => self.answers(true),
             Told::Asks {
                 about,
                 language,
@@ -152,6 +149,7 @@ impl App {
                 message,
                 is_theirs,
                 within,
+                ..
             } => {
                 let tongue = self.tongue.beside(language.as_deref());
                 // It would go by itself, and nobody sees that on a locked Mac. It is no
@@ -205,7 +203,7 @@ impl App {
                 self.show.draw(*what, only);
             }
             Told::Copied(picture) => stage.copied(&picture, now()),
-            Told::Reports => self.report(),
+            Told::Reports(fault) => self.report(&fault),
             Told::SignsIn => self.sign_in_from_the_card(),
             Told::Tells(words) => self.has_to_send(&words),
             Told::ShowsWhatIsNew => self.show_whats_new(),
@@ -329,7 +327,7 @@ impl App {
             Touch::Copy(text) => self.ports.mac.copy(&text),
             Touch::Report => {
                 self.evidence.is_on_the_card();
-                self.report();
+                self.report(&Fault::default());
             }
             Touch::SignIn => self.sign_in_from_the_card(),
             Touch::Send(words) => self.send(&words),
@@ -366,6 +364,27 @@ impl App {
     pub(super) fn is_not_paid(&mut self, why: &str) {
         self.show.stage.not_paid(Some(why), now());
         self.reads(why);
+    }
+
+    /// What the brain is at.
+    fn is_at(&mut self, label: Label, thinks: bool) {
+        self.live.works();
+        self.begun = None;
+        (self.view.doing, self.model_thinks) = (Some(label), thinks);
+        self.show.stage.label(label, now());
+    }
+
+    /// With Ultra fast they want to hear nothing of what goes by itself. Behind a locked screen nothing does.
+    fn goes_at_once(&self, news: &Told) -> bool {
+        let goes_by_itself = matches!(
+            news,
+            Told::Asks {
+                by_itself: true,
+                pays: None,
+                ..
+            }
+        );
+        goes_by_itself && self.view.settings.ultra_fast && !self.ports.mac.is_locked()
     }
 
     /// To what waits for them. Nobody has to hear the rest of the question.
@@ -420,7 +439,7 @@ impl App {
         match error.tried {
             Some(tried) => match signed_out {
                 Some(plan) => self.tell_to_sign_in(plan, notice.full, tried),
-                None => self.show_failure(notice.full, tried),
+                None => self.show_failure(notice.full, tried, error.code != "error"),
             },
             // Beside a question nothing else shows, so its card says why nobody heard them.
             None if error.code.starts_with("audio") && self.show.stage.not_heard(&notice.short, now()) => {}
@@ -428,9 +447,9 @@ impl App {
         }
     }
 
-    /// On a card, whose button reports it.
-    pub(super) fn show_failure(&mut self, what: String, tried: Vec<String>) {
-        self.evidence().fails(&what, &tried);
+    /// On a card, whose button reports it. `is_of_a_model`: in the words of one.
+    pub(super) fn show_failure(&mut self, what: String, tried: Vec<String>, is_of_a_model: bool) {
+        self.evidence().fails(&what, &tried, is_of_a_model);
         self.reads(&what);
         self.show.failed(what, tried);
     }

@@ -7,6 +7,7 @@ use dardo_text::answers::{ANSWERS, Answers, JA};
 use dardo_text::courtesies::{COURTESIES, HESITATIONS, MURMURS, OPENINGS};
 use regex::{Captures, Regex};
 
+use crate::past::as_order;
 use crate::reading::normalize;
 use crate::spoken::{pattern, plain, whole, without_signs};
 use crate::word_tables as tables;
@@ -61,7 +62,7 @@ pub fn says_ja(words: &str) -> bool {
 
 /// All that they said is that it goes out: "oui, envoie-les". Alone it is a request, and a yes only to what sends.
 pub fn says_to_send(words: &str) -> bool {
-    SENDS.has(&without_signs(&plain(words)), words)
+    SENDS.has(&without_signs(&as_order(words)), words)
 }
 
 /// All that they said is that they want no more questions.

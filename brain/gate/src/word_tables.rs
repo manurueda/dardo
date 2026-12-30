@@ -8,6 +8,8 @@ use crate::effect::Effect;
 
 pub(crate) mod form;
 pub(crate) mod misread;
+pub(crate) mod signs;
+pub(crate) mod told;
 
 /// Words for one effect.
 pub(crate) struct Risky {
@@ -240,10 +242,14 @@ pub(crate) const AGREES: &[&str] = &[
     "confirm(?:s|ing)?|accept|agree|approve|authori[sz]e|sign|finish|done|ok|okay|yes",
     "confirmar?|confirmo|aceptar?|acepto|aprobar|autorizar|firmar|finalizar|realizar|terminar|hecho|hacer|sí",
     // French, German, Portuguese, Russian
-    "confirmer|valider|accepter|signer|autoriser|oui|bestätigen|akzeptieren|freigeben|ja|aprovar|assinar|concluir|sim",
-    "подтвердить|принять|подписать|да",
+    "confirmer|valider|accepter|signer|approuver|autoriser|oui",
+    "bestätigen|akzeptieren|unterschreiben|genehmigen|freigeben|ja|aprovar|assinar|concluir|sim",
+    "подтвердить|принять|подписать|одобрить|авторизовать|да",
+    // Italian, Dutch, Polish, Greek, Vietnamese: what signs. The rest goes by its whole name.
+    "approva|autorizza|goedkeuren|ondertekenen|zatwierdź|podpisz|έγκριση|υπογραφή|phê duyệt|ký",
     // Arabic, Hindi, Chinese, Japanese, Korean
     "تأكيد|تاكيد|موافق|पुष्टि करें|确认|確認|確定|同意|確定する|확인|동의",
+    "توقيع|اعتماد|हस्ताक्षर करें|स्वीकृत करें|批准|授权|授權|签署|簽署|承認する|署名する|승인|서명",
 ];
 
 /// A button that lets somebody or something do more than before: "Allow", "Authorize Acme", "Grant access". Whole words.
@@ -583,6 +589,12 @@ pub(crate) const REQUESTS: &[(Effect, &[&str])] = &[
             "(?:recuerda|recordar|confirma|confirmar|agradece|agradecer|pasa|pasar){to_them}",
             "(?:cuent(?:a|e)|contar|expli(?:ca|car|que)|propon|proponer|suger(?:ir)|sugiere|ofrece|desea|felicita|saluda){to_them}",
             "(?:escrib(?:e|es|ir)|pregunt(?:a|ar)|avis(?:a|ar)|pid(?:e|es)|pedir) al? {someone}",
+            // Who gives somebody a picture of the screen sends it, and so does who gives them what is there already.
+            "(?:giv(?:e|ing)|show|hand|pass) (?:(?:the|my|our|this|that) )?{word}(?: {word})? \
+             (?:a|another|the|this|that) screen ?shots?|(?:giv(?:e|ing)|show|hand|pass) (?:it|this|that) to {someone}",
+            "(?:da|dar|ensena|ensenar|muestra|mostrar)les? \
+             (?:(?:al? (?:(?:[^ y][^ ]*|y[^ ]+) ){1,5})?(?:un|una|otro|otra)|el|la|este|esta|ese|esa) \
+             (?:pantallazos?|capturas?|screenshots?)|(?:da|dar|ensena|ensenar|muestra|mostrar)sel[oa]s?",
         ],
     ),
     (
@@ -1005,6 +1017,7 @@ pub(crate) const NOTHING_OF_IT: &[&str] = &[
     "(?:sin|(?:dej[ae]s?|par[ae]s?) de) (?:preguntar|pedir)(?:me)?(?: (?:permiso|confirmacion))?(?: (?:mas|nada))*",
     "don't forget|why not|why don't you|no (?:te |se te )?olvid(?:es|e|ar)|por que no",
     "(?:tell|ask|answer|write back|write to|let|remind) (?:to )?(?:me|us|you)",
+    "(?:give|show|hand|pass) (?:(?:me|us) (?:{word} ){0,3}screen ?shots?|(?:it|this|that) to (?:me|us))",
     // They do that themselves, or wonder whether to. With what to say it is for
     // whoever hears it: "I have to tell Ana that I'm late".
     "(?:(?:i|we) (?:have to|need to|must|should|want to|will)|should (?:i|we)|i'll|i'm (?:going to|gonna)|let me) \

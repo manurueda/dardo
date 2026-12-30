@@ -844,6 +844,17 @@ impl Client {
         self.list(query, within).await?.pop()
     }
 
+    /// Whether what is typed now stays unsent until a Return, of an app that can `ax.focus`. `false`: nobody can say.
+    pub async fn stays_unsent(&self, within: Duration) -> bool {
+        let query = AxQuery {
+            focus: Some(true),
+            unsent: Some(true),
+            ..AxQuery::default()
+        };
+        let found = self.ask(query, within).await;
+        found.is_some_and(|found| found.unsent == Some(true))
+    }
+
     /// Why the text that a line sent last to a program in a terminal was not
     /// read. `None`: it was, or nobody can say. It is told once.
     pub async fn unread(&self) -> Option<Unread> {

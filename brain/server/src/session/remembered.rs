@@ -36,6 +36,7 @@ pub use self::ways::{offers_to_keep, says_to_keep_it, wants_it_kept};
 use super::asked::Theirs;
 use super::floor::Turn;
 use super::to_do::the_one;
+use super::trace::Asking;
 use super::workplace::Workplace;
 
 /// In characters. What is longer is a text, and a model reads all of it when it starts.
@@ -301,9 +302,12 @@ pub async fn forget_all(place: &Workplace, turn: &Turn) -> Result<String, String
     let own = &place.config.remembered;
     // They are asked also when it knows nothing: there may be more in their file than a brain is given.
     own.book().ok_or(NO_MEMORY)?;
-    let question = place.texts().asks.forget_all.to_owned();
-    let reply = place.client.confirm(None, question, false);
-    if !unless(turn.stopped(), reply).await.is_ok_and(|reply| reply.is_a_yes()) {
+    let (trace, question) = (turn.trace(), place.texts().asks.forget_all);
+    trace.asks(Asking::first("forget all", "it forgets all of it", question));
+    let reply = place.client.confirm(None, question.into(), false);
+    let reply = unless(turn.stopped(), reply).await;
+    trace.answered(reply.as_ref().ok());
+    if !reply.is_ok_and(|reply| reply.is_a_yes()) {
         return Err("they did not say yes to that, so all of it stays".into());
     }
     own.clear();

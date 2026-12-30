@@ -15,6 +15,7 @@ use std::sync::LazyLock;
 
 use dardo_lines::{Element, itself};
 use dardo_text::tongue::Tongue;
+use dardo_text::unicode::without_marks;
 use regex::Regex;
 
 use crate::asks_first::{Questions, asks_nothing, questions};
@@ -24,13 +25,15 @@ use crate::early::waits_for_their_word;
 use crate::effect::{Effect, Effects};
 use crate::fields::{is_mail, is_search};
 use crate::misread::speaks_of_what_is_kept;
+use crate::past::as_order;
 use crate::reading::normalize;
 use crate::refused::refused_in;
 use crate::rows;
 use crate::several::says_not_elsewhere;
 use crate::spoken::{any_name_of, begins, pattern, plain, whole, word};
+use crate::told::{does_it, does_it_elsewhere, tells_in_words, without_told, without_told_elsewhere};
 use crate::word_tables as tables;
-use crate::words::{effects, is_for_a_message, names_cookies, pays_elsewhere};
+use crate::words::{effects, is_for_a_message, names_cookies, pays_elsewhere, speaks_of_paying_elsewhere};
 use crate::yes_or_no::{agrees, approves, approves_with_thanks, lets_go, says_no, says_to_send_it};
 
 static REQUESTS: LazyLock<Vec<(Effect, Regex)>> = LazyLock::new(|| {
@@ -130,6 +133,8 @@ pub struct AskedFor {
     is_after_a_payment: bool,
     /// See [`AskedFor::by_itself`].
     is_by_itself: bool,
+    /// See [`AskedFor::let_go_unseen`].
+    lets_unseen: bool,
     /// Words of theirs were lost since they asked for this, and it may have been "no".
     is_in_doubt: bool,
     /// See [`AskedFor::looked_at`].
@@ -143,6 +148,8 @@ pub struct AskedFor {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 struct Wants {
     effects: Effects,
+    /// Of these the ones that nobody named: a yes lets them go, and says nothing about what a click does.
+    by_yes: Effects,
     /// The Return key, whatever it does there.
     by_return: bool,
     /// They said not to do that, or not yet.
@@ -159,6 +166,10 @@ struct Wants {
     may_be_lifted: Effects,
     /// The money itself has to go out: "send Marta 20 euros".
     gives: bool,
+    /// They only spoke of money, and "do it" would make it an order. See `told.rs`.
+    speaks_of_money: bool,
+    /// See [`AskedFor::may_cost`].
+    may_cost: bool,
     /// What they want to be another way in Dardo itself, in their words.
     itself: Vec<String>,
     questions: Questions,
@@ -233,6 +244,7 @@ impl AskedFor {
             self.wants = before;
         } else if !told.is_empty() {
             let (wants, offers) = (&mut self.wants, offers(told));
+            wants.by_yes.retain(|effect| !offers.contains(effect));
             wants.lifted.retain(|effect| !offers.contains(effect));
             wants.may_be_lifted = &(&wants.may_be_lifted - &offers) - &offers_elsewhere(told);
             let stays = &wants.lifted | &wants.may_be_lifted;
@@ -257,10 +269,10 @@ impl AskedFor {
 
     /// The same, and the lines write what they dictated and send it.
     pub fn this_message() -> AskedFor {
-        AskedFor {
-            is_the_line: false,
-            ..AskedFor::this_line()
-        }
+        let mut asked = AskedFor::this_line();
+        asked.is_the_line = false;
+        asked.wants.by_yes.remove(&Effect::Sends);
+        asked
     }
 
     /// The same, and the line writes what they dictated: that sends nothing.
@@ -354,6 +366,8 @@ impl AskedFor {
         self.said.truncate(said);
         self.unsure = unsure;
         self.wants.effects.retain(|effect| before.effects.contains(effect));
+        self.wants.may_cost &= before.may_cost;
+        self.wants.by_yes.extend(before.by_yes);
         self.wants.itself.retain(|change| before.itself.contains(change));
         self.wants.by_return &= before.by_return;
         self.wants.text = before.text;
@@ -397,6 +411,7 @@ impl AskedFor {
     pub fn with_a_list(mut self, is_on_it: bool) -> AskedFor {
         self.is_on_their_list = Some(is_on_it);
         self.wants.effects.insert(Effect::Sends);
+        self.wants.by_yes.remove(&Effect::Sends);
         self
     }
 
@@ -445,6 +460,17 @@ impl AskedFor {
         self
     }
 
+    /// `yes`: in this request they let a press go that nobody could name and that could send what stands there. Their
+    /// yes is for the presses behind it as well, until something else is written.
+    pub fn let_go_unseen(mut self, yes: bool) -> AskedFor {
+        self.lets_unseen = yes;
+        self
+    }
+
+    pub(crate) fn lets_unseen(&self) -> bool {
+        self.lets_unseen
+    }
+
     /// `words`: what they said last, each time on a line of its own. It may be
     /// more than what they ask for now: "Slack" is of any language.
     pub fn in_the_tongue_of(mut self, words: &str) -> AskedFor {
@@ -487,6 +513,34 @@ impl AskedFor {
         self.is_theirs.then_some(&self.wants.effects)
     }
 
+    /// They asked for something to go out, or said yes to whatever it was.
+    pub(crate) fn wants_it_sent(&self) -> bool {
+        self.effects().is_some_and(|wants| wants.contains(&Effect::Sends))
+    }
+
+    /// They named it: "write to Ana, but don't send it". A "wait" alone does not.
+    pub(crate) fn said_not_to_send(&self) -> bool {
+        self.wants.refused.contains(&Effect::Sends)
+    }
+
+    /// Whether something goes out matters to them, whichever way.
+    pub(crate) fn speaks_of_sending(&self) -> bool {
+        self.wants_it_sent() || self.said_not_to_send()
+    }
+
+    /// What they want without what only a yes lets go: of a line that nobody can name it is all that it may do.
+    pub(crate) fn named(&self) -> Option<Effects> {
+        self.is_theirs.then(|| self.wants.named())
+    }
+
+    /// What only a yes lets go. It names none of it.
+    pub(crate) fn let_go(&self) -> Effects {
+        match self.is_theirs {
+            true => self.wants.by_yes.clone(),
+            false => Effects::new(),
+        }
+    }
+
     /// They spoke of money that has to go out, and nothing was pressed for it yet.
     pub(crate) fn pays(&self) -> bool {
         !self.may_be_paid() && self.effects().is_some_and(|wants| wants.contains(&Effect::Pays))
@@ -513,14 +567,46 @@ impl AskedFor {
     }
 
     /// The request is for something that costs, whoever wrote it. That is no yes to it.
-    pub fn may_cost(&self) -> bool {
+    pub fn orders_to_pay(&self) -> bool {
         self.wants_any(Effect::Pays)
+    }
+
+    /// The same, or they spoke of paying and nobody can tell whether they want it: "I forgot to pay the rent, can you
+    /// see to it?", or "compré" from a speech model that puts accents where it likes.
+    pub(crate) fn may_cost(&self) -> bool {
+        self.orders_to_pay() || self.wants.may_cost || self.unsure.may_cost
     }
 
     /// The same, or they said not to pay, as in "fill the cart, but don't order it". A
     /// "wait" that names nothing is about no money.
     pub(crate) fn speaks_of_paying(&self) -> bool {
         self.may_cost() || self.wants.refused.contains(&Effect::Pays)
+    }
+
+    /// Somebody is to hear or to read something. They say so with more than a bare "yes".
+    pub(crate) fn tells_somebody(&self) -> bool {
+        let tells = |line: &str| {
+            let asked = AskedFor::in_words(line);
+            // "Send Ana 20 euros" tells nobody anything.
+            asked.sends() && !asked.gives_money() || tells_in_words(line)
+        };
+        self.heard.lines().any(|line| !approves(line) && tells(line))
+    }
+
+    /// The money itself has to go out: "send Marta 20 euros".
+    pub(crate) fn gives_money(&self) -> bool {
+        self.wants.gives || self.unsure.gives
+    }
+
+    /// The same without anything that they said of money, for a line that pays nothing.
+    pub(crate) fn without_money(mut self) -> AskedFor {
+        for wants in [&mut self.wants, &mut self.unsure] {
+            (wants.gives, wants.may_cost) = (false, false);
+            for effects in [&mut wants.effects, &mut wants.refused, &mut wants.stopped] {
+                effects.remove(&Effect::Pays);
+            }
+        }
+        self
     }
 
     fn wants_any(&self, effect: Effect) -> bool {
@@ -550,7 +636,7 @@ impl AskedFor {
     /// nobody knows what it does, `on` when nobody knows what it acts on.
     pub(crate) fn costs(&self, does: Option<&Effects>, on: Option<&Element>) -> bool {
         // "Pay the bill and send Ana the receipt": the receipt costs nothing.
-        let sends_more = self.wants_any(Effect::Sends) && !self.wants.gives && !self.unsure.gives;
+        let sends_more = self.wants_any(Effect::Sends) && !self.gives_money();
         let is_a_message = |on: &Element| is_mail(on) || on.names().into_iter().any(is_for_a_message);
         let is_free = |on: &Element| is_search(on) || sends_more && is_a_message(on);
         let may_pay = |does: &Effects| does.contains(&Effect::Sends) && !on.is_some_and(is_free);
@@ -582,7 +668,7 @@ impl AskedFor {
     pub fn sends_to(&self, who: &[String]) -> bool {
         let wants = self.effects().is_some_and(|wants| wants.contains(&Effect::Sends));
         let is_named = |who: &String| (wants && self.gave(who) || self.tells(who)) && !self.leaves_out(who);
-        !self.may_cost() && self.lets_send() && !who.is_empty() && who.iter().all(is_named)
+        !self.orders_to_pay() && self.lets_send() && !who.is_empty() && who.iter().all(is_named)
     }
 
     /// They ask to write, and say what to this one: "escribe en charla, a Ana que llevo el vino, a Pablo
@@ -600,7 +686,7 @@ impl AskedFor {
     /// Whether a line that does all this is what they asked for.
     pub(crate) fn covers(&self, does: &Effects, is_return: bool) -> bool {
         // What goes out may be the money.
-        let may_pay = does.contains(&Effect::Pays) || (self.may_cost() && does.contains(&Effect::Sends));
+        let may_pay = does.contains(&Effect::Pays) || (self.orders_to_pay() && does.contains(&Effect::Sends));
         let wants = &self.wants;
         self.is_theirs && !may_pay && (is_return && wants.by_return || does.is_subset(&wants.effects))
     }
@@ -626,7 +712,7 @@ impl AskedFor {
 
     fn is_for_a_list(&self, does: Option<&Effects>) -> bool {
         let only_sends = does.is_some_and(|does| does.iter().eq([&Effect::Sends]));
-        self.is_theirs && only_sends && !self.may_cost()
+        self.is_theirs && only_sends && !self.orders_to_pay()
     }
 
     /// They said yes to a list of messages. No other goes out just because they spoke of
@@ -810,8 +896,10 @@ impl Wants {
     /// What a yes can be about. Money takes more than that.
     fn all() -> Wants {
         use Effect::{Closes, Deletes, Leaves, Sends, SignsIn};
+        let effects = Effects::from([Sends, Deletes, SignsIn, Leaves, Closes]);
         Wants {
-            effects: [Sends, Deletes, SignsIn, Leaves, Closes].into(),
+            by_yes: effects.clone(),
+            effects,
             by_return: true,
             text: Text::GoesOut,
             ..Wants::default()
@@ -834,6 +922,7 @@ impl Wants {
     fn elsewhere(words: &str) -> Wants {
         Wants {
             effects: pays_elsewhere(words),
+            may_cost: speaks_of_paying_elsewhere(words),
             ..Wants::default()
         }
     }
@@ -898,8 +987,10 @@ impl Wants {
         if self.text == Text::GoesOut {
             self.text = Text::Unsaid;
         }
+        self.effects.extend(take(&mut self.may_cost).then_some(Effect::Pays));
         Wants {
             effects: take(&mut self.effects),
+            by_yes: take(&mut self.by_yes),
             by_return: take(&mut self.by_return),
             gives: take(&mut self.gives),
             itself: take(&mut self.itself),
@@ -907,11 +998,21 @@ impl Wants {
         }
     }
 
+    fn named(&self) -> Effects {
+        let mut named = &self.effects - &self.by_yes;
+        named.extend(self.may_cost.then_some(Effect::Pays));
+        named
+    }
+
     fn extend(&mut self, more: Wants) {
+        let named = &self.named() | &more.named();
         self.effects.extend(more.effects);
+        self.by_yes = &self.effects - &named;
         self.itself.extend(more.itself);
         self.by_return |= more.by_return;
         self.gives |= more.gives;
+        self.speaks_of_money |= more.speaks_of_money;
+        self.may_cost |= more.may_cost;
     }
 
     /// What they said next. A "no" in it is for all of it: "answer her, but
@@ -919,7 +1020,7 @@ impl Wants {
     fn follow(&mut self, said: &str) {
         // What stands in an amount or in an hour ends no clause.
         static DECIMAL: LazyLock<Regex> = LazyLock::new(|| pattern(r"(\d)[.,:](\d)"));
-        let line = &plain(said);
+        let line = &as_order(said);
         let line = &*DECIMAL.replace_all(line, "$1$2");
         let mut both = Both::default();
         let (is_no, mut nothing) = (says_no(said), false);
@@ -931,12 +1032,17 @@ impl Wants {
         // What they dictate asks for nothing.
         let is_in_itself = IN_ITSELF.is_match(line) && !matches!(text, Text::Stays(_));
         let writes_nothing = text == Text::Unsaid;
+        let mut speaks_of_money = self.speaks_of_money || without_told_elsewhere(said).is_some();
+        // "Yes" to "where can I buy it": they want what they spoke of after all.
+        if self.speaks_of_money && lets_go(said) || speaks_of_money && does_it_elsewhere(said) {
+            both.wanted.effects.insert(Effect::Pays);
+        }
         for clause in CLAUSE.split(line) {
             let clause = clause.trim();
             // No other app has a switch that is called so.
             let is_in_itself = is_in_itself || writes_nothing && behind::names_it(clause);
             if let Some(change) = CHANGES.find(clause).filter(|_| is_in_itself) {
-                both.side(clause, change.start()).itself.push(clause.to_owned());
+                both.side(clause, change.start()).itself.push(without_marks(clause));
             }
             if let Some(turns) = behind::turns(clause).filter(|_| writes_nothing) {
                 both.wanted.itself.push(turns.to_owned());
@@ -946,8 +1052,14 @@ impl Wants {
                 both.unwanted.effects.insert(Effect::Sends);
             }
             let clause = NOTHING_OF_IT.replace_all(clause, "$buys ");
+            let told = without_told(&clause);
+            speaks_of_money |= told.is_some();
+            let clause = told.map_or(clause, Cow::Owned);
             let clause = as_sent(&clause);
             let clause = clause.trim();
+            if let Some(at) = does_it(clause).filter(|_| speaks_of_money) {
+                both.side(clause, at).effects.insert(Effect::Pays);
+            }
             if refuses_to_pay(clause) {
                 both.unwanted.effects.insert(Effect::Pays);
             }
@@ -961,6 +1073,13 @@ impl Wants {
             }
             both.read(clause);
         }
+        self.speaks_of_money = speaks_of_money;
+        // Also in what they only tell, and whatever its accents say.
+        let mut all = Both::default();
+        for clause in CLAUSE.split(&DECIMAL.replace_all(&plain(said), "$1$2")) {
+            all.read(as_sent(&NOTHING_OF_IT.replace_all(clause.trim(), "$buys ")).trim());
+        }
+        self.may_cost |= all.wanted.effects.contains(&Effect::Pays);
         let Both { wanted, mut unwanted } = both;
         if ONLY_WRITTEN.is_match(line) && !WRITTEN_GOES_OUT.is_match(line) {
             unwanted.effects.insert(Effect::Sends);
@@ -1000,6 +1119,7 @@ impl Wants {
         self.effects.retain(|effect| !unwanted.effects.contains(effect));
         self.by_return &= !unwanted.by_return;
         self.looked_at.retain(|effect| !unwanted.effects.contains(effect));
+        self.may_cost &= !unwanted.effects.contains(&Effect::Pays);
         self.refused.extend(unwanted.effects);
         // The "not" of "frag nicht mehr" holds nothing back.
         if !asks_nothing(said) && says_not_elsewhere(&normalize(said)) {
@@ -1099,7 +1219,7 @@ fn offers(told: &str) -> Effects {
         let read = |(effect, words): &(Effect, &str)| (*effect, word(&[words]));
         tables::OFFERS.iter().map(read).collect()
     });
-    let told = plain(told);
+    let told = as_order(told);
     let asks = |words: &Regex| questions_in(&told).any(|question| words.is_match(question));
     let all = REQUESTS.iter().chain(&*OFFERS);
     all.filter(|(_, words)| asks(words))
@@ -1198,6 +1318,47 @@ mod tests {
         asked.effects().unwrap().iter().copied().collect()
     }
 
+    /// Whoever judges a click that nobody can name goes by this.
+    #[test]
+    fn a_yes_lets_it_all_go_and_names_nothing() {
+        for (words, told, named) in [
+            ("sí", "", vec![]),
+            ("abre el informe\nsí", "", vec![]),
+            ("abre el informe\nsí", "¿Abro el de marzo?", vec![]),
+            ("borra la nota\nsí", "¿La de marzo?", vec![Deletes]),
+            ("borra la nota\nvale", "", vec![Deletes]),
+            // What they were asked is what they said yes to.
+            ("abre el correo\nsí", "¿Lo envío?", vec![Sends]),
+            ("open the mail\nyes, please", "Shall I delete it?", vec![Deletes]),
+            ("escribe a Ana, pero no lo envíes\nsí", "¿Lo envío ya?", vec![Sends]),
+            ("escribe a Ana, pero no lo envíes\nsí", "¿Añado un título?", vec![]),
+            // And only by a yes.
+            ("abre el informe", "¿Lo envío?", vec![]),
+        ] {
+            let asked = AskedFor::in_words(words).to(told);
+            assert_eq!(asked.named(), Some(named.into_iter().collect()), "{words}, {told}");
+        }
+        let after_a_yes = || AskedFor::in_words("abre el informe\nsí");
+        let names = |asked: AskedFor| asked.named().unwrap();
+        let sends = Effects::from([Sends]);
+        assert_eq!(names(AskedFor::this_line()), Effects::new());
+        assert_eq!(names(AskedFor::this_message()), sends);
+        assert_eq!(names(after_a_yes().with_a_list(false)), sends);
+        assert_eq!(
+            AskedFor::by_a_program("Notes").in_its_words("envíalo\nsí").named(),
+            None
+        );
+        // They go on, somebody else hears them, or they want more of whoever is at it.
+        let (mut goes_on, mut overheard, mut more) = (after_a_yes(), after_a_yes(), after_a_yes());
+        goes_on.hears("y mándaselo a Ana");
+        overheard.overhears("mándaselo a Ana");
+        more.adds(AskedFor::in_words("mándaselo a Ana"));
+        assert_eq!(
+            [names(goes_on), names(overheard), names(more)],
+            [sends.clone(), Effects::new(), sends]
+        );
+    }
+
     #[test]
     fn who_asks_for_it_wants_it() {
         for (words, want) in [
@@ -1216,6 +1377,10 @@ mod tests {
             ("pregúntale si viene", Sends),
             ("pídele que lo revise", Sends),
             ("recuérdale a Ana la reunión", Sends),
+            ("dale un pantallazo de esto", Sends),
+            ("enséñale a la pestaña de facturas una captura", Sends),
+            ("haz un pantallazo y dáselo", Sends),
+            ("Vale, enséñaselo.", Sends),
             ("publica esto en LinkedIn", Sends),
             ("no, envíalo", Sends),
             ("no te olvides de enviarlo", Sends),
@@ -1234,6 +1399,9 @@ mod tests {
             ("reply to Marc that I agree", Sends),
             ("write back to Marc that it's fine", Sends),
             ("text Ana the address", Sends),
+            ("give it a screenshot", Sends),
+            ("show the website tab a screenshot of this", Sends),
+            ("take a screenshot and give it to them", Sends),
             ("please email Ana the report", Sends),
             ("can you post this on X", Sends),
             ("don't forget to send it", Sends),
@@ -1330,6 +1498,15 @@ mod tests {
             "should I ask Marc?",
             "I'll ask him about it",
             "tell me what this says",
+            "dame un pantallazo",
+            "hazme una captura",
+            "hazle una captura a la factura",
+            "haz un pantallazo de esto",
+            "dale a la captura",
+            "dale a guardar y haz una captura",
+            "give me a screenshot",
+            "take a screenshot and show it to me",
+            "show the page and take a screenshot",
             "let me know when it is done",
             "read me his reply",
             "write a reply to Ana",

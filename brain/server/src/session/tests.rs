@@ -26,6 +26,7 @@ mod pays;
 mod record;
 mod remembered;
 mod signed_out;
+mod told;
 
 const ACTIVE: &str = "active";
 const STOPPED: &str = "stopped";

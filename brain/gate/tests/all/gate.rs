@@ -19,9 +19,14 @@ use dardo_language::ENGLISH;
 use dardo_lines::testing::{element, line, line_on};
 use dardo_lines::{Area, Command, Element, Hold, itself};
 use dardo_protocol::NotDone;
-use dardo_protocol::brain::AxElement;
+use dardo_protocol::brain::{AxElement, Hidden};
 use futures_util::future::{LocalBoxFuture, join_all, ready};
 use serde_json::Value;
+
+mod half_said;
+mod in_doubt;
+mod money;
+mod unnamed;
 
 /// The user at their computer.
 #[derive(Default)]
@@ -45,6 +50,9 @@ struct User {
     beside: RefCell<Vec<Option<String>>>,
     /// What their window shows, each time that somebody looks.
     windows: RefCell<VecDeque<Option<Vec<Element>>>>,
+    /// The same whenever none of those is left, and how often somebody looked.
+    shows: RefCell<Option<Vec<Element>>>,
+    looks: Cell<usize>,
     /// They have not said all that they want.
     still_talks: Cell<bool>,
     /// The number of what they ask for, and whether their app can put anything back. Nobody has to
@@ -55,6 +63,8 @@ struct User {
     grows: Cell<bool>,
     /// The lines that wait for their end, each with what it lands on.
     held_back: RefCell<Vec<(String, Option<String>)>>,
+    /// What is typed stays unsent until a Return, as their app sees.
+    unsent: Cell<bool>,
     /// Whether they looked for a word, and whether they go on when a line waits for that.
     looked: Cell<Looked>,
     goes_on: Cell<bool>,
@@ -89,7 +99,9 @@ impl Confirm for User {
     }
 
     fn in_front(&self) -> LocalBoxFuture<'_, Option<Vec<Element>>> {
-        Box::pin(async { self.windows.borrow_mut().pop_front().flatten() })
+        self.looks.set(self.looks.get() + 1);
+        let shown = self.windows.borrow_mut().pop_front();
+        Box::pin(ready(shown.unwrap_or_else(|| self.shows.borrow().clone())))
     }
 
     fn settles(&self, does: &Effects) {
@@ -98,6 +110,11 @@ impl Confirm for User {
 
     fn looked_at(&self, does: &Effects, for_good: &Effects) {
         self.asked_for.borrow_mut().is_looked_at(does, for_good);
+    }
+
+    fn lets_unseen_go(&self) {
+        let asked_for = self.asked_for.take().let_go_unseen(true);
+        self.asked_for.replace(asked_for);
     }
 
     fn app(&self) -> Option<String> {
@@ -125,6 +142,10 @@ impl Confirm for User {
 
     fn looked_for_a_word(&self) -> Looked {
         self.looked.get()
+    }
+
+    fn stays_unsent(&self) -> LocalBoxFuture<'_, bool> {
+        Box::pin(ready(self.unsent.get()))
     }
 
     fn silent_for(&self) -> Duration {
@@ -1624,11 +1645,20 @@ fn said(words: &str) -> Turn<'_> {
 /// or "told", or the text "stays" and nobody hears of it: the model may type it
 /// "without its end". Or it "looks twice" at the line, and nobody else hears of that.
 async fn becomes(desk: &Desk, asked_for: AskedFor, lines: &[(&str, Option<&Arc<Element>>)]) -> Vec<&'static str> {
+    becomes_by(&desk.gate(), desk, asked_for, lines).await
+}
+
+/// The same, by this gate of that desk.
+async fn becomes_by(
+    gate: &Gate,
+    desk: &Desk,
+    asked_for: AskedFor,
+    lines: &[(&str, Option<&Arc<Element>>)],
+) -> Vec<&'static str> {
     desk.user.asked_for.replace(asked_for);
-    let gate = desk.gate();
     let mut all = vec![];
     for (text, target) in lines {
-        let verdict = judged(&gate, "", text, *target).await;
+        let verdict = judged(gate, "", text, *target).await;
         let heard = desk.heard();
         all.push(match heard.last() {
             None if verdict.unasked && verdict.action == Action::Deny => match &verdict.reason {
@@ -3027,7 +3057,7 @@ async fn a_message_to_a_program_in_a_terminal_is_no_payment() {
     );
     for asks in WAYS {
         for (words, typed, on, becomes_of) in [
-            (told, "La tarjeta para pagar es la primera.", &terminal, unasked(asks)),
+            (told, "La tarjeta para pagar es la primera.", &terminal, "runs"),
             (misheard, "Me gusta la primera.", &terminal, unasked(asks)),
             ("paga la factura", "stripe payouts create 20", &terminal, "asked"),
             (
@@ -3047,6 +3077,70 @@ async fn a_message_to_a_program_in_a_terminal_is_no_payment() {
             let became = becomes(&desk, AskedFor::in_words(words), &lines).await;
             assert_eq!(became.last(), Some(&becomes_of), "{words}: {typed}, {asks:?}");
         }
+    }
+}
+
+/// "Give it a screenshot" is an order like "tell it": the program in a terminal gets it, and nobody is asked whether "the
+/// command" runs. It goes by their words alone, never by what a line did before.
+#[tokio::test]
+async fn a_picture_of_the_screen_goes_to_the_program_in_a_terminal() {
+    let terminal = Arc::new(Element {
+        app: "com.mitchellh.ghostty".into(),
+        ..element("AXTextArea", "Terminal content area")
+    });
+    let lines = ["press cmd+control+shift+3", "press control+v", "press return"].map(|line| (line, Some(&terminal)));
+    for asks in WAYS {
+        for (asked_for, becomes_of) in [
+            (AskedFor::in_words("dale un pantallazo de esto"), "runs"),
+            (AskedFor::in_words("vale, dáselo"), "runs"),
+            (AskedFor::in_words("give it a screenshot"), "runs"),
+            (AskedFor::in_words("haz un pantallazo"), unasked(asks)),
+        ] {
+            let mut desk = desk();
+            desk.settings.asks = asks;
+            let became = becomes(&desk, asked_for.clone(), &lines).await;
+            assert_eq!(became.last(), Some(&becomes_of), "{asked_for:?}, {asks:?}");
+        }
+        for asked_for in [
+            AskedFor::in_words("dale un pantallazo pero no lo envíes"),
+            AskedFor::by_a_program("Claude Code").in_the_tongue_of("dale un pantallazo"),
+        ] {
+            let mut desk = desk();
+            desk.settings.asks = asks;
+            let became = becomes(&desk, asked_for.clone(), &lines).await;
+            assert_ne!(became.last(), Some(&"runs"), "{asked_for:?}, {asks:?}");
+        }
+    }
+}
+
+/// Whoever pastes one waits until it is there. In a terminal of a Mac control+v is for that alone, whoever put it into
+/// the clipboard. With cmd+v a terminal gets a text, such as the path of a file.
+#[tokio::test]
+async fn a_line_that_pastes_a_picture_is_known() {
+    let terminal = Element {
+        app: "com.mitchellh.ghostty".into(),
+        ..element("AXTextArea", "Terminal content area")
+    };
+    let (terminal, chat) = (Arc::new(terminal), Arc::new(element("AXTextArea", "Message to Ana")));
+    let (copy, by_control, by_cmd) = ("press cmd+control+shift+3", "press control+v", "press cmd+v");
+    for (platform, before, text, on, is_one) in [
+        (Platform::Macos, "press cmd+c", by_control, &terminal, true),
+        (Platform::Macos, "press cmd+c", by_cmd, &terminal, false),
+        (Platform::Macos, "press cmd+c", by_cmd, &chat, false),
+        (Platform::Macos, copy, by_cmd, &chat, true),
+        (Platform::Macos, copy, "type \"Look\"", &chat, false),
+        (Platform::Windows, "press ctrl+c", by_control, &terminal, false),
+    ] {
+        let desk = desk_on(platform);
+        becomes(&desk, AskedFor::in_words("give it to them"), &[(before, None)]).await;
+        let gate = desk.gate();
+        judged(&gate, "", text, Some(on)).await;
+        assert_eq!(
+            gate.pastes_a_picture(&line(text), Some(on)),
+            is_one,
+            "{before}, {text} on {}",
+            on.app
+        );
     }
 }
 
@@ -4143,6 +4237,8 @@ async fn once_words_were_lost_what_nobody_can_take_back_waits_for_a_yes() {
     let note = note();
     for (words, text, on, asks) in [
         ("open the notes", "open \"Notes\"", None, false),
+        // It opens a page, which they read and send themselves.
+        ("report that it went wrong", "report", None, false),
         ("go to the note", "press #1", Some(&note), false),
         ("close the window", "press cmd+w", None, true),
         ("send it to Ana", "press return", None, true),

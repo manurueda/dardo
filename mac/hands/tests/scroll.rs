@@ -169,7 +169,9 @@ mod scroll {
                 }
                 std::thread::sleep(Duration::from_millis(50));
             }
-            panic!("{what} does not show")
+            let app = self.app();
+            let titles: Vec<_> = app.windows().iter().map(|window| window.text("AXTitle")).collect();
+            panic!("{what} does not show, in windows called {titles:?}")
         }
 
         fn goes(&mut self, reach: Reach, far: i32) {

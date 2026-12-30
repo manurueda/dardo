@@ -71,6 +71,20 @@ What counts, above all:
   thing: after "send it to Ana", a step that sends something else runs too. With
   Live on, whoever the microphone hears can ask for something, but not while you
   are on a call on this Mac.
+- **Buttons without a name.** Many have none, and nobody can say what a press on one
+  does. With **Send messages** off, Dardo looks first whether something is there that
+  could go out: a text that it wrote, a message that you have begun or, once you asked
+  it to send something, any text and any open message. Then it asks: once for what you
+  want, and again for each message that it writes. When nothing is there it presses
+  without a question, and so it does where the app tells nothing of its window and you
+  did not speak of sending. An app that lists its buttons and not its box for a message
+  looks as if nothing were there. With **Send messages** on it asks about none of them,
+  unless you said not to send what it wrote.
+- **Words that it missed.** Dardo can hear that you said something and not know what, or
+  hear a "no" and not know to what. What you had asked for goes on then, and it asks
+  before the next thing that sends, deletes, pays, closes or saves, and before it
+  presses something without a name. To scroll, to search, to open a page, to follow a
+  link or to write where it can put back what stood there it does not ask.
 - **Its own settings.** Dardo sees its own windows like those of any app and can
   use them, and a page can hold words that tell it to choose "At once" in place of
   "Ask me" or to delete what was recorded. So nothing in them changes unless you named
@@ -131,8 +145,16 @@ What counts, above all:
   yes. With "Ask me" that switch does not count. Dardo knows that something costs money
   by the words of the button and of the question around it, and by what you asked for: a
   button that hides that it pays, in a request that never spoke of money, looks like any
-  other. What it costs is read from there too, and not from the rest of the page: look at
-  the total yourself.
+  other. When you told it of money and did not ask it to pay, as in "where can I buy
+  tickets?", it looks at the window, too. A button that says neither that it agrees to
+  something nor that it orders, sends or signs it goes without that yes there, unless a
+  price, a basket or a card is in sight or Dardo cannot read the window. A price that you
+  would have to scroll to is not in sight. What it costs is read from the button and its
+  question, and not from the rest of the page: look at the total yourself. What it writes
+  for you in a chat, a mail or a note, or to a program in a terminal, pays nothing by
+  itself, and sending it does not either: an agent that reads it there and can pay has to
+  ask you. A command in a terminal can pay, so it waits for that yes once you spoke of
+  money, and so does a yes that Dardo would give to a program that wants to pay.
 - **One yes for what repeats.** "Every 10 minutes ask Marta how it is going" asks you
   once, and then sends while nobody looks. It asks that only where all of the question
   stands on its card. With a message that is too long for it, and with each command in a
@@ -184,7 +206,8 @@ What counts, above all:
   was typed into a password field. Of the number of a card, of what goes with it and
   of a code, the words stay without the digits. A password that you say for anything
   else, without calling it one, is in it. When a model gives up or asks you something,
-  that is there in its own words, which can be about what was on your screen.
+  that is there in its own words, which can be about what was on your screen. What
+  you were asked about a step has "…" in the place of each name.
   For each app, page or tab that Dardo went to, `~/.dardo/pictures` has a small
   picture of the screen, with all that was there: also a mail or a chat. They are the
   pictures that a model can get, only smaller: what a model may not see is black, and

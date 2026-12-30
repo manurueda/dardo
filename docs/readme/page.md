@@ -44,7 +44,25 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## {{say.title}}
 
-<p align="center">{{picture sayone 410}} {{picture saytwo 410}}</p>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="{root}assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="{root}assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="{root}assets/readme/card-dark.svg"><img align="right" src="{root}assets/readme/card-light.svg" alt="" width="38%"></picture>
+
+{{line say.now.1}}
+
+{{line say.find.1}}
+
+{{line say.write.2}}
+
+{{line say.long.1}}
+
+{{line say.keep.2}}
+
+{{line say.pay.1}}
+
+{{line say.again.1}}
+
+{{line say.stop.1}}
+
+<br clear="both">
 
 <details>
 <summary>{{say.more}}</summary>
@@ -144,6 +162,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <p align="center">{{picture race 640}}</p>
 
 {{race.text}}
+
+{{speed.more}}
 
 ## {{bad.title}}
 

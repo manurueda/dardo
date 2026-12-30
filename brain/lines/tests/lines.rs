@@ -114,6 +114,10 @@ fn a_line_acts() {
         ("cancel any", "cancel any"),
         ("report", "report"),
         ("report \"The list stays\"", "report \"The list stays\""),
+        (
+            "report \"It sent it twice\" \"Send a mail\", \"mándalo\"",
+            "report \"It sent it twice\" \"Send a mail\" \"mándalo\"",
+        ),
         ("report “La flecha «no» se ve”", "report \"La flecha «no» se ve\""),
         (
             "report \"it says \\\"no\\\" twice\"",
@@ -140,11 +144,15 @@ fn what_they_want_to_tell_us_is_all_of_the_line() {
         ("Report \"it stays\" to them.", "prose"),
         ("report the bug \"it stays\"", "prose"),
         ("report \"The list", "no: unterminated quoted string"),
+        ("report \"It sent it twice\" \"Send", NO_WISH),
+        ("report \"It sent it twice\" \"\"", NO_WISH),
         ("report \"\"", "no: report needs what they want to say (1-2000 chars)"),
         ("report \"  \"", "no: report needs what they want to say (1-2000 chars)"),
         (&long, "no: report needs what they want to say (1-2000 chars)"),
     ]);
 }
+
+const NO_WISH: &str = "no: report needs what went wrong and what they had asked for: report \"...\" \"...\"";
 
 const NO_NAME: &str = "no: tab needs the name of a tab or a window (1-200 printable chars); the key is press tab";
 

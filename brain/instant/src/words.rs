@@ -37,7 +37,8 @@ const VERBS: [(&str, &[&str]); 42] = [
     ("dale", &["darle"]),
     ("deshaz", &["deshacer", "deshace"]),
     ("deshazlo", &["deshacerlo"]),
-    ("haz", &["hacer", "hazme", "hazle", "hacerme", "me haces"]),
+    // "Hazle un pantallazo" can be for somebody.
+    ("haz", &["hacer", "hazme", "hacerme", "me haces"]),
     ("esconde", &["esconder"]),
     ("oculta", &["ocultar"]),
     ("para", &["parar", "me paras"]),
