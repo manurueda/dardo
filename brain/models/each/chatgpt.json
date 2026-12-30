@@ -1,0 +1,215 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://learn.chatgpt.com/docs/app-server",
+    "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/app-server-protocol/schema/typescript/v2",
+    "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/protocol/src/error.rs",
+    "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/features/src/lib.rs"
+  ],
+  "model": "default",
+  "points": "pixels",
+  "asks": {
+    "path": "app-server -c agents.enabled=false --disable shell_tool",
+    "headers": {},
+    "has": {
+      "thread": {"sandbox": "read-only", "approvalPolicy": "never", "ephemeral": true, "config": {"web_search": "disabled"}},
+      "turn": {"threadId": "thr_1", "input": [{"type": "image"}, {"type": "text", "text": "What do you see?", "text_elements": []}], "effort": "low"}
+    },
+    "never": ["/thread/model", "/thread/dynamicTools"],
+    "picture": "/turn/input/0/url"
+  },
+  "answers": [
+    {"method": "item/started", "params": {"item": {"type": "reasoning", "id": "i1", "summary": [], "content": []}, "threadId": "thr_1", "turnId": "U", "startedAtMs": 1}},
+    {"method": "item/completed", "params": {"item": {"type": "reasoning", "id": "i1", "summary": [], "content": []}, "threadId": "thr_1", "turnId": "U", "completedAtMs": 2}},
+    {"method": "item/started", "params": {"item": {"type": "agentMessage", "id": "i2", "text": "", "phase": null, "memoryCitation": null}, "threadId": "thr_1", "turnId": "U", "startedAtMs": 1}},
+    {"method": "item/agentMessage/delta", "params": {"threadId": "thr_1", "turnId": "U", "itemId": "i2", "delta": "click"}},
+    {"method": "item/agentMessage/delta", "params": {"threadId": "thr_1", "turnId": "U", "itemId": "i2", "delta": " 412 233"}},
+    {"method": "item/completed", "params": {"item": {"type": "agentMessage", "id": "i2", "text": "click 412 233", "phase": null, "memoryCitation": null}, "threadId": "thr_1", "turnId": "U", "completedAtMs": 2}},
+    {"method": "thread/tokenUsage/updated", "params": {"threadId": "thr_1", "turnId": "U", "tokenUsage": {"total": {"totalTokens": 1212, "inputTokens": 1200, "cachedInputTokens": 800, "cacheWriteInputTokens": 0, "outputTokens": 12, "reasoningOutputTokens": 0}, "last": {"totalTokens": 1212, "inputTokens": 1200, "cachedInputTokens": 800, "cacheWriteInputTokens": 0, "outputTokens": 12, "reasoningOutputTokens": 0}, "modelContextWindow": 272000}}},
+    {"method": "account/rateLimits/updated", "params": {"rateLimits": {"limitId": "codex", "primary": {"usedPercent": 3, "windowDurationMins": 300, "resetsAt": 1798700000}, "secondary": null}}},
+    {"method": "turn/completed", "params": {"threadId": "thr_1", "turn": {"id": "U", "items": [], "itemsView": "notLoaded", "status": "completed", "error": null, "startedAt": 1, "completedAt": 2, "durationMs": 900}}}
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 12 },
+  "goes_on": { "/turn/threadId": "thr_1" },
+  "refuses": [
+    {
+      "of": "https://learn.chatgpt.com/docs/app-server",
+      "status": 0,
+      "body": null,
+      "trouble": "NoSignIn"
+    },
+    {
+      "of": "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/login/src/auth/manager.rs",
+      "status": 0,
+      "body": [
+        {"method": "error", "params": {"error": {"message": "Your access token could not be refreshed because your refresh token has expired. Please log out and sign in again.", "codexErrorInfo": "unauthorized", "additionalDetails": null}, "willRetry": false, "threadId": "thr_1", "turnId": "U"}},
+        {"method": "turn/completed", "params": {"threadId": "thr_1", "turn": {"id": "U", "items": [], "itemsView": "notLoaded", "status": "failed", "error": {"message": "Your access token could not be refreshed because your refresh token has expired. Please log out and sign in again.", "codexErrorInfo": "unauthorized", "additionalDetails": null}, "startedAt": 1, "completedAt": 2, "durationMs": 900}}}
+      ],
+      "trouble": "NoSignIn"
+    },
+    {
+      "of": "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/protocol/src/error.rs",
+      "status": 0,
+      "body": [
+        {"method": "error", "params": {"error": {"message": "You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 3:45 PM.", "codexErrorInfo": "usageLimitExceeded", "additionalDetails": null}, "willRetry": false, "threadId": "thr_1", "turnId": "U"}},
+        {"method": "turn/completed", "params": {"threadId": "thr_1", "turn": {"id": "U", "items": [], "itemsView": "notLoaded", "status": "failed", "error": {"message": "You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 3:45 PM.", "codexErrorInfo": "usageLimitExceeded", "additionalDetails": null}, "startedAt": 1, "completedAt": 2, "durationMs": 900}}}
+      ],
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/protocol/src/error.rs",
+      "status": 0,
+      "body": [
+        {"method": "error", "params": {"error": {"message": "Your workspace is out of credits. Ask your workspace owner to refill in order to continue.", "codexErrorInfo": "usageLimitExceeded", "additionalDetails": null}, "willRetry": false, "threadId": "thr_1", "turnId": "U"}},
+        {"method": "turn/completed", "params": {"threadId": "thr_1", "turn": {"id": "U", "items": [], "itemsView": "notLoaded", "status": "failed", "error": {"message": "Your workspace is out of credits. Ask your workspace owner to refill in order to continue.", "codexErrorInfo": "usageLimitExceeded", "additionalDetails": null}, "startedAt": 1, "completedAt": 2, "durationMs": 900}}}
+      ],
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/protocol/src/error.rs",
+      "status": 0,
+      "body": [
+        {"method": "error", "params": {"error": {"message": "You hit your spend cap set by the owner of your workspace. Ask an owner to increase your spend cap to continue.", "codexErrorInfo": "usageLimitExceeded", "additionalDetails": null}, "willRetry": false, "threadId": "thr_1", "turnId": "U"}},
+        {"method": "turn/completed", "params": {"threadId": "thr_1", "turn": {"id": "U", "items": [], "itemsView": "notLoaded", "status": "failed", "error": {"message": "You hit your spend cap set by the owner of your workspace. Ask an owner to increase your spend cap to continue.", "codexErrorInfo": "usageLimitExceeded", "additionalDetails": null}, "startedAt": 1, "completedAt": 2, "durationMs": 900}}}
+      ],
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/protocol/src/error.rs",
+      "status": 0,
+      "body": [
+        {"method": "error", "params": {"error": {"message": "Quota exceeded. Check your plan and billing details.", "codexErrorInfo": "usageLimitExceeded", "additionalDetails": null}, "willRetry": false, "threadId": "thr_1", "turnId": "U"}},
+        {"method": "turn/completed", "params": {"threadId": "thr_1", "turn": {"id": "U", "items": [], "itemsView": "notLoaded", "status": "failed", "error": {"message": "Quota exceeded. Check your plan and billing details.", "codexErrorInfo": "usageLimitExceeded", "additionalDetails": null}, "startedAt": 1, "completedAt": 2, "durationMs": 900}}}
+      ],
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/protocol/src/error.rs",
+      "status": 0,
+      "body": [
+        {"method": "error", "params": {"error": {"message": "To use Codex with your ChatGPT plan, upgrade to Plus: https://chatgpt.com/explore/plus.", "codexErrorInfo": "usageLimitExceeded", "additionalDetails": null}, "willRetry": false, "threadId": "thr_1", "turnId": "U"}},
+        {"method": "turn/completed", "params": {"threadId": "thr_1", "turn": {"id": "U", "items": [], "itemsView": "notLoaded", "status": "failed", "error": {"message": "To use Codex with your ChatGPT plan, upgrade to Plus: https://chatgpt.com/explore/plus.", "codexErrorInfo": "usageLimitExceeded", "additionalDetails": null}, "startedAt": 1, "completedAt": 2, "durationMs": 900}}}
+      ],
+      "trouble": null,
+      "told": "The model failed: Codex error: To use Codex with your ChatGPT plan, upgrade to Plus: https://chatgpt.com/explore/plus."
+    },
+    {
+      "of": "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/protocol/src/error.rs",
+      "status": 0,
+      "body": [
+        {"method": "error", "params": {"error": {"message": "Your API organization has reached its spend limit.", "codexErrorInfo": "organizationSpendLimitExceeded", "additionalDetails": null}, "willRetry": false, "threadId": "thr_1", "turnId": "U"}},
+        {"method": "turn/completed", "params": {"threadId": "thr_1", "turn": {"id": "U", "items": [], "itemsView": "notLoaded", "status": "failed", "error": {"message": "Your API organization has reached its spend limit.", "codexErrorInfo": "organizationSpendLimitExceeded", "additionalDetails": null}, "startedAt": 1, "completedAt": 2, "durationMs": 900}}}
+      ],
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/protocol/src/error.rs",
+      "status": 0,
+      "body": [
+        {"method": "error", "params": {"error": {"message": "rate limit exceeded: Too many in this minute.", "codexErrorInfo": "rateLimitExceeded", "additionalDetails": null}, "willRetry": false, "threadId": "thr_1", "turnId": "U"}},
+        {"method": "turn/completed", "params": {"threadId": "thr_1", "turn": {"id": "U", "items": [], "itemsView": "notLoaded", "status": "failed", "error": {"message": "rate limit exceeded: Too many in this minute.", "codexErrorInfo": "rateLimitExceeded", "additionalDetails": null}, "startedAt": 1, "completedAt": 2, "durationMs": 900}}}
+      ],
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/protocol/src/error.rs",
+      "status": 0,
+      "body": [
+        {"method": "error", "params": {"error": {"message": "Selected model is at capacity. Please try a different model.", "codexErrorInfo": "serverOverloaded", "additionalDetails": null}, "willRetry": false, "threadId": "thr_1", "turnId": "U"}},
+        {"method": "turn/completed", "params": {"threadId": "thr_1", "turn": {"id": "U", "items": [], "itemsView": "notLoaded", "status": "failed", "error": {"message": "Selected model is at capacity. Please try a different model.", "codexErrorInfo": "serverOverloaded", "additionalDetails": null}, "startedAt": 1, "completedAt": 2, "durationMs": 900}}}
+      ],
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/protocol/src/error.rs",
+      "status": 0,
+      "body": [
+        {"method": "error", "params": {"error": {"message": "Policy-restricted capacity is unavailable. Please try again later.", "codexErrorInfo": "policyCapacityUnavailable", "additionalDetails": null}, "willRetry": false, "threadId": "thr_1", "turnId": "U"}},
+        {"method": "turn/completed", "params": {"threadId": "thr_1", "turn": {"id": "U", "items": [], "itemsView": "notLoaded", "status": "failed", "error": {"message": "Policy-restricted capacity is unavailable. Please try again later.", "codexErrorInfo": "policyCapacityUnavailable", "additionalDetails": null}, "startedAt": 1, "completedAt": 2, "durationMs": 900}}}
+      ],
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/protocol/src/error.rs",
+      "status": 0,
+      "body": [
+        {"method": "error", "params": {"error": {"message": "We’re currently experiencing high demand, which may cause temporary errors.", "codexErrorInfo": "internalServerError", "additionalDetails": null}, "willRetry": false, "threadId": "thr_1", "turnId": "U"}},
+        {"method": "turn/completed", "params": {"threadId": "thr_1", "turn": {"id": "U", "items": [], "itemsView": "notLoaded", "status": "failed", "error": {"message": "We’re currently experiencing high demand, which may cause temporary errors.", "codexErrorInfo": "internalServerError", "additionalDetails": null}, "startedAt": 1, "completedAt": 2, "durationMs": 900}}}
+      ],
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/protocol/src/error.rs",
+      "status": 0,
+      "body": [
+        {"method": "error", "params": {"error": {"message": "exceeded retry limit, last status: 503 Service Unavailable", "codexErrorInfo": {"responseTooManyFailedAttempts": {"httpStatusCode": 503}}, "additionalDetails": null}, "willRetry": false, "threadId": "thr_1", "turnId": "U"}},
+        {"method": "turn/completed", "params": {"threadId": "thr_1", "turn": {"id": "U", "items": [], "itemsView": "notLoaded", "status": "failed", "error": {"message": "exceeded retry limit, last status: 503 Service Unavailable", "codexErrorInfo": {"responseTooManyFailedAttempts": {"httpStatusCode": 503}}, "additionalDetails": null}, "startedAt": 1, "completedAt": 2, "durationMs": 900}}}
+      ],
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/protocol/src/error.rs",
+      "status": 0,
+      "body": [
+        {"method": "error", "params": {"error": {"message": "The 'gpt-6.1-luna' model is not supported when using Codex with a ChatGPT account.", "codexErrorInfo": "modelNotFound", "additionalDetails": null}, "willRetry": false, "threadId": "thr_1", "turnId": "U"}},
+        {"method": "turn/completed", "params": {"threadId": "thr_1", "turn": {"id": "U", "items": [], "itemsView": "notLoaded", "status": "failed", "error": {"message": "The 'gpt-6.1-luna' model is not supported when using Codex with a ChatGPT account.", "codexErrorInfo": "modelNotFound", "additionalDetails": null}, "startedAt": 1, "completedAt": 2, "durationMs": 900}}}
+      ],
+      "trouble": null,
+      "told": "The model failed: Codex error: The 'gpt-6.1-luna' model is not supported when using Codex with a ChatGPT account. Dardo asked for no model, so Codex used the model in its own settings"
+    },
+    {
+      "of": "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/protocol/src/error.rs",
+      "status": 0,
+      "body": [
+        {"method": "error", "params": {"error": {"message": "Codex ran out of room in the model's context window. Start a new thread or clear earlier history before retrying.", "codexErrorInfo": "contextWindowExceeded", "additionalDetails": null}, "willRetry": false, "threadId": "thr_1", "turnId": "U"}},
+        {"method": "turn/completed", "params": {"threadId": "thr_1", "turn": {"id": "U", "items": [], "itemsView": "notLoaded", "status": "failed", "error": {"message": "Codex ran out of room in the model's context window. Start a new thread or clear earlier history before retrying.", "codexErrorInfo": "contextWindowExceeded", "additionalDetails": null}, "startedAt": 1, "completedAt": 2, "durationMs": 900}}}
+      ],
+      "trouble": null,
+      "told": "The model failed: Codex error: Codex ran out of room in the model's context window. Start a new thread or clear earlier history before retrying."
+    },
+    {
+      "of": "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/protocol/src/error.rs",
+      "status": 0,
+      "body": [
+        {"method": "error", "params": {"error": {"message": "This request has been flagged for possible cybersecurity risk.", "codexErrorInfo": "cyberPolicy", "additionalDetails": null}, "willRetry": false, "threadId": "thr_1", "turnId": "U"}},
+        {"method": "turn/completed", "params": {"threadId": "thr_1", "turn": {"id": "U", "items": [], "itemsView": "notLoaded", "status": "failed", "error": {"message": "This request has been flagged for possible cybersecurity risk.", "codexErrorInfo": "cyberPolicy", "additionalDetails": null}, "startedAt": 1, "completedAt": 2, "durationMs": 900}}}
+      ],
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/protocol/src/error.rs",
+      "status": 0,
+      "body": [
+        {"method": "error", "params": {"error": {"message": "This content was flagged for possible biological risk.", "codexErrorInfo": "bioPolicy", "additionalDetails": null}, "willRetry": false, "threadId": "thr_1", "turnId": "U"}},
+        {"method": "turn/completed", "params": {"threadId": "thr_1", "turn": {"id": "U", "items": [], "itemsView": "notLoaded", "status": "failed", "error": {"message": "This content was flagged for possible biological risk.", "codexErrorInfo": "bioPolicy", "additionalDetails": null}, "startedAt": 1, "completedAt": 2, "durationMs": 900}}}
+      ],
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/protocol/src/error.rs",
+      "status": 0,
+      "body": [
+        {"method": "error", "params": {"error": {"message": "Connection failed: error sending request", "codexErrorInfo": {"httpConnectionFailed": {"httpStatusCode": null}}, "additionalDetails": null}, "willRetry": false, "threadId": "thr_1", "turnId": "U"}},
+        {"method": "turn/completed", "params": {"threadId": "thr_1", "turn": {"id": "U", "items": [], "itemsView": "notLoaded", "status": "failed", "error": {"message": "Connection failed: error sending request", "codexErrorInfo": {"httpConnectionFailed": {"httpStatusCode": null}}, "additionalDetails": null}, "startedAt": 1, "completedAt": 2, "durationMs": 900}}}
+      ],
+      "trouble": "Offline"
+    },
+    {
+      "of": "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/codex-api/src/api_bridge.rs",
+      "status": 0,
+      "body": [
+        {"method": "error", "params": {"error": {"message": "Access blocked by Cloudflare. This usually happens when connecting from a restricted region (status 403 Forbidden)", "codexErrorInfo": {"httpConnectionFailed": {"httpStatusCode": 403}}, "additionalDetails": null}, "willRetry": false, "threadId": "thr_1", "turnId": "U"}},
+        {"method": "turn/completed", "params": {"threadId": "thr_1", "turn": {"id": "U", "items": [], "itemsView": "notLoaded", "status": "failed", "error": {"message": "Access blocked by Cloudflare. This usually happens when connecting from a restricted region (status 403 Forbidden)", "codexErrorInfo": {"httpConnectionFailed": {"httpStatusCode": 403}}, "additionalDetails": null}, "startedAt": 1, "completedAt": 2, "durationMs": 900}}}
+      ],
+      "trouble": null,
+      "told": "The model failed: Codex error: Access blocked by Cloudflare. This usually happens when connecting from a restricted region (status 403 Forbidden)"
+    }
+  ],
+  "not_found": [
+    "its list: Codex has one (model/list), and Dardo does not ask for it, so whoever wants another model than the one of Codex types its name",
+    "where the model of Codex points: Dardo asks it for pixels, as it asks OpenAI's own (see openai.json)"
+  ]
+}
