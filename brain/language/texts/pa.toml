@@ -610,10 +610,6 @@ back = "ਪਿੱਛੇ ਜਾਓ"
 
 # en: When it listens
 when_it_listens = "Dardo ਕਦੋਂ ਸੁਣੇ"
-# en: All the time
-all_the_time = "ਹਰ ਵੇਲੇ"
-# en: While I hold the keys
-while_i_hold = "ਜਦੋਂ ਤੱਕ ਮੈਂ ਬਟਨ ਦਬਾ ਕੇ ਰੱਖਾਂ"
 # en: Microphone
 microphone = "ਮਾਈਕ੍ਰੋਫ਼ੋਨ"
 # en: System default
@@ -2319,8 +2315,8 @@ report.does = "ਕੀ ਗੜਬੜ ਹੋਈ, ਇਹ ਲਿਖ ਦਿੰਦਾ �
 # en: Just talk: it listens from the start
 just_talk.does = "ਬੱਸ ਬੋਲੋ: ਇਹ ਸ਼ੁਰੂ ਤੋਂ ਹੀ ਸੁਣਦਾ ਹੈ"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "ਚਾਹੋ ਤਾਂ ਇਹ ਸਿਰਫ਼ ਉਦੋਂ ਸੁਣੇ, ਜਦੋਂ ਤੁਸੀਂ ਬਟਨ ਦਬਾ ਕੇ ਰੱਖੋ: “ਆਮ” ਪੇਜ ਦੇਖੋ"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "ਚਾਹੋ ਤਾਂ ਇਹ ਸਿਰਫ਼ ਉਦੋਂ ਸੁਣੇ, ਜਦੋਂ ਤੁਸੀਂ ਬਟਨ ਦਬਾ ਕੇ ਰੱਖੋ: “ਆਵਾਜ਼” ਪੇਜ ਦੇਖੋ"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "ਮਾਊਸ ਜਾਂ ਕੀਬੋਰਡ ਨੂੰ ਹੱਥ ਲਾਉਂਦਿਆਂ ਹੀ ਇਹ ਰੁਕ ਜਾਂਦਾ ਹੈ"
@@ -2659,8 +2655,8 @@ last_tab.does = "ਸਭ ਤੋਂ ਆਖਰੀ ਟੈਬ ’ਤੇ ਜਾਂਦ�
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Claude Code ਨੂੰ ਤੁਹਾਡਾ ਮੈਸੇਜ ਮਿਲਦਿਆਂ ਹੀ ਇਹ ਤੁਹਾਨੂੰ ਦੱਸ ਦਿੰਦਾ ਹੈ"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "ਤੁਸੀਂ “ਆਮ” ਵਿੱਚ ਇਜਾਜ਼ਤ ਦਿਓ, ਤਾਂ Claude Code ਇਸ ਤੋਂ ਕੰਮ ਕਰਵਾ ਸਕਦਾ ਹੈ"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "ਤੁਸੀਂ “ਪ੍ਰਾਈਵੇਸੀ” ਵਿੱਚ ਇਜਾਜ਼ਤ ਦਿਓ, ਤਾਂ Claude Code ਇਸ ਤੋਂ ਕੰਮ ਕਰਵਾ ਸਕਦਾ ਹੈ"
 
 [learn.dardo]
 # en: Dardo
@@ -2682,14 +2678,14 @@ open_its_menu.does = "ਇਸਦਾ ਮੀਨੂ ਖੋਲ੍ਹਦਾ ਹੈ, �
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "Dardo ਲਈ ਕੋਈ ਹੋਰ AI ਵੀ ਸੋਚ ਸਕਦਾ ਹੈ: “ਆਮ” ਪੇਜ ’ਤੇ ਚੁਣੋ"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "ਇਹ ਆਪਣੇ ਜਵਾਬ ਬੋਲ ਕੇ ਸੁਣਾ ਸਕਦਾ ਹੈ: “ਆਮ” ਪੇਜ ’ਤੇ ਚਾਲੂ ਕਰੋ"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "ਇਹ ਆਪਣੇ ਜਵਾਬ ਬੋਲ ਕੇ ਸੁਣਾ ਸਕਦਾ ਹੈ: “ਆਵਾਜ਼” ਪੇਜ ’ਤੇ ਚਾਲੂ ਕਰੋ"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "ਪੁਆਇੰਟਰ ਨੂੰ ਕਾਰਡ ’ਤੇ ਲੈ ਜਾਓ: ਕਾਰਡ ਟਿਕਿਆ ਰਹਿੰਦਾ ਹੈ, ਅਤੇ ਤੁਸੀਂ ਉਸਨੂੰ ਕਾਪੀ ਕਰ ਸਕਦੇ ਹੋ"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "ਇਹ ਤੁਹਾਡੇ ਸਕ੍ਰੀਨਸ਼ਾਟ ਵਿੱਚ ਦਿਸਦਾ ਹੈ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇਸਨੂੰ “ਆਮ” ਵਿੱਚ ਬੰਦ ਨਹੀਂ ਕਰਦੇ"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "ਇਹ ਤੁਹਾਡੇ ਸਕ੍ਰੀਨਸ਼ਾਟ ਵਿੱਚ ਦਿਸਦਾ ਹੈ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇਸਨੂੰ “ਪ੍ਰਾਈਵੇਸੀ” ਵਿੱਚ ਬੰਦ ਨਹੀਂ ਕਰਦੇ"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Dardo 50 ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ: “ਆਮ” ਪੇਜ ’ਤੇ ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ"

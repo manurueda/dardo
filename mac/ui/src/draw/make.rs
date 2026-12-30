@@ -10,6 +10,7 @@ use super::button::Button;
 use super::drawn::Drawn;
 use super::faces::{Face, HEIGHT};
 use super::lesson::LessonView;
+use super::listens::Listens;
 use super::look::PALE;
 use super::menu::Menu;
 use super::minds::Minds;
@@ -90,6 +91,7 @@ pub fn make(kind: &Kind, room: Option<f64>, target: &Retained<Target>, mtm: Main
             menu.into_super().into_super().into_super().into_super()
         }
         Kind::Ways { ways, .. } => Ways::new(ways.len(), room.unwrap_or(FIELD), target, mtm).into_super(),
+        Kind::Listens { ways, .. } => Listens::new(ways.len(), room.unwrap_or(FIELD), target, mtm).into_super(),
         Kind::Minds { minds, are_small, .. } => {
             Minds::new(minds.len(), *are_small, room.unwrap_or(FIELD), target, mtm).into_super()
         }

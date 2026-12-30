@@ -617,10 +617,6 @@ back = "Wróć"
 
 # en: When it listens
 when_it_listens = "Kiedy słucha"
-# en: All the time
-all_the_time = "Cały czas"
-# en: While I hold the keys
-while_i_hold = "Gdy trzymam klawisze"
 # en: Microphone
 microphone = "Mikrofon"
 # en: System default
@@ -2405,8 +2401,8 @@ just_talk.does = "Po prostu mów: słucha od samego początku"
 # en: Hold the keys that mute it to say just one thing
 one_thing.does = "Przytrzymaj klawisze, którymi go wyciszasz, żeby powiedzieć tylko jedną rzecz"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "Może słuchać, tylko gdy trzymasz klawisze: strona „Ogólne”"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "Może słuchać, tylko gdy trzymasz klawisze: strona „Głos”"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "Dotknij myszy albo klawiatury, a przestanie"
@@ -3001,8 +2997,8 @@ last_tab.does = "bez względu na to, ile ich jest"
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Daje Ci znać, gdy Claude Code ma już Twoją wiadomość"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "Claude Code może go o coś prosić, jeśli pozwolisz na to na stronie „Ogólne”"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "Claude Code może go o coś prosić, jeśli pozwolisz na to na stronie „Prywatność”"
 
 [learn.dardo]
 # en: Dardo
@@ -3055,14 +3051,14 @@ open_its_menu.does = "otwiera jego menu w każdej aplikacji"
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "Za Dardo może myśleć inna AI: wybierz ją na stronie „Ogólne”"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "Może czytać Ci odpowiedzi na głos: włącz to na stronie „Ogólne”"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "Może czytać Ci odpowiedzi na głos: włącz to na stronie „Głos”"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Wskaż dymek myszą: zostanie i będzie można go skopiować"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "Widać go na Twoich zrzutach ekranu, dopóki nie wyłączysz tego na stronie „Ogólne”"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "Widać go na Twoich zrzutach ekranu, dopóki nie wyłączysz tego na stronie „Prywatność”"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Dardo w 50 językach: wybierz swój na stronie „Ogólne”"

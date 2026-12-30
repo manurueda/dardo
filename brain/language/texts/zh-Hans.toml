@@ -603,10 +603,6 @@ back = "返回"
 
 # en: When it listens
 when_it_listens = "什么时候听我说话"
-# en: All the time
-all_the_time = "一直听"
-# en: While I hold the keys
-while_i_hold = "我按住按键时"
 # en: Microphone
 microphone = "麦克风"
 # en: System default
@@ -2283,8 +2279,8 @@ just_talk.does = "直接说就行：它从一开始就在听"
 # en: Hold the keys that mute it to say just one thing
 one_thing.does = "按住关麦克风的按键，就能只说一件事"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "可以设成只在你按住按键时听你说话：在“通用”里选择"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "可以设成只在你按住按键时听你说话：在“声音”里选择"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "你一碰鼠标或键盘，它就停下"
@@ -2879,8 +2875,8 @@ last_tab.does = "不管一共有几个"
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Claude Code 一收到你的消息，它就告诉你"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "在“通用”里允许后，Claude Code 也可以请它做事"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "在“隐私”里允许后，Claude Code 也可以请它做事"
 
 [learn.dardo]
 # en: Dardo
@@ -2933,14 +2929,14 @@ open_its_menu.does = "在任何应用里打开它的菜单"
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "可以让别的 AI 替 Dardo 思考：在“通用”里选择"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "它可以用语音回答：在“通用”里打开"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "它可以用语音回答：在“声音”里打开"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "把鼠标移到卡片上：它会留着，还能拷贝"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "它会出现在你的截屏里，不想要就在“通用”里关掉"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "它会出现在你的截屏里，不想要就在“隐私”里关掉"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Dardo 有 50 种语言：在“通用”里选择"

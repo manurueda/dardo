@@ -601,10 +601,6 @@ back = "Balik"
 
 # en: When it listens
 when_it_listens = "Bila Dardo mendengar"
-# en: All the time
-all_the_time = "Sepanjang masa"
-# en: While I hold the keys
-while_i_hold = "Selagi saya menahan kekunci"
 # en: Microphone
 microphone = "Mikrofon"
 # en: System default
@@ -2256,8 +2252,8 @@ report.does = "menulis apa yang tidak kena, untuk anda hantar"
 # en: Just talk: it listens from the start
 just_talk.does = "Cakap sahaja: Dardo mendengar dari mula"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "Pilihan di “Umum”: mendengar hanya bila anda tahan kekunci"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "Pilihan di “Suara”: mendengar hanya bila anda tahan kekunci"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "Sentuh tetikus atau papan kekunci, dan Dardo berhenti"
@@ -2596,8 +2592,8 @@ last_tab.does = "ke tab terakhir, tidak kira berapa banyak"
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Dardo memberitahu anda sebaik sahaja Claude Code menerima mesej anda"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "Claude Code boleh meminta bantuan Dardo, jika anda membenarkannya di “Umum”"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "Claude Code boleh meminta bantuan Dardo, jika anda membenarkannya di “Privasi”"
 
 [learn.dardo]
 # en: Dardo
@@ -2619,14 +2615,14 @@ open_its_menu.does = "membuka menu Dardo, dalam mana-mana app"
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "AI lain boleh berfikir untuk Dardo: pilih di “Umum”"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "Dardo boleh membacakan jawapannya: aktifkan di “Umum”"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "Dardo boleh membacakan jawapannya: aktifkan di “Suara”"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Tuding pada kad: kad itu kekal, dan boleh disalin"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "Dardo kelihatan dalam gambar skrin anda, sehingga anda menyahaktifkannya di “Umum”"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "Dardo kelihatan dalam gambar skrin anda, sehingga anda menyahaktifkannya di “Privasi”"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Dardo dalam 50 bahasa: pilih bahasa anda di “Umum”"

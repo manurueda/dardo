@@ -257,7 +257,7 @@ The second line asks for your key and saves it in the Keychain, without showing 
 | A model of your own | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | A model that sees pictures, with a context length of 20,000 or more. With Ollama, Dardo sees to that |
 | An API key | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | The key, which Dardo asks you for |
 
-With a key you pay for each thing that it hears and does not know by itself. Choose **While I hold the keys** in **General**, and it only hears what you say while you hold Control.
+With a key you pay for each thing that it hears and does not know by itself. Choose **Hold ⌃ to talk** in **Voice**, and it only hears what you say while you hold Control.
 
 With a plan, Dardo starts `claude` or `codex` as you would, and never reads how you are signed in. Check that the terms of your plan allow it.
 
@@ -318,7 +318,7 @@ Not in the app. In Claude Code you can: turn on **Let other programs use Dardo**
 <details>
 <summary><b>Do I have to hold a key while I talk?</b></summary>
 
-No: it listens until you mute it. If you would rather, choose **While I hold the keys** in the settings.
+No: it listens until you mute it. If you would rather, choose **Hold ⌃ to talk** in the settings.
 
 </details>
 <details>

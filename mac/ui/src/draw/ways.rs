@@ -52,8 +52,8 @@ define_class!(
         #[unsafe(method(keyDown:))]
         fn key_goes_down(&self, event: &NSEvent) {
             match arrow(event) {
-                Some(Arrow::Down(by)) => self.step(by.into()),
-                Some(Arrow::Across(by)) => self.step((by * right(self)).into()),
+                Some(Arrow::Down(by)) => step(self, by.into()),
+                Some(Arrow::Across(by)) => step(self, (by * right(self)).into()),
                 // SAFETY: with what it was called with.
                 None => unsafe { msg_send![super(self), keyDown: event] },
             }
@@ -78,7 +78,7 @@ impl Ways {
     }
 
     pub fn show(&self, ways: &[(Sign, String)], chosen: Option<usize>) {
-        let all = self.all();
+        let all = all(self);
         for (place, (way, (sign, words))) in all.iter().zip(ways).enumerate() {
             way.show(On {
                 words: words.clone(),
@@ -93,28 +93,29 @@ impl Ways {
 
     /// The first one stands where one begins to read.
     pub fn place(&self) {
-        let (width, all) = (*self.ivars(), self.all());
+        let (width, all) = (*self.ivars(), all(self));
         let needs: Vec<f64> = all.iter().map(|way| way.intrinsicContentSize().width).collect();
         for (way, [from, wide]) in all.iter().zip(shared(width, &needs)) {
             way.setFrame(seen(self, width, area(from, 0.0, wide, HEIGHT + 2.0 * LIFT)));
         }
     }
+}
 
-    fn all(&self) -> Vec<Retained<Button>> {
-        let inside = self.subviews();
-        inside.iter().filter_map(|view| view.downcast().ok()).collect()
-    }
+/// The buttons in a view of a few of which one holds.
+pub fn all(view: &NSView) -> Vec<Retained<Button>> {
+    let inside = view.subviews();
+    inside.iter().filter_map(|view| view.downcast().ok()).collect()
+}
 
-    /// The one that the keyboard goes to holds from then on.
-    fn step(&self, by: isize) {
-        let all = self.all();
-        let now = all.iter().position(|way| has_keyboard(way));
-        let next = now.and_then(|now| now.checked_add_signed(by));
-        if let (Some(next), Some(window)) = (next.and_then(|next| all.get(next)), self.window()) {
-            window.makeFirstResponder(Some(next));
-            // SAFETY: a button asks nothing of who presses it.
-            unsafe { next.performClick(None) };
-        }
+/// The one of them that the keyboard goes to holds from then on.
+pub fn step(view: &NSView, by: isize) {
+    let all = all(view);
+    let now = all.iter().position(|way| has_keyboard(way));
+    let next = now.and_then(|now| now.checked_add_signed(by));
+    if let (Some(next), Some(window)) = (next.and_then(|next| all.get(next)), view.window()) {
+        window.makeFirstResponder(Some(next));
+        // SAFETY: a button asks nothing of who presses it.
+        unsafe { next.performClick(None) };
     }
 }
 

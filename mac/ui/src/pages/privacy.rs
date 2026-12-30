@@ -1,6 +1,6 @@
-//! What it keeps on this Mac and for how long, and what goes out of it.
+//! What it keeps on this Mac and for how long, what goes out of it, and who may see or ask it.
 
-use dardo_app::{View, Wish};
+use dardo_app::{Settings, View, Wish};
 use dardo_language::texts;
 use dardo_language::window::Texts;
 
@@ -29,6 +29,9 @@ pub fn page(view: &View, own: &Own) -> Page {
     rows.extend(recordings(view, texts));
     rows.extend(with_a_note(sent.with(read.named(texts.read_what_is_sent)), who));
     rows.extend(usage(view, texts));
+    let mut others = vec![in_screenshots(&view.settings, texts)];
+    others.extend(programs(view, texts));
+    rows.extend(apart(others));
     Page(rows)
 }
 
@@ -52,6 +55,31 @@ fn usage(view: &View, texts: &Texts) -> Vec<Row> {
     apart(tells.into_iter().chain(sent).collect())
 }
 
+/// What the model sees of it does not change with this.
+fn in_screenshots(settings: &Settings, texts: &Texts) -> Row {
+    let is_there = switch(
+        settings.in_screenshots,
+        sets(|settings, on| settings.in_screenshots = on),
+    );
+    line(texts.in_screenshots).signed(Sign::Screen).with(is_there)
+}
+
+/// Claude Code is one of them, and hears of Dardo here.
+fn programs(view: &View, texts: &Texts) -> Vec<Row> {
+    let settings = &view.settings;
+    let may = switch(settings.programs_ask, sets(|settings, on| settings.programs_ask = on));
+    let mut rows = vec![line(texts.programs).signed(Sign::Plug).with(may)];
+    if settings.programs_ask {
+        let claude = line("Claude Code").close().under();
+        let add = || button(texts.add, |own| own.wish(Wish::AddToClaude)).named(texts.add_to_claude);
+        rows.push(match view.added_to_claude {
+            true => claude.noted(texts.added),
+            false => claude.with(add()),
+        });
+    }
+    rows
+}
+
 /// What there is of them is said as long as there is any, also when the switch
 /// is off.
 fn recordings(view: &View, texts: &Texts) -> Vec<Row> {
@@ -70,17 +98,19 @@ fn recordings(view: &View, texts: &Texts) -> Vec<Row> {
 mod tests {
     use std::time::Duration;
 
-    use dardo_app::Settings;
     use dardo_app::usage::{Sent, example};
 
     use super::*;
     use crate::own::Todo;
     use crate::page::Gap;
-    use crate::testing::samples::{ready, with_usage};
+    use crate::testing::samples::{ready, with, with_usage};
 
     const KEEP: &str = "Keep what I ask, what came of it and small pictures, for 14 days";
     const RECORD: &str = "Record my voice, for 7 days";
     const WHO: &str = "Dardo sends the words it hears and pictures of your screen to Anthropic.";
+    const IN_SCREENSHOTS: &str = "Show Dardo in screenshots and recordings";
+    const PROGRAMS: &str = "Let other programs use Dardo";
+    const ADD: &str = "Add to Claude Code";
 
     fn shown() -> Page {
         page(&ready(), &Own::default())
@@ -89,7 +119,8 @@ mod tests {
     #[test]
     fn nothing_is_kept_until_they_want_it() {
         let (page, usual, mut own) = (shown(), Settings::default(), Own::default());
-        assert_eq!(page.words(), [KEEP, RECORD, "What is sent", WHO]);
+        let words = [KEEP, RECORD, "What is sent", WHO, IN_SCREENSHOTS, PROGRAMS];
+        assert_eq!(page.words(), words);
         assert!(!page.is_on(KEEP) && !page.is_on(RECORD));
         page.turn(KEEP, true, &mut own);
         page.turn(RECORD, true, &mut own);
@@ -126,8 +157,20 @@ mod tests {
     fn whether_it_may_tell_how_it_is_used_is_a_switch() {
         for is_on in [false, true] {
             let (page, mut own) = (page(&with_usage(is_on), &Own::default()), Own::default());
-            assert_eq!(page.words(), [KEEP, RECORD, "What is sent", WHO, USAGE, WAS_SENT]);
-            assert_eq!(page.0[4].gap, Gap::Wide, "on a plate of its own");
+            let words = [
+                KEEP,
+                RECORD,
+                "What is sent",
+                WHO,
+                USAGE,
+                WAS_SENT,
+                IN_SCREENSHOTS,
+                PROGRAMS,
+            ];
+            assert_eq!(page.words(), words);
+            for first in [4, 6] {
+                assert_eq!(page.0[first].gap, Gap::Wide, "{first}: on a plate of its own");
+            }
             assert_eq!(page.is_on(USAGE), is_on);
             page.turn(USAGE, !is_on, &mut own);
             assert!(matches!(own.wishes()[..], [Wish::Usage(on)] if on != is_on));
@@ -140,8 +183,9 @@ mod tests {
         let sent = vec![Sent { arrived, ..example() }].into();
         let view = View { sent, ..ready() };
         let page = page(&view, &Own::default());
-        assert_eq!(page.words(), [KEEP, RECORD, "What is sent", WHO, WAS_SENT]);
-        assert_eq!(page.0[4].gap, Gap::Wide);
+        let words = [KEEP, RECORD, "What is sent", WHO, WAS_SENT, IN_SCREENSHOTS, PROGRAMS];
+        assert_eq!(page.words(), words);
+        assert_eq!([4, 5].map(|row| page.0[row].gap), [Gap::Wide; 2]);
     }
 
     #[test]
@@ -156,6 +200,40 @@ mod tests {
         own.sees_sent = true;
         own.open(Window::Privacy);
         assert!(!own.sees_sent, "they open the settings");
+    }
+
+    #[test]
+    fn who_sees_it_and_who_asks_it_are_switches_of_their_own() {
+        let (page, usual, mut own) = (shown(), Settings::default(), Own::default());
+        assert!(page.is_on(IN_SCREENSHOTS), "until they do not");
+        page.turn(IN_SCREENSHOTS, !usual.in_screenshots, &mut own);
+        page.turn(PROGRAMS, !usual.programs_ask, &mut own);
+        let expected = Settings {
+            in_screenshots: !usual.in_screenshots,
+            programs_ask: !usual.programs_ask,
+            ..usual.clone()
+        };
+        assert_eq!(own.changed(&usual), expected);
+    }
+
+    #[test]
+    fn claude_code_hears_of_it_once_other_programs_may_ask() {
+        let shown = |programs_ask, added_to_claude| {
+            let view = View {
+                added_to_claude,
+                ..with(ready(), |settings| settings.programs_ask = programs_ask)
+            };
+            page(&view, &Own::default())
+        };
+        let off = shown(false, false);
+        assert!(!off.is_on(PROGRAMS) && !off.has(ADD));
+        let (on, mut own) = (shown(true, false), Own::default());
+        assert!(on.is_on(PROGRAMS));
+        on.press(ADD, &mut own);
+        assert!(matches!(own.wishes()[..], [Wish::AddToClaude]));
+        let added = shown(true, true);
+        assert!(added.words().contains(&"Added") && !added.has(ADD));
+        assert!(!shown(false, true).words().contains(&"Added"));
     }
 
     #[test]

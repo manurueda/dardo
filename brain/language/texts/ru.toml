@@ -617,10 +617,6 @@ back = "Назад"
 
 # en: When it listens
 when_it_listens = "Когда Dardo вас слушает"
-# en: All the time
-all_the_time = "Все время"
-# en: While I hold the keys
-while_i_hold = "Пока я держу клавиши"
 # en: Microphone
 microphone = "Микрофон"
 # en: System default
@@ -2380,8 +2376,8 @@ report.does = "описывает, что пошло не так, а отпра�
 # en: Just talk: it listens from the start
 just_talk.does = "Просто говорите: он слушает с самого начала"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "Слушает, лишь пока зажаты клавиши: опция в «Основных»"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "Слушает, лишь пока зажаты клавиши: страница «Голос»"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "Коснитесь мыши или клавиатуры, и он остановится"
@@ -2720,8 +2716,8 @@ last_tab.does = "переходит на последнюю вкладку, ск
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Сообщает, когда Claude Code получил ваше сообщение"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "Claude Code может давать ему задания, если вы разрешите это на странице «Основные»"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "Claude Code может давать ему задания, если вы разрешите это на странице «Приватность»"
 
 [learn.dardo]
 # en: Dardo
@@ -2743,14 +2739,14 @@ open_its_menu.does = "открывает меню Dardo в любом прило
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "Думать за Dardo может и другой ИИ: выберите его в «Основных»"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "Может отвечать вслух: включите это в «Основных»"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "Может отвечать вслух: включите это на странице «Голос»"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Наведите указатель на карточку: она останется, и ее можно скопировать"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "Он виден на ваших снимках экрана, пока вы не отключите это на странице «Основные»"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "Он виден на ваших снимках экрана, пока вы не отключите это на странице «Приватность»"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Dardo на 50 языках: выберите свой в «Основных»"

@@ -611,10 +611,6 @@ back = "ಹಿಂದೆ"
 
 # en: When it listens
 when_it_listens = "Dardo ಯಾವಾಗ ಕೇಳಬೇಕು"
-# en: All the time
-all_the_time = "ಯಾವಾಗಲೂ"
-# en: While I hold the keys
-while_i_hold = "ನಾನು ಕೀಗಳನ್ನು ಒತ್ತಿ ಹಿಡಿದಿರುವವರೆಗೆ"
 # en: Microphone
 microphone = "ಮೈಕ್"
 # en: System default
@@ -2320,8 +2316,8 @@ report.does = "ಏನು ತಪ್ಪಾಯಿತು ಎಂದು ಬರೆದ�
 # en: Just talk: it listens from the start
 just_talk.does = "ಮಾತನಾಡಿದರೆ ಸಾಕು: ಮೊದಲಿನಿಂದಲೇ ಕೇಳಿಸಿಕೊಳ್ಳುತ್ತಿರುತ್ತದೆ"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "ಕೀಗಳನ್ನು ಒತ್ತಿ ಹಿಡಿದಾಗ ಮಾತ್ರ ಕೇಳಿಸಿಕೊಳ್ಳುವ ಆಯ್ಕೆ “ಸಾಮಾನ್ಯ”ದಲ್ಲಿ"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "ಕೀಗಳನ್ನು ಒತ್ತಿ ಹಿಡಿದಾಗ ಮಾತ್ರ ಕೇಳಿಸಿಕೊಳ್ಳುವ ಆಯ್ಕೆ “ಧ್ವನಿ”ಯಲ್ಲಿ"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "ಮೌಸ್ ಅಥವಾ ಕೀಬೋರ್ಡ್ ಮುಟ್ಟಿದರೆ, ಅದು ನಿಲ್ಲುತ್ತದೆ"
@@ -2660,8 +2656,8 @@ last_tab.does = "ಎಷ್ಟೇ ಟ್ಯಾಬ್‌ಗಳಿದ್ದರೂ �
 # en: It tells you once Claude Code has your message
 has_your_message.does = "ನಿಮ್ಮ ಮೆಸೇಜ್ Claude Code ಗೆ ತಲುಪಿದ ತಕ್ಷಣ ನಿಮಗೆ ಹೇಳುತ್ತದೆ"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "“ಸಾಮಾನ್ಯ” ಪುಟದಲ್ಲಿ ಅನುಮತಿಸಿದರೆ, Claude Code ಕೂಡ Dardo ಗೆ ಕೆಲಸಗಳನ್ನು ಹೇಳಬಹುದು"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "“ಗೌಪ್ಯತೆ” ಪುಟದಲ್ಲಿ ಅನುಮತಿಸಿದರೆ, Claude Code ಕೂಡ Dardo ಗೆ ಕೆಲಸಗಳನ್ನು ಹೇಳಬಹುದು"
 
 [learn.dardo]
 # en: Dardo
@@ -2683,14 +2679,14 @@ open_its_menu.does = "ನೀವು ಯಾವ ಆ್ಯಪ್‌ನಲ್ಲಿ�
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "Dardo ಪರವಾಗಿ ಬೇರೆ AI ಕೂಡ ಯೋಚಿಸಬಹುದು: “ಸಾಮಾನ್ಯ”ದಲ್ಲಿ ಆರಿಸಿ"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "ಅದು ಉತ್ತರಗಳನ್ನು ಓದಿ ಹೇಳಬಲ್ಲದು: “ಸಾಮಾನ್ಯ”ದಲ್ಲಿ ಆನ್ ಮಾಡಿ"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "ಅದು ಉತ್ತರಗಳನ್ನು ಓದಿ ಹೇಳಬಲ್ಲದು: “ಧ್ವನಿ”ಯಲ್ಲಿ ಆನ್ ಮಾಡಿ"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "ಕಾರ್ಡ್ ಮೇಲೆ ಮೌಸ್ ಇಡಿ: ಅದು ಹೋಗದೆ ಉಳಿಯುತ್ತದೆ, ಕಾಪಿ ಮಾಡಬಹುದು"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "“ಸಾಮಾನ್ಯ” ಪುಟದಲ್ಲಿ ಆಫ್ ಮಾಡುವವರೆಗೆ, ನಿಮ್ಮ ಸ್ಕ್ರೀನ್‌ಶಾಟ್‌ಗಳಲ್ಲಿ Dardo ಕಾಣಿಸುತ್ತದೆ"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "“ಗೌಪ್ಯತೆ” ಪುಟದಲ್ಲಿ ಆಫ್ ಮಾಡುವವರೆಗೆ, ನಿಮ್ಮ ಸ್ಕ್ರೀನ್‌ಶಾಟ್‌ಗಳಲ್ಲಿ Dardo ಕಾಣಿಸುತ್ತದೆ"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Dardo 50 ಭಾಷೆಗಳಲ್ಲಿ: “ಸಾಮಾನ್ಯ” ಪುಟದಲ್ಲಿ ನಿಮ್ಮದನ್ನು ಆರಿಸಿ"

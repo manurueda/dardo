@@ -640,10 +640,6 @@ back = "رجوع"
 
 # en: When it listens
 when_it_listens = "متى يستمع إليك"
-# en: All the time
-all_the_time = "طوال الوقت"
-# en: While I hold the keys
-while_i_hold = "أثناء ضغطي على المفاتيح"
 # en: Microphone
 microphone = "الميكروفون"
 # en: System default
@@ -2588,8 +2584,8 @@ just_talk.does = "تحدّث فقط: إنه يستمع منذ البداية"
 # en: Hold the keys that mute it to say just one thing
 one_thing.does = "اضغط مطوّلًا على مفاتيح كتم الميكروفون لتقول شيئًا واحدًا فقط"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "يمكنك جعله يستمع أثناء ضغطك على المفاتيح فقط: انظر «عام»"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "يمكنك جعله يستمع أثناء ضغطك على المفاتيح فقط: انظر «الصوت»"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "المس الماوس أو لوحة المفاتيح، فيتوقف"
@@ -3184,8 +3180,8 @@ last_tab.does = "مهما كان عددها"
 # en: It tells you once Claude Code has your message
 has_your_message.does = "يخبرك عندما تصل رسالتك إلى Claude Code"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "يمكن أن يطلب منه Claude Code أشياء، إذا سمحت بذلك في «عام»"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "يمكن أن يطلب منه Claude Code أشياء، إذا سمحت بذلك في «الخصوصية»"
 
 [learn.dardo]
 # en: Dardo
@@ -3238,14 +3234,14 @@ open_its_menu.does = "تفتح قائمته، في أي تطبيق"
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "يمكن لذكاء اصطناعي آخر أن يفكّر بدلًا من Dardo: اختره من «عام»"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "يمكنه أن ينطق إجاباته بصوت مسموع: شغّل ذلك من «عام»"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "يمكنه أن ينطق إجاباته بصوت مسموع: شغّل ذلك من «الصوت»"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "أشِر إلى بطاقة بالمؤشر: تبقى، ويمكنك نسخها"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "يظهر في لقطات شاشتك، إلى أن توقف ذلك في «عام»"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "يظهر في لقطات شاشتك، إلى أن توقف ذلك في «الخصوصية»"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "50 لغة في Dardo: اختر لغتك من «عام»"

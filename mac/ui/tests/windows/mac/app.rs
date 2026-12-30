@@ -250,6 +250,7 @@ pub fn the_settings_find_out_what_they_show(mtm: MainThreadMarker) {
         stage.wishes()[..],
         [Wish::SeeAccount, Wish::SeeVersion, Wish::SeeOffers]
     ));
+    stage.press("Voice");
     let microphone = stage.named::<NSPopUpButton>("Microphone");
     let names = microphone.itemTitles();
     assert!(names.iter().any(|name| name.to_string() == "Studio Display Microphone"));

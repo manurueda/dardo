@@ -11,8 +11,8 @@ use super::plates::{ROUND, edged};
 use super::shapes::{area, blend, capsule, fill, glowing, plate, within};
 use super::symbols::{put, symbol};
 use super::words::Setting;
-use super::{before, keys, marks, minds, phrase, places, row, signs, tile};
-use crate::page::{Badge, How, Mark, Phrase, Place, Sign, Style, Tile, ToPress};
+use super::{before, keys, listens, marks, minds, phrase, places, row, signs, tile};
+use crate::page::{Badge, How, Listen, Mark, Phrase, Place, Sign, Style, Tile, ToPress};
 
 pub const HEIGHT: f64 = 28.0;
 /// Of the corners of what lies under a row when it is lit.
@@ -81,6 +81,8 @@ pub enum Face {
     Phrase,
     /// Where somebody can use Dardo, on a card with a picture.
     Place,
+    /// When it listens, on such a card. One of them holds.
+    Listen,
     /// Who could think, on a key. `is_small`: one of the others of the table, on a tile.
     Mind {
         is_small: bool,
@@ -107,6 +109,7 @@ pub struct On {
     pub stops: bool,
     pub tile: Option<Tile>,
     pub place: Option<Place>,
+    pub listen: Option<Listen>,
 }
 
 /// Where all that is on a row stands.
@@ -187,7 +190,7 @@ impl Face {
             // Of a page only the chosen one is as heavy as that.
             Face::Plain | Face::Choice | Face::Keys | Face::Way | Face::Page => body.weighing(Weight::Medium),
             Face::Primary => body.weighing(Weight::Medium).inked(ON_INK),
-            // Of the last four each has its own.
+            // Of the last five each has its own.
             Face::Row
             | Face::Switch
             | Face::Play
@@ -195,7 +198,8 @@ impl Face {
             | Face::Listed
             | Face::Tile
             | Face::Back
-            | Face::Place => body,
+            | Face::Place
+            | Face::Listen => body,
             Face::Quiet | Face::Small | Face::Mind { .. } => small(),
         }
     }
@@ -217,7 +221,14 @@ impl Face {
             Face::Phrase => phrase::PAD,
             Face::Page | Face::Way | Face::Small => 8.0,
             Face::Keys => 6.0,
-            Face::Switch | Face::Play | Face::Listed | Face::Tile | Face::Back | Face::Place | Face::Mind { .. } => 0.0,
+            Face::Switch
+            | Face::Play
+            | Face::Listed
+            | Face::Tile
+            | Face::Back
+            | Face::Place
+            | Face::Listen
+            | Face::Mind { .. } => 0.0,
         }
     }
 
@@ -247,7 +258,7 @@ impl Face {
 
     /// Pressing one is choosing it in place of another.
     pub fn is_one_of_several(self) -> bool {
-        matches!(self, Face::Page | Face::Listed | Face::Way)
+        matches!(self, Face::Page | Face::Listed | Face::Way | Face::Listen)
     }
 
     /// How large the one before its words is.
@@ -268,6 +279,7 @@ impl Face {
             }
             Face::Listed | Face::Tile => return tile::size(self == Face::Tile),
             Face::Place => return places::CARD,
+            Face::Listen => return listens::CARD,
             // A ring, and the name that it is as wide as is not its own.
             Face::Back => return NSSize::new(0.0, before::BACK),
             Face::Choice | Face::Keys => GAP + OTHERS,
@@ -294,6 +306,14 @@ impl Face {
             .is_cut()
     }
 
+    /// The room of what the keyboard rings: more than itself for one that has a ring of its own.
+    pub fn ringed(self, whole: NSRect) -> NSRect {
+        match self {
+            Face::Listen => listens::ringed(whole),
+            _ => whole,
+        }
+    }
+
     /// What the keyboard rings while it is there.
     pub fn outline(self, whole: NSRect) -> Retained<NSBezierPath> {
         match self {
@@ -301,6 +321,7 @@ impl Face {
             Face::Page | Face::Listed => plate(whole, LISTED),
             Face::Tile => plate(whole, ROUND),
             Face::Place => places::outline(whole),
+            Face::Listen => listens::outline(whole),
             Face::Back => capsule(ring(whole)),
             Face::Way => capsule(lens(whole)),
             Face::Mind { is_small } => minds::outline(whole, is_small),
@@ -445,6 +466,11 @@ impl Face {
             Face::Place => {
                 if let Some(place) = &on.place {
                     places::draw(place, whole, state);
+                }
+            }
+            Face::Listen => {
+                if let Some(listen) = &on.listen {
+                    listens::draw(listen, whole, state);
                 }
             }
             Face::Way => {

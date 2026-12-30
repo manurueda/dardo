@@ -624,10 +624,6 @@ back = "Nazaj"
 
 # en: When it listens
 when_it_listens = "Kdaj vas posluša"
-# en: All the time
-all_the_time = "Ves čas"
-# en: While I hold the keys
-while_i_hold = "Dokler držim tipke"
 # en: Microphone
 microphone = "Mikrofon"
 # en: System default
@@ -2441,8 +2437,8 @@ report.does = "opiše, kaj je šlo narobe, pošiljanje pa prepusti vam"
 # en: Just talk: it listens from the start
 just_talk.does = "Samo govorite: posluša od začetka"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "Posluša lahko samo, ko držite tipke: glejte stran »Splošno«"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "Posluša lahko samo, ko držite tipke: glejte stran »Glas«"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "Dotaknite se miške ali tipkovnice in nehal bo"
@@ -2781,8 +2777,8 @@ last_tab.does = "gre na zadnji zavihek, kolikor koli jih je"
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Pove vam, ko Claude Code dobi vaše sporočilo"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "Claude Code ga lahko za kaj prosi, če to dovolite na strani »Splošno«"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "Claude Code ga lahko za kaj prosi, če to dovolite na strani »Zasebnost«"
 
 [learn.dardo]
 # en: Dardo
@@ -2804,14 +2800,14 @@ open_its_menu.does = "odpre njegov meni v kateri koli aplikaciji"
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "Za Dardo lahko razmišlja druga umetna inteligenca: izberite jo na strani »Splošno«"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "Odgovore lahko pove na glas: vklopite to na strani »Splošno«"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "Odgovore lahko pove na glas: vklopite to na strani »Glas«"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Z miško pokažite na kartico: ostane in lahko jo kopirate"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "Viden je na slikah vašega zaslona, dokler tega ne izklopite na strani »Splošno«"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "Viden je na slikah vašega zaslona, dokler tega ne izklopite na strani »Zasebnost«"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Dardo v 50 jezikih: svojega izberite na strani »Splošno«"

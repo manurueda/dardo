@@ -117,7 +117,8 @@ allow = "Allow"
 open_system_settings = "Open System Settings"
 restart = "Restart Dardo"
 
-# Before all that, once: where they use Dardo. Two pictures, and under each its name and what Dardo does there.
+# Before all that, once: where they use Dardo. Two pictures, and under each its name and what Dardo does there. Later one
+# chooses between the same two in the settings, without the names.
 where_used = "Where are you using Dardo?"
 at_home = "At home"
 hears_always = "Always listening"
@@ -534,14 +535,13 @@ search_say = "Search what you can say"
 search_history = "Search your history"
 back = "Back"
 
-# The page "General".
+# The page "Voice". So VoiceOver calls two cards of which one holds: it listens always, or while they hold the keys.
 when_it_listens = "When it listens"
-all_the_time = "All the time"
-# The keys that mute it for everybody else.
-while_i_hold = "While I hold the keys"
 microphone = "Microphone"
 system_default = "System default"
 not_connected = "One that is not connected"
+
+# The page "General".
 # A switch: Dardo leaves them their mouse. "it" is Dardo. Once it was called "Work behind my windows".
 works_behind = "Let me use my Mac while it works"
 text_size = "Text size of answers"
@@ -554,6 +554,7 @@ at_login_stays_off = "Could not turn it on: {why}"
 at_login_stays_on = "Could not turn it off: {why}"
 # The path is as macOS calls it in its own settings, since macOS 15.
 approve_login = "Approve it in System Settings > General > Login Items & Extensions"
+# On the page "Privacy", as `in_screenshots`.
 programs = "Let other programs use Dardo"
 add = "Add"
 add_to_claude = "Add to Claude Code"
@@ -645,6 +646,7 @@ took = "Took"
 voice_sample = "Hello, I'm Dardo. I have sent the message to Ada."
 # Under it, the voice and how fast it speaks.
 speaks = "Speak out loud"
+# The page with all of this in the settings has the same name.
 voice = "Voice"
 hear_voice = "Hear the voice"
 # At the end of the list of voices.
@@ -1829,7 +1831,7 @@ just_talk.holds = false
 one_thing.does = "Hold the keys that mute it to say just one thing"
 one_thing.holds = false
 
-only_the_keys.does = "It can listen only while you hold the keys: see General"
+only_the_keys.does = "It can listen only while you hold the keys: see Voice"
 only_the_keys.holds = false
 
 touch.does = "Touch the mouse or the keyboard, and it stops"
@@ -2307,7 +2309,7 @@ last_tab.does = "however many there are"
 
 has_your_message.does = "It tells you once Claude Code has your message"
 
-may_ask.does = "Claude Code can ask it for things, if you allow it in General"
+may_ask.does = "Claude Code can ask it for things, if you allow it in Privacy"
 
 # Dardo itself: its settings, its window, what it shows.
 [learn.dardo]
@@ -2357,11 +2359,11 @@ open_its_menu.pressed = true
 who_thinks.does = "Another AI can think for Dardo: choose it in General"
 
 # Its answers are on the screen, too. The switch is `speaks` in [window].
-speaks.does = "It can speak its answers out loud: turn it on in General"
+speaks.does = "It can speak its answers out loud: turn it on in Voice"
 
 point_at_a_card.does = "Point at a card: it stays, and you can copy it"
 
-in_screenshots.does = "It is in your screenshots, until you turn that off in General"
+in_screenshots.does = "It is in your screenshots, until you turn that off in Privacy"
 
 # The words in its windows and on its cards, not what it hears. "General" is the page of the settings: `general` in [window].
 its_languages.does = "Dardo’s windows in 50 languages: choose yours in General"

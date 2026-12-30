@@ -610,10 +610,6 @@ back = "ফিরে যান"
 
 # en: When it listens
 when_it_listens = "Dardo কখন শোনে"
-# en: All the time
-all_the_time = "সব সময়"
-# en: While I hold the keys
-while_i_hold = "যতক্ষণ বোতাম চেপে রাখি"
 # en: Microphone
 microphone = "মাইক্রোফোন"
 # en: System default
@@ -2319,8 +2315,8 @@ report.does = "কী গোলমাল হয়েছে তা লিখে 
 # en: Just talk: it listens from the start
 just_talk.does = "শুধু কথা বলুন: এটি শুরু থেকেই শোনে"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "চাইলে এটি শুধু বোতামগুলো চেপে রাখার সময় শুনবে: “সাধারণ” পেজ দেখুন"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "চাইলে এটি শুধু বোতামগুলো চেপে রাখার সময় শুনবে: “ভয়েস” পেজ দেখুন"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "মাউস বা কীবোর্ড ছুঁলেই এটি থেমে যায়"
@@ -2659,8 +2655,8 @@ last_tab.does = "একেবারে শেষ ট্যাবে যায়
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Claude Code আপনার মেসেজ পেলেই এটি আপনাকে জানায়"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "“সাধারণ” পেজে অনুমতি দিলে Claude Code একে দিয়ে কাজ করিয়ে নিতে পারে"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "“গোপনীয়তা” পেজে অনুমতি দিলে Claude Code একে দিয়ে কাজ করিয়ে নিতে পারে"
 
 [learn.dardo]
 # en: Dardo
@@ -2682,14 +2678,14 @@ open_its_menu.does = "এর মেনু খোলে, আপনি যে অ�
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "Dardo-র হয়ে অন্য AI-ও ভাবতে পারে: “সাধারণ” পেজে বেছে নিন"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "এটি নিজের উত্তর পড়ে শোনাতে পারে: “সাধারণ” পেজে চালু করুন"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "এটি নিজের উত্তর পড়ে শোনাতে পারে: “ভয়েস” পেজে চালু করুন"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "কার্ডের ওপর পয়েন্টার রাখুন: কার্ডটি থেকে যায়, আর আপনি তা কপি করতে পারেন"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "এটি আপনার স্ক্রিনশটে দেখা যায়, যতক্ষণ না আপনি “সাধারণ” পেজে তা বন্ধ করেন"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "এটি আপনার স্ক্রিনশটে দেখা যায়, যতক্ষণ না আপনি “গোপনীয়তা” পেজে তা বন্ধ করেন"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "50টি ভাষায় Dardo: “সাধারণ” পেজে আপনার ভাষা বেছে নিন"

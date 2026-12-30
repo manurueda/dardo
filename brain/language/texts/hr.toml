@@ -617,10 +617,6 @@ back = "Natrag"
 
 # en: When it listens
 when_it_listens = "Kada vas sluša"
-# en: All the time
-all_the_time = "Cijelo vrijeme"
-# en: While I hold the keys
-while_i_hold = "Dok držim tipke"
 # en: Microphone
 microphone = "Mikrofon"
 # en: System default
@@ -2380,8 +2376,8 @@ report.does = "opisuje što je pošlo po zlu, a slanje prepušta vama"
 # en: Just talk: it listens from the start
 just_talk.does = "Samo govorite: sluša od početka"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "Može slušati samo dok držite tipke: odaberite u „Općenito”"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "Može slušati samo dok držite tipke: stranica „Glas”"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "Dotaknite miš ili tipkovnicu i stat će"
@@ -2720,8 +2716,8 @@ last_tab.does = "prelazi na zadnju karticu, koliko god ih bilo"
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Javlja vam čim Claude Code dobije vašu poruku"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "Claude Code ga može nešto zamoliti ako to dozvolite na stranici „Općenito”"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "Claude Code ga može nešto zamoliti ako to dozvolite na stranici „Privatnost”"
 
 [learn.dardo]
 # en: Dardo
@@ -2743,14 +2739,14 @@ open_its_menu.does = "otvara njegov izbornik u bilo kojoj aplikaciji"
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "Za Dardo može misliti i druga umjetna inteligencija: odaberite je u „Općenito”"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "Odgovore može izgovoriti naglas: uključite to u „Općenito”"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "Odgovore može izgovoriti naglas: uključite to na stranici „Glas”"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Pokažite mišem na oblačić: ostaje i možete ga kopirati"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "Vidi se na slikama vašeg zaslona dok to ne isključite na stranici „Općenito”"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "Vidi se na slikama vašeg zaslona dok to ne isključite na stranici „Privatnost”"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Dardo na 50 jezika: svoj odaberite u „Općenito”"

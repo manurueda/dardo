@@ -612,10 +612,6 @@ back = "Indietro"
 
 # en: When it listens
 when_it_listens = "Quando ti ascolta"
-# en: All the time
-all_the_time = "Sempre"
-# en: While I hold the keys
-while_i_hold = "Mentre tengo premuti i tasti"
 # en: Microphone
 microphone = "Microfono"
 # en: System default
@@ -2368,8 +2364,8 @@ just_talk.does = "Basta parlare: ascolta fin dall’inizio"
 # en: Hold the keys that mute it to say just one thing
 one_thing.does = "Tieni premuti i tasti che gli spengono il microfono per dire una cosa sola"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "Può ascoltare solo mentre tieni premuti i tasti: vedi Generali"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "Può ascoltare solo mentre tieni premuti i tasti: vedi Voce"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "Tocca il mouse o la tastiera, e si ferma"
@@ -2964,8 +2960,8 @@ last_tab.does = "non importa quante sono"
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Ti avvisa quando Claude Code ha il tuo messaggio"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "Claude Code può chiedergli delle cose, se lo permetti in Generali"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "Claude Code può chiedergli delle cose, se lo permetti in Privacy"
 
 [learn.dardo]
 # en: Dardo
@@ -3018,14 +3014,14 @@ open_its_menu.does = "per aprire il suo menu, in qualsiasi app"
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "Un’altra IA può pensare per Dardo: sceglila in Generali"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "Può dirti le sue risposte ad alta voce: attivalo in Generali"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "Può dirti le sue risposte ad alta voce: attivalo in Voce"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Metti il puntatore su un fumetto: resta lì, e puoi copiarlo"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "Appare nei tuoi screenshot, finché non lo disattivi in Generali"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "Appare nei tuoi screenshot, finché non lo disattivi in Privacy"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Dardo in 50 lingue: scegli la tua in Generali"

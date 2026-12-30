@@ -145,6 +145,7 @@ impl Page {
         let (options, chosen): (Vec<&str>, _) = match self.control(name) {
             Kind::Choice { options, chosen, .. } => (options.iter().map(|option| &*option.words).collect(), chosen),
             Kind::Ways { ways, chosen, .. } => (ways.iter().map(|(_, words)| &**words).collect(), chosen),
+            Kind::Listens { ways, chosen, .. } => (ways.iter().map(|way| &*way.heard).collect(), chosen),
             Kind::Minds { minds, .. } => {
                 let lit = minds.iter().position(|mind| mind.how == How::Lit);
                 (minds.iter().map(|mind| &*mind.name).collect(), &lit.clone())
@@ -181,6 +182,7 @@ impl Page {
         let place = place.unwrap_or_else(|| panic!("no {option:?} in {options:?}"));
         if let Kind::Choice { choose, .. }
         | Kind::Ways { choose, .. }
+        | Kind::Listens { choose, .. }
         | Kind::Minds { press: choose, .. }
         | Kind::Places { press: choose, .. } = self.control(name)
         {

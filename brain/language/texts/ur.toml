@@ -613,10 +613,6 @@ back = "واپس"
 
 # en: When it listens
 when_it_listens = "یہ کب سنتا ہے"
-# en: All the time
-all_the_time = "ہر وقت"
-# en: While I hold the keys
-while_i_hold = "جب تک میں بٹن دبائے رکھوں"
 # en: Microphone
 microphone = "مائیکروفون"
 # en: System default
@@ -2322,8 +2318,8 @@ report.does = "لکھ دیتا ہے کہ کیا غلط ہوا، تاکہ آپ ب
 # en: Just talk: it listens from the start
 just_talk.does = "بس بات کریں: یہ شروع ہی سے سنتا ہے"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "چاہیں تو یہ صرف اس وقت سنے جب آپ بٹن دبائے رکھیں: ”عمومی“ دیکھیں"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "چاہیں تو یہ صرف اس وقت سنے جب آپ بٹن دبائے رکھیں: ”آواز“ دیکھیں"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "ماؤس یا کی بورڈ کو ہاتھ لگائیں، تو یہ رک جاتا ہے"
@@ -2662,8 +2658,8 @@ last_tab.does = "آخری ٹیب پر جاتا ہے، چاہے جتنے بھی �
 # en: It tells you once Claude Code has your message
 has_your_message.does = "آپ کا پیغام Claude Code کو ملتے ہی یہ آپ کو بتا دیتا ہے"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "اگر آپ ”عمومی“ میں اجازت دیں تو Claude Code بھی اس سے کام کہہ سکتا ہے"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "اگر آپ ”پرائیویسی“ میں اجازت دیں تو Claude Code بھی اس سے کام کہہ سکتا ہے"
 
 [learn.dardo]
 # en: Dardo
@@ -2685,14 +2681,14 @@ open_its_menu.does = "کسی بھی ایپ میں اس کا مینیو کھول�
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "سوچنے کے لیے Dardo کوئی اور AI بھی استعمال کر سکتا ہے: اسے ”عمومی“ میں چنیں"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "یہ اپنے جواب بول کر سنا سکتا ہے: اسے ”عمومی“ میں آن کریں"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "یہ اپنے جواب بول کر سنا سکتا ہے: اسے ”آواز“ میں آن کریں"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "پوائنٹر کسی کارڈ پر لائیں: وہ ٹھہر جاتا ہے، اور اسے کاپی کیا جا سکتا ہے"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "آپ کے اسکرین شاٹس میں Dardo نظر آتا ہے، جب تک آپ ”عمومی“ میں یہ سیٹنگ بند نہ کریں"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "آپ کے اسکرین شاٹس میں Dardo نظر آتا ہے، جب تک آپ ”پرائیویسی“ میں یہ سیٹنگ بند نہ کریں"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "50 زبانوں میں Dardo: ”عمومی“ میں اپنی زبان چنیں"

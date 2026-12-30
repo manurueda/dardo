@@ -620,10 +620,6 @@ back = "אחורה"
 
 # en: When it listens
 when_it_listens = "מתי Dardo מקשיב"
-# en: All the time
-all_the_time = "כל הזמן"
-# en: While I hold the keys
-while_i_hold = "כל עוד המקשים לחוצים"
 # en: Microphone
 microphone = "מיקרופון"
 # en: System default
@@ -2383,8 +2379,8 @@ report.does = "כותב מה השתבש, ולך נשאר רק לשלוח"
 # en: Just talk: it listens from the start
 just_talk.does = "פשוט מדברים: הוא מאזין מההתחלה"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "האזנה רק כל עוד המקשים לחוצים: אפשר לבחור בזה ב״כללי״"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "האזנה רק כל עוד המקשים לחוצים: אפשר לבחור בזה ב״קול״"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "נגיעה בעכבר או במקלדת, והוא עוצר"
@@ -2723,8 +2719,8 @@ last_tab.does = "עובר לכרטיסיה האחרונה, לא משנה כמה 
 # en: It tells you once Claude Code has your message
 has_your_message.does = "הוא אומר לך כשההודעה שלך מגיעה ל-Claude Code"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "אם מאשרים זאת בעמוד ״כללי״, Claude Code יכול לבקש ממנו דברים"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "אם מאשרים זאת בעמוד ״פרטיות״, Claude Code יכול לבקש ממנו דברים"
 
 [learn.dardo]
 # en: Dardo
@@ -2746,14 +2742,14 @@ open_its_menu.does = "פותח את התפריט שלו, בכל יישום"
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "בינה מלאכותית אחרת יכולה לחשוב במקום Dardo: אפשר לבחור אותה ב״כללי״"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "הוא יכול להקריא את התשובות שלו בקול: אפשר להפעיל ב״כללי״"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "הוא יכול להקריא את התשובות שלו בקול: אפשר להפעיל ב״קול״"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "הצבעה על כרטיס משאירה אותו, ואז אפשר להעתיק אותו"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "הוא מופיע בצילומי המסך שלך, עד שמכבים את זה בעמוד ״כללי״"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "הוא מופיע בצילומי המסך שלך, עד שמכבים את זה בעמוד ״פרטיות״"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "50 שפות ב-Dardo: אפשר לבחור את שלך ב״כללי״"

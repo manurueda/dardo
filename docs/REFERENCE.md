@@ -17,9 +17,9 @@ What the [README](../README.md) has no room for. How to install Dardo is there, 
 |---|---|
 | mute it, or unmute it | Control twice, in any app, or the switch in the menu. What it is doing goes on to its end. “Mute” and “deja de escuchar” work, too, and end that as well |
 | say one thing while it is muted | Control twice, and keep it down the second time while you talk |
-| have it listen only while you hold the keys | Choose **While I hold the keys**, under **When it listens** in **General**, or **Around people** when the first window asks where you use it. The microphone is closed until you hold Control, also on a call and after a restart, and what you said counts as soon as you let go. With another key, a click or the wheel it is a shortcut, as always, and nothing you said counts |
+| have it listen only while you hold the keys | Choose **Hold ⌃ to talk**, under **Voice** in the settings, or **Around people** when the first window asks where you use it. The microphone is closed until you hold Control, also on a call and after a restart, and what you said counts as soon as you let go. With another key, a click or the wheel it is a shortcut, as always, and nothing you said counts |
 | stop whatever it does | Esc twice, or say “stop” |
-| hear what it answers | Turn on **Speak out loud**, under **General**, and choose the voice and how fast it speaks. It uses the voices of your Mac, and reads the answer and what it asks you, but no password, card or code. It is silent while you have muted it, on a call, behind a locked screen, while VoiceOver is on, which says all of it itself, and as soon as you speak. When your headphones go off, it does not say the rest to the whole room. A “yes” counts once the question is over |
+| hear what it answers | Turn on **Speak out loud**, under **Voice**, and choose the voice and how fast it speaks. It uses the voices of your Mac, and reads the answer and what it asks you, but no password, card or code. It is silent while you have muted it, on a call, behind a locked screen, while VoiceOver is on, which says all of it itself, and as soon as you speak. When your headphones go off, it does not say the rest to the whole room. A “yes” counts once the question is over |
 | go on with your own mouse and keyboard meanwhile | Turn on **Let me use my Mac while it works**, under **General** in the settings, or say “work behind my windows”. The icon in the menu bar has a small window then. When something is done there, a notice says so, and **See it** brings it to the front. A few apps ignore clicks while they are behind, and many ignore a drag |
 | be asked before it sends, deletes or closes | Choose **Ask me** in place of **Count down**, under **Before it acts**, or say “ask me first” |
 | have more than three seconds to cancel | **Seconds to cancel**, at the same place, goes from 1 to 10 |
@@ -31,8 +31,8 @@ What the [README](../README.md) has no room for. How to install Dardo is there, 
 | have another AI think | Press its key at the top of **General**. What it lacks is asked for under the keys: that you sign in, a key or an address. Whoever thought before goes on until that one has answered. Those without a key of their own are behind **Others** |
 | have its windows in another language | **Language**, under **General**. Until you choose, they are as your Mac is. If it is one of the [fourteen](#in-fourteen-languages), Dardo expects you to speak it, too |
 | see its arrow only when it has something to say | Turn off **Show the arrow beside my mouse** there |
-| leave it out of your screenshots | Turn off **Show Dardo in screenshots and recordings** there |
-| see how much of your Claude plan is used | Turn on **Show my Claude usage in the menu bar** there. The number beside the icon is of the limit that ends first, of the week or of five hours. Rest the pointer on it, and it says which one that is and until when |
+| leave it out of your screenshots | Turn off **Show Dardo in screenshots and recordings**, under **Privacy** |
+| see how much of your Claude plan is used | Turn on **Show my Claude usage in the menu bar**, under **General**. The number beside the icon is of the limit that ends first, of the week or of five hours. Rest the pointer on it, and it says which one that is and until when |
 | see which of your Claude accounts pays | Open the menu: its address is under the tokens of today. Sign in to Claude Code with another one, and once that one is there, it pays for what you ask next |
 | have no updates | Write `updates = false` in `~/.config/dardo/config.toml` |
 | see, change or delete one thing that it knows | Open it under **What it knows**, in its window, or ask: “what do you know about Marta?” |
@@ -40,8 +40,8 @@ What the [README](../README.md) has no room for. How to install Dardo is there, 
 
 ### Its window
 
-It has a list of pages at the left: what you can say, what each version brought, what it knows, the
-history, and the settings. Some of them open by their names, like an app: “open Dardo's settings”,
+It has a list of pages at the left: the settings, what it knows, the history, what you can say, and what
+each version brought. Some of them open by their names, like an app: “open Dardo's settings”,
 “abre el historial de Dardo”, “open my words in Dardo”. So does “the Dardo menu”.
 Dardo sees them, too, and changes a setting when you name it: “turn off Live in Dardo”.
 
@@ -129,7 +129,7 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   at once. They are under **What it knows**, to change and to take away. To write one there, press
   **New** and put its name in quotes: “Good morning”, and below it, what that stands for. “One”, “two”
   and “three” go to that tab of the terminal without your help, and you can turn that off under
-  **General**.
+  **Voice**.
 - **A list of what you have to do.** “Put buying milk on my list” writes it down. “What do I
   have to do?” shows you all of it, and “I have the milk” takes it off. It stays on your Mac
   from one day to the next. The list is large for a moment when it changes. The rest of the time

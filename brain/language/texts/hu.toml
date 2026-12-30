@@ -610,10 +610,6 @@ back = "Vissza"
 
 # en: When it listens
 when_it_listens = "Mikor figyeljen"
-# en: All the time
-all_the_time = "Mindig"
-# en: While I hold the keys
-while_i_hold = "Amíg nyomva tartom a billentyűket"
 # en: Microphone
 microphone = "Mikrofon"
 # en: System default
@@ -2319,8 +2315,8 @@ report.does = "leírja, mi nem sikerült, és Ön küldi el"
 # en: Just talk: it listens from the start
 just_talk.does = "Egyszerűen beszéljen: kezdettől fogva figyel"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "Figyelés csak nyomva tartott billentyűkkel: Általános oldal"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "Figyelés csak nyomva tartott billentyűkkel: „Hang” oldal"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "Érjen az egérhez vagy a billentyűzethez, és leáll"
@@ -2659,8 +2655,8 @@ last_tab.does = "az utolsó lapra lép, akárhány lap van"
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Szól, amint a Claude Code megkapta az Ön üzenetét"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "A Claude Code is kérhet tőle dolgokat, ha Ön ezt engedélyezi az „Általános” oldalon"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "A Claude Code is kérhet tőle dolgokat, ha Ön ezt engedélyezi az „Adatvédelem” oldalon"
 
 [learn.dardo]
 # en: Dardo
@@ -2682,14 +2678,14 @@ open_its_menu.does = "bármelyik appban megnyitja a Dardo menüjét"
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "Más mesterséges intelligencia is gondolkodhat a Dardo helyett: válassza ki az Általános oldalon"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "Fel is tudja olvasni a válaszait: kapcsolja be az Általános oldalon"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "Fel is tudja olvasni a válaszait: kapcsolja be a „Hang” oldalon"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Vigye a mutatót egy kártyára: ott marad, és másolható"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "Látszik az Ön képernyőfotóin, amíg ezt ki nem kapcsolja az „Általános” oldalon"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "Látszik az Ön képernyőfotóin, amíg ezt ki nem kapcsolja az „Adatvédelem” oldalon"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "A Dardo 50 nyelven: válassza ki a sajátját az Általános oldalon"

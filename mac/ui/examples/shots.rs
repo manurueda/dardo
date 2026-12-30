@@ -400,10 +400,6 @@ fn main() {
     for (name, view) in [
         ("general", ready.clone()),
         ("general-behind", samples::behind()),
-        ("general-holds", samples::holds()),
-        ("general-programs", with(|settings| settings.programs_ask = true)),
-        ("general-voice", samples::aloud("es-ES")),
-        ("general-voice-none", samples::aloud("sv-SE")),
         ("general-limits", samples::used_up(94)),
         ("general-up-to-date", samples::with_news(Update::UpToDate)),
         ("general-updating", samples::with_news(Update::Coming(release()))),
@@ -415,6 +411,18 @@ fn main() {
     // Somebody else is to think, and what is missing for that comes under the keys.
     for (name, view, own) in choosing::states() {
         shoot(&format!("minds-{name}"), Window::General, &view, own);
+    }
+
+    let holds = |keys: &str| samples::with(samples::with_keys(keys), |settings| settings.hold_to_talk(true));
+    for (name, view) in [
+        ("voice", ready.clone()),
+        ("voice-held", samples::holds()),
+        ("voice-held-keys", holds("control+option+space")),
+        ("voice-held-many-keys", holds("control+option+shift+cmd+space")),
+        ("voice-aloud", samples::aloud("es-ES")),
+        ("voice-none", samples::aloud("sv-SE")),
+    ] {
+        shoot(name, Window::Voice, &view, samples::own());
     }
 
     for (name, view) in [
@@ -439,6 +447,11 @@ fn main() {
     };
     for (name, view, own) in [
         ("privacy-usage", samples::with_usage(false), samples::own()),
+        (
+            "privacy-programs",
+            with(|settings| settings.programs_ask = true),
+            samples::own(),
+        ),
         ("privacy-usage-on", samples::told(), samples::own()),
         ("sent-example", samples::with_usage(false), reads()),
         ("sent", samples::told(), reads()),

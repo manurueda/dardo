@@ -3,6 +3,7 @@ mod corners;
 mod hotkeys;
 mod knows;
 mod list;
+mod listens;
 mod look;
 mod minds;
 mod mirror;
@@ -86,7 +87,16 @@ const TESTS: &[Test] = tests! {
         the_button_that_closes_it_stays_on_the_plate_of_the_list
         it_gets_higher_and_no_wider
         what_stands_over_a_page_gets_its_click
-        a_page_begins_at_its_top_and_a_long_one_stays_where_it_was;
+        a_page_begins_at_its_top_and_a_long_one_stays_where_it_was
+        the_settings_need_no_scrolling;
+    listens:
+        a_press_on_a_card_chooses_it
+        the_arrows_go_from_card_to_card_and_choose
+        who_hears_them_hears_one_choice_of_two
+        the_ring_follows_what_they_say
+        a_card_has_the_keys_that_they_chose
+        the_picture_of_the_other_one_is_pale
+        the_ring_stands_as_one_reads;
     minds:
         who_thinks_is_heard_as_one_of_a_few
         the_light_goes_to_whoever_thinks_now

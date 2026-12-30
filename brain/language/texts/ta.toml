@@ -610,10 +610,6 @@ back = "பின்செல்"
 
 # en: When it listens
 when_it_listens = "Dardo எப்போது கேட்கும்"
-# en: All the time
-all_the_time = "எப்போதும்"
-# en: While I hold the keys
-while_i_hold = "நான் விசைகளை அழுத்திப் பிடிக்கும்போது"
 # en: Microphone
 microphone = "மைக்"
 # en: System default
@@ -2319,8 +2315,8 @@ report.does = "என்ன தவறு நடந்தது என்று �
 # en: Just talk: it listens from the start
 just_talk.does = "பேசினாலே போதும்: தொடக்கத்திலிருந்தே கேட்டுக்கொண்டிருக்கும்"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "விசைகளை அழுத்திப் பிடித்தால் மட்டும் கேட்கும் வசதி “பொது”-இல்"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "விசைகளை அழுத்திப் பிடித்தால் மட்டும் கேட்கும் வசதி “குரல்”-இல்"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "மவுஸையோ கீபோர்டையோ தொட்டால், அது நின்றுவிடும்"
@@ -2659,8 +2655,8 @@ last_tab.does = "எத்தனை டேப்கள் இருந்தா�
 # en: It tells you once Claude Code has your message
 has_your_message.does = "உங்கள் மெசேஜ் Claude Code-க்குக் கிடைத்ததும் உங்களிடம் சொல்லும்"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "“பொது” பக்கத்தில் அனுமதித்தால், Claude Code-உம் Dardo-விடம் வேலைகளைச் சொல்லலாம்"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "“தனியுரிமை” பக்கத்தில் அனுமதித்தால், Claude Code-உம் Dardo-விடம் வேலைகளைச் சொல்லலாம்"
 
 [learn.dardo]
 # en: Dardo
@@ -2682,14 +2678,14 @@ open_its_menu.does = "நீங்கள் எந்த ஆப்பில் �
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "Dardo-வுக்காக வேறொரு AI யோசிக்கலாம்: “பொது” பக்கத்தில் தேர்ந்தெடுங்கள்"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "Dardo-வால் பதில்களை வாசித்துக் காட்ட முடியும்: “பொது” பக்கத்தில் இயக்குங்கள்"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "Dardo-வால் பதில்களை வாசித்துக் காட்ட முடியும்: “குரல்” பக்கத்தில் இயக்குங்கள்"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "ஒரு கார்டின் மேல் மவுஸை வையுங்கள்: அது மறையாமல் இருக்கும், நகலெடுக்கலாம்"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "“பொது” பக்கத்தில் ஆஃப் செய்யும் வரை, உங்கள் ஸ்கிரீன்ஷாட்களில் Dardo தெரியும்"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "“தனியுரிமை” பக்கத்தில் ஆஃப் செய்யும் வரை, உங்கள் ஸ்கிரீன்ஷாட்களில் Dardo தெரியும்"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Dardo 50 மொழிகளில்: “பொது” பக்கத்தில் தேர்ந்தெடுங்கள்"

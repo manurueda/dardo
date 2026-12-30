@@ -611,10 +611,6 @@ back = "Zurück"
 
 # en: When it listens
 when_it_listens = "Wann Dardo zuhört"
-# en: All the time
-all_the_time = "Immer"
-# en: While I hold the keys
-while_i_hold = "Solange ich die Tasten halte"
 # en: Microphone
 microphone = "Mikrofon"
 # en: System default
@@ -2345,8 +2341,8 @@ just_talk.does = "Red einfach los: Er hört von Anfang an zu"
 # en: Hold the keys that mute it to say just one thing
 one_thing.does = "Halt die Tasten zum Stummschalten gedrückt, um nur eine Sache zu sagen"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "Auf Wunsch hört er nur bei gedrückten Tasten zu: „Allgemein“"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "Auf Wunsch hört er nur bei gedrückten Tasten zu: „Stimme“"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "Fass die Maus oder die Tastatur an, und er hört auf"
@@ -2941,8 +2937,8 @@ last_tab.does = "egal, wie viele es sind"
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Er sagt dir Bescheid, sobald Claude Code deine Nachricht hat"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "Claude Code kann ihn um etwas bitten, wenn du das unter Allgemein erlaubst"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "Claude Code kann ihn um etwas bitten, wenn du das unter Datenschutz erlaubst"
 
 [learn.dardo]
 # en: Dardo
@@ -2995,14 +2991,14 @@ open_its_menu.does = "öffnet sein Menü, in jeder App"
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "Eine andere KI kann für Dardo denken: Wähl sie unter Allgemein aus"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "Er kann dir seine Antworten vorlesen: Schalte das unter Allgemein ein"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "Er kann dir seine Antworten vorlesen: Schalte das unter Stimme ein"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Zeig mit der Maus auf eine Karte: Sie bleibt, und du kannst sie kopieren"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "Er ist auf deinen Bildschirmfotos zu sehen, bis du das unter Allgemein ausschaltest"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "Er ist auf deinen Bildschirmfotos zu sehen, bis du das unter Datenschutz ausschaltest"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Dardo in 50 Sprachen: Such dir deine in „Allgemein“ aus"

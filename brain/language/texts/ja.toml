@@ -601,10 +601,6 @@ back = "戻る"
 
 # en: When it listens
 when_it_listens = "聞くタイミング"
-# en: All the time
-all_the_time = "いつも"
-# en: While I hold the keys
-while_i_hold = "キーを押している間"
 # en: Microphone
 microphone = "マイク"
 # en: System default
@@ -2281,8 +2277,8 @@ just_talk.does = "そのまま話しかけてください。最初から聞い�
 # en: Hold the keys that mute it to say just one thing
 one_thing.does = "ミュートのキーを押したまま話すと、1つだけ頼めます"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "キーを押している間だけ聞く設定も、「一般」で選べます"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "キーを押している間だけ聞く設定も、「声」で選べます"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "マウスかキーボードに触れると止まります"
@@ -2877,8 +2873,8 @@ last_tab.does = "タブがいくつあっても移動します"
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Claude Codeにメッセージが届いたら、お知らせします"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "「一般」で許可すると、Claude CodeがDardoに頼みごとをできます"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "「プライバシー」で許可すると、Claude CodeがDardoに頼みごとをできます"
 
 [learn.dardo]
 # en: Dardo
@@ -2931,14 +2927,14 @@ open_its_menu.does = "どのアプリからでも、Dardoのメニューを開�
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "ほかのAIに考えさせることもできます。「一般」で選べます"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "声で答えることもできます。「一般」でオンにできます"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "声で答えることもできます。「声」でオンにできます"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "カードにポインタを合わせると、消えずに残り、コピーできます"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "Dardoはスクリーンショットに写ります。「一般」でオフにできます"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "Dardoはスクリーンショットに写ります。「プライバシー」でオフにできます"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Dardoの表示は50言語。「一般」で選べます"

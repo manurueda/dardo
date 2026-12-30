@@ -617,10 +617,6 @@ back = "Zpět"
 
 # en: When it listens
 when_it_listens = "Kdy vás poslouchá"
-# en: All the time
-all_the_time = "Pořád"
-# en: While I hold the keys
-while_i_hold = "Když držím klávesy"
 # en: Microphone
 microphone = "Mikrofon"
 # en: System default
@@ -2380,8 +2376,8 @@ report.does = "popíše, co se nepodařilo, a odeslání nechá na vás"
 # en: Just talk: it listens from the start
 just_talk.does = "Prostě mluvte: poslouchá od začátku"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "Může poslouchat, jen když držíte klávesy: viz „Obecné“"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "Může poslouchat, jen když držíte klávesy: viz „Hlas“"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "Dotkněte se myši nebo klávesnice a přestane"
@@ -2720,8 +2716,8 @@ last_tab.does = "přejde na poslední panel, ať jich je kolik chce"
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Dá vám vědět, jakmile Claude Code vaši zprávu má"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "Claude Code ho může o něco žádat, pokud to povolíte na stránce „Obecné“"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "Claude Code ho může o něco žádat, pokud to povolíte na stránce „Soukromí“"
 
 [learn.dardo]
 # en: Dardo
@@ -2743,14 +2739,14 @@ open_its_menu.does = "otevře jeho nabídku v kterékoli aplikaci"
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "Za Dardo může myslet i jiná AI: vyberte ji na stránce „Obecné“"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "Umí říkat odpovědi nahlas: zapnete to na stránce „Obecné“"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "Umí říkat odpovědi nahlas: zapnete to na stránce „Hlas“"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Ukažte na kartičku myší: zůstane a můžete ji zkopírovat"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "Je vidět na vašich snímcích obrazovky, dokud to na stránce „Obecné“ nevypnete"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "Je vidět na vašich snímcích obrazovky, dokud to na stránce „Soukromí“ nevypnete"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Dardo v 50 jazycích: svůj si vyberte na stránce „Obecné“"

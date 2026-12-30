@@ -257,7 +257,7 @@ dardo use openai
 | 你自己的模型 | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | 能看图、上下文长度至少 20,000 的模型。用 Ollama 的话，这个长度 Dardo 会替你设好 |
 | API 密钥 | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | 密钥，Dardo 会问你要 |
 
-用密钥的话，除了 Dardo 自己就听得懂的，它听到的每一件事都要付费。在**通用**里选**我按住按键时**，它就只听你按住 Control 时说的话。
+用密钥的话，除了 Dardo 自己就听得懂的，它听到的每一件事都要付费。在**声音**里选**按住 ⌃ 说话**，它就只听你按住 Control 时说的话。
 
 用订阅的时候，Dardo 启动 `claude` 或 `codex` 的方式跟你自己启动一样，从不去读你是怎么登录的。请先看看你的订阅条款允不允许这样用。
 
@@ -318,7 +318,7 @@ Dardo 在你的 Mac 上启动的，就是 Anthropic 原装的 `claude` 程序，
 <details>
 <summary><b>说话的时候要按住一个键吗？</b></summary>
 
-不用：它一直听着，直到你关掉麦克风。你想按住再说，就在设置里选**我按住按键时**。
+不用：它一直听着，直到你关掉麦克风。你想按住再说，就在设置里选**按住 ⌃ 说话**。
 
 </details>
 <details>
