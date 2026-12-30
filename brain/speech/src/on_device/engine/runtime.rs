@@ -17,38 +17,41 @@ const THREADS: usize = 4;
 /// four, with the same error rate.
 const ENCODER_THREADS: usize = 8;
 
-/// ONNX Runtime allows one per process. The error is for the user.
-static ENVIRONMENT: LazyLock<Result<Environment, String>> = LazyLock::new(|| {
+/// Why ONNX Runtime is not here, for the user.
+#[cfg(feature = "engine-beside")]
+type Missing = String;
+/// It is in the program: nothing can be wrong, and there is no code for it.
+#[cfg(not(feature = "engine-beside"))]
+type Missing = std::convert::Infallible;
+
+/// ONNX Runtime allows one per process.
+static ENVIRONMENT: LazyLock<Result<Environment, Missing>> = LazyLock::new(|| {
     let environment = library()?.with_telemetry(false).build();
     Ok(environment.expect("ONNX Runtime starts once"))
 });
 
-/// Whether ONNX Runtime is here. In the program itself it always is, so nobody waits there
-/// until it has started.
+/// Whether ONNX Runtime is here. Comes before everything else that asks it for something, and
+/// may take a while. In the program itself it always is, so nobody waits there until it has
+/// started.
 pub(in crate::on_device) fn is_here() -> Result<(), SpeechError> {
-    match cfg!(feature = "engine-beside") {
-        true => start(),
-        false => Ok(()),
+    if !cfg!(feature = "engine-beside") {
+        return Ok(());
     }
-}
-
-/// Comes before everything else that asks ONNX Runtime for something. It may take a while.
-pub(super) fn start() -> Result<(), SpeechError> {
     match &*ENVIRONMENT {
         Ok(_) => Ok(()),
-        Err(why) => Err(SpeechError::Local(why.clone())),
+        Err(why) => Err(SpeechError::Local(why.to_string())),
     }
 }
 
 /// It is in the program.
 #[cfg(not(feature = "engine-beside"))]
-fn library() -> Result<EnvironmentBuilder, String> {
+fn library() -> Result<EnvironmentBuilder, Missing> {
     Ok(ort::init())
 }
 
 /// It is beside the program. Whoever has that alone cannot talk, and all else works.
 #[cfg(feature = "engine-beside")]
-fn library() -> Result<EnvironmentBuilder, String> {
+fn library() -> Result<EnvironmentBuilder, Missing> {
     use std::error::Error;
 
     let program = std::env::current_exe().unwrap_or_default();
@@ -77,7 +80,7 @@ pub(super) fn open(graph: &Path) -> ort::Result<Session> {
 }
 
 fn open_with(threads: usize, graph: &Path) -> ort::Result<Session> {
-    let environment = ENVIRONMENT.as_ref().map_err(ort::Error::new)?;
+    let environment = ENVIRONMENT.as_ref().map_err(|why| ort::Error::new(why.to_string()))?;
     Session::builder(environment)?
         // On a Mac the default hands parts of a graph to Core ML.
         .with_auto_device(AutoDevicePolicy::PreferCPU)?

@@ -204,7 +204,7 @@ impl Request {
                  speech-model install {spec}"
             )));
         }
-        runtime::start()?;
+        runtime::is_here()?;
         load(self.model, &self.store.folder(self.model))
             .map_err(|e| SpeechError::Local(format!("The speech model {spec} does not open ({e}). {}", again(spec))))
     }
