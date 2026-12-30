@@ -859,4 +859,37 @@ mod tests {
         they.page().press("Try again", &mut they.own);
         assert_eq!(they.does(), ["takes ollama"]);
     }
+
+    /// They typed `ollama rm`, a service took that model away, or their server has another one since. The list of models is
+    /// nowhere in the window, so "Try again" has to find one that is there.
+    #[test]
+    fn whoever_thinks_with_a_model_that_is_gone_gets_one_that_is_there() {
+        let gone = |of, id| Trouble::NoModel {
+            of,
+            id,
+            model: "gone".into(),
+            choose_in: dardo_providers::Where::Here,
+        };
+        let there = with_server("ollama", "qwen3-vl:4b", ready());
+        for (id, name, view) in [("ollama", "This Mac", there), ("gemini", "Gemini", ready())] {
+            let mut they = They::see(with_thinker(id, "gone", view));
+            assert_eq!(they.press(name).does(), [format!("takes {id} gone")]);
+            they.hears(1, Some(Err(gone(name, id))));
+            they.page().press("Try again", &mut they.own);
+            assert_eq!(they.does(), [format!("takes {id}")]);
+        }
+        for address in ["http://ada.example:8080/v1", "http://ada.example:9090/v1"] {
+            let mut view = with_thinker("vllm", "gone", ready());
+            let now = view.thinker.as_mut().unwrap();
+            (now.is_here, now.address) = (false, "http://ada.example:8080/v1".into());
+            let mut they = They::see(view);
+            they.press("Your server");
+            they.page().write("Address of your server", address, &mut they.own);
+            they.page().enter("Address of your server", &mut they.own);
+            they.does();
+            they.hears(1, Some(Err(gone("vLLM", "vllm"))));
+            they.page().press("Try again", &mut they.own);
+            assert_eq!(they.does(), [format!("takes vllm  {address}")]);
+        }
+    }
 }

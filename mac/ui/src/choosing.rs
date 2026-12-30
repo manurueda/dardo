@@ -124,7 +124,12 @@ impl Own {
     /// With all that they gave for it.
     pub fn try_it(&mut self, taken: u32) {
         let Some(choosing) = &mut self.choosing else { return };
-        let Some(pick) = choosing.pick.clone() else { return };
+        let Some(pick) = &mut choosing.pick else { return };
+        // Another one of theirs may be there.
+        if matches!(choosing.stage, Stage::Failed(Trouble::NoModel { .. })) {
+            pick.model.clear();
+        }
+        let pick = pick.clone();
         choosing.stage = Stage::Tried(taken);
         self.wish(Wish::Take(pick));
     }
