@@ -207,6 +207,10 @@ const RULES: &[&str] = &[
     "sensitive content",
     "sensitive information",
     "new_sensitive",
+    "flagged as sensitive",
+    "sensitivecontentdetected",
+    // StepFun, with the number 451.
+    "censorship_blocked",
 ];
 
 /// Whether they do not answer to that. Another question may be all right.
@@ -721,7 +725,7 @@ mod tests {
         assert_eq!(told("groq", 500, "CUDA out of memory"), busy);
     }
 
-    /// MiniMax, Z.ai, Alibaba, Kimi, ByteDance and `CompactifAI`.
+    /// MiniMax, Z.ai, Alibaba, Kimi, ByteDance, StepFun and `CompactifAI`.
     #[test]
     fn what_stands_on_the_screen_may_be_against_their_rules() {
         for said in [
@@ -730,6 +734,8 @@ mod tests {
             "It may contain inappropriate content. (data_inspection_failed)",
             "It was considered high risk (content_filter)",
             "The input image may contain sensitive information.",
+            "The input image may contain real person. (InputImageSensitiveContentDetected.PrivacyInformation)",
+            "It is blocked. (censorship_blocked)",
             "Not allowed there. (content_policy_violation)",
         ] {
             assert!(is_against_their_rules(said), "{said}");
