@@ -33,7 +33,7 @@ Baixar para Linux, uma primeira prévia
 Ou deixe sua IA instalar
 
 ## badge.tests
-Mais de 4.400 testes, todos passando
+Mais de 7.600 testes, todos passando
 
 ## badge.version
 A versão mais recente
@@ -536,7 +536,7 @@ Um passo só conta como feito quando o app mostra: o texto está no campo, a aba
 É
 
 ## inside.is.with
-Um programa só, em Rust, de 44 MB. Sem servidor, sem conta, sem porta aberta
+Um programa só, em Rust, de 50 MB. Sem servidor, sem conta, sem porta aberta
 
 ## inside.more
 [ARCHITECTURE.md]({root}ARCHITECTURE.md) (em inglês) acompanha um pedido por tudo isso, milissegundo a milissegundo.

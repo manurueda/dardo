@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <p align="center">
   <a href="https://github.com/manurueda/dardo/releases/latest"><img src="https://img.shields.io/github/v/release/manurueda/dardo?label=version&color=3f6bff" alt="최신 버전"></a>
   <a href="#stars"><img src="https://img.shields.io/github/stars/manurueda/dardo?style=flat&color=3f6bff" alt="스타"></a>
-  <a href="../../docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-4%2C400%2B%20passing-2ea44f" alt="4,400개가 넘는 테스트, 모두 통과"></a>
+  <a href="../../docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-7%2C600%2B%20passing-2ea44f" alt="7,600개가 넘는 테스트, 모두 통과"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/manurueda/dardo?label=licence&color=555" alt="MIT 라이선스"></a>
   <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
@@ -79,7 +79,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <tr><td>“시계가 어디 있는지 보여 줘”</td><td>그곳을 가리켜요. 클릭은 하지 않아요</td></tr>
 <tr><td rowspan="2">📋 <b>긴 작업</b></td><td>“기차편 찾아서 캘린더에 넣고<br>Marta한테 알려 줘”</td><td>하나씩 차례대로 하고, 끝난 건 목록에서 줄을 그어요</td></tr>
 <tr><td>“이 페이지에 적힌 대로 해 줘”</td><td>먼저 단계를 모두 읽고,<br>제대로 된 걸 확인할 때마다 목록에서 줄을 그어요</td></tr>
-<tr><td rowspan="2">🔁 <b>반복</b></td><td>“10분마다 Ana한테서 연락 왔는지 봐 줘”</td><td>알아서 보고, 오면 바로 알려 줘요</td></tr>
+<tr><td rowspan="2">⏳ <b>반복</b></td><td>“10분마다 Ana한테서 연락 왔는지 봐 줘”</td><td>알아서 보고, 오면 바로 알려 줘요</td></tr>
 <tr><td>“한 시간마다 일어나라고 말해 줘”</td><td>그만하라고 할 때까지 화면 위쪽에서 알려 줘요</td></tr>
 <tr><td rowspan="2">📌 <b>기억</b></td><td>“목록에 우유 적어 줘”</td><td>적어 둬요. 목록은 화면 구석에 작게 떠 있어요</td></tr>
 <tr><td>“내가 Safari를 쓴다는 걸 기억해 줘”</td><td>그때부터는 거기에 맞춰요</td></tr>
@@ -273,7 +273,7 @@ Ollama의 공개 모델 중에서 Dardo는 `qwen3-vl:4b-instruct`를 먼저 골�
 | 👀 **보기** | 화면 이미지, 그리고 화면에 무엇이 있는지 macOS가 알려 주는 내용 |
 | 🖱️ **동작** | 진짜 클릭과 진짜 키 입력. 클릭 한 번에 2밀리초 |
 | 🔁 **확인** | 앱에 나타나야 한 단계가 끝난 거예요. 글자가 칸에 들어갔다든지, 탭이 닫혔다든지 |
-| 🦀 **정체** | Rust로 쓴 44MB짜리 프로그램 하나. 서버도, 계정도, 열린 포트도 없어요 |
+| 🦀 **정체** | Rust로 쓴 50MB짜리 프로그램 하나. 서버도, 계정도, 열린 포트도 없어요 |
 
 [ARCHITECTURE.md](../../ARCHITECTURE.md)(영어)는 부탁 하나가 이 모든 곳을 지나가는 길을 1밀리초씩 따라가요.
 

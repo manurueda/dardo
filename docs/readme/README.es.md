@@ -33,14 +33,14 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <p align="center">
   <a href="https://github.com/manurueda/dardo/releases/latest"><img src="https://img.shields.io/github/v/release/manurueda/dardo?label=version&color=3f6bff" alt="La última versión"></a>
   <a href="#stars"><img src="https://img.shields.io/github/stars/manurueda/dardo?style=flat&color=3f6bff" alt="Estrellas"></a>
-  <a href="../../docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-4%2C400%2B%20passing-2ea44f" alt="Más de 4.400 pruebas, todas en verde"></a>
+  <a href="../../docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-7%2C600%2B%20passing-2ea44f" alt="Más de 7.600 pruebas, todas en verde"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/manurueda/dardo?label=licence&color=555" alt="Licencia MIT"></a>
   <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
 
 <p align="center"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/es/howphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/es/howphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/how-dark.webp"><img src="../../assets/readme/es/how-light.webp" alt="Lo dices, mira y lo hace" width="720"></picture></p>
 
-<p align="center">Piensa con el plan de Claude o de ChatGPT que ya tienes, o con un modelo tuyo.</p>
+<p align="center">Piensa con el plan de Claude o de ChatGPT que ya tienes, con una clave de API o con un modelo tuyo.</p>
 
 ## Qué le puedes decir
 
@@ -79,8 +79,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <tr><td>«Enséñame dónde está el reloj»</td><td>Lo señala, sin hacer clic en nada</td></tr>
 <tr><td rowspan="2">📋 <b>Tareas largas</b></td><td>«Busca un tren, ponlo en mi calendario y avisa a Marta»</td><td>Hace una cosa detrás de otra y las va tachando de una lista</td></tr>
 <tr><td>«Haz lo que pone en esta página»</td><td>Lee antes todos los pasos, y tacha cada uno cuando ha visto que ha salido bien</td></tr>
-<tr><td rowspan="2">🔁 <b>Repetir</b></td><td>«Cada 10 minutos, mira si ha escrito Ana»</td><td>Mira él solo, y te avisa cuando ha escrito</td></tr>
-<tr><td>«Cada hora, dime que me levante»</td><td>Te lo dice arriba en la pantalla, hasta que le digas que pare</td></tr>
+<tr><td rowspan="2">⏳ <b>Esperar</b></td><td>«Cada 10 minutos, mira si ha escrito Ana»</td><td>Mira él solo, y te avisa cuando ha escrito</td></tr>
+<tr><td>«Avísame cuando acabe la descarga»</td><td>Espera, y te dice cómo ha ido</td></tr>
 <tr><td rowspan="2">📌 <b>Guardar</b></td><td>«Apunta comprar leche»</td><td>Lo apunta. Tu lista se queda en pequeño en una esquina de la pantalla</td></tr>
 <tr><td>«Recuerda que uso Safari»</td><td>Desde entonces lo tiene en cuenta</td></tr>
 <tr><td>💳 <b>Pagar</b></td><td>«Paga la factura del agua»</td><td>Va allí, te dice lo que cuesta y espera a que digas «sí, confirma el pago»</td></tr>
@@ -104,17 +104,17 @@ Entiende 14 idiomas. «Abre Notas», «baja» y «pulsa Guardar» van al instant
 </p>
 
 <details>
-<summary>Más: cómo cancelas, cómo señala, su panel y tus propios atajos</summary>
+<summary>Más: cómo cancelas, cómo señala, su menú y tus propios atajos</summary>
 <br>
 <div align="center">
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/cancel-dark.webp"><img src="../../assets/readme/es/cancel-light.webp" alt="Tres segundos para cambiar de idea." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/where-dark.webp"><img src="../../assets/readme/es/where-light.webp" alt="¿No lo encuentras? Te lo señala." width="410"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/window-dark.webp"><img src="../../assets/readme/es/window-light.webp" alt="Su ventana, abierta en lo que le puedes decir: a la izquierda una lista de páginas, y a la derecha las frases, con lo que hace cada una y un botón para probarla" width="830"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/window-dark.webp"><img src="../../assets/readme/es/window-light.webp" alt="Su ventana, abierta en lo que le puedes decir: a la izquierda una lista de páginas, y a la derecha, en cuadros, lo que le puedes decir, cada cosa con un ejemplo" width="830"></picture>
 
-Se abre con **Ajustes**, en el panel. Ahí está lo que puedes decirle, y muchas frases tienen un botón para probarlas. También están tus palabras, tus atajos, lo que trajo cada versión y todo lo que le has pedido, paso a paso.
+Se abre con **Ajustes**, en el menú. Ahí está lo que puedes decirle, y muchas frases tienen un botón para probarlas. También está lo que sabe de ti, lo que trajo cada versión y todo lo que le has pedido, paso a paso.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Su panel: cómo está, con las teclas y el interruptor que lo silencian, lo que ha salido mal, los ajustes, cuánto ha gastado de Claude y en tokens, y salir" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/word-dark.webp"><img src="../../assets/readme/es/word-light.webp" alt="Basta una palabra." width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Su menú: cómo está, con las teclas y el interruptor que lo silencian, lo que ha salido mal, los ajustes, cuánto ha gastado de Claude y en tokens, y salir" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/es/word-dark.webp"><img src="../../assets/readme/es/word-light.webp" alt="Basta una palabra." width="410"></picture>
 
 Haz clic en la flecha de la barra de menús. Ves cómo está, qué ha salido mal y cuánto ha gastado hoy. El interruptor de arriba lo silencia, y Control dos veces también. Lo que está haciendo sigue.
 
@@ -171,7 +171,7 @@ Desde tu última palabra hasta que dice que está hecho. En páginas nuestras: n
 
 **Se equivoca, y se equivoca con tu ratón.** En nuestra propia prueba hizo bien 27 de 30 tareas habladas.
 
-**Necesita un plan de pago de Claude.** Lo que le pides cuenta para los límites de ese plan. [Otro modelo](#models) puede pensar en su lugar, pero todo lo que has visto arriba se hizo con Claude.
+**Está hecho para Claude.** Todo lo que has visto arriba se hizo con él, y lo que le pides cuenta para los límites de tu plan. Puede pensar [otro modelo](#models), pero por ahora solo los hemos probado con un servidor inventado. Uno pequeño, en un ordenador sin tarjeta gráfica, no acabó ninguna de cinco órdenes habladas.
 
 **Solo le puedes hablar.** No hay dónde escribirle. En Windows y Linux es al revés.
 
@@ -179,10 +179,10 @@ Desde tu última palabra hasta que dice que está hecho. En páginas nuestras: n
 
 ## Instalarlo
 
-Necesitas un Mac con Apple silicon, macOS 14 o posterior y un plan de pago de Claude: Pro o superior.
+Necesitas un Mac con Apple silicon, macOS 14 o posterior y un plan de pago de Claude: Pro o superior. Si no lo tienes, puede pensar [otro modelo](#models).
 
 1. [Descarga Dardo](https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip) y arrástralo a Aplicaciones.
-2. Ábrelo y haz clic en **Permitir**. macOS te pregunta si puede oírte, hacer clic y escribir por ti, y ver tu pantalla.
+2. Ábrelo, elige quién piensa y haz clic en **Permitir**. macOS te pregunta si puede oírte, hacer clic y escribir por ti, y ver tu pantalla.
 3. Espera a que lleguen sus oídos, un modelo de voz de 481 MB. Después di «abre Notas».
 4. Aprende a frenar: pulsa Esc dos veces. Lo que Dardo esté haciendo se para en menos de 50 milisegundos.
 
@@ -217,9 +217,9 @@ They are in [docs/install.md](https://raw.githubusercontent.com/manurueda/dardo/
 <summary>Quitarlo</summary>
 
 1. Si activaste **Abrir al iniciar sesión** en sus ajustes, desactívalo.
-2. Haz clic en **Salir** en su panel y arrastra Dardo de Aplicaciones a la papelera.
+2. Haz clic en **Salir** en su menú y arrastra Dardo de Aplicaciones a la papelera.
 3. macOS sigue teniendo su nombre en Ajustes del Sistema > Privacidad y seguridad, en las listas del micrófono, de hacer clic y escribir, y de la pantalla. Quítalo de ahí o desactívalo.
-4. Borra lo que guardó con la línea de abajo. En la primera carpeta están sus ajustes, su memoria y el modelo de voz; en la segunda, el registro, si lo tenías activado; y en la tercera, lo que escribiste en `config.toml`.
+4. Borra lo que guardó con la línea de abajo. En la primera carpeta están sus ajustes, su memoria y el modelo de voz; en la segunda, el registro, si lo tenías activado; y en la tercera, lo que escribiste en `config.toml`. Si le diste una clave, borra también lo que se llama Dardo en **Acceso a Llaveros**.
 
 ```sh
 rm -rf ~/Library/Application\ Support/Dardo ~/.dardo ~/.config/dardo
@@ -233,12 +233,14 @@ Si añadiste Dardo a Claude Code, `claude mcp remove dardo --scope user` lo quit
 
 ## Modelos
 
-Claude Code con Sonnet 5.6 piensa, y Cohere Transcribe Nano escribe lo que dices, en tu Mac. Puede pensar otro modelo, si ve imágenes: con tu plan de ChatGPT, con una clave o en tu propio ordenador. Dardo está hecho y probado con Claude, así que cuéntame qué tal va con el tuyo.
+Claude Code con Sonnet 5.6 piensa, y Cohere Transcribe Nano escribe lo que dices, en tu Mac. Puede pensar otro modelo, si ve imágenes: con tu plan de ChatGPT, con una clave o en tu propio ordenador. Dardo está hecho y probado con Claude. De los demás [se sabe poco](../../docs/models.md) (en inglés), así que cuéntame qué tal va con el tuyo.
 
 <details>
 <summary>Cómo usar otro modelo</summary>
 
-Escribe esto en un terminal, aquí para OpenAI, y arranca Dardo de nuevo:
+Abre **Ajustes** y pulsa quién piensa, arriba en **General**. Lo que falte sale debajo, como una clave o una dirección.
+
+O escribe esto en un terminal, aquí para OpenAI, y arranca Dardo de nuevo:
 
 ```sh
 alias dardo=/Applications/Dardo.app/Contents/MacOS/Dardo
@@ -253,9 +255,9 @@ La segunda línea te pide la clave y la guarda en el llavero, sin enseñarla. La
 | Un plan de Claude | `claude-code` | [Claude Code](https://code.claude.com), que la app te consigue |
 | Un plan de ChatGPT | `chatgpt` | [Codex CLI](https://github.com/openai/codex), con la sesión iniciada |
 | Un modelo tuyo | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | Un modelo que vea imágenes, con una longitud de contexto de 20.000 o más. Con Ollama se encarga Dardo |
-| Una clave de API | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | La clave, que te pide `dardo key` |
+| Una clave de API | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | La clave, que te pide Dardo |
 
-Con una clave pagas por todo lo que oye. Siléncialo, y solo oirá lo que digas mientras mantienes pulsada Control: púlsala dos veces, y no la sueltes la segunda.
+Con una clave pagas por cada cosa que oye y no sabe hacer por sí mismo. Elige **Mientras pulso las teclas** en **General**, y solo oirá lo que digas mientras mantienes pulsada Control: púlsala dos veces, y no la sueltes la segunda.
 
 Con un plan, Dardo arranca `claude` o `codex` como lo harías tú, y nunca lee cómo has iniciado sesión. Comprueba que las condiciones de tu plan lo permiten.
 
@@ -273,7 +275,7 @@ De los modelos abiertos de Ollama, Dardo prefiere `qwen3-vl:4b-instruct`. Un mod
 | 👀 **Ve** | Una imagen de la pantalla, y lo que macOS dice que hay en ella |
 | 🖱️ **Actúa** | Clics y teclas de verdad. Un clic tarda 2 ms |
 | 🔁 **Comprueba** | Un paso cuenta como hecho cuando la app lo muestra: el texto está en su campo, la pestaña se ha cerrado |
-| 🦀 **Es** | Un programa en Rust, de 44 MB. Sin servidor, sin cuenta y sin puertos abiertos |
+| 🦀 **Es** | Un programa en Rust, de 50 MB. Sin servidor, sin cuenta y sin puertos abiertos |
 
 [ARCHITECTURE.md](../../ARCHITECTURE.md) (en inglés) sigue una petición por todo ese camino, milisegundo a milisegundo.
 
@@ -290,9 +292,9 @@ De Skydive no: es [una alternativa](#compare). De Freefall tiene lo que hace, c�
 
 </details>
 <details>
-<summary><b>¿Me cuesta algo aparte de mi plan de Claude?</b></summary>
+<summary><b>¿Me cuesta algo aparte de mi plan?</b></summary>
 
-No. Tampoco hay que crear ninguna cuenta.
+No. Tampoco hay que crear ninguna cuenta. Con una clave pagas a su servicio lo que gastes.
 
 </details>
 <details>
@@ -316,7 +318,13 @@ En la app no. Desde Claude Code sí: activa **Dejar que otros programas usen Dar
 <details>
 <summary><b>¿Tengo que mantener una tecla mientras hablo?</b></summary>
 
-No: escucha hasta que lo silencias.
+No: escucha hasta que lo silencias. Si lo prefieres, elige **Mientras pulso las teclas** en los ajustes.
+
+</details>
+<details>
+<summary><b>¿Puede hablarme?</b></summary>
+
+Sí, si activas **Hablar en voz alta** en los ajustes. Te lee sus respuestas y sus preguntas, y se calla en cuanto hablas.
 
 </details>
 <details>
@@ -334,7 +342,7 @@ Catorce: español, inglés, francés, alemán, italiano, portugués, neerlandés
 <details>
 <summary><b>¿Se acuerda de mí?</b></summary>
 
-De lo que le pidas: «recuerda que mi terminal es Ghostty». «¿Qué recuerdas de mí?» te lo enseña todo, y «olvídalo todo» lo borra. Está en un archivo de tu Mac, y Claude lo lee junto con lo que dices. No da permiso para nada: para pagar te sigue esperando.
+De lo que le pidas: «recuerda que mi terminal es Ghostty». Si algo suena a que vale para más tiempo, te lo pregunta una vez. «¿Qué recuerdas de mí?» lo abre todo, para cambiarlo o borrarlo. Está en un archivo de tu Mac, y tu IA lo lee junto con lo que dices. No da permiso para nada: para pagar te sigue esperando.
 
 </details>
 <details>
@@ -357,7 +365,7 @@ Hay una primera versión de prueba para los dos, en un terminal: le escribes, y 
 Dardo habla con estos, y con nadie más:
 
 - **Claude**, a través de tu propio Claude Code: tus palabras, cuando ya son texto, e imágenes de tu pantalla. Te pregunta antes de que salga la primera imagen. Si eliges otro modelo, lo recibe quien lo tenga.
-- **GitHub**, una vez por hora y cuando abres su panel: si hay una versión nueva.
+- **GitHub**, una vez por hora y cuando abres su menú: si hay una versión nueva.
 - **Hugging Face**, una vez: para el modelo de voz.
 
 Tu voz se queda en tu Mac. No hay estadísticas. En la app que tienes delante, los campos de contraseñas, tarjetas y códigos van en negro en las imágenes y no se leen nunca. [La referencia](../../docs/REFERENCE.md#privacy-in-detail) (en inglés) lo cuenta todo.

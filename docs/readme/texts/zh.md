@@ -33,7 +33,7 @@ Linux
 也可以让你的 AI 来装
 
 ## badge.tests
-4,400 多项测试，全部通过
+7,600 多项测试，全部通过
 
 ## badge.version
 最新版本
@@ -536,7 +536,7 @@ Claude Sonnet 5.6，通过你自己的 Claude Code。整条路线一次写完，
 本体
 
 ## inside.is.with
-一个 Rust 程序，44 MB。没有服务器，不用账号，不开端口
+一个 Rust 程序，50 MB。没有服务器，不用账号，不开端口
 
 ## inside.more
 [ARCHITECTURE.md]({root}ARCHITECTURE.md)（英文）跟着一个请求从头走到尾，一毫秒一毫秒地讲。

@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <p align="center">
   <a href="https://github.com/manurueda/dardo/releases/latest"><img src="https://img.shields.io/github/v/release/manurueda/dardo?label=version&color=3f6bff" alt="最新版本"></a>
   <a href="#stars"><img src="https://img.shields.io/github/stars/manurueda/dardo?style=flat&color=3f6bff" alt="星标数"></a>
-  <a href="../../docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-4%2C400%2B%20passing-2ea44f" alt="4,400 多项测试，全部通过"></a>
+  <a href="../../docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-7%2C600%2B%20passing-2ea44f" alt="7,600 多项测试，全部通过"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/manurueda/dardo?label=licence&color=555" alt="MIT 许可证"></a>
   <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
@@ -79,7 +79,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <tr><td>“指给我看时钟在哪儿”</td><td>指给你看，什么也不点</td></tr>
 <tr><td rowspan="2">📋 <b>长任务</b></td><td>“找一趟火车，加进日历，再告诉 Marta”</td><td>一件接一件地做，做完一件就从清单上划掉</td></tr>
 <tr><td>“照这个页面上写的做”</td><td>先把所有步骤读完，看到一步做成了，才划掉一步</td></tr>
-<tr><td rowspan="2">🔁 <b>重复</b></td><td>“每 10 分钟看看 Ana 有没有来信”</td><td>自己去看，她一来信就告诉你</td></tr>
+<tr><td rowspan="2">⏳ <b>重复</b></td><td>“每 10 分钟看看 Ana 有没有来信”</td><td>自己去看，她一来信就告诉你</td></tr>
 <tr><td>“每小时叫我起来走走”</td><td>在屏幕顶部叫你，直到你说停</td></tr>
 <tr><td rowspan="2">📌 <b>记</b></td><td>“把牛奶加到我的清单上”</td><td>记下来。清单缩得小小的，待在屏幕一角</td></tr>
 <tr><td>“记住我用的是 Safari”</td><td>以后都照这个来</td></tr>
@@ -273,7 +273,7 @@ Ollama 的开源模型里，Dardo 优先用 `qwen3-vl:4b-instruct`。这种大�
 | 👀 **看** | 一张屏幕截图，再加上 macOS 说屏幕上有什么 |
 | 🖱️ **做** | 真的点击，真的按键。点一下 2 毫秒 |
 | 🔁 **查** | 应用里看得到结果，这一步才算做完：文字进了输入框，标签页关掉了 |
-| 🦀 **本体** | 一个 Rust 程序，44 MB。没有服务器，不用账号，不开端口 |
+| 🦀 **本体** | 一个 Rust 程序，50 MB。没有服务器，不用账号，不开端口 |
 
 [ARCHITECTURE.md](../../ARCHITECTURE.md)（英文）跟着一个请求从头走到尾，一毫秒一毫秒地讲。
 

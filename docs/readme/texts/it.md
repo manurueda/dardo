@@ -33,7 +33,7 @@ Scarica per Linux, una prima versione di prova
 O fallo installare alla tua IA
 
 ## badge.tests
-Oltre 4.400 test, tutti superati
+Oltre 7.600 test, tutti superati
 
 ## badge.version
 L’ultima versione
@@ -536,7 +536,7 @@ Un passo conta come fatto quando l’app lo mostra: il testo è nel suo campo, l
 È
 
 ## inside.is.with
-Un solo programma in Rust, 44 MB. Nessun server, nessun account, nessuna porta aperta
+Un solo programma in Rust, 50 MB. Nessun server, nessun account, nessuna porta aperta
 
 ## inside.more
 [ARCHITECTURE.md]({root}ARCHITECTURE.md) (in inglese) segue una richiesta lungo tutto questo percorso, millisecondo per millisecondo.
