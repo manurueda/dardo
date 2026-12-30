@@ -95,7 +95,7 @@ pub const OWN: &[Provider] = &[
         name: "llama.cpp",
         at: At::Own {
             address: "http://localhost:9931/v1",
-            start: Start::Command("llama-server -m <model> --mmproj <its file for pictures>"),
+            start: Start::Command("llama-server -m <model> --mmproj <its file for pictures> -c 20480"),
         },
         thinking: NONE,
         signs: &["llamacpp"],
@@ -303,7 +303,7 @@ pub const OWN: &[Provider] = &[
         name: "llamafile",
         at: At::Own {
             address: "http://localhost:8080/v1",
-            start: Start::Command("llamafile --server -m <model> --mmproj <its file for pictures>"),
+            start: Start::Command("llamafile --server -m <model> --mmproj <its file for pictures> -c 20480"),
         },
         thinking: NONE,
         signs: &["llamacpp"],
