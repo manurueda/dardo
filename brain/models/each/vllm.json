@@ -1,0 +1,92 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "live 30 December: vLLM 0.36.0 of its makers, on the processors of a Linux without a graphics card, with Qwen3-VL-2B-Instruct and Qwen3-0.6B",
+    "https://docs.vllm.ai/en/latest/serving/openai_compatible_server.html",
+    "https://github.com/vllm-project/vllm/blob/v0.36.0/vllm/entrypoints/serve/engine/serving.py"
+  ],
+  "address": "http://localhost:8000/v1",
+  "model": "Qwen/Qwen3-VL-2B-Instruct",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "reasoning_effort": "none",
+      "stream_options": { "include_usage": true }
+    },
+    "never": [],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-8a9e44cc7bb34d95", "object": "chat.completion.chunk", "created": 1798617600, "model": "Qwen/Qwen3-VL-2B-Instruct", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }], "prompt_token_ids": null, "prompt_text": null },
+    { "id": "chatcmpl-8a9e44cc7bb34d95", "object": "chat.completion.chunk", "created": 1798617600, "model": "Qwen/Qwen3-VL-2B-Instruct", "choices": [{ "index": 0, "delta": { "content": "click 412" }, "finish_reason": null }], "kv_transfer_params": null },
+    { "id": "chatcmpl-8a9e44cc7bb34d95", "object": "chat.completion.chunk", "created": 1798617600, "model": "Qwen/Qwen3-VL-2B-Instruct", "choices": [{ "index": 0, "delta": { "content": " 233" }, "finish_reason": null }], "kv_transfer_params": null },
+    { "id": "chatcmpl-8a9e44cc7bb34d95", "object": "chat.completion.chunk", "created": 1798617600, "model": "Qwen/Qwen3-VL-2B-Instruct", "choices": [{ "index": 0, "delta": { "content": "" }, "finish_reason": "stop" }], "kv_transfer_params": null },
+    { "id": "chatcmpl-8a9e44cc7bb34d95", "object": "chat.completion.chunk", "created": 1798617600, "model": "Qwen/Qwen3-VL-2B-Instruct", "choices": [], "system_fingerprint": "vllm-0.36.0-fd7eba5c", "usage": { "prompt_tokens": 5561, "total_tokens": 5570, "completion_tokens": 9 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 5561, "wrote": 9 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list", "data": [
+        { "id": "Qwen/Qwen3-VL-2B-Instruct", "object": "model", "created": 1798622893, "owned_by": "vllm", "root": "Qwen/Qwen3-VL-2B-Instruct", "parent": null, "max_model_len": 20480, "permission": [{ "id": "modelperm-b7fddb666676209f", "object": "model_permission", "created": 1798622893, "allow_create_engine": false, "allow_sampling": true, "allow_logprobs": true, "allow_search_indices": false, "allow_view": true, "allow_fine_tuning": false, "organization": "*", "group": null, "is_blocking": false }] }
+      ]
+    },
+    "offers": ["Qwen/Qwen3-VL-2B-Instruct"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 400,
+      "body": { "error": { "message": "Qwen/Qwen3-0.6B is not a multimodal model", "type": "BadRequestError", "param": null, "code": 400 } },
+      "trouble": "Blind"
+    },
+    {
+      "of": "live 30 December",
+      "status": 400,
+      "body": { "error": { "message": "This model's maximum context length is 4096 tokens. However, your prompt contains at least 4097 input tokens, which exceeds this limit even without any output tokens. Please reduce the length of the input prompt. (parameter=input_tokens, value=4097)", "type": "BadRequestError", "param": "input_tokens", "code": 400 } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/vllm-project/vllm/blob/v0.36.0/vllm/entrypoints/serve/engine/serving.py",
+      "status": 404,
+      "body": { "error": { "message": "The model `nobody-4b` does not exist. Valid aliases: Qwen/Qwen3-VL-2B-Instruct.", "type": "NotFoundError", "param": "model", "code": 404 } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": "Unauthorized" },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": "Unauthorized" },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": "Unauthorized" },
+      "trouble": "BadKey"
+    }
+  ],
+  "not_found": [
+    "how much of a question it kept: it says so only when it is started with `--enable-prompt-tokens-details`",
+    "its list says of no model whether it sees",
+    "its words while it still reads its model: it does not listen before"
+  ]
+}
