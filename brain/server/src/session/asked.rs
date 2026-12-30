@@ -128,6 +128,8 @@ struct Said {
     /// The same, but only because the model looked twice. What of it is done for good waits for them even so.
     looked_at: Effects,
     for_good: Effects,
+    /// They said yes to a command that they had said not to run: see [`AskedFor::lets_run`].
+    lets_run: Vec<String>,
 }
 
 /// What was pressed to pay.
@@ -350,6 +352,12 @@ impl Asked {
             said.for_good.extend(for_good);
         };
         self.lets(does, notes, |asked| asked.is_looked_at(does, for_good));
+    }
+
+    /// They said yes to a command with these words: see [`AskedFor::lets_run`].
+    pub fn lets_run(&self, words: &[String]) {
+        let notes = |said: &mut Said| said.lets_run.extend_from_slice(words);
+        self.lets(&Effects::new(), notes, |asked| asked.lets_run(words));
     }
 
     fn lets(&self, does: &Effects, notes: impl Fn(&mut Said), once: impl Fn(&mut AskedFor)) {
@@ -901,6 +909,7 @@ impl Asked {
             settled: Effects::new(),
             looked_at: Effects::new(),
             for_good: Effects::new(),
+            lets_run: vec![],
         });
         let too_old = said.iter().rev().scan(0, |length, said| {
             *length += len(&said.words);
@@ -979,6 +988,7 @@ fn asked_for(said: &[Said], looked: bool) -> AskedFor {
         settled: said.settled.clone(),
         looked_at: if looked { said.looked_at.clone() } else { Effects::new() },
         for_good: said.for_good.clone(),
+        lets_run: said.lets_run.clone(),
     });
     AskedFor::in_turns(&turns.collect::<Vec<_>>())
         .to(told)
@@ -1328,6 +1338,34 @@ pub(crate) mod tests {
                 assert!(asked.cause().asked.asks_nothing() && lets_send(&asked), "{to_all}");
             }
         }
+    }
+
+    /// "Don't push", and a yes to `git push`: the next one goes without a question, until they say it again.
+    #[test]
+    fn a_yes_to_a_command_that_they_forbade_is_remembered() {
+        let holds = |asked: &Asked| {
+            let asked = asked.cause().asked;
+            ["git commit", "git push"].map(|command| asked.said_not_to_run(command).is_some())
+        };
+        let words = "run the tests, but don't commit or push";
+        let theirs = Asked::default();
+        theirs.hear(words, true, false);
+        for asked in [Rc::new(theirs), Asked::once(Cause::request(words.into()))] {
+            assert_eq!(holds(&asked), [true, true]);
+            asked.lets_run(&["push".into()]);
+            assert_eq!(holds(&asked), [true, false]);
+            // As with what sends and deletes, "all" is not what they forbade.
+            asked.answered(&Reply::YesToAll("sí a todo".into()), Asks::First);
+            assert!(asked.cause().asked.asks_nothing());
+            assert_eq!(holds(&asked), [true, false]);
+        }
+        let asked = Asked::default();
+        asked.hear(words, true, false);
+        asked.lets_run(&["push".into()]);
+        asked.hear("and don't push again", true, true);
+        assert_eq!(holds(&asked), [true, true]);
+        asked.hear("open the mail", true, false);
+        assert_eq!(holds(&asked), [false, false]);
     }
 
     /// Nor are the words of that one in it: a password can be among them.

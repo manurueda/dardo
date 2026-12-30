@@ -1186,7 +1186,8 @@ nobody_sees = "Nobody can see what it does."
 # The same where its name was put together, as “$a$b” is, and the question has the whole name: “killall Finder”.
 in_pieces = "This was hidden in pieces."
 
-# They said something that is neither a yes nor a no. "question" is "yes_or_no", or "to_pay".
+# They said something that is neither a yes nor a no. "question" is "yes_or_no", or "to_pay". Or it is the whole question
+# about a command that they had said not to run: “I heard “don't push”. Run “git push”?”
 heard = "I heard {heard}. {question}"
 yes_or_no = "{yes} or {no}?"
 

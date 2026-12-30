@@ -528,6 +528,10 @@ impl Confirm for RunHands {
         self.asked.looked_at(does, for_good);
     }
 
+    fn lets_run(&self, words: &[String]) {
+        self.asked.lets_run(words);
+    }
+
     fn lets_unseen_go(&self) {
         self.asked.lets_unseen_go();
     }

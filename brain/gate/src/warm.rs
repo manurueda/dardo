@@ -56,6 +56,7 @@ pub fn warm() {
     judge("ask me first\nlook for the tickets", "hello", ["Search", "Next"]);
     is_another_try("Order");
     says_to_send_it("write that I am late, and send it");
+    AskedFor::in_words("run the tests, but don't push").said_not_to_run("git push");
     asks_for_a_person(&Element {
         role: "AXCheckBox".to_owned(),
         title: "Order".to_owned(),

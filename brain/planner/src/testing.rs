@@ -295,6 +295,10 @@ impl Confirm for FakeUser {
         self.asked_for.borrow_mut().is_looked_at(does, for_good);
     }
 
+    fn lets_run(&self, words: &[String]) {
+        self.asked_for.borrow_mut().lets_run(words);
+    }
+
     fn has_finished(&self) -> bool {
         !self.still_talks.get()
     }

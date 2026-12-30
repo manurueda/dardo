@@ -114,10 +114,11 @@ What counts, above all:
   That is read in English and in Spanish;
   in another language whatever sends or deletes waits then, once there is a "not" in
   your request. After "don't delete anything" a command in a terminal that deletes
-  counts too, and after "don't send it yet" a Return behind a text, where nobody can
-  tell which field that is in. Who does not look does not see it, and while the screen
-  is locked nobody can: then it waits for a yes. A password that you did not ask it to
-  type waits for one, and so do what another program asks for, a line that starts another
+  counts too, after "don't send it yet" a Return behind a text, where nobody can tell
+  which field that is in, and after "don't push" the command that says so itself: `git
+  push`, but no alias and no button that does the same. Who does not look does not see
+  it, and while the screen is locked nobody can: then it waits for a yes. A password that
+  you did not ask it to type waits for one, and so do what another program asks for, a line that starts another
   agent, and a command that hides what it runs: one in codes, as in
   `echo … | base64 -d | sh`, one whose name is put together from pieces, and one that
   gets its text from another computer or from a file in codes. These wait after "yes to

@@ -19,8 +19,9 @@
 //! again" are for the rest of what they asked for, in any language that Dardo hears
 //! (`asks_first`). What they said not to do waits for a yes, and of who wants no
 //! questions Claude Code looks twice at it instead (`looks_twice`). What is sent or
-//! deletes waits after that look, too. What changes something in Dardo itself always
-//! waits (`own`). What a field for a password holds never leaves it (`stays`).
+//! deletes waits after that look, too, and so does the command that they named: "don't
+//! push" (`dont`). What changes something in Dardo itself always waits (`own`). What a
+//! field for a password holds never leaves it (`stays`).
 //!
 //! Three switches of theirs come before that (`May`). Money waits for a yes that
 //! says so, "sí, paga" and not "vale" (`says_to_pay`). That has no end but their
@@ -55,6 +56,7 @@ mod buttons;
 mod combos;
 pub mod deny;
 mod dictated;
+mod dont;
 mod draft;
 pub mod early;
 mod effect;
@@ -107,6 +109,7 @@ mod yes_or_no;
 
 pub use asked_for::{AskedFor, Turn, has_a_no, is_for_the_rest, names_what_not, refers_back, says_yes_to};
 pub use asks_first::asks_first;
+pub use dont::Unwanted;
 pub use effect::{Effect, Effects};
 pub use fields::{
     PASSWORD_ROLE, gets_to_nobody, hides, is_for_anybody, is_password, is_place, is_search, is_the_same_text,

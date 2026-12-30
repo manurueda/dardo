@@ -74,6 +74,20 @@ const STARTS: &str = r"\bgit (?:\S+ )*?(?:-c|-x|--exec\S*|bisect run|filter-bran
 /// It gets a page and sends nothing with it.
 const GETS: &str = r"(?:curl|wget)(?: -[cfgiIkLNOqsSv]+| -[oO] \S+)* [^-\s][^\s?]*$";
 
+/// Behind this program stands the name of a file, or a text, whatever it says: `cat deploy`.
+pub(crate) fn takes_names(program: &str) -> bool {
+    let all = [
+        PROGRAMS,
+        WORDS_TOO,
+        "awk|curl|export|kill|killall|man|pkill|rsync|scp|ssh|wget",
+    ];
+    program != "git"
+        && all
+            .iter()
+            .flat_map(|names| names.split('|'))
+            .any(|name| name == program)
+}
+
 /// Whether each command in this line is one of these.
 pub(crate) fn is_everyday(line: &str) -> bool {
     static KNOWN: LazyLock<Regex> = LazyLock::new(|| {

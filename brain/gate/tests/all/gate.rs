@@ -23,6 +23,7 @@ use dardo_protocol::brain::{AxElement, Hidden};
 use futures_util::future::{LocalBoxFuture, join_all, ready};
 use serde_json::Value;
 
+mod dont;
 mod half_said;
 mod in_doubt;
 mod money;
@@ -110,6 +111,10 @@ impl Confirm for User {
 
     fn looked_at(&self, does: &Effects, for_good: &Effects) {
         self.asked_for.borrow_mut().is_looked_at(does, for_good);
+    }
+
+    fn lets_run(&self, words: &[String]) {
+        self.asked_for.borrow_mut().lets_run(words);
     }
 
     fn lets_unseen_go(&self) {
