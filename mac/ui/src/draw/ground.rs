@@ -179,7 +179,7 @@ mod tests {
         };
         let laid = lay(&[ROW, chooses, chooses, CLOSE], BETWEEN);
         assert_eq!(laid.gaps, [EDGE, EDGE, 0.0], "words alone stay close");
-        assert!(laid.plates == [0..4] && laid.lined.is_empty());
+        assert!(laid.plates.len() == 1 && laid.plates[0] == (0..4) && laid.lined.is_empty());
         let voice = line("Voice").close().under();
         assert!(!Place::of(&voice).holds);
         assert!(Place::of(&voice.with(button("Fetch", |_| {}))).holds);
