@@ -81,7 +81,7 @@ pub const OWN: &[Provider] = &[
         name: "vLLM",
         at: At::Own {
             address: "http://localhost:8000/v1",
-            start: Start::Command("vllm serve <model>"),
+            start: Start::Command("vllm serve <model> --host 127.0.0.1"),
         },
         thinking: NONE,
         signs: &["vllm"],
@@ -109,7 +109,7 @@ pub const OWN: &[Provider] = &[
         passes_on: true,
         at: At::Own {
             address: "http://localhost:4000",
-            start: Start::Command("litellm --model <model>"),
+            start: Start::Command("litellm --model <model> --host 127.0.0.1"),
         },
         thinking: NONE,
         ..SERVER
@@ -134,7 +134,7 @@ pub const OWN: &[Provider] = &[
         name: "LocalAI",
         at: At::Own {
             address: "http://localhost:8080/v1",
-            start: Start::Command("local-ai"),
+            start: Start::Command("local-ai run --address 127.0.0.1:8080"),
         },
         thinking: TEMPLATE_IF_HEEDED,
         list: Some("/v1/models/capabilities"),
@@ -158,7 +158,7 @@ pub const OWN: &[Provider] = &[
         name: "MLX-VLM",
         at: At::Own {
             address: "http://localhost:8080/v1",
-            start: Start::Command("mlx_vlm.server --port 8080"),
+            start: Start::Command("mlx_vlm.server --host 127.0.0.1 --port 8080"),
         },
         ..SERVER
     },
@@ -229,7 +229,7 @@ pub const OWN: &[Provider] = &[
         name: "mlx-serve",
         at: At::Own {
             address: "http://localhost:11234/v1",
-            start: Start::Command("mlx-serve serve"),
+            start: Start::Command("mlx-serve serve --host 127.0.0.1"),
         },
         thinking: MLX_SERVE,
         ..SERVER
