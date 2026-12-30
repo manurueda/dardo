@@ -68,8 +68,14 @@ fn are_one(before: &str, after: &str) -> bool {
     let is_figure = |c: Option<char>| c.is_some_and(char::is_numeric);
     let unit = after.trim_end_matches(|c: char| c.is_ascii_punctuation() && c != '%' && c != '$');
     let is_unit = |word: &str| (1..=UNIT).contains(&word.chars().count()) && !word.contains(char::is_numeric);
-    let is_money = !before.is_empty() && !before.contains(char::is_alphanumeric) && before.chars().count() == 1;
-    is_figure(before.chars().next_back()) && is_unit(unit) || is_money && is_figure(after.chars().next())
+    is_figure(before.chars().next_back()) && is_unit(unit) || is_money(before) && is_figure(after.chars().next())
+}
+
+/// A sign alone, which some write before the number.
+fn is_money(word: &str) -> bool {
+    let mut letters = word.chars();
+    let is_sign = |c: char| matches!(c, '$' | '£' | '¥' | '\u{20a0}'..='\u{20cf}');
+    letters.next().is_some_and(is_sign) && letters.next().is_none()
 }
 
 #[cfg(test)]
@@ -82,6 +88,7 @@ mod tests {
             ("Where do I put the 1,240 €?", "Where do I put the 1,240_€?"),
             ("Son 1.240 euros, y faltan 3 %.", "Son 1.240_euros, y faltan 3_%."),
             ("It has 20 pages and costs $ 5", "It has 20_pages and costs $_5"),
+            ("Es kostet € 1.240", "Es kostet €_1.240"),
             ("Find 12 invoices", "Find 12 invoices"),
             ("Call 612 345 678", "Call 612 345 678"),
             ("Ana - 3 - Theo", "Ana - 3 - Theo"),
