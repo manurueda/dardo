@@ -19,7 +19,7 @@ What the [README](../README.md) has no room for. How to install Dardo is there, 
 | say one thing while it is muted | Control twice, and keep it down the second time while you talk |
 | have it listen only while you hold the keys | Choose **While I hold the keys**, under **When it listens** in **General**, or **Around people** when the first window asks where you use it. The microphone is closed until you hold Control, also on a call and after a restart, and what you said counts as soon as you let go. With another key, a click or the wheel it is a shortcut, as always, and nothing you said counts |
 | stop whatever it does | Esc twice, or say “stop” |
-| hear what it answers | Turn on **Speak out loud**, under **General**, and choose the voice and how fast it speaks. It uses the voices of your Mac, and reads the answer and what it asks you, but no password, card or code. It is silent while you have muted it, on a call, behind a locked screen, and as soon as you speak. A “yes” counts once the question is over |
+| hear what it answers | Turn on **Speak out loud**, under **General**, and choose the voice and how fast it speaks. It uses the voices of your Mac, and reads the answer and what it asks you, but no password, card or code. It is silent while you have muted it, on a call, behind a locked screen, while VoiceOver is on, which says all of it itself, and as soon as you speak. When your headphones go off, it does not say the rest to the whole room. A “yes” counts once the question is over |
 | go on with your own mouse and keyboard meanwhile | Turn on **Let me use my Mac while it works**, under **General** in the settings, or say “work behind my windows”. The icon in the menu bar has a small window then. When something is done there, a notice says so, and **See it** brings it to the front. A few apps ignore clicks while they are behind, and many ignore a drag |
 | be asked before it sends, deletes or closes | Choose **Ask me** in place of **Count down**, under **Before it acts**, or say “ask me first” |
 | have more than three seconds to cancel | **Seconds to cancel**, at the same place, goes from 1 to 10 |
@@ -57,7 +57,7 @@ Dardo sees them, too, and changes a setting when you name it: “turn off Live i
 - **Without internet** the arrow is red, with a small sign beside it. Dardo still hears you
   and does what needs no thinking. The rest waits until the internet is back. When Claude is
   slow to answer, it says that it heard you, and what you say meanwhile is added.
-- **The history** is in the settings: the last 200, by day, with what was done for each, how long
+- **The history** is in the settings, under **Yours**: the last 200, by day, with what was done for each, how long
   it took, and why it did not work or what it asked you. When the last one did not work, it is in
   the menu too, and a click opens it there. **Copy** gives you that as text. It begins empty
   when the app starts, unless you let it keep what you ask. Then it also has small pictures of

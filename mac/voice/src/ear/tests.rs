@@ -1,6 +1,6 @@
 //! Its own voice in rooms, out of loudspeakers and at every loudness: nobody may ever take it for theirs.
 
-use super::testing::{Noise, Outcome, Scene, loudness, play, samples, voice};
+use super::testing::{Moves, Noise, Outcome, Scene, loudness, play, samples, voice};
 use super::*;
 
 /// Quieter than this, the brain takes it for the room.
@@ -129,6 +129,34 @@ fn with_headphones_there_is_nothing_of_it() {
         ..Scene::new(&own)
     };
     assert_unheard(&play(&scene), &scene, "headphones");
+}
+
+/// They put their headphones away, or come to a display. Nobody has heard it out of that yet, and a voice
+/// that nobody knows is somebody's.
+#[test]
+fn it_knows_itself_when_it_comes_out_of_something_else_in_the_middle() {
+    let own = its_own();
+    for before in [None, Some((0.045, -22.0)), Some((0.3, -12.0))] {
+        for (after, way) in [(0.7, 0.18), (1.3, 0.02), (2.0, 0.18), (2.7, 0.02)] {
+            for loud in [-8.0, -16.0] {
+                let scene = Scene {
+                    moves: Some(Moves {
+                        after,
+                        known: 0.1,
+                        before,
+                    }),
+                    loud,
+                    way,
+                    late: 0.03,
+                    ..Scene::new(&own)
+                };
+                let is = play(&scene);
+                let name = format!("from {before:?} after {after} s, {loud} dB: {:?}", is.steps);
+                assert!(is.over.is_none(), "{name}, taken for somebody");
+                assert!(is.leaks < ROOM, "{name}, {} dB of it were given", is.leaks);
+            }
+        }
+    }
 }
 
 /// They have no pitch.

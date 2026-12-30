@@ -179,6 +179,9 @@ pub trait Mac {
     /// Whether the screen is locked, so that nobody sees what is on it.
     fn is_locked(&self) -> bool;
 
+    /// Whether VoiceOver reads the screen to them.
+    fn has_voice_over(&self) -> bool;
+
     /// Whether macOS asks them something, such as whether the app may see the
     /// screen. It waits for the answer.
     fn asks(&self) -> bool;

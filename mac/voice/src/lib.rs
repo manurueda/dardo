@@ -9,6 +9,7 @@
 
 mod chunks;
 mod ear;
+mod headphones;
 mod inputs;
 mod link;
 pub mod login_item;
@@ -45,6 +46,8 @@ pub use voices::{Kind, Reading, Voice, choose, missing, speaking};
 pub use watch::{Alarm, Watch};
 pub use whom::Whom;
 
+#[cfg(target_os = "macos")]
+pub use headphones::Headphones;
 #[cfg(target_os = "macos")]
 pub use inputs::inputs;
 #[cfg(target_os = "macos")]

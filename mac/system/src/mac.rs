@@ -57,6 +57,11 @@ pub fn is_locked() -> bool {
     locked.is_some_and(|locked| locked.downcast_ref::<CFBoolean>().is_some_and(CFBoolean::as_bool))
 }
 
+/// Whether VoiceOver reads the screen to them now.
+pub fn has_voice_over() -> bool {
+    NSWorkspace::sharedWorkspace().isVoiceOverEnabled()
+}
+
 /// The root of an app's elements, for whoever waits at most that long for each of
 /// its answers.
 pub fn root_of(pid: i32, patience: Duration) -> Handle {

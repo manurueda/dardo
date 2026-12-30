@@ -1731,7 +1731,7 @@ async fn what_did_not_work_is_on_a_card_until_they_ask_for_more() {
 
 #[test]
 fn an_answer_is_not_said_twice() {
-    for speaks in [false, true] {
+    for (speaks, has_voice_over) in [(false, false), (false, true), (true, false), (true, true)] {
         let settings = Settings {
             speaks,
             ..Settings::default()
@@ -1740,7 +1740,8 @@ fn an_answer_is_not_said_twice() {
             settings: settings.into(),
             ..View::default()
         };
-        assert_eq!(choices(&view).speaks, speaks, "VoiceOver leaves it to the app");
+        let is_ours = choices(&view, has_voice_over).speaks;
+        assert_eq!(is_ours, speaks && !has_voice_over, "{speaks} {has_voice_over}");
     }
 }
 
@@ -2042,6 +2043,7 @@ async fn what_is_said_in_live_is_shown_and_read_aloud() {
     let live = world.view().talk;
     world.wish(Wish::Talk(true)).await;
     assert_eq!(world.view().talk, live, "it hears them anyway");
+    world.let_go().await;
     let words = |role: &str, text: &str| json!({"role": role, "text": text});
     world.say("live.transcript", words("user", "Open Notes")).await;
     assert_eq!(world.scene().bubble.as_deref(), Some("Open Notes"));
@@ -2848,7 +2850,14 @@ async fn the_model_speaks_only_to_who_wants_to_hear_it() {
     world.brain().speak(&[1, 2]);
     settle().await;
     assert!(world.sound.played.borrow().is_empty());
-    world.change(|settings| settings.speaks = true).await;
+    world
+        .change(|settings| (settings.speaks, settings.holds_to_talk) = (true, true))
+        .await;
+    world.mac.voice_over.set(true);
+    world.brain().speak(&[5, 6]);
+    settle().await;
+    assert!(world.sound.played.borrow().is_empty(), "that says it");
+    world.mac.voice_over.set(false);
     world.brain().speak(&[3, 4]);
     settle().await;
     assert_eq!(*world.sound.played.borrow(), [3, 4]);

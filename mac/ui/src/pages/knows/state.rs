@@ -38,6 +38,8 @@ pub struct Draft {
     pub fields: Fields,
     /// As it was when they began.
     pub was: Whole,
+    /// The same, in its fields.
+    stood: Fields,
     /// They have kept it, and it comes there in a moment.
     pub kept: Option<Which>,
 }
@@ -115,6 +117,12 @@ impl Knows {
         self.drafts.iter().find(|(of, _)| of == which).map(|(_, draft)| draft)
     }
 
+    /// Something that they have written stands nowhere else yet.
+    pub fn has_draft(&self) -> bool {
+        let is_only_here = |draft: &Draft| draft.kept.is_none() && draft.fields != draft.stood;
+        self.drafts.iter().any(|(_, draft)| is_only_here(draft))
+    }
+
     /// They write on it: whatever was wrong or asked, this is an answer to that. `was` and `fields`: what stands there now.
     pub fn write(&mut self, which: &Which, (was, fields): (&Whole, &Fields), write: impl FnOnce(&mut Fields)) {
         self.turn_away();
@@ -123,6 +131,7 @@ impl Knows {
             let draft = Draft {
                 fields: fields.clone(),
                 was: was.clone(),
+                stood: fields.clone(),
                 kept: None,
             };
             self.drafts.push((which.clone(), draft));

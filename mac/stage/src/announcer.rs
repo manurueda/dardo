@@ -105,6 +105,11 @@ impl Announcer {
         let mood = Some(state.mood).filter(|_| !is_quiet).or(self.mood);
         let before = std::mem::replace(&mut self.mood, mood);
         let wants = not_heard(scene).or_else(|| wants(scene, now));
+        if scene.choices.speaks && wants.is_some() {
+            // The app reads it. Whoever turns VoiceOver on before they have answered hears it from that.
+            self.told = None;
+            return None;
+        }
         let told = std::mem::replace(&mut self.told, wants.as_ref().map(|(since, _)| *since));
         let is_urgent = self.told.is_some() && self.told != told;
         let is_new = before.is_some() && before != self.mood;
@@ -1001,6 +1006,28 @@ mod tests {
         world.stage.say("It is at five.", world.at(6000));
         world.answer("At five, in Room 2.", 6100);
         assert_eq!(world.said(6600), None, "the app says it itself");
+        world.stage.choose(Choices::default());
+        assert_eq!(
+            world.said(6700),
+            calmly("five."),
+            "they have VoiceOver from now on, and had it for the first of it"
+        );
+    }
+
+    /// Whoever has the app read aloud hears it from that. Both would talk at once.
+    #[test]
+    fn a_question_that_the_app_reads_is_said_once_they_have_voiceover() {
+        let mut world = World::new();
+        world.stage.choose(Choices {
+            speaks: true,
+            ..Choices::default()
+        });
+        world.stage.ask("Send it to Ana", Duration::from_secs(60), world.at(0));
+        assert_eq!((world.said(0), world.said(900)), (None, None), "the app says it itself");
+        world.stage.choose(Choices::default());
+        let (words, is_urgent) = world.said(1000).expect("nobody else says it now");
+        assert!(is_urgent && words.contains("Send it to Ana"), "{words}");
+        assert_eq!(world.said(1100), None, "once");
     }
 
     #[test]

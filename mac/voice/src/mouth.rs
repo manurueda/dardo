@@ -32,6 +32,8 @@ pub struct Mouth {
     /// Somebody is talking: what has not begun yet waits.
     waits: AtomicBool,
     has_begun: AtomicBool,
+    /// So often it came out of something else than before.
+    moves: AtomicUsize,
 }
 
 impl Default for Mouth {
@@ -52,6 +54,7 @@ impl Mouth {
             is_held: AtomicBool::new(false),
             waits: AtomicBool::new(false),
             has_begun: AtomicBool::new(false),
+            moves: AtomicUsize::new(0),
         }
     }
 
@@ -119,6 +122,16 @@ impl Mouth {
 
     pub fn takes(&self, way: usize) {
         self.way.store(way, Ordering::Relaxed);
+    }
+
+    /// From now on it comes out of something else, and nobody knows how it sounds there.
+    pub fn moves(&self) {
+        self.moves.fetch_add(1, Ordering::Release);
+    }
+
+    /// How often that was so.
+    pub fn moved(&self) -> usize {
+        self.moves.load(Ordering::Acquire)
     }
 
     /// What was still to come is not said any more, and nothing holds back what comes after it. For the thread that

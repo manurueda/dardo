@@ -126,6 +126,8 @@ async fn as_soon_as_they_want_something_it_is_silent_and_its_voice_gets_ready() 
         begins(how).await;
         assert!(!world.sound.speaks.get(), "{how}");
         assert_eq!(world.sound.reading.borrow().text, "", "{how}");
+        world.let_go().await;
+        talks(&world, false).await;
     }
     assert_eq!(
         world.sound.reading.borrow().language,
@@ -213,4 +215,94 @@ async fn they_hear_how_a_voice_sounds_for_as_long_as_they_want() {
     world.sound.speaks.set(false);
     pass(&world, 250).await;
     assert_eq!(sounds(), (false, false), "it was over by itself");
+}
+
+/// Both would talk at once. And what the app keeps to itself, as on a call, nobody would say.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn with_voiceover_that_says_all_of_it_and_the_app_nothing() {
+    let world = World::aloud().await;
+    let is_ours = || world.scene().is_read_aloud;
+    assert!(is_ours());
+    world.mac.voice_over.set(true);
+    answers_with(&world, "It is Tuesday.").await;
+    asks(&world, "q1").await;
+    assert_eq!((said(&world), is_ours()), (vec![], false));
+    world.touch(Touch::No).await;
+    world.sound.others_are(&["Zoom"]);
+    pass(&world, 600).await;
+    answers_with(&world, "It is Wednesday.").await;
+    assert_eq!(
+        (said(&world), is_ours()),
+        (vec![], false),
+        "it says that on a call, too"
+    );
+    world.sound.others_are(&[]);
+    pass(&world, 1100).await;
+    world.mac.voice_over.set(false);
+    answers_with(&world, "It is Thursday.").await;
+    assert_eq!((said(&world), is_ours()), (vec!["It is Thursday.".into()], true));
+}
+
+/// Nothing else happens then.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn whoever_turns_voiceover_on_in_the_middle_hears_one_of_them() {
+    for how in ["it answers", "it asks", "it has asked"] {
+        let world = World::aloud().await;
+        match how {
+            "it answers" => answers_with(&world, "It is Tuesday.").await,
+            _ => asks(&world, "q1").await,
+        }
+        assert!(world.sound.speaks.get(), "{how}");
+        world.sound.speaks.set(how != "it has asked");
+        pass(&world, 1000).await;
+        assert!(world.scene().is_read_aloud, "{how}");
+        world.mac.voice_over.set(true);
+        pass(&world, 300).await;
+        assert_eq!(
+            (world.sound.speaks.get(), world.scene().is_read_aloud),
+            (false, false),
+            "{how}"
+        );
+    }
+}
+
+/// The microphone is open, and would take it for a part of what they say. What they said until then is not known yet.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_it_says_by_itself_waits_until_they_are_through() {
+    let finds = async |world: &World| {
+        let found = json!({"id": "r_3", "what": "Ada has written", "app": "Messages"});
+        world.say("repeat.found", found).await;
+    };
+    let world = World::aloud().await;
+    world.wish(Wish::Talk(true)).await;
+    said(&world);
+    finds(&world).await;
+    asks(&world, "q1").await;
+    pass(&world, 3000).await;
+    assert_eq!(said(&world), [""; 0], "it talks into what they say");
+    world.sound.speak(&[1]);
+    world.let_go().await;
+    assert_eq!(said(&world), [""; 0], "nobody knows yet what they said");
+    talks(&world, false).await;
+    assert_eq!(said(&world), ["Ada has written", "Send it to Ana?"]);
+    // With Live they hold nothing.
+    let world = World::hearing().await;
+    world.change(|settings| settings.speaks = true).await;
+    talks(&world, true).await;
+    finds(&world).await;
+    assert_eq!(said(&world), [""; 0]);
+    talks(&world, false).await;
+    assert_eq!(said(&world), ["Ada has written"]);
+    // They saw the question, and what they said was a yes.
+    talks(&world, true).await;
+    asks(&world, "q2").await;
+    world.label("Working").await;
+    talks(&world, false).await;
+    assert_eq!(said(&world), [""; 0]);
+    // It is a no to all that waits.
+    talks(&world, true).await;
+    finds(&world).await;
+    world.wish(Wish::Stop).await;
+    talks(&world, false).await;
+    assert_eq!(said(&world), [""; 0]);
 }

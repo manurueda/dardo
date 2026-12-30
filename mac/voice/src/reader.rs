@@ -20,7 +20,7 @@ use objc2_avf_audio::{
 use objc2_foundation::{NSDictionary, NSNumber, NSString};
 
 use crate::resample::Resampler;
-use crate::voices::{Kind, Reading, Voice, choose, language_of, speaking};
+use crate::voices::{Kind, Reading, Voice, choose, language_of, speaking, suffice};
 
 /// A voice that gives nothing for so long will not go on. The first word that
 /// a program has it say may take over a second.
@@ -184,9 +184,11 @@ impl<P: Fn(&[i16])> Aloud<P> {
         let guess = guess(text);
         let guess = guess.as_ref().map(|(language, sure)| (&**language, *sure));
         let language = language_of(text, guess, &reading.language);
-        self.voices.take_if(|(_, looked)| looked.elapsed() > LASTS);
+        let chosen = reading.voice.as_deref();
+        self.voices
+            .take_if(|(voices, looked)| looked.elapsed() > LASTS || !suffice(voices, chosen, language));
         let (voices, _) = self.voices.get_or_insert_with(|| (voices(), Instant::now()));
-        let Some(voice) = choose(voices, reading.voice.as_deref(), language) else {
+        let Some(voice) = choose(voices, chosen, language) else {
             return;
         };
         let is_ready = |(id, at): &(String, Instant)| *id == voice.id && at.elapsed() < LASTS;

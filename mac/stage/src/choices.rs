@@ -55,7 +55,8 @@ pub struct Choices {
     pub speed: Speed,
     /// Of an answer, and of all that the companion says and asks.
     pub text_size: TextSize,
-    /// The app reads its answers aloud, and VoiceOver need not.
+    /// The app reads its answers and questions aloud, as nobody has VoiceOver. Once somebody has, that says
+    /// all of it, and the app nothing.
     pub speaks: bool,
     /// The pictures that the model gets have the drawings.
     pub drawings_seen: bool,

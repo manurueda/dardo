@@ -1,10 +1,11 @@
 //! What the app hears and says on this Mac.
 
 use std::cell::OnceCell;
-use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, OnceLock};
 
 use dardo_app::Running;
-use dardo_voice::{Heard, Microphone, Mouth, Others, Player, Reader, Reading, Whom};
+use dardo_voice::{Headphones, Heard, Microphone, Mouth, Others, Player, Reader, Reading, Whom};
 use futures_util::FutureExt;
 use futures_util::future::LocalBoxFuture;
 use tokio::sync::mpsc::UnboundedReceiver;
@@ -15,12 +16,28 @@ pub struct Sound {
     /// All that it says. The microphone never takes that for somebody.
     mouth: Arc<Mouth>,
     player: OnceCell<Player>,
-    reader: OnceCell<Reader>,
+    reader: Arc<OnceLock<Reader>>,
+    headphones: OnceCell<Headphones>,
+    /// They went off in the middle of what a model says with a voice of its own. The rest of that still
+    /// comes, until they talk again.
+    is_cut: Arc<AtomicBool>,
 }
 
 impl Sound {
     fn player(&self) -> &Player {
-        self.player.get_or_init(|| Player::new(self.mouth.clone()))
+        let player = self.player.get_or_init(|| Player::new(self.mouth.clone()));
+        self.headphones.get_or_init(|| {
+            let (player, reader, is_cut) = (player.clone(), self.reader.clone(), self.is_cut.clone());
+            // What it says now was for them alone.
+            Headphones::watch(self.mouth.clone(), move || {
+                is_cut.fetch_or(player.is_busy(), Ordering::AcqRel);
+                if let Some(reader) = reader.get() {
+                    reader.stop();
+                }
+                player.flush();
+            })
+        });
+        player
     }
 }
 
@@ -36,7 +53,9 @@ impl dardo_app::Sound for Sound {
     }
 
     fn play(&self, samples: &[i16]) {
-        self.player().play(samples);
+        if !self.is_cut.load(Ordering::Acquire) {
+            self.player().play(samples);
+        }
     }
 
     fn read(&self, reading: Reading) {
@@ -59,6 +78,7 @@ impl dardo_app::Sound for Sound {
     }
 
     fn hush(&self) {
+        self.is_cut.store(false, Ordering::Release);
         if let Some(reader) = self.reader.get() {
             reader.stop();
         }

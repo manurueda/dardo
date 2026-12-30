@@ -131,6 +131,16 @@ fn through(way: &[f32], sound: &[f32], at: usize, into: &mut Vec<f32>) {
     }
 }
 
+/// So long after it began it comes out of something else, in seconds.
+#[derive(Clone, Copy)]
+pub struct Moves {
+    pub after: f32,
+    /// And so much later the player knows that.
+    pub known: f32,
+    /// How late and how loud it was until then. `None`: they had headphones, and hear no more of it.
+    pub before: Option<(f32, f32)>,
+}
+
 #[derive(Clone)]
 pub struct Scene<'a> {
     pub own: &'a [f32],
@@ -149,6 +159,8 @@ pub struct Scene<'a> {
     pub noise: f32,
     /// Something else that sounds, from the start.
     pub besides: &'a [f32],
+    /// It comes out of something else in the middle.
+    pub moves: Option<Moves>,
     /// The microphone opens so long after it began to speak.
     pub opens: Option<f32>,
     /// So many pieces come at once, and late: the computer has other things to do.
@@ -169,6 +181,7 @@ impl<'a> Scene<'a> {
             their_loud: -28.0,
             noise: -62.0,
             besides: &[],
+            moves: None,
             opens: None,
             busy: 1,
             seed: 7,
@@ -237,6 +250,14 @@ pub fn play(scene: &Scene) -> Outcome {
     let mut now = Instant::now();
     let mut waiting = Vec::new();
     for at in (0..length).step_by(CHUNK) {
+        if let Some(moves) = &scene.moves
+            && (at..at + CHUNK).contains(&(lead + samples(moves.after + moves.known)))
+        {
+            mouth.moves();
+            if moves.before.is_none() {
+                mouth.forget();
+            }
+        }
         let mut out = [0.0; CHUNK];
         if at >= lead {
             for slice in out.chunks_mut(CHUNK / 4) {
@@ -245,7 +266,7 @@ pub fn play(scene: &Scene) -> Outcome {
         }
         outcome.said += out.iter().filter(|sample| **sample != 0.0).count();
         // A small loudspeaker presses the loud parts together, and then they bend.
-        let bent: Vec<f32> = out
+        let mut bent: Vec<f32> = out
             .iter()
             .map(|sample| {
                 env = sample.abs().max(env * 0.9998);
@@ -258,6 +279,15 @@ pub fn play(scene: &Scene) -> Outcome {
                 }
             })
             .collect();
+        if let Some(moves) = &scene.moves
+            && at < lead + samples(moves.after)
+        {
+            if let Some((late, loud)) = moves.before {
+                let bent = louder(&bent, 20.0 * gain.log10() + loud - scene.loud);
+                through(&their_way, &bent, at + samples(late), &mut own);
+            }
+            bent.fill(0.0);
+        }
         through(
             &way,
             &louder(&bent, 20.0 * gain.log10()),

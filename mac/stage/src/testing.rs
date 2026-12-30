@@ -111,6 +111,8 @@ pub fn contrast(this: u32, that: u32) -> f64 {
 pub struct Read {
     /// The user does not want the companion all the time, and nothing calls it.
     pub is_hidden: bool,
+    /// The app reads its answers and questions aloud, and VoiceOver has them only once it does not.
+    pub is_read_aloud: bool,
     /// What it is doing, in a word, or what the question is about. Empty:
     /// nothing.
     pub pill: String,
@@ -188,6 +190,7 @@ impl Scene {
         let is_hidden = !self.choices.companion && !self.is_called(now);
         Read {
             is_hidden,
+            is_read_aloud: self.choices.speaks,
             pill: match &self.question {
                 Some(question) => {
                     let all = [&*question.unheard, &*question.asks.about].join("\n");

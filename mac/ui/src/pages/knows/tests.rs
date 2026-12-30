@@ -19,6 +19,8 @@ const DELETE: &str = "Delete";
 struct Seen {
     view: View,
     own: Own,
+    /// What the app heard of whether something is written and not kept.
+    told_of_draft: Vec<bool>,
 }
 
 fn knowing() -> View {
@@ -46,8 +48,11 @@ fn order(says: &str, means: &str) -> SpokenShortcut {
 
 impl Seen {
     fn with(view: View) -> Seen {
-        let own = samples::own();
-        Seen { view, own }
+        Seen {
+            view,
+            own: samples::own(),
+            told_of_draft: vec![],
+        }
     }
 
     fn new() -> Seen {
@@ -107,6 +112,7 @@ impl Seen {
             match wish {
                 Wish::Change(change) => change(Arc::make_mut(&mut self.view.settings)),
                 Wish::Know(change) => change(&mut Arc::make_mut(&mut self.view.known).book),
+                Wish::Writes(on) => self.told_of_draft.push(on),
                 _ => panic!("nothing else is to be wanted there"),
             }
         }
@@ -258,6 +264,32 @@ fn what_nobody_changed_is_not_kept_again() {
     card.press(SAVE, &mut seen.own);
     assert!(seen.own.wishes().is_empty());
     assert!(!seen.cards().is_written);
+}
+
+/// It stands nowhere else until then, and a newer version would begin without it.
+#[test]
+fn the_app_hears_of_what_they_have_not_kept_yet() {
+    let mut seen = Seen::marta();
+    seen.is_done();
+    assert!(seen.told_of_draft.is_empty());
+    seen.writes(TEXT, "By mail");
+    seen.writes(TEXT, "By mail, and never on Fridays");
+    assert_eq!(seen.told_of_draft, [true], "once");
+    seen.own.knows.look_at(None);
+    seen.is_done();
+    seen.opens("The shop");
+    seen.writes(TEXT, "Two streets away");
+    seen.presses(SAVE);
+    assert_eq!(seen.told_of_draft, [true], "the first one still waits for them");
+    seen.own.knows.look_at(Some(Which::Card("Marta".into())));
+    seen.presses("Cancel");
+    assert_eq!(seen.told_of_draft, [true, false]);
+    seen.writes(TEXT, "By mail");
+    seen.presses(SAVE);
+    assert_eq!(seen.told_of_draft, [true, false, true, false]);
+    seen.writes(TEXT, "By letter");
+    seen.writes(TEXT, "By mail");
+    assert_eq!(seen.told_of_draft[4..], [true, false], "it is as it was");
 }
 
 #[test]

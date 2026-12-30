@@ -193,7 +193,7 @@ impl Own {
     /// What has gone to the app since the last time.
     pub fn wishes(&mut self) -> Vec<Wish> {
         let mut wishes = vec![];
-        for todo in std::mem::take(&mut self.todo) {
+        for todo in self.take_todo() {
             match todo {
                 Todo::Wish(wish) => wishes.push(wish),
                 other => self.todo.push(other),

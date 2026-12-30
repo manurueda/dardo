@@ -180,7 +180,10 @@ impl App {
             Told::Pays => stage.pays(now()),
             Told::SeesThePage => stage.sees_the_page(now()),
             Told::Paid(ended, why) => self.shows_payment(ended, why.as_deref()),
-            Told::Answered => stage.answered_aloud(now()),
+            Told::Answered => {
+                stage.answered_aloud(now());
+                self.hush();
+            }
             Told::NeverMind => {
                 stage.answered(false, now());
                 self.hush();
@@ -245,7 +248,7 @@ impl App {
                 }
             }
             Told::Voice(samples) => {
-                if self.view.settings.speaks {
+                if self.may_speak() {
                     self.ports.sound.play(&samples);
                 }
             }

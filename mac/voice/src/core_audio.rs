@@ -10,16 +10,16 @@ use dispatch2::{DispatchQoS, DispatchQueue, DispatchRetained, GlobalQueueIdentif
 use objc2_core_audio::{
     AudioObjectAddPropertyListenerBlock, AudioObjectGetPropertyData, AudioObjectGetPropertyDataSize, AudioObjectID,
     AudioObjectPropertyAddress, AudioObjectPropertyScope, AudioObjectPropertySelector,
-    AudioObjectRemovePropertyListenerBlock, kAudioDevicePropertyBufferFrameSize, kAudioDevicePropertyDeviceUID,
-    kAudioDevicePropertyLatency, kAudioDevicePropertyMute, kAudioDevicePropertyNominalSampleRate,
-    kAudioDevicePropertySafetyOffset, kAudioDevicePropertyStreams, kAudioDevicePropertyTransportType,
-    kAudioDevicePropertyVolumeScalar, kAudioHardwarePropertyDefaultInputDevice,
+    AudioObjectRemovePropertyListenerBlock, kAudioDevicePropertyBufferFrameSize, kAudioDevicePropertyDataSource,
+    kAudioDevicePropertyDeviceUID, kAudioDevicePropertyLatency, kAudioDevicePropertyMute,
+    kAudioDevicePropertyNominalSampleRate, kAudioDevicePropertySafetyOffset, kAudioDevicePropertyStreams,
+    kAudioDevicePropertyTransportType, kAudioDevicePropertyVolumeScalar, kAudioHardwarePropertyDefaultInputDevice,
     kAudioHardwarePropertyDefaultOutputDevice, kAudioHardwarePropertyDevices, kAudioHardwarePropertyProcessObjectList,
     kAudioObjectPropertyElementMain, kAudioObjectPropertyElementWildcard, kAudioObjectPropertyName,
     kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyScopeInput, kAudioObjectPropertyScopeOutput,
     kAudioObjectPropertyScopeWildcard, kAudioObjectPropertySelectorWildcard, kAudioObjectSystemObject,
     kAudioProcessPropertyDevices, kAudioProcessPropertyIsRunningInput, kAudioProcessPropertyPID,
-    kAudioStreamPropertyVirtualFormat,
+    kAudioStreamPropertyTerminalType, kAudioStreamPropertyVirtualFormat,
 };
 use objc2_core_audio_types::AudioStreamBasicDescription;
 use objc2_core_foundation::{CFRetained, CFString};
@@ -57,6 +57,11 @@ pub const PACE: Property<f64> = property(kAudioDevicePropertyNominalSampleRate, 
 /// 1 while it is.
 pub const MUTE: Property<u32> = property(kAudioDevicePropertyMute, kAudioObjectPropertyScopeOutput);
 pub const INPUT_STREAMS: Property<[Object]> = property(kAudioDevicePropertyStreams, kAudioObjectPropertyScopeInput);
+pub const OUTPUT_STREAMS: Property<[Object]> = property(kAudioDevicePropertyStreams, kAudioObjectPropertyScopeOutput);
+/// Of a stream: whether it goes into headphones, a loudspeaker or something else.
+pub const KIND: Property<u32> = property(kAudioStreamPropertyTerminalType, kAudioObjectPropertyScopeGlobal);
+/// Of a device for sound out that has several: which of them sounds.
+pub const PART: Property<u32> = property(kAudioDevicePropertyDataSource, kAudioObjectPropertyScopeOutput);
 pub const FORMAT: Property<AudioStreamBasicDescription> =
     property(kAudioStreamPropertyVirtualFormat, kAudioObjectPropertyScopeGlobal);
 /// How it is connected.

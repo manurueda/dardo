@@ -8,7 +8,7 @@ use crate::core_audio::{AHEAD, DEFAULT_OUTPUT, MUTE, Object, PACE, SAFETY, SYSTE
 /// Over the network it is sent ahead, whatever the device says.
 const AIRPLAY: f64 = 2.0;
 
-fn in_use() -> Option<Object> {
+pub fn in_use() -> Option<Object> {
     SYSTEM.get(&DEFAULT_OUTPUT).filter(|device| *device != Object(0))
 }
 

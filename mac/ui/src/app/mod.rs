@@ -150,7 +150,7 @@ impl App {
         loop {
             self.look();
             self.grab();
-            let todo = std::mem::take(&mut self.own.borrow_mut().todo);
+            let todo = self.own.borrow_mut().take_todo();
             if todo.is_empty() {
                 break;
             }
