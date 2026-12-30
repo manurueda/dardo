@@ -144,19 +144,22 @@ fn message_in(body: &Value) -> String {
     if let Some(first) = error.get(0).filter(|v| v.is_object()) {
         error = inner(first);
     }
-    let Value::Object(fields) = &error else {
-        return plain(&error);
+    let filled = |of: &Value, name: &str| {
+        let value = of.get(name)?;
+        (!value.is_null() && value.as_str() != Some("")).then(|| value.clone())
     };
-    let filled = |name: &str| {
-        fields
-            .get(name)
-            .filter(|v| !matches!(v, Value::Null) && v.as_str() != Some(""))
+    let (text, code) = if error.is_object() {
+        let text = ["message", "detail", "type", "status"]
+            .iter()
+            .find_map(|name| filled(&error, name));
+        let code = filled(&error, "code").or_else(|| filled(&error, "status"));
+        (text.unwrap_or_else(|| error.to_string().into()), code)
+    } else {
+        // Grok has both side by side: `{"code": "slow_down", "error": "…"}`.
+        (error, filled(body, "code"))
     };
-    let text = ["message", "detail", "type", "status"]
-        .iter()
-        .find_map(|n| filled(n))
-        .map_or_else(|| error.to_string(), plain);
-    match filled("code").or_else(|| filled("status")) {
+    let text = plain(&text);
+    match &code {
         // After the message: "invalid_api_key: Incorrect..." would read as a
         // labelled key and lose a word.
         Some(code) if (code.is_string() || code.is_i64()) && !text.contains(&plain(code)) => {
@@ -190,6 +193,7 @@ mod tests {
                 "HTTP 404 again",
             ),
             (r#"{"error": "plain words"}"#, "plain words"),
+            (r#"{"code": "slow_down", "error": "too fast"}"#, "too fast (slow_down)"),
             (r#"{"message": "", "type": "overloaded"}"#, "overloaded"),
             ("<html>busy</html>", "<html>busy</html>"),
         ] {
