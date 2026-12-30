@@ -9,6 +9,7 @@
     "https://docs.coreweave.com/products/inference/serverless/response-settings/reasoning.md",
     "https://docs.coreweave.com/support/error-lookup.md",
     "https://github.com/Mars-CRM-Agent/OpenSkydive",
+    "https://github.com/NVIDIA/NOCA/pull/82",
     "live 30 December"
   ],
   "address": "https://api.inference.wandb.ai/v1",
@@ -115,7 +116,7 @@
     }
   ],
   "not_found": [
-    "which way Qwen4 points: its makers do not say it yet, and who measured it hit 20 of 20 on the grid and 9 of 12 in pixels",
+    "which way Qwen4 points: its makers do not say it yet. Who measured it hit 20 of 20 on the grid and 9 of 12 in pixels, and the agent of NVIDIA asks it for pixels and did well",
     "in its list, which model sees",
     "whether it takes `stream_options`: its page has the usage in the last piece always",
     "how much of a question was kept",

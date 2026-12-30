@@ -1,6 +1,7 @@
 {
   "seen": "2026-12-30",
   "pages": [
+    "https://github.com/NVIDIA/NOCA/blob/main/agent/examples/models/README.md",
     "https://docs.digitalocean.com/products/inference/how-to/use-multimodal-inference",
     "https://docs.digitalocean.com/products/inference/how-to/use-reasoning/index.html.md",
     "https://docs.digitalocean.com/products/inference/how-to/use-chat-completions-api/index.html.md",
@@ -10,7 +11,7 @@
   ],
   "address": "https://inference.do-ai.run/v1",
   "model": "nemotron-3.5-super-vl",
-  "points": "pixels",
+  "points": "grid",
   "asks": {
     "path": "/v1/chat/completions",
     "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
@@ -90,7 +91,6 @@
   "not_found": [
     "in its list, which model sees: a row has a name, a day and an owner",
     "whether what was kept (`cache_read_input_tokens`) is a part of `prompt_tokens`",
-    "which way Nemotron points",
     "what it says of a model that it does not have, and of credit that is used up",
     "what it says of a conversation that is too long",
     "what it says of a picture for a model that takes none",

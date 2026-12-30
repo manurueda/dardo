@@ -1,6 +1,7 @@
 {
   "seen": "2026-12-30",
   "pages": [
+    "https://github.com/NVIDIA/NOCA/blob/main/agent/examples/models/README.md",
     "https://dev.synthetic.new/docs/openai/chat-completions",
     "https://dev.synthetic.new/docs/api/models",
     "https://dev.synthetic.new/docs/api/overview",
@@ -51,7 +52,6 @@
   "refuses": [{ "of": "live 30 December", "status": 401, "body": { "error": "Invalid API Key." }, "trouble": "BadKey" }],
   "not_found": [
     "where its models write their thoughts: its pages do not say it",
-    "which way Inkling points",
     "what it says when the week of a plan is used up, or too much was asked at once: its pages have the limits and no words",
     "the words for a model that it no longer has: its page has the 404",
     "what it says of a conversation that is too long",
