@@ -1,6 +1,7 @@
 //! One thing after another, and what came of each.
 
 use std::cell::Cell;
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -50,6 +51,14 @@ const SETTLES: Duration = Duration::from_millis(700);
 const PICTURES: &str = "DARDO_PICTURES";
 /// Only what has one of these in its name, with commas between them.
 const ONLY: &str = "DARDO_ONLY";
+/// The hands are the same whoever writes the lines. So the planner, which goes step by step, does each of these once.
+const STEP_BY_STEP: [&str; 5] = [
+    "opens an app",
+    "types into a field",
+    "sends a message",
+    "saves a file",
+    "fills in a page in a Chrome as people have it",
+];
 
 pub fn try_all() {
     let main = MainThreadMarker::new().unwrap();
@@ -588,8 +597,10 @@ async fn try_them(hands: Hands, own: OwnWindows, (home, env): (TempDir, Env), th
         sleep(SETTLES).await;
         println!("{how:<48} {:<5} {:<5} {:<8}", "done", "seen", "theirs");
         let panel = Rc::<Cell<bool>>::default();
-        let things = things(&world.pages, &panel);
-        for (n, thing) in things.into_iter().filter(is_wanted).enumerate() {
+        let mut once = HashSet::new();
+        let is_its = |thing: &Thing| talks || STEP_BY_STEP.contains(&thing.name) && once.insert(thing.name);
+        let things = things(&world.pages, &panel).into_iter().filter(is_wanted);
+        for (n, thing) in things.filter(is_its).enumerate() {
             let came = world.tries(thing).await;
             println!("{}", came.row());
             if let (Some(folder), Some(picture)) = (&pictures, &came.saw.last) {
