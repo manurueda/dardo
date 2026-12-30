@@ -673,8 +673,7 @@ mod tests {
     /// Another minute helps nobody there: what does stands in its words. LocalAI lacks the program that runs a model.
     #[tokio::test]
     async fn a_problem_of_their_own_server_is_said_in_its_words() {
-        let body =
-            r#"{"error":{"code":500,"message":"failed to load model: backend not found: llama-cpp","type":""}}"#;
+        let body = r#"{"error":{"code":500,"message":"failed to load model: backend not found: llama-cpp","type":""}}"#;
         let server = StubServer::start([Answer::status(500, body)]);
         let (said, file) = used("localai:m", Some(&server.url("/v1")), &[]).await;
         let says = "LocalAI did not answer as it should: HTTP 500 from 127.0.0.1: failed to load model: backend not \

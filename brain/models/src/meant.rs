@@ -695,7 +695,11 @@ mod tests {
                 "Too many requests. Your requests are being throttled due to system capacity limits.",
                 Meant::Busy,
             ),
-            (429, "Too many ask at once. (model_rate_limit_exceeded_error)", Meant::Busy),
+            (
+                429,
+                "Too many ask at once. (model_rate_limit_exceeded_error)",
+                Meant::Busy,
+            ),
             (413, "The body is too large. (request_too_large)", Meant::Room),
             (
                 429,
@@ -790,9 +794,8 @@ mod tests {
             ),
         ] {
             let name = find(id).unwrap().name;
-            let says = format!(
-                "“m” needs more memory than {name} has free. Close other programs, or take a smaller model."
-            );
+            let says =
+                format!("“m” needs more memory than {name} has free. Close other programs, or take a smaller model.");
             assert_eq!(told(id, code, said), says);
         }
         // The user can do nothing about the memory of a company.
@@ -856,49 +859,137 @@ mod tests {
     fn a_good_key_is_not_called_wrong_for_something_else() {
         for (code, said, meant) in [
             // Vercel, Google, Novita, SiliconFlow, OpenCode, Venice and Fireworks.
-            (403, "This requires a valid credit card on file to service requests.", Meant::Money),
-            (403, "This API method requires billing to be enabled. (403)", Meant::Money),
+            (
+                403,
+                "This requires a valid credit card on file to service requests.",
+                Meant::Money,
+            ),
+            (
+                403,
+                "This API method requires billing to be enabled. (403)",
+                Meant::Money,
+            ),
             (403, "not enough balance (NOT_ENOUGH_BALANCE)", Meant::Money),
             (403, "Sorry, your account balance is insufficient (30001)", Meant::Money),
             (401, "No payment method (CreditsError)", Meant::Money),
-            (401, "Authentication failed - Pro subscription is inactive.", Meant::Money),
-            (402, "Account is not on a paid plan or has exceeded usage limits.", Meant::Money),
+            (
+                401,
+                "Authentication failed - Pro subscription is inactive.",
+                Meant::Money,
+            ),
+            (
+                402,
+                "Account is not on a paid plan or has exceeded usage limits.",
+                Meant::Money,
+            ),
             // OpenRouter and Vercel, of a budget that is there again tomorrow or next week.
-            (402, "This would exceed your credits given your in-flight requests.", Meant::Limit),
-            (403, "Key limit exceeded (daily limit). Manage it using https://a.example/keys", Meant::Limit),
+            (
+                402,
+                "This would exceed your credits given your in-flight requests.",
+                Meant::Limit,
+            ),
+            (
+                403,
+                "Key limit exceeded (daily limit). Manage it using https://a.example/keys",
+                Meant::Limit,
+            ),
             (403, "Org member budget limit exceeded (weekly limit).", Meant::Limit),
-            (402, "Project budget exceeded. (quota_for_entity_exceeded)", Meant::Limit),
+            (
+                402,
+                "Project budget exceeded. (quota_for_entity_exceeded)",
+                Meant::Limit,
+            ),
             // Bedrock, OpenRouter, Groq, Hugging Face, OpenCode, Venice, Requesty, Cloudflare and Ollama.
             (400, "The provided model identifier is invalid.", Meant::Model),
-            (403, "m is not available for this account. Explore other models.", Meant::Model),
+            (
+                403,
+                "m is not available for this account. Explore other models.",
+                Meant::Model,
+            ),
             (403, "This model is not available in your region.", Meant::Model),
-            (400, "The model `m` has been decommissioned. (model_decommissioned)", Meant::Model),
+            (
+                400,
+                "The model `m` has been decommissioned. (model_decommissioned)",
+                Meant::Model,
+            ),
             (403, "The model `m` is blocked at the project level.", Meant::Model),
-            (400, "The model 'm' is not supported by any provider you have enabled.", Meant::Model),
-            (401, "Model m is not supported for format openai (ModelError)", Meant::Model),
+            (
+                400,
+                "The model 'm' is not supported by any provider you have enabled.",
+                Meant::Model,
+            ),
+            (
+                401,
+                "Model m is not supported for format openai (ModelError)",
+                Meant::Model,
+            ),
             (401, "This model is only available to Pro users", Meant::Model),
             (403, "Provider blocked by policy", Meant::Model),
             (403, "This model requires a Workers Paid plan. (5035)", Meant::Model),
-            (403, "this model requires a subscription, upgrade for access", Meant::Model),
+            (
+                403,
+                "this model requires a subscription, upgrade for access",
+                Meant::Model,
+            ),
             (410, "m was deprecated. See the model catalog. (5028)", Meant::Model),
             // Groq: more than one request may hold there, so that no waiting helps.
-            (413, "Request too large for model `m` on tokens per minute (TPM)", Meant::Room),
+            (
+                413,
+                "Request too large for model `m` on tokens per minute (TPM)",
+                Meant::Room,
+            ),
             // OpenRouter, Chutes and Cloudflare.
-            (429, "m is temporarily rate-limited upstream. Please retry shortly", Meant::Busy),
-            (429, "Infrastructure is at maximum capacity, try again later", Meant::Busy),
-            (429, "Capacity temporarily exceeded, please try again. (3040)", Meant::Busy),
+            (
+                429,
+                "m is temporarily rate-limited upstream. Please retry shortly",
+                Meant::Busy,
+            ),
+            (
+                429,
+                "Infrastructure is at maximum capacity, try again later",
+                Meant::Busy,
+            ),
+            (
+                429,
+                "Capacity temporarily exceeded, please try again. (3040)",
+                Meant::Busy,
+            ),
             (408, "Your request timed out (408)", Meant::Busy),
             // NanoGPT, once it has heard a wrong key too often.
-            (429, "This API key was rejected repeatedly. (authentication_rate_limited)", Meant::Key),
+            (
+                429,
+                "This API key was rejected repeatedly. (authentication_rate_limited)",
+                Meant::Key,
+            ),
             // SambaNova, whose limit has the word of OpenAI's for no money.
             (429, "Rate limit exceeded (insufficient_quota)", Meant::Limit),
-            (400, "not part of the allowed values for text only models", Meant::Pictures),
-            (503, "It has no deployment behind it (model_not_available)", Meant::Model),
-            (503, "Nobody serves it for your plan (model_no_serving_capacity)", Meant::Model),
+            (
+                400,
+                "not part of the allowed values for text only models",
+                Meant::Pictures,
+            ),
+            (
+                503,
+                "It has no deployment behind it (model_not_available)",
+                Meant::Model,
+            ),
+            (
+                503,
+                "Nobody serves it for your plan (model_no_serving_capacity)",
+                Meant::Model,
+            ),
             // Bedrock, OpenRouter, DeepInfra, Z.ai in China, Cloudflare and SiliconFlow.
             (400, "Input is too long for requested model.", Meant::Room),
-            (400, "Input length 1200 exceeds the maximum allowed input length of 1000 tokens.", Meant::Room),
-            (400, "Requested input length 300 exceeds maximum input length 262", Meant::Room),
+            (
+                400,
+                "Input length 1200 exceeds the maximum allowed input length of 1000 tokens.",
+                Meant::Room,
+            ),
+            (
+                400,
+                "Requested input length 300 exceeds maximum input length 262",
+                Meant::Room,
+            ),
             (400, "Prompt exceeds max length (1261)", Meant::Room),
             (413, "Request is too large (3006)", Meant::Room),
             (400, "The model is not a VLM (Vision Language Model).", Meant::Pictures),

@@ -129,7 +129,7 @@
     }
   ],
   "not_found": [
-    "whether it points in pixels or on a grid: their page of vision speaks of no coordinates, and docs/models.md has what was seen",
+    "whether it points in pixels or on a grid: their page of vision speaks of no coordinates. We saw it land on the grid and miss in pixels (docs/models.md), and NVIDIA's agent asks V4.1 Flash for pixels, where four of four tries went well (github.com/NVIDIA/NOCA/pull/82)",
     "the words of a full context, and of a model that gets a picture and takes none"
   ]
 }
