@@ -73,14 +73,9 @@ fn a_helper_may_be_there_for_a_moment_or_about_to_show_a_window() {
     type Happens = fn(&FakeDesk);
     for (happens, front) in [(gives_it_back as Happens, NOTES), (shows_a_window, HELPER)] {
         let mut world = with_helper();
-        let desk = world.desk.clone();
-        let soon = thread::spawn(move || {
-            thread::sleep(LOOK);
-            happens(&desk);
-        });
+        world.desk.after_a_look(happens);
         assert!(world.act(text("hi"), &everywhere(Mode::Drive)).is_ok());
         assert_eq!((world.front(), world.mac.opened()), (Some(front), vec![]));
-        soon.join().unwrap();
     }
 }
 

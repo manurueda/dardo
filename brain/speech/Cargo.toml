@@ -11,6 +11,8 @@ default = ["engine"]
 # Runs speech models itself. ONNX Runtime comes with it, which is large and
 # needs a recent glibc on Linux.
 engine = ["dep:libc", "dep:ort", "dep:realfft"]
+# For the tests of other crates: what the models are, also where nothing runs them.
+testing = []
 
 [dependencies]
 base64.workspace = true
