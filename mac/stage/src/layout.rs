@@ -49,7 +49,7 @@ const BELOW_CARD: f64 = 16.0;
 const UNDER_CARD: f64 = 90.0;
 /// How round the card of an answer is, and that of a list.
 pub(crate) const CARD: f64 = 24.0;
-/// How wide both are.
+/// How wide both are. What did not work can need more room for its buttons.
 pub(crate) const WIDE: f64 = 380.0;
 /// The most room for a picture that was taken of the screen.
 const SMALL: Size = Size::new(260.0, 180.0);
