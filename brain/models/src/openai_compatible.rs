@@ -151,7 +151,9 @@ impl OpenAiCompatible {
     /// is the one that HTTP would have.
     fn refused(&self, error: &Value) -> ModelError {
         let said = error.as_str().map_or_else(|| told(error), shown);
-        let cause = match error["code"].as_u64() {
+        // LiteLLM writes the number as a word, and Merge by a name of its own.
+        let number = |code: &Value| code.as_u64().or_else(|| code.as_str()?.parse().ok());
+        let cause = match number(&error["code"]).or_else(|| number(&error["status_code"])) {
             Some(code @ 400..=599) => Cause::Status {
                 code: code as u16,
                 retry_after: None,
