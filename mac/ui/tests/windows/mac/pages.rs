@@ -338,7 +338,10 @@ pub fn what_stands_over_a_page_gets_its_click(mtm: MainThreadMarker) {
     let gets_it = |name: &str| {
         let button = stage.named::<NSButton>(name);
         let there = clicked(&window, middle(place(&button)));
-        assert!(there.isDescendantOf(&button), "macOS has nothing over \"{name}\": {there:?}");
+        assert!(
+            there.isDescendantOf(&button),
+            "macOS has nothing over \"{name}\": {there:?}"
+        );
     };
     turn(&stage, "What it knows");
     gets_it("New");

@@ -128,7 +128,11 @@ impl Watcher {
         // Before macOS 26 the bar of a window, empty as it is, takes every click on what lies under it: on the arrow back, on
         // "Search" and on "New".
         if AnyClass::get(c"NSGlassEffectView").is_none() {
-            for view in bar.subviews().iter().filter(|view| view.class().name() == c"NSToolbarView") {
+            for view in bar
+                .subviews()
+                .iter()
+                .filter(|view| view.class().name() == c"NSToolbarView")
+            {
                 view.setHidden(true);
             }
         }
