@@ -138,7 +138,7 @@
       "status": 200,
       "body": [{ "id": "1", "choices": null, "created": 1, "model": "MiniMax-M3.1-Flash", "object": "", "base_resp": { "status_code": 1000, "status_msg": "unknown error" } }],
       "trouble": null,
-      "told": "MiniMax error: unknown error"
+      "told": "The model failed: MiniMax error: unknown error"
     }
   ],
   "not_found": [
