@@ -101,6 +101,9 @@ const MODEL: &[&str] = &[
     // Bedrock, and Requesty of what a team may use.
     "model identifier is invalid",
     "provider blocked by policy",
+    // SambaNova, with the number 503. It does not come back by waiting.
+    "model_not_available",
+    "model_no_serving_capacity",
     // Nobody loaded one: mlx-serve, LM Studio, TabbyAPI, FastFlowLM and Jan.
     "no default model",
     "no models loaded",
@@ -228,14 +231,17 @@ const BUSY: &[&str] = &[
     "rate-limited upstream",
     "maximum capacity",
     "capacity temporarily exceeded",
+    // SambaNova, in the middle of a reply.
+    "stream_idle_timeout",
     // Alibaba and Sarvam, of all who ask at once.
     "system capacity",
     "model_rate_limit_exceeded_error",
 ];
-/// Words that mean something else elsewhere: Alibaba writes OpenAI's for no money
-/// beside these when too much came at once, and Interfaze beside a wrong key.
+/// Words that mean something else elsewhere: Alibaba and SambaNova write OpenAI's for no
+/// money beside these when too much came at once, and Interfaze beside a wrong key.
 const FIRST: &[(&str, Meant)] = &[
     ("allocated quota exceeded", Meant::Limit),
+    ("rate limit exceeded", Meant::Limit),
     ("api key provided is not valid", Meant::Key),
 ];
 
@@ -383,10 +389,11 @@ fn takes_no_pictures(said: &str) -> bool {
         "at most 0 ",
         "unknown variant",
     ];
-    // Alibaba's says nothing of a picture. The last is Osaurus.
+    // Alibaba's and SambaNova's say nothing of a picture. The last is Osaurus.
     let of_a_part = [
         "content must be a string",
         "unexpected item type in content",
+        "allowed values for text only models",
         "no local vision runtime",
     ];
     about_pictures && names(&none) || names(&of_a_part)

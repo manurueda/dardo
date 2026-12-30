@@ -202,7 +202,7 @@ pub const HOSTS: &[Provider] = &[
         ),
         thinking: LOW,
         keeps: KEEPS_BY_NAME,
-        start: Some("accounts/fireworks/models/kimi-k3"),
+        start: Some("accounts/fireworks/models/kimi-k3p2-flash"),
         ..ROW
     },
     // huggingface.co/docs/inference-providers/tasks/chat-completion
