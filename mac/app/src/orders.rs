@@ -39,6 +39,11 @@ impl Orders {
         self.open.last().cloned()
     }
 
+    /// All of those, as they came.
+    pub fn under_way(&self) -> &[OrderBegan] {
+        &self.open
+    }
+
     /// One more goes on, or has other words now.
     pub fn begin(&mut self, order: OrderBegan) {
         self.open.retain(|other| other.at != order.at);
