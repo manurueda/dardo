@@ -1,18 +1,20 @@
 {
   "seen": "2026-12-30",
   "pages": [
+    "https://build.nvidia.com/qwen/qwen4-35b-a3b/apireference",
     "https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3_5-super-vl-120b-a12b-infer",
     "https://integrate.api.nvidia.com/v1/models",
-    "https://github.com/NVIDIA/NOCA/blob/main/agent/src/noca_agent/compatibility.py"
+    "https://github.com/Mars-CRM-Agent/OpenSkydive",
+    "https://github.com/NVIDIA/NOCA/pull/82"
   ],
   "address": "https://integrate.api.nvidia.com/v1",
-  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "model": "qwen/qwen4-35b-a3b",
   "points": "grid",
   "asks": {
     "path": "/v1/chat/completions",
     "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
     "has": {
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "qwen/qwen4-35b-a3b",
       "messages": [
         { "role": "system", "content": "SYS" },
         { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
@@ -21,18 +23,18 @@
       "stream_options": { "include_usage": true },
       "temperature": 0.2,
       "max_tokens": 4096,
-      "reasoning_effort": "none"
+      "chat_template_kwargs": { "enable_thinking": false }
     },
-    "never": ["max_completion_tokens", "cache_control", "prompt_cache_key"],
+    "never": ["max_completion_tokens", "reasoning_effort", "cache_control", "prompt_cache_key"],
     "picture": "/messages/1/content/0/image_url/url"
   },
   "answers": [
-    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/nemotron-3.5-super-vl-120b-a12b", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "", "reasoning_content": null }, "finish_reason": null, "logprobs": null }] },
-    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/nemotron-3.5-super-vl-120b-a12b", "choices": [{ "index": 0, "delta": { "content": null, "reasoning_content": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null, "logprobs": null }] },
-    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/nemotron-3.5-super-vl-120b-a12b", "choices": [{ "index": 0, "delta": { "content": "click", "reasoning_content": null }, "finish_reason": null, "logprobs": null }] },
-    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/nemotron-3.5-super-vl-120b-a12b", "choices": [{ "index": 0, "delta": { "content": " 412 233", "reasoning_content": null }, "finish_reason": null, "logprobs": null }] },
-    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/nemotron-3.5-super-vl-120b-a12b", "choices": [{ "index": 0, "delta": { "content": "", "reasoning_content": null }, "finish_reason": "stop", "logprobs": null }] },
-    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/nemotron-3.5-super-vl-120b-a12b", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 } } },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen4-35b-a3b", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "", "reasoning_content": null }, "finish_reason": null, "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen4-35b-a3b", "choices": [{ "index": 0, "delta": { "content": null, "reasoning_content": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null, "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen4-35b-a3b", "choices": [{ "index": 0, "delta": { "content": "click", "reasoning_content": null }, "finish_reason": null, "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen4-35b-a3b", "choices": [{ "index": 0, "delta": { "content": " 412 233", "reasoning_content": null }, "finish_reason": null, "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen4-35b-a3b", "choices": [{ "index": 0, "delta": { "content": "", "reasoning_content": null }, "finish_reason": "stop", "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen4-35b-a3b", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 } } },
     "data: [DONE]"
   ],
   "says": "click 412 233",
@@ -41,11 +43,12 @@
   "list": {
     "path": "/v1/models",
     "body": { "object": "list", "data": [
+      { "id": "qwen/qwen4-35b-a3b", "object": "model", "created": 735790403, "owned_by": "qwen", "context_window": 1048576, "model_type": "vlm", "supports_structured_output": true, "supports_thinking": true, "supports_tools": true },
       { "id": "nvidia/nemotron-3.5-super-vl-120b-a12b", "object": "model", "created": 735790403, "owned_by": "nvidia" },
       { "id": "nvidia/nemotron-3.5-embed-1b", "object": "model", "created": 735790403, "owned_by": "nvidia" },
       { "id": "nvidia/nemotron-3.5-lightning-30b-a3b", "object": "model", "created": 735790403, "owned_by": "nvidia" }
     ] },
-    "offers": ["nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia/nemotron-3.5-lightning-30b-a3b"],
+    "offers": ["qwen/qwen4-35b-a3b", "nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia/nemotron-3.5-lightning-30b-a3b"],
     "leaves_out": ["nvidia/nemotron-3.5-embed-1b"]
   },
   "refuses": [
@@ -75,7 +78,8 @@
     }
   ],
   "not_found": [
-    "which models see: their list has only names",
+    "whether this model may be asked for the tokens used: its page names no `stream_options`, the one of Nemotron does. When it is refused, Dardo asks without",
+    "which models see: their list has only names, and says it of two alone (`model_type`)",
     "whether an invented key can be told from a good one by the list: it is open to everybody",
     "the words when too much is asked in a minute",
     "what it says of a conversation that is too long and of an error in the middle of a reply"

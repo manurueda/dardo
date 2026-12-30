@@ -223,15 +223,16 @@ pub const HOSTS: &[Provider] = &[
         start: Some("moonshotai/Kimi-K3"),
         ..ROW
     },
-    // docs.api.nvidia.com/nim/reference: a field that it does not know is an error.
+    // docs.api.nvidia.com/nim/reference: a field that it does not know is an error. It calls its
+    // own Nemotron "early-access", so that is not the first.
     Provider {
         id: "nvidia",
         name: "NVIDIA",
         company: "NVIDIA",
         at: At::Web("https://integrate.api.nvidia.com/v1"),
         key: key("nvidia", "NVIDIA", &["NVIDIA_API_KEY"], "https://build.nvidia.com"),
-        thinking: NONE,
-        start: Some("nvidia/nemotron-3.5-super-vl-120b-a12b"),
+        thinking: TEMPLATE,
+        start: Some("qwen/qwen4-35b-a3b"),
         ..ROW
     },
     // developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility. With the
