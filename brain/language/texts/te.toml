@@ -45,6 +45,36 @@ open_system_settings = "System Settingsను తెరవండి"
 # en: Restart Dardo
 restart = "Dardo రీస్టార్ట్"
 
+# en: Where are you using Dardo?
+where_used = "మీరు Dardoను ఎక్కడ వాడతారు?"
+# en: At home
+at_home = "ఇంట్లో"
+# en: Always listening
+hears_always = "ఎల్లప్పుడూ వింటుంది"
+# en: Around people
+around_people = "నలుగురిలో"
+# en: Hold {drawn_keys} to talk
+hears_held = "మాట్లాడాలంటే {drawn_keys} నొక్కి ఉంచండి"
+
+# en: Hold {keys} to talk
+hold_to_talk = "మాట్లాడాలంటే {keys} నొక్కి ఉంచండి"
+# en: Hold
+hold = "నొక్కి ఉంచండి"
+# en: Speak
+speak = "మాట్లాడండి"
+# en: Let go
+let_go = "వదలండి"
+# en: Hold {keys}, speak, let go
+how_to_hold = "{keys} నొక్కి ఉంచండి, మాట్లాడండి, తర్వాత వదలండి"
+# en: Continue
+go_on = "కొనసాగించండి"
+# en: Notes
+notes = "Notes"
+# en: Shopping list
+note_shopping = "షాపింగ్ లిస్ట్"
+# en: Call Nora
+note_call = "నోరాకు ఫోన్ చేయాలి"
+
 [menu_box]
 # en: Starting
 starting = "స్టార్ట్ అవుతోంది"
@@ -525,6 +555,9 @@ text_in_it = "దానిలో ఉన్న టెక్స్ట్‌ను"
 voice = "మీ వాయిస్‌ను"
 # en: what you asked before
 asked_before = "మీరు ఇంతకు ముందు అడిగినవాటిని"
+
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "మీరు {keys} నొక్కి పట్టుకున్నంతసేపు మాత్రమే Dardo వింటుంది. {what} మీ ప్లాన్‌తో Claudeకు పంపుతుంది. మీ వాయిస్ ఈ Macలోనే ఉంటుంది."
 
 [window]
 # en: Pages
@@ -1806,9 +1839,11 @@ broke = "ఏదో సమస్య వచ్చింది, కాబట్ట�
 unverified = "అది పూర్తయిందో లేదో నేను కన్ఫర్మ్ చేసుకోలేకపోయాను."
 # en: Not verified: {claim}
 not_verified = "కన్ఫర్మ్ కాలేదు: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "ఇక్కడ నేను అంతసేపు వేచి ఉండలేను, కాబట్టి ఆపేశాను."
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "దానికి AI మోడల్ జవాబు ఇవ్వలేదు. మరోలా చెప్పి చూడండి."
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "దానికి AI మోడల్ జవాబు ఇవ్వలేదు. చెప్పిన మాటల వల్ల కావచ్చు, లేదా మీ స్క్రీన్‌పై ఉన్న ఏదో ఒకదాని వల్ల కావచ్చు: మరోలా ప్రయత్నించండి."
 # en: The model failed: {cause}
 model_failed = "AI మోడల్ పని చేయలేదు: {cause}"
 # en: Check your key for this service.
@@ -1891,6 +1926,12 @@ only_a_script = "ఈ మోడల్ స్క్రిప్ట్‌ను మ
 did_not_work = "అది కుదరలేదు"
 # en: That has been closed since
 is_closed = "ఈలోగా దాన్ని మూసివేశారు"
+# en: Repeat
+repeat = "మళ్లీ చేయండి"
+# en: Another AI
+another_ai = "వేరే AI"
+# en: Open settings
+open_settings = "సెట్టింగ్‌లను తెరవండి"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1972,6 +2013,18 @@ get_one = "ఇమేజ్‌లను తీసుకునే AI మోడల�
 which_model = "{name}లో ఏ AI మోడల్ కావాలి? ఒకటి ఎంచుకోండి."
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "{name}లో మీకు ఏయే AI మోడల్‌లు ఉన్నాయో తెలియడం లేదు. ఒక మోడల్ పేరు టైప్ చేయండి."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "{model} అనే AI మోడల్‌ను వాడాలంటే, ముందుగా మీ {name} అకౌంట్‌లో దాన్ని ఆన్ చేయాలి."
+# en: Switch it on here: {page}
+switch_on = "దాన్ని ఇక్కడ ఆన్ చేయండి: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name}లో {model} అనే AI మోడల్ లేదు, లేదా అది లోడ్ కాలేదు."
+# en: Load one there that does.
+load_one = "ఇమేజ్‌లను తీసుకునే AI మోడల్‌ను అక్కడ లోడ్ చేయండి."
+# en: {model} needs more memory than {name} has free.
+no_memory = "{model} అనే AI మోడల్‌కు కావాల్సినంత మెమరీ {name}లో ఖాళీగా లేదు."
+# en: Close other programs, or take a smaller model.
+free_memory = "ఇతర ప్రోగ్రామ్‌లను మూసివేయండి, లేదా చిన్న మోడల్‌ను ఎంచుకోండి."
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} వాడటానికి ఒక అడ్రస్ కావాలి (ఉదాహరణ: {example})."
@@ -2225,8 +2278,12 @@ stop.first = "అది పని చేస్తున్నప్పుడు"
 # en: leaves all that it is doing
 stop.does = "చేస్తున్నదంతా ఆపేస్తుంది"
 
-# en: Control twice
-hold_them.says = "Control రెండుసార్లు"
+# en: Control
+hold_them.says = "Control"
+# en: held while you talk
+hold_them.first = "మాట్లాడేటప్పుడు నొక్కి పట్టుకోండి"
+# en: it hears nothing else
+hold_them.does = "అది ఇంకేమీ వినదు"
 
 # en: in its countdown, or when it asks
 cancel.first = "కౌంట్‌డౌన్‌లో, లేదా అడిగినప్పుడు"
@@ -2479,8 +2536,8 @@ only_what_you_say.does = "మీరే స్వయంగా చెప్పి�
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "పాస్‌వర్డ్, కోడ్, కీ, కార్డ్ వివరాలను ఎప్పుడూ గుర్తుంచుకోదు"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "అది మీ Macలోని ఒక ఫైల్‌లో ఉంటుంది, మీరు అడిగేదానితో పాటు Claudeకు వెళ్తుంది"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "అది మీ Macలోని ఒక ఫైల్‌లో ఉంటుంది, మీరు అడిగేదానితో పాటు AIకి వెళ్తుంది"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "గుర్తుంచుకున్నది దేనికీ అనుమతి కాదు: డబ్బు చెల్లించే ముందు అప్పటికీ అడుగుతుంది"

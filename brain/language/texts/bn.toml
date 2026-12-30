@@ -45,6 +45,36 @@ open_system_settings = "System Settings খুলুন"
 # en: Restart Dardo
 restart = "Dardo রিস্টার্ট করুন"
 
+# en: Where are you using Dardo?
+where_used = "আপনি Dardo কোথায় ব্যবহার করবেন?"
+# en: At home
+at_home = "বাড়িতে"
+# en: Always listening
+hears_always = "সব সময় শোনে"
+# en: Around people
+around_people = "লোকজনের মাঝে"
+# en: Hold {drawn_keys} to talk
+hears_held = "কথা বলতে {drawn_keys} চেপে রাখুন"
+
+# en: Hold {keys} to talk
+hold_to_talk = "কথা বলতে {keys} চেপে রাখুন"
+# en: Hold
+hold = "চেপে রাখুন"
+# en: Speak
+speak = "কথা বলুন"
+# en: Let go
+let_go = "ছেড়ে দিন"
+# en: Hold {keys}, speak, let go
+how_to_hold = "{keys} চেপে রাখুন, কথা বলুন, তারপর ছেড়ে দিন"
+# en: Continue
+go_on = "চালিয়ে যান"
+# en: Notes
+notes = "Notes"
+# en: Shopping list
+note_shopping = "কেনাকাটার লিস্ট"
+# en: Call Nora
+note_call = "নোরাকে ফোন করা"
+
 [menu_box]
 # en: Starting
 starting = "চালু হচ্ছে"
@@ -525,6 +555,9 @@ text_in_it = "তাতে থাকা লেখা"
 voice = "আপনার ভয়েস"
 # en: what you asked before
 asked_before = "আপনি আগে যা করতে বলেছিলেন"
+
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "আপনি যতক্ষণ {keys} চেপে রাখেন, Dardo শুধু ততক্ষণ শোনে। আপনার প্ল্যানের মাধ্যমে এটি Claude-এর কাছে এগুলো পাঠায়: {what}। আপনার ভয়েস এই Mac-এই থাকে।"
 
 [window]
 # en: Pages
@@ -1806,9 +1839,11 @@ broke = "কিছু একটা গোলমাল হয়েছে, তা
 unverified = "কাজটি হয়েছে কি না, আমি নিশ্চিত হতে পারিনি।"
 # en: Not verified: {claim}
 not_verified = "নিশ্চিত করা যায়নি: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "এখানে আমি এতক্ষণ অপেক্ষা করতে পারি না, তাই থেমে গেছি।"
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "মডেল এর কোনো উত্তর দেয়নি। কথাটি অন্যভাবে বলে দেখুন।"
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "মডেল এর কোনো উত্তর দেয়নি। হয়তো যা বলা হয়েছে তার কারণে, বা আপনার স্ক্রিনের কোনো কিছুর কারণে: অন্যভাবে চেষ্টা করে দেখুন।"
 # en: The model failed: {cause}
 model_failed = "মডেলে গোলমাল হয়েছে: {cause}"
 # en: Check your key for this service.
@@ -1891,6 +1926,12 @@ only_a_script = "এই মডেল শুধু একটি স্ক্র�
 did_not_work = "এতে কাজ হয়নি"
 # en: That has been closed since
 is_closed = "এর মধ্যে সেটি বন্ধ হয়ে গেছে"
+# en: Repeat
+repeat = "আবার করুন"
+# en: Another AI
+another_ai = "অন্য AI"
+# en: Open settings
+open_settings = "সেটিংস খুলুন"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1972,6 +2013,18 @@ get_one = "এমন একটি মডেল পেতে টার্মি�
 which_model = "{name}-এর কোন মডেল? একটি বেছে নিন।"
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "{name} জানাচ্ছে না সেখানে আপনার জন্য কী কী মডেল আছে। তার যেকোনো একটির নাম লিখুন।"
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "{model} মডেলটি ব্যবহার করতে হলে আগে আপনার {name} অ্যাকাউন্টে সেটি চালু করতে হবে।"
+# en: Switch it on here: {page}
+switch_on = "এখানে এটি চালু করুন: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name}-এর কাছে {model} মডেলটি নেই, অথবা সেটি লোড করা হয়নি।"
+# en: Load one there that does.
+load_one = "সেখানে এমন একটি মডেল লোড করুন, যা ছবি দেখতে পারে।"
+# en: {model} needs more memory than {name} has free.
+no_memory = "{model} মডেলটির যতটা মেমোরি দরকার, {name}-এর কাছে ততটা খালি নেই।"
+# en: Close other programs, or take a smaller model.
+free_memory = "অন্য প্রোগ্রাম বন্ধ করুন, অথবা একটি ছোট মডেল বেছে নিন।"
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} ব্যবহার করতে একটি ঠিকানা লাগে, যা দেখতে {example} এই রকম।"
@@ -2225,8 +2278,12 @@ stop.first = "যখন এটি কাজ করছে"
 # en: leaves all that it is doing
 stop.does = "যা যা করছে, সব সেখানেই ছেড়ে দেয়"
 
-# en: Control twice
-hold_them.says = "Control দুবার"
+# en: Control
+hold_them.says = "Control"
+# en: held while you talk
+hold_them.first = "কথা বলার সময় চেপে রাখুন"
+# en: it hears nothing else
+hold_them.does = "এটি আর কিছু শোনে না"
 
 # en: in its countdown, or when it asks
 cancel.first = "কাউন্টডাউনে, বা জিজ্ঞাসা করলে"
@@ -2479,8 +2536,8 @@ only_what_you_say.does = "এটি শুধু তাই মনে রাখ�
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "এটি কখনও পাসওয়ার্ড, কোড, API key বা কার্ড মনে রাখে না"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "এসব আপনার Mac-এর একটি ফাইলে থাকে, আর আপনি কিছু করতে বললে তার সঙ্গে Claude-এর কাছে যায়"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "এসব আপনার Mac-এর একটি ফাইলে থাকে, আর আপনি কিছু করতে বললে তার সঙ্গে AI-এর কাছে যায়"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "মনে রাখা কথা থেকে এটি কোনো অনুমতি পায় না: পেমেন্টের আগে তবু জিজ্ঞাসা করে"

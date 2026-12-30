@@ -45,6 +45,36 @@ open_system_settings = "System Settings उघडा"
 # en: Restart Dardo
 restart = "Dardo रीस्टार्ट करा"
 
+# en: Where are you using Dardo?
+where_used = "तुम्ही Dardo कुठे वापरणार आहात?"
+# en: At home
+at_home = "घरी"
+# en: Always listening
+hears_always = "सतत ऐकतो"
+# en: Around people
+around_people = "लोकांमध्ये"
+# en: Hold {drawn_keys} to talk
+hears_held = "बोलण्यासाठी {drawn_keys} दाबून ठेवा"
+
+# en: Hold {keys} to talk
+hold_to_talk = "बोलण्यासाठी {keys} दाबून ठेवा"
+# en: Hold
+hold = "दाबून ठेवा"
+# en: Speak
+speak = "बोला"
+# en: Let go
+let_go = "सोडा"
+# en: Hold {keys}, speak, let go
+how_to_hold = "{keys} दाबून ठेवा, बोला, मग सोडा"
+# en: Continue
+go_on = "सुरू ठेवा"
+# en: Notes
+notes = "Notes"
+# en: Shopping list
+note_shopping = "खरेदीची यादी"
+# en: Call Nora
+note_call = "नोराला फोन करणे"
+
 [menu_box]
 # en: Starting
 starting = "सुरू होत आहे"
@@ -525,6 +555,9 @@ text_in_it = "तिच्यावरचा मजकूर"
 voice = "तुमचा आवाज"
 # en: what you asked before
 asked_before = "तुम्ही आधी करायला सांगितलेल्या गोष्टी"
+
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "तुम्ही {keys} दाबून ठेवता तेव्हाच Dardo ऐकतो. तुमच्या प्लॅनद्वारे तो Claude ला या गोष्टी पाठवतो: {what}. तुमचा आवाज याच Mac वर राहतो."
 
 [window]
 # en: Pages
@@ -1806,9 +1839,11 @@ broke = "काहीतरी बिघडले, म्हणून मी थ
 unverified = "हे झाले आहे की नाही, याची मला खात्री करता आली नाही."
 # en: Not verified: {claim}
 not_verified = "खात्री करता आली नाही: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "इथे मी इतका वेळ वाट पाहू शकत नाही, म्हणून मी थांबलो."
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "मॉडेलने यावर उत्तर दिले नाही. तेच वेगळ्या शब्दांत सांगून पाहा."
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "मॉडेलने यावर उत्तर दिले नाही. हे बोललेल्या शब्दांमुळे असू शकते, किंवा तुमच्या स्क्रीनवरच्या एखाद्या गोष्टीमुळे: वेगळ्या पद्धतीने प्रयत्न करून पाहा."
 # en: The model failed: {cause}
 model_failed = "मॉडेलमध्ये बिघाड झाला: {cause}"
 # en: Check your key for this service.
@@ -1891,6 +1926,12 @@ only_a_script = "हे मॉडेल फक्त एक स्क्रि�
 did_not_work = "हे काम झाले नाही"
 # en: That has been closed since
 is_closed = "तोपर्यंत ते बंद झाले आहे"
+# en: Repeat
+repeat = "पुन्हा करा"
+# en: Another AI
+another_ai = "दुसरे AI"
+# en: Open settings
+open_settings = "सेटिंग्ज उघडा"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1972,6 +2013,18 @@ get_one = "असे मॉडेल मिळवण्यासाठी टर
 which_model = "{name} चे कोणते मॉडेल? एक निवडा."
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "तिथे तुमच्यासाठी कोणती मॉडेल्स आहेत, हे {name} सांगत नाही. त्यांपैकी एकाचे नाव लिहा."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "{model} हे मॉडेल वापरण्यासाठी आधी ते तुमच्या {name} अकाउंटमध्ये सुरू करावे लागेल."
+# en: Switch it on here: {page}
+switch_on = "ते इथे सुरू करा: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name} मध्ये {model} हे मॉडेल नाही, किंवा ते लोड केलेले नाही."
+# en: Load one there that does.
+load_one = "तिथे चित्रे पाहू शकणारे मॉडेल लोड करा."
+# en: {model} needs more memory than {name} has free.
+no_memory = "{model} या मॉडेलला जितकी मेमरी लागते, तितकी {name} कडे मोकळी नाही."
+# en: Close other programs, or take a smaller model.
+free_memory = "इतर प्रोग्राम बंद करा, किंवा लहान मॉडेल निवडा."
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} साठी एक पत्ता लागतो, जो {example} सारखा असतो."
@@ -2225,8 +2278,12 @@ stop.first = "तो काम करत असताना"
 # en: leaves all that it is doing
 stop.does = "जे काही करत आहे, ते सर्व तिथेच सोडून देतो"
 
-# en: Control twice
-hold_them.says = "Control दोनदा"
+# en: Control
+hold_them.says = "Control"
+# en: held while you talk
+hold_them.first = "बोलताना दाबून ठेवा"
+# en: it hears nothing else
+hold_them.does = "तो दुसरे काही ऐकत नाही"
 
 # en: in its countdown, or when it asks
 cancel.first = "काउंटडाउनमध्ये, किंवा विचारल्यावर"
@@ -2479,8 +2536,8 @@ only_what_you_say.does = "तुम्ही स्वतः सांगता 
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "पासवर्ड, कोड, API key किंवा कार्ड तो कधीही लक्षात ठेवत नाही"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "हे सर्व तुमच्या Mac वरच्या एका फाइलमध्ये असते, आणि तुम्ही काही सांगता तेव्हा त्यासोबत Claude कडे जाते"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "हे सर्व तुमच्या Mac वरच्या एका फाइलमध्ये असते, आणि तुम्ही काही सांगता तेव्हा त्यासोबत AI कडे जाते"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "लक्षात ठेवलेल्या गोष्टींमुळे त्याला कशाचीही अनुमती मिळत नाही: पेमेंटआधी तो तरीही विचारतो"

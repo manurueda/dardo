@@ -45,6 +45,36 @@ open_system_settings = "System Settings തുറക്കുക"
 # en: Restart Dardo
 restart = "Dardo റീസ്റ്റാർട്ട്"
 
+# en: Where are you using Dardo?
+where_used = "Dardo എവിടെയാണ് ഉപയോഗിക്കുന്നത്?"
+# en: At home
+at_home = "വീട്ടിൽ"
+# en: Always listening
+hears_always = "എപ്പോഴും കേൾക്കും"
+# en: Around people
+around_people = "ആളുകൾക്കിടയിൽ"
+# en: Hold {drawn_keys} to talk
+hears_held = "സംസാരിക്കാൻ {drawn_keys} അമർത്തിവെക്കൂ"
+
+# en: Hold {keys} to talk
+hold_to_talk = "സംസാരിക്കാൻ {keys} അമർത്തിപ്പിടിക്കൂ"
+# en: Hold
+hold = "അമർത്തിവെക്കൂ"
+# en: Speak
+speak = "സംസാരിക്കൂ"
+# en: Let go
+let_go = "വിടൂ"
+# en: Hold {keys}, speak, let go
+how_to_hold = "{keys} അമർത്തിപ്പിടിക്കൂ, സംസാരിക്കൂ, എന്നിട്ട് വിടൂ"
+# en: Continue
+go_on = "തുടരുക"
+# en: Notes
+notes = "Notes"
+# en: Shopping list
+note_shopping = "ഷോപ്പിംഗ് ലിസ്റ്റ്"
+# en: Call Nora
+note_call = "നോറയെ വിളിക്കണം"
+
 [menu_box]
 # en: Starting
 starting = "തുടങ്ങുന്നു"
@@ -526,6 +556,9 @@ voice = "നിങ്ങളുടെ ശബ്ദം"
 # en: what you asked before
 asked_before = "നിങ്ങൾ മുമ്പ് ആവശ്യപ്പെട്ടത്"
 
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "നിങ്ങൾ {keys} അമർത്തിപ്പിടിക്കുമ്പോൾ മാത്രമേ Dardo കേൾക്കൂ. {what} Dardo നിങ്ങളുടെ പ്ലാനിലൂടെ Claude-ലേക്ക് അയയ്ക്കുന്നു. നിങ്ങളുടെ ശബ്ദം ഈ Mac-ൽ തന്നെ തുടരും."
+
 [window]
 # en: Pages
 pages = "പേജുകൾ"
@@ -580,7 +613,7 @@ when_it_listens = "Dardo എപ്പോൾ കേൾക്കണം"
 # en: All the time
 all_the_time = "എപ്പോഴും"
 # en: While I hold the keys
-while_i_hold = "ഞാൻ കീകൾ അമർത്തിപ്പിടിക്കുവോളം"
+while_i_hold = "ഞാൻ കീകൾ അമർത്തിപ്പിടിക്കുമ്പോൾ"
 # en: Microphone
 microphone = "മൈക്ക്"
 # en: System default
@@ -1806,9 +1839,11 @@ broke = "എന്തോ കുഴപ്പം പറ്റി, അതിനാ�
 unverified = "അത് പൂർത്തിയായെന്ന് ഉറപ്പിക്കാൻ എനിക്കായില്ല."
 # en: Not verified: {claim}
 not_verified = "ഉറപ്പിക്കാനായില്ല: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "ഇവിടെ എനിക്ക് അത്ര നേരം കാത്തിരിക്കാനാകില്ല, അതിനാൽ ഞാൻ നിർത്തി."
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "അതിന് AI മോഡൽ മറുപടി തന്നില്ല. മറ്റൊരു രീതിയിൽ പറഞ്ഞുനോക്കൂ."
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "അതിന് AI മോഡൽ മറുപടി തന്നില്ല. പറഞ്ഞ വാക്കുകളാകാം കാരണം, അല്ലെങ്കിൽ നിങ്ങളുടെ സ്ക്രീനിലുള്ള എന്തെങ്കിലും: മറ്റൊരു രീതിയിൽ ശ്രമിച്ചുനോക്കൂ."
 # en: The model failed: {cause}
 model_failed = "AI മോഡൽ പ്രവർത്തിച്ചില്ല: {cause}"
 # en: Check your key for this service.
@@ -1891,6 +1926,12 @@ only_a_script = "ഈ മോഡൽ സ്ക്രിപ്റ്റ് മാത
 did_not_work = "അത് നടന്നില്ല"
 # en: That has been closed since
 is_closed = "അത് ഇതിനിടെ അടച്ചു"
+# en: Repeat
+repeat = "വീണ്ടും ചെയ്യുക"
+# en: Another AI
+another_ai = "മറ്റൊരു AI"
+# en: Open settings
+open_settings = "സെറ്റിംഗ്സ് തുറക്കുക"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1972,6 +2013,18 @@ get_one = "ചിത്രങ്ങൾ സ്വീകരിക്കുന്�
 which_model = "{name} നൽകുന്ന ഏത് AI മോഡൽ വേണം? ഒന്ന് തിരഞ്ഞെടുക്കൂ."
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "നിങ്ങൾക്ക് അവിടെ ഏതൊക്കെ AI മോഡലുകൾ ഉണ്ടെന്ന് {name} പറയുന്നില്ല. ഒരു മോഡലിന്റെ പേര് ടൈപ്പ് ചെയ്യൂ."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "{model} എന്ന AI മോഡൽ ഉപയോഗിക്കാൻ, ആദ്യം അത് നിങ്ങളുടെ {name} അക്കൗണ്ടിൽ ഓണാക്കണം."
+# en: Switch it on here: {page}
+switch_on = "അത് ഇവിടെ ഓണാക്കൂ: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name} പ്രോഗ്രാമിൽ {model} എന്ന AI മോഡൽ ഇല്ല, അല്ലെങ്കിൽ അത് ലോഡ് ചെയ്തിട്ടില്ല."
+# en: Load one there that does.
+load_one = "ചിത്രങ്ങൾ സ്വീകരിക്കുന്ന ഒരു AI മോഡൽ അവിടെ ലോഡ് ചെയ്യൂ."
+# en: {model} needs more memory than {name} has free.
+no_memory = "{model} എന്ന AI മോഡലിന് വേണ്ടത്ര മെമ്മറി {name} പ്രോഗ്രാമിൽ ഇപ്പോൾ ലഭ്യമല്ല."
+# en: Close other programs, or take a smaller model.
+free_memory = "മറ്റ് പ്രോഗ്രാമുകൾ അടയ്ക്കൂ, അല്ലെങ്കിൽ ചെറിയ ഒരു മോഡൽ തിരഞ്ഞെടുക്കൂ."
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} ഉപയോഗിക്കാൻ ഒരു വിലാസം വേണം (ഉദാഹരണം: {example})."
@@ -2225,8 +2278,12 @@ stop.first = "അത് ജോലി ചെയ്യുമ്പോൾ"
 # en: leaves all that it is doing
 stop.does = "ചെയ്യുന്നതെല്ലാം നിർത്തും"
 
-# en: Control twice
-hold_them.says = "Control രണ്ടുതവണ"
+# en: Control
+hold_them.says = "Control"
+# en: held while you talk
+hold_them.first = "സംസാരിക്കുമ്പോൾ അമർത്തിപ്പിടിക്കൂ"
+# en: it hears nothing else
+hold_them.does = "മറ്റൊന്നും അത് കേൾക്കില്ല"
 
 # en: in its countdown, or when it asks
 cancel.first = "കൗണ്ട്ഡൗണിലോ ചോദിക്കുമ്പോഴോ"
@@ -2479,8 +2536,8 @@ only_what_you_say.does = "നിങ്ങൾ തന്നെ പറയുന്�
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "പാസ്‌വേഡ്, കോഡ്, കീ, കാർഡ് വിവരങ്ങൾ എന്നിവ ഒരിക്കലും ഓർത്തുവെക്കില്ല"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "അത് നിങ്ങളുടെ Mac-ലെ ഒരു ഫയലിലാണ്, നിങ്ങൾ ആവശ്യപ്പെടുന്നതിനൊപ്പം Claude-ലേക്ക് പോകും"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "അത് നിങ്ങളുടെ Mac-ലെ ഒരു ഫയലിലാണ്, നിങ്ങൾ ആവശ്യപ്പെടുന്നതിനൊപ്പം AI-യിലേക്ക് പോകും"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "ഓർത്തുവെച്ചത് ഒന്നിനും അനുമതിയല്ല: പണം അടയ്ക്കും മുമ്പ് അപ്പോഴും ചോദിക്കും"

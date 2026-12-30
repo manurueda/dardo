@@ -46,6 +46,36 @@ open_system_settings = "System Settings ತೆರೆಯಿರಿ"
 # en: Restart Dardo
 restart = "Dardo ರೀಸ್ಟಾರ್ಟ್ ಮಾಡಿ"
 
+# en: Where are you using Dardo?
+where_used = "ನೀವು Dardo ಎಲ್ಲಿ ಬಳಸುತ್ತೀರಿ?"
+# en: At home
+at_home = "ಮನೆಯಲ್ಲಿ"
+# en: Always listening
+hears_always = "ಯಾವಾಗಲೂ ಕೇಳಿಸಿಕೊಳ್ಳುತ್ತದೆ"
+# en: Around people
+around_people = "ಜನರ ನಡುವೆ"
+# en: Hold {drawn_keys} to talk
+hears_held = "ಮಾತನಾಡಲು {drawn_keys} ಒತ್ತಿ ಹಿಡಿಯಿರಿ"
+
+# en: Hold {keys} to talk
+hold_to_talk = "ಮಾತನಾಡಲು {keys} ಒತ್ತಿ ಹಿಡಿಯಿರಿ"
+# en: Hold
+hold = "ಒತ್ತಿ ಹಿಡಿಯಿರಿ"
+# en: Speak
+speak = "ಮಾತನಾಡಿ"
+# en: Let go
+let_go = "ಬಿಡಿ"
+# en: Hold {keys}, speak, let go
+how_to_hold = "{keys} ಒತ್ತಿ ಹಿಡಿಯಿರಿ, ಮಾತನಾಡಿ, ನಂತರ ಬಿಡಿ"
+# en: Continue
+go_on = "ಮುಂದುವರಿಸಿ"
+# en: Notes
+notes = "Notes"
+# en: Shopping list
+note_shopping = "ಶಾಪಿಂಗ್ ಲಿಸ್ಟ್"
+# en: Call Nora
+note_call = "ನೋರಾಗೆ ಫೋನ್ ಮಾಡಬೇಕು"
+
 [menu_box]
 # en: Starting
 starting = "ಶುರುವಾಗುತ್ತಿದೆ"
@@ -526,6 +556,9 @@ text_in_it = "ಅದರಲ್ಲಿ ಇರುವ ಟೆಕ್ಸ್ಟ್ ಅನ
 voice = "ನಿಮ್ಮ ಧ್ವನಿಯನ್ನು"
 # en: what you asked before
 asked_before = "ನೀವು ಹಿಂದೆ ಕೇಳಿದ್ದನ್ನು"
+
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "ನೀವು {keys} ಒತ್ತಿ ಹಿಡಿದಿರುವಾಗ ಮಾತ್ರ Dardo ಕೇಳಿಸಿಕೊಳ್ಳುತ್ತದೆ. {what} ನಿಮ್ಮ ಪ್ಲಾನ್ ಮೂಲಕ Claude ಗೆ ಕಳುಹಿಸುತ್ತದೆ. ನಿಮ್ಮ ಧ್ವನಿ ಈ Mac ನಲ್ಲೇ ಇರುತ್ತದೆ."
 
 [window]
 # en: Pages
@@ -1807,9 +1840,11 @@ broke = "ಏನೋ ತೊಂದರೆಯಾಯಿತು, ಹಾಗಾಗಿ ನ�
 unverified = "ಅದು ಮುಗಿದಿದೆಯೇ ಎಂದು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಲು ನನಗೆ ಆಗಲಿಲ್ಲ."
 # en: Not verified: {claim}
 not_verified = "ಖಚಿತವಾಗಿಲ್ಲ: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "ಇಲ್ಲಿ ನನಗೆ ಅಷ್ಟು ಹೊತ್ತು ಕಾಯಲು ಆಗುವುದಿಲ್ಲ, ಹಾಗಾಗಿ ನಿಲ್ಲಿಸಿದ್ದೇನೆ."
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "ಅದಕ್ಕೆ AI ಮಾಡೆಲ್ ಉತ್ತರ ಕೊಡಲಿಲ್ಲ. ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಹೇಳಿ ನೋಡಿ."
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "ಅದಕ್ಕೆ AI ಮಾಡೆಲ್ ಉತ್ತರ ಕೊಡಲಿಲ್ಲ. ಹೇಳಿದ ಮಾತುಗಳಿಂದ ಹೀಗಾಗಿರಬಹುದು, ಅಥವಾ ನಿಮ್ಮ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿರುವ ಯಾವುದೋ ಒಂದರಿಂದ: ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಪ್ರಯತ್ನಿಸಿ."
 # en: The model failed: {cause}
 model_failed = "AI ಮಾಡೆಲ್ ಕೆಲಸ ಮಾಡಲಿಲ್ಲ: {cause}"
 # en: Check your key for this service.
@@ -1892,6 +1927,12 @@ only_a_script = "ಈ ಮಾಡೆಲ್ ಸ್ಕ್ರಿಪ್ಟ್ ಮಾತ
 did_not_work = "ಅದು ಆಗಲಿಲ್ಲ"
 # en: That has been closed since
 is_closed = "ಅಷ್ಟರಲ್ಲಿ ಅದನ್ನು ಮುಚ್ಚಲಾಗಿದೆ"
+# en: Repeat
+repeat = "ಮತ್ತೆ ಮಾಡಿ"
+# en: Another AI
+another_ai = "ಬೇರೆ AI"
+# en: Open settings
+open_settings = "ಸೆಟ್ಟಿಂಗ್‌ಗಳಿಗೆ ಹೋಗಿ"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1973,6 +2014,18 @@ get_one = "ಚಿತ್ರಗಳನ್ನು ಸ್ವೀಕರಿಸುವ AI �
 which_model = "{name} ನಲ್ಲಿ ಯಾವ AI ಮಾಡೆಲ್ ಬೇಕು? ಒಂದನ್ನು ಆರಿಸಿ."
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "{name} ನಲ್ಲಿ ನಿಮಗೆ ಯಾವ ಯಾವ AI ಮಾಡೆಲ್‌ಗಳಿವೆ ಎಂದು ತಿಳಿಯುತ್ತಿಲ್ಲ. ಒಂದು ಮಾಡೆಲ್‌ನ ಹೆಸರು ಟೈಪ್ ಮಾಡಿ."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "{model} ಎಂಬ AI ಮಾಡೆಲ್ ಬಳಸಲು, ಮೊದಲು ನಿಮ್ಮ {name} ಖಾತೆಯಲ್ಲಿ ಅದನ್ನು ಆನ್ ಮಾಡಬೇಕು."
+# en: Switch it on here: {page}
+switch_on = "ಅದನ್ನು ಇಲ್ಲಿ ಆನ್ ಮಾಡಿ: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name} ನಲ್ಲಿ {model} ಎಂಬ AI ಮಾಡೆಲ್ ಇಲ್ಲ, ಅಥವಾ ಅದು ಲೋಡ್ ಆಗಿಲ್ಲ."
+# en: Load one there that does.
+load_one = "ಚಿತ್ರಗಳನ್ನು ಸ್ವೀಕರಿಸುವ ಒಂದು AI ಮಾಡೆಲ್ ಅನ್ನು ಅಲ್ಲಿ ಲೋಡ್ ಮಾಡಿ."
+# en: {model} needs more memory than {name} has free.
+no_memory = "{model} ಎಂಬ AI ಮಾಡೆಲ್‌ಗೆ ಬೇಕಾದಷ್ಟು ಮೆಮೊರಿ {name} ನಲ್ಲಿ ಖಾಲಿ ಇಲ್ಲ."
+# en: Close other programs, or take a smaller model.
+free_memory = "ಬೇರೆ ಪ್ರೋಗ್ರಾಂಗಳನ್ನು ಮುಚ್ಚಿ, ಅಥವಾ ಚಿಕ್ಕ ಮಾಡೆಲ್ ಆರಿಸಿ."
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} ಬಳಸಲು ಒಂದು ವಿಳಾಸ ಬೇಕು (ಉದಾಹರಣೆ: {example})."
@@ -2226,8 +2279,12 @@ stop.first = "ಅದು ಕೆಲಸ ಮಾಡುತ್ತಿರುವಾಗ"
 # en: leaves all that it is doing
 stop.does = "ಮಾಡುತ್ತಿರುವುದನ್ನೆಲ್ಲಾ ನಿಲ್ಲಿಸುತ್ತದೆ"
 
-# en: Control twice
-hold_them.says = "Control ಎರಡು ಬಾರಿ"
+# en: Control
+hold_them.says = "Control"
+# en: held while you talk
+hold_them.first = "ಮಾತನಾಡುವಾಗ ಒತ್ತಿ ಹಿಡಿದುಕೊಳ್ಳಿ"
+# en: it hears nothing else
+hold_them.does = "ಅದು ಬೇರೇನನ್ನೂ ಕೇಳಿಸಿಕೊಳ್ಳುವುದಿಲ್ಲ"
 
 # en: in its countdown, or when it asks
 cancel.first = "ಕೌಂಟ್‌ಡೌನ್‌ನಲ್ಲಿ, ಅಥವಾ ಕೇಳಿದಾಗ"
@@ -2480,8 +2537,8 @@ only_what_you_say.does = "ನೀವೇ ಹೇಳಿದ್ದನ್ನು ಮಾ�
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "ಪಾಸ್‌ವರ್ಡ್, ಕೋಡ್, ಕೀ, ಕಾರ್ಡ್ ವಿವರಗಳನ್ನು ಎಂದಿಗೂ ನೆನಪಿಡುವುದಿಲ್ಲ"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "ಅದು ನಿಮ್ಮ Mac ನ ಒಂದು ಫೈಲ್‌ನಲ್ಲಿರುತ್ತದೆ, ನೀವು ಕೇಳುವುದರ ಜೊತೆಗೆ Claude ಗೆ ಹೋಗುತ್ತದೆ"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "ಅದು ನಿಮ್ಮ Mac ನ ಒಂದು ಫೈಲ್‌ನಲ್ಲಿರುತ್ತದೆ, ನೀವು ಕೇಳುವುದರ ಜೊತೆಗೆ AI ಗೆ ಹೋಗುತ್ತದೆ"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "ನೆನಪಿಟ್ಟಿದ್ದು ಯಾವುದಕ್ಕೂ ಅನುಮತಿಯಲ್ಲ: ಹಣ ಪಾವತಿಸುವ ಮೊದಲು ಆಗಲೂ ಕೇಳುತ್ತದೆ"
