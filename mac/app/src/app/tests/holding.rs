@@ -606,3 +606,48 @@ async fn somebody_new_is_shown_the_key_and_told_nothing_beside_the_pointer() {
         "who changes it later reads it there"
     );
 }
+
+/// Somebody new among people: the card tells them to hold the key, and what
+/// writes down their words is still on its way.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn before_its_ears_are_here_nothing_has_failed_and_macos_asks_nothing() {
+    let mut world = World::live();
+    world.settings.welcomed = false;
+    world.settings.hold_to_talk(true);
+    world.brains.speech_models.replace(vec![speech_model(EAR, false)]);
+    world.start();
+    world
+        .until(|view| view.download.is_some() && view.doing.is_some())
+        .await;
+    settle().await;
+    let first = world.scene().first_steps.into_iter().flatten().map(|(says, _)| says);
+    let first: Vec<String> = first.take(2).collect();
+    assert_eq!(first, ["Getting ready to hear you, 0%", HOW]);
+    holds(&world).await;
+    world.speak(&[1]).await;
+    lets_go(&world).await;
+    world.brain().heard();
+    // What the brain says of a model that is not here. macOS would understand it.
+    world.sound.words.replace(Some("open Notes".into()));
+    let error = json!({"code": "audio", "message": "On-device speech failed. Say it again.", "speech_fallback": true});
+    world.say("error", error.clone()).await;
+    let is_understood = |event: &ClientEvent| matches!(event, ClientEvent::InputTextAppend(_));
+    let heard = world.brain().heard();
+    assert!(!heard.iter().any(is_understood), "{heard:?}");
+    let scene = world.scene();
+    let on_its_way = "The speech model is on its way. With it this Mac writes down what you say.";
+    assert!(
+        [Some(scene.pill), scene.bubble].contains(&Some(on_its_way.to_owned())),
+        "{:?}",
+        says(&world)
+    );
+    // Where it cannot come, macOS is all there is.
+    world.brains.download.take().unwrap().end(Err("no server answered"));
+    settle().await;
+    holds(&world).await;
+    world.speak(&[1]).await;
+    lets_go(&world).await;
+    world.brain().heard();
+    world.say("error", error).await;
+    assert!(world.brain().heard().iter().any(is_understood));
+}
