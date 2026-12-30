@@ -3526,6 +3526,64 @@ async fn what_comes_again_by_itself_waits_for_a_yes_and_what_does_no_harm_runs()
     }
 }
 
+/// Nothing of it says that it sends, deletes or pays, and nobody would see it.
+#[tokio::test]
+async fn what_cannot_be_put_right_waits_where_nobody_sees_it() {
+    let in_a_dialog = Arc::new(Element {
+        layer: "dialog".into(),
+        ..element("AXButton", "Close")
+    });
+    let waits = [
+        "Don't Save",
+        "Don’t Save",
+        "No guardar",
+        "Restart",
+        "Neustart",
+        "Restart Now",
+        "Shut Down",
+        "Ausschalten",
+        "Install",
+        "Instalar",
+        "Install and Relaunch",
+        "Merge pull request",
+        "Squash and merge",
+        "Deploy",
+        "Close",
+        "Cerrar",
+        "Schließen",
+        "Close Tab",
+    ];
+    let runs = [
+        "Restart…",
+        "Shut Down…",
+        "Merge requests",
+        "Installation",
+        "Deployments",
+        "Reload",
+        "Save",
+        "Closed",
+    ];
+    let buttons = waits.map(|name| (button(name), true)).into_iter();
+    let buttons = buttons
+        .chain(runs.map(|name| (button(name), false)))
+        .chain([(in_a_dialog, false)]);
+    for (button, waits) in buttons {
+        for asks in WAYS {
+            let mut desk = desk();
+            desk.settings.asks = asks;
+            desk.user.yes.set(true);
+            let line = [("click 5 5", Some(&button))];
+            for unseen in [AskedFor::by_itself(), AskedFor::by_a_program("Claude Code")] {
+                let became = becomes(&desk, unseen, &line).await;
+                assert_eq!(became != ["runs"], waits, "{}, {asks:?}: {became:?}", button.name());
+            }
+            // They asked for it, and see what comes of it.
+            let became = becomes(&desk, AskedFor::in_words("close it, and restart the Mac"), &line).await;
+            assert_eq!(became, ["runs"], "{}, {asks:?}", button.name());
+        }
+    }
+}
+
 /// What does no harm runs for them as it does for the user.
 #[tokio::test]
 async fn what_does_no_harm_runs_for_another_program_too() {

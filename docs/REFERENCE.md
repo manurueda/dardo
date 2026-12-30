@@ -170,7 +170,8 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   GPT thinks, or one of their smallest models, unless the
   app itself says whose chat it is, the words stay the same and nothing has to happen first, as in “once
   the tickets are there, tell Marta”. “Now every five” needs no new yes. It asks you each time before it
-  deletes, pays, signs in or gives somebody access, and before each message if you said “ask me first”.
+  deletes, pays, signs in, gives somebody access, or closes, restarts or installs something, and before
+  each message if you said “ask me first”.
   When you are away the question goes after half an hour: then you read what waited for your yes. “Stop”
   ends the one that you have just heard of, or all of them when it was none, and says which. What it does
   or says by itself is only what you asked for yourself, never what stands on a page, and whatever it
@@ -456,9 +457,10 @@ claude mcp add --scope user dardo -- /Applications/Dardo.app/Contents/MacOS/Dard
 Then tell Claude Code “ask Dardo to open the budget and tell me the total”. It waits until that is
 over, and hears what was done and said and why something was not. Any other agent that knows MCP
 starts the same program with `mcp`. You read who asks beside the arrow and in the history, and you
-stop it as always. Whatever your settings say, what another program wants to send, pay, delete or
-close waits for your yes. It is told nothing of what Dardo knows about you, and cannot open that page. When
-you have it open yourself, it is on your screen, and that is what another program can ask Dardo to look at.
+stop it as always. Whatever your settings say, what another program wants to send, pay, delete, close,
+restart or install waits for your yes. It is told nothing of what Dardo knows about you, and cannot open
+that page. When you have it open yourself, it is on your screen, and that is what another program can ask
+Dardo to look at.
 
 ### The command line
 

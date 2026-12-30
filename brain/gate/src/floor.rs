@@ -17,7 +17,10 @@ use crate::fields::{is_item, is_password, only_helps_to_write, return_may_send, 
 use crate::keys::is_delete_key;
 use crate::misread::Meant;
 use crate::person;
-use crate::words::{agrees, backs_out, button_does, confirms, effects, grants, has_an_amount, is_of_a_page, orders};
+use crate::words::{
+    agrees, backs_out, button_does, closes, confirms, effects, grants, has_an_amount, is_of_a_page, matters_unseen,
+    orders,
+};
 
 /// Why a line asks, and what it would act on.
 #[derive(Debug, PartialEq)]
@@ -82,8 +85,26 @@ pub(crate) fn asks<'a>(
         needs_yes: false,
         on,
     });
+    // What they ask for themselves they see.
+    let is_unseen = asked.is_by_itself() || asked.program().is_some();
+    let matters = |on: &&Arc<Element>| {
+        let is_dialog = !on.dialog.is_empty() || !on.layer.is_empty();
+        let is_one = |name: &str| matters_unseen(name) || !is_dialog && closes(name);
+        is_unseen && presses(cmd) && on.names().into_iter().any(is_one)
+    };
+    let matters = elements.iter().filter(matters).map(|on| Asks {
+        why: format!("nobody may see what {} does", on.describe()),
+        does: Effects::new(),
+        needs_yes: false,
+        on,
+    });
     // The first says why. What it does is all that any of them does.
-    let all = risky.chain(sends).chain(deletes).chain(has_password).chain(lets_in);
+    let all = risky
+        .chain(sends)
+        .chain(deletes)
+        .chain(has_password)
+        .chain(lets_in)
+        .chain(matters);
     all.reduce(|first, next| Asks {
         does: &first.does | &next.does,
         needs_yes: first.needs_yes || next.needs_yes,
