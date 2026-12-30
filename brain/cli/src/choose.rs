@@ -78,7 +78,10 @@ async fn chosen(
     }
     let no_word = why_no_word(&chosen.spec, &config, &http).await;
     if let Some(trouble) = no_word.as_ref().filter(|trouble| is_no_use(trouble)) {
-        return Err(Failure::Usage(format!("{trouble} {NOTHING_CHANGED}")));
+        let said = trouble.to_string();
+        // The words of a server end as they like.
+        let stop = if said.ends_with(['.', '!', '?']) { "" } else { "." };
+        return Err(Failure::Usage(format!("{said}{stop} {NOTHING_CHANGED}")));
     }
     // The key first: whoever reads the settings after that has it.
     if let Some(pick) = pick {

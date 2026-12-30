@@ -7,6 +7,7 @@ use std::time::Duration;
 use dardo_http::Http;
 use dardo_kernel::config::{Env, split_spec, user_file};
 use dardo_kernel::job::off_thread;
+use dardo_kernel::model::Cause;
 use dardo_kernel::{Config, Model};
 use dardo_providers::{Is, NotOpen, Offer, Pick, Provider, Trouble, Where, find};
 use tokio::time::timeout;
@@ -45,7 +46,7 @@ pub async fn take_into(file: &Path, pick: &Pick, config: &Config, http: &Http) -
         of,
         said: why.to_string(),
     })?;
-    answers(of, &*model, settings.choose_in).await?;
+    answers(provider, &*model, settings.choose_in).await?;
     let (file, pick) = (file.to_owned(), pick.clone());
     let kept = off_thread(move || keep(&chosen, &pick, &file, &settings).map(|()| chosen)).await;
     kept.map_err(|why| Trouble::NotKept { of, why })
@@ -63,12 +64,16 @@ pub fn check_address(pick: &Pick, config: &Config) -> Result<(), Trouble> {
         .map_err(|why| pick.provider.no_address(why, Where::Here))
 }
 
-async fn answers(of: &'static str, model: &dyn Model, choose_in: Where) -> Result<(), Trouble> {
+async fn answers(provider: &Provider, model: &dyn Model, choose_in: Where) -> Result<(), Trouble> {
+    let of = provider.name;
     match timeout(PATIENCE, ping(model, choose_in)).await {
         Ok(Ok(_)) => Ok(()),
         Ok(Err(why)) => {
             let said = why.to_string();
-            Err(why.trouble().cloned().unwrap_or(Trouble::Odd { of, said }))
+            // Whoever runs it can mend what its words say. It would never have been less busy.
+            let has_failed = provider.is_their_own() && matches!(why.cause, Cause::Status { code: 500, .. });
+            let trouble = why.trouble().filter(|trouble| !(has_failed && matches!(trouble, Trouble::Busy { .. })));
+            Err(trouble.cloned().unwrap_or(Trouble::Odd { of, said }))
         }
         Err(_) => Err(Trouble::Slow {
             of,
@@ -81,7 +86,7 @@ async fn answers(of: &'static str, model: &dyn Model, choose_in: Where) -> Resul
 pub async fn why_no_word(spec: &str, config: &Config, http: &Http) -> Option<Trouble> {
     let provider = find(&split_spec(spec).0).filter(|provider| provider.is_their_own())?;
     let model = make(spec, config, http).ok()?;
-    answers(provider.name, &*model, config.choose_in).await.err()
+    answers(provider, &*model, config.choose_in).await.err()
 }
 
 /// It answers, and with nothing that Dardo could go by. One that is not there or has too much to do may be right later.
@@ -536,14 +541,17 @@ mod tests {
                 ..Reply::from("ok")
             }])
         };
-        let of = "vLLM";
+        let vllm = find("vllm").unwrap();
         assert_eq!(
-            answers(of, &*after(PATIENCE - Duration::from_secs(1)), Where::Here).await,
+            answers(vllm, &*after(PATIENCE - Duration::from_secs(1)), Where::Here).await,
             Ok(())
         );
-        let slow = Trouble::Slow { of, minutes: 3 };
+        let slow = Trouble::Slow {
+            of: vllm.name,
+            minutes: 3,
+        };
         assert_eq!(
-            answers(of, &*after(PATIENCE + Duration::from_secs(1)), Where::Here).await,
+            answers(vllm, &*after(PATIENCE + Duration::from_secs(1)), Where::Here).await,
             Err(slow)
         );
     }
