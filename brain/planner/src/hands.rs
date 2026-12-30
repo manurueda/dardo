@@ -3,6 +3,7 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
+use dardo_gate::Effects;
 use dardo_kernel::Frame;
 pub use dardo_lines::LineId;
 use dardo_lines::{Command, Element, Point};
@@ -58,6 +59,8 @@ pub struct Line<'a> {
     pub is_a_message: bool,
     /// They were asked or told that money goes out by it.
     pub pays: bool,
+    /// What it does that nobody can take back.
+    pub for_good: Effects,
     /// It acts in a window of Dardo itself, and the gate has checked it for
     /// that.
     pub own: bool,

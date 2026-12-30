@@ -126,6 +126,31 @@ async fn a_press_brings_no_leave_but_that_of_their_own_words() {
     }
 }
 
+/// The first part of it is done, and then the second one does not work. So it is behind the button of a press, too.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_went_out_does_not_go_again_by_a_button() {
+    let failed = "failed \"No encuentro la factura.\" \"Buscar: nada\" \"or again\"";
+    let (first, last) = (format!("{CLICKS}{failed}"), format!("{CLICKS}DONE Hecho."));
+    for (asked, button, already) in [
+        ("envía la foto a Ana y busca la factura", "Enviar", "Something went out for it already"),
+        ("borra la foto de Ana y busca la factura", "Eliminar", "Something was deleted for it already"),
+    ] {
+        let (world, model) = paid::with_claude(json!({"sends": true}), [&*first, failed, &*last]);
+        shows(&world, button);
+        world.types(asked, false).await;
+        let once = world.app.lines();
+        assert_eq!((world.waits(), once.len()), (None, 1), "{asked}: they had asked for it");
+        for nth in [1, 2] {
+            world.presses(0).await;
+            let told = model.prompt(nth);
+            assert!(told.contains(already), "{told}");
+        }
+        let waits_for_them = world.waits().is_some_and(|(_, by_itself)| !by_itself);
+        assert!(waits_for_them, "{asked}: {:?}", world.waits());
+        assert_eq!(world.app.lines(), once, "{asked}");
+    }
+}
+
 /// Neither a press nor its words pay, whatever stands on it: only their "yes, pay" does.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn nobody_pays_with_a_button() {

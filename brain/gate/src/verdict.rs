@@ -128,6 +128,19 @@ impl Verdict {
         self.sends || self.sends_to_somebody() || cmd.presses_return() && is_for_a_program()
     }
 
+    /// What nobody can take back once this line has run, as far as anybody knows. Nobody gets what one looks for.
+    pub fn for_good(&self) -> Effects {
+        let is_looked_for = || self.target.as_deref().is_some_and(is_search);
+        let deletes = |does: &Effects| does.contains(&Effect::Deletes);
+        let all = [
+            (Effect::Sends, self.sends || self.does_send() && !is_looked_for()),
+            (Effect::Deletes, self.does.as_ref().is_some_and(deletes)),
+        ];
+        all.into_iter()
+            .filter_map(|(effect, is_it)| is_it.then_some(effect))
+            .collect()
+    }
+
     /// One message goes out by it: what is written, or something without words, as a photo.
     /// Then the button is called just "Send". A row that says "send me that" opens a chat.
     pub fn is_a_message(&self) -> bool {
@@ -337,6 +350,25 @@ mod tests {
             assert_eq!(verdict.is_a_message(), is_one, "{verdict:?}");
             let writes = Verdict { sends: true, ..verdict };
             assert!(writes.is_a_message());
+        }
+    }
+
+    #[test]
+    fn what_goes_out_or_away_is_for_good() {
+        use crate::testing::element;
+        for (role, name, does, for_good) in [
+            ("AXButton", "Send", Effect::Sends, true),
+            ("AXButton", "Publish", Effect::Sends, true),
+            ("AXButton", "Delete", Effect::Deletes, true),
+            ("AXSearchField", "Search", Effect::Sends, false),
+            ("AXButton", "Close", Effect::Closes, false),
+        ] {
+            let verdict = Verdict {
+                target: Some(element(role, name).into()),
+                ..Verdict::allow("").doing([does])
+            };
+            let those: Vec<Effect> = verdict.for_good().into_iter().collect();
+            assert_eq!(those, for_good.then_some(does).into_iter().collect::<Vec<_>>(), "{name}");
         }
     }
 

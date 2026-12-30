@@ -134,11 +134,16 @@ impl Theirs {
     }
 }
 
+#[derive(Clone)]
 struct Said {
     words: String,
     complete: bool,
     /// It is about what was said before it.
     goes_on: bool,
+    /// Something had come of that by then.
+    meanwhile: bool,
+    /// It stands on a button that they pressed, and something was done for that before that nobody can take back.
+    is_again: bool,
     /// What the model had told them by then.
     to: String,
     /// What they had said against, and it is in the way no longer: see [`AskedFor::settles`].
@@ -924,6 +929,8 @@ impl Asked {
             words: words.into(),
             complete,
             goes_on,
+            meanwhile: !nothing_came,
+            is_again: false,
             to: self.told.borrow().clone(),
             settled: Effects::new(),
             looked_at: Effects::new(),
@@ -983,8 +990,11 @@ impl Asked {
     /// The same request once more, for a button under what did not work: as they asked for it, and with no leave but
     /// what these words give. `None`: it was not the user who asked.
     pub fn once_more(&self) -> Option<Cause> {
-        let cause = self.cause();
-        let asked = cause.asked.once_more()?;
+        let cause = match &self.once {
+            Some(cause) => cause.borrow().clone(),
+            None => cause_of(&without_more(&self.said.borrow())),
+        };
+        let asked = cause.asked.once_more()?.of_request(self.request.get());
         let again = Cause {
             // A conversation has said more than this request.
             task: match &self.once {
@@ -1005,19 +1015,85 @@ impl Asked {
         if let Some(cause) = &self.once {
             return cause.borrow().clone();
         }
-        let said = self.said.borrow();
-        let asked = asked_for(&said, true);
-        let is_looked_at = request(&said).iter().any(|said| !said.looked_at.is_empty());
-        Cause {
-            task: end(&lines(&said)).trim().into(),
-            is_theirs: true,
-            asked: match is_looked_at {
-                true => asked.looked_at(asked_for(&said, false)),
-                false => asked,
-            },
-            ..Cause::default()
+        cause_of(&self.said.borrow())
+    }
+
+    /// This is done now for what they want, and nobody can take it back. The answer is what of it was not done before.
+    pub fn does(&self, for_good: &Effects) -> Effects {
+        if for_good.is_empty() {
+            return Effects::new();
+        }
+        let mut open = self.open.borrow_mut();
+        let done = open.done.entry(self.request.get()).or_default();
+        let new = for_good - &*done;
+        done.extend(&new);
+        new
+    }
+
+    /// That was not after all.
+    pub fn did_not(&self, new: &Effects) {
+        if let Some(done) = self.open.borrow_mut().done.get_mut(&self.request.get()) {
+            done.retain(|effect| !new.contains(effect));
         }
     }
+
+    /// They pressed a button to have this once more. A press says yes to nothing, so what is done already is not done
+    /// again without them. The answer is what that is, of all that nobody can take back.
+    pub fn is_pressed(&self) -> Effects {
+        let done = self.open.borrow().done.get(&self.request.get()).cloned();
+        let done = done.unwrap_or_default();
+        if !done.is_empty() {
+            match &self.once {
+                Some(cause) => {
+                    let asked = &mut cause.borrow_mut().asked;
+                    *asked = take(asked).asks_again("");
+                }
+                None => {
+                    if let Some(said) = self.said.borrow_mut().last_mut() {
+                        said.is_again = true;
+                    }
+                }
+            }
+        }
+        done
+    }
+
+    /// What they have just said to the conversation stands on such a button. `request`: the number of what that is for.
+    pub fn is_said_of(&self, request: Option<u64>) {
+        let before = self.open.borrow().done.get(&self.request.get()).cloned();
+        self.request.set(request);
+        self.does(&before.unwrap_or_default());
+        self.is_pressed();
+    }
+}
+
+/// What they want by their last request.
+fn cause_of(said: &[Said]) -> Cause {
+    let asked = asked_for(said, true);
+    let is_looked_at = request(said).iter().any(|said| !said.looked_at.is_empty());
+    Cause {
+        task: end(&lines(said)).trim().into(),
+        is_theirs: true,
+        asked: match is_looked_at {
+            true => asked.looked_at(asked_for(said, false)),
+            false => asked,
+        },
+        ..Cause::default()
+    }
+}
+
+/// Their last request, without what they wanted on top of it while it was at work: only the model knows which of these
+/// did not work, and the other one may be done. What asks for no more than the request stays: "no, to Grace".
+fn without_more(said: &[Said]) -> Vec<Said> {
+    let mut all = request(said).iter();
+    let mut kept: Vec<Said> = all.next().cloned().into_iter().collect();
+    for one in all {
+        let asked = asked_for(&kept, false).once_more();
+        if !one.meanwhile || asked.is_some_and(|asked| asked.allows(&one.words)) {
+            kept.push(one.clone());
+        }
+    }
+    kept
 }
 
 /// What they want by their last request, with what the model `looked` at a second time or without that.
@@ -1030,9 +1106,14 @@ fn asked_for(said: &[Said], looked: bool) -> AskedFor {
         for_good: said.for_good.clone(),
         lets_run: said.lets_run.clone(),
     });
-    AskedFor::in_turns(&turns.collect::<Vec<_>>())
+    let asked = AskedFor::in_turns(&turns.collect::<Vec<_>>())
         .to(told)
-        .in_the_tongue_of(&lines(said))
+        .in_the_tongue_of(&lines(said));
+    let all = request(said);
+    match all.iter().rposition(|said| said.is_again) {
+        Some(at) => asked.asks_again(&lines(&all[at + 1..])),
+        None => asked,
+    }
 }
 
 /// The last one, with what they said about it since.
@@ -1427,6 +1508,52 @@ pub(crate) mod tests {
         assert_eq!(other.title(), "Delete the photo and send another one");
         assert_eq!((&*other.task, other.is_theirs), ("send the photo to Ana", false));
         assert!(other.asked.allows("send another one") && !other.asked.allows("delete the photo"));
+    }
+
+    /// Whoever carried it out, and however often they press.
+    #[test]
+    fn what_is_done_for_good_waits_behind_a_button() {
+        let sent = Effects::from([Effect::Sends]);
+        let live = Asked::default();
+        live.hear("send the photo to Ana and find the invoice", true, false);
+        let job = Asked::once(Cause {
+            asked: live.asked_for(),
+            ..Cause::default()
+        });
+        assert_eq!(job.does(&sent), sent);
+        assert!(job.does(&sent).is_empty(), "it was done before");
+        assert!(!job.asked_for().asks_first(), "they asked for this one");
+        live.takes_up(&job.leaves_open());
+        let presses = |failed: &Asked| {
+            let pressed = Asked::once(failed.once_more().unwrap());
+            pressed.takes_up(&failed.leaves_open());
+            (pressed.is_pressed(), pressed)
+        };
+        for failed in [&*job, &live] {
+            let (done, once) = presses(failed);
+            assert!(done == sent && once.asked_for().asks_first());
+            let (done, twice) = presses(&once);
+            assert!(done == sent && twice.asked_for().asks_first());
+            twice.answered(&Reply::YesToAll("yes to all".into()), Asks::First);
+            assert!(!twice.asked_for().asks_first());
+        }
+        // What they say to the conversation can stand on the button.
+        let number = live.asked_for().request();
+        live.hear("send the photo to Ana and find the invoice", true, false);
+        assert!(!live.asked_for().asks_first(), "in words it is a new one");
+        live.is_said_of(number);
+        assert!(live.asked_for().asks_first());
+        live.hear("the one of March", true, true);
+        assert!(live.asked_for().asks_first());
+        live.told("Shall I send it?");
+        live.hear("yes to all", true, true);
+        assert!(!live.asked_for().asks_first());
+        // Nothing is done for the next one yet, and this line did not run.
+        live.hear("send the report to Theo", true, false);
+        let new = live.does(&sent);
+        live.did_not(&new);
+        let (done, pressed) = presses(&live);
+        assert!(done.is_empty() && !pressed.asked_for().asks_first());
     }
 
     /// Nor are the words of that one in it: a password can be among them.

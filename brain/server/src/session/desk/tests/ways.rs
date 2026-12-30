@@ -7,12 +7,17 @@ use dardo_live::{Desk, Way};
 use super::*;
 
 fn says(desk: &dyn Desk, words: &str) {
+    hears(desk, words, false);
+}
+
+/// `goes_on`: what they had asked for was still at work.
+fn hears(desk: &dyn Desk, words: &str, goes_on: bool) {
     desk.tell(News::Talking(true));
     desk.tell(News::Heard {
         words: words.into(),
         means: None,
         complete: true,
-        goes_on: false,
+        goes_on,
         stops: false,
     });
     desk.tell(News::Talking(false));
@@ -87,6 +92,35 @@ async fn only_what_they_say_next_can_be_about_a_button() {
     assert!(desk.order("Repeat").is_some(), "they still talk");
     desk.tell(News::Talking(true));
     assert!(desk.order("Repeat").is_none());
+}
+
+/// Only the model knows which of two orders did not work, and the other may be done. A word about the first is none.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_button_repeats_only_what_did_not_work() {
+    let (find, send) = ("find the invoice of March", "send the photo to Ana");
+    for (first, looks, then, order) in [
+        (find, true, "and send the photo to Ana", vec![find]),
+        (send, true, "and delete the old ones", vec![send]),
+        (send, true, "no, to Grace", vec![send, "no, to Grace"]),
+        (find, true, "it is in the mail", vec![find, "it is in the mail"]),
+        // All of it in one breath.
+        (find, false, "and send it to Ana", vec![find, "and send it to Ana"]),
+    ] {
+        let (world, live) = world(json!({"mode": "drive"}), config());
+        let desk = desk(&world, &live).await;
+        says(&*desk, first);
+        if looks {
+            desk.tell(News::Says("I look for it.".into()));
+        }
+        hears(&*desk, then, true);
+        desk.tell(News::Failed(Failure {
+            ways: vec![Way::Again],
+            ..Failure::because("I see none.")
+        }));
+        sleep(Duration::from_millis(1)).await;
+        let error = world.app.heard("error").pop().unwrap();
+        assert_eq!(error["ways"][0]["order"], order.join("\n"), "{first}: {then}");
+    }
 }
 
 /// They say it to the conversation while a task of it is at work.

@@ -542,6 +542,13 @@ impl AskedFor {
         Some(again.told_in(self.tongue))
     }
 
+    /// Something was done for it that nobody can take back, and they press a button to have it once more: so it goes as
+    /// after "ask me first", until what they say `since` ends that.
+    pub fn asks_again(mut self, since: &str) -> AskedFor {
+        self.wants.questions = Questions::First.then(questions(since));
+        self
+    }
+
     /// All that they said for it, each time on a line of its own.
     pub fn words(&self) -> &str {
         &self.for_it

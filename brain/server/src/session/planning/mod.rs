@@ -15,7 +15,7 @@ use std::panic::AssertUnwindSafe;
 use std::rc::{Rc, Weak};
 
 use dardo_data::{By, End};
-use dardo_gate::{AskedFor, is_an_answer, names_what_not};
+use dardo_gate::{AskedFor, Effect, Effects, is_an_answer, names_what_not};
 use dardo_kernel::job::unless;
 use dardo_kernel::model::Space;
 use dardo_kernel::{Conversation, Decider, egress};
@@ -45,6 +45,16 @@ const MAX_DRAWING_NEWS: usize = 4;
 /// What the model of a task hears when it was at work before.
 const AGAIN: &str = "This was stopped in the middle, for something else that the user asked for.";
 pub const NOT_TWICE: &str = "Part of it may be done: look, and do nothing twice.";
+
+/// What a press has to know of what was `done` before, so that it is not done a second time.
+fn already(done: &Effects) -> String {
+    let says = [
+        (Effect::Sends, " Something went out for it already: look what, before you send anything."),
+        (Effect::Deletes, " Something was deleted for it already: look what, before you delete anything."),
+    ];
+    let of_this = says.into_iter().filter(|(effect, _)| done.contains(effect));
+    of_this.map(|(_, says)| says).collect()
+}
 
 /// A task at work. It goes on when this is dropped.
 pub struct Started {
@@ -223,7 +233,7 @@ impl Planning {
         if let Some(line) = wanted.tried {
             self.tried.replace(Some((task, line)));
         }
-        self.hint.replace(wanted.hint.map(|hint| (task, hint)));
+        let is_pressed = wanted.cause.is_some();
         let cause = match (wanted.cause, wanted.asked, place.board.is_by_user(task)) {
             (Some(cause), ..) => cause,
             (None, Some(asked), _) => Cause {
@@ -247,6 +257,9 @@ impl Planning {
             // What is left of one that made room is handed over as a job of its own, and nobody says of which one.
             self.leaves_to(&asked, |it| it == task || !is_new);
         });
+        let done = if is_pressed { asked.is_pressed() } else { Effects::new() };
+        self.hint
+            .replace(wanted.hint.map(|hint| (task, hint + &already(&done))));
         self.aside.borrow_mut().retain(|it, _| *it != task && is_new);
         self.asked.replace(Rc::downgrade(&asked));
         let turn = Rc::new(turn);
