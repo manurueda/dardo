@@ -179,9 +179,16 @@ const ROOM: &[&str] = &[
     "input token count",
     // Groq, of one that is larger than all that a minute holds.
     "request too large for model",
-    // Anthropic, Liquid and Interfaze, with the number 413. A network in between has no such word.
+    // Anthropic, Liquid, Interfaze and Cloudflare, with the number 413. A network in between has no
+    // such word.
     "request_too_large",
     "payload_too_large",
+    "request is too large",
+    // Bedrock, DeepInfra, OpenRouter and Z.ai in China.
+    "input is too long",
+    "maximum input length",
+    "maximum allowed input length",
+    "prompt exceeds max length",
     // LiteRT-LM, behind whatever else it says of it.
     "contextlimitreached",
 ];
@@ -393,11 +400,12 @@ fn takes_no_pictures(said: &str) -> bool {
         "at most 0 ",
         "unknown variant",
     ];
-    // Alibaba's and SambaNova's say nothing of a picture. The last is Osaurus.
+    // Alibaba's, SambaNova's and SiliconFlow's say nothing of a picture. The last is Osaurus.
     let of_a_part = [
         "content must be a string",
         "unexpected item type in content",
         "allowed values for text only models",
+        "is not a vlm",
         "no local vision runtime",
     ];
     about_pictures && names(&none) || names(&of_a_part)
