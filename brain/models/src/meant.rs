@@ -83,6 +83,7 @@ const MODEL: &[&str] = &[
     "plan not support model",
     "requires usage tier",
     "not yet include access",
+    "(1220)",
     "not a valid model",
     "deploymentnotfound",
     "no endpoints found",
@@ -149,6 +150,9 @@ const ROOM: &[&str] = &[
     "maximum prompt length",
     "max_prompt_tokens",
     "input token count",
+    // Anthropic, Liquid and Interfaze, with the number 413. A network in between has no such word.
+    "request_too_large",
+    "payload_too_large",
 ];
 const KEY: &[&str] = &[
     "incorrect api key",
@@ -186,6 +190,9 @@ const BUSY: &[&str] = &[
     "capacity_exhausted",
     "capacity exhausted",
     "temporarily unavailable",
+    // Alibaba and Sarvam, of all who ask at once.
+    "system capacity",
+    "model_rate_limit_exceeded_error",
 ];
 /// Words that mean something else elsewhere: Alibaba writes OpenAI's for no money
 /// beside these when too much came at once, and Interfaze beside a wrong key.
@@ -610,6 +617,7 @@ mod tests {
                 Meant::Model,
             ),
             (403, "This token has no access to model m", Meant::Model),
+            (403, "You do not have permission to access glm-5.4 (1220)", Meant::Model),
             // All that they have is in use, and not all that this user may have.
             (
                 429,
@@ -622,6 +630,13 @@ mod tests {
                 Meant::Busy,
             ),
             (429, "The model is full right now. (model_at_capacity)", Meant::Busy),
+            (
+                503,
+                "Too many requests. Your requests are being throttled due to system capacity limits.",
+                Meant::Busy,
+            ),
+            (429, "Too many ask at once. (model_rate_limit_exceeded_error)", Meant::Busy),
+            (413, "The body is too large. (request_too_large)", Meant::Room),
             (
                 429,
                 "The server cluster is currently under high load (2064)",
