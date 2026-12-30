@@ -45,7 +45,7 @@ use crate::order::{Action, Target, Use};
 use crate::pages::testing::page;
 use crate::places::Place;
 use crate::plan::Input;
-use crate::testing::{FakePoster, FakeWorkspace};
+use crate::testing::{FakePoster, FakeWorkspace, TAKER};
 use crate::workspace::{Opened, Opening};
 
 /// Its window is at 100, 100 and of 400 x 300.
@@ -2698,6 +2698,18 @@ fn what_dardo_shows_is_there_until_it_chooses_what_to_take() {
         });
         assert!(world.act(Action::Press(vec!["cmd", "shift", number]), &drive).is_ok());
         assert!(world.mac.was_aside().is_empty(), "macOS only asks");
+        // On macOS 27 that program gets the clicks in a window of its own, and answers nobody.
+        let app = FakeElement::new("AXApplication").of(TAKER);
+        let app = app.silent_on("AXRole", Unanswered::NoReply);
+        world.desk.describe(TAKER, app);
+        world.desk.show(Window {
+            id: 70,
+            pid: TAKER,
+            owner: "screencapture".into(),
+            layer: 1498,
+            area: Rect::new(0.0, 0.0, 1440.0, 900.0),
+            alpha: 1.0,
+        });
         // On something else, and no picture comes of it.
         assert!(world.act(click(INSIDE), &drive).is_ok());
         let was_aside = world.mac.was_aside();
@@ -2713,7 +2725,13 @@ fn what_dardo_shows_is_there_until_it_chooses_what_to_take() {
         });
         assert!(world.act(drag(), &drive).is_ok());
         assert_eq!(told.iter().collect::<Vec<_>>(), [true], "when the button goes up");
-        assert!(!world.mac.is_aside() && world.mac.was_aside().len() == 1);
+        let was_aside = world.mac.was_aside();
+        assert!(
+            matches!(was_aside[..], [time] if time < Duration::from_secs(1)),
+            "{was_aside:?}"
+        );
+        assert!(!world.mac.is_aside());
+        world.desk.close_window(70);
         assert!(world.act(click(INSIDE), &drive).is_ok());
         assert!(world.mac.was_aside().is_empty(), "macOS has its picture");
     }

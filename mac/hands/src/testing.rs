@@ -121,6 +121,9 @@ type Loads = Box<dyn FnMut(&str) + Send>;
 #[derive(Clone, Default)]
 pub struct FakeWorkspace(Arc<Mutex<Inside>>);
 
+/// The program with which macOS takes a picture of the screen.
+pub const TAKER: i32 = 701;
+
 #[derive(Default)]
 struct Inside {
     places: HashMap<String, Place>,
@@ -222,7 +225,7 @@ impl FakeWorkspace {
 
     /// macOS begins to take a picture of the screen, or has it.
     pub fn takes(&self, is_one: bool) {
-        self.runs(701, is_one);
+        self.runs(TAKER, is_one);
     }
 
     /// Somebody films the screen. macOS does that with the same program.

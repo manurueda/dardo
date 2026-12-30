@@ -45,7 +45,7 @@ pub(super) enum Picture {
 #[derive(Clone, Copy)]
 pub(super) struct Asks {
     /// It is gone as soon as it has the picture.
-    program: i32,
+    pub(super) program: i32,
     /// Once that bar is gone, the same program films the screen.
     in_a_bar: bool,
 }
