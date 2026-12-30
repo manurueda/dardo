@@ -36,8 +36,8 @@ mod control {
     use objc2_app_kit::NSApplication;
     use objc2_core_foundation::{CFMachPort, CFRetained, CFRunLoop, CGPoint, kCFRunLoopCommonModes};
     use objc2_core_graphics::{
-        CGEvent, CGEventField, CGEventFlags, CGEventTapLocation, CGEventTapOptions, CGEventTapPlacement,
-        CGEventTapProxy, CGEventType, CGMouseButton, CGScrollEventUnit,
+        CGEvent, CGEventField, CGEventFlags, CGEventSource, CGEventSourceStateID, CGEventTapLocation,
+        CGEventTapOptions, CGEventTapPlacement, CGEventTapProxy, CGEventType, CGMouseButton, CGScrollEventUnit,
     };
     use tokio::sync::mpsc::UnboundedReceiver;
 
@@ -232,7 +232,15 @@ mod control {
         assert_eq!(told.as_deref(), Some(&TALKS[..1]));
         assert!(took >= Duration::from_millis(290) && took < Duration::from_millis(500));
         world.does(&[A_WHILE]);
+        // What the tap asks when macOS had turned it off.
+        let is_down = |by| CGEventSource::flags_state(by).0 & CGEventFlags::MaskControl.0 != 0;
+        let (all, keyboard) = (
+            CGEventSourceStateID::CombinedSessionState,
+            CGEventSourceStateID::HIDSystemState,
+        );
+        assert!(is_down(all), "for the keyboard: {}", is_down(keyboard));
         world.comes("it goes up", &[], &TALKS[1..]);
+        assert!(!is_down(all));
     }
 
     fn whoever_talks_is_told_of(world: &mut World) {
