@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use dardo_app::{View, Wish};
+use dardo_app::{TalkKey, View, Wish};
 use dardo_language::Written;
 use dardo_ui::testing::samples::{allowing, new_here, own, with};
 use dardo_ui::testing::{At, LessonView, Own, Shown, Window, Windows};
@@ -62,6 +62,8 @@ pub fn somebody_new_says_where_they_use_it(mtm: MainThreadMarker) {
         role::<NSView>(&stage.named::<LessonView>(KEY)).as_deref(),
         Some("AXImage")
     );
+    // The key that it shows is the one to talk with from now on.
+    assert!(matches!(stage.wishes()[..], [Wish::TalkKeys(Ok(TalkKey::ControlHeld))]));
     stage.press("Continue");
     assert!(!stage.has(KEY));
     stage.press("Allow");
