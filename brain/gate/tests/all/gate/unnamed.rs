@@ -134,6 +134,24 @@ async fn a_yes_to_a_text_is_none_to_send_what_they_said_not_to_send() {
     assert!(unasked.is_empty(), "{unasked:#?}");
 }
 
+/// Nor is one to such a click: the next goes by it, and what is called "Send" asks.
+#[tokio::test]
+async fn a_yes_to_a_click_is_none_to_send_what_they_said_not_to_send() {
+    let (field, send) = (Arc::new(element("AXTextArea", "Message to Ana")), button("Send"));
+    let (text, first, second) = (("type \"llego tarde\"", Some(&field)), SIX[0], SIX[1]);
+    for asks in [Asks::First, Asks::Announces, Asks::Never] {
+        for sends in [false, true] {
+            for last in [("click 40 40", Some(&send)), ("press return", Some(&field))] {
+                let mut desk = careful_desk(asks, Some(chat("llego tarde")));
+                desk.settings.may.sends = sends;
+                let words = AskedFor::in_words("write to Ana that I am late, but do not send it");
+                let came = becomes(&desk, words, &[text, first, second, last]).await;
+                assert_eq!(came, ["runs", "asked", "runs", "asked"], "{asks:?}, {sends}, {last:?}");
+            }
+        }
+    }
+}
+
 /// Each message has its question, as they chose. What they fill in has one, for all of its fields.
 #[tokio::test]
 async fn the_next_message_has_a_question_of_its_own_and_the_next_field_has_none() {
