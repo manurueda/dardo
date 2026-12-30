@@ -353,8 +353,8 @@ impl Meant {
         match self {
             Meant::Key => provider.bad_key(),
             // Nobody pays a server of their own: whoever runs a LiteLLM gave the key a budget.
-Meant::Money if provider.is_their_own() => Trouble::NoMore { of, wait: None },
-Meant::Money => Trouble::NoMoney { of },
+            Meant::Money if provider.is_their_own() => Trouble::NoMore { of, wait: None },
+            Meant::Money => Trouble::NoMoney { of },
             Meant::Limit => Trouble::NoMore { of, wait: None },
             // Where everybody finds somebody, the address is right.
             Meant::Model | Meant::Address => Trouble::NoModel {
