@@ -5,7 +5,6 @@ unsloth
 mlx-vlm
 lemonade
 magnitude
-litert-lm
 mlx-serve
 xinference
 textgen
