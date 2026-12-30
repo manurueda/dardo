@@ -170,7 +170,7 @@ settings_file = "Hiba van a beállításfájlban"
 # en: The model does not start
 model = "A modell nem indul el"
 # en: {who} is not ready
-not_ready = "Még nem áll készen: {who}"
+not_ready = "Még nincs kész: {who}"
 # en: Dardo cannot see the screen
 sees_nothing = "A Dardo nem látja a képernyőt"
 # en: Dardo stopped

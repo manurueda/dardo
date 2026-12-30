@@ -350,7 +350,7 @@ who = "Ποιος σκέφτεται"
 # en: This Mac
 this_mac = "Αυτό το Mac"
 # en: Your server
-your_server = "Ο διακομιστής σας"
+your_server = "Διακομιστής"
 # en: Others
 others = "Άλλοι"
 # en: Choose who thinks.

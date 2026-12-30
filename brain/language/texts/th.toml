@@ -343,7 +343,7 @@ who = "ใครเป็นผู้คิด"
 # en: This Mac
 this_mac = "Mac เครื่องนี้"
 # en: Your server
-your_server = "เซิร์ฟเวอร์ของคุณ"
+your_server = "เซิร์ฟเวอร์"
 # en: Others
 others = "อื่นๆ"
 # en: Choose who thinks.
