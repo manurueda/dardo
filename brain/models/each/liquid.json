@@ -1,0 +1,120 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.liquid.ai/api/guides/vision",
+    "https://docs.liquid.ai/api/guides/text-generation",
+    "https://docs.liquid.ai/api/reference/chat/chat-completions",
+    "https://docs.liquid.ai/api/reference/models/list-models",
+    "https://docs.liquid.ai/api/reference/error-codes",
+    "https://docs.liquid.ai/lfm/key-concepts/vision-capabilities"
+  ],
+  "address": "https://api.liquid.ai/openai/v1",
+  "model": "lfm3-vl-2b",
+  "points": "grid",
+  "asks": {
+    "path": "/openai/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "lfm3-vl-2b",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "temperature": 0.2
+    },
+    "never": ["stream_options", "max_completion_tokens"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "lfm3-vl-2b", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "lfm3-vl-2b", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "lfm3-vl-2b", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "lfm3-vl-2b", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "lfm3-vl-2b", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": {
+    "/messages/2": { "role": "assistant", "content": "click 412 233" },
+    "/messages/3/role": "user"
+  },
+  "list": {
+    "path": "/openai/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "lfm3-1.7b", "object": "model", "created": 1, "owned_by": "liquid" },
+        { "id": "lfm3-vl-2b", "object": "model", "created": 1, "owned_by": "liquid" },
+        { "id": "lfm3-audio-2b", "object": "model", "created": 1, "owned_by": "liquid" },
+        { "id": "lfm3-omni-2b", "object": "model", "created": 1, "owned_by": "liquid" }
+      ]
+    },
+    "offers": ["lfm3-1.7b", "lfm3-vl-2b", "lfm3-omni-2b"],
+    "leaves_out": ["lfm3-audio-2b"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid API key provided.", "type": "authentication_error", "param": null, "code": "invalid_api_key" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid API key provided.", "type": "authentication_error", "param": null, "code": "invalid_api_key" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid API key provided.", "type": "authentication_error", "param": null, "code": "invalid_api_key" } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://docs.liquid.ai/api/reference/error-codes",
+      "status": 402,
+      "body": { "error": { "message": "No credit is left, and there is no card.", "type": "insufficient_quota", "param": null, "code": "insufficient_quota" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.liquid.ai/api/reference/error-codes",
+      "status": 404,
+      "body": { "error": { "message": "The model `lfm3-vl-2b` does not exist.", "type": "not_found_error", "param": null, "code": null } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.liquid.ai/api/reference/error-codes",
+      "status": 413,
+      "body": { "error": { "message": "The body is too large.", "type": "invalid_request_error", "param": null, "code": "request_too_large" } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://docs.liquid.ai/api/reference/error-codes",
+      "status": 429,
+      "headers": { "retry-after": "9" },
+      "body": { "error": { "message": "Too many tokens in one minute.", "type": "rate_limit_error", "param": null, "code": "rate_limit_exceeded" } },
+      "trouble": "NoMore",
+      "wait": 9
+    },
+    {
+      "of": "https://docs.liquid.ai/api/reference/error-codes",
+      "status": 503,
+      "body": { "error": { "message": "Too many use it now.", "type": "service_unavailable_error", "param": null, "code": "server_is_overloaded" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://docs.liquid.ai/api/reference/error-codes",
+      "status": 504,
+      "body": { "error": { "message": "It took too long.", "type": "api_error", "param": null, "code": "upstream_timeout" } },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "which of its models see: its list does not say it, and its pages say it of the VL and the Omni ones"
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://interfaze.ai/docs/api/chat-completion",
+    "https://interfaze.ai/docs/reasoning",
+    "https://interfaze.ai/docs/vision/gui-detection",
+    "https://interfaze.ai/docs/limits",
+    "live 30 December"
+  ],
+  "address": "https://api.interfaze.ai/v1",
+  "model": "interfaze-1.1-lite",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json", "x-interfaze-zdr": "true" },
+    "has": {
+      "model": "interfaze-1.1-lite",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "temperature": 0.2,
+      "stream_options": { "include_usage": true }
+    },
+    "never": ["max_completion_tokens", "reasoning_effort"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "interfaze-1.1-lite", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "interfaze-1.1-lite", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "interfaze-1.1-lite", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "interfaze-1.1-lite", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "completion_tokens_details": { "reasoning_tokens": 0, "cached_tokens": 0 }, "prompt_tokens_details": { "cached_tokens": 800 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": {
+    "/messages/2": { "role": "assistant", "content": "click 412 233" },
+    "/messages/3/role": "user"
+  },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "interfaze-1", "object": "model", "owned_by": "interfaze", "name": "interfaze-1", "created": 1, "context_length": 131072, "architecture": { "modality": "text+image->text", "input_modalities": ["text", "image", "file", "audio", "video"], "output_modalities": ["text"] }, "supported_parameters": ["max_tokens", "reasoning_effort", "temperature"] },
+        { "id": "interfaze-1.1-lite", "object": "model", "owned_by": "interfaze", "name": "interfaze-1.1-lite", "created": 1, "context_length": 131072, "architecture": { "modality": "text+image->text", "input_modalities": ["text", "image", "file", "audio"], "output_modalities": ["text"] }, "supported_parameters": ["max_tokens", "reasoning_effort", "temperature"] }
+      ]
+    },
+    "offers": ["interfaze-1", "interfaze-1.1-lite"],
+    "leaves_out": []
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "The API key provided is not valid", "type": "permission_error", "code": "insufficient_quota", "request_id": "1" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "The API key provided is not valid", "type": "permission_error", "code": "insufficient_quota", "request_id": "1" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://interfaze.ai/docs/api/chat-completion",
+      "status": 402,
+      "body": { "error": { "message": "There are no credits left.", "type": "insufficient_quota", "code": "insufficient_quota", "request_id": "1" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://interfaze.ai/docs/api/chat-completion",
+      "status": 413,
+      "body": { "error": { "message": "The body is too large.", "type": "invalid_request_error", "code": "payload_too_large", "request_id": "1" } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://interfaze.ai/docs/api/chat-completion",
+      "status": 429,
+      "body": { "error": { "message": "Too many requests.", "type": "rate_limit_error", "code": "rate_limit_exceeded", "request_id": "1" } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://interfaze.ai/docs/api/chat-completion",
+      "status": 503,
+      "body": { "error": { "message": "Not there now.", "type": "server_error", "code": "service_unavailable", "request_id": "1" } },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": []
+}

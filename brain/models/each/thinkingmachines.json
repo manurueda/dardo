@@ -1,0 +1,75 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://tinker-docs.thinkingmachines.ai/tinker/serving/quickstart/",
+    "https://tinker-docs.thinkingmachines.ai/tinker/serving/features/",
+    "https://tinker-docs.thinkingmachines.ai/tinker/serving/reliability/",
+    "live 30 December"
+  ],
+  "address": "https://serving.thinkingmachines.dev/prod/oai/api/v1",
+  "model": "thinkingmachines/Inkling-2-Mini:peft:262144:serving",
+  "points": "pixels",
+  "asks": {
+    "path": "/prod/oai/api/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "thinkingmachines/Inkling-2-Mini:peft:262144:serving",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "reasoning_effort": "none",
+      "temperature": 0.2,
+      "stream_options": { "include_usage": true }
+    },
+    "never": ["max_completion_tokens"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "thinkingmachines/Inkling-2-Mini:peft:262144:serving", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "thinkingmachines/Inkling-2-Mini:peft:262144:serving", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "thinkingmachines/Inkling-2-Mini:peft:262144:serving", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "thinkingmachines/Inkling-2-Mini:peft:262144:serving", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "thinkingmachines/Inkling-2-Mini:peft:262144:serving", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 0 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": {
+    "/messages/2": { "role": "assistant", "content": "click 412 233" },
+    "/messages/3/role": "user"
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Unable to validate api-key", "type": "invalid_request_error", "param": null, "code": null } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Unable to validate api-key", "type": "invalid_request_error", "param": null, "code": null } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "X-Api-Key token is empty", "type": "invalid_request_error", "param": null, "code": null } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://tinker-docs.thinkingmachines.ai/tinker/serving/reliability/",
+      "status": 429,
+      "body": { "error": { "message": "Too many in-flight requests, please try again later.", "type": "invalid_request_error", "param": null, "code": null } },
+      "trouble": "NoMore"
+    }
+  ],
+  "not_found": [
+    "the form of its stream and of its list: no page has them, and here stands the stream of OpenAI, whose programs its pages use",
+    "how it counts a place in a picture: whoever tried it asked for pixels"
+  ]
+}

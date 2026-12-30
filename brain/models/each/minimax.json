@@ -1,0 +1,147 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://platform.minimax.io/docs/api-reference/text-chat-openai",
+    "https://platform.minimax.io/docs/api-reference/text-openai-api",
+    "https://platform.minimax.io/docs/api-reference/errorcode",
+    "https://platform.minimax.io/docs/api-reference/models/openai/list-models",
+    "https://github.com/xlang-ai/OSWorld-V2/tree/main/mm_agents/m3_1_flash"
+  ],
+  "address": "https://api.minimax.io/v1",
+  "model": "MiniMax-M3.1-Flash",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "MiniMax-M3.1-Flash",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "reasoning_effort": "low",
+      "stream_options": { "include_usage": true }
+    },
+    "never": ["max_tokens", "temperature", "thinking"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "1", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so ", "role": "assistant", "name": "MiniMax AI", "audio_content": "" } }], "created": 1, "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "usage": null, "input_sensitive": false, "output_sensitive": false, "input_sensitive_type": 0, "output_sensitive_type": 0, "output_sensitive_int": 0 },
+    { "id": "1", "choices": [{ "index": 0, "delta": { "reasoning_content": "click 9 9 is wrong.", "role": "assistant", "name": "MiniMax AI", "audio_content": "" } }], "created": 1, "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "usage": null, "input_sensitive": false, "output_sensitive": false, "input_sensitive_type": 0, "output_sensitive_type": 0, "output_sensitive_int": 0 },
+    { "id": "1", "choices": [{ "index": 0, "delta": { "content": "click", "role": "assistant", "name": "MiniMax AI", "audio_content": "" } }], "created": 1, "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "usage": null, "input_sensitive": false, "output_sensitive": false, "input_sensitive_type": 0, "output_sensitive_type": 0, "output_sensitive_int": 0 },
+    { "id": "1", "choices": [{ "index": 0, "delta": { "content": " 412 233", "role": "assistant", "name": "MiniMax AI", "audio_content": "" } }], "created": 1, "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "usage": null, "input_sensitive": false, "output_sensitive": false, "input_sensitive_type": 0, "output_sensitive_type": 0, "output_sensitive_int": 0 },
+    { "id": "1", "choices": [{ "index": 0, "delta": { "content": "", "role": "assistant", "name": "MiniMax AI", "audio_content": "" }, "finish_reason": "stop" }], "created": 1, "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "usage": null, "input_sensitive": false, "output_sensitive": false, "input_sensitive_type": 0, "output_sensitive_type": 0, "output_sensitive_int": 0 },
+    { "id": "1", "choices": [], "created": 1, "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "usage": { "total_tokens": 1240, "prompt_tokens": 1200, "completion_tokens": 40, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 28 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": {
+    "/messages/2": { "role": "assistant", "content": "click 412 233" },
+    "/messages/3/role": "user"
+  },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "MiniMax-M4", "object": "model", "created": 1, "owned_by": "minimax" },
+        { "id": "MiniMax-M4-Highspeed", "object": "model", "created": 1, "owned_by": "minimax" },
+        { "id": "MiniMax-M3.1-Flash", "object": "model", "created": 1, "owned_by": "minimax" },
+        { "id": "DeepSeek-Flash", "object": "model", "created": 1, "owned_by": "minimax" },
+        { "id": "MiniMax-M3", "object": "model", "created": 1, "owned_by": "minimax" }
+      ]
+    },
+    "offers": ["MiniMax-M4", "MiniMax-M4-Highspeed", "MiniMax-M3.1-Flash", "DeepSeek-Flash", "MiniMax-M3"],
+    "leaves_out": []
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "type": "error", "error": { "type": "authorized_error", "message": "login fail: Please carry the API secret key in the 'Authorization' field of the request header (1004)", "http_code": "401" }, "request_id": "1" },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "type": "error", "error": { "type": "authorized_error", "message": "login fail: Please carry the API secret key in the 'Authorization' field of the request header (1004)", "http_code": "401" }, "request_id": "1" },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "type": "error", "error": { "type": "authorized_error", "message": "login fail: Please carry the API secret key in the 'Authorization' field of the request header (1004)", "http_code": "401" }, "request_id": "1" },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://github.com/patrickbrandao/thinker/issues/656",
+      "status": 402,
+      "body": { "type": "error", "error": { "type": "insufficient_balance_error", "message": "insufficient balance (1008)", "http_code": "402" }, "request_id": "1" },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/txehq/bifrost/issues/134",
+      "status": 200,
+      "body": [{ "id": "1", "choices": null, "created": 1, "model": "MiniMax-M3.1-Flash", "object": "", "base_resp": { "status_code": 1008, "status_msg": "insufficient balance" } }],
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/MiniMax-AI/MiniMax-M2.7/issues/36",
+      "status": 429,
+      "body": { "type": "error", "error": { "type": "rate_limit_error", "message": "usage limit exceeded, 5-hour usage limit reached for M Plan (2056)", "http_code": "429" }, "request_id": "1" },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://platform.minimax.io/docs/api-reference/errorcode",
+      "status": 200,
+      "body": [{ "id": "1", "choices": null, "created": 1, "model": "MiniMax-M3.1-Flash", "object": "", "base_resp": { "status_code": 1002, "status_msg": "rate limit" } }],
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/dungle-scrubs/harness-cli-normalizer/issues/350",
+      "status": 529,
+      "body": { "type": "error", "error": { "type": "overloaded_error", "message": "The server cluster is currently under high load. (2064)", "http_code": "529" }, "request_id": "1" },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/MiniMax-AI/cli/issues/312",
+      "status": 400,
+      "body": { "type": "error", "error": { "type": "bad_request_error", "message": "invalid params, unknown model 'minimax-m9', must be one of (2013)", "http_code": "400" }, "request_id": "1" },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://platform.minimax.io/docs/api-reference/errorcode",
+      "status": 200,
+      "body": [{ "id": "1", "choices": null, "created": 1, "model": "MiniMax-M3.1-Flash", "object": "", "base_resp": { "status_code": 2061, "status_msg": "your current token plan not support model" } }],
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/yetone/magpie/issues/11855",
+      "status": 422,
+      "body": { "type": "error", "error": { "type": "unprocessable_entity_error", "message": "input new_sensitive, input image is sensitive (1026)", "http_code": "422" }, "request_id": "1" },
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://platform.minimax.io/docs/api-reference/errorcode",
+      "status": 200,
+      "body": [{ "id": "1", "choices": null, "created": 1, "model": "MiniMax-M3.1-Flash", "object": "", "base_resp": { "status_code": 1027, "status_msg": "output content flagged as sensitive" } }],
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://platform.minimax.io/docs/api-reference/errorcode",
+      "status": 200,
+      "body": [{ "id": "1", "choices": null, "created": 1, "model": "MiniMax-M3.1-Flash", "object": "", "base_resp": { "status_code": 1000, "status_msg": "unknown error" } }],
+      "trouble": null,
+      "told": "MiniMax error: unknown error"
+    }
+  ],
+  "not_found": [
+    "to what size its `detail` brings a picture that asks for none: it is `default` then, with up to 5000 tokens"
+  ]
+}

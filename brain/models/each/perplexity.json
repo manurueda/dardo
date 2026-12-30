@@ -1,0 +1,130 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.perplexity.ai/api-reference/gateway-chat-completions-post",
+    "https://docs.perplexity.ai/api-reference/gateway-models-get",
+    "https://docs.perplexity.ai/docs/orchestrator/models",
+    "https://docs.perplexity.ai/docs/orchestrator/faq",
+    "https://docs.perplexity.ai/docs/admin/rate-limits-usage-tiers"
+  ],
+  "address": "https://api.perplexity.ai/orchestrator/v1",
+  "model": "perplexity/deepseek-v4.1-flash-1214",
+  "points": "grid",
+  "asks": {
+    "path": "/orchestrator/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "perplexity/deepseek-v4.1-flash-1214",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "reasoning_effort": "none",
+      "temperature": 0.2,
+      "stream_options": { "include_usage": true }
+    },
+    "never": ["max_tokens", "reasoning"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "perplexity/deepseek-v4.1-flash-1214", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }], "usage": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "perplexity/deepseek-v4.1-flash-1214", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }], "usage": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "perplexity/deepseek-v4.1-flash-1214", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }], "usage": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "perplexity/deepseek-v4.1-flash-1214", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "usage": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "perplexity/deepseek-v4.1-flash-1214", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": {
+    "/messages/2": { "role": "assistant", "content": "click 412 233" },
+    "/messages/3/role": "user"
+  },
+  "list": {
+    "path": "/orchestrator/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "perplexity/deepseek-v4.1-flash-1214", "object": "model", "created": 1, "owned_by": "perplexity", "pricing": { "input": 0.1, "output": 0.4, "unit": "usd_per_1m_tokens" } },
+        { "id": "openai/gpt-6-luna", "object": "model", "created": 1, "owned_by": "openai", "pricing": { "input": 0.1, "output": 0.4, "unit": "usd_per_1m_tokens" } },
+        { "id": "anthropic/claude-haiku-5-5", "object": "model", "created": 1, "owned_by": "anthropic", "pricing": { "input": 0.1, "output": 0.4, "unit": "usd_per_1m_tokens" } },
+        { "id": "openai/gpt-image-2", "object": "model", "created": 1, "owned_by": "openai", "pricing": { "input": 0.1, "output": 0.4, "unit": "usd_per_1m_tokens" } },
+        { "id": "bytedance/seedream-5", "object": "model", "created": 1, "owned_by": "bytedance", "pricing": { "input": 0.1, "output": 0.4, "unit": "usd_per_1m_tokens" } },
+        { "id": "bytedance/seedance-2-5", "object": "model", "created": 1, "owned_by": "bytedance", "pricing": { "input": 0.1, "output": 0.4, "unit": "usd_per_1m_tokens" } },
+        { "id": "google/nano-banana-3", "object": "model", "created": 1, "owned_by": "google", "pricing": { "input": 0.1, "output": 0.4, "unit": "usd_per_1m_tokens" } }
+      ]
+    },
+    "offers": ["perplexity/deepseek-v4.1-flash-1214", "openai/gpt-6-luna", "anthropic/claude-haiku-5-5"],
+    "leaves_out": ["openai/gpt-image-2", "bytedance/seedream-5", "bytedance/seedance-2-5", "google/nano-banana-3"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid API key provided. You can find your API key at https://console.perplexity.ai.", "type": "invalid_api_key", "code": 401 } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid API key provided. You can find your API key at https://console.perplexity.ai.", "type": "invalid_api_key", "code": 401 } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid API key provided. Ensure your API key is correct and active.", "type": "invalid_api_key", "code": 401 } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://docs.perplexity.ai/docs/orchestrator/faq",
+      "status": 401,
+      "body": { "error": { "message": "You exceeded your current quota, add credits at https://console.perplexity.ai", "type": "insufficient_quota", "code": 401 } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.perplexity.ai/docs/orchestrator/faq",
+      "status": 402,
+      "body": { "error": { "message": "The model 'perplexity/deepseek-v4.1-flash-1214' requires usage tier 2 or higher.", "type": "invalid_request_error", "code": 402 } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.perplexity.ai/docs/orchestrator/faq",
+      "status": 403,
+      "body": { "error": { "message": "Your organization's API access settings do not allow the model `perplexity/deepseek-v4.1-flash-1214`.", "type": "permission_error", "code": 403 } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.perplexity.ai/docs/orchestrator/faq",
+      "status": 404,
+      "body": { "error": { "message": "Invalid model 'perplexity/deepseek-v4.1-flash-1214'.", "type": "invalid_model", "code": 404 } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.perplexity.ai/docs/admin/rate-limits-usage-tiers",
+      "status": 429,
+      "headers": { "retry-after": "3" },
+      "body": { "error": { "message": "Request rate limit exceeded, please try again later.", "type": "rate_limit_error", "code": 429 } },
+      "trouble": "NoMore",
+      "wait": 3
+    },
+    {
+      "of": "https://docs.perplexity.ai/docs/orchestrator/faq",
+      "status": 429,
+      "body": { "error": { "message": "upstream model is overloaded, please try again later", "type": "rate_limit_error", "code": 429 } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://docs.perplexity.ai/api-reference/gateway-chat-completions-post",
+      "status": 200,
+      "body": [{ "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "perplexity/deepseek-v4.1-flash-1214", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }], "usage": null }, { "error": { "message": "the model stopped", "type": "server_error", "code": 502 } }, { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "perplexity/deepseek-v4.1-flash-1214", "choices": [{ "index": 0, "delta": {}, "finish_reason": "error" }] }, "data: [DONE]"],
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "which of its models see: its list does not say it, and its pages say it of this one"
+  ]
+}

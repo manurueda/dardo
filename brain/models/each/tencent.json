@@ -1,0 +1,69 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://github.com/Tencent-Hunyuan/Hy4-flash",
+    "https://github.com/web-infra-dev/midscene/blob/main/packages/core/src/ai-model/models/tencent-hy.ts",
+    "live 30 December"
+  ],
+  "address": "https://tokenhub-intl.tencentcloudmaas.com/v1",
+  "model": "hy4-flash",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "hy4-flash",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "thinking": { "type": "disabled" },
+      "temperature": 0.2,
+      "stream_options": { "include_usage": true }
+    },
+    "never": ["max_completion_tokens"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "hy4-flash", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "hy4-flash", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "hy4-flash", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "hy4-flash", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "hy4-flash", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 0 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": {
+    "/messages/2": { "role": "assistant", "content": "click 412 233" },
+    "/messages/3/role": "user"
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "type": "authentication_error", "code": "401002", "message": "The API Key does not exist or signature verification failed. Please check whether the API Key is correct.", "source": "gateway", "request_id": "1" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "type": "authentication_error", "code": "401002", "message": "The API Key does not exist or signature verification failed. Please check whether the API Key is correct.", "source": "gateway", "request_id": "1" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "type": "authentication_error", "code": "401001", "message": "Authentication information is missing or the authentication method is not recognized.", "source": "gateway", "request_id": "1" } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    }
+  ],
+  "not_found": [
+    "the form of its list, and the words of every refusal but a wrong key: its site opens for no program",
+    "the form of its stream: here stands that of OpenAI, which the programs of others read from it",
+    "whether each model has to be switched on first, and what it says until then"
+  ]
+}

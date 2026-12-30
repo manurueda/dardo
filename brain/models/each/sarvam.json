@@ -1,0 +1,118 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.sarvam.ai/api-reference/chat/chat-completions-v2",
+    "https://docs.sarvam.ai/api-reference/chat/models-v2",
+    "https://docs.sarvam.ai/api/getting-started/errors-troubleshooting",
+    "live 30 December"
+  ],
+  "address": "https://api.sarvam.ai/v2",
+  "model": "deepseekv4.1-flash-1214",
+  "points": "grid",
+  "asks": {
+    "path": "/v2/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "deepseekv4.1-flash-1214",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "reasoning_effort": "none",
+      "temperature": 0.2,
+      "stream_options": { "include_usage": true }
+    },
+    "never": ["max_completion_tokens", "reasoning", "thinking"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "deepseekv4.1-flash-1214", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "", "reasoning_content": null }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "deepseekv4.1-flash-1214", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "deepseekv4.1-flash-1214", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "deepseekv4.1-flash-1214", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "deepseekv4.1-flash-1214", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "deepseekv4.1-flash-1214", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 0 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": {
+    "/messages/2": { "role": "assistant", "content": "click 412 233" },
+    "/messages/3/role": "user"
+  },
+  "list": {
+    "path": "/v2/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "glm5.3-flash", "object": "model", "created": 1, "owned_by": "open-source", "supports_image_input": true, "type": "chat", "modalities": { "input": ["text", "image"], "output": ["text"] }, "endpoints": ["/v2/chat/completions"] },
+        { "id": "sarvam-105b", "object": "model", "created": 1, "owned_by": "open-source", "supports_image_input": false, "type": "chat", "modalities": { "input": ["text"], "output": ["text"] }, "endpoints": ["/v2/chat/completions"] },
+        { "id": "deepseekv4.1-flash-1214", "object": "model", "created": 1, "owned_by": "open-source", "supports_image_input": true, "type": "chat", "modalities": { "input": ["text", "image"], "output": ["text"] }, "endpoints": ["/v2/chat/completions"] },
+        { "id": "kimi-k3.1-pro", "object": "model", "created": 1, "owned_by": "open-source", "supports_image_input": true, "type": "chat", "modalities": { "input": ["text", "image", "video"], "output": ["text"] }, "endpoints": ["/v2/chat/completions"] },
+        { "id": "sarvam-prism", "object": "model", "created": 1, "owned_by": "open-source", "supports_image_input": false, "type": "decision", "modalities": { "input": ["text"], "output": ["probabilities"] }, "endpoints": ["/v2/chat/completions"] },
+        { "id": "embeddinggemma-2", "object": "model", "created": 1, "owned_by": "open-source", "supports_image_input": false, "type": "embedding", "modalities": { "input": ["text"], "output": ["embedding"] }, "endpoints": ["/v2/chat/completions"] }
+      ]
+    },
+    "offers": ["glm5.3-flash", "deepseekv4.1-flash-1214", "kimi-k3.1-pro"],
+    "leaves_out": ["sarvam-105b", "sarvam-prism", "embeddinggemma-2"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 403,
+      "body": { "error": { "message": "Invalid or missing authentication credentials", "code": "invalid_api_key_error", "request_id": "1" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 403,
+      "body": { "error": { "message": "Invalid or missing authentication credentials", "code": "invalid_api_key_error", "request_id": "1" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://docs.sarvam.ai/api/getting-started/errors-troubleshooting",
+      "status": 402,
+      "body": { "error": { "message": "No credits available.", "code": "insufficient_quota_error", "request_id": "1" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.sarvam.ai/api/getting-started/errors-troubleshooting",
+      "status": 429,
+      "body": { "error": { "message": "A seat has used up its budget.", "code": "seat_budget_exhausted_error", "request_id": "1" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.sarvam.ai/api/getting-started/errors-troubleshooting",
+      "status": 429,
+      "body": { "error": { "message": "Too many requests in one minute.", "code": "rate_limit_exceeded_error", "request_id": "1" } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://docs.sarvam.ai/api/getting-started/errors-troubleshooting",
+      "status": 429,
+      "body": { "error": { "message": "The model has too much to do.", "code": "model_rate_limit_exceeded_error", "request_id": "1" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://docs.sarvam.ai/api-reference/chat/chat-completions-v2",
+      "status": 404,
+      "body": { "error": { "message": "Model deepseekv4.1-flash-1214 is not there.", "code": "not_found_error", "request_id": "1" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.sarvam.ai/api/getting-started/errors-troubleshooting",
+      "status": 502,
+      "body": { "error": { "message": "The model does not answer.", "code": "model_call_failed", "request_id": "1" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://docs.sarvam.ai/api/getting-started/errors-troubleshooting",
+      "status": 503,
+      "body": { "error": { "message": "The model has too much to do.", "code": "model_overloaded", "request_id": "1" } },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": []
+}
