@@ -95,9 +95,9 @@
       "trouble": "NoModel"
     },
     {
-      "of": "https://platform.stepfun.ai/docs/en/api-reference/error-codes",
+      "of": "https://github.com/BelugaRex/ac-ust/blob/HEAD/docs/stepfun-451-evidence.md",
       "status": 451,
-      "body": { "error": { "message": "The request or response content failed review", "type": null } },
+      "body": { "error": { "message": "The content you provided or machine outputted is blocked.", "type": "censorship_blocked" } },
       "trouble": null,
       "told": "The model gave no answer to that."
     },
