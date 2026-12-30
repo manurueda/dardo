@@ -18,6 +18,7 @@ use dardo_lines::{
 };
 use dardo_planner::{Ended, How, Obstacle, line_on};
 use dardo_text::text::prefix;
+use futures_util::future::LocalBoxFuture;
 use regex::Regex;
 use tokio::time::{Instant, sleep};
 
@@ -711,9 +712,10 @@ impl<'a> Doer<'a> {
         }
     }
 
-    fn act(&mut self, line: &str) -> impl Future<Output = Outcome> {
+    /// In a box: whatever waits around it would carry the room that a line needs.
+    fn act<'b>(&'b mut self, line: &'b str) -> LocalBoxFuture<'b, Outcome> {
         self.took_a_tool = true;
-        self.act_as(line, None)
+        Box::pin(self.act_as(line, None))
     }
 
     /// `instead`: what runs for that line, in pixels, when nobody but Dardo can work it out.
