@@ -181,6 +181,10 @@ pub fn hears(place: &Workplace, sign: &RepeatSign) -> Result<(), String> {
     if !place.terms.ours {
         return Err(NOT_OURS.into());
     }
+    let sign = &RepeatSign {
+        name: sign.name.as_deref().map(|name| on_one_line(name, LONG)),
+        ..sign.clone()
+    };
     let told = place.services.repeats().change(|all| all.hears(sign, now()));
     if let Some(one) = told {
         let (says, app) = (&place.texts().repeats, one.wish.app.as_deref());

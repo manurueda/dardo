@@ -7,7 +7,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 
-use dardo_app::{Guard, Running};
+use dardo_app::{Guard, Running, TellSign};
 use dardo_eyes::{Eyes, Options, Seen, Sight};
 use dardo_hands::{
     Hands, Itself, Layout, MacWorkspace, Quartz, Runner, Stops, Stroke, Takeover, Tap, Tell, Tolerance, at_work,
@@ -15,7 +15,7 @@ use dardo_hands::{
 };
 use dardo_kernel::job::off_thread;
 use dardo_lines::itself::Part;
-use dardo_protocol::ends::{Sign, Works};
+use dardo_protocol::ends::Works;
 use dardo_system::{Awake, Desk, Internet, OwnWindows, Programs, Window, tidy_after};
 use dardo_ui::Asked;
 use dardo_voice::{Access, Permission};
@@ -129,7 +129,7 @@ impl dardo_app::Mac for Mac {
         off_thread(move || tidy_after(|| at_work(&*desk, &Programs, &of))).boxed_local()
     }
 
-    fn follow(&self, thing: &str, tell: Box<dyn Fn(Sign, bool) + Send + Sync>) -> Running {
+    fn follow(&self, thing: &str, tell: TellSign) -> Running {
         Box::new(follow(self.desk.clone(), Arc::new(Programs), thing, tell))
     }
 

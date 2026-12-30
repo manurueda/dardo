@@ -883,9 +883,10 @@
       "properties": {
         "id": {"type": "string"},
         "sign": {"enum": ["well", "badly", "stopped", "over", "rests", "moves", "still", "silent", "lost"]},
-        "behind": {"type": "boolean", "description": "Only with over and rests, and true: a tab in front of it hides it, so a picture of its app would show something else. The brain tells the user then without a look."}
+        "behind": {"type": "boolean", "description": "Only with over and rests, and true: a tab in front of it hides it, so a picture of its app would show something else. The brain tells the user then without a look."},
+        "name": {"type": "string", "description": "Only with well, and only of a download: what its file is called now. A browser can name it only at its end. The brain shows it to the user, and gives it to no model."}
       },
-      "examples": [{"id": "r_2", "sign": "well"}, {"id": "r_3", "sign": "rests"}, {"id": "r_3", "sign": "rests", "behind": true}]
+      "examples": [{"id": "r_2", "sign": "well", "name": "report.pdf"}, {"id": "r_3", "sign": "rests"}, {"id": "r_3", "sign": "rests", "behind": true}]
     },
     "KnowOffer": {
       "x-events": ["know.offer"], "x-direction": "brain-to-client",

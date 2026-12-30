@@ -22,6 +22,7 @@ fn sign(id: &str, sign: Sign) -> RepeatSign {
         id: id.into(),
         sign,
         behind: false,
+        name: None,
     }
 }
 
@@ -43,7 +44,7 @@ impl World {
     }
 
     async fn signs(&self, thing: &str, sign: Sign) {
-        self.mac.signs(thing, sign, false);
+        self.mac.signs(thing, sign, false, None);
         settle().await;
     }
 
@@ -65,13 +66,21 @@ async fn what_they_wait_for_is_followed_and_the_brain_hears_of_it() {
     assert_eq!(world.mac.follows(), ["film", "tests"]);
     world.signs("tests", Sign::Badly).await;
     assert_eq!(world.heard_signs(), [sign("r_1", Sign::Badly)]);
-    world.mac.signs("film", Sign::Over, true);
+    world.mac.signs("film", Sign::Over, true, None);
     settle().await;
     let behind = RepeatSign {
         behind: true,
         ..sign("r_0", Sign::Over)
     };
     assert_eq!(world.heard_signs(), [behind]);
+    // Its browser has given it a name only now.
+    world.mac.signs("film", Sign::Well, false, Some("film.mp4"));
+    settle().await;
+    let named = RepeatSign {
+        name: Some("film.mp4".into()),
+        ..sign("r_0", Sign::Well)
+    };
+    assert_eq!(world.heard_signs(), [named]);
     // It has told them of one, and the other is followed as before.
     world.waits(&["film"]).await;
     assert_eq!(world.mac.follows(), ["film"]);

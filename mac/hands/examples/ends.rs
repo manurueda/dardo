@@ -56,7 +56,7 @@ fn main() {
             one.name
         ));
         let told = told.clone();
-        let tell = move |sign, is_behind| {
+        let tell = move |sign, is_behind, _| {
             let _ = told.send((n, sign, is_behind));
         };
         follows.push(follow(desk.clone(), Arc::new(Programs), &one.thing, tell));

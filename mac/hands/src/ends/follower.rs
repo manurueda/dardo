@@ -30,19 +30,20 @@ impl Drop for Follows {
     }
 }
 
-/// `tell` hears what happens there, and whether another tab hides it by then.
+/// `tell` hears what happens there, whether another tab hides it by then, and
+/// of a download that is whole what its file is called now.
 pub fn follow(
     desk: Arc<dyn Desk>,
     runs: Arc<dyn Runs>,
     thing: &str,
-    tell: impl Fn(Sign, bool) + Send + Sync + 'static,
+    tell: impl Fn(Sign, bool, Option<String>) + Send + Sync + 'static,
 ) -> Follows {
     let is_dropped = Arc::new(AtomicBool::new(false));
     let follows = Follows(is_dropped.clone());
     let tell = Arc::new(tell);
     // Another version of Dardo may have written that down.
     let Ok(thing) = thing.parse::<Thing>() else {
-        tell(Sign::Lost, false);
+        tell(Sign::Lost, false, None);
         return follows;
     };
     let told = tell.clone();
@@ -57,7 +58,7 @@ pub fn follow(
         while !is_dropped.load(Ordering::Relaxed) {
             // The clock of `Instant` stands still while the Mac sleeps.
             if let Some((sign, is_behind)) = tidy_after(|| follower.looks(began.elapsed().as_secs_f64())) {
-                told(sign, is_behind);
+                told(sign, is_behind, follower.name());
             }
             if follower.follow.is_through() {
                 return;
@@ -66,7 +67,7 @@ pub fn follow(
         }
     };
     if thread::Builder::new().name("ends".into()).spawn(work).is_err() {
-        tell(Sign::Lost, false);
+        tell(Sign::Lost, false, None);
     }
     follows
 }
@@ -138,6 +139,14 @@ impl<'a> Follower<'a> {
         // The next program of a line can end as well.
         self.listens();
         Some((self.follow.sees(seen, now)?, is_behind))
+    }
+
+    /// Of a download that is whole, what it is called.
+    pub(super) fn name(&self) -> Option<String> {
+        match &self.what {
+            What::File { file, .. } => file.name().map(str::to_owned),
+            What::Line(..) | What::Program { .. } | What::Tab { .. } => None,
+        }
     }
 
     fn rests(&mut self) {
