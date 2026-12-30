@@ -123,10 +123,10 @@ async fn what_they_ask_for_there_is_done_as_it_is_in_front_of_them() {
     }
 }
 
-/// "Look every minute", and "leave that about every minute".
+/// "Every minute", and then no more of it.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_goes_on_by_itself_begins_and_ends_there_too() {
-    let begins = "every 60 look \"See whether the plan says carrot\" until \"The plan says carrot\"\nDONE I look.";
+    let begins = "every 60 tell \"Look at the plan\"\nDONE I tell you.";
     let kept = ScriptedModel::new([begins, "repeat r_1 stop\nDONE No more."]);
     let can = json!({"capabilities": ["ax.query", "ax.at", "ax.focus", "repeats"]});
     let (world, planner) = in_the_chat(can, &[]).await;
@@ -134,12 +134,12 @@ async fn what_goes_on_by_itself_begins_and_ends_there_too() {
     world.app.show_screen();
     let goes_on = || world.services.repeats.read(|all| all.all().len());
     for (says, are) in [
-        ("look every minute whether the plan says carrot, and tell me", 1),
+        ("tell me every minute to look at the plan", 1),
         ("no more of that about every minute", 0),
     ] {
         world.types(says, false).await;
         sleep(Duration::from_secs(5)).await;
-        assert_eq!(goes_on(), are, "{says}");
+        assert_eq!(goes_on(), are, "{says}: {}", kept.prompt(kept.turns() - 1));
     }
     assert_eq!((kept.turns(), planner.turns()), (2, 0));
     assert!(world.app.heard("error").is_empty());
