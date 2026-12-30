@@ -195,6 +195,10 @@ fn meant(words: &str) -> Option<Meant> {
     if words.contains(BLIND) {
         return Some(Meant::Pictures);
     }
+    // They have the model, and this program is too old for it. Its own words say what helps.
+    if words.contains("or newer is required") {
+        return None;
+    }
     if let Some(meant) = Meant::of(None, words) {
         return Some(meant);
     }
