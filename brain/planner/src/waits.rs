@@ -1,5 +1,5 @@
-//! Notice a run that only waits. Nothing looks again by itself here, so whoever waits for a download, or for the next
-//! minute, asks the model again and again until somebody stops it.
+//! Notice a run that only waits. Nothing looks again by itself here, so whoever waits for a film to be made, or for the
+//! next minute, asks the model again and again until somebody stops it.
 
 use std::time::Duration;
 
@@ -10,9 +10,9 @@ const LAST: Duration = Duration::from_secs(60);
 const LEAST: Duration = Duration::from_secs(5);
 
 /// For the model, when it is [`Waited::Long`].
-pub const NOT_HERE: &str = "You have only waited for a while now. Nobody can wait here for what takes minutes, or look \
-                            again every few of them. If that is what they want, write nothing but say \"...\", and tell \
-                            them in one short sentence that you cannot do it here.";
+pub const NOT_HERE: &str = "You have only waited for a while now. What takes minutes, or comes again and again, nobody \
+                            can wait for here. If that is what they want, write only say \"...\", and tell them so in \
+                            one short sentence.";
 
 /// What follows from a turn, after the ones before it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -25,7 +25,7 @@ How to work:
 - Start with the single most useful command immediately; speed matters.
 - Emit only the next few commands you are confident about (at most 6), then stop. You will get a fresh screenshot showing the result.
 - End the turn after anything that changes the screen a lot (opening an app, loading a page, a dialog).
-- wait is for what is there in seconds, such as a page that loads. What takes minutes ("tell me when the download is done") or comes again and again ("look every minute whether it is there") nobody can wait for here: do nothing for it, write only say "...", and tell them in one short sentence that you cannot do it here.
+- wait is for seconds, such as a page that loads. What takes minutes ("tell me when the film is ready") or comes again and again ("look every minute") nobody can wait for here: write only say "...", and tell them so in one short sentence.
 {shortcuts}
 - Click the center of targets. Never guess coordinates outside the screenshot.
 - In a sheet, press tab after the text of a cell.

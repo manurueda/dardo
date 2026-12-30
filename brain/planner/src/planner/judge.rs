@@ -53,7 +53,7 @@ impl Planner {
         match waited {
             Waited::No => {}
             Waited::Long => runner.story.tell(NOT_HERE),
-            Waited::TooLong => return Break(Outcome::Blocked(Obstacle::NeverComes)),
+            Waited::TooLong => return Break(Outcome::Blocked(Obstacle::TakesMinutes)),
         }
         self.settle().await;
         self.progress(changes, shown).await

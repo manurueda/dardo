@@ -1390,6 +1390,8 @@ broke = "Something broke, so I stopped."
 unverified = "I could not confirm that it is done."
 # "claim" is what the model said of it.
 not_verified = "Not verified: {claim}"
+# They want to hear of something that takes minutes, and this model cannot look again later.
+takes_minutes = "I cannot wait that long here, so I stopped."
 
 no_answer = "The model gave no answer to that. Try saying it another way."
 # "cause" is what the program of the model says, mostly in English.

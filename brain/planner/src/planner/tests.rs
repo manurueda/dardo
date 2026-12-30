@@ -83,7 +83,7 @@ async fn a_task_in_one_turn() {
     );
 }
 
-/// "Tell me when the download is done", where nothing looks again by itself: the model was asked anew every ten seconds
+/// "Tell me when the film is ready", where nothing looks again by itself: the model was asked anew every ten seconds
 /// until somebody stopped it. A page may take its time.
 #[tokio::test(start_paused = true)]
 async fn what_takes_minutes_is_not_waited_for_in_circles() {
@@ -96,7 +96,7 @@ async fn what_takes_minutes_is_not_waited_for_in_circles() {
     };
     let waits = |times| repeat_n("wait 10000\n", times);
     let ended = run(patient(), once(CLICK).chain(waits(40))).await;
-    assert_eq!(ended.outcome, Outcome::Blocked(Obstacle::NeverComes));
+    assert_eq!(ended.outcome, Outcome::Blocked(Obstacle::TakesMinutes));
     assert_eq!(ended.model.turns(), 7);
     let is_told = |n: &usize| ended.prompt(*n).contains(NOT_HERE);
     assert_eq!((1..=7).filter(is_told).collect::<Vec<_>>(), [4], "once");
