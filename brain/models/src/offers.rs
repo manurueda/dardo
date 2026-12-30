@@ -578,6 +578,9 @@ mod tests {
         let asked = &server.requests()[0];
         assert_eq!(asked.path, "/v1/models?pageSize=1000");
         assert_eq!(asked.header("x-goog-api-key"), Some("k-g"));
+        // It gives 50 a page to whoever says nothing.
+        let (_, merge) = found("merge-gateway", answer(MODELS), &keys).await;
+        assert_eq!(merge.requests()[0].path, "/v1/models?limit=500");
     }
 
     #[tokio::test]
