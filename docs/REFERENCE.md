@@ -268,8 +268,9 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   a link. No model gets those addresses, and no log has them.
 - Your Mac judges which steps are risky, unless you name a model for that (`decider`).
 - Settings and memory are files that only you can read, in `~/Library/Application Support/Dardo`.
-  `knows.md` has all that Dardo knows, and you can write in it, too. An older version of Dardo finds the
-  same in `memory.json`. The history is in no file, unless you turn on the record below.
+  `knows.md` has all that Dardo knows, and you can write in it, too. An older version of Dardo reads
+  `memory.json`, which has all of your sentences, and of the rest as much as that version can keep. The
+  history is in no file, unless you turn on the record below.
 - `diary.txt` in that folder says what happened when something did not work. Of your words it
   has only how many letters they had.
 - What goes on by itself is in `~/.dardo/repeats.json`, which only you can read, so that it still does after
