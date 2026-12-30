@@ -45,6 +45,36 @@ open_system_settings = "Avaa Järjestelmäasetukset"
 # en: Restart Dardo
 restart = "Avaa Dardo uudelleen"
 
+# en: Where are you using Dardo?
+where_used = "Missä käytät Dardoa?"
+# en: At home
+at_home = "Kotona"
+# en: Always listening
+hears_always = "Kuuntelee aina"
+# en: Around people
+around_people = "Muiden seurassa"
+# en: Hold {drawn_keys} to talk
+hears_held = "Pidä {drawn_keys} painettuna ja puhu"
+
+# en: Hold {keys} to talk
+hold_to_talk = "Pidä {keys} painettuna ja puhu"
+# en: Hold
+hold = "Pidä pohjassa"
+# en: Speak
+speak = "Puhu"
+# en: Let go
+let_go = "Vapauta"
+# en: Hold {keys}, speak, let go
+how_to_hold = "Pidä {keys} painettuna, puhu ja vapauta"
+# en: Continue
+go_on = "Jatka"
+# en: Notes
+notes = "Muistiinpanot"
+# en: Shopping list
+note_shopping = "Ostoslista"
+# en: Call Nora
+note_call = "Soita Noralle"
+
 [menu_box]
 # en: Starting
 starting = "Käynnistyy"
@@ -526,6 +556,9 @@ voice = "äänesi"
 # en: what you asked before
 asked_before = "aiemmat pyyntösi"
 
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "Dardo kuuntelee vain silloin, kun pidät {keys} painettuna. Se käyttää tilaustasi ja lähettää Claudelle nämä: {what}. Äänesi pysyy tässä Macissa."
+
 [window]
 # en: Pages
 pages = "Sivut"
@@ -580,7 +613,7 @@ when_it_listens = "Milloin se kuuntelee"
 # en: All the time
 all_the_time = "Koko ajan"
 # en: While I hold the keys
-while_i_hold = "Kun painan näppäimiä"
+while_i_hold = "Kun pidän näppäimiä painettuina"
 # en: Microphone
 microphone = "Mikrofoni"
 # en: System default
@@ -1806,9 +1839,11 @@ broke = "Jokin meni rikki, joten lopetin."
 unverified = "En voinut varmistaa, että se on tehty."
 # en: Not verified: {claim}
 not_verified = "Varmistamatta: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "En voi odottaa tässä niin kauan, joten lopetin."
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "Malli ei vastannut siihen. Yritä sanoa se toisin."
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "Malli ei vastannut siihen. Syynä voi olla sanamuoto tai jokin näytölläsi näkyvä asia: yritä toisella tavalla."
 # en: The model failed: {cause}
 model_failed = "Mallissa tapahtui virhe: {cause}"
 # en: Check your key for this service.
@@ -1891,6 +1926,12 @@ only_a_script = "Tämä malli vain toistaa käsikirjoitusta"
 did_not_work = "Se ei onnistunut"
 # en: That has been closed since
 is_closed = "Se on suljettu sillä välin"
+# en: Repeat
+repeat = "Uudelleen"
+# en: Another AI
+another_ai = "Toinen tekoäly"
+# en: Open settings
+open_settings = "Avaa asetukset"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1972,6 +2013,18 @@ get_one = "Kirjoita {command} päätteeseen, niin saat sopivan mallin."
 which_model = "{name}: mikä malli? Valitse yksi."
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "{name} ei kerro, mitä malleja sinulla on siellä. Kirjoita itse mallin nimi."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "{model} vastaa sinulle vasta, kun olet ottanut sen käyttöön palvelussa {name}."
+# en: Switch it on here: {page}
+switch_on = "Ota se käyttöön täällä: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "Ohjelmassa {name} ei ole mallia {model}, tai sitä ei ole ladattu muistiin."
+# en: Load one there that does.
+load_one = "Lataa sinne malli, joka ymmärtää kuvia."
+# en: {model} needs more memory than {name} has free.
+no_memory = "{model} vaatii enemmän muistia kuin ohjelmalla {name} on vapaana."
+# en: Close other programs, or take a smaller model.
+free_memory = "Sulje muita ohjelmia tai valitse pienempi malli."
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} vaatii osoitteen, esimerkiksi {example} tai vastaavan."
@@ -2225,8 +2278,12 @@ stop.first = "kun se työskentelee"
 # en: leaves all that it is doing
 stop.does = "jättää kesken kaiken, mitä on tekemässä"
 
-# en: Control twice
-hold_them.says = "Ctrl kahdesti"
+# en: Control
+hold_them.says = "Ctrl"
+# en: held while you talk
+hold_them.first = "painettuna puhumisen ajan"
+# en: it hears nothing else
+hold_them.does = "se ei kuule mitään muuta"
 
 # en: in its countdown, or when it asks
 cancel.first = "lähtölaskennassa tai kun se kysyy"
@@ -2479,8 +2536,8 @@ only_what_you_say.does = "Se muistaa vain sen, mitä itse kerrot sille"
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "Se ei koskaan säilytä salasanoja, koodeja, avaimia eikä korttitietoja"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "Muisti on tiedostossa Macissasi ja lähtee Claudelle pyyntöjesi mukana"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "Muisti on tiedostossa Macissasi ja lähtee tekoälylle pyyntöjesi mukana"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "Se, mitä se muistaa, ei anna lupaa mihinkään: ennen maksua se kysyy silti"

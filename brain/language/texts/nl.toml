@@ -45,6 +45,36 @@ open_system_settings = "Open Systeeminstellingen"
 # en: Restart Dardo
 restart = "Herstart Dardo"
 
+# en: Where are you using Dardo?
+where_used = "Waar gebruik je Dardo?"
+# en: At home
+at_home = "Thuis"
+# en: Always listening
+hears_always = "Luistert altijd"
+# en: Around people
+around_people = "Met mensen om je heen"
+# en: Hold {drawn_keys} to talk
+hears_held = "Houd {drawn_keys} ingedrukt en praat"
+
+# en: Hold {keys} to talk
+hold_to_talk = "Houd {keys} ingedrukt om te praten"
+# en: Hold
+hold = "Houd vast"
+# en: Speak
+speak = "Praat"
+# en: Let go
+let_go = "Laat los"
+# en: Hold {keys}, speak, let go
+how_to_hold = "Houd {keys} ingedrukt, praat en laat los"
+# en: Continue
+go_on = "Ga door"
+# en: Notes
+notes = "Notities"
+# en: Shopping list
+note_shopping = "Boodschappen"
+# en: Call Nora
+note_call = "Nora bellen"
+
 [menu_box]
 # en: Starting
 starting = "Start op"
@@ -526,6 +556,9 @@ voice = "je stem"
 # en: what you asked before
 asked_before = "wat je eerder hebt gevraagd"
 
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "Dardo luistert alleen zolang je {keys} ingedrukt houdt. Hij stuurt {what} naar Claude, via je abonnement. Je stem blijft op deze Mac."
+
 [window]
 # en: Pages
 pages = "Pagina’s"
@@ -580,7 +613,7 @@ when_it_listens = "Wanneer hij luistert"
 # en: All the time
 all_the_time = "Altijd"
 # en: While I hold the keys
-while_i_hold = "Zolang ik de toetsen indruk"
+while_i_hold = "Zolang ik de toetsen vasthoud"
 # en: Microphone
 microphone = "Microfoon"
 # en: System default
@@ -1806,9 +1839,11 @@ broke = "Er ging iets mis, dus ik ben gestopt."
 unverified = "Ik kon niet bevestigen dat het klaar is."
 # en: Not verified: {claim}
 not_verified = "Niet bevestigd: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "Zo lang kan ik hier niet wachten, dus ik ben gestopt."
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "Het model gaf daar geen antwoord op. Probeer het anders te zeggen."
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "Het model gaf daar geen antwoord op. Dat kan aan de formulering liggen, of aan iets op je scherm: probeer het op een andere manier."
 # en: The model failed: {cause}
 model_failed = "Er ging iets mis met het model: {cause}"
 # en: Check your key for this service.
@@ -1891,6 +1926,12 @@ only_a_script = "Dit model speelt alleen een script af"
 did_not_work = "Dat is niet gelukt"
 # en: That has been closed since
 is_closed = "Dat is intussen gesloten"
+# en: Repeat
+repeat = "Opnieuw"
+# en: Another AI
+another_ai = "Andere AI"
+# en: Open settings
+open_settings = "Open instellingen"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1972,6 +2013,18 @@ get_one = "Typ {command} in de terminal om zo’n model te krijgen."
 which_model = "Welk model van {name}? Kies er een."
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "{name} zegt niet welke modellen je daar hebt. Typ zelf de naam van een model."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "{model} antwoordt je pas als je het bij {name} hebt geactiveerd."
+# en: Switch it on here: {page}
+switch_on = "Activeer het hier: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name} heeft het model {model} niet, of het is niet geladen."
+# en: Load one there that does.
+load_one = "Laad daar een model dat wel afbeeldingen kan zien."
+# en: {model} needs more memory than {name} has free.
+no_memory = "{model} heeft meer geheugen nodig dan {name} vrij heeft."
+# en: Close other programs, or take a smaller model.
+free_memory = "Sluit andere programma’s af, of kies een kleiner model."
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "Voor {name} heb je een adres zoals {example} nodig."
@@ -2229,10 +2282,10 @@ stop.does = "houdt op met alles waar hij mee bezig is"
 # en: Stop
 stop.hears = "Stop"
 
-# en: Control twice
-hold_them.says = "Twee keer Control"
-# en: and hold while you talk
-hold_them.first = "en vasthouden terwijl je praat"
+# en: Control
+hold_them.says = "Control"
+# en: held while you talk
+hold_them.first = "ingedrukt houden terwijl je praat"
 # en: it hears nothing else
 hold_them.does = "hij hoort niets anders"
 

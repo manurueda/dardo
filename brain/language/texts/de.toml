@@ -46,6 +46,36 @@ open_system_settings = "Systemeinstellungen öffnen"
 # en: Restart Dardo
 restart = "Dardo neu starten"
 
+# en: Where are you using Dardo?
+where_used = "Wo benutzt du Dardo?"
+# en: At home
+at_home = "Zu Hause"
+# en: Always listening
+hears_always = "Hört immer zu"
+# en: Around people
+around_people = "Unter Leuten"
+# en: Hold {drawn_keys} to talk
+hears_held = "Zum Sprechen {drawn_keys} halten"
+
+# en: Hold {keys} to talk
+hold_to_talk = "Zum Sprechen {keys} gedrückt halten"
+# en: Hold
+hold = "Halten"
+# en: Speak
+speak = "Sprechen"
+# en: Let go
+let_go = "Loslassen"
+# en: Hold {keys}, speak, let go
+how_to_hold = "{keys} gedrückt halten, sprechen, loslassen"
+# en: Continue
+go_on = "Weiter"
+# en: Notes
+notes = "Notizen"
+# en: Shopping list
+note_shopping = "Einkaufsliste"
+# en: Call Nora
+note_call = "Nora anrufen"
+
 [menu_box]
 # en: Starting
 starting = "Startet"
@@ -526,6 +556,9 @@ text_in_it = "den Text darauf"
 voice = "deine Stimme"
 # en: what you asked before
 asked_before = "deine früheren Aufträge"
+
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "Dardo hört nur zu, solange du {keys} gedrückt hältst. Er sendet {what} an Claude, über dein Abo. Deine Stimme bleibt auf diesem Mac."
 
 [window]
 # en: Pages
@@ -1807,9 +1840,11 @@ broke = "Etwas ist schiefgegangen, deshalb habe ich aufgehört."
 unverified = "Ich konnte nicht bestätigen, dass es erledigt ist."
 # en: Not verified: {claim}
 not_verified = "Nicht bestätigt: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "So lange kann ich hier nicht warten, deshalb habe ich aufgehört."
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "Das Modell hat darauf nicht geantwortet. Versuch, es anders zu sagen."
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "Das Modell hat darauf nicht geantwortet. Das kann an der Formulierung liegen oder an etwas auf deinem Bildschirm: Versuch es anders."
 # en: The model failed: {cause}
 model_failed = "Beim Modell ist etwas schiefgegangen: {cause}"
 # en: Check your key for this service.
@@ -1892,6 +1927,12 @@ only_a_script = "Dieses Modell spielt nur ein Skript ab"
 did_not_work = "Das hat nicht geklappt"
 # en: That has been closed since
 is_closed = "Das wurde inzwischen geschlossen"
+# en: Repeat
+repeat = "Wiederholen"
+# en: Another AI
+another_ai = "Andere KI"
+# en: Open settings
+open_settings = "Einstellungen öffnen"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1973,6 +2014,18 @@ get_one = "Tippe {command} im Terminal ein, um ein passendes Modell zu bekommen.
 which_model = "Welches Modell von {name}? Wähl eins aus."
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "{name} sagt nicht, welche Modelle du dort hast. Gib den Namen eines Modells ein."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "{model} antwortet dir erst, wenn du es bei {name} aktiviert hast."
+# en: Switch it on here: {page}
+switch_on = "Aktiviere es hier: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name} hat das Modell {model} nicht, oder es ist nicht geladen."
+# en: Load one there that does.
+load_one = "Lade dort eins, das Bilder sehen kann."
+# en: {model} needs more memory than {name} has free.
+no_memory = "{model} braucht mehr Arbeitsspeicher, als {name} frei hat."
+# en: Close other programs, or take a smaller model.
+free_memory = "Beende andere Programme, oder wähl ein kleineres Modell."
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "Für {name} brauchst du eine Adresse, die wie {example} aussieht."
@@ -2230,9 +2283,9 @@ stop.does = "hört mit allem auf, was er gerade tut"
 # en: Stop
 stop.hears = "Stopp"
 
-# en: Control twice
-hold_them.says = "Zweimal Control"
-# en: and hold while you talk
+# en: Control
+hold_them.says = "Control"
+# en: held while you talk
 hold_them.first = "beim Reden gedrückt halten"
 # en: it hears nothing else
 hold_them.does = "er hört nur das"

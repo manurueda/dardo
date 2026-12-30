@@ -45,6 +45,36 @@ open_system_settings = "Åbn Systemindstillinger"
 # en: Restart Dardo
 restart = "Genstart Dardo"
 
+# en: Where are you using Dardo?
+where_used = "Hvor bruger du Dardo?"
+# en: At home
+at_home = "Hjemme"
+# en: Always listening
+hears_always = "Lytter altid"
+# en: Around people
+around_people = "Blandt andre mennesker"
+# en: Hold {drawn_keys} to talk
+hears_held = "Hold {drawn_keys} nede for at tale"
+
+# en: Hold {keys} to talk
+hold_to_talk = "Hold {keys} nede for at tale"
+# en: Hold
+hold = "Hold nede"
+# en: Speak
+speak = "Tal"
+# en: Let go
+let_go = "Slip"
+# en: Hold {keys}, speak, let go
+how_to_hold = "Hold {keys} nede, tal, slip"
+# en: Continue
+go_on = "Fortsæt"
+# en: Notes
+notes = "Noter"
+# en: Shopping list
+note_shopping = "Indkøbsliste"
+# en: Call Nora
+note_call = "Ring til Nora"
+
 [menu_box]
 # en: Starting
 starting = "Starter"
@@ -525,6 +555,9 @@ text_in_it = "teksten på den"
 voice = "din stemme"
 # en: what you asked before
 asked_before = "det, du har bedt om før"
+
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "Dardo lytter kun, mens du holder {keys} nede. Den sender {what} til Claude via dit abonnement. Din stemme bliver på denne Mac."
 
 [window]
 # en: Pages
@@ -1806,9 +1839,11 @@ broke = "Noget gik galt, så jeg stoppede."
 unverified = "Jeg kunne ikke bekræfte, at det er klaret."
 # en: Not verified: {claim}
 not_verified = "Ikke bekræftet: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "Jeg kan ikke vente så længe her, så jeg stoppede."
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "Modellen svarede ikke på det. Prøv at sige det på en anden måde."
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "Modellen svarede ikke på det. Det kan skyldes formuleringen eller noget på din skærm: Prøv på en anden måde."
 # en: The model failed: {cause}
 model_failed = "Der gik noget galt med modellen: {cause}"
 # en: Check your key for this service.
@@ -1891,6 +1926,12 @@ only_a_script = "Denne model afspiller kun et script"
 did_not_work = "Det lykkedes ikke"
 # en: That has been closed since
 is_closed = "Det er blevet lukket i mellemtiden"
+# en: Repeat
+repeat = "Prøv igen"
+# en: Another AI
+another_ai = "Anden AI"
+# en: Open settings
+open_settings = "Åbn indstillinger"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1972,6 +2013,18 @@ get_one = "Skriv {command} i terminalen for at hente sådan en model."
 which_model = "Hvilken model fra {name}? Vælg en."
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "{name} siger ikke, hvilke modeller du har der. Skriv selv navnet på en."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "{model} svarer dig først, når du har aktiveret den hos {name}."
+# en: Switch it on here: {page}
+switch_on = "Det gør du her: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name} har ikke modellen {model}, eller også er den ikke indlæst."
+# en: Load one there that does.
+load_one = "Indlæs sådan en model dér."
+# en: {model} needs more memory than {name} has free.
+no_memory = "{model} kræver mere hukommelse, end {name} har ledig."
+# en: Close other programs, or take a smaller model.
+free_memory = "Luk andre programmer, eller vælg en mindre model."
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} kræver en adresse som {example} eller lignende."
@@ -2225,8 +2278,12 @@ stop.first = "mens den arbejder"
 # en: leaves all that it is doing
 stop.does = "stopper alt, hvad den er i gang med"
 
-# en: Control twice
-hold_them.says = "Ctrl to gange"
+# en: Control
+hold_them.says = "Ctrl"
+# en: held while you talk
+hold_them.first = "holdt nede, mens du taler"
+# en: it hears nothing else
+hold_them.does = "den hører ikke andet"
 
 # en: in its countdown, or when it asks
 cancel.first = "når den tæller ned eller spørger"
@@ -2479,8 +2536,8 @@ only_what_you_say.does = "Den husker kun det, du selv fortæller den"
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "Den husker aldrig en adgangskode, en kode, en nøgle eller et betalingskort"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "Det ligger i en fil på din Mac og sendes til Claude sammen med det, du beder om"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "Det ligger i en fil på din Mac og sendes til AI’en sammen med det, du beder om"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "Det, den husker, giver den ikke lov til noget: Før den betaler, spørger den stadig"

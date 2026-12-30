@@ -45,6 +45,36 @@ open_system_settings = "Obre la configuració del sistema"
 # en: Restart Dardo
 restart = "Reinicia el Dardo"
 
+# en: Where are you using Dardo?
+where_used = "On fas servir el Dardo?"
+# en: At home
+at_home = "A casa"
+# en: Always listening
+hears_always = "T’escolta sempre"
+# en: Around people
+around_people = "Amb gent al voltant"
+# en: Hold {drawn_keys} to talk
+hears_held = "Mantén premut {drawn_keys} per parlar"
+
+# en: Hold {keys} to talk
+hold_to_talk = "Mantén premut {keys} per parlar"
+# en: Hold
+hold = "Mantén premut"
+# en: Speak
+speak = "Parla"
+# en: Let go
+let_go = "Deixa anar"
+# en: Hold {keys}, speak, let go
+how_to_hold = "Mantén premut {keys}, parla i deixa anar"
+# en: Continue
+go_on = "Continua"
+# en: Notes
+notes = "Notes"
+# en: Shopping list
+note_shopping = "Llista de la compra"
+# en: Call Nora
+note_call = "Trucar a la Nora"
+
 [menu_box]
 # en: Starting
 starting = "S’està iniciant"
@@ -525,6 +555,9 @@ text_in_it = "el text que hi ha"
 voice = "la teva veu"
 # en: what you asked before
 asked_before = "el que has demanat abans"
+
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "El Dardo només t’escolta mentre mantens premut {keys}. Envia al Claude, amb la teva subscripció, {what}. La teva veu es queda en aquest Mac."
 
 [window]
 # en: Pages
@@ -1828,9 +1861,11 @@ broke = "Alguna cosa ha fallat, així que m’he aturat."
 unverified = "No he pogut comprovar que estigui fet."
 # en: Not verified: {claim}
 not_verified = "Sense comprovar: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "Aquí no puc esperar tant, així que m’he aturat."
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "El model no hi ha respost res. Prova de dir-ho d’una altra manera."
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "El model no hi ha respost res. Pot ser per les paraules o per alguna cosa que hi ha a la teva pantalla: prova-ho d’una altra manera."
 # en: The model failed: {cause}
 model_failed = "El model ha fallat: {cause}"
 # en: Check your key for this service.
@@ -1913,6 +1948,12 @@ only_a_script = "Aquest model només repeteix un script"
 did_not_work = "No ha funcionat"
 # en: That has been closed since
 is_closed = "Això ja s’ha tancat"
+# en: Repeat
+repeat = "Repeteix"
+# en: Another AI
+another_ai = "Una altra IA"
+# en: Open settings
+open_settings = "Obre la configuració"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1994,6 +2035,18 @@ get_one = "Per aconseguir-ne un, escriu {command} en un terminal."
 which_model = "Quin model vols fer servir amb {name}? Tria’n un."
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "{name} no diu quins models hi tens. Escriu el nom d’un d’ells."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "{model} no et respondrà fins que l’activis a {name}."
+# en: Switch it on here: {page}
+switch_on = "Activa’l aquí: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name} no té el model {model}, o no l’ha carregat."
+# en: Load one there that does.
+load_one = "Carrega-hi un model que accepti imatges."
+# en: {model} needs more memory than {name} has free.
+no_memory = "{model} necessita més memòria de la que {name} té lliure."
+# en: Close other programs, or take a smaller model.
+free_memory = "Tanca altres programes, o tria un model més petit."
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "Cal una adreça com ara {example} per a {name}."
@@ -2251,9 +2304,9 @@ stop.does = "deixa tot el que està fent"
 # en: Stop
 stop.hears = "Para"
 
-# en: Control twice
-hold_them.says = "Control dues vegades"
-# en: and hold while you talk
+# en: Control
+hold_them.says = "Control"
+# en: held while you talk
 hold_them.first = "sense deixar anar la tecla mentre parles"
 # en: it hears nothing else
 hold_them.does = "no sent res més"
