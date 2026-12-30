@@ -131,6 +131,35 @@ fn a_file_that_a_browser_writes_is_a_download() {
         thing: film().to_string(),
         kind: WorkKind::Download,
         name: "film.mp4".into(),
+        size: None,
+        app: Some("Google Chrome".into()),
+        near: None,
+        endless: false,
+    };
+    assert_eq!(mac.all(), [film]);
+}
+
+/// As Chrome calls it from its first byte to its last.
+const UNNAMED: &str = "/Downloads/Unconfirmed 640340.crdownload";
+
+fn unnamed() -> Thing {
+    Thing::Download {
+        by: FakeRuns::born(CHROME),
+        file: 7,
+        path: UNNAMED.into(),
+    }
+}
+
+/// The number that its browser gives it says nothing to them.
+#[test]
+fn a_download_that_has_no_name_yet_says_how_much_of_it_is_there() {
+    let mac = mac();
+    mac.runs.write(CHROME, 7, UNNAMED, 45_000_000);
+    let film = AtWork {
+        thing: unnamed().to_string(),
+        kind: WorkKind::Download,
+        name: String::new(),
+        size: Some(45_000_000),
         app: Some("Google Chrome".into()),
         near: None,
         endless: false,
@@ -165,6 +194,7 @@ fn a_command_is_called_by_its_words_and_its_folder() {
         .to_string(),
         kind: WorkKind::Command,
         name: "cargo test (dardo)".into(),
+        size: None,
         app: Some("Ghostty".into()),
         near: Some(Near::Front),
         endless: false,
@@ -222,6 +252,7 @@ fn of_an_agent_the_title_of_its_tab_tells() {
         .to_string(),
         kind: WorkKind::Command,
         name: "Fix the tests (Claude)".into(),
+        size: None,
         app: Some("Ghostty".into()),
         near: None,
         endless: false,
@@ -352,6 +383,48 @@ fn a_download_with_its_own_name_is_whole() {
     mac.runs.put("/Downloads/film.mp4", At::There { file: 7, size: 20 });
     assert_eq!(follower.looks(2.0), Some((Sign::Well, false)));
     assert!(follower.follow.is_through());
+}
+
+/// Chrome looks at it for a moment once all of it is there, and then gives it its name.
+#[test]
+fn a_download_gets_its_name_at_its_end() {
+    let mac = mac();
+    mac.runs.write(CHROME, 7, UNNAMED, 10);
+    let mut follower = mac.follower(unnamed());
+    assert_eq!(follower.looks(0.0), None);
+    mac.runs.close(CHROME, 7);
+    mac.runs.put(UNNAMED, At::There { file: 7, size: 20 });
+    // It asks for a while whether that is safe, and so it is not stuck.
+    for second in [1.0, 5.0, 9.0] {
+        assert_eq!((follower.looks(second), follower.name()), (None, None));
+    }
+    mac.runs.put(UNNAMED, At::Gone);
+    mac.runs.put("/Downloads/film.mp4", At::There { file: 7, size: 20 });
+    assert_eq!(follower.looks(9.2), Some((Sign::Well, false)));
+    assert_eq!(follower.name().as_deref(), Some("film.mp4"));
+}
+
+/// It broke off, or Chrome asks them whether they want such a file.
+#[test]
+fn a_download_that_stays_without_a_name_is_stuck() {
+    let mac = mac();
+    mac.runs.put(UNNAMED, At::There { file: 7, size: 20 });
+    let mut follower = mac.follower(unnamed());
+    assert_eq!((follower.looks(0.0), follower.looks(14.0)), (None, None));
+    assert_eq!(follower.looks(15.0), Some((Sign::Still, false)));
+}
+
+/// Chrome deletes what they call off.
+#[test]
+fn a_download_that_is_deleted_without_a_name_was_called_off() {
+    let mac = mac();
+    mac.runs.write(CHROME, 7, UNNAMED, 10);
+    let mut follower = mac.follower(unnamed());
+    assert_eq!(follower.looks(0.0), None);
+    mac.runs.close(CHROME, 7);
+    assert_eq!(follower.looks(1.0), None);
+    assert_eq!(follower.looks(4.0), Some((Sign::Stopped, false)));
+    assert_eq!(follower.name(), None);
 }
 
 #[test]
@@ -504,17 +577,24 @@ fn half_a_list_is_no_end() {
     assert_eq!(follower.looks(63.0), None, "it is there again");
 }
 
-fn hears(heard: &Receiver<(Sign, bool)>, within: Duration) -> Option<(Sign, bool)> {
-    heard.recv_timeout(within).ok()
+type Heard = Receiver<(Sign, bool, Option<String>)>;
+
+fn hears(heard: &Heard, within: Duration) -> Option<(Sign, bool)> {
+    let (sign, is_behind, name) = heard.recv_timeout(within).ok()?;
+    assert_eq!(name, None);
+    Some((sign, is_behind))
 }
 
-fn followed(mac: &Mac, thing: &str) -> (Follows, Receiver<(Sign, bool)>) {
+fn followed(mac: &Mac, thing: &str) -> (Follows, Heard) {
+    followed_in(mac, Arc::new(mac.runs.clone()), thing)
+}
+
+fn followed_in(mac: &Mac, runs: Arc<dyn Runs>, thing: &str) -> (Follows, Heard) {
     let (told, heard) = channel();
-    let tell = move |sign, is_behind| {
-        let _ = told.send((sign, is_behind));
+    let tell = move |sign, is_behind, name| {
+        let _ = told.send((sign, is_behind, name));
     };
-    let follows = follow(mac.desk.clone(), Arc::new(mac.runs.clone()), thing, tell);
-    (follows, heard)
+    (follow(mac.desk.clone(), runs, thing, tell), heard)
 }
 
 #[test]
@@ -526,6 +606,59 @@ fn whoever_follows_it_hears_it_at_once() {
     mac.runs.end(500, Exit::Badly, None);
     assert_eq!(hears(&heard, Duration::from_secs(3)), Some((Sign::Badly, false)));
     assert!(heard.recv().is_err(), "nobody is there any more");
+}
+
+#[test]
+fn whoever_waits_for_a_download_hears_its_name() {
+    let mac = mac();
+    mac.runs.write(CHROME, 7, UNNAMED, 10);
+    let (_follows, heard) = followed(&mac, &unnamed().to_string());
+    assert_eq!(hears(&heard, Duration::from_millis(300)), None);
+    mac.runs.put("/Downloads/film.mp4", At::There { file: 7, size: 20 });
+    mac.runs.close(CHROME, 7);
+    let film = (Sign::Well, false, Some("film.mp4".into()));
+    assert_eq!(heard.recv_timeout(Duration::from_secs(3)), Ok(film));
+}
+
+/// Written, closed, looked at and called otherwise, or deleted: so a browser does it, and here a test.
+#[cfg(target_os = "macos")]
+#[test]
+fn on_the_disk_of_this_mac_its_number_tells_how_it_ended() {
+    use std::os::unix::fs::MetadataExt;
+
+    use dardo_system::Programs;
+
+    let folder = tempfile::tempdir().unwrap();
+    let folder = folder.path().canonicalize().unwrap();
+    let is_itself = |one: &&dardo_ends::table::Row| one.born.pid == std::process::id() as i32;
+    let by = Programs.table().0.iter().find(is_itself).unwrap().born;
+    let began = |number: u32| {
+        let part = folder.join(format!("Unconfirmed {number}.crdownload"));
+        let file = std::fs::File::create(&part).unwrap();
+        let thing = Thing::Download {
+            by,
+            file: file.metadata().unwrap().ino(),
+            path: part.to_str().unwrap().into(),
+        };
+        let (follows, heard) = followed_in(&mac(), Arc::new(Programs), &thing.to_string());
+        assert_eq!(hears(&heard, Duration::from_millis(300)), None);
+        (part, file, follows, heard)
+    };
+    let (part, file, _follows, heard) = began(640_340);
+    drop(file);
+    assert_eq!(
+        hears(&heard, Duration::from_millis(1500)),
+        None,
+        "it can be looked at for a moment"
+    );
+    std::fs::rename(part, folder.join("film.mp4")).unwrap();
+    let film = (Sign::Well, false, Some("film.mp4".into()));
+    assert_eq!(heard.recv_timeout(Duration::from_secs(2)), Ok(film));
+
+    let (part, file, _follows, heard) = began(98_425);
+    drop(file);
+    std::fs::remove_file(part).unwrap();
+    assert_eq!(hears(&heard, Duration::from_secs(8)), Some((Sign::Stopped, false)));
 }
 
 #[test]

@@ -7,7 +7,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use dardo_ends::command::Command;
-use dardo_ends::file::Download;
+use dardo_ends::file::{Download, part};
 use dardo_ends::follow::{Exit, Follow, Lasts, Seen, ended};
 use dardo_ends::named::{Kind, kind_of};
 use dardo_ends::thing::{Born, Thing};
@@ -30,19 +30,20 @@ impl Drop for Follows {
     }
 }
 
-/// `tell` hears what happens there, and whether another tab hides it by then.
+/// `tell` hears what happens there, whether another tab hides it by then, and
+/// of a download that is whole what its file is called now.
 pub fn follow(
     desk: Arc<dyn Desk>,
     runs: Arc<dyn Runs>,
     thing: &str,
-    tell: impl Fn(Sign, bool) + Send + Sync + 'static,
+    tell: impl Fn(Sign, bool, Option<String>) + Send + Sync + 'static,
 ) -> Follows {
     let is_dropped = Arc::new(AtomicBool::new(false));
     let follows = Follows(is_dropped.clone());
     let tell = Arc::new(tell);
     // Another version of Dardo may have written that down.
     let Ok(thing) = thing.parse::<Thing>() else {
-        tell(Sign::Lost, false);
+        tell(Sign::Lost, false, None);
         return follows;
     };
     let told = tell.clone();
@@ -57,7 +58,7 @@ pub fn follow(
         while !is_dropped.load(Ordering::Relaxed) {
             // The clock of `Instant` stands still while the Mac sleeps.
             if let Some((sign, is_behind)) = tidy_after(|| follower.looks(began.elapsed().as_secs_f64())) {
-                told(sign, is_behind);
+                told(sign, is_behind, follower.name());
             }
             if follower.follow.is_through() {
                 return;
@@ -66,7 +67,7 @@ pub fn follow(
         }
     };
     if thread::Builder::new().name("ends".into()).spawn(work).is_err() {
-        tell(Sign::Lost, false);
+        tell(Sign::Lost, false, None);
     }
     follows
 }
@@ -105,6 +106,13 @@ impl<'a> Follower<'a> {
             Thing::Program(_) => (0.0, 1.0),
             Thing::Tab { .. } => (3.0, 3.0),
         };
+        // Before Chrome gives a file its name it asks whether that is safe, for
+        // up to 7 s where nobody answers. Those with a name have none to wait for.
+        let is_unnamed = |path: &str| part(path).is_some_and(|part| part.name.is_none());
+        let still = match &thing {
+            Thing::Download { path, .. } if is_unnamed(path) => 15.0,
+            _ => any,
+        };
         let what = match thing {
             Thing::Download { by, file, path } => What::File {
                 by,
@@ -125,7 +133,7 @@ impl<'a> Follower<'a> {
             desk,
             runs,
             what,
-            follow: Follow::new(Lasts { well, any }),
+            follow: Follow::new(Lasts { well, any, still }),
         };
         follower.listens();
         follower
@@ -138,6 +146,14 @@ impl<'a> Follower<'a> {
         // The next program of a line can end as well.
         self.listens();
         Some((self.follow.sees(seen, now)?, is_behind))
+    }
+
+    /// Of a download that is whole, what it is called.
+    pub(super) fn name(&self) -> Option<String> {
+        match &self.what {
+            What::File { file, .. } => file.name().map(str::to_owned),
+            What::Line(..) | What::Program { .. } | What::Tab { .. } => None,
+        }
     }
 
     fn rests(&mut self) {
@@ -176,7 +192,7 @@ impl<'a> Follower<'a> {
         let seen = match &mut self.what {
             What::File { by, file } => {
                 let open = if runs.lives(*by) { runs.writes(by.pid) } else { vec![] };
-                file.sees(&open, |path| runs.at(path))
+                file.sees(&open, |path| runs.at(path), |file, folder| runs.lies(file, folder))
             }
             What::Line(command, _) => {
                 let table = runs.table();

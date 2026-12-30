@@ -157,10 +157,12 @@ impl Now<'_> {
             let is_safari = file.path.contains(".download/");
             let safari = || self.apps.iter().find(|app| is_safari && app.name == "Safari");
             let app = self.app_of(by.pid).or_else(safari);
-            let last = || file.path.rsplit('/').next().unwrap_or_default().to_owned();
             Some(AtWork {
                 kind: WorkKind::Download,
-                name: part.name.unwrap_or_else(last),
+                // Chrome gives most of them a number, and nobody knows them by
+                // that.
+                size: part.name.is_none().then_some(file.size),
+                name: part.name.unwrap_or_default(),
                 app: app.map(|app| app.name.clone()),
                 near: self.near(app.map(|app| app.pid)),
                 endless: false,
@@ -206,6 +208,7 @@ impl Now<'_> {
             kind: WorkKind::Command,
             near: self.near_of(app, &name, folder.as_deref()),
             name: with(&name, folder.as_deref()),
+            size: None,
             app: Some(app.name.clone()),
             endless: kind == Kind::Serves,
         })
@@ -270,6 +273,7 @@ impl Now<'_> {
                     WorkKind::Other
                 },
                 name,
+                size: None,
                 app: Some(app.name.clone()),
                 near: place.near,
                 endless: false,
@@ -307,6 +311,7 @@ impl Now<'_> {
             thing: Thing::Program(*one).to_string(),
             kind: WorkKind::Command,
             name: with(&called.name, self.folder(one.pid).as_deref()),
+            size: None,
             app: self.app_of(one.pid).map(|app| app.name.clone()),
             near: None,
             endless: called.kind == Kind::Serves,

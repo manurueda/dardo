@@ -218,7 +218,8 @@ a download, a command in a terminal, an agent in one of its tabs. When the user 
 hear when one is over, the brain asks for all of them with `at_work`. An app that is too busy
 to say what it has open is named in `silent`, so that nobody takes half a list for all. With
 several it asks the user which one they mean, by the names in the answer: no model gets
-these. The one that
+these. A download can have none before it is whole, as in Chrome: then `name` is empty,
+`size` tells it from another, and `repeat.sign` brings its name with `well`. The one that
 it waits for comes back in `repeats.now` as `thing`, also after a restart. Follow it from
 then on, as cheaply as the system lets you, and say in `repeat.sign` what happens there. No
 clock runs for it, and no picture leaves the computer before something does. `rests` says

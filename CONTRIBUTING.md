@@ -56,6 +56,13 @@ things are and which rules the code keeps.
   DARDO_MAC=1 cargo test -p dardo-hands --test cancels
   ```
 
+  One brings two files with a Chrome that has a window and a profile of its own,
+  and hears when each is whole and what it is called:
+
+  ```sh
+  DARDO_MAC=1 cargo test -p dardo-hands --test downloads
+  ```
+
   One clicks into two windows of its own while others are in front, and says how
   long that takes. It has the pointer and the keys for some seconds, and nobody may
   touch the Mac meanwhile:

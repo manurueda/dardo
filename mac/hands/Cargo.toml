@@ -32,6 +32,10 @@ name = "cancels"
 harness = false
 
 [[test]]
+name = "downloads"
+harness = false
+
+[[test]]
 name = "behind"
 harness = false
 

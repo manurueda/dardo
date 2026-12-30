@@ -57,7 +57,10 @@ impl Repeats {
         let at = self.position(&heard.id)?;
         let one = &mut self.all[at];
         // It may have been given up already.
-        one.wish.on.as_ref()?;
+        let on = one.wish.on.as_mut()?;
+        if let Some(name) = &heard.name {
+            on.name.clone_from(name);
+        }
         match heard.sign {
             Sign::Still | Sign::Silent => return Some(one.clone()),
             Sign::Moves => one.said = None,
@@ -117,6 +120,7 @@ mod tests {
             id: "r_1".into(),
             sign,
             behind: false,
+            name: None,
         }
     }
 
@@ -232,6 +236,21 @@ mod tests {
             (Some(Sign::Rests), Over::Ended)
         );
         assert!(repeats.all().is_empty());
+    }
+
+    /// Chrome says what a file is called only at its end.
+    #[test]
+    fn what_it_is_called_can_come_with_its_end() {
+        let mut repeats = waits(on("file 7"));
+        let name = |repeats: &Repeats| repeats.get("r_1").unwrap().wish.on.clone().unwrap().name;
+        repeats.hears(&sign(Sign::Still), NOW + 6.0);
+        assert_eq!(name(&repeats), "film.mp4");
+        let named = RepeatSign {
+            name: Some("The moon.mov".into()),
+            ..sign(Sign::Well)
+        };
+        repeats.hears(&named, NOW + 9.0);
+        assert_eq!(name(&repeats), "The moon.mov");
     }
 
     #[test]
