@@ -2,13 +2,16 @@
 
 use std::iter::once;
 use std::rc::Rc;
+use std::sync::Arc;
 use std::time::Instant;
 
+use dardo_language::texts;
 use dardo_system::{Display, OwnWindows, Point, Rect};
 use objc2::MainThreadMarker;
 
 use super::again::OnAgain;
-use super::answer::OnAnswer;
+use super::answer::{OnAnswer, home};
+use super::card::Card;
 use super::catcher::{Catcher, Clicked};
 use super::companion::OnCompanion;
 use super::consent::OnConsent;
@@ -20,8 +23,10 @@ use super::small::{Around, OnSmall, Place};
 use super::strip::OnStrip;
 use super::voice_over::{self, announce};
 use crate::announcer::Announcer;
+use crate::board::Mark;
 use crate::choices::Choices;
 use crate::geometry::display_of;
+use crate::layout::WIDE;
 use crate::life::earliest;
 use crate::motion::{Body, Motion};
 use crate::offer::Offer;
@@ -213,16 +218,19 @@ impl Windows {
         let again = self.again.show(scene.again(now).as_ref(), &site, below, now);
         above.push(self.again.area());
         let below = |display| under(&above, taken(display), display);
-        let answer = self.answer.show(scene.card(now), scene, setting, touch, below, now);
+        let wide = |mark: &Arc<Mark>| self.wide(mark, scene, now);
+        let card = scene.card(now).map(|mark| (mark, wide(mark)));
+        let failures: Vec<_> = scene.failures(now).map(|mark| (mark, wide(mark))).collect();
+        let answer = self.answer.show(card, scene, setting, touch, below, now);
         above.push(self.answer.area().map(|(_, area)| area));
         let mut failed = None;
         let mut before = std::mem::take(&mut self.failures);
-        for mark in scene.failures(now) {
-            let same = |card: &OnAnswer| card.area().is_some_and(|(number, _)| number == mark.number);
+        for (mark, wide) in failures {
+            let same = |card: &OnAnswer| card.wide(mark.number).is_some();
             let there = before.iter().position(same).map(|place| before.swap_remove(place));
             let mut card = there.unwrap_or_default();
             let below = |display| under(&above, taken(display), display);
-            failed = earliest([failed, card.show(Some(mark), scene, setting, touch, below, now)]);
+            failed = earliest([failed, card.show(Some((mark, wide)), scene, setting, touch, below, now)]);
             above.push(card.area().map(|(_, area)| area));
             self.failures.push(card);
         }
@@ -296,6 +304,17 @@ impl Windows {
             self.copied = OnCopied::new(&self.setting, new, home, &cards);
         }
         self.copied.as_mut()?.show(new.life, self.setting.look, now)
+    }
+
+    /// How wide the card of this one is, with letters of the usual size.
+    fn wide(&self, mark: &Mark, scene: &Scene, now: Instant) -> f64 {
+        let at = |mark: &Mark| home(mark, &self.setting.displays);
+        let Some(display) = at(mark) else { return WIDE };
+        let is_there = |other: &&Arc<Mark>| at(other).is_some_and(|other| other.id == display.id);
+        let all = scene.read_on_cards(now).filter(is_there);
+        let there = |number: u64| once(&self.answer).chain(&self.failures).find_map(|card| card.wide(number));
+        let words = texts(self.setting.shown_in);
+        Card::wide(self.setting.canvas(display), words, all, there, display.area)
     }
 
     /// Where each of them is, and the bar.

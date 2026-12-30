@@ -12,12 +12,12 @@ use objc2_foundation::NSSize;
 
 use super::button::Button;
 use super::buttons::Buttons;
-use super::card::{Card, HIGHEST, SIDE, WHOLE};
+use super::card::{Card, SIDE, WHOLE};
 use super::plate::Plate;
 use crate::colour::Colour;
 use crate::drawing::Drawing;
 use crate::failure::{Way, with_their_units};
-use crate::foot::{self, Wide, foot};
+use crate::foot::{self, Report, foot, needs};
 use crate::geometry::{Size, larger, side};
 use crate::layout::{CARD, WIDE, room};
 use crate::paint::{Canvas, Inks, Outline, Pictogram, Style, Words, is_from_right, rect};
@@ -37,9 +37,8 @@ const OVER: f64 = 2.0;
 const AROUND: f64 = 12.0;
 /// Under the row of buttons.
 const UNDER: f64 = 14.0;
-/// How wide that row is.
-const ROW: f64 = WIDE - 2.0 * SIDE;
-
+/// So wide the card gets for that row, and no wider.
+const WIDEST: f64 = 430.0;
 /// Before the picture on a button, from there to its words, and after them.
 const BEFORE: f64 = 11.0;
 const ICON: f64 = 16.0;
@@ -58,14 +57,24 @@ const REPORT: [f64; 2] = [0.0, 0.09];
 /// Of the red under the cross.
 const RED: [f64; 2] = [1.0, 0.8];
 
-/// For that display. `tell` hears what the user does with it.
+/// How wide the card has to be, so that its row has room. It stays inside a small display.
+pub(super) fn wide(canvas: Canvas, words: &Texts, failure: &Drawing, display: Rect) -> f64 {
+    let most = (room(display).w / canvas.zoom()).clamp(WIDE, WIDEST);
+    let (report, ways) = labels(canvas.zoomed(), words, failure);
+    let row = needs(most - 2.0 * SIDE, report.alone(), &on_buttons(&ways));
+    // In each size of the letters so many points are a whole number of them.
+    let wide = ((row + 2.0 * SIDE) / WHOLE).ceil() * WHOLE;
+    wide.clamp(WIDE, most)
+}
+
+/// As large as `most`. `tell` hears what the user does with it.
 pub(super) fn failed(
     main: MainThreadMarker,
     canvas: Canvas,
     words: &Texts,
     number: u64,
     failure: &Drawing,
-    display: Rect,
+    most: Size,
     tell: Rc<dyn Fn(Touch)>,
 ) -> Card {
     let (whole, zoom) = (canvas, canvas.zoom());
@@ -73,15 +82,10 @@ pub(super) fn failed(
     let look = canvas.look;
     let is_from_right = is_from_right(&failure.words);
 
-    let report = Label::new(canvas, words.notices.report_it, look.pale());
-    let ways = failure.ways.iter().enumerate();
-    // The likelier one is filled.
-    let ink = |n: usize| if n == 0 { look.surface() } else { look.ink() };
-    let ways: Vec<_> = ways.map(|(n, way)| (way, Label::new(canvas, &way.says, ink(n)))).collect();
-    let wide: Vec<Wide> = ways.iter().map(|(_, says)| says.on_a_button()).collect();
-    let foot = foot(ROW, report.alone(), &wide);
+    let (report, ways) = labels(canvas, words, failure);
+    let foot = foot(most.w - 2.0 * SIDE, report.alone(), &on_buttons(&ways));
 
-    let mut text = Reading::new(WIDE - WORDS + SIDE, NSSize::new(SIDE, AROUND), main);
+    let mut text = Reading::new(most.w - WORDS + SIDE, NSSize::new(SIDE, AROUND), main);
     let inks = Inks {
         words: look.ink(),
         stressed: look.ink(),
@@ -92,13 +96,13 @@ pub(super) fn failed(
     };
     let high = text.show(&with_their_units(&failure.words), canvas, inks);
     let over = canvas.pixel(OVER);
-    let highest = HIGHEST.min(room(display).h / zoom).floor();
     // What scrolls comes to rest where its letters are sharp.
-    let most = ((highest - over - foot.high - UNDER) / WHOLE).floor() * WHOLE;
-    let high = high.min(most);
+    let highest = ((most.h - over - foot.high - UNDER) / WHOLE).floor() * WHOLE;
+    let high = high.min(highest);
 
-    let on = Sheet::new(main, Size::new(WIDE, over + high + foot.high + UNDER));
-    let area = side(Rect::new(WORDS - SIDE, over, WIDE - WORDS + SIDE, high), WIDE, is_from_right);
+    let on = Sheet::new(main, Size::new(most.w, over + high + foot.high + UNDER));
+    let area = Rect::new(WORDS - SIDE, over, most.w - WORDS + SIDE, high);
+    let area = side(area, most.w, is_from_right);
     text.fit(Rect {
         x: canvas.pixel(area.x),
         ..area
@@ -106,7 +110,7 @@ pub(super) fn failed(
     on.addSubview(&text.view);
 
     let put = |button: &Button, area: Rect| {
-        button.setFrame(rect(canvas.sharp(side(area, WIDE, is_from_right))));
+        button.setFrame(rect(canvas.sharp(side(area, most.w, is_from_right))));
         on.addSubview(button);
     };
     let in_row = |place: Rect| Rect {
@@ -114,12 +118,12 @@ pub(super) fn failed(
         y: over + high + place.y,
         ..place
     };
-    for (n, ((way, says), place)) in ways.iter().zip(&foot.ways).enumerate() {
+    let ways = failure.ways.iter().zip(&ways);
+    for (n, ((way, says), place)) in ways.zip(&foot.ways).enumerate() {
         let shades = if n == 0 { FILLED } else { GROUND }.map(|share| look.ink().faded(share));
-        let icon = foot.have_icons.then_some((Pictogram::Of(way.icon), ICON));
         let row = Row {
-            before: if icon.is_some() { BEFORE } else { AFTER },
-            icon,
+            before: BEFORE,
+            icon: Some((Pictogram::Of(way.icon), ICON)),
             gap: TO_WORDS,
             is_from_right,
         };
@@ -151,8 +155,25 @@ pub(super) fn failed(
     put(&sign, SIGN);
     let plate = Plate::new(main, whole, &on, CARD);
     plate.say(words.spoken.failure);
-    let cross = larger(canvas.sharp(side(SIGN, WIDE, is_from_right)), zoom);
+    let cross = larger(canvas.sharp(side(SIGN, most.w, is_from_right)), zoom);
     Card::with(plate, Buttons::new(Vec::new()), cross, text)
+}
+
+/// What is written in that row: on what reports it, and on each button.
+fn labels(canvas: Canvas, words: &Texts, failure: &Drawing) -> (Label, Vec<Label>) {
+    let look = canvas.look;
+    let report = Label::new(canvas, words.notices.report_it, look.pale());
+    // The likelier one is filled.
+    let ink = |n: usize| if n == 0 { look.surface() } else { look.ink() };
+    let ways = failure.ways.iter().enumerate();
+    let ways = ways.map(|(n, way)| Label::new(canvas, &way.says, ink(n)));
+    (report, ways.collect())
+}
+
+/// How wide the buttons with these words are.
+fn on_buttons(ways: &[Label]) -> Vec<f64> {
+    let wide = |says: &Label| BEFORE + ICON + TO_WORDS + says.wide + AFTER;
+    ways.iter().map(wide).collect()
 }
 
 fn size(area: Rect) -> Size {
@@ -203,19 +224,14 @@ impl Label {
         Label { words, ink, wide }
     }
 
-    fn on_a_button(&self) -> Wide {
-        Wide {
-            pictured: BEFORE + ICON + TO_WORDS + self.wide + AFTER,
-            bare: 2.0 * AFTER + self.wide,
-        }
-    }
-
-    fn alone(&self) -> Wide {
-        Wide {
-            pictured: FLAG + TO_REPORT + self.wide,
+    /// Of what reports it, which is on no button.
+    fn alone(&self) -> Report {
+        Report {
+            flagged: FLAG + TO_REPORT + self.wide,
             bare: self.wide,
         }
     }
+
 }
 
 /// What is on a button, from where one begins to read.

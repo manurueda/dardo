@@ -45,6 +45,7 @@ pub use watching::track;
 use watching::{LookWatch, free, look};
 
 use crate::drawing::Drawing;
+use crate::layout::WIDE;
 use crate::paint::{self, Canvas};
 use crate::scene::Scene;
 use crate::shape::Shape;
@@ -106,7 +107,8 @@ pub(crate) fn warm(main: MainThreadMarker) {
     paint::warm(canvas);
     let answer = Drawing::plain(Shape::Answer(None), "One **line** of `code`");
     let display = Rect::new(0.0, 0.0, 1000.0, 1000.0);
-    Card::new(main, canvas, texts(None), 0, &answer, display, Rc::new(|_| {}));
+    let most = Card::most(canvas, WIDE, display);
+    Card::new(main, canvas, texts(None), 0, &answer, most, Rc::new(|_| {}));
 }
 
 /// Paints each new scene.

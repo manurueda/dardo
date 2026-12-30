@@ -233,7 +233,7 @@ mod pictures {
     type Story<'a> = (&'a str, u64, Tell<'a>);
     type Tell<'a> = &'a dyn Fn(&mut World);
 
-    const COMPANION: [Story; 35] = [
+    const COMPANION: [Story; 36] = [
         ("idle", 0, &|_| {}),
         ("ready", 0, &|world| world.ready()),
         // They have just let go.
@@ -277,6 +277,8 @@ mod pictures {
         ("said", 300, &|world| {
             world.stage.say("Opening the budget in Numbers.", world.start)
         }),
+        // What they said no to is no failure.
+        ("said-no", 1000, &|world| world.stage.say("Dijiste que no.", world.start)),
         ("two-lines", 560, &|world| {
             let text = "I found **three budgets**. The newest one is from **Monday**.";
             world.stage.say(text, world.start);
@@ -527,7 +529,9 @@ mod pictures {
             );
         }),
         ("failed-none", 1000, &|world| {
-            world.failed("Has dicho que no, y no se ha pagado nada.", &[]);
+            let texts = Written::of("es").expect("it is there").texts();
+            let says = texts.writing.sentences(texts.unseen.none_came, texts.unseen.still_works);
+            world.failed(&says, &[]);
         }),
         ("failed-long", 1000, &|world| {
             world.failed(
@@ -1312,6 +1316,7 @@ mod pictures {
             return film(Path::new(&folder));
         }
         let tall = Rect::new(0.0, 0.0, AREA.w, TALL);
+        let wider = Rect::new(0.0, 0.0, 470.0, TALL);
         let large = LARGE_AREA;
         // The bar takes some of the room.
         let lists = Rect::new(0.0, 0.0, large.w, large.h + 48.0);
@@ -1362,7 +1367,7 @@ mod pictures {
             pointed(&LARGE, large),
             Scenes {
                 shown_in: Written::of("es"),
-                ..read(&FAILED, tall)
+                ..read(&FAILED, wider)
             },
             read(&LISTS, lists),
             Scenes {
@@ -1400,7 +1405,7 @@ mod pictures {
         }
         for (code, story) in &FAILED_ELSEWHERE {
             let scenes = Scenes {
-                area: tall,
+                area: wider,
                 pointer: READ,
                 companion: false,
                 shown_in: Written::of(code),

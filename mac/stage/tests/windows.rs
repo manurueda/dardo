@@ -91,7 +91,7 @@ mod windows {
 
     type Test = fn(MainThreadMarker);
 
-    const TESTS: [(&str, Test); 75] = [
+    const TESTS: [(&str, Test); 76] = [
         ("each display has its own window", each_display_has_its_own_window),
         (
             "a full-screen window has no picture",
@@ -140,6 +140,7 @@ mod windows {
         (
             "each thing that did not work has a card",
             each_thing_that_did_not_work_has_a_card,
+            the_buttons_make_their_card_wider,
         ),
         ("what is read waits for the pointer", what_is_read_waits_for_the_pointer),
         ("what VoiceOver finds", what_voice_over_finds),
@@ -1512,6 +1513,28 @@ mod windows {
         world.touched(&Touch::Dismiss(1), 1500);
         world.frame(second.center(), 1510);
         assert_eq!(cards(&world), [second], "nothing jumps under the pointer");
+    }
+
+    /// Each has its picture and its words. The card over it is as wide, and stays so.
+    fn the_buttons_make_their_card_wider(marker: MainThreadMarker) {
+        let mut world = World::new(marker);
+        let cards = |world: &World| -> Vec<Rect> {
+            let cards = world.windows_at(ANSWER);
+            cards.iter().map(|card| area_of(card, MAIN)).collect()
+        };
+        world.failed("It is gone.", &["Repeat"]);
+        world.frame(AWAY, 700);
+        let usual = world.answer();
+        assert_eq!(usual.w, 380.0);
+        world.failed("It is locked.", &["Write it in TextEdit", "Repeat"]);
+        world.frame(AWAY, 1400);
+        let both = cards(&world);
+        let is_like_it = |card: &Rect| card.w > usual.w && card.w <= 430.0 && card.right() == usual.right();
+        assert!(both.len() == 2 && both.iter().all(is_like_it), "{both:?}");
+        assert_eq!(both[0].w, both[1].w);
+        world.touched(&Touch::Dismiss(2), 1500);
+        world.frame(AWAY, 1510);
+        assert_eq!(cards(&world).iter().map(|card| card.w).collect::<Vec<_>>(), [both[0].w]);
     }
 
     fn what_is_read_waits_for_the_pointer(marker: MainThreadMarker) {

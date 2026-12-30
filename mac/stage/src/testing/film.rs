@@ -72,6 +72,8 @@ struct Listed {
 
 struct Answered {
     number: u64,
+    /// With letters of the usual size.
+    wide: f64,
     card: Card,
     around: Still,
     area: Rect,
@@ -289,11 +291,14 @@ impl WholeFilm {
     /// Each under the one before, and the first of them under that `list`.
     fn answers(&mut self, scene: &Scene, mut list: Option<Rect>, on: &CALayer, now: Instant) -> Vec<Pane> {
         let mut before = std::mem::take(&mut self.answers);
+        let there = |number: u64| before.iter().find(|card| card.number == number).map(|card| card.wide);
+        let words = texts(scene.choices.shown_in);
+        let wide = Card::wide(self.canvas, words, scene.read_on_cards(now), there, self.area);
         let mut panes = Vec::new();
         for mark in scene.card(now).into_iter().chain(scene.failures(now)) {
-            let same = before.iter().position(|there| there.number == mark.number);
+            let same = before.iter().position(|there| (there.number, there.wide) == (mark.number, wide));
             let there = same.map(|place| before.swap_remove(place));
-            let mut there = there.unwrap_or_else(|| self.answered(scene, mark, list));
+            let mut there = there.unwrap_or_else(|| self.answered(scene, (mark, wide), list));
             let pane = self.show_answer(&mut there, mark, on, now);
             list = Some(pane.area);
             panes.push(pane);
@@ -302,11 +307,12 @@ impl WholeFilm {
         panes
     }
 
-    fn answered(&self, scene: &Scene, mark: &Mark, list: Option<Rect>) -> Answered {
+    fn answered(&self, scene: &Scene, (mark, wide): (&Mark, f64), list: Option<Rect>) -> Answered {
         let words = texts(scene.choices.shown_in);
         let (main, canvas) = (self.main, self.canvas);
         let hears = Rc::new(|_| {});
-        let card = Card::new(main, canvas, words, mark.number, &mark.drawing, self.area, hears);
+        let most = Card::most(canvas, wide, self.area);
+        let card = Card::new(main, canvas, words, mark.number, &mark.drawing, most, hears);
         let taken = Taken {
             list,
             ..Taken::default()
@@ -316,6 +322,7 @@ impl WholeFilm {
         Answered {
             around: Still::of(canvas, &around, Size::new(area.w, area.h)),
             number: mark.number,
+            wide,
             card,
             area,
             picture: None,

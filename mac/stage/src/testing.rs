@@ -464,8 +464,9 @@ impl Shot {
             let again_area = again.as_ref().map(|(area, _)| *area);
             stands(&mut taken, again_area);
             let mut read = Vec::new();
+            let wide = Card::wide(canvas, words, scene.read_on_cards(now), |_| None, self.area);
             for mark in scene.card(now).into_iter().chain(scene.failures(now)) {
-                let (area, card) = self.card(canvas, scene, mark, &taken, now);
+                let (area, card) = self.card(canvas, scene, (mark, wide), &taken, now);
                 stands(&mut taken, Some(area));
                 read.push(((mark.number, area), card));
             }
@@ -524,14 +525,15 @@ impl Shot {
         &self,
         canvas: Canvas,
         scene: &Scene,
-        mark: &Mark,
+        (mark, wide): (&Mark, f64),
         taken: &Taken,
         now: Instant,
     ) -> (Rect, Retained<CALayer>) {
         let Mark { number, drawing, .. } = mark;
+        let most = Card::most(canvas, wide, self.area);
         let main = MainThreadMarker::new().expect("AppKit makes a card only on the main thread");
         let words = texts(scene.choices.shown_in);
-        let card = Card::new(main, canvas, words, *number, drawing, self.area, Rc::new(|_| {}));
+        let card = Card::new(main, canvas, words, *number, drawing, most, Rc::new(|_| {}));
         let area = card.place(drawing.shape.bounds(), self.area, taken);
         // One sees the buttons of a card that the pointer is on.
         if area.contains(self.pointer) {
