@@ -837,12 +837,10 @@ cancel = "Hủy"
 how_with_control = "Nhấn Control hai lần để tắt micrô, hai lần nữa để bật lại. Để nói một điều khi micrô đang tắt, hãy giữ phím ở lần nhấn thứ hai."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Nhấn {keys} để tắt micrô, một lần nữa để bật lại. Để nói một điều khi micrô đang tắt, hãy giữ các phím đó."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "Nhấn Control hai lần và giữ trong lúc nói."
-# en: Press {keys} and hold to talk.
-how_to_hold = "Nhấn {keys} và giữ trong lúc nói."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "Nhấn {drawn_keys} và giữ trong lúc nói"
+# en: Hold {keys} to talk.
+how_to_hold = "Giữ {keys} để nói."
+# en: Hold {drawn_keys} to talk
+to_hold = "Giữ {drawn_keys} để nói"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Hãy nhấn thêm một phím khác cùng lúc, chẳng hạn Dấu cách hoặc một chữ cái."

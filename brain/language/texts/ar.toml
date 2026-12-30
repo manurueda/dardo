@@ -894,12 +894,10 @@ cancel = "إلغاء"
 how_with_control = "اضغط على Control مرتين لإيقاف الاستماع، ومرتين مجددًا لتشغيله. ولقول شيء واحد والاستماع متوقف، أبقِ المفتاح مضغوطًا في المرة الثانية."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "اضغط على {keys} لإيقاف الاستماع، ومرة أخرى لتشغيله. ولقول شيء واحد والاستماع متوقف، أبقِ المفاتيح مضغوطة."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "اضغط على Control مرتين وأبقِه مضغوطًا أثناء الكلام."
-# en: Press {keys} and hold to talk.
-how_to_hold = "اضغط على {keys} وأبقِ المفاتيح مضغوطة أثناء الكلام."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "اضغط على {drawn_keys} وأبقِ المفاتيح مضغوطة أثناء الكلام"
+# en: Hold {keys} to talk.
+how_to_hold = "اضغط باستمرار على {keys} للتحدث."
+# en: Hold {drawn_keys} to talk
+to_hold = "اضغط باستمرار على {drawn_keys} للتحدث"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "اضغط معها على مفتاح آخر، مثل المسافة أو حرف."

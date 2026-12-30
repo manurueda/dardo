@@ -691,10 +691,9 @@ cancel = "Cancel"
 how_with_control = "Press Control twice to mute, and twice again to unmute. To say one thing while muted, keep it down the second time."
 how = "Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down."
 # For who is heard only while they hold them.
-how_to_hold_with_control = "Press Control twice and hold to talk."
-how_to_hold = "Press {keys} and hold to talk."
+how_to_hold = "Hold {keys} to talk."
 # The same beside the light and on a card.
-to_hold = "Press {drawn_keys} and hold to talk"
+to_hold = "Hold {drawn_keys} to talk"
 
 # Why not these.
 one_alone = "Press another key with them, such as Space or a letter."
@@ -1719,9 +1718,9 @@ stop.does = "leaves all that it is doing"
 # What they said, as Dardo writes it down.
 stop.hears = "Stop"
 
-# For who is heard only while they hold the keys.
-hold_them.says = "Control twice"
-hold_them.first = "and hold while you talk"
+# For who is heard only while they hold the key: Control, or the keys that they chose.
+hold_them.says = "Control"
+hold_them.first = "held while you talk"
 hold_them.does = "it hears nothing else"
 hold_them.mutes = true
 hold_them.holds = true

@@ -837,12 +837,10 @@ cancel = "キャンセル"
 how_with_control = "Controlキーを2回押すとミュートし、もう2回押すと解除します。ミュートのまま1つだけ頼むには、2回目を押したまま話してください。"
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "{keys}を押すとミュートし、もう一度押すと解除します。ミュートのまま1つだけ頼むには、押したまま話してください。"
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "Controlキーを2回押し、2回目を押したまま話してください。"
-# en: Press {keys} and hold to talk.
+# en: Hold {keys} to talk.
 how_to_hold = "{keys}を押したまま話してください。"
-# en: Press {drawn_keys} and hold to talk
-to_hold = "{drawn_keys}を押したまま話す"
+# en: Hold {drawn_keys} to talk
+to_hold = "{drawn_keys}を押したまま話してください"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "スペースや文字など、もう1つ別のキーを一緒に押してください。"

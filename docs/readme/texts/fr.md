@@ -683,7 +683,7 @@ Une clé d’API
 La clé, que Dardo vous demande
 
 ## models.live
-Avec une clé, vous payez pour chaque chose qu’il entend et ne sait pas faire tout seul. Choisissez **Tant que je tiens les touches** dans **Général**, et il n’entend que ce que vous dites en tenant Contrôle : appuyez deux fois, et gardez la touche enfoncée la deuxième fois.
+Avec une clé, vous payez pour chaque chose qu’il entend et ne sait pas faire tout seul. Choisissez **Tant que je tiens les touches** dans **Général**, et il n’entend que ce que vous dites en tenant Contrôle.
 
 Avec un abonnement, Dardo lance `claude` ou `codex` comme vous le feriez, et ne lit jamais vos identifiants. Vérifiez que les conditions de votre abonnement le permettent.
 

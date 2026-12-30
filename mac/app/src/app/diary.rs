@@ -234,6 +234,7 @@ impl Event {
             Event::Wish(Some(Wish::Ring(_))) => "itself",
             Event::Wish(_) => "the menu",
             Event::Session(open::News::Takeover(Takeover::Control(_))) => "Control twice",
+            Event::Session(open::News::Takeover(Takeover::Held(_))) => "Control held",
             Event::Session(open::News::Takeover(_)) => "Esc twice",
             Event::Session(open::News::Told(_)) => "voice",
             Event::Microphone(_) | Event::Show(_) | Event::Mind(_) | Event::Errand(_) => "itself",

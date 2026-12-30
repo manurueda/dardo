@@ -1856,7 +1856,7 @@ async fn what_the_user_says_and_wants_gets_to_the_brain() {
     session.ask("open Notes".into(), false);
     session.ask("open Notes".into(), true);
     session.ask_as_spoken("open Notes".into());
-    session.end_of_speech();
+    session.end_of_speech(false);
     session.start_live();
     session.stop_live();
     session.stop(NackScope::Escape);

@@ -257,7 +257,7 @@ dardo use openai
 | 직접 마련한 모델 | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | 이미지를 볼 수 있고 컨텍스트 길이가 20,000 이상인 모델. Ollama라면 길이는 Dardo가 맞춰요 |
 | API 키 | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | API 키. Dardo가 물어봐요 |
 
-API 키를 쓰면, Dardo가 스스로 아는 말을 빼고는 듣는 말마다 요금이 나와요. **일반**에서 **키를 누르고 있는 동안**을 고르면, Control 키를 누른 채로 하는 말만 들어요. Control 키를 두 번 누르되, 두 번째에는 말이 끝날 때까지 누르고 계세요.
+API 키를 쓰면, Dardo가 스스로 아는 말을 빼고는 듣는 말마다 요금이 나와요. **일반**에서 **키를 누르고 있는 동안**을 고르면, Control 키를 누른 채로 하는 말만 들어요.
 
 요금제를 쓰면 Dardo는 `claude`나 `codex`를 손으로 실행할 때와 똑같이 실행하고, 어떻게 로그인했는지는 절대 읽지 않아요. 요금제 약관에서 허용하는지는 직접 확인하세요.
 

@@ -210,6 +210,12 @@ others. All numbers are in [BENCHMARKS.md](BENCHMARKS.md).
 - Who talks only while they hold the keys has muted nothing: that is how it rests
   (`holds_to_talk` in the settings of `mac/app`). The microphone is opened for each
   thing that they say, and letting go is its end (`talk.rs` in `brain/server`).
+- Control alone, held, opens it there. Many a shortcut begins like that, so it has to
+  be down alone for a moment first, and a key, a click or scrolling after that makes a
+  shortcut of it: what was heard is for nobody, and what Dardo was reading aloud goes on
+  where it was (`ControlHeld` in `mac/hands`). Dardo only listens there. Whatever they
+  press goes where it always goes. Who lets go again within two seconds without a word
+  reads nothing of it (`input.audio.end` is `brief`).
 - While Dardo reads aloud, and until the last of that has left the room, nobody gets
   what the microphone hears (`ear.rs` in `mac/voice`): the app knows each sample that
   it plays, and takes it out. When there seems to be somebody else, Dardo holds its

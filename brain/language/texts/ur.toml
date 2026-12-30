@@ -853,12 +853,10 @@ cancel = "منسوخ کریں"
 how_with_control = "سننا بند کرنے کے لیے Control دو بار دبائیں، اور شروع کرنے کے لیے پھر دو بار۔ سننا بند ہو تو صرف ایک بات کہنے کے لیے دوسری بار اسے دبائے رکھیں۔"
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "سننا بند کرنے کے لیے {keys} دبائیں، اور شروع کرنے کے لیے ایک بار پھر۔ سننا بند ہو تو صرف ایک بات کہنے کے لیے انہیں دبائے رکھیں۔"
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "بولنے کے لیے Control دو بار دبائیں اور دبائے رکھیں۔"
-# en: Press {keys} and hold to talk.
-how_to_hold = "بولنے کے لیے {keys} دبائیں اور دبائے رکھیں۔"
-# en: Press {drawn_keys} and hold to talk
-to_hold = "بولنے کے لیے {drawn_keys} دبائیں اور دبائے رکھیں"
+# en: Hold {keys} to talk.
+how_to_hold = "بولنے کے لیے {keys} دبائے رکھیں۔"
+# en: Hold {drawn_keys} to talk
+to_hold = "بولنے کے لیے {drawn_keys} دبائے رکھیں"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "ان کے ساتھ کوئی اور بٹن بھی دبائیں، جیسے Space یا کوئی حرف۔"

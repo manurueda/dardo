@@ -114,6 +114,7 @@ impl App {
         let open = self.open.take()?;
         self.awaited = None;
         self.hush();
+        self.forget_keys();
         self.microphone = None;
         self.pictured = open.session.last_picture().or(self.pictured);
         self.live = Live::Off;

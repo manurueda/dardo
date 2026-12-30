@@ -418,7 +418,7 @@ mod tests {
     fn who_holds_the_keys_to_talk_has_nothing_to_switch() {
         let page = shown(&holds());
         assert!(!page.has("Live") && !page.has("Mute and unmute") && page.has("Hold to talk"));
-        assert_eq!(page.0[0].tip, "Press Control twice and hold to talk.");
+        assert_eq!(page.0[0].tip, "Hold Control to talk.");
         let talks = View {
             talk: Talk::Held,
             ..holds()

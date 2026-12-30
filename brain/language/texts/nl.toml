@@ -850,12 +850,10 @@ cancel = "Annuleer"
 how_with_control = "Druk twee keer op Control om de microfoon uit te zetten, en nog twee keer om hem weer aan te zetten. Staat hij uit en wil je één ding zeggen, houd de toets dan de tweede keer ingedrukt."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Druk op {keys} om de microfoon uit te zetten, en nog een keer om hem weer aan te zetten. Staat hij uit en wil je één ding zeggen, houd de toetsen dan ingedrukt."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "Druk twee keer op Control en houd vast om te praten."
-# en: Press {keys} and hold to talk.
-how_to_hold = "Druk op {keys} en houd vast om te praten."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "Druk op {drawn_keys} en houd vast om te praten"
+# en: Hold {keys} to talk.
+how_to_hold = "Houd {keys} ingedrukt om te praten."
+# en: Hold {drawn_keys} to talk
+to_hold = "Houd {drawn_keys} ingedrukt om te praten"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Druk er nog een andere toets bij, zoals de spatiebalk of een letter."

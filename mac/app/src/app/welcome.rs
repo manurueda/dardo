@@ -60,7 +60,7 @@ impl First {
             First::Open => welcome.open.into(),
             First::Write => welcome.write.into(),
             First::Mute => match keys? {
-                TalkKey::ControlTwice => welcome.mute_with_control.into(),
+                TalkKey::ControlTwice | TalkKey::ControlHeld => welcome.mute_with_control.into(),
                 TalkKey::Keys(keys) => welcome.mute(&keys.shown(&texts.keys.names)),
             },
             First::Report => welcome.report.into(),

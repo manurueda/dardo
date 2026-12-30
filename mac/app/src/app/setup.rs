@@ -3,6 +3,7 @@
 use std::sync::Arc;
 
 use dardo_data::{Notes, Record};
+use dardo_hands::Twice;
 use dardo_kernel::config::Book;
 use dardo_kernel::job::off_thread;
 use dardo_kernel::private::{self, reason};
@@ -40,6 +41,10 @@ impl App {
         if let Some(open) = &self.open {
             open.heed(&settings);
         }
+        if settings.talk != before.talk {
+            // They were choosing it with Control down, and that is none of theirs any more.
+            self.holds(Twice::Lost);
+        }
         if settings.only_app != before.only_app {
             self.forget_what_is_open();
         }
@@ -60,6 +65,10 @@ impl App {
             // What Esc had muted is no more to be undone.
             self.switched_by_esc = None;
             self.greets = settings.live;
+            if settings.talk.is_none() {
+                // The window looks at them only after this.
+                self.talk_keys = Ok(settings.usual_key());
+            }
             if settings.holds_to_talk {
                 self.say_how_to_talk();
             }

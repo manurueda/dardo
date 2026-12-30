@@ -683,7 +683,7 @@ An API key
 The key, which Dardo asks you for
 
 ## models.live
-With a key you pay for each thing that it hears and does not know by itself. Choose **While I hold the keys** in **General**, and it only hears what you say while you hold Control: press it twice, and keep it down the second time.
+With a key you pay for each thing that it hears and does not know by itself. Choose **While I hold the keys** in **General**, and it only hears what you say while you hold Control.
 
 With a plan, Dardo starts `claude` or `codex` as you would, and never reads how you are signed in. Check that the terms of your plan allow it.
 

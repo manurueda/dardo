@@ -294,6 +294,10 @@ press = "Presiona {drawn_keys}"
 how_with_control = "Presiona Control dos veces para silenciarlo, y otras dos para que vuelva a oírte. Para decir una sola cosa en silencio, mantenla presionada la segunda vez."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Presiona {keys} para silenciarlo, y otra vez para que vuelva a oírte. Para decir una sola cosa en silencio, mantenlas presionadas."
+# en: Hold {keys} to talk.
+how_to_hold = "Mantén presionado {keys} para hablar."
+# en: Hold {drawn_keys} to talk
+to_hold = "Mantén presionado {drawn_keys} para hablar"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Presiona otra tecla con ellas, como Espacio o una letra."

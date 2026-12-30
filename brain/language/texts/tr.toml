@@ -850,12 +850,10 @@ cancel = "Vazgeç"
 how_with_control = "Dinlemeyi kapatmak için Control tuşuna iki kez basın, açmak için yine iki kez. Dinleme kapalıyken tek bir şey söylemek için ikinci basışta basılı tutun."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Dinlemeyi kapatmak için {keys} tuşlarına basın, açmak için bir kez daha. Dinleme kapalıyken tek bir şey söylemek için bu tuşları basılı tutun."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "Control tuşuna iki kez basın ve konuşurken basılı tutun."
-# en: Press {keys} and hold to talk.
-how_to_hold = "{keys} tuşlarına basın ve konuşurken basılı tutun."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "Şuna basın ve konuşurken basılı tutun: {drawn_keys}"
+# en: Hold {keys} to talk.
+how_to_hold = "Konuşmak için basılı tutun: {keys}."
+# en: Hold {drawn_keys} to talk
+to_hold = "Konuşmak için basılı tutun: {drawn_keys}"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Bunlarla birlikte başka bir tuşa da basın, örneğin Boşluk tuşuna ya da bir harfe."

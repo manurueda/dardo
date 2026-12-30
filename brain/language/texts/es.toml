@@ -858,12 +858,10 @@ cancel = "Cancelar"
 how_with_control = "Pulsa Control dos veces para silenciarlo, y otras dos para que vuelva a oírte. Para decir una sola cosa en silencio, mantenla pulsada la segunda vez."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Pulsa {keys} para silenciarlo, y otra vez para que vuelva a oírte. Para decir una sola cosa en silencio, mantenlas pulsadas."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "Pulsa Control dos veces y no sueltes mientras hablas."
-# en: Press {keys} and hold to talk.
-how_to_hold = "Pulsa {keys} y no sueltes mientras hablas."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "Pulsa {drawn_keys} y no sueltes mientras hablas"
+# en: Hold {keys} to talk.
+how_to_hold = "Mantén pulsado {keys} para hablar."
+# en: Hold {drawn_keys} to talk
+to_hold = "Mantén pulsado {drawn_keys} para hablar"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Pulsa otra tecla con ellas, como Espacio o una letra."
@@ -2261,9 +2259,9 @@ stop.does = "deja todo lo que está haciendo"
 # en: Stop
 stop.hears = "Para"
 
-# en: Control twice
-hold_them.says = "Control dos veces"
-# en: and hold while you talk
+# en: Control
+hold_them.says = "Control"
+# en: held while you talk
 hold_them.first = "sin soltar mientras hablas"
 # en: it hears nothing else
 hold_them.does = "no oye nada más"

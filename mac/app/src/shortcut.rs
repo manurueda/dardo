@@ -71,6 +71,8 @@ pub struct Shortcut {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TalkKey {
     ControlTwice,
+    /// Down once, for who is heard only while they hold it: there is nothing to mute.
+    ControlHeld,
     Keys(Shortcut),
 }
 
@@ -302,7 +304,7 @@ impl TalkKey {
     /// macOS tells no window of these, so only the guard hears them.
     pub fn need_the_guard(&self) -> bool {
         match self {
-            TalkKey::ControlTwice => true,
+            TalkKey::ControlTwice | TalkKey::ControlHeld => true,
             TalkKey::Keys(keys) => keys.alone().is_some(),
         }
     }
@@ -311,6 +313,7 @@ impl TalkKey {
     pub fn shown(&self, texts: &Texts) -> String {
         match self {
             TalkKey::ControlTwice => texts.control_twice.into(),
+            TalkKey::ControlHeld => texts.names.control.into(),
             TalkKey::Keys(keys) => keys.shown(&texts.names),
         }
     }
@@ -318,7 +321,7 @@ impl TalkKey {
     /// How they talk with them where nothing else opens the microphone.
     pub fn how_to_hold(&self, texts: &Texts) -> String {
         match self {
-            TalkKey::ControlTwice => texts.how_to_hold_with_control.into(),
+            TalkKey::ControlTwice | TalkKey::ControlHeld => texts.how_to_hold(texts.names.control),
             TalkKey::Keys(keys) => texts.how_to_hold(&keys.shown(&texts.names)),
         }
     }
@@ -326,7 +329,7 @@ impl TalkKey {
     /// Without signs, as in [`Shortcut::words`].
     pub fn words(&self, all: &All) -> String {
         match self {
-            TalkKey::ControlTwice => all.keys.control_twice.into(),
+            TalkKey::ControlTwice | TalkKey::ControlHeld => self.shown(&all.keys),
             TalkKey::Keys(keys) => keys.words(all),
         }
     }
@@ -335,6 +338,7 @@ impl TalkKey {
     pub fn keys(&self, all: &All) -> Keys {
         match self {
             TalkKey::ControlTwice => Keys::Twice(Modifier::Control.cap(all)),
+            TalkKey::ControlHeld => Keys::Together(vec![Modifier::Control.cap(all)]),
             TalkKey::Keys(keys) => Keys::Together(keys.caps(all)),
         }
     }

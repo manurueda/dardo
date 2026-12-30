@@ -838,12 +838,10 @@ cancel = "Batalkan"
 how_with_control = "Tekan Control dua kali untuk mematikan mikrofon, dan dua kali lagi untuk menyalakannya. Untuk mengatakan satu hal saat mikrofon mati, tahan tombol itu pada tekanan kedua."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Tekan {keys} untuk mematikan mikrofon, dan sekali lagi untuk menyalakannya. Untuk mengatakan satu hal saat mikrofon mati, tahan tombol-tombol itu."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "Tekan Control dua kali dan tahan selama Anda bicara."
-# en: Press {keys} and hold to talk.
-how_to_hold = "Tekan {keys} dan tahan selama Anda bicara."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "Tekan {drawn_keys} dan tahan selama Anda bicara"
+# en: Hold {keys} to talk.
+how_to_hold = "Tahan {keys} untuk berbicara."
+# en: Hold {drawn_keys} to talk
+to_hold = "Tahan {drawn_keys} untuk berbicara"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Tekan juga tombol lain bersamaan, misalnya Spasi atau satu huruf."

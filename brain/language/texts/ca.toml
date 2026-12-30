@@ -852,12 +852,10 @@ cancel = "Cancel·la"
 how_with_control = "Prem Control dues vegades per silenciar el micròfon, i dues més per tornar-lo a activar. Per dir una sola cosa amb el micròfon silenciat, mantén la tecla premuda la segona vegada."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Prem {keys} per silenciar el micròfon, i una altra vegada per tornar-lo a activar. Per dir una sola cosa amb el micròfon silenciat, mantén premudes aquestes tecles."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "Prem Control dues vegades i no el deixis anar mentre parles."
-# en: Press {keys} and hold to talk.
-how_to_hold = "Prem {keys} i no ho deixis anar mentre parles."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "Prem {drawn_keys} i no ho deixis anar mentre parles"
+# en: Hold {keys} to talk.
+how_to_hold = "Mantén premut {keys} per parlar."
+# en: Hold {drawn_keys} to talk
+to_hold = "Mantén premut {drawn_keys} per parlar"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Prem també una altra tecla alhora, com ara Espai o una lletra."

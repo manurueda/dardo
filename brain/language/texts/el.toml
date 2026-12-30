@@ -852,12 +852,10 @@ cancel = "Ακύρωση"
 how_with_control = "Πατήστε Control δύο φορές για να μην ακούει, και άλλες δύο για να ακούει. Για να πείτε μόνο ένα πράγμα όσο δεν ακούει, κρατήστε το πατημένο τη δεύτερη φορά."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Πατήστε {keys} για να μην ακούει, και άλλη μία φορά για να ακούει. Για να πείτε μόνο ένα πράγμα όσο δεν ακούει, κρατήστε τα πατημένα."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "Πατήστε δύο φορές το Control και κρατήστε το πατημένο όσο μιλάτε."
-# en: Press {keys} and hold to talk.
-how_to_hold = "Πατήστε {keys} και κρατήστε πατημένα όσο μιλάτε."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "Πατήστε {drawn_keys} και κρατήστε πατημένα όσο μιλάτε"
+# en: Hold {keys} to talk.
+how_to_hold = "Κρατήστε πατημένο το {keys} για να μιλήσετε."
+# en: Hold {drawn_keys} to talk
+to_hold = "Κρατήστε πατημένο το {drawn_keys} για να μιλήσετε"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Πατήστε μαζί τους και ένα άλλο πλήκτρο, όπως το Διάστημα ή ένα γράμμα."

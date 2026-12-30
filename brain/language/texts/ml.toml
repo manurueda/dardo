@@ -850,11 +850,9 @@ cancel = "റദ്ദാക്കുക"
 how_with_control = "മ്യൂട്ട് ചെയ്യാൻ Control രണ്ടുതവണ അമർത്തൂ, അൺമ്യൂട്ട് ചെയ്യാൻ വീണ്ടും രണ്ടുതവണ. മ്യൂട്ടിലായിരിക്കുമ്പോൾ ഒരു കാര്യം മാത്രം പറയാൻ, രണ്ടാമത്തെ തവണ അത് അമർത്തിപ്പിടിക്കൂ."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "മ്യൂട്ട് ചെയ്യാൻ {keys} അമർത്തൂ, അൺമ്യൂട്ട് ചെയ്യാൻ ഒരിക്കൽ കൂടി. മ്യൂട്ടിലായിരിക്കുമ്പോൾ ഒരു കാര്യം മാത്രം പറയാൻ, അവ അമർത്തിപ്പിടിക്കൂ."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "സംസാരിക്കാൻ Control രണ്ടുതവണ അമർത്തൂ, രണ്ടാമത്തെ തവണ അമർത്തിപ്പിടിക്കൂ."
-# en: Press {keys} and hold to talk.
+# en: Hold {keys} to talk.
 how_to_hold = "സംസാരിക്കാൻ {keys} അമർത്തിപ്പിടിക്കൂ."
-# en: Press {drawn_keys} and hold to talk
+# en: Hold {drawn_keys} to talk
 to_hold = "സംസാരിക്കാൻ {drawn_keys} അമർത്തിപ്പിടിക്കൂ"
 
 # en: Press another key with them, such as Space or a letter.

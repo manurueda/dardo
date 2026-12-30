@@ -872,12 +872,10 @@ cancel = "Prekliči"
 how_with_control = "Dvakrat pritisnite Control, da Dardo utišate, in spet dvakrat, da vklopite poslušanje. Če želite kljub utišanju povedati eno stvar, tipko drugič pridržite."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Pritisnite {keys}, da Dardo utišate, in še enkrat, da vklopite poslušanje. Če želite kljub utišanju povedati eno stvar, tipke pridržite."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "Dvakrat pritisnite Control in ga držite, medtem ko govorite."
-# en: Press {keys} and hold to talk.
-how_to_hold = "Pritisnite {keys} in držite, medtem ko govorite."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "Pritisnite {drawn_keys} in držite, medtem ko govorite"
+# en: Hold {keys} to talk.
+how_to_hold = "Držite {keys} in govorite."
+# en: Hold {drawn_keys} to talk
+to_hold = "Držite {drawn_keys} in govorite"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Skupaj z njimi pritisnite še drugo tipko, na primer preslednico ali črko."

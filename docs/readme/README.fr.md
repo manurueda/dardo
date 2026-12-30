@@ -257,7 +257,7 @@ La deuxième ligne vous demande votre clé et l’enregistre dans le trousseau, 
 | Un modèle à vous | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | Un modèle qui voit les images, avec une longueur de contexte de 20 000 ou plus. Avec Ollama, Dardo s’en occupe |
 | Une clé d’API | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | La clé, que Dardo vous demande |
 
-Avec une clé, vous payez pour chaque chose qu’il entend et ne sait pas faire tout seul. Choisissez **Tant que je tiens les touches** dans **Général**, et il n’entend que ce que vous dites en tenant Contrôle : appuyez deux fois, et gardez la touche enfoncée la deuxième fois.
+Avec une clé, vous payez pour chaque chose qu’il entend et ne sait pas faire tout seul. Choisissez **Tant que je tiens les touches** dans **Général**, et il n’entend que ce que vous dites en tenant Contrôle.
 
 Avec un abonnement, Dardo lance `claude` ou `codex` comme vous le feriez, et ne lit jamais vos identifiants. Vérifiez que les conditions de votre abonnement le permettent.
 

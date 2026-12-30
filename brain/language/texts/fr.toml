@@ -850,12 +850,10 @@ cancel = "Annuler"
 how_with_control = "Appuyez deux fois sur Contrôle pour couper le micro, et encore deux fois pour le réactiver. Pour dire une seule chose avec le micro coupé, gardez la touche enfoncée la deuxième fois."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Appuyez sur {keys} pour couper le micro, et encore une fois pour le réactiver. Pour dire une seule chose avec le micro coupé, gardez ces touches enfoncées."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "Appuyez deux fois sur Contrôle et maintenez pour parler."
-# en: Press {keys} and hold to talk.
-how_to_hold = "Appuyez sur {keys} et maintenez pour parler."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "Appuyez sur {drawn_keys} et maintenez pour parler"
+# en: Hold {keys} to talk.
+how_to_hold = "Maintenez {keys} pour parler."
+# en: Hold {drawn_keys} to talk
+to_hold = "Maintenez {drawn_keys} pour parler"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Appuyez en même temps sur une autre touche, comme Espace ou une lettre."

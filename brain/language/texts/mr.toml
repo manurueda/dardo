@@ -850,12 +850,10 @@ cancel = "रद्द करा"
 how_with_control = "म्यूट करण्यासाठी Control दोनदा दाबा, आणि अनम्यूट करण्यासाठी पुन्हा दोनदा. म्यूट असताना एकच गोष्ट सांगायची असेल, तर दुसऱ्या वेळी ती दाबून ठेवा."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "म्यूट करण्यासाठी {keys} दाबा, आणि अनम्यूट करण्यासाठी पुन्हा एकदा. म्यूट असताना एकच गोष्ट सांगायची असेल, तर त्याच कीज दाबून ठेवा."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "बोलण्यासाठी Control दोनदा दाबा आणि दाबून ठेवा."
-# en: Press {keys} and hold to talk.
-how_to_hold = "बोलण्यासाठी {keys} दाबा आणि दाबून ठेवा."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "बोलण्यासाठी {drawn_keys} दाबा आणि दाबून ठेवा"
+# en: Hold {keys} to talk.
+how_to_hold = "बोलण्यासाठी {keys} दाबून ठेवा."
+# en: Hold {drawn_keys} to talk
+to_hold = "बोलण्यासाठी {drawn_keys} दाबून ठेवा"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "त्यांच्यासोबत आणखी एक की दाबा, जसे Space किंवा एखादे अक्षर."

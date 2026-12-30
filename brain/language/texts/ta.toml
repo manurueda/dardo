@@ -850,12 +850,10 @@ cancel = "ரத்து செய்"
 how_with_control = "மியூட் செய்ய Control-ஐ இரண்டு முறை அழுத்துங்கள், அன்மியூட் செய்ய மீண்டும் இரண்டு முறை அழுத்துங்கள். மியூட்டில் இருக்கும்போது ஒன்றை மட்டும் சொல்ல, இரண்டாவது முறை அழுத்தியதும் விடாமல் பிடித்திருங்கள்."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "மியூட் செய்ய {keys} அழுத்துங்கள், அன்மியூட் செய்ய மீண்டும் ஒரு முறை அழுத்துங்கள். மியூட்டில் இருக்கும்போது ஒன்றை மட்டும் சொல்ல, அவற்றை அழுத்திப் பிடித்திருங்கள்."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "பேச, Control-ஐ இரண்டு முறை அழுத்தி, இரண்டாவது முறை விடாமல் பிடித்திருங்கள்."
-# en: Press {keys} and hold to talk.
-how_to_hold = "பேச, {keys} அழுத்திப் பிடித்திருங்கள்."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "பேச, {drawn_keys} அழுத்திப் பிடித்திருங்கள்"
+# en: Hold {keys} to talk.
+how_to_hold = "பேச {keys} அழுத்திப் பிடித்திருங்கள்."
+# en: Hold {drawn_keys} to talk
+to_hold = "பேச {drawn_keys} அழுத்திப் பிடித்திருங்கள்"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "அவற்றுடன் Space அல்லது ஒரு எழுத்து போன்ற வேறு ஒரு விசையையும் அழுத்துங்கள்."

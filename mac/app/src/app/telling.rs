@@ -8,7 +8,7 @@ use dardo_hands::{Takeover, Twice};
 use dardo_instant::is_unfinished;
 use dardo_language::Written;
 use dardo_lines::{Fault, Verb};
-use dardo_protocol::brain::{LiveTranscript, Paid, Speaker, numbered};
+use dardo_protocol::brain::{By, LiveTranscript, Paid, Speaker, numbered};
 use dardo_protocol::{ErrorEvent, Label, TaskUpdated};
 use dardo_providers::find;
 use dardo_stage::{Stage, Touch, Waits};
@@ -97,6 +97,10 @@ impl App {
                 self.forget_what_it_hides(&order.said);
                 if let Some(did) = press(&order) {
                     self.did(did);
+                }
+                // Not before: who only holds the keys may have said nothing.
+                if order.by == By::Voice && order.who.is_none() && !order.said.is_empty() {
+                    self.did(Did::Talked);
                 }
                 match order.who {
                     None => self.gives_answer(),
@@ -295,10 +299,9 @@ impl App {
                     self.switch_with_esc();
                 }
             }
-            // Nobody asks for it yet.
-            Takeover::Held(_) => {}
             // Who chose other keys means nothing by it.
-            Takeover::Control(_) if self.view.settings.talk.is_some() => {}
+            Takeover::Control(_) | Takeover::Held(_) if self.view.settings.talk.is_some() => {}
+            Takeover::Held(keys) => self.holds(keys),
             Takeover::Control(keys) | Takeover::Modifiers(keys) => match keys {
                 Twice::Down => self.talk(true),
                 Twice::Up => self.talk(false),

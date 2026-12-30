@@ -683,7 +683,7 @@ Einen API-Schlüssel
 Den Schlüssel, nach dem Dardo dich fragt
 
 ## models.live
-Mit einem Schlüssel bezahlst du für alles, was er hört und nicht schon von selbst kann. Wähl unter **Allgemein** die Einstellung **Solange ich die Tasten halte**, dann hört er nur, was du sagst, während du Control hältst: Drück zweimal und lass die Taste beim zweiten Mal unten.
+Mit einem Schlüssel bezahlst du für alles, was er hört und nicht schon von selbst kann. Wähl unter **Allgemein** die Einstellung **Solange ich die Tasten halte**, dann hört er nur, was du sagst, während du Control hältst.
 
 Mit einem Abo startet Dardo `claude` oder `codex` so, wie du es tun würdest, und liest deine Anmeldung nie. Prüf, ob die Bedingungen deines Abos das erlauben.
 

@@ -850,12 +850,10 @@ cancel = "Kumoa"
 how_with_control = "Mykistä mikrofoni painamalla ctrl-näppäintä kahdesti ja poista mykistys samalla tavalla. Jos haluat sanoa jotakin mykistyksen aikana, pidä näppäin toisella painalluksella painettuna."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Mykistä mikrofoni painamalla {keys} ja poista mykistys samalla tavalla. Jos haluat sanoa jotakin mykistyksen aikana, pidä näppäimet painettuina."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "Paina ctrl-näppäintä kahdesti ja pidä se painettuna, kun puhut."
-# en: Press {keys} and hold to talk.
-how_to_hold = "Paina {keys} ja pidä painettuna, kun puhut."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "Paina {drawn_keys} ja pidä painettuna, kun puhut"
+# en: Hold {keys} to talk.
+how_to_hold = "Pidä {keys} painettuna ja puhu."
+# en: Hold {drawn_keys} to talk
+to_hold = "Pidä {drawn_keys} painettuna ja puhu"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Paina niiden kanssa vielä yhtä näppäintä, esimerkiksi välilyöntiä tai kirjainta."

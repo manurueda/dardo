@@ -309,21 +309,21 @@ pub mod tests {
             let page = page(view, &Own::default());
             let keys = lines(&page)
                 .into_iter()
-                .find(|line| line.told.contains("microphone") || line.told.contains("hold"));
+                .find(|line| line.told.contains("held while you talk"));
             keys.map(|line| (line.says.clone(), line.told.clone())).unwrap()
         };
         let view = in_language(Written::ENGLISH);
         let holds = |settings: &mut Settings| settings.hold_to_talk(true);
-        let told = "Control twice and hold while you talk: it hears nothing else";
+        let told = "Control held while you talk: it hears nothing else";
         assert_eq!(
             keys(&samples::with(view.clone(), holds)),
-            ("Control twice".into(), told.into())
+            ("Control".into(), told.into())
         );
         let theirs = samples::with(view, |settings| {
             holds(settings);
             settings.talk = Some("control+option+m".parse().unwrap());
         });
-        assert_eq!(keys(&theirs), ("⌃⌥M".into(), told.replace("Control twice", "⌃⌥M")));
+        assert_eq!(keys(&theirs), ("⌃⌥M".into(), told.replace("Control", "⌃⌥M")));
     }
 
     #[test]

@@ -24,7 +24,7 @@ pub struct Keyboard {
 impl Key {
     pub const ALL: [Key; 3] = [Key::Talk, Key::Open, Key::Stop];
 
-    /// `None`: the user wants none, or talks with Control twice.
+    /// `None`: the user wants none, or talks with Control.
     pub fn shortcut(self, settings: &Settings) -> Option<Shortcut> {
         match self {
             Key::Talk => settings.talk.clone(),
@@ -40,7 +40,7 @@ impl Keyboard {
         match key {
             TalkKey::ControlTwice if self.dictates => Some(texts.dictates.into()),
             TalkKey::Keys(keys) if self.taken.contains(keys) => Some(texts.are_taken(&keys.shown(&texts.names))),
-            TalkKey::ControlTwice | TalkKey::Keys(_) => None,
+            TalkKey::ControlTwice | TalkKey::ControlHeld | TalkKey::Keys(_) => None,
         }
     }
 }
