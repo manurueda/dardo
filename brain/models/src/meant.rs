@@ -421,11 +421,13 @@ fn takes_no_pictures(said: &str) -> bool {
         "at most 0 ",
         "unknown variant",
     ];
-    // Alibaba's, SambaNova's and SiliconFlow's say nothing of a picture. The last is Osaurus.
+    // Alibaba's, SambaNova's, Z.ai's and SiliconFlow's say nothing of a picture. The last is
+    // Osaurus.
     let of_a_part = [
         "content must be a string",
         "unexpected item type in content",
         "allowed values for text only models",
+        "allowed values: ['text']",
         "is not a vlm",
         "no local vision runtime",
     ];
