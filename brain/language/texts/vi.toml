@@ -42,6 +42,36 @@ open_system_settings = "Mở Cài đặt hệ thống"
 # en: Restart Dardo
 restart = "Mở lại Dardo"
 
+# en: Where are you using Dardo?
+where_used = "Bạn dùng Dardo ở đâu?"
+# en: At home
+at_home = "Ở nhà"
+# en: Always listening
+hears_always = "Dardo luôn nghe"
+# en: Around people
+around_people = "Ở nơi có người khác"
+# en: Hold {drawn_keys} to talk
+hears_held = "Giữ {drawn_keys} để nói"
+
+# en: Hold {keys} to talk
+hold_to_talk = "Giữ {keys} để nói"
+# en: Hold
+hold = "Giữ"
+# en: Speak
+speak = "Nói"
+# en: Let go
+let_go = "Thả"
+# en: Hold {keys}, speak, let go
+how_to_hold = "Giữ {keys}, nói, rồi thả ra"
+# en: Continue
+go_on = "Tiếp tục"
+# en: Notes
+notes = "Ghi chú"
+# en: Shopping list
+note_shopping = "Danh sách mua sắm"
+# en: Call Nora
+note_call = "Gọi cho Nora"
+
 [menu_box]
 # en: Starting
 starting = "Đang khởi động"
@@ -516,6 +546,9 @@ text_in_it = "chữ trên màn hình"
 voice = "giọng nói của bạn"
 # en: what you asked before
 asked_before = "những gì bạn đã yêu cầu trước đó"
+
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "Dardo chỉ nghe trong lúc bạn giữ {keys}. Dardo dùng gói Claude của bạn và gửi cho Claude: {what}. Giọng nói của bạn ở lại trên máy Mac này."
 
 [window]
 # en: Pages
@@ -1755,9 +1788,11 @@ broke = "Có trục trặc, nên tôi dừng lại."
 unverified = "Tôi không xác nhận được là việc đã xong."
 # en: Not verified: {claim}
 not_verified = "Chưa xác nhận: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "Ở đây tôi không thể chờ lâu như vậy, nên tôi dừng lại."
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "Mô hình không trả lời câu đó. Hãy thử nói cách khác."
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "Mô hình không trả lời câu đó. Có thể là do từ ngữ, hoặc do thứ gì đó trên màn hình của bạn. Hãy thử cách khác."
 # en: The model failed: {cause}
 model_failed = "Mô hình bị lỗi: {cause}"
 # en: Check your key for this service.
@@ -1840,6 +1875,12 @@ only_a_script = "Mô hình này chỉ chạy lại kịch bản"
 did_not_work = "Không làm được"
 # en: That has been closed since
 is_closed = "Cái đó đã đóng rồi"
+# en: Repeat
+repeat = "Làm lại"
+# en: Another AI
+another_ai = "AI khác"
+# en: Open settings
+open_settings = "Mở cài đặt"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1913,6 +1954,18 @@ get_one = "Để tải một mô hình nhận hình ảnh, hãy gõ {command} tr
 which_model = "Bạn muốn dùng mô hình nào của {name}? Hãy chọn một."
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "{name} không cho biết bạn có những mô hình nào ở đó. Hãy gõ tên một mô hình."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "Trước khi dùng {model}, bạn cần bật mô hình này ở {name}."
+# en: Switch it on here: {page}
+switch_on = "Hãy bật ở đây: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name} không có mô hình {model}, hoặc chưa nạp mô hình đó."
+# en: Load one there that does.
+load_one = "Hãy nạp ở đó một mô hình nhận hình ảnh."
+# en: {model} needs more memory than {name} has free.
+no_memory = "{name} không còn đủ bộ nhớ trống để chạy {model}."
+# en: Close other programs, or take a smaller model.
+free_memory = "Hãy đóng các chương trình khác, hoặc chọn mô hình nhỏ hơn."
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} cần có địa chỉ (ví dụ: {example})."
@@ -2166,10 +2219,10 @@ stop.does = "dừng mọi việc Dardo đang làm"
 # en: Stop
 stop.hears = "Dừng"
 
-# en: Control twice
-hold_them.says = "Nhấn Control hai lần"
-# en: and hold while you talk
-hold_them.first = "và giữ trong khi nói"
+# en: Control
+hold_them.says = "Control"
+# en: held while you talk
+hold_them.first = "giữ trong khi nói"
 # en: it hears nothing else
 hold_them.does = "Dardo không nghe gì khác"
 

@@ -49,6 +49,36 @@ open_system_settings = "פתיחת ״הגדרות המערכת״"
 # en: Restart Dardo
 restart = "הפעלה מחדש של Dardo"
 
+# en: Where are you using Dardo?
+where_used = "איפה משתמשים ב-Dardo?"
+# en: At home
+at_home = "בבית"
+# en: Always listening
+hears_always = "מאזין כל הזמן"
+# en: Around people
+around_people = "ליד אנשים"
+# en: Hold {drawn_keys} to talk
+hears_held = "כדי לדבר יש להחזיק את {drawn_keys}"
+
+# en: Hold {keys} to talk
+hold_to_talk = "כדי לדבר יש להחזיק את {keys}"
+# en: Hold
+hold = "להחזיק"
+# en: Speak
+speak = "לדבר"
+# en: Let go
+let_go = "לשחרר"
+# en: Hold {keys}, speak, let go
+how_to_hold = "להחזיק את {keys}, לדבר, לשחרר"
+# en: Continue
+go_on = "המשך"
+# en: Notes
+notes = "פתקים"
+# en: Shopping list
+note_shopping = "רשימת קניות"
+# en: Call Nora
+note_call = "להתקשר לנורה"
+
 [menu_box]
 # en: Starting
 starting = "מתחיל לפעול"
@@ -536,6 +566,9 @@ voice = "את הקול שלך"
 # en: what you asked before
 asked_before = "את מה שביקשת קודם"
 
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "רק בזמן שמחזיקים את {keys}, Dardo מאזין. הוא שולח אל Claude, דרך המינוי שלך, {what}. הקול שלך נשאר ב-Mac הזה."
+
 [window]
 # en: Pages
 pages = "עמודים"
@@ -865,9 +898,9 @@ how_with_control = "שתי לחיצות על Control מכבות את ההאזנ�
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "לחיצה על {keys} מכבה את ההאזנה, ועוד לחיצה מפעילה אותה. כדי לומר דבר אחד כשההאזנה כבויה, יש להחזיק את המקשים לחוצים."
 # en: Hold {keys} to talk.
-how_to_hold = "יש להחזיק {keys} כדי לדבר."
+how_to_hold = "כדי לדבר יש להחזיק את {keys}."
 # en: Hold {drawn_keys} to talk
-to_hold = "יש להחזיק {drawn_keys} כדי לדבר"
+to_hold = "כדי לדבר יש להחזיק את {drawn_keys}"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "יש ללחוץ איתם על מקש נוסף, למשל רווח או אות."
@@ -1858,9 +1891,11 @@ broke = "משהו התקלקל, ולכן עצרתי."
 unverified = "לא הצלחתי לוודא שזה בוצע."
 # en: Not verified: {claim}
 not_verified = "לא אומת: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "אני לא יכול לחכות כאן כל כך הרבה זמן, ולכן עצרתי."
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "המודל לא נתן תשובה לזה. כדאי לנסות לומר את זה אחרת."
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "המודל לא נתן תשובה לזה. אולי בגלל המילים, ואולי בגלל משהו על המסך שלך: כדאי לנסות אחרת."
 # en: The model failed: {cause}
 model_failed = "המודל נכשל: {cause}"
 # en: Check your key for this service.
@@ -1943,6 +1978,12 @@ only_a_script = "המודל הזה רק חוזר על טקסט מוכן"
 did_not_work = "זה לא הצליח"
 # en: That has been closed since
 is_closed = "זה כבר נסגר"
+# en: Repeat
+repeat = "שוב"
+# en: Another AI
+another_ai = "עם AI אחר"
+# en: Open settings
+open_settings = "פתיחת ההגדרות"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -2032,6 +2073,18 @@ get_one = "כדי לקבל מודל כזה, יש להקליד {command} במסו
 which_model = "איזה מודל של {name}? יש לבחור אחד."
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "השירות {name} לא מפרט אילו מודלים זמינים לך. יש לכתוב את השם של אחד מהם."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "קודם יש להפעיל את המודל {model} בחשבון שלך ב-{name}."
+# en: Switch it on here: {page}
+switch_on = "אפשר להפעיל אותו כאן: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "המודל {model} לא קיים ב-{name}, או לא טעון שם."
+# en: Load one there that does.
+load_one = "יש לטעון שם מודל כזה."
+# en: {model} needs more memory than {name} has free.
+no_memory = "המודל {model} צריך יותר זיכרון פנוי ממה שיש ל-{name}."
+# en: Close other programs, or take a smaller model.
+free_memory = "אפשר לסגור תוכנות אחרות, או לבחור מודל קטן יותר."
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "ל-{name} דרושה כתובת, והדוגמה {example} מראה איך היא נראית."
@@ -2289,8 +2342,12 @@ stop.first = "בזמן שהוא עובד"
 # en: leaves all that it is doing
 stop.does = "מפסיק את כל מה שהוא עושה"
 
-# en: Control twice
-hold_them.says = "פעמיים Control"
+# en: Control
+hold_them.says = "Control"
+# en: held while you talk
+hold_them.first = "בלי לשחרר בזמן הדיבור"
+# en: it hears nothing else
+hold_them.does = "הוא לא שומע שום דבר אחר"
 
 # en: in its countdown, or when it asks
 cancel.first = "בספירה לאחור, או כשהוא שואל"
@@ -2543,8 +2600,8 @@ only_what_you_say.does = "הוא שומר רק את מה שסיפרת לו בע�
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "הוא אף פעם לא שומר סיסמה, קוד, מפתח או כרטיס"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "זה נמצא בקובץ ב-Mac שלך, ונשלח אל Claude יחד עם הבקשות שלך"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "זה נמצא בקובץ ב-Mac שלך, ונשלח אל הבינה המלאכותית יחד עם הבקשות שלך"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "מה שהוא זוכר לא מאשר דבר: לפני תשלום הוא עדיין שואל"

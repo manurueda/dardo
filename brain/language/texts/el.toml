@@ -45,6 +45,36 @@ open_system_settings = "Άνοιγμα των Ρυθμίσεων συστήμα�
 # en: Restart Dardo
 restart = "Επανεκκίνηση Dardo"
 
+# en: Where are you using Dardo?
+where_used = "Πού χρησιμοποιείτε το Dardo;"
+# en: At home
+at_home = "Στο σπίτι"
+# en: Always listening
+hears_always = "Ακούει συνέχεια"
+# en: Around people
+around_people = "Με κόσμο γύρω σας"
+# en: Hold {drawn_keys} to talk
+hears_held = "Κρατήστε το {drawn_keys} και μιλήστε"
+
+# en: Hold {keys} to talk
+hold_to_talk = "Κρατήστε πατημένο το {keys} και μιλήστε"
+# en: Hold
+hold = "Κρατήστε"
+# en: Speak
+speak = "Μιλήστε"
+# en: Let go
+let_go = "Αφήστε"
+# en: Hold {keys}, speak, let go
+how_to_hold = "Κρατήστε πατημένο το {keys}, μιλήστε, αφήστε το"
+# en: Continue
+go_on = "Συνέχεια"
+# en: Notes
+notes = "Σημειώσεις"
+# en: Shopping list
+note_shopping = "Λίστα για ψώνια"
+# en: Call Nora
+note_call = "Τηλέφωνο στη Νόρα"
+
 [menu_box]
 # en: Starting
 starting = "Ξεκινά"
@@ -525,6 +555,9 @@ text_in_it = "το κείμενο μέσα σε αυτήν"
 voice = "τη φωνή σας"
 # en: what you asked before
 asked_before = "όσα ζητήσατε πριν"
+
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "Το Dardo ακούει μόνο όσο κρατάτε πατημένο το {keys}. Στέλνει στο Claude, με τη συνδρομή σας, {what}. Η φωνή σας μένει σε αυτό το Mac."
 
 [window]
 # en: Pages
@@ -1828,9 +1861,11 @@ broke = "Κάτι χάλασε, οπότε σταμάτησα."
 unverified = "Δεν μπόρεσα να επιβεβαιώσω ότι έγινε."
 # en: Not verified: {claim}
 not_verified = "Δεν επιβεβαιώθηκε: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "Εδώ δεν μπορώ να περιμένω τόση ώρα, οπότε σταμάτησα."
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "Το μοντέλο δεν απάντησε σε αυτό. Δοκιμάστε να το πείτε αλλιώς."
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "Το μοντέλο δεν απάντησε σε αυτό. Μπορεί να οφείλεται στις λέξεις ή σε κάτι στην οθόνη σας: δοκιμάστε με άλλον τρόπο."
 # en: The model failed: {cause}
 model_failed = "Το μοντέλο απέτυχε: {cause}"
 # en: Check your key for this service.
@@ -1913,6 +1948,12 @@ only_a_script = "Το μοντέλο αναπαράγει μόνο ένα σεν
 did_not_work = "Αυτό δεν πέτυχε"
 # en: That has been closed since
 is_closed = "Αυτό έχει κλείσει στο μεταξύ"
+# en: Repeat
+repeat = "Ξανά"
+# en: Another AI
+another_ai = "Άλλο AI"
+# en: Open settings
+open_settings = "Άνοιγμα ρυθμίσεων"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1994,6 +2035,18 @@ get_one = "Για να κατεβάσετε ένα τέτοιο μοντέλο, 
 which_model = "Ποιο μοντέλο του {name}; Επιλέξτε ένα."
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "Το {name} δεν λέει ποια μοντέλα έχετε εκεί. Γράψτε το όνομα ενός από αυτά."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "Πριν χρησιμοποιήσετε το μοντέλο {model}, πρέπει να το ενεργοποιήσετε στην υπηρεσία {name}."
+# en: Switch it on here: {page}
+switch_on = "Ενεργοποιήστε το εδώ: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "Το {name} δεν έχει το μοντέλο {model} ή δεν το έχει φορτώσει."
+# en: Load one there that does.
+load_one = "Φορτώστε εκεί ένα μοντέλο που δέχεται εικόνες."
+# en: {model} needs more memory than {name} has free.
+no_memory = "Το {name} δεν έχει αρκετή ελεύθερη μνήμη για το μοντέλο {model}."
+# en: Close other programs, or take a smaller model.
+free_memory = "Κλείστε άλλα προγράμματα ή επιλέξτε ένα μικρότερο μοντέλο."
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "Η υπηρεσία {name} χρειάζεται μια διεύθυνση που μοιάζει με {example} ή κάτι παρόμοιο."
@@ -2251,10 +2304,10 @@ stop.does = "αφήνει ό,τι κάνει"
 # en: Stop
 stop.hears = "Σταμάτα"
 
-# en: Control twice
-hold_them.says = "Control δύο φορές"
-# en: and hold while you talk
-hold_them.first = "και κρατήστε το πατημένο όσο μιλάτε"
+# en: Control
+hold_them.says = "Control"
+# en: held while you talk
+hold_them.first = "πατημένο όσο μιλάτε"
 # en: it hears nothing else
 hold_them.does = "δεν ακούει τίποτα άλλο"
 

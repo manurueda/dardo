@@ -51,6 +51,36 @@ open_system_settings = "فتح إعدادات النظام"
 # en: Restart Dardo
 restart = "إعادة تشغيل Dardo"
 
+# en: Where are you using Dardo?
+where_used = "أين تستخدم Dardo؟"
+# en: At home
+at_home = "في المنزل"
+# en: Always listening
+hears_always = "يستمع طوال الوقت"
+# en: Around people
+around_people = "بين الناس"
+# en: Hold {drawn_keys} to talk
+hears_held = "اضغط باستمرار على {drawn_keys} للتحدث"
+
+# en: Hold {keys} to talk
+hold_to_talk = "اضغط باستمرار على {keys} للتحدث"
+# en: Hold
+hold = "اضغط باستمرار"
+# en: Speak
+speak = "تحدّث"
+# en: Let go
+let_go = "ارفع إصبعك"
+# en: Hold {keys}, speak, let go
+how_to_hold = "اضغط باستمرار على {keys} وتحدّث، ثم ارفع إصبعك"
+# en: Continue
+go_on = "متابعة"
+# en: Notes
+notes = "الملاحظات"
+# en: Shopping list
+note_shopping = "قائمة التسوق"
+# en: Call Nora
+note_call = "الاتصال بنورا"
+
 [menu_box]
 # en: Starting
 starting = "يجري البدء"
@@ -556,6 +586,9 @@ voice = "صوتك"
 # en: what you asked before
 asked_before = "ما طلبته سابقًا"
 
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "لا يستمع Dardo إلا أثناء ضغطك على {keys}. ويرسل إلى Claude، عبر اشتراكك، {what}. ويبقى صوتك على هذا الـ Mac."
+
 [window]
 # en: Pages
 pages = "الصفحات"
@@ -883,7 +916,7 @@ twice = "ضغطتان على {key}"
 # en: Mute and unmute
 mutes = "إيقاف الاستماع وتشغيله"
 # en: Hold to talk
-holds = "أبقِ المفاتيح مضغوطة أثناء الكلام"
+holds = "اضغط باستمرار للتحدث"
 # en: Other keys…
 others = "مفاتيح أخرى…"
 # en: Press {drawn_keys}
@@ -2002,9 +2035,11 @@ broke = "حدث خلل ما، لذلك توقّفتُ."
 unverified = "لم أستطع التأكد من أن ذلك تم."
 # en: Not verified: {claim}
 not_verified = "لم يتم التأكد: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "لا أستطيع الانتظار كل هذا الوقت هنا، لذلك توقّفتُ."
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "لم يقدّم النموذج جوابًا عن ذلك. جرّب قوله بطريقة أخرى."
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "لم يقدّم النموذج جوابًا عن ذلك. قد يكون السبب في الكلمات أو في شيء على شاشتك. جرّب طريقة أخرى."
 # en: The model failed: {cause}
 model_failed = "فشل النموذج: {cause}"
 # en: Check your key for this service.
@@ -2087,6 +2122,12 @@ only_a_script = "هذا النموذج يعيد نصًا جاهزًا فقط"
 did_not_work = "لم ينجح ذلك"
 # en: That has been closed since
 is_closed = "أُغلق ذلك في هذه الأثناء"
+# en: Repeat
+repeat = "مرة أخرى"
+# en: Another AI
+another_ai = "ذكاء اصطناعي آخر"
+# en: Open settings
+open_settings = "فتح الإعدادات"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -2200,6 +2241,18 @@ get_one = "للحصول على نموذج كهذا، اكتب {command} في ا�
 which_model = "أي نموذج من {name}؟ اختر واحدًا."
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "لا تذكر خدمة {name} النماذج المتاحة لك هناك. اكتب اسم واحد منها."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "يجب تفعيل النموذج {model} لدى {name} قبل استخدامه."
+# en: Switch it on here: {page}
+switch_on = "فعّله هنا: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "النموذج {model} غير موجود في {name}، أو لم يُحمَّل في الذاكرة بعد."
+# en: Load one there that does.
+load_one = "حمّل هناك نموذجًا يقبل الصور."
+# en: {model} needs more memory than {name} has free.
+no_memory = "الذاكرة المتاحة في {name} لا تكفي لتشغيل النموذج {model}."
+# en: Close other programs, or take a smaller model.
+free_memory = "أغلق البرامج الأخرى، أو اختر نموذجًا أصغر."
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "تحتاج خدمة {name} إلى عنوان، والمثال {example} يوضّح شكله."
@@ -2473,9 +2526,9 @@ stop.does = "يترك كل ما يفعله"
 # en: Stop
 stop.hears = "توقف"
 
-# en: Control twice
-hold_them.says = "ضغطتان على Control"
-# en: and hold while you talk
+# en: Control
+hold_them.says = "مفتاح Control"
+# en: held while you talk
 hold_them.first = "مع الاستمرار في الضغط أثناء كلامك"
 # en: it hears nothing else
 hold_them.does = "لا يسمع شيئًا آخر"

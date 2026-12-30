@@ -42,6 +42,36 @@ open_system_settings = "เปิดการตั้งค่าระบบ"
 # en: Restart Dardo
 restart = "เริ่ม Dardo ใหม่"
 
+# en: Where are you using Dardo?
+where_used = "คุณใช้ Dardo ที่ไหน"
+# en: At home
+at_home = "ที่บ้าน"
+# en: Always listening
+hears_always = "ฟังตลอดเวลา"
+# en: Around people
+around_people = "ที่ที่มีคนอื่นอยู่ด้วย"
+# en: Hold {drawn_keys} to talk
+hears_held = "กด {drawn_keys} ค้างไว้แล้วพูด"
+
+# en: Hold {keys} to talk
+hold_to_talk = "กด {keys} ค้างไว้แล้วพูด"
+# en: Hold
+hold = "กดค้างไว้"
+# en: Speak
+speak = "พูด"
+# en: Let go
+let_go = "ปล่อย"
+# en: Hold {keys}, speak, let go
+how_to_hold = "กด {keys} ค้างไว้ พูด แล้วปล่อย"
+# en: Continue
+go_on = "ดำเนินการต่อ"
+# en: Notes
+notes = "โน้ต"
+# en: Shopping list
+note_shopping = "ของที่ต้องซื้อ"
+# en: Call Nora
+note_call = "โทรหา Nora"
+
 [menu_box]
 # en: Starting
 starting = "กำลังเริ่ม"
@@ -516,6 +546,9 @@ text_in_it = "ข้อความบนหน้าจอ"
 voice = "เสียงของคุณ"
 # en: what you asked before
 asked_before = "สิ่งที่คุณเคยขอ"
+
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "Dardo ฟังเฉพาะตอนที่คุณกด {keys} ค้างไว้ และส่ง{what}ไปให้ Claude โดยใช้แพ็กเกจของคุณ เสียงของคุณไม่ออกไปจาก Mac เครื่องนี้"
 
 [window]
 # en: Pages
@@ -1755,9 +1788,11 @@ broke = "มีบางอย่างผิดพลาด จึงหยุ�
 unverified = "ยืนยันไม่ได้ว่าทำเสร็จแล้ว"
 # en: Not verified: {claim}
 not_verified = "ยังไม่ได้ยืนยัน: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "ที่นี่รอนานขนาดนั้นไม่ได้ จึงหยุด"
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "โมเดลไม่ได้ให้คำตอบ ลองพูดอีกแบบ"
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "โมเดลไม่ได้ให้คำตอบ อาจเป็นเพราะคำที่ใช้ หรือบางอย่างบนหน้าจอของคุณ ลองวิธีอื่นดู"
 # en: The model failed: {cause}
 model_failed = "โมเดลทำงานผิดพลาด: {cause}"
 # en: Check your key for this service.
@@ -1840,6 +1875,12 @@ only_a_script = "โมเดลนี้แค่เล่นตามสคร
 did_not_work = "ไม่สำเร็จ"
 # en: That has been closed since
 is_closed = "ตอนนี้ปิดไปแล้ว"
+# en: Repeat
+repeat = "ทำอีกครั้ง"
+# en: Another AI
+another_ai = "AI อื่น"
+# en: Open settings
+open_settings = "เปิดการตั้งค่า"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1913,6 +1954,18 @@ get_one = "ถ้าจะดาวน์โหลดโมเดลที่ร
 which_model = "เลือกโมเดลของ {name} ที่จะใช้มาหนึ่งโมเดล"
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "{name} ไม่ได้บอกว่าคุณมีโมเดลอะไรบ้าง ให้พิมพ์ชื่อโมเดลที่จะใช้"
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "ต้องเปิดใช้งาน {model} ที่ {name} ก่อนจึงจะใช้ได้"
+# en: Switch it on here: {page}
+switch_on = "เปิดใช้งานได้ที่นี่: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name} ไม่มีโมเดล {model} หรือยังไม่ได้โหลดโมเดลนี้"
+# en: Load one there that does.
+load_one = "ให้โหลดโมเดลที่รับภาพได้ในโปรแกรมนั้น"
+# en: {model} needs more memory than {name} has free.
+no_memory = "{model} ต้องใช้หน่วยความจำมากกว่าที่ {name} มีว่างอยู่"
+# en: Close other programs, or take a smaller model.
+free_memory = "ให้ปิดโปรแกรมอื่น หรือเลือกโมเดลที่เล็กลง"
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "ต้องใส่ที่อยู่สำหรับ {name} (เช่น {example})"
@@ -2162,8 +2215,12 @@ stop.first = "ขณะที่ Dardo ทำงานอยู่"
 # en: leaves all that it is doing
 stop.does = "หยุดทุกอย่างที่กำลังทำอยู่"
 
-# en: Control twice
-hold_them.says = "Control สองครั้ง"
+# en: Control
+hold_them.says = "Control"
+# en: held while you talk
+hold_them.first = "กดค้างไว้ขณะพูด"
+# en: it hears nothing else
+hold_them.does = "Dardo ไม่ฟังอย่างอื่น"
 
 # en: in its countdown, or when it asks
 cancel.first = "ตอนนับถอยหลัง หรือเมื่อ Dardo ถาม"
@@ -2416,8 +2473,8 @@ only_what_you_say.does = "จำเฉพาะสิ่งที่คุณบ
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "ไม่จำรหัสผ่าน รหัสยืนยัน คีย์ หรือหมายเลขบัตรเด็ดขาด"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "สิ่งที่จำไว้อยู่ในไฟล์บน Mac ของคุณ และส่งไปให้ Claude พร้อมกับสิ่งที่คุณขอ"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "สิ่งที่จำไว้อยู่ในไฟล์บน Mac ของคุณ และส่งไปให้ AI พร้อมกับสิ่งที่คุณขอ"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "สิ่งที่จำไว้ไม่ใช่การอนุญาต ก่อนจ่ายเงินก็ยังถามอยู่ดี"

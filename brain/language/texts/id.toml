@@ -43,6 +43,36 @@ open_system_settings = "Buka Pengaturan Sistem"
 # en: Restart Dardo
 restart = "Mulai ulang Dardo"
 
+# en: Where are you using Dardo?
+where_used = "Di mana Anda memakai Dardo?"
+# en: At home
+at_home = "Di rumah"
+# en: Always listening
+hears_always = "Selalu mendengarkan"
+# en: Around people
+around_people = "Di sekitar orang lain"
+# en: Hold {drawn_keys} to talk
+hears_held = "Tahan {drawn_keys} untuk berbicara"
+
+# en: Hold {keys} to talk
+hold_to_talk = "Tahan {keys} untuk berbicara"
+# en: Hold
+hold = "Tahan"
+# en: Speak
+speak = "Bicara"
+# en: Let go
+let_go = "Lepaskan"
+# en: Hold {keys}, speak, let go
+how_to_hold = "Tahan {keys}, bicara, lalu lepaskan"
+# en: Continue
+go_on = "Lanjutkan"
+# en: Notes
+notes = "Catatan"
+# en: Shopping list
+note_shopping = "Daftar belanja"
+# en: Call Nora
+note_call = "Telepon Nora"
+
 [menu_box]
 # en: Starting
 starting = "Memulai"
@@ -517,6 +547,9 @@ text_in_it = "teks di dalamnya"
 voice = "suara Anda"
 # en: what you asked before
 asked_before = "yang Anda minta sebelumnya"
+
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "Dardo mendengarkan hanya selama Anda menahan {keys}. Dardo mengirim ke Claude, dengan paket Anda: {what}. Suara Anda tetap di Mac ini."
 
 [window]
 # en: Pages
@@ -1756,9 +1789,11 @@ broke = "Terjadi kesalahan, jadi saya berhenti."
 unverified = "Saya tidak bisa memastikan bahwa ini sudah selesai."
 # en: Not verified: {claim}
 not_verified = "Tidak bisa dipastikan: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "Di sini saya tidak bisa menunggu selama itu, jadi saya berhenti."
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "Model tidak memberi jawaban. Coba katakan dengan cara lain."
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "Model tidak memberi jawaban. Mungkin karena kata-katanya, atau karena sesuatu di layar Anda. Coba dengan cara lain."
 # en: The model failed: {cause}
 model_failed = "Model gagal: {cause}"
 # en: Check your key for this service.
@@ -1841,6 +1876,12 @@ only_a_script = "Model ini hanya mengulang naskah"
 did_not_work = "Itu tidak berhasil"
 # en: That has been closed since
 is_closed = "Itu sudah ditutup"
+# en: Repeat
+repeat = "Ulangi"
+# en: Another AI
+another_ai = "AI lain"
+# en: Open settings
+open_settings = "Buka pengaturan"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1914,6 +1955,18 @@ get_one = "Untuk mendapatkan model yang bisa menerima gambar, ketik {command} di
 which_model = "Model {name} yang mana? Pilih satu."
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "{name} tidak memberi tahu model apa saja yang Anda punya di sana. Tulis nama salah satunya."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "{model} harus diaktifkan dulu di {name} sebelum bisa dipakai."
+# en: Switch it on here: {page}
+switch_on = "Aktifkan di sini: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name} tidak punya model {model}, atau belum memuatnya."
+# en: Load one there that does.
+load_one = "Di sana, muat model yang bisa menerima gambar."
+# en: {model} needs more memory than {name} has free.
+no_memory = "Memori yang tersedia di {name} tidak cukup untuk {model}."
+# en: Close other programs, or take a smaller model.
+free_memory = "Tutup program lain, atau pilih model yang lebih kecil."
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} memerlukan alamat (contoh: {example})."
@@ -2163,8 +2216,12 @@ stop.first = "saat Dardo sedang bekerja"
 # en: leaves all that it is doing
 stop.does = "menghentikan semua yang sedang Dardo kerjakan"
 
-# en: Control twice
-hold_them.says = "Tekan Control dua kali"
+# en: Control
+hold_them.says = "Control"
+# en: held while you talk
+hold_them.first = "ditahan selama Anda bicara"
+# en: it hears nothing else
+hold_them.does = "Dardo tidak mendengar yang lain"
 
 # en: in its countdown, or when it asks
 cancel.first = "saat hitung mundur atau ditanya"
@@ -2417,8 +2474,8 @@ only_what_you_say.does = "Dardo hanya mengingat apa yang Anda sendiri katakan ke
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "Dardo tidak pernah menyimpan kata sandi, kode, kunci, atau kartu"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "Yang diingat ada dalam satu file di Mac Anda, dan ikut ke Claude bersama permintaan Anda"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "Yang diingat ada dalam satu file di Mac Anda, dan dikirim ke AI bersama permintaan Anda"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "Yang diingat bukan izin: sebelum membayar, Dardo tetap bertanya"

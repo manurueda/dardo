@@ -46,6 +46,36 @@ open_system_settings = "Abrir Definições do Sistema"
 # en: Restart Dardo
 restart = "Reiniciar o Dardo"
 
+# en: Where are you using Dardo?
+where_used = "Onde usa o Dardo?"
+# en: At home
+at_home = "Em casa"
+# en: Always listening
+hears_always = "Sempre a ouvir"
+# en: Around people
+around_people = "Com gente à volta"
+# en: Hold {drawn_keys} to talk
+hears_held = "Mantenha {drawn_keys} premido e fale"
+
+# en: Hold {keys} to talk
+hold_to_talk = "Mantenha {keys} premido para falar"
+# en: Hold
+hold = "Carregue"
+# en: Speak
+speak = "Fale"
+# en: Let go
+let_go = "Largue"
+# en: Hold {keys}, speak, let go
+how_to_hold = "Mantenha {keys} premido, fale, largue"
+# en: Continue
+go_on = "Continuar"
+# en: Notes
+notes = "Notas"
+# en: Shopping list
+note_shopping = "Lista de compras"
+# en: Call Nora
+note_call = "Ligar à Nora"
+
 [menu_box]
 # en: Starting
 starting = "A iniciar"
@@ -526,6 +556,9 @@ text_in_it = "o texto que há nele"
 voice = "a sua voz"
 # en: what you asked before
 asked_before = "os seus pedidos anteriores"
+
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "O Dardo só ouve enquanto {keys} estiver premido. Envia ao Claude, usando o seu plano, {what}. A sua voz fica neste Mac."
 
 [window]
 # en: Pages
@@ -1829,9 +1862,11 @@ broke = "Algo falhou, por isso parei."
 unverified = "Não consegui confirmar que está feito."
 # en: Not verified: {claim}
 not_verified = "Não confirmado: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "Aqui não posso esperar tanto tempo, por isso parei."
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "O modelo não respondeu a isso. Tente dizê-lo de outra maneira."
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "O modelo não respondeu a isso. Pode ser por causa das palavras ou de algo no seu ecrã: tente de outra maneira."
 # en: The model failed: {cause}
 model_failed = "O modelo falhou: {cause}"
 # en: Check your key for this service.
@@ -1914,6 +1949,12 @@ only_a_script = "Este modelo só repete um guião"
 did_not_work = "Isso não resultou"
 # en: That has been closed since
 is_closed = "Entretanto, isso foi fechado"
+# en: Repeat
+repeat = "Repetir"
+# en: Another AI
+another_ai = "Outra IA"
+# en: Open settings
+open_settings = "Abrir definições"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1995,6 +2036,18 @@ get_one = "Para obter um, escreva {command} num terminal."
 which_model = "Que modelo de {name} quer? Escolha um."
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "{name} não diz que modelos estão lá disponíveis. Escreva o nome de um deles."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "Antes de usar {model}, tem de o ativar em {name}."
+# en: Switch it on here: {page}
+switch_on = "Ative-o aqui: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name} não tem o modelo {model}, ou não o tem carregado."
+# en: Load one there that does.
+load_one = "Carregue lá um modelo que aceite imagens."
+# en: {model} needs more memory than {name} has free.
+no_memory = "{name} não tem memória livre suficiente para {model}."
+# en: Close other programs, or take a smaller model.
+free_memory = "Feche outros programas ou escolha um modelo mais pequeno."
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "É preciso um endereço como {example} para {name}."
@@ -2252,10 +2305,10 @@ stop.does = "larga tudo o que está a fazer"
 # en: Stop
 stop.hears = "Para"
 
-# en: Control twice
-hold_them.says = "Controlo duas vezes"
-# en: and hold while you talk
-hold_them.first = "sem largar enquanto fala"
+# en: Control
+hold_them.says = "Controlo"
+# en: held while you talk
+hold_them.first = "premido enquanto fala"
 # en: it hears nothing else
 hold_them.does = "não ouve nada além disso"
 

@@ -46,6 +46,36 @@ open_system_settings = "Відкрити Системні параметри"
 # en: Restart Dardo
 restart = "Перезапустити Dardo"
 
+# en: Where are you using Dardo?
+where_used = "Де ви користуєтеся Dardo?"
+# en: At home
+at_home = "Удома"
+# en: Always listening
+hears_always = "Слухає весь час"
+# en: Around people
+around_people = "Серед людей"
+# en: Hold {drawn_keys} to talk
+hears_held = "Утримуйте {drawn_keys} і говоріть"
+
+# en: Hold {keys} to talk
+hold_to_talk = "Утримуйте {keys} і говоріть"
+# en: Hold
+hold = "Утримуйте"
+# en: Speak
+speak = "Говоріть"
+# en: Let go
+let_go = "Відпустіть"
+# en: Hold {keys}, speak, let go
+how_to_hold = "Утримуйте {keys}, говоріть, відпустіть"
+# en: Continue
+go_on = "Продовжити"
+# en: Notes
+notes = "Нотатки"
+# en: Shopping list
+note_shopping = "Список покупок"
+# en: Call Nora
+note_call = "Подзвонити Норі"
+
 [menu_box]
 # en: Starting
 starting = "Запускається"
@@ -532,6 +562,9 @@ text_in_it = "текст на ньому"
 voice = "ваш голос"
 # en: what you asked before
 asked_before = "ваші попередні запити"
+
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "Dardo слухає, лише поки ви утримуєте {keys}. За вашою підпискою він надсилає до Claude {what}. Ваш голос лишається на цьому Mac."
 
 [window]
 # en: Pages
@@ -1855,9 +1888,11 @@ broke = "Щось зламалося, тому я зупинився."
 unverified = "Я не зміг переконатися, що це зроблено."
 # en: Not verified: {claim}
 not_verified = "Не перевірено: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "Тут я не можу чекати так довго, тому зупинився."
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "Модель на це не відповіла. Спробуйте сказати інакше."
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "Модель на це не відповіла. Можливо, через слова, а можливо, через щось на вашому екрані: спробуйте інакше."
 # en: The model failed: {cause}
 model_failed = "Збій моделі: {cause}"
 # en: Check your key for this service.
@@ -1940,6 +1975,12 @@ only_a_script = "Ця модель лише повторює сценарій"
 did_not_work = "Це не вдалося"
 # en: That has been closed since
 is_closed = "Це вже закрито"
+# en: Repeat
+repeat = "Ще раз"
+# en: Another AI
+another_ai = "Інший ШІ"
+# en: Open settings
+open_settings = "Відкрити параметри"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -2029,6 +2070,18 @@ get_one = "Щоб завантажити таку модель, введіть {
 which_model = "Яка модель? Виберіть одну з тих, які має {name}."
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "{name} не повідомляє, які моделі у вас там є. Введіть назву однієї з них."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "Модель {model} спершу треба активувати у вашому обліковому записі {name}."
+# en: Switch it on here: {page}
+switch_on = "Активуйте її тут: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name} не має моделі {model}, або її не завантажено."
+# en: Load one there that does.
+load_one = "Завантажте там таку модель."
+# en: {model} needs more memory than {name} has free.
+no_memory = "Моделі {model} потрібно більше вільної памʼяті, ніж має {name}."
+# en: Close other programs, or take a smaller model.
+free_memory = "Закрийте інші програми або виберіть меншу модель."
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} потребує адреси, яка має вигляд {example} або подібний."
@@ -2286,8 +2339,12 @@ stop.first = "поки він працює"
 # en: leaves all that it is doing
 stop.does = "припиняє все, що робить"
 
-# en: Control twice
-hold_them.says = "Control двічі"
+# en: Control
+hold_them.says = "Control"
+# en: held while you talk
+hold_them.first = "не відпускаючи, поки говорите"
+# en: it hears nothing else
+hold_them.does = "нічого іншого він не чує"
 
 # en: in its countdown, or when it asks
 cancel.first = "під час відліку або запитання"
@@ -2540,8 +2597,8 @@ only_what_you_say.does = "Запамʼятовує лише те, що ви ка
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "Ніколи не зберігає паролів, кодів, ключів і даних карток"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "Це зберігається у файлі на вашому Mac і йде до Claude разом із вашими запитами"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "Це зберігається у файлі на вашому Mac і йде до ШІ разом із вашими запитами"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "Те, що він памʼятає, нічого не дозволяє: перед оплатою він усе одно запитає"

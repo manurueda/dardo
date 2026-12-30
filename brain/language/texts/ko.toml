@@ -42,6 +42,36 @@ open_system_settings = "시스템 설정 열기"
 # en: Restart Dardo
 restart = "Dardo 다시 시작"
 
+# en: Where are you using Dardo?
+where_used = "Dardo를 어디에서 쓰나요?"
+# en: At home
+at_home = "집에서"
+# en: Always listening
+hears_always = "항상 듣고 있어요"
+# en: Around people
+around_people = "사람들이 있는 곳에서"
+# en: Hold {drawn_keys} to talk
+hears_held = "{drawn_keys} 키를 누른 채로 말해요"
+
+# en: Hold {keys} to talk
+hold_to_talk = "{keys} 키를 누른 채로 말하세요"
+# en: Hold
+hold = "꾹 누르기"
+# en: Speak
+speak = "말하기"
+# en: Let go
+let_go = "손 떼기"
+# en: Hold {keys}, speak, let go
+how_to_hold = "{keys} 키를 누른 채로 말하고, 끝나면 손을 떼세요"
+# en: Continue
+go_on = "계속"
+# en: Notes
+notes = "메모"
+# en: Shopping list
+note_shopping = "장보기 목록"
+# en: Call Nora
+note_call = "노라에게 전화하기"
+
 [menu_box]
 # en: Starting
 starting = "시작하고 있어요"
@@ -516,6 +546,9 @@ text_in_it = "그 안의 글"
 voice = "목소리"
 # en: what you asked before
 asked_before = "전에 부탁한 것"
+
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "Dardo는 {keys} 키를 누르고 있는 동안에만 들어요. {what}를 내 Claude 요금제로 Claude에 보내요. 목소리는 이 Mac을 벗어나지 않아요."
 
 [window]
 # en: Pages
@@ -1755,9 +1788,11 @@ broke = "문제가 생겨서 그만뒀어요."
 unverified = "다 됐는지 확인하지 못했어요."
 # en: Not verified: {claim}
 not_verified = "확인 못 함: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "여기서는 그렇게 오래 기다릴 수 없어서 그만뒀어요."
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "모델이 대답하지 않았어요. 다르게 말해 보세요."
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "모델이 대답하지 않았어요. 부탁한 말이나 화면에 보이는 것 때문일 수 있어요. 다른 방법으로 해 보세요."
 # en: The model failed: {cause}
 model_failed = "모델에 오류가 났어요: {cause}"
 # en: Check your key for this service.
@@ -1840,6 +1875,12 @@ only_a_script = "이 모델은 대본만 재생해요"
 did_not_work = "잘 안 됐어요"
 # en: That has been closed since
 is_closed = "그건 그사이에 닫혔어요"
+# en: Repeat
+repeat = "다시"
+# en: Another AI
+another_ai = "다른 AI"
+# en: Open settings
+open_settings = "설정 열기"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1913,6 +1954,18 @@ get_one = "이미지를 받는 모델을 내려받으려면 터미널에 {comman
 which_model = "{name}의 어떤 모델을 쓸까요? 하나 고르세요."
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "{name}에서는 쓸 수 있는 모델의 목록을 알려 주지 않아요. 쓸 모델의 이름을 입력하세요."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "{model} 모델은 {name}에서 먼저 활성화해야 쓸 수 있어요."
+# en: Switch it on here: {page}
+switch_on = "여기에서 활성화하세요: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name}에는 {model} 모델이 없거나, 아직 불러오지 않았어요."
+# en: Load one there that does.
+load_one = "거기에서 이미지를 받는 모델을 불러오세요."
+# en: {model} needs more memory than {name} has free.
+no_memory = "{model} 모델을 실행하기에는 {name}에 남은 메모리가 부족해요."
+# en: Close other programs, or take a smaller model.
+free_memory = "다른 프로그램을 종료하거나 더 작은 모델을 고르세요."
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name}에는 주소가 필요해요(예: {example})."
@@ -2166,9 +2219,9 @@ stop.does = "하던 일을 모두 멈춰요"
 # en: Stop
 stop.hears = "멈춰"
 
-# en: Control twice
-hold_them.says = "Control 두 번"
-# en: and hold while you talk
+# en: Control
+hold_them.says = "Control"
+# en: held while you talk
 hold_them.first = "말하는 동안 누른 채로"
 # en: it hears nothing else
 hold_them.does = "그 밖의 말은 듣지 않아요"

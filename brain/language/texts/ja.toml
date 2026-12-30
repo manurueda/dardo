@@ -42,6 +42,36 @@ open_system_settings = "システム設定を開く"
 # en: Restart Dardo
 restart = "Dardoを再起動"
 
+# en: Where are you using Dardo?
+where_used = "Dardoをどこで使いますか？"
+# en: At home
+at_home = "自宅で"
+# en: Always listening
+hears_always = "いつも聞いています"
+# en: Around people
+around_people = "人のいる場所で"
+# en: Hold {drawn_keys} to talk
+hears_held = "{drawn_keys}を押したまま話します"
+
+# en: Hold {keys} to talk
+hold_to_talk = "{keys}を押したまま話します"
+# en: Hold
+hold = "押す"
+# en: Speak
+speak = "話す"
+# en: Let go
+let_go = "離す"
+# en: Hold {keys}, speak, let go
+how_to_hold = "{keys}を押したまま話し、終わったら離します"
+# en: Continue
+go_on = "続ける"
+# en: Notes
+notes = "メモ"
+# en: Shopping list
+note_shopping = "買い物リスト"
+# en: Call Nora
+note_call = "ノラに電話"
+
 [menu_box]
 # en: Starting
 starting = "起動中"
@@ -516,6 +546,9 @@ text_in_it = "その中の文字"
 voice = "あなたの声"
 # en: what you asked before
 asked_before = "前に頼まれた内容"
+
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "Dardoは、あなたが{keys}を押している間だけ聞きます。{what}を、あなたのプランを使ってClaudeに送ります。あなたの声はこのMacから出ません。"
 
 [window]
 # en: Pages
@@ -1755,9 +1788,11 @@ broke = "問題が起きたので、やめました。"
 unverified = "終わったかどうか確認できませんでした。"
 # en: Not verified: {claim}
 not_verified = "未確認：{claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "ここではそんなに長く待てないので、やめました。"
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "モデルから答えがありませんでした。別の言い方で試してください。"
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "モデルから答えがありませんでした。使った言葉か、画面に表示されているものが原因かもしれません。別の方法で試してください。"
 # en: The model failed: {cause}
 model_failed = "モデルでエラーが起きました：{cause}"
 # en: Check your key for this service.
@@ -1840,6 +1875,12 @@ only_a_script = "このモデルは台本を再生するだけです"
 did_not_work = "うまくいきませんでした"
 # en: That has been closed since
 is_closed = "それはもう閉じられています"
+# en: Repeat
+repeat = "もう一度"
+# en: Another AI
+another_ai = "別のAI"
+# en: Open settings
+open_settings = "設定を開く"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1913,6 +1954,18 @@ get_one = "画像に対応したモデルを入手するには、ターミナル
 which_model = "{name}のどのモデルを使いますか？1つ選んでください。"
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "{name}でどのモデルを使えるのかがわかりません。使うモデルの名前を入力してください。"
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "{model}を使うには、先に{name}で有効にする必要があります。"
+# en: Switch it on here: {page}
+switch_on = "ここで有効にしてください：{page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name}に{model}というモデルがないか、まだ読み込まれていません。"
+# en: Load one there that does.
+load_one = "画像に対応したモデルを、そこで読み込んでください。"
+# en: {model} needs more memory than {name} has free.
+no_memory = "{model}を動かすには、{name}の空きメモリが足りません。"
+# en: Close other programs, or take a smaller model.
+free_memory = "ほかのプログラムを終了するか、もっと小さいモデルを選んでください。"
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name}を使うにはアドレスが必要です（例：{example}）。"
@@ -2166,9 +2219,9 @@ stop.does = "していることを全部やめます"
 # en: Stop
 stop.hears = "止めて"
 
-# en: Control twice
-hold_them.says = "Controlを2回"
-# en: and hold while you talk
+# en: Control
+hold_them.says = "Control"
+# en: held while you talk
 hold_them.first = "話す間は押したまま"
 # en: it hears nothing else
 hold_them.does = "それ以外は聞きません"

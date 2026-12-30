@@ -47,6 +47,36 @@ open_system_settings = "Odpri Nastavitve sistema"
 # en: Restart Dardo
 restart = "Znova zaženi Dardo"
 
+# en: Where are you using Dardo?
+where_used = "Kje uporabljate Dardo?"
+# en: At home
+at_home = "Doma"
+# en: Always listening
+hears_always = "Posluša ves čas"
+# en: Around people
+around_people = "Med ljudmi"
+# en: Hold {drawn_keys} to talk
+hears_held = "Držite {drawn_keys} in govorite"
+
+# en: Hold {keys} to talk
+hold_to_talk = "Držite {keys} in govorite"
+# en: Hold
+hold = "Držite"
+# en: Speak
+speak = "Govorite"
+# en: Let go
+let_go = "Spustite"
+# en: Hold {keys}, speak, let go
+how_to_hold = "Držite {keys}, govorite, spustite"
+# en: Continue
+go_on = "Nadaljuj"
+# en: Notes
+notes = "Zapiski"
+# en: Shopping list
+note_shopping = "Nakupovalni seznam"
+# en: Call Nora
+note_call = "Poklicati Noro"
+
 [menu_box]
 # en: Starting
 starting = "Zaganja se"
@@ -539,6 +569,9 @@ text_in_it = "besedilo na njem"
 voice = "vaš glas"
 # en: what you asked before
 asked_before = "vaše prejšnje zahteve"
+
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "Dardo posluša samo takrat, ko držite {keys}. V okviru vašega paketa pošilja storitvi Claude {what}. Vaš glas ostane na tem Macu."
 
 [window]
 # en: Pages
@@ -1904,9 +1937,11 @@ broke = "Nekaj se je pokvarilo, zato sem nehal."
 unverified = "Nisem mogel potrditi, da je narejeno."
 # en: Not verified: {claim}
 not_verified = "Ni preverjeno: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "Tukaj ne morem čakati tako dolgo, zato sem nehal."
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "Model na to ni odgovoril. Poskusite povedati drugače."
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "Model na to ni odgovoril. Morda zaradi uporabljenih besed, morda zaradi nečesa na vašem zaslonu: poskusite drugače."
 # en: The model failed: {cause}
 model_failed = "Napaka modela: {cause}"
 # en: Check your key for this service.
@@ -1989,6 +2024,12 @@ only_a_script = "Ta model samo predvaja scenarij"
 did_not_work = "To ni uspelo"
 # en: That has been closed since
 is_closed = "To je bilo medtem zaprto"
+# en: Repeat
+repeat = "Ponovi"
+# en: Another AI
+another_ai = "Druga AI"
+# en: Open settings
+open_settings = "Odpri nastavitve"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -2086,6 +2127,18 @@ get_one = "Če želite prenesti tak model, vtipkajte {command} v terminal."
 which_model = "Kateri model? Izberite enega od tistih, ki jih ima {name}."
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "{name} ne pove, katere modele imate tam. Vtipkajte ime enega od njih."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "Model {model} morate najprej aktivirati v svojem računu pri storitvi {name}."
+# en: Switch it on here: {page}
+switch_on = "Aktivirajte ga tukaj: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name} nima modela {model} ali pa model ni naložen."
+# en: Load one there that does.
+load_one = "Tam naložite tak model."
+# en: {model} needs more memory than {name} has free.
+no_memory = "Model {model} potrebuje več prostega pomnilnika, kot ga ima {name}."
+# en: Close other programs, or take a smaller model.
+free_memory = "Zaprite druge programe ali izberite manjši model."
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} zahteva naslov, ki je videti kot {example} ali podobno."
@@ -2347,8 +2400,12 @@ stop.first = "ko kaj dela"
 # en: leaves all that it is doing
 stop.does = "pusti vse, kar počne"
 
-# en: Control twice
-hold_them.says = "Dvakrat Control"
+# en: Control
+hold_them.says = "Control"
+# en: held while you talk
+hold_them.first = "brez spuščanja, ko govorite"
+# en: it hears nothing else
+hold_them.does = "ničesar drugega ne sliši"
 
 # en: in its countdown, or when it asks
 cancel.first = "med odštevanjem ali ko vpraša"
@@ -2601,8 +2658,8 @@ only_what_you_say.does = "Zapomni si samo to, kar mu poveste sami"
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "Nikoli ne shrani gesel, kod, ključev ali kartic"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "To je v datoteki na vašem Macu, Claude pa to dobi skupaj z vašimi zahtevami"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "To je v datoteki na vašem Macu, umetna inteligenca pa to dobi skupaj z vašimi zahtevami"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "To, kar si zapomni, ničesar ne dovoljuje: pred plačilom vseeno vpraša"

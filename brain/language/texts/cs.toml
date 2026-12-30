@@ -46,6 +46,36 @@ open_system_settings = "Otevřít Nastavení systému"
 # en: Restart Dardo
 restart = "Restartovat Dardo"
 
+# en: Where are you using Dardo?
+where_used = "Kde Dardo používáte?"
+# en: At home
+at_home = "Doma"
+# en: Always listening
+hears_always = "Poslouchá pořád"
+# en: Around people
+around_people = "Mezi lidmi"
+# en: Hold {drawn_keys} to talk
+hears_held = "Podržte {drawn_keys} a mluvte"
+
+# en: Hold {keys} to talk
+hold_to_talk = "Podržte {keys} a mluvte"
+# en: Hold
+hold = "Podržte"
+# en: Speak
+speak = "Mluvte"
+# en: Let go
+let_go = "Pusťte"
+# en: Hold {keys}, speak, let go
+how_to_hold = "Podržte {keys}, mluvte, pusťte"
+# en: Continue
+go_on = "Pokračovat"
+# en: Notes
+notes = "Poznámky"
+# en: Shopping list
+note_shopping = "Nákupní seznam"
+# en: Call Nora
+note_call = "Zavolat Noře"
+
 [menu_box]
 # en: Starting
 starting = "Spouští se"
@@ -532,6 +562,9 @@ text_in_it = "text na ní"
 voice = "váš hlas"
 # en: what you asked before
 asked_before = "vaše předchozí požadavky"
+
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "Dardo poslouchá, jen když držíte {keys}. V rámci vašeho tarifu posílá službě Claude {what}. Váš hlas zůstává na tomto Macu."
 
 [window]
 # en: Pages
@@ -1855,9 +1888,11 @@ broke = "Něco se pokazilo, a tak jsem přestal."
 unverified = "Nemohl jsem ověřit, že je to hotové."
 # en: Not verified: {claim}
 not_verified = "Neověřeno: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "Tady nemůžu čekat tak dlouho, a tak jsem přestal."
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "Model na to nic neodpověděl. Zkuste to říct jinak."
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "Model na to nic neodpověděl. Možná kvůli použitým slovům, možná kvůli něčemu na vaší obrazovce: zkuste to jinak."
 # en: The model failed: {cause}
 model_failed = "Model selhal: {cause}"
 # en: Check your key for this service.
@@ -1940,6 +1975,12 @@ only_a_script = "Tento model jen přehrává scénář"
 did_not_work = "To se nepodařilo"
 # en: That has been closed since
 is_closed = "Mezitím se to zavřelo"
+# en: Repeat
+repeat = "Znovu"
+# en: Another AI
+another_ai = "Jiná AI"
+# en: Open settings
+open_settings = "Otevřít nastavení"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -2029,6 +2070,18 @@ get_one = "Chcete-li takový model stáhnout, napište {command} v terminálu."
 which_model = "Který model? Vyberte jeden z těch, které má {name}."
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "{name} neuvádí, jaké modely tam máte. Napište název jednoho z nich."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "Model {model} musíte nejdřív aktivovat ve svém účtu u služby {name}."
+# en: Switch it on here: {page}
+switch_on = "Aktivujte ho tady: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name} nemá model {model}, nebo ho nemá načtený."
+# en: Load one there that does.
+load_one = "Načtěte tam takový model."
+# en: {model} needs more memory than {name} has free.
+no_memory = "Model {model} potřebuje víc volné paměti, než má {name}."
+# en: Close other programs, or take a smaller model.
+free_memory = "Ukončete jiné programy, nebo vyberte menší model."
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} vyžaduje adresu, která vypadá jako {example} nebo podobně."
@@ -2286,8 +2339,12 @@ stop.first = "když něco dělá"
 # en: leaves all that it is doing
 stop.does = "nechá všeho, co právě dělá"
 
-# en: Control twice
-hold_them.says = "Dvakrát Control"
+# en: Control
+hold_them.says = "Control"
+# en: held while you talk
+hold_them.first = "bez puštění, když mluvíte"
+# en: it hears nothing else
+hold_them.does = "nic jiného neslyší"
 
 # en: in its countdown, or when it asks
 cancel.first = "při odpočtu nebo když se ptá"
@@ -2540,8 +2597,8 @@ only_what_you_say.does = "Pamatuje si jen to, co mu sami řeknete"
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "Nikdy si neukládá hesla, kódy, klíče ani karty"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "Je to v souboru na vašem Macu a Claude to dostává spolu s tím, o co požádáte"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "Je to v souboru na vašem Macu a AI to dostává spolu s tím, o co požádáte"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "To, co si pamatuje, nic nepovoluje: než zaplatí, stejně se zeptá"

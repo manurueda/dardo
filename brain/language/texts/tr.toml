@@ -45,6 +45,36 @@ open_system_settings = "Sistem Ayarları’nı aç"
 # en: Restart Dardo
 restart = "Dardo’yu yeniden başlat"
 
+# en: Where are you using Dardo?
+where_used = "Dardo’yu nerede kullanıyorsunuz?"
+# en: At home
+at_home = "Evde"
+# en: Always listening
+hears_always = "Her zaman dinler"
+# en: Around people
+around_people = "Başkalarının yanında"
+# en: Hold {drawn_keys} to talk
+hears_held = "Konuşmak için {drawn_keys} basılı tutun"
+
+# en: Hold {keys} to talk
+hold_to_talk = "Konuşmak için {keys} tuşunu basılı tutun"
+# en: Hold
+hold = "Basılı tutun"
+# en: Speak
+speak = "Konuşun"
+# en: Let go
+let_go = "Bırakın"
+# en: Hold {keys}, speak, let go
+how_to_hold = "{keys} tuşunu basılı tutun, konuşun, bırakın"
+# en: Continue
+go_on = "Devam et"
+# en: Notes
+notes = "Notlar"
+# en: Shopping list
+note_shopping = "Alışveriş listesi"
+# en: Call Nora
+note_call = "Nora’yı ara"
+
 [menu_box]
 # en: Starting
 starting = "Başlatılıyor"
@@ -525,6 +555,9 @@ text_in_it = "ekrandaki metin"
 voice = "sesiniz"
 # en: what you asked before
 asked_before = "daha önce istedikleriniz"
+
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "Dardo yalnızca {keys} basılı tutulduğu sürece dinler. Claude aboneliğiniz üzerinden Claude’a şunları gönderir: {what}. Sesiniz bu Mac’te kalır."
 
 [window]
 # en: Pages
@@ -1806,9 +1839,11 @@ broke = "Bir şey bozuldu, bu yüzden durdum."
 unverified = "Yapıldığını doğrulayamadım."
 # en: Not verified: {claim}
 not_verified = "Doğrulanmadı: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "Burada o kadar uzun bekleyemem, bu yüzden durdum."
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "Model buna yanıt vermedi. Başka türlü söylemeyi deneyin."
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "Model buna yanıt vermedi. Nedeni sözcükler ya da ekranınızdaki bir şey olabilir: başka türlü deneyin."
 # en: The model failed: {cause}
 model_failed = "Model hata verdi: {cause}"
 # en: Check your key for this service.
@@ -1891,6 +1926,12 @@ only_a_script = "Bu model yalnızca hazır metni yineler"
 did_not_work = "Bu olmadı"
 # en: That has been closed since
 is_closed = "Artık açık değil"
+# en: Repeat
+repeat = "Yeniden dene"
+# en: Another AI
+another_ai = "Başka yapay zekâ"
+# en: Open settings
+open_settings = "Ayarları aç"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1972,6 +2013,18 @@ get_one = "Böyle bir model indirmek için terminale {command} yazın."
 which_model = "Hangi {name} modeli? Birini seçin."
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "{name} orada hangi modelleriniz olduğunu söylemiyor. Birinin adını yazın."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "{model} modelini kullanmadan önce {name} hesabınızda etkinleştirmeniz gerekiyor."
+# en: Switch it on here: {page}
+switch_on = "Buradan etkinleştirin: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name} üzerinde {model} modeli yok ya da belleğe yüklenmemiş."
+# en: Load one there that does.
+load_one = "Orada görüntü kabul eden bir model yükleyin."
+# en: {model} needs more memory than {name} has free.
+no_memory = "{name} üzerinde {model} modeli için yeterli boş bellek yok."
+# en: Close other programs, or take a smaller model.
+free_memory = "Başka programları kapatın ya da daha küçük bir model seçin."
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} için {example} gibi bir adres gerekiyor."
@@ -2225,8 +2278,12 @@ stop.first = "çalışırken"
 # en: leaves all that it is doing
 stop.does = "yaptığı her şeyi bırakır"
 
-# en: Control twice
-hold_them.says = "İki kez Control"
+# en: Control
+hold_them.says = "Control"
+# en: held while you talk
+hold_them.first = "konuştuğunuz sürece basılı"
+# en: it hears nothing else
+hold_them.does = "başka hiçbir şey duymaz"
 
 # en: in its countdown, or when it asks
 cancel.first = "geri sayarken ya da size sorarken"
@@ -2479,8 +2536,8 @@ only_what_you_say.does = "Yalnızca ona kendiniz söylediğiniz şeyleri saklar"
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "Parolaları, kodları, anahtarları ve kartları hiçbir zaman saklamaz"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "Hatırladıkları Mac’inizdeki bir dosyada durur ve istediklerinizle birlikte Claude’a gider"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "Hatırladıkları Mac’inizdeki bir dosyada durur ve istediklerinizle birlikte yapay zekâya gider"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "Hatırladıkları izin yerine geçmez: ödemeden önce yine sorar"

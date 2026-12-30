@@ -45,6 +45,36 @@ open_system_settings = "Rendszerbeállítások megnyitása"
 # en: Restart Dardo
 restart = "A Dardo újraindítása"
 
+# en: Where are you using Dardo?
+where_used = "Hol használja a Dardót?"
+# en: At home
+at_home = "Otthon"
+# en: Always listening
+hears_always = "Mindig figyel"
+# en: Around people
+around_people = "Emberek között"
+# en: Hold {drawn_keys} to talk
+hears_held = "Beszédhez tartsa nyomva: {drawn_keys}"
+
+# en: Hold {keys} to talk
+hold_to_talk = "Beszédhez tartsa nyomva: {keys}"
+# en: Hold
+hold = "Tartsa nyomva"
+# en: Speak
+speak = "Beszéljen"
+# en: Let go
+let_go = "Engedje el"
+# en: Hold {keys}, speak, let go
+how_to_hold = "{keys}: tartsa nyomva, beszéljen, engedje el"
+# en: Continue
+go_on = "Folytatás"
+# en: Notes
+notes = "Jegyzetek"
+# en: Shopping list
+note_shopping = "Bevásárlólista"
+# en: Call Nora
+note_call = "Felhívni Nórát"
+
 [menu_box]
 # en: Starting
 starting = "Indul"
@@ -525,6 +555,9 @@ text_in_it = "a rajta lévő szöveg"
 voice = "az Ön hangja"
 # en: what you asked before
 asked_before = "az Ön korábbi kérései"
+
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "A Dardo csak addig figyel, amíg Ön nyomva tartja ezt: {keys}. Az Ön előfizetésével ezeket küldi el a Claude-nak: {what}. Az Ön hangja ezen a Macen marad."
 
 [window]
 # en: Pages
@@ -1806,9 +1839,11 @@ broke = "Valami elromlott, ezért abbahagytam."
 unverified = "Nem tudtam megbizonyosodni róla, hogy kész."
 # en: Not verified: {claim}
 not_verified = "Nincs ellenőrizve: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "Itt nem tudok ilyen sokáig várni, ezért abbahagytam."
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "A modell erre nem válaszolt. Próbálja másképp mondani."
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "A modell erre nem válaszolt. Ennek oka lehet a megfogalmazás vagy valami a képernyőjén: próbálja másképp."
 # en: The model failed: {cause}
 model_failed = "Hiba történt a modellnél: {cause}"
 # en: Check your key for this service.
@@ -1891,6 +1926,12 @@ only_a_script = "Ez a modell csak szkriptet játszik le"
 did_not_work = "Ez nem sikerült"
 # en: That has been closed since
 is_closed = "Ez időközben bezárult"
+# en: Repeat
+repeat = "Újra"
+# en: Another AI
+another_ai = "Másik AI"
+# en: Open settings
+open_settings = "Beállítások megnyitása"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1972,6 +2013,18 @@ get_one = "Egy megfelelő modellhez ezt írja be a terminálba: {command}"
 which_model = "{name}: melyik modell legyen? Válasszon egyet."
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "{name} nem mondja meg, milyen modelljei vannak ott. Írja be egy modell nevét."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "{model}: ezt a modellt használat előtt aktiválnia kell a fiókjában ({name})."
+# en: Switch it on here: {page}
+switch_on = "Itt aktiválhatja: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name}: itt nincs {model} nevű modell, vagy nincs betöltve."
+# en: Load one there that does.
+load_one = "Töltsön be ott egy olyan modellt, amelyik lát képeket."
+# en: {model} needs more memory than {name} has free.
+no_memory = "{name}: {model} több memóriát igényel, mint amennyi szabad."
+# en: Close other programs, or take a smaller model.
+free_memory = "Zárjon be más programokat, vagy válasszon kisebb modellt."
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name}: ehhez egy cím kell, például {example} vagy hasonló."
@@ -2225,8 +2278,12 @@ stop.first = "amíg dolgozik"
 # en: leaves all that it is doing
 stop.does = "abbahagy mindent, amit épp csinál"
 
-# en: Control twice
-hold_them.says = "Control kétszer"
+# en: Control
+hold_them.says = "Control"
+# en: held while you talk
+hold_them.first = "nyomva tartva, amíg Ön beszél"
+# en: it hears nothing else
+hold_them.does = "mást nem hall"
 
 # en: in its countdown, or when it asks
 cancel.first = "visszaszámláláskor vagy kérdésnél"
@@ -2479,8 +2536,8 @@ only_what_you_say.does = "Csak azt jegyzi meg, amit Ön maga mond neki"
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "Soha nem őriz meg jelszót, kódot, kulcsot vagy kártyaadatot"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "Ez egy fájlban van az Ön Macjén, és a kéréseivel együtt a Claude-hoz kerül"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "Ez egy fájlban van az Ön Macjén, és a kéréseivel együtt a mesterséges intelligenciához kerül"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "Amire emlékszik, az semmit sem engedélyez: fizetés előtt akkor is kérdez"

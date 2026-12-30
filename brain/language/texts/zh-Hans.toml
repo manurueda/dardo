@@ -44,6 +44,36 @@ open_system_settings = "打开系统设置"
 # en: Restart Dardo
 restart = "重启 Dardo"
 
+# en: Where are you using Dardo?
+where_used = "你在哪里用 Dardo？"
+# en: At home
+at_home = "在家"
+# en: Always listening
+hears_always = "一直在听"
+# en: Around people
+around_people = "周围有人的地方"
+# en: Hold {drawn_keys} to talk
+hears_held = "按住 {drawn_keys} 说话"
+
+# en: Hold {keys} to talk
+hold_to_talk = "按住 {keys} 说话"
+# en: Hold
+hold = "按住"
+# en: Speak
+speak = "说话"
+# en: Let go
+let_go = "松开"
+# en: Hold {keys}, speak, let go
+how_to_hold = "按住 {keys}，说话，然后松开"
+# en: Continue
+go_on = "继续"
+# en: Notes
+notes = "备忘录"
+# en: Shopping list
+note_shopping = "购物清单"
+# en: Call Nora
+note_call = "给诺拉打电话"
+
 [menu_box]
 # en: Starting
 starting = "正在启动"
@@ -518,6 +548,9 @@ text_in_it = "屏幕上的文字"
 voice = "你的声音"
 # en: what you asked before
 asked_before = "你之前的要求"
+
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "Dardo 只在你按住 {keys} 时才会听。它会把{what}发送给 Claude，用的是你的订阅。你的声音留在这台 Mac 上。"
 
 [window]
 # en: Pages
@@ -1757,9 +1790,11 @@ broke = "出了故障，所以停下了。"
 unverified = "我没能确认这件事已经做好。"
 # en: Not verified: {claim}
 not_verified = "未经确认：{claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "在这里我等不了那么久，所以停下了。"
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "模型没有回答。请换个说法再试试。"
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "模型没有回答。可能和用词有关，也可能和屏幕上的某些内容有关。请换个方式再试试。"
 # en: The model failed: {cause}
 model_failed = "模型出错了：{cause}"
 # en: Check your key for this service.
@@ -1842,6 +1877,12 @@ only_a_script = "这个模型只会照脚本重放"
 did_not_work = "没做成"
 # en: That has been closed since
 is_closed = "它后来被关掉了"
+# en: Repeat
+repeat = "再来一次"
+# en: Another AI
+another_ai = "换个 AI"
+# en: Open settings
+open_settings = "打开设置"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1915,6 +1956,18 @@ get_one = "在终端里输入{command}可以下载一个能接收图片的模型
 which_model = "用 {name} 的哪个模型？请选一个。"
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "{name} 没有说明你在那里有哪些模型。请输入其中一个的名称。"
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "{model}需要先在 {name} 启用才能使用。"
+# en: Switch it on here: {page}
+switch_on = "请在这里启用：{page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name} 没有{model}这个模型，或者还没有加载它。"
+# en: Load one there that does.
+load_one = "请在那里加载一个能接收图片的模型。"
+# en: {model} needs more memory than {name} has free.
+no_memory = "{name} 的可用内存不够运行{model}。"
+# en: Close other programs, or take a smaller model.
+free_memory = "请关闭其他程序，或者换一个小一点的模型。"
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "使用 {name} 需要一个地址（例如 {example}）。"
@@ -2168,9 +2221,9 @@ stop.does = "停下它正在做的所有事"
 # en: Stop
 stop.hears = "停"
 
-# en: Control twice
-hold_them.says = "按两下 Control"
-# en: and hold while you talk
+# en: Control
+hold_them.says = "Control"
+# en: held while you talk
 hold_them.first = "说话时按住不放"
 # en: it hears nothing else
 hold_them.does = "别的它都不听"
