@@ -300,14 +300,34 @@ impl<'a> ChatMessage<'a> {
     }
 }
 
-/// Models that point on the grid whoever serves them, as their makers say:
+/// Models that point on the grid whoever serves them. Their makers say so of
 /// Gemini, Gemma 4, Qwen3-VL, Qwen3.5 to 3.8, Holo3 and 4, which are made from
-/// those, and Meta's Muse. DeepSeek's lands on the target there, and often misses
-/// when it is asked for pixels; no two write its name alike. Qwen2.5-VL uses pixels.
+/// those, Meta's Muse, ByteDance's Seed, a GLM with a V, MiniMax-M3 and Liquid's
+/// LFM. Whoever tried it says so of Qwen4, Step 3.7, Hy4, `MiMo` and Ling. DeepSeek's
+/// lands on the target there, and often misses when it is asked for pixels; no two
+/// write its name alike. Pixels, as their makers ask them: Qwen2.5-VL, Kimi,
+/// GLM-5.3 and MiniMax-M3.1.
 pub fn space_of(model: &str) -> Space {
     static ON_GRID: LazyLock<Regex> = LazyLock::new(|| {
-        let families = r"qwen3-vl|qwen-?3\.[5-8]|gemma-?4|holo-?[34](\.\d+)?|muse-[a-z]+";
-        Regex::new(&format!(r"gemini|deepseek|(^|/)({families})($|[:-][^/]*$)")).expect("a constant")
+        let families = [
+            r"qwen3-?vl",
+            r"qwen-?3[.-]?[5-8]",
+            r"qwen-?4",
+            r"gemma-?4",
+            r"holo-?[34](\.\d+)?",
+            r"muse-[a-z]+",
+            r"seed",
+            r"glm-?(4[.-][156]|5)v",
+            r"lfm-?(2\.5|3)-(vl|omni)",
+            r"step-?3[.-]7",
+            r"hy-?4",
+            r"mimo-v2[.-][56]",
+            r"ling-?3[.-][02]",
+        ]
+        .join("|");
+        // In front may stand a folder, the maker, or the maker and `_`.
+        let whole = format!(r"(^|[^a-z0-9])(({families})($|[:-][^/\\]*$)|minimax-m3($|:|-[a-z]))");
+        Regex::new(&format!("gemini|deepseek|{whole}")).expect("a constant")
     });
     if ON_GRID.is_match(&model.to_lowercase()) {
         Space::Norm1000
@@ -450,6 +470,7 @@ mod tests {
             ("click 640 4", "max_tokens", Ending::TooLong),
             ("click 640 4", "model_length", Ending::TooLong),
             ("click 640 4", "MAX_OUTPUT_TOKENS", Ending::TooLong),
+            ("click 640 4", "model_context_window_exceeded", Ending::TooLong),
             ("", "content_filter", Ending::Refused),
             ("", "sensitive", Ending::Refused),
             ("", "safety", Ending::Refused),
@@ -470,7 +491,6 @@ mod tests {
         let pictures = [1, 2].map(|n| Rc::new(Frame::new(vec![n], 4, 2, n.into())));
         let too_many = r#"{"object": "error", "message": "At most 1 image(s) may be provided in one prompt."}"#;
         let too_heavy = "<html><h1>413 Request Entity Too Large</h1></html>";
-            ("click 640 4", "model_context_window_exceeded", Ending::TooLong),
         for refusal in [Answer::status(400, too_many), Answer::status(413, too_heavy)] {
             let answer = || events(&[text("wait 1")]);
             let server = StubServer::start([refusal, answer(), answer()]);
