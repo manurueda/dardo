@@ -381,7 +381,8 @@
       "properties": {
         "thing": {"type": "string", "description": "By this the client finds it again, also after a restart. It means nothing to anybody else, and comes back in repeats.now."},
         "kind": {"enum": ["download", "command", "other"], "description": "download: a file that comes in. command: something in a terminal, as a run of tests, or the answer of an agent in one of its tabs. Who waits for the one is told nothing by the other."},
-        "name": {"type": "string", "description": "What people call it: the name of a file or of a command, the title of a tab. The brain shows it to the user, also when they have to say which one they mean, and gives it to no model."},
+        "name": {"type": "string", "description": "What people call it: the name of a file or of a command, the title of a tab. The brain shows it to the user, also when they have to say which one they mean, and gives it to no model. Empty: it has none yet, as a file that Chrome still brings. Then the brain calls it by its app and its size."},
+        "size": {"type": "integer", "minimum": 0, "description": "Only of a download without a name: so many bytes of it are there."},
         "app": {"type": "string", "description": "The app that it is in, by its name."},
         "near": {"enum": ["pointed", "front"], "description": "pointed: the pointer of the user is on it, or was when they spoke. front: it is what they have in front. Absent: it is somewhere else."},
         "endless": {"type": "boolean", "description": "True: it does not end by itself, as a server. The brain says so, and asks what they wait for."}

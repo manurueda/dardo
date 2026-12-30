@@ -81,13 +81,13 @@ pub async fn wish(place: &Workplace, mut every: Every) -> Result<(Wish, String),
         }
         (mean, _) => mean?,
     };
+    let name = short(place.texts(), one);
     if one.endless {
-        place.client.says(place.texts().repeats.endless(&short(one)));
+        place.client.says(place.texts().repeats.endless(&name));
         return Err(NEVER_ENDS.into());
     }
     // Its own name, and not "the terminal".
     every.app = one.app.clone().or(every.app);
-    let name = short(one);
     let (what, is) = they_read(place.texts(), one, &all, &name);
     every.is = Some(is);
     let mut wish = Wish::of(every, Moment::next);
@@ -107,6 +107,8 @@ fn they_read(texts: &Texts, one: &AtWork, all: &[AtWork], name: &str) -> (String
     let is_only = all.iter().filter(|other| sort(other) == sort(one)).count() == 1;
     match sort(one) {
         (true, _) if is_only => (says.waits_download.into(), says.over_download.into()),
+        // They have just said which, and at its end it has a name.
+        (true, _) if one.name.is_empty() => (says.waits_download.into(), says.is_over.into()),
         (_, Some(Known::Tests)) if is_only => (says.waits_tests.into(), says.over_tests.into()),
         (_, Some(Known::Agent(agent))) if is_only => (says.waits(agent), says.over(agent)),
         _ => (says.waits(name), says.is_over.into()),
@@ -156,7 +158,7 @@ fn asks(place: &Workplace, some: &[&AtWork]) -> String {
     let shown = &some[..some.len().min(SHOWN)];
     let lines = (1..)
         .zip(shown)
-        .map(|(n, one): (usize, _)| format!("{n}. {}", short(one)));
+        .map(|(n, one): (usize, _)| format!("{n}. {}", short(place.texts(), one)));
     let lines: Vec<String> = [place.texts().repeats.which.to_owned()]
         .into_iter()
         .chain(lines)
@@ -172,8 +174,25 @@ fn asks(place: &Workplace, some: &[&AtWork]) -> String {
     )
 }
 
-fn short(one: &AtWork) -> String {
-    on_one_line(&one.name, LONG)
+/// Its name. What has none yet comes into an app, and so much of it is there:
+/// "Google Chrome (45 MB)".
+fn short(texts: &Texts, one: &AtWork) -> String {
+    let size = one.size.map(|size| size_of(texts, size));
+    let line = match (&one.app, size) {
+        _ if !one.name.is_empty() => one.name.clone(),
+        (Some(app), Some(size)) => format!("{app} ({size})"),
+        (app, size) => app.clone().or(size).unwrap_or_default(),
+    };
+    on_one_line(&line, LONG)
+}
+
+/// "45 MB", "1.2 GB".
+fn size_of(texts: &Texts, bytes: u64) -> String {
+    let millions = bytes as f64 / 1e6;
+    match millions < 999.5 {
+        true => format!("{} MB", texts.writing.number(millions.max(1.0), 0)),
+        false => format!("{} GB", texts.writing.number(millions / 1e3, 1)),
+    }
 }
 
 /// What the app says of the thing that one of them waits for.

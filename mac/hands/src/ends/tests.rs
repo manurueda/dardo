@@ -131,6 +131,7 @@ fn a_file_that_a_browser_writes_is_a_download() {
         thing: film().to_string(),
         kind: WorkKind::Download,
         name: "film.mp4".into(),
+        size: None,
         app: Some("Google Chrome".into()),
         near: None,
         endless: false,
@@ -147,6 +148,23 @@ fn unnamed() -> Thing {
         file: 7,
         path: UNNAMED.into(),
     }
+}
+
+/// The number that its browser gives it says nothing to them.
+#[test]
+fn a_download_that_has_no_name_yet_says_how_much_of_it_is_there() {
+    let mac = mac();
+    mac.runs.write(CHROME, 7, UNNAMED, 45_000_000);
+    let film = AtWork {
+        thing: unnamed().to_string(),
+        kind: WorkKind::Download,
+        name: String::new(),
+        size: Some(45_000_000),
+        app: Some("Google Chrome".into()),
+        near: None,
+        endless: false,
+    };
+    assert_eq!(mac.all(), [film]);
 }
 
 /// It belongs to no app: the first program of all began it.
@@ -176,6 +194,7 @@ fn a_command_is_called_by_its_words_and_its_folder() {
         .to_string(),
         kind: WorkKind::Command,
         name: "cargo test (dardo)".into(),
+        size: None,
         app: Some("Ghostty".into()),
         near: Some(Near::Front),
         endless: false,
@@ -233,6 +252,7 @@ fn of_an_agent_the_title_of_its_tab_tells() {
         .to_string(),
         kind: WorkKind::Command,
         name: "Fix the tests (Claude)".into(),
+        size: None,
         app: Some("Ghostty".into()),
         near: None,
         endless: false,

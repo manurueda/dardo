@@ -54,7 +54,7 @@ impl Part {
 /// "Unconfirmed 640340", as Chrome says it in the language of the Mac, before
 /// it knows where the file is to go.
 fn is_unnamed(name: &str) -> bool {
-    let is_number = |word: &str| word.len() >= 4 && word.bytes().all(|b| b.is_ascii_digit());
+    let is_number = |word: &str| !word.is_empty() && word.bytes().all(|b| b.is_ascii_digit());
     !name.contains('.') && name.rsplit_once(' ').is_some_and(|(_, last)| is_number(last))
 }
 
@@ -227,6 +227,7 @@ mod tests {
         for path in [
             "/Downloads/Unconfirmed 640340.crdownload",
             "/Downloads/Sin confirmar 640340.crdownload",
+            "/Downloads/Unconfirmed 84.crdownload",
         ] {
             assert_eq!(called(path), (None, vec![]), "{path}");
         }

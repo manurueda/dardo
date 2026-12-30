@@ -36,6 +36,7 @@ fn work(kind: WorkKind, name: &str, app: &str) -> AtWork {
         thing: format!("thing {name}"),
         kind,
         name: name.into(),
+        size: None,
         app: Some(app.into()),
         near: None,
         endless: false,
@@ -239,6 +240,63 @@ async fn they_say_which_one_it_is_and_no_model_hears_a_name() {
     pass(1).await;
     assert_eq!(told(&world)[1]["thing"], "thing film.mp4");
     assert_eq!(world.app.heard("say").len(), 1);
+}
+
+/// Chrome names most files only at their end. Until then it gives them a number, and that says nothing.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_download_without_a_name_is_told_by_its_app_and_its_size() {
+    let unnamed = |thing: &str, size| AtWork {
+        name: String::new(),
+        size: Some(size),
+        ..work(WorkKind::Download, thing, "Google Chrome")
+    };
+    let world = world([unnamed("a", 45_300_000), unnamed("b", 1_240_000_000), film()]);
+    wish(&world, DOWNLOAD).await.unwrap_err();
+    let begun = wish(&world, &format!("{DOWNLOAD} of \"2\"")).await.unwrap();
+    assert!(begun.ends_with("it waits for a download in Google Chrome"), "{begun}");
+    pass(20).await;
+    let asked = "Which one?\n1. Google Chrome (45 MB)\n2. Google Chrome (1.2 GB)\n3. film.mp4";
+    assert_eq!(world.app.values("say", "text"), [asked]);
+    let shown = told(&world)[0].clone();
+    assert_eq!(
+        (&shown["thing"], &shown["what"]),
+        (&json!("thing b"), &json!("I tell you when the download is done"))
+    );
+    says(&world, "still").await;
+    pass(1).await;
+    signs(&world, json!({"id": "r_1", "sign": "well", "name": "The moon.mov"})).await;
+    pass(1).await;
+    assert_eq!(
+        found(&world),
+        ["It is stuck: Google Chrome (1.2 GB)", "It is over: The moon.mov"]
+    );
+    assert_eq!((is_left(&world), looks(&world)), (0, 0));
+}
+
+/// Of the only one they know which it is, also at its end.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_only_download_needs_no_name() {
+    for (sign, is_over) in [
+        (
+            json!({"id": "r_1", "sign": "well", "name": "film.mp4"}),
+            "The download is done",
+        ),
+        (
+            json!({"id": "r_1", "sign": "stopped"}),
+            "It was stopped before its end: Google Chrome (3 MB)",
+        ),
+    ] {
+        let film = AtWork {
+            name: String::new(),
+            size: Some(2_700_000),
+            ..film()
+        };
+        let world = world([film]);
+        wish(&world, DOWNLOAD).await.unwrap();
+        signs(&world, sign).await;
+        pass(1).await;
+        assert_eq!(found(&world), [is_over]);
+    }
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]

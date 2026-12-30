@@ -31,6 +31,7 @@ fn work(name: &str, app: &str) -> AtWork {
         thing: name.into(),
         kind: WorkKind::Command,
         name: name.into(),
+        size: None,
         app: Some(app.into()),
         near: None,
         endless: false,
