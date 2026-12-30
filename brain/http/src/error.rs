@@ -225,6 +225,24 @@ mod tests {
                 "bad",
             ),
             (r#"{"type": "error", "message": "bad"}"#, "bad"),
+            // Cloudflare.
+            (
+                r#"{"result": null, "success": false, "errors": [{"code": 3040, "message": "full"}]}"#,
+                "full (3040)",
+            ),
+            // OpenRouter, of whoever is behind it: JSON in a text, or plain words.
+            (
+                r#"{"error": {"message": "Provider returned error", "code": 400, "metadata": {"raw": "{\"error\": {\"message\": \"too long\", \"code\": \"no_room\"}}"}}}"#,
+                "too long (no_room)",
+            ),
+            (
+                r#"{"error": {"message": "Provider returned error", "code": 429, "metadata": {"raw": "slow down"}}}"#,
+                "slow down",
+            ),
+            (
+                r#"{"error": {"message": "User not found.", "code": 401, "metadata": {"raw": " "}}}"#,
+                "User not found. (401)",
+            ),
             ("<html>busy</html>", "<html>busy</html>"),
         ] {
             assert_eq!(error_text(body.as_bytes()), text, "{body}");
