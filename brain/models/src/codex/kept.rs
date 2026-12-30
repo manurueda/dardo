@@ -293,7 +293,7 @@ mod tests {
         let full = r#"{"usedPercent":100,"windowDurationMins":300,"resetsAt":'$(($(date +%s) + 7200))'}"#;
         let failed = r#"{"message":"You have hit your usage limit.","codexErrorInfo":"usageLimitExceeded"}"#;
         let failed = format!(r#"note turn/completed '{{"turn":{{"status":"failed","error":{failed}}}}}'"#);
-        let stub = Stub::codex(&format!("[ $threads = 1 ] && {failed} || {{ {ANSWER}; }}"));
+        let stub = Stub::codex(&format!(r#"if [ -e "$seen/more" ]; then {ANSWER}; else {failed}; fi"#));
         stub.set(&format!(
             r#"limits='{{"result":{{"rateLimits":{{"primary":{full}}}}}}}'"#
         ));
@@ -312,9 +312,10 @@ mod tests {
         assert!((7100..=7200).contains(&seconds), "{seconds}");
         let chatgpt = UsedUp::Other { of: "ChatGPT", wait };
         assert_eq!(limits.last_question().used_up, Some(chatgpt));
-        // It is asked anew then.
+        stub.tell("more");
+        // It is asked anew then, and by another one: they may have signed in to another account.
         assert_eq!(kept.ready().await, Ok(true));
-        assert_eq!(ask(&mut kept, "go").await.unwrap(), "thr_2");
+        assert_eq!(ask(&mut kept, "go").await.unwrap(), "thr_1");
         assert_eq!(limits.last_question().used_up, None);
     }
 
@@ -337,5 +338,53 @@ mod tests {
         assert_eq!(e.to_string(), "the Codex CLI stopped mid-turn");
         assert_eq!(kept.ready().await, Ok(true));
         assert_eq!(stub.seen("pids").len(), 3);
+    }
+
+    /// What Codex says for whoever signed in to another account while it runs, and for whoever has used up the one that it has.
+    /// It reads the file of the sign-in at its start, and later only for the same account.
+    const REFUSED: [&str; 2] = [
+        r#""message":"Your access token could not be refreshed because you have since logged out or signed in to another account. Please sign in again.","codexErrorInfo":"unauthorized""#,
+        r#""message":"You have hit your usage limit.","codexErrorInfo":"usageLimitExceeded""#,
+    ];
+
+    /// It answers those who were `new` at its start, and refuses the others.
+    fn of_two_accounts(refusal: &str) -> Stub {
+        let failed = format!(r#"note turn/completed '{{"turn":{{"status":"failed","error":{{{refusal}}}}}}}'"#);
+        let stub = Stub::codex(&format!(r#"if [ "$who" = new ]; then {ANSWER}; else {failed}; fi"#));
+        stub.set("who=old");
+        stub
+    }
+
+    #[tokio::test(flavor = "local")]
+    async fn whoever_presses_sign_in_is_asked_with_the_account_that_they_took() {
+        for refusal in REFUSED {
+            let stub = of_two_accounts(refusal);
+            let mut kept = kept(&stub, 9);
+            kept.ready().await.unwrap();
+            ask(&mut kept, "go").await.unwrap_err();
+            stub.set(r#"who=new; [ "$*" = login ] && exit"#);
+            let config = dardo_kernel::Config {
+                env: stub.env(),
+                ..Default::default()
+            };
+            crate::accounts::sign_in(&dardo_providers::CHATGPT, &config)
+                .await
+                .unwrap();
+            kept.ready().await.unwrap();
+            assert_eq!(ask(&mut kept, "go").await.as_deref(), Ok("thr_1"), "{refusal}");
+        }
+    }
+
+    #[tokio::test(flavor = "local")]
+    async fn whoever_signs_in_in_a_terminal_is_asked_with_the_account_that_they_took() {
+        for refusal in REFUSED {
+            let stub = of_two_accounts(refusal);
+            let mut kept = kept(&stub, 9);
+            kept.ready().await.unwrap();
+            ask(&mut kept, "go").await.unwrap_err();
+            stub.set("who=new");
+            kept.ready().await.unwrap();
+            assert_eq!(ask(&mut kept, "go").await.as_deref(), Ok("thr_1"), "{refusal}");
+        }
     }
 }

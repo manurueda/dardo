@@ -87,6 +87,12 @@ impl Server {
         Ok(server)
     }
 
+    /// Whoever asks next starts another one.
+    pub async fn leave(&self) {
+        let running = RUNNING.with(Rc::clone);
+        running.lock().await.take_if(|server| std::ptr::eq(&**server, self));
+    }
+
     fn is_running(&self, codex: &Program, launch: &Launch) -> bool {
         !self.has_stopped() && self.program == codex.path() && self.launch == *launch
     }
