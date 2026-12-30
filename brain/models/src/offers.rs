@@ -247,13 +247,16 @@ fn is_unsure(provider: &Provider, model: &Value) -> bool {
 
 /// Whether anybody answers for it to a question of Dardo's. OpenCode says of each model by which
 /// of six ways it is asked, and what is free there is for its own program. NanoGPT lists those,
-/// too, that nobody runs for now.
+/// too, that nobody runs for now, ByteDance and Tencent those that they took back or soon will.
 fn is_within_reach(provider: &Provider, model: &Value) -> bool {
     let is_for_anybody = || {
         let is_asked_so = model["api"]["chat-completions"].is_object();
         is_asked_so && model["cost"]["text"]["input"]["price"] != 0
     };
-    model["available"] != false && (provider.id != "opencode" || is_for_anybody())
+    let back = ["Shutdown", "Retiring", "discontinued", "offline", "pre-offline"];
+    let is_taken_back = model["status"].as_str().is_some_and(|it| back.contains(&it));
+    let runs = model["available"] != false && !is_taken_back;
+    runs && (provider.id != "opencode" || is_for_anybody())
 }
 
 /// `twin`: what a second list says of it. Nothing: it has no name, or nobody can talk with it.
