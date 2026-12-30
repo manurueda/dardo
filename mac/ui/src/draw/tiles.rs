@@ -149,6 +149,11 @@ impl Tiled {
         }
         if was != at {
             self.sheet.begin();
+            // Shown first: on macOS 26 what is hidden gets no keyboard.
+            match at {
+                Some(_) => self.list.hide(false),
+                None => self.grid.hide(false),
+            }
             goes_along(&self.all, [&self.list, &self.grid], was, at);
         }
         self.grid.hide(at.is_some());
