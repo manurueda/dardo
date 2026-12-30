@@ -101,6 +101,15 @@ const LIMIT: &[&str] = &[
 ];
 const BUSY: &[&str] = &["overloaded", "server_error", "server error", "internal error"];
 
+/// They read what stands in a question, and on the screen, before a model does.
+const RULES: &[&str] = &["usage guidelines", "usage policy", "usage policies"];
+
+/// Whether they do not answer to that. Another question may be all right.
+pub fn is_against_their_rules(said: &str) -> bool {
+    let said = said.to_lowercase();
+    RULES.iter().any(|word| said.contains(word))
+}
+
 impl Meant {
     /// `code`: the number of HTTP, if there is one. `said`: what the service said of
     /// it. `None`: it is something else.
