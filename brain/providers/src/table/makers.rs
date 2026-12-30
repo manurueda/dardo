@@ -177,6 +177,10 @@ pub const MAKERS: &[Provider] = &[
             "https://modelstudio.console.alibabacloud.com/model/settings/api-key",
         ),
         thinking: NOT_ENABLED,
+        speaks: Speaks::Chat(Chat {
+            longest: "max_completion_tokens",
+            ..CHAT
+        }),
         start: Some("qwen3.8-flash"),
         switch_on: Some("https://modelstudio.console.alibabacloud.com/model/market"),
         ..ROW
@@ -197,9 +201,10 @@ pub const MAKERS: &[Provider] = &[
         thinking: LOW,
         speaks: Speaks::Chat(Chat {
             temperature: false,
+            longest: "max_completion_tokens",
             ..CHAT
         }),
-        start: Some("kimi-k3.1-pro"),
+        start: Some("kimi-k3.2-flash"),
         ..ROW
     },
     // docs.z.ai/api-reference/llm/chat-completion
@@ -261,7 +266,7 @@ pub const MAKERS: &[Provider] = &[
         key: key("meta", "Meta", SAYS_NOBODY, "https://dev.meta.ai/"),
         thinking: META,
         speaks: Speaks::Chat(Chat {
-            usage: false,
+            longest: "max_completion_tokens",
             on_grid: true,
             ..CHAT
         }),

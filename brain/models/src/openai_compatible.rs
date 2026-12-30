@@ -665,7 +665,7 @@ mod tests {
             (
                 "kimi:m",
                 "MOONSHOT_API_KEY",
-                json!({"max_tokens": 2848, "stream_options": usage, "reasoning_effort": "low"}),
+                json!({"max_completion_tokens": 2848, "stream_options": usage, "reasoning_effort": "low"}),
             ),
             (
                 "minimax:m",
@@ -675,7 +675,8 @@ mod tests {
             (
                 "alibaba:m",
                 "DASHSCOPE_API_KEY",
-                json!({"max_tokens": 800, "temperature": mild, "stream_options": usage, "enable_thinking": false}),
+                json!({"max_completion_tokens": 800, "temperature": mild, "stream_options": usage,
+                       "enable_thinking": false}),
             ),
         ] {
             let server = StubServer::start([events(&[text("ok")])]);
