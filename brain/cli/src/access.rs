@@ -746,6 +746,11 @@ mod tests {
                 "runs on vLLM, but what answers at URL has no list of models. Most addresses end in /v1. ",
             ),
             (
+                Answer::status(503, "Loading model"),
+                "HTTP 503 (URL)",
+                "runs on vLLM, which is busy, or still reads its model. Try again in a minute.",
+            ),
+            (
                 Answer::ok("<html>"),
                 "unexpected response (URL)",
                 "runs on vLLM, but what answers at URL has no list of models.",

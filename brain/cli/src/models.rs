@@ -248,6 +248,10 @@ mod tests {
             ),
             (NoList::Nobody, "nothing answers at https://api.example/v1"),
             (
+                NoList::Status(503),
+                "Groq is busy, or has a problem of its own. Try again in a minute. (HTTP 503)",
+            ),
+            (
                 NoList::Status(404),
                 "Groq gives no list of its models at https://api.example/v1 (HTTP 404). You can name one all the \
                  same: dardo use groq:MODEL",
