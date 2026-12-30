@@ -8,6 +8,7 @@ use std::time::Duration;
 
 use dardo_http::image::DataUrl;
 use dardo_kernel::{Frame, ModelError, StreamTiming};
+use dardo_providers::Trouble;
 use dardo_text::text::{prefix, strip};
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -184,7 +185,12 @@ impl Thread {
         // It would go on for nobody, on the user's plan.
         self.interrupt();
         self.state = State::Failed;
-        Err(self.server.with_the_wait(e).await)
+        let e = self.server.with_the_wait(e).await;
+        // They may sign in to another account now, and it reads that only at its start.
+        if matches!(e.trouble(), Some(Trouble::NoSignIn(_) | Trouble::NoMore { .. })) {
+            self.server.leave().await;
+        }
+        Err(e)
     }
 
     async fn said(&mut self, asked: Asked<'_>, timing: &StreamTiming) -> Result<Said, ModelError> {

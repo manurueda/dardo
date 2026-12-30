@@ -204,3 +204,63 @@ async fn whoever_thinks_already_hears_them_from_the_press_on() {
     // And not at the next start of the app, when nobody presses anything.
     assert_eq!((world.view().live_waits, world.sound.is_open()), (None, true));
 }
+
+/// Who thinks stands in their settings file, and that has a mistake. The key turned for ever.
+#[tokio::test(flavor = "local")]
+async fn whoever_presses_a_key_with_a_mistake_in_their_file_reads_where_it_is() {
+    let mut world = World::new();
+    let file = world.set("provider = 3");
+    world.start();
+    world.until(|view| view.problem.is_some()).await;
+    let chatgpt = find("chatgpt").unwrap();
+    for (nth, wish) in [(1, Wish::Take(pick("openai"))), (2, Wish::Bring(chatgpt))] {
+        world.wish(wish).await;
+        let taken = world.view().taken.expect("the key hears of it");
+        let Some(Err(Trouble::NotKept { why, .. })) = taken.end else {
+            panic!("{:?}", taken.end);
+        };
+        assert!(
+            taken.nth == nth && why.to_string().contains("config.toml"),
+            "{nth}: {why}"
+        );
+    }
+    // They have mended it, and press "Try again".
+    fs::remove_file(&file).unwrap();
+    world.wish(Wish::Take(pick("openai"))).await;
+    assert!(*world.brains.takes.wanted.borrow() == [pick("openai")]);
+    assert_eq!((world.view().problem, world.end()), (None, None));
+}
+
+/// Whoever thinks from then on knows nothing of what they had asked for.
+#[tokio::test(flavor = "local")]
+async fn whoever_takes_another_in_the_middle_of_a_job_reads_that_it_was_stopped() {
+    let world = World::ready().await;
+    let takes = async |id: &str, model: &str| {
+        world.takes(id, model).await;
+        world.until(|view| view.doing.is_some()).await;
+        world.scene()
+    };
+    assert_eq!(takes("groq", "reads").await.bubble, None, "nothing was under way");
+    for (at, said) in [(10.0, "find a train"), (20.0, "next tab")] {
+        world.say("order.began", json!({"at": at, "said": said})).await;
+    }
+    let bubble = takes("openai", "gpt-6-luna").await.bubble;
+    assert_eq!(bubble.as_deref(), Some("Stopped: find a train, next tab"));
+}
+
+#[tokio::test(flavor = "local")]
+async fn whoever_takes_another_while_it_pays_reads_of_their_money() {
+    let world = World::ready().await;
+    world.say("order.began", json!({"at": 10.0, "said": "book it"})).await;
+    let question = json!({"confirm_id": "q1", "summary": "41,20 €", "countdown_s": 60.0, "pays": true});
+    world.say("confirm.request", question).await;
+    world.touch(Touch::Yes).await;
+    world.say("payment.began", json!({"confirm_id": "q1"})).await;
+    world.takes("openai", "gpt-6-luna").await;
+    world.until(|view| view.doing.is_some()).await;
+    let scene = world.scene();
+    assert_eq!(
+        (&*scene.pill, scene.bubble),
+        ("I can't tell whether it was paid.", None)
+    );
+}
