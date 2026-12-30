@@ -159,6 +159,35 @@ async fn what_went_out_does_not_go_again_by_a_button() {
     }
 }
 
+/// A dry run only says what it would do. So nothing went out for it yet, and what they want then is as new.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_a_dry_run_said_is_not_done_already() {
+    for (asked, button) in [
+        ("envía la foto a Ana y busca la factura", "Enviar"),
+        ("borra la foto de Ana y busca la factura", "Eliminar"),
+    ] {
+        let can = json!({
+            "mode": "dry-run", "sends": true,
+            "capabilities": ["payments", "countdown", "cancel", "ax.at", "ax.kept"],
+        });
+        let lost = ModelError::network("reset").means(Trouble::Unreached { of: "OpenAI" });
+        let mut replies: Vec<Reply> = vec![CLICKS.into()];
+        replies.extend((0..12).map(|_| lost.clone().into()));
+        let world = World::with(can, ScriptedModel::new(replies), judged_by_words());
+        let model = ScriptedModel::new([&*format!("{CLICKS}DONE Hecho.")]);
+        world.services.kept.replace(Some(model.clone()));
+        shows(&world, button);
+        world.types(asked, false).await;
+        sleep(Duration::from_secs(600)).await;
+        assert_eq!((world.app.lines().len(), says(&world)), (1, vec!["Repetir".into()]));
+        world.say("session.update", json!({"mode": "drive"})).await;
+        world.presses(0).await;
+        let told = model.prompt(0);
+        assert!(!told.contains("for it already"), "{told}");
+        assert_eq!((world.waits(), world.app.lines().len()), (None, 2), "{asked}");
+    }
+}
+
 /// Neither a press nor its words pay, whatever stands on it: only their "yes, pay" does.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn nobody_pays_with_a_button() {
