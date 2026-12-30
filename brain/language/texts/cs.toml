@@ -1963,6 +1963,8 @@ read_the_report = "Je to veřejné. Přečtěte si to a pak stiskněte Create."
 send_to_dardo = "Poslat autorům Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Odesláno. Děkujeme."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Tady to nemůžu vyplnit barvou, tak to nechám jen v čárách."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2457,6 +2459,11 @@ other_window.first = "když má aplikace dvě okna"
 
 # en: where there is one
 press_a_button.first = "tam, kde to tlačítko je"
+
+# en: with a paint program open
+draw_a_picture.first = "s otevřeným programem na kreslení"
+# en: draws it there with the pointer
+draw_a_picture.does = "nakreslí tam ukazatelem žirafu"
 
 [learn.messages]
 # en: Messages

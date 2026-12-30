@@ -1952,6 +1952,8 @@ read_the_report = "Η αναφορά είναι δημόσια. Διαβάστε
 send_to_dardo = "Αποστολή στο Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Στάλθηκε. Ευχαριστούμε."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Δεν μπορώ να το γεμίσω με χρώμα εδώ, οπότε το αφήνω σε γραμμές."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2488,6 +2490,13 @@ press_a_button.says = "Πάτα Αποθήκευση"
 press_a_button.first = "όπου υπάρχει τέτοιο κουμπί"
 # en: works for any button or menu, by its name
 press_a_button.does = "λειτουργεί για κάθε κουμπί ή μενού, με το όνομά του"
+
+# en: Draw me a giraffe
+draw_a_picture.says = "Ζωγράφισέ μου μια καμηλοπάρδαλη"
+# en: with a paint program open
+draw_a_picture.first = "με ανοιχτό ένα πρόγραμμα ζωγραφικής"
+# en: draws it there with the pointer
+draw_a_picture.does = "τη ζωγραφίζει εκεί με τον δείκτη"
 
 [learn.messages]
 # en: Messages

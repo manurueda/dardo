@@ -1954,6 +1954,8 @@ read_the_report = "È pubblico. Leggilo, poi premi Create."
 send_to_dardo = "Invia a Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Inviato. Grazie."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Qui non posso riempirlo di colore, quindi lo lascio a linee."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2490,6 +2492,13 @@ press_a_button.says = "Premi Salva"
 press_a_button.first = "dove ce n’è uno"
 # en: works for any button or menu, by its name
 press_a_button.does = "vale per qualsiasi pulsante o menu, con il suo nome"
+
+# en: Draw me a giraffe
+draw_a_picture.says = "Disegnami una giraffa"
+# en: with a paint program open
+draw_a_picture.first = "con un programma di disegno aperto"
+# en: draws it there with the pointer
+draw_a_picture.does = "la disegna lì con il puntatore"
 
 [learn.messages]
 # en: Messages

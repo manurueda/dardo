@@ -1923,6 +1923,11 @@ press_a_button.says = "Press Save"
 press_a_button.first = "where there is one"
 press_a_button.does = "works for any button or menu, by its name"
 
+# Draws it with the pointer in the paint program that is open.
+draw_a_picture.says = "Draw me a giraffe"
+draw_a_picture.first = "with a paint program open"
+draw_a_picture.does = "draws it there with the pointer"
+
 # Writing to people.
 [learn.messages]
 title = "Messages"

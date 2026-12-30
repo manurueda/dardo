@@ -1915,6 +1915,8 @@ read_the_report = "Der Bericht ist öffentlich. Lies ihn durch und drück dann a
 send_to_dardo = "An Dardo senden"
 # en: Sent. Thanks.
 sent_to_dardo = "Gesendet. Danke."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Mit Farbe füllen kann ich es hier nicht, also bleibt es bei den Linien."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2451,6 +2453,13 @@ press_a_button.says = "Drück auf Sichern"
 press_a_button.first = "wo es den Knopf gibt"
 # en: works for any button or menu, by its name
 press_a_button.does = "geht bei jedem Knopf oder Menü, mit seinem Namen"
+
+# en: Draw me a giraffe
+draw_a_picture.says = "Zeichne mir eine Giraffe"
+# en: with a paint program open
+draw_a_picture.first = "mit einem offenen Malprogramm"
+# en: draws it there with the pointer
+draw_a_picture.does = "zeichnet sie dort mit dem Zeiger"
 
 [learn.messages]
 # en: Messages

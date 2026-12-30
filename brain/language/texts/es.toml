@@ -2497,6 +2497,13 @@ press_a_button.first = "donde lo haya"
 # en: works for any button or menu, by its name
 press_a_button.does = "vale para cualquier botón o menú, por su nombre"
 
+# en: Draw me a giraffe
+draw_a_picture.says = "Dibújame una jirafa"
+# en: with a paint program open
+draw_a_picture.first = "con un programa de dibujo abierto"
+# en: draws it there with the pointer
+draw_a_picture.does = "la dibuja ahí con el puntero"
+
 [learn.messages]
 # en: Messages
 title = "Mensajes"

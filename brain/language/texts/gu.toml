@@ -1914,6 +1914,8 @@ read_the_report = "આ બધાને દેખાશે. પહેલાં �
 send_to_dardo = "Dardo ને મોકલો"
 # en: Sent. Thanks.
 sent_to_dardo = "મોકલાઈ ગયું. આભાર."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "અહીં એમાં રંગ ભરી શકાતો નથી, એટલે તે રેખાઓમાં જ રહેશે."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2396,6 +2398,11 @@ other_window.first = "ઍપની બે વિન્ડો ખુલ્લી 
 
 # en: where there is one
 press_a_button.first = "જ્યાં તે બટન હોય ત્યાં"
+
+# en: with a paint program open
+draw_a_picture.first = "ચિત્ર દોરવાની ઍપ ખુલ્લી હોય ત્યારે"
+# en: draws it there with the pointer
+draw_a_picture.does = "ત્યાં પૉઇન્ટરથી જિરાફ દોરે છે"
 
 [learn.messages]
 # en: Messages

@@ -1952,6 +1952,8 @@ read_the_report = "És públic. Llegeix-lo i després prem Create."
 send_to_dardo = "Envia-ho al Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Enviat. Gràcies."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Aquí no ho puc omplir de color, així que ho deixo en línies."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2488,6 +2490,13 @@ press_a_button.says = "Pulsa Guardar"
 press_a_button.first = "on n’hi hagi un"
 # en: works for any button or menu, by its name
 press_a_button.does = "val per a qualsevol botó o menú, pel seu nom"
+
+# en: Draw me a giraffe
+draw_a_picture.says = "Dibújame una jirafa"
+# en: with a paint program open
+draw_a_picture.first = "amb un programa de dibuix obert"
+# en: draws it there with the pointer
+draw_a_picture.does = "la dibuixa allà amb el punter"
 
 [learn.messages]
 # en: Messages
