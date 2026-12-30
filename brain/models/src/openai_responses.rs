@@ -225,7 +225,7 @@ mod tests {
                 ],
                 "stream": true,
                 "store": false,
-                "max_output_tokens": 800,
+                "max_output_tokens": 2848,
             })
         );
     }

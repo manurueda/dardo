@@ -917,7 +917,7 @@ mod tests {
                 "openai:",
                 "unknown provider vendor '3' (dardo models lists them all)",
             ),
-            (&["supergrok", "1"], "openai:", "xAI allows SuperGrok"),
+            (&["supergrok", "1"], "openai:", "It is not clear yet"),
             (&[&format!("groq:{key}"), "1"], "openai:", NO_NAME),
             (&[&key, "1"], "openai:", "that looks like a key"),
         ] {

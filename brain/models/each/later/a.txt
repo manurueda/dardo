@@ -1,5 +1,3 @@
-gemini
-gemini-computer-use
 mistral
 deepseek
 chatgpt

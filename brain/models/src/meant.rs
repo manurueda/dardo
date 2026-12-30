@@ -259,6 +259,7 @@ fn takes_no_pictures(said: &str) -> bool {
         "n't support",
         "that support",
         "only supported by certain models",
+        "modality is not enabled",
         "not a multimodal",
         "is missing data",
         "at most 0 ",
@@ -295,6 +296,11 @@ mod tests {
             (
                 400,
                 "Invalid content type. image_url is only supported by certain models.",
+                Meant::Pictures,
+            ),
+            (
+                400,
+                "Image input modality is not enabled for this model",
                 Meant::Pictures,
             ),
             (401, r#"{"detail":"Unauthorized"}"#, Meant::Key),

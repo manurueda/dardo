@@ -117,6 +117,8 @@ impl Action<'_> {
             "key_up" => format!("release {}", self.key()?),
             "wait" => self.wait(self.args.get("seconds").unwrap_or(&1.into()))?,
             "wait_5_seconds" => "wait 5000".into(),
+            // The next question shows it.
+            "take_screenshot" => "wait 0".into(),
             "mouse_down" => return self.mouse(&format!("hold mouse {}", self.button())),
             "mouse_up" => return self.mouse("release mouse"),
             "long_press" => {
@@ -391,6 +393,7 @@ mod tests {
             ("wait", json!({"seconds": 99}), vec!["wait 10000"]),
             ("wait", json!({}), vec!["wait 1000"]),
             ("wait_5_seconds", json!(null), vec!["wait 5000"]),
+            ("take_screenshot", json!({"intent": "Refresh view"}), vec!["wait 0"]),
             (
                 "mouse_down",
                 json!({"x": 500, "y": 500, "button": "Right"}),
@@ -424,11 +427,6 @@ mod tests {
     #[test]
     fn what_cannot_be_done_is_said() {
         for (action, args, why) in [
-            (
-                "take_screenshot",
-                json!({"intent": "Refresh view"}),
-                "; intent: Refresh view",
-            ),
             (
                 "navigate",
                 json!({"url": "https://example.com"}),
