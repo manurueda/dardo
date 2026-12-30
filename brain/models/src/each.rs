@@ -15,7 +15,7 @@ use dardo_http::Http;
 use dardo_http::image::DataUrl;
 use dardo_http::testing::{Answer, Received, StubServer};
 use dardo_kernel::model::Space;
-use dardo_kernel::{Config, Frame, Message, Model, ModelError, Role, StreamTiming, Turn};
+use dardo_kernel::{Config, Conversation, Frame, Message, Model, ModelError, Role, StreamTiming, Turn};
 use dardo_language::ENGLISH;
 use dardo_providers::{At, Provider, Speaks, Trouble, Where, all, find};
 use futures_util::TryStreamExt;
@@ -25,6 +25,9 @@ use serde_json::{Value, json};
 use crate::make::{made, talk_with};
 use crate::offers::look_with;
 use crate::testing::{counted, env};
+
+#[cfg(unix)]
+mod plans;
 
 /// Stands for the user's.
 const KEY: &str = "KEY";
@@ -47,8 +50,8 @@ struct One {
     model: String,
     points: Points,
     asks: Asks,
-    /// Each a `data: {…}` and an empty line, or the `{…}` alone from Ollama. A text is a
-    /// line as it stands.
+    /// Each a `data: {…}` and an empty line, or the `{…}` alone from Ollama and from the
+    /// program of a plan. A text is a line as it stands.
     answers: Vec<Value>,
     says: String,
     #[serde(default)]
@@ -72,6 +75,7 @@ enum Points {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Asks {
+    /// Of a plan it is how the command line of its program begins.
     path: String,
     headers: BTreeMap<String, String>,
     /// All of this is sent, and more may be. A list is as long as here.
@@ -109,10 +113,12 @@ struct Refusal {
     /// The page or the code that has it, or `live` and the day on which their address said
     /// it.
     of: String,
+    /// A program ends with it, and goes on with 0.
     status: u16,
     #[serde(default)]
     headers: BTreeMap<String, String>,
     /// A text goes as it stands. A list with the status 200 is a stream, as in `answers`.
+    /// A program writes a text on its error output, and nobody is signed in to one with null.
     body: Value,
     /// What the user is told. None: nothing that they could mend, and `told` has how the
     /// sentence begins that they read.
@@ -124,6 +130,12 @@ struct Refusal {
     asked: Asked,
     /// Dardo asks once more in another way, and is answered.
     again: Option<Again>,
+}
+
+impl Refusal {
+    fn name(&self, i: usize) -> String {
+        format!("refuses/{i} ({} of {})", self.status, self.of)
+    }
 }
 
 #[derive(Default, PartialEq, Deserialize)]
@@ -145,7 +157,7 @@ struct Again {
     never: Vec<String>,
 }
 
-#[tokio::test]
+#[tokio::test(flavor = "local")]
 async fn each_ai_is_asked_as_its_makers_have_it() {
     let (files, later, http) = (files(), later(), Http::new());
     let mut wrong = vec![];
@@ -262,13 +274,17 @@ impl<'a> Try<'a> {
 
     async fn all(mut self) {
         self.is_the_row();
+        if self.provider.is_a_plan() {
+            #[cfg(unix)]
+            self.plan().await;
+            return;
+        }
         self.answers().await;
         if let Some(list) = &self.one.list {
             self.lists(list).await;
         }
         for (i, refusal) in self.one.refuses.iter().enumerate() {
-            let name = format!("refuses/{i} ({} of {})", refusal.status, refusal.of);
-            self.refuses(refusal, &name).await;
+            self.refuses(refusal, &refusal.name(i)).await;
         }
     }
 
@@ -297,16 +313,7 @@ impl<'a> Try<'a> {
         let (row, config) = self.moved(&server);
         let system = Box::new(|_| SYSTEM.to_owned());
         let (questions, space) = match talk_with(&row, &one.model, &config, self.http, system) {
-            Some(mut talk) => {
-                for question in QUESTIONS {
-                    talk.ready().await.unwrap();
-                    let timing = StreamTiming::start();
-                    let shown = [picture(question)];
-                    let reply = talk.ask(question, &shown, &timing).try_collect().await;
-                    self.is_the_answer(reply, &timing);
-                }
-                (QUESTIONS.len(), talk.space())
-            }
+            Some(mut talk) => (QUESTIONS.len(), self.talks(&mut *talk).await),
             None => {
                 let model = made(&row, &one.model, &config, self.http).unwrap();
                 let timing = StreamTiming::start();
@@ -315,12 +322,7 @@ impl<'a> Try<'a> {
                 (1, model.space())
             }
         };
-        let points = if space == Space::Pixels {
-            Points::Pixels
-        } else {
-            Points::Grid
-        };
-        self.notes.same("where it points", &points, &one.points);
+        self.points(space);
         let requests = server.requests();
         let paths: Vec<_> = requests.iter().map(|request| &*request.path).collect();
         // Ollama is first told to read its model from the disk, and asked nothing.
@@ -336,6 +338,27 @@ impl<'a> Try<'a> {
             self.goes_on(&next.json());
         }
         self.notes.tried.push(format!("{questions} questions to {}", one.model));
+    }
+
+    /// Asks both questions. Where it points.
+    async fn talks(&mut self, talk: &mut dyn Conversation) -> Space {
+        for question in QUESTIONS {
+            talk.ready().await.unwrap();
+            let timing = StreamTiming::start();
+            let shown = [picture(question)];
+            let reply = talk.ask(question, &shown, &timing).try_collect().await;
+            self.is_the_answer(reply, &timing);
+        }
+        talk.space()
+    }
+
+    fn points(&mut self, space: Space) {
+        let points = if space == Space::Pixels {
+            Points::Pixels
+        } else {
+            Points::Grid
+        };
+        self.notes.same("where it points", &points, &self.one.points);
     }
 
     fn is_the_answer(&mut self, reply: Result<String, ModelError>, timing: &StreamTiming) {
@@ -355,9 +378,14 @@ impl<'a> Try<'a> {
             let sent = request.header(name);
             notes.same(&format!("the header {name}"), &sent, &Some(value.as_str()));
         }
-        let sent = request.json();
-        notes.within("", &sent, &asks.has);
-        notes.never(&sent, &asks.never);
+        self.is_asked(&request.json());
+    }
+
+    /// All that the file has is sent, and the picture.
+    fn is_asked(&mut self, sent: &Value) {
+        let (asks, notes) = (&self.one.asks, &mut *self.notes);
+        notes.within("", sent, &asks.has);
+        notes.never(sent, &asks.never);
         let shown = sent.pointer(&asks.picture).and_then(Value::as_str);
         let is_shown = shown.is_some_and(|text| text.ends_with(&base64(QUESTIONS[0])));
         notes.holds(is_shown, format!("{} is not the picture: {shown:?}", asks.picture));

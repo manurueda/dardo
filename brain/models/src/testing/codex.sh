@@ -2,7 +2,8 @@ printf '%s\n' "$*" >> "$seen/runs"
 features='shell_tool stable true
 plugins stable true
 web_search_request stable true
-fast_mode stable true'
+fast_mode stable true
+unbounded_connection_retries stable true'
 servers='[{"name":"demo-server","enabled":true},{"name":"already_off","enabled":false}]'
 login='Logged in using ChatGPT'
 hello='{"result":{}}'
