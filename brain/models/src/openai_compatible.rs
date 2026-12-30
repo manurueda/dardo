@@ -557,6 +557,16 @@ mod tests {
         }
     }
 
+    /// Groq writes it in a field of its own, and says behind it that this was all.
+    #[tokio::test]
+    async fn half_a_reply_with_an_error_beside_it_is_not_whole() {
+        let stopped = json!({"choices": [{"delta": {}}], "x_groq": {"error": "stopped early"}});
+        let server = StubServer::start([events(&[text("click 640"), stopped])]);
+        let model = made("groq:m", server.url("/v1"), &[("GROQ_API_KEY", "k")]);
+        let e = reply_to(&*model, "go", &[], &StreamTiming::start()).await.unwrap_err();
+        assert_eq!(e.to_string(), "Groq error: stopped early");
+    }
+
     /// It is worth one more try, as the same number of HTTP is.
     #[tokio::test]
     async fn a_number_in_the_reply_is_that_of_http() {
