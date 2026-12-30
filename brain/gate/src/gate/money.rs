@@ -52,7 +52,7 @@ impl Gate {
     }
 
     /// What they asked for, as far as this line can be about it: one that pays nothing is judged as if nobody had spoken of
-    /// money.
+    /// money. What they said not to run is as good as sent: nobody takes it back.
     pub(super) fn asked_of(&self, verdict: &Verdict) -> AskedFor {
         let mut asked = self.user.asked_for();
         if verdict.pays_nothing {
@@ -60,6 +60,9 @@ impl Gate {
         }
         if verdict.tells_nobody {
             asked = asked.without_a_no_to_send();
+        }
+        if verdict.unwanted.is_some() {
+            asked = asked.with_a_no_to_send();
         }
         asked
     }

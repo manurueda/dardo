@@ -4,7 +4,7 @@ use super::*;
 
 const LOOKED: [Looked; 3] = [Looked::Never, Looked::Before, Looked::Last];
 
-fn of(app: &str, role: &str, name: &str) -> Arc<Element> {
+pub(super) fn of(app: &str, role: &str, name: &str) -> Arc<Element> {
     Arc::new(Element {
         app: app.into(),
         ..element(role, name)

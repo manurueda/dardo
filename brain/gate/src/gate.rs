@@ -51,6 +51,7 @@ const TYPE_IT: &str = "they asked you to write it, not to send it: type it witho
 const NOBODY_CAN_SAY: &str = "nobody can say what it presses";
 const MAY_SEND: &str = "nobody can say where it goes, and something is written";
 const DELETES: &str = "runs a command that deletes";
+const UNWANTED: &str = "runs a command";
 const MAY_RUN_IT: &str = "may run the script it has written, which destroys something";
 /// The same, and a text or an open message is there.
 const MAY_GO_OUT: &str = "nobody can say what it presses, and something is there that may go out by it";
@@ -223,6 +224,10 @@ pub trait Confirm {
     /// They said yes to a press that nobody can name, beside something that may go out by it.
     /// See [`AskedFor::let_go_unseen`].
     fn lets_unseen_go(&self) {}
+
+    /// They said yes to a command that they had said not to run, with these words for it: see [`AskedFor::lets_run`].
+    /// Without this they are asked about the next one as well.
+    fn lets_run(&self, _words: &[String]) {}
 
     /// The app that the lines go to, by the name it shows. `None`: nobody knows.
     fn app(&self) -> Option<String> {
@@ -467,7 +472,8 @@ impl Gate {
     /// to the user when it must be, and remembered when the line runs. While they
     /// still talk nobody is asked: what cannot be taken back [waits](Verdict::waits).
     pub async fn finalize(&self, cmd: &Command, verdict: Verdict) -> Verdict {
-        let verdict = self.behind_a_yes(cmd, self.paying_or_not(cmd, verdict).await);
+        let verdict = self.paying_or_not(cmd, self.with_their_no(cmd, verdict)).await;
+        let verdict = self.behind_a_yes(cmd, verdict);
         let mut then = Then {
             sum: verdict.sum.clone(),
             moved: verdict.moved,
@@ -589,6 +595,9 @@ impl Gate {
             }
             if verdict.let_go && was_refused {
                 self.user.settles(&all_of(settled.as_ref()));
+            }
+            if let Some(no) = verdict.unwanted.as_ref().filter(|_| verdict.let_go) {
+                self.user.lets_run(&no.words);
             }
             let is_a_yes = verdict.let_go && !question.by_itself;
             let is_about_sending = verdict.does_send() && !verdict.pays && self.user.asked_for().speaks_of_sending();
@@ -907,8 +916,9 @@ impl Gate {
         let held = self.down(&BTreeSet::new());
         let verdict = self.checked_again(cmd, assessed, &held);
         let asked = self.asked_of(&verdict);
-        let has_their_yes = asked.has_their_yes(verdict.does.as_ref());
-        if verdict.action != Action::Deny && !has_their_yes && self.stays(cmd, &verdict, &held, &asked) {
+        // A yes to messages is none to a command.
+        let has_their_yes = |it: &Verdict| it.unwanted.is_none() && asked.has_their_yes(it.does.as_ref());
+        if verdict.action != Action::Deny && !has_their_yes(&verdict) && self.stays(cmd, &verdict, &held, &asked) {
             let why = if cmd.typed().is_some() { TYPE_IT } else { LEAVE_IT };
             return (verdict.unasked(why), false);
         }
@@ -918,7 +928,7 @@ impl Gate {
         let (does, on) = (verdict.does.as_ref(), verdict.target.as_deref());
         if verdict.action == Action::Confirm {
             // Whatever they said before that, this was the question about it.
-            if asked.has_their_yes(does) {
+            if has_their_yes(&verdict) {
                 return (verdict.let_through(" (on their list of messages)"), true);
             }
             let can_send = self.can_send(cmd, on);
@@ -1066,6 +1076,7 @@ impl Gate {
         }
         let may = [
             (Effect::Deletes, DELETES, self.may_delete(cmd, on, held)),
+            (Effect::Sends, UNWANTED, verdict.unwanted.is_some()),
             (
                 Effect::Sends,
                 MAY_SEND,
@@ -1092,8 +1103,21 @@ impl Gate {
 
     /// The line runs a command that deletes, and that may be in a terminal.
     fn may_delete(&self, cmd: &Command, on: Option<&Element>, held: &Held) -> bool {
+        self.runs(cmd, on, held).iter().any(|line| removes(line))
+    }
+
+    /// "Run the tests, but don't push": the line with what they said against a command that it runs.
+    fn with_their_no(&self, cmd: &Command, verdict: Verdict) -> Verdict {
+        let runs = self.runs(cmd, verdict.target.as_deref(), &self.down(&BTreeSet::new()));
+        let unwanted = runs.iter().find_map(|line| self.user.asked_for().said_not_to_run(line));
+        Verdict { unwanted, ..verdict }
+    }
+
+    /// The commands that the line runs, where that may be a terminal.
+    fn runs(&self, cmd: &Command, on: Option<&Element>, held: &Held) -> Vec<String> {
         let lines = [self.may_run(cmd, on, held), self.keyboard.run_here(cmd, held)];
-        self.is_command(on) != Some(false) && lines.iter().flatten().any(|line| removes(line))
+        let may_be_there = self.is_command(on) != Some(false);
+        lines.into_iter().flatten().filter(|_| may_be_there).collect()
     }
 
     /// It would send what they only dictated. Who wants to be asked is asked about
@@ -1290,6 +1314,10 @@ impl Gate {
         let hides = line.hidden().is_some();
         let words = line.in_words();
         let words = if by_itself { words } else { asks.asked(&words) };
+        let words = match &verdict.unwanted {
+            Some(no) => asks.heard(&texts.writing.quoted(&no.said), &words),
+            None => words,
+        };
         let words = match asked.pressed().filter(|_| costs) {
             Some(pressed) => texts.writing.sentences(&question::may_be_paid(pressed, texts), &words),
             None => words,

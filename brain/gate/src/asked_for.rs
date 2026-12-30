@@ -21,6 +21,7 @@ use regex::Regex;
 use crate::asks_first::{Questions, asks_nothing, questions};
 use crate::behind;
 use crate::dictated::{self, THERE, Text};
+use crate::dont::{Donts, Unwanted};
 use crate::early::waits_for_their_word;
 use crate::effect::{Effect, Effects};
 use crate::fields::{is_mail, is_search};
@@ -89,6 +90,8 @@ pub struct Turn<'a> {
     /// What the model [looked twice](AskedFor::is_looked_at) at since, and what of it waits for them all the same.
     pub looked_at: Effects,
     pub for_good: Effects,
+    /// The [words](crate::Unwanted::words) of the commands that they said yes to since.
+    pub lets_run: Vec<String>,
 }
 
 /// What the lines of a task may do without a question.
@@ -164,6 +167,8 @@ struct Wants {
     may_refuse: Effects,
     /// The same, until they said yes to whatever it was.
     may_be_lifted: Effects,
+    /// What they said not to run.
+    donts: Donts,
     /// The money itself has to go out: "send Marta 20 euros".
     gives: bool,
     /// They only spoke of money, and "do it" would make it an order. See `told.rs`.
@@ -180,10 +185,11 @@ impl AskedFor {
     /// In the user's own words, the last ones last, each time they spoke on a
     /// line of its own.
     pub fn in_words(words: &str) -> AskedFor {
-        AskedFor::in_turns(&[Turn {
+        let turn = |words| Turn {
             words,
             ..Turn::default()
-        }])
+        };
+        AskedFor::in_turns(&words.lines().map(turn).collect::<Vec<_>>())
     }
 
     /// The same, and with what became of it since each time that they spoke.
@@ -194,15 +200,18 @@ impl AskedFor {
             settled,
             looked_at,
             for_good,
+            lets_run,
         } in turns
         {
             words.lines().for_each(|line| wants.follow(line));
+            wants.donts.hear(words, true);
             if !looked_at.is_empty() {
                 wants.is_looked_at(looked_at, for_good);
             }
             if !settled.is_empty() {
                 wants.settles(settled);
             }
+            wants.donts.let_go(lets_run);
         }
         let words: Vec<&str> = turns.iter().map(|turn| turn.words).collect();
         let words = &*words.join("\n");
@@ -215,6 +224,7 @@ impl AskedFor {
             wants.may_be_lifted = &take(&mut wants.may_refuse) - &wants.effects;
             wants.extend(Wants::all());
             wants.lifted = take(&mut wants.refused);
+            wants.donts.agree();
             wants.stopped.clear();
             wants.text = Text::GoesOut;
         }
@@ -244,6 +254,7 @@ impl AskedFor {
             self.wants = before;
         } else if !told.is_empty() {
             let (wants, offers) = (&mut self.wants, offers(told));
+            wants.donts.agree_to(told);
             wants.by_yes.retain(|effect| !offers.contains(effect));
             wants.lifted.retain(|effect| !offers.contains(effect));
             wants.may_be_lifted = &(&wants.may_be_lifted - &offers) - &offers_elsewhere(told);
@@ -351,6 +362,7 @@ impl AskedFor {
         for line in words.lines() {
             self.wants.follow(line);
         }
+        self.wants.donts.hear(words, true);
         self.unsure.extend(Wants::elsewhere(words));
         self.said = format!("{}\n{said}", self.said);
         self.heard = format!("{}\n{words}", self.heard);
@@ -371,6 +383,8 @@ impl AskedFor {
         self.wants.itself.retain(|change| before.itself.contains(change));
         self.wants.by_return &= before.by_return;
         self.wants.text = before.text;
+        self.wants.donts = before.donts;
+        self.wants.donts.hear(words, false);
         if self.wants.questions == Questions::None {
             self.wants.questions = before.questions;
         }
@@ -397,6 +411,7 @@ impl AskedFor {
         wants.refused.append(&mut more.refused);
         wants.stopped.append(&mut more.stopped);
         wants.may_refuse.append(&mut more.may_refuse);
+        wants.donts.add(take(&mut more.donts));
         wants.questions = wants.questions.then(more.questions);
         if more.text != Text::Unsaid {
             wants.text = take(&mut more.text);
@@ -607,6 +622,22 @@ impl AskedFor {
             }
         }
         self
+    }
+
+    /// The same for a command that they said not to run: "fix it, but don't push".
+    pub(crate) fn with_a_no_to_send(mut self) -> AskedFor {
+        self.wants.refused.insert(Effect::Sends);
+        self
+    }
+
+    /// What this line runs in a terminal though they said not to.
+    pub fn said_not_to_run(&self, line: &str) -> Option<Unwanted> {
+        self.wants.donts.against(line)
+    }
+
+    /// They said yes to a command with these [words](Unwanted::words): what they had said against it is over.
+    pub fn lets_run(&mut self, words: &[String]) {
+        self.wants.donts.let_go(words);
     }
 
     /// The same for a line that nobody else hears of: "fix it, but don't publish it yet".
@@ -977,7 +1008,7 @@ impl Wants {
         let stays = &self.refused & for_good;
         self.settles(does);
         self.refused.extend(&stays);
-        self.looked_at.extend(stays);
+        self.looked_at.extend(for_good);
     }
 
     /// See [`AskedFor::settles`].
@@ -1219,7 +1250,7 @@ fn gives_money(clause: &str) -> Option<usize> {
 }
 
 /// What it asks in there. `told`: [normalized](normalize).
-fn questions_in(told: &str) -> impl Iterator<Item = &str> {
+pub(crate) fn questions_in(told: &str) -> impl Iterator<Item = &str> {
     static QUESTION: LazyLock<Regex> = LazyLock::new(|| pattern(r"[^.!?¿؟。\n]*[?؟]"));
     QUESTION.find_iter(told).map(|question| question.as_str())
 }

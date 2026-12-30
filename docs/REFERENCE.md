@@ -433,6 +433,12 @@ Under **Before it acts** they say what it does without asking you:
 - After “don’t delete anything” a command in a terminal that deletes waits too, such as `rm`, `trash` or
   `git clean`. After “don’t send it yet” so does Return behind a text, where Dardo cannot tell which
   field that is in.
+- After “run the tests, but don’t push” the command that you named waits for your yes, whichever way you
+  chose: there `git push`, and `make deploy` after “don’t deploy it”. All else goes as before, `git commit`
+  too. That is over with your yes, which is for this command alone, or once you want it after all: “ok, push
+  it”. What pushes, commits, publishes, deploys, merges, applies, installs or takes something down Dardo
+  knows in fourteen languages, and any other command by its own word, in English and in Spanish. It does not
+  know that an alias, a script with another name or a button does the same.
 - “Yes to all” and “don’t ask me again” end the questions about what it is doing now, whichever way you
   chose. Money, and what is always asked about, wait all the same. With your next request it is as
   before.
