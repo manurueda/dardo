@@ -222,7 +222,7 @@ mod tests {
     #[test]
     fn to_leave_things_as_they_are_needs_no_yes_in_any_language_of_the_windows() {
         let needs_yes = |role: &str, name: &str| asks(&line("click 5 5"), own(role, name), &[]);
-        for name in ["Abbrechen", "Annuler", "キャンセル", "Einstellungen"] {
+        for name in ["Abbrechen", "Annuler", "キャンセル", "Optionen ansehen"] {
             assert!(!needs_yes("AXButton", name), "{name}");
             assert!(needs_yes("AXCheckBox", name), "a switch called {name}");
         }

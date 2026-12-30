@@ -507,14 +507,14 @@ pub fn what_was_used_stands_as_it_was_drawn(mtm: MainThreadMarker) {
     let [red, green, blue] = look::colour(&sign, [0.5, 0.5]).map(|part| (part * 255.0).round());
     assert!(red > green + 60.0 && green > blue + 15.0, "{red} {green} {blue}");
     let wide = FLOOR.width - 2.0 * (FLOOR.edge + FLOOR.pad);
-    assert_eq!((all.min().x, all.size.width, all.size.height), (at.min().x, wide, 73.0));
-    assert_eq!(all.max().y - who.max().y, 1.0, "over the first line");
+    assert_eq!((all.min().x, all.size.width, all.size.height), (at.min().x, wide, 71.0));
+    assert_eq!(all.max().y, who.max().y);
     // One percent is still seen, and a hundred fills it.
     for (percent, until) in [(1, 5.0), (17, 0.17 * wide), (50, 0.5 * wide), (100, wide)] {
         let shown = Shown::new(Page::from([used(percent)]), mtm);
         let bar = look::saying(shown.sheet.view(), &format!("Claude usage: {percent}% of this week"));
         let is_blue = |from_left: f64| {
-            let [red, _, blue] = look::colour(&bar, [from_left / wide, 36.5 / 73.0]);
+            let [red, _, blue] = look::colour(&bar, [from_left / wide, 35.5 / 71.0]);
             blue > red + 0.4
         };
         assert!(is_blue(2.0) && is_blue(until - 2.0), "{percent}");

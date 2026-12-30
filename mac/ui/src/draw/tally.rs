@@ -125,7 +125,7 @@ impl TallyView {
             rest,
         } = self.ivars();
         let tally = tally.borrow();
-        let whole = area(0.0, 0.0, *all, height(&tally));
+        let whole = area(0.0, LIFT, *all, height(&tally) - 2.0 * LIFT);
         rest.setFrame(whole);
         let line = line(&tally, whole);
         let mut from = 0.0;
@@ -149,7 +149,7 @@ fn height(tally: &Tally) -> f64 {
 /// The one with the counts.
 fn line(tally: &Tally, whole: NSRect) -> NSRect {
     let high = if tally.service.is_some() { LINES[0] } else { LINES[1] };
-    area(whole.min().x, whole.min().y + LIFT, whole.size.width, high)
+    area(whole.min().x, whole.min().y, whole.size.width, high)
 }
 
 fn draw(tally: &Tally, whole: NSRect) {

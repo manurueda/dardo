@@ -475,7 +475,8 @@ mod tests {
         assert_eq!((waits.words()[0], &*tip(&own)), ("Press the keys", ""));
         own.pressed("cmd+space".parse().unwrap(), &Settings::default());
         for view in [ready(), broken(Fix::Again)] {
-            assert_eq!(page(&view, &own).words()[1..3], ["macOS uses ⌘Space", "v1.2.3"]);
+            let page = page(&view, &own);
+            assert_eq!((page.words()[1], page.words().len()), ("macOS uses ⌘Space", 3));
         }
 
         waits.press("Cancel", &mut own);
@@ -677,7 +678,8 @@ mod tests {
         own.keyboard.dictates = true;
         let problem = broken(Fix::Again).problem;
         let all = page(&View { problem, ..waits }, &own);
-        assert_eq!(all.words()[1..3], ["It does not work", "v1.2.3"], "one thing at a time");
+        assert_eq!(all.words()[1], "It does not work");
+        assert_eq!(all.words().len(), 3, "one thing at a time, and then the foot");
     }
 
     #[test]

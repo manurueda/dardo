@@ -389,7 +389,7 @@ pub fn what_was_used_is_heard_in_sentences(mtm: MainThreadMarker) {
                 let name = view.accessibilityLabel().map(|name| name.to_string());
                 let help = view.accessibilityHelp().map(|help| help.to_string());
                 let says = look::words(view).or(name).unwrap_or_default();
-                heard.push((says, help.unwrap_or_default()));
+                heard.extend((!says.is_empty()).then(|| (says, help.unwrap_or_default())));
             }
         });
         let [sign, whose] = begins;
