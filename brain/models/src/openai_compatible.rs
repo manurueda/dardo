@@ -192,11 +192,10 @@ fn ending(word: &str) -> Ending {
 
 fn count_all(usage: &Value, timing: &StreamTiming) {
     count(&timing.input_tokens, usage, &["prompt_tokens"]);
-    count(
-        &timing.cached_tokens,
-        &usage["prompt_tokens_details"],
-        &["cached_tokens"],
-    );
+    // StepFun says it beside the others.
+    for of in [usage, &usage["prompt_tokens_details"]] {
+        count(&timing.cached_tokens, of, &["cached_tokens"]);
+    }
     count(&timing.output_tokens, usage, &["completion_tokens"]);
 }
 
