@@ -11,8 +11,9 @@ use dardo_kernel::config::{Card, Remembered, SpokenShortcut, SpokenShortcuts, To
 use dardo_kernel::job::{unless, wait_until};
 use dardo_kernel::online::Online;
 use dardo_kernel::{Frame, FrameRing, SessionClock};
+use dardo_lines::outline::pixel;
 use dardo_lines::repeating::Repeating;
-use dardo_lines::{Area, Element, Point};
+use dardo_lines::{Area, Element, Grammar, Point, Verb};
 use dardo_list::{Id, Work};
 use dardo_picture::Picture;
 use dardo_planner::{Ended, FrameHold, How, Posted};
@@ -22,6 +23,7 @@ use dardo_text::tongue::Tongue;
 use futures_util::future::{LocalBoxFuture, ready};
 use tokio::sync::Notify;
 use tokio::sync::mpsc::UnboundedSender;
+use tokio::task::spawn_local;
 use tokio::time::{sleep, timeout};
 
 use crate::desk::{ActingTurn, Adds, Before, Delegated, Desk, News, Note, Order, Ordered, Since, Works};
@@ -88,6 +90,29 @@ fn frame(t: f64, picture: Picture) -> Frame {
     Frame::new(picture.to_jpeg(90), picture.width as u32, picture.height as u32, t)
 }
 
+/// The canvas of [`World::paints`].
+const CANVAS: Area = Area {
+    x: 60,
+    y: 10,
+    w: 240,
+    h: 180,
+};
+
+/// What this line of the pointer makes black there.
+fn inked(line: &str) -> Vec<(Area, u8)> {
+    let Some(Ok(Verb::Trace(outline))) = Grammar::default().read(line).map(|read| read.map(|cmd| cmd.verb)) else {
+        return vec![];
+    };
+    let marks = outline.0.iter().flat_map(|stroke| stroke.marks(1.0));
+    let dot = |(x, y): Point| Area {
+        x: x - 1,
+        y: y - 1,
+        w: 3,
+        h: 3,
+    };
+    marks.map(|mark| (dot(pixel(mark.at)), 0)).collect()
+}
+
 /// The box that asks whether one is a person.
 pub fn robot(is_on: bool) -> Element {
     Element {
@@ -147,6 +172,30 @@ impl World {
     pub fn show_another(&self) {
         let n = 10 * self.ring.changes() as usize;
         self.push_screen(self.clock.now(), Some((n % 250, 60 + n / 250 % 100)));
+    }
+
+    /// A paint program is in front from now on: what the pointer draws on its canvas is in the next
+    /// picture.
+    pub fn paints(&self) {
+        let (desk, ring, clock) = (self.desk.clone(), self.ring.clone(), self.clock);
+        spawn_local(async move {
+            let (mut done, mut shown) = (0, None);
+            let mut screen = vec![(CANVAS, 255)];
+            loop {
+                let lines = desk.lines.borrow()[done..].to_vec();
+                done += lines.len();
+                screen.extend(lines.iter().flat_map(|line| inked(line)));
+                let is_ours = ring
+                    .newest()
+                    .zip(shown.clone())
+                    .is_some_and(|(a, b)| Rc::ptr_eq(&a, &b));
+                if !lines.is_empty() || !is_ours {
+                    ring.push(painted(clock.now(), &screen));
+                    shown = ring.newest();
+                }
+                sleep(Duration::from_millis(20)).await;
+            }
+        });
     }
 
     pub fn eyes(&self) -> Eyes {

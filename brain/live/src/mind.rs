@@ -33,6 +33,7 @@ use crate::eyes::{Act, DID_NOTHING, Eyes};
 use crate::failure::Failure;
 use crate::history::History;
 use crate::kept::Kept;
+use crate::picture;
 use crate::plan::still_on_it;
 use crate::reply::{BROKEN_OFF, Halt, Limits, NoEnd, Reply, asks_beside, read, run};
 use crate::sight::Sight;
@@ -798,8 +799,15 @@ impl Mind {
                 sight.gets(eyes, picture);
             }
             let screen = about_the_screen(eyes, &limits, is_known, space);
-            let how_to_draw = kept.picture(draws).map(String::from);
-            let about = [how_to_draw, Some(news), procedure, waited, Some(screen), given];
+            let how_to_draw = kept.picture(draws, space);
+            // Nobody else waits for this look at it. The model may have the screenshot already: it goes
+            // there as soon as they begin to talk.
+            let areas = match limits.shown.filter(|_| draws) {
+                Some(frame) => picture::areas(frame, tools.scale()).await,
+                None => None,
+            };
+            let areas = kept.areas(areas);
+            let about = [how_to_draw, Some(news), procedure, waited, Some(screen), areas, given];
             let message = about.into_iter().flatten().collect::<Vec<_>>().join("\n\n");
             let timing = StreamTiming::start();
             tools.note(Note::Asks(limits.shown));

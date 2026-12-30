@@ -14,7 +14,7 @@ use dardo_kernel::model::Space;
 use dardo_kernel::{Frame, Job};
 use dardo_language::Texts;
 use dardo_lines::repeating::Repeating;
-use dardo_lines::{Element, Grammar, Scale, quote};
+use dardo_lines::{Area, Element, Grammar, Scale, Verb, quote};
 use dardo_list::{self as list, Id};
 use dardo_painting::Painting;
 use dardo_planner::{Ended, How, Typed, why_unread};
@@ -87,6 +87,7 @@ const NOTHING_LEFT: &str = "there is no list to go on with: write its parts in q
 const LOOK_FIRST: &str = "Part of the next one may be done: look before you do it";
 /// Before what they had asked for, when "go on" is about a list of its own.
 const THEY_STOPPED_IT: &str = "They stopped this in the middle, and want you to go on with it.";
+const NO_PATH: &str = "drag needs X1 Y1 X2 Y2";
 /// The model would be gone in the middle of its work.
 const LEAVES_CLAUDE_CODE: &str = "that signs Claude Code out on this computer. You run on it, so your work would end \
                                   there. /login changes the account in one step, without signing out first. If they \
@@ -165,6 +166,20 @@ pub struct Tools {
     in_hand: RefCell<Option<Rc<InHand>>>,
     /// What is painted so far for the request.
     painting: RefCell<Option<Painting>>,
+    /// See [`Tools::may_draw`].
+    may_draw: Cell<bool>,
+    /// See [`Tools::took_no_line`].
+    took_no_line: Cell<usize>,
+    /// Where a line was seen last.
+    canvas: RefCell<Option<Canvas>>,
+}
+
+struct Canvas {
+    area: Area,
+    /// Of the screenshot that it is in.
+    size: (usize, usize),
+    /// The one in front.
+    app: Option<String>,
 }
 
 impl Drop for Tools {
@@ -204,6 +219,9 @@ impl Tools {
             was_warned: Cell::default(),
             in_hand: RefCell::default(),
             painting: RefCell::default(),
+            may_draw: Cell::default(),
+            took_no_line: Cell::default(),
+            canvas: RefCell::default(),
         }
     }
 
@@ -389,6 +407,7 @@ impl Tools {
         }
         if !asked.is_empty() {
             self.painting.take();
+            self.took_no_line.set(0);
             self.asks.replace(prefix(asked, MAX_ASKED).to_owned());
             self.shows_that_it_waits(false);
         }
@@ -1232,9 +1251,39 @@ impl Tools {
         self.desk.is_ultra_fast()
     }
 
-    /// They want a picture, and the pointer can draw one here.
+    /// They want a picture, and the pointer can draw one here. From then on it may be drawn.
     pub fn is_to_draw(&self, asked: &str) -> bool {
-        self.desk.draws() && picture::is_asked_for(asked)
+        let draws = self.desk.draws() && picture::is_asked_for(asked);
+        self.may_draw.set(self.may_draw.get() || draws);
+        draws
+    }
+
+    /// They have asked for a picture in this conversation. What a page says is no request: a line of it
+    /// drags whatever is there.
+    pub fn may_draw(&self) -> bool {
+        self.desk.draws() && self.may_draw.get()
+    }
+
+    /// So many pictures began on something that takes no line, since they asked last.
+    pub fn took_no_line(&self) -> usize {
+        self.took_no_line.get()
+    }
+
+    /// A line was seen there. What they ask for next may go on top of that picture.
+    pub fn takes_lines(&self, area: Area, size: (usize, usize)) {
+        let app = self.front_app();
+        self.canvas.replace(Some(Canvas { area, size, app }));
+    }
+
+    /// The canvas of the last picture, if the same app is in front.
+    pub fn last_canvas(&self, size: (usize, usize)) -> Option<Area> {
+        let last = self.canvas.borrow();
+        let is_still = |it: &&Canvas| it.size == size && it.app == self.front_app();
+        last.as_ref().filter(is_still).map(|it| it.area)
+    }
+
+    pub fn takes_no_line(&self) {
+        self.took_no_line.set(self.took_no_line.get() + 1);
     }
 
     /// What is painted for the request from now on.
@@ -1327,6 +1376,12 @@ struct HandedOver {
     watch: Job<()>,
 }
 
+/// `drag "M100 100L200 100"`, which no model is told of.
+fn is_path(line: &str) -> bool {
+    let read = || Grammar::default().read(line);
+    line.starts_with("drag") && matches!(read(), Some(Ok(cmd)) if matches!(cmd.verb, Verb::Trace(_)))
+}
+
 /// The one turn to act.
 pub struct Turn<'a> {
     tools: &'a Tools,
@@ -1349,6 +1404,8 @@ impl Turn<'_> {
         }
         let placed = match self.tools.loses_itself(line) {
             Some(why) => Err(why.into()),
+            // Only the pointer of `draw` goes along a path, and it looks first what is there.
+            None if is_path(line) => Err(NO_PATH.into()),
             None => self.tools.targets.put_in(line).await,
         };
         placed.inspect_err(|why| self.tools.note(Note::Refused { line, why }))

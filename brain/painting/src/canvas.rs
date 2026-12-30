@@ -7,7 +7,7 @@ use dardo_lines::outline::{Mark, pixel};
 use dardo_lines::{Area, Point};
 use dardo_picture::Picture;
 
-use crate::{color_of, looks_like};
+use crate::{Color, color_of, looks_like, middle};
 
 /// So many places of a line are looked at.
 const PLACES: usize = 60;
@@ -19,6 +19,12 @@ const FULL: f64 = 0.5;
 const EDGE: u32 = 10;
 /// Across and down, in pixels.
 const SMALLEST: i64 = 60;
+
+/// One that a model is told of is no smaller, and there are only so many of them. The screen is looked
+/// at in places so far apart.
+const LARGE: i64 = 120;
+const TOLD: usize = 3;
+const APART: usize = 24;
 
 #[derive(Debug, Clone)]
 pub struct Canvas {
@@ -87,6 +93,35 @@ impl Canvas {
         }
         Some(usize::from(self.areas[first]) - 1)
     }
+}
+
+/// The largest plain areas of a screen and their colors. What lies around the canvas of a program is
+/// plain as well, and nobody can tell which of them it is.
+pub fn plain_areas(picture: Picture) -> Vec<(Area, Color)> {
+    let places = |size: usize| (APART / 2..size).step_by(APART);
+    let (width, height) = (picture.width, picture.height);
+    let mut canvas = Canvas::new(picture);
+    // By its number, and the colors in it: near its edge a compressed picture has others.
+    let mut seen: Vec<(usize, Vec<Color>)> = vec![];
+    for (x, y) in places(height).flat_map(|y| places(width).map(move |x| (x, y))) {
+        let Some(number) = canvas.area_at((x as i64, y as i64)) else {
+            continue;
+        };
+        let color = color_of(&canvas.picture, y * width + x);
+        match seen.iter_mut().find(|(it, _)| *it == number) {
+            Some((_, colors)) => colors.push(color),
+            None => seen.push((number, vec![color])),
+        }
+    }
+    let is_large = |area: &Area| area.w >= LARGE && area.h >= LARGE;
+    let area = |(number, colors): (usize, Vec<Color>)| {
+        let area = canvas.around[number].filter(is_large)?;
+        Some((area, middle(colors)?))
+    };
+    let mut areas: Vec<(Area, Color)> = seen.into_iter().filter_map(area).collect();
+    areas.sort_by_key(|(area, _)| std::cmp::Reverse(area.w * area.h));
+    areas.truncate(TOLD);
+    areas
 }
 
 /// Where it begins and how long it is, by how much of it is in each row or column. A handle at its edge stands out from it,

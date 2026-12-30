@@ -8,8 +8,8 @@ use std::time::Duration;
 
 use dardo_kernel::job::off_thread;
 use dardo_lines::outline::{Outline, Spot, Stroke};
-use dardo_lines::{Element, Point, Scale, quote};
-use dardo_painting::{Painting, Palette, Pour, Swatch, is_colored, named};
+use dardo_lines::{Area, Element, Point, Scale, quote};
+use dardo_painting::{Painting, Palette, Pour, Swatch, Trial, is_colored, named};
 use dardo_picture::Picture;
 use dardo_protocol::NotDone;
 use futures_util::future::{LocalBoxFuture, join};
@@ -29,7 +29,18 @@ const TOOL: i64 = 200;
 /// The keys that take back what was done last.
 const UNDO: &str = "press cmd+z";
 
+/// A line is in the picture by then, if it was drawn.
+const SHOWS_WITHIN: Duration = Duration::from_millis(1200);
+
+/// So often a picture may begin where nothing is drawn, for one thing that they ask for.
+const TRIES: usize = 2;
+
 /// What the model is told of a shape or of the colors.
+const NOT_ASKED: &str = "not run: they have not asked for a picture";
+const NO_CANVAS: &str = "not drawn: no empty canvas is seen there. Look where it is";
+const NO_LINE: &str = "a short line was tried there, and it did not show: that is no canvas, or no \
+                       brush is taken. Nothing more was drawn. Look what it did, and undo that";
+const GIVES_UP: &str = "not run: two pictures began where nothing is drawn. Tell them so, and end";
 const NOT_SEEN: &str = "not run: you have no screenshot to draw in";
 const ONLY_A_PLACE: &str = "a shape needs more than one place";
 const NOTHING_DRAWN: &str = "not run: write a draw line for each shape first";
@@ -61,6 +72,9 @@ impl Doer<'_> {
     /// `command` draws or pours. In a box: all other lines would carry the room that this needs.
     pub(super) fn paints<'b>(&'b mut self, line: &'b str, command: &'b Command) -> LocalBoxFuture<'b, Outcome> {
         Box::pin(async move {
+            if !self.tools.may_draw() {
+                return self.refused(line, NOT_ASKED);
+            }
             match command {
                 Command::Draw { path, fill } => self.draws(line, path, fill.as_deref()).await,
                 _ => self.pours(line).await,
@@ -97,22 +111,70 @@ impl Doer<'_> {
                 };
             }
         };
+        if self.tools.took_no_line() >= TRIES {
+            return self.refused(line, GIVES_UP);
+        }
         let before = self.painting_of(size).await;
         let mut painting = before.clone();
+        let canvas = painting.canvas_of(&outline);
+        // Once there is a line in it, what lies beside the canvas is only left out.
+        if canvas.is_none() && before.is_empty() {
+            return self.refused(line, NO_CANVAS);
+        }
         let drawn = painting.draw(&outline, fill.and_then(named));
         self.tools.paints(painting);
         let Some(drawn) = drawn else {
             return Outcome::quiet();
         };
-        let outcome = self.act_as(line, Some(&along(&drawn))).await;
+        // The first line of a picture shows whether that is a canvas.
+        let outcome = match canvas.filter(|_| before.is_empty()) {
+            Some(canvas) => self.tries(line, &drawn, canvas).await,
+            None => self.act_as(line, Some(&along(&drawn))).await,
+        };
         if !outcome.went_well {
-            self.tools.paints(before);
+            self.tools.takes_the_painting();
+            if !before.is_empty() {
+                self.tools.paints(before);
+            }
             return outcome;
         }
         (self.drew, self.took_a_tool) = (self.acted, false);
         Outcome {
             told: String::new(),
             ..outcome
+        }
+    }
+
+    /// A short piece of the first line, and the rest once that is seen. What is there may be a window, a
+    /// card or a day of a calendar: a drag moves it, or makes something of it, and draws nothing.
+    async fn tries(&mut self, line: &str, drawn: &Outline, canvas: Area) -> Outcome {
+        let Some(was) = self.eyes.picture().await else {
+            return self.refused(line, self.eyes.why_not());
+        };
+        let Some(trial) = Trial::of(drawn, canvas, &was.picture) else {
+            return self.refused(line, NO_CANVAS);
+        };
+        let piece = Outline(vec![trial.piece.clone()]);
+        let outcome = self.act_as(line, Some(&along(&piece))).await;
+        if !outcome.went_well {
+            return outcome;
+        }
+        // The pointer is in the pictures, and would lie on it.
+        let (x, y) = trial.aside();
+        let outcome = self.act_as(line, Some(&format!("move {x} {y}"))).await;
+        let Some(act) = self.acted.filter(|_| outcome.went_well) else {
+            return outcome;
+        };
+        let shows = |now: &Picture| trial.shows(&was.picture, now);
+        let now = self.eyes.picture_after(act, SHOWS_WITHIN, shows).await;
+        if !now.is_some_and(|now| shows(&now.picture)) {
+            self.tools.takes_no_line();
+            return self.refused(line, NO_LINE);
+        }
+        self.tools.takes_lines(canvas, (was.picture.width, was.picture.height));
+        match &trial.rest {
+            Some(rest) => self.act_as(line, Some(&along(rest))).await,
+            None => outcome,
         }
     }
 
@@ -138,6 +200,9 @@ impl Doer<'_> {
             Some(screen) => Painting::on(screen),
             None => Painting::new(width, height),
         };
+        if let Some(canvas) = self.tools.last_canvas((width, height)) {
+            painting.was_drawn_on(canvas);
+        }
         let elements = elements.unwrap_or_default();
         let is_tool = |it: &&Element| BUTTON.contains(&&*it.role) && it.area.w <= TOOL && it.area.h <= TOOL;
         elements

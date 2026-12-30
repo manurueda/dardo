@@ -6,13 +6,16 @@ mod canvas;
 mod colors;
 mod mask;
 mod palette;
+mod trial;
 
 use dardo_lines::outline::{Mark, Outline, Spot, Stroke, pixel};
 use dardo_lines::{Area, Point};
 use dardo_picture::Picture;
 
+pub use canvas::plain_areas;
 pub use colors::{Color, difference, named};
 pub use palette::{Palette, Swatch};
+pub use trial::Trial;
 
 use canvas::Canvas;
 use mask::{Mask, Shape};
@@ -50,6 +53,8 @@ pub struct Painting {
     off: Mask,
     /// Where the canvas is. `None`: nobody knows.
     canvas: Option<Canvas>,
+    /// And where it was when another picture was painted on it: by now it is no plain area any more.
+    known: Option<Area>,
     ink: Mask,
     /// Where the middle of its lines is.
     middles: Vec<Point>,
@@ -78,6 +83,7 @@ impl Painting {
             taken: Mask::empty(width, height),
             off: Mask::empty(width, height),
             canvas: None,
+            known: None,
             ink: Mask::empty(width, height),
             middles: vec![],
             seen: vec![0; width * height],
@@ -108,6 +114,27 @@ impl Painting {
         self.ink.is_empty()
     }
 
+    /// The canvas that all of the outline is drawn on. `None`: none that anybody sees is there.
+    pub fn canvas_of(&mut self, outline: &Outline) -> Option<Area> {
+        let marks: Vec<Mark> = outline.0.iter().flat_map(|stroke| stroke.marks(1.0)).collect();
+        self.canvas_under(&marks)?
+    }
+
+    /// A line was seen on this canvas, before this picture began.
+    pub fn was_drawn_on(&mut self, canvas: Area) {
+        self.known = Some(canvas);
+    }
+
+    /// `None`: this is no picture of a screen, and nobody has looked.
+    fn canvas_under(&mut self, marks: &[Mark]) -> Option<Option<Area>> {
+        let canvas = self.canvas.as_mut()?;
+        let has_most = |area: &Area| {
+            let inside = marks.iter().filter(|mark| area.contains(pixel(mark.at)));
+            2 * inside.count() > marks.len()
+        };
+        Some(self.known.filter(has_most).or_else(|| canvas.under(marks)))
+    }
+
     /// What a pen draws of it. With a color each of its strokes is a shape, closed or not. `None`: all of it is hidden.
     pub fn draw(&mut self, outline: &Outline, color: Option<Color>) -> Option<Outline> {
         if let Some(color) = color {
@@ -120,8 +147,9 @@ impl Painting {
             None => strokes.collect(),
         };
         let marks: Vec<Mark> = strokes.iter().flat_map(|stroke| stroke.marks(1.0)).collect();
-        let canvas = self.canvas.as_mut().and_then(|canvas| canvas.under(&marks));
-        let is_there = |at: Point| canvas.is_none_or(|canvas| canvas.contains(at));
+        let canvas = self.canvas_under(&marks);
+        // Where nothing looks like a canvas, a line would drag whatever is there.
+        let is_there = |at: Point| canvas.is_none_or(|area| area.is_some_and(|area| area.contains(at)));
         let (mut drawn, mut shapes) = (vec![], vec![]);
         for stroke in &strokes {
             let (parts, shape) = self.stroke(stroke, &before, is_there);
@@ -473,9 +501,58 @@ mod tests {
         assert_eq!(draw(&mut painting, "M220 150L280 150", None), ["M220 150L248 150"]);
         let at = pours(&painting)[0].at[0];
         assert!((52.0..198.0).contains(&at.0) && (52.0..98.0).contains(&at.1), "{at:?}");
-        // Nobody can tell where it is.
+        // A window that is plain all over may be one.
         let line = "M5 100L295 100";
         assert_eq!(draw(&mut window(&[]), line, None), [line]);
+    }
+
+    /// A canvas in the middle of a plain page, and a button that is too small for one.
+    #[test]
+    fn the_largest_plain_areas_come_first() {
+        let mut screen = Picture {
+            width: 600,
+            height: 400,
+            rgb: [192; 3].repeat(600 * 400),
+        };
+        for ([left, top, wide, high], color) in [([200, 100, 180, 150], [255; 3]), ([20, 20, 100, 40], [0; 3])] {
+            for (y, x) in (top..top + high).flat_map(|y| (left..left + wide).map(move |x| (y, x))) {
+                screen.rgb[3 * (y * 600 + x)..][..3].copy_from_slice(&color);
+            }
+        }
+        let areas = plain_areas(screen);
+        let told: Vec<([i64; 4], Color)> = areas.iter().map(|(a, color)| ([a.x, a.y, a.w, a.h], *color)).collect();
+        assert_eq!(told, [([1, 1, 598, 398], [192; 3]), ([201, 101, 178, 148], [255; 3])]);
+    }
+
+    /// Words, a photo, a list: a line there would drag something.
+    #[test]
+    fn nothing_is_drawn_where_no_canvas_is_seen() {
+        let checked = |n: usize| {
+            (
+                [n % 30 * 10, n / 30 * 10, 10, 10],
+                [[0; 3], [255; 3]][(n % 30 + n / 30) % 2],
+            )
+        };
+        let squares: Vec<([usize; 4], Color)> = (0..600).map(checked).collect();
+        let mut painting = window(&squares);
+        let outline = Outline::read("M50 50L250 50L250 150Z", Scale::Pixels(300, 200)).unwrap();
+        assert_eq!(painting.canvas_of(&outline), None);
+        assert_eq!(painting.draw(&outline, Some(YELLOW)), None);
+        assert!(painting.is_empty());
+        // Another picture was painted there, so that nothing plain is left of it.
+        painting.was_drawn_on(Area {
+            x: 40,
+            y: 20,
+            w: 220,
+            h: 150,
+        });
+        let drawn = painting.draw(&outline, None).unwrap();
+        assert_eq!(drawn.to_string(), "M50 50L250 50L250 150L50 50");
+        let beside = Outline::read("M5 180L290 180", Scale::Pixels(300, 200)).unwrap();
+        assert_eq!(painting.canvas_of(&beside), None);
+        let mut there = window(&[([50, 20, 200, 160], [255; 3])]);
+        let area = there.canvas_of(&outline).unwrap();
+        assert_eq!([area.x, area.y, area.w, area.h], [51, 21, 198, 158]);
     }
 
     #[test]

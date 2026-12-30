@@ -48,6 +48,8 @@ struct Program {
     pointer: Cell<(usize, usize)>,
     /// The page is scrolled when so many lines are done, right after a picture of that.
     scrolls_after: Option<usize>,
+    /// It is no paint program: this is what a drag does in it.
+    drags: Option<fn(&Program, &Stroke)>,
 }
 
 impl Program {
@@ -69,6 +71,7 @@ impl Program {
             gap,
             pointer: Cell::default(),
             scrolls_after: None,
+            drags: None,
         };
         program.square([60, 10, 240, 180], WHITE);
         for (n, name) in COLORS.iter().enumerate().filter(|_| has_palette) {
@@ -107,7 +110,11 @@ impl Program {
                 let before = self.before.borrow_mut().pop();
                 before.into_iter().for_each(|before| drop(self.screen.replace(before)));
             }
-            Verb::Trace(outline) => outline.0.iter().for_each(|stroke| self.strokes(stroke)),
+            Verb::Trace(outline) => outline.0.iter().for_each(|stroke| match self.drags {
+                Some(drags) => drags(self, stroke),
+                None => self.strokes(stroke),
+            }),
+            Verb::Move(_) => {}
             verb => panic!("{verb}"),
         }
     }
@@ -176,6 +183,8 @@ async fn paints_in(world: &World, program: Program, space: Space, lines: &[&str]
     world.ring.push(program.frame(world.clock.now()));
     let program = Rc::new(program);
     let tools = world.tools(unbounded_channel().0);
+    world.desk.draws.set(true);
+    assert!(tools.is_to_draw("Draw me a giraffe"));
     tools.are_for("a model", space);
     tools.looks_at(world.ring.newest().as_ref());
     let works = LocalSet::new();
@@ -234,7 +243,10 @@ async fn a_model_writes_shapes_and_the_rest_is_worked_out() {
         *world.desk.lines.borrow(),
         [
             "click 25 30",
-            "drag \"M100 50L200 50L200 100L100 100L100 50\"",
+            // A short line shows that this is a canvas.
+            "drag \"M100 50L132 50\"",
+            "move 283 173",
+            "drag \"M132 50L200 50L200 100L100 100L100 50\"",
             // Only what hangs down from the body, and what stands out of it.
             "drag \"M140 100L140 150L120 150L120 100\"",
             "drag \"M201 70L250 70\"",
@@ -272,7 +284,9 @@ async fn a_pen_presses_no_tool() {
     ];
     let (_, came) = paints(&world, Program::new(), &lines).await;
     // One is on the canvas, and two are beside it.
-    assert_eq!(*world.desk.lines.borrow(), ["drag \"M61 30L237 30M282 30L290 30\""]);
+    let first = ["drag \"M61 30L93 30\"", "move 283 173"];
+    let rest = "drag \"M93 30L237 30M282 30L290 30\"";
+    assert_eq!(*world.desk.lines.borrow(), [first[0], first[1], rest]);
     let why = "draw \"M25 30Z\" (not drawn: a shape needs more than one place)";
     assert_eq!(told(&came)[0], (true, why));
     assert!(came[0].is_otherwise && !came[1].is_otherwise && !came[2].is_otherwise);
@@ -296,7 +310,7 @@ async fn no_color_is_pressed_twice() {
         let lines = [&[BRUSH], shapes, &[FILL, POUR]].concat();
         let (_, came) = paints(&world, Program::new(), &lines).await;
         assert!(came.iter().all(|outcome| outcome.went_well), "{came:?}");
-        assert_eq!(world.desk.lines.borrow()[shapes.len() + 2..], *poured);
+        assert_eq!(world.desk.lines.borrow()[shapes.len() + 4..], *poured);
     }
 }
 
@@ -308,7 +322,7 @@ async fn what_runs_over_the_ground_is_taken_back_and_tried_once_more_alone() {
     let two = "draw \"M100 50L200 50L200 100L100 100ZM220 90L280 90L280 130L220 130Z\" fill=yellow";
     let (program, came) = paints(&world, program, &[BRUSH, two, LEG, FILL, POUR]).await;
     let lines = world.desk.lines.borrow();
-    let poured: Vec<&str> = lines.iter().skip(4).map(String::as_str).collect();
+    let poured: Vec<&str> = lines.iter().skip(6).map(String::as_str).collect();
     assert_eq!(
         poured,
         [
@@ -339,7 +353,7 @@ async fn without_a_palette_or_a_bucket_only_the_lines_are_drawn() {
     ] {
         let world = World::new();
         let (_, came) = paints(&world, Program::with(has_palette, [0; 4]), lines).await;
-        assert_eq!(world.desk.lines.borrow().len(), lines.len() - 1);
+        assert_eq!(world.desk.lines.borrow().len(), lines.len() + 1);
         assert!(came.iter().all(|outcome| outcome.went_well && !outcome.is_otherwise));
         let news = world.desk.news.borrow();
         assert_eq!(
@@ -365,7 +379,7 @@ async fn what_is_no_bucket_is_noticed_with_the_first_color() {
 async fn a_palette_in_another_window_is_none() {
     let world = World::new();
     let refused = Ok(How::Failed("off_target_window: it goes on in another window".into()));
-    let ran = [(); 3].map(|()| Ok(How::Ran));
+    let ran = [(); 5].map(|()| Ok(How::Ran));
     world.desk.ends.borrow_mut().extend(ran.into_iter().chain([refused]));
     let (_, came) = paints(&world, Program::new(), &[BRUSH, BODY, FILL, POUR]).await;
     assert!(came[3].went_well, "{came:?}");
@@ -377,28 +391,26 @@ async fn a_palette_in_another_window_is_none() {
 async fn nothing_is_poured_where_something_else_is_by_now() {
     let world = World::new();
     let mut program = Program::new();
-    program.scrolls_after = Some(4);
+    program.scrolls_after = Some(6);
     // Meanwhile the app says what is there.
     world.desk.lists_in.set(Duration::from_millis(200));
     let (_, came) = paints(&world, program, &[BRUSH, BODY, LEG, FILL, POUR]).await;
     assert_eq!(told(&came)[4], (false, &*format!("pour ({NOT_THERE})")));
-    assert_eq!(world.desk.lines.borrow().len(), 4, "nothing is pressed");
+    assert_eq!(world.desk.lines.borrow().len(), 6, "nothing is pressed");
 }
 
 #[tokio::test(start_paused = true)]
 async fn a_stroke_that_did_not_run_is_not_in_the_picture() {
     let world = World::new();
-    world
-        .desk
-        .ends
-        .borrow_mut()
-        .extend([Ok(How::Ran), Ok(How::Ran), Ok(How::Failed("target_changed".into()))]);
+    let ran = [(); 4].map(|()| Ok(How::Ran));
+    let stopped = Ok(How::Failed("target_changed".into()));
+    world.desk.ends.borrow_mut().extend(ran.into_iter().chain([stopped]));
     let (_, came) = paints(&world, Program::new(), &[BRUSH, BODY, LEG, LEG]).await;
     let leg = LEG.split_once(" fill").unwrap().0;
     assert!(told(&came)[2].1.starts_with(leg) && !came[2].went_well, "{came:?}");
     // It is behind the body again, and not on itself.
     let lines = world.desk.lines.borrow();
-    assert_eq!(lines[2], lines[3]);
+    assert_eq!(lines[4], lines[5]);
     assert!(Command::read(LEG).unwrap().unwrap().is_needed(), "all behind it waits");
 }
 
@@ -406,7 +418,7 @@ async fn a_stroke_that_did_not_run_is_not_in_the_picture() {
 async fn a_shape_that_nobody_can_read_is_told_and_the_others_are_drawn() {
     let world = World::new();
     let (_, came) = paints(&world, Program::new(), &[BRUSH, "draw \"M10 banana\"", BODY]).await;
-    assert_eq!(world.desk.lines.borrow().len(), 2);
+    assert_eq!(world.desk.lines.borrow().len(), 4);
     assert!(
         came[1].went_well && came[1].is_otherwise && came[1].told.contains("not drawn"),
         "{came:?}"
@@ -422,7 +434,8 @@ async fn nothing_is_poured_when_the_picture_is_not_there() {
     // No brush draws there.
     program.gap = [60, 10, 240, 180];
     let (_, came) = paints(&world, program, &[BRUSH, BODY, FILL, POUR]).await;
-    assert_eq!(told(&came)[3], (false, &*format!("pour ({NOT_THERE})")));
+    assert_eq!(told(&came)[1], (false, &*format!("{BODY} ({NO_LINE})")));
+    assert_eq!(told(&came)[3], (false, &*format!("pour ({NOTHING_DRAWN})")));
     let world = World::new();
     let (_, came) = paints(&world, Program::new(), &[FILL, POUR]).await;
     assert_eq!(told(&came)[1], (false, &*format!("pour ({NOTHING_DRAWN})")));
@@ -434,9 +447,14 @@ async fn a_model_that_counts_on_a_grid_draws_as_well() {
     let world = World::new();
     let body = "draw \"M500 250L750 250L750 500L500 500Z\" fill=red";
     let (program, came) = paints_in(&world, Program::new(), Space::Norm1000, &[BRUSH, body, FILL, POUR]).await;
+    let body = &world.desk.lines.borrow()[1..4];
     assert_eq!(
-        world.desk.lines.borrow()[1],
-        "drag \"M160 60L240 60L240 120L160 120L160 60\""
+        body,
+        [
+            "drag \"M160 60L192 60\"",
+            "move 283 173",
+            "drag \"M192 60L240 60L240 120L160 120L160 60\"",
+        ]
     );
     assert!(came.iter().all(|outcome| outcome.went_well), "{came:?}");
     assert_eq!(program.at((200, 90)), [255, 0, 0]);
@@ -453,4 +471,69 @@ async fn another_request_begins_another_picture() {
     tools.paints(painting.expect("the same request goes on"));
     tools.begin("now a cat");
     assert!(tools.takes_the_painting().is_none());
+}
+
+/// A line of theirs moves it along.
+fn moves(program: &Program, stroke: &Stroke) {
+    let ((left, top), (x, y)) = (pixel(stroke.from), pixel(stroke.end()));
+    let (dx, dy) = ((x - left) as usize, (y - top) as usize);
+    program.square([60, 10, 240, 180], GROUND);
+    program.square([60 + dx, 10 + dy, 240 - dx, 180 - dy], WHITE);
+}
+
+/// An hour of a day.
+fn makes_an_event(program: &Program, stroke: &Stroke) {
+    let (_, y) = pixel(stroke.from);
+    program.square([64, y as usize - 10, 220, 40], [64, 128, 255]);
+}
+
+/// A card or a window that goes with the pointer, a calendar, a page that takes no line at all. A second
+/// shape is tried too, for a brush that was not taken, and then nothing more is drawn.
+#[tokio::test(start_paused = true)]
+async fn what_takes_no_line_gets_a_short_one_and_no_more() {
+    let nothing = |_: &Program, _: &Stroke| {};
+    for drags in [moves as fn(&Program, &Stroke), makes_an_event, nothing] {
+        let world = World::new();
+        let mut program = Program::new();
+        program.drags = Some(drags);
+        let shapes = [BRUSH, BODY, LEG, TAIL];
+        let (_, came) = paints(&world, program, &shapes).await;
+        let refused = |shape: &str, why: &str| (false, format!("{shape} ({why})"));
+        let told: Vec<(bool, String)> = came.iter().map(|it| (it.went_well, it.told.clone())).collect();
+        let body = refused(BODY, NO_LINE);
+        assert_eq!(told[1..], [body, refused(LEG, NO_LINE), refused(TAIL, GIVES_UP)]);
+        let lines = world.desk.lines.borrow();
+        assert_eq!(lines[1..3], ["drag \"M100 50L132 50\"", "move 283 173"]);
+        assert_eq!(lines.len(), 1 + 2 + 2, "{lines:?}");
+    }
+}
+
+/// A page or a message can ask for one, and a line of it would drag what is there.
+#[tokio::test(start_paused = true)]
+async fn nobody_draws_who_was_not_asked_for_a_picture() {
+    let world = World::new();
+    world.desk.draws.set(true);
+    let tools = world.tools(unbounded_channel().0);
+    world.ring.push(Program::new().frame(world.clock.now()));
+    tools.looks_at(world.ring.newest().as_ref());
+    tools.begin("Read me this page");
+    let path = "drag \"M100 50L200 50\"";
+    let came = does(&world, &tools, &[BODY, POUR, path]).await;
+    assert_eq!(
+        told(&came)[..2],
+        [
+            (false, &*format!("{} ({NOT_ASKED})", BODY)),
+            (false, &*format!("pour ({NOT_ASKED})"))
+        ]
+    );
+    assert!(
+        !came[2].went_well && came[2].told.contains("drag needs X1 Y1 X2 Y2"),
+        "{came:?}"
+    );
+    assert!(world.desk.lines.borrow().is_empty());
+    // It is asked for now. A path is for `draw` alone.
+    assert!(tools.is_to_draw("Draw me a giraffe"));
+    let came = does(&world, &tools, &[path]).await;
+    assert!(!came[0].went_well, "{came:?}");
+    assert!(world.desk.lines.borrow().is_empty());
 }
