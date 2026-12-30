@@ -311,6 +311,12 @@ mod tests {
             (400, "A maximum of 2 images may go with a message", Some(2)),
             (400, "This model does not support more than 1 image", Some(1)),
             (400, "Only one image is supported", Some(1)),
+            // Meta.
+            (
+                400,
+                "request contains 3 images, exceeding the maximum of 2 allowed per request",
+                Some(2),
+            ),
             (
                 400,
                 "You sent more than 2 images. The limit is at most 1 image",

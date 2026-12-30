@@ -441,6 +441,22 @@ mod tests {
         }
     }
 
+    /// MiniMax, Z.ai, Alibaba, Kimi, ByteDance and `CompactifAI`.
+    #[test]
+    fn what_stands_on_the_screen_may_be_against_their_rules() {
+        for said in [
+            "input new_sensitive (1026)",
+            "The input or the output is unsafe or sensitive content. (1301)",
+            "It may contain inappropriate content. (data_inspection_failed)",
+            "It was considered high risk (content_filter)",
+            "The input image may contain sensitive information.",
+            "Not allowed there. (content_policy_violation)",
+        ] {
+            assert!(is_against_their_rules(said), "{said}");
+        }
+        assert!(!is_against_their_rules("The name of a model is case-sensitive."));
+    }
+
     /// An error in the middle of a reply has none.
     #[test]
     fn without_a_number_only_the_words_count() {
