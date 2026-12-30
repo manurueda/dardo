@@ -378,6 +378,25 @@ pub struct AxElements {
     pub unchanged: Option<bool>,
 }
 
+/// The page of the field that has the keys, and what would go out with what is written there: for a rule of the brain
+/// that has to know who reads it. An address can hold a key, so no model and no log ever gets this.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Default)]
+pub struct AxPage {
+    /// That of the outermost page, whole.
+    pub address: String,
+    /// The field is in a frame of that page, and a frame can show any other.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub framed: Option<bool>,
+    /// With all its names. `id`: what its page calls it.
+    pub field: AxElement,
+    /// All that is written in it. `None`: that is too long, or it does not say.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub written: Option<String>,
+    /// What else there is in each group around the field, the nearest first and the page itself last. `None`: more than
+    /// the client reads.
+    pub around: Vec<Option<Vec<AxElement>>>,
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]
 pub struct AxResult {
     pub query_id: String,
@@ -399,6 +418,9 @@ pub struct AxResult {
     /// What `looks` asked for: a JPEG, in base64.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub picture: Option<String>,
+    /// What `page` asked for. `None`: nothing that somebody writes in on a page has the keys, or it does not say.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub page: Option<Box<AxPage>>,
     /// What `at_work` asked for.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub at_work: Option<Works>,

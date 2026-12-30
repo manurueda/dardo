@@ -573,6 +573,36 @@ async fn the_brain_can_ask_whether_a_text_stays_unsent() {
     }
 }
 
+/// It is a long look, and what the page is called can hold a key: the brain hears of it only when it asks.
+#[tokio::test(flavor = "local")]
+async fn the_brain_can_ask_on_which_page_a_field_is() {
+    let mut world = World::new(|_| {});
+    let element = |role| FakeElement::new(role).of(EDITOR).placed(SCREEN);
+    let field = element("AXTextArea")
+        .titled("Ask anything")
+        .holding("What is the weather?");
+    let send = element("AXButton").titled("Send");
+    let page = element("AXWebArea")
+        .with("AXURL", Attribute::Text("https://chat.example/new".into()))
+        .around(&[element("AXGroup").around(&[field.clone(), send])]);
+    let window = element("AXWindow").around(&[page]);
+    let app = element("AXApplication")
+        .with("AXWindows", Attribute::Elements(vec![window]))
+        .with("AXFocusedUIElement", Attribute::Element(field));
+    world.desk.describe(EDITOR, app);
+    world.seen().await;
+    for asks in [true, false] {
+        world.says(ev::AX_QUERY, json!({"query_id": "ax_1", "focus": true, "page": asks}));
+        let found = world.found().await;
+        assert_eq!((found.elements.len(), found.page.is_some()), (1, asks));
+        if let Some(page) = found.page {
+            assert_eq!(page.address, "https://chat.example/new");
+            assert_eq!(page.written.as_deref(), Some("What is the weather?"));
+            assert_eq!(page.around[0].as_ref().unwrap()[0].title.as_deref(), Some("Send"));
+        }
+    }
+}
+
 #[tokio::test(flavor = "local")]
 async fn when_the_user_takes_over_everything_lets_go_until_the_brain_has_stopped() {
     let mut world = World::new(|_| {});

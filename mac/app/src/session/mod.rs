@@ -24,14 +24,14 @@ use std::time::{Duration, Instant};
 
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
-use dardo_eyes::{Lost, Scope, Seen, clicked, typing};
+use dardo_eyes::{Lost, Scope, Seen, clicked, is_closed, page_around, typing};
 use dardo_hands::{Hands, MenuCommand, Stops, command, commands, stays_unsent};
 use dardo_kernel::connection::Message;
 use dardo_kernel::job::{off_thread, unless, wait_until};
 use dardo_kernel::wire::Wire;
 use dardo_lines::way::way;
 use dardo_protocol::brain::{
-    AxElement, AxFocus, AxResult, InkDraw, LiveActivity, PaymentBegan, PaymentEnded, PaymentSeen, PlanShow,
+    AxElement, AxFocus, AxPage, AxResult, InkDraw, LiveActivity, PaymentBegan, PaymentEnded, PaymentSeen, PlanShow,
     SafetyEvent, SafetyOutcome, Speaker, Unread,
 };
 use dardo_protocol::ends::Works;
@@ -338,6 +338,9 @@ impl Session {
                     if query.unsent == Some(true) {
                         found.unsent = self.unsent().await;
                     }
+                    if query.page == Some(true) {
+                        found.page = self.page().await.map(Box::new);
+                    }
                 }
                 (_, _, Some(at), _) => {
                     let leads = query.leads == Some(true);
@@ -467,6 +470,18 @@ impl Session {
         let desk = self.devices.desk.clone();
         let scope = self.scope()?;
         off_thread(move || Typing::find(&desk, scope)).await
+    }
+
+    /// The page of the field that has the keys. `None`: there is none, nobody can tell, or the brain may see nothing now.
+    async fn page(&self) -> Option<AxPage> {
+        let desk = self.devices.desk.clone();
+        let scope = self.scope().filter(|_| self.screen.hides.get().is_none())?;
+        let picture = self.screen.frames.borrow().mapping(None);
+        off_thread(move || {
+            let app = typing(&desk, scope).filter(|app| !is_closed(&*desk, *app))?;
+            page_around(&desk.elements(app).focused()?, picture)
+        })
+        .await
     }
 
     /// Whether what is typed now stays unsent, in the box of a program in a terminal. `None`: nobody can say.

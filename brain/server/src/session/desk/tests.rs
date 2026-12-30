@@ -1383,6 +1383,59 @@ async fn yes_to_all_is_the_last_answer_to_a_request() {
     assert_eq!(world.app.heard("confirm.request").len(), 3);
 }
 
+/// They want to be asked before anything is sent. What they say to an AI goes out where the app shows that nobody else
+/// reads it, and a browser takes a moment to tell what was typed.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_ask_an_ai_goes_out_once_its_page_has_told_their_words() {
+    let page = |address: &str, written: &str| {
+        let around = json!([
+            [named("AXButton", "Add files and more")],
+            [named("AXButton", "Send message")],
+            null
+        ]);
+        json!({"address": address, "field": named("AXTextArea", "Chat with ChatGPT"), "written": written, "around": around})
+    };
+    let [begun, there] = ["What is the", "What is the weather?"].map(|words| page("https://chatgpt.com/", words));
+    let elsewhere = page(
+        "https://chatgpt.com/share/6790a1b2-0000-4000-8000-000000000001",
+        "What is the weather?",
+    );
+    for (can, pages, asks) in [
+        ("ax.page", vec![there.clone()], false),
+        ("ax.page", vec![begun.clone(), begun.clone(), there.clone()], false),
+        ("ax.page", vec![begun], true),
+        ("ax.page", vec![elsewhere], true),
+        ("ax.page", vec![], true),
+        // An app that has never heard of it is not asked.
+        ("undo", vec![there], true),
+    ] {
+        let terms = json!({"mode": "drive", "capabilities": ["countdown", "ax.focus", can], "sends": false});
+        let (world, live) = world(terms, judged_by_words());
+        let mut field = named("AXTextArea", "Chat with ChatGPT");
+        field["app"] = "com.google.Chrome".into();
+        world.app.focused.replace(Some(field));
+        world.app.pages.replace(pages.clone().into());
+        let desk = desk(&world, &live).await;
+        desk.tell(heard("ask ChatGPT what the weather is", false));
+        let turn = desk.take_turn().unwrap();
+        assert!(turn.act("type \"What is the weather?\"").await.unwrap().ran());
+        let sent = timeout(Duration::from_secs(9), turn.act("press return")).await;
+        assert_eq!(sent.is_ok_and(|sent| sent.unwrap().ran()), !asks, "{can}: {pages:?}");
+        assert_eq!(
+            world.app.heard("confirm.request").len(),
+            usize::from(asks),
+            "{can}: {pages:?}"
+        );
+        let looks = world
+            .app
+            .heard("ax.query")
+            .iter()
+            .filter(|asked| asked["page"] == true)
+            .count();
+        assert_eq!(looks > 0, can == "ax.page", "{can}: {pages:?}");
+    }
+}
+
 /// The switches of the app hold in each of the three ways: "Ask me", "Count down" and
 /// "At once".
 #[tokio::test(flavor = "local", start_paused = true)]

@@ -134,6 +134,17 @@ pub fn agrees_to_send(words: &str) -> bool {
 /// What is written goes out now, as all that they said or behind the text: "envíalo", "vale, mándaselo", "… and press
 /// enter". Whoever says so has said it all.
 pub fn says_to_send_it(words: &str) -> bool {
+    let last = words
+        .rsplit(|c| ".,;:!?¡¿…。，、！？،؛؟।".contains(c))
+        .find(|part| !part.trim().is_empty());
+    let last = last.unwrap_or_default();
+    let line = plain(last);
+    let clause = dictated::ENDS.split(&line).last().unwrap_or_default();
+    [words, last, clause].into_iter().any(says_no_more_than_to_send_it) && !words.trim_end().ends_with(['?', '？', '؟'])
+}
+
+/// The same as all that they said.
+pub(crate) fn says_no_more_than_to_send_it(words: &str) -> bool {
     static SENDS: LazyLock<Answer> = LazyLock::new(|| {
         let others = tables::YES
             .iter()
@@ -141,13 +152,7 @@ pub fn says_to_send_it(words: &str) -> bool {
         // "Que lo mande" is no order, so neither of the two may stand before it.
         Answer::with(tables::BEFORE_PAYS, tables::SENDS_IT, others, &rows::SENDS)
     });
-    let last = words
-        .rsplit(|c| ".,;:!?¡¿…。，、！？،؛؟।".contains(c))
-        .find(|part| !part.trim().is_empty());
-    let last = last.unwrap_or_default();
-    let line = plain(last);
-    let clause = dictated::ENDS.split(&line).last().unwrap_or_default();
-    [words, last, clause].into_iter().any(|said| SENDS.is(said)) && !words.trim_end().ends_with(['?', '？', '؟'])
+    SENDS.is(words)
 }
 
 /// All that they said is that they have done what only they could do: "ya está", "vale,

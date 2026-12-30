@@ -147,6 +147,12 @@ With `leads` it asks also where a link at that point leads (`link`) and which pa
 that is on (`page`), to find out whether a press on it only shows a page. Only a
 rule in its code reads these two, and no model and no log ever gets them, since an
 address can hold a key.
+One that can say on which page the field with the keys is says `ax.page`. Where the
+user is asked before anything is sent, the brain asks for that `page` before it sends
+what they dictated for an AI: its address, all that is written in the field, and what
+stands around it. It asks them nothing there when all that says that nobody else reads
+that chat. The address is that of the outermost page, as the browser says it of the
+page itself. A field in a frame says `framed`.
 
 One that can keep hold of an element says `ax.kept`. While a payment waits, the brain
 asks once what is there with `keeps`, and then now and then with `kept` whether that

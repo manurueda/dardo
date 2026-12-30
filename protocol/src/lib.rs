@@ -449,6 +449,9 @@ pub struct AxQuery {
     /// that does not know this answers without it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unsent: Option<bool>,
+    /// With `focus`: also the page of that field and what stands around it, for a client that can `ax.page`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub page: Option<bool>,
     /// Only what became of the text that the last line sent to a program in a
     /// terminal, when that line said `unread`.
     #[serde(default, skip_serializing_if = "Option::is_none")]

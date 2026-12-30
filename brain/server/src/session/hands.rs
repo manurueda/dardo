@@ -12,7 +12,7 @@ use dardo_gate::rules::{DANGEROUS, TOO_MUCH};
 use dardo_gate::{Action, Ask, AskedFor, Confirm, Effects, Looked, Reply, Verdict, hides, is_password};
 use dardo_instant::Last;
 use dardo_kernel::{Frame, FrameRing, SessionClock};
-use dardo_lines::{Area, Command, Element, Hold, Point, Verb, clean, sent};
+use dardo_lines::{Area, Command, Element, Hold, Page, Point, Verb, clean, sent};
 use dardo_planner::{
     Copied, Hands, Line, LineId, Marks, Posted, Ran, Report, Unseen, may_bring_another_page, moves_focus,
 };
@@ -565,6 +565,10 @@ impl Confirm for RunHands {
 
     fn stays_unsent(&self) -> LocalBoxFuture<'_, bool> {
         Box::pin(async { self.terms.can("ax.focus") && self.client.stays_unsent(NAMES_WITHIN).await })
+    }
+
+    fn is_on_page<'a>(&'a self, is_one: &'a dyn Fn(&Page) -> bool) -> LocalBoxFuture<'a, bool> {
+        Box::pin(async move { self.terms.can("ax.page") && self.client.is_on_page(is_one, NAMES_WITHIN).await })
     }
 
     fn at_theirs(&self) -> LocalBoxFuture<'_, (String, u32)> {
