@@ -117,7 +117,8 @@ define_class!(
         /// open something else in this place, and the second falls on what is there by then.
         #[unsafe(method(mouseDown:))]
         fn goes_down(&self, event: &NSEvent) {
-            let is_new = event.clickCount() < 2 || !matches!(self.ivars().face, Face::Listed | Face::Phrase);
+            let only_once = matches!(self.ivars().face, Face::Listed | Face::Phrase | Face::Mind { .. });
+            let is_new = event.clickCount() < 2 || !only_once;
             if is_new && self.is_on_what_one_presses(event) {
                 // SAFETY: with what it was called with.
                 let () = unsafe { msg_send![super(self), mouseDown: event] };
