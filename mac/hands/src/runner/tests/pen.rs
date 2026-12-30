@@ -124,3 +124,68 @@ fn a_dot_after_another_takes_as_long_as_the_way_to_it() {
     let each = start.elapsed() / 20;
     assert!(each < Duration::from_millis(120), "{each:?}");
 }
+
+fn part(role: &str, at: Point) -> Arc<FakeElement> {
+    FakeElement::new(role).placed(Rect::new(at.x - 10.0, at.y - 10.0, 20.0, 20.0))
+}
+
+fn address(of: Arc<FakeElement>) -> Arc<FakeElement> {
+    of.with("AXURL", Attribute::Text("https://example.org/ada.png".into()))
+}
+
+/// A file, a card, a slider, a word: it goes with the pointer, or is chosen, or paid.
+#[test]
+fn a_line_begins_and_ends_on_nothing_that_a_drag_takes() {
+    let window = |area| FakeElement::new("AXWindow").placed(area);
+    let around = Rect::new(100.0, 100.0, 400.0, 300.0);
+    let in_a = |role: &str| {
+        let group = part("AXGroup", INSIDE);
+        FakeElement::new(role).placed(around).around(&[group])
+    };
+    let is_title = Rect::new(100.0, INSIDE.y - 10.0, 400.0, 300.0);
+    let last = line()[200];
+    let cases = [
+        (part("AXSlider", INSIDE), false),
+        (part("AXSlider", last), false),
+        (part("AXStaticText", last), false),
+        (part("AXButton", INSIDE), false),
+        (part("AXTextArea", INSIDE), false),
+        (address(part("AXImage", INSIDE)), false),
+        (in_a("AXRow"), false),
+        (in_a("AXList"), false),
+        (window(is_title), false),
+        (window(around), true),
+        (part("AXImage", INSIDE), true),
+        (in_a("AXGroup"), true),
+    ];
+    for (n, (element, is_canvas)) in cases.into_iter().enumerate() {
+        for mode in [Mode::Drive, Mode::Background] {
+            let mut world = world();
+            world.show(std::slice::from_ref(&element));
+            let went = world.act(Action::Trace(vec![line()]), &everywhere(mode));
+            let expected = if is_canvas { None } else { Some("off_target_window") };
+            assert_eq!(went.err(), expected, "case {n}, {mode:?}");
+            assert_eq!(world.sent.sent().is_empty(), !is_canvas, "case {n}, {mode:?}");
+        }
+    }
+    // A dot is a click: a color of the palette is a button.
+    let mut world = world();
+    world.show(&[part("AXButton", INSIDE)]);
+    assert!(world.act(dots(&[INSIDE]), &everywhere(Mode::Drive)).is_ok());
+}
+
+/// The line was drawn on something that moves the window: nothing else of the picture is.
+#[test]
+fn a_line_that_moves_its_window_is_no_line() {
+    let as_it_was = Rect::new(100.0, 100.0, 400.0, 300.0);
+    for (area, moves) in [(as_it_was, false), (Rect::new(120.0, 100.0, 400.0, 300.0), true)] {
+        let mut world = world();
+        let desk = world.desk.clone();
+        world.sent.after(8, move || {
+            desk.close_window(1);
+            desk.open_window(1, NOTES, area);
+        });
+        let went = world.act(Action::Trace(vec![line()]), &everywhere(Mode::Drive));
+        assert_eq!(went.err(), moves.then_some("target_changed"), "{area:?}");
+    }
+}

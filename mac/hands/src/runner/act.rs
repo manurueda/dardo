@@ -72,7 +72,8 @@ impl Runner {
                     self.check_ours(action, scope, || self.acts_in_ours(action, &look))?;
                 }
                 self.bring_up(&events, &look, ticket)?;
-                self.send(&events, Route::all(To::System), None, ticket)
+                let done = self.send(&events, Route::all(To::System), None, ticket)?;
+                self.stays_put(action, &look.windows, done)
             }
             Some(app) => {
                 let process = self.process_of(app).ok_or_else(no_app)?;
@@ -81,7 +82,8 @@ impl Runner {
                 self.draws_in(action, &look)?;
                 self.check_ours(action, scope, || is_us(process))?;
                 self.bring_up(&events, &look, ticket)?;
-                self.send(&events, only_keys(process), Some(process), ticket)
+                let done = self.send(&events, only_keys(process), Some(process), ticket)?;
+                self.stays_put(action, &look.windows, done)
             }
         }
     }
@@ -91,6 +93,11 @@ impl Runner {
         if let Action::Trace(_) = action {
             aim::are_in_one(look)?;
             self.drawn_in = look.hits.first().copied().flatten();
+            // Nobody draws in a window of Dardo, and it is not asked what is in it.
+            let window = look.clicked().next().flatten();
+            if let Some(window) = window.filter(|window| !window.is_ours()) {
+                return self.is_on_canvas(action, window.pid);
+            }
         }
         Ok(())
     }
@@ -230,11 +237,15 @@ impl Runner {
         let events = self.plan(fitted.as_ref().unwrap_or(action));
         chords::check(&events, &self.held, true)?;
         self.stays_behind(&events, process.pid)?;
-        if let Action::Trace(_) = action {
-            let clicked = action.place().and_then(|at| self.desk.clicked_in(process.pid, at));
-            self.drawn_in = clicked.map(|window| window.id);
-        }
-        self.send(&events, Route::all(To::Process(process.pid)), None, ticket)
+        let Action::Trace(_) = action else {
+            return self.send(&events, Route::all(To::Process(process.pid)), None, ticket);
+        };
+        let clicked = action.place().and_then(|at| self.desk.clicked_in(process.pid, at));
+        self.drawn_in = clicked.map(|window| window.id);
+        self.is_on_canvas(action, process.pid)?;
+        let windows = self.desk.windows();
+        let done = self.send(&events, Route::all(To::Process(process.pid)), None, ticket)?;
+        self.stays_put(action, &windows, done)
     }
 
     /// Through accessibility. Whether the app did it: when not, nothing

@@ -8,6 +8,7 @@ mod apps;
 mod bar;
 mod behind;
 mod cancels;
+mod canvas;
 mod choose;
 mod chosen;
 mod closes;
