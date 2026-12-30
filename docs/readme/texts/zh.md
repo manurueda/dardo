@@ -536,7 +536,7 @@ Claude Sonnet 5.6，通过你自己的 Claude Code。整条路线一次写完，
 本体
 
 ## inside.is.with
-一个 Rust 程序，50 MB。没有服务器，不用账号，不开端口
+一个 Rust 程序，57 MB。没有服务器，不用账号，不开端口
 
 ## inside.more
 [ARCHITECTURE.md]({root}ARCHITECTURE.md)（英文）跟着一个请求从头走到尾，一毫秒一毫秒地讲。

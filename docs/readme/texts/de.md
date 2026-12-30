@@ -536,7 +536,7 @@ Ein Schritt gilt erst als erledigt, wenn die App es zeigt: Der Text steht in sei
 Ist
 
 ## inside.is.with
-Ein einziges Programm in Rust, 50 MB. Kein Server, kein Konto, kein offener Port
+Ein einziges Programm in Rust, 57 MB. Kein Server, kein Konto, kein offener Port
 
 ## inside.more
 [ARCHITECTURE.md]({root}ARCHITECTURE.md) (auf Englisch) folgt einer Anfrage durch all das, Millisekunde für Millisekunde.

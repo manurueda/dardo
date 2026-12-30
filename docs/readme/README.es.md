@@ -275,7 +275,7 @@ De los modelos abiertos de Ollama, Dardo prefiere `qwen3-vl:4b-instruct`. Un mod
 | 👀 **Ve** | Una imagen de la pantalla, y lo que macOS dice que hay en ella |
 | 🖱️ **Actúa** | Clics y teclas de verdad. Un clic tarda 2 ms |
 | 🔁 **Comprueba** | Un paso cuenta como hecho cuando la app lo muestra: el texto está en su campo, la pestaña se ha cerrado |
-| 🦀 **Es** | Un programa en Rust, de 50 MB. Sin servidor, sin cuenta y sin puertos abiertos |
+| 🦀 **Es** | Un programa en Rust, de 57 MB. Sin servidor, sin cuenta y sin puertos abiertos |
 
 [ARCHITECTURE.md](../../ARCHITECTURE.md) (en inglés) sigue una petición por todo ese camino, milisegundo a milisegundo.
 

@@ -275,7 +275,7 @@ Parmi les modèles ouverts d’Ollama, Dardo préfère `qwen3-vl:4b-instruct`. U
 | 👀 **Il voit** | Une image de l’écran, et ce qui s’y trouve d’après macOS |
 | 🖱️ **Il agit** | De vrais clics et de vraies touches. Un clic prend 2 ms |
 | 🔁 **Il vérifie** | Une étape compte comme faite quand l’app le montre : le texte est dans son champ, l’onglet a disparu |
-| 🦀 **Il est** | Un seul programme en Rust, 50 Mo. Pas de serveur, pas de compte, pas de port ouvert |
+| 🦀 **Il est** | Un seul programme en Rust, 57 Mo. Pas de serveur, pas de compte, pas de port ouvert |
 
 [ARCHITECTURE.md](../../ARCHITECTURE.md) (en anglais) suit une demande tout au long de ce chemin, milliseconde par milliseconde.
 

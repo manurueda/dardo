@@ -2390,7 +2390,7 @@ yesterday = "{number}, yesterday"
 dated = "{number}, {date}"
 
 [news."0.6.0"]
-date = 2026-12-29
+date = 2026-12-30
 new.dardo.who_thinks = true
 new.long.when_it_is_over = true
 new.remember.about_somebody = true

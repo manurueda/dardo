@@ -536,7 +536,7 @@ A step counts as done when the app shows it: the text is in its field, the tab i
 Is
 
 ## inside.is.with
-One program in Rust, 50 MB. No server, no account, no open port
+One program in Rust, 57 MB. No server, no account, no open port
 
 ## inside.more
 [ARCHITECTURE.md]({root}ARCHITECTURE.md) follows one request through all of it, millisecond by millisecond.
