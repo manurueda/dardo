@@ -19,6 +19,11 @@ pub fn who_said_no(reason: &str, says: &Why) -> Option<&'static str> {
         .map(|(_, who)| who)
 }
 
+/// They said no or stopped it themselves, so nothing went wrong. Who did not answer may have been away.
+pub fn is_their_no(reason: &str) -> bool {
+    [NOT_CONFIRMED, STOPPED].iter().any(|end| reason.ends_with(end))
+}
+
 #[cfg(test)]
 mod tests {
     use dardo_language::ENGLISH;
@@ -46,6 +51,8 @@ mod tests {
             ("", None),
         ] {
             assert_eq!(who_said_no(reason, &ENGLISH.orders.why), who, "{reason}");
+            let is_theirs = matches!(who, Some("you said no" | "you stopped it"));
+            assert_eq!(is_their_no(reason), is_theirs, "{reason}");
         }
     }
 }

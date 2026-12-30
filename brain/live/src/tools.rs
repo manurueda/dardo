@@ -7,7 +7,7 @@ use std::mem::replace;
 use std::rc::Rc;
 use std::time::Duration;
 
-use dardo_gate::Reply;
+use dardo_gate::{Reply, is_their_no};
 use dardo_gate::early::Why;
 use dardo_kernel::config::split_spec;
 use dardo_kernel::model::Space;
@@ -146,6 +146,8 @@ pub struct Tools {
     /// Something was done on the screen since they said yes to those, or since the last one
     /// of them was over.
     has_acted: Cell<bool>,
+    /// They said no to what did not run last.
+    said_no: Cell<bool>,
     /// Of what was done since they last spoke.
     typed: Cell<Typed>,
     /// They have not said yet what becomes of those.
@@ -190,6 +192,7 @@ impl Tools {
             want_another: Cell::default(),
             knows_who_has: RefCell::default(),
             has_acted: Cell::default(),
+            said_no: Cell::default(),
             typed: Cell::default(),
             list_waits: Cell::default(),
             past: Past::default(),
@@ -326,7 +329,12 @@ impl Tools {
     pub fn give_up(&self, failure: &Failure) {
         self.end_plan();
         if self.they_have_finished() {
-            self.desk.tell(News::Failed(failure.clone()));
+            // They know why, so nothing went wrong.
+            let news = match self.said_no.get() {
+                true => News::Says(failure.what.clone()),
+                false => News::Failed(failure.clone()),
+            };
+            self.desk.tell(news);
         }
     }
 
@@ -369,6 +377,7 @@ impl Tools {
     /// asked for before.
     pub fn begin(&self, asked: &str) {
         self.is_planned.set(false);
+        self.said_no.set(false);
         self.typed.set(Typed::Nothing);
         if self.left().is_empty() {
             self.over.take();
@@ -1304,6 +1313,10 @@ impl Turn<'_> {
         let placed = placed.inspect_err(|why| self.tools.note(Note::Refused { line, why }))?;
         self.tools.has_acted.set(true);
         let mut ended = self.turn.act(&placed).await?;
+        if !ended.ran() {
+            let said_no = matches!(&ended.how, How::Denied(why) if is_their_no(why));
+            self.tools.said_no.set(said_no);
+        }
         if let Some(Ok(cmd)) = Grammar::default().read(&ended.line) {
             self.tools.typed.set(self.tools.typed.get().and(&cmd, &ended));
         }
@@ -2447,6 +2460,33 @@ mod tests {
         let tools = world.tools(unbounded_channel().0);
         list(&tools, &["find it", "send it"]);
         tick(&tools);
+    }
+
+    /// What did not work since then is a failure, and so is what comes of the next thing that they ask for.
+    #[tokio::test(start_paused = true)]
+    async fn what_ends_with_their_no_has_not_failed() {
+        let world = World::new();
+        let tools = world.tools(unbounded_channel().0);
+        let failure = Failure::because("You said no, so the file is still there.");
+        let no = || How::Denied("it deletes a file (not confirmed)".into());
+        let says = News::Says(failure.what.clone());
+        let failed = News::Failed(failure.clone());
+        for (ends, news) in [
+            (vec![no()], &says),
+            (vec![no(), How::Ran], &says),
+            (vec![], &failed),
+            (vec![no(), How::Failed("timeout".into())], &failed),
+            (vec![How::Denied("it deletes a file (nobody answered)".into())], &failed),
+        ] {
+            tools.begin("delete the invoice");
+            for how in &ends {
+                world.desk.ends.borrow_mut().push_back(Ok(how.clone()));
+                tools.take_turn().unwrap().act("press return").await.unwrap();
+            }
+            world.desk.news.take();
+            tools.give_up(&failure);
+            assert_eq!(world.desk.news.take(), std::slice::from_ref(news), "{ends:?}");
+        }
     }
 
     /// "Send the message to “Theo”?" "No." The session puts that as "not to him".

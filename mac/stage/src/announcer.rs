@@ -1,5 +1,6 @@
 //! What is said to who cannot see the companion.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
@@ -10,6 +11,7 @@ use crate::again::Again;
 use crate::answer::plain;
 use crate::bubble::are_same;
 use crate::consent::Consent;
+use crate::drawing::Drawing;
 use crate::life::earliest;
 use crate::list::{Kind, List, Part, Step, Talk};
 use crate::mood::{Mood, State};
@@ -33,8 +35,8 @@ pub(crate) struct Announcer {
     mood: Option<Mood>,
     /// Of what it wants to do, by when that came up, it said this one.
     told: Option<Instant>,
-    /// Of the answer in the pill, and of the one on a card.
-    heard: [Heard; 2],
+    /// So many letters of the last answers, the newest first.
+    heard: Vec<(Which, usize)>,
     /// The last one of them.
     answered: String,
     /// The steps of a long request, the list in the corner, the one in the middle, and
@@ -53,8 +55,16 @@ pub(crate) struct Announcer {
     said: Option<Instant>,
 }
 
-/// Of the answer that came up then, so many letters have been said.
-type Heard = Option<(Instant, usize)>;
+/// Answers there can be at once: in the pill, on a card, and two that say what did not work.
+const ANSWERS: usize = 4;
+
+/// The one in the pill by when it came up, as its words can be more since, and one on a card by
+/// its number.
+#[derive(Clone, Copy, PartialEq)]
+enum Which {
+    InThePill(Instant),
+    OnACard(u64),
+}
 
 struct Listed {
     since: Instant,
@@ -67,7 +77,8 @@ struct Listed {
 
 /// What the agent says, to read.
 struct Answer<'a> {
-    text: &'a str,
+    which: Which,
+    text: Cow<'a, str>,
     /// When it came up. Its words can be more since.
     up: Instant,
     /// When it is said, if no more of it comes until then.
@@ -119,10 +130,13 @@ impl Announcer {
                 words
             }
             None => match self.unsaid(scene, now) {
-                Some((place, answer, said)) if answer.due <= now => {
-                    self.heard[place] = Some((answer.up, answer.text.chars().count()));
-                    self.answered = answer.text.to_owned();
-                    plain(&answer.text.chars().skip(said).collect::<String>())
+                Some((answer, said)) if answer.due <= now => {
+                    self.heard.retain(|(which, _)| *which != answer.which);
+                    self.heard.insert(0, (answer.which, answer.text.chars().count()));
+                    self.heard.truncate(ANSWERS);
+                    let words = plain(&answer.text.chars().skip(said).collect::<String>());
+                    self.answered = answer.text.into_owned();
+                    words
                 }
                 _ if is_soon => return None,
                 _ if self.unoffered(scene, now).is_some() => {
@@ -164,7 +178,7 @@ impl Announcer {
         if scene.wait().is_some() {
             return None;
         }
-        let answer = self.unsaid(scene, now).map(|(_, answer, _)| answer.due);
+        let answer = self.unsaid(scene, now).map(|(answer, _)| answer.due);
         let offline = self.untold(scene).map(|_| self.calm(now));
         let again = self.unheard(scene).map(|_| self.calm(now));
         let offered = self.unoffered(scene, now).map(|_| self.calm(now));
@@ -244,17 +258,15 @@ impl Announcer {
         })
     }
 
-    /// The first answer that has not been said to its end, where that is, and
-    /// how much of it has been.
-    fn unsaid<'a>(&self, scene: &'a Scene, now: Instant) -> Option<(usize, Answer<'a>, usize)> {
-        let there = answers(scene, now).into_iter().zip(self.heard).enumerate();
-        let unsaid = there.filter_map(|(place, (answer, heard))| {
-            let answer = answer?;
-            let same = heard.filter(|(up, _)| *up == answer.up);
-            let said = same.map_or(0, |(_, letters)| letters);
-            (said < answer.text.chars().count()).then_some((place, answer, said))
+    /// The first answer that has not been said to its end, and how much of it
+    /// has been.
+    fn unsaid<'a>(&self, scene: &'a Scene, now: Instant) -> Option<(Answer<'a>, usize)> {
+        let unsaid = answers(scene, now).into_iter().filter_map(|answer| {
+            let heard = self.heard.iter().find(|(which, _)| *which == answer.which);
+            let said = heard.map_or(0, |(_, letters)| *letters);
+            (said < answer.text.chars().count()).then_some((answer, said))
         });
-        unsaid.min_by_key(|(_, answer, _)| answer.up)
+        unsaid.min_by_key(|(answer, _)| answer.up)
     }
 }
 
@@ -409,27 +421,38 @@ impl Listed {
     }
 }
 
-/// In the pill, and on a card. When the app reads them aloud, there is nothing
+/// In the pill, and on cards. When the app reads them aloud, there is nothing
 /// left to say.
-fn answers(scene: &Scene, now: Instant) -> [Option<Answer<'_>>; 2] {
+fn answers(scene: &Scene, now: Instant) -> Vec<Answer<'_>> {
     if scene.choices.speaks {
-        return [None, None];
+        return Vec::new();
     }
     let pill = scene.speech(now).filter(|bubble| bubble.is_to_read());
     let pill = pill.map(|bubble| Answer {
-        text: &bubble.text,
+        which: Which::InThePill(bubble.up),
+        text: (&*bubble.text).into(),
         up: bubble.up,
         due: bubble.since + QUIET,
     });
-    let card = scene.card(now).and_then(|mark| {
+    let cards = scene.read_on_cards(now).filter_map(|mark| {
         let there = mark.life.arrived()?;
         Some(Answer {
-            text: &mark.drawing.words,
+            which: Which::OnACard(mark.number),
+            text: with_its_buttons(&mark.drawing),
             up: there,
             due: there,
         })
     });
-    [pill, card]
+    pill.into_iter().chain(cards).collect()
+}
+
+/// They can say what stands on a button, too.
+fn with_its_buttons(card: &Drawing) -> Cow<'_, str> {
+    let ways: Vec<&str> = card.ways.iter().map(|way| &*way.says).collect();
+    match ways.is_empty() {
+        true => (&*card.words).into(),
+        false => format!("{}\n{}", card.words, ways.join("\n")).into(),
+    }
 }
 
 /// Nobody heard what they said to a question. The question itself they have been told.
@@ -556,6 +579,7 @@ mod tests {
 
     use super::*;
     use crate::choices::Choices;
+    use crate::failure::{Icon, Way};
     use crate::keys::{Cap, Keys};
     use crate::landing::Landing;
     use crate::payment::tests::{SEND_WORDS, WORDS, coffee, moving};
@@ -1001,14 +1025,26 @@ mod tests {
     }
 
     #[test]
-    fn it_says_what_did_not_work_and_what_was_tried() {
+    fn it_says_what_did_not_work_and_how_to_go_on() {
         let mut world = World::new();
-        let tried = ["Open it: gone", "Look for it"].map(String::from);
-        let landing = Landing::of_failure(&FakeDesk::new(), "I cannot find it.", &tried);
-        world.stage.draw(landing, world.at(0)).unwrap();
-        let said = "I cannot find it.\n- Open it: gone\n- Look for it";
+        let ways = ["Another file", "Repeat"].map(|says| Way {
+            says: says.into(),
+            icon: Icon::File,
+            press: Touch::GoesOn("Do it with another file".into()),
+        });
+        let mut fail = |what, ways: &[Way], ms| {
+            let landing = Landing::of_failure(&FakeDesk::new(), what, ways.to_vec());
+            world.stage.draw(landing, world.at(ms)).unwrap();
+        };
+        fail("I cannot find it.", &ways, 0);
+        fail("It is locked.", &[], 10);
+        let said = "I cannot find it.\nAnother file\nRepeat";
         assert_eq!((world.said(0), world.said(150)), (None, calmly(said)));
+        assert_eq!(world.said(1700), calmly("It is locked."), "each of them");
         assert_eq!((world.said(9000), world.next(9000)), (None, None), "once");
+        let first = world.scene.borrow().marks[0].number;
+        world.stage.touched(&Touch::Dismiss(first), world.at(9100));
+        assert_eq!(world.said(9200), None, "the other one was said");
     }
 
     #[test]

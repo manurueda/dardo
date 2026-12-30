@@ -11,6 +11,7 @@ mod spoken;
 mod theirs;
 mod typed;
 mod voice;
+mod ways;
 mod world;
 
 use std::cell::{Cell, RefCell};

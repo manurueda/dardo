@@ -22,7 +22,7 @@ mod screen {
     use dardo_lines::testing::line;
     use dardo_protocol::Label;
     use dardo_stage::testing::to_do;
-    use dardo_stage::{Choices, Landing, Overlay, Stage};
+    use dardo_stage::{Choices, Icon, Landing, Overlay, Stage, Touch, Way};
     use dardo_system::{Desk, Mac, OwnWindows, Point};
     use objc2::MainThreadMarker;
     use objc2::rc::autoreleasepool;
@@ -123,12 +123,13 @@ mod screen {
         }),
         (2000, |stage, now| list(stage, 1, now)),
         (8000, |stage, now| {
-            let tried = [
-                "Opened the budget: it is locked by somebody else",
-                "Waited and opened it again: the same",
-                "Looked for a copy that is not locked",
-            ];
-            let landing = Landing::of_failure(&Mac, "The total is not in the budget yet", &tried.map(String::from));
+            let what = "The budget is locked by somebody else, and so is its copy. Where do I put the 1,240 €?";
+            let ways = [("Another file", Icon::File), ("Repeat", Icon::Again)].map(|(says, icon)| Way {
+                says: says.into(),
+                icon,
+                press: Touch::GoesOn(says.into()),
+            });
+            let landing = Landing::of_failure(&Mac, what, ways.into());
             stage.draw(landing, now).unwrap();
             stage.label(Label::Listening, now);
         }),

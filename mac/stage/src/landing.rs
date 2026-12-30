@@ -10,6 +10,7 @@ use dardo_protocol::brain::InkShape;
 use dardo_system::{Desk, Display, Facts, Handle, Mapping, Point, Rect, Window};
 
 use crate::drawing::Drawing;
+use crate::failure::Way;
 use crate::following::Host;
 use crate::geometry::display_of;
 use crate::placing::{self, Ground};
@@ -116,23 +117,14 @@ impl Landing {
         }))
     }
 
-    /// Of what did not work, on the display that the user is at.
-    pub fn of_failure(desk: &dyn Desk, what: &str, tried: &[String]) -> Landing {
-        Landing::of_card(desk, Drawing::failure(what, tried))
-    }
-
-    /// The same, when nobody is signed in to whoever thinks.
-    pub fn of_signed_out(desk: &dyn Desk, what: &str, tried: &[String]) -> Landing {
-        Landing::of_card(desk, Drawing::signed_out(what, tried))
-    }
-
-    fn of_card(desk: &dyn Desk, drawing: Drawing) -> Landing {
+    /// Of what did not work, on the display that the user is at. `ways`: how to go on, the likelier one first.
+    pub fn of_failure(desk: &dyn Desk, what: &str, ways: Vec<Way>) -> Landing {
         let pointer = desk.pointer();
         let Some(home) = display_of(pointer, &desk.displays()) else {
             return Landing(Err(NO_PICTURE));
         };
         Landing(Ok(Wish::Draw(Box::new(Placed {
-            drawing,
+            drawing: Drawing::failure(what, ways),
             home,
             host: Host::Nothing,
             over_password: false,

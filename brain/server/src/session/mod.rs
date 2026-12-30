@@ -42,6 +42,7 @@ mod trace;
 mod undo;
 mod unheard;
 mod waiting;
+mod ways;
 mod wire;
 mod working;
 mod workplace;
@@ -82,6 +83,7 @@ use self::talk::{About, Talk};
 use self::terms::Terms;
 use self::trace::{Came, Trace, WORDS};
 use self::unheard::Unheard;
+use self::ways::Offered;
 use self::wire::Wire;
 use self::workplace::Workplace;
 use crate::secret::random_hex;
@@ -456,19 +458,35 @@ impl Session {
             By::Typed => shortcuts::wants(&input.text, &self.place),
             _ => input.text.clone(),
         };
-        if by == By::Typed && self.goes_to_the_work(&wants, &self.about(), by, &came).await {
+        let about = self.about();
+        let way = match by {
+            By::Typed => self.way(&input.text, &about),
+            _ => self.place.client.ways.pressed(&input.text),
+        };
+        if by == By::Typed && way.is_none() && self.goes_to_the_work(&wants, &about, by, &came).await {
             return Ok(());
         }
+        let title = way.as_ref().map_or(&*input.text, Offered::order);
         let trace = match by == By::Again && self.place.terms.mode() == Mode::DryRun {
             // They only want to see what it would do.
             true => Trace::default(),
-            false => self.place.orders(&input.text, by, came),
+            false => self.place.orders(title, by, came),
         };
+        if let Some(way) = way {
+            return self.begin(way.wanted(), trace).await;
+        }
         if let (By::Typed, Some(lesson)) = (by, Lesson::read(&input.text, &self.place)) {
             lesson.begin(input.text, self.place.clone(), trace);
             return Ok(());
         }
         self.begin(Wanted::new(wants, origin), trace).await
+    }
+
+    /// The button under what did not work that has these words. While a question waits they are for that, and one of
+    /// their own shortcuts comes first.
+    fn way(&self, words: &str, about: &About) -> Option<Offered> {
+        let may_be = about.question.is_none() && shortcuts::means(words, &self.place).is_none();
+        may_be.then(|| self.place.client.ways.said(words)).flatten()
     }
 
     async fn begin(&self, wanted: Wanted, trace: Trace) -> Result<(), Refusal> {
@@ -479,6 +497,7 @@ impl Session {
         // What they are asked is of the request before. They may only have said thanks, so that is no answer to it.
         self.place.client.offers.goes(true);
         self.place.client.offers.leaves_it();
+        self.place.client.ways.are_gone();
         trace.unless_begun(self.planning.begin(wanted).await)
     }
 
@@ -560,7 +579,8 @@ impl Session {
         let (words, is_unvoiced) = voiced(clean_transcript(words), &about.sound);
         let wants = shortcuts::wants(&words, &self.place);
         let steps = StepsOrder::read(&words, &self.place);
-        let may_be_an_answer = !words.is_empty() && steps.is_none();
+        let way = self.way(&words, &about);
+        let may_be_an_answer = !words.is_empty() && steps.is_none() && way.is_none();
         let is_answer = may_be_an_answer && self.goes_to_the_work(&wants, &about, By::Voice, &came).await;
         // What waited has heard it, so the app may count down again.
         self.place.client.wire.talks(Speaker::User, false);
@@ -568,6 +588,10 @@ impl Session {
         if let Some(order) = steps {
             order.begin(&words, &self.place, &self.place.orders(&words, By::Voice, came));
             return Ok(());
+        }
+        if let Some(way) = way {
+            let trace = self.place.orders(way.order(), By::Voice, came);
+            return self.begin(way.wanted(), trace).await;
         }
         if words.is_empty() {
             // Unless they had something to answer, they may have held the key for something else.

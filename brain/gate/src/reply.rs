@@ -111,7 +111,7 @@ pub fn besides_a_yes(words: &str) -> Option<String> {
 }
 
 /// Something that can wait for them goes by it.
-fn is_any_yes(words: &str) -> bool {
+pub(crate) fn is_any_yes(words: &str) -> bool {
     let line = |does: Effects| Question {
         does,
         tongue: Tongue::NEITHER,

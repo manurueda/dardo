@@ -32,6 +32,8 @@ pub struct Settings {
     /// The lines are about nothing that is on the screen: they run also while
     /// the client keeps it back, and when no frame ever came.
     pub blind: bool,
+    /// What the user had asked for, when a model wrote the task. Whoever judges a line goes by this.
+    pub request: Option<String>,
 }
 
 impl Settings {

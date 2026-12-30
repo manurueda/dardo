@@ -169,6 +169,19 @@ may run, and checks what came of it.
    If it has said so already, it goes on, once. A background job looks for it, too,
    when its judge has said yes. Nobody waits for that. What Claude has seen, or what
    the user wanted to come up, is no news.
+9. What could not be done ends in a line, too (`failed`): what is the matter, what was
+   tried, and up to two ways to go on (`way.rs` in `brain/live`). Each way is a button
+   on the card, with two or three words and the request that they stand for. A model
+   wrote both, so a press gives leave for nothing: whoever carries it out reads that
+   request, and the gate only what the user had asked for in the first place, without
+   any yes that they gave then (`ways.rs` in `brain/server`). It asks before it pays,
+   sends or deletes as if nobody had pressed anything. A button never gets to the card
+   when it wants more of that than they did, or when its words could answer a question
+   (`button.rs` in `brain/gate`). Said aloud, those words do what the press does.
+   Where Dardo itself knows the way, no model is asked for it: “Repeat” and “Another
+   AI” when whoever thinks does not answer, and the settings of macOS when it took
+   something away (`app/ways.rs` in `mac/app`). What ends with a “no” of theirs has not
+   failed: they read that in a plain line.
 
 ## A spoken order, and where its time goes
 
@@ -493,7 +506,8 @@ round:
   `report` with what went wrong, what they had asked for and the words with which that
   began, by which `report/job.rs` finds the whole job in the history: orders that went on
   from one another are one. The button on the card of a failure asks no model, and that
-  page begins with what the card said. `report/setup.rs` says with what they work.
+  page begins with what the card said, and what was tried, which the card does not say.
+  `report/setup.rs` says with what they work.
   Everything of it goes through `report/sieve.rs`, which knows a name by its quotes, by its
   capital or because it stands where their things are. The page opens in their browser, and
   they send it themselves. It has to fit into the address that GitHub takes, so what went

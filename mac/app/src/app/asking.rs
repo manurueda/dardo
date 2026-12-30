@@ -22,7 +22,7 @@ impl App {
         self.want(Request::Rehearse(text));
     }
 
-    fn want(&mut self, request: Request) {
+    pub(super) fn want(&mut self, request: Request) {
         self.try_again();
         self.glance.is_over();
         self.wants.request = Some(request);
@@ -39,7 +39,7 @@ impl App {
         let Some(open) = &self.open else { return };
         match self.wants.request.take() {
             Some(Request::Ask(text)) => open.session.ask(text, false),
-            Some(Request::Rehearse(text)) => open.session.ask(text, true),
+            Some(Request::Rehearse(text) | Request::GoOn(text)) => open.session.ask(text, true),
             None => {}
         }
     }

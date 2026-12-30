@@ -368,6 +368,7 @@ fn what_did_not_work_comes_with_what_was_tried() {
         code: "failed".into(),
         message: "It is gone.".into(),
         speech_fallback: None,
+        ways: vec![],
         tried,
         sign_in: None,
     };

@@ -39,6 +39,7 @@ mod tools;
 mod user;
 mod voiced;
 mod waiting;
+mod way;
 
 pub use app_asks::{after_the_end, is_meant};
 pub use command::LOOK_AT_IT;
@@ -61,3 +62,4 @@ pub use targets::Targets;
 pub use theirs::THEIRS_LASTS;
 pub use tools::{AFTER_A_FAILURE, BUSY, Tools};
 pub use voiced::voiced;
+pub use way::{MOST_WAYS, Way};

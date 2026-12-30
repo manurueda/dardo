@@ -40,7 +40,7 @@ fn says(world: &World) -> Option<String> {
 async fn the_button_on_the_card_opens_the_report_and_takes_the_card_away() {
     let world = World::ready().await;
     fails(&world).await;
-    world.touch(Touch::Report).await;
+    world.reports_it().await;
     let [(title, text)] = &reports(&world)[..] else {
         panic!("one page")
     };
@@ -62,7 +62,7 @@ async fn the_button_is_about_its_card_and_not_about_what_they_were_told_since() 
     world.mac.see(Seen::Held(Hold::NoBounds));
     settle().await;
     assert_eq!(says(&world).as_deref(), Some(ENGLISH.unseen.in_a_password_field));
-    world.touch(Touch::Report).await;
+    world.reports_it().await;
     assert_eq!(title(&world).as_deref(), Some("It is gone."));
 }
 
@@ -131,7 +131,7 @@ async fn a_report_says_how_large_the_screen_is_and_whether_a_picture_ever_came()
     let world = World::ready().await;
     let of_the_screen = async || {
         fails(&world).await;
-        world.touch(Touch::Report).await;
+        world.reports_it().await;
         let (_, text) = reports(&world).pop().expect("a page");
         text.lines().find(|line| line.starts_with("Screen")).map(String::from)
     };
@@ -272,7 +272,7 @@ async fn what_it_wrote_into_an_app_is_not_in_it() {
     let error = json!({"code": "failed", "message": "I could not send “see you at eight”.", "tried": []});
     world.say("error", error).await;
     world.failure().await;
-    world.touch(Touch::Report).await;
+    world.reports_it().await;
     let [(title, text)] = &reports(&world)[..] else {
         panic!("one page")
     };
@@ -300,7 +300,7 @@ async fn what_they_told_dardo_to_keep_is_not_in_it() {
     });
     world.say("error", error).await;
     world.failure().await;
-    world.touch(Touch::Report).await;
+    world.reports_it().await;
     let [(title, text)] = &reports(&world)[..] else {
         panic!("one page")
     };

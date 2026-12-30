@@ -1,6 +1,5 @@
 //! What a line of the agent says about a drawing.
 
-use std::iter::once;
 use std::time::Duration;
 
 use dardo_lines::drawing;
@@ -9,6 +8,7 @@ use dardo_system::Point;
 use crate::answer::plain;
 use crate::colour::Colour;
 use crate::curve;
+use crate::failure::Way;
 use crate::placing::{self, Ground};
 use crate::shape::{Shape, Tool};
 
@@ -28,8 +28,8 @@ pub(crate) struct Drawing {
     pub keep: bool,
     /// How long drawing it takes.
     pub draws: Duration,
-    /// Of what did not work: nobody is signed in to whoever thinks, and its button is for that.
-    pub signs_in: bool,
+    /// Of what did not work: how to go on, the likelier way first.
+    pub ways: Vec<Way>,
 }
 
 impl Drawing {
@@ -66,29 +66,32 @@ impl Drawing {
             colour: None,
             width,
             draws,
-            signs_in: false,
+            ways: Vec::new(),
         }
     }
 
-    /// What did not work, and what was tried for it. A model wrote them, and
-    /// here nothing stands out but the first.
-    pub fn failure(what: &str, tried: &[String]) -> Drawing {
-        let tried = tried.iter().map(|tried| format!("\n- {}", plain(tried)));
-        let words: String = once(format!("## {}", plain(what))).chain(tried).collect();
-        Drawing::plain(Shape::Failure, &words)
-    }
-
-    /// The same, with the button that signs them in.
-    pub fn signed_out(what: &str, tried: &[String]) -> Drawing {
+    /// What did not work, and how to go on. A model may have written it, and no
+    /// word of it stands out.
+    pub fn failure(what: &str, ways: Vec<Way>) -> Drawing {
         Drawing {
-            signs_in: true,
-            ..Drawing::failure(what, tried)
+            ways,
+            ..Drawing::plain(Shape::Failure, &plain(what))
         }
     }
 
-    /// It has the card that there is one of.
+    /// It is there to be read, on a card that is a window of its own.
     pub fn is_answer(&self) -> bool {
         matches!(self.shape, Shape::Answer(_) | Shape::Failure)
+    }
+
+    /// There is one card of an answer. Each thing that did not work has its own, but nobody
+    /// reads twice that the same did not.
+    pub fn takes_place_of(&self, other: &Drawing) -> bool {
+        match (&self.shape, &other.shape) {
+            (Shape::Answer(_), Shape::Answer(_)) => true,
+            (Shape::Failure, Shape::Failure) => self.words == other.words,
+            _ => false,
+        }
     }
 }
 
@@ -140,15 +143,22 @@ mod tests {
     }
 
     #[test]
-    fn a_failure_is_a_title_and_a_list() {
-        let tried = ["Open **Audio**: gone", "Load *it* again"].map(String::from);
-        let failed = Drawing::failure("I could **not** copy it.", &tried);
-        assert_eq!(
-            failed.words,
-            "## I could not copy it.\n- Open Audio: gone\n- Load it again"
-        );
+    fn no_word_of_a_failure_stands_out() {
+        let failed = Drawing::failure("## I could **not** copy it.", vec![]);
+        assert_eq!(failed.words, "I could not copy it.");
         assert!(failed.is_answer() && !failed.keep);
-        assert_eq!(Drawing::failure("No network.", &[]).words, "## No network.");
+    }
+
+    #[test]
+    fn a_card_is_there_once() {
+        let [gone, locked] = ["It is gone.", "It is **locked**."].map(|what| Drawing::failure(what, vec![]));
+        let [one, another] = ["answer \"It is gone.\"", "answer \"It is late.\""].map(read);
+        assert!(another.takes_place_of(&one), "they read the last answer");
+        assert!(!another.takes_place_of(&gone) && !gone.takes_place_of(&one));
+        assert!(!locked.takes_place_of(&gone), "nobody has read the first one yet");
+        assert!(gone.takes_place_of(&Drawing::failure("**It** is gone.", vec![])));
+        let circle = read("circle 100 100 20");
+        assert!(!circle.takes_place_of(&circle));
     }
 
     #[test]

@@ -35,6 +35,7 @@ use super::reported::{Reported, name};
 use super::sent::Sent;
 use super::told_in::ToldIn;
 use super::waiting::Waiting;
+use super::ways::Ways;
 use super::wire::Wire;
 
 const RUNS_WITHIN: Duration = Duration::from_secs(30);
@@ -75,6 +76,8 @@ pub struct Client {
     pub reported: Reported,
     pub app_questions: AppQuestions,
     pub offers: Offers,
+    /// The buttons under what did not work.
+    pub ways: Ways,
     /// What the lines hold down there.
     pub keyboard: Rc<Keyboard>,
     /// For "again", "a bit more" and "close it", whoever did it.
@@ -213,6 +216,7 @@ impl Client {
     pub fn new(wire: Rc<Wire>, asked: Arc<AtomicBool>, tongue: Shared<Tongue>) -> Client {
         Client {
             offers: Offers::new(wire.clone()),
+            ways: Ways::default(),
             wire,
             reported: Reported::default(),
             app_questions: AppQuestions::default(),
@@ -267,6 +271,9 @@ impl Client {
             DrawKind::Dismissed => has_no_name,
             _ => false,
         };
+        if goes {
+            self.ways.are_gone();
+        }
         let open = self.last.borrow_mut().take_if(|last| goes && last.is_open());
         open.is_some() && has_no_name
     }

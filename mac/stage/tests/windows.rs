@@ -26,7 +26,9 @@ mod windows {
     use dardo_protocol::{Label, Payment};
     use dardo_stage::keys::{Cap, Keys};
     use dardo_stage::testing::{STRIP_HIGH, icon, to_do};
-    use dardo_stage::{Choices, FirstSteps, Landing, Overlay, PayWords, Stage, Talk, TextSize, Touch, Waits, WhatsNew};
+    use dardo_stage::{
+        Choices, FirstSteps, Icon, Landing, Overlay, PayWords, Stage, Talk, TextSize, Touch, Waits, Way, WhatsNew,
+    };
     use dardo_system::testing::FakeDesk;
     use dardo_system::{Display, EVENT_TAG, OVERLAY, OVERLAY_ID, OwnWindows, Point, Rect};
     use objc2::rc::{Retained, autoreleasepool};
@@ -89,7 +91,7 @@ mod windows {
 
     type Test = fn(MainThreadMarker);
 
-    const TESTS: [(&str, Test); 74] = [
+    const TESTS: [(&str, Test); 76] = [
         ("each display has its own window", each_display_has_its_own_window),
         (
             "a full-screen window has no picture",
@@ -134,6 +136,11 @@ mod windows {
         (
             "what did not work is there to be read",
             what_did_not_work_is_there_to_be_read,
+        ),
+        (
+            "each thing that did not work has a card",
+            each_thing_that_did_not_work_has_a_card,
+            the_buttons_make_their_card_wider,
         ),
         ("what is read waits for the pointer", what_is_read_waits_for_the_pointer),
         ("what VoiceOver finds", what_voice_over_finds),
@@ -327,9 +334,14 @@ mod windows {
             self.stage.draw(landing, now).unwrap();
         }
 
-        fn failed(&mut self, what: &str, tried: &[&str]) {
-            let tried: Vec<String> = tried.iter().map(|&tried| tried.to_owned()).collect();
-            let landing = Landing::of_failure(&*self.desk, what, &tried);
+        /// With these buttons, the likelier one first.
+        fn failed(&mut self, what: &str, ways: &[&str]) {
+            let way = |says: &&str| Way {
+                says: (*says).into(),
+                icon: Icon::GoesOn,
+                press: Touch::GoesOn(format!("Do it: {says}")),
+            };
+            let landing = Landing::of_failure(&*self.desk, what, ways.iter().map(way).collect());
             self.stage.draw(landing, self.start).unwrap();
         }
 
@@ -1225,19 +1237,14 @@ mod windows {
 
     fn buttons_come_with_the_pointer(marker: MainThreadMarker) {
         type Shows = fn(&mut World);
-        let cards: [(isize, usize, Shows); 3] = [
+        let cards: [(isize, usize, Shows); 2] = [
             (ANSWER, 2, |world| world.draw("answer \"It is **done**.\"", MAIN)),
-            (ANSWER, 1, |world| world.failed("No network.", &[])),
             (LIST, 1, |world| world.plan(&STEPS, 0, 0)),
         ];
-        // How well one sees those of a card. The one with a word is no way out of
-        // it, and always there.
+        // How well one sees those of a card.
         let seen = |world: &World, level: isize| -> Vec<f64> {
-            let buttons = buttons(&world.window_at(level).contentView().unwrap()).into_iter();
-            let (words, signs): (Vec<_>, Vec<_>) =
-                buttons.partition(|button| button.accessibilityLabel().unwrap().to_string() == REPORT);
-            assert!(words.iter().all(|button| button.alphaValue() == 1.0));
-            signs.iter().map(|button| button.alphaValue()).collect()
+            let buttons = buttons(&world.window_at(level).contentView().unwrap());
+            buttons.iter().map(|button| button.alphaValue()).collect()
         };
         for (level, count, shows) in cards {
             autoreleasepool(|_| {
@@ -1448,35 +1455,86 @@ mod windows {
 
     fn what_did_not_work_is_there_to_be_read(marker: MainThreadMarker) {
         let mut world = World::new(marker);
-        let what = "I could not copy the links of the collection Audio.";
-        let tried = ["Open it: Instagram says that it is not available", "Load it again"];
-        world.failed(what, &tried);
+        let what = "The budget and its copy from Monday do not open. Where do I put the 1,240 €?";
+        world.failed(what, &["Another file", "Repeat"]);
         world.frame(AWAY, 700);
         let hour = 60 * 60 * 1000;
         world.frame(AWAY, hour);
         let card = world.window_at(ANSWER);
         assert_eq!((card.alphaValue(), MAIN.area.w - world.answer().right()), (1.0, 16.0));
-
         let content = card.contentView().unwrap();
         let buttons = buttons(&content);
         let says: Vec<_> = (buttons.iter())
             .map(|button| button.accessibilityLabel().unwrap().to_string())
             .collect();
-        assert_eq!(says, [REPORT, "Dismiss it (Esc)"], "there is nothing to copy");
+        assert_eq!(says, ["Another file", "Repeat", REPORT, "Dismiss it (Esc)"]);
+        let seen = buttons.iter().all(|button| button.alphaValue() == 1.0);
+        assert!(seen, "nobody looks for a way out with the pointer");
         let text = text_in(&content).unwrap();
-        let [first, second] = &tried;
-        assert_eq!(text.string().to_string(), format!("{what}\n✕\t{first}\n✕\t{second}"));
-        // No line of it goes under a button, and the first one is beside the cross.
-        let [report, cross] = [0, 1].map(|n| place(buttons[n].convertRect_toView(buttons[n].bounds(), None)));
+        let set = text.string().to_string();
+        assert_eq!(set, what.replace("1,240 €", "1,240\u{a0}€"), "a number stays with its unit");
+        // The sign is beside the first line, and all the rest in a row under the words, which go as
+        // far as the last button does.
+        let [another, repeat, report, sign] =
+            [0, 1, 2, 3].map(|n| place(buttons[n].convertRect_toView(buttons[n].bounds(), None)));
         let shown = place(text.convertRect_toView(text.visibleRect(), None));
-        assert!(report.y > 0.0 && report.y + report.h <= shown.y, "{report:?} {shown:?}");
+        for button in [another, repeat, report] {
+            assert!(button.y > 0.0 && button.bottom() <= shown.y + 0.5, "{button:?} {shown:?}");
+        }
+        assert!(report.right() <= repeat.x && repeat.right() < another.x, "{report:?} {repeat:?} {another:?}");
         let line = first_line(&text);
-        assert!((line.center().y - cross.center().y).abs() <= 0.5, "{line:?} {cross:?}");
-        let ends = letters_of(&text).iter().map(|ink| ink.right()).fold(0.0, f64::max);
-        assert!(ends < cross.x, "{ends} {cross:?}");
-
+        assert!((line.center().y - sign.center().y).abs() <= 0.5, "{line:?} {sign:?}");
+        let ink = letters_of(&text);
+        let [begins, ends] = [ink.iter().map(|ink| ink.x).fold(f64::MAX, f64::min), another.right()];
+        assert!(sign.right() < begins, "{begins} {sign:?}");
+        assert!(ink.iter().all(|ink| ink.right() <= ends + 0.5), "{ends}");
         card.sendEvent(&key(53, "\u{1b}", false));
         assert_eq!(world.touch(), Some(Touch::Dismiss(1)));
+    }
+
+    /// The one that they read stays where it is, whatever comes and goes.
+    fn each_thing_that_did_not_work_has_a_card(marker: MainThreadMarker) {
+        let mut world = World::new(marker);
+        let cards = |world: &World| -> Vec<Rect> {
+            let cards = world.windows_at(ANSWER);
+            cards.iter().map(|card| area_of(card, MAIN)).collect()
+        };
+        world.failed("It is gone.", &[]);
+        world.frame(AWAY, 700);
+        let first = world.answer();
+        world.failed("It is locked.", &["Repeat"]);
+        world.frame(AWAY, 1400);
+        let both = cards(&world);
+        assert!(both.len() == 2 && both.contains(&first), "{both:?}");
+        let second = *both.iter().find(|card| **card != first).unwrap();
+        assert!(second.y >= first.bottom() && second.right() == first.right(), "{both:?}");
+        world.frame(second.center(), 1410);
+        assert_eq!(world.touch(), Some(Touch::Over(Some(Waits::Answer(2)))));
+        world.touched(&Touch::Dismiss(1), 1500);
+        world.frame(second.center(), 1510);
+        assert_eq!(cards(&world), [second], "nothing jumps under the pointer");
+    }
+
+    /// Each has its picture and its words. The card over it is as wide, and stays so.
+    fn the_buttons_make_their_card_wider(marker: MainThreadMarker) {
+        let mut world = World::new(marker);
+        let cards = |world: &World| -> Vec<Rect> {
+            let cards = world.windows_at(ANSWER);
+            cards.iter().map(|card| area_of(card, MAIN)).collect()
+        };
+        world.failed("It is gone.", &["Repeat"]);
+        world.frame(AWAY, 700);
+        let usual = world.answer();
+        assert_eq!(usual.w, 380.0);
+        world.failed("It is locked.", &["Write it in TextEdit", "Repeat"]);
+        world.frame(AWAY, 1400);
+        let both = cards(&world);
+        let is_like_it = |card: &Rect| card.w > usual.w && card.w <= 430.0 && card.right() == usual.right();
+        assert!(both.len() == 2 && both.iter().all(is_like_it), "{both:?}");
+        assert_eq!(both[0].w, both[1].w);
+        world.touched(&Touch::Dismiss(2), 1500);
+        world.frame(AWAY, 1510);
+        assert_eq!(cards(&world).iter().map(|card| card.w).collect::<Vec<_>>(), [both[0].w]);
     }
 
     fn what_is_read_waits_for_the_pointer(marker: MainThreadMarker) {
@@ -1588,10 +1646,16 @@ mod windows {
         ];
         let list = [("Close the list", Touch::DismissPlan)];
         let bar = [("Find the invoice, 1 of 3", Touch::OpenPlan)];
-        let failure = [(REPORT, Touch::Report), ("Dismiss it (Esc)", Touch::Dismiss(2))];
+        let failure = [
+            ("Another file", Touch::GoesOn("Do it: Another file".into())),
+            ("Repeat", Touch::GoesOn("Do it: Repeat".into())),
+            (REPORT, Touch::Report("No network.".into())),
+            ("Dismiss it (Esc)", Touch::Dismiss(2)),
+        ];
         for (level, expected) in [(ANSWER, &answer[..]), (LIST, &list), (LIST, &bar), (ANSWER, &failure)] {
             if expected == failure {
-                world.failed("No network.", &["Load it again"]);
+                world.touched(&Touch::Dismiss(1), 1300);
+                world.failed("No network.", &["Another file", "Repeat"]);
                 world.frame(AWAY, 1400);
             }
             let mut found = Vec::new();
@@ -1613,11 +1677,15 @@ mod windows {
         }
     }
 
-    /// In place of the one that tells who makes the app.
     fn whoever_is_signed_out_has_a_button(marker: MainThreadMarker) {
         let mut world = World::new(marker);
         let what = "Dardo thinks with Claude Code. Sign in with your Claude plan.";
-        let landing = Landing::of_signed_out(&*world.desk, what, &[]);
+        let way = Way {
+            says: "Sign in".into(),
+            icon: Icon::Person,
+            press: Touch::SignIn,
+        };
+        let landing = Landing::of_failure(&*world.desk, what, vec![way]);
         world.stage.draw(landing, world.start).unwrap();
         world.frame(AWAY, 700);
         let content = world.window_at(ANSWER).contentView().unwrap();
@@ -1625,7 +1693,7 @@ mod windows {
         let mut found = Vec::new();
         presses_in(&content, &mut found);
         let names: Vec<_> = found.iter().map(|(name, _)| name.as_str()).collect();
-        assert_eq!(names, ["Sign in", "Dismiss it (Esc)"]);
+        assert_eq!(names, ["Sign in", REPORT, "Dismiss it (Esc)"]);
         // SAFETY: a cell takes the actions that it names.
         let () = unsafe { msg_send![&*found[0].1, accessibilityPerformAction: ns_string!("AXPress")] };
         assert_eq!(world.touch(), Some(Touch::SignIn));

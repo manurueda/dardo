@@ -75,6 +75,7 @@ pub fn settings() -> Settings {
         max_time: Duration::from_secs(60),
         reaction: Duration::from_millis(1_500),
         blind: false,
+        request: None,
     }
 }
 

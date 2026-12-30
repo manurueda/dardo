@@ -6,7 +6,7 @@ use dardo_gate::AskedFor;
 use dardo_protocol::Origin;
 use dardo_protocol::brain::Point;
 
-use crate::session::asked::Open;
+use crate::session::asked::{Cause, Open};
 use crate::session::repeating::OneYes;
 use crate::session::trace::Trace;
 
@@ -17,8 +17,12 @@ pub struct Wanted {
     pub pointer: Option<Point>,
     /// What the user asked for, when the words of the task are not theirs.
     pub asked: Option<AskedFor>,
+    /// They pressed a button under what did not work: all that is known of that request.
+    pub cause: Option<Cause>,
     /// The order of theirs that it is for.
     pub trace: Trace,
+    /// What the model has to know of how it came about.
+    pub hint: Option<String>,
     /// What was done for it already and did not work, for the model.
     pub tried: Option<String>,
     /// It was done, and since then an app asks something: what the model hears of
@@ -56,6 +60,8 @@ impl Wanted {
             what,
             pointer: None,
             asked: None,
+            cause: None,
+            hint: None,
             trace: Trace::default(),
             tried: None,
             asks: None,

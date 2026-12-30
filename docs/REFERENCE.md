@@ -62,8 +62,11 @@ Dardo sees them, too, and changes a setting when you name it: “turn off Live i
   the menu too, and a click opens it there. **Copy** gives you that as text. It begins empty
   when the app starts, unless you let it keep what you ask. Then it also has small pictures of
   what it opened.
-- **A card** shows what did not work and what it tried, with a button to report it. It also comes
-  when Dardo itself cannot begin, and goes away once it can.
+- **A card** says what is the matter when something did not work, and offers up to two ways to go
+  on, such as “Another file” or “Repeat”. Press one, or say it. Either way Dardo asks you before the
+  same things as the first time. The flag reports it, with what Dardo had tried, and the red sign
+  takes the card away. It also comes when Dardo itself cannot begin, and goes away once it can.
+  When you say no to a question nothing went wrong, so there is a line and no card.
 - **What's new** in a newer version is in the middle of the screen once you pause: a few things,
   and what to say to try each. What you have tried is crossed off, and after a minute all of it
   goes. “What's new?” brings it back.

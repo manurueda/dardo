@@ -1,11 +1,16 @@
-//! What did not work of what the user asked for, and what was tried. They
-//! read it on a card that stays until they close it.
+//! What did not work of what the user asked for, what was tried, and how they
+//! can go on. They read it on a card that stays until they close it.
 
 use std::{fmt, iter};
 
 use dardo_kernel::ModelError;
 use dardo_language::Texts;
+use dardo_text::sentences::sentences;
 use dardo_text::text::on_one_line;
+use dardo_text::tongue::Tongue;
+
+use crate::reply::asks;
+use crate::way::{MOST_WAYS, Way};
 
 /// More is no list that one takes in with a look.
 const MOST: usize = 5;
@@ -17,8 +22,10 @@ const ENDS: [char; 9] = ['.', '!', '?', '…', '。', '！', '？', '؟', '।']
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Failure {
-    /// In one sentence.
+    /// In a sentence or two. What they have to choose is a question behind them.
     pub what: String,
+    /// How they can go on, the likelier way first.
+    pub ways: Vec<Way>,
     /// Each with what came of it. There is none when nobody knows.
     pub tried: Vec<String>,
     /// Nobody is signed in to whoever thinks.
@@ -35,27 +42,34 @@ pub struct SignsIn {
 }
 
 impl Failure {
-    /// As the model wrote it: the sentence, and then what it tried. `None`:
-    /// there is no sentence.
+    /// As the model wrote it: the sentence, and then what it tried and how to go
+    /// on. `None`: there is no sentence.
     pub fn read(texts: &[String]) -> Option<Failure> {
-        let (what, tried) = texts.split_first()?;
-        let what = on_one_line(what, SENTENCE);
-        let tried = tried.iter().map(|text| on_one_line(text, LONGEST));
-        (!what.is_empty()).then(|| Failure {
-            what,
-            tried: tried.filter(|text| !text.is_empty()).take(MOST).collect(),
-            signs_in: None,
-        })
+        let (what, more) = texts.split_first()?;
+        let mut failure = Failure::because(what);
+        for text in more {
+            match Way::read(text) {
+                Some(way) => failure.ways.push(way),
+                None => failure.tried.push(on_one_line(text, LONGEST)),
+            }
+        }
+        failure.ways.truncate(MOST_WAYS);
+        failure.tried.retain(|text| !text.is_empty());
+        failure.tried.truncate(MOST);
+        (!failure.what.is_empty()).then_some(failure)
     }
 
-    /// With another sentence behind the first.
+    /// With another sentence behind the first. A question stays the last that they read.
     pub fn with(mut self, more: &str, texts: &Texts) -> Failure {
         let over_a_button = self.signs_in.as_mut().map(|it| &mut it.what);
         for what in iter::once(&mut self.what).chain(over_a_button) {
-            if !what.ends_with(ENDS) {
-                what.push('.');
-            }
-            *what = texts.writing.sentences(what, more);
+            let (said, question) = before_the_question(what);
+            let said = match said.ends_with(ENDS) || said.is_empty() {
+                true => said.to_owned(),
+                false => format!("{said}."),
+            };
+            let all = [&*said, more, question].into_iter().filter(|one| !one.is_empty());
+            *what = all.map(String::from).reduce(|all, one| texts.writing.sentences(&all, &one)).unwrap_or_default();
         }
         self
     }
@@ -71,6 +85,7 @@ impl Failure {
     /// The model did not answer.
     pub fn of(problem: &ModelError, texts: &Texts) -> Failure {
         Failure {
+            ways: Way::after(problem),
             signs_in: SignsIn::of(problem, texts),
             ..Failure::because(&problem.told(texts))
         }
@@ -85,13 +100,24 @@ impl SignsIn {
     }
 }
 
+/// What they are told, and what they are asked at the end when that is a sentence of its own.
+fn before_the_question(words: &str) -> (&str, &str) {
+    let last = sentences(words, Tongue::NEITHER).pop().filter(|last| asks(last));
+    let said = last.and_then(|last| Some((words.strip_suffix(last)?.trim_end(), last)));
+    said.unwrap_or((words, ""))
+}
+
 /// All of it on one line, for a model.
 impl fmt::Display for Failure {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.what)?;
-        match &self.tried[..] {
+        if !self.tried.is_empty() {
+            write!(f, " Tried: {}", self.tried.join("; "))?;
+        }
+        let orders: Vec<&str> = self.ways.iter().filter_map(Way::order).collect();
+        match &orders[..] {
             [] => Ok(()),
-            tried => write!(f, " Tried: {}", tried.join("; ")),
+            orders => write!(f, " Proposed: {}", orders.join("; ")),
         }
     }
 }
@@ -116,6 +142,40 @@ mod tests {
         assert_eq!(failure.to_string(), told);
         assert_eq!(read(&["No."]).unwrap().to_string(), "No.");
         assert_eq!((read(&[]), read(&[" ", "Load it again"])), (None, None));
+    }
+
+    #[test]
+    fn has_two_ways_at_most_and_what_is_none_was_tried() {
+        let failure = read(&[
+            "The budget does not open. Where do I put it?",
+            "or file: Another file: Put it in another budget",
+            "Open it: it is damaged",
+            "or again",
+            "or app: Pages: Write it in Pages",
+        ]);
+        let failure = failure.unwrap();
+        let another = Way::Written {
+            says: "Another file".into(),
+            order: "Put it in another budget".into(),
+            icon: "file".into(),
+        };
+        assert_eq!(failure.ways, [another, Way::Again]);
+        assert_eq!(failure.tried, ["Open it: it is damaged"]);
+        let told = "The budget does not open. Where do I put it? Tried: Open it: it is damaged Proposed: Put it in \
+                    another budget";
+        assert_eq!(failure.to_string(), told);
+    }
+
+    #[test]
+    fn a_question_is_the_last_that_they_read() {
+        for (what, both) in [
+            ("It is gone. Which one do I take?", "It is gone. 1 of 2 is done. Which one do I take?"),
+            ("It is gone, ¿cojo otra?", "1 of 2 is done. It is gone, ¿cojo otra?"),
+            ("Which one?", "1 of 2 is done. Which one?"),
+            ("“Which one?” does not open.", "“Which one?” does not open. 1 of 2 is done."),
+        ] {
+            assert_eq!(read(&[what]).unwrap().with("1 of 2 is done.", ENGLISH).what, both);
+        }
     }
 
     #[test]

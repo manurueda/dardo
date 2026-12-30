@@ -14,6 +14,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use dardo_language::Written;
 use dardo_lines::Fault;
 use dardo_protocol::brain::{By, End, Order};
+use dardo_stage::plain;
 use dardo_system::{Display, Mapping};
 use dardo_text::pattern::{Pattern, group};
 use dardo_text::text::{len, prefix};
@@ -38,6 +39,8 @@ const LEAST: usize = 50;
 const MOST: usize = 20;
 /// Of the texts that were written into apps.
 const LAST: usize = 10;
+/// There are no more at a time.
+const CARDS: usize = 2;
 
 /// Whoever is not signed in at GitHub gets there first, with the page in this address, written once more. From about
 /// 7,000 signs on that one fails, where the page alone may have 8,000.
@@ -81,8 +84,9 @@ struct Failure {
 #[derive(Default)]
 pub struct Evidence {
     failure: Option<Failure>,
-    /// The last one with a card, whose button is about that one alone.
-    on_a_card: Option<Failure>,
+    /// The last ones with a card, by the words on it: its button is about that
+    /// one alone.
+    on_cards: VecDeque<(String, Failure)>,
     written: VecDeque<String>,
     /// All that they have told Dardo to keep, and their own words.
     pub told: Vec<String>,
@@ -103,7 +107,10 @@ impl Evidence {
     /// They were told on a card that this did not work, and what was tried. `is_of_a_model`: in the words of one.
     pub fn fails(&mut self, what: &str, tried: &[String], is_of_a_model: bool) {
         let failure = self.failure(what, tried, is_of_a_model);
-        self.on_a_card = Some(failure.clone());
+        let says = plain(what);
+        self.on_cards.retain(|(words, _)| *words != says);
+        self.on_cards.truncate(CARDS - 1);
+        self.on_cards.push_front((says, failure.clone()));
         self.failure = Some(failure);
     }
 
@@ -128,10 +135,10 @@ impl Evidence {
         Sieve::new(self.written.iter().cloned(), &self.told, &self.apps)
     }
 
-    /// They pressed the button of the card: "this" is what stands on it, whatever
-    /// they were told since.
-    pub fn is_on_the_card(&mut self) {
-        if let Some(card) = &self.on_a_card {
+    /// They pressed the button of the card that `says` so: "this" is what
+    /// stands on it, whatever they were told since.
+    pub fn is_on_the_card(&mut self, says: &str) {
+        if let Some((_, card)) = self.on_cards.iter().find(|(words, _)| words == says) {
             self.failure = Some(card.clone());
         }
     }
@@ -139,7 +146,8 @@ impl Evidence {
     /// They have deleted it. What was written until then is still hidden, should
     /// the next failure repeat it.
     pub fn forget(&mut self) {
-        (self.failure, self.on_a_card) = (None, None);
+        self.failure = None;
+        self.on_cards.clear();
     }
 
     /// Something they asked for is over. What failed before that is not what they

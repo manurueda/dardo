@@ -67,7 +67,7 @@ impl Planning {
     ) -> Ending {
         let (place, task) = (&self.place, at_work.task);
         place.show(Label::Thinking);
-        let (title, spec) = (at_work.asked.cause().task, model.name().to_owned());
+        let (title, spec) = (at_work.asked.cause().title().to_owned(), model.name().to_owned());
         let Briefing { mut hints, app_notes } = self.briefing(task, at_work.turn.trace());
         let is_new = asks.is_none();
         // Another program sees on its picture what an app asks, and can ask for more.
@@ -120,7 +120,7 @@ impl Planning {
         let began = Instant::now();
         let ended = unless(cut(&at_work.turn, self.too_late()), work).await;
         // With what they added to it since.
-        let title = at_work.asked.cause().task;
+        let title = at_work.asked.cause().title().to_owned();
         let outcome = match ended {
             Err((Cut::Stopped, _)) => return Ending::Stopped,
             Err((Cut::Late, _)) => Outcome::OutOfTime,
@@ -142,7 +142,7 @@ impl Planning {
         };
         self.remember(task, &title, &outcome, "");
         let left = is_theirs.then(|| self.memory.past.left_since(began, place.texts()));
-        self.report(task, &outcome, &spec, left.flatten())
+        self.report(at_work, &outcome, &spec, left.flatten())
     }
 }
 

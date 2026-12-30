@@ -1,14 +1,15 @@
 //! How a task ended: for the user, for the task list and for the tasks after it.
 
 use dardo_data::End;
+use dardo_gate::is_their_no;
 use dardo_kernel::redact::redact;
 use dardo_kernel::{Platform, egress};
 use dardo_language::Texts;
-use dardo_live::{Failure, SignsIn};
+use dardo_live::{Failure, SignsIn, Way};
 use dardo_planner::Outcome;
 use dardo_text::text::{len, prefix, squash};
 
-use super::Planning;
+use super::{AtWork, Planning};
 use crate::session::board::Ending;
 use crate::session::floor::Stop;
 use crate::session::trace::Trace;
@@ -26,8 +27,8 @@ impl Planning {
 
     /// How it ended, for the user and the task list. `left`: what they are told of a list that
     /// was broken off with it.
-    pub(super) fn report(&self, task: u64, outcome: &Outcome, model: &str, left: Option<String>) -> Ending {
-        let texts = self.place.texts();
+    pub(super) fn report(&self, at_work: &AtWork, outcome: &Outcome, model: &str, left: Option<String>) -> Ending {
+        let (task, texts) = (at_work.task, self.place.texts());
         let Some(problem) = outcome.problem(texts) else {
             let words = outcome.words().unwrap_or(outcome.as_str());
             self.place.board.note(task, words);
@@ -42,6 +43,7 @@ impl Planning {
             None => problem,
         };
         let failure = Failure {
+            ways: ways(outcome),
             signs_in: match outcome {
                 Outcome::Failed(error) => SignsIn::of(error, texts),
                 _ => None,
@@ -62,7 +64,8 @@ impl Planning {
         match outcome {
             // It may be done.
             Outcome::Unverified { .. } => self.place.error(outcome.as_str(), &message),
-            _ => self.place.failed(outcome.as_str(), failure),
+            Outcome::Stopped(why) if is_their_no(why) => self.place.says(failure.what),
+            _ => self.place.failed(outcome.as_str(), failure, Some(&at_work.asked)),
         }
         self.place.board.note(task, &note);
         match outcome {
@@ -119,6 +122,20 @@ impl Planning {
             _ => says.slow_model,
         };
         egress::is_local(egress::Job::Planner, model, &place.config).then_some(hint)
+    }
+}
+
+/// How they can go on, where whoever thinks has said nothing of that.
+fn ways(outcome: &Outcome) -> Vec<Way> {
+    match outcome {
+        Outcome::Failed(error) => Way::after(error),
+        Outcome::Blocked(by) => Way::around(*by),
+        Outcome::Stopped(_)
+        | Outcome::OutOfTurns(_)
+        | Outcome::OutOfTime
+        | Outcome::Stuck(_)
+        | Outcome::Unseen(_) => vec![Way::Again],
+        Outcome::Done { .. } | Outcome::Asked { .. } | Outcome::Unverified { .. } => vec![],
     }
 }
 

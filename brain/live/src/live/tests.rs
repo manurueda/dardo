@@ -26,6 +26,7 @@ use crate::history::LATE;
 use crate::mind::{ASKED, MORE, WAITED};
 use crate::plan::{Plan, plan};
 use crate::testing::{World, quiet, speech, turned_off};
+use crate::way::Way;
 
 const PRESS: &str = "press tab\nDONE All set.";
 
@@ -173,7 +174,10 @@ async fn a_model_that_does_not_answer_is_a_failure_and_the_next_one_works() {
             let replies = [Reply::from(ModelError::other("no network")), "Hi!".into()];
             let call = Call::start(ok(&["hello", "hello"]), replies).await;
             call.say().await;
-            let failure = Failure::because("The model failed: no network");
+            let failure = Failure {
+                ways: vec![Way::Again, Way::Another],
+                ..Failure::because("The model failed: no network")
+            };
             assert_eq!(call.news().last(), Some(&News::Failed(failure)));
             call.say().await;
             assert_eq!(call.news().last(), Some(&says("Hi!")));

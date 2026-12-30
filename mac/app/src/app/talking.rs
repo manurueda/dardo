@@ -41,7 +41,7 @@ impl App {
 
     /// They want something: nobody reads any more what it said, nor waits for what it left off.
     fn they_begin(&mut self) {
-        self.show.stage.user_begins();
+        self.show.stage.user_opens_the_microphone();
         self.glance.is_over();
     }
 

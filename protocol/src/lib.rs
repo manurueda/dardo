@@ -419,10 +419,26 @@ pub struct Say {
     pub text: String,
 }
 
+/// A button of an error. Who presses it, or says its words, wants its order and has said yes
+/// to nothing.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+pub struct Way {
+    pub says: String,
+    /// It goes back as `input.text.append`, with `replay`.
+    pub order: String,
+    /// What the picture before the words is of. One that nobody knows goes on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub icon: Option<String>,
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct ErrorEvent {
     pub code: String,
+    /// What is the matter. Behind it can stand a question, about which of the ways to take.
     pub message: String,
+    /// How they can go on, the likelier way first: at most two.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ways: Vec<Way>,
     /// Push to talk only: the brain could not transcribe the recording, so a
     /// client may transcribe its own copy on device (the Mac app does).
     #[serde(default, skip_serializing_if = "Option::is_none")]

@@ -27,6 +27,7 @@ mod record;
 mod remembered;
 mod signed_out;
 mod told;
+mod ways;
 
 const ACTIVE: &str = "active";
 const STOPPED: &str = "stopped";
@@ -436,7 +437,7 @@ async fn a_no_that_is_said_with_the_keys_held_is_heard_at_once() {
     assert!(world.app.lines().is_empty());
 }
 
-/// The card said that a step had not worked.
+/// That is no failure. Who did not answer may have been away, so that is one, and can be done once more.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn who_ends_a_job_with_a_no_reads_that_they_said_it() {
     for (words, answer, told) in [
@@ -454,13 +455,18 @@ async fn who_ends_a_job_with_a_no_reads_that_they_said_it() {
             None => sleep(Duration::from_secs(150)).await,
         }
         assert_eq!(world.states(), [ACTIVE, STOPPED], "{words}");
-        assert_eq!(world.app.values("error", "message"), [told]);
+        let failed = world.app.heard("error");
+        match answer {
+            Some(_) => assert_eq!((world.app.values("say", "text"), failed), (vec![told.into()], vec![])),
+            None => assert_eq!((&failed[0]["message"], &failed[0]["ways"][0]["says"]), (&json!(told), &json!("Repeat"))),
+        }
         assert!(world.app.lines().is_empty());
     }
     let (world, _) = announcing("background", ["press cmd+q\n"]);
     world.types("tidy up", false).await;
     world.types("no", false).await;
-    assert_eq!(world.app.values("error", "message"), ["You stopped it."]);
+    assert_eq!(world.app.values("say", "text"), ["You stopped it."]);
+    assert!(world.app.heard("error").is_empty());
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]

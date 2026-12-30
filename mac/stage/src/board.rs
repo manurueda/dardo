@@ -14,6 +14,8 @@ use crate::shape::Shape;
 
 pub(crate) const ON_SCREEN: usize = 24;
 pub(crate) const KEPT: usize = 8;
+/// Cards of what did not work.
+const FAILURES: usize = 2;
 /// Names in one event: the brain takes no more.
 const NAMES: usize = 32;
 
@@ -51,20 +53,24 @@ impl Board {
     }
 
     /// Drawn from `since` on, which can be ahead. It takes the place of the
-    /// one with its name, and an answer that of the one before.
+    /// one with its name, and an answer that of the one before. A third thing that did not work
+    /// comes where the first one was: the card that they may be reading does not move.
     pub fn add(&mut self, drawing: Drawing, home: Display, host: Host, since: Instant) -> Result<(), String> {
         let same = |item: &Item| {
             let there = &item.mark.drawing;
             let is_named = drawing.name.is_some() && there.name == drawing.name;
-            is_named || drawing.is_answer() && there.is_answer()
+            is_named || drawing.takes_place_of(there)
         };
-        let place = self.items.iter().position(same);
+        let is_another = drawing.shape == Shape::Failure && !self.items.iter().any(same);
+        let oldest = self.oldest_failure().filter(|_| is_another);
+        let goes = |item: &Item| same(item) || oldest == Some(item.mark.number);
+        let place = self.items.iter().position(goes);
         let is_kept = |item: &Item| item.mark.life.is_kept();
-        let others = self.items.iter().filter(|item| is_kept(item) && !same(item)).count();
+        let others = self.items.iter().filter(|item| is_kept(item) && !goes(item)).count();
         if drawing.keep && others >= KEPT {
             return Err(NotDone::DrawLimit.saying(ERASE_FIRST));
         }
-        self.items.retain(|item| !same(item));
+        self.items.retain(|item| !goes(item));
         self.last += 1;
         let life = match drawing.shape {
             Shape::Answer(_) => Life::to_read(&drawing.words, since),
@@ -107,10 +113,13 @@ impl Board {
         });
     }
 
-    /// By the user. `None`: it was gone already.
+    /// By the user. `None`: it was gone already, or something else that did not work is still there
+    /// to be read. The brain hears only when they have closed all of that.
     pub fn dismiss(&mut self, number: u64) -> Option<DrawEvent> {
+        let was_there = self.failures().count();
         let names = self.take(|item| item.mark.number == number)?;
-        Some(event(DrawKind::Dismissed, names, DrawBy::User))
+        let left = self.failures().count();
+        (left == 0 || left == was_there).then(|| event(DrawKind::Dismissed, names, DrawBy::User))
     }
 
     /// The ones on the same window as that one.
@@ -133,11 +142,26 @@ impl Board {
         self.items.retain(|item| !item.mark.drawing.is_answer());
     }
 
+    /// The same while they may say what stands on one of the buttons.
+    pub fn drop_what_is_read(&mut self) {
+        let is_read = |drawing: &Drawing| drawing.is_answer() && drawing.ways.is_empty();
+        self.items.retain(|item| !is_read(&item.mark.drawing));
+    }
+
     /// The card says that this did not work, and it does.
     pub fn drop_failure(&mut self, what: &str) {
-        let says = Drawing::failure(what, &[]).words;
-        let is_it = |drawing: &Drawing| drawing.shape == Shape::Failure && drawing.words.starts_with(&says);
-        self.items.retain(|item| !is_it(&item.mark.drawing));
+        let it = Drawing::failure(what, Vec::new());
+        self.items.retain(|item| !it.takes_place_of(&item.mark.drawing));
+    }
+
+    fn failures(&self) -> impl Iterator<Item = &Item> {
+        self.items.iter().filter(|item| item.mark.drawing.shape == Shape::Failure)
+    }
+
+    /// When there is no room for another one.
+    fn oldest_failure(&self) -> Option<u64> {
+        let first = self.failures().map(|item| item.mark.number).min();
+        first.filter(|_| self.failures().count() >= FAILURES)
     }
 
     /// The pointer is on the answer with that number, or on none.

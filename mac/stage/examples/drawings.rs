@@ -26,7 +26,9 @@ mod pictures {
     use dardo_protocol::brain::InkShape;
     use dardo_stage::keys::{Cap, Keys};
     use dardo_stage::testing::{SAY_CANCEL, Shot, press_esc, to_do};
-    use dardo_stage::{Asks, Choices, FirstSteps, Landing, Scene, Stage, Stops, Talk, TextSize, Touch, WhatsNew};
+    use dardo_stage::{
+        Asks, Choices, FirstSteps, Icon, Landing, Scene, Stage, Stops, Talk, TextSize, Touch, Way, WhatsNew,
+    };
     use dardo_system::testing::FakeDesk;
     use dardo_system::{Mapping, Point, Rect};
     use dardo_text::tongue::Tongue;
@@ -85,15 +87,14 @@ mod pictures {
             self.stage.hold_to_talk(true);
         }
 
-        fn failed(&mut self, what: &str, tried: &[&str]) {
-            let tried: Vec<String> = tried.iter().map(|&tried| tried.into()).collect();
-            let landing = Landing::of_failure(&self.desk, what, &tried);
-            self.stage.draw(landing, self.start).expect("it is always told");
-        }
-
-        /// Nobody is signed in to whoever thinks, so its button is for that.
-        fn signed_out(&mut self, what: &str) {
-            let landing = Landing::of_signed_out(&self.desk, what, &[]);
+        /// With these buttons, the likelier one first.
+        fn failed(&mut self, what: &str, ways: &[(&str, Icon)]) {
+            let way = |(says, icon): &(&str, Icon)| Way {
+                says: (*says).into(),
+                icon: *icon,
+                press: Touch::GoesOn((*says).into()),
+            };
+            let landing = Landing::of_failure(&self.desk, what, ways.iter().map(way).collect());
             self.stage.draw(landing, self.start).expect("it is always told");
         }
 
@@ -232,7 +233,7 @@ mod pictures {
     type Story<'a> = (&'a str, u64, Tell<'a>);
     type Tell<'a> = &'a dyn Fn(&mut World);
 
-    const COMPANION: [Story; 35] = [
+    const COMPANION: [Story; 36] = [
         ("idle", 0, &|_| {}),
         ("ready", 0, &|world| world.ready()),
         // They have just let go.
@@ -276,6 +277,8 @@ mod pictures {
         ("said", 300, &|world| {
             world.stage.say("Opening the budget in Numbers.", world.start)
         }),
+        // What they said no to is no failure.
+        ("said-no", 1000, &|world| world.stage.say("Dijiste que no.", world.start)),
         ("two-lines", 560, &|world| {
             let text = "I found **three budgets**. The newest one is from **Monday**.";
             world.stage.say(text, world.start);
@@ -512,51 +515,87 @@ mod pictures {
         }),
         ("failed-largest", 1000, &|world| {
             world.read_in(TextSize::ExtraLarge);
-            world.failed("The total is not in the budget yet.", &["Open it: it is locked"]);
+            world.failed(DAMAGED, &ANOTHER);
         }),
     ];
-    const FAILED: [Story; 5] = [
+    const FAILED: [Story; 8] = [
         ("failed", 1000, &|world| {
+            world.failed(DAMAGED_IN_SPANISH, &[("Otro archivo", Icon::File), ("Repetir", Icon::Again)]);
+        }),
+        ("failed-one", 1000, &|world| {
             world.failed(
-                "No he podido copiar los enlaces.",
-                &[
-                    "Abrir la colección Audio: Instagram dice que no está disponible",
-                    "Cargarla otra vez: lo mismo",
-                    "Ir desde tu perfil: no sale",
-                ],
+                "Se ha ido internet mientras copiaba el total. La factura está abierta.",
+                &[("Repetir", Icon::Again)],
             );
         }),
-        ("failed-english", 1000, &|world| {
-            world.failed(
-                "The invoice of March is in your downloads, but I could not send it to Ana.",
-                &[
-                    "Attach it in Mail: Send stays off",
-                    "Drag it into the message: nothing happens",
-                ],
-            );
-        }),
-        ("failed-short", 1000, &|world| world.failed("No network.", &[])),
-        ("failed-from-right", 1000, &|world| {
-            world.failed(
-                "لم أتمكن من نسخ المجموع إلى الميزانية.",
-                &["فتح الميزانية: الملف مقفل", "فتح نسخة يوم الاثنين: لم يتغير شيء"],
-            );
+        ("failed-none", 1000, &|world| {
+            let texts = Written::of("es").expect("it is there").texts();
+            let says = texts.writing.sentences(texts.unseen.none_came, texts.unseen.still_works);
+            world.failed(&says, &[]);
         }),
         ("failed-long", 1000, &|world| {
             world.failed(
-                "He encontrado las tres facturas de noviembre y las he guardado en la carpeta de Hacienda, pero no he \
-                 podido subirlas a la web de la gestoría, que no carga.",
-                &[
-                    "Abrir la web de la gestoría: el servidor no responde y la página se queda en blanco",
-                    "Abrirla en Safari en lugar de en Chrome: tampoco carga",
-                    "Entrar por el enlace del último correo de la gestoría: lleva a la misma página, que sigue en blanco",
-                    "Subirlas desde la carpeta que compartes con ellos en Drive: no tienes permiso para añadir nada",
-                    "Esperar un minuto y volver a cargarla: lo mismo",
-                ],
+                "He encontrado las tres facturas de noviembre y las he guardado en la carpeta de Hacienda, pero la web de \
+                 la gestoría no responde: se queda en blanco en Safari y en Chrome, también desde el enlace de su último \
+                 correo. ¿Las mando por correo a Ana, o las dejo ahí hasta mañana?",
+                &[("Mandarlas a Ana", Icon::Person), ("Repetir", Icon::Again)],
             );
         }),
+        ("failed-icons", 1000, &|world| {
+            world.failed(
+                "Notas no se abre: pide una actualización que este Mac no admite.",
+                &[("Abrir TextEdit", Icon::App), ("En la web", Icon::Page)],
+            );
+        }),
+        ("failed-more-icons", 1000, &|world| {
+            world.failed(
+                "Tu plan de Claude se ha acabado hasta las 17:00.",
+                &[("Otra IA", Icon::Settings), ("Sin resumen", Icon::GoesOn)],
+            );
+        }),
+        ("failed-wide", 1000, &|world| {
+            let ways = [("Crear un presupuesto", Icon::File), ("Abrir la de abril", Icon::File)];
+            world.failed(DAMAGED_IN_SPANISH, &ways);
+        }),
+        ("failed-twice", 1000, &|world| {
+            world.failed("No encuentro la factura de marzo.", &[("Repetir", Icon::Again)]);
+            world.failed(DAMAGED_IN_SPANISH, &[("Otro archivo", Icon::File), ("Repetir", Icon::Again)]);
+        }),
     ];
-
+    const DAMAGED_IN_SPANISH: &str = "El presupuesto y su copia del lunes no se abren. ¿Dónde pongo los 1.240 €?";
+    const DAMAGED: &str = "The budget and its copy from Monday do not open. Where do I put the 1,240 €?";
+    const ANOTHER: [(&str, Icon); 2] = [("Another file", Icon::File), ("Repeat", Icon::Again)];
+    /// Where the row under it has least room, where the letters are high, and from the right.
+    const FAILED_ELSEWHERE: [(&str, Story); 4] = [
+        ("en", ("failed-english", 1000, &|world| world.failed(DAMAGED, &ANOTHER))),
+        (
+            "de",
+            ("failed-german", 1000, &|world| {
+                world.failed(
+                    "Das Budget und seine Kopie von Montag lassen sich nicht öffnen. Wohin mit den 1.240 €?",
+                    &[("Andere Datei", Icon::File), ("Wiederholen", Icon::Again)],
+                );
+            }),
+        ),
+        (
+            "ta",
+            ("failed-tamil", 1000, &|world| {
+                world.failed(
+                    "பட்ஜெட்டும் திங்கட்கிழமை நகலும் திறக்கவில்லை. 1,240 € எங்கே வைக்கட்டும்?",
+                    &[("வேறு கோப்பு", Icon::File), ("மீண்டும் செய்", Icon::Again)],
+                );
+            }),
+        ),
+        (
+            "ar",
+            ("failed-from-right", 1000, &|world| {
+                world.failed(
+                    "الميزانية ونسختها من يوم الاثنين لا تُفتحان. أين أضع 1,240 €؟",
+                    &[("متابعة بملف آخر", Icon::GoesOn), ("كرّر", Icon::Again)],
+                );
+            }),
+        ),
+    ];
     /// In its middle, and at its end.
     const SCROLLED: [Story; 2] = [
         ("answer-middle", 1000, &|world| world.draw(&[LONG])),
@@ -653,13 +692,7 @@ mod pictures {
         }),
         ("list-failed", 1000, &|world| {
             world.plan(&PARTS, 1, TextSize::Standard);
-            world.failed(
-                "I found the invoice, but I could not copy its total.",
-                &[
-                    "Open the budget: Numbers says that it is damaged",
-                    "Open the copy of Monday: the same",
-                ],
-            );
+            world.failed("I found the invoice, but the budget is damaged and does not open.", &ANOTHER);
         }),
     ];
     /// What the user has to do, on its card.
@@ -1152,7 +1185,9 @@ mod pictures {
         let theirs = |world: &mut World| world.stage.to_do(&list.map(String::from), world.start);
         let signed_out = [("Claude Code", "Claude"), ("ChatGPT", "ChatGPT")];
         let [claude, chatgpt] = signed_out.map(|(name, plan)| texts.unready.sign_in_there(name, plan));
-        let cards: [Story; 12] = [
+        let signs_in = [(texts.first_steps.sign_in, Icon::Person)];
+        let wrong_ways = &texts.went_wrong;
+        let cards: [Story; 14] = [
             ("found", 1000, &|world| world.found(asks.send_mail, Some("Mail"))),
             ("done-behind", 1000, &|world| world.done_behind(Some(says.is_open))),
             ("done-behind-silent", 1000, &|world| world.done_behind(None)),
@@ -1184,11 +1219,17 @@ mod pictures {
                 };
                 world.stage.first_steps(Some(&card), world.start);
             }),
-            ("failed", 1000, &|world| {
-                world.failed(asks.nothing_paid, &[texts.went_wrong.many_steps, says.copied_a_picture]);
+            ("failed", 1000, &|world| world.failed(asks.nothing_paid, &[])),
+            ("failed-ways", 1000, &|world| {
+                let ways = [(wrong_ways.another_ai, Icon::Settings), (wrong_ways.repeat, Icon::Again)];
+                world.failed(wrong_ways.many_steps, &ways);
             }),
-            ("signed-out", 1000, &|world| world.signed_out(&claude)),
-            ("signed-out-chatgpt", 1000, &|world| world.signed_out(&chatgpt)),
+            ("failed-allow", 1000, &|world| {
+                let ways = [(texts.first_steps.open_system_settings, Icon::Settings)];
+                world.failed(texts.notices.accessibility.short, &ways);
+            }),
+            ("signed-out", 1000, &|world| world.failed(&claude, &signs_in)),
+            ("signed-out-chatgpt", 1000, &|world| world.failed(&chatgpt, &signs_in)),
             ("list", 1000, &|world| {
                 theirs(world);
                 world.stage.show_to_do(world.start);
@@ -1275,6 +1316,7 @@ mod pictures {
             return film(Path::new(&folder));
         }
         let tall = Rect::new(0.0, 0.0, AREA.w, TALL);
+        let wider = Rect::new(0.0, 0.0, 470.0, TALL);
         let large = LARGE_AREA;
         // The bar takes some of the room.
         let lists = Rect::new(0.0, 0.0, large.w, large.h + 48.0);
@@ -1323,8 +1365,10 @@ mod pictures {
             pointed(&ANSWERS, tall),
             read(&LARGE, large),
             pointed(&LARGE, large),
-            read(&FAILED, tall),
-            pointed(&FAILED, tall),
+            Scenes {
+                shown_in: Written::of("es"),
+                ..read(&FAILED, wider)
+            },
             read(&LISTS, lists),
             Scenes {
                 // On what hangs from the bar.
@@ -1358,6 +1402,16 @@ mod pictures {
             for story in scenes.stories {
                 scenes.paint(Path::new(&folder), story)?;
             }
+        }
+        for (code, story) in &FAILED_ELSEWHERE {
+            let scenes = Scenes {
+                area: wider,
+                pointer: READ,
+                companion: false,
+                shown_in: Written::of(code),
+                ..Scenes::told(&[])
+            };
+            scenes.paint(Path::new(&folder), story)?;
         }
         Ok(())
     }

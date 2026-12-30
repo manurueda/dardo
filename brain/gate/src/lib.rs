@@ -52,6 +52,7 @@ mod asked_for;
 mod asks_first;
 mod behind;
 mod brought_in;
+mod button;
 mod buttons;
 mod combos;
 pub mod deny;
@@ -112,6 +113,7 @@ mod yes_or_no;
 
 pub use asked_for::{AskedFor, Turn, has_a_no, is_for_the_rest, names_what_not, refers_back, says_yes_to};
 pub use asks_first::asks_first;
+pub use button::may_answer;
 pub use dont::Unwanted;
 pub use effect::{Effect, Effects};
 pub use fields::{
@@ -126,7 +128,7 @@ pub use one_yes::{
 pub use person::asks_for_a_person;
 pub use question::to_pay;
 pub use reply::{Matter, Question, Reply, answers_first, besides_a_yes, is_an_answer, is_yes_or_no};
-pub use said_no::{NOT_CONFIRMED, STOPPED, who_said_no};
+pub use said_no::{NOT_CONFIRMED, STOPPED, is_their_no, who_said_no};
 pub use several::{Others, is_a_bare_no, takes_off, takes_off_the_list, what_of_the_others};
 pub use stays::{Takes, copies, takes};
 pub use still::{costs_the_same, is_still};

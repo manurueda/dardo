@@ -187,6 +187,7 @@ mod tests {
     use crate::board::event;
     use crate::choices::Choices;
     use crate::testing::{line, to_do};
+    use crate::failure::{Icon, Way};
     use crate::touch::Touch;
 
     fn by_user(kind: DrawKind, ids: &[&str]) -> Option<DrawEvent> {
@@ -195,20 +196,31 @@ mod tests {
 
     /// What did not work, after so many milliseconds.
     fn fails(world: &mut World, ms: u64) {
-        let landing = Landing::of_failure(&world.desk, "It is gone.", &["Look for it".into()]);
+        fails_with(world, "It is gone.", &[], ms);
+    }
+
+    /// The same, with these buttons.
+    fn fails_with(world: &mut World, what: &str, ways: &[&str], ms: u64) {
+        let way = |says: &&str| Way {
+            says: (*says).into(),
+            icon: Icon::GoesOn,
+            press: Touch::GoesOn("Do it".into()),
+        };
+        let landing = Landing::of_failure(&world.desk, what, ways.iter().map(way).collect());
         world.stage.draw(landing, world.at(ms)).unwrap();
     }
 
     #[test]
     fn what_did_not_work_stays_until_they_close_it_or_ask_for_more() {
         const GONE: &[&str] = &[];
-        const FAILED: &[&str] = &["## It is gone.\n- Look for it"];
+        const FAILED: &[&str] = &["It is gone."];
         let hour = 60 * 60 * 1000;
         let mut world = World::new();
         fails(&mut world, 0);
         assert!(world.stage.watch(world.at(hour)).is_none(), "it hangs on nothing");
         assert_eq!(world.drawn(), FAILED);
-        assert!(world.scene().card(world.at(hour)).is_some() && world.stage.is_read(world.at(hour)));
+        let there = world.scene().failures(world.at(hour)).count();
+        assert!(there == 1 && world.stage.is_read(world.at(hour)));
         let closes: [&dyn Fn(&mut World); 4] = [
             &|world| {
                 let number = world.scene().marks[0].number;
@@ -230,12 +242,57 @@ mod tests {
         }
     }
 
+    /// Nobody has read the first one yet when the second comes.
+    #[test]
+    fn each_thing_that_did_not_work_has_its_card() {
+        let mut world = World::new();
+        world.draw_at("answer \"It is Tuesday.\"", 0).unwrap();
+        fails(&mut world, 100);
+        fails_with(&mut world, "It is locked.", &["Repeat"], 200);
+        assert_eq!(world.drawn(), ["It is Tuesday.", "It is gone.", "It is locked."]);
+        fails_with(&mut world, "It is late.", &[], 300);
+        let there = ["It is Tuesday.", "It is late.", "It is locked."];
+        assert_eq!(world.drawn(), there, "the newer one stays where it is");
+        fails_with(&mut world, "It is late.", &[], 400);
+        assert_eq!(world.drawn(), there, "once is enough");
+        world.draw_at("answer \"It is Monday.\"", 500).unwrap();
+        assert_eq!(world.drawn(), ["It is Monday.", "It is late.", "It is locked."]);
+    }
+
+    /// The words of the buttons do something for as long as one of them is there.
+    #[test]
+    fn the_brain_hears_when_they_have_closed_the_last_one() {
+        let mut world = World::new();
+        fails(&mut world, 0);
+        fails_with(&mut world, "It is locked.", &["Repeat"], 100);
+        let numbers: Vec<u64> = world.scene().marks.iter().map(|mark| mark.number).collect();
+        let mut close = |number| world.stage.touched(&Touch::Dismiss(number), world.start);
+        assert_eq!(close(numbers[1]), None);
+        assert_eq!(close(numbers[1]), None, "it is gone already");
+        assert_eq!(close(numbers[0]), by_user(DrawKind::Dismissed, &[]));
+    }
+
+    /// They hold the keys and read aloud what stands on a button.
+    #[test]
+    fn what_they_may_say_stays_until_somebody_hears_a_word() {
+        let mut world = World::new();
+        world.draw_at("answer \"It is Tuesday.\"", 0).unwrap();
+        fails(&mut world, 100);
+        fails_with(&mut world, "It is locked.", &["Repeat"], 200);
+        world.stage.user_opens_the_microphone();
+        assert_eq!(world.drawn(), ["It is locked."]);
+        world.stage.transcript(" ", world.at(300));
+        assert_eq!(world.drawn(), ["It is locked."], "it was a noise");
+        world.stage.transcript("Rep", world.at(400));
+        assert!(world.drawn().is_empty());
+    }
+
     #[test]
     fn what_works_after_all_takes_its_own_card_away() {
         let mut world = World::new();
         fails(&mut world, 0);
         world.stage.works_after_all("It is late.");
-        assert_eq!(world.drawn(), ["## It is gone.\n- Look for it"], "that is still so");
+        assert_eq!(world.drawn(), ["It is gone."], "that is still so");
         world.stage.works_after_all("It is gone.");
         assert!(world.drawn().is_empty());
         world.draw_at("answer \"It is gone.\"", 100).unwrap();
@@ -253,7 +310,7 @@ mod tests {
         assert!(world.scene().large(world.at(100)).is_some());
         fails(&mut world, 100);
         assert!(world.scene().large(world.at(100)).is_none(), "nobody goes on with it");
-        assert!(world.scene().card(world.at(100)).is_some());
+        assert_eq!(world.scene().failures(world.at(100)).count(), 1);
         world
             .stage
             .plan(&to_do(&["Find it", "Copy it", "Send it"], 2), world.at(200));
@@ -261,13 +318,12 @@ mod tests {
     }
 
     #[test]
-    fn there_is_one_card() {
+    fn there_is_one_card_of_an_answer() {
         let mut world = World::new();
         world.draw("answer \"It is there.\"").unwrap();
         fails(&mut world, 100);
-        assert_eq!(world.drawn(), ["## It is gone.\n- Look for it"]);
-        world.draw_at("answer \"It is there.\"", 200).unwrap();
-        assert_eq!(world.drawn(), ["It is there."]);
+        world.draw_at("answer \"It is here.\"", 200).unwrap();
+        assert_eq!(world.drawn(), ["It is here.", "It is gone."], "they may not have read that yet");
     }
 
     #[test]

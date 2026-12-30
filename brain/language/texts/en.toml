@@ -1498,6 +1498,12 @@ only_a_script = "This model only replays a script"
 did_not_work = "That did not work"
 # They press “See it” ("repeats.see") beside what is done, and its window or its tab is there no more.
 is_closed = "That has been closed since"
+# Three buttons under what did not work, each as short as it can be. This one does the same once more.
+repeat = "Repeat"
+# Somebody else thinks for Dardo from now on, such as Ollama in place of OpenAI: it opens the settings, where one takes them.
+another_ai = "Another AI"
+# Those of Dardo, where the key or the address of whoever thinks is.
+open_settings = "Open settings"
 
 # Why Dardo does nothing at all: the whole of it, under the line for that in [went_wrong].
 [refused]

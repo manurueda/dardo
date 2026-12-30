@@ -8,7 +8,8 @@ use dardo_protocol::ends::{AtWork, RepeatSign, Works};
 use dardo_protocol::media::HEADER_BYTES;
 use dardo_protocol::{
     AxQuery, BRAIN_TO_CLIENT, BrainEvent, CAPABILITIES, CLIENT_TO_BRAIN, Commands, ConfirmRequest, ElementRef,
-    ErrorEvent, Keeps, LabelUpdated, Mode, Payment, Say, SessionCreated, TaskUpdated, ToSend, WireCommand, WireImage,
+    ErrorEvent, Keeps, LabelUpdated, Mode, Payment, Say, SessionCreated, TaskUpdated, ToSend, Way, WireCommand,
+    WireImage,
 };
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -239,6 +240,7 @@ fn brain_payloads_round_trip_with_every_field() {
     check::<Say>(&s, "Say");
     check::<TaskUpdated>(&s, "TaskUpdated");
     check::<ErrorEvent>(&s, "Error");
+    check::<Way>(&s, "Way");
     check::<SafetyEvent>(&s, "SafetyEvent");
     check::<ClockReport>(&s, "ClockReport");
     check::<InkDraw>(&s, "InkDraw");

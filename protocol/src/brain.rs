@@ -119,7 +119,8 @@ pub struct SessionUpdate {
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct InputTextAppend {
     pub text: String,
-    /// A History replay: the task starts with origin model, never remembered.
+    /// A History replay, or the order of a button of an error: the task starts with origin
+    /// model, never remembered.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub replay: Option<bool>,
     /// The Mac app's on-device transcript of a push to talk the brain could

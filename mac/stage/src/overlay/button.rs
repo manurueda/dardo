@@ -1,4 +1,4 @@
-//! A button on a card: round with a sign on it, or as wide as its word.
+//! A button on a card: round with a sign on it, or as wide as what is painted there.
 
 use objc2::rc::Retained;
 use objc2::runtime::AnyObject;
@@ -13,14 +13,11 @@ use objc2_quartz_core::CALayer;
 use super::watching::track;
 use crate::colour::Colour;
 use crate::geometry::Size;
-use crate::layout::WIDEST;
-use crate::paint::{Canvas, Style, Words, colour};
+use crate::paint::{Canvas, colour};
 
 pub(super) const HEIGHT: f64 = 26.0;
 /// Of its sign, for each point of that.
 const SIGN: f64 = 11.0 / HEIGHT;
-/// Before a word and after it.
-const SIDE: f64 = 13.0;
 /// So much ink is on it, and so much while the pointer is.
 const SHADES: [f64; 2] = [0.09, 0.18];
 /// While the pointer is on one that is painted there already, as on those of a question.
@@ -124,20 +121,18 @@ impl Button {
         Button::of(main, canvas, size, [ink.faded(0.0), ink.faded(VEIL)], says, press)
     }
 
-    /// `does`: to who wonders what comes of it.
-    pub fn with_word(
+    /// For whatever is [put](Button::put) on it. `shades`: under that, and while the pointer is there. `does`: to who
+    /// wonders what comes of it.
+    pub fn painted(
         main: MainThreadMarker,
         canvas: Canvas,
-        word: &str,
-        does: &str,
+        size: Size,
+        shades: [Colour; 2],
+        [says, does]: [&str; 2],
         press: impl Fn(&Button) + 'static,
     ) -> Retained<Button> {
-        let words = Words::new(word, Style::Strong, canvas.look.ink());
-        let line = words.line(WIDEST);
-        let size = Size::new(canvas.whole(line.w) + 2.0 * SIDE, HEIGHT);
-        let button = Button::of(main, canvas, size, shades(canvas), does, press);
-        button.setAccessibilityLabel(Some(&NSString::from_str(word)));
-        button.put(&canvas.line(&words, line.around(size.at(0.0, 0.0).center())));
+        let button = Button::of(main, canvas, size, shades, does, press);
+        button.setAccessibilityLabel(Some(&NSString::from_str(says)));
         button
     }
 
@@ -213,7 +208,7 @@ impl Button {
         sign.iter().for_each(|sign| self.put(sign));
     }
 
-    fn put(&self, on: &CALayer) {
+    pub fn put(&self, on: &CALayer) {
         if let Some(layer) = self.layer() {
             layer.addSublayer(on);
         }

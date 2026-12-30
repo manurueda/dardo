@@ -104,6 +104,20 @@ pub enum Trouble {
     Scripted,
 }
 
+/// What the user can press when a model did not answer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Helps {
+    /// To ask it once more.
+    Again,
+    /// To take another one.
+    Another,
+    /// To put right in the settings what is missing.
+    Settings,
+}
+
+/// A wait that they can sit out, in seconds.
+const SOON: u64 = 60;
+
 /// Where the user gives Dardo a key or an address, and takes another model.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Where {
@@ -168,6 +182,40 @@ impl Trouble {
         match (self.matter(texts), self.step(texts)) {
             (matter, Some(step)) => texts.writing.sentences(&matter, &step),
             (matter, None) => matter,
+        }
+    }
+
+    /// What helps, the likelier first.
+    pub fn helps(&self) -> &'static [Helps] {
+        use Helps::{Again, Another, Settings};
+        match self {
+            Trouble::NoMore { wait: Some(0..=SOON), .. } => &[Again, Another],
+            Trouble::NoMoney { .. } | Trouble::NoMore { .. } => &[Another, Again],
+            Trouble::Away { .. }
+            | Trouble::Unreached { .. }
+            | Trouble::Offline { .. }
+            | Trouble::Busy { .. }
+            | Trouble::Slow { .. }
+            | Trouble::BrokeOff { .. }
+            | Trouble::Ended { .. }
+            | Trouble::NoWords { .. }
+            | Trouble::Odd { .. }
+            // Once they have signed in.
+            | Trouble::NoSignIn(_) => &[Again, Another],
+            Trouble::NoModel { .. }
+            | Trouble::Blind { .. }
+            | Trouble::NoRoom { .. }
+            | Trouble::AllBlind { .. }
+            | Trouble::WhichModel { .. } => &[Another],
+            Trouble::NoProgram(_)
+            | Trouble::NoKey { .. }
+            | Trouble::KeyIsKept { .. }
+            | Trouble::IsNoKey
+            | Trouble::BadKey { .. }
+            | Trouble::NoAddress { .. }
+            | Trouble::BadAddress { .. }
+            | Trouble::NotKept { .. } => &[Settings],
+            Trouble::Scripted => &[],
         }
     }
 

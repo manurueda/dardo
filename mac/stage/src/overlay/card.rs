@@ -1,6 +1,8 @@
-//! The card of an answer: its text scrolls, and can be selected and copied.
+//! The card of an answer: its text scrolls, and can be selected and copied. What did not work
+//! has another one: see `failed`.
 
 use std::rc::Rc;
+use std::sync::Arc;
 
 use dardo_language::Texts;
 use dardo_system::Rect;
@@ -16,10 +18,12 @@ use objc2_quartz_core::CALayer;
 
 use super::button::{Button, HEIGHT};
 use super::buttons::Buttons;
+use super::failed::{self, failed};
 #[cfg(any(test, feature = "testing"))]
 use super::pictured::{pictured, windowed};
 use super::plate::Plate;
 use crate::answer::plain;
+use crate::board::Mark;
 use crate::drawing::Drawing;
 use crate::geometry::{Size, larger, moved, side};
 use crate::layout::{CARD, Row, WIDE, places, room};
@@ -37,7 +41,9 @@ use crate::touch::Touch;
 
 /// A longer answer scrolls, and one that would not fit on its display.
 const HIGHEST: f64 = 420.0;
-const WHOLE: f64 = 4.0;
+/// What scrolls comes to rest where its letters are sharp: in each size so many points are a
+/// whole number of pixels.
+pub(super) const WHOLE: f64 = 4.0;
 /// To its buttons, whose corners go along with its own.
 pub(super) const TOP: f64 = CARD - HEIGHT / 2.0;
 pub(super) const SIDE: f64 = 18.0;
@@ -55,20 +61,43 @@ pub(crate) struct Card {
 }
 
 impl Card {
-    /// For that display. `tell` hears what the user does with it.
+    /// How wide those are that stand one under the other on a display: as the one that needs the most
+    /// room. `there`: how wide the one with that number is, as none gets narrower while it is read.
+    pub fn wide<'a>(
+        canvas: Canvas,
+        words: &Texts,
+        all: impl Iterator<Item = &'a Arc<Mark>>,
+        there: impl Fn(u64) -> Option<f64>,
+        display: Rect,
+    ) -> f64 {
+        let needs = |mark: &Arc<Mark>| match mark.drawing.shape {
+            Shape::Failure => failed::wide(canvas, words, &mark.drawing, display),
+            _ => WIDE,
+        };
+        all.map(|mark| there(mark.number).unwrap_or_else(|| needs(mark))).fold(WIDE, f64::max)
+    }
+
+    /// How large one can be there, with letters of the usual size.
+    pub fn most(canvas: Canvas, wide: f64, display: Rect) -> Size {
+        Size::new(wide, HIGHEST.min(room(display).h / canvas.zoom()).floor())
+    }
+
+    /// As wide as `most`, and never higher. `tell` hears what the user does with it.
     pub fn new(
         main: MainThreadMarker,
         canvas: Canvas,
         words: &Texts,
         number: u64,
         answer: &Drawing,
-        display: Rect,
+        most: Size,
         tell: Rc<dyn Fn(Touch)>,
     ) -> Card {
+        if answer.shape == Shape::Failure {
+            return failed(main, canvas, words, number, answer, most, tell);
+        }
         let zoom = canvas.zoom();
         let whole = canvas;
         let canvas = canvas.zoomed();
-        let is_failure = answer.shape == Shape::Failure;
         let begins = begins(&answer.words);
         let is_from_right = begins.as_ref().is_some_and(|(words, _)| is_from_right(words));
         let inks = inks(canvas.look, answer);
@@ -78,32 +107,22 @@ impl Card {
             let height = text.show(&answer.words, canvas, inks);
             (text, column, height)
         };
-        let highest = HIGHEST.min(room(display).h / zoom).floor();
-        // What helps when something did not work is under all of it.
-        let helps = is_failure.then(|| helps(main, canvas, words, answer.signs_in, tell.clone()));
-        let foot = helps.as_ref().map_or(0.0, |helps| helps.size().h + AROUND);
-        // What scrolls comes to rest where its letters are sharp: in each size
-        // so many points are a whole number of pixels.
-        let most = |column: &Column| ((highest - column.under - foot) / WHOLE).floor() * WHOLE;
+        let wide = most.w;
+        let highest = |column: &Column| ((most.h - column.under) / WHOLE).floor() * WHOLE;
         // Its words are beside the sign when all of them fit there. What scrolls
         // would go under the buttons.
         let beside = begins
-            .filter(|_| !is_failure && answer.icon.is_none())
-            .map(|(_, style)| lay(Column::beside(canvas, style)))
-            .filter(|(_, column, height)| *height <= most(column));
-        let (text, column, height) = beside.unwrap_or_else(|| match is_failure {
-            true => lay(Column::of_failure(canvas)),
-            false => lay(Column::below(canvas)),
-        });
-        let height = height.min(most(&column));
+            .filter(|_| answer.icon.is_none())
+            .map(|(_, style)| lay(Column::beside(canvas, wide, style)))
+            .filter(|(_, column, height)| *height <= highest(column));
+        let (text, column, height) = beside.unwrap_or_else(|| lay(Column::below(canvas, wide)));
+        let height = height.min(highest(&column));
 
-        let on = Sheet::new(main, Size::new(WIDE, column.under + height + foot));
-        if !is_failure {
-            sign_it(&on, canvas, answer, is_from_right);
-        }
+        let on = Sheet::new(main, Size::new(wide, column.under + height));
+        sign_it(&on, canvas, answer, wide, is_from_right);
         let area = side(
             Rect::new(column.left, column.under, column.wide, height),
-            WIDE,
+            wide,
             is_from_right,
         );
         text.fit(Rect {
@@ -111,24 +130,15 @@ impl Card {
             ..area
         });
         on.addSubview(&text.view);
-        if let Some(helps) = &helps {
-            let place = helps.size().at(SIDE, column.under + height);
-            helps.setFrame(rect(canvas.sharp(side(place, WIDE, is_from_right))));
-            on.addSubview(helps);
-        }
 
         let Texts { on_screen, spoken, .. } = words;
-        let (what, closes) = match is_failure {
-            true => (spoken.failure, on_screen.dismiss_failure),
-            false => (spoken.answer, on_screen.dismiss_answer),
-        };
-        let mut buttons = vec![close(main, canvas, closes, number, tell.clone())];
-        if !is_failure {
-            buttons.push(copy(main, canvas, on_screen.copy_answer, &answer.words, tell));
-        }
+        let buttons = vec![
+            close(main, canvas, on_screen.dismiss_answer, number, tell.clone()),
+            copy(main, canvas, on_screen.copy_answer, &answer.words, tell),
+        ];
         let place = |n: usize| {
-            let area = Rect::new(end(canvas, n) - HEIGHT, canvas.pixel(TOP), HEIGHT, HEIGHT);
-            canvas.sharp(side(area, WIDE, is_from_right))
+            let area = Rect::new(end(canvas, wide, n) - HEIGHT, canvas.pixel(TOP), HEIGHT, HEIGHT);
+            canvas.sharp(side(area, wide, is_from_right))
         };
         for (n, button) in buttons.iter().enumerate() {
             button.setFrame(rect(place(n)));
@@ -136,11 +146,15 @@ impl Card {
         }
 
         let plate = Plate::new(main, whole, &on, CARD);
-        plate.say(what);
+        plate.say(spoken.answer);
+        Card::with(plate, Buttons::new(buttons), larger(place(0), zoom), text)
+    }
+
+    pub(super) fn with(plate: Plate, buttons: Buttons, cross: Rect, text: Reading) -> Card {
         Card {
             plate,
-            buttons: Buttons::new(buttons),
-            cross: larger(place(0), zoom),
+            buttons,
+            cross,
             text,
         }
     }
@@ -198,34 +212,22 @@ struct Column {
 impl Column {
     /// Beside the sign, as the words of a list. `first`: how the first line is
     /// set, which is in one row with the sign, and ends before the buttons.
-    fn beside(canvas: Canvas, first: Style) -> Column {
+    fn beside(canvas: Canvas, wide: f64, first: Style) -> Column {
         Column {
             left: WORDS,
-            wide: WIDE - WORDS,
+            wide: wide - WORDS,
             under: 0.0,
             around: canvas.pixel(CARD - first.letters().pitch / 2.0),
-            shorter: WIDE - SIDE - end(canvas, 2),
+            shorter: wide - SIDE - end(canvas, wide, 2),
         }
     }
 
     /// Under the sign and the buttons.
-    fn below(canvas: Canvas) -> Column {
+    fn below(canvas: Canvas, wide: f64) -> Column {
         Column {
             left: 0.0,
-            wide: WIDE,
+            wide,
             under: canvas.pixel(TOP) + HEIGHT,
-            around: AROUND,
-            shorter: 0.0,
-        }
-    }
-
-    /// Beside the button that closes it, which is the only one there. No line
-    /// goes under that.
-    fn of_failure(canvas: Canvas) -> Column {
-        Column {
-            left: 0.0,
-            wide: end(canvas, 1) + SIDE,
-            under: 0.0,
             around: AROUND,
             shorter: 0.0,
         }
@@ -233,8 +235,8 @@ impl Column {
 }
 
 /// Where the next button ends when so many are there, and a line beside them.
-fn end(canvas: Canvas, buttons: usize) -> f64 {
-    WIDE - canvas.pixel(TOP) - buttons as f64 * (HEIGHT + GAP)
+fn end(canvas: Canvas, wide: f64, buttons: usize) -> f64 {
+    wide - canvas.pixel(TOP) - buttons as f64 * (HEIGHT + GAP)
 }
 
 #[cfg(any(test, feature = "testing"))]
@@ -246,32 +248,21 @@ fn text_in(view: &NSView) -> Option<Retained<Scroll>> {
     })
 }
 
-/// What did not work is red, and so is the sign before each thing that was
-/// tried.
-fn inks(look: Look, card: &Drawing) -> Inks {
-    let answer = Inks {
+fn inks(look: Look, answer: &Drawing) -> Inks {
+    Inks {
         words: look.answer(),
         stressed: look.stressed(),
         names: look.ink(),
-        signs: card.colour.unwrap_or(look.accent()),
+        signs: answer.colour.unwrap_or(look.accent()),
         sign: "•",
-    };
-    match card.shape {
-        Shape::Failure => Inks {
-            words: look.ink(),
-            stressed: look.wrong(),
-            signs: look.fails(),
-            sign: "✕",
-            ..answer
-        },
-        _ => answer,
+        is_short: false,
     }
 }
 
 /// The sign of who says it.
-fn sign_it(sheet: &Sheet, canvas: Canvas, answer: &Drawing, is_from_right: bool) {
+fn sign_it(sheet: &Sheet, canvas: Canvas, answer: &Drawing, wide: f64, is_from_right: bool) {
     let mut row = Row::new(SIDE - 1.0, HEIGHT);
-    let on_card = |area: Rect| side(moved(area, 0.0, canvas.pixel(TOP)), WIDE, is_from_right);
+    let on_card = |area: Rect| side(moved(area, 0.0, canvas.pixel(TOP)), wide, is_from_right);
     let at_sign = on_card(row.put(Size::new(18.0, 18.0)));
     sheet.show(&sign(canvas, at_sign, canvas.look.pen(answer.colour)));
     row.skip(7.0);
@@ -289,21 +280,6 @@ fn close(main: MainThreadMarker, canvas: Canvas, says: &str, number: u64, tell: 
     });
     close.show("xmark");
     close
-}
-
-/// The button that signs them in, or that tells who makes the app.
-fn helps(
-    main: MainThreadMarker,
-    canvas: Canvas,
-    words: &Texts,
-    signs_in: bool,
-    tell: Rc<dyn Fn(Touch)>,
-) -> Retained<Button> {
-    let (says, does, touch) = match signs_in {
-        true => (words.first_steps.sign_in, words.on_screen.opens_sign_in, Touch::SignIn),
-        false => (words.notices.report_it, words.on_screen.opens_github, Touch::Report),
-    };
-    Button::with_word(main, canvas, says, does, move |_| tell(touch.clone()))
 }
 
 /// The button that copies its text.

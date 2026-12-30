@@ -61,6 +61,18 @@ impl App {
         }
     }
 
+    /// The same from what did not work.
+    pub(super) fn open_what_is_forbidden(&mut self) {
+        // Their settings are at the same place as its card.
+        self.show.stage.user_begins();
+        let lack = self.forbidden();
+        match lack {
+            Some(_) => self.wait_for(lack, 0),
+            None => self.errands.start(Errand::Permissions, looks()),
+        }
+        self.ports.mac.open_settings(permission(lack.unwrap_or(Lack::Accessibility)));
+    }
+
     /// Until they click on it, or nobody looks any more. The app that macOS lets
     /// look at the screen does not see it before it opens again.
     pub(super) fn is_at_the_switch(&mut self) -> bool {

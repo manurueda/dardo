@@ -29,11 +29,13 @@ mod curve;
 #[cfg(target_os = "macos")]
 pub mod dart;
 mod drawing;
+mod failure;
 mod far;
 mod fitting;
 mod flight;
 mod flow;
 mod following;
+mod foot;
 mod geometry;
 pub mod keys;
 mod landing;
@@ -93,6 +95,7 @@ pub use answer::plain;
 #[cfg(target_os = "macos")]
 pub use blur::Blur;
 pub use choices::{Choices, Speed, TextSize};
+pub use failure::{Icon, Way};
 pub use following::{Seen, Watch};
 pub use landing::Landing;
 pub use level::{COMPANION, LIST};
