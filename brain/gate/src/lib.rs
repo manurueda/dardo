@@ -107,6 +107,7 @@ mod unseen;
 mod verdict;
 mod warm;
 mod went;
+mod word_for_word;
 mod word_tables;
 pub mod words;
 mod yes_or_no;

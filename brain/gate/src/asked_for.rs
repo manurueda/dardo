@@ -34,6 +34,7 @@ use crate::rows;
 use crate::several::says_not_elsewhere;
 use crate::spoken::{any_name_of, begins, pattern, plain, whole, word};
 use crate::told::{does_it, does_it_elsewhere, tells_in_words, without_told, without_told_elsewhere};
+use crate::word_for_word::{is_near, may_be_turned, others};
 use crate::word_tables as tables;
 use crate::words::{effects, is_for_a_message, names_cookies, pays_elsewhere, speaks_of_paying_elsewhere};
 use crate::yes_or_no::{agrees, approves, approves_with_thanks, lets_go, says_no, says_to_send_it};
@@ -733,6 +734,26 @@ impl AskedFor {
         let text: Vec<&str> = dictated::words(&text).collect();
         let said: Vec<&str> = dictated::words(&self.said).collect();
         self.is_theirs && !text.is_empty() && said.windows(text.len()).any(|said| said == text)
+    }
+
+    /// The sentences of this text that they did not say themselves, word for word. All of it when nobody knows.
+    pub(crate) fn others<'a>(&self, text: &'a str) -> Vec<&'a str> {
+        others(text, self.their_words(), self.tongue)
+    }
+
+    fn their_words(&self) -> &str {
+        if self.is_theirs { &self.for_it } else { "" }
+    }
+
+    /// Its words can be theirs, and still it is not what they said: "buy the boat", after "if Nora agrees".
+    pub(crate) fn may_be_turned(&self, text: &str) -> bool {
+        may_be_turned(text, self.their_words()) && !self.others(text).is_empty()
+    }
+
+    /// A model wrote it down, and has put some of it in other words. It added nothing.
+    pub(crate) fn said_as_much(&self, text: &str) -> bool {
+        let is_theirs = |other: &&str| is_near(other, self.their_words());
+        !self.may_be_turned(text) && self.others(text).iter().all(is_theirs)
     }
 
     /// They name this one, and nothing is to go there: "a Theo no", "everybody but Theo".

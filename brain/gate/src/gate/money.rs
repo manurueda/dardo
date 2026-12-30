@@ -11,10 +11,14 @@ use crate::effect::{Effect, Effects};
 use crate::everyday::{is_everyday, tells_nobody, told};
 use crate::fields::{ends_a_note, hides, is_for_a_reader, is_place, is_plain_line, sends_words, takes_text};
 use crate::keys::Held;
+use crate::misread::has_money;
 use crate::signs::{asks_for_money, shows_money};
+use crate::spoken::plain;
 use crate::still::is_still;
+use crate::told::{does_it, does_it_elsewhere};
 use crate::typed_line::is_a_sentence;
 use crate::verdict::{Action, Verdict};
+use crate::word_for_word::{is_an_answer_by_letter, without_its_mark};
 use crate::words::acts;
 use crate::yes_or_no::{begins_with_a_yes, lets_a_payment_go, says_to_pay};
 
@@ -26,6 +30,8 @@ impl Gate {
         if checked.action == Action::Deny {
             return verdict;
         }
+        let is_in_a_box = self.is_in_a_box(cmd, &checked, &held).await;
+        let [verdict, checked] = [verdict, checked].map(|verdict| Verdict { is_in_a_box, ..verdict });
         let only_tells = self.only_tells(cmd, &checked, &held);
         if !only_tells && !self.is_where_nothing_costs(cmd, &checked).await {
             return verdict;
@@ -43,6 +49,17 @@ impl Gate {
             tells_nobody: self.tells_nobody(cmd, &checked, &held),
             ..verdict
         }
+    }
+
+    /// See [`Verdict::is_in_a_box`]. In a shell a list, or what begins with a small letter, can be a command, and so
+    /// somebody looks. That takes its time: only where it would ask for money.
+    async fn is_in_a_box(&self, cmd: &Command, checked: &Verdict, held: &Held) -> bool {
+        let is_in_a_terminal = self.is_command(checked.target.as_deref()) == Some(true);
+        let line = self.keyboard.run_by(cmd, held, checked.kept);
+        let may_be_one = |line: &String| is_no_command(line) && !is_a_sentence(line) && told(line).is_none();
+        let costs = || checked.action == Action::Confirm && self.costs(cmd, &self.user.asked_for(), checked, held);
+        let is_one = is_in_a_terminal && line.as_ref().is_some_and(may_be_one);
+        is_one && costs() && self.user.stays_unsent().await
     }
 
     /// `cargo test` in a terminal.
@@ -102,7 +119,8 @@ impl Gate {
                 // A sentence is for the program that runs there. Any other command pays by itself.
                 true => {
                     let told = told(&line).or(is_a_sentence(&line).then_some(&*line));
-                    is_everyday(&line) || told.is_some_and(|told| is_theirs_to_tell(told, &asked))
+                    let is_told = told.is_some_and(|told| is_theirs_to_tell(told, &asked));
+                    is_everyday(&line) || is_told || checked.is_in_a_box && is_for_a_box(&line, &asked)
                 }
                 false => has_a_reader && is_read(&line),
             };
@@ -138,7 +156,7 @@ impl Gate {
         let runs = || self.keyboard.run_by(cmd, &held, checked.kept);
         let line = sent.or_else(runs).or_else(|| held.typed(cmd).map(str::to_owned))?;
         let is_for_one = match is_in_a_terminal {
-            true => is_a_sentence(&line),
+            true => is_a_sentence(&line) || checked.is_in_a_box,
             false => (button.is_some() || on.is_some_and(is_for_a_reader)) && is_no_command(&line),
         };
         is_for_one.then_some(line)
@@ -194,17 +212,42 @@ fn is_more_than_an_answer(line: &str) -> bool {
 /// payment never is. Once something was pressed to pay, "try that again" may pay twice.
 fn is_theirs_to_tell(line: &str, asked: &AskedFor) -> bool {
     let (is_long, is_a_yes) = (is_more_than_an_answer(line), begins_with_a_yes(line));
-    let is_theirs = asked.gave(line) && (is_long || !is_a_yes && line.contains(char::is_alphabetic));
+    let is_theirs = is_all_theirs(line, asked) && (is_long || !is_a_yes && line.contains(char::is_alphabetic));
     let is_harmless = !asked.may_cost() || is_long && !is_a_yes && !asked.is_after_a_payment();
-    let is_ordered = asked.orders_to_pay() && (is_theirs || asked.tells_somebody());
+    let is_ordered = asked.orders_to_pay() && (is_theirs || asked.tells_somebody()) && !asked.may_be_turned(line);
+    let may_order = is_ordered || orders_are_theirs(line, asked);
     let lets_it_go = says_to_pay(line) || lets_a_payment_go(line);
-    (is_theirs || is_harmless) && !lets_it_go && (is_ordered || !pays(line))
+    (is_theirs || is_harmless) && !lets_it_go && (!pays(line) || may_order)
+}
+
+/// The same where only the box of a program says that it is a text: a list, or a command that the model made up. A short
+/// one can be all that the program waits for.
+fn is_for_a_box(line: &str, asked: &AskedFor) -> bool {
+    let is_known = is_all_theirs(line, asked) || asked.said_as_much(line);
+    is_known && is_theirs_to_tell(line, asked) && (is_more_than_a_reply(line) || !may_agree(line, asked))
+}
+
+/// They said each word of it, also when it is written as nobody speaks: with its marks, and without the "um".
+fn is_all_theirs(line: &str, asked: &AskedFor) -> bool {
+    let bare = without_its_mark(line);
+    asked.gave(bare) && !is_an_answer_by_letter(bare) || asked.others(line).is_empty()
+}
+
+/// Whoever dictates "the buy button is too small" orders nothing, and "buy the green one" is theirs, too. What a model
+/// puts beside it says nothing of money, nor "do it".
+fn orders_are_theirs(line: &str, asked: &AskedFor) -> bool {
+    let others = asked.others(line).join("\n");
+    let rest = AskedFor::in_words(&others);
+    let speaks_of_it = rest.speaks_of_paying() || rest.is_about_a_card() || has_money(&others);
+    let does_it = does_it(&plain(&others)).is_some() || does_it_elsewhere(&others);
+    let refuses = asked.refuses(Some(&[Effect::Pays].into()));
+    asked.said_as_much(line) && !refuses && !speaks_of_it && !does_it
 }
 
 /// Once they asked to buy something, whoever sells it is told to go on in words that no list holds: "charge my card".
 /// Their own words are none of these, nor is what they said to tell somebody.
 fn may_agree(line: &str, asked: &AskedFor) -> bool {
-    asked.orders_to_pay() && !asked.tells_somebody() && !asked.gave(line)
+    asked.orders_to_pay() && !asked.tells_somebody() && !is_all_theirs(line, asked)
 }
 
 /// It lets a payment go, or orders one.
