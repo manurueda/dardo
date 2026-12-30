@@ -480,7 +480,8 @@ mod tests {
             ),
             (
                 ModelError::refused(Some("a filter")),
-                "The model gave no answer to that. Try saying it another way.",
+                "The model gave no answer to that. It may be the words, or something on your screen: try it another \
+                 way.",
             ),
             (ModelError::other("no program"), "The model failed: no program"),
             (

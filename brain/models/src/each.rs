@@ -20,7 +20,7 @@ use dardo_language::ENGLISH;
 use dardo_providers::{At, Provider, Speaks, Trouble, Where, all, find};
 use futures_util::TryStreamExt;
 use serde::Deserialize;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::make::{made, talk_with};
 use crate::offers::look_with;
@@ -323,7 +323,9 @@ impl<'a> Try<'a> {
         self.notes.same("where it points", &points, &one.points);
         let requests = server.requests();
         let paths: Vec<_> = requests.iter().map(|request| &*request.path).collect();
-        let there = requests.iter().filter(|request| request.path == one.asks.path);
+        // Ollama is first told to read its model from the disk, and asked nothing.
+        let asks = |request: &&Received| request.path == one.asks.path && request.json()["messages"] != json!([]);
+        let there = requests.iter().filter(asks);
         let there: Vec<_> = there.collect();
         let otherwise = format!("{questions} go to {}, and it was {paths:?}", one.asks.path);
         self.notes.holds(there.len() == questions, otherwise);

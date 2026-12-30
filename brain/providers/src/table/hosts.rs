@@ -535,8 +535,8 @@ pub const HOSTS: &[Provider] = &[
         start: Some("google/gemma-4-31B-it"),
         ..ROW
     },
-    // docs.regolo.ai/models/features/vision. Which of its models see is said only in
-    // github.com/regolo-ai/opencode-configs.
+    // docs.regolo.ai/models/features/reasoning: some of its models heed an effort of none.
+    // Which of them see is said only in github.com/regolo-ai/opencode-configs.
     Provider {
         id: "regolo",
         also: &["regolo-ai"],
@@ -544,9 +544,9 @@ pub const HOSTS: &[Provider] = &[
         company: "Seeweb",
         at: At::Web("https://api.regolo.ai/v1"),
         key: key("regolo", "Regolo", &["REGOLOAI_API_KEY"], "https://dashboard.regolo.ai"),
-        thinking: NONE,
+        thinking: NONE_IF_HEEDED,
         speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
-        start: Some("mistral-small-4-119b"),
+        start: Some("deepseek-v4.1-flash"),
         ..ROW
     },
     // docs.nscale.com/docs/use-cases/chat.md. That the model sees is said by
@@ -660,7 +660,7 @@ pub const HOSTS: &[Provider] = &[
         ),
         thinking: TEMPLATE,
         speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
-        start: Some("google/gemma-4-26B-A4B-it"),
+        start: Some("Qwen/Qwen4-35B-A3B"),
         ..ROW
     },
     // docs.lyceum.technology/docs/inference/serverless.md: only for companies. Its pages
@@ -680,16 +680,17 @@ pub const HOSTS: &[Provider] = &[
         start: Some("deepseek/deepseek-v4.1-flash-1214"),
         ..ROW
     },
-    // docs.evroc.com/products/think/supported-models.html
+    // docs.evroc.com/products/think/concepts/reasoning.html: all that think and can be
+    // told not to take it by the template; Qwen3.8 knows no effort of none.
     Provider {
         id: "evroc",
         name: "evroc",
         company: "evroc",
         at: At::Web("https://models.think.evroc.com/v1"),
         key: key("evroc", "evroc", &["EVROC_API_KEY"], "https://cloud.evroc.com"),
-        thinking: NONE,
+        thinking: TEMPLATE,
         speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
-        start: Some("google/gemma-4-26B-A4B-it"),
+        start: Some("Qwen/Qwen3.8-27B"),
         ..ROW
     },
     // docs.tinfoil.sh/guides/image-processing.md. Its makers would rather have a small
@@ -772,7 +773,7 @@ pub const HOSTS: &[Provider] = &[
             "https://console.scaleway.com/iam/users",
         ),
         thinking: NONE,
-        start: Some("mistral-small-3.2-24b-instruct-2506"),
+        start: Some("deepseek-v4.1-flash-1214"),
         ..ROW
     },
     // qwen3-vl-30b-a3b.endpoints.kepler.ai.cloud.ovh.net/doc/readme. Its guide for a code

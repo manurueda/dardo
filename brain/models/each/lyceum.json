@@ -3,6 +3,7 @@
   "pages": [
     "https://docs.lyceum.technology/docs/inference/serverless.md",
     "https://docs.lyceum.technology/api-reference/chat-&-embeddings/chat-completions.md",
+    "https://github.com/NVIDIA/NOCA/pull/82",
     "live 30 December"
   ],
   "address": "https://api.lyceum.technology/openai/v1",
@@ -110,6 +111,7 @@
   "not_found": [
     "the fields of its list, which wants a key",
     "a sample of its stream: its pages say that it is OpenAI's, and that is what stands here",
+    "which way DeepSeek points: its makers do not say it. Dardo saw it hit on the grid and often miss in pixels, and the agent of NVIDIA asks it for pixels and did well",
     "which of its models reason in `reasoning_content` and which in `reasoning`: its page has both",
     "whether a request was too long, had a picture for a model that takes none, or a way of thinking that it does not know: it says one sentence for all three",
     "what it says when there is no credit left",

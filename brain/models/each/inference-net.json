@@ -6,6 +6,7 @@
     "https://docs.inference.net/inference/reasoning.md",
     "https://docs.inference.net/inference/rate-limits.md",
     "https://inference.net/openapi.json",
+    "https://github.com/NVIDIA/NOCA/pull/82",
     "live 30 December"
   ],
   "address": "https://api.inference.net/v1",
@@ -86,6 +87,7 @@
     }
   ],
   "not_found": [
+    "which way DeepSeek points: its makers do not say it. Dardo saw it hit on the grid and often miss in pixels, and the agent of NVIDIA asks it for pixels and did well",
     "a sample of its stream: its pages say that it is OpenAI's, and that is what stands here",
     "how much was used in a stream: its pages say it only of an answer in one piece",
     "what it says of a model that it does not have",
