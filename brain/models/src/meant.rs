@@ -656,12 +656,12 @@ mod tests {
             (
                 429,
                 "Your account [1] has exhausted its free trial quota for the [m] model. (QuotaExceeded)",
-                Meant::Money,
+                Meant::NotOn,
             ),
             (
                 403,
                 "The free tier of the model has been exhausted. (AllocationQuota.FreeTierOnly)",
-                Meant::Money,
+                Meant::NotOn,
             ),
             (
                 429,

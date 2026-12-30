@@ -111,7 +111,13 @@
       "of": "https://docs.byteplus.com/docs/en/modelark/error-codes",
       "status": 429,
       "body": { "error": { "code": "QuotaExceeded", "message": "Your account 1 has exhausted its free trial quota for the seed-2-0-mini-260428 model.", "param": "", "type": "TooManyRequests" } },
-      "trouble": "NoMoney"
+      "trouble": "NotOn"
+    },
+    {
+      "of": "https://docs.byteplus.com/docs/en/modelark/error-codes",
+      "status": 429,
+      "body": { "error": { "code": "SetLimitExceeded", "message": "Your account 1 has reached the set inference limit for the seed-2-0-mini-260428 model, and the model service has been paused.", "param": "", "type": "TooManyRequests" } },
+      "trouble": "NotOn"
     },
     {
       "of": "https://docs.byteplus.com/docs/en/modelark/error-codes",

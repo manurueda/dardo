@@ -97,7 +97,7 @@
       "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",
       "status": 403,
       "body": { "error": { "message": "The free tier of the model has been exhausted.", "type": "AllocationQuota.FreeTierOnly", "param": null, "code": "AllocationQuota.FreeTierOnly" } },
-      "trouble": "NoMoney"
+      "trouble": "NotOn"
     },
     {
       "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",
