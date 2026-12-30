@@ -3388,8 +3388,8 @@ fn they_always_hear_of_money_and_of_messages_when_it_may_not_send() {
     }
 }
 
-/// They gave it in this request, or they are asked: whatever they chose, a password that
-/// they never spoke of is typed by nobody.
+/// They gave it in this request, or they are asked. Only who lets Dardo type passwords and wants no questions hears
+/// of one that they never spoke of instead.
 #[tokio::test]
 async fn a_password_is_typed_when_they_gave_it_or_say_yes() {
     let field = Arc::new(element("AXSecureTextField", "Password"));

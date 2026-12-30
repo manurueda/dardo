@@ -406,7 +406,8 @@ Under **Before it acts** they say what it does without asking you:
   seconds to say “cancel”, or more if you chose more. Money you never spoke of still waits for “yes, pay”,
   and so does a second payment when Dardo can't tell whether the first one went through.
 - **Type passwords** is off. Dardo then types one by itself only when you asked it to sign in. Turn it on,
-  and it also types one that you gave it in the same request. It never looks one up.
+  and it also types one that you gave it in the same request. With **At once** as well it asks about none, not
+  even about one that you did not give it. It never looks one up.
 
 ### What you ask an AI
 
@@ -429,8 +430,9 @@ It can tell all that on a Mac, in a browser. In the apps of these AIs, and on Wi
 
 ### Whatever you choose
 
-- These always wait for your yes: money, as said above; a password that you did not ask it to type;
-  what another program asks for; a command that hides what it runs, in codes such as base64, in pieces, or
+- These always wait for your yes: money, as said above; a password that you did not ask it to type, unless
+  you turned **Type passwords** on and chose **At once**; what another program asks for; a command that
+  hides what it runs, in codes such as base64, in pieces, or
   because it comes from another computer, and the question shows you what comes out or where it is from;
   a line for the terminal that is too long to check; a second Dardo; and a change in Dardo itself that you
   did not name. Apart from money, no answer after a minute is a no.
