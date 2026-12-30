@@ -223,6 +223,86 @@ fn what_comes_from_somewhere_else_is_told_with_its_place() {
     check(lines, |(text, place)| unlike(text, How::From(place.into()), text));
 }
 
+/// No shell gets it, and it runs all the same.
+#[test]
+fn what_another_program_starts_is_told_with_its_place() {
+    let lines = [
+        (
+            "curl -s https://get.example.com/a -o ~/Library/LaunchAgents/a.plist",
+            "get.example.com",
+        ),
+        ("curl -s https://get.example.com/a > ~/.zshrc", "get.example.com"),
+        ("curl -s https://get.example.com/a >> ~/.zprofile", "get.example.com"),
+        (
+            "curl -s https://get.example.com/a | tee -a ~/.bashrc",
+            "get.example.com",
+        ),
+        (
+            "curl -o a https://get.example.com/a; cp a ~/.config/fish/config.fish",
+            "get.example.com",
+        ),
+        ("deno run -A https://get.example.com/a.ts", "get.example.com"),
+        ("npx https://get.example.com/a.tgz", "get.example.com"),
+        ("npx -y -p github:ada/a a", "github.com"),
+        ("bunx github:ada/a", "github.com"),
+        ("npm i --save-dev git+https://get.example.com/a.git", "get.example.com"),
+        ("pip install https://get.example.com/a.whl", "get.example.com"),
+        (
+            "python3 -m pip install 'a @ git+https://get.example.com/a'",
+            "get.example.com",
+        ),
+        ("uv run https://get.example.com/a.py", "get.example.com"),
+        ("uvx --from=git+https://get.example.com/a a", "get.example.com"),
+        ("pipx run https://get.example.com/a.py", "get.example.com"),
+        ("cargo install --git https://get.example.com/a", "get.example.com"),
+        ("sudo make -f <(curl -s https://get.example.com/a)", "get.example.com"),
+        ("vim -S <(curl -s https://get.example.com/a)", "get.example.com"),
+        (
+            "curl -s https://get.example.com/a -o a.command && open a.command",
+            "get.example.com",
+        ),
+        (
+            "curl -s https://get.example.com/a -o a.pkg && sudo installer -pkg a.pkg -target /",
+            "get.example.com",
+        ),
+        (
+            "git clone https://get.example.com/ada/a && sh a/a.sh",
+            "get.example.com",
+        ),
+        (
+            "git clone --depth 1 git@get.example.com:ada/a.git b && ./b/setup",
+            "get.example.com",
+        ),
+        (
+            "git clone https://get.example.com/ada/a && cd a && make install",
+            "get.example.com",
+        ),
+        (
+            "git clone https://get.example.com/ada/a.git && make -C a",
+            "get.example.com",
+        ),
+        ("gh repo clone ada/a && cd a/tools && python3 go.py", "github.com"),
+    ];
+    check(lines, |(text, place)| unlike(text, How::From(place.into()), text));
+}
+
+/// Each repository is asked about once, and not where the terminal has left it.
+#[test]
+fn a_repository_is_known_to_the_lines_behind_it() {
+    const CLONE: &str = "git clone https://get.example.com/ada/a";
+    let from = Some((How::From("get.example.com".into()), "make".to_owned()));
+    assert_eq!(last_of(&[CLONE, "cd a", "make"]), from);
+    for lines in [
+        &[CLONE, "make"][..],
+        &[CLONE, "cd a", "cd ..", "make"],
+        &[CLONE, "cd a", "cd ~/code", "make"],
+        &[CLONE, "cd a", "make", "make install"],
+        &[CLONE, "cd a", "./configure", "make"],
+    ] {
+        assert_eq!(last_of(lines), None, "{lines:?}");
+    }
+}
+
 #[test]
 fn what_nobody_can_know_is_told() {
     let lines = [

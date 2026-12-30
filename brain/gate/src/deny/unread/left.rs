@@ -23,6 +23,10 @@ pub(crate) struct Left {
     pub(super) places: Vec<String>,
     /// `set -- a b`
     pub(super) given: Vec<String>,
+    /// The folders of repositories that were cloned, each with a text from there.
+    pub(super) clones: Vec<(String, String)>,
+    /// The terminal stands in one of them.
+    pub(super) inside: Option<String>,
 }
 
 /// Commands that run once they are called, maybe by another line, and the text that they stand in.
@@ -49,6 +53,8 @@ impl Left {
         for text in self.files.values_mut().filter(|text| texts.contains(text)) {
             *text = OUTPUT.into();
         }
+        self.clones.retain(|(_, text)| !texts.contains(text));
+        self.inside = self.inside.take().filter(|text| !texts.contains(text));
     }
 
     /// Only what can matter to another line.
@@ -65,7 +71,7 @@ impl Left {
         let has_signs = place(&from_place(self.places.len()).to_string()).is_some();
         if !has_signs
             || files.chain(names).sum::<usize>() > MOST_LETTERS
-            || self.functions.len() + self.pipes.len() > 100
+            || self.functions.len() + self.pipes.len() + self.clones.len() > 100
         {
             *self = Left::default();
         }

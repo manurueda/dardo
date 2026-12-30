@@ -8,6 +8,7 @@ mod code;
 mod codes;
 mod decode;
 mod disk;
+mod far;
 mod interpreters;
 mod left;
 mod marks;

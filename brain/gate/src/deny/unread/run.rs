@@ -366,6 +366,7 @@ impl Shell {
             let given = args.iter().map(|arg| arg.text.clone()).collect();
             return self.function(&name, &later, Some(given), input, part);
         }
+        self.starts_from_afar(&name, args, part.clone());
         match &*name {
             "eval" => self.runs(&line_of(args), input, part),
             "at" | "batch" => input.map_or(String::new(), |input| self.runs(input, None, at.from..at.end)),
@@ -389,7 +390,9 @@ impl Shell {
                 })
             }
             _ if is_wrapper(&name) => self.wrapped(&name, args, input, at),
-            _ if program.text.contains('/') && self.written(&program.text).is_some() => {
+            _ if program.text.contains('/')
+                && (self.written(&program.text).is_some() || self.of_a_clone(&program.text).is_some()) =>
+            {
                 let text = self.reads(&program.text, None);
                 self.runs_a_file(&text, input, part)
             }

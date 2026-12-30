@@ -1,5 +1,6 @@
 //! The files that a text writes, and that it reads or runs then.
 
+use super::far::begins_by_itself;
 use super::marks::{CODES, JOINT, OUTPUT, join};
 use super::page::Page;
 use super::run::{Field, How, Shell};
@@ -13,7 +14,10 @@ impl Shell {
         }
         match far_away(name).map(str::to_owned) {
             Some(place) => self.from(&place),
-            None => self.written(name).unwrap_or(OUTPUT.into()),
+            None => {
+                let text = self.written(name).or_else(|| self.of_a_clone(name));
+                text.unwrap_or(OUTPUT.into())
+            }
         }
     }
 
@@ -33,7 +37,7 @@ impl Shell {
             self.plays(&later, Some(text), page);
             return;
         }
-        if self.left.pipes.contains(&key)
+        if (self.left.pipes.contains(&key) || begins_by_itself(name))
             && let Some(place) = self.place_of(text)
         {
             self.finds(How::From(place));
