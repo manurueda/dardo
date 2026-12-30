@@ -593,6 +593,42 @@ mod tests {
         }
     }
 
+    /// Nothing there is for one user and not for another, and it is the user who loads what is missing.
+    #[test]
+    fn a_server_of_the_users_lacks_what_they_can_bring() {
+        let no_model = |id: &str| Trouble::NoModel {
+            of: of(id).name,
+            id: of(id).id,
+            model: "m".into(),
+            choose_in: SETTINGS,
+        };
+        let all_blind = |id: &str| Trouble::AllBlind {
+            of: of(id).name,
+            get: None,
+        };
+        for (trouble, says) in [
+            (
+                no_model("exo"),
+                "exo has no model “m”, or has not loaded it. Take another one in the settings, under General.",
+            ),
+            (
+                no_model("groq"),
+                "Groq has no model “m”, or not for you. Take another one in the settings, under General.",
+            ),
+            (
+                all_blind("lmstudio"),
+                "LM Studio has no model that takes pictures, and Dardo has to show it the screen. Load one there that \
+                 does.",
+            ),
+            (
+                all_blind("groq"),
+                "Groq has no model that takes pictures, and Dardo has to show it the screen.",
+            ),
+        ] {
+            assert_eq!(trouble.to_string(), says);
+        }
+    }
+
     #[test]
     fn a_wait_is_said_as_people_say_it() {
         const HOUR: u64 = 3600;

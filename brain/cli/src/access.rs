@@ -668,7 +668,7 @@ mod tests {
             (
                 Some(Answer::ok(r#"{"data": []}"#)),
                 "reachable at URL (no model)",
-                "which has no model at URL. Load one that takes pictures.",
+                "which has no model at URL. To get one that takes pictures, type vllm serve <model>.",
             ),
             (None, "not running (URL)", is_away),
         ] {

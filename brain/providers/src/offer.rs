@@ -288,8 +288,13 @@ mod tests {
             ),
             // Somebody is there, and has no list.
             ("vllm", Err(NoList::Status(404)), None),
-            ("vllm", Ok(&[][..]), blind("vLLM", None)),
-            ("vllm", Ok(&[("reads", Some(false))]), blind("vLLM", None)),
+            ("vllm", Ok(&[][..]), blind("vLLM", Some("vllm serve <model>".into()))),
+            ("lmstudio", Ok(&[][..]), blind("LM Studio", None)),
+            (
+                "vllm",
+                Ok(&[("reads", Some(false))]),
+                blind("vLLM", Some("vllm serve <model>".into())),
+            ),
             ("vllm", Ok(&[("reads", Some(false)), ("who-knows", None)]), None),
             // The list of an older Ollama says nothing, and their names do.
             ("ollama", Ok(&[("llama3:8b", None)]), blind("Ollama", get.clone())),
