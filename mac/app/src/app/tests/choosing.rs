@@ -175,3 +175,32 @@ async fn whoever_has_just_answered_lacks_nothing_any_more() {
     assert_eq!((now.provider.id, now.can, now.missing), ("chatgpt", true, None));
     assert_eq!(view.problem, None);
 }
+
+/// In 0.5.10 one wrote another model into the file by hand, and nobody but Claude could talk. They press the key that is
+/// lit already, and it writes that model down for Live as well.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn whoever_thinks_already_hears_them_from_the_press_on() {
+    let mut world = World::live();
+    world.settings.model = None;
+    world.set("provider = 'ollama:qwen3-vl:4b'");
+    let there = ["claude-code", "ollama"].map(|vendor| provider(vendor, None));
+    world.brains.providers.replace(there.into());
+    world.start();
+    let view = world
+        .until(|view| view.live_waits.is_some() && view.thinker.is_some())
+        .await;
+    let now = view.thinker.unwrap();
+    assert_eq!((now.provider.id, &*now.model, now.can), ("ollama", "qwen3-vl:4b", true));
+    let same = Pick {
+        model: now.model,
+        address: now.address,
+        ..Pick::of(now.provider)
+    };
+    world.wish(Wish::Take(same)).await;
+    // The program writes it down.
+    world.set("provider = 'ollama:qwen3-vl:4b'\nlive_provider = 'ollama:qwen3-vl:4b'");
+    world.answers(Ok(())).await;
+    settle().await;
+    // And not at the next start of the app, when nobody presses anything.
+    assert_eq!((world.view().live_waits, world.sound.is_open()), (None, true));
+}

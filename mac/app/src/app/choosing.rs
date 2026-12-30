@@ -2,6 +2,7 @@
 //! before goes on until somebody else has said a word.
 
 use dardo_kernel::config::{is_loopback_url, split_spec};
+use dardo_kernel::egress::is_off;
 use dardo_kernel::recipient::recipients;
 use dardo_providers::{Pick, Provider, Trouble, find};
 use futures_util::stream::once;
@@ -74,12 +75,18 @@ impl App {
         self.errands.start(Errand::Take, once(news));
     }
 
-    /// They have pressed the key of whoever thinks, to see whether that one still can.
+    /// They have pressed the key of whoever thinks, to see whether that one still can. Where nobody talks with them yet,
+    /// that one does from then on, and has to begin again for it.
     fn thinks_already(&self, pick: &Pick) -> bool {
         let is_it = |now: &Thinks| {
             now.can && now.provider.id == pick.provider.id && now.model == pick.model && now.address == pick.address
         };
-        pick.key.is_empty() && self.view.problem.is_none() && self.who_thinks().as_ref().is_some_and(is_it)
+        let talks = self
+            .thinker
+            .as_ref()
+            .is_some_and(|thinker| !is_off(&thinker.config.live_provider));
+        let is_as_before = pick.key.is_empty() && self.view.problem.is_none() && talks;
+        is_as_before && self.who_thinks().as_ref().is_some_and(is_it)
     }
 
     /// Whoever is still asked for a word need not say it.
