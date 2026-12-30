@@ -322,3 +322,79 @@ fn is_cut(listen: &Listen) -> bool {
     let (style, lines) = laid(listen);
     lines.iter().any(|line| wide(line, style) > ROOM)
 }
+
+#[cfg(test)]
+mod tests {
+    use dardo_app::View;
+    use dardo_language::Written;
+
+    use super::*;
+    use crate::own::Own;
+    use crate::page::Kind;
+    use crate::pages::voice;
+    use crate::testing::samples::{ready, with_keys};
+
+    /// Both, as the page has them.
+    fn cards(view: &View, language: Written) -> Vec<Listen> {
+        let view = View {
+            shown_in: Some(language),
+            ..view.clone()
+        };
+        let page = voice::page(&view, &Own::default());
+        let Kind::Listens { ways, .. } = &page.0[0].controls[0].kind else {
+            panic!("no cards");
+        };
+        ways.clone()
+    }
+
+    #[test]
+    fn with_control_alone_one_line_is_enough_in_every_language() {
+        for language in Written::all() {
+            for listen in cards(&ready(), language) {
+                let (style, lines) = laid(&listen);
+                assert_eq!(
+                    (style, lines.len()),
+                    (Style::Body, 1),
+                    "{}: {listen:?}",
+                    language.code()
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn with_more_keys_the_words_are_smaller_or_go_on_and_all_of_them_are_there() {
+        let mut sizes = [0; 3];
+        for language in Written::all() {
+            for keys in [
+                "control+option+space",
+                "control+option+shift+cmd+space",
+                "control+option+shift+cmd+brightnessdown",
+            ] {
+                for listen in cards(&with_keys(keys), language) {
+                    let (style, lines) = laid(&listen);
+                    let says = format!("{} {keys}: {lines:?}", language.code());
+                    assert!(lines.len() < 3 && !is_cut(&listen), "{says}");
+                    let has_keys = |line: &&Vec<Piece>| line.iter().any(|piece| matches!(piece, Piece::Keys(_)));
+                    assert_eq!(
+                        lines.iter().filter(has_keys).count(),
+                        usize::from(listen.keys.is_some()),
+                        "{says}"
+                    );
+                    let said = lines.iter().flatten().filter_map(|piece| match piece {
+                        Piece::Words(words) => Some(&**words),
+                        Piece::Keys(_) => None,
+                    });
+                    let does: Vec<_> = listen.does.iter().flat_map(|part| part.split_whitespace()).collect();
+                    let said: Vec<_> = said.flat_map(str::split_whitespace).collect();
+                    assert_eq!(said, does, "{says}");
+                    sizes[if style == Style::Body { 0 } else { lines.len() }] += 1;
+                }
+            }
+        }
+        assert!(
+            sizes.iter().all(|size| *size > 0),
+            "each of the three is needed: {sizes:?}"
+        );
+    }
+}
