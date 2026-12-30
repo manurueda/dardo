@@ -174,6 +174,7 @@ pub fn unknown(vendor: &str) -> ConfigError {
 mod tests {
     use super::*;
     use crate::testing::{env, events, lines, reply_to, sent};
+    use crate::manners::ROOM;
     use dardo_http::testing::{Answer, StubServer};
     use dardo_kernel::StreamTiming;
     use dardo_kernel::config::Sources;
@@ -314,7 +315,8 @@ mod tests {
                 ])
             };
             for asked in asked_twice("openai:m", settings, vec![ok(), ok()]).await {
-                assert_eq!(asked["max_output_tokens"], most, "{settings}");
+                // Beside what it thinks.
+                assert_eq!(asked["max_output_tokens"], most + ROOM, "{settings}");
             }
         }
     }
