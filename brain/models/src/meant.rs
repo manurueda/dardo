@@ -687,7 +687,11 @@ mod tests {
                 "Too many requests. Your requests are being throttled due to system capacity limits.",
                 Meant::Busy,
             ),
-            (429, "Too many ask at once. (model_rate_limit_exceeded_error)", Meant::Busy),
+            (
+                429,
+                "Too many ask at once. (model_rate_limit_exceeded_error)",
+                Meant::Busy,
+            ),
             (413, "The body is too large. (request_too_large)", Meant::Room),
             (
                 429,
@@ -782,9 +786,8 @@ mod tests {
             ),
         ] {
             let name = find(id).unwrap().name;
-            let says = format!(
-                "“m” needs more memory than {name} has free. Close other programs, or take a smaller model."
-            );
+            let says =
+                format!("“m” needs more memory than {name} has free. Close other programs, or take a smaller model.");
             assert_eq!(told(id, code, said), says);
         }
         // The user can do nothing about the memory of a company.

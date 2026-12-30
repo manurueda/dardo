@@ -72,7 +72,9 @@ async fn answers(provider: &Provider, model: &dyn Model, choose_in: Where) -> Re
             let said = why.to_string();
             // Whoever runs it can mend what its words say. It would never have been less busy.
             let has_failed = provider.is_their_own() && matches!(why.cause, Cause::Status { code: 500, .. });
-            let trouble = why.trouble().filter(|trouble| !(has_failed && matches!(trouble, Trouble::Busy { .. })));
+            let trouble = why
+                .trouble()
+                .filter(|trouble| !(has_failed && matches!(trouble, Trouble::Busy { .. })));
             Err(trouble.cloned().unwrap_or(Trouble::Odd { of, said }))
         }
         Err(_) => Err(Trouble::Slow {
