@@ -170,6 +170,35 @@ async fn nobody_pays_with_a_button() {
     }
 }
 
+/// It is paid, as far as anybody knows, and then something else of the same order does not work.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_is_paid_is_not_paid_again_by_a_button() {
+    let failed = "failed \"No encuentro el recibo.\" \"Buscar: nada\" \"or again\"";
+    for (pays, came, already) in [
+        (false, "paid\n", "It is paid already"),
+        (true, "paid\n", "It is paid already"),
+        (true, "", "Something was pressed to pay for it already"),
+    ] {
+        let then = format!("{came}{failed}");
+        // Of a payment that is open the model hears first that it may be paid. Then it writes the line again.
+        let replies = [CLICKS, &*then, CLICKS, CLICKS, "DONE Pagado."];
+        let (world, model) = paid::with_claude(json!({"pays": pays}), replies);
+        shows(&world, "Pagar 41,20 €");
+        world.types("paga la factura y busca el recibo", false).await;
+        super::pays::clicks_yes(&world).await;
+        sleep(Duration::from_secs(20)).await;
+        let once = world.app.lines();
+        assert_eq!(once.len(), 1, "{pays}: {once:?}");
+        world.presses(0).await;
+        let told = model.prompt(2);
+        assert!(told.contains(already), "{pays}: {told}");
+        // Nobody counts down to it, whatever the settings say.
+        sleep(Duration::from_secs(60)).await;
+        assert!(matches!(world.waits(), Some((_, false))), "{pays}, {already}: {:?}", world.waits());
+        assert_eq!(world.app.lines(), once, "{pays}, {already}");
+    }
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_model_writes_no_button_that_goes_further_than_they_did() {
     for way in [

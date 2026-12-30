@@ -64,8 +64,9 @@ Dardo sees them, too, and changes a setting when you name it: “turn off Live i
   what it opened.
 - **A card** says what is the matter when something did not work, and offers up to two ways to go
   on, such as “Another file” or “Repeat”. Press one, or say it. Either way Dardo asks you before the
-  same things as the first time. The flag reports it, with what Dardo had tried, and the red sign
-  takes the card away. It also comes when Dardo itself cannot begin, and goes away once it can.
+  same things as the first time, and if something was sent, deleted or paid by then, before all that
+  it can ask about. The flag reports it, with what Dardo had tried, and the red sign takes the card
+  away. It also comes when Dardo itself cannot begin, and goes away once it can.
   When you say no to a question nothing went wrong, so there is a line and no card.
 - **What's new** in a newer version is in the middle of the screen once you pause: a few things,
   and what to say to try each. What you have tried is crossed off, and after a minute all of it

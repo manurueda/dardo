@@ -135,6 +135,7 @@ impl Verdict {
         let all = [
             (Effect::Sends, self.sends || self.does_send() && !is_looked_for()),
             (Effect::Deletes, self.does.as_ref().is_some_and(deletes)),
+            (Effect::Pays, self.pays),
         ];
         all.into_iter()
             .filter_map(|(effect, is_it)| is_it.then_some(effect))
@@ -370,6 +371,11 @@ mod tests {
             let those: Vec<Effect> = verdict.for_good().into_iter().collect();
             assert_eq!(those, for_good.then_some(does).into_iter().collect::<Vec<_>>(), "{name}");
         }
+        let pays = Verdict {
+            pays: true,
+            ..Verdict::allow("")
+        };
+        assert_eq!(pays.for_good(), [Effect::Pays].into());
     }
 
     #[test]

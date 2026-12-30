@@ -46,9 +46,15 @@ const MAX_DRAWING_NEWS: usize = 4;
 const AGAIN: &str = "This was stopped in the middle, for something else that the user asked for.";
 pub const NOT_TWICE: &str = "Part of it may be done: look, and do nothing twice.";
 
-/// What a press has to know of what was `done` before, so that it is not done a second time.
-fn already(done: &Effects) -> String {
+/// What the model has to know of a press when this was `done` before, so that it is not done twice. `is_open`: nobody
+/// knows what came of the payment.
+fn already(done: &Effects, is_open: bool) -> String {
+    let paid = match is_open {
+        true => " Something was pressed to pay for it already: look what came of that, before you pay anything.",
+        false => " It is paid already: pay nothing for it again.",
+    };
     let says = [
+        (Effect::Pays, paid),
         (Effect::Sends, " Something went out for it already: look what, before you send anything."),
         (Effect::Deletes, " Something was deleted for it already: look what, before you delete anything."),
     ];
@@ -259,7 +265,7 @@ impl Planning {
         });
         let done = if is_pressed { asked.is_pressed() } else { Effects::new() };
         self.hint
-            .replace(wanted.hint.map(|hint| (task, hint + &already(&done))));
+            .replace(wanted.hint.map(|hint| (task, hint + &already(&done, asked.was_pressed()))));
         self.aside.borrow_mut().retain(|it, _| *it != task && is_new);
         self.asked.replace(Rc::downgrade(&asked));
         let turn = Rc::new(turn);
