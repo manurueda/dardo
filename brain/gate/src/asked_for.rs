@@ -28,6 +28,7 @@ use crate::misread::speaks_of_what_is_kept;
 use crate::past::as_order;
 use crate::reading::normalize;
 use crate::refused::refused_in;
+use crate::reply::besides_a_yes;
 use crate::rows;
 use crate::several::says_not_elsewhere;
 use crate::spoken::{any_name_of, begins, pattern, plain, whole, word};
@@ -491,6 +492,29 @@ impl AskedFor {
         let (now, later) = (&self.wants, AskedFor::in_words(words).wants);
         let is_no_more = later.effects.is_subset(&now.effects) && (now.by_return || !later.by_return);
         self.is_theirs && is_no_more && later.itself.is_empty()
+    }
+
+    /// The same request once more, for a button under what did not work: made of what they said for it, without their
+    /// answers. A yes was to a question that is gone, and a press is none. `None`: they did not ask for it themselves.
+    pub fn once_more(&self) -> Option<AskedFor> {
+        if !self.is_theirs || self.program.is_some() || self.is_by_itself {
+            return None;
+        }
+        let mut said = self.heard.lines();
+        // "Send it" can be all that they want. Behind something else it is an answer.
+        let first = said.next().filter(|words| !approves(words)).map(String::from);
+        let since = said.map(|words| besides_a_yes(words).unwrap_or_else(|| words.into()));
+        let words: Vec<String> = first
+            .into_iter()
+            .chain(since)
+            .filter(|words| !words.is_empty())
+            .collect();
+        Some(AskedFor::in_words(&words.join("\n")).told_in(self.tongue))
+    }
+
+    /// All that they said for it, each time on a line of its own.
+    pub fn words(&self) -> &str {
+        &self.heard
     }
 
     /// All that they said for it, in small letters without accents. Of what another program wants it is
