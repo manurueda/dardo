@@ -1,3 +1,4 @@
+use std::iter::{once, repeat_n};
 use std::time::Duration;
 
 use dardo_kernel::decider::{NOT_SHOWN, NOTHING_TO_SEE, SHOWN, shown, step_done};
@@ -22,6 +23,7 @@ use crate::settings::Settings;
 use crate::story::Ended;
 use crate::testing::{World, frame_at, screen, settings};
 
+const NOT_HERE: &str = "FOR THE RED ROUND";
 const CLICK: &str = "click 10 10\n";
 const DONE: &str = "done \"it is open\"\n";
 
@@ -79,6 +81,36 @@ async fn a_task_in_one_turn() {
         prompt.starts_with("Task: open Notes\n") && prompt.contains("remember this"),
         "{prompt}"
     );
+}
+
+/// "Tell me when the download is done", where nothing looks again by itself: the model was asked anew every ten seconds
+/// until somebody stopped it. A page may take its time.
+#[tokio::test(start_paused = true)]
+async fn what_takes_minutes_is_not_waited_for_in_circles() {
+    let patient = || {
+        World::new(Settings {
+            max_turns: 99,
+            max_time: Duration::from_secs(9999),
+            ..settings()
+        })
+    };
+    let waits = |times| repeat_n("wait 10000\n", times);
+    let ended = run(patient(), once(CLICK).chain(waits(40))).await;
+    assert_eq!(ended.outcome, Outcome::Blocked(Obstacle::NeverComes));
+    assert_eq!(ended.model.turns(), 7);
+    let is_told = |n: &usize| ended.prompt(*n).contains(NOT_HERE);
+    assert_eq!((1..=7).filter(is_told).collect::<Vec<_>>(), [4], "once");
+    // It says something each time, or looks closer.
+    for beside in ["say \"Not yet.\"", "inspect 0 0 100 100"] {
+        let turn = format!("{beside}\nwait 10000\n");
+        let ended = run(patient(), once(CLICK).chain(repeat_n(&*turn, 40))).await;
+        assert_eq!(ended.model.turns(), 7, "{beside}");
+    }
+    // Short ones are no better: each of them is a question to the model.
+    let ended = run(patient(), once(CLICK).chain(repeat_n("wait 300\n", 40))).await;
+    assert_eq!(ended.model.turns(), 13);
+    let slow = once(CLICK).chain(waits(4)).chain([CLICK]).chain(waits(4)).chain([DONE]);
+    assert_eq!(run(patient(), slow).await.outcome, done("it is open"));
 }
 
 /// As it stands in `done "summary"`, which it was told.

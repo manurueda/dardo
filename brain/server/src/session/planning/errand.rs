@@ -826,12 +826,19 @@ mod tests {
         assert!(!world.place.floor.is_busy());
     }
 
+    /// One app alone behind their windows, and a mode in which nothing is done.
     #[tokio::test(flavor = "local", start_paused = true)]
     async fn the_planner_keeps_what_is_not_for_an_errand() {
-        for mode in ["background", "guide"] {
-            let (world, model) = world(mode, ["DONE"]);
+        for terms in [
+            json!({"mode": "background", "target_app": "Notes"}),
+            json!({"mode": "guide"}),
+            json!({"mode": "dry-run"}),
+        ] {
+            let (world, _) = World::planning(terms.clone(), [""; 0]);
+            let model = ScriptedModel::new(["DONE"]);
+            world.services.kept.replace(Some(model.clone()));
             ask(&world, typed("tidy up")).await;
-            assert_eq!(model.turns(), 0, "{mode}");
+            assert_eq!(model.turns(), 0, "{terms}");
             assert_eq!(world.services.asked.borrow()[0], "claude-code:m");
         }
     }

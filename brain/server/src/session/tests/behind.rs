@@ -1,6 +1,8 @@
 //! Dardo works in the chat, behind the windows of the user: they have the editor in front.
 
+use dardo_gate::AskedFor;
 use dardo_planner::alone;
+use dardo_protocol::Origin;
 use futures_util::future::join3;
 use tokio::time::Instant;
 
@@ -25,7 +27,8 @@ async fn in_the_chat(more: Value, lines: &[&str]) -> (World, Rc<ScriptedModel>) 
     (world, model)
 }
 
-/// Where the chat lies they see a window of the editor, and who only hears the question sees nothing at all.
+/// Where the chat lies they see a window of the editor, and who only hears the question sees nothing at all. The same
+/// lines wait for them whoever writes them: a model step by step, or one that writes the whole way at once.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_question_says_which_app_it_is_about() {
     for (line, there, asks) in [
@@ -33,10 +36,18 @@ async fn a_question_says_which_app_it_is_about() {
         ("press cmd+w\n", None, "Close the window in “Chat”?"),
         ("click 10 10\n", Some("Delete"), "Delete it in “Chat”?"),
     ] {
-        let (world, _) = in_the_chat(json!({}), &[line, "done \"ok\"\n"]).await;
-        world.app.there.replace(there.map(|name| named("AXButton", name)));
-        world.types("tidy up", false).await;
-        assert_eq!(world.app.values("confirm.request", "summary"), [asks]);
+        for is_kept in [false, true] {
+            let (world, model) = in_the_chat(json!({}), &[line, "done \"ok\"\n"]).await;
+            world.services.kept.replace(is_kept.then_some(model));
+            world.app.there.replace(there.map(|name| named("AXButton", name)));
+            world.types("tidy up", false).await;
+            assert_eq!(
+                world.app.values("confirm.request", "summary"),
+                [asks],
+                "{line}: {is_kept}"
+            );
+            assert!(world.app.lines().is_empty(), "{line}: {is_kept}");
+        }
     }
 }
 
@@ -45,9 +56,15 @@ async fn a_question_says_which_app_it_is_about() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_message_is_asked_about_whatever_they_have_in_front() {
     let mut asked = vec![];
-    for front in ["Editor", "Terminal"] {
+    for (front, is_kept) in [
+        ("Editor", false),
+        ("Terminal", false),
+        ("Editor", true),
+        ("Terminal", true),
+    ] {
         let lines = ["type \"hello\"\npress return\ndone \"sent\"\n"];
-        let (world, _) = in_the_chat(json!({"sends": false}), &lines).await;
+        let (world, model) = in_the_chat(json!({"sends": false}), &lines).await;
+        world.services.kept.replace(is_kept.then_some(model));
         let mut reported = at_work(json!({"app": "Chat"}));
         reported["frontmost_app"] = json!(front);
         world.say("client.state", reported).await;
@@ -55,7 +72,69 @@ async fn a_message_is_asked_about_whatever_they_have_in_front() {
         sleep(Duration::from_secs(5)).await;
         asked.push((world.app.values("confirm.request", "summary"), world.app.lines()));
     }
-    assert_eq!(asked[0], asked[1]);
+    assert!(!asked[0].0.is_empty(), "{asked:?}");
+    asked.dedup();
+    assert_eq!(asked.len(), 1, "{asked:?}");
+}
+
+/// In writing, with the keys held, and by another program: as in front of them, by a model that writes the whole way at
+/// once and is told where it works. In one app alone it is one step after the other.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_ask_for_there_is_done_as_it_is_in_front_of_them() {
+    let writes = "press cmd+n\ntype \"Hello\"\nDONE Written.";
+    for (more, is_at_once) in [(json!({}), true), (json!({"target_app": "Chat"}), false)] {
+        for spoken in [Some(false), Some(true), None] {
+            let (world, planner) = in_the_chat(more.clone(), &["press tab\ndone \"looked\"\n"]).await;
+            let kept = ScriptedModel::new([writes]);
+            world.services.kept.replace(Some(kept.clone()));
+            world.app.show_screen();
+            match spoken {
+                Some(spoken) => world.types("tidy up the chat", spoken).await,
+                None => {
+                    let wanted = Wanted {
+                        asked: Some(AskedFor::by_a_program("Claude Code")),
+                        ..Wanted::new("tidy up the chat", Origin::Model)
+                    };
+                    world.session.planning.start(wanted).unwrap().work.await.unwrap();
+                }
+            }
+            let way = format!("{more} {spoken:?}");
+            assert_eq!(
+                (kept.turns(), planner.turns()),
+                if is_at_once { (1, 0) } else { (0, 1) },
+                "{way}"
+            );
+            if is_at_once {
+                assert_eq!(world.app.lines(), ["press cmd+n", "type \"Hello\""], "{way}");
+                let told = kept.prompt(0);
+                assert!(told.contains("[Dardo note] Background is on"), "{way}: {told}");
+                assert!(
+                    told.contains("The user has \"Editor\" in front of them."),
+                    "{way}: {told}"
+                );
+            }
+        }
+    }
+}
+
+/// "Look every minute", and "leave that about every minute".
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_goes_on_by_itself_begins_and_ends_there_too() {
+    let begins = "every 60 look \"See whether the plan says carrot\" until \"The plan says carrot\"\nDONE I look.";
+    let kept = ScriptedModel::new([begins, "repeat r_1 stop\nDONE No more."]);
+    let (world, planner) = in_the_chat(json!({}), &[]).await;
+    world.services.kept.replace(Some(kept.clone()));
+    world.app.show_screen();
+    let goes_on = || world.services.repeats.read(|all| all.all().len());
+    for (says, are) in [
+        ("look every minute whether the plan says carrot, and tell me", 1),
+        ("no more of that about every minute", 0),
+    ] {
+        world.types(says, false).await;
+        assert_eq!(goes_on(), are, "{says}");
+    }
+    assert_eq!((kept.turns(), planner.turns()), (2, 0));
+    assert!(world.app.heard("error").is_empty());
 }
 
 /// They mean the button that they see. A task that worked in the chat has made room for this, and the pictures are on
@@ -123,35 +202,42 @@ async fn what_they_order_meanwhile_waits_for_a_picture_of_what_they_see() {
     }
 }
 
-/// The same of a task, and a stop does not wait for a picture.
+/// The same of a task, whoever writes its lines, and a stop does not wait for a picture.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_task_begins_with_a_picture_of_what_they_see() {
     let tidies = || json!({"text": "tidy up"});
-    for (after, waits) in [(Some(300), 300), (None, 1000)] {
-        let (world, model) = in_the_chat(json!({}), &["done \"looked\"\n"]).await;
-        let began = Instant::now();
-        let asks = async {
-            while model.turns() == 0 {
-                sleep(Duration::from_millis(1)).await;
-            }
-            assert!(is_about(began, waits), "{waits}: {:?}", began.elapsed());
+    for is_kept in [false, true] {
+        let world_of = async || {
+            let (world, model) = in_the_chat(json!({}), &["done \"looked\"\n"]).await;
+            world.services.kept.replace(is_kept.then(|| model.clone()));
+            (world, model)
         };
-        join3(
-            world.say("input.text.append", tidies()),
-            turns_back(&world, after),
-            asks,
-        )
-        .await;
-        let is_theirs = alone(&model.pictures.borrow()[0]).is_none();
-        assert_eq!(is_theirs, after.is_some());
+        for (after, waits) in [(Some(300), 300), (None, 1000)] {
+            let (world, model) = world_of().await;
+            let began = Instant::now();
+            let asks = async {
+                while model.turns() == 0 {
+                    sleep(Duration::from_millis(1)).await;
+                }
+                assert!(is_about(began, waits), "{is_kept} {waits}: {:?}", began.elapsed());
+            };
+            join3(
+                world.say("input.text.append", tidies()),
+                turns_back(&world, after),
+                asks,
+            )
+            .await;
+            let is_theirs = alone(&model.pictures.borrow()[0]).is_none();
+            assert_eq!(is_theirs, after.is_some(), "{is_kept}");
+        }
+        let (world, model) = world_of().await;
+        world.say("input.text.append", tidies()).await;
+        sleep(Duration::from_millis(200)).await;
+        assert!(world.place.floor.is_busy());
+        let stop = json!({"scope": "escape", "cmd_ids": [], "released": []});
+        world.say("computer.input.nack", stop).await;
+        assert!(!world.place.floor.is_busy() && model.turns() == 0, "{is_kept}");
     }
-    let (world, model) = in_the_chat(json!({}), &["done \"looked\"\n"]).await;
-    world.say("input.text.append", tidies()).await;
-    sleep(Duration::from_millis(200)).await;
-    assert!(world.place.floor.is_busy());
-    let stop = json!({"scope": "escape", "cmd_ids": [], "released": []});
-    world.say("computer.input.nack", stop).await;
-    assert!(!world.place.floor.is_busy() && model.turns() == 0);
 }
 
 /// So long the app says twice a second that it works in the chat. How often it was told that nothing goes on there.

@@ -118,6 +118,25 @@ mod tests {
         assert_eq!(came(&orders[0]), ["press space: ok"]);
     }
 
+    /// The app has forgotten by then where it worked, and no picture shows that question.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn who_goes_on_behind_their_windows_hears_which_app_asks() {
+        let (world, _) = World::planning(json!({"mode": "background"}), [""; 0]);
+        let model = ScriptedModel::new([CLOSED, "open \"Chat\"\npress space\nDONE It is saved."]);
+        world.services.kept.replace(Some(model.clone()));
+        let state = json!({
+            "held": [], "pointer": {"x": 0, "y": 0}, "frontmost_app": "Editor", "works_in": {"app": "Chat"},
+        });
+        world.say("client.state", state).await;
+        let wanted = Wanted::new("close it and save it", Origin::User);
+        world.session.planning.start(wanted).unwrap().work.await.unwrap();
+        asks(&world, 400, "Save the changes?").await;
+        assert_eq!(world.app.lines(), ["press tab", "open \"Chat\"", "press space"]);
+        let told = model.prompt(1);
+        let there = "\"Save the changes?\". It is \"Chat\", behind the user's windows: open it first.";
+        assert!(told.contains(there), "{told}");
+    }
+
     /// Nobody goes on with it. `then`: what happens before the app asks.
     async fn is_over(words: &str, reply: &str, after: u64, then: impl AsyncFn(&World)) {
         let (world, model) = done(words, reply).await;
