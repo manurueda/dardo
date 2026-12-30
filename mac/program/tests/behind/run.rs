@@ -391,12 +391,18 @@ impl World {
         }
     }
 
-    /// The front, the pointer and the keys, and what came to the window that they write in.
+    /// The front, the pointer and the keys, what came to the window that they write in, and what came over it.
     fn lost(&self) -> Vec<String> {
         let mut lost = self.theirs.told();
         let front = self.desk.active();
         if front.as_ref().map(|app| app.pid) != Some(self.theirs.pid()) {
             lost.push(format!("in front is {:?}", front.map(|app| app.name)));
+        }
+        // It can have the front and the keys, and nobody sees it.
+        let windows = self.desk.windows();
+        let mut over = windows.iter().take_while(|window| window.pid != self.theirs.pid());
+        if let Some(window) = over.find(|window| window.is_ordinary()) {
+            lost.push(format!("over it lies a window of {:?}", window.owner));
         }
         if self.desk.pointer() != self.before.0 {
             lost.push(format!("the pointer is at {:?}", self.desk.pointer()));
