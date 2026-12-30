@@ -707,6 +707,20 @@ mod tests {
         }
     }
 
+    /// TextGen takes the question all the same, and hangs up without a word.
+    #[tokio::test]
+    async fn whoever_hangs_up_because_it_has_no_model_is_said_to_have_none() {
+        let none = || Answer::models(&[]);
+        let server = StubServer::start([Answer::ok("").breaks_off(), none(), none()]);
+        let (said, file) = used("textgen:m", Some(&server.url("/v1")), &[]).await;
+        let state = said.unwrap()[2].clone();
+        assert!(
+            state.starts_with("It runs on TextGen, which has no model at "),
+            "{state}"
+        );
+        assert!(file.contains("textgen:m"), "{file}");
+    }
+
     fn wants_one() -> Answer {
         Answer::status(401, r#"{"error": "a key is missing"}"#)
     }
