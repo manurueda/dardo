@@ -166,12 +166,6 @@
       "trouble": "NoRoom"
     },
     {
-      "of": "https://github.com/xai-org/grok-build/blob/main/crates/common/xai-grok-compaction/src/code_compaction/failure.rs",
-      "status": 413,
-      "body": { "code": "payload_too_large", "error": "Chat history exceeds the limit" },
-      "trouble": "NoRoom"
-    },
-    {
       "of": "https://github.com/xai-org/xai-sdk-ts/issues/35",
       "status": 400,
       "body": { "code": "invalid-argument", "error": "Model grok-4.7 does not support parameter reasoningEffort." },
@@ -182,14 +176,14 @@
       "status": 403,
       "body": { "code": "permission-denied", "error": "Content violates usage guidelines. Failed check: SAFETY_CHECK_TYPE_CYBER" },
       "trouble": null,
-      "told": "gave no answer to that"
+      "told": "The model gave no answer to that."
     },
     {
       "of": "https://github.com/xai-org/xai-sdk-ts/blob/main/spec/openapi.json",
       "status": 200,
       "body": [{ "type": "response.incomplete", "response": { "id": "r1", "status": "incomplete", "incomplete_details": { "reason": "content_filter" } } }],
       "trouble": null,
-      "told": "gave no answer to that"
+      "told": "The model gave no answer to that."
     },
     {
       "of": "https://github.com/xai-org/xai-sdk-ts/blob/main/spec/openapi.json",

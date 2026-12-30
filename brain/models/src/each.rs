@@ -114,8 +114,8 @@ struct Refusal {
     headers: BTreeMap<String, String>,
     /// A text goes as it stands. A list with the status 200 is a stream, as in `answers`.
     body: Value,
-    /// What the user is told. None: nothing that they could mend, and `told` has a part of
-    /// what they read.
+    /// What the user is told. None: nothing that they could mend, and `told` has how the
+    /// sentence begins that they read.
     trouble: Option<String>,
     told: Option<String>,
     /// In seconds.
@@ -449,11 +449,11 @@ impl<'a> Try<'a> {
             None
         };
         notes.same(&format!("{name}: how long to wait"), &wait, &refusal.wait);
-        let part = refusal.told.as_deref();
-        let has_part = part.map_or(refusal.trouble.is_some(), |part| told.contains(part));
+        let begins = refusal.told.as_deref();
+        let is_so = begins.map_or(refusal.trouble.is_some(), |begins| told.starts_with(begins));
         notes.holds(
-            has_part,
-            format!("{name}: they read {told:?}, and its file has {part:?}"),
+            is_so,
+            format!("{name}: they read {told:?}, and its file has {begins:?}"),
         );
         notes.tried.push(format!("{}: {told}", refusal.status));
     }
