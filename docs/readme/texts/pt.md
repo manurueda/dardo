@@ -595,7 +595,7 @@ Os limites dele
 ## bad.text
 **Ele erra, e erra com o seu mouse.** No nosso próprio teste ele acertou 27 de 30 tarefas faladas.
 
-**Ele foi feito para funcionar com o Claude.** Tudo o que você viu acima foi feito com o Claude, e o que você pede conta para os limites do seu plano. [Outro modelo](#models) pode pensar no lugar dele, mas até agora os outros só foram testados com um servidor simulado. Um modelo pequeno, em um computador sem placa de vídeo, não terminou nenhum dos cinco pedidos falados do teste.
+**Ele foi feito para funcionar com o Claude.** Tudo o que você viu acima foi feito com o Claude, e o que você pede conta para os limites do seu plano. [Outro modelo](#models) pode pensar no lugar dele, mas nenhum foi testado ainda com uma conta ou uma chave de verdade. Um modelo local pequeno, em um computador sem placa de vídeo, terminou um pedido de três passos e nenhum dos outros cinco.
 
 **Você só pode falar com ele.** Não há onde digitar. No Windows e no Linux é o contrário.
 

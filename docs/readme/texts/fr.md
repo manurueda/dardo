@@ -595,7 +595,7 @@ Ses limites
 ## bad.text
 **Il fait des erreurs, et il les fait avec votre souris.** Dans notre propre test, il a réussi 27 demandes orales sur 30.
 
-**Il est fait pour Claude.** Tout ce que vous avez vu plus haut a été fait avec Claude, et ce que vous demandez compte dans les limites de votre abonnement. [Un autre modèle](#models) peut réfléchir à sa place, mais jusqu’ici, les autres n’ont été essayés qu’avec un serveur simulé. Un petit modèle, sur un ordinateur sans carte graphique, n’est allé au bout d’aucune des cinq demandes orales du test.
+**Il est fait pour Claude.** Tout ce que vous avez vu plus haut a été fait avec Claude, et ce que vous demandez compte dans les limites de votre abonnement. [Un autre modèle](#models) peut réfléchir à sa place, mais aucun n’a encore été essayé avec un vrai compte ou une vraie clé. Un petit modèle local, sur un ordinateur sans carte graphique, a réussi une demande en trois étapes et aucune des cinq autres.
 
 **Vous pouvez seulement lui parler.** Il n’y a pas d’endroit où écrire. Sous Windows et Linux, c’est l’inverse.
 

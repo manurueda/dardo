@@ -171,7 +171,7 @@ Dalla tua ultima parola fino a quando dice che è fatto. Su pagine nostre: nessu
 
 **Fa errori, e li fa con il tuo mouse.** Nella nostra prova gli sono riuscite 27 richieste a voce su 30.
 
-**È fatto per Claude.** Tutto quello che hai visto qui sopra è stato fatto con Claude, e quello che chiedi pesa sui limiti del tuo abbonamento. Al suo posto può pensare [un altro modello](#models), ma finora gli altri sono stati provati solo con un server simulato. Uno piccolo, su un computer senza scheda grafica, non ha portato a termine nessuna delle cinque richieste a voce della prova.
+**È fatto per Claude.** Tutto quello che hai visto qui sopra è stato fatto con Claude, e quello che chiedi pesa sui limiti del tuo abbonamento. Al suo posto può pensare [un altro modello](#models), ma nessuno è stato ancora provato con un vero account o una vera chiave. Un piccolo modello locale, su un computer senza scheda grafica, ha portato a termine una richiesta in tre passi e nessuna delle altre cinque.
 
 **Puoi soltanto parlargli.** Non c’è un posto dove scrivere. Su Windows e Linux è il contrario.
 

@@ -595,7 +595,7 @@ Seine Grenzen
 ## bad.text
 **Dardo macht Fehler, und er macht sie mit deiner Maus.** In unserem eigenen Test hat er 27 von 30 gesprochenen Aufgaben richtig erledigt.
 
-**Er ist für Claude gemacht.** Was du oben gesehen hast, hat er alles mit Claude gemacht, und worum du ihn bittest, wird auf die Limits deines Abos angerechnet. Das Denken kann auch [ein anderes Modell](#models) übernehmen, aber bisher wurde jedes nur mit einem simulierten Server ausprobiert. Ein kleines auf einem Rechner ohne Grafikkarte hat keinen von fünf gesprochenen Aufträgen zu Ende gebracht.
+**Er ist für Claude gemacht.** Was du oben gesehen hast, hat er alles mit Claude gemacht, und worum du ihn bittest, wird auf die Limits deines Abos angerechnet. Das Denken kann auch [ein anderes Modell](#models) übernehmen, aber mit einem echten Konto oder Schlüssel wurde noch keins ausprobiert. Ein kleines eigenes Modell auf einem Rechner ohne Grafikkarte hat einen Auftrag mit drei Schritten geschafft und keinen von fünf anderen.
 
 **Du kannst nur mit ihm reden.** Ein Feld zum Tippen gibt es nicht. Unter Windows und Linux ist es umgekehrt.
 
