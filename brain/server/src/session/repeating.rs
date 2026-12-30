@@ -197,7 +197,7 @@ impl<T: Fn() -> Option<Rc<Turn>>> Asks<'_, T> {
             repeats.change(|all| all.asks_each_time(&begun.id));
             Ok(format!("{begun}, and Dardo asks them before each message of it"))
         };
-        if asks_first || AskedFor::in_words(deed(&wish)).may_cost() || is_a_terminal(place, app).await {
+        if asks_first || AskedFor::in_words(deed(&wish)).orders_to_pay() || is_a_terminal(place, app).await {
             return asks_each(wish, message);
         }
         // The same line once more, or with another number of theirs in it: that is no message more.

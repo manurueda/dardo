@@ -10,23 +10,22 @@ pub(crate) const SIGNS: &[&str] = &[
     "visa|master ?card|maestro|amex|american express|diners|union ?pay|girocard|klarna|afterpay|clearpay|sofort",
     // English
     "prices?|fares?|fees?|cart|basket|bag|trolley|check ?out|sub ?total|amount|coupons?|vouchers?|promo(?:tion(?:al)?)? code",
-    "orders?|bookings?|reservations?|charged|total|billing|cvc|cvv|iban|subscri(?:be|ptions?)|memberships?|premium|\
+    "(?:your|my|the) order|order (?:summary|details|total)|billing|cvc|cvv|iban|subscri(?:be|ptions?)|memberships?|premium|\
      upgrade|free trial|donations?",
     // Spanish
     "precios?|tarifas?|carrito|cesta|bolsa de la compra|importe|monto|cup[oó]n(?:es)?|c[oó]digo (?:promocional|de descuento)|\
-     pedidos?|reservas?|cobraran?|cargo|facturaci[oó]n|suscr[ií]\\w+|suscripci[oó]n(?:es)?|prueba gratis|\
-     donaci[oó]n(?:es)?",
+     (?:tu|su|mi|el|del) pedido|facturaci[oó]n|suscr[ií]\\w+|suscripci[oó]n(?:es)?|prueba gratis|donaci[oó]n(?:es)?",
     // French
-    "prix|tarifs?|panier|montant|sous-total|code promo|bon de r[eé]duction|commandes?|facturation|\
+    "prix|tarifs?|panier|montant|sous-total|code promo|bon de r[eé]duction|(?:votre|ma|la) commande|facturation|\
      abonne(?:z|r|ments?)|essai gratuit",
     // German
-    "preise?|warenkorb|einkaufswagen|kasse|betrag|zwischensumme|gutschein\\w*|bestellung(?:en)?|\
-     buchung(?:en)?|gesamt|abos?|abonn\\w+|probeabo",
+    "preise?|warenkorb|einkaufswagen|kasse|betrag|zwischensumme|gutschein\\w*|(?:ihre|deine|meine) bestellung|abos?|\
+     abonn\\w+|probeabo",
     // Portuguese, Catalan, Italian
     "pre[cç]os?|carrinho|sacola|cupom|cup[aã]o|assinaturas?|assinar|preus?|cistella|prezz[oi]|tariff[ae]|carrello|importo|\
-     buono sconto|abbonament[oi]|abbonati|ordin[ei]|prenotazion[ei]|encomendas?",
+     buono sconto|abbonament[oi]|abbonati",
     // Russian
-    "цен[аыу]|корзин[аеу]|сумма|итого|купон|промокод|подписк[аиу]|подписаться|заказ\\w*|бронировани[ея]|карт[аыу]",
+    "цен[аыу]|корзин[аеу]|сумма|итого|купон|промокод|подписк[аиу]|подписаться|(?:ваш|мой) заказ|карт[аыу]",
     // Dardo understands nobody in the next languages, but a shop can speak them. Dutch, Swedish, Danish, Norwegian, Finnish
     "betal(?:en|ing)|betaal|bestel(?:len|ling)?|afrekenen|winkel(?:wagen|mand)(?:je)?|prij(?:s|zen)|bedrag|koop|kopen",
     "betala?|betalning|köpa?|kjøp|køb|beställ(?:a|ning)?|bestill?(?:ing)?|kassan?|varukorg(?:en)?|kundvagn(?:en)?|\
@@ -55,14 +54,6 @@ pub(crate) const SIGNS_ANYWHERE: &[&str] = &[
     // Thai, Hebrew, Persian, Urdu.
     "ระเงิน|จ่าย|ซื้อ|ตะกร้า|ราคา|תשלום|שלם|קניה|קנייה|קניות|הזמנה|מחיר|پرداخت|خرید|سبد|قیمت|ادائیگی|کارٹ",
 ];
-/// What a button says that stands on the way: "Accept all cookies", "Agree and continue", "Sign in". Without accents.
-pub(crate) const STEPS: &[&str] = &[
-    r"\b(?:cookies?|terms|conditions|terminos|condiciones|termos|bedingungen|all|alles?|tod[oa]s?|tout|tutt[oi])\b",
-    r"\b(?:continue|next|continuar|seguir|siguiente|continuer|suivant|weiter|continua|doorgaan)$",
-    r"\b(?:got it|entendido|compris|verstanden|capito|entendi)$",
-    r"^sign (?:in|up|out|on|off)\b|^(?:принять|да|ок)$",
-];
-
 /// How shops write money beside a number, before it or behind it: "499 Kč", "kr 1 299". With their capitals, for "Try 2 of
 /// 5" is no lira.
 pub(crate) const MONEYS: &str = "AED|ARS|AUD|BGN|BOB|BRL|CAD|CHF|CLP|CNY|COP|CRC|CZK|DKK|DOP|EGP|EUR|GBP|GEL|GTQ|HKD|HUF|\

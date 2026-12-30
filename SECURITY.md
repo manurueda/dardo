@@ -112,18 +112,18 @@ What counts, above all:
   compare the picture. With **Pay** turned on in the settings, what you asked it to pay
   happens after three seconds, or as many as you chose, unless you say anything but a
   yes. With "Ask me" that switch does not count. Dardo knows that something costs money
-  by the words of the button and of the question around it. When you spoke of buying or
-  paying, a price, a basket or a card in sight in that window is enough, and so is a
-  button that says what it agrees to, such as "Confirm pickup" or "Sign", and a window,
-  or a long text in it, that it cannot read to the end. A button that hides that it pays
-  looks like any other when you never spoke of buying, when it has no name, or when it
-  says only "OK", "Accept" or "Continue" and its window shows nothing of that kind: a
-  price that you would have to scroll to is not in sight. What it costs is read from the
-  button and its question, and not from the rest of the page: look at the total
-  yourself. What it writes for you in a chat, a mail or a note, or to a program in a
-  terminal, pays nothing by itself and waits for no yes to money: an agent that reads it
-  there and can pay has to ask you. A command that pays still waits for your yes, and so
-  does a yes that Dardo would give to a program that wants to pay.
+  by the words of the button and of the question around it, and by what you asked for: a
+  button that hides that it pays, in a request that never spoke of money, looks like any
+  other. When you told it of money and did not ask it to pay, as in "where can I buy
+  tickets?", it looks at the window, too. A button that says neither that it agrees to
+  something nor that it orders, sends or signs it goes without that yes there, unless a
+  price, a basket or a card is in sight or Dardo cannot read the window. A price that you
+  would have to scroll to is not in sight. What it costs is read from the button and its
+  question, and not from the rest of the page: look at the total yourself. What it writes
+  for you in a chat, a mail or a note, or to a program in a terminal, pays nothing by
+  itself, and sending it does not either: an agent that reads it there and can pay has to
+  ask you. A command in a terminal can pay, so it waits for that yes once you spoke of
+  money, and so does a yes that Dardo would give to a program that wants to pay.
 - **One yes for what repeats.** "Every 10 minutes ask Marta how it is going" asks you
   once, and then sends while nobody looks. It asks that only where all of the question
   stands on its card. With a message that is too long for it, and with each command in a

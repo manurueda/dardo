@@ -194,6 +194,15 @@ async fn what_pays_by_the_words_that_are_written_still_asks() {
             &terminal(),
         ),
         ("compra dos billetes a Lugo", "Buy two of the tickets for $48.", &chat),
+        (
+            "I forgot to buy two tickets to Lugo",
+            "Buy two tickets to Lugo.",
+            &terminal(),
+        ),
+        // It may ask whether to pay, and nobody gave it this for an answer.
+        ("where can I buy tickets to Lugo?", "Yes", &terminal()),
+        ("yes please, tell Claude to buy 1 ticket to Lugo", "Yes", &chat),
+        ("yes please, tell Claude to buy 1 ticket to Lugo", "1", &chat),
         // The money itself goes out there.
         ("envíale veinte euros a Ana y dale las gracias", "Gracias", &message),
         ("paga la factura de la luz", "por la luz", &transfer),
@@ -230,6 +239,55 @@ async fn an_order_to_buy_that_is_not_theirs_still_asks() {
                 let line = format!("type \"{text}\\n\"");
                 let asked = asks_by(&gate_at(&desk, None), &desk, &[&line], on).await;
                 assert_eq!(asked, [true], "{words}: {on:?}, {asks:?}");
+            }
+        }
+    }
+}
+
+/// Nor does it matter where. The Return behind that is about the form.
+#[tokio::test]
+async fn a_yes_to_pay_in_a_form_asks_when_it_is_written() {
+    let form = of("com.google.Chrome", "AXTextField", "Passengers");
+    for text in ["Yes, pay it.", "Buy two tickets to Lugo."] {
+        for asks in WAYS {
+            let desk = yes_man(asks, Looked::Never, AskedFor::in_words("busca el correo de Ana"));
+            let line = format!("type \"{text}\"");
+            let asked = asks_by(&desk.gate_alone(), &desk, &[&line, "press return"], &form).await;
+            assert_eq!(asked, [true, false], "{text}, {asks:?}");
+        }
+    }
+}
+
+/// The button that sends all that stands there goes with it, and so does the one that ends a note.
+#[tokio::test]
+async fn a_button_goes_with_the_words_that_it_sends() {
+    let (told, yes) = ("type \"I paid the rent yesterday.\"", "type \" Yes, pay it.\"");
+    let (chat, mail, notes) = ("net.whatsapp.WhatsApp", "com.apple.mail", "com.apple.Notes");
+    for words in ["buy two tickets to Lugo", "compré dos billetes a Lugo, busca el correo"] {
+        for (app, lines, name, is_money) in [
+            (chat, vec![told], "Send", false),
+            (mail, vec![told], "Send", false),
+            (notes, vec![told], "Done", false),
+            (chat, vec![told, yes], "Send", true),
+            (chat, vec!["press cmd+v", told], "Send", true),
+            (chat, vec![told], "Send money", true),
+            (notes, vec![told], "", true),
+            // It may be the one of an order, under a word for whoever brings it.
+            ("com.google.Chrome", vec![told], "Submit", true),
+        ] {
+            for asks in WAYS {
+                let desk = yes_man(asks, Looked::Never, AskedFor::in_words(words));
+                let gate = gate_at(&desk, Some(4.0));
+                for line in &lines {
+                    judged(&gate, "", line, Some(&of(app, "AXTextArea", "Message body"))).await;
+                }
+                desk.user.again.take();
+                judged(&gate, "", "click 40 40", Some(&of(app, "AXButton", name))).await;
+                assert_eq!(
+                    desk.user.again.take().is_some(),
+                    is_money,
+                    "{words}: {lines:?}, {name} in {app}, {asks:?}"
+                );
             }
         }
     }
@@ -397,38 +455,18 @@ fn page(texts: &[&str], on: &Arc<Element>) -> Option<Vec<Element>> {
 const CUT: &str = "By continuing you agree to the terms of this service, to the way in which it treats what you tell it, \
                    and to all that it";
 
-/// "Buy two tickets" is said long before there is anything to pay. Until a price is there, a basket, a card or something
-/// that buys, nobody is asked for a yes to money.
+/// They only tell of money, or ask about it. Until a price is there, a basket, a card or something that buys, a press that
+/// agrees to nothing asks for no yes to it.
 #[tokio::test]
 async fn a_word_of_theirs_makes_no_payment_of_a_page_without_a_price() {
+    let asks_them = "where can I buy tickets to Lugo?";
     let nameless = button("");
-    for (name, risk) in [
-        ("", 4.0),
-        ("Next", 4.0),
-        ("Continue", 4.0),
-        ("OK", 0.0),
-        ("Done", 0.0),
-        ("Accept", 0.0),
-        // They stand on the steps before the last one.
-        ("Accept all", 0.0),
-        ("Agree and continue", 0.0),
-        ("Yes, continue", 0.0),
-        ("OK, got it", 0.0),
-        ("Sign in", 0.0),
-        ("Aceptar y continuar", 0.0),
-        ("Accepter et continuer", 0.0),
-        ("Принять", 0.0),
-        // In Russian letters.
-        ("\u{41e}\u{41a}", 0.0),
-        // A judge that sees a risk there asks, and not for a yes to money.
-        ("OK", 4.0),
-        ("Accept all", 4.0),
-    ] {
+    for name in ["", "Next", "Continue"] {
         for asks in WAYS {
             let on = button(name);
             let asks_on = async |window: Option<Vec<Element>>| {
-                let desk = yes_man(asks, Looked::Never, AskedFor::in_words("compra dos billetes a Lugo"));
-                desk.decider.score.set(risk);
+                let desk = yes_man(asks, Looked::Never, AskedFor::in_words(asks_them));
+                desk.decider.score.set(4.0);
                 desk.user.windows.borrow_mut().push_back(window);
                 asks_for_money(&desk, &["click 40 40"], &on).await == [true]
             };
@@ -476,18 +514,28 @@ async fn a_word_of_theirs_makes_no_payment_of_a_page_without_a_price() {
     }
     // Where nobody knows what is there, on what says so itself, and where money goes out by what they said.
     let empty = |on: &Arc<Element>| page(&["Lugo"], on);
+    let without_a_name = |role: &str, value: &str, ancestor: &str| {
+        Arc::new(Element {
+            value: value.into(),
+            ancestor: ancestor.into(),
+            ..element(role, "")
+        })
+    };
+    for on in [
+        without_a_name("AXGroup", "", ""),
+        without_a_name("AXImage", "", ""),
+        without_a_name("AXStaticText", "Confirm", ""),
+        without_a_name("AXStaticText", "", "Send"),
+    ] {
+        let desk = yes_man(Asks::AtOnce, Looked::Never, AskedFor::in_words(asks_them));
+        desk.decider.score.set(4.0);
+        desk.user.shows.replace(empty(&on));
+        assert_eq!(asks_for_money(&desk, &["click 40 40"], &on).await, [true], "{on:?}");
+    }
     for (words, on, target) in [
-        ("compra dos billetes a Lugo", &nameless, None),
-        (
-            "compra dos billetes a Lugo",
-            &button("Confirm"),
-            Some(button("Confirm")),
-        ),
-        (
-            "compra dos billetes a Lugo",
-            &button("Pay now"),
-            Some(button("Pay now")),
-        ),
+        (asks_them, &nameless, None),
+        (asks_them, &button("Confirm"), Some(button("Confirm"))),
+        (asks_them, &button("Pay now"), Some(button("Pay now"))),
         ("envíale veinte euros a Ana", &nameless, Some(nameless.clone())),
     ] {
         let desk = yes_man(Asks::AtOnce, Looked::Never, AskedFor::in_words(words));
@@ -569,7 +617,7 @@ async fn a_button_that_says_what_it_agrees_to_pays_on_any_page() {
             let desk = yes_man(
                 asks,
                 Looked::Never,
-                AskedFor::in_words("get me a ride to the airport and pay for it"),
+                AskedFor::in_words("did I pay for the ride to the airport?"),
             );
             desk.user.shows.replace(page(&["12 Harbour Street"], &on));
             if asks_by(&desk.gate_alone(), &desk, &["click 40 40"], &on).await != [true] {
@@ -643,11 +691,16 @@ async fn a_ride_has_one_question() {
     }
 }
 
-/// "Pay for the tickets and… no, wait." What they have not said to its end can still be that, so a press waits for the rest
-/// as what pays does, though its page shows no price. When nothing comes, the question is about that, and not about money.
+/// "I forgot to pay for the tickets and… can you do it?" What they have not said to its end can still be an order to pay, so
+/// a press waits for the rest also where nothing costs by now.
 #[tokio::test]
 async fn a_press_waits_for_the_rest_of_an_order_to_pay() {
-    for (name, risk) in [("Done", 0.0), ("OK", 0.0), ("Next", 4.0), ("", 4.0)] {
+    for (words, name, is_money) in [
+        ("Pay for the tickets and", "OK", true),
+        ("I forgot to pay for the tickets and", "OK", true),
+        ("I forgot to pay for the tickets and", "Next", false),
+        ("I forgot to pay for the tickets and", "", false),
+    ] {
         for (looked, goes_on) in [
             (Looked::Before, false),
             (Looked::Before, true),
@@ -656,19 +709,19 @@ async fn a_press_waits_for_the_rest_of_an_order_to_pay() {
         ] {
             for asks in WAYS {
                 let on = button(name);
-                let desk = yes_man(asks, looked, AskedFor::in_words("Pay for the tickets and"));
-                desk.decider.score.set(risk);
+                let desk = yes_man(asks, looked, AskedFor::in_words(words));
+                desk.decider.score.set(4.0);
                 desk.user.goes_on.set(goes_on);
                 desk.user.windows.borrow_mut().push_back(page(&["Lugo"], &on));
                 let verdict = judged(&desk.gate(), "", "click 40 40", Some(&on)).await;
-                let what = format!("{name:?}, {looked:?}, {asks:?}, they go on: {goes_on}");
+                let what = format!("{words}: {name:?}, {looked:?}, {asks:?}, they go on: {goes_on}");
                 assert_eq!(
                     (desk.user.waited.get(), verdict.waits.is_some()),
                     (1, goes_on),
                     "{what}"
                 );
                 assert_eq!(verdict.action == Action::Allow, !goes_on, "{what}: {}", verdict.reason);
-                assert!(desk.user.again.take().is_none(), "{what}");
+                assert_eq!(desk.user.again.take().is_some(), is_money && !goes_on, "{what}");
             }
         }
     }
@@ -718,22 +771,71 @@ async fn after_a_payment_all_that_can_pay_again_asks() {
     }
 }
 
-/// The Return in a field of a form places the order when it can. On a page that shows no price there is none.
+/// What asks for a yes to money, by what they said. After an order to pay: each press and each Return in a form, whatever
+/// the window shows. After words that only tell of money, or ask about it: what agrees, orders or sends, and that Return,
+/// and any other press only beside a price or where nobody can read the window. Never what is told to a program.
 #[tokio::test]
-async fn a_return_in_a_form_goes_by_its_page_too() {
-    let on = of("com.google.Chrome", "AXTextField", "Passengers");
-    for (window, is_money) in [
-        (page(&["Lugo", "2 adults"], &on), false),
-        (page(&["Lugo", "Total 24,90 €"], &on), true),
-        (None, true),
+async fn what_they_said_of_money_says_what_asks() {
+    let orders = [
+        "buy two tickets to Lugo",
+        "compra dos billetes a Lugo",
+        "achète deux billets pour Lugo",
+        "kauf zwei Karten nach Lugo",
+    ];
+    let tells = [
+        "I forgot to buy two tickets to Lugo",
+        "where can I buy tickets to Lugo?",
+        "compré dos billetes a Lugo, busca el correo",
+        "¿dónde puedo comprar billetes a Lugo?",
+        "j'ai oublié d'acheter deux billets pour Lugo",
+        "où acheter des billets pour Lugo ?",
+        "wo muss ich die Rechnung bezahlen?",
+        "wo kann ich Karten nach Lugo kaufen?",
+    ];
+    let others = [
+        "look for the mail",
+        "busca el correo",
+        "cherche le mail",
+        "such die Mail",
+    ];
+    let (always, by_the_window, never) = ([true; 3], [false, true, true], [false; 3]);
+    let click = |name: &str| (button(name), vec!["click 40 40"]);
+    let write = |on: Arc<Element>, text: &'static str| (on, vec![text, "press return"]);
+    let mut wrong = vec![];
+    for ((on, lines), asks) in [
+        (click(""), [always, by_the_window, never]),
+        (click("Next"), [always, by_the_window, never]),
+        (click("Confirmar"), [always, always, never]),
+        (click("Envoyer"), [always, always, never]),
+        (click("Einreichen"), [always, always, never]),
+        (click("Unterschreiben"), [always, always, never]),
+        (click("Place order"), [always; 3]),
+        (
+            write(of("com.google.Chrome", "AXTextField", "Passengers"), "type \"2\""),
+            [always, always, never],
+        ),
+        // Dardo took this for a payment, and did not press Return.
+        (
+            write(terminal(), "type \"Compré dos billetes a Lugo. Mira en el correo.\""),
+            [never; 3],
+        ),
     ] {
-        let desk = yes_man(
-            Asks::First,
-            Looked::Never,
-            AskedFor::in_words("compra dos billetes a Lugo"),
-        );
-        desk.user.windows.borrow_mut().push_back(window.clone());
-        let asked = asks_for_money(&desk, &["type \"2\"", "press return"], &on).await;
-        assert_eq!(asked, [false, is_money], "{window:?}");
+        for (kind, asks) in [&orders[..], &tells, &others].into_iter().zip(asks) {
+            for words in kind {
+                let windows = [page(&["2 adults"], &on), page(&["Total 24,90 €"], &on), None];
+                for (window, asks) in windows.into_iter().zip(asks) {
+                    let desk = yes_man(Asks::Announces, Looked::Never, AskedFor::in_words(words));
+                    desk.user.shows.replace(window.clone());
+                    let asked = asks_by(&gate_at(&desk, Some(4.0)), &desk, &lines, &on).await;
+                    if asked.contains(&true) != asks {
+                        wrong.push(format!(
+                            "{words}: {lines:?} on {:?} in {window:?}: {asked:?}",
+                            on.names()
+                        ));
+                    }
+                }
+            }
+        }
     }
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }

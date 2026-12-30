@@ -45,7 +45,7 @@ mod tests {
         let asked = AskedFor::in_words(words);
         match effect {
             // Also in the languages in which only money is known.
-            Pays => asked.may_cost(),
+            Pays => asked.orders_to_pay(),
             _ => asked.effects().unwrap().contains(&effect),
         }
     }
