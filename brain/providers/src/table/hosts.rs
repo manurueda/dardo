@@ -524,15 +524,15 @@ pub const HOSTS: &[Provider] = &[
         ..ROW
     },
     // docs.berget.ai/models/capabilities, and berget.ai/terms: only for companies and the
-    // self-employed. Its pages name no variable.
+    // self-employed. Its pages name no variable. Its DeepSeek is a preview; GLM cannot be off.
     Provider {
         id: "berget",
         name: "Berget AI",
         company: "Berget AI",
         at: At::Web("https://api.berget.ai/v1"),
         key: key("berget", "Berget AI", &["BERGET_API_KEY"], "https://console.berget.ai"),
-        thinking: NONE,
-        start: Some("google/gemma-4-31B-it"),
+        thinking: LOW,
+        start: Some("zai-org/GLM-5.3-Flash"),
         ..ROW
     },
     // docs.regolo.ai/models/features/reasoning: some of its models heed an effort of none.
