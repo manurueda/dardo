@@ -204,3 +204,29 @@ async fn whoever_thinks_already_hears_them_from_the_press_on() {
     // And not at the next start of the app, when nobody presses anything.
     assert_eq!((world.view().live_waits, world.sound.is_open()), (None, true));
 }
+
+/// Who thinks stands in their settings file, and that has a mistake. The key turned for ever.
+#[tokio::test(flavor = "local")]
+async fn whoever_presses_a_key_with_a_mistake_in_their_file_reads_where_it_is() {
+    let mut world = World::new();
+    let file = world.set("provider = 3");
+    world.start();
+    world.until(|view| view.problem.is_some()).await;
+    let chatgpt = find("chatgpt").unwrap();
+    for (nth, wish) in [(1, Wish::Take(pick("openai"))), (2, Wish::Bring(chatgpt))] {
+        world.wish(wish).await;
+        let taken = world.view().taken.expect("the key hears of it");
+        let Some(Err(Trouble::NotKept { why, .. })) = taken.end else {
+            panic!("{:?}", taken.end);
+        };
+        assert!(
+            taken.nth == nth && why.to_string().contains("config.toml"),
+            "{nth}: {why}"
+        );
+    }
+    // They have mended it, and press "Try again".
+    fs::remove_file(&file).unwrap();
+    world.wish(Wish::Take(pick("openai"))).await;
+    assert!(*world.brains.takes.wanted.borrow() == [pick("openai")]);
+    assert_eq!((world.view().problem, world.end()), (None, None));
+}

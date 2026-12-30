@@ -22,6 +22,9 @@ pub(super) struct NotHere {
 impl App {
     /// This one is to think. What it lacks comes first, as they want it now.
     pub(super) fn bring(&mut self, provider: &'static Provider) {
+        if self.thinker.is_none() {
+            return self.takes_nobody(provider);
+        }
         self.wanted = Some(provider);
         match self.missing_of(provider) {
             Some(Missing::Program) if !self.comes(provider) => {

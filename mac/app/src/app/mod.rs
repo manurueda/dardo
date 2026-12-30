@@ -473,7 +473,12 @@ impl App {
             }
             self.note(&event);
             match event {
-                Event::Wish(Some(wish)) => self.wish(wish),
+                Event::Wish(Some(wish)) => {
+                    if let Wish::Bring(_) | Wish::Take(_) = wish {
+                        self.reads_their_file().await;
+                    }
+                    self.wish(wish);
+                }
                 Event::Wish(None) => break,
                 Event::Session(news) => self.told(news).await,
                 Event::Microphone(news) => self.heard(news),
