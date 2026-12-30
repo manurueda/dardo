@@ -1,0 +1,94 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "live 30 December: oMLX 0.8.9 of its makers, on a Mac of GitHub's with an Apple chip, with Qwen3.5-0.8B-4bit and Qwen3-0.6B-4bit",
+    "https://github.com/jundot/omlx",
+    "https://github.com/jundot/omlx/blob/v0.8.9/omlx/api/openai_models.py"
+  ],
+  "address": "http://localhost:8000/v1",
+  "model": "Qwen3.5-0.8B-4bit",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "Qwen3.5-0.8B-4bit",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "enable_thinking": false,
+      "stream_options": { "include_usage": true }
+    },
+    "never": [],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-391467c1", "object": "chat.completion.chunk", "created": 1798617600, "model": "Qwen3.5-0.8B-4bit", "choices": [{ "index": 0, "delta": { "role": "assistant" }, "finish_reason": null }] },
+    { "id": "chatcmpl-391467c1", "object": "chat.completion.chunk", "created": 1798617600, "model": "Qwen3.5-0.8B-4bit", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "chatcmpl-391467c1", "object": "chat.completion.chunk", "created": 1798617600, "model": "Qwen3.5-0.8B-4bit", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null }] },
+    { "id": "chatcmpl-391467c1", "object": "chat.completion.chunk", "created": 1798617600, "model": "Qwen3.5-0.8B-4bit", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "chatcmpl-391467c1", "object": "chat.completion.chunk", "created": 1798617600, "model": "Qwen3.5-0.8B-4bit", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl-391467c1", "object": "chat.completion.chunk", "created": 1798617600, "model": "Qwen3.5-0.8B-4bit", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "chatcmpl-391467c1", "object": "chat.completion.chunk", "created": 1798617600, "model": "Qwen3.5-0.8B-4bit", "choices": [], "usage": { "prompt_tokens": 4595, "completion_tokens": 40, "total_tokens": 4635, "input_tokens": 4595, "output_tokens": 40, "prompt_tokens_details": { "cached_tokens": 4096 }, "completion_tokens_details": { "reasoning_tokens": 28 }, "time_to_first_token": 20.74, "total_time": 21.44 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 4595, "kept": 4096, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list", "data": [
+        { "id": "Qwen3-0.6B-4bit", "object": "model", "created": 1798616219, "owned_by": "omlx", "model_type": "llm", "max_model_len": 262144 },
+        { "id": "Qwen3.5-0.8B-4bit", "object": "model", "created": 1798616219, "owned_by": "omlx", "model_type": "vlm", "max_model_len": 262144 }
+      ]
+    },
+    "offers": ["Qwen3.5-0.8B-4bit"],
+    "leaves_out": ["Qwen3-0.6B-4bit"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 404,
+      "body": { "error": { "message": "Model 'Qwen3.5-0.8B-4bit' not found. Available models: (none)", "type": "not_found_error", "param": null, "code": null } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "live 30 December",
+      "status": 507,
+      "body": { "error": { "message": "Model 'Qwen3.5-0.8B-4bit' (1.74GB) does not fit under the dynamic memory ceiling (1.54GB). Close other apps to free RAM, raise memory_guard_tier (safe → balanced → aggressive), or use a smaller model.", "type": "server_error", "param": null, "code": null } },
+      "trouble": "NoMemory"
+    },
+    {
+      "of": "live 30 December",
+      "status": 400,
+      "body": { "error": { "message": "oMLX prefill memory guard rejected this prompt: Prefill would require ~1.62 GB peak (current 1.31 GB + KV+SDPA 313.74 MB) but the prefill limit is 1.55 GB (dynamic ceiling 1.68 GB - safety margin 138.03 MB). Close other apps to free RAM, raise memory_guard_tier (safe → balanced → aggressive), or reduce context length.", "type": "invalid_request_error", "param": null, "code": "prefill_memory_exceeded", "omlx_code": "prefill_memory_exceeded", "estimated_bytes": 1735849970, "limit_bytes": 1664467061 }, "type": "error" },
+      "trouble": "NoMemory"
+    },
+    {
+      "of": "live 30 December",
+      "status": 200,
+      "body": [{ "id": "chatcmpl-391467c1", "object": "chat.completion.chunk", "created": 1798617600, "model": "Qwen3.5-0.8B-4bit", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] }, { "id": "chatcmpl-391467c1", "object": "chat.completion.chunk", "created": 1798617600, "model": "Qwen3.5-0.8B-4bit", "choices": [{ "index": 0, "delta": { "content": "\n\n[Error: Request aborted mid-prefill: process memory limit exceeded (usage 1.7 GB, abort threshold (hard watermark) 1.6 GB, dynamic ceiling 1.7 GB). Close other apps to free RAM, raise memory_guard_tier (safe → balanced → aggressive), or reduce context length.]" }, "finish_reason": null }] }, { "error": { "message": "oMLX memory guard: Request aborted mid-prefill: process memory limit exceeded (usage 1.7 GB, abort threshold (hard watermark) 1.6 GB, dynamic ceiling 1.7 GB). Close other apps to free RAM, raise memory_guard_tier (safe → balanced → aggressive), or reduce context length.", "type": "server_error", "param": null, "code": null } }, "data: [DONE]"],
+      "trouble": "NoMemory"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid API key", "type": "authentication_error", "param": null, "code": null } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "API key required", "type": "authentication_error", "param": null, "code": null } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    }
+  ],
+  "not_found": [
+    "what it says of a picture that its model cannot see: this Mac had not the memory to come that far. Its list says it of each model"
+  ]
+}

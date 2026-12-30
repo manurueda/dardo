@@ -1,0 +1,80 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://github.com/theroyallab/tabbyAPI",
+    "https://github.com/theroyallab/tabbyAPI/blob/main/endpoints/OAI/types/chat_completion.py",
+    "https://github.com/theroyallab/tabbyAPI/blob/main/endpoints/OAI/utils/chat_completion.py",
+    "https://github.com/theroyallab/tabbyAPI/blob/main/common/auth.py"
+  ],
+  "address": "http://127.0.0.1:5000/v1",
+  "model": "Qwen3-VL-4B-Instruct-exl3",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "Qwen3-VL-4B-Instruct-exl3",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "enable_thinking": false,
+      "stream_options": { "include_usage": true }
+    },
+    "never": [],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-5b0c1f8e7f0a4f3fb0c0b7b0d6a4e2c1", "choices": [{ "index": 0, "finish_reason": null, "delta": { "role": "assistant", "reasoning_content": "Ada wants a note, so click 9 9 is wrong." }, "logprobs": null }], "created": 1798617600, "model": "Qwen3-VL-4B-Instruct-exl3", "object": "chat.completion.chunk", "usage": null },
+    { "id": "chatcmpl-5b0c1f8e7f0a4f3fb0c0b7b0d6a4e2c1", "choices": [{ "index": 0, "finish_reason": null, "delta": { "role": "assistant", "content": "click" }, "logprobs": null }], "created": 1798617600, "model": "Qwen3-VL-4B-Instruct-exl3", "object": "chat.completion.chunk", "usage": null },
+    { "id": "chatcmpl-5b0c1f8e7f0a4f3fb0c0b7b0d6a4e2c1", "choices": [{ "index": 0, "finish_reason": null, "delta": { "role": "assistant", "content": " 412 233" }, "logprobs": null }], "created": 1798617600, "model": "Qwen3-VL-4B-Instruct-exl3", "object": "chat.completion.chunk", "usage": null },
+    { "id": "chatcmpl-5b0c1f8e7f0a4f3fb0c0b7b0d6a4e2c1", "choices": [{ "index": 0, "finish_reason": "stop", "delta": {}, "logprobs": null }], "created": 1798617600, "model": "Qwen3-VL-4B-Instruct-exl3", "object": "chat.completion.chunk", "usage": null },
+    { "id": "chatcmpl-5b0c1f8e7f0a4f3fb0c0b7b0d6a4e2c1", "choices": [], "created": 1798617600, "model": "Qwen3-VL-4B-Instruct-exl3", "object": "chat.completion.chunk", "usage": { "prompt_tokens": 4592, "completion_tokens": 40, "total_tokens": 4632, "prompt_tokens_details": { "cached_tokens": 4591 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 4592, "kept": 4591, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list", "data": [
+        { "id": "Qwen3-VL-4B-Instruct-exl3", "object": "model", "created": 1798617600, "owned_by": "tabbyAPI", "logging": null, "parameters": null, "meta": null, "max_model_len": null }
+      ]
+    },
+    "offers": ["Qwen3-VL-4B-Instruct-exl3"]
+  },
+  "refuses": [
+    {
+      "of": "https://github.com/theroyallab/tabbyAPI/blob/main/common/auth.py",
+      "status": 401,
+      "body": { "detail": "Invalid API key" },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/theroyallab/tabbyAPI/blob/main/common/auth.py",
+      "status": 401,
+      "body": { "detail": "Please provide an API key" },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://github.com/theroyallab/tabbyAPI/blob/main/common/model.py",
+      "status": 503,
+      "body": { "detail": "No models are currently loaded." },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/theroyallab/tabbyAPI/blob/main/common/errors.py",
+      "status": 400,
+      "body": { "error": { "message": "Prompt length 4592 exceeds the available context size of 4096 tokens (this model's maximum context length)", "type": "invalid_request_error", "param": null, "code": "context_length_exceeded" } },
+      "trouble": "NoRoom"
+    }
+  ],
+  "not_found": [
+    "nobody here has run it: it wants a graphics card",
+    "its list says of no model whether it sees",
+    "what it says of a picture when `vision` is not on in its config.yml: nothing. Its code leaves the picture out"
+  ]
+}

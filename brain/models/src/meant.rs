@@ -155,6 +155,8 @@ const ROOM: &[&str] = &[
     // Anthropic, Liquid and Interfaze, with the number 413. A network in between has no such word.
     "request_too_large",
     "payload_too_large",
+    // LiteRT-LM, behind whatever else it says of it.
+    "contextlimitreached",
 ];
 const KEY: &[&str] = &[
     "incorrect api key",
@@ -308,7 +310,9 @@ impl Meant {
         let model = prefix(model, MAX_MODEL).to_owned();
         match self {
             Meant::Key => provider.bad_key(),
-            Meant::Money => Trouble::NoMoney { of },
+            // Nobody pays a server of their own: whoever runs a LiteLLM gave the key a budget.
+Meant::Money if provider.is_their_own() => Trouble::NoMore { of, wait: None },
+Meant::Money => Trouble::NoMoney { of },
             Meant::Limit => Trouble::NoMore { of, wait: None },
             // Where everybody finds somebody, the address is right.
             Meant::Model | Meant::Address => Trouble::NoModel {

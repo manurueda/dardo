@@ -1,0 +1,96 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "live 30 December: LocalAI 5.3.1 of its makers, on Linux, with qwen3-vl-4b-instruct and qwen3-0.6b of its gallery",
+    "https://localai.io/features/gpt-vision/",
+    "https://localai.io/docs/advanced/model-configuration/",
+    "https://github.com/mudler/LocalAI/blob/v5.3.1/core/schema/openai.go",
+    "https://github.com/mudler/LocalAI/blob/v5.3.1/core/http/middleware/request.go"
+  ],
+  "address": "http://localhost:8080/v1",
+  "model": "qwen3-vl-4b-instruct",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "qwen3-vl-4b-instruct",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "chat_template_kwargs": { "enable_thinking": false },
+      "stream_options": { "include_usage": true }
+    },
+    "never": [],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "created": 1798618282, "object": "chat.completion.chunk", "id": "6886cabf-8c13-4273-ae36-5dd2065dbdeb", "model": "qwen3-vl-4b-instruct", "service_tier": "default", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": null }, "finish_reason": null }] },
+    { "created": 1798618282, "object": "chat.completion.chunk", "id": "6886cabf-8c13-4273-ae36-5dd2065dbdeb", "model": "qwen3-vl-4b-instruct", "service_tier": "default", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null }] },
+    { "created": 1798618282, "object": "chat.completion.chunk", "id": "6886cabf-8c13-4273-ae36-5dd2065dbdeb", "model": "qwen3-vl-4b-instruct", "service_tier": "default", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "created": 1798618282, "object": "chat.completion.chunk", "id": "6886cabf-8c13-4273-ae36-5dd2065dbdeb", "model": "qwen3-vl-4b-instruct", "service_tier": "default", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "created": 1798618282, "object": "chat.completion.chunk", "id": "6886cabf-8c13-4273-ae36-5dd2065dbdeb", "model": "qwen3-vl-4b-instruct", "service_tier": "default", "choices": [{ "index": 0, "delta": { "content": null }, "finish_reason": "stop" }] },
+    { "created": 1798618282, "object": "chat.completion.chunk", "id": "6886cabf-8c13-4273-ae36-5dd2065dbdeb", "model": "qwen3-vl-4b-instruct", "service_tier": "default", "choices": [], "usage": { "prompt_tokens": 4592, "completion_tokens": 40, "total_tokens": 4632 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 4592, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models/capabilities",
+    "body": {
+      "object": "list", "data": [
+        { "id": "qwen3-0.6b", "object": "model", "capabilities": ["chat"], "input_modalities": ["text"], "output_modalities": ["text"], "context_size": 8192 },
+        { "id": "qwen3-vl-4b-instruct", "object": "model", "capabilities": ["chat", "vision"], "input_modalities": ["text", "image"], "output_modalities": ["text"], "context_size": 8192, "loaded": true }
+      ]
+    },
+    "offers": ["qwen3-vl-4b-instruct"],
+    "leaves_out": ["qwen3-0.6b"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 404,
+      "body": { "error": { "code": 404, "message": "model \"qwen3-vl-4b-instruct\" not found. To see available models, call GET /v1/models", "type": "invalid_request_error" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "live 30 December",
+      "status": 503,
+      "headers": { "retry-after": "9" },
+      "body": { "error": { "code": 503, "message": "model \"qwen3-vl-4b-instruct\" load is in cooldown after a recent failure; retry after 8s", "type": "" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "live 30 December",
+      "status": 500,
+      "body": { "error": { "code": 500, "message": "failed to load model with internal loader: backend not found: llama-cpp", "type": "" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "live 30 December",
+      "status": 500,
+      "body": { "error": { "code": 500, "message": "rpc error: code = InvalidArgument desc = image input is not supported - hint: if this is unexpected, you may need to provide the mmproj", "type": "" } },
+      "trouble": "Blind"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "code": 401, "message": "An authentication key is required", "type": "invalid_request_error" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "code": 401, "message": "An authentication key is required", "type": "invalid_request_error" } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    }
+  ],
+  "not_found": [
+    "what it says of too little room: a model of its gallery brings its own, of 8,192, and `--context-size` changes nothing of it"
+  ]
+}

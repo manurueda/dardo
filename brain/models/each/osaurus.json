@@ -1,0 +1,69 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "live 30 December: Osaurus 1.0.25 of its makers, on a Mac of GitHub's with an Apple chip, with Qwen3-VL-2B-Instruct-4bit and Qwen3-0.6B-4bit",
+    "https://docs.osaurus.ai/api"
+  ],
+  "address": "http://127.0.0.1:1337/v1",
+  "model": "qwen3-vl-2b-instruct-4bit",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "qwen3-vl-2b-instruct-4bit",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "enable_thinking": false,
+      "stream_options": { "include_usage": true }
+    },
+    "never": [],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-B14B6159E253", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen3-vl-2b-instruct-4bit", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }], "prefix_hash": "61472f8defa1252c04a9ee92aa8e6d6c" },
+    { "id": "chatcmpl-B14B6159E253", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen3-vl-2b-instruct-4bit", "choices": [], "osaurus_prefill": { "stage": "queued", "completedUnitCount": 0, "totalUnitCount": 4592, "detail": "solo" } },
+    { "id": "chatcmpl-B14B6159E253", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen3-vl-2b-instruct-4bit", "choices": [], "osaurus_prefill": { "stage": "prefill", "completedUnitCount": 4589, "totalUnitCount": 4592, "detail": "running" } },
+    { "id": "chatcmpl-B14B6159E253", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen3-vl-2b-instruct-4bit", "choices": [], "osaurus_prefill": { "stage": "complete", "completedUnitCount": 4592, "totalUnitCount": 4592, "detail": "decode_ready" } },
+    { "id": "chatcmpl-B14B6159E253", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen3-vl-2b-instruct-4bit", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null }] },
+    { "id": "chatcmpl-B14B6159E253", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen3-vl-2b-instruct-4bit", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "chatcmpl-B14B6159E253", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen3-vl-2b-instruct-4bit", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl-B14B6159E253", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen3-vl-2b-instruct-4bit", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "chatcmpl-B14B6159E253", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen3-vl-2b-instruct-4bit", "choices": [], "generation_metrics": { "unclosed_reasoning": false, "total_tokens": 4632.0, "completion_tokens": 40.0, "prompt_tokens": 4592.0 } },
+    { "id": "chatcmpl-B14B6159E253", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen3-vl-2b-instruct-4bit", "choices": [], "usage": { "prompt_tokens": 4592, "completion_tokens": 40, "total_tokens": 4632, "tokens_per_second": 12.29, "prompt_tokens_details": { "cached_tokens": 4589 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 4592, "kept": 4589, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list", "data": [
+        { "created": 1798616758, "id": "qwen3-0.6b-4bit", "object": "model", "owned_by": "osaurus", "root": "qwen3-0.6b-4bit" },
+        { "created": 1798616758, "id": "qwen3-vl-2b-instruct-4bit", "object": "model", "owned_by": "osaurus", "root": "qwen3-vl-2b-instruct-4bit" }
+      ]
+    },
+    "offers": ["qwen3-0.6b-4bit", "qwen3-vl-2b-instruct-4bit"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 200,
+      "body": [{ "id": "chatcmpl-B14B6159E253", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen3-vl-2b-instruct-4bit", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }], "prefix_hash": "61472f8defa1252c04a9ee92aa8e6d6c" }, { "error": { "message": "Model 'qwen3-vl-2b-instruct-4bit' is not installed or registered with any provider.", "type": "internal_error" } }, "data: [DONE]"],
+      "trouble": "NoModel"
+    },
+    {
+      "of": "live 30 December",
+      "status": 200,
+      "body": [{ "id": "chatcmpl-B14B6159E253", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen3-vl-2b-instruct-4bit", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }], "prefix_hash": "61472f8defa1252c04a9ee92aa8e6d6c" }, { "error": { "message": "Request is blocked by local MLX runtime policy for qwen3-vl-2b-instruct-4bit: The configured architecture has no local vision runtime.", "type": "invalid_request_error" } }, "data: [DONE]"],
+      "trouble": "Blind"
+    }
+  ],
+  "not_found": [
+    "its list says of no model whether it sees: Dardo finds out when it asks one"
+  ]
+}

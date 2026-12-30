@@ -567,7 +567,7 @@ mod tests {
             (
                 json!({"message": "Insufficient credits", "code": 402}),
                 None,
-                Some(Trouble::NoMoney { of }),
+                Some(Trouble::NoMore { of, wait: None }),
             ),
             (json!({"message": "went wrong", "code": 1500}), None, None),
             // LiteLLM and Merge write the number as a word, and Merge by a name of its own.

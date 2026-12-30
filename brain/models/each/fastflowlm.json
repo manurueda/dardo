@@ -1,0 +1,67 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://github.com/ROCm/FastFlowLM/blob/main/docs/docs/instructions/server/basics.md",
+    "https://github.com/ROCm/FastFlowLM/blob/main/docs/docs/instructions/server/model_capabilities.md",
+    "https://github.com/ROCm/FastFlowLM/blob/main/docs/docs/instructions/server/openapi.md",
+    "https://github.com/ROCm/FastFlowLM/blob/main/src/server/rest_handler.cpp"
+  ],
+  "address": "http://127.0.0.1:52625/v1",
+  "model": "qwen3vl-it:4b",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "qwen3vl-it:4b",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "reasoning_effort": "none",
+      "stream_options": { "include_usage": true }
+    },
+    "never": [],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-Zq1fVnB3e7Hc9Kd2", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen3vl-it:4b", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }], "usage": null },
+    { "id": "chatcmpl-Zq1fVnB3e7Hc9Kd2", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen3vl-it:4b", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null }], "usage": null },
+    { "id": "chatcmpl-Zq1fVnB3e7Hc9Kd2", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen3vl-it:4b", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }], "usage": null },
+    { "id": "chatcmpl-Zq1fVnB3e7Hc9Kd2", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen3vl-it:4b", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }], "usage": null },
+    { "id": "chatcmpl-Zq1fVnB3e7Hc9Kd2", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen3vl-it:4b", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "usage": null },
+    { "id": "chatcmpl-Zq1fVnB3e7Hc9Kd2", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen3vl-it:4b", "choices": [], "usage": { "prompt_tokens": 4592, "completion_tokens": 40, "total_tokens": 4632 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 4592, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models?installed=true",
+    "body": {
+      "object": "list", "data": [
+        { "id": "qwen3vl-it:4b", "object": "model", "created": 1798617600, "owned_by": "FastFlowLM", "installed": true }
+      ]
+    },
+    "offers": ["qwen3vl-it:4b"]
+  },
+  "refuses": [
+    {
+      "of": "https://github.com/ROCm/FastFlowLM/blob/main/src/server/rest_handler.cpp",
+      "status": 404,
+      "body": { "error": { "message": "The model 'qwen3vl-it:4b' does not exist. Please check with `flm list`.", "type": "invalid_request_error", "param": "model", "code": 404 } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/ROCm/FastFlowLM/blob/main/src/server/rest_handler.cpp",
+      "status": 503,
+      "body": { "error": { "message": "Model load in progress", "type": "server_error", "param": null, "code": 503 } },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "nobody here has run it: it wants the neural unit of an AMD Ryzen AI",
+    "what it says of a picture that its model cannot see: the code of the engine is not in its repository"
+  ]
+}
