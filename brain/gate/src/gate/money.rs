@@ -8,6 +8,7 @@ use dardo_lines::{Command, Deed, Element, Verb};
 use super::{Gate, uses_a_button};
 use crate::asked_for::AskedFor;
 use crate::effect::{Effect, Effects};
+use crate::everyday::{is_everyday, tells_nobody, told};
 use crate::fields::{ends_a_note, hides, is_for_a_reader, is_place, is_plain_line, sends_words, takes_text};
 use crate::keys::Held;
 use crate::signs::{asks_for_money, shows_money};
@@ -39,18 +40,28 @@ impl Gate {
         Verdict {
             does: verdict.does.clone().and_then(without_it),
             pays_nothing: true,
+            tells_nobody: self.tells_nobody(cmd, &checked, &held),
             ..verdict
         }
+    }
+
+    /// `cargo test` in a terminal.
+    fn tells_nobody(&self, cmd: &Command, checked: &Verdict, held: &Held) -> bool {
+        let line = self.keyboard.run_by(cmd, held, checked.kept);
+        self.is_command(checked.target.as_deref()) == Some(true) && line.is_some_and(|line| tells_nobody(&line))
     }
 
     /// What they asked for, as far as this line can be about it: one that pays nothing is judged as if nobody had spoken of
     /// money.
     pub(super) fn asked_of(&self, verdict: &Verdict) -> AskedFor {
-        let asked = self.user.asked_for();
-        match verdict.pays_nothing {
-            true => asked.without_money(),
-            false => asked,
+        let mut asked = self.user.asked_for();
+        if verdict.pays_nothing {
+            asked = asked.without_money();
         }
+        if verdict.tells_nobody {
+            asked = asked.without_a_no_to_send();
+        }
+        asked
     }
 
     /// Words that are written, or that go to whoever reads them. What was pressed before to pay is not pressed again by
@@ -87,8 +98,11 @@ impl Gate {
             .and_then(|on| self.keyboard.message(&on.app));
         if let Some(line) = sent.or_else(|| self.keyboard.run_by(cmd, held, checked.kept)) {
             return match is_in_a_terminal {
-                // A command pays by itself. A sentence is for the program that runs there.
-                true => is_a_sentence(&line) && is_theirs_to_tell(&line, &asked),
+                // A sentence is for the program that runs there. Any other command pays by itself.
+                true => {
+                    let told = told(&line).or(is_a_sentence(&line).then_some(&*line));
+                    is_everyday(&line) || told.is_some_and(|told| is_theirs_to_tell(told, &asked))
+                }
                 false => has_a_reader && is_read(&line),
             };
         }

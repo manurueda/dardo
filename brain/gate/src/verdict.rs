@@ -62,6 +62,8 @@ pub struct Verdict {
     pub has_its_yes: bool,
     /// No money can go out by it, whatever they said of that.
     pub pays_nothing: bool,
+    /// Nobody else hears of it, so "don't publish it yet" is not about this one.
+    pub tells_nobody: bool,
     /// They were asked or told what it does, and it may run.
     pub let_go: bool,
     /// They were asked or told that money goes out by it.
@@ -159,6 +161,7 @@ impl Verdict {
             needs_yes: false,
             has_its_yes: false,
             pays_nothing: false,
+            tells_nobody: false,
             let_go: false,
             pays: false,
             sum: None,

@@ -1319,7 +1319,7 @@ async fn no_brain_gets_a_secret_and_forget_all_takes_it() {
     assert!(!world.view().knows_them);
 }
 
-/// Also what an older app noted by itself. What they asked for lately is no part of it.
+/// Also what an older app noted by itself, and what they asked for lately.
 #[tokio::test(flavor = "local")]
 async fn forget_all_leaves_nothing_in_either_file() {
     let mut world = World::new();
@@ -1337,8 +1337,28 @@ async fn forget_all_leaves_nothing_in_either_file() {
     assert_eq!(world.knows(), [""; 0]);
     assert!(!theirs.exists());
     let left = Memory::load(&before);
-    assert_eq!(left.context(), "Recent tasks (newest first): open Notes");
+    assert_eq!(left.context(), "");
     assert_eq!(left.told(), [""; 0]);
+}
+
+/// The request that told it says it as well, and stays no longer than that.
+#[tokio::test(flavor = "local")]
+async fn what_they_have_forgotten_is_gone_from_their_last_requests() {
+    let mut world = World::new();
+    let before = memory_file(&world.places());
+    fs::create_dir_all(world.places().folder).unwrap();
+    let asked = r#"{"tasks": [{"text": "open Notes"}, {"text": "Remember that I walk."}], "preferences": [],
+        "remembered": [{"text": "I walk"}, {"text": "I run"}]}"#;
+    fs::write(&before, asked).unwrap();
+    world.start();
+    world.until(|view| view.doing.is_some()).await;
+    settle().await;
+    let own = world.brains.started().last().unwrap().remembered.clone();
+    own.change(|all| all.retain(|one| *one != "I walk"));
+    world.say("say", json!({"text": "Gone."})).await;
+    assert_eq!(world.knows(), ["I run"]);
+    let left = Memory::load(&before);
+    assert_eq!(left.context(), "Recent tasks (newest first): open Notes");
 }
 
 #[tokio::test(flavor = "local")]

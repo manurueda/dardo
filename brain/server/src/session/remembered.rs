@@ -28,8 +28,8 @@ use dardo_text::unicode::lower_without_marks;
 
 pub use self::by_name::{is_to_be_offered, know};
 pub use self::offer::{Offer, offer, take};
-pub use self::own_words::speak_of_the_same;
 use self::own_words::{has, is_said_whole, not_theirs, share_a_word, words};
+pub use self::own_words::{is_ordered, speak_of_the_same};
 use self::stretch::as_they_said;
 use self::ways::{offers_to_forget, only_puts_right, says_it_lasts, wants_it_forgotten, wants_it_gone};
 pub use self::ways::{offers_to_keep, says_to_keep_it, wants_it_kept};

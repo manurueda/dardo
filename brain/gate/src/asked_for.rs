@@ -609,6 +609,12 @@ impl AskedFor {
         self
     }
 
+    /// The same for a line that nobody else hears of: "fix it, but don't publish it yet".
+    pub(crate) fn without_a_no_to_send(mut self) -> AskedFor {
+        self.wants.refused.remove(&Effect::Sends);
+        self
+    }
+
     fn wants_any(&self, effect: Effect) -> bool {
         [&self.wants, &self.unsure]
             .iter()

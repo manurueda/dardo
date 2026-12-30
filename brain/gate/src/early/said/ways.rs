@@ -237,7 +237,7 @@ fn words_of(text: &str, reading: Reading) -> Vec<String> {
 }
 
 /// The verbs that may be in a word with more written onto it: "borra" of "bórrala", "احذف" of "فاحذفها".
-fn cores(word: &str) -> Vec<(Language, String)> {
+pub(super) fn cores(word: &str) -> Vec<(Language, String)> {
     let led = word.strip_prefix(LEADS);
     let mut cores: Vec<(Language, String)> = led.map(|word| (Arabic, word.to_owned())).into_iter().collect();
     for around in &AROUND {

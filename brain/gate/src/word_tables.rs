@@ -440,6 +440,26 @@ pub(crate) const CAN_ANSWER_ANYWHERE: &[&str] =
 /// post" it is "Save" that everybody sees. The whole name.
 pub(crate) const ENDS_IT: &[&str] = &["Continue", "Save", "Update", "Create"];
 
+/// With nobody there these wait for a yes, in any language that the table of buttons has them in.
+pub(crate) const UNSEEN: &[&str] = &["Don’t Save", "Restart", "Install"];
+/// And these, unless it is only a dialog.
+pub(crate) const CLOSES: &[&str] = &["Close", "Close Window", "Close Tab"];
+/// The same of what is not in that table: "Apagar" deletes in Portuguese. The whole name, without accents. "Merge
+/// requests" is a page.
+pub(crate) const UNSEEN_ELSEWHERE: &[&str] = &[
+    // English
+    "(?:install|re(?:start|launch)|shut ?down)(?: now| anyway| updates?| (?:the )?app| to update)?",
+    "install (?:and )?re(?:start|launch)|(?:re)?deploy(?: now| site| to production)?",
+    "(?:confirm )?(?:squash and |rebase and )?merge(?: now| anyway| when ready| pull request)?",
+    // Spanish, French, German
+    "apagar(?: equipo| ahora)?|(?:reiniciar|instalar) ahora|desplegar|fusionar",
+    "eteindre|ausschalten|herunterfahren",
+    // Italian, Portuguese, Dutch, Polish
+    "spegni|desligar|zet uit|wyłacz",
+    // Greek, Arabic, Japanese, Korean, Chinese, Vietnamese
+    "τερματισμος|ايقاف التشغيل|システム終了|시스템 종료|关机|關機|tat may",
+];
+
 /// Pages of the settings whose names have a word that asks. The whole name.
 pub(crate) const PAGES: &[&str] = &[
     // English

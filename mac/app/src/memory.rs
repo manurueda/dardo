@@ -8,6 +8,7 @@ use std::path::Path;
 use dardo_data::counted;
 use dardo_kernel::private;
 use dardo_kernel::redact::{names_a_secret, without_all_numbers, without_codes};
+use dardo_text::unicode::lower_without_marks;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -129,10 +130,34 @@ impl Memory {
         is_new
     }
 
-    /// All that they told it, and so also what they told the older app.
+    /// All that they told it, and so also what they told the older app, and what they asked for.
     pub fn forget_all(&mut self) {
+        self.tasks.clear();
         self.kept.clear();
         self.notes.clear();
+    }
+
+    /// They have had these forgotten: "remember that my station is Riverside" goes, too. The answer is whether one was
+    /// here.
+    pub fn forget(&mut self, gone: &[String]) -> bool {
+        let words = |text: &str| {
+            let text = lower_without_marks(text);
+            let words = text
+                .split(|c: char| !c.is_alphanumeric())
+                .filter(|word| !word.is_empty());
+            format!(" {} ", words.collect::<Vec<_>>().join(" "))
+        };
+        let gone: Vec<String> = gone
+            .iter()
+            .map(|text| words(text))
+            .filter(|text| !text.trim().is_empty())
+            .collect();
+        let before = self.tasks.len();
+        self.tasks.retain(|entry| {
+            let said = words(&entry.text);
+            !gone.iter().any(|gone| said.contains(gone))
+        });
+        self.tasks.len() != before
     }
 
     /// All of that, and what an older app noted, in their words.
@@ -266,7 +291,19 @@ mod tests {
         let there = [&all[0], &all[1], "I walk", "I run"].map(String::from);
         assert_eq!(memory.not_in_knows(), Some(there.into()));
         memory.forget_all();
-        assert_eq!((memory.kept(), memory.is_empty()), (vec![], false));
+        assert_eq!((memory.kept(), memory.is_empty()), (vec![], true));
+    }
+
+    #[test]
+    fn what_they_have_forgotten_is_in_nothing_they_asked_for() {
+        let mut memory = after(&[
+            "remember that my station is Riverside",
+            "open Notes",
+            "Forget that my station is Riverside!",
+        ]);
+        assert!(!memory.forget(&["I run".into(), "…".into()]));
+        assert!(memory.forget(&["My station is Riverside.".into()]));
+        assert_eq!(memory.context(), "Recent tasks (newest first): open Notes");
     }
 
     #[test]
@@ -435,7 +472,7 @@ mod tests {
         memory.follow(vec![]);
         assert_eq!(memory.context(), context, "not a word of these");
         memory.forget_all();
-        assert_eq!(memory.context(), "Recent tasks (newest first): open Notes");
+        assert_eq!(memory.context(), "");
         let only_notes: Memory = serde_json::from_str(r#"{"preferences": [{"text": "I use Arc"}]}"#).unwrap();
         assert!(!only_notes.is_empty() && only_notes.context() == "Stated preferences: I use Arc");
     }

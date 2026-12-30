@@ -1,6 +1,8 @@
 //! Whether a sentence is in somebody's own words. A model writes it for them, and what it
 //! has read on a page or in a mail may not come into it.
 
+mod orders;
+
 use std::iter;
 use std::mem::take;
 
@@ -8,6 +10,7 @@ use dardo_lines::sounds::are_alike;
 use dardo_text::text::{len, lower};
 use dardo_text::unicode::{lower_without_marks, nfkc};
 
+pub use self::orders::is_ordered;
 use super::{IS, WHOSE};
 
 /// With [`IS`] and [`WHOSE`] the small words that a sentence may need. They say nothing
@@ -184,6 +187,10 @@ impl Word<'_> {
         let is_one = IS.contains(&key.as_str()) || WHOSE.contains(&key.as_str()) || JOINS.contains(&key.as_str());
         is_one && (self.bends || self.written == "I")
     }
+
+    fn says_something(&self) -> bool {
+        !self.is_small() && !POINTS.split_whitespace().any(|small| self.keys[..] == [small])
+    }
 }
 
 /// What in `what` is not theirs, as it is written there. The names of their `apps` are,
@@ -294,7 +301,7 @@ pub fn speak_of_the_same(a: &str, b: &str) -> bool {
     let is_there = |letters: &[char]| run.contains(&letters.iter().collect::<String>());
     let mut said = vec![];
     for word in read(a) {
-        if word.is_small() || POINTS.split_whitespace().any(|small| word.keys[..] == [small]) {
+        if !word.says_something() {
             continue;
         }
         let letters: Vec<char> = word.keys.concat().chars().collect();

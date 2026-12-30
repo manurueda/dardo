@@ -271,16 +271,31 @@ pub(crate) fn may_send_it(name: &str) -> bool {
     static POSTS: LazyLock<Regex> = LazyLock::new(|| any_of(tables::POSTS, tables::POSTS_ANYWHERE, IGNORE_CASE));
     let text = as_read(name);
     let text = CAN_ANSWER.replace_all(&text, " ");
-    let is_called = |names: &[&str], part: &str| {
-        let part = plain(part);
-        let mut names = names.iter().filter_map(|name| Name::new(name, Language::English, None));
-        names.any(|name| name.means(&part))
-    };
     let is_sent_by = |word: &str| does(word) == Does::Sends || is_called(tables::SENDS_THERE, word);
     let has_a_word = text.split_whitespace().any(is_sent_by) || has(&ANSWERS, &text) || has(&POSTS, &text);
     // To agree is to confirm, too.
     let says_little = agrees(name) || is_called(tables::ENDS_IT, &text) || SENDS_LATER.is_match(&text);
     says_little || is_sent_by(&text) || has_a_word || effects(&text).contains(&Effect::Sends)
+}
+
+/// The whole name is one of these, or means the same in any language that the table of buttons has it in.
+fn is_called(names: &[&str], part: &str) -> bool {
+    let part = plain(part);
+    let mut names = names.iter().filter_map(|name| Name::new(name, Language::English, None));
+    names.any(|name| name.means(&part))
+}
+
+/// It closes what it stands on, as ⌘W does: a window, a tab, a dialog.
+pub(crate) fn closes(name: &str) -> bool {
+    only_words(name).is_some_and(|name| is_called(tables::CLOSES, &name))
+}
+
+/// Behind a button of this name something is gone that nobody has seen, or everybody has what was a draft: "Don't Save",
+/// "Restart", "Deploy". With dots behind it there comes a dialog first.
+pub(crate) fn matters_unseen(name: &str) -> bool {
+    static ELSEWHERE: LazyLock<Regex> =
+        LazyLock::new(|| build(&format!("^(?:{})$", tables::UNSEEN_ELSEWHERE.join("|"))));
+    only_words(name).is_some_and(|name| is_called(tables::UNSEEN, &name) || ELSEWHERE.is_match(&name))
 }
 
 /// The name of a page of the settings that has a word that asks: "Login Items".
