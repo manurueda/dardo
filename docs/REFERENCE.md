@@ -88,7 +88,7 @@ These need no Claude, and run a fifth of a second to half a second after your la
 | “press Save” | Presses the button that is called so. What is in a menu works as well, and the menu stays closed: “press Export as PDF” |
 | “turn off Bluetooth” | Presses that switch when you see it on the screen, and leaves it alone when it is off already |
 | “type I'll be late and send it” | Types it where you are, and sends it |
-| “take a screenshot” | Saves one, as macOS does |
+| “take a screenshot” | Saves one, as macOS does, with nothing of Dardo over it |
 | “copy the screen” | Puts a picture of it in the clipboard, and shows you that for a moment |
 | “next song”, “louder”, “undo”, “close this tab” | Just that |
 
