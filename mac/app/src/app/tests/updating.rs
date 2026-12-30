@@ -421,6 +421,18 @@ async fn it_waits_a_minute_while_a_window_of_its_own_is_open() {
     assert_eq!(tick(&world).await, 1, "these can be there for days");
 }
 
+/// On a card of what it knows. It is nowhere else, and would be gone.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn it_waits_for_what_they_have_not_kept_yet() {
+    let world = quiet().await;
+    world.wish(Wish::Writes(true)).await;
+    pass(&world, 600).await;
+    assert_eq!(tick(&world).await, 0, "they may come back to it");
+    world.wish(Wish::Writes(false)).await;
+    assert_eq!(after(&world, QUIET - 1).await, 0);
+    assert_eq!(after(&world, 1).await, 1);
+}
+
 /// One that ends by itself before that is taken back.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_version_has_settled_after_a_minute_or_when_it_ends_as_it_should() {

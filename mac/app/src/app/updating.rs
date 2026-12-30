@@ -137,8 +137,8 @@ impl App {
     /// Nobody would notice that the app is gone for a moment. That Live is on
     /// is no reason to wait: it goes on by itself.
     fn is_quiet(&self) -> bool {
-        if self.sees_consent() {
-            // They would have to begin to read once more.
+        if self.sees_consent() || self.has_draft {
+            // They would have to begin once more, to read or to write.
             return false;
         }
         if self.unseen.is_some() || self.stuck.is_some() {

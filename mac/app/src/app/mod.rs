@@ -241,6 +241,8 @@ struct App {
     waits: Waits,
     /// When somebody last did something, or it did something for them.
     stirred: Instant,
+    /// In a window is something of theirs that they have not kept yet.
+    has_draft: bool,
     /// A newer version waits until nobody would notice.
     is_due: bool,
     /// A newer version has its place, and begins once this one is gone.
@@ -453,6 +455,7 @@ impl App {
             knows_repeats: false,
             waits: Waits::new(told),
             stirred: Instant::now(),
+            has_draft: false,
             is_due: false,
             is_replaced: false,
         };
@@ -563,6 +566,7 @@ impl App {
             Wish::BoxOpens => self.show.stage.rest_consent(),
             Wish::Usage(yes) => self.answers_usage(yes, None),
             Wish::Sample(on) => self.sample(on),
+            Wish::Writes(on) => self.has_draft = on,
         }
     }
 

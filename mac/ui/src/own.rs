@@ -50,6 +50,8 @@ pub struct Own {
 
     /// What they look at and write among all that they told it to remember.
     pub knows: Knows,
+    /// The app knows that they have written something there and not kept it.
+    pub is_told_of_draft: bool,
 
     /// The next keys they press are the ones to talk.
     pub is_recording: bool,
@@ -135,6 +137,7 @@ impl Default for Own {
             sees_sent: false,
             repeat: None,
             knows: Knows::default(),
+            is_told_of_draft: false,
             is_recording: false,
             refusal: None,
             held: None,
@@ -152,6 +155,15 @@ impl Default for Own {
 impl Own {
     pub fn wish(&mut self, wish: Wish) {
         self.todo.push(Todo::Wish(wish));
+    }
+
+    /// All that there is to do by now. A newer version must not begin while only the windows have what they wrote.
+    pub fn take_todo(&mut self) -> Vec<Todo> {
+        let has_draft = self.knows.has_draft();
+        if has_draft != std::mem::replace(&mut self.is_told_of_draft, has_draft) {
+            self.wish(Wish::Writes(has_draft));
+        }
+        std::mem::take(&mut self.todo)
     }
 
     pub fn change(&mut self, change: impl FnOnce(&mut Settings) + Send + 'static) {
