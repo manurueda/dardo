@@ -1,5 +1,6 @@
 //! All that is over the screen now, window by window.
 
+use std::iter::once;
 use std::rc::Rc;
 use std::time::Instant;
 
@@ -51,6 +52,8 @@ pub(super) struct Windows {
     /// In the middle.
     news: OnList,
     answer: OnAnswer,
+    /// What did not work, one below the other and below that.
+    failures: Vec<OnAnswer>,
     copied: Option<OnCopied>,
     /// Whether their data may go to who makes the app. It is there when nothing else is.
     consent: OnConsent,
@@ -104,6 +107,7 @@ impl Windows {
             again: OnAgain::default(),
             news: OnList::default(),
             answer: OnAnswer::default(),
+            failures: Vec::new(),
             copied: None,
             consent: OnConsent::default(),
             small: OnSmall::default(),
@@ -143,6 +147,7 @@ impl Windows {
         self.again.renew();
         self.news.clear();
         self.answer.clear();
+        self.failures.clear();
         self.copied = None;
         self.consent.clear();
         self.small.clear();
@@ -208,7 +213,19 @@ impl Windows {
         let again = self.again.show(scene.again(now).as_ref(), &site, below, now);
         above.push(self.again.area());
         let below = |display| under(&above, taken(display), display);
-        let answer = self.answer.show(scene, setting, touch, below, now);
+        let answer = self.answer.show(scene.card(now), scene, setting, touch, below, now);
+        above.push(self.answer.area().map(|(_, area)| area));
+        let mut failed = None;
+        let mut before = std::mem::take(&mut self.failures);
+        for mark in scene.failures(now) {
+            let same = |card: &OnAnswer| card.area().is_some_and(|(number, _)| number == mark.number);
+            let there = before.iter().position(same).map(|place| before.swap_remove(place));
+            let mut card = there.unwrap_or_default();
+            let below = |display| under(&above, taken(display), display);
+            failed = earliest([failed, card.show(Some(mark), scene, setting, touch, below, now)]);
+            above.push(card.area().map(|(_, area)| area));
+            self.failures.push(card);
+        }
         let lists = earliest([news, strip, steps, list, to_do, again]);
         let copied = self.show_copied(scene, body.pose.tip, now);
         let near = (body.pose.tip, &*self.around);
@@ -225,6 +242,7 @@ impl Windows {
             companion,
             lists,
             answer,
+            failed,
             copied,
             consent,
             rings,
@@ -289,9 +307,13 @@ impl Windows {
     /// Those that look different with each step of the pointer: the bar only has to know
     /// when that comes to it, or leaves it, and so has what goes on by itself.
     fn under_the_pointer(&self) -> impl Iterator<Item = Rect> {
-        let answer = self.answer.area().map(|(_, area)| area);
         let lists = [&self.steps, &self.list, &self.to_do, &self.news].map(OnList::area);
-        lists.into_iter().chain([answer]).flatten()
+        lists.into_iter().flatten().chain(self.read().map(|(_, area)| area))
+    }
+
+    /// The answer and what did not work: the number of each, and where its card is.
+    fn read(&self) -> impl Iterator<Item = (u64, Rect)> {
+        once(&self.answer).chain(&self.failures).filter_map(OnAnswer::area)
     }
 
     /// Whether one of them is there, and takes the clicks.
@@ -301,7 +323,7 @@ impl Windows {
             || self.again.is_at(place)
             || self.consent.is_at(place)
             || lists.iter().any(|list| list.is_at(place))
-            || self.answer.area().is_some_and(|(_, area)| area.contains(place))
+            || self.read().any(|(_, area)| area.contains(place))
     }
 
     fn show_companion(&mut self, scene: &Scene, body: &Body, now: Instant) -> Option<Instant> {
@@ -342,15 +364,17 @@ impl Windows {
         };
         let is_on = |display| Drawings::are_on(scene, display, now);
         keep(&mut self.drawings, &self.setting.displays, is_on, make);
+        let cards: Vec<_> = self.read().collect();
         for Sheet { painter, .. } in &mut self.drawings {
-            painter.arrange(scene, self.answer.area(), now);
+            painter.arrange(scene, &cards, now);
         }
     }
 
     fn show_drawings(&mut self, scene: &Scene, now: Instant) -> Option<Instant> {
         let mut next = None;
+        let cards: Vec<_> = self.read().collect();
         for Sheet { cover, painter } in &mut self.drawings {
-            next = earliest([next, painter.show(scene, self.answer.area(), now)]);
+            next = earliest([next, painter.show(scene, &cards, now)]);
             cover.tell_notes(painter.notes(), &self.setting);
             cover.window.show();
         }
@@ -392,7 +416,8 @@ impl Windows {
         }
         self.tell_seen(scene);
         let look = self.setting.look;
-        let answer = self.answer.hover(matches!(over, Some(Waits::Answer(_))), look, now);
+        let is_on_answer = self.answer.area().is_some_and(|(number, _)| over == Some(Waits::Answer(number)));
+        let answer = self.answer.hover(is_on_answer, look, now);
         let is_on_steps = pointer.is_some_and(|place| self.steps.is_held(place));
         let steps = self.steps.hover(is_on_steps, look, now);
         let list = self.list.hover(over == Some(Waits::List), look, now);
@@ -416,8 +441,7 @@ impl Windows {
         if let Some(since) = offered.and_then(Offer::since) {
             return Some(Waits::Offer(since));
         }
-        let answer = self.answer.area().filter(|(_, area)| area.contains(place));
-        if let Some((number, _)) = answer {
+        if let Some((number, _)) = self.read().find(|(_, area)| area.contains(place)) {
             return Some(Waits::Answer(number));
         }
         if self.strip.is_held(place) || self.steps.is_held(place) {
@@ -456,7 +480,8 @@ impl Windows {
 
     fn tell_seen(&mut self, scene: &Scene) {
         let covers = self.drawings.iter().map(|sheet| &sheet.cover.window);
-        let drawn_on = covers.chain(self.answer.window()).map(Window::number);
+        let read = once(&self.answer).chain(&self.failures).filter_map(OnAnswer::window);
+        let drawn_on = covers.chain(read).map(Window::number);
         let seen: Vec<_> = drawn_on.filter(|_| scene.choices.drawings_seen).collect();
         if seen != self.seen {
             self.setting.own.draw_on(seen.iter().copied());

@@ -3,15 +3,14 @@
 use dardo_system::Display;
 use dardo_update::Update;
 use dardo_update::testing::release;
-use url::Url;
 
+use super::reporting::reports;
 use super::updating::pass;
 use super::*;
 
 /// The display on the left, and what the eyes make of it.
 const CARD: &str = "macOS lets Dardo see your screen, but no picture of it has come. What does not need to see it \
-                    still works, such as opening an app.\n- I asked for a picture of 800 x 400 of a screen of 400 x \
-                    200: none came in 10 seconds";
+                    still works, such as opening an app.";
 
 const SCREEN: Rect = Rect::new(0.0, 0.0, 400.0, 200.0);
 
@@ -30,6 +29,15 @@ async fn unseen() -> World {
     world
 }
 
+/// Who makes the app gets to know what was tried: more than what stands on the card.
+async fn told_of(world: &World, tried: &[&str]) {
+    world.reports_it().await;
+    let [(_, text)] = &reports(world)[..] else {
+        panic!("one page")
+    };
+    assert!(tried.iter().all(|step| text.lines().any(|line| line == *step)), "{text}");
+}
+
 /// What `dardo doctor` reads.
 fn no_picture(world: &World) -> bool {
     let (check, _) = AppCheck::load(&world.env.home()).unwrap();
@@ -44,15 +52,8 @@ async fn after_ten_seconds_they_are_told_and_so_is_the_doctor() {
     pass(&world, 2).await;
     assert_eq!((&*world.failure().await, no_picture(&world)), (CARD, true));
 
-    // Both sizes go into the report.
-    world.touch(Touch::Report).await;
-    let pages = world.mac.pages.take();
-    let page = Url::parse(&pages[0]).unwrap();
-    let (_, text) = page.query_pairs().last().unwrap();
-    assert!(
-        text.contains("a picture of 800 x 400 of a screen of 400 x 200"),
-        "{text}"
-    );
+    let tried = "1. I asked for a picture of 800 x 400 of a screen of 400 x 200: none came in 10 seconds";
+    told_of(&world, &[tried]).await;
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
@@ -70,10 +71,13 @@ async fn they_are_told_in_their_language_and_aloud_if_they_want_that() {
     pass(&world, 11).await;
     let what = "macOS deja que Dardo vea tu pantalla, pero no ha llegado ninguna imagen. Lo que no necesita verla \
                 funciona igual, como abrir una app.";
-    let tried = "- He pedido una imagen de 800 x 400 de una pantalla de 400 x 200: no ha llegado ninguna en 10 \
-                 segundos\n- macOS no ha podido grabar la pantalla, y se lo he vuelto a pedir";
-    assert_eq!(world.failure().await, format!("{what}\n{tried}"));
+    assert_eq!(world.failure().await, what);
     assert_eq!(*world.sound.read.borrow(), [what]);
+    let tried = [
+        "1. He pedido una imagen de 800 x 400 de una pantalla de 400 x 200: no ha llegado ninguna en 10 segundos",
+        "2. macOS no ha podido grabar la pantalla, y se lo he vuelto a pedir",
+    ];
+    told_of(&world, &tried).await;
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
@@ -132,11 +136,7 @@ async fn an_app_without_a_window_has_no_picture() {
     assert_eq!(world.scene().failed, None);
     world.mac.desk.open_window(1, EDITOR, SCREEN);
     pass(&world, 11).await;
-    let card = world.failure().await;
-    assert!(
-        card.ends_with("\n- I asked for a picture: none came in 10 seconds"),
-        "{card}"
-    );
+    told_of(&world, &["1. I asked for a picture: none came in 10 seconds"]).await;
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
@@ -168,10 +168,10 @@ async fn that_none_can_be_read_is_on_the_same_card() {
     let world = begun().await;
     world.mac.see(Seen::Held(Hold::Unreadable));
     let card = "macOS sends pictures of your screen that Dardo cannot read. What does not need to see it still works, \
-                such as opening an app.\n- I asked for a picture of 800 x 400 of a screen of 400 x 200: what came cannot \
-                be read";
+                such as opening an app.";
     assert_eq!((&*world.failure().await, no_picture(&world)), (card, true));
-    world.touch(Touch::Clear).await;
+    let tried = "1. I asked for a picture of 800 x 400 of a screen of 400 x 200: what came cannot be read";
+    told_of(&world, &[tried]).await;
     world.another_session().await;
     world.mac.see(Seen::Held(Hold::Unreadable));
     pass(&world, 60).await;

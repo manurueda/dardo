@@ -2,6 +2,7 @@
 //! opens their browser: no page of ours comes over what they are doing.
 
 use dardo_providers::Provider;
+use dardo_stage::{Icon, Touch, Way};
 use futures_util::stream::once;
 
 use super::{App, Errand, then};
@@ -25,7 +26,12 @@ impl App {
     fn shows_to_sign_in(&mut self, card: SignedOut, tried: Vec<String>) {
         self.evidence().fails(&card.says, &tried, false);
         self.reads(&card.says);
-        self.show.signed_out(card.says.clone(), tried);
+        let signs_in = Way {
+            says: self.shown().first_steps.sign_in.into(),
+            icon: Icon::Person,
+            press: Touch::SignIn,
+        };
+        self.show.failed(card.says.clone(), vec![signs_in]);
         self.signed_out = Some(card);
     }
 

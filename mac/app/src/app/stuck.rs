@@ -40,6 +40,6 @@ impl App {
         let is_tried = self.broken.is_some();
         let tried = is_tried.then(|| texts.tried_for(TOO_LONG.as_secs()));
         self.stuck = Some(what.clone());
-        self.show_failure(what, tried.into_iter().collect(), false);
+        self.show_failure(what, tried.into_iter().collect(), vec![], false);
     }
 }

@@ -33,7 +33,7 @@ impl App {
         }
         // Not another word of Dardo while they speak.
         self.listens_to_them();
-        self.show.stage.user_begins();
+        self.show.stage.user_opens_the_microphone();
         self.glance.is_over();
         if self.works_unheard() {
             // The keys can open the microphone only for something new, and that

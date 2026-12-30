@@ -13,6 +13,7 @@ mod companion;
 mod consent;
 mod copied;
 mod cover;
+mod failed;
 mod glass;
 mod list;
 mod live;

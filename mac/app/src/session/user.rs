@@ -15,7 +15,7 @@ use super::plan::Plan;
 
 impl Session {
     /// Something the user typed. `replay`: one from the history, which is
-    /// nothing new to remember.
+    /// nothing new to remember, or what a button stands for.
     pub fn ask(&self, text: String, replay: bool) {
         self.append(InputTextAppend {
             text,

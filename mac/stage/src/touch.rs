@@ -50,8 +50,14 @@ pub enum Touch {
     HideSmall,
     /// The answer goes to the pasteboard.
     Copy(String),
-    /// Who makes the app gets to know what did not work.
-    Report,
+    /// Who makes the app gets to know what did not work: what the card with
+    /// these words is about.
+    Report(String),
+    /// They want what a button under what did not work stands for: this order.
+    GoesOn(String),
+    /// The same button leads to the settings of macOS, where they allow what is
+    /// missing.
+    OpenSettings,
     /// Their browser opens, where they sign in to whoever thinks.
     SignIn,
     /// These words go to who makes the app: they have read them.

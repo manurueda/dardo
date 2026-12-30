@@ -20,6 +20,7 @@ use objc2_core_graphics::{
 use objc2_foundation::NSData;
 use objc2_quartz_core::{CACurrentMediaTime, CALayer};
 
+use crate::board::Mark;
 use crate::choices::TextSize;
 use crate::geometry::Size;
 use crate::layout;
@@ -43,7 +44,8 @@ pub struct WholeFilm {
     companion: Companion,
     strip: Option<Stripped>,
     list: Option<Listed>,
-    answer: Option<Answered>,
+    /// The answer, and under it what did not work.
+    answers: Vec<Answered>,
     played: Played,
     sheet: CFRetained<CGContext>,
     /// What is behind it, and the same as one sees it through glass.
@@ -129,7 +131,7 @@ impl WholeFilm {
             companion: at_once(|| Companion::new(canvas, area)),
             strip: None,
             list: None,
-            answer: None,
+            answers: Vec::new(),
             played: Played::default(),
             sheet: bitmap(Size::new(area.w, area.h), scale),
             desk: None,
@@ -185,7 +187,7 @@ impl WholeFilm {
             panes.push(strip.band.pane());
         }
         // What comes at the right stands under what is there of the list.
-        panes.extend(self.answer(scene, list.map(|pane| pane.area).or(place), &all, now));
+        panes.extend(self.answers(scene, list.map(|pane| pane.area).or(place), &all, now));
         self.companion.show(scene, body, now);
         let its: Vec<Pane> = self.companion.panes().collect();
         // All that one sees of it: its light and its shadows reach so far.
@@ -284,44 +286,48 @@ impl WholeFilm {
         Pane { area, round, opacity }
     }
 
-    fn answer(&mut self, scene: &Scene, list: Option<Rect>, on: &CALayer, now: Instant) -> Option<Pane> {
-        let Some(mark) = scene.card(now) else {
-            self.answer = None;
-            return None;
-        };
-        if self.answer.as_ref().is_none_or(|there| there.number != mark.number) {
-            let words = texts(scene.choices.shown_in);
-            let (main, canvas) = (self.main, self.canvas);
-            let card = Card::new(
-                main,
-                canvas,
-                words,
-                mark.number,
-                &mark.drawing,
-                self.area,
-                Rc::new(|_| {}),
-            );
-            let taken = Taken {
-                list,
-                ..Taken::default()
-            };
-            let area = card.place(mark.drawing.shape.bounds(), self.area, &taken);
-            let around = card.plate.around(canvas).layer;
-            self.answer = Some(Answered {
-                around: Still::of(canvas, &around, Size::new(area.w, area.h)),
-                number: mark.number,
-                card,
-                area,
-                picture: None,
-            });
+    /// Each under the one before, and the first of them under that `list`.
+    fn answers(&mut self, scene: &Scene, mut list: Option<Rect>, on: &CALayer, now: Instant) -> Vec<Pane> {
+        let mut before = std::mem::take(&mut self.answers);
+        let mut panes = Vec::new();
+        for mark in scene.card(now).into_iter().chain(scene.failures(now)) {
+            let same = before.iter().position(|there| there.number == mark.number);
+            let there = same.map(|place| before.swap_remove(place));
+            let mut there = there.unwrap_or_else(|| self.answered(scene, mark, list));
+            let pane = self.show_answer(&mut there, mark, on, now);
+            list = Some(pane.area);
+            panes.push(pane);
+            self.answers.push(there);
         }
-        let there = self.answer.as_mut().expect("it was put there");
+        panes
+    }
+
+    fn answered(&self, scene: &Scene, mark: &Mark, list: Option<Rect>) -> Answered {
+        let words = texts(scene.choices.shown_in);
+        let (main, canvas) = (self.main, self.canvas);
+        let hears = Rc::new(|_| {});
+        let card = Card::new(main, canvas, words, mark.number, &mark.drawing, self.area, hears);
+        let taken = Taken {
+            list,
+            ..Taken::default()
+        };
+        let area = card.place(mark.drawing.shape.bounds(), self.area, &taken);
+        let around = card.plate.around(canvas).layer;
+        Answered {
+            around: Still::of(canvas, &around, Size::new(area.w, area.h)),
+            number: mark.number,
+            card,
+            area,
+            picture: None,
+        }
+    }
+
+    fn show_answer(&self, there: &mut Answered, mark: &Mark, on: &CALayer, now: Instant) -> Pane {
         let share = grown(mark.life.seen_with(self.canvas.look).arrived(), now);
         if there.picture.as_ref().is_none_or(|(then, _)| *then != share) {
             there.card.underline(share);
             there.picture = Some((share, there.card.picture(self.main, self.canvas, 0.0)));
         }
-        let there = self.answer.as_ref().expect("it was put there");
         let (_, card) = there.picture.as_ref().expect("it was put there");
         let opacity = mark.life.opacity(now);
         card.setFrame(self.on_sheet(there.area));
@@ -330,11 +336,11 @@ impl WholeFilm {
             layer.setOpacity(opacity as f32);
             on.addSublayer(layer);
         }
-        Some(Pane {
+        Pane {
             area: there.area,
             round: layout::CARD * self.canvas.zoom(),
             opacity,
-        })
+        }
     }
 
     fn paint(&self, all: &CALayer, near: Rect, panes: &[Pane], pointer: Point) {

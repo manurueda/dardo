@@ -11,7 +11,7 @@ use dardo_lines::{Fault, Verb};
 use dardo_protocol::brain::{LiveTranscript, Paid, Speaker, numbered};
 use dardo_protocol::{ErrorEvent, Label, TaskUpdated};
 use dardo_providers::find;
-use dardo_stage::{Stage, Touch, Waits};
+use dardo_stage::{Stage, Touch, Waits, Way};
 use dardo_text::tongue::Tongue;
 use futures_util::stream::once;
 use tokio::time::Instant;
@@ -325,10 +325,12 @@ impl App {
             Touch::Stop => self.stop(),
             Touch::Yes | Touch::No => self.answers(touch == Touch::Yes),
             Touch::Copy(text) => self.ports.mac.copy(&text),
-            Touch::Report => {
-                self.evidence.is_on_the_card();
+            Touch::Report(says) => {
+                self.evidence.is_on_the_card(&says);
                 self.report(&Fault::default());
             }
+            Touch::GoesOn(order) => self.go_on(order),
+            Touch::OpenSettings => self.open_what_is_forbidden(),
             Touch::SignIn => self.sign_in_from_the_card(),
             Touch::Send(words) => self.send(&words),
             Touch::Agree(yes) => {
@@ -439,7 +441,10 @@ impl App {
         match error.tried {
             Some(tried) => match signed_out {
                 Some(plan) => self.tell_to_sign_in(plan, notice.full, tried),
-                None => self.show_failure(notice.full, tried, error.code != "error"),
+                None => {
+                    let ways = self.ways_on(error.ways);
+                    self.show_failure(notice.full, tried, ways, error.code != "error");
+                }
             },
             // Beside a question nothing else shows, so its card says why nobody heard them.
             None if error.code.starts_with("audio") && self.show.stage.not_heard(&notice.short, now()) => {}
@@ -447,12 +452,14 @@ impl App {
         }
     }
 
-    /// On a card, whose button reports it. `is_of_a_model`: in the words of one.
-    pub(super) fn show_failure(&mut self, what: String, tried: Vec<String>, is_of_a_model: bool) {
+    /// On a card, whose buttons report it and go on. What was `tried` is only for the report.
+    /// `is_of_a_model`: in the words of one.
+    pub(super) fn show_failure(&mut self, what: String, tried: Vec<String>, ways: Vec<Way>, is_of_a_model: bool) {
         self.evidence().fails(&what, &tried, is_of_a_model);
         self.reads(&what);
-        self.show.failed(what, tried);
+        self.show.failed(what, ways);
     }
+
 
     /// Nobody the brain can ask understood it, and macOS may.
     fn understand_here(&mut self, said: Vec<i16>, error: ErrorEvent) {

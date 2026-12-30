@@ -37,6 +37,7 @@ use {
 use crate::answer::plain;
 use crate::choices::TextSize;
 use crate::colour::{self, Colour};
+use crate::failure::Way;
 use crate::keys::{Cap, Keys};
 use crate::list::{Kind, List, Part, Step};
 use crate::notice::Stops;
@@ -44,8 +45,8 @@ use crate::notice::Stops;
 use crate::paint::Sheet;
 use crate::payment::Came;
 use crate::scene::Scene;
-use crate::shape::Shape;
 use crate::small::Sight;
+use crate::touch::Touch;
 
 #[cfg(target_os = "macos")]
 pub use film::WholeFilm;
@@ -168,9 +169,11 @@ pub struct Read {
     pub goes_on_at: Option<Point>,
     /// How many drawings there are.
     pub drawings: usize,
-    /// What did not work, and what was tried for it, a line for each.
+    /// What did not work, on the first of its cards.
     pub failed: Option<String>,
-    /// The button of that card signs them in.
+    /// All of that, and how to go on with each.
+    pub failures: Vec<(String, Vec<Way>)>,
+    /// A button there signs them in.
     pub signs_in: bool,
     /// Where the companion was sent.
     pub goes_to: Option<Point>,
@@ -247,9 +250,13 @@ impl Scene {
             found: (self.again(now).filter(|again| again.is_found)).map(|found| (found.words, found.app)),
             goes_on_at: self.again(now).and_then(|again| again.ring),
             drawings: self.marks.iter().filter(|mark| !mark.life.is_gone(now)).count(),
-            failed: (self.card(now).filter(|mark| mark.drawing.shape == Shape::Failure))
-                .map(|mark| plain(&mark.drawing.words)),
-            signs_in: self.card(now).is_some_and(|mark| mark.drawing.signs_in),
+            failed: self.failures(now).next().map(|mark| plain(&mark.drawing.words)),
+            failures: (self.failures(now))
+                .map(|mark| (plain(&mark.drawing.words), mark.drawing.ways.clone()))
+                .collect(),
+            signs_in: (self.failures(now))
+                .flat_map(|mark| &mark.drawing.ways)
+                .any(|way| way.press == Touch::SignIn),
             goes_to: self.trip.as_ref().and_then(|trip| trip.to),
             voice: self.voice,
             text_size: self.choices.text_size,
@@ -423,7 +430,7 @@ impl Shot {
             rings.show(scene, now);
             desk.addSublayer(&rings.layer);
             let mut drawings = Drawings::new(canvas, display);
-            drawings.arrange(scene, None, now);
+            drawings.arrange(scene, &[], now);
             let mut taken = drawings.taken();
             let words = texts(scene.choices.shown_in);
             let whole = (room(self.area).h, 1.0);
@@ -456,16 +463,22 @@ impl Shot {
             let again = again.map(|again| self.again(canvas, &again, words, &taken, now));
             let again_area = again.as_ref().map(|(area, _)| *area);
             stands(&mut taken, again_area);
-            let card = self.card(canvas, scene, &taken, now);
-            drawings.show(scene, card.as_ref().map(|(number, area, _)| (*number, *area)), now);
+            let mut read = Vec::new();
+            for mark in scene.card(now).into_iter().chain(scene.failures(now)) {
+                let (area, card) = self.card(canvas, scene, mark, &taken, now);
+                stands(&mut taken, Some(area));
+                read.push(((mark.number, area), card));
+            }
+            let (read, its): (Vec<_>, Vec<_>) = read.into_iter().unzip();
+            drawings.show(scene, &read, now);
             let hovered = drawings.at(self.pointer, now);
             drawings.hover(hovered.map(|(number, _)| number));
             desk.addSublayer(&drawings.layer);
             let cards = [&steps, &list, &to_do, &news].map(|list| list.as_ref().map(|(area, _)| *area));
             let cards = cards
                 .into_iter()
-                .chain([bar_area, again_area, card.as_ref().map(|(_, area, _)| *area)]);
-            let cards: Vec<Rect> = cards.flatten().collect();
+                .chain([bar_area, again_area]);
+            let cards: Vec<Rect> = cards.flatten().chain(read.iter().map(|(_, area)| *area)).collect();
             let copied = scene.copied.as_ref();
             let copied = copied.and_then(|new| paint::copied(canvas, &new.picture, self.area, &cards));
             let small = self.small(canvas, scene, words, &cards, now);
@@ -478,7 +491,7 @@ impl Shot {
             // The bar is over what hangs from it, and what goes on by itself is under all of them.
             let lists = lists.chain(bar.map(|(_, bar)| bar));
             let lists = again.map(|(_, again)| again).into_iter().chain(lists);
-            let cards = small.chain(lists).chain(card.map(|(_, _, card)| card));
+            let cards = small.chain(lists).chain(its);
             for card in cards.chain(copied) {
                 desk.addSublayer(&card);
             }
@@ -506,16 +519,16 @@ impl Shot {
         on
     }
 
-    /// The answer, whose window is never shown: its number, and where it is.
+    /// The answer, or what did not work, whose window is never shown: where it is.
     fn card(
         &self,
         canvas: Canvas,
         scene: &Scene,
+        mark: &Mark,
         taken: &Taken,
         now: Instant,
-    ) -> Option<(u64, Rect, Retained<CALayer>)> {
-        let mark = scene.card(now)?;
-        let Mark { number, drawing, .. } = &**mark;
+    ) -> (Rect, Retained<CALayer>) {
+        let Mark { number, drawing, .. } = mark;
         let main = MainThreadMarker::new().expect("AppKit makes a card only on the main thread");
         let words = texts(scene.choices.shown_in);
         let card = Card::new(main, canvas, words, *number, drawing, self.area, Rc::new(|_| {}));
@@ -527,7 +540,7 @@ impl Shot {
         card.underline(grown(mark.life.seen_with(canvas.look).arrived(), now));
         let layer = card.picture(main, canvas, self.scrolled);
         layer.setFrame(self.on_desk(area));
-        Some((*number, area, layer))
+        (area, layer)
     }
 
     /// The bar of a long request: where it is once it has come, and itself.

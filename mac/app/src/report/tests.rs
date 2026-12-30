@@ -1128,10 +1128,18 @@ fn the_button_of_a_card_is_about_what_stands_on_it() {
     let mut evidence = fails("It is gone.", &["Look: no"]);
     evidence.fails_in_passing("The microphone stopped.");
     assert_eq!(title(&evidence).as_deref(), Some("The microphone stopped."));
-    evidence.is_on_the_card();
+    evidence.is_on_the_card("It is gone.");
     assert_eq!(title(&evidence).as_deref(), Some("It is gone."));
+    // The same comes back, and nobody reads it twice.
+    let mut fails_again = |what| evidence.fails(what, &[format!("Look for “{what}”: no")], true);
+    fails_again("It is **locked**.");
+    fails_again("It is **locked**.");
+    for (card, says) in [("It is gone.", "It is gone."), ("It is locked.", "It is **locked**.")] {
+        evidence.is_on_the_card(card);
+        assert_eq!(title(&evidence).as_deref(), Some(says), "each has its own");
+    }
     evidence.forget();
-    evidence.is_on_the_card();
+    evidence.is_on_the_card("It is gone.");
     assert_eq!(title(&evidence), None, "they have deleted it");
 }
 

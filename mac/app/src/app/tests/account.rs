@@ -230,7 +230,7 @@ async fn nobody_else_gets_the_address() {
     let failed = json!({"code": "error", "message": whose, "tried": [whose]});
     world.say("error", failed).await;
     world.label("Listening").await;
-    world.touch(Touch::Report).await;
+    world.reports_it().await;
     assert_eq!(world.payer().as_deref(), Some(ANA), "it was there all the time");
 
     let [(title, text)] = &reports(&world)[..] else {

@@ -34,6 +34,7 @@ mod unseen;
 mod updating;
 mod usage;
 mod waits;
+mod ways;
 mod welcome;
 mod whats_new;
 mod yielding;
@@ -384,6 +385,12 @@ impl World {
             .expect("a card")
             .unwrap();
         scene.read(now()).failed.unwrap()
+    }
+
+    /// They press "Report this" on it.
+    async fn reports_it(&self) {
+        let says = self.failure().await;
+        self.touch(Touch::Report(says)).await;
     }
 
     /// What the user sees when it is so.
@@ -1710,13 +1717,13 @@ async fn what_did_not_work_is_on_a_card_until_they_ask_for_more() {
         world.say("error", error)
     };
     fails(json!(["Look in Downloads: no"])).await;
-    assert_eq!(world.failure().await, "It is gone.\n- Look in Downloads: no");
+    assert_eq!(world.failure().await, "It is gone.", "what was tried is for whoever makes the app");
     let seen = world.scene();
     assert_eq!((seen.bubble, &*seen.pill), (None, ""), "it is said once");
     world.wish(Wish::Ask("open Notes".into())).await;
     assert_eq!(world.scene().failed, None, "that was about something else");
     fails(json!([])).await;
-    assert_eq!(world.failure().await, "It is gone.", "nobody knows what was tried");
+    assert_eq!(world.failure().await, "It is gone.");
     world.mac.touch(Takeover::Escape);
     settle().await;
     assert_eq!(world.scene().failed, None);

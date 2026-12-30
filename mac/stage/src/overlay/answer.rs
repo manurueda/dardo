@@ -1,7 +1,8 @@
 //! The answer, in a window of its own: its words can be selected, and it takes
-//! the keyboard only for that.
+//! the keyboard only for that. What did not work has one, too.
 
 use std::rc::Rc;
+use std::sync::Arc;
 use std::time::Instant;
 
 use dardo_language::texts;
@@ -41,16 +42,14 @@ impl OnAnswer {
     /// different the next time by itself.
     pub fn show(
         &mut self,
+        mark: Option<&Arc<Mark>>,
         scene: &Scene,
         setting: &Setting,
         touch: &Rc<dyn Fn(Touch)>,
         taken: impl Fn(Display) -> Taken,
         now: Instant,
     ) -> Option<Instant> {
-        let Some((mark, home)) = scene
-            .card(now)
-            .and_then(|mark| Some((mark, home(mark, &setting.displays)?)))
-        else {
+        let Some((mark, home)) = mark.and_then(|mark| Some((mark, home(mark, &setting.displays)?))) else {
             self.clear();
             return None;
         };

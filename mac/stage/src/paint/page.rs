@@ -39,6 +39,24 @@ pub(crate) struct Inks {
     pub signs: Colour,
     /// The one of a list without numbers.
     pub sign: &'static str,
+    /// It is a sentence or two, set larger. Each line goes as far as there is room, also when
+    /// that leaves one word for the last one.
+    pub is_short: bool,
+}
+
+impl Inks {
+    fn said(self) -> Style {
+        if self.is_short { Style::Said } else { Style::Body }
+    }
+
+    fn sign_style(self) -> Style {
+        if self.is_short { Style::Said } else { Style::Strong }
+    }
+
+    fn breaks(self) -> NSLineBreakStrategy {
+        let words = NSLineBreakStrategy::HangulWordPriority;
+        if self.is_short { words } else { words | NSLineBreakStrategy::PushOut }
+    }
 }
 
 /// The words that a text begins with, and how they are set. `None`: it begins
@@ -59,13 +77,13 @@ pub(crate) fn page(text: &str, canvas: Canvas, inks: Inks) -> Retained<NSMutable
         let is_last = n + 1 == blocks.len();
         let style = NSMutableParagraphStyle::new();
         style.setParagraphSpacing(if is_last { 0.0 } else { GAP });
-        style.setLineBreakStrategy(NSLineBreakStrategy::PushOut | NSLineBreakStrategy::HangulWordPriority);
+        style.setLineBreakStrategy(inks.breaks());
         let mut words = match block {
             Block::Heading(text) => {
                 style.setParagraphSpacingBefore(if n == 0 { 0.0 } else { BEGINS });
                 said(text, Style::Heading, inks, &style)
             }
-            Block::Paragraph(text) => said(text, Style::Body, inks, &style),
+            Block::Paragraph(text) => said(text, inks.said(), inks, &style),
             Block::Bullet(text) => listed(inks.sign, text, inks, &style),
             Block::Numbered(number, text) => listed(&format!("{number}."), text, inks, &style),
             Block::Code(text) => {
@@ -89,7 +107,7 @@ pub(crate) fn page(text: &str, canvas: Canvas, inks: Inks) -> Retained<NSMutable
         style.setMinimumLineHeight(pitch);
         style.setMaximumLineHeight(pitch);
         if !is_last {
-            words.join(&Words::new("\n", Style::Body, inks.words));
+            words.join(&Words::new("\n", inks.said(), inks.words));
         }
         let start = page.length();
         page.appendAttributedString(words.text());
@@ -151,8 +169,8 @@ fn listed(sign: &str, text: &str, inks: Inks, style: &NSMutableParagraphStyle) -
     };
     style.setTabStops(Some(&NSArray::from_retained_slice(&[tab])));
     style.setHeadIndent(INDENT);
-    let mut words = Words::new(&format!("{sign}\t"), Style::Strong, inks.signs);
-    words.join(&said(text, Style::Body, inks, style));
+    let mut words = Words::new(&format!("{sign}\t"), inks.sign_style(), inks.signs);
+    words.join(&said(text, inks.said(), inks, style));
     words
 }
 
@@ -222,15 +240,20 @@ mod tests {
         names: Colour::hex(0x778899),
         signs: Colour::hex(0x445566),
         sign: "•",
+        is_short: false,
     };
 
     fn set(text: &str) -> Retained<NSMutableAttributedString> {
+        set_with(text, INKS)
+    }
+
+    fn set_with(text: &str, inks: Inks) -> Retained<NSMutableAttributedString> {
         let canvas = Canvas {
             look: Look::default(),
             scale: 2.0,
             still_at: None,
         };
-        page(text, canvas, INKS)
+        page(text, canvas, inks)
     }
 
     fn read(text: &str) -> String {
@@ -239,9 +262,16 @@ mod tests {
 
     /// Laid out in a room that wide.
     fn laid_out(text: &str, room: f64) -> (Retained<Capped>, Retained<NSTextContainer>, Retained<NSTextStorage>) {
+        lay_out(&set(text), room)
+    }
+
+    fn lay_out(
+        page: &NSMutableAttributedString,
+        room: f64,
+    ) -> (Retained<Capped>, Retained<NSTextContainer>, Retained<NSTextStorage>) {
         let layout = Capped::new(Look::default());
         let storage = NSTextStorage::new();
-        storage.setAttributedString(&set(text));
+        storage.setAttributedString(page);
         let container = NSTextContainer::initWithSize(NSTextContainer::alloc(), NSSize::new(room, 1e6));
         container.setLineFragmentPadding(0.0);
         layout.addTextContainer(&container);
@@ -374,6 +404,47 @@ mod tests {
                 "{text}: {from} {to} and not {span:?} from {left}"
             );
         }
+    }
+
+    /// Where each line ends, in letters.
+    fn ends(page: &NSMutableAttributedString, room: f64) -> Vec<usize> {
+        let (layout, _room, _text) = lay_out(page, room);
+        let mut ends = Vec::new();
+        let mut glyph = 0;
+        while glyph < layout.numberOfGlyphs() {
+            let mut glyphs = NSRange::default();
+            // SAFETY: the glyph is there, and the range is to be written.
+            unsafe { layout.lineFragmentRectForGlyphAtIndex_effectiveRange(glyph, &mut glyphs) };
+            glyph = glyphs.end();
+            ends.push(glyph);
+        }
+        ends
+    }
+
+    /// What is read otherwise leaves free room at its right, so that no word is alone in the
+    /// last line.
+    #[test]
+    fn each_line_of_a_short_one_is_full() {
+        let text = "The budget and its copy from Monday do not open. Where do I put the total of it now?";
+        let short = set_with(text, Inks { is_short: true, ..INKS });
+        let pushed = set_with(text, Inks { is_short: true, ..INKS });
+        let style = NSMutableParagraphStyle::new();
+        style.setLineBreakStrategy(NSLineBreakStrategy::PushOut);
+        let all = NSRange::new(0, pushed.length());
+        // SAFETY: the value is of the kind that this attribute takes, and the range is all of it.
+        unsafe { pushed.addAttribute_value_range(NSParagraphStyleAttributeName, &style, all) };
+        let words = Words::new(text, Style::Said, INKS.words);
+        let mut is_seen = false;
+        for room in (120..360).step_by(12).map(f64::from) {
+            let mut end = 0;
+            let full = words.lines(room).into_iter().map(|line| {
+                end += line.len();
+                end
+            });
+            assert_eq!(ends(&short, room), full.collect::<Vec<_>>(), "in {room} points");
+            is_seen |= ends(&pushed, room) != ends(&short, room);
+        }
+        assert!(is_seen, "in none of them there was a word to keep company");
     }
 
     #[test]

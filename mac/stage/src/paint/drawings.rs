@@ -33,7 +33,7 @@ pub(crate) struct Drawings {
 
 struct Shown {
     mark: Arc<Mark>,
-    /// Where its card is, if it is an answer.
+    /// Where its card is, if it has one.
     card: Option<Rect>,
     drawn: Drawn,
 }
@@ -61,10 +61,10 @@ impl Drawings {
         on(scene, display, now).next().is_some()
     }
 
-    /// `card`: the number of the answer, and where it is. Returns when it looks
+    /// `cards`: the numbers of those that are read on one, and where it is. Returns when it looks
     /// different the next time by itself.
-    pub fn show(&mut self, scene: &Scene, card: Option<(u64, Rect)>, now: Instant) -> Option<Instant> {
-        self.arrange(scene, card, now);
+    pub fn show(&mut self, scene: &Scene, cards: &[(u64, Rect)], now: Instant) -> Option<Instant> {
+        self.arrange(scene, cards, now);
         let mut next = None;
         for Shown { mark, drawn, .. } in &self.marks {
             let life = mark.life.seen_with(self.canvas.look);
@@ -76,7 +76,7 @@ impl Drawings {
 
     /// What was painted before is painted again only when it is another, or
     /// when its words have to make room.
-    pub fn arrange(&mut self, scene: &Scene, card: Option<(u64, Rect)>, now: Instant) {
+    pub fn arrange(&mut self, scene: &Scene, cards: &[(u64, Rect)], now: Instant) {
         let (canvas, display) = (self.canvas, self.display.area);
         // The answer and the numbers of steps have their places. The words of
         // each drawing leave those free, and the words of the ones before it.
@@ -85,11 +85,11 @@ impl Drawings {
             _ => None,
         };
         let mut taken = Taken::default();
-        taken.words.extend(card.map(|(_, area)| area));
+        taken.words.extend(cards.iter().map(|(_, area)| *area));
         taken.words.extend(on(scene, self.display, now).filter_map(badge));
         let mut before = std::mem::take(&mut self.marks);
         for (n, mark) in on(scene, self.display, now).enumerate() {
-            let card = card.filter(|(number, _)| *number == mark.number).map(|(_, area)| area);
+            let card = cards.iter().find(|(number, _)| *number == mark.number).map(|(_, area)| *area);
             let shape = &mark.drawing.shape;
             let same = |shown: &Shown| {
                 let is_it = Arc::ptr_eq(&shown.mark, mark) && shown.card == card;
@@ -206,7 +206,7 @@ mod tests {
         let (scene, display) = drawn(lines, start);
         let now = start + Duration::from_secs(1);
         let mut drawings = Drawings::new(CANVAS, display);
-        drawings.show(&scene, None, now);
+        drawings.show(&scene, &[], now);
         (drawings, scene, now)
     }
 
@@ -267,7 +267,7 @@ mod tests {
         let mut moved = (*scene.marks[0]).clone();
         moved.drawing.shape = moved.drawing.shape.moved(50.0, 0.0);
         scene.marks = [Arc::new(moved)].into();
-        drawings.show(&scene, None, now);
+        drawings.show(&scene, &[], now);
         drawings.hover(number);
         assert_eq!(drawings.close.as_ref().unwrap().area.center(), at(350.0, 100.0));
     }
@@ -315,7 +315,7 @@ mod tests {
                 marks: marks.iter().map(|n| all.marks[*n].clone()).collect(),
                 ..all.clone()
             };
-            drawings.show(&scene, card.map(|card| (99, card)), now);
+            drawings.show(&scene, card.map(|card| (99, card)).as_slice(), now);
             said(&drawings)
         };
         let first = show(&[0], None);
@@ -339,7 +339,7 @@ mod tests {
             "gone by then"
         );
         let mut drawings = Drawings::new(CANVAS, other);
-        assert_eq!(drawings.show(&scene, None, start), None);
+        assert_eq!(drawings.show(&scene, &[], start), None);
     }
 
     #[test]
@@ -348,7 +348,7 @@ mod tests {
         let (scene, display) = drawn(&["box 100 100 200 80"], start);
         let mut drawings = Drawings::new(CANVAS, display);
         let mut next = |ms: u64| {
-            let next = drawings.show(&scene, None, start + Duration::from_millis(ms));
+            let next = drawings.show(&scene, &[], start + Duration::from_millis(ms));
             next.map(|next| (next - start).as_millis())
         };
         assert_eq!(next(100), Some(100), "it is being drawn");
@@ -365,7 +365,7 @@ mod tests {
             assert!(Drawings::are_on(&scene, display, start));
             let mut drawings = Drawings::new(CANVAS, display);
             let card = card.map(|card| (scene.marks[0].number, card));
-            drawings.show(&scene, card, start);
+            drawings.show(&scene, card.as_slice(), start);
             // SAFETY: nobody changes them meanwhile.
             unsafe { drawings.marks[0].drawn.layer.sublayers() }.map_or(0, |parts| parts.len())
         };
@@ -386,7 +386,7 @@ mod tests {
             };
             let mut drawings = Drawings::new(Canvas { look, ..CANVAS }, display);
             let card = Rect::new(400.0, 40.0, 380.0, 120.0);
-            drawings.show(&scene, Some((scene.marks[0].number, card)), start);
+            drawings.show(&scene, &[(scene.marks[0].number, card)], start);
             let last = |layer: &CALayer| {
                 // SAFETY: nobody changes them meanwhile.
                 let parts = unsafe { layer.sublayers() };

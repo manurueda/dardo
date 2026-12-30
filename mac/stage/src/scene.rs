@@ -22,6 +22,7 @@ use crate::offer::Offer;
 use crate::payment::Paying;
 use crate::plan::{Plan, ToDo, Wants, ends};
 use crate::question::Question;
+use crate::shape::Shape;
 use crate::small::{Sight, Small};
 use crate::strip::Large;
 use crate::their_list::TheirList;
@@ -178,8 +179,18 @@ impl Scene {
 
     /// The answer that has a window of its own.
     pub(crate) fn card(&self, now: Instant) -> Option<&Arc<Mark>> {
-        let is_there = |mark: &&Arc<Mark>| mark.drawing.is_answer() && !mark.life.is_gone(now);
-        self.marks.iter().find(is_there)
+        self.read_on_cards(now).find(|mark| mark.drawing.shape != Shape::Failure)
+    }
+
+    /// What did not work, each on a card of its own, from the top.
+    pub(crate) fn failures(&self, now: Instant) -> impl Iterator<Item = &Arc<Mark>> {
+        self.read_on_cards(now).filter(|mark| mark.drawing.shape == Shape::Failure)
+    }
+
+    /// All of these.
+    pub(crate) fn read_on_cards(&self, now: Instant) -> impl Iterator<Item = &Arc<Mark>> {
+        let is_there = move |mark: &&Arc<Mark>| mark.drawing.is_answer() && !mark.life.is_gone(now);
+        self.marks.iter().filter(is_there)
     }
 
     /// A long request: what the agent is at in it, on the strip at the top of the display,

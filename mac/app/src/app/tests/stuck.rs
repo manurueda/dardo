@@ -3,7 +3,7 @@
 use dardo_update::Update;
 use dardo_update::testing::release;
 
-use super::reporting::title;
+use super::reporting::reports;
 use super::updating::pass;
 use super::*;
 use crate::claude::Missing;
@@ -11,10 +11,7 @@ use crate::claude::Missing;
 /// What stands on the card.
 fn card() -> String {
     let why = ENGLISH.notices.input_monitoring;
-    format!(
-        "Dardo could not stop for you: {why} If this does not change, quit Dardo and open it again.\n- I tried it \
-         again for 10 seconds, and I go on"
-    )
+    format!("Dardo could not stop for you: {why} If this does not change, quit Dardo and open it again.")
 }
 
 /// Nobody could stop it, and macOS asks them nothing.
@@ -35,9 +32,12 @@ async fn after_ten_seconds_they_are_told_and_can_report_it() {
     pass(&world, 2).await;
     assert_eq!(world.failure().await, card());
 
-    world.touch(Touch::Report).await;
-    let title = title(&world).expect("a page");
+    world.reports_it().await;
+    let [(title, text)] = &reports(&world)[..] else {
+        panic!("one page")
+    };
     assert!(title.starts_with("Dardo could not stop for you: "), "{title}");
+    assert!(text.contains("1. I tried it again for 10 seconds, and I go on"), "{text}");
     pass(&world, 300).await;
     assert_eq!(world.scene().failed, None, "once is enough");
 }

@@ -8,7 +8,7 @@ use dardo_eyes::secure_fields;
 use dardo_hands::Refusal;
 use dardo_kernel::job::off_thread;
 use dardo_protocol::brain::{DrawEvent, InkShape};
-use dardo_stage::{Landing, Seen, Stage, Touch, Watch};
+use dardo_stage::{Landing, Seen, Stage, Touch, Watch, Way};
 use dardo_system::{Desk, Rect};
 use futures_util::future::LocalBoxFuture;
 use futures_util::stream::FuturesUnordered;
@@ -87,14 +87,9 @@ impl Show {
         });
     }
 
-    /// What they asked for did not work.
-    pub fn failed(&mut self, what: String, tried: Vec<String>) {
-        self.land(None, None, move |desk, _| Landing::of_failure(desk, &what, &tried));
-    }
-
-    /// The same, when nobody is signed in to whoever thinks.
-    pub fn signed_out(&mut self, what: String, tried: Vec<String>) {
-        self.land(None, None, move |desk, _| Landing::of_signed_out(desk, &what, &tried));
+    /// What they asked for did not work, and how to go on.
+    pub fn failed(&mut self, what: String, ways: Vec<Way>) {
+        self.land(None, None, move |desk, _| Landing::of_failure(desk, &what, ways));
     }
 
     fn land(

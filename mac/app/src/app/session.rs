@@ -203,10 +203,8 @@ impl App {
 
     /// What they have to bring or to allow first.
     pub(super) fn needs_them(&self, texts: &Texts) -> Option<Problem> {
-        let lacks = [Lack::Screen, Lack::Accessibility];
-        let lack = lacks.into_iter().find(|lack| self.view.lacks.contains(lack));
         self.lacks_something(texts)
-            .or_else(|| lack.map(|lack| missing(lack, texts)))
+            .or_else(|| self.forbidden().map(|lack| missing(lack, texts)))
     }
 
     /// What does not work though they have done that.

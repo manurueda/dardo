@@ -424,6 +424,14 @@ impl Stage {
         self.change(Scene::hush);
     }
 
+    /// The same before anybody has heard a word of them. They may be about to say what stands on
+    /// a button under what did not work, so that one stays until then.
+    pub fn user_opens_the_microphone(&mut self) {
+        self.board.drop_what_is_read();
+        self.show_board();
+        self.change(Scene::hush);
+    }
+
     /// What they were told does not work does after all: its card goes.
     pub fn works_after_all(&mut self, what: &str) {
         self.board.drop_failure(what);
@@ -455,7 +463,7 @@ impl Stage {
     /// wrong, or what it has found by itself.
     pub fn is_read(&self, now: Instant) -> bool {
         let scene = self.scene.borrow();
-        scene.card(now).is_some()
+        scene.read_on_cards(now).next().is_some()
             || scene.letter(now).is_some()
             || scene.speech(now).is_some_and(Bubble::is_to_read)
             || (scene.again.iter()).any(|again| again.is_found && !again.is_gone(now))
@@ -739,7 +747,9 @@ impl Stage {
                 self.change(|scene| scene.point(*on, now));
                 None
             }
-            Touch::Stop | Touch::Copy(_) | Touch::Report | Touch::SignIn | Touch::Agree(_) => None,
+            Touch::Stop | Touch::Copy(_) | Touch::Report(_) | Touch::SignIn | Touch::Agree(_) => None,
+            // The app knows what comes of it, and says when the cards go.
+            Touch::GoesOn(_) | Touch::OpenSettings => None,
         };
         self.show_board();
         event
@@ -1994,7 +2004,7 @@ mod tests {
             },
             // What did not work took it away, and not they.
             |world| {
-                let failed = Landing::of_failure(&world.desk, "It is gone.", &[]);
+                let failed = Landing::of_failure(&world.desk, "It is gone.", vec![]);
                 world.stage.draw(failed, world.at(100)).unwrap();
                 world.stage.plan(&to_do(&TRAIN, 0), world.at(200));
             },

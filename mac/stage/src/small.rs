@@ -372,7 +372,7 @@ mod tests {
         for (goes_on, large, small) in cases {
             let mut world = World::with(&LIST);
             goes_on(&mut world, 0, 1.0);
-            let failed = Landing::of_failure(&FakeDesk::new(), "I cannot find it.", &[]);
+            let failed = Landing::of_failure(&FakeDesk::new(), "I cannot find it.", vec![]);
             world.stage.draw(failed, world.at(2.0)).unwrap();
             assert_eq!(world.seen(2.1), (vec![], Some(MILK.into())));
             goes_on(&mut world, 1, 3.0);

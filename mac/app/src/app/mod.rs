@@ -42,6 +42,7 @@ mod unseen;
 mod updating;
 mod usage;
 mod waits;
+mod ways;
 mod welcome;
 mod whats_new;
 mod yielding;
@@ -256,6 +257,8 @@ enum Request {
     Ask(String),
     /// Only to see what it would do.
     Rehearse(String),
+    /// What a button under something that did not work stands for.
+    GoOn(String),
 }
 
 #[derive(PartialEq)]
@@ -574,11 +577,20 @@ impl App {
         let plan = self.plan();
         let goes_on = self.open.as_mut().zip(plan.as_ref());
         if !goes_on.is_some_and(|(open, plan)| open.follow(plan)) {
+            let is_at_something = !self.orders.under_way().is_empty();
             self.leave().await;
             match plan {
-                Some(plan) => self.enter(plan),
-                // Nobody is there to do any of it. Whoever comes next says what still goes on.
-                None => self.view.repeats = Arc::default(),
+                Some(plan) => {
+                    self.is_allowed_again();
+                    self.enter(plan);
+                }
+                None => {
+                    // Nobody is there to do any of it. Whoever comes next says what still goes on.
+                    self.view.repeats = Arc::default();
+                    if is_at_something {
+                        self.tell_forbidden();
+                    }
+                }
             }
         }
         if self.wants_anything()
