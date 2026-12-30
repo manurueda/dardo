@@ -10,4 +10,3 @@ mlx-serve
 xinference
 textgen
 litellm
-koboldcpp

@@ -1,0 +1,78 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "live 30 December: KoboldCpp 1.127.1 of its makers, on Linux, with Qwen3-VL-4B-Instruct and Qwen3-0.6B",
+    "https://github.com/LostRuins/koboldcpp/wiki",
+    "https://github.com/LostRuins/koboldcpp/blob/v1.127.1/koboldcpp.py"
+  ],
+  "address": "http://localhost:5001/v1",
+  "model": "koboldcpp/Qwen3VL-4B-Instruct-Q4_K_M",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "koboldcpp/Qwen3VL-4B-Instruct-Q4_K_M",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "reasoning_effort": "none",
+      "stream_options": { "include_usage": true }
+    },
+    "never": ["chat_template_kwargs"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-A7800164", "object": "chat.completion.chunk", "created": 1798617600, "model": "koboldcpp/Qwen3VL-4B-Instruct-Q4_K_M", "choices": [{ "index": 0, "delta": { "role": "assistant", "reasoning_content": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null }] },
+    { "id": "chatcmpl-A7800164", "object": "chat.completion.chunk", "created": 1798617600, "model": "koboldcpp/Qwen3VL-4B-Instruct-Q4_K_M", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "click" }, "finish_reason": null }] },
+    { "id": "chatcmpl-A7800164", "object": "chat.completion.chunk", "created": 1798617600, "model": "koboldcpp/Qwen3VL-4B-Instruct-Q4_K_M", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl-A7800164", "object": "chat.completion.chunk", "created": 1798617600, "model": "koboldcpp/Qwen3VL-4B-Instruct-Q4_K_M", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": "stop" }] },
+    { "id": "chatcmpl-A7800164", "object": "chat.completion.chunk", "created": 1798617600, "model": "koboldcpp/Qwen3VL-4B-Instruct-Q4_K_M", "choices": [], "usage": { "prompt_tokens": 4538, "completion_tokens": 40, "total_tokens": 4578 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 4538, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list", "data": [
+        { "id": "koboldcpp/Qwen3VL-4B-Instruct-Q4_K_M", "object": "model", "created": 1798615828, "owned_by": "koboldcpp", "status": { "value": "loaded" }, "permission": [], "root": "koboldcpp" }
+      ]
+    },
+    "offers": ["koboldcpp/Qwen3VL-4B-Instruct-Q4_K_M"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "detail": { "error": "Unauthorized", "msg": "Authentication key is missing or invalid.", "type": "unauthorized" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/LostRuins/koboldcpp/blob/v1.127.1/koboldcpp.py",
+      "status": 503,
+      "body": { "detail": { "msg": "Server is busy; please try again later.", "type": "service_unavailable" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/LostRuins/koboldcpp/blob/v1.127.1/koboldcpp.py",
+      "status": 503,
+      "body": { "detail": { "msg": "You are sending requests too quickly. Please try again in 4 seconds.", "type": "service_unavailable" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "live 30 December",
+      "status": 200,
+      "body": [{ "error": { "message": "The model failed to generate a response.", "type": "server_error", "param": null, "code": "server_error" } }, "data: [DONE]"],
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "what it says of too little room: nothing. It leaves out the beginning, and only `prompt_tokens` tells it",
+    "what it says of a picture that its model cannot see: nothing. The model is asked without it",
+    "its list says of no model whether it sees; its /props does"
+  ]
+}
