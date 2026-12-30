@@ -117,12 +117,19 @@ fn it_never_leaves_its_window() {
 #[test]
 fn a_dot_after_another_takes_as_long_as_the_way_to_it() {
     let mut world = world();
+    let mut takes = |action: Action| {
+        let start = Instant::now();
+        assert!(world.act(action, &everywhere(Mode::Drive)).is_ok());
+        (start.elapsed(), world.sent.sent())
+    };
+    // How long one step of the pointer is depends on what else the Mac does.
+    let (time, sent) = takes(Action::Trace(vec![line()]));
+    let steps = sent.iter().filter(|(input, _)| matches!(input, Input::Draw(..)));
+    let step = time / steps.count() as u32;
     let far = |n: u32| INSIDE.moved(f64::from(n % 2) * 300.0, f64::from(n));
-    let places: Vec<_> = (0..20).map(far).collect();
-    let start = Instant::now();
-    assert!(world.act(dots(&places), &everywhere(Mode::Drive)).is_ok());
-    let each = start.elapsed() / 20;
-    assert!(each < Duration::from_millis(120), "{each:?}");
+    let each = takes(dots(&(0..20).map(far).collect::<Vec<_>>())).0 / 20;
+    // The way is three of them.
+    assert!(each < 8 * step, "{each:?}, and {step:?} for a step");
 }
 
 fn part(role: &str, at: Point) -> Arc<FakeElement> {
