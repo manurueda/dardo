@@ -81,6 +81,8 @@ const MODEL: &[&str] = &[
     "plan not support model",
     "requires usage tier",
     "not yet include access",
+    // DeepSeek, and then it names those that there are.
+    "supported api model names",
     "not a valid model",
     "deploymentnotfound",
     "no endpoints found",
@@ -198,6 +200,8 @@ const RULES: &[&str] = &[
     "sensitive content",
     "sensitive information",
     "new_sensitive",
+    // DeepSeek.
+    "content exists risk",
 ];
 
 /// Whether they do not answer to that. Another question may be all right.
