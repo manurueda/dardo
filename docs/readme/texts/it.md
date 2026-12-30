@@ -408,7 +408,7 @@ vanno alla tua IA
 Altro: come annullare, come ti indica le cose, il suo menu e le tue scorciatoie
 
 ## panel.shows
-Il suo menu: come sta, con i tasti e l’interruttore che gli spengono il microfono, che cosa è andato storto, quanto è stato usato di Claude e quando si rinnova, che cosa è stato letto e scritto oggi, See options (vedi opzioni) e Quit (esci)
+Il suo menu: come sta, con i tasti e l’interruttore che gli spengono il microfono, quanto è stato usato di Claude e quando si rinnova, che cosa è stato letto e scritto oggi, See options (vedi opzioni) e Quit (esci)
 
 ## panel.text
 Clicca sulla freccia nella barra dei menu. Vedi come sta, che cosa è andato storto e quanto ha consumato oggi. L’interruttore in alto gli spegne il microfono, e Ctrl premuto due volte fa lo stesso. Quello che sta facendo va avanti.

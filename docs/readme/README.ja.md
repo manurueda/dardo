@@ -114,7 +114,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 メニューの**オプションを見る**で開きます。どんなことを言えるかがそこにまとまっていて、多くには、その場で試せるボタンが付いています。Dardoがあなたについて知っていることや、新しいバージョンごとの変更点もあり、これまでに頼んだことは、手順を1つずつたどれます。
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Dardoのメニュー。今の状態と、ミュートするキーとスイッチ、うまくいかなかったこと、Claudeの使用量とリセットの時刻、今日読み書きした量、オプションを見る、終了" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/word-dark.webp"><img src="../../assets/readme/ja/word-light.webp" alt="ひと言で足ります。" width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Dardoのメニュー。今の状態と、ミュートするキーとスイッチ、Claudeの使用量とリセットの時刻、今日読み書きした量、オプションを見る、終了" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/word-dark.webp"><img src="../../assets/readme/ja/word-light.webp" alt="ひと言で足ります。" width="410"></picture>
 
 メニューバーの矢印をクリックしてください。今の状態、うまくいかなかったこと、今日使った量が見られます。マイクをミュートするには、上のスイッチを使うか、Controlキーを2回押します。やりかけのことは、そのまま続きます。
 

@@ -408,7 +408,7 @@ vão para a sua IA
 Mais: como cancelar, como ele aponta, o menu dele e os seus próprios atalhos
 
 ## panel.shows
-O menu dele: como ele está, com as teclas e o interruptor que desligam o microfone, o que deu errado, quanto foi usado do Claude e quando renova, o que foi lido e escrito hoje, See options e Quit
+O menu dele: como ele está, com as teclas e o interruptor que desligam o microfone, quanto foi usado do Claude e quando renova, o que foi lido e escrito hoje, See options e Quit
 
 ## panel.text
 Clique na seta da barra de menus. Você vê como ele está, o que deu errado e quanto ele usou hoje. O interruptor no alto desliga o microfone dele, e Control duas vezes também. O que ele está fazendo continua.
