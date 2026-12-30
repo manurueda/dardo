@@ -178,7 +178,8 @@ may run, and checks what came of it.
    (`button.rs` in `brain/gate`). Said aloud, those words do what the press does.
    Where Dardo itself knows the way, no model is asked for it: “Repeat” and “Another
    AI” when whoever thinks does not answer, and the settings of macOS when it took
-   something away (`app/ways.rs` in `mac/app`).
+   something away (`app/ways.rs` in `mac/app`). What ends with a “no” of theirs has not
+   failed: they read that in a plain line.
 
 ## A spoken order, and where its time goes
 

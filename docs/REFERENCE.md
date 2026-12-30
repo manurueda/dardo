@@ -66,6 +66,7 @@ Dardo sees them, too, and changes a setting when you name it: “turn off Live i
   on, such as “Another file” or “Repeat”. Press one, or say it. Either way Dardo asks you before the
   same things as the first time. The flag reports it, with what Dardo had tried, and the red sign
   takes the card away. It also comes when Dardo itself cannot begin, and goes away once it can.
+  When you say no to a question nothing went wrong, so there is a line and no card.
 - **What's new** in a newer version is in the middle of the screen once you pause: a few things,
   and what to say to try each. What you have tried is crossed off, and after a minute all of it
   goes. “What's new?” brings it back.

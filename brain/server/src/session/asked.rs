@@ -1370,7 +1370,6 @@ pub(crate) mod tests {
         }
     }
 
-    /// Nor are the words of that one in it: a password can be among them.
     /// A yes was to a question that is gone, and the press of a button is none.
     #[test]
     fn a_request_once_more_has_no_yes_in_it() {
@@ -1392,6 +1391,7 @@ pub(crate) mod tests {
         assert!(other.asked.allows("send another one") && !other.asked.allows("delete the photo"));
     }
 
+    /// Nor are the words of that one in it: a password can be among them.
     #[test]
     fn a_new_request_asks_for_nothing_of_the_one_before() {
         let asks_for = |said: &[(&str, bool)], request: &str| {

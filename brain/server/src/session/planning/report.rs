@@ -1,7 +1,7 @@
 //! How a task ended: for the user, for the task list and for the tasks after it.
 
 use dardo_data::End;
-use dardo_gate::who_said_no;
+use dardo_gate::is_their_no;
 use dardo_kernel::redact::redact;
 use dardo_kernel::{Platform, egress};
 use dardo_language::Texts;
@@ -43,7 +43,7 @@ impl Planning {
             None => problem,
         };
         let failure = Failure {
-            ways: ways(outcome, texts),
+            ways: ways(outcome),
             signs_in: match outcome {
                 Outcome::Failed(error) => SignsIn::of(error, texts),
                 _ => None,
@@ -64,6 +64,7 @@ impl Planning {
         match outcome {
             // It may be done.
             Outcome::Unverified { .. } => self.place.error(outcome.as_str(), &message),
+            Outcome::Stopped(why) if is_their_no(why) => self.place.says(failure.what),
             _ => self.place.failed(outcome.as_str(), failure, Some(&at_work.asked)),
         }
         self.place.board.note(task, &note);
@@ -125,12 +126,10 @@ impl Planning {
 }
 
 /// How they can go on, where whoever thinks has said nothing of that.
-fn ways(outcome: &Outcome, texts: &Texts) -> Vec<Way> {
+fn ways(outcome: &Outcome) -> Vec<Way> {
     match outcome {
         Outcome::Failed(error) => Way::after(error),
         Outcome::Blocked(by) => Way::around(*by),
-        // They did that themselves, or another program.
-        Outcome::Stopped(why) if who_said_no(why, &texts.orders.why).is_some() => vec![],
         Outcome::Stopped(_)
         | Outcome::OutOfTurns(_)
         | Outcome::OutOfTime
