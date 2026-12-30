@@ -121,7 +121,8 @@ const TESTS: &[Test] = tests! {
         one_hears_only_what_is_there
         what_one_opens_is_there_before_one_sees_it
         who_turns_back_in_the_middle_gets_there_too
-        nothing_takes_a_way_for_who_wants_less_to_move;
+        nothing_takes_a_way_for_who_wants_less_to_move
+        a_picture_gives_back_what_painted_it;
     app:
         the_shortcut_opens_the_box_under_the_menu_bar_and_closes_it
         the_box_grows_downwards_for_what_is_wrong
