@@ -60,8 +60,10 @@ pub struct MenuBox {
 }
 
 impl MenuBox {
-    pub fn new(from_left: f64, act: &Act, moved: Moved, mtm: MainThreadMarker) -> MenuBox {
-        let sheet = Sheet::new(FLOOR, act, mtm);
+    /// `under`: free under its last row.
+    pub fn new([from_left, under]: [f64; 2], act: &Act, moved: Moved, mtm: MainThreadMarker) -> MenuBox {
+        let floor = Floor { bottom: under, ..FLOOR };
+        let sheet = Sheet::new(floor, act, mtm);
         let panel = panel(mtm);
         panel.setContentView(Some(&pane(ROUND, sheet.view(), mtm)));
         // It is gone as soon as the user is elsewhere.

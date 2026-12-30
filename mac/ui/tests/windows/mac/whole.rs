@@ -159,7 +159,7 @@ pub fn nothing_of_ours_is_cut_off_in_the_box(mtm: MainThreadMarker) {
     let asks = View {
         doing: Some(Label::Asking),
         tokens: Some((used, samples::NOW)),
-        ..samples::ready()
+        ..samples::paid_by("ana.fernandez@example.com", samples::used_up(100))
     };
     let with_keys = |keys: &str| View {
         settings: samples::with_keys(keys).settings,
@@ -350,8 +350,8 @@ pub fn voice_over_names_the_settings_and_how_to_quit(mtm: MainThreadMarker) {
     let windows = Windows::new(Rc::new(|_| {}), Rc::new(|| {}), mtm);
     let window = windows.menu_box.open(None, Mac::default().display);
     for (code, names) in [
-        ("en", ["Settings", "Quit Dardo"]),
-        ("es", ["Ajustes", "Salir de Dardo"]),
+        ("en", ["See options", "Quit Dardo"]),
+        ("es", ["Ver opciones", "Salir de Dardo"]),
     ] {
         let view = View {
             shown_in: Written::of(code),
@@ -366,6 +366,48 @@ pub fn voice_over_names_the_settings_and_how_to_quit(mtm: MainThreadMarker) {
             assert_eq!(role.as_deref(), Some("AXButton"), "{name}");
             assert_eq!(unsaid(&button), None, "{name}");
         }
+    }
+}
+
+/// Whose plan it is, then the counts and the bar as one sentence, and today the same. No number is heard twice, and
+/// "Claude" only once.
+pub fn what_was_used_is_heard_in_sentences(mtm: MainThreadMarker) {
+    let windows = Windows::new(Rc::new(|_| {}), Rc::new(|| {}), mtm);
+    let window = windows.menu_box.open(None, Mac::default().display);
+    let used = samples::worked(samples::used_up(17));
+    let usage = "Claude usage: 17% of this week, until Monday 07:00";
+    let today = "1.2M in, 34k out, about $0.99";
+    let more = "1.1M of what it read came from the cache.\nAt API prices. Your plan covers it.";
+    let who = "ana@example.com";
+    for (view, begins) in [
+        (samples::paid_by(who, used.clone()), ["Claude", who]),
+        (used, ["", "Claude"]),
+    ] {
+        windows.show(Shown::Box.content(&view, &samples::own()), true);
+        let page = window.contentView().expect("a window has one");
+        page.layoutSubtreeIfNeeded();
+        let mut heard = vec![];
+        look::each(&page, &mut |view| {
+            if view.isAccessibilityElement() && view.downcast_ref::<NSControl>().is_none() {
+                let name = view.accessibilityLabel().map(|name| name.to_string());
+                let help = view.accessibilityHelp().map(|help| help.to_string());
+                let says = look::words(view).or(name).unwrap_or_default();
+                heard.extend((!says.is_empty()).then(|| (says, help.unwrap_or_default())));
+            }
+        });
+        let [sign, whose] = begins;
+        let says = [
+            ("Listening", ""),
+            (sign, ""),
+            (whose, ""),
+            (usage, ""),
+            ("Today", ""),
+            (today, more),
+            ("v1.2.3", ""),
+        ];
+        let says = says.into_iter().filter(|(words, _)| !words.is_empty());
+        let says: Vec<_> = says.map(|(words, help)| (words.to_owned(), help.to_owned())).collect();
+        assert_eq!(heard, says);
     }
 }
 

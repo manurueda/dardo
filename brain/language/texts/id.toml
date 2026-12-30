@@ -109,13 +109,11 @@ read = "Baca"
 say_something = "Katakan “open Notes” (buka Catatan)"
 # en: Recording your voice
 records = "Merekam suara Anda"
-# en: Settings
-settings = "Pengaturan"
+# en: See options
+see_options = "Lihat opsi"
 # en: Quit
 quit = "Tutup"
 
-# en: Tokens today
-tokens = "Token hari ini"
 # en: {read} in, {written} out
 tokens_used = "{read} masuk, {written} keluar"
 # en: {read} in, {written} out, about {cost}
@@ -159,8 +157,8 @@ muted = "Redup: mikrofon saya mati. Tekan {drawn_keys} untuk bicara."
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "{percent}% terpakai, {until}"
+# en: Renews
+renews = "Direset"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Pemakaian Claude: {percent}% dari kuota minggu ini, {until}"
 # en: Claude usage: {percent}% of these {count} hours, {until}
@@ -1266,6 +1264,24 @@ friday.other = "akan direset Jumat {time}"
 saturday.other = "akan direset Sabtu {time}"
 # en: until Sunday {time}
 sunday.other = "akan direset Minggu {time}"
+
+[clock.at]
+# en: At {time}
+today.other = "Pukul {time}"
+# en: Monday at {time}
+monday.other = "Senin pukul {time}"
+# en: Tuesday at {time}
+tuesday.other = "Selasa pukul {time}"
+# en: Wednesday at {time}
+wednesday.other = "Rabu pukul {time}"
+# en: Thursday at {time}
+thursday.other = "Kamis pukul {time}"
+# en: Friday at {time}
+friday.other = "Jumat pukul {time}"
+# en: Saturday at {time}
+saturday.other = "Sabtu pukul {time}"
+# en: Sunday at {time}
+sunday.other = "Minggu pukul {time}"
 
 [repeats]
 # en: Looking

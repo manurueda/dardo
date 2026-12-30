@@ -42,7 +42,7 @@ fn knowing(asleep: usize) -> View {
 fn open(view: View, mtm: MainThreadMarker) -> Stage {
     let stage = Stage::new(view, mtm);
     stage.hot_key(Key::Open);
-    stage.press("Settings");
+    stage.press("See options");
     press(&stage, "What it knows");
     stage
 }

@@ -48,7 +48,7 @@ fn window(windows: &Windows, shown: Shown) -> &NSWindow {
 fn show(windows: &Windows, shown: Shown, own: &Own, is_from_right: bool) {
     let view = match shown {
         Shown::Repeats => samples::repeating(1),
-        Shown::Box => samples::paid_by("ana@example.com", samples::ready()),
+        Shown::Box => samples::paid_by("ana@example.com", samples::worked(samples::used_up(17))),
         _ => samples::ready(),
     };
     let content = shown.content(&view, own);
@@ -189,6 +189,8 @@ fn page() -> Page {
         line("Hear me").signed(Sign::Microphone),
         Row::from(phrase("“Undo”", "“Undo”: takes it back").after(First::Ring)),
         bare(button("Delete all", |_| {})),
+        sheet::used(17),
+        bare(button("See options", |_| {}).signed(Sign::Gear).looks(Look::Invites)).loose(),
     ])
 }
 

@@ -3,7 +3,7 @@
 
 use std::ops::Range;
 
-use crate::page::{First, Gap, Ground, Kind, Row};
+use crate::page::{First, Gap, Ground, Kind, Look, Row, Style};
 
 /// From the edge of a plate to its first row, and to its last one.
 pub const EDGE: f64 = 8.0;
@@ -18,6 +18,12 @@ pub struct Place {
     /// It is about the row above it, and has a button of its own.
     pub holds: bool,
     pub told: Option<Told>,
+    /// It says what was used, and is nearer to the plate over it than others are.
+    pub is_tally: bool,
+    /// It is the key that invites to look, which has a light under it.
+    pub invites: bool,
+    /// Small words that may go on in a next line, with no air of their own.
+    pub is_low: bool,
 }
 
 /// How a thing that one can say stands on the page.
@@ -42,11 +48,27 @@ pub struct Laid {
     pub gaps: Vec<f64>,
     /// Over the first row, and under the last one: a plate goes beyond them.
     pub ends: [f64; 2],
+    /// The row with a light under it.
+    pub lit: Option<usize>,
+    /// The row of what was used with another one under it: the line between those is a whole point.
+    pub counted: Option<usize>,
 }
 
 impl Place {
     pub fn of(row: &Row) -> Place {
+        let has = |is: fn(&Kind) -> bool| row.controls.iter().any(|control| is(&control.kind));
         Place {
+            is_tally: has(|kind| matches!(kind, Kind::Tally(_))),
+            invites: has(|kind| {
+                matches!(
+                    kind,
+                    Kind::Button {
+                        look: Look::Invites,
+                        ..
+                    }
+                )
+            }),
+            is_low: row.wraps && row.style == Style::Label,
             ground: row.ground,
             gap: row.gap,
             is_in: row.sign.is_some() || row.round.is_some() || row.is_under,
@@ -97,11 +119,22 @@ pub fn lay(rows: &[Place], between: f64) -> Laid {
         }
     };
     laid.ends = [beyond(rows.first()), beyond(rows.last())];
+    laid.lit = rows.iter().position(|row| row.invites);
+    laid.counted = rows.windows(2).position(|two| two.iter().all(|row| row.is_tally));
     laid
 }
 
 fn apart(above: &Place, below: &Place, between: f64) -> f64 {
     let gap = match (above.told, below.told) {
+        _ if below.invites => 14.0,
+        _ if above.invites => {
+            if below.is_low {
+                12.0
+            } else {
+                6.0
+            }
+        }
+        _ if below.is_tally && above.is_on_a_plate() => 10.0,
         (Some(Told::Large), _) | (_, Some(Told::Large)) => 16.0,
         // Those that are so by themselves have a name, and are closer.
         (Some(Told::Bare), Some(Told::Bare)) => 6.0,
@@ -139,6 +172,9 @@ mod tests {
             is_in: false,
             holds: false,
             told: None,
+            is_tally: false,
+            invites: false,
+            is_low: false,
         }
     }
 
@@ -216,6 +252,35 @@ mod tests {
         assert_eq!(lay(&rows, BETWEEN).gaps, [16.0, 16.0, 10.0, 18.0, 22.0, 8.0, 6.0]);
     }
 
+    /// As it was drawn: 10 from what is wrong to what was used, 14 from there to the key, and 9 from that without its
+    /// side to what is below.
+    #[test]
+    fn the_key_has_its_room_and_its_light() {
+        let invites = Place { invites: true, ..TITLE };
+        let used = Place {
+            is_tally: true,
+            ..APART
+        };
+        let laid = lay(
+            &[TITLE, ROW, used, Place { is_tally: true, ..ROW }, invites, TITLE],
+            BETWEEN,
+        );
+        assert_eq!(
+            laid.gaps,
+            [14.0 + EDGE, 10.0 + 2.0 * EDGE, 2.0 * EDGE, 14.0 + EDGE, 6.0]
+        );
+        assert_eq!((laid.plates, laid.lit), (vec![1..2, 2..4], Some(4)));
+        assert_eq!((laid.lined, laid.counted), (vec![(2, false)], Some(2)));
+        let laid = lay(&[TITLE, invites, TITLE], BETWEEN);
+        assert_eq!((laid.gaps, laid.lit), (vec![14.0, 6.0], Some(1)), "nothing was used");
+        let records = Place { is_low: true, ..TITLE };
+        let gaps = lay(&[invites, records, TITLE], BETWEEN).gaps;
+        assert_eq!(
+            gaps,
+            [12.0, 10.0],
+            "its words are as far from the key as any at the foot"
+        );
+    }
     /// As it was drawn: from plate to plate 16, and with a name for the next one 18 to
     /// that and 22 from there, of which the name itself is 16.
     #[test]

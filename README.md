@@ -112,9 +112,9 @@ It understands 14 languages. “Open Notes”, “scroll down” and “press Sa
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/window-dark.webp"><img src="assets/readme/en/window-light.webp" alt="Its window, open at what you can say: a list of pages at the left, and at the right tiles with what you can say, each with an example" width="830"></picture>
 
-**Settings** in the menu opens it. What you can say is in there, and many of those have a button to try them. There is also what it knows about you, what each new version brought, and all that you asked for, step by step.
+**See options** in the menu opens it. What you can say is in there, and many of those have a button to try them. There is also what it knows about you, what each new version brought, and all that you asked for, step by step.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/box-dark.png"><img src="assets/box-light.png" alt="Its menu: how it is, with the keys and the switch that mute it, what did not work, Settings, how much of Claude and how many tokens it has used, and Quit" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/word-dark.webp"><img src="assets/readme/en/word-light.webp" alt="One word is enough." width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/box-dark.png"><img src="assets/box-light.png" alt="Its menu: how it is, with the keys and the switch that mute it, what did not work, how much of Claude is used and when that renews, what was read and written today, See options, and Quit" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/word-dark.webp"><img src="assets/readme/en/word-light.webp" alt="One word is enough." width="410"></picture>
 
 Click the arrow in the menu bar. You see how it is, what went wrong, and what it has used today. The switch at the top mutes it, and so does Control twice. What it is doing goes on.
 
@@ -238,7 +238,7 @@ Claude Code with Sonnet 5.6 does the thinking, and Cohere Transcribe Nano writes
 <details>
 <summary>How to use another model</summary>
 
-Open **Settings**, and press who thinks at the top of **General**. What is missing comes below, such as a key or an address.
+Press **See options** in the menu, and who thinks at the top of **General**. What is missing comes below, such as a key or an address.
 
 Or type this in a terminal, here for OpenAI, and start Dardo again:
 

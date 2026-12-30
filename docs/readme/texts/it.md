@@ -408,7 +408,7 @@ vanno alla tua IA
 Altro: come annullare, come ti indica le cose, il suo menu e le tue scorciatoie
 
 ## panel.shows
-Il suo menu: come sta, con i tasti e l’interruttore che gli spengono il microfono, che cosa è andato storto, Settings (impostazioni), quanto ha consumato di Claude e in token, e Quit (esci)
+Il suo menu: come sta, con i tasti e l’interruttore che gli spengono il microfono, che cosa è andato storto, quanto è stato usato di Claude e quando si rinnova, che cosa è stato letto e scritto oggi, See options (vedi opzioni) e Quit (esci)
 
 ## panel.text
 Clicca sulla freccia nella barra dei menu. Vedi come sta, che cosa è andato storto e quanto ha consumato oggi. L’interruttore in alto gli spegne il microfono, e Ctrl premuto due volte fa lo stesso. Quello che sta facendo va avanti.
@@ -420,7 +420,7 @@ Tutto quello che sa fare,<br>pronto da provare.
 La sua finestra, aperta su quello che puoi dirgli: a sinistra un elenco di pagine, a destra dei riquadri con quello che puoi dirgli, ognuno con un esempio
 
 ## window.text
-Questa finestra si apre con **Impostazioni**, nel menu. Ci trovi quello che puoi dirgli, spesso con un pulsante per provare. Ci sono anche quello che sa di te, le novità di ogni versione e tutto quello che hai chiesto, passo per passo.
+Questa finestra si apre con **Vedi opzioni**, nel menu. Ci trovi quello che puoi dirgli, spesso con un pulsante per provare. Ci sono anche quello che sa di te, le novità di ogni versione e tutto quello che hai chiesto, passo per passo.
 
 ## compare.title
 Dardo, Skydive e gli altri
@@ -645,7 +645,7 @@ A pensare è Claude Code con Sonnet 5.6, e a scrivere quello che dici, sul tuo M
 Come usare un altro modello
 
 ## models.file
-Apri **Impostazioni** e scegli chi pensa, in alto in **Generali**. Quello che manca compare sotto, per esempio una chiave o un indirizzo.
+Premi **Vedi opzioni** nel menu e scegli chi pensa, in alto in **Generali**. Quello che manca compare sotto, per esempio una chiave o un indirizzo.
 
 Oppure scrivi questo in un terminale, qui per OpenAI, e riavvia Dardo:
 

@@ -108,13 +108,11 @@ read = "อ่าน"
 say_something = "ลองพูดว่า “open Notes” (เปิดแอปโน้ต)"
 # en: Recording your voice
 records = "กำลังบันทึกเสียงของคุณ"
-# en: Settings
-settings = "การตั้งค่า"
+# en: See options
+see_options = "ดูตัวเลือก"
 # en: Quit
 quit = "ออก"
 
-# en: Tokens today
-tokens = "โทเค็นวันนี้"
 # en: {read} in, {written} out
 tokens_used = "อ่าน {read} เขียน {written}"
 # en: {read} in, {written} out, about {cost}
@@ -158,8 +156,8 @@ muted = "ไฟหรี่: ปิดไมค์อยู่ กด {drawn_key
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "ใช้ไป {percent}% {until}"
+# en: Renews
+renews = "เริ่มนับใหม่"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "การใช้งาน Claude: ใช้ไป {percent}% ของโควตาสัปดาห์นี้ {until}"
 # en: Claude usage: {percent}% of these {count} hours, {until}
@@ -1265,6 +1263,24 @@ friday.other = "เริ่มนับใหม่วันศุกร์ {ti
 saturday.other = "เริ่มนับใหม่วันเสาร์ {time}"
 # en: until Sunday {time}
 sunday.other = "เริ่มนับใหม่วันอาทิตย์ {time}"
+
+[clock.at]
+# en: At {time}
+today.other = "เวลา {time}"
+# en: Monday at {time}
+monday.other = "วันจันทร์ เวลา {time}"
+# en: Tuesday at {time}
+tuesday.other = "วันอังคาร เวลา {time}"
+# en: Wednesday at {time}
+wednesday.other = "วันพุธ เวลา {time}"
+# en: Thursday at {time}
+thursday.other = "วันพฤหัสบดี เวลา {time}"
+# en: Friday at {time}
+friday.other = "วันศุกร์ เวลา {time}"
+# en: Saturday at {time}
+saturday.other = "วันเสาร์ เวลา {time}"
+# en: Sunday at {time}
+sunday.other = "วันอาทิตย์ เวลา {time}"
 
 [repeats]
 # en: Looking

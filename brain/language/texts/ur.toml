@@ -114,13 +114,11 @@ read = "پڑھیں"
 say_something = "بولیں ”open Notes“ (Notes کھولیں)"
 # en: Recording your voice
 records = "آپ کی آواز ریکارڈ ہو رہی ہے"
-# en: Settings
-settings = "سیٹنگز"
+# en: See options
+see_options = "آپشنز دیکھیں"
 # en: Quit
 quit = "بند کریں"
 
-# en: Tokens today
-tokens = "آج کے ٹوکن"
 # en: {read} in, {written} out
 tokens_used = "پڑھے {read}، لکھے {written}"
 # en: {read} in, {written} out, about {cost}
@@ -164,8 +162,8 @@ muted = "مدھم: ابھی نہیں سن رہا۔ بات کرنے کے لیے {
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "{percent} فیصد استعمال، {until}"
+# en: Renews
+renews = "تجدید"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "اس ہفتے Claude کا استعمال: مقررہ حد کا {percent} فیصد، {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1287,6 +1285,24 @@ friday.other = "جمعے کو {time} بجے تک"
 saturday.other = "ہفتے کو {time} بجے تک"
 # en: until Sunday {time}
 sunday.other = "اتوار کو {time} بجے تک"
+
+[clock.at]
+# en: At {time}
+today.other = "{time} بجے"
+# en: Monday at {time}
+monday.other = "پیر کو {time} بجے"
+# en: Tuesday at {time}
+tuesday.other = "منگل کو {time} بجے"
+# en: Wednesday at {time}
+wednesday.other = "بدھ کو {time} بجے"
+# en: Thursday at {time}
+thursday.other = "جمعرات کو {time} بجے"
+# en: Friday at {time}
+friday.other = "جمعے کو {time} بجے"
+# en: Saturday at {time}
+saturday.other = "ہفتے کو {time} بجے"
+# en: Sunday at {time}
+sunday.other = "اتوار کو {time} بجے"
 
 [repeats]
 # en: Looking

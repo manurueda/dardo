@@ -112,13 +112,11 @@ read = "Citiți"
 say_something = "Spuneți „open Notes” (deschide Notițe)"
 # en: Recording your voice
 records = "Vă înregistrează"
-# en: Settings
-settings = "Configurări"
+# en: See options
+see_options = "Vedeți opțiunile"
 # en: Quit
 quit = "Închideți"
 
-# en: Tokens today
-tokens = "Tokenuri astăzi"
 # en: {read} in, {written} out
 tokens_used = "{read} citite, {written} scrise"
 # en: {read} in, {written} out, about {cost}
@@ -162,8 +160,8 @@ muted = "Stinsă: microfonul meu este oprit. Apăsați {drawn_keys} ca să vorbi
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "{percent}% utilizat, {until}"
+# en: Renews
+renews = "Se reînnoiește"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Utilizare Claude: {percent}% în această săptămână, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1301,6 +1299,24 @@ friday.other = "până vineri la {time}"
 saturday.other = "până sâmbătă la {time}"
 # en: until Sunday {time}
 sunday.other = "până duminică la {time}"
+
+[clock.at]
+# en: At {time}
+today.other = "La {time}"
+# en: Monday at {time}
+monday.other = "Luni la {time}"
+# en: Tuesday at {time}
+tuesday.other = "Marți la {time}"
+# en: Wednesday at {time}
+wednesday.other = "Miercuri la {time}"
+# en: Thursday at {time}
+thursday.other = "Joi la {time}"
+# en: Friday at {time}
+friday.other = "Vineri la {time}"
+# en: Saturday at {time}
+saturday.other = "Sâmbătă la {time}"
+# en: Sunday at {time}
+sunday.other = "Duminică la {time}"
 
 [repeats]
 # en: Looking

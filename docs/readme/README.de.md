@@ -112,9 +112,9 @@ Dardo versteht 14 Sprachen. „Öffne Notizen“, „scroll runter“ und „dr�
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/de/window-dark.webp"><img src="../../assets/readme/de/window-light.webp" alt="Das Fenster von Dardo, geöffnet bei dem, was du sagen kannst: links eine Liste der Seiten, rechts Kacheln mit dem, worum du ihn bitten kannst, jede mit einem Beispiel" width="830"></picture>
 
-Das Fenster öffnest du im Menü mit **Einstellungen**. Darin steht, was du sagen kannst, vieles davon mit einem Knopf zum Ausprobieren. Auch was er über dich weiß, findest du da, was jede neue Version gebracht hat und alles, worum du gebeten hast, Schritt für Schritt.
+Das Fenster öffnest du im Menü mit **Optionen ansehen**. Darin steht, was du sagen kannst, vieles davon mit einem Knopf zum Ausprobieren. Auch was er über dich weiß, findest du da, was jede neue Version gebracht hat und alles, worum du gebeten hast, Schritt für Schritt.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Das Menü von Dardo: wie es ihm geht, mit den Tasten und dem Schalter für sein Mikrofon, was schiefgegangen ist, Settings, wie viel er von Claude und an Tokens verbraucht hat, und Quit" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/de/word-dark.webp"><img src="../../assets/readme/de/word-light.webp" alt="Ein Wort genügt." width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Das Menü von Dardo: wie es ihm geht, mit den Tasten und dem Schalter für sein Mikrofon, was schiefgegangen ist, wie viel von Claude verbraucht ist und wann es sich erneuert, was heute gelesen und geschrieben wurde, See options und Quit" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/de/word-dark.webp"><img src="../../assets/readme/de/word-light.webp" alt="Ein Wort genügt." width="410"></picture>
 
 Klick auf den Pfeil in der Menüleiste. Da steht, wie es ihm geht, was schiefgegangen ist und was er heute verbraucht hat. Der Schalter oben macht sein Mikrofon aus, zweimal Control auch. Was er gerade tut, läuft weiter.
 
@@ -238,7 +238,7 @@ Das Denken übernimmt Claude Code mit Sonnet 5.6, und Cohere Transcribe Nano sch
 <details>
 <summary>So nimmst du ein anderes Modell</summary>
 
-Öffne die **Einstellungen** und klick auf der Seite **Allgemein** ganz oben an, wer denken soll. Was noch fehlt, kommt darunter, zum Beispiel ein Schlüssel oder eine Adresse.
+Klick im Menü auf **Optionen ansehen** und dann auf der Seite **Allgemein** ganz oben an, wer denken soll. Was noch fehlt, kommt darunter, zum Beispiel ein Schlüssel oder eine Adresse.
 
 Oder tipp das hier in ein Terminal, in diesem Beispiel für OpenAI, und starte Dardo danach neu:
 

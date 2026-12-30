@@ -117,13 +117,11 @@ read = "قراءة"
 say_something = "قل «افتح الملاحظات»"
 # en: Recording your voice
 records = "يجري تسجيل صوتك"
-# en: Settings
-settings = "الإعدادات"
+# en: See options
+see_options = "عرض الخيارات"
 # en: Quit
 quit = "إنهاء"
 
-# en: Tokens today
-tokens = "الرموز المستخدمة اليوم"
 # en: {read} in, {written} out
 tokens_used = "قراءة {read}، كتابة {written}"
 # en: {read} in, {written} out, about {cost}
@@ -167,8 +165,8 @@ muted = "خافت: لا أستمع الآن. اضغط على {drawn_keys} للت
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "استُخدم {percent}%، {until}"
+# en: Renews
+renews = "يتجدد"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "استخدام Claude: {percent}% من حصة هذا الأسبوع، {until}"
 # en: Claude usage: {percent}% of these {count} hours, {until}
@@ -1352,6 +1350,24 @@ friday.other = "حتى الجمعة الساعة {time}"
 saturday.other = "حتى السبت الساعة {time}"
 # en: until Sunday {time}
 sunday.other = "حتى الأحد الساعة {time}"
+
+[clock.at]
+# en: At {time}
+today.other = "الساعة {time}"
+# en: Monday at {time}
+monday.other = "الاثنين الساعة {time}"
+# en: Tuesday at {time}
+tuesday.other = "الثلاثاء الساعة {time}"
+# en: Wednesday at {time}
+wednesday.other = "الأربعاء الساعة {time}"
+# en: Thursday at {time}
+thursday.other = "الخميس الساعة {time}"
+# en: Friday at {time}
+friday.other = "الجمعة الساعة {time}"
+# en: Saturday at {time}
+saturday.other = "السبت الساعة {time}"
+# en: Sunday at {time}
+sunday.other = "الأحد الساعة {time}"
 
 [repeats]
 # en: Looking

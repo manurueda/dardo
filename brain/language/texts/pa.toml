@@ -111,13 +111,11 @@ read = "ਪੜ੍ਹੋ"
 say_something = "“open Notes” ਬੋਲੋ"
 # en: Recording your voice
 records = "ਤੁਹਾਡੀ ਆਵਾਜ਼ ਰਿਕਾਰਡ ਹੋ ਰਹੀ ਹੈ"
-# en: Settings
-settings = "ਸੈਟਿੰਗਾਂ"
+# en: See options
+see_options = "ਵਿਕਲਪ ਦੇਖੋ"
 # en: Quit
 quit = "ਬੰਦ ਕਰੋ"
 
-# en: Tokens today
-tokens = "ਅੱਜ ਦੇ ਟੋਕਨ"
 # en: {read} in, {written} out
 tokens_used = "{read} ਪੜ੍ਹੇ, {written} ਲਿਖੇ"
 # en: {read} in, {written} out, about {cost}
@@ -161,8 +159,8 @@ muted = "ਮੱਧਮ ਰੌਸ਼ਨੀ: ਮੈਂ ਮਿਊਟ ਹਾਂ। �
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "{percent}% ਵਰਤਿਆ, {until}"
+# en: Renews
+renews = "ਰੀਨਿਊ ਹੋਵੇਗਾ"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Claude ਦੀ ਵਰਤੋਂ: ਇਸ ਹਫ਼ਤੇ ਦੀ ਲਿਮਿਟ ਦਾ {percent}%, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1284,6 +1282,24 @@ friday.other = "ਸ਼ੁੱਕਰਵਾਰ {time} ਤੱਕ"
 saturday.other = "ਸ਼ਨੀਵਾਰ {time} ਤੱਕ"
 # en: until Sunday {time}
 sunday.other = "ਐਤਵਾਰ {time} ਤੱਕ"
+
+[clock.at]
+# en: At {time}
+today.other = "{time} ਵਜੇ"
+# en: Monday at {time}
+monday.other = "ਸੋਮਵਾਰ ਨੂੰ {time} ਵਜੇ"
+# en: Tuesday at {time}
+tuesday.other = "ਮੰਗਲਵਾਰ ਨੂੰ {time} ਵਜੇ"
+# en: Wednesday at {time}
+wednesday.other = "ਬੁੱਧਵਾਰ ਨੂੰ {time} ਵਜੇ"
+# en: Thursday at {time}
+thursday.other = "ਵੀਰਵਾਰ ਨੂੰ {time} ਵਜੇ"
+# en: Friday at {time}
+friday.other = "ਸ਼ੁੱਕਰਵਾਰ ਨੂੰ {time} ਵਜੇ"
+# en: Saturday at {time}
+saturday.other = "ਸ਼ਨੀਵਾਰ ਨੂੰ {time} ਵਜੇ"
+# en: Sunday at {time}
+sunday.other = "ਐਤਵਾਰ ਨੂੰ {time} ਵਜੇ"
 
 [repeats]
 # en: Looking

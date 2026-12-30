@@ -28,7 +28,7 @@ fn main() {
     };
     use objc2::MainThreadMarker;
     use objc2::rc::Retained;
-    use objc2_app_kit::{NSAccessibility, NSView};
+    use objc2_app_kit::{NSAccessibility, NSEvent, NSEventModifierFlags, NSEventType, NSView};
     use objc2_foundation::{NSPoint, NSRect, NSSize};
 
     let folder = PathBuf::from(std::env::args().nth(1).expect("the folder for the pictures"));
@@ -106,17 +106,22 @@ fn main() {
         tokens: Some((used, samples::NOW)),
         ..samples::ready()
     };
-    let listening = View {
-        tokens: samples::recorded().tokens,
-        ..samples::ready()
-    };
-    // Under how much of their plan is used, and under the tokens.
-    let both = View {
-        tokens: samples::recorded().tokens,
-        ..samples::used_up(17)
-    };
+    let listening = samples::worked(samples::ready());
+    // How much of their plan is used, and over the tokens.
+    let both = samples::worked(samples::used_up(17));
     let paid = |view: View| samples::paid_by("ana@example.com", view);
     let long = samples::paid_by("ana.fernandez.design@mail.studio.example.com", both.clone());
+    // As it was drawn with something wrong, and where nobody knows what it would cost.
+    let wrong = samples::worked(View {
+        used: both.used,
+        ..samples::broken()
+    });
+    let (tokens, at) = both.tokens.expect("they worked");
+    let no_price = View {
+        tokens: Some((Tokens { unpriced: 1, ..tokens }, at)),
+        ..both.clone()
+    };
+    let of_both_ends = |percent: u32| paid(samples::worked(samples::used_up(percent)));
     let nothing_yet = View {
         orders: Arc::default(),
         ..samples::ready()
@@ -127,7 +132,7 @@ fn main() {
     };
     let (program, sign_in) = (Some(Missing::Program), Some(Missing::SignIn));
     for (name, view, lit) in [
-        ("listening", listening, 0),
+        ("listening", listening.clone(), 0),
         ("nothing-yet", nothing_yet, 0),
         ("muted", samples::muted(), 0),
         ("holds", samples::holds(), 0),
@@ -138,10 +143,16 @@ fn main() {
         ("no-internet", samples::without_internet(), 0),
         ("used-most", used, 0),
         ("limits", samples::used_up(94), 0),
-        ("account", paid(both), 0),
+        ("account", paid(both.clone()), 0),
         ("account-long", long, 0),
         ("account-no-tokens", paid(samples::used_up(17)), 0),
         ("account-alone", paid(samples::ready()), 0),
+        ("account-no-limit", paid(listening), 0),
+        ("account-no-price", paid(no_price), 0),
+        ("account-wrong", paid(wrong), 0),
+        ("account-one-percent", of_both_ends(1), 0),
+        ("account-hundred-percent", of_both_ends(100), 0),
+        ("account-key-lit", paid(both.clone()), 2),
         ("working", samples::working(), 3),
         ("asks", asks.clone(), 0),
         ("starting", View::default(), 0),
@@ -174,6 +185,24 @@ fn main() {
         ("keys-taken", &mut taken),
     ] {
         shoot_box(name, &samples::ready(), own, 0);
+    }
+
+    // The blue key with the pointer over it, and while it is pressed.
+    for (name, is_down) in [("box-key-near", false), ("box-key-down", true)] {
+        for language in Written::all().filter(is_asked).filter(|_| is_wanted(name)) {
+            let view = samples::shown_in(language, &paid(both.clone()));
+            own.clock.language = view.shown_in;
+            let windows = Windows::new(act.clone(), Rc::new(|| {}), mtm);
+            windows.show(Shown::Box.content(&view, &own), true);
+            let panel = OffScreen::instead_of(windows.menu_box.open(None, display), mtm);
+            let key = blue_key(&panel.window.contentView().expect("a window has one")).expect("it is there");
+            let event = NSEvent::mouseEventWithType_location_modifierFlags_timestamp_windowNumber_context_eventNumber_clickCount_pressure(
+                NSEventType::MouseMoved, NSPoint::ZERO, NSEventModifierFlags(0), 0.0, 0, None, 0, 0, 0.0,
+            );
+            key.mouseEntered(&event.expect("an event"));
+            key.highlight(is_down);
+            save(format!("{name}-{}", language.code()), panel);
+        }
     }
 
     // What goes on by itself: one thing, three of them, and what there is to change of the second.
@@ -520,4 +549,13 @@ fn main() {
     }
     let empty = empty.borrow();
     assert!(empty.is_empty(), "there is nothing to see in {empty:#?}");
+}
+
+/// The widest button of the box.
+#[cfg(target_os = "macos")]
+fn blue_key(view: &objc2_app_kit::NSView) -> Option<objc2::rc::Retained<objc2_app_kit::NSButton>> {
+    let is_wide = view.frame().size.width == 340.0;
+    let own = view.downcast_ref::<objc2_app_kit::NSButton>().filter(|_| is_wide);
+    own.map(Into::into)
+        .or_else(|| view.subviews().iter().find_map(|view| blue_key(&view)))
 }

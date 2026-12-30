@@ -111,13 +111,11 @@ read = "படிக்க"
 say_something = "“open Notes” என்று சொல்லுங்கள்"
 # en: Recording your voice
 records = "உங்கள் குரல் பதிவாகிறது"
-# en: Settings
-settings = "அமைப்புகள்"
+# en: See options
+see_options = "விருப்பங்களைக் காண்க"
 # en: Quit
 quit = "வெளியேறு"
 
-# en: Tokens today
-tokens = "டோக்கன்"
 # en: {read} in, {written} out
 tokens_used = "இன்று {read} படித்தது, {written} எழுதியது"
 # en: {read} in, {written} out, about {cost}
@@ -161,8 +159,8 @@ muted = "மங்கலான லைட்: நான் மியூட்ட�
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "{percent}% பயன்பாடு, {until}"
+# en: Renews
+renews = "ரீசெட்"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Claude பயன்பாடு: இந்த வார வரம்பில் {percent}%, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1284,6 +1282,24 @@ friday.other = "வெள்ளி {time}-க்கு ரீசெட்"
 saturday.other = "சனி {time}-க்கு ரீசெட்"
 # en: until Sunday {time}
 sunday.other = "ஞாயிறு {time}-க்கு ரீசெட்"
+
+[clock.at]
+# en: At {time}
+today.other = "{time}-க்கு"
+# en: Monday at {time}
+monday.other = "திங்கள் {time}-க்கு"
+# en: Tuesday at {time}
+tuesday.other = "செவ்வாய் {time}-க்கு"
+# en: Wednesday at {time}
+wednesday.other = "புதன் {time}-க்கு"
+# en: Thursday at {time}
+thursday.other = "வியாழன் {time}-க்கு"
+# en: Friday at {time}
+friday.other = "வெள்ளி {time}-க்கு"
+# en: Saturday at {time}
+saturday.other = "சனி {time}-க்கு"
+# en: Sunday at {time}
+sunday.other = "ஞாயிறு {time}-க்கு"
 
 [repeats]
 # en: Looking

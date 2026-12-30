@@ -108,13 +108,11 @@ read = "읽기"
 say_something = "“메모 열어 줘”라고 말해 보세요"
 # en: Recording your voice
 records = "목소리를 녹음하고 있어요"
-# en: Settings
-settings = "설정"
+# en: See options
+see_options = "옵션 보기"
 # en: Quit
 quit = "종료"
 
-# en: Tokens today
-tokens = "오늘 쓴 토큰"
 # en: {read} in, {written} out
 tokens_used = "입력 {read}, 출력 {written}"
 # en: {read} in, {written} out, about {cost}
@@ -158,8 +156,8 @@ muted = "어두울 때: 음소거 중이에요. 말하려면 {drawn_keys} 누르
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "{percent}% 사용, {until}"
+# en: Renews
+renews = "초기화"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Claude 사용량: 이번 주 한도의 {percent}%, {until}"
 # en: Claude usage: {percent}% of these {count} hours, {until}
@@ -1265,6 +1263,24 @@ friday.other = "금요일 {time}에 초기화"
 saturday.other = "토요일 {time}에 초기화"
 # en: until Sunday {time}
 sunday.other = "일요일 {time}에 초기화"
+
+[clock.at]
+# en: At {time}
+today.other = "{time}"
+# en: Monday at {time}
+monday.other = "월요일 {time}"
+# en: Tuesday at {time}
+tuesday.other = "화요일 {time}"
+# en: Wednesday at {time}
+wednesday.other = "수요일 {time}"
+# en: Thursday at {time}
+thursday.other = "목요일 {time}"
+# en: Friday at {time}
+friday.other = "금요일 {time}"
+# en: Saturday at {time}
+saturday.other = "토요일 {time}"
+# en: Sunday at {time}
+sunday.other = "일요일 {time}"
 
 [repeats]
 # en: Looking

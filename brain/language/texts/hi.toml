@@ -111,13 +111,11 @@ read = "पढ़ें"
 say_something = "“open Notes” बोलें"
 # en: Recording your voice
 records = "आपकी आवाज़ रिकॉर्ड हो रही है"
-# en: Settings
-settings = "सेटिंग"
+# en: See options
+see_options = "विकल्प देखें"
 # en: Quit
 quit = "बंद करें"
 
-# en: Tokens today
-tokens = "आज के टोकन"
 # en: {read} in, {written} out
 tokens_used = "{read} पढ़े, {written} लिखे"
 # en: {read} in, {written} out, about {cost}
@@ -161,8 +159,8 @@ muted = "धीमी रोशनी: मैं म्यूट हूँ। �
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "{percent}% इस्तेमाल, {until}"
+# en: Renews
+renews = "रिन्यू होगा"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Claude का इस्तेमाल: इस हफ़्ते की लिमिट का {percent}%, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1284,6 +1282,24 @@ friday.other = "शुक्रवार {time} बजे तक"
 saturday.other = "शनिवार {time} बजे तक"
 # en: until Sunday {time}
 sunday.other = "रविवार {time} बजे तक"
+
+[clock.at]
+# en: At {time}
+today.other = "{time} बजे"
+# en: Monday at {time}
+monday.other = "सोमवार को {time} बजे"
+# en: Tuesday at {time}
+tuesday.other = "मंगलवार को {time} बजे"
+# en: Wednesday at {time}
+wednesday.other = "बुधवार को {time} बजे"
+# en: Thursday at {time}
+thursday.other = "गुरुवार को {time} बजे"
+# en: Friday at {time}
+friday.other = "शुक्रवार को {time} बजे"
+# en: Saturday at {time}
+saturday.other = "शनिवार को {time} बजे"
+# en: Sunday at {time}
+sunday.other = "रविवार को {time} बजे"
 
 [repeats]
 # en: Looking

@@ -20,6 +20,7 @@ use super::minds::Minds;
 use super::places::Places;
 use super::stepper::Stepper;
 use super::still::StillView;
+use super::tally::TallyView;
 use super::target::{Act, Target};
 use super::ways::Ways;
 use super::well::Well;
@@ -146,6 +147,7 @@ impl ControlView {
             Kind::Still(still) => self.made::<StillView>().show(still),
             Kind::Places { places, .. } => self.made::<Places>().show(places),
             Kind::Lesson(lesson) => self.made::<LessonView>().show(lesson),
+            Kind::Tally(tally) => self.made::<TallyView>().show(tally),
         }
     }
 
@@ -165,6 +167,7 @@ fn shape(kind: &Kind) -> (Discriminant<Kind>, Option<Look>, bool, usize) {
         Kind::Listens { ways, .. } => (None, false, ways.len()),
         Kind::Places { places, .. } => (None, false, places.len()),
         Kind::Phrase(phrase) => (None, phrase.is_only_read(), 0),
+        Kind::Tally(tally) => (None, tally.service.is_some(), 0),
         Kind::Writes { style, lines, .. } => (None, *style == Style::Head, *lines as usize),
         _ => (None, false, 0),
     };
@@ -184,6 +187,11 @@ pub fn stretches(control: &Control) -> bool {
             | Kind::Still(_)
             | Kind::Places { .. }
             | Kind::Lesson(_)
+            | Kind::Tally(_)
+            | Kind::Button {
+                look: Look::Invites,
+                ..
+            }
     )
 }
 

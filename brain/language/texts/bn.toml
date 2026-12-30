@@ -111,13 +111,11 @@ read = "পড়ুন"
 say_something = "“open Notes” বলুন"
 # en: Recording your voice
 records = "আপনার ভয়েস রেকর্ড হচ্ছে"
-# en: Settings
-settings = "সেটিংস"
+# en: See options
+see_options = "অপশন দেখুন"
 # en: Quit
 quit = "বন্ধ করুন"
 
-# en: Tokens today
-tokens = "আজকের টোকেন"
 # en: {read} in, {written} out
 tokens_used = "{read} পড়েছে, {written} লিখেছে"
 # en: {read} in, {written} out, about {cost}
@@ -161,8 +159,8 @@ muted = "মৃদু আলো: আমি মিউট আছি। কথা �
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "{percent}% ব্যবহার হয়েছে, {until}"
+# en: Renews
+renews = "রিনিউ হবে"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Claude-এর ব্যবহার: এই সপ্তাহের লিমিটের {percent}%, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1284,6 +1282,24 @@ friday.other = "শুক্রবার {time} পর্যন্ত"
 saturday.other = "শনিবার {time} পর্যন্ত"
 # en: until Sunday {time}
 sunday.other = "রবিবার {time} পর্যন্ত"
+
+[clock.at]
+# en: At {time}
+today.other = "{time}-এ"
+# en: Monday at {time}
+monday.other = "সোমবার {time}-এ"
+# en: Tuesday at {time}
+tuesday.other = "মঙ্গলবার {time}-এ"
+# en: Wednesday at {time}
+wednesday.other = "বুধবার {time}-এ"
+# en: Thursday at {time}
+thursday.other = "বৃহস্পতিবার {time}-এ"
+# en: Friday at {time}
+friday.other = "শুক্রবার {time}-এ"
+# en: Saturday at {time}
+saturday.other = "শনিবার {time}-এ"
+# en: Sunday at {time}
+sunday.other = "রবিবার {time}-এ"
 
 [repeats]
 # en: Looking

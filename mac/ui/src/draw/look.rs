@@ -72,6 +72,21 @@ pub const GLASS: [Shade; 2] = [
 /// The same for who wants nothing to shine through.
 pub const SOLID: Shade = Shade([0xF0F1F8, 0x17181F], [1.0; 2]);
 
+/// The blue key that invites to look, from its top to its bottom, and with the pointer over it: that is lighter only
+/// over its words and under them, for white has to be read there.
+pub const INVITES: [Shade; 2] = [both(0x3571FA), both(0x2A62EC)];
+pub const INVITES_NEAR: [Shade; 5] = [
+    both(0x4F8CFF),
+    both(0x326CF5),
+    both(0x326CF5),
+    both(0x326CF5),
+    both(0x4580FF),
+];
+/// Its side, the light on its edge, and the one around it.
+pub const INVITES_SIDE: Shade = both(0x1A3FAE);
+pub const INVITES_RIM: [Shade; 2] = [white([0.55; 2]), white([0.10; 2])];
+pub const INVITES_GLOW: Shade = Shade([0x2F6AF2; 2], [0.45; 2]);
+
 /// The same on light and on dark.
 pub const fn both(colour: u32) -> Shade {
     Shade([colour; 2], [1.0; 2])
@@ -219,6 +234,7 @@ fn nearest(appearance: &NSAppearance, names: &[&NSAppearanceName]) -> Option<Ret
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::draw::invite;
 
     type Colour = [f64; 3];
 
@@ -242,6 +258,23 @@ mod tests {
             |[red, green, blue]: Colour| 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue) + 0.05;
         let (one, other) = (light(one), light(other));
         one.max(other) / one.min(other)
+    }
+
+    /// Over all of the line that the words stand on, with the accents of their capitals.
+    #[test]
+    fn white_can_be_read_on_the_blue_key() {
+        let [from, to] = invite::LINE;
+        for inks in [&INVITES[..], &INVITES_NEAR] {
+            for step in 0..=20 {
+                let at = from + (to - from) * f64::from(step) / 20.0;
+                let along = at * (inks.len() - 1) as f64;
+                let above = along as usize;
+                let [one, next] = [inks[above], inks[above + 1]].map(|Shade(colour, _)| plain(colour[0]));
+                let blue = std::array::from_fn(|part| one[part] + (next[part] - one[part]) * along.fract());
+                let contrast = contrast(plain(0xFFFFFF), blue);
+                assert!(contrast >= 4.5, "{at:.2} down: {contrast:.2}");
+            }
+        }
     }
 
     #[test]

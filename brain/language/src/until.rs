@@ -1,7 +1,7 @@
 //! How often, and until when: the hour, and before it the day, unless that is today.
 
 use crate::Texts;
-use crate::written::clock::{self, Until};
+use crate::written::clock::{self, At, Until};
 
 /// From Monday on.
 const DAYS: [fn(&Until, u64, &str) -> String; 7] = [
@@ -12,6 +12,16 @@ const DAYS: [fn(&Until, u64, &str) -> String; 7] = [
     Until::friday,
     Until::saturday,
     Until::sunday,
+];
+
+const DAYS_ALONE: [fn(&At, u64, &str) -> String; 7] = [
+    At::monday,
+    At::tuesday,
+    At::wednesday,
+    At::thursday,
+    At::friday,
+    At::saturday,
+    At::sunday,
 ];
 
 impl clock::Texts {
@@ -44,6 +54,17 @@ impl Texts {
         }
     }
 
+    /// "Monday at 7:00 AM", where nothing is before it. As above.
+    pub fn at(&self, day: Option<usize>, [hour, minute]: [u32; 2], is_twelve_hours: bool) -> String {
+        let time = self.writing.time(hour, minute, is_twelve_hours);
+        let hour = self.writing.hour(hour, is_twelve_hours).into();
+        let at = &self.clock.at;
+        match day {
+            Some(day) => DAYS_ALONE[day % 7](at, hour, &time),
+            None => at.today(hour, &time),
+        }
+    }
+
     /// "Used today at 15:04", of a card that they have. `hour`: from 0 to 23.
     pub fn used_today(&self, [hour, minute]: [u32; 2], is_twelve_hours: bool) -> String {
         let time = self.writing.time(hour, minute, is_twelve_hours);
@@ -71,6 +92,26 @@ mod tests {
         }
     }
 
+    /// It stands alone at the end of a line, so it begins as a line does, wherever there are capitals.
+    #[test]
+    fn each_day_can_stand_alone() {
+        for language in Written::all() {
+            let (code, texts) = (language.code(), language.texts());
+            for (hour, is_twelve_hours) in [(1, false), (7, false), (17, false), (13, true)] {
+                let time = texts.writing.time(hour, 0, is_twelve_hours);
+                let at = |day| texts.at(day, [hour, 0], is_twelve_hours);
+                let days: Vec<_> = (0..7).map(|day| at(Some(day))).chain([at(None)]).collect();
+                for (place, day) in days.iter().enumerate() {
+                    assert!(day.contains(&time) && !days[..place].contains(day), "{code}: {day}");
+                    let before = day.split(&time).next().unwrap_or_default();
+                    let first = before.chars().find(|sign| sign.is_alphabetic());
+                    assert!(!first.is_some_and(char::is_lowercase), "{code}: {day}");
+                }
+                assert!(days[7].len() < days[0].len(), "{code}: today is only the hour");
+            }
+        }
+    }
+
     #[test]
     fn one_o_clock_is_a_single_hour_in_spanish() {
         let texts = Written::of("es").unwrap().texts();
@@ -83,6 +124,15 @@ mod tests {
         ] {
             assert_eq!(texts.until(day, time, is_twelve_hours), says);
         }
+        for (day, time, is_twelve_hours, says) in [
+            (None, [1, 0], false, "A la 1:00"),
+            (None, [18, 20], false, "A las 18:20"),
+            (Some(3), [9, 30], false, "El jueves a las 9:30"),
+            (Some(6), [13, 30], true, "El domingo a la 1:30 p. m."),
+        ] {
+            assert_eq!(texts.at(day, time, is_twelve_hours), says);
+        }
+        assert_eq!(crate::ENGLISH.at(Some(0), [7, 0], true), "Monday at 7:00 AM");
         for (time, says) in [([1, 5], "Usada hoy a la 1:05"), ([13, 5], "Usada hoy a las 13:05")] {
             assert_eq!(texts.used_today(time, false), says);
         }

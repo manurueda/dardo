@@ -486,21 +486,26 @@ pub fn with_cards(cards: &[[&str; 4]], asleep: usize) -> View {
     View { known, ..ready() }
 }
 
+/// The models have read and written something today.
+pub fn worked(view: View) -> View {
+    let tokens = Tokens {
+        input: 1_234_000,
+        cached: 1_100_000,
+        output: 34_000,
+        microdollars: 986_000,
+        unpriced: 0,
+    };
+    View {
+        tokens: Some((tokens, NOW)),
+        ..view
+    }
+}
+
 /// Somebody who wants to know what the speech model makes of what they say.
 pub fn recorded() -> View {
     View {
         recorded: Duration::from_secs(14 * 60 + 20),
-        tokens: Some((
-            Tokens {
-                input: 1_234_000,
-                cached: 1_100_000,
-                output: 34_000,
-                microdollars: 986_000,
-                unpriced: 0,
-            },
-            NOW,
-        )),
-        ..with(ready(), |settings| settings.records_voice = true)
+        ..worked(with(ready(), |settings| settings.records_voice = true))
     }
 }
 
@@ -513,10 +518,17 @@ pub fn paid_by(address: &str, view: View) -> View {
 /// So many percent of the week that their plan has, and they want to see it. It begins
 /// anew on Monday at seven.
 pub fn used_up(percent: u32) -> View {
+    used_until(percent, NOW + 5.0 * 86_400.0 + 57_360.0)
+}
+
+/// In the morning, at half past nine.
+pub const THURSDAY: f64 = NOW + 152_760.0;
+
+pub fn used_until(percent: u32, until: f64) -> View {
     let limit = Limit {
         hours: 168,
         percent,
-        until: NOW + 5.0 * 86_400.0 + 57_360.0,
+        until,
     };
     View {
         used: Used::So(limit),

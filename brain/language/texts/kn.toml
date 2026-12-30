@@ -112,13 +112,11 @@ read = "ಓದಿ"
 say_something = "“open Notes” ಎಂದು ಹೇಳಿ"
 # en: Recording your voice
 records = "ಧ್ವನಿ ರೆಕಾರ್ಡ್ ಆಗುತ್ತಿದೆ"
-# en: Settings
-settings = "ಸೆಟ್ಟಿಂಗ್‌ಗಳು"
+# en: See options
+see_options = "ಆಯ್ಕೆಗಳನ್ನು ನೋಡಿ"
 # en: Quit
 quit = "ಕ್ವಿಟ್"
 
-# en: Tokens today
-tokens = "ಇಂದಿನ ಟೋಕನ್‌ಗಳು"
 # en: {read} in, {written} out
 tokens_used = "{read} ಓದಿ, {written} ಬರೆದಿದೆ"
 # en: {read} in, {written} out, about {cost}
@@ -162,8 +160,8 @@ muted = "ಲೈಟ್ ಡಿಮ್ ಆಗಿದೆ: ನಾನು ಮ್ಯೂಟ
 [limits]
 # en: {percent}%
 percent = "{percent}%"
-# en: {percent}% used, {until}
-used = "{percent}% ಬಳಸಲಾಗಿದೆ, {until}"
+# en: Renews
+renews = "ರೀಸೆಟ್"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Claude ಬಳಕೆ: ಈ ವಾರದ ಮಿತಿಯಲ್ಲಿ {percent}%, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1285,6 +1283,24 @@ friday.other = "ಶುಕ್ರವಾರ {time} ಕ್ಕೆ ರೀಸೆಟ್"
 saturday.other = "ಶನಿವಾರ {time} ಕ್ಕೆ ರೀಸೆಟ್"
 # en: until Sunday {time}
 sunday.other = "ಭಾನುವಾರ {time} ಕ್ಕೆ ರೀಸೆಟ್"
+
+[clock.at]
+# en: At {time}
+today.other = "{time}ಕ್ಕೆ"
+# en: Monday at {time}
+monday.other = "ಸೋಮವಾರ {time}ಕ್ಕೆ"
+# en: Tuesday at {time}
+tuesday.other = "ಮಂಗಳವಾರ {time}ಕ್ಕೆ"
+# en: Wednesday at {time}
+wednesday.other = "ಬುಧವಾರ {time}ಕ್ಕೆ"
+# en: Thursday at {time}
+thursday.other = "ಗುರುವಾರ {time}ಕ್ಕೆ"
+# en: Friday at {time}
+friday.other = "ಶುಕ್ರವಾರ {time}ಕ್ಕೆ"
+# en: Saturday at {time}
+saturday.other = "ಶನಿವಾರ {time}ಕ್ಕೆ"
+# en: Sunday at {time}
+sunday.other = "ಭಾನುವಾರ {time}ಕ್ಕೆ"
 
 [repeats]
 # en: Looking

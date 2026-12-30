@@ -111,13 +111,11 @@ read = "Läs"
 say_something = "Säg ”open Notes” (öppna Anteckningar)"
 # en: Recording your voice
 records = "Spelar in din röst"
-# en: Settings
-settings = "Inställningar"
+# en: See options
+see_options = "Se alternativ"
 # en: Quit
 quit = "Avsluta"
 
-# en: Tokens today
-tokens = "Tokens idag"
 # en: {read} in, {written} out
 tokens_used = "{read} in, {written} ut"
 # en: {read} in, {written} out, about {cost}
@@ -161,8 +159,8 @@ muted = "Dämpat ljus: min mikrofon är av. Tryck på {drawn_keys} för att prat
 [limits]
 # en: {percent}%
 percent = "{percent} %"
-# en: {percent}% used, {until}
-used = "{percent} % använt, {until}"
+# en: Renews
+renews = "Förnyas"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Claude-användning: {percent} % av veckogränsen, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1284,6 +1282,24 @@ friday.other = "till fredag kl. {time}"
 saturday.other = "till lördag kl. {time}"
 # en: until Sunday {time}
 sunday.other = "till söndag kl. {time}"
+
+[clock.at]
+# en: At {time}
+today.other = "Kl. {time}"
+# en: Monday at {time}
+monday.other = "Måndag kl. {time}"
+# en: Tuesday at {time}
+tuesday.other = "Tisdag kl. {time}"
+# en: Wednesday at {time}
+wednesday.other = "Onsdag kl. {time}"
+# en: Thursday at {time}
+thursday.other = "Torsdag kl. {time}"
+# en: Friday at {time}
+friday.other = "Fredag kl. {time}"
+# en: Saturday at {time}
+saturday.other = "Lördag kl. {time}"
+# en: Sunday at {time}
+sunday.other = "Söndag kl. {time}"
 
 [repeats]
 # en: Looking

@@ -71,7 +71,8 @@ define_class!(
                 | Kind::Dart
                 | Kind::Phrase(_)
                 | Kind::Still(_)
-            | Kind::Lesson(_) => {}
+            | Kind::Lesson(_)
+| Kind::Tally(_) => {}
             }
         }
     }

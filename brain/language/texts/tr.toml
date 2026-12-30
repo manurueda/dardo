@@ -111,13 +111,11 @@ read = "Oku"
 say_something = "“open Notes” (Notlar’ı aç) deyin"
 # en: Recording your voice
 records = "Sesinizi kaydediyor"
-# en: Settings
-settings = "Ayarlar"
+# en: See options
+see_options = "Seçenekleri gör"
 # en: Quit
 quit = "Çık"
 
-# en: Tokens today
-tokens = "Bugün"
 # en: {read} in, {written} out
 tokens_used = "{read} token okudu, {written} yazdı"
 # en: {read} in, {written} out, about {cost}
@@ -161,8 +159,8 @@ muted = "Sönük: dinlemiyorum. Konuşmak için şuna basın: {drawn_keys}"
 [limits]
 # en: {percent}%
 percent = "%{percent}"
-# en: {percent}% used, {until}
-used = "%{percent} kullanıldı, {until}"
+# en: Renews
+renews = "Yenilenme"
 # en: Claude usage: {percent}% of this week, {until}
 of_the_week = "Bu haftaki Claude sınırı: %{percent} kullanıldı, {until}"
 # en: Claude usage: {percent}% of this hour, {until}
@@ -1284,6 +1282,24 @@ friday.other = "yenilenme: cuma {time}"
 saturday.other = "yenilenme: cumartesi {time}"
 # en: until Sunday {time}
 sunday.other = "yenilenme: pazar {time}"
+
+[clock.at]
+# en: At {time}
+today.other = "Saat {time}"
+# en: Monday at {time}
+monday.other = "Pazartesi saat {time}"
+# en: Tuesday at {time}
+tuesday.other = "Salı saat {time}"
+# en: Wednesday at {time}
+wednesday.other = "Çarşamba saat {time}"
+# en: Thursday at {time}
+thursday.other = "Perşembe saat {time}"
+# en: Friday at {time}
+friday.other = "Cuma saat {time}"
+# en: Saturday at {time}
+saturday.other = "Cumartesi saat {time}"
+# en: Sunday at {time}
+sunday.other = "Pazar saat {time}"
 
 [repeats]
 # en: Looking

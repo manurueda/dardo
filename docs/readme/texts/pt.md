@@ -408,7 +408,7 @@ vão para a sua IA
 Mais: como cancelar, como ele aponta, o menu dele e os seus próprios atalhos
 
 ## panel.shows
-O menu dele: como ele está, com as teclas e o interruptor que desligam o microfone, o que deu errado, Settings, quanto ele usou do Claude e em tokens, e Quit
+O menu dele: como ele está, com as teclas e o interruptor que desligam o microfone, o que deu errado, quanto foi usado do Claude e quando renova, o que foi lido e escrito hoje, See options e Quit
 
 ## panel.text
 Clique na seta da barra de menus. Você vê como ele está, o que deu errado e quanto ele usou hoje. O interruptor no alto desliga o microfone dele, e Control duas vezes também. O que ele está fazendo continua.
@@ -420,7 +420,7 @@ Tudo o que ele sabe fazer,<br>pronto para testar.
 A janela dele, aberta no que você pode dizer: à esquerda uma lista de páginas, e à direita quadros com o que você pode dizer, cada um com um exemplo
 
 ## window.text
-Para abrir esta janela, clique em **Ajustes** no menu. Ali está o que você pode dizer, e muitas das frases têm um botão para testar. Também estão lá o que ele sabe sobre você, o que cada versão nova trouxe e tudo o que você pediu, passo a passo.
+Para abrir esta janela, clique em **Ver opções** no menu. Ali está o que você pode dizer, e muitas das frases têm um botão para testar. Também estão lá o que ele sabe sobre você, o que cada versão nova trouxe e tudo o que você pediu, passo a passo.
 
 ## compare.title
 Dardo, Skydive e os outros
@@ -645,7 +645,7 @@ Quem pensa é o Claude Code com o Sonnet 5.6, e o Cohere Transcribe Nano escreve
 Como usar outro modelo
 
 ## models.file
-Abra **Ajustes** e escolha quem pensa, no alto de **Geral**. O que faltar aparece embaixo, como uma chave ou um endereço.
+Clique em **Ver opções** no menu e escolha quem pensa, no alto de **Geral**. O que faltar aparece embaixo, como uma chave ou um endereço.
 
 Ou digite isto em um terminal, aqui para a OpenAI, e abra o Dardo de novo:
 

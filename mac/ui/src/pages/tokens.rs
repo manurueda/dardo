@@ -7,7 +7,11 @@ use dardo_protocol::brain::Tokens;
 
 use crate::clock::Day;
 use crate::own::Own;
-use crate::page::{Row, line};
+use crate::page::{Count, Row, Tally, tally};
+
+/// What the models read, and what they wrote. In every language they are these.
+const IN: &str = "IN";
+const OUT: &str = "OUT";
 
 /// `None`: nothing yet, or it was yesterday that somebody counted.
 pub fn used_today(view: &View, own: &Own) -> Option<Row> {
@@ -19,20 +23,29 @@ pub fn used_today(view: &View, own: &Own) -> Option<Row> {
     let says = &texts.menu_box;
     let [read, written, cached] = [tokens.input, tokens.output, tokens.cached].map(|count| short(count, texts));
     let from_the_cache = (tokens.cached > 0).then(|| says.tokens_cached(&cached));
-    let (used, price) = match cost(&tokens, texts) {
-        None => (says.tokens_used(&read, &written), None),
-        Some(cost) => {
-            let is_on_a_plan = view.sharing.as_ref().is_some_and(Sharing::is_on_their_plan);
-            let price = match is_on_a_plan {
-                true => says.tokens_price_on_a_plan,
-                false => says.tokens_price,
-            };
-            let used = says.tokens_used_and_cost(&cost, &read, &written);
-            (used, Some(price.to_owned()))
-        }
+    let cost = cost(&tokens, texts);
+    let heard = match &cost {
+        None => says.tokens_used(&read, &written),
+        Some(cost) => says.tokens_used_and_cost(cost, &read, &written),
     };
+    let is_on_a_plan = view.sharing.as_ref().is_some_and(Sharing::is_on_their_plan);
+    let price = if is_on_a_plan {
+        says.tokens_price_on_a_plan
+    } else {
+        says.tokens_price
+    };
+    let price = cost.is_some().then(|| price.to_owned());
     let more: Vec<String> = from_the_cache.into_iter().chain(price).collect();
-    Some(line(says.tokens).noted(used).hinted(more.join("\n")))
+    let counts = [(read, IN), (written, OUT)]
+        .into_iter()
+        .chain(cost.map(|cost| (cost, "")));
+    Some(tally(Tally {
+        of: texts.clock.today.into(),
+        counts: counts.map(|(number, of)| Count { number, of }).collect(),
+        heard,
+        more: more.join("\n"),
+        ..Tally::default()
+    }))
 }
 
 /// `None`: less than a cent, or nobody knows what some of it costs.
@@ -67,6 +80,7 @@ mod tests {
     use dardo_language::{ENGLISH, Written};
 
     use super::*;
+    use crate::page::{Control, Kind};
     use crate::testing::samples::{NOW, own, ready};
 
     const USED: Tokens = Tokens {
@@ -77,32 +91,51 @@ mod tests {
         unpriced: 0,
     };
 
-    /// What it says, and under the pointer.
-    fn used(tokens: Tokens, at: f64, view: View) -> Option<(String, String)> {
+    /// What it says, the same in words, and what is under the pointer besides.
+    fn used(tokens: Tokens, at: f64, view: View) -> Option<[String; 3]> {
         let view = View {
             tokens: Some((tokens, at)),
             ..view
         };
         let row = used_today(&view, &own())?;
-        assert_eq!(row.words, "Tokens today");
-        Some((row.note, row.tip))
+        let [
+            Control {
+                kind: Kind::Tally(tally),
+                ..
+            },
+        ] = &row.controls[..]
+        else {
+            panic!("one line about today");
+        };
+        let Tally {
+            of,
+            counts,
+            heard,
+            more,
+            ..
+        } = tally.clone();
+        assert_eq!(row.tip, format!("{heard}\n{more}").trim_end());
+        let counts = counts.iter().map(|count| format!("{} {}", count.number, count.of));
+        let counts: Vec<String> = [of].into_iter().chain(counts).collect();
+        Some([counts.join(" ").trim_end().to_owned(), heard, more])
     }
 
     #[test]
     fn it_says_what_went_in_and_out_and_what_that_would_cost() {
-        let (note, tip) = used(USED, NOW, ready()).unwrap();
-        assert_eq!(note, "1.2M in, 34k out, about $0.99");
+        let [says, heard, more] = used(USED, NOW, ready()).unwrap();
+        assert_eq!(says, "Today 1.2M IN 34k OUT $0.99");
+        assert_eq!(heard, "1.2M in, 34k out, about $0.99");
         assert_eq!(
-            tip,
+            more,
             "1.1M of what it read came from the cache.\nAt API prices. Your plan covers it."
         );
         let spanish = View {
             shown_in: Written::of("es"),
-            tokens: Some((USED, NOW)),
             ..ready()
         };
-        let row = used_today(&spanish, &own()).unwrap();
-        assert_eq!(row.note, "1,2M leídos, 34k escritos, unos 0,99 $");
+        let [says, heard, _] = used(USED, NOW, spanish).unwrap();
+        assert_eq!(says, "Hoy 1,2M IN 34k OUT 0,99 $");
+        assert_eq!(heard, "1,2M leídos, 34k escritos, unos 0,99 $");
         // Not every model tells what came from a cache, and not all have a price.
         let plain = Tokens {
             cached: 0,
@@ -110,7 +143,8 @@ mod tests {
             ..USED
         };
         let plain = used(plain, NOW, ready());
-        assert_eq!(plain, Some(("1.2M in, 34k out".into(), String::new())));
+        let says = ["Today 1.2M IN 34k OUT", "1.2M in, 34k out", ""];
+        assert_eq!(plain, Some(says.map(str::to_owned)));
     }
 
     #[test]
@@ -124,7 +158,7 @@ mod tests {
             ..ready()
         };
         let tokens = Tokens { cached: 0, ..USED };
-        assert_eq!(used(tokens, NOW, view).unwrap().1, "At API prices.");
+        assert_eq!(used(tokens, NOW, view).unwrap()[2], "At API prices.");
     }
 
     #[test]

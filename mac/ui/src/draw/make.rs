@@ -17,6 +17,7 @@ use super::minds::Minds;
 use super::places::Places;
 use super::stepper::Stepper;
 use super::still::{self, StillView};
+use super::tally::TallyView;
 use super::target::Target;
 use super::ways::Ways;
 use super::well::{Ground, Well};
@@ -48,6 +49,7 @@ pub fn make(kind: &Kind, room: Option<f64>, target: &Retained<Target>, mtm: Main
             Look::Plain => Face::Plain,
             Look::Primary => Face::Primary,
             Look::Quiet => Face::Small,
+            Look::Invites => Face::Invites,
         }),
         Kind::Switch { .. } => button(Face::Switch),
         Kind::Play { .. } => button(Face::Play),
@@ -107,6 +109,7 @@ pub fn make(kind: &Kind, room: Option<f64>, target: &Retained<Target>, mtm: Main
         Kind::Still(_) => StillView::new(still::OPEN, room.unwrap_or(still::OPEN.width), mtm).into_super(),
         Kind::Places { places, .. } => Places::new(places.len(), target, mtm).into_super(),
         Kind::Lesson(_) => LessonView::new(mtm).into_super(),
+        Kind::Tally(tally) => TallyView::new(tally.service, room.unwrap_or(FIELD), mtm).into_super(),
     }
 }
 

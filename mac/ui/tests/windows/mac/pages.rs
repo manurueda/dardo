@@ -43,7 +43,7 @@ pub const RETURN: &str = "\r";
 pub fn open(view: View, mtm: MainThreadMarker) -> Stage {
     let stage = Stage::new(view, mtm);
     stage.hot_key(Key::Open);
-    stage.press("Settings");
+    stage.press("See options");
     stage.window().layoutIfNeeded();
     stage
 }
