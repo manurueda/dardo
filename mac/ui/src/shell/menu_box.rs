@@ -148,9 +148,10 @@ impl MenuBox {
         self.sheet.step(by);
     }
 
-    /// Return is for the row that is lit. `false`: none is.
+    /// Return is for the row that is lit, or else for the blue key under the
+    /// pointer. `false`: neither is.
     pub fn press(&self) -> bool {
-        press(&self.panel)
+        press(&self.panel) || self.sheet.press_what_invites()
     }
 }
 

@@ -116,7 +116,7 @@ pub fn what_comes_into_a_field_is_there_to_go_on_with(mtm: MainThreadMarker) {
 }
 
 /// What a button hears when the pointer comes and goes.
-fn pointer() -> Retained<NSEvent> {
+pub fn pointer() -> Retained<NSEvent> {
     let event = NSEvent::mouseEventWithType_location_modifierFlags_timestamp_windowNumber_context_eventNumber_clickCount_pressure(
         NSEventType::MouseMoved, NSPoint::ZERO, NSEventModifierFlags(0), 0.0, 0, None, 0, 0, 0.0,
     );
