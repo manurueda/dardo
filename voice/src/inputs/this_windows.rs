@@ -6,7 +6,7 @@ use std::marker::PhantomData;
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::channel;
+use std::sync::mpsc::{RecvTimeoutError, channel};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 use std::{iter, ptr, slice};
@@ -44,6 +44,10 @@ const KEPT: i64 = 1_000_000;
 /// so it waits no longer than that either.
 const LOOKS: Duration = Duration::from_secs(1);
 
+/// It tells of its microphones within some milliseconds. When its sound service
+/// hangs it never does, and whoever only types would wait for that, too.
+const ANSWERS_WITHIN: Duration = Duration::from_secs(5);
+
 const NO_SUCH_DEVICE: HRESULT = ERROR_NOT_FOUND.to_hresult();
 
 /// The format that says further on what it is: `WAVE_FORMAT_EXTENSIBLE`.
@@ -73,13 +77,28 @@ pub struct Wasapi;
 
 /// Whether there is one, or why nobody can hear. None is opened for it.
 pub fn is_there() -> Result<(), Lost> {
-    // Whoever asks may have COM in another way on their own thread.
-    let look = thread::Builder::new().name("microphones".into()).spawn(|| {
+    answers(ANSWERS_WITHIN, || {
         let _com = Com::start()?;
         find(&devices()?, None).map(drop)
-    });
-    let found = look.map_err(|why| Lost::Shut(why.to_string()))?.join();
-    Ok(found.map_err(|_| Lost::Gone)??)
+    })
+}
+
+/// What `look` finds. It has a thread of its own: whoever asks may have COM in
+/// another way on theirs, and gives up on a Windows that does not answer.
+fn answers(limit: Duration, look: impl FnOnce() -> windows::core::Result<()> + Send + 'static) -> Result<(), Lost> {
+    let (told, found) = channel();
+    let look = move || drop(told.send(look()));
+    let thread = thread::Builder::new().name("microphones".into()).spawn(look);
+    thread.map_err(|why| Lost::Shut(why.to_string()))?;
+    match found.recv_timeout(limit) {
+        Ok(found) => Ok(found?),
+        Err(RecvTimeoutError::Disconnected) => Err(Lost::Gone),
+        Err(RecvTimeoutError::Timeout) => Err(Lost::Shut(
+            "Windows does not say whether there is a microphone: \
+             restart the computer, then start Dardo again"
+                .into(),
+        )),
+    }
 }
 
 /// Its thread hears for as long as this lives.
@@ -402,6 +421,19 @@ mod tests {
             drop(microphone);
             assert_eq!(heard.blocking_recv(), None);
         }
+    }
+
+    #[test]
+    fn whoever_gets_no_answer_does_not_wait_for_ever() {
+        let (_told, never) = channel::<()>();
+        let look = move || {
+            let _ = never.recv();
+            Ok(())
+        };
+        let Err(Lost::Shut(why)) = answers(Duration::from_millis(10), look) else {
+            panic!("nobody has answered");
+        };
+        assert!(why.ends_with("then start Dardo again"), "{why}");
     }
 
     #[test]
