@@ -196,8 +196,12 @@ fn ending(word: &str) -> Ending {
 }
 
 fn count_all(usage: &Value, timing: &StreamTiming) {
+    // Cloudflare counts again behind the end, and for some models it counts nothing.
+    if usage["prompt_tokens"] == 0 {
+        return;
+    }
     count(&timing.input_tokens, usage, &["prompt_tokens"]);
-    // StepFun says it beside the others.
+    // StepFun and Together say it beside the others.
     for of in [usage, &usage["prompt_tokens_details"]] {
         count(&timing.cached_tokens, of, &["cached_tokens"]);
     }
