@@ -343,7 +343,7 @@ who = "だれが考えるか"
 # en: This Mac
 this_mac = "このMac"
 # en: Your server
-your_server = "自分のサーバー"
+your_server = "自サーバー"
 # en: Others
 others = "その他"
 # en: Choose who thinks.

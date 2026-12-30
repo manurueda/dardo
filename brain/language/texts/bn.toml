@@ -2551,7 +2551,7 @@ go_on.does = "লিস্টের কাজ যেখানে থেমেছ
 # en: when you need it
 behind_my_windows.first = "Mac আপনার দরকার হলে"
 # en: from now on, it is yours
-behind_my_windows.does = "এখন থেকে এটি আপনার উইন্ডোর পিছনে কাজ করে, আর আপনি Mac ব্যবহার করতে পারেন"
+behind_my_windows.does = "এখন থেকে আপনার উইন্ডোর পিছনে কাজ করে"
 
 # en: or the tests in the terminal
 when_it_is_over.first = "ডাউনলোড বা টার্মিনালের টেস্টের জন্য"
