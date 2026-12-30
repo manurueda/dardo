@@ -10,7 +10,7 @@ use dardo_language::{Around, Written, texts};
 use dardo_stage::Still;
 use dardo_stage::keys::Keys;
 
-use super::{Mind, Phrase, Sign, Style};
+use super::{Lesson, Mind, Phrase, Place, Sign, Style};
 use crate::own::Own;
 
 /// In seconds: what one says when one says how often.
@@ -99,6 +99,13 @@ pub enum Kind {
     Phrase(Phrase),
     /// What there is to see of that on the screen.
     Still(Still),
+    /// Where somebody can use Dardo, each on a card with a picture.
+    Places {
+        places: Vec<Place>,
+        press: Do<usize>,
+    },
+    /// How the key to talk goes, in a drawing that moves and follows that key.
+    Lesson(Lesson),
 }
 
 /// How many lines such words can have, and what Return does in them.
@@ -417,6 +424,18 @@ pub fn dart() -> Control {
 
 pub fn still(still: Still) -> Control {
     unnamed(Kind::Still(still))
+}
+
+/// One of these is what they press.
+pub fn places(places: Vec<Place>, press: impl Fn(usize, &mut Own) + 'static) -> Control {
+    unnamed(Kind::Places {
+        places,
+        press: Do::new(press),
+    })
+}
+
+pub fn lesson(lesson: Lesson) -> Control {
+    unnamed(Kind::Lesson(lesson))
 }
 
 /// For a control of one setting: what they give it goes there.

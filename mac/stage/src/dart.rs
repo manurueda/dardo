@@ -2,10 +2,11 @@
 //! and on its icon.
 
 use std::iter::once;
+use std::ptr::null;
 
 use dardo_system::Point;
 use objc2_core_foundation::CFRetained;
-use objc2_core_graphics::CGPath;
+use objc2_core_graphics::{CGLineCap, CGLineJoin, CGPath};
 
 use crate::curve::on;
 use crate::paint::{Outline, laid};
@@ -63,6 +64,15 @@ pub(crate) fn places() -> Vec<Point> {
 
 pub fn needle() -> CFRetained<CGPath> {
     both(NEEDLE_TIP, &NEEDLE, None)
+}
+
+/// All that a line of that width along its edge covers: the dart while it does not hear.
+pub fn edge(width: f64) -> CFRetained<CGPath> {
+    // SAFETY: the null pointer is a transform that is not wanted.
+    let edge = unsafe {
+        CGPath::new_copy_by_stroking_path(Some(&dart()), null(), width, CGLineCap::Round, CGLineJoin::Round, 4.0)
+    };
+    edge.expect("a path has an edge")
 }
 
 /// The dart in a single colour: a slit stands for its light.

@@ -51,6 +51,36 @@ open_system_settings = "Abrir Ajustes del Sistema"
 # en: Restart Dardo
 restart = "Reiniciar Dardo"
 
+# en: Where are you using Dardo?
+where_used = "¿Dónde usas Dardo?"
+# en: At home
+at_home = "En casa"
+# en: Always listening
+hears_always = "Te escucha siempre"
+# en: Around people
+around_people = "Con gente"
+# en: Hold {drawn_keys} to talk
+hears_held = "Mantén {drawn_keys} para hablar"
+
+# en: Hold {keys} to talk
+hold_to_talk = "Mantén {keys} para hablar"
+# en: Hold
+hold = "Mantén"
+# en: Speak
+speak = "Habla"
+# en: Let go
+let_go = "Suelta"
+# en: Hold {keys}, speak, let go
+how_to_hold = "Mantén {keys}, habla, suelta"
+# en: Continue
+go_on = "Seguir"
+# en: Notes
+notes = "Notas"
+# en: Shopping list
+note_shopping = "Lista de la compra"
+# en: Call Nora
+note_call = "Llamar a Nora"
+
 [menu_box]
 # en: Starting
 starting = "Arrancando"
@@ -531,6 +561,9 @@ text_in_it = "el texto que hay en ella"
 voice = "tu voz"
 # en: what you asked before
 asked_before = "lo que pediste antes"
+
+# en: Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac.
+claude_alone_held = "Dardo solo te escucha mientras mantienes pulsado {keys}. Envía a Claude, con tu plan, {what}. Tu voz se queda en este Mac."
 
 [window]
 # en: Pages

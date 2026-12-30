@@ -10,7 +10,7 @@ use dardo_knows::Wrong;
 use dardo_language::Written;
 use dardo_protocol::Label;
 use dardo_protocol::brain::Tokens;
-use dardo_ui::testing::{Own, Refused, Shown, Which, Window, Windows, samples};
+use dardo_ui::testing::{At, Own, Refused, Shown, Which, Window, Windows, samples};
 use objc2::MainThreadMarker;
 use objc2::rc::Retained;
 use objc2::runtime::ProtocolObject;
@@ -39,6 +39,7 @@ const ALL: [Window; 8] = [
 /// Those that have only our words. The user's are cut when they are long.
 fn ours() -> Vec<Case> {
     let steps = [
+        samples::new_here(),
         samples::installed(),
         samples::allowing(),
         samples::refused(),
@@ -134,7 +135,10 @@ pub fn nothing_is_cut_off(mtm: MainThreadMarker) {
     let mut reads = samples::own();
     reads.sees_sent = true;
     let sent = [samples::with_usage(true), samples::told()].map(|view| (Window::Privacy, view));
-    for (cases, own) in [(ours(), samples::own()), (sent.into(), reads)] {
+    let mut learns = samples::own();
+    learns.at = Some(At::Key);
+    let key = vec![(Window::FirstSteps, samples::new_here())];
+    for (cases, own) in [(ours(), samples::own()), (sent.into(), reads), (key, learns)] {
         let cut = wrong(in_all_languages(cases), &own, is_cut, mtm);
         assert!(cut.is_empty(), "{cut:#?}");
     }
@@ -435,6 +439,7 @@ pub fn voice_over_has_something_to_say_wherever_it_stops(mtm: MainThreadMarker) 
     asks.knows.wrong = Some(Refused::Card(Wrong::Missing));
     // One of what one can say.
     asks.topic = Some(4);
+    asks.at = Some(At::Key);
     let views = [
         samples::ready(),
         samples::recorded(),
@@ -454,6 +459,7 @@ pub fn voice_over_has_something_to_say_wherever_it_stops(mtm: MainThreadMarker) 
         samples::new(),
         samples::without_claude(Some(Missing::Program), true),
         samples::without_claude(Some(Missing::SignIn), false),
+        samples::new_here(),
         samples::installed(),
         samples::allowing(),
         samples::refused(),

@@ -33,6 +33,8 @@ pub struct View {
     pub shown_in: Option<Written>,
     /// What they speak. An order in it cannot be a shortcut of theirs.
     pub tongue: Tongue,
+    /// The letters of the two keys after Shift, on the keyboard of this Mac. `None`: it has none of ours there.
+    pub after_shift: Option<[char; 2]>,
     /// What the user has to put right before anything can be done.
     pub problem: Option<Problem>,
     /// Who gets what. `None` until it is known.

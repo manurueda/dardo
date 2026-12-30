@@ -9,6 +9,7 @@ use objc2_foundation::{NSPoint, NSRect};
 use super::field;
 use super::menu::Menu;
 use super::minds::Minds;
+use super::places::Places;
 use super::ways::Ways;
 use super::well::Well;
 
@@ -37,6 +38,8 @@ pub fn turn(view: &NSView, is_from_right: bool) {
             ways.place();
         } else if let Some(minds) = view.downcast_ref::<Minds>() {
             minds.place();
+        } else if let Some(places) = view.downcast_ref::<Places>() {
+            places.place();
         } else if let Some(menu) = view.downcast_ref::<Menu>() {
             menu.fill_again();
         } else if let Some(field) = view.downcast_ref::<NSTextField>() {

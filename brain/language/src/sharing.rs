@@ -31,12 +31,17 @@ pub struct Gets {
 impl crate::Texts {
     /// What nearly everybody reads, before anything else of the app. So it has only
     /// what goes there, and in few words. `has_memory` as in [`Sent`].
-    pub fn sent_to_claude_alone(&self, has_memory: bool) -> String {
+    /// `held`: the keys without which it does not hear them.
+    pub fn sent_to_claude_alone(&self, has_memory: bool, held: Option<&str>) -> String {
         let texts = &self.sharing;
         let remembered = has_memory.then_some(texts.remembered);
         let what = [Some(texts.words), remembered, Some(texts.pictures)];
         let what: Vec<String> = what.into_iter().flatten().map(String::from).collect();
-        texts.claude_alone(&self.writing.and(&what))
+        let what = self.writing.and(&what);
+        match held {
+            Some(keys) => texts.claude_alone_held(keys, &what),
+            None => texts.claude_alone(&what),
+        }
     }
 
     /// Only who gets what, in a short sentence for all who get the same. `only_app` as in [`Sent`].

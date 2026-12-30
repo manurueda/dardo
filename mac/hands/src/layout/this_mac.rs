@@ -81,6 +81,18 @@ impl Layout {
         }
     }
 
+    /// The letters of the two keys after Shift. `None`: what this keyboard has there is no letter of ours.
+    pub fn after_shift(&self) -> Option<[char; 2]> {
+        let keyboard = self.keyboard();
+        let letter = |code: u16| {
+            let there = Stroke { code, flags: 0 };
+            let typed = keyboard.strokes.iter().filter(|(_, stroke)| **stroke == there);
+            let ours = |letter: &char| letter.is_alphabetic() && *letter < '\u{250}';
+            typed.map(|(letter, _)| *letter).filter(ours).min()
+        };
+        Some([letter(6)?, letter(7)?])
+    }
+
     /// The keys that menus have for these. `None`: the same ones.
     pub fn in_menus(&self, keys: &[Key]) -> Option<Vec<Key>> {
         self.keyboard().shortcuts.moved(keys)
@@ -263,5 +275,23 @@ mod tests {
         assert_eq!(layout.stroke("a"), None, "nobody has read the keyboard");
         let layout = Layout::of(table(spanish), Shortcuts::default());
         assert_eq!(layout.stroke("a").unwrap().code, 0);
+    }
+
+    #[test]
+    fn the_keys_after_shift_have_the_letters_of_this_keyboard() {
+        let after_shift = |keys: &[(char, u16)]| {
+            let strokes = keys.iter().map(|&(letter, code)| (letter, Stroke { code, flags: 0 }));
+            Layout::of(strokes, Shortcuts::default()).after_shift()
+        };
+        assert_eq!(
+            after_shift(&[('a', 0), ('z', 16), ('y', 6), ('x', 7)]),
+            Some(['y', 'x'])
+        );
+        assert_eq!(after_shift(&[('j', 6), ('ö', 7)]), Some(['j', 'ö']));
+        // One of another alphabet has ours beside its own, if it has them at all.
+        assert_eq!(after_shift(&[('я', 6), ('ч', 7), ('w', 6), ('x', 7)]), Some(['w', 'x']));
+        assert_eq!(after_shift(&[('я', 6), ('ч', 7)]), None);
+        assert_eq!(after_shift(&[(';', 6), ('q', 7)]), None, "both or none");
+        assert_eq!(Layout::default().after_shift(), None, "nobody has read the keyboard");
     }
 }

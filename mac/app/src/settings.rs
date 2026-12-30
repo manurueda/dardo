@@ -43,6 +43,8 @@ pub struct Settings {
     pub known_lights: BTreeSet<Light>,
     /// They were told that no newer version can come to where it is.
     pub told_to_move: bool,
+    /// They said where they use it, once and before all else.
+    pub said_where: bool,
 
     // What it may do.
     /// With their mouse and keyboard, or behind their windows.
@@ -150,6 +152,7 @@ impl Default for Settings {
             known_news: 0,
             known_lights: BTreeSet::new(),
             told_to_move: false,
+            said_where: false,
             mode: Mode::Drive,
             drive: true,
             ask_first: false,
@@ -216,6 +219,12 @@ impl Settings {
     pub fn hold_to_talk(&mut self, holds: bool) {
         self.holds_to_talk = holds;
         self.live = !holds;
+    }
+
+    /// They say where they use it. Around people it hears them only while they hold the talk keys.
+    pub fn use_it(&mut self, around_people: bool) {
+        self.said_where = true;
+        self.hold_to_talk(around_people);
     }
 
     /// They have turned off that it hears them, and may not remember.
@@ -577,5 +586,16 @@ mod tests {
         assert_eq!(settings.talk_key(), TalkKey::ControlTwice);
         settings.talk = Some(Shortcut::open());
         assert_eq!(settings.talk_key(), TalkKey::Keys(Shortcut::open()));
+    }
+
+    #[test]
+    fn where_they_use_it_says_when_it_hears_them() {
+        let mut settings = Settings::default();
+        assert!(!settings.said_where, "nobody asked them yet");
+        settings.use_it(true);
+        assert!(settings.said_where && settings.holds_to_talk && !settings.live);
+        // They went back, and took the other one.
+        settings.use_it(false);
+        assert!(settings.said_where && !settings.holds_to_talk && settings.live);
     }
 }

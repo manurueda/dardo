@@ -10,6 +10,7 @@ use crate::choosing::Choosing;
 use crate::clock::Clock;
 use crate::pages::first_steps;
 use crate::pages::knows::Knows;
+use crate::pages::place::At;
 use crate::shortcuts::{Key, Keyboard};
 use crate::shown::Window;
 
@@ -58,6 +59,8 @@ pub struct Own {
     /// What they have pressed since no modifier was down. `None`: none is.
     pub held: Option<Shortcut>,
 
+    /// Where they went to in the first window. `None`: they are at what is next there.
+    pub at: Option<At>,
     /// The app could do nothing without the first steps when it spoke last.
     pub was_needed: bool,
     /// And they waited for Claude Code, or were in their browser for it.
@@ -138,6 +141,7 @@ impl Default for Own {
             is_recording: false,
             refusal: None,
             held: None,
+            at: None,
             was_needed: false,
             was_waiting: false,
             was_sought: false,

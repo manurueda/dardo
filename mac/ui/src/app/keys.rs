@@ -68,12 +68,16 @@ impl App {
             // AppKit wants to know which modifiers are down.
             return !is_modifier;
         }
+        let first = self.windows.first_steps_for(event);
+        if let Some(first) = first {
+            first.hears(&keys, is_modifier);
+        }
         if is_modifier || !keys.modifiers.is_empty() {
             return false;
         }
         let Some(open) = self.windows.open_box() else {
             // It keeps what a window asks about. Return is no yes to it.
-            return event.keyCode() == ESC && self.cancel();
+            return event.keyCode() == ESC && (self.cancel() || first.is_some() && self.goes_back());
         };
         match event.keyCode() {
             ESC => open.close(),

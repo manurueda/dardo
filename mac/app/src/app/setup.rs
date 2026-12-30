@@ -69,7 +69,8 @@ impl App {
                 // The window looks at them only after this.
                 self.talk_keys = Ok(settings.usual_key());
             }
-            if settings.holds_to_talk {
+            // Somebody new is in the first window, which shows it.
+            if settings.holds_to_talk && settings.agreed.is_some() {
                 self.say_how_to_talk();
             }
         }

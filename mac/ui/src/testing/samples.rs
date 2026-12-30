@@ -170,14 +170,19 @@ pub fn busy(orders: usize) -> View {
     }
 }
 
-/// Somebody who has just installed it.
-pub fn installed() -> View {
+/// Somebody who has just installed it, and was asked nothing yet.
+pub fn new_here() -> View {
     View {
         settings: Arc::default(),
         asks: true,
         lacks: Lack::ALL.into(),
         ..blind()
     }
+}
+
+/// The same, once they have said where they use it.
+pub fn installed() -> View {
+    with(new_here(), |settings| settings.use_it(false))
 }
 
 /// The same, without Claude Code. `None`: it has come.
@@ -222,11 +227,12 @@ pub fn offline() -> View {
 
 /// They said yes, and macOS asks them for the second of three.
 pub fn allowing() -> View {
+    let agreed = Some(["Anthropic".to_owned()].into());
     View {
         asks: false,
         lacks: [Lack::Accessibility, Lack::Screen].into(),
         asked: Some((Lack::Accessibility, Way::Asks)),
-        ..installed()
+        ..with(installed(), |settings| settings.agreed = agreed)
     }
 }
 

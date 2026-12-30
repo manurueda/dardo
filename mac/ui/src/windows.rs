@@ -6,7 +6,7 @@ use std::cell::{Cell, OnceCell};
 use dardo_stage::brand::NAME;
 use dardo_system::show_to_others;
 use objc2::MainThreadMarker;
-use objc2_app_kit::NSWindow;
+use objc2_app_kit::{NSEvent, NSWindow};
 use objc2_foundation::NSRect;
 
 use crate::draw::{Act, private_in, turn};
@@ -120,6 +120,15 @@ impl Windows {
     pub fn open_box(&self) -> Option<&MenuBox> {
         let all = [Some(&self.menu_box), self.repeats.get()];
         all.into_iter().flatten().find(|one| one.is_open())
+    }
+
+    /// The first window, if it is open and this is for no other one.
+    pub fn first_steps_for(&self, event: &NSEvent) -> Option<&OnePage> {
+        let first = self.first_steps.get().filter(|one| one.frame.is_open())?;
+        let window = event.window(self.mtm);
+        window
+            .is_none_or(|window| window == first.frame.window)
+            .then_some(first)
     }
 
     /// They look at this one from now on, from its beginning.

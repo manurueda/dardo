@@ -6,7 +6,7 @@ use std::sync::{Arc, mpsc};
 use std::time::Instant;
 use std::{io, panic, process, thread};
 
-use dardo_app::{Places, first_view};
+use dardo_app::{Places, View, first_view};
 use dardo_hands::Layout;
 use dardo_kernel::config::Env;
 use dardo_stage::{Choices, Overlay, Stage};
@@ -39,12 +39,16 @@ fn start() -> io::Result<()> {
     crash::write_down(places.folder.join("crashes.log"));
     let own = OwnWindows::default();
     let (layout, _following) = Layout::follow(main);
+    let after_shift = layout.after_shift();
     let (asks, asked) = unbounded_channel();
     let hands = mac::hands(layout, own.clone(), asks)?;
     let (stage, scene) = Stage::new(Choices::default(), Instant::now());
     let (touches, touched) = unbounded_channel();
     let (wishes, wished) = unbounded_channel();
-    let (tell, view) = watch::channel(first_view(VERSION, &places));
+    let (tell, view) = watch::channel(View {
+        after_shift,
+        ..first_view(VERSION, &places)
+    });
     let work = hands.work();
     let _overlay = Overlay::new(main, scene, own.clone(), touches, Arc::new(move || work.is_acting()));
     let windows = own.clone();

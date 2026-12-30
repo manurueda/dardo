@@ -3,6 +3,7 @@
 use objc2::AnyThread;
 use objc2::rc::Retained;
 use objc2_app_kit::{NSBezierPath, NSColor, NSGradient, NSGraphicsContext, NSShadow, NSWindingRule};
+use objc2_core_graphics::CGContext;
 use objc2_foundation::{NSArray, NSPoint, NSRect, NSSize};
 
 use crate::paint::upright;
@@ -162,13 +163,55 @@ pub fn blurred(area: NSRect, shape: impl Fn(NSRect) -> Retained<NSBezierPath>, i
     });
 }
 
-fn shadowed(ink: impl Ink, blur: f64, to: NSSize, draw: impl FnOnce()) {
+/// Draws with a shadow that lies so far from it: to the right, and up.
+pub fn shadowed(ink: impl Ink, blur: f64, to: NSSize, draw: impl FnOnce()) {
     kept(|| {
         let shadow = NSShadow::new();
         shadow.setShadowColor(Some(&ink.color()));
         shadow.setShadowBlurRadius(blur);
         shadow.setShadowOffset(to);
         shadow.set();
+        draw();
+    });
+}
+
+/// Draws all of it as one thing, and so much of that is seen.
+pub fn faded(share: f64, draw: impl FnOnce()) {
+    if share >= 1.0 {
+        return draw();
+    }
+    let here = NSGraphicsContext::currentContext().filter(|_| share > 0.0);
+    let Some(here) = here.map(|here| here.CGContext()) else {
+        return;
+    };
+    kept(|| {
+        CGContext::set_alpha(Some(&here), share);
+        // SAFETY: it needs nothing more.
+        unsafe { CGContext::begin_transparency_layer(Some(&here), None) };
+        draw();
+        CGContext::end_transparency_layer(Some(&here));
+    });
+}
+
+/// Draws it so many times as large, around that place.
+pub fn scaled(around: NSPoint, by: f64, draw: impl FnOnce()) {
+    kept(|| {
+        if let Some(here) = NSGraphicsContext::currentContext() {
+            let here = here.CGContext();
+            CGContext::translate_ctm(Some(&here), around.x, around.y);
+            CGContext::scale_ctm(Some(&here), by, by);
+            CGContext::translate_ctm(Some(&here), -around.x, -around.y);
+        }
+        draw();
+    });
+}
+
+/// Draws as if everything were counted from there.
+pub fn from(place: NSPoint, draw: impl FnOnce()) {
+    kept(|| {
+        if let Some(here) = NSGraphicsContext::currentContext() {
+            CGContext::translate_ctm(Some(&here.CGContext()), place.x, place.y);
+        }
         draw();
     });
 }

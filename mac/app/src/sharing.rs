@@ -10,6 +10,7 @@ use dardo_language::Texts;
 use dardo_language::sharing::{Gets, Sent};
 
 use crate::settings::Settings;
+use crate::shortcut::TalkKey;
 
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Sharing {
@@ -105,8 +106,10 @@ impl Sharing {
         if self.to.is_empty() {
             return texts.sharing.nobody.into();
         }
-        if self.live && self.voice_stays && self.is_on_their_plan && settings.only_app.is_none() {
-            return texts.sent_to_claude_alone(settings.memory);
+        let to_claude_alone = self.voice_stays && self.is_on_their_plan && settings.only_app.is_none();
+        let held = settings.holds_to_talk.then(|| held(settings, texts));
+        if to_claude_alone && (self.live || held.is_some()) {
+            return texts.sent_to_claude_alone(settings.memory, held.as_deref());
         }
         texts.sent(&Sent {
             is_live: self.live,
@@ -115,6 +118,14 @@ impl Sharing {
             has_memory: settings.memory,
             to: &self.to,
         })
+    }
+}
+
+/// What they hold while they talk, in a sentence.
+fn held(settings: &Settings, texts: &Texts) -> String {
+    match settings.talk_key() {
+        TalkKey::Keys(keys) => keys.shown(&texts.keys.names),
+        _ => texts.keys.names.control.into(),
     }
 }
 
@@ -382,5 +393,30 @@ mod tests {
                 "your voice, what you told it to remember and what you asked before to Anthropic and OpenAI."
             )
         );
+    }
+
+    #[test]
+    fn whoever_holds_a_key_to_talk_reads_that_it_hears_them_only_then() {
+        let sentence =
+            |settings: &Settings, texts: &Texts| Sharing::of(&claude(), settings.live).sentence(settings, texts);
+        let mut settings = Settings::default();
+        settings.use_it(true);
+        assert_eq!(
+            sentence(&settings, ENGLISH),
+            "Dardo listens only while you hold Control. It sends the words it hears, what you told it to remember and \
+             pictures of your screen to Claude, on your plan. Your voice stays on this Mac."
+        );
+        assert_eq!(
+            sentence(&settings, Written::of("es").unwrap().texts()),
+            "Dardo solo te escucha mientras mantienes pulsado Control. Envía a Claude, con tu plan, las palabras que \
+             oye, lo que le has pedido que recuerde e imágenes de tu pantalla. Tu voz se queda en este Mac."
+        );
+        settings.talk = Some("control+option".parse().unwrap());
+        assert!(sentence(&settings, ENGLISH).starts_with("Dardo listens only while you hold ⌃⌥. It sends"));
+        settings.use_it(false);
+        assert!(sentence(&settings, ENGLISH).starts_with("Dardo listens until you mute it. It sends"));
+        // They have muted it, and hold nothing.
+        settings.live = false;
+        assert!(sentence(&settings, ENGLISH).starts_with("When you ask for something, Dardo sends"));
     }
 }

@@ -53,7 +53,7 @@ define_class!(
                     let place = menu.and_then(|menu| menu.indexOfSelectedItem().try_into().ok());
                     self.run(choose, place.unwrap_or(usize::MAX));
                 }
-                Kind::Ways { choose: one, .. } | Kind::Minds { press: one, .. } => {
+                Kind::Ways { choose: one, .. } | Kind::Minds { press: one, .. } | Kind::Places { press: one, .. } => {
                     self.run(one, button.tag().try_into().unwrap_or(usize::MAX));
                 }
                 Kind::Phrase(Phrase {
@@ -67,7 +67,8 @@ define_class!(
                 | Kind::Writes { .. }
                 | Kind::Dart
                 | Kind::Phrase(_)
-                | Kind::Still(_) => {}
+                | Kind::Still(_)
+            | Kind::Lesson(_) => {}
             }
         }
     }

@@ -5,7 +5,7 @@ use dardo_lines::itself::Part;
 use objc2_app_kit::NSWindow;
 
 use super::App;
-use crate::pages::knows;
+use crate::pages::{knows, place};
 use crate::shown::Window;
 
 pub enum Asked {
@@ -39,6 +39,13 @@ impl App {
         let asked = self.own.borrow_mut().turn_away();
         self.follow(false);
         asked
+    }
+
+    /// To the question of the first window. Whether they were somewhere else in it.
+    pub(super) fn goes_back(&self) -> bool {
+        let goes = place::back(&self.view.borrow(), &mut self.own.borrow_mut());
+        self.follow(false);
+        goes
     }
 
     fn open_part(&self, part: Part, in_front: bool) -> Option<&NSWindow> {

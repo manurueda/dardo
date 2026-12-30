@@ -19,6 +19,7 @@ pub mod minds;
 mod mute_keys;
 pub mod news;
 mod order;
+pub mod place;
 pub mod privacy;
 pub mod repeats;
 pub mod say;

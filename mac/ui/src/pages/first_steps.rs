@@ -10,6 +10,7 @@ use dardo_language::{Texts, texts};
 use dardo_providers::Provider;
 
 use super::minds;
+use super::place::{self, At};
 use crate::own::{Own, Todo};
 use crate::page::{Mark, Page, Row, bare, dart, line, primary, sentence, title};
 
@@ -119,6 +120,15 @@ fn what_for(lack: Lack, texts: &first_steps::Texts) -> &'static str {
 
 pub fn page(view: &View, own: &Own) -> Page {
     let all = texts(view.shown_in);
+    match place::at(view, own) {
+        At::Where => place::question(all),
+        At::Key => place::key(view, all),
+        At::Needs => needs(view, own, all),
+    }
+}
+
+/// Who thinks for it, who gets what, and what macOS has to allow.
+fn needs(view: &View, own: &Own, all: &Texts) -> Page {
     let head = [bare(dart()).leading().loose(), title(all.first_steps.title)];
     let text = match nobody_thinks(view) {
         Some(_) => Some(all.who_thinks.choose.to_owned()),
@@ -130,7 +140,14 @@ pub fn page(view: &View, own: &Own) -> Page {
     let text = text.map(|text| sentence(text).loose().close());
     let keys = minds::rows(view, own);
     let needs = NEEDS.map(|lack| need(view, lack, all));
-    let way_on = way_on(view, all);
+    let way_on = match (place::way_back(view, all), way_on(view, all)) {
+        (Some(back), on) => {
+            let mut row = on.unwrap_or_else(|| line("").loose());
+            row.controls.insert(0, back);
+            Some(row.split())
+        }
+        (None, on) => on,
+    };
     Page(
         head.into_iter()
             .chain(text)
@@ -174,7 +191,7 @@ mod tests {
     use dardo_language::Written;
 
     use super::*;
-    use crate::testing::samples::{self, installed, lacking, ready, without_claude};
+    use crate::testing::samples::{self, allowing, installed, lacking, ready, without_claude};
 
     /// Somebody who has pressed nothing.
     fn page(view: &View) -> Page {
@@ -184,8 +201,8 @@ mod tests {
     fn asked(lack: Lack, way: Way) -> View {
         View {
             asked: Some((lack, way)),
-            asks: false,
-            ..installed()
+            lacks: Lack::ALL.into(),
+            ..allowing()
         }
     }
 
@@ -217,7 +234,8 @@ mod tests {
                 "See your screen",
             ]
         );
-        assert_eq!((marks(&installed()), controls(&installed())), ([None; 3], 3));
+        // And one leads back to the question before it.
+        assert_eq!((marks(&installed()), controls(&installed())), ([None; 3], 4));
         assert_eq!(page.options("Who thinks").1, Some("Claude Code"));
         page.press("Allow", &mut own);
         assert!(matches!(own.wishes()[..], [Wish::Agree(true), Wish::Allow]));
@@ -281,7 +299,7 @@ mod tests {
             let page = page(&view);
             assert_eq!(page.words()[1..3], ["Choose who thinks.", "Hear you"]);
             assert_eq!(page.options("Who thinks").1, None);
-            assert_eq!((marks(&view), controls(&view)), ([None; 3], 2));
+            assert_eq!((marks(&view), controls(&view)), ([None; 3], 3));
             assert_eq!(next(&view), Some(("Who thinks".into(), Step::Choose)));
         }
     }
@@ -341,7 +359,7 @@ mod tests {
             sharing: None,
             ..installed()
         };
-        assert!(!is_needed(&view) && controls(&view) == 2);
+        assert!(!is_needed(&view) && controls(&view) == 3);
     }
 
     #[test]
