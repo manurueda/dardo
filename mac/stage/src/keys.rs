@@ -67,6 +67,18 @@ pub const LARGE: Measures = Measures {
     alone: 13.0,
 };
 
+/// Among small words: a single sign, and no name.
+pub const SIGN: Measures = Measures {
+    high: 18.0,
+    wide: 18.0,
+    long: 40.0,
+    round: 4.5,
+    pad: 3.5,
+    apart: 2.0,
+    name: 8.0,
+    alone: 10.5,
+};
+
 /// In a line of what the companion says: as high as that is. It gets no higher
 /// for them.
 pub(crate) const SMALL: Measures = Measures {

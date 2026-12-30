@@ -9,9 +9,11 @@ use objc2_foundation::NSSize;
 use super::button::Button;
 use super::drawn::Drawn;
 use super::faces::{Face, HEIGHT};
+use super::lesson::LessonView;
 use super::look::PALE;
 use super::menu::Menu;
 use super::minds::Minds;
+use super::places::Places;
 use super::stepper::Stepper;
 use super::still::{self, StillView};
 use super::target::Target;
@@ -101,6 +103,8 @@ pub fn make(kind: &Kind, room: Option<f64>, target: &Retained<Target>, mtm: Main
             made.into_super().into_super().into_super()
         }
         Kind::Still(_) => StillView::new(still::OPEN, room.unwrap_or(still::OPEN.width), mtm).into_super(),
+        Kind::Places { places, .. } => Places::new(places.len(), target, mtm).into_super(),
+        Kind::Lesson(_) => LessonView::new(mtm).into_super(),
     }
 }
 

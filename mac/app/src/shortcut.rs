@@ -40,7 +40,7 @@ impl Modifier {
         }
     }
 
-    fn sign(self) -> char {
+    pub fn sign(self) -> char {
         match self {
             Modifier::Control => '⌃',
             Modifier::Option => '⌥',
@@ -49,7 +49,7 @@ impl Modifier {
         }
     }
 
-    fn cap(self, all: &All) -> Cap {
+    pub fn cap(self, all: &All) -> Cap {
         Cap {
             sign: Some(self.sign()),
             name: all.writing.small(&called(self.key(), &all.keys.names)),

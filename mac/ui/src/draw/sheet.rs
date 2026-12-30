@@ -10,6 +10,7 @@ use objc2_foundation::{NSEdgeInsets, NSPoint, NSRect};
 
 use super::button::has_keyboard;
 use super::ground::{EDGE, Laid, lay};
+use super::lesson::LessonView;
 use super::look::Theme;
 use super::mirror::draw_as_read;
 use super::plates::{ROUND, draw_line, draw_plate};
@@ -224,6 +225,11 @@ impl Sheet {
     /// The first picture of something that one can say.
     pub fn still(&self) -> Option<Retained<StillView>> {
         self.rows.borrow().iter().find_map(RowView::still)
+    }
+
+    /// The drawing of how the key to talk goes.
+    pub fn lesson(&self) -> Option<Retained<LessonView>> {
+        self.rows.borrow().iter().find_map(RowView::lesson)
     }
 
     /// All of its rows but those with a picture.

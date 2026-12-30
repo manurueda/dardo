@@ -60,7 +60,8 @@ impl App {
             // What Esc had muted is no more to be undone.
             self.switched_by_esc = None;
             self.greets = settings.live;
-            if settings.holds_to_talk {
+            // Somebody new is in the first window, which shows it.
+            if settings.holds_to_talk && settings.agreed.is_some() {
                 self.say_how_to_talk();
             }
         }

@@ -2,8 +2,8 @@
 
 use dardo_stage::lettering::Weight;
 use dardo_stage::spoken;
-use objc2::MainThreadMarker;
 use objc2::rc::Retained;
+use objc2::{DowncastTarget, MainThreadMarker};
 use objc2_app_kit::{
     NSAccessibility, NSButton, NSLayoutAttribute, NSStackView, NSTextField, NSUserInterfaceLayoutOrientation, NSView,
 };
@@ -14,6 +14,7 @@ use super::control::{ControlView, hug, resist, stretches};
 use super::drawn::Drawn;
 use super::faces::{Face, GAP, HEIGHT, On};
 use super::ground::Place;
+use super::lesson::LessonView;
 use super::letter::letter;
 use super::lines::Lines;
 use super::look::INK;
@@ -130,7 +131,7 @@ impl RowView {
             }
         };
         marked(MarkPlace::Begins);
-        if widest.is_none() && !row.leads {
+        if widest.is_none() && !row.leads && !row.splits {
             hug(words.view(), 1.0);
             resist(words.view(), 250.0);
             line.addArrangedSubview(words.view());
@@ -193,6 +194,9 @@ impl RowView {
         for (place, control) in controls.iter().enumerate() {
             hug(&control.view, if widest == Some(place) { 1.0 } else { 251.0 });
             line.addArrangedSubview(&control.view);
+            if row.splits && place == 0 {
+                rest();
+            }
         }
         if row.leads {
             rest();
@@ -334,7 +338,7 @@ impl RowView {
                 (row.sign, row.service, row.round.is_some(), row.is_under, row.is_private),
                 // Which one it is changes nothing, but for the room of a dart.
                 row.mark.filter(|_| !is_whole).map(|mark| matches!(mark, Mark::Dart(_))),
-                (row.words.is_empty(), row.dated.is_some()),
+                (row.words.is_empty(), row.dated.is_some(), row.splits),
                 is_whole,
                 row.controls.len(),
             )
@@ -368,6 +372,15 @@ impl RowView {
     }
 
     pub fn still(&self) -> Option<Retained<StillView>> {
+        self.one()
+    }
+
+    pub fn lesson(&self) -> Option<Retained<LessonView>> {
+        self.one()
+    }
+
+    /// The control that is such a view.
+    fn one<T: DowncastTarget>(&self) -> Option<Retained<T>> {
         let mut views = self.controls.iter().map(|control| control.view.clone());
         views.find_map(|view| view.downcast().ok())
     }
@@ -521,7 +534,10 @@ fn line(row: &Row, room: Room, mtm: MainThreadMarker) -> Retained<NSStackView> {
     };
     line.setEdgeInsets(NSEdgeInsets {
         top: lift,
-        left: room.pad + if row.is_under { IN } else { 0.0 },
+        left: match row.splits {
+            true => 0.0,
+            false => room.pad + if row.is_under { IN } else { 0.0 },
+        },
         bottom: lift,
         right: match is_way_on(row) || is_head(row) || row.is_foot {
             true => 0.0,

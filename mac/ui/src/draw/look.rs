@@ -73,7 +73,7 @@ pub const GLASS: [Shade; 2] = [
 pub const SOLID: Shade = Shade([0xF0F1F8, 0x17181F], [1.0; 2]);
 
 /// The same on light and on dark.
-const fn both(colour: u32) -> Shade {
+pub const fn both(colour: u32) -> Shade {
     Shade([colour; 2], [1.0; 2])
 }
 

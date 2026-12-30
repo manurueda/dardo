@@ -12,9 +12,11 @@ use super::dart;
 use super::drawn::Drawn;
 use super::faces::On;
 use super::field;
+use super::lesson::LessonView;
 use super::make::{DART, make};
 use super::menu::Menu;
 use super::minds::Minds;
+use super::places::Places;
 use super::stepper::Stepper;
 use super::still::StillView;
 use super::target::{Act, Target};
@@ -140,6 +142,8 @@ impl ControlView {
                 ..On::default()
             }),
             Kind::Still(still) => self.made::<StillView>().show(still),
+            Kind::Places { places, .. } => self.made::<Places>().show(places),
+            Kind::Lesson(lesson) => self.made::<LessonView>().show(lesson),
         }
     }
 
@@ -156,6 +160,7 @@ fn shape(kind: &Kind) -> (Discriminant<Kind>, Option<Look>, bool, usize) {
         Kind::Field { finds, is_secret, .. } => (None, *finds, usize::from(*is_secret)),
         Kind::Minds { minds, are_small, .. } => (None, *are_small, minds.len()),
         Kind::Ways { ways, .. } => (None, false, ways.len()),
+        Kind::Places { places, .. } => (None, false, places.len()),
         Kind::Phrase(phrase) => (None, phrase.is_only_read(), 0),
         Kind::Writes { style, lines, .. } => (None, *style == Style::Head, *lines as usize),
         _ => (None, false, 0),
@@ -173,6 +178,8 @@ pub fn stretches(control: &Control) -> bool {
             | Kind::Minds { .. }
             | Kind::Phrase(_)
             | Kind::Still(_)
+            | Kind::Places { .. }
+            | Kind::Lesson(_)
     )
 }
 

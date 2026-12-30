@@ -81,6 +81,19 @@ one = "n = 1"
 "keys.esc_stops" = 40
 "keys.needs_one_of" = 40
 "learn.*.title" = 20
+"first_steps.where_used" = 40
+"first_steps.at_home" = 28
+"first_steps.hears_always" = 30
+"first_steps.around_people" = 28
+"first_steps.hears_held" = 30
+"first_steps.hold_to_talk" = 40
+"first_steps.hold" = 14
+"first_steps.speak" = 14
+"first_steps.let_go" = 14
+"first_steps.go_on" = 14
+"first_steps.notes" = 14
+"first_steps.note_shopping" = 19
+"first_steps.note_call" = 19
 
 # The page with what there is to do before the first task. The box under the icon has a line of it too, for as long as
 # something is missing.
@@ -103,6 +116,29 @@ allow = "Allow"
 # As macOS calls its own settings.
 open_system_settings = "Open System Settings"
 restart = "Restart Dardo"
+
+# Before all that, once: where they use Dardo. Two pictures, and under each its name and what Dardo does there.
+where_used = "Where are you using Dardo?"
+at_home = "At home"
+hears_always = "Always listening"
+around_people = "Around people"
+hears_held = "Hold {drawn_keys} to talk"
+
+# And then, for whoever has people around: a moving picture of a finger on the key Control.
+hold_to_talk = "Hold {keys} to talk"
+# Under the picture, one after the other: what one does.
+hold = "Hold"
+speak = "Speak"
+let_go = "Let go"
+# What VoiceOver calls the picture.
+how_to_hold = "Hold {keys}, speak, let go"
+# On the button that leads to what there is to allow.
+go_on = "Continue"
+# In the picture they say “Open Notes”, and a small window of Notes is there: its title, as macOS calls the app, and
+# two lines of a note.
+notes = "Notes"
+note_shopping = "Shopping list"
+note_call = "Call Nora"
 
 # The box that opens under the icon in the menu bar.
 [menu_box]
@@ -459,6 +495,9 @@ screen = "your screen"
 text_in_it = "the text in it"
 voice = "your voice"
 asked_before = "what you asked before"
+
+# In place of "claude_alone", for whoever has people around. "keys" is "Control", or other keys that they chose.
+claude_alone_held = "Dardo listens only while you hold {keys}. It sends {what} to Claude, on your plan. Your voice stays on this Mac."
 
 # The window: the list of its pages at the left, and what is on them.
 [window]

@@ -355,3 +355,24 @@ async fn who_has_no_keys_or_no_microphone_for_it_learns_that() {
         assert_eq!(fix, needs, "who has muted it does without");
     }
 }
+
+/// The first window shows it to them, and nothing comes over that.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn somebody_new_is_shown_the_key_and_told_nothing_beside_the_pointer() {
+    let mut world = World::new();
+    (world.settings.agreed, world.settings.live) = (None, true);
+    world.start();
+    world.until(|view| view.sharing.is_some()).await;
+    world.change(|settings| settings.use_it(true)).await;
+    assert_eq!((says(&world), chosen(&world)), (None, (false, true)));
+    let agreed = || Some(["Anthropic".to_owned()].into());
+    world.change(move |settings| settings.agreed = agreed()).await;
+    for holds in [false, true] {
+        world.change(move |settings| settings.hold_to_talk(holds)).await;
+    }
+    assert_eq!(
+        says(&world).as_deref(),
+        Some(HOW),
+        "who changes it later reads it there"
+    );
+}

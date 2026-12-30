@@ -3,9 +3,11 @@
 
 mod cards;
 mod control;
+mod lesson;
 mod list;
 mod mind;
 mod phrase;
+mod place;
 mod round;
 mod sign;
 mod tiles;
@@ -16,9 +18,11 @@ use dardo_stage::keys::Keys;
 use crate::own::Own;
 pub use cards::Cards;
 pub use control::*;
+pub use lesson::Lesson;
 pub use list::{Entry, Group};
 pub use mind::{Badge, How, Mind};
 pub use phrase::*;
+pub use place::{Place, Scene};
 pub use round::{Beside, Round};
 pub use sign::{Service, Sign};
 pub use tiles::{Front, Tile, Tiles, Under};
@@ -87,6 +91,8 @@ pub struct Row {
     pub controls: Vec<Control>,
     /// They stand where words would begin.
     pub leads: bool,
+    /// The first one stands at the left edge, and those that go on at the right one.
+    pub splits: bool,
     /// It asks for something, with more room over it and under it than others have.
     pub is_roomy: bool,
     /// Its words are the name of what one writes behind them, and stand in a column.
@@ -291,6 +297,10 @@ impl Row {
 
     pub fn leading(self) -> Row {
         Row { leads: true, ..self }
+    }
+
+    pub fn split(self) -> Row {
+        Row { splits: true, ..self }
     }
 
     pub fn roomy(self) -> Row {

@@ -1,5 +1,6 @@
 //! A window with one page, and as high as that.
 
+use dardo_app::Shortcut;
 use objc2::MainThreadMarker;
 use objc2_foundation::NSSize;
 
@@ -35,6 +36,13 @@ impl OnePage {
     pub fn show(&self, page: Page, is_news: bool) {
         self.sheet.show(page, is_news);
         self.fit();
+    }
+
+    /// They pressed something in it, or let go of it. `is_modifier`: a key that is only held.
+    pub fn hears(&self, keys: &Shortcut, is_modifier: bool) {
+        if let Some(lesson) = self.sheet.lesson() {
+            lesson.hears(keys, is_modifier);
+        }
     }
 
     /// Its upper edge stays there if it can.

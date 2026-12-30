@@ -18,7 +18,7 @@ use crate::pages::repeats::beside_the_dart;
 use crate::shell::icon::dress;
 
 pub use crate::app::App;
-pub use crate::draw::{Act, Floor, List, Sheet, turn};
+pub use crate::draw::{Act, Floor, LessonView, List, Sheet, turn};
 pub use crate::own::{Own, Todo};
 pub use crate::pages::knows::{Knows, Refused, Which, Whole};
 pub use crate::run::run_on;
@@ -148,6 +148,7 @@ impl Page {
                 let lit = minds.iter().position(|mind| mind.how == How::Lit);
                 (minds.iter().map(|mind| &*mind.name).collect(), &lit.clone())
             }
+            Kind::Places { places, .. } => (places.iter().map(|place| &*place.name).collect(), &None),
             _ => panic!("{name:?} is no choice"),
         };
         let chosen = chosen.map(|place| options[place]);
@@ -177,8 +178,10 @@ impl Page {
         let (options, _) = self.options(name);
         let place = options.iter().position(|one| *one == option);
         let place = place.unwrap_or_else(|| panic!("no {option:?} in {options:?}"));
-        if let Kind::Choice { choose, .. } | Kind::Ways { choose, .. } | Kind::Minds { press: choose, .. } =
-            self.control(name)
+        if let Kind::Choice { choose, .. }
+        | Kind::Ways { choose, .. }
+        | Kind::Minds { press: choose, .. }
+        | Kind::Places { press: choose, .. } = self.control(name)
         {
             choose.run(place, own);
         }
