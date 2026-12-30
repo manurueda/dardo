@@ -1,0 +1,183 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://aistudio.google.com/docs/models",
+    "https://aistudio.google.com/docs/whats-new-gemini-helium?generate-content=true",
+    "https://aistudio.google.com/docs/thinking?generate-content=true",
+    "https://aistudio.google.com/docs/image-understanding?generate-content=true",
+    "https://aistudio.google.com/docs/troubleshooting?generate-content=true",
+    "https://github.com/googleapis/googleapis/blob/master/google/ai/generativelanguage/v1beta/generative_service.proto",
+    "https://github.com/googleapis/googleapis/blob/master/google/ai/generativelanguage/v1beta/model.proto",
+    "https://github.com/xxx-Akihiko-Suzuki-xxx/gemini-models-tracker/blob/main/models.json"
+  ],
+  "address": "https://generativelanguage.googleapis.com/v1beta",
+  "model": "gemini-helium",
+  "points": "grid",
+  "asks": {
+    "path": "/v1beta/models/gemini-helium:streamGenerateContent?alt=sse",
+    "headers": { "x-goog-api-key": "KEY", "content-type": "application/json" },
+    "has": {
+      "contents": [
+        { "role": "user", "parts": [{ "inlineData": {} }, { "text": "What do you see?" }] }
+      ],
+      "systemInstruction": { "parts": [{ "text": "SYS" }] },
+      "generationConfig": { "maxOutputTokens": 4096, "thinkingConfig": { "thinkingLevel": "minimal" } }
+    },
+    "never": ["stream", "model", "tools", "/generationConfig/temperature", "/generationConfig/topP", "/generationConfig/topK"],
+    "picture": "/contents/0/parts/0/inlineData/data"
+  },
+  "answers": [
+    { "candidates": [{ "content": { "parts": [{ "text": "click" }], "role": "model" }, "index": 0 }], "usageMetadata": { "promptTokenCount": 1200, "totalTokenCount": 1200, "cachedContentTokenCount": 800, "promptTokensDetails": [{ "modality": "TEXT", "tokenCount": 900 }, { "modality": "IMAGE", "tokenCount": 300 }] }, "modelVersion": "gemini-helium", "responseId": "r1" },
+    { "candidates": [{ "content": { "parts": [{ "text": " 412 233" }], "role": "model" }, "index": 0 }], "usageMetadata": { "promptTokenCount": 1200, "candidatesTokenCount": 12, "totalTokenCount": 1212, "cachedContentTokenCount": 800 }, "modelVersion": "gemini-helium", "responseId": "r1" },
+    { "candidates": [{ "content": { "parts": [{ "text": "", "thoughtSignature": "b3Vycw==" }], "role": "model" }, "finishReason": "STOP", "index": 0 }], "usageMetadata": { "promptTokenCount": 1200, "candidatesTokenCount": 12, "thoughtsTokenCount": 28, "totalTokenCount": 1240, "cachedContentTokenCount": 800 }, "modelVersion": "gemini-helium", "responseId": "r1" }
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": {
+    "/contents/1": { "role": "model", "parts": [{ "text": "click 412 233" }] },
+    "/contents/2/role": "user"
+  },
+  "list": {
+    "path": "/v1beta/models?pageSize=1000",
+    "body": {
+      "models": [
+        { "name": "models/gemini-helium", "version": "001", "displayName": "Gemini Helium", "inputTokenLimit": 1048576, "outputTokenLimit": 65536, "supportedGenerationMethods": ["generateContent", "countTokens", "batchGenerateContent"], "thinking": true },
+        { "name": "models/gemini-4-neon", "version": "001", "displayName": "Gemini Neon", "supportedGenerationMethods": ["generateContent", "countTokens", "batchGenerateContent"], "thinking": true },
+        { "name": "models/gemini-flash-latest", "version": "001", "displayName": "Gemini Flash Latest", "supportedGenerationMethods": ["generateContent", "countTokens", "createCachedContent", "batchGenerateContent"], "thinking": true },
+        { "name": "models/gemma-4-31b-it", "version": "001", "displayName": "Gemma 4 31B IT", "supportedGenerationMethods": ["generateContent", "countTokens"], "thinking": true },
+        { "name": "models/gemini-nano-banana-3", "version": "001", "displayName": "Nano Banana 3", "supportedGenerationMethods": ["generateContent", "countTokens", "batchGenerateContent"], "thinking": true },
+        { "name": "models/gemini-3-pro-image", "version": "001", "displayName": "Nano Banana Pro", "supportedGenerationMethods": ["generateContent", "countTokens", "batchGenerateContent"], "thinking": true },
+        { "name": "models/gemini-3.8-flash-tts", "version": "001", "displayName": "Gemini 3.8 Flash TTS", "supportedGenerationMethods": ["generateContent", "countTokens", "batchGenerateContent"] },
+        { "name": "models/gemini-transcribe-1", "version": "001", "displayName": "Gemini Transcribe 1", "supportedGenerationMethods": ["generateContent", "countTokens"] },
+        { "name": "models/gemini-omni-1.2-flash", "version": "001", "displayName": "Gemini Omni 1.2 Flash", "supportedGenerationMethods": ["generateContent", "countTokens"] },
+        { "name": "models/lyria-4", "version": "001", "displayName": "Lyria 4", "supportedGenerationMethods": ["generateContent", "countTokens"] },
+        { "name": "models/antigravity-preview-05-2026", "version": "001", "displayName": "Antigravity", "supportedGenerationMethods": ["generateContent", "countTokens"] },
+        { "name": "models/gemini-2.5-computer-use-preview-10-2025", "version": "001", "displayName": "Gemini 2.5 Computer Use", "supportedGenerationMethods": ["generateContent", "countTokens"] },
+        { "name": "models/gemini-embedding-2", "version": "001", "displayName": "Gemini Embedding 2", "supportedGenerationMethods": ["embedContent", "countTokens"] },
+        { "name": "models/veo-3.1-generate-preview", "version": "001", "displayName": "Veo 3.1", "supportedGenerationMethods": ["predictLongRunning"] }
+      ]
+    },
+    "offers": ["gemini-helium", "gemini-4-neon", "gemini-flash-latest", "gemma-4-31b-it"],
+    "leaves_out": ["gemini-nano-banana-3", "gemini-3-pro-image", "gemini-3.8-flash-tts", "gemini-transcribe-1", "gemini-omni-1.2-flash", "lyria-4", "antigravity-preview-05-2026", "gemini-2.5-computer-use-preview-10-2025", "gemini-embedding-2", "veo-3.1-generate-preview"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 400,
+      "headers": { "content-type": "text/event-stream" },
+      "body": { "error": { "code": 400, "message": "API key not valid. Please pass a valid API key.", "status": "INVALID_ARGUMENT", "details": [{ "@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": "API_KEY_INVALID", "domain": "googleapis.com", "metadata": { "service": "generativelanguage.googleapis.com" } }] } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 400,
+      "body": { "error": { "code": 400, "message": "API key not valid. Please pass a valid API key.", "status": "INVALID_ARGUMENT", "details": [{ "@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": "API_KEY_INVALID", "domain": "googleapis.com", "metadata": { "service": "generativelanguage.googleapis.com" } }] } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 403,
+      "body": { "error": { "code": 403, "message": "Permission denied on the service.", "status": "PERMISSION_DENIED", "details": [{ "@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": "ACCESS_DENIED", "domain": "googleapis.com", "metadata": { "service": "generativelanguage.googleapis.com" } }] } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://aistudio.google.com/docs/troubleshooting",
+      "status": 403,
+      "body": { "error": { "code": 403, "message": "Your API key was reported as leaked.", "status": "PERMISSION_DENIED" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/tom-h2o/recipe-collector/pull/38",
+      "status": 403,
+      "body": { "error": { "code": 403, "message": "Your project has been denied access. Please contact support.", "status": "PERMISSION_DENIED" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/MTBoris/filmofdream-studio/pull/357",
+      "status": 402,
+      "body": { "error": { "code": 402, "message": "Your prepayment credits are depleted.", "status": "RESOURCE_EXHAUSTED" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/OmniBlocks/monorepo/issues/989",
+      "status": 429,
+      "body": { "error": { "code": 429, "message": "You exceeded your current quota, please check your plan and billing details.\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-helium\nPlease retry in 16h20m27.02s.", "status": "RESOURCE_EXHAUSTED", "details": [{ "@type": "type.googleapis.com/google.rpc.QuotaFailure", "violations": [{ "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests", "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier", "quotaValue": "20" }] }, { "@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "58827s" }] } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://aistudio.google.com/docs/rate-limits",
+      "status": 429,
+      "body": { "error": { "code": 429, "message": "You exceeded your current quota, please check your plan and billing details.\nPlease retry in 26.2s.", "status": "RESOURCE_EXHAUSTED", "details": [{ "@type": "type.googleapis.com/google.rpc.QuotaFailure", "violations": [{ "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests", "quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier", "quotaValue": "5" }] }, { "@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "26s" }] } },
+      "trouble": "NoMore",
+      "wait": 26
+    },
+    {
+      "of": "https://github.com/tomycumber-dotcom/ai-team/pull/91",
+      "status": 503,
+      "body": [{ "error": { "code": 503, "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.", "status": "UNAVAILABLE" } }],
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://aistudio.google.com/docs/troubleshooting",
+      "status": 500,
+      "body": { "error": { "code": 500, "message": "An internal error has occurred.", "status": "INTERNAL" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/nathanperkins/splitledger/pull/401",
+      "status": 404,
+      "body": { "error": { "code": 404, "message": "models/gemini-helium is not found for API version v1beta, or is not supported for generateContent.", "status": "NOT_FOUND" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/BerriAI/litellm/pull/61756",
+      "status": 400,
+      "body": { "error": { "code": 400, "message": "Image input modality is not enabled for this model", "status": "INVALID_ARGUMENT" } },
+      "trouble": "Blind"
+    },
+    {
+      "of": "https://github.com/dofastted/vm2api/pull/5495",
+      "status": 400,
+      "body": { "error": { "code": 400, "message": "The input token count (1200) exceeds the maximum number of tokens allowed (1000).", "status": "INVALID_ARGUMENT" } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/openbot-hub/openbot/issues/43396",
+      "status": 400,
+      "body": { "error": { "code": 400, "message": "User location is not supported for the API use.", "status": "FAILED_PRECONDITION" } },
+      "trouble": null,
+      "told": "The model failed: HTTP 400"
+    },
+    {
+      "of": "https://github.com/lightyield/ai-hatebu-digest/pull/54",
+      "status": 400,
+      "body": { "error": { "code": 400, "message": "Thinking level MINIMAL is not supported for this model. Please retry with other thinking level.", "status": "INVALID_ARGUMENT" } },
+      "again": { "has": { "generationConfig": { "maxOutputTokens": 6144 } }, "never": ["/generationConfig/thinkingConfig"] }
+    },
+    {
+      "of": "https://github.com/googleapis/googleapis/blob/master/google/ai/generativelanguage/v1beta/generative_service.proto",
+      "status": 200,
+      "body": [{ "promptFeedback": { "blockReason": "PROHIBITED_CONTENT" }, "usageMetadata": { "promptTokenCount": 1200, "totalTokenCount": 1200 }, "modelVersion": "gemini-helium", "responseId": "r1" }],
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://github.com/googleapis/googleapis/blob/master/google/ai/generativelanguage/v1beta/generative_service.proto",
+      "status": 200,
+      "body": [{ "candidates": [{ "finishReason": "SAFETY", "index": 0 }], "usageMetadata": { "promptTokenCount": 1200, "totalTokenCount": 1200 }, "modelVersion": "gemini-helium", "responseId": "r1" }],
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://aistudio.google.com/docs/troubleshooting",
+      "status": 200,
+      "body": [{ "error": { "code": 503, "message": "This model is currently experiencing high demand.", "status": "UNAVAILABLE" } }],
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "what the API answers where a project has to be verified first: only its word is published, FREE_TIER_VERIFICATION_REQUIRED, and its status, 403"
+  ]
+}
