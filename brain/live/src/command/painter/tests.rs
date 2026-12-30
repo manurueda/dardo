@@ -571,6 +571,22 @@ async fn a_brush_that_is_put_away_drags_nothing_more() {
     assert_eq!(lines.len(), 4, "{lines:?}");
 }
 
+/// The last line of the picture is what one step back would take away.
+#[tokio::test(start_paused = true)]
+async fn a_tool_that_does_nothing_takes_no_line_away() {
+    let world = World::new();
+    let mut program = Program::new();
+    program.drags = Some(|program, stroke| {
+        if !stroke.is_dot() || stroke.from.1 > 195.0 {
+            program.strokes(stroke);
+        }
+    });
+    let lines = [BRUSH, BODY, TAIL, FILL, POUR];
+    let (program, came) = paints(&world, program, &lines).await;
+    assert_eq!(told(&came)[4], (false, &*format!("pour ({NO_BUCKET})")));
+    assert_eq!(program.at((230, 70)), [0; 3], "{:?}", world.desk.lines.borrow());
+}
+
 /// A page or a message can ask for one, and a line of it would drag what is there.
 #[tokio::test(start_paused = true)]
 async fn nobody_draws_who_was_not_asked_for_a_picture() {

@@ -216,10 +216,7 @@ impl Painting {
         }
         let last = &self.middles[self.last..];
         let is_hidden = |at: &Point| last.last().is_some_and(|pointer| apart(*pointer, *at) < POINTER);
-        let is_drawn = |(x, y): &Point| {
-            let row = |dy: i64| (-SMOOTH..=SMOOTH).map(move |dx| (x + dx, y + dy));
-            (-SMOOTH..=SMOOTH).flat_map(row).any(|at| has_changed(before, now, at))
-        };
+        let is_drawn = |at: &Point| has_changed_near(before, now, *at, SMOOTH);
         let seen: Vec<Point> = some_of(last).filter(|at| !is_hidden(at)).collect();
         let drawn = seen.iter().filter(|at| is_drawn(at)).count();
         let is_its_own =
@@ -396,7 +393,7 @@ impl Painting {
 
     /// Whether these places and the ground are as they were `before`.
     pub fn is_back(&self, before: &Picture, now: &Picture, places: &[Spot]) -> bool {
-        !self.ran_over(before, now) && !places.iter().any(|at| has_changed(before, now, pixel(*at)))
+        !self.ran_over(before, now) && !places.iter().any(|at| has_changed_near(before, now, pixel(*at), 1))
     }
 }
 
@@ -425,6 +422,12 @@ fn spot((x, y): Point) -> Spot {
 fn has_changed(before: &Picture, now: &Picture, at: Point) -> bool {
     let both = color_at(before, at).zip(color_at(now, at));
     both.is_some_and(|(before, now)| !looks_like(before, now))
+}
+
+/// The same, or no farther than `near` from there.
+fn has_changed_near(before: &Picture, now: &Picture, (x, y): Point, near: i64) -> bool {
+    let row = |dy: i64| (-near..=near).map(move |dx| (x + dx, y + dy));
+    (-near..=near).flat_map(row).any(|at| has_changed(before, now, at))
 }
 
 fn color_of(picture: &Picture, pixel: usize) -> Color {

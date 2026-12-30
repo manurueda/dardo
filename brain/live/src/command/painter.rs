@@ -319,7 +319,7 @@ impl Doer<'_> {
             pouring.now = after;
             return Ok(0);
         }
-        self.takes_back(pouring, &fill.at).await?;
+        self.takes_back(pouring, &fill.at, after).await?;
         if !ran_over {
             return Err(self.refused(pouring.line, NO_BUCKET));
         }
@@ -331,7 +331,7 @@ impl Doer<'_> {
             sleep(APART).await;
             let after = self.fill(pouring, fill.swatch, &[*at], then).await?;
             if painting.ran_over(&pouring.now.picture, &after.picture) {
-                self.takes_back(pouring, &[*at]).await?;
+                self.takes_back(pouring, &[*at], after).await?;
                 left_out += 1;
             } else {
                 pouring.now = after;
@@ -389,22 +389,26 @@ impl Doer<'_> {
             && swatch.is_none_or(is_still)
     }
 
-    /// Until these places and what is around the picture are as they were before. Each of them was one step, or none.
-    async fn takes_back(&mut self, pouring: &mut Pouring<'_>, places: &[Spot]) -> Result<(), Outcome> {
-        for _ in places {
+    /// Until these places and what is around the picture are as they were before. Each of them was one step,
+    /// or none: then the last step is a line of the picture, and `now` shows that they are.
+    async fn takes_back(&mut self, pouring: &mut Pouring<'_>, places: &[Spot], mut now: Colors) -> Result<(), Outcome> {
+        let mut steps = places.iter();
+        while !pouring.painting.is_back(&pouring.now.picture, &now.picture, places) {
+            if steps.next().is_none() {
+                return Err(self.refused(pouring.line, RAN_OUT));
+            }
             let outcome = self.act_as(pouring.line, Some(UNDO)).await;
             let Some(act) = self.acted.filter(|_| outcome.went_well) else {
                 return Err(outcome);
             };
             self.eyes.settled(act).await;
-            if let Some(now) = self.eyes.picture().await
-                && pouring.painting.is_back(&pouring.now.picture, &now.picture, places)
-            {
-                pouring.now = now;
-                return Ok(());
-            }
+            let Some(after) = self.eyes.picture().await else {
+                return Err(self.refused(pouring.line, self.eyes.why_not()));
+            };
+            now = after;
         }
-        Err(self.refused(pouring.line, RAN_OUT))
+        pouring.now = now;
+        Ok(())
     }
 }
 

@@ -8,7 +8,7 @@ use dardo_lines::outline::{Mark, Outline, Spot, Stroke, distance, pixel};
 use dardo_lines::{Area, Point};
 use dardo_picture::Picture;
 
-use crate::{POINTER, color_at, has_changed, looks_like, middle, spot};
+use crate::{POINTER, color_at, has_changed, has_changed_near, looks_like, middle, spot};
 
 /// So far the pointer goes in it, in pixels. Browsers and apps take something along from three points on.
 /// A click would leave nothing in a program that draws only while the pointer moves.
@@ -60,11 +60,7 @@ impl Trial {
             return false;
         }
         let changed = |at: Point| has_changed(was, now, at);
-        let is_drawn = |at: Spot| {
-            let (x, y) = pixel(at);
-            let around = (-1..=1).flat_map(|dy| (-1..=1).map(move |dx| (x + dx, y + dy)));
-            around.into_iter().any(changed)
-        };
+        let is_drawn = |at: Spot| has_changed_near(was, now, pixel(at), 1);
         let around = AROUND.into_iter().flat_map(|far| ring(self.touch.from, far));
         let smeared = around.filter(|at| changed(*at)).count();
         let edge: Vec<Point> = self.edge().into_iter().filter(|at| is_on(was, *at)).collect();

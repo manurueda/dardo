@@ -155,3 +155,12 @@ async fn a_page_with_cards_stays_as_it_is() {
     draws_on(&page, &[&house, "DONE There is no canvas.\n"]).await;
     assert_eq!(page.at(200, 90), WHITE, "the card was taken away");
 }
+
+/// There is no bucket. The colors say so, and the last line is still there.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_picture_that_gets_no_colors_keeps_its_lines() {
+    let page = Page::new(draws);
+    let house = format!("{HOUSE}click 20 100\npour\nDONE A house.\n");
+    draws_on(&page, &[&house, "DONE It has no colors.\n"]).await;
+    assert_eq!(page.at(310, 90), BLACK, "a line was taken back");
+}
