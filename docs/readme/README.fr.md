@@ -257,7 +257,7 @@ La deuxième ligne vous demande votre clé et l’enregistre dans le trousseau, 
 | Un modèle à vous | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | Un modèle qui voit les images, avec une longueur de contexte de 20 000 ou plus. Avec Ollama, Dardo s’en occupe |
 | Une clé d’API | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | La clé, que Dardo vous demande |
 
-Avec une clé, vous payez pour chaque chose qu’il entend et ne sait pas faire tout seul. Choisissez **Tant que je tiens les touches** dans **Général**, et il n’entend que ce que vous dites en tenant Contrôle.
+Avec une clé, vous payez pour chaque chose qu’il entend et ne sait pas faire tout seul. Choisissez **Tant que je maintiens les touches** dans **Général**, et il n’entend que ce que vous dites en tenant Contrôle.
 
 Avec un abonnement, Dardo lance `claude` ou `codex` comme vous le feriez, et ne lit jamais vos identifiants. Vérifiez que les conditions de votre abonnement le permettent.
 
@@ -318,7 +318,7 @@ Pas dans l’app. Dans Claude Code, oui : activez **Laisser d’autres program
 <details>
 <summary><b>Dois-je maintenir une touche enfoncée pendant que je parle ?</b></summary>
 
-Non : il écoute jusqu’à ce que vous coupiez son micro. Si vous préférez, choisissez **Tant que je tiens les touches** dans les réglages.
+Non : il écoute jusqu’à ce que vous coupiez son micro. Si vous préférez, choisissez **Tant que je maintiens les touches** dans les réglages.
 
 </details>
 <details>
