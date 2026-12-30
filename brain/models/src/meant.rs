@@ -28,7 +28,7 @@ pub enum Meant {
     Busy,
 }
 
-const MONEY: [&str; 13] = [
+const MONEY: &[&str] = &[
     "insufficient_quota",
     "credit balance",
     "credit_balance",
@@ -41,9 +41,12 @@ const MONEY: [&str; 13] = [
     "exceeded_current_quota",
     "arrearage",
     "spend limit",
+    "spend_limit",
     "spending limit",
+    // Grok, of a team that never paid.
+    "any credits",
 ];
-const MODEL: [&str; 12] = [
+const MODEL: &[&str] = &[
     "model_not_found",
     "modelnotfound",
     "model not found",
@@ -58,23 +61,25 @@ const MODEL: [&str; 12] = [
     "no endpoints found",
 ];
 /// Of a model.
-const IS_NOT_THERE: [&str; 5] = [
+const IS_NOT_THERE: &[&str] = &[
     "does not exist",
     "is not found",
     "not have access",
     "n't have access",
     "is not supported when",
 ];
-const ROOM: [&str; 7] = [
+const ROOM: &[&str] = &[
     "context length",
     "context_length",
     "context size",
     "context_size",
     "context window",
     "prompt is too long",
+    "maximum prompt length",
+    "max_prompt_tokens",
     "input token count",
 ];
-const KEY: [&str; 9] = [
+const KEY: &[&str] = &[
     "incorrect api key",
     "invalid api key",
     "invalid_api_key",
@@ -85,7 +90,7 @@ const KEY: [&str; 9] = [
     "unauthenticated",
     "unauthorized",
 ];
-const LIMIT: [&str; 7] = [
+const LIMIT: &[&str] = &[
     "rate limit",
     "rate_limit",
     "usage limit",
@@ -94,7 +99,7 @@ const LIMIT: [&str; 7] = [
     "resource_exhausted",
     "too many requests",
 ];
-const BUSY: [&str; 4] = ["overloaded", "server_error", "server error", "internal error"];
+const BUSY: &[&str] = &["overloaded", "server_error", "server error", "internal error"];
 
 impl Meant {
     /// `code`: the number of HTTP, if there is one. `said`: what the service said of
@@ -106,22 +111,26 @@ impl Meant {
         if takes_no_pictures(&said) {
             return Some(Meant::Pictures);
         }
-        if names(&ROOM) {
+        if names(ROOM) {
             return Some(Meant::Room);
         }
-        if names(&MONEY) {
+        if names(MONEY) {
             return Some(Meant::Money);
         }
-        if names(&MODEL) || is_about_a_model && names(&IS_NOT_THERE) {
+        if names(MODEL) || is_about_a_model && names(IS_NOT_THERE) {
             return Some(Meant::Model);
         }
-        if names(&KEY) {
+        if names(KEY) {
             return Some(Meant::Key);
         }
-        if names(&LIMIT) {
+        // Theirs is used up, and not what this user may have of it.
+        if said.contains("at capacity") {
+            return Some(Meant::Busy);
+        }
+        if names(LIMIT) {
             return Some(Meant::Limit);
         }
-        if names(&BUSY) {
+        if names(BUSY) {
             return Some(Meant::Busy);
         }
         match code? {
@@ -212,6 +221,26 @@ mod tests {
                 Meant::Money,
             ),
             (402, "Insufficient Balance", Meant::Money),
+            (
+                403,
+                "Your newly created team doesn't have any credits or licenses yet.",
+                Meant::Money,
+            ),
+            (
+                429,
+                "Too much spent this month. (project_spend_limit_exceeded)",
+                Meant::Money,
+            ),
+            (
+                429,
+                "The service is temporarily at capacity. (resource_exhausted)",
+                Meant::Busy,
+            ),
+            (
+                400,
+                "This model's maximum prompt length is 1000 but the request contains 1200 tokens.",
+                Meant::Room,
+            ),
             (
                 402,
                 "This request requires more credits, or fewer max_tokens.",
@@ -306,6 +335,7 @@ mod tests {
             ("rate_limit_error", Some(Meant::Limit)),
             ("overloaded_error", Some(Meant::Busy)),
             ("insufficient_quota", Some(Meant::Money)),
+            (r#"{"reason":"max_prompt_tokens"}"#, Some(Meant::Room)),
             ("went wrong", None),
             ("", None),
         ] {
