@@ -159,9 +159,9 @@ struct Again {
 
 #[tokio::test(flavor = "local")]
 async fn each_ai_is_asked_as_its_makers_have_it() {
-    let (files, later, http) = (files(), later(), Http::new());
+    let (files, http) = (files(), Http::new());
     let mut wrong = vec![];
-    for provider in all().filter(|provider| !later.contains(provider.id)) {
+    for provider in all() {
         let mut notes = Notes::default();
         match files.get(provider.id).map(|text| serde_json::from_str::<One>(text)) {
             Some(Ok(one)) => Try::new(provider, &one, &http, &mut notes).all().await,
@@ -172,11 +172,8 @@ async fn each_ai_is_asked_as_its_makers_have_it() {
         wrong.extend(notes.wrong.iter().map(|what| format!("{}: {what}", provider.id)));
     }
     let known: BTreeSet<_> = all().map(|provider| provider.id).collect();
-    for id in files.keys().chain(&later).filter(|id| !known.contains(id.as_str())) {
+    for id in files.keys().filter(|id| !known.contains(id.as_str())) {
         wrong.push(format!("{id}: nobody in the table has that name"));
-    }
-    for id in files.keys().filter(|id| later.contains(*id)) {
-        wrong.push(format!("{id}: it has a file and is still to come"));
     }
     assert!(wrong.is_empty(), "\n{}", wrong.join("\n"));
 }
@@ -195,19 +192,6 @@ fn files() -> BTreeMap<String, String> {
         (id, std::fs::read_to_string(&path).unwrap())
     };
     files.map(read).collect()
-}
-
-/// Those that nobody has looked up yet, in as many files as people who do.
-fn later() -> BTreeSet<String> {
-    let Ok(entries) = std::fs::read_dir(folder().join("later")) else {
-        return BTreeSet::new();
-    };
-    let mut later = BTreeSet::new();
-    for entry in entries {
-        let ids = std::fs::read_to_string(entry.unwrap().path()).unwrap();
-        later.extend(ids.split_whitespace().map(str::to_owned));
-    }
-    later
 }
 
 #[derive(Default)]
