@@ -58,6 +58,12 @@
       "trouble": "NoModel"
     },
     {
+      "of": "https://github.com/CherryHQ/cherry-studio/issues/27582",
+      "status": 400,
+      "body": { "code": 20041, "message": "The model is not a VLM (Vision Language Model). Please use text-only prompts.", "error": { "code": "bad_request", "message": "The model is not a VLM (Vision Language Model). Please use text-only prompts.", "type": "invalid_request_error" } },
+      "trouble": "Blind"
+    },
+    {
       "of": "https://github.com/LevenST24/galgame2voice/pull/1030",
       "status": 403,
       "body": { "code": 30001, "message": "Sorry, your account balance is insufficient", "data": null },
@@ -72,6 +78,7 @@
   ],
   "not_found": [
     "the list of models: it wants a key, and their page of it names no field that says which see",
-    "whether more than ten messages are refused of a model that sees, as their page for the call has it"
+    "whether more than ten messages are refused of a model that sees, as their page for the call has it",
+    "what it says of a conversation that is too long and of an error in the middle of a reply"
   ]
 }

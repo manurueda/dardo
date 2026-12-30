@@ -121,6 +121,7 @@
   ],
   "not_found": [
     "which models see: their list has no word for it, so that all that write are offered",
-    "the words that stand in `x_groq.error`: their kit says only that it tells why a stream was stopped early"
+    "the words that stand in `x_groq.error`: their kit says only that it tells why a stream was stopped early",
+    "what it says of a picture that a model does not take"
   ]
 }

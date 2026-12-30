@@ -72,6 +72,12 @@
       "trouble": "NoModel"
     },
     {
+      "of": "https://github.com/earendil-works/pi/blob/HEAD/packages/ai/src/utils/overflow.ts",
+      "status": 400,
+      "body": { "message": "Input is too long for requested model." },
+      "trouble": "NoRoom"
+    },
+    {
       "of": "https://github.com/tomada1114/instant-composition/issues/502",
       "status": 429,
       "body": { "message": "Too many tokens per day, please wait before trying again." },
@@ -114,6 +120,7 @@
   "not_found": [
     "a list of models: `/openai/v1/models` answers 404 (live 30 December), so one writes the name of one",
     "a whole stream as they send it: their page sends one to OpenAI's form, and that is what stands here",
-    "how long GPT-6 Luna is there behind this address: their card promises it until 22 September 2027 at least"
+    "how long GPT-6 Luna is there behind this address: their card promises it until 22 September 2027 at least",
+    "what it says of a picture that a model does not take and of an error in the middle of a reply"
   ]
 }

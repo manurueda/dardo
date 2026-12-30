@@ -887,6 +887,13 @@ mod tests {
             (400, "not part of the allowed values for text only models", Meant::Pictures),
             (503, "It has no deployment behind it (model_not_available)", Meant::Model),
             (503, "Nobody serves it for your plan (model_no_serving_capacity)", Meant::Model),
+            // Bedrock, OpenRouter, DeepInfra, Z.ai in China, Cloudflare and SiliconFlow.
+            (400, "Input is too long for requested model.", Meant::Room),
+            (400, "Input length 1200 exceeds the maximum allowed input length of 1000 tokens.", Meant::Room),
+            (400, "Requested input length 300 exceeds maximum input length 262", Meant::Room),
+            (400, "Prompt exceeds max length (1261)", Meant::Room),
+            (413, "Request is too large (3006)", Meant::Room),
+            (400, "The model is not a VLM (Vision Language Model).", Meant::Pictures),
         ] {
             assert_eq!(Meant::of(Some(code), said), Some(meant), "{code} {said}");
         }

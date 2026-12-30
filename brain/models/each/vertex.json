@@ -55,6 +55,12 @@
       "trouble": "NoModel"
     },
     {
+      "of": "https://github.com/earendil-works/pi/blob/HEAD/packages/ai/src/utils/overflow.ts",
+      "status": 400,
+      "body": { "error": { "code": 400, "message": "The input token count (1200000) exceeds the maximum number of tokens allowed (1048576).", "status": "INVALID_ARGUMENT" } },
+      "trouble": "NoRoom"
+    },
+    {
       "of": "https://github.com/NousResearch/hermes-agent/pull/166814",
       "status": 429,
       "body": { "error": { "code": 429, "message": "Resource exhausted. Please try again later.", "status": "RESOURCE_EXHAUSTED" } },
@@ -90,6 +96,7 @@
   "not_found": [
     "a list of models for such a key: `/v1/publishers/google/models` answers 404 (live 30 December), and theirs in v1beta1 wants somebody signed in",
     "whether `thinkingLevel` may be written small there: Google's page writes it in capitals; when it is refused, Dardo asks once more without it",
-    "what a key says whose 90 free days are over"
+    "what a key says whose 90 free days are over",
+    "what it says of a picture that a model does not take"
   ]
 }

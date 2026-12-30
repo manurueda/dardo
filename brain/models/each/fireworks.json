@@ -76,6 +76,12 @@
       "trouble": "NoModel"
     },
     {
+      "of": "https://github.com/anomalyco/models.dev/pull/17911",
+      "status": 400,
+      "body": { "error": { "message": "The prompt is too long: 1200015, model maximum context length: 1048573" } },
+      "trouble": "NoRoom"
+    },
+    {
       "of": "https://docs.fireworks.ai/guides/inference-error-codes",
       "status": 408,
       "body": { "error": { "message": "The request took too long to complete" } },
@@ -102,6 +108,7 @@
   ],
   "not_found": [
     "whether Kimi K3.2 Flash points in pixels here as with its makers: Fireworks says nothing of it",
-    "their own list of all that a refusal can say: the page has the numbers and what they mean, and only 404 and 412 were ever quoted"
+    "their own list of all that a refusal can say: the page has the numbers and what they mean, and only 404 and 412 were ever quoted",
+    "what it says of a picture that a model does not take and of an error in the middle of a reply"
   ]
 }

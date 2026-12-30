@@ -62,6 +62,7 @@
   ],
   "not_found": [
     "the words for no points left (402), a wrong name (404), too much in a minute (429) and an overload (529): their page has the kinds (`insufficient_credits`, `not_found_error`, `rate_limit_error`, `overloaded_error`) and says that the words are not OpenAI's",
-    "whether the thoughts of Claude would stand in the answer itself: so they are asked for as little as can be, and not to be shown"
+    "whether the thoughts of Claude would stand in the answer itself: so they are asked for as little as can be, and not to be shown",
+    "what it says of a conversation that is too long, of a picture that a model does not take and of an error in the middle of a reply"
   ]
 }

@@ -83,5 +83,8 @@
       "trouble": "NoMore"
     }
   ],
-  "not_found": ["the words when the balance is at zero (402) or a budget is used up (429): their pages have only the numbers"]
+  "not_found": [
+    "the words when the balance is at zero (402) or a budget is used up (429): their pages have only the numbers",
+    "what it says of a conversation that is too long, of a picture that a model does not take and of an error in the middle of a reply"
+  ]
 }

@@ -89,5 +89,9 @@
       "trouble": "Busy"
     }
   ],
-  "not_found": ["the list of models: it wants a key, and their page does not say what is in it", "which of its models see"]
+  "not_found": [
+    "the list of models: it wants a key, and their page does not say what is in it",
+    "which of its models see",
+    "what it says of a conversation that is too long and of a picture that a model does not take"
+  ]
 }

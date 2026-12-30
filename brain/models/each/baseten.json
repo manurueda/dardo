@@ -76,6 +76,7 @@
   ],
   "not_found": [
     "the list of models: it wants a key, and their page does not say what is in it",
-    "the words of 402, 429, 503 and 529: their page has the numbers and what each means"
+    "the words of 402, 429, 503 and 529: their page has the numbers and what each means",
+    "what it says of a conversation that is too long and of a picture that a model does not take"
   ]
 }

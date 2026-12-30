@@ -72,6 +72,12 @@
       "trouble": "NoModel"
     },
     {
+      "of": "https://github.com/earendil-works/pi/blob/HEAD/packages/ai/src/utils/overflow.ts",
+      "status": 400,
+      "body": { "error": { "message": "The input (300000 tokens) is longer than the model's context length (262144 tokens).", "type": "invalid_request_error", "param": null, "code": null } },
+      "trouble": "NoRoom"
+    },
+    {
       "of": "https://docs.together.ai/docs/error-codes",
       "status": 429,
       "headers": { "retry-after": "2" },
@@ -95,6 +101,7 @@
   "not_found": [
     "the list of models behind `/v1/models`: their specification no longer has it, and it wants a key; without one it says only that (live 30 December)",
     "the words of a refusal as they are sent: their page tells what each number means, and these are its words",
-    "what a 403 says of a model that a plan does not have, or that wants a card on file"
+    "what a 403 says of a model that a plan does not have, or that wants a card on file",
+    "what it says of a picture that a model does not take and of an error in the middle of a reply"
   ]
 }

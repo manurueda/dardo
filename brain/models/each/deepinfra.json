@@ -74,10 +74,17 @@
       "status": 429,
       "body": { "error": { "message": "Model busy, retry later", "type": "invalid_request_error", "param": null, "code": "engine_overloaded" } },
       "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/UKGovernmentBEIS/inspect_ai/pull/6908",
+      "status": 400,
+      "body": { "error": { "message": "Requested input length 300000 exceeds maximum input length 262143" } },
+      "trouble": "NoRoom"
     }
   ],
   "not_found": [
     "the words when nothing is left to pay with, and those for a model that is not there: no page has them",
-    "the form of `Rate limited`: their page has only the words"
+    "the form of `Rate limited`: their page has only the words",
+    "what it says of a picture that a model does not take and of an error in the middle of a reply"
   ]
 }

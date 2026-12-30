@@ -79,6 +79,12 @@
     },
     {
       "of": "https://github.com/cloudflare/cloudflare-docs/blob/HEAD/src/content/docs/workers-ai/platform/errors.mdx",
+      "status": 413,
+      "body": { "errors": [{ "message": "Request is too large", "code": 3006 }], "success": false, "result": {}, "messages": [] },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/cloudflare/cloudflare-docs/blob/HEAD/src/content/docs/workers-ai/platform/errors.mdx",
       "status": 408,
       "body": { "errors": [{ "message": "Request timeout", "code": 3007 }], "success": false, "result": {}, "messages": [] },
       "trouble": "Busy"
@@ -98,6 +104,7 @@
   ],
   "not_found": [
     "a list of models at this address: it answers 405 to a GET (live 30 December). Another address of theirs, `/ai/models/search`, has one of another form, which nobody has read with a key",
-    "the whole body of a refusal: their page has the number and the words, and the form is that of the real answers"
+    "the whole body of a refusal: their page has the number and the words, and the form is that of the real answers",
+    "what it says of a picture that a model does not take and of an error in the middle of a reply"
   ]
 }

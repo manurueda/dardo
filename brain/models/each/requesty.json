@@ -110,6 +110,7 @@
   ],
   "not_found": [
     "the form of an error in the middle of a reply: their page has its words and no body",
-    "whether Claude thinks when it is asked for `none`: they say that it is then off, or as little as the model can"
+    "whether Claude thinks when it is asked for `none`: they say that it is then off, or as little as the model can",
+    "what it says of a conversation that is too long and of a picture that a model does not take"
   ]
 }

@@ -91,6 +91,7 @@
   ],
   "not_found": [
     "the words when too much is asked in a minute",
-    "whether thoughts come as `reasoning_content` or as `reasoning`: their page says that it may be either"
+    "whether thoughts come as `reasoning_content` or as `reasoning`: their page says that it may be either",
+    "what it says of a conversation that is too long, of a picture that a model does not take and of an error in the middle of a reply"
   ]
 }

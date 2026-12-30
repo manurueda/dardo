@@ -118,6 +118,7 @@
   "not_found": [
     "what `/openai/deployments` lists where the resource is one of Foundry without a deployment of OpenAI's: they measured one with both",
     "whether a model reads or sees: neither the list of deployments nor the catalogue behind `/openai/v1/models` says it",
-    "the real address: it is only the user's, so that nobody could ask it without one"
+    "the real address: it is only the user's, so that nobody could ask it without one",
+    "what it says of a conversation that is too long and of a picture that a model does not take"
   ]
 }

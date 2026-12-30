@@ -136,6 +136,12 @@
       "trouble": "NoRoom"
     },
     {
+      "of": "https://github.com/earendil-works/pi/blob/HEAD/packages/ai/src/utils/overflow.ts",
+      "status": 400,
+      "body": { "error": { "message": "Input length 1200000 exceeds the maximum allowed input length of 1000000 tokens.", "code": 400 } },
+      "trouble": "NoRoom"
+    },
+    {
       "of": "https://github.com/BeehiveInnovations/pal-mcp-server/issues/477",
       "status": 400,
       "body": { "error": { "message": "Provider returned error", "code": 400, "metadata": { "raw": "{\"message\":\"max_tokens: 4096 exceeds maximum 2048\",\"type\":\"invalid_request_error\"}\n", "provider_name": "Novita", "is_byok": false } } },

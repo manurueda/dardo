@@ -69,6 +69,12 @@
     },
     {
       "of": "https://docs.sambanova.ai/docs/en/api-reference/using-the-api/api-error-codes",
+      "status": 400,
+      "body": { "error": { "message": "Input and output exceed what the model holds", "param": null, "code": "context_length_exceeded" }, "request_id": "r1" },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://docs.sambanova.ai/docs/en/api-reference/using-the-api/api-error-codes",
       "status": 402,
       "body": { "error": { "message": "A payment method is required", "param": null, "code": "PAYMENT_METHOD_REQUIRED" }, "request_id": "r1" },
       "trouble": "NoMoney"
