@@ -109,6 +109,8 @@ pub struct Download {
     file: u64,
     path: String,
     size: u64,
+    /// Whatever its program wrote when it was at work last.
+    all: Vec<u64>,
 }
 
 impl Download {
@@ -117,6 +119,7 @@ impl Download {
             file,
             path: path.to_owned(),
             size: 0,
+            all: vec![],
         }
     }
 
@@ -132,6 +135,7 @@ impl Download {
     pub fn sees(&mut self, open: &[Open], at: impl Fn(&str) -> At, lies: impl Fn(u64, &str) -> Lies) -> Seen {
         if let Some(now) = open.iter().find(|one| one.file == self.file) {
             (self.path, self.size) = (now.path.clone(), now.size);
+            self.all = open.iter().map(|one| one.file).collect();
             return match part(&self.path) {
                 Some(_) => Seen::Works(Some(self.size)),
                 // It has its own name, and its browser only writes down where
@@ -165,14 +169,32 @@ impl Download {
             self.path.clone_from(&whole[one]);
             return Seen::Is(Sign::Well);
         }
+        // One that has a name comes back under the same.
+        let was_deleted = whole.is_empty() && lies == Lies::Nowhere;
+        if was_deleted && let Some(anew) = self.anew(open, &folder) {
+            (self.file, self.path, self.size) = (anew.file, anew.path.clone(), anew.size);
+            return Seen::Works(Some(self.size));
+        }
         Seen::Is(match left {
-            At::There { .. } => Sign::Still,
+            At::There { file, .. } => {
+                // Another one that its browser has put in its place.
+                self.file = file;
+                Sign::Still
+            }
             // Nobody knows what it would have been called. But whoever gives a
             // file its name does not delete it.
-            _ if whole.is_empty() && lies == Lies::Nowhere => Sign::Stopped,
+            _ if was_deleted => Sign::Stopped,
             _ if whole.is_empty() || there.contains(&At::Unknown) || left == At::Unknown => Sign::Over,
             _ => Sign::Stopped,
         })
+    }
+
+    /// Some servers cannot go on where it broke off. Then its browser deletes
+    /// what there is and begins again, in another file.
+    fn anew<'a>(&self, open: &'a [Open], folder: &str) -> Option<&'a Open> {
+        let is_new = |one: &Open| !self.all.is_empty() && !self.all.contains(&one.file);
+        let comes_there = |one: &Open| part(&one.path).is_some_and(|part| part.folder == folder);
+        open.iter().find(|one| is_new(one) && comes_there(one))
     }
 }
 
@@ -360,6 +382,45 @@ mod tests {
     #[test]
     fn one_that_broke_off_can_still_go_on() {
         assert_eq!(film_once_closed(&[(PART, 7, 900)]), Seen::Is(Sign::Still));
+    }
+
+    /// The server sent it again from its beginning.
+    #[test]
+    fn one_that_begins_again_is_the_same() {
+        let other = Open {
+            file: 3,
+            path: "/Downloads/Unconfirmed 72119.crdownload".into(),
+            size: 5000,
+        };
+        let anew = Open {
+            file: 8,
+            path: "/Downloads/Unconfirmed 98425.crdownload".into(),
+            size: 10,
+        };
+        let elsewhere = Open {
+            path: "/Films/Unconfirmed 1234.crdownload".into(),
+            ..anew.clone()
+        };
+        let mut film = Download::new(7, UNNAMED);
+        let sees = |film: &mut Download, open: &[Open], left: &Left| film.sees(open, at(left), lies(left));
+        // After a restart of whoever follows it nobody knows which one is new.
+        assert_eq!(
+            sees(&mut film, &[other.clone(), anew.clone()], &[]),
+            Seen::Is(Sign::Stopped)
+        );
+        let both = [other.clone(), open(UNNAMED, 900).remove(0)];
+        assert_eq!(sees(&mut film, &both, &[]), Seen::Works(Some(900)));
+        assert_eq!(
+            sees(&mut film, &[other.clone(), elsewhere], &[]),
+            Seen::Is(Sign::Stopped)
+        );
+        assert_eq!(sees(&mut film, &[other.clone(), anew], &[]), Seen::Works(Some(10)));
+        let left = [(WHOLE, 8, 1000)];
+        assert_eq!(sees(&mut film, &[other], &left), Seen::Is(Sign::Well));
+        // Or it has put another one in its place.
+        let mut film = Download::new(7, UNNAMED);
+        assert_eq!(sees(&mut film, &[], &[(UNNAMED, 8, 900)]), Seen::Is(Sign::Still));
+        assert_eq!(sees(&mut film, &[], &left), Seen::Is(Sign::Well));
     }
 
     #[test]
