@@ -58,7 +58,7 @@
       ]
     },
     "offers": ["gemini-helium", "gemini-4-neon", "gemini-flash-latest", "gemma-4-31b-it"],
-    "leaves_out": ["gemini-nano-banana-3", "gemini-3-pro-image", "gemini-3.8-flash-tts", "gemini-transcribe-1", "gemini-omni-1.2-flash", "lyria-4", "antigravity-preview-05-2026", "gemini-2.5-computer-use-preview-10-2025", "gemini-embedding-2", "veo-3.1-generate-preview"]
+    "leaves_out": ["models/gemini-nano-banana-3", "models/gemini-3-pro-image", "models/gemini-3.8-flash-tts", "models/gemini-transcribe-1", "models/gemini-omni-1.2-flash", "models/lyria-4", "models/antigravity-preview-05-2026", "models/gemini-2.5-computer-use-preview-10-2025", "models/gemini-embedding-2", "models/veo-3.1-generate-preview"]
   },
   "refuses": [
     {
@@ -92,7 +92,8 @@
       "of": "https://github.com/tom-h2o/recipe-collector/pull/38",
       "status": 403,
       "body": { "error": { "code": 403, "message": "Your project has been denied access. Please contact support.", "status": "PERMISSION_DENIED" } },
-      "trouble": "BadKey"
+      "trouble": null,
+      "told": "The model failed: HTTP 403"
     },
     {
       "of": "https://github.com/MTBoris/filmofdream-studio/pull/357",

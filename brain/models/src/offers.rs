@@ -287,6 +287,10 @@ fn writes(provider: &Provider, model: &Value) -> bool {
     if let Some((_, way)) = model["type"].as_str().and_then(|it| it.split_once('/')) {
         return way == "chat-completions";
     }
+    // Mistral's list has those that read documents and voices, too.
+    if model["capabilities"]["completion_chat"] == false {
+        return false;
+    }
     // Google says how each can be asked. A voice and a painter can be asked so, too.
     let ways = model["supportedGenerationMethods"].as_array();
     if ways.is_some_and(|ways| !ways.iter().any(|way| way == "generateContent")) {
