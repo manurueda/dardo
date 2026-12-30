@@ -62,13 +62,17 @@ const TILES: Size = Size {
     letter: 18.0,
     name: 48.0,
     over: 10.0,
-    between: 2.0,
-    under: 4.0,
+    // A name belongs to the key over it, and not to the one under it.
+    between: 10.0,
+    under: 6.0,
 };
 
 /// So many stand in a row, the first and the last one this far from its ends.
 const IN_A_ROW: usize = 6;
 const FROM_THE_END: f64 = 30.0;
+/// A name that is wider goes on in a second line, though the next one is far: the card ends 16 behind
+/// the row, and the last name would run over its edge.
+const NAME: f64 = 2.0 * (FROM_THE_END + 8.0);
 /// The room around all of them, for the light.
 const GLOW: f64 = 28.0;
 /// So far a key goes down.
@@ -191,7 +195,7 @@ impl Minds {
         for (place, (button, mind)) in self.all().iter().zip(minds).enumerate() {
             button.show(On {
                 words: mind.name.clone(),
-                row: Some(self.pitch()),
+                row: Some(room(self.pitch())),
                 badge: Some(mind.badge),
                 how: mind.how,
                 stops: self.ivars().is_small || place == stop,
@@ -237,11 +241,11 @@ impl Minds {
 
     /// Where each row begins, and how high it is: one of the names in it may have a second line.
     fn rows(&self) -> Vec<[f64; 2]> {
-        let (size, pitch) = (self.measures(), self.pitch());
+        let (size, room) = (self.measures(), room(self.pitch()));
         let minds = self.ivars().minds.borrow();
         let mut top = size.over;
         let row = |row: &[Mind]| {
-            let lines = row.iter().map(|mind| lines(&mind.name, pitch).len()).max();
+            let lines = row.iter().map(|mind| lines(&mind.name, room).len()).max();
             let high = size.name + lines.unwrap_or(1) as f64 * setting().pitch();
             let begins = top;
             top += high + size.between;
@@ -252,10 +256,7 @@ impl Minds {
 
     fn height(&self) -> f64 {
         let size = self.measures();
-        let end = self
-            .rows()
-            .last()
-            .map_or(size.over, |[top, high]| top + high + size.between);
+        let end = self.rows().last().map_or(size.over, |[top, high]| top + high);
         end + size.under
     }
 
@@ -414,7 +415,7 @@ pub fn draw(on: &On, whole: NSRect, is_small: bool, state: State) {
     let weight = if is_lit { Weight::Medium } else { Weight::Regular };
     let setting = setting().weighing(weight).inked(if is_clear { INK } else { PALE });
     let mut top = whole.min().y + size.name;
-    for line in lines(&on.words, whole.size.width) {
+    for line in lines(&on.words, on.row.unwrap_or(whole.size.width)) {
         let wide = setting.width(&line);
         setting.write(
             &line,
@@ -544,6 +545,11 @@ fn setting() -> Setting {
     Setting::of(Style::Label)
 }
 
+/// For a name, where the keys are that far from each other.
+fn room(pitch: f64) -> f64 {
+    pitch.min(NAME)
+}
+
 /// One line, or two for a name of several words that has no room in one.
 fn lines(name: &str, room: f64) -> Vec<String> {
     // When it is lit it is a little wider, and does not break then.
@@ -563,8 +569,11 @@ mod tests {
 
     #[test]
     fn only_a_name_without_room_has_two_lines() {
-        assert_eq!(lines("Claude Code", 73.6), ["Claude Code"]);
-        assert_eq!(lines("Vercel AI Gateway", 73.6), ["Vercel AI", "Gateway"]);
+        // In the first window, and in the wider one of the settings.
+        for pitch in [73.6, 122.8] {
+            assert_eq!(lines("Claude Code", room(pitch)), ["Claude Code"]);
+            assert_eq!(lines("Vercel AI Gateway", room(pitch)), ["Vercel AI", "Gateway"]);
+        }
         assert_eq!(
             lines("Featherlessssssssss", 73.6),
             ["Featherlessssssssss"],
