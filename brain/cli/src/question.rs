@@ -400,7 +400,7 @@ fn told(trouble: &Trouble, provider: &Provider) -> String {
     }
 }
 
-/// Whether the same model may do in a while, or once they paid.
+/// Whether the same model may do in a while, or once they paid or switched it on.
 fn may_do_later(trouble: &Trouble) -> bool {
     matches!(
         trouble,
@@ -408,6 +408,7 @@ fn may_do_later(trouble: &Trouble) -> bool {
             | Trouble::NoMore { .. }
             | Trouble::Busy { .. }
             | Trouble::BrokeOff { .. }
+            | Trouble::NotOn { .. }
             | Trouble::NoMemory { .. }
             | Trouble::NotKept { .. }
     )
@@ -420,6 +421,7 @@ fn about(trouble: &Trouble, provider: &Provider) -> Option<Part> {
         Trouble::NoKey { .. } | Trouble::IsNoKey | Trouble::BadKey { .. } => Part::Key,
         // Another one, or the same again.
         Trouble::NoModel { .. }
+        | Trouble::NotOn { .. }
         | Trouble::Blind { .. }
         | Trouble::NoRoom { .. }
         | Trouble::NoMemory { .. }

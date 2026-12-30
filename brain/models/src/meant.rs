@@ -18,6 +18,8 @@ pub enum Meant {
     Limit,
     /// They have no such model, or not for this user.
     Model,
+    /// They have it, and the user has to switch it on there first.
+    NotOn,
     /// The model takes no pictures.
     Pictures,
     /// The model has no room for all that it was told.
@@ -90,6 +92,7 @@ const MODEL: &[&str] = &[
     "plan not support model",
     "requires usage tier",
     "not yet include access",
+    "(1220)",
     // DeepSeek, and then it names those that there are.
     "supported api model names",
     "not a valid model",
@@ -109,6 +112,14 @@ const MODEL: &[&str] = &[
     // Merge, of what an account or a key may use.
     "model_not_allowed",
     "vendor_access_required",
+];
+/// ByteDance, of a model, and Alibaba, of all that it has.
+const NOT_ON: &[&str] = &[
+    "has not activated the model",
+    "modelnotopen",
+    "servicenotopen",
+    "product is not activated",
+    "make sure you are eligible for using the model",
 ];
 /// Of the computer that a model runs on, and not of what fits into one question.
 const MEMORY: &[&str] = &[
@@ -165,6 +176,9 @@ const ROOM: &[&str] = &[
     "input token count",
     // Groq, of one that is larger than all that a minute holds.
     "request too large for model",
+    // Anthropic, Liquid and Interfaze, with the number 413. A network in between has no such word.
+    "request_too_large",
+    "payload_too_large",
 ];
 const KEY: &[&str] = &[
     "incorrect api key",
@@ -214,6 +228,9 @@ const BUSY: &[&str] = &[
     "rate-limited upstream",
     "maximum capacity",
     "capacity temporarily exceeded",
+    // Alibaba and Sarvam, of all who ask at once.
+    "system capacity",
+    "model_rate_limit_exceeded_error",
 ];
 /// Words that mean something else elsewhere: Alibaba writes OpenAI's for no money
 /// beside these when too much came at once, and Interfaze beside a wrong key.
@@ -237,6 +254,10 @@ const RULES: &[&str] = &[
     "new_sensitive",
     // DeepSeek.
     "content exists risk",
+    "flagged as sensitive",
+    "sensitivecontentdetected",
+    // StepFun, with the number 451.
+    "censorship_blocked",
 ];
 
 /// Whether they do not answer to that. Another question may be all right.
@@ -269,6 +290,9 @@ impl Meant {
         }
         // Kimi and Perplexity: the key is good, and it may not use that one.
         let is_not_for_it = code == Some(403) && said.contains("not allow");
+        if names(NOT_ON) {
+            return Some(Meant::NotOn);
+        }
         if names(MODEL) || is_about_a_model && (names(IS_NOT_THERE) || is_not_for_it) {
             return Some(Meant::Model);
         }
@@ -328,6 +352,11 @@ impl Meant {
                 id,
                 model,
                 choose_in,
+            },
+            Meant::NotOn => Trouble::NotOn {
+                of,
+                model,
+                page: provider.switch_on,
             },
             Meant::Pictures => Trouble::Blind { id, model, choose_in },
             Meant::Room => Trouble::NoRoom { id, model, choose_in },
@@ -619,7 +648,7 @@ mod tests {
             (
                 403,
                 "Access to model denied. Please make sure you are eligible for using the model.",
-                Meant::Model,
+                Meant::NotOn,
             ),
             (403, "Model access denied.", Meant::Model),
             (400, "your current token plan not support model (2061)", Meant::Model),
@@ -629,6 +658,7 @@ mod tests {
                 Meant::Model,
             ),
             (403, "This token has no access to model m", Meant::Model),
+            (403, "You do not have permission to access glm-5.4 (1220)", Meant::Model),
             // All that they have is in use, and not all that this user may have.
             (
                 429,
@@ -641,6 +671,13 @@ mod tests {
                 Meant::Busy,
             ),
             (429, "The model is full right now. (model_at_capacity)", Meant::Busy),
+            (
+                503,
+                "Too many requests. Your requests are being throttled due to system capacity limits.",
+                Meant::Busy,
+            ),
+            (429, "Too many ask at once. (model_rate_limit_exceeded_error)", Meant::Busy),
+            (413, "The body is too large. (request_too_large)", Meant::Room),
             (
                 429,
                 "The server cluster is currently under high load (2064)",
@@ -744,7 +781,7 @@ mod tests {
         assert_eq!(told("groq", 500, "CUDA out of memory"), busy);
     }
 
-    /// MiniMax, Z.ai, Alibaba, Kimi, ByteDance and `CompactifAI`.
+    /// MiniMax, Z.ai, Alibaba, Kimi, ByteDance, StepFun and `CompactifAI`.
     #[test]
     fn what_stands_on_the_screen_may_be_against_their_rules() {
         for said in [
@@ -753,6 +790,8 @@ mod tests {
             "It may contain inappropriate content. (data_inspection_failed)",
             "It was considered high risk (content_filter)",
             "The input image may contain sensitive information.",
+            "The input image may contain real person. (InputImageSensitiveContentDetected.PrivacyInformation)",
+            "It is blocked. (censorship_blocked)",
             "Not allowed there. (content_policy_violation)",
         ] {
             assert!(is_against_their_rules(said), "{said}");

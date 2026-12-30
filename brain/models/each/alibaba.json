@@ -53,11 +53,17 @@
         { "id": "qwen-image-3", "object": "model", "created": 1, "owned_by": "system" },
         { "id": "qwen3-tts-flash", "object": "model", "created": 1, "owned_by": "system" },
         { "id": "qwen3-asr-flash", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "qwen3-livetranslate-flash", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "qwen-vl-ocr", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "wan2.7-t2v", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "wan2.7-i2v", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "wan2.7-r2v", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "qwen-mt-plus", "object": "model", "created": 1, "owned_by": "system" },
         { "id": "text-embedding-v4", "object": "model", "created": 1, "owned_by": "system" }
       ]
     },
     "offers": ["qwen4-max", "qwen3.8-flash", "qwen3.8-max"],
-    "leaves_out": ["qwen-image-3", "qwen3-tts-flash", "qwen3-asr-flash", "text-embedding-v4"]
+    "leaves_out": ["qwen-image-3", "qwen3-tts-flash", "qwen3-asr-flash", "qwen3-livetranslate-flash", "qwen-vl-ocr", "wan2.7-t2v", "wan2.7-i2v", "wan2.7-r2v", "qwen-mt-plus", "text-embedding-v4"]
   },
   "refuses": [
     {
@@ -113,14 +119,20 @@
     {
       "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",
       "status": 403,
-      "body": { "error": { "message": "Access to model denied.", "type": "Model.AccessDenied", "param": null, "code": "Model.AccessDenied" } },
+      "body": { "error": { "message": "Model access denied.", "type": "Model.AccessDenied", "param": null, "code": "Model.AccessDenied" } },
       "trouble": "NoModel"
     },
     {
-      "of": "https://github.com/enricoros/big-AGI/blob/main/src/modules/llms/server/openai/models/alibaba.models.ts",
+      "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",
+      "status": 403,
+      "body": { "error": { "message": "Access to model denied. Please make sure you are eligible for using the model.", "type": "AccessDenied.Unpurchased", "param": null, "code": "AccessDenied.Unpurchased" } },
+      "trouble": "NotOn"
+    },
+    {
+      "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",
       "status": 400,
       "body": { "error": { "message": "The product is not activated.", "type": "invalid_request_error", "param": null, "code": "invalid_parameter_error" } },
-      "trouble": "NoModel"
+      "trouble": "NotOn"
     },
     {
       "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",

@@ -36,19 +36,33 @@ const WRITES_NOTHING: &[&str] = &[
     "embed",
     "embedding",
     "embeddings",
+    "flux",
     "gemini omni",
+    "i2v",
     "image",
     "jev",
+    "kling",
     "live",
+    "livetranslate",
     "lyria",
     "moderation",
+    "mt",
+    "ocr",
+    "r2v",
     "realtime",
     "rerank",
     "reranker",
     "safeguard",
+    "sam",
+    "seedance",
+    "seedream",
     "sora",
+    "t2v",
     "transcribe",
     "tts",
+    "veo",
+    "video",
+    "wan",
     "whisper",
 ];
 
@@ -70,10 +84,17 @@ pub async fn look(provider: &Provider, config: &Config, http: &Http) -> Found {
 /// With this key, whichever the settings have.
 pub async fn look_with(key: Option<&str>, provider: &Provider, config: &Config, http: &Http) -> Found {
     match config.address_of(provider) {
-        Ok(address) => Found {
-            models: list(provider, &address, key, http).await,
-            address,
-        },
+        Ok(address) => {
+            let models = match list(provider, &address, key, http).await {
+                // CompactifAI shows an empty one to whoever has no key.
+                Ok(none) if none.is_empty() && key.is_none() && provider.needs_key() => Err(NoList::Key {
+                    was_sent: false,
+                    said: "an empty list".into(),
+                }),
+                said => said,
+            };
+            Found { address, models }
+        }
         Err(why) => Found {
             address: String::new(),
             models: Err(NoList::Address(why)),
