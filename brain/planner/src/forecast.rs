@@ -240,8 +240,12 @@ impl Forecast {
                 let on = |at| listed(at).map_or_else(|| ask(Where::Under(at)).shared(), known);
                 // A drag also presses where it starts. That counts in a window of
                 // Dardo, where a switch goes with it, and in a field that hides
-                // what would go with it.
-                let start = |at| only(&on(at), |on| on.is_own() || hides(on));
+                // what would go with it. A line that is drawn is for a canvas:
+                // whatever else is where it begins would be dragged.
+                let start = |at| match cmd.verb {
+                    Verb::Trace(_) => on(at),
+                    _ => only(&on(at), |on| on.is_own() || hides(on)),
+                };
                 let of_each = |press: &Press| iter::once(on(press.end)).chain(press.start.map(start));
                 presses.iter().flat_map(of_each).collect()
             }
@@ -624,11 +628,11 @@ mod tests {
     #[test]
     fn a_pen_presses_wherever_it_touches_the_screen() {
         for (path, targets) in [
-            ("M300 300L10 55", &["Send"][..]),
+            ("M300 300L10 55", &["Send", "Form"][..]),
             ("M300 300L320 320M10 55Z", &["Form", "Send"]),
             ("M10 55ZM10 10ZM300 300Z", &["Send", "To", "Form"]),
-            // It only begins there.
-            ("M10 55L300 300", &["Form"]),
+            // It only begins there: "Slide to pay".
+            ("M10 55L300 300", &["Form", "Send"]),
         ] {
             let line = format!("drag \"{path}\"");
             assert_eq!(last_targets(&[&line], &Report::default()), targets, "{path}");
