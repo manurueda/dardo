@@ -1,6 +1,8 @@
 //! Whether the pointer draws there at all. Nobody says where a canvas is, and what looks like one can be
 //! a window, a card, a day of a calendar or a text: a drag moves it, makes something of it or chooses it.
-//! So the picture begins with a short piece of a line, and goes on once that is seen as a line.
+//! So a picture begins with a touch that is too short for a drag, and goes on once a dot is seen there.
+
+use std::f64::consts::FRAC_PI_4;
 
 use dardo_lines::outline::{Mark, Outline, Spot, Stroke, distance, pixel};
 use dardo_lines::{Area, Point};
@@ -8,122 +10,74 @@ use dardo_picture::Picture;
 
 use crate::{color_at, has_changed, looks_like, middle};
 
-/// So long is that piece, in pixels: it is seen well, and moves little if it draws nothing.
-const PIECE: f64 = 32.0;
-
-/// All but this share of the piece has another color, and none but this share of what must not.
-const WRONG: usize = 4;
-
-/// So far beside the piece nothing is drawn, however wide a brush is: words that are chosen are higher.
-const BESIDE: f64 = 9.0;
-
-/// Nor so far before it and behind it: an event is as wide as its day.
-const BEYOND: [f64; 3] = [14.0, 18.0, 22.0];
-
+/// So far the pointer goes in it, in pixels. Browsers and apps take something along from three points on.
+/// A click would leave nothing in a program that draws only while the pointer moves.
+const TOUCH: f64 = 1.0;
+/// So far around the dot nothing is drawn, however wide a brush is. A caret is higher, and so are the pin
+/// of a map, an event and words that are chosen.
+const AROUND: [f64; 4] = [9.0, 14.0, 18.0, 22.0];
 /// What is this near may have changed with it, as the shape of a brush under the pointer.
 const NEAR: f64 = 28.0;
-
-/// The edge of the canvas is looked at so far from it, inside and outside, and every so many pixels.
+/// All but this share of the edge of the canvas is as it was.
+const WRONG: usize = 4;
+/// The edge is looked at so far from it, inside and outside, and every so many pixels.
 const EDGE: i64 = 4;
 const EVERY: usize = 8;
-
 /// The pointer waits so far inside a corner of the canvas.
 const ASIDE: i64 = 16;
 
 #[derive(Debug)]
 pub struct Trial {
-    pub piece: Stroke,
-    /// What is drawn after it. `None`: it was all.
-    pub rest: Option<Outline>,
+    /// The beginning of one of its lines.
+    pub touch: Stroke,
     canvas: Area,
 }
 
 impl Trial {
     /// `canvas`: the area that all of the outline is on. `was`: the screen before it. On another line
-    /// nobody sees one, so it begins somewhere else if it can.
+    /// nobody sees a dot, so it is where one begins that lies on none.
     pub fn of(outline: &Outline, canvas: Area, was: &Picture) -> Option<Trial> {
-        let marks: Vec<Vec<Mark>> = outline.0.iter().map(|stroke| stroke.marks(1.0)).collect();
-        let lengths: Vec<f64> = marks.iter().map(|marks| length(marks)).collect();
-        let color = |mark: &Mark| color_at(was, pixel(mark.at));
-        let ground = middle(marks.iter().flatten().filter_map(color).collect())?;
-        let is_long = |n: &usize| lengths[*n] > PIECE;
-        let is_clear = |n: &usize| {
-            let piece = &marks[*n][..cut(&marks[*n]).map_or(marks[*n].len(), |cut| cut + 1)];
-            let is_bare = |mark: &&Mark| color(mark).is_some_and(|there| looks_like(there, ground));
-            piece.iter().filter(is_bare).count() * WRONG >= piece.len() * (WRONG - 1)
-        };
-        let longest = |a: &usize, b: &usize| lengths[*a].total_cmp(&lengths[*b]);
-        let all = 0..marks.len();
-        let first = all.clone().find(|n| is_long(n) && is_clear(n));
-        let first = first
-            .or_else(|| all.clone().find(is_long))
-            .or_else(|| all.max_by(longest))?;
-        let mut others = outline.0.clone();
-        let stroke = others.remove(first);
-        let Some(cut) = cut(&marks[first]).filter(|cut| *cut + 1 < marks[first].len()) else {
-            let rest = (!others.is_empty()).then_some(Outline(others));
-            return Some(Trial {
-                piece: stroke,
-                rest,
-                canvas,
-            });
-        };
-        let (from, to) = (marks[first][0], marks[first][marks[first].len() - 1]);
-        others.insert(0, stroke.part(marks[first][cut], to));
-        Some(Trial {
-            piece: stroke.part(from, marks[first][cut]),
-            rest: Some(Outline(others)),
-            canvas,
-        })
+        let marks = outline.0.iter().flat_map(|stroke| stroke.marks(1.0));
+        let ground = middle(marks.filter_map(|mark| color_at(was, pixel(mark.at))).collect())?;
+        let touches: Vec<Stroke> = outline.0.iter().map(touch).collect();
+        let is_bare = |at: Spot| color_at(was, pixel(at)).is_some_and(|there| looks_like(there, ground));
+        let is_clear = |touch: &&Stroke| is_bare(touch.from) && is_bare(touch.end());
+        let touch = touches.iter().find(is_clear).or(touches.first())?.clone();
+        Some(Trial { touch, canvas })
     }
 
-    /// Where the pointer goes to be off the line: it is in the pictures too.
+    /// Where the pointer goes to be off the dot: it is in the pictures too.
     pub fn aside(&self) -> Point {
         let Area { x, y, w, h } = self.canvas;
         let [left, right] = [x + ASIDE, x + w - ASIDE];
         let [top, bottom] = [y + ASIDE, y + h - ASIDE];
         let corners = [(left, top), (right, top), (left, bottom), (right, bottom)];
-        let far = |at: &Point| {
-            let ends = [self.piece.from, self.piece.end()];
-            ends.map(|end| distance(end, spot(*at)))
-                .into_iter()
-                .fold(f64::MAX, f64::min) as i64
-        };
+        let far = |at: &Point| distance(self.touch.from, spot(*at)) as i64;
         corners.into_iter().max_by_key(far).unwrap_or((x + w / 2, y + h / 2))
     }
 
-    /// The piece is there, what is around it is as it was, and so is the edge of the canvas.
+    /// There is a dot, what is around it is as it was, and so is the edge of the canvas.
     pub fn shows(&self, was: &Picture, now: &Picture) -> bool {
         if (was.width, was.height) != (now.width, now.height) {
             return false;
         }
         let changed = |at: Point| has_changed(was, now, at);
-        let marks = self.piece.marks(1.0);
-        let is_drawn = |mark: &Mark| {
-            let (x, y) = pixel(mark.at);
+        let is_drawn = |at: Spot| {
+            let (x, y) = pixel(at);
             let around = (-1..=1).flat_map(|dy| (-1..=1).map(move |dx| (x + dx, y + dy)));
             around.into_iter().any(changed)
         };
-        let drawn = marks.iter().filter(|mark| is_drawn(mark)).count();
-        let beside = beside(&marks);
-        let smeared = beside.iter().filter(|at| changed(**at)).count();
-        let beyond = beyond(&marks);
-        let longer = beyond.iter().filter(|at| changed(**at)).count();
+        let around = AROUND.into_iter().flat_map(|far| ring(self.touch.from, far));
+        let smeared = around.filter(|at| changed(*at)).count();
         let edge: Vec<Point> = self.edge().into_iter().filter(|at| is_on(was, *at)).collect();
         let moved = edge.iter().filter(|at| changed(**at)).count();
-        drawn * WRONG >= marks.len() * (WRONG - 1)
-            && smeared * WRONG <= beside.len()
-            && longer * WRONG <= beyond.len()
-            && moved * WRONG <= edge.len()
+        is_drawn(self.touch.from) && is_drawn(self.touch.end()) && smeared <= 1 && moved * WRONG <= edge.len()
     }
 
+    /// Places along the edge of the canvas that are far from the dot.
     fn edge(&self) -> Vec<Point> {
         let Area { x, y, w, h } = self.canvas;
-        let marks = self.piece.marks(1.0);
-        let is_far = |at: &Point| {
-            let near = |mark: &Mark| distance(mark.at, spot(*at)) < NEAR;
-            !marks.iter().any(near)
-        };
+        let is_far = |at: &Point| distance(self.touch.from, spot(*at)) >= NEAR;
         let [left, right, top, bottom] = [x, x + w - 1, y, y + h - 1];
         let along = |from: i64, to: i64| (from..=to).step_by(EVERY);
         let rows = [top - EDGE, top + EDGE, bottom - EDGE, bottom + EDGE];
@@ -136,52 +90,19 @@ impl Trial {
     }
 }
 
-/// Two places beside each mark: one to the left of the way of the pen and one to its right.
-fn beside(marks: &[Mark]) -> Vec<Point> {
-    let step = |n: usize| {
-        let ((x, y), (dx, dy)) = (marks[n].at, way(marks, n));
-        let (dx, dy) = (dx * BESIDE, dy * BESIDE);
-        [pixel((x - dy, y + dx)), pixel((x + dy, y - dx))]
-    };
-    (0..marks.len()).flat_map(step).collect()
+/// The first pixel of a line.
+fn touch(stroke: &Stroke) -> Stroke {
+    let marks = stroke.marks(TOUCH);
+    // A curve can begin with smaller steps.
+    let is_far = |mark: &&Mark| distance(mark.at, stroke.from) > TOUCH * 0.9;
+    let end = marks.iter().find(is_far).or(marks.last());
+    end.map_or_else(|| stroke.clone(), |end| stroke.part(marks[0], *end))
 }
 
-/// Where the line would be if it began sooner or went on.
-fn beyond(marks: &[Mark]) -> Vec<Point> {
-    let last = marks.len() - 1;
-    let away = |n: usize, by: f64| {
-        let ((x, y), (dx, dy)) = (marks[n].at, way(marks, n));
-        pixel((x + dx * by, y + dy * by))
-    };
-    BEYOND
-        .into_iter()
-        .flat_map(|by| [away(0, -by), away(last, by)])
-        .collect()
-}
-
-/// Which way the pen goes there, one pixel long.
-fn way(marks: &[Mark], n: usize) -> Spot {
-    let (before, after) = (marks[n.saturating_sub(4)].at, marks[(n + 4).min(marks.len() - 1)].at);
-    let (dx, dy) = (after.0 - before.0, after.1 - before.1);
-    let length = dx.hypot(dy).max(1e-9);
-    (dx / length, dy / length)
-}
-
-/// The mark where the piece ends. `None`: the line is not longer than that.
-fn cut(marks: &[Mark]) -> Option<usize> {
-    let mut length = 0.0;
-    for (n, pair) in marks.windows(2).enumerate() {
-        length += distance(pair[0].at, pair[1].at);
-        // The marks are no whole pixels apart.
-        if length + 1e-6 >= PIECE {
-            return Some(n + 1);
-        }
-    }
-    None
-}
-
-fn length(marks: &[Mark]) -> f64 {
-    marks.windows(2).map(|pair| distance(pair[0].at, pair[1].at)).sum()
+/// Eight places that are so far from this one.
+fn ring((x, y): Spot, far: f64) -> impl Iterator<Item = Point> {
+    let turns = (0..8).map(|n| f64::from(n) * FRAC_PI_4);
+    turns.map(move |turn| pixel((x + far * turn.cos(), y + far * turn.sin())))
 }
 
 fn is_on(picture: &Picture, (x, y): Point) -> bool {
@@ -228,48 +149,47 @@ mod tests {
         picture
     }
 
-    fn trial(d: &str) -> Trial {
+    fn trial_on(d: &str, was: &Picture) -> Trial {
         let outline = Outline::read(d, Scale::Pixels(300, 200)).unwrap();
-        Trial::of(&outline, CANVAS, &screen(&[])).unwrap()
+        Trial::of(&outline, CANVAS, was).unwrap()
+    }
+
+    fn trial(d: &str) -> Trial {
+        trial_on(d, &screen(&[]))
     }
 
     #[test]
-    fn it_is_the_beginning_of_the_first_long_line() {
-        let trial = trial("M60 60L64 60M100 100L200 100");
-        assert_eq!(trial.piece.to_string(), "M100 100L132 100");
-        assert_eq!(trial.rest.unwrap().to_string(), "M132 100L200 100M60 60L64 60");
-        assert_eq!(trial.canvas, CANVAS);
-        // One that is short enough is drawn as it is.
-        let trial = self::trial("M60 60L80 60M100 100L110 100");
-        assert_eq!(trial.piece.to_string(), "M60 60L80 60");
-        assert_eq!(trial.rest.unwrap().to_string(), "M100 100L110 100");
-        let one = self::trial("M60 60L80 60");
-        assert!(one.rest.is_none());
+    fn it_is_where_the_first_line_begins() {
+        assert_eq!(trial("M60 60L64 60M100 100L200 100").touch.to_string(), "M60 60L61 60");
+        assert_eq!(trial("M60 60L60 160").touch.to_string(), "M60 60L60 61");
+        // The steps of a curve are not of one size.
+        let curve = trial("M60 60C60 60 180 60 180 170").touch;
+        assert!((0.9..2.0).contains(&distance(curve.from, curve.end())), "{curve}");
         // Another line is there already.
         let there = screen(&[([98, 99, 104, 3], [0; 3])]);
-        let outline = Outline::read("M100 100L200 100L200 60M80 150L180 150", Scale::Pixels(300, 200)).unwrap();
-        let trial = Trial::of(&outline, CANVAS, &there).unwrap();
-        assert_eq!(trial.piece.to_string(), "M80 150L112 150");
+        let trial = trial_on("M100 100L200 100L200 60M80 150L180 150", &there);
+        assert_eq!(trial.touch.to_string(), "M80 150L81 150");
         // The pointer goes far from it, and stays on the canvas.
-        assert_eq!(one.aside(), (234, 164));
+        assert_eq!(trial.aside(), (234, 36));
     }
 
     #[test]
-    fn a_line_shows_where_it_was_drawn_and_nowhere_else() {
+    fn a_dot_shows_that_it_draws() {
         let trial = trial("M100 100L200 100");
         let was = screen(&[]);
-        let line = |width: i64| ([100, 100 - width / 2, 33, width], [0; 3]);
-        assert!(trial.shows(&was, &screen(&[line(2)])));
-        assert!(trial.shows(&was, &screen(&[line(9)])));
+        let dot = |width: i64| ([100 - width / 2, 100 - width / 2, width, width], [0; 3]);
+        for width in [2, 9, 11] {
+            assert!(trial.shows(&was, &screen(&[dot(width)])), "{width}");
+        }
         // The pointer and a sign of the program changed as well.
         let pointer = ([230, 160, 12, 20], [0; 3]);
-        assert!(trial.shows(&was, &screen(&[line(2), pointer])));
+        assert!(trial.shows(&was, &screen(&[dot(2), pointer])));
         assert!(!trial.shows(&was, &was), "nothing was drawn");
     }
 
-    /// What a drag does that draws nothing.
+    /// What a click does that draws nothing.
     #[test]
-    fn what_a_drag_moves_or_makes_is_no_line() {
+    fn what_a_click_moves_or_makes_is_no_dot() {
         let trial = trial("M100 100L200 100");
         // A card or a window that went along: what was white is gray.
         let was = screen(&[]);
@@ -277,13 +197,20 @@ mod tests {
             let area = [CANVAS.x + by, CANVAS.y, CANVAS.w - by, CANVAS.h];
             screen(&[([CANVAS.x, CANVAS.y, by, CANVAS.h], GRAY), (area, WHITE)])
         };
-        assert!(!trial.shows(&was, &moved(32)));
-        // An event of a calendar as wide as its day, and words that are chosen.
-        for (top, high) in [(90, 40), (60, 90), (90, 20), (95, 11)] {
-            let blue = ([60, top, 180, high], [40, 120, 240]);
-            assert!(!trial.shows(&was, &screen(&[blue])), "{top} {high}");
+        assert!([1, 32].iter().all(|by| !trial.shows(&was, &moved(*by))));
+        // An event of a calendar as wide as its day, words that are chosen, a pin and a caret.
+        let made = [
+            [60, 90, 180, 40],
+            [60, 60, 180, 90],
+            [60, 95, 180, 11],
+            [92, 76, 17, 26],
+            [100, 89, 2, 24],
+        ];
+        for made in made {
+            assert!(!trial.shows(&was, &screen(&[(made, [40, 120, 240])])), "{made:?}");
         }
-        // Another page.
+        // The canvas is full, as by a bucket. And another page.
+        assert!(!trial.shows(&was, &screen(&[([50, 20, 200, 160], [0; 3])])));
         assert!(!trial.shows(&was, &screen(&[([0, 0, 300, 200], [30; 3])])));
         let mut other = screen(&[]);
         other.width = 200;

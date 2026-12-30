@@ -3,7 +3,7 @@ use std::rc::Rc;
 
 use dardo_kernel::Frame;
 use dardo_kernel::model::Space;
-use dardo_lines::outline::pixel;
+use dardo_lines::outline::{distance, pixel};
 use dardo_lines::{Grammar, Verb};
 use dardo_painting::Color;
 use dardo_planner::How;
@@ -243,10 +243,10 @@ async fn a_model_writes_shapes_and_the_rest_is_worked_out() {
         *world.desk.lines.borrow(),
         [
             "click 25 30",
-            // A short line shows that this is a canvas.
-            "drag \"M100 50L132 50\"",
+            // A dot shows that this is a canvas.
+            "drag \"M100 50L101 50\"",
             "move 283 173",
-            "drag \"M132 50L200 50L200 100L100 100L100 50\"",
+            "drag \"M100 50L200 50L200 100L100 100L100 50\"",
             // Only what hangs down from the body, and what stands out of it.
             "drag \"M140 100L140 150L120 150L120 100\"",
             "drag \"M201 70L250 70\"",
@@ -284,8 +284,8 @@ async fn a_pen_presses_no_tool() {
     ];
     let (_, came) = paints(&world, Program::new(), &lines).await;
     // One is on the canvas, and two are beside it.
-    let first = ["drag \"M61 30L93 30\"", "move 283 173"];
-    let rest = "drag \"M93 30L237 30M282 30L290 30\"";
+    let first = ["drag \"M61 30L62 30\"", "move 283 173"];
+    let rest = "drag \"M61 30L237 30M282 30L290 30\"";
     assert_eq!(*world.desk.lines.borrow(), [first[0], first[1], rest]);
     let why = "draw \"M25 30Z\" (not drawn: a shape needs more than one place)";
     assert_eq!(told(&came)[0], (true, why));
@@ -451,9 +451,9 @@ async fn a_model_that_counts_on_a_grid_draws_as_well() {
     assert_eq!(
         body,
         [
-            "drag \"M160 60L192 60\"",
+            "drag \"M160 60L161 60\"",
             "move 283 173",
-            "drag \"M192 60L240 60L240 120L160 120L160 60\"",
+            "drag \"M160 60L240 60L240 120L160 120L160 60\"",
         ]
     );
     assert!(came.iter().all(|outcome| outcome.went_well), "{came:?}");
@@ -490,7 +490,7 @@ fn makes_an_event(program: &Program, stroke: &Stroke) {
 /// A card or a window that goes with the pointer, a calendar, a page that takes no line at all. A second
 /// shape is tried too, for a brush that was not taken, and then nothing more is drawn.
 #[tokio::test(start_paused = true)]
-async fn what_takes_no_line_gets_a_short_one_and_no_more() {
+async fn what_takes_no_line_gets_a_touch_and_no_more() {
     let nothing = |_: &Program, _: &Stroke| {};
     for drags in [moves as fn(&Program, &Stroke), makes_an_event, nothing] {
         let world = World::new();
@@ -503,8 +503,36 @@ async fn what_takes_no_line_gets_a_short_one_and_no_more() {
         let body = refused(BODY, NO_LINE);
         assert_eq!(told[1..], [body, refused(LEG, NO_LINE), refused(TAIL, GIVES_UP)]);
         let lines = world.desk.lines.borrow();
-        assert_eq!(lines[1..3], ["drag \"M100 50L132 50\"", "move 283 173"]);
+        assert_eq!(lines[1..3], ["drag \"M100 50L101 50\"", "move 283 173"]);
         assert_eq!(lines.len(), 1 + 2 + 2, "{lines:?}");
+    }
+}
+
+/// From the third pixel on, as a browser takes along what can be moved.
+fn takes_along(program: &Program, stroke: &Stroke) {
+    if distance(stroke.from, stroke.end()) >= 3.0 {
+        moves(program, stroke);
+    }
+}
+
+/// The same with an event of a calendar.
+fn makes_from_there(program: &Program, stroke: &Stroke) {
+    if distance(stroke.from, stroke.end()) >= 3.0 {
+        makes_an_event(program, stroke);
+    }
+}
+
+#[tokio::test(start_paused = true)]
+async fn what_a_drag_moves_or_makes_is_as_it_was() {
+    for drags in [takes_along as fn(&Program, &Stroke), makes_from_there] {
+        let world = World::new();
+        let mut program = Program::new();
+        let empty = program.screen.borrow().rgb.clone();
+        program.drags = Some(drags);
+        let (program, came) = paints(&world, program, &[BRUSH, BODY, LEG, TAIL]).await;
+        assert!(came[1..].iter().all(|it| !it.went_well), "{came:?}");
+        let is_as_it_was = program.screen.borrow().rgb == empty;
+        assert!(is_as_it_was, "{:?}", world.desk.lines.borrow());
     }
 }
 

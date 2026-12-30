@@ -25,7 +25,7 @@ use super::{App, CHAT, EDITOR, SCREEN, TERMINAL, diary, done, now};
 use crate::brains::Brains;
 
 const MODEL: &str = "vllm:editor";
-const CLAUDE_CODE: &str = "claude-code:m";
+pub(super) const CLAUDE_CODE: &str = "claude-code:m";
 
 /// It is ready, an editor with this button is in front, and a model of theirs answers with `replies`.
 async fn world<const N: usize>(settings: Settings, button: &str, replies: [&str; N]) -> World {

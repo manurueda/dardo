@@ -38,8 +38,8 @@ const TRIES: usize = 2;
 /// What the model is told of a shape or of the colors.
 const NOT_ASKED: &str = "not run: they have not asked for a picture";
 const NO_CANVAS: &str = "not drawn: no empty canvas is seen there. Look where it is";
-const NO_LINE: &str = "a short line was tried there, and it did not show: that is no canvas, or no \
-                       brush is taken. Nothing more was drawn. Look what it did, and undo that";
+const NO_LINE: &str = "a dot was tried there, and it did not show: that is no canvas, or no brush is taken. \
+                       Nothing more was drawn. Look whether it did something, and undo only that";
 const GIVES_UP: &str = "not run: two pictures began where nothing is drawn. Tell them so, and end";
 const NOT_SEEN: &str = "not run: you have no screenshot to draw in";
 const ONLY_A_PLACE: &str = "a shape needs more than one place";
@@ -145,8 +145,8 @@ impl Doer<'_> {
         }
     }
 
-    /// A short piece of the first line, and the rest once that is seen. What is there may be a window, a
-    /// card or a day of a calendar: a drag moves it, or makes something of it, and draws nothing.
+    /// A touch where a line begins, and all of them once that has left a dot. What is there may be a
+    /// window, a card or a day of a calendar: a drag moves it, or makes something of it, and draws nothing.
     async fn tries(&mut self, line: &str, drawn: &Outline, canvas: Area) -> Outcome {
         let Some(was) = self.eyes.picture().await else {
             return self.refused(line, self.eyes.why_not());
@@ -154,8 +154,8 @@ impl Doer<'_> {
         let Some(trial) = Trial::of(drawn, canvas, &was.picture) else {
             return self.refused(line, NO_CANVAS);
         };
-        let piece = Outline(vec![trial.piece.clone()]);
-        let outcome = self.act_as(line, Some(&along(&piece))).await;
+        let touch = Outline(vec![trial.touch.clone()]);
+        let outcome = self.act_as(line, Some(&along(&touch))).await;
         if !outcome.went_well {
             return outcome;
         }
@@ -172,10 +172,7 @@ impl Doer<'_> {
             return self.refused(line, NO_LINE);
         }
         self.tools.takes_lines(canvas, (was.picture.width, was.picture.height));
-        match &trial.rest {
-            Some(rest) => self.act_as(line, Some(&along(rest))).await,
-            None => outcome,
-        }
+        self.act_as(line, Some(&along(drawn))).await
     }
 
     /// What is painted so far, if it is still there, or an empty canvas.
