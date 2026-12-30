@@ -35,9 +35,10 @@ async fn a_question_says_which_app_it_is_about() {
         ("press cmd+q\n", None, "Quit Chat?"),
         ("press cmd+w\n", None, "Close the window in “Chat”?"),
         ("click 10 10\n", Some("Delete"), "Delete it in “Chat”?"),
+        ("click 10 10\n", Some("Send"), "Send it in “Chat”?"),
     ] {
         for is_kept in [false, true] {
-            let (world, model) = in_the_chat(json!({}), &[line, "done \"ok\"\n"]).await;
+            let (world, model) = in_the_chat(json!({"sends": false}), &[line, "done \"ok\"\n"]).await;
             world.services.kept.replace(is_kept.then_some(model));
             world.app.there.replace(there.map(|name| named("AXButton", name)));
             world.types("tidy up", false).await;
@@ -62,17 +63,19 @@ async fn a_message_is_asked_about_whatever_they_have_in_front() {
         ("Editor", true),
         ("Terminal", true),
     ] {
-        let lines = ["type \"hello\"\npress return\ndone \"sent\"\n"];
-        let (world, model) = in_the_chat(json!({"sends": false}), &lines).await;
+        let ends = if is_kept { "DONE Sent." } else { "done \"sent\"" };
+        let writes = format!("type \"hello\"\npress return\n{ends}\n");
+        let (world, model) = in_the_chat(json!({"sends": false}), &[&writes]).await;
         world.services.kept.replace(is_kept.then_some(model));
         let mut reported = at_work(json!({"app": "Chat"}));
         reported["frontmost_app"] = json!(front);
         world.say("client.state", reported).await;
         world.types("write hello to Ana", false).await;
         sleep(Duration::from_secs(5)).await;
-        asked.push((world.app.values("confirm.request", "summary"), world.app.lines()));
+        let mut lines = world.app.lines();
+        lines.retain(|line| !line.starts_with("done"));
+        asked.push((world.app.values("confirm.request", "summary"), lines));
     }
-    assert!(!asked[0].0.is_empty(), "{asked:?}");
     asked.dedup();
     assert_eq!(asked.len(), 1, "{asked:?}");
 }

@@ -22,8 +22,8 @@ use crate::obstacles::{ANOTHER_WAY, Obstacle};
 use crate::settings::Settings;
 use crate::story::Ended;
 use crate::testing::{World, frame_at, screen, settings};
+use crate::waits::NOT_HERE;
 
-const NOT_HERE: &str = "FOR THE RED ROUND";
 const CLICK: &str = "click 10 10\n";
 const DONE: &str = "done \"it is open\"\n";
 

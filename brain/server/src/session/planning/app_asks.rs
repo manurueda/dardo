@@ -4,7 +4,7 @@
 use std::rc::Rc;
 
 use dardo_kernel::job::unless;
-use dardo_live::is_meant;
+use dardo_live::{after_the_end, is_meant};
 use tokio::task::spawn_local;
 use tokio::time::sleep;
 
@@ -17,6 +17,8 @@ impl Planning {
     /// turn until whoever calls this waits for something.
     pub(super) fn looks_after(self: &Rc<Self>, task: u64, about: String) {
         let planning = self.clone();
+        // The app forgets that with the end of the task.
+        let there = planning.place.client.reported.works_in();
         spawn_local(async move {
             let client = &planning.place.client;
             // Its last words can be one, too: a card.
@@ -27,11 +29,12 @@ impl Planning {
                 // It is on the picture of whoever works there.
                 && !planning.place.floor.is_busy()
             {
-                planning.goes_on(task, asks);
+                planning.goes_on(task, after_the_end(&asks, there.as_deref()));
             }
         });
     }
 
+    /// `asks`: what the model hears of it.
     fn goes_on(self: &Rc<Self>, task: u64, asks: String) {
         let wanted = Wanted {
             asks: Some(asks),

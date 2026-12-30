@@ -21,7 +21,8 @@ pub struct Wanted {
     pub trace: Trace,
     /// What was done for it already and did not work, for the model.
     pub tried: Option<String>,
-    /// It was done, and since then an app asks this: a model goes on with that.
+    /// It was done, and since then an app asks something: what the model hears of
+    /// that, which goes on with it.
     pub asks: Option<String>,
     /// It goes on with a request of theirs, and this may be paid already. `None`: it is a new one.
     pub open: Option<Open>,

@@ -1,6 +1,7 @@
 //! What a line that ran means for the run.
 
 use std::rc::Rc;
+use std::time::Duration;
 
 use dardo_kernel::Frame;
 use dardo_lines::drawing::Shape;
@@ -26,6 +27,7 @@ impl Runner {
             Verb::Note(words) => tasks.note(tasks.active().map(|task| task.id), words),
             Verb::Task(change) => self.story.tell(self.change_tasks(change)),
             Verb::Repeat(_) => self.story.tell("nothing goes on by itself from here"),
+            Verb::Wait(ms) => self.turned.borrow_mut().waited += Duration::from_millis(*ms),
             // A link names a page, not the browser or mail app that shows it.
             Verb::Open { name, .. } => {
                 let app = (!links::is_link(name)).then(|| ran.opened.unwrap_or_else(|| name.clone()));
