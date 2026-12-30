@@ -63,7 +63,7 @@
       "of": "https://docs.orq.ai/reference/errors.md",
       "status": 402,
       "body": { "code": "quota_exceeded", "message": "The workspace has used what it may." },
-      "trouble": "NoMoney"
+      "trouble": "NoMore"
     },
     {
       "of": "https://docs.orq.ai/ai-gateway/features/rate-limits.md",

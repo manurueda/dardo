@@ -87,7 +87,7 @@
       "status": 403,
       "body": { "error": { "message": "Country, region, or territory not supported" } },
       "trouble": null,
-      "told": ""
+      "told": "The model failed: HTTP 403"
     },
     {
       "of": "https://docs.coreweave.com/support/error-lookup.md",

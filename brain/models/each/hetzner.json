@@ -88,7 +88,7 @@
       "status": 413,
       "body": "LLM request body exceeded the buffer limit",
       "trouble": null,
-      "told": ""
+      "told": "The model failed: HTTP 413"
     }
   ],
   "not_found": [

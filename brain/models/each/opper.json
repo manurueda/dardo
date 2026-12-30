@@ -64,12 +64,6 @@
       "trouble": "BadKey"
     },
     {
-      "of": "live 30 December",
-      "status": 401,
-      "body": { "docs_url": "https://docs.opper.ai/quickstart", "error": "No API key was sent. Send it as \"Authorization: Bearer <key>\".", "mcp_url": "https://api.opper.ai/mcp", "signup_url": "https://opper.ai/sign-up/free" },
-      "trouble": "NoKey"
-    },
-    {
       "of": "https://docs.opper.ai/control-plane/rules/spend.md",
       "status": 402,
       "body": { "error": "organization_budget_exceeded", "limit_usd": 50, "message": "That is all for this month.", "org_uuid": "o1", "period": "month" },

@@ -94,7 +94,7 @@
       "status": 401,
       "body": { "error": { "message": "[ERR_NGROK_27211] Upstream provider rejected the API key.", "type": "authentication_error", "param": null, "code": "authentication_error", "metadata": { "ngrok_error_code": "ERR_NGROK_27211" } } },
       "trouble": null,
-      "told": ""
+      "told": "The model failed: HTTP 401"
     }
   ],
   "not_found": [

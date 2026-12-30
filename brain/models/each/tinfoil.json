@@ -60,12 +60,6 @@
       "trouble": "BadKey"
     },
     {
-      "of": "live 30 December",
-      "status": 401,
-      "body": { "error": { "message": "You didn't provide an API key.", "type": "invalid_request_error", "param": null, "code": "missing_api_key" } },
-      "trouble": "NoKey"
-    },
-    {
       "of": "https://docs.tinfoil.sh/sdk/error-handling.md",
       "status": 429,
       "body": { "error": { "message": "Spend limit reached for this API key.", "type": "insufficient_quota", "code": "insufficient_quota" } },

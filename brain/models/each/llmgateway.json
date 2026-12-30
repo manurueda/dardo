@@ -65,12 +65,6 @@
       "trouble": "BadKey"
     },
     {
-      "of": "live 30 December",
-      "status": 401,
-      "body": { "error": { "message": "Unauthorized: No API key provided. Expected 'Authorization: Bearer your-api-token' header or 'x-api-key: your-api-token' header", "type": "invalid_request_error", "param": null, "code": "invalid_api_key" } },
-      "trouble": "NoKey"
-    },
-    {
       "of": "https://docs.llmgateway.io/resources/error-handling",
       "status": 401,
       "body": { "error": { "message": "Unauthorized: LLMGateway API key reached its usage limit.", "type": "invalid_request_error", "param": null, "code": "api_key_usage_limit_exceeded" } },

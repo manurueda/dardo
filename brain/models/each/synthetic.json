@@ -20,7 +20,7 @@
         { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
       ],
       "stream": true,
-      "max_tokens": 4096,
+      "max_tokens": 6144,
       "stream_options": { "include_usage": true },
       "reasoning_effort": "low"
     },
@@ -48,15 +48,7 @@
     "offers": ["syn:small:vision"],
     "leaves_out": ["ours:reads"]
   },
-  "refuses": [
-    { "of": "live 30 December", "status": 401, "body": { "error": "Invalid API Key." }, "trouble": "BadKey" },
-    {
-      "of": "live 30 December",
-      "status": 401,
-      "body": { "error": "Authorization header required." },
-      "trouble": "NoKey"
-    }
-  ],
+  "refuses": [{ "of": "live 30 December", "status": 401, "body": { "error": "Invalid API Key." }, "trouble": "BadKey" }],
   "not_found": [
     "where its models write their thoughts: its pages do not say it",
     "which way Inkling points",

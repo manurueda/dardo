@@ -20,7 +20,7 @@
         { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
       ],
       "stream": true,
-      "max_completion_tokens": 4096,
+      "max_completion_tokens": 6144,
       "temperature": 0.2
     },
     "never": ["max_tokens"],

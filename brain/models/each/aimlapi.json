@@ -63,12 +63,6 @@
       "trouble": "BadKey"
     },
     {
-      "of": "live 30 December",
-      "status": 401,
-      "body": { "title": "Unauthorized", "status": 401, "message": "This request requires a valid API key. You can create a new API key on the API keys page: https://aimlapi.com/app/keys", "instance": "/v1/chat/completions", "requestId": "r1", "timestamp": "2026-12-30T07:00:00.000Z", "error": { "message": "This request requires a valid API key. You can create a new API key on the API keys page: https://aimlapi.com/app/keys", "type": "authentication_error", "code": "auth.invalid_api_key", "request_id": "r1", "next_step": "Create one and send it.", "name": "UnauthorizedException", "data": { "code": "auth.invalid_api_key" } }, "code": "auth.invalid_api_key", "next_step": "Create one and send it." },
-      "trouble": "NoKey"
-    },
-    {
       "of": "https://docs.aimlapi.com/errors-and-messages/errors-with-status-code-4xx.md",
       "status": 403,
       "body": { "message": "You've run out of credits. Please top up your balance or update your payment method.", "path": "/v1/chat/completions", "requestId": "r1", "statusCode": 403, "timestamp": "2026-12-30T07:00:00.000Z" },

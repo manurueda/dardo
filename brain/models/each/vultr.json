@@ -62,12 +62,6 @@
       "trouble": "BadKey"
     },
     {
-      "of": "live 30 December",
-      "status": 401,
-      "body": { "error": { "code": 401, "message": "No API key provided", "type": "auth_error", "metadata": { "error_type": "authentication" } } },
-      "trouble": "NoKey"
-    },
-    {
       "of": "https://api.vultrinference.com/docs/concepts/errors",
       "status": 404,
       "body": { "error": { "code": 404, "message": "No such model", "type": "not_found_error", "metadata": { "error_type": "not_found" } } },

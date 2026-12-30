@@ -23,7 +23,7 @@
         { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
       ],
       "stream": true,
-      "max_completion_tokens": 4096,
+      "max_completion_tokens": 6144,
       "stream_options": { "include_usage": true },
       "reasoning_effort": "low"
     },
@@ -64,12 +64,6 @@
       "trouble": "BadKey"
     },
     {
-      "of": "live 30 December",
-      "status": 401,
-      "body": { "error": { "message": "Missing authorization header", "type": "missing_auth_header", "param": null, "code": null } },
-      "trouble": "NoKey"
-    },
-    {
       "of": "https://github.com/nearai/cloud-api/blob/main/crates/api/src/middleware/authorize.rs",
       "status": 402,
       "body": { "error": { "message": "No credits available.", "type": "no_credits", "param": null, "code": null } },
@@ -80,6 +74,12 @@
       "status": 402,
       "body": { "error": { "message": "API key spend limit exceeded.", "type": "api_key_limit_exceeded", "param": null, "code": null } },
       "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/nearai/cloud-api/blob/main/crates/api/src/middleware/authorize.rs",
+      "status": 400,
+      "body": { "error": { "message": "This request needs more context than this model allows for your organization (limit: 1000 tokens).", "type": "invalid_request_error", "param": null, "code": "context_length_exceeded" } },
+      "trouble": "NoRoom"
     },
     {
       "of": "https://github.com/nearai/cloud-api/blob/main/crates/services/src/completions/mod.rs",
@@ -95,7 +95,7 @@
     },
     {
       "of": "https://github.com/nearai/cloud-api/blob/main/crates/services/src/completions/mod.rs",
-      "status": 503,
+      "status": 429,
       "body": { "error": { "message": "All inference backends are overloaded.", "type": "service_overloaded", "param": null, "code": null } },
       "trouble": "Busy"
     },

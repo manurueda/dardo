@@ -116,7 +116,7 @@
     {
       "of": "https://docs.merge.dev/merge-gateway/streaming.md",
       "status": 200,
-      "body": ["event: response.error", { "error": { "type": "service_unavailable", "message": "The one behind it broke off.", "status_code": "503", "source": "vendor" } }, "data: [DONE]"],
+      "body": ["event: response.error", { "error": { "type": "provider_error", "message": "The one behind it broke off.", "status_code": "503", "source": "provider" } }, "data: [DONE]"],
       "trouble": "Busy"
     }
   ],

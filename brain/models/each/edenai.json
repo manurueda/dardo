@@ -55,8 +55,7 @@
       "status": 401,
       "body": { "detail": "Invalid API key. Eden AI API keys start with \"sk-eden-\": create one in your Eden AI dashboard and use it instead." },
       "trouble": "BadKey"
-    },
-    { "of": "live 30 December", "status": 403, "body": { "detail": "Not authenticated" }, "trouble": "NoKey" }
+    }
   ],
   "not_found": [
     "how much was used: its page on streams says nothing of it",

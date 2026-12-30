@@ -21,7 +21,7 @@
         { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
       ],
       "stream": true,
-      "max_tokens": 4096
+      "max_tokens": 6144
     },
     "picture": "/messages/1/content/0/image_url/url"
   },
@@ -50,12 +50,6 @@
       "status": 403,
       "body": { "success": false, "error": "Invalid API Key", "errorType": "GenericPermissionDeniedError" },
       "trouble": "BadKey"
-    },
-    {
-      "of": "live 30 December",
-      "status": 403,
-      "body": { "success": false, "error": "User not logged in", "errorType": "GenericPermissionDeniedError" },
-      "trouble": "NoKey"
     }
   ],
   "not_found": [
