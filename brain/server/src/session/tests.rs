@@ -429,11 +429,8 @@ async fn a_no_that_is_said_with_the_keys_held_is_heard_at_once() {
     world.say("input.audio.end", json!({})).await;
     sleep(Duration::from_secs(1)).await;
     assert_eq!(world.states(), ["active", "stopped"]);
-    assert_eq!(
-        world.app.values("error", "code"),
-        ["stopped"],
-        "and not that it is busy"
-    );
+    assert_eq!(world.app.values("say", "text"), ["You said no."]);
+    assert!(world.app.heard("error").is_empty(), "and not that it is busy");
     assert!(world.app.lines().is_empty());
 }
 
