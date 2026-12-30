@@ -43,20 +43,20 @@
     {
       "of": "live 30 December",
       "status": 401,
-      "body": { "error": { "type": "authentication_error", "code": "401002", "message": "The API Key does not exist or signature verification failed. Please check whether the API Key is correct.", "source": "gateway", "request_id": "1" } },
+      "body": { "error": { "type": "authentication_error", "code": "401002", "message": "The API Key does not exist or signature verification failed. Please check whether the API Key is correct.", "message_zh": "密钥不对", "source": "gateway", "request_id": "1" } },
       "trouble": "BadKey"
     },
     {
       "of": "live 30 December",
       "status": 401,
-      "body": { "error": { "type": "authentication_error", "code": "401002", "message": "The API Key does not exist or signature verification failed. Please check whether the API Key is correct.", "source": "gateway", "request_id": "1" } },
+      "body": { "error": { "type": "authentication_error", "code": "401002", "message": "The API Key does not exist or signature verification failed. Please check whether the API Key is correct.", "message_zh": "密钥不对", "source": "gateway", "request_id": "1" } },
       "asked": "list",
       "trouble": "BadKey"
     },
     {
       "of": "live 30 December",
       "status": 401,
-      "body": { "error": { "type": "authentication_error", "code": "401001", "message": "Authentication information is missing or the authentication method is not recognized.", "source": "gateway", "request_id": "1" } },
+      "body": { "error": { "type": "authentication_error", "code": "401001", "message": "Authentication information is missing or the authentication method is not recognized.", "message_zh": "密钥不对", "source": "gateway", "request_id": "1" } },
       "asked": "list without a key",
       "trouble": "NoKey"
     }
