@@ -12,7 +12,7 @@ use super::arrows::{Arrow, arrow};
 use super::button::{Button, has_keyboard};
 use super::dart;
 use super::faces::{Face, On, State};
-use super::included::{self, Included, read};
+use super::included::{self, read};
 use super::look::{CHOSEN, TOUCHED};
 use super::mirror::{right, seen};
 use super::plates::{draw_plate, edged};
@@ -119,14 +119,16 @@ impl Places {
                 place: Some(place.clone()),
                 ..On::default()
             });
-            card.setAccessibilityLabel(Some(&NSString::from_str(&place.heard)));
+            let heard = NSString::from_str(&place.heard);
+            card.setToolTip(is_cut(place).then_some(&*heard));
+            card.setAccessibilityLabel(Some(&heard));
         }
         self.place();
     }
 
     /// The first one stands where one begins to read.
     pub fn place(&self) {
-        let wide = self.size().width;
+        let wide = self.intrinsicContentSize().width;
         for (place, card) in self.all().iter().enumerate() {
             let left = place as f64 * (CARD.width + APART);
             card.setFrame(seen(self, wide, area(left, AROUND, CARD.width, CARD.height)));
@@ -193,36 +195,53 @@ pub fn draw(place: &Place, whole: NSRect, state: State) {
         edged(whole, outline);
     }
     let line = |down: f64, setting: Setting| area(x + PAD, y + down, whole.size.width - 2.0 * PAD, setting.pitch());
-    let name = Setting::of(Style::Body).weighing(Weight::Medium);
-    name.write(&place.name, line(NAME, name), state.theme);
+    named().write(&place.name, line(NAME, named()), state.theme);
     draw_does(place, line(DOES, Setting::of(Style::Pale)), state);
 }
 
 /// A key among them is as high as a line.
 fn draw_does(place: &Place, line: NSRect, state: State) {
     let words = Setting::of(Style::Pale);
-    let mut room = line;
-    let mut take = |wide: f64| {
-        room.origin.x += wide;
-        room.size.width -= wide;
-        room
+    let from = |left: f64| {
+        area(
+            line.min().x + left,
+            line.min().y,
+            line.size.width - left,
+            line.size.height,
+        )
     };
-    let [before, after] = place.does.each_ref().map(|part| part.trim());
-    words.write(before, take(0.0), state.theme);
-    let Some(key) = &place.key else { return };
-    let there = take(if before.is_empty() {
+    let [before, after] = &place.does;
+    words.write(before, line, state.theme);
+    let Some(keys) = &place.key else { return };
+    let [key, then, _] = laid(place);
+    let above = (line.size.height - SIGN.high) / 2.0;
+    let there = area(from(key).min().x, line.min().y + above, SIGN.width(keys), SIGN.high);
+    upright(there, || {
+        SIGN.draw(keys, there.origin, state.theme.is_dark, state.theme.is_strong)
+    });
+    words.write(after, from(then), state.theme);
+}
+
+/// Of the second line, from its beginning: where the key stands, where the words after it do, and where all of it ends.
+fn laid(place: &Place) -> [f64; 3] {
+    let words = Setting::of(Style::Pale);
+    let [before, after] = &place.does;
+    let key = if before.is_empty() {
         0.0
     } else {
         words.width(before) + GAP
-    });
-    let key_area = area(
-        there.min().x,
-        there.mid().y - SIGN.high / 2.0,
-        SIGN.width(key),
-        SIGN.high,
-    );
-    upright(key_area, || {
-        SIGN.draw(key, key_area.origin, state.theme.is_dark, state.theme.is_strong);
-    });
-    words.write(after, take(key_area.size.width + GAP), state.theme);
+    };
+    let Some(keys) = &place.key else { return [key; 3] };
+    let then = key + SIGN.width(keys) + GAP;
+    [key, then, then + words.width(after)]
+}
+
+fn named() -> Setting {
+    Setting::of(Style::Body).weighing(Weight::Medium)
+}
+
+/// Whether there is no room for all of its words.
+fn is_cut(place: &Place) -> bool {
+    let [.., end] = laid(place);
+    named().width(&place.name).max(end) > CARD.width - 2.0 * PAD
 }

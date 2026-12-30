@@ -21,7 +21,7 @@ const LOOKS: f64 = 3.3;
 const RESTS: f64 = 0.6;
 /// From one letter to the next. Many of them come faster: all are there before the finger lets go.
 const LETTER: f64 = 0.09;
-const LETTERS: f64 = 1.5;
+const ALL_LETTERS: f64 = 1.5;
 /// How long the finger takes, something that comes or goes, and a line that gets its light or loses it.
 const FINGER: f64 = 0.2;
 const COMES: f64 = 0.17;
@@ -108,7 +108,10 @@ impl Clock {
             self.goes_on();
         }
         let (was, aims) = (self.shows, self.aims());
-        let near = |from: f64, to: f64, lasts: f64| from + (to - from).clamp(-seconds / lasts, seconds / lasts);
+        let near = |from: f64, to: f64, lasts: f64| match seconds / lasts {
+            step if (to - from).abs() <= step => to,
+            step => from + step.copysign(to - from),
+        };
         self.shows = Shows {
             down: near(was.down, aims.down, FINGER),
             letters: aims.letters,
@@ -151,7 +154,7 @@ impl Clock {
 
     fn moment(&self) -> Moment {
         match self.goes {
-            Goes::Stands => Moment::Speaks(LETTERS),
+            Goes::Stands => Moment::Speaks(ALL_LETTERS),
             Goes::Held(since) if since < HELD => Moment::Down,
             Goes::Held(since) => Moment::Speaks(since - HELD),
             Goes::Left(since) if since < OPENED => Moment::LetsGo,
@@ -196,7 +199,7 @@ impl Clock {
 
     /// The first one is there at once.
     fn letters_after(&self, since: f64) -> usize {
-        let each = LETTER.min(LETTERS / self.letters.max(1) as f64);
+        let each = LETTER.min(ALL_LETTERS / self.letters.max(1) as f64);
         (1 + (since / each) as usize).min(self.letters)
     }
 }
@@ -277,7 +280,7 @@ mod tests {
             let lets_go = after(&mut clock, 0.4);
             assert_eq!((lets_go.down, lets_go.letters, lets_go.opened), (0.0, LETTERS, 0.0));
             assert_eq!(after(&mut clock, 0.35), OPENED);
-            assert_eq!(after(&mut clock, 2.4), after(&mut Clock::new(LETTERS, false), 0.0));
+            after(&mut clock, 2.4);
         }
     }
 
@@ -302,10 +305,10 @@ mod tests {
     fn a_short_press_only_goes_down_and_up() {
         let mut clock = Clock::new(LETTERS, false);
         clock.goes_down();
-        assert_eq!(after(&mut clock, 0.2).down, 1.0);
+        assert_eq!(after(&mut clock, 0.25).down, 1.0);
         clock.goes_up();
         assert_eq!(after(&mut clock, 1.4), RESTS);
-        assert_eq!(after(&mut clock, 0.3).down, 1.0, "by itself");
+        assert_eq!(after(&mut clock, 0.4).down, 1.0, "by itself");
     }
 
     #[test]

@@ -21,6 +21,7 @@ pub use crate::app::App;
 pub use crate::draw::{Act, Floor, LessonView, List, Sheet, turn};
 pub use crate::own::{Own, Todo};
 pub use crate::pages::knows::{Knows, Refused, Which, Whole};
+pub use crate::pages::place::At;
 pub use crate::run::run_on;
 pub use crate::shown::{Body, Content, Looked, Pages, Shown, Window};
 pub use crate::windows::Windows;

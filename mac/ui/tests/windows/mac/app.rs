@@ -21,16 +21,16 @@ use tokio::sync::mpsc::error::TryRecvError;
 
 use super::stage::{Mac, Stage};
 
-const ESC: u16 = 53;
+pub const ESC: u16 = 53;
 const RETURN: u16 = 36;
 const DOWN: u16 = 125;
 const UP: u16 = 126;
 
-fn key(code: u16, modifiers: NSEventModifierFlags) -> Retained<NSEvent> {
+pub fn key(code: u16, modifiers: NSEventModifierFlags) -> Retained<NSEvent> {
     event(NSEventType::KeyDown, code, modifiers)
 }
 
-fn event(kind: NSEventType, code: u16, modifiers: NSEventModifierFlags) -> Retained<NSEvent> {
+pub fn event(kind: NSEventType, code: u16, modifiers: NSEventModifierFlags) -> Retained<NSEvent> {
     let writes = NSString::from_str(if code == RETURN { "\r" } else { "" });
     let event = NSEvent::keyEventWithType_location_modifierFlags_timestamp_windowNumber_context_characters_charactersIgnoringModifiers_isARepeat_keyCode(
         kind, NSPoint::ZERO, modifiers, 0.0, 0, None, &writes, &writes, false, code,

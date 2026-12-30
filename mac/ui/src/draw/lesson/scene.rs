@@ -4,14 +4,14 @@
 use dardo_stage::lettering::Letters;
 use dardo_stage::shapes::{area, blend, capsule, faded, fill, plate, scaled, shadowed};
 use objc2::rc::Retained;
-use objc2_app_kit::{NSBezierPath, NSFont, NSFontWeightRegular, NSFontWeightSemibold, NSGraphicsContext, NSImage};
+use objc2_app_kit::{NSBezierPath, NSFont, NSFontWeightRegular, NSFontWeightSemibold, NSImage};
 use objc2_foundation::{NSPoint, NSRect, NSSize};
 
 use super::board;
 use super::clock::Shows;
 use super::line::{Line, ours};
 use crate::draw::dart;
-use crate::draw::included::{self, Included, read};
+use crate::draw::included::{self, read};
 use crate::draw::look::{BLACK, Shade, both};
 use crate::draw::mirror::draw_from;
 use crate::page::Lesson;

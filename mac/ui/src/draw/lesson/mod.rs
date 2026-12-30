@@ -142,6 +142,10 @@ impl LessonView {
         if self.ivars().lesson.borrow().as_ref() == Some(lesson) {
             return;
         }
+        // What has no room is read whole under the pointer.
+        let is_cut = lesson.steps.iter().any(|step| stepped().width(step) > WIDE);
+        let steps = NSString::from_str(&lesson.steps.join(", "));
+        self.setToolTip(is_cut.then_some(&*steps));
         let says = letter_by_letter(&lesson.says);
         self.ivars().clock.replace(Clock::new(says.len(), is_still()));
         self.ivars().says.replace(says);
@@ -269,9 +273,14 @@ fn draw_step(words: &str, share: f64, at: NSPoint, theme: Theme) {
         blend(&line(WIDE * eased(share)), &lit()[..3], 0.0);
     }
     let ink = if share > 0.0 { INK } else { PALE };
-    let setting = Setting::of(Style::Body).weighing(Weight::Medium).inked(ink);
     let [down, high] = WORD;
-    setting.write(words, area(at.x, at.y + down, WIDE, high), theme);
+    stepped()
+        .inked(ink)
+        .write(words, area(at.x, at.y + down, WIDE, high), theme);
+}
+
+fn stepped() -> Setting {
+    Setting::of(Style::Body).weighing(Weight::Medium)
 }
 
 /// What there is of these words after each of their letters, with all that goes along with it.

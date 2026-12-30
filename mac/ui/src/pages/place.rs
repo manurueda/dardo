@@ -50,7 +50,7 @@ pub fn question(all: &Texts) -> Page {
     let card = |scene, name: &str, does: [&str; 2], key, heard: &str| Place {
         scene,
         name: name.into(),
-        does: does.map(String::from),
+        does: does.map(|part| part.trim().into()),
         key,
         heard: format!("{name}, {heard}"),
     };
@@ -93,7 +93,7 @@ pub fn key(all: &Texts) -> Page {
     let modifiers = [Modifier::Shift, Modifier::Control, Modifier::Option, Modifier::Command];
     let drawn = Lesson {
         caps: modifiers.map(|modifier| modifier.cap(all)),
-        says: all.writing.quoted(all.learn.apps.open_an_app.says),
+        says: opens_notes(all),
         opens: [texts.notes, texts.note_shopping, texts.note_call].map(String::from),
         steps: [texts.hold, texts.speak, texts.let_go].map(String::from),
     };
@@ -107,9 +107,16 @@ pub fn key(all: &Texts) -> Page {
     .into()
 }
 
+/// What one says to go to an app is the first of its kind, and there it is Notes.
+fn opens_notes(all: &Texts) -> String {
+    let apps = all.learn.groups.iter().find(|group| group.name == "apps");
+    let first = apps.and_then(|apps| apps.things.first());
+    first.map_or_else(String::new, |thing| thing.quoted(&all.writing))
+}
+
 #[cfg(test)]
 mod tests {
-    use dardo_language::ENGLISH;
+    use dardo_language::{ENGLISH, Written};
 
     use super::*;
     use crate::page::Kind;
@@ -204,7 +211,22 @@ mod tests {
             heard,
             ["At home, Always listening", "Around people, Hold Control to talk"]
         );
-        assert_eq!(places[1].does, ["Hold ", " to talk"]);
+        assert_eq!(places[1].does, ["Hold", "to talk"]);
         assert_eq!(key(ENGLISH).0[1].controls[0].name, "Hold Control, speak, let go");
+    }
+
+    #[test]
+    fn what_they_say_opens_the_window_that_comes() {
+        for (code, says, opens) in [("en", "“Open Notes”", "Notes"), ("es", "«Abre Notas»", "Notas")] {
+            let page = key(Written::of(code).unwrap().texts());
+            let Kind::Lesson(lesson) = &page.0[1].controls[0].kind else {
+                panic!("there is a drawing");
+            };
+            assert_eq!((&*lesson.says, &*lesson.opens[0]), (says, opens));
+            assert_eq!(
+                lesson.caps.each_ref().map(|cap| &*cap.name),
+                ["shift", "control", "option", "command"]
+            );
+        }
     }
 }

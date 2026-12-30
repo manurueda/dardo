@@ -76,13 +76,7 @@ fn draw_letters(letters: &str, left: f64, row: f64) {
     for (place, letter) in letters.chars().enumerate() {
         let key = key(left + place as f64 * NEXT, row, HIGH);
         draw_key(key);
-        let line = Line {
-            words: &letter.to_string(),
-            points: LETTER,
-            font: ours,
-            ink: NAMES,
-        };
-        line.center_in(key);
+        printed(&letter.to_string(), LETTER, NAMES).center_in(key);
     }
 }
 
@@ -92,19 +86,20 @@ fn draw_named(cap: &Cap, has_sign: bool, key: NSRect) {
 }
 
 fn print(cap: &Cap, has_sign: bool, key: NSRect, ink: Shade) {
-    let line = |words: &str, [points, down, high]: [f64; 3], put: fn(&Line, NSRect)| {
-        let room = area(key.min().x + PAD, key.min().y + down, key.size.width - 2.0 * PAD, high);
-        let line = Line {
-            words,
-            points,
-            font: ours,
-            ink,
-        };
-        put(&line, room);
-    };
-    line(&cap.name, NAME, Line::begin_in);
+    let [left, wide] = [key.min().x + PAD, key.size.width - 2.0 * PAD];
+    let room = |[_, down, high]: [f64; 3]| area(left, key.min().y + down, wide, high);
+    printed(&cap.name, NAME[0], ink).begin_in(room(NAME));
     if let Some(sign) = cap.sign.filter(|_| has_sign) {
-        line(&sign.to_string(), SIGN, Line::end_in);
+        printed(&sign.to_string(), SIGN[0], ink).end_in(room(SIGN));
+    }
+}
+
+fn printed(words: &str, points: f64, ink: Shade) -> Line<'_> {
+    Line {
+        words,
+        points,
+        font: ours,
+        ink,
     }
 }
 

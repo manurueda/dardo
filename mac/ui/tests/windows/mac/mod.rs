@@ -7,6 +7,7 @@ mod look;
 mod minds;
 mod mirror;
 mod pages;
+mod place;
 mod run;
 mod seconds;
 mod sheet;
@@ -94,6 +95,13 @@ const TESTS: &[Test] = tests! {
         a_page_that_no_browser_opens_is_named_there
         a_model_is_taken_from_a_menu
         each_state_fits_in_every_language_and_is_heard;
+    place:
+        somebody_new_says_where_they_use_it
+        the_arrows_go_from_card_to_card_and_return_takes_one
+        esc_goes_back_to_the_question
+        the_drawing_follows_their_own_key
+        the_cards_change_places_and_the_keyboard_does_not
+        both_pages_are_as_high_in_every_language;
     knows:
         a_card_opens_from_its_tile_and_esc_leads_back
         return_keeps_a_card_and_with_shift_it_is_another_line
