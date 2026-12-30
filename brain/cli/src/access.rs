@@ -662,13 +662,14 @@ mod tests {
 
     #[tokio::test]
     async fn a_server_of_the_users_has_to_list_a_model() {
-        let is_away = "which is not serving any model at URL. Start it (vllm serve <model>) and load a model.";
+        let is_away = "which is not serving any model at URL. Start it (vllm serve <model> --host 127.0.0.1) and load a \
+                       model.";
         for (answer, said, lacks) in [
             (Some(Answer::ok(MODELS)), "reachable at URL (1 model)", ""),
             (
                 Some(Answer::ok(r#"{"data": []}"#)),
                 "reachable at URL (no model)",
-                "which has no model at URL. To get one that takes pictures, type vllm serve <model>.",
+                "which has no model at URL. To get one that takes pictures, type vllm serve <model> --host 127.0.0.1.",
             ),
             (None, "not running (URL)", is_away),
         ] {
