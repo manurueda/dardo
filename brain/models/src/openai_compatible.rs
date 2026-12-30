@@ -333,7 +333,7 @@ pub fn space_of(model: &str) -> Space {
             r"glm-?(4[.p-][156]|5)v",
             r"lfm-?(2[.p-]5|3)-(vl|omni)",
             r"step-?3[.p-]7",
-            r"hy-?4",
+            r"hy-?4(\.\d+)?",
             r"mimo-v2[.p-][56]",
             r"ling-?3[.p-][02]",
             r"nemotron-?3[.p-]5-super-vl",
