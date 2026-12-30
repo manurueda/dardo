@@ -338,6 +338,104 @@ mod tests {
             (405, "Method Not Allowed", Meant::Address),
             (529, "Overloaded (overloaded_error)", Meant::Busy),
             (502, "<html>Bad Gateway</html>", Meant::Busy),
+            // Kimi, whose word behind it is no help, Z.ai, Alibaba and ByteDance.
+            (
+                400,
+                "Your request exceeded model token limit: 1000 (invalid_authentication_error)",
+                Meant::Room,
+            ),
+            (400, "Input token length too long", Meant::Room),
+            (400, "Prompt too long (1261)", Meant::Room),
+            (400, "Range of input length should be [1, 1000]", Meant::Room),
+            (
+                400,
+                "Total tokens of image and text exceed max message tokens. (OutofContextError)",
+                Meant::Room,
+            ),
+            // ByteDance, Alibaba, and Sarvam of a seat with a budget of its own.
+            (
+                403,
+                "The request failed because your account has an overdue balance. (AccountOverdueError)",
+                Meant::Money,
+            ),
+            (
+                429,
+                "Your account [1] has exhausted its free trial quota for the [m] model. (QuotaExceeded)",
+                Meant::Money,
+            ),
+            (
+                403,
+                "The free tier of the model has been exhausted. (AllocationQuota.FreeTierOnly)",
+                Meant::Money,
+            ),
+            (
+                429,
+                "No more for this seat. (seat_budget_exhausted_error)",
+                Meant::Money,
+            ),
+            // Alibaba and Interfaze have another meaning for that word.
+            (
+                429,
+                "Allocated quota exceeded, please increase your quota limit. (insufficient_quota)",
+                Meant::Limit,
+            ),
+            (
+                401,
+                "The API key provided is not valid (insufficient_quota)",
+                Meant::Key,
+            ),
+            // The key is good, and that model is not for it: Kimi, Perplexity, Alibaba, MiniMax, Z.ai and OrcaRouter.
+            (
+                403,
+                "model \"m\" is not allowed by the model access policy bound to this API key",
+                Meant::Model,
+            ),
+            (
+                403,
+                "This API key is not allowed to access non-ZDR models.",
+                Meant::Model,
+            ),
+            (
+                403,
+                "Your organization's API access settings do not allow the model `m`.",
+                Meant::Model,
+            ),
+            (402, "The model 'm' requires usage tier 2 or higher.", Meant::Model),
+            (
+                403,
+                "Access to model denied. Please make sure you are eligible for using the model.",
+                Meant::Model,
+            ),
+            (403, "Model access denied.", Meant::Model),
+            (400, "your current token plan not support model (2061)", Meant::Model),
+            (
+                429,
+                "Your current subscription plan does not yet include access to glm-5.4 (1311)",
+                Meant::Model,
+            ),
+            (403, "This token has no access to model m", Meant::Model),
+            // All that they have is in use, and not all that this user may have.
+            (
+                429,
+                "upstream model is overloaded, please try again later (rate_limit_error)",
+                Meant::Busy,
+            ),
+            (
+                429,
+                "The service is currently unable to handle additional requests due to server overload. (ServerOverloaded)",
+                Meant::Busy,
+            ),
+            (429, "The model is full right now. (model_at_capacity)", Meant::Busy),
+            (
+                429,
+                "The server cluster is currently under high load (2064)",
+                Meant::Busy,
+            ),
+            (
+                400,
+                "The error info is [Unexpected item type in content]",
+                Meant::Pictures,
+            ),
         ] {
             assert_eq!(Meant::of(Some(code), said), Some(meant), "{code} {said}");
         }

@@ -195,6 +195,25 @@ mod tests {
             (r#"{"error": "plain words"}"#, "plain words"),
             (r#"{"code": "slow_down", "error": "too fast"}"#, "too fast (slow_down)"),
             (r#"{"message": "", "type": "overloaded"}"#, "overloaded"),
+            // Perplexity has a number for the code, and Kimi none, and the word is in `type`.
+            (
+                r#"{"error": {"message": "add credits", "type": "insufficient_quota", "code": 401}}"#,
+                "add credits (insufficient_quota)",
+            ),
+            (
+                r#"{"error": {"message": "no more", "type": "exceeded_current_quota_error"}}"#,
+                "no more (exceeded_current_quota_error)",
+            ),
+            (
+                r#"{"error": {"message": "slow down", "code": 1302}}"#,
+                "slow down (1302)",
+            ),
+            // Most call everything so that comes with a 400.
+            (
+                r#"{"error": {"message": "bad", "type": "invalid_request_error", "code": null}}"#,
+                "bad",
+            ),
+            (r#"{"type": "error", "message": "bad"}"#, "bad"),
             ("<html>busy</html>", "<html>busy</html>"),
         ] {
             assert_eq!(error_text(body.as_bytes()), text, "{body}");

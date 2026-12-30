@@ -470,6 +470,7 @@ mod tests {
         let pictures = [1, 2].map(|n| Rc::new(Frame::new(vec![n], 4, 2, n.into())));
         let too_many = r#"{"object": "error", "message": "At most 1 image(s) may be provided in one prompt."}"#;
         let too_heavy = "<html><h1>413 Request Entity Too Large</h1></html>";
+            ("click 640 4", "model_context_window_exceeded", Ending::TooLong),
         for refusal in [Answer::status(400, too_many), Answer::status(413, too_heavy)] {
             let answer = || events(&[text("wait 1")]);
             let server = StubServer::start([refusal, answer(), answer()]);
@@ -847,13 +848,23 @@ mod tests {
                     qwen/qwen3.7-plus Qwen/Qwen3.8-27B ahmadwaqar/holo-3.1:4b-q4 Hcompany/Holo3.1-4B holo3 \
                     Hcompany/Holo4-27B gemma4:e4b google/gemma-4-26b-a4b-it google/gemini-3.1-flash-lite \
                     qwen-3.8-27b @cf/qwen/qwen3.8-27b holo4-35b-a3b meta/muse-ember-1.1 muse-glimmer:12b \
-                    deepseek/deepseek-v4.1-flash-1214 deepseek41-flash-20261214 deepseekv4.1-flash-1214";
+                    deepseek/deepseek-v4.1-flash-1214 deepseek41-flash-20261214 deepseekv4.1-flash-1214 \
+                    seed-2-0-mini-260428 dola-seed-2-1-turbo-260628 doubao-seed-2-0-mini-260428 \
+                    bytedance-seed/seed-2.0-mini qwen-3-8-27b qwen38-27b qwen.qwen3-vl-235b-a22b \
+                    glm-4.6v-flash zai-org/GLM-4.5V glm-5v-turbo MiniMax-M3 minimax/minimax-m3 \
+                    /home/ada/models/Qwen3VL-4B-Instruct-Q4_K_M.gguf qwen3vl-it:4b \
+                    C:\\models\\Qwen3VL-4B-Instruct-Q4_K_M.gguf google_gemma-4-E4B-it-Q4_K_M.gguf \
+                    Qwen_Qwen3-VL-4B-Instruct-Q4_K_M.gguf Qwen/Qwen4-35B-A3B qwen4-max step-3.7-flash \
+                    stepfun/step-3.7-flash tencent/hy4-flash xiaomi/mimo-v2.6-flash inclusionai/ling-3.2-flash \
+                    LiquidAI/LFM2.5-VL-3B lfm3-vl-2b";
         for model in grid.split_whitespace() {
             assert_eq!(space_of(model), Space::Norm1000, "{model}");
         }
-        for model in "qwen2.5vl:7b qwen3:4b qwen3.50-fake qwen4 holo1.5:7b holonet gemma3:4b openai/gpt-5 qwen3.5/other"
-            .split_whitespace()
-        {
+        let pixels = "qwen2.5vl:7b qwen3:4b qwen3.50-fake qwen40 holo1.5:7b holonet gemma3:4b openai/gpt-5 \
+                      qwen3.5/other C:\\qwen3.5\\other.gguf qwen3-8b qwen3-80b seedream-5-0-260128 \
+                      bytedance-seed/ui-tars-1.5-7b kimi-k3.2-flash glm-5.3-flash glm-4.5-air \
+                      MiniMax-M3.1-Flash minimax-m3-1-flash";
+        for model in pixels.split_whitespace() {
             assert_eq!(space_of(model), Space::Pixels, "{model}");
         }
     }
