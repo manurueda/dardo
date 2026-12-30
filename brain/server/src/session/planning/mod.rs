@@ -55,8 +55,14 @@ fn already(done: &Effects, is_open: bool) -> String {
     };
     let says = [
         (Effect::Pays, paid),
-        (Effect::Sends, " Something went out for it already: look what, before you send anything."),
-        (Effect::Deletes, " Something was deleted for it already: look what, before you delete anything."),
+        (
+            Effect::Sends,
+            " Something went out for it already: look what, before you send anything.",
+        ),
+        (
+            Effect::Deletes,
+            " Something was deleted for it already: look what, before you delete anything.",
+        ),
     ];
     let of_this = says.into_iter().filter(|(effect, _)| done.contains(effect));
     of_this.map(|(_, says)| says).collect()
@@ -264,8 +270,11 @@ impl Planning {
             self.leaves_to(&asked, |it| it == task || !is_new);
         });
         let done = if is_pressed { asked.is_pressed() } else { Effects::new() };
-        self.hint
-            .replace(wanted.hint.map(|hint| (task, hint + &already(&done, asked.was_pressed()))));
+        self.hint.replace(
+            wanted
+                .hint
+                .map(|hint| (task, hint + &already(&done, asked.was_pressed()))),
+        );
         self.aside.borrow_mut().retain(|it, _| *it != task && is_new);
         self.asked.replace(Rc::downgrade(&asked));
         let turn = Rc::new(turn);

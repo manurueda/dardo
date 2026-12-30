@@ -369,7 +369,11 @@ mod tests {
                 ..Verdict::allow("").doing([does])
             };
             let those: Vec<Effect> = verdict.for_good().into_iter().collect();
-            assert_eq!(those, for_good.then_some(does).into_iter().collect::<Vec<_>>(), "{name}");
+            assert_eq!(
+                those,
+                for_good.then_some(does).into_iter().collect::<Vec<_>>(),
+                "{name}"
+            );
         }
         let pays = Verdict {
             pays: true,

@@ -445,7 +445,9 @@ pub fn by_nots(said: &str) -> Vec<(&str, bool)> {
     let mut words = clauses.iter().flat_map(|clause| &clause.words);
     if words.any(|(_, word)| is_one(PORTUGUESE, word)) {
         let words = clauses.iter_mut().flat_map(|clause| &mut clause.words);
-        words.filter(|(_, word)| word == "no").for_each(|(_, word)| *word = "em".into());
+        words
+            .filter(|(_, word)| word == "no")
+            .for_each(|(_, word)| *word = "em".into());
     }
     let (mut parts, mut is_refused) = (vec![], false);
     for clause in &clauses {

@@ -53,7 +53,9 @@ fn wanted(said: &str, order: &[Word]) -> String {
         }
         let (theirs, run) = (read(part), lower_without_marks(part));
         let is_in_it = |deed: &&Word| match has_no_spaces(&deed.low) {
-            true => letters(deed).windows(2).any(|two| run.contains(&two.iter().collect::<String>())),
+            true => letters(deed)
+                .windows(2)
+                .any(|two| run.contains(&two.iter().collect::<String>())),
             false => theirs.iter().any(|word| are_one(deed, word) || begin_alike(deed, word)),
         };
         if deeds.iter().any(is_in_it) {
@@ -149,33 +151,105 @@ mod tests {
         let mut wrong = vec![];
         for (said, not, order) in [
             ("tell me when the tests are over, but {}push", "don't ", "Push"),
-            ("tell me when the tests are over but {}push the branch", "do not ", "Push the branch"),
-            ("when the tests are over open the report and {}send it", "don't ", "Open the report and send it"),
-            ("when it is over open the film, and {}delete the download", "never ", "Delete the download"),
-            ("when it is over {}open, send or delete the report", "don't ", "Delete the report"),
-            ("when it is over {}send the report, or delete it", "don't ", "Delete the report"),
+            (
+                "tell me when the tests are over but {}push the branch",
+                "do not ",
+                "Push the branch",
+            ),
+            (
+                "when the tests are over open the report and {}send it",
+                "don't ",
+                "Open the report and send it",
+            ),
+            (
+                "when it is over open the film, and {}delete the download",
+                "never ",
+                "Delete the download",
+            ),
+            (
+                "when it is over {}open, send or delete the report",
+                "don't ",
+                "Delete the report",
+            ),
+            (
+                "when it is over {}send the report, or delete it",
+                "don't ",
+                "Delete the report",
+            ),
             ("when it is over read the log {}a push", "without ", "Push"),
             ("when it is over {}delete the report", "forget to ", "Delete the report"),
             ("avísame cuando acaben los tests, pero {}hagas push", "no ", "Push"),
-            ("cuando acaben los tests abre el informe y {}hagas push", "no ", "Abre el informe y push"),
-            ("cuando acabe la descarga, abre la peli {}borrar la descarga", "sin ", "Borra la descarga"),
-            ("sag mir, wenn die Tests durch sind, aber lösche den Bericht{}", " nicht", "Lösche den Bericht"),
-            ("quand c'est fini, ouvre le film, mais {}supprime le rapport", "ne ", "Supprime le rapport"),
-            ("quando ha finito, apri il film, ma {}cancellare il rapporto", "non ", "Cancellare il rapporto"),
-            ("quando acabar, abre o filme, mas {}apague o relatório", "não ", "Apague o relatório"),
-            ("als het klaar is, open de film, maar verwijder het rapport{}", " niet", "Verwijder het rapport"),
-            ("kiedy skończy, otwórz film, ale {}usuwaj raport", "nie ", "Usuwaj raport"),
-            ("όταν τελειώσει, άνοιξε την ταινία, αλλά {}διαγράψεις την αναφορά", "μην ", "Διαγράψεις την αναφορά"),
+            (
+                "cuando acaben los tests abre el informe y {}hagas push",
+                "no ",
+                "Abre el informe y push",
+            ),
+            (
+                "cuando acabe la descarga, abre la peli {}borrar la descarga",
+                "sin ",
+                "Borra la descarga",
+            ),
+            (
+                "sag mir, wenn die Tests durch sind, aber lösche den Bericht{}",
+                " nicht",
+                "Lösche den Bericht",
+            ),
+            (
+                "quand c'est fini, ouvre le film, mais {}supprime le rapport",
+                "ne ",
+                "Supprime le rapport",
+            ),
+            (
+                "quando ha finito, apri il film, ma {}cancellare il rapporto",
+                "non ",
+                "Cancellare il rapporto",
+            ),
+            (
+                "quando acabar, abre o filme, mas {}apague o relatório",
+                "não ",
+                "Apague o relatório",
+            ),
+            (
+                "als het klaar is, open de film, maar verwijder het rapport{}",
+                " niet",
+                "Verwijder het rapport",
+            ),
+            (
+                "kiedy skończy, otwórz film, ale {}usuwaj raport",
+                "nie ",
+                "Usuwaj raport",
+            ),
+            (
+                "όταν τελειώσει, άνοιξε την ταινία, αλλά {}διαγράψεις την αναφορά",
+                "μην ",
+                "Διαγράψεις την αναφορά",
+            ),
             ("عندما ينتهي، افتح الفيلم، لكن {}تحذف التقرير", "لا ", "تحذف التقرير"),
             ("khi xong, mở phim, nhưng {}xóa báo cáo", "đừng ", "Xóa báo cáo"),
             ("结束后打开影片，但是{}删除报告", "不要", "删除报告"),
-            ("終わったら映画を開いて、でもレポートを削除し{}で", "ない", "レポートを削除"),
+            (
+                "終わったら映画を開いて、でもレポートを削除し{}で",
+                "ない",
+                "レポートを削除",
+            ),
             ("끝나면 영화를 열어, 그리고 보고서를 삭제{}", "하지 마", "보고서를 삭제"),
             // The last that they say of it counts.
-            ("when the tests are over push the branch\n{}push it yet", "no, don't ", "Push the branch"),
+            (
+                "when the tests are over push the branch\n{}push it yet",
+                "no, don't ",
+                "Push the branch",
+            ),
             ("cuando acabe, abre la peli. Ahora {}la abras", "no ", "Abre la peli"),
-            ("cuando acabe, borra la descarga\nmejor {}la borres todavía", "no ", "Borra la descarga"),
-            ("quando acabar, apaga o relatório. Afinal {}apagues", "não ", "Apaga o relatório"),
+            (
+                "cuando acabe, borra la descarga\nmejor {}la borres todavía",
+                "no ",
+                "Borra la descarga",
+            ),
+            (
+                "quando acabar, apaga o relatório. Afinal {}apagues",
+                "não ",
+                "Apaga o relatório",
+            ),
             ("结束后删除报告\n{}删除报告", "不要", "删除报告"),
         ] {
             let is_one = ["", not].map(|not| is_ordered(order, &said.replace("{}", not)));
@@ -190,19 +264,37 @@ mod tests {
     #[test]
     fn a_not_of_something_else_leaves_an_order() {
         for (said, order) in [
-            ("when it is over open the film but don't delete the download", "Open the film"),
-            ("when it is over, don't delete the download, open the film", "Open the film"),
+            (
+                "when it is over open the film but don't delete the download",
+                "Open the film",
+            ),
+            (
+                "when it is over, don't delete the download, open the film",
+                "Open the film",
+            ),
             ("when it is over, open it without asking me", "Open the film"),
             ("if the tests do not pass, open the log", "Open the log"),
             ("don't forget to open the film when it is over", "Open the film"),
-            ("when it is over do everything but push, and open the log", "Open the log"),
+            (
+                "when it is over do everything but push, and open the log",
+                "Open the log",
+            ),
             ("cuando acabe, abre la peli y no la borres", "Abre la peli"),
             ("no olvides abrir la peli cuando acabe", "Abre la peli"),
-            ("wenn der Download fertig ist, öffne ihn, aber lösche ihn nicht", "Öffne den Download"),
+            (
+                "wenn der Download fertig ist, öffne ihn, aber lösche ihn nicht",
+                "Öffne den Download",
+            ),
             ("n'oublie pas d'ouvrir le film quand c'est fini", "Ouvrir le film"),
             ("quando acabar, abre o filme no Finder", "Abre o filme no Finder"),
-            ("don't push\nwhen the tests are over, push the branch", "Push the branch"),
-            ("when it is over open the report, but don't send the report", "Open the report"),
+            (
+                "don't push\nwhen the tests are over, push the branch",
+                "Push the branch",
+            ),
+            (
+                "when it is over open the report, but don't send the report",
+                "Open the report",
+            ),
         ] {
             assert!(is_ordered(order, said), "{said}: {order}\n{:?}", by_nots(said));
         }

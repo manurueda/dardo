@@ -143,7 +143,9 @@ async fn a_press_has_no_leave_of_what_was_for_somebody_else() {
         sleep(Duration::from_secs(20)).await;
         let order = world.app.heard("error").pop().unwrap()["ways"][0]["order"].take();
         world.app.there.replace(Some(named("AXButton", "Delete")));
-        world.say("input.text.append", json!({"text": order, "replay": true})).await;
+        world
+            .say("input.text.append", json!({"text": order, "replay": true}))
+            .await;
         sleep(Duration::from_secs(1)).await;
         assert!(world.app.lines().is_empty(), "{meanwhile:?}: {:?}", world.app.lines());
         assert_eq!(world.app.values("confirm.request", "summary").len(), 1, "{meanwhile:?}");

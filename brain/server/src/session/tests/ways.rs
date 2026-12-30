@@ -132,8 +132,16 @@ async fn what_went_out_does_not_go_again_by_a_button() {
     let failed = "failed \"No encuentro la factura.\" \"Buscar: nada\" \"or again\"";
     let (first, last) = (format!("{CLICKS}{failed}"), format!("{CLICKS}DONE Hecho."));
     for (asked, button, already) in [
-        ("envía la foto a Ana y busca la factura", "Enviar", "Something went out for it already"),
-        ("borra la foto de Ana y busca la factura", "Eliminar", "Something was deleted for it already"),
+        (
+            "envía la foto a Ana y busca la factura",
+            "Enviar",
+            "Something went out for it already",
+        ),
+        (
+            "borra la foto de Ana y busca la factura",
+            "Eliminar",
+            "Something was deleted for it already",
+        ),
     ] {
         let (world, model) = paid::with_claude(json!({"sends": true}), [&*first, failed, &*last]);
         shows(&world, button);
@@ -194,7 +202,11 @@ async fn what_is_paid_is_not_paid_again_by_a_button() {
         assert!(told.contains(already), "{pays}: {told}");
         // Nobody counts down to it, whatever the settings say.
         sleep(Duration::from_secs(60)).await;
-        assert!(matches!(world.waits(), Some((_, false))), "{pays}, {already}: {:?}", world.waits());
+        assert!(
+            matches!(world.waits(), Some((_, false))),
+            "{pays}, {already}: {:?}",
+            world.waits()
+        );
         assert_eq!(world.app.lines(), once, "{pays}, {already}");
     }
 }
@@ -316,7 +328,11 @@ async fn what_they_said_not_to_do_waits_behind_a_button() {
             None => world.presses(0).await,
             Some(spoken) => world.types("Repeat", spoken).await,
         }
-        assert!(matches!(world.waits(), Some((_, false))), "{says:?}: {:?}", world.waits());
+        assert!(
+            matches!(world.waits(), Some((_, false))),
+            "{says:?}: {:?}",
+            world.waits()
+        );
         assert!(world.app.lines().is_empty(), "{says:?}: {:?}", world.app.lines());
     }
 }
