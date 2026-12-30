@@ -1,0 +1,109 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.aimlapi.com/api-references/text-models-llm/openai/gpt-6-luna.md",
+    "https://docs.aimlapi.com/capabilities/streaming-mode.md",
+    "https://docs.aimlapi.com/errors-and-messages/general-info.md",
+    "https://docs.aimlapi.com/errors-and-messages/errors-with-status-code-4xx.md",
+    "https://docs.aimlapi.com/errors-and-messages/errors-with-status-code-5xx.md",
+    "live 30 December"
+  ],
+  "address": "https://api.aimlapi.com/v1",
+  "model": "openai/gpt-6-luna",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "openai/gpt-6-luna",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 4096,
+      "stream_options": { "include_usage": true },
+      "reasoning_effort": "none"
+    },
+    "never": ["temperature"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "choices": [{ "delta": { "role": "assistant", "content": "" }, "finish_reason": null, "index": 0, "logprobs": null }], "created": 1798600000, "model": "openai/gpt-6-luna", "object": "chat.completion.chunk" },
+    { "id": "c1", "choices": [{ "delta": { "content": "click" }, "finish_reason": null, "index": 0, "logprobs": null }], "created": 1798600000, "model": "openai/gpt-6-luna", "object": "chat.completion.chunk" },
+    { "id": "c1", "choices": [{ "delta": { "content": " 412 233" }, "finish_reason": null, "index": 0, "logprobs": null }], "created": 1798600000, "model": "openai/gpt-6-luna", "object": "chat.completion.chunk" },
+    { "id": "c1", "choices": [{ "delta": {}, "finish_reason": "stop", "index": 0, "logprobs": null }], "created": 1798600000, "model": "openai/gpt-6-luna", "object": "chat.completion.chunk" },
+    { "id": "c1", "choices": [], "created": 1798600000, "model": "openai/gpt-6-luna", "object": "chat.completion.chunk", "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 28 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "openai/gpt-6-luna", "info": { "name": "openai/gpt-6-luna", "contextLength": 1050000, "outputMax": 128000 }, "type": "openai/responses/submit", "aliases": [], "tags": [] },
+        { "id": "openai/gpt-6-luna", "info": { "name": "openai/gpt-6-luna", "contextLength": 1050000, "outputMax": 128000 }, "type": "openai/chat-completions", "aliases": [], "tags": [] },
+        { "id": "openai/gpt-6-luna", "info": { "name": "openai/gpt-6-luna", "contextLength": 1050000, "outputMax": 128000 }, "type": "anthropic/messages", "aliases": [], "tags": [] },
+        { "id": "ours/reads", "info": { "name": "ours/reads", "contextLength": 1050000, "outputMax": 128000 }, "type": "openai/chat-completions", "aliases": [], "tags": [] },
+        { "id": "ours/draws", "info": { "name": "ours/draws", "contextLength": 1050000, "outputMax": 128000 }, "type": "openai/image-generations", "aliases": [], "tags": [] },
+        { "id": "ours/films", "info": { "name": "ours/films", "contextLength": 1050000, "outputMax": 128000 }, "type": "internal/video-generations/submit", "aliases": [], "tags": [] }
+      ]
+    },
+    "offers": ["openai/gpt-6-luna", "ours/reads"],
+    "leaves_out": ["ours/draws", "ours/films"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "title": "Unauthorized", "status": 401, "message": "Invalid JWT token #1.", "instance": "/v1/chat/completions", "requestId": "r1", "timestamp": "2026-12-30T07:00:00.000Z", "error": { "message": "Invalid JWT token #1.", "type": "authentication_error", "code": "auth.unauthorized", "request_id": "r1", "next_step": "Send a valid one.", "name": "UnauthorizedException" }, "code": "auth.unauthorized", "next_step": "Send a valid one." },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "title": "Unauthorized", "status": 401, "message": "This request requires a valid API key. You can create a new API key on the API keys page: https://aimlapi.com/app/keys", "instance": "/v1/chat/completions", "requestId": "r1", "timestamp": "2026-12-30T07:00:00.000Z", "error": { "message": "This request requires a valid API key. You can create a new API key on the API keys page: https://aimlapi.com/app/keys", "type": "authentication_error", "code": "auth.invalid_api_key", "request_id": "r1", "next_step": "Create one and send it.", "name": "UnauthorizedException", "data": { "code": "auth.invalid_api_key" } }, "code": "auth.invalid_api_key", "next_step": "Create one and send it." },
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://docs.aimlapi.com/errors-and-messages/errors-with-status-code-4xx.md",
+      "status": 403,
+      "body": { "message": "You've run out of credits. Please top up your balance or update your payment method.", "path": "/v1/chat/completions", "requestId": "r1", "statusCode": 403, "timestamp": "2026-12-30T07:00:00.000Z" },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.aimlapi.com/errors-and-messages/errors-with-status-code-4xx.md",
+      "status": 429,
+      "body": { "message": "Too Many Requests", "path": "/v1/chat/completions", "requestId": "r1", "statusCode": 429, "timestamp": "2026-12-30T07:00:00.000Z" },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://docs.aimlapi.com/errors-and-messages/errors-with-status-code-4xx.md",
+      "status": 429,
+      "body": { "message": "Free-tier limit: You've reached your free limit for the hour.", "path": "/v1/chat/completions", "requestId": "r1", "statusCode": 429, "timestamp": "2026-12-30T07:00:00.000Z" },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://docs.aimlapi.com/errors-and-messages/errors-with-status-code-5xx.md",
+      "status": 503,
+      "body": { "message": "Service unavailable", "path": "/v1/chat/completions", "requestId": "r1", "statusCode": 503, "timestamp": "2026-12-30T07:00:00.000Z" },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://docs.aimlapi.com/errors-and-messages/errors-with-status-code-5xx.md",
+      "status": 504,
+      "body": { "message": "Generation timeout", "path": "/v1/chat/completions", "requestId": "r1", "statusCode": 504, "timestamp": "2026-12-30T07:00:00.000Z" },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "in its list, which model sees",
+    "what it says of a model that it does not have",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none",
+    "an error in the middle of a stream"
+  ]
+}

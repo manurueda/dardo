@@ -1,0 +1,79 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-troubleshooting.md",
+    "https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-billing.md",
+    "https://github.com/QwenLM/qwen-code/blob/main/packages/cua-driver/docs/relative-coordinates-design.md",
+    "live 30 December"
+  ],
+  "address": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+  "model": "qwen3-vl-30b-a3b",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "qwen3-vl-30b-a3b",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 4096,
+      "stream_options": { "include_usage": true },
+      "reasoning_effort": "none"
+    },
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "choices": [{ "delta": { "role": "assistant", "content": "" }, "finish_reason": null, "index": 0, "logprobs": null }], "created": 1798600000, "id": "c1", "model": "qwen3-vl-30b-a3b", "object": "chat.completion.chunk" },
+    { "choices": [{ "delta": { "content": "click" }, "finish_reason": null, "index": 0, "logprobs": null }], "created": 1798600000, "id": "c1", "model": "qwen3-vl-30b-a3b", "object": "chat.completion.chunk" },
+    { "choices": [{ "delta": { "content": " 412 233" }, "finish_reason": null, "index": 0, "logprobs": null }], "created": 1798600000, "id": "c1", "model": "qwen3-vl-30b-a3b", "object": "chat.completion.chunk" },
+    { "choices": [{ "delta": {}, "finish_reason": "stop", "index": 0, "logprobs": null }], "created": 1798600000, "id": "c1", "model": "qwen3-vl-30b-a3b", "object": "chat.completion.chunk" },
+    { "choices": [], "created": 1798600000, "id": "c1", "model": "qwen3-vl-30b-a3b", "object": "chat.completion.chunk", "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "qwen3-vl-30b-a3b", "object": "model", "created": 1798600000, "owned_by": "Qwen", "context_length": 32768, "max_completion_tokens": 16384 },
+        { "id": "bge-m3", "object": "model", "created": 1798600000, "owned_by": "Qwen", "context_length": 32768, "max_completion_tokens": 16384 }
+      ]
+    },
+    "offers": ["qwen3-vl-30b-a3b"],
+    "leaves_out": ["bge-m3"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 403,
+      "body": { "message": "Forbidden: authentication failed.  Please generate a new one at https://kepler.ai.cloud.ovh.net/v1/oauth/ovh/authorize" },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 400,
+      "body": { "message": "feature 'reasoning_effort for this model' is not currently supported" },
+      "again": { "has": { "model": "qwen3-vl-30b-a3b", "stream": true }, "never": ["reasoning_effort"] }
+    },
+    {
+      "of": "https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-troubleshooting.md",
+      "status": 403,
+      "body": { "message": "Resource tag 'discovery' is forbidden" },
+      "trouble": "NoMoney"
+    }
+  ],
+  "not_found": [
+    "in its list, which model sees",
+    "the words of its 404, 413 and 429: its page has the numbers",
+    "how much of a question was kept",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none",
+    "an error in the middle of a stream"
+  ]
+}

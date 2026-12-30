@@ -1,0 +1,110 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://api.vultrinference.com/docs/reference/create-chat-completion",
+    "https://api.vultrinference.com/docs/concepts/streaming",
+    "https://api.vultrinference.com/docs/concepts/reasoning",
+    "https://api.vultrinference.com/docs/concepts/errors",
+    "https://api.vultrinference.com/docs/models",
+    "https://github.com/Mars-CRM-Agent/OpenSkydive",
+    "live 30 December"
+  ],
+  "address": "https://api.vultrinference.com/v1",
+  "model": "qwen4-35b-a3b",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "qwen4-35b-a3b",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_completion_tokens": 4096,
+      "reasoning_effort": "none",
+      "temperature": 0.2
+    },
+    "never": ["max_tokens"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen4-35b-a3b", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen4-35b-a3b", "choices": [{ "index": 0, "delta": { "reasoning": "Ada wants a note, so " }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen4-35b-a3b", "choices": [{ "index": 0, "delta": { "reasoning": "click 9 9 is wrong." }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen4-35b-a3b", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen4-35b-a3b", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen4-35b-a3b", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen4-35b-a3b", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "data": [
+        { "schema_version": "2.4", "id": "qwen4-35b-a3b", "name": "qwen4-35b-a3b", "created": 1798600000, "input_modalities": [{ "type": "text" }, { "type": "image" }, { "type": "file" }], "output_modalities": [{ "type": "text" }] },
+        { "schema_version": "2.4", "id": "ours-reads", "name": "ours-reads", "created": 1798600000, "input_modalities": [{ "type": "text" }], "output_modalities": [{ "type": "text" }] },
+        { "schema_version": "2.4", "id": "ours-speaks", "name": "ours-speaks", "created": 1798600000, "input_modalities": [{ "type": "text" }], "output_modalities": [{ "type": "speech" }] }
+      ]
+    },
+    "offers": ["qwen4-35b-a3b"],
+    "leaves_out": ["ours-reads", "ours-speaks"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "code": 401, "message": "Invalid API key", "type": "auth_error", "metadata": { "error_type": "authentication" } } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "code": 401, "message": "No API key provided", "type": "auth_error", "metadata": { "error_type": "authentication" } } },
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://api.vultrinference.com/docs/concepts/errors",
+      "status": 404,
+      "body": { "error": { "code": 404, "message": "No such model", "type": "not_found_error", "metadata": { "error_type": "not_found" } } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://api.vultrinference.com/docs/concepts/errors",
+      "status": 429,
+      "headers": { "retry-after": "20" },
+      "body": { "error": { "code": 429, "message": "Too many requests.", "type": "rate_limit_error", "metadata": { "error_type": "rate_limit_exceeded" } } },
+      "trouble": "NoMore",
+      "wait": 20
+    },
+    {
+      "of": "https://api.vultrinference.com/docs/concepts/errors",
+      "status": 503,
+      "body": { "error": { "code": 503, "message": "Nobody is free.", "type": "server_error", "metadata": { "error_type": "provider_overloaded" } } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://api.vultrinference.com/docs/concepts/errors",
+      "status": 504,
+      "body": { "error": { "code": 504, "message": "The AI service is taking too long to respond. Please try again later.", "type": "timeout_error", "metadata": { "error_type": "timeout" } } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://api.vultrinference.com/docs/concepts/streaming",
+      "status": 200,
+      "body": [{ "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen4-35b-a3b", "choices": [{ "index": 0, "delta": { "content": "" }, "finish_reason": "error" }], "error": { "code": 504, "message": "The AI service is taking too long to respond. Please try again later.", "type": "timeout_error", "metadata": { "error_type": "timeout" } } }, "data: [DONE]"],
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "which way Qwen4 points: its makers do not say it yet, and who measured it hit 20 of 20 on the grid and 9 of 12 in pixels",
+    "what it says when there is no credit left: its table of errors has no line for it",
+    "how much of a question was kept",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none"
+  ]
+}

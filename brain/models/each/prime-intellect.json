@@ -1,0 +1,87 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.primeintellect.ai/inference/overview.md",
+    "https://docs.primeintellect.ai/inference/troubleshooting.md",
+    "https://docs.primeintellect.ai/api-reference/inference-chat-completions.md",
+    "https://docs.primeintellect.ai/api-reference/inference-models.md",
+    "https://github.com/PrimeIntellect-ai/prime-agent/blob/main/crates/pa-ai/src/providers/openai_completions/stream_drop.rs",
+    "https://github.com/QwenLM/qwen-code/blob/main/packages/cua-driver/docs/relative-coordinates-design.md",
+    "live 30 December"
+  ],
+  "address": "https://api.pinference.ai/api/v1",
+  "model": "qwen/qwen3.5-9b",
+  "points": "grid",
+  "asks": {
+    "path": "/api/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "qwen/qwen3.5-9b",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 4096
+    },
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.5-9b", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.5-9b", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so " }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.5-9b", "choices": [{ "index": 0, "delta": { "reasoning_content": "click 9 9 is wrong." }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.5-9b", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.5-9b", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.5-9b", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/api/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "output_modalities": ["text"], "name": "qwen/qwen3.5-9b", "created": 1773152396, "context_length": 262144, "max_output_length": 40960, "input_modalities": ["text", "image"], "id": "qwen/qwen3.5-9b", "object": "model" },
+        { "output_modalities": ["text"], "name": "ours/reads", "created": 1773152396, "context_length": 262144, "max_output_length": 40960, "input_modalities": ["text"], "id": "ours/reads", "object": "model" }
+      ]
+    },
+    "offers": ["qwen/qwen3.5-9b"],
+    "leaves_out": ["ours/reads"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "detail": "Invalid or expired token, or user not part of team", "request_id": "r1", "inference_id": "i1" },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid or missing API key.", "type": "authentication_error", "param": null, "code": "unauthorized" }, "request_id": "r1", "inference_id": "r1" },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://docs.primeintellect.ai/inference/troubleshooting.md",
+      "status": 402,
+      "body": { "error": { "message": "Insufficient balance (including overdraft).", "type": "insufficient_quota", "code": "insufficient_funds" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/PrimeIntellect-ai/prime-agent/blob/main/crates/pa-ai/src/providers/openai_completions/stream_drop.rs",
+      "status": 200,
+      "body": [{ "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.5-9b", "choices": [], "error": { "code": 429, "message": "Too many requests.", "metadata": { "error_type": "rate_limit" } } }],
+      "trouble": "NoMore"
+    }
+  ],
+  "not_found": [
+    "how much was used: it says it only to who asks with a field of its own",
+    "the number that comes with an account without money: its page has the words",
+    "how its models are told to think less",
+    "the words for a model that it does not have",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none"
+  ]
+}

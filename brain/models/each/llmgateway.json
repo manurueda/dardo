@@ -1,0 +1,117 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.llmgateway.io/v1_chat_completions",
+    "https://docs.llmgateway.io/resources/error-handling",
+    "https://github.com/theopenco/llmgateway/blob/main/apps/gateway/src/chat/tools/transform-openai-streaming.ts",
+    "https://github.com/theopenco/llmgateway/blob/main/apps/gateway/src/chat/chat.ts",
+    "https://github.com/theopenco/llmgateway/blob/main/apps/gateway/src/lib/api-key-usage-limits.ts",
+    "live 30 December"
+  ],
+  "address": "https://api.llmgateway.io/v1",
+  "model": "gpt-6-luna",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "gpt-6-luna",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 4096,
+      "stream_options": { "include_usage": true },
+      "reasoning_effort": "none"
+    },
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "gpt-6-luna", "choices": [{ "index": 0, "delta": { "content": "click", "role": "assistant" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "gpt-6-luna", "choices": [{ "index": 0, "delta": { "content": " 412 233", "role": "assistant" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "gpt-6-luna", "choices": [{ "index": 0, "delta": { "role": "assistant" }, "finish_reason": "stop" }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "gpt-6-luna", "choices": [{ "index": 0, "delta": {}, "finish_reason": null }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 28 } }, "metadata": {} },
+    "event: done",
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "data": [
+        { "id": "gpt-6-luna", "name": "gpt-6-luna", "display_name": "gpt-6-luna", "created": 1798600000, "family": "ours", "architecture": { "modality": "text+image->text", "input_modalities": ["text", "image"], "output_modalities": ["text"], "tokenizer": "ours" } },
+        { "id": "ours-reads", "name": "ours-reads", "display_name": "ours-reads", "created": 1798600000, "family": "ours", "architecture": { "modality": "text->text", "input_modalities": ["text"], "output_modalities": ["text"], "tokenizer": "ours" } },
+        { "id": "ours-draws", "name": "ours-draws", "display_name": "ours-draws", "created": 1798600000, "family": "ours", "architecture": { "modality": "text+image->image", "input_modalities": ["text", "image"], "output_modalities": ["image"], "tokenizer": "ours" } }
+      ]
+    },
+    "offers": ["gpt-6-luna"],
+    "leaves_out": ["ours-reads", "ours-draws"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Unauthorized: Invalid LLMGateway API token. The token could not be found. Go to the LLMGateway 'API Keys' page to generate a new token.", "type": "invalid_request_error", "param": null, "code": "invalid_api_key" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid or inactive API key", "type": "invalid_request_error", "param": null, "code": "invalid_api_key" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Unauthorized: No API key provided. Expected 'Authorization: Bearer your-api-token' header or 'x-api-key: your-api-token' header", "type": "invalid_request_error", "param": null, "code": "invalid_api_key" } },
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://docs.llmgateway.io/resources/error-handling",
+      "status": 401,
+      "body": { "error": { "message": "Unauthorized: LLMGateway API key reached its usage limit.", "type": "invalid_request_error", "param": null, "code": "api_key_usage_limit_exceeded" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.llmgateway.io/resources/error-handling",
+      "status": 403,
+      "body": { "error": { "message": "Member has reached their monthly total spend budget.", "type": "invalid_request_error", "param": null, "code": "member_budget_exceeded" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.llmgateway.io/resources/error-handling",
+      "status": 402,
+      "body": { "error": { "message": "No credits.", "type": "billing_error", "param": null, "code": null } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.llmgateway.io/resources/error-handling",
+      "status": 404,
+      "body": { "error": { "message": "There is no such model.", "type": "invalid_request_error", "param": null, "code": "model_not_found" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.llmgateway.io/resources/error-handling",
+      "status": 429,
+      "body": { "error": { "message": "Too many requests.", "type": "rate_limit_error", "param": null, "code": "rate_limit_exceeded" } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://docs.llmgateway.io/resources/error-handling",
+      "status": 529,
+      "body": { "error": { "message": "Too much to do.", "type": "overloaded_error", "param": null, "code": "overloaded" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/theopenco/llmgateway/blob/main/apps/gateway/src/chat/chat.ts",
+      "status": 200,
+      "body": ["event: error", { "error": { "message": "The one behind it broke off.", "type": "upstream_error", "param": null, "code": "upstream_error" } }],
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": ["what it says of a conversation that is too long", "what it says of a picture for a model that takes none"]
+}

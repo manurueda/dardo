@@ -1,0 +1,99 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.regolo.ai/models/features/vision/",
+    "https://docs.regolo.ai/models/features/reasoning/",
+    "https://github.com/regolo-ai/opencode-configs",
+    "https://github.com/BerriAI/litellm",
+    "live 30 December"
+  ],
+  "address": "https://api.regolo.ai/v1",
+  "model": "mistral-small-4-119b",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "mistral-small-4-119b",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 4096,
+      "reasoning_effort": "none"
+    },
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "created": 1798600000, "model": "mistral-small-4-119b", "object": "chat.completion.chunk", "choices": [{ "finish_reason": null, "index": 0, "delta": { "role": "assistant", "content": "" }, "logprobs": null }] },
+    { "id": "c1", "created": 1798600000, "model": "mistral-small-4-119b", "object": "chat.completion.chunk", "choices": [{ "finish_reason": null, "index": 0, "delta": { "reasoning_content": "Ada wants a note, so " }, "logprobs": null }] },
+    { "id": "c1", "created": 1798600000, "model": "mistral-small-4-119b", "object": "chat.completion.chunk", "choices": [{ "finish_reason": null, "index": 0, "delta": { "reasoning_content": "click 9 9 is wrong." }, "logprobs": null }] },
+    { "id": "c1", "created": 1798600000, "model": "mistral-small-4-119b", "object": "chat.completion.chunk", "choices": [{ "finish_reason": null, "index": 0, "delta": { "content": "click" }, "logprobs": null }] },
+    { "id": "c1", "created": 1798600000, "model": "mistral-small-4-119b", "object": "chat.completion.chunk", "choices": [{ "finish_reason": null, "index": 0, "delta": { "content": " 412 233" }, "logprobs": null }] },
+    { "id": "c1", "created": 1798600000, "model": "mistral-small-4-119b", "object": "chat.completion.chunk", "choices": [{ "finish_reason": "stop", "index": 0, "delta": {}, "logprobs": null }] },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "mistral-small-4-119b", "object": "model", "created": 1677610602, "owned_by": "openai", "usage_multiplier": 1.0 },
+        { "id": "Qwen3-Embedding-8B", "object": "model", "created": 1677610602, "owned_by": "openai", "usage_multiplier": 1.0 },
+        { "id": "faster-whisper-large-v3", "object": "model", "created": 1677610602, "owned_by": "openai", "usage_multiplier": 1.0 },
+        { "id": "clef-flash", "object": "model", "created": 1677610602, "owned_by": "openai", "usage_multiplier": 1.0 }
+      ]
+    },
+    "offers": ["mistral-small-4-119b"],
+    "leaves_out": ["Qwen3-Embedding-8B", "faster-whisper-large-v3", "clef-flash"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 403,
+      "body": "<html><body><h1>403</h1>\nRequest forbidden\n</body></html>\n\n",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 403,
+      "body": "<html><body><h1>403</h1>\nRequest forbidden\n</body></html>\n\n",
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Authentication Error, No api key passed in.", "type": "auth_error", "param": "None", "code": "401" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/BerriAI/litellm",
+      "status": 400,
+      "body": { "error": { "message": "/chat/completions: Invalid model name passed in model=ours. Call `/v1/models` to view available models for your key.", "type": "invalid_request_error", "param": "model", "code": "400" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/BerriAI/litellm",
+      "status": 429,
+      "body": { "error": { "message": "Budget has been exceeded! Current cost: 5.1, Max budget: 5.0", "type": "budget_exceeded", "param": null, "code": "429" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/BerriAI/litellm",
+      "status": 429,
+      "body": { "error": { "message": "Rate limit exceeded for api_key: ours.", "type": "throttling_error", "param": null, "code": "429" } },
+      "trouble": "NoMore"
+    }
+  ],
+  "not_found": [
+    "how much was used: its pages name no `stream_options`",
+    "a sample of its stream: it runs LiteLLM (its answers without a key are LiteLLM's), whose form stands here",
+    "in its list, which model sees: only its own program for OpenCode says it",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none"
+  ]
+}

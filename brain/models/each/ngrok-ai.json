@@ -1,0 +1,107 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://ngrok.com/docs/ai-gateway/sdks/openai.md",
+    "https://ngrok.com/docs/ai-gateway/api-reference/models/list.md",
+    "https://ngrok.com/docs/ai-gateway/reference/model-catalog.md",
+    "https://ngrok.com/docs/ai-gateway/reference/error-codes.md",
+    "live 30 December"
+  ],
+  "address": "https://gateway.ngrok.ai/v1",
+  "model": "openai/gpt-6-luna",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "openai/gpt-6-luna",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 4096,
+      "stream_options": { "include_usage": true },
+      "reasoning_effort": "none"
+    },
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "openai/gpt-6-luna", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "openai/gpt-6-luna", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "openai/gpt-6-luna", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "openai/gpt-6-luna", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "openai/gpt-6-luna", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 28 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "openai/gpt-6-luna", "name": "openai/gpt-6-luna", "created": 1798600000, "architecture": { "modality": "text+image->text", "input_modalities": ["text", "image"], "output_modalities": ["text"] }, "slug": "openai/gpt-6-luna", "object": "model", "owned_by": "ngrok", "providers": [] },
+        { "id": "ours/reads", "name": "ours/reads", "created": 1798600000, "architecture": { "modality": "text->text", "input_modalities": ["text"], "output_modalities": ["text"] }, "slug": "ours/reads", "object": "model", "owned_by": "ngrok", "providers": [] },
+        { "id": "ours/draws", "name": "ours/draws", "created": 1798600000, "architecture": { "modality": "text->image", "input_modalities": ["text"], "output_modalities": ["image"] }, "slug": "ours/draws", "object": "model", "owned_by": "ngrok", "providers": [] }
+      ]
+    },
+    "offers": ["openai/gpt-6-luna"],
+    "leaves_out": ["ours/reads", "ours/draws"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "[ERR_NGROK_27201] Authentication failed: invalid or missing API key", "type": "authentication_error", "param": null, "code": "authentication_error", "metadata": { "ngrok_error_code": "ERR_NGROK_27201" } } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "[ERR_NGROK_27201] Authentication failed: invalid or missing API key", "type": "authentication_error", "param": null, "code": "authentication_error", "metadata": { "ngrok_error_code": "ERR_NGROK_27201" } } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "[ERR_NGROK_27201] Authentication failed: invalid or missing API key", "type": "authentication_error", "param": null, "code": "authentication_error", "metadata": { "ngrok_error_code": "ERR_NGROK_27201" } } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://ngrok.com/docs/ai-gateway/reference/error-codes.md",
+      "status": 402,
+      "body": { "error": { "message": "[ERR_NGROK_27206] Credit check failed: no credits left", "type": "invalid_request_error", "param": null, "code": "invalid_request_error", "metadata": { "ngrok_error_code": "ERR_NGROK_27206" } } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://ngrok.com/docs/ai-gateway/reference/error-codes.md",
+      "status": 400,
+      "body": { "error": { "message": "[ERR_NGROK_27224] Unknown model \"ours\".", "type": "invalid_request_error", "param": null, "code": "invalid_request_error", "metadata": { "ngrok_error_code": "ERR_NGROK_27224" } } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://ngrok.com/docs/ai-gateway/reference/error-codes.md",
+      "status": 429,
+      "body": { "error": { "message": "[ERR_NGROK_27217] Upstream provider rate limit exceeded.", "type": "rate_limit_error", "param": null, "code": "rate_limit_error", "metadata": { "ngrok_error_code": "ERR_NGROK_27217" } } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://ngrok.com/docs/ai-gateway/reference/error-codes.md",
+      "status": 401,
+      "body": { "error": { "message": "[ERR_NGROK_27211] Upstream provider rejected the API key.", "type": "authentication_error", "param": null, "code": "authentication_error", "metadata": { "ngrok_error_code": "ERR_NGROK_27211" } } },
+      "trouble": null,
+      "told": ""
+    }
+  ],
+  "not_found": [
+    "the type and the code that come with a number other than ERR_NGROK_27201: its page has the number, the words and the status",
+    "a sample of its stream: its pages say that it is OpenAI's, and that is what stands here",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none",
+    "an error in the middle of a stream"
+  ]
+}

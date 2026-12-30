@@ -1,0 +1,84 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.crusoe.ai/serverless-inference.md",
+    "https://docs.crusoe.ai/serverless-inference/rate-limits.md",
+    "https://docs.crusoe.ai/serverless-inference/available-models.md",
+    "https://docs.crusoe.ai/serverless-inference/model-deprecation-policy.md",
+    "https://www.crusoe.ai/models/gemma-4-31b-it",
+    "live 30 December"
+  ],
+  "address": "https://api.inference.crusoecloud.com/v1",
+  "model": "google/gemma-4-31b-it",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "google/gemma-4-31b-it",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 4096,
+      "stream_options": { "include_usage": true }
+    },
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "google/gemma-4-31b-it", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "google/gemma-4-31b-it", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "google/gemma-4-31b-it", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "google/gemma-4-31b-it", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "google/gemma-4-31b-it", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "google/gemma-4-31b-it", "object": "model", "created": 1798600000, "owned_by": "google", "shutdown_date": null },
+        { "id": "ours-embedding", "object": "model", "created": 1798600000, "owned_by": "google", "shutdown_date": null }
+      ]
+    },
+    "offers": ["google/gemma-4-31b-it"],
+    "leaves_out": ["ours-embedding"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "errors": ["Authentication failed"], "id": "r1" },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "errors": ["Authentication failed"], "id": "r1" },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "errors": ["Authentication failed"] },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    }
+  ],
+  "not_found": [
+    "a sample of its stream: its pages say that it is OpenAI's, and that is what stands here",
+    "how one of its models is told to think less",
+    "in its list, which model sees",
+    "the words of its 429 and 503, and of an account without credit",
+    "what it says of a model that it does not have",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none",
+    "an error in the middle of a stream"
+  ]
+}

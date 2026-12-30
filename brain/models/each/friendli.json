@@ -1,0 +1,73 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://friendli.ai/docs/openapi/model-apis/chat-completions.md",
+    "https://friendli.ai/docs/openapi/serverless/chat-completions-chunk-object.md",
+    "https://friendli.ai/docs/examples/models/zai-glm-5-3-flash/overview.md",
+    "https://friendli.ai/docs/examples/models/zai-glm-5-3-flash/control-reasoning.md",
+    "https://friendli.ai/docs/guides/model-apis/rate-limits.md",
+    "https://friendli.ai/docs/guides/suite/account-suspension.md",
+    "https://github.com/zai-org/GLM-skills",
+    "live 30 December"
+  ],
+  "address": "https://api.friendli.ai/serverless/v1",
+  "model": "zai-org/GLM-5.3-Flash",
+  "points": "pixels",
+  "asks": {
+    "path": "/serverless/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "zai-org/GLM-5.3-Flash",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 4096,
+      "stream_options": { "include_usage": true },
+      "reasoning_effort": "low"
+    },
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null, "logprobs": null }], "usage": null, "created": 1798600000 },
+    { "id": "c1", "object": "chat.completion.chunk", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so " }, "finish_reason": null, "logprobs": null }], "usage": null, "created": 1798600000 },
+    { "id": "c1", "object": "chat.completion.chunk", "choices": [{ "index": 0, "delta": { "reasoning_content": "click 9 9 is wrong." }, "finish_reason": null, "logprobs": null }], "usage": null, "created": 1798600000 },
+    { "id": "c1", "object": "chat.completion.chunk", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null, "logprobs": null }], "usage": null, "created": 1798600000 },
+    { "id": "c1", "object": "chat.completion.chunk", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null, "logprobs": null }], "usage": null, "created": 1798600000 },
+    { "id": "c1", "object": "chat.completion.chunk", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop", "logprobs": null }], "usage": null, "created": 1798600000 },
+    { "id": "c1", "object": "chat.completion.chunk", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240 }, "created": 1798600000 },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/serverless/v1/models",
+    "body": {
+      "data": [
+        { "id": "zai-org/GLM-5.3-Flash", "name": "zai-org/GLM-5.3-Flash", "created": 1787929200, "context_length": 1048576, "max_completion_tokens": 1048576, "reasoning": true, "reasoning_options": [{ "type": "effort", "values": ["low", "high", "max"] }], "input_modalities": ["text", "image", "video"], "output_modalities": ["text"] },
+        { "id": "ours/reads", "name": "ours/reads", "created": 1787929200, "context_length": 1048576, "max_completion_tokens": 1048576, "reasoning": true, "reasoning_options": [{ "type": "effort", "values": ["low", "high", "max"] }], "input_modalities": ["text"], "output_modalities": ["text"] }
+      ]
+    },
+    "offers": ["zai-org/GLM-5.3-Flash"],
+    "leaves_out": ["ours/reads"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "detail": "This request doesn't have a valid credential. Use a valid API key and try again." },
+      "trouble": "BadKey"
+    }
+  ],
+  "not_found": [
+    "the words of its 429 and of a request that it does not understand (422)",
+    "what it answers when the account has no credits: its page says only that requests stop",
+    "what it says of a model that it does not have",
+    "how much of a question was kept: the usage of its pieces has no field for it",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none",
+    "an error in the middle of a stream"
+  ]
+}

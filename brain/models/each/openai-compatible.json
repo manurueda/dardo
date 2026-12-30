@@ -1,0 +1,83 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://github.com/vllm-project/vllm/blob/main/vllm/entrypoints/serve/engine/protocol.py",
+    "https://github.com/vllm-project/vllm/blob/main/vllm/entrypoints/serve/middleware/authenticate.py",
+    "https://github.com/vllm-project/vllm/blob/main/vllm/entrypoints/serve/engine/serving.py",
+    "https://github.com/vllm-project/vllm/blob/main/rust/src/server/src/error.rs",
+    "https://github.com/vllm-project/vllm/blob/main/vllm/multimodal/registry.py"
+  ],
+  "address": "http://localhost:8000/v1",
+  "model": "ours",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "ours",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 4096,
+      "stream_options": { "include_usage": true }
+    },
+    "never": ["reasoning_effort", "chat_template_kwargs"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "ours", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "ours", "choices": [{ "index": 0, "delta": { "reasoning": "Ada wants a note, so " }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "ours", "choices": [{ "index": 0, "delta": { "reasoning": "click 9 9 is wrong." }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "ours", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "ours", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "ours", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "ours", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "ours", "object": "model", "created": 1798600000, "owned_by": "vllm", "root": "ours", "parent": null, "max_model_len": 32768, "permission": [] }
+      ]
+    },
+    "offers": ["ours"]
+  },
+  "refuses": [
+    {
+      "of": "https://github.com/vllm-project/vllm/blob/main/vllm/entrypoints/serve/middleware/authenticate.py",
+      "status": 401,
+      "body": { "error": "Unauthorized" },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/vllm-project/vllm/blob/main/vllm/entrypoints/serve/engine/serving.py",
+      "status": 404,
+      "body": { "error": { "message": "The model `ours` does not exist.", "type": "NotFoundError", "param": "model", "code": 404 } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/vllm-project/vllm/blob/main/rust/src/server/src/error.rs",
+      "status": 400,
+      "body": { "error": { "message": "This model's maximum context length is 8192 tokens. However, your prompt contains 9000 input tokens.", "type": "BadRequestError", "param": "input_tokens", "code": 400 } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/vllm-project/vllm/blob/main/vllm/multimodal/registry.py",
+      "status": 400,
+      "body": { "error": { "message": "ours is not a multimodal model", "type": "BadRequestError", "param": null, "code": 400 } },
+      "trouble": "Blind"
+    }
+  ],
+  "not_found": [
+    "what server stands there: it is any that speaks Chat Completions, and vLLM's form stands here because most of them have it",
+    "which way its model points: the name of the model says it",
+    "what it says when it has too much to do"
+  ]
+}
