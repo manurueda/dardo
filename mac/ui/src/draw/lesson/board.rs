@@ -8,6 +8,7 @@ use objc2_foundation::NSRect;
 
 use super::line::{Line, ours};
 use crate::draw::look::{Shade, WHITE, both, lit};
+use crate::page::Lesson;
 
 /// How high a key is, how round and how thick, and how far down each row of them begins. One sees no more than the end of
 /// the first.
@@ -33,12 +34,14 @@ const SMALLER: f64 = 0.025;
 const LIGHTS: [[f64; 2]; 2] = [[0.45, 60.0], [0.75, 26.0]];
 
 /// `down`: how far Control is, from 0 to 1.
-pub fn draw([shift, control, option, command]: &[Cap; 4], down: f64) {
+pub fn draw(lesson: &Lesson, down: f64) {
+    let [shift, control, option, command] = &lesson.caps;
+    let [after_shift, next] = &lesson.letters;
     let [first, second, third] = ROWS;
     draw_key(key(20.0, first, 132.0));
-    draw_letters("ASD", 160.0, first);
+    draw_letters([""; 3], 160.0, first);
     draw_named(shift, false, key(20.0, second, 172.0));
-    draw_letters("ZXC", 200.0, second);
+    draw_letters([after_shift, next, ""], 200.0, second);
     let fn_key = Cap {
         sign: None,
         name: "fn".into(),
@@ -72,11 +75,12 @@ fn draw_under(key: NSRect, thick: f64) {
     fill(&shape(under), UNDER);
 }
 
-fn draw_letters(letters: &str, left: f64, row: f64) {
-    for (place, letter) in letters.chars().enumerate() {
+/// Nobody sees the ones with none: they are over the edge, or in the dark.
+fn draw_letters(letters: [&str; 3], left: f64, row: f64) {
+    for (place, letter) in letters.into_iter().enumerate() {
         let key = key(left + place as f64 * NEXT, row, HIGH);
         draw_key(key);
-        printed(&letter.to_string(), LETTER, NAMES).center_in(key);
+        printed(letter, LETTER, NAMES).center_in(key);
     }
 }
 

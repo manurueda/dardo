@@ -87,12 +87,17 @@ pub fn question(all: &Texts) -> Page {
     .into()
 }
 
-pub fn key(all: &Texts) -> Page {
+pub fn key(view: &View, all: &Texts) -> Page {
     let texts = &all.first_steps;
     let control = all.keys.names.control;
     let modifiers = [Modifier::Shift, Modifier::Control, Modifier::Option, Modifier::Command];
     let drawn = Lesson {
         caps: modifiers.map(|modifier| modifier.cap(all)),
+        // Those of most keyboards, where this one has none of ours.
+        letters: view
+            .after_shift
+            .unwrap_or(['z', 'x'])
+            .map(|letter| letter.to_uppercase().collect()),
         says: opens_notes(all),
         opens: [texts.notes, texts.note_shopping, texts.note_call].map(String::from),
         steps: [texts.hold, texts.speak, texts.let_go].map(String::from),
@@ -212,7 +217,10 @@ mod tests {
             ["At home, Always listening", "Around people, Hold Control to talk"]
         );
         assert_eq!(places[1].does, ["Hold", "to talk"]);
-        assert_eq!(key(ENGLISH).0[1].controls[0].name, "Hold Control, speak, let go");
+        assert_eq!(
+            key(&View::default(), ENGLISH).0[1].controls[0].name,
+            "Hold Control, speak, let go"
+        );
     }
 
     #[test]
@@ -223,12 +231,29 @@ mod tests {
             ("en", "“Open Notes”", "Notes", english),
             ("es", "«Abre Notas»", "Notas", spanish),
         ] {
-            let page = key(Written::of(code).unwrap().texts());
+            let page = key(&View::default(), Written::of(code).unwrap().texts());
             let Kind::Lesson(lesson) = &page.0[1].controls[0].kind else {
                 panic!("there is a drawing");
             };
             assert_eq!((&*lesson.says, &*lesson.opens[0]), (says, opens));
             assert_eq!(lesson.caps.each_ref().map(|cap| &*cap.name), caps);
         }
+    }
+
+    #[test]
+    fn the_keys_after_shift_are_those_of_this_mac() {
+        let letters = |after_shift: Option<[char; 2]>| {
+            let view = View {
+                after_shift,
+                ..View::default()
+            };
+            let Kind::Lesson(lesson) = &key(&view, ENGLISH).0[1].controls[0].kind else {
+                panic!("there is a drawing");
+            };
+            lesson.letters.clone()
+        };
+        assert_eq!(letters(Some(['y', 'x'])), ["Y", "X"]);
+        assert_eq!(letters(Some(['j', 'ö'])), ["J", "Ö"]);
+        assert_eq!(letters(None), ["Z", "X"]);
     }
 }

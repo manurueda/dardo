@@ -122,7 +122,7 @@ pub fn page(view: &View, own: &Own) -> Page {
     let all = texts(view.shown_in);
     match place::at(view, own) {
         At::Where => place::question(all),
-        At::Key => place::key(all),
+        At::Key => place::key(view, all),
         At::Needs => needs(view, own, all),
     }
 }

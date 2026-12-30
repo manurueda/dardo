@@ -58,7 +58,7 @@ pub fn draw(lesson: &Lesson, said: &str, shows: Shows, is_from_right: bool) {
         &NSBezierPath::bezierPathWithRect(area(0.0, 0.0, SCENE.width, SCENE.height)),
         GROUND,
     );
-    board::draw(&lesson.caps, down);
+    board::draw(lesson, down);
     draw_dark();
     draw_hand(down);
     let room = area(DART.x - SIDE / 2.0, DART.y - SIDE / 2.0, SIDE, SIDE);
