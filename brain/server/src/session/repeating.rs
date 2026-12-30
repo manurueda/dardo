@@ -39,7 +39,7 @@ use super::client::Client;
 use super::floor::Turn;
 use super::planning::{Planning, Wanted};
 use super::refusal::BUSY;
-use super::remembered::speak_of_the_same;
+use super::remembered::{is_ordered, speak_of_the_same};
 use super::trace::{Came, Trace, changed};
 use super::workplace::{Looker, Workplace};
 
@@ -383,14 +383,15 @@ fn written_worse(all: &Repeats, better: &Wish) -> Option<String> {
 }
 
 /// A page can hold any words, and a model reads them. What it does or says to them from now on is in what they said, or
-/// in what they said yes to. A look shows them only that something is so, and they see it begin.
+/// in what they said yes to. A look shows them only that something is so, and they see it begin. What follows on it is
+/// done with nobody there: each word of that is theirs.
 fn is_theirs(every: &Every, said: &Theirs) -> bool {
-    let is_in_theirs = |words: &str| speak_of_the_same(words, &format!("{}\n{}", said.all, said.yes_to));
+    let theirs = format!("{}\n{}", said.all, said.yes_to);
     let does = match every.kind {
         RepeatKind::Looks | RepeatKind::Watches => None,
         RepeatKind::Does | RepeatKind::Tells => Some(&every.what),
     };
-    does.into_iter().chain(&every.then).all(|words| is_in_theirs(words))
+    does.is_none_or(|what| speak_of_the_same(what, &theirs)) && every.then.iter().all(|then| is_ordered(then, &theirs))
 }
 
 /// What goes on, for the model. `None`: nothing.

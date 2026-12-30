@@ -67,6 +67,11 @@ enum Front {
     When,
 }
 
+/// The verbs that may be in a word with more written onto it: "borra" in "bórrala".
+pub fn verbs_in(word: &str) -> impl Iterator<Item = String> {
+    ways::cores(word).into_iter().map(|(_, verb)| verb)
+}
+
 /// Whether a hand may try that `step` of what they `said`. Each line of it is
 /// asked about again.
 pub fn of_words(said: &str, step: &str) -> Early {
