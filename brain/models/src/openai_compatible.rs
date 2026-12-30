@@ -181,7 +181,9 @@ impl Model for OpenAiCompatible {
 /// `COMPLETE`), and any other word is an end.
 fn ending(word: &str) -> Ending {
     match &*word.to_lowercase() {
-        "length" | "max_tokens" | "model_length" | "max_output_tokens" => Ending::TooLong,
+        "length" | "max_tokens" | "model_length" | "max_output_tokens" | "model_context_window_exceeded" => {
+            Ending::TooLong
+        }
         "content_filter" | "sensitive" | "safety" | "recitation" => Ending::Refused,
         "error" | "network_error" | "insufficient_system_resource" | "abort" => Ending::BrokeOff,
         _ => Ending::Whole,
