@@ -121,9 +121,8 @@ fn end_of(event: &Value) -> Option<(Ending, &str)> {
         .find_map(|candidate| reason(&candidate["finishReason"]))?;
     let ending = match word {
         "MAX_TOKENS" => Ending::TooLong,
-        "SAFETY" | "RECITATION" | "LANGUAGE" | "BLOCKLIST" | "PROHIBITED_CONTENT" | "SPII" | "IMAGE_SAFETY" => {
-            Ending::Refused
-        }
+        "SAFETY" | "RECITATION" | "LANGUAGE" | "BLOCKLIST" | "PROHIBITED_CONTENT" | "SPII" | "IMAGE_SAFETY"
+        | "MODEL_ARMOR" => Ending::Refused,
         "MALFORMED_FUNCTION_CALL" | "UNEXPECTED_TOOL_CALL" | "OTHER" => Ending::BrokeOff,
         _ => Ending::Whole,
     };
