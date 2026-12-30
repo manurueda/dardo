@@ -28,7 +28,7 @@ fn main() {
     };
     use objc2::MainThreadMarker;
     use objc2::rc::Retained;
-    use objc2_app_kit::{NSAccessibility, NSView};
+    use objc2_app_kit::{NSAccessibility, NSEvent, NSEventModifierFlags, NSEventType, NSView};
     use objc2_foundation::{NSPoint, NSRect, NSSize};
 
     let folder = PathBuf::from(std::env::args().nth(1).expect("the folder for the pictures"));
@@ -185,6 +185,23 @@ fn main() {
         ("keys-taken", &mut taken),
     ] {
         shoot_box(name, &samples::ready(), own, 0);
+    }
+
+    // The blue key with the pointer over it, and while it is pressed.
+    for (name, is_down) in [("box-key-near", false), ("box-key-down", true)] {
+        for language in Written::all().filter(is_asked).filter(|_| is_wanted(name)) {
+            let view = samples::shown_in(language, &paid(both.clone()));
+            let windows = Windows::new(act.clone(), Rc::new(|| {}), mtm);
+            windows.show(Shown::Box.content(&view, &own), true);
+            let panel = OffScreen::instead_of(windows.menu_box.open(None, display), mtm);
+            let key = blue_key(&panel.window.contentView().expect("a window has one")).expect("it is there");
+            let event = NSEvent::mouseEventWithType_location_modifierFlags_timestamp_windowNumber_context_eventNumber_clickCount_pressure(
+                NSEventType::MouseMoved, NSPoint::ZERO, NSEventModifierFlags(0), 0.0, 0, None, 0, 0, 0.0,
+            );
+            key.mouseEntered(&event.expect("an event"));
+            key.highlight(is_down);
+            save(format!("{name}-{}", language.code()), panel);
+        }
     }
 
     // What goes on by itself: one thing, three of them, and what there is to change of the second.
@@ -518,4 +535,13 @@ fn main() {
     }
     let empty = empty.borrow();
     assert!(empty.is_empty(), "there is nothing to see in {empty:#?}");
+}
+
+/// The widest button of the box.
+#[cfg(target_os = "macos")]
+fn blue_key(view: &objc2_app_kit::NSView) -> Option<objc2::rc::Retained<objc2_app_kit::NSButton>> {
+    let is_wide = view.frame().size.width == 340.0;
+    let own = view.downcast_ref::<objc2_app_kit::NSButton>().filter(|_| is_wide);
+    own.map(Into::into)
+        .or_else(|| view.subviews().iter().find_map(|view| blue_key(&view)))
 }

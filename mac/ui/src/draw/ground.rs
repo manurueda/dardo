@@ -3,7 +3,7 @@
 
 use std::ops::Range;
 
-use crate::page::{First, Gap, Ground, Kind, Look, Row};
+use crate::page::{First, Gap, Ground, Kind, Look, Row, Style};
 
 /// From the edge of a plate to its first row, and to its last one.
 pub const EDGE: f64 = 8.0;
@@ -22,6 +22,8 @@ pub struct Place {
     pub is_tally: bool,
     /// It is the key that invites to look, which has a light under it.
     pub invites: bool,
+    /// Small words that may go on in a next line, with no air of their own.
+    pub is_low: bool,
 }
 
 /// How a thing that one can say stands on the page.
@@ -64,6 +66,7 @@ impl Place {
                     }
                 )
             }),
+            is_low: row.wraps && row.style == Style::Label,
             ground: row.ground,
             gap: row.gap,
             is_in: row.sign.is_some() || row.round.is_some() || row.is_under,
@@ -121,7 +124,13 @@ pub fn lay(rows: &[Place], between: f64) -> Laid {
 fn apart(above: &Place, below: &Place, between: f64) -> f64 {
     let gap = match (above.told, below.told) {
         _ if below.invites => 14.0,
-        _ if above.invites => 6.0,
+        _ if above.invites => {
+            if below.is_low {
+                12.0
+            } else {
+                6.0
+            }
+        }
         _ if below.is_tally && above.is_on_a_plate() => 10.0,
         (Some(Told::Large), _) | (_, Some(Told::Large)) => 16.0,
         // Those that are so by themselves have a name, and are closer.
@@ -162,6 +171,7 @@ mod tests {
             told: None,
             is_tally: false,
             invites: false,
+            is_low: false,
         }
     }
 
@@ -259,6 +269,13 @@ mod tests {
         assert_eq!((laid.plates, laid.lit), (vec![1..2, 2..4], Some(4)));
         let laid = lay(&[TITLE, invites, TITLE], BETWEEN);
         assert_eq!((laid.gaps, laid.lit), (vec![14.0, 6.0], Some(1)), "nothing was used");
+        let records = Place { is_low: true, ..TITLE };
+        let gaps = lay(&[invites, records, TITLE], BETWEEN).gaps;
+        assert_eq!(
+            gaps,
+            [12.0, 10.0],
+            "its words are as far from the key as any at the foot"
+        );
     }
     /// As it was drawn: from plate to plate 16, and with a name for the next one 18 to
     /// that and 22 from there, of which the name itself is 16.

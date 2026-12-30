@@ -53,6 +53,7 @@ const TESTS: &[Test] = tests! {
         every_control_has_a_name_to_be_spoken
         a_line_with_nothing_to_press_is_a_text_for_who_hears_it
         what_was_used_stands_as_it_was_drawn
+        the_blue_key_lights_up_and_goes_down
         words_for_the_user_alone_are_marked_for_as_long_as_they_are_there;
     seconds:
         a_click_on_a_sign_takes_a_second_away_or_adds_one

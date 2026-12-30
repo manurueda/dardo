@@ -115,6 +115,42 @@ pub fn what_comes_into_a_field_is_there_to_go_on_with(mtm: MainThreadMarker) {
     assert_eq!(editor.selectedRange(), NSRange::new(13, 0), "where it ends");
 }
 
+/// What a button hears when the pointer comes and goes.
+fn pointer() -> Retained<NSEvent> {
+    let event = NSEvent::mouseEventWithType_location_modifierFlags_timestamp_windowNumber_context_eventNumber_clickCount_pressure(
+        NSEventType::MouseMoved, NSPoint::ZERO, NSEventModifierFlags(0), 0.0, 0, None, 0, 0, 0.0,
+    );
+    event.expect("an event")
+}
+
+/// Under the pointer it is lighter over its words and under them, and it goes down while it is pressed.
+pub fn the_blue_key_lights_up_and_goes_down(mtm: MainThreadMarker) {
+    let see = button("See options", |_| {}).signed(Sign::Gear).looks(Look::Invites);
+    let shown = Shown::new(Page::from([bare(see).loose()]), mtm);
+    let key = shown.named::<NSButton>("See options");
+    let NSSize { width, height } = key.bounds().size;
+    assert_eq!((width, height), (FLOOR.width - 2.0 * FLOOR.edge, 49.0));
+    let green = || [3.0, 23.0, 43.0].map(|down| look::colour(&key, [0.1, down / height])[1]);
+    let [above, middle, below] = green();
+    key.mouseEntered(&pointer());
+    let lit = green();
+    assert!(
+        lit[0] > above + 0.05 && lit[2] > below + 0.05,
+        "{above} {below} {lit:?}"
+    );
+    assert!(
+        (lit[1] - middle).abs() < 0.03,
+        "white has to be read there: {middle} {lit:?}"
+    );
+    key.mouseExited(&pointer());
+    assert_eq!(green(), [above, middle, below]);
+    let top = NSRect::new(NSPoint::new(width / 2.0, 0.0), NSSize::new(2.0, 1.5));
+    assert!(look::ink(&key, top) > 0.9);
+    key.highlight(true);
+    assert_eq!(look::ink(&key, top), 0.0);
+    assert_eq!(key.bounds().size, NSSize { width, height });
+}
+
 /// In a menu, where nobody writes, the row under the pointer has it.
 pub fn who_writes_keeps_the_keyboard_while_the_pointer_is_over_a_row(mtm: MainThreadMarker) {
     let agenda = line("Agenda").opens(|_| {}).with(button("Remove", |_| {}));
@@ -124,10 +160,7 @@ pub fn who_writes_keeps_the_keyboard_while_the_pointer_is_over_a_row(mtm: MainTh
     let NSSize { width, height } = row.bounds().size;
     let behind = NSRect::new(NSPoint::new(width - 30.0, height / 2.0), NSSize::new(2.0, 2.0));
     let is_lit = || look::ink(&row, behind) > 0.0;
-    let event = NSEvent::mouseEventWithType_location_modifierFlags_timestamp_windowNumber_context_eventNumber_clickCount_pressure(
-        NSEventType::MouseMoved, NSPoint::ZERO, NSEventModifierFlags(0), 0.0, 0, None, 0, 0, 0.0,
-    );
-    let event = event.expect("an event");
+    let event = pointer();
     for writes in [false, true] {
         let writer: Option<&NSResponder> = writes.then_some(&field);
         shown.window.window.makeFirstResponder(writer);
