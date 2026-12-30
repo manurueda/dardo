@@ -14,10 +14,11 @@ use dardo_lines::{Command, Deed, Element, Hold, Verb, quote};
 
 use crate::agent::{Launch, launch, names_a_choice};
 use crate::combos::Combos;
-use crate::deny::{destroys, normalize_for_deny, runs_dardo, spells_command, windows_asks};
+use crate::deny::{Left, comes_out, destroys, normalize_for_deny, runs_dardo, spells_command, windows_asks};
 use crate::effect::Effect;
 use crate::fields::{are_quiet, keeps_return, return_may_send, takes_text};
 use crate::harmless::only_shows;
+use crate::hidden::Hidden;
 use crate::keys::{Held, is_focus_key, is_safe, keys_of};
 use crate::question::{has_room, shows_all};
 use crate::typed_line::{is_a_sentence, leaves_field_at};
@@ -41,6 +42,19 @@ pub(crate) fn is_for_vim(text: &str) -> bool {
     text.split(LINE_BREAKS).any(is_told)
 }
 
+/// Whether a line that a terminal runs says who thinks for Dardo.
+fn chooses(line: &str) -> bool {
+    // "Make Dardo use less memory" is for Claude Code, or whoever reads there, and chooses nobody.
+    let chooses = |text: &str| {
+        let normalized = normalize_for_deny(text);
+        let is_told = is_a_sentence(text) && !runs_dardo(text) && !runs_dardo(&normalized);
+        !is_told && names_a_choice(text, &normalized)
+    };
+    // Whatever begins it, a shell runs what stands behind one of these.
+    let mut parts = iter::once(line).chain(line.split([';', '&']));
+    parts.any(chooses)
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct Rules {
     /// The client's computer: its shell and its shortcuts.
@@ -57,7 +71,10 @@ impl Rules {
     /// typed before a Return. `is_kept`: it goes into a text that nothing runs,
     /// where `writes` says what becomes of a dangerous one.
     pub(crate) fn text_rules(&self, text: &str, is_kept: bool) -> Option<Verdict> {
-        let all = self.names(text, is_kept).into_iter().chain(self.hides(text));
+        let comes_out = comes_out(text, None);
+        let texts = iter::once(text).chain(comes_out.iter().map(String::as_str));
+        let names = texts.filter_map(|text| self.names(text, is_kept));
+        let all = names.chain(self.hides(text, is_kept));
         all.reduce(|first, next| first.or_stricter(Some(next)))
     }
 
@@ -86,11 +103,20 @@ impl Rules {
 
     /// Escape codes that spell a letter ($'\x73'udo) may hide a command from the readings above, whatever the quoting
     /// around them. The question has the letters. Where it has no room for all of them they would be hidden once more.
-    fn hides(&self, text: &str) -> Option<Verdict> {
-        spells_command(text).then(|| match has_room(text, self.platform) {
+    /// Codes that a program reads are looked for when the line runs, and in a file at once.
+    fn hides(&self, text: &str, is_kept: bool) -> Option<Verdict> {
+        let spells = spells_command(text).then(|| match has_room(text, self.platform) {
             true => Verdict::confirm(CODES).needing_yes(),
             false => Verdict::deny(format!("{CODES}, and {TOO_MUCH}, with the letters themselves")),
-        })
+        });
+        let hidden = is_kept
+            .then(|| Hidden::found(text, None))
+            .flatten()
+            .map(|hidden| hidden.verdict());
+        spells
+            .into_iter()
+            .chain(hidden)
+            .reduce(|first, next| first.or_stricter(Some(next)))
     }
 
     /// Whether a shell must never get this text.
@@ -110,17 +136,13 @@ impl Rules {
         })
     }
 
-    /// What they say besides about a line that a terminal runs.
-    pub(crate) fn of_a_run(&self, line: &str) -> Option<Verdict> {
-        // "Make Dardo use less memory" is for Claude Code, or whoever reads there, and chooses nobody.
-        let chooses = |text: &str| {
-            let normalized = normalize_for_deny(text);
-            let is_told = is_a_sentence(text) && !runs_dardo(text) && !runs_dardo(&normalized);
-            !is_told && names_a_choice(text, &normalized)
-        };
-        // Whatever begins it, a shell runs what stands behind one of these.
-        let mut parts = iter::once(line).chain(line.split([';', '&']));
-        parts.any(chooses).then(chooses_who_thinks)
+    /// What they say besides about a line that a terminal runs. `left`: by the lines before.
+    pub(crate) fn of_a_run(&self, line: &str, left: &Left) -> Option<Verdict> {
+        let comes_out = comes_out(line, Some(left));
+        let names = comes_out.iter().filter_map(|text| self.names(text, false));
+        let hidden = Hidden::found(line, Some(left)).map(|hidden| hidden.verdict());
+        let all = names.chain(chooses(line).then(chooses_who_thinks)).chain(hidden);
+        all.reduce(|first, next| first.or_stricter(Some(next)))
     }
 
     /// Never, or only after asking. `None`: the rules have nothing to say.
@@ -199,7 +221,7 @@ impl Rules {
         let closes = matches!(cmd.verb, Verb::Choose(_)) && does(Effect::Closes);
         // Beside another reason to ask `does` can be `None`: see `or_stricter`.
         let mut named = [cmd.typed(), opened(cmd), runs].into_iter().flatten();
-        let chooses = runs.is_some_and(|line| self.of_a_run(line).is_some());
+        let chooses = runs.is_some_and(chooses);
         let is_ours = does(Effect::Itself) || chooses || named.any(names_a_file);
         match self.closes(cmd, held) {
             Some(reason) => Verdict { reason, ..verdict },
@@ -470,9 +492,9 @@ mod tests {
             ("echo \"`echo 'a$'; $'\\x73'udo ls`\"", Action::Deny),
             ("echo 'a$' \"`$'\\x72'm -rf /`\"", Action::Deny),
             ("echo 'a$'; \"${x:-$'\\x73'udo}\" ls", Action::Deny),
-            ("\"${x:-$'\\x73'}\"udo ls", Action::Confirm),
+            ("\"${x:-$'\\x73'}\"udo ls", Action::Deny),
             ("echo 'a$' ${x:-a #} ; $'\\x73'udo ls", Action::Deny),
-            ("\"${x:-$'\\x72'm}\" -rf /", Action::Confirm),
+            ("\"${x:-$'\\x72'm}\" -rf /", Action::Deny),
             ("cat <<E\n5$'\nE\n$'\\x73'udo ls", Action::Deny),
             ("cat <<E\n5$' $( $'\\x73'udo ls )\nE", Action::Deny),
             ("echo $\"$'\" \"$($'\\x73'udo ls)\"", Action::Deny),

@@ -667,6 +667,9 @@ Safe:
   With the keys held it counts: who holds them means to say something.
 - Only what the user said or wrote counts as asked for: never the words of a
   page, of a model or of another program.
+- A command that hides what it runs waits for their yes, whatever they chose. The gate
+  reads the line as a shell would, with its names, pipes and codes, and runs nothing for
+  that (`deny/unread` in `brain/gate`). What comes out is judged as if it had been typed.
 - Nobody else turns its checks off: what changes something in a window of the app
   itself waits for their yes, unless they named it. The hands refuse a line there
   that the gate has not checked for it.

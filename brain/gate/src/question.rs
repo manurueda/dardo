@@ -27,6 +27,7 @@ use crate::combos::Combos;
 use crate::deny::{destroys, normalize_for_deny, spelled_out, spells_command};
 use crate::effect::{Effect, Effects};
 use crate::fields::{is_mail, is_password, is_row, is_terminal, keeps_return, reader, sends_with_return, takes_text};
+use crate::hidden::Hidden;
 use crate::keys::{Held, is_delete_key, is_focus_key, keys_of};
 use crate::linear::build;
 use crate::payment::{costs_more_than_a_sum, paid_by};
@@ -106,6 +107,8 @@ pub(crate) struct Line<'a> {
     pub runs: Option<&'a str>,
     /// Nothing runs it: it goes into a text that they keep.
     pub is_kept: bool,
+    /// The same as a shell reads it, where something in it was hidden.
+    pub reads: Option<&'a str>,
     /// Before it runs.
     pub held: &'a Held,
     pub platform: Platform,
@@ -254,7 +257,7 @@ impl Line<'_> {
             _ => {}
         }
         // They are asked about one that destroys something only where nothing runs it.
-        let text = match destroys(text, self.platform) {
+        let text = match self.reads.is_none() && destroys(text, self.platform) {
             true => self.texts.writing.quoted(&clean(&script(text, self.platform))),
             false => self.text(text),
         };
@@ -403,12 +406,16 @@ impl Line<'_> {
 
     /// What it types or runs, where letters of that are in codes. Nobody shows a password.
     pub(crate) fn hidden(&self) -> Option<&str> {
-        let text = self.runs.or(self.cmd.typed()).filter(|text| spells_command(text));
+        let is_one = |text: &&str| self.reads.is_some() || spells_command(text);
+        let text = self.runs.or(self.cmd.typed()).filter(is_one);
         text.filter(|_| !self.on.is_some_and(is_password))
     }
 
     /// What is typed, on one line.
     fn text(&self, text: &str) -> String {
+        if let Some(reads) = self.reads {
+            return self.texts.writing.quoted(&clean(reads));
+        }
         if spells_command(text) {
             return self.texts.writing.quoted(&clean(&script(text, self.platform)));
         }
@@ -453,17 +460,20 @@ pub(crate) fn has_room(text: &str, platform: Platform) -> bool {
 /// there is left out. Those with letters in codes are there from end to end, and have the letters.
 pub(crate) fn script(text: &str, platform: Platform) -> String {
     let has_codes = spells_command(text);
-    let is_hidden = |line: &str| has_codes && spelled_out(line) != line;
+    // How a line reads that hides something.
+    let read = |line: &str| {
+        let read = Hidden::found(line, None).and_then(|hidden| hidden.reads);
+        let read = read.or_else(|| has_codes.then(|| spelled_out(line.trim())));
+        read.filter(|read| read != line.trim())
+    };
     let is_told =
         |part: &str| destroys(part, platform) || names_a_file(part) || names_a_choice(part, &normalize_for_deny(part));
     let joined = join_continuations(text);
-    let lines = joined
-        .split(LINE_BREAKS)
-        .filter(|line| is_told(line) || is_hidden(line));
-    let shown = lines.map(|line| match line {
-        _ if is_hidden(line) => spelled_out(line.trim()),
-        _ if len(line) <= TEXT_CHARS => line.trim().into(),
-        _ => from_the_first(line, &is_told).into(),
+    let shown = joined.split(LINE_BREAKS).filter_map(|line| match read(line) {
+        Some(read) => Some(read),
+        None if !is_told(line) => None,
+        None if len(line) <= TEXT_CHARS => Some(line.trim().into()),
+        None => Some(from_the_first(line, &is_told).into()),
     });
     shown.collect::<Vec<_>>().join(" … ")
 }
@@ -545,6 +555,7 @@ mod tests {
             costs: false,
             runs: None,
             is_kept: false,
+            reads: None,
             held,
             platform: Platform::Macos,
             app: None,

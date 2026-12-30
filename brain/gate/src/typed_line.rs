@@ -12,6 +12,7 @@ use dardo_lines::{Command, Verb};
 use dardo_text::text::{len, suffix};
 
 use crate::deny::spells_command;
+use crate::hidden::Hidden;
 use crate::keys::{Held, typed_key};
 use crate::rules::{CODES, DANGEROUS, Rules};
 use crate::verdict::Verdict;
@@ -56,7 +57,7 @@ impl TypedLine {
         let line = parts.concat();
         match parts.iter().any(|part| part.trim().is_empty()) {
             false if rules.destroys(&line) => Some(DANGEROUS),
-            false if spells_command(&line) => Some(CODES),
+            false if spells_command(&line) || Hidden::found(&line, None).is_some() => Some(CODES),
             _ => None,
         }
     }
