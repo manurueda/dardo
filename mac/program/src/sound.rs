@@ -52,6 +52,12 @@ impl dardo_app::Sound for Sound {
         self.reader.get().is_some_and(Reader::is_busy) || self.player.get().is_some_and(Player::is_busy)
     }
 
+    fn pause(&self, is_paused: bool) {
+        if let Some(player) = self.player.get() {
+            player.pause(is_paused);
+        }
+    }
+
     fn hush(&self) {
         if let Some(reader) = self.reader.get() {
             reader.stop();
