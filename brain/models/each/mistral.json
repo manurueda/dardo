@@ -145,7 +145,7 @@
     }
   ],
   "not_found": [
-    "whether it points in pixels or on a grid: their page of vision speaks of no coordinates",
+    "whether it points in pixels or on a grid: their page of vision speaks of no coordinates. NVIDIA's agent asks Mistral 5 Flash for pixels, and three of four tries went well (github.com/NVIDIA/NOCA/pull/82)",
     "how large a picture mistral-large-4-0 sees: their table of the largest ones ends with the models before it"
   ]
 }
