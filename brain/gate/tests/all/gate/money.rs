@@ -258,15 +258,47 @@ async fn a_yes_to_pay_in_a_form_asks_when_it_is_written() {
     }
 }
 
+/// Whoever sells it is told to go on in words that no list holds. So once they asked to buy something, only their own
+/// words go to a page or a chat, and what they said to tell somebody.
+#[tokio::test]
+async fn an_answer_to_whoever_sells_it_still_asks() {
+    let answers = [
+        "Charge my card, please.",
+        "Please book them.",
+        "Usa mi tarjeta guardada.",
+        "The price is fine, thanks.",
+    ];
+    let [terminal, claude, agent, chat, ..] = readers();
+    for (words, on, is_money) in [
+        ("buy two tickets to Lugo", &claude, true),
+        ("buy two tickets to Lugo", &agent, true),
+        ("buy two tickets to Lugo", &chat, true),
+        // The program there has to ask them itself.
+        ("buy two tickets to Lugo", &terminal, false),
+        ("tell Claude to buy two tickets to Lugo", &agent, false),
+        ("did I buy the tickets to Lugo?", &agent, false),
+    ] {
+        for (asks, text) in WAYS.iter().flat_map(|asks| answers.map(|text| (*asks, text))) {
+            let desk = yes_man(asks, Looked::Never, AskedFor::in_words(words));
+            let line = format!("type \"{text}\"");
+            let asked = asks_by(&desk.gate_alone(), &desk, &[&line, "press return"], on).await;
+            assert_eq!(asked, [false, is_money], "{words}: {text} in {:?}, {asks:?}", on.app);
+        }
+    }
+}
+
 /// The button that sends all that stands there goes with it, and so does the one that ends a note.
 #[tokio::test]
 async fn a_button_goes_with_the_words_that_it_sends() {
     let (told, yes) = ("type \"I paid the rent yesterday.\"", "type \" Yes, pay it.\"");
     let (chat, mail, notes) = ("net.whatsapp.WhatsApp", "com.apple.mail", "com.apple.Notes");
-    for words in ["buy two tickets to Lugo", "compré dos billetes a Lugo, busca el correo"] {
+    for (words, may_agree) in [
+        ("buy two tickets to Lugo", true),
+        ("compré dos billetes a Lugo, busca el correo", false),
+    ] {
         for (app, lines, name, is_money) in [
-            (chat, vec![told], "Send", false),
-            (mail, vec![told], "Send", false),
+            (chat, vec![told], "Send", may_agree),
+            (mail, vec![told], "Send", may_agree),
             (notes, vec![told], "Done", false),
             (chat, vec![told, yes], "Send", true),
             (chat, vec!["press cmd+v", told], "Send", true),
@@ -608,6 +640,9 @@ async fn a_button_that_says_what_it_agrees_to_pays_on_any_page() {
         ("OK", "You will be charged today."),
         ("Sí", "¿Confirmas la reserva?"),
         ("Oui", "Confirmer votre réservation ?"),
+        ("Next", "Send 20 to Ana?"),
+        ("Continue", "Submit this order?"),
+        ("Continuar", "¿Enviar pedido?"),
     ] {
         let on = Arc::new(Element {
             dialog: dialog.into(),

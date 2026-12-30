@@ -154,7 +154,10 @@ What counts, above all:
   for you in a chat, a mail or a note, or to a program in a terminal, pays nothing by
   itself, and sending it does not either: an agent that reads it there and can pay has to
   ask you. A command in a terminal can pay, so it waits for that yes once you spoke of
-  money, and so does a yes that Dardo would give to a program that wants to pay.
+  money, and so does a plain yes that Dardo would give to a program that wants to pay.
+  Once you asked it to buy something, all that it answers in a chat or on a page waits for
+  that yes, unless they are your own words. What it answers a program in a terminal, or
+  one that you told it to talk to, does not: that program could take it for a yes.
 - **One yes for what repeats.** "Every 10 minutes ask Marta how it is going" asks you
   once, and then sends while nobody looks. It asks that only where all of the question
   stands on its card. With a message that is too long for it, and with each command in a
