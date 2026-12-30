@@ -30,9 +30,10 @@ const SHADOWS: [[f64; 4]; 2] = [[0.45, 24.0, -4.0, 12.0], [0.5, 8.0, 0.0, 3.0]];
 /// The middle of the dart, and how large it is.
 const DART: NSPoint = NSPoint::new(428.0, 92.0);
 const SIDE: f64 = 43.6;
-/// What somebody says: how large, and where.
+/// What somebody says: how large, and where. It has the room of the window that comes of it, and ends as far from the
+/// edge.
 const SAID: f64 = 17.0;
-const SAID_AT: [f64; 4] = [348.0, 150.0, 160.0, 24.0];
+const SAID_AT: [f64; 4] = [OPENS[0], 150.0, OPENS[2], 24.0];
 const SAID_INK: Shade = both(0xF5_F6FA);
 /// The window that comes of it, as a Mac draws its own: its corners, its colours, and how much smaller it is as it comes.
 const OPENS: [f64; 4] = [361.0, 142.0, 134.0, 92.0];
