@@ -4,6 +4,7 @@
 use std::any::Any;
 use std::fs::{File, TryLockError};
 use std::path::Path;
+use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
@@ -140,7 +141,8 @@ impl Ears for Here {
     }
 
     fn listen(&mut self) -> Told<Heard> {
-        let (microphone, heard) = Microphone::open(None);
+        // What Dardo has to say is written here, so there is a mouth that says nothing.
+        let (microphone, heard) = Microphone::open(None, Arc::default());
         (Box::new(microphone), heard)
     }
 

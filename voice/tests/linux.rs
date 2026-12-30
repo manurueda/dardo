@@ -9,6 +9,7 @@
 use std::f64::consts::TAU;
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 use std::{env, fs, thread};
 
@@ -196,7 +197,7 @@ fn without_pipewire_it_says_so() {
         return;
     }
     let since = Instant::now();
-    let (_microphone, mut heard) = Microphone::open(None);
+    let (_microphone, mut heard) = Microphone::open(None, Arc::default());
     let why = is_lost(&mut heard);
     assert!(matches!(&why, Lost::Shut(why) if why.contains("PipeWire")), "{why:?}");
     assert!(
@@ -226,7 +227,7 @@ fn it_hears_what_the_user_has_picked_and_goes_on_with_another_one() {
     let headset = Tone::new("Headset", 880, &[0, 1]);
     let camera = Tone::new("Camera", 660, &[1]);
     let desk = desk.plays();
-    let (_microphone, mut heard) = Microphone::open(None);
+    let (_microphone, mut heard) = Microphone::open(None, Arc::default());
     opens(&mut heard, "The Desk");
     hears(&mut heard, 440);
     // It is pulled out, and another one comes.
@@ -261,7 +262,7 @@ fn it_hears_a_laptop_with_two_microphones_that_are_upside_down_to_each_other() {
     }
     let _sound = sound();
     let _laptop = Tone::new("Laptop", 550, &[1, -1]).plays();
-    let (_microphone, mut heard) = Microphone::open(None);
+    let (_microphone, mut heard) = Microphone::open(None, Arc::default());
     opens(&mut heard, "The Laptop");
     hears(&mut heard, 550);
 }
@@ -287,7 +288,7 @@ fn a_headset_hears_once_it_has_answered_and_is_called_again_when_it_hangs_up() {
     );
     wait_for("the headset", || is_there("bluez_input.Headset"));
     let far = Tone::new("Far", 440, &[1]).plays();
-    let (_microphone, mut heard) = Microphone::open(None);
+    let (_microphone, mut heard) = Microphone::open(None, Arc::default());
     let opened = Heard::Opened("The Headset".into());
     assert_eq!(next(&mut heard), opened);
     // For half a second.
@@ -315,7 +316,7 @@ fn without_a_microphone_it_says_that_there_is_none() {
         if with_a_loudspeaker {
             loudspeaker();
         }
-        let (_microphone, mut heard) = Microphone::open(None);
+        let (_microphone, mut heard) = Microphone::open(None, Arc::default());
         assert_eq!(is_lost(&mut heard), Lost::NoMicrophone, "{with_a_loudspeaker}");
         assert_eq!(Microphone::is_there(), Err(Lost::NoMicrophone), "{with_a_loudspeaker}");
     }
@@ -333,7 +334,7 @@ fn it_does_not_wait_for_ever() {
     let pipewire = pipewire();
     let plays = desk.plays();
     let since = Instant::now();
-    let (_microphone, mut heard) = Microphone::open(None);
+    let (_microphone, mut heard) = Microphone::open(None, Arc::default());
     assert_eq!(is_lost(&mut heard), Lost::Silent);
     println!("silent after {:?}", since.elapsed());
     assert!(since.elapsed() < Duration::from_secs(8));
@@ -342,7 +343,7 @@ fn it_does_not_wait_for_ever() {
     // PipeWire ends.
     let sound = sound();
     let _desk = desk.plays();
-    let (_microphone, mut heard) = Microphone::open(None);
+    let (_microphone, mut heard) = Microphone::open(None, Arc::default());
     opens(&mut heard, "The Desk");
     drop(sound);
     let since = Instant::now();
@@ -376,7 +377,7 @@ fn it_tells_who_else_hears_a_microphone_and_nobody_else() {
     assert_eq!(next(&mut them), []);
 
     // Dardo itself, a level, and what the computer plays: nobody.
-    let (_microphone, mut heard) = Microphone::open(None);
+    let (_microphone, mut heard) = Microphone::open(None, Arc::default());
     opens(&mut heard, "The Desk");
     let _level = record("{ stream.monitor = true, node.name = Level }");
     let _played = record("{ stream.capture.sink = true, node.name = Played }");

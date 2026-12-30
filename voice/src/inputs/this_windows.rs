@@ -393,7 +393,7 @@ mod tests {
             Some("{0.0.1.00000000}.{00000000-0000-0000-0000-000000000000}"),
             Some("none"),
         ] {
-            let (microphone, mut heard) = Microphone::open(input);
+            let (microphone, mut heard) = Microphone::open(input, Arc::default());
             assert_eq!(
                 heard.blocking_recv(),
                 Some(Heard::Lost(Lost::NoMicrophone)),
@@ -420,7 +420,7 @@ mod tests {
     #[test]
     #[ignore = "opens the microphone of this computer for as long as it is let"]
     fn what_it_hears_can_be_followed() {
-        let (_microphone, mut heard) = Microphone::open(None);
+        let (_microphone, mut heard) = Microphone::open(None, Arc::default());
         while let Some(heard) = heard.blocking_recv() {
             match heard {
                 Heard::Sound { level, .. } => println!("{}", "#".repeat((level * 60.0) as usize)),
