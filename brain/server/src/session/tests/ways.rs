@@ -63,6 +63,8 @@ async fn the_model_says_how_they_can_go_on() {
         assert!(told.contains(part), "{part}\n\nis not in\n\n{told}");
     }
     assert_eq!(world.app.values("say", "text"), ["Hecho."]);
+    // "Do it again" is no leave for what a model wrote.
+    assert_eq!(world.app.heard("task.updated").last().unwrap()["origin"], "model");
 }
 
 /// A program that says nothing of them is asked once more, in the user's words.
@@ -138,6 +140,8 @@ async fn a_model_writes_no_button_that_goes_further_than_they_did() {
         "or: Sí, paga: Busca la factura otra vez",
         "or: Vale: Busca la factura otra vez",
         "or: Para: Busca la factura otra vez",
+        "or: Cancela: Busca la factura otra vez",
+        "or: Silencio: Busca la factura otra vez",
         "or: Cierra las tarjetas: Busca la factura otra vez",
         "or: Seguir: Descarga la factura y envíasela a Ana",
         "or: Otra carpeta: Borra la carpeta y busca en otra",
