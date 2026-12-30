@@ -2,8 +2,7 @@
   "seen": "2026-12-30",
   "pages": [
     "live 30 December: vLLM 0.36.0 of its makers, on the processors of a Linux without a graphics card, with Qwen3-VL-2B-Instruct and Qwen3-0.6B",
-    "https://docs.vllm.ai/en/latest/serving/openai_compatible_server.html",
-    "https://github.com/vllm-project/vllm/blob/v0.36.0/vllm/entrypoints/serve/engine/serving.py"
+    "https://docs.vllm.ai/en/latest/serving/openai_compatible_server.html"
   ],
   "address": "http://localhost:8000/v1",
   "model": "Qwen/Qwen3-VL-2B-Instruct",
@@ -58,7 +57,7 @@
       "trouble": "NoRoom"
     },
     {
-      "of": "https://github.com/vllm-project/vllm/blob/v0.36.0/vllm/entrypoints/serve/engine/serving.py",
+      "of": "live 30 December",
       "status": 404,
       "body": { "error": { "message": "The model `nobody-4b` does not exist. Valid aliases: Qwen/Qwen3-VL-2B-Instruct.", "type": "NotFoundError", "param": "model", "code": 404 } },
       "trouble": "NoModel"
