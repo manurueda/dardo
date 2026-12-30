@@ -1,0 +1,238 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://developers.openai.com/api/docs/models",
+    "https://developers.openai.com/api/docs/models/gpt-6-luna",
+    "https://developers.openai.com/api/docs/guides/reasoning",
+    "https://developers.openai.com/api/docs/guides/images-vision",
+    "https://developers.openai.com/api/docs/guides/prompt-caching",
+    "https://developers.openai.com/api/docs/guides/error-codes",
+    "https://github.com/openai/openai-openapi/blob/main/openapi.json"
+  ],
+  "address": "https://api.openai.com/v1",
+  "model": "gpt-6-luna",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/responses",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "gpt-6-luna",
+      "input": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "input_text", "text": "What do you see?" }, { "type": "input_image" }] }
+      ],
+      "max_output_tokens": 6144,
+      "stream": true,
+      "store": false
+    },
+    "never": ["max_tokens", "messages", "temperature", "stream_options"],
+    "picture": "/input/1/content/1/image_url"
+  },
+  "answers": [
+    "event: response.created",
+    { "type": "response.created", "response": { "id": "r1", "object": "response", "created_at": 1, "status": "in_progress", "error": null, "incomplete_details": null, "model": "gpt-6-luna", "output": [], "usage": null }, "sequence_number": 0 },
+    "event: response.in_progress",
+    { "type": "response.in_progress", "response": { "id": "r1", "object": "response", "created_at": 1, "status": "in_progress", "error": null, "incomplete_details": null, "model": "gpt-6-luna", "output": [], "usage": null }, "sequence_number": 1 },
+    "event: response.output_item.added",
+    { "type": "response.output_item.added", "output_index": 0, "item": { "id": "rs_1", "type": "reasoning", "summary": [] }, "sequence_number": 2 },
+    "event: response.output_item.done",
+    { "type": "response.output_item.done", "output_index": 0, "item": { "id": "rs_1", "type": "reasoning", "summary": [] }, "sequence_number": 3 },
+    "event: response.output_item.added",
+    { "type": "response.output_item.added", "output_index": 1, "item": { "id": "msg_1", "type": "message", "status": "in_progress", "role": "assistant", "content": [] }, "sequence_number": 4 },
+    "event: response.content_part.added",
+    { "type": "response.content_part.added", "item_id": "msg_1", "output_index": 1, "content_index": 0, "part": { "type": "output_text", "text": "", "annotations": [], "logprobs": [] }, "sequence_number": 5 },
+    "event: response.output_text.delta",
+    { "type": "response.output_text.delta", "item_id": "msg_1", "output_index": 1, "content_index": 0, "delta": "click", "sequence_number": 6, "logprobs": [] },
+    ": a comment",
+    "",
+    "event: response.output_text.delta",
+    { "type": "response.output_text.delta", "item_id": "msg_1", "output_index": 1, "content_index": 0, "delta": " 412 233", "sequence_number": 7, "logprobs": [] },
+    "event: response.output_text.done",
+    { "type": "response.output_text.done", "item_id": "msg_1", "output_index": 1, "content_index": 0, "text": "click 412 233", "sequence_number": 8, "logprobs": [] },
+    "event: response.content_part.done",
+    { "type": "response.content_part.done", "item_id": "msg_1", "output_index": 1, "content_index": 0, "part": { "type": "output_text", "text": "click 412 233", "annotations": [], "logprobs": [] }, "sequence_number": 9 },
+    "event: response.output_item.done",
+    { "type": "response.output_item.done", "output_index": 1, "item": { "id": "msg_1", "type": "message", "status": "completed", "role": "assistant", "content": [{ "type": "output_text", "text": "click 412 233", "annotations": [], "logprobs": [] }] }, "sequence_number": 10 },
+    "event: response.completed",
+    { "type": "response.completed", "response": { "id": "r1", "object": "response", "status": "completed", "error": null, "incomplete_details": null, "model": "gpt-6-luna", "usage": { "input_tokens": 1200, "input_tokens_details": { "cached_tokens": 800, "cache_write_tokens": 0 }, "output_tokens": 40, "output_tokens_details": { "reasoning_tokens": 28 }, "total_tokens": 1240 } }, "sequence_number": 11 }
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": {
+    "/input/2": { "role": "assistant", "content": "click 412 233" },
+    "/input/3/role": "user"
+  },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "gpt-6-luna", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "gpt-6.1-terra", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "gpt-6.3-astra", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "chat-latest", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "gpt-image-2.6-sunburst", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "gpt-audio-1.5", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "gpt-live-1.2", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "gpt-realtime-2.1-mini", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "gpt-transcribe", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "omni-moderation-latest", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "text-embedding-3-small", "object": "model", "created": 1, "owned_by": "openai-internal" }
+      ]
+    },
+    "offers": ["gpt-6-luna", "gpt-6.1-terra", "gpt-6.3-astra", "chat-latest"],
+    "leaves_out": ["gpt-image-2.6-sunburst", "gpt-audio-1.5", "gpt-live-1.2", "gpt-realtime-2.1-mini", "gpt-transcribe", "omni-moderation-latest", "text-embedding-3-small"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "headers": { "content-type": "text/plain" },
+      "body": "{\"error\":{\"message\":\"Incorrect API key provided: sk-proj-****0000. You can find your API key at https://platform.openai.com/account/api-keys.\",\"type\":\"invalid_request_error\",\"code\":\"invalid_api_key\",\"param\":null},\"status\":401}",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Incorrect API key provided: sk-proj-****0000. You can find your API key at https://platform.openai.com/account/api-keys.", "type": "invalid_request_error", "param": null, "code": "invalid_api_key" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Missing bearer authentication in header", "type": "invalid_request_error", "param": null, "code": null } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://developers.openai.com/api/docs/guides/error-codes",
+      "status": 429,
+      "body": { "error": { "message": "Nothing is left for this request.", "type": "insufficient_quota", "param": null, "code": "credit_balance_exhausted" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://developers.openai.com/api/docs/guides/error-codes",
+      "status": 429,
+      "body": { "error": { "message": "This project has used what it may.", "type": "insufficient_quota", "param": null, "code": "project_spend_limit_exceeded" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://developers.openai.com/api/docs/guides/error-codes",
+      "status": 429,
+      "body": { "error": { "message": "This organization has used what it may.", "type": "insufficient_quota", "param": null, "code": "organization_usage_limit_exceeded" } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://developers.openai.com/api/docs/guides/error-codes",
+      "status": 429,
+      "headers": { "retry-after": "20" },
+      "body": { "error": { "message": "Too many in this minute.", "type": "requests", "param": null, "code": "rate_limit_exceeded" } },
+      "trouble": "NoMore",
+      "wait": 20
+    },
+    {
+      "of": "https://developers.openai.com/api/docs/guides/error-codes",
+      "status": 429,
+      "headers": { "retry-after": "2" },
+      "body": { "error": { "message": "More came at once than before.", "type": "rate_limit_error", "param": null, "code": "slow_down" } },
+      "trouble": "NoMore",
+      "wait": 2
+    },
+    {
+      "of": "https://developers.openai.com/api/docs/guides/error-codes",
+      "status": 503,
+      "headers": { "x-should-retry": "false" },
+      "body": { "error": { "message": "This model has too much to do.", "type": "service_unavailable_error", "param": null, "code": "server_is_overloaded" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://developers.openai.com/api/docs/guides/error-codes",
+      "status": 500,
+      "body": { "error": { "message": "The server had an error while processing your request.", "type": "server_error", "param": null, "code": null } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://developers.openai.com/api/docs/guides/error-codes",
+      "status": 404,
+      "body": { "error": { "message": "The model `gpt-6-luna` does not exist or you do not have access to it.", "type": "invalid_request_error", "param": null, "code": "model_not_found" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://developers.openai.com/api/docs/guides/error-codes",
+      "status": 403,
+      "body": { "error": { "message": "Country, region, or territory not supported", "type": "request_forbidden", "param": null, "code": "unsupported_country_region_territory" } },
+      "trouble": null,
+      "told": "The model failed: HTTP 403"
+    },
+    {
+      "of": "https://developers.openai.com/api/docs/guides/error-codes",
+      "status": 400,
+      "body": { "error": { "message": "Your input exceeds the context window of this model.", "type": "invalid_request_error", "param": "input", "code": "context_length_exceeded" } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/openai/codex/issues/71594",
+      "status": 400,
+      "body": { "error": { "message": "Invalid prompt: your prompt was flagged as potentially violating our usage policy.", "type": "invalid_request_error", "param": null, "code": "invalid_prompt" } },
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://github.com/horon-ai/agent/issues/1344",
+      "status": 400,
+      "body": { "error": { "message": "Invalid content type. image_url is only supported by certain models.", "type": "invalid_request_error", "param": "input[1].content[1].type", "code": null } },
+      "trouble": "Blind"
+    },
+    {
+      "of": "https://github.com/MervinPraison/PraisonAIDocs/issues/5717",
+      "status": 400,
+      "body": { "error": { "message": "Your organization must be verified to stream this model. Please go to: https://platform.openai.com/settings/organization/general and click on Verify Organization.", "type": "invalid_request_error", "param": "stream", "code": "unsupported_value" } },
+      "trouble": null,
+      "told": "The model failed: HTTP 400"
+    },
+    {
+      "of": "https://github.com/openai/openai-openapi/blob/main/openapi.json",
+      "status": 200,
+      "body": ["event: error", { "type": "error", "code": "server_is_overloaded", "message": "This model has too much to do.", "param": null, "sequence_number": 2 }],
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/milind-soni/OpenMausBot/pull/11113",
+      "status": 200,
+      "body": ["event: error", { "type": "error", "error": { "type": "service_unavailable_error", "code": "server_is_overloaded", "message": "This model has too much to do.", "param": null }, "sequence_number": 2 }],
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/openai/openai-openapi/blob/main/openapi.json",
+      "status": 200,
+      "body": ["event: response.failed", { "type": "response.failed", "response": { "id": "r1", "object": "response", "status": "failed", "error": { "code": "rate_limit_exceeded", "message": "Too many in this minute." }, "incomplete_details": null }, "sequence_number": 2 }],
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/openai/openai-openapi/blob/main/openapi.json",
+      "status": 200,
+      "body": ["event: response.failed", { "type": "response.failed", "response": { "id": "r1", "object": "response", "status": "failed", "error": { "code": "invalid_prompt", "message": "Invalid prompt: your prompt was flagged as potentially violating our usage policy." }, "incomplete_details": null }, "sequence_number": 2 }],
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://github.com/openai/openai-openapi/blob/main/openapi.json",
+      "status": 200,
+      "body": ["event: response.incomplete", { "type": "response.incomplete", "response": { "id": "r1", "object": "response", "status": "incomplete", "error": null, "incomplete_details": { "reason": "content_filter" } }, "sequence_number": 2 }],
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://github.com/openai/openai-openapi/blob/main/openapi.json",
+      "status": 200,
+      "body": ["event: response.refusal.done", { "type": "response.refusal.done", "item_id": "msg_1", "output_index": 0, "content_index": 0, "refusal": "I will not do that.", "sequence_number": 2 }],
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    }
+  ],
+  "not_found": [
+    "how a screenshot that is sent without a `detail` is made smaller for gpt-6-luna: the table of their page has no line for it, and has `original` for the ones before and after",
+    "whether it points better, or is quick enough, with less thinking than the `medium` that it takes by itself: only somebody with a key can measure that"
+  ]
+}
