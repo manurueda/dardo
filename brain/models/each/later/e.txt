@@ -1,6 +1,4 @@
-ollama
 llama-cpp
-lmstudio
 vllm
 localai
 litellm
