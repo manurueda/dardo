@@ -133,7 +133,7 @@ impl Meant {
             return Some(Meant::Key);
         }
         // Theirs is used up, and not what this user may have of it.
-        if said.contains("at capacity") {
+        if names(&["at capacity", "not enough capacity"]) {
             return Some(Meant::Busy);
         }
         if names(LIMIT) {
@@ -192,7 +192,7 @@ fn takes_no_pictures(said: &str) -> bool {
         "n't support",
         "that support",
         "only supported by certain models",
-        "modality is not enabled",
+        "not enabled for this model",
         "not a multimodal",
         "is missing data",
         "at most 0 ",

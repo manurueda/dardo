@@ -274,6 +274,10 @@ fn writes(provider: &Provider, model: &Value) -> bool {
     if let Some(kinds) = lists.find(|kinds| !kinds.is_empty()) {
         return has_kind(kinds, "text");
     }
+    // Mistral's list has those that read documents and voices, too.
+    if model["capabilities"]["completion_chat"] == false {
+        return false;
+    }
     // Google says how each can be asked. A voice and a painter can be asked so, too.
     let ways = model["supportedGenerationMethods"].as_array();
     if ways.is_some_and(|ways| !has_kind(ways, "generateContent")) {
