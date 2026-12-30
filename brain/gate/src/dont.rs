@@ -154,6 +154,11 @@ const HARMLESS: &str = "find|look|open|play|read|search|show|\
                         lee|leela|leelo|leeme|leemelo|mira|mirala|miralo|muestra|muestrame|muestramelo";
 /// What people call a request to merge something.
 const REQUEST: &str = "pr|prs|mr|mrs|request|requests";
+/// How they say to make one, as [`plain`] text, where [`DOES`] has it not.
+const OPENS: &str = "abra|abras|abre|abrir|crea|crear|crees|file|filing|manda|mandar|mandes|open|opening|raise|raising|\
+                     send|sending|submit|submitting";
+/// The word of a command that makes one.
+const PR: &str = "pr";
 /// Behind "don't send it," these go on with it.
 const OR: &str = "or|nor|ni|o|u|oder|noch|ou|of|lub|czy|ani";
 /// Where they say one of these, "no Finder" is "in the Finder".
@@ -176,6 +181,14 @@ const MAKES: &str = "ant|cap|fab|gradle|gradlew|invoke|just|make|mvn|mvnw|nx|rak
 const FINDS: &str = "bunx|npx|pnpx|uvx";
 /// So begins what somebody reads there, and no command.
 const READ: &str = "please|now|and|ok|also|so|dont|not|never|no|you|haz|por|ahora|luego|ya|sin|vale";
+/// Of `git push`: whatever comes there goes online.
+const HOSTS: &str = "dokku|heroku";
+/// `vercel` puts a folder online. With one of these it does something else, or says so itself.
+const VERCEL: &str = "alias|blob|build|certs|deploy|dev|dns|domains|env|git|help|init|inspect|install|integration|link|\
+                      list|login|logout|logs|ls|project|projects|pull|remove|rm|switch|target|teams|telemetry|whoami";
+const ONLY_TELLS: &str = "--help|--version|-h|-v";
+/// On a button: something is done already, or it is the name of a thing, as "Deployments".
+const NO_VERB: [&str; 5] = ["ado", "ed", "ido", "ment", "s"];
 
 /// The lists of above as [`plain`] text.
 struct Words {
@@ -285,11 +298,20 @@ impl Donts {
 
     /// What this line runs in a terminal though they said not to.
     pub(crate) fn against(&self, line: &str) -> Option<Unwanted> {
+        self.against_any(|| own_words(line))
+    }
+
+    /// What the button or the command of a menu with this name does though they said not to.
+    pub(crate) fn against_pressing(&self, name: &str) -> Option<Unwanted> {
+        self.against_any(|| on_a_button(name))
+    }
+
+    fn against_any(&self, all: impl FnOnce() -> Vec<Own>) -> Option<Unwanted> {
         if self.0.is_empty() {
             return None;
         }
         let refused = |own: Own| self.no_to(&own).map(|said| (own.word, said));
-        let (words, said): (Vec<_>, Vec<_>) = own_words(line).into_iter().filter_map(refused).unzip();
+        let (words, said): (Vec<_>, Vec<_>) = all().into_iter().filter_map(refused).unzip();
         let said = said.into_iter().next()?;
         Some(Unwanted { words, said })
     }
@@ -337,15 +359,27 @@ struct Own {
 }
 
 impl Own {
+    /// That a command asks for a merge.
+    fn a_pr() -> Own {
+        let beside = OPENS.split('|').chain(["draft", "merge"]);
+        Own {
+            word: PR.into(),
+            beside: beside.map(str::to_owned).collect(),
+        }
+    }
+
     /// It is one of those that the languages have a word for.
     fn is_known(&self) -> bool {
-        SAID_AS.iter().any(|(words, ..)| words.contains(&&*self.word))
+        self.word == PR || SAID_AS.iter().any(|(words, ..)| words.contains(&&*self.word))
     }
 
     /// Whether `said`, a word of theirs, means this one.
     fn is_said(&self, said: &str) -> bool {
         let mut rows = SAID_AS.iter().zip(&WORDS.said_as);
-        is_form(&self.word, said) || rows.any(|((words, ..), row)| words.contains(&&*self.word) && row.is_match(said))
+        let is_request = self.word == PR && is_one(REQUEST, said);
+        is_request
+            || is_form(&self.word, said)
+            || rows.any(|((words, ..), row)| words.contains(&&*self.word) && row.is_match(said))
     }
 }
 
@@ -421,12 +455,57 @@ fn of_command(command: &str) -> Vec<Own> {
         "i" => vec!["install".into()],
         _ => vec![word],
     };
-    let all = does.chain(script).chain(force).flat_map(as_said);
-    all.map(|word| Own {
+    let unsaid = deploys(command, name, rest).then(|| "deploy".to_owned());
+    let all = does.chain(script).chain(force).flat_map(as_said).chain(unsaid);
+    let opens = match rest {
+        ["pr" | "mr", does, ..] => is_one("gh|glab", name) && is_one("create|new", does),
+        ["pull-request", ..] => name == "hub",
+        _ => false,
+    };
+    let own = |word| Own {
         word,
         beside: beside.clone(),
-    })
-    .collect()
+    };
+    all.map(own).chain(opens.then(Own::a_pr)).collect()
+}
+
+/// It puts something online, and none of its words says so.
+fn deploys(command: &str, name: &str, rest: &[&str]) -> bool {
+    let has = |all: &str| command.split(' ').any(|word| is_one(all, word));
+    match (name, rest) {
+        ("git", ["push", ..]) => has(HOSTS),
+        ("kubectl", ["apply", ..]) => true,
+        (_, ["dlx" | "exec", program, rest @ ..]) => deploys(command, program, rest),
+        // `npx vercel@latest`.
+        (name, rest) if name.split('@').next() == Some("vercel") => {
+            let does = rest.first().is_some_and(|does| is_one(VERCEL, does));
+            !does && !has(ONLY_TELLS)
+        }
+        _ => false,
+    }
+}
+
+/// "Push origin": the words on a button, where a command would have them. Behind the first ones can stand when it was
+/// last done.
+fn on_a_button(name: &str) -> Vec<Own> {
+    let words: Vec<String> = words_of(name).into_iter().map(|(_, word)| word).take(4).collect();
+    let is_there = |all: &str| words.iter().any(|word| is_one(all, word));
+    if is_there(REQUEST) && is_there("crear|create|draft|propose") {
+        return vec![Own::a_pr()];
+    }
+    let is_verb = |word: &&String| !NO_VERB.iter().any(|end| word.ends_with(end));
+    let means = |word: &String| {
+        let mut rows = SAID_AS.iter().zip(&WORDS.said_as);
+        let does = rows.find_map(|((ours, ..), row)| match ours.contains(&&**word) {
+            true => Some(&**word),
+            false => row.is_match(word).then_some(ours[0]),
+        });
+        does.map(|does| Own {
+            word: does.into(),
+            beside: vec![],
+        })
+    };
+    words.iter().filter(is_verb).filter_map(means).collect()
 }
 
 /// The words of a command without its options, up to what it hands on or writes to a file.
@@ -511,7 +590,8 @@ impl<'a> Clause<'a> {
 
     /// `None`: nothing of it, or nothing about doing it.
     fn says(&self, own: &Own) -> Option<Says> {
-        let is_named = |&at: &usize| own.is_said(self.word(at)) && !self.is_object(at);
+        let is_new = |at: usize| own.word != PR || self.is_a_new_one(at);
+        let is_named = |&at: &usize| own.is_said(self.word(at)) && !self.is_object(at) && is_new(at);
         let named: Vec<usize> = (0..self.words.len()).filter(is_named).collect();
         let no = |&at: &usize| self.no_here(at, own).or_else(|| self.no_elsewhere(at, own));
         if let Some(from) = named.iter().find_map(no) {
@@ -530,6 +610,17 @@ impl<'a> Clause<'a> {
         };
         let verb = (0..article).rev().find(|&it| !WORDS.behind.contains(self.word(it)));
         verb.is_some_and(|it| is_a_verb(self.word(it)))
+    }
+
+    /// "Open a PR", "no PRs yet". Of "don't merge PRs" one that nobody has made knows nothing.
+    fn is_a_new_one(&self, at: usize) -> bool {
+        let mut before = (0..at).rev().map(|it| self.word(it));
+        let is_whole =
+            !self.word(at).starts_with("request") || before.next().is_some_and(|word| is_one("merge|pull", word));
+        let says = |word: &str| is_a_not(word) || makes_one(word);
+        let is_small = |word: &str| WORDS.beside.contains(word) || WORDS.articles.contains(word) || word == "draft";
+        let other = before.find(|word| says(word) || !is_small(word));
+        is_whole && other.is_none_or(says)
     }
 
     /// The "not" of English or Spanish that is about the word `at` this place.
@@ -622,8 +713,12 @@ impl<'a> Clause<'a> {
         let is_told = word.ends_with("ed") || word.ends_with("eo") || WORDS.mine.contains(word);
         let is_article = |it: usize| WORDS.articles.contains(self.word(it));
         let is_order = self.since(at).all(|it| self.is_beside(it, own) || is_article(it));
-        let is_a_thing = self.since(at).next().is_some_and(is_article);
-        !is_told && is_order && (!is_a_thing || self.since(at).any(|it| WORDS.does.contains(self.word(it))))
+        let is_a_thing = own.word == PR || self.since(at).next().is_some_and(is_article);
+        let does = |it: usize| match own.word == PR {
+            true => makes_one(self.word(it)),
+            false => WORDS.does.contains(self.word(it)),
+        };
+        !is_told && is_order && (!is_a_thing || self.since(at).any(does))
     }
 
     /// The places before this one, back to where another thing ends.
@@ -793,6 +888,11 @@ fn single(word: &str) -> String {
     word.chars().filter(|&c| last.replace(c) != Some(c)).collect()
 }
 
+/// "Make a PR", "open one".
+fn makes_one(word: &str) -> bool {
+    WORDS.does.contains(word) || is_one(OPENS, word)
+}
+
 fn is_one(words: &str, word: &str) -> bool {
     words.split('|').any(|one| one == word)
 }
@@ -865,6 +965,17 @@ mod tests {
             ("míralo, pero no lo apliques", "terraform apply"),
             ("arréglalo, pero no tires los contenedores", "docker compose down"),
             ("arréglalo sin instalar nada", "brew install jq"),
+            // None of the words of these says so.
+            ("fix it, but don't deploy", "vercel"),
+            ("fix it, but don't deploy", "npx vercel --prod"),
+            ("arréglalo, pero no despliegues", "vercel ./web --prod"),
+            ("fix it, but don't deploy", "git push heroku main"),
+            ("fix it, but don't deploy", "kubectl apply -f shop.yml"),
+            ("fix it, but don't open a PR", "gh pr create --fill"),
+            ("fix it without opening a pull request", "gh pr create --fill"),
+            ("fix it, but don't commit or open a PR", "gh pr create --fill"),
+            ("arréglalo, pero no abras un PR", "gh pr create --fill"),
+            ("fix it, but don't open a merge request", "glab mr create"),
             ("haz commit, pero nada de push", "git push"),
             ("hazlo todo menos el push", "git push"),
             ("führ die Tests aus, aber nicht pushen", "git push"),
@@ -943,6 +1054,13 @@ mod tests {
             ("open one, but don't merge the PR", "gh pr create --fill"),
             ("look at the last one, but don't release anything", "gh release list"),
             ("deploy it without downtime", "docker compose down"),
+            ("fix it, but don't deploy", "vercel dev"),
+            ("fix it, but don't deploy", "vercel logs shop"),
+            ("fix it, but don't deploy", "vercel --version"),
+            ("fix it, but don't deploy", "git push origin main"),
+            ("fix it, but don't open a PR", "gh pr view 12"),
+            ("fix it, but don't open a PR", "gh pr merge 12"),
+            ("fix it, but don't open a PR", "git push"),
         ];
         assert_eq!(wrong(&free, true), [""; 0]);
     }
@@ -1027,6 +1145,8 @@ mod tests {
         assert_eq!(holds.map(after), [false; 7]);
         let again = [not_yet, "ok, push it", "and don't push again"];
         assert_eq!(no_after(&again, "git push").unwrap(), "don't push again");
+        let pr = ["fix it, but don't open a PR", "ok, now open the PR"];
+        assert_eq!(no_after(&pr, "gh pr create"), None);
     }
 
     /// Which of the two the command does is theirs to say.
@@ -1110,6 +1230,10 @@ mod tests {
             ("docker image push shop", "push"),
             ("gh release create v1", "release create"),
             ("gh release list", ""),
+            ("vercel --prod", "deploy"),
+            ("git push heroku main", "push deploy"),
+            ("kubectl apply -f shop.yml", "apply deploy"),
+            ("gh pr create --fill", "create pr"),
             ("cargo add serde", "add install"),
             ("git push -f", "push force"),
             ("npm run predeploy", ""),
@@ -1120,6 +1244,27 @@ mod tests {
             let mut words: Vec<String> = own_words(command).into_iter().map(|own| own.word).collect();
             words.dedup();
             assert_eq!(words.join(" "), own, "{command}");
+        }
+    }
+
+    #[test]
+    fn a_button_has_the_words_of_a_command() {
+        for (name, own) in [
+            ("Push origin Last fetched 3 minutes ago", "push"),
+            ("Commit & Push…", "commit push"),
+            ("Create draft pull request", "pr"),
+            ("Merge pull request", "merge"),
+            ("Publicar ahora", "publish"),
+            ("Shut Down…", "down"),
+            // What there is or was, and what comes too late to be what it does.
+            ("Deployments", ""),
+            ("Published", ""),
+            ("Subido", ""),
+            ("See what you can push", ""),
+            ("Fetch origin", ""),
+        ] {
+            let words: Vec<String> = on_a_button(name).into_iter().map(|own| own.word).collect();
+            assert_eq!(words.join(" "), own, "{name}");
         }
     }
 

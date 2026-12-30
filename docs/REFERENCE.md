@@ -464,8 +464,9 @@ It can tell all that on a Mac, in a browser. In the apps of these AIs, and on Wi
   chose: there `git push`, and `make deploy` after “don’t deploy it”. All else goes as before, `git commit`
   too. That is over with your yes, which is for this command alone, or once you want it after all: “ok, push
   it”. What pushes, commits, publishes, deploys, merges, applies, installs or takes something down Dardo
-  knows in fourteen languages, and any other command by its own word, in English and in Spanish. It does not
-  know that an alias, a script with another name or a button does the same.
+  knows in fourteen languages, and any other command by its own word, in English and in Spanish. A button that
+  says the same waits as well, such as “Push origin”. What an alias or a script with another name does, it does
+  not know.
 - “Yes to all” and “don’t ask me again” end the questions about what it is doing now, whichever way you
   chose. Money, and what is always asked about, wait all the same. With your next request it is as
   before.
