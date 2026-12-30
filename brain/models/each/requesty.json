@@ -105,7 +105,7 @@
       "status": 200,
       "body": [{ "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "anthropic/claude-haiku-5-5", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] }, { "error": { "origin": "router", "message": "There was a problem with the provider stream" } }, "data: [DONE]"],
       "trouble": null,
-      "told": "Requesty error: There was a problem with the provider stream"
+      "told": "The model failed: Requesty error: There was a problem with the provider stream"
     }
   ],
   "not_found": [

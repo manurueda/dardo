@@ -140,7 +140,7 @@
       "status": 400,
       "body": { "error": { "message": "Provider returned error", "code": 400, "metadata": { "raw": "{\"message\":\"max_tokens: 4096 exceeds maximum 2048\",\"type\":\"invalid_request_error\"}\n", "provider_name": "Novita", "is_byok": false } } },
       "trouble": null,
-      "told": "HTTP 400 from 127.0.0.1: max_tokens: 4096 exceeds maximum 2048"
+      "told": "The model failed: HTTP 400 from 127.0.0.1: max_tokens: 4096 exceeds maximum 2048"
     },
     {
       "of": "https://github.com/OpenRouterTeam/docs/blob/HEAD/api_reference/errors-and-debugging.mdx",

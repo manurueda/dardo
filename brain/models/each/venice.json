@@ -95,7 +95,7 @@
       "status": 422,
       "body": { "error": "Your prompt violates the content policy of Venice.ai or the model provider" },
       "trouble": null,
-      "told": "Venice gave no answer to that"
+      "told": "The model gave no answer to that"
     }
   ],
   "not_found": [

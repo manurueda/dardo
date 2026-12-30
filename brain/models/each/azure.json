@@ -110,7 +110,7 @@
       "status": 200,
       "body": [{ "type": "response.incomplete", "sequence_number": 2, "response": { "id": "resp_1", "object": "response", "created_at": 1798600000, "status": "incomplete", "error": null, "incomplete_details": { "reason": "content_filter" }, "model": "gpt-6-luna", "output": [], "parallel_tool_calls": true, "store": false, "usage": null, "content_filters": null } }],
       "trouble": null,
-      "told": "Microsoft Foundry gave no answer to that"
+      "told": "The model gave no answer to that"
     }
   ],
   "not_found": [

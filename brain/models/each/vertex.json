@@ -40,7 +40,7 @@
       "status": 403,
       "body": { "error": { "code": 403, "message": "Agent Platform API has not been used in project ours before or it is disabled. Enable it, then retry.", "status": "PERMISSION_DENIED", "details": [{ "@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": "SERVICE_DISABLED" }] } },
       "trouble": null,
-      "told": "HTTP 403 from 127.0.0.1: Agent Platform API has not been used in project ours before"
+      "told": "The model failed: HTTP 403 from 127.0.0.1: Agent Platform API has not been used in project ours before"
     },
     {
       "of": "https://github.com/moriroKim/moriroKim/issues/11",
@@ -77,14 +77,14 @@
       "status": 200,
       "body": [{ "candidates": [{ "content": { "role": "model", "parts": [{ "text": "click" }] }, "finishReason": "MODEL_ARMOR" }], "modelVersion": "gemini-3-flash-preview", "createTime": "2026-12-30T08:00:00.000000Z", "responseId": "r1" }],
       "trouble": null,
-      "told": "Google Vertex AI gave no answer to that"
+      "told": "The model gave no answer to that"
     },
     {
       "of": "https://github.com/googleapis/googleapis/blob/master/google/cloud/aiplatform/v1/prediction_service.proto",
       "status": 200,
       "body": [{ "promptFeedback": { "blockReason": "PROHIBITED_CONTENT" }, "modelVersion": "gemini-3-flash-preview", "responseId": "r1" }],
       "trouble": null,
-      "told": "Google Vertex AI gave no answer to that"
+      "told": "The model gave no answer to that"
     }
   ],
   "not_found": [

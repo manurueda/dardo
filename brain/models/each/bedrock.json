@@ -63,7 +63,7 @@
       "status": 400,
       "body": { "error": { "message": "Invocation of model ID openai.gpt-6-luna with on-demand throughput isn't supported. Retry your request with the ID or ARN of an inference profile that contains this model.", "type": "invalid_request_error", "param": null, "code": null } },
       "trouble": null,
-      "told": "HTTP 400 from 127.0.0.1: Invocation of model ID"
+      "told": "The model failed: HTTP 400 from 127.0.0.1: Invocation of model ID"
     },
     {
       "of": "https://github.com/tomada1114/instant-composition/issues/502",

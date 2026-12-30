@@ -116,7 +116,7 @@
       "status": 200,
       "body": [{ "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.8-27b", "system_fingerprint": "fp_1", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "click" }, "logprobs": null, "finish_reason": null }] }, { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.8-27b", "system_fingerprint": "fp_1", "choices": [{ "index": 0, "delta": {}, "logprobs": null, "finish_reason": null }], "x_groq": { "id": "req_1", "error": "the stream was stopped early" } }, "data: [DONE]"],
       "trouble": null,
-      "told": "Groq error: the stream was stopped early"
+      "told": "The model failed: Groq error: the stream was stopped early"
     }
   ],
   "not_found": [
