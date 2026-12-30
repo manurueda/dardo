@@ -23,7 +23,8 @@ static ON: LazyLock<Regex> = LazyLock::new(|| {
         "work behind my windows",
         "let me (?:use|have|keep) my (?:mac|computer|mouse) while (?:you|it|dardo) works?",
         "trabaj(?:a|ar|es) detras de mis ventanas",
-        "deja(?:me|rme) (?:usar|utilizar) (?:el|mi) (?:mac|ordenador|raton) mientras (?:dardo )?trabaj(?:a|as|es)",
+        "deja(?:me|rme) (?:usar|utilizar) (?:el|la|mi) (?:mac|ordenador|raton|computadora|compu|mouse) \
+             mientras (?:dardo )?trabaj(?:a|as|es)",
     ])
 });
 
@@ -101,6 +102,9 @@ mod tests {
             ("Trabaja detrás de mis ventanas.", true),
             ("quiero que trabajes detrás de mis ventanas", true),
             ("Déjame usar el Mac mientras trabajas", true),
+            // As one says it in America.
+            ("Déjame usar la Mac mientras trabajas", true),
+            ("déjame usar mi computadora mientras trabajas", true),
             ("activa trabajar detrás de mis ventanas", true),
             (
                 "activa dejarme usar el Mac mientras trabaja en los ajustes de Dardo",
