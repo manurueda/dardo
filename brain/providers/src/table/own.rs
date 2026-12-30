@@ -146,7 +146,11 @@ pub const OWN: &[Provider] = &[
         name: "Docker Model Runner",
         at: At::Own {
             address: "http://localhost:12434/engines/v1",
-            start: Start::Command("docker desktop enable model-runner --tcp 12434"),
+            start: Start::Command(if cfg!(target_os = "linux") {
+                "docker model install-runner"
+            } else {
+                "docker desktop enable model-runner --tcp 12434"
+            }),
         },
         thinking: NONE_IF_HEEDED,
         ..SERVER
