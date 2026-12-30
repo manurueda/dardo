@@ -75,10 +75,12 @@ pub fn the_line_around_the_settings_follows_their_corners(mtm: MainThreadMarker)
     as_if_they_were_at_it(|| where_one_puts_them(test));
 }
 
-/// It gets denser towards the window, and a line would stand out.
+/// It gets denser towards the window, and a line would stand out. That of macOS 15
+/// is uneven by one of 255.
 fn has_only_a_shadow(window: &NSWindow, when: &str) {
+    const UNEVEN: f64 = 1.5 / 255.0;
     for way in ways_in(window) {
-        let is_line = way.windows(2).any(|two| two[1] < two[0]);
+        let is_line = way.windows(2).any(|two| two[1] < two[0] - UNEVEN);
         assert!(!is_line, "{when}: {way:?}");
     }
 }
