@@ -47,7 +47,6 @@ const MONEY: &[&str] = &[
     // ByteDance and Alibaba: a debt, and what they gave to try them.
     "overdue",
     "free trial quota",
-    "free allocated quota",
     "free tier of the model",
     // Sarvam, of a seat with a budget of its own.
     "budget_exhausted",
@@ -123,6 +122,7 @@ const NOT_ON: &[&str] = &[
     "modelnotopen",
     "servicenotopen",
     "product is not activated",
+    "commodity has not purchased",
     "make sure you are eligible for using the model",
 ];
 /// Of the computer that a model runs on, and not of what fits into one question.
@@ -259,9 +259,12 @@ const BUSY: &[&str] = &[
     "model_rate_limit_exceeded_error",
 ];
 /// Words that mean something else elsewhere: Alibaba and SambaNova write OpenAI's for no
-/// money beside these when too much came at once, and Interfaze beside a wrong key.
+/// money beside these when too much came at once, and Interfaze beside a wrong key. What
+/// Alibaba gave to try a model does not come back.
 const FIRST: &[(&str, Meant)] = &[
+    ("free allocated quota", Meant::Money),
     ("allocated quota exceeded", Meant::Limit),
+    ("error-code#token-limit", Meant::Limit),
     ("rate limit exceeded", Meant::Limit),
     ("api key provided is not valid", Meant::Key),
 ];
