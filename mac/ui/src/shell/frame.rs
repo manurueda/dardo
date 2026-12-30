@@ -4,7 +4,7 @@ use std::cell::{Cell, OnceCell};
 use std::time::Instant;
 
 use objc2::rc::Retained;
-use objc2::runtime::{AnyObject, NSObject, ProtocolObject};
+use objc2::runtime::{AnyClass, AnyObject, NSObject, ProtocolObject};
 use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send};
 use objc2_app_kit::{
     NSAccessibility, NSAccessibilityStandardWindowSubrole, NSBackingStoreType, NSColor, NSSecureTextField, NSTextView,
@@ -125,6 +125,13 @@ impl Watcher {
         let Some(bar) = (unsafe { button.superview() }) else {
             return;
         };
+        // Before macOS 26 the bar of a window, empty as it is, takes every click on what lies under it: on the arrow back, on
+        // "Search" and on "New".
+        if AnyClass::get(c"NSGlassEffectView").is_none() {
+            for view in bar.subviews().iter().filter(|view| view.class().name() == c"NSToolbarView") {
+                view.setHidden(true);
+            }
+        }
         let NSSize { width, height } = window.frame().size;
         let left = match window.contentView().is_some_and(|all| is_from_right(&all)) {
             true => width - middle,

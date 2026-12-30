@@ -84,6 +84,7 @@ const TESTS: &[Test] = tests! {
         what_holds_of_three_is_seen_heard_and_a_key_away
         the_button_that_closes_it_stays_on_the_plate_of_the_list
         it_gets_higher_and_no_wider
+        what_stands_over_a_page_gets_its_click
         a_page_begins_at_its_top_and_a_long_one_stays_where_it_was;
     minds:
         who_thinks_is_heard_as_one_of_a_few
