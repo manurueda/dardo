@@ -1,4 +1,3 @@
-anthropic
 gemini
 gemini-computer-use
 mistral
