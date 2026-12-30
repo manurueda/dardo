@@ -167,6 +167,8 @@ impl Found {
     pub fn trouble(&self, provider: &Provider, choose_in: Where) -> Option<Trouble> {
         match &self.models {
             Ok(_) if !self.that_see(provider).is_empty() => None,
+            // Thinking Machines lists what the user trained there, and none of its own.
+            Ok(models) if models.is_empty() && provider.start.is_some() => None,
             Ok(_) => Some(Trouble::AllBlind {
                 of: provider.name,
                 get: provider.gets_one(),
