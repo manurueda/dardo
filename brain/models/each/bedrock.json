@@ -1,0 +1,119 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-chat-completions.html",
+    "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-luna.html",
+    "https://docs.aws.amazon.com/bedrock/latest/userguide/troubleshooting-api-error-codes.html",
+    "https://github.com/aws-samples/sample-per-model-bedrock/blob/HEAD/01-openai-gpt/01-responses-api-core.ipynb",
+    "https://github.com/aws-samples/sample-per-model-bedrock/blob/HEAD/99-cross-cutting/02-migrating-from-openai.ipynb",
+    "https://github.com/aws-samples/sample-per-model-bedrock/blob/HEAD/00-foundations/01-endpoints-auth-and-the-three-paths.ipynb"
+  ],
+  "address": "https://bedrock-runtime.<region>.amazonaws.com/openai/v1",
+  "model": "global.openai.gpt-6-luna",
+  "points": "pixels",
+  "asks": {
+    "path": "/openai/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "global.openai.gpt-6-luna",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true },
+      "max_completion_tokens": 4096,
+      "reasoning_effort": "none"
+    },
+    "never": ["max_tokens", "temperature", "reasoning"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "global.openai.gpt-6-luna", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "", "refusal": null }, "finish_reason": null }], "usage": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "global.openai.gpt-6-luna", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }], "usage": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "global.openai.gpt-6-luna", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }], "usage": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "global.openai.gpt-6-luna", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "usage": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "global.openai.gpt-6-luna", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 0 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid API Key format: Must start with pre-defined prefix", "type": "permission_denied_error", "param": null, "code": "access_denied" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/aws-samples/sample-per-model-bedrock/blob/HEAD/99-cross-cutting/02-migrating-from-openai.ipynb",
+      "status": 400,
+      "body": { "error": { "message": "The provided model identifier is invalid.", "type": "invalid_request_error", "param": null, "code": null } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/aws-samples/sample-per-model-bedrock/blob/HEAD/00-foundations/01-endpoints-auth-and-the-three-paths.ipynb",
+      "status": 404,
+      "body": { "error": { "message": "The model doesn't exist or doesn't support this API", "type": "invalid_request_error", "param": null, "code": null } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/aws-samples/sample-per-model-bedrock/blob/HEAD/99-cross-cutting/02-migrating-from-openai.ipynb",
+      "status": 400,
+      "body": { "error": { "message": "Invocation of model ID openai.gpt-6-luna with on-demand throughput isn't supported. Retry your request with the ID or ARN of an inference profile that contains this model.", "type": "invalid_request_error", "param": null, "code": null } },
+      "trouble": null,
+      "told": "HTTP 400 from 127.0.0.1: Invocation of model ID"
+    },
+    {
+      "of": "https://github.com/tomada1114/instant-composition/issues/502",
+      "status": 403,
+      "body": { "message": "global.anthropic.claude-haiku-5-5 is not available for this account. You can explore other available models on Amazon Bedrock. For additional access options, contact AWS Sales" },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/tomada1114/instant-composition/issues/502",
+      "status": 429,
+      "body": { "message": "Too many tokens per day, please wait before trying again." },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://docs.aws.amazon.com/bedrock/latest/userguide/troubleshooting-api-error-codes.html",
+      "status": 429,
+      "headers": { "retry-after": "5" },
+      "body": { "message": "The request was denied due to exceeding the account quotas for Amazon Bedrock." },
+      "trouble": "NoMore",
+      "wait": 5
+    },
+    {
+      "of": "https://github.com/aws-samples/sample-per-model-bedrock/blob/HEAD/99-cross-cutting/03-production-hardening.ipynb",
+      "status": 400,
+      "body": { "error": { "message": "Internal server error" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://docs.aws.amazon.com/bedrock/latest/userguide/troubleshooting-api-error-codes.html",
+      "status": 503,
+      "body": { "message": "The service is temporarily unable to handle the request." },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://docs.aws.amazon.com/bedrock/latest/userguide/troubleshooting-api-error-codes.html",
+      "status": 529,
+      "headers": { "retry-after": "3" },
+      "body": { "error": { "type": "overloaded_error", "message": "The model is temporarily unable to process the request because of high demand" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/aws-samples/sample-per-model-bedrock/blob/HEAD/01-openai-gpt/01-responses-api-core.ipynb",
+      "status": 400,
+      "body": { "error": { "message": "GPT-6.2 Sol does not support reasoning effort 'none'.", "type": "invalid_request_error", "param": null, "code": null } },
+      "again": { "has": { "model": "global.openai.gpt-6-luna", "reasoning_effort": "low", "max_completion_tokens": 6144 }, "never": ["temperature"] }
+    }
+  ],
+  "not_found": [
+    "a list of models: `/openai/v1/models` answers 404 (live 30 December), so one writes the name of one",
+    "a whole stream as they send it: their page sends one to OpenAI's form, and that is what stands here",
+    "how long GPT-6 Luna is there behind this address: their card promises it until 22 September 2027 at least"
+  ]
+}

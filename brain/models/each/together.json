@@ -1,0 +1,100 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.together.ai/openapi.yaml",
+    "https://docs.together.ai/docs/serverless/models",
+    "https://docs.together.ai/docs/inference/chat/reasoning",
+    "https://docs.together.ai/docs/error-codes"
+  ],
+  "address": "https://api.together.ai/v1",
+  "model": "Qwen/Qwen3.5-9B",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "Qwen/Qwen3.5-9B",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true },
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "reasoning": { "enabled": false },
+      "chat_template_kwargs": { "enable_thinking": false }
+    },
+    "never": ["max_completion_tokens", "prompt_cache_key"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "o1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3.5-9B", "choices": [{ "index": 0, "delta": { "token_id": 1, "role": "assistant", "content": "", "reasoning": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null, "logprobs": null, "seed": null }], "usage": null },
+    { "id": "o1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3.5-9B", "choices": [{ "index": 0, "delta": { "token_id": 1, "role": "assistant", "content": "click" }, "finish_reason": null, "logprobs": null, "seed": null }], "usage": null },
+    { "id": "o1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3.5-9B", "choices": [{ "index": 0, "delta": { "token_id": 1, "role": "assistant", "content": " 412 233" }, "finish_reason": null, "logprobs": null, "seed": null }], "usage": null },
+    { "id": "o1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3.5-9B", "choices": [{ "index": 0, "delta": { "token_id": 1, "role": "assistant", "content": "" }, "finish_reason": "eos", "logprobs": null, "seed": null }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid API key provided. You can find your API key at https://api.together.ai/settings/api-keys.", "type": "invalid_request_error", "code": "invalid_api_key", "param": null } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Unauthorized" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": "Missing API key",
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://docs.together.ai/docs/error-codes",
+      "status": 402,
+      "body": { "error": { "message": "Your organization's balance has reached its spend cut-off" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.together.ai/docs/error-codes",
+      "status": 404,
+      "body": { "error": { "message": "The endpoint URL or model name is invalid." } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.together.ai/docs/error-codes",
+      "status": 429,
+      "headers": { "retry-after": "2" },
+      "body": { "error": { "message": "Together is limiting serverless requests during high demand" } },
+      "trouble": "NoMore",
+      "wait": 2
+    },
+    {
+      "of": "https://docs.together.ai/docs/error-codes",
+      "status": 503,
+      "body": { "error": { "message": "The service is temporarily unavailable, for example during high demand." } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://docs.together.ai/docs/error-codes",
+      "status": 529,
+      "body": { "error": { "message": "The model has reached its maximum replica count and can't take more requests." } },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "the list of models behind `/v1/models`: their specification no longer has it, and it wants a key; without one it says only that (live 30 December)",
+    "the words of a refusal as they are sent: their page tells what each number means, and these are its words",
+    "what a 403 says of a model that a plan does not have, or that wants a card on file"
+  ]
+}

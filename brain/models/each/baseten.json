@@ -1,0 +1,80 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.baseten.co/inference/errors",
+    "https://docs.baseten.co/inference/model-apis/overview",
+    "https://docs.baseten.co/inference/model-apis/vision",
+    "https://docs.baseten.co/inference/model-apis/reasoning"
+  ],
+  "address": "https://inference.baseten.co/v1",
+  "model": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json", "x-session-affinity": "dardo" },
+    "has": {
+      "model": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true },
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "reasoning_effort": "none"
+    },
+    "never": ["max_completion_tokens", "cache_control"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": "Authentication required." },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": "Unauthorized" },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": "No Authorization header provided\n",
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://docs.baseten.co/inference/errors",
+      "status": 404,
+      "body": { "error": { "code": 404, "message": "The model `my-model` does not exist.", "param": "model" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.baseten.co/inference/errors",
+      "status": 200,
+      "body": [{ "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] }],
+      "trouble": "BrokeOff"
+    }
+  ],
+  "not_found": [
+    "the list of models: it wants a key, and their page does not say what is in it",
+    "the words of 402, 429, 503 and 529: their page has the numbers and what each means"
+  ]
+}

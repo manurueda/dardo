@@ -1,0 +1,75 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://github.com/huggingface/hub-docs/blob/main/docs/inference-providers/tasks/chat-completion.md",
+    "https://github.com/huggingface/hub-docs/blob/main/docs/inference-providers/pricing.md",
+    "https://router.huggingface.co/v1/models"
+  ],
+  "address": "https://router.huggingface.co/v1",
+  "model": "moonshotai/Kimi-K3",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "moonshotai/Kimi-K3",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true },
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "reasoning_effort": "none"
+    },
+    "never": ["max_completion_tokens", "cache_control", "prompt_cache_key"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "moonshotai/Kimi-K3", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }], "system_fingerprint": "fp_1" },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "moonshotai/Kimi-K3", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": null, "reasoning_content": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null }], "system_fingerprint": "fp_1" },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "moonshotai/Kimi-K3", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "click" }, "finish_reason": null }], "system_fingerprint": "fp_1" },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "moonshotai/Kimi-K3", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": " 412 233" }, "finish_reason": null }], "system_fingerprint": "fp_1" },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "moonshotai/Kimi-K3", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": "stop" }], "system_fingerprint": "fp_1" },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "moonshotai/Kimi-K3", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240 }, "system_fingerprint": "fp_1" },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": { "object": "list", "data": [
+      { "id": "moonshotai/Kimi-K3", "object": "model", "created": 1781332977, "owned_by": "moonshotai", "architecture": { "input_modalities": ["text", "image"], "output_modalities": ["text"] }, "reasoning": { "mandatory": false, "default_enabled": true, "supported_efforts": ["max", "high", "low", "none"], "default_effort": "max" }, "providers": [{ "provider": "baseten", "status": "live", "context_length": 1048576 }] },
+      { "id": "openai/gpt-oss-120b", "object": "model", "created": 1754408224, "owned_by": "openai", "architecture": { "input_modalities": ["text"], "output_modalities": ["text"] }, "providers": [{ "provider": "groq", "status": "live", "context_length": 131072 }] }
+    ] },
+    "offers": ["moonshotai/Kimi-K3"],
+    "leaves_out": ["openai/gpt-oss-120b"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": "Invalid username or password." },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/huggingface/agents-course/issues/281",
+      "status": 402,
+      "body": { "error": "You have exceeded your monthly included credits for Inference Providers. Subscribe to PRO to get 20x more monthly allowance." },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/huggingface/smolagents/issues/2584",
+      "status": 400,
+      "body": { "error": { "message": "The requested model 'moonshotai/Kimi-K3' is not supported by any provider you have enabled.", "type": "invalid_request_error", "param": "model", "code": "model_not_supported" } },
+      "trouble": "NoModel"
+    }
+  ],
+  "not_found": [
+    "how thoughts come: their page has no field for them, and hands on what the provider writes",
+    "whether an invented key can be told from a good one by the list: it is open to everybody",
+    "the words when too much is asked in a minute, or when a provider does not answer"
+  ]
+}

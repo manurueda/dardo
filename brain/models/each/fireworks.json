@@ -1,0 +1,106 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.fireworks.ai/guides/querying-vision-language-models",
+    "https://docs.fireworks.ai/api-reference/post-chatcompletions",
+    "https://docs.fireworks.ai/guides/inference-error-codes",
+    "https://github.com/enricoros/big-AGI/blob/HEAD/src/modules/llms/server/openai/models/fireworksai.models.ts"
+  ],
+  "address": "https://api.fireworks.ai/inference/v1",
+  "model": "accounts/fireworks/models/kimi-k3",
+  "points": "pixels",
+  "asks": {
+    "path": "/inference/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "accounts/fireworks/models/kimi-k3",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true },
+      "temperature": 0.2,
+      "max_tokens": 6144,
+      "reasoning_effort": "low",
+      "prompt_cache_key": "dardo"
+    },
+    "never": ["max_completion_tokens", "cache_control"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "accounts/fireworks/models/kimi-k3", "choices": [{ "index": 0, "delta": { "role": "assistant" }, "finish_reason": null }], "usage": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "accounts/fireworks/models/kimi-k3", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null }], "usage": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "accounts/fireworks/models/kimi-k3", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }], "usage": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "accounts/fireworks/models/kimi-k3", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }], "usage": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "accounts/fireworks/models/kimi-k3", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/inference/v1/models",
+    "body": { "object": "list", "data": [
+      { "id": "accounts/fireworks/models/kimi-k3", "object": "model", "owned_by": "fireworks", "created": 1781332977, "kind": "HF_BASE_MODEL", "supports_chat": true, "supports_image_input": true, "supports_tools": true, "context_length": 1048576 },
+      { "id": "accounts/fireworks/models/gpt-oss-120b", "object": "model", "owned_by": "fireworks", "created": 1754408224, "kind": "HF_BASE_MODEL", "supports_chat": true, "supports_image_input": false, "supports_tools": true, "context_length": 131072 }
+    ] },
+    "offers": ["accounts/fireworks/models/kimi-k3"],
+    "leaves_out": ["accounts/fireworks/models/gpt-oss-120b"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "The API key you provided is invalid.", "param": null, "code": "UNAUTHORIZED", "type": "error" }, "request_id": "r1" },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "You must provide an API key.", "param": null, "code": "UNAUTHORIZED", "type": "error" }, "request_id": "r1" },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://docs.fireworks.ai/guides/inference-error-codes",
+      "status": 402,
+      "body": { "error": { "message": "Account is not on a paid plan or has exceeded usage limits." } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/guillempuche/batuda/issues/683",
+      "status": 404,
+      "body": { "error": { "message": "Model not found, inaccessible, and/or not deployed", "param": "model", "code": "NOT_FOUND", "type": "error" }, "request_id": "r1" },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.fireworks.ai/guides/inference-error-codes",
+      "status": 408,
+      "body": { "error": { "message": "The request took too long to complete" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/everruns/everruns/pull/5108",
+      "status": 412,
+      "body": { "error": { "message": "Account ours is suspended, possibly due to reaching the monthly spending limit" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.fireworks.ai/guides/inference-error-codes",
+      "status": 429,
+      "body": { "error": { "message": "Your account has exceeded its current serverless request or TPM limit" } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://docs.fireworks.ai/guides/inference-error-codes",
+      "status": 503,
+      "body": { "error": { "message": "The service is down for maintenance or experiencing issues." } },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "whether Kimi K3 points in pixels here as with its makers: Fireworks says nothing of it",
+    "their own list of all that a refusal can say: the page has the numbers and what they mean, and only 404 and 412 were ever quoted"
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://console.groq.com/docs/vision",
+    "https://console.groq.com/docs/reasoning",
+    "https://console.groq.com/docs/rate-limits",
+    "https://console.groq.com/docs/model-permissions",
+    "https://console.groq.com/docs/errors",
+    "https://github.com/groq/groq-python/blob/main/src/groq/types/chat/chat_completion_chunk.py"
+  ],
+  "address": "https://api.groq.com/openai/v1",
+  "model": "qwen/qwen3.8-27b",
+  "points": "grid",
+  "asks": {
+    "path": "/openai/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "qwen/qwen3.8-27b",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true },
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "reasoning_effort": "none"
+    },
+    "never": ["prompt_cache_key", "cache_control", "reasoning_format"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.8-27b", "system_fingerprint": "fp_1", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "logprobs": null, "finish_reason": null }], "x_groq": { "id": "req_1", "seed": 1 } },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.8-27b", "system_fingerprint": "fp_1", "choices": [{ "index": 0, "delta": { "reasoning": "Ada wants a note, so click 9 9 is wrong.", "channel": "analysis" }, "logprobs": null, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.8-27b", "system_fingerprint": "fp_1", "choices": [{ "index": 0, "delta": { "content": "click" }, "logprobs": null, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.8-27b", "system_fingerprint": "fp_1", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "logprobs": null, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.8-27b", "system_fingerprint": "fp_1", "choices": [{ "index": 0, "delta": {}, "logprobs": null, "finish_reason": "stop" }], "x_groq": { "id": "req_1", "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 28 }, "queue_time": 0.02, "prompt_time": 0.03, "completion_time": 0.05, "total_time": 0.08 } } },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.8-27b", "system_fingerprint": "fp_1", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 28 }, "queue_time": 0.02, "prompt_time": 0.03, "completion_time": 0.05, "total_time": 0.08 }, "service_tier": "on_demand" },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/openai/v1/models",
+    "body": { "object": "list", "data": [
+      { "id": "whisper-large-v3-turbo", "object": "model", "created": 1728413088, "owned_by": "OpenAI", "active": true, "context_window": 448, "public_apps": null, "max_completion_tokens": 448 },
+      { "id": "qwen/qwen3.8-27b", "object": "model", "created": 1786000000, "owned_by": "Alibaba Cloud", "active": true, "context_window": 131072, "public_apps": null, "max_completion_tokens": 40960 },
+      { "id": "openai/gpt-oss-120b", "object": "model", "created": 1754408224, "owned_by": "OpenAI", "active": true, "context_window": 131072, "public_apps": null, "max_completion_tokens": 65536 }
+    ] },
+    "offers": ["qwen/qwen3.8-27b", "openai/gpt-oss-120b"],
+    "leaves_out": ["whisper-large-v3-turbo"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid API Key", "type": "invalid_request_error", "code": "invalid_api_key" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid API Key", "type": "invalid_request_error", "code": "invalid_api_key" } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://github.com/8gi-foundation/8gent-code/issues/371",
+      "status": 400,
+      "body": { "error": { "message": "The model `qwen/qwen3.8-27b` has been decommissioned and is no longer supported. Please refer to https://console.groq.com/docs/deprecations for a recommendation on which model to use instead.", "type": "invalid_request_error", "code": "model_decommissioned" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/jawa-zaidi/job-pilot/issues/4",
+      "status": 404,
+      "body": { "error": { "message": "The model `qwen/qwen3.8-27b` does not exist or you do not have access to it.", "type": "invalid_request_error", "code": "model_not_found" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/notrishabhjain/tm2/pull/2",
+      "status": 403,
+      "body": { "error": { "message": "The model `qwen/qwen3.8-27b` is blocked at the project level.", "type": "permissions_error", "code": "model_permission_blocked_project" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/boyndasouth/Axolotl/issues/15",
+      "status": 429,
+      "headers": { "retry-after": "8" },
+      "body": { "error": { "message": "Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_1` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6705, Requested 2294. Please try again in 7.4925s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing", "type": "tokens", "code": "rate_limit_exceeded" } },
+      "trouble": "NoMore",
+      "wait": 8
+    },
+    {
+      "of": "https://github.com/Temitopeajao/mcp-bridge-agent/issues/10",
+      "status": 429,
+      "headers": { "retry-after": "106" },
+      "body": { "error": { "message": "Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_1` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199995, Requested 250. Please try again in 1m45.84s.", "type": "tokens", "code": "rate_limit_exceeded" } },
+      "trouble": "NoMore",
+      "wait": 106
+    },
+    {
+      "of": "https://github.com/Manan-Khanna05/studysage-ai/issues/3",
+      "status": 413,
+      "body": { "error": { "message": "Request too large for model `qwen/qwen3.8-27b` in organization `org_1` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 10109, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing", "type": "tokens", "code": "rate_limit_exceeded" } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/razzant/ouroboros/issues/3333",
+      "status": 400,
+      "body": { "error": { "message": "Please reduce the length of the messages or completion.", "type": "invalid_request_error", "param": "messages", "code": "context_length_exceeded" } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/groq/groq-python/blob/main/src/groq/types/chat/chat_completion_chunk.py",
+      "status": 200,
+      "body": [{ "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.8-27b", "system_fingerprint": "fp_1", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "click" }, "logprobs": null, "finish_reason": null }] }, { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.8-27b", "system_fingerprint": "fp_1", "choices": [{ "index": 0, "delta": {}, "logprobs": null, "finish_reason": null }], "x_groq": { "id": "req_1", "error": "the stream was stopped early" } }, "data: [DONE]"],
+      "trouble": null,
+      "told": "Groq error: the stream was stopped early"
+    }
+  ],
+  "not_found": [
+    "which models see: their list has no word for it, so that all that write are offered",
+    "the words that stand in `x_groq.error`: their kit says only that it tells why a stream was stopped early"
+  ]
+}

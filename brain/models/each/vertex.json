@@ -1,0 +1,95 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.cloud.google.com/gemini/platform/models/start/express-mode",
+    "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/api-errors",
+    "https://github.com/googleapis/googleapis/blob/master/google/cloud/aiplatform/v1/prediction_service.proto",
+    "https://github.com/googleapis/googleapis/blob/master/google/cloud/aiplatform/v1/content.proto"
+  ],
+  "address": "https://aiplatform.googleapis.com/v1/publishers/google",
+  "model": "gemini-3-flash-preview",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/publishers/google/models/gemini-3-flash-preview:streamGenerateContent?alt=sse",
+    "headers": { "x-goog-api-key": "KEY", "content-type": "application/json" },
+    "has": {
+      "contents": [{ "role": "user", "parts": [{ "inlineData": { "mimeType": "image/jpeg" } }, { "text": "What do you see?" }] }],
+      "generationConfig": { "maxOutputTokens": 4096, "thinkingConfig": { "thinkingLevel": "minimal" } },
+      "systemInstruction": { "parts": [{ "text": "SYS" }] }
+    },
+    "never": ["model", "messages", "stream", "tools"],
+    "picture": "/contents/0/parts/0/inlineData/data"
+  },
+  "answers": [
+    { "candidates": [{ "content": { "role": "model", "parts": [{ "text": "Ada wants a note, so click 9 9 is wrong.", "thought": true }] } }], "usageMetadata": { "trafficType": "ON_DEMAND" }, "modelVersion": "gemini-3-flash-preview", "createTime": "2026-12-30T08:00:00.000000Z", "responseId": "r1" },
+    { "candidates": [{ "content": { "role": "model", "parts": [{ "text": "click" }] } }], "usageMetadata": { "trafficType": "ON_DEMAND" }, "modelVersion": "gemini-3-flash-preview", "createTime": "2026-12-30T08:00:00.000000Z", "responseId": "r1" },
+    { "candidates": [{ "content": { "role": "model", "parts": [{ "text": " 412 233", "thoughtSignature": "c2ln" }] }, "finishReason": "STOP" }], "usageMetadata": { "promptTokenCount": 1200, "candidatesTokenCount": 12, "totalTokenCount": 1240, "cachedContentTokenCount": 800, "thoughtsTokenCount": 28, "trafficType": "ON_DEMAND", "promptTokensDetails": [{ "modality": "TEXT", "tokenCount": 140 }, { "modality": "IMAGE", "tokenCount": 1060 }], "candidatesTokensDetails": [{ "modality": "TEXT", "tokenCount": 12 }] }, "modelVersion": "gemini-3-flash-preview", "createTime": "2026-12-30T08:00:00.000000Z", "responseId": "r1" }
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/contents/1": { "role": "model", "parts": [{ "text": "click 412 233" }] }, "/contents/2/role": "user" },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "code": 401, "message": "API key not valid. Please pass a valid API key.", "status": "UNAUTHENTICATED", "details": [{ "@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": "ACCESS_TOKEN_TYPE_UNSUPPORTED" }] } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/confident-ai/deepeval/issues/4147",
+      "status": 403,
+      "body": { "error": { "code": 403, "message": "Agent Platform API has not been used in project ours before or it is disabled. Enable it, then retry.", "status": "PERMISSION_DENIED", "details": [{ "@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": "SERVICE_DISABLED" }] } },
+      "trouble": null,
+      "told": "HTTP 403 from 127.0.0.1: Agent Platform API has not been used in project ours before"
+    },
+    {
+      "of": "https://github.com/moriroKim/moriroKim/issues/11",
+      "status": 403,
+      "body": { "error": { "code": 403, "message": "This API method requires billing to be enabled. Please enable billing on project #1 then retry.", "status": "PERMISSION_DENIED" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/yetone/magpie/issues/9252",
+      "status": 404,
+      "body": { "error": { "code": 404, "message": "Publisher model projects/ours/locations/global/publishers/google/models/gemini-3-flash-preview was not found or your project does not have access to it.", "status": "NOT_FOUND" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/NousResearch/hermes-agent/pull/166814",
+      "status": 429,
+      "body": { "error": { "code": 429, "message": "Resource exhausted. Please try again later.", "status": "RESOURCE_EXHAUSTED" } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/api-errors",
+      "status": 503,
+      "body": { "error": { "code": 503, "message": "Service is temporarily unavailable.", "status": "UNAVAILABLE" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/api-errors",
+      "status": 504,
+      "body": { "error": { "code": 504, "message": "The request didn't finish within the deadline.", "status": "DEADLINE_EXCEEDED" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/googleapis/googleapis/blob/master/google/cloud/aiplatform/v1/content.proto",
+      "status": 200,
+      "body": [{ "candidates": [{ "content": { "role": "model", "parts": [{ "text": "click" }] }, "finishReason": "MODEL_ARMOR" }], "modelVersion": "gemini-3-flash-preview", "createTime": "2026-12-30T08:00:00.000000Z", "responseId": "r1" }],
+      "trouble": null,
+      "told": "Google Vertex AI gave no answer to that"
+    },
+    {
+      "of": "https://github.com/googleapis/googleapis/blob/master/google/cloud/aiplatform/v1/prediction_service.proto",
+      "status": 200,
+      "body": [{ "promptFeedback": { "blockReason": "PROHIBITED_CONTENT" }, "modelVersion": "gemini-3-flash-preview", "responseId": "r1" }],
+      "trouble": null,
+      "told": "Google Vertex AI gave no answer to that"
+    }
+  ],
+  "not_found": [
+    "a list of models for such a key: `/v1/publishers/google/models` answers 404 (live 30 December), and theirs in v1beta1 wants somebody signed in",
+    "whether `thinkingLevel` may be written small there: Google's page writes it in capitals; when it is refused, Dardo asks once more without it",
+    "what a key says whose 90 free days are over"
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://learn.microsoft.com/en-us/azure/foundry/openai/api-version-lifecycle",
+    "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses",
+    "https://learn.microsoft.com/en-us/azure/foundry/openai/quotas-limits",
+    "https://github.com/Azure/azure-rest-api-specs/blob/main/specification/ai/data-plane/OpenAI.v1/azure-v1-v1-generated.json",
+    "https://github.com/rerun-build/rerun/pull/2992"
+  ],
+  "address": "https://<resource>.openai.azure.com/openai/v1",
+  "model": "gpt-6-luna",
+  "points": "pixels",
+  "asks": {
+    "path": "/openai/v1/responses",
+    "headers": { "api-key": "KEY", "content-type": "application/json" },
+    "has": {
+      "model": "gpt-6-luna",
+      "input": [
+        { "role": "system", "content": "SYS" },
+        {
+          "role": "user",
+          "content": [{ "type": "input_text", "text": "What do you see?" }, { "type": "input_image" }]
+        }
+      ],
+      "reasoning": { "effort": "none" },
+      "stream": true,
+      "store": false,
+      "max_output_tokens": 4096
+    },
+    "never": ["max_tokens", "messages", "temperature", "stream_options"],
+    "picture": "/input/1/content/1/image_url"
+  },
+  "answers": [
+    "event: response.created",
+    { "type": "response.created", "sequence_number": 0, "response": { "id": "resp_1", "object": "response", "created_at": 1798600000, "status": "in_progress", "error": null, "incomplete_details": null, "model": "gpt-6-luna", "output": [], "parallel_tool_calls": true, "store": false, "usage": null, "content_filters": null } },
+    "event: response.in_progress",
+    { "type": "response.in_progress", "sequence_number": 1, "response": { "id": "resp_1", "object": "response", "created_at": 1798600000, "status": "in_progress", "error": null, "incomplete_details": null, "model": "gpt-6-luna", "output": [], "parallel_tool_calls": true, "store": false, "usage": null, "content_filters": null } },
+    "event: response.output_item.added",
+    { "type": "response.output_item.added", "sequence_number": 2, "output_index": 0, "item": { "id": "msg_1", "type": "message", "status": "in_progress", "role": "assistant", "content": [] } },
+    "event: response.content_part.added",
+    { "type": "response.content_part.added", "sequence_number": 3, "item_id": "msg_1", "output_index": 0, "content_index": 0, "part": { "type": "output_text", "text": "", "annotations": [], "logprobs": [] } },
+    "event: response.output_text.delta",
+    { "type": "response.output_text.delta", "sequence_number": 4, "item_id": "msg_1", "output_index": 0, "content_index": 0, "delta": "click", "logprobs": [] },
+    "event: response.output_text.delta",
+    { "type": "response.output_text.delta", "sequence_number": 5, "item_id": "msg_1", "output_index": 0, "content_index": 0, "delta": " 412 233", "logprobs": [] },
+    "event: response.output_text.done",
+    { "type": "response.output_text.done", "sequence_number": 6, "item_id": "msg_1", "output_index": 0, "content_index": 0, "text": "click 412 233", "logprobs": [] },
+    "event: response.content_part.done",
+    { "type": "response.content_part.done", "sequence_number": 7, "item_id": "msg_1", "output_index": 0, "content_index": 0, "part": { "type": "output_text", "text": "click 412 233", "annotations": [], "logprobs": [] } },
+    "event: response.output_item.done",
+    { "type": "response.output_item.done", "sequence_number": 8, "output_index": 0, "item": { "id": "msg_1", "type": "message", "status": "completed", "role": "assistant", "content": [{ "type": "output_text", "text": "click 412 233", "annotations": [], "logprobs": [] }] } },
+    "event: response.completed",
+    { "type": "response.completed", "sequence_number": 9, "response": { "id": "resp_1", "object": "response", "created_at": 1798600000, "status": "completed", "error": null, "incomplete_details": null, "model": "gpt-6-luna", "output": [{ "id": "msg_1", "type": "message", "status": "completed", "role": "assistant", "content": [{ "type": "output_text", "text": "click 412 233", "annotations": [], "logprobs": [] }] }], "parallel_tool_calls": true, "store": false, "usage": { "input_tokens": 1200, "input_tokens_details": { "cached_tokens": 800 }, "output_tokens": 40, "output_tokens_details": { "reasoning_tokens": 0 }, "total_tokens": 1240 }, "content_filters": null } }
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/input/2": { "role": "assistant", "content": "click 412 233" }, "/input/3/role": "user" },
+  "list": {
+    "path": "/openai/deployments?api-version=2022-12-01",
+    "body": { "object": "list", "data": [
+      { "scale_settings": { "scale_type": "standard" }, "model": "gpt-6-luna", "owner": "organization-owner", "id": "gpt-6-luna", "status": "succeeded", "object": "deployment" },
+      { "scale_settings": { "scale_type": "standard" }, "model": "gpt-6.2-sol", "owner": "organization-owner", "id": "screen-of-nora", "status": "succeeded", "object": "deployment" }
+    ] },
+    "offers": ["gpt-6-luna", "screen-of-nora"]
+  },
+  "refuses": [
+    {
+      "of": "https://github.com/hanebambel/LightroomPlugin-AzureVisionTagger/issues/1",
+      "status": 401,
+      "body": { "error": { "code": "401", "message": "Access denied due to invalid subscription key or wrong API endpoint. Make sure to provide a valid key for an active subscription and use a correct regional API endpoint for your resource." } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/hanebambel/LightroomPlugin-AzureVisionTagger/issues/1",
+      "status": 401,
+      "body": { "error": { "code": "401", "message": "Access denied due to invalid subscription key or wrong API endpoint. Make sure to provide a valid key for an active subscription and use a correct regional API endpoint for your resource." } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/openai/codex/issues/33081",
+      "status": 404,
+      "body": { "error": { "code": "DeploymentNotFound", "message": "The API deployment for this resource does not exist. If you created the deployment within the last 5 minutes, please wait a moment and try again." } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/rerun-build/rerun/pull/2992",
+      "status": 404,
+      "body": { "detail": "Not Found" },
+      "asked": "list",
+      "trouble": null,
+      "told": ""
+    },
+    {
+      "of": "https://github.com/jasonacox/TinyLLM/issues/17",
+      "status": 429,
+      "headers": { "retry-after": "86400" },
+      "body": { "error": { "code": "429", "message": "Requests to the ChatCompletions_Create Operation under Azure OpenAI API version 2023-05-15 have exceeded token rate limit of your current AIServices S0 pricing tier. Please retry after 86400 seconds." } },
+      "trouble": "NoMore",
+      "wait": 86400
+    },
+    {
+      "of": "https://github.com/Azure/azure-rest-api-specs/blob/main/specification/ai/data-plane/OpenAI.v1/azure-v1-v1-generated.json",
+      "status": 200,
+      "body": [{ "type": "error", "sequence_number": 1, "code": "server_error", "message": "The server had an error processing your request.", "param": null }],
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/Azure/azure-rest-api-specs/blob/main/specification/ai/data-plane/OpenAI.v1/azure-v1-v1-generated.json",
+      "status": 200,
+      "body": [{ "type": "response.incomplete", "sequence_number": 2, "response": { "id": "resp_1", "object": "response", "created_at": 1798600000, "status": "incomplete", "error": null, "incomplete_details": { "reason": "content_filter" }, "model": "gpt-6-luna", "output": [], "parallel_tool_calls": true, "store": false, "usage": null, "content_filters": null } }],
+      "trouble": null,
+      "told": "Microsoft Foundry gave no answer to that"
+    }
+  ],
+  "not_found": [
+    "what `/openai/deployments` lists where the resource is one of Foundry without a deployment of OpenAI's: they measured one with both",
+    "whether a model reads or sees: neither the list of deployments nor the catalogue behind `/openai/v1/models` says it",
+    "the real address: it is only the user's, so that nobody could ask it without one"
+  ]
+}

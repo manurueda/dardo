@@ -1,0 +1,74 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://github.com/sambanova/sambanova-inference-api-spec/blob/main/openapi.documented.json",
+    "https://api.sambanova.ai/v1/models"
+  ],
+  "address": "https://api.sambanova.ai/v1",
+  "model": "MiniMax-M3.1-Flash",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "MiniMax-M3.1-Flash",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true },
+      "temperature": 0.2,
+      "max_tokens": 6144,
+      "reasoning_effort": "low"
+    },
+    "never": ["max_completion_tokens", "cache_control", "prompt_cache_key"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "choices": [{ "delta": { "role": "assistant", "content": "" }, "index": 0, "finish_reason": null, "logprobs": null }], "created": 1798600000.5, "id": "c1", "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "system_fingerprint": "fastcoe" },
+    { "choices": [{ "delta": { "role": "assistant", "content": "", "reasoning": "Ada wants a note, so click 9 9 is wrong." }, "index": 0, "finish_reason": null, "logprobs": null }], "created": 1798600000.5, "id": "c1", "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "system_fingerprint": "fastcoe" },
+    { "choices": [{ "delta": { "role": "assistant", "content": "click" }, "index": 0, "finish_reason": null, "logprobs": null }], "created": 1798600000.5, "id": "c1", "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "system_fingerprint": "fastcoe" },
+    { "choices": [{ "delta": { "role": "assistant", "content": " 412 233" }, "index": 0, "finish_reason": null, "logprobs": null }], "created": 1798600000.5, "id": "c1", "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "system_fingerprint": "fastcoe" },
+    { "choices": [{ "delta": { "content": "" }, "index": 0, "finish_reason": "stop", "logprobs": null }], "created": 1798600000.5, "id": "c1", "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "system_fingerprint": "fastcoe" },
+    { "choices": [], "created": 1798600000.5, "id": "c1", "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "system_fingerprint": "fastcoe", "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "is_last_response": true, "completion_tokens_per_sec": 217.8, "start_time": 1798600000.1, "end_time": 1798600000.5 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": { "data": [
+      { "context_length": 1048576, "id": "GLM-5.3", "max_completion_tokens": 1048576, "object": "model", "owned_by": "no-reply@sambanova.ai", "pricing": { "completion": "0.00000880", "prompt": "0.00000280" }, "sn_metadata": {} },
+      { "context_length": 1048576, "id": "MiniMax-M3.1-Flash", "max_completion_tokens": 1048576, "object": "model", "owned_by": "no-reply@sambanova.ai", "pricing": { "completion": "0.00000120", "prompt": "0.00000030" }, "sn_metadata": {} }
+    ] },
+    "offers": ["GLM-5.3", "MiniMax-M3.1-Flash"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Incorrect API key provided: sk-000*****0000.", "type": "authentication_error", "param": null, "code": "invalid_api_key" }, "request_id": "r1" },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/sambanova/sambanova-inference-api-spec/blob/main/openapi.documented.json",
+      "status": 404,
+      "body": { "error": { "code": "model_not_found", "message": "The model `MiniMax-M3.1-Flash` does not exist or you do not have access to it.", "param": "model", "type": "invalid_request_error" }, "request_id": "r1" },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/sambanova/sambanova-inference-api-spec/blob/main/openapi.documented.json",
+      "status": 503,
+      "body": "Service Temporarily Unavailable",
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "which models see: their list does not say it (it has four)",
+    "in which field thoughts come, and the words of the numbers 402, 408, 410 and 429: their specification has only the form",
+    "how much MiniMax-M3.1-Flash thinks when it is asked for little: their specification takes `minimal` to `max` of any model, and no page says of which it counts",
+    "their pages: they turn away whoever is no browser"
+  ]
+}

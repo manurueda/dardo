@@ -1,0 +1,67 @@
+{
+  "seen": "2026-12-30",
+  "pages": ["https://creator.poe.com/docs/external-applications/openai-compatible-api", "https://api.poe.com/v1/models"],
+  "address": "https://api.poe.com/v1",
+  "model": "claude-haiku-5.5",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "claude-haiku-5.5",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true },
+      "temperature": 0.2,
+      "max_tokens": 6144,
+      "effort": "low",
+      "web_search": false,
+      "thinking_display": false
+    },
+    "never": ["max_completion_tokens", "cache_control", "reasoning_effort"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "claude-haiku-5.5", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "claude-haiku-5.5", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "claude-haiku-5.5", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "claude-haiku-5.5", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "claude-haiku-5.5", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": { "object": "list", "data": [
+      { "id": "claude-haiku-5.5", "object": "model", "created": 1791398405546, "owned_by": "Anthropic", "root": "claude-haiku-5.5", "architecture": { "input_modalities": ["text", "image"], "output_modalities": ["text"], "modality": "text,image->text" }, "supported_features": ["web_search", "tools"], "parameters": [{ "name": "web_search", "schema": { "type": "boolean" }, "default_value": true }, { "name": "effort", "schema": { "enum": ["low", "medium", "high", "xhigh", "max"] }, "default_value": "medium" }, { "name": "thinking_display", "schema": { "type": "boolean" }, "default_value": true }] },
+      { "id": "mistral-small-4", "object": "model", "created": 1791398405000, "owned_by": "Mistral", "root": "mistral-small-4", "architecture": { "input_modalities": ["text"], "output_modalities": ["text"], "modality": "text->text" } },
+      { "id": "gemini-omni-1.2-flash", "object": "model", "created": 1791398405000, "owned_by": "Google", "root": "gemini-omni-1.2-flash", "architecture": { "input_modalities": ["text", "image", "video"], "output_modalities": ["video"], "modality": "text,image,video->video" } }
+    ] },
+    "offers": ["claude-haiku-5.5"],
+    "leaves_out": ["mistral-small-4", "gemini-omni-1.2-flash"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Incorrect API key provided. You can find your API key at https://poe.com/api/keys.", "type": "authentication_error", "code": "invalid_api_key" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Incorrect API key provided. You can find your API key at https://poe.com/api/keys.", "type": "authentication_error", "code": "invalid_api_key" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    }
+  ],
+  "not_found": [
+    "the words for no points left (402), a wrong name (404), too much in a minute (429) and an overload (529): their page has the kinds (`insufficient_credits`, `not_found_error`, `rate_limit_error`, `overloaded_error`) and says that the words are not OpenAI's",
+    "whether the thoughts of Claude would stand in the answer itself: so they are asked for as little as can be, and not to be shown"
+  ]
+}

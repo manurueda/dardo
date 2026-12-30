@@ -1,0 +1,113 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-chat-completions/streaming",
+    "https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-chat-completions/reasoning",
+    "https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-chat-completions/advanced",
+    "https://vercel.com/docs/ai-gateway/observability-and-spend/budgets",
+    "https://vercel.com/docs/ai-gateway/rate-limits",
+    "https://github.com/vercel/ai/tree/main/packages/gateway/src/errors",
+    "https://ai-gateway.vercel.sh/v1/models"
+  ],
+  "address": "https://ai-gateway.vercel.sh/v1",
+  "model": "anthropic/claude-haiku-5.5",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "anthropic/claude-haiku-5.5",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true },
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "reasoning": { "enabled": false },
+      "providerOptions": { "gateway": { "caching": "auto" } }
+    },
+    "never": ["max_completion_tokens", "reasoning_effort", "cache_control"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    ": heartbeat",
+    "",
+    { "id": "gen_1", "object": "chat.completion.chunk", "created": 1798600000, "model": "anthropic/claude-haiku-5.5", "choices": [{ "index": 0, "delta": { "role": "assistant", "reasoning": "Ada wants a note, so click 9 9 is wrong.", "reasoning_details": [{ "type": "reasoning.text", "text": "Ada wants a note, so click 9 9 is wrong.", "signature": "s", "format": "anthropic-claude-v1", "index": 0 }] }, "finish_reason": null }] },
+    { "id": "gen_1", "object": "chat.completion.chunk", "created": 1798600000, "model": "anthropic/claude-haiku-5.5", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "gen_1", "object": "chat.completion.chunk", "created": 1798600000, "model": "anthropic/claude-haiku-5.5", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "gen_1", "object": "chat.completion.chunk", "created": 1798600000, "model": "anthropic/claude-haiku-5.5", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 28 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": { "object": "list", "data": [
+      { "id": "anthropic/claude-haiku-5.5", "object": "model", "created": 1755815280, "owned_by": "anthropic", "name": "Claude Haiku 5.5", "context_window": 1000000, "max_tokens": 128000, "type": "language", "tags": ["reasoning", "tool-use", "vision"], "modalities": { "input": ["text", "image", "pdf"], "output": ["text"] } },
+      { "id": "openai/gpt-oss-120b", "object": "model", "created": 1755815280, "owned_by": "openai", "name": "gpt-oss-120b", "context_window": 131072, "type": "language", "tags": ["reasoning", "tool-use"], "modalities": { "input": ["text"], "output": ["text"] } }
+    ] },
+    "offers": ["anthropic/claude-haiku-5.5"],
+    "leaves_out": ["openai/gpt-oss-120b"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Authentication failed. Check that your Vercel credential is valid and has access to AI Gateway.", "type": "authentication_error" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Authentication failed. Create an API key and set in AI_GATEWAY_API_KEY environment variable", "type": "authentication_error" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/naflan222/unabikerent/pull/9",
+      "status": 403,
+      "body": { "error": { "message": "AI Gateway requires a valid credit card on file to service requests.", "type": "customer_verification_required" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/vercel/ai/pull/23381",
+      "status": 402,
+      "body": { "error": { "type": "insufficient_funds" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://vercel.com/docs/ai-gateway/observability-and-spend/budgets",
+      "status": 402,
+      "body": { "error": { "message": "Project budget exceeded. Current spend: $20.00, limit: $20.00. Team owners can edit this budget in AI Gateway Budgets & Spend", "type": "quota_for_entity_exceeded" } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/bedda-tech/ai-chat/pull/41",
+      "status": 404,
+      "body": { "error": { "message": "Model anthropic/claude-haiku-5.5 not found", "type": "model_not_found" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://vercel.com/docs/ai-gateway/rate-limits",
+      "status": 429,
+      "headers": { "retry-after": "7" },
+      "body": { "error": { "message": "Rate limit exceeded", "type": "rate_limit_exceeded" } },
+      "trouble": "NoMore",
+      "wait": 7
+    },
+    {
+      "of": "https://github.com/remiconnesson/v0-video2md/issues/190",
+      "status": 429,
+      "body": { "error": { "message": "Free credits temporarily have rate limits in place due to abuse. We are working on a resolution. Try again later, or pay for credits which continue to have unrestricted access.", "type": "rate_limit_exceeded" } },
+      "trouble": "NoMore"
+    }
+  ],
+  "not_found": [
+    "an error in the middle of a stream: their pages have none, and only their own kit's names for them are known",
+    "the words beside `insufficient_funds` and `failed_dependency`: only these names of them are published",
+    "what a model that cannot be without thinking answers to `enabled: false`: their page says that some cannot, and not how they say so"
+  ]
+}

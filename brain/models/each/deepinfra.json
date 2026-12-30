@@ -1,0 +1,83 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.deepinfra.com/chat/vision",
+    "https://docs.deepinfra.com/chat/reasoning",
+    "https://docs.deepinfra.com/chat/streaming",
+    "https://docs.deepinfra.com/chat/overview",
+    "https://docs.deepinfra.com/account/rate-limits",
+    "https://api.deepinfra.com/v1/openai/models"
+  ],
+  "address": "https://api.deepinfra.com/v1/openai",
+  "model": "Qwen/Qwen3-VL-235B-A22B-Instruct",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/openai/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "Qwen/Qwen3-VL-235B-A22B-Instruct",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true },
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "reasoning_effort": "none"
+    },
+    "never": ["max_completion_tokens", "cache_control"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3-VL-235B-A22B-Instruct", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3-VL-235B-A22B-Instruct", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3-VL-235B-A22B-Instruct", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3-VL-235B-A22B-Instruct", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/openai/models",
+    "body": { "object": "list", "data": [
+      { "id": "Qwen/Qwen3-VL-235B-A22B-Instruct", "object": "model", "created": 0, "owned_by": "deepinfra", "root": "Qwen/Qwen3-VL-235B-A22B-Instruct", "parent": null, "metadata": { "description": "", "context_length": 262144, "max_tokens": 262144, "pricing": { "input_tokens": 0.2, "output_tokens": 0.88 }, "discount": null, "tags": ["chat", "vlm", "vision", "prompt_cache", "reasoning_effort"] } },
+      { "id": "openai/gpt-oss-120b", "object": "model", "created": 0, "owned_by": "deepinfra", "root": "openai/gpt-oss-120b", "parent": null, "metadata": { "description": "", "context_length": 262144, "max_tokens": 262144, "pricing": { "input_tokens": 0.2, "output_tokens": 0.88 }, "discount": null, "tags": ["chat", "prompt_cache", "reasoning_effort"] } },
+      { "id": "Qwen/Qwen3-Embedding-8B", "object": "model", "created": 0, "owned_by": "deepinfra", "root": "Qwen/Qwen3-Embedding-8B", "parent": null, "metadata": { "description": "", "context_length": 262144, "max_tokens": 262144, "pricing": { "input_tokens": 0.2, "output_tokens": 0.88 }, "discount": null, "tags": ["embed"] } }
+    ] },
+    "offers": ["Qwen/Qwen3-VL-235B-A22B-Instruct"],
+    "leaves_out": ["openai/gpt-oss-120b", "Qwen/Qwen3-Embedding-8B"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "User is not authorized to access this resource", "type": "invalid_request_error", "param": null, "code": "invalid_api_key" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "detail": "User is not authorized to access this resource" },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://docs.deepinfra.com/account/rate-limits",
+      "status": 429,
+      "body": { "detail": { "error": "Rate limited" } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://docs.deepinfra.com/chat/overview",
+      "status": 429,
+      "body": { "error": { "message": "Model busy, retry later", "type": "invalid_request_error", "param": null, "code": "engine_overloaded" } },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "the words when nothing is left to pay with, and those for a model that is not there: no page has them",
+    "the form of `Rate limited`: their page has only the words"
+  ]
+}

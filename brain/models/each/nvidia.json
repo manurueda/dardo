@@ -1,0 +1,75 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3_5-super-vl-120b-a12b-infer",
+    "https://integrate.api.nvidia.com/v1/models"
+  ],
+  "address": "https://integrate.api.nvidia.com/v1",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true },
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "reasoning_effort": "none"
+    },
+    "never": ["max_completion_tokens", "cache_control", "prompt_cache_key"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/nemotron-3.5-super-vl-120b-a12b", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "", "reasoning_content": null }, "finish_reason": null, "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/nemotron-3.5-super-vl-120b-a12b", "choices": [{ "index": 0, "delta": { "content": null, "reasoning_content": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null, "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/nemotron-3.5-super-vl-120b-a12b", "choices": [{ "index": 0, "delta": { "content": "click", "reasoning_content": null }, "finish_reason": null, "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/nemotron-3.5-super-vl-120b-a12b", "choices": [{ "index": 0, "delta": { "content": " 412 233", "reasoning_content": null }, "finish_reason": null, "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/nemotron-3.5-super-vl-120b-a12b", "choices": [{ "index": 0, "delta": { "content": "", "reasoning_content": null }, "finish_reason": "stop", "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/nemotron-3.5-super-vl-120b-a12b", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": { "object": "list", "data": [
+      { "id": "nvidia/nemotron-3.5-super-vl-120b-a12b", "object": "model", "created": 735790403, "owned_by": "nvidia" },
+      { "id": "nvidia/nemotron-3.5-embed-1b", "object": "model", "created": 735790403, "owned_by": "nvidia" },
+      { "id": "nvidia/nemotron-3.5-lightning-30b-a3b", "object": "model", "created": 735790403, "owned_by": "nvidia" }
+    ] },
+    "offers": ["nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia/nemotron-3.5-lightning-30b-a3b"],
+    "leaves_out": ["nvidia/nemotron-3.5-embed-1b"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 403,
+      "body": { "status": 403, "title": "Forbidden", "detail": "Authorization failed" },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/lm-sys/FastChat/issues/3503",
+      "status": 402,
+      "body": { "type": "urn:kaizen:problem-details:payment-required", "title": "Payment Required", "status": 402, "detail": "Account 'ours': Cloud credits expired - Please contact NVIDIA representatives" },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/reewazdhaubanjar/Zaaweer882/pull/4",
+      "status": 404,
+      "body": { "status": 404, "title": "Not Found", "detail": "Function 'f1': Not found for account 'ours'" },
+      "trouble": "NoModel"
+    }
+  ],
+  "not_found": [
+    "which models see: their list has only names",
+    "whether an invented key can be told from a good one by the list: it is open to everybody",
+    "the words when too much is asked in a minute"
+  ]
+}

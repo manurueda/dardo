@@ -1,0 +1,115 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.requesty.ai/features/error-codes",
+    "https://docs.requesty.ai/features/streaming",
+    "https://docs.requesty.ai/features/reasoning",
+    "https://docs.requesty.ai/features/auto-caching",
+    "https://router.requesty.ai/v1/models"
+  ],
+  "address": "https://router.requesty.ai/v1",
+  "model": "anthropic/claude-haiku-5-5",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "anthropic/claude-haiku-5-5",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true },
+      "temperature": 0.2,
+      "max_tokens": 6144,
+      "reasoning_effort": "none",
+      "requesty": { "auto_cache": true }
+    },
+    "never": ["max_completion_tokens", "cache_control"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "anthropic/claude-haiku-5-5", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "anthropic/claude-haiku-5-5", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "anthropic/claude-haiku-5-5", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "anthropic/claude-haiku-5-5", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "anthropic/claude-haiku-5-5", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "anthropic/claude-haiku-5-5", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 28 }, "cost": 0.00012 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": { "object": "list", "data": [
+      { "api": "chat", "id": "anthropic/claude-haiku-5-5", "object": "model", "created": 1791331200, "owned_by": "system", "supports_caching": true, "supports_vision": true, "supports_vision_inline": true, "supports_computer_use": true, "supports_reasoning": true, "reasoning": { "supported_efforts": ["low", "medium", "high", "xhigh", "max"] }, "context_window": 1000000 },
+      { "api": "chat", "id": "doubleword/ergo-1.0", "object": "model", "created": 1791331200, "owned_by": "system", "supports_caching": false, "supports_vision": false, "supports_vision_inline": false, "context_window": 131072 }
+    ] },
+    "offers": ["anthropic/claude-haiku-5-5"],
+    "leaves_out": ["doubleword/ergo-1.0"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 403,
+      "body": { "error": { "origin": "router", "message": "Invalid authorization token" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 403,
+      "body": { "error": { "origin": "router", "message": "Invalid authorization token" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://docs.requesty.ai/features/error-codes",
+      "status": 402,
+      "body": { "error": { "origin": "router", "message": "Your organization's balance is too low to run this request. Top up at https://app.requesty.ai/settings/billing or enable auto-top-up" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.requesty.ai/features/error-codes",
+      "status": 412,
+      "body": { "error": { "origin": "router", "message": "Reached monthly spend limit for API key" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.requesty.ai/features/error-codes",
+      "status": 403,
+      "body": { "error": { "origin": "router", "message": "Provider blocked by policy" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.requesty.ai/features/error-codes",
+      "status": 404,
+      "body": { "error": { "origin": "router", "message": "Provider and/or model not supported" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.requesty.ai/features/error-codes",
+      "status": 429,
+      "body": { "error": { "origin": "provider", "message": "Too many requests" } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://docs.requesty.ai/features/error-codes",
+      "status": 502,
+      "body": { "error": { "origin": "provider", "message": "Provider is down: Bad Gateway" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://docs.requesty.ai/features/error-codes",
+      "status": 200,
+      "body": [{ "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "anthropic/claude-haiku-5-5", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] }, { "error": { "origin": "router", "message": "There was a problem with the provider stream" } }, "data: [DONE]"],
+      "trouble": null,
+      "told": "Requesty error: There was a problem with the provider stream"
+    }
+  ],
+  "not_found": [
+    "the form of an error in the middle of a reply: their page has its words and no body",
+    "whether Claude thinks when it is asked for `none`: they say that it is then off, or as little as the model can"
+  ]
+}
