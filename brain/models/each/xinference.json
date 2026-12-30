@@ -86,6 +86,7 @@
       "status": 429,
       "headers": { "retry-after": "1" },
       "body": { "detail": "Rate limit reached" },
+      "wait": 1,
       "trouble": "NoMore"
     }
   ],
