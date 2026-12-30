@@ -62,6 +62,7 @@ pub use carded::Carded;
 pub use field::editor;
 pub use glass::{pane, plate_of};
 pub use icon::{Dart, SIDE as ICON, Sign, icon};
+#[cfg(any(test, feature = "testing"))]
 pub use lesson::LessonView;
 pub use list::List;
 pub use mirror::{is_from_right, seen, turn};
