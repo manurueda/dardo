@@ -1,0 +1,116 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "live 30 December: Magnitude 0.3.59 of its makers, the one without a window, on Linux, with Qwen3.5-4B and LFM3-1.7B out of its catalogue",
+    "https://docs.magnitude.dev/api/endpoints.md",
+    "https://github.com/magnitudedev/magnitude/blob/%40magnitudedev/cli%400.3.59/inference/engine/serving/src/error.rs"
+  ],
+  "address": "http://127.0.0.1:10100/inference/v1",
+  "model": "hf:unsloth/Qwen3.5-4B-MTP-GGUF/Qwen3.5-4B-UD-Q4_K_XL.gguf",
+  "points": "grid",
+  "asks": {
+    "path": "/inference/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "hf:unsloth/Qwen3.5-4B-MTP-GGUF/Qwen3.5-4B-UD-Q4_K_XL.gguf",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "reasoning_effort": "none",
+      "stream_options": { "include_usage": true }
+    },
+    "never": [],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    ":",
+    { "id": "chatcmpl-icn-6", "object": "chat.completion.chunk", "created": 1798617600, "model": "hf:unsloth/Qwen3.5-4B-MTP-GGUF/Qwen3.5-4B-UD-Q4_K_XL.gguf", "choices": [] },
+    { "id": "chatcmpl-icn-6", "object": "chat.completion.chunk", "created": 1798617600, "model": "hf:unsloth/Qwen3.5-4B-MTP-GGUF/Qwen3.5-4B-UD-Q4_K_XL.gguf", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": null }, "finish_reason": null }] },
+    { "id": "chatcmpl-icn-6", "object": "chat.completion.chunk", "created": 1798617600, "model": "hf:unsloth/Qwen3.5-4B-MTP-GGUF/Qwen3.5-4B-UD-Q4_K_XL.gguf", "choices": [{ "index": 0, "delta": { "content": "click 412" }, "finish_reason": null }] },
+    { "id": "chatcmpl-icn-6", "object": "chat.completion.chunk", "created": 1798617600, "model": "hf:unsloth/Qwen3.5-4B-MTP-GGUF/Qwen3.5-4B-UD-Q4_K_XL.gguf", "choices": [{ "index": 0, "delta": { "content": " 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl-icn-6", "object": "chat.completion.chunk", "created": 1798617600, "model": "hf:unsloth/Qwen3.5-4B-MTP-GGUF/Qwen3.5-4B-UD-Q4_K_XL.gguf", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "chatcmpl-icn-6", "object": "chat.completion.chunk", "created": 1798617600, "model": "hf:unsloth/Qwen3.5-4B-MTP-GGUF/Qwen3.5-4B-UD-Q4_K_XL.gguf", "choices": [], "timings": { "cache_n": 4594, "prompt_n": 1, "predicted_n": 9 }, "usage": { "prompt_tokens": 4595, "completion_tokens": 9, "total_tokens": 4604, "prompt_tokens_details": { "cached_tokens": 4594 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 4595, "kept": 4594, "wrote": 9 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/inference/v1/models",
+    "body": {
+      "object": "list", "data": [
+        { "id": "hf:LiquidAI/LFM3-1.7B-GGUF/LFM3-1.7B-QAD-Q4_0.gguf", "object": "model", "created": 0, "owned_by": "magnitude", "name": "Liquid LFM3 1.7B (Q4 QAT)", "description": "Compact hybrid Liquid model for fast on-device agents and tool use, with a quantization-aware distilled (QAD) Q4.", "context_length": 262144, "architecture": { "input_modalities": ["text"], "output_modalities": ["text"] }, "supported_parameters": ["max_tokens", "tools", "tool_choice", "structured_outputs", "response_format", "reasoning", "reasoning_effort"], "reasoning": { "supported_efforts": ["none", "high"], "default_effort": "high", "default_enabled": true, "mandatory": false }, "top_provider": { "context_length": 262144, "max_completion_tokens": 32768 } },
+        { "id": "hf:unsloth/Qwen3.5-4B-MTP-GGUF/Qwen3.5-4B-UD-Q4_K_XL.gguf", "object": "model", "created": 0, "owned_by": "magnitude", "name": "Qwen3.5 4B (Q4)", "description": "Compact dense model for machines where responsiveness and footprint matter most.", "context_length": 262144, "architecture": { "input_modalities": ["text", "image"], "output_modalities": ["text"] }, "supported_parameters": ["max_tokens", "tools", "tool_choice", "structured_outputs", "response_format", "reasoning", "reasoning_effort"], "reasoning": { "supported_efforts": ["none", "high"], "default_effort": "high", "default_enabled": true, "mandatory": false }, "top_provider": { "context_length": 262144, "max_completion_tokens": 32768 } }
+      ]
+    },
+    "offers": ["hf:unsloth/Qwen3.5-4B-MTP-GGUF/Qwen3.5-4B-UD-Q4_K_XL.gguf"],
+    "leaves_out": ["hf:LiquidAI/LFM3-1.7B-GGUF/LFM3-1.7B-QAD-Q4_0.gguf"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 404,
+      "body": { "error": { "message": "Model 'nobody-4b' not found: no models are loaded or available for inference. Download a model in Magnitude first.", "type": "invalid_request_error", "param": "model", "code": "model_not_found" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "live 30 December",
+      "status": 400,
+      "body": { "error": { "message": "the loaded model takes no image input", "type": "invalid_request_error", "param": "messages", "code": "invalid_request" } },
+      "trouble": "Blind"
+    },
+    {
+      "of": "live 30 December",
+      "status": 503,
+      "headers": { "retry-after": "1" },
+      "body": { "error": { "message": "Local inference service is starting", "type": "server_error", "param": null, "code": "service_unavailable" } },
+      "asked": "list",
+      "trouble": "Busy"
+    },
+    {
+      "of": "live 30 December",
+      "status": 503,
+      "headers": { "retry-after": "1" },
+      "body": { "error": { "message": "Local inference service is starting", "type": "server_error", "param": null, "code": "service_unavailable" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/magnitudedev/magnitude/blob/%40magnitudedev/cli%400.3.59/inference/engine/serving/src/error.rs",
+      "status": 400,
+      "body": { "error": { "message": "prompt is too long: 4592 tokens leave no generation capacity in a 4096-token context", "type": "invalid_request_error", "param": null, "code": "context_length_exceeded" } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/magnitudedev/magnitude/blob/%40magnitudedev/cli%400.3.59/inference/engine/serving/src/error.rs",
+      "status": 503,
+      "headers": { "retry-after": "1" },
+      "body": { "error": { "message": "Service unavailable: the server is overloaded; please retry your request. 5153960755 bytes are required but 3221225472 are available", "type": "server_error", "param": null, "code": "insufficient_memory" } },
+      "trouble": "NoMemory"
+    },
+    {
+      "of": "https://github.com/magnitudedev/magnitude/blob/%40magnitudedev/cli%400.3.59/inference/engine/serving/src/error.rs",
+      "status": 503,
+      "headers": { "retry-after": "1" },
+      "body": { "error": { "message": "Service unavailable: the server is overloaded; please retry your request.", "type": "server_error", "param": null, "code": "overloaded" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/magnitudedev/magnitude/blob/%40magnitudedev/cli%400.3.59/packages/acn/src/server.ts",
+      "status": 401,
+      "headers": { "www-authenticate": "Bearer realm=\"magnitude\"" },
+      "body": { "error": { "message": "A Magnitude API key is required from other devices. Copy it from Settings → Network access and send it as a Bearer token.", "type": "authentication_error" } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://github.com/magnitudedev/magnitude/blob/%40magnitudedev/cli%400.3.59/packages/acn/src/server.ts",
+      "status": 401,
+      "headers": { "www-authenticate": "Bearer realm=\"magnitude\"" },
+      "body": { "error": { "message": "A Magnitude API key is required from other devices. Copy it from Settings → Network access and send it as a Bearer token.", "type": "authentication_error" } },
+      "trouble": "BadKey"
+    }
+  ],
+  "not_found": []
+}
