@@ -563,6 +563,12 @@ mod tests {
                 Some(Trouble::NoMoney { of }),
             ),
             (json!({"message": "went wrong", "code": 1500}), None, None),
+            // The word says it where there is no number.
+            (
+                json!({"message": "went wrong", "type": "server_error", "code": "rate_limit_exceeded"}),
+                None,
+                Some(Trouble::NoMore { of, wait: None }),
+            ),
         ] {
             let server = StubServer::start([events(&[json!({"error": error})])]);
             let e = reply_to(&*at(&server), "go", &[], &StreamTiming::start())
