@@ -192,7 +192,19 @@ async fn dardo_knows_what_helps_when_no_model_answers() {
     let of = "OpenAI";
     let network = ModelError::network("reset").means(Trouble::Unreached { of });
     let money = ModelError::other("pay first").means(Trouble::NoMoney { of });
-    for (problem, buttons) in [(network, ["Repetir", "Otra IA"]), (money, ["Otra IA", "Repetir"])] {
+    let model = || "m".to_string();
+    let not_on = ModelError::other("not open").means(Trouble::NotOn {
+        of,
+        model: model(),
+        page: None,
+    });
+    let no_memory = ModelError::other("out of memory").means(Trouble::NoMemory { of, model: model() });
+    for (problem, buttons) in [
+        (network, ["Repetir", "Otra IA"]),
+        (not_on, ["Repetir", "Otra IA"]),
+        (money, ["Otra IA", "Repetir"]),
+        (no_memory, ["Otra IA", "Repetir"]),
+    ] {
         let config = Config {
             choose_in: Where::Settings("dardo"),
             ..judged_by_words()

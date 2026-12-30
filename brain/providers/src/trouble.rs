@@ -190,7 +190,7 @@ impl Trouble {
         use Helps::{Again, Another, Settings};
         match self {
             Trouble::NoMore { wait: Some(0..=SOON), .. } => &[Again, Another],
-            Trouble::NoMoney { .. } | Trouble::NoMore { .. } => &[Another, Again],
+            Trouble::NoMoney { .. } | Trouble::NoMore { .. } | Trouble::NoMemory { .. } => &[Another, Again],
             Trouble::Away { .. }
             | Trouble::Unreached { .. }
             | Trouble::Offline { .. }
@@ -200,8 +200,9 @@ impl Trouble {
             | Trouble::Ended { .. }
             | Trouble::NoWords { .. }
             | Trouble::Odd { .. }
-            // Once they have signed in.
-            | Trouble::NoSignIn(_) => &[Again, Another],
+            // Once they have signed in, or switched it on.
+            | Trouble::NoSignIn(_)
+            | Trouble::NotOn { .. } => &[Again, Another],
             Trouble::NoModel { .. }
             | Trouble::Blind { .. }
             | Trouble::NoRoom { .. }
