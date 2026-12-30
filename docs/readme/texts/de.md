@@ -291,7 +291,7 @@ Große Fotos, eins auf jeder Seite. Die Preise am Ende
 In jeder App, da, wo dein Cursor steht.<br>Dann sag „schick es ab“.
 
 ## mouse.text
-Schalte **Meinen Mac weiter nutzen, während Dardo arbeitet** ein und mach weiter mit dem, was du gerade tust.
+Schalte **Meinen Mac weiter nutzen, während Dardo arbeitet** ein und mach einfach weiter.
 
 ## cancel.title
 Drei Sekunden<br>Bedenkzeit.
