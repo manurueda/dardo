@@ -14,6 +14,9 @@ use objc2_app_kit::{
 };
 use objc2_foundation::{NSDictionary, NSPoint, NSRect, NSSize, NSString};
 
+/// So much a ground alone may change, of 255.
+const GROUND: u8 = 14;
+
 define_class!(
     /// It says that the user is at it, so its controls have their colours, and
     /// how many pixels a point has.
@@ -118,8 +121,9 @@ impl OffScreen {
         }
     }
 
-    /// As a PNG file.
-    pub fn save(&self, file: &Path) {
+    /// As a PNG file. Whether there is anything to see in it.
+    #[must_use]
+    pub fn save(&self, file: &Path) -> bool {
         let view = self.window.contentView().expect("a window has one");
         // The frame of the window draws what is behind the view.
         // SAFETY: nobody takes it away meanwhile.
@@ -143,6 +147,7 @@ impl OffScreen {
             "{}",
             file.display()
         );
+        has_something(&picture)
     }
 }
 
@@ -168,11 +173,14 @@ fn picture(view: &NSView, scale: f64) -> Retained<NSBitmapImageRep> {
     let is_seen = |text: &&Retained<NSView>| !text.isHiddenOrHasHiddenAncestor() && text.bounds().size.height > 0.0;
     let texts: Vec<_> = texts.iter().filter(is_seen).collect();
     let dissolved = texts.iter().map(|text| {
-        let part = picture(text, scale);
-        dissolve(&part, text.downcast_ref().expect("only those"), scale);
+        let scroll: &Scroll = text.downcast_ref().expect("only those");
+        // What is in it, and not itself: one that lies under the bar of a window has a soft edge of its own from macOS 26 on,
+        // and AppKit then draws nothing of it here.
+        let part = picture(&scroll.contentView(), scale);
+        dissolve(&part, scroll, scale);
         let mut place = text.convertRect_toView(text.bounds(), Some(view));
         if view.isFlipped() {
-            place.origin.y = area.size.height - place.max().y;
+            place.origin.y = area.max().y - place.max().y;
         }
         (part, place)
     });
@@ -207,6 +215,23 @@ fn picture(view: &NSView, scale: f64) -> Retained<NSBitmapImageRep> {
     }
     NSGraphicsContext::restoreGraphicsState_class();
     all
+}
+
+/// Whether its middle is more than a ground of one colour, which changes a little from its top to its bottom.
+fn has_something(picture: &NSBitmapImageRep) -> bool {
+    let [wide, high, long] =
+        [picture.pixelsWide(), picture.pixelsHigh(), picture.bytesPerRow()].map(|size| size as usize);
+    // SAFETY: the picture is as large as it says, and nobody else has it.
+    let pixels = unsafe { std::slice::from_raw_parts(picture.bitmapData(), high * long) };
+    let mut ends = [(u8::MAX, u8::MIN); 4];
+    for line in pixels.chunks(long).take(high - high / 8).skip(high / 5) {
+        for pixel in line[4 * (wide / 8)..4 * (wide - wide / 8)].chunks_exact(4) {
+            for ((least, most), part) in ends.iter_mut().zip(pixel) {
+                (*least, *most) = ((*least).min(*part), (*most).max(*part));
+            }
+        }
+    }
+    ends.iter().any(|(least, most)| most.saturating_sub(*least) > GROUND)
 }
 
 fn dissolve(picture: &NSBitmapImageRep, text: &Scroll, scale: f64) {
