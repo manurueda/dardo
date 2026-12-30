@@ -19,6 +19,7 @@ use objc2_app_kit::{
 use objc2_foundation::{NSPoint, NSSize, NSString, ns_string};
 use tokio::sync::mpsc::error::TryRecvError;
 
+use super::sheet::pointer;
 use super::stage::{Mac, Stage};
 
 pub const ESC: u16 = 53;
@@ -135,6 +136,22 @@ pub fn the_blue_key_opens_the_settings(mtm: MainThreadMarker) {
             assert!(gets_it.is_some_and(|view| view == blue), "{across} {down}");
         }
         open(&stage);
+        assert_eq!(stage.app.shown(), [Shown::Window(Window::General)]);
+    }
+}
+
+/// As on every row of a menu, also with something wrong over it.
+pub fn return_is_for_the_blue_key_under_the_pointer(mtm: MainThreadMarker) {
+    for view in [samples::ready(), samples::broken()] {
+        let stage = Stage::new(view, mtm);
+        let press = || stage.app.key_down(&key(RETURN, NSEventModifierFlags(0)));
+        stage.hot_key(Key::Open);
+        let blue = stage.named::<NSButton>("See options");
+        blue.mouseEntered(&pointer());
+        blue.mouseExited(&pointer());
+        assert!(!press(), "the pointer is elsewhere");
+        blue.mouseEntered(&pointer());
+        assert!(press());
         assert_eq!(stage.app.shown(), [Shown::Window(Window::General)]);
     }
 }
