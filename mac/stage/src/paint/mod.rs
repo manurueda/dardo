@@ -41,8 +41,8 @@ mod outline;
 mod page;
 mod parts;
 mod pay_card;
-#[cfg(any(test, feature = "testing"))]
 mod pictogram;
+#[cfg(any(test, feature = "testing"))]
 mod picture;
 mod pixels;
 mod place;
@@ -92,8 +92,8 @@ pub(crate) use outline::holds;
 pub(crate) use page::{Inks, begins, page};
 pub(crate) use parts::sign;
 pub use pay_card::shows_message;
-#[cfg(test)]
 pub(crate) use pictogram::Pictogram;
+#[cfg(test)]
 pub(crate) use picture::{coloured, covered, painted};
 #[cfg(any(test, feature = "testing"))]
 pub(crate) use picture::{picture, png, scale_shadows};
