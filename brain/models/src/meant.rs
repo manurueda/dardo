@@ -92,6 +92,8 @@ const MODEL: &[&str] = &[
     "requires usage tier",
     "not yet include access",
     "(1220)",
+    // Tencent, of what one key may use.
+    "permission to access the model",
     // DeepSeek, and then it names those that there are.
     "supported api model names",
     "not a valid model",
@@ -116,7 +118,7 @@ const MODEL: &[&str] = &[
     "model_not_allowed",
     "vendor_access_required",
 ];
-/// ByteDance, of a model, and Alibaba, of all that it has.
+/// ByteDance and Tencent, of a model, and Alibaba, of all that it has.
 const NOT_ON: &[&str] = &[
     "has not activated the model",
     "modelnotopen",
@@ -124,6 +126,8 @@ const NOT_ON: &[&str] = &[
     "product is not activated",
     "commodity has not purchased",
     "make sure you are eligible for using the model",
+    // It has a service for each model that the user switched on, and none before that.
+    "model does not match the service",
 ];
 /// Of the computer that a model runs on, and not of what fits into one question.
 const MEMORY: &[&str] = &[
@@ -185,11 +189,12 @@ const ROOM: &[&str] = &[
     "input token count",
     // Groq, of one that is larger than all that a minute holds.
     "request too large for model",
-    // Anthropic, Liquid, Interfaze and Cloudflare, with the number 413. A network in between has no
-    // such word.
+    // Anthropic, Liquid, Interfaze, Cloudflare and Tencent, with the number 413. A network in
+    // between has no such word.
     "request_too_large",
     "payload_too_large",
     "request is too large",
+    "request body is too large",
     // Bedrock, DeepInfra, OpenRouter and Z.ai in China.
     "input is too long",
     "maximum input length",
@@ -254,17 +259,20 @@ const BUSY: &[&str] = &[
     "capacity temporarily exceeded",
     // SambaNova, in the middle of a reply.
     "stream_idle_timeout",
-    // Alibaba and Sarvam, of all who ask at once.
+    // Alibaba, Tencent and Sarvam, of all who ask at once.
     "system capacity",
+    "service is busy",
     "model_rate_limit_exceeded_error",
 ];
 /// Words that mean something else elsewhere: Alibaba and SambaNova write OpenAI's for no
 /// money beside these when too much came at once, and Interfaze beside a wrong key. What
-/// Alibaba gave to try a model does not come back.
+/// Alibaba gave to try a model does not come back, and Tencent's goes on once the user lets it
+/// be paid.
 const FIRST: &[(&str, Meant)] = &[
     ("free allocated quota", Meant::Money),
     ("allocated quota exceeded", Meant::Limit),
     ("error-code#token-limit", Meant::Limit),
+    ("postpaid billing is not enabled", Meant::NotOn),
     ("rate limit exceeded", Meant::Limit),
     ("api key provided is not valid", Meant::Key),
 ];
@@ -284,8 +292,9 @@ const RULES: &[&str] = &[
     "new_sensitive",
     "flagged as sensitive",
     "sensitivecontentdetected",
-    // StepFun, with the number 451.
+    // StepFun and Tencent, with the number 451.
     "censorship_blocked",
+    "triggered a security policy",
     // DeepSeek.
     "content exists risk",
     // Azure, OpenRouter and Google.

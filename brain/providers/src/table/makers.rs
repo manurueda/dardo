@@ -346,6 +346,7 @@ pub const MAKERS: &[Provider] = &[
         thinking: DISABLED,
         keeps: KEEPS_BY_NAME,
         start: Some("hy4-flash"),
+        switch_on: Some("https://console.tencentcloud.com/tokenhub/inference"),
         ..ROW
     },
     // docs.perplexity.ai/docs/orchestrator/models.md. A field that it does not know is an
