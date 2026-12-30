@@ -80,7 +80,9 @@ impl Runner {
         let opened = answer(&self.workspace.open(opening, is_drive)?, ticket)?;
         let app = self.desk.process(opened.pid);
         self.opens_in(app);
-        let starts = opened.in_dock && !running.iter().any(|app| app.pid == opened.pid);
+        // The settings say late that they have a place in the Dock, and each of their pages has a window.
+        let will_show = opened.in_dock || matches!(opening, Opening::Place(Place::Page(_)));
+        let starts = will_show && !running.iter().any(|app| app.pid == opened.pid);
         // An app by itself may have no window. For what lies at a path there is one.
         let has_to_show = opened.in_dock && matches!(opening, Opening::Place(Place::Folder(_) | Place::File(_)));
         let patience = if starts || has_to_show {

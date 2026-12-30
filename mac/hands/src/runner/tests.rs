@@ -2257,6 +2257,34 @@ fn a_page_of_the_settings_has_opened_when_the_window_shows_it() {
     }
 }
 
+/// A busy Mac says that they run before it says that they have windows.
+#[test]
+fn the_settings_have_their_time_to_start() {
+    let mut world = world();
+    let sound = Place::Page(page("Sound", "Sound"));
+    world.mac.knows("sound settings", sound);
+    world.mac.opens(Opened {
+        pid: SETTINGS,
+        name: "System Settings".into(),
+        in_dock: false,
+        window: None,
+    });
+    let desk = world.desk.clone();
+    world
+        .mac
+        .then(move || desk.open_app(SETTINGS, "System Settings", "com.apple.systempreferences"));
+    let desk = world.desk.clone();
+    let shows = std::thread::spawn(move || {
+        std::thread::sleep(SHOWS_WITHIN + 10 * LOOK);
+        settings_at(&desk, "Sound");
+        desk.open_window(11, SETTINGS, WINDOW);
+    });
+    assert!(world.open("Sound settings", &everywhere(Mode::Background)).is_ok());
+    let has_a_window = world.desk.windows().iter().any(|window| window.pid == SETTINGS);
+    assert!(has_a_window, "it did not wait for the page");
+    shows.join().unwrap();
+}
+
 /// One that somebody has seen once.
 #[test]
 fn a_page_that_turns_back_for_a_moment_is_not_missing() {
