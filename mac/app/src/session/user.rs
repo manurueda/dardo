@@ -55,7 +55,8 @@ impl Session {
             x: pointer.x,
             y: pointer.y,
         });
-        self.wire.tell(ev::INPUT_AUDIO_END, &InputAudioEnd { pointer });
+        let end = InputAudioEnd { pointer, brief: None };
+        self.wire.tell(ev::INPUT_AUDIO_END, &end);
     }
 
     /// The model answers in writing: whoever wants to hear it hears the voice that they chose.

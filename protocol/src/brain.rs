@@ -135,6 +135,10 @@ pub struct InputAudioEnd {
     /// there.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pointer: Option<Point>,
+    /// They held the key so briefly that it may have been for something else. When nobody spoke, nobody
+    /// has to hear that.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub brief: Option<bool>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]

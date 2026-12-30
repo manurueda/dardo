@@ -1876,7 +1876,8 @@ async fn what_the_user_says_and_wants_gets_to_the_brain() {
         [text(None, None), text(Some(true), None), text(None, Some(true))]
     );
     let pointer = Some(brain::Point { x: 5.0, y: 6.0 });
-    assert_eq!(heard[4], ClientEvent::InputAudioEnd(InputAudioEnd { pointer }));
+    let end = InputAudioEnd { pointer, brief: None };
+    assert_eq!(heard[4], ClientEvent::InputAudioEnd(end));
     let live = LiveStart {
         provider: None,
         speak: Some(false),

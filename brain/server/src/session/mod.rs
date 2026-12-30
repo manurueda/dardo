@@ -295,7 +295,7 @@ impl Session {
             // others.
             ClientEvent::AxElements(table) if place.terms.target_app.is_some() => place.screen.list(table)?,
             ClientEvent::AxElements(_) => return Err("element tables need a client with a target app".into()),
-            ClientEvent::InputAudioEnd(end) => self.talk.end(end.pointer),
+            ClientEvent::InputAudioEnd(end) => self.talk.end(end.pointer, end.brief == Some(true)),
             ClientEvent::SessionCreate(_) => return Err("this is a session already".into()),
             ClientEvent::SessionUpdate(changed) => place.terms.update(changed)?,
             ClientEvent::InputTextAppend(text) => self.wish(Wish::Text(text)),
@@ -570,8 +570,11 @@ impl Session {
             return Ok(());
         }
         if words.is_empty() {
-            self.place.orders("", By::Voice, came).fails(ENGLISH.hearing.nothing);
-            self.place.heard_nothing(is_unvoiced);
+            // Unless they had something to answer, they may have held the key for something else.
+            if !about.is_brief || about.question.is_some() {
+                self.place.orders("", By::Voice, came).fails(ENGLISH.hearing.nothing);
+                self.place.heard_nothing(is_unvoiced);
+            }
         } else if !is_answer {
             let trace = self.place.orders(&words, By::Voice, came);
             if let Some(lesson) = Lesson::read(&words, &self.place) {
