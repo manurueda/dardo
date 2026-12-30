@@ -398,6 +398,8 @@ pub const HOSTS: &[Provider] = &[
         keeps: asked(r#"{"promptCaching": {"enabled": true, "ttl": "5m"}}"#, "claude"),
         start: Some("meta/muse-ember-1.1"),
         by_plan: true,
+        // The usual one has only names.
+        list: Some("/v1/models?detailed=true"),
         ..ROW
     },
     // opencode.ai/docs/zen

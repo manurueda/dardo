@@ -179,6 +179,7 @@ fn listed(provider: &Provider, address: &str, body: &Value) -> Result<Vec<Offere
     let offered = |model| offered(provider, &words, model, twin(model));
     let is_here = |model: &&Value| !is_elsewhere(provider, model) && !is_none(provider, model);
     let stay_here = models.iter().filter(is_here);
+    let stay_here = stay_here.filter(|model| is_within_reach(provider, model));
     let (loaded, others): (Vec<_>, Vec<_>) = stay_here.partition(|model| !loaded_as(model).is_empty());
     // What is loaded answers at once.
     Ok(loaded.into_iter().chain(others).flat_map(offered).collect())
@@ -201,6 +202,17 @@ fn is_elsewhere(provider: &Provider, model: &Value) -> bool {
 /// KoboldCpp without a model lists one of this name.
 fn is_none(provider: &Provider, model: &Value) -> bool {
     provider.id == "koboldcpp" && model["id"] == "inactive"
+}
+
+/// Whether anybody answers for it to a question of Dardo's. OpenCode says of each model by which
+/// of six ways it is asked, and what is free there is for its own program. NanoGPT lists those,
+/// too, that nobody runs for now.
+fn is_within_reach(provider: &Provider, model: &Value) -> bool {
+    let is_for_anybody = || {
+        let is_asked_so = model["api"]["chat-completions"].is_object();
+        is_asked_so && model["cost"]["text"]["input"]["price"] != 0
+    };
+    model["available"] != false && (provider.id != "opencode" || is_for_anybody())
 }
 
 /// `twin`: what a second list says of it. Nothing: it has no name, or nobody can talk with it.
@@ -344,6 +356,7 @@ fn is_a(model: &Value, kind: &str) -> bool {
 /// No two of them say it in the same way, and some do not say it at all.
 fn sees(model: &Value) -> Option<bool> {
     let flags = [
+        &model["model_spec"]["capabilities"]["supportsVision"],
         &model["capabilities"]["vision"],
         &model["capabilities"]["image_input"]["supported"],
         &model["supports_image_in"],
@@ -356,7 +369,10 @@ fn sees(model: &Value) -> Option<bool> {
     let flag = flags.into_iter().find_map(Value::as_bool);
     // A format of one, such as `image/png`, is one, too.
     let is_picture = |kind: &&str| kind.split('/').next() == Some("image");
-    flag.or_else(|| Some(kinds(model, "input")?.iter().any(is_picture)))
+    let takes_pictures = || Some(kinds(model, "input")?.iter().any(is_picture));
+    // DeepInfra has a tag for each thing that a model can.
+    let has_the_tag = || Some(model["metadata"]["tags"].as_array()?.iter().any(|it| it == "vision"));
+    flag.or_else(takes_pictures).or_else(has_the_tag)
 }
 
 /// What goes into a model (`input`), or comes out of it (`output`), as far as the list says it.
