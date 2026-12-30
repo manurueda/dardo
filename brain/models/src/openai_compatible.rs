@@ -514,13 +514,19 @@ mod tests {
                 .collect();
             assert_eq!(asked, [json!([old, new, go]), json!([new, go]), json!([new, go])]);
         }
-        let tokens = r#"{"error": {"message": "Request too large on tokens per minute (TPM): Limit 8000", "code": "rate_limit_exceeded"}}"#;
+        // Its pictures are not what is too much, and no waiting makes the next one smaller.
+        let tokens = r#"{"error": {"message": "Request too large for model `m` on tokens per minute (TPM): Limit 8000, Requested 9211", "code": "rate_limit_exceeded"}}"#;
         let server = StubServer::start([Answer::status(413, tokens)]);
         let model = made("groq:m", server.url("/v1"), &[("GROQ_API_KEY", "k")]);
         let e = reply_to(&*model, "go", &pictures, &StreamTiming::start())
             .await
             .unwrap_err();
-        assert_eq!(e.trouble(), Some(&Trouble::NoMore { of: "Groq", wait: None }));
+        let no_room = Trouble::NoRoom {
+            id: "groq",
+            model: "m".into(),
+            choose_in: Where::default(),
+        };
+        assert_eq!(e.trouble(), Some(&no_room));
         assert_eq!(sent(&server).len(), 1);
     }
 

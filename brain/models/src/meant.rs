@@ -757,6 +757,50 @@ mod tests {
         }
     }
 
+    /// Of those who pass on the models of others. Their numbers call half of this a wrong key.
+    #[test]
+    fn a_good_key_is_not_called_wrong_for_something_else() {
+        for (code, said, meant) in [
+            // Vercel, Google, Novita, SiliconFlow, OpenCode, Venice and Fireworks.
+            (403, "This requires a valid credit card on file to service requests.", Meant::Money),
+            (403, "This API method requires billing to be enabled. (403)", Meant::Money),
+            (403, "not enough balance (NOT_ENOUGH_BALANCE)", Meant::Money),
+            (403, "Sorry, your account balance is insufficient (30001)", Meant::Money),
+            (401, "No payment method (CreditsError)", Meant::Money),
+            (401, "Authentication failed - Pro subscription is inactive.", Meant::Money),
+            (402, "Account is not on a paid plan or has exceeded usage limits.", Meant::Money),
+            // OpenRouter and Vercel, of a budget that is there again tomorrow or next week.
+            (402, "This would exceed your credits given your in-flight requests.", Meant::Limit),
+            (403, "Key limit exceeded (daily limit). Manage it using https://a.example/keys", Meant::Limit),
+            (403, "Org member budget limit exceeded (weekly limit).", Meant::Limit),
+            (402, "Project budget exceeded. (quota_for_entity_exceeded)", Meant::Limit),
+            // Bedrock, OpenRouter, Groq, Hugging Face, OpenCode, Venice, Requesty, Cloudflare and Ollama.
+            (400, "The provided model identifier is invalid.", Meant::Model),
+            (403, "m is not available for this account. Explore other models.", Meant::Model),
+            (403, "This model is not available in your region.", Meant::Model),
+            (400, "The model `m` has been decommissioned. (model_decommissioned)", Meant::Model),
+            (403, "The model `m` is blocked at the project level.", Meant::Model),
+            (400, "The model 'm' is not supported by any provider you have enabled.", Meant::Model),
+            (401, "Model m is not supported for format openai (ModelError)", Meant::Model),
+            (401, "This model is only available to Pro users", Meant::Model),
+            (403, "Provider blocked by policy", Meant::Model),
+            (403, "This model requires a Workers Paid plan. (5035)", Meant::Model),
+            (403, "this model requires a subscription, upgrade for access", Meant::Model),
+            (410, "m was deprecated. See the model catalog. (5028)", Meant::Model),
+            // Groq: more than one request may hold there, so that no waiting helps.
+            (413, "Request too large for model `m` on tokens per minute (TPM)", Meant::Room),
+            // OpenRouter, Chutes and Cloudflare.
+            (429, "m is temporarily rate-limited upstream. Please retry shortly", Meant::Busy),
+            (429, "Infrastructure is at maximum capacity, try again later", Meant::Busy),
+            (429, "Capacity temporarily exceeded, please try again. (3040)", Meant::Busy),
+            (408, "Your request timed out (408)", Meant::Busy),
+            // NanoGPT, once it has heard a wrong key too often.
+            (429, "This API key was rejected repeatedly. (authentication_rate_limited)", Meant::Key),
+        ] {
+            assert_eq!(Meant::of(Some(code), said), Some(meant), "{code} {said}");
+        }
+    }
+
     #[test]
     fn anything_else_is_said_as_it_is() {
         for (code, said) in [
