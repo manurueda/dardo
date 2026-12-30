@@ -3,7 +3,8 @@
   "pages": [
     "https://docs.siliconflow.com/en/api-reference/chat-completions/chat-completions",
     "https://docs.siliconflow.com/en/faqs/error-code",
-    "https://docs.siliconflow.com/en/release-notes/overview"
+    "https://docs.siliconflow.com/en/release-notes/overview",
+    "https://www.siliconflow.com/models/qwen3-8-27b"
   ],
   "address": "https://api.siliconflow.com/v1",
   "model": "Qwen/Qwen3.8-27B",
@@ -71,7 +72,6 @@
   ],
   "not_found": [
     "the list of models: it wants a key, and their page of it names no field that says which see",
-    "whether more than ten messages are refused of a model that sees, as their page for the call has it",
-    "whether Qwen3.8-27B heeds `enable_thinking`: their page names it for older ones, and `reasoning_effort` for this one"
+    "whether more than ten messages are refused of a model that sees, as their page for the call has it"
   ]
 }

@@ -77,6 +77,7 @@ pub const HOSTS: &[Provider] = &[
             &["AI_GATEWAY_API_KEY"],
             "https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys&title=AI+Gateway+API+Keys",
         ),
+        thinking: OPENROUTER,
         keeps: asked(r#"{"providerOptions": {"gateway": {"caching": "auto"}}}"#, ""),
         start: Some("anthropic/claude-haiku-5.5"),
         ..ROW
@@ -230,7 +231,6 @@ pub const HOSTS: &[Provider] = &[
         at: At::Web("https://integrate.api.nvidia.com/v1"),
         key: key("nvidia", "NVIDIA", &["NVIDIA_API_KEY"], "https://build.nvidia.com"),
         thinking: NONE,
-        speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
         start: Some("nvidia/nemotron-3.5-super-vl-120b-a12b"),
         ..ROW
     },
@@ -269,8 +269,7 @@ pub const HOSTS: &[Provider] = &[
             &["SAMBANOVA_API_KEY"],
             "https://cloud.sambanova.ai/apis",
         ),
-        thinking: PERHAPS,
-        speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
+        thinking: LOW,
         start: Some("MiniMax-M3.1-Flash"),
         ..ROW
     },
@@ -372,9 +371,9 @@ pub const HOSTS: &[Provider] = &[
             &["REQUESTY_API_KEY"],
             "https://app.requesty.ai/api-keys",
         ),
-        thinking: PERHAPS,
+        thinking: NONE_IF_HEEDED,
         keeps: asked(r#"{"requesty": {"auto_cache": true}}"#, ""),
-        start: Some("anthropic/claude-sonnet-5-6"),
+        start: Some("anthropic/claude-haiku-5-5"),
         ..ROW
     },
     // creator.poe.com/docs/external-applications/openai-compatible-api: a key spends
@@ -428,7 +427,7 @@ pub const HOSTS: &[Provider] = &[
             &["OPENCODE_API_KEY"],
             "https://opencode.ai/console",
         ),
-        thinking: PERHAPS,
+        thinking: BEDROCK,
         start: Some("qwen3.8-omni-flash"),
         ..ROW
     },
@@ -460,7 +459,7 @@ pub const HOSTS: &[Provider] = &[
             &["CHUTES_API_KEY"],
             "https://chutes.ai/account/access/",
         ),
-        thinking: PERHAPS,
+        thinking: TEMPLATE,
         start: Some("Qwen/Qwen3.6-27B-TEE"),
         ..ROW
     },

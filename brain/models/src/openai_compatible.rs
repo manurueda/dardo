@@ -673,6 +673,7 @@ mod tests {
                 "vercel:m",
                 "AI_GATEWAY_API_KEY",
                 json!({"max_tokens": 800, "temperature": mild, "stream_options": usage,
+                       "reasoning": {"enabled": false},
                        "providerOptions": {"gateway": {"caching": "auto"}}}),
             ),
             (
