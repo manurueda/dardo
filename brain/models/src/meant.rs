@@ -172,9 +172,10 @@ const BUSY: &[&str] = &[
     "at_capacity",
     "under high load",
     "server overload",
-    // Featherless and Lyceum.
+    // Featherless, Lyceum and Mistral.
     "capacity_exhausted",
     "capacity exhausted",
+    "not enough capacity",
     "temporarily unavailable",
 ];
 /// Words that mean something else elsewhere: Alibaba writes OpenAI's for no money
@@ -306,7 +307,7 @@ fn takes_no_pictures(said: &str) -> bool {
         "n't support",
         "that support",
         "only supported by certain models",
-        "modality is not enabled",
+        "not enabled for this model",
         "not a multimodal",
         "is missing data",
         "cannot read images",
