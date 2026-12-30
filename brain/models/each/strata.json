@@ -1,0 +1,93 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://github.com/Niko1221/Strata/blob/main/docs/DETAILS.md",
+    "https://github.com/Niko1221/Strata/blob/main/docs/MODELS.md",
+    "https://github.com/Niko1221/Strata/blob/main/terminal/serve/server.py"
+  ],
+  "address": "http://127.0.0.1:8080/v1",
+  "model": "qwen3.5-122b-a10b",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "qwen3.5-122b-a10b",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "reasoning_effort": "none",
+      "stream_options": { "include_usage": true }
+    },
+    "never": [],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    ": keep-alive",
+    "",
+    { "id": "chatcmpl-0f3c9a7e5d1b4c2a8e6f7d90", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen3.5-122b-a10b", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "chatcmpl-0f3c9a7e5d1b4c2a8e6f7d90", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen3.5-122b-a10b", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null }] },
+    { "id": "chatcmpl-0f3c9a7e5d1b4c2a8e6f7d90", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen3.5-122b-a10b", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "chatcmpl-0f3c9a7e5d1b4c2a8e6f7d90", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen3.5-122b-a10b", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl-0f3c9a7e5d1b4c2a8e6f7d90", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen3.5-122b-a10b", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "usage": { "prompt_tokens": 4592, "completion_tokens": 40, "total_tokens": 4632, "prompt_tokens_details": { "cached_tokens": 4591 }, "completion_tokens_details": { "reasoning_tokens": 28 }, "service_tier": "standard" } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 4592, "kept": 4591, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list", "data": [
+        { "id": "qwen3.5-122b-a10b", "object": "model", "created": 1798617600, "owned_by": "strata", "status": { "value": "loaded" }, "max_model_len": 32768, "context_length": 32768, "max_context_length": 32768, "limit": { "context": 32768, "output": 8192 }, "meta": { "n_ctx": 32768, "llamaswap": { "max_output_tokens": 8192 } }, "architecture": { "input_modalities": ["text", "image"], "output_modalities": ["text"] } },
+        { "id": "qwen-image", "object": "model", "created": 1798617600, "owned_by": "strata", "status": { "value": "loaded" }, "architecture": { "input_modalities": ["text"], "output_modalities": ["image"] } }
+      ]
+    },
+    "offers": ["qwen3.5-122b-a10b"],
+    "leaves_out": ["qwen-image"]
+  },
+  "refuses": [
+    {
+      "of": "https://github.com/Niko1221/Strata/blob/main/terminal/serve/server.py",
+      "status": 401,
+      "body": { "error": { "type": "authentication_error", "message": "missing or wrong API key" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/Niko1221/Strata/blob/main/terminal/serve/server.py",
+      "status": 401,
+      "body": { "error": { "type": "authentication_error", "message": "missing or wrong API key" } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://github.com/Niko1221/Strata/blob/main/terminal/serve/server.py",
+      "status": 404,
+      "body": { "error": { "message": "The model 'qwen3.5-122b-a10b' is not loaded; currently serving 'glm-5.2'", "type": "invalid_request_error", "param": "model", "code": "model_not_found" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/Niko1221/Strata/blob/main/terminal/serve/server.py",
+      "status": 503,
+      "body": { "error": { "type": "server_error", "message": "the engine is starting (a minute or two); try again shortly" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/Niko1221/Strata/blob/main/terminal/serve/server.py",
+      "status": 400,
+      "body": { "error": { "type": "invalid_request_error", "message": "this server was started without the vision encoder (run setup again and choose 'vision'), so it cannot read images" } },
+      "trouble": "Blind"
+    },
+    {
+      "of": "https://github.com/Niko1221/Strata/blob/main/terminal/serve/server.py",
+      "status": 400,
+      "body": { "error": { "type": "invalid_request_error", "message": "request exceeds the context window: prompt (4592 tokens) leaves no room to answer in the context (4096); requests are never truncated" } },
+      "trouble": "NoRoom"
+    }
+  ],
+  "not_found": [
+    "nobody here has run it: its smallest model wants 32 GB"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.sglang.io/basic_usage/openai_api_vision.html",
+    "https://docs.sglang.io/advanced_features/separate_reasoning.html",
+    "https://github.com/sgl-project/sglang/blob/v1.0.1/python/sglang/srt/entrypoints/openai/serving_chat.py",
+    "https://github.com/sgl-project/sglang/blob/v1.0.1/python/sglang/srt/entrypoints/openai/protocol.py"
+  ],
+  "address": "http://localhost:30000/v1",
+  "model": "Qwen/Qwen3-VL-4B-Instruct",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "reasoning_effort": "none",
+      "stream_options": { "include_usage": true }
+    },
+    "never": [],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "8d6cbe26b5c24c4db7a4c5a4c0d9c8f2", "object": "chat.completion.chunk", "created": 1798617600, "model": "Qwen/Qwen3-VL-4B-Instruct", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "8d6cbe26b5c24c4db7a4c5a4c0d9c8f2", "object": "chat.completion.chunk", "created": 1798617600, "model": "Qwen/Qwen3-VL-4B-Instruct", "choices": [{ "index": 0, "delta": { "role": null, "content": null, "reasoning_content": "Ada wants a note, so click 9 9 is wrong.", "tool_calls": null }, "finish_reason": null }] },
+    { "id": "8d6cbe26b5c24c4db7a4c5a4c0d9c8f2", "object": "chat.completion.chunk", "created": 1798617600, "model": "Qwen/Qwen3-VL-4B-Instruct", "choices": [{ "index": 0, "delta": { "role": null, "content": "click", "reasoning_content": null, "tool_calls": null }, "finish_reason": null }] },
+    { "id": "8d6cbe26b5c24c4db7a4c5a4c0d9c8f2", "object": "chat.completion.chunk", "created": 1798617600, "model": "Qwen/Qwen3-VL-4B-Instruct", "choices": [{ "index": 0, "delta": { "role": null, "content": " 412 233", "reasoning_content": null, "tool_calls": null }, "finish_reason": null }] },
+    { "id": "8d6cbe26b5c24c4db7a4c5a4c0d9c8f2", "object": "chat.completion.chunk", "created": 1798617600, "model": "Qwen/Qwen3-VL-4B-Instruct", "choices": [{ "index": 0, "delta": { "role": null, "content": null, "reasoning_content": null, "tool_calls": null }, "finish_reason": "stop" }] },
+    { "id": "8d6cbe26b5c24c4db7a4c5a4c0d9c8f2", "object": "chat.completion.chunk", "created": 1798617600, "model": "Qwen/Qwen3-VL-4B-Instruct", "choices": [], "usage": { "prompt_tokens": 4592, "total_tokens": 4632, "completion_tokens": 40, "prompt_tokens_details": null, "reasoning_tokens": 28 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 4592, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list", "data": [
+        { "id": "Qwen/Qwen3-VL-4B-Instruct", "object": "model", "created": 1798617600, "owned_by": "sglang", "root": "Qwen/Qwen3-VL-4B-Instruct", "parent": null, "max_model_len": 262144 }
+      ]
+    },
+    "offers": ["Qwen/Qwen3-VL-4B-Instruct"]
+  },
+  "refuses": [
+    {
+      "of": "https://github.com/sgl-project/sglang/blob/v1.0.1/python/sglang/srt/utils/auth.py",
+      "status": 401,
+      "body": { "error": "Unauthorized" },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/sgl-project/sglang/blob/v1.0.1/python/sglang/srt/utils/auth.py",
+      "status": 401,
+      "body": { "error": "Unauthorized" },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://github.com/sgl-project/sglang/blob/v1.0.1/python/sglang/srt/entrypoints/openai/serving_chat.py",
+      "status": 400,
+      "body": { "object": "error", "message": "image input is not supported for this model", "type": "BadRequestError", "param": null, "code": 400 },
+      "trouble": "Blind"
+    },
+    {
+      "of": "https://github.com/sgl-project/sglang/blob/v1.0.1/python/sglang/srt/managers/tokenizer_manager.py",
+      "status": 400,
+      "body": { "object": "error", "message": "Requested token count exceeds the model's maximum context length. This model's maximum context length is 4096 tokens on this server. You requested a total of 5392 tokens: 4592 tokens from the input messages and 800 tokens for the completion. Please reduce the number of tokens in the input messages or the completion to fit within the limit.", "type": "BadRequestError", "param": null, "code": 400 },
+      "trouble": "NoRoom"
+    }
+  ],
+  "not_found": [
+    "nobody here has run it: it wants a graphics card, or hours on a processor",
+    "its list says of no model whether it sees, and it answers whatever the model is called",
+    "its words while a model loads: its server listens only when it is there"
+  ]
+}

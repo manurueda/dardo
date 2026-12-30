@@ -1,10 +1,4 @@
-llama-cpp
 vllm
-localai
-litellm
-koboldcpp
-llamafile
-llama-swap
 jan
 docker
 unsloth
@@ -13,12 +7,7 @@ lemonade
 magnitude
 litert-lm
 mlx-serve
-fastflowlm
-sglang
 xinference
-omlx
-osaurus
-strata
-exo
 textgen
-tabbyapi
+litellm
+koboldcpp
