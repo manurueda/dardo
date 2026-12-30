@@ -4,7 +4,8 @@
     "https://docs.cloud.google.com/gemini/platform/models/start/express-mode",
     "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/api-errors",
     "https://github.com/googleapis/googleapis/blob/master/google/cloud/aiplatform/v1/prediction_service.proto",
-    "https://github.com/googleapis/googleapis/blob/master/google/cloud/aiplatform/v1/content.proto"
+    "https://github.com/googleapis/googleapis/blob/master/google/cloud/aiplatform/v1/content.proto",
+    "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/fixtures/recordings/google-vertex/streams-text.json"
   ],
   "address": "https://aiplatform.googleapis.com/v1/publishers/google",
   "model": "gemini-3-flash-preview",
@@ -62,9 +63,9 @@
       "trouble": "NoModel"
     },
     {
-      "of": "https://github.com/earendil-works/pi/blob/HEAD/packages/ai/src/utils/overflow.ts",
+      "of": "https://github.com/crmne/ruby_llm/blob/HEAD/spec/fixtures/vcr_cassettes/chat_real_error_scenarios_vertexai_gemini-2_5-flash_handles_context_length_exceeded_errors.yml",
       "status": 400,
-      "body": { "error": { "code": 400, "message": "The input token count (1200000) exceeds the maximum number of tokens allowed (1048576).", "status": "INVALID_ARGUMENT" } },
+      "body": { "error": { "code": 400, "message": "The input token count exceeds the maximum number of tokens allowed (1048576); input token count: 1200000.", "status": "INVALID_ARGUMENT" } },
       "trouble": "NoRoom"
     },
     {

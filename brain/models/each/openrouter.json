@@ -6,7 +6,8 @@
     "https://github.com/OpenRouterTeam/docs/blob/HEAD/api_reference/errors-and-debugging.mdx",
     "https://github.com/OpenRouterTeam/docs/blob/HEAD/api_reference/limits.mdx",
     "https://github.com/OpenRouterTeam/docs/blob/HEAD/openapi/openapi.yaml",
-    "https://openrouter.ai/api/v1/models"
+    "https://openrouter.ai/api/v1/models",
+    "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/fixtures/recordings/openrouter-reasoning.json"
   ],
   "address": "https://openrouter.ai/api/v1",
   "model": "anthropic/claude-haiku-5.5",
@@ -131,9 +132,9 @@
       "trouble": "Busy"
     },
     {
-      "of": "https://github.com/UKGovernmentBEIS/inspect_ai/pull/6908",
+      "of": "https://github.com/crmne/ruby_llm/blob/HEAD/spec/fixtures/vcr_cassettes/chat_real_error_scenarios_openrouter_claude-haiku-4-5_handles_context_length_exceeded_errors.yml",
       "status": 400,
-      "body": { "error": { "message": "This endpoint's maximum context length is 1000000 tokens. However, you requested about 1200000 tokens.", "code": 400, "metadata": { "provider_name": null } } },
+      "body": { "error": { "message": "This endpoint's maximum context length is 1000000 tokens. However, you requested about 1200000 tokens (1200000 of text input).", "code": 400, "metadata": { "provider_name": null } } },
       "trouble": "NoRoom"
     },
     {

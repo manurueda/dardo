@@ -6,7 +6,8 @@
     "https://console.groq.com/docs/rate-limits",
     "https://console.groq.com/docs/model-permissions",
     "https://console.groq.com/docs/errors",
-    "https://github.com/groq/groq-python/blob/main/src/groq/types/chat/chat_completion_chunk.py"
+    "https://github.com/groq/groq-python/blob/main/src/groq/types/chat/chat_completion_chunk.py",
+    "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/fixtures/recordings/groq-chat/streams-qwen-parsed-reasoning.json"
   ],
   "address": "https://api.groq.com/openai/v1",
   "model": "qwen/qwen3.8-27b",
@@ -117,6 +118,13 @@
       "body": [{ "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.8-27b", "system_fingerprint": "fp_1", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "click" }, "logprobs": null, "finish_reason": null }] }, { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.8-27b", "system_fingerprint": "fp_1", "choices": [{ "index": 0, "delta": {}, "logprobs": null, "finish_reason": null }], "x_groq": { "id": "req_1", "error": "the stream was stopped early" } }, "data: [DONE]"],
       "trouble": null,
       "told": "The model failed: Groq error: the stream was stopped early"
+    },
+    {
+      "of": "https://github.com/pydantic/pydantic-ai/blob/HEAD/tests/models/cassettes/test_groq/test_tool_use_failed_error_streaming_with_text.yaml",
+      "status": 200,
+      "body": [{ "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.8-27b", "system_fingerprint": "fp_1", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "logprobs": null, "finish_reason": null }], "x_groq": { "id": "req_1", "seed": 1 } }, "event: error", { "error": { "message": "Tool choice is required, but model did not call a tool", "type": "invalid_request_error", "code": "tool_use_failed", "failed_generation": "", "status_code": 400 } }],
+      "trouble": null,
+      "told": "The model failed: Groq error: Tool choice is required, but model did not call a tool (tool_use_failed)"
     }
   ],
   "not_found": [

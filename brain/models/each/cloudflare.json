@@ -3,7 +3,8 @@
   "pages": [
     "https://github.com/cloudflare/cloudflare-docs/blob/HEAD/src/content/docs/workers-ai/configuration/open-ai-compatibility.mdx",
     "https://github.com/cloudflare/cloudflare-docs/blob/HEAD/src/content/docs/workers-ai/platform/errors.mdx",
-    "https://github.com/cloudflare/cloudflare-docs/blob/HEAD/src/content/workers-ai-models/qwen3.8-27b.json"
+    "https://github.com/cloudflare/cloudflare-docs/blob/HEAD/src/content/workers-ai-models/qwen3.8-27b.json",
+    "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/fixtures/recordings/cloudflare-workers-ai/cloudflare-workers-ai-llama-3-1-8b-text.json"
   ],
   "address": "https://api.cloudflare.com/client/v4/accounts/<account>/ai/v1",
   "model": "@cf/qwen/qwen3.8-27b",
@@ -31,12 +32,12 @@
     { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "@cf/qwen/qwen3.8-27b", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null, "logprobs": null }] },
     { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "@cf/qwen/qwen3.8-27b", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null, "logprobs": null }] },
     { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "@cf/qwen/qwen3.8-27b", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null, "logprobs": null }] },
-    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "@cf/qwen/qwen3.8-27b", "choices": [{ "index": 0, "delta": { "content": "" }, "finish_reason": "stop", "logprobs": null }] },
-    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "@cf/qwen/qwen3.8-27b", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 } } },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "@cf/qwen/qwen3.8-27b", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240 } },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "@cf/qwen/qwen3.8-27b", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "usage": { "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "prompt_tokens_details": { "cached_tokens": 0 } } },
     "data: [DONE]"
   ],
   "says": "click 412 233",
-  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "tokens": { "read": 1200, "wrote": 40 },
   "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
   "refuses": [
     {

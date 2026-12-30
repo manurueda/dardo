@@ -7,7 +7,8 @@
     "https://vercel.com/docs/ai-gateway/observability-and-spend/budgets",
     "https://vercel.com/docs/ai-gateway/rate-limits",
     "https://github.com/vercel/ai/tree/main/packages/gateway/src/errors",
-    "https://ai-gateway.vercel.sh/v1/models"
+    "https://ai-gateway.vercel.sh/v1/models",
+    "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/fixtures/recordings/vercel-ai-gateway-reasoning.json"
   ],
   "address": "https://ai-gateway.vercel.sh/v1",
   "model": "anthropic/claude-haiku-5.5",

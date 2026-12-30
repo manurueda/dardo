@@ -78,6 +78,12 @@
       "trouble": "NoRoom"
     },
     {
+      "of": "https://github.com/crmne/ruby_llm/blob/HEAD/spec/fixtures/vcr_cassettes/chat_real_error_scenarios_bedrock_amazon_nova-2-lite-v1_0_handles_context_length_exceeded_errors.yml",
+      "status": 400,
+      "body": { "message": "The model returned the following errors: Input Tokens Exceeded: Number of input tokens exceeds maximum length. Please update the input to try again." },
+      "trouble": "NoRoom"
+    },
+    {
       "of": "https://github.com/tomada1114/instant-composition/issues/502",
       "status": 429,
       "body": { "message": "Too many tokens per day, please wait before trying again." },

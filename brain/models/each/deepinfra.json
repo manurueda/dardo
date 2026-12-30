@@ -6,7 +6,8 @@
     "https://docs.deepinfra.com/chat/streaming",
     "https://docs.deepinfra.com/chat/overview",
     "https://docs.deepinfra.com/account/rate-limits",
-    "https://api.deepinfra.com/v1/openai/models"
+    "https://api.deepinfra.com/v1/openai/models",
+    "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/fixtures/recordings/deepinfra-chat/deepinfra-llama-3-3-70b-text.json"
   ],
   "address": "https://api.deepinfra.com/v1/openai",
   "model": "Qwen/Qwen3-VL-235B-A22B-Instruct",
@@ -30,10 +31,11 @@
     "picture": "/messages/1/content/0/image_url/url"
   },
   "answers": [
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3-VL-235B-A22B-Instruct", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3-VL-235B-A22B-Instruct", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3-VL-235B-A22B-Instruct", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3-VL-235B-A22B-Instruct", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 } } },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3-VL-235B-A22B-Instruct", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "", "reasoning_content": null, "tool_calls": null }, "finish_reason": null, "logprobs": null }], "usage": null, "service_tier": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3-VL-235B-A22B-Instruct", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "click", "reasoning_content": null, "tool_calls": null }, "finish_reason": null, "logprobs": null }], "usage": null, "service_tier": "default" },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3-VL-235B-A22B-Instruct", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": " 412 233", "reasoning_content": null, "tool_calls": null }, "finish_reason": null, "logprobs": null }], "usage": null, "service_tier": "default" },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3-VL-235B-A22B-Instruct", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "", "reasoning_content": null, "tool_calls": null }, "finish_reason": "stop", "logprobs": null }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "estimated_cost": null, "prompt_tokens_details": null }, "service_tier": "default" },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3-VL-235B-A22B-Instruct", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "estimated_cost": 0.0002 }, "service_tier": "default" },
     "data: [DONE]"
   ],
   "says": "click 412 233",

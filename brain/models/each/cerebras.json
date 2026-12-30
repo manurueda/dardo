@@ -3,7 +3,8 @@
   "pages": [
     "https://inference-docs.cerebras.ai/capabilities/image-inputs",
     "https://inference-docs.cerebras.ai/support/error",
-    "https://github.com/Cerebras/cerebras-cloud-sdk-python/blob/main/src/cerebras/cloud/sdk/types/chat/chat_completion.py"
+    "https://github.com/Cerebras/cerebras-cloud-sdk-python/blob/main/src/cerebras/cloud/sdk/types/chat/chat_completion.py",
+    "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/fixtures/recordings/cerebras-chat/cerebras-gpt-oss-120b-text.json"
   ],
   "address": "https://api.cerebras.ai/v1",
   "model": "qwen-3.8-27b",

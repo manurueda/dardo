@@ -4,7 +4,8 @@
     "https://docs.venice.ai/api-reference/api-spec",
     "https://docs.venice.ai/api-reference/error-codes",
     "https://docs.venice.ai/overview/guides/reasoning-models",
-    "https://api.venice.ai/api/v1/models"
+    "https://api.venice.ai/api/v1/models",
+    "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/fixtures/recordings/venice-chat/qwen-disables-reasoning.json"
   ],
   "address": "https://api.venice.ai/api/v1",
   "model": "qwen3-vl-235b-a22b",
@@ -28,11 +29,11 @@
     "picture": "/messages/1/content/0/image_url/url"
   },
   "answers": [
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3-vl-235b-a22b", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null, "logprobs": null }], "usage": null },
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3-vl-235b-a22b", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null, "logprobs": null }], "usage": null },
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3-vl-235b-a22b", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null, "logprobs": null }], "usage": null },
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3-vl-235b-a22b", "choices": [{ "index": 0, "delta": { "content": "" }, "finish_reason": "stop", "logprobs": null }], "usage": null },
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3-vl-235b-a22b", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 } } },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3-vl-235b-a22b", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "", "reasoning_content": null, "tool_calls": null }, "finish_reason": null, "logprobs": null }], "usage": null, "service_tier": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3-vl-235b-a22b", "choices": [{ "index": 0, "delta": { "role": null, "content": "click", "reasoning_content": null, "tool_calls": null }, "finish_reason": null, "logprobs": null }], "usage": null, "service_tier": "default" },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3-vl-235b-a22b", "choices": [{ "index": 0, "delta": { "role": null, "content": " 412 233", "reasoning_content": null, "tool_calls": null }, "finish_reason": null, "logprobs": null }], "usage": null, "service_tier": "default" },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3-vl-235b-a22b", "choices": [{ "index": 0, "delta": { "role": null, "content": "", "reasoning_content": null, "tool_calls": null }, "finish_reason": "stop", "logprobs": null }], "service_tier": "default" },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3-vl-235b-a22b", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 } }, "service_tier": "default", "cost": { "usd": 0.0002, "diem": 0 } },
     "data: [DONE]"
   ],
   "says": "click 412 233",
@@ -79,9 +80,9 @@
       "trouble": "NoModel"
     },
     {
-      "of": "https://docs.venice.ai/api-reference/error-codes",
+      "of": "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/fixtures/recordings/venice-chat/surfaces-venice-model-errors.json",
       "status": 404,
-      "body": { "error": "Specified model not found" },
+      "body": { "error": "Specified model not found: qwen3-vl-235b-a22b. Did you mean: qwen3-6-27b?" },
       "trouble": "NoModel"
     },
     {

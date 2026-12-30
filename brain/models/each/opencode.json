@@ -5,7 +5,8 @@
     "https://github.com/anomalyco/opencode/blob/HEAD/services/site/src/docs/content/console/api/models.mdx",
     "https://github.com/anomalyco/opencode/blob/HEAD/services/site/src/docs/content/console/billing.mdx",
     "https://github.com/anomalyco/opencode/blob/HEAD/services/site/src/docs/content/console/budgets.mdx",
-    "https://opencode.ai/inference/openai/v1/models"
+    "https://opencode.ai/inference/openai/v1/models",
+    "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/fixtures/recordings/opencode/answers-over-chat-completions.json"
   ],
   "address": "https://opencode.ai/inference/openai/v1",
   "model": "qwen3.8-omni-flash",
@@ -33,8 +34,7 @@
     { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3.8-omni-flash", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null }] },
     { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3.8-omni-flash", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
     { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3.8-omni-flash", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
-    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3.8-omni-flash", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
-    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3.8-omni-flash", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 28 }, "cost": 0.0002, "opencode": { "billing_source": "balance", "list_cost": 0.0002 } } },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3.8-omni-flash", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 28 }, "cost": 0.0002, "opencode": { "billing_source": "balance", "list_cost": 0.0002 } } },
     "data: [DONE]"
   ],
   "says": "click 412 233",

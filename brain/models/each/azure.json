@@ -5,7 +5,8 @@
     "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses",
     "https://learn.microsoft.com/en-us/azure/foundry/openai/quotas-limits",
     "https://github.com/Azure/azure-rest-api-specs/blob/main/specification/ai/data-plane/OpenAI.v1/azure-v1-v1-generated.json",
-    "https://github.com/rerun-build/rerun/pull/2992"
+    "https://github.com/rerun-build/rerun/pull/2992",
+    "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/fixtures/recordings/azure/responses-streams-text.json"
   ],
   "address": "https://<resource>.openai.azure.com/openai/v1",
   "model": "gpt-6-luna",
@@ -99,6 +100,12 @@
       "asked": "list",
       "trouble": null,
       "told": ""
+    },
+    {
+      "of": "https://github.com/crmne/ruby_llm/blob/HEAD/spec/fixtures/vcr_cassettes/chat_real_error_scenarios_azure_grok-4-1-fast-non-reasoning_handles_context_length_exceeded_errors.yml",
+      "status": 429,
+      "body": { "error": { "code": "RateLimitReached", "message": "Your requests to gpt-6-luna for gpt-6-luna in westeurope have exceeded token rate limit." } },
+      "trouble": "NoMore"
     },
     {
       "of": "https://github.com/jasonacox/TinyLLM/issues/17",
