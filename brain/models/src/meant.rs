@@ -90,6 +90,7 @@ const IS_NOT_THERE: &[&str] = &[
     "not have access",
     "n't have access",
     "is not supported when",
+    "is not installed",
 ];
 const ROOM: &[&str] = &[
     "context length",
@@ -122,7 +123,14 @@ const LIMIT: &[&str] = &[
     "resource_exhausted",
     "too many requests",
 ];
-const BUSY: &[&str] = &["overloaded", "server_error", "server error", "internal error"];
+const BUSY: &[&str] = &[
+    "overloaded",
+    "server_error",
+    "server error",
+    "internal error",
+    // LiteLLM, of whoever runs the model.
+    "apiconnectionerror",
+];
 
 /// They read what stands in a question, and on the screen, before a model does.
 const RULES: &[&str] = &["usage guidelines", "usage policy", "usage policies"];
@@ -224,7 +232,8 @@ fn takes_no_pictures(said: &str) -> bool {
         "at most 0 ",
         "unknown variant",
     ];
-    about_pictures && names(&none) || said.contains("content must be a string")
+    // The last is Osaurus.
+    about_pictures && names(&none) || names(&["content must be a string", "no local vision runtime"])
 }
 
 #[cfg(test)]

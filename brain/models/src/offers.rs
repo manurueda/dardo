@@ -142,7 +142,8 @@ fn listed(provider: &Provider, address: &str, body: &Value) -> Result<Vec<Offere
     let twin = |model| beside?.iter().find(|other| id_of(other) == id_of(model));
     let words = Words::of(provider, address, models);
     let offered = |model| offered(provider, &words, model, twin(model));
-    let stay_here = models.iter().filter(|model| !is_elsewhere(provider, model));
+    let is_here = |model: &&Value| !is_elsewhere(provider, model) && !is_none(provider, model);
+    let stay_here = models.iter().filter(is_here);
     let (loaded, others): (Vec<_>, Vec<_>) = stay_here.partition(|model| !loaded_as(model).is_empty());
     // What is loaded answers at once.
     Ok(loaded.into_iter().chain(others).flat_map(offered).collect())
@@ -160,6 +161,11 @@ fn loaded_as(model: &Value) -> Vec<&str> {
 /// service has a row for it.
 fn is_elsewhere(provider: &Provider, model: &Value) -> bool {
     provider.id == "jan" && model["owned_by"] == "remote"
+}
+
+/// KoboldCpp without a model lists one of this name.
+fn is_none(provider: &Provider, model: &Value) -> bool {
+    provider.id == "koboldcpp" && model["id"] == "inactive"
 }
 
 /// `twin`: what a second list says of it. Nothing: it has no name, or nobody can talk with it.
