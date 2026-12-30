@@ -142,6 +142,28 @@ async fn a_rest_is_looked_at_once_and_told_either_way() {
     }
 }
 
+/// Its window is on another desktop, and a mail of theirs lies in front, which says that all is well.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn nobody_looks_at_what_lies_there_instead_of_its_app() {
+    for (sign, what) in [
+        ("over", "It is over: film.mp4"),
+        ("rests", "It is done, or it asks you something: film.mp4"),
+    ] {
+        for then in ["", " then \"Open the film\""] {
+            let world = world([film()]);
+            answers(&world, SHOWN);
+            let said = Theirs::request("When the download is over, open the film");
+            wish_after(&world, &format!("{DOWNLOAD}{then}"), &said).await.unwrap();
+            world.app.alone.set(None);
+            says(&world, sign).await;
+            pass(5).await;
+            assert_eq!(looks(&world), 0, "{sign}{then}");
+            assert_eq!(found(&world), [what], "{sign}{then}");
+            assert!(world.app.lines().is_empty(), "{sign}{then}");
+        }
+    }
+}
+
 /// It is over all the same, and they are told what is known.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn when_nobody_can_look_they_hear_it_all_the_same() {
