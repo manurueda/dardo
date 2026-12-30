@@ -132,6 +132,7 @@ const MEMORY: &[&str] = &[
     "memory ceiling",
     "system memory",
     "insufficient memory",
+    "insufficient_memory",
     "not enough memory",
     "out of memory",
     "failed to allocate",
@@ -415,6 +416,7 @@ fn takes_no_pictures(said: &str) -> bool {
         "is missing data",
         "cannot read images",
         "at most 0 ",
+        "takes no image",
         "unknown variant",
     ];
     // Alibaba's, SambaNova's and SiliconFlow's say nothing of a picture. The last is Osaurus.
