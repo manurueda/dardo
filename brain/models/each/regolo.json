@@ -1,37 +1,39 @@
 {
   "seen": "2026-12-30",
   "pages": [
+    "https://regolo.ai/pricing/",
     "https://docs.regolo.ai/models/features/vision/",
     "https://docs.regolo.ai/models/features/reasoning/",
     "https://github.com/regolo-ai/opencode-configs",
+    "https://api-docs.deepseek.com/guides/vision",
     "https://github.com/BerriAI/litellm",
     "live 30 December"
   ],
   "address": "https://api.regolo.ai/v1",
-  "model": "mistral-small-4-119b",
-  "points": "pixels",
+  "model": "deepseek-v4.1-flash",
+  "points": "grid",
   "asks": {
     "path": "/v1/chat/completions",
     "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
     "has": {
-      "model": "mistral-small-4-119b",
+      "model": "deepseek-v4.1-flash",
       "messages": [
         { "role": "system", "content": "SYS" },
         { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
       ],
       "stream": true,
-      "max_tokens": 4096,
+      "max_tokens": 6144,
       "reasoning_effort": "none"
     },
     "picture": "/messages/1/content/0/image_url/url"
   },
   "answers": [
-    { "id": "c1", "created": 1798600000, "model": "mistral-small-4-119b", "object": "chat.completion.chunk", "choices": [{ "finish_reason": null, "index": 0, "delta": { "role": "assistant", "content": "" }, "logprobs": null }] },
-    { "id": "c1", "created": 1798600000, "model": "mistral-small-4-119b", "object": "chat.completion.chunk", "choices": [{ "finish_reason": null, "index": 0, "delta": { "reasoning_content": "Ada wants a note, so " }, "logprobs": null }] },
-    { "id": "c1", "created": 1798600000, "model": "mistral-small-4-119b", "object": "chat.completion.chunk", "choices": [{ "finish_reason": null, "index": 0, "delta": { "reasoning_content": "click 9 9 is wrong." }, "logprobs": null }] },
-    { "id": "c1", "created": 1798600000, "model": "mistral-small-4-119b", "object": "chat.completion.chunk", "choices": [{ "finish_reason": null, "index": 0, "delta": { "content": "click" }, "logprobs": null }] },
-    { "id": "c1", "created": 1798600000, "model": "mistral-small-4-119b", "object": "chat.completion.chunk", "choices": [{ "finish_reason": null, "index": 0, "delta": { "content": " 412 233" }, "logprobs": null }] },
-    { "id": "c1", "created": 1798600000, "model": "mistral-small-4-119b", "object": "chat.completion.chunk", "choices": [{ "finish_reason": "stop", "index": 0, "delta": {}, "logprobs": null }] },
+    { "id": "c1", "created": 1798600000, "model": "deepseek-v4.1-flash", "object": "chat.completion.chunk", "choices": [{ "finish_reason": null, "index": 0, "delta": { "role": "assistant", "content": "" }, "logprobs": null }] },
+    { "id": "c1", "created": 1798600000, "model": "deepseek-v4.1-flash", "object": "chat.completion.chunk", "choices": [{ "finish_reason": null, "index": 0, "delta": { "reasoning_content": "Ada wants a note, so " }, "logprobs": null }] },
+    { "id": "c1", "created": 1798600000, "model": "deepseek-v4.1-flash", "object": "chat.completion.chunk", "choices": [{ "finish_reason": null, "index": 0, "delta": { "reasoning_content": "click 9 9 is wrong." }, "logprobs": null }] },
+    { "id": "c1", "created": 1798600000, "model": "deepseek-v4.1-flash", "object": "chat.completion.chunk", "choices": [{ "finish_reason": null, "index": 0, "delta": { "content": "click" }, "logprobs": null }] },
+    { "id": "c1", "created": 1798600000, "model": "deepseek-v4.1-flash", "object": "chat.completion.chunk", "choices": [{ "finish_reason": null, "index": 0, "delta": { "content": " 412 233" }, "logprobs": null }] },
+    { "id": "c1", "created": 1798600000, "model": "deepseek-v4.1-flash", "object": "chat.completion.chunk", "choices": [{ "finish_reason": "stop", "index": 0, "delta": {}, "logprobs": null }] },
     "data: [DONE]"
   ],
   "says": "click 412 233",
@@ -41,13 +43,13 @@
     "body": {
       "object": "list",
       "data": [
-        { "id": "mistral-small-4-119b", "object": "model", "created": 1677610602, "owned_by": "openai", "usage_multiplier": 1.0 },
+        { "id": "deepseek-v4.1-flash", "object": "model", "created": 1677610602, "owned_by": "openai", "usage_multiplier": 1.0 },
         { "id": "Qwen3-Embedding-8B", "object": "model", "created": 1677610602, "owned_by": "openai", "usage_multiplier": 1.0 },
         { "id": "faster-whisper-large-v3", "object": "model", "created": 1677610602, "owned_by": "openai", "usage_multiplier": 1.0 },
         { "id": "clef-flash", "object": "model", "created": 1677610602, "owned_by": "openai", "usage_multiplier": 1.0 }
       ]
     },
-    "offers": ["mistral-small-4-119b"],
+    "offers": ["deepseek-v4.1-flash"],
     "leaves_out": ["Qwen3-Embedding-8B", "faster-whisper-large-v3", "clef-flash"]
   },
   "refuses": [
@@ -93,6 +95,7 @@
     "how much was used: its pages name no `stream_options`",
     "a sample of its stream: it runs LiteLLM (its answers without a key are LiteLLM's), whose form stands here",
     "in its list, which model sees: only its own program for OpenCode says it",
+    "which of its models heed `none`: its page says that some do",
     "what it says of a conversation that is too long",
     "what it says of a picture for a model that takes none"
   ]

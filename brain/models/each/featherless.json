@@ -4,16 +4,18 @@
     "https://featherless.ai/docs/vision",
     "https://featherless.ai/docs/completions",
     "https://featherless.ai/docs/api-reference-error-codes",
+    "https://github.com/Mars-CRM-Agent/OpenSkydive",
+    "https://github.com/NVIDIA/NOCA/pull/82",
     "live 30 December"
   ],
   "address": "https://api.featherless.ai/v1",
-  "model": "google/gemma-4-26B-A4B-it",
+  "model": "Qwen/Qwen4-35B-A3B",
   "points": "grid",
   "asks": {
     "path": "/v1/chat/completions",
     "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
     "has": {
-      "model": "google/gemma-4-26B-A4B-it",
+      "model": "Qwen/Qwen4-35B-A3B",
       "messages": [
         { "role": "system", "content": "SYS" },
         { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
@@ -37,12 +39,12 @@
     "path": "/v1/models",
     "body": {
       "data": [
-        { "id": "google/gemma-4-26B-A4B-it", "is_gated": false, "created": 1798600000, "model_class": "ours", "owned_by": "Feather", "context_length": 32768, "max_completion_tokens": 32768, "features": { "tool_use": true, "image_input": true } },
+        { "id": "Qwen/Qwen4-35B-A3B", "is_gated": false, "created": 1798600000, "model_class": "ours", "owned_by": "Feather", "context_length": 32768, "max_completion_tokens": 32768, "features": { "tool_use": true, "image_input": true } },
         { "id": "ours/reads", "is_gated": false, "created": 1798600000, "model_class": "ours", "owned_by": "Feather", "context_length": 32768, "max_completion_tokens": 32768, "features": { "tool_use": true } },
         { "id": "ours/unknown", "is_gated": false, "created": 1798600000, "model_class": "ours", "owned_by": "Feather", "context_length": 32768, "max_completion_tokens": 32768, "features": null }
       ]
     },
-    "offers": ["google/gemma-4-26B-A4B-it", "ours/unknown"],
+    "offers": ["Qwen/Qwen4-35B-A3B", "ours/unknown"],
     "leaves_out": ["ours/reads"]
   },
   "refuses": [
@@ -67,6 +69,7 @@
     }
   ],
   "not_found": [
+    "which way Qwen4 points: its makers do not say it yet. Who measured it hit 20 of 20 on the grid and 9 of 12 in pixels, and the agent of NVIDIA asks it for pixels and did well",
     "a sample of the thoughts of a model that thinks",
     "what it says of a model that it does not have, and of credit that is used up",
     "what it says of a conversation that is too long",
