@@ -664,6 +664,37 @@ mod tests {
         assert!(user.has().0.contains(&nobody), "{:?}", user.has().0);
     }
 
+    /// They read what can be done about it, in the words of whoever says why nobody can think.
+    #[tokio::test]
+    async fn whoever_does_not_answer_yet_is_taken_and_not_called_ready() {
+        let busy = "vLLM is busy, or has a problem of its own. Try again in a minute.";
+        let not_there = "vLLM has no model “m”, or not for you. To see which there are, type “dardo models vllm” in a \
+                         terminal.";
+        for (status, body, says) in [
+            // llama.cpp reads its model, and LocalAI lacks the program that would.
+            (
+                503,
+                r#"{"error":{"message":"Loading model","type":"unavailable_error","code":503}}"#,
+                busy,
+            ),
+            (
+                500,
+                r#"{"error":{"code":500,"message":"backend not found: llama-cpp","type":""}}"#,
+                busy,
+            ),
+            (
+                404,
+                r#"{"error":{"message":"Model 'm' not found. Available models: x","code":null}}"#,
+                not_there,
+            ),
+        ] {
+            let server = StubServer::start([Answer::status(status, body), Answer::models(&["m"])]);
+            let (said, file) = used("vllm:m", Some(&server.url("/v1")), &[]).await;
+            assert_eq!(said.unwrap()[2], says);
+            assert!(file.contains("vllm:m"), "{file}");
+        }
+    }
+
     fn wants_one() -> Answer {
         Answer::status(401, r#"{"error": "a key is missing"}"#)
     }
