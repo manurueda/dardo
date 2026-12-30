@@ -163,6 +163,34 @@ mod tests {
         }
     }
 
+    /// KoboldCpp leaves out the beginning, answers the rest, and says how much it read.
+    #[tokio::test]
+    async fn a_server_that_leaves_out_half_of_it_is_found_out() {
+        for (spec, usage, is_all) in [
+            ("koboldcpp:m", json!({"prompt_tokens": 1433}), false),
+            ("koboldcpp:m", json!({"prompt_tokens": 4538}), true),
+            // It counts apart what it still had, or not at all.
+            (
+                "vllm:m",
+                json!({"prompt_tokens": 12, "prompt_tokens_details": {"cached_tokens": 4580}}),
+                true,
+            ),
+            ("vllm:m", json!({"prompt_tokens": 0}), true),
+            // Nobody sends a service so much.
+            ("groq:m", json!({"prompt_tokens": 90}), true),
+        ] {
+            let reply = [
+                json!({"choices": [{"delta": {"content": "Yellow"}, "finish_reason": "stop"}]}),
+                json!({"choices": [], "usage": usage}),
+            ];
+            let server = StubServer::start([events(&reply)]);
+            let model = made(spec, server.url("/v1"), &[("GROQ_API_KEY", "k")]);
+            let trouble = ping(&*model, Where::Here).await.err().map(|why| why.trouble().cloned());
+            let is_cut = matches!(trouble, Some(Some(Trouble::NoRoom { .. })));
+            assert_eq!((is_cut, trouble.is_none()), (!is_all, is_all), "{spec}: {reply:?}");
+        }
+    }
+
     #[tokio::test]
     async fn one_that_takes_no_pictures_is_found_out() {
         let said = r#"{"error": {"message": "This model does not support image input."}}"#;

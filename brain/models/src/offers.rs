@@ -631,6 +631,12 @@ mod tests {
                     {"id": "gpt-6-luna", "owned_by": "remote"}]}"#,
                 &[("stays", None)],
             ),
+            // Without a model.
+            (
+                "koboldcpp",
+                r#"{"object": "list", "data": [{"id": "inactive", "owned_by": "koboldcpp", "root": "koboldcpp"}]}"#,
+                &[],
+            ),
             // On the web such a list says other things.
             (
                 "groq",

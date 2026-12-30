@@ -463,6 +463,19 @@ mod tests {
             ("overloaded_error", Some(Meant::Busy)),
             ("insufficient_quota", Some(Meant::Money)),
             (r#"{"reason":"max_prompt_tokens"}"#, Some(Meant::Room)),
+            // Osaurus, and LiteLLM when nobody answers behind it.
+            (
+                "Request is blocked by local MLX runtime policy for m: The configured architecture has no local vision runtime.",
+                Some(Meant::Pictures),
+            ),
+            (
+                "Model 'm' is not installed or registered with any provider.",
+                Some(Meant::Model),
+            ),
+            (
+                "litellm.APIConnectionError: APIConnectionError: OpenAIException - Connection error.",
+                Some(Meant::Busy),
+            ),
             ("went wrong", None),
             ("", None),
         ] {
