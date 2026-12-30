@@ -140,8 +140,8 @@ mod windows {
         (
             "each thing that did not work has a card",
             each_thing_that_did_not_work_has_a_card,
-            the_buttons_make_their_card_wider,
         ),
+        ("the buttons make their card wider", the_buttons_make_their_card_wider),
         ("what is read waits for the pointer", what_is_read_waits_for_the_pointer),
         ("what VoiceOver finds", what_voice_over_finds),
         ("what VoiceOver finds on a card", what_voice_over_finds_on_a_card),
