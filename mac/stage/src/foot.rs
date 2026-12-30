@@ -5,8 +5,9 @@ use dardo_system::Rect;
 pub(crate) const HIGH: f64 = 30.0;
 /// From a button to the next one.
 const GAP: f64 = 6.0;
-/// The least between what reports it and the buttons.
-const APART: f64 = 10.0;
+/// The least between what reports it and the buttons: its ground, which is there while the pointer
+/// is, goes that far.
+const APART: f64 = 8.0;
 
 /// How wide something is with the picture before its words, and without it.
 #[derive(Debug, Clone, Copy)]
