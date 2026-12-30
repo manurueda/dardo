@@ -610,10 +610,6 @@ back = "Πίσω"
 
 # en: When it listens
 when_it_listens = "Πότε σας ακούει"
-# en: All the time
-all_the_time = "Συνέχεια"
-# en: While I hold the keys
-while_i_hold = "Όσο κρατάω πατημένα τα πλήκτρα"
 # en: Microphone
 microphone = "Μικρόφωνο"
 # en: System default
@@ -2366,8 +2362,8 @@ just_talk.does = "Απλώς μιλήστε: ακούει από την πρώτ
 # en: Hold the keys that mute it to say just one thing
 one_thing.does = "Κρατήστε πατημένα τα πλήκτρα σίγασης, για να πείτε ένα μόνο πράγμα"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "Ακούει μόνο όσο κρατάτε τα πλήκτρα: επιλογή στα «Γενικά»"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "Ακούει μόνο όσο κρατάτε τα πλήκτρα: επιλογή στη «Φωνή»"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "Αγγίξτε το ποντίκι ή το πληκτρολόγιο, και σταματά"
@@ -2962,8 +2958,8 @@ last_tab.does = "όσες κι αν είναι"
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Σας το λέει μόλις το Claude Code πάρει το μήνυμά σας"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "Το Claude Code μπορεί να του ζητά πράγματα, αν το επιτρέψετε στα «Γενικά»"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "Το Claude Code μπορεί να του ζητά πράγματα, αν το επιτρέψετε στο «Απόρρητο»"
 
 [learn.dardo]
 # en: Dardo
@@ -3016,14 +3012,14 @@ open_its_menu.does = "ανοίγει το μενού του, σε κάθε εφ�
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "Μια άλλη τεχνητή νοημοσύνη μπορεί να σκέφτεται για το Dardo: διαλέξτε την στα «Γενικά»"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "Μπορεί να σας διαβάζει δυνατά τις απαντήσεις του: ενεργοποιήστε το στα «Γενικά»"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "Μπορεί να σας διαβάζει δυνατά τις απαντήσεις του: ενεργοποιήστε το στη «Φωνή»"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Βάλτε τον δείκτη σε μια κάρτα: μένει εκεί, και μπορείτε να την αντιγράψετε"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "Φαίνεται στα στιγμιότυπά σας, μέχρι να το απενεργοποιήσετε στα «Γενικά»"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "Φαίνεται στα στιγμιότυπά σας, μέχρι να το απενεργοποιήσετε στο «Απόρρητο»"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Το Dardo σε 50 γλώσσες: διαλέξτε τη δική σας στα «Γενικά»"

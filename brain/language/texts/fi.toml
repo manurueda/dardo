@@ -610,10 +610,6 @@ back = "Takaisin"
 
 # en: When it listens
 when_it_listens = "Milloin se kuuntelee"
-# en: All the time
-all_the_time = "Koko ajan"
-# en: While I hold the keys
-while_i_hold = "Kun pidän näppäimiä painettuina"
 # en: Microphone
 microphone = "Mikrofoni"
 # en: System default
@@ -2319,8 +2315,8 @@ report.does = "kirjoittaa, mikä meni vikaan, ja sinä lähetät sen"
 # en: Just talk: it listens from the start
 just_talk.does = "Puhu vain: se kuuntelee alusta asti"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "Kuuntelu vain, kun pidät näppäimiä painettuina: katso ”Yleiset”"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "Kuuntelu vain, kun pidät näppäimiä painettuina: katso ”Ääni”"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "Koske hiireen tai näppäimistöön, niin se pysähtyy"
@@ -2659,8 +2655,8 @@ last_tab.does = "siirtyy viimeiseen välilehteen, olipa niitä kuinka monta taha
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Se kertoo, kun Claude Code on saanut viestisi"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "Claude Code voi pyytää siltä asioita, jos sallit sen sivulla ”Yleiset”"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "Claude Code voi pyytää siltä asioita, jos sallit sen sivulla ”Tietosuoja”"
 
 [learn.dardo]
 # en: Dardo
@@ -2682,14 +2678,14 @@ open_its_menu.does = "avaa Dardon valikon missä tahansa apissa"
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "Jokin muu tekoäly voi ajatella Dardon puolesta: valitse se sivulla ”Yleiset”"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "Se voi sanoa vastauksensa ääneen: laita tämä päälle sivulla ”Yleiset”"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "Se voi sanoa vastauksensa ääneen: laita tämä päälle sivulla ”Ääni”"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Vie osoitin kortin päälle: se jää näkyviin, ja voit kopioida sen"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "Se näkyy näyttökuvissasi, kunnes muutat asian sivulla ”Yleiset”"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "Se näkyy näyttökuvissasi, kunnes muutat asian sivulla ”Tietosuoja”"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Dardo 50 kielellä: valitse omasi kohdassa ”Yleiset”"

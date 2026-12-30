@@ -611,10 +611,6 @@ back = "Voltar"
 
 # en: When it listens
 when_it_listens = "Quando o ouve a si"
-# en: All the time
-all_the_time = "Sempre"
-# en: While I hold the keys
-while_i_hold = "Com as teclas premidas"
 # en: Microphone
 microphone = "Microfone"
 # en: System default
@@ -2367,8 +2363,8 @@ just_talk.does = "Basta falar: ele ouve desde o início"
 # en: Hold the keys that mute it to say just one thing
 one_thing.does = "Mantenha premidas as teclas que desligam o microfone do Dardo para dizer uma só coisa"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "O Dardo pode ouvir só com as teclas premidas: veja em Geral"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "O Dardo pode ouvir só com as teclas premidas: veja em Voz"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "Toque no rato ou no teclado, e ele para"
@@ -2963,8 +2959,8 @@ last_tab.does = "sejam quantos forem"
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Avisa assim que o Claude Code tiver a sua mensagem"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "O Claude Code pode pedir-lhe coisas, se o permitir em Geral"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "O Claude Code pode pedir-lhe coisas, se o permitir em Privacidade"
 
 [learn.dardo]
 # en: Dardo
@@ -3017,14 +3013,14 @@ open_its_menu.does = "abre o menu dele, em qualquer app"
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "Outra IA pode pensar pelo Dardo: escolha-a em Geral"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "O Dardo pode dizer as respostas em voz alta: ligue isso em Geral"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "O Dardo pode dizer as respostas em voz alta: ligue isso em Voz"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Aponte para um cartão: ele fica, e pode copiá-lo"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "Aparece nas suas capturas de ecrã, até desligar isso em Geral"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "Aparece nas suas capturas de ecrã, até desligar isso em Privacidade"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "O Dardo em 50 idiomas: escolha o seu em Geral"

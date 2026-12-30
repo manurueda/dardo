@@ -1,6 +1,6 @@
 //! How it hears them, and in which voice they hear it.
 
-use dardo_app::{Modifier, Settings, TalkKey, View};
+use dardo_app::{Settings, TalkKey, View};
 use dardo_language::window::Texts;
 use dardo_language::{Texts as All, texts};
 use dardo_stage::keys::{Cap, Keys};

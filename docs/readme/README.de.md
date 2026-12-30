@@ -257,7 +257,7 @@ Die zweite Zeile fragt nach deinem Schlüssel und speichert ihn im Schlüsselbun
 | Ein eigenes Modell | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | Ein Modell, das Bilder sieht, mit einer Kontextlänge von mindestens 20.000. Bei Ollama kümmert sich Dardo darum |
 | Einen API-Schlüssel | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | Den Schlüssel, nach dem Dardo dich fragt |
 
-Mit einem Schlüssel bezahlst du für alles, was er hört und nicht schon von selbst kann. Wähl unter **Allgemein** die Einstellung **Solange ich die Tasten halte**, dann hört er nur, was du sagst, während du Control hältst.
+Mit einem Schlüssel bezahlst du für alles, was er hört und nicht schon von selbst kann. Wähl unter **Stimme** die Einstellung **Zum Sprechen ⌃ halten**, dann hört er nur, was du sagst, während du Control hältst.
 
 Mit einem Abo startet Dardo `claude` oder `codex` so, wie du es tun würdest, und liest deine Anmeldung nie. Prüf, ob die Bedingungen deines Abos das erlauben.
 
@@ -318,7 +318,7 @@ In der App nicht. In Claude Code schon: Schalte in den Einstellungen **Andere Pr
 <details>
 <summary><b>Muss ich beim Reden eine Taste halten?</b></summary>
 
-Nein: Dardo hört zu, bis du sein Mikrofon ausmachst. Ist dir eine Taste lieber, wähl in den Einstellungen **Solange ich die Tasten halte**.
+Nein: Dardo hört zu, bis du sein Mikrofon ausmachst. Ist dir eine Taste lieber, wähl in den Einstellungen **Zum Sprechen ⌃ halten**.
 
 </details>
 <details>

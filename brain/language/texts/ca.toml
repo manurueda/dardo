@@ -610,10 +610,6 @@ back = "Enrere"
 
 # en: When it listens
 when_it_listens = "Quan t’escolta"
-# en: All the time
-all_the_time = "Sempre"
-# en: While I hold the keys
-while_i_hold = "Mentre premo les tecles"
 # en: Microphone
 microphone = "Micròfon"
 # en: System default
@@ -2366,8 +2362,8 @@ just_talk.does = "Parla i prou: t’escolta des del principi"
 # en: Hold the keys that mute it to say just one thing
 one_thing.does = "Mantén premudes les tecles que li silencien el micròfon per dir una sola cosa"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "Pot escoltar només amb les tecles premudes: tria-ho a General"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "Pot escoltar només amb les tecles premudes: tria-ho a Veu"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "Toca el ratolí o el teclat, i s’atura"
@@ -2966,8 +2962,8 @@ last_tab.does = "n’hi hagi les que n’hi hagi"
 # en: It tells you once Claude Code has your message
 has_your_message.does = "T’avisa quan el Claude Code té el teu missatge"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "El Claude Code li pot demanar coses, si ho permets a General"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "El Claude Code li pot demanar coses, si ho permets a Privacitat"
 
 [learn.dardo]
 # en: Dardo
@@ -3020,14 +3016,14 @@ open_its_menu.does = "obren el seu menú, en qualsevol app"
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "Una altra IA pot pensar pel Dardo: tria-la a General"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "Pot dir-te les respostes en veu alta: activa-ho a General"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "Pot dir-te les respostes en veu alta: activa-ho a Veu"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Posa el punter sobre una targeta: es queda, i la pots copiar"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "Surt a les teves captures, fins que ho desactivis a General"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "Surt a les teves captures, fins que ho desactivis a Privacitat"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "El Dardo, en 50 idiomes: tria el teu a General"

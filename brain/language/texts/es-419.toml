@@ -266,8 +266,6 @@ settings = "Configuración"
 # en: {version}, could not check
 not_checked = "{version}, sin verificar"
 
-# en: While I hold the keys
-while_i_hold = "Mientras presiono las teclas"
 # en: Let me use my Mac while it works
 works_behind = "Dejarme usar la Mac mientras trabaja"
 # en: Could not turn it on: {why}
@@ -753,8 +751,8 @@ report.does = "escribe qué falló, y lo envías tú"
 # en: Hold the keys that mute it to say just one thing
 one_thing.does = "Mantén presionadas las teclas de silencio para decirle una sola cosa"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "Puede oírte solo mientras presionas las teclas: mira en General"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "Puede oírte solo mientras presionas las teclas: mira en Voz"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "Toca el mouse o el teclado, y se detiene"

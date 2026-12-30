@@ -610,10 +610,6 @@ back = "వెనుకకు"
 
 # en: When it listens
 when_it_listens = "Dardo ఎప్పుడు వినాలి"
-# en: All the time
-all_the_time = "ఎల్లప్పుడూ"
-# en: While I hold the keys
-while_i_hold = "నేను కీలను నొక్కి పట్టుకున్నంతసేపు"
 # en: Microphone
 microphone = "మైక్"
 # en: System default
@@ -2319,8 +2315,8 @@ report.does = "ఏం తప్పు జరిగిందో రాసి ఇ�
 # en: Just talk: it listens from the start
 just_talk.does = "మాట్లాడితే చాలు: మొదటి నుండే వింటూ ఉంటుంది"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "కీలను నొక్కి పట్టుకున్నప్పుడే వినేలా చేయవచ్చు: “సాధారణం” చూడండి"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "కీలను నొక్కి పట్టుకున్నప్పుడే వినేలా చేయవచ్చు: “వాయిస్” చూడండి"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "మౌస్‌ను లేదా కీబోర్డ్‌ను ముట్టుకుంటే, అది ఆగిపోతుంది"
@@ -2659,8 +2655,8 @@ last_tab.does = "ఎన్ని ట్యాబ్‌లు ఉన్నా చ
 # en: It tells you once Claude Code has your message
 has_your_message.does = "మీ మెసేజ్ Claude Codeకు చేరగానే మీకు చెబుతుంది"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "“సాధారణం” పేజీలో అనుమతిస్తే, Claude Code కూడా Dardoకు పనులు చెప్పవచ్చు"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "“ప్రైవసీ” పేజీలో అనుమతిస్తే, Claude Code కూడా Dardoకు పనులు చెప్పవచ్చు"
 
 [learn.dardo]
 # en: Dardo
@@ -2682,14 +2678,14 @@ open_its_menu.does = "మీరు ఏ యాప్‌లో ఉన్నా ద
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "Dardo కోసం వేరే AI కూడా ఆలోచించగలదు: “సాధారణం”లో ఎంచుకోండి"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "అది సమాధానాలు చదివి వినిపించగలదు: “సాధారణం”లో ఆన్ చేయండి"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "అది సమాధానాలు చదివి వినిపించగలదు: “వాయిస్”లో ఆన్ చేయండి"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "కార్డ్‌పై మౌస్ ఉంచండి: అది పోకుండా ఉంటుంది, కాపీ చేయవచ్చు"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "“సాధారణం” పేజీలో ఆఫ్ చేసే వరకు, మీ స్క్రీన్‌షాట్‌లలో Dardo కనిపిస్తుంది"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "“ప్రైవసీ” పేజీలో ఆఫ్ చేసే వరకు, మీ స్క్రీన్‌షాట్‌లలో Dardo కనిపిస్తుంది"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "50 భాషల్లో Dardo: “సాధారణం”లో మీ భాషను ఎంచుకోండి"

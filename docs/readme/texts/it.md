@@ -683,7 +683,7 @@ Una chiave API
 La chiave, che ti chiede Dardo
 
 ## models.live
-Con una chiave paghi per ogni cosa che sente e non sa fare da solo. Scegli **Mentre tengo premuti i tasti** in **Generali**, e sente solo quello che dici mentre tieni premuto Ctrl.
+Con una chiave paghi per ogni cosa che sente e non sa fare da solo. Scegli **Tieni premuto ⌃ per parlare** in **Voce**, e sente solo quello che dici mentre tieni premuto Ctrl.
 
 Con un abbonamento, Dardo avvia `claude` o `codex` come faresti tu, e non legge mai le tue credenziali. Controlla che le condizioni del tuo abbonamento lo permettano.
 
@@ -703,7 +703,7 @@ Domande
 
 **Posso scrivergli?** Nell’app no. In Claude Code sì: attiva **Permetti ad altri programmi di usare Dardo** nelle impostazioni, e poi scrivi «chiedi a Dardo di aprire il budget e di dirmi il totale».
 
-**Devo tenere premuto un tasto mentre parlo?** No: ascolta finché non gli spegni il microfono. Se preferisci, scegli **Mentre tengo premuti i tasti** nelle impostazioni.
+**Devo tenere premuto un tasto mentre parlo?** No: ascolta finché non gli spegni il microfono. Se preferisci, scegli **Tieni premuto ⌃ per parlare** nelle impostazioni.
 
 **Può parlarmi?** Sì, se attivi **Parla ad alta voce** nelle impostazioni. Ti legge le sue risposte e le sue domande, e tace appena parli tu.
 

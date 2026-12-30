@@ -617,10 +617,6 @@ back = "Înapoi"
 
 # en: When it listens
 when_it_listens = "Când vă ascultă"
-# en: All the time
-all_the_time = "Tot timpul"
-# en: While I hold the keys
-while_i_hold = "Cât țin tastele apăsate"
 # en: Microphone
 microphone = "Microfon"
 # en: System default
@@ -2380,8 +2376,8 @@ report.does = "scrie ce nu a mers, iar dvs. trimiteți"
 # en: Just talk: it listens from the start
 just_talk.does = "Vorbiți pur și simplu: vă ascultă de la început"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "Poate asculta doar cât țineți tastele apăsate: vedeți în General"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "Poate asculta doar cât țineți tastele apăsate: vedeți în Voce"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "Atingeți mausul sau tastatura, și se oprește"
@@ -2720,8 +2716,8 @@ last_tab.does = "trece la ultima filă, oricâte ar fi"
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Vă anunță când mesajul dvs. a ajuns la Claude Code"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "Claude Code îi poate cere lucruri, dacă îi permiteți în General"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "Claude Code îi poate cere lucruri, dacă îi permiteți în Intimitate"
 
 [learn.dardo]
 # en: Dardo
@@ -2743,14 +2739,14 @@ open_its_menu.does = "îi deschide meniul, în orice aplicație"
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "Un alt AI poate gândi pentru Dardo: alegeți-l în General"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "Își poate spune răspunsurile cu voce tare: activați asta în General"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "Își poate spune răspunsurile cu voce tare: activați asta în Voce"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Puneți cursorul pe un card: rămâne pe ecran și îl puteți copia"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "Apare în capturile dvs. de ecran, până când dezactivați asta în General"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "Apare în capturile dvs. de ecran, până când dezactivați asta în Intimitate"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Dardo în 50 de limbi: alegeți-o pe a dumneavoastră în General"

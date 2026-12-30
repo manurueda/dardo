@@ -601,10 +601,6 @@ back = "Quay lại"
 
 # en: When it listens
 when_it_listens = "Khi nào Dardo nghe"
-# en: All the time
-all_the_time = "Luôn luôn"
-# en: While I hold the keys
-while_i_hold = "Khi tôi giữ phím"
 # en: Microphone
 microphone = "Micrô"
 # en: System default
@@ -2281,8 +2277,8 @@ just_talk.does = "Cứ nói thôi: Dardo nghe ngay từ đầu"
 # en: Hold the keys that mute it to say just one thing
 one_thing.does = "Giữ các phím dùng để tắt micrô khi bạn chỉ muốn nói một điều"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "Có thể để Dardo chỉ nghe khi bạn giữ phím: xem Cài đặt chung"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "Có thể để Dardo chỉ nghe khi bạn giữ phím: xem “Giọng nói”"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "Chạm vào chuột hoặc bàn phím là Dardo dừng lại"
@@ -2877,8 +2873,8 @@ last_tab.does = "dù có bao nhiêu tab"
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Dardo báo cho bạn ngay khi Claude Code nhận được tin nhắn của bạn"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "Claude Code có thể nhờ Dardo làm việc, nếu bạn cho phép trong “Cài đặt chung”"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "Claude Code có thể nhờ Dardo làm việc, nếu bạn cho phép trong “Quyền riêng tư”"
 
 [learn.dardo]
 # en: Dardo
@@ -2931,14 +2927,14 @@ open_its_menu.does = "mở menu của Dardo, trong ứng dụng nào cũng đư�
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "AI khác có thể suy nghĩ thay Dardo: chọn trong Cài đặt chung"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "Dardo có thể nói câu trả lời thành tiếng: bật trong Cài đặt chung"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "Dardo có thể nói câu trả lời thành tiếng: bật trong “Giọng nói”"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Trỏ vào một thẻ: thẻ ở yên đó, và bạn sao chép được"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "Ảnh chụp màn hình của bạn có Dardo, cho đến khi bạn tắt trong “Cài đặt chung”"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "Ảnh chụp màn hình của bạn có Dardo, cho đến khi bạn tắt trong “Quyền riêng tư”"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Dardo có 50 ngôn ngữ để bạn chọn trong Cài đặt chung"

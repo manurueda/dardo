@@ -683,7 +683,7 @@ Uma chave de API
 A chave, que o Dardo pede a você
 
 ## models.live
-Com uma chave, você paga por cada coisa que ele ouve e não sabe fazer sozinho. Escolha **Enquanto seguro as teclas** em **Geral**, e ele só ouve o que você diz enquanto segura Control.
+Com uma chave, você paga por cada coisa que ele ouve e não sabe fazer sozinho. Escolha **Segure ⌃ para falar** em **Voz**, e ele só ouve o que você diz enquanto segura Control.
 
 Com um plano, o Dardo abre o `claude` ou o `codex` como você faria, e nunca lê o seu login. Confira se os termos do seu plano permitem isso.
 
@@ -703,7 +703,7 @@ Perguntas
 
 **Posso escrever para ele?** No app, não. No Claude Code, sim: ligue **Deixar outros programas usarem o Dardo** nos ajustes e escreva “pede para o Dardo abrir o orçamento e me dizer o total”.
 
-**Preciso segurar uma tecla enquanto falo?** Não: ele ouve até você desligar o microfone dele. Se preferir, escolha **Enquanto seguro as teclas** nos ajustes.
+**Preciso segurar uma tecla enquanto falo?** Não: ele ouve até você desligar o microfone dele. Se preferir, escolha **Segure ⌃ para falar** nos ajustes.
 
 **Ele pode falar comigo?** Sim, se você ligar **Falar em voz alta** nos ajustes. Ele lê para você as respostas e as perguntas dele, e se cala assim que você fala.
 

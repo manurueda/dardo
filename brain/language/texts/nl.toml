@@ -610,10 +610,6 @@ back = "Terug"
 
 # en: When it listens
 when_it_listens = "Wanneer hij luistert"
-# en: All the time
-all_the_time = "Altijd"
-# en: While I hold the keys
-while_i_hold = "Zolang ik de toetsen vasthoud"
 # en: Microphone
 microphone = "Microfoon"
 # en: System default
@@ -2344,8 +2340,8 @@ just_talk.does = "Praat gewoon: hij luistert vanaf het begin"
 # en: Hold the keys that mute it to say just one thing
 one_thing.does = "Maar één ding zeggen? Houd de toetsen ingedrukt waarmee je hem dempt"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "Alleen luisteren zolang je de toetsen vasthoudt: zie ‘Algemeen’"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "Alleen luisteren zolang je de toetsen vasthoudt: zie ‘Stem’"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "Raak de muis of het toetsenbord aan, en hij stopt"
@@ -2940,8 +2936,8 @@ last_tab.does = "hoeveel het er ook zijn"
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Hij laat het je weten zodra Claude Code je bericht heeft"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "Claude Code kan hem om dingen vragen, als je dat toestaat in Algemeen"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "Claude Code kan hem om dingen vragen, als je dat toestaat in Privacy"
 
 [learn.dardo]
 # en: Dardo
@@ -2994,14 +2990,14 @@ open_its_menu.does = "opent zijn menu, in elke app"
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "Een andere AI kan voor Dardo denken: kies die in Algemeen"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "Hij kan zijn antwoorden hardop zeggen: zet dat aan in Algemeen"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "Hij kan zijn antwoorden hardop zeggen: zet dat aan in Stem"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Houd de muis op een kaart: die blijft staan, en je kunt hem kopiëren"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "Hij staat op je schermafbeeldingen, tot je dat uitzet in Algemeen"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "Hij staat op je schermafbeeldingen, tot je dat uitzet in Privacy"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Dardo in 50 talen: kies de jouwe in ‘Algemeen’"

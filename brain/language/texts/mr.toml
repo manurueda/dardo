@@ -610,10 +610,6 @@ back = "मागे जा"
 
 # en: When it listens
 when_it_listens = "Dardo कधी ऐकतो"
-# en: All the time
-all_the_time = "सतत"
-# en: While I hold the keys
-while_i_hold = "मी कीज दाबून ठेवेन तोपर्यंत"
 # en: Microphone
 microphone = "मायक्रोफोन"
 # en: System default
@@ -2319,8 +2315,8 @@ report.does = "काय चुकले ते लिहून देतो, �
 # en: Just talk: it listens from the start
 just_talk.does = "फक्त बोला: तो सुरुवातीपासूनच ऐकतो"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "हवे तर तुम्ही कीज दाबून ठेवाल तेव्हाच तो ऐकेल: “सामान्य” पाहा"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "हवे तर तुम्ही कीज दाबून ठेवाल तेव्हाच तो ऐकेल: “आवाज” पाहा"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "माउस किंवा कीबोर्डला हात लावताच तो थांबतो"
@@ -2659,8 +2655,8 @@ last_tab.does = "सर्वात शेवटच्या टॅबवर ज
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Claude Code ला तुमचा मेसेज मिळाला की तो तुम्हाला सांगतो"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "तुम्ही “सामान्य” मध्ये अनुमती दिली, तर Claude Code त्याच्याकडून कामे करून घेऊ शकते"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "तुम्ही “गोपनीयता” मध्ये अनुमती दिली, तर Claude Code त्याच्याकडून कामे करून घेऊ शकते"
 
 [learn.dardo]
 # en: Dardo
@@ -2682,14 +2678,14 @@ open_its_menu.does = "त्याचा मेनू उघडते, तुम
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "Dardo साठी दुसरे AI विचार करू शकते: ते “सामान्य” मध्ये निवडा"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "तो आपली उत्तरे वाचून दाखवू शकतो: “सामान्य” मध्ये सुरू करा"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "तो आपली उत्तरे वाचून दाखवू शकतो: “आवाज” मध्ये सुरू करा"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "कार्डवर पॉइंटर न्या: ते तिथेच राहते, आणि तुम्ही ते कॉपी करू शकता"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "तो तुमच्या स्क्रीनशॉटमध्ये दिसतो, तुम्ही “सामान्य” मध्ये ते बंद करेपर्यंत"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "तो तुमच्या स्क्रीनशॉटमध्ये दिसतो, तुम्ही “गोपनीयता” मध्ये ते बंद करेपर्यंत"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Dardo 50 भाषांमध्ये: “सामान्य” मध्ये तुमची भाषा निवडा"

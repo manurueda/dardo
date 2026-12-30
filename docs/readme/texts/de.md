@@ -683,7 +683,7 @@ Einen API-Schlüssel
 Den Schlüssel, nach dem Dardo dich fragt
 
 ## models.live
-Mit einem Schlüssel bezahlst du für alles, was er hört und nicht schon von selbst kann. Wähl unter **Allgemein** die Einstellung **Solange ich die Tasten halte**, dann hört er nur, was du sagst, während du Control hältst.
+Mit einem Schlüssel bezahlst du für alles, was er hört und nicht schon von selbst kann. Wähl unter **Stimme** die Einstellung **Zum Sprechen ⌃ halten**, dann hört er nur, was du sagst, während du Control hältst.
 
 Mit einem Abo startet Dardo `claude` oder `codex` so, wie du es tun würdest, und liest deine Anmeldung nie. Prüf, ob die Bedingungen deines Abos das erlauben.
 
@@ -703,7 +703,7 @@ Fragen
 
 **Kann ich ihm schreiben?** In der App nicht. In Claude Code schon: Schalte in den Einstellungen **Andere Programme dürfen Dardo benutzen** ein und schreib dann „bitte Dardo, das Budget zu öffnen und mir die Summe zu sagen“.
 
-**Muss ich beim Reden eine Taste halten?** Nein: Dardo hört zu, bis du sein Mikrofon ausmachst. Ist dir eine Taste lieber, wähl in den Einstellungen **Solange ich die Tasten halte**.
+**Muss ich beim Reden eine Taste halten?** Nein: Dardo hört zu, bis du sein Mikrofon ausmachst. Ist dir eine Taste lieber, wähl in den Einstellungen **Zum Sprechen ⌃ halten**.
 
 **Kann er auch mit mir reden?** Ja, sobald du in den Einstellungen **Antworten vorlesen** einschaltest. Er liest dir seine Antworten und seine Fragen vor und verstummt, sobald du redest.
 

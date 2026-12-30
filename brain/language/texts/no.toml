@@ -611,10 +611,6 @@ back = "Tilbake"
 
 # en: When it listens
 when_it_listens = "Når den lytter"
-# en: All the time
-all_the_time = "Hele tiden"
-# en: While I hold the keys
-while_i_hold = "Mens jeg holder tastene nede"
 # en: Microphone
 microphone = "Mikrofon"
 # en: System default
@@ -2320,8 +2316,8 @@ report.does = "skriver ned hva som gikk galt, så du kan sende det"
 # en: Just talk: it listens from the start
 just_talk.does = "Bare snakk: Den lytter fra starten av"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "La den lytte bare mens du holder tastene nede: Se «Generelt»"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "La den lytte bare mens du holder tastene nede: Se «Stemme»"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "Rør musen eller tastaturet, så stopper den"
@@ -2660,8 +2656,8 @@ last_tab.does = "går til den siste fanen, uansett hvor mange det er"
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Den sier fra når Claude Code har meldingen din"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "Claude Code kan be den om ting, hvis du tillater det under Generelt"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "Claude Code kan be den om ting, hvis du tillater det under Personvern"
 
 [learn.dardo]
 # en: Dardo
@@ -2683,14 +2679,14 @@ open_its_menu.does = "åpner menyen til Dardo, uansett hvilken app du er i"
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "En annen KI kan tenke for Dardo: Velg den under Generelt"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "Den kan lese opp svarene sine: Slå det på under Generelt"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "Den kan lese opp svarene sine: Slå det på under Stemme"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Pek på et kort: Det blir liggende, og du kan kopiere det"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "Den er med på skjermbildene dine til du slår det av under Generelt"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "Den er med på skjermbildene dine til du slår det av under Personvern"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Dardo på 50 språk: Velg ditt i «Generelt»"

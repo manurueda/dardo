@@ -610,10 +610,6 @@ back = "Geri"
 
 # en: When it listens
 when_it_listens = "Sizi ne zaman dinler"
-# en: All the time
-all_the_time = "Her zaman"
-# en: While I hold the keys
-while_i_hold = "Ben tuşları basılı tutarken"
 # en: Microphone
 microphone = "Mikrofon"
 # en: System default
@@ -2319,8 +2315,8 @@ report.does = "neyin ters gittiğini yazar, siz de gönderirsiniz"
 # en: Just talk: it listens from the start
 just_talk.does = "Konuşmanız yeterli: en baştan dinler"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "Yalnızca siz tuşları basılı tutarken dinleyebilir: “Genel” sayfası"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "Yalnızca siz tuşları basılı tutarken dinleyebilir: “Ses” sayfası"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "Fareye ya da klavyeye dokunduğunuzda durur"
@@ -2659,8 +2655,8 @@ last_tab.does = "kaç sekme olursa olsun sonuncusuna geçer"
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Claude Code mesajınızı alınca size söyler"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "“Genel” sayfasında izin verirseniz Claude Code ondan bir şeyler isteyebilir"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "“Gizlilik” sayfasında izin verirseniz Claude Code ondan bir şeyler isteyebilir"
 
 [learn.dardo]
 # en: Dardo
@@ -2682,14 +2678,14 @@ open_its_menu.does = "her uygulamada menüsünü açar"
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "Dardo’nun yerine başka bir yapay zekâ düşünebilir: “Genel” sayfasında seçin"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "Yanıtlarını sesli söyleyebilir: “Genel” sayfasında açın"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "Yanıtlarını sesli söyleyebilir: “Ses” sayfasında açın"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "İmleci bir kartın üzerine getirin: kart kalır ve onu kopyalayabilirsiniz"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "“Genel” sayfasında kapatana kadar ekran resimlerinizde görünür"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "“Gizlilik” sayfasında kapatana kadar ekran resimlerinizde görünür"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Dardo 50 dilde: sizinkini “Genel” sayfasında seçin"

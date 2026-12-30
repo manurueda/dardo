@@ -602,10 +602,6 @@ back = "Kembali"
 
 # en: When it listens
 when_it_listens = "Kapan Dardo mendengarkan"
-# en: All the time
-all_the_time = "Setiap saat"
-# en: While I hold the keys
-while_i_hold = "Selama saya menahan tombol"
 # en: Microphone
 microphone = "Mikrofon"
 # en: System default
@@ -2257,8 +2253,8 @@ report.does = "menuliskan apa yang salah, untuk Anda kirim"
 # en: Just talk: it listens from the start
 just_talk.does = "Langsung bicara saja: Dardo mendengarkan sejak awal"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "Opsi di “Umum”: mendengar hanya saat Anda menahan tombol"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "Opsi di “Suara”: mendengar hanya saat Anda menahan tombol"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "Sentuh tetikus atau papan ketik, dan Dardo berhenti"
@@ -2597,8 +2593,8 @@ last_tab.does = "ke tab terakhir, berapa pun jumlahnya"
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Dardo memberi tahu Anda begitu Claude Code menerima pesan Anda"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "Claude Code bisa meminta bantuan Dardo, jika Anda mengizinkannya di “Umum”"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "Claude Code bisa meminta bantuan Dardo, jika Anda mengizinkannya di “Privasi”"
 
 [learn.dardo]
 # en: Dardo
@@ -2620,14 +2616,14 @@ open_its_menu.does = "membuka menu Dardo, di app mana pun"
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "AI lain bisa berpikir untuk Dardo: pilih di “Umum”"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "Dardo bisa membacakan jawabannya: nyalakan di “Umum”"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "Dardo bisa membacakan jawabannya: nyalakan di “Suara”"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Arahkan tetikus ke kartu: kartunya tetap ada, dan bisa disalin"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "Dardo terlihat di tangkapan layar Anda, sampai Anda mematikannya di “Umum”"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "Dardo terlihat di tangkapan layar Anda, sampai Anda mematikannya di “Privasi”"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Dardo dalam 50 bahasa: pilih bahasa Anda di “Umum”"

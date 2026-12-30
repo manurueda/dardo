@@ -601,10 +601,6 @@ back = "ย้อนกลับ"
 
 # en: When it listens
 when_it_listens = "Dardo ฟังเมื่อไร"
-# en: All the time
-all_the_time = "ตลอดเวลา"
-# en: While I hold the keys
-while_i_hold = "ขณะที่ฉันกดปุ่มค้างไว้"
 # en: Microphone
 microphone = "ไมโครโฟน"
 # en: System default
@@ -2256,8 +2252,8 @@ report.does = "เขียนรายงานว่าอะไรผิด�
 # en: Just talk: it listens from the start
 just_talk.does = "พูดได้เลย Dardo ฟังอยู่ตั้งแต่แรก"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "ฟังเฉพาะตอนที่คุณกดปุ่มค้างไว้ก็ได้ ตั้งได้ที่หน้า “ทั่วไป”"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "ฟังเฉพาะตอนที่คุณกดปุ่มค้างไว้ก็ได้ ตั้งได้ที่หน้า “เสียง”"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "แตะเมาส์หรือแป้นพิมพ์ แล้ว Dardo จะหยุด"
@@ -2596,8 +2592,8 @@ last_tab.does = "ไปที่แถบสุดท้าย ไม่ว่�
 # en: It tells you once Claude Code has your message
 has_your_message.does = "บอกคุณเมื่อ Claude Code ได้รับข้อความของคุณแล้ว"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "Claude Code ขอให้ Dardo ทำสิ่งต่างๆ ได้ ถ้าคุณอนุญาตใน “ทั่วไป”"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "Claude Code ขอให้ Dardo ทำสิ่งต่างๆ ได้ ถ้าคุณอนุญาตใน “ความเป็นส่วนตัว”"
 
 [learn.dardo]
 # en: Dardo
@@ -2619,14 +2615,14 @@ open_its_menu.does = "เปิดเมนูของ Dardo ได้จาก
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "AI ตัวอื่นคิดแทน Dardo ก็ได้ เลือกได้ที่หน้า “ทั่วไป”"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "Dardo พูดคำตอบออกเสียงได้ เปิดใช้ได้ที่หน้า “ทั่วไป”"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "Dardo พูดคำตอบออกเสียงได้ เปิดใช้ได้ที่หน้า “เสียง”"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "วางตัวชี้บนการ์ด แล้วการ์ดจะไม่หายไป และคัดลอกได้"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "Dardo จะติดไปในภาพถ่ายหน้าจอ จนกว่าคุณจะปิดใน “ทั่วไป”"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "Dardo จะติดไปในภาพถ่ายหน้าจอ จนกว่าคุณจะปิดใน “ความเป็นส่วนตัว”"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Dardo ใน 50 ภาษา เลือกภาษาของคุณได้ที่หน้า “ทั่วไป”"

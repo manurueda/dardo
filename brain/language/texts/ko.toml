@@ -601,10 +601,6 @@ back = "뒤로"
 
 # en: When it listens
 when_it_listens = "언제 들을지"
-# en: All the time
-all_the_time = "항상"
-# en: While I hold the keys
-while_i_hold = "키를 누르고 있는 동안"
 # en: Microphone
 microphone = "마이크"
 # en: System default
@@ -2281,8 +2277,8 @@ just_talk.does = "그냥 말하세요. 처음부터 듣고 있어요"
 # en: Hold the keys that mute it to say just one thing
 one_thing.does = "음소거 키를 누른 채로 말하면 한 가지만 부탁할 수 있어요"
 
-# en: It can listen only while you hold the keys: see General
-only_the_keys.does = "키를 누르고 있는 동안만 듣게 할 수 있어요. “일반”에서 골라 보세요"
+# en: It can listen only while you hold the keys: see Voice
+only_the_keys.does = "키를 누르고 있는 동안만 듣게 할 수 있어요. “목소리”에서 골라 보세요"
 
 # en: Touch the mouse or the keyboard, and it stops
 touch.does = "마우스나 키보드를 건드리면 멈춰요"
@@ -2877,8 +2873,8 @@ last_tab.does = "탭이 몇 개든 상관없어요"
 # en: It tells you once Claude Code has your message
 has_your_message.does = "Claude Code에 메시지가 전달되면 알려 줘요"
 
-# en: Claude Code can ask it for things, if you allow it in General
-may_ask.does = "“일반”에서 허용하면 Claude Code가 Dardo에게 일을 부탁할 수 있어요"
+# en: Claude Code can ask it for things, if you allow it in Privacy
+may_ask.does = "“개인정보 보호”에서 허용하면 Claude Code가 Dardo에게 일을 부탁할 수 있어요"
 
 [learn.dardo]
 # en: Dardo
@@ -2931,14 +2927,14 @@ open_its_menu.does = "어느 앱에서나 Dardo의 메뉴를 열어요"
 # en: Another AI can think for Dardo: choose it in General
 who_thinks.does = "다른 AI에게 생각을 맡길 수 있어요. “일반”에서 골라 보세요"
 
-# en: It can speak its answers out loud: turn it on in General
-speaks.does = "대답을 소리 내어 말할 수 있어요. “일반”에서 켜세요"
+# en: It can speak its answers out loud: turn it on in Voice
+speaks.does = "대답을 소리 내어 말할 수 있어요. “목소리”에서 켜세요"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "카드에 포인터를 올리면 사라지지 않고, 복사할 수 있어요"
 
-# en: It is in your screenshots, until you turn that off in General
-in_screenshots.does = "Dardo는 스크린샷에 함께 찍혀요. “일반”에서 끌 수 있어요"
+# en: It is in your screenshots, until you turn that off in Privacy
+in_screenshots.does = "Dardo는 스크린샷에 함께 찍혀요. “개인정보 보호”에서 끌 수 있어요"
 
 # en: Dardo’s windows in 50 languages: choose yours in General
 its_languages.does = "Dardo를 50개 언어로 볼 수 있어요. “일반”에서 골라 보세요"
