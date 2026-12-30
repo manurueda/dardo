@@ -59,9 +59,16 @@ const MODEL: &[&str] = &[
     "not a valid model",
     "deploymentnotfound",
     "no endpoints found",
+    // Nobody loaded one: mlx-serve, TabbyAPI, FastFlowLM and Jan.
+    "no default model",
+    "no models are currently loaded",
+    "no model is loaded",
+    "no running model",
 ];
 /// Of a model.
 const IS_NOT_THERE: &[&str] = &[
+    "' not found",
+    "\" not found",
     "does not exist",
     "is not found",
     "not have access",
@@ -193,6 +200,7 @@ fn takes_no_pictures(said: &str) -> bool {
         "that support",
         "not a multimodal",
         "is missing data",
+        "cannot read images",
         "at most 0 ",
         "unknown variant",
     ];
