@@ -169,7 +169,7 @@ impl Gate {
 }
 
 /// With the mouse, or by the number that it has in a list.
-fn is_a_press(cmd: &Command) -> bool {
+pub(super) fn is_a_press(cmd: &Command) -> bool {
     uses_a_button(cmd) || matches!(cmd.verb, Verb::Use(_, Deed::Press))
 }
 

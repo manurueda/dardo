@@ -60,11 +60,12 @@ impl Plan {
         }
     }
 
-    /// Whether a session with this one can go on with the other: only where it
-    /// works and what it waits for may be different. Else it takes another session.
+    /// Whether a session with this one can go on with the other: only where it works and what it waits for may be
+    /// different, and it can be let use their mouse. Else it takes another session.
     pub fn can_become(&self, other: &Plan) -> bool {
         let changed = Plan {
             mode: other.mode,
+            drive: self.drive || other.drive,
             ask_first: other.ask_first,
             ultra_fast: other.ultra_fast,
             sends: other.sends,

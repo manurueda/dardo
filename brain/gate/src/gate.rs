@@ -52,7 +52,7 @@ const TYPE_IT: &str = "they asked you to write it, not to send it: type it witho
 const NOBODY_CAN_SAY: &str = "nobody can say what it presses";
 const MAY_SEND: &str = "nobody can say where it goes, and something is written";
 const DELETES: &str = "runs a command that deletes";
-const UNWANTED: &str = "runs a command";
+const UNWANTED: &str = "does what they said not to do";
 const MAY_RUN_IT: &str = "may run the script it has written, which destroys something";
 /// The same, and a text or an open message is there.
 const MAY_GO_OUT: &str = "nobody can say what it presses, and something is there that may go out by it";
@@ -1121,10 +1121,13 @@ impl Gate {
         self.runs(cmd, on, held).iter().any(|line| removes(line))
     }
 
-    /// "Run the tests, but don't push": the line with what they said against a command that it runs.
+    /// "Run the tests, but don't push": the line with what they said against a command that it runs, or against a button
+    /// that says the same.
     fn with_their_no(&self, cmd: &Command, verdict: Verdict) -> Verdict {
-        let runs = self.runs(cmd, verdict.target.as_deref(), &self.down(&BTreeSet::new()));
-        let unwanted = runs.iter().find_map(|line| self.user.asked_for().said_not_to_run(line));
+        let (asked, on) = (self.user.asked_for(), verdict.target.as_deref());
+        let runs = self.runs(cmd, on, &self.down(&BTreeSet::new()));
+        let unwanted = runs.iter().find_map(|line| asked.said_not_to_run(line));
+        let unwanted = unwanted.or_else(|| asked.said_not_to_press(pressed(cmd, on)?));
         Verdict { unwanted, ..verdict }
     }
 
@@ -1327,8 +1330,10 @@ impl Gate {
         };
         let asks = &texts.asks;
         let hides = line.hidden().is_some();
-        let words = line.in_words();
-        let words = if by_itself { words } else { asks.asked(&words) };
+        let words = match by_itself {
+            true => line.in_few_words(),
+            false => asks.asked(&line.in_words()),
+        };
         let words = match &verdict.unwanted {
             Some(no) => asks.heard(&texts.writing.quoted(&no.said), &words),
             None => words,
@@ -1408,6 +1413,19 @@ pub(crate) fn uses_a_button(cmd: &Command) -> bool {
         Verb::Hold(hold) | Verb::Release(Some(hold)) => is_held(hold),
         _ => false,
     }
+}
+
+/// The button or the command of a menu that the line uses, by its name.
+fn pressed<'a>(cmd: &'a Command, on: Option<&'a Element>) -> Option<&'a str> {
+    if let Verb::Choose(way) = &cmd.verb {
+        return way.rsplit('>').next();
+    }
+    let on = on.filter(|_| money::is_a_press(cmd))?;
+    let has_one = matches!(
+        on.role.as_str(),
+        "AXButton" | "AXMenuButton" | "AXMenuItem" | "button" | "menuitem"
+    );
+    has_one.then(|| on.name())
 }
 
 /// A threshold that is not a number is no reason to let anything through.

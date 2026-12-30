@@ -593,7 +593,11 @@ impl App {
         let goes_on = self.open.as_mut().zip(plan.as_ref());
         if !goes_on.is_some_and(|(open, plan)| open.follow(plan)) {
             let is_at_something = !self.orders.under_way().is_empty();
-            self.leave().await;
+            // Of what macOS took away they read on a card.
+            match self.forbidden() {
+                Some(_) => _ = self.leave().await,
+                None => self.break_off().await,
+            }
             match plan {
                 Some(plan) => {
                     self.is_allowed_again();

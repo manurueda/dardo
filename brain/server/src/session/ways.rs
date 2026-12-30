@@ -31,6 +31,8 @@ pub struct Offered {
     order: String,
     /// `None`: Dardo does this by itself, and it has nothing to do with what they had asked for.
     failed: Option<Rc<Failed>>,
+    /// An earlier card has a button with the same order, and nobody knows which of the two they pressed.
+    or: Option<Rc<Failed>>,
 }
 
 /// The request that did not work.
@@ -49,9 +51,13 @@ impl Offered {
 
     pub fn wanted(&self) -> Wanted {
         let wanted = Wanted::new(self.order.clone(), Origin::Model);
-        let Some(Failed { cause, open, what }) = self.failed.as_deref() else {
+        let Some(failed) = self.failed.as_deref() else {
             return wanted;
         };
+        if let Some(earlier) = self.or.as_deref() {
+            return earlier.or(failed, &self.says, wanted);
+        }
+        let Failed { cause, open, what } = failed;
         let hint = match &cause.order {
             Some(_) => format!(
                 "The user had asked for {:?}, and that did not work: {what} Under it they pressed {:?}. A model wrote \
@@ -82,6 +88,31 @@ impl Offered {
     }
 }
 
+impl Failed {
+    /// What they may without a question is the same for both.
+    fn is_as(&self, other: &Failed) -> bool {
+        let [ours, theirs] = [self, other].map(|it| it.cause.asked.clone().of_request(None));
+        ours == theirs && self.cause.task == other.cause.task
+    }
+
+    /// They pressed a button under this one or under the `later`. What they gave leave for in the one is none for the
+    /// other, so there is none. What was pressed to pay for either of them is known.
+    fn or(&self, later: &Failed, says: &str, wanted: Wanted) -> Wanted {
+        let mut open = self.open.clone();
+        open.takes_up(&later.open);
+        let [first, last] = [self, later].map(|it| format!("{:?} ({})", it.cause.task, it.what));
+        let hint = format!(
+            "They pressed {says:?} under one of two requests that did not work, and nobody knows under which: {first} \
+             or {last}. Ask them, unless the screen tells you. {NOT_TWICE}"
+        );
+        Wanted {
+            hint: Some(hint),
+            open: Some(open),
+            ..wanted
+        }
+    }
+}
+
 /// Those that they can still see, or have just seen, the last ones at the end.
 #[derive(Default)]
 pub struct Ways {
@@ -109,6 +140,10 @@ impl Ways {
         };
         let what = on_one_line(&redact(failed), MAX_FAILED);
         let open = asked.leaves_open();
+        // Whatever they have said since took the cards before this one away.
+        if self.since.get() == Since::Said {
+            self.are_gone();
+        }
         let mut buttons: Vec<Button> = vec![];
         for way in ways {
             let Some((button, cause)) = button(way, &cause, place) else {
@@ -127,6 +162,7 @@ impl Ways {
                 says: button.says.clone(),
                 order: button.order.clone(),
                 failed: failed.map(Rc::new),
+                or: None,
             });
             buttons.push(button);
         }
@@ -137,10 +173,15 @@ impl Ways {
         buttons
     }
 
-    /// The one with this order, when they press it.
+    /// The one with this order, when they press it. A model can write the same under two requests.
     pub fn pressed(&self, order: &str) -> Option<Offered> {
         let order = squash(order);
-        self.last(|it| squash(&it.order) == order)
+        let offered = self.offered.borrow();
+        let mut all = offered.iter().rev().filter(|it| squash(&it.order) == order);
+        let last = all.next()?.clone();
+        let is_another = |it: &Rc<Failed>| last.failed.as_ref().is_some_and(|last| !last.is_as(it));
+        let or = all.filter_map(|it| it.failed.clone()).find(is_another);
+        Some(Offered { or, ..last })
     }
 
     /// The one with these words, when they say or type them.
@@ -272,6 +313,39 @@ mod tests {
         assert!(!there(letter) && there(bill) && there(photo));
         ways.are_gone();
         assert!(ways.said("Repeat").is_none() && !there(photo));
+    }
+
+    /// A model can write the same on two cards. Nobody knows under which of them they pressed, so it brings the leave of
+    /// neither, and whoever goes on hears of both.
+    #[tokio::test(flavor = "local")]
+    async fn a_press_that_two_cards_can_mean_brings_no_leave() {
+        let world = World::planning(json!({}), [""; 0]).0;
+        let ways = &world.place.client.ways;
+        let order = "Do the same with another photo";
+        let fails = |words: &str| {
+            let another = Way::Written {
+                says: "Another photo".into(),
+                order: order.into(),
+                icon: String::new(),
+            };
+            let buttons = ways.offers(vec![another], "It is gone.", &asked(words), &world.place);
+            assert_eq!(buttons.len(), 1, "{words}");
+        };
+        let [ana, theo] = ["send the photo to Ana", "delete the photo of Theo"];
+        fails(ana);
+        fails(theo);
+        let wanted = ways.pressed(order).unwrap().wanted();
+        assert!(wanted.cause.is_none(), "{:?}", wanted.cause);
+        let hint = wanted.hint.unwrap();
+        assert!(hint.contains(ana) && hint.contains(theo), "{hint}");
+        // With what they have said in between the first card has gone.
+        ways.are_gone();
+        fails(ana);
+        ways.talks();
+        ways.is_said();
+        fails(theo);
+        let cause = ways.pressed(order).unwrap().wanted().cause.unwrap();
+        assert_eq!(cause.task, theo);
     }
 
     /// They read what did not work, and nobody there can press for them.

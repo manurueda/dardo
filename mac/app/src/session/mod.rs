@@ -525,7 +525,7 @@ impl Session {
         let known = Known {
             down: self.held(),
             hides: hides.map(|why| why.reason().into()),
-            drive: self.worker.drive,
+            drive: self.worker.drive.get(),
             asks: self.app_questions.now().filter(|_| hides.is_none()),
             acts: self.touches.go_on(self.devices.desk.touches()),
             follows: self.screen.follows(),
