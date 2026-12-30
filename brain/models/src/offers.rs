@@ -294,6 +294,8 @@ struct Words<'a> {
     have_features: bool,
     /// One of its models has the type `chat`.
     have_chats: bool,
+    /// Tencent says how much a model reads that answers in writing, and nothing of the others.
+    have_lengths: bool,
 }
 
 impl<'a> Words<'a> {
@@ -305,6 +307,7 @@ impl<'a> Words<'a> {
             of_those_that_see: see.collect(),
             have_features: models.iter().any(|model| model["features"]["image_input"] == true),
             have_chats: models.iter().any(|model| model["type"] == "chat"),
+            have_lengths: provider.id == "tencent" && models.iter().any(has_length),
         }
     }
 
@@ -326,13 +329,18 @@ fn is_ollama(provider: &Provider) -> bool {
     matches!(provider.id, "ollama" | "ollama-cloud")
 }
 
+fn has_length(model: &Value) -> bool {
+    model["context_length"].is_number()
+}
+
 /// Whether one can hold a conversation with it. A server of the user's may list others, too,
 /// which embed, judge or hear.
 fn talks(provider: &Provider, words: &Words, model: &Value) -> bool {
     let embeds = is_a(model, "embedding") || is_a(model, "embeddings");
     // Tinfoil and OpenCode have a type for what hears, judges or draws, too.
     let is_no_chat = words.have_chats && model["type"].is_string() && !is_a(model, "chat");
-    if embeds || is_no_chat || !writes(provider, model) {
+    let reads_nothing = words.have_lengths && !has_length(model);
+    if embeds || is_no_chat || reads_nothing || !writes(provider, model) {
         return false;
     }
     let writes_nothing = is_a(model, "decision");
