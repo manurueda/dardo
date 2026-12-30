@@ -333,6 +333,7 @@ mod tests {
             ("ollama", "/api/tags"),
             ("lmstudio", "/api/v1/models"),
             ("localai", "/v1/models/capabilities"),
+            ("fastflowlm", "/v1/models?installed=true"),
         ] {
             let both = &[path, "/v1/models"][..];
             // A proxy may let only what is below `/v1` through, where one talks with these two.
