@@ -84,6 +84,9 @@ const MODEL: &[&str] = &[
     "no endpoints found",
     // Hetzner. Of a key it says "unauthorized" and no more.
     "inference error: unauthorized",
+    // Merge, of what an account or a key may use.
+    "model_not_allowed",
+    "vendor_access_required",
 ];
 /// Of a model.
 const IS_NOT_THERE: &[&str] = &[
@@ -101,6 +104,7 @@ const ROOM: &[&str] = &[
     "context size",
     "context_size",
     "context window",
+    "context_window",
     "prompt is too long",
     // Z.ai, Kimi, Alibaba and ByteDance.
     "prompt too long",
@@ -142,6 +146,10 @@ const BUSY: &[&str] = &[
     "at_capacity",
     "under high load",
     "server overload",
+    // Featherless and Lyceum.
+    "capacity_exhausted",
+    "capacity exhausted",
+    "temporarily unavailable",
 ];
 /// Words that mean something else elsewhere: Alibaba writes OpenAI's for no money
 /// beside these when too much came at once, and Interfaze beside a wrong key.
@@ -195,6 +203,10 @@ impl Meant {
         if names(MODEL) || is_about_a_model && (names(IS_NOT_THERE) || is_not_for_it) {
             return Some(Meant::Model);
         }
+        // ngrok.ai, of the key that the user left there for a maker. Its own is good.
+        if said.contains("upstream provider rejected the api key") {
+            return None;
+        }
         if names(KEY) {
             return Some(Meant::Key);
         }
@@ -206,7 +218,12 @@ impl Meant {
         if names(LIMIT) {
             return Some(Meant::Limit);
         }
-        match code? {
+        let Some(code) = code else {
+            // Who passes questions on has a word for the one behind it that broke off. Beside a
+            // number it says nothing: that one may have refused.
+            return said.contains("upstream_error").then_some(Meant::Busy);
+        };
+        match code {
             401 => Some(Meant::Key),
             402 => Some(Meant::Money),
             // STACKIT says nothing of a key that it does not know, and the door of Regolo no more
