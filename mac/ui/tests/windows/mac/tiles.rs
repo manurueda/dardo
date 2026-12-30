@@ -3,6 +3,7 @@
 
 use std::mem;
 
+use dardo_stage::{Act, Shown, Still};
 use dardo_ui::testing::host::Key;
 use dardo_ui::testing::samples;
 use objc2::rc::Retained;
@@ -189,6 +190,26 @@ fn on_their_way(stage: &Stage) -> usize {
     views
         .filter(|view| is_one(view) && !around(view).is_some_and(|around| is_one(&around)))
         .count()
+}
+
+/// A graphics card has so many ways to it for one program, and no more. Whoever draws all pages in one go took one more
+/// with each picture, and that program ended.
+pub fn a_picture_gives_back_what_painted_it(_: MainThreadMarker) {
+    let on = Shown {
+        width: 476.0,
+        height: 144.0,
+        beyond: 62.0,
+        is_dark: false,
+        is_strong: false,
+        scale: 1.0,
+    };
+    for n in 0..80 {
+        let still = Still {
+            act: Act::Says(format!("{n} letters")),
+            shown_in: None,
+        };
+        assert!(still.paint(on).is_some(), "{n}");
+    }
 }
 
 /// Whether something still makes one see less of a view than there is.
