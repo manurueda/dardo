@@ -61,8 +61,9 @@ const MODEL: &[&str] = &[
     "not a valid model",
     "deploymentnotfound",
     "no endpoints found",
-    // Nobody loaded one: mlx-serve, TabbyAPI, FastFlowLM and Jan.
+    // Nobody loaded one: mlx-serve, LM Studio, TabbyAPI, FastFlowLM and Jan.
     "no default model",
+    "no models loaded",
     "no models are currently loaded",
     "no model is loaded",
     "no running model",
@@ -370,8 +371,13 @@ mod tests {
     #[test]
     fn a_server_of_the_users_says_what_it_lacks() {
         for (code, said, meant) in [
-            // Nobody loaded one: mlx-serve, TabbyAPI, FastFlowLM and Jan.
+            // Nobody loaded one: mlx-serve, LM Studio, TabbyAPI, FastFlowLM and Jan.
             (503, "No default model configured (503)", Meant::Model),
+            (
+                400,
+                "No models loaded. Please load a model in the developer page or use the 'lms load' command.",
+                Meant::Model,
+            ),
             (503, "No models are currently loaded.", Meant::Model),
             (400, "No model is loaded; name one in 'model'.", Meant::Model),
             (503, "No running model sessions available", Meant::Model),
