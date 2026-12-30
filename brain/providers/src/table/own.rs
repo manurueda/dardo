@@ -114,7 +114,7 @@ pub const OWN: &[Provider] = &[
         thinking: NONE,
         ..SERVER
     },
-    // docs.jan.ai/desktop/api-server
+    // docs.jan.ai/desktop/api-server. llama.cpp is inside.
     Provider {
         id: "jan",
         name: "Jan",
@@ -122,7 +122,7 @@ pub const OWN: &[Provider] = &[
             address: "http://127.0.0.1:1337/v1",
             start: Start::InItsWindow,
         },
-        thinking: PERHAPS,
+        thinking: NONE_IF_HEEDED,
         // `remote` is a model of a service that the user connected there.
         signs: &["llama.cpp", "mlx", "remote"],
         ..SERVER
@@ -140,7 +140,7 @@ pub const OWN: &[Provider] = &[
         list: Some("/v1/models/capabilities"),
         ..SERVER
     },
-    // docs.docker.com/ai/model-runner/api-reference
+    // docs.docker.com/ai/model-runner/api-reference. llama.cpp is inside, if no other is chosen.
     Provider {
         id: "docker",
         name: "Docker Model Runner",
@@ -148,7 +148,7 @@ pub const OWN: &[Provider] = &[
             address: "http://localhost:12434/engines/v1",
             start: Start::Command("docker desktop enable model-runner --tcp 12434"),
         },
-        thinking: PERHAPS,
+        thinking: NONE_IF_HEEDED,
         ..SERVER
     },
     // github.com/Blaizzy/mlx-vlm. It does not think unless one asks for it.
