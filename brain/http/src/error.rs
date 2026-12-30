@@ -141,10 +141,15 @@ pub fn error_text(body: &[u8]) -> String {
 }
 
 fn message_in(body: &Value) -> String {
-    let inner = |v: &Value| v.get("error").unwrap_or(v).clone();
+    // Cloudflare has a list of them.
+    let inner = |v: &Value| v.get("error").or(v["errors"].get(0)).unwrap_or(v).clone();
     let mut error = inner(body);
     if let Some(first) = error.get(0).filter(|v| v.is_object()) {
         error = inner(first);
+    }
+    // OpenRouter says "Provider returned error", and hands on what that one wrote.
+    if let Some(raw) = error["metadata"]["raw"].as_str().filter(|raw| !raw.trim().is_empty()) {
+        return error_text(raw.as_bytes());
     }
     let filled = |of: &Value, name: &str| {
         let value = of.get(name)?;
