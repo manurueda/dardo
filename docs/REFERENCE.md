@@ -57,7 +57,7 @@ Dardo sees them, too, and changes a setting when you name it: “turn off Live i
 - **Without internet** the arrow is red, with a small sign beside it. Dardo still hears you
   and does what needs no thinking. The rest waits until the internet is back. When Claude is
   slow to answer, it says that it heard you, and what you say meanwhile is added.
-- **The history** is in the settings: the last 200, by day, with what was done for each, how long
+- **The history** is in the settings, under **Yours**: the last 200, by day, with what was done for each, how long
   it took, and why it did not work or what it asked you. When the last one did not work, it is in
   the menu too, and a click opens it there. **Copy** gives you that as text. It begins empty
   when the app starts, unless you let it keep what you ask. Then it also has small pictures of
