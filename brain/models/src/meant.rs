@@ -198,6 +198,8 @@ const ROOM: &[&str] = &[
     "payload_too_large",
     "request is too large",
     "request body is too large",
+    // Venice.
+    "request payload is too large",
     // Bedrock, DeepInfra, OpenRouter and Z.ai in China.
     "input is too long",
     "maximum input length",
@@ -251,6 +253,7 @@ const BUSY: &[&str] = &[
     "at_capacity",
     "under high load",
     "server overload",
+    "currently being loaded",
     // Featherless, Lyceum and Mistral.
     "capacity_exhausted",
     "capacity exhausted",
@@ -260,6 +263,8 @@ const BUSY: &[&str] = &[
     "rate-limited upstream",
     "maximum capacity",
     "capacity temporarily exceeded",
+    // Cerebras, beside the number for a limit.
+    "experiencing high traffic",
     // SambaNova, in the middle of a reply.
     "stream_idle_timeout",
     // Alibaba, Tencent and Sarvam, of all who ask at once.
