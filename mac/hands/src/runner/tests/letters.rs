@@ -611,7 +611,11 @@ fn a_field_that_is_empty_again_has_had_the_text() {
     let field = world.show_with_keys(of_chrome(of_a_page("AXTextField").holding("")));
     world.later(said.len(), Duration::from_millis(30), move |_| {
         let field = field.holding("ada@exam");
-        thread::sleep(Duration::from_millis(60));
+        // Some of these ask what it holds.
+        let asked = field.reads() + 20;
+        while field.reads() < asked {
+            thread::sleep(Duration::from_millis(1));
+        }
         let _ = field.holding("");
     });
     world.act(text(said), &only_notes(Mode::Background)).unwrap();
