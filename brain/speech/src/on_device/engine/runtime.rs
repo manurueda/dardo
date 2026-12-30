@@ -23,8 +23,17 @@ static ENVIRONMENT: LazyLock<Result<Environment, String>> = LazyLock::new(|| {
     Ok(environment.expect("ONNX Runtime starts once"))
 });
 
+/// Whether ONNX Runtime is here. In the program itself it always is, so nobody waits there
+/// until it has started.
+pub(in crate::on_device) fn is_here() -> Result<(), SpeechError> {
+    match cfg!(feature = "engine-beside") {
+        true => start(),
+        false => Ok(()),
+    }
+}
+
 /// Comes before everything else that asks ONNX Runtime for something. It may take a while.
-pub(in crate::on_device) fn start() -> Result<(), SpeechError> {
+pub(super) fn start() -> Result<(), SpeechError> {
     match &*ENVIRONMENT {
         Ok(_) => Ok(()),
         Err(why) => Err(SpeechError::Local(why.clone())),

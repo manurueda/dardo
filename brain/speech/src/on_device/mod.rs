@@ -29,7 +29,7 @@ use titles::said_of;
 
 /// Whether what runs the models is here: somebody may have copied the program alone.
 pub fn can_run() -> Result<(), SpeechError> {
-    engine::start()
+    engine::is_here()
 }
 
 /// Speech-to-text by a model on this computer.

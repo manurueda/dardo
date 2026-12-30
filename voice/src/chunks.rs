@@ -1,7 +1,6 @@
 //! What a microphone hears as the brain takes it: 24 kHz, one channel, 40 ms
 //! at a time.
 
-use std::f32::consts::TAU;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -12,10 +11,6 @@ use crate::resample::Resampler;
 /// 40 ms.
 pub const CHUNK: usize = 960;
 
-/// Nobody hears what swings less often than this in a second, and a voice swings more than
-/// three times as often.
-const DEEPEST: f32 = 20.0;
-
 /// One channel of 16 bits, shared: handing it on is free.
 pub type Samples = Arc<[i16]>;
 
@@ -23,11 +18,6 @@ pub type Samples = Arc<[i16]>;
 #[derive(Default)]
 pub struct Chunks {
     resampler: Option<(u32, Resampler)>,
-    /// So far from zero is the middle of the sound: a third of the loudest there is, with the
-    /// microphones of some laptops. Nobody hears that, but whoever measures how loud it is
-    /// takes it for a sound that never ends.
-    /// https://github.com/thefreshoffice/omarchy-speaker-calibrator/pull/28
-    middle: f32,
     waiting: Vec<i16>,
 }
 
@@ -39,16 +29,8 @@ impl Chunks {
             self.end();
             self.resampler = Some((rate, Resampler::new(rate, RATE)));
         }
-        let follows = 1.0 - (-TAU * DEEPEST / rate as f32).exp();
-        let around = sound.iter().map(|sample| {
-            // One that is no number would stay in the middle for ever.
-            let sample = if sample.is_finite() { *sample } else { self.middle };
-            self.middle += follows * (sample - self.middle);
-            sample - self.middle
-        });
-        let around: Vec<f32> = around.collect();
         if let Some((_, resampler)) = &mut self.resampler {
-            resampler.feed(&around, &mut self.waiting);
+            resampler.feed(sound, &mut self.waiting);
         }
     }
 
@@ -145,40 +127,6 @@ mod tests {
         let quiet: Vec<_> = chunks.by_ref().chain(Chunks::default()).collect();
         assert_eq!(quiet.len(), 4);
         assert!(quiet.iter().all(|chunk| level(chunk) == 0.0));
-    }
-
-    /// It differs from one device to the next.
-    #[test]
-    fn a_microphone_whose_middle_is_not_zero_gives_the_sound_alone() {
-        let mut chunks = Chunks::default();
-        let mut heard = |middle: f32, sound: &[f32], rate| {
-            let moved: Vec<f32> = sound.iter().map(|sample| middle + sample).collect();
-            chunks.feed(&moved, rate);
-            level(chunks.by_ref().last().as_deref().unwrap_or_default())
-        };
-        for (middle, rate) in [(0.35, 48_000), (-0.35, 16_000), (0.02, 192_000), (0.0, 44_100)] {
-            assert_eq!(heard(middle, &tone(0.0, rate, 0.4), rate), 0.0, "{middle}");
-            let loud = heard(middle, &tone(0.05, rate, 0.4), rate);
-            assert!((loud - level(&[1_159; 960])).abs() < 0.001, "{middle}: {loud}");
-        }
-        assert_eq!(heard(0.0, &[f32::NAN; 4_800], 48_000), 0.0);
-        assert!(
-            heard(0.0, &tone(0.05, 48_000, 0.4), 48_000) > 0.4,
-            "it goes on after what is no number"
-        );
-    }
-
-    #[test]
-    fn a_deep_voice_stays_as_loud_as_it_is() {
-        let turn = std::f32::consts::TAU * 80.0 / 48_000.0;
-        let deep: Vec<f32> = (0..24_000).map(|at| 0.1 * (turn * at as f32).sin()).collect();
-        let mut chunks = Chunks::default();
-        chunks.feed(&deep, 48_000);
-        let loud = level(chunks.last().as_deref().unwrap_or_default());
-        assert!(
-            (loud - level(&[2_317; 960])).abs() < 0.01,
-            "within half a decibel: {loud}"
-        );
     }
 
     #[test]

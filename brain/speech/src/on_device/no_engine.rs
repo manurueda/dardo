@@ -18,7 +18,7 @@ pub(super) async fn transcribe(
     Err(SpeechError::Off)
 }
 
-pub(super) fn start() -> Result<(), SpeechError> {
+pub(super) fn is_here() -> Result<(), SpeechError> {
     Err(SpeechError::Off)
 }
 

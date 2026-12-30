@@ -15,6 +15,8 @@ mod inputs;
 mod link;
 pub mod login_item;
 mod microphone;
+#[cfg(any(not(target_os = "macos"), test))]
+mod middle;
 mod mouth;
 mod others;
 mod permission;

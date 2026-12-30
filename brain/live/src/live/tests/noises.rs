@@ -97,6 +97,7 @@ async fn a_yes_in_doubt_is_none_to_a_line() {
 
 /// Windows plays one when something is plugged in. The microphone hears it, and the model
 /// writes "Oh." for it. That was a request, sent with a picture of the screen.
+#[cfg(not(target_os = "macos"))]
 #[tokio::test(start_paused = true)]
 async fn a_chime_asks_for_nothing() {
     LocalSet::new()
