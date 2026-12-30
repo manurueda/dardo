@@ -10,13 +10,13 @@ use dardo_system::Rect;
 use dardo_ui::testing::host::*;
 use dardo_ui::testing::samples::with;
 use dardo_ui::testing::{Shown, Window, samples};
-use objc2::MainThreadMarker;
 use objc2::rc::Retained;
+use objc2::{MainThreadMarker, msg_send};
 use objc2_app_kit::{
     NSAccessibility, NSButton, NSControlStateValueOff, NSControlStateValueOn, NSEvent, NSEventModifierFlags,
     NSEventType, NSPopUpButton, NSTextField, NSView, NSWindowSharingType,
 };
-use objc2_foundation::{NSPoint, NSSize, NSString};
+use objc2_foundation::{NSPoint, NSSize, NSString, ns_string};
 use tokio::sync::mpsc::error::TryRecvError;
 
 use super::stage::{Mac, Stage};
@@ -110,8 +110,13 @@ pub fn the_blue_key_opens_the_settings(mtm: MainThreadMarker) {
         }
     };
     let voice_over_does = |stage: &Stage| {
-        let cell = stage.named::<NSButton>("See options").cell().expect("a button has one");
-        assert!(cell.accessibilityPerformPress());
+        let blue = stage.named::<NSButton>("See options");
+        // AppKit answers for the button or for its cell, and what opens tells whether one did.
+        if !blue.accessibilityPerformPress() {
+            let cell = blue.cell().expect("a button has one");
+            // SAFETY: every cell has it, and it gives nothing back.
+            let () = unsafe { msg_send![&*cell, accessibilityPerformAction: ns_string!("AXPress")] };
+        }
     };
     let ways: [&dyn Fn(&Stage); 3] = [&|stage| stage.press("See options"), &return_does, &voice_over_does];
     for open in ways {
