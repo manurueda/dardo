@@ -80,6 +80,12 @@
     {
       "of": "live 30 December",
       "status": 500,
+      "body": { "src": "llama-swap", "error": { "message": "unspecific error: upstream command exited prematurely", "type": "server_error", "param": null, "code": "internal_error" } },
+      "trouble": "Odd"
+    },
+    {
+      "of": "live 30 December",
+      "status": 500,
       "body": { "error": { "code": 500, "message": "image input is not supported - hint: if this is unexpected, you may need to provide the mmproj", "type": "server_error" } },
       "trouble": "Blind"
     }
