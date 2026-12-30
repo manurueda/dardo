@@ -80,7 +80,7 @@ mod settings {
             app: None,
             own: false,
         };
-        let mut shows = |page: &str| {
+        let mut open = |page: &str| {
             let start = Instant::now();
             let order = Order::Open(page.into());
             let done = runner.run(&order, &scope, &Brake::default().ticket());
@@ -92,7 +92,11 @@ mod settings {
             if !seen {
                 println!("          not seen: {done:?}, and then {:?}", titles(&*desk));
             }
-            seen
+            match done {
+                Ok(_) if seen => Ok(()),
+                Ok(_) => Err("it went on without it".into()),
+                Err(refused) => Err(refused.error),
+            }
         };
         // The first one starts the app. The names in between are those of the
         // sidebar, of a page inside of another one, and in another language, and
@@ -113,7 +117,7 @@ mod settings {
         // A Mac with a lot to do may need longer for one than the app waits. It is asked for again after the others, and
         // never while it is there already.
         for _ in 0..3 {
-            left.retain(|page| !shows(page));
+            left.retain(|page| open(page).is_err());
             match left.first() {
                 None => break,
                 Some(&"Battery") => {}
@@ -121,13 +125,10 @@ mod settings {
             }
         }
         assert!(left.is_empty(), "the window does not say that it shows {left:?}");
-        // This one crashes on the Macs of GitHub: the settings say so over their window, and no link does anything until
-        // somebody has read that.
-        let last = "Login Items settings";
-        assert!(
-            (0..3).any(|_| shows(last)),
-            "the window does not say that it shows {last}"
-        );
+        // This one crashes on the Macs of GitHub, some days before its name is there: the settings say so over their
+        // window, and no link does anything until somebody has read that. Then it has to say that it is not there.
+        let last = open("Login Items settings").err();
+        assert!(last.as_ref().is_none_or(|why| why == "open_not_found"), "{last:?}");
         assert_eq!(desk.front(), in_front, "they stayed behind");
         drop(settings);
         println!("all of it works");
