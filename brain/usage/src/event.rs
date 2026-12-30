@@ -169,7 +169,7 @@ impl Told {
 
 #[cfg(test)]
 mod tests {
-    use dardo_protocol::brain::By;
+    use dardo_protocol::brain::{Answer, Asks, By, Question};
     use serde_json::json;
 
     use super::*;
@@ -179,9 +179,19 @@ mod tests {
             line: "click 4 5".into(),
             wrote: Some("click \"Send to Ada\"".into()),
             on: Some("Send to Ada".into()),
+            kind: Some("button".into()),
+            app: Some("Mail".into()),
             how: how.to_string(),
             after_ms: *after_ms,
             seen: Some("pictures/ada.jpg".into()),
+            asked: vec![Question {
+                how: Asks::First,
+                rule: "target is button \"Send to Ada\"".into(),
+                does: vec!["sends".into()],
+                says: "Send it to Ada?".into(),
+                answer: Answer::Yes,
+                took_ms: 900,
+            }],
         };
         Order {
             at: 1.0,

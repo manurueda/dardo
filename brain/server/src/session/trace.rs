@@ -597,6 +597,8 @@ mod tests {
             reason: "risk 0.75 >= 0.6".into(),
             held: BTreeSet::new(),
             needs_yes: false,
+            is_read_whole: false,
+            hides: false,
             by_itself: false,
             pays: None,
             told_in: Tongue::ENGLISH,

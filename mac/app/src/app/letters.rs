@@ -6,6 +6,7 @@ use std::time::SystemTime;
 use std::{fs, io};
 
 use dardo_kernel::private;
+use dardo_lines::Fault;
 use dardo_usage::lists::System;
 use dardo_usage::{About, Batch, Number, Sent, Sentence, Usage, Version, may_be_told};
 use futures_util::stream::once;
@@ -41,7 +42,7 @@ impl App {
     pub(super) fn has_to_send(&mut self, said: &str) {
         let sentence = Sentence::of(said).filter(|_| self.ports.letterbox.is_some());
         let Some(sentence) = sentence else {
-            return self.report();
+            return self.report(&Fault::default());
         };
         self.did(Did::Reported);
         let button = self.tongue.texts().meanwhile.send_to_dardo;

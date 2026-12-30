@@ -80,7 +80,7 @@ impl Setup<'_> {
         };
         let hears = match &*config.stt {
             "off" => "hears nothing".into(),
-            stt => format!("hears with {}", through(stt, speech_is_local(stt, config))),
+            stt => format!("hears with {}", through(stt, speech_is_local(stt))),
         };
         let told = [
             Some(format!("Thinks with {thinks}")),
