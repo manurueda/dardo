@@ -566,6 +566,17 @@ mod tests {
                 Some(Trouble::NoMoney { of }),
             ),
             (json!({"message": "went wrong", "code": 1500}), None, None),
+            // LiteLLM and Merge write the number as a word, and Merge by a name of its own.
+            (
+                json!({"message": "went wrong", "code": "500"}),
+                Some(1.0),
+                Some(Trouble::Busy { of }),
+            ),
+            (
+                json!({"message": "went wrong", "status_code": "503"}),
+                Some(1.0),
+                Some(Trouble::Busy { of }),
+            ),
             // The word says it where there is no number.
             (
                 json!({"message": "went wrong", "type": "server_error", "code": "rate_limit_exceeded"}),

@@ -411,6 +411,14 @@ mod tests {
             (400, "prompt is too long: 215000 tokens > 200000 maximum", Meant::Room),
             (404, "404 page not found", Meant::Address),
             (405, "Method Not Allowed", Meant::Address),
+            // Merge, of a key that is good.
+            (403, "Not for this key. (model_not_allowed)", Meant::Model),
+            (403, "Not for this account. (vendor_access_required)", Meant::Model),
+            (400, "Too much for it. (context_window_exceeded)", Meant::Room),
+            // Theirs is used up: Featherless and Lyceum.
+            (429, "No room for one more. (capacity_exhausted)", Meant::Busy),
+            (429, "inference capacity exhausted", Meant::Busy),
+            (429, "inference service temporarily rate limited", Meant::Limit),
             // STACKIT has no word for a key that it does not know, and the door of Regolo only these.
             (403, "", Meant::Key),
             (
@@ -575,6 +583,9 @@ mod tests {
         for (said, meant) in [
             ("rate_limit_error", Some(Meant::Limit)),
             ("overloaded_error", Some(Meant::Busy)),
+            // Lyceum, LLM Gateway and OrcaRouter.
+            ("inference service temporarily unavailable", Some(Meant::Busy)),
+            ("the one behind it broke off (upstream_error)", Some(Meant::Busy)),
             ("insufficient_quota", Some(Meant::Money)),
             (r#"{"reason":"max_prompt_tokens"}"#, Some(Meant::Room)),
             // OVHcloud, of a project without a means of payment.
@@ -593,6 +604,13 @@ mod tests {
             (400, "Image format is not supported: image/webp"),
             (400, "Unknown parameter: 'temperature' with this model"),
             (403, "Country, region, or territory not supported"),
+            // The key of ngrok.ai is good, and the one that the user left there for a maker is not.
+            (
+                401,
+                "[ERR_NGROK_27211] Upstream provider rejected the API key. (authentication_error)",
+            ),
+            // The word of who passes it on says nothing of what the one behind it said.
+            (400, "Unsupported value: temperature (upstream_error)"),
             // A network in between, and what a model may think.
             (403, "Request forbidden by administrative rules."),
             (400, "thinking.budget_tokens: Input should be at least 1024"),
