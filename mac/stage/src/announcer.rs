@@ -579,6 +579,7 @@ mod tests {
 
     use super::*;
     use crate::choices::Choices;
+    use crate::failure::{Icon, Way};
     use crate::keys::{Cap, Keys};
     use crate::landing::Landing;
     use crate::payment::tests::{SEND_WORDS, WORDS, coffee, moving};

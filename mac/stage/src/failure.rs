@@ -81,7 +81,7 @@ mod tests {
         for (words, set) in [
             ("Where do I put the 1,240 €?", "Where do I put the 1,240_€?"),
             ("Son 1.240 euros, y faltan 3 %.", "Son 1.240_euros, y faltan 3_%."),
-            ("It has 20 pages, and $ 5 more", "It has 20_pages, and $_5 more"),
+            ("It has 20 pages and costs $ 5", "It has 20_pages and costs $_5"),
             ("Find 12 invoices", "Find 12 invoices"),
             ("Call 612 345 678", "Call 612 345 678"),
             ("Ana - 3 - Theo", "Ana - 3 - Theo"),

@@ -250,11 +250,11 @@ mod tests {
         fails(&mut world, 100);
         fails_with(&mut world, "It is locked.", &["Repeat"], 200);
         assert_eq!(world.drawn(), ["It is Tuesday.", "It is gone.", "It is locked."]);
-        fails(&mut world, 300);
-        assert_eq!(world.drawn(), ["It is Tuesday.", "It is gone.", "It is locked."], "once is enough");
-        fails_with(&mut world, "It is late.", &[], 400);
+        fails_with(&mut world, "It is late.", &[], 300);
         let there = ["It is Tuesday.", "It is late.", "It is locked."];
         assert_eq!(world.drawn(), there, "the newer one stays where it is");
+        fails_with(&mut world, "It is late.", &[], 400);
+        assert_eq!(world.drawn(), there, "once is enough");
         world.draw_at("answer \"It is Monday.\"", 500).unwrap();
         assert_eq!(world.drawn(), ["It is Monday.", "It is late.", "It is locked."]);
     }
@@ -318,13 +318,12 @@ mod tests {
     }
 
     #[test]
-    fn there_is_one_card() {
+    fn there_is_one_card_of_an_answer() {
         let mut world = World::new();
         world.draw("answer \"It is there.\"").unwrap();
         fails(&mut world, 100);
-        assert_eq!(world.drawn(), ["## It is gone.\n- Look for it"]);
-        world.draw_at("answer \"It is there.\"", 200).unwrap();
-        assert_eq!(world.drawn(), ["It is there."]);
+        world.draw_at("answer \"It is here.\"", 200).unwrap();
+        assert_eq!(world.drawn(), ["It is here.", "It is gone."], "they may not have read that yet");
     }
 
     #[test]
