@@ -175,6 +175,36 @@ mod tests {
         assert!(!said.once_more().unwrap().allows("Send Ana the invoice"));
     }
 
+    /// They said it while this was done, and not to whoever does it.
+    #[test]
+    fn a_press_has_no_leave_of_what_was_only_overheard() {
+        let mut said = AskedFor::in_words("Find the invoice from March");
+        said.overhears("Delete the old photos");
+        assert!(!said.allows("Delete the old photos"), "it is no request for more");
+        let asked = said.once_more().unwrap();
+        assert!(!asked.allows("Delete the old photos"), "nor is it one by a press");
+        assert_eq!(asked.words(), "Find the invoice from March");
+        // What they want of whoever does it is part of the request, and that was heard as well.
+        said.overhears("and send it to Ana");
+        said.adds(AskedFor::in_words("and send it to Ana"));
+        let asked = said.once_more().unwrap();
+        assert!(asked.allows("Send Ana the invoice") && !asked.allows("Delete the old photos"));
+        assert_eq!(asked.words(), "Find the invoice from March\nand send it to Ana");
+    }
+
+    /// The same behind the button under what a press did.
+    #[test]
+    fn what_they_took_back_meanwhile_stays_so() {
+        let mut said = AskedFor::in_words("Send Ana the invoice");
+        said.overhears("don't send it yet");
+        let once = said.once_more().unwrap();
+        let twice = once.once_more().unwrap();
+        for asked in [once, twice] {
+            assert!(!asked.allows("Send Ana the invoice") && !asked.lets_send());
+            assert_eq!(asked.words(), "Send Ana the invoice");
+        }
+    }
+
     #[test]
     fn only_their_own_request_has_a_button() {
         let program = AskedFor::by_a_program("Cursor").in_its_words("Send Ana the invoice");
