@@ -180,8 +180,8 @@ fn words_for(control: &Handle) -> Option<String> {
     beside.or_else(|| written_in(control.children()))
 }
 
-/// What people read there. How many are new says nothing of what a control does. Nor does a picture: often its name is
-/// how it looks, and a paper airplane sends.
+/// What people read there. `None` also when some of it is not read: that may be what it does. How many are new says nothing
+/// of what a control does. Nor does a picture: often its name is how it looks, and a paper airplane sends.
 fn written_in(parts: Vec<Handle>) -> Option<String> {
     let in_order = |mut children: Vec<Handle>| {
         children.reverse();
@@ -191,16 +191,17 @@ fn written_in(parts: Vec<Handle>) -> Option<String> {
     let mut says: Vec<String> = vec![];
     for _ in 0..PARTS {
         let Some(part) = left.pop() else { break };
-        match part.facts_and_children() {
-            Some((facts, _)) if facts.role == "AXStaticText" => says.extend(part.value()),
+        let (facts, children) = part.facts_and_children()?;
+        if facts.role == "AXStaticText" {
+            says.extend(part.value());
+        } else if !facts.is_control() && !facts.is_field() {
             // What is on another control in it is about that one.
-            Some((facts, children)) if !facts.is_control() && !facts.is_field() => left.extend(in_order(children)),
-            _ => {}
+            left.extend(in_order(children));
         }
     }
     let says = says.join(" ");
     let is_a_word = says.chars().filter(|letter| letter.is_alphabetic()).count() > 1;
-    is_a_word.then(|| cut(says.trim(), NAME).to_string())
+    (left.is_empty() && is_a_word).then(|| says.trim().to_string())
 }
 
 #[cfg(test)]
@@ -442,6 +443,21 @@ mod tests {
             (found.label, found.ancestor.as_deref()),
             (None, Some("Delete the project"))
         );
+    }
+
+    /// Else "Delete" passes for a button that only shows a name, and nobody is asked.
+    #[test]
+    fn a_button_that_is_read_in_part_goes_by_nothing() {
+        let text = |says: &str| FakeElement::new("AXStaticText").holding(says);
+        let label = |on: &[Arc<FakeElement>]| click(some("AXButton", 40.0).around(on)).and_then(|found| found.label);
+        let photos: Vec<_> = (0..=PARTS).map(|nth| text(&format!("Photo {nth}"))).collect();
+        assert!(label(&photos[1..]).is_some());
+        assert_eq!(label(&photos), None);
+        let gone = text("Delete");
+        gone.forget();
+        assert_eq!(label(&[text("Old drafts"), gone]), None);
+        let long = "All that is older than a month ".repeat(5) + "goes: delete";
+        assert_eq!(label(&[text(&long)]), Some(long));
     }
 
     /// System Settings says of many a switch only which text beside it is its name.
