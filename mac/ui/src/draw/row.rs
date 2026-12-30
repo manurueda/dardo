@@ -34,8 +34,8 @@ const COLUMN: f64 = 118.0;
 const LIFT: f64 = 4.0;
 /// So high is one that asks for something.
 const ROOMY: f64 = 40.0;
-/// A question is so much nearer to the top of its window than to what one chooses.
-const NEARER: f64 = 5.0;
+/// So much is over a question, which is nearer to the top of its window than to what one chooses.
+const QUESTION: f64 = 3.5;
 /// Of the sign before the words.
 pub const SIGN: f64 = 18.0;
 /// So much farther in the words begin that stand after one, or under those.
@@ -522,25 +522,26 @@ fn line(row: &Row, room: Room, mtm: MainThreadMarker) -> Retained<NSStackView> {
     let line = NSStackView::new(mtm);
     line.setOrientation(NSUserInterfaceLayoutOrientation::Horizontal);
     line.setSpacing(GAP);
+    let is_question = row.style == Style::Title && row.is_roomy;
     // What stands beside a sentence is in the middle of it.
     line.setAlignment(
-        match row.wraps && row.controls.is_empty() && !row.is_roomy || row.dated.is_some() {
+        match row.wraps && row.controls.is_empty() && !row.is_roomy || row.dated.is_some() || is_question {
             true => NSLayoutAttribute::Top,
             false => NSLayoutAttribute::CenterY,
         },
     );
-    let [over, under] = match row.style {
-        Style::Body if row.wraps => [LIFT; 2],
-        Style::Title if row.is_roomy => [0.0, NEARER],
-        _ => [0.0; 2],
+    let lift = match row.style {
+        Style::Body if row.wraps => LIFT,
+        _ if is_question => QUESTION,
+        _ => 0.0,
     };
     line.setEdgeInsets(NSEdgeInsets {
-        top: over,
+        top: lift,
         left: match row.splits {
             true => 0.0,
             false => room.pad + if row.is_under { IN } else { 0.0 },
         },
-        bottom: under,
+        bottom: lift,
         right: match is_way_on(row) || is_head(row) || row.is_foot {
             true => 0.0,
             false if row.is_part => room.pad - OUT,

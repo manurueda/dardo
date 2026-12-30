@@ -182,6 +182,8 @@ pub fn the_cards_change_places_and_the_keyboard_does_not(mtm: MainThreadMarker) 
         let cards = all.filter(|view| view.downcast_ref::<NSButton>().is_some());
         cards.map(|card| place(&card)).collect::<Vec<_>>()
     };
+    let question = place(&look::saying(&show("en", At::Where), "Where are you using Dardo?"));
+    assert!((49.0..=50.0).contains(&question[1]), "{question:?}");
     let there = |left: f64| [left, 98.0, 248.0, 317.0];
     assert_eq!(cards("en"), [there(20.0), there(280.0)]);
     assert_eq!(cards("ar"), [there(280.0), there(20.0)]);
