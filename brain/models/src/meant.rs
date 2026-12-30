@@ -40,6 +40,13 @@ const MONEY: &[&str] = &[
     "billing_not_configured",
     "exceeded_current_quota",
     "arrearage",
+    // ByteDance and Alibaba: a debt, and what they gave to try them.
+    "overdue",
+    "free trial quota",
+    "free allocated quota",
+    "free tier of the model",
+    // Sarvam, of a seat with a budget of its own.
+    "budget_exhausted",
     "spend limit",
     "spend_limit",
     "spending limit",
@@ -56,6 +63,12 @@ const MODEL: &[&str] = &[
     "invalid model",
     "invalid_model",
     "no such model",
+    // They have it, and not for this user: Alibaba, MiniMax, Perplexity and Z.ai.
+    "access to model denied",
+    "model access denied",
+    "plan not support model",
+    "requires usage tier",
+    "not yet include access",
     "not a valid model",
     "deploymentnotfound",
     "no endpoints found",
@@ -65,6 +78,8 @@ const IS_NOT_THERE: &[&str] = &[
     "does not exist",
     "is not found",
     "not have access",
+    "no access to",
+    "not support this model",
     "n't have access",
     "is not supported when",
 ];
@@ -75,6 +90,12 @@ const ROOM: &[&str] = &[
     "context_size",
     "context window",
     "prompt is too long",
+    // Z.ai, Kimi, Alibaba and ByteDance.
+    "prompt too long",
+    "token length too long",
+    "model token limit",
+    "range of input length",
+    "exceed max message tokens",
     "maximum prompt length",
     "max_prompt_tokens",
     "input token count",
@@ -99,10 +120,38 @@ const LIMIT: &[&str] = &[
     "resource_exhausted",
     "too many requests",
 ];
-const BUSY: &[&str] = &["overloaded", "server_error", "server error", "internal error"];
+const BUSY: &[&str] = &[
+    "overloaded",
+    "server_error",
+    "server error",
+    "internal error",
+    // Grok, Reka, MiniMax and ByteDance.
+    "at capacity",
+    "at_capacity",
+    "under high load",
+    "server overload",
+];
+/// Words that mean something else elsewhere: Alibaba writes OpenAI's for no money
+/// beside these when too much came at once, and Interfaze beside a wrong key.
+const FIRST: &[(&str, Meant)] = &[
+    ("allocated quota exceeded", Meant::Limit),
+    ("api key provided is not valid", Meant::Key),
+];
 
 /// They read what stands in a question, and on the screen, before a model does.
-const RULES: &[&str] = &["usage guidelines", "usage policy", "usage policies"];
+const RULES: &[&str] = &[
+    "usage guidelines",
+    "usage policy",
+    "usage policies",
+    "content policy",
+    "content_policy",
+    // Kimi, Alibaba, Z.ai, ByteDance and MiniMax. Never "sensitive" alone: names of models are.
+    "high risk",
+    "inappropriate content",
+    "sensitive content",
+    "sensitive information",
+    "new_sensitive",
+];
 
 /// Whether they do not answer to that. Another question may be all right.
 pub fn is_against_their_rules(said: &str) -> bool {
@@ -120,27 +169,30 @@ impl Meant {
         if takes_no_pictures(&said) {
             return Some(Meant::Pictures);
         }
+        if let Some((_, meant)) = FIRST.iter().find(|(words, _)| said.contains(words)) {
+            return Some(*meant);
+        }
         if names(ROOM) {
             return Some(Meant::Room);
         }
         if names(MONEY) {
             return Some(Meant::Money);
         }
-        if names(MODEL) || is_about_a_model && names(IS_NOT_THERE) {
+        // Kimi and Perplexity: the key is good, and it may not use that one.
+        let is_not_for_it = code == Some(403) && said.contains("not allow");
+        if names(MODEL) || is_about_a_model && (names(IS_NOT_THERE) || is_not_for_it) {
             return Some(Meant::Model);
         }
         if names(KEY) {
             return Some(Meant::Key);
         }
-        // Theirs is used up, and not what this user may have of it.
-        if said.contains("at capacity") {
+        // Theirs is used up, and not what this user may have of it. Some say it with the
+        // word for a limit.
+        if names(BUSY) {
             return Some(Meant::Busy);
         }
         if names(LIMIT) {
             return Some(Meant::Limit);
-        }
-        if names(BUSY) {
-            return Some(Meant::Busy);
         }
         match code? {
             401 => Some(Meant::Key),
@@ -197,7 +249,9 @@ fn takes_no_pictures(said: &str) -> bool {
         "at most 0 ",
         "unknown variant",
     ];
-    about_pictures && names(&none) || said.contains("content must be a string")
+    // Alibaba's says nothing of a picture.
+    let of_a_part = ["content must be a string", "unexpected item type in content"];
+    about_pictures && names(&none) || names(&of_a_part)
 }
 
 #[cfg(test)]
