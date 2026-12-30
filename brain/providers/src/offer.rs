@@ -163,6 +163,8 @@ impl Found {
             Err(NoList::Nobody) => Some(provider.away(&self.address)),
             Err(NoList::Key { was_sent: true, .. }) => Some(provider.bad_key()),
             Err(NoList::Key { was_sent: false, .. }) => Some(provider.no_key(choose_in)),
+            // Their list too waits until they have read their model.
+            Err(NoList::Status(503)) => Some(Trouble::Busy { of: provider.name }),
             // Somebody is there, and some have no list.
             Err(NoList::Status(_) | NoList::Other) => None,
         }
