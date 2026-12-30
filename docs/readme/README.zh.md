@@ -112,9 +112,9 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/window-dark.webp"><img src="../../assets/readme/zh/window-light.webp" alt="它的窗口，停在“你可以说什么”这一页：左边是页面列表，右边一格一格的，是可以说的话，每格都有一个例子" width="830"></picture>
 
-点菜单里的**设置**就能打开它。你可以说的话都在里面，很多句旁边还有按钮，点一下就能试。它对你的了解、每个新版本带来了什么，还有你让它做过的每一件事，一步一步，也都在里面。
+点菜单里的**查看选项**就能打开它。你可以说的话都在里面，很多句旁边还有按钮，点一下就能试。它对你的了解、每个新版本带来了什么，还有你让它做过的每一件事，一步一步，也都在里面。
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="它的菜单：现在的状态，旁边是关掉麦克风的按键和开关；哪里出了错；设置；Claude 和 token 用了多少；退出" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/word-dark.webp"><img src="../../assets/readme/zh/word-light.webp" alt="一个词就够了" width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="它的菜单：现在的状态，旁边是关掉麦克风的按键和开关；哪里出了错；Claude 用了多少、什么时候重新计算；今天读了多少、写了多少；查看选项；退出" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/word-dark.webp"><img src="../../assets/readme/zh/word-light.webp" alt="一个词就够了" width="410"></picture>
 
 点菜单栏里的箭头，就能看到它现在的状态、哪里出了错、今天用了多少。顶上的开关可以关掉它的麦克风，按两下 Control 也行。它正在做的事不受影响。
 
@@ -238,7 +238,7 @@ rm -rf ~/Library/Application\ Support/Dardo ~/.dardo ~/.config/dardo
 <details>
 <summary>怎么换别的模型</summary>
 
-打开**设置**，在**通用**的最上面点选谁来思考。还缺什么，比如密钥或地址，会出现在下面。
+点菜单里的**查看选项**，在**通用**的最上面点选谁来思考。还缺什么，比如密钥或地址，会出现在下面。
 
 也可以在终端里输入下面几行（这里以 OpenAI 为例），再重新启动 Dardo：
 

@@ -408,7 +408,7 @@ go to your AI
 More: how you cancel, how it points, its menu and your own shortcuts
 
 ## panel.shows
-Its menu: how it is, with the keys and the switch that mute it, what did not work, Settings, how much of Claude and how many tokens it has used, and Quit
+Its menu: how it is, with the keys and the switch that mute it, what did not work, how much of Claude is used and when that renews, what was read and written today, See options, and Quit
 
 ## panel.text
 Click the arrow in the menu bar. You see how it is, what went wrong, and what it has used today. The switch at the top mutes it, and so does Control twice. What it is doing goes on.
@@ -420,7 +420,7 @@ Everything it can do,<br>ready to try.
 Its window, open at what you can say: a list of pages at the left, and at the right tiles with what you can say, each with an example
 
 ## window.text
-**Settings** in the menu opens it. What you can say is in there, and many of those have a button to try them. There is also what it knows about you, what each new version brought, and all that you asked for, step by step.
+**See options** in the menu opens it. What you can say is in there, and many of those have a button to try them. There is also what it knows about you, what each new version brought, and all that you asked for, step by step.
 
 ## compare.title
 Dardo, Skydive and the others
@@ -645,7 +645,7 @@ Claude Code with Sonnet 5.6 does the thinking, and Cohere Transcribe Nano writes
 How to use another model
 
 ## models.file
-Open **Settings**, and press who thinks at the top of **General**. What is missing comes below, such as a key or an address.
+Press **See options** in the menu, and who thinks at the top of **General**. What is missing comes below, such as a key or an address.
 
 Or type this in a terminal, here for OpenAI, and start Dardo again:
 

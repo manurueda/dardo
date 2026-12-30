@@ -408,7 +408,7 @@ van a tu IA
 Más: cómo cancelas, cómo señala, su menú y tus propios atajos
 
 ## panel.shows
-Su menú: cómo está, con las teclas y el interruptor que lo silencian, lo que ha salido mal, los ajustes, cuánto ha gastado de Claude y en tokens, y salir
+Su menú: cómo está, con las teclas y el interruptor que lo silencian, lo que ha salido mal, cuánto va gastado de Claude y cuándo se renueva, lo que se ha leído y escrito hoy, ver opciones y salir
 
 ## panel.text
 Haz clic en la flecha de la barra de menús. Ves cómo está, qué ha salido mal y cuánto ha gastado hoy. El interruptor de arriba lo silencia, y Control dos veces también. Lo que está haciendo sigue.
@@ -420,7 +420,7 @@ Todo lo que sabe hacer,<br>listo para probar.
 Su ventana, abierta en lo que le puedes decir: a la izquierda una lista de páginas, y a la derecha, en cuadros, lo que le puedes decir, cada cosa con un ejemplo
 
 ## window.text
-Se abre con **Ajustes**, en el menú. Ahí está lo que puedes decirle, y muchas frases tienen un botón para probarlas. También está lo que sabe de ti, lo que trajo cada versión y todo lo que le has pedido, paso a paso.
+Se abre con **Ver opciones**, en el menú. Ahí está lo que puedes decirle, y muchas frases tienen un botón para probarlas. También está lo que sabe de ti, lo que trajo cada versión y todo lo que le has pedido, paso a paso.
 
 ## compare.title
 Dardo, Skydive y los demás
@@ -645,7 +645,7 @@ Claude Code con Sonnet 5.6 piensa, y Cohere Transcribe Nano escribe lo que dices
 Cómo usar otro modelo
 
 ## models.file
-Abre **Ajustes** y pulsa quién piensa, arriba en **General**. Lo que falte sale debajo, como una clave o una dirección.
+Pulsa **Ver opciones** en el menú, y quién piensa arriba en **General**. Lo que falte sale debajo, como una clave o una dirección.
 
 O escribe esto en un terminal, aquí para OpenAI, y arranca Dardo de nuevo:
 

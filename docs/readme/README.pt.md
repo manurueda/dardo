@@ -112,9 +112,9 @@ Ele entende 14 idiomas. “Abre o Notas”, “rola para baixo” e “aperta Sa
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/pt/window-dark.webp"><img src="../../assets/readme/pt/window-light.webp" alt="A janela dele, aberta no que você pode dizer: à esquerda uma lista de páginas, e à direita quadros com o que você pode dizer, cada um com um exemplo" width="830"></picture>
 
-Para abrir esta janela, clique em **Ajustes** no menu. Ali está o que você pode dizer, e muitas das frases têm um botão para testar. Também estão lá o que ele sabe sobre você, o que cada versão nova trouxe e tudo o que você pediu, passo a passo.
+Para abrir esta janela, clique em **Ver opções** no menu. Ali está o que você pode dizer, e muitas das frases têm um botão para testar. Também estão lá o que ele sabe sobre você, o que cada versão nova trouxe e tudo o que você pediu, passo a passo.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="O menu dele: como ele está, com as teclas e o interruptor que desligam o microfone, o que deu errado, Settings, quanto ele usou do Claude e em tokens, e Quit" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/pt/word-dark.webp"><img src="../../assets/readme/pt/word-light.webp" alt="Uma palavra basta." width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="O menu dele: como ele está, com as teclas e o interruptor que desligam o microfone, o que deu errado, quanto foi usado do Claude e quando renova, o que foi lido e escrito hoje, See options e Quit" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/pt/word-dark.webp"><img src="../../assets/readme/pt/word-light.webp" alt="Uma palavra basta." width="410"></picture>
 
 Clique na seta da barra de menus. Você vê como ele está, o que deu errado e quanto ele usou hoje. O interruptor no alto desliga o microfone dele, e Control duas vezes também. O que ele está fazendo continua.
 
@@ -238,7 +238,7 @@ Quem pensa é o Claude Code com o Sonnet 5.6, e o Cohere Transcribe Nano escreve
 <details>
 <summary>Como usar outro modelo</summary>
 
-Abra **Ajustes** e escolha quem pensa, no alto de **Geral**. O que faltar aparece embaixo, como uma chave ou um endereço.
+Clique em **Ver opções** no menu e escolha quem pensa, no alto de **Geral**. O que faltar aparece embaixo, como uma chave ou um endereço.
 
 Ou digite isto em um terminal, aqui para a OpenAI, e abra o Dardo de novo:
 

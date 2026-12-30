@@ -32,8 +32,8 @@ What the [README](../README.md) has no room for. How to install Dardo is there, 
 | have its windows in another language | **Language**, under **General**. Until you choose, they are as your Mac is. If it is one of the [fourteen](#in-fourteen-languages), Dardo expects you to speak it, too |
 | see its arrow only when it has something to say | Turn off **Show the arrow beside my mouse** there |
 | leave it out of your screenshots | Turn off **Show Dardo in screenshots and recordings** there |
-| see how much of your Claude plan is used | Turn on **Show my Claude usage in the menu bar** there. The number beside the icon is of the limit that ends first, of the week or of five hours. Rest the pointer on it, and it says which one that is and until when |
-| see which of your Claude accounts pays | Open the menu: its address is under the tokens of today. Sign in to Claude Code with another one, and once that one is there, it pays for what you ask next |
+| see how much of your Claude plan is used | Turn on **Show my Claude usage in the menu bar** there. The number beside the icon is of the limit that ends first, of the week or of five hours. Rest the pointer on it, and it says which one that is and until when. The menu shows it on a bar, with when it renews |
+| see which of your Claude accounts pays | Open the menu: its address is beside the sign of Claude. Sign in to Claude Code with another one, and once that one is there, it pays for what you ask next |
 | have no updates | Write `updates = false` in `~/.config/dardo/config.toml` |
 | see, change or delete one thing that it knows | Open it under **What it knows**, in its window, or ask: “what do you know about Marta?” |
 | delete all that it knows about you | **Delete all**, at the bottom of the history. Your list, **My words** and your shortcuts stay: you wrote those, and you take them away where they are |

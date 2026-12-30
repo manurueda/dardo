@@ -408,7 +408,7 @@ gehen an deine KI
 Mehr: wie du ihn stoppst, wie er dir etwas zeigt, sein Menü und deine eigenen Kurzbefehle
 
 ## panel.shows
-Das Menü von Dardo: wie es ihm geht, mit den Tasten und dem Schalter für sein Mikrofon, was schiefgegangen ist, Settings, wie viel er von Claude und an Tokens verbraucht hat, und Quit
+Das Menü von Dardo: wie es ihm geht, mit den Tasten und dem Schalter für sein Mikrofon, was schiefgegangen ist, wie viel von Claude verbraucht ist und wann es sich erneuert, was heute gelesen und geschrieben wurde, See options und Quit
 
 ## panel.text
 Klick auf den Pfeil in der Menüleiste. Da steht, wie es ihm geht, was schiefgegangen ist und was er heute verbraucht hat. Der Schalter oben macht sein Mikrofon aus, zweimal Control auch. Was er gerade tut, läuft weiter.
@@ -420,7 +420,7 @@ Alles, was Dardo kann,<br>zum Ausprobieren.
 Das Fenster von Dardo, geöffnet bei dem, was du sagen kannst: links eine Liste der Seiten, rechts Kacheln mit dem, worum du ihn bitten kannst, jede mit einem Beispiel
 
 ## window.text
-Das Fenster öffnest du im Menü mit **Einstellungen**. Darin steht, was du sagen kannst, vieles davon mit einem Knopf zum Ausprobieren. Auch was er über dich weiß, findest du da, was jede neue Version gebracht hat und alles, worum du gebeten hast, Schritt für Schritt.
+Das Fenster öffnest du im Menü mit **Optionen ansehen**. Darin steht, was du sagen kannst, vieles davon mit einem Knopf zum Ausprobieren. Auch was er über dich weiß, findest du da, was jede neue Version gebracht hat und alles, worum du gebeten hast, Schritt für Schritt.
 
 ## compare.title
 Dardo, Skydive und die anderen
@@ -645,7 +645,7 @@ Das Denken übernimmt Claude Code mit Sonnet 5.6, und Cohere Transcribe Nano sch
 So nimmst du ein anderes Modell
 
 ## models.file
-Öffne die **Einstellungen** und klick auf der Seite **Allgemein** ganz oben an, wer denken soll. Was noch fehlt, kommt darunter, zum Beispiel ein Schlüssel oder eine Adresse.
+Klick im Menü auf **Optionen ansehen** und dann auf der Seite **Allgemein** ganz oben an, wer denken soll. Was noch fehlt, kommt darunter, zum Beispiel ein Schlüssel oder eine Adresse.
 
 Oder tipp das hier in ein Terminal, in diesem Beispiel für OpenAI, und starte Dardo danach neu:
 

@@ -112,9 +112,9 @@ Capisce 14 lingue. «Apri Note», «scorri giù» e «premi Salva» funzionano s
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/window-dark.webp"><img src="../../assets/readme/it/window-light.webp" alt="La sua finestra, aperta su quello che puoi dirgli: a sinistra un elenco di pagine, a destra dei riquadri con quello che puoi dirgli, ognuno con un esempio" width="830"></picture>
 
-Questa finestra si apre con **Impostazioni**, nel menu. Ci trovi quello che puoi dirgli, spesso con un pulsante per provare. Ci sono anche quello che sa di te, le novità di ogni versione e tutto quello che hai chiesto, passo per passo.
+Questa finestra si apre con **Vedi opzioni**, nel menu. Ci trovi quello che puoi dirgli, spesso con un pulsante per provare. Ci sono anche quello che sa di te, le novità di ogni versione e tutto quello che hai chiesto, passo per passo.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Il suo menu: come sta, con i tasti e l’interruttore che gli spengono il microfono, che cosa è andato storto, Settings (impostazioni), quanto ha consumato di Claude e in token, e Quit (esci)" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/word-dark.webp"><img src="../../assets/readme/it/word-light.webp" alt="Basta una parola." width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Il suo menu: come sta, con i tasti e l’interruttore che gli spengono il microfono, che cosa è andato storto, quanto è stato usato di Claude e quando si rinnova, che cosa è stato letto e scritto oggi, See options (vedi opzioni) e Quit (esci)" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/it/word-dark.webp"><img src="../../assets/readme/it/word-light.webp" alt="Basta una parola." width="410"></picture>
 
 Clicca sulla freccia nella barra dei menu. Vedi come sta, che cosa è andato storto e quanto ha consumato oggi. L’interruttore in alto gli spegne il microfono, e Ctrl premuto due volte fa lo stesso. Quello che sta facendo va avanti.
 
@@ -238,7 +238,7 @@ A pensare è Claude Code con Sonnet 5.6, e a scrivere quello che dici, sul tuo M
 <details>
 <summary>Come usare un altro modello</summary>
 
-Apri **Impostazioni** e scegli chi pensa, in alto in **Generali**. Quello che manca compare sotto, per esempio una chiave o un indirizzo.
+Premi **Vedi opzioni** nel menu e scegli chi pensa, in alto in **Generali**. Quello che manca compare sotto, per esempio una chiave o un indirizzo.
 
 Oppure scrivi questo in un terminale, qui per OpenAI, e riavvia Dardo:
 

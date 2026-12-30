@@ -112,9 +112,9 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/window-dark.webp"><img src="../../assets/readme/ko/window-light.webp" alt="Dardo의 창. 할 수 있는 말을 모은 페이지가 열려 있어요. 왼쪽에는 페이지 목록, 오른쪽에는 할 수 있는 말이 타일로 놓여 있고, 타일마다 예가 하나씩 있어요" width="830"></picture>
 
-메뉴의 **설정**을 누르면 열려요. 할 수 있는 말이 거기 다 있고, 바로 해 볼 수 있게 버튼이 달린 것도 많아요. Dardo가 여러분에 대해 아는 것과 새 버전마다 달라진 점도 거기 있고, 지금까지 부탁한 일은 한 단계씩 되짚어 볼 수 있어요.
+메뉴의 **옵션 보기**를 누르면 열려요. 할 수 있는 말이 거기 다 있고, 바로 해 볼 수 있게 버튼이 달린 것도 많아요. Dardo가 여러분에 대해 아는 것과 새 버전마다 달라진 점도 거기 있고, 지금까지 부탁한 일은 한 단계씩 되짚어 볼 수 있어요.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Dardo의 메뉴. 지금 상태, 음소거하는 키와 스위치, 잘 안 된 일, 설정, Claude와 토큰 사용량, 종료" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/word-dark.webp"><img src="../../assets/readme/ko/word-light.webp" alt="한마디면 돼요." width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Dardo의 메뉴. 지금 상태, 음소거하는 키와 스위치, 잘 안 된 일, Claude 사용량과 초기화되는 때, 오늘 읽고 쓴 양, 옵션 보기, 종료" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ko/word-dark.webp"><img src="../../assets/readme/ko/word-light.webp" alt="한마디면 돼요." width="410"></picture>
 
 메뉴 막대의 화살표를 클릭하세요. 지금 상태, 잘 안 된 일, 오늘 쓴 양이 보여요. 위쪽 스위치로 마이크를 음소거할 수 있고, Control 키를 두 번 눌러도 돼요. 하던 일은 계속해요.
 
@@ -238,7 +238,7 @@ Claude Code에 Dardo를 추가했다면 `claude mcp remove dardo --scope user`�
 <details>
 <summary>다른 모델을 쓰려면</summary>
 
-**설정**을 열고, **일반** 맨 위에서 누가 생각할지 골라 누르세요. API 키나 주소처럼 빠진 게 있으면 그 아래에 나와요.
+메뉴의 **옵션 보기**를 누르고, **일반** 맨 위에서 누가 생각할지 골라 누르세요. API 키나 주소처럼 빠진 게 있으면 그 아래에 나와요.
 
 아니면 터미널에 이렇게 입력하고(OpenAI를 쓰는 예예요), Dardo를 다시 시작하세요.
 

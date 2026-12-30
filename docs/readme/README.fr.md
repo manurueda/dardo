@@ -112,9 +112,9 @@ Il comprend 14 langues. « Ouvre Notes », « descends » et « appuie
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/fr/window-dark.webp"><img src="../../assets/readme/fr/window-light.webp" alt="Sa fenêtre, ouverte sur ce que vous pouvez lui dire : à gauche une liste de pages, à droite des cases avec ce que vous pouvez dire, chacune avec un exemple" width="830"></picture>
 
-Cette fenêtre s’ouvre avec **Réglages**, dans le menu. Vous y trouvez ce que vous pouvez lui dire, souvent avec un bouton pour essayer. Il y a aussi ce qu’il sait de vous, ce que chaque nouvelle version a apporté et tout ce que vous avez demandé, étape par étape.
+Cette fenêtre s’ouvre avec **Voir les options**, dans le menu. Vous y trouvez ce que vous pouvez lui dire, souvent avec un bouton pour essayer. Il y a aussi ce qu’il sait de vous, ce que chaque nouvelle version a apporté et tout ce que vous avez demandé, étape par étape.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Son menu : son état, avec les touches et l’interrupteur qui coupent son micro, ce qui n’a pas marché, Settings (réglages), ce qu’il a consommé de Claude et en tokens, et Quit (quitter)" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/fr/word-dark.webp"><img src="../../assets/readme/fr/word-light.webp" alt="Un mot suffit." width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Son menu : son état, avec les touches et l’interrupteur qui coupent son micro, ce qui n’a pas marché, ce qui est consommé de Claude et quand cela se renouvelle, ce qui a été lu et écrit aujourd’hui, See options (voir les options) et Quit (quitter)" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/fr/word-dark.webp"><img src="../../assets/readme/fr/word-light.webp" alt="Un mot suffit." width="410"></picture>
 
 Cliquez sur la flèche dans la barre des menus. Vous voyez son état, ce qui n’a pas marché et ce qu’il a consommé aujourd’hui. L’interrupteur du haut coupe son micro, et la touche Contrôle aussi, si vous appuyez deux fois. Ce qu’il est en train de faire continue.
 
@@ -238,7 +238,7 @@ C’est Claude Code, avec Sonnet 5.6, qui réfléchit, et Cohere Transcribe Nano
 <details>
 <summary>Comment utiliser un autre modèle</summary>
 
-Ouvrez **Réglages** et choisissez qui réfléchit, en haut de **Général**. Ce qui manque s’affiche en dessous, par exemple une clé ou une adresse.
+Cliquez sur **Voir les options** dans le menu et choisissez qui réfléchit, en haut de **Général**. Ce qui manque s’affiche en dessous, par exemple une clé ou une adresse.
 
 Ou tapez ceci dans un terminal, ici pour OpenAI, et relancez Dardo :
 
