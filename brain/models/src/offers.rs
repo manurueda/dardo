@@ -6,7 +6,7 @@ use std::time::Duration;
 use dardo_http::{Http, HttpError, Problem, json_body};
 use dardo_kernel::Config;
 use dardo_kernel::config::is_loopback_url;
-use dardo_providers::{Found, NoList, Offered, Provider, Speaks, bare_model, find};
+use dardo_providers::{At, Found, NoList, Offered, Provider, Speaks, bare_model, find};
 use serde_json::Value;
 use tokio::time::Instant;
 
@@ -17,6 +17,29 @@ use crate::meant::Meant;
 /// One on this computer answers at once, unless it is loading a model.
 const HERE: Duration = Duration::from_secs(2);
 const ELSEWHERE: Duration = Duration::from_secs(10);
+
+/// Each is a word in the name of a model that hears, speaks, draws or sorts, and with
+/// which nobody can talk in writing.
+const WRITES_NOTHING: &[&str] = &[
+    "asr",
+    "audio",
+    "babbage",
+    "dall",
+    "davinci",
+    "diffusion",
+    "embed",
+    "embedding",
+    "embeddings",
+    "image",
+    "live",
+    "moderation",
+    "realtime",
+    "reranker",
+    "sora",
+    "transcribe",
+    "tts",
+    "whisper",
+];
 
 pub async fn look_at_ollama(config: &Config, http: &Http) -> Found {
     look(find("ollama").expect("it is in the table"), config, http).await
@@ -219,9 +242,11 @@ impl<'a> Words<'a> {
 /// Whether one can hold a conversation with it. A server of the user's may list others, too,
 /// which embed, judge or hear.
 fn talks(provider: &Provider, words: &Words, model: &Value) -> bool {
-    let writes_nothing = ["embedding", "embeddings", "decision"]
-        .iter()
-        .any(|kind| is_a(model, kind));
+    let embeds = is_a(model, "embedding") || is_a(model, "embeddings");
+    if embeds || !writes(provider, model) {
+        return false;
+    }
+    let writes_nothing = is_a(model, "decision");
     // oMLX and Xinference have a type for each, and these two write.
     let is_else = model["model_type"].is_string() && !is_a(model, "vlm") && !is_a(model, "llm");
     match (provider.speaks, model["capabilities"].as_array()) {
@@ -229,6 +254,28 @@ fn talks(provider: &Provider, words: &Words, model: &Value) -> bool {
         (Speaks::Ollama, Some(can)) => can.iter().any(|word| word == "completion"),
         _ => !words.say_what_it_is() || !writes_nothing && !is_else,
     }
+}
+
+/// Whether text comes out of it. Where a service does not say what does, its name tells:
+/// `text-embedding-3-small`. A model on a computer of theirs may have any name.
+fn writes(provider: &Provider, model: &Value) -> bool {
+    let lists = [
+        &model["output_modalities"],
+        &model["architecture"]["output_modalities"],
+        &model["modalities"]["output"],
+    ];
+    let mut lists = lists.into_iter().filter_map(Value::as_array);
+    if let Some(kinds) = lists.find(|kinds| !kinds.is_empty()) {
+        return has_kind(kinds, "text");
+    }
+    let name = id_of(model).unwrap_or_default().to_lowercase();
+    let mut words = name.split(|c: char| !c.is_alphanumeric());
+    !matches!(provider.at, At::Web(_)) || !words.any(|word| WRITES_NOTHING.contains(&word))
+}
+
+/// Vultr has an object for each: `{"type": "image", …}`.
+fn has_kind(kinds: &[Value], kind: &str) -> bool {
+    kinds.iter().any(|it| it == kind || it["type"] == kind)
 }
 
 /// By a word for each thing that it can, or for what it is. A yes counts before a no: a `vlm`
@@ -277,7 +324,7 @@ fn sees(model: &Value) -> Option<bool> {
     ];
     let flag = flags.into_iter().find_map(Value::as_bool);
     let reads = || lists.into_iter().find_map(Value::as_array);
-    flag.or_else(|| Some(reads()?.iter().any(|kind| kind == "image")))
+    flag.or_else(|| Some(has_kind(reads()?, "image")))
 }
 
 #[cfg(test)]
@@ -631,10 +678,22 @@ mod tests {
                 &[("stays", None)],
             ),
             // On the web such a list says other things.
+            ("groq", OF_THE_WEB, &[("sees", yes), ("unknown", None)]),
+            // Nobody says there what comes out of them.
             (
-                "groq",
-                OF_THE_WEB,
-                &[("sees", yes), ("unknown", None), ("embeds", None)],
+                "openai",
+                r#"{"data": [
+                    {"id": "gpt-6-luna"},
+                    {"id": "gpt-image-2.6-flare"},
+                    {"id": "text-embedding-3-small"}]}"#,
+                &[("gpt-6-luna", None)],
+            ),
+            (
+                "vultr",
+                r#"{"data": [
+                    {"id": "sees", "input_modalities": [{"type": "image"}], "output_modalities": [{"type": "text"}]},
+                    {"id": "sings", "input_modalities": [{"type": "text"}], "output_modalities": [{"type": "audio"}]}]}"#,
+                &[("sees", yes)],
             ),
         ] {
             let found = listed(find(id).unwrap(), "", &serde_json::from_str(said).unwrap());
@@ -659,11 +718,7 @@ mod tests {
             {"id": "judges", "model_type": "reranker"}]}"#;
         let nobody_sees = r#"{"data": [{"id": "a", "type": "llm"}, {"id": "b", "model_type": "chat"}]}"#;
         for (address, said, expected) in [
-            (
-                web,
-                OF_THE_WEB,
-                &[("sees", yes), ("unknown", None), ("embeds", None)][..],
-            ),
+            (web, OF_THE_WEB, &[("sees", yes), ("unknown", None)][..]),
             (here, OF_THE_WEB, &[("sees", yes)]),
             (web, words, &[("sees", yes), ("reads", no), ("unknown", None)]),
             (here, words, &[]),
