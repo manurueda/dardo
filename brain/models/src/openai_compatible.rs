@@ -899,14 +899,16 @@ mod tests {
                     C:\\models\\Qwen3VL-4B-Instruct-Q4_K_M.gguf google_gemma-4-E4B-it-Q4_K_M.gguf \
                     Qwen_Qwen3-VL-4B-Instruct-Q4_K_M.gguf Qwen/Qwen4-35B-A3B qwen4-max step-3.7-flash \
                     stepfun/step-3.7-flash tencent/hy4-flash xiaomi/mimo-v2.6-flash inclusionai/ling-3.2-flash \
-                    LiquidAI/LFM2.5-VL-3B lfm3-vl-2b";
+                    LiquidAI/LFM2.5-VL-3B lfm3-vl-2b qwen-3-vl-235b:latest qwen35-397b-a17b google-gemma-4-31b-it \
+                    accounts/fireworks/models/qwen3p7-plus e2ee-qwen3-vl-30b-a3b-p nvidia/nemotron-3.5-super-vl:free \
+                    nvidia-nemotron-3-5-super-vl-120b-a12b";
         for model in grid.split_whitespace() {
             assert_eq!(space_of(model), Space::Norm1000, "{model}");
         }
         let pixels = "qwen2.5vl:7b qwen3:4b qwen3.50-fake qwen40 holo1.5:7b holonet gemma3:4b openai/gpt-5 \
                       qwen3.5/other C:\\qwen3.5\\other.gguf qwen3-8b qwen3-80b seedream-5-0-260128 \
                       bytedance-seed/ui-tars-1.5-7b kimi-k3.2-flash glm-5.3-flash glm-4.5-air \
-                      MiniMax-M3.1-Flash minimax-m3-1-flash";
+                      MiniMax-M3.1-Flash minimax-m3-1-flash qwen-2.5-vl qwen25-vl-72b-instruct";
         for model in pixels.split_whitespace() {
             assert_eq!(space_of(model), Space::Pixels, "{model}");
         }
