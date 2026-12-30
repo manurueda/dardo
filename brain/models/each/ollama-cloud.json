@@ -4,7 +4,7 @@
     "https://github.com/ollama/ollama/blob/main/openai/openai.go",
     "https://docs.ollama.com/cloud",
     "https://docs.ollama.com/api/errors",
-    "https://ollama.com/v1/models"
+    "https://ollama.com/api/tags"
   ],
   "address": "https://ollama.com/v1",
   "model": "gemma4:31b",
@@ -40,12 +40,14 @@
   "tokens": { "read": 1200, "wrote": 40 },
   "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
   "list": {
-    "path": "/v1/models",
-    "body": { "object": "list", "data": [
-      { "id": "gemma4:31b", "object": "model", "created": 1775149200, "owned_by": "ollama" },
-      { "id": "kimi-k3", "object": "model", "created": 1775149200, "owned_by": "ollama" }
+    "path": "/api/tags",
+    "body": { "models": [
+      { "name": "glm-5.2", "model": "glm-5.2", "modified_at": "2026-04-02T09:00:00-08:00", "size": 0, "digest": "221b330d11a8", "details": { "parent_model": "", "format": "", "family": "", "families": null, "parameter_size": "", "quantization_level": "" }, "capabilities": ["thinking", "completion", "tools"] },
+      { "name": "gemma4:31b", "model": "gemma4:31b", "modified_at": "2026-04-02T09:00:00-08:00", "size": 0, "digest": "221b330d11a8", "details": { "parent_model": "", "format": "", "family": "", "families": null, "parameter_size": "", "quantization_level": "" }, "capabilities": ["completion", "thinking", "tools", "vision"] },
+      { "name": "clef:27b", "model": "clef:27b", "modified_at": "2026-04-02T09:00:00-08:00", "size": 0, "digest": "221b330d11a8", "details": { "parent_model": "", "format": "", "family": "", "families": null, "parameter_size": "", "quantization_level": "" }, "capabilities": ["decision", "vision"] }
     ] },
-    "offers": ["gemma4:31b", "kimi-k3"]
+    "offers": ["gemma4:31b"],
+    "leaves_out": ["glm-5.2", "clef:27b"]
   },
   "refuses": [
     {
@@ -68,7 +70,7 @@
     }
   ],
   "not_found": [
-    "which models see: this list has only names",
-    "whether an invented key can be told from a good one by the list: it is open to everybody"
+    "whether an invented key can be told from a good one by the list: it is open to everybody",
+    "which of its models a free account may ask: the list does not say it, and the refusal does"
   ]
 }
