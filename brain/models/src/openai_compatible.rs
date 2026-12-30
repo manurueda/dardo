@@ -89,8 +89,11 @@ impl OpenAiCompatible {
                     event => event?,
                 };
                 has_begun = true;
-                if !event["error"].is_null() {
-                    Err(self.refused(&event["error"]))?;
+                // The second one is Groq's, for why it stopped early.
+                for error in [&event["error"], &event["x_groq"]["error"]] {
+                    if !error.is_null() {
+                        Err(self.refused(error))?;
+                    }
                 }
                 // MiniMax says it here, with a number of its own, and that of HTTP is 200.
                 let inner = &event["base_resp"];
