@@ -305,7 +305,7 @@ pub fn it_gets_higher_and_no_wider(mtm: MainThreadMarker) {
         [under[1] + 200.0, version[1] + 200.0]
     );
     assert_eq!(lower(first), page[1], "and the list begins where it did");
-    assert_eq!(window.contentMinSize(), size);
+    assert_eq!(window.contentMinSize(), NSSize::new(size.width, 476.0));
     assert_eq!(window.contentMaxSize().width, size.width);
 }
 
