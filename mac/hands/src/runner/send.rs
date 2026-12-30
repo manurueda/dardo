@@ -122,7 +122,13 @@ impl Runner {
             return ticket.holds();
         };
         let desk = &*self.desk;
-        let clicked = || desk.clicked(at).map(|window| window.pid);
+        // What takes a picture of the screen follows a drag, and answers nobody.
+        let asks = self.asks.map(|asks| asks.program);
+        let clicked = || {
+            desk.clicked(at)
+                .map(|window| window.pid)
+                .filter(|app| asks != Some(*app))
+        };
         let pace = self.pace.get_or_insert_with(|| Pace::of(to, clicked));
         pace.wait(desk, ticket)
     }

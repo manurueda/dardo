@@ -136,8 +136,6 @@ pub(super) struct Setting {
     pub look: Look,
     /// What is around the words of the user and of the agent is in this language.
     pub shown_in: Option<Written>,
-    /// Whoever takes a picture of the screen has them in it.
-    pub in_screenshots: bool,
     /// The main one first.
     pub displays: Rc<[Display]>,
     /// For a test: they are made, and never shown.
@@ -201,7 +199,7 @@ impl Window {
                 | NSWindowCollectionBehavior::FullScreenAuxiliary
                 | NSWindowCollectionBehavior::IgnoresCycle,
         );
-        show_to_others(&panel, setting.in_screenshots);
+        show_to_others(&panel, setting.own.are_in_pictures());
         panel.setHasShadow(false);
         // The agent asks accessibility of Dardo's own windows too, and
         // hears nothing of the ones with this name.

@@ -44,6 +44,7 @@ use dardo_system::{Desk, Handle, OwnWindows, Point, Process, Window};
 use dardo_undo::Taken;
 
 use self::bar::Seen;
+use self::copies::Asks;
 use self::theirs::WorksIn;
 use self::to_see::Left;
 pub use self::to_see::ToSee;
@@ -129,6 +130,7 @@ pub struct Runner {
     written: u32,
     /// For the next line only.
     keeping: Option<Keeping>,
+    asks: Option<Asks>,
     /// What is kept of the lines. `None`: it is at work.
     keeper: Option<Keeper>,
     /// How many lines changed something, and are not kept.
@@ -164,6 +166,7 @@ impl Runner {
             before_reading: None,
             written: 0,
             keeping: None,
+            asks: None,
             keeper: Some(Keeper::default()),
             unkept: 0,
             is_early: false,

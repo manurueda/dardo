@@ -63,3 +63,7 @@ harness = false
 [[test]]
 name = "behind"
 harness = false
+
+[[test]]
+name = "clean_shot"
+harness = false

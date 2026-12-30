@@ -15,13 +15,19 @@ use crate::process::Process;
 pub const MENU_BAR: i64 = 24;
 const ICON: i64 = 25;
 /// `kCGPopUpMenuWindowLevel`, of a menu that is open.
-const MENU: i64 = 101;
+pub const MENU: i64 = 101;
 /// Where the box under the icon of Dardo is: over the windows of all apps.
 pub const MENU_BOX: i64 = 3;
 pub(crate) const WINDOW_SERVER: &str = "Window Server";
 /// The lowest layer of what Dardo shows over the whole screen: what was drawn,
 /// an answer, the companion.
 pub const OVERLAY: i64 = 997;
+
+/// Of the windows of Dardo on that layer: it shows them over the screen for the user, or
+/// AppKit does so by itself. The others are like those of any app, a menu or an icon.
+pub(crate) fn is_over_the_screen(layer: i64) -> bool {
+    ![0, MENU_BOX, ICON, MENU].contains(&layer)
+}
 
 /// Everything here is as it is at that moment, from any thread.
 pub trait Desk: Send + Sync {
@@ -113,7 +119,7 @@ impl Window {
     /// all of what is cut and for the user alone. No layer is promised for it, so it is each one that
     /// neither a window of Dardo has nor a menu.
     pub fn is_our_tip(&self) -> bool {
-        self.is_ours() && ![0, MENU_BOX, ICON, MENU].contains(&self.layer)
+        self.is_ours() && is_over_the_screen(self.layer)
     }
 
     /// The box under the icon of Dardo. It closes as soon as it has lost the

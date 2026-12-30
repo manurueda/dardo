@@ -8,6 +8,7 @@ fn main() {
     main_thread::another_thread_asks(mtm);
     main_thread::dardo_tells_of_its_own_windows();
     main_thread::while_it_is_busy_nobody_waits_for_long();
+    main_thread::for_a_while_others_find_nothing_that_it_shows_over_the_screen(mtm);
     println!("what runs on the main thread: ok");
 }
 
@@ -23,11 +24,13 @@ mod main_thread {
 
     use dardo_system::testing::FakeElement;
     use dardo_system::{
-        Attribute, Desk, Element, Handle, Mac, OVERLAY_ID, Ours, PRIVATE_ID, Point, Rect, Unanswered, ask_on_main,
-        spawn_on_main,
+        Attribute, Desk, Element, Handle, Mac, OVERLAY, OVERLAY_ID, Ours, OwnWindows, PRIVATE_ID, Point, Rect,
+        Unanswered, ask_on_main, show_to_others, spawn_on_main, step_aside,
     };
-    use objc2::MainThreadMarker;
+    use objc2::{MainThreadMarker, MainThreadOnly};
+    use objc2_app_kit::{NSApplication, NSBackingStoreType, NSWindow, NSWindowSharingType, NSWindowStyleMask};
     use objc2_core_foundation::{CFRunLoop, kCFRunLoopDefaultMode};
+    use objc2_foundation::{NSPoint, NSRect, NSSize};
     use tokio::sync::mpsc::unbounded_channel;
 
     const LONG: Duration = Duration::from_secs(5);
@@ -230,5 +233,57 @@ mod main_thread {
         let me = std::process::id() as i32;
         thread::spawn(move || Mac.elements(me).text("AXRole")).join().unwrap();
         assert!(began.elapsed() >= Duration::from_secs(1), "it waited for this thread");
+    }
+
+    /// None of them is ever shown.
+    pub fn for_a_while_others_find_nothing_that_it_shows_over_the_screen(mtm: MainThreadMarker) {
+        NSApplication::sharedApplication(mtm);
+        let place = NSRect::new(NSPoint::ZERO, NSSize::new(20.0, 20.0));
+        let windows = [0, OVERLAY, OVERLAY, OVERLAY + 3].map(|layer| {
+            // SAFETY: it belongs to whoever holds it, also when it is closed.
+            let window = unsafe {
+                let window = NSWindow::initWithContentRect_styleMask_backing_defer(
+                    NSWindow::alloc(mtm),
+                    place,
+                    NSWindowStyleMask::Borderless,
+                    NSBackingStoreType::Buffered,
+                    false,
+                );
+                window.setReleasedWhenClosed(false);
+                window
+            };
+            window.setLevel(layer as isize);
+            window
+        });
+        let are_found = || {
+            let is_found = |window: &NSWindow| window.sharingType() != NSWindowSharingType::None;
+            windows.each_ref().map(|window| is_found(window))
+        };
+        // What was asked of this thread before that is done then.
+        let goes_on = || beside(|| ask_on_main(LONG, |_| ()));
+        let own = OwnWindows::default();
+        own.draw_on([windows[1].windowNumber() as u32]);
+        let steps_aside = || {
+            let own = own.clone();
+            beside(move || step_aside(&own))
+        };
+        assert_eq!(are_found(), [true; 4]);
+
+        let aside = steps_aside();
+        // Its settings, and what the agent drew, are in every picture. A ring and the companion are not.
+        assert_eq!(are_found(), [true, true, false, false]);
+        assert!(!own.are_in_pictures(), "nor is what comes up now");
+        drop(aside);
+        goes_on();
+        assert_eq!(are_found(), [true; 4]);
+        assert!(own.are_in_pictures());
+
+        // Whoever wants to hide them hides them afterwards, too.
+        own.show_to_others(false);
+        windows[1..].iter().for_each(|window| show_to_others(window, false));
+        drop(steps_aside());
+        goes_on();
+        assert_eq!(are_found(), [true, false, false, false]);
+        windows.iter().for_each(|window| window.close());
     }
 }

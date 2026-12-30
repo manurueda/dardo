@@ -3,10 +3,12 @@
 #[cfg(target_os = "macos")]
 mod this_mac;
 
+use std::any::Any;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::Receiver;
 
 use dardo_lines::itself::Part;
+use dardo_system::OwnWindows;
 
 use crate::order::Refusal;
 use crate::places::Place;
@@ -68,6 +70,12 @@ pub trait Workspace {
     fn copy(&self, png: &[u8]) -> bool;
     /// Another number each time that something else is in it.
     fn clipboard(&self) -> isize;
-    /// macOS takes a picture of the screen right now, for a file: the program that does it ends with that.
-    fn takes_a_picture(&self) -> bool;
+    /// The programs with which macOS takes a picture of the screen right now, or films it. One that takes
+    /// a picture ends with that, and before it may wait for somebody to choose what of the screen.
+    fn take_the_screen(&self) -> Vec<i32>;
+    /// The bar of ⇧⌘5 is there, where somebody chooses.
+    fn has_the_bar(&self) -> bool;
+    /// What Dardo shows over the screen is in no picture that macOS takes, until what comes back is
+    /// dropped. The user sees it all the while.
+    fn steps_aside(&self, own: &OwnWindows) -> Box<dyn Any>;
 }
