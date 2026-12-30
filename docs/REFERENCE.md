@@ -427,7 +427,7 @@ so, and in every other case Dardo asks first:
   project, a group, a GPT or a Gem that somebody made and the page behind a shared link ask, and so does a chat
   with ChatGPT or Grok that goes on, because its address does not say who else reads it. A chat of yours with
   Claude or Gemini that you have shared by a link looks like any other, so there it does not ask: who has the link
-  reads what stood there when you shared it, and anything later only once you update the link.
+  reads what stood there when you shared it, and with Claude also what came later once you update the link.
 - In the box is what Dardo wrote and nothing else: no text that was there before, no file, nobody called into
   the chat, and no button that Dardo does not know. It knows them by their names in English, and those of
   ChatGPT and Gemini in Spanish too. It knows too little yet of the page of Copilot, and of that of Grok once
