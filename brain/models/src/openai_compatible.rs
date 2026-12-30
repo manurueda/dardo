@@ -307,27 +307,29 @@ impl<'a> ChatMessage<'a> {
 
 /// Models that point on the grid whoever serves them. Their makers say so of
 /// Gemini, Gemma 4, Qwen3-VL, Qwen3.5 to 3.8, Holo3 and 4, which are made from
-/// those, Meta's Muse, ByteDance's Seed, a GLM with a V, MiniMax-M3 and Liquid's
-/// LFM. Whoever tried it says so of Qwen4, Step 3.7, Hy4, `MiMo` and Ling. DeepSeek's
-/// lands on the target there, and often misses when it is asked for pixels; no two
-/// write its name alike. Pixels, as their makers ask them: Qwen2.5-VL, Kimi,
-/// GLM-5.3 and MiniMax-M3.1.
+/// those, Meta's Muse, ByteDance's Seed, a GLM with a V, MiniMax-M3, Liquid's LFM
+/// and Nemotron 3.5. Whoever tried it says so of Qwen4, Step 3.7, Hy4, `MiMo` and
+/// Ling. DeepSeek's lands on the target there, and often misses when it is asked for
+/// pixels; no two write its name alike. Pixels, as their makers ask them: Qwen2.5-VL,
+/// Kimi, GLM-5.3 and MiniMax-M3.1.
 pub fn space_of(model: &str) -> Space {
     static ON_GRID: LazyLock<Regex> = LazyLock::new(|| {
         let families = [
-            r"qwen3-?vl",
-            r"qwen-?3[.-]?[5-8]",
+            // Fireworks writes 3p7 for 3.7.
+            r"qwen-?3-?vl",
+            r"qwen-?3[.p-]?[5-8]",
             r"qwen-?4",
             r"gemma-?4",
             r"holo-?[34](\.\d+)?",
             r"muse-[a-z]+",
             r"seed",
-            r"glm-?(4[.-][156]|5)v",
-            r"lfm-?(2\.5|3)-(vl|omni)",
-            r"step-?3[.-]7",
+            r"glm-?(4[.p-][156]|5)v",
+            r"lfm-?(2[.p-]5|3)-(vl|omni)",
+            r"step-?3[.p-]7",
             r"hy-?4",
-            r"mimo-v2[.-][56]",
-            r"ling-?3[.-][02]",
+            r"mimo-v2[.p-][56]",
+            r"ling-?3[.p-][02]",
+            r"nemotron-?3[.p-]5-super-vl",
         ]
         .join("|");
         // In front may stand a folder, the maker, or the maker and `_`.
