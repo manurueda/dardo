@@ -200,8 +200,9 @@ const ROOM: &[&str] = &[
     "context limit",
     "input tokens exceed",
     "`max_new_tokens` must be",
-    // LiteRT-LM, behind whatever else it says of it.
+    // LiteRT-LM, behind whatever else it says of it, and MLX-VLM.
     "contextlimitreached",
+    "max_kv_size",
 ];
 const KEY: &[&str] = &[
     "incorrect api key",
