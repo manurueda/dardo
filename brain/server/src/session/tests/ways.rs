@@ -113,7 +113,7 @@ async fn a_press_brings_no_leave_but_that_of_their_own_words() {
 /// Neither a press nor its words pay, whatever stands on it: only their "yes, pay" does.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn nobody_pays_with_a_button() {
-    let ways = "\"or: Otra tarjeta: Hazlo con la otra tarjeta\"";
+    let ways = "\"or: Otra tarjeta: Busca la factura y págala con la otra tarjeta\"";
     for is_pressed in [true, false] {
         let (world, _) = gives_up("paga la factura", ways, &[CLICKS, "DONE Pagado."]).await;
         shows(&world, "Pagar 41,20 €");
@@ -200,7 +200,7 @@ async fn dardo_knows_what_helps_when_no_model_answers() {
         assert_eq!(says(&world), buttons);
         let another = buttons.iter().position(|says| *says == "Otra IA").unwrap();
         world.presses(another).await;
-        assert_eq!(world.app.lines(), ["open \"Dardo settings\""]);
+        assert_eq!(world.app.lines(), ["open \"ajustes de Dardo\""]);
     }
 }
 
