@@ -987,14 +987,8 @@ impl Turns<'_> {
             _ if one_yes.is_out() => Turned::Done,
             // Nothing went out, and that may be because it is so. They hear it now, and not at the next turn.
             Some(Ending::Done) if one.message().is_some() && one.wish.then.is_none() && one.wish.is.is_some() => {
-                let is_for_this_time = place.client.noes() != noes;
-                match self.looks(one).await {
-                    // It did not go, whatever the model says of it, and they count on it.
-                    Turned::NotYet(_) | Turned::Unseen if !is_for_this_time => Turned::Nothing,
-                    came => came,
-                }
+                self.looks(one).await
             }
-            Some(Ending::Done) if one.message().is_some() && place.client.noes() == noes => Turned::Nothing,
             Some(Ending::Done) => Turned::Done,
             // They asked for something else in the middle of it. They count on this one and see nothing of it, so they hear.
             Some(Ending::MadeRoom) if one.message().is_some() || one.wish.then.is_some() => {
