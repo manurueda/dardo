@@ -191,6 +191,7 @@ fn main() {
     for (name, is_down) in [("box-key-near", false), ("box-key-down", true)] {
         for language in Written::all().filter(is_asked).filter(|_| is_wanted(name)) {
             let view = samples::shown_in(language, &paid(both.clone()));
+            own.clock.language = view.shown_in;
             let windows = Windows::new(act.clone(), Rc::new(|| {}), mtm);
             windows.show(Shown::Box.content(&view, &own), true);
             let panel = OffScreen::instead_of(windows.menu_box.open(None, display), mtm);
