@@ -749,11 +749,11 @@ fn words_of(clause: &str) -> Vec<(usize, String)> {
     words
 }
 
-fn is_han_or_kana(c: char) -> bool {
+pub(crate) fn is_han_or_kana(c: char) -> bool {
     ('\u{2e80}'..='\u{9fff}').contains(&c)
 }
 
-fn is_hangul(c: char) -> bool {
+pub(crate) fn is_hangul(c: char) -> bool {
     ('\u{ac00}'..='\u{d7a3}').contains(&c)
 }
 

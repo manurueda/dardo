@@ -1327,8 +1327,10 @@ impl Gate {
         };
         let asks = &texts.asks;
         let hides = line.hidden().is_some();
-        let words = line.in_words();
-        let words = if by_itself { words } else { asks.asked(&words) };
+        let words = match by_itself {
+            true => line.in_few_words(),
+            false => asks.asked(&line.in_words()),
+        };
         let words = match &verdict.unwanted {
             Some(no) => asks.heard(&texts.writing.quoted(&no.said), &words),
             None => words,
