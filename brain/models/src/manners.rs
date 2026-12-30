@@ -179,9 +179,16 @@ impl Manners {
         if takes.keeps && has(&self.keeps) {
             return Some(Takes { keeps: false, ..takes });
         }
-        // OpenAI names the value and not the field: "Unsupported value: 'none'".
-        let about_thinking =
-            names(&["thinking", "reasoning", "effort", "unsupported value"]) || has(&self.ways.get(takes.way)?.fields);
+        // OpenAI names the value and not the field: "Unsupported value: 'none'". The last one is
+        // all that Lyceum says of an effort that a model does not take.
+        const ABOUT_THINKING: [&str; 5] = [
+            "thinking",
+            "reasoning",
+            "effort",
+            "unsupported value",
+            "inference request rejected",
+        ];
+        let about_thinking = names(&ABOUT_THINKING) || has(&self.ways.get(takes.way)?.fields);
         let way = takes.way + 1;
         (about_thinking && way < self.ways.len()).then_some(Takes { way, ..takes })
     }
@@ -283,6 +290,12 @@ mod tests {
                 next,
             ),
             ("Extra inputs are not permitted, field: 'reasoning_effort'", next),
+            // Lyceum names nothing, and OVHcloud the field with what it is of.
+            ("inference request rejected", next),
+            (
+                "feature 'reasoning_effort for this model' is not currently supported",
+                next,
+            ),
         ] {
             assert_eq!(manners.after(takes, SENT, &refused(said)), Some(instead), "{said}");
         }
