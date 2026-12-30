@@ -143,15 +143,22 @@ mod tests {
     }
 
     #[test]
-    fn a_failure_is_a_title_and_a_list() {
-        let tried = ["Open **Audio**: gone", "Load *it* again"].map(String::from);
-        let failed = Drawing::failure("I could **not** copy it.", &tried);
-        assert_eq!(
-            failed.words,
-            "## I could not copy it.\n- Open Audio: gone\n- Load it again"
-        );
+    fn no_word_of_a_failure_stands_out() {
+        let failed = Drawing::failure("## I could **not** copy it.", vec![]);
+        assert_eq!(failed.words, "I could not copy it.");
         assert!(failed.is_answer() && !failed.keep);
-        assert_eq!(Drawing::failure("No network.", &[]).words, "## No network.");
+    }
+
+    #[test]
+    fn a_card_is_there_once() {
+        let [gone, locked] = ["It is gone.", "It is **locked**."].map(|what| Drawing::failure(what, vec![]));
+        let [one, another] = ["answer \"It is gone.\"", "answer \"It is late.\""].map(read);
+        assert!(another.takes_place_of(&one), "they read the last answer");
+        assert!(!another.takes_place_of(&gone) && !gone.takes_place_of(&one));
+        assert!(!locked.takes_place_of(&gone), "nobody has read the first one yet");
+        assert!(gone.takes_place_of(&Drawing::failure("**It** is gone.", vec![])));
+        let circle = read("circle 100 100 20");
+        assert!(!circle.takes_place_of(&circle));
     }
 
     #[test]

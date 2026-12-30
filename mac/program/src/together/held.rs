@@ -11,7 +11,7 @@ use super::world::{NOTE, World, lines};
 const BUTTON: &str = "Delete account";
 const NEXT: &str = "Pasa al siguiente campo.";
 
-fn holds(ask_first: bool) -> Settings {
+pub(super) fn holds(ask_first: bool) -> Settings {
     let mut settings = Settings {
         ask_first,
         ..Settings::default()

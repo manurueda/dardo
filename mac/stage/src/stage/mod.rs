@@ -747,7 +747,12 @@ impl Stage {
                 self.change(|scene| scene.point(*on, now));
                 None
             }
-            Touch::Stop | Touch::Copy(_) | Touch::Report(_) | Touch::SignIn | Touch::Agree(_) => None,
+            // The page has all of that. What else did not work they may not have read yet.
+            Touch::Report(says) => {
+                self.board.drop_failure(says);
+                None
+            }
+            Touch::Stop | Touch::Copy(_) | Touch::SignIn | Touch::Agree(_) => None,
             // The app knows what comes of it, and says when the cards go.
             Touch::GoesOn(_) | Touch::OpenSettings => None,
         };

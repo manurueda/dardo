@@ -52,8 +52,6 @@ impl App {
             return self.show.stage.say(says.nothing_failed, now());
         };
         self.ports.mac.browse(&report.page(&self.setup().lines()));
-        // The card has said what is on that page.
-        self.show.stage.user_begins();
         self.show.stage.say(says.read_the_report, now());
     }
 

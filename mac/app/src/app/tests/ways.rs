@@ -67,10 +67,11 @@ async fn each_card_reports_what_it_is_about() {
     world.fails_with("It is gone.", json!([])).await;
     world.fails_with(LOCKED, proposed()).await;
     world.touch(Touch::Report("It is gone.".into())).await;
-    assert_eq!(title(&world).as_deref(), Some("It is gone."));
-    world.fails_with("It is gone.", json!([])).await;
+    assert_eq!(title(&world).as_deref(), Some("It is gone."), "not the last one");
+    assert_eq!(world.cards().len(), 1, "nobody has read the other one yet");
     world.touch(Touch::Report(LOCKED.into())).await;
-    assert_eq!(title(&world).as_deref(), Some(LOCKED), "the one of before");
+    assert_eq!(title(&world).as_deref(), Some(LOCKED));
+    assert!(world.cards().is_empty());
 }
 
 /// The words of a model say nothing of it, and to repeat it would not help.

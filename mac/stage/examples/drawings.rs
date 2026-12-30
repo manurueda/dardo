@@ -1400,8 +1400,11 @@ mod pictures {
         }
         for (code, story) in &FAILED_ELSEWHERE {
             let scenes = Scenes {
+                area: tall,
+                pointer: READ,
+                companion: false,
                 shown_in: Written::of(code),
-                ..read(&[], tall)
+                ..told(&[])
             };
             scenes.paint(Path::new(&folder), story)?;
         }
