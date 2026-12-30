@@ -32,6 +32,7 @@ pub const KNOB: f64 = 40.0;
 const FAR: f64 = 100.0;
 const SAID: &str = "said.txt";
 const ASKS: &str = "asks-for-the-front";
+const SAVED: &str = "untitled.txt";
 const LIVES: Duration = Duration::from_secs(300);
 const REGISTER: &str = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework\
                         /Support/lsregister";
@@ -120,6 +121,15 @@ impl Chat {
         fs::remove_file(self.0.join("Applications").join(SAID)).ok()
     }
 
+    /// Nothing has been done in it yet, and nothing was kept.
+    pub fn begins_anew(&self) {
+        self.ends();
+        for name in [SAID, ASKS, SAVED] {
+            // It may not have come to that.
+            let _ = fs::remove_file(self.0.join("Applications").join(name));
+        }
+    }
+
     /// The next time it asks for the front when it opens, as many apps do.
     pub fn asks_for_the_front(&self) {
         self.ends();
@@ -150,7 +160,7 @@ impl Chat {
     }
 
     pub fn saved(&self) -> Option<String> {
-        fs::read_to_string(self.0.join("Applications/untitled.txt")).ok()
+        fs::read_to_string(self.0.join("Applications").join(SAVED)).ok()
     }
 }
 

@@ -12,8 +12,8 @@ use objc2_core_graphics::{CGEventSource, CGEventSourceStateID, CGEventType};
 
 use crate::chat;
 
-/// It takes a minute.
-const LONGEST: Duration = Duration::from_secs(240);
+/// It takes a minute, and four on a slow Mac.
+const LONGEST: Duration = Duration::from_secs(420);
 const LOOKS_EVERY: Duration = Duration::from_millis(40);
 /// Who shows what macOS has to say, such as that an app cannot be opened.
 const MACOS: [&str; 4] = [

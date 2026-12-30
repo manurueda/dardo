@@ -1,5 +1,7 @@
 //! What the lines of a turn did.
 
+use std::time::Duration;
+
 use dardo_lines::{Command, Verb};
 
 use crate::obstacles::{Came, Obstacle};
@@ -20,6 +22,8 @@ pub struct Turned {
     pub(super) obstacle: Option<Obstacle>,
     /// A line that changes something ran.
     pub acted: bool,
+    /// All of its waits.
+    pub waited: Duration,
     /// Some line was not refused.
     pub ran: bool,
     pub inspected: bool,
