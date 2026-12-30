@@ -177,6 +177,8 @@ struct Ears {
     heard: Cell<[f64; 2]>,
     /// How many seconds ago the last of this kind was, as the keyboard and the mouse know it.
     ago: Cell<fn(CGEventType) -> f64>,
+    /// The modifiers that are down now, whoever heard of it.
+    down: Cell<fn() -> u64>,
     /// Whether macOS lets nobody hear the keys now.
     are_kept: Cell<fn() -> bool>,
     /// How many it has counted so far.
@@ -206,6 +208,10 @@ impl Ears {
             ago: Cell::new(|kind| {
                 let hands = CGEventSourceStateID::HIDSystemState;
                 CGEventSource::seconds_since_last_event_type(hands, kind)
+            }),
+            down: Cell::new(|| {
+                let all = CGEventSourceStateID::CombinedSessionState;
+                CGEventSource::flags_state(all).0 & MODIFIERS
             }),
             are_kept: Cell::new(|| Mac.types_in_secret()),
             count: Cell::new(|| {
@@ -284,6 +290,7 @@ impl Ears {
     }
 
     fn hear(&self, kind: CGEventType, event: &CGEvent) {
+        let at = self.since.elapsed().as_secs_f64();
         if matches!(
             kind,
             CGEventType::TapDisabledByTimeout | CGEventType::TapDisabledByUserInput
@@ -292,9 +299,9 @@ impl Ears {
             if let Some(port) = self.port.get() {
                 CGEvent::tap_enable(port, true);
             }
-            return;
+            // What they let go of meanwhile nobody has told, and the microphone would stay open.
+            return self.tell_of_keys(Touch::Modifiers(self.down.get()()), at);
         }
-        let at = self.since.elapsed().as_secs_f64();
         let mut heard = self.heard.get();
         for (_, last) in KEPT.iter().zip(&mut heard).filter(|(kept, _)| **kept == kind) {
             *last = at;
@@ -326,16 +333,18 @@ impl Ears {
             Verdict::Interrupt => Some(Takeover::Interrupt),
             Verdict::StopAll => Some(Takeover::StopAll),
         };
+        for told in escape.into_iter().chain(takeover) {
+            let _ = self.told.send(told);
+        }
+        self.tell_of_keys(touch, at);
+    }
+
+    /// Of all that they talk with.
+    fn tell_of_keys(&self, touch: Touch, at: f64) {
         let control = self.control.borrow_mut().observe(touch, at).map(Takeover::Control);
         let held = self.held(touch, at).map(Takeover::Held);
         let modifiers = self.modifiers(touch).iter().copied().map(Takeover::Modifiers);
-        for told in escape
-            .into_iter()
-            .chain(takeover)
-            .chain(control)
-            .chain(held)
-            .chain(modifiers)
-        {
+        for told in control.into_iter().chain(held).chain(modifiers) {
             let _ = self.told.send(told);
         }
     }
@@ -792,6 +801,22 @@ mod tests {
         assert_eq!(comes(&mut takeovers, 6), None, "before anybody hears of it");
         hold(&ears, CGEventFlags(0));
         assert!(takeovers.try_recv().is_err());
+        ears.close();
+    }
+
+    #[test]
+    fn who_lets_go_while_the_tap_is_off_is_told_of_too() {
+        let (ears, mut takeovers) = that_wait();
+        let is_off = |down: fn() -> u64| {
+            ears.down.set(down);
+            ears.hear(CGEventType::TapDisabledByTimeout, &key(59));
+        };
+        hold(&ears, CGEventFlags::MaskControl);
+        assert_eq!(comes(&mut takeovers, 100), Some(Takeover::Held(Twice::Down)));
+        is_off(|| CGEventFlags::MaskControl.0);
+        assert_eq!(comes(&mut takeovers, 6), None, "they still hold it");
+        is_off(|| 0);
+        assert_eq!(takeovers.try_recv(), Ok(Takeover::Held(Twice::Up)));
         ears.close();
     }
 
