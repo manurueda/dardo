@@ -23,7 +23,7 @@ fn main() {
     use dardo_protocol::{Label, Mode};
     use dardo_ui::testing::host::Display;
     use dardo_ui::testing::{
-        Act, OffScreen, Own, Refused, Shown, Which, Whole, Window, Windows, choosing, in_the_menu_bar, samples,
+        Act, At, OffScreen, Own, Refused, Shown, Which, Whole, Window, Windows, choosing, in_the_menu_bar, samples,
     };
     use objc2::MainThreadMarker;
     use objc2::rc::Retained;
@@ -469,6 +469,11 @@ fn main() {
     let wants = |name: &str| samples::wants(name, &new);
     let mut installs = wants("Claude Code");
     samples::general(&new, &installs).press("Install Claude Code", &mut installs);
+    let at_the_key = Own {
+        at: Some(At::Key),
+        ..samples::own()
+    };
+    let around_people = samples::with(samples::new_here(), |settings| settings.use_it(true));
     for (name, view, own) in [
         ("nobody", new.clone(), samples::own()),
         ("wants-claude", new.clone(), wants("Claude Code")),
@@ -483,7 +488,10 @@ fn main() {
             samples::lacking("claude-code", sign_in, false, samples::ready()),
             samples::own(),
         ),
+        ("where", samples::new_here(), samples::own()),
+        ("key", samples::new_here(), at_the_key),
         ("asks", samples::installed(), samples::own()),
+        ("asks-around", around_people, samples::own()),
         ("allowing", samples::allowing(), samples::own()),
         ("refused", samples::refused(), samples::own()),
         ("stale", samples::stale(), samples::own()),

@@ -180,7 +180,7 @@ pub fn draw(place: &Place, whole: NSRect, state: State) {
         upright(picture, || {
             let [across, down] = LID;
             let around = area(x + across - DART / 2.0, y + down - DART / 2.0, DART, DART);
-            dart::draw_on_dark(around, DART, 1.0);
+            dart::draw_on_a_picture(around, DART);
         });
     });
     let touched = match state {

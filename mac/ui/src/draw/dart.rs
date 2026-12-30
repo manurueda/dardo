@@ -5,7 +5,7 @@ use objc2::rc::Retained;
 use objc2_app_kit::{NSAffineTransformNSAppKitAdditions, NSBezierPath};
 use objc2_foundation::{NSAffineTransform, NSRect};
 
-use super::look::{self, FAILS, KNOB, RIM, SOLID, Shade, both};
+use super::look::{self, BLACK, FAILS, KNOB, RIM, SOLID, Shade, WHITE, both};
 use super::shapes::{self, blend, capsule, faded, fill, glowing, rim};
 use super::symbols::{put, symbol};
 use crate::page::Light;
@@ -20,8 +20,11 @@ const NO_INTERNET: (&str, f64) = ("wifi.slash", 0.35);
 /// How much light there is around it at most, and how far that reaches on a dark ground.
 const BRIGHT: f64 = 0.9;
 const REACH: f64 = 0.7;
-/// How wide its edge is while it is hollow, in the room that it is drawn in.
-const EDGE: f64 = 2.4;
+/// How wide its edge is while it is hollow, and on a picture, in the room that it is drawn in.
+const HOLLOW: f64 = 2.4;
+const THIN: f64 = 0.75;
+/// The shadow on a picture: how much of it, how soft, and how far down. As over the screen.
+const SHADOW: [f64; 3] = [0.34, 5.0, 1.5];
 
 /// In the middle of an area, so large. It points up to the left from whichever side one reads.
 pub fn draw(area: NSRect, side: f64, light: Light) {
@@ -57,32 +60,56 @@ fn no_internet(dart: NSRect, side: f64) {
 /// and in its light while it does.
 pub fn draw_on_dark(area: NSRect, side: f64, hears: f64) {
     let place = square(area, side);
-    let paths = [dart::edge(EDGE), dart::dart(), dart::needle()];
-    let [edge, dart, needle] = paths.map(|path| placed(&NSBezierPath::bezierPathWithCGPath(&path), place, dart::SIDE));
+    let [edge, dart, needle] = parts(HOLLOW, place);
+    let colours = brand::LIGHT.map(both);
     upright(place, || {
         faded(1.0 - hears, || blend(&edge, &brand::DEEP.map(both), DOWN));
         faded(hears, || {
-            shine(&dart, &needle, &brand::LIGHT.map(both), BRIGHT, REACH * side)
+            glowing(colours[2].faded(BRIGHT), REACH * side, 0.0, || fill(&dart, colours[2]));
+            blend(&dart, &colours, DOWN);
+            pierce(&needle, &colours);
         });
     });
 }
 
+/// The same on a picture, full and as it is over the screen of a Mac: with a thin edge of light, and with its shadow.
+pub fn draw_on_a_picture(area: NSRect, side: f64) {
+    let place = square(area, side);
+    let [edge, dart, needle] = parts(THIN, place);
+    let colours = brand::LIGHT.map(both);
+    let [share, blur, down] = SHADOW;
+    let one = side / dart::SIDE;
+    upright(place, || {
+        glowing(BLACK.faded(share), blur * one, down * one, || fill(&dart, colours[2]));
+        blend(&dart, &colours, DOWN);
+        fill(&edge, WHITE.faded(0.55));
+        pierce(&needle, &colours);
+    });
+}
+
+/// Its edge, itself and its light. `wide`: the edge, in the room that it is drawn in.
+fn parts(wide: f64, place: NSRect) -> [Retained<NSBezierPath>; 3] {
+    let paths = [dart::edge(wide), dart::dart(), dart::needle()];
+    paths.map(|path| placed(&NSBezierPath::bezierPathWithCGPath(&path), place, dart::SIDE))
+}
+
 /// `glow`: how far its light reaches.
 fn lit(dart: &NSBezierPath, needle: &NSBezierPath, light: Light, glow: f64) {
+    let colours = look::light(light);
     let share = match light {
         Light::Usual | Light::Waits | Light::Failed | Light::Offline => 0.45,
         Light::Bright => BRIGHT,
         Light::Off => 0.0,
     };
-    shine(dart, needle, &look::light(light), share, glow);
-}
-
-/// `share`: how much there is of its light, which reaches as far as `glow`.
-fn shine(dart: &NSBezierPath, needle: &NSBezierPath, colours: &[Shade; 5], share: f64, glow: f64) {
     if glow > 0.0 && share > 0.0 {
         glowing(colours[2].faded(share), glow, 0.0, || fill(dart, colours[2]));
     }
-    blend(dart, colours, DOWN);
+    blend(dart, &colours, DOWN);
+    pierce(needle, &colours);
+}
+
+/// The line of light through it.
+fn pierce(needle: &NSBezierPath, colours: &[Shade; 5]) {
     let ray: [Shade; 5] = [KNOB, KNOB, KNOB, colours[1], colours[3].faded(0.3)];
     blend(needle, &ray, DOWN);
 }

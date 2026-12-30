@@ -7,7 +7,9 @@ use dardo_language::Written;
 use dardo_ui::testing::samples::{allowing, new_here, own, with};
 use dardo_ui::testing::{At, LessonView, Own, Shown, Window, Windows};
 use objc2::MainThreadMarker;
-use objc2_app_kit::{NSAccessibility, NSButton, NSEventModifierFlags, NSEventType, NSWindowDidResignKeyNotification};
+use objc2_app_kit::{
+    NSAccessibility, NSButton, NSEventModifierFlags, NSEventType, NSView, NSWindowDidResignKeyNotification,
+};
 use objc2_foundation::NSNotificationCenter;
 
 use super::app::{ESC, event, key};
@@ -36,7 +38,7 @@ fn is_done(stage: &mut Stage, view: View) -> View {
     view
 }
 
-fn role(view: &impl NSAccessibility) -> Option<String> {
+fn role(view: &NSView) -> Option<String> {
     Some(view.accessibilityRole()?.to_string())
 }
 
@@ -44,7 +46,7 @@ pub fn somebody_new_says_where_they_use_it(mtm: MainThreadMarker) {
     let mut stage = Stage::new(new_here(), mtm);
     assert_eq!(stage.app.shown(), [Shown::Window(Window::FirstSteps)]);
     for card in [HOME, PEOPLE] {
-        assert_eq!(role(&*stage.named::<NSButton>(card)).as_deref(), Some("AXButton"));
+        assert_eq!(role(&stage.named::<NSButton>(card)).as_deref(), Some("AXButton"));
     }
     assert!(!stage.has("Allow") && !stage.has("Back"));
     stage.press(HOME);
@@ -55,7 +57,7 @@ pub fn somebody_new_says_where_they_use_it(mtm: MainThreadMarker) {
     stage.press(PEOPLE);
     let view = is_done(&mut stage, view);
     assert!(view.settings.holds_to_talk && !view.settings.live);
-    assert_eq!(role(&*stage.named::<LessonView>(KEY)).as_deref(), Some("AXImage"));
+    assert_eq!(role(&stage.named::<LessonView>(KEY)).as_deref(), Some("AXImage"));
     stage.press("Continue");
     assert!(!stage.has(KEY));
     stage.press("Allow");
@@ -176,7 +178,7 @@ pub fn the_cards_change_places_and_the_keyboard_does_not(mtm: MainThreadMarker) 
     assert_eq!(cards("en"), [there(20.0), there(280.0)]);
     assert_eq!(cards("ar"), [there(280.0), there(20.0)]);
     for code in ["en", "ar"] {
-        let lesson: objc2::rc::Retained<LessonView> = look::first(&show(code, At::Key));
+        let lesson = look::first::<LessonView>(&show(code, At::Key));
         assert_eq!(place(&lesson), [20.0, 96.0, 508.0, 297.0]);
         let blue = |across: f64| look::colour(&lesson, [across / 508.0, 130.0 / 297.0])[2];
         lesson.pass(1.0);
