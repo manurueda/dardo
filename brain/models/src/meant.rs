@@ -319,7 +319,9 @@ impl Meant {
         if names(ROOM) {
             return Some(Meant::Room);
         }
-        if names(MONEY) {
+        // StepFun, beside the word for a limit. Google says the same of a limit, with 429.
+        let is_unpaid = code == Some(402) && said.contains("check your plan and billing");
+        if names(MONEY) || is_unpaid {
             return Some(Meant::Money);
         }
         // Kimi and Perplexity: the key is good, and it may not use that one.
