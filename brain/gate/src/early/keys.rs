@@ -22,6 +22,11 @@ pub(super) const BROWSERS: &[&str] = &[
     "app.zen-browser.zen", "ai.perplexity.comet",
 ];
 
+/// `app`: its bundle id.
+pub(crate) fn is_browser(app: &str) -> bool {
+    BROWSERS.contains(&lower(app).as_str())
+}
+
 /// Terminals without keys for tabs, by their ids and by their names. Alacritty has no tabs, and the program in it gets
 /// such a key.
 const WITHOUT_TABS: [&str; 4] = ["org.alacritty", "alacritty", "co.zeit.hyper", "hyper"];

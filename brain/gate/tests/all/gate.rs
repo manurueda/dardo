@@ -17,9 +17,9 @@ use dardo_kernel::testing::ScriptedDecider;
 use dardo_kernel::{Decider, Platform};
 use dardo_language::ENGLISH;
 use dardo_lines::testing::{element, line, line_on};
-use dardo_lines::{Area, Command, Element, Hold, itself};
+use dardo_lines::{Area, Command, Element, Hold, Page, itself};
 use dardo_protocol::NotDone;
-use dardo_protocol::brain::{AxElement, Hidden};
+use dardo_protocol::brain::{AxElement, AxPage, Hidden};
 use futures_util::future::{LocalBoxFuture, join_all, ready};
 use serde_json::Value;
 
@@ -27,6 +27,7 @@ mod dont;
 mod half_said;
 mod in_doubt;
 mod money;
+mod own_ai;
 mod unnamed;
 
 /// The user at their computer.
@@ -54,6 +55,8 @@ struct User {
     /// The same whenever none of those is left, and how often somebody looked.
     shows: RefCell<Option<Vec<Element>>>,
     looks: Cell<usize>,
+    /// The page of the field that has the keys, which counts as such a look.
+    page: RefCell<Option<AxPage>>,
     /// They have not said all that they want.
     still_talks: Cell<bool>,
     /// The number of what they ask for, and whether their app can put anything back. Nobody has to
@@ -151,6 +154,12 @@ impl Confirm for User {
 
     fn stays_unsent(&self) -> LocalBoxFuture<'_, bool> {
         Box::pin(ready(self.unsent.get()))
+    }
+
+    fn is_on_page<'a>(&'a self, is_one: &'a dyn Fn(&Page) -> bool) -> LocalBoxFuture<'a, bool> {
+        self.looks.set(self.looks.get() + 1);
+        let page = self.page.borrow().clone().and_then(Page::read);
+        Box::pin(ready(page.is_some_and(|page| is_one(&page))))
     }
 
     fn silent_for(&self) -> Duration {

@@ -16,6 +16,7 @@ use crate::rules::Rules;
 use crate::typed_line::TypedLine;
 use crate::unseen::Stands;
 use crate::verdict::Verdict;
+use crate::went::{Ways, Went};
 
 /// The keys and buttons the lines of a session hold down, what they typed
 /// since the last Return, and which of them ran before the user had finished.
@@ -32,6 +33,7 @@ pub struct Keyboard {
     left: RefCell<Left>,
     draft: RefCell<Draft>,
     begun: RefCell<Begun>,
+    ways: Ways,
 }
 
 /// Commands in a text that they keep. They run once somebody runs that.
@@ -150,6 +152,16 @@ impl Keyboard {
     /// What of it could go out by a button that nobody can name.
     pub(crate) fn stands(&self) -> Stands {
         self.draft.borrow().stands
+    }
+
+    /// How far the lines of this request went from where it began.
+    pub(crate) fn went(&self, asked: &AskedFor) -> Went {
+        self.ways.of(asked)
+    }
+
+    /// The line runs. `on`: what it acts on. After `press`.
+    pub(crate) fn follow_way(&self, asked: &AskedFor, cmd: &Command, on: Option<&Element>, held: &Held) {
+        self.ways.follow(asked, Went::by(cmd, on, held));
     }
 
     /// The line that was to send what is written did not.

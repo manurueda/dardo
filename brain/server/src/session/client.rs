@@ -15,7 +15,7 @@ use dardo_instant::Last;
 use dardo_kernel::SessionClock;
 use dardo_kernel::job::{unless, wait_until};
 use dardo_kernel::shared::Shared;
-use dardo_lines::Element;
+use dardo_lines::{Element, Page};
 use dardo_live::{NOT_UNDERSTOOD, PAST_LASTS, THEIRS_LASTS};
 use dardo_planner::LineId;
 use dardo_protocol::brain::{
@@ -59,6 +59,8 @@ const AT_WORK_WITHIN: Duration = Duration::from_secs(6);
 const FITS_WITHIN: Duration = Duration::from_secs(2);
 /// How often somebody looks whether what they are to pay with is still there.
 const LOOKS_EVERY: Duration = Duration::from_secs(3);
+/// The same at the page of a field, whose browser is about to tell what was typed.
+const LOOKS_AGAIN: Duration = Duration::from_millis(100);
 /// Once it was seen that they have done what only they can, they may begin to say so for so long.
 const SAY_SO_WITHIN: Duration = Duration::from_secs(2);
 /// A message that goes out by their yes to a list waits for so long, at most, to know what they say.
@@ -853,6 +855,28 @@ impl Client {
         };
         let found = self.ask(query, within).await;
         found.is_some_and(|found| found.unsent == Some(true))
+    }
+
+    /// Whether the page of the field that has the keys is such a one, of an app that can `ax.page`. It is looked at until
+    /// it is: a browser tells late what was typed. `false`: nobody can say, or it was none by then.
+    pub async fn is_on_page(&self, is_one: &dyn Fn(&Page) -> bool, within: Duration) -> bool {
+        let looks = async {
+            loop {
+                let query = AxQuery {
+                    focus: Some(true),
+                    page: Some(true),
+                    ..AxQuery::default()
+                };
+                let Some(told) = self.ask(query, within).await.and_then(|found| found.page) else {
+                    return false;
+                };
+                if Page::read(*told).is_some_and(|page| is_one(&page)) {
+                    return true;
+                }
+                sleep(LOOKS_AGAIN).await;
+            }
+        };
+        timeout(within, looks).await.unwrap_or(false)
     }
 
     /// Why the text that a line sent last to a program in a terminal was not

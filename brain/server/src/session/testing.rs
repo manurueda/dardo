@@ -321,6 +321,8 @@ pub struct App {
     /// `menus`.
     pub cuts: Cell<&'static str>,
     pub focused: RefCell<Option<Value>>,
+    /// The page of that, one for each look at it. The last one stays.
+    pub pages: RefCell<VecDeque<Value>>,
     /// What has the keys after the next click, when that is something else.
     pub clicked: RefCell<Option<Value>>,
     /// The apps that `open` finds by their name: "Chat", or "Ghostty: com.mitchellh.ghostty" with its id.
@@ -486,8 +488,9 @@ impl App {
                 if let Some(elements) = elements {
                     let is_cut = (data[self.cuts.get()] == true).then_some(true);
                     let unsent = (data["unsent"] == true && self.has_a_box.get()).then_some(true);
+                    let page = (data["page"] == true).then(|| self.page()).flatten();
                     let told = json!({
-                        "query_id": data["query_id"], "elements": elements, "truncated": is_cut, "unsent": unsent,
+                        "query_id": data["query_id"], "elements": elements, "truncated": is_cut, "unsent": unsent, "page": page,
                     });
                     self.place.client.listed(serde_json::from_value(told).unwrap());
                 }
@@ -497,6 +500,15 @@ impl App {
                 self.place.client.confirmed(serde_json::from_value(yes).unwrap());
             }
         }
+    }
+
+    fn page(&self) -> Option<Value> {
+        let mut pages = self.pages.borrow_mut();
+        let page = pages.pop_front()?;
+        if pages.is_empty() {
+            pages.push_back(page.clone());
+        }
+        Some(page)
     }
 
     /// The one at the end of this way.
@@ -674,6 +686,7 @@ impl World {
             menus: RefCell::default(),
             cuts: Cell::default(),
             focused: RefCell::default(),
+            pages: RefCell::default(),
             clicked: RefCell::default(),
             apps: RefCell::default(),
             tells_in: Cell::default(),

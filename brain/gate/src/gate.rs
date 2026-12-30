@@ -3,6 +3,7 @@
 
 mod agreed;
 mod money;
+mod own_ai;
 
 use std::cell::RefCell;
 use std::collections::BTreeSet;
@@ -15,7 +16,7 @@ use dardo_kernel::{Decider, Frame, Platform};
 use dardo_lines::apps::is_terminal_by_name;
 use dardo_lines::keys::unside;
 use dardo_lines::repeating::Repeating;
-use dardo_lines::{Command, Element, Hold, Verb};
+use dardo_lines::{Command, Element, Hold, Page, Verb};
 use dardo_protocol::{NotDone, Payment};
 use dardo_text::tongue::Tongue;
 use futures_util::future::{LocalBoxFuture, ready};
@@ -268,6 +269,12 @@ pub trait Confirm {
         Box::pin(ready(false))
     }
 
+    /// Whether the page of the field that has the keys is such a one, now or in a moment: a browser tells late what was
+    /// typed. Without this, nobody can say.
+    fn is_on_page<'a>(&'a self, _is_one: &'a dyn Fn(&Page) -> bool) -> LocalBoxFuture<'a, bool> {
+        Box::pin(ready(false))
+    }
+
     /// What they are at themselves: the app that has the keys, and so often they were seen to type or click where Dardo
     /// works. Without this, nobody can say.
     fn at_theirs(&self) -> LocalBoxFuture<'_, (String, u32)> {
@@ -480,6 +487,7 @@ impl Gate {
             can_look: true,
         };
         let verdict = self.as_it_stands(cmd, verdict).await;
+        let verdict = self.for_an_ai(cmd, verdict).await;
         let (mut verdict, asked_for) = self.in_order(cmd, verdict);
         verdict.was_in_doubt = self.is_in_doubt();
         // What it does is known by now. Behind this it asks only whether they had said all, or have said no since.
@@ -612,6 +620,10 @@ impl Gate {
             let (held, asked) = (self.down(&BTreeSet::new()), self.user.asked_for());
             verdict.sends = self.sends(cmd, &verdict, &held, &asked);
             let on = verdict.target.as_deref();
+            // To send it leads nowhere, whichever way.
+            if !verdict.is_for_an_ai {
+                self.keyboard.follow_way(&asked, cmd, on, &held);
+            }
             let sent = (asks || asked_for) && (verdict.does_send() || may_send(cmd, on));
             self.keyboard
                 .follow_typed(cmd, on, &held, sent, asked.text(), verdict.kept);
@@ -951,7 +963,7 @@ impl Gate {
             if self.costs(cmd, &asked, &verdict, &held) {
                 return (verdict, false);
             }
-            if self.asks_to_send(cmd, &asked, does, on, &held) {
+            if !verdict.is_for_an_ai && self.asks_to_send(cmd, &asked, does, on, &held) {
                 let reason = format!("{} ({ASKS_TO_SEND})", verdict.reason);
                 return (Verdict { reason, ..verdict }, false);
             }
