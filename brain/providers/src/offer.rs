@@ -283,6 +283,7 @@ mod tests {
             })
         };
         let get = Some(format!("ollama pull {}", ollama::START));
+        let serve = Some("vllm serve <model> --host 127.0.0.1".to_owned());
         for (id, models, expected) in [
             ("vllm", Err(NoList::Nobody), Some(vllm.away("http://localhost:1/v1"))),
             ("vllm", asks(false), Some(vllm.no_key(Where::Here))),
@@ -296,13 +297,9 @@ mod tests {
             ("vllm", Err(NoList::Status(503)), Some(Trouble::Busy { of: "vLLM" })),
             // Somebody is there, and has no list.
             ("vllm", Err(NoList::Status(404)), None),
-            ("vllm", Ok(&[][..]), blind("vLLM", Some("vllm serve <model>".into()))),
+            ("vllm", Ok(&[][..]), blind("vLLM", serve.clone())),
             ("lmstudio", Ok(&[][..]), blind("LM Studio", None)),
-            (
-                "vllm",
-                Ok(&[("reads", Some(false))]),
-                blind("vLLM", Some("vllm serve <model>".into())),
-            ),
+            ("vllm", Ok(&[("reads", Some(false))]), blind("vLLM", serve)),
             ("vllm", Ok(&[("reads", Some(false)), ("who-knows", None)]), None),
             // The list of an older Ollama says nothing, and their names do.
             ("ollama", Ok(&[("llama3:8b", None)]), blind("Ollama", get.clone())),
