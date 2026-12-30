@@ -542,7 +542,7 @@ pub fn what_is_sent_is_there_to_read_again(mtm: MainThreadMarker) {
 pub fn what_went_out_is_read_in_the_settings(mtm: MainThreadMarker) {
     let mut stage = Stage::new(samples::told(), mtm);
     stage.hot_key(Key::Open);
-    stage.press("Open the settings");
+    stage.press("Settings");
     stage.press("Privacy");
     stage.wishes();
     stage.press("Send anonymous usage data");

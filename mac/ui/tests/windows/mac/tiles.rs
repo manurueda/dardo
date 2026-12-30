@@ -25,7 +25,7 @@ const PAGE: &str = "What you can say";
 fn open(mac: Mac, mtm: MainThreadMarker) -> Stage {
     let stage = Stage::on(mac, samples::ready(), mtm);
     stage.hot_key(Key::Open);
-    stage.press("Open the settings");
+    stage.press("Settings");
     stage.press(PAGE);
     stage.window().layoutIfNeeded();
     stage
