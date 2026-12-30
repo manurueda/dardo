@@ -11,7 +11,7 @@ use super::plates::{ROUND, edged};
 use super::shapes::{area, blend, capsule, fill, glowing, plate, within};
 use super::symbols::{put, symbol};
 use super::words::Setting;
-use super::{keys, marks, minds, phrase, row, signs, tile};
+use super::{before, keys, marks, minds, phrase, row, signs, tile};
 use crate::page::{Badge, How, Mark, Phrase, Sign, Style, Tile, ToPress};
 
 pub const HEIGHT: f64 = 28.0;
@@ -257,6 +257,8 @@ impl Face {
                 return NSSize::new(0.0, on.phrase.as_ref().map_or(0.0, high));
             }
             Face::Listed | Face::Tile => return tile::size(self == Face::Tile),
+            // A ring, and the name that it is as wide as is not its own.
+            Face::Back => return NSSize::new(0.0, before::BACK),
             Face::Choice | Face::Keys => GAP + OTHERS,
             Face::Page => NAMED - self.pad(),
             Face::Way => SIGN + NEAR,

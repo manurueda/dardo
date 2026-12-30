@@ -20,7 +20,7 @@ use crate::page::{Control, Do, Kind, Light, Look, Style};
 const DART: f64 = 18.0;
 const GLOW: f64 = 6.0;
 /// The ring with the way back in it.
-const BACK: f64 = 26.0;
+pub const BACK: f64 = 26.0;
 /// From the middle of the dart and from that of the ring to the name.
 const TO_THE_NAME: [f64; 2] = [19.0, 24.0];
 
