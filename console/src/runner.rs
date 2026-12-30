@@ -1,6 +1,7 @@
 //! The program: from what the user typed to the end of what they asked for.
 
 use std::env;
+use std::mem;
 use std::time::Duration;
 
 use dardo::{Settings, as_started};
@@ -13,14 +14,20 @@ use crate::args::{Args, HELP};
 use crate::backend::Backends;
 use crate::consent::Sharing;
 use crate::fakes;
-use crate::link::Link;
+use crate::link::{Link, installed};
 use crate::privacy::{CaptureScope, TargetBinding, private_display};
 use crate::session::{Client, Terms, UserMonitor};
 use crate::terminal::{Console, Terminal};
+use crate::voice::conversation::Conversation;
+use crate::voice::{self, Way};
 use crate::who;
 
 /// How long it can take until Esc is noticed.
-const LOOK_EVERY: Duration = Duration::from_millis(20);
+pub(crate) const LOOK_EVERY: Duration = Duration::from_millis(20);
+
+/// It takes a while until something happens. Whoever sees nothing clicks, and that
+/// stops it.
+pub(crate) const THINKS: &str = "Thinking…";
 
 /// Every system gives the main display this number.
 const MAIN_DISPLAY: u32 = 1;
@@ -45,6 +52,12 @@ pub struct Words {
     /// What else they have to allow, or it cannot use their mouse and keyboard.
     pub to_allow: Option<&'static str>,
     pub how_to_stop: &'static str,
+    /// The microphone, and how they are heard again.
+    pub how_to_mute: &'static str,
+    /// Once they have.
+    pub muted: &'static str,
+    /// Where it hears them only as long as they press something.
+    pub how_to_talk: &'static str,
 }
 
 impl Words {
@@ -54,6 +67,9 @@ impl Words {
         which_window: None,
         to_allow: None,
         how_to_stop: "Esc twice stops it.",
+        how_to_mute: "Press Control twice to mute it, and type unmute to go on.",
+        muted: "Muted. Type unmute, and I listen again.",
+        how_to_talk: "To talk, press Control twice and hold it the second time.",
     };
 }
 
@@ -128,8 +144,13 @@ fn can_be_asked(args: &Args, terminal: &dyn Terminal) -> bool {
 /// From their yes to the last thing that they ask for. Whether another one follows, with
 /// somebody else who thinks.
 fn session(system: &System, args: &mut Args, env: &Env, terminal: &mut dyn Terminal) -> Result<bool, String> {
-    // Nobody listens or talks here.
-    let settings = args.settings.clone().with("stt", "off").with("live_provider", "off");
+    let ears = voice::ears(args, env, terminal);
+    let settings = args.settings.clone();
+    let settings = match &ears {
+        Ok(_) => settings,
+        // Nobody listens or talks here.
+        Err(_) => settings.with("stt", "off").with("live_provider", "off"),
+    };
     let settled = settings.settle_on_what_works(env.clone());
     let (config, is_there) = settled.map_err(|why| why.to_string())?;
     for note in &config.notes {
@@ -139,29 +160,39 @@ fn session(system: &System, args: &mut Args, env: &Env, terminal: &mut dyn Termi
     if !is_there && can_be_asked(args, terminal) {
         return who::ask(&args.settings, env, terminal);
     }
+    if let Err(Some(why)) = &ears {
+        terminal.tell(why);
+    }
+    let ears = ears.ok();
+    let words = (system.words)(env);
+    let way = ears.as_deref().map(|ears| Way::new(&config, ears, &words));
+    let mut voice = ears.zip(way);
     if args.fake {
         terminal.tell("This is a screen that is none: nothing here is seen or touched.");
     } else {
         let sharing = Sharing {
             what: shared(args),
-            whom: recipients([config.provider.as_str(), &config.decider], &config),
+            whom: recipients([&config.provider, &config.decider].map(String::as_str), &config),
+            voice: voice.as_ref().map(|(_, way)| way.clone()),
             hands: args.mode == Mode::Drive,
         };
-        let words = (system.words)(env);
         let which = match args.private {
             None => Some(words.which_screen),
             Some(_) => words.which_window,
         };
-        let (sees, uses) = (sharing.sees(), sharing.uses());
+        let (sees, hears, uses) = (sharing.sees(), sharing.hears(), sharing.uses());
         let all = [
             Some(sees.as_str()),
             which,
+            hears.as_deref(),
             uses.as_deref(),
             words.to_allow.filter(|_| sharing.hands),
             Some(words.how_to_stop),
         ];
         all.into_iter().flatten().for_each(|words| terminal.tell(words));
-        sharing.settle(env, args.yes, terminal)?;
+        if !sharing.settle(env, args.yes, terminal)? {
+            voice = None;
+        }
     }
     let opened = match args.fake {
         true => fake(args),
@@ -176,13 +207,19 @@ fn session(system: &System, args: &mut Args, env: &Env, terminal: &mut dyn Termi
         answers: terminal.is_there(),
         // The default is for programs that announce nothing.
         asks_first: config.confirmations && config.named.contains("confirmations"),
+        talks: voice.is_some(),
         tongue: *config.tongue.lock(),
     };
     if args.mode == Mode::DryRun {
         terminal.tell("This is a dry run: it tells what it would do, and does not click or type.");
     }
-    let link = Link::start(config).map_err(|why| format!("the brain did not start: {why}"))?;
+    let its = voice::for_the_brain(&config, voice.as_ref().map(|(_, way)| way));
+    let outside = voice.as_ref().map_or_else(installed, |(ears, _)| ears.outsiders());
+    let link = Link::start(its, outside).map_err(|why| format!("the brain did not start: {why}"))?;
     let mut client = Client::new(terms, link, opened.backends, opened.user);
+    if let Some((ears, way)) = voice {
+        client.listen(ears, &config, way)?;
+    }
     match &args.text {
         Some(text) => finish(&mut client, text, terminal)?.map(|()| false),
         None => converse(&mut client, &mut args.settings, env, terminal),
@@ -196,8 +233,15 @@ fn converse(
     env: &Env,
     terminal: &mut dyn Terminal,
 ) -> Result<bool, String> {
-    let mut is_there = false;
-    while let Some(text) = terminal.ask("\nWhat should Dardo do?") {
+    let mut is_there = client.listens();
+    let mut conversation = Conversation::default();
+    while let Some(text) = match client.listens() {
+        true => conversation.next(client, terminal)?,
+        false => {
+            client.looks_away();
+            terminal.ask("\nWhat should Dardo do?")
+        }
+    } {
         is_there = true;
         let text = without_keys(&text);
         if text.is_empty() {
@@ -207,12 +251,16 @@ fn converse(
             break;
         }
         if who::is_asked_for(&text) {
+            client.stands_still()?;
             if who::is_another(settings, env, terminal) {
                 return Ok(true);
             }
+            client.goes_on()?;
             continue;
         }
-        if let Err(why) = finish(client, &text, terminal)? {
+        if client.listens() {
+            client.types(&text)?;
+        } else if let Err(why) = finish(client, &text, terminal)? {
             terminal.tell(&why);
         }
     }
@@ -226,49 +274,72 @@ fn converse(
 /// outer one ends the session.
 fn finish(client: &mut Client, text: &str, terminal: &mut dyn Terminal) -> Result<Result<(), String>, String> {
     client.ask(text)?;
-    // It takes a while until something happens. Whoever sees nothing clicks, and
-    // that stops it.
-    terminal.tell("Thinking…");
-    let mut began = false;
-    let mut trouble = None;
+    terminal.tell(THINKS);
+    let mut task = Task::default();
     let mut question = Question::default();
-    let mut read_last = None;
     loop {
         let event = client.pump(LOOK_EVERY);
-        let mut words = client.words();
-        words.iter().for_each(|words| terminal.tell(words));
+        let words = client.words();
+        task.tells(&words, terminal);
         let event = event?;
         question.heed(client, terminal, !words.is_empty())?;
-        read_last = words.pop().or(read_last);
+        match event.and_then(|event| task.heed(event)) {
+            Some(Ok(done)) => {
+                done.iter().for_each(|done| terminal.tell(done));
+                return Ok(Ok(()));
+            }
+            Some(Err(why)) => return Ok(Err(why)),
+            None => {}
+        }
+    }
+}
+
+/// What the user asked for, until it is over.
+#[derive(Default)]
+pub(crate) struct Task {
+    began: bool,
+    trouble: Option<ErrorEvent>,
+    read_last: Option<String>,
+}
+
+impl Task {
+    /// What the session tells them meanwhile.
+    pub fn tells(&mut self, words: &[String], terminal: &mut dyn Terminal) {
+        words.iter().for_each(|words| terminal.tell(words));
+        self.read_last = words.last().cloned().or(self.read_last.take());
+    }
+
+    /// How it ended, for them to read, unless they have. The error is what went wrong with it.
+    pub fn heed(&mut self, event: BrainEvent) -> Option<Result<Option<String>, String>> {
         match event {
             // Refused before it was a task.
-            Some(BrainEvent::Error(error)) if !began => return Ok(Err(error.message)),
-            Some(BrainEvent::Error(error)) => trouble = Some(error),
-            Some(BrainEvent::TaskUpdated(task)) if task.origin == Some(Origin::User) => match task.state.as_str() {
+            BrainEvent::Error(error) if !self.began => return Some(Err(error.message)),
+            BrainEvent::Error(error) => self.trouble = Some(error),
+            BrainEvent::TaskUpdated(task) if task.origin == Some(Origin::User) => match task.state.as_str() {
                 "done" => {
                     // Of what needed no model it is the line again, which they have read.
                     let note = last_note(task.notes).filter(|note| !note.starts_with("instant: "));
                     let note = note.unwrap_or("Done".into());
                     // Who talks with them has said it already.
-                    if read_last.as_ref() != Some(&note) {
-                        terminal.tell(&note);
-                    }
-                    return Ok(Ok(()));
+                    let is_new = self.read_last.as_ref() != Some(&note);
+                    return Some(Ok(is_new.then_some(note)));
                 }
                 "stopped" => {
+                    let trouble = self.trouble.take();
                     let why = trouble.map(|error| what_went_wrong(error, last_note(task.notes)));
-                    return Ok(Err(why.unwrap_or("Stopped".into())));
+                    return Some(Err(why.unwrap_or("Stopped".into())));
                 }
-                _ => began = true,
+                _ => self.began = true,
             },
             _ => {}
         }
+        None
     }
 }
 
 /// The line that waits for the user, as it stands in the terminal.
 #[derive(Default)]
-struct Question {
+pub(crate) struct Question {
     name: String,
     line: String,
 }
@@ -276,9 +347,12 @@ struct Question {
 impl Question {
     /// Shows what waits for them, and passes on what they type. `told`: other
     /// words stand below it by now.
-    fn heed(&mut self, client: &mut Client, terminal: &mut dyn Terminal, told: bool) -> Result<(), String> {
+    pub fn heed(&mut self, client: &mut Client, terminal: &mut dyn Terminal, told: bool) -> Result<(), String> {
         let Some(stands) = client.standing() else {
-            *self = Question::default();
+            if !mem::take(self).name.is_empty() {
+                // What they had begun to type was for it.
+                terminal.forget();
+            }
             return Ok(());
         };
         if self.name != stands.name {
@@ -286,12 +360,16 @@ impl Question {
             terminal.forget();
         }
         if told || self.line != stands.line {
-            terminal.show(&stands.line);
+            // It would take its own bell for somebody who talks.
+            terminal.show(&stands.line, !client.is_open());
         }
         (self.name, self.line) = (stands.name, stands.line);
         if let Some(words) = terminal.typed() {
             self.line.clear();
             client.answer(&without_keys(&words))?;
+            if client.standing().is_none() {
+                *self = Question::default();
+            }
         }
         Ok(())
     }
@@ -303,8 +381,26 @@ pub fn without_keys(typed: &str) -> String {
     words.trim().into()
 }
 
+/// The model puts stars around what matters most. They show nothing in a terminal, so it has only the words.
+pub(crate) fn without_stars(text: &str) -> String {
+    let is_part = |sign: char| sign.is_ascii_alphanumeric();
+    let mut words = String::new();
+    let mut rest = text;
+    while let Some((before, after)) = rest.split_once("**") {
+        let bold = after.split_once("**").filter(|(bold, after)| {
+            let is_around = !before.ends_with(is_part) && !after.starts_with(is_part);
+            is_around && !bold.is_empty() && bold.trim() == *bold
+        });
+        // Else they stand for themselves, as in `ls **/*.rs`.
+        let (bold, after) = bold.unwrap_or(("**", after));
+        words.extend([before, bold]);
+        rest = after;
+    }
+    words + rest
+}
+
 fn last_note(notes: Option<Vec<String>>) -> Option<String> {
-    notes?.pop()
+    notes?.pop().map(|note| without_stars(&note))
 }
 
 /// With all that was tried, each on a line. `note`: tells also what the agent

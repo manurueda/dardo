@@ -28,8 +28,8 @@ const NAMED: &[(&str, u32)] = &[
     ("capslock", 0xffe5),
     ("shift", 0xffe1),
     ("rightshift", 0xffe2),
-    ("control", 0xffe3),
-    ("rightcontrol", 0xffe4),
+    ("control", CONTROL[0]),
+    ("rightcontrol", CONTROL[1]),
     ("option", 0xffe9),
     ("rightoption", 0xffea),
     // The Super key.
@@ -47,6 +47,8 @@ const NAMED: &[(&str, u32)] = &[
 ];
 
 pub const ESCAPE: u32 = 0xff1b;
+/// The left one and the right one.
+pub const CONTROL: [u32; 2] = [0xffe3, 0xffe4];
 
 /// Shift, Ctrl, Alt and Super.
 pub const MODIFIERS: [u32; 8] = [0xffe1, 0xffe2, 0xffe3, 0xffe4, 0xffe9, 0xffea, 0xffeb, 0xffec];

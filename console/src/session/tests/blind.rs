@@ -31,5 +31,7 @@ fn they_hear_when_the_user_is_in_the_terminal_and_stays_there() {
         world.client.pump(Duration::ZERO).unwrap();
         world.client.answer(typed).unwrap();
         assert_eq!(told.0.take(), stays, "{typed:?}");
+        world.client.types("open the calendar").unwrap();
+        assert_eq!(told.0.take(), 1, "and while it listens");
     }
 }

@@ -44,6 +44,8 @@ pub struct FakeCapture {
     /// The owner the next frames report (Private mode). None = full screen.
     pub owner: Option<TargetBinding>,
     pub grabs: Rc<RefCell<u32>>,
+    /// Whether they are shown that somebody looks.
+    pub looks: Rc<Cell<bool>>,
 }
 
 impl FakeCapture {
@@ -54,6 +56,7 @@ impl FakeCapture {
             windows: Vec::new(),
             owner: None,
             grabs: Rc::new(RefCell::new(0)),
+            looks: Rc::default(),
         }
     }
 }
@@ -73,6 +76,7 @@ impl Capture for FakeCapture {
     }
     fn grab(&mut self, _display: u32, plan: &CapturePlan) -> Result<Option<Frame>, String> {
         *self.grabs.borrow_mut() += 1;
+        self.looks.set(true);
         // It stands in for whatever the plan allows; Private-mode frames
         // report the owner the test set.
         let owner = if plan.keep.is_some() { self.owner } else { None };
@@ -80,6 +84,9 @@ impl Capture for FakeCapture {
             picture: self.screen.borrow().clone(),
             owner,
         }))
+    }
+    fn rest(&mut self) {
+        self.looks.set(false);
     }
 }
 
@@ -321,6 +328,7 @@ impl Desk for Rc<RefCell<FakeDesk>> {
 pub struct FakeHandles {
     pub screen: Rc<RefCell<Picture>>,
     pub grabs: Rc<RefCell<u32>>,
+    pub looks: Rc<Cell<bool>>,
     pub tree: Rc<RefCell<Vec<AxNode>>>,
     pub focus: Rc<RefCell<Option<AxNode>>>,
     pub takes: Rc<Cell<Duration>>,
@@ -355,6 +363,7 @@ pub fn backends(target: Option<TargetBinding>) -> (Backends, FakeHandles) {
     let handles = FakeHandles {
         screen: capture.screen.clone(),
         grabs: capture.grabs.clone(),
+        looks: capture.looks.clone(),
         tree: ax.tree.clone(),
         focus: ax.focus.clone(),
         takes: ax.takes.clone(),

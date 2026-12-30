@@ -38,6 +38,11 @@ impl Keys {
         }
         None
     }
+
+    /// Key by key there is no end of it.
+    pub fn is_over(&self) -> bool {
+        false
+    }
 }
 
 /// The window of Git Bash is a terminal, and Rust knows it as one. But it is no

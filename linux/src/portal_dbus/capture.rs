@@ -85,6 +85,10 @@ impl Capture for PortalCapture {
         canvas.show(&picture, bounds);
         Ok(canvas.frame(self.target))
     }
+
+    fn is_over(&self) -> bool {
+        self.frames.ended().is_some()
+    }
 }
 
 #[cfg(test)]
@@ -120,10 +124,11 @@ mod tests {
             keep: None,
             windows: None,
         };
-        assert!(capture.grab(1, &plan).unwrap().is_some());
+        assert!(capture.grab(1, &plan).unwrap().is_some() && !capture.is_over());
 
         ended.set(SHARING_ENDED.into()).unwrap();
         assert_eq!(capture.grab(1, &plan).err(), Some(SHARING_ENDED.into()));
+        assert!(capture.is_over(), "and with it Dardo, as they read there");
         // Else the session says that a display is gone.
         assert_eq!(capture.displays(), [screen]);
     }

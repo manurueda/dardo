@@ -19,7 +19,7 @@ mod typing;
 use dardo_console::plan::LINES_PER_NOTCH;
 
 pub use guard::MODIFIER_VKS;
-pub use hands::{Desktop, Hands};
+pub use hands::{Desktop, Field, Hands};
 pub use records::{EXTRA_INFO, KEYEVENTF_KEYUP, MOUSEEVENTF_HWHEEL, MOUSEEVENTF_WHEEL, Record, VirtualScreen, records};
 
 pub const VK_TAB: u16 = 0x09;

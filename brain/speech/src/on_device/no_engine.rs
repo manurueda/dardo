@@ -18,6 +18,10 @@ pub(super) async fn transcribe(
     Err(SpeechError::Off)
 }
 
+pub(super) fn is_here() -> Result<(), SpeechError> {
+    Err(SpeechError::Off)
+}
+
 pub(super) async fn warm(_: &SpeechModel, _: &Store, _: Hints) -> Result<(), SpeechError> {
     Err(SpeechError::Off)
 }

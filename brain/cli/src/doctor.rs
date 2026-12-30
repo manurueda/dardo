@@ -7,7 +7,7 @@ use std::future::ready;
 use std::path::Path;
 
 use dardo_http::Http;
-use dardo_kernel::config::Env;
+use dardo_kernel::config::{Env, split_spec};
 use dardo_kernel::keyless::{who_listens, who_talks};
 use dardo_kernel::redact::redact;
 use dardo_kernel::{Config, ModelError};
@@ -42,7 +42,7 @@ struct Facts {
 pub fn run(args: Doctor, env: Env) -> Result<(), Failure> {
     let mut config = args.settings.load(env)?;
     let home = config.env.home();
-    // The others have a program for a terminal, with its brain in it and no ear.
+    // The others have a program for a terminal, with its brain in it.
     let app = cfg!(target_os = "macos").then(|| App::look(&home));
     let facts = runtime::run(async {
         let http = Http::new();
@@ -92,6 +92,7 @@ async fn look(
         http,
         accounts: &accounts,
         app,
+        in_a_terminal: !cfg!(target_os = "macos"),
     };
     let mut planner = computer.planner().await;
     let mut word = None;
@@ -204,7 +205,7 @@ fn stopped(what: &str, spec: &str, access: &Access) -> Option<String> {
 fn notes(config: &Config, app: Option<&App>, facts: &Facts) -> Vec<String> {
     let voice = voice(config, facts)
         .filter(|_| app.is_none())
-        .map(|problem| format!("{problem} Only a front end of your own has a use for it: here you write."));
+        .map(|problem| format!("You can type, but talking does not work yet. {problem}"));
     let app = app.and_then(App::model).map(|model| {
         format!(
             "This is about a brain you start in this terminal. Dardo.app uses {model}, and of your keys only those \
@@ -242,8 +243,10 @@ fn to_do(config: &Config, app: Option<&App>, facts: &Facts) -> Vec<String> {
             .collect();
     }
     let is_coming = facts.speech.is_coming || facts.live.is_coming;
+    let is_deaf = split_spec(&config.stt).0 == "off" || voice(config, facts).next().is_some();
     let next = match app {
-        None => "Write down what you want done: dardo",
+        None if is_deaf => "Write down what you want done: dardo",
+        None => "Say what you want done, or type it: dardo",
         Some(app) if app.is_here() && is_coming => {
             "Keep Dardo.app open: it fetches its speech model by itself. Once that is here, say “open Notes”."
         }
@@ -413,20 +416,31 @@ To fix (3):
     /// On Windows and Linux.
     #[test]
     fn a_terminal_needs_no_voice_and_has_its_brain() {
-        let facts = Facts {
-            speech: Access::stopped("x", "is not downloaded."),
-            brains: vec![],
-            ..facts()
-        };
-        let report = report(&config(&[]), None, &facts).join("\n");
-        assert!(report.contains("\nBrain: part of this program ("), "{report}");
-        let end = "
-
-Note: The speech-to-text cohere:transcribe-2-nano is not downloaded. Only a front end of your own has a use for it: \
-                   here you write.
-
-All good. Write down what you want done: dardo";
-        assert!(report.ends_with(end), "{report}");
+        let types = "\n\nAll good. Write down what you want done: dardo";
+        let talks = "\n\nAll good. Say what you want done, or type it: dardo";
+        let deaf = format!(
+            "\n\nNote: You can type, but talking does not work yet. The speech-to-text openai:x needs OPENAI_API_KEY, \
+             which is not set.{types}"
+        );
+        let no_key = || Access::stopped("x", "needs OPENAI_API_KEY, which is not set.");
+        for (stt, speech, end) in [
+            ("openai:x", no_key(), &deaf[..]),
+            ("off", Access::ready("x"), types),
+            ("openai:x", Access::ready("x"), talks),
+            ("parakeet:v3", Access::coming("x"), talks),
+        ] {
+            let mut config = config(&[]);
+            config.stt = stt.into();
+            let facts = Facts {
+                speech,
+                brains: vec![],
+                ..facts()
+            };
+            let report = report(&config, None, &facts).join("\n");
+            assert!(report.contains("\nBrain: part of this program ("), "{report}");
+            assert!(report.ends_with(end), "{report}");
+            assert_eq!(report.contains("Note: "), end.contains("Note: "), "{report}");
+        }
     }
 
     #[test]

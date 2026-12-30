@@ -2,7 +2,8 @@
 //! portal. What sees, acts and stops in it has a file of its own.
 //!
 //! Needs a portal backend (GNOME, KDE, wlroots, Hyprland) and, for frames,
-//! the `pipewire` feature. No test runs this: it only type-checks.
+//! the `pipewire` feature. Only the shortcuts have a test, with a stand-in for
+//! the backend (tests/portal.rs). No test runs the rest: it only type-checks.
 
 mod answers;
 mod capture;

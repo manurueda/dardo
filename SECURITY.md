@@ -113,6 +113,11 @@ What counts, above all:
   not count. It knows nothing of a call on a phone beside your Mac: mute it for that.
   Where others talk beside you, choose "Hold ⌃ to talk" under "Voice" in the settings:
   the microphone is closed until you do. Whoever talks at that moment is heard with you.
+  On Windows and Linux the microphone is open for as long as Dardo's terminal is, once you
+  have said yes to it. There Control twice only mutes it, because other programs have those
+  keys, too: to be heard again you type `unmute`, or keep Control down the second time, for
+  that long. It can take two seconds until it knows of a call, the words go to whoever
+  thinks, and `--stt off` never opens the microphone.
 - **Your silence.** What you did not ask for is on the screen for three seconds, or as
   many as you chose in the settings, and then it happens, unless you say anything but a
   yes or thanks. With "At once" in its place it just happens, and so it does once you

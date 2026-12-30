@@ -1,15 +1,40 @@
 [package]
 name = "dardo-voice"
-description = "The microphone and the agent's voice on a Mac, Apple's speech recognition, and permissions"
+description = "The microphone of a Mac, a Windows and a Linux, the agent's voice, and permissions"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
-[target.'cfg(unix)'.dependencies]
+[features]
+# The microphone of a Linux, through PipeWire. It needs libpipewire-0.3 and clang to
+# build, so it is off for plain builds; the package turns it on.
+pipewire = ["dep:pipewire"]
+
+[dependencies]
 dardo-protocol.workspace = true
 realfft.workspace = true
 tokio.workspace = true
+
+[target.'cfg(windows)'.dependencies.windows]
+workspace = true
+features = [
+    "Win32_Devices_FunctionDiscovery",
+    "Win32_Foundation",
+    "Win32_Media_Audio",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Threading",
+    "Win32_System_Variant",
+    "Win32_UI_Shell_PropertiesSystem",
+]
+
+# The one of `linux/Cargo.toml`.
+[target.'cfg(target_os = "linux")'.dependencies]
+pipewire = { version = "=0.9.2", optional = true }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 dardo-system.workspace = true

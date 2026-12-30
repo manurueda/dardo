@@ -1,6 +1,6 @@
-//! When Drive mode may post at all: while the user holds no modifier, never in the
-//! terminal that Dardo runs in nor to a program that takes nothing from it and,
-//! with one app chosen, only on that app's window.
+//! When Drive mode may post at all: while the user holds no modifier (it waits for
+//! Ctrl alone), never in the terminal that Dardo runs in nor to a program that takes
+//! nothing from it and, with one app chosen, only on that app's window.
 
 use dardo_console::plan::{Held, PlannedEvent};
 use dardo_protocol::NotDone;
@@ -13,6 +13,8 @@ use super::{Vk, is_media, virtual_key};
 /// Ctrl for `hold control`) is told apart from the other side.
 pub const MODIFIER_VKS: [u16; 8] = [0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5, 0x5B, 0x5C];
 
+const CTRL: [u16; 2] = [0xA2, 0xA3];
+
 const WIN_AND_ALT: [u16; 4] = [0x5B, 0x5C, 0xA4, 0xA5];
 
 /// Drive mode never starts while the user holds Shift, Ctrl, Alt or Win:
@@ -20,9 +22,41 @@ const WIN_AND_ALT: [u16; 4] = [0x5B, 0x5C, 0xA4, 0xA5];
 /// `is_down` answers GetAsyncKeyState's high bit for a virtual key, which
 /// also reports keys the agent injected; `agent_holds` are those
 /// ([`held_vks`]) and are left out.
-pub fn modifier_guard(is_down: &dyn Fn(u16) -> bool, agent_holds: &[u16]) -> Result<(), String> {
-    if MODIFIER_VKS.iter().any(|vk| !agent_holds.contains(vk) && is_down(*vk)) {
-        return Err("bad_command: release Shift, Ctrl, Alt and Win before Dardo types".into());
+/// Ctrl alone is also a key for the voice, and no reason to give up: `wait` lets
+/// some time pass, and then it looks again. It says `false` when it has waited
+/// enough, and an error when something else ends the line meanwhile.
+pub fn modifier_guard(
+    is_down: &dyn Fn(u16) -> bool,
+    agent_holds: &[u16],
+    wait: &dyn Fn() -> Result<bool, String>,
+) -> Result<(), String> {
+    loop {
+        let user_holds = |vk: &u16| !agent_holds.contains(vk) && is_down(*vk);
+        let down: Vec<u16> = MODIFIER_VKS.into_iter().filter(user_holds).collect();
+        if down.is_empty() {
+            return Ok(());
+        }
+        if !down.iter().all(|vk| CTRL.contains(vk)) || !wait()? {
+            return Err("bad_command: release Shift, Ctrl, Alt and Win before Dardo types".into());
+        }
+    }
+}
+
+/// The window in front, and where the pointer is.
+pub type Place = (isize, (f64, f64));
+
+/// A line that has waited for Ctrl was written for what was there before. A button
+/// goes down or up where the pointer is, and the user may have moved that.
+pub fn require_as_before(events: &[PlannedEvent], before: Place, now: Place) -> Result<(), String> {
+    if now.0 != before.0 {
+        return Err("off_target_window: another window came to the front while Dardo waited".into());
+    }
+    let is_here = matches!(
+        events.first(),
+        Some(PlannedEvent::MouseDown { .. } | PlannedEvent::MouseUp { .. })
+    );
+    if is_here && now.1 != before.1 {
+        return Err(NotDone::Interrupted.saying("the user moved the pointer while Dardo waited"));
     }
     Ok(())
 }
@@ -196,14 +230,28 @@ mod tests {
 
     use super::*;
 
+    /// It has waited for Ctrl long enough.
+    fn no_more() -> Result<bool, String> {
+        Ok(false)
+    }
+
     #[test]
     fn modifier_guard_refuses_while_the_user_holds_one() {
-        assert!(modifier_guard(&|_| false, &[]).is_ok());
-        assert!(modifier_guard(&|vk| vk == 0xA2, &[]).is_err(), "left ctrl held");
-        assert!(modifier_guard(&|vk| vk == 0xA3, &[]).is_err(), "right ctrl held");
-        assert!(modifier_guard(&|vk| vk == 0x5C, &[]).is_err(), "right win held");
+        assert!(modifier_guard(&|_| false, &[], &no_more).is_ok());
         assert!(
-            modifier_guard(&|vk| vk == 0x41, &[]).is_ok(),
+            modifier_guard(&|vk| vk == 0xA2, &[], &no_more).is_err(),
+            "left ctrl held"
+        );
+        assert!(
+            modifier_guard(&|vk| vk == 0xA3, &[], &no_more).is_err(),
+            "right ctrl held"
+        );
+        assert!(
+            modifier_guard(&|vk| vk == 0x5C, &[], &no_more).is_err(),
+            "right win held"
+        );
+        assert!(
+            modifier_guard(&|vk| vk == 0x41, &[], &no_more).is_ok(),
             "a letter is not a modifier"
         );
     }
@@ -217,12 +265,12 @@ mod tests {
         assert_eq!(agent, vec![0xA2]);
         let left_ctrl_down = |vk: u16| vk == 0xA2;
         assert!(
-            modifier_guard(&left_ctrl_down, &agent).is_ok(),
+            modifier_guard(&left_ctrl_down, &agent, &|| panic!("nor does it wait")).is_ok(),
             "the agent's own hold does not block it"
         );
         // The user holding the other ctrl, or shift, still blocks.
-        assert!(modifier_guard(&|vk| vk == 0xA2 || vk == 0xA3, &agent).is_err());
-        assert!(modifier_guard(&|vk| vk == 0xA2 || vk == 0xA0, &agent).is_err());
+        assert!(modifier_guard(&|vk| vk == 0xA2 || vk == 0xA3, &agent, &no_more).is_err());
+        assert!(modifier_guard(&|vk| vk == 0xA2 || vk == 0xA0, &agent, &no_more).is_err());
     }
 
     #[test]

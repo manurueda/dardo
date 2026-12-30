@@ -14,7 +14,7 @@ use x11rb::wrapper::ConnectionExt as _;
 use super::manager::Manager;
 use super::{X11, e, is_of_xtest};
 use crate::hands::keyboard::{Keyboard, free_on_all};
-use crate::hands::{Locks, Place, Server};
+use crate::hands::{Locks, Modifier, Place, Server};
 use crate::monitor::Touched;
 
 /// The one that all keyboards are together.
@@ -129,15 +129,28 @@ impl Server for Seat {
         set.map(drop).map_err(e)
     }
 
-    fn modifiers_down(&mut self) -> Result<Vec<u8>, String> {
+    fn modifiers_down(&mut self) -> Result<Vec<Modifier>, String> {
         let modifiers = self.x.conn.get_modifier_mapping().map_err(e)?;
         let modifiers = modifiers.reply().map_err(e)?.keycodes;
         let down = self.x.conn.query_keymap().map_err(e)?.reply().map_err(e)?.keys;
         let is_down = |key: &u8| down[usize::from(key / 8)] & (1 << (key % 8)) != 0;
         // Shift, Lock, Ctrl and the five others. A finger on Caps Lock is none.
         let rows = modifiers.chunks((modifiers.len() / 8).max(1)).enumerate();
-        let keys = rows.filter(|(row, _)| *row != 1).flat_map(|(_, keys)| keys);
-        Ok(keys.copied().filter(|key| *key != 0 && is_down(key)).collect())
+        let keys = rows.filter(|(row, _)| *row != 1).flat_map(|(row, keys)| {
+            let is_control = row == 2;
+            keys.iter().map(move |key| Modifier { key: *key, is_control })
+        });
+        let mut down: Vec<Modifier> = keys.filter(|Modifier { key, .. }| *key != 0 && is_down(key)).collect();
+        // With sticky keys Control stays when it was pressed twice, and nobody holds a key.
+        let state = self.x.conn.xkb_get_state(THE_KEYBOARD).map_err(e)?;
+        let state = state.reply().map_err(e)?;
+        if (state.locked_mods | state.latched_mods).contains(ModMask::CONTROL) {
+            down.push(Modifier {
+                key: 0,
+                is_control: true,
+            });
+        }
+        Ok(down)
     }
 
     fn user_did_something(&mut self) -> bool {
