@@ -28,8 +28,18 @@ const TOGETHER: &[Thinking] = &[
     off(r#"{"reasoning": {"enabled": false}, "chat_template_kwargs": {"enable_thinking": false}}"#),
     BY_ITSELF,
 ];
-/// It puts a prompt of its own before ours unless one asks it not to.
-const VENICE: &[Thinking] = &[low(r#"{"venice_parameters": {"include_venice_system_prompt": false}}"#)];
+/// It puts a prompt of its own before ours unless one asks it not to. Some of its models think
+/// all the same.
+const VENICE: &[Thinking] = &[
+    low(r#"{"venice_parameters": {"include_venice_system_prompt": false, "disable_thinking": true}}"#),
+    low(r#"{"venice_parameters": {"include_venice_system_prompt": false}}"#),
+];
+/// Each of its bots has fields of its own, which its list names, and these are Claude's. By
+/// themselves they search the web and show what they think.
+const POE: &[Thinking] = &[
+    low(r#"{"effort": "low", "web_search": false, "thinking_display": false}"#),
+    BY_ITSELF,
+];
 
 pub const HOSTS: &[Provider] = &[
     // openrouter.ai/docs/api/reference/authentication
@@ -294,7 +304,7 @@ pub const HOSTS: &[Provider] = &[
         ),
         thinking: NOT_ENABLED,
         speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
-        start: Some("zai-org/GLM-4.6V"),
+        start: Some("Qwen/Qwen3.8-27B"),
         ..ROW
     },
     // docs.tokenfactory.nebius.com/api-reference/introduction.md
@@ -325,8 +335,8 @@ pub const HOSTS: &[Provider] = &[
             &["NOVITA_API_KEY"],
             "https://novita.ai/settings/key-management",
         ),
-        thinking: PERHAPS,
-        start: Some("zai-org/glm-4.5v"),
+        thinking: NOT_ENABLED,
+        start: Some("qwen/qwen3.8-flash"),
         ..ROW
     },
     // docs.venice.ai/guides/features/vision
@@ -376,8 +386,8 @@ pub const HOSTS: &[Provider] = &[
         passes_on: true,
         at: At::Web("https://api.poe.com/v1"),
         key: key("poe", "Poe", &["POE_API_KEY"], "https://poe.com/api/keys"),
-        thinking: PERHAPS,
-        start: Some("Claude-Sonnet-4.6"),
+        thinking: POE,
+        start: Some("claude-haiku-5.5"),
         by_plan: true,
         ..ROW
     },
@@ -432,10 +442,10 @@ pub const HOSTS: &[Provider] = &[
             "parasail",
             "Parasail",
             &["PARASAIL_API_KEY"],
-            "https://www.saas.parasail.io/keys",
+            "https://platform.parasail.io/api-keys",
         ),
-        thinking: PERHAPS,
-        start: Some("parasail-qwen25-vl-72b-instruct"),
+        thinking: TEMPLATE,
+        start: Some("parasail-qwen38-27b"),
         ..ROW
     },
     // chutes.ai/docs/inference/chat-completions
