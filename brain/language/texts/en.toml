@@ -64,6 +64,9 @@ one = "n = 1"
 "notices.still_starting" = 40
 "notices.not_all_deleted" = 40
 "notices.cannot_update" = 40
+"went_wrong.repeat" = 24
+"went_wrong.another_ai" = 24
+"went_wrong.open_settings" = 24
 "went_wrong.*" = 40
 "hearing.*" = 40
 "menu_box.see_options" = 24
