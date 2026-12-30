@@ -1,0 +1,109 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://hub.hcompany.ai/models-api/overview",
+    "https://hub.hcompany.ai/models-api/chat-completions",
+    "https://hub.hcompany.ai/models-api/list-models",
+    "https://hub.hcompany.ai/models-api/errors"
+  ],
+  "address": "https://api.hcompany.ai/v1",
+  "model": "holo4-35b-a3b",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "holo4-35b-a3b",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "reasoning_effort": "none",
+      "temperature": 0.2,
+      "stream_options": { "include_usage": true }
+    },
+    "never": ["max_completion_tokens", "thinking"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "holo4-35b-a3b", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "holo4-35b-a3b", "choices": [{ "index": 0, "delta": { "reasoning": "Ada wants a note, so " }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "holo4-35b-a3b", "choices": [{ "index": 0, "delta": { "reasoning": "click 9 9 is wrong." }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "holo4-35b-a3b", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "holo4-35b-a3b", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "holo4-35b-a3b", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "holo4-35b-a3b", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": {
+    "/messages/2": { "role": "assistant", "content": "click 412 233" },
+    "/messages/3/role": "user"
+  },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "holo4-35b-a3b", "object": "model", "name": "holo4-35b-a3b", "context_length": 65537, "max_output_length": 8192, "input_modalities": ["text", "image"], "output_modalities": ["text"], "supported_features": ["reasoning", "tools"], "is_active": true, "is_ready": true, "deprecation_date": null },
+        { "id": "holo3-1-35b-a3b", "object": "model", "name": "holo3-1-35b-a3b", "context_length": 65537, "max_output_length": 8192, "input_modalities": ["text", "image"], "output_modalities": ["text"], "supported_features": ["reasoning", "tools"], "is_active": true, "is_ready": true, "deprecation_date": null },
+        { "id": "holo-that-only-reads", "object": "model", "name": "holo-that-only-reads", "context_length": 65537, "max_output_length": 8192, "input_modalities": ["text"], "output_modalities": ["text"], "supported_features": ["reasoning", "tools"], "is_active": true, "is_ready": true, "deprecation_date": null }
+      ]
+    },
+    "offers": ["holo4-35b-a3b", "holo3-1-35b-a3b"],
+    "leaves_out": ["holo-that-only-reads"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": "Unauthorized",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": "Unauthorized",
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": "Unauthorized",
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://hub.hcompany.ai/models-api/errors",
+      "status": 402,
+      "body": { "error": { "message": "The model is not in your tier.", "type": "invalid_request_error", "param": null, "code": "insufficient_credit" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://hub.hcompany.ai/models-api/errors",
+      "status": 404,
+      "body": { "error": { "message": "This model does not exist or has been deprecated.", "type": "invalid_request_error", "param": null, "code": "model_not_found" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://hub.hcompany.ai/models-api/errors",
+      "status": 429,
+      "headers": { "retry-after": "12", "x-ratelimit-limit": "10" },
+      "body": { "error": { "message": "Over the requests of your tier in one minute.", "type": "invalid_request_error", "param": null, "code": "rate_limit_exceeded" } },
+      "trouble": "NoMore",
+      "wait": 12
+    },
+    {
+      "of": "https://hub.hcompany.ai/models-api/errors",
+      "status": 500,
+      "body": "Internal Server Error",
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "the words that come with a 403, which is a key that may not use the Models API or that model: only that it is plain text"
+  ]
+}

@@ -307,27 +307,29 @@ impl<'a> ChatMessage<'a> {
 
 /// Models that point on the grid whoever serves them. Their makers say so of
 /// Gemini, Gemma 4, Qwen3-VL, Qwen3.5 to 3.8, Holo3 and 4, which are made from
-/// those, Meta's Muse, ByteDance's Seed, a GLM with a V, MiniMax-M3 and Liquid's
-/// LFM. Whoever tried it says so of Qwen4, Step 3.7, Hy4, `MiMo` and Ling. DeepSeek's
-/// lands on the target there, and often misses when it is asked for pixels; no two
-/// write its name alike. Pixels, as their makers ask them: Qwen2.5-VL, Kimi,
-/// GLM-5.3 and MiniMax-M3.1.
+/// those, Meta's Muse, ByteDance's Seed, a GLM with a V, MiniMax-M3, Liquid's LFM
+/// and Nemotron 3.5. Whoever tried it says so of Qwen4, Step 3.7, Hy4, `MiMo` and
+/// Ling. DeepSeek's lands on the target there, and often misses when it is asked for
+/// pixels; no two write its name alike. Pixels, as their makers ask them: Qwen2.5-VL,
+/// Kimi, GLM-5.3 and MiniMax-M3.1.
 pub fn space_of(model: &str) -> Space {
     static ON_GRID: LazyLock<Regex> = LazyLock::new(|| {
         let families = [
-            r"qwen3-?vl",
-            r"qwen-?3[.-]?[5-8]",
+            // Fireworks writes 3p7 for 3.7.
+            r"qwen-?3-?vl",
+            r"qwen-?3[.p-]?[5-8]",
             r"qwen-?4",
             r"gemma-?4",
             r"holo-?[34](\.\d+)?",
             r"muse-[a-z]+",
             r"seed",
-            r"glm-?(4[.-][156]|5)v",
-            r"lfm-?(2\.5|3)-(vl|omni)",
-            r"step-?3[.-]7",
+            r"glm-?(4[.p-][156]|5)v",
+            r"lfm-?(2[.p-]5|3)-(vl|omni)",
+            r"step-?3[.p-]7",
             r"hy-?4",
-            r"mimo-v2[.-][56]",
-            r"ling-?3[.-][02]",
+            r"mimo-v2[.p-][56]",
+            r"ling-?3[.p-][02]",
+            r"nemotron-?3[.p-]5-super-vl",
         ]
         .join("|");
         // In front may stand a folder, the maker, or the maker and `_`.
@@ -665,7 +667,7 @@ mod tests {
             (
                 "kimi:m",
                 "MOONSHOT_API_KEY",
-                json!({"max_tokens": 2848, "stream_options": usage, "reasoning_effort": "low"}),
+                json!({"max_completion_tokens": 2848, "stream_options": usage, "reasoning_effort": "low"}),
             ),
             (
                 "minimax:m",
@@ -675,7 +677,8 @@ mod tests {
             (
                 "alibaba:m",
                 "DASHSCOPE_API_KEY",
-                json!({"max_tokens": 800, "temperature": mild, "stream_options": usage, "enable_thinking": false}),
+                json!({"max_completion_tokens": 800, "temperature": mild, "stream_options": usage,
+                       "enable_thinking": false}),
             ),
         ] {
             let server = StubServer::start([events(&[text("ok")])]);
@@ -898,14 +901,16 @@ mod tests {
                     C:\\models\\Qwen3VL-4B-Instruct-Q4_K_M.gguf google_gemma-4-E4B-it-Q4_K_M.gguf \
                     Qwen_Qwen3-VL-4B-Instruct-Q4_K_M.gguf Qwen/Qwen4-35B-A3B qwen4-max step-3.7-flash \
                     stepfun/step-3.7-flash tencent/hy4-flash xiaomi/mimo-v2.6-flash inclusionai/ling-3.2-flash \
-                    LiquidAI/LFM2.5-VL-3B lfm3-vl-2b";
+                    LiquidAI/LFM2.5-VL-3B lfm3-vl-2b qwen-3-vl-235b:latest qwen35-397b-a17b google-gemma-4-31b-it \
+                    accounts/fireworks/models/qwen3p7-plus e2ee-qwen3-vl-30b-a3b-p nvidia/nemotron-3.5-super-vl:free \
+                    nvidia-nemotron-3-5-super-vl-120b-a12b";
         for model in grid.split_whitespace() {
             assert_eq!(space_of(model), Space::Norm1000, "{model}");
         }
         let pixels = "qwen2.5vl:7b qwen3:4b qwen3.50-fake qwen40 holo1.5:7b holonet gemma3:4b openai/gpt-5 \
                       qwen3.5/other C:\\qwen3.5\\other.gguf qwen3-8b qwen3-80b seedream-5-0-260128 \
                       bytedance-seed/ui-tars-1.5-7b kimi-k3.2-flash glm-5.3-flash glm-4.5-air \
-                      MiniMax-M3.1-Flash minimax-m3-1-flash";
+                      MiniMax-M3.1-Flash minimax-m3-1-flash qwen-2.5-vl qwen25-vl-72b-instruct";
         for model in pixels.split_whitespace() {
             assert_eq!(space_of(model), Space::Pixels, "{model}");
         }

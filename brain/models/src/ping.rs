@@ -26,6 +26,8 @@ const SEEN: &str = "yellow";
 /// more, as are the instructions of Dardo with a screenshot.
 const FILLS: &str = "This line only shows how much you can read. ";
 const LINES: usize = 450;
+/// In tokens: each of those lines has nine words. Whoever read fewer left some out.
+const LEAST: u64 = 8 * LINES as u64;
 /// What is wrong with a server of theirs that gives half of a thought. Only they can start it another way.
 const THINKS_ALOUD: &str = "what the model thinks stands in its reply, and only </think> at the end of that. Start it \
                             so that it keeps the two apart (vLLM and SGLang: --reasoning-parser), or take a model that \
@@ -65,6 +67,16 @@ pub async fn ping(model: &dyn Model, choose_in: Where) -> Result<Word, ModelErro
         let said = THINKS_ALOUD.into();
         return Err(ModelError::other(THINKS_ALOUD).means(Trouble::Odd { of, said }));
     }
+    if let (Some(Provider { id, .. }), Some(read)) = (theirs, all_read(&timing))
+        && read < LEAST
+    {
+        let cut = ModelError::other(format!("it read only {read} tokens of what it was told"));
+        return Err(cut.means(Trouble::NoRoom {
+            id,
+            model: name.into(),
+            choose_in,
+        }));
+    }
     let text: String = said.trim().chars().take(20).collect();
     // Whoever thinks before they write may use up all of it for that. They are there, take the
     // picture and have room for the text.
@@ -93,6 +105,12 @@ pub async fn ping(model: &dyn Model, choose_in: Where) -> Result<Word, ModelErro
         first: until(timing.first_token().or(timing.done())),
         total: until(timing.done()),
     })
+}
+
+/// What it says that it read, and what it still had of that. `None`: nobody says it.
+fn all_read(timing: &StreamTiming) -> Option<u64> {
+    let read = timing.input_tokens.get().filter(|&read| read > 0)?;
+    Some(read + timing.cached_tokens.get().unwrap_or(0))
 }
 
 fn plain(colour: [u8; 3]) -> Rc<Frame> {
@@ -160,6 +178,34 @@ mod tests {
             assert_eq!(messages.last().unwrap()["content"][1]["text"], asks);
             let is_told = messages[0]["content"].as_str().is_some_and(|told| told.len() > 19_000);
             assert_eq!(is_told, is_long, "{spec}");
+        }
+    }
+
+    /// KoboldCpp leaves out the beginning, answers the rest, and says how much it read.
+    #[tokio::test]
+    async fn a_server_that_leaves_out_half_of_it_is_found_out() {
+        for (spec, usage, is_all) in [
+            ("koboldcpp:m", json!({"prompt_tokens": 1433}), false),
+            ("koboldcpp:m", json!({"prompt_tokens": 4538}), true),
+            // It counts apart what it still had, or not at all.
+            (
+                "vllm:m",
+                json!({"prompt_tokens": 12, "prompt_tokens_details": {"cached_tokens": 4580}}),
+                true,
+            ),
+            ("vllm:m", json!({"prompt_tokens": 0}), true),
+            // Nobody sends a service so much.
+            ("groq:m", json!({"prompt_tokens": 90}), true),
+        ] {
+            let reply = [
+                json!({"choices": [{"delta": {"content": "Yellow"}, "finish_reason": "stop"}]}),
+                json!({"choices": [], "usage": usage}),
+            ];
+            let server = StubServer::start([events(&reply)]);
+            let model = made(spec, server.url("/v1"), &[("GROQ_API_KEY", "k")]);
+            let trouble = ping(&*model, Where::Here).await.err().map(|why| why.trouble().cloned());
+            let is_cut = matches!(trouble, Some(Some(Trouble::NoRoom { .. })));
+            assert_eq!((is_cut, trouble.is_none()), (!is_all, is_all), "{spec}: {reply:?}");
         }
     }
 

@@ -1,0 +1,133 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://dev.meta.ai/docs/api-reference/chat-completions/schemas",
+    "https://dev.meta.ai/docs/api-reference/models/schemas",
+    "https://dev.meta.ai/docs/reasoning",
+    "https://dev.meta.ai/docs/media-understanding",
+    "https://dev.meta.ai/docs/error-handling",
+    "https://dev.meta.ai/docs/models",
+    "https://github.com/enricoros/big-AGI/blob/main/src/modules/llms/server/openai/models/metaai.models.ts"
+  ],
+  "address": "https://api.meta.ai/v1",
+  "model": "muse-ember-1.1",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "muse-ember-1.1",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "reasoning_effort": "minimal",
+      "temperature": 0.2,
+      "stream_options": { "include_usage": true }
+    },
+    "never": ["max_tokens"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "muse-ember-1.1", "choices": [{ "index": 0, "delta": { "role": "assistant", "reasoning_content": "Ada wants a note, so " }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "muse-ember-1.1", "choices": [{ "index": 0, "delta": { "reasoning_content": "click 9 9 is wrong." }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "muse-ember-1.1", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "muse-ember-1.1", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "muse-ember-1.1", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "muse-ember-1.1", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 28 } } }
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": {
+    "/messages/2": { "role": "assistant", "content": "click 412 233" },
+    "/messages/3/role": "user"
+  },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "muse-spark-1.3", "object": "model", "created": 0, "owned_by": "meta" },
+        { "id": "muse-ember-1.1", "object": "model", "created": 0, "owned_by": "meta" },
+        { "id": "muse-image-2.0", "object": "model", "created": 0, "owned_by": "meta" },
+        { "id": "muse-video-2.0", "object": "model", "created": 0, "owned_by": "meta" },
+        { "id": "muse-realtime-voice-1.0", "object": "model", "created": 0, "owned_by": "meta" },
+        { "id": "muse-voice-transcribe-1.0", "object": "model", "created": 0, "owned_by": "meta" },
+        { "id": "sam-3.1", "object": "model", "created": 0, "owned_by": "meta" }
+      ]
+    },
+    "offers": ["muse-spark-1.3", "muse-ember-1.1"],
+    "leaves_out": ["muse-image-2.0", "muse-video-2.0", "muse-realtime-voice-1.0", "muse-voice-transcribe-1.0", "sam-3.1"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Unauthorized", "type": "authentication_error", "param": null, "code": "invalid_api_key" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Unauthorized", "type": "authentication_error", "param": null, "code": "invalid_api_key" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Unauthorized", "type": "authentication_error", "param": null, "code": "invalid_api_key" } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://dev.meta.ai/docs/error-handling",
+      "status": 402,
+      "body": { "error": { "message": "Billing account issue. Please check your account status.", "type": "billing_error", "param": null, "code": "billing_not_configured" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://dev.meta.ai/docs/error-handling",
+      "status": 429,
+      "headers": { "retry-after": "7" },
+      "body": { "error": { "message": "Rate limit exceeded.", "type": "rate_limit_error", "param": null, "code": "rate_limit_exceeded" } },
+      "trouble": "NoMore",
+      "wait": 7
+    },
+    {
+      "of": "https://dev.meta.ai/docs/error-handling",
+      "status": 404,
+      "body": { "error": { "message": "The model `muse-ember-1.1` does not exist or is not available.", "type": "invalid_request_error", "param": null, "code": "model_not_found" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://dev.meta.ai/docs/error-handling",
+      "status": 400,
+      "body": { "error": { "message": "You passed 1200064 input tokens. However, the model's context length is only 1048576 tokens.", "type": "invalid_request_error", "param": null, "code": null } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://dev.meta.ai/docs/error-handling",
+      "status": 400,
+      "body": { "error": { "message": "The image does not go there.", "type": "invalid_request_error", "param": null, "code": "content_policy_violation" } },
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://dev.meta.ai/docs/error-handling",
+      "status": 503,
+      "body": { "error": { "message": "Service is overloaded.", "type": "server_error", "param": null, "code": "service_overloaded" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://dev.meta.ai/docs/error-handling",
+      "status": 504,
+      "body": { "error": { "message": "The request took too long.", "type": "server_error", "param": null, "code": "gateway_timeout" } },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "whether its stream ends with `[DONE]`: Dardo reads that it is over from the event with `usage`"
+  ]
+}

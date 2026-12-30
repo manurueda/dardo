@@ -18,10 +18,14 @@ pub enum Meant {
     Limit,
     /// They have no such model, or not for this user.
     Model,
+    /// They have it, and the user has to switch it on there first.
+    NotOn,
     /// The model takes no pictures.
     Pictures,
     /// The model has no room for all that it was told.
     Room,
+    /// The computer has too little memory free for it.
+    Memory,
     /// Somebody answers there who offers no models.
     Address,
     /// They have too much to do, or a problem of their own.
@@ -79,17 +83,47 @@ const MODEL: &[&str] = &[
     "plan not support model",
     "requires usage tier",
     "not yet include access",
+    "(1220)",
     "not a valid model",
     "deploymentnotfound",
     "no endpoints found",
+    // Nobody loaded one: mlx-serve, LM Studio, TabbyAPI, FastFlowLM and Jan.
+    "no default model",
+    "no models loaded",
+    "no models are currently loaded",
+    "no model is loaded",
+    "no running model",
     // Hetzner. Of a key it says "unauthorized" and no more.
     "inference error: unauthorized",
     // Merge, of what an account or a key may use.
     "model_not_allowed",
     "vendor_access_required",
 ];
+/// ByteDance, of a model, and Alibaba, of all that it has.
+const NOT_ON: &[&str] = &[
+    "has not activated the model",
+    "modelnotopen",
+    "servicenotopen",
+    "product is not activated",
+    "make sure you are eligible for using the model",
+];
+/// Of the computer that a model runs on, and not of what fits into one question.
+const MEMORY: &[&str] = &[
+    "memory guard",
+    "memory ceiling",
+    "system memory",
+    "insufficient memory",
+    "not enough memory",
+    "out of memory",
+    "failed to allocate",
+    // LM Studio.
+    "insufficient system resources",
+];
+
 /// Of a model.
 const IS_NOT_THERE: &[&str] = &[
+    "' not found",
+    "\" not found",
     "does not exist",
     "is not found",
     "not have access",
@@ -97,6 +131,7 @@ const IS_NOT_THERE: &[&str] = &[
     "not support this model",
     "n't have access",
     "is not supported when",
+    "is not installed",
 ];
 const ROOM: &[&str] = &[
     "context length",
@@ -115,6 +150,9 @@ const ROOM: &[&str] = &[
     "maximum prompt length",
     "max_prompt_tokens",
     "input token count",
+    // Anthropic, Liquid and Interfaze, with the number 413. A network in between has no such word.
+    "request_too_large",
+    "payload_too_large",
 ];
 const KEY: &[&str] = &[
     "incorrect api key",
@@ -141,6 +179,8 @@ const BUSY: &[&str] = &[
     "server_error",
     "server error",
     "internal error",
+    // LiteLLM, of whoever runs the model.
+    "apiconnectionerror",
     // Grok, Reka, MiniMax and ByteDance.
     "at capacity",
     "at_capacity",
@@ -151,6 +191,9 @@ const BUSY: &[&str] = &[
     "capacity exhausted",
     "not enough capacity",
     "temporarily unavailable",
+    // Alibaba and Sarvam, of all who ask at once.
+    "system capacity",
+    "model_rate_limit_exceeded_error",
 ];
 /// Words that mean something else elsewhere: Alibaba writes OpenAI's for no money
 /// beside these when too much came at once, and Interfaze beside a wrong key.
@@ -172,6 +215,10 @@ const RULES: &[&str] = &[
     "sensitive content",
     "sensitive information",
     "new_sensitive",
+    "flagged as sensitive",
+    "sensitivecontentdetected",
+    // StepFun, with the number 451.
+    "censorship_blocked",
 ];
 
 /// Whether they do not answer to that. Another question may be all right.
@@ -193,6 +240,9 @@ impl Meant {
         if let Some((_, meant)) = FIRST.iter().find(|(words, _)| said.contains(words)) {
             return Some(*meant);
         }
+        if names(MEMORY) {
+            return Some(Meant::Memory);
+        }
         if names(ROOM) {
             return Some(Meant::Room);
         }
@@ -201,6 +251,9 @@ impl Meant {
         }
         // Kimi and Perplexity: the key is good, and it may not use that one.
         let is_not_for_it = code == Some(403) && said.contains("not allow");
+        if names(NOT_ON) {
+            return Some(Meant::NotOn);
+        }
         if names(MODEL) || is_about_a_model && (names(IS_NOT_THERE) || is_not_for_it) {
             return Some(Meant::Model);
         }
@@ -260,9 +313,15 @@ impl Meant {
                 model,
                 choose_in,
             },
+            Meant::NotOn => Trouble::NotOn {
+                of,
+                model,
+                page: provider.switch_on,
+            },
             Meant::Pictures => Trouble::Blind { id, model, choose_in },
             Meant::Room => Trouble::NoRoom { id, model, choose_in },
-            Meant::Busy => Trouble::Busy { of },
+            Meant::Memory if provider.is_their_own() => Trouble::NoMemory { of, model },
+            Meant::Memory | Meant::Busy => Trouble::Busy { of },
         }
     }
 }
@@ -280,16 +339,23 @@ fn takes_no_pictures(said: &str) -> bool {
         "not enabled for this model",
         "not a multimodal",
         "is missing data",
+        "cannot read images",
         "at most 0 ",
         "unknown variant",
     ];
-    // Alibaba's says nothing of a picture.
-    let of_a_part = ["content must be a string", "unexpected item type in content"];
+    // Alibaba's says nothing of a picture. The last is Osaurus.
+    let of_a_part = [
+        "content must be a string",
+        "unexpected item type in content",
+        "no local vision runtime",
+    ];
     about_pictures && names(&none) || names(&of_a_part)
 }
 
 #[cfg(test)]
 mod tests {
+    use dardo_providers::find;
+
     use super::*;
 
     /// In their words, or in such words.
@@ -542,7 +608,7 @@ mod tests {
             (
                 403,
                 "Access to model denied. Please make sure you are eligible for using the model.",
-                Meant::Model,
+                Meant::NotOn,
             ),
             (403, "Model access denied.", Meant::Model),
             (400, "your current token plan not support model (2061)", Meant::Model),
@@ -552,6 +618,7 @@ mod tests {
                 Meant::Model,
             ),
             (403, "This token has no access to model m", Meant::Model),
+            (403, "You do not have permission to access glm-5.4 (1220)", Meant::Model),
             // All that they have is in use, and not all that this user may have.
             (
                 429,
@@ -564,6 +631,13 @@ mod tests {
                 Meant::Busy,
             ),
             (429, "The model is full right now. (model_at_capacity)", Meant::Busy),
+            (
+                503,
+                "Too many requests. Your requests are being throttled due to system capacity limits.",
+                Meant::Busy,
+            ),
+            (429, "Too many ask at once. (model_rate_limit_exceeded_error)", Meant::Busy),
+            (413, "The body is too large. (request_too_large)", Meant::Room),
             (
                 429,
                 "The server cluster is currently under high load (2064)",
@@ -579,7 +653,95 @@ mod tests {
         }
     }
 
-    /// MiniMax, Z.ai, Alibaba, Kimi, ByteDance and `CompactifAI`.
+    /// As real ones said it, or as it stands in their code.
+    #[test]
+    fn a_server_of_the_users_says_what_it_lacks() {
+        for (code, said, meant) in [
+            // Nobody loaded one: mlx-serve, LM Studio, TabbyAPI, FastFlowLM and Jan.
+            (503, "No default model configured (503)", Meant::Model),
+            (
+                400,
+                "No models loaded. Please load a model in the developer page or use the 'lms load' command.",
+                Meant::Model,
+            ),
+            (503, "No models are currently loaded.", Meant::Model),
+            (400, "No model is loaded; name one in 'model'.", Meant::Model),
+            (503, "No running model sessions available", Meant::Model),
+            // Another one is there.
+            (400, "model 'nobody-4b' not found", Meant::Model),
+            (
+                400,
+                "model \"nobody-4b\" not found. To see available models, call GET /v1/models",
+                Meant::Model,
+            ),
+            // Strata.
+            (
+                400,
+                "this server was started without the vision encoder (run setup again and choose 'vision'), so it \
+                 cannot read images",
+                Meant::Pictures,
+            ),
+        ] {
+            assert_eq!(Meant::of(Some(code), said), Some(meant), "{code} {said}");
+        }
+        assert_eq!(Meant::of(Some(400), "tool 'move' not found"), None);
+    }
+
+    /// Another try helps nobody then: a program has to go, or a smaller model to come.
+    #[test]
+    fn a_computer_without_the_memory_for_a_model_is_no_busy_one() {
+        let told = |id: &str, code, said| {
+            let meant = Meant::of(Some(code), said).expect(said);
+            meant.trouble(find(id).unwrap(), "m", Where::Here).to_string()
+        };
+        for (id, code, said) in [
+            (
+                "omlx",
+                507,
+                "Model 'm' (1.74GB) does not fit under the dynamic memory ceiling (1.47GB). Close other apps to \
+                 free RAM",
+            ),
+            (
+                "omlx",
+                400,
+                "oMLX prefill memory guard rejected this prompt: Prefill would require ~1.19 GB peak but the \
+                 prefill limit is 1.14 GB",
+            ),
+            (
+                "lmstudio",
+                400,
+                "Model loading was stopped due to insufficient system resources. Under the current settings, this \
+                 model requires approximately 117.52 GB of memory",
+            ),
+            (
+                "exo",
+                400,
+                "Insufficient memory to create instance. Required: 5.1GB, Available: 3.9GB",
+            ),
+            (
+                "strata",
+                400,
+                "not enough GPU/system memory to grow the context cache for this request; start a shorter \
+                 conversation or lower --ctx",
+            ),
+            (
+                "ollama",
+                500,
+                "llama-server process has terminated: error loading model: failed to allocate buffer",
+            ),
+        ] {
+            let name = find(id).unwrap().name;
+            let says = format!(
+                "“m” needs more memory than {name} has free. Close other programs, or take a smaller model."
+            );
+            assert_eq!(told(id, code, said), says);
+        }
+        // The user can do nothing about the memory of a company.
+        let busy = "Groq is busy, or has a problem of its own. Try again in a minute.";
+        assert_eq!(told("groq", 500, "CUDA out of memory"), busy);
+    }
+
+    /// MiniMax, Z.ai, Alibaba, Kimi, ByteDance, StepFun and `CompactifAI`.
     #[test]
     fn what_stands_on_the_screen_may_be_against_their_rules() {
         for said in [
@@ -588,6 +750,8 @@ mod tests {
             "It may contain inappropriate content. (data_inspection_failed)",
             "It was considered high risk (content_filter)",
             "The input image may contain sensitive information.",
+            "The input image may contain real person. (InputImageSensitiveContentDetected.PrivacyInformation)",
+            "It is blocked. (censorship_blocked)",
             "Not allowed there. (content_policy_violation)",
         ] {
             assert!(is_against_their_rules(said), "{said}");
@@ -606,6 +770,19 @@ mod tests {
             ("the one behind it broke off (upstream_error)", Some(Meant::Busy)),
             ("insufficient_quota", Some(Meant::Money)),
             (r#"{"reason":"max_prompt_tokens"}"#, Some(Meant::Room)),
+            // Osaurus, and LiteLLM when nobody answers behind it.
+            (
+                "Request is blocked by local MLX runtime policy for m: The configured architecture has no local vision runtime.",
+                Some(Meant::Pictures),
+            ),
+            (
+                "Model 'm' is not installed or registered with any provider.",
+                Some(Meant::Model),
+            ),
+            (
+                "litellm.APIConnectionError: APIConnectionError: OpenAIException - Connection error.",
+                Some(Meant::Busy),
+            ),
             // OVHcloud, of a project without a means of payment.
             ("Resource tag 'discovery' is forbidden", Some(Meant::Money)),
             ("went wrong", None),

@@ -1,0 +1,121 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://platform.stepfun.ai/docs/en/api-reference/chat/chat-completion-create",
+    "https://platform.stepfun.ai/docs/en/guides/models/vision",
+    "https://platform.stepfun.ai/docs/en/api-reference/models/list",
+    "https://platform.stepfun.ai/docs/en/api-reference/error-codes",
+    "https://platform.stepfun.ai/docs/en/guides/models/reasoning",
+    "https://github.com/web-infra-dev/midscene/tree/main/packages/core/src/ai-model/models"
+  ],
+  "address": "https://api.stepfun.ai/v1",
+  "model": "step-3.7-flash",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "step-3.7-flash",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url", "image_url": { "detail": "high" } }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "reasoning_effort": "low",
+      "temperature": 0.2
+    },
+    "never": ["stream_options", "max_completion_tokens"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "step-3.7-flash", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": "" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 0, "total_tokens": 1200, "cached_tokens": 800 } },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "step-3.7-flash", "choices": [{ "index": 0, "delta": { "role": "", "content": "", "reasoning": "Ada wants a note, so " }, "finish_reason": "" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 10, "total_tokens": 1210, "cached_tokens": 800 } },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "step-3.7-flash", "choices": [{ "index": 0, "delta": { "role": "", "content": "", "reasoning": "click 9 9 is wrong." }, "finish_reason": "" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 28, "total_tokens": 1228, "cached_tokens": 800 } },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "step-3.7-flash", "choices": [{ "index": 0, "delta": { "role": "", "content": "click" }, "finish_reason": "" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 30, "total_tokens": 1230, "cached_tokens": 800 } },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "step-3.7-flash", "choices": [{ "index": 0, "delta": { "role": "", "content": " 412 233" }, "finish_reason": "" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 39, "total_tokens": 1239, "cached_tokens": 800 } },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "step-3.7-flash", "choices": [{ "index": 0, "delta": { "role": "", "content": "" }, "finish_reason": "stop" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "cached_tokens": 800 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": {
+    "/messages/2": { "role": "assistant", "content": "click 412 233" },
+    "/messages/3/role": "user"
+  },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "step-3.7-flash", "object": "model", "created": 1, "owned_by": "stepai" },
+        { "id": "step-5-preview", "object": "model", "created": 1, "owned_by": "stepai" },
+        { "id": "stepaudio-2.5-tts", "object": "model", "created": 1, "owned_by": "stepai" }
+      ]
+    },
+    "offers": ["step-3.7-flash", "step-5-preview"],
+    "leaves_out": ["stepaudio-2.5-tts"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Incorrect API key provided", "type": "invalid_api_key" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Incorrect API key provided", "type": "invalid_api_key" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Incorrect API key provided", "type": "invalid_api_key" } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://platform.stepfun.ai/docs/en/api-reference/error-codes",
+      "status": 402,
+      "body": { "error": { "message": "Insufficient balance", "type": null } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://platform.stepfun.ai/docs/en/api-reference/error-codes",
+      "status": 429,
+      "body": { "error": { "message": "Resource or rate limit exceeded", "type": null } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://platform.stepfun.ai/docs/en/api-reference/error-codes",
+      "status": 400,
+      "body": { "error": { "message": "Model does not exist or you lack permission", "type": null } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/BelugaRex/ac-ust/blob/HEAD/docs/stepfun-451-evidence.md",
+      "status": 451,
+      "body": { "error": { "message": "The content you provided or machine outputted is blocked.", "type": "censorship_blocked" } },
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://platform.stepfun.ai/docs/en/api-reference/error-codes",
+      "status": 503,
+      "body": { "error": { "message": "Server is currently overloaded", "type": null } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://platform.stepfun.ai/docs/en/api-reference/error-codes",
+      "status": 500,
+      "body": { "error": { "message": "Server-side issue on our end", "type": null } },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "how it counts a place in a picture: no page of theirs says it, and those who tried it use the grid",
+    "the words of its errors, but for a wrong key: its page has their numbers and a reason for each"
+  ]
+}

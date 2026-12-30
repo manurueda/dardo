@@ -177,7 +177,12 @@ pub const MAKERS: &[Provider] = &[
             "https://modelstudio.console.alibabacloud.com/model/settings/api-key",
         ),
         thinking: NOT_ENABLED,
+        speaks: Speaks::Chat(Chat {
+            longest: "max_completion_tokens",
+            ..CHAT
+        }),
         start: Some("qwen3.8-flash"),
+        switch_on: Some("https://modelstudio.console.alibabacloud.com/model/market"),
         ..ROW
     },
     // platform.kimi.ai/docs/api/chat.md: any temperature but 1 is an error.
@@ -196,9 +201,10 @@ pub const MAKERS: &[Provider] = &[
         thinking: LOW,
         speaks: Speaks::Chat(Chat {
             temperature: false,
+            longest: "max_completion_tokens",
             ..CHAT
         }),
-        start: Some("kimi-k3.1-pro"),
+        start: Some("kimi-k3.2-flash"),
         ..ROW
     },
     // docs.z.ai/api-reference/llm/chat-completion
@@ -260,7 +266,7 @@ pub const MAKERS: &[Provider] = &[
         key: key("meta", "Meta", SAYS_NOBODY, "https://dev.meta.ai/"),
         thinking: META,
         speaks: Speaks::Chat(Chat {
-            usage: false,
+            longest: "max_completion_tokens",
             on_grid: true,
             ..CHAT
         }),
@@ -300,6 +306,7 @@ pub const MAKERS: &[Provider] = &[
         ),
         thinking: DISABLED,
         start: Some("seed-2-0-mini-260428"),
+        switch_on: Some("https://ai.byteplus.com/ark/region:ap-southeast-1/openManagement"),
         ..ROW
     },
     // docs.volcengine.com/docs/zh/ark/model-list.md. The same in China, and by its terms
@@ -319,6 +326,7 @@ pub const MAKERS: &[Provider] = &[
         ),
         thinking: DISABLED,
         start: Some("doubao-seed-2-0-mini-260428"),
+        switch_on: Some("https://ark.volcengine.com/region:cn-beijing/openManagement"),
         ..ROW
     },
     // tencentcloud.com/document/product/1300/82345. One first switches the model on in

@@ -35,6 +35,7 @@ const ROW: Provider = Provider {
     thinking: &[],
     keeps: Keeps::Unasked,
     start: None,
+    switch_on: None,
     by_plan: false,
     list: None,
     signs: &[],

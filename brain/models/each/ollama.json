@@ -1,0 +1,82 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "live 30 December: Ollama 0.40.26 of its makers, on Linux, with qwen3-vl:4b-instruct and qwen3:0.6b",
+    "https://docs.ollama.com/api/chat",
+    "https://docs.ollama.com/api/tags",
+    "https://docs.ollama.com/capabilities/thinking",
+    "https://docs.ollama.com/context-length",
+    "https://github.com/ollama/ollama/blob/v0.40.26/server/routes.go",
+    "https://github.com/ollama/ollama/blob/v0.40.26/llm/llama_server.go"
+  ],
+  "address": "http://localhost:11434/v1",
+  "model": "qwen3-vl:4b-instruct",
+  "points": "grid",
+  "asks": {
+    "path": "/api/chat",
+    "headers": { "content-type": "application/json" },
+    "has": {
+      "model": "qwen3-vl:4b-instruct",
+      "messages": [{ "role": "system", "content": "SYS" }, { "role": "user", "content": "What do you see?" }],
+      "stream": true,
+      "think": false,
+      "options": { "num_ctx": 20480 }
+    },
+    "never": ["max_tokens", "stream_options", "reasoning_effort"],
+    "picture": "/messages/1/images/0"
+  },
+  "answers": [
+    { "model": "qwen3-vl:4b-instruct", "created_at": "2026-12-30T07:30:15.54122279Z", "message": { "role": "assistant", "content": "", "thinking": "Ada wants a note, so " }, "done": false },
+    { "model": "qwen3-vl:4b-instruct", "created_at": "2026-12-30T07:30:15.54122279Z", "message": { "role": "assistant", "content": "", "thinking": "click 9 9 is wrong." }, "done": false },
+    { "model": "qwen3-vl:4b-instruct", "created_at": "2026-12-30T07:30:15.54122279Z", "message": { "role": "assistant", "content": "click" }, "done": false },
+    { "model": "qwen3-vl:4b-instruct", "created_at": "2026-12-30T07:30:15.54122279Z", "message": { "role": "assistant", "content": " 412 233" }, "done": false },
+    { "model": "qwen3-vl:4b-instruct", "created_at": "2026-12-30T07:30:15.54122279Z", "message": { "role": "assistant", "content": "" }, "done": true, "done_reason": "stop", "total_duration": 873340471, "load_duration": 1024039, "prompt_eval_count": 5552, "prompt_eval_cached_count": 5551, "prompt_eval_duration": 418928000, "eval_count": 9, "eval_duration": 432362000 }
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 5552, "kept": 5551, "wrote": 9 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/api/tags",
+    "body": {
+      "models": [
+        { "name": "qwen3-vl:4b-instruct", "model": "qwen3-vl:4b-instruct", "modified_at": "2026-12-30T07:25:25.324946537Z", "size": 3337225651, "digest": "84f7ed8042fa", "details": { "parent_model": "", "format": "gguf", "family": "qwen3vl", "families": ["qwen3vl", "clip"], "parameter_size": "4.0B", "quantization_level": "Q4_K_M", "context_length": 262144 }, "capabilities": ["completion", "vision", "tools"] },
+        { "name": "qwen3:0.6b", "model": "qwen3:0.6b", "modified_at": "2026-12-30T07:24:54.023390416Z", "size": 522653767, "digest": "7df6b6e09427", "details": { "parent_model": "", "format": "gguf", "family": "qwen3", "families": ["qwen3"], "parameter_size": "751.63M", "quantization_level": "Q4_K_M", "context_length": 40960 }, "capabilities": ["completion", "tools", "thinking"] }
+      ]
+    },
+    "offers": ["qwen3-vl:4b-instruct"],
+    "leaves_out": ["qwen3:0.6b"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 404,
+      "body": { "error": "model 'qwen3-vl:4b-instruct' not found" },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "live 30 December",
+      "status": 400,
+      "body": { "error": "Multimodal data provided, but model does not support multimodal requests." },
+      "trouble": "Blind"
+    },
+    {
+      "of": "https://github.com/ollama/ollama/blob/v0.40.26/server/routes.go",
+      "status": 503,
+      "body": { "error": "server busy, please try again.  maximum pending requests exceeded" },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/ollama/ollama/blob/v0.40.26/llm/llama_server.go",
+      "status": 400,
+      "body": { "error": "the prompt is longer than the context length currently available to the model; shorten the prompt, adjust the context length in settings, or use a model with a longer context length" },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/ollama/ollama/blob/v0.40.26/llm/llama_server.go",
+      "status": 200,
+      "body": [{ "error": "model runner has unexpectedly stopped, this may be due to resource limitations or an internal error, check ollama server logs for details" }],
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": []
+}

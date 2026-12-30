@@ -367,6 +367,9 @@ fn server(server: &Provider, start: Start, model: &str, found: &Found) -> Access
             "runs on {name}, but what answers at {address} has no list of models. Most addresses end in /v1. If yours \
              is right, dardo doctor --ping says whether it works all the same."
         ),
+        Err(NoList::Status(503)) => {
+            format!("runs on {name}, which is busy, or still reads its model. Try again in a minute.")
+        }
         Err(NoList::Nobody | NoList::Status(_)) => {
             let start = match start {
                 Start::Command(command) => format!(" ({command})"),
@@ -665,7 +668,7 @@ mod tests {
             (
                 Some(Answer::ok(r#"{"data": []}"#)),
                 "reachable at URL (no model)",
-                "which has no model at URL. Load one that takes pictures.",
+                "which has no model at URL. To get one that takes pictures, type vllm serve <model>.",
             ),
             (None, "not running (URL)", is_away),
         ] {
@@ -744,6 +747,11 @@ mod tests {
                 Answer::status(404, "404 page not found"),
                 "HTTP 404 (URL)",
                 "runs on vLLM, but what answers at URL has no list of models. Most addresses end in /v1. ",
+            ),
+            (
+                Answer::status(503, "Loading model"),
+                "HTTP 503 (URL)",
+                "runs on vLLM, which is busy, or still reads its model. Try again in a minute.",
             ),
             (
                 Answer::ok("<html>"),

@@ -36,19 +36,33 @@ const WRITES_NOTHING: &[&str] = &[
     "embed",
     "embedding",
     "embeddings",
+    "flux",
     "gemini omni",
+    "i2v",
     "image",
     "jev",
+    "kling",
     "live",
+    "livetranslate",
     "lyria",
     "moderation",
+    "mt",
+    "ocr",
+    "r2v",
     "realtime",
     "rerank",
     "reranker",
     "safeguard",
+    "sam",
+    "seedance",
+    "seedream",
     "sora",
+    "t2v",
     "transcribe",
     "tts",
+    "veo",
+    "video",
+    "wan",
     "whisper",
 ];
 
@@ -70,10 +84,17 @@ pub async fn look(provider: &Provider, config: &Config, http: &Http) -> Found {
 /// With this key, whichever the settings have.
 pub async fn look_with(key: Option<&str>, provider: &Provider, config: &Config, http: &Http) -> Found {
     match config.address_of(provider) {
-        Ok(address) => Found {
-            models: list(provider, &address, key, http).await,
-            address,
-        },
+        Ok(address) => {
+            let models = match list(provider, &address, key, http).await {
+                // CompactifAI shows an empty one to whoever has no key.
+                Ok(none) if none.is_empty() && key.is_none() && provider.needs_key() => Err(NoList::Key {
+                    was_sent: false,
+                    said: "an empty list".into(),
+                }),
+                said => said,
+            };
+            Found { address, models }
+        }
         Err(why) => Found {
             address: String::new(),
             models: Err(NoList::Address(why)),
@@ -177,7 +198,8 @@ fn listed(provider: &Provider, address: &str, body: &Value) -> Result<Vec<Offere
     let twin = |model| beside?.iter().find(|other| id_of(other) == id_of(model));
     let words = Words::of(provider, address, models);
     let offered = |model| offered(provider, &words, model, twin(model));
-    let stay_here = models.iter().filter(|model| !is_elsewhere(provider, model));
+    let is_here = |model: &&Value| !is_elsewhere(provider, model) && !is_none(provider, model);
+    let stay_here = models.iter().filter(is_here);
     let (loaded, others): (Vec<_>, Vec<_>) = stay_here.partition(|model| !loaded_as(model).is_empty());
     // What is loaded answers at once.
     Ok(loaded.into_iter().chain(others).flat_map(offered).collect())
@@ -195,6 +217,11 @@ fn loaded_as(model: &Value) -> Vec<&str> {
 /// service has a row for it.
 fn is_elsewhere(provider: &Provider, model: &Value) -> bool {
     provider.id == "jan" && model["owned_by"] == "remote"
+}
+
+/// KoboldCpp without a model lists one of this name.
+fn is_none(provider: &Provider, model: &Value) -> bool {
+    provider.id == "koboldcpp" && model["id"] == "inactive"
 }
 
 /// `twin`: what a second list says of it. Nothing: it has no name, or nobody can talk with it.
@@ -430,6 +457,7 @@ mod tests {
             ("ollama", "/api/tags"),
             ("lmstudio", "/api/v1/models"),
             ("localai", "/v1/models/capabilities"),
+            ("fastflowlm", "/v1/models?installed=true"),
         ] {
             let both = &[path, "/v1/models"][..];
             // A proxy may let only what is below `/v1` through, where one talks with these two.
@@ -863,6 +891,12 @@ mod tests {
                     {"id": "stays", "owned_by": "llama.cpp"},
                     {"id": "gpt-6-luna", "owned_by": "remote"}]}"#,
                 &[("stays", None)],
+            ),
+            // Without a model.
+            (
+                "koboldcpp",
+                r#"{"object": "list", "data": [{"id": "inactive", "owned_by": "koboldcpp", "root": "koboldcpp"}]}"#,
+                &[],
             ),
             // On the web such a list says other things.
             ("groq", OF_THE_WEB, &[("sees", yes), ("unknown", None)]),

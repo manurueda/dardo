@@ -1,0 +1,101 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://sakana.ai/namazu",
+    "https://github.com/SakanaAI/sakanacode/blob/main/core/src/client/error.rs",
+    "https://github.com/enricoros/big-AGI/blob/main/src/modules/llms/server/openai/models/sakanaai.models.ts",
+    "live 30 December"
+  ],
+  "address": "https://api.sakana.ai/v1",
+  "model": "sakana-namazu",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "sakana-namazu",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "chat_template_kwargs": { "thinking": false },
+      "temperature": 0.2,
+      "stream_options": { "include_usage": true }
+    },
+    "never": ["max_completion_tokens", "reasoning_effort"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "sakana-namazu", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "sakana-namazu", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "sakana-namazu", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "sakana-namazu", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "sakana-namazu", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 0 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": {
+    "/messages/2": { "role": "assistant", "content": "click 412 233" },
+    "/messages/3/role": "user"
+  },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "fugu", "object": "model", "created": 1, "owned_by": "sakana" },
+        { "id": "fugu-ultra", "object": "model", "created": 1, "owned_by": "sakana" },
+        { "id": "fugu-max", "object": "model", "created": 1, "owned_by": "sakana" },
+        { "id": "sakana-namazu", "object": "model", "created": 1, "owned_by": "sakana" }
+      ]
+    },
+    "offers": ["fugu", "fugu-ultra", "fugu-max", "sakana-namazu"],
+    "leaves_out": []
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid API key", "type": "authentication_error", "param": null, "code": null } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid API key", "type": "authentication_error", "param": null, "code": null } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Missing API key", "type": "authentication_error", "param": null, "code": null } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://github.com/SakanaAI/sakanacode/blob/main/core/src/client/error.rs",
+      "status": 429,
+      "body": { "error": { "message": "Subscription weekly limit is exhausted.", "type": "usage_limit_reached", "param": null, "code": null } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/SakanaAI/sakanacode/blob/main/core/src/client/error.rs",
+      "status": 400,
+      "body": { "error": { "message": "Too long.", "type": "invalid_request_error", "param": null, "code": "context_length_exceeded" } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/enricoros/big-AGI/blob/main/src/modules/llms/server/openai/models/sakanaai.models.ts",
+      "status": 404,
+      "body": { "error": { "message": "Model \"sakana-namazu\" not found", "type": "invalid_request_error", "param": null, "code": null } },
+      "trouble": "NoModel"
+    }
+  ],
+  "not_found": [
+    "the form of its stream: its pages open for no program, and here stands that of OpenAI",
+    "how it counts a place in a picture: it is made from Kimi K2.6, which its makers ask for pixels"
+  ]
+}

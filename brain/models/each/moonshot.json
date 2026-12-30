@@ -1,0 +1,139 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://platform.kimi.ai/docs/api/chat",
+    "https://platform.kimi.ai/docs/api/errors",
+    "https://platform.kimi.ai/docs/api/list-models",
+    "https://platform.kimi.ai/docs/guide/use-thinking-effort",
+    "https://github.com/xlang-ai/OSWorld-V2/tree/main/mm_agents"
+  ],
+  "address": "https://api.moonshot.ai/v1",
+  "model": "kimi-k3.2-flash",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "kimi-k3.2-flash",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "reasoning_effort": "low",
+      "stream_options": { "include_usage": true }
+    },
+    "never": ["temperature", "max_tokens", "thinking"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "kimi-k3.2-flash", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }], "system_fingerprint": "fpv0_1" },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "kimi-k3.2-flash", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so " }, "finish_reason": null }], "system_fingerprint": "fpv0_1" },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "kimi-k3.2-flash", "choices": [{ "index": 0, "delta": { "reasoning_content": "click 9 9 is wrong." }, "finish_reason": null }], "system_fingerprint": "fpv0_1" },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "kimi-k3.2-flash", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }], "system_fingerprint": "fpv0_1" },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "kimi-k3.2-flash", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }], "system_fingerprint": "fpv0_1" },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "kimi-k3.2-flash", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "system_fingerprint": "fpv0_1" },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "kimi-k3.2-flash", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "completion_tokens_details": { "reasoning_tokens": 28 }, "prompt_tokens_details": { "cached_tokens": 800 } }, "system_fingerprint": "fpv0_1" },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": {
+    "/messages/2": { "role": "assistant", "content": "click 412 233" },
+    "/messages/3/role": "user"
+  },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "kimi-k3.2-flash", "object": "model", "created": 1, "owned_by": "moonshot", "context_length": 262144, "supports_image_in": true, "supports_video_in": true, "supports_reasoning": true },
+        { "id": "kimi-k3.1-pro", "object": "model", "created": 1, "owned_by": "moonshot", "context_length": 262144, "supports_image_in": true, "supports_video_in": true, "supports_reasoning": true },
+        { "id": "kimi-that-only-reads", "object": "model", "created": 1, "owned_by": "moonshot", "context_length": 262144, "supports_image_in": false, "supports_video_in": false, "supports_reasoning": true }
+      ]
+    },
+    "offers": ["kimi-k3.2-flash", "kimi-k3.1-pro"],
+    "leaves_out": ["kimi-that-only-reads"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid Authentication", "type": "invalid_authentication_error" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid Authentication", "type": "invalid_authentication_error" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Incorrect API key provided", "type": "incorrect_api_key_error" } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://github.com/UKGovernmentBEIS/inspect_ai/issues/454",
+      "status": 429,
+      "body": { "error": { "message": "Your account is not active, please check your plan and billing details", "type": "exceeded_current_quota_error" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://platform.kimi.ai/docs/api/errors",
+      "status": 429,
+      "body": { "error": { "message": "The engine is currently overloaded, please try again later", "type": "engine_overloaded_error" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://platform.kimi.ai/docs/api/errors",
+      "status": 429,
+      "body": { "error": { "message": "Your account reached its limit of requests at once, please try again after 1 seconds", "type": "rate_limit_reached_error" } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://platform.kimi.ai/docs/api/errors",
+      "status": 404,
+      "body": { "error": { "message": "Not found the model kimi-k3.2-flash or Permission denied", "type": "resource_not_found_error" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://platform.kimi.ai/docs/api/errors",
+      "status": 403,
+      "body": { "error": { "message": "model \"kimi-k3.2-flash\" is not allowed by the model access policy bound to this API key", "type": "permission_denied_error" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/TonyWu20/rushi/issues/48",
+      "status": 400,
+      "body": { "error": { "message": "Your request exceeded k3-256k model token limit: 262144", "type": "invalid_authentication_error" } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://platform.kimi.ai/docs/api/errors",
+      "status": 400,
+      "body": { "error": { "message": "Input token length too long", "type": "invalid_request_error" } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://platform.kimi.ai/docs/api/errors",
+      "status": 400,
+      "body": { "error": { "message": "The request was rejected because it was considered high risk", "type": "content_filter" } },
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://platform.kimi.ai/docs/api/errors",
+      "status": 500,
+      "body": { "error": { "message": "Failed to process the request", "type": "server_error" } },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "whether `reasoning_effort` may be \"none\": their page says low to max, and others have seen that it stops K3 from thinking",
+    "whether anything is lost where its thoughts do not go back with its answer, as the page asks"
+  ]
+}

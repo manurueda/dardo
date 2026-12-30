@@ -1984,12 +1984,22 @@ later = "Vuelve a intentarlo más tarde, o elige otro modelo."
 
 # en: {name} has no model {model}, or not for you.
 no_model = "{name} no tiene el modelo {model}, o no para ti."
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name} no tiene el modelo {model}, o no lo ha cargado."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "Antes de usar {model} hay que activarlo en {name}."
+# en: Switch it on here: {page}
+switch_on = "Actívalo aquí: {page}"
 # en: {model} takes no pictures, and Dardo has to show it the screen.
 blind = "{model} no admite imágenes, y Dardo tiene que enseñarle la pantalla."
 # en: {model} has too little room for all that Dardo tells it.
 no_room = "{model} tiene poco sitio para todo lo que le cuenta Dardo."
 # en: Load it with a context length of 20,000 or more in the program that runs it.
 more_room = "Cárgalo con una longitud de contexto de 20.000 o más en el programa que lo ejecuta."
+# en: {model} needs more memory than {name} has free.
+no_memory = "{model} necesita más memoria de la que {name} tiene libre."
+# en: Close other programs, or take a smaller model.
+free_memory = "Cierra otros programas, o elige un modelo más pequeño."
 # en: To see which there are, type {command} in a terminal.
 see_models = "Para ver los que hay, escribe {command} en un terminal."
 # en: Take another one in the settings, under {page}.
@@ -1998,6 +2008,8 @@ take_another = "Elige otro en los ajustes, en {page}."
 all_blind = "{name} no tiene ningún modelo que admita imágenes, y Dardo tiene que enseñarle la pantalla."
 # en: To get one, type {command} in a terminal.
 get_one = "Para conseguir uno, escribe {command} en un terminal."
+# en: Load one there that does.
+load_one = "Carga allí uno que las admita."
 # en: Which model of {name}? Take one.
 which_model = "¿Qué modelo de {name}? Elige uno."
 # en: {name} does not say which models you have there. Write the name of one.
