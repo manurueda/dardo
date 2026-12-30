@@ -44,8 +44,9 @@ use super::shortcuts::{self, Lesson};
 use super::spoken::Spoken;
 use super::steps::StepsOrder;
 use super::to_do;
-use super::trace::Asking;
+use super::trace::{Asking, Trace};
 use super::undo::in_words;
+use super::ways::Offered;
 use super::working::Working;
 use super::workplace::{Workplace, needs_an_app, told_on_a_card};
 
@@ -140,7 +141,16 @@ impl LiveDesk {
 
     /// See [`News::Heard`].
     fn hears(&self, wants: &str, complete: bool, goes_on: bool) {
-        let hears = || self.asked.hear(wants, complete, goes_on);
+        let ways = &self.place.client.ways;
+        if complete {
+            ways.is_said();
+        }
+        // A model wrote the words of a button, so the gate does not hear those.
+        let way = ways.said(wants).filter(|_| self.are_theirs());
+        let hears = || {
+            let wants = way.as_ref().map_or(wants, Offered::in_their_words);
+            self.asked.hear(wants, complete, goes_on);
+        };
         match complete && !goes_on {
             true => self.place.payments.begin(&self.asked, hears),
             false => hears(),
@@ -187,6 +197,7 @@ impl Desk for LiveDesk {
                 match active {
                     true => {
                         drop(self.place.client.begins());
+                        self.place.client.ways.talks();
                         self.asked.talks();
                     }
                     false => self.place.client.falls_silent(),
@@ -266,7 +277,7 @@ impl Desk for LiveDesk {
             }
             News::Failed(failure) => {
                 self.asked.told(&failure.what);
-                self.place.failed(GAVE_UP, failure);
+                self.place.failed(GAVE_UP, failure, Some(&self.asked));
             }
             News::Found(at) => wire.tell(ev::INK_DRAW, &circle(at)),
             News::Plan(plan) => {
@@ -345,6 +356,14 @@ impl Desk for LiveDesk {
     }
 
     fn order(&self, words: &str) -> Option<Order> {
+        if let Some(way) = self.place.client.ways.said(words).filter(|_| self.are_theirs()) {
+            let (planning, spoken) = (self.planning.clone(), self.spoken.clone());
+            return Some(Order {
+                is_harmless: false,
+                acts: true,
+                run: Box::pin(async move { goes_on(&planning, &way, spoken.trace()).await }),
+            });
+        }
         if let Some(answered) = Answered::read(words, true, &self.place).filter(|_| self.are_theirs()) {
             let (place, spoken) = (self.place.clone(), self.spoken.clone());
             return Some(Order {
@@ -699,6 +718,22 @@ impl Drop for LiveDesk {
             self.place.client.is_understood();
         }
     }
+}
+
+/// They said the words of a button under what did not work. A job of its own does what it stands for, and tells them
+/// how it ends.
+async fn goes_on(planning: &Rc<Planning>, way: &Offered, trace: Trace) -> Ordered {
+    let place = &planning.place;
+    let wanted = Wanted { trace, ..way.wanted() };
+    place.client.ways.are_gone();
+    let started = match planning.start(wanted) {
+        Ok(started) => started,
+        Err(refusal) => return Ordered::Failed(refusal.told(place.texts())),
+    };
+    let working = Working::on(started.task, place.clone(), "Live ended");
+    let _ = started.work.await;
+    working.leaves_it();
+    Ordered::Done(format!("{} ({})", way.order(), how_it_ended(&place.board, started.task)))
 }
 
 /// What the model is told of a task that is over.

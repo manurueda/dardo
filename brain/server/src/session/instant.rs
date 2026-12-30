@@ -80,6 +80,11 @@ impl Instant {
         })
     }
 
+    /// "Close it", "report this": it is for what the app shows them until they close it.
+    pub fn is_for_what_stays(&self) -> bool {
+        matches!(self.intent, Intent::Clear | Intent::Report | Intent::Cancel { .. })
+    }
+
     /// "Press Save" or "turn off Bluetooth", when the app can say what is on the
     /// screen. Only that tells whether there is such a button.
     pub fn named(title: &str, overheard: bool, place: &Workplace) -> Option<Instant> {

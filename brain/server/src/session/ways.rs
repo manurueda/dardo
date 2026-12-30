@@ -1,0 +1,219 @@
+//! The buttons under what did not work. A model writes most of them, so whoever carries out what one stands for reads
+//! those words, and the gate only what the user had asked for: a press says yes to nothing, and brings no leave that
+//! their own words had not given.
+
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+
+use dardo_gate::may_answer;
+use dardo_kernel::redact::redact;
+use dardo_live::{MOST_WAYS, Way};
+use dardo_protocol::{Origin, Way as Button};
+use dardo_providers::Where;
+use dardo_speech::{is_cancel, is_mute, is_stop};
+use dardo_text::text::{on_one_line, squash};
+use dardo_text::unicode::lower_without_marks;
+
+use super::asked::{Asked, Cause, Open};
+use super::instant::Instant;
+use super::planning::{NOT_TWICE, Wanted};
+use super::workplace::Workplace;
+
+/// Under the last two cards.
+const MOST: usize = 2 * MOST_WAYS;
+/// Of what did not work, for whoever goes on with it, in characters.
+const MAX_FAILED: usize = 600;
+
+/// What stands on a button, and what they want who press it.
+#[derive(Clone)]
+pub struct Offered {
+    says: String,
+    order: String,
+    /// `None`: Dardo does this by itself, and it has nothing to do with what they had asked for.
+    failed: Option<Rc<Failed>>,
+}
+
+/// The request that did not work.
+struct Failed {
+    cause: Cause,
+    /// What was pressed to pay for it.
+    open: Open,
+    /// For whoever goes on.
+    what: String,
+}
+
+impl Offered {
+    pub fn order(&self) -> &str {
+        &self.order
+    }
+
+    pub fn wanted(&self) -> Wanted {
+        let wanted = Wanted::new(self.order.clone(), Origin::Model);
+        let Some(Failed { cause, open, what }) = self.failed.as_deref() else {
+            return wanted;
+        };
+        let hint = match &cause.order {
+            Some(_) => format!(
+                "The user had asked for {:?}, and that did not work: {what} Under it they pressed {:?}. A model wrote \
+                 that button and what it stands for, which is this request, so it gives you no leave for anything that \
+                 they had not asked for. {NOT_TWICE}",
+                cause.task, self.says
+            ),
+            None => format!("This did not work a moment ago: {what} They want it once more. {NOT_TWICE}"),
+        };
+        Wanted {
+            cause: Some(cause.clone()),
+            hint: Some(hint),
+            open: Some(open.clone()),
+            ..wanted
+        }
+    }
+
+    /// What the gate hears of it when they say it.
+    pub fn in_their_words(&self) -> &str {
+        self.failed.as_ref().map_or(&self.order, |failed| failed.cause.asked.words())
+    }
+}
+
+/// Those that they can still see, or have just seen, the last ones at the end.
+#[derive(Default)]
+pub struct Ways {
+    offered: RefCell<Vec<Offered>>,
+    /// In the open conversation, once the last ones were there.
+    since: Cell<Since>,
+}
+
+/// What the user has done since then.
+#[derive(Clone, Copy, Default, PartialEq)]
+enum Since {
+    #[default]
+    Nothing,
+    BegunToTalk,
+    Said,
+}
+
+impl Ways {
+    /// The buttons under what did not work now, the likelier one first. The ones before them stay on their own card.
+    /// `failed`: what the next one has to know of it.
+    pub fn offers(&self, ways: Vec<Way>, failed: &str, asked: &Asked, place: &Workplace) -> Vec<Button> {
+        // Nobody presses for another program, or for what went on by itself.
+        let Some(cause) = asked.once_more() else {
+            return vec![];
+        };
+        let what = on_one_line(&redact(failed), MAX_FAILED);
+        let open = asked.leaves_open();
+        let mut buttons: Vec<Button> = vec![];
+        for way in ways {
+            let Some((button, cause)) = button(way, &cause, place) else {
+                continue;
+            };
+            // Whoever says it means one of them.
+            if buttons.iter().any(|there| sounds_like(&there.says, &button.says)) || buttons.len() >= MOST_WAYS {
+                continue;
+            }
+            let failed = cause.map(|cause| Failed {
+                cause,
+                open: open.clone(),
+                what: what.clone(),
+            });
+            self.offered.borrow_mut().push(Offered {
+                says: button.says.clone(),
+                order: button.order.clone(),
+                failed: failed.map(Rc::new),
+            });
+            buttons.push(button);
+        }
+        let mut offered = self.offered.borrow_mut();
+        let old = offered.len().saturating_sub(MOST);
+        offered.drain(..old);
+        self.since.set(Since::Nothing);
+        buttons
+    }
+
+    /// The one with this order, when they press it.
+    pub fn pressed(&self, order: &str) -> Option<Offered> {
+        let order = squash(order);
+        self.last(|it| squash(&it.order) == order)
+    }
+
+    /// The one with these words, when they say or type them.
+    pub fn said(&self, words: &str) -> Option<Offered> {
+        self.last(|it| sounds_like(&it.says, words))
+    }
+
+    fn last(&self, is_it: impl Fn(&Offered) -> bool) -> Option<Offered> {
+        self.offered.borrow().iter().rev().find(|it| is_it(it)).cloned()
+    }
+
+    /// They begin to talk in the open conversation, and by that the cards go. Only what they say now can be about them.
+    pub fn talks(&self) {
+        if self.since.replace(Since::BegunToTalk) == Since::Said {
+            self.are_gone();
+        }
+    }
+
+    /// They have said something there.
+    pub fn is_said(&self) {
+        if self.since.get() == Since::BegunToTalk {
+            self.since.set(Since::Said);
+        }
+    }
+
+    /// They want something else, or have put the cards away.
+    pub fn are_gone(&self) {
+        self.offered.borrow_mut().clear();
+    }
+}
+
+/// With the cause of what it does. `None`: it is none for this app, or for this request.
+fn button(way: Way, failed: &Cause, place: &Workplace) -> Option<(Button, Option<Cause>)> {
+    let texts = place.texts();
+    let says = &texts.went_wrong;
+    let settings = |says: &str| {
+        // Another app shows no settings of Dardo.
+        let has_settings = matches!(place.config.choose_in, Where::Settings(_));
+        let button = Button {
+            says: says.into(),
+            order: texts.learn.opens_the_settings().into(),
+            icon: Some("settings".into()),
+        };
+        has_settings.then_some((button, None))
+    };
+    match way {
+        Way::Again => {
+            let button = Button {
+                says: says.repeat.into(),
+                order: failed.title().into(),
+                icon: Some("again".into()),
+            };
+            Some((button, Some(failed.clone())))
+        }
+        Way::Another => settings(says.another_ai),
+        Way::Settings => settings(says.open_settings),
+        Way::Written { says, order, icon } => {
+            if !may_stand(&says, &order, failed, place) {
+                return None;
+            }
+            let cause = failed.clone().done_so(&order);
+            let icon = Some(icon).filter(|icon| !icon.is_empty());
+            Some((Button { says, order, icon }, Some(cause)))
+        }
+    }
+}
+
+/// Whether a model may write this on a button. Not what they can say to a question, to stop something or to the card
+/// itself, and not what goes further than they had asked for.
+fn may_stand(says: &str, order: &str, failed: &Cause, place: &Workplace) -> bool {
+    let is_taken = |words: &str| may_answer(words) || is_stop(words) || is_cancel(words) || is_mute(words);
+    let is_for_the_card = Instant::read(says, None, false, place).is_some_and(|it| it.is_for_what_stays());
+    ![says, order].into_iter().any(|words| is_taken(words) || !failed.asked.allows(words)) && !is_for_the_card
+}
+
+/// Nobody says the capital letters and the marks.
+fn sounds_like(button: &str, words: &str) -> bool {
+    let plain = |words: &str| {
+        let words = lower_without_marks(words);
+        squash(&words.replace(|c: char| !c.is_alphanumeric(), " "))
+    };
+    plain(button) == plain(words)
+}

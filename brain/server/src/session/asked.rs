@@ -46,6 +46,9 @@ fn next_number() -> u64 {
 pub struct Cause {
     /// In anybody's words.
     pub task: String,
+    /// They pressed a button, and a model wrote what it stands for. Whoever carries it out goes by this. Whoever judges
+    /// the lines goes by `task`, which is what they had asked for themselves.
+    pub order: Option<String>,
     /// It is what they said or wrote, word for word.
     pub is_theirs: bool,
     /// By the user, in theirs.
@@ -58,6 +61,21 @@ pub struct Cause {
 }
 
 impl Cause {
+    /// What is to be done.
+    pub fn title(&self) -> &str {
+        self.order.as_deref().unwrap_or(&self.task)
+    }
+
+    /// The same request, done as the `order` of a button says.
+    pub fn done_so(self, order: &str) -> Cause {
+        Cause {
+            task: self.asked.words().into(),
+            order: Some(order.into()),
+            is_theirs: false,
+            ..self
+        }
+    }
+
     /// The user's request, word for word.
     pub fn request(words: String) -> Cause {
         Cause {
@@ -813,6 +831,7 @@ impl Asked {
         if let Some(cause) = &self.once {
             let mut cause = cause.borrow_mut();
             cause.task = format!("{}\n{more}", cause.task);
+            cause.order = cause.order.take().map(|order| format!("{order}\n{more}"));
             // A model may have put that in words.
             cause.is_theirs = false;
             cause.asked.adds(self.as_it_counts(asked));
@@ -950,6 +969,27 @@ impl Asked {
     /// What they asked for, with its number. Whatever is handed on of it has the same one.
     pub fn asked_for(&self) -> AskedFor {
         self.cause().asked.of_request(self.request.get())
+    }
+
+    /// The same request once more, for a button under what did not work: as they asked for it, and with no leave but
+    /// what these words give. `None`: it was not the user who asked.
+    pub fn once_more(&self) -> Option<Cause> {
+        let cause = self.cause();
+        let asked = cause.asked.once_more()?;
+        let again = Cause {
+            // A conversation has said more than this request.
+            task: match &self.once {
+                Some(_) => cause.task.clone(),
+                None => asked.words().into(),
+            },
+            asked,
+            is_theirs: cause.is_theirs,
+            ..Cause::default()
+        };
+        Some(match cause.is_theirs {
+            true => again,
+            false => again.done_so(cause.title()),
+        })
     }
 
     pub fn cause(&self) -> Cause {

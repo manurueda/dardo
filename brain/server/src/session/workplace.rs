@@ -178,26 +178,37 @@ impl Workplace {
     }
 
     /// What the user asked for did not work, and nobody goes on with it. The app
-    /// shows that until they close it.
-    pub fn failed(&self, code: &str, Failure { what, tried, signs_in }: Failure) {
+    /// shows that until they close it. `asked`: what they asked for, when there can be buttons under it.
+    pub fn failed(&self, code: &str, failure: Failure, asked: Option<&Asked>) {
+        let told = failure.to_string();
+        let Failure {
+            what,
+            ways,
+            tried,
+            signs_in,
+        } = failure;
         let signs_in = signs_in.filter(|_| self.terms.can("sign_in"));
         let (sign_in, message) = match signs_in {
             Some(SignsIn { to, what }) => (Some(to.into()), what),
             None => (None, what),
         };
+        let now = self.clock.now();
+        self.stays_as(match sign_in {
+            Some(_) => Last::signs_in(now, &message),
+            None => Last::stays(now),
+        });
+        // Once they have signed in, it goes on by itself.
+        let asked = asked.filter(|_| sign_in.is_none());
+        let ways = asked.map(|asked| self.client.ways.offers(ways, &told, asked, self));
         let error = ErrorEvent {
             code: code.into(),
             message,
             speech_fallback: None,
+            ways: ways.unwrap_or_default(),
             tried: Some(tried),
             sign_in,
         };
         self.client.wire.tell(ev::ERROR, &error);
-        let now = self.clock.now();
-        self.stays_as(match error.sign_in {
-            Some(_) => Last::signs_in(now, &error.message),
-            None => Last::stays(now),
-        });
     }
 
     /// The app shows them something until they close it.
@@ -216,7 +227,7 @@ impl Workplace {
         match self.terms.can("payments") {
             // The payment has ended so.
             true => self.stays(),
-            false => self.failed(GONE, Failure::because(self.texts().asks.nothing_paid)),
+            false => self.failed(GONE, Failure::because(self.texts().asks.nothing_paid), None),
         }
     }
 
@@ -313,7 +324,11 @@ impl Workplace {
             true => None,
             false => Some(acting::lock(&self.config.env.home())?),
         };
-        let Cause { task, blind, .. } = asked.cause();
+        let Cause { task, order, blind, .. } = asked.cause();
+        let (task, request) = match order {
+            Some(order) => (order, Some(task)),
+            None => (task, None),
+        };
         let pressing = Pressing::begin(&self.payments, &asked);
         let trace = turn.trace().clone();
         let (client, terms) = (self.client.clone(), self.terms.clone());
@@ -324,6 +339,7 @@ impl Workplace {
         let parts = Parts {
             settings: Settings {
                 blind,
+                request,
                 ..self.settings(mode, space)
             },
             gate: Rc::new(gate),

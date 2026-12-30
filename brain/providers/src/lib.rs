@@ -23,4 +23,4 @@ pub use pick::{Pick, key_in};
 pub use provider::{Ask, At, Chat, Keeps, Key, Picture, Program, Provider, Speaks, Start, Thinking};
 pub use spec::{bare_model, split_spec};
 pub use table::{CHATGPT, all, find};
-pub use trouble::{NoAddress, NotOpen, Trouble, Where, typed_path};
+pub use trouble::{Helps, NoAddress, NotOpen, Trouble, Where, typed_path};

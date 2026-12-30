@@ -119,6 +119,7 @@ mod tests {
             code: code.into(),
             message: message.into(),
             speech_fallback: None,
+            ways: vec![],
             tried: None,
             sign_in: None,
         };

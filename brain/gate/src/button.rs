@@ -154,7 +154,8 @@ mod tests {
                 assert!(!asked.allows(more), "{yes}: {more}");
             }
         }
-        assert!(AskedFor::in_words("Find the invoice from March\nyes").allows("Buy the tickets"));
+        // Until then it was one to all of that.
+        assert!(AskedFor::in_words("Find the invoice from March\nyes").allows("Delete the invoice"));
         // Nothing but a yes: nobody knows any more what they had asked for.
         let asked = AskedFor::in_words("yes").once_more().unwrap();
         assert!(!asked.allows("Buy the tickets") && asked.words().is_empty());

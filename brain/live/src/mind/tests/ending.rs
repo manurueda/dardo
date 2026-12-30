@@ -271,7 +271,7 @@ async fn ends_with_what_it_tried_when_nothing_worked() {
     let failure = Failure {
         what: "No la encuentro.".into(),
         tried: vec!["Abrirla: no está".into(), "Buscarla: no sale".into()],
-        signs_in: None,
+        ..Failure::default()
     };
     assert_eq!(
         *world.desk.news.borrow(),

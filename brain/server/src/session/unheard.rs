@@ -43,6 +43,7 @@ impl Unheard {
             code: code.into(),
             message: self.told(says),
             speech_fallback: self.can_be_tried_again().then_some(true),
+            ways: vec![],
             tried: None,
             sign_in: None,
         }

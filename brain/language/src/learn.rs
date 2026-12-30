@@ -20,6 +20,8 @@ pub struct Group {
 /// One thing that it can do. It is one sentence: "“Stop” while it works: leaves all that it is doing".
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Thing {
+    /// As it is called in the files, in every language.
+    pub name: &'static str,
     /// What one says for it, or presses. Empty: nobody has to ask.
     pub says: &'static str,
     /// Where or when it helps, as the sentence goes on. Empty: anywhere.
@@ -98,6 +100,13 @@ impl Texts {
             (says, first, "") => sentence.first(first, says),
             (says, first, does) => sentence.all(does, first, says),
         }
+    }
+
+    /// What one says to have the settings opened, for a button that does it. Dardo knows it without a model, in every
+    /// language.
+    pub fn opens_the_settings(&self) -> &'static str {
+        let mut things = self.groups.iter().filter(|group| group.name == "dardo").flat_map(|group| group.things);
+        things.find(|thing| thing.name == "settings").map_or("", |thing| thing.says)
     }
 
     /// The groups with those things that have all of these words, in what one says, when, or
@@ -183,10 +192,22 @@ mod tests {
     }
 
     #[test]
+    fn the_settings_open_in_every_language() {
+        let says = |code: &str| Written::of(code).unwrap().texts().learn.opens_the_settings();
+        assert_eq!(["en", "es"].map(says), ["Open Dardo’s settings", "Abre los ajustes de Dardo"]);
+        for language in Written::all() {
+            let says = language.texts().learn.opens_the_settings();
+            let thing = all(language).find(|thing| thing.says == says);
+            assert!(thing.is_some_and(|thing| thing.how == How::Tried), "{says}");
+        }
+    }
+
+    #[test]
     fn a_thing_is_told_in_one_sentence() {
         let told = |code: &str, says: &str| {
             let texts = Written::of(code).unwrap().texts();
             let thing = |first, does| Thing {
+                name: "stop",
                 says: "Stop",
                 first,
                 does,
@@ -215,6 +236,7 @@ mod tests {
         let japanese = &Written::of("ja").unwrap().texts().writing;
         let quoted = |is_borrowed| {
             let thing = Thing {
+                name: "notes",
                 says: "Open Notes",
                 first: "",
                 does: "",

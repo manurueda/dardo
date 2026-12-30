@@ -40,6 +40,7 @@ use crate::thinking::Thinking;
 use crate::tools::Tools;
 use crate::user::Request;
 use crate::waiting::Waiting;
+use crate::way::Way;
 
 /// What the model is told of one, in characters: the names of forty tabs fit, and
 /// a procedure of forty steps.
@@ -168,14 +169,17 @@ impl Answer {
     /// For the user, who has not seen yet that it did not end well.
     pub fn problem(&self, texts: &Texts) -> Option<Failure> {
         let says = &texts.gave_up;
-        let why = match self {
+        let (why, ways) = match self {
             Answer::Given(_) | Answer::Asked(_) | Answer::GaveUp(_) => return None,
-            Answer::Unfinished(steps) => says.steps(*steps as u64),
-            Answer::Stuck => says.same_thing.into(),
-            Answer::Blocked(by) => by.told(says).into(),
+            Answer::Unfinished(steps) => (says.steps(*steps as u64), vec![Way::Again]),
+            Answer::Stuck => (says.same_thing.into(), vec![Way::Again]),
+            Answer::Blocked(by) => (by.told(says).into(), Way::around(*by)),
             Answer::Failed(problem) => return Some(Failure::of(problem, texts)),
         };
-        Some(Failure::because(&why))
+        Some(Failure {
+            ways,
+            ..Failure::because(&why)
+        })
     }
 }
 

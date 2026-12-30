@@ -313,7 +313,7 @@ impl Values<'_> {
             );
         }
         let title = self.plain(table.find("title"));
-        let things: String = table.tables().map(|(_, thing)| self.thing(thing)).collect();
+        let things: String = table.tables().map(|(name, thing)| self.thing(name, thing)).collect();
         format!("crate::learn::Group {{ name: {name:?}, title: {title}, things: &[\n{things}] }},\n")
     }
 
@@ -332,14 +332,14 @@ impl Values<'_> {
                 .names()
                 .into_iter()
                 .filter_map(move |name| match group.find(name)? {
-                    Node::Table(thing) => Some(self.thing(thing)),
+                    Node::Table(thing) => Some(self.thing(name, thing)),
                     _ => None,
                 })
         });
         things.collect()
     }
 
-    fn thing(&self, thing: &Table) -> String {
+    fn thing(&self, name: &str, thing: &Table) -> String {
         let mut ways = [
             ("tried", "Tried"),
             ("mutes", "Mutes"),
@@ -361,8 +361,8 @@ impl Values<'_> {
         });
         let seen = seen.map_or("None".to_owned(), |seen| format!("Some(crate::learn::Seen::{seen})"));
         format!(
-            "crate::learn::Thing {{ says: {says}, first: {first}, does: {does}, how: crate::learn::How::{how}, holds: \
-             {holds}, is_borrowed: {is_borrowed}, seen: {seen} }},\n"
+            "crate::learn::Thing {{ name: {name:?}, says: {says}, first: {first}, does: {does}, how: \
+             crate::learn::How::{how}, holds: {holds}, is_borrowed: {is_borrowed}, seen: {seen} }},\n"
         )
     }
 
@@ -655,11 +655,11 @@ steps.few = \"{count} kroki\"
             "const FORM_EN: fn(u64) -> usize = |n| if matches!(n, 1..=1) { 0 } else { 1 };",
             "to_talk: [\"Press \", \" to talk\"],",
             "say: [\"Say \", \" or \", \"\"],",
-            "crate::learn::Thing { says: \"Put milk on my list\", first: \"\", does: \"\", how: \
+            "crate::learn::Thing { name: \"milk\", says: \"Put milk on my list\", first: \"\", does: \"\", how: \
              crate::learn::How::Tried, holds: None, is_borrowed: false, seen: Some(crate::learn::Seen::ToDo(\"Call Ana / Buy milk\")) },",
-            "crate::learn::Thing { says: \"\", first: \"\", does: \"Hold while you talk\", how: \
+            "crate::learn::Thing { name: \"hold\", says: \"\", first: \"\", does: \"Hold while you talk\", how: \
              crate::learn::How::Always, holds: Some(true), is_borrowed: false, seen: None },",
-            "crate::learn::Thing { says: \"Open Notes\", first: \"on a Mac\", does: \"\", how: \
+            "crate::learn::Thing { name: \"notes\", says: \"Open Notes\", first: \"on a Mac\", does: \"\", how: \
              crate::learn::How::Said, holds: None, is_borrowed: false, seen: Some(crate::learn::Seen::Done) },",
             "crate::news::Version { number: \"0.4.8\", date: crate::news::on(2026, 12, 5), new: &[",
             "pub static WRITTEN: [&Texts; 1] = [&EN];",

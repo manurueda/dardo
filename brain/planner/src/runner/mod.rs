@@ -252,7 +252,8 @@ impl Runner {
 
     /// What the gate knows about the run.
     fn context(&self) -> String {
-        format!("Task: {}\nRecent: {}", self.task, self.story.recent(4))
+        let task = self.parts.settings.request.as_ref().unwrap_or(&self.task);
+        format!("Task: {task}\nRecent: {}", self.story.recent(4))
     }
 
     /// Run a line in its turn.

@@ -1921,6 +1921,12 @@ only_a_script = "Este modelo solo repite un guion"
 did_not_work = "Eso no ha funcionado"
 # en: That has been closed since
 is_closed = "Eso ya se ha cerrado"
+# en: Repeat
+repeat = "Repetir"
+# en: Another AI
+another_ai = "Otra IA"
+# en: Open settings
+open_settings = "Abrir ajustes"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.

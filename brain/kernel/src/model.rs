@@ -10,6 +10,7 @@ use std::rc::Rc;
 
 use dardo_language::Texts;
 use dardo_protocol::brain::Tokens;
+pub use dardo_providers::Helps;
 use dardo_providers::Trouble;
 use dardo_text::text::prefix;
 use futures_util::future::{LocalBoxFuture, ready};
@@ -319,6 +320,20 @@ impl ModelError {
 
     pub fn status(code: u16, retry_after: Option<f64>, message: impl AsRef<str>) -> ModelError {
         ModelError::new(Cause::Status { code, retry_after }, message)
+    }
+
+    /// What the user can do then, the likelier first.
+    pub fn helps(&self) -> &'static [Helps] {
+        use Helps::{Again, Another, Settings};
+        match (self.trouble(), self.cause) {
+            (Some(trouble), _) => trouble.helps(),
+            (None, Cause::Status { code: 401 | 403, .. } | Cause::SignedOut) => &[Settings],
+            // It would not do it the next time either.
+            (None, Cause::Refused) => &[Another],
+            _ if self.unreadable_reply() => &[Another, Again],
+            (None, Cause::Status { code, .. }) if !BLIPS.contains(&code) => &[Another, Again],
+            _ => &[Again, Another],
+        }
     }
 
     /// There is no more of it today, and nobody says when the next day begins: a wait without an end.

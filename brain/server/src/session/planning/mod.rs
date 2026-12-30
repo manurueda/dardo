@@ -44,7 +44,7 @@ use crate::services::Judge;
 const MAX_DRAWING_NEWS: usize = 4;
 /// What the model of a task hears when it was at work before.
 const AGAIN: &str = "This was stopped in the middle, for something else that the user asked for.";
-const NOT_TWICE: &str = "Part of it may be done: look, and do nothing twice.";
+pub const NOT_TWICE: &str = "Part of it may be done: look, and do nothing twice.";
 
 /// A task at work. It goes on when this is dropped.
 pub struct Started {
@@ -81,7 +81,7 @@ enum Way {
 }
 
 pub struct Planning {
-    place: Rc<Workplace>,
+    pub place: Rc<Workplace>,
     pub memory: Memory,
     /// The task at work.
     runner: RefCell<Weak<Runner>>,
@@ -93,6 +93,8 @@ pub struct Planning {
     /// The line that a task began with, which says what its words may mean: for
     /// the model that goes on with it.
     tried: RefCell<Option<(u64, String)>>,
+    /// How a task came about: for the same.
+    hint: RefCell<Option<(u64, String)>>,
     /// The requests of theirs that were stopped for the one at work, each for
     /// the next, until somebody takes them up again.
     left: RefCell<Vec<u64>>,
@@ -116,6 +118,7 @@ impl Planning {
             more: RefCell::default(),
             drawing_news: RefCell::default(),
             tried: RefCell::default(),
+            hint: RefCell::default(),
             left: RefCell::default(),
             told: RefCell::default(),
             unbegun: RefCell::default(),
@@ -189,8 +192,10 @@ impl Planning {
             return Err("empty task".into());
         }
         let is_of_a_program = wanted.asked.as_ref().is_some_and(|asked| asked.program().is_some());
+        // What a model wrote is for a model to read.
+        let is_by_a_model = wanted.cause.as_ref().is_some_and(|cause| cause.order.is_some());
         let instant = match &wanted.what {
-            What::New { title, .. } if wanted.tried.is_none() && !wanted.goes_on => {
+            What::New { title, .. } if wanted.tried.is_none() && !wanted.goes_on && !is_by_a_model => {
                 let order = Instant::read(title, wanted.pointer, false, place);
                 let order = order.filter(|order| !(is_of_a_program && order.is_of_a_card));
                 order.or_else(|| Instant::named(title, false, place))
@@ -218,14 +223,16 @@ impl Planning {
         if let Some(line) = wanted.tried {
             self.tried.replace(Some((task, line)));
         }
-        let cause = match (wanted.asked, place.board.is_by_user(task)) {
-            (Some(asked), _) => Cause {
+        self.hint.replace(wanted.hint.map(|hint| (task, hint)));
+        let cause = match (wanted.cause, wanted.asked, place.board.is_by_user(task)) {
+            (Some(cause), ..) => cause,
+            (None, Some(asked), _) => Cause {
                 task: self.title(task),
                 asked,
                 ..Cause::default()
             },
-            (None, true) => Cause::request(self.title(task)),
-            (None, false) => Cause {
+            (None, None, true) => Cause::request(self.title(task)),
+            (None, None, false) => Cause {
                 task: self.title(task),
                 ..Cause::default()
             },
@@ -449,7 +456,7 @@ impl Planning {
         at_work.asked.takes_up(&this_line.leaves_open());
         match ended {
             (_, Some(Cut::Stopped)) => Ending::Stopped,
-            (_, Some(Cut::Late)) => self.report(task, &Outcome::OutOfTime, "", None),
+            (_, Some(Cut::Late)) => self.report(at_work, &Outcome::OutOfTime, "", None),
             (Ok(lines), None) if lines.iter().any(Ended::is_gone) => self.paid_nothing(task, &self.title(task)),
             (ended, None) => match instant.came(place, &this_line, ended).await {
                 Ordered::Done(line) => {
@@ -491,7 +498,7 @@ impl Planning {
         let (place, task) = (&self.place, at_work.task);
         place.show(Label::Thinking);
         at_work.asked.written_by(minds.model.name());
-        let title = at_work.asked.cause().task;
+        let title = at_work.asked.cause().title().to_owned();
         let space = place.config.coordinate_space.or(minds.model.space());
         let run = match place.run(
             at_work.turn.clone(),
@@ -543,7 +550,7 @@ impl Planning {
         } else {
             self.remember(task, &title, &outcome, &run.runner.last_words());
         }
-        self.report(task, &outcome, model, None)
+        self.report(at_work, &outcome, model, None)
     }
 
     /// The user said this, and not to a line that waits for them. Whether that is
@@ -567,6 +574,8 @@ impl Planning {
         let mut hints = self.drawing_news.take();
         let tried = self.tried.take().filter(|(of, _)| *of == task);
         hints.extend(tried.map(|(_, line)| format!("This was tried before you, and it did not work: {line}")));
+        let hint = self.hint.take().filter(|(of, _)| *of == task);
+        hints.extend(hint.map(|(_, hint)| hint));
         let one_yes = self.asked.borrow().upgrade();
         hints.extend(one_yes.and_then(|asked| asked.one_yes()?.told()));
         hints.extend(place.board.made_room(task).then(|| format!("{AGAIN} {NOT_TWICE}")));
