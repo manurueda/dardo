@@ -11,7 +11,7 @@ use regex::Regex;
 use crate::linear::{AFTER, BEFORE, IGNORE_CASE, any_word, begins_with, compile};
 use crate::spoken::plain;
 use crate::word_tables as tables;
-use crate::words::{as_read, has, is_for_a_message, may_send_it, sensitive, who_reads};
+use crate::words::{as_read, has, is_for_a_message, may_send_it, sends, sensitive, who_reads};
 
 /// Of a password field: the name of the Mac, on every system.
 pub const PASSWORD_ROLE: &str = "AXSecureTextField";
@@ -182,6 +182,9 @@ const CHAT_APPS: &[&str] = &[
     "telegram-desktop",
     "whatsapp",
 ];
+
+/// Apps in which what somebody writes is for themselves, and nothing is sold.
+const NOTE_APPS: &[&str] = &["com.apple.ical", "com.apple.notes", "com.apple.reminders"];
 
 /// Siri has the system's search since macOS 27: the field that finds an app
 /// also takes a request ("send Ana a message"), and Return is all it needs.
@@ -427,6 +430,18 @@ pub(crate) fn is_for_a_reader(element: &Element) -> bool {
     let is_read = is_mail(element) || is_the_text_of_a_document(element) || is_a_note || is_a_chat;
     let takes_words = has_lines || is_text_input(element);
     is_read && takes_words && !is_search(element) && !takes_requests(element)
+}
+
+/// The button that sends a mail, or what is written in the app of a chat. On any other page it can be the one of an order,
+/// under a word for whoever brings it.
+pub(crate) fn sends_words(button: &Element) -> bool {
+    let is_a_chat = |app: &str| CHAT_APPS.contains(&&*lower(app)) && button.dialog.is_empty();
+    (is_mail(button) || button.app().is_some_and(is_a_chat)) && sends(button.name())
+}
+
+/// "Done" and "Save" under a note.
+pub(crate) fn ends_a_note(button: &Element) -> bool {
+    button.app().is_some_and(|app| NOTE_APPS.contains(&&*lower(app))) && may_send_it(button.name())
 }
 
 /// A button in the window in which something is written, and it says that it does something

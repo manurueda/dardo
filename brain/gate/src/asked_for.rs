@@ -29,7 +29,7 @@ use crate::rows;
 use crate::spoken::{any_name_of, begins, pattern, plain, whole, word};
 use crate::told::{does_it, does_it_elsewhere, tells_in_words, without_told, without_told_elsewhere};
 use crate::word_tables as tables;
-use crate::words::{is_for_a_message, names_cookies, pays_elsewhere};
+use crate::words::{is_for_a_message, names_cookies, pays_elsewhere, speaks_of_paying_elsewhere};
 use crate::yes_or_no::{agrees, approves, approves_with_thanks, lets_go, says_no};
 
 static REQUESTS: LazyLock<Vec<(Effect, Regex)>> = LazyLock::new(|| {
@@ -141,6 +141,8 @@ struct Wants {
     gives: bool,
     /// They only spoke of money, and "do it" would make it an order. See `told.rs`.
     speaks_of_money: bool,
+    /// See [`AskedFor::may_cost`].
+    may_cost: bool,
     /// What they want to be another way in Dardo itself, in their words.
     itself: Vec<String>,
     questions: Questions,
@@ -300,6 +302,7 @@ impl AskedFor {
         self.said.truncate(said);
         self.unsure = unsure;
         self.wants.effects.retain(|effect| before.effects.contains(effect));
+        self.wants.may_cost &= before.may_cost;
         self.wants.by_yes.extend(before.by_yes);
         self.wants.itself.retain(|change| before.itself.contains(change));
         self.wants.by_return &= before.by_return;
@@ -450,6 +453,16 @@ impl AskedFor {
         self.effects().is_some_and(|wants| wants.contains(&Effect::Sends))
     }
 
+    /// They named it: "write to Ana, but don't send it". A "wait" alone does not.
+    pub(crate) fn said_not_to_send(&self) -> bool {
+        self.wants.refused.contains(&Effect::Sends)
+    }
+
+    /// Whether something goes out matters to them, whichever way.
+    pub(crate) fn speaks_of_sending(&self) -> bool {
+        self.wants_it_sent() || self.said_not_to_send()
+    }
+
     /// What they want without what only a yes lets go: of a line that nobody can name it is all that it may do.
     pub(crate) fn named(&self) -> Option<Effects> {
         self.is_theirs.then(|| self.wants.named())
@@ -489,8 +502,14 @@ impl AskedFor {
     }
 
     /// The request is for something that costs, whoever wrote it. That is no yes to it.
-    pub fn may_cost(&self) -> bool {
+    pub fn orders_to_pay(&self) -> bool {
         self.wants_any(Effect::Pays)
+    }
+
+    /// The same, or they spoke of paying and nobody can tell whether they want it: "I forgot to pay the rent, can you
+    /// see to it?", or "compré" from a speech model that puts accents where it likes.
+    pub(crate) fn may_cost(&self) -> bool {
+        self.orders_to_pay() || self.wants.may_cost || self.unsure.may_cost
     }
 
     /// The same, or they said not to pay, as in "fill the cart, but don't order it". A
@@ -517,7 +536,7 @@ impl AskedFor {
     /// The same without anything that they said of money, for a line that pays nothing.
     pub(crate) fn without_money(mut self) -> AskedFor {
         for wants in [&mut self.wants, &mut self.unsure] {
-            wants.gives = false;
+            (wants.gives, wants.may_cost) = (false, false);
             for effects in [&mut wants.effects, &mut wants.refused, &mut wants.stopped] {
                 effects.remove(&Effect::Pays);
             }
@@ -584,7 +603,7 @@ impl AskedFor {
     pub fn sends_to(&self, who: &[String]) -> bool {
         let wants = self.effects().is_some_and(|wants| wants.contains(&Effect::Sends));
         let is_named = |who: &String| (wants && self.gave(who) || self.tells(who)) && !self.leaves_out(who);
-        !self.may_cost() && self.lets_send() && !who.is_empty() && who.iter().all(is_named)
+        !self.orders_to_pay() && self.lets_send() && !who.is_empty() && who.iter().all(is_named)
     }
 
     /// They ask to write, and say what to this one: "escribe en charla, a Ana que llevo el vino, a Pablo
@@ -602,7 +621,7 @@ impl AskedFor {
     /// Whether a line that does all this is what they asked for.
     pub(crate) fn covers(&self, does: &Effects, is_return: bool) -> bool {
         // What goes out may be the money.
-        let may_pay = does.contains(&Effect::Pays) || (self.may_cost() && does.contains(&Effect::Sends));
+        let may_pay = does.contains(&Effect::Pays) || (self.orders_to_pay() && does.contains(&Effect::Sends));
         let wants = &self.wants;
         self.is_theirs && !may_pay && (is_return && wants.by_return || does.is_subset(&wants.effects))
     }
@@ -628,7 +647,7 @@ impl AskedFor {
 
     fn is_for_a_list(&self, does: Option<&Effects>) -> bool {
         let only_sends = does.is_some_and(|does| does.iter().eq([&Effect::Sends]));
-        self.is_theirs && only_sends && !self.may_cost()
+        self.is_theirs && only_sends && !self.orders_to_pay()
     }
 
     /// They said yes to a list of messages. No other goes out just because they spoke of
@@ -790,6 +809,7 @@ impl Wants {
     fn elsewhere(words: &str) -> Wants {
         Wants {
             effects: pays_elsewhere(words),
+            may_cost: speaks_of_paying_elsewhere(words),
             ..Wants::default()
         }
     }
@@ -849,6 +869,7 @@ impl Wants {
         if self.text == Text::GoesOut {
             self.text = Text::Unsaid;
         }
+        self.effects.extend(take(&mut self.may_cost).then_some(Effect::Pays));
         Wants {
             effects: take(&mut self.effects),
             by_yes: take(&mut self.by_yes),
@@ -860,7 +881,9 @@ impl Wants {
     }
 
     fn named(&self) -> Effects {
-        &self.effects - &self.by_yes
+        let mut named = &self.effects - &self.by_yes;
+        named.extend(self.may_cost.then_some(Effect::Pays));
+        named
     }
 
     fn extend(&mut self, more: Wants) {
@@ -871,6 +894,7 @@ impl Wants {
         self.by_return |= more.by_return;
         self.gives |= more.gives;
         self.speaks_of_money |= more.speaks_of_money;
+        self.may_cost |= more.may_cost;
     }
 
     /// What they said next. A "no" in it is for all of it: "answer her, but
@@ -926,6 +950,12 @@ impl Wants {
             both.read(clause);
         }
         self.speaks_of_money = speaks_of_money;
+        // Also in what they only tell, and whatever its accents say.
+        let mut all = Both::default();
+        for clause in CLAUSE.split(&DECIMAL.replace_all(&plain(said), "$1$2")) {
+            all.read(as_sent(&NOTHING_OF_IT.replace_all(clause.trim(), "$buys ")).trim());
+        }
+        self.may_cost |= all.wanted.effects.contains(&Effect::Pays);
         let Both { wanted, mut unwanted } = both;
         if ONLY_WRITTEN.is_match(line) && !WRITTEN_GOES_OUT.is_match(line) {
             unwanted.effects.insert(Effect::Sends);
@@ -963,6 +993,7 @@ impl Wants {
         }
         self.effects.retain(|effect| !unwanted.effects.contains(effect));
         self.by_return &= !unwanted.by_return;
+        self.may_cost &= !unwanted.effects.contains(&Effect::Pays);
         self.refused.extend(unwanted.effects);
     }
 }

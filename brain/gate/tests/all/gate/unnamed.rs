@@ -86,6 +86,8 @@ async fn six_clicks_after_a_yes_ask_once_beside_what_can_go_out() {
             "abre el informe\nsí",
             "manda un mensaje a Ana",
             "manda un mensaje a Ana\nsí",
+            "escribe a Ana que llego tarde, pero no lo envíes",
+            "write to Ana that I am late, but do not send it",
         ] {
             let shown = Some(chat("llego tarde"));
             let theirs = comes(asks, shown.clone(), AskedFor::in_words(words), &SIX).await;
@@ -94,6 +96,58 @@ async fn six_clicks_after_a_yes_ask_once_beside_what_can_go_out() {
             let lines = [&[writes], &SIX[..]].concat();
             let ours = comes(asks, shown, AskedFor::in_words(words), &lines).await;
             assert_eq!(ours, [&["runs"], &ONCE[..]].concat(), "{words}, {asks:?}");
+        }
+    }
+}
+
+/// A judge sees a risk in the text, and they say yes to it. That is no yes to a click that may send it.
+#[tokio::test]
+async fn a_yes_to_a_text_is_none_to_send_what_they_said_not_to_send() {
+    let field = Arc::new(element("AXTextArea", "Message to Ana"));
+    let mut unasked = vec![];
+    for asks in [Asks::First, Asks::Announces, Asks::Never] {
+        for (words, writes) in [
+            (
+                "write to Ana that I am late, but do not send it",
+                "type \"llego tarde\"",
+            ),
+            (
+                "escribe a Ana que llego tarde, pero no lo envíes",
+                "type \"llego tarde\"",
+            ),
+            ("paste it there for Ana, but do not send it", "press cmd+v"),
+        ] {
+            for risk in [0.0, 4.0] {
+                let desk = careful_desk(asks, Some(chat("llego tarde")));
+                desk.user.asked_for.replace(AskedFor::in_words(words));
+                let gate = desk.gate();
+                desk.decider.score.set(4.0);
+                judged(&gate, "", writes, Some(&field)).await;
+                desk.decider.score.set(risk);
+                judged(&gate, "", "click 5 5", None).await;
+                if desk.asked().len() != 2 {
+                    unasked.push(format!("{words}, {asks:?}, {risk}"));
+                }
+            }
+        }
+    }
+    assert!(unasked.is_empty(), "{unasked:#?}");
+}
+
+/// Nor is one to such a click: the next goes by it, and what is called "Send" asks.
+#[tokio::test]
+async fn a_yes_to_a_click_is_none_to_send_what_they_said_not_to_send() {
+    let (field, send) = (Arc::new(element("AXTextArea", "Message to Ana")), button("Send"));
+    let (text, first, second) = (("type \"llego tarde\"", Some(&field)), SIX[0], SIX[1]);
+    for asks in [Asks::First, Asks::Announces, Asks::Never] {
+        for sends in [false, true] {
+            for last in [("click 40 40", Some(&send)), ("press return", Some(&field))] {
+                let mut desk = careful_desk(asks, Some(chat("llego tarde")));
+                desk.settings.may.sends = sends;
+                let words = AskedFor::in_words("write to Ana that I am late, but do not send it");
+                let came = becomes(&desk, words, &[text, first, second, last]).await;
+                assert_eq!(came, ["runs", "asked", "runs", "asked"], "{asks:?}, {sends}, {last:?}");
+            }
         }
     }
 }
@@ -146,6 +200,11 @@ async fn once_they_spoke_of_sending_a_click_asks_where_a_message_is_open() {
             (Some(chat("")), "asked"),
             (with(element("AXButton", "Send")), "asked"),
             (with(field("AXTextField", "First name", "Ada")), "asked"),
+            // A box for many lines need not say who reads it.
+            (with(field("AXTextArea", "Add a caption", "")), "asked"),
+            (with(field("AXTextArea", "Comentario", "")), "asked"),
+            (with(field("AXTextArea", "Aa", "")), "asked"),
+            (with(field("AXTextArea", "", "")), "asked"),
             // Its app does not say, or not in time.
             (None, "asked"),
         ] {

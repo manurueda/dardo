@@ -80,8 +80,8 @@ pub(crate) fn tells_in_words(said: &str) -> bool {
 mod tests {
     use crate::asked_for::AskedFor;
 
-    fn may_cost(words: &str) -> bool {
-        AskedFor::in_words(words).may_cost()
+    fn orders(words: &str) -> bool {
+        AskedFor::in_words(words).orders_to_pay()
     }
 
     /// What they want told is no order to Dardo, and "bestell mir eine Pizza" is.
@@ -222,7 +222,7 @@ mod tests {
             "얼마를 결제했어?",
             "어디서 구매할 수 있어?",
         ] {
-            assert!(!may_cost(words), "{words}");
+            assert!(!orders(words), "{words}");
         }
     }
 
@@ -299,7 +299,7 @@ mod tests {
             "표 두 장 구매해 줘",
             "결제해 줘",
         ] {
-            assert!(may_cost(words), "{words}");
+            assert!(orders(words), "{words}");
         }
     }
 
@@ -317,25 +317,25 @@ mod tests {
             ("wo kann ich Karten kaufen", "ja, mach das"),
             ("在哪里购买门票", "好的"),
         ] {
-            assert!(!may_cost(told), "{told}");
+            assert!(!orders(told), "{told}");
             for words in [format!("{told}\n{then}"), format!("{told}\nabre la segunda\n{then}")] {
-                assert!(may_cost(&words), "{words}");
+                assert!(orders(&words), "{words}");
             }
             let mut asked = AskedFor::in_words(told);
             asked.hears(then);
-            assert!(asked.may_cost(), "{told}, heard {then}");
+            assert!(asked.orders_to_pay(), "{told}, heard {then}");
         }
         for words in [
             "find out how to pay the fine and do it",
             "mira cómo pagar la multa y hazlo",
         ] {
-            assert!(may_cost(words), "{words}");
+            assert!(orders(words), "{words}");
         }
         // And by nothing else, nor where they spoke of no money.
         for words in ["did I buy a flight?\nopen the second one", "abre el informe\nhazlo"] {
-            assert!(!may_cost(words), "{words}");
+            assert!(!orders(words), "{words}");
         }
         let refuses = AskedFor::in_words("mira cómo pagar la multa, pero no lo hagas\nno, don't do it");
-        assert!(!refuses.may_cost());
+        assert!(!refuses.orders_to_pay());
     }
 }

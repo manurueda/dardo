@@ -40,6 +40,19 @@ async fn a_yes_brings_no_question_for_each_of_the_clicks_behind_it() {
         (["open the report", "yes"], "Shall I open the one of March?", begun, 1),
         (["send Ana the photo", "yes"], "The one of March?", page, 0),
         (["send Ana the photo", "yes"], "The one of March?", empty, 1),
+        // Its app tells of nothing but the bar of its window.
+        (
+            ["send Ana the photo", "yes"],
+            "The one of March?",
+            ("AXButton", "", ""),
+            1,
+        ),
+        (
+            ["open the report", "yes"],
+            "Shall I open the one of March?",
+            ("AXButton", "", ""),
+            0,
+        ),
     ] {
         let (world, live) = world(asks_before_it_sends(), judged_by_words());
         world.app.shows.replace(vec![shows(shown.0, shown.1, shown.2)]);

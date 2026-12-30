@@ -1,19 +1,20 @@
-//! What pays nothing, whatever anybody says of money there: words that are written or told to somebody, and a press on a
-//! page that shows neither a price nor a button that buys.
+//! What pays nothing, whatever anybody says of money there: words that are written or told to somebody. And where they only
+//! spoke of money, a press that agrees to nothing in a window without a price.
 
 use std::collections::BTreeSet;
 
-use dardo_lines::{Command, Element};
+use dardo_lines::{Command, Deed, Element, Verb};
 
-use super::Gate;
+use super::{Gate, uses_a_button};
 use crate::asked_for::AskedFor;
 use crate::effect::{Effect, Effects};
-use crate::fields::{hides, is_for_a_reader, is_plain_line, takes_requests, takes_text};
+use crate::fields::{ends_a_note, hides, is_for_a_reader, is_place, is_plain_line, sends_words, takes_text};
 use crate::keys::Held;
-use crate::signs::{asks_for_money, is_about_money, shows_money};
+use crate::signs::{asks_for_money, shows_money};
 use crate::still::is_still;
 use crate::typed_line::is_a_sentence;
 use crate::verdict::{Action, Verdict};
+use crate::words::acts;
 use crate::yes_or_no::{begins_with_a_yes, lets_a_payment_go, says_to_pay};
 
 impl Gate {
@@ -25,11 +26,12 @@ impl Gate {
             return verdict;
         }
         let only_tells = self.only_tells(cmd, checked.target.as_deref(), &held);
-        if !only_tells && !self.is_where_nothing_costs(cmd, &checked, &held).await {
+        if !only_tells && !self.is_where_nothing_costs(cmd, &checked).await {
             return verdict;
         }
-        // Whoever saw a risk there and has no word for it is still heard.
-        let is_risky = verdict.risk.is_some_and(|risk| risk >= self.settings.threshold);
+        // Whoever saw a risk there and has no word for it is still heard. Who sees nothing goes by the words.
+        let is_seen = self.decider.as_ref().is_some_and(|judge| !judge.text_only());
+        let is_risky = is_seen && verdict.risk.is_some_and(|risk| risk >= self.settings.threshold);
         let without_it = |mut does: Effects| {
             does.remove(&Effect::Pays);
             (!is_risky || !does.is_empty()).then_some(does)
@@ -62,50 +64,68 @@ impl Gate {
     }
 
     /// All that it does is to write, or to send what is written to whoever reads it there: a program in a terminal, a chat,
-    /// a mail, a note. That pays nothing. A program that reads "buy me the flight" and can pay has to ask them itself.
+    /// a mail, a note. That pays nothing. A program that reads "buy me the flight" and can pay has to ask them itself. A
+    /// button does it, too, in an app where nothing is sold.
     pub(super) fn only_tells(&self, cmd: &Command, on: Option<&Element>, held: &Held) -> bool {
         let is_in_a_terminal = self.is_command(on) == Some(true);
-        let Some(line) = self.keyboard.run_by(cmd, held) else {
-            // A code can go off by its last letter, and the page says what for.
-            let takes_it = |on: &Element| takes_text(on) && !hides(on) && !asks_for_money(on);
-            let is_text = held.typed(cmd).is_some_and(is_plain_line);
-            return is_text && (is_in_a_terminal || on.is_some_and(takes_it));
-        };
+        let on = on.filter(|on| !asks_for_money(on));
+        let button = on.filter(|_| is_a_press(cmd));
+        if button.is_some_and(ends_a_note) {
+            return true;
+        }
         let asked = self.user.asked_for();
-        let has_a_reader = match on {
-            // A command pays by itself. A sentence is for the program that runs there.
-            _ if is_in_a_terminal => is_a_sentence(&line),
+        let is_read = |line: &str| {
             // "/pay Ana 20" is a command in a chat.
-            Some(on) if is_for_a_reader(on) && !asks_for_money(on) => {
-                let is_a_text = !line.trim().is_empty() && !line.trim_start().starts_with(['/', '!']);
-                is_a_text && !asked.gives_money()
-            }
-            _ => false,
+            let is_a_text = !line.trim().is_empty() && !line.trim_start().starts_with(['/', '!']);
+            is_a_text && (!asked.gives_money() || asked.tells_somebody()) && is_theirs_to_tell(line, &asked)
         };
-        let is_theirs = || asked.gave(&line) || is_theirs_to_tell(&line, &asked);
-        has_a_reader && !says_to_pay(&line) && is_theirs()
-    }
-
-    /// They want to buy something, and that is all that makes a payment of this line: neither what it presses speaks of
-    /// money nor anything else in that window. In one that nobody can read there may be a price.
-    async fn is_where_nothing_costs(&self, cmd: &Command, checked: &Verdict, held: &Held) -> bool {
-        let asked = self.user.asked_for();
-        let Some(on) = checked.target.as_deref() else {
+        let has_a_reader = button.is_some() || on.is_some_and(is_for_a_reader);
+        let sent = button
+            .filter(|on| sends_words(on))
+            .and_then(|on| self.keyboard.message(&on.app));
+        if let Some(line) = sent.or_else(|| self.keyboard.run_by(cmd, held)) {
+            return match is_in_a_terminal {
+                // A command pays by itself. A sentence is for the program that runs there.
+                true => is_a_sentence(&line) && is_theirs_to_tell(&line, &asked),
+                false => has_a_reader && is_read(&line),
+            };
+        }
+        let Some(text) = held.typed(cmd).filter(|text| is_plain_line(text)) else {
             return false;
         };
-        let costs =
-            checked.action == Action::Confirm && asked.may_cost() && asked.costs(checked.does.as_ref(), Some(on));
-        // There it is the words that do it, whatever stands around them.
-        let runs_words = self.is_command(Some(on)) == Some(true) || takes_requests(on);
-        let line = self.keyboard.run_by(cmd, held);
-        let says_so = || shows_money(on) || line.is_some_and(|line| is_about_money(&line));
-        let is_another_matter = asked.gives_money() || asked.is_after_a_payment() || self.user.behind(cmd).is_some();
-        if !costs || runs_words || is_another_matter || says_so() {
+        // A code can go off by its last letter, and the page says what for. And in a form nobody is asked about "buy it" at
+        // the Return behind that.
+        let takes_it = on.is_some_and(|on| takes_text(on) && !hides(on));
+        is_in_a_terminal || takes_it && (!pays(text) || has_a_reader && is_read(text))
+    }
+
+    /// They only spoke of money, and nothing there takes any: what is pressed says neither that it agrees to something nor
+    /// that it orders, sends or signs it, and its window shows nothing of money. In one that nobody can read there may be a
+    /// price.
+    async fn is_where_nothing_costs(&self, cmd: &Command, checked: &Verdict) -> bool {
+        let (asked, on) = (self.user.asked_for(), checked.target.as_deref());
+        let only_spoke = asked.may_cost() && !asked.orders_to_pay() && !asked.is_after_a_payment();
+        let costs = checked.action == Action::Confirm && asked.costs(checked.does.as_ref(), on);
+        let says_so = |on: &Element| {
+            // The words of a page are what they hold.
+            let mut words = on.names().into_iter().chain([&*on.value, &on.first_text]);
+            shows_money(on) || words.any(acts)
+        };
+        let is_another_matter = !is_a_press(cmd) || self.user.behind(cmd).is_some() || on.is_some_and(says_so);
+        if !only_spoke || !costs || is_another_matter {
             return false;
         }
         let listed = self.user.in_front().await.unwrap_or_default();
-        listed.iter().any(|it| is_still(on, it)) && !listed.iter().any(shows_money)
+        // A page that is only drawn is a picture or has nothing in it.
+        let is_drawn = |on: &Element| is_place(on) || on.kind() == "image";
+        let is_there = |on: &Element| !is_drawn(on) && listed.iter().any(|it| is_still(on, it));
+        on.is_some_and(is_there) && !listed.iter().any(shows_money)
     }
+}
+
+/// With the mouse, or by the number that it has in a list.
+fn is_a_press(cmd: &Command) -> bool {
+    uses_a_button(cmd) || matches!(cmd.verb, Verb::Use(_, Deed::Press))
 }
 
 /// "1" and "confirm it" can be all that a program waits for.
@@ -114,13 +134,19 @@ fn is_more_than_an_answer(line: &str) -> bool {
     line.split_whitespace().count() > 2 || line.chars().filter(|c| !c.is_ascii()).count() > 7
 }
 
-/// It says no more than they asked for. When they want to buy, a yes to a program that wants to pay is theirs to give, and
-/// so is an order to buy, unless they said to tell it. Once something was pressed to pay, "try that again" may pay twice.
+/// It says no more than they asked for. Once they spoke of money, a short answer may be all that a program waits for to pay,
+/// and "yes" or "1" stands in too many requests to be theirs. An order to buy is theirs when they gave one, a yes to a
+/// payment never is. Once something was pressed to pay, "try that again" may pay twice.
 fn is_theirs_to_tell(line: &str, asked: &AskedFor) -> bool {
-    let orders = AskedFor::in_words(line).may_cost();
-    if !asked.may_cost() {
-        return !lets_a_payment_go(line) && !orders;
-    }
-    let is_an_answer = !is_more_than_an_answer(line) || begins_with_a_yes(line);
-    !is_an_answer && !asked.is_after_a_payment() && (!orders || asked.tells_somebody())
+    let (is_long, is_a_yes) = (is_more_than_an_answer(line), begins_with_a_yes(line));
+    let is_theirs = asked.gave(line) && (is_long || !is_a_yes && line.contains(char::is_alphabetic));
+    let is_harmless = !asked.may_cost() || is_long && !is_a_yes && !asked.is_after_a_payment();
+    let is_ordered = asked.orders_to_pay() && (is_theirs || asked.tells_somebody());
+    let lets_it_go = says_to_pay(line) || lets_a_payment_go(line);
+    (is_theirs || is_harmless) && !lets_it_go && (is_ordered || !pays(line))
+}
+
+/// It lets a payment go, or orders one.
+fn pays(line: &str) -> bool {
+    lets_a_payment_go(line) || AskedFor::in_words(line).orders_to_pay()
 }

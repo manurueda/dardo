@@ -21,7 +21,7 @@ use dardo_text::tongue::Tongue;
 use futures_util::future::{LocalBoxFuture, ready};
 
 use crate::asked_for::{AskedFor, MAY_BE_A_NO, Objection};
-use crate::draft::may_send;
+use crate::draft::{may_send, writes};
 use crate::early::{self, Early, Ran, Seen, Way, Why};
 use crate::effect::{Effect, Effects};
 use crate::fields::{are_quiet, is_password, is_search, is_terminal};
@@ -392,7 +392,7 @@ impl Gate {
             ..Verdict::confirm(asks.why).doing(asks.does)
         });
         let verdict = match risk.score {
-            None => Verdict::confirm(format!("no usable risk score: {}", risk.backend)),
+            None => Verdict::confirm(format!("no usable risk score: {}", risk.backend)).or_stricter(asks),
             Some(score) if !below(score, threshold) => {
                 let scored = Verdict::confirm(format!("risk {score:.2} >= {threshold:?}"));
                 // A decider that saw what no word says keeps that to itself.
@@ -468,8 +468,16 @@ impl Gate {
                 verdict.needs_yes = true;
             }
         }
-        // Their yes is to whatever it may do. What they are asked is about what is known.
-        let settled = verdict.does.clone();
+        // Their yes is to whatever it may do, and one to a text is none to send it. What they are asked is about what is
+        // known.
+        let is_a_text = writes(cmd, &self.down(&BTreeSet::new())) && !cmd.presses_return();
+        // One to a press without a name is for all of these, and what is called "Send" still asks.
+        let is_blind = self.user.asked_for().said_not_to_send() && is_unseen(cmd, verdict.target.as_deref());
+        let settled = match verdict.does.clone() {
+            None if is_a_text || is_blind => Some(&Effect::all() - &[Effect::Sends].into()),
+            Some(does) if is_blind => Some(&does - &[Effect::Sends].into()),
+            does => does,
+        };
         if verdict.action == Action::Confirm && does.is_some() {
             verdict.does = does;
         }
@@ -517,7 +525,8 @@ impl Gate {
                 }
             };
             verdict.let_go = action == Action::Allow;
-            if verdict.let_go && !question.by_itself {
+            // A yes to write it is none to send it.
+            if verdict.let_go && !question.by_itself && !self.user.asked_for().said_not_to_send() {
                 self.agree_to(cmd, verdict.target.as_deref());
             }
             if verdict.let_go {
@@ -528,7 +537,7 @@ impl Gate {
                 self.settles(settled.as_ref());
             }
             let is_a_yes = verdict.let_go && !question.by_itself;
-            let is_about_sending = verdict.does_send() && !verdict.pays && self.user.asked_for().wants_it_sent();
+            let is_about_sending = verdict.does_send() && !verdict.pays && self.user.asked_for().speaks_of_sending();
             if is_a_yes && is_about_sending && is_unseen(cmd, verdict.target.as_deref()) {
                 self.user.lets_unseen_go();
             }
@@ -743,7 +752,7 @@ impl Gate {
         let hears = || self.costs(cmd, &asked, does, on, &held) || self.asks_to_send(cmd, &asked, does, on, &held);
         let runs = || does.is_some_and(|does| asked.covers(does, false)) && !hears();
         let is_let_go = asked.lets_unseen() && self.keyboard.stands() != Stands::Message;
-        let looks = asked.wants_it_sent() && !self.settings.may.sends && !is_let_go;
+        let looks = asked.speaks_of_sending() && !self.settings.may.sends && !is_let_go;
         looks || asked.is_in_doubt() || checked.action == Action::Confirm && !runs()
     }
 
@@ -753,7 +762,7 @@ impl Gate {
     async fn as_it_stands(&self, cmd: &Command, verdict: Verdict) -> Verdict {
         let asked = self.user.asked_for();
         let is_in_its_turn = verdict.action != Action::Deny && !verdict.lets_go && self.has_finished();
-        if !is_in_its_turn || !asked.wants_it_sent() || !is_unseen(cmd, verdict.target.as_deref()) {
+        if !is_in_its_turn || !asked.speaks_of_sending() || !is_unseen(cmd, verdict.target.as_deref()) {
             return verdict;
         }
         match self.may_go_out(cmd, &asked).await {
@@ -761,8 +770,9 @@ impl Gate {
                 reason: MAY_GO_OUT.into(),
                 ..verdict.or_stricter(Some(Verdict::confirm("").doing([Effect::Sends])))
             },
-            Some(false) => verdict.sending_nothing(),
-            None => verdict,
+            // "Don't send it" gives leave to nothing.
+            Some(false) if asked.wants_it_sent() => verdict.sending_nothing(),
+            _ => verdict,
         }
     }
 
@@ -773,7 +783,7 @@ impl Gate {
             Stands::Nothing => false,
             // One question is for all the fields of a form.
             Stands::Text => !asked.lets_unseen(),
-            Stands::Message => true,
+            Stands::Message => !(asked.lets_unseen() && asked.said_not_to_send()),
         };
         if is_ours || self.settings.may.sends {
             return is_ours.then_some(true);

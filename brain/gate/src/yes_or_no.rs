@@ -52,9 +52,15 @@ pub fn says_to_pay(words: &str) -> bool {
     !plain(words).contains('?') && PAYS.is_yes(words)
 }
 
-/// What a text says behind the yes that it begins with: ", both" of "go ahead, both". There is one for each end that this
-/// yes can have, as behind "go", too.
+/// What a text says behind a yes that it or one of its sentences begins with: ", both" of "go ahead, both". There is one for
+/// each end that this yes can have, as behind "go", too.
 fn behind_a_yes(text: &str) -> impl Iterator<Item = &str> {
+    let ends = text.char_indices().filter(|(_, c)| ".!?\n".contains(*c));
+    let sentences = ends.map(|(at, _)| &text[at + 1..]);
+    [text].into_iter().chain(sentences).flat_map(behind_its_yes)
+}
+
+fn behind_its_yes(text: &str) -> impl Iterator<Item = &str> {
     let is_an_end = |c: char| !c.is_alphanumeric() && !"'’".contains(c);
     let ends = text
         .char_indices()
@@ -82,7 +88,7 @@ pub(crate) fn lets_a_payment_go(text: &str) -> bool {
         );
         build(&format!(r"^\W*(?:{whole}\b|\w*(?:{anywhere}))"))
     });
-    behind_a_yes(text).any(|rest| PAYMENT.is_match(&as_order(rest)) || AskedFor::in_words(rest).may_cost())
+    behind_a_yes(text).any(|rest| PAYMENT.is_match(&as_order(rest)) || AskedFor::in_words(rest).orders_to_pay())
 }
 
 /// All that they said may have been "sí, paga", and nobody can tell: "sí, para" is what most voices are written down

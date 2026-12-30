@@ -162,6 +162,14 @@ pub(crate) fn confirms(name: &str) -> bool {
     by_whole_name(name) == Does::Confirms
 }
 
+/// More than a step: it agrees, orders, pays, sends or signs, or one of its words does, as in "Swipe to confirm".
+pub(crate) fn acts(name: &str) -> bool {
+    use Does::{Agrees, Confirms, Orders, Pays, Sends};
+    let is_one = |name: &str| matches!(does(name), Agrees | Confirms | Orders | Pays | Sends);
+    let sends_it = sends(name) || effects(name).contains(&Effect::Sends);
+    sends_it || agrees(name) || is_one(name) || as_read(name).split_whitespace().any(is_one)
+}
+
 /// What a button does whose name is just that, its shortcut and an amount.
 fn by_whole_name(name: &str) -> Does {
     only_words(name).map_or(Does::Nothing, |name| does(&name))
@@ -195,6 +203,11 @@ pub(crate) fn pays_elsewhere(request: &str) -> Effects {
             .collect(),
         false => Effects::new(),
     }
+}
+
+/// It has the words for that in such a language, also where it only tells of it.
+pub(crate) fn speaks_of_paying_elsewhere(request: &str) -> bool {
+    has(&PAYS_ELSEWHERE, &as_read(request))
 }
 
 /// The question of a page about the cookies that it keeps: "Accept all cookies".

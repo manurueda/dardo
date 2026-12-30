@@ -495,8 +495,13 @@ impl Confirm for RunHands {
     }
 
     fn in_front(&self) -> LocalBoxFuture<'_, Option<Vec<Element>>> {
+        // All that some apps tell is the bar of their window, and its buttons have no name.
+        let tells = |on: &Element| on.kind() != "button" || !on.title.is_empty() || !on.label.is_empty();
         match self.terms.can("ax.query") {
-            true => Box::pin(self.client.in_front(TELLS_WITHIN)),
+            true => Box::pin(async move {
+                let listed = self.client.in_front(TELLS_WITHIN).await;
+                listed.filter(|listed| listed.iter().any(tells))
+            }),
             false => Box::pin(ready(None)),
         }
     }

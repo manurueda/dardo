@@ -84,6 +84,13 @@ impl Keyboard {
         self.draft.borrow().waits
     }
 
+    /// What the lines typed in this app and nobody sent. `None`: something else stands there, too, or nothing.
+    pub(crate) fn message(&self, app: &str) -> Option<String> {
+        let draft = self.draft.borrow();
+        let words = draft.words.as_ref().filter(|(there, _)| draft.waits && there == app);
+        words.map(|(_, words)| words.clone())
+    }
+
     /// Whether a picture of their screen goes out with what is sent there.
     pub(crate) fn shows_the_screen(&self, on: Option<&Element>) -> bool {
         self.draft.borrow().shows_the_screen(on)

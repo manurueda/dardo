@@ -7,10 +7,11 @@ use std::sync::LazyLock;
 use dardo_lines::Element;
 use regex::Regex;
 
+use crate::effect::Effect;
 use crate::linear::{IGNORE_CASE, build};
 use crate::misread::has_money;
 use crate::word_tables::{CURRENCIES, CURRENCY_SIGNS, signs as tables};
-use crate::words::{any_of, as_read, confirms, has, orders};
+use crate::words::{any_of, as_read, button_does, confirms, has, orders};
 
 /// An app tells no more characters than this of a text in a window.
 const CUT: usize = 120;
@@ -56,7 +57,7 @@ pub(crate) fn shows_money(on: &Element) -> bool {
 }
 
 fn is_for_money(name: &str) -> bool {
-    is_about_money(name) || orders(name).is_some()
+    is_about_money(name) || orders(name).is_some() || button_does(name) == Some(Effect::Pays)
 }
 
 fn dialog_of(on: &Element) -> String {

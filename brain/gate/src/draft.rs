@@ -23,6 +23,8 @@ use crate::words::sends;
 pub(crate) struct Draft {
     pub(crate) waits: bool,
     pub(crate) stands: Stands,
+    /// The app that it is in, and all of it when the lines typed that.
+    pub(crate) words: Option<(String, String)>,
     /// Where they dictated a text that stays.
     dictated: Option<Field>,
     /// The clipboard has a picture of their screen.
@@ -97,6 +99,13 @@ impl Draft {
             (self.waits, self.stands, self.dictated) = (false, Stands::Nothing, None);
         } else if writes && on.is_none_or(takes_answers) {
             let field = Field::of(on);
+            let before = match self.waits {
+                true => self.words.take().filter(|(app, _)| *app == field.app),
+                false => Some((field.app.clone(), String::new())),
+            };
+            self.words = before
+                .zip(held.typed(cmd))
+                .map(|((app, words), more)| (app, words + more));
             self.waits = true;
             self.stands = self.stands.max(Stands::into(on));
             self.dictated = match text.is_in(cmd.typed()) {
@@ -104,6 +113,9 @@ impl Draft {
                 // More of it, or something else.
                 false => self.dictated.take().filter(|dictated| *dictated == field),
             };
+        } else if let Some((_, words)) = &mut self.words {
+            // What is typed next can stand on a line of its own.
+            words.push('\n');
         }
     }
 }
@@ -118,7 +130,7 @@ fn breaks_a_line(cmd: &Command, held: &Held) -> bool {
 
 /// Words go somewhere: typed ones, unless the keys held make shortcuts of
 /// them, or the clipboard's.
-fn writes(cmd: &Command, held: &Held) -> bool {
+pub(crate) fn writes(cmd: &Command, held: &Held) -> bool {
     match &cmd.verb {
         Verb::Press(keys) => keys.contains(&"v") && (keys.contains(&"cmd") || keys.contains(&"control")),
         _ => held.typed(cmd).is_some(),
