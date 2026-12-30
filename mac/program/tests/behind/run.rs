@@ -34,7 +34,7 @@ use crate::chat::{self, Chat};
 use crate::diary::Diary;
 use crate::guard::{PutsBack, ends_with_us};
 use crate::mac::{self, Mac};
-use crate::model::{Act, Colour, Mark, Marks, Saw, Sees, Task};
+use crate::model::{Act, Colour, Mark, Marks, Saw, Sees, Talks, Task};
 use crate::page::{self, Page};
 use crate::theirs::Theirs;
 
@@ -89,9 +89,10 @@ impl Outside for Played {
         Ok(self.0.clone())
     }
 
-    /// The planner asks it, as those that can hold none.
+    /// Without one the planner asks it, step by step.
     fn conversation(&self, _: &str, _: &Config, _: &Http, _: System) -> Option<Box<dyn Conversation>> {
-        None
+        let talks = Talks(self.0.clone());
+        talks.0.talks.get().then(|| Box::new(talks) as Box<dyn Conversation>)
     }
 
     fn ask_limits<'a>(&self, _: &'a Config) -> LocalBoxFuture<'a, ()> {
@@ -573,30 +574,36 @@ async fn try_them(hands: Hands, own: OwnWindows, (home, env): (TempDir, Env), th
     sleep(Duration::from_secs(1)).await;
     let mut lost = world.lost();
     assert!(lost.is_empty(), "before anything was asked: {lost:?}");
-    println!("{:<48} {:<5} {:<5} {:<8}", "", "done", "seen", "theirs");
-    let panel = Rc::<Cell<bool>>::default();
     let mut is_well = true;
     let only = std::env::var(ONLY).unwrap_or_default();
     let is_wanted = |thing: &Thing| only.split(',').any(|part| thing.name.contains(part));
-    let things = things(&world.pages, &panel);
-    for (n, thing) in things.into_iter().filter(is_wanted).enumerate() {
-        let came = world.tries(thing).await;
-        println!("{}", came.row());
-        if let (Some(folder), Some(picture)) = (&pictures, &came.saw.last) {
-            fs::write(folder.join(format!("{n}-{}.jpg", came.name.replace(' ', "-"))), picture).unwrap();
-        }
-        if !came.is_well() {
-            is_well = false;
-            for line in came.why.iter().flat_map(|why| why.lines()) {
-                println!("      {line}");
+    for (talks, how) in [(true, "in a conversation"), (false, "step by step")] {
+        world.sees.talks.set(talks);
+        world.chat.begins_anew();
+        sleep(SETTLES).await;
+        println!("{how:<48} {:<5} {:<5} {:<8}", "done", "seen", "theirs");
+        let panel = Rc::<Cell<bool>>::default();
+        let things = things(&world.pages, &panel);
+        for (n, thing) in things.into_iter().filter(is_wanted).enumerate() {
+            let came = world.tries(thing).await;
+            println!("{}", came.row());
+            if let (Some(folder), Some(picture)) = (&pictures, &came.saw.last) {
+                let name = format!("{how} {n} {}.jpg", came.name).replace(' ', "-");
+                fs::write(folder.join(name), picture).unwrap();
             }
+            if !came.is_well() {
+                is_well = false;
+                for line in came.why.iter().flat_map(|why| why.lines()) {
+                    println!("      {line}");
+                }
+            }
+            lost.extend(came.lost);
         }
-        lost.extend(came.lost);
+        println!(
+            "the panel to save is in its pictures: {}",
+            if panel.get() { "yes" } else { "NO" }
+        );
+        println!("the file: {:?}", world.chat.saved());
     }
-    println!(
-        "the panel to save is in its pictures: {}",
-        if panel.get() { "yes" } else { "NO" }
-    );
-    println!("the file: {:?}", world.chat.saved());
     is_well
 }

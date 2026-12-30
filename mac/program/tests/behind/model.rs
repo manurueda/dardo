@@ -1,11 +1,13 @@
 //! A model that knows nothing but what its pictures show.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
 
 use dardo_kernel::model::Turn;
-use dardo_kernel::{Frame, Model, ModelError};
+use dardo_kernel::{Conversation, Frame, Model, ModelError, StreamTiming};
 use dardo_picture::Picture;
 use futures_util::StreamExt;
+use futures_util::future::{LocalBoxFuture, ready};
 use futures_util::stream::{self, LocalBoxStream};
 
 /// So often it looks again for what it does not find. A picture is there after half a second at most.
@@ -187,21 +189,29 @@ pub struct Saw {
 }
 
 #[derive(Default)]
-pub struct Sees(RefCell<Option<(Task, Saw)>>);
+pub struct Sees {
+    now: RefCell<Option<(Task, Saw)>>,
+    /// It holds a conversation, and is asked nothing step by step.
+    pub talks: Cell<bool>,
+}
 
 impl Sees {
     pub fn begin(&self, task: Task) {
-        self.0.replace(Some((task, Saw::default())));
+        self.now.replace(Some((task, Saw::default())));
     }
 
     pub fn end(&self) -> Saw {
-        self.0.take().map(|(_, saw)| saw).unwrap_or_default()
+        self.now.take().map(|(_, saw)| saw).unwrap_or_default()
     }
 
     fn reply(&self, told: &str, frame: Option<&Frame>) -> String {
-        let mut now = self.0.borrow_mut();
+        let done = |words: &str| match self.talks.get() {
+            true => format!("DONE {words}\n"),
+            false => format!("done \"{words}\"\n"),
+        };
+        let mut now = self.now.borrow_mut();
         let Some((task, saw)) = &mut *now else {
-            return "done \"Nobody asked for anything.\"\n".into();
+            return done("Nobody asked for anything.");
         };
         if saw.steps == 0 {
             saw.steps = 1;
@@ -222,7 +232,7 @@ impl Sees {
                     true => !is_alone && told.contains(GONE),
                     false => marks.lamp() == Some(task.lamp),
                 };
-                is_done.then(|| "done \"It is there.\"\n".into())
+                is_done.then(|| done("It is there."))
             }
         };
         match lines {
@@ -234,9 +244,12 @@ impl Sees {
             }
             None if saw.again < LOOKS => {
                 saw.again += 1;
-                format!("wait {}\n", 300 + saw.again)
+                match self.talks.get() {
+                    true => "LOOK\n".into(),
+                    false => format!("wait {}\n", 300 + saw.again),
+                }
             }
-            None => "done \"I do not see it.\"\n".into(),
+            None => done("I do not see it."),
         }
     }
 }
@@ -251,6 +264,31 @@ impl Model for Sees {
         let reply = self.reply(told, turn.shown());
         turn.timing.mark_headers();
         turn.timing.mark_token();
+        stream::iter([Ok(reply)]).boxed_local()
+    }
+}
+
+/// The same one in a conversation: it is told only what is new.
+pub struct Talks(pub Rc<Sees>);
+
+impl Conversation for Talks {
+    fn name(&self) -> &str {
+        "fake:sees"
+    }
+
+    fn ready(&mut self) -> LocalBoxFuture<'_, Result<bool, ModelError>> {
+        Box::pin(ready(Ok(true)))
+    }
+
+    fn ask<'a>(
+        &'a mut self,
+        text: &'a str,
+        images: &'a [Rc<Frame>],
+        timing: &'a StreamTiming,
+    ) -> LocalBoxStream<'a, Result<String, ModelError>> {
+        let reply = self.0.reply(text, images.last().map(|frame| &**frame));
+        timing.mark_headers();
+        timing.mark_token();
         stream::iter([Ok(reply)]).boxed_local()
     }
 }
