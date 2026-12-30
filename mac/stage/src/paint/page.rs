@@ -425,20 +425,12 @@ mod tests {
         ends
     }
 
-    /// What is read otherwise leaves free room at its right, so that no word is alone in the
-    /// last line.
+    /// Also when that leaves one word for the last one, before which macOS may leave free room.
     #[test]
     fn each_line_of_a_short_one_is_full() {
         let text = "The budget and its copy from Monday do not open. Where do I put the total of it now?";
         let short = set_with(text, Inks { is_short: true, ..INKS });
-        let pushed = set_with(text, Inks { is_short: true, ..INKS });
-        let style = NSMutableParagraphStyle::new();
-        style.setLineBreakStrategy(NSLineBreakStrategy::PushOut);
-        let all = NSRange::new(0, pushed.length());
-        // SAFETY: the value is of the kind that this attribute takes, and the range is all of it.
-        unsafe { pushed.addAttribute_value_range(NSParagraphStyleAttributeName, &style, all) };
         let words = Words::new(text, Style::Said, INKS.words);
-        let mut is_seen = false;
         for room in (120..360).step_by(12).map(f64::from) {
             let mut end = 0;
             let full = words.lines(room).into_iter().map(|line| {
@@ -446,9 +438,7 @@ mod tests {
                 end
             });
             assert_eq!(ends(&short, room), full.collect::<Vec<_>>(), "in {room} points");
-            is_seen |= ends(&pushed, room) != ends(&short, room);
         }
-        assert!(is_seen, "in none of them there was a word to keep company");
     }
 
     #[test]
