@@ -15,6 +15,8 @@ pub struct Place {
     pub gap: Gap,
     /// Its words begin after a sign.
     pub is_in: bool,
+    /// It is about the row above it, and has a button of its own.
+    pub holds: bool,
     pub told: Option<Told>,
 }
 
@@ -48,6 +50,7 @@ impl Place {
             ground: row.ground,
             gap: row.gap,
             is_in: row.sign.is_some() || row.round.is_some() || row.is_under,
+            holds: row.is_under && !row.controls.is_empty(),
             told: row.controls.iter().find_map(|control| match &control.kind {
                 Kind::Phrase(phrase) if phrase.is_large => Some(Told::Large),
                 Kind::Phrase(phrase) if phrase.first == First::Nothing => Some(Told::Bare),
@@ -69,7 +72,11 @@ pub fn lay(rows: &[Place], between: f64) -> Laid {
         let before = place.checked_sub(1).map(|before| &rows[before]);
         let goes_on = before.is_some_and(Place::is_on_a_plate) && row.is_on_a_plate() && row.gap != Gap::Wide;
         if goes_on {
-            laid.gaps.push(if row.gap == Gap::None { 0.0 } else { 2.0 * EDGE });
+            laid.gaps.push(match row.gap {
+                Gap::None if row.holds => EDGE,
+                Gap::None => 0.0,
+                _ => 2.0 * EDGE,
+            });
             if row.gap == Gap::Usual {
                 laid.lined.push((place - 1, row.is_in));
             }
@@ -121,6 +128,7 @@ fn between_grounds(above: &Place, below: &Place, between: f64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::page::{button, line};
 
     const BETWEEN: f64 = 14.0;
 
@@ -129,6 +137,7 @@ mod tests {
             ground,
             gap,
             is_in: false,
+            holds: false,
             told: None,
         }
     }
@@ -159,6 +168,22 @@ mod tests {
         };
         assert!(close < usual, "{:?}", laid.gaps);
         assert_eq!(lay(&[], BETWEEN), Laid::default());
+    }
+
+    #[test]
+    fn two_buttons_below_each_other_do_not_touch() {
+        let chooses = Place {
+            is_in: true,
+            holds: true,
+            ..CLOSE
+        };
+        let laid = lay(&[ROW, chooses, chooses, CLOSE], BETWEEN);
+        assert_eq!(laid.gaps, [EDGE, EDGE, 0.0], "words alone stay close");
+        assert!(laid.plates == [0..4] && laid.lined.is_empty());
+        let voice = line("Voice").close().under();
+        assert!(!Place::of(&voice).holds);
+        assert!(Place::of(&voice.with(button("Fetch", |_| {}))).holds);
+        assert!(!Place::of(&line("Speak out loud").with(button("Hear", |_| {}))).holds);
     }
 
     #[test]
