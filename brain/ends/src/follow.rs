@@ -30,6 +30,8 @@ pub struct Lasts {
     /// One that says of itself that it went well.
     pub well: f64,
     pub any: f64,
+    /// That it does not get on any more, which is no end.
+    pub still: f64,
 }
 
 /// Follows one thing.
@@ -102,6 +104,7 @@ impl Follow {
         let since = *self.ended.get_or_insert(now);
         let lasts = match sign {
             Sign::Well => self.lasts.well,
+            Sign::Still => self.lasts.still,
             _ => self.lasts.any,
         };
         (now - since >= lasts).then_some(sign)
@@ -162,7 +165,7 @@ mod tests {
 
     /// What it says, each second from 0 on.
     fn says([well, any]: [f64; 2], seen: &[Seen]) -> Vec<(usize, Sign)> {
-        let mut follow = Follow::new(Lasts { well, any });
+        let mut follow = Follow::new(Lasts { well, any, still: any });
         let said = seen.iter().enumerate();
         said.filter_map(|(at, one)| Some((at, follow.sees(*one, at as f64)?)))
             .collect()
@@ -214,7 +217,11 @@ mod tests {
 
     #[test]
     fn it_is_unsure_for_as_long_as_an_end_has_to_last() {
-        let mut follow = Follow::new(Lasts { well: 1.0, any: 1.0 });
+        let mut follow = Follow::new(Lasts {
+            well: 1.0,
+            any: 1.0,
+            still: 1.0,
+        });
         let unsure = [(WORKS, false), (RESTS, true), (RESTS, false), (WORKS, false)];
         for (at, (seen, is_unsure)) in unsure.into_iter().enumerate() {
             follow.sees(seen, at as f64);
@@ -258,7 +265,11 @@ mod tests {
 
     #[test]
     fn an_app_that_says_only_half_is_told_once_and_asked_further() {
-        let mut follow = Follow::new(Lasts { well: 3.0, any: 3.0 });
+        let mut follow = Follow::new(Lasts {
+            well: 3.0,
+            any: 3.0,
+            still: 3.0,
+        });
         for at in 0..60 {
             assert_eq!(follow.sees(Seen::Unsaid, f64::from(at)), None);
         }

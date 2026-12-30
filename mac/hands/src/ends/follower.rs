@@ -7,7 +7,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use dardo_ends::command::Command;
-use dardo_ends::file::Download;
+use dardo_ends::file::{Download, part};
 use dardo_ends::follow::{Exit, Follow, Lasts, Seen, ended};
 use dardo_ends::named::{Kind, kind_of};
 use dardo_ends::thing::{Born, Thing};
@@ -106,6 +106,13 @@ impl<'a> Follower<'a> {
             Thing::Program(_) => (0.0, 1.0),
             Thing::Tab { .. } => (3.0, 3.0),
         };
+        // Before Chrome gives a file its name it asks whether that is safe, for
+        // up to 7 s where nobody answers. Those with a name have none to wait for.
+        let is_unnamed = |path: &str| part(path).is_some_and(|part| part.name.is_none());
+        let still = match &thing {
+            Thing::Download { path, .. } if is_unnamed(path) => 15.0,
+            _ => any,
+        };
         let what = match thing {
             Thing::Download { by, file, path } => What::File {
                 by,
@@ -126,7 +133,7 @@ impl<'a> Follower<'a> {
             desk,
             runs,
             what,
-            follow: Follow::new(Lasts { well, any }),
+            follow: Follow::new(Lasts { well, any, still }),
         };
         follower.listens();
         follower

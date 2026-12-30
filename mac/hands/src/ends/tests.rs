@@ -394,11 +394,24 @@ fn a_download_gets_its_name_at_its_end() {
     assert_eq!(follower.looks(0.0), None);
     mac.runs.close(CHROME, 7);
     mac.runs.put(UNNAMED, At::There { file: 7, size: 20 });
-    assert_eq!((follower.looks(1.0), follower.name()), (None, None));
+    // It asks for a while whether that is safe, and so it is not stuck.
+    for second in [1.0, 5.0, 9.0] {
+        assert_eq!((follower.looks(second), follower.name()), (None, None));
+    }
     mac.runs.put(UNNAMED, At::Gone);
     mac.runs.put("/Downloads/film.mp4", At::There { file: 7, size: 20 });
-    assert_eq!(follower.looks(1.2), Some((Sign::Well, false)));
+    assert_eq!(follower.looks(9.2), Some((Sign::Well, false)));
     assert_eq!(follower.name().as_deref(), Some("film.mp4"));
+}
+
+/// It broke off, or Chrome asks them whether they want such a file.
+#[test]
+fn a_download_that_stays_without_a_name_is_stuck() {
+    let mac = mac();
+    mac.runs.put(UNNAMED, At::There { file: 7, size: 20 });
+    let mut follower = mac.follower(unnamed());
+    assert_eq!((follower.looks(0.0), follower.looks(14.0)), (None, None));
+    assert_eq!(follower.looks(15.0), Some((Sign::Still, false)));
 }
 
 /// Chrome deletes what they call off.
