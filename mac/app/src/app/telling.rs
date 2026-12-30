@@ -430,6 +430,14 @@ impl App {
     fn failed(&mut self, mut error: ErrorEvent) {
         let said = std::mem::take(&mut self.said);
         if error.speech_fallback == Some(true) {
+            let download = self.view.download.as_ref();
+            if download.is_some_and(|download| download.share.is_ok()) {
+                // Nothing failed: what writes down their words is still on its way,
+                // and macOS need not ask whether it may do that in its place.
+                self.misheard();
+                let on_its_way = self.tongue.texts().notices.waits_for_speech_model.full;
+                return self.mention(&Notice::line(on_its_way));
+            }
             if !said.is_empty() {
                 return self.understand_here(said, error);
             }
