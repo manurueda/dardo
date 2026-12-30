@@ -92,7 +92,10 @@ async fn what_they_ask_for_there_is_done_as_it_is_in_front_of_them() {
             world.services.kept.replace(Some(kept.clone()));
             world.app.show_screen();
             match spoken {
-                Some(spoken) => world.types("tidy up the chat", spoken).await,
+                Some(spoken) => {
+                    world.types("tidy up the chat", spoken).await;
+                    sleep(Duration::from_secs(5)).await;
+                }
                 None => {
                     let wanted = Wanted {
                         asked: Some(AskedFor::by_a_program("Claude Code")),
@@ -125,7 +128,8 @@ async fn what_they_ask_for_there_is_done_as_it_is_in_front_of_them() {
 async fn what_goes_on_by_itself_begins_and_ends_there_too() {
     let begins = "every 60 look \"See whether the plan says carrot\" until \"The plan says carrot\"\nDONE I look.";
     let kept = ScriptedModel::new([begins, "repeat r_1 stop\nDONE No more."]);
-    let (world, planner) = in_the_chat(json!({}), &[]).await;
+    let can = json!({"capabilities": ["ax.query", "ax.at", "ax.focus", "repeats"]});
+    let (world, planner) = in_the_chat(can, &[]).await;
     world.services.kept.replace(Some(kept.clone()));
     world.app.show_screen();
     let goes_on = || world.services.repeats.read(|all| all.all().len());
@@ -134,6 +138,7 @@ async fn what_goes_on_by_itself_begins_and_ends_there_too() {
         ("no more of that about every minute", 0),
     ] {
         world.types(says, false).await;
+        sleep(Duration::from_secs(5)).await;
         assert_eq!(goes_on(), are, "{says}");
     }
     assert_eq!((kept.turns(), planner.turns()), (2, 0));

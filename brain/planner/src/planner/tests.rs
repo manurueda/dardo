@@ -88,11 +88,13 @@ async fn a_task_in_one_turn() {
 #[tokio::test(start_paused = true)]
 async fn what_takes_minutes_is_not_waited_for_in_circles() {
     let patient = || {
-        World::new(Settings {
+        let world = World::new(Settings {
             max_turns: 99,
             max_time: Duration::from_secs(9999),
             ..settings()
-        })
+        });
+        world.decider.probability.set(0.6);
+        world
     };
     let waits = |times| repeat_n("wait 10000\n", times);
     let ended = run(patient(), once(CLICK).chain(waits(40))).await;

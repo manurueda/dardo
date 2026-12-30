@@ -111,15 +111,14 @@ async fn what_they_say_is_done_behind_the_window_that_they_see() {
     assert!(!asked.contains(ALONE), "{asked}");
 }
 
-/// Nobody listens all the time, and what they ask takes a model.
+/// It works behind their windows, and hears them only while they hold the keys, if at all.
 fn unheard(holds: bool) -> Settings {
-    let mut settings = Settings {
+    Settings {
         mode: Mode::Background,
         live: false,
+        holds_to_talk: holds,
         ..Settings::default()
-    };
-    settings.hold_to_talk(holds);
-    settings
+    }
 }
 
 impl World {
@@ -161,9 +160,14 @@ async fn what_they_type_is_done_behind_the_window_that_they_see() {
 /// All of it is one answer of the model, as it is when they say it.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_they_ask_takes_no_more_answers_in_writing_than_aloud() {
-    for how in ["aloud", "in writing", "with the keys held"] {
+    for how in [
+        "aloud",
+        "in writing while it hears them",
+        "in writing",
+        "with the keys held",
+    ] {
         let settings = match how {
-            "aloud" => Settings {
+            "aloud" | "in writing while it hears them" => Settings {
                 mode: Mode::Background,
                 ..Settings::default()
             },
