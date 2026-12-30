@@ -145,10 +145,7 @@ impl OpenAiCompatible {
     /// An error in the middle of the reply. Some have no words, only a number, which
     /// is the one that HTTP would have.
     fn refused(&self, error: &Value) -> ModelError {
-        let message = error.as_str().or(error["message"].as_str());
-        let said = message
-            .filter(|said| !said.is_empty())
-            .map_or_else(|| told(error), shown);
+        let said = error.as_str().map_or_else(|| told(error), shown);
         let cause = match error["code"].as_u64() {
             Some(code @ 400..=599) => Cause::Status {
                 code: code as u16,
