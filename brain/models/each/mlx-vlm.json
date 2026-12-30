@@ -1,0 +1,73 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://github.com/Blaizzy/mlx-vlm/blob/v0.8.6/README.md",
+    "https://github.com/Blaizzy/mlx-vlm/blob/v0.8.6/mlx_vlm/server/openai.py",
+    "https://github.com/Blaizzy/mlx-vlm/blob/v0.8.6/mlx_vlm/server/schemas.py",
+    "https://github.com/Blaizzy/mlx-vlm/blob/v0.8.6/mlx_vlm/server/app.py",
+    "https://github.com/Blaizzy/mlx-vlm/blob/v0.8.6/mlx_vlm/server/generation.py"
+  ],
+  "address": "http://localhost:8080/v1",
+  "model": "mlx-community/Qwen3.5-0.8B-4bit",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "mlx-community/Qwen3.5-0.8B-4bit",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true }
+    },
+    "never": ["enable_thinking", "reasoning_effort", "chat_template_kwargs"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-2f5d0a63-7b0e-4c55-9d0c-5a1d8f3b7c21", "object": "chat.completion.chunk", "created": 1798617600, "model": "mlx-community/Qwen3.5-0.8B-4bit", "usage": null, "timings": { "predicted_per_second": 41.2 }, "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "click", "reasoning_content": null, "reasoning": null, "tool_calls": null, "tool_call_id": null }, "finish_reason": null }] },
+    { "id": "chatcmpl-2f5d0a63-7b0e-4c55-9d0c-5a1d8f3b7c21", "object": "chat.completion.chunk", "created": 1798617600, "model": "mlx-community/Qwen3.5-0.8B-4bit", "usage": null, "timings": { "predicted_per_second": 41.2 }, "choices": [{ "index": 0, "delta": { "role": "assistant", "content": " 412 233", "reasoning_content": null, "reasoning": null, "tool_calls": null, "tool_call_id": null }, "finish_reason": null }] },
+    { "id": "chatcmpl-2f5d0a63-7b0e-4c55-9d0c-5a1d8f3b7c21", "object": "chat.completion.chunk", "created": 1798617600, "model": "mlx-community/Qwen3.5-0.8B-4bit", "usage": null, "timings": { "predicted_per_second": 41.2 }, "choices": [{ "index": 0, "delta": { "role": "assistant", "content": null, "reasoning_content": null, "reasoning": null, "tool_calls": null, "tool_call_id": null }, "finish_reason": "stop" }] },
+    { "id": "chatcmpl-2f5d0a63-7b0e-4c55-9d0c-5a1d8f3b7c21", "object": "chat.completion.chunk", "created": 1798617600, "model": "mlx-community/Qwen3.5-0.8B-4bit", "usage": { "prompt_tokens": 4595, "completion_tokens": 5, "total_tokens": 4600, "prompt_tokens_details": { "cached_tokens": 4096 } }, "timings": { "prompt_n": 499, "cache_n": 4096, "predicted_n": 5 }, "choices": [] },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 4595, "kept": 4096, "wrote": 5 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list", "data": [
+        { "id": "mlx-community/Qwen3.5-0.8B-4bit", "object": "model", "created": 1798617600, "loaded": true, "reasoning_efforts": null },
+        { "id": "mlx-community/Qwen3-0.6B-4bit", "object": "model", "created": 1798610000, "loaded": false, "reasoning_efforts": null }
+      ]
+    },
+    "offers": ["mlx-community/Qwen3.5-0.8B-4bit", "mlx-community/Qwen3-0.6B-4bit"]
+  },
+  "refuses": [
+    {
+      "of": "https://github.com/Blaizzy/mlx-vlm/blob/v0.8.6/mlx_vlm/server/app.py",
+      "status": 401,
+      "headers": { "www-authenticate": "Bearer" },
+      "body": { "detail": "Invalid API key" },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/Blaizzy/mlx-vlm/blob/v0.8.6/mlx_vlm/server/app.py",
+      "status": 503,
+      "headers": { "retry-after": "1" },
+      "body": { "detail": { "code": "model_loading", "message": "Startup preloading is in progress" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/Blaizzy/mlx-vlm/blob/v0.8.6/mlx_vlm/server/generation.py",
+      "status": 400,
+      "body": { "detail": "Request needs 5392 context tokens (4592 prompt + 800 max generation), but MAX_KV_SIZE is 4096." },
+      "trouble": "NoRoom"
+    }
+  ],
+  "not_found": [
+    "its list says of no model whether it sees"
+  ]
+}
