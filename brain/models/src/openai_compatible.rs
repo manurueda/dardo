@@ -181,7 +181,7 @@ fn ending(word: &str) -> Ending {
     match &*word.to_lowercase() {
         "length" | "max_tokens" | "model_length" | "max_output_tokens" => Ending::TooLong,
         "content_filter" | "sensitive" | "safety" | "recitation" => Ending::Refused,
-        "error" | "network_error" | "insufficient_system_resource" | "abort" => Ending::BrokeOff,
+        "error" | "network_error" | "insufficient_system_resource" | "abort" | "aborted" => Ending::BrokeOff,
         _ => Ending::Whole,
     }
 }

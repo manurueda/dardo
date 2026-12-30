@@ -56,6 +56,8 @@ const MODEL: &[&str] = &[
     "invalid model",
     "invalid_model",
     "no such model",
+    // DeepSeek, and then it names those that there are.
+    "supported api model names",
     "not a valid model",
     "deploymentnotfound",
     "no endpoints found",
@@ -102,7 +104,13 @@ const LIMIT: &[&str] = &[
 const BUSY: &[&str] = &["overloaded", "server_error", "server error", "internal error"];
 
 /// They read what stands in a question, and on the screen, before a model does.
-const RULES: &[&str] = &["usage guidelines", "usage policy", "usage policies"];
+const RULES: &[&str] = &[
+    "usage guidelines",
+    "usage policy",
+    "usage policies",
+    // DeepSeek.
+    "content exists risk",
+];
 
 /// Whether they do not answer to that. Another question may be all right.
 pub fn is_against_their_rules(said: &str) -> bool {
