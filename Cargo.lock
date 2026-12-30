@@ -821,6 +821,7 @@ dependencies = [
  "dardo-language",
  "dardo-lines",
  "dardo-list",
+ "dardo-painting",
  "dardo-picture",
  "dardo-planner",
  "dardo-protocol",
@@ -898,6 +899,15 @@ version = "0.0.0"
 dependencies = [
  "serde_json",
  "toml",
+]
+
+[[package]]
+name = "dardo-painting"
+version = "0.0.0"
+dependencies = [
+ "dardo-lines",
+ "dardo-picture",
+ "dardo-text",
 ]
 
 [[package]]

@@ -1958,6 +1958,8 @@ read_the_report = "Es público. Léelo y pulsa Create."
 send_to_dardo = "Enviar a Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Enviado. Gracias."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Aquí no puedo rellenarlo de color, así que lo dejo en líneas."
 
 [went_wrong]
 # en: Took too long, so I stopped

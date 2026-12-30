@@ -67,6 +67,7 @@ impl Runner {
                     vec![]
                 };
                 let look = Look::at(&*self.desk, places);
+                self.draws_in(action, &look)?;
                 if !is_for_the_mac {
                     self.check_ours(action, scope, || self.acts_in_ours(action, &look))?;
                 }
@@ -77,11 +78,21 @@ impl Runner {
                 let process = self.process_of(app).ok_or_else(no_app)?;
                 let look = Look::at(&*self.desk, aim::presses(&events));
                 aim::check(&look, &app.name, process.pid)?;
+                self.draws_in(action, &look)?;
                 self.check_ours(action, scope, || is_us(process))?;
                 self.bring_up(&events, &look, ticket)?;
                 self.send(&events, only_keys(process), Some(process), ticket)
             }
         }
+    }
+
+    /// A picture is painted in one window, and nothing of it is there yet.
+    fn draws_in(&mut self, action: &Action, look: &Look) -> Result<(), Refusal> {
+        if let Action::Trace(_) = action {
+            aim::are_in_one(look)?;
+            self.drawn_in = look.hits.first().copied().flatten();
+        }
+        Ok(())
     }
 
     /// The same for the app that is there: a scroll by its distance, and a
@@ -219,6 +230,10 @@ impl Runner {
         let events = self.plan(fitted.as_ref().unwrap_or(action));
         chords::check(&events, &self.held, true)?;
         self.stays_behind(&events, process.pid)?;
+        if let Action::Trace(_) = action {
+            let clicked = action.place().and_then(|at| self.desk.clicked_in(process.pid, at));
+            self.drawn_in = clicked.map(|window| window.id);
+        }
         self.send(&events, Route::all(To::Process(process.pid)), None, ticket)
     }
 

@@ -73,7 +73,9 @@ impl Quartz {
         let window = window.as_ref();
         let made = match &event.input {
             Input::Move(at) => vec![self.mouse(CGEventType::MouseMoved, *at, Button::Left, window)?],
-            Input::Drag(button, at) => vec![self.mouse(dragged(*button), *at, *button, window)?],
+            Input::Drag(button, at) | Input::Draw(button, at) => {
+                vec![self.mouse(dragged(*button), *at, *button, window)?]
+            }
             Input::Down { button, at, count } => {
                 vec![counted(self.mouse(pressed(*button), *at, *button, window)?, *count)]
             }
@@ -99,7 +101,7 @@ impl Quartz {
                 vec![self.text(&units, true)?, self.text(&units, false)?]
             }
             Input::Letter(unit) => vec![self.text(&[*unit], true)?, self.text(&[*unit], false)?],
-            Input::Rest(_) | Input::Taken => vec![],
+            Input::Rest(_) | Input::Taken | Input::Same(_) => vec![],
         };
         for event in &made {
             set(event, CGEventField::EventSourceUserData, EVENT_TAG);
@@ -137,7 +139,7 @@ impl Quartz {
                 self.pressed = self.window(pid, *at);
                 self.pressed.clone()
             }
-            Input::Drag(..) | Input::Up { .. } => {
+            Input::Drag(..) | Input::Draw(..) | Input::Up { .. } => {
                 let pressed = self.pressed.as_ref()?;
                 let mut windows = self.desk.windows().into_iter();
                 // It may have moved along, or be gone.

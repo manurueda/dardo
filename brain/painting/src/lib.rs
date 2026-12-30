@@ -1,0 +1,677 @@
+//! A picture that is painted in the program in front. A model writes its shapes, what is in front first. Which of their
+//! lines are seen, where a bucket is poured and with which color of the palette is worked out here: a model gets that
+//! wrong, or thinks about it for many seconds.
+
+mod canvas;
+mod colors;
+mod mask;
+mod palette;
+
+use dardo_lines::outline::{Mark, Outline, Spot, Stroke, pixel};
+use dardo_lines::{Area, Point};
+use dardo_picture::Picture;
+
+pub use colors::{Color, difference, named};
+pub use palette::{Palette, Swatch};
+
+use canvas::Canvas;
+use mask::{Mask, Shape};
+
+/// As wide as a brush draws, in pixels of the picture, and a little more.
+const INK: f64 = 5.0;
+/// A shape that lies this much on what is there is painted on it. Any other goes on behind it.
+const ON_IT: f64 = 0.7;
+/// But for one that is nearly as large as what it lies on, and looks out from under it: that is a shadow.
+const SHADOW: f64 = 0.7;
+const ALL_OF_IT: f64 = 0.97;
+/// A stroke keeps so far off a tool.
+const AROUND: i64 = 2;
+/// What is shorter than this is no line, in pixels.
+const SHORTEST: usize = 5;
+/// The least that gets color: so many pixels, and so far from a line.
+const LEAST: usize = 9;
+const DEEPEST: u32 = 2;
+/// Two colors that differ by less look the same in a compressed picture.
+const VISIBLE: f64 = 60.0;
+/// So many places of the ground are looked at, and when a fifth of them has another color by now a bucket ran over.
+const GROUND: usize = 32;
+const RAN_OVER: usize = 5;
+/// So far around a place, a dot of a brush is less than half of what is there.
+const NEAR: i64 = 16;
+/// Of its lines, all but one in so many have to be seen where they were drawn.
+const THERE: usize = 4;
+
+/// What is painted so far, on a screenshot of one size.
+#[derive(Debug, Clone)]
+pub struct Painting {
+    /// Shapes that hide what comes after them.
+    taken: Mask,
+    /// No stroke goes there.
+    off: Mask,
+    /// Where the canvas is. `None`: nobody knows.
+    canvas: Option<Canvas>,
+    ink: Mask,
+    /// Where the middle of its lines is.
+    middles: Vec<Point>,
+    /// Which of the shapes is seen at each pixel, by its number. 0: none that gets a color.
+    seen: Vec<u16>,
+    colors: Vec<Color>,
+}
+
+/// A stroke that closes.
+struct Closed {
+    inside: Shape,
+    /// It is painted on what was there. Any other goes on behind that.
+    is_on_it: bool,
+}
+
+/// One color of the palette and where it goes, the largest part first.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Pour {
+    pub color: Color,
+    pub at: Vec<Spot>,
+}
+
+impl Painting {
+    pub fn new(width: usize, height: usize) -> Painting {
+        Painting {
+            taken: Mask::empty(width, height),
+            off: Mask::empty(width, height),
+            canvas: None,
+            ink: Mask::empty(width, height),
+            middles: vec![],
+            seen: vec![0; width * height],
+            colors: vec![],
+        }
+    }
+
+    /// On what this shows.
+    pub fn on(screen: Picture) -> Painting {
+        Painting {
+            canvas: Some(Canvas::new(screen.clone())),
+            ..Painting::new(screen.width, screen.height)
+        }
+    }
+
+    /// What lies on the canvas, as a bar of tools: a stroke that began there would press it.
+    pub fn keeps_off(&mut self, area: Area) {
+        for y in area.y - AROUND..area.y + area.h + AROUND {
+            for x in area.x - AROUND..area.x + area.w + AROUND {
+                if let Some(pixel) = self.off.pixel_at(x as f64, y as f64) {
+                    self.off.set(pixel, true);
+                }
+            }
+        }
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.ink.is_empty()
+    }
+
+    /// What a pen draws of it. With a color each of its strokes is a shape, closed or not. `None`: all of it is hidden.
+    pub fn draw(&mut self, outline: &Outline, color: Option<Color>) -> Option<Outline> {
+        if let Some(color) = color {
+            self.colors.push(color);
+        }
+        let (before, seen) = (self.taken.clone(), self.seen.clone());
+        let strokes = outline.0.iter().cloned();
+        let strokes: Vec<Stroke> = match color {
+            Some(_) => strokes.map(Stroke::closed).collect(),
+            None => strokes.collect(),
+        };
+        let marks: Vec<Mark> = strokes.iter().flat_map(|stroke| stroke.marks(1.0)).collect();
+        let canvas = self.canvas.as_mut().and_then(|canvas| canvas.under(&marks));
+        let is_there = |at: Point| canvas.is_none_or(|canvas| canvas.contains(at));
+        let (mut drawn, mut shapes) = (vec![], vec![]);
+        for stroke in &strokes {
+            let (parts, shape) = self.stroke(stroke, &before, is_there);
+            drawn.extend(parts);
+            shapes.extend(shape);
+        }
+        shapes.sort_by_key(|shape| usize::MAX - shape.inside.size());
+        for (n, shape) in shapes.iter().enumerate() {
+            let around = shapes[..n].iter().filter(|other| other.inside.holds(&shape.inside));
+            if color.is_some() && around.count() % 2 == 1 {
+                // A hole, as in a letter: what was there is there.
+                for pixel in shape.inside.pixels() {
+                    self.seen[pixel] = seen[pixel];
+                    self.taken.set(pixel, before.is_on(pixel));
+                }
+                continue;
+            }
+            for pixel in shape
+                .inside
+                .pixels()
+                .filter(|&pixel| before.is_on(pixel) == shape.is_on_it)
+            {
+                let is_there = is_there(before.at(pixel));
+                self.seen[pixel] = self.colors.len() as u16 * u16::from(color.is_some() && is_there);
+            }
+            if !shape.is_on_it {
+                self.taken.add(&shape.inside);
+            }
+        }
+        (!drawn.is_empty()).then_some(Outline(drawn))
+    }
+
+    /// `before`: what hides something of it, which other strokes of the same line do not.
+    fn stroke(
+        &mut self,
+        stroke: &Stroke,
+        before: &Mask,
+        is_there: impl Fn(Point) -> bool,
+    ) -> (Vec<Stroke>, Option<Closed>) {
+        let marks = stroke.marks(1.0);
+        let is_shape = stroke.is_closed() && !stroke.is_dot();
+        let shape = is_shape.then(|| before.shape(marks.iter().map(|mark| mark.at)));
+        let covered = match &shape {
+            Some(shape) => shape.share_in(before),
+            None => {
+                let hidden = marks.iter().filter(|mark| before.has(mark.at)).count();
+                hidden as f64 / marks.len() as f64
+            }
+        };
+        let is_shadow = || {
+            shape
+                .as_ref()
+                .is_some_and(|shape| covered < ALL_OF_IT && self.is_shadow(shape))
+        };
+        let is_on_it = covered >= ON_IT && !is_shadow();
+        let is_seen = |mark: &Mark| {
+            is_there(pixel(mark.at))
+                && !self.off.has(mark.at)
+                && (covered == 0.0 || covered == 1.0 || before.has(mark.at) == is_on_it)
+        };
+        let drawn = seen_parts(stroke, &marks, is_seen, is_shape);
+        for part in &drawn {
+            for mark in part.marks(1.0) {
+                self.ink.dot(mark.at, INK / 2.0);
+                self.middles.push(pixel(mark.at));
+            }
+        }
+        (drawn, shape.map(|inside| Closed { inside, is_on_it }))
+    }
+
+    /// Whether a shape that lies on another one for the most part is about as large as that.
+    fn is_shadow(&self, shape: &Shape) -> bool {
+        let mut under = vec![0; self.colors.len() + 1];
+        shape
+            .pixels()
+            .for_each(|pixel| under[usize::from(self.seen[pixel])] += 1);
+        let most = (1..under.len()).max_by_key(|&number| under[number]);
+        let size = |number| self.seen.iter().filter(|&&seen| usize::from(seen) == number).count();
+        most.is_some_and(|number| shape.size() as f64 >= SHADOW * size(number) as f64)
+    }
+
+    /// In the order in which the colors came. `now`: with all of its lines on it. Where another line runs through a
+    /// shape, or a brush is wider than others, no color goes on the ink: it would take all lines that hang together.
+    pub fn pours(&self, now: &Picture) -> Vec<Pour> {
+        if !self.fits(now) {
+            return vec![];
+        }
+        let ink = self.ink_in(now);
+        let is_ink =
+            |pixel: usize| self.ink.is_on(pixel) || ink.is_some_and(|ink| looks_like(color_of(now, pixel), ink));
+        let mut pours: Vec<Pour> = vec![];
+        for (number, color) in (1..).zip(&self.colors) {
+            let parts = self
+                .taken
+                .like(|pixel| self.seen[pixel] == number && !is_ink(pixel) && !self.off.is_on(pixel))
+                .parts();
+            let mut deep: Vec<_> = parts
+                .into_iter()
+                .filter(|part| part.size >= LEAST && part.depth >= DEEPEST)
+                .collect();
+            deep.sort_by_key(|part| usize::MAX - part.size);
+            let at = deep.into_iter().map(|part| part.deepest);
+            match pours.iter_mut().find(|pour| pour.color == *color) {
+                Some(pour) => pour.at.extend(at),
+                None => pours.push(Pour {
+                    color: *color,
+                    at: at.collect(),
+                }),
+            }
+        }
+        pours.retain(|pour| !pour.at.is_empty());
+        pours
+    }
+
+    /// Whether this is a picture of the screen that it is painted on.
+    pub fn fits(&self, picture: &Picture) -> bool {
+        self.taken.is_as_large(picture.width, picture.height)
+    }
+
+    /// Whether its lines are there: most of them look like their ink, and the ground does not.
+    pub fn is_on(&self, now: &Picture) -> bool {
+        let both = self.ink_in(now).zip(self.bare_in(now));
+        let Some((ink, bare)) = both.filter(|(ink, bare)| self.fits(now) && !looks_like(*ink, *bare)) else {
+            return false;
+        };
+        let is_ink =
+            |at: Point| color_at(now, at).is_some_and(|there| difference(there, ink) < difference(there, bare));
+        // A hand cuts a corner by a pixel.
+        let is_near = |(x, y): &&Point| {
+            let beside = [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)];
+            beside.into_iter().any(|(dx, dy)| is_ink((x + dx, y + dy)))
+        };
+        let seen = self.middles.iter().filter(is_near).count();
+        let ground = self.ground();
+        let bare = ground.iter().filter(|at| !is_ink(**at)).count();
+        seen * THERE >= self.middles.len() * (THERE - 1) && bare * THERE >= ground.len() * (THERE - 1)
+    }
+
+    /// The color that its lines have there. `None`: there are none.
+    pub fn ink_in(&self, now: &Picture) -> Option<Color> {
+        let bare = self.bare_in(now)?;
+        let mut inks: Vec<Color> = self.middles.iter().filter_map(|at| color_at(now, *at)).collect();
+        // A thin line has it only here and there, and is paler in all other places.
+        inks.sort_by(|a, b| difference(*b, bare).total_cmp(&difference(*a, bare)));
+        inks.truncate(inks.len().div_ceil(4));
+        middle(inks)
+    }
+
+    /// The one of the palette that its lines were drawn with. A thin line looks paler than its ink, and never darker.
+    pub fn ink_of(&self, now: &Picture, palette: &Palette) -> Option<Swatch> {
+        let (ink, bare) = self.ink_in(now).zip(self.bare_in(now))?;
+        let is_no_paler = |color| difference(color, bare) + VISIBLE >= difference(ink, bare);
+        palette.nearest_of(ink, is_no_paler).or(Some(palette.nearest(ink)))
+    }
+
+    fn bare_in(&self, now: &Picture) -> Option<Color> {
+        middle(self.ground().into_iter().filter_map(|at| color_at(now, at)).collect())
+    }
+
+    /// Whether the shape has this color around there: a bucket gives it to all of it, and a brush only makes a dot.
+    pub fn is_filled(&self, now: &Picture, at: Spot, color: Color) -> bool {
+        let (x, y) = pixel(at);
+        let place = |(x, y): Point| {
+            self.fits(now)
+                .then(|| self.taken.pixel_at(x as f64, y as f64))
+                .flatten()
+        };
+        let shape = place((x, y)).map(|pixel| self.seen[pixel]);
+        let near = (-NEAR..=NEAR).flat_map(|dy| (-NEAR..=NEAR).map(move |dx| (x + dx, y + dy)));
+        let is_of_it = |pixel: &usize| Some(self.seen[*pixel]) == shape && !self.ink.is_on(*pixel);
+        let near: Vec<usize> = near.filter_map(place).filter(is_of_it).collect();
+        let filled = near
+            .iter()
+            .filter(|pixel| looks_like(color_of(now, **pixel), color))
+            .count();
+        filled * 2 > near.len()
+    }
+
+    /// Places around the picture that no shape and no line is near.
+    fn ground(&self) -> Vec<Point> {
+        let painted = self
+            .taken
+            .like(|pixel| self.taken.is_on(pixel) || self.ink.is_on(pixel));
+        painted.around(2 * INK as u32, GROUND).into_iter().map(pixel).collect()
+    }
+
+    /// Whether the ground has another color now than it had `before`: what was poured found a gap.
+    pub fn ran_over(&self, before: &Picture, now: &Picture) -> bool {
+        let ground = self.ground();
+        let changed = ground.iter().filter(|at| has_changed(before, now, **at)).count();
+        changed > 0 && changed * RAN_OVER >= ground.len()
+    }
+
+    /// Whether these places and the ground are as they were `before`.
+    pub fn is_back(&self, before: &Picture, now: &Picture, places: &[Spot]) -> bool {
+        !self.ran_over(before, now) && !places.iter().any(|at| has_changed(before, now, pixel(*at)))
+    }
+}
+
+/// Whether a place has this color, as well as a compressed picture shows it.
+pub fn is_colored(picture: &Picture, at: Spot, color: Color) -> bool {
+    mean(picture, pixel(at)).is_some_and(|there| looks_like(there, color))
+}
+
+fn looks_like(a: Color, b: Color) -> bool {
+    difference(a, b) <= VISIBLE
+}
+
+fn has_changed(before: &Picture, now: &Picture, at: Point) -> bool {
+    let both = color_at(before, at).zip(color_at(now, at));
+    both.is_some_and(|(before, now)| !looks_like(before, now))
+}
+
+fn color_of(picture: &Picture, pixel: usize) -> Color {
+    [0, 1, 2].map(|part| picture.rgb[3 * pixel + part])
+}
+
+fn color_at(picture: &Picture, (x, y): Point) -> Option<Color> {
+    let (x, y) = (usize::try_from(x).ok()?, usize::try_from(y).ok()?);
+    let is_there = x < picture.width && y < picture.height;
+    is_there.then(|| color_of(picture, y * picture.width + x))
+}
+
+/// Of all of them, in each of its parts.
+fn middle(mut colors: Vec<Color>) -> Option<Color> {
+    let middle = colors.len() / 2;
+    let mut part = |part: usize| {
+        colors.sort_by_key(|color| color[part]);
+        colors.get(middle).map(|color| color[part])
+    };
+    Some([part(0)?, part(1)?, part(2)?])
+}
+
+/// Of the nine pixels around there: a compressed picture has some that are off.
+fn mean(picture: &Picture, (x, y): Point) -> Option<Color> {
+    let around = (-1..=1).flat_map(|dy| (-1..=1).map(move |dx| (x + dx, y + dy)));
+    let colors: Vec<Color> = around.map(|at| color_at(picture, at)).collect::<Option<_>>()?;
+    let sum = |part: usize| colors.iter().map(|color| usize::from(color[part])).sum::<usize>();
+    Some([0, 1, 2].map(|part| (sum(part) / colors.len()) as u8))
+}
+
+/// The parts of a stroke that are seen, each as a stroke of its own.
+fn seen_parts(stroke: &Stroke, marks: &[Mark], is_seen: impl Fn(&Mark) -> bool, is_shape: bool) -> Vec<Stroke> {
+    let mut runs: Vec<(usize, usize)> = vec![];
+    for (n, mark) in marks.iter().enumerate() {
+        match (is_seen(mark), runs.last_mut()) {
+            (true, Some((_, end))) if *end + 1 == n => *end = n,
+            (true, _) => runs.push((n, n)),
+            (false, _) => {}
+        }
+    }
+    if runs == [(0, marks.len() - 1)] {
+        return vec![stroke.clone()];
+    }
+    let part = |(start, end): (usize, usize)| stroke.part(marks[start], marks[end]);
+    let is_long = |(start, end): &(usize, usize)| end - start + 1 >= SHORTEST;
+    // Of a shape that begins where it is seen, the last part goes on into the first.
+    let goes_around = is_shape && runs.len() > 1 && runs[0].0 == 0 && runs[runs.len() - 1].1 == marks.len() - 1;
+    let mut parts = vec![];
+    if goes_around {
+        let (first, last) = (runs.remove(0), runs.pop().expect("there are two"));
+        parts.push(part(last).then(part(first)));
+    }
+    parts.extend(runs.into_iter().filter(is_long).map(part));
+    parts
+}
+
+#[cfg(test)]
+mod tests {
+    use dardo_lines::Scale;
+
+    use super::*;
+
+    const YELLOW: Color = [255, 255, 0];
+    const BROWN: Color = [128, 64, 0];
+
+    fn painting() -> Painting {
+        Painting::new(300, 200)
+    }
+
+    /// The canvas, with black lines wherever it was drawn.
+    fn canvas(painting: &Painting) -> Picture {
+        let ink = |pixel: usize| if painting.ink.is_on(pixel) { [0; 3] } else { [255; 3] };
+        Picture {
+            width: 300,
+            height: 200,
+            rgb: (0..300 * 200).flat_map(ink).collect(),
+        }
+    }
+
+    fn pours(painting: &Painting) -> Vec<Pour> {
+        painting.pours(&canvas(painting))
+    }
+
+    fn draw(painting: &mut Painting, d: &str, color: Option<Color>) -> Vec<String> {
+        let outline = Outline::read(d, Scale::Pixels(300, 200)).unwrap();
+        let drawn = painting.draw(&outline, color).map_or(vec![], |drawn| drawn.0);
+        drawn.iter().map(Stroke::to_string).collect()
+    }
+
+    const BODY: &str = "M100 50L200 50L200 100L100 100Z";
+
+    #[test]
+    fn what_comes_after_a_shape_goes_on_behind_it() {
+        let mut painting = painting();
+        assert_eq!(
+            draw(&mut painting, BODY, Some(YELLOW)),
+            ["M100 50L200 50L200 100L100 100L100 50"]
+        );
+        // A leg: only what hangs down from the body.
+        let leg = draw(&mut painting, "M120 80L140 80L140 150L120 150Z", Some(YELLOW));
+        assert_eq!(leg, ["M140 100L140 150L120 150L120 100"]);
+        // One line of a tail, which begins behind it.
+        assert_eq!(draw(&mut painting, "M190 70L250 70", None), ["M201 70L250 70"]);
+        // Nothing is left of what is all behind.
+        assert!(draw(&mut painting, "M198 60L202 60L202 62L198 62Z", None).len() < 2);
+        let pours = pours(&painting);
+        assert_eq!(pours.len(), 1);
+        let is_in = |[left, top, right, bottom]: [f64; 4], (x, y): Spot| x > left && x < right && y > top && y < bottom;
+        assert!(
+            is_in([100.0, 50.0, 200.0, 100.0], pours[0].at[0]),
+            "the larger one first"
+        );
+        assert!(is_in([120.0, 100.0, 140.0, 150.0], pours[0].at[1]));
+        assert_eq!(pours[0].at.len(), 2);
+    }
+
+    /// These squares on a gray window: x, y, w, h and the color.
+    fn window(squares: &[([usize; 4], Color)]) -> Painting {
+        let mut screen = Picture {
+            width: 300,
+            height: 200,
+            rgb: vec![192; 300 * 200 * 3],
+        };
+        for ([left, top, wide, high], color) in squares {
+            for (y, x) in (*top..top + high).flat_map(|y| (*left..left + wide).map(move |x| (y, x))) {
+                screen.rgb[3 * (y * 300 + x)..][..3].copy_from_slice(color);
+            }
+        }
+        Painting::on(screen)
+    }
+
+    #[test]
+    fn a_stroke_begins_and_ends_on_the_canvas() {
+        // A handle stands out from it.
+        let mut painting = window(&[([50, 20, 200, 160], [255; 3]), ([46, 97, 4, 6], [255; 3])]);
+        let drawn = draw(&mut painting, "M30 50L200 50L200 100L30 100Z", Some(YELLOW));
+        assert_eq!(drawn, ["M51 50L200 50L200 100L51 100"]);
+        assert_eq!(draw(&mut painting, "M220 150L280 150", None), ["M220 150L248 150"]);
+        let at = pours(&painting)[0].at[0];
+        assert!((52.0..198.0).contains(&at.0) && (52.0..98.0).contains(&at.1), "{at:?}");
+        // Nobody can tell where it is.
+        let line = "M5 100L295 100";
+        assert_eq!(draw(&mut window(&[]), line, None), [line]);
+    }
+
+    #[test]
+    fn a_picture_that_was_there_is_no_edge_of_the_canvas() {
+        let sky_and_grass = [
+            ([50, 20, 200, 80], [128, 255, 255]),
+            ([50, 100, 200, 80], [0, 128, 0]),
+            ([100, 60, 60, 70], [255, 255, 0]),
+        ];
+        let tree = "M180 50L220 50L220 150L180 150L180 50";
+        assert_eq!(draw(&mut window(&sky_and_grass), tree, Some(BROWN)), [tree]);
+        // A cloud alone reaches as far as the sky.
+        let cloud = draw(&mut window(&sky_and_grass), "M40 30L90 30L90 50L40 50Z", Some(YELLOW));
+        assert_eq!(cloud, ["M51 30L90 30L90 50L51 50"]);
+    }
+
+    #[test]
+    fn a_stroke_keeps_off_a_tool_on_the_canvas() {
+        let mut painting = painting();
+        painting.keeps_off(Area {
+            x: 140,
+            y: 40,
+            w: 20,
+            h: 20,
+        });
+        painting.keeps_off(Area {
+            x: -5,
+            y: 190,
+            w: 900,
+            h: 900,
+        });
+        let drawn = draw(&mut painting, "M100 50L200 50L200 195", None);
+        assert_eq!(drawn, ["M100 50L137 50", "M162 50L200 50L200 187"]);
+        assert!(
+            painting
+                .draw(&Outline::read("M10 195L90 195", Scale::Pixels(300, 200)).unwrap(), None)
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn what_lies_on_a_shape_is_painted_on_it() {
+        let mut painting = painting();
+        draw(&mut painting, BODY, Some(YELLOW));
+        let patch = "M110 60L130 60L130 80L110 80L110 60";
+        assert_eq!(draw(&mut painting, patch, Some(BROWN)), [patch]);
+        // One that looks over the edge ends there.
+        let over = draw(&mut painting, "M150 42L170 42L170 72L150 72Z", Some(BROWN));
+        assert_eq!(over, ["M170 50L170 72L150 72L150 50"]);
+        // An eye without a color stays as the canvas is.
+        draw(&mut painting, "M180 60L195 60L195 75L180 75Z", None);
+        let pours = pours(&painting);
+        assert_eq!(
+            pours.iter().map(|pour| (pour.color, pour.at.len())).collect::<Vec<_>>(),
+            [(YELLOW, 1), (BROWN, 2)]
+        );
+        for (x, y) in pours.iter().flat_map(|pour| &pour.at) {
+            assert!(!(178.0..197.0).contains(x) || !(58.0..77.0).contains(y), "{x} {y}");
+        }
+    }
+
+    #[test]
+    fn a_shadow_lies_behind_what_throws_it() {
+        let mut painting = painting();
+        draw(&mut painting, BODY, Some(YELLOW));
+        let shadow = draw(&mut painting, "M108 56L208 56L208 106L108 106Z", Some(BROWN));
+        assert_eq!(shadow, ["M201 56L208 56L208 106L108 106L108 100"]);
+        // A frame in it lies on it, as large as it is.
+        let frame = "M104 54L196 54L196 96L104 96L104 54";
+        assert_eq!(draw(&mut painting, frame, Some(BROWN)), [frame]);
+    }
+
+    #[test]
+    fn a_shape_that_begins_behind_another_one_stays_whole_where_it_is_seen() {
+        let mut painting = painting();
+        draw(&mut painting, BODY, Some(YELLOW));
+        // It begins in the middle of what is seen of it.
+        let below = draw(&mut painting, "M160 130L130 130L130 90L190 90L190 130Z", Some(BROWN));
+        assert_eq!(below, ["M190 100L190 130L160 130L130 130L130 100"]);
+    }
+
+    #[test]
+    fn shapes_of_one_line_do_not_hide_each_other() {
+        let mut painting = painting();
+        let two = "M20 20L60 20L60 60L20 60L20 20M40 40L80 40L80 80L40 80L40 40";
+        assert_eq!(draw(&mut painting, two, Some(BROWN)).len(), 2);
+        // Where they cross, each part gets its color.
+        assert_eq!(pours(&painting)[0].at.len(), 3);
+    }
+
+    #[test]
+    fn what_lies_inside_of_another_shape_of_its_line_is_a_hole() {
+        let hole = "M130 80L170 80L170 120L130 120Z";
+        let around = "M100 50L200 50L200 150L100 150Z";
+        for letter in [[around, hole], [hole, around]] {
+            let mut painting = painting();
+            assert_eq!(draw(&mut painting, &letter.concat(), Some(YELLOW)).len(), 2);
+            // What is behind it is seen through it.
+            assert!(!draw(&mut painting, "M140 100L260 100L260 110L140 110Z", Some(BROWN)).is_empty());
+            let pours = pours(&painting);
+            let is_in_the_hole = |(x, y): &Spot| (130.0..170.0).contains(x) && (80.0..120.0).contains(y);
+            assert!(!pours[0].at.iter().any(is_in_the_hole), "{pours:?}");
+            assert_eq!(
+                pours[1].at.iter().filter(|at| is_in_the_hole(at)).count(),
+                1,
+                "{pours:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn what_is_too_small_for_a_bucket_gets_none() {
+        let mut painting = painting();
+        assert!(painting.is_empty());
+        draw(&mut painting, "M50 50L55 50L55 55L50 55Z", Some(BROWN));
+        assert!(!painting.is_empty());
+        assert_eq!(pours(&painting), []);
+        // Nobody can say what is on another screen.
+        assert_eq!(painting.pours(&Picture::black(10, 10)), []);
+    }
+
+    #[test]
+    fn no_color_goes_on_a_line_that_is_there() {
+        let mut painting = painting();
+        draw(&mut painting, BODY, Some(YELLOW));
+        let mut now = canvas(&painting);
+        assert_eq!(painting.ink_in(&now), Some([0; 3]));
+        // A brush that is much wider, in another color, and a line of before in the middle of it.
+        let thick = |x: usize, y: usize| {
+            let is_edge = [100, 200].iter().any(|edge| x.abs_diff(*edge) < 12) && (38..112).contains(&y);
+            let is_top = [50, 100].iter().any(|edge| y.abs_diff(*edge) < 12) && (88..212).contains(&x);
+            is_edge || is_top || x.abs_diff(150) < 3
+        };
+        for y in 0..200 {
+            for x in 0..300 {
+                if thick(x, y) {
+                    now.rgb[3 * (y * 300 + x)..][..3].copy_from_slice(&[200, 0, 0]);
+                }
+            }
+        }
+        assert_eq!(painting.ink_in(&now), Some([200, 0, 0]));
+        let pours = painting.pours(&now);
+        assert_eq!(pours[0].at.len(), 2);
+        for (x, y) in &pours[0].at {
+            assert!(!thick(*x as usize, *y as usize) && (62.0..88.0).contains(y), "{x} {y}");
+        }
+    }
+
+    /// A pencil of one pixel, in a picture that has fewer pixels than the screen.
+    #[test]
+    fn a_thin_line_is_pale_in_most_places() {
+        let mut painting = painting();
+        draw(&mut painting, BODY, Some(YELLOW));
+        let mut now = canvas(&painting);
+        now.rgb.fill(255);
+        assert!(!painting.is_on(&now), "nothing is drawn");
+        for (n, (x, y)) in painting.middles.iter().enumerate() {
+            let at = 3 * (*y as usize * now.width + *x as usize);
+            now.rgb[at..at + 3].fill(20 * (n % 8) as u8);
+        }
+        assert!(painting.is_on(&now));
+        // They were black, though a dark gray looks more like them.
+        let colors = [[255, 0, 0], [0, 255, 0], [0, 0, 255], [255; 3], [80; 3], [0; 3]];
+        let swatch = |(n, color)| Swatch {
+            color,
+            at: (n as i64, 0),
+        };
+        let palette = Palette::of(colors.into_iter().enumerate().map(swatch).collect()).unwrap();
+        now.rgb.iter_mut().for_each(|part| *part = (*part).max(50));
+        assert_eq!(palette.nearest(painting.ink_in(&now).unwrap()).color, [80; 3]);
+        assert_eq!(painting.ink_of(&now, &palette).map(|ink| ink.color), Some([0; 3]));
+        assert_eq!(painting.pours(&now)[0].at.len(), 1);
+    }
+
+    #[test]
+    fn what_was_there_before_is_back() {
+        let mut painting = painting();
+        draw(&mut painting, BODY, Some(YELLOW));
+        let before = canvas(&painting);
+        let at = pours(&painting)[0].at[0];
+        let mut now = before.clone();
+        assert!(painting.is_back(&before, &now, &[at]) && !is_colored(&now, at, YELLOW));
+        // A brush only makes a dot.
+        let (x, y) = pixel(at);
+        for pixel in (-3..=3).flat_map(|dy| (-3..=3).map(move |dx| (y + dy) * 300 + x + dx)) {
+            now.rgb[3 * pixel as usize..][..3].copy_from_slice(&YELLOW);
+        }
+        assert!(is_colored(&now, at, YELLOW) && !painting.is_filled(&now, at, YELLOW));
+        for pixel in 60 * 300 + 110..60 * 300 + 90 * 300 {
+            if painting.taken.is_on(pixel) && !painting.ink.is_on(pixel) {
+                now.rgb[3 * pixel..][..3].copy_from_slice(&YELLOW);
+            }
+        }
+        assert!(!painting.is_back(&before, &now, &[at]) && painting.is_filled(&now, at, YELLOW));
+        assert!(!painting.ran_over(&before, &now));
+        now.rgb = YELLOW.repeat(300 * 200);
+        assert!(painting.ran_over(&before, &now) && !painting.is_back(&before, &now, &[]));
+    }
+}

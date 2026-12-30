@@ -181,6 +181,8 @@ pub const SHOW_THE_STEPS: &str = "show me the list";
 pub struct FakeDesk {
     me: Weak<FakeDesk>,
     elements: RefCell<Option<Vec<Element>>>,
+    /// How long the app takes to say those.
+    pub lists_in: Cell<Duration>,
     /// How many times somebody asked for those.
     pub asked: Cell<usize>,
     /// They see the steps of what is under way.
@@ -211,6 +213,7 @@ pub struct FakeDesk {
     pub finds_in: Cell<Duration>,
     pub is_harmless: Cell<bool>,
     pub is_ultra_fast: Cell<bool>,
+    pub draws: Cell<bool>,
     /// The model that writes the lines, as it says itself.
     pub written_by: RefCell<String>,
     pub works: RefCell<Works>,
@@ -438,7 +441,12 @@ impl Desk for FakeDesk {
 
     fn elements(&self) -> LocalBoxFuture<'_, Option<Vec<Element>>> {
         self.asked.set(self.asked.get() + 1);
-        Box::pin(ready(self.elements.borrow().clone()))
+        Box::pin(async {
+            if !self.lists_in.get().is_zero() {
+                sleep(self.lists_in.get()).await;
+            }
+            self.elements.borrow().clone()
+        })
     }
 
     fn means(&self, words: &str) -> Option<String> {
@@ -452,6 +460,10 @@ impl Desk for FakeDesk {
 
     fn works(&self) -> Works {
         self.works.borrow().clone()
+    }
+
+    fn draws(&self) -> bool {
+        self.draws.get()
     }
 
     fn tongue(&self) -> Tongue {

@@ -77,6 +77,22 @@ pub enum Where {
     Robbed,
 }
 
+/// The button goes down and comes up again.
+struct Press {
+    /// Unless that is where it comes up.
+    start: Option<Point>,
+    end: Point,
+}
+
+impl Press {
+    fn from(start: Point, end: Point) -> Press {
+        Press {
+            start: (start != end).then_some(start),
+            end,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct Planned {
     targets: Vec<Found>,
@@ -218,19 +234,19 @@ impl Forecast {
         // The app for the Mac looks itself before it presses such keys.
         let is_blind = takes_out && self.platform != Platform::Macos;
         let is_early = (uses_keys(cmd) || is_blind) && self.report_is_old;
-        let end = self.presses(cmd);
-        let start = cmd.point().filter(|start| end.is_some_and(|end| end != *start));
-        let targets = match (end, &cmd.verb) {
-            (Some(at), _) => {
+        let presses = self.presses(cmd);
+        let targets = match (presses.is_empty(), &cmd.verb) {
+            (false, _) => {
                 let on = |at| listed(at).map_or_else(|| ask(Where::Under(at)).shared(), known);
                 // A drag also presses where it starts. That counts in a window of
                 // Dardo, where a switch goes with it, and in a field that hides
                 // what would go with it.
-                let start = start.map(|start| only(&on(start), |on| on.is_own() || hides(on)));
-                iter::once(on(at)).chain(start).collect()
+                let start = |at| only(&on(at), |on| on.is_own() || hides(on));
+                let of_each = |press: &Press| iter::once(on(press.end)).chain(press.start.map(start));
+                presses.iter().flat_map(of_each).collect()
             }
-            (None, Verb::Choose(way)) => vec![ask(Where::Command(way.clone())).shared()],
-            (None, _) if uses_keys(cmd) => {
+            (true, Verb::Choose(way)) => vec![ask(Where::Command(way.clone())).shared()],
+            (true, _) if uses_keys(cmd) => {
                 // Once a line is on its way that moves them, the app would say
                 // where they were.
                 if report.focus.is_none() && !self.report_is_old {
@@ -248,8 +264,8 @@ impl Forecast {
                 }
             }
             // An arrow turns up a number there.
-            (None, _) if !cmd.keys().is_empty() => keys.iter().map(|found| only(found, Element::is_own)).collect(),
-            (None, _) => vec![],
+            (true, _) if !cmd.keys().is_empty() => keys.iter().map(|found| only(found, Element::is_own)).collect(),
+            (true, _) => vec![],
         };
         let robbed = self.robbed(cmd, targets.first(), report, ask);
         let targets = targets.into_iter().chain(robbed).collect::<Vec<_>>();
@@ -258,7 +274,10 @@ impl Forecast {
             targets,
             typed_into: if types_a_text(cmd) { keys } else { vec![] },
             held,
-            places: end.into_iter().chain(start).collect(),
+            places: presses
+                .iter()
+                .flat_map(|press| iter::once(press.end).chain(press.start))
+                .collect(),
             is_early,
             takes_out,
         }
@@ -287,13 +306,18 @@ impl Forecast {
     /// Where a line presses or lets go of something: a click, a drop, or the
     /// pointer when the button goes down or up (it fires where it is
     /// released).
-    fn presses(&self, cmd: &Command) -> Option<Point> {
+    fn presses(&self, cmd: &Command) -> Vec<Press> {
         let is_button = |hold: &Hold| matches!(hold, Hold::Mouse(_));
+        let here = || self.pointer.map(|at| Press::from(at, at));
         match &cmd.verb {
-            Verb::Click { .. } | Verb::Double(_) | Verb::Drag { .. } => cmd.end_point(),
-            Verb::Hold(what) | Verb::Release(Some(what)) if is_button(what) => self.pointer,
-            Verb::Release(None) if self.held.iter().any(is_button) => self.pointer,
-            _ => None,
+            Verb::Click { .. } | Verb::Double(_) | Verb::Drag { .. } => {
+                let ends = cmd.point().zip(cmd.end_point());
+                ends.map(|(start, end)| Press::from(start, end)).into_iter().collect()
+            }
+            Verb::Trace(outline) => outline.ends().map(|(start, end)| Press::from(start, end)).collect(),
+            Verb::Hold(what) | Verb::Release(Some(what)) if is_button(what) => here().into_iter().collect(),
+            Verb::Release(None) if self.held.iter().any(is_button) => here().into_iter().collect(),
+            _ => vec![],
         }
     }
 
@@ -308,7 +332,12 @@ impl Forecast {
 
     fn advance(&mut self, cmd: &Command, targets: &[Found], keys: &[Found]) {
         match &cmd.verb {
-            Verb::Move(_) | Verb::Click { .. } | Verb::Double(_) | Verb::Drag { .. } | Verb::Scroll { .. } => {
+            Verb::Move(_)
+            | Verb::Click { .. }
+            | Verb::Double(_)
+            | Verb::Drag { .. }
+            | Verb::Trace(_)
+            | Verb::Scroll { .. } => {
                 self.pointer = cmd.end_point();
             }
             Verb::Hold(what) => drop(self.held.insert(*what)),
@@ -423,7 +452,7 @@ fn is_edit_menu(keys: &[Key], platform: Platform) -> bool {
 /// focus report does not count until a newer one arrives.
 pub fn moves_focus(cmd: &Command, platform: Platform) -> bool {
     match &cmd.verb {
-        Verb::Click { .. } | Verb::Double(_) | Verb::Drag { .. } | Verb::Use(..) => true,
+        Verb::Click { .. } | Verb::Double(_) | Verb::Drag { .. } | Verb::Trace(_) | Verb::Use(..) => true,
         Verb::Open { .. } | Verb::Tab(_) | Verb::Choose(_) | Verb::Cancel { .. } => true,
         Verb::Type(_) | Verb::Release(None) => true,
         // Any key but a lone modifier: arrows move through a dialog's buttons,
@@ -589,6 +618,20 @@ mod tests {
             let drag = line_in("drag 10 55 10 10", &elements);
             let planned = forecast().plan(&drag, Some(&elements), &Report::default(), nothing);
             assert_eq!(names(&planned), targets);
+        }
+    }
+
+    #[test]
+    fn a_pen_presses_wherever_it_touches_the_screen() {
+        for (path, targets) in [
+            ("M300 300L10 55", &["Send"][..]),
+            ("M300 300L320 320M10 55Z", &["Form", "Send"]),
+            ("M10 55ZM10 10ZM300 300Z", &["Send", "To", "Form"]),
+            // It only begins there.
+            ("M10 55L300 300", &["Form"]),
+        ] {
+            let line = format!("drag \"{path}\"");
+            assert_eq!(last_targets(&[&line], &Report::default()), targets, "{path}");
         }
     }
 

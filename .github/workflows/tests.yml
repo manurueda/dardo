@@ -136,7 +136,7 @@ jobs:
               -p dardo-app -p dardo-stage
               -p dardo-system -p dardo-eyes -p dardo-hands -p dardo-voice -p dardo-update -p dardo-knows
               -p dardo-gate -p dardo-text -p dardo-lines -p dardo-kernel -p dardo-protocol -p dardo-picture
-              -p dardo-http -p dardo-language -p dardo-providers -p dardo-readme -p dardo-translate -p dardo-undo -p dardo-ends -p dardo-notices
+              -p dardo-painting -p dardo-http -p dardo-language -p dardo-providers -p dardo-readme -p dardo-translate -p dardo-undo -p dardo-ends -p dardo-notices
               -p dardo-writer -p dardo-list -p dardo-director -p dardo-scouts
           # They need almost the same crates of ours, and here each is built once.
           - system: Linux
