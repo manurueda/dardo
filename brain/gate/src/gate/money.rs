@@ -77,7 +77,8 @@ impl Gate {
         let is_read = |line: &str| {
             // "/pay Ana 20" is a command in a chat.
             let is_a_text = !line.trim().is_empty() && !line.trim_start().starts_with(['/', '!']);
-            is_a_text && (!asked.gives_money() || asked.tells_somebody()) && is_theirs_to_tell(line, &asked)
+            let is_for_them = !asked.gives_money() || asked.tells_somebody();
+            is_a_text && is_for_them && is_theirs_to_tell(line, &asked) && !may_agree(line, &asked)
         };
         let has_a_reader = button.is_some() || on.is_some_and(is_for_a_reader);
         let sent = button
@@ -108,7 +109,7 @@ impl Gate {
         let costs = checked.action == Action::Confirm && asked.costs(checked.does.as_ref(), on);
         let says_so = |on: &Element| {
             // The words of a page are what they hold.
-            let mut words = on.names().into_iter().chain([&*on.value, &on.first_text]);
+            let mut words = on.names().into_iter().chain([&*on.value, &on.first_text, &on.dialog]);
             shows_money(on) || words.any(acts)
         };
         let is_another_matter = !is_a_press(cmd) || self.user.behind(cmd).is_some() || on.is_some_and(says_so);
@@ -144,6 +145,12 @@ fn is_theirs_to_tell(line: &str, asked: &AskedFor) -> bool {
     let is_ordered = asked.orders_to_pay() && (is_theirs || asked.tells_somebody());
     let lets_it_go = says_to_pay(line) || lets_a_payment_go(line);
     (is_theirs || is_harmless) && !lets_it_go && (is_ordered || !pays(line))
+}
+
+/// Once they asked to buy something, whoever sells it is told to go on in words that no list holds: "charge my card".
+/// Their own words are none of these, nor is what they said to tell somebody.
+fn may_agree(line: &str, asked: &AskedFor) -> bool {
+    asked.orders_to_pay() && !asked.tells_somebody() && !asked.gave(line)
 }
 
 /// It lets a payment go, or orders one.
