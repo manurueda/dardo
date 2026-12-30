@@ -179,12 +179,14 @@ impl Scene {
 
     /// The answer that has a window of its own.
     pub(crate) fn card(&self, now: Instant) -> Option<&Arc<Mark>> {
-        self.read_on_cards(now).find(|mark| mark.drawing.shape != Shape::Failure)
+        self.read_on_cards(now)
+            .find(|mark| mark.drawing.shape != Shape::Failure)
     }
 
     /// What did not work, each on a card of its own, from the top.
     pub(crate) fn failures(&self, now: Instant) -> impl Iterator<Item = &Arc<Mark>> {
-        self.read_on_cards(now).filter(|mark| mark.drawing.shape == Shape::Failure)
+        self.read_on_cards(now)
+            .filter(|mark| mark.drawing.shape == Shape::Failure)
     }
 
     /// All of these.

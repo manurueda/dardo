@@ -71,7 +71,9 @@ impl Offered {
 
     /// What the gate hears of it when they say it.
     pub fn in_their_words(&self) -> &str {
-        self.failed.as_ref().map_or(&self.order, |failed| failed.cause.asked.words())
+        self.failed
+            .as_ref()
+            .map_or(&self.order, |failed| failed.cause.asked.words())
     }
 }
 
@@ -206,7 +208,10 @@ fn button(way: Way, failed: &Cause, place: &Workplace) -> Option<(Button, Option
 fn may_stand(says: &str, order: &str, failed: &Cause, place: &Workplace) -> bool {
     let is_taken = |words: &str| may_answer(words) || is_stop(words) || is_cancel(words) || is_mute(words);
     let is_for_the_card = Instant::read(says, None, false, place).is_some_and(|it| it.is_for_what_stays());
-    ![says, order].into_iter().any(|words| is_taken(words) || !failed.asked.allows(words)) && !is_for_the_card
+    ![says, order]
+        .into_iter()
+        .any(|words| is_taken(words) || !failed.asked.allows(words))
+        && !is_for_the_card
 }
 
 /// Nobody says the capital letters and the marks.
@@ -253,7 +258,11 @@ mod tests {
             assert_eq!(icons, [Some("again".into()), None]);
         }
         assert!(there(letter) && there(bill) && there("find the letter, in another file"));
-        assert_eq!(ways.said("repeat!").unwrap().order(), bill, "the last one, when two have the same words");
+        assert_eq!(
+            ways.said("repeat!").unwrap().order(),
+            bill,
+            "the last one, when two have the same words"
+        );
         fails(photo);
         assert!(!there(letter) && there(bill) && there(photo));
         ways.are_gone();
@@ -264,14 +273,23 @@ mod tests {
     #[tokio::test(flavor = "local")]
     async fn what_somebody_else_asked_for_has_no_button() {
         let world = World::planning(json!({}), [""; 0]).0;
-        for asked in [AskedFor::by_a_program("Claude"), AskedFor::by_itself(), AskedFor::default()] {
+        for asked in [
+            AskedFor::by_a_program("Claude"),
+            AskedFor::by_itself(),
+            AskedFor::default(),
+        ] {
             let cause = Cause {
                 task: "find the bill".into(),
                 asked,
                 ..Cause::default()
             };
             let ways = &world.place.client.ways;
-            let buttons = ways.offers(in_another("find the bill"), "It is gone.", &Asked::once(cause), &world.place);
+            let buttons = ways.offers(
+                in_another("find the bill"),
+                "It is gone.",
+                &Asked::once(cause),
+                &world.place,
+            );
             assert!(buttons.is_empty(), "{buttons:?}");
         }
     }

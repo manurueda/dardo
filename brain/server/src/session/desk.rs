@@ -733,7 +733,11 @@ async fn goes_on(planning: &Rc<Planning>, way: &Offered, trace: Trace) -> Ordere
     let working = Working::on(started.task, place.clone(), "Live ended");
     let _ = started.work.await;
     working.leaves_it();
-    Ordered::Done(format!("{} ({})", way.order(), how_it_ended(&place.board, started.task)))
+    Ordered::Done(format!(
+        "{} ({})",
+        way.order(),
+        how_it_ended(&place.board, started.task)
+    ))
 }
 
 /// What the model is told of a task that is over.

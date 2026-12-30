@@ -89,7 +89,10 @@ impl Drawings {
         taken.words.extend(on(scene, self.display, now).filter_map(badge));
         let mut before = std::mem::take(&mut self.marks);
         for (n, mark) in on(scene, self.display, now).enumerate() {
-            let card = cards.iter().find(|(number, _)| *number == mark.number).map(|(_, area)| *area);
+            let card = cards
+                .iter()
+                .find(|(number, _)| *number == mark.number)
+                .map(|(_, area)| *area);
             let shape = &mark.drawing.shape;
             let same = |shown: &Shown| {
                 let is_it = Arc::ptr_eq(&shown.mark, mark) && shown.card == card;

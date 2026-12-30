@@ -458,7 +458,10 @@ async fn who_ends_a_job_with_a_no_reads_that_they_said_it() {
         let failed = world.app.heard("error");
         match answer {
             Some(_) => assert_eq!((world.app.values("say", "text"), failed), (vec![told.into()], vec![])),
-            None => assert_eq!((&failed[0]["message"], &failed[0]["ways"][0]["says"]), (&json!(told), &json!("Repeat"))),
+            None => assert_eq!(
+                (&failed[0]["message"], &failed[0]["ways"][0]["says"]),
+                (&json!(told), &json!("Repeat"))
+            ),
         }
         assert!(world.app.lines().is_empty());
     }

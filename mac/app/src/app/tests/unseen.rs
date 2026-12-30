@@ -35,7 +35,10 @@ async fn told_of(world: &World, tried: &[&str]) {
     let [(_, text)] = &reports(world)[..] else {
         panic!("one page")
     };
-    assert!(tried.iter().all(|step| text.lines().any(|line| line == *step)), "{text}");
+    assert!(
+        tried.iter().all(|step| text.lines().any(|line| line == *step)),
+        "{text}"
+    );
 }
 
 /// What `dardo doctor` reads.

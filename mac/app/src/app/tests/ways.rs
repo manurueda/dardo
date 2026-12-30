@@ -111,7 +111,10 @@ async fn when_macos_takes_the_screen_away_they_read_it_and_get_there() {
         settle().await;
     };
     lose().await;
-    assert!(world.view().problem.is_some() && world.cards().is_empty(), "it was at nothing");
+    assert!(
+        world.view().problem.is_some() && world.cards().is_empty(),
+        "it was at nothing"
+    );
     give_back().await;
     begins().await;
     lose().await;
@@ -119,7 +122,10 @@ async fn when_macos_takes_the_screen_away_they_read_it_and_get_there() {
     let card = [("Dardo cannot see the screen.".into(), vec![opens])];
     assert_eq!(world.cards(), card);
     give_back().await;
-    assert!(world.cards().is_empty() && world.view().problem.is_none(), "it is no longer so");
+    assert!(
+        world.cards().is_empty() && world.view().problem.is_none(),
+        "it is no longer so"
+    );
 
     begins().await;
     lose().await;

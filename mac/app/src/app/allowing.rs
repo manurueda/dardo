@@ -70,7 +70,9 @@ impl App {
             Some(_) => self.wait_for(lack, 0),
             None => self.errands.start(Errand::Permissions, looks()),
         }
-        self.ports.mac.open_settings(permission(lack.unwrap_or(Lack::Accessibility)));
+        self.ports
+            .mac
+            .open_settings(permission(lack.unwrap_or(Lack::Accessibility)));
     }
 
     /// Until they click on it, or nobody looks any more. The app that macOS lets

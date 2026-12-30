@@ -92,7 +92,10 @@ impl OnAnswer {
 
     /// How wide the card is, if it is the one with that number.
     pub fn wide(&self, number: u64) -> Option<f64> {
-        self.shown.as_ref().filter(|shown| shown.number == number).map(|shown| shown.wide)
+        self.shown
+            .as_ref()
+            .filter(|shown| shown.number == number)
+            .map(|shown| shown.wide)
     }
 
     /// Its number, and where it is.

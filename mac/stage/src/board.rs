@@ -155,7 +155,9 @@ impl Board {
     }
 
     fn failures(&self) -> impl Iterator<Item = &Item> {
-        self.items.iter().filter(|item| item.mark.drawing.shape == Shape::Failure)
+        self.items
+            .iter()
+            .filter(|item| item.mark.drawing.shape == Shape::Failure)
     }
 
     /// When there is no room for another one.

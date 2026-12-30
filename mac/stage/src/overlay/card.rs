@@ -74,7 +74,8 @@ impl Card {
             Shape::Failure => failed::wide(canvas, words, &mark.drawing, display),
             _ => WIDE,
         };
-        all.map(|mark| there(mark.number).unwrap_or_else(|| needs(mark))).fold(WIDE, f64::max)
+        all.map(|mark| there(mark.number).unwrap_or_else(|| needs(mark)))
+            .fold(WIDE, f64::max)
     }
 
     /// How large one can be there, with letters of the usual size.

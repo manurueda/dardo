@@ -118,7 +118,11 @@ impl Pictogram {
 
     /// As large as that square.
     pub fn layer(self, canvas: Canvas, area: Rect, ink: Colour, is_from_right: bool) -> Retained<CAShapeLayer> {
-        let thick = if self == Pictogram::Of(Icon::Again) { ROUND } else { THIN };
+        let thick = if self == Pictogram::Of(Icon::Again) {
+            ROUND
+        } else {
+            THIN
+        };
         let on = Square { area, is_from_right };
         canvas.stroke(self.outline(&on).path(), ink, thick * area.w / SIDE)
     }

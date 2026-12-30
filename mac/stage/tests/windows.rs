@@ -1472,16 +1472,26 @@ mod windows {
         assert!(seen, "nobody looks for a way out with the pointer");
         let text = text_in(&content).unwrap();
         let set = text.string().to_string();
-        assert_eq!(set, what.replace("1,240 €", "1,240\u{a0}€"), "a number stays with its unit");
+        assert_eq!(
+            set,
+            what.replace("1,240 €", "1,240\u{a0}€"),
+            "a number stays with its unit"
+        );
         // The sign is beside the first line, and all the rest in a row under the words, which go as
         // far as the last button does.
         let [another, repeat, report, sign] =
             [0, 1, 2, 3].map(|n| place(buttons[n].convertRect_toView(buttons[n].bounds(), None)));
         let shown = place(text.convertRect_toView(text.visibleRect(), None));
         for button in [another, repeat, report] {
-            assert!(button.y > 0.0 && button.bottom() <= shown.y + 0.5, "{button:?} {shown:?}");
+            assert!(
+                button.y > 0.0 && button.bottom() <= shown.y + 0.5,
+                "{button:?} {shown:?}"
+            );
         }
-        assert!(report.right() <= repeat.x && repeat.right() < another.x, "{report:?} {repeat:?} {another:?}");
+        assert!(
+            report.right() <= repeat.x && repeat.right() < another.x,
+            "{report:?} {repeat:?} {another:?}"
+        );
         let line = first_line(&text);
         assert!((line.center().y - sign.center().y).abs() <= 0.5, "{line:?} {sign:?}");
         let ink = letters_of(&text);
@@ -1507,7 +1517,10 @@ mod windows {
         let both = cards(&world);
         assert!(both.len() == 2 && both.contains(&first), "{both:?}");
         let second = *both.iter().find(|card| **card != first).unwrap();
-        assert!(second.y >= first.bottom() && second.right() == first.right(), "{both:?}");
+        assert!(
+            second.y >= first.bottom() && second.right() == first.right(),
+            "{both:?}"
+        );
         world.frame(second.center(), 1410);
         assert_eq!(world.touch(), Some(Touch::Over(Some(Waits::Answer(2)))));
         world.touched(&Touch::Dismiss(1), 1500);

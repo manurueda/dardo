@@ -278,7 +278,9 @@ mod pictures {
             world.stage.say("Opening the budget in Numbers.", world.start)
         }),
         // What they said no to is no failure.
-        ("said-no", 1000, &|world| world.stage.say("Dijiste que no.", world.start)),
+        ("said-no", 1000, &|world| {
+            world.stage.say("Dijiste que no.", world.start)
+        }),
         ("two-lines", 560, &|world| {
             let text = "I found **three budgets**. The newest one is from **Monday**.";
             world.stage.say(text, world.start);
@@ -520,7 +522,10 @@ mod pictures {
     ];
     const FAILED: [Story; 8] = [
         ("failed", 1000, &|world| {
-            world.failed(DAMAGED_IN_SPANISH, &[("Otro archivo", Icon::File), ("Repetir", Icon::Again)]);
+            world.failed(
+                DAMAGED_IN_SPANISH,
+                &[("Otro archivo", Icon::File), ("Repetir", Icon::Again)],
+            );
         }),
         ("failed-one", 1000, &|world| {
             world.failed(
@@ -530,7 +535,9 @@ mod pictures {
         }),
         ("failed-none", 1000, &|world| {
             let texts = Written::of("es").expect("it is there").texts();
-            let says = texts.writing.sentences(texts.unseen.none_came, texts.unseen.still_works);
+            let says = texts
+                .writing
+                .sentences(texts.unseen.none_came, texts.unseen.still_works);
             world.failed(&says, &[]);
         }),
         ("failed-long", 1000, &|world| {
@@ -559,7 +566,10 @@ mod pictures {
         }),
         ("failed-twice", 1000, &|world| {
             world.failed("No encuentro la factura de marzo.", &[("Repetir", Icon::Again)]);
-            world.failed(DAMAGED_IN_SPANISH, &[("Otro archivo", Icon::File), ("Repetir", Icon::Again)]);
+            world.failed(
+                DAMAGED_IN_SPANISH,
+                &[("Otro archivo", Icon::File), ("Repetir", Icon::Again)],
+            );
         }),
     ];
     const DAMAGED_IN_SPANISH: &str = "El presupuesto y su copia del lunes no se abren. ¿Dónde pongo los 1.240 €?";
@@ -692,7 +702,10 @@ mod pictures {
         }),
         ("list-failed", 1000, &|world| {
             world.plan(&PARTS, 1, TextSize::Standard);
-            world.failed("I found the invoice, but the budget is damaged and does not open.", &ANOTHER);
+            world.failed(
+                "I found the invoice, but the budget is damaged and does not open.",
+                &ANOTHER,
+            );
         }),
     ];
     /// What the user has to do, on its card.
@@ -1221,7 +1234,10 @@ mod pictures {
             }),
             ("failed", 1000, &|world| world.failed(asks.nothing_paid, &[])),
             ("failed-ways", 1000, &|world| {
-                let ways = [(wrong_ways.another_ai, Icon::Settings), (wrong_ways.repeat, Icon::Again)];
+                let ways = [
+                    (wrong_ways.another_ai, Icon::Settings),
+                    (wrong_ways.repeat, Icon::Again),
+                ];
                 world.failed(wrong_ways.many_steps, &ways);
             }),
             ("failed-allow", 1000, &|world| {

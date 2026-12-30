@@ -7,8 +7,8 @@ use std::mem::replace;
 use std::rc::Rc;
 use std::time::Duration;
 
-use dardo_gate::{Reply, is_their_no};
 use dardo_gate::early::Why;
+use dardo_gate::{Reply, is_their_no};
 use dardo_kernel::config::split_spec;
 use dardo_kernel::model::Space;
 use dardo_kernel::{Frame, Job};
