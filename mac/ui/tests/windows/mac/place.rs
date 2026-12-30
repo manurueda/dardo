@@ -10,7 +10,7 @@ use objc2::{MainThreadMarker, Message};
 use objc2_app_kit::{
     NSAccessibility, NSButton, NSEventModifierFlags, NSEventType, NSView, NSWindowDidResignKeyNotification,
 };
-use objc2_foundation::NSNotificationCenter;
+use objc2_foundation::{NSNotificationCenter, NSPoint, NSRect, NSSize};
 
 use super::app::{ESC, event, key};
 use super::look;
@@ -217,4 +217,32 @@ pub fn both_pages_are_as_high_in_every_language(mtm: MainThreadMarker) {
         }
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// The longest words are written smaller, and never go as far as the edge of the drawing.
+pub fn what_somebody_says_has_room_in_every_language(mtm: MainThreadMarker) {
+    let windows = Windows::new(Rc::new(|_| {}), Rc::new(|| {}), mtm);
+    let window = &windows.frame(Window::FirstSteps).window;
+    let edge = NSRect::new(NSPoint::new(497.0, 152.0), NSSize::new(8.0, 24.0));
+    let mut wrong = vec![];
+    for language in Written::all() {
+        let view = View {
+            shown_in: Some(language),
+            ..new_here()
+        };
+        let own = Own {
+            at: Some(At::Key),
+            ..own()
+        };
+        windows.show(Shown::Window(Window::FirstSteps).content(&view, &own), true);
+        let all = window.contentView().expect("a window has one");
+        all.layoutSubtreeIfNeeded();
+        let lesson = look::first::<LessonView>(&all);
+        lesson.begin(MOVES);
+        pass(&lesson, 3.3);
+        if look::lightest(&lesson, edge) > 0.2 {
+            wrong.push(language.code());
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:?}");
 }

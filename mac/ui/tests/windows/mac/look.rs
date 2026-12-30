@@ -2,7 +2,7 @@
 
 use objc2::DowncastTarget;
 use objc2::rc::Retained;
-use objc2_app_kit::{NSAccessibility, NSView};
+use objc2_app_kit::{NSAccessibility, NSColor, NSView};
 use objc2_foundation::{NSPoint, NSRect, NSString};
 
 /// Itself too.
@@ -71,12 +71,21 @@ pub fn ends(view: &NSView) -> f64 {
 
 /// The most ink that there is in a part of it, from 0 to 1.
 pub fn ink(view: &NSView, part: NSRect) -> f64 {
+    most(view, part, NSColor::alphaComponent)
+}
+
+/// How light it is where it is lightest in a part of it. All that it shows there is gray.
+pub fn lightest(view: &NSView, part: NSRect) -> f64 {
+    most(view, part, NSColor::redComponent)
+}
+
+fn most(view: &NSView, part: NSRect, of: fn(&NSColor) -> f64) -> f64 {
     let picture = view.bitmapImageRepForCachingDisplayInRect(part).expect("it has a size");
     view.cacheDisplayInRect_toBitmapImageRep(part, &picture);
     let (columns, lines) = (picture.pixelsWide(), picture.pixelsHigh());
     let places = (0..columns).flat_map(|column| (0..lines).map(move |line| (column, line)));
     let colors = places.filter_map(|(column, line)| picture.colorAtX_y(column, line));
-    colors.map(|color| color.alphaComponent()).fold(0.0, f64::max)
+    colors.map(|color| of(&color)).fold(0.0, f64::max)
 }
 
 /// How light it is at a place. All that it shows is gray.
