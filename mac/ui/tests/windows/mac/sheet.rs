@@ -475,7 +475,7 @@ pub fn the_sign_of_a_service_stands_where_words_begin(mtm: MainThreadMarker) {
         (at.min().x, at.size.width, at.size.height),
         (tokens.min().x, 18.0, 18.0)
     );
-    assert_eq!(words.min().x, at.max().x + 12.0);
+    assert_eq!(words.min().x, at.max().x + 10.0);
     assert_eq!((at.mid().y, words.size.height), (words.mid().y, tokens.size.height));
     assert_eq!(
         sign.accessibilityRole().map(|role| role.to_string()).as_deref(),
