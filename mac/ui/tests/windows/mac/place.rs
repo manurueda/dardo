@@ -6,7 +6,7 @@ use dardo_app::{View, Wish};
 use dardo_language::Written;
 use dardo_ui::testing::samples::{allowing, new_here, own, with};
 use dardo_ui::testing::{At, LessonView, Own, Shown, Window, Windows};
-use objc2::MainThreadMarker;
+use objc2::{MainThreadMarker, Message};
 use objc2_app_kit::{
     NSAccessibility, NSButton, NSEventModifierFlags, NSEventType, NSView, NSWindowDidResignKeyNotification,
 };
@@ -38,15 +38,16 @@ fn is_done(stage: &mut Stage, view: View) -> View {
     view
 }
 
-fn role(view: &NSView) -> Option<String> {
-    Some(view.accessibilityRole()?.to_string())
+fn role<Part: NSAccessibility + Message>(part: &Part) -> Option<String> {
+    Some(part.accessibilityRole()?.to_string())
 }
 
 pub fn somebody_new_says_where_they_use_it(mtm: MainThreadMarker) {
     let mut stage = Stage::new(new_here(), mtm);
     assert_eq!(stage.app.shown(), [Shown::Window(Window::FirstSteps)]);
     for card in [HOME, PEOPLE] {
-        assert_eq!(role(&stage.named::<NSButton>(card)).as_deref(), Some("AXButton"));
+        let part = stage.named::<NSButton>(card).cell().expect("a button has one");
+        assert_eq!(role(&*part).as_deref(), Some("AXButton"));
     }
     assert!(!stage.has("Allow") && !stage.has("Back"));
     stage.press(HOME);
@@ -57,7 +58,10 @@ pub fn somebody_new_says_where_they_use_it(mtm: MainThreadMarker) {
     stage.press(PEOPLE);
     let view = is_done(&mut stage, view);
     assert!(view.settings.holds_to_talk && !view.settings.live);
-    assert_eq!(role(&stage.named::<LessonView>(KEY)).as_deref(), Some("AXImage"));
+    assert_eq!(
+        role::<NSView>(&stage.named::<LessonView>(KEY)).as_deref(),
+        Some("AXImage")
+    );
     stage.press("Continue");
     assert!(!stage.has(KEY));
     stage.press("Allow");
