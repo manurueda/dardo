@@ -93,6 +93,7 @@ const TESTS: &[Test] = tests! {
         the_settings_need_no_scrolling;
     listens:
         a_press_on_a_card_chooses_it
+        a_card_that_the_app_does_not_take_holds_no_more
         the_arrows_go_from_card_to_card_and_choose
         who_hears_them_hears_one_choice_of_two
         the_ring_follows_what_they_say
