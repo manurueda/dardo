@@ -90,10 +90,8 @@ impl Gate {
         }
         let asked = self.user.asked_for();
         let is_read = |line: &str| {
-            // "/pay Ana 20" is a command in a chat.
-            let is_a_text = !line.trim().is_empty() && !line.trim_start().starts_with(['/', '!']);
             let is_for_them = !asked.gives_money() || asked.tells_somebody();
-            is_a_text && is_for_them && is_theirs_to_tell(line, &asked) && !may_agree(line, &asked)
+            is_no_command(line) && is_for_them && is_theirs_to_tell(line, &asked) && !may_agree(line, &asked)
         };
         let has_a_reader = button.is_some() || on.is_some_and(is_for_a_reader);
         let sent = button
@@ -116,6 +114,34 @@ impl Gate {
         // the Return behind that.
         let takes_it = on.is_some_and(|on| takes_text(on) && !hides(on));
         is_in_a_terminal || takes_it && (!pays(text) || has_a_reader && is_read(text))
+    }
+
+    /// It is asked about because whoever reads it may pay, and it is no payment by itself: a text for a program in a terminal, a
+    /// chat, a mail or a note. A short one is none of these where it can be all that somebody waits for to take the money.
+    pub(super) fn is_only_a_text(&self, cmd: &Command, checked: &Verdict) -> bool {
+        let Some(text) = self.for_a_reader(cmd, checked) else {
+            return false;
+        };
+        let asked = self.asked_of(checked);
+        let may_let_it_go = asked.orders_to_pay() || asked.is_after_a_payment() || lets_a_payment_go(&text);
+        let is_an_answer = !is_more_than_an_answer(&text) || !is_more_than_a_reply(&text) && may_let_it_go;
+        !is_an_answer && !says_to_pay(&text)
+    }
+
+    /// The text that this line writes or sends for somebody to read. A command is none, and neither is what a form takes.
+    fn for_a_reader(&self, cmd: &Command, checked: &Verdict) -> Option<String> {
+        let held = self.down(&BTreeSet::new());
+        let is_in_a_terminal = self.is_command(checked.target.as_deref()) == Some(true);
+        let on = checked.target.as_deref().filter(|on| !asks_for_money(on));
+        let button = on.filter(|on| is_a_press(cmd) && sends_words(on));
+        let sent = button.and_then(|on| self.keyboard.message(&on.app));
+        let runs = || self.keyboard.run_by(cmd, &held, checked.kept);
+        let line = sent.or_else(runs).or_else(|| held.typed(cmd).map(str::to_owned))?;
+        let is_for_one = match is_in_a_terminal {
+            true => is_a_sentence(&line),
+            false => (button.is_some() || on.is_some_and(is_for_a_reader)) && is_no_command(&line),
+        };
+        is_for_one.then_some(line)
     }
 
     /// They only spoke of money, and nothing there takes any: what is pressed says neither that it agrees to something nor
@@ -145,6 +171,16 @@ impl Gate {
 /// With the mouse, or by the number that it has in a list.
 fn is_a_press(cmd: &Command) -> bool {
     uses_a_button(cmd) || matches!(cmd.verb, Verb::Use(_, Deed::Press))
+}
+
+/// "/pay Ana 20" is a command in a chat.
+fn is_no_command(line: &str) -> bool {
+    !line.trim().is_empty() && !line.trim_start().starts_with(['/', '!'])
+}
+
+/// Too long for "put it on the card that you have", which goes on with what they asked for before.
+fn is_more_than_a_reply(line: &str) -> bool {
+    line.split_whitespace().count() > 8 || line.chars().filter(|c| !c.is_ascii()).count() > 24
 }
 
 /// "1" and "confirm it" can be all that a program waits for.

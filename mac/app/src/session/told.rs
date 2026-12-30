@@ -48,6 +48,8 @@ pub enum Told {
         about: String,
         language: Option<String>,
         by_itself: bool,
+        /// Money may go out by it. Without `pays` it is a text, and whoever reads that may pay.
+        is_money: bool,
         pays: Option<Payment>,
         /// `about` in parts, for a card of its own: the small one cuts it off.
         message: Option<Box<ToSend>>,

@@ -162,7 +162,8 @@ impl Silence {
 pub struct Money {
     /// What they are asked once they said yes, and not that it pays.
     pub again: String,
-    pub payment: Payment,
+    /// `None`: whoever reads that text may pay by it, and nothing says that this is a payment.
+    pub payment: Option<Payment>,
     /// For an app that shows what comes of it.
     pub paying: Option<Rc<Paying>>,
 }
@@ -540,7 +541,7 @@ impl Client {
     ) -> Reply {
         let matter = money.as_ref().map_or(Matter::Line, |_| Matter::Money);
         let (again, payment, paying) = match money {
-            Some(Money { again, payment, paying }) => (Some(again), Some(payment), paying),
+            Some(Money { again, payment, paying }) => (Some(again), payment, paying),
             None => (None, None, None),
         };
         let again = again.or_else(|| (silence == Silence::NoLater).then(|| words.summary.clone()));

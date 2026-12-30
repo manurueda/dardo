@@ -252,7 +252,7 @@ async fn whoever_takes_another_in_the_middle_of_a_job_reads_that_it_was_stopped(
 async fn whoever_takes_another_while_it_pays_reads_of_their_money() {
     let world = World::ready().await;
     world.say("order.began", json!({"at": 10.0, "said": "book it"})).await;
-    let question = json!({"confirm_id": "q1", "summary": "41,20 €", "countdown_s": 60.0, "pays": true});
+    let question = json!({"confirm_id": "q1", "summary": "41,20 €", "countdown_s": 60.0, "pays": true, "payment": {}});
     world.say("confirm.request", question).await;
     world.touch(Touch::Yes).await;
     world.say("payment.began", json!({"confirm_id": "q1"})).await;

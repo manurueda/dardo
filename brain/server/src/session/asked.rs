@@ -166,6 +166,9 @@ struct Pressed {
     button: Option<Element>,
     /// What they were told that goes out by it, if anybody knew.
     sum: Option<String>,
+    /// It was a text that tells whoever reads it to pay. A short answer behind it can be the yes to that, and nobody can look
+    /// whether anything is paid.
+    is_a_text: bool,
     /// The model wanted to press it again, and has heard that it may be paid.
     is_told: bool,
     /// It looks like a step on the way to what came after it. Nobody knows that it was one.
@@ -180,7 +183,11 @@ struct Pressed {
 impl Pressed {
     /// It is the last one, as far as anybody knows, and what came of it is not known.
     fn may_be_it(&self) -> bool {
-        !self.is_behind && !self.is_refused()
+        !self.is_behind && self.may_have_paid()
+    }
+
+    fn may_have_paid(&self) -> bool {
+        !self.is_refused() && !self.is_a_text
     }
 
     fn is_refused(&self) -> bool {
@@ -296,6 +303,8 @@ pub struct Asked {
     open: RefCell<Open>,
     /// The sum that they were told last.
     sum: RefCell<Option<String>>,
+    /// They were asked last about a text that tells whoever reads it to pay.
+    is_a_text: Cell<bool>,
     /// The payment that they were asked about last, for an app that shows what comes of it.
     paying: RefCell<Option<Rc<Paying>>>,
     /// What its lines are for, on the list of all that they want.
@@ -538,9 +547,16 @@ impl Asked {
     /// They are asked about another payment, or about the same one at another price. `sum`: what goes out by it.
     pub fn pays(&self, paying: Option<Rc<Paying>>, sum: Option<String>) {
         self.sum.replace(sum);
+        self.is_a_text.set(false);
         if let Some(before) = self.paying.replace(paying) {
             before.is_followed();
         }
+    }
+
+    /// They are asked about a text that tells whoever reads it to pay. Of a payment before that they still hear.
+    pub fn tells_to_pay(&self) {
+        self.sum.take();
+        self.is_a_text.set(true);
     }
 
     pub fn paying(&self) -> Option<Rc<Paying>> {
@@ -581,6 +597,7 @@ impl Asked {
             request: *request,
             button: button.cloned(),
             sum: self.sum.borrow().clone(),
+            is_a_text: self.is_a_text.get(),
             is_told: false,
             is_behind: false,
             refused: None,
@@ -606,12 +623,13 @@ impl Asked {
 
     /// Something was pressed to pay for this, and is not paid as far as anybody knows.
     pub fn was_pressed(&self) -> bool {
-        !self.open.borrow().pressed.is_empty()
+        self.open.borrow().pressed.iter().any(|it| !it.is_a_text)
     }
 
     /// "Reintentar" can be about a payment. That was for this, or for what they wanted before it: "prueba con PayPal".
     pub fn can_be_tried_again(&self) -> bool {
-        self.was_pressed() || !self.open.borrow().before.is_empty()
+        let open = self.open.borrow();
+        !open.pressed.is_empty() || !open.before.is_empty()
     }
 
     /// A line goes out that does something in an app.
@@ -649,7 +667,7 @@ impl Asked {
     pub fn goes_on_to(&self, button: &Element, listed: &[Element]) {
         let mut open = self.open.borrow_mut();
         let Open { pressed, request, .. } = &mut *open;
-        let is_there = |it: &Pressed| !it.is_refused() && listed.iter().any(|one| it.knows(one));
+        let is_there = |it: &Pressed| it.may_have_paid() && listed.iter().any(|one| it.knows(one));
         let is_unknown = |it: &Pressed| it.may_be_it() && it.button.is_none();
         let is_shown = listed.iter().any(|one| is_still(button, one));
         if pressed.iter().any(is_there) {
@@ -671,7 +689,7 @@ impl Asked {
             open.goes_back();
         }
         let pressed = &mut open.pressed;
-        let is_it = |it: &Pressed| !it.is_refused() && it.knows(button);
+        let is_it = |it: &Pressed| it.may_have_paid() && it.knows(button);
         if is_again || pressed.iter().any(is_it) {
             pressed.iter_mut().for_each(|it| it.is_behind = false);
             // It is the one that they hear of.
@@ -687,7 +705,7 @@ impl Asked {
         // They may have come back to one before it since.
         let newest = |is_one: fn(&Pressed) -> bool| pressed.iter().filter(|it| is_one(it)).max_by_key(|it| it.nth);
         let Some(last) = newest(Pressed::may_be_it)
-            .or_else(|| newest(|it| !it.is_refused()))
+            .or_else(|| newest(Pressed::may_have_paid))
             .cloned()
         else {
             return;
@@ -709,10 +727,18 @@ impl Asked {
     /// it may be paid, unless something that came after it stands for both.
     pub fn may_be_paid(&self) -> Option<String> {
         let open = self.open.borrow();
-        let is_of_another = |it: &&Pressed| !it.is_refused() && it.request != open.request;
+        let is_of_another = |it: &&Pressed| it.may_have_paid() && it.request != open.request;
         let last = open.pressed.iter().rfind(|it| it.may_be_it());
         let last = last.or_else(|| open.pressed.iter().rfind(is_of_another))?;
         Some(last.button.as_ref().map_or("", Element::name).into())
+    }
+
+    /// A text told somebody to pay, and nobody can look what came of it. What pays next waits for its yes as behind any payment,
+    /// and no word says that it may be paid.
+    pub fn has_told_to_pay(&self) -> bool {
+        let open = self.open.borrow();
+        let may_be_it = |it: &Pressed| !it.is_refused() && (!it.is_behind || it.request != open.request);
+        open.pressed.iter().any(|it| it.is_a_text && may_be_it(it))
     }
 
     /// See [`AskedFor::with_another_try`].
@@ -729,7 +755,7 @@ impl Asked {
         let Some(pressed) = open
             .pressed
             .iter_mut()
-            .find(|it| !it.is_told && !it.is_refused() && it.is(button))
+            .find(|it| !it.is_told && it.may_have_paid() && it.is(button))
         else {
             return false;
         };

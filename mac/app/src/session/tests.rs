@@ -757,7 +757,8 @@ async fn a_question_about_money_has_no_end() {
     };
     for (n, (more, seconds, pays)) in [
         (json!({}), Some(60), None),
-        (json!({"pays": true}), None, Some(Payment::default())),
+        (json!({"pays": true}), None, None),
+        (json!({"pays": true, "payment": {}}), None, Some(Payment::default())),
         (json!({"pays": true, "payment": coffee}), None, Some(coffee.clone())),
         (
             json!({"pays": true, "payment": coffee, "by_itself": true}),
@@ -995,7 +996,8 @@ async fn for_two_seconds_after_what_only_they_could_do_the_pointer_alone_stops_n
 async fn what_comes_of_a_payment_is_told_once() {
     let mut world = World::new(|_| {});
     world.seen().await;
-    let asks = |id: &str| json!({"confirm_id": id, "summary": "Pay $5?", "countdown_s": 60.0, "pays": true});
+    let asks =
+        |id: &str| json!({"confirm_id": id, "summary": "Pay $5?", "countdown_s": 60.0, "pays": true, "payment": {}});
     world.says(ev::CONFIRM_REQUEST, asks("ask_1"));
     told!(world, Told::Asks { .. } => ());
     // They said "yes", and that is no yes to money.

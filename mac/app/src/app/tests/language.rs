@@ -98,6 +98,9 @@ async fn what_stands_beside_a_question_is_in_the_language_of_that() {
         words(&world, "user", said).await;
         let mut question = json!({"confirm_id": "q1", "summary": "Safari", "language": language, "countdown_s": 60.0});
         kind.into_iter().for_each(|kind| question[kind] = json!(true));
+        if kind == Some("pays") {
+            question["payment"] = json!({});
+        }
         world.say("confirm.request", question).await;
         world.scene()
     };
@@ -143,8 +146,7 @@ async fn what_comes_of_a_payment_is_in_the_language_of_its_card() {
         ),
     ] {
         let world = World::ready().await;
-        let question =
-            json!({"confirm_id": "q1", "summary": "41,20 €", "language": language, "countdown_s": 60.0, "pays": true});
+        let question = json!({"confirm_id": "q1", "summary": "41,20 €", "language": language, "countdown_s": 60.0, "pays": true, "payment": {}});
         world.say("confirm.request", question).await;
         world.touch(Touch::Yes).await;
         world.say("payment.began", json!({"confirm_id": "q1"})).await;
@@ -161,8 +163,7 @@ async fn what_comes_of_a_payment_is_in_the_language_of_its_card() {
 async fn who_loses_the_brain_while_it_pays_reads_that_in_the_language_of_each() {
     for said in ["Abre las notas de la reunión", "Open the notes of the meeting"] {
         let world = World::aloud().await;
-        let question =
-            json!({"confirm_id": "q1", "summary": "41,20 €", "language": "es", "countdown_s": 60.0, "pays": true});
+        let question = json!({"confirm_id": "q1", "summary": "41,20 €", "language": "es", "countdown_s": 60.0, "pays": true, "payment": {}});
         world.say("confirm.request", question).await;
         world.touch(Touch::Yes).await;
         world.say("payment.began", json!({"confirm_id": "q1"})).await;

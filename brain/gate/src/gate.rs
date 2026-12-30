@@ -118,7 +118,8 @@ pub struct Ask {
     pub pays: Option<String>,
     /// What `summary` and `pays` are told in.
     pub told_in: Tongue,
-    /// What the page says of that money. It is there whenever `pays` is.
+    /// What the page says of that money. `None` beside `pays`: the line is a text for whoever reads it, as an order to a program
+    /// in a terminal. It takes the same yes, and nobody can look later whether it is paid.
     pub payment: Option<Payment>,
     /// Nothing when nobody knows it. A command that they read there can do anything.
     pub does: Effects,
@@ -557,7 +558,9 @@ impl Gate {
             let was_refused = asked.refuses(settled.as_ref()) || self.may_be_refused(&asked, settled.as_ref());
             let (question, reply) = loop {
                 let question = self.to_ask(cmd, &verdict, &then).await;
-                let reply = self.user.ask(question.clone()).await;
+                let mut told = question.clone();
+                told.payment = told.payment.filter(|_| !self.is_only_a_text(cmd, &verdict));
+                let reply = self.user.ask(told).await;
                 let still = match reply.is_a_yes() {
                     true => self.costs_so_still(&question).await,
                     false => Some(true),

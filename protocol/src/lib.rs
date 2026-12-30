@@ -368,7 +368,8 @@ pub struct ConfirmRequest {
     /// want of it for the rest.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pays: Option<bool>,
-    /// What the page says of that money. It is there whenever `pays` is.
+    /// What the page says of that money. `None` beside `pays`: it is a text, and whoever
+    /// reads that may pay by it. It takes the same yes, and has the look of any other question.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub payment: Option<Payment>,
     /// The same question in parts, for a card of its own that shows more. Only a client that said of them that they

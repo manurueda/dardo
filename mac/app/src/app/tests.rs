@@ -3368,8 +3368,7 @@ async fn what_only_they_can_do_waits_for_them_also_at_once() {
 async fn money_always_counts_down() {
     let world = World::ready().await;
     let pays = async |id: &str| {
-        let about =
-            json!({"confirm_id": id, "summary": "Pay $5", "countdown_s": 60.0, "by_itself": true, "pays": true});
+        let about = json!({"confirm_id": id, "summary": "Pay $5", "countdown_s": 60.0, "by_itself": true, "pays": true, "payment": {}});
         world.say("confirm.request", about).await;
     };
     let shown = || world.scene().notice;
@@ -3417,7 +3416,7 @@ async fn a_yes_that_says_too_little_pays_nothing() {
     let world = World::ready().await;
     let first = "¿Pago 41,20 €? Di «sí, confirma el pago»";
     let ask = async |about: &str| {
-        let question = json!({"confirm_id": "q1", "summary": about, "countdown_s": 60.0, "pays": true});
+        let question = json!({"confirm_id": "q1", "summary": about, "countdown_s": 60.0, "pays": true, "payment": {}});
         world.say("confirm.request", question).await;
         let scene = world.scene();
         assert_eq!((scene.asks.as_deref(), scene.payment), (Some(first), Some("asks")));
@@ -3431,12 +3430,47 @@ async fn a_yes_that_says_too_little_pays_nothing() {
     assert_eq!((answers(&world), world.scene().asks), (vec![], None));
 }
 
+/// "Buy the domain" for the program in a terminal: that is no payment, and whoever reads it may pay. So it takes the same yes and
+/// all the time that they need, and looks like any other question.
+#[tokio::test(flavor = "local")]
+async fn a_text_that_may_make_somebody_pay_has_no_card_of_a_payment() {
+    let world = World::ready().await;
+    let first = "Write “Buy the domain”? Say “yes, pay”";
+    let more = "To pay, say “yes, pay”. Write “Buy the domain”?";
+    for about in [first, more] {
+        let question = json!({"confirm_id": "q1", "summary": about, "countdown_s": 60.0, "pays": true});
+        world.say("confirm.request", question).await;
+        let scene = world.scene();
+        assert_eq!((scene.asks.as_deref(), scene.payment), (Some(about), None));
+        assert_eq!(scene.answers, Some(["No", "Yes"]));
+        after(90.0).await;
+        assert_eq!(answers(&world), [], "they have all the time that they need");
+    }
+    world.label("Working").await;
+    // Where nobody is asked about money, it is told, and there is as much time to stop it as there is for a payment.
+    world
+        .change(|settings| (settings.ultra_fast, settings.countdown) = (true, 1))
+        .await;
+    let about = json!({"confirm_id": "goes", "summary": "Write “Buy the domain”", "countdown_s": 60.0, "by_itself": true, "pays": true});
+    world.say("confirm.request", about).await;
+    after(2.8).await;
+    let shown = world.scene();
+    assert_eq!((answers(&world), shown.payment), (vec![], None));
+    assert_eq!(
+        shown.notice.map(|(words, _)| words).as_deref(),
+        Some("Write “Buy the domain”")
+    );
+    after(0.6).await;
+    assert_eq!(answers(&world), vec![("goes".to_owned(), true)]);
+}
+
 /// The brain hears what they say aloud, and the card follows what it tells of that.
 #[tokio::test(flavor = "local")]
 async fn what_they_say_to_a_payment_is_seen_on_its_card() {
     let world = World::ready().await;
     let ask = async |id: &str| {
-        let question = json!({"confirm_id": id, "summary": "Pay $5?", "countdown_s": 60.0, "pays": true});
+        let question =
+            json!({"confirm_id": id, "summary": "Pay $5?", "countdown_s": 60.0, "pays": true, "payment": {}});
         world.say("confirm.request", question).await;
         assert_eq!(world.scene().payment, Some("asks"));
     };
@@ -3514,7 +3548,7 @@ async fn what_came_of_a_payment_is_what_the_page_says() {
 #[tokio::test(flavor = "local")]
 async fn the_card_of_a_payment_is_off_the_page_once_dardo_sees_that() {
     let world = World::ready().await;
-    let question = json!({"confirm_id": "q1", "summary": "Pay $5?", "countdown_s": 60.0, "pays": true});
+    let question = json!({"confirm_id": "q1", "summary": "Pay $5?", "countdown_s": 60.0, "pays": true, "payment": {}});
     world.say("confirm.request", question).await;
     world.touch(Touch::Yes).await;
     world.say("payment.began", json!({"confirm_id": "q1"})).await;
@@ -3535,7 +3569,7 @@ async fn the_card_of_a_payment_is_off_the_page_once_dardo_sees_that() {
 #[tokio::test(flavor = "local")]
 async fn who_loses_the_brain_while_it_pays_hears_that_nobody_knows() {
     let world = World::ready().await;
-    let question = json!({"confirm_id": "q1", "summary": "Pay $5?", "countdown_s": 60.0, "pays": true});
+    let question = json!({"confirm_id": "q1", "summary": "Pay $5?", "countdown_s": 60.0, "pays": true, "payment": {}});
     world.say("confirm.request", question).await;
     world.touch(Touch::Yes).await;
     world.say("payment.began", json!({"confirm_id": "q1"})).await;

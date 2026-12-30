@@ -390,7 +390,8 @@ note or an agent in your terminal go their usual way. That agent has to ask you 
 A button that agrees to something, orders it or signs it waits for “yes, pay” all the same, and so does
 any other beside a price. Once you ask Dardo to buy or to pay something, whatever may be the payment
 waits for it, with a price in sight or without one, and so does what it writes to whoever sells it in a
-chat or on a page, unless the words are yours.
+chat or on a page, unless the words are yours. A text that may make somebody pay is asked about like any
+other, without the card.
 
 ### Three switches
 

@@ -95,7 +95,15 @@ impl RunHands {
     }
 
     /// They are asked about money. The request holds on to what follows it from then on.
-    fn money(&self, again: String, payment: Payment) -> Money {
+    fn money(&self, again: String, payment: Option<Payment>) -> Money {
+        // The same yes, to a text.
+        let Some(payment) = payment else {
+            self.asked.tells_to_pay();
+            return Money {
+                again,
+                ..Money::default()
+            };
+        };
         let is_next = self.asked.may_be_paid().is_some();
         let may_be_paid = is_next || self.asked.was_refused();
         let is_shown = self.terms.can("payments");
@@ -104,7 +112,11 @@ impl RunHands {
         // With the sum its card would look like the one before. Without it the question stands
         // there, which says that this can be the second time.
         let payment = if is_next { Payment::default() } else { payment };
-        Money { again, payment, paying }
+        Money {
+            again,
+            payment: Some(payment),
+            paying,
+        }
     }
 
     fn command(&self, line: Line) -> WireCommand {
@@ -400,7 +412,7 @@ impl Confirm for RunHands {
         let asked = self.asked.asked_for().told_in(self.client.tongue.for_a_question());
         let asked = asked
             .with_a_payment(self.asked.may_be_paid())
-            .with_another_try(self.asked.was_refused())
+            .with_another_try(self.asked.was_refused() || self.asked.has_told_to_pay())
             .after_a_payment(self.asked.can_be_tried_again())
             .in_doubt(self.asked.is_in_doubt())
             .let_go_unseen(self.asked.lets_unseen());
@@ -483,8 +495,7 @@ impl Confirm for RunHands {
                         true => Silence::NoLater,
                         false => Silence::of(ask.by_itself),
                     };
-                    let money = ask.pays.zip(ask.payment);
-                    let money = money.map(|(again, payment)| self.money(again, payment));
+                    let money = ask.pays.map(|again| self.money(again, ask.payment));
                     self.asked.asks_of_the_next(is_a_message);
                     let reply = self.client.asks(Some(id), says, silence, money, does, gone);
                     let reply = reply.await;

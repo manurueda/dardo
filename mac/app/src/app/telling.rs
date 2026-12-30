@@ -129,18 +129,19 @@ impl App {
                 about,
                 language,
                 by_itself: true,
+                is_money,
                 pays,
                 ..
             } if !self.ports.mac.is_locked() => {
                 let tongue = self.tongue.beside(language.as_deref());
                 let lasts = Duration::from_secs(self.view.settings.countdown.into());
+                let lasts = if is_money { lasts.max(STOPS_MONEY) } else { lasts };
                 let how = stops(tongue, self.live.is_on() && self.hears());
                 let stage = &mut self.show.stage;
                 match pays {
                     Some(payment) => {
                         self.payment_tongue = tongue;
-                        let (words, lasts) = (pay_words(tongue), lasts.max(STOPS_MONEY));
-                        stage.pays_soon(payment, about, words, how, lasts, now());
+                        stage.pays_soon(payment, about, pay_words(tongue), how, lasts, now());
                     }
                     None => stage.notice(&about, how, lasts, now()),
                 }
@@ -390,7 +391,7 @@ impl App {
             news,
             Told::Asks {
                 by_itself: true,
-                pays: None,
+                is_money: false,
                 ..
             }
         );

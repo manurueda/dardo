@@ -964,3 +964,65 @@ async fn what_they_said_of_money_says_what_asks() {
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
+
+/// Whoever reads "buy the domain" may pay, and nothing says that this is a payment: it asks as ever, and shows the card of none. An
+/// answer that somebody can wait for to take the money has one, and so has a command.
+#[tokio::test]
+async fn only_a_payment_has_the_card_of_one() {
+    let buy = "compra dos billetes a Lugo";
+    let long =
+        "I looked at the three offers, and the second one is the cheapest, so buy that one and send me the receipt.";
+    let page = "The headline is fine. Pay 5% of what you sell is not clear, and nobody who visits the page knows what they pay.";
+    let rows = [
+        ("go on", page, false),
+        ("go on", long, false),
+        ("go on", "Buy the domain ada.example for me.", false),
+        ("did I buy the domain?", "Buy the domain ada.example for me.", false),
+        (buy, long, false),
+        (
+            buy,
+            "Quiero comprar los dos billetes de la tarde, si todavía quedan para el viernes.",
+            false,
+        ),
+        (buy, "Buy the domain ada.example for me.", true),
+        (buy, "Yes, pay the 20 euros to Ana.", true),
+        (buy, "Go ahead with the payment of $500.", true),
+        (buy, "Yes, pay it.", true),
+        (buy, "Yes", true),
+        (buy, "1", true),
+    ];
+    let [terminal, claude, agent, chat, ..] = readers();
+    let all = [&terminal, &claude, &agent, &chat];
+    let every = rows.iter().flat_map(|row| all.map(|on| (*row, on)));
+    let only_there = [
+        // In a chat it is all that whoever sells it waits for.
+        ((buy, "The first one is fine.", true), &chat),
+        (
+            (
+                buy,
+                "The first one is fine for us, with breakfast and for two nights please.",
+                false,
+            ),
+            &chat,
+        ),
+        // Commands.
+        ((buy, "stripe payouts create --amount 20", true), &terminal),
+        ((buy, "- buy the two for Friday", true), &terminal),
+    ];
+    let mut wrong = Vec::new();
+    for ((words, text, has_a_card), on) in every.chain(only_there) {
+        for asks in WAYS {
+            let desk = yes_man(asks, Looked::Never, AskedFor::in_words(words));
+            let line = format!("type {}", dardo_lines::quote(&format!("{text}\n")));
+            judged(&desk.gate_alone(), "", &line, Some(on)).await;
+            let (asked, cards) = (desk.user.again.take().is_some(), desk.user.beside.take().len());
+            if (asked, cards) != (true, usize::from(has_a_card)) {
+                wrong.push(format!(
+                    "{words}: {text} in {}, {asks:?}: asks {asked}, {cards} cards",
+                    on.app
+                ));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
